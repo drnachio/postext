@@ -4,7 +4,7 @@
 import type { VDTDesignTextBlock, VDTTextDots, VDTDesignTextRun, VDTDesignBoxStyle, BoundingBox, VDTDesignRuleBlock, VDTDesignPathBlock, VDTDesignBoxBlock, VDTDesignImageBlock, VDTDesignBlock, VDTDesignSlot } from '../vdt.js';
 import { pathSvgData, markerSvgElement } from '../design/pathBlock.js';
 import { gradientCss, gradientSvgDef } from '../design/gradient.js';
-import { nextSvgGradId, renderDesignPathGroupBlock, wrapCompositingHtml } from './design/compositing.js';
+import { nextSvgGradId, renderDesignImageSlices, renderDesignPathGroupBlock, wrapCompositingHtml } from './design/compositing.js';
 export { renderDesignPathGroupBlock } from './design/compositing.js';
 import { hasCJK } from '../measure/cjk/cjk.js';
 import { joiningScriptIn } from '../measure/rtl/joining.js';
@@ -524,6 +524,7 @@ function renderDesignImageBlock(block: VDTDesignImageBlock, options?: HtmlPaint)
     const tinted = options ? tintFilterDecl(options, block.tint) : '';
     const filter = tinted || (options ? inkFilterDecl(options, svg, url) : '');
     const alt = block.altText ? `alt="${esc(block.altText)}"` : 'alt="" role="presentation"';
+    if (block.slices && block.slices.length > 0) return renderDesignImageSlices(block, url, filter, !!options?.vertical);
     if (options?.vertical) {
       // A picture of a vertical page's flow stands upright on the sheet:
       // turned back inside its box, which runs `width` down the sheet and

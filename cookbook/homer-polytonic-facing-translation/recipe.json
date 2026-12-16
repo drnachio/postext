@@ -10,7 +10,8 @@
     "poetry"
   ],
   "outputs": [
-    "canvas"
+    "canvas",
+    "pdf"
   ],
   "features": {
     "primary": [
@@ -30,9 +31,12 @@
       "mirrored-margins",
       "page-background",
       "paragraph-styles",
+      "widows-orphans-runts",
       "frontmatter",
       "color-palette",
-      "canvas-rendering"
+      "screen-overrides",
+      "pdf-export",
+      "pdf-fonts"
     ]
   },
   "answers": [
@@ -52,12 +56,14 @@
     "monotonic-greek-novel"
   ],
   "engine": {
-    "postext": "1.99.1"
+    "postext": "1.139.1",
+    "postextPdf": "1.139.1"
   },
   "kit": [
     "core",
     "fonts",
-    "viewer"
+    "viewer",
+    "pdf"
   ],
   "sample": {
     "locales": [
@@ -73,6 +79,28 @@
     ],
     "card": "spread",
     "pages": "all"
+  },
+  "downloads": {
+    "pdf": true
+  },
+  "folio": {
+    "paper": {
+      "type": "bookWove",
+      "grammage": 80,
+      "shade": "#fdfcf9"
+    },
+    "binding": {
+      "type": "sewn",
+      "cover": "case",
+      "coverMaterial": "cloth",
+      "coverColor": "#8c2f23"
+    },
+    "surface": {
+      "type": "oak"
+    },
+    "lighting": {
+      "environment": "daylight"
+    }
   },
   "credits": {
     "authors": [
@@ -131,5 +159,5 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-11-29",
-  "updated": "2026-11-29"
+  "updated": "2026-12-16"
 }

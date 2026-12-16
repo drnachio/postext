@@ -340,6 +340,7 @@ export function SlotEditor({ slotKey, raw, resolved, onUpdate, extraPlaceholders
                 <>
                   <CompositingFields
                     value={rawEl}
+                    avoidSiblings={connectorHost ? siblings : undefined}
                     onChange={(patch) => {
                       const merged = { ...rawEl, ...patch } as Record<string, unknown>;
                       for (const [k, v] of Object.entries(patch)) if (v === undefined) delete merged[k];

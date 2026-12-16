@@ -1,0 +1,38 @@
+---
+title: "Cadres bitmap neuf tranches et garde de chevauchement"
+summary: "Deux planches d’herbier combinant des bordures bitmap en neuf tranches (`fit: 'slice'`) sur cadres extensibles et `avoidOverlapWith` face à un pied fixe."
+plain: "Deux planches botaniques illustrées : des cadres qui s’allongent avec le texte tout en gardant des coins nets, et un tampon mobile protégé contre le pied de page."
+description: "Préservez les coins d’images décoratives avec `fit: 'slice'` sur des cadres extensibles et détectez les collisions avec un pied fixe via `avoidOverlapWith`."
+question: "Comment garder nets les coins d’un cadre bitmap extensible et détecter une collision avec le pied fixe ?"
+aliases: ["neuf tranches", "nine-slice", "fit: slice", "imageSliceClamped", "avoidOverlapWith", "decorationPairOverlap"]
+---
+
+## Ce que vous allez construire
+
+Deux planches 165 × 235 mm d’herbier. La **Planche I** réutilise un seul bitmap 160 × 160 px (`plaque-frame.png`) derrière trois cadres de hauteurs différentes, chaque coin restant fixé à 15 × 15 pt. La **Planche II** ancre un tampon botanique (`specimen-stamp`) sous un cadre extensible et déclare `avoidOverlapWith: ['footer-band']` afin que tout allongement du texte poussant le tampon sur le pied déclenche `decorationPairOverlap`.
+
+## Méthode
+
+### 1 · Préserver les coins avec `fit: 'slice'` et surveiller les collisions avec `avoidOverlapWith`
+
+<Excerpt region="answer" />
+
+Depuis postext 1.140, `fit: 'slice'` découpe l’image en neuf morceaux cohérents entre Canvas, HTML/SVG et PDF (un seul XObject raster intégré au PDF). `avoidOverlapWith` vérifie le chevauchement en coordonnées finales de feuille sur les paires choisies.
+
+### 2 · Lier la décoration aux bords dynamiques du cadre
+
+Ancrée en `top-left` et dimensionnée jusqu’aux bords `right` et `bottom` du cadre cible, la plaque suit automatiquement sa hauteur.
+
+## Variantes
+
+### Passer de l’étirement à la répétition des bords
+
+```diff
+-  slice: { top: pt(15), right: pt(15), bottom: pt(15), left: pt(15), edges: 'stretch', center: 'stretch' },
++  slice: { top: pt(15), right: pt(15), bottom: pt(15), left: pt(15), edges: 'repeat', center: 'none' },
+```
+
+## Pièges à éviter
+
+- Si la somme des marges opposées dépasse l’image ou la boîte cible, Postext les réduit proportionnellement et signale `imageSliceClamped`.
+- `avoidOverlapWith` est strictement optionnel et n’émet aucun faux positif sur les superpositions voulues.

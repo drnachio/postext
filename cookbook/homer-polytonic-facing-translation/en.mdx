@@ -16,7 +16,7 @@ A small classical text, 14 × 21.5 cm, in GFS Didot, the Greek Font Society's po
 
 ### 1 · Tag the text grc and load its accented letters
 
-The code is [the short answer](#the-short-answer) above. `locale: 'grc'` takes the polytonic patterns ([hyphenation](/en/docs/configuration-language)), which read a breathing, a circumflex, an iota subscript or a diaeresis as part of the letter it sits on. Page 1 divides Βατρα-χομυομαχία, ἐπι-δειξάμενος and τυράν-νου. Fontsource splits each face by script, and `loadFonts` adds the latin and greek files only. The precomposed polytonic letters, U+1F00–1FFF, live in a third file, greek-ext, which `loadGreekExtended` adds for every face before the build. Call it after `loadFonts`, or the engine takes the face as loaded and skips the greek file.
+The code is [the short answer](#the-short-answer) above. `locale: 'grc'` takes the polytonic patterns ([hyphenation](/en/docs/configuration-language)), which read a breathing, a circumflex, an iota subscript or a diaeresis as part of the letter it sits on. Page 1 divides Βατρα-χομυομαχία, ἐπι-δειξάμενος and ἀπέ-λιπεν. Fontsource splits each face by script, and the kit's `fontsourceResolver` adds latin and greek only. The precomposed polytonic letters, U+1F00–1FFF, live in a third file, greek-ext: `polytonicResolver` appends it so `buildDocumentWithFonts` loads and registers all three files for layout and canvas alike, and `polytonicPdfProvider` embeds the same slice in the PDF.
 
 ### 2 · Number every fifth line at the outer edge
 
@@ -34,5 +34,5 @@ The code is [the short answer](#the-short-answer) above. `locale: 'grc'` takes t
 
 - Without the greek-ext file, every accented vowel falls back to a system face that rarely matches. The capture checks each glyph against the files loaded (C36) and fails such a page.
 - GFS Didot has a single weight and no italic: an emphasis would be slanted by the renderer. The note on the text is set upright for that reason.
-- The PDF font provider in the kit loads latin and greek only, so this recipe shows the canvas and offers no PDF.
+- The kit's `fontsourceProvider` loads latin and greek only: without `polytonicPdfProvider` appending `greek-ext`, every precomposed polytonic vowel would be missing from the PDF.
 - Keep every line of a translation no wider than the measure. A line that turns over pushes the rest of the page down by one, and the two pages stop facing line for line; 103 mm at 10.2 pt holds Eftaliotis's longest line, 59 letters.

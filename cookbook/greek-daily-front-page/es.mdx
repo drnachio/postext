@@ -1,7 +1,7 @@
 ---
 title: "La portada de un diario griego a tres columnas"
 summary: "Una portada en griego: cabecera en Didot, titular en versales sin tonos, una capitular de tres líneas con entrada en mayúsculas y breves al pie."
-plain: "La portada de un periódico local griego imaginario: el nombre del diario arriba, un gran titular en mayúsculas, la noticia principal en tres columnas que empieza con una letra grande, un mapa pequeño, horarios de barcos y breves abajo."
+plain: "La portada de un periódico local griego imaginario: el nombre arriba, un gran titular en mayúsculas, la noticia principal en tres columnas con una letra grande, una foto del faro, horarios de barcos y breves abajo."
 description: "Una portada de diario griego compuesta con Postext: tres columnas con corondel, partición 'el', mayúsculas sin acento y una capitular en GFS Didot."
 question: "¿Cómo compongo la portada de un diario griego con el titular en mayúsculas y una capitular?"
 aliases: ["griego", "periódico", "diario", "portada", "titular", "capitular", "letra capital", "tres columnas", "corondel", "cabecera", "tonos", "mayúsculas griegas", "breves", "Greek", "newspaper", "drop cap"]
@@ -9,13 +9,13 @@ aliases: ["griego", "periódico", "diario", "portada", "titular", "capitular", "
 
 ## Lo que vas a componer
 
-La portada de *Ο Φάρος* («El Faro»), un diario imaginario de una ciudad portuaria imaginaria, en formato compacto de 246 × 328 mm. La cabecera va en GFS Didot entre dos orejas; la noticia principal corre bajo un titular de dos líneas en versales estrechas y una entradilla, y después por tres columnas de Noto Serif con corondel, desde una capitular de tres líneas. Un mapa de la bahía, de una columna, ocupa la columna central. Una segunda noticia con una tabla de salidas de barcos y una franja de breves, en tres columnas propias, cierran la página. Todo el texto es original en griego; el pie de imprenta sigue la lengua de la edición.
+La portada de *Ο Φάρος* («El Faro»), un diario imaginario de una ciudad portuaria imaginaria, en formato compacto de 246 × 328 mm. La cabecera va en GFS Didot entre dos orejas; la noticia principal corre bajo un titular de dos líneas en versales estrechas y una entradilla, y después por tres columnas de Noto Serif con corondel, desde una capitular de tres líneas. Una fotografía del faro iluminado al anochecer, de una columna, ocupa la columna central. Una segunda noticia con una tabla de salidas de barcos y una franja de breves, en tres columnas propias, cierran la página. Todo el texto es original en griego; el pie de imprenta sigue la lengua de la edición.
 
 ## Elaboración
 
 ### 1 · Tres columnas de griego
 
-El código es [la respuesta corta](#la-respuesta-corta) de arriba. `layoutType: 'multiple'` con `columnCount: 3` monta tres columnas con un filete fino entre ellas ([maquetación de página](/es/docs/configuration-page-layout)). `locale: 'el'` las parte con los patrones monotónicos, algo que cuenta en una columna de 69 mm donde una palabra griega ocupa a menudo un tercio de la línea. Espacios de 0,8 a 1,6 veces el normal y hasta 14 ‰ de tracking dejan una sola línea de la página por encima de 1,6.
+El código es [la respuesta corta](#la-respuesta-corta) de arriba. `layoutType: 'multiple'` con `columnCount: 3` monta tres columnas con un filete fino entre ellas ([maquetación de página](/es/docs/configuration-page-layout)). `locale: 'el'` las parte con los patrones monotónicos, algo que cuenta en una columna de 69 mm donde una palabra griega ocupa a menudo un tercio de la línea. Espacios de 0,8 a 1,6 veces el normal y hasta 14 ‰ de tracking dejan todas las líneas de la página por debajo de 1,6.
 
 ### 2 · Un titular en versales, escrito en minúscula
 
@@ -38,5 +38,5 @@ El título del diario, «Ο Φάρος» en el frontmatter, se compone en versal
 ## Errores frecuentes
 
 - Una caja que pide capitular se compone sin ella: el primer párrafo de una noticia debe estar en el flujo, después de la caja, no dentro.
-- Los breves son una caja con `placement="bottom"`: si la página se pasa una línea, toda la franja salta a la página siguiente. Recorta texto hasta que quepa.
+- Los breves usan `placement: 'bottom'` en su estilo de recuadro: si la página se pasa una línea, toda la franja salta a la página siguiente. Recorta texto hasta que quepa (y cámbialo a `placement: 'here'` en `htmlViewer.overrides` para lectura continua).
 - Las orejas miden 52 mm. Una línea de número más larga se parte, y su segunda línea corre bajo la primera letra de la cabecera; mide las orejas con el hueco que deja el nombre.

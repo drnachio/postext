@@ -27,13 +27,13 @@ El codi és [la resposta curta](#la-resposta-curta) de dalt. `locale: 'el'` part
 
 <Excerpt region="labels" />
 
-`defaultResourceTypes('el')` lliura els tipus grecs incorporats, numerats per capítol ([recursos](/ca/docs/configuration-resources)). Només el peu de la taula canvia de lloc, a sobre. Al text, `Η :ref{id="tetragona" style="full"}` imprimeix «Η Εικόνα 3.1» i `Ο :ref{id="triades" style="full"}` «Ο Πίνακας 3.1»: escriu l’article al Markdown, perquè εικόνα és femení i πίνακας masculí.
+`defaultResourceTypes('el')` lliura els tipus grecs incorporats, numerats per capítol ([recursos](/ca/docs/configuration-resources)). Les figures duen `defaultPlacement: { position: 'top', width: 0.5, align: 'center' }` perquè la Figura 3.1 encapçali la pàgina 2 en paper (mentre `htmlViewer.overrides` la passa a `'here'` en pantalla); el peu de la taula puja a sobre i `figureStyle: 'tabular'` alinea les xifres. Al text, `Η :ref{id="tetragona" style="full"}` imprimeix «Η Εικόνα 3.1» i `Ο :ref{id="triades" style="full"}` «Ο Πίνακας 3.1»: escriu l’article al Markdown, perquè εικόνα és femení i πίνακας masculí.
 
 ### 4 · Una figura retolada per MathJax
 
 <Excerpt region="figure" />
 
-Un SVG dibuixat com a imatge no pot fer servir les fonts de la pàgina, així que els rètols són traçats de MathJax que dona `renderMath`: `\mathrm{A}`, `\mathrm{B}` i `\Gamma` són les majúscules Α, Β, Γ, perquè alfa i beta comparteixen forma amb A i B. La figura duu `placement: { position: 'top' }` i mitja caixa, i encapçala la pàgina 2 mentre el text de la pàgina 1 continua sota el teorema.
+Un SVG dibuixat com a imatge no pot fer servir les fonts de la pàgina, així que els rètols són traçats de MathJax que dona `renderMath`: `\mathrm{A}`, `\mathrm{B}` i `\Gamma` són les majúscules Α, Β, Γ, perquè alfa i beta comparteixen forma amb A i B. Darrere els rètols dels costats hi ha plaques translúcides de paper perquè es llegeixin nets sobre la quadrícula.
 
 ## Errors freqüents
 

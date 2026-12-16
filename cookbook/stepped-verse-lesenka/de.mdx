@@ -28,7 +28,7 @@ Die Bücher, die Lissitzky für Majakowski gestaltete, rufen mit Fette und Farbe
 
 <Excerpt region="numbers" />
 
-[`lineNumbers`](/de/docs/configuration-notes-references#zeilennummern) zählt die Zeilen eines Gedichts, und eine Stufe ist eine Zeile. Das Gedicht ist mit einem Block je Seite geschrieben; `lineStart=44` und `lineStart=87` führen die Zählung fort. Die Spalte beginnt am Beschnitt, damit das rote Feld randlos läuft; der Absatzstil rückt die Verse um 38 mm ein, ein negatives `gap` holt die Nummern herein.
+[`lineNumbers`](/de/docs/configuration-notes-references#zeilennummern) zählt die Zeilen eines Gedichts, und eine Stufe ist eine Zeile. Das Gedicht steht in einem einzigen fortlaufenden `:::verse`-Block, sodass `restart: 'document'` die Zählung über die Seiten 2 bis 4 weiterführt, ohne den Text im Fließsatz zu zerschneiden. Die Spalte beginnt am Beschnitt, damit das rote Feld randlos läuft; der Absatzstil rückt die Verse um 38 mm ein, ein negatives `gap` holt die Nummern herein.
 
 ### 4 · Den Umschlag aus Pfaden zeichnen
 

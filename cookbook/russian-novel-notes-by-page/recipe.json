@@ -54,8 +54,8 @@
     "stepped-verse-lesenka"
   ],
   "engine": {
-    "postext": "1.100.0",
-    "postextPdf": "1.100.0"
+    "postext": "1.139.1",
+    "postextPdf": "1.139.1"
   },
   "kit": [
     "core",
@@ -85,6 +85,9 @@
       5,
       10
     ]
+  },
+  "downloads": {
+    "pdf": true
   },
   "credits": {
     "authors": [
@@ -129,7 +132,7 @@
     "content": "MIT"
   },
   "created": "2026-12-02",
-  "updated": "2026-12-02",
+  "updated": "2026-12-16",
   "folio": {
     "paper": {
       "type": "bookWove",

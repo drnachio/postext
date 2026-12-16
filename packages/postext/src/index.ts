@@ -79,7 +79,7 @@ export { addRow, addColumn, removeRow, removeColumn, mergeCells, unmergeCell, se
 export type { CellPos, CellRange, ParseTSVOptions, TableGridIssue } from './table/index.js';
 export { collectContentWarnings, formatWarning } from './pipeline/contentWarnings.js';
 export { collectHeadingDesignCuts, type HeadingDesignCut } from './pipeline/sections/headingDesignCuts.js';
-export { isGradientFill, paintFillFallbackColor, gradientOfFill, linearEndpointsFromAngle, resolveGradientFill, gradientBoxCoords, gradientCanvasStyle, gradientCss, gradientSvgDef, mapGradientFillColors, mapVdtGradientColors, paintFillsEqual, type VDTGradient, type VDTGradientStop } from './design/gradient.js'; export { DESIGN_BLEND_MODES } from './types/fill.js';
+export { isGradientFill, paintFillFallbackColor, gradientOfFill, linearEndpointsFromAngle, resolveGradientFill, gradientBoxCoords, gradientCanvasStyle, gradientCss, gradientSvgDef, mapGradientFillColors, mapVdtGradientColors, paintFillsEqual, type VDTGradient, type VDTGradientStop } from './design/gradient.js'; export { DESIGN_BLEND_MODES } from './types/fill.js'; export { computeNineSlice, type NineSliceInput, type NineSliceInsetsPx, type NineSliceClamped, type NineSliceResult } from './design/nineSlice.js';
 export { normalizeSafeArea, resourceSafeArea, safeAreaHeightRange, safeAreaSource, uncroppedPictureBox, resourceCrop } from './pipeline/resources/safeArea.js';
 export {
   parseComicSplit, serializeComicSplit, moveComicSplitLine, splitComicCell, mergeComicCells, comicSplitLines, comicSplitLeaves, comicSplitListAt, COMIC_MIN_CELL_PERCENT,
@@ -196,8 +196,7 @@ export type {
   TocGroupsConfig,
   TocGroupHead,
   ResolvedTocGroupsConfig,
-  DesignImageElement,
-  ResolvedDesignImageElement,
+  DesignImageElement, DesignImageSlice, ResolvedDesignImageElement,
   DesignPathElement, ResolvedDesignPathElement, DesignPathGroupItem, DesignPathGroupElement, ResolvedDesignPathGroupElement,
   DesignCutElement, ResolvedDesignCut,
   HeadingCounters,
@@ -611,7 +610,7 @@ export type {
   VDTTextDots,
   VDTDesignRuleBlock,
   VDTDesignBoxBlock,
-  VDTDesignImageBlock,
+  VDTDesignImageBlock, VDTImageSlicePatch,
   VDTDesignPathBlock, VDTDesignPathGroupItem, VDTDesignPathGroupBlock, VDTPathCommand, VDTPathStroke, VDTPathMarker, VDTDesignBoxStyle, VDTDesignCompositing,
   ResolvedResourceBlock,
   VDTResourceVideo,

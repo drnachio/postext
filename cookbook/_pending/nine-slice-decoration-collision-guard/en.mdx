@@ -1,0 +1,40 @@
+---
+title: "Nine-slice bitmap frames and overlap guards"
+summary: "A two-page herbarium plate pairing nine-slice bitmap borders (`fit: 'slice'`) on auto-growing frames with an opt-in `avoidOverlapWith` guard against a fixed footer."
+plain: "Two illustrated botanical plates: frames that grow with their text while keeping ornate bitmap corners crisp, and a moving stamp guarded against colliding with the page footer."
+description: "Preserve bitmap decoration corners on growing composed-page frames with nine-slice scaling (`fit: 'slice'`) and guard moving decorations against fixed footers with `avoidOverlapWith`."
+question: "How do I preserve bitmap corners on growing frames and catch decoration-vs-footer collisions?"
+aliases: ["nine-slice", "9-slice", "fit: slice", "imageSliceClamped", "avoidOverlapWith", "decorationPairOverlap", "bitmap frame"]
+---
+
+## What you'll build
+
+Two 165 × 235 mm sheets from *Herbarium Archive*. **Plate I** reuses a single 160 × 160 px bitmap frame (`plaque-frame.png`) behind three frames of very different heights: a compact summary, a long multi-paragraph description, and a repeating-border checklist. Every corner medallion stays locked at 15 × 15 pt while only the straight edges stretch or tile. **Plate II** anchors a botanical stamp (`specimen-stamp`) directly below a growing text box and sets `avoidOverlapWith: ['footer-band']` so any later edit or translation that pushes the stamp onto the fixed bottom bar triggers `decorationPairOverlap` with exact millimetre and point separation guidance.
+
+## Method
+
+### 1 · Preserve bitmap corners with `fit: 'slice'` and guard sibling collisions with `avoidOverlapWith`
+
+<Excerpt region="answer" />
+
+Since postext 1.140, any placed `DesignImageElement` can set `fit: 'slice'` with `{ top, right, bottom, left, edges?, center? }`. Postext compiles the image into nine clipped destination patches once during layout and paints them identically across Canvas, HTML/SVG and PDF (embedding the raster XObject only once in PDF). On Plate II, `avoidOverlapWith: ['footer-band']` opts `specimen-stamp` into pairwise overlap checking in final sheet coordinates—leaving intentional layering silent while catching unexpected collisions when frames grow.
+
+### 2 · Bind the decoration box to the frame's live edges
+
+Each plaque anchors at `{ to: '#notes', edge: 'top-left' }` with `size: { width: { to: '#notes', edge: 'right' }, height: { to: '#notes', edge: 'bottom' } }`. As `#notes` expands vertically with longer copy, the nine-slice artwork tracks its exact rectangle automatically while the frame's `plaque-inner` padding keeps text clear of the ornate border.
+
+## Variations
+
+### Switch edges from stretching to repeating tiles
+
+Change `edges: 'stretch'` to `edges: 'repeat'` on any nine-slice image to tile patterned, stitched or dotted side borders without distortion, or set `center: 'none'` for hollow frames over a coloured background.
+
+```diff
+-  slice: { top: pt(15), right: pt(15), bottom: pt(15), left: pt(15), edges: 'stretch', center: 'stretch' },
++  slice: { top: pt(15), right: pt(15), bottom: pt(15), left: pt(15), edges: 'repeat', center: 'none' },
+```
+
+## Pitfalls
+
+- If `left + right` or `top + bottom` exceeds the bitmap's natural size or the rendered box, Postext scales opposite insets proportionally and emits `imageSliceClamped`.
+- `avoidOverlapWith` is strictly opt-in and only compares elements that actually render on the page; decorative backdrops or badges without `avoidOverlapWith` never trigger false positives.

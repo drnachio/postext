@@ -9,6 +9,7 @@ import type {
   DesignConnectorElement,
   DesignCutElement,
   DesignImageElement,
+  DesignImageSlice,
   DesignPathElement,
   DesignPathGroupElement,
   DesignPathGroupItem,
@@ -27,7 +28,7 @@ import type { DecorationRemoval, TemplateDecoration } from '../composed/types.js
 import { closestKey } from '../util/closestKey.js';
 
 const COMMON = { kind: true, id: true, parity: true, pages: true, when: true, unless: true, pin: true } as const;
-const COMPOSITING = { opacity: true, blendMode: true, rotate: true, clip: true, mask: true } as const;
+const COMPOSITING = { opacity: true, blendMode: true, rotate: true, clip: true, mask: true, avoidOverlapWith: true } as const;
 const PLACED = { ...COMMON, ...COMPOSITING, reserve: true, placement: true, link: true } as const;
 
 export const DESIGN_TEXT_KEYS = {
@@ -38,7 +39,8 @@ export const DESIGN_TEXT_KEYS = {
 } satisfies Record<keyof DesignTextElement, true>;
 export const DESIGN_RULE_KEYS = { ...PLACED, direction: true, color: true, thickness: true } satisfies Record<keyof DesignRuleElement, true>;
 export const DESIGN_BOX_KEYS = { ...PLACED, style: true, over: true } satisfies Record<keyof DesignBoxElement, true>;
-export const DESIGN_IMAGE_KEYS = { ...PLACED, resourceId: true, decorative: true, fit: true, focus: true, crop: true, over: true } satisfies Record<keyof DesignImageElement, true>;
+export const DESIGN_IMAGE_KEYS = { ...PLACED, resourceId: true, decorative: true, fit: true, focus: true, crop: true, slice: true, over: true } satisfies Record<keyof DesignImageElement, true>;
+export const DESIGN_IMAGE_SLICE_KEYS = { top: true, right: true, bottom: true, left: true, edges: true, center: true } satisfies Record<keyof DesignImageSlice, true>;
 export const DESIGN_PATH_KEYS = {
   ...PLACED, d: true, viewBox: true, fill: true, fillOpacity: true, fillRule: true, stroke: true, strokeOpacity: true, width: true, dash: true, cap: true, join: true, preserveAspectRatio: true, over: true,
 } satisfies Record<keyof DesignPathElement, true>;
@@ -163,6 +165,9 @@ export function designElementUnknownKeys(el: unknown, path: string, at: KeyPath,
   if (!known) return;
   unknownKeysOf(el, known, path, at, out);
   placementUnknownKeys(el.placement, at.key(path, 'placement'), at, out);
+  if (el.kind === 'image' && el.slice !== undefined) {
+    unknownKeysOf(el.slice, DESIGN_IMAGE_SLICE_KEYS, at.key(path, 'slice'), at, out);
+  }
   if (el.kind === 'pathGroup' && Array.isArray(el.paths)) {
     el.paths.forEach((p, k) => unknownKeysOf(p, DESIGN_PATH_GROUP_ITEM_KEYS, at.index(at.key(path, 'paths'), k), at, out));
   }

@@ -28,7 +28,7 @@ pageNotes: { "1": "表紙。クリーム色の円と黒いくさびの上に傾�
 
 <Excerpt region="numbers" />
 
-[`lineNumbers`](/ja/docs/configuration-notes-references#行番号)は詩の行を数え、一段は一行です。詩はページごとに囲みを一つにし、`lineStart=44`と`lineStart=87`で数えを続けます。段組みは裁ち落としの線から始め、赤い地を裁ち切りにします。段落スタイルが詩を38 mm下げ、負の`gap`が番号を内側へ寄せます。
+[`lineNumbers`](/ja/docs/configuration-notes-references#行番号)は詩の行を数え、一段は一行です。詩全体をひとつの連続した`:::verse`の囲みに書いているため、`restart: 'document'`が2〜4ページを通して番号を振り続け、リフロー出力でも文が途切れません。段組みは裁ち落としの線から始め、赤い地を裁ち切りにします。段落スタイルが詩を38 mm下げ、負の`gap`が番号を内側へ寄せます。
 
 ### 4 · 表紙をパスで描く
 

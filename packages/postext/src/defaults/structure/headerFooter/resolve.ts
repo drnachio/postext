@@ -123,6 +123,10 @@ function compositingOf(el: DesignCompositing): DesignCompositing {
   }
   if (el.clip) out.clip = el.clip;
   if (el.mask) out.mask = el.mask;
+  if (Array.isArray(el.avoidOverlapWith)) {
+    const ids = el.avoidOverlapWith.filter((s): s is string => typeof s === 'string' && s.trim() !== '').map((s) => s.trim());
+    if (ids.length > 0) out.avoidOverlapWith = ids;
+  }
   return out;
 }
 
@@ -188,7 +192,12 @@ function resolveImageElement(el: DesignImageElement, idx: number): ResolvedDesig
     ...(el.reserve === false ? { reserve: false } : {}),
     ...(el.pin ? { pin: true } : {}),
     ...(el.decorative ? { decorative: true } : {}),
-    ...(el.fit === 'cover' ? { fit: 'cover' as const } : {}),
+    ...(el.fit === 'cover' || el.fit === 'slice' ? { fit: el.fit } : {}),
+    ...(el.slice && typeof el.slice === 'object' ? { slice: {
+      top: el.slice.top, right: el.slice.right, bottom: el.slice.bottom, left: el.slice.left,
+      ...(el.slice.edges === 'repeat' ? { edges: 'repeat' as const } : {}),
+      ...(el.slice.center === 'repeat' || el.slice.center === 'none' ? { center: el.slice.center } : {}),
+    } } : {}),
     ...(el.focus && Number.isFinite(el.focus.x) && Number.isFinite(el.focus.y)
       ? { focus: { x: Math.max(0, Math.min(1, el.focus.x)), y: Math.max(0, Math.min(1, el.focus.y)) } }
       : {}),

@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "russian-novel-notes-by-page",
-  "sourceHash": "be5c9f9205cfd9fcd58a493d0de391462aa978136fa3c87849aec149ffa0c719",
+  "sourceHash": "5f6b9862c4f9c8dfcc9a13cc79c3790720c591d9dd1e28b00fd82ef614097394",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.139.1",
+    "postextPdf": "1.139.1",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:04.557Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-16T19:54:31.288Z",
   "variants": {
     "en": {
-      "hash8": "5dd9bcdd",
-      "vdtHash": "98ddca3c60ad121622cec75f06ca06425e62ad54",
+      "hash8": "8261ed8e",
+      "vdtHash": "7ed8b7eb8c419c159a153b97b297da9ba043f945",
       "timings": {
-        "importMs": 709,
-        "fontsMs": 25,
-        "buildMs": 33,
-        "totalMs": 3032,
+        "importMs": 883,
+        "fontsMs": 31,
+        "buildMs": 32,
+        "totalMs": 1917,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Oranienbaum"
         ],
         "pages": 10,
-        "ownLines": 149
+        "ownLines": 174
       },
       "pages": [
         {
@@ -50,7 +50,7 @@
           "file": "p01.webp",
           "strip": "p01.s.webp",
           "bytes": 17912,
-          "alt": "Opening page 1: Война и мир."
+          "alt": "Opening page 1: ВОЙНА И МИР."
         },
         {
           "n": 2,
@@ -60,8 +60,8 @@
           "h": 1538,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 41100,
-          "alt": "Opening page 2: A note on the text."
+          "bytes": 41262,
+          "alt": "Opening page 2: A NOTE ON THE TEXT."
         },
         {
           "n": 3,
@@ -138,15 +138,20 @@
         "w": 580,
         "h": 622
       },
+      "pdf": {
+        "file": "russian-novel-notes-by-page.pdf",
+        "bytes": 129460,
+        "pages": 10
+      },
       "sandbox": {
         "file": "russian-novel-notes-by-page.postext",
-        "bytes": 56011,
+        "bytes": 56694,
         "folio": "d85d72dd",
         "chapters": [
           {
             "pages": 10,
-            "hash": "f1b521caee1d898c",
-            "lines": "42e8387fc693fd03"
+            "hash": "3b30a47ae3d325d4",
+            "lines": "8b41b30669496c2a"
           }
         ]
       },
@@ -224,25 +229,38 @@
           "headingStyles[].breakBefore",
           "headingStyles[].breakBefore.enabled",
           "headingStyles[].breakBefore.parity",
+          "headingStyles[].color",
+          "headingStyles[].fontSize",
           "headingStyles[].footer",
           "headingStyles[].footer.elements",
           "headingStyles[].header",
           "headingStyles[].header.elements",
           "headingStyles[].id",
+          "headingStyles[].letterSpacing",
           "headingStyles[].numberPosition",
           "headingStyles[].numbered",
           "headingStyles[].runningChapter",
+          "headingStyles[].textTransform",
           "headings",
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
           "headings.levels[].advancedDesign",
           "headings.levels[].breakBefore",
+          "headings.levels[].color",
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].numberPosition",
           "headings.levels[].numberingTemplate",
+          "headings.textAlign",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.footnotes",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -278,13 +296,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 336,
-        "designElements": 18,
+        "configLeaves": 474,
+        "designElements": 26,
         "directives": [
           ":::paragraphs"
         ],
@@ -326,6 +345,7 @@
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
+          "screen-overrides",
           "section-running-heads",
           "unnumbered-headings",
           "word-ties"
@@ -345,11 +365,6 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
-          },
-          {
             "check": "vdt",
             "severity": "info",
             "detail": "the layout changed since the committed capture"
@@ -368,13 +383,13 @@
       }
     },
     "es": {
-      "hash8": "14b6e932",
-      "vdtHash": "f792ea75ea653ffd2adaa1d61523801e0f1734d3",
+      "hash8": "957661f4",
+      "vdtHash": "1a75e0b0dfcc6fab113e6b93764049b7771a4a3f",
       "timings": {
-        "importMs": 1307,
-        "fontsMs": 25,
-        "buildMs": 33,
-        "totalMs": 3444,
+        "importMs": 859,
+        "fontsMs": 26,
+        "buildMs": 31,
+        "totalMs": 1899,
         "builds": 1
       },
       "specimen": {
@@ -395,7 +410,7 @@
           "Oranienbaum"
         ],
         "pages": 10,
-        "ownLines": 149
+        "ownLines": 174
       },
       "pages": [
         {
@@ -407,7 +422,7 @@
           "file": "p01.webp",
           "strip": "p01.s.webp",
           "bytes": 17912,
-          "alt": "Página de apertura 1: Война и мир."
+          "alt": "Página de apertura 1: ВОЙНА И МИР."
         },
         {
           "n": 2,
@@ -418,7 +433,7 @@
           "file": "p02.webp",
           "strip": "p02.s.webp",
           "bytes": 42648,
-          "alt": "Página de apertura 2: Sobre el texto."
+          "alt": "Página de apertura 2: SOBRE EL TEXTO."
         },
         {
           "n": 3,
@@ -495,15 +510,20 @@
         "w": 580,
         "h": 622
       },
+      "pdf": {
+        "file": "russian-novel-notes-by-page.pdf",
+        "bytes": 130185,
+        "pages": 10
+      },
       "sandbox": {
         "file": "russian-novel-notes-by-page.postext",
-        "bytes": 56008,
+        "bytes": 56696,
         "folio": "d85d72dd",
         "chapters": [
           {
             "pages": 10,
-            "hash": "1e83f8da07cb2c60",
-            "lines": "3273145f77c57981"
+            "hash": "518818d324d515ef",
+            "lines": "0e9a78ff9e3a6f61"
           }
         ]
       },
@@ -581,25 +601,38 @@
           "headingStyles[].breakBefore",
           "headingStyles[].breakBefore.enabled",
           "headingStyles[].breakBefore.parity",
+          "headingStyles[].color",
+          "headingStyles[].fontSize",
           "headingStyles[].footer",
           "headingStyles[].footer.elements",
           "headingStyles[].header",
           "headingStyles[].header.elements",
           "headingStyles[].id",
+          "headingStyles[].letterSpacing",
           "headingStyles[].numberPosition",
           "headingStyles[].numbered",
           "headingStyles[].runningChapter",
+          "headingStyles[].textTransform",
           "headings",
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
           "headings.levels[].advancedDesign",
           "headings.levels[].breakBefore",
+          "headings.levels[].color",
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].numberPosition",
           "headings.levels[].numberingTemplate",
+          "headings.textAlign",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.footnotes",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -635,13 +668,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 336,
-        "designElements": 18,
+        "configLeaves": 474,
+        "designElements": 26,
         "directives": [
           ":::paragraphs"
         ],
@@ -683,6 +717,7 @@
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
+          "screen-overrides",
           "section-running-heads",
           "unnumbered-headings",
           "word-ties"
@@ -702,11 +737,6 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
-          },
-          {
             "check": "vdt",
             "severity": "info",
             "detail": "the layout changed since the committed capture"
@@ -725,13 +755,13 @@
       }
     },
     "ru": {
-      "hash8": "888c3222",
-      "vdtHash": "0a1756a38935099cab4ada7f9680a3c40c72d7ac",
+      "hash8": "6fd2ff55",
+      "vdtHash": "c68316d858283a467929ae16418d8576047ee955",
       "timings": {
-        "importMs": 1532,
-        "fontsMs": 29,
-        "buildMs": 34,
-        "totalMs": 3358,
+        "importMs": 871,
+        "fontsMs": 26,
+        "buildMs": 33,
+        "totalMs": 1902,
         "builds": 1
       },
       "specimen": {
@@ -752,7 +782,7 @@
           "Oranienbaum"
         ],
         "pages": 10,
-        "ownLines": 149
+        "ownLines": 174
       },
       "pages": [
         {
@@ -764,7 +794,7 @@
           "file": "p01.webp",
           "strip": "p01.s.webp",
           "bytes": 17912,
-          "alt": "Начальная полоса 1: Война и мир."
+          "alt": "Начальная полоса 1: ВОЙНА И МИР."
         },
         {
           "n": 2,
@@ -775,7 +805,7 @@
           "file": "p02.webp",
           "strip": "p02.s.webp",
           "bytes": 44032,
-          "alt": "Начальная полоса 2: О тексте."
+          "alt": "Начальная полоса 2: О ТЕКСТЕ."
         },
         {
           "n": 3,
@@ -852,15 +882,20 @@
         "w": 580,
         "h": 622
       },
+      "pdf": {
+        "file": "russian-novel-notes-by-page.pdf",
+        "bytes": 127930,
+        "pages": 10
+      },
       "sandbox": {
         "file": "russian-novel-notes-by-page.postext",
-        "bytes": 55995,
+        "bytes": 56677,
         "folio": "d85d72dd",
         "chapters": [
           {
             "pages": 10,
-            "hash": "89aa4a8856bd949c",
-            "lines": "f21cc896881ee5a8"
+            "hash": "9c443edb29909751",
+            "lines": "42750cd6c45dade8"
           }
         ]
       },
@@ -938,25 +973,38 @@
           "headingStyles[].breakBefore",
           "headingStyles[].breakBefore.enabled",
           "headingStyles[].breakBefore.parity",
+          "headingStyles[].color",
+          "headingStyles[].fontSize",
           "headingStyles[].footer",
           "headingStyles[].footer.elements",
           "headingStyles[].header",
           "headingStyles[].header.elements",
           "headingStyles[].id",
+          "headingStyles[].letterSpacing",
           "headingStyles[].numberPosition",
           "headingStyles[].numbered",
           "headingStyles[].runningChapter",
+          "headingStyles[].textTransform",
           "headings",
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
           "headings.levels[].advancedDesign",
           "headings.levels[].breakBefore",
+          "headings.levels[].color",
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].numberPosition",
           "headings.levels[].numberingTemplate",
+          "headings.textAlign",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.footnotes",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -992,13 +1040,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 336,
-        "designElements": 18,
+        "configLeaves": 474,
+        "designElements": 26,
         "directives": [
           ":::paragraphs"
         ],
@@ -1040,6 +1089,7 @@
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
+          "screen-overrides",
           "section-running-heads",
           "unnumbered-headings",
           "word-ties"
@@ -1058,11 +1108,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",

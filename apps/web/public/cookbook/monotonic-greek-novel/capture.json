@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "monotonic-greek-novel",
-  "sourceHash": "96fc4b70e5b819816b759976feebb9d4fa59a23008b5932c036e8dba73bb5482",
+  "sourceHash": "79483d58d92c2236925741570c8d7e305afe80aa04f478ce7b045f553899db2d",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.139.1",
+    "postextPdf": "1.139.1",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:59.549Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-16T18:41:54.708Z",
   "variants": {
     "en": {
-      "hash8": "5ddd325c",
-      "vdtHash": "dc7dc9a9f64816ef6dedc59bb28428e04ca430ed",
+      "hash8": "c0ea558c",
+      "vdtHash": "63899f665f32324d7099ab8b10d013847d9eaf08",
       "timings": {
-        "importMs": 821,
+        "importMs": 779,
         "fontsMs": 26,
-        "buildMs": 77,
-        "totalMs": 1725,
+        "buildMs": 87,
+        "totalMs": 1690,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Literata"
         ],
         "pages": 7,
-        "ownLines": 151
+        "ownLines": 169
       },
       "pages": [
         {
@@ -60,8 +60,8 @@
           "h": 1519,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 36862,
-          "alt": "Opening page 2: A note on the text."
+          "bytes": 37334,
+          "alt": "Opening page 2: A NOTE ON THE TEXT."
         },
         {
           "n": 3,
@@ -71,7 +71,7 @@
           "h": 1519,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 106384,
+          "bytes": 116048,
           "alt": "Opening page 3: Αʹ."
         },
         {
@@ -82,7 +82,7 @@
           "h": 1519,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 140576,
+          "bytes": 152526,
           "alt": "Page 4."
         },
         {
@@ -93,7 +93,7 @@
           "h": 1519,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 133658,
+          "bytes": 136314,
           "alt": "Page 5."
         },
         {
@@ -104,7 +104,7 @@
           "h": 1519,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 142722,
+          "bytes": 139328,
           "alt": "Page 6."
         },
         {
@@ -115,7 +115,7 @@
           "h": 1519,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 84502,
+          "bytes": 63684,
           "alt": "Page 7."
         }
       ],
@@ -149,14 +149,20 @@
         "w": 580,
         "h": 622
       },
+      "pdf": {
+        "file": "monotonic-greek-novel.pdf",
+        "bytes": 64799,
+        "pages": 7
+      },
       "sandbox": {
         "file": "monotonic-greek-novel.postext",
-        "bytes": 42673,
+        "bytes": 45158,
+        "folio": "c7fbf968",
         "chapters": [
           {
             "pages": 7,
-            "hash": "0349baeade1eb88a",
-            "lines": "0e03c89b06e67011"
+            "hash": "d5de72201e25d062",
+            "lines": "068f7f96ce4ea890"
           }
         ]
       },
@@ -169,13 +175,16 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
           "bodyText.fontSize",
+          "bodyText.gradedRuntPenalty",
           "bodyText.hyphenateAcrossColumns",
           "bodyText.hyphenation",
+          "bodyText.hyphenation.lastWord",
           "bodyText.hyphenation.leftMin",
           "bodyText.hyphenation.rightMin",
           "bodyText.indentAfterHeading",
@@ -226,18 +235,32 @@
           "headingStyles[].breakBefore",
           "headingStyles[].breakBefore.enabled",
           "headingStyles[].breakBefore.parity",
+          "headingStyles[].color",
+          "headingStyles[].fontFamily",
+          "headingStyles[].fontSize",
+          "headingStyles[].fontWeight",
           "headingStyles[].footer",
           "headingStyles[].footer.elements",
           "headingStyles[].header",
           "headingStyles[].header.elements",
           "headingStyles[].id",
+          "headingStyles[].letterSpacing",
           "headingStyles[].marginBottom",
+          "headingStyles[].textTransform",
           "headings",
+          "headings.color",
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].level",
+          "headings.textAlign",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -272,13 +295,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 290,
-        "designElements": 15,
+        "configLeaves": 461,
+        "designElements": 24,
         "directives": [
           ":::paragraphs"
         ],
@@ -321,6 +345,7 @@
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
+          "screen-overrides",
           "section-running-heads"
         ],
         "suggestedLevel": 3
@@ -329,28 +354,23 @@
         "converged": true,
         "iterationCount": 2,
         "looseLines": {
-          "count": 2,
-          "share": 0.0206,
-          "worst": 2.32
+          "count": 0,
+          "share": 0,
+          "worst": 1.6
         },
         "raggedLines": {
           "count": 0
         },
+        "runtFixes": {
+          "count": 3,
+          "tracked": 2,
+          "worst": 10
+        },
         "findings": [
           {
-            "check": "C24",
-            "severity": "warn",
-            "detail": "2 of 97 justified lines (2.1 %) stretch past 1.6× (worst 2.32×); loosest: p. 4 2.32× “«Είναι μεσημέρι» της εφώναξε άσπλαχνα η μάνα τη…”, p. 7 1.89× “Κ’ εχαιρέτησαν τη νοικοκυρά πηγαίνοντας αφρόντι…”"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.88: pixels may differ"
-          },
-          {
-            "check": "vdt",
+            "check": "C35",
             "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "2 paragraphs set a line short with tracking (worst −10‰, the cap): p. 4 −10‰ “Όλο παίζοντας με το βέντουλο εφώναξε στην κρεβατ…”, p. 4 −5‰ “Από το γιαλό ανέβαιναν βιαστικά στο καντούνι τρε…”"
           },
           {
             "check": "sandbox",
@@ -366,13 +386,13 @@
       }
     },
     "es": {
-      "hash8": "3cb48f0b",
-      "vdtHash": "eddf6004726eff40ede6a1337a21003904564ae1",
+      "hash8": "9c6a3d9c",
+      "vdtHash": "e9a52a9991e5ba1c551a757b76561d2ddc92ac96",
       "timings": {
-        "importMs": 943,
-        "fontsMs": 25,
-        "buildMs": 80,
-        "totalMs": 2514,
+        "importMs": 813,
+        "fontsMs": 27,
+        "buildMs": 90,
+        "totalMs": 1708,
         "builds": 1
       },
       "specimen": {
@@ -393,7 +413,7 @@
           "Literata"
         ],
         "pages": 7,
-        "ownLines": 151
+        "ownLines": 169
       },
       "pages": [
         {
@@ -415,8 +435,8 @@
           "h": 1519,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 39142,
-          "alt": "Página de apertura 2: Nota sobre el texto."
+          "bytes": 39390,
+          "alt": "Página de apertura 2: NOTA SOBRE EL TEXTO."
         },
         {
           "n": 3,
@@ -426,7 +446,7 @@
           "h": 1519,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 106384,
+          "bytes": 116048,
           "alt": "Página de apertura 3: Αʹ."
         },
         {
@@ -437,7 +457,7 @@
           "h": 1519,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 140576,
+          "bytes": 152526,
           "alt": "Página 4."
         },
         {
@@ -448,7 +468,7 @@
           "h": 1519,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 133658,
+          "bytes": 136314,
           "alt": "Página 5."
         },
         {
@@ -459,7 +479,7 @@
           "h": 1519,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 142722,
+          "bytes": 139328,
           "alt": "Página 6."
         },
         {
@@ -470,7 +490,7 @@
           "h": 1519,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 84502,
+          "bytes": 63684,
           "alt": "Página 7."
         }
       ],
@@ -504,14 +524,20 @@
         "w": 580,
         "h": 622
       },
+      "pdf": {
+        "file": "monotonic-greek-novel.pdf",
+        "bytes": 65773,
+        "pages": 7
+      },
       "sandbox": {
         "file": "monotonic-greek-novel.postext",
-        "bytes": 42671,
+        "bytes": 45166,
+        "folio": "c7fbf968",
         "chapters": [
           {
             "pages": 7,
-            "hash": "7b72bc4661dd2236",
-            "lines": "b6c7d23919f4ddf3"
+            "hash": "d4bb446c54246352",
+            "lines": "1f6ebe8831a93aa2"
           }
         ]
       },
@@ -524,13 +550,16 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
           "bodyText.fontSize",
+          "bodyText.gradedRuntPenalty",
           "bodyText.hyphenateAcrossColumns",
           "bodyText.hyphenation",
+          "bodyText.hyphenation.lastWord",
           "bodyText.hyphenation.leftMin",
           "bodyText.hyphenation.rightMin",
           "bodyText.indentAfterHeading",
@@ -581,18 +610,32 @@
           "headingStyles[].breakBefore",
           "headingStyles[].breakBefore.enabled",
           "headingStyles[].breakBefore.parity",
+          "headingStyles[].color",
+          "headingStyles[].fontFamily",
+          "headingStyles[].fontSize",
+          "headingStyles[].fontWeight",
           "headingStyles[].footer",
           "headingStyles[].footer.elements",
           "headingStyles[].header",
           "headingStyles[].header.elements",
           "headingStyles[].id",
+          "headingStyles[].letterSpacing",
           "headingStyles[].marginBottom",
+          "headingStyles[].textTransform",
           "headings",
+          "headings.color",
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].level",
+          "headings.textAlign",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -627,13 +670,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 290,
-        "designElements": 15,
+        "configLeaves": 461,
+        "designElements": 24,
         "directives": [
           ":::paragraphs"
         ],
@@ -676,6 +720,7 @@
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
+          "screen-overrides",
           "section-running-heads"
         ],
         "suggestedLevel": 3
@@ -684,28 +729,23 @@
         "converged": true,
         "iterationCount": 2,
         "looseLines": {
-          "count": 4,
-          "share": 0.0412,
-          "worst": 2.32
+          "count": 0,
+          "share": 0,
+          "worst": 1.6
         },
         "raggedLines": {
           "count": 0
         },
+        "runtFixes": {
+          "count": 3,
+          "tracked": 2,
+          "worst": 10
+        },
         "findings": [
           {
-            "check": "C24",
-            "severity": "warn",
-            "detail": "4 of 97 justified lines (4.1 %) stretch past 1.6× (worst 2.32×); loosest: p. 4 2.32× “«Είναι μεσημέρι» της εφώναξε άσπλαχνα η μάνα τη…”, p. 2 1.93× “και το χρήμα (El honor y el dinero) en 1914. Su…”, p. 7 1.89× “Κ’ εχαιρέτησαν τη νοικοκυρά πηγαίνοντας αφρόντι…”"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.88: pixels may differ"
-          },
-          {
-            "check": "vdt",
+            "check": "C35",
             "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "2 paragraphs set a line short with tracking (worst −10‰, the cap): p. 4 −10‰ “Όλο παίζοντας με το βέντουλο εφώναξε στην κρεβατ…”, p. 4 −5‰ “Από το γιαλό ανέβαιναν βιαστικά στο καντούνι τρε…”"
           },
           {
             "check": "sandbox",
@@ -721,13 +761,13 @@
       }
     },
     "el": {
-      "hash8": "d9f4f845",
-      "vdtHash": "c83ccc84b48f26a542551be5aedacfca149d998a",
+      "hash8": "111e5831",
+      "vdtHash": "eb825555fa4f76fb1d69ab438f7cbaa74042b4f6",
       "timings": {
-        "importMs": 1255,
+        "importMs": 808,
         "fontsMs": 27,
-        "buildMs": 79,
-        "totalMs": 2539,
+        "buildMs": 88,
+        "totalMs": 1710,
         "builds": 1
       },
       "specimen": {
@@ -748,7 +788,7 @@
           "Literata"
         ],
         "pages": 7,
-        "ownLines": 151
+        "ownLines": 169
       },
       "pages": [
         {
@@ -770,8 +810,8 @@
           "h": 1519,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 40530,
-          "alt": "Εναρκτήρια σελίδα 2: Σημείωμα για το κείμενο."
+          "bytes": 40884,
+          "alt": "Εναρκτήρια σελίδα 2: ΣΗΜΕΙΩΜΑ ΓΙΑ ΤΟ ΚΕΙΜΕΝΟ."
         },
         {
           "n": 3,
@@ -781,7 +821,7 @@
           "h": 1519,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 106384,
+          "bytes": 116048,
           "alt": "Εναρκτήρια σελίδα 3: Αʹ."
         },
         {
@@ -792,7 +832,7 @@
           "h": 1519,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 140576,
+          "bytes": 152526,
           "alt": "Σελίδα 4."
         },
         {
@@ -803,7 +843,7 @@
           "h": 1519,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 133658,
+          "bytes": 136314,
           "alt": "Σελίδα 5."
         },
         {
@@ -814,7 +854,7 @@
           "h": 1519,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 142722,
+          "bytes": 139328,
           "alt": "Σελίδα 6."
         },
         {
@@ -825,7 +865,7 @@
           "h": 1519,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 84502,
+          "bytes": 63684,
           "alt": "Σελίδα 7."
         }
       ],
@@ -859,14 +899,20 @@
         "w": 580,
         "h": 622
       },
+      "pdf": {
+        "file": "monotonic-greek-novel.pdf",
+        "bytes": 60177,
+        "pages": 7
+      },
       "sandbox": {
         "file": "monotonic-greek-novel.postext",
-        "bytes": 42673,
+        "bytes": 45170,
+        "folio": "c7fbf968",
         "chapters": [
           {
             "pages": 7,
-            "hash": "b3b9514db655b69b",
-            "lines": "10ae823505aa9b55"
+            "hash": "4e9d12c7587cc137",
+            "lines": "0cc1695156b21783"
           }
         ]
       },
@@ -879,13 +925,16 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
           "bodyText.fontSize",
+          "bodyText.gradedRuntPenalty",
           "bodyText.hyphenateAcrossColumns",
           "bodyText.hyphenation",
+          "bodyText.hyphenation.lastWord",
           "bodyText.hyphenation.leftMin",
           "bodyText.hyphenation.rightMin",
           "bodyText.indentAfterHeading",
@@ -936,18 +985,32 @@
           "headingStyles[].breakBefore",
           "headingStyles[].breakBefore.enabled",
           "headingStyles[].breakBefore.parity",
+          "headingStyles[].color",
+          "headingStyles[].fontFamily",
+          "headingStyles[].fontSize",
+          "headingStyles[].fontWeight",
           "headingStyles[].footer",
           "headingStyles[].footer.elements",
           "headingStyles[].header",
           "headingStyles[].header.elements",
           "headingStyles[].id",
+          "headingStyles[].letterSpacing",
           "headingStyles[].marginBottom",
+          "headingStyles[].textTransform",
           "headings",
+          "headings.color",
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].level",
+          "headings.textAlign",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -982,13 +1045,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 290,
-        "designElements": 15,
+        "configLeaves": 461,
+        "designElements": 24,
         "directives": [
           ":::paragraphs"
         ],
@@ -1031,6 +1095,7 @@
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
+          "screen-overrides",
           "section-running-heads"
         ],
         "suggestedLevel": 3
@@ -1039,23 +1104,23 @@
         "converged": true,
         "iterationCount": 2,
         "looseLines": {
-          "count": 2,
-          "share": 0.0206,
-          "worst": 2.32
+          "count": 0,
+          "share": 0,
+          "worst": 1.6
         },
         "raggedLines": {
           "count": 0
         },
+        "runtFixes": {
+          "count": 3,
+          "tracked": 2,
+          "worst": 10
+        },
         "findings": [
           {
-            "check": "C24",
-            "severity": "warn",
-            "detail": "2 of 97 justified lines (2.1 %) stretch past 1.6× (worst 2.32×); loosest: p. 4 2.32× “«Είναι μεσημέρι» της εφώναξε άσπλαχνα η μάνα τη…”, p. 7 1.89× “Κ’ εχαιρέτησαν τη νοικοκυρά πηγαίνοντας αφρόντι…”"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.88: pixels may differ"
+            "check": "C35",
+            "severity": "info",
+            "detail": "2 paragraphs set a line short with tracking (worst −10‰, the cap): p. 4 −10‰ “Όλο παίζοντας με το βέντουλο εφώναξε στην κρεβατ…”, p. 4 −5‰ “Από το γιαλό ανέβαιναν βιαστικά στο καντούνι τρε…”"
           },
           {
             "check": "vdt",

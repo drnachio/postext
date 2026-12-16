@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "stepped-verse-lesenka",
-  "sourceHash": "9541064a5ee4fadcbb2ab68bc87732ba32a0b7c3939b36deabe06a253292819f",
+  "sourceHash": "3d31468a36d06dac9d8cce489698c4fe5cae28ec70e5b49bcf47cbe0619e75e7",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.139.1",
+    "postextPdf": "1.139.1",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:07.935Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-16T20:08:27.473Z",
   "variants": {
     "en": {
-      "hash8": "a056cefe",
-      "vdtHash": "a67bfcfcd9fd782e87dbae5e39767669388b4148",
+      "hash8": "60a330fb",
+      "vdtHash": "a61ba37387dd426047c0c8b333b21e1e4ced49c6",
       "timings": {
-        "importMs": 2074,
-        "fontsMs": 24,
-        "buildMs": 44,
-        "totalMs": 4290,
+        "importMs": 885,
+        "fontsMs": 26,
+        "buildMs": 43,
+        "totalMs": 1705,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Sofia Sans Extra Condensed"
         ],
         "pages": 4,
-        "ownLines": 136
+        "ownLines": 169
       },
       "pages": [
         {
@@ -49,7 +49,7 @@
           "h": 1529,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 38816,
+          "bytes": 38890,
           "alt": "Opening page 1: Стихи о советском паспорте."
         },
         {
@@ -112,15 +112,20 @@
         "w": 580,
         "h": 622
       },
+      "pdf": {
+        "file": "stepped-verse-lesenka.pdf",
+        "bytes": 25685,
+        "pages": 4
+      },
       "sandbox": {
         "file": "stepped-verse-lesenka.postext",
-        "bytes": 17519,
+        "bytes": 18497,
         "folio": "cbf6d711",
         "chapters": [
           {
             "pages": 4,
-            "hash": "04ae42cc2b883f8e",
-            "lines": "495aa59f69b6f2f7"
+            "hash": "433af4780d618062",
+            "lines": "b11fcc295578e9e7"
           }
         ]
       },
@@ -133,6 +138,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.color",
           "bodyText.fontFamily",
           "bodyText.fontSize",
@@ -188,17 +194,27 @@
           "headingStyles",
           "headingStyles[].advancedDesign",
           "headingStyles[].advancedDesign.enabled",
+          "headingStyles[].advancedDesign.minHeight",
           "headingStyles[].advancedDesign.slot",
           "headingStyles[].breakBefore",
           "headingStyles[].breakBefore.enabled",
           "headingStyles[].breakBefore.parity",
           "headingStyles[].id",
           "headingStyles[].numbered",
+          "headingStyles[].span",
           "headings",
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
           "headings.levels[].level",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.lineNumbers",
+          "htmlViewer.overrides.paragraphStyles",
           "layout",
           "layout.layoutType",
           "lineNumbers",
@@ -246,16 +262,16 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "lineNumbers",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 329,
-        "designElements": 18,
+        "configLeaves": 563,
+        "designElements": 32,
         "directives": [
-          ":::pagebreak",
           ":::verse",
           ":::callout",
           ":::paragraphs"
@@ -294,11 +310,11 @@
           "line-numbers",
           "opener-design",
           "page-background",
-          "page-breaks",
           "page-role-filters",
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
+          "screen-overrides",
           "title-line-breaks",
           "unnumbered-headings",
           "verse"
@@ -318,16 +334,6 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es, ru"
@@ -341,13 +347,13 @@
       }
     },
     "es": {
-      "hash8": "13a3e7cb",
-      "vdtHash": "6c40ebbc791be96b5fbb658822a3cede53b8d945",
+      "hash8": "9182eeab",
+      "vdtHash": "1006ccba3420a52b4ae00d7ace86a68b25680373",
       "timings": {
-        "importMs": 1621,
-        "fontsMs": 29,
-        "buildMs": 46,
-        "totalMs": 2967,
+        "importMs": 901,
+        "fontsMs": 28,
+        "buildMs": 43,
+        "totalMs": 1757,
         "builds": 1
       },
       "specimen": {
@@ -368,7 +374,7 @@
           "Sofia Sans Extra Condensed"
         ],
         "pages": 4,
-        "ownLines": 136
+        "ownLines": 169
       },
       "pages": [
         {
@@ -379,7 +385,7 @@
           "h": 1529,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 38820,
+          "bytes": 38886,
           "alt": "Página de apertura 1: Стихи о советском паспорте."
         },
         {
@@ -442,15 +448,20 @@
         "w": 580,
         "h": 622
       },
+      "pdf": {
+        "file": "stepped-verse-lesenka.pdf",
+        "bytes": 25703,
+        "pages": 4
+      },
       "sandbox": {
         "file": "stepped-verse-lesenka.postext",
-        "bytes": 17473,
+        "bytes": 18451,
         "folio": "cbf6d711",
         "chapters": [
           {
             "pages": 4,
-            "hash": "803b91ad0fe582c5",
-            "lines": "6069088ba1664785"
+            "hash": "07afc8016f9b4a91",
+            "lines": "f25da1596d1e8715"
           }
         ]
       },
@@ -463,6 +474,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.color",
           "bodyText.fontFamily",
           "bodyText.fontSize",
@@ -518,17 +530,27 @@
           "headingStyles",
           "headingStyles[].advancedDesign",
           "headingStyles[].advancedDesign.enabled",
+          "headingStyles[].advancedDesign.minHeight",
           "headingStyles[].advancedDesign.slot",
           "headingStyles[].breakBefore",
           "headingStyles[].breakBefore.enabled",
           "headingStyles[].breakBefore.parity",
           "headingStyles[].id",
           "headingStyles[].numbered",
+          "headingStyles[].span",
           "headings",
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
           "headings.levels[].level",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.lineNumbers",
+          "htmlViewer.overrides.paragraphStyles",
           "layout",
           "layout.layoutType",
           "lineNumbers",
@@ -576,16 +598,16 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "lineNumbers",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 329,
-        "designElements": 18,
+        "configLeaves": 563,
+        "designElements": 32,
         "directives": [
-          ":::pagebreak",
           ":::verse",
           ":::callout",
           ":::paragraphs"
@@ -624,11 +646,11 @@
           "line-numbers",
           "opener-design",
           "page-background",
-          "page-breaks",
           "page-role-filters",
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
+          "screen-overrides",
           "title-line-breaks",
           "unnumbered-headings",
           "verse"
@@ -648,16 +670,6 @@
         },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: es, en, ru"
@@ -671,13 +683,13 @@
       }
     },
     "ru": {
-      "hash8": "60b8b952",
-      "vdtHash": "e46ae117095c8a108a4854ef265d6e4da1ad8cc0",
+      "hash8": "6ade3720",
+      "vdtHash": "d98a90f7cfdf2bd9bd5366b4ee72619dd63c7de3",
       "timings": {
-        "importMs": 1523,
-        "fontsMs": 24,
+        "importMs": 874,
+        "fontsMs": 25,
         "buildMs": 42,
-        "totalMs": 2788,
+        "totalMs": 1693,
         "builds": 1
       },
       "specimen": {
@@ -698,7 +710,7 @@
           "Sofia Sans Extra Condensed"
         ],
         "pages": 4,
-        "ownLines": 136
+        "ownLines": 169
       },
       "pages": [
         {
@@ -709,7 +721,7 @@
           "h": 1529,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 38824,
+          "bytes": 38886,
           "alt": "Начальная полоса 1: Стихи о советском паспорте."
         },
         {
@@ -772,15 +784,20 @@
         "w": 580,
         "h": 622
       },
+      "pdf": {
+        "file": "stepped-verse-lesenka.pdf",
+        "bytes": 25036,
+        "pages": 4
+      },
       "sandbox": {
         "file": "stepped-verse-lesenka.postext",
-        "bytes": 17468,
+        "bytes": 18443,
         "folio": "cbf6d711",
         "chapters": [
           {
             "pages": 4,
-            "hash": "31b1985b46411c59",
-            "lines": "65eee0ab11276fb5"
+            "hash": "daba5367e750daa5",
+            "lines": "1974a3551cec51a5"
           }
         ]
       },
@@ -793,6 +810,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.color",
           "bodyText.fontFamily",
           "bodyText.fontSize",
@@ -848,17 +866,27 @@
           "headingStyles",
           "headingStyles[].advancedDesign",
           "headingStyles[].advancedDesign.enabled",
+          "headingStyles[].advancedDesign.minHeight",
           "headingStyles[].advancedDesign.slot",
           "headingStyles[].breakBefore",
           "headingStyles[].breakBefore.enabled",
           "headingStyles[].breakBefore.parity",
           "headingStyles[].id",
           "headingStyles[].numbered",
+          "headingStyles[].span",
           "headings",
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
           "headings.levels[].level",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.lineNumbers",
+          "htmlViewer.overrides.paragraphStyles",
           "layout",
           "layout.layoutType",
           "lineNumbers",
@@ -906,16 +934,16 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "lineNumbers",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 329,
-        "designElements": 18,
+        "configLeaves": 563,
+        "designElements": 32,
         "directives": [
-          ":::pagebreak",
           ":::verse",
           ":::callout",
           ":::paragraphs"
@@ -954,11 +982,11 @@
           "line-numbers",
           "opener-design",
           "page-background",
-          "page-breaks",
           "page-role-filters",
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
+          "screen-overrides",
           "title-line-breaks",
           "unnumbered-headings",
           "verse"
@@ -977,16 +1005,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",

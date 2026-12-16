@@ -1,7 +1,7 @@
 ---
 title: "La prima pagina di un quotidiano greco a tre colonne"
 summary: "Una prima pagina in greco: testata in Didot, titolo in maiuscolo senza tonos, un capolettera di tre righe con attacco in maiuscolo e brevi al piede."
-plain: "La prima pagina di un immaginario giornale locale greco: il nome in alto, un grande titolo in maiuscolo, l’articolo principale su tre colonne con una lettera grande all’inizio, una cartina, gli orari dei traghetti e le brevi."
+plain: "La prima pagina di un immaginario giornale locale greco: il nome in alto, un grande titolo in maiuscolo, l’articolo principale su tre colonne con una lettera grande all’inizio, una foto del faro, gli orari dei traghetti e le brevi."
 description: "La prima pagina di un quotidiano greco composta con Postext: tre colonne con filetti, sillabazione 'el', maiuscole senza accento e un capolettera in GFS Didot."
 question: "Come compongo la prima pagina di un quotidiano greco con il titolo in maiuscolo e un capolettera?"
 aliases: ["greco", "giornale", "quotidiano", "prima pagina", "titolo", "capolettera", "iniziale", "tre colonne", "filetto tra colonne", "testata", "tonos", "maiuscole greche", "brevi", "Greek", "newspaper", "drop cap"]
@@ -9,13 +9,13 @@ aliases: ["greco", "giornale", "quotidiano", "prima pagina", "titolo", "capolett
 
 ## Che cosa comporrai
 
-La prima pagina di *Ο Φάρος* («Il Faro»), un quotidiano immaginario di una città portuale immaginaria, in formato compatto di 246 × 328 mm. La testata è in GFS Didot fra due manchette; l’articolo principale corre sotto un titolo di due righe in maiuscolo stretto e un sommario, poi su tre colonne di Noto Serif con filetti, a partire da un capolettera di tre righe. Una cartina della baia, larga una colonna, occupa la colonna centrale. Un secondo articolo con una tabella delle partenze e una fascia di brevi, su tre colonne proprie, chiudono la pagina. Tutto il testo è originale in greco; il colophon segue la lingua dell’edizione.
+La prima pagina di *Ο Φάρος* («Il Faro»), un quotidiano immaginario di una città portuale immaginaria, in formato compatto di 246 × 328 mm. La testata è in GFS Didot fra due manchette; l’articolo principale corre sotto un titolo di due righe in maiuscolo stretto e un sommario, poi su tre colonne di Noto Serif con filetti, a partire da un capolettera di tre righe. Una fotografia del faro acceso al crepuscolo, larga una colonna, occupa la colonna centrale. Un secondo articolo con una tabella delle partenze e una fascia di brevi, su tre colonne proprie, chiudono la pagina. Tutto il testo è originale in greco; il colophon segue la lingua dell’edizione.
 
 ## Preparazione
 
 ### 1 · Tre colonne di greco
 
-Il codice è [la risposta breve](#la-risposta-breve) qui sopra. `layoutType: 'multiple'` con `columnCount: 3` imposta tre colonne con un filetto sottile in mezzo ([impaginazione](/it/docs/configuration-page-layout)). `locale: 'el'` le sillaba con gli schemi monotonici, cosa che conta in una colonna di 69 mm dove una parola greca occupa spesso un terzo della riga. Spazi da 0,8 a 1,6 volte il normale e fino al 14 ‰ di spaziatura lasciano una sola riga della pagina oltre 1,6.
+Il codice è [la risposta breve](#la-risposta-breve) qui sopra. `layoutType: 'multiple'` con `columnCount: 3` imposta tre colonne con un filetto sottile in mezzo ([impaginazione](/it/docs/configuration-page-layout)). `locale: 'el'` le sillaba con gli schemi monotonici, cosa che conta in una colonna di 69 mm dove una parola greca occupa spesso un terzo della riga. Spazi da 0,8 a 1,6 volte il normale e fino al 14 ‰ di spaziatura non lasciano alcuna riga della pagina oltre 1,6.
 
 ### 2 · Un titolo in maiuscolo, scritto in minuscolo
 
@@ -38,5 +38,5 @@ Il titolo del giornale, «Ο Φάρος» nel frontmatter, è composto in maiusc
 ## Errori frequenti
 
 - Un riquadro che chiede un capolettera viene composto senza: il primo paragrafo di un articolo deve stare nel flusso, dopo il riquadro, non dentro.
-- Le brevi sono un riquadro con `placement="bottom"`: se la pagina sfora di una riga, l’intera fascia passa alla pagina seguente. Taglia il testo finché ci sta.
+- Le brevi fissano `placement: 'bottom'` nello stile del riquadro: se la pagina sfora di una riga, l’intera fascia passa alla pagina seguente. Taglia il testo finché ci sta (e imposta `placement: 'here'` in `htmlViewer.overrides` per la lettura fluida).
 - Le manchette sono larghe 52 mm. Una riga di numero più lunga va a capo, e la sua seconda riga corre sotto la prima lettera della testata; misura le manchette sullo spazio che lascia il nome.

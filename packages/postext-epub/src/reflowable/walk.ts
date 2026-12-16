@@ -963,13 +963,9 @@ class DocWalker {
   /** A `:::verse` poem (#378): its lines back to bayts. */
   private verse(block: VDTBlock, state: Container, key: string): void {
     const style = this.styleHints ? block.paragraphStyleId : undefined;
-    const node: VerseNode = {
-      k: 'verse',
-      pre: this.takePages(),
-      bayts: [],
-      ...(style ? { cls: [idOf('ps-', style)] } : {}),
-      ...(block.direction ? { dir: block.direction } : {}),
-    };
+    const csid = style ? enclosingCalloutStyle(block, this.calloutIds, this.callouts) : undefined;
+    if (csid && style) (this.book.calloutParaStyles ??= new Set()).add(`${csid}\u0000${style}`);
+    const node: VerseNode = { k: 'verse', pre: this.takePages(), bayts: [], ...(style ? { cls: [idOf('ps-', style)] } : {}), ...(block.direction ? { dir: block.direction } : {}) };
     state.nodes.push(node);
     this.book.verse = true;
     const open: OpenVerse = { node, top: this.topOf(state, node) };
@@ -982,6 +978,8 @@ class DocWalker {
    *  with its indent and the hang of its turnovers, in ems of its text. */
   private stanza(block: VDTBlock, state: Container, key: string): void {
     const style = this.styleHints ? block.paragraphStyleId : undefined;
+    const csid = style ? enclosingCalloutStyle(block, this.calloutIds, this.callouts) : undefined;
+    if (csid && style) (this.book.calloutParaStyles ??= new Set()).add(`${csid}\u0000${style}`);
     const em = fontPx(block.fontString) || this.bodyPx;
     // The hang the print gave a turnover, else the configuration's.
     let hangPx = dimensionToPx(this.config.bodyText.verse.hang, this.config.page.dpi, em);
@@ -993,14 +991,7 @@ class DocWalker {
         break;
       }
     }
-    const node: StanzaNode = {
-      k: 'stanza',
-      pre: this.takePages(),
-      lines: [],
-      hangEm: hangPx / em,
-      ...(style ? { cls: [idOf('ps-', style)] } : {}),
-      ...(block.direction ? { dir: block.direction } : {}),
-    };
+    const node: StanzaNode = { k: 'stanza', pre: this.takePages(), lines: [], hangEm: hangPx / em, ...(style ? { cls: [idOf('ps-', style)] } : {}), ...(block.direction ? { dir: block.direction } : {}) };
     state.nodes.push(node);
     this.book.stanzas = true;
     const open: OpenStanza = { node, top: this.topOf(state, node) };

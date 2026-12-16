@@ -15,7 +15,7 @@ Ein kleiner Klassiker in 14 × 21,5 cm, in GFS Didot, der polytonischen Schrift 
 
 ### 1 · Den Text als grc auszeichnen und seine Akzentbuchstaben laden
 
-Der Code steht in [der kurzen Antwort](#die-kurze-antwort) oben. `locale: 'grc'` wählt die polytonischen Muster ([Silbentrennung](/de/docs/configuration-language)), die einen Spiritus, einen Zirkumflex, ein Iota subscriptum oder ein Trema als Teil des Buchstabens lesen, auf dem sie stehen. Seite 1 trennt Βατρα-χομυομαχία, ἐπι-δειξάμενος und τυράν-νου. Fontsource teilt jede Schrift nach Schriftsystemen, und `loadFonts` lädt nur die Dateien latin und greek. Die vorkomponierten polytonischen Buchstaben, U+1F00–1FFF, liegen in einer dritten Datei, greek-ext, die `loadGreekExtended` vor dem Satz für jede Schrift nachlädt. Rufen Sie sie nach `loadFonts` auf, sonst hält die Engine die Schrift für geladen und überspringt die Datei greek.
+Der Code steht in [der kurzen Antwort](#die-kurze-antwort) oben. `locale: 'grc'` wählt die polytonischen Muster ([Silbentrennung](/de/docs/configuration-language)), die einen Spiritus, einen Zirkumflex, ein Iota subscriptum oder ein Trema als Teil des Buchstabens lesen, auf dem sie stehen. Seite 1 trennt Βατρα-χομυομαχία, ἐπι-δειξάμενος und ἀπέ-λιπεν. Fontsource teilt jede Schrift nach Schriftsystemen, und `fontsourceResolver` lädt nur latin und greek. Die vorkomponierten polytonischen Buchstaben, U+1F00–1FFF, liegen in einer dritten Datei, greek-ext: `polytonicResolver` hängt sie an, sodass `buildDocumentWithFonts` alle drei Dateien für Messung und Canvas lädt und registriert, und `polytonicPdfProvider` bettet denselben Schnitt im PDF ein.
 
 ### 2 · Jeden fünften Vers am Außenrand zählen
 
@@ -33,5 +33,5 @@ Der Code steht in [der kurzen Antwort](#die-kurze-antwort) oben. `locale: 'grc'`
 
 - Ohne die Datei greek-ext fällt jeder akzentuierte Vokal auf eine Systemschrift, die selten passt. Die Aufnahme prüft jede Glyphe gegen die geladenen Dateien (C36) und lehnt eine solche Seite ab.
 - GFS Didot hat nur einen Schnitt und keine Kursive: Eine Betonung würde der Renderer schräg stellen. Die Notiz zum Text steht deshalb aufrecht.
-- Der PDF-Schriftlieferant des Kits lädt nur latin und greek, daher zeigt dieses Rezept die Canvas-Ansicht und bietet kein PDF an.
+- Der `fontsourceProvider` des Kits lädt nur latin und greek: ohne `polytonicPdfProvider`, das `greek-ext` anhängt, würden vorkomponierte polytonische Vokale im PDF fehlen.
 - Kein Vers der Übersetzung darf breiter sein als die Satzbreite. Ein umbrechender Vers schiebt den Rest der Seite um eine Zeile nach unten, und die beiden Seiten stehen nicht mehr Vers für Vers gegenüber; 103 mm bei 10,2 pt fassen Eftaliotis’ längsten Vers, 59 Buchstaben.

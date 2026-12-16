@@ -41841,5 +41841,245 @@
         "ar": "التمارين في HTML وEPUB"
       }
     }
+  },
+  "image-nine-slice": {
+    "label": {
+      "en": "Nine-slice bitmap scaling",
+      "es": "Escalado en nueve cortes",
+      "ca": "Escalat en nou talls",
+      "zh": "九宫格位图缩放",
+      "ar": "تحجيم الصور بتسع شرائح",
+      "ja": "9スライスビットマップ拡大縮小",
+      "pt": "Escala de bitmap em nove fatias",
+      "fr": "Mise à l’échelle en neuf tranches",
+      "de": "Nine-Slice-Bitmap-Skalierung",
+      "it": "Ridimensionamento bitmap nine-slice",
+      "el": "Κλιμάκωση εικόνας εννέα τμημάτων",
+      "ru": "Масштабирование по 9-сетке (nine-slice)"
+    },
+    "definition": {
+      "en": "Keep bitmap decoration corners unstretched while edges stretch or repeat as a composed frame grows (`fit: 'slice'`, `slice`).",
+      "es": "Mantiene sin deformar las esquinas de una decoración raster mientras los bordes se estiran o repiten al crecer el marco (`fit: 'slice'`, `slice`).",
+      "ca": "Manté sense deformar les cantonades d’una decoració de mapa de bits mentre les vores s’estiren o es repeteixen quan creix el marc (`fit: 'slice'`, `slice`).",
+      "zh": "通过 `fit: 'slice'` 与 `slice` 锁定装饰位图的四角尺寸，框体增高时仅拉伸或平铺四边与中心。",
+      "ar": "يحافظ على زوايا الصور الزخرفية دون تمدد بينما تتمدد الحواف أو تتكرر مع نمو الإطار (`fit: 'slice'` و`slice`).",
+      "ja": "`fit: 'slice'` と `slice` で装飾ビットマップの四隅を固定し、枠が伸びても辺と中央だけを伸縮または反復します。",
+      "pt": "Preserva os cantos de decorações bitmap sem distorção enquanto bordas esticam ou se repetem conforme o quadro cresce (`fit: 'slice'`, `slice`).",
+      "fr": "Préserve les coins d’une image décorative sans déformation pendant que les bords s’étirent ou se répètent lorsque le cadre grandit (`fit: 'slice'`, `slice`).",
+      "de": "Hält Ecken dekorativer Bitmaps unverzerrt, während Kanten beim Wachsen des Rahmens gestreckt oder gekachelt werden (`fit: 'slice'`, `slice`).",
+      "it": "Mantiene intatti gli angoli delle immagini decorative mentre i bordi si estendono o si ripetono al crescere del riquadro (`fit: 'slice'`, `slice`).",
+      "el": "Διατηρεί τις γωνίες μιας διακοσμητικής εικόνας αναλλοίωτες ενώ οι ακμές τεντώνονται ή επαναλαμβάνονται καθώς μεγαλώνει το πλαίσιο (`fit: 'slice'`, `slice`).",
+      "ru": "Сохраняет углы декоративного растра без искажений, растягивая или повторяя лишь стороны и центр при росте рамки (`fit: 'slice'`, `slice`)."
+    },
+    "aliases": {
+      "en": [
+        "nine-slice",
+        "9-slice",
+        "border-image",
+        "fit: slice",
+        "bitmap corners",
+        "slice"
+      ],
+      "es": [
+        "nueve cortes",
+        "nine-slice",
+        "esquinas bitmap",
+        "fit: slice",
+        "border-image"
+      ],
+      "ca": [
+        "nou talls",
+        "nine-slice",
+        "cantonades bitmap",
+        "fit: slice"
+      ],
+      "zh": [
+        "九宫格",
+        "nine-slice",
+        "边角不变形",
+        "fit: slice"
+      ],
+      "ar": [
+        "تسع شرائح",
+        "nine-slice",
+        "زوايا الصورة",
+        "fit: slice"
+      ],
+      "ja": [
+        "9スライス",
+        "nine-slice",
+        "角を固定",
+        "fit: slice"
+      ],
+      "pt": [
+        "nove fatias",
+        "nine-slice",
+        "cantos bitmap",
+        "fit: slice"
+      ],
+      "fr": [
+        "neuf tranches",
+        "nine-slice",
+        "coins image",
+        "fit: slice"
+      ],
+      "de": [
+        "Nine-Slice",
+        "9-Slice",
+        "Ecken erhalten",
+        "fit: slice"
+      ],
+      "it": [
+        "nine-slice",
+        "nove sezioni",
+        "angoli bitmap",
+        "fit: slice"
+      ],
+      "el": [
+        "εννέα τμήματα",
+        "nine-slice",
+        "γωνίες εικόνας",
+        "fit: slice"
+      ],
+      "ru": [
+        "nine-slice",
+        "9-slice",
+        "девять частей",
+        "fit: slice"
+      ]
+    },
+    "group": "page",
+    "since": "1.140.0",
+    "docs": {
+      "slug": "composed-pages",
+      "heading": {
+        "en": "Composed pages",
+        "es": "Páginas compuestas",
+        "ca": "Pàgines compostes",
+        "zh": "模板页",
+        "ar": "الصفحات المركّبة",
+        "ja": "テンプレートページ",
+        "pt": "Páginas compostas",
+        "fr": "Pages composées",
+        "de": "Zusammengesetzte Seiten",
+        "it": "Pagine composte",
+        "el": "Στοιχειοθετημένες σελίδες",
+        "ru": "Макетные страницы"
+      }
+    }
+  },
+  "decoration-pair-overlap": {
+    "label": {
+      "en": "Decoration overlap guard",
+      "es": "Vigilancia de solape entre decoraciones",
+      "ca": "Vigilància de solapament entre decoracions",
+      "zh": "装饰元素重叠检查",
+      "ar": "فحص تداخل عناصر الزخرفة",
+      "ja": "装飾要素の重なり検知",
+      "pt": "Guarda de sobreposição de decorações",
+      "fr": "Détection de chevauchement de décorations",
+      "de": "Überlappungsprüfung für Dekorationen",
+      "it": "Controllo di sovrapposizione tra decorazioni",
+      "el": "Έλεγχος επικάλυψης διακοσμητικών",
+      "ru": "Контроль перекрытия декораций"
+    },
+    "definition": {
+      "en": "Opt in with `avoidOverlapWith` on any placed decoration element to report `decorationPairOverlap` whenever it collides with a named sibling such as a fixed footer.",
+      "es": "Activa `avoidOverlapWith` en cualquier elemento decorativo para emitir `decorationPairOverlap` si colisiona con otro elemento nombrado, como un pie fijo.",
+      "ca": "Activa `avoidOverlapWith` en qualsevol element decoratiu per emetre `decorationPairOverlap` si col·lisiona amb un altre element anomenat, com un peu fix.",
+      "zh": "在装饰元素上配置 `avoidOverlapWith`，当它与固定页脚等指定同级装饰发生碰撞时报告 `decorationPairOverlap`。",
+      "ar": "فعّل `avoidOverlapWith` على أي عنصر زخرفي للإبلاغ عن `decorationPairOverlap` عند تداخله مع عنصر مسمّى مثل تذييل ثابت.",
+      "ja": "装飾要素に `avoidOverlapWith` を指定すると、固定フッターなどの指定要素と重なった際に `decorationPairOverlap` を報告します。",
+      "pt": "Ative `avoidOverlapWith` em qualquer elemento decorativo para emitir `decorationPairOverlap` ao colidir com um irmão nomeado, como um rodapé fixo.",
+      "fr": "Activez `avoidOverlapWith` sur un élément décoratif pour signaler `decorationPairOverlap` dès qu’il chevauche un élément nommé comme un pied fixe.",
+      "de": "Mit `avoidOverlapWith` an einem Dekorationselement meldet Postext `decorationPairOverlap`, sobald es mit einem benannten Element wie einer festen Fußzeile kollidiert.",
+      "it": "Attiva `avoidOverlapWith` su un elemento decorativo per segnalare `decorationPairOverlap` quando collide con un altro elemento nominato come un piè di pagina fisso.",
+      "el": "Ενεργοποιήστε το `avoidOverlapWith` σε ένα διακοσμητικό στοιχείο ώστε να αναφέρεται `decorationPairOverlap` όταν συγκρούεται με ονοματισμένο στοιχείο όπως σταθερό υποσέλιδο.",
+      "ru": "Укажите `avoidOverlapWith` на элементе декорации, чтобы получать предупреждение `decorationPairOverlap` при наезде на указанный элемент (например, фиксированный колонтитул)."
+    },
+    "aliases": {
+      "en": [
+        "avoidOverlapWith",
+        "decorationPairOverlap",
+        "footer collision",
+        "decoration overlap"
+      ],
+      "es": [
+        "avoidOverlapWith",
+        "decorationPairOverlap",
+        "colisión con pie",
+        "solape decoración"
+      ],
+      "ca": [
+        "avoidOverlapWith",
+        "decorationPairOverlap",
+        "col·lisió amb peu"
+      ],
+      "zh": [
+        "avoidOverlapWith",
+        "decorationPairOverlap",
+        "页脚碰撞",
+        "装饰重叠"
+      ],
+      "ar": [
+        "avoidOverlapWith",
+        "decorationPairOverlap",
+        "تداخل التذييل"
+      ],
+      "ja": [
+        "avoidOverlapWith",
+        "decorationPairOverlap",
+        "フッター重なり"
+      ],
+      "pt": [
+        "avoidOverlapWith",
+        "decorationPairOverlap",
+        "colisão de rodapé"
+      ],
+      "fr": [
+        "avoidOverlapWith",
+        "decorationPairOverlap",
+        "collision pied de page"
+      ],
+      "de": [
+        "avoidOverlapWith",
+        "decorationPairOverlap",
+        "Fußzeilen-Kollision"
+      ],
+      "it": [
+        "avoidOverlapWith",
+        "decorationPairOverlap",
+        "collisione piè di pagina"
+      ],
+      "el": [
+        "avoidOverlapWith",
+        "decorationPairOverlap",
+        "επικάλυψη υποσέλιδου"
+      ],
+      "ru": [
+        "avoidOverlapWith",
+        "decorationPairOverlap",
+        "перекрытие подвала"
+      ]
+    },
+    "group": "page",
+    "since": "1.140.0",
+    "docs": {
+      "slug": "composed-pages",
+      "heading": {
+        "en": "Composed pages",
+        "es": "Páginas compuestas",
+        "ca": "Pàgines compostes",
+        "zh": "模板页",
+        "ar": "الصفحات المركّبة",
+        "ja": "テンプレートページ",
+        "pt": "Páginas compostas",
+        "fr": "Pages composées",
+        "de": "Zusammengesetzte Seiten",
+        "it": "Pagine composte",
+        "el": "Στοιχειοθετημένες σελίδες",
+        "ru": "Макетные страницы"
+      }
+    }
   }
 }

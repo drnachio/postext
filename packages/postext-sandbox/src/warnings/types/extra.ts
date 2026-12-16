@@ -7,4 +7,6 @@ export type ComposedExtraWarningPayload =
   | { kind: 'overlayFrameUnknown'; frame: string; template: string; page: number }
   | { kind: 'overlayRegionMissing'; page: number }
   | { kind: 'overlayRegionOutOfBounds'; page: number }
-  | { kind: 'overlayRegionOverlap'; page: number };
+  | { kind: 'overlayRegionOverlap'; page: number }
+  | { kind: 'decorationPairOverlap'; template: string; fenceIndex: number; element: string; withElement: string; overlapMm2: number; displacementMm: number; displacementPt: number; direction: 'up' | 'down' | 'left' | 'right'; page: number; locale?: string }
+  | { kind: 'imageSliceClamped'; element: string; resourceId: string; axis: 'x' | 'y' | 'both'; insetsMm: number; availableMm: number; page: number; template?: string; fenceIndex?: number };

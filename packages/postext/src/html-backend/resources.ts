@@ -78,18 +78,19 @@ function renderResourceLine(
         ? labelColor
         : color);
     const paintText = (seg: VDTLineSegment, at: number, inLink = false): string => {
+      const segTracking = tracking + (seg.tracking ?? 0);
       const font = quoteFontString(pickResourceFont(seg, fonts));
       const segColor = segColorOf(seg);
-      const fontDecl = font !== baseFont ? `font:${font};${tracking !== 0 ? ligaturesDecl() : ''}` : '';
+      const fontDecl = font !== baseFont ? `font:${font};${segTracking !== 0 ? ligaturesDecl() : ''}` : '';
       const colorDecl = segColor !== color ? `color:${segColor};` : '';
       const top = seg.baselineShift ? `${seg.baselineShift.toFixed(3)}px` : '0';
       // Its direction, untracked joining letters and styled runs (#379).
-      const box = segmentBox(seg, rootDir, rootLang, tracking, font, segColor, (probe) => ({ font: quoteFontString(pickResourceFont(probe, fonts)), color: segColor }));
+      const box = segmentBox(seg, rootDir, rootLang, segTracking, font, segColor, (probe) => ({ font: quoteFontString(pickResourceFont(probe, fonts)), color: segColor }));
       // A line set word by word as every line was before the CJK
       // features (see `renderSegments`).
       return struckHtml(seg, composed
         ? renderTextSegment(inLink ? { ...seg, refResourceId: undefined } : seg, at, top, fontDecl, colorDecl, segColor, line.letterSpacing ?? 0, segmentCjk(seg, lineDecl), box)
-        : renderWordTextSegment(inLink ? { ...seg, refResourceId: undefined } : seg, at, top, fontDecl, colorDecl, segColor, cjk && hasCJK(seg.text), box));
+        : renderWordTextSegment(inLink ? { ...seg, refResourceId: undefined } : seg, at, top, fontDecl, colorDecl, segColor, cjk && hasCJK(seg.text), box, tracking));
     };
     const links = glossLinkRuns();
     let x = 0;

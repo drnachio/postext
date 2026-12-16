@@ -1,0 +1,38 @@
+---
+title: "Marcs bitmap en nou talls i vigilància de solapaments"
+summary: "Dues làmines d’herbari que combinen vores bitmap en nou talls (`fit: 'slice'`) en marcs creixents amb `avoidOverlapWith` davant d’un peu fix."
+plain: "Dues làmines botàniques il·lustrades: marcs que creixen amb el text mantenint nítides les cantonades de la imatge i un segell mòbil protegit contra col·lisions amb el peu."
+description: "Conserva les cantonades de decoracions bitmap en marcs que creixen amb `fit: 'slice'` i detecta col·lisions amb peus fixos mitjançant `avoidOverlapWith`."
+question: "Com mantinc nítides les cantonades d’un marc bitmap i detecto solapaments amb un peu fix?"
+aliases: ["nou talls", "nine-slice", "fit: slice", "imageSliceClamped", "avoidOverlapWith", "decorationPairOverlap"]
+---
+
+## Què construiràs
+
+Dues làmines de 165 × 235 mm de l’*Arxiu d’herbari*. La **Làmina I** reutilitza un sol mapa de bits de 160 × 160 px (`plaque-frame.png`) darrere tres marcs d’alçades diferents amb cantonades bloquejades a 15 × 15 pt. La **Làmina II** ancora un segell botànic (`specimen-stamp`) sota un quadre de text creixent i declara `avoidOverlapWith: ['footer-band']` perquè qualsevol ampliació que empenyi el segell sobre el peu emeti `decorationPairOverlap`.
+
+## Mètode
+
+### 1 · Conserva cantonades amb `fit: 'slice'` i vigila col·lisions amb `avoidOverlapWith`
+
+<Excerpt region="answer" />
+
+Des de postext 1.140, `fit: 'slice'` divideix la imatge en nou retalls coherents entre Canvas, HTML/SVG i PDF (incrustant la imatge una sola vegada al PDF). A la Làmina II, `avoidOverlapWith: ['footer-band']` comprova el solapament en coordenades finals de full sense generar falsos positius en capes intencionades.
+
+### 2 · Vincula la decoració a les vores vives del marc
+
+Cada placa s’ancora a `#notes` (`top-left`) i pren l’amplada i l’alçada fins a les vores `right` i `bottom` del marc perquè el marc creixi automàticament amb el contingut.
+
+## Variacions
+
+### Canvia vores estirades per mosaic repetit
+
+```diff
+-  slice: { top: pt(15), right: pt(15), bottom: pt(15), left: pt(15), edges: 'stretch', center: 'stretch' },
++  slice: { top: pt(15), right: pt(15), bottom: pt(15), left: pt(15), edges: 'repeat', center: 'none' },
+```
+
+## Errors freqüents
+
+- Si la suma dels retalls oposats supera la imatge o la caixa de destinació, Postext els ajusta proporcionalment i emet `imageSliceClamped`.
+- `avoidOverlapWith` és opcional i només avalua elements que apareixen a la pàgina.

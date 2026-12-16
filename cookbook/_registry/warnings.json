@@ -13052,5 +13052,129 @@
         "ru": "Архивный PDF (PDF/A)"
       }
     }
+  },
+  "imageSliceClamped": {
+    "source": "engine",
+    "label": {
+      "en": "Nine-slice insets clamped",
+      "es": "Recortes de nueve cortes reducidos",
+      "ca": "Retalls de nou talls reduïts",
+      "zh": "九宫格边距已被压缩",
+      "ar": "تم تقليص هوامش التسع شرائح",
+      "ja": "9スライス余白を縮小",
+      "pt": "Recortes de nove fatias ajustados",
+      "fr": "Marges neuf tranches réduites",
+      "de": "Nine-Slice-Ränder gekürzt",
+      "it": "Margini nine-slice ridotti",
+      "el": "Περικοπή περιθωρίων εννέα τμημάτων",
+      "ru": "Отступы nine-slice сжаты"
+    },
+    "cause": {
+      "en": "The opposite nine-slice insets (`left + right` or `top + bottom`) exceeded the image's natural size or the rendered destination box, so Postext scaled them proportionally to prevent overlapping patches.",
+      "es": "Los recortes opuestos (`left + right` o `top + bottom`) superaron el tamaño natural de la imagen o del cuadro de destino, así que Postext los redujo proporcionalmente para evitar parches superpuestos.",
+      "ca": "Els retalls oposats (`left + right` o `top + bottom`) han superat la mida natural de la imatge o del quadre de destinació, i Postext els ha reduït proporcionalment per evitar superposicions.",
+      "zh": "相对的九宫格边距（`left + right` 或 `top + bottom`）超出了图片原始尺寸或目标框尺寸，Postext 已按比例缩小以避免片区重叠。",
+      "ar": "تجاوزت الهوامش المتقابلة (`left + right` أو `top + bottom`) الحجم الأصلي للصورة أو مربع الوجهة، فقام Postext بتقليصها تناسبيًا لتجنب تداخل الشرائح.",
+      "ja": "対向する9スライス余白（`left + right` または `top + bottom`）が画像の自然サイズまたは描画枠を超えたため、重なりを防ぐよう比例縮小しました。",
+      "pt": "Os recortes opostos (`left + right` ou `top + bottom`) excederam o tamanho natural da imagem ou do quadro de destino, então o Postext os reduziu proporcionalmente.",
+      "fr": "Les marges opposées (`left + right` ou `top + bottom`) dépassaient la taille naturelle de l’image ou la boîte cible ; Postext les a réduites proportionnellement.",
+      "de": "Gegenüberliegende Nine-Slice-Ränder (`left + right` oder `top + bottom`) überschritten Bild- oder Zielgröße und wurden proportional gekürzt.",
+      "it": "I margini opposti (`left + right` o `top + bottom`) superavano le dimensioni dell’immagine o del riquadro di destinazione e sono stati scalati proporzionalmente.",
+      "el": "Τα αντίθετα περιθώρια (`left + right` ή `top + bottom`) υπερέβησαν το μέγεθος της εικόνας ή του πλαισίου προορισμού και κλιμακώθηκαν αναλογικά.",
+      "ru": "Противоположные отступы (`left + right` или `top + bottom`) превысили размер изображения или целевого блока, поэтому Postext пропорционально сжал их."
+    },
+    "fix": {
+      "en": "Reduce `slice.top`/`right`/`bottom`/`left` to stay within half the smallest target box, or give the frame a `minHeight`/`minWidth` large enough for both corners.",
+      "es": "Reduce `slice.top`/`right`/`bottom`/`left` para que quepan en el cuadro más pequeño, o asigna al marco un `minHeight`/`minWidth` suficiente para ambas esquinas.",
+      "ca": "Redueix `slice.top`/`right`/`bottom`/`left` perquè càpiguen al quadre més petit, o dona al marc un `minHeight`/`minWidth` suficient per a les dues cantonades.",
+      "zh": "减小 `slice.top`/`right`/`bottom`/`left`，或为目标框设置足以容纳两个角部的 `minHeight`/`minWidth`。",
+      "ar": "قلّل قيم `slice.top`/`right`/`bottom`/`left` لتناسب أصغر إطار، أو حدّد `minHeight`/`minWidth` يكفي للزاويتين.",
+      "ja": "`slice.top`/`right`/`bottom`/`left` を最小枠に収まる値へ下げるか、枠に四隅分の `minHeight`/`minWidth` を設定してください。",
+      "pt": "Reduza `slice.top`/`right`/`bottom`/`left` para caber no menor quadro, ou defina `minHeight`/`minWidth` suficiente para os dois cantos.",
+      "fr": "Réduisez `slice.top`/`right`/`bottom`/`left` pour tenir dans le plus petit cadre, ou définissez un `minHeight`/`minWidth` suffisant pour les deux coins.",
+      "de": "Verkleinern Sie `slice.top`/`right`/`bottom`/`left` oder setzen Sie `minHeight`/`minWidth` am Rahmen groß genug für beide Ecken.",
+      "it": "Riduci `slice.top`/`right`/`bottom`/`left` per rientrare nel riquadro più piccolo, oppure imposta `minHeight`/`minWidth` sufficiente per entrambi gli angoli.",
+      "el": "Μειώστε τα `slice.top`/`right`/`bottom`/`left` ώστε να χωρούν στο μικρότερο πλαίσιο ή ορίστε επαρκές `minHeight`/`minWidth`.",
+      "ru": "Уменьшите `slice.top`/`right`/`bottom`/`left` или задайте рамке `minHeight`/`minWidth` достаточные для обоих углов."
+    },
+    "docs": {
+      "slug": "composed-pages",
+      "heading": {
+        "en": "Composed pages",
+        "es": "Páginas compuestas",
+        "ca": "Pàgines compostes",
+        "zh": "模板页",
+        "ar": "الصفحات المركّبة",
+        "ja": "テンプレートページ",
+        "pt": "Páginas compostas",
+        "fr": "Pages composées",
+        "de": "Zusammengesetzte Seiten",
+        "it": "Pagine composte",
+        "el": "Στοιχειοθετημένες σελίδες",
+        "ru": "Макетные страницы"
+      }
+    }
+  },
+  "decorationPairOverlap": {
+    "source": "engine",
+    "label": {
+      "en": "Decoration overlaps watched sibling",
+      "es": "Decoración solapada con elemento vigilado",
+      "ca": "Decoració solapada amb element vigilat",
+      "zh": "装饰元素与受监视元素重叠",
+      "ar": "تداخل عنصر زخرفي مع عنصر مُراقَب",
+      "ja": "装飾要素が監視対象と重なり",
+      "pt": "Decoração sobrepõe irmão monitorado",
+      "fr": "Décoration chevauchant un élément surveillé",
+      "de": "Dekoration überlappt überwachtes Element",
+      "it": "Decorazione sovrapposta a elemento controllato",
+      "el": "Επικάλυψη διακοσμητικού με παρακολουθούμενο στοιχείο",
+      "ru": "Декорация перекрывает отслеживаемый элемент"
+    },
+    "cause": {
+      "en": "A placed decoration element listing another element's id in `avoidOverlapWith` intersected that target in final sheet coordinates (for instance, a frame-anchored illustration pushed down onto a fixed footer).",
+      "es": "Un elemento decorativo que lista otro id en `avoidOverlapWith` se solapó con ese objetivo en coordenadas finales de hoja (por ejemplo, una ilustración anclada a un marco empujada sobre un pie fijo).",
+      "ca": "Un element decoratiu que llista un altre id a `avoidOverlapWith` s’ha solapat amb aquest objectiu en coordenades finals de full (per exemple, una il·lustració empesa sobre un peu fix).",
+      "zh": "在 `avoidOverlapWith` 中列出目标 id 的装饰元素在最终版面坐标中与该目标发生了交叠（例如随文本框下移的插图压到了固定页脚）。",
+      "ar": "تقاطع عنصر زخرفي يذكر معرّف عنصر آخر في `avoidOverlapWith` مع ذلك الهدف في إحداثيات الورقة النهائية (مثل صورة مرتبطة بإطار دُفعت فوق تذييل ثابت).",
+      "ja": "`avoidOverlapWith` に別要素の id を指定した装飾要素が、最終ページ座標で対象と重なりました（例：枠に連動した図版が固定フッターへ押し出された）。",
+      "pt": "Um elemento decorativo que lista outro id em `avoidOverlapWith` intersectou esse alvo nas coordenadas finais da folha (por exemplo, uma ilustração empurrada sobre um rodapé fixo).",
+      "fr": "Un élément décoratif listant un autre id dans `avoidOverlapWith` a croisé cette cible en coordonnées finales de feuille (par exemple une illustration poussée sur un pied fixe).",
+      "de": "Ein Dekorationselement mit `avoidOverlapWith` hat sich in den finalen Seitenkoordinaten mit dem benannten Ziel überschnitten (z. B. eine mitwandernde Grafik auf einer festen Fußzeile).",
+      "it": "Un elemento decorativo che elenca un altro id in `avoidOverlapWith` si è sovrapposto a tale destinazione nelle coordinate finali del foglio (ad esempio un’illustrazione spinta sul piè di pagina fisso).",
+      "el": "Ένα διακοσμητικό στοιχείο με `avoidOverlapWith` τέμνει τον στόχο του στις τελικές συντεταγμένες της σελίδας (π.χ. εικόνα που ωθήθηκε πάνω σε σταθερό υποσέλιδο).",
+      "ru": "Элемент декорации с `avoidOverlapWith` пересекся с указанной целью в итоговых координатах листа (например, иллюстрация, привязанная к рамке, наехала на фиксированный подвал)."
+    },
+    "fix": {
+      "en": "Shorten the copy in the frame pushing the decoration, tighten its spacing or anchor offset by at least the reported displacement, or resize the image/footer band.",
+      "es": "Acorta el texto del marco que empuja la decoración, reduce el espaciado o el desplazamiento de anclaje al menos en la medida indicada, o ajusta la altura de la imagen o del pie.",
+      "ca": "Escurça el text del marc que empeny la decoració, redueix l’espaiat o el desplaçament d’ancoratge almenys en la mesura indicada, o ajusta l’alçada de la imatge o del peu.",
+      "zh": "精简推动该装饰的文本框内容，至少按提示的位移值收紧间距或锚点偏移，或缩小图片/页脚高度。",
+      "ar": "اختصر النص في الإطار الذي يدفع الزخرفة، أو قلّص التباعد وإزاحة الارتكاز بمقدار الإزاحة المبلّغ عنها على الأقل، أو عدّل ارتفاع الصورة أو التذييل.",
+      "ja": "装飾を押し下げている枠の文章を短くするか、報告された移動量以上オフセットや余白を詰め、画像またはフッター高さを調整してください。",
+      "pt": "Encurte o texto no quadro que empurra a decoração, reduza o espaçamento ou deslocamento de âncora pelo menos na distância informada, ou redimensione a imagem ou o rodapé.",
+      "fr": "Raccourcissez le texte du cadre qui pousse la décoration, réduisez l’espacement ou le décalage d’ancrage d’au moins la distance signalée, ou redimensionnez l’image ou le bandeau.",
+      "de": "Kürzen Sie den Text im schiebenden Rahmen, verringern Sie Abstand oder Anker-Offset mindestens um den gemeldeten Versatz oder verkleinern Sie Grafik bzw. Fußzeile.",
+      "it": "Accorcia il testo nel riquadro che spinge la decorazione, riduci la spaziatura o l’offset di ancoraggio almeno dello spostamento segnalato, oppure ridimensiona immagine o piè di pagina.",
+      "el": "Συντομεύστε το κείμενο του πλαισίου που ωθεί το διακοσμητικό, μειώστε το κενό ή τη μετατόπιση τουλάχιστον κατά την αναφερόμενη απόσταση, ή αλλάξτε μέγεθος στην εικόνα/υποσέλιδο.",
+      "ru": "Сократите текст в рамке, смещающей декорацию, уменьшите отступ или смещение привязки минимум на указанную величину либо измените высоту картинки/колонтитула."
+    },
+    "docs": {
+      "slug": "composed-pages",
+      "heading": {
+        "en": "Composed pages",
+        "es": "Páginas compuestas",
+        "ca": "Pàgines compostes",
+        "zh": "模板页",
+        "ar": "الصفحات المركّبة",
+        "ja": "テンプレートページ",
+        "pt": "Páginas compostas",
+        "fr": "Pages composées",
+        "de": "Zusammengesetzte Seiten",
+        "it": "Pagine composte",
+        "el": "Στοιχειοθετημένες σελίδες",
+        "ru": "Макетные страницы"
+      }
+    }
   }
 }

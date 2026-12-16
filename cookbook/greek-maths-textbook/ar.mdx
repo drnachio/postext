@@ -27,13 +27,13 @@ aliases: ["اليونانية", "كتاب مدرسي", "رياضيات", "مبر
 
 <Excerpt region="labels" />
 
-يسلّم `defaultResourceTypes('el')` الأنواع اليونانية المدمجة مرقّمة حسب الفصل ([الموارد](/ar/docs/configuration-resources)). لا يتغير إلا موضع تعليق الجدول، فوقه. في النص يطبع `Η :ref{id="tetragona" style="full"}` «Η Εικόνα 3.1» ويطبع `Ο :ref{id="triades" style="full"}` «Ο Πίνακας 3.1»: اكتب أداة التعريف في Markdown، لأن εικόνα مؤنثة وπίνακας مذكر.
+يسلّم `defaultResourceTypes('el')` الأنواع اليونانية المدمجة مرقّمة حسب الفصل ([الموارد](/ar/docs/configuration-resources)). تأخذ الأشكال `defaultPlacement: { position: 'top', width: 0.5, align: 'center' }` ليتصدر الشكل 3.1 الصفحة 2 في الطباعة (بينما يحوّله `htmlViewer.overrides` إلى `'here'` على الشاشة)؛ ويصعد تعليق الجدول فوقه مع `figureStyle: 'tabular'` لمحاذاة الأرقام. في النص يطبع `Η :ref{id="tetragona" style="full"}` «Η Εικόνα 3.1» ويطبع `Ο :ref{id="triades" style="full"}` «Ο Πίνακας 3.1»: اكتب أداة التعريف في Markdown، لأن εικόνα مؤنثة وπίνακας مذكر.
 
 ### 4 · شكل بتسميات من MathJax
 
 <Excerpt region="figure" />
 
-لا يستطيع ملف SVG مرسوم كصورة أن يستعمل خطوط الصفحة، فتسمياته مسارات MathJax يعيدها `renderMath`: ‏`\mathrm{A}` و`\mathrm{B}` و`\Gamma` هي الحروف الكبيرة Α وΒ وΓ، لأن ألفا وبيتا تشبهان A وB في الشكل. يأخذ الشكل `placement: { position: 'top' }` ونصف عرض السطر، فيتصدر الصفحة 2 ويتابع نص الصفحة 1 تحت المبرهنة.
+لا يستطيع ملف SVG مرسوم كصورة أن يستعمل خطوط الصفحة، فتسمياته مسارات MathJax يعيدها `renderMath`: ‏`\mathrm{A}` و`\mathrm{B}` و`\Gamma` هي الحروف الكبيرة Α وΒ وΓ، لأن ألفا وبيتا تشبهان A وB في الشكل. وتوضع رقاع ورقية شبه شفافة خلف تسميات الأضلاع كي تبقى واضحة فوق خطوط الشبكة.
 
 ## أخطاء شائعة
 

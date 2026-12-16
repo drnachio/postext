@@ -1,0 +1,38 @@
+---
+title: "Molduras bitmap em nove fatias e guarda de sobreposição"
+summary: "Duas pranchas de herbário combinando bordas bitmap em nove fatias (`fit: 'slice'`) em quadros expansíveis com `avoidOverlapWith` frente a um rodapé fixo."
+plain: "Duas pranchas botânicas ilustradas: quadros que crescem com o texto preservando os cantos nítidos e um selo móvel protegido contra colisões com o rodapé."
+description: "Preserve cantos de decorações bitmap com `fit: 'slice'` em quadros compostos e detecte colisões com rodapés fixos usando `avoidOverlapWith`."
+question: "Como manter cantos bitmap nítidos em quadros que crescem e detectar colisões com um rodapé fixo?"
+aliases: ["nove fatias", "nine-slice", "fit: slice", "imageSliceClamped", "avoidOverlapWith", "decorationPairOverlap"]
+---
+
+## O que você vai construir
+
+Duas pranchas de 165 × 235 mm do *Herbarium Archive*. A **Prancha I** reutiliza um único bitmap de 160 × 160 px (`plaque-frame.png`) atrás de três quadros com alturas diferentes mantendo os cantos em 15 × 15 pt. A **Prancha II** ancora um selo botânico (`specimen-stamp`) abaixo de um quadro expansível com `avoidOverlapWith: ['footer-band']` para disparar `decorationPairOverlap` caso o texto empurre o selo sobre o rodapé.
+
+## Método
+
+### 1 · Preserve os cantos com `fit: 'slice'` e vigie colisões com `avoidOverlapWith`
+
+<Excerpt region="answer" />
+
+Desde o postext 1.140, `fit: 'slice'` divide o bitmap em nove recortes idênticos em Canvas, HTML/SVG e PDF (incorporando o XObject uma única vez no PDF). Na Prancha II, `avoidOverlapWith` verifica sobreposições em coordenadas finais de folha apenas nos pares declarados.
+
+### 2 · Vincule a decoração às bordas vivas do quadro
+
+Cada moldura se ancora em `top-left` e mede até `right` e `bottom` do quadro alvo, acompanhando automaticamente o crescimento do texto.
+
+## Variações
+
+### Troque bordas esticadas por ladrilho repetido
+
+```diff
+-  slice: { top: pt(15), right: pt(15), bottom: pt(15), left: pt(15), edges: 'stretch', center: 'stretch' },
++  slice: { top: pt(15), right: pt(15), bottom: pt(15), left: pt(15), edges: 'repeat', center: 'none' },
+```
+
+## Armadilhas
+
+- Se a soma dos recortes opostos exceder a imagem ou a caixa de destino, o Postext reduz proporcionalmente e emite `imageSliceClamped`.
+- `avoidOverlapWith` é estritamente opt-in, evitando falsos positivos em sobreposições intencionais.

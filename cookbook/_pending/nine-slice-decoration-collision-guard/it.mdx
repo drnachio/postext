@@ -1,0 +1,38 @@
+---
+title: "Cornici bitmap nine-slice e controllo di sovrapposizione"
+summary: "Due tavole d’erbario che uniscono bordi bitmap nine-slice (`fit: 'slice'`) su riquadri estensibili e `avoidOverlapWith` rispetto a un piè di pagina fisso."
+plain: "Due tavole botaniche illustrate: riquadri che crescono con il testo mantenendo gli angoli nitidi e un timbro mobile protetto dalle collisioni con il piè di pagina."
+description: "Conserva gli angoli delle immagini decorative con `fit: 'slice'` su riquadri estensibili e rileva collisioni con piè di pagina fissi usando `avoidOverlapWith`."
+question: "Come mantenere nitidi gli angoli di una cornice bitmap estensibile e rilevare collisioni con il piè di pagina?"
+aliases: ["nine-slice", "nove sezioni", "fit: slice", "imageSliceClamped", "avoidOverlapWith", "decorationPairOverlap"]
+---
+
+## Cosa costruirai
+
+Due tavole da 165 × 235 mm dell’*Archivio d’erbario*. La **Tavola I** riutilizza una sola immagine 160 × 160 px (`plaque-frame.png`) dietro tre riquadri di altezze diverse mantenendo gli angoli fissi a 15 × 15 pt. La **Tavola II** ancora un timbro botanico (`specimen-stamp`) sotto un riquadro estensibile con `avoidOverlapWith: ['footer-band']` per segnalare `decorationPairOverlap` in caso di collisione col piè di pagina fisso.
+
+## Metodo
+
+### 1 · Preserva gli angoli con `fit: 'slice'` e controlla le collisioni con `avoidOverlapWith`
+
+<Excerpt region="answer" />
+
+Da postext 1.140, `fit: 'slice'` compila l’immagine in nove ritagli coerenti tra Canvas, HTML/SVG e PDF (incorporando l’XObject una sola volta in PDF). `avoidOverlapWith` abilita il controllo di sovrapposizione nelle coordinate finali del foglio solo sulle coppie dichiarate.
+
+### 2 · Collega la decorazione ai bordi dinamici del riquadro
+
+Ancorata a `top-left` ed estesa fino ai bordi `right` e `bottom` del riquadro, la cornice segue automaticamente la crescita del testo.
+
+## Varianti
+
+### Passa da bordi estesi a bordi ripetuti
+
+```diff
+-  slice: { top: pt(15), right: pt(15), bottom: pt(15), left: pt(15), edges: 'stretch', center: 'stretch' },
++  slice: { top: pt(15), right: pt(15), bottom: pt(15), left: pt(15), edges: 'repeat', center: 'none' },
+```
+
+## Insidie
+
+- Se la somma dei margini opposti supera l’immagine o il riquadro di destinazione, Postext li riduce proporzionalmente ed emette `imageSliceClamped`.
+- `avoidOverlapWith` è puramente opt-in e non genera falsi positivi sulle sovrapposizioni intenzionali.

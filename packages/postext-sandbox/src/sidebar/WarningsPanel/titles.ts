@@ -150,6 +150,10 @@ export function titleFor(payload: WarningPayload, labels: SandboxLabels): string
       return labels.warningsFrameOutsideTitle;
     case 'decorationOverlap':
       return labels.warningsDecorationOverlapTitle;
+    case 'decorationPairOverlap':
+      return labels.warningsDecorationPairOverlapTitle;
+    case 'imageSliceClamped':
+      return labels.warningsImageSliceClampedTitle;
     case 'duplicatePageId':
       return labels.warningsDuplicatePageIdTitle;
     case 'duplicatePageLabel':

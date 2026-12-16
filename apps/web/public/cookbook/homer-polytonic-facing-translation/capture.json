@@ -1,22 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "homer-polytonic-facing-translation",
-  "sourceHash": "69f48613f7878706d758ab414ba08fd5463db27d560897b560954ee635bd2b2e",
+  "sourceHash": "9d9ed0f188a8de66ce487e99dc2b031a8ee1b49ebe7c6cc729ded3a7d0c2f3ce",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.139.1",
+    "postextPdf": "1.139.1",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:55.191Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-16T19:00:50.106Z",
   "variants": {
     "en": {
-      "hash8": "e758bc16",
-      "vdtHash": "79c9db9aad9775dbbc298c70cbda6705aae7722f",
+      "hash8": "502d7859",
+      "vdtHash": "16806584dc0d420da42c42355096143d84de7f6e",
       "timings": {
-        "importMs": 1205,
-        "fontsMs": 124,
-        "buildMs": 51,
-        "totalMs": 2321,
+        "importMs": 791,
+        "fontsMs": 25,
+        "buildMs": 48,
+        "totalMs": 1611,
         "builds": 1
       },
       "specimen": {
@@ -36,7 +37,7 @@
           "GFS Didot"
         ],
         "pages": 6,
-        "ownLines": 150
+        "ownLines": 176
       },
       "pages": [
         {
@@ -47,7 +48,7 @@
           "h": 1536,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 93082,
+          "bytes": 94146,
           "alt": "Opening page 1: Βίος Ὁμήρου."
         },
         {
@@ -58,7 +59,7 @@
           "h": 1536,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 47476,
+          "bytes": 47370,
           "alt": "Opening page 2: Ὀδύσσεια."
         },
         {
@@ -69,7 +70,7 @@
           "h": 1536,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 53234,
+          "bytes": 53318,
           "alt": "Opening page 3: Ὀδύσσεια."
         },
         {
@@ -80,7 +81,7 @@
           "h": 1536,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 72242,
+          "bytes": 72506,
           "alt": "Page 4."
         },
         {
@@ -91,7 +92,7 @@
           "h": 1536,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 79878,
+          "bytes": 79848,
           "alt": "Page 5."
         },
         {
@@ -103,7 +104,7 @@
           "file": "p06.webp",
           "strip": "p06.s.webp",
           "bytes": 45058,
-          "alt": "Opening page 6: A note on the text."
+          "alt": "Opening page 6: A NOTE ON THE TEXT."
         }
       ],
       "spreads": [
@@ -136,29 +137,39 @@
         "w": 580,
         "h": 622
       },
+      "pdf": {
+        "file": "homer-polytonic-facing-translation.pdf",
+        "bytes": 36012,
+        "pages": 6
+      },
       "sandbox": {
         "file": "homer-polytonic-facing-translation.postext",
-        "bytes": 24171,
+        "bytes": 24851,
+        "folio": "41128999",
         "chapters": [
           {
             "pages": 6,
-            "hash": "8781cecf96521ef5",
-            "lines": "ab4f63d9d23ad65b"
+            "hash": "bc7cf79942cd76f1",
+            "lines": "1fc330e9900f300d"
           }
         ]
       },
       "detected": {
         "apis": [
           "buildDocumentWithFonts",
-          "renderPageToCanvas"
+          "decompressWoff2",
+          "renderPageToCanvas",
+          "renderToPdf"
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
           "bodyText.fontSize",
+          "bodyText.gradedRuntPenalty",
           "bodyText.hyphenateAcrossColumns",
           "bodyText.indentAfterHeading",
           "bodyText.italicColor",
@@ -196,16 +207,29 @@
           "headingStyles[].breakBefore",
           "headingStyles[].breakBefore.enabled",
           "headingStyles[].breakBefore.parity",
+          "headingStyles[].color",
+          "headingStyles[].fontFamily",
+          "headingStyles[].fontSize",
           "headingStyles[].header",
           "headingStyles[].header.elements",
           "headingStyles[].id",
+          "headingStyles[].letterSpacing",
           "headingStyles[].marginBottom",
+          "headingStyles[].textTransform",
           "headings",
+          "headings.color",
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].level",
+          "headings.textAlign",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "lineNumbers",
@@ -251,15 +275,17 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "lineNumbers",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 249,
-        "designElements": 11,
+        "configLeaves": 400,
+        "designElements": 18,
         "directives": [
+          ":::space",
           ":::verse",
           ":::pagebreak",
           ":::paragraphs"
@@ -289,8 +315,12 @@
           "page-breaks",
           "page-role-filters",
           "paragraph-styles",
+          "pdf-export",
+          "pdf-fonts",
+          "screen-overrides",
           "section-running-heads",
-          "verse"
+          "verse",
+          "vertical-space"
         ],
         "suggestedLevel": 3
       },
@@ -300,21 +330,16 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.53
+          "worst": 1.54
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
           {
-            "check": "chrome",
+            "check": "C25",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.88: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "outside the latin subset: Ἡ U+1F29, ῦ U+1FE6, ἐ U+1F10, ῆ U+1FC6, ὐ U+1F50, ἀ U+1F00, Ἰ U+1F38, ὰ U+1F70, ὶ U+1F76, Ὀ U+1F48, ἔ U+1F14"
           },
           {
             "check": "sandbox",
@@ -330,13 +355,13 @@
       }
     },
     "es": {
-      "hash8": "6fa70ab7",
-      "vdtHash": "d2fbba36128719fe76a8396dd19bd9992461a665",
+      "hash8": "be319af0",
+      "vdtHash": "dd9137695e89513ed6e58da4ccd340297fd554d2",
       "timings": {
-        "importMs": 1224,
-        "fontsMs": 70,
-        "buildMs": 63,
-        "totalMs": 2901,
+        "importMs": 801,
+        "fontsMs": 26,
+        "buildMs": 51,
+        "totalMs": 1614,
         "builds": 1
       },
       "specimen": {
@@ -356,7 +381,7 @@
           "GFS Didot"
         ],
         "pages": 6,
-        "ownLines": 150
+        "ownLines": 176
       },
       "pages": [
         {
@@ -367,7 +392,7 @@
           "h": 1536,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 93082,
+          "bytes": 94146,
           "alt": "Página de apertura 1: Βίος Ὁμήρου."
         },
         {
@@ -378,7 +403,7 @@
           "h": 1536,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 47476,
+          "bytes": 47370,
           "alt": "Página de apertura 2: Ὀδύσσεια."
         },
         {
@@ -389,7 +414,7 @@
           "h": 1536,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 53234,
+          "bytes": 53318,
           "alt": "Página de apertura 3: Ὀδύσσεια."
         },
         {
@@ -400,7 +425,7 @@
           "h": 1536,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 72242,
+          "bytes": 72506,
           "alt": "Página 4."
         },
         {
@@ -411,7 +436,7 @@
           "h": 1536,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 79878,
+          "bytes": 79848,
           "alt": "Página 5."
         },
         {
@@ -423,7 +448,7 @@
           "file": "p06.webp",
           "strip": "p06.s.webp",
           "bytes": 48042,
-          "alt": "Página de apertura 6: Nota sobre el texto."
+          "alt": "Página de apertura 6: NOTA SOBRE EL TEXTO."
         }
       ],
       "spreads": [
@@ -456,29 +481,39 @@
         "w": 580,
         "h": 622
       },
+      "pdf": {
+        "file": "homer-polytonic-facing-translation.pdf",
+        "bytes": 36947,
+        "pages": 6
+      },
       "sandbox": {
         "file": "homer-polytonic-facing-translation.postext",
-        "bytes": 24170,
+        "bytes": 24852,
+        "folio": "41128999",
         "chapters": [
           {
             "pages": 6,
-            "hash": "baf4c7ff95c4e5f1",
-            "lines": "abff7bb10c1cd04f"
+            "hash": "ba6421bbcf4d15eb",
+            "lines": "26348a41e0f28309"
           }
         ]
       },
       "detected": {
         "apis": [
           "buildDocumentWithFonts",
-          "renderPageToCanvas"
+          "decompressWoff2",
+          "renderPageToCanvas",
+          "renderToPdf"
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
           "bodyText.fontSize",
+          "bodyText.gradedRuntPenalty",
           "bodyText.hyphenateAcrossColumns",
           "bodyText.indentAfterHeading",
           "bodyText.italicColor",
@@ -516,16 +551,29 @@
           "headingStyles[].breakBefore",
           "headingStyles[].breakBefore.enabled",
           "headingStyles[].breakBefore.parity",
+          "headingStyles[].color",
+          "headingStyles[].fontFamily",
+          "headingStyles[].fontSize",
           "headingStyles[].header",
           "headingStyles[].header.elements",
           "headingStyles[].id",
+          "headingStyles[].letterSpacing",
           "headingStyles[].marginBottom",
+          "headingStyles[].textTransform",
           "headings",
+          "headings.color",
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].level",
+          "headings.textAlign",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "lineNumbers",
@@ -571,15 +619,17 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "lineNumbers",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 249,
-        "designElements": 11,
+        "configLeaves": 400,
+        "designElements": 18,
         "directives": [
+          ":::space",
           ":::verse",
           ":::pagebreak",
           ":::paragraphs"
@@ -609,8 +659,12 @@
           "page-breaks",
           "page-role-filters",
           "paragraph-styles",
+          "pdf-export",
+          "pdf-fonts",
+          "screen-overrides",
           "section-running-heads",
-          "verse"
+          "verse",
+          "vertical-space"
         ],
         "suggestedLevel": 3
       },
@@ -620,21 +674,16 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.52
+          "worst": 1.54
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
           {
-            "check": "chrome",
+            "check": "C25",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.88: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "outside the latin subset: Ἡ U+1F29, ῦ U+1FE6, ἐ U+1F10, ῆ U+1FC6, ὐ U+1F50, ἀ U+1F00, Ἰ U+1F38, ὰ U+1F70, ὶ U+1F76, Ὀ U+1F48, ἔ U+1F14"
           },
           {
             "check": "sandbox",
@@ -650,13 +699,13 @@
       }
     },
     "el": {
-      "hash8": "fe9950fd",
-      "vdtHash": "09d79fd02b0d68158cea6d7683f9af43cfce004b",
+      "hash8": "36021f5c",
+      "vdtHash": "a97a5eca50366a327a71c3dbb5620bed563f6168",
       "timings": {
-        "importMs": 1126,
-        "fontsMs": 127,
+        "importMs": 817,
+        "fontsMs": 26,
         "buildMs": 50,
-        "totalMs": 2285,
+        "totalMs": 1616,
         "builds": 1
       },
       "specimen": {
@@ -676,7 +725,7 @@
           "GFS Didot"
         ],
         "pages": 6,
-        "ownLines": 150
+        "ownLines": 176
       },
       "pages": [
         {
@@ -687,7 +736,7 @@
           "h": 1536,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 93082,
+          "bytes": 94146,
           "alt": "Εναρκτήρια σελίδα 1: Βίος Ὁμήρου."
         },
         {
@@ -698,7 +747,7 @@
           "h": 1536,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 47476,
+          "bytes": 47370,
           "alt": "Εναρκτήρια σελίδα 2: Ὀδύσσεια."
         },
         {
@@ -709,7 +758,7 @@
           "h": 1536,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 53234,
+          "bytes": 53318,
           "alt": "Εναρκτήρια σελίδα 3: Ὀδύσσεια."
         },
         {
@@ -720,7 +769,7 @@
           "h": 1536,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 72242,
+          "bytes": 72506,
           "alt": "Σελίδα 4."
         },
         {
@@ -731,7 +780,7 @@
           "h": 1536,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 79878,
+          "bytes": 79848,
           "alt": "Σελίδα 5."
         },
         {
@@ -743,7 +792,7 @@
           "file": "p06.webp",
           "strip": "p06.s.webp",
           "bytes": 54750,
-          "alt": "Εναρκτήρια σελίδα 6: Σημείωμα για το κείμενο."
+          "alt": "Εναρκτήρια σελίδα 6: ΣΗΜΕΙΩΜΑ ΓΙΑ ΤΟ ΚΕΙΜΕΝΟ."
         }
       ],
       "spreads": [
@@ -776,29 +825,39 @@
         "w": 580,
         "h": 622
       },
+      "pdf": {
+        "file": "homer-polytonic-facing-translation.pdf",
+        "bytes": 35209,
+        "pages": 6
+      },
       "sandbox": {
         "file": "homer-polytonic-facing-translation.postext",
-        "bytes": 24166,
+        "bytes": 24843,
+        "folio": "41128999",
         "chapters": [
           {
             "pages": 6,
-            "hash": "b4f1811f76eebb41",
-            "lines": "85bc665e369ba420"
+            "hash": "eb0609ffb81354bd",
+            "lines": "33c0fd1ac365e41e"
           }
         ]
       },
       "detected": {
         "apis": [
           "buildDocumentWithFonts",
-          "renderPageToCanvas"
+          "decompressWoff2",
+          "renderPageToCanvas",
+          "renderToPdf"
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
           "bodyText.fontSize",
+          "bodyText.gradedRuntPenalty",
           "bodyText.hyphenateAcrossColumns",
           "bodyText.indentAfterHeading",
           "bodyText.italicColor",
@@ -836,16 +895,29 @@
           "headingStyles[].breakBefore",
           "headingStyles[].breakBefore.enabled",
           "headingStyles[].breakBefore.parity",
+          "headingStyles[].color",
+          "headingStyles[].fontFamily",
+          "headingStyles[].fontSize",
           "headingStyles[].header",
           "headingStyles[].header.elements",
           "headingStyles[].id",
+          "headingStyles[].letterSpacing",
           "headingStyles[].marginBottom",
+          "headingStyles[].textTransform",
           "headings",
+          "headings.color",
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].level",
+          "headings.textAlign",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "lineNumbers",
@@ -891,15 +963,17 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "lineNumbers",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 249,
-        "designElements": 11,
+        "configLeaves": 400,
+        "designElements": 18,
         "directives": [
+          ":::space",
           ":::verse",
           ":::pagebreak",
           ":::paragraphs"
@@ -929,8 +1003,12 @@
           "page-breaks",
           "page-role-filters",
           "paragraph-styles",
+          "pdf-export",
+          "pdf-fonts",
+          "screen-overrides",
           "section-running-heads",
-          "verse"
+          "verse",
+          "vertical-space"
         ],
         "suggestedLevel": 3
       },
@@ -940,21 +1018,16 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.38
+          "worst": 1.54
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
           {
-            "check": "chrome",
+            "check": "C25",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.88: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "outside the latin subset: Ἡ U+1F29, ῦ U+1FE6, ἐ U+1F10, ῆ U+1FC6, ὐ U+1F50, ἀ U+1F00, Ἰ U+1F38, ὰ U+1F70, ὶ U+1F76, Ὀ U+1F48, ἔ U+1F14"
           },
           {
             "check": "sandbox",

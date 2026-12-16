@@ -27,13 +27,13 @@ Il codice è [la risposta breve](#la-risposta-breve) qui sopra. `locale: 'el'` s
 
 <Excerpt region="labels" />
 
-`defaultResourceTypes('el')` consegna i tipi greci incorporati, numerati per capitolo ([risorse](/it/docs/configuration-resources)). Si sposta solo la didascalia della tabella, sopra di essa. Nel testo, `Η :ref{id="tetragona" style="full"}` stampa «Η Εικόνα 3.1» e `Ο :ref{id="triades" style="full"}` «Ο Πίνακας 3.1»: scrivi l’articolo nel Markdown, perché εικόνα è femminile e πίνακας maschile.
+`defaultResourceTypes('el')` consegna i tipi greci incorporati, numerati per capitolo ([risorse](/it/docs/configuration-resources)). Le figure prendono `defaultPlacement: { position: 'top', width: 0.5, align: 'center' }` così la Figura 3.1 apre la pagina 2 su carta (mentre `htmlViewer.overrides` la porta a `'here'` su schermo); la didascalia della tabella sale sopra di essa e `figureStyle: 'tabular'` allinea le cifre. Nel testo, `Η :ref{id="tetragona" style="full"}` stampa «Η Εικόνα 3.1» e `Ο :ref{id="triades" style="full"}` «Ο Πίνακας 3.1»: scrivi l’articolo nel Markdown, perché εικόνα è femminile e πίνακας maschile.
 
 ### 4 · Una figura etichettata da MathJax
 
 <Excerpt region="figure" />
 
-Un SVG disegnato come immagine non può usare i font della pagina, quindi le sue etichette sono tracciati di MathJax presi da `renderMath`: `\mathrm{A}`, `\mathrm{B}` e `\Gamma` sono le maiuscole Α, Β, Γ, poiché alfa e beta hanno la forma di A e B. La figura prende `placement: { position: 'top' }` e mezza giustezza, così apre la pagina 2 e il testo della pagina 1 prosegue sotto il teorema.
+Un SVG disegnato come immagine non può usare i font della pagina, quindi le sue etichette sono tracciati di MathJax presi da `renderMath`: `\mathrm{A}`, `\mathrm{B}` e `\Gamma` sono le maiuscole Α, Β, Γ, poiché alfa e beta hanno la forma di A e B. Dietro le etichette dei lati poggiano piccole targhette traslucide che le tengono nitide sopra la griglia.
 
 ## Errori frequenti
 

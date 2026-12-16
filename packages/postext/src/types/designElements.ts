@@ -255,6 +255,20 @@ export interface DesignBoxElement extends DesignCompositing {
   link?: string;
 }
 
+/** Nine-slice cap insets and edge/center fill modes for `DesignImageElement`
+ *  when `fit: 'slice'` (#2310). Corners preserve their physical inset sizes,
+ *  edges stretch or repeat along one axis, and the center fills the rest. */
+export interface DesignImageSlice {
+  top: Dimension;
+  right: Dimension;
+  bottom: Dimension;
+  left: Dimension;
+  /** How the four edges fill stretched spans (`'stretch'` default or `'repeat'`). */
+  edges?: 'stretch' | 'repeat';
+  /** How the center region fills (`'stretch'` default, `'repeat'`, or `'none'`). */
+  center?: 'stretch' | 'repeat' | 'none';
+}
+
 /** An image drawn from a resource (a bitmap or SVG `Resource`, e.g. a
  *  publisher logo on a title page). Sized by `placement.size`: with one of
  *  `width` / `height` left `'auto'` the other follows the image's aspect
@@ -304,14 +318,12 @@ export interface DesignImageElement extends DesignCompositing {
    *  Default `false`. */
   decorative?: boolean;
   /** How the picture fills a box whose width and height are both set
-   *  (#923): `'contain'` (the default) fits the whole picture inside it,
-   *  centred; `'cover'` fills the box and crops what runs past it, as a
-   *  full-bleed photograph. A cover crop keeps the resource's `safeArea`
-   *  whole (where the box's shape cannot hold it, the smallest window that
-   *  does is shown, and the box is not filled on one axis); `focus` says
-   *  which point of the picture to centre. Ignored when a side is
-   *  `'auto'`. */
-  fit?: 'contain' | 'cover';
+   *  (#923, #2310): `'contain'` (default) fits inside centred; `'cover'`
+   *  fills and crops; `'slice'` preserves physical corner insets (`slice`)
+   *  while stretching or tiling edges and center. */
+  fit?: 'contain' | 'cover' | 'slice';
+  /** Nine-slice cap insets and edge/center modes when `fit: 'slice'` (#2310). */
+  slice?: DesignImageSlice;
   /** The point of the picture a `'cover'` crop centres, in fractions of
    *  the picture (`{ x: 0.5, y: 0.3 }`: a face in the upper third), held
    *  so the safe area stays in view. Default: the safe area's margins

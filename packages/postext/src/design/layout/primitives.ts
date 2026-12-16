@@ -180,6 +180,10 @@ export interface ResolvedImagePrimitive extends ResolvedElementGeometry {
   /** The part of the picture shown (a `fit: 'cover'` crop, #923, or the
    *  resource's manual crop, #1494). */
   crop?: { x: number; y: number; width: number; height: number };
+  /** Compiled nine-slice patches when `fit: 'slice'` (#2310). */
+  slices?: import('../../vdt.js').VDTImageSlicePatch[];
+  /** Diagnostic recorded when nine-slice insets were proportionally clamped (#2310). */
+  sliceClamped?: { axis: 'x' | 'y' | 'both'; insetsMm: number; availableMm: number; resourceId: string };
 }
 
 /** Placeholder characters the snippet parser leaves in span text (private

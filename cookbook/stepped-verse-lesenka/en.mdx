@@ -28,7 +28,7 @@ The books Lissitzky designed for Mayakovsky shout with weight and colour. A [cha
 
 <Excerpt region="numbers" />
 
-[`lineNumbers`](/en/docs/configuration-notes-references#line-numbers) counts the lines of a poem, and a step is a line. The poem is written as one fence a page, so `lineStart=44` and `lineStart=87` go on with the count. The column starts at the trim, which lets the red field bleed; the paragraph style indents the verse 38 mm and a negative `gap` brings the numbers in.
+[`lineNumbers`](/en/docs/configuration-notes-references#line-numbers) counts the lines of a poem, and a step is a line. The poem sits in one continuous `:::verse` fence, so `restart: 'document'` keeps the count running across pages 2 to 4 without splitting the text in reflowable outputs. The column starts at the trim, which lets the red field bleed; the paragraph style indents the verse 38 mm and a negative `gap` brings the numbers in.
 
 ### 4 · Draw the cover with paths
 

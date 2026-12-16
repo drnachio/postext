@@ -28,7 +28,7 @@ import { exerciseOverflowWarnings } from '../../exercises/overflow.js';
 import { lineNumberWarnings } from '../text/lineNumbers.js';
 import { connectorAnchorUnknownWarnings, pageFurnitureWarnings, decorationOverlapWarnings } from '../pages/headerFooter.js';
 import { drainPasses } from '../columns/bandCaps.js';
-import { collectContentWarnings, locateContentWarnings, cjkLooseLineWarnings, raggedLineWarnings, stackWarnings, spaceBreakWarnings, hyphenRuleWarnings, wordOverflowWarnings, designTruncationWarnings } from '../contentWarnings.js';
+import { collectContentWarnings, locateContentWarnings, cjkLooseLineWarnings, raggedLineWarnings, stackWarnings, spaceBreakWarnings, hyphenRuleWarnings, wordOverflowWarnings, designTruncationWarnings, imageSliceWarnings } from '../contentWarnings.js';
 import { annotateDocument } from '../../marks/cjkMarks.js';
 import { annotateArabicMarks } from '../../marks/arabicMarks.js';
 import { overlineEmphasis } from '../../marks/emphasisOverline.js';
@@ -248,8 +248,8 @@ function* buildDocumentSteps(
     // Side boxes and side floats set on pages after the text, and what the
     // layout could place nowhere (#639).
     loose.push(...afterTextWarnings(doc), ...(unplacedByDoc.get(doc) ?? []), ...(glossaryMarginWarnings.get(doc) ?? []));
-    // Design texts cut to fit their width (#628).
-    loose.push(...designTruncationWarnings(doc));
+    // Design texts cut to fit their width (#628) and clamped nine-slice images (#2310).
+    loose.push(...designTruncationWarnings(doc), ...imageSliceWarnings(doc));
     // Languages hyphenated with another's patterns (#1965).
     loose.push(...hyphenationFallbackWarnings(runs && runs.length > 1 ? runs.map((r) => chapterConfig(book!, r.style)) : [config]));
     // Figure labels at anchors their picture lacks, anchors left without a

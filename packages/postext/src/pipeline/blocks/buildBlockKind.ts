@@ -202,12 +202,13 @@ export function resolveBlockKind(
       // The number standing for the title (`numberPosition: 'replace'`): the
       // heading's text, set like a title, not a prefix (#401).
       if (numberPrefix && rawBlock.numberIsTitle) {
+        const text = levelCfg?.textTransform === 'uppercase' ? uppercasePreservingLength(numberPrefix) : numberPrefix;
         return {
           style,
           vdtType: 'heading',
           headingLevel: rawBlock.level,
           ...(headingNumber !== undefined ? { headingNumber } : {}),
-          contentBlock: { ...contentBlock, text: numberPrefix, spans: [{ text: numberPrefix, bold: false, italic: false }] },
+          contentBlock: { ...contentBlock, text, spans: [{ text, bold: false, italic: false }] },
           bulletXOffsetInColumn: 0,
           strikethroughText: false,
         };

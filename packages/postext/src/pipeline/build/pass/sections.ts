@@ -28,6 +28,7 @@ export interface SectionsDeps {
   pageWidthPx: number;
   pageHeightPx: number;
   contentBlocks: ContentBlock[];
+  headingPrefixes?: (string | undefined)[];
   paragraphContainers: ParagraphContainerPlan;
   partPlan: PartPlan;
   /** The part body's list number widths (`partOrderedMetrics`). */
@@ -41,7 +42,7 @@ export interface SectionsDeps {
 export function createSections(deps: SectionsDeps) {
   const {
     resolved, headingLevels, baselineGrid, doc, pageIndexOffset, pageMetrics, pageWidthPx,
-    pageHeightPx, contentBlocks, paragraphContainers, partPlan, partListMetrics, measureCtx, cursor, forcedBreakPages,
+    pageHeightPx, contentBlocks, headingPrefixes, paragraphContainers, partPlan, partListMetrics, measureCtx, cursor, forcedBreakPages,
     state
   } = deps;
   // Blocks inside a `:::part` measure with the part body typography.
@@ -83,7 +84,7 @@ export function createSections(deps: SectionsDeps) {
   /** Heading-style and contents-row stamps a placed block carries for the
    *  running heads (`computeSectionStyles`) and the contents' part rows. */
   const stampBlockExtras = (blk: VDTBlock, raw: ContentBlock): void => {
-    stampHeadingExtras(blk, raw, resolved, raw.type === 'heading' ? headingLevels.forBlock(raw) : undefined);
+    stampHeadingExtras(blk, raw, resolved, raw.type === 'heading' ? headingLevels.forBlock(raw) : undefined, raw.numberIsTitle && blk.contentIndex !== undefined ? headingPrefixes?.[blk.contentIndex] : undefined);
     if (raw.footnoteNote !== undefined) blk.footnoteNote = raw.footnoteNote;
     if (raw.bibEntry !== undefined) blk.bibEntry = raw.bibEntry;
     if (raw.glossEntry !== undefined) blk.glossEntry = raw.glossEntry;

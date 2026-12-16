@@ -1,7 +1,7 @@
 // The book stylesheet's rules for classical verse, stanzas, line numbers,
 // tab stops, code listings, drop caps and text wrap (#1276: split out of
 // css.ts).
-import { rule } from './helpers.js';
+import { rule, legibleOnLight, darkPageFallback, LIGHT_INK_LUMINANCE, DARK_PAGE_INK_LUMINANCE } from './helpers.js';
 import { resolvedCodeStyle, dimensionToPx, gradientCss, isGradientFill, paintFillFallbackColor, resolveGradientFill, type Dimension, type ResolvedConfig, type ColorValue, type ResolvedBodyTextConfig } from 'postext';
 import { round } from '../inline.js';
 import type { StylesheetOptions, CssRule } from './types.js';
@@ -36,18 +36,28 @@ export function createVerseRules(deps: VerseRulesDeps) {
   // element.
   if (options.stanzas) {
     out.push(rule('.pt-stanza', ['margin: 0 0 1em', 'text-indent: 0', 'text-align: start', 'hyphens: manual']));
+    out.push(rule('aside.pt-callout > .pt-stanza:last-child', ['margin-bottom: 0']));
     out.push(rule('.pt-verse-line', ['display: block']));
   }
-  // Line numbers (#621): a poem's every Nth line carries its number in a
-  // margin on the start side of the stanza, out of the reading order.
+  // Line numbers (#621, #2323): a poem's every Nth line carries its number in a
+  // margin on the start side of numbered stanzas only, out of the reading order.
   if (options.stanzas && options.lineNumbers) {
-    out.push(rule('.pt-stanza', ['padding-left: 3em']));
+    const ln = config.lineNumbers;
+    const lnPx = ln ? px(ln.fontSize) : bodyPx * 0.8;
+    const { darkPage, ink: darkInk } = darkPageFallback(config.page.backgroundColor);
+    const lnColor = ln ? (legibleOnLight(ln.color, [body.color, darkInk], darkPage ? DARK_PAGE_INK_LUMINANCE : LIGHT_INK_LUMINANCE) ?? ln.color) : undefined;
+    out.push(rule('.pt-stanza-numbered', ['padding-left: 3em']));
     out.push(rule('.pt-verse-line', ['position: relative']));
     out.push(rule('.pt-line-number', [
-      'position: absolute', 'right: 100%', 'margin-right: 0.8em', 'text-indent: 0', 'font-size: 0.8em',
+      'position: absolute', 'right: 100%', 'margin-right: 0.8em', 'text-indent: 0',
+      ln && ln.fontFamily !== body.fontFamily && fam(ln.fontFamily),
+      `font-size: ${round(lnPx / bodyPx)}em`,
+      ln && ln.fontWeight !== body.fontWeight && `font-weight: ${ln.fontWeight}`,
+      ln?.italic && 'font-style: italic',
+      lnColor && lnColor.hex !== body.color.hex && color(lnColor),
       'white-space: nowrap', '-webkit-user-select: none', 'user-select: none',
     ]));
-    out.push(rule('[dir="rtl"] .pt-stanza, .pt-stanza[dir="rtl"]', ['padding-left: 0', 'padding-right: 3em']));
+    out.push(rule('[dir="rtl"] .pt-stanza-numbered, .pt-stanza-numbered[dir="rtl"]', ['padding-left: 0', 'padding-right: 3em']));
     out.push(rule('[dir="rtl"] .pt-line-number, .pt-stanza[dir="rtl"] .pt-line-number', ['right: auto', 'left: 100%', 'margin-right: 0', 'margin-left: 0.8em']));
   }
   // Tab stops (#622): a line holding tabs is a row of its parts; a filler

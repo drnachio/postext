@@ -156,6 +156,8 @@ export function warningCategory(kind: WarningPayload['kind']): WarningCategory {
     case 'frameCovered':
     case 'frameOutsideArea':
     case 'decorationOverlap':
+    case 'decorationPairOverlap':
+    case 'imageSliceClamped':
     case 'duplicatePageId':
     case 'duplicatePageLabel':
     case 'pageLabelOutOfSequence':

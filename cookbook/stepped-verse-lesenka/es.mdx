@@ -28,7 +28,7 @@ Los libros que Lissitzky diseñó para Maiakovski gritan con el peso y el color.
 
 <Excerpt region="numbers" />
 
-[`lineNumbers`](/es/docs/configuration-notes-references#numeración-de-líneas) cuenta las líneas de un poema, y un peldaño es una línea. El poema se escribe con una valla por página, así que `lineStart=44` y `lineStart=87` continúan la cuenta. La columna empieza en el corte, para que el campo rojo salga a sangre; el estilo de párrafo sangra el verso 38 mm y un `gap` negativo mete los números hacia dentro.
+[`lineNumbers`](/es/docs/configuration-notes-references#numeración-de-líneas) cuenta las líneas de un poema, y un peldaño es una línea. El poema va en una sola valla `:::verse` continua, de modo que `restart: 'document'` mantiene la cuenta de la página 2 a la 4 sin partir el texto en salidas fluidas. La columna empieza en el corte, para que el campo rojo salga a sangre; el estilo de párrafo sangra el verso 38 mm y un `gap` negativo mete los números hacia dentro.
 
 ### 4 · Dibujar la cubierta con trazados
 

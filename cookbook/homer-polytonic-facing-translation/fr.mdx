@@ -15,7 +15,7 @@ Un petit classique de 14 × 21,5 cm en GFS Didot, la fonte polytonique de la Gre
 
 ### 1 · Étiquetez le texte grc et chargez ses lettres accentuées
 
-Le code est [la réponse courte](#la-réponse-courte) ci-dessus. `locale: 'grc'` prend les motifs polytoniques ([césure](/fr/docs/configuration-language)), qui lisent un esprit, un circonflexe, un iota souscrit ou un tréma comme partie de la lettre qui les porte. La page 1 coupe Βατρα-χομυομαχία, ἐπι-δειξάμενος et τυράν-νου. Fontsource découpe chaque famille par écriture, et `loadFonts` n’ajoute que les fichiers latin et greek. Les lettres polytoniques précomposées, U+1F00–1FFF, sont dans un troisième fichier, greek-ext, que `loadGreekExtended` ajoute à chaque famille avant la composition. Appelez-la après `loadFonts`, sinon le moteur tient la famille pour chargée et saute le fichier greek.
+Le code est [la réponse courte](#la-réponse-courte) ci-dessus. `locale: 'grc'` prend les motifs polytoniques ([césure](/fr/docs/configuration-language)), qui lisent un esprit, un circonflexe, un iota souscrit ou un tréma comme partie de la lettre qui les porte. La page 1 coupe Βατρα-χομυομαχία, ἐπι-δειξάμενος et ἀπέ-λιπεν. Fontsource découpe chaque famille par écriture, et `fontsourceResolver` n’ajoute que latin et greek. Les lettres polytoniques précomposées, U+1F00–1FFF, sont dans un troisième fichier, greek-ext : `polytonicResolver` l’ajoute pour que `buildDocumentWithFonts` charge et enregistre les trois fichiers pour la mesure et le canevas, et `polytonicPdfProvider` incorpore la même tranche au PDF.
 
 ### 2 · Numérotez tous les cinq vers en marge extérieure
 
@@ -33,5 +33,5 @@ Le code est [la réponse courte](#la-réponse-courte) ci-dessus. `locale: 'grc'`
 
 - Sans le fichier greek-ext, chaque voyelle accentuée tombe sur une fonte système qui s’accorde rarement. La capture vérifie chaque glyphe contre les fichiers chargés (C36) et refuse une telle page.
 - GFS Didot n’a qu’une graisse et pas d’italique : le moteur de rendu pencherait une emphase. La note sur le texte est donc en romain.
-- Le fournisseur de fontes PDF du kit ne charge que latin et greek ; cette recette montre le canevas et ne propose pas de PDF.
+- Le `fontsourceProvider` du kit ne charge que latin et greek : sans `polytonicPdfProvider` qui ajoute `greek-ext`, les voyelles polytoniques précomposées manqueraient dans le PDF.
 - Aucun vers de la traduction ne doit dépasser la justification. Un vers qui passe à la ligne pousse le reste de la page d’une ligne, et les deux pages cessent de se répondre vers pour vers ; 103 mm à 10,2 pt contiennent le plus long vers d’Eftaliotis, 59 lettres.

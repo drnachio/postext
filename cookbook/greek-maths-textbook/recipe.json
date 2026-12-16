@@ -34,7 +34,8 @@
       "design-elements",
       "running-heads",
       "mirrored-margins",
-      "pdf-export"
+      "pdf-export",
+      "screen-overrides"
     ]
   },
   "answers": [
@@ -55,8 +56,8 @@
     "greek-daily-front-page"
   ],
   "engine": {
-    "postext": "1.99.1",
-    "postextPdf": "1.99.1",
+    "postext": "1.139.1",
+    "postextPdf": "1.139.1",
     "math": true
   },
   "kit": [
@@ -81,7 +82,7 @@
       "x": 0.1,
       "y": 0,
       "w": 0.8,
-      "h": 0.75
+      "h": 0.78
     },
     "pages": "all"
   },
@@ -113,15 +114,17 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-11-29",
-  "updated": "2026-11-29",
+  "updated": "2026-12-16",
   "folio": {
     "paper": {
       "type": "uncoated",
       "grammage": 80
     },
     "binding": {
-      "type": "saddleStitch",
-      "cover": "pages"
+      "type": "paperback",
+      "cover": "case",
+      "coverMaterial": "paper",
+      "coverColor": "#0f6170"
     },
     "surface": {
       "type": "plain",

@@ -1,0 +1,38 @@
+---
+title: "9スライス装飾枠と重なり検知ガード"
+summary: "テキスト量で伸びる枠に9スライス装飾（`fit: 'slice'`）を適用し、動く図版を固定フッターとの重なりから `avoidOverlapWith` で守る2ページ見本。"
+plain: "植物標本シートの2ページ：四隅が歪まず伸びる装飾枠と、固定フッターへの接触を検知するスタンプ配置。"
+description: "`fit: 'slice'` で装飾ビットマップの四隅を保ち、`avoidOverlapWith` で移動する装飾画像と固定フッターの重なりを検知します。"
+question: "伸びる枠のビットマップ四隅を歪ませずに保ち、固定フッターとの重なりを検知するには？"
+aliases: ["9スライス", "nine-slice", "fit: slice", "imageSliceClamped", "avoidOverlapWith", "decorationPairOverlap"]
+---
+
+## 作成するもの
+
+165 × 235 mm の植物標本シート2ページ。**Plate I** は1枚の 160 × 160 px 画像（`plaque-frame.png`）を高さの異なる3つの枠で共用し、15 × 15 pt の四隅装飾を歪めず保持します。**Plate II** は本文枠の直下に置いたスタンプ（`specimen-stamp`）へ `avoidOverlapWith: ['footer-band']` を指定し、文章が増えてフッターへ押し出された際に `decorationPairOverlap` を報告します。
+
+## 手順
+
+### 1 · `fit: 'slice'` で四隅を固定し `avoidOverlapWith` で重なりを監視
+
+<Excerpt region="answer" />
+
+postext 1.140 以降、`fit: 'slice'` は画像を9パッチに分割して Canvas・HTML/SVG・PDF で同一に描画します（PDF では画像 XObject を1回だけ埋め込みます）。`avoidOverlapWith` は最終ページ座標で指定要素との交差を検査します。
+
+### 2 · 装飾ボックスを枠の実寸エッジに連動させる
+
+`{ to: '#notes', edge: 'right' }` と `{ to: '#notes', edge: 'bottom' }` により、枠が縦に伸びると9スライス枠も自動で追従します。
+
+## バリエーション
+
+### 辺の伸縮をタイル反復に切り替える
+
+```diff
+-  slice: { top: pt(15), right: pt(15), bottom: pt(15), left: pt(15), edges: 'stretch', center: 'stretch' },
++  slice: { top: pt(15), right: pt(15), bottom: pt(15), left: pt(15), edges: 'repeat', center: 'none' },
+```
+
+## 注意点
+
+- 対向するスライス幅の合計が元画像または描画枠を超えると比例縮小され `imageSliceClamped` が発生します。
+- `avoidOverlapWith` はオプトイン方式のため、意図的な重ね合わせでは誤検知されません。

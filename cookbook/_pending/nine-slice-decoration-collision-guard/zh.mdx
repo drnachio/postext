@@ -1,0 +1,38 @@
+---
+title: "九宫格位图边框与装饰重叠守护"
+summary: "两页植物标本图版，结合随内容增高的九宫格位图边框（`fit: 'slice'`）与针对固定页脚的 `avoidOverlapWith` 重叠检测。"
+plain: "两页植物图版：边框随文字增高但花纹四角不变形，且移动的印章会自动监测是否压到固定页脚。"
+description: "在模板页中使用 `fit: 'slice'` 保持位图装饰四角清晰，并通过 `avoidOverlapWith` 检测移动装饰与固定页脚的重叠。"
+question: "如何在框体增高时保持位图边角不变形并检测与固定页脚的碰撞？"
+aliases: ["九宫格", "nine-slice", "fit: slice", "imageSliceClamped", "avoidOverlapWith", "decorationPairOverlap"]
+---
+
+## 成品预览
+
+两页 165 × 235 mm 植物标本图版。**图版 I** 将同一张 160 × 160 px 位图边框（`plaque-frame.png`）应用于三个高度各异的框体：四个 15 × 15 pt 角花始终保持原比例，仅直边拉伸或平铺。**图版 II** 将植物印章（`specimen-stamp`）锚定在自增高文本框下方并设置 `avoidOverlapWith: ['footer-band']`，若后续文本变长导致印章压到页脚条，立即报告 `decorationPairOverlap` 及精确位移。
+
+## 方法
+
+### 1 · 用 `fit: 'slice'` 锁定四角，用 `avoidOverlapWith` 监测碰撞
+
+<Excerpt region="answer" />
+
+自 postext 1.140 起，`DesignImageElement` 支持 `fit: 'slice'` 与 `slice` 参数，在 Canvas、HTML/SVG 与 PDF 中一致绘制九宫格切片（PDF 中位图仅嵌入一次）。`avoidOverlapWith` 按需检查最终版面坐标中的装饰重叠。
+
+### 2 · 将装饰尺寸绑定到文本框的实时边缘
+
+通过 `{ to: '#notes', edge: 'right' }` 与 `{ to: '#notes', edge: 'bottom' }` 让装饰框随正文框自动增高。
+
+## 变体
+
+### 将拉伸边框改为平铺模式
+
+```diff
+-  slice: { top: pt(15), right: pt(15), bottom: pt(15), left: pt(15), edges: 'stretch', center: 'stretch' },
++  slice: { top: pt(15), right: pt(15), bottom: pt(15), left: pt(15), edges: 'repeat', center: 'none' },
+```
+
+## 注意事项
+
+- 当相对切片边距之和超过原图或目标框尺寸时，引擎会按比例缩小并发出 `imageSliceClamped`。
+- `avoidOverlapWith` 为显式开启，未声明该属性的多层装饰不会产生误报。

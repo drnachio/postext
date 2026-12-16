@@ -15,7 +15,7 @@ Il primo capitolo di *Η τιμή και το χρήμα* (*L’onore e il denar
 
 ### 1 · Dichiara la lingua: el
 
-Il codice è [la risposta breve](#la-risposta-breve) qui sopra. `locale: 'el'` prende gli schemi del greco monotonico ([sillabazione](/it/docs/configuration-language)). Tengono interi i digrammi μπ, ντ, γκ, τσ, τζ e i dittonghi e dividono tra due consonanti come una grammatica scolastica greca: la pagina 3 divide εση-κώθηκε e μεσο-φόρι. `leftMin` e `rightMin` a 2 vietano una lettera sola da un lato del taglio, e `hyphenateAcrossColumns: false` impedisce che una pagina finisca su una parola divisa. Le parole greche sono lunghe; spazi da 0,8 a 1,6 volte quello del carattere, e poi fino al 12 ‰ di spaziatura, pareggiano le righe.
+Il codice è [la risposta breve](#la-risposta-breve) qui sopra. `locale: 'el'` prende gli schemi del greco monotonico ([sillabazione](/it/docs/configuration-language)). Tengono interi i digrammi μπ, ντ, γκ, τσ, τζ e i dittonghi e dividono tra due consonanti come una grammatica scolastica greca: la pagina 3 divide εκοιμού-νταν (tenendo intero ντ) e στερ-νά. `leftMin` e `rightMin` a 2 vietano una lettera sola da un lato del taglio, `lastWord: 'avoid'` evita di spezzare l’ultima parola del paragrafo e `hyphenateAcrossColumns: false` impedisce che una pagina finisca su una parola divisa. Le parole greche sono lunghe; spazi da 0,7 a 1,6 volte quello del carattere, e poi fino al 12 ‰ di spaziatura, pareggiano le righe.
 
 ### 2 · Testatine in maiuscolo
 
@@ -33,4 +33,4 @@ Il titolo `# Αʹ {style="chapter"}` è il numero stesso: una maiuscola e la ker
 
 - Una maiuscola che apre una parola nel testo corrente conserva il tonos, alla sua sinistra (Ό,τι, Ή κάνεις). Solo un `textTransform: 'uppercase'` toglie gli accenti; il Markdown deve portarli sempre.
 - GFS Didot non ha il fleurone ❦ né il corsivo. Un ornamento o un’*enfasi* in quel carattere ricade su un altro font o su un tondo inclinato; questa ricetta usa la Didot solo per il titolo e il numero.
-- Le battute brevi di dialogo in una giustezza di 96 mm lasciano poca scelta alla giustificazione. La cattura conta 3 righe su 97 oltre 1,6 volte lo spazio normale, la peggiore a pagina 4; una giustezza più larga o un corpo minore ne riducono il numero.
+- Le battute brevi di dialogo in una giustezza stretta lasciano poca scelta a Knuth–Plass. Dare alla pagina una giustezza di 98 mm con `minWordSpacing: 0.7` e fino al 12 ‰ di spaziatura mantiene tutte le righe entro il limite di 1,6 volte lo spazio normale; una giustezza più stretta o un corpo più grande portano subito oltre le righe di dialogo.

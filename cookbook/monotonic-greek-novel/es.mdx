@@ -15,7 +15,7 @@ El primer capítulo de *Η τιμή και το χρήμα* (*El honor y el dine
 
 ### 1 · Declara la lengua: el
 
-El código es [la respuesta corta](#la-respuesta-corta) de arriba. `locale: 'el'` toma los patrones del griego monotónico ([partición](/es/docs/configuration-language)). Mantienen enteros los dígrafos μπ, ντ, γκ, τσ, τζ y los diptongos, y parten entre dos consonantes como una gramática escolar griega: la página 3 corta εση-κώθηκε y μεσο-φόρι. `leftMin` y `rightMin` en 2 impiden dejar una sola letra a un lado del corte, y `hyphenateAcrossColumns: false` evita que una página acabe en palabra partida. Las palabras griegas son largas; espacios de 0,8 a 1,6 veces el propio de la letra, y después hasta 12 ‰ de tracking, igualan las líneas.
+El código es [la respuesta corta](#la-respuesta-corta) de arriba. `locale: 'el'` toma los patrones del griego monotónico ([partición](/es/docs/configuration-language)). Mantienen enteros los dígrafos μπ, ντ, γκ, τσ, τζ y los diptongos, y parten entre dos consonantes como una gramática escolar griega: la página 3 corta εκοιμού-νταν (manteniendo entero ντ) y στερ-νά. `leftMin` y `rightMin` en 2 impiden dejar una sola letra a un lado del corte, `lastWord: 'avoid'` evita partir la última palabra del párrafo y `hyphenateAcrossColumns: false` impide que una página acabe en palabra partida. Las palabras griegas son largas; espacios de 0,7 a 1,6 veces el propio de la letra, y después hasta 12 ‰ de tracking, igualan las líneas.
 
 ### 2 · Titulillos en versales
 
@@ -33,4 +33,4 @@ El encabezado `# Αʹ {style="chapter"}` es el numeral mismo: una mayúscula y l
 
 - Una mayúscula que abre palabra en el texto corrido conserva su tonos, a su izquierda (Ό,τι, Ή κάνεις). Solo un `textTransform: 'uppercase'` quita los acentos; el Markdown debe llevarlos siempre.
 - GFS Didot no tiene el florón ❦ ni cursiva. Un adorno o un *énfasis* en esa letra cae en otra fuente o en una redonda inclinada; esta receta usa la Didot solo para el título y el numeral.
-- Las réplicas cortas de diálogo en una caja de 96 mm dejan poco margen a la justificación. La captura de la edición griega cuenta 3 de 97 líneas por encima de 1,6 veces el espacio normal, la peor en la página 4; una caja más ancha o un cuerpo menor reducen la cuenta.
+- Las réplicas cortas de diálogo en una caja estrecha dejan poco margen a Knuth–Plass. Dar a la página una caja de 98 mm con `minWordSpacing: 0.7` y hasta 12 ‰ de tracking mantiene todas las líneas dentro del límite de 1,6 veces el espacio normal; una caja más estrecha o un cuerpo mayor empujan enseguida las líneas de diálogo por encima.

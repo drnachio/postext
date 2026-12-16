@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 205 · A Russian novel with its notes counted by page ═══════
 // https://postext.dev/en/cookbook/russian-novel-notes-by-page
 // Code: MIT · Text: L. Tolstoy, Война и мир, I, I, I, PSS vol. 9, 1937 (PD, ru.wikisource)
-// Fonts: Old Standard TT, Oranienbaum (SIL OFL 1.1) · Needs postext ≥ 1.100.0
+// Fonts: Old Standard TT, Oranienbaum (SIL OFL 1.1) · Needs postext ≥ 1.139.1
 import { buildDocumentWithFonts, renderPageToCanvas } from 'https://esm.sh/postext';
 import { renderToPdf, decompressWoff2 } from 'https://esm.sh/postext-pdf';
 
@@ -47,7 +47,7 @@ const page = {
 // opening dash at its own width, counts the notes again on every page and indents their
 // first line. The indents below are the Russian ones: 1,5 em, the first paragraph included.
 const LOCALE = 'ru';
-const bodyText = { // config().bodyText
+const bodyText = { // config.bodyText
   fontFamily: TEXT, fontSize: pt(BODY), lineHeight: pt(LEAD), color: col('ink'),
   boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
   firstLineIndent: em(1.5), indentAfterHeading: true, // the default leaves the first one flush
@@ -55,7 +55,7 @@ const bodyText = { // config().bodyText
   wordTies: 'avoid', // the default in these languages
   maxJustifyTracking: 15, // room for the ties in a 100 mm line
 };
-const footnotes = { // config().footnotes: *, **, ***, again from * on the next page
+const footnotes = { // config.footnotes: *, **, ***, again from * on the next page
   numberFormat: 'symbols', // locale 'ru' gives symbols: ['*'] and numbering: 'page'
   fontSize: pt(8.6), lineHeight: pt(10.6),
   separator: { width: 0.25, lineWidth: pt(0.4), color: col('ink') },
@@ -82,11 +82,11 @@ const levels = [
       caps(2.4, 'red')),
     { kind: 'rule', id: 'rule', direction: 'horizontal', thickness: pt(0.6), color: col('red'),
       placement: { ...at('container', 'top', 0, 4.5 * LINE), size: { width: mm(18) } } },
-  ], 5, { breakBefore: { enabled: true, parity: 'odd' } }),
+  ], 5, { breakBefore: { enabled: true, parity: 'odd' }, color: col('red') }),
   level(2, 'Часть {2:ordinal}', [text('part', '{titleText}', DISPLAY, 11.5,
-    at('container', 'top', 0, 0.4 * LINE), caps(1.6))], 2),
+    at('container', 'top', 0, 0.4 * LINE), caps(1.6))], 2, { color: col('ink') }),
   level(3, '{3:upper-roman}', [text('chapter', '{titleText}', DISPLAY, 13,
-    at('container', 'top', 0, 0.9 * LINE), {})], 3),
+    at('container', 'top', 0, 0.9 * LINE), {})], 3, { color: col('ink') }),
 ];
 // #endregion
 
@@ -107,9 +107,9 @@ const footer = { elements: [{ ...head('drop', '{pageNumber}', 'all', 'bottom', 0
 // #endregion
 
 // #region front: the title page in two inks and, behind it, the note on the text
-const front = (id, elements, furniture = [], extra = {}) => ({ id, numbered: false,
+const front = (id, elements, furniture = [], extra = {}, style = {}) => ({ id, numbered: false,
   runningChapter: false, breakBefore: { enabled: true, parity: 'any' }, numberPosition: 'before',
-  header: { elements: furniture }, footer: { elements: [] },
+  header: { elements: furniture }, footer: { elements: [] }, ...style,
   advancedDesign: { enabled: true, slot: { elements }, ...extra } });
 const frame = (id, inset, width) => ({ kind: 'box', id,
   style: { borderColor: col('red'), borderWidth: pt(width) },
@@ -123,10 +123,11 @@ const headingStyles = [
     text('subtitle', '{subtitle}', TEXT, 11, at('page', 'top', 0, 92), { italic: true }),
     text('imprint', '{attr.imprint}', DISPLAY, 10, at('page', 'bottom', 0, -29), caps(1.6)),
     text('year', '{attr.year}', DISPLAY, 10, at('page', 'bottom', 0, -23)),
-  ], [frame('outer', 10, 2.2), frame('inner', 12.2, 0.5)]), // the section's header: whole page
+  ], [frame('outer', 10, 2.2), frame('inner', 12.2, 0.5)], {}, caps(0.6, 'red')), // page frame
   // The note sits low on the verso of the title page, under its label.
   front('note-page', [text('label', '{titleText}', DISPLAY, 10,
-    at('container', 'top', 0, 17 * LINE), caps(1.2, 'red'))], [], { minHeight: pt(19 * LEAD) }),
+    at('container', 'top', 0, 17 * LINE), caps(1.2, 'red'))], [], { minHeight: pt(19 * LEAD) },
+    { fontSize: pt(10), ...caps(1.2, 'red') }),
 ];
 // #endregion
 
@@ -139,13 +140,38 @@ const paragraphStyles = [
     marginTop: pt(LEAD), hyphenation: { enabled: false } },
 ];
 
-const config = () => ({
+// Screen edition (htmlViewer.overrides): compact framed title, continuous flow, decimal notes.
+const sFrame = (id, inset, width) => ({ kind: 'box', id,
+  style: { borderColor: col('red'), borderWidth: pt(width) },
+  placement: { ...at('container', 'top', 0, inset),
+    size: { width: mm(112 - 2 * inset), height: mm(82 - 2 * inset) } } });
+const screen = {
+  header: { elements: [] }, footer: { elements: [] },
+  footnotes: { numberFormat: 'decimal', numbering: 'document' },
+  headings: { levels: [{ level: 1, breakBefore: { enabled: false } }] },
+  headingStyles: [
+    front('title-page', [
+      sFrame('outer', 0, 2.2), sFrame('inner', 2.2, 0.5),
+      text('author', '{attr.first}', DISPLAY, 15, at('container', 'top', 0, 12), caps(1.6)),
+      text('title', '{titleText}', DISPLAY, 34, { ...at('container', 'top', 0, 26),
+        size: { width: mm(98) } }, { ...caps(0.6, 'red'), lineHeight: 1.1 }),
+      text('subtitle', '{subtitle}', TEXT, 10.5, at('container', 'top', 0, 44), { italic: true }),
+      text('imprint', '{attr.imprint}', DISPLAY, 9.5, at('container', 'top', 0, 62), caps(1.6)),
+      text('year', '{attr.year}', DISPLAY, 9.5, at('container', 'top', 0, 68)),
+    ], [], { minHeight: mm(88) }, { breakBefore: { enabled: false } }),
+    front('note-page', [text('label', '{titleText}', DISPLAY, 10,
+      at('container', 'top', 0, 0.8 * LINE), caps(1.2, 'red'))], [],
+      { minHeight: pt(2.5 * LEAD) }, { breakBefore: { enabled: false } }),
+  ],
+};
+
+const config = {
   locale: LOCALE, // written out, never LANG: the novel is Russian in every edition
   colorPalette, page, bodyText, footnotes, characterStyles, paragraphStyles, headingStyles,
-  header, footer,
+  header, footer, htmlViewer: { overrides: screen },
   layout: { layoutType: 'single' }, // the default is two columns
-  headings: { fontFamily: DISPLAY, fontWeight: 400, levels },
-});
+  headings: { fontFamily: DISPLAY, fontWeight: 400, textAlign: 'center', levels },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 // The title page and the note (content.<lang>.md), then the chapter (content.text.en.md).
@@ -158,7 +184,7 @@ const FONTS = { // every face the pages use, loaded before the build
 };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
-const doc = await buildDocumentWithFonts({ markdown }, config(), kitCyrillicFonts(FONTS));
+const doc = await buildDocumentWithFonts({ markdown }, config, kitCyrillicFonts(FONTS));
 showPages(doc, { title: 'Война и мир' });
 offerPdf(() => renderToPdf(doc, { fontProvider: cyrillicPdfProvider }), `${RECIPE}.pdf`);
 

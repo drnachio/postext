@@ -45,6 +45,7 @@ export function stampHeadingExtras(
   raw: ContentBlock,
   resolved: ResolvedConfig,
   level: Pick<ResolvedHeadingLevelConfig, 'textTransform'> | undefined,
+  numberPrefix?: string,
 ): void {
   if (raw.type !== 'heading') return;
   const style = headingStyleOf(raw, resolved);
@@ -54,7 +55,10 @@ export function stampHeadingExtras(
     if (!style.runningChapter && (raw.level ?? 1) === 1) blk.notRunningChapter = true;
   }
   if (level?.textTransform === 'uppercase' && !raw.spans.some((s) => s.ref)) {
-    blk.sourceTitle = plainTitleBreaks(withBookTitleBrackets(raw.text, raw.spans, resolved.cjk).text);
+    const written = raw.numberIsTitle
+      ? numberPrefix
+      : plainTitleBreaks(withBookTitleBrackets(raw.text, raw.spans, resolved.cjk).text);
+    if (written) blk.sourceTitle = written;
   }
 }
 

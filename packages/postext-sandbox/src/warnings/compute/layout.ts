@@ -351,6 +351,35 @@ export function collectLayoutWarnings(doc: VDTDocument, markdown: string): Warni
       });
       return;
     }
+    if (w.kind === 'decorationPairOverlap') {
+      out.push({
+        id: `layout-decorationPairOverlap-${w.fenceIndex}-${w.element}-${w.withElement}-${w.pageIndex ?? 'x'}-${i}`,
+        payload: {
+          kind: 'decorationPairOverlap', template: w.template, fenceIndex: w.fenceIndex, element: w.element, withElement: w.withElement,
+          overlapMm2: w.overlapMm2, displacementMm: w.displacementMm, displacementPt: w.displacementPt, direction: w.direction,
+          page: (w.pageIndex ?? 0) + 1 + (doc.pageIndexOffset ?? 0), ...(w.locale ? { locale: w.locale } : {}),
+        },
+        sourceStart: w.sourceStart,
+        sourceEnd: w.sourceEnd,
+        line: w.sourceStart !== undefined ? lineNumberForOffset(markdown, w.sourceStart) : undefined,
+      });
+      return;
+    }
+    if (w.kind === 'imageSliceClamped') {
+      out.push({
+        id: `layout-imageSliceClamped-${w.element}-${w.pageIndex ?? 'x'}-${i}`,
+        payload: {
+          kind: 'imageSliceClamped', element: w.element, resourceId: w.resourceId, axis: w.axis,
+          insetsMm: w.insetsMm, availableMm: w.availableMm, page: (w.pageIndex ?? 0) + 1 + (doc.pageIndexOffset ?? 0),
+          ...(w.template !== undefined ? { template: w.template } : {}),
+          ...(w.fenceIndex !== undefined ? { fenceIndex: w.fenceIndex } : {}),
+        },
+        sourceStart: w.sourceStart,
+        sourceEnd: w.sourceEnd,
+        line: w.sourceStart !== undefined ? lineNumberForOffset(markdown, w.sourceStart) : undefined,
+      });
+      return;
+    }
     if (w.kind === 'duplicatePageId') {
       out.push({
         id: `layout-duplicatePageId-${w.id}-${w.pageIndex ?? 'x'}-${i}`,

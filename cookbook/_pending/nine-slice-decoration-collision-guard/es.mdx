@@ -1,0 +1,40 @@
+---
+title: "Marcos bitmap en nueve cortes y vigilancia de solapes"
+summary: "Dos láminas de herbario que combinan bordes bitmap en nueve cortes (`fit: 'slice'`) en marcos crecientes con `avoidOverlapWith` frente a un pie fijo."
+plain: "Dos láminas botánicas ilustradas: marcos que crecen con el texto manteniendo nítidas las esquinas de la imagen, y un sello móvil protegido contra colisiones con el pie."
+description: "Conserva las esquinas de decoraciones bitmap al crecer un marco con `fit: 'slice'` y detecta colisiones entre decoraciones y pies fijos con `avoidOverlapWith`."
+question: "¿Cómo mantengo nítidas las esquinas de un marco bitmap al crecer y detecto solapes con un pie fijo?"
+aliases: ["nueve cortes", "nine-slice", "fit: slice", "imageSliceClamped", "avoidOverlapWith", "decorationPairOverlap"]
+---
+
+## Qué vas a construir
+
+Dos láminas de 165 × 235 mm del *Archivo de herbario*. La **Lámina I** reutiliza un único mapa de bits de 160 × 160 px (`plaque-frame.png`) detrás de tres marcos de distinta altura: un resumen breve, una descripción larga y una lista con bordes repetidos. Todos los medallones de esquina permanecen fijos en 15 × 15 pt mientras solo los lados rectos se estiran o repiten. La **Lámina II** ancla un sello botánico (`specimen-stamp`) justo debajo de un recuadro de texto creciente y activa `avoidOverlapWith: ['footer-band']` para que cualquier edición o traducción que empuje el sello sobre la banda inferior emita `decorationPairOverlap` con la separación exacta en milímetros y puntos.
+
+## Método
+
+### 1 · Conserva esquinas con `fit: 'slice'` y vigila colisiones con `avoidOverlapWith`
+
+<Excerpt region="answer" />
+
+Desde postext 1.140, cualquier `DesignImageElement` acepta `fit: 'slice'` con `{ top, right, bottom, left, edges?, center? }`. Postext compila la imagen en nueve parches recortados una sola vez durante la maquetación y los dibuja de forma idéntica en Canvas, HTML/SVG y PDF (incrustando el XObject raster una sola vez en PDF). En la Lámina II, `avoidOverlapWith: ['footer-band']` activa la comprobación de solape por pares en coordenadas finales de hoja: las superposiciones intencionadas siguen silenciosas y solo se avisan las colisiones no deseadas.
+
+### 2 · Vincula la decoración a los bordes vivos del marco
+
+Cada placa se ancla en `{ to: '#notes', edge: 'top-left' }` con `size: { width: { to: '#notes', edge: 'right' }, height: { to: '#notes', edge: 'bottom' } }`. Cuando `#notes` crece en vertical, la ilustración en nueve cortes sigue su rectángulo exacto automáticamente mientras el relleno `plaque-inner` mantiene el texto separado del borde.
+
+## Variaciones
+
+### Cambia bordes estirados por mosaico repetido
+
+Cambia `edges: 'stretch'` por `edges: 'repeat'` para repetir bordes cosidos o geométricos sin deformación, o usa `center: 'none'` para marcos huecos sobre un fondo de color.
+
+```diff
+-  slice: { top: pt(15), right: pt(15), bottom: pt(15), left: pt(15), edges: 'stretch', center: 'stretch' },
++  slice: { top: pt(15), right: pt(15), bottom: pt(15), left: pt(15), edges: 'repeat', center: 'none' },
+```
+
+## Errores frecuentes
+
+- Si `left + right` o `top + bottom` supera el tamaño natural de la imagen o del cuadro de destino, Postext escala proporcionalmente los recortes y emite `imageSliceClamped`.
+- `avoidOverlapWith` es totalmente opcional y solo compara elementos realmente presentes en la página; fondos o insignias sin `avoidOverlapWith` no generan falsos positivos.

@@ -103,4 +103,8 @@ export interface DesignCompositing {
   clip?: DesignClip;
   /** Optional soft gradient alpha/luminosity mask applied to the element. */
   mask?: DesignMask;
+  /** Composed-page decorations only (#2312): ids of sibling decoration
+   *  elements on the same page that this element must not overlap once
+   *  anchors and final frame sizes settle. Opt-in. */
+  avoidOverlapWith?: string[];
 }

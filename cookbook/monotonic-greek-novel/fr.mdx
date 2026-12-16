@@ -15,7 +15,7 @@ Le premier chapitre de *Η τιμή και το χρήμα* (*L’Honneur et l�
 
 ### 1 · Déclarez la langue : el
 
-Le code est [la réponse courte](#la-réponse-courte) ci-dessus. `locale: 'el'` prend les motifs du grec monotonique ([césure](/fr/docs/configuration-language)). Ils gardent entiers les digrammes μπ, ντ, γκ, τσ, τζ et les diphtongues et coupent entre deux consonnes comme une grammaire scolaire grecque : la page 3 coupe εση-κώθηκε et μεσο-φόρι. `leftMin` et `rightMin` à 2 interdisent une lettre seule d’un côté de la coupure, et `hyphenateAcrossColumns: false` empêche une page de finir sur un mot coupé. Les mots grecs sont longs ; des espaces de 0,8 à 1,6 fois celui de la fonte, puis jusqu’à 12 ‰ d’approche, égalisent les lignes.
+Le code est [la réponse courte](#la-réponse-courte) ci-dessus. `locale: 'el'` prend les motifs du grec monotonique ([césure](/fr/docs/configuration-language)). Ils gardent entiers les digrammes μπ, ντ, γκ, τσ, τζ et les diphtongues et coupent entre deux consonnes comme une grammaire scolaire grecque : la page 3 coupe εκοιμού-νταν (en gardant ντ entier) et στερ-νά. `leftMin` et `rightMin` à 2 interdisent une lettre seule d’un côté de la coupure, `lastWord: 'avoid'` évite de couper le dernier mot d’un paragraphe et `hyphenateAcrossColumns: false` empêche une page de finir sur un mot coupé. Les mots grecs sont longs ; des espaces de 0,7 à 1,6 fois celui de la fonte, puis jusqu’à 12 ‰ d’approche, égalisent les lignes.
 
 ### 2 · Titres courants en capitales
 
@@ -33,4 +33,4 @@ Le titre `# Αʹ {style="chapter"}` est le numéro lui-même : une capitale et 
 
 - Une capitale qui ouvre un mot dans le texte courant garde son tonos, à sa gauche (Ό,τι, Ή κάνεις). Seul un `textTransform: 'uppercase'` retire les accents ; le Markdown doit toujours les porter.
 - GFS Didot n’a ni fleuron ❦ ni italique. Un ornement ou une *emphase* dans cette fonte tombe sur une autre fonte ou sur un romain penché ; cette recette réserve la Didot au titre et au numéro.
-- Les répliques courtes dans une justification de 96 mm laissent peu de choix à la composition. La capture compte 3 lignes sur 97 au-delà de 1,6 fois l’espace normal, la pire en page 4 ; une justification plus large ou un corps plus petit en réduisent le nombre.
+- Les répliques courtes dans une justification étroite laissent peu de choix à Knuth–Plass. Donner à la page une justification de 98 mm avec `minWordSpacing: 0.7` et jusqu’à 12 ‰ d’approche maintient toutes les lignes dans la limite de 1,6 fois l’espace normal ; une justification plus étroite ou un corps plus grand font vite dépasser ce seuil aux lignes de dialogue.

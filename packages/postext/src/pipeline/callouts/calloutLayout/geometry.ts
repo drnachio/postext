@@ -100,6 +100,12 @@ export function offsetDesignBlock(b: VDTDesignBlock, ox: number, oy: number): vo
     b.clip.x += ox;
     b.clip.y += oy;
   }
+  if (b.kind === 'image' && b.slices && !b.upright) {
+    for (const s of b.slices) {
+      s.dst.x += ox;
+      s.dst.y += oy;
+    }
+  }
 }
 
 /** Move a laid-out callout from frame-relative to absolute page coordinates

@@ -140,9 +140,11 @@ export function refAnchorHref(key: string): string {
 export function wordSegmentsOf(line: VDTLine, tracking: number, fontOf: (seg: VDTLineSegment) => string): SetLine {
   const shaped = shapedText;
   if (!shaped) return { segments: line.segments, order: line.order };
-  const set = lineWordSegmentsInOrder(line, false, (seg, text) =>
-    withMeasureLanguage(seg.lang !== undefined ? shapingTagOf(seg.lang) : shaped.lang, () => measureTextWidth(text, fontOf(seg)))
-    + (tracking === 0 ? 0 : tracking * graphemeCount(text)));
+  const set = lineWordSegmentsInOrder(line, false, (seg, text) => {
+    const segTracking = tracking + (seg.tracking ?? 0);
+    return withMeasureLanguage(seg.lang !== undefined ? shapingTagOf(seg.lang) : shaped.lang, () => measureTextWidth(text, fontOf(seg)))
+      + (segTracking === 0 ? 0 : segTracking * graphemeCount(text));
+  });
   // Nothing joined: the line's order as it is, whatever it counts.
   return set.segments === line.segments ? { segments: line.segments, order: line.order } : set;
 }
@@ -302,9 +304,15 @@ export function renderWordTextSegment(
   cjk: boolean,
   /** Its direction, tracking and styled runs (see {@link segmentBox}). */
   box: SegmentBox = PLAIN_BOX,
+  /** The tracking the line box already carries (block + line); a segment's
+   *  own (e.g. a character style's `letterSpacing`, #2322) is added to it. */
+  tracking = 0,
 ): string {
-  if (cjk || seg.cjkMarks) return renderMarkedWordSegment(seg, x, top, fontDecl, colorDecl, color, cjk, box);
-  const pos = `position:absolute;left:${x.toFixed(3)}px;top:${top};white-space:pre;${box.decl}`;
+  if (cjk || seg.cjkMarks) return renderMarkedWordSegment(seg, x, top, fontDecl, colorDecl, color, cjk, box, tracking);
+  const segTracking = seg.tracking !== undefined ? tracking + seg.tracking : undefined;
+  const spacingDecl = segTracking !== undefined && !box.decl.includes('letter-spacing:')
+    ? `letter-spacing:${segTracking}px;${segTracking !== 0 ? ligaturesDecl() : ''}` : '';
+  const pos = `position:absolute;left:${x.toFixed(3)}px;top:${top};white-space:pre;${spacingDecl}${box.decl}`;
   const text = box.html ?? wordsHtml(seg.text, box.tracked);
   if (seg.refResourceId !== undefined) {
     // Anchors carry an explicit color so the UA link blue never leaks in.
@@ -328,8 +336,12 @@ function renderMarkedWordSegment(
   color: string,
   cjk: boolean,
   box: SegmentBox = PLAIN_BOX,
+  tracking = 0,
 ): string {
-  const pos = `position:absolute;left:${x.toFixed(3)}px;top:${top};white-space:pre;${cjk ? CJK_TEXT_DECL : ''}${box.decl}`;
+  const segTracking = seg.tracking !== undefined ? tracking + seg.tracking : undefined;
+  const spacingDecl = segTracking !== undefined && !box.decl.includes('letter-spacing:')
+    ? `letter-spacing:${segTracking}px;${segTracking !== 0 && !cjk ? ligaturesDecl() : ''}` : '';
+  const pos = `position:absolute;left:${x.toFixed(3)}px;top:${top};white-space:pre;${spacingDecl}${cjk ? CJK_TEXT_DECL : ''}${box.decl}`;
   // Text set with emphasis dots is emphasis (#193); the dots are the
   // line's marks.
   const text = seg.cjkMarks?.dots ? `<em style="font-style:inherit;">${esc(seg.text)}</em>` : box.html ?? wordsHtml(seg.text, box.tracked);
