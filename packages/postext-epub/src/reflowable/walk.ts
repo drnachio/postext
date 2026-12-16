@@ -788,14 +788,14 @@ class DocWalker {
     } else if (block.callout?.styleId) {
       own.styleId = block.callout.styleId;
     }
-    // A box of an exercise (#1231): the outer one carries the record, a
-    // drawn one its picture (its design's texts are no title).
+    // A box of an exercise (#1231): outer carries record, drawn its picture.
     const ownId = path.length > 0 ? path[path.length - 1]! : cid;
+    const mirrored = Boolean(this.doc.pages[block.pageIndex]?.flow && 'mirror' in this.doc.pages[block.pageIndex]!.flow!);
     const exercise = this.exerciseBoxes.get(ownId);
     if (exercise && this.exerciseData && own.exercise === undefined) {
       own.exercise = exercise.outer
         ? { id: exercise.record.id, box: ownId, record: exercise.record, data: this.exerciseData }
-        : { id: exercise.record.id, box: ownId, drawn: drawnBoxSvg(block, this.config.page.dpi, dimensionToPx(this.config.bodyText.fontSize, 96)) };
+        : { id: exercise.record.id, box: ownId, drawn: drawnBoxSvg(block, this.config.page.dpi, dimensionToPx(this.config.bodyText.fontSize, 96), mirrored) };
     }
     if (own.exercise?.drawn) {
       this.lastContainer = undefined;
@@ -807,7 +807,7 @@ class DocWalker {
       this.book.wraps = true;
     }
     if ((block.callout?.part ?? 0) === 0) {
-      calloutHead(this.config, block, own, this.book, Boolean(this.doc.pages[block.pageIndex]?.flow && 'mirror' in this.doc.pages[block.pageIndex]!.flow!));
+      calloutHead(this.config, block, own, this.book, mirrored);
       if (block.pageBreakBefore || block.spaceBefore) applyDirectiveClasses(block, [], this.book, own);
     }
     this.lastContainer = undefined;

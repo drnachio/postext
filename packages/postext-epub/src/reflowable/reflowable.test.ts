@@ -1182,6 +1182,31 @@ describe('chips and clamped heading levels in reflowable EPUB (#2083)', () => {
     const css = String(pub.items.find((i) => i.href === 'styles/book.css')?.data ?? '');
     expect(css).toMatch(/\.pt-chip-__postext-ex-ex-tick \{[^}]*min-width: 1\.05em;[^}]*box-sizing: border-box;[^}]*text-align: center;/);
     expect(css).toMatch(/\.pt-chip-__postext-ex-ex-number \{[^}]*padding: 0\.16em 0\.3em 0\.08em;[^}]*min-width: 1\.25em;/);
+    // #2262: a statement before a fill tab keeps natural width (not pt-tab-rest) and first-line alignment.
+    const ch1 = files.get('text/chapter-001.xhtml')!;
+    expect(ch1).toContain('<span class="pt-tab-row pt-tab-cols"><span class="pt-tab-part" style="min-width:1.3em">1.</span><span class="pt-tab-gap" aria-hidden="true"></span><span class="pt-tab-part">Water is wet.</span><span class="pt-tab-fill" aria-hidden="true"></span>');
+  });
+
+  it('mirrors drawn exercise SVGs on RTL pages and isolates LTR SVG coordinates (#2262)', async () => {
+    const cfg: typeof baseConfig = {
+      ...baseConfig,
+      locale: 'ar',
+      direction: 'rtl',
+      exerciseStyles: [{ id: 'ex', arithmetic: { division: 'bracket' } }],
+    };
+    const md = '# ورقة\n\n:::exercise{style="ex"}\nصِل.\n\n- التبخّر -> بخار\n- التكاثف -> قطرات\n:::\n\n:::exercise{type="arithmetic" style="ex"}\nاقسم.\n\n- ٨٦٤ ÷ ٤\n:::\n';
+    const { pub, files } = await render([layOut(md, cfg)]);
+    expectSound(pub, files);
+    const ch1 = files.get('text/chapter-001.xhtml')!;
+    expect(ch1).toContain('class="pt-ex-drawing" direction="ltr"');
+    expect(ch1).toContain('<g transform="translate(');
+    expect(ch1).toContain('direction="rtl" unicode-bidi="isolate"');
+    // In arithmetic 864 ÷ 4, digit ٨ must stand to the left of ٦ and ٤ in SVG x coordinates.
+    const xOf = (ch: string) => {
+      const m = new RegExp(`<text x="([\\d.]+)"[^>]*>${ch}</text>`).exec(ch1);
+      return m ? Number(m[1]) : NaN;
+    };
+    expect(xOf('٨')).toBeLessThan(xOf('٦'));
   });
 
   it('honors narrower placement.width and align on tables with columnWidths (#2118)', async () => {

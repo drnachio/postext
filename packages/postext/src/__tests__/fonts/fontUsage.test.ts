@@ -327,3 +327,19 @@ describe('collectFontUsage: emphasis slant inside headings (#2256)', () => {
     expect(has(usage, 'Source Sans 3', 600, 'italic')).toBe(false);
   });
 });
+
+// #2262: exerciseStyles instruction, number and answer faces take bodyText.boldFontWeight.
+describe('collectFontUsage: exerciseStyles bold weight (#2262)', () => {
+  it('requests bodyText.boldFontWeight for exerciseStyles instruction and number families', () => {
+    const usage = collectFontUsage({
+      locale: 'ja',
+      bodyText: { fontFamily: 'Klee One', boldFontWeight: 600 },
+      exerciseStyles: [{
+        id: 'ficha',
+        number: { fontFamily: 'Noto Sans JP', fontWeight: 700 },
+        instruction: { bold: true, fontFamily: 'Noto Sans JP' },
+      }],
+    });
+    expect(has(usage, 'Noto Sans JP', 600, 'normal')).toBe(true);
+  });
+});

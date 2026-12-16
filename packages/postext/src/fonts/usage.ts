@@ -514,18 +514,20 @@ function addBoldWeights(
     if (own) bold(own, bodyBold, ['normal', 'italic']);
   }
 
-  // A chip with a family of its own takes the weight of the text around
-  // it: inside a bold run, the body's bold.
+  // Chips, character styles and exercise styles (#2262) with their own family.
   for (const style of config.chipStyles ?? []) {
     const family = named(style.fontFamily);
     if (family && typeof (style as { fontWeight?: unknown }).fontWeight !== 'number') bold(family, bodyBold, ['normal', 'italic']);
   }
-  // A character style with a family of its own: its regular weight (its
-  // own, else the body's) and the body's bold for its bold words.
   for (const style of config.characterStyles ?? []) {
     const family = named(style.fontFamily);
     if (typeof style.fontWeight === 'number') bold(family ?? bodyFamily, style.fontWeight, ['normal', 'italic']);
     if (family) bold(family, bodyBold, ['normal', 'italic']);
+  }
+  for (const s of config.exerciseStyles ?? []) {
+    for (const [f, st] of [[s.instruction?.fontFamily, slant(s.instruction?.italic)], [s.number?.fontFamily, ['normal']], [s.answers?.fontFamily, ['normal', 'italic']]] as const) {
+      if (named(f)) bold(named(f)!, bodyBold, st);
+    }
   }
 
   // Headings, contents and index entries: the heavier of their own weight
