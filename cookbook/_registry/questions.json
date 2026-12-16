@@ -9154,5 +9154,69 @@
       "ru": "MathML, вставленный в текст"
     },
     "theme": "type"
+  },
+  "Q290": {
+    "kind": "how",
+    "text": {
+      "en": "How do I mix portrait and landscape pages with gradients, compositing and vector path groups?",
+      "es": "¿Cómo combino páginas verticales y apaisadas con degradados, composición y grupos de trazados vectoriales?",
+      "ca": "Com combino pàgines verticals i apaïsades amb degradats, composició i grups de traçats vectorials?",
+      "zh": "如何在同一出版物中混排纵向与横向页面，并使用渐变、合成效果与矢量路径组？",
+      "ar": "كيف أجمع بين صفحات عمودية وأفقية مع التدرجات اللونية والتركيب ومجموعات المسارات المتجهة؟",
+      "ja": "1冊の中で縦向きと横向きのページを混在させ、グラデーション・コンポジット・パスグループを使うにはどうすればいいですか？",
+      "pt": "Como combinar páginas retrato e paisagem com degradês, composição e grupos de caminhos vetoriais?",
+      "fr": "Comment combiner pages portrait et paysage avec dégradés, composition et groupes de tracés vectoriels ?",
+      "de": "Wie kombiniere ich Hoch- und Querformatseiten mit Farbverläufen, Compositing und Vektor-Pfadgruppen?",
+      "it": "Come combinare pagine verticali e orizzontali con sfumature, composizione e gruppi di tracciati vettoriali?",
+      "el": "Πώς συνδυάζω κατακόρυφες και οριζόντιες σελίδες με διαβαθμίσεις, σύνθεση και ομάδες διανυσματικών διαδρομών;",
+      "ru": "Как объединить книжные и альбомные страницы с градиентами, композитингом и группами векторных контуров?"
+    },
+    "index": {
+      "en": "Mixed page sizes, gradients and compositing",
+      "es": "Tamaños de página mixtos, degradados y composición",
+      "ca": "Mides de pàgina mixtes, degradats i composició",
+      "zh": "混合页面尺寸、渐变与合成",
+      "ar": "مقاسات صفحات مختلطة وتدرجات وتركيب",
+      "ja": "混在ページサイズ・グラデーション・コンポジット",
+      "pt": "Tamanhos de página mistos, degradês e composição",
+      "fr": "Formats mixtes, dégradés et composition",
+      "de": "Gemischte Seitenformate, Verläufe und Compositing",
+      "it": "Formati misti, sfumature e composizione",
+      "el": "Μεικτά μεγέθη σελίδων, διαβαθμίσεις και σύνθεση",
+      "ru": "Смешанные форматы, градиенты и композитинг"
+    },
+    "theme": "page"
+  },
+  "Q291": {
+    "kind": "how",
+    "text": {
+      "en": "How do I place interactive exercises over a composed page without embedding the answer key?",
+      "es": "¿Cómo coloco ejercicios interactivos sobre una página compuesta sin incrustar la clave de respuestas?",
+      "ca": "Com col·loco exercicis interactius sobre una pàgina composta sense incrustar la clau de respostes?",
+      "zh": "如何在模板页上叠加交互练习且不在学生端嵌入答案键？",
+      "ar": "كيف أضع تمارين تفاعلية فوق صفحة مركّبة دون تضمين مفتاح الإجابات؟",
+      "ja": "解答キーを埋め込まずにテンプレートページ上へ対話型練習問題を配置するにはどうすればいいですか？",
+      "pt": "Como posicionar exercícios interativos sobre uma página composta sem incorporar o gabarito?",
+      "fr": "Comment placer des exercices interactifs sur une page composée sans intégrer le corrigé ?",
+      "de": "Wie lege ich interaktive Übungen über eine zusammengesetzte Seite, ohne den Lösungsschlüssel einzubetten?",
+      "it": "Come posizionare esercizi interattivi su una pagina composta senza incorporare le chiavi di risposta?",
+      "el": "Πώς τοποθετώ διαδραστικές ασκήσεις πάνω σε στοιχειοθετημένη σελίδα χωρίς να ενσωματώσω τις λύσεις;",
+      "ru": "Как разместить интерактивные упражнения поверх макетной страницы без встраивания ключей ответов?"
+    },
+    "index": {
+      "en": "Overlay exercises and keyless student export",
+      "es": "Ejercicios superpuestos y exportación sin claves",
+      "ca": "Exercicis superposats i exportació sense claus",
+      "zh": "叠加练习与无答案键导出",
+      "ar": "التمارين المتراكبة والتصدير بلا مفاتيح",
+      "ja": "オーバーレイ練習と解答キーなし出力",
+      "pt": "Exercícios sobrepostos e exportação sem gabarito",
+      "fr": "Exercices superposés et export sans corrigé",
+      "de": "Overlay-Übungen und Export ohne Lösungsschlüssel",
+      "it": "Esercizi in sovrimpressione ed export senza soluzioni",
+      "el": "Επικαλυπτόμενες ασκήσεις και εξαγωγή χωρίς λύσεις",
+      "ru": "Наложенные упражнения и экспорт без ключей"
+    },
+    "theme": "textbooks"
   }
 }

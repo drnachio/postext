@@ -1,0 +1,42 @@
+---
+title: "Quadern amb exercicis superposats i HTML sense claus"
+summary: "Un cuaderno de ciencias que superpone controles interactivos sobre marcos compuestos sin alterar el papel y omite las respuestas en el HTML."
+plain: "Dos páginas de una ficha de ciencias diseñada para papel, con campos interactivos sobre los recuadros y soluciones guardadas en el servidor."
+description: "Superpone controles :::exercise{overlay} en marcos o rectángulos de páginas compuestas y exporta HTML sin claves con exerciseAnswerKey en Postext."
+question: "Com col·loco exercicis interactius sobre una pàgina composta sense incrustar la clau de respostes?"
+aliases: ["ejercicio superpuesto", "sin claves", "omitir respuestas", "exerciseAnswerKey", "cuaderno compuesto"]
+---
+
+## Què compondràs
+
+Dos páginas de *Mareas y zonas costeras*, un cuaderno diseñado para impresión sobre una plantilla de página compuesta (`180 × 245 mm`). En papel y Canvas solo se imprimen los recuadros y enunciados. En HTML, tres bloques `:::exercise{overlay}` superponen controles interactivos sobre `#answer-1`, `#answer-2` y un rectángulo explícito `rect="16mm 114mm 148mm 32mm"`. Con `exercises.digital.keys: 'omit'`, el HTML del alumno no contiene ninguna clave de respuesta, mientras el panel inferior muestra el JSON de corrección devuelto por `exerciseAnswerKey(doc)`.
+
+## Elaboració
+
+### 1 · Combina marcos impresos con `:::exercise{overlay}` y `keys: 'omit'`
+
+<Excerpt region="answer" />
+
+Un ejercicio superpuesto dentro de `::::page` no genera ningún bloque impreso. Tras resolver la geometría final de la plantilla, Postext resuelve cada referencia `at="#marco"` (o `rect="x y w h"`) y posiciona los elementos `.pt-ex-overlay` en HTML y en EPUB/SCORM de maquetación fija.
+
+### 2 · Separa el HTML del alumno de la clave de corrección
+
+<Excerpt region="keyless" />
+
+Con `exercises.digital.keys: 'omit'`, el HTML generado omite las respuestas correctas y desactiva la autocorrección local, emitiendo controles neutros. En el servidor de compilación, `exerciseAnswerKey(doc)` devuelve la clave JSON para corregir en el LMS.
+
+## Variants
+
+### Activar la autocorrección en modo estudio
+
+Cambia `keys: 'omit'` a `'embed'` (o elimina la opción) cuando publiques un cuaderno de autoaprendizaje donde el alumno pueda comprobar sus respuestas en el navegador.
+
+```diff
+-const exercises = { digital: { keys: 'omit' } };
++const exercises = { digital: { keys: 'embed' } };
+```
+
+## Errors freqüents
+
+- Colocar `:::exercise{overlay}` fuera de un bloque `::::page` emite el aviso `overlayOutsideComposedPage`; en flujo continuo usa un bloque `:::exercise` normal.
+- Escribir mal el nombre de un marco en `at="#..."` emite `overlayFrameUnknown` y omite el control.

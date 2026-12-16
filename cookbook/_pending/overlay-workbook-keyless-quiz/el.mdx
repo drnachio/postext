@@ -1,0 +1,42 @@
+---
+title: "Τετράδιο με επικαλυπτόμενες ασκήσεις χωρίς λύσεις"
+summary: "A two-page science workbook that overlays interactive controls onto composed frames without changing print layout and strips answer keys from HTML."
+plain: "Two pages of a coastal science worksheet designed for print first, with interactive answer fields over the boxes and answers kept on the server."
+description: "Attach :::exercise{overlay} controls to composed frames or rectangles and export keyless HTML using exercises.digital.keys and exerciseAnswerKey."
+question: "Πώς τοποθετώ διαδραστικές ασκήσεις πάνω σε στοιχειοθετημένη σελίδα χωρίς να ενσωματώσω τις λύσεις;"
+aliases: ["overlay exercise", "keyless exercise", "omit answer key", "exerciseAnswerKey", "at=#frame", "composed workbook"]
+---
+
+## Τι θα στοιχειοθετήσετε
+
+Two pages of *Tides & Coastal Zones*, a print-first science workbook laid out on a composed page template (`180 × 245 mm`). On paper and Canvas, the pages render only the printed boxes and prompts. In HTML, three `:::exercise{overlay}` blocks position interactive gap-fill and multiple-choice controls directly over `#answer-1`, `#answer-2` and an explicit `rect="16mm 114mm 148mm 32mm"` region. With `exercises.digital.keys: 'omit'`, the student HTML contains zero answer keys, while the summary panel below displays the server grading JSON returned by `exerciseAnswerKey(doc)`.
+
+## Προετοιμασία
+
+### 1 · Pair printed frames with `:::exercise{overlay}` and `keys: 'omit'`
+
+<Excerpt region="answer" />
+
+An overlay exercise inside a `::::page` fence produces no print blocks at all. After the template resolves its frame geometry, Postext resolves every `at="#frame"` reference (or explicit `rect="x y w h"`) onto the final page coordinates and attaches `.pt-ex-overlay` elements in HTML and fixed-layout EPUB/SCORM.
+
+### 2 · Separate the student HTML from the teacher answer key
+
+<Excerpt region="keyless" />
+
+Setting `exercises.digital.keys: 'omit'` strips correct answers and solutions from the rendered HTML payload (`data-ex-keys="omit"`), disables client-side self-check buttons, and emits neutral input slots. Call `exerciseAnswerKey(doc)` on the build server to obtain the clean JSON key for LMS grading.
+
+## Παραλλαγές
+
+### Enable client-side self-checking for study mode
+
+Change `keys: 'omit'` back to `'embed'` (or remove the setting) when publishing a self-study workbook where students should check their own answers in the browser.
+
+```diff
+-const exercises = { digital: { keys: 'omit' } };
++const exercises = { digital: { keys: 'embed' } };
+```
+
+## Συνήθη λάθη
+
+- Placing `:::exercise{overlay}` outside a `::::page` fence raises `overlayOutsideComposedPage`; use a regular `:::exercise` block in running flow.
+- Misspelling a frame name in `at="#..."` raises `overlayFrameUnknown` and skips the control.

@@ -12494,5 +12494,563 @@
         "ru": "Проверки"
       }
     }
+  },
+  "duplicatePageId": {
+    "source": "engine",
+    "label": {
+      "en": "Duplicate composed-page id",
+      "es": "Id de página compuesta duplicado",
+      "ca": "Id de pàgina composta duplicat",
+      "zh": "重复的模板页 ID",
+      "ar": "معرّف صفحة مركّبة مكرر",
+      "ja": "テンプレートページ ID が重複しています",
+      "pt": "ID de página composta duplicado",
+      "fr": "ID de page composée en double",
+      "de": "Doppelte ID einer zusammengesetzten Seite",
+      "it": "ID di pagina composta duplicato",
+      "el": "Διπλότυπο id στοιχειοθετημένης σελίδας",
+      "ru": "Дублирующийся id макетной страницы"
+    },
+    "cause": {
+      "en": "Two ::::page fences declare the same id attribute, so cross-references and compare sync cannot distinguish between them.",
+      "es": "Dos bloques ::::page declaran el mismo atributo id, por lo que las referencias cruzadas y la sincronización no pueden distinguirlos.",
+      "ca": "Dos blocs ::::page declaren el mateix atribut id, de manera que les referències creuades i la sincronització no els poden distingir.",
+      "zh": "两个 ::::page 块声明了相同的 id 属性，导致交叉引用和对比同步无法区分它们。",
+      "ar": "يعلن بلوكان من ::::page عن نفس سمة id، مما يمنع الإحالات المرجعية والمزامنة من التمييز بينهما.",
+      "ja": "2 つの ::::page ブロックが同じ id 属性を宣言しており、相互参照や比較同期で区別できません。",
+      "pt": "Dois blocos ::::page declaram o mesmo atributo id, impedindo que referências cruzadas e sincronização os distingam.",
+      "fr": "Deux blocs ::::page déclarent le même attribut id, empêchant les renvois et la synchronisation de les distinguer.",
+      "de": "Zwei ::::page-Blöcke verwenden dieselbe id, sodass Querverweise und Vergleichssynchronisation sie nicht unterscheiden können.",
+      "it": "Due blocchi ::::page dichiarano lo stesso attributo id, impedendo a riferimenti incrociati e sincronizzazione di distinguerli.",
+      "el": "Δύο μπλοκ ::::page δηλώνουν το ίδιο id, οπότε οι παραπομπές και ο συγχρονισμός δεν μπορούν να τα ξεχωρίσουν.",
+      "ru": "Два блока ::::page задают одинаковый атрибут id, поэтому перекрёстные ссылки и синхронизация не могут их различить."
+    },
+    "fix": {
+      "en": "Give each ::::page fence a unique id attribute within the document.",
+      "es": "Asigna un atributo id único a cada bloque ::::page del documento.",
+      "ca": "Assigna un atribut id únic a cada bloc ::::page del document.",
+      "zh": "为文档中的每个 ::::page 块分配唯一的 id 属性。",
+      "ar": "امنح كل كتلة ::::page سمة id فريدة داخل المستند.",
+      "ja": "ドキュメント内の各 ::::page ブロックに一意の id 属性を指定してください。",
+      "pt": "Atribua um atributo id único a cada bloco ::::page no documento.",
+      "fr": "Attribuez un id unique à chaque bloc ::::page du document.",
+      "de": "Vergeben Sie für jeden ::::page-Block eine eindeutige id im Dokument.",
+      "it": "Assegna un attributo id univoco a ogni blocco ::::page nel documento.",
+      "el": "Δώστε ένα μοναδικό id σε κάθε μπλοκ ::::page του εγγράφου.",
+      "ru": "Задайте каждому блоку ::::page уникальный атрибут id в документе."
+    },
+    "docs": {
+      "slug": "composed-pages",
+      "heading": {
+        "en": "Warnings",
+        "es": "Avisos",
+        "ca": "Avisos",
+        "zh": "警告",
+        "ar": "التحذيرات",
+        "ja": "警告",
+        "pt": "Avisos",
+        "fr": "Avertissements",
+        "de": "Warnungen",
+        "it": "Avvisi",
+        "el": "Προειδοποιήσεις",
+        "ru": "Предупреждения"
+      }
+    }
+  },
+  "duplicatePageLabel": {
+    "source": "engine",
+    "label": {
+      "en": "Duplicate printed page label",
+      "es": "Etiqueta de página impresa duplicada",
+      "ca": "Etiqueta de pàgina impresa duplicada",
+      "zh": "重复的印刷页码标签",
+      "ar": "تسمية صفحة مطبوعة مكررة",
+      "ja": "印刷ページラベルが重複しています",
+      "pt": "Rótulo de página impresso duplicado",
+      "fr": "Libellé de page imprimé en double",
+      "de": "Doppeltes gedrucktes Seitenlabel",
+      "it": "Etichetta di pagina stampata duplicata",
+      "el": "Διπλότυπη εκτυπωμένη ετικέτα σελίδας",
+      "ru": "Дублирующаяся печатная метка страницы"
+    },
+    "cause": {
+      "en": "Two composed pages declare the same non-empty label attribute, producing ambiguous folios and PDF /PageLabels entries.",
+      "es": "Dos páginas compuestas declaran el mismo atributo label no vacío, produciendo folios y entradas PDF /PageLabels ambiguas.",
+      "ca": "Dues pàgines compostes declaren el mateix atribut label no buit, produint folis i entrades PDF /PageLabels ambigües.",
+      "zh": "两个模板页声明了相同的非空 label 属性，导致页码与 PDF /PageLabels 条目产生歧义。",
+      "ar": "تعلن صفحتان مركّبتان عن نفس سمة label غير الفارغة، مما يسبب التباساً في أرقام الصفحات وإدخالات PDF /PageLabels.",
+      "ja": "2 つのテンプレートページが同じ空でない label 属性を宣言しており、ノンブルと PDF /PageLabels が曖昧になります。",
+      "pt": "Duas páginas compostas declaram o mesmo atributo label não vazio, gerando fólios e entradas PDF /PageLabels ambíguas.",
+      "fr": "Deux pages composées déclarent le même attribut label non vide, rendant les folios et les entrées PDF /PageLabels ambigus.",
+      "de": "Zwei zusammengesetzte Seiten deklarieren dasselbe nicht-leere label, was mehrdeutige Seitenzahlen und PDF-/PageLabels erzeugt.",
+      "it": "Due pagine composte dichiarano lo stesso attributo label non vuoto, creando numeri di pagina e voci PDF /PageLabels ambigue.",
+      "el": "Δύο στοιχειοθετημένες σελίδες δηλώνουν το ίδιο μη κενό label, δημιουργώντας διφορούμενους αριθμούς σελίδας και PDF /PageLabels.",
+      "ru": "Две макетные страницы задают одинаковый непустой атрибут label, делая колонцифры и PDF /PageLabels неоднозначными."
+    },
+    "fix": {
+      "en": "Use distinct label values on each ::::page fence (or label=\"\" for unnumbered pages).",
+      "es": "Usa valores de label distintos en cada bloque ::::page (o label=\"\" para páginas sin numerar).",
+      "ca": "Fes servir valors de label diferents a cada bloc ::::page (o label=\"\" per a pàgines sense numerar).",
+      "zh": "为每个 ::::page 块使用不同的 label 值（无页码页面可使用 label=\"\"）。",
+      "ar": "استخدم قيماً مختلفة لـ label في كل كتلة ::::page (أو label=\"\" للصفحات غير المرقمة).",
+      "ja": "各 ::::page ブロックに異なる label を設定してください（ノンブルなしは label=\"\"）。",
+      "pt": "Use valores distintos de label em cada ::::page (ou label=\"\" para páginas sem numeração).",
+      "fr": "Utilisez des valeurs label distinctes sur chaque bloc ::::page (ou label=\"\" pour les pages non foliotées).",
+      "de": "Verwenden Sie unterschiedliche label-Werte pro ::::page-Block (oder label=\"\" für unnummerierte Seiten).",
+      "it": "Usa valori label distinti su ogni ::::page (oppure label=\"\" per pagine non numerate).",
+      "el": "Χρησιμοποιήστε διαφορετικά label σε κάθε ::::page (ή label=\"\" για μη αριθμημένες σελίδες).",
+      "ru": "Используйте разные значения label в каждом ::::page (или label=\"\" для ненумерованных страниц)."
+    },
+    "docs": {
+      "slug": "composed-pages",
+      "heading": {
+        "en": "Warnings",
+        "es": "Avisos",
+        "ca": "Avisos",
+        "zh": "警告",
+        "ar": "التحذيرات",
+        "ja": "警告",
+        "pt": "Avisos",
+        "fr": "Avertissements",
+        "de": "Warnungen",
+        "it": "Avvisi",
+        "el": "Προειδοποιήσεις",
+        "ru": "Предупреждения"
+      }
+    }
+  },
+  "pageLabelOutOfSequence": {
+    "source": "engine",
+    "label": {
+      "en": "Numeric page label out of sequence",
+      "es": "Etiqueta numérica de página fuera de secuencia",
+      "ca": "Etiqueta numèrica de pàgina fora de seqüència",
+      "zh": "数字页码标签不连续",
+      "ar": "تسمية الصفحة الرقمية خارج التسلسل",
+      "ja": "数値ページラベルが連続していません",
+      "pt": "Rótulo numérico de página fora de sequência",
+      "fr": "Libellé numérique de page hors séquence",
+      "de": "Numerisches Seitenlabel nicht fortlaufend",
+      "it": "Etichetta numerica di pagina fuori sequenza",
+      "el": "Αριθμητική ετικέτα σελίδας εκτός σειράς",
+      "ru": "Числовая метка страницы вне последовательности"
+    },
+    "cause": {
+      "en": "A composed page declares a numeric label that does not follow the previous page’s numeric label by +1.",
+      "es": "Una página compuesta declara una etiqueta numérica que no sigue en +1 a la etiqueta numérica de la página anterior.",
+      "ca": "Una pàgina composta declara una etiqueta numèrica que no segueix en +1 l’etiqueta numèrica de la pàgina anterior.",
+      "zh": "某个模板页声明的数字页码标签未按 +1 承接上一页的数字标签。",
+      "ar": "تعلن صفحة مركّبة عن تسمية رقمية لا تلي التسمية الرقمية للصفحة السابقة بزيادة +1.",
+      "ja": "テンプレートページの数値ラベルが前ページの数値ラベルに +1 で続いていません。",
+      "pt": "Uma página composta declara um rótulo numérico que não segue o rótulo numérico anterior em +1.",
+      "fr": "Une page composée déclare un libellé numérique qui ne suit pas celui de la page précédente de +1.",
+      "de": "Eine zusammengesetzte Seite deklariert ein numerisches Label, das nicht um +1 auf die vorherige Seite folgt.",
+      "it": "Una pagina composta dichiara un’etichetta numerica che non segue di +1 quella della pagina precedente.",
+      "el": "Μια στοιχειοθετημένη σελίδα δηλώνει αριθμητικό label που δεν ακολουθεί κατά +1 την προηγούμενη.",
+      "ru": "Макетная страница задаёт числовую метку, которая не следует за предыдущей с шагом +1."
+    },
+    "fix": {
+      "en": "Check whether a page was skipped or reordered, or update the label attribute to match the intended sequence.",
+      "es": "Comprueba si falta o se reordenó una página, o actualiza el atributo label para que coincida con la secuencia prevista.",
+      "ca": "Comprova si falta o s’ha reordenat una pàgina, o actualitza l’atribut label perquè coincideixi amb la seqüència prevista.",
+      "zh": "请检查是否遗漏或重排了页面，或更新 label 属性以符合预期页序。",
+      "ar": "تحقق مما إذا كانت هناك صفحة مفقودة أو معاد ترتيبها، أو حدّث سمة label لتطابق التسلسل المقصود.",
+      "ja": "ページの欠落や並び替えがないか確認し、意図した連番になるよう label を修正してください。",
+      "pt": "Verifique se alguma página foi omitida ou reordenada, ou atualize o atributo label para seguir a sequência.",
+      "fr": "Vérifiez si une page manque ou a été déplacée, ou ajustez l’attribut label pour suivre la numérotation.",
+      "de": "Prüfen Sie, ob eine Seite fehlt oder verschoben wurde, oder passen Sie das label-Attribut an.",
+      "it": "Verifica se manca una pagina o è stata spostata, oppure aggiorna l’attributo label per seguire la sequenza.",
+      "el": "Ελέγξτε αν λείπει ή μετακινήθηκε κάποια σελίδα ή ενημερώστε το label ώστε να ακολουθεί τη σειρά.",
+      "ru": "Проверьте, не пропущена ли и не переставлена ли страница, либо исправьте атрибут label."
+    },
+    "docs": {
+      "slug": "composed-pages",
+      "heading": {
+        "en": "Warnings",
+        "es": "Avisos",
+        "ca": "Avisos",
+        "zh": "警告",
+        "ar": "التحذيرات",
+        "ja": "警告",
+        "pt": "Avisos",
+        "fr": "Avertissements",
+        "de": "Warnungen",
+        "it": "Avvisi",
+        "el": "Προειδοποιήσεις",
+        "ru": "Предупреждения"
+      }
+    }
+  },
+  "overlayOutsideComposedPage": {
+    "source": "engine",
+    "label": {
+      "en": "Overlay exercise outside a composed page",
+      "es": "Ejercicio superpuesto fuera de una página compuesta",
+      "ca": "Exercici superposat fora d’una pàgina composta",
+      "zh": "叠加练习位于模板页之外",
+      "ar": "تمرين متراكب خارج صفحة مركّبة",
+      "ja": "テンプレートページ外のオーバーレイ練習問題",
+      "pt": "Exercício sobreposto fora de uma página composta",
+      "fr": "Exercice superposé hors d’une page composée",
+      "de": "Overlay-Übung außerhalb einer zusammengesetzten Seite",
+      "it": "Esercizio in sovrimpressione fuori da una pagina composta",
+      "el": "Επικαλυπτόμενη άσκηση εκτός στοιχειοθετημένης σελίδας",
+      "ru": "Наложенное упражнение вне макетной страницы"
+    },
+    "cause": {
+      "en": "An :::exercise{overlay} block appeared in running flow instead of inside a ::::page fence, so it has no composed page to attach to.",
+      "es": "Un bloque :::exercise{overlay} apareció en el flujo normal en lugar de dentro de un bloque ::::page, por lo que no tiene página compuesta donde fijarse.",
+      "ca": "Un bloc :::exercise{overlay} ha aparegut en el flux normal en lloc de dins d’un bloc ::::page, de manera que no té pàgina composta on fixar-se.",
+      "zh": ":::exercise{overlay} 出现在正文流中而非 ::::page 块内，因此没有可附着的模板页。",
+      "ar": "ظهر بلوك :::exercise{overlay} في التدفق العادي بدلاً من داخل ::::page، فلا توجد صفحة مركّبة ليرتبط بها.",
+      "ja": ":::exercise{overlay} が ::::page 内ではなく通常フローに置かれているため、重ね合わせるテンプレートページがありません。",
+      "pt": "Um bloco :::exercise{overlay} apareceu no fluxo normal em vez de dentro de ::::page, ficando sem página composta para se fixar.",
+      "fr": "Un bloc :::exercise{overlay} se trouve dans le flux courant au lieu d’être dans un bloc ::::page et ne peut s’ancrer sur aucune page composée.",
+      "de": "Ein :::exercise{overlay}-Block steht im normalen Textfluss statt in einem ::::page-Block und hat keine Zielseite.",
+      "it": "Un blocco :::exercise{overlay} si trova nel flusso normale anziché in un blocco ::::page e non ha una pagina composta a cui ancorarsi.",
+      "el": "Ένα μπλοκ :::exercise{overlay} βρίσκεται στη ροή αντί μέσα σε ::::page, οπότε δεν έχει στοιχειοθετημένη σελίδα.",
+      "ru": "Блок :::exercise{overlay} расположен в обычном потоке вместо ::::page и не может привязаться к макетной странице."
+    },
+    "fix": {
+      "en": "Move :::exercise{overlay} inside a ::::page fence, or remove the overlay attribute to typeset it in the flow.",
+      "es": "Mueve :::exercise{overlay} dentro de un bloque ::::page, o quita el atributo overlay para maquetarlo en el flujo.",
+      "ca": "Mou :::exercise{overlay} dins d’un bloc ::::page, o treu l’atribut overlay per maquetar-lo al flux.",
+      "zh": "将 :::exercise{overlay} 移入 ::::page 块内，或移除 overlay 属性以在正文中排版。",
+      "ar": "انقل :::exercise{overlay} إلى داخل كتلة ::::page، أو أزل سمة overlay لتنضيده ضمن التدفق.",
+      "ja": ":::exercise{overlay} を ::::page 内に移動するか、overlay 属性を外して通常フローに組んでください。",
+      "pt": "Mova :::exercise{overlay} para dentro de ::::page ou remova o atributo overlay para compor no fluxo.",
+      "fr": "Déplacez :::exercise{overlay} dans un bloc ::::page ou retirez l’attribut overlay pour le composer dans le flux.",
+      "de": "Verschieben Sie :::exercise{overlay} in einen ::::page-Block oder entfernen Sie das overlay-Attribut.",
+      "it": "Sposta :::exercise{overlay} dentro un blocco ::::page oppure rimuovi l’attributo overlay per comporlo nel flusso.",
+      "el": "Μετακινήστε το :::exercise{overlay} μέσα σε ::::page ή αφαιρέστε το overlay για στοιχειοθεσία στη ροή.",
+      "ru": "Переместите :::exercise{overlay} внутрь ::::page либо уберите атрибут overlay для набора в потоке."
+    },
+    "docs": {
+      "slug": "exercises",
+      "heading": {
+        "en": "Exercises in HTML and EPUB",
+        "es": "Ejercicios en HTML y EPUB",
+        "ca": "Exercicis en HTML i EPUB",
+        "fr": "Exercices en HTML et EPUB",
+        "de": "Übungen in HTML und EPUB",
+        "it": "Esercizi in HTML ed EPUB",
+        "el": "Ασκήσεις σε HTML και EPUB",
+        "ru": "Упражнения в HTML и EPUB",
+        "pt": "Exercícios em HTML e EPUB",
+        "zh": "HTML与EPUB中的练习",
+        "ja": "HTML と EPUB の練習問題",
+        "ar": "التمارين في HTML وEPUB"
+      }
+    }
+  },
+  "overlayFrameUnknown": {
+    "source": "engine",
+    "label": {
+      "en": "Overlay exercise references unknown frame",
+      "es": "El ejercicio superpuesto referencia un marco desconocido",
+      "ca": "L’exercici superposat referencia un marc desconegut",
+      "zh": "叠加练习引用了未知框架",
+      "ar": "التمرين المتراكب يشير إلى إطار غير معروف",
+      "ja": "オーバーレイ練習が不明なフレームを参照しています",
+      "pt": "Exercício sobreposto referencia um quadro desconhecido",
+      "fr": "L’exercice superposé référence un cadre inconnu",
+      "de": "Overlay-Übung verweist auf unbekannten Rahmen",
+      "it": "L’esercizio in sovrimpressione fa riferimento a un riquadro sconosciuto",
+      "el": "Η επικαλυπτόμενη άσκηση αναφέρεται σε άγνωστο πλαίσιο",
+      "ru": "Наложенное упражнение ссылается на неизвестную рамку"
+    },
+    "cause": {
+      "en": "An overlay exercise item specifies at=\"#frame\", but that frame name does not exist on the composed page’s template.",
+      "es": "Un elemento de ejercicio superpuesto indica at=\"#frame\", pero ese nombre de marco no existe en la plantilla de la página compuesta.",
+      "ca": "Un element d’exercici superposat indica at=\"#frame\", però aquest nom de marc no existeix a la plantilla de la pàgina composta.",
+      "zh": "叠加练习项指定了 at=\"#frame\"，但当前模板页中不存在该名称的框架。",
+      "ar": "يحدد عنصر التمرين المتراكب at=\"#frame\"، لكن اسم الإطار غير موجود في قالب الصفحة المركّبة.",
+      "ja": "オーバーレイ練習項目が at=\"#frame\" を指定していますが、テンプレート上にその名前のフレームが存在しません。",
+      "pt": "Um item do exercício sobreposto especifica at=\"#frame\", mas esse quadro não existe no modelo da página composta.",
+      "fr": "Un élément d’exercice superposé indique at=\"#frame\", mais ce cadre n’existe pas dans le gabarit de la page composée.",
+      "de": "Ein Overlay-Übungselement nennt at=\"#frame\", doch dieser Rahmen existiert nicht in der Seitenvorlage.",
+      "it": "Un elemento dell’esercizio in sovrimpressione specifica at=\"#frame\", ma quel riquadro non esiste nel modello della pagina.",
+      "el": "Ένα στοιχείο επικαλυπτόμενης άσκησης ορίζει at=\"#frame\", αλλά το πλαίσιο δεν υπάρχει στο πρότυπο.",
+      "ru": "Элемент наложенного упражнения указывает at=\"#frame\", но такой рамки нет в шаблоне макетной страницы."
+    },
+    "fix": {
+      "en": "Check the frame name in at=\"#...\" against the template’s frames list, or use an explicit rect=\"x y w h\".",
+      "es": "Comprueba el nombre de marco en at=\"#...\" frente a los marcos de la plantilla, o usa rect=\"x y w h\".",
+      "ca": "Comprova el nom del marc a at=\"#...\" respecte als marcs de la plantilla, o fes servir rect=\"x y w h\".",
+      "zh": "核对 at=\"#...\" 中的框架名是否与模板中的框架一致，或改用显式 rect=\"x y w h\"。",
+      "ar": "تحقق من اسم الإطار في at=\"#...\" مقارنة بقائمة إطارات القالب، أو استخدم rect=\"x y w h\".",
+      "ja": "at=\"#...\" のフレーム名をテンプレート定義と照合するか、明示的な rect=\"x y w h\" を使用してください。",
+      "pt": "Verifique o nome do quadro em at=\"#...\" na lista do modelo ou use rect=\"x y w h\".",
+      "fr": "Vérifiez le nom du cadre dans at=\"#...\" par rapport au gabarit, ou utilisez rect=\"x y w h\".",
+      "de": "Prüfen Sie den Rahmennamen in at=\"#...\" anhand der Vorlage oder nutzen Sie rect=\"x y w h\".",
+      "it": "Controlla il nome del riquadro in at=\"#...\" rispetto al modello oppure usa rect=\"x y w h\".",
+      "el": "Ελέγξτε το όνομα πλαισίου στο at=\"#...\" σε σχέση με το πρότυπο ή χρησιμοποιήστε rect=\"x y w h\".",
+      "ru": "Сверьте имя рамки в at=\"#...\" со списком рамок шаблона или задайте rect=\"x y w h\"."
+    },
+    "docs": {
+      "slug": "exercises",
+      "heading": {
+        "en": "Exercises in HTML and EPUB",
+        "es": "Ejercicios en HTML y EPUB",
+        "ca": "Exercicis en HTML i EPUB",
+        "fr": "Exercices en HTML et EPUB",
+        "de": "Übungen in HTML und EPUB",
+        "it": "Esercizi in HTML ed EPUB",
+        "el": "Ασκήσεις σε HTML και EPUB",
+        "ru": "Упражнения в HTML и EPUB",
+        "pt": "Exercícios em HTML e EPUB",
+        "zh": "HTML与EPUB中的练习",
+        "ja": "HTML と EPUB の練習問題",
+        "ar": "التمارين في HTML وEPUB"
+      }
+    }
+  },
+  "overlayRegionMissing": {
+    "source": "engine",
+    "label": {
+      "en": "Overlay exercise item has no region",
+      "es": "Elemento de ejercicio superpuesto sin región",
+      "ca": "Element d’exercici superposat sense regió",
+      "zh": "叠加练习项缺少位置区域",
+      "ar": "عنصر تمرين متراكب بلا منطقة موضعية",
+      "ja": "オーバーレイ練習項目に領域が指定されていません",
+      "pt": "Item de exercício sobreposto sem região",
+      "fr": "Élément d’exercice superposé sans zone",
+      "de": "Overlay-Übungselement ohne Zielbereich",
+      "it": "Elemento di esercizio in sovrimpressione senza area",
+      "el": "Στοιχείο επικαλυπτόμενης άσκησης χωρίς περιοχή",
+      "ru": "У элемента наложенного упражнения не задана область"
+    },
+    "cause": {
+      "en": "An overlay exercise or one of its items specifies neither at=\"#frame\" nor rect=\"x y w h\", so the digital renderer cannot position its control.",
+      "es": "Un ejercicio superpuesto o uno de sus elementos no especifica ni at=\"#frame\" ni rect=\"x y w h\", por lo que el renderizador digital no puede ubicar el control.",
+      "ca": "Un exercici superposat o un dels seus elements no especifica ni at=\"#frame\" ni rect=\"x y w h\", i el renderitzador digital no pot ubicar el control.",
+      "zh": "叠加练习或其子项既未指定 at=\"#frame\" 也未指定 rect=\"x y w h\"，数字渲染器无法定位控件。",
+      "ar": "لا يحدد التمرين المتراكب أو أحد عناصره لا at=\"#frame\" ولا rect=\"x y w h\"، فلا يمكن وضع عنصر التحكم الرقمي.",
+      "ja": "オーバーレイ練習またはその項目に at=\"#frame\" も rect=\"x y w h\" も指定されていないため、デジタル表示で配置できません。",
+      "pt": "Um exercício sobreposto ou um de seus itens não especifica at=\"#frame\" nem rect=\"x y w h\", impedindo o posicionamento do controle.",
+      "fr": "Un exercice superposé ou l’un de ses éléments ne définit ni at=\"#frame\" ni rect=\"x y w h\", empêchant son positionnement numérique.",
+      "de": "Eine Overlay-Übung oder eines ihrer Elemente gibt weder at=\"#frame\" noch rect=\"x y w h\" an.",
+      "it": "Un esercizio in sovrimpressione o un suo elemento non indica né at=\"#frame\" né rect=\"x y w h\".",
+      "el": "Μια επικαλυπτόμενη άσκηση ή στοιχείο της δεν ορίζει ούτε at=\"#frame\" ούτε rect=\"x y w h\".",
+      "ru": "Наложенное упражнение или его элемент не указывает ни at=\"#frame\", ни rect=\"x y w h\"."
+    },
+    "fix": {
+      "en": "Add at=\"#frameName\" or rect=\"x y w h\" to the :::exercise{overlay} fence or to each overlay item.",
+      "es": "Añade at=\"#nombreMarco\" o rect=\"x y w h\" al bloque :::exercise{overlay} o a cada elemento.",
+      "ca": "Afegeix at=\"#nomMarc\" o rect=\"x y w h\" al bloc :::exercise{overlay} o a cada element.",
+      "zh": "为 :::exercise{overlay} 块或每个子项添加 at=\"#frameName\" 或 rect=\"x y w h\"。",
+      "ar": "أضف at=\"#frameName\" أو rect=\"x y w h\" إلى كتلة :::exercise{overlay} أو إلى كل عنصر.",
+      "ja": ":::exercise{overlay} または各項目に at=\"#frameName\" か rect=\"x y w h\" を追加してください。",
+      "pt": "Adicione at=\"#nomeQuadro\" ou rect=\"x y w h\" ao bloco :::exercise{overlay} ou a cada item.",
+      "fr": "Ajoutez at=\"#nomCadre\" ou rect=\"x y w h\" au bloc :::exercise{overlay} ou à chaque élément.",
+      "de": "Ergänzen Sie at=\"#rahmenName\" oder rect=\"x y w h\" am :::exercise{overlay}-Block oder an jedem Element.",
+      "it": "Aggiungi at=\"#nomeRiquadro\" o rect=\"x y w h\" al blocco :::exercise{overlay} o a ogni elemento.",
+      "el": "Προσθέστε at=\"#frameName\" ή rect=\"x y w h\" στο :::exercise{overlay} ή σε κάθε στοιχείο.",
+      "ru": "Добавьте at=\"#frameName\" или rect=\"x y w h\" в блок :::exercise{overlay} или к каждому элементу."
+    },
+    "docs": {
+      "slug": "exercises",
+      "heading": {
+        "en": "Exercises in HTML and EPUB",
+        "es": "Ejercicios en HTML y EPUB",
+        "ca": "Exercicis en HTML i EPUB",
+        "fr": "Exercices en HTML et EPUB",
+        "de": "Übungen in HTML und EPUB",
+        "it": "Esercizi in HTML ed EPUB",
+        "el": "Ασκήσεις σε HTML και EPUB",
+        "ru": "Упражнения в HTML и EPUB",
+        "pt": "Exercícios em HTML e EPUB",
+        "zh": "HTML与EPUB中的练习",
+        "ja": "HTML と EPUB の練習問題",
+        "ar": "التمارين في HTML وEPUB"
+      }
+    }
+  },
+  "overlayRegionOutOfBounds": {
+    "source": "engine",
+    "label": {
+      "en": "Overlay exercise region outside page",
+      "es": "Región de ejercicio superpuesto fuera de la página",
+      "ca": "Regió d’exercici superposat fora de la pàgina",
+      "zh": "叠加练习区域超出页面边界",
+      "ar": "منطقة التمرين المتراكب خارج حدود الصفحة",
+      "ja": "オーバーレイ練習領域がページ外に出ています",
+      "pt": "Região de exercício sobreposto fora da página",
+      "fr": "Zone d’exercice superposé hors de la page",
+      "de": "Overlay-Übungsbereich außerhalb der Seite",
+      "it": "Area dell’esercizio in sovrimpressione fuori pagina",
+      "el": "Περιοχή επικαλυπτόμενης άσκησης εκτός σελίδας",
+      "ru": "Область наложенного упражнения выходит за пределы страницы"
+    },
+    "cause": {
+      "en": "An overlay exercise rectangle extends past the composed page trim bounds.",
+      "es": "El rectángulo de un ejercicio superpuesto sobresale de los límites de corte de la página compuesta.",
+      "ca": "El rectangle d’un exercici superposat sobresurt dels límits de tall de la pàgina composta.",
+      "zh": "叠加练习的矩形区域超出了模板页的裁切边界。",
+      "ar": "يمتد مستطيل التمرين المتراكب خارج حدود قص الصفحة المركّبة.",
+      "ja": "オーバーレイ練習の矩形がテンプレートページの仕上がりサイズをはみ出しています。",
+      "pt": "O retângulo de um exercício sobreposto ultrapassa os limites da página composta.",
+      "fr": "Le rectangle d’un exercice superposé dépasse les limites de la page composée.",
+      "de": "Das Rechteck einer Overlay-Übung ragt über die Seitenkanten hinaus.",
+      "it": "Il rettangolo di un esercizio in sovrimpressione esce dai margini di taglio della pagina composta.",
+      "el": "Το ορθογώνιο της επικαλυπτόμενης άσκησης εκτείνεται έξω από τα όρια της σελίδας.",
+      "ru": "Прямоугольник наложенного упражнения выходит за обрезные границы страницы."
+    },
+    "fix": {
+      "en": "Adjust the coordinates in rect=\"x y w h\" (or the referenced frame’s geometry) so the region stays within the page.",
+      "es": "Ajusta las coordenadas de rect=\"x y w h\" (o la geometría del marco referenciado) para que quede dentro de la página.",
+      "ca": "Ajusta les coordenades de rect=\"x y w h\" (o la geometria del marc referenciat) perquè quedi dins de la pàgina.",
+      "zh": "调整 rect=\"x y w h\" 的坐标（或所引用框架的几何尺寸），使其位于页面以内。",
+      "ar": "عدّل إحداثيات rect=\"x y w h\" (أو أبعاد الإطار المرجعي) لتبقى المنطقة داخل الصفحة.",
+      "ja": "領域がページ内に収まるよう rect=\"x y w h\"（または参照フレームの配置）を調整してください。",
+      "pt": "Ajuste as coordenadas em rect=\"x y w h\" (ou a geometria do quadro) para manter a região dentro da página.",
+      "fr": "Ajustez les coordonnées de rect=\"x y w h\" (ou la géométrie du cadre) pour rester dans la page.",
+      "de": "Passen Sie die Koordinaten in rect=\"x y w h\" (oder die Rahmengeometrie) an, sodass der Bereich auf der Seite liegt.",
+      "it": "Regola le coordinate di rect=\"x y w h\" (o la geometria del riquadro) affinché l’area resti nella pagina.",
+      "el": "Προσαρμόστε τις συντεταγμένες στο rect=\"x y w h\" ώστε η περιοχή να παραμένει εντός σελίδας.",
+      "ru": "Скорректируйте координаты rect=\"x y w h\" (или геометрию рамки), чтобы область помещалась на странице."
+    },
+    "docs": {
+      "slug": "exercises",
+      "heading": {
+        "en": "Exercises in HTML and EPUB",
+        "es": "Ejercicios en HTML y EPUB",
+        "ca": "Exercicis en HTML i EPUB",
+        "fr": "Exercices en HTML et EPUB",
+        "de": "Übungen in HTML und EPUB",
+        "it": "Esercizi in HTML ed EPUB",
+        "el": "Ασκήσεις σε HTML και EPUB",
+        "ru": "Упражнения в HTML и EPUB",
+        "pt": "Exercícios em HTML e EPUB",
+        "zh": "HTML与EPUB中的练习",
+        "ja": "HTML と EPUB の練習問題",
+        "ar": "التمارين في HTML وEPUB"
+      }
+    }
+  },
+  "overlayRegionOverlap": {
+    "source": "engine",
+    "label": {
+      "en": "Overlapping overlay exercise regions",
+      "es": "Regiones de ejercicios superpuestos solapadas",
+      "ca": "Regions d’exercicis superposats encavalcades",
+      "zh": "叠加练习区域相互重叠",
+      "ar": "تداخل مناطق التمارين المتراكبة",
+      "ja": "オーバーレイ練習領域が重なっています",
+      "pt": "Regiões de exercícios sobrepostos sobrepostas",
+      "fr": "Zones d’exercices superposés en chevauchement",
+      "de": "Überlappende Overlay-Übungsbereiche",
+      "it": "Aree di esercizi in sovrimpressione sovrapposte",
+      "el": "Επικαλυπτόμενες περιοχές διαδραστικών ασκήσεων",
+      "ru": "Перекрывающиеся области наложенных упражнений"
+    },
+    "cause": {
+      "en": "Two overlay exercise controls on the same composed page intersect, making one control harder to click or read.",
+      "es": "Dos controles de ejercicios superpuestos en la misma página compuesta se intersectan, dificultando hacer clic o leer uno de ellos.",
+      "ca": "Dos controls d’exercicis superposats a la mateixa pàgina composta s’encavalquen, dificultant clicar-los o llegir-los.",
+      "zh": "同一模板页上的两个叠加练习控件发生交叠，导致其中一个难以点击或阅读。",
+      "ar": "يتقاطع عنصرا تحكم لتمرينين متراكبين في نفس الصفحة المركّبة مما يصعّب النقر أو القراءة.",
+      "ja": "同じテンプレートページ上の 2 つのオーバーレイ練習コントロールが重なり、操作や閲覧の妨げになります。",
+      "pt": "Dois controles de exercícios sobrepostos na mesma página se intersectam, dificultando o clique ou a leitura.",
+      "fr": "Deux contrôles d’exercices superposés sur la même page se chevauchent, gênant le clic ou la lecture.",
+      "de": "Zwei Overlay-Übungselemente auf derselben Seite überschneiden sich und behindern Bedienung oder Lesbarkeit.",
+      "it": "Due controlli di esercizi in sovrimpressione sulla stessa pagina si sovrappongono, ostacolando clic o lettura.",
+      "el": "Δύο διαδραστικά πεδία στην ίδια σελίδα αλληλεπικαλύπτονται, δυσκολεύοντας το κλικ ή την ανάγνωση.",
+      "ru": "Два элемента наложенных упражнений на одной странице пересекаются, мешая клику и чтению."
+    },
+    "fix": {
+      "en": "Separate the target frames or adjust rect=\"x y w h\" coordinates so each overlay control has its own area.",
+      "es": "Separa los marcos de destino o ajusta las coordenadas rect=\"x y w h\" para que cada control tenga su propia área.",
+      "ca": "Separa els marcs de destinació o ajusta les coordenades rect=\"x y w h\" perquè cada control tingui la seva àrea.",
+      "zh": "分开目标框架或调整 rect=\"x y w h\" 坐标，使每个叠加控件拥有独立区域。",
+      "ar": "افصل الإطارات المستهدفة أو عدّل إحداثيات rect=\"x y w h\" ليحظى كل عنصر تحكم بمنطقة مستقلة.",
+      "ja": "対象フレームを離すか rect=\"x y w h\" を調整し、各コントロールが重ならないようにしてください。",
+      "pt": "Separe os quadros de destino ou ajuste rect=\"x y w h\" para que cada controle tenha sua área.",
+      "fr": "Séparez les cadres cibles ou ajustez rect=\"x y w h\" pour donner à chaque contrôle sa propre zone.",
+      "de": "Trennen Sie die Zielrahmen oder passen Sie rect=\"x y w h\" an, sodass jedes Element einen eigenen Bereich hat.",
+      "it": "Separa i riquadri di destinazione o regola rect=\"x y w h\" in modo che ogni controllo abbia un’area propria.",
+      "el": "Διαχωρίστε τα πλαίσια-στόχους ή προσαρμόστε το rect=\"x y w h\" ώστε κάθε πεδίο να έχει δική του περιοχή.",
+      "ru": "Разведите целевые рамки или скорректируйте rect=\"x y w h\", чтобы у каждого элемента была своя область."
+    },
+    "docs": {
+      "slug": "exercises",
+      "heading": {
+        "en": "Exercises in HTML and EPUB",
+        "es": "Ejercicios en HTML y EPUB",
+        "ca": "Exercicis en HTML i EPUB",
+        "fr": "Exercices en HTML et EPUB",
+        "de": "Übungen in HTML und EPUB",
+        "it": "Esercizi in HTML ed EPUB",
+        "el": "Ασκήσεις σε HTML και EPUB",
+        "ru": "Упражнения в HTML и EPUB",
+        "pt": "Exercícios em HTML e EPUB",
+        "zh": "HTML与EPUB中的练习",
+        "ja": "HTML と EPUB の練習問題",
+        "ar": "التمارين في HTML وEPUB"
+      }
+    }
+  },
+  "mixedPageSizes": {
+    "source": "engine",
+    "label": {
+      "en": "Mixed page trim sizes in print preflight",
+      "es": "Tamaños de corte de página mixtos en la preimpresión",
+      "ca": "Mides de tall de pàgina mixtes en la preimpressió",
+      "zh": "印前检查发现混合页面裁切尺寸",
+      "ar": "مقاسات قص صفحات مختلطة في الفحص الطباعي",
+      "ja": "プリフライトで混在ページ判型を検出",
+      "pt": "Tamanhos de corte mistos na pré-impressão",
+      "fr": "Formats de page mixtes au contrôle prépresse",
+      "de": "Gemischte Seitenformate im Druck-Preflight",
+      "it": "Formati di taglio misti nel preflight di stampa",
+      "el": "Μεικτά μεγέθη σελίδων στον προεκτυπωτικό έλεγχο",
+      "ru": "Смешанные форматы страниц при допечатной проверке"
+    },
+    "cause": {
+      "en": "One or more composed-page templates declare a custom page size different from the book’s trim, so the PDF contains pages of more than one dimension.",
+      "es": "Una o más plantillas de página compuesta declaran un tamaño de página distinto al del libro, por lo que el PDF contiene páginas con más de una dimensión.",
+      "ca": "Una o més plantilles de pàgina composta declaren una mida de pàgina diferent de la del llibre, de manera que el PDF conté pàgines de més d’una dimensió.",
+      "zh": "一个或多个模板页声明了与全书不同的页面尺寸，因此导出的 PDF 包含多种尺寸的页面。",
+      "ar": "يعلن قالب صفحة مركّبة أو أكثر عن مقاس مختلف عن مقاس الكتاب، لذا يحتوي PDF على صفحات بأكثر من بُعد.",
+      "ja": "1 つ以上のテンプレートページが本体と異なる判型を指定しているため、PDF に複数サイズのページが混在します。",
+      "pt": "Um ou mais modelos de página composta declaram um tamanho diferente do livro, fazendo o PDF conter páginas com mais de uma dimensão.",
+      "fr": "Un ou plusieurs gabarits déclarent un format de page différent de celui du livre, produisant un PDF à formats multiples.",
+      "de": "Mindestens eine Seitenvorlage verwendet ein anderes Seitenformat als das Buch, sodass das PDF mehrere Seitengrößen enthält.",
+      "it": "Uno o più modelli dichiarano un formato pagina diverso dal libro, quindi il PDF contiene pagine di più dimensioni.",
+      "el": "Ένα ή περισσότερα πρότυπα ορίζουν διαφορετικό μέγεθος σελίδας από το βιβλίο, οπότε το PDF περιέχει σελίδες πολλών διαστάσεων.",
+      "ru": "Один или несколько шаблонов задают формат страницы, отличный от формата книги, поэтому PDF содержит страницы разных размеров."
+    },
+    "fix": {
+      "en": "Intentional for foldouts or mixed-orientation decks; for single-trim commercial printing, align template page sizes or export foldouts separately.",
+      "es": "Es intencional para desplegables o presentaciones mixtas; para impresión comercial con un único formato de corte, unifica los tamaños o exporta los desplegables aparte.",
+      "ca": "És intencionat per a desplegables o presentacions mixtes; per a impressió comercial d’un sol tall, unifica les mides o exporta els desplegables a part.",
+      "zh": "折页或混排演示文稿可保留此设置；若商业印刷要求单一裁切尺寸，请统一模板页面尺寸或单独导出折页。",
+      "ar": "مقصود للصفحات المطوية أو العروض المختلطة؛ أما للطباعة التجارية بمقاس قص واحد فوحّد مقاسات القوالب أو صدّر الصفحات المطوية منفصلة.",
+      "ja": "折込や混在スライドでは意図的な仕様です。単一判型の商業印刷ではテンプレート判型を統一するか、折込を別出力してください。",
+      "pt": "Intencional para pranchas ou apresentações mistas; para impressão comercial de corte único, uniformize os modelos ou exporte as pranchas separadamente.",
+      "fr": "Volontaire pour des dépliants ou supports mixtes ; pour une impression commerciale à format unique, alignez les gabarits ou exportez les dépliants à part.",
+      "de": "Für Ausklapptafeln oder gemischte Decks gewollt; für einheitlichen Buchdruck Formate angleichen oder Tafeln getrennt ausgeben.",
+      "it": "Intenzionale per tavole pieghevoli o presentazioni miste; per la stampa commerciale a formato unico allinea i modelli o esporta le tavole a parte.",
+      "el": "Σκόπιμο για αναδιπλούμενες σελίδες· για ενιαία εμπορική εκτύπωση, ευθυγραμμίστε τα μεγέθη ή εξάγετε ξεχωριστά τις ειδικές σελίδες.",
+      "ru": "Допустимо для вклеек и смешанных презентаций; для одноформатной печати выровняйте размеры шаблонов или экспортируйте вклейки отдельно."
+    },
+    "docs": {
+      "slug": "configuration-pdf-output",
+      "heading": {
+        "en": "Archival PDF (PDF/A)",
+        "es": "PDF de archivo (PDF/A)",
+        "ca": "PDF d'arxiu (PDF/A)",
+        "zh": "归档PDF（PDF/A）",
+        "ar": "ملفات PDF للأرشفة (PDF/A)",
+        "ja": "アーカイブ用PDF（PDF/A）",
+        "pt": "PDF para arquivamento (PDF/A)",
+        "fr": "PDF d’archivage (PDF/A)",
+        "de": "Archiv-PDF (PDF/A)",
+        "it": "PDF per l’archiviazione (PDF/A)",
+        "el": "PDF για αρχειοθέτηση (PDF/A)",
+        "ru": "Архивный PDF (PDF/A)"
+      }
+    }
   }
 }

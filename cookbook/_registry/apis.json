@@ -2005,5 +2005,56 @@
       "el": "MathML μέσα στο κείμενο",
       "ru": "MathML в тексте"
     }
+  },
+  "exerciseAnswerKey": {
+    "slug": "exercises",
+    "heading": {
+      "en": "Exercises in HTML and EPUB",
+      "es": "Ejercicios en HTML y EPUB",
+      "ca": "Exercicis en HTML i EPUB",
+      "fr": "Exercices en HTML et EPUB",
+      "de": "Übungen in HTML und EPUB",
+      "it": "Esercizi in HTML ed EPUB",
+      "el": "Ασκήσεις σε HTML και EPUB",
+      "ru": "Упражнения в HTML и EPUB",
+      "pt": "Exercícios em HTML e EPUB",
+      "zh": "HTML与EPUB中的练习",
+      "ja": "HTML と EPUB の練習問題",
+      "ar": "التمارين في HTML وEPUB"
+    }
+  },
+  "stripExerciseKeys": {
+    "slug": "exercises",
+    "heading": {
+      "en": "Exercises in HTML and EPUB",
+      "es": "Ejercicios en HTML y EPUB",
+      "ca": "Exercicis en HTML i EPUB",
+      "fr": "Exercices en HTML et EPUB",
+      "de": "Übungen in HTML und EPUB",
+      "it": "Esercizi in HTML ed EPUB",
+      "el": "Ασκήσεις σε HTML και EPUB",
+      "ru": "Упражнения в HTML и EPUB",
+      "pt": "Exercícios em HTML e EPUB",
+      "zh": "HTML与EPUB中的练习",
+      "ja": "HTML と EPUB の練習問題",
+      "ar": "التمارين في HTML وEPUB"
+    }
+  },
+  "lineBreakHash": {
+    "slug": "document-format-directives",
+    "heading": {
+      "en": "Directives",
+      "es": "Directivas",
+      "ca": "Directives",
+      "zh": "指令",
+      "ar": "التوجيهات",
+      "ja": "ディレクティブ",
+      "pt": "Diretivas",
+      "fr": "Directives",
+      "de": "Direktiven",
+      "it": "Direttive",
+      "el": "Οδηγίες",
+      "ru": "Директивы"
+    }
   }
 }

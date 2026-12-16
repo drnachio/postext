@@ -1,0 +1,42 @@
+---
+title: "带叠加练习与无答案键 HTML 的模板练习册"
+summary: "两页海洋科学练习册，在模板页框架上叠加交互控件而不改变印刷版面，并从学生 HTML 中移除答案键。"
+plain: "两页先为纸面设计的科学练习纸，数字版直接在印好的方框上覆盖输入框，标准答案仅留在服务器。"
+description: "用 :::exercise{overlay} 在模板页叠加交互控件，并通过 keys 与 exerciseAnswerKey 导出无答案 HTML。"
+question: "如何在模板页上叠加交互练习且不在学生端嵌入答案键？"
+aliases: ["overlay exercise", "keyless exercise", "omit answer key", "exerciseAnswerKey", "at=#frame", "composed workbook"]
+---
+
+## 成品一览
+
+Two pages of *Tides & Coastal Zones*, a print-first science workbook laid out on a composed page template (`180 × 245 mm`). On paper and Canvas, the pages render only the printed boxes and prompts. In HTML, three `:::exercise{overlay}` blocks position interactive gap-fill and multiple-choice controls directly over `#answer-1`, `#answer-2` and an explicit `rect="16mm 114mm 148mm 32mm"` region. With `exercises.digital.keys: 'omit'`, the student HTML contains zero answer keys, while the summary panel below displays the server grading JSON returned by `exerciseAnswerKey(doc)`.
+
+## 做法
+
+### 1 · Pair printed frames with `:::exercise{overlay}` and `keys: 'omit'`
+
+<Excerpt region="answer" />
+
+An overlay exercise inside a `::::page` fence produces no print blocks at all. After the template resolves its frame geometry, Postext resolves every `at="#frame"` reference (or explicit `rect="x y w h"`) onto the final page coordinates and attaches `.pt-ex-overlay` elements in HTML and fixed-layout EPUB/SCORM.
+
+### 2 · Separate the student HTML from the teacher answer key
+
+<Excerpt region="keyless" />
+
+Setting `exercises.digital.keys: 'omit'` strips correct answers and solutions from the rendered HTML payload (`data-ex-keys="omit"`), disables client-side self-check buttons, and emits neutral input slots. Call `exerciseAnswerKey(doc)` on the build server to obtain the clean JSON key for LMS grading.
+
+## 变化
+
+### Enable client-side self-checking for study mode
+
+Change `keys: 'omit'` back to `'embed'` (or remove the setting) when publishing a self-study workbook where students should check their own answers in the browser.
+
+```diff
+-const exercises = { digital: { keys: 'omit' } };
++const exercises = { digital: { keys: 'embed' } };
+```
+
+## 常见问题
+
+- Placing `:::exercise{overlay}` outside a `::::page` fence raises `overlayOutsideComposedPage`; use a regular `:::exercise` block in running flow.
+- Misspelling a frame name in `at="#..."` raises `overlayFrameUnknown` and skips the control.
