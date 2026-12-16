@@ -25,12 +25,28 @@ export function ruledSpace(segs: readonly VDTLineSegment[], i: number, key: Rule
   return (before.to === undefined || before.to >= segs[a]!.text.length) && !after.from;
 }
 
+/** Whether the space at `i` lies between two words of one highlight mark
+ *  (`VDTLineSegment.mark`, #2273): the mark's style and id, so multi-word
+ *  marks stay one `<mark>` while adjacent marks stay apart. */
+export function markSpace(segs: readonly VDTLineSegment[], i: number): Format['mark'] {
+  let a = i - 1;
+  while (a >= 0 && segs[a]!.kind === 'space') a--;
+  let b = i + 1;
+  while (b < segs.length && segs[b]!.kind === 'space') b++;
+  const before = segs[a]?.mark;
+  const after = segs[b]?.mark;
+  if (!before || !after || before.id !== after.id) return undefined;
+  if ((before.to !== undefined && before.to < segs[a]!.text.length) || after.from) return undefined;
+  return { style: before.style, id: before.id };
+}
+
 /** Which characters of `text` (the part of `seg`'s text from `start`)
- *  are struck or underlined (or a glossary use's words): all of them, or `from`–`to` (a full stop
- *  glued to the run stays out). A line over the whole text puts its flag
- *  on `fmt` and makes no pieces; else the pieces, each with its flags. */
+ *  are struck, underlined, highlighted or a glossary use's words: all of
+ *  them, or `from`–`to` (a full stop glued to the run stays out). A span
+ *  over the whole text puts its flag on `fmt` and makes no pieces; else
+ *  the pieces, each with its flags. */
 export function ruledPieces(seg: VDTLineSegment, text: string, start: number, fmt: Format): [string, Format][] | undefined {
-  const ruled: { key: Rule | 'gloss'; from: number; to: number }[] = RULES.flatMap((key) => {
+  const ruled: { key: Rule | 'gloss' | 'mark'; from: number; to: number }[] = RULES.flatMap((key) => {
     const r = seg[key];
     const from = Math.max(0, (r?.from ?? 0) - start);
     const to = Math.min(text.length, (r?.to ?? seg.text.length) - start);
@@ -45,8 +61,17 @@ export function ruledPieces(seg: VDTLineSegment, text: string, start: number, fm
     const to = Math.min(text.length, (seg.gloss.to ?? seg.text.length) - start);
     if (from < to) ruled.push({ key: 'gloss', from, to });
   }
-  const set = (f: Format, key: Rule | 'gloss'): void => {
+  // A highlight mark (`:mark[…]`, #2273) leaves glued punctuation out too.
+  const mark = fmt.mark;
+  if (mark && (seg.mark?.from !== undefined || seg.mark?.to !== undefined)) {
+    delete fmt.mark;
+    const from = Math.max(0, (seg.mark.from ?? 0) - start);
+    const to = Math.min(text.length, (seg.mark.to ?? seg.text.length) - start);
+    if (from < to) ruled.push({ key: 'mark', from, to });
+  }
+  const set = (f: Format, key: Rule | 'gloss' | 'mark'): void => {
     if (key === 'gloss') f.gloss = gloss;
+    else if (key === 'mark') f.mark = mark;
     else f[key] = true;
   };
   if (ruled.length === 0) return undefined;

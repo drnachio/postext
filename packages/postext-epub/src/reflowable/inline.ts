@@ -9,7 +9,7 @@ import type { CjkRegion, MathRender, VDTLine, VDTLineSegment, VDTRuby, VDTSwatch
 import { graphemesOf, hasSwatchShape, verticalRuns } from 'postext';
 import { inlineMathXhtml } from './mathAccess.js';
 import type { Format, InlineItem, LinkTarget } from './model.js';
-import { RULES, ruledPieces, ruledSpace } from './ruled.js';
+import { RULES, markSpace, ruledPieces, ruledSpace } from './ruled.js';
 import { escapeAttr, escapeXml, stripInvalidXmlChars } from '../shared/xml.js';
 
 /** What turning lines into items needs to know about their document. */
@@ -131,6 +131,7 @@ function formatOf(seg: { bold?: boolean; italic?: boolean }, full?: VDTLineSegme
   if (full.cjkMarks?.bookTitle !== undefined) fmt.book = full.cjkMarks.bookTitle;
   if (full.cjkMarks?.sideline) fmt.side = { style: full.cjkMarks.sideline.style, position: full.cjkMarks.sideline.position };
   if (full.charStyle) fmt.charStyle = full.charStyle.style;
+  if (full.mark) fmt.mark = { style: full.mark.style, id: full.mark.id };
   if (full.gloss) fmt.gloss = { role: full.gloss.role, n: full.gloss.n, ...(full.gloss.expansion !== undefined ? { expansion: full.gloss.expansion } : {}) };
   if (full.tcy) fmt.tcy = true;
   if (full.orientation) fmt.orientation = full.orientation;
@@ -340,6 +341,7 @@ export function wrapFormat(inner: string, fmt: Format): string {
   if (fmt.underline) out = `<u>${out}</u>`;
   if (fmt.italic) out = `<em>${out}</em>`;
   if (fmt.bold) out = `<strong>${out}</strong>`;
+  if (fmt.mark) out = `<mark class="${fmt.mark.style ? `pt-mk ${idOf('pt-mk-', fmt.mark.style)}` : 'pt-mk'}">${out}</mark>`;
   if (fmt.gloss) out = fmt.gloss.role === 'abbr' && fmt.gloss.expansion !== undefined ? `<abbr title="${xmlAttr(fmt.gloss.expansion)}">${out}</abbr>` : `<dfn>${out}</dfn>`;
   if (fmt.lang) out = `<span lang="${xmlAttr(fmt.lang)}" xml:lang="${xmlAttr(fmt.lang)}">${out}</span>`;
   return out;
@@ -414,13 +416,11 @@ export function lineItems(line: VDTLine, ctx: InlineContext, segments = line.seg
       // spacing, which a reading system makes itself.
       const aki = ctx.spaceAfterQuestion === true && seg.autospace === true && afterQuestion(segs, i) ? '\u3000' : '';
       const text = seg.labelTab ? ' ' : seg.text.length > 0 ? seg.text : seg.autospace ? aki : ' ';
-      // A space between two words of one struck-through or underlined run
-      // goes with them: the run stays one `<s>` or `<u>`.
+      // Bridge spaces inside struck/underlined runs, glossary uses (#1988) and highlight marks (#2273).
       const fmt: Format = {};
       for (const key of RULES) if (ruledSpace(segs, i, key)) fmt[key] = true;
-      // And one between two words of one glossary use, in its element (#1988).
-      const gloss = glossSpace(segs, i);
-      if (gloss) fmt.gloss = gloss;
+      const gloss = glossSpace(segs, i); if (gloss) fmt.gloss = gloss;
+      const mark = markSpace(segs, i); if (mark) fmt.mark = mark;
       if (text) out.push({ t: 'text', text, fmt, ...(link ? { link } : {}), ...lvlOf(seg) });
       continue;
     }
@@ -570,9 +570,10 @@ export function bridgeLinks(inl: InlineItem[]): InlineItem[] {
   // takes their format, so they make one element.
   for (let i = 1; i < inl.length - 1; i++) {
     const item = inl[i]!;
-    if (item.t !== 'text' || /\S/.test(item.text) || formatKey(item.fmt) !== EMPTY_FORMAT_KEY) continue;
-    const a = inl[i - 1]!;
-    const b = inl[i + 1]!;
+    if (item.t !== 'text' || /\S/.test(item.text)) continue;
+    const fk = formatKey(item.fmt);
+    const a = inl[i - 1]!, b = inl[i + 1]!;
+    if (fk !== EMPTY_FORMAT_KEY && (!item.fmt.mark || fk !== formatKey({ mark: item.fmt.mark }))) continue;
     if (a.t === 'text' && b.t === 'text' && linkKey(a.link) === linkKey(b.link) && linkKey(item.link) === linkKey(a.link) && formatKey(a.fmt) === formatKey(b.fmt)) {
       inl[i] = { ...item, fmt: a.fmt };
     }
@@ -593,6 +594,6 @@ export function linkKey(link: LinkTarget | undefined): string {
 }
 
 export function formatKey(fmt: Format): string {
-  return `${fmt.bold ? 'b' : ''}|${fmt.italic ? 'i' : ''}|${fmt.script ?? ''}|${fmt.smallCaps ? 'c' : ''}|${fmt.label ? 'l' : ''}|${fmt.dots ? `d${fmt.dotsStyle ?? ''}` : ''}|${fmt.proper !== undefined && fmt.proper !== false ? `p${typeof fmt.proper === 'number' ? fmt.proper : ''}` : ''}|${fmt.book !== undefined && fmt.book !== false ? `k${typeof fmt.book === 'number' ? fmt.book : ''}` : ''}|${fmt.side ? `s${fmt.side.style}${fmt.side.position}` : ''}|${fmt.tcy ? 't' : ''}|${fmt.orientation ?? ''}|${fmt.warichu ? 'w' : ''}|${fmt.done ? 'x' : ''}|${fmt.lang ?? ''}|${fmt.strike ? 's' : ''}|${fmt.underline ? 'u' : ''}|${fmt.charStyle ?? ''}|${fmt.gloss ? `g${fmt.gloss.n}` : ''}`;
+  return `${fmt.bold ? 'b' : ''}|${fmt.italic ? 'i' : ''}|${fmt.script ?? ''}|${fmt.smallCaps ? 'c' : ''}|${fmt.label ? 'l' : ''}|${fmt.dots ? `d${fmt.dotsStyle ?? ''}` : ''}|${fmt.proper !== undefined && fmt.proper !== false ? `p${typeof fmt.proper === 'number' ? fmt.proper : ''}` : ''}|${fmt.book !== undefined && fmt.book !== false ? `k${typeof fmt.book === 'number' ? fmt.book : ''}` : ''}|${fmt.side ? `s${fmt.side.style}${fmt.side.position}` : ''}|${fmt.tcy ? 't' : ''}|${fmt.orientation ?? ''}|${fmt.warichu ? 'w' : ''}|${fmt.done ? 'x' : ''}|${fmt.lang ?? ''}|${fmt.strike ? 's' : ''}|${fmt.underline ? 'u' : ''}|${fmt.charStyle ?? ''}|${fmt.mark ? `m${fmt.mark.id}:${fmt.mark.style}` : ''}|${fmt.gloss ? `g${fmt.gloss.n}` : ''}`;
 }
 const EMPTY_FORMAT_KEY = formatKey({});

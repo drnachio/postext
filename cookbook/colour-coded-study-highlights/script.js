@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 180 · Colour-coded highlights in a study reader ════════
 // https://postext.dev/en/cookbook/colour-coded-study-highlights
 // Code: MIT · Text: original (CC BY 4.0) · Picture: painting made for the recipe
-// Fonts: Source Serif 4, Source Sans 3 (SIL OFL 1.1) · Needs postext ≥ 1.65.0
+// Fonts: Source Serif 4, Source Sans 3 (SIL OFL 1.1) · Needs postext ≥ 1.138.3
 import {
   buildDocumentWithFonts, renderPageToCanvas, registerResourceImage, defaultResourceTypes,
 } from 'https://esm.sh/postext';
@@ -106,6 +106,19 @@ const footer = {
 };
 // #endregion
 
+// Screen edition (htmlViewer.overrides): continuous flow, fitted opener, no heads or folios.
+const screenOpener = { enabled: true, marginBottom: pt(0), slot: { elements: [
+  { kind: 'image', id: 'press', resourceId: 'press', fit: 'cover',
+    placement: { anchor: { to: 'container', edge: 'top-left' },
+      size: { width: 'fill', height: mm(78) } } },
+  { ...opener.slot.elements[1],
+    placement: { anchor: { to: '#press', edge: 'below' }, offset: { x: mm(0), y: mm(6) } } },
+  ...opener.slot.elements.slice(2),
+] } };
+const screen = { header: { elements: [] }, footer: { elements: [] }, headings: { levels: [
+  { level: 1, breakBefore: { enabled: false }, advancedDesign: screenOpener },
+] } };
+
 const config = {
   locale: t({ en: 'en-us', es: 'es' }),
   resourceTypes: defaultResourceTypes(LANG),
@@ -157,6 +170,7 @@ const config = {
     labelColor: col('accent'), note: { color: col('muted') } },
   header,
   footer,
+  htmlViewer: { overrides: screen },
 };
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
