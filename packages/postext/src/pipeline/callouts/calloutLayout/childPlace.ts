@@ -271,7 +271,7 @@ export function createChildPlace(deps: ChildPlaceDeps) {
     // attributes (an `{#id}` anchor).
     if (vdtType === 'heading') {
       stampHeadingExtras(blk, raw, input.resolved, derivedCtx.headingLevels?.forBlock(raw) ?? derivedCtx.resolved.headings.levels.find((l) => l.level === raw.level));
-      if (!openedMidRun && raw.attrs) blk.attrs = raw.attrs;
+      if (!openedMidRun && raw.attrs) blk.attrs = { ...raw.attrs };
       if (!openedMidRun && raw.attrSources) {
         const offset = input.bodyOffset ?? ctx.bodyOffset;
         blk.attrSources = Object.fromEntries(Object.entries(raw.attrSources).map(([k, r]) => [k, { start: r.start + offset, end: r.end + offset }]));
