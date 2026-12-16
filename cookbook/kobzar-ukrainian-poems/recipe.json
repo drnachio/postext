@@ -54,8 +54,8 @@
     "monotonic-greek-novel"
   ],
   "engine": {
-    "postext": "1.100.0",
-    "postextPdf": "1.100.0"
+    "postext": "1.139.1",
+    "postextPdf": "1.139.1"
   },
   "kit": [
     "core",
@@ -138,7 +138,7 @@
     "content": "MIT"
   },
   "created": "2026-12-02",
-  "updated": "2026-12-02",
+  "updated": "2026-12-16",
   "downloads": {
     "pdf": true
   },
