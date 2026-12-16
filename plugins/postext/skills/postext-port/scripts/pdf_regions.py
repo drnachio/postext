@@ -2979,6 +2979,7 @@ def build_page(pdf_path: str, doc: fitz.Document, pno: int, fonts: Fonts, opts: 
     # the page's line art, read against the frames: connectors, pointers, what is left
     art = None if opts.raster_ground else read_line_art(sh, ordered, line_shows(page, origin, sh.get("shapes", [])))
     pic_n = 0
+    inline_tables: dict[int, tuple[Frame, list[tuple[int, float, float, str]]]] = {}
     for f in ordered:
         if getattr(f, "table", None):
             rid = f"{rid_base}-{f.name}"
@@ -2990,9 +2991,10 @@ def build_page(pdf_path: str, doc: fitz.Document, pno: int, fonts: Fonts, opts: 
             p = f.parent
             if p is not None and p.kind == "box" and p.lines:
                 # set in a box's text: the table goes in that text where it stood, not in a frame
-                # over it (the box's text, set anew, would run under it)
+                # over it (the box's text, set anew, would run under it). Collected first and
+                # inserted in reverse (k, y0, x0) order so multiple tables keep source order (#2303).
                 k = sum(1 for para in paragraphs(p.lines) if para[0].y0 < f.box[1])
-                p.blocks.insert(min(k, len(p.blocks)), ("raw", 0, f'::resource{{id="{rid}"}}'))
+                inline_tables.setdefault(id(p), (p, []))[1].append((k, f.box[1], f.box[0], f'::resource{{id="{rid}"}}'))
                 f.inline = True
             continue
         if f.kind in ("picture", "figure"):
@@ -3042,6 +3044,13 @@ def build_page(pdf_path: str, doc: fitz.Document, pno: int, fonts: Fonts, opts: 
                     report["notes"].extend(notes)
                 ctx["label_groups"].append(groups)
                 f.labels = groups
+    for p, t_items in inline_tables.values():
+        t_items.sort(key=lambda item: (item[0], item[1], item[2]))
+        if getattr(p, "flow", None):
+            p.inline_tables = t_items
+        else:
+            for k, _, _, md in reversed(t_items):
+                p.blocks.insert(min(k, len(p.blocks)), ("raw", 0, md))
     res += lgd.place_legends(ordered, cache, Path(opts.out), ctx, key_text)
 
     ordered = [f for f in ordered if not getattr(f, "inline", False)]     # tables set in a box's text
@@ -3153,7 +3162,8 @@ def beside_captions(frames: list) -> None:
     (`caption_side`): the picture's resource is set `captionSide: "inside"`
     and its frame takes the caption's room. The box keeps its other lines."""
     for c in [f for f in frames if f.kind == "box" and f.lines]:
-        pics = [g for g in frames if g.parent is c and g.kind == "picture" and getattr(g, "resource_caption", None) is None]
+        pics = [g for g in frames if g.parent is c and g.kind == "picture"
+                and not getattr(g, "table", None) and getattr(g, "resource_caption", None) is None]
         for p in pics:
             rest = c.lines
             found = beside_caption(p, rest, dominant(rest))
@@ -3197,7 +3207,8 @@ def split_captions(frames: list, reach: float = 8.0) -> list:
     Returns the new frames; the box keeps the rest of its lines."""
     out = []
     for c in [f for f in frames if f.kind == "box" and f.lines]:
-        pics = [g for g in frames if g.parent is c and g.kind in ("picture", "figure")]
+        pics = [g for g in frames if g.parent is c and g.kind in ("picture", "figure")
+                and not getattr(g, "table", None)]
         if not pics:
             continue
         seeds: dict[int, list] = {}
@@ -5975,13 +5986,12 @@ def space_before(md: str, n: int, gap: float | None, box: Frame) -> list[str]:
 
 
 def flow_blocks(f: Frame, ctx: dict) -> list[tuple]:
-    """A box's blocks with what flows in its text (`flow_in_boxes`) put
-    where it stood: each row of pictures or nested boxes after the
-    paragraphs above it, its captions in a row under it (or, when not
-    every picture has one caption, each picture and its captions down a
-    column of their own)."""
+    """A box's blocks with what flows in its text (`flow_in_boxes`) and any
+    inlined tables put where they stood: each row of pictures or nested boxes
+    and each table after the paragraphs above it, in exact top-to-bottom order."""
     blocks = list(f.blocks)
-    for row in reversed(getattr(f, "flow", None) or []):
+    entries: list[tuple[int, float, float, list[str]]] = []
+    for row in (getattr(f, "flow", None) or []):
         items = [flow_item_markdown(g) for g in row["items"]]
         caps = row["caps"]
         if not caps:
@@ -6004,9 +6014,16 @@ def flow_blocks(f: Frame, ctx: dict) -> list[tuple]:
                 if row["gap"]:
                     a += f' marginTop="{row["gap"]}mm"'
                 mds = [":::columns{" + a + "}\n" + "\n\n".join(cells) + "\n:::"]
-        k = min(row["k"], len(blocks))
+        ry0 = min(g.box[1] for g in row["items"])
+        rx0 = min(g.box[0] for g in row["items"])
+        entries.append((row["k"], ry0, rx0, mds))
+    for k, ty0, tx0, md in (getattr(f, "inline_tables", None) or []):
+        entries.append((k, ty0, tx0, [md]))
+    entries.sort(key=lambda e: (e[0], e[1], e[2]))
+    for k, _, _, mds in reversed(entries):
+        pos = min(k, len(blocks))
         for md in reversed(mds):
-            blocks.insert(k, ("raw", 0, md))
+            blocks.insert(pos, ("raw", 0, md))
     return blocks
 
 
