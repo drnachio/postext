@@ -641,7 +641,12 @@ class Renders:
         a, z, k = grab(page, True), grab(bare, True), grab(ink, False)
         h = min(a.shape[0], z.shape[0], k.shape[0], grown.shape[0])
         w = min(a.shape[1], z.shape[1], k.shape[1], grown.shape[1])
-        own = grown[:h, :w] & (k[:h, :w] < 128)
+        col = span.get("color", 0)
+        r, g, b_ = (col >> 16) & 255, (col >> 8) & 255, col & 255
+        if min(r, g, b_) > 200:
+            own = grown[:h, :w]
+        else:
+            own = grown[:h, :w] & (k[:h, :w] < 128)
         if own.sum() < 12:
             return None
         d = np.abs(a[:h, :w] - z[:h, :w]).sum(axis=2)
@@ -900,6 +905,138 @@ class Line:
         return out
 
 
+def _span_char_keys(chars: list[dict]) -> list[tuple[int, int, int]]:
+    return [(ord(ch["c"]), round(ch["origin"][0] * 10), round(ch["origin"][1] * 10))
+            for ch in chars if ch["c"].strip()]
+
+
+def _build_paint_occlusion(page: fitz.Page, raw: dict):
+    """Map rawdict spans to MuPDF paint-order seqno and test whether any later
+    opaque fill, shading or unmasked image covers > 50% of a span's inked
+    characters (#2299). Built lazily only on pages with overlapping spans."""
+    traces = [t for t in page.get_texttrace() if t.get("type") in (0, 1)]
+    trace_keys: list[tuple[int, set[tuple[int, int, int]]]] = []
+    for t in traces:
+        ks = {(c[0], round(c[2][0] * 10), round(c[2][1] * 10)) for c in t.get("chars", []) if c[0] > 32}
+        if ks:
+            trace_keys.append((int(t.get("seqno", -1)), ks))
+    used: set[int] = set()
+    span_seqno: dict[int, int] = {}
+    for b in raw["blocks"]:
+        if b.get("type", 0) != 0:
+            continue
+        for l in b["lines"]:
+            for s in l["spans"]:
+                sk = set(_span_char_keys(s["chars"]))
+                if not sk:
+                    continue
+                best_i, best_hit = -1, 0
+                for idx, (_, tk) in enumerate(trace_keys):
+                    if idx in used:
+                        continue
+                    hit = len(sk & tk)
+                    if hit > best_hit:
+                        best_hit, best_i = hit, idx
+                        if hit == len(sk):
+                            break
+                if best_i >= 0 and best_hit > 0:
+                    used.add(best_i)
+                    span_seqno[id(s)] = trace_keys[best_i][0]
+
+    masked_img_rects: list[tuple[float, float, float, float]] = []
+    for im in page.get_image_info(xrefs=True):
+        if im.get("has-mask"):
+            masked_img_rects.append(tuple(im["bbox"]))
+
+    covers: list[tuple[int, tuple[float, float, float, float], bool, dict | None, Any]] = []
+    for d, clip, clip_exact in drawings_with_clips(page):
+        if d.get("fill") is None:
+            continue
+        op = d.get("fill_opacity")
+        if op is not None and op < 0.95:
+            continue
+        bm = d.get("blendmode")
+        if bm and bm not in ("Normal", ""):
+            continue
+        r = fitz.Rect(d["rect"])
+        if clip is not None:
+            r = r & clip
+        if r.is_empty or r.width <= 0 or r.height <= 0:
+            continue
+        is_rect = _rect_path(d.get("items")) and (clip is None or clip_exact)
+        covers.append((int(d.get("seqno", -1)), (r.x0, r.y0, r.x1, r.y1), is_rect, d, clip))
+    for seq, (kind, bbox) in enumerate(page.get_bboxlog()):
+        if kind == "fill-shade":
+            covers.append((seq, tuple(bbox), True, None, None))
+        elif kind == "fill-image":
+            bb = tuple(bbox)
+            if any(inter(bb, mr) >= 0.9 * max(area(bb), 1e-6) for mr in masked_img_rects):
+                continue
+            covers.append((seq, bb, True, None, None))
+
+    def _path_covers_points(d: dict, clip: Any, span_bb: tuple, pts: list[tuple[float, float]]) -> bool:
+        import numpy as np
+        dpi = 200
+        scale = dpi / 72.0
+        box = fitz.Rect(span_bb[0] - 1, span_bb[1] - 1, span_bb[2] + 1, span_bb[3] + 1)
+        if clip is not None:
+            box = box & clip
+        if box.is_empty or box.width <= 0 or box.height <= 0:
+            return False
+        tmp = fitz.open()
+        tp = tmp.new_page(width=page.rect.width, height=page.rect.height)
+        if page.rect.x0 or page.rect.y0:
+            tp.set_mediabox(page.rect)
+        sh = tp.new_shape()
+        for it in d.get("items", []):
+            op = it[0]
+            if op == "l":
+                sh.draw_line(it[1], it[2])
+            elif op == "re":
+                sh.draw_rect(it[1])
+            elif op == "c":
+                sh.draw_bezier(it[1], it[2], it[3], it[4])
+            elif op == "qu":
+                sh.draw_quad(it[1])
+        sh.finish(color=None, fill=(0, 0, 0), even_odd=bool(d.get("even_odd")))
+        sh.commit()
+        pm = tp.get_pixmap(dpi=dpi, clip=box, colorspace=fitz.csGRAY, alpha=False)
+        arr = np.frombuffer(pm.samples, dtype=np.uint8).reshape(pm.height, pm.stride)[:, :pm.width]
+        tmp.close()
+        hits = 0
+        for px, py in pts:
+            ix = int((px - box.x0) * scale)
+            iy = int((py - box.y0) * scale)
+            if 0 <= ix < arr.shape[1] and 0 <= iy < arr.shape[0] and arr[iy, ix] < 128:
+                hits += 1
+        return hits / len(pts) > 0.5
+
+    def is_occluded(span: dict) -> bool:
+        seq = span_seqno.get(id(span))
+        if seq is None:
+            return False
+        inked_chars = [ch for ch in span["chars"] if ch["c"].strip()]
+        if not inked_chars:
+            return False
+        pts = [((ch["bbox"][0] + ch["bbox"][2]) / 2, (ch["bbox"][1] + ch["bbox"][3]) / 2) for ch in inked_chars]
+        sbb = tuple(span["bbox"])
+        for cseq, cbb, is_rect, d, clip in covers:
+            if cseq <= seq:
+                continue
+            if inter(cbb, sbb) <= 0:
+                continue
+            if is_rect:
+                hits = sum(1 for px, py in pts
+                           if cbb[0] - 0.25 <= px <= cbb[2] + 0.25 and cbb[1] - 0.25 <= py <= cbb[3] + 0.25)
+                if hits / len(pts) > 0.5:
+                    return True
+            elif d is not None and _path_covers_points(d, clip, sbb, pts):
+                return True
+        return False
+
+    return is_occluded
+
+
 def read_lines(pdf_path: str | Path, page: fitz.Page, fonts: Fonts, origin: tuple,
                renders: Renders | None = None) -> tuple[list[Line], list[str]]:
     """The printed lines of a page and the texts left out as hidden."""
@@ -910,15 +1047,18 @@ def read_lines(pdf_path: str | Path, page: fitz.Page, fonts: Fonts, origin: tupl
     hidden: list[str] = []
     src_page = renders._pages[0] if page.rotation else page
     raw = src_page.get_text("rawdict", flags=FLAGS)
-    inked = [tuple(s["bbox"]) for b in raw["blocks"] if b.get("type", 0) == 0 for l in b["lines"] for s in l["spans"]
-             if any(ch["c"].strip() for ch in s["chars"])]
+    inked = [(id(s), tuple(s["bbox"])) for b in raw["blocks"] if b.get("type", 0) == 0
+             for l in b["lines"] for s in l["spans"] if any(ch["c"].strip() for ch in s["chars"])]
 
-    def near(bb: tuple) -> bool:
+    def near(sid: int, bb: tuple) -> bool:
         """Another span's box covers a fifth of this one's, or more (a copy
-        set just off it; spans side by side on a line barely meet)."""
+        set just off it or on the exact same box; spans side by side on a line
+        barely meet)."""
         own = max((bb[2] - bb[0]) * (bb[3] - bb[1]), 1e-6)
-        return any(o != tuple(bb) and inter(o, bb) >= 0.2 * min(own, max((o[2] - o[0]) * (o[3] - o[1]), 1e-6))
-                   for o in inked)
+        return any(oid != sid and inter(o, bb) >= 0.2 * min(own, max((o[2] - o[0]) * (o[3] - o[1]), 1e-6))
+                   for oid, o in inked)
+
+    occluded_fn = None
 
     for block in raw["blocks"]:
         if block.get("type", 0) != 0:
@@ -936,8 +1076,15 @@ def read_lines(pdf_path: str | Path, page: fitz.Page, fonts: Fonts, origin: tupl
                                           False, span["size"], "#000000"))
                     continue
                 sb = to_mm(span["bbox"], origin)
+                is_near = near(id(span), span["bbox"])
+                if is_near:
+                    if occluded_fn is None:
+                        occluded_fn = _build_paint_occlusion(src_page, raw)
+                    if occluded_fn(span):
+                        hidden.append(text.strip())
+                        continue
                 if not centre_in(sb, trim) or not renders.text_visible(
-                        span["bbox"], span if abs(rot) < 1 and near(span["bbox"]) else None):
+                        span["bbox"], span if abs(rot) < 1 and is_near else None):
                     hidden.append(text.strip())
                     continue
                 fam, weight, italic = fonts.face(span["font"], span["flags"])
