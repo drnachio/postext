@@ -33,8 +33,8 @@
     "magazine-feature-opener"
   ],
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0"
+    "postext": "1.138.0",
+    "postextPdf": "1.138.0"
   },
   "kit": ["core", "fonts", "viewer", "pdf", "images"],
   "sample": {
@@ -42,7 +42,13 @@
   },
   "capture": {
     "hero": [1, 2],
-    "card": "spread"
+    "card": "spread",
+    "expect": {
+      "imageMb": 1,
+      "cardKb": {
+        "card": 100
+      }
+    }
   },
   "downloads": {
     "pdf": true
@@ -113,5 +119,5 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-10-17",
-  "updated": "2026-10-31"
+  "updated": "2026-12-16"
 }

@@ -25,7 +25,7 @@ Almost three quarters of the Earth is covered by water. Most of it is **salt wat
 ::resource{id="planeta" slot="dibujo"}
 
 :::frame{slot="act-1" label="1 · Read and answer"}
-Tom lives in Leeds. The water from his tap comes from a reservoir in the hills, goes through a treatment works and travels through pipes to his house. Where does the water from your tap come from? Why do you think it has to be cleaned before we drink it?
+Tom lives in Leeds. The water from his tap comes from a reservoir in the hills, goes through a treatment works and travels along pipes to his house. Where does the water from your tap come from? Why do you think it has to be cleaned before we drink it?
 :::
 
 :::frame{slot="act-2" label="2 · Fill in the gaps"}
@@ -44,7 +44,7 @@ Draw a place near your home where there is water: a fountain, a river, a reservo
 ::::page{template="ficha" tema="Unit 3 · Sheet 2"}
 # Solid, liquid and gas
 
-Water changes state when it gets warmer or colder. Below zero degrees it turns into **ice**, which is a solid. When ice warms up it melts and becomes a **liquid** again. When water boils it turns into **steam**, a gas we cannot see.
+Water changes state when it gets warmer or colder. Below zero degrees it turns into **ice**, which is a solid. When ice warms up it melts and becomes a **liquid** again. When water boils it turns into **water vapour**, a gas we cannot see.
 
 ::resource{id="estados" slot="dibujo"}
 
@@ -54,20 +54,20 @@ Put an ice cube on a plate and leave it on the table. Look at it every ten minut
 
 :::frame{slot="act-2" label="2 · Tick the true sentences"}
 - :chip[ ]{style="casilla"} Ice is water in its solid state.
-- :chip[ ]{style="casilla"} You can pick up steam in your hand.
+- :chip[ ]{style="casilla"} You can pick up water vapour in your hand.
 - :chip[ ]{style="casilla"} A puddle dries up because the sun makes the water evaporate.
-- :chip[ ]{style="casilla"} Water in the freezer turns into steam.
+- :chip[ ]{style="casilla"} Water in the freezer turns into water vapour.
 :::
 
 :::frame{slot="act-3" label="3 · Explain"}
-When you cook pasta, steam rises from the pan. If you hold a cold lid over it, the lid fills with tiny drops. Where do those drops come from?
+When you cook pasta, water vapour rises from the pan. If you hold a cold lid over it, the lid fills with tiny drops. Where do those drops come from?
 :::
 ::::
 
 ::::page{template="proyecto" tema="Unit 3 · Project" notas="What I noticed"}
 # Make a rain gauge
 
-A rain gauge measures how much rain falls in one place. Weather stations use very precise instruments, but you can make one from a bottle and keep a record of the rain for a whole week.
+A rain gauge measures how much rain falls in one place. Weather stations use precise instruments, but you can make one from a bottle and record the rain for a whole week.
 
 ::resource{id="pluviometro" slot="dibujo"}
 

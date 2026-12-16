@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 159 · Activity book with boxes that grow ══════════════
 // https://postext.dev/en/cookbook/activity-book-growing-boxes
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: generated with diffusion models
-// Fonts: Andika, Baloo 2, Lexend (SIL OFL 1.1) · Needs postext ≥ 1.65.0
+// Fonts: Andika, Baloo 2, Lexend (SIL OFL 1.1) · Needs postext ≥ 1.138.0
 import {
   buildDocumentWithFonts, renderPageToCanvas, registerResourceImage,
 } from 'https://esm.sh/postext';
@@ -29,7 +29,6 @@ const colorPalette = [
 // #endregion
 
 const [TEXT, DISPLAY, LABEL] = ['Andika', 'Baloo 2', 'Lexend']; // Andika: for early readers
-const W = 174; // mm: the width of the type area, and of every box
 const LINE = 8; // mm between two answer lines: room for a child's handwriting
 const at = (to, edge, x = 0, y = 0) => ({ anchor: { to, edge }, offset: { x: mm(x), y: mm(y) } });
 
@@ -38,11 +37,11 @@ const kicker = { kind: 'text', id: 'tema', content: '{attr.tema}', fontFamily: L
   fontSize: pt(8.5), fontWeight: 600, color: col('sea'), textTransform: 'uppercase',
   letterSpacing: pt(1.4), placement: at('container', 'top-left') };
 const opening = [
-  { name: 'titulo', takes: 'h1', style: 'banda', width: mm(W),
+  { name: 'titulo', takes: 'h1', style: 'banda', width: 'fill',
     placement: at('container', 'top-left', 0, 6) },
-  { name: 'texto', flow: true, width: mm(W - 52), minHeight: mm(36),
+  { name: 'texto', flow: true, width: { percent: 70.1 }, minHeight: mm(36),
     placement: at('#titulo', 'below', 0, 4) },
-  { name: 'dibujo', width: mm(44), placement: at('#titulo', 'below', W - 44, 4) },
+  { name: 'dibujo', width: 'fill', placement: at('#texto', 'right-of', 8) },
 ];
 
 // #region answer: boxes in a stack grow with their text; empty ruled frames hold the answers
@@ -50,12 +49,12 @@ const opening = [
 // Its `rules` draw a line at the foot of every LINE mm of its height, so the lines are part
 // of the frame and move with it when a box above grows. minHeight too: a box that runs out of
 // room may not take the lines away from the child.
-const answer = (name, lines) => ({ name, optional: true, width: mm(W), height: mm(LINE * lines),
+const answer = (name, lines) => ({ name, optional: true, width: 'fill', height: mm(LINE * lines),
   minHeight: mm(LINE * lines),
   rules: { every: mm(LINE), color: col('rule'), width: pt(0.75) } });
 // A box is as tall as its text, never less than drawn: a longer text makes it taller and
 // pushes everything after it in the group down the page.
-const box = (name, style, minHeight) => ({ name, style, width: mm(W), minHeight: mm(minHeight) });
+const box = (name, style, minHeight) => ({ name, style, width: 'fill', minHeight: mm(minHeight) });
 const sheet = {
   id: 'ficha',
   decoration: { elements: [kicker] },
@@ -85,7 +84,7 @@ const project = {
     { ...box('material', 'material', 20), placement: at('#texto', 'below', 0, 9) },
     // As tall as its text, never past the foot of the page, at full size: the rest ends
     // with the language's mark (Continúa, Continued, À suivre) and goes on on an added page.
-    { name: 'pasos', style: 'proyecto', width: mm(W), overflow: { continueIn: 'next-page' } },
+    { name: 'pasos', style: 'proyecto', width: 'fill', overflow: { continueIn: 'next-page' } },
   ],
   groups: [{ name: 'trabajo', kind: 'stack', gap: mm(9), frames: ['material', 'pasos'] }],
 };
@@ -95,10 +94,10 @@ const projectGoesOn = {
   id: 'proyecto-sigue',
   decoration: { elements: [kicker,
     { kind: 'text', id: 'notas-titulo', content: '{attr.notas}', fontFamily: DISPLAY,
-      fontSize: pt(15), fontWeight: 700, color: col('sea'),
-      placement: { ...at('#notas', 'top-left', 0, -3), size: { width: mm(W) } } }] },
+      fontSize: pt(15), fontWeight: 700, color: col('sea'), align: 'left',
+      placement: { ...at('#notas', 'top-left', 0, -3), size: { width: 'fill' } } }] },
   frames: [
-    { name: 'pasos', style: 'proyecto', width: mm(W),
+    { name: 'pasos', style: 'proyecto', width: 'fill',
       placement: at('container', 'top-left', 0, 9) },
     answer('notas', 6),
   ],
@@ -118,13 +117,13 @@ const cover = {
       placement: { ...at('bleed', 'top-left'), size: { width: 'fill', height: mm(178) } } },
     { kind: 'rule', id: 'nombre-linea', direction: 'horizontal', thickness: pt(1),
       color: col('sea'), placement: { ...at('#nombre', 'bottom-left', 0, 1),
-        size: { width: mm(W) } } },
+        size: { width: 'fill' } } },
   ] },
   frames: [
-    { name: 'titulo', takes: 'h1', width: mm(W), placement: at('container', 'top-left', 0, 162) },
-    { name: 'subtitulo', flow: true, width: mm(W) },
-    { name: 'nombre', style: 'campo', width: mm(W), minHeight: mm(12) },
-    { name: 'colofon', style: 'colofon', width: mm(W), placement: at('container', 'bottom-left') },
+    { name: 'titulo', takes: 'h1', width: 'fill', placement: at('container', 'top-left', 0, 162) },
+    { name: 'subtitulo', flow: true, width: 'fill' },
+    { name: 'nombre', style: 'campo', width: 'fill', minHeight: mm(12) },
+    { name: 'colofon', style: 'colofon', width: 'fill', placement: at('container', 'bottom-left') },
   ],
   groups: [{ name: 'portada', kind: 'stack', gap: mm(4),
     frames: ['titulo', 'subtitulo', 'nombre'] }],
@@ -157,6 +156,11 @@ const bookTitle = (id, parity, edge, x) => ({ kind: 'text', id, content: '{title
   textTransform: 'uppercase', letterSpacing: pt(1.1), placement: at('page', edge, x, -11) });
 
 const config = {
+  // Screen edition (htmlViewer.overrides): symmetric margins and no print folios.
+  htmlViewer: { overrides: {
+    page: { margins: { left: mm(18), right: mm(18), mirror: false } },
+    footer: { elements: [] },
+  } },
   locale: t({ es: 'es', en: 'en-gb', fr: 'fr' }), // hyphenation and the continuation mark
   resourceTypes: [{ id: 'dibujo', name: t({ es: 'Dibujo', en: 'Drawing', fr: 'Dessin' }),
     shortLabel: '', numberingTemplate: '', resetOn: 'never', counterFormat: 'decimal',
@@ -262,7 +266,6 @@ const CYCLE = [
 const cycleSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 178" width="2100" `
   + `height="1780">${CYCLE.map((a) => arrow(...Array.from({ length: a.length / 2 },
     (_, i) => [a[2 * i], a[2 * i + 1]]))).join('')}</svg>`;
-await loadSvg('ciclo.svg', cycleSvg);
 
 const ALT = {
   portada: t({
@@ -298,15 +301,16 @@ const BITMAPS = {
   estados: ['estados-960.jpg', 960, 873, 554],
   pluviometro: ['pluviometro-960.jpg', 960, 873, 554],
 };
-const resources = [
-  ...(await Promise.all(Object.entries(BITMAPS).map(async ([id, [fileId, w, h, ppi]]) => {
+const resources = await Promise.all([
+  ...Object.entries(BITMAPS).map(async ([id, [fileId, w, h, ppi]]) => {
     await loadImage(fileId, asset(fileId));
     return { id, typeId: 'dibujo', kind: 'bitmap', caption: '', altText: ALT[id], createdAt: 0,
       updatedAt: 0, bitmap: { fileId, format: 'jpeg', width: w, height: h, resolution: ppi } };
-  }))),
-  { id: 'ciclo', typeId: 'dibujo', kind: 'svg', caption: '', altText: ALT.ciclo, createdAt: 0,
-    updatedAt: 0, svg: { fileId: 'ciclo.svg', width: 2100, height: 1780 } },
-];
+  }),
+  loadSvg('ciclo.svg', cycleSvg).then(() => ({ id: 'ciclo', typeId: 'dibujo', kind: 'svg',
+    caption: '', altText: ALT.ciclo, createdAt: 0, updatedAt: 0,
+    svg: { fileId: 'ciclo.svg', width: 2100, height: 1780 } })),
+]);
 // #endregion
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────

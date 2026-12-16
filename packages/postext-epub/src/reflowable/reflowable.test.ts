@@ -880,14 +880,16 @@ describe('reflowable rendition: tab stops (#622)', () => {
 describe('reflowable rendition: drop caps (#623)', () => {
   const config = { ...baseConfig, headings: { levels: [{ level: 1, dropCap: { lines: 3 } }] } };
 
-  it('writes the initial in a span right before the rest of its word, set as a CSS initial letter', async () => {
+  it('writes the initial in a floated span right before the rest of its word', async () => {
     const md = ['# One', '', `Long before ${para}${para}`, '', para].join('\n');
     const { pub, files, all } = await render([layOut(md, config)]);
     expectSound(pub, files);
     expect(all).toMatch(/<p class="pt-has-dropcap">(?:<span epub:type="pagebreak"[^>]*><\/span>)?<span class="pt-dropcap pt-dropcap-3-3" style="[^"]*">L<\/span>ong before/);
     const css = pub.items.find((i) => i.href === 'styles/book.css')!.data as string;
-    expect(css).toContain('initial-letter: 3 3;');
     expect(css).toContain('.pt-dropcap {');
+    expect(css).toContain('float: left;');
+    expect(css).toContain('.pt-dropcap-3-3 {\n  font-size: 3.75em;');
+    expect(css).not.toContain('initial-letter:');
     expect(css).toContain('.pt-has-dropcap {');
   });
 
@@ -1150,6 +1152,23 @@ describe('chips and clamped heading levels in reflowable EPUB (#2083)', () => {
     const ch1 = files.get('text/chapter-001.xhtml')!;
     expect(ch1).toContain('<li class="pt-li-tab"><span class="pt-lbl">1.</span> <span class="pt-tab-row">');
     expect(ch1).toContain('<table id="res-ans" class="pt-table-lines pt-table-cols">');
+  });
+
+  it('gives empty inline chips box height so blanks and checkboxes do not collapse (#2249)', async () => {
+    const cfg: typeof baseConfig = {
+      ...baseConfig,
+      chipStyles: [
+        { id: 'box', background: { hex: '#ffffff', model: 'hex' }, borderColor: { hex: '#1d659c', model: 'hex' }, borderWidth: { value: 0.9, unit: 'pt' }, paddingX: { value: 0.55, unit: 'em' }, paddingY: { value: 0.05, unit: 'em' } },
+      ],
+    };
+    const md = '# Sheet\n\n- :chip[ ]{style="box"} Check me.\n- :chip[OK]{style="box"} Filled.';
+    const { pub, files } = await render([layOut(md, cfg)]);
+    expectSound(pub, files);
+    const css = String(pub.items.find((i) => i.href === 'styles/book.css')?.data ?? '');
+    expect(css).toMatch(/\.pt-chip-empty \{[^}]*height: 1\.2em;[^}]*vertical-align: -0\.25em;/);
+    const ch1 = files.get('text/chapter-001.xhtml')!;
+    expect(ch1).toContain('<span class="pt-chip pt-chip-box pt-chip-empty"></span> Check me.');
+    expect(ch1).toContain('<span class="pt-chip pt-chip-box">OK</span> Filled.');
   });
 
   it('honors narrower placement.width and align on tables with columnWidths (#2118)', async () => {

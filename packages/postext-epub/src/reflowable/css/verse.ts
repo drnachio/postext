@@ -127,18 +127,18 @@ export function createVerseRules(deps: VerseRulesDeps) {
     if (co.glyph !== 'parenthesised') out.push(rule('.pt-conum-p', ['display: none']));
     out.push(rule('.pt-lbl.pt-conum', ['margin-left: 0', 'margin-right: 0.4em', 'font-size: 0.8em']));
   }
-  // Drop caps (#623): CSS initial letters, `lines` tall, sunk `sink`
-  // lines; a reading system without `initial-letter` floats the letter,
-  // about as tall, on the start side.
+  // Drop caps (#623): float the initial on the start side, sized to
+  // `lines`. CSS `initial-letter` only applies to `::first-letter` in
+  // Chromium/WebKit (not to `<span>`), so a floated span renders reliably
+  // across every reading system.
   if (options.dropCaps && options.dropCaps.length > 0) {
     const bodyHang = body.hangingIndent && px(body.firstLineIndent) > 0;
     out.push(rule('.pt-has-dropcap', ['text-indent: 0', bodyHang && 'padding-inline-start: 0']));
-    out.push(rule('.pt-dropcap', ['float: left', 'line-height: 0.85', 'margin: 0.05em 0.08em 0 0', 'text-indent: 0']));
-    out.push(rule('[dir="rtl"] .pt-dropcap, p[dir="rtl"] .pt-dropcap', ['float: right', 'margin: 0.05em 0 0 0.08em']));
+    out.push(rule('.pt-dropcap', ['float: left', 'line-height: 0.85', 'margin: 0.05em 0.1em 0 0', 'text-indent: 0']));
+    out.push(rule('[dir="rtl"] .pt-dropcap, p[dir="rtl"] .pt-dropcap', ['float: right', 'margin: 0.05em 0 0 0.1em']));
     for (const shape of options.dropCaps) {
-      const [lines, sink] = shape.split('-').map(Number) as [number, number];
+      const [lines] = shape.split('-').map(Number) as [number, number];
       out.push(rule(`.pt-dropcap-${shape}`, [`font-size: ${round(lines * 1.25)}em`]));
-      out.push(`@supports (initial-letter: 1) or (-webkit-initial-letter: 1) {\n  .pt-dropcap-${shape} { float: none; margin: 0 0.08em 0 0; font-size: 1em; line-height: inherit; -webkit-initial-letter: ${lines} ${sink}; initial-letter: ${lines} ${sink}; }\n}\n`);
     }
   }
   // Text wrap (#627): a figure or a box floated to its side; what cannot
