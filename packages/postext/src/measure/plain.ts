@@ -1,4 +1,3 @@
-import { FORCED_BREAK } from './hardBreaks.js';
 import { type LayoutCursor, layoutNextLine } from '@chenglou/pretext';
 import { type VDTLine, createBoundingBox } from '../vdt.js';
 import { hyphenateTextKeepingCompounds, hyphenateText, withoutEdgeSoftHyphens } from '../hyphenation/hyphenate.js';
@@ -24,7 +23,7 @@ import { getMeasureDirection } from './rtl/bidiLines.js';
 import { needsBidi } from '../writing/bidi.js';
 import { getMeasureScriptContext, faceReadsScript } from './script.js';
 import { prepareInLanguage } from './pretextLanguage.js';
-import { UNIT_SQUARE_RE, holdsLetterlessWord, holdsLetterlessPiece, FIGURE_SPACE, hasOverwideGluedGroup, hasOverwideMixedWord, hasOverwideJoiningWord, hasOverwideCompoundPart, measuresWordsWhole } from './plain/overwide.js';
+import { UNIT_SQUARE_RE, holdsLetterlessWord, holdsLetterlessPiece, hasOverwideGluedGroup, hasOverwideMixedWord, hasOverwideJoiningWord, hasOverwideCompoundPart, measuresWordsWhole } from './plain/overwide.js';
 import { hasOverwideNumber } from './rich/numbers.js';
 import { geminateDotWidth, getHyphenWidth, hasOverfullLine, throughGeminate, extractSegments, findLastTextSegmentIndex, geminateDotRoom } from './plain/segments.js';
 
@@ -53,10 +52,71 @@ export function measureBlock(
     return withMeasureWritingMode(opts.writingMode!, () => measureBlock(text, font, maxWidthPx, lineHeightPx, opts));
   }
 
+  const shouldHyphenate = options?.hyphenate ?? false;
+  const textAlign = options?.textAlign ?? 'left';
+  // O(1) gates that always delegate to the word-by-word breaker:
+  // - a line that must start at an offset (`options.breakAt`, #2275)
+  // - a paragraph set right to left (`measure/rtl/bidiLines.ts`)
+  // - a hyphenation zone on ragged text
+  if (
+    options?.breakAt !== undefined
+    || (options?.direction ?? getMeasureDirection()) === 'rtl'
+    || (shouldHyphenate && options?.hyphenationZonePx !== undefined && !(options.optimal && textAlign === 'justify'))
+  ) {
+    return measureRichBlock([{ text, bold: false, italic: false }], font, font, font, font, maxWidthPx, lineHeightPx, options);
+  }
+
+  // Single-pass char-code scan so Latin/ASCII paragraphs (including those
+  // with typographic punctuation in U+2000–U+206F) skip CJK, word-list,
+  // unit-square, BiDi, joining, glued-group, number, compound and
+  // soft-hyphen scans.
+  let hasForcedBreak = false;
+  let hasFigureSpace = false;
+  let hasGlue = false;
+  let hasSoftHyphen = false;
+  let hasHyphen = false;
+  let hasDash = false;
+  let hasDigit = false;
+  let maybeNonAsciiDigit = false;
+  let maybeBidi = false;
+  let maybeJoining = false;
+  let maybeWordList = false;
+  let maybeCjk = false;
+  let maybeUnitSquare = false;
+  for (let i = 0, len = text.length; i < len; i++) {
+    const c = text.charCodeAt(i);
+    if (c < 0x0590) {
+      if (c === 0x2D) hasHyphen = true;
+      else if (c >= 0x30 && c <= 0x39) hasDigit = true;
+      else if (c === 0x00A0) hasGlue = true;
+      else if (c === 0x00AD) hasSoftHyphen = true;
+    } else if (c >= 0x2000 && c <= 0x206F) {
+      if (c === 0x2028) hasForcedBreak = true;
+      else if (c === 0x2007) hasFigureSpace = true;
+      else if (c === 0x202F) hasGlue = true;
+      else if (c === 0x2014 || c === 0x2015) hasDash = true;
+      else if (c === 0x200F || c === 0x202B || c === 0x202E || c === 0x2067) maybeBidi = true;
+    } else if (c === 0xFEFF) {
+      hasGlue = true;
+    } else {
+      maybeBidi = true;
+      if (c >= 0x0620) {
+        if (c <= 0x08C8 || (c >= 0x1807 && c <= 0x18AA) || (c >= 0xA840 && c <= 0xA872) || (c >= 0xD800 && c <= 0xDBFF)) {
+          maybeJoining = true;
+        }
+        if (c >= 0x0660) maybeNonAsciiDigit = true;
+        if (c >= 0x0E01 && (c <= 0x17DD || (c >= 0xA9E0 && c <= 0xAA7F))) maybeWordList = true;
+        if (c >= 0x1100 && (c <= 0x11FF || c >= 0x2E80)) {
+          maybeCjk = true;
+          if (c >= 0x3371 && c <= 0x33FF) maybeUnitSquare = true;
+        }
+      }
+    }
+  }
+
   // A forced line break (#620): the word-by-word breaker breaks the text
-  // between two of them on its own (`measure/hardBreaks.ts`), and so does
-  // a line that must start at an offset (`options.breakAt`, #2275).
-  if (text.includes(FORCED_BREAK) || options?.breakAt !== undefined) {
+  // between two of them on its own (`measure/hardBreaks.ts`).
+  if (hasForcedBreak) {
     return measureRichBlock([{ text, bold: false, italic: false }], font, font, font, font, maxWidthPx, lineHeightPx, options);
   }
   // Words set without spaces (Chinese, Japanese, Korean): the formatted
@@ -72,29 +132,28 @@ export function measureBlock(
   // Each of the three CJK tests needs CJK text (`hasCJK`), looked for once.
   // A row of dashes alone in a Chinese or Japanese document goes there
   // too (#680): the composer draws it as one rule.
-  if ((hasCJK(text) && (hasCJKRun(text) || composesAsCjk(text) || markCuts(text, 'words').length > 0)) || (measuringVertically() && holdsVerticalCell(text, getMeasureUprightDigits(), getMeasureRegion())) || (text.length > 1 && composesDashRow(text, options?.cjkComposition))) {
+  if ((maybeCjk && hasCJK(text) && (hasCJKRun(text) || composesAsCjk(text) || markCuts(text, 'words').length > 0)) || (measuringVertically() && holdsVerticalCell(text, getMeasureUprightDigits(), getMeasureRegion())) || (hasDash && text.length > 1 && composesDashRow(text, options?.cjkComposition))) {
     return measureRichBlock([{ text, bold: false, italic: false }], font, font, font, font, maxWidthPx, lineHeightPx, options);
   }
   // Thai, Lao, Khmer and Myanmar (#2015): the word-by-word breaker, which
   // breaks their runs between the words of their word lists, so a plain
   // paragraph breaks where a formatted one does (pretext would ask the
   // runtime's segmenter, whose lists differ from one ICU to the next).
-  if (hasWordListScript(text)) {
+  if (maybeWordList && hasWordListScript(text)) {
     return measureRichBlock([{ text, bold: false, italic: false }], font, font, font, font, maxWidthPx, lineHeightPx, options);
   }
   // A unit square (㎡ ㎏, `isUnitSquare`) stays with its number, as the
   // word-by-word breaker keeps it; pretext 1.0 breaks before one as Chrome
   // does (#1213).
-  if (UNIT_SQUARE_RE.test(text)) {
+  if (maybeUnitSquare && UNIT_SQUARE_RE.test(text)) {
     return measureRichBlock([{ text, bold: false, italic: false }], font, font, font, font, maxWidthPx, lineHeightPx, options);
   }
-  // A paragraph set right to left, or holding right-to-left text: the
-  // word-by-word breaker, which cuts its words where their direction
-  // changes (`ABC،`, `(API)` in Arabic), measuring each piece as it is
-  // painted (pretext measures `(API)` whole, its brackets kerned to letters
-  // they end up on the far side of), and gives its lines their order
-  // (`measure/rtl/bidiLines.ts`).
-  if ((options?.direction ?? getMeasureDirection()) === 'rtl' || needsBidi(text)) {
+  // A paragraph holding right-to-left text: the word-by-word breaker,
+  // which cuts its words where their direction changes (`ABC،`, `(API)`
+  // in Arabic), measuring each piece as it is painted (pretext measures
+  // `(API)` whole, its brackets kerned to letters they end up on the far
+  // side of), and gives its lines their order (`measure/rtl/bidiLines.ts`).
+  if (maybeBidi && needsBidi(text)) {
     return measureRichBlock([{ text, bold: false, italic: false }], font, font, font, font, maxWidthPx, lineHeightPx, options);
   }
   // A word with no letter (`46.`, `1367)`) in a face that draws its
@@ -109,51 +168,51 @@ export function measureBlock(
   if (readsScript && (holdsLetterlessWord(text) || holdsLetterlessPiece(text))) {
     return measureRichBlock([{ text, bold: false, italic: false }], font, font, font, font, maxWidthPx, lineHeightPx, options);
   }
-  const shouldHyphenate = options?.hyphenate ?? false;
   // Each line's start: its indent past its inset beside a picture (#627).
   const indentOf = (li: number): number => lineStartAt(options, li);
   const widestIndent = maxLineIndent(options) + maxLineInset(options?.lineInsets);
-  const textAlign = options?.textAlign ?? 'left';
-  // A hyphenation zone (ragged text) needs the word-level breakers, which
-  // weigh each dictionary syllable against the gap it would leave and tell
-  // the dictionary's soft hyphens from the author's; pretext's takes every
-  // soft hyphen that fits.
-  if (shouldHyphenate && options?.hyphenationZonePx !== undefined && !(options.optimal && textAlign === 'justify')) {
-    return measureRichBlock([{ text, bold: false, italic: false }], font, font, font, font, maxWidthPx, lineHeightPx, options);
+  let narrowestWidth = maxWidthPx;
+  const restWidths = options?.restWidths;
+  if (restWidths !== undefined) {
+    for (let i = 0; i < restWidths.length; i++) {
+      const w = restWidths[i]!.maxWidthPx;
+      if (w < narrowestWidth) narrowestWidth = w;
+    }
   }
+  const narrowestAvail = narrowestWidth - widestIndent;
   // Pretext glues its neighbours to a no-break space (U+00A0, U+202F,
   // U+FEFF) but not to a figure space (U+2007), which it may break at; the
   // word-by-word breaker glues all four (EF-66).
   // A glued group wider than the narrowest line likewise (EF-66): pretext
   // would cut it between characters.
-  if (text.includes(FIGURE_SPACE) || hasOverwideGluedGroup(text, font, Math.min(maxWidthPx, ...(options?.restWidths ?? []).map((s) => s.maxWidthPx)) - widestIndent)) {
+  if (hasFigureSpace || (hasGlue && hasOverwideGluedGroup(text, font, narrowestAvail))) {
     return measureRichBlock([{ text, bold: false, italic: false }], font, font, font, font, maxWidthPx, lineHeightPx, options);
   }
-  if (readsScript && hasOverwideMixedWord(text, font, Math.min(maxWidthPx, ...(options?.restWidths ?? []).map((s) => s.maxWidthPx)) - widestIndent)) {
+  if (readsScript && hasOverwideMixedWord(text, font, narrowestAvail)) {
     return measureRichBlock([{ text, bold: false, italic: false }], font, font, font, font, maxWidthPx, lineHeightPx, options);
   }
   // Words of a joining script stay whole: pretext would break one at a soft
   // hyphen its author typed, and cut one wider than the line between two
   // letters. The word-by-word breaker does neither.
-  if (joiningScriptIn(text) && (text.includes(SOFT_HYPHEN) || hasOverwideJoiningWord(text, font, Math.min(maxWidthPx, ...(options?.restWidths ?? []).map((s) => s.maxWidthPx)) - widestIndent))) {
+  if (maybeJoining && joiningScriptIn(text) && (hasSoftHyphen || hasOverwideJoiningWord(text, font, narrowestAvail))) {
     return measureRichBlock([{ text, bold: false, italic: false }], font, font, font, font, maxWidthPx, lineHeightPx, options);
   }
   // A number wider than the line stays whole (#1549): pretext would cut it
   // between two digits.
-  if (hasOverwideNumber(text, font, Math.min(maxWidthPx, ...(options?.restWidths ?? []).map((s) => s.maxWidthPx)) - widestIndent)) {
+  if ((hasDigit || maybeNonAsciiDigit) && hasOverwideNumber(text, font, narrowestAvail)) {
     return measureRichBlock([{ text, bold: false, italic: false }], font, font, font, font, maxWidthPx, lineHeightPx, options);
   }
   // A hyphen repeated at the start of the line after a compound's break
   // (`repeatHyphen`) is measured by the word-by-word breaker; pretext's
   // cannot add it.
-  if (options?.repeatHyphen && hasCompound(text)) {
+  if (options?.repeatHyphen && hasHyphen && hasCompound(text)) {
     return measureRichBlock([{ text, bold: false, italic: false }], font, font, font, font, maxWidthPx, lineHeightPx, options);
   }
   // Compounds the dictionary leaves whole: their own hyphen is their one
   // break, so Knuth–Plass must have it. A part of one wider than the line
   // is divided at its syllables by the word-by-word breaker.
   const keepCompounds = shouldHyphenate && options?.hyphenateCompounds === false;
-  if (keepCompounds && hasOverwideCompoundPart(text, font, maxWidthPx - widestIndent)) {
+  if (keepCompounds && hasHyphen && hasOverwideCompoundPart(text, font, maxWidthPx - widestIndent)) {
     return measureRichBlock([{ text, bold: false, italic: false }], font, font, font, font, maxWidthPx, lineHeightPx, options);
   }
   const hyphenatedText = shouldHyphenate
@@ -162,13 +221,13 @@ export function measureBlock(
   // Pretext breaks at every soft hyphen it is given: one typed at a word's
   // edge or next to punctuation is no break and is left out (#700). The
   // block's plain text keeps it, as it keeps the ones inside a line.
-  const processedText = text.includes(SOFT_HYPHEN) ? withoutEdgeSoftHyphens(text, hyphenatedText) : hyphenatedText;
+  const processedText = hasSoftHyphen ? withoutEdgeSoftHyphens(text, hyphenatedText) : hyphenatedText;
   // In a document shaped in its own language a word a line may end inside
   // is measured whole, as in a paragraph with a style (#772). A justified
   // paragraph whose document keeps the lines of postext 1.4 at a compound's
   // hyphen (`breakAfterHyphens: false`) stays here: the word-by-word
   // breaker always breaks there.
-  const keepsCompoundLines = options?.optimal === true && textAlign === 'justify' && options.breakAfterHyphens !== true && !keepCompounds && hasCompound(text);
+  const keepsCompoundLines = options?.optimal === true && textAlign === 'justify' && options.breakAfterHyphens !== true && !keepCompounds && hasHyphen && hasCompound(text);
   if (!keepsCompoundLines && measuresWordsWhole(processedText)) {
     return measureRichBlock([{ text, bold: false, italic: false }], font, font, font, font, maxWidthPx, lineHeightPx, options);
   }

@@ -73,19 +73,21 @@ export function resolveParagraphWasm(
   const n = text.length;
   const tptr = x.bidi_text_buf(n);
   refreshViews(x);
+  const u16 = cachedU16!;
   const tbase = tptr >>> 1;
-  for (let i = 0; i < n; i++) cachedU16![tbase + i] = text.charCodeAt(i);
+  for (let i = 0; i < n; i++) u16[tbase + i] = text.charCodeAt(i);
 
   const isoCount = isolates?.length ?? 0;
   if (isoCount > 0) {
     const iptr = x.bidi_isolates_buf(isoCount);
     refreshViews(x);
+    const u32 = cachedU32!;
     let ibase = iptr >>> 2;
     for (let k = 0; k < isoCount; k++) {
       const iso = isolates![k]!;
-      cachedU32![ibase++] = iso.start;
-      cachedU32![ibase++] = iso.end;
-      cachedU32![ibase++] = iso.direction === 'rtl' ? 1 : 0;
+      u32[ibase++] = iso.start;
+      u32[ibase++] = iso.end;
+      u32[ibase++] = iso.direction === 'rtl' ? 1 : 0;
     }
   }
 
@@ -145,12 +147,14 @@ export function visualOrderWasm(
   if (len <= 0) return [];
   const lptr = x.bidi_levels_in_buf(len);
   refreshViews(x);
-  for (let i = 0; i < len; i++) cachedU8![lptr + i] = levels[start + i]!;
+  const u8 = cachedU8!;
+  for (let i = 0; i < len; i++) u8[lptr + i] = levels[start + i]!;
   const count = x.bidi_visual_order(len, 0, len);
   const optr = x.bidi_order_ptr();
   refreshViews(x);
+  const u32 = cachedU32!;
   const base = optr >>> 2;
   const out: number[] = new Array(count);
-  for (let i = 0; i < count; i++) out[i] = start + cachedU32![base + i]!;
+  for (let i = 0; i < count; i++) out[i] = start + u32[base + i]!;
   return out;
 }

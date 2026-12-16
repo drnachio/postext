@@ -75,7 +75,17 @@ const SCRIPTS: readonly [ScriptContext, RegExp][] = [
 /** Whether `text` holds no letter (see {@link OWN_SCRIPT_RE}) and something
  *  to shape: a word of digits, punctuation or symbols. */
 export function isLetterless(text: string): boolean {
-  return text.length > 0 && !OWN_SCRIPT_RE.test(text);
+  const len = text.length;
+  if (len === 0) return false;
+  for (let i = 0; i < len; i++) {
+    const c = text.charCodeAt(i);
+    // ASCII letters and core Arabic letters (excluding U+0640 tatweel, Common)
+    // always have an own script: return immediately without Unicode RegExp.
+    if ((c >= 0x41 && c <= 0x5A) || (c >= 0x61 && c <= 0x7A) || (c >= 0x0621 && c <= 0x064A && c !== 0x0640)) {
+      return false;
+    }
+  }
+  return !OWN_SCRIPT_RE.test(text);
 }
 
 /** The script of the character `ch`: one of the five the engine acts on,

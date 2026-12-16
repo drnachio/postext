@@ -80,6 +80,14 @@ export function applyLanguage(ctx: object, language: string | undefined): void {
  *  character to the browser. */
 export const WIDE_RE = /[^\u0000-\u00FF]/;
 
+/** Fast char-code check equivalent to `WIDE_RE.test(text)`. */
+function isWide(text: string): boolean {
+  for (let i = 0, len = text.length; i < len; i++) {
+    if (text.charCodeAt(i) > 0xFF) return true;
+  }
+  return false;
+}
+
 /** The one context of a document measured in its host's language. */
 let _host: Measurer | null = null;
 /** The contexts of a document measured in its own: Latin-1 strings on one,
@@ -109,7 +117,7 @@ function oneByte(text: string): string {
  *  is. A painter that hands its strings the same way has them shaped as
  *  they were measured. */
 export function canvasText(text: string): string {
-  return _language === undefined || WIDE_RE.test(text) ? text : oneByte(text);
+  return _language === undefined || isWide(text) ? text : oneByte(text);
 }
 
 /** The metrics of `text` in `font`, in the language measured in: on the
@@ -121,7 +129,7 @@ export function metricsOf(text: string, font: string, rtl = false, spacingPx = 0
   let handed = text;
   if (_language === undefined) {
     measurer = _host ??= newMeasurer();
-  } else if (WIDE_RE.test(text)) {
+  } else if (isWide(text)) {
     measurer = _wide ??= newMeasurer();
   } else {
     measurer = _narrow ??= newMeasurer();
@@ -164,7 +172,7 @@ export function metricsOf(text: string, font: string, rtl = false, spacingPx = 0
  * optional ligature.
  */
 export function measureSpacedWidth(text: string, font: string, spacingPx: number): number | undefined {
-  const probe = _language === undefined ? (_host ??= newMeasurer()) : WIDE_RE.test(text) ? (_wide ??= newMeasurer()) : (_narrow ??= newMeasurer());
+  const probe = _language === undefined ? (_host ??= newMeasurer()) : isWide(text) ? (_wide ??= newMeasurer()) : (_narrow ??= newMeasurer());
   if (!('letterSpacing' in probe.ctx)) return undefined;
   return metricsOf(text, font, false, spacingPx).width;
 }
@@ -193,6 +201,11 @@ interface WidthCaches {
   runEntries: number;
   marked: Map<string, Map<string, number>>;
   markedEntries: number;
+  /** Bare right-to-left word widths (`measureMarkedWidth` with empty lead
+   *  and trail, i.e. `rtlTextWidth`): keyed font → text → width without
+   *  per-call key concatenation. */
+  rtl: Map<string, Map<string, number>>;
+  rtlMark: Map<string, number>;
   /** The ink of the words {@link WidthCaches.width} measured in one call
    *  and whose ink is asked for later (`keepInk`, #1630): the canvas
    *  gives both in one answer. Emptied with the widths. */
@@ -200,7 +213,7 @@ interface WidthCaches {
   /** Font string → whether its punctuation changes with the script. */
   sensitive: Map<string, boolean>;
 }
-const newCaches = (): WidthCaches => ({ width: new Map(), widthEntries: 0, run: new Map(), runEntries: 0, marked: new Map(), markedEntries: 0, ink: new Map(), sensitive: new Map() });
+const newCaches = (): WidthCaches => ({ width: new Map(), widthEntries: 0, run: new Map(), runEntries: 0, marked: new Map(), markedEntries: 0, rtl: new Map(), rtlMark: new Map(), ink: new Map(), sensitive: new Map() });
 /** The caches of each language measured in (`''` under the key of the
  *  host's language is never mixed with the explicit empty tag: the host's
  *  is kept under {@link HOST_LANGUAGE}). */
@@ -324,6 +337,10 @@ export function evictTextWidths(families: Iterable<string> | null): void {
       caches.widthEntries -= dropFamilies(caches.width, set);
       caches.runEntries -= dropFamilies(caches.run, set);
       caches.markedEntries -= dropFamilies(caches.marked, set);
+      caches.markedEntries -= dropFamilies(caches.rtl, set);
+      for (const font of [...caches.rtlMark.keys()]) {
+        if (fontStringFamilies(font).some((family) => set.has(family.toLowerCase()))) caches.rtlMark.delete(font);
+      }
       dropFamilies(caches.ink, set);
       for (const font of [...caches.sensitive.keys()]) {
         const family = fontStringFamily(font);

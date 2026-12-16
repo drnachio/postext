@@ -63,20 +63,33 @@ export function uprightArabicSpans(
   normalFont?: string,
   boldFont?: string,
 ): InlineSpan[] {
-  const faceOf = (s: InlineSpan, italic: boolean): string | undefined =>
-    italic ? (s.bold ? boldItalicFont : italicFont) : s.bold ? boldFont : normalFont;
-  const isSlanted = (font: string | undefined): boolean => font !== undefined && SLANTED_RE.test(font);
-  const slanted = (s: InlineSpan): boolean => !s.upright && isSlanted(faceOf(s, s.italic));
-  if (!spans.some((s) => slanted(s) && ARABIC_RE.test(s.text))) return spans;
+  const normalSlanted = normalFont !== undefined && SLANTED_RE.test(normalFont);
+  const boldSlanted = boldFont !== undefined && SLANTED_RE.test(boldFont);
+  const italicSlanted = SLANTED_RE.test(italicFont);
+  const boldItalicSlanted = SLANTED_RE.test(boldItalicFont);
+  if (!normalSlanted && !boldSlanted && !italicSlanted && !boldItalicSlanted) return spans;
+  let anySlantedArabic = false;
+  for (let i = 0; i < spans.length; i++) {
+    const s = spans[i]!;
+    if (s.upright) continue;
+    const isSlanted = s.italic ? (s.bold ? boldItalicSlanted : italicSlanted) : (s.bold ? boldSlanted : normalSlanted);
+    if (isSlanted && ARABIC_RE.test(s.text)) {
+      anySlantedArabic = true;
+      break;
+    }
+  }
+  if (!anySlantedArabic) return spans;
   const out: InlineSpan[] = [];
   for (const span of spans) {
-    if (!slanted(span) || !ARABIC_RE.test(span.text)) {
+    const isSlanted = !span.upright && (span.italic ? (span.bold ? boldItalicSlanted : italicSlanted) : (span.bold ? boldSlanted : normalSlanted));
+    if (!isSlanted || !ARABIC_RE.test(span.text)) {
       out.push(span);
       continue;
     }
     // Plain again where the plain face is upright; else the same style,
     // its face unslanted.
-    const mark: 'plain' | 'upright' = span.italic && !isSlanted(faceOf(span, false)) ? 'plain' : 'upright';
+    const plainSlanted = span.bold ? boldSlanted : normalSlanted;
+    const mark: 'plain' | 'upright' = span.italic && !plainSlanted ? 'plain' : 'upright';
     if (atomic(span)) {
       out.push(OTHER_LETTER_RE.test(span.text) || mark === 'upright' ? span : { ...span, italic: false });
       continue;

@@ -87,15 +87,17 @@ export function segmentWasm(
   if (len <= 1) return [];
   const ptr = x.ws_text_buf(len);
   refreshViews(x);
+  const u16 = cachedU16!;
   const base = ptr >>> 1;
-  for (let i = 0; i < len; i++) cachedU16![base + i] = text.charCodeAt(from + i);
+  for (let i = 0; i < len; i++) u16[base + i] = text.charCodeAt(from + i);
 
   const count = x.ws_segment(dictPtr, len);
   if (count === 0) return [];
   const bptr = x.ws_breaks_ptr();
   refreshViews(x);
+  const u32 = cachedU32!;
   const bbase = bptr >>> 2;
   const out: number[] = new Array(count);
-  for (let i = 0; i < count; i++) out[i] = from + cachedU32![bbase + i]!;
+  for (let i = 0; i < count; i++) out[i] = from + u32[bbase + i]!;
   return out;
 }
