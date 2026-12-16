@@ -68,6 +68,7 @@ python3 scripts/composed_check.py round --version 1.35.0   # the engine the book
 <tr><td>1.50.0</td><td>decoration drawn when the page fence says so (<code>when</code> / <code>unless</code> on a design element: one shell for front matter and body pages); modules side by side (a modules group of <code>kind: "row"</code> or <code>"grid"</code> <code>within</code> the stack, its <code>templates</code>, a module's <code>width</code>); named frame looks (<code>frameLooks</code>, <code>look="…"</code> on a <code>:::frame</code> piece, <code>lookUnknown</code>); the shrink proposal keeps a long word whole</td><td>2</td></tr>
 <tr><td>1.51.0</td><td>groups inside groups, to any depth (<code>within</code> may name a row or a grid: a box beside a column of cards); the modules of a row share its room by <code>grow</code> and give width back by <code>shrink</code> (on a module template); <code>rowAlign: "stretch"</code> takes a module's <code>auto</code> box that ends at its foot down to the row's foot; a frame whose story names a look <code>frameLooks</code> lacks is marked (<code>lookUnknown</code>); Sandbox: page-fence conditions on any attribute, «Inside the group» for modules groups, a module's grow and shrink</td><td>2</td></tr>
 <tr><td>1.52.0</td><td>a tab with corners of its own (<code>label.borderRadius</code>, one length or per corner; a joined tab rounds its outer corners with it); a box that grows with the frames laid inside it (<code>growWith: "children"</code> or a list of names: photos and their captions in a box, §6.5); <code>frameCovered</code> reads a cut-out with an alpha channel or a polygon by its shape, so a transparent cut-out beside text needs no <code>overlap: "allow"</code>; an empty styled fence reads where it lies (HTML, EPUB, tagged PDF, <code>composed_check</code>); <code>unknownConfigKey</code> for keys of design elements, connector ends, placements, a decoration and the config's top level (a group's <code>size</code> beside its <code>placement</code>); <code>:chip</code> in a heading; <code>markStyles[].decorationBreak: "clone"</code>; <code>:swatch</code> size, border, radius and gap; <code>captionSide: "inside"</code>; a justified caption painted justified; negative tracking in a box title; a box's bullets in a face of their own (<code>lists.bulletFontFamily</code>); <code>glyphFallback</code>; a stray <code>:::</code> after a one-line directive dropped and reported (<code>strayFence</code>)</td><td>2</td></tr>
+<tr><td>1.139.0</td><td>a story threaded between frames of different styles (another font, tracking, padding, list indent or first-line indent) resumes at the first word the frame before it did not set, so no word is lost or repeated at the cut; <code>decorationOverlap</code>, a frame's text over a text of the template's decoration (or its fill or picture hiding one), with <code>overlap: "allow"</code> on the decoration text element; headings in frames and floated boxes get PDF bookmarks and fixed-EPUB nav entries (hidden ones too), and their <code>{#id}</code> is a link target</td><td>2</td></tr>
 </table>
 
 - **Which version counts.** The one the book will be opened in: the
@@ -234,7 +235,7 @@ geometry constants, with helpers of your own (`frame(name, …)`,
 
 Section 7: per edition, `frameOverflow` = 0, `contentInConfig` = 0, every
 template and slot warning fixed, overlaps = 0 (from 1.48: `frameCovered`,
-`frameOutsideArea`), HTML reading order = Markdown order, the stress test
+`frameOutsideArea`; from 1.139: `decorationOverlap`), HTML reading order = Markdown order, the stress test
 at 1.3, and the page images against the source.
 
 ### 3.6 Packing
@@ -1310,7 +1311,7 @@ Es el instrumento utilizado como medio de pago…
   6.15 too.
 - A box with a second topic title inside it: an `##` in the frame draws
   its heading style's design from 1.37 (section 5, "Headings in frames"),
-  and is listed by `:::toc` and the bookmarks. Before 1.37, make the
+  and is listed by `:::toc` and (from 1.139) the PDF bookmarks. Before 1.37, make the
   tabbed title its own frame with a callout style (`takes: "h2"` or
   `## Title {slot="titulo-2"}`), or use the box's tab.
 - A list as the box's first block drops its top margin; a list after a
@@ -1891,7 +1892,11 @@ Otra historia, entera…
 
 - `next` threads the story through frames of the same page, re-broken at
   each frame's width, with nothing lost or repeated; the frames of a chain
-  carry no continuation mark. A pull quote and a photo with
+  carry no continuation mark. Each frame sets the story in its own style:
+  from 1.139 a frame with another font, tracking, padding or list indent
+  resumes a cut paragraph at the first word the frame before it did not
+  set. Before 1.139 such a cut lost or repeated words, silently: on an
+  older engine give the frames of one story the same text metrics. A pull quote and a photo with
   `exclude: "push"` make the columns' lines short where they stand.
 - The pull quote repeats words of the article: it is content, written in
   the Markdown, never in a template.
@@ -2620,10 +2625,23 @@ both, so a port closes with **0 overlaps**.
   stale ones go. Never record an overlap the source does not print.
 - What is not reported: words over a picture (the contrast check's job), a
   cut under 0.3 mm or a pair under 1 mm², a frame whose pictures push with
-  `wrap: "contour"`, connectors over frames, decoration (painted under the
-  frames).
+  `wrap: "contour"`, connectors over frames, decoration other than its texts
+  (painted under the frames; texts: `decorationOverlap`, below).
 - `compare_pages.py --score --check work/check.json` fails the score while
   overlaps remain (§3.7).
+- **Frame text over a decoration text (1.139).** `decorationOverlap`: a
+  frame's lines meet a text of the template's decoration (a running label, a
+  page title, a `{attr.x}` caption), or the frame's fill or picture hides a
+  decoration text painted under the frames. Typical cause: an `auto` frame
+  that grows into a label the template sets below it, once the longer
+  edition's text arrives. Fix the geometry (a `maxHeight` on the frame, the
+  label elsewhere, or the label anchored to the frame's foot so it moves
+  with it). A watermark or a large numeral behind the text is meant: set
+  `overlap: "allow"` on the decoration text element, or record it in
+  `composed-check.json` with `"kind": "decorationOverlap"`, the `frame`,
+  the `element` and the reason. `composed_check.py` fails on it like the
+  other overlaps. A decoration text set `over` a card or a photo is a label
+  on it and is not reported.
 
 ## 7. Verification
 

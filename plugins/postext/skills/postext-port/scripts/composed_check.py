@@ -36,7 +36,10 @@ the round-2 checks of a ported book, edition by edition.
                              "frame": "grid-picture[*]", "coveredBy": "pill-*",
                              "reason": "the source sets each pill over its photo"}]}
           (`frame` and `reason` required; `[*]` any instance, `*` any run of characters;
-          `kind`, `template`, `coveredBy`, `past`, `target`, `locale`, `page` narrow it).
+          `kind`, `template`, `coveredBy`, `past`, `target`, `element`, `locale`, `page` narrow it);
+        - decorationOverlap (1.139: a frame's text meets a text of the template's decoration,
+          or its fill or picture hides one), recorded the same way with `element` (the
+          decoration element's id); `overlap: "allow"` on that element silences it;
           Prefer `overlap: "allow"` on the frame for art that always lies over text: the
           engine then skips the pair, and the report lists such frames as a note;
         - a composed page whose frames the HTML writes in another order than
@@ -273,6 +276,10 @@ FEATURES: list[tuple[tuple[int, int, int], str, str, str]] = [
     ((1, 48, 0), "overlapChecks", "frameCovered and frameOutsideArea: a frame under another frame, or past the "
      "trim, the bleed or the frame it is anchored inside, with fixes; Frame.overlap 'allow'",
      "compare the page images with the source for captions under photos and notes past their cards"),
+    ((1, 139, 0), "decorationOverlap", "decorationOverlap: a frame's text over a text of the template's "
+     "decoration (a running label, a page title), or its fill or picture hiding one; overlap 'allow' on "
+     "the decoration text element",
+     "compare the page images with the source for body text printed over running labels and captions"),
     ((1, 48, 0), "connectors", "decoration connectors between frames (straight, elbow, tree; '#card[*]'; caps; "
      "ends at a picture's anchor, painted over the frames)",
      "the lines of a diagram in the raster ground (pdf_regions.py extract --raster-ground)"),
@@ -1142,7 +1149,8 @@ FAIL_KINDS = {
 # postext 1.48: a frame under another frame, or past the trim, the bleed or the frame it is anchored
 # inside. Both fail unless the project records the pair as meant (composed-check.json, below); a frame
 # set `overlap: "allow"` is silenced by the engine itself and listed as a note.
-OVERLAP_KINDS = {"frameCovered", "frameOutsideArea"}
+# postext 1.139: a frame's content over a text of the template's decoration (decorationOverlap).
+OVERLAP_KINDS = {"frameCovered", "frameOutsideArea", "decorationOverlap"}
 EXCEPTIONS_FILE = "composed-check.json"
 _OVERLAP_HINT = {
     "frameCovered": "take a fix the message lists (a lower layer, exclude: 'push', a move), or, when the "
@@ -1151,6 +1159,10 @@ _OVERLAP_HINT = {
     "frameOutsideArea": "take a fix the message lists (maxHeight, continueNextPage, the host's minHeight, a "
                         "move), or, when the source hangs the frame off its box on purpose, set overlap: "
                         f"'allow' on it or record it in {EXCEPTIONS_FILE} with the reason",
+    "decorationOverlap": "move the decoration text, give the frame a maxHeight or shorten its text, or, when "
+                         "the source prints the text over the label on purpose (a watermark, a large numeral), "
+                         f"set overlap: 'allow' on the decoration text element or record it in {EXCEPTIONS_FILE} "
+                         "with the reason",
 }
 # labelOverlap between two labels is a note: whether two labels that meet are wrong is the reader's
 # call. A label that runs onto one of the picture's `avoid` zones (a symbol; 1.42, data.withSymbol) is a
@@ -1182,14 +1194,15 @@ def _name_pattern(pattern: str) -> re.Pattern:
     return re.compile("".join(out) + r"\Z")
 
 
-_EXCEPTION_KEYS = {"kind", "template", "frame", "coveredBy", "past", "target", "locale", "page", "reason"}
+_EXCEPTION_KEYS = {"kind", "template", "frame", "coveredBy", "past", "target", "element", "locale", "page", "reason"}
 
 
 def load_exceptions(path: Path | None) -> tuple[list[dict], list[str]]:
     """(entries, problems) of a project's recorded overlap exceptions:
     `{"overlaps": [{"frame": "pill", "coveredBy": "photo", "reason": "…"}]}`.
     Each entry needs `frame` and a `reason`; `kind` (frameCovered /
-    frameOutsideArea, else both), `template`, `coveredBy`, `past`, `target`,
+    frameOutsideArea / decorationOverlap, else any), `template`, `coveredBy`,
+    `past`, `target`, `element` (a decorationOverlap's decoration element),
     `locale` and `page` narrow it."""
     if path is None or not path.is_file():
         return [], []
@@ -1216,7 +1229,7 @@ def load_exceptions(path: Path | None) -> tuple[list[dict], list[str]]:
             problems.append(f"{where}: needs a \"reason\" (why the source prints it so)")
             continue
         if e.get("kind") is not None and e["kind"] not in OVERLAP_KINDS:
-            problems.append(f"{where}: kind {e['kind']!r} is neither frameCovered nor frameOutsideArea")
+            problems.append(f"{where}: kind {e['kind']!r} is not one of {sorted(OVERLAP_KINDS)}")
             continue
         entries.append({**e, "_index": n})
     return entries, problems
@@ -1233,6 +1246,8 @@ def exception_for(w: dict, locale: str | None, entries: list[dict]) -> dict | No
         if e.get("coveredBy") is not None and not _name_pattern(e["coveredBy"]).match(str(data.get("coveredBy", ""))):
             continue
         if e.get("target") is not None and not _name_pattern(e["target"]).match(str(data.get("target", ""))):
+            continue
+        if e.get("element") is not None and not _name_pattern(e["element"]).match(str(data.get("element", ""))):
             continue
         if any(e.get(k) is not None and str(e[k]) != str(v) for k, v in
                (("template", data.get("template")), ("past", data.get("past")),
