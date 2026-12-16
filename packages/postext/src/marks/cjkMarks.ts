@@ -95,7 +95,7 @@ export function annotateDocument(doc: VDTDocument, cjk: ResolvedCjkConfig | unde
 
   /** The lines of each column's annotated paragraphs (of each resource
    *  text), in order, with their reach. */
-  const columns = new Map<string, { line: VDTLine; group: TextGroup; em: number; reach: LineReach }[]>();
+  const columns = new Map<string, ColumnLine[]>();
   for (const group of groups) {
     let marked = false;
     let ruby = false;
@@ -152,30 +152,61 @@ export function annotateDocument(doc: VDTDocument, cjk: ResolvedCjkConfig | unde
       }
     }
   }
-  // The gaps two lines of a column share.
+  // The gaps two lines of a column share. Side-by-side blocks (such as the
+  // sub-columns of `:::columns`) sit in the same page column at disjoint
+  // inline positions, so each line is only checked against the closest
+  // preceding line(s) overlapping it on the inline axis.
   for (const column of columns.values()) {
     for (let i = 1; i < column.length; i++) {
-      const a = column[i - 1]!;
       const b = column[i]!;
-      const need = a.reach.foot + b.reach.head;
-      if (need <= 0) continue;
-      const gap = (b.line.baseline - (CENTRAL + 0.5) * b.em) - (a.line.baseline + (0.5 - CENTRAL) * a.em);
-      if (need <= gap + 1e-6) continue;
-      const ruby = a.reach.footRuby || b.reach.headRuby;
-      const kanbun = !ruby && (a.reach.footKunten === true || b.reach.headKunten === true);
-      const key = `${ruby ? 'r' : kanbun ? 'k' : 'm'}${b.group.where}`;
-      if (reported.has(key)) continue;
-      reported.add(key);
-      warnings.push({
-        kind: ruby ? 'rubyExceedsLeading' : kanbun ? 'kuntenExceedsLeading' : 'cjkMarksExceedLeading',
-        text: b.line.text,
-        gapEm: round(gap / b.em),
-        neededEm: round(need / b.em),
-        ...b.group.at,
-      });
+      for (const a of precedingOverlapping(column, i)) {
+        const need = a.reach.foot + b.reach.head;
+        if (need <= 0) continue;
+        const gap = (b.line.baseline - (CENTRAL + 0.5) * b.em) - (a.line.baseline + (0.5 - CENTRAL) * a.em);
+        if (need <= gap + 1e-6) continue;
+        const ruby = a.reach.footRuby || b.reach.headRuby;
+        const kanbun = !ruby && (a.reach.footKunten === true || b.reach.headKunten === true);
+        const key = `${ruby ? 'r' : kanbun ? 'k' : 'm'}${b.group.where}`;
+        if (reported.has(key)) continue;
+        reported.add(key);
+        warnings.push({
+          kind: ruby ? 'rubyExceedsLeading' : kanbun ? 'kuntenExceedsLeading' : 'cjkMarksExceedLeading',
+          text: b.line.text,
+          gapEm: round(gap / b.em),
+          neededEm: round(need / b.em),
+          ...b.group.at,
+        });
+      }
     }
   }
   return warnings;
+}
+
+type ColumnLine = { line: VDTLine; group: TextGroup; em: number; reach: LineReach };
+
+function precedingOverlapping(column: ColumnLine[], index: number): ColumnLine[] {
+  const b = column[index]!;
+  const prev = column[index - 1]!;
+  if (prev.group === b.group) return [prev];
+  const bx0 = b.group.like.bbox.x;
+  const bx1 = bx0 + b.group.like.bbox.width;
+  let best = -Infinity;
+  const out: ColumnLine[] = [];
+  for (let j = index - 1; j >= 0; j--) {
+    const a = column[j]!;
+    if (a.line.baseline >= b.line.baseline - 1e-3) continue;
+    const ax0 = a.group.like.bbox.x;
+    const ax1 = ax0 + a.group.like.bbox.width;
+    if (ax1 <= bx0 + 1e-3 || bx1 <= ax0 + 1e-3) continue;
+    if (a.line.baseline > best + 1e-3) {
+      best = a.line.baseline;
+      out.length = 0;
+      out.push(a);
+    } else if (a.line.baseline >= best - 1e-3) {
+      out.push(a);
+    }
+  }
+  return out;
 }
 
 const round = (v: number): number => Math.round(v * 1000) / 1000;

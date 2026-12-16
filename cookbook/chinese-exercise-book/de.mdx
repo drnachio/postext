@@ -10,7 +10,7 @@ pageNotes: { "1": "Die Auftaktseite der Spracheinheit: Ein Aquarell eines Dorfs 
 
 ## Was Sie setzen
 
-Zwei Einheiten eines 练习册 für die zweite Klasse im Format 16开: eine Spracheinheit, 春天来了, und eine Mathe-Einheit zum Plus- und Minusrechnen bis 100. Jede beginnt mit einem Aquarellband, einem Fachreiter und einer Zeile für Klasse, Name und Punktzahl. Danach folgen die Abschnitte, die ein chinesisches Übungsheft druckt: 看拼音写词语, Lesungen zum Einkreisen, 选择题 mit einer （　） nach dem Aufgabentext und A. B. C. D. in einer Reihe, 判断题 mit einer Klammer am Zeilenende, Lückensätze, 连线 zwischen Zählwörtern und Dingen, ein Satz zum Schreiben in 田字格, 口算 in vier Spalten, 竖式 mit einem Kästchen je Ziffer und eine Textaufgabe. Die Punkte stehen in jeder Arbeitsanweisung, dort, wo die Kinder sie lesen. Dasselbe Markdown wird zweimal gesetzt: als Schülerheft mit dem 参考答案 am Ende jeder Einheit und als Lehrerausgabe, in der jede Antwort in roter Kai an ihrer Stelle steht.
+Zwei Einheiten eines 练习册 für die zweite Klasse im Format 16开: eine Spracheinheit, 春天来了, und eine Mathe-Einheit, 数与运算 (Zahlen und Rechnen). Jede beginnt mit einem Aquarellband, einem Fachreiter und einer Zeile für Klasse, Name und Punktzahl. Danach folgen die Abschnitte, die ein chinesisches Übungsheft druckt: 看拼音写词语, Lesungen zum Einkreisen, 选择题 mit einer （　） nach dem Aufgabentext und A. B. C. D. in einer Reihe, 判断题 mit einer Klammer am Zeilenende, Lückensätze, 连线 zwischen Zählwörtern und Dingen, ein Satz zum Schreiben in 田字格, 口算 in vier Spalten, 竖式 mit einem Kästchen je Ziffer, Zahlenlücken und Textaufgaben. Die Punkte stehen in jeder Arbeitsanweisung, dort, wo die Kinder sie lesen. Dasselbe Markdown wird zweimal gesetzt: als Schülerheft mit dem 参考答案 am Ende jeder Einheit und als Lehrerausgabe, in der jede Antwort in roter Kai an ihrer Stelle steht.
 
 ## Zubereitung
 
@@ -22,7 +22,7 @@ Der Code steht oben in [der kurzen Antwort](#die-kurze-antwort). Die Abschnitte 
 
 <Excerpt region="editions" />
 
-Die Konfiguration ist eine Funktion, also bekommt jeder Build sein eigenes Objekt, und das Sandbox-Bundle behält das des Schülerhefts. `edition: 'teacher'` schreibt die Antworten in Farbe und Schrift von `answers`: die Wörter in ihre Kästchen, die Buchstaben in ihre Klammern, √ und × in die 判断题, die Ziffern in die Kästchen der 竖式, den Mustersatz mit einem Zeichen pro Feld. Das Schülerheft druckt die Lösungen dort, wo am Ende jeder Einheit die Zeile `:::solutions` steht; die Lehrerausgabe braucht sie nicht.
+`config` ist ein einfaches Objekt mit den Einstellungen für das Schülerheft (das auch das Sandbox-Bundle behält); die Lehrerausgabe überschreibt es beim Build mit `{ edition: 'teacher', solutions: { placement: 'none' } }`. `edition: 'teacher'` schreibt die Antworten in Farbe und Schrift von `answers`: die Wörter in ihre Kästchen, die Buchstaben in ihre Klammern, √ und × in die 判断题, die Ziffern in die Kästchen der 竖式, den Mustersatz mit einem Zeichen pro Feld. Das Schülerheft druckt die Lösungen dort, wo am Ende jeder Einheit die Zeile `:::solutions` steht; die Lehrerausgabe braucht sie nicht.
 
 ### 3 · Ein Auftakt für jede Einheit, mit seinem Bild
 
@@ -43,8 +43,8 @@ Chinesische Übungshefte setzen die Seitenzahl in den Fuß. Der Reihentitel komm
 Ohne `:::solutions`-Zeilen sammelt `chapterEnd` die Lösungen jeder Einheit vor der nächsten Überschrift der Ebene 1.
 
 ```diff
--  solutions: { placement: edition === 'teacher' ? 'none' : 'directive' } });
-+  solutions: { placement: edition === 'teacher' ? 'none' : 'chapterEnd' } });
+-const studentExercises = { edition: 'student', solutions: { placement: 'directive' } };
++const studentExercises = { edition: 'student', solutions: { placement: 'chapterEnd' } };
 ```
 
 ### Jedem Wort seine 田字格 geben

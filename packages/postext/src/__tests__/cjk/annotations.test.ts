@@ -173,6 +173,15 @@ describe('proper-name and book-title marks (:name, :book)', () => {
     expect(roomy.contentWarnings?.some((x) => x.kind === 'cjkMarksExceedLeading') ?? false).toBe(false);
   });
 
+  it('does not flag side-by-side :::columns paragraphs as overlapping on leading (#2264)', () => {
+    const md = ':::columns{count=3}\n:dots[種]子\n\n春:dots[風]\n\n:dots[發]芽\n:::';
+    const doc = buildDocument({ markdown: md }, config({}, { bodyText: { fontSize: pt(20), lineHeight: pt(40), hyphenation: { enabled: false } } }));
+    expect(doc.contentWarnings?.filter((x) => x.kind === 'cjkMarksExceedLeading') ?? []).toEqual([]);
+    const stacked = ':::columns{count=2}\n:dots[種]子\n\n{春|chūn}風\n\n:dots[發]芽\n\n{花|huā}朵\n:::';
+    const tight = buildDocument({ markdown: stacked }, config({}, { bodyText: { fontSize: pt(20), lineHeight: pt(28), hyphenation: { enabled: false } } }));
+    expect(tight.contentWarnings?.some((x) => x.kind === 'rubyExceedsLeading' || x.kind === 'cjkMarksExceedLeading')).toBe(true);
+  });
+
   it('a mark toggled on the same text is measured again (cache key)', () => {
     const cache = createMeasurementCache();
     const plain = buildDocument({ markdown: '賈寶玉' }, config(), cache);

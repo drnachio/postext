@@ -10,7 +10,7 @@ pageNotes: { "1": "The opening page of the language unit: a watercolour of a vil
 
 ## What you'll build
 
-Two units of a second-year 练习册 on a 16开 page: a language unit, 春天来了, and a maths unit on sums up to 100. Each opens on a watercolour band, a subject tab and a line for class, name and score, then runs through the sections a Chinese workbook prints: 看拼音写词语, readings to ring, 选择题 with a （　） after the stem and A. B. C. D. in a row, 判断题 with a bracket at the end of the line, gaps, 连线 between measure words and things, a sentence to write on 田字格, 口算 in four columns, 竖式 with a box for each digit and a word problem. The points sit in each instruction, as the pupil reads them. The same Markdown is laid out twice: the pupil's book, with 参考答案 at the end of each unit, and the teacher's book, with every answer written in red Kai in its place.
+Two units of a second-year 练习册 on a 16开 page: a language unit, 春天来了, and a maths unit, 数与运算 (numbers and operations). Each opens on a watercolour band, a subject tab and a line for class, name and score, then runs through the sections a Chinese workbook prints: 看拼音写词语, readings to ring, 选择题 with a （　） after the stem and A. B. C. D. in a row, 判断题 with a bracket at the end of the line, gaps, 连线 between measure words and things, a sentence to write on 田字格, 口算 in four columns, 竖式 with a box for each digit, number-sense gaps and word problems. The points sit in each instruction, as the pupil reads them. The same Markdown is laid out twice: the pupil's book, with 参考答案 at the end of each unit, and the teacher's book, with every answer written in red Kai in its place.
 
 ## Method
 
@@ -22,7 +22,7 @@ The code is [the short answer](#the-short-answer) above. Sections are counted in
 
 <Excerpt region="editions" />
 
-The configuration is a function, so each build gets its own object and the Sandbox bundle keeps the pupil's one. `edition: 'teacher'` writes the answers in the colour and face of `answers`: the words in their boxes, the letters in their brackets, √ and × in the 判断题, the digits in the 竖式 cells, the model sentence one character to a square. The pupil's book keeps the key for the `:::solutions` line at the end of each unit; the teacher's book needs none.
+`config` is a plain object holding the pupil's settings (the one the Sandbox bundle keeps); the teacher's build spreads it with `{ edition: 'teacher', solutions: { placement: 'none' } }`. `edition: 'teacher'` writes the answers in the colour and face of `answers`: the words in their boxes, the letters in their brackets, √ and × in the 判断题, the digits in the 竖式 cells, the model sentence one character to a square. The pupil's book keeps the key for the `:::solutions` line at the end of each unit; the teacher's book needs none.
 
 ### 3 · A unit opener with its painting
 
@@ -43,8 +43,8 @@ Chinese workbooks put the folio at the foot. The series title comes from the Mar
 Without `:::solutions` lines, `chapterEnd` collects each unit's key before the next level-1 heading.
 
 ```diff
--  solutions: { placement: edition === 'teacher' ? 'none' : 'directive' } });
-+  solutions: { placement: edition === 'teacher' ? 'none' : 'chapterEnd' } });
+-const studentExercises = { edition: 'student', solutions: { placement: 'directive' } };
++const studentExercises = { edition: 'student', solutions: { placement: 'chapterEnd' } };
 ```
 
 ### Give each word its 田字格

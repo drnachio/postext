@@ -10,7 +10,7 @@ pageNotes: { "1": "La primera página de la unidad de lengua: una acuarela de un
 
 ## Lo que vas a componer
 
-Dos unidades de un 练习册 de segundo de primaria en formato 16开: una de lengua, 春天来了, y otra de matemáticas sobre sumas y restas hasta cien. Cada una abre con una franja de acuarela, una pestaña con la asignatura y una línea para la clase, el nombre y la nota, y sigue con los apartados que imprime un cuaderno chino: 看拼音写词语, lecturas que rodear, 选择题 con un （　） tras el enunciado y A. B. C. D. en fila, 判断题 con un paréntesis al final de la línea, huecos, 连线 entre clasificadores y cosas, una frase que escribir en 田字格, 口算 en cuatro columnas, 竖式 con una casilla por cifra y un problema. Los puntos van en cada enunciado, como los lee el alumno. El mismo Markdown se compone dos veces: el libro del alumno, con el 参考答案 al final de cada unidad, y el del profesor, con cada respuesta escrita en rojo, en letra Kai, en su sitio.
+Dos unidades de un 练习册 de segundo de primaria en formato 16开: una de lengua, 春天来了, y otra de matemáticas, 数与运算 (números y operaciones). Cada una abre con una franja de acuarela, una pestaña con la asignatura y una línea para la clase, el nombre y la nota, y sigue con los apartados que imprime un cuaderno chino: 看拼音写词语, lecturas que rodear, 选择题 con un （　） tras el enunciado y A. B. C. D. en fila, 判断题 con un paréntesis al final de la línea, huecos, 连线 entre clasificadores y cosas, una frase que escribir en 田字格, 口算 en cuatro columnas, 竖式 con una casilla por cifra, huecos de cálculo y problemas. Los puntos van en cada enunciado, como los lee el alumno. El mismo Markdown se compone dos veces: el libro del alumno, con el 参考答案 al final de cada unidad, y el del profesor, con cada respuesta escrita en rojo, en letra Kai, en su sitio.
 
 ## Elaboración
 
@@ -22,7 +22,7 @@ El código está en [la respuesta corta](#la-respuesta-corta). Los apartados se 
 
 <Excerpt region="editions" />
 
-La configuración es una función, así que cada composición recibe su propio objeto y el paquete del Sandbox guarda el del alumno. `edition: 'teacher'` escribe las respuestas con el color y la letra de `answers`: las palabras en sus casillas, las letras en sus paréntesis, √ y × en los 判断题, las cifras en las casillas del 竖式 y la frase modelo con un carácter por cuadro. El libro del alumno lleva las soluciones donde está la línea `:::solutions`, al final de cada unidad; el del profesor no las necesita.
+`config` es un objeto plano con los ajustes del alumno (el que guarda el paquete del Sandbox); el ejemplar del profesor lo extiende con `{ edition: 'teacher', solutions: { placement: 'none' } }`. `edition: 'teacher'` escribe las respuestas con el color y la letra de `answers`: las palabras en sus casillas, las letras en sus paréntesis, √ y × en los 判断题, las cifras en las casillas del 竖式 y la frase modelo con un carácter por cuadro. El libro del alumno lleva las soluciones donde está la línea `:::solutions`, al final de cada unidad; el del profesor no las necesita.
 
 ### 3 · La apertura de unidad con su pintura
 
@@ -43,8 +43,8 @@ Los cuadernos chinos llevan el folio al pie. El título de la serie sale de la c
 Sin líneas `:::solutions`, `chapterEnd` reúne las soluciones de cada unidad antes del siguiente título de nivel 1.
 
 ```diff
--  solutions: { placement: edition === 'teacher' ? 'none' : 'directive' } });
-+  solutions: { placement: edition === 'teacher' ? 'none' : 'chapterEnd' } });
+-const studentExercises = { edition: 'student', solutions: { placement: 'directive' } };
++const studentExercises = { edition: 'student', solutions: { placement: 'chapterEnd' } };
 ```
 
 ### Da a cada palabra su 田字格

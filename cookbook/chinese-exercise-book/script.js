@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 171 · A Chinese exercise book, pupil's and teacher's ═══
 // https://postext.dev/en/cookbook/chinese-exercise-book
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: generated with diffusion models
-// Fonts: Noto Serif SC, Noto Sans SC, LXGW WenKai TC (SIL OFL 1.1) · Needs postext ≥ 1.63.0
+// Fonts: Noto Serif SC, Noto Sans SC, LXGW WenKai TC (SIL OFL 1.1) · Needs postext ≥ 1.138.3
 import {
   buildDocument, withLoadedFonts, renderPageToCanvas, registerResourceImage,
 } from 'https://esm.sh/postext';
@@ -58,33 +58,34 @@ const exerciseStyles = [
   // 在（　）里填: the bracket is in the text, the blank inside it draws nothing.
   { id: 'kuohao', extends: 'lianxi', blank: { look: 'none', width: 'answer' } },
 ];
-let edition = 'student'; // the second build below prints the teacher's book
 // The pupil's book: 参考答案 where a :::solutions line stands, at the end of each unit.
-// The teacher's book: every answer on the page, so no key at the end.
-const exercises = () => ({ edition,
-  solutions: { placement: edition === 'teacher' ? 'none' : 'directive' } });
+// The teacher's book overrides this below with edition: 'teacher' and placement: 'none'.
+const studentExercises = { edition: 'student', solutions: { placement: 'directive' } };
 // #endregion
 
 // #region opener: the unit's painting to the bleed, the subject tab and the title
 const BAND = 184 / 2.4; // mm: the painting's height at the page's width
-const opener = { enabled: true, minHeight: mm(BAND - 22 + 23), slot: { elements: [
-  { kind: 'image', id: 'picture', resourceId: '{attr.pic}', decorative: true, reserve: false,
-    placement: { anchor: { to: 'page', edge: 'top-left' },
-      size: { width: mm(184), height: mm(BAND) } } },
-  { kind: 'text', id: 'subject', content: '{attr.kicker}', fontFamily: HEI, fontSize: pt(11),
-    fontWeight: 700, color: col('paper'), letterSpacing: pt(2), align: 'center',
-    box: { backgroundColor: col('green'), borderRadius: mm(1.5),
-      padding: { top: mm(0.8), bottom: mm(0.8), left: mm(2.4), right: mm(2) } },
-    placement: { anchor: { to: 'container', edge: 'top-left' },
-      offset: { x: mm(0), y: mm(BAND - 22 + 6) } } },
-  { kind: 'text', id: 'title', content: '{titleText}', fontFamily: HEI, fontSize: pt(24),
-    fontWeight: 700, color: col('ink'), align: 'left',
-    placement: { anchor: { to: '#subject', edge: 'right-of' },
-      offset: { x: mm(4), y: mm(-2.6) } } },
-  { kind: 'rule', id: 'rule', direction: 'horizontal', thickness: pt(1.2), color: col('green'),
-    placement: { anchor: { to: 'container', edge: 'top-left' },
-      offset: { x: mm(0), y: mm(BAND - 22 + 19) }, size: { width: 'fill' } } },
-] } };
+const unitOpener = (pic, y, titlePt) => ({ enabled: true, minHeight: mm(y + 14.5),
+  slot: { elements: [
+    { kind: 'image', id: 'picture', resourceId: '{attr.pic}', decorative: true, reserve: false,
+      placement: pic },
+    { kind: 'text', id: 'subject', content: '{attr.kicker}', fontFamily: HEI, fontSize: pt(11),
+      fontWeight: 700, color: col('paper'), letterSpacing: pt(2), align: 'center',
+      box: { backgroundColor: col('green'), borderRadius: mm(1.5),
+        padding: { top: mm(0.8), bottom: mm(0.8), left: mm(2.4), right: mm(2) } },
+      placement: { anchor: { to: 'container', edge: 'top-left' },
+        offset: { x: mm(0), y: mm(y) } } },
+    { kind: 'text', id: 'title', content: '{titleText}', fontFamily: HEI, fontSize: pt(titlePt),
+      fontWeight: 700, color: col('ink'), align: 'left',
+      placement: { anchor: { to: '#subject', edge: 'right-of' },
+        offset: { x: mm(4), y: mm(-2.6) } } },
+    { kind: 'rule', id: 'rule', direction: 'horizontal', thickness: pt(1.2), color: col('green'),
+      placement: { anchor: { to: 'container', edge: 'top-left' },
+        offset: { x: mm(0), y: mm(y + 12.5) }, size: { width: 'fill' } } },
+  ] } });
+const opener = unitOpener(
+  { anchor: { to: 'page', edge: 'top-left' }, size: { width: mm(184), height: mm(BAND) } },
+  BAND - 22 + 5, 24);
 // #endregion
 
 // #region furniture: folios at the foot, the series line on the verso, the unit on the recto
@@ -101,7 +102,19 @@ const footer = { elements: [
 ] };
 // #endregion
 
-const config = () => ({
+// Screen edition (htmlViewer.overrides): continuous scroll, fitted banner, no print folios.
+const screen = {
+  page: { margins: { top: mm(14), bottom: mm(16), left: mm(10), right: mm(10), mirror: false } },
+  cjk: { grid: { enabled: false } },
+  bodyText: { fontSize: pt(9.8), textAlign: 'left' },
+  headings: { levels: [{ level: 1, fontSize: pt(21), breakBefore: { enabled: false },
+    marginTop: mm(8), marginBottom: mm(0),
+    advancedDesign: unitOpener({ anchor: { to: 'container', edge: 'top-left' },
+      size: { width: 'fill', height: mm(60) } }, 64, 21) }] },
+  footer: { elements: [] },
+};
+
+const config = {
   locale: 'zh-Hans', // written out: Kaiming punctuation, no hyphenation
   colorPalette,
   page: { sizePreset: 'custom', width: mm(184), height: mm(260), dpi: 150, // 16开
@@ -110,9 +123,10 @@ const config = () => ({
   cjk: { grid: { enabled: true, charsPerLine: CHARS, linesPerPage: 29 } },
   bodyText: { fontFamily: SONG, fontSize: pt(SIZE), lineHeight: pt(21), color: col('ink'),
     boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
-    textAlign: 'justify', firstLineIndent: pt(0), avoidWidows: true, avoidOrphans: true },
+    textAlign: 'justify', firstLineIndent: pt(0), avoidWidows: true, avoidOrphans: true,
+    avoidRunts: true },
   headings: { fontFamily: HEI, color: col('ink'), fontWeight: 700, balancing: { enabled: false },
-    levels: [{ level: 1, fontSize: pt(24), breakBefore: { parity: 'any' },
+    levels: [{ level: 1, fontSize: pt(24), breakBefore: { parity: 'any' }, marginBottom: mm(0),
       advancedDesign: opener }] },
   orderedLists: { numberFormat: 'arabic', color: col('ink'), fontWeight: 400 },
   paragraphStyles: [
@@ -130,10 +144,11 @@ const config = () => ({
     body: { fontSize: pt(9.5), lineHeight: pt(17), color: col('ink'), firstLineIndent: pt(0) },
     marginTop: mm(6), marginBottom: mm(2), keepTogether: false }],
   exerciseStyles,
-  exercises: exercises(),
+  exercises: studentExercises,
   header: { elements: [] },
   footer,
-});
+  htmlViewer: { overrides: screen },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.zh.md: one text for both editions
@@ -150,21 +165,24 @@ const FONTS = {
 // sets the answers, so it loads them all.
 const answers = [...markdown.matchAll(/\[\[([^\]]+)\]\]/g)].map((m) => m[1]).join('')
   + markdown.split(':::solution').slice(1).join('') + '√×ABCD0123456789';
+const PICTURES = [['spring', 'spring-1600.jpg'], ['market', 'market-1600.jpg']];
 await loadFonts(FONTS, markdown);
-await loadCjkFonts({ [SONG]: FONTS[SONG], [HEI]: FONTS[HEI] }, markdown);
-await loadCjkFonts({ [KAI]: FONTS[KAI] }, answers);
-const resources = [];
-for (const [id, file] of [['spring', 'spring-1600.jpg'], ['market', 'market-1600.jpg']]) {
-  await loadImage(file, asset(file));
-  resources.push({ id, typeId: 'figure', kind: 'bitmap', createdAt: 0, updatedAt: 0,
-    bitmap: { fileId: file, format: 'jpeg', width: 1600, height: 667 } });
-}
+await Promise.all([
+  loadCjkFonts({ [SONG]: FONTS[SONG], [HEI]: FONTS[HEI] }, markdown),
+  loadCjkFonts({ [KAI]: FONTS[KAI] }, answers),
+  ...PICTURES.map(([, file]) => loadImage(file, asset(file))),
+]);
+const resources = PICTURES.map(([id, file]) => ({ id, typeId: 'figure', kind: 'bitmap',
+  createdAt: 0, updatedAt: 0,
+  bitmap: { fileId: file, format: 'jpeg', width: 1600, height: 667 } }));
 // #region editions: one text, two books: the pupil's, then the teacher's
-const build = () => withLoadedFonts(() => buildDocument({ markdown, resources }, config()),
-  { ...kitFonts(FONTS), text: markdown });
-const pupil = await build();
-edition = 'teacher';
-const docs = [pupil, await build()];
+const build = (exercises) => withLoadedFonts(
+  () => buildDocument({ markdown, resources }, { ...config, exercises }),
+  { ...kitFonts(FONTS), text: markdown },
+);
+const pupil = await build(config.exercises);
+const teacher = await build({ edition: 'teacher', solutions: { placement: 'none' } });
+const docs = [pupil, teacher];
 // #endregion
 showPages(docs, { title: t({ zh: '练习册：学生用书与教师用书', en: 'A Chinese exercise book',
   es: 'Un cuaderno de ejercicios chino' }) });
