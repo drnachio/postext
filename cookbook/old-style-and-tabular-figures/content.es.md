@@ -37,11 +37,11 @@ Con trabajos de agrimensor, de carpintero y de jornalero de otras clases en el p
 
 ::resource{id="food"}
 
-Sí, me comí \$8,74 en total; pero no publicaría mi culpa con tan poca vergüenza si no supiera que la mayoría de mis lectores son tan culpables como yo, y que sus hechos no quedarían mejor impresos. Al año siguiente pescaba a veces algo para la cena, y una vez llegué a matar una marmota que me destrozaba el campo de judías, a efectuar su transmigración, como diría un tártaro, y a comérmela, en parte por experimentar; pero aunque me dio un placer pasajero, pese a su sabor a almizcle, vi que ni la costumbre más larga haría de aquello una buena práctica, por mucho que pareciera tener las marmotas ya preparadas por el carnicero del pueblo.
+Sí, me comí \$8,74 en total; pero no publicaría mi culpa tan sin rubor si no supiera que la mayoría de mis lectores son tan culpables como yo, y que sus hechos no quedarían mejor impresos. Al año siguiente pescaba a veces algo para la cena, y una vez llegué a matar una marmota que me destrozaba el campo de judías —a efectuar su transmigración, como diría un tártaro— y a comérmela, en parte por experimentar; pero aunque me dio un placer pasajero, pese a su sabor a almizcle, vi que ni la costumbre más larga haría de aquello una buena práctica, por bien que pareciera tener las marmotas ya limpias y preparadas por el carnicero del pueblo.
 
 ## La cuenta entera
 
-De modo que todos los gastos en dinero, salvo el lavado y el remiendo de la ropa, que casi siempre se hacían fuera de casa y cuyas facturas aún no he recibido, y estas son todas las maneras, y más que todas, por las que el dinero sale por fuerza en esta parte del mundo, fueron
+De modo que todos los gastos en dinero, salvo el lavado y el remiendo de la ropa, que casi siempre se hacían fuera de casa y cuyas facturas aún no he recibido —y estas son todas las maneras, y más que todas, por las que el dinero sale por fuerza en esta parte del mundo—, fueron
 
 ::resource{id="outgoes"}
 
@@ -50,10 +50,10 @@ Me dirijo ahora a aquellos de mis lectores que tienen que ganarse la vida. Para 
 ::resource{id="income"}
 
 :::paragraphs{style="runon"}
-que, restado de la suma de los gastos, deja un saldo de \$25,21¾ en un lado, que es casi exactamente el dinero con el que empecé y la medida de los gastos que había que hacer, y en el otro, además del ocio, la independencia y la salud así ganados, una casa cómoda para mí mientras quiera ocuparla.
+que, restado de la suma de los gastos, deja un saldo de \$25,21¾ en un lado —casi exactamente el dinero con el que empecé y la medida de los gastos por afrontar— y en el otro, además del ocio, la independencia y la salud así ganados, una casa cómoda para mí mientras quiera ocuparla.
 :::
 
-Estas estadísticas, por accidentales y por tanto poco instructivas que parezcan, tienen, como son en cierto modo completas, también cierto valor. No me dieron nada de lo que no haya rendido alguna cuenta. De la cuenta anterior resulta que solo la comida me costó en dinero unos veintisiete centavos a la semana. Durante casi dos años después fue harina de centeno y de maíz sin levadura, patatas, arroz, muy poco cerdo salado, melaza y sal, y agua para beber. Era justo que viviera sobre todo de arroz quien tanto amaba la filosofía de la India.
+Estas estadísticas, por accidentales y por tanto poco instructivas que parezcan, tienen, por ser en cierto modo completas, también cierto valor. No me dieron nada de lo que no haya rendido alguna cuenta. De la estimación anterior resulta que solo la comida me costó en dinero unos veintisiete centavos a la semana. Durante casi dos años después fue harina de centeno y de maíz sin levadura, patatas, arroz, muy poco cerdo salado, melaza y sal, y agua para beber. Era justo que viviera sobre todo de arroz quien tanto amaba la filosofía de la India.
 
 :::paragraphs{style="colophon"}
 Compuesto en Alegreya, Alegreya SC y Alegreya Sans (SIL Open Font License) · Texto: Henry D. Thoreau, *Walden; or, Life in the Woods* (Boston: Ticknor and Fields, 1854), según el libro electrónico 205 de Project Gutenberg, dominio público; traducción para esta receta, CC BY 4.0 · Viñeta de la portada de la primera edición, dominio público.

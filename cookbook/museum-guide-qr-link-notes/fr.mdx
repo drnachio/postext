@@ -15,7 +15,7 @@ Un guide de poche des salles hollandaises du Metropolitan Museum of Art : cinq t
 
 ### 1 · Écrire des liens, imprimer des notes
 
-Le code est [la réponse courte](#la-réponse-courte) ci-dessus. Le Markdown garde des liens ordinaires, `[La fiche du catalogue](https://www.metmuseum.org/…/436616)`, et `links.print: 'notes'` change chacun en note numérotée avec l’adresse et le code ([liens sur papier](/fr/docs/configuration-notes-references#liens-sur-papier)). Ces notes sont des notes de bas de page : `numbering: 'document'` les compte sur toute la promenade, le lecteur rencontre donc les notes 1 à 7, et `repeat: 'first'` laisse la dernière étape citer le Hals par sa note 3 au lieu d’imprimer deux fois le même code. Dans le PDF, le code est dessiné en vectoriel et forme lui-même un lien.
+Le code est [la réponse courte](#la-réponse-courte) ci-dessus. Le Markdown garde des liens ordinaires, `[La fiche du catalogue](https://www.metmuseum.org/…/436616)`, et `links.print: 'notes'` change chacun en note numérotée avec l’adresse et le code ([liens sur papier](/fr/docs/configuration-notes-references#liens-sur-papier)). Ces notes sont des notes de bas de page : `numbering: 'document'` les compte sur toute la promenade, le lecteur rencontre donc les notes 1 à 7, et `repeat: 'first'` laisse la dernière étape citer le Hals par sa note 3 au lieu d’imprimer deux fois le même code. `links.style` souligne en bleu de Delft les liens cliquables en HTML et EPUB tout en gardant l’encre sobre sur papier, et `htmlViewer.overrides` désactive les notes QR pour une lecture continue à l’écran. Dans le PDF, le code est dessiné en vectoriel et forme lui-même un lien.
 
 <PageShot page={3} crop="0,0.74,1,0.2" caption="Le bas de l’étape 1 : la note 3, la fiche du tableau en adresse courte à côté d’un code de 16 mm." />
 
@@ -35,7 +35,7 @@ Chaque étape est un titre de second niveau dont le `breakBefore` ouvre une page
 
 <Excerpt region="heads" />
 
-`{firstMark.h2}` imprime le titre de l’étape qui commence sur la page : la belle page nomme le tableau, la fausse page le guide. Aucun titre courant n’atteint la couverture, une page dont le rôle est celui d’ouverture.
+`{firstMark.h2}` imprime le titre de l’étape qui commence sur la page : la belle page nomme le tableau, la fausse page le guide. La couverture emploie un style de titre (`coverStyle`) avec `sectionEnd: 'heading'` et un en-tête vide, si bien que seule la page 1 reste vierge tandis que les pages 2 à 7 portent titres courants et folios.
 
 ## Variantes
 

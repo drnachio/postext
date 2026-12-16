@@ -25,7 +25,8 @@
       "design-images",
       "guide-words",
       "running-heads",
-      "page-role-filters",
+      "heading-styles",
+      "html-viewer",
       "inline-embeds",
       "side-captions",
       "resource-types",
@@ -39,8 +40,8 @@
   ],
   "gotchas": [],
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0"
+    "postext": "1.138.3",
+    "postextPdf": "1.138.3"
   },
   "kit": [
     "core",
@@ -149,7 +150,7 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-10-31",
-  "updated": "2026-10-31",
+  "updated": "2026-12-16",
   "downloads": {
     "pdf": true
   },

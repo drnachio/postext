@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "colour-coded-study-highlights",
-  "sourceHash": "c878b36a59074b51d25a2d0f629539bb0a7b09e6c7b1540b40098438387a9fad",
+  "sourceHash": "2309128701c979a1ed87f82f64de82ee64ee96c11125fddcd17758940dd27bfc",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.138.4",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:44.652Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-16T06:52:34.843Z",
   "variants": {
     "en": {
-      "hash8": "033c1a58",
-      "vdtHash": "3b317fe345ae1c6e2b2a2c0a8f8cf66421c5033f",
+      "hash8": "9650146f",
+      "vdtHash": "77b7420b813bf5e86172d6b4b16fb4d9b97794d4",
       "timings": {
-        "importMs": 978,
-        "fontsMs": 59,
+        "importMs": 584,
+        "fontsMs": 24,
         "buildMs": 65,
-        "totalMs": 2292,
+        "totalMs": 1371,
         "builds": 1
       },
       "specimen": {
@@ -37,7 +37,7 @@
           "Source Serif 4"
         ],
         "pages": 4,
-        "ownLines": 164
+        "ownLines": 177
       },
       "pages": [
         {
@@ -48,7 +48,7 @@
           "h": 1412,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 146076,
+          "bytes": 145946,
           "alt": "Opening page 1: How Printing Spread Across Europe."
         },
         {
@@ -59,7 +59,7 @@
           "h": 1412,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 175042,
+          "bytes": 177078,
           "alt": "Page 2: The craft travels."
         },
         {
@@ -70,7 +70,7 @@
           "h": 1412,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 161824,
+          "bytes": 158266,
           "alt": "Page 3: Venice and the pocket book."
         },
         {
@@ -81,8 +81,8 @@
           "h": 1412,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 53616,
-          "alt": "Page 4: Glossary."
+          "bytes": 79498,
+          "alt": "Page 4: Check your reading."
         }
       ],
       "spreads": [
@@ -113,13 +113,13 @@
       },
       "sandbox": {
         "file": "colour-coded-study-highlights.postext",
-        "bytes": 242335,
+        "bytes": 243010,
         "folio": "4335096f",
         "chapters": [
           {
             "pages": 4,
-            "hash": "4883148d79589af7",
-            "lines": "5c2b4bc9d1bc859b"
+            "hash": "e8a775d0b46a9c20",
+            "lines": "0a8c9f137c1ecd8b"
           }
         ]
       },
@@ -233,6 +233,11 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -287,6 +292,7 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "markStyles",
@@ -296,8 +302,8 @@
           "resourceTypes",
           "unorderedLists"
         ],
-        "configLeaves": 276,
-        "designElements": 9,
+        "configLeaves": 334,
+        "designElements": 13,
         "directives": [
           ":::callout",
           ":::paragraphs"
@@ -352,13 +358,14 @@
           "page-role-filters",
           "paragraph-styles",
           "resource-types",
-          "resources"
+          "resources",
+          "screen-overrides"
         ],
         "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 1,
+        "iterationCount": 2,
         "looseLines": {
           "count": 0,
           "share": 0,
@@ -368,16 +375,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -392,13 +389,13 @@
       }
     },
     "es": {
-      "hash8": "7f2df624",
-      "vdtHash": "20dd960b03fa3a1e628599b1d59f35122530315f",
+      "hash8": "fa6b3d34",
+      "vdtHash": "05bbbd0f6ac77bca3429be6325396372a695c588",
       "timings": {
-        "importMs": 559,
-        "fontsMs": 69,
-        "buildMs": 151,
-        "totalMs": 1860,
+        "importMs": 571,
+        "fontsMs": 27,
+        "buildMs": 67,
+        "totalMs": 1354,
         "builds": 1
       },
       "specimen": {
@@ -419,7 +416,7 @@
           "Source Serif 4"
         ],
         "pages": 4,
-        "ownLines": 164
+        "ownLines": 177
       },
       "pages": [
         {
@@ -430,7 +427,7 @@
           "h": 1412,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 149746,
+          "bytes": 149680,
           "alt": "Página de apertura 1: Cómo se extendió la imprenta por Europa."
         },
         {
@@ -441,7 +438,7 @@
           "h": 1412,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 175136,
+          "bytes": 181278,
           "alt": "Página 2: El oficio se pone en camino."
         },
         {
@@ -452,7 +449,7 @@
           "h": 1412,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 168144,
+          "bytes": 171578,
           "alt": "Página 3: Venecia y el libro de bolsillo."
         },
         {
@@ -463,7 +460,7 @@
           "h": 1412,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 83022,
+          "bytes": 84050,
           "alt": "Página 4: Comprueba tu lectura."
         }
       ],
@@ -495,13 +492,13 @@
       },
       "sandbox": {
         "file": "colour-coded-study-highlights.postext",
-        "bytes": 242717,
+        "bytes": 243361,
         "folio": "4335096f",
         "chapters": [
           {
             "pages": 4,
-            "hash": "464f0e0cf5b99a7a",
-            "lines": "7a60f02ebc1c04f6"
+            "hash": "23e4c4ab0cbc881f",
+            "lines": "e70277173aaa7dfb"
           }
         ]
       },
@@ -615,6 +612,11 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -669,6 +671,7 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "markStyles",
@@ -678,8 +681,8 @@
           "resourceTypes",
           "unorderedLists"
         ],
-        "configLeaves": 276,
-        "designElements": 9,
+        "configLeaves": 334,
+        "designElements": 13,
         "directives": [
           ":::callout",
           ":::paragraphs"
@@ -734,7 +737,8 @@
           "page-role-filters",
           "paragraph-styles",
           "resource-types",
-          "resources"
+          "resources",
+          "screen-overrides"
         ],
         "suggestedLevel": 3
       },
@@ -750,16 +754,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",

@@ -54,4 +54,4 @@ Os dados da tabela são conteúdo e mudam com a edição: algarismos arábico-í
 ## Erros comuns
 
 - As letras árabes se ligam: um rótulo espacejado nos ajustes gerais precisa perder o `letterSpacing` na substituição árabe, senão o motor emite o aviso `joiningScriptLetterSpacing`. Com ele vai `textTransform: 'none'`: o árabe não tem maiúsculas.
-- As linhas de uma edição árabe são mais altas e as páginas quebram em outros pontos. Cada edição foi ajustada por conta própria: o box árabe flutua para o pé da página (`placement="bottom"`) e as frases de fecho correm ao lado da última foto.
+- As linhas de uma edição árabe são mais altas e as páginas quebram em outros pontos. Cada edição foi ajustada por conta própria: a substituição árabe faz o box flutuar para o pé da página (`placement: 'bottom'`) enquanto `htmlViewer.overrides` o mantém no fluxo (`placement: 'here'`) na tela, e as frases de fecho correm ao lado da última foto.

@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "self-checking-course-module",
-  "sourceHash": "2b46ec1d09dad99555bf76d61ca4e4dec5b638a8f65409592ded52d6746b3235",
+  "sourceHash": "81417e4fb046e7686f7c8bd0963506c4d2570141fe7465a757b37d8ec9386d55",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.138.4",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:06.323Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-16T06:33:20.438Z",
   "variants": {
     "en": {
-      "hash8": "b4f2ccb2",
-      "vdtHash": "b38691e12785e7d8146e947defa0be67cfb0c21d",
+      "hash8": "ecc8cde9",
+      "vdtHash": "6c124414f0c6f2800228fdc7f0a2130a9926b9fd",
       "timings": {
-        "importMs": 2915,
-        "fontsMs": 30,
-        "buildMs": 91,
-        "totalMs": 4980,
+        "importMs": 457,
+        "fontsMs": 29,
+        "buildMs": 80,
+        "totalMs": 1235,
         "builds": 1
       },
       "specimen": {
@@ -37,7 +37,7 @@
           "Source Serif 4"
         ],
         "pages": 4,
-        "ownLines": 239
+        "ownLines": 248
       },
       "pages": [
         {
@@ -48,7 +48,7 @@
           "h": 1420,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 183860,
+          "bytes": 194344,
           "alt": "Opening page 1: Earthquakes."
         },
         {
@@ -59,7 +59,7 @@
           "h": 1420,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 151778,
+          "bytes": 144072,
           "alt": "Page 2: Waves through the Earth."
         },
         {
@@ -70,7 +70,7 @@
           "h": 1420,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 88894,
+          "bytes": 91608,
           "alt": "Page 3: Practice."
         },
         {
@@ -81,7 +81,7 @@
           "h": 1420,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 93768,
+          "bytes": 95098,
           "alt": "Page 4: Module test."
         }
       ],
@@ -113,13 +113,13 @@
       },
       "sandbox": {
         "file": "self-checking-course-module.postext",
-        "bytes": 274620,
+        "bytes": 275943,
         "folio": "c123713b",
         "chapters": [
           {
             "pages": 4,
-            "hash": "dedff671fc81fb89",
-            "lines": "c3dd1565be716c61"
+            "hash": "bb37358c7fe17746",
+            "lines": "0fa64f26409fc2d8"
           }
         ]
       },
@@ -271,6 +271,12 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -314,14 +320,15 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 298,
-        "designElements": 9,
+        "configLeaves": 360,
+        "designElements": 13,
         "directives": [
           ":::callout",
           ":::exercise",
@@ -394,13 +401,14 @@
           "page-role-filters",
           "paragraph-styles",
           "resources",
-          "scorm-packages"
+          "scorm-packages",
+          "screen-overrides"
         ],
         "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 1,
+        "iterationCount": 2,
         "looseLines": {
           "count": 0,
           "share": 0,
@@ -410,11 +418,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",
@@ -434,13 +437,13 @@
       }
     },
     "es": {
-      "hash8": "cc0ac186",
-      "vdtHash": "2c07ccea07a0d7c539375e4419c482ab2a0621c3",
+      "hash8": "223d0ade",
+      "vdtHash": "89f6b12ab11714467eef9181b1e82e9a23a51ad1",
       "timings": {
-        "importMs": 1951,
-        "fontsMs": 34,
-        "buildMs": 129,
-        "totalMs": 3421,
+        "importMs": 470,
+        "fontsMs": 26,
+        "buildMs": 82,
+        "totalMs": 1287,
         "builds": 1
       },
       "specimen": {
@@ -461,7 +464,7 @@
           "Source Serif 4"
         ],
         "pages": 4,
-        "ownLines": 239
+        "ownLines": 248
       },
       "pages": [
         {
@@ -472,7 +475,7 @@
           "h": 1420,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 183568,
+          "bytes": 184032,
           "alt": "Página de apertura 1: Terremotos."
         },
         {
@@ -483,7 +486,7 @@
           "h": 1420,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 143420,
+          "bytes": 141910,
           "alt": "Página 2: Ondas a través de la Tierra."
         },
         {
@@ -494,7 +497,7 @@
           "h": 1420,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 91664,
+          "bytes": 93204,
           "alt": "Página 3: Práctica."
         },
         {
@@ -505,7 +508,7 @@
           "h": 1420,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 95592,
+          "bytes": 96290,
           "alt": "Página 4: Examen del módulo."
         }
       ],
@@ -537,13 +540,13 @@
       },
       "sandbox": {
         "file": "self-checking-course-module.postext",
-        "bytes": 274309,
+        "bytes": 274880,
         "folio": "c123713b",
         "chapters": [
           {
             "pages": 4,
-            "hash": "ec57e42334d5853f",
-            "lines": "1ba2aa725ab33eaa"
+            "hash": "49def58816149138",
+            "lines": "c1e9fab1a78db9a9"
           }
         ]
       },
@@ -695,6 +698,12 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -738,14 +747,15 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 298,
-        "designElements": 9,
+        "configLeaves": 360,
+        "designElements": 13,
         "directives": [
           ":::callout",
           ":::exercise",
@@ -818,7 +828,8 @@
           "page-role-filters",
           "paragraph-styles",
           "resources",
-          "scorm-packages"
+          "scorm-packages",
+          "screen-overrides"
         ],
         "suggestedLevel": 3
       },
@@ -828,17 +839,12 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.71
+          "worst": 1.69
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",

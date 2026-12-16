@@ -149,7 +149,7 @@ export function createVerseRules(deps: VerseRulesDeps) {
     out.push(rule('.pt-wrap-left', ['float: left', 'clear: left']));
     out.push(rule('.pt-wrap-right', ['float: right', 'clear: right']));
     out.push(rule('.pt-wrap img', ['max-width: 100%', 'height: auto']));
-    out.push(rule('h1, h2, h3, h4, h5, h6, figure:not(.pt-wrap), table, aside:not(.pt-wrap), .pt-math-display, .pt-stanza, .pt-verse', ['clear: both']));
+    out.push(rule('h1, h2, h3, h4, h5, h6, figure:not(.pt-wrap), .pt-table, table, aside:not(.pt-wrap), .pt-math-display, .pt-stanza, .pt-verse', ['clear: both']));
   }
   if (options.verse) {
     // The poem as wide as its widest bayt, centred: its hemistichs share

@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 176 · Old-style, lining and tabular figures ═══════════════
 // https://postext.dev/en/cookbook/old-style-and-tabular-figures
 // Code: MIT · Text: H. D. Thoreau, Walden (1854, public domain) · Vignette: 1854 title page (PD)
-// Fonts: Alegreya, Alegreya SC, Alegreya Sans (SIL OFL 1.1) · Needs postext ≥ 1.65.0
+// Fonts: Alegreya, Alegreya SC, Alegreya Sans (SIL OFL 1.1) · Needs postext ≥ 1.138.3
 // Thoreau's accounts from Walden. Each text style asks Alegreya for one kind of figures:
 // old-style in the prose, lining in the small-capital headings, tabular in the accounts.
 import {
@@ -115,6 +115,15 @@ const footer = { elements: [head('drop-folio', '{pageNumber}', 'all', 'top', 0, 
   ...folio, pages: 'opener', placement: at('container', 'top', 8) })] };
 // #endregion
 
+// Screen edition (htmlViewer.overrides): continuous flow without print running heads,
+// drop folio, or odd-page break.
+const screen = {
+  page: { margins: { top: mm(14), bottom: mm(16) } },
+  headings: { levels: [{ level: 1, breakBefore: { enabled: false } }] },
+  header: { elements: [] },
+  footer: { elements: [] },
+};
+
 const config = {
   locale: t({ en: 'en-us', es: 'es' }),
   // The accounts are set where Thoreau prints them, unnumbered and without a caption.
@@ -144,6 +153,7 @@ const config = {
     labelColor: col('accent'), note: { color: col('muted') } },
   header,
   footer,
+  htmlViewer: { overrides: screen },
 };
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────

@@ -5,7 +5,7 @@ plain: "Una lettura scolastica sulla storia della stampa. I termini chiave sono 
 description: "Un libro di letture di storia composto con Postext e tre stili di evidenziazione: termini in verde, date in ambra, nomi in blu e una legenda nell’apertura."
 question: "Come evidenzio un testo di studio con colori che abbiano ciascuno un significato: termini, date e nomi?"
 aliases: ["evidenziazione", "evidenziatore", "codice colore", "legenda dei colori", "parole chiave", "testo di studio", "libro di letture", "manuale di storia", "glossario", "segno", "stampa", "Gutenberg"]
-pageNotes: { "1": "La pagina di apertura: in alto un dipinto di una bottega tipografica verso il 1460; sotto, l’occhiello, il titolo e un sommario in corsivo; poi un riquadro colorato sotto un filetto rosso che spiega i tre colori con un campione verde, uno ambra e uno blu, e le prime righe della lettura.", "2": "Una pagina pari della lettura: date come 1455 e 1462 su fasce ambra, nomi come Johann Fust, Subiaco o William Caxton su fasce azzurre e termini come movable type o colophon su fasce verdi, in un testo giustificato.", "4": "L’ultima pagina: il glossario, ogni voce aperta dal suo termine in neretto su una fascia verde, le righe successive rientrate, poi il colophon in piccolo corpo grigio." }
+pageNotes: { "1": "La pagina di apertura: in alto un dipinto di una bottega tipografica verso il 1460; sotto, l’occhiello, il titolo e un sommario in corsivo; poi un riquadro colorato sotto un filetto rosso che spiega i tre colori con un campione verde, uno ambra e uno blu, e le prime righe della lettura.", "2": "Una pagina pari della lettura: date come 1455 e 1462 su fasce ambra, nomi come Johann Fust, Subiaco o William Caxton su fasce azzurre e termini come movable type o colophon su fasce verdi, in un testo giustificato.", "4": "L’ultima pagina: le cinque domande di ripasso, il glossario con ogni voce aperta dal suo termine in neretto su una fascia verde e le righe successive rientrate, poi il colophon in piccolo corpo grigio." }
 ---
 
 ## Che cosa comporrai
@@ -34,7 +34,7 @@ Il titolo di primo livello stampa un design. Il dipinto è ancorato alla pagina,
 
 <Excerpt region="running-heads" />
 
-La pagina pari porta il titolo della collana e la dispari quello della lettura, filtrati con `parity` e tenuti fuori dall’apertura da `pages: 'body'` ([elementi di testo](/it/docs/configuration-headers-footers#elementi-di-testo)). L’apertura porta il numero di pagina al piede.
+La pagina pari porta il titolo della collana e la dispari quello della lettura, filtrati con `parity` e tenuti fuori dall’apertura da `pages: 'body'` ([elementi di testo](/it/docs/configuration-headers-footers#elementi-di-testo)). L’apertura porta il numero di pagina al piede, mentre `htmlViewer.overrides` rimuove testatine e numeri di stampa e adatta il dipinto alla colonna nella lettura continua su schermo.
 
 ## Varianti
 

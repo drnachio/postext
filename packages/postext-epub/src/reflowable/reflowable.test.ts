@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { initMathEngine } from 'postext';
-import type { Resource, VDTBlock, VDTDocument, VDTLine, VDTLineSegment } from 'postext';
+import type { PostextConfig, Resource, VDTBlock, VDTDocument, VDTLine, VDTLineSegment } from 'postext';
 import { PNG, baseConfig, layOut, layOutBook, pt } from './__tests__/vdt.js';
 import { checkXml } from './__tests__/xml.js';
 import { buildReflowablePublication } from './index.js';
@@ -316,6 +316,19 @@ describe('buildReflowablePublication', () => {
     expect(all).toMatch(/<aside epub:type="footnote" role="doc-footnote" id="fn-n" class="pt-footnote"><p>.*The <em>note<\/em> itself\. <a href="#fnref-n" role="doc-backlink"/);
     // The note left the flow: its text is read once, in the notes.
     expect(all.match(/itself/g)).toHaveLength(1);
+  });
+
+  it('drops QR print-height spacer lines from link-note footnotes (#2268)', async () => {
+    const md = 'See [the catalogue](https://www.metmuseum.org/art/collection/search/436616) for details.';
+    const cfg: PostextConfig = {
+      ...baseConfig,
+      links: { print: 'notes', show: 'both', urlDisplay: 'short', qr: { size: { value: 16, unit: 'mm' } } },
+    };
+    const { pub, files, all } = await render([layOut(md, cfg)]);
+    expectSound(pub, files);
+    const aside = all.match(/<aside epub:type="footnote"[^>]*>[\s\S]*?<\/aside>/)?.[0] ?? '';
+    expect(aside).toContain('metmuseum.org/art/collection/search/436616');
+    expect(aside).not.toContain('<br/>');
   });
 
   it('sets formulas as labelled SVG, each with ids of its own', async () => {
@@ -913,7 +926,7 @@ describe('reflowable rendition: text wrap (#627)', () => {
     expect(all).toMatch(/<aside class="pt-callout[^"]* pt-wrap pt-wrap-left" style="width:35%;margin-right:[\d.]+%">/);
     const css = pub.items.find((i) => i.href === 'styles/book.css')!.data as string;
     expect(css).toContain('.pt-wrap-right {');
-    expect(css).toMatch(/h1, h2, h3, h4, h5, h6, [^{]*\{[^}]*clear: both/);
+    expect(css).toMatch(/h1, h2, h3, h4, h5, h6, [^{]*\.pt-table[^{]*\{[^}]*clear: both/);
   });
 
   it('floats to the sheet\'s side in a right-to-left book', async () => {

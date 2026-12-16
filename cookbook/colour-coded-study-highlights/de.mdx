@@ -5,7 +5,7 @@ plain: "Ein Lesetext für die Schule über die Geschichte des Buchdrucks. Fachbe
 description: "Ein Geschichtslesebuch, in Postext gesetzt mit drei Hervorhebungsstilen: Begriffe grün, Daten bernsteinfarben, Namen blau, dazu eine Farblegende."
 question: "Wie hebe ich einen Lerntext in Farben hervor, die jeweils etwas bedeuten: Begriffe, Daten und Namen?"
 aliases: ["Hervorhebung", "Textmarker", "Leuchtstift", "Farbcode", "Farblegende", "Schlüsselwörter", "Lerntext", "Lesebuch", "Geschichtsbuch", "Glossar", "Markierung", "Buchdruck", "Gutenberg"]
-pageNotes: { "1": "Die Auftaktseite: oben ein Gemälde einer Druckwerkstatt um 1460, darunter Dachzeile, Titel und ein kursiver Vorspann, dann ein getönter Kasten unter einer roten Linie, der die drei Farben mit je einem grünen, bernsteinfarbenen und blauen Muster erklärt, und die ersten Zeilen des Lesetexts.", "2": "Eine linke Seite des Lesetexts: Jahreszahlen wie 1455 und 1462 auf bernsteinfarbenen Bändern, Namen wie Johann Fust, Subiaco oder William Caxton auf hellblauen Bändern und Begriffe wie movable type oder colophon auf grünen Bändern, in Blocksatz.", "4": "Die letzte Seite: das Glossar, jeder Eintrag beginnt mit seinem Begriff fett auf einem grünen Band, die Folgezeilen eingezogen, dann das Kolophon in kleiner grauer Schrift." }
+pageNotes: { "1": "Die Auftaktseite: oben ein Gemälde einer Druckwerkstatt um 1460, darunter Dachzeile, Titel und ein kursiver Vorspann, dann ein getönter Kasten unter einer roten Linie, der die drei Farben mit je einem grünen, bernsteinfarbenen und blauen Muster erklärt, und die ersten Zeilen des Lesetexts.", "2": "Eine linke Seite des Lesetexts: Jahreszahlen wie 1455 und 1462 auf bernsteinfarbenen Bändern, Namen wie Johann Fust, Subiaco oder William Caxton auf hellblauen Bändern und Begriffe wie movable type oder colophon auf grünen Bändern, in Blocksatz.", "4": "Die letzte Seite: die fünf Verständnisfragen, das Glossar, in dem jeder Eintrag mit seinem Begriff fett auf einem grünen Band beginnt und die Folgezeilen eingezogen sind, dann das Kolophon in kleiner grauer Schrift." }
 ---
 
 ## Was Sie setzen
@@ -34,7 +34,7 @@ Die Überschrift erster Ebene druckt ein Design. Das Gemälde ist an der Seite v
 
 <Excerpt region="running-heads" />
 
-Die linke Seite trägt den Titel der Reihe, die rechte den des Lesetexts, beide gefiltert mit `parity` und durch `pages: 'body'` vom Auftakt ferngehalten ([Textelemente](/de/docs/configuration-headers-footers#textelemente)). Der Auftakt trägt seine Seitenzahl am Fuß.
+Die linke Seite trägt den Titel der Reihe, die rechte den des Lesetexts, beide gefiltert mit `parity` und durch `pages: 'body'` vom Auftakt ferngehalten ([Textelemente](/de/docs/configuration-headers-footers#textelemente)). Der Auftakt trägt seine Seitenzahl am Fuß, während `htmlViewer.overrides` für das fortlaufende Lesen am Bildschirm die Druckkolumnentitel und Seitenzahlen ausblendet und das Gemälde in die Spalte einpasst.
 
 ## Varianten
 

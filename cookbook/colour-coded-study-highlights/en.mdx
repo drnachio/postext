@@ -5,7 +5,7 @@ plain: "A school reading on the history of printing. Key terms are marked in gre
 description: "A history study reader set in Postext with three highlight styles: terms in green, dates in amber, names in blue, a key on the opener and a glossary."
 question: "How do I highlight a study text in colours that each mean something: terms, dates and names?"
 aliases: ["highlight", "highlighter", "marker pen", "colour code", "colour key", "key words", "study text", "reader", "history textbook", "glossary", "mark", "resaltado", "printing press", "Gutenberg"]
-pageNotes: { "1": "The opening page: a painting of a printing workshop around 1460 across the top, the kicker UNIT 4 · READING 2, the title How Printing Spread Across Europe and an italic standfirst, then a tinted box under a red rule that explains the three colours with a green, an amber and a blue sample, and the first lines of the reading.", "2": "A verso of the reading: dates such as 1455 and 1462 on amber bands, names such as Johann Fust, Subiaco and William Caxton on pale blue bands, and terms such as movable type and colophon on green bands, inside justified text.", "4": "The last page: the glossary, each entry opening with its term in bold on a green band, the turnovers hung, and the colophon in small grey type." }
+pageNotes: { "1": "The opening page: a painting of a printing workshop around 1460 across the top, the kicker UNIT 4 · READING 2, the title How Printing Spread Across Europe and an italic standfirst, then a tinted box under a red rule that explains the three colours with a green, an amber and a blue sample, and the first lines of the reading.", "2": "A verso of the reading: dates such as 1455 and 1462 on amber bands, names such as Johann Fust, Subiaco and William Caxton on pale blue bands, and terms such as movable type and colophon on green bands, inside justified text.", "4": "The last page: the five review questions, the glossary with each entry opening on its bold term over a green band and hung turnovers, and the colophon in small grey type." }
 ---
 
 ## What you'll build
@@ -34,7 +34,7 @@ The first-level heading prints a design. The painting is anchored to the page, s
 
 <Excerpt region="running-heads" />
 
-The verso carries the title of the series and the recto the title of the reading, both filtered by `parity` and kept off the opener by `pages: 'body'` ([text elements](/en/docs/configuration-headers-footers#text-elements)). The opener carries its folio at the foot.
+The verso carries the title of the series and the recto the title of the reading, both filtered by `parity` and kept off the opener by `pages: 'body'` ([text elements](/en/docs/configuration-headers-footers#text-elements)). The opener carries its folio at the foot, while `htmlViewer.overrides` drops the print heads and folios and fits the opening picture to the column for continuous screen reading.
 
 ## Variations
 

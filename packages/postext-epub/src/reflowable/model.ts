@@ -58,6 +58,10 @@ export interface Format {
   /** The character style (`:span[…]{style="id"}`) the run is set in: its id, written
    *  as the class `pt-cs-<id>` the stylesheet styles. */
   charStyle?: string;
+  /** The highlight mark (`:mark[…]{style="id"}`, #2273) the run carries: its
+   *  style id (`''` for the first style) and mark number so adjacent marks
+   *  stay separate `<mark>` elements. */
+  mark?: { style: string; id: number };
   /** The words of a glossary use (#1988), `VDTLineSegment.gloss`: an
    *  abbreviation's short form, written as `<abbr title>`, or a term's
    *  defining use or an entry's headword, as `<dfn>`. */

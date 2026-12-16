@@ -20,12 +20,13 @@
       "page-role-filters",
       "mirrored-margins",
       "paragraph-styles",
+      "screen-overrides",
       "widows-orphans-runts"
     ]
   },
   "answers": ["Q213"],
   "gotchas": [],
-  "engine": { "postext": "1.65.0" },
+  "engine": { "postext": "1.138.3" },
   "kit": ["core", "fonts", "viewer", "images"],
   "sample": { "locales": ["en", "es"] },
   "capture": { "hero": 1, "card": "page" },
@@ -65,5 +66,5 @@
   },
   "license": { "code": "MIT", "content": "CC-BY-4.0" },
   "created": "2026-10-31",
-  "updated": "2026-10-31"
+  "updated": "2026-12-16"
 }

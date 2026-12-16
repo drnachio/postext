@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "museum-guide-qr-link-notes",
-  "sourceHash": "584cd8592f8787489be2755c5e5d1c29d257ac531babefa1464ac804f455dce9",
+  "sourceHash": "b17207db7538187c913bd014bbd7f01fadd1c2fe0ee75c37d8d82ffd1fb177a6",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.138.3",
+    "postextPdf": "1.138.3",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:59.621Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-16T05:32:19.461Z",
   "variants": {
     "en": {
-      "hash8": "ed7eba1f",
-      "vdtHash": "cb77a9d64fccefa2fd9fac185b8ee4f301f332b9",
+      "hash8": "969c7518",
+      "vdtHash": "8a18a303fd6f31d2c694199cae14e38fc59f60a5",
       "timings": {
-        "importMs": 1051,
-        "fontsMs": 225,
-        "buildMs": 78,
-        "totalMs": 2502,
+        "importMs": 577,
+        "fontsMs": 73,
+        "buildMs": 81,
+        "totalMs": 1421,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Newsreader"
         ],
         "pages": 7,
-        "ownLines": 177
+        "ownLines": 172
       },
       "pages": [
         {
@@ -50,7 +50,7 @@
           "h": 1500,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 90134,
+          "bytes": 88156,
           "alt": "Opening page 1: The Dutch Rooms."
         },
         {
@@ -61,7 +61,7 @@
           "h": 1500,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 129974,
+          "bytes": 133062,
           "alt": "Page 2: HOW TO READ THE CODES."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1500,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 97138,
+          "bytes": 101168,
           "alt": "Opening page 3: Young Man and Woman in an Inn. Oil on canvas, 105.4 × 79.4 cm. Bequest of Benjamin Altman, 1913 (14.40.602)."
         },
         {
@@ -83,7 +83,7 @@
           "h": 1500,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 99716,
+          "bytes": 104406,
           "alt": "Opening page 4: Merry Company on a Terrace. Oil on canvas, 141 × 131.4 cm. Fletcher Fund, 1958 (58.89)."
         },
         {
@@ -94,7 +94,7 @@
           "h": 1500,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 88322,
+          "bytes": 95246,
           "alt": "Opening page 5: Aristotle with a Bust of Homer. Oil on canvas, 143.5 × 136.5 cm. Purchase, special contributions and funds given or bequeathed by friends of the Museum, 1961 (61.198)."
         },
         {
@@ -105,7 +105,7 @@
           "h": 1500,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 93408,
+          "bytes": 95550,
           "alt": "Opening page 6: Young Woman with a Water Pitcher. Oil on canvas, 45.7 × 40.6 cm. Marquand Collection, gift of Henry G. Marquand, 1889 (89.15.21)."
         },
         {
@@ -116,7 +116,7 @@
           "h": 1500,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 95074,
+          "bytes": 103308,
           "alt": "Opening page 7: Wheat Fields. Oil on canvas, 100 × 130.2 cm. Bequest of Benjamin Altman, 1913 (14.40.623)."
         }
       ],
@@ -152,18 +152,18 @@
       },
       "pdf": {
         "file": "museum-guide-qr-link-notes.pdf",
-        "bytes": 1235326,
+        "bytes": 1237061,
         "pages": 7
       },
       "sandbox": {
         "file": "museum-guide-qr-link-notes.postext",
-        "bytes": 1142257,
+        "bytes": 1142956,
         "folio": "3bc9ca7d",
         "chapters": [
           {
             "pages": 7,
-            "hash": "db5feac7167da867",
-            "lines": "50338ff959f920ab"
+            "hash": "5d372fbcc87edb50",
+            "lines": "1b2f352b9d5ae69d"
           }
         ]
       },
@@ -177,6 +177,9 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
+          "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -217,6 +220,7 @@
           "footnotes.spaceBetween",
           "header",
           "header.elements",
+          "header.elements[].align",
           "header.elements[].color",
           "header.elements[].content",
           "header.elements[].fontFamily",
@@ -225,10 +229,14 @@
           "header.elements[].id",
           "header.elements[].kind",
           "header.elements[].letterSpacing",
-          "header.elements[].pages",
           "header.elements[].parity",
           "header.elements[].placement",
           "header.elements[].textTransform",
+          "headingStyles",
+          "headingStyles[].header",
+          "headingStyles[].header.elements",
+          "headingStyles[].id",
+          "headingStyles[].sectionEnd",
           "headings",
           "headings.color",
           "headings.fontFamily",
@@ -247,6 +255,12 @@
           "headings.levels[].marginTop",
           "headings.levels[].span",
           "headings.levels[].textTransform",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.links",
           "layout",
           "layout.layoutType",
           "links",
@@ -258,6 +272,9 @@
           "links.qr.size",
           "links.repeat",
           "links.show",
+          "links.style",
+          "links.style.color",
+          "links.style.underline",
           "links.urlDisplay",
           "locale",
           "orderedLists",
@@ -302,7 +319,9 @@
           "footer",
           "footnotes",
           "header",
+          "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "links",
           "locale",
@@ -311,8 +330,8 @@
           "paragraphStyles",
           "resourceTypes"
         ],
-        "configLeaves": 257,
-        "designElements": 11,
+        "configLeaves": 321,
+        "designElements": 15,
         "directives": [
           "::resource",
           ":::paragraphs"
@@ -360,26 +379,28 @@
         "features": [
           "footnotes",
           "heading-attributes",
+          "heading-styles",
           "inline-embeds",
           "opener-band",
           "opener-design",
-          "page-role-filters",
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
           "print-links",
           "resource-types",
-          "resources"
+          "resources",
+          "screen-overrides",
+          "section-running-heads"
         ],
         "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 1,
+        "iterationCount": 2,
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.93
+          "worst": 1.72
         },
         "raggedLines": {
           "count": 0
@@ -388,7 +409,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.60, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "vdt",
@@ -409,13 +430,13 @@
       }
     },
     "es": {
-      "hash8": "a0a8d1d9",
-      "vdtHash": "dfea247165dfa982629b260ed862ebaa931afade",
+      "hash8": "2e7b2388",
+      "vdtHash": "356513a18ffc283a470475a649c7b9cf79a8d368",
       "timings": {
-        "importMs": 767,
-        "fontsMs": 72,
-        "buildMs": 99,
-        "totalMs": 2101,
+        "importMs": 583,
+        "fontsMs": 81,
+        "buildMs": 72,
+        "totalMs": 1421,
         "builds": 1
       },
       "specimen": {
@@ -437,7 +458,7 @@
           "Newsreader"
         ],
         "pages": 7,
-        "ownLines": 177
+        "ownLines": 172
       },
       "pages": [
         {
@@ -448,7 +469,7 @@
           "h": 1500,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 93108,
+          "bytes": 91462,
           "alt": "Página de apertura 1: Las salas holandesas."
         },
         {
@@ -459,7 +480,7 @@
           "h": 1500,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 128668,
+          "bytes": 131684,
           "alt": "Página 2: CÓMO LEER LOS CÓDIGOS."
         },
         {
@@ -470,7 +491,7 @@
           "h": 1500,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 99680,
+          "bytes": 88220,
           "alt": "Página de apertura 3: Joven pareja en una posada. Óleo sobre lienzo, 105,4 × 79,4 cm. Legado de Benjamin Altman, 1913 (14.40.602)."
         },
         {
@@ -481,7 +502,7 @@
           "h": 1500,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 107376,
+          "bytes": 110654,
           "alt": "Página de apertura 4: Alegre compañía en una terraza. Óleo sobre lienzo, 141 × 131,4 cm. Fletcher Fund, 1958 (58.89)."
         },
         {
@@ -492,7 +513,7 @@
           "h": 1500,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 93148,
+          "bytes": 97576,
           "alt": "Página de apertura 5: Aristóteles con un busto de Homero. Óleo sobre lienzo, 143,5 × 136,5 cm. Compra con aportaciones y fondos donados o legados por amigos del Museo, 1961 (61.198)."
         },
         {
@@ -503,7 +524,7 @@
           "h": 1500,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 91078,
+          "bytes": 94508,
           "alt": "Página de apertura 6: Joven con una jarra de agua. Óleo sobre lienzo, 45,7 × 40,6 cm. Colección Marquand, donación de Henry G. Marquand, 1889 (89.15.21)."
         },
         {
@@ -514,7 +535,7 @@
           "h": 1500,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 99162,
+          "bytes": 99764,
           "alt": "Página de apertura 7: Campos de trigo. Óleo sobre lienzo, 100 × 130,2 cm. Legado de Benjamin Altman, 1913 (14.40.623)."
         }
       ],
@@ -550,18 +571,18 @@
       },
       "pdf": {
         "file": "museum-guide-qr-link-notes.pdf",
-        "bytes": 1239901,
+        "bytes": 1240612,
         "pages": 7
       },
       "sandbox": {
         "file": "museum-guide-qr-link-notes.postext",
-        "bytes": 1142415,
+        "bytes": 1143155,
         "folio": "3bc9ca7d",
         "chapters": [
           {
             "pages": 7,
-            "hash": "1dcca8340416b176",
-            "lines": "85f3cd973555f047"
+            "hash": "636457835cbf07e3",
+            "lines": "453b09437d365ab3"
           }
         ]
       },
@@ -575,6 +596,9 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
+          "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -615,6 +639,7 @@
           "footnotes.spaceBetween",
           "header",
           "header.elements",
+          "header.elements[].align",
           "header.elements[].color",
           "header.elements[].content",
           "header.elements[].fontFamily",
@@ -623,10 +648,14 @@
           "header.elements[].id",
           "header.elements[].kind",
           "header.elements[].letterSpacing",
-          "header.elements[].pages",
           "header.elements[].parity",
           "header.elements[].placement",
           "header.elements[].textTransform",
+          "headingStyles",
+          "headingStyles[].header",
+          "headingStyles[].header.elements",
+          "headingStyles[].id",
+          "headingStyles[].sectionEnd",
           "headings",
           "headings.color",
           "headings.fontFamily",
@@ -645,6 +674,12 @@
           "headings.levels[].marginTop",
           "headings.levels[].span",
           "headings.levels[].textTransform",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.links",
           "layout",
           "layout.layoutType",
           "links",
@@ -656,6 +691,9 @@
           "links.qr.size",
           "links.repeat",
           "links.show",
+          "links.style",
+          "links.style.color",
+          "links.style.underline",
           "links.urlDisplay",
           "locale",
           "orderedLists",
@@ -700,7 +738,9 @@
           "footer",
           "footnotes",
           "header",
+          "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "links",
           "locale",
@@ -709,8 +749,8 @@
           "paragraphStyles",
           "resourceTypes"
         ],
-        "configLeaves": 257,
-        "designElements": 11,
+        "configLeaves": 321,
+        "designElements": 15,
         "directives": [
           "::resource",
           ":::paragraphs"
@@ -758,16 +798,18 @@
         "features": [
           "footnotes",
           "heading-attributes",
+          "heading-styles",
           "inline-embeds",
           "opener-band",
           "opener-design",
-          "page-role-filters",
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
           "print-links",
           "resource-types",
-          "resources"
+          "resources",
+          "screen-overrides",
+          "section-running-heads"
         ],
         "suggestedLevel": 3
       },
@@ -777,7 +819,7 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.66
+          "worst": 1.8
         },
         "raggedLines": {
           "count": 0
@@ -786,7 +828,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
+            "detail": "Chrome 159.0.8154.60, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "vdt",

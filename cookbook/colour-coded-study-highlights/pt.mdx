@@ -5,7 +5,7 @@ plain: "Uma leitura escolar sobre a história da imprensa. Os termos-chave são 
 description: "Um livro de leituras de história composto no Postext com três estilos de destaque: termos em verde, datas em âmbar, nomes em azul e uma legenda na abertura."
 question: "Como destaco um texto de estudo com cores que signifiquem algo cada uma: termos, datas e nomes?"
 aliases: ["destaque", "marca-texto", "código de cores", "legenda de cores", "palavras-chave", "texto de estudo", "livro de leituras", "livro de história", "glossário", "marca", "imprensa", "Gutenberg"]
-pageNotes: { "1": "A página de abertura: no alto, uma pintura de uma oficina tipográfica por volta de 1460; abaixo, o chapéu, o título e um linha-fina em itálico; depois, um quadro tingido sob um fio vermelho que explica as três cores com uma amostra verde, uma âmbar e uma azul, e as primeiras linhas da leitura.", "2": "Uma página par da leitura: datas como 1455 e 1462 sobre faixas âmbar, nomes como Johann Fust, Subiaco ou William Caxton sobre faixas azul-claras e termos como movable type ou colophon sobre faixas verdes, em texto justificado.", "4": "A última página: o glossário, cada verbete aberto pelo seu termo em negrito sobre uma faixa verde, as linhas seguintes recuadas, e o colofão em letra cinza pequena." }
+pageNotes: { "1": "A página de abertura: no alto, uma pintura de uma oficina tipográfica por volta de 1460; abaixo, o chapéu, o título e um linha-fina em itálico; depois, um quadro tingido sob um fio vermelho que explica as três cores com uma amostra verde, uma âmbar e uma azul, e as primeiras linhas da leitura.", "2": "Uma página par da leitura: datas como 1455 e 1462 sobre faixas âmbar, nomes como Johann Fust, Subiaco ou William Caxton sobre faixas azul-claras e termos como movable type ou colophon sobre faixas verdes, em texto justificado.", "4": "A última página: as cinco perguntas de revisão, o glossário com cada verbete aberto pelo seu termo em negrito sobre uma faixa verde e as linhas seguintes recuadas, e o colofão em letra cinza pequena." }
 ---
 
 ## O que você vai compor
@@ -34,7 +34,7 @@ O título de primeiro nível imprime um design. A pintura é ancorada à página
 
 <Excerpt region="running-heads" />
 
-A página par leva o título da coleção e a ímpar o da leitura, ambos filtrados por `parity` e mantidos fora da abertura por `pages: 'body'` ([elementos de texto](/pt/docs/configuration-headers-footers#elementos-de-texto)). A abertura leva o fólio ao pé.
+A página par leva o título da coleção e a ímpar o da leitura, ambos filtrados por `parity` e mantidos fora da abertura por `pages: 'body'` ([elementos de texto](/pt/docs/configuration-headers-footers#elementos-de-texto)). A abertura leva o fólio ao pé, enquanto `htmlViewer.overrides` remove cabeços e fólios de impressão e ajusta a pintura à coluna na leitura contínua em tela.
 
 ## Variações
 

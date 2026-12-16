@@ -1,5 +1,5 @@
 === house
-Tablas,	$	8,03	½	casi todas de chabolas.
+Tablas,	$	8,03	½	casi todas de chabola.
 Tablillas de desecho para tejado y paredes,		4,00
 Listones,		1,25
 Dos ventanas de segunda mano con cristal,		2,43

@@ -15,7 +15,7 @@ Um guia de bolso das salas holandesas do Metropolitan Museum of Art: cinco quadr
 
 ### 1 · Escreva links, imprima notas
 
-O código é [a resposta curta](#a-resposta-curta) acima. O Markdown mantém links comuns, `[A ficha do catálogo](https://www.metmuseum.org/…/436616)`, e `links.print: 'notes'` transforma cada um numa nota numerada com o endereço e o código ([links na edição impressa](/pt/docs/configuration-notes-references#links-na-edição-impressa)). As notas são notas de rodapé: `numbering: 'document'` as conta ao longo do passeio, então o leitor encontra de 1 a 7, e `repeat: 'first'` deixa a última parada citar o Hals pela nota 3 em vez de imprimir o mesmo código duas vezes. No PDF o código é desenhado em vetores e é ele mesmo um link.
+O código é [a resposta curta](#a-resposta-curta) acima. O Markdown mantém links comuns, `[A ficha do catálogo](https://www.metmuseum.org/…/436616)`, e `links.print: 'notes'` transforma cada um numa nota numerada com o endereço e o código ([links na edição impressa](/pt/docs/configuration-notes-references#links-na-edição-impressa)). As notas são notas de rodapé: `numbering: 'document'` as conta ao longo do passeio, então o leitor encontra de 1 a 7, e `repeat: 'first'` deixa a última parada citar o Hals pela nota 3 em vez de imprimir o mesmo código duas vezes. `links.style` pinta em azul de Delft sublinhado os links clicáveis em HTML e EPUB mantendo a tinta limpa no papel, e `htmlViewer.overrides` dispensa as notas QR na leitura contínua em tela. No PDF o código é desenhado em vetores e é ele mesmo um link.
 
 <PageShot page={3} crop="0,0.74,1,0.2" caption="O pé da parada 1: a nota 3, a ficha do quadro como endereço curto ao lado de um código de 16 mm." />
 
@@ -35,7 +35,7 @@ Cada parada é um título de segundo nível cujo `breakBefore` abre uma página,
 
 <Excerpt region="heads" />
 
-`{firstMark.h2}` imprime o título da parada que começa na página: a página ímpar nomeia o quadro, a par, o guia. Nenhum cabeçalho chega à capa, uma página com papel de abertura.
+`{firstMark.h2}` imprime o título da parada que começa na página: a página ímpar nomeia o quadro, a par, o guia. A capa usa um estilo de título (`coverStyle`) com `sectionEnd: 'heading'` e cabeçalho vazio, assim só a página 1 fica livre enquanto as páginas 2 a 7 levam cabeçalhos e fólios.
 
 ## Variações
 

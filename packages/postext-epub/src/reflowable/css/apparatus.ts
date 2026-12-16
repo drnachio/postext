@@ -3,7 +3,7 @@
 // (#1276: split out of css.ts).
 import { rule, ALIGN, dotsRule } from './helpers.js';
 import { round, idOf } from '../inline.js';
-import type { ResolvedConfig, Dimension, ColorValue, ResolvedBodyTextConfig } from 'postext';
+import type { ResolvedConfig, Dimension, ColorValue, ResolvedBodyTextConfig, ResolvedMarkStyleConfig } from 'postext';
 import type { StylesheetOptions, CssRule } from './types.js';
 
 /** What createApparatusRules takes from bookStylesheet. */
@@ -178,12 +178,56 @@ export function createApparatusRules(deps: ApparatusRulesDeps) {
       ic.italic && 'font-style: italic',
     ]));
   }
+  // Highlight marks (`:mark[…]{style="id"}`, #2273): `<mark class="pt-mk pt-mk-<id>">`.
+  // `mark.pt-mk` takes the first configured style as fallback (for bare `:mark[…]`
+  // or unknown ids) and resets the UA yellow default; each style overrides it cleanly.
+  const hexAlpha = (hex: string, pct: number): string => {
+    if (pct >= 100) return hex;
+    const raw = hex.trim().replace(/^#/, '');
+    const full = raw.length === 3 ? raw.split('').map((c) => c + c).join('') : raw;
+    if (!/^[0-9a-f]{6}$/i.test(full)) return hex;
+    return `rgba(${parseInt(full.slice(0, 2), 16)}, ${parseInt(full.slice(2, 4), 16)}, ${parseInt(full.slice(4, 6), 16)}, ${round(pct / 100)})`;
+  };
+  const markDecls = (m: ResolvedMarkStyleConfig): (string | false | undefined)[] => {
+    const padX = round(Math.max(0, px(m.paddingX, bodyPx)) / bodyPx);
+    const padT = round(Math.max(0, px(m.paddingTop ?? m.paddingY, bodyPx)) / bodyPx);
+    const padB = round(Math.max(0, px(m.paddingBottom ?? m.paddingY, bodyPx)) / bodyPx);
+    const rad = round(Math.max(0, px(m.borderRadius, bodyPx)) / bodyPx);
+    const brk = m.decorationBreak === 'clone' ? 'clone' : 'slice';
+    const ln = m.line;
+    return [
+      m.backgroundEnabled ? `background-color: ${hexAlpha(m.background.hex, m.opacity)}` : 'background-color: transparent',
+      m.color ? color(m.color) : 'color: inherit',
+      `border-radius: ${rad > 0 ? `${rad}em` : '0'}`,
+      padT === padB ? `padding: ${padT}em ${padX}em` : `padding: ${padT}em ${padX}em ${padB}em`,
+      `-webkit-box-decoration-break: ${brk}`,
+      `box-decoration-break: ${brk}`,
+      ln ? `text-decoration-line: ${ln.position === 'through' ? 'line-through' : 'underline'}` : 'text-decoration: none',
+      ln && `text-decoration-style: ${ln.style}`,
+      ln?.color && color(ln.color, 'text-decoration-color'),
+      ln?.thickness && `text-decoration-thickness: ${round(px(ln.thickness, bodyPx) / bodyPx)}em`,
+    ];
+  };
+  const markStyles = config.markStyles ?? [];
+  if (markStyles.length > 0) {
+    out.push(rule('mark.pt-mk', markDecls(markStyles[0]!)));
+    if (markStyles.every((m) => Boolean(m.color))) {
+      out.push(rule('mark.pt-mk strong, mark.pt-mk b, mark.pt-mk em, mark.pt-mk i', ['color: inherit']));
+    }
+    for (const m of markStyles) {
+      const cls = idOf('pt-mk-', m.id);
+      out.push(rule(`mark.${cls}`, markDecls(m)));
+      if (m.color) {
+        out.push(rule(`mark.${cls} strong, mark.${cls} b, mark.${cls} em, mark.${cls} i`, ['color: inherit']));
+      }
+    }
+  }
   // Character styles (`:span[…]{style="id"}`, #1488): the face, size,
   // weight, slant, colour and tracking of the run (its capitals are in
   // its text, set by the engine in the book's language). Every value was
   // checked when the configuration was resolved (a hex colour, a length,
-  // a weight in steps of 100) and the family is quoted. The highlight style a character style names is a mark, which
-  // the reflowable book does not draw, as it draws no `:mark[…]`.
+  // a weight in steps of 100) and the family is quoted. A highlight style
+  // named by a character style rides on `seg.mark` and renders via `<mark>`.
   for (const s of config.characterStyles ?? []) {
     const sPx = s.fontSize ? px(s.fontSize) : bodyPx;
     out.push(rule(`.${idOf('pt-cs-', s.id)}`, [

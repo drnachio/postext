@@ -18,7 +18,7 @@ Los tres instrumentos de este cuaderno se hicieron con casi cuatro siglos y mile
 
 ## El instrumento del sultán
 
-El más antiguo de los tres se hizo en Yemen en 1291. Lo firmó ʿUmar ibn Yūsuf, un príncipe de la casa rasúlida que gobernó el país como sultán entre 1295 y 1296. Escribió también sobre astronomía y sobre cómo debían construirse los astrolabios, y su propio instrumento muestra que conocía el oficio: el latón está fundido y martillado, calado y cincelado, y tiene incrustaciones de plata. Cuatro láminas de 12,7 cm caben en una caja de 15,6 cm de ancho.
+El más antiguo de los tres se hizo en Yemen en 1291. Lo firmó ʿUmar ibn Yūsuf, un príncipe de la casa rasúlida que gobernó el país como sultán entre 1295 y 1296. Escribió también tratados sobre astronomía y sobre la construcción de astrolabios, y su propio instrumento demuestra que dominaba el oficio: latón fundido y martillado, calado, cincelado e incrustado en plata. Cuatro láminas de 12,7 cm caben en una caja de 15,6 cm de ancho.
 
 :::callout{type="note" title="La hora por una estrella"}
 Sostén el astrolabio por la anilla y apunta con la alidada a una estrella brillante; lee su altura en la escala del dorso. En el anverso, gira la red hasta que el puntero de esa estrella quede sobre el círculo de la misma altura. Una regla trazada desde el centro por el lugar del Sol en el anillo señala entonces la hora en el borde.
@@ -28,17 +28,17 @@ Sostén el astrolabio por la anilla y apunta con la alidada a una estrella brill
 
 ::resource{id="mashhad"}
 
-El segundo instrumento viene del Irán safávida. Lo terminó en 1654-1655, probablemente en Mashhad, Muhammad Zaman, activo entre 1643 y 1689, cuyo sobrenombre, al-Asturlabi, quiere decir «el astrolabista». Su red es un enrejado de hojas y volutas, y los punteros de las estrellas parecen brotar de una planta trepadora. El trono, la pieza que sostiene la anilla, se alza sobre el borde en un arco apuntado. Un instrumento así servía a diario a su dueño, para las horas de la oración y la dirección de La Meca, y además mostraba el gusto de un mecenas en el estante de una biblioteca.
+El segundo instrumento viene del Irán safávida. Lo terminó en 1654-1655, probablemente en Mashhad, Muhammad Zaman, activo entre 1643 y 1689, cuyo sobrenombre, *al-Asturlabi*, quiere decir «el astrolabista». Su red es un enrejado de hojas y volutas, y los punteros de las estrellas parecen brotar de una planta trepadora. El trono, la pieza que sostiene la anilla, se alza sobre el borde en un arco apuntado. Un instrumento así servía a diario a su dueño, para las horas de la oración y la dirección de La Meca, y además mostraba el gusto de un mecenas en el estante de una biblioteca.
 
 ## Tres instrumentos, uno junto a otro
 
-El tercero se hizo en Europa en 1462 y se atribuye al astrónomo Regiomontano, Johannes Müller (1436-1476). Es el más pequeño de los tres y el más sobrio, y los nombres de sus estrellas están en latín, muchos de ellos nombres árabes con grafía latina.
+El tercero se hizo en Europa en 1462 y se atribuye al astrónomo Regiomontano, Johannes Müller (1436-1476). Es el más pequeño y sobrio de los tres —13,5 cm de alto y 283 gramos de peso—, y los nombres de sus estrellas aparecen en latín, muchos de ellos tomados del árabe en grafía latina.
 
 ::resource{id="regiomontanus"}
 
 Regiomontano trabajó en Viena, en Italia y en Núremberg, y escribió sobre las tablas y los instrumentos de la astronomía. Un astrolabio de su tiempo se leía igual que sus modelos árabes, con la misma red, las mismas láminas y la misma alidada en el dorso.
 
-Puestos uno junto a otro, los instrumentos responden a las mismas preguntas con las mismas piezas móviles. Lo que cambia es la escritura del latón y el ornamento que rodea las estrellas. Quien sabe leer uno puede leer los otros dos.
+Puestos uno junto a otro, los tres instrumentos responden a las mismas preguntas con las mismas piezas móviles. Lo que cambia es la escritura del latón y el ornamento que rodea las estrellas. Quien sabe leer uno puede leer los otros dos.
 
 ::resource{id="three"}
 

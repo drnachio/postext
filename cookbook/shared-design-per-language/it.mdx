@@ -54,4 +54,4 @@ I dati della tabella sono contenuto e cambiano con l’edizione: cifre arabo-ind
 ## Errori frequenti
 
 - Le lettere arabe sono legate: un’etichetta spaziata nelle impostazioni generali deve perdere il suo `letterSpacing` in quelle arabe, altrimenti il motore dà l’avviso `joiningScriptLetterSpacing`. Con esso va `textTransform: 'none'`: l’arabo non ha maiuscole.
-- Le righe di un’edizione araba sono più alte e le sue pagine si spezzano altrove. Ogni edizione è stata adattata a parte: il riquadro arabo galleggia al piede della pagina (`placement="bottom"`) e le frasi di chiusura scorrono accanto all’ultima fotografia.
+- Le righe di un’edizione araba sono più alte e le sue pagine si spezzano altrove. Ogni edizione è stata adattata a parte: l’impostazione araba fa galleggiare il riquadro al piede della pagina (`placement: 'bottom'`) mentre `htmlViewer.overrides` lo riporta nel flusso (`placement: 'here'`) sullo schermo, e le frasi di chiusura scorrono accanto all’ultima fotografia.

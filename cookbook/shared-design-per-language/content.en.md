@@ -18,7 +18,7 @@ The three instruments in this booklet were made almost four centuries and thousa
 
 ## The sultan’s instrument
 
-The oldest of the three was made in Yemen in 1291 by ʿUmar ibn Yūsuf, a prince of the Rasulid house who ruled the country as sultan from 1295 to 1296. He was also an author on astronomy and wrote on how astrolabes should be built, and his own instrument shows that he knew the craft: the brass is cast and hammered, pierced and chased, and inlaid with silver. Four plates, each 12.7 cm across, fit inside a case 15.6 cm wide.
+The oldest of the three was made in Yemen in 1291 by ʿUmar ibn Yūsuf, a prince of the Rasulid house who ruled the country as sultan from 1295 to 1296. He also wrote on astronomy and on how astrolabes should be built, and his own instrument proves his command of the craft: cast and hammered brass, pierced, chased, and inlaid with silver. Four plates, each 12.7 cm across, fit inside a case 15.6 cm wide.
 
 :::callout{type="note" title="Telling the time by a star"}
 Hold the astrolabe by its ring and sight a bright star through the alidade; read its altitude on the scale of the back. On the front, turn the rete until that star’s pointer lies on the circle of the same altitude. A rule laid from the centre across the Sun’s place on the ring then points to the hour on the rim.
@@ -28,11 +28,11 @@ Hold the astrolabe by its ring and sight a bright star through the alidade; read
 
 ::resource{id="mashhad"}
 
-The second instrument comes from Safavid Iran. Muhammad Zaman, who was active from 1643 to 1689 and whose name al-Asturlabi means the astrolabe maker, finished it in 1654–55, probably in Mashhad. Its rete is a lattice of leaves and scrolls, so that the star pointers seem to grow from a climbing plant. The throne, the piece that carries the ring, rises above the rim in a pointed arch. An instrument like this served its owner every day, for the hours of prayer and the direction of Mecca, and it also showed a patron’s taste on the shelf of a library.
+The second instrument comes from Safavid Iran. Muhammad Zaman, who was active from 1643 to 1689 and whose byname *al-Asturlabi* means ‘the astrolabe maker’, finished it in 1654–55, probably in Mashhad. Its rete is a lattice of leaves and scrolls, so that the star pointers seem to grow from a climbing plant. The throne, the piece that carries the ring, rises above the rim in a pointed arch. An instrument like this served its owner every day, for the hours of prayer and the direction of Mecca, and it also showed a patron’s taste on the shelf of a library.
 
 ## Three instruments side by side
 
-The third was made in Europe in 1462 and is attributed to the astronomer Regiomontanus, Johannes Müller (1436–1476). It is the smallest of the three, 13.5 cm high and 283 grams in weight, and the plainest, and its star names are in Latin, many of them Arabic names in a Latin spelling.
+The third was made in Europe in 1462 and is attributed to the astronomer Regiomontanus, Johannes Müller (1436–1476). Smallest and plainest of the three—13.5 cm high and 283 grams in weight—it carries its star names in Latin, many of them Arabic names rendered in Latin script.
 
 ::resource{id="regiomontanus"}
 

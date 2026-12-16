@@ -56,4 +56,4 @@ pageNotes: {"1": "英文版封面：一件1291年镶银黄铜星盘的照片铺�
 ## 常见问题
 
 - 阿拉伯字母彼此相连，所以通用设置里加了字距的标签，在阿拉伯文覆盖里必须去掉`letterSpacing`，否则引擎会发出`joiningScriptLetterSpacing`警告。同时设`textTransform: 'none'`：阿拉伯文没有大写。
-- 阿拉伯文版的行更高，分页位置也不同。每一版都单独调整过：阿拉伯文的方框浮到页脚（`placement="bottom"`），结尾几句排在最后一张照片旁边。
+- 阿拉伯文版的行更高，分页位置也不同。每一版都单独调整过：阿拉伯文覆盖把方框浮到页脚（`placement: 'bottom'`），而`htmlViewer.overrides`在连续屏幕阅读中将其放回正文流（`placement: 'here'`），结尾几句排在最后一张照片旁边。

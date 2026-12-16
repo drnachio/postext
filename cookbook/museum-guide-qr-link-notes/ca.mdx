@@ -15,7 +15,7 @@ Una guia de butxaca de les sales holandeses del Metropolitan Museum of Art: cinc
 
 ### 1 · Escriu enllaços, imprimeix notes
 
-El codi és [la resposta curta](#la-resposta-curta) de dalt. El Markdown conserva enllaços normals, `[La fitxa del catàleg](https://www.metmuseum.org/…/436616)`, i `links.print: 'notes'` converteix cadascun en una nota numerada amb l'adreça i el codi ([enllaços en paper](/ca/docs/configuration-notes-references#enllaços-en-paper)). Les notes són notes al peu: `numbering: 'document'` les compta al llarg del passeig, de manera que el lector troba de l'1 al 7, i `repeat: 'first'` deixa que l'última parada citi el Hals per la nota 3 en lloc d'imprimir dues vegades el mateix codi. Al PDF el codi es dibuixa en vectors i és ell mateix un enllaç.
+El codi és [la resposta curta](#la-resposta-curta) de dalt. El Markdown conserva enllaços normals, `[La fitxa del catàleg](https://www.metmuseum.org/…/436616)`, i `links.print: 'notes'` converteix cadascun en una nota numerada amb l'adreça i el codi ([enllaços en paper](/ca/docs/configuration-notes-references#enllaços-en-paper)). Les notes són notes al peu: `numbering: 'document'` les compta al llarg del passeig, de manera que el lector troba de l'1 al 7, i `repeat: 'first'` deixa que l'última parada citi el Hals per la nota 3 en lloc d'imprimir dues vegades el mateix codi. `links.style` pinta els enllaços clicables en blau de Delft subratllat en HTML i EPUB mantenint la tinta neta en paper, i `htmlViewer.overrides` desactiva les notes QR al peu en la lectura contínua a pantalla. Al PDF el codi es dibuixa en vectors i és ell mateix un enllaç.
 
 <PageShot page={3} crop="0,0.74,1,0.2" caption="El peu de la parada 1: la nota 3, la fitxa del quadre com a adreça curta al costat d'un codi de 16 mm." />
 
@@ -35,7 +35,7 @@ Cada parada és un títol de segon nivell amb un `breakBefore` que obre pàgina,
 
 <Excerpt region="heads" />
 
-`{firstMark.h2}` imprimeix el títol de la parada que comença a la pàgina, així que la pàgina senar anomena el quadre i la parella, la guia. Cap capçalera no arriba a la coberta, una pàgina que fa d'obertura.
+`{firstMark.h2}` imprimeix el títol de la parada que comença a la pàgina, així que la pàgina senar anomena el quadre i la parella, la guia. La coberta fa servir un estil de títol (`coverStyle`) amb `sectionEnd: 'heading'` i capçalera buida, de manera que només la pàgina 1 queda lliure mentre les pàgines 2 a 7 porten capçaleres i folis.
 
 ## Variants
 

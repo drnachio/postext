@@ -30,6 +30,7 @@
       "mirrored-margins",
       "paragraph-styles",
       "color-palette",
+      "screen-overrides",
       "pdf-export",
       "pdf-fonts"
     ]
@@ -40,8 +41,8 @@
   ],
   "gotchas": [],
   "engine": {
-    "postext": "1.65.0",
-    "postextPdf": "1.65.0"
+    "postext": "1.138.3",
+    "postextPdf": "1.138.3"
   },
   "kit": [
     "core",
@@ -62,9 +63,9 @@
     "focus": {
       "page": 1,
       "x": 0.12,
-      "y": 0.551,
+      "y": 0.549,
       "w": 0.78,
-      "h": 0.192
+      "h": 0.195
     },
     "expect": {
       "pages": [
@@ -131,7 +132,7 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-10-31",
-  "updated": "2026-10-31",
+  "updated": "2026-12-16",
   "downloads": {
     "pdf": true
   },

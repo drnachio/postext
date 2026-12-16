@@ -15,7 +15,7 @@ Ein Taschenführer durch die holländischen Säle des Metropolitan Museum of Art
 
 ### 1 · Links schreiben, Anmerkungen drucken
 
-Der Code steht oben in [der kurzen Antwort](#die-kurze-antwort). Das Markdown behält gewöhnliche Links, `[Der Katalogeintrag](https://www.metmuseum.org/…/436616)`, und `links.print: 'notes'` macht aus jedem eine nummerierte Anmerkung mit Adresse und Code ([Links im Druck](/de/docs/configuration-notes-references#links-im-druck)). Die Anmerkungen sind Fußnoten: `numbering: 'document'` zählt sie über den ganzen Rundgang, der Leser trifft also auf 1 bis 7, und `repeat: 'first'` lässt die letzte Station den Hals mit seiner Anmerkung 3 zitieren, statt denselben Code zweimal zu drucken. Im PDF ist der Code als Vektorgrafik gezeichnet und selbst ein Link.
+Der Code steht oben in [der kurzen Antwort](#die-kurze-antwort). Das Markdown behält gewöhnliche Links, `[Der Katalogeintrag](https://www.metmuseum.org/…/436616)`, und `links.print: 'notes'` macht aus jedem eine nummerierte Anmerkung mit Adresse und Code ([Links im Druck](/de/docs/configuration-notes-references#links-im-druck)). Die Anmerkungen sind Fußnoten: `numbering: 'document'` zählt sie über den ganzen Rundgang, der Leser trifft also auf 1 bis 7, und `repeat: 'first'` lässt die letzte Station den Hals mit seiner Anmerkung 3 zitieren, statt denselben Code zweimal zu drucken. `links.style` färbt klickbare Links in HTML und EPUB delfterblau mit Unterstreichung, während der Druck im Grundton bleibt, und `htmlViewer.overrides` schaltet die QR-Fußnoten für die fortlaufende Bildschirmlektüre ab. Im PDF ist der Code als Vektorgrafik gezeichnet und selbst ein Link.
 
 <PageShot page={3} crop="0,0.74,1,0.2" caption="Der Fuß von Station 1: Anmerkung 3, der Katalogeintrag des Gemäldes als Kurzadresse neben einem 16 mm großen Code." />
 
@@ -35,7 +35,7 @@ Jede Station ist eine Überschrift zweiter Ebene, deren `breakBefore` eine neue 
 
 <Excerpt region="heads" />
 
-`{firstMark.h2}` druckt den Titel der Station, die auf der Seite beginnt: Die rechte Seite nennt das Gemälde, die linke den Führer. Kein Kolumnentitel erreicht den Umschlag, eine Seite in der Rolle eines Auftakts.
+`{firstMark.h2}` druckt den Titel der Station, die auf der Seite beginnt: Die rechte Seite nennt das Gemälde, die linke den Führer. Der Umschlag nutzt einen eigenen Überschriftenstil (`coverStyle`) mit `sectionEnd: 'heading'` und leerer Kopfzeile, sodass nur Seite 1 frei bleibt, während die Seiten 2 bis 7 Kolumnentitel und Seitenzahlen tragen.
 
 ## Varianten
 
