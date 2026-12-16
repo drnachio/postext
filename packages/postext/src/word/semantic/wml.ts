@@ -3,7 +3,7 @@
 // children in the schema's order (CT_PPr, CT_RPr, CT_SectPr), since Word
 // refuses a file whose property elements are out of order.
 
-import type { ColorValue, Dimension, PaintFill } from '../../types.js';
+import type { Dimension, PaintFill } from '../../types.js';
 import { isGradientFill } from '../../design/gradient.js';
 import { dimensionToPx } from '../../units.js';
 import { escapeAttr, escapeXml } from '../xml.js';

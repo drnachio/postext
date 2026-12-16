@@ -167,6 +167,11 @@ export interface VDTLine {
    *  after one): the hyphen is part of the text and of the line's source
    *  range, and the break added nothing. Absent otherwise. */
   hardHyphen?: boolean;
+  /** Set on a {@link hyphenated} line whose trailing discretionary hyphen was
+   *  forced by an explicit `{breaks="..."}` pin (#2285): the PDF backend paints
+   *  it under an `/ActualText` omitting the hyphen so copy/search keeps the
+   *  broken word whole. Absent otherwise. */
+  givenBreakHyphen?: boolean;
   /** The line opens with the hyphen of the compound the line before broke
    *  at, repeated (`bodyText.repeatHyphen`, "vencer-" | "-se"): its `text`
    *  and first segment start with a `-` that is not in the source there,

@@ -320,7 +320,7 @@ export async function buildFixedPublication(docs: EpubSource, options: RenderToE
         `<link rel="stylesheet" type="text/css" href="../${STYLESHEET_HREF}"/>\n` +
         (styles.length ? `<style>${escapeXml(styles.join('\n'))}</style>\n` : ''),
       bodyAttrs: ` style="width:${geo.width}px;height:${geo.height}px;${bg}"`,
-      body: `<div class="pt-page" id="${escapeAttr(plan.ids[0]!)}"${pageIdentityAttrs} dir="${pageDir(doc)}" style="${pageStyle}">${body}${exerciseData}</div>${magnify}`,
+      body: `<div class="pt-page" id="${escapeAttr(plan.ids[0]!)}" dir="${pageDir(doc)}" style="${pageStyle}"${pageIdentityAttrs}>${body}${exerciseData}</div>${magnify}`,
     }), `../${VIDEO_SCRIPT_HREF}`), `../${EXERCISE_SCRIPT_HREF}`);
     if (xhtml.includes(`${VIDEO_SCRIPT_HREF}"`)) scripted = true;
     if (exerciseData) exercisesScripted = true;

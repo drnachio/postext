@@ -198,6 +198,18 @@ function computeOutlineEntries(
     const part = parts.byStart.get(i);
     if (b.type !== 'heading' && b.indexMarks) out.push(...indexMarkEntries(b));
     if (b.type !== 'heading' && b.anchorMarks) out.push(...anchorEntries(b));
+    if (b.composedPage?.id) {
+      out.push({
+        kind: 'anchor',
+        level: 0,
+        title: '',
+        number: '',
+        numbered: false,
+        listed: false,
+        anchorId: b.composedPage.id,
+        anchorSource: b.sourceStart,
+      });
+    }
     if (part) {
       out.push({
         kind: 'part',

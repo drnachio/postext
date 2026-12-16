@@ -191,7 +191,7 @@ export function renderSegments(
       i = group.end - 1;
       continue;
     }
-    parts.push(paintText(seg, x, seg.refResourceId !== undefined && !refLinks(refKey(seg), targets)));
+    parts.push(paintText(seg, x, seg.refResourceId !== undefined && !refLinks(refKey(seg), targets), i === addedHyphenAt));
     x += seg.width;
   }
   parts.push(links.end());

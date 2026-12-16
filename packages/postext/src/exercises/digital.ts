@@ -114,6 +114,8 @@ export function stripExerciseKeys(data: ExerciseData): ExerciseData {
         style: rec.style,
         slots: rec.slots.map((slot) => {
           const { accept: _accept, correct: _correct, ...rest } = slot;
+          void _accept;
+          void _correct;
           return rest;
         }),
         key: '',

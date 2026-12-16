@@ -10,7 +10,7 @@ import { renderComicHtml } from './htmlComic.js';
 import { pageComics, comicBlockOnSheet } from '../comics/transform.js';
 import { comicFramePaintOrder, composedFrameBlockIds, composedSheetClip, composedSheetClipOnSheet, decorationUnder, decorationOver, composedPaintOrder, composedReadingOrder, frameMatrix, frameClips, frameContentRect } from '../composed/paint.js';
 import type { ExerciseData } from '../exercises/digital.js';
-import type { ExerciseRecord, OverlayRect } from '../exercises/record.js';
+import type { OverlayRect } from '../exercises/record.js';
 import { renderDesignSlot, renderDesignTextBlock } from './design.js';
 import { inkFilterDefs, imageUrl, inkFilterDecl } from './images.js';
 import { renderBullet, dropCapHtml, renderLine } from './lines.js';

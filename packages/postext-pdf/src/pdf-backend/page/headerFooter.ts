@@ -66,8 +66,6 @@ import {
   gradientShadingOps,
   maskGradientStateOp,
   graphicsStateOp,
-  applyMatrix,
-  opt,
   type TextOutline,
 } from '../primitives.js';
 

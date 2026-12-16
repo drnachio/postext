@@ -155,15 +155,46 @@ describe('keyless digital exercises (#2292)', () => {
 
   it('runtime omits Check/Show solution, emits change events, exposes getAnswers and applies external feedback', () => {
     // Minimal DOM mock for attachExercises in Node.
+    interface MockEl {
+      nodeType: number;
+      localName: string;
+      style: Record<string, unknown> & { setProperty: (k: string, v: string) => void };
+      children: MockEl[];
+      parentNode: MockEl | null;
+      ownerDocument?: unknown;
+      hidden: boolean;
+      textContent: string;
+      value: string;
+      readOnly: boolean;
+      disabled: boolean;
+      classList: {
+        add: (c: string) => unknown;
+        remove: (c: string) => unknown;
+        contains: (c: string) => boolean;
+        toggle: (c: string, on?: boolean) => unknown;
+      };
+      setAttribute: (k: string, v: string) => void;
+      getAttribute: (k: string) => string | null;
+      removeAttribute: (k: string) => void;
+      appendChild: (c: MockEl) => MockEl;
+      removeChild: (c: MockEl) => MockEl;
+      readonly firstChild: MockEl | null;
+      addEventListener: (t: string, fn: (e: unknown) => void) => void;
+      removeEventListener: () => void;
+      dispatchEvent: (e: unknown) => boolean;
+      querySelector: (sel: string) => MockEl | null;
+      querySelectorAll: (sel: string) => MockEl[];
+      closest: () => null;
+    }
     const listeners = new Map<string, Array<(e: unknown) => void>>();
-    const makeEl = (tag: string, cls = '') => {
+    const makeEl = (tag: string, cls = ''): MockEl => {
       const attrs = new Map<string, string>();
       const classes = new Set(cls.split(/\s+/).filter(Boolean));
-      const children: any[] = [];
+      const children: MockEl[] = [];
       const style: Record<string, unknown> & { setProperty: (k: string, v: string) => void } = {
         setProperty(k: string, v: string) { this[k] = v; },
       };
-      const el: any = {
+      const el: MockEl = {
         nodeType: 1,
         localName: tag,
         style,
@@ -186,8 +217,8 @@ describe('keyless digital exercises (#2292)', () => {
         },
         getAttribute: (k: string) => attrs.get(k) ?? null,
         removeAttribute: (k: string) => attrs.delete(k),
-        appendChild: (c: any) => { c.parentNode = el; children.push(c); return c; },
-        removeChild: (c: any) => { const i = children.indexOf(c); if (i >= 0) children.splice(i, 1); c.parentNode = null; return c; },
+        appendChild: (c: MockEl) => { c.parentNode = el; children.push(c); return c; },
+        removeChild: (c: MockEl) => { const i = children.indexOf(c); if (i >= 0) children.splice(i, 1); c.parentNode = null; return c; },
         get firstChild() { return children[0] ?? null; },
         addEventListener: (t: string, fn: (e: unknown) => void) => {
           const list = listeners.get(t) ?? [];
@@ -199,10 +230,10 @@ describe('keyless digital exercises (#2292)', () => {
           for (const fn of listeners.get((e as { type?: string }).type ?? '') ?? []) fn(e);
           return true;
         },
-        querySelector: (sel: string): any => el.querySelectorAll(sel)[0] ?? null,
-        querySelectorAll: (sel: string): any[] => {
-          const out: any[] = [];
-          const walk = (node: any) => {
+        querySelector: (sel: string): MockEl | null => el.querySelectorAll(sel)[0] ?? null,
+        querySelectorAll: (sel: string): MockEl[] => {
+          const out: MockEl[] = [];
+          const walk = (node: MockEl) => {
             for (const ch of node.children) {
               if (
                 (sel === 'input' && ch.localName === 'input')
@@ -223,7 +254,7 @@ describe('keyless digital exercises (#2292)', () => {
       return el;
     };
 
-    const doc: any = {
+    const doc = {
       nodeType: 9,
       head: makeEl('head'),
       createElement: (tag: string) => makeEl(tag),
@@ -250,16 +281,16 @@ describe('keyless digital exercises (#2292)', () => {
     data.exercises[0]!.id = 1;
 
     const events: ExerciseResult[] = [];
-    const handle = attachExercises(root, { data, persist: false, onResult: (r) => events.push(r) });
+    const handle = attachExercises(root as unknown as ParentNode, { data, persist: false, onResult: (r) => events.push(r) });
 
     // No Check or Show solution buttons; Try again is present.
-    const buttons = outer.querySelectorAll('button').map((b: any) => b.textContent);
+    const buttons = outer.querySelectorAll('button').map((b) => b.textContent);
     expect(buttons).toEqual(['Try again']);
     expect(events[0]!.event).toBe('open');
     expect(events[0]!.keyless).toBe(true);
 
     // Simulate learner typing an answer.
-    const input = slotEl.querySelector('input');
+    const input = slotEl.querySelector('input')!;
     input.value = 'water';
     for (const fn of listeners.get('input') ?? []) fn({});
 

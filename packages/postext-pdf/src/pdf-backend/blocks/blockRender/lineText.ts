@@ -148,7 +148,7 @@ function renderLineText(
   const baseActual = capLead
     ? capLead.prefix + line.text.slice(capLead.rest)
     : line.repeatedHyphen && line.text.startsWith('-') ? line.text.slice(1) : undefined;
-  const stripsEndHyphen = line.hyphenated === true && line.hardHyphen !== true && /[-\u2010]$/.test(line.text);
+  const stripsEndHyphen = line.givenBreakHyphen === true && line.hardHyphen !== true && /[-\u2010]$/.test(line.text);
   const actualText = stripsEndHyphen
     ? (baseActual ?? line.text).slice(0, -1)
     : baseActual;
@@ -200,7 +200,7 @@ export function repeatedHyphenSegment(line: VDTLine, segments: readonly VDTLineS
  *  that segment with an `/ActualText` omitting the trailing hyphen so search
  *  and copy keep the word whole across lines. */
 export function addedHyphenSegment(line: VDTLine, segments: readonly VDTLineSegment[]): number {
-  if (line.hyphenated !== true || line.hardHyphen === true) return -1;
+  if (line.givenBreakHyphen !== true || line.hardHyphen === true) return -1;
   for (let i = segments.length - 1; i >= 0; i--) {
     const seg = segments[i]!;
     if (seg.kind === 'space') continue;

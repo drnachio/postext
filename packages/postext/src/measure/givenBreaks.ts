@@ -295,6 +295,7 @@ export function measureGivenBreaks(
           line.text += '-';
           line.bbox = { ...line.bbox, width: line.bbox.width + hyphenW };
           line.hyphenated = true;
+          line.givenBreakHyphen = true;
         }
       }
     }
