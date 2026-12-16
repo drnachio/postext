@@ -4,26 +4,56 @@ main#pages {
   height: max(560px, calc(100vh - 44px)); gap: 0; padding: 0; justify-items: stretch;
 }
 #viewer { min-height: 0; }
-#viewer .postext-viewer { --pv-background: #0e1014; --pv-focus: #e0a43a; }
-#panel { min-height: 0; overflow: auto; background: #15181d; border-left: 1px solid #23262d;
-  font: 14px/1.45 system-ui, sans-serif; color: #c9ccd3; }
-#panel h2 { margin: 0; padding: 16px 18px 10px; font: 600 13px/1.3 system-ui, sans-serif;
-  letter-spacing: .08em; text-transform: uppercase; color: #f4f1ea; }
+#viewer .postext-viewer {
+  --pv-background: #0e1014;
+  --pv-page-background: #f8f6f0;
+  --pv-page-shadow: 0 2px 6px rgb(0 0 0 / .45), 0 18px 38px -14px rgb(0 0 0 / .65);
+  --pv-focus: #e0a43a;
+}
+#panel {
+  min-height: 0; overflow: auto; background: #15181d; border-left: 1px solid #262a33;
+  font: 14px/1.45 system-ui, sans-serif; color: #d3d6dd;
+}
+.panel-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+  padding: 16px 16px 12px; margin-bottom: 12px; border-bottom: 1px solid #232730;
+}
+#panel h2 {
+  margin: 0; font: 600 12.5px/1.3 system-ui, sans-serif;
+  letter-spacing: .09em; text-transform: uppercase; color: #f4f1ea;
+}
+#summary { font-size: 12px; color: #9aa0ad; font-variant-numeric: tabular-nums; }
 #notes { list-style: none; margin: 0; padding: 0 12px 24px; display: grid; gap: 10px; }
-#notes button { display: grid; grid-template-columns: 2em 1fr auto; gap: 2px 8px; width: 100%;
-  min-height: 44px; padding: 10px 12px; text-align: left; font: inherit; color: inherit;
-  background: #1c2027; border: 1px solid #2c313a; border-left: 4px solid var(--c);
-  border-radius: 6px; cursor: pointer; }
-#notes button:disabled { cursor: default; opacity: .8; }
+#notes button {
+  display: grid; grid-template-columns: 1.75em 1fr auto; align-items: baseline; gap: 4px 8px;
+  width: 100%; min-height: 44px; padding: 11px 12px; text-align: left; font: inherit;
+  color: inherit; background: #1c2027; border: 1px solid #2c313a; border-left: 4px solid var(--c);
+  border-radius: 6px; cursor: pointer;
+  transition: background-color .12s, border-color .12s;
+}
+#notes button:hover:not(:disabled) {
+  background: #212630; border-color: #3c4351; border-left-color: var(--c);
+}
+#notes li.active button {
+  background: #232833; border-color: var(--c);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 35%, transparent);
+}
+#notes button:disabled { cursor: default; background: #181b21; border-color: #252932; }
 #notes button:focus-visible { outline: 2px solid #e0a43a; outline-offset: 2px; }
-#notes li { --c: #6c7079; }
-#notes .exact { --c: #3fb070; }
-#notes .moved { --c: #e0913a; }
-#notes .ambiguous { --c: #a77de8; }
-#notes b { grid-row: span 3; color: var(--c); font-size: 16px; }
-#notes .status { grid-column: 3; grid-row: 1; font-size: 12px; font-weight: 600; color: var(--c);
-  text-transform: uppercase; letter-spacing: .06em; }
-#notes q { grid-column: 2; grid-row: 1; color: #f4f1ea; font-style: italic; }
-#notes .body { grid-column: 2 / 4; }
-#notes small { grid-column: 2 / 4; color: #8a909b; font-variant-numeric: tabular-nums; }
-#notes .orphaned q { text-decoration: line-through; color: #9aa0aa; }
+#notes li { --c: #98a0ae; }
+#notes .exact { --c: #43b876; }
+#notes .moved { --c: #e59a42; }
+#notes .ambiguous { --c: #b18cf0; }
+#notes b { grid-row: span 3; color: var(--c); font-size: 15.5px; font-variant-numeric: tabular-nums; }
+#notes .status {
+  grid-column: 3; grid-row: 1; padding: 2px 7px; border-radius: 999px;
+  font-size: 11px; font-weight: 600; line-height: 1.35; color: var(--c);
+  background: color-mix(in srgb, var(--c) 14%, transparent);
+  text-transform: uppercase; letter-spacing: .06em; white-space: nowrap;
+}
+#notes q { grid-column: 2; grid-row: 1; color: #f4f1ea; font-style: italic; quotes: '“' '”'; }
+:lang(es) #notes q { quotes: '«' '»'; }
+#notes .body { grid-column: 2 / 4; color: #d3d6dd; }
+#notes small { grid-column: 2 / 4; color: #949ba8; font-size: 12px; font-variant-numeric: tabular-nums; }
+#notes .orphaned q { text-decoration: line-through; color: #a3aab6; }
+#notes .orphaned .body { color: #b7bdc8; }

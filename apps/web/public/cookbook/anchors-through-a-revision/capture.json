@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "anchors-through-a-revision",
-  "sourceHash": "62ce7181c358ed8d6b21ed25ff8ce62edabcd44ef9ac9bf77df9f73696ca4157",
+  "sourceHash": "c2fee8ffa9e1df1e20a10cad3dd94a45581748f3d17c9ccd66e1b372ab2cc950",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.139.2",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:37.335Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-16T22:41:44.299Z",
   "variants": {
     "en": {
-      "hash8": "2cf5f8c0",
-      "vdtHash": "1b5aec32ae713d691c8a1554d276e3f7955783e2",
+      "hash8": "1a2b61df",
+      "vdtHash": "10bcad03f8978a60c130d1dd0eabce64ceb2445c",
       "timings": {
-        "importMs": 5454,
+        "importMs": 486,
         "fontsMs": 0,
-        "buildMs": 45,
-        "totalMs": 7013,
+        "buildMs": 47,
+        "totalMs": 1239,
         "builds": 1
       },
       "specimen": {
@@ -29,15 +29,15 @@
         "mirror": true,
         "body": {
           "family": "Newsreader",
-          "sizePt": 10,
-          "leadingPt": 13.6
+          "sizePt": 9.6,
+          "leadingPt": 13.1
         },
         "families": [
           "Archivo",
           "Newsreader"
         ],
         "pages": 2,
-        "ownLines": 148
+        "ownLines": 177
       },
       "pages": [
         {
@@ -48,7 +48,7 @@
           "h": 1481,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 125454,
+          "bytes": 118990,
           "alt": "Opening page 1: Wenlow Edge and the Hollins."
         },
         {
@@ -59,7 +59,7 @@
           "h": 1481,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 48694,
+          "bytes": 96342,
           "alt": "Page 2: Shorter and longer."
         }
       ],
@@ -86,7 +86,7 @@
           "thumb": "s01.s.webp",
           "w": 1600,
           "h": 1201,
-          "bytes": 132654
+          "bytes": 131952
         }
       ],
       "og": {
@@ -98,7 +98,6 @@
         "apis": [
           "buildDocumentWithFonts",
           "createViewer",
-          "renderPageToCanvas",
           "resolveAnchor",
           "setAnnotations",
           "textAnchor"
@@ -131,6 +130,7 @@
           "header.elements",
           "header.elements[].color",
           "header.elements[].content",
+          "header.elements[].direction",
           "header.elements[].fontFamily",
           "header.elements[].fontSize",
           "header.elements[].fontWeight",
@@ -141,12 +141,13 @@
           "header.elements[].parity",
           "header.elements[].placement",
           "header.elements[].textTransform",
+          "header.elements[].thickness",
           "headings",
           "headings.color",
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
-          "headings.levels[].color",
+          "headings.levels[].advancedDesign",
           "headings.levels[].fontSize",
           "headings.levels[].letterSpacing",
           "headings.levels[].level",
@@ -157,6 +158,7 @@
           "layout.layoutType",
           "locale",
           "page",
+          "page.backgroundColor",
           "page.dpi",
           "page.height",
           "page.margins",
@@ -178,8 +180,8 @@
           "locale",
           "page"
         ],
-        "configLeaves": 114,
-        "designElements": 4,
+        "configLeaves": 163,
+        "designElements": 8,
         "directives": [],
         "inline": [],
         "resources": {
@@ -211,6 +213,8 @@
         ],
         "features": [
           "annotation-marks",
+          "opener-design",
+          "page-background",
           "page-role-filters",
           "page-viewer",
           "text-anchors"
@@ -223,38 +227,22 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.72
+          "worst": 1.77
         },
         "raggedLines": {
           "count": 0
         },
-        "findings": [
-          {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 2.9 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          }
-        ]
+        "findings": []
       }
     },
     "es": {
-      "hash8": "ab6ca738",
-      "vdtHash": "7a681545b29f5a0e9df499dc59adfbb988cccea8",
+      "hash8": "97d8c5a5",
+      "vdtHash": "ada8e8205c2b69362c014f1b1f2f8cde225403d8",
       "timings": {
-        "importMs": 5291,
+        "importMs": 494,
         "fontsMs": 0,
-        "buildMs": 45,
-        "totalMs": 6996,
+        "buildMs": 47,
+        "totalMs": 1258,
         "builds": 1
       },
       "specimen": {
@@ -267,15 +255,15 @@
         "mirror": true,
         "body": {
           "family": "Newsreader",
-          "sizePt": 10,
-          "leadingPt": 13.6
+          "sizePt": 9.6,
+          "leadingPt": 13.1
         },
         "families": [
           "Archivo",
           "Newsreader"
         ],
         "pages": 2,
-        "ownLines": 148
+        "ownLines": 177
       },
       "pages": [
         {
@@ -286,7 +274,7 @@
           "h": 1481,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 124088,
+          "bytes": 123794,
           "alt": "Página de apertura 1: El cordal de Wenlow y el acebal."
         },
         {
@@ -297,7 +285,7 @@
           "h": 1481,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 55366,
+          "bytes": 96906,
           "alt": "Página 2: Más corto y más largo."
         }
       ],
@@ -324,7 +312,7 @@
           "thumb": "s01.s.webp",
           "w": 1600,
           "h": 1201,
-          "bytes": 131402
+          "bytes": 135222
         }
       ],
       "og": {
@@ -336,7 +324,6 @@
         "apis": [
           "buildDocumentWithFonts",
           "createViewer",
-          "renderPageToCanvas",
           "resolveAnchor",
           "setAnnotations",
           "textAnchor"
@@ -369,6 +356,7 @@
           "header.elements",
           "header.elements[].color",
           "header.elements[].content",
+          "header.elements[].direction",
           "header.elements[].fontFamily",
           "header.elements[].fontSize",
           "header.elements[].fontWeight",
@@ -379,12 +367,13 @@
           "header.elements[].parity",
           "header.elements[].placement",
           "header.elements[].textTransform",
+          "header.elements[].thickness",
           "headings",
           "headings.color",
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
-          "headings.levels[].color",
+          "headings.levels[].advancedDesign",
           "headings.levels[].fontSize",
           "headings.levels[].letterSpacing",
           "headings.levels[].level",
@@ -395,6 +384,7 @@
           "layout.layoutType",
           "locale",
           "page",
+          "page.backgroundColor",
           "page.dpi",
           "page.height",
           "page.margins",
@@ -416,8 +406,8 @@
           "locale",
           "page"
         ],
-        "configLeaves": 114,
-        "designElements": 4,
+        "configLeaves": 163,
+        "designElements": 8,
         "directives": [],
         "inline": [],
         "resources": {
@@ -449,6 +439,8 @@
         ],
         "features": [
           "annotation-marks",
+          "opener-design",
+          "page-background",
           "page-role-filters",
           "page-viewer",
           "text-anchors"
@@ -461,28 +453,12 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.82
+          "worst": 1.58
         },
         "raggedLines": {
           "count": 0
         },
-        "findings": [
-          {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 3.1 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          }
-        ]
+        "findings": []
       }
     }
   }

@@ -1,13 +1,13 @@
 // ═══ Postext Cookbook · Nº 217 · Anchors through a revision ═══════════════════════════
 // https://postext.dev/en/cookbook/anchors-through-a-revision
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: none
-// Fonts: Newsreader, Archivo (SIL OFL 1.1) · Needs postext ≥ 1.103.0
+// Fonts: Newsreader, Archivo (SIL OFL 1.1) · Needs postext ≥ 1.139.2
 //
 // An editor left five notes on the first draft of a walking guide; the author then revised the
 // text. Each note was stored as an anchor (its words and some context), and each is looked for
 // in the new revision: found in place, moved, ambiguous between several places, or orphaned.
 // The notes that survive are drawn on the new pages, the others wait in the list for a person.
-import { buildDocumentWithFonts, renderPageToCanvas } from 'https://esm.sh/postext';
+import { buildDocumentWithFonts } from 'https://esm.sh/postext';
 import { textAnchor, resolveAnchor } from 'https://esm.sh/postext/annotate';
 import { createViewer } from 'https://esm.sh/postext-viewer';
 
@@ -17,9 +17,11 @@ const RECIPE = 'anchors-through-a-revision';
 // ─── 1 · Design ─────────────────────────────────────────────────────────────
 // #region palette: semantic colours, every one linked by id
 const palette = {
-  ink: '#202421', // text
-  accent: '#3d6b45', // moorland green: headings, folios
-  muted: '#6b7068', // running heads
+  ink: '#202421', // text: deep slate-green near-black
+  accent: '#3d6b45', // moorland green: opener title, rule, bold lead-ins, folios
+  muted: '#666b63', // running heads and kicker
+  rule: '#d8d3c7', // subtle hairline beneath running heads
+  paper: '#f8f6f0', // warm uncoated field-guide paper
 };
 const col = (id) => ({ hex: palette[id], model: 'hex', paletteId: id });
 const colorPalette = [
@@ -27,36 +29,51 @@ const colorPalette = [
   { id: 'main-color', name: 'accent (defaults)', value: { hex: palette.accent, model: 'hex' } },
 ];
 // #endregion
-const LEAD = 13.6; // pt of body leading
+const LEAD = 13.1; // pt of body leading
+
+const opener = { enabled: true, minHeight: mm(17), slot: { elements: [
+  { kind: 'text', id: 'kicker', content: '{title}', fontFamily: 'Archivo', fontSize: pt(7),
+    fontWeight: 500, letterSpacing: pt(1.2), textTransform: 'uppercase', color: col('muted'),
+    align: 'left', placement: { anchor: { to: 'container', edge: 'top-left' } } },
+  { kind: 'text', id: 'title', content: '{titleText}', fontFamily: 'Archivo', fontSize: pt(19),
+    lineHeight: 1.12, fontWeight: 600, color: col('accent'), align: 'left',
+    placement: { anchor: { to: '#kicker', edge: 'below' }, offset: { y: mm(1.5) } } },
+  { kind: 'rule', id: 'rule', direction: 'horizontal', thickness: pt(1.25), color: col('accent'),
+    placement: { anchor: { to: '#title', edge: 'below' }, offset: { y: mm(2.8) },
+      size: { width: mm(16) } } },
+] } };
 
 const head = (id, content, parity, edge, x, extra = {}) => ({ kind: 'text', id, content, parity,
   pages: 'body', fontFamily: 'Archivo', fontSize: pt(7), fontWeight: 500, letterSpacing: pt(0.8),
   textTransform: 'uppercase', color: col('muted'),
-  placement: { anchor: { to: 'page', edge }, offset: { x: mm(x), y: mm(10) } }, ...extra });
+  placement: { anchor: { to: 'page', edge }, offset: { x: mm(x), y: mm(8.5) } }, ...extra });
 const folio = { fontWeight: 600, color: col('accent') };
 
 const config = {
   locale: t({ en: 'en-gb', es: 'es' }),
   colorPalette,
   page: { sizePreset: 'custom', width: mm(135), height: mm(200), dpi: 150,
-    margins: { top: mm(19), bottom: mm(20), left: mm(17), right: mm(15), mirror: true } },
+    backgroundColor: col('paper'),
+    margins: { top: mm(16), bottom: mm(17), left: mm(16), right: mm(15), mirror: true } },
   layout: { layoutType: 'single' },
-  bodyText: { fontFamily: 'Newsreader', fontSize: pt(10), lineHeight: pt(LEAD),
-    color: col('ink'), boldColor: col('accent'), italicColor: col('ink'),
-    referenceColor: col('ink'), textAlign: 'justify', firstLineIndent: mm(4),
-    indentAfterHeading: false, hyphenation: { enabled: true }, optimalLineBreaking: true,
+  bodyText: { fontFamily: 'Newsreader', fontSize: pt(9.6), lineHeight: pt(LEAD), color: col('ink'),
+    boldColor: col('accent'), italicColor: col('ink'), referenceColor: col('ink'),
+    textAlign: 'justify', firstLineIndent: mm(4), indentAfterHeading: false,
+    hyphenation: { enabled: true }, optimalLineBreaking: true,
     avoidWidows: true, avoidOrphans: true, avoidRunts: true },
   headings: { fontFamily: 'Archivo', color: col('ink'), fontWeight: 600, levels: [
-    { level: 1, fontSize: pt(20), lineHeight: pt(24), color: col('accent'),
-      marginTop: mm(14), marginBottom: pt(LEAD) },
-    { level: 2, fontSize: pt(9), lineHeight: pt(LEAD), letterSpacing: pt(0.4),
-      marginTop: pt(LEAD), marginBottom: pt(0) },
+    { level: 1, fontSize: pt(19), marginBottom: pt(LEAD * 0.45), advancedDesign: opener },
+    { level: 2, fontSize: pt(8.8), lineHeight: pt(LEAD), letterSpacing: pt(0.4),
+      marginTop: pt(LEAD * 0.85), marginBottom: pt(0) },
   ] },
   header: { elements: [
     head('verso-folio', '{pageNumber}', 'even', 'top-left', 15, folio),
     head('verso-title', '{title}', 'even', 'top-left', 22),
     head('recto-chapter', '{chapterTitle}', 'odd', 'top-right', -22),
     head('recto-folio', '{pageNumber}', 'odd', 'top-right', -15, folio),
+    { kind: 'rule', id: 'head-rule', pages: 'body', direction: 'horizontal', thickness: pt(0.5),
+      color: col('rule'), placement: { anchor: { to: 'container', edge: 'top-left' },
+        offset: { y: mm(12.5) }, size: { width: 'fill' } } },
   ] },
   footer: { elements: [] },
 };
@@ -93,10 +110,7 @@ const NOTES = t({
 // #endregion
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
-const FONTS = {
-  Newsreader: ['400', '700'],
-  Archivo: ['500', '600'],
-};
+const FONTS = { Newsreader: ['400', '700'], Archivo: ['500', '600'] };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 const doc = await buildDocumentWithFonts({ markdown }, config, kitFonts(FONTS));
@@ -138,6 +152,8 @@ const detail = (note, at) => ({
   ambiguous: () => at.candidates.map((c) => c.start).join(' · '),
   orphaned: () => t({ en: 'the words are gone', es: 'las palabras ya no están' }),
 })[at.status]();
+const items = new Map();
+const activate = (id) => items.forEach((el, k) => el.classList.toggle('active', k === id));
 document.getElementById('notes').replaceChildren(...NOTES.map((note, i) => {
   const at = found[i];
   const li = document.createElement('li');
@@ -150,13 +166,27 @@ document.getElementById('notes').replaceChildren(...NOTES.map((note, i) => {
   quote.textContent = note.anchor.text;
   body.textContent = note.body;
   small.textContent = detail(note, at);
-  const id = at.status === 'ambiguous' ? `${note.id}.0` : note.id;
-  li.firstChild.addEventListener('click', () => view.revealAnnotation(id, { behavior: 'smooth' }));
+  let pick = 0;
+  li.firstChild.addEventListener('click', () => {
+    activate(note.id);
+    const id = at.status === 'ambiguous'
+      ? `${note.id}.${(pick++) % at.candidates.length}` : note.id;
+    view.revealAnnotation(id, { behavior: 'smooth' });
+  });
   li.firstChild.disabled = at.status === 'orphaned';
+  items.set(note.id, li);
   return li;
 }));
-document.getElementById('title').textContent = t({ en: 'Notes on the draft',
-  es: 'Notas del borrador' });
+view.on('annotationclick', ({ id }) => {
+  const noteId = id.split('.')[0];
+  activate(noteId);
+  items.get(noteId)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+});
+const survived = found.filter((f) => f.status !== 'orphaned').length;
+const label = (id, text) => { document.getElementById(id).textContent = text; };
+label('title', t({ en: 'Notes on the draft', es: 'Notas del borrador' }));
+label('summary', t({ en: `${survived} of ${NOTES.length} found`,
+  es: `${survived} de ${NOTES.length} halladas` }));
 // #endregion
 
 // @kit core fonts viewer · the Cookbook inlines cookbook/_kit/*.js here
