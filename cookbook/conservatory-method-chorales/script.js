@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 166 · Numbered chorale examples in a harmony method ══
 // https://postext.dev/en/cookbook/conservatory-method-chorales
 // Code: MIT · Text and four-part settings: original (CC BY 4.0) · Melodies: public domain
-// Fonts: Crimson Pro, Playfair Display, Fira Sans Condensed (OFL 1.1) · Needs postext ≥ 1.65.0
+// Fonts: Crimson Pro, Playfair Display, Fira Sans Condensed (OFL 1.1) · Needs postext ≥ 1.138.3
 import {
   buildDocumentWithFonts, renderPageToCanvas, defaultResourceTypes, initMusicEngine,
 } from 'https://esm.sh/postext';
@@ -45,7 +45,7 @@ const resources = () => [
 const scoreStyle = {
   staffSize: mm(5.4), musicFont: 'Bravura', barNumbers: 'system', color: col('ink'),
   textFont: TEXT, // the Roman numerals under the bass, in the text face
-  marginTop: pt(4), marginBottom: pt(2),
+  spacing: 1.15, marginTop: pt(4), marginBottom: pt(2),
 };
 const scoreStyles = [ // rastral 4.6 mm: four staves of a chorale fit a column in two systems
   { id: 'column', name: t({ en: 'Column examples', es: 'Ejemplos de columna' }),
@@ -65,7 +65,7 @@ const opener = {
       { kind: 'text', id: 'title', content: '{titleText}', fontFamily: DISPLAY, fontSize: pt(36),
         lineHeight: 1.05, fontWeight: 400, color: col('ink'), align: 'left',
         placement: { anchor: { to: '#kicker', edge: 'below' }, offset: { x: mm(0), y: mm(3) },
-          size: { width: mm(150), height: 'auto' } } },
+          size: { width: 'fill', height: 'auto' } } },
       { kind: 'text', id: 'deck', content: '{attr.deck}', fontFamily: TEXT, fontSize: pt(13),
         lineHeight: 1.25, italic: true, color: col('muted'), align: 'left',
         placement: { anchor: { to: '#title', edge: 'below' }, offset: { x: mm(0), y: mm(3) },
@@ -99,6 +99,12 @@ const footer = { // the opener's drop folio, centred under the text block
 // #endregion
 
 const config = {
+  // Screen edition (htmlViewer.overrides): symmetric margins, fitted score, no heads/folios.
+  htmlViewer: { overrides: {
+    page: { margins: { left: mm(16), right: mm(16), mirror: false } },
+    layout: { layoutType: 'single' }, scoreStyle: { staffSize: mm(4.8), spacing: 0.9 },
+    header: { elements: [] }, footer: { elements: [] },
+  } },
   locale: t({ en: 'en-us', es: 'es' }), // hyphenation, and the name of the Example type
   resourceTypes: defaultResourceTypes(LANG), // the engine adds Example (Ejemplo) in locale
   colorPalette,
@@ -142,10 +148,7 @@ const config = {
   ],
   captionStyle: { fontFamily: LABEL, fontSize: pt(8.4), color: col('ink'), gap: mm(1.5),
     labelBold: true, labelColor: col('accent'), note: { color: col('muted'), gap: mm(0.5) } },
-  scoreStyle,
-  scoreStyles,
-  header,
-  footer,
+  scoreStyle, scoreStyles, header, footer,
 };
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
@@ -284,9 +287,9 @@ const DECEPTIVE = kern('2/2', `${LAST_LINE('1E;', 'vi')}
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
 const FONTS = {
-  'Crimson Pro': ['400', '400i', '600', '700'], // text, and the numerals under the music
+  'Crimson Pro': ['400', '400i', '700'], // text, and the numerals under the music
   'Playfair Display': ['400', '700'], // display: chapter title, section heads
-  'Fira Sans Condensed': ['400', '600', '700'], // labels: kicker, heads, captions, the box
+  'Fira Sans Condensed': ['400', '400i', '600', '700'], // labels: kicker, heads, captions, the box
 };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
