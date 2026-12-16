@@ -406,7 +406,7 @@ class Writer {
           ? ` epub:type="pullquote"${node.pullQuote === 'echo' ? ' role="doc-pullquote" aria-hidden="true"' : ''}`
           : '';
         const wrap = this.wrapAttrs(node.wrap);
-        return `<aside${this.classAttr(['pt-callout', node.styleId && idOf('pt-callout-', node.styleId), node.pullQuote && 'pt-pullquote', wrap.cls, ...(node.cls ?? [])])}${wrap.style}${pull}>\n${title}${this.nodes(node.children)}\n</aside>`;
+        return `<aside${this.classAttr(['pt-callout', node.styleId && idOf('pt-callout-', node.styleId), node.turned && 'pt-turned', node.pullQuote && 'pt-pullquote', wrap.cls, ...(node.cls ?? [])])}${wrap.style}${pull}>\n${title}${this.nodes(node.children)}\n</aside>`;
       }
       case 'figure':
         return this.figure(node);

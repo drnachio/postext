@@ -2,14 +2,14 @@
 title: "¡Chapuzón! · Número 14"
 ---
 
-# Pasatiempos del arrecife {kicker="Pasatiempos" sub="Resuélvelos todos y luego gira la revista para ver las soluciones."}
+# Pasatiempos del arrecife {kicker="Pasatiempos" sub="Resuelve los ocho juegos y gira la revista para comprobar las soluciones."}
 
 :::exercise{type=crossword}
 **Crucigrama marino**
 
 Lee las pistas y rellena la cuadrícula.
 
-- PULPO: Ocho brazos y tres corazones
+- PULPO: Ocho brazos, tres corazones y gran camuflaje
 - TIBURÓN: Un pez al que le salen dientes nuevos toda la vida
 - CANGREJO: Camina de lado por la arena
 - BALLENA: El animal más grande que ha existido
@@ -35,7 +35,7 @@ Encuentra las ocho palabras. Van en horizontal, en vertical, en diagonal y tambi
 :::exercise
 **Adivinanza del fondo del mar**
 
-Cambio de color para esconderme, suelto tinta si me asusto y paso por un agujero del tamaño de una moneda. ¿Quién soy?
+Cambio de color en un instante, suelto una nube de tinta si me asusto y paso por un hueco del tamaño de una moneda. ¿Quién soy?
 
 - [ ] Una estrella de mar
 - [x] Un pulpo
@@ -49,30 +49,50 @@ Ordena la historia. Escribe del 1 al 5 en las casillas.
 
 ::resource{id="hatchling"}
 
-1. Una tortuga madre pone sus huevos en la arena caliente.
+1. Una tortuga madre entierra sus huevos en la arena tibia.
 2. Dos meses después, las crías excavan para salir.
-3. De noche, corren por la playa hasta el mar.
+3. Bajo la luna, corren por la playa hasta el mar.
 4. Crecen lejos, en mar abierto.
-5. Años más tarde, vuelven a la misma playa.
+5. Años más tarde, regresan a la misma playa.
+:::
+
+:::exercise{type=truefalse}
+**¿Mito o realidad?**
+
+Marca **V** si es verdadero o **F** si es falso.
+
+- [x] El pez globo traga agua para hincharse como una bola.
+- [ ] Las estrellas de mar guardan un cerebro en cada brazo.
+- [x] Los delfines duermen con medio cerebro bien despierto.
+- [ ] El coral es una roca de colores tallada por el mar.
 :::
 
 :::exercise{type=scramble}
-**Un dato revuelto**
+**Datos revueltos**
 
-Ordena las palabras para descubrir un dato cierto y escríbelo en la línea.
+Ordena las palabras para descubrir dos curiosidades del mar.
 
 - Los / caballitos / de / mar / machos / llevan / a / las / crías / en / una / bolsa
+- El / pez / payaso / vive / a / salvo / entre / anémonas / urticantes
 :::
 
 :::exercise
 **¿Cómo se llama la cría?**
 
-Une cada animal con el nombre de su cría.
+Une cada animal marino con el nombre de su cría.
 
 - Ballena -> ballenato
 - Foca -> cachorro
-- Tortuga -> tortuguita
+- Pingüino -> polluelo
 - Pez -> alevín
+:::
+
+:::exercise{type=gaps bank}
+**Diario del buzo**
+
+Completa el cuaderno con las palabras del recuadro.
+
+Con marea baja, los pececillos se refugian entre ramas de [[coral]] mientras un pez loro mordisquea [[algas]] de las rocas. Más allá del borde, una tortuga verde sube a [[respirar]] antes de volver al azul.
 :::
 
 :::paragraphs{style="colophon"}

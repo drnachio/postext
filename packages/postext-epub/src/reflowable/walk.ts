@@ -93,8 +93,8 @@ export interface BookModel {
   clampedHeadings?: Set<number>;
   /** Paragraph styles used inside callouts (`calloutStyleId\0paraStyleId`, #2101). */
   calloutParaStyles?: Set<string>;
-  /** Explicit `:::space` tiers (1..3) and `:::pagebreak` markers (#2109). */
-  spaceTiers?: Set<number>; pageBreaks?: boolean;
+  /** Explicit `:::space` tiers (1..3), `:::pagebreak` markers (#2109), and turned callouts (#2267). */
+  spaceTiers?: Set<number>; pageBreaks?: boolean; turned?: boolean;
   /** Whether a figure or a box text wraps round was read (#627). */
   wraps?: boolean;
   /** Whether a picture with its labels drawn over it was read (#955). */

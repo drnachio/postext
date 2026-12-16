@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "puzzle-page-upside-down-answers",
-  "sourceHash": "71b5e3285ee2edfbaf8e696f6d9c81406efcadd2aeebd60efb611114b6e5df60",
+  "sourceHash": "4fb808dcdaffe5e4505ebcaff15e900a54e780ff8870fec815411507a9c4a73c",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.138.3",
+    "postextPdf": "1.138.3",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:04.222Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-16T05:13:43.067Z",
   "variants": {
     "en": {
-      "hash8": "85600960",
-      "vdtHash": "69add0b959e3debbadab3e5c89d1b62a835288ba",
+      "hash8": "59586a0c",
+      "vdtHash": "f0b99ef593d457b21fa182e261fc942417f034c5",
       "timings": {
-        "importMs": 798,
-        "fontsMs": 109,
-        "buildMs": 118,
-        "totalMs": 1831,
+        "importMs": 731,
+        "fontsMs": 50,
+        "buildMs": 100,
+        "totalMs": 1643,
         "builds": 1
       },
       "specimen": {
@@ -31,8 +31,8 @@
         "mirror": true,
         "body": {
           "family": "Nunito",
-          "sizePt": 10.5,
-          "leadingPt": 15
+          "sizePt": 10,
+          "leadingPt": 14.2
         },
         "families": [
           "Baloo 2",
@@ -40,7 +40,7 @@
           "Nunito"
         ],
         "pages": 2,
-        "ownLines": 130
+        "ownLines": 150
       },
       "pages": [
         {
@@ -51,7 +51,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 156812,
+          "bytes": 161226,
           "alt": "Opening page 1: Reef Puzzles."
         },
         {
@@ -62,7 +62,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 47306,
+          "bytes": 82336,
           "alt": "Page 2."
         }
       ],
@@ -90,12 +90,13 @@
       },
       "sandbox": {
         "file": "puzzle-page-upside-down-answers.postext",
-        "bytes": 330586,
+        "bytes": 331900,
+        "folio": "5f1d22d8",
         "chapters": [
           {
             "pages": 2,
-            "hash": "910578fdcf4859df",
-            "lines": "131d4d5ebd78f462"
+            "hash": "bbf36d3bd6ee189d",
+            "lines": "715c042b7cd40b51"
           }
         ]
       },
@@ -109,6 +110,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -207,6 +209,12 @@
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -249,14 +257,15 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "resourceTypes"
         ],
-        "configLeaves": 201,
-        "designElements": 5,
+        "configLeaves": 276,
+        "designElements": 9,
         "directives": [
           ":::exercise",
           "::resource",
@@ -306,6 +315,7 @@
           "callout-splitting",
           "column-balancing",
           "exercise-choice",
+          "exercise-gaps",
           "exercise-match",
           "exercise-open",
           "exercise-order",
@@ -322,13 +332,14 @@
           "pdf-export",
           "pdf-fonts",
           "resource-types",
-          "resources"
+          "resources",
+          "screen-overrides"
         ],
         "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 8,
+        "iterationCount": 6,
         "looseLines": {
           "count": 0,
           "share": 0,
@@ -337,22 +348,7 @@
         "raggedLines": {
           "count": 0
         },
-        "runtFixes": {
-          "count": 1,
-          "tracked": 1,
-          "worst": 5
-        },
         "findings": [
-          {
-            "check": "C35",
-            "severity": "info",
-            "detail": "1 paragraph set a line short with tracking (worst −5‰): p. 2 −5‰ “Whale – calf · Seal – pup · Turtle – hatchling ·…”"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",
@@ -372,13 +368,13 @@
       }
     },
     "es": {
-      "hash8": "2c5156c5",
-      "vdtHash": "4a733ed82684114b24d3f7834ffad4e08d1bd8b3",
+      "hash8": "d53aca11",
+      "vdtHash": "278e56bb135cfab822f41aaffe9662a587d486de",
       "timings": {
-        "importMs": 2114,
-        "fontsMs": 314,
-        "buildMs": 107,
-        "totalMs": 4590,
+        "importMs": 744,
+        "fontsMs": 55,
+        "buildMs": 121,
+        "totalMs": 1662,
         "builds": 1
       },
       "specimen": {
@@ -392,8 +388,8 @@
         "mirror": true,
         "body": {
           "family": "Nunito",
-          "sizePt": 10.5,
-          "leadingPt": 15
+          "sizePt": 10,
+          "leadingPt": 14.2
         },
         "families": [
           "Baloo 2",
@@ -401,7 +397,7 @@
           "Nunito"
         ],
         "pages": 2,
-        "ownLines": 130
+        "ownLines": 150
       },
       "pages": [
         {
@@ -412,7 +408,7 @@
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 163112,
+          "bytes": 165110,
           "alt": "Página de apertura 1: Pasatiempos del arrecife."
         },
         {
@@ -423,7 +419,7 @@
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 51246,
+          "bytes": 87866,
           "alt": "Página 2."
         }
       ],
@@ -451,12 +447,13 @@
       },
       "sandbox": {
         "file": "puzzle-page-upside-down-answers.postext",
-        "bytes": 331360,
+        "bytes": 332487,
+        "folio": "5f1d22d8",
         "chapters": [
           {
             "pages": 2,
-            "hash": "bff58b56ae2e6188",
-            "lines": "7c5c16308cf9a87a"
+            "hash": "eb833ebf26f3216b",
+            "lines": "4f098ad6a6bda106"
           }
         ]
       },
@@ -470,6 +467,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -568,6 +566,12 @@
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -610,14 +614,15 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "resourceTypes"
         ],
-        "configLeaves": 201,
-        "designElements": 5,
+        "configLeaves": 276,
+        "designElements": 9,
         "directives": [
           ":::exercise",
           "::resource",
@@ -667,6 +672,7 @@
           "callout-splitting",
           "column-balancing",
           "exercise-choice",
+          "exercise-gaps",
           "exercise-match",
           "exercise-open",
           "exercise-order",
@@ -683,13 +689,14 @@
           "pdf-export",
           "pdf-fonts",
           "resource-types",
-          "resources"
+          "resources",
+          "screen-overrides"
         ],
         "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 8,
+        "iterationCount": 9,
         "looseLines": {
           "count": 0,
           "share": 0,
@@ -698,16 +705,16 @@
         "raggedLines": {
           "count": 0
         },
+        "runtFixes": {
+          "count": 2,
+          "tracked": 2,
+          "worst": 5
+        },
         "findings": [
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
+            "check": "C35",
             "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "2 paragraphs set a line short with tracking (worst −5‰): p. 2 −5‰ “Ordena la historia. Escribe del 1 al 5 en las ca…”, p. 2 −5‰ “1 Los caballitos de mar machos llevan a las cría…”"
           },
           {
             "check": "sandbox",

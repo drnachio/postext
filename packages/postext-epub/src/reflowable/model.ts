@@ -159,6 +159,8 @@ export interface CalloutNode {
   styleId?: string;
   cls?: string[];
   title?: string;
+  /** Turned 180° (`turn="180"`, e.g. upside-down puzzle answers, #2267). */
+  turned?: true;
   /** The icon the box's style draws beside its title (`icon`): a picture,
    *  painted in `tint` when the style paints it in one colour, a glyph, or
    *  a drawn ring or dot (its look is the stylesheet's). Decoration: hidden

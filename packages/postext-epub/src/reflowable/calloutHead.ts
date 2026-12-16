@@ -16,9 +16,10 @@ export function calloutHead(
   config: ResolvedConfig,
   block: VDTBlock,
   own: CalloutNode,
-  book: Pick<BookModel, 'images' | 'tints'>,
+  book: Pick<BookModel, 'images' | 'tints' | 'turned'>,
   mirrored = false,
 ): void {
+  if (block.callout?.turned) { own.turned = true; book.turned = true; }
   const style = own.styleId ? config.calloutStyles.find((s) => s.id === own.styleId) : undefined;
   if (style?.design?.enabled && style.design.setsContent && block.designOverlay && block.designOverlay.blocks.length > 0) {
     if (!own.drawn) own.drawn = collectDrawnCallout(block, book, mirrored);
@@ -163,7 +164,7 @@ export function calloutDrawnXhtml(
       parts.push(...designTextSvg(b, ox, oy, bw, mirrored));
     }
   }
-  const cls = ['pt-callout', node.styleId && idOf('pt-callout-', node.styleId), 'pt-callout-drawn', ...(node.cls ?? [])].filter(Boolean).join(' ');
+  const cls = ['pt-callout', node.styleId && idOf('pt-callout-', node.styleId), 'pt-callout-drawn', node.turned && 'pt-turned', ...(node.cls ?? [])].filter(Boolean).join(' ');
   const aria = drawn.label ? ` aria-label="${xmlAttr(drawn.label)}"` : '';
   return `<aside class="${cls}"><svg xmlns="http://www.w3.org/2000/svg" class="pt-callout-drawing" direction="ltr" viewBox="0 0 ${n(bw)} ${n(bh)}" role="img"${aria}>${parts.join('')}</svg></aside>`;
 }

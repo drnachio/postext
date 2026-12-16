@@ -112,4 +112,31 @@ describe('box shapes in the reflowable EPUB (#1059)', () => {
     expect(xhtml).not.toContain('<p class="pt-callout-title">dog dog');
     expect(pub.items.some((i) => i.href.startsWith('images/') && i.mediaType === 'image/svg+xml')).toBe(true);
   });
+
+  it('rotates turned callouts 180deg and inherits callout body for inheritsBody paragraph styles (#2267)', async () => {
+    const doc = layOut(':::exercise\nPick one.\n\n- [x] Octopus\n- [ ] Crab\n:::', {
+      ...baseConfig,
+      bodyText: { fontFamily: 'Nunito', fontSize: pt(10.5), lineHeight: pt(15), color: hex('#16324a') },
+      calloutStyles: [{
+        id: 'turned',
+        title: '',
+        backgroundEnabled: false,
+        border: { enabled: false },
+        body: { fontFamily: 'Fredoka', fontSize: pt(8.5), lineHeight: pt(11), color: hex('#5d7180') },
+      }],
+      exerciseStyles: [{
+        id: 'puzzle',
+        solutions: { placement: 'inverted', box: 'turned' },
+      }],
+    });
+    const pub = await buildReflowablePublication([doc], {
+      layout: 'reflowable',
+      metadata: { title: 'Puzzles', language: 'en-GB', modified: new Date(Date.UTC(2026, 11, 16)) },
+    });
+    const xhtml = pub.items.filter((i) => i.mediaType === 'application/xhtml+xml' && i.href.includes('chapter')).map((i) => String(i.data)).join('\n');
+    const css = String(pub.items.find((i) => i.href === 'styles/book.css')?.data ?? '');
+    expect(xhtml).toContain('<aside class="pt-callout pt-callout-turned pt-turned">');
+    expect(css).toContain('aside.pt-turned {\n  transform: rotate(180deg);\n}');
+    expect(css).toMatch(/aside\.pt-callout-turned p\.ps-__postext-ex-puzzle-key \{[^}]*font-family: "Fredoka"[^}]*color: #5d7180;[^}]*font-size: 1em;[^}]*line-height: 1\.294;/);
+  });
 });
