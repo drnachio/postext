@@ -51,8 +51,8 @@
     "kobzar-ukrainian-poems"
   ],
   "engine": {
-    "postext": "1.100.0",
-    "postextPdf": "1.100.0"
+    "postext": "1.139.1",
+    "postextPdf": "1.139.1"
   },
   "kit": [
     "core",
@@ -74,15 +74,24 @@
     "card": "page",
     "pages": "all"
   },
+  "downloads": {
+    "pdf": true
+  },
   "folio": {
     "paper": {
       "type": "uncoated",
       "grammage": 120,
-      "shade": "#f5ecda"
+      "shade": "#fbf7f0"
     },
     "binding": {
       "type": "saddleStitch",
       "cover": "pages"
+    },
+    "surface": {
+      "type": "linen"
+    },
+    "lighting": {
+      "environment": "overcast"
     }
   },
   "credits": {
@@ -186,5 +195,5 @@
     "content": "MIT"
   },
   "created": "2026-12-02",
-  "updated": "2026-12-02"
+  "updated": "2026-12-16"
 }

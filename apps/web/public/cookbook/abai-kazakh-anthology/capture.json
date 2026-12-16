@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "abai-kazakh-anthology",
-  "sourceHash": "23f8b065a33c293a4bfd8ae699e60ecef308b0af994885e53695b440d55a274a",
+  "sourceHash": "b9ea3b127928ec8cdf6af3eff1a268a4f4489cf0eeac223fc5ddf37a44da9e0e",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.139.1",
+    "postextPdf": "1.139.1",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:37.005Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-16T21:15:03.817Z",
   "variants": {
     "en": {
-      "hash8": "13025859",
+      "hash8": "ca66f4fa",
       "vdtHash": "21f3066921c1dcc16e9ef9ae7ebbf043881823c4",
       "timings": {
-        "importMs": 16313,
-        "fontsMs": 41,
-        "buildMs": 86,
-        "totalMs": 19710,
+        "importMs": 893,
+        "fontsMs": 30,
+        "buildMs": 43,
+        "totalMs": 1913,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Piazzolla"
         ],
         "pages": 8,
-        "ownLines": 143
+        "ownLines": 174
       },
       "pages": [
         {
@@ -165,10 +165,15 @@
         "w": 580,
         "h": 622
       },
+      "pdf": {
+        "file": "abai-kazakh-anthology.pdf",
+        "bytes": 109367,
+        "pages": 8
+      },
       "sandbox": {
         "file": "abai-kazakh-anthology.postext",
-        "bytes": 26509,
-        "folio": "1bd6eb82",
+        "bytes": 27433,
+        "folio": "eccd8238",
         "chapters": [
           {
             "pages": 8,
@@ -187,6 +192,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -262,6 +268,14 @@
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.footnotes",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -323,14 +337,15 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "toc"
         ],
-        "configLeaves": 330,
-        "designElements": 16,
+        "configLeaves": 510,
+        "designElements": 28,
         "directives": [
           ":::toc",
           ":::verse",
@@ -387,6 +402,7 @@
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "section-running-heads",
           "toc",
           "unnumbered-headings",
@@ -406,16 +422,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -445,13 +451,13 @@
       }
     },
     "es": {
-      "hash8": "6572e7b2",
+      "hash8": "a8a30cda",
       "vdtHash": "4913b1cf9215bfc4df7b37babb429c2e4f4cc05c",
       "timings": {
-        "importMs": 16314,
-        "fontsMs": 38,
-        "buildMs": 68,
-        "totalMs": 19655,
+        "importMs": 904,
+        "fontsMs": 31,
+        "buildMs": 43,
+        "totalMs": 1914,
         "builds": 1
       },
       "specimen": {
@@ -473,7 +479,7 @@
           "Piazzolla"
         ],
         "pages": 8,
-        "ownLines": 143
+        "ownLines": 174
       },
       "pages": [
         {
@@ -599,10 +605,15 @@
         "w": 580,
         "h": 622
       },
+      "pdf": {
+        "file": "abai-kazakh-anthology.pdf",
+        "bytes": 109337,
+        "pages": 8
+      },
       "sandbox": {
         "file": "abai-kazakh-anthology.postext",
-        "bytes": 26541,
-        "folio": "1bd6eb82",
+        "bytes": 27467,
+        "folio": "eccd8238",
         "chapters": [
           {
             "pages": 8,
@@ -621,6 +632,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -696,6 +708,14 @@
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.footnotes",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -757,14 +777,15 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "toc"
         ],
-        "configLeaves": 330,
-        "designElements": 16,
+        "configLeaves": 510,
+        "designElements": 28,
         "directives": [
           ":::toc",
           ":::verse",
@@ -821,6 +842,7 @@
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "section-running-heads",
           "toc",
           "unnumbered-headings",
@@ -840,16 +862,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -879,13 +891,13 @@
       }
     },
     "ru": {
-      "hash8": "09ca2f58",
+      "hash8": "63b83435",
       "vdtHash": "e68b26e81f8f12ba2e6b1b324cb1b80f3e9c26f4",
       "timings": {
-        "importMs": 16309,
-        "fontsMs": 46,
-        "buildMs": 60,
-        "totalMs": 19634,
+        "importMs": 890,
+        "fontsMs": 30,
+        "buildMs": 47,
+        "totalMs": 1884,
         "builds": 1
       },
       "specimen": {
@@ -907,7 +919,7 @@
           "Piazzolla"
         ],
         "pages": 8,
-        "ownLines": 143
+        "ownLines": 174
       },
       "pages": [
         {
@@ -1033,10 +1045,15 @@
         "w": 580,
         "h": 622
       },
+      "pdf": {
+        "file": "abai-kazakh-anthology.pdf",
+        "bytes": 108647,
+        "pages": 8
+      },
       "sandbox": {
         "file": "abai-kazakh-anthology.postext",
-        "bytes": 26629,
-        "folio": "1bd6eb82",
+        "bytes": 27558,
+        "folio": "eccd8238",
         "chapters": [
           {
             "pages": 8,
@@ -1055,6 +1072,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -1130,6 +1148,14 @@
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.footnotes",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -1191,14 +1217,15 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "toc"
         ],
-        "configLeaves": 330,
-        "designElements": 16,
+        "configLeaves": 510,
+        "designElements": 28,
         "directives": [
           ":::toc",
           ":::verse",
@@ -1255,6 +1282,7 @@
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "section-running-heads",
           "toc",
           "unnumbered-headings",
@@ -1274,16 +1302,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",
