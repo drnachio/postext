@@ -22,7 +22,7 @@ All these, O Death, hast thou concealed
 
 Their deeds of mercy and of arms,
 In peaceful days, or war’s alarms,
-    When thou dost show.
+    When thou dost show,
 O Death, thy stern and angry face,
 One stroke of thy all-powerful mace
     Can overthrow.

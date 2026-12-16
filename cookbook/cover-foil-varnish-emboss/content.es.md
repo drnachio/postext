@@ -11,7 +11,7 @@ author: "Jorge Manrique"
 # Créditos {style="rights"}
 
 :::paragraphs{style="rights"}
-Jorge Manrique escribió las *Coplas* tras la muerte de su padre, Rodrigo Manrique, maestre de la Orden de Santiago, en Ocaña el 11 de noviembre de 1476. El texto sigue la primera edición crítica de Raymond Foulché-Delbosc (Barcelona y Madrid, 1902), libro electrónico n.º 49333 del Proyecto Gutenberg, de dominio público; se ha modernizado la ortografía y la puntuación.
+Jorge Manrique escribió las *Coplas* tras la muerte de su padre, Rodrigo Manrique, maestre de la Orden de Santiago, en Ocaña el 11 de noviembre de 1476. El texto sigue la primera edición crítica de Raymond Foulché-Delbosc (Barcelona y Madrid, 1902), libro electrónico n.º 49333 del Proyecto Gutenberg, de dominio público; se han modernizado la ortografía y la puntuación.
 
 Rústica · ISBN 978-84-0000-199-5 · un número de muestra, que no corresponde a ningún libro.
 

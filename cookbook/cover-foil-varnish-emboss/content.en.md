@@ -103,7 +103,7 @@ Up to that better world on high,
 Yes, the glad messenger of love,
 To guide us to our home above,
     The Saviour came;
-Born amid mortal cares and fears.
+Born amid mortal cares and fears,
 He suffered in this vale of tears
     A death of shame.
 
@@ -126,7 +126,7 @@ In the clear eye and blushing cheek,
     The hues that play
 O’er rosy lip and brow of snow,
 When hoary age approaches slow,
-    Ah; where are they?
+    Ah! where are they?
 
 The cunning skill, the curious arts,
 The glorious strength that youth imparts
@@ -174,7 +174,7 @@ Earthly desires and sensual lust
 Are passions springing from the dust,
     They fade and die;
 But in the life beyond the tomb,
-They seal the immortal spirits doom
+They seal the immortal spirit’s doom
     Eternally!
 
 The pleasures and delights, which mask
@@ -231,9 +231,9 @@ Of ages passed so long ago,
     Nor how they rolled;
 Our theme shall be of yesterday,
 Which to oblivion sweeps away,
-    Like day’s of old.
+    Like days of old.
 
-Where is the King, Don Juan?  Where
+Where is the King, Don Juan? Where
 Each royal prince and noble heir
     Of Aragon?
 Where are the courtly gallantries?
@@ -276,7 +276,7 @@ Now from the fated monarch tore
     Her charms away.
 
 The countless gifts, the stately walls,
-The loyal palaces, and halls
+The royal palaces, and halls
     All filled with gold;
 Plate with armorial bearings wrought,
 Chambers with ample treasures fraught
@@ -285,7 +285,7 @@ Chambers with ample treasures fraught
 The noble steeds, and harness bright,
 And gallant lord, and stalwart knight,
     In rich array,
-Where shall we seek them now?  Alas!
+Where shall we seek them now? Alas!
 Like the bright dewdrops on the grass,
     They passed away.
 
