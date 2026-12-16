@@ -40,6 +40,7 @@ import type { VDTLine } from '../vdt.js';
 import type { BreakTrace, LineWidthStep, MeasureBlockOptions, MeasuredBlock } from './types.js';
 import { lineIndentAt, lineMeasure, lineWidthAt, type LineInsetStep } from './types.js';
 import { justifiedSpaceRatios } from './spaceRatios.js';
+import { justifyLineWithTracking } from './givenBreaks.js';
 import { RAGGED_SPACE_RATIO } from '../knuthPlass/constants.js';
 
 /** The forced line break in a paragraph's text (`BREAK_PLACEHOLDER`). */
@@ -95,13 +96,14 @@ export function pieceOptions(
   last: boolean,
   looseness: number,
 ): MeasureBlockOptions {
-  const { firstLineIndentPx: _first, hangingIndent: _hanging, lineIndentsPx: _table, justifyForcedBreaks: _justify, breakAt: _at, labelColumnPx, labelLength, numberSeams, restWidths, lineInsets, avoidHyphenAtLines, keepBreaks, looseness: _loose, runtPenalty, ...rest } = options ?? {};
+  const { firstLineIndentPx: _first, hangingIndent: _hanging, lineIndentsPx: _table, justifyForcedBreaks: _justify, breakAt: _at, givenBreaks: _given, labelColumnPx, labelLength, numberSeams, restWidths, lineInsets, avoidHyphenAtLines, keepBreaks, looseness: _loose, runtPenalty, ...rest } = options ?? {};
   void _first;
   void _hanging;
   void _table;
   void _loose;
   void _justify;
   void _at;
+  void _given;
   const out: MeasureBlockOptions = { ...rest };
   if (n === 0) {
     if (options?.firstLineIndentPx !== undefined) out.firstLineIndentPx = options.firstLineIndentPx;
@@ -237,14 +239,17 @@ export function measureForcedBreaks(
       const { justifiedSpaceRatio: _ratio, justifiedSpaceLimitRatio: _limit, ...ragged } = end;
       void _ratio;
       void _limit;
-      // Justified (#1502): the line takes the measure of its place in the
-      // paragraph, its ratios as a line the breaker ended carries them.
-      const justified = justifies && !end.tabbed && !end.wordOverflow && end.segments
-        ? justifiedSpaceRatios(end.segments, lineWidthAt(maxWidthPx, options, lines.length + placed.length - 1), normalSpaceWidth!())
-        : undefined;
-      placed[placed.length - 1] = justified?.justifiedSpaceRatio !== undefined
-        ? { ...ragged, ...justified, isLastLine: false, hardBreak: true }
-        : { ...ragged, isLastLine: true, hardBreak: true };
+      // Justified (#1502, #2285): the line takes the measure of its place in
+      // the paragraph, borrowing tracking within `maxJustifyTracking` when set.
+      if (justifies && !end.tabbed && !end.wordOverflow && end.segments) {
+        const lineW = lineWidthAt(maxWidthPx, options, lines.length + placed.length - 1);
+        const jLine = justifyLineWithTracking(ragged, lineW, normalSpaceWidth!(), options);
+        placed[placed.length - 1] = jLine.justifiedSpaceRatio !== undefined
+          ? { ...jLine, isLastLine: false, hardBreak: true }
+          : { ...ragged, isLastLine: true, hardBreak: true };
+      } else {
+        placed[placed.length - 1] = { ...ragged, isLastLine: true, hardBreak: true };
+      }
     }
     lines.push(...placed);
     totalHeight += r.totalHeight;

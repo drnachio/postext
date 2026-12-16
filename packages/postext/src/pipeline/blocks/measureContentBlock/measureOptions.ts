@@ -83,6 +83,7 @@ export function createMeasureOptions(deps: MeasureOptionsDeps): { measureOptions
     && opts?.avoidHyphenAtLines === undefined
     && opts?.keepBreaks === undefined
     && opts?.breakAt === undefined
+    && !(contentBlock.givenBreaks && contentBlock.givenBreaks.length > 0)
     && !(opts?.restColumnWidths && opts.restColumnWidths.length > 0)
     && !(opts?.lineInsets && opts.lineInsets.length > 0)
     && opts?.looseness === undefined
@@ -172,6 +173,7 @@ export function createMeasureOptions(deps: MeasureOptionsDeps): { measureOptions
     // The offset counts in the paragraph's text; its lines are broken
     // without the drop cap's initial.
     ...(opts?.breakAt !== undefined ? { breakAt: dropCap ? fullPlainOffsetBack(dropCap, opts.breakAt) : opts.breakAt } : {}),
+    ...(contentBlock.givenBreaks && contentBlock.givenBreaks.length > 0 ? { givenBreaks: contentBlock.givenBreaks } : {}),
     ...(opts?.restColumnWidths && opts.restColumnWidths.length > 0
       ? {
         restWidths: opts.restColumnWidths.map((s) => ({

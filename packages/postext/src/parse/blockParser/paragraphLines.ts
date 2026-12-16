@@ -6,6 +6,10 @@ import { HEADING_RE, LIST_ITEM_RE, isFenceLine, FOOTNOTE_DEF_RE, INTERRUPTING_MA
 import { codeFenceOpen } from '../codeFence.js';
 import { typedEnd, typedLine, typedOnBlankLine } from '../editing.js';
 import { trimLine } from '../edges.js';
+import { parseAttrBlobStrict } from '../attrs.js';
+import { parseGivenBreaks, type GivenLineBreak } from '../../measure/givenBreaks.js';
+
+const TRAILING_ATTRS_RE = /(?:\s|^)\{([^{}]+)\}\s*$/;
 
 /** What createParagraphLines takes from around the loop. */
 export interface ParagraphLinesDeps {
@@ -95,13 +99,38 @@ export function createParagraphLines(deps: ParagraphLinesDeps) {
         paraLines[0] = paraLines[0]!.slice(def[0].length);
         srcStart += rawLines[startIdx]!.indexOf(def[0]) + def[0].length;
       }
-      const srcEnd = lineEndOffset(lastIdx);
+      let srcEnd = lineEndOffset(lastIdx);
+      let givenBreaks: GivenLineBreak[] | undefined;
+      if (paraLines.length > 0) {
+        const lastLine = paraLines[paraLines.length - 1]!;
+        const tm = TRAILING_ATTRS_RE.exec(lastLine);
+        if (tm) {
+          const parsed = parseAttrBlobStrict(tm[1]!);
+          const breaksToken = parsed?.find((t) => t.key === 'breaks');
+          if (breaksToken?.value) {
+            const brks = parseGivenBreaks(breaksToken.value);
+            if (brks) {
+              givenBreaks = brks;
+              const prefix = lastLine.slice(0, tm.index);
+              if (prefix.trim() === '' && paraLines.length > 1) {
+                paraLines.pop();
+                lastIdx--;
+                srcEnd = lineEndOffset(lastIdx);
+              } else {
+                paraLines[paraLines.length - 1] = prefix;
+                srcEnd -= lastLine.length - prefix.length;
+              }
+            }
+          }
+        }
+      }
       const mapping = breakingRun(paraLines, srcStart, srcEnd, lastIdx + 1 < rawLines.length);
       blocks.push({
         type: 'paragraph',
         text: mapping.text,
         spans: mapping.spans,
         ...(mapping.literalBreaks ? { literalBreaks: mapping.literalBreaks } : {}),
+        ...(givenBreaks ? { givenBreaks } : {}),
         ...(startIdx === parse.lastDisplayEnd + 1 && !def ? { continuesParagraph: true } : {}),
         ...(def ? { footnoteDef: def[1]! } : {}),
         ...typedEnd(editing, mapping.text, srcStart, srcEnd, lineOffsets[lastIdx + 1]),

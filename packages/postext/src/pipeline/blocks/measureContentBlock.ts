@@ -360,8 +360,9 @@ function measureContentBlockIn(
   // lines are the same on both paths).
   const cjkLinks = contentBlock.spans.some((s) => s.links !== undefined && s.links.length > 0) && composesAsCjk(contentBlock.text);
   const wordSpacingPx = style.wordSpacingPx ?? 0;
+  const hasGivenBreaks = (contentBlock.givenBreaks?.length ?? 0) > 0;
   // A box's end mark (#530) is moved on its line segment by segment.
-  const useRich = hasRichFonts && (hasRichSpans || letterSpacingPx !== 0 || wordSpacingPx !== 0 || hasUrl || zoned || cjkLinks || contentBlock.endMark !== undefined);
+  const useRich = hasRichFonts && (hasRichSpans || letterSpacingPx !== 0 || wordSpacingPx !== 0 || hasGivenBreaks || hasUrl || zoned || cjkLinks || contentBlock.endMark !== undefined);
 
   const first = runMeasurement({
     vdtType, rawBlock, contentBlock, style, measureMaxWidth, measureOptions, mathEnabled, useRich, cache, resolved,
@@ -382,7 +383,7 @@ function measureContentBlockIn(
   // paragraph had (`raggedLooseLines` sets those ragged). A line the
   // paragraph sets ragged does not raise the bar: trading it for loose
   // justified lines is no better.
-  if (measured.lastLineRunt && runtActive && resolved.bodyText.tightenRunts && opts?.looseness === undefined) {
+  if (measured.lastLineRunt && runtActive && resolved.bodyText.tightenRunts && opts?.looseness === undefined && !hasGivenBreaks) {
     const target = measured.lines.length - 1;
     const natural = wordSpacingProfile(measured.lines);
     const loosestAllowed = Math.max(resolved.bodyText.maxWordSpacing, natural.loosest) + 1e-9;

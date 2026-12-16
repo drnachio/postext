@@ -259,7 +259,13 @@ export interface MeasureBlockOptions {
    *  dropped. A frame that resumes a paragraph another frame began, in
    *  another style, starts at the first word that frame did not set.
    *  Every breaker honours it. Such a measurement is never cached. */
+  /** Break offsets in plain text (`#2275`): each line before an offset
+   *  ends there. */
   breakAt?: number;
+  /** Paragraph-level given line breaks (`{breaks="…"}`, #2285): pinned line
+   *  endings with optional forced discretionary hyphens and per-line hashes
+   *  so editing re-breaks from the first edited line onward. */
+  givenBreaks?: readonly import('./givenBreaks.js').GivenLineBreak[];
   /** Other measures for the later lines of the paragraph, in line order:
    *  from line `fromLine` (0-based) on, lines are broken at `maxWidthPx`
    *  instead of the block's width, until the next entry. A paragraph that

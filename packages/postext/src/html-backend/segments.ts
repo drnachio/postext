@@ -100,13 +100,30 @@ export function renderSegments(
   // text copies as written.
   const at = set.order ? orderedOffsets(segs, set.order, leadingGap, useJustify ? justifiedSpaceWidth : undefined) : undefined;
   const cjk = block.tocEntry !== undefined || hasCJK(line.text) || (line.tabbed === true && segs.some((sg) => sg.leader === 'text'));
-  const paintText = (seg: VDTLineSegment, at: number, inLink = false): string => {
+  const addedHyphenAt = (() => {
+    if (line.hyphenated !== true || line.hardHyphen === true) return -1;
+    for (let j = segs.length - 1; j >= 0; j--) {
+      const sg = segs[j]!;
+      if (sg.kind === 'space') continue;
+      return sg.kind === 'text' && !sg.chip && /[-\u2010]$/.test(sg.text) ? j : -1;
+    }
+    return -1;
+  })();
+  const paintText = (seg: VDTLineSegment, at: number, inLink = false, isAddedHyphen = false): string => {
     const font = quoteFontString(pickSegmentFont(seg, block));
     const color = pickSegmentColor(seg, block);
     const fontDecl = font !== quoteFontString(block.fontString) ? `font:${font};${tracking !== 0 ? ligaturesDecl() : ''}` : '';
     const colorDecl = color !== block.color ? `color:${color};` : '';
     const top = seg.baselineShift ? `${seg.baselineShift.toFixed(3)}px` : '0';
-    return struckHtml(seg, renderWordTextSegment(inLink ? { ...seg, refResourceId: undefined } : seg, at, top, fontDecl, colorDecl, color, cjk && hasCJK(seg.text), segmentBox(seg, rootDir, rootLang, tracking, font, color, (probe) => ({ font: quoteFontString(pickSegmentFont(probe, block)), color: pickSegmentColor(probe, block) }))));
+    let box = segmentBox(seg, rootDir, rootLang, tracking, font, color, (probe) => ({ font: quoteFontString(pickSegmentFont(probe, block)), color: pickSegmentColor(probe, block) }));
+    // Break-added discretionary hyphen (#2285): painted, hidden from selection/copy
+    // so search and clipboard read the broken word whole.
+    if (isAddedHyphen && !box.html && seg.text.length > 1) {
+      const stem = seg.text.slice(0, -1);
+      const hy = seg.text.slice(-1);
+      box = { ...box, html: `${wordsHtml(stem, box.tracked)}<span aria-hidden="true" style="-webkit-user-select:none;user-select:none;">${esc(hy)}</span>` };
+    }
+    return struckHtml(seg, renderWordTextSegment(inLink ? { ...seg, refResourceId: undefined } : seg, at, top, fontDecl, colorDecl, color, cjk && hasCJK(seg.text), box));
   };
   for (let i = 0; i < segs.length; i++) {
     const seg = segs[i]!;
@@ -170,7 +187,7 @@ export function renderSegments(
       i = group.end - 1;
       continue;
     }
-    parts.push(paintText(seg, x, seg.refResourceId !== undefined && !refLinks(refKey(seg), targets)));
+    parts.push(paintText(seg, x, seg.refResourceId !== undefined && !refLinks(refKey(seg), targets), i === addedHyphenAt));
     x += seg.width;
   }
   parts.push(links.end());
@@ -344,7 +361,7 @@ function renderComposedSegments(line: VDTLine, block: VDTBlock, targets?: Readon
     }
     // A ruby base and its reading (#194), in a `<ruby>` (#428).
     if (seg.ruby) parts.push(ruby.open(seg));
-    parts.push(paintText(seg, x, seg.refResourceId !== undefined && !refLinks(refKey(seg), targets)));
+    parts.push(paintText(seg, x, seg.refResourceId !== undefined && !refLinks(refKey(seg), targets), i === addedHyphenAt));
     if (seg.ruby) parts.push(rubyHtml(seg.ruby, x, pickSegmentColor(seg, block), quoteFontString), ruby.after(seg));
     if (seg.kunten) {
       // Kanbun marks (#430), after the character's `<ruby>`; the 送り仮名

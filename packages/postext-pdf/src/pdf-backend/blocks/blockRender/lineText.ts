@@ -142,10 +142,16 @@ function renderLineText(
   // Each word where the layout measured it (EF-137): the embedded face's
   // own widths could differ, most of all for a character it has no glyph
   // for, and would carry the rest of the line along.
-  // The hyphen repeated from the line before is painted but not read.
-  const actualText = capLead
+  // The hyphen repeated from the line before and a break-added discretionary
+  // hyphen at the line end are painted but not read (#2285), so PDF copy and
+  // search read the broken word whole.
+  const baseActual = capLead
     ? capLead.prefix + line.text.slice(capLead.rest)
     : line.repeatedHyphen && line.text.startsWith('-') ? line.text.slice(1) : undefined;
+  const stripsEndHyphen = line.hyphenated === true && line.hardHyphen !== true && /[-\u2010]$/.test(line.text);
+  const actualText = stripsEndHyphen
+    ? (baseActual ?? line.text).slice(0, -1)
+    : baseActual;
   // A line with right-to-left or joining letters and no directions (a VDT
   // from before the engine resolved bidi levels) is set as one text, cut
   // into bidi runs and shaped by HarfBuzz; with fontkit when HarfBuzz is
@@ -187,6 +193,20 @@ export function repeatedHyphenSegment(line: VDTLine, segments: readonly VDTLineS
   const i = segments.findIndex((s) => s.kind !== 'space');
   const seg = segments[i];
   return seg && seg.kind === 'text' && !seg.chip && seg.text.startsWith('-') ? i : -1;
+}
+
+/** The index of the segment ending with a break-added discretionary hyphen
+ *  (`VDTLine.hyphenated && !VDTLine.hardHyphen`, #2285), or -1. The PDF paints
+ *  that segment with an `/ActualText` omitting the trailing hyphen so search
+ *  and copy keep the word whole across lines. */
+export function addedHyphenSegment(line: VDTLine, segments: readonly VDTLineSegment[]): number {
+  if (line.hyphenated !== true || line.hardHyphen === true) return -1;
+  for (let i = segments.length - 1; i >= 0; i--) {
+    const seg = segments[i]!;
+    if (seg.kind === 'space') continue;
+    return seg.kind === 'text' && !seg.chip && /[-\u2010]$/.test(seg.text) ? i : -1;
+  }
+  return -1;
 }
 
 /** The pieces a line painted as one text is set from: its segments

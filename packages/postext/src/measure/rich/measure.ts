@@ -1,6 +1,7 @@
 // The entry points measureRichBlock and measureRichSnippet, and
 // measureRichText breaking the tokens into lines (#1276: split out of rich.ts).
 import { FORCED_BREAK, measureForcedBreaks } from '../hardBreaks.js';
+import { measureGivenBreaks } from '../givenBreaks.js';
 import { placeTab } from '../tabs.js';
 import { type VDTLineSegment, type VDTLine, createBoundingBox } from '../../vdt.js';
 import { uprightArabicSpans } from '../../writing/uprightArabic.js';
@@ -94,6 +95,16 @@ function measureRichText(
   if (options?.writingMode !== undefined && options.writingMode !== getMeasureWritingMode()) {
     const opts = options;
     return withMeasureWritingMode(opts.writingMode!, () => measureRichText(spans, plainText, normalFont, boldFont, italicFont, boldItalicFont, maxWidthPx, lineHeightPx, opts));
+  }
+  // Paragraph-level given line breaks (#2285): keep pinned lines up to the
+  // first edited line, then hand the remainder back to this measurer.
+  if (options?.givenBreaks && options.givenBreaks.length > 0 && !plainText.includes(FORCED_BREAK) && options.breakAt === undefined) {
+    return measureGivenBreaks(
+      spans, plainText, normalFont, boldFont, italicFont, boldItalicFont,
+      maxWidthPx, lineHeightPx, options,
+      (piece, opts, widthPx) => measureRichText(piece, piece.map((s) => s.text).join(''), normalFont, boldFont, italicFont, boldItalicFont, widthPx, lineHeightPx, opts),
+      () => Math.max(0.5, normalSpaceWidthFor(normalFont) + (options?.letterSpacingPx ?? 0) + (options?.wordSpacingPx ?? 0)),
+    );
   }
   // Forced line breaks (#620): the text between two of them is broken on
   // its own, by whichever breaker sets it, and the pieces stacked
