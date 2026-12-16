@@ -84,13 +84,15 @@ function pageExercises(html: string, data: ExerciseData | undefined): { html: st
   if (records.length === 0) return { html };
   const byId = new Map(records.map((r) => [r.id, r]));
   const size = num(data.bodyPx * 0.7);
-  const out = html.replace(EXERCISE_BOX_RE, (box: string, id: string, continued: string | undefined, x: string, y: string, w: string, h: string) => {
-    const record = byId.get(Number(id));
-    if (!record || continued) return box;
-    const top = num(Number(y) + Number(h));
-    return box + staticKeyHtml(record, data.words.showSolution,
-      ` style="position:absolute;left:${x}px;top:${top}px;width:${w}px;z-index:2;font:400 ${size}px/1.3 sans-serif;background:#fff;"`);
-  });
+  const out = data.keys === 'omit'
+    ? html
+    : html.replace(EXERCISE_BOX_RE, (box: string, id: string, continued: string | undefined, x: string, y: string, w: string, h: string) => {
+      const record = byId.get(Number(id));
+      if (!record || continued) return box;
+      const top = num(Number(y) + Number(h));
+      return box + staticKeyHtml(record, data.words.showSolution,
+        ` style="position:absolute;left:${x}px;top:${top}px;width:${w}px;z-index:2;font:400 ${size}px/1.3 sans-serif;background:#fff;"`);
+    });
   return { html: out, data: { ...data, exercises: records } };
 }
 

@@ -102,5 +102,9 @@ export interface ExerciseRecord {
   title?: string;
   /** A mark exercise's `mark` (`circle`, `underline`…). */
   mark?: string;
+  /** A sort exercise's column headings in printed order (#2292): kept on
+   *  the record so keyless digital outputs know the categories without
+   *  each bank word's `accept` answer. */
+  categories?: string[];
   grids?: ExerciseGridInfo[];
 }

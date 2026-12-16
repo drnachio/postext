@@ -103,4 +103,22 @@ describe('exercises in a reflowable EPUB', () => {
     const xhtml = book.spine.map((s) => text(book, s.path)).find((t) => t.includes('class="pt-exercises"'))!;
     expect(xhtml).toMatch(/<ruby><span class="pt-chip [^"]* pt-ex-blank"[^>]*><input [^>]*\/><\/span><rt>chūn tiān<\/rt><\/ruby>/);
   });
+
+  for (const layout of ['fixed', 'reflowable'] as const) {
+    it(`omits static key details and all answers in ${layout} EPUB when exercises.digital.keys is "omit" (#2292)`, async () => {
+      const docs = layOutBook([
+        '# Unit\n\n:::exercise\nComplete.\n\nThe secret word is [[chlorophyll]].\n\n:::solution\nWorked note: green pigment.\n:::\n:::\n',
+      ], { layout: { layoutType: 'single' }, exercises: { digital: { keys: 'omit' } } });
+      const book = readEpub(await renderToEpub(docs, options(layout)));
+      const allXhtml = book.spine.map((s) => text(book, s.path)).join('\n');
+      expect(allXhtml).toContain('class="pt-exercises"');
+      expect(allXhtml).not.toContain('pt-ex-static');
+      expect(allXhtml).not.toContain('chlorophyll');
+      expect(allXhtml).not.toContain('green pigment');
+      const exXhtml = book.spine.map((s) => text(book, s.path)).find((t) => t.includes('class="pt-exercises"'))!;
+      const { data } = dataOf(exXhtml);
+      expect(data.keys).toBe('omit');
+      expect(data.exercises[0]!.slots[0]!.accept).toBeUndefined();
+    });
+  }
 });

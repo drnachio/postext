@@ -87,6 +87,8 @@ export const PDF_OPTIONS: OptionSpec[] = [
 export const HTML_OPTIONS: OptionSpec[] = [
   { name: 'mode', kind: 'string', arg: 'single|multi', help: 'Pages in one column (single) or side by side (multi, default)' },
   { name: 'assets', kind: 'string', arg: 'embed|folder', help: 'Pictures and fonts inside the file (embed) or beside it in assets/ (folder)' },
+  { name: 'exercise-keys', kind: 'string', arg: 'embed|omit', help: 'Carry exercise answer keys in the HTML (embed, default) or omit them for server-side grading (omit)' },
+  { name: 'answer-key', kind: 'string', arg: 'FILE', help: 'Write the exercise answer keys as a separate JSON file for server-side grading' },
 ];
 
 /** Every version on one page, with a switcher for the reader (#1986). */
@@ -100,6 +102,8 @@ export const EPUB_OPTIONS: OptionSpec[] = [
   { name: 'image-quality', kind: 'number', arg: '1-100', help: 'JPEG quality of optimised pictures (default 82)' },
   { name: 'convert-webp', kind: 'boolean', help: 'Write WebP pictures as JPEG or PNG, for Kindle (default off)' },
   { name: 'marketplace', kind: 'string', arg: 'com|co.uk|de|…', help: 'Kindle store whose delivery fee the weight report estimates (default com)' },
+  { name: 'exercise-keys', kind: 'string', arg: 'embed|omit', help: 'Carry exercise answer keys in the EPUB (embed, default) or omit them for server-side grading (omit)' },
+  { name: 'answer-key', kind: 'string', arg: 'FILE', help: 'Write the exercise answer keys as a separate JSON file for server-side grading' },
 ];
 
 export const IMAGE_OPTIONS: OptionSpec[] = [

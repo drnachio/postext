@@ -173,4 +173,19 @@ describe('renderToScorm (#1265)', () => {
     expect(leaves.exercises.map((e) => e.points)).toEqual([1]);
     if (xmllint) validate(files, '1.2');
   });
+
+  it('warns when exercises.digital.keys is "omit" in a SCORM package (#2292)', async () => {
+    const doc = buildDocument({ markdown: '# Unit\n\n:::exercise\nFill [[water]].\n:::\n' }, {
+      ...config,
+      exercises: { digital: { keys: 'omit' } },
+    });
+    const warnings: Array<{ kind: string; detail?: string }> = [];
+    await renderToScorm([doc], {
+      version: '1.2',
+      layout: 'fixed',
+      metadata: { title: 'Test', language: 'en' },
+      onWarning: (w) => warnings.push(w),
+    });
+    expect(warnings.some((w) => w.kind === 'unsupported' && w.detail?.includes('keys'))).toBe(true);
+  });
 });

@@ -50,13 +50,14 @@ export interface ExerciseResultSlot {
   solution: ExerciseValue;
 }
 
-/** What `onResult` hears (#1267): an exercise as it stands after
- *  `event`. `'open'` is its state when the script sets it up (a returning
- *  reader's answers), `'check'` a Check pressed (or, with instant checking,
- *  an answer changed), `'reset'` Try again, `'solution'` its solution
- *  shown. */
+/** What `onResult` (and the bubbling `postext:exercise` CustomEvent) hears
+ *  (#1267, #2292): an exercise as it stands after `event`. `'open'` is its
+ *  state when the script sets it up (a returning reader's answers), `'check'`
+ *  a Check pressed (or, with instant checking, an answer changed), `'change'`
+ *  a learner's answer edited before checking (including keyless outputs),
+ *  `'reset'` Try again, `'solution'` its solution shown. */
 export interface ExerciseResult {
-  event: 'open' | 'check' | 'reset' | 'solution';
+  event: 'open' | 'check' | 'change' | 'reset' | 'solution';
   /** What its answers are kept under. */
   key: string;
   id: number;
@@ -65,6 +66,8 @@ export interface ExerciseResult {
   style: string;
   anchor?: string;
   title?: string;
+  /** True when the digital output omitted answer keys (`exercises.digital.keys: 'omit'`, #2292). */
+  keyless?: boolean;
   /** Graded slots right, and graded slots (a word of a mark exercise not to
    *  be marked counts when it is marked), as the bar's score. */
   right: number;
@@ -77,8 +80,42 @@ export interface ExerciseResult {
   /** The attempt takes no more answers: its checks spent, or its solution
    *  shown under limited checks. */
   locked: boolean;
-  /** The graded slots, for a host that records each answer. */
+  /** The graded slots (or all answerable slots in keyless mode), for a host
+   *  that records or grades each answer. */
   slots: ExerciseResultSlot[];
+}
+
+/** External grading feedback applied from a host/server (#2292). */
+export interface ExerciseFeedback {
+  /** Per-slot verdict (`true` right, `false` wrong, `null` clear), keyed by
+   *  slot key (e.g. `'g1'`, `'q1'`). */
+  slots?: Record<string, boolean | null>;
+  /** Optional score shown in the exercise bar. */
+  right?: number;
+  total?: number;
+  /** Optional custom score message (overrides `{right} of {total}`). */
+  message?: string;
+}
+
+/** Snapshot of one attached exercise's current learner answers (#2292). */
+export interface ExerciseAnswersSnapshot {
+  key: string;
+  id: number;
+  ordinal: number;
+  number: string;
+  kind: ExerciseKind;
+  anchor?: string;
+  values: Record<string, ExerciseValue>;
+}
+
+/** Public handle exposed on `window.PostextExercises` by the standalone
+ *  script (and returned on the cleanup function's properties, #2292). */
+export interface PostextExercisesHandle {
+  /** Return every attached exercise's current answers keyed by exercise key. */
+  getAnswers(): Record<string, ExerciseAnswersSnapshot>;
+  /** Paint server-graded feedback (`✓`/`✗` and score) onto one exercise,
+   *  matched by storage key, anchor, or numeric id. */
+  applyFeedback(exercise: string | number, fb: ExerciseFeedback): boolean;
 }
 
 export interface AttachExercisesOptions {
@@ -115,7 +152,7 @@ interface Runtime {
   solutionValue(slot: ExerciseSlot, record: Pick<ExerciseRecord, 'kind'>, trueFalse?: [string, string]): ExerciseValue;
   actionsOf(record: Pick<ExerciseRecord, 'kind' | 'slots' | 'key' | 'solution'>): { check: boolean; solution: boolean; reset: boolean };
   pointsOf(record: Pick<ExerciseRecord, 'kind' | 'slots'>): number;
-  attach(root: Element | ShadowRoot | Document, options?: AttachExercisesOptions): () => void;
+  attach(root: Element | ShadowRoot | Document, options?: AttachExercisesOptions): (() => void) & PostextExercisesHandle;
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the DOM side works on untyped JSON and elements of any document */
@@ -391,10 +428,11 @@ function exerciseRuntime(): Runtime {
     return () => { if (style.parentNode) style.parentNode.removeChild(style); };
   }
 
-  function attach(root: any, options?: AttachExercisesOptions): () => void {
+  function attach(root: any, options?: AttachExercisesOptions): (() => void) & PostextExercisesHandle {
     const opts = options || {};
     const doc: Document = root.nodeType === 9 ? root : root.ownerDocument;
     const cleanups: Array<() => void> = [];
+    const controllers: any[] = [];
     cleanups.push(addStyle(root));
     const scopes: Array<{ scope: any; data: ExerciseData; key?: string }> = [];
     if (opts.data) {
@@ -420,21 +458,47 @@ function exerciseRuntime(): Runtime {
       // answers apart, as their exercise ids may meet.
       const own = scopes[k]!.key;
       const scopeKey = opts.storageKey ? base + (scopes.length > 1 ? ':' + k : '') : own || base + (scopes.length > 1 ? ':' + k : '');
-      for (let j = 0; j < data.exercises.length; j++) setUp(scopes[k]!.scope, data, data.exercises[j]!, scopeKey, opts, doc, cleanups);
+      for (let j = 0; j < data.exercises.length; j++) {
+        const ctrl = setUp(scopes[k]!.scope, data, data.exercises[j]!, scopeKey, opts, doc, cleanups);
+        if (ctrl) controllers.push(ctrl);
+      }
       const scope = scopes[k]!.scope;
       cleanups.push(() => {
         const left = scope.querySelectorAll('.pt-ex-mark,.pt-ex-menu');
         for (let i = 0; i < left.length; i++) if (left[i].parentNode) left[i].parentNode.removeChild(left[i]);
       });
     }
+    function getAnswers(): Record<string, ExerciseAnswersSnapshot> {
+      const out: Record<string, ExerciseAnswersSnapshot> = {};
+      for (let i = 0; i < controllers.length; i++) {
+        const c = controllers[i];
+        const snap: ExerciseAnswersSnapshot = c.snapshot();
+        out[snap.key] = snap;
+      }
+      return out;
+    }
+    function applyFeedback(exercise: string | number, fb: ExerciseFeedback): boolean {
+      let matched = false;
+      for (let i = 0; i < controllers.length; i++) {
+        const c = controllers[i];
+        if (c.key === exercise || c.record.id === exercise || String(c.record.id) === String(exercise) || (c.record.anchor && c.record.anchor === exercise)) {
+          c.applyFeedback(fb);
+          matched = true;
+        }
+      }
+      return matched;
+    }
     let done = false;
-    return () => {
+    const detach: any = () => {
       if (done) return;
       done = true;
       for (let i = cleanups.length - 1; i >= 0; i--) {
         try { cleanups[i]!(); } catch (e) { void e; }
       }
     };
+    detach.getAnswers = getAnswers;
+    detach.applyFeedback = applyFeedback;
+    return detach;
   }
 
   /** The text of the line an element stands on (a paragraph or a list
@@ -484,7 +548,8 @@ function exerciseRuntime(): Runtime {
     if (outers.length === 0 && found.length === 0) return null;
     const persist = opts.persist !== undefined ? opts.persist : !!opts.store || data.persist !== false;
     const store = opts.store;
-    const instant = (opts.check || data.check) === 'instant';
+    const keyless = data.keys === 'omit';
+    const instant = !keyless && (opts.check || data.check) === 'instant';
     const words: any = data.words || {};
     const look = (data.styles && data.styles[rec.style]) || { correct: '#1e8e3e', wrong: '#c5221f', answer: '#d6246e', ink: 'currentColor', marker: 'none', trueFalse: words.trueFalse || ['T', 'F'] };
     const tf: [string, string] = look.trueFalse;
@@ -725,9 +790,13 @@ function exerciseRuntime(): Runtime {
 
     /** The categories of a sort exercise, in the order of its columns. */
     const categories: string[] = [];
-    for (let i = 0; i < rec.slots.length; i++) {
-      const s = rec.slots[i]!;
-      if (s.kind === 'category' && s.accept && s.accept[0] !== undefined && categories.indexOf(s.accept[0]) < 0) categories.push(s.accept[0]);
+    if (rec.categories && rec.categories.length > 0) {
+      for (let i = 0; i < rec.categories.length; i++) categories.push(rec.categories[i]!);
+    } else {
+      for (let i = 0; i < rec.slots.length; i++) {
+        const s = rec.slots[i]!;
+        if (s.kind === 'category' && s.accept && s.accept[0] !== undefined && categories.indexOf(s.accept[0]) < 0) categories.push(s.accept[0]);
+      }
     }
     const columnWidgets: any[] = [];
     function refreshColumns(): void {
@@ -1325,8 +1394,8 @@ function exerciseRuntime(): Runtime {
     // An exercise with nothing to check, show or answer (a talk with a
     // classmate) has no bar.
     const actions = actionsOf(rec);
-    const checkable = actions.check;
-    const solvable = actions.solution;
+    const checkable = !keyless && actions.check;
+    const solvable = !keyless && actions.solution;
     const resettable = actions.reset && widgets.length > 0;
     const hasHints = !!rec.hints && rec.hints.length > 0;
 
@@ -1495,24 +1564,68 @@ function exerciseRuntime(): Runtime {
       return { right, total };
     }
 
-    /** The exercise as it stands, to the host (#1267). */
+    /** The exercise as it stands, to the host (#1267, #2292). */
     function report(event: ExerciseResult['event']): void {
-      if (!opts.onResult) return;
-      const sc = score();
+      const target = outer || scope;
+      const canDispatch = typeof CustomEvent === 'function' && target && typeof target.dispatchEvent === 'function';
+      if (!opts.onResult && !canDispatch) return;
+      const sc = keyless ? { right: 0, total: 0 } : score();
       const slots: ExerciseResultSlot[] = [];
       for (let i = 0; i < rec.slots.length; i++) {
         const sl = rec.slots[i]!;
-        if (!isGraded(sl, rec)) continue;
-        slots.push({ key: sl.key, kind: sl.kind, value: sl.kind === 'word' ? state.v._found : state.v[sl.key], right: verdict(sl), solution: solutionValue(sl, rec, tf) });
+        if (sl.bare) continue;
+        if (!keyless && !isGraded(sl, rec)) continue;
+        if (keyless && rec.kind === 'sort' && sl.kind === 'text') continue;
+        slots.push({
+          key: sl.key,
+          kind: sl.kind,
+          value: sl.kind === 'word' ? state.v._found : state.v[sl.key],
+          right: keyless ? null : verdict(sl),
+          solution: keyless ? undefined : solutionValue(sl, rec, tf),
+        });
       }
       const result: ExerciseResult = {
         event, key, id: rec.id, number: rec.number, kind: rec.kind, style: rec.style,
         right: sc.right, total: sc.total, checks: state.n, resets: state.r,
-        checked: state.checked || instant, locked: locked(), slots,
+        checked: keyless ? false : (state.checked || instant), locked: locked(), slots,
       };
+      if (keyless) result.keyless = true;
       if (rec.anchor) result.anchor = rec.anchor;
       if (rec.title) result.title = rec.title;
-      try { opts.onResult(result); } catch (e) { void e; }
+      if (opts.onResult) { try { opts.onResult(result); } catch (e) { void e; } }
+      if (canDispatch) {
+        try { target.dispatchEvent(new CustomEvent('postext:exercise', { bubbles: true, composed: true, detail: result })); } catch (e) { void e; }
+      }
+    }
+
+    /** Apply grading feedback from a server or host (#2292). */
+    function applyFeedback(fb: ExerciseFeedback): void {
+      if (!fb) return;
+      if (fb.slots) {
+        for (let i = 0; i < widgets.length; i++) {
+          const w = widgets[i];
+          if (Object.prototype.hasOwnProperty.call(fb.slots, w.slot.key)) {
+            const v = fb.slots[w.slot.key];
+            w.mark(v === undefined ? null : v, v !== null && v !== undefined);
+          }
+        }
+      }
+      if (scoreEl) {
+        if (fb.message !== undefined) {
+          scoreEl.textContent = fb.message;
+        } else if (typeof fb.right === 'number' && typeof fb.total === 'number' && fb.total > 0) {
+          const text = String(words.score || '{right} of {total} right').replace('{right}', String(fb.right)).replace('{total}', String(fb.total));
+          scoreEl.textContent = (fb.right === fb.total ? (words.correct || '') + ' ' : '') + text;
+        }
+      }
+    }
+
+    function snapshot(): ExerciseAnswersSnapshot {
+      const values: Record<string, ExerciseValue> = {};
+      for (const k in state.v) if (Object.prototype.hasOwnProperty.call(state.v, k)) values[k] = state.v[k];
+      const snap: ExerciseAnswersSnapshot = { key, id: rec.id, ordinal: rec.ordinal, number: rec.number, kind: rec.kind, values };
+      if (rec.anchor) snap.anchor = rec.anchor;
+      return snap;
     }
 
     function clearFeedback(): void {
@@ -1539,6 +1652,7 @@ function exerciseRuntime(): Runtime {
         for (let i = 0; i < widgets.length; i++) if (widgets[i].slot === slot) widgets[i].mark(null);
       }
       if (scoreEl) scoreEl.textContent = '';
+      report('change');
     }
 
     /** A slot answered: kept, repainted, checked when checking is instant. */
@@ -1596,10 +1710,10 @@ function exerciseRuntime(): Runtime {
     }
 
     paintAll();
-    if (state.checked || instant) feedback();
+    if (!keyless && (state.checked || instant)) feedback();
     if (solutionBtn) solutionBtn.setAttribute('aria-expanded', 'false');
     report('open');
-    return { record: rec, state, reveal, reset, feedback };
+    return { key, record: rec, state, reveal, reset, feedback, applyFeedback, snapshot };
   }
 
   return { normalizeAnswer, isGraded, checkSlot, solutionValue, actionsOf, pointsOf, attach };
@@ -1634,7 +1748,7 @@ export const exerciseSolutionValue: (slot: ExerciseSlot, record: Pick<ExerciseRe
  *  markup changes (calling the previous call's return value first).
  *  Returns a function that takes every control off and puts the page's
  *  markup back as it was. */
-export function attachExercises(root: Element | ShadowRoot | Document, options?: AttachExercisesOptions): () => void {
+export function attachExercises(root: Element | ShadowRoot | Document, options?: AttachExercisesOptions): (() => void) & PostextExercisesHandle {
   return runtime.attach(root, options);
 }
 
@@ -1650,7 +1764,10 @@ export const EXERCISE_RUNTIME: string = exerciseRuntime.toString();
  *  the answers are kept under the page's path. */
 export const EXERCISE_SCRIPT = `(function () {
   var runtime = (${exerciseRuntime.toString()})();
-  function go() { runtime.attach(document, {}); }
+  function go() {
+    var handle = runtime.attach(document, {});
+    if (typeof window !== 'undefined') window.PostextExercises = { getAnswers: handle.getAnswers, applyFeedback: handle.applyFeedback };
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go);
   else go();
 })();

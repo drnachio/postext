@@ -7,7 +7,7 @@
 // pictures once (`renderHtmlBookVersions`).
 
 import { join } from 'node:path';
-import { htmlBookFiles, redistributableFaces, renderHtmlBook, renderHtmlBookVersions } from 'postext';
+import { exerciseAnswerKey, htmlBookFiles, redistributableFaces, renderHtmlBook, renderHtmlBookVersions } from 'postext';
 import { diagramInkHex, mimeForFile } from 'postext/bundle';
 import { UsageError, type Options } from '../args';
 import type { FontSet } from '../fonts';
@@ -78,4 +78,10 @@ export async function writeHtml(
   await Promise.all(written);
   await writeOut(page, html);
   reporter.output({ kind: 'html', path: page, bytes: byteLength(html), pages: layout.pageCount });
+  const keyPath = opts.string('answer-key');
+  if (keyPath) {
+    const keyJson = JSON.stringify(exerciseAnswerKey(layout.docs), null, 2) + '\n';
+    await writeOut(keyPath, keyJson);
+    reporter.output({ kind: 'answer-key', path: keyPath, bytes: byteLength(keyJson) });
+  }
 }

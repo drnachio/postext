@@ -73,7 +73,7 @@ const escapeAttr = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '
 /** JSON in a `<script>`: nothing in it closes the element. */
 const scriptJson = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c');
 
-const GO = '  function go() { runtime.attach(document, {}); }';
+const GO = "  function go() {\n    var handle = runtime.attach(document, {});\n    if (typeof window !== 'undefined') window.PostextExercises = { getAnswers: handle.getAnswers, applyFeedback: handle.applyFeedback };\n  }";
 /** The exercise script of a page with versions: the exercises of the
  *  version shown are answerable, and those of the version left are put
  *  back as they were written. */
@@ -81,7 +81,11 @@ export const EXERCISE_VERSIONS_SCRIPT = (() => {
   if (!EXERCISE_SCRIPT.includes(GO)) throw new Error('postext: the exercise script changed; update bookVariants.ts');
   return EXERCISE_SCRIPT.replace(GO, [
     '  var off = null;',
-    '  function go() { if (off) off(); off = runtime.attach(document, {}); }',
+    '  function go() {',
+    '    if (off) off();',
+    '    off = runtime.attach(document, {});',
+    "    if (typeof window !== 'undefined') window.PostextExercises = { getAnswers: off.getAnswers, applyFeedback: off.applyFeedback };",
+    '  }',
     "  document.addEventListener('postext:versionleave', function () { if (off) off(); off = null; });",
     "  document.addEventListener('postext:version', go);",
   ].join('\n'));

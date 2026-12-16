@@ -212,7 +212,8 @@ describe('the digital exercises on a screen (#1256, #1257, #1259)', () => {
     expect(checkExerciseSlot(others[0]!, null, rec)).toBeNull();
     expect(exerciseSolutionValue(others[0]!, rec)).toBe(false);
     const html = renderToHtml(doc);
-    expect(html.match(/data-pt-slot="x\d+"/g)).toHaveLength(4);
+    // Every word (1 target + 4 non-targets) gets a neutral reading-order w<n> slot (#2292).
+    expect(html.match(/data-pt-slot="w\d+"/g)).toHaveLength(5);
   });
 
   it('offers only the buttons that do something', () => {

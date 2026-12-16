@@ -256,6 +256,12 @@ export interface ExerciseSolutionsConfig {
 /** When an exercise's bar offers its solution (#1268). */
 export type ExerciseShowSolution = 'always' | 'afterCheck' | 'noChecksLeft' | 'never';
 
+/** Whether the digital outputs carry the answer keys (#2292): `'embed'`
+ *  includes them for client-side checking; `'omit'` leaves every answer,
+ *  worked solution and grading hint out of the HTML/EPUB so a server
+ *  grades the learner's answers. */
+export type ExerciseDigitalKeys = 'embed' | 'omit';
+
 /** How far a reader may go with an exercise in the digital outputs (HTML,
  *  EPUB, SCORM; #1268): the limits that turn practice into a test. Set
  *  for the book in `exercises.digital`, for a style in its `digital`. */
@@ -342,6 +348,11 @@ export interface ExercisesConfig {
     /** `'button'`: checked on demand; `'instant'`: as answered. Default
      *  `'button'`. */
     check?: 'button' | 'instant';
+    /** `'embed'`: carry the answer keys in the HTML/EPUB for client-side
+     *  checking (default); `'omit'`: omit every answer key and worked
+     *  solution from the digital output so a host/LMS grades on the server
+     *  (#2292). */
+    keys?: ExerciseDigitalKeys;
     /** The score that passes, a percentage of the graded slots right
      *  (#1268): a SCORM package reports passed or failed against it.
      *  `0`: none, no pass or fail. Default `0`. */

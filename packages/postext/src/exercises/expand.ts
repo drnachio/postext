@@ -798,7 +798,7 @@ class Emitter {
       for (const [a, b] of wordRanges(span.text, this.ctx.locale)) {
         if (a > last) out.push(sliceRun(piece, last, a));
         const word = sliceRun(piece, a, b);
-        const slot = `x${++this.markWords}`;
+        const slot = `w${++this.markWords}`;
         this.slots.push({ key: slot, kind: 'mark', correct: [] });
         out.push(chipRun(this.ids.markPlain, word, word.sourceMap[0] ?? src, { exercise: { ex: this.ex.id, slot } }));
         last = b;
@@ -810,13 +810,16 @@ class Emitter {
 
   private markRun(gap: ExerciseGap, n: number, at: number): Run {
     const words: Run = { text: gap.texts[0] ?? '', spans: gap.options[0] ?? [], sourceMap: [] };
-    this.slots.push({ key: `m${n}`, kind: 'mark', correct: [1] });
+    const slot = `w${++this.markWords}`;
+    this.slots.push({ key: slot, kind: 'mark', correct: [1] });
     // How the answer shows the word: a ring (the default), a box, a line
     // under it, a highlight; per word (`[[riega]]{mark=underline}`) or for
-    // the exercise.
+    // the exercise. In the pupil's edition unanswered targets share
+    // `markPlain` and neutral reading-order `w<n>` keys with every other
+    // word so neither box geometry nor slot keys leak the answer (#2292).
     const look = (gap.attrs?.mark ?? this.ex.attrs.mark ?? 'circle').trim();
     const on = look === 'box' || look === 'underline' || look === 'highlight' ? `${this.ids.markOn}-${look}` : this.ids.markOn;
-    return chipRun(this.answered(n === 1) ? on : this.ids.mark, words.spans.length > 0 ? words : textRun(words.text, at), at, this.hit(`m${n}`, n === 1));
+    return chipRun(this.answered(n === 1) ? on : this.ids.markPlain, words.spans.length > 0 ? words : textRun(words.text, at), at, this.hit(slot, n === 1));
   }
 
   private keyOfGaps(): void {
@@ -839,12 +842,8 @@ class Emitter {
     if (words.length === 0 && this.ex.kind !== 'sort') {
       for (const g of this.ex.gaps) if (!g.gap.choice && !(this.example && g.n === 1)) words.push(textRun(g.gap.texts[g.gap.correct[0] ?? 0] ?? '', this.at));
     }
-    const order = this.style.bank.order === 'written'
-      ? words.map((_, k) => k)
-      : this.style.bank.order === 'alpha'
-        ? words.map((_, k) => k).sort((a, b) => words[a]!.text.localeCompare(words[b]!.text, this.ctx.locale))
-        : shuffledOrder(words.length, seededRandom(this.book.seed, this.ex.ordinal, 'bank'));
-    const parts = bankChips(order, empty, (k) => chipRun(this.ids.word, words[k]!, words[k]!.sourceMap[0] ?? this.at, this.ex.kind === 'sort' ? { exercise: { ex: this.ex.id, slot: `s${k + 1}` } } : {}),
+    const order = this.bankOrder(words);
+    const parts = bankChips(order, empty, (k, pos) => chipRun(this.ids.word, words[k]!, words[k]!.sourceMap[0] ?? this.at, this.ex.kind === 'sort' ? { exercise: { ex: this.ex.id, slot: `s${pos + 1}` } } : {}),
       (at) => chipRun(this.ids.word, EMPTY_RUN, at, { sourceOffsets: [] }), () => textRun(this.style.bank.separator, this.at));
     if (parts.length === 0) return [];
     const boxId = this.style.bank.box && this.ctx.boxIds.has(this.style.bank.box) ? this.style.bank.box : this.ids.bankBox;
@@ -1060,9 +1059,26 @@ class Emitter {
     });
     out.push(cols.end);
     // The words to sort: which category each answers.
-    // The bank's word `s<n>` is the n-th item counted through the categories.
-    cats.flatMap((c) => c.items.map(() => plain(c.name))).forEach((name, k) => this.slots.push({ key: `s${k + 1}`, kind: 'category', accept: [name] }));
+    // The bank's word `s<n>` is the n-th item in printed (bank) order so
+    // slot keys never leak category grouping in keyless outputs (#2292).
+    const flatWords: Run[] = cats.flatMap((c) => c.items);
+    const flatCats = cats.flatMap((c) => c.items.map(() => plain(c.name)));
+    readBankLines(this.blocks, this.ex.banks, flatWords, this.ctx.editing === true, this.at);
+    const order = this.bankOrder(flatWords);
+    order.forEach((k, pos) => {
+      if (k < flatCats.length) this.slots.push({ key: `s${pos + 1}`, kind: 'category', accept: [flatCats[k]!] });
+    });
     return out;
+  }
+
+  /** Order of bank words (shared between `bank()` and `sort()` so slot keys
+   *  `s1..sN` always match printed bank positions, #2292). */
+  private bankOrder(words: readonly Run[]): number[] {
+    if (this.style.bank.order === 'written') return words.map((_, k) => k);
+    if (this.style.bank.order === 'alpha') {
+      return words.map((_, k) => k).sort((a, b) => words[a]!.text.localeCompare(words[b]!.text, this.ctx.locale));
+    }
+    return shuffledOrder(words.length, seededRandom(this.book.seed, this.ex.ordinal, 'bank'));
   }
 
   private grid(): ContentBlock[] {
@@ -1170,6 +1186,7 @@ class Emitter {
       ...(hints.length > 0 ? { hints } : {}),
       ...(this.ex.attrs.id ? { anchor: this.ex.attrs.id } : {}),
       ...(this.ex.attrs.mark ? { mark: this.ex.attrs.mark } : {}),
+      ...(this.ex.kind === 'sort' && this.ex.categories.length > 0 ? { categories: this.ex.categories.map((c) => plain(c.name)) } : {}),
       ...(this.grids.length > 0 ? { grids: this.grids } : {}),
       ...(this.ex.attrs.id ? { anchorText: this.anchorText() } : {}),
       ...(this.ex.attrs.title ? { title: this.ex.attrs.title } : {}),

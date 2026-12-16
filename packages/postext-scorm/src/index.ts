@@ -81,6 +81,9 @@ function defaultItems(docs: readonly VDTDocument[]): ScormItem[] {
  */
 export async function renderToScorm(docs: readonly VDTDocument[], options: RenderToScormOptions): Promise<Uint8Array> {
   if (docs.length === 0) throw new Error('renderToScorm: no documents');
+  if (docs.some((d) => d.exerciseDigital?.keys === 'omit')) {
+    options.onWarning?.({ kind: 'unsupported', detail: 'exercises.digital.keys: "omit" disables client-side grading; SCORM LMS scoring requires embedded keys' });
+  }
   const { layout, version, signal } = options;
   const items = options.items ?? defaultItems(docs);
   const metadata = { ...options.metadata, identifier: bookIdentifier(options.metadata) };
