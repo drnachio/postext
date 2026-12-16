@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 206 · Mayakovsky in steps: the lesenka as he printed it ═════
 // https://postext.dev/en/cookbook/stepped-verse-lesenka
 // Code: MIT · Text: V. Mayakovsky, Стихи о советском паспорте, 1929 (PD; PSS, vol. 10)
-// Fonts: Sofia Sans Extra Condensed, Golos Text (SIL OFL 1.1) · Needs postext ≥ 1.100.0
+// Fonts: Sofia Sans Extra Condensed, Golos Text (SIL OFL 1.1) · Needs postext ≥ 1.139.1
 import { buildDocumentWithFonts, renderPageToCanvas } from 'https://esm.sh/postext';
 import { renderToPdf, decompressWoff2 } from 'https://esm.sh/postext-pdf';
 
@@ -53,7 +53,7 @@ const on = (x, y, u, v) => [x + u * UX - v * UY, y + u * UY + v * UX]; // a poin
 // it fits; one wider than the whole measure turns over, `hang` in from its own start.
 // align=start on the fence sets the poem flush left; by default it is centred.
 const LOCALE = 'ru';
-const verse = { turnover: 'hang', hang: em(2), tighten: true }; // config().bodyText.verse
+const verse = { turnover: 'hang', hang: em(2), tighten: true }; // config.bodyText.verse
 const paragraphStyles = [
   { id: 'step', fontFamily: TEXT, fontSize: pt(BODY), lineHeight: pt(LEAD), color: col('ink'),
     textAlign: 'left', indent: mm(38), firstLineIndent: pt(0),
@@ -79,8 +79,9 @@ const lineNumbers = { enabled: true, count: 'verse', restart: 'document', interv
 // #region cover: a passport thrown at the page, drawn with paths
 const P = [60, 78]; // the passport's top corner
 const flat = { pages: 'opener' }; // the shapes: in the header slot, for the cover alone
-const cover = { id: 'cover', numbered: false, breakBefore: { enabled: true, parity: 'odd' },
-  advancedDesign: { enabled: true, slot: { elements: [
+const cover = { id: 'cover', numbered: false, span: 'page',
+  breakBefore: { enabled: true, parity: 'odd' },
+  advancedDesign: { enabled: true, minHeight: mm(225), slot: { elements: [
     text('year', '{attr.year}', 28, 'ink', at('page', 'top-right', -14, 15)),
     text('one', '{attr.one}', 52, 'ink', at('page', 'top-left', 14, 182)),
     text('two', '{attr.two}', 52, 'red', { ...at('#one', 'right-of', 3, 17) }),
@@ -121,17 +122,50 @@ const box = (id, y, top, bottom) => ({ id, placement: 'fixed', background: col('
 const calloutStyles = [box('finale', -20.6, 10, 5), box('colophon', 0, 2, 8)];
 // #endregion
 
-const config = () => ({
+// Screen edition (htmlViewer.overrides): continuous flow, scaled poster header, inline finale.
+const S = 0.8; // poster scale for the 137 mm screen column (136 × 208 mm)
+const sc = (el) => (el.kind === 'path'
+  ? { ...el, pages: undefined,
+    placement: { ...at('container', 'top-left'), size: { width: mm(W * S), height: mm(H * S) } } }
+  : { ...el, pages: undefined, fontSize: pt(26 * S),
+    placement: at('container', 'top-left', 14 * S, 15 * S) });
+const screenCover = { id: 'cover', numbered: false, span: 'column',
+  breakBefore: { enabled: false }, marginBottom: mm(8),
+  advancedDesign: { enabled: true, minHeight: mm(H * S), slot: { elements: [
+    ...coverShapes.map(sc),
+    text('year', '{attr.year}', 28 * S, 'ink', at('container', 'top-right', -14 * S, 15 * S),
+      { align: 'right' }),
+    text('one', '{attr.one}', 52 * S, 'ink', at('container', 'top-left', 14 * S, 182 * S)),
+    text('two', '{attr.two}', 52 * S, 'red', at('#one', 'right-of', 3 * S, 17 * S)),
+    text('three', '{attr.three}', 118 * S, 'ink', at('container', 'top-left', 14 * S, 214.7 * S)),
+  ] } } };
+const inlineBox = (id, top, bottom, mTop, mBottom) => ({ id, placement: 'here',
+  background: col('red'), stripe: { enabled: false }, marginTop: mm(mTop),
+  marginBottom: mm(mBottom),
+  padding: { top: mm(top), right: mm(10), bottom: mm(bottom), left: mm(10) } });
+const screen = {
+  header: { elements: [] }, footer: { elements: [] },
+  lineNumbers: { ...lineNumbers, gap: mm(-12) },
+  paragraphStyles: [
+    { ...paragraphStyles[0], indent: mm(16) },
+    { ...paragraphStyles[1], fontSize: pt(26), lineHeight: pt(24.5) },
+    paragraphStyles[2],
+  ],
+  headingStyles: [screenCover],
+  calloutStyles: [inlineBox('finale', 9, 6, 10, 2.2), inlineBox('colophon', 3, 5, 0, 0)],
+};
+
+const config = {
   locale: LOCALE, // written out, never LANG: the poem is Russian in every edition
   colorPalette, lineNumbers, paragraphStyles, characterStyles, calloutStyles, header,
-  footer: { elements: [] },
+  footer: { elements: [] }, htmlViewer: { overrides: screen },
   page: { sizePreset: '70x108/16', dpi: 150, backgroundColor: col('paper'), margins },
   layout: { layoutType: 'single' }, // the default is two columns
   bodyText: { fontFamily: TEXT, fontSize: pt(BODY), lineHeight: pt(LEAD), color: col('ink'),
-    textAlign: 'left', verse },
+    textAlign: 'left', avoidRunts: true, verse },
   headings: { fontFamily: DISPLAY, fontWeight: 900, levels: [{ level: 1 }] },
   headingStyles: [cover],
-});
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 // The poem (content.text.en.md), then the colophon (content.<lang>.md).
@@ -144,7 +178,7 @@ const FONTS = { // every face the pages use, loaded before the build
 };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
-const doc = await buildDocumentWithFonts({ markdown }, config(), kitCyrillicFonts(FONTS));
+const doc = await buildDocumentWithFonts({ markdown }, config, kitCyrillicFonts(FONTS));
 showPages(doc, { title: 'Стихи о советском паспорте' });
 offerPdf(() => renderToPdf(doc, { fontProvider: cyrillicPdfProvider }), `${RECIPE}.pdf`);
 

@@ -816,6 +816,34 @@ describe('reflowable rendition: line numbers of verse (#621)', () => {
     expect(all).not.toContain('pt-line-number');
     expect(pub.items.find((i) => i.href === 'styles/book.css')!.data as string).not.toContain('.pt-line-number');
   });
+
+  it('pads only numbered stanzas and applies lineNumbers typography and dark-callout verse contrast (#2323)', async () => {
+    const md = [
+      poem, '',
+      ':::callout{type="finale"}',
+      ':::verse{style="shout" align=start}',
+      'First step',
+      '+ second step',
+      ':::',
+      ':::',
+    ].join('\n');
+    const cfg = {
+      ...baseConfig,
+      bodyText: { ...baseConfig.bodyText, color: { hex: '#171412', model: 'hex' as const } },
+      lineNumbers: { enabled: true, interval: 5, fontWeight: 900, color: { hex: '#c9281b', model: 'hex' as const } },
+      paragraphStyles: [{ id: 'shout', color: { hex: '#f0e7d6', model: 'hex' as const }, fontWeight: 900 }],
+      calloutStyles: [{ id: 'finale', backgroundEnabled: true, background: { hex: '#c9281b', model: 'hex' as const } }],
+    };
+    const { pub, files, all } = await render([layOut(md, cfg)]);
+    expectSound(pub, files);
+    expect(all).toContain('class="pt-stanza pt-stanza-numbered"');
+    expect(all).toContain('class="pt-stanza ps-shout"');
+    expect(all).not.toContain('pt-stanza-numbered ps-shout');
+    const css = pub.items.find((i) => i.href === 'styles/book.css')!.data as string;
+    expect(css).toContain('.pt-stanza-numbered {\n  padding-left: 3em;\n}');
+    expect(css).toMatch(/\.pt-line-number \{[^}]*font-weight: 900;[^}]*color: #c9281b;/);
+    expect(css).toMatch(/aside\.pt-callout-finale div\.pt-verse\.ps-shout, aside\.pt-callout-finale div\.pt-stanza\.ps-shout \{[^}]*color: #f0e7d6;/);
+  });
 });
 
 describe('reflowable rendition: hanging paragraph styles (#620)', () => {

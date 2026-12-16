@@ -28,7 +28,7 @@ I libri che Lissitzky disegnò per Majakovskij gridano con il peso e il colore. 
 
 <Excerpt region="numbers" />
 
-[`lineNumbers`](/it/docs/configuration-notes-references#numeri-di-riga) conta le righe di una poesia, e un gradino è una riga. La poesia è scritta con un blocco per pagina, quindi `lineStart=44` e `lineStart=87` continuano il conto. La colonna parte dal taglio, così il campo rosso va al vivo; lo stile di paragrafo fa rientrare i versi di 38 mm e un `gap` negativo porta i numeri all'interno.
+[`lineNumbers`](/it/docs/configuration-notes-references#numeri-di-riga) conta le righe di una poesia, e un gradino è una riga. La poesia sta in un unico blocco `:::verse` continuo, così `restart: 'document'` continua il conto dalle pagine 2 alla 4 senza spezzare il testo nei formati fluidi. La colonna parte dal taglio, così il campo rosso va al vivo; lo stile di paragrafo fa rientrare i versi di 38 mm e un `gap` negativo porta i numeri all'interno.
 
 ### 4 · Disegnare la copertina con i tracciati
 

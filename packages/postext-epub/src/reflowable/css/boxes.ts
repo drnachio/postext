@@ -416,6 +416,18 @@ export function createBoxRules(deps: BoxRulesDeps) {
         `text-indent: ${round(pFirst / effPx)}em`,
         `margin-block-end: ${effMb > 0 ? `${round(effMb / effPx)}em` : '0'}`,
       ]));
+      const vDecls = [
+        inh?.has('fontFamily') && c.body.fontFamily !== s.fontFamily && fam(c.body.fontFamily),
+        inh?.has('color') && c.body.color.hex !== s.color.hex && color(c.body.color),
+        restoreLight && color(s.color),
+        inh?.has('fontWeight') && c.body.fontWeight !== s.fontWeight && `font-weight: ${c.body.fontWeight}`,
+        cPx !== bodyPx && (inh?.has('fontSize') ? 'font-size: 1em' : `font-size: ${round(sPx / cPx)}em`),
+        lh(effLh, effPx),
+      ];
+      const vSel = exFrame
+        ? `aside.${cCls} div.pt-verse.${cls}, aside.${cCls} div.pt-stanza.${cls}, div.pt-exercise.${cCls} div.pt-verse.${cls}, div.pt-exercise.${cCls} div.pt-stanza.${cls}`
+        : `aside.${cCls} div.pt-verse.${cls}, aside.${cCls} div.pt-stanza.${cls}`;
+      if (vDecls.some(Boolean)) out.push(rule(vSel, vDecls));
       if (effSb !== effMb && (effMb > 0 || effSb > 0)) {
         out.push(rule(midSel, [`margin-block-end: ${round(effSb / effPx)}em`]));
       }

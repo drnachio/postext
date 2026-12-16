@@ -107,4 +107,20 @@ describe('near-white heading contrast guard in reflowable EPUB (#2245)', () => {
     expect(decls(rules, 'h1')).toContain('color: #1c2a1e');
     expect(decls(rules, 'p.ps-colophon, div.pt-verse.ps-colophon, div.pt-stanza.ps-colophon')).toContain('color: #1c2a1e');
   });
+
+  it('restores light ink on styled verse/stanzas inside dark callouts (#2323)', () => {
+    const doc = layOut(
+      ':::callout{type="finale"}\n:::verse{style="shout" align=start}\nRead this,\n+ envy,\n:::\n:::',
+      {
+        ...baseConfig,
+        bodyText: { color: hex('#171412') },
+        paragraphStyles: [{ id: 'shout', color: hex('#f0e7d6'), fontWeight: 900 }],
+        calloutStyles: [{ id: 'finale', backgroundEnabled: true, background: hex('#c9281b') }],
+      },
+    );
+    const rules = bookStylesheet(doc.config, '', { vertical: false, calloutParaStyles: ['finale\u0000shout'] }).rules;
+
+    expect(decls(rules, 'p.ps-shout, div.pt-verse.ps-shout, div.pt-stanza.ps-shout')).toContain('color: #171412');
+    expect(decls(rules, 'aside.pt-callout-finale div.pt-verse.ps-shout, aside.pt-callout-finale div.pt-stanza.ps-shout')).toContain('color: #f0e7d6');
+  });
 });

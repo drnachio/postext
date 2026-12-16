@@ -28,7 +28,7 @@ pageNotes: { "1": "封面：倾斜的红色护照压在米色圆盘和黑色楔�
 
 <Excerpt region="numbers" />
 
-[`lineNumbers`](/zh/docs/configuration-notes-references#行号)数的是诗行，一级台阶就是一行。全诗每页写一个围栏，`lineStart=44`和`lineStart=87`把计数接下去。栏从裁切边起，红色块才能出血；段落样式把诗缩进38毫米，负的`gap`把号码移进来。
+[`lineNumbers`](/zh/docs/configuration-notes-references#行号)数的是诗行，一级台阶就是一行。全诗写在一个连续的`:::verse`围栏里，`restart: 'document'`会在第2至第4页间连续编号，同时让流式输出保持完整不断开。栏从裁切边起，红色块才能出血；段落样式把诗缩进38毫米，负的`gap`把号码移进来。
 
 ### 4 · 用路径画封面
 

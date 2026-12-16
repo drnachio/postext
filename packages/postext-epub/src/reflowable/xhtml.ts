@@ -519,7 +519,7 @@ class Writer {
       const num = l.num !== undefined ? `<span class="pt-line-number" aria-hidden="true">${xmlText(l.num)}</span>` : '';
       return `<span class="pt-verse-line" style="${style}">${num}${this.inline(l.inl)}</span>`;
     }));
-    return `<div${this.classAttr(['pt-stanza', ...(node.cls ?? [])])}${this.dirAttr(node.dir)}>${pre}\n${lines.join('\n')}\n</div>`;
+    return `<div${this.classAttr(['pt-stanza', node.lines.some((l) => l.num !== undefined) && 'pt-stanza-numbered', ...(node.cls ?? [])])}${this.dirAttr(node.dir)}>${pre}\n${lines.join('\n')}\n</div>`;
   }
 
   /** A code listing (#624): `<pre><code>` as written, one source line a

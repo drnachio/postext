@@ -28,7 +28,7 @@ Os livros que Lissitzky desenhou para Maiakóvski gritam com peso e cor. Aqui qu
 
 <Excerpt region="numbers" />
 
-[`lineNumbers`](/pt/docs/configuration-notes-references#numeração-de-linhas) conta as linhas de um poema, e um degrau é uma linha. O poema é escrito com um bloco por página, por isso `lineStart=44` e `lineStart=87` continuam a contagem. A coluna começa no corte, para que o campo vermelho sangre; o estilo de parágrafo recua os versos 38 mm e um `gap` negativo traz os números para dentro.
+[`lineNumbers`](/pt/docs/configuration-notes-references#numeração-de-linhas) conta as linhas de um poema, e um degrau é uma linha. O poema fica em um único bloco `:::verse` contínuo, de modo que `restart: 'document'` mantém a contagem da página 2 à 4 sem quebrar o texto nas saídas fluidas. A coluna começa no corte, para que o campo vermelho sangre; o estilo de parágrafo recua os versos 38 mm e um `gap` negativo traz os números para dentro.
 
 ### 4 · Desenhar a capa com traçados
 
