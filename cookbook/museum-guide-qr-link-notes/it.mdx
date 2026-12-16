@@ -15,7 +15,7 @@ Una guida tascabile alle sale olandesi del Metropolitan Museum of Art: cinque di
 
 ### 1 · Scrivere link, stampare note
 
-Il codice è [la risposta breve](#la-risposta-breve) qui sopra. Il Markdown conserva link normali, `[La scheda del catalogo](https://www.metmuseum.org/…/436616)`, e `links.print: 'notes'` trasforma ciascuno in una nota numerata con l’indirizzo e il codice ([link su carta](/it/docs/configuration-notes-references#link-su-carta)). Le note sono note a piè di pagina: `numbering: 'document'` le conta lungo tutta la passeggiata, quindi il lettore incontra le note da 1 a 7, e `repeat: 'first'` lascia che l’ultima tappa citi il Hals con la sua nota 3 invece di stampare due volte lo stesso codice. Nel PDF il codice è disegnato in vettoriale ed è esso stesso un link.
+Il codice è [la risposta breve](#la-risposta-breve) qui sopra. Il Markdown conserva link normali, `[La scheda del catalogo](https://www.metmuseum.org/…/436616)`, e `links.print: 'notes'` trasforma ciascuno in una nota numerata con l’indirizzo e il codice ([link su carta](/it/docs/configuration-notes-references#link-su-carta)). Le note sono note a piè di pagina: `numbering: 'document'` le conta lungo tutta la passeggiata, quindi il lettore incontra le note da 1 a 7, e `repeat: 'first'` lascia che l’ultima tappa citi il Hals con la sua nota 3 invece di stampare due volte lo stesso codice. `links.style` colora e sottolinea in blu di Delft i link cliccabili in HTML ed EPUB lasciando pulito l’inchiostro su carta, mentre `htmlViewer.overrides` disattiva le note QR nella lettura continua su schermo. Nel PDF il codice è disegnato in vettoriale ed è esso stesso un link.
 
 <PageShot page={3} crop="0,0.74,1,0.2" caption="Il piede della tappa 1: la nota 3, la scheda del dipinto come indirizzo breve accanto a un codice di 16 mm." />
 
@@ -35,7 +35,7 @@ Ogni tappa è un titolo di secondo livello il cui `breakBefore` apre una pagina,
 
 <Excerpt region="heads" />
 
-`{firstMark.h2}` stampa il titolo della tappa che comincia nella pagina: la pagina dispari nomina il dipinto, quella pari la guida. Nessuna testatina arriva alla copertina, una pagina che ha il ruolo di apertura.
+`{firstMark.h2}` stampa il titolo della tappa che comincia nella pagina: la pagina dispari nomina il dipinto, quella pari la guida. La copertina usa uno stile di titolo (`coverStyle`) con `sectionEnd: 'heading'` e intestazione vuota, così solo la pagina 1 resta priva di testatina mentre le pagine da 2 a 7 portano testatine e numeri di pagina.
 
 ## Varianti
 

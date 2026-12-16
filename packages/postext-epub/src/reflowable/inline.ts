@@ -540,12 +540,13 @@ export function appendLine(sink: TextSink, line: VDTLine, ctx: InlineContext, be
   sink.prev = line;
 }
 
-/** Append every line of a block. */
 /** Append every line of a block (or of a fragment of one). A line marked
  *  the paragraph's last with more lines after it in the same fragment
- *  ended at a line break the author typed. */
+ *  ended at a line break the author typed. Empty lines padded under a QR
+ *  link note to match the code's print height are dropped (#2268). */
 export function appendLines(sink: TextSink, lines: readonly VDTLine[], ctx: InlineContext, beforeLine?: (line: VDTLine, i: number) => InlineItem[]): void {
-  lines.forEach((line, i) => appendLine(sink, line, ctx, beforeLine?.(line, i) ?? [], undefined, i > 0 && lines[i - 1]!.isLastLine === true));
+  const src = lines[0]?.qr ? lines.filter((l, i) => i === 0 || (l.segments?.length ?? 0) > 0 || l.text.length > 0) : lines;
+  src.forEach((line, i) => appendLine(sink, line, ctx, beforeLine?.(line, i) ?? [], undefined, i > 0 && src[i - 1]!.isLastLine === true));
 }
 
 /** The plain text of inline items (labels, titles, alt text). */

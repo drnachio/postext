@@ -15,7 +15,7 @@ aliases: ["QR コード", "印刷された QR コード", "印刷された URL",
 
 ### 1 · リンクを書き、注を印刷する
 
-コードは上の[手短な答え](#手短な答え)にある。Markdown にはふつうのリンク `[The catalogue entry](https://www.metmuseum.org/…/436616)` を書き、`links.print: 'notes'` がそれぞれをアドレスとコード付きの番号注にする（[印刷物でのリンク](/ja/docs/configuration-notes-references#印刷物でのリンク)）。この注は脚注として扱われる。`numbering: 'document'` で散策全体に通し番号を振るので、読者が見るのは 1 から 7 まで。`repeat: 'first'` により、最後のストップはハルスの絵を注 3 の番号で引き、同じコードを 2 度印刷しない。PDF ではコードがベクターで描かれ、それ自体もリンクになる。
+コードは上の[手短な答え](#手短な答え)にある。Markdown にはふつうのリンク `[The catalogue entry](https://www.metmuseum.org/…/436616)` を書き、`links.print: 'notes'` がそれぞれをアドレスとコード付きの番号注にする（[印刷物でのリンク](/ja/docs/configuration-notes-references#印刷物でのリンク)）。この注は脚注として扱われる。`numbering: 'document'` で散策全体に通し番号を振るので、読者が見るのは 1 から 7 まで。`repeat: 'first'` により、最後のストップはハルスの絵を注 3 の番号で引き、同じコードを 2 度印刷しない。`links.style` は HTML と EPUB でクリックできるリンクをデルフトブルーと下線で描きつつ紙面は本文色のまま保ち、`htmlViewer.overrides` は画面の連続閲覧で QR 脚注を外す。PDF ではコードがベクターで描かれ、それ自体もリンクになる。
 
 <PageShot page={3} crop="0,0.74,1,0.2" caption="ストップ 1 のページ下。注 3 に、作品のカタログページの短いアドレスと 16 mm のコードが並ぶ。" />
 
@@ -35,7 +35,7 @@ aliases: ["QR コード", "印刷された QR コード", "印刷された URL",
 
 <Excerpt region="heads" />
 
-`{firstMark.h2}` は、そのページで始まるストップの作品名を印刷する。奇数ページには絵の名、偶数ページにはガイドの名が入る。表紙は扉の役割のページなので、柱は出ない。
+`{firstMark.h2}` は、そのページで始まるストップの作品名を印刷する。奇数ページには絵の名、偶数ページにはガイドの名が入る。表紙には `sectionEnd: 'heading'` と空のヘッダーを持つ見出しスタイル（`coverStyle`）を割り当てており、1 ページ目だけに柱を出さず、2〜7 ページにはすべて柱とノンブルが入る。
 
 ## アレンジ
 

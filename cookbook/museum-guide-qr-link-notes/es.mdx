@@ -16,7 +16,7 @@ Una guía de bolsillo de las salas holandesas del Metropolitan Museum of Art: ci
 
 ### 1 · Escribe enlaces, imprime notas
 
-El código es [la respuesta corta](#la-respuesta-corta) de arriba. El Markdown conserva enlaces normales, `[La ficha del catálogo](https://www.metmuseum.org/…/436616)`, y `links.print: 'notes'` convierte cada uno en una nota numerada con la dirección y el código ([enlaces en papel](/es/docs/configuration-notes-references#enlaces-en-papel)). Las notas son notas al pie: `numbering: 'document'` las cuenta a lo largo del paseo, así que el lector encuentra de la 1 a la 7, y `repeat: 'first'` deja que la última parada cite el Hals por su nota 3 en vez de imprimir dos veces el mismo código. En el PDF el código se dibuja en vectores y es en sí mismo un enlace.
+El código es [la respuesta corta](#la-respuesta-corta) de arriba. El Markdown conserva enlaces normales, `[La ficha del catálogo](https://www.metmuseum.org/…/436616)`, y `links.print: 'notes'` convierte cada uno en una nota numerada con la dirección y el código ([enlaces en papel](/es/docs/configuration-notes-references#enlaces-en-papel)). Las notas son notas al pie: `numbering: 'document'` las cuenta a lo largo del paseo, así que el lector encuentra de la 1 a la 7, y `repeat: 'first'` deja que la última parada cite el Hals por su nota 3 en vez de imprimir dos veces el mismo código. `links.style` pinta los enlaces clicables en azul de Delft subrayado en HTML y EPUB manteniendo la tinta limpia en papel, y `htmlViewer.overrides` desactiva las notas QR al pie para la lectura continua en pantalla. En el PDF el código se dibuja en vectores y es en sí mismo un enlace.
 
 <PageShot page={3} crop="0,0.74,1,0.2" caption="El pie de la parada 1: la nota 3, la ficha del cuadro como dirección corta junto a un código de 16 mm." />
 
@@ -36,7 +36,7 @@ Cada parada es un título de segundo nivel cuyo `breakBefore` abre página, par 
 
 <Excerpt region="heads" />
 
-`{firstMark.h2}` imprime el título de la parada que empieza en la página, así que la página impar nombra el cuadro y la par, la guía. Ninguna cabecera llega a la portada, una página cuyo papel es el de apertura.
+`{firstMark.h2}` imprime el título de la parada que empieza en la página, así que la página impar nombra el cuadro y la par, la guía. La portada usa un estilo de título (`coverStyle`) con `sectionEnd: 'heading'` y cabecera vacía, de modo que solo la página 1 queda libre mientras las páginas 2 a 7 llevan cabeceras y folios.
 
 ## Variantes
 

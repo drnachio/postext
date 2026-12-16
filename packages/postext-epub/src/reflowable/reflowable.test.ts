@@ -318,6 +318,19 @@ describe('buildReflowablePublication', () => {
     expect(all.match(/itself/g)).toHaveLength(1);
   });
 
+  it('drops QR print-height spacer lines from link-note footnotes (#2268)', async () => {
+    const md = 'See [the catalogue](https://www.metmuseum.org/art/collection/search/436616) for details.';
+    const cfg: PostextConfig = {
+      ...baseConfig,
+      links: { print: 'notes', show: 'both', urlDisplay: 'short', qr: { size: { value: 16, unit: 'mm' } } },
+    };
+    const { pub, files, all } = await render([layOut(md, cfg)]);
+    expectSound(pub, files);
+    const aside = all.match(/<aside epub:type="footnote"[^>]*>[\s\S]*?<\/aside>/)?.[0] ?? '';
+    expect(aside).toContain('metmuseum.org/art/collection/search/436616');
+    expect(aside).not.toContain('<br/>');
+  });
+
   it('sets formulas as labelled SVG, each with ids of its own', async () => {
     await initMathEngine();
     const md = ['Inline $\\vec{F}=m\\vec{a}$ and again $\\vec{F}=m\\vec{a}$.', '', '$$\\vec{F}=m\\vec{a}$$'].join('\n');

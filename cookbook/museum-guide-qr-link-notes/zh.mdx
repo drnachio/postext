@@ -15,7 +15,7 @@ aliases: ["二维码", "印刷二维码", "印刷网址", "博物馆导览", "�
 
 ### 1 · 写链接，印注释
 
-代码就是上面的[简短回答](#简短回答)。Markdown 里保留普通链接 `[The catalogue entry](https://www.metmuseum.org/…/436616)`，`links.print: 'notes'` 把每个链接变成带网址和二维码的编号注释（[印刷版中的链接](/zh/docs/configuration-notes-references#印刷版中的链接)）。这些注释就是脚注：`numbering: 'document'` 在整条路线上连续编号，读者看到的是 1 到 7；`repeat: 'first'` 让最后一站用注释 3 引用哈尔斯那幅画，不必把同一个码印两次。在 PDF 里，二维码以矢量绘制，本身也是一个链接。
+代码就是上面的[简短回答](#简短回答)。Markdown 里保留普通链接 `[The catalogue entry](https://www.metmuseum.org/…/436616)`，`links.print: 'notes'` 把每个链接变成带网址和二维码的编号注释（[印刷版中的链接](/zh/docs/configuration-notes-references#印刷版中的链接)）。这些注释就是脚注：`numbering: 'document'` 在整条路线上连续编号，读者看到的是 1 到 7；`repeat: 'first'` 让最后一站用注释 3 引用哈尔斯那幅画，不必把同一个码印两次。`links.style` 在 HTML 与 EPUB 中将可点击链接染成代尔夫特蓝并加下划线，而纸面仍保持正文墨色；`htmlViewer.overrides` 则在屏幕连续阅读时关闭页脚二维码注释。在 PDF 里，二维码以矢量绘制，本身也是一个链接。
 
 <PageShot page={3} crop="0,0.74,1,0.2" caption="第一站的页脚：注释 3，画作的目录页以短网址印在一个 16 毫米的二维码旁。" />
 
@@ -35,7 +35,7 @@ aliases: ["二维码", "印刷二维码", "印刷网址", "博物馆导览", "�
 
 <Excerpt region="heads" />
 
-`{firstMark.h2}` 印出本页开始的那一站的标题，所以奇数页写画名，偶数页写导览名。书眉不会出现在封面上，因为封面的页面角色是开篇页。
+`{firstMark.h2}` 印出本页开始的那一站的标题，所以奇数页写画名，偶数页写导览名。封面使用带 `sectionEnd: 'heading'` 和空书眉的命名标题样式（`coverStyle`），因此只有第 1 页不印书眉，第 2 至第 7 页都带有书眉和页码。
 
 ## 变化
 

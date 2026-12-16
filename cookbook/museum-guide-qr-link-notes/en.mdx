@@ -16,7 +16,7 @@ A pocket guide to the Dutch rooms of the Metropolitan Museum of Art: five painti
 
 ### 1 · Write links, print notes
 
-The code is [the short answer](#the-short-answer) above. The Markdown keeps ordinary links, `[The catalogue entry](https://www.metmuseum.org/…/436616)`, and `links.print: 'notes'` turns each one into a numbered note with the address and the code ([links in print](/en/docs/configuration-notes-references#links-in-print)). The notes are footnotes: `numbering: 'document'` counts them through the walk, so the reader meets 1 to 7, and `repeat: 'first'` lets the last stop cite the Hals by its note 3 instead of printing the same code twice. In the PDF the code is drawn as vectors and is itself a link.
+The code is [the short answer](#the-short-answer) above. The Markdown keeps ordinary links, `[The catalogue entry](https://www.metmuseum.org/…/436616)`, and `links.print: 'notes'` turns each one into a numbered note with the address and the code ([links in print](/en/docs/configuration-notes-references#links-in-print)). The notes are footnotes: `numbering: 'document'` counts them through the walk, so the reader meets 1 to 7, and `repeat: 'first'` lets the last stop cite the Hals by its note 3 instead of printing the same code twice. `links.style` paints clickable Delft-blue underlined links in HTML and EPUB while leaving print text in ink, and `htmlViewer.overrides` turns off foot-of-page QR notes for continuous screen reading. In the PDF the code is drawn as vectors and is itself a link.
 
 <PageShot page={3} crop="0,0.74,1,0.2" caption="The foot of stop 1: note 3, the painting's catalogue page as a short address beside a 16 mm code." />
 
@@ -36,7 +36,7 @@ Each stop is a second-level heading whose `breakBefore` opens a page, either sid
 
 <Excerpt region="heads" />
 
-`{firstMark.h2}` prints the title of the stop that starts on the page, so the recto names the painting and the verso the guide. No running head reaches the cover, a page whose role is the opener.
+`{firstMark.h2}` prints the title of the stop that starts on the page, so the recto names the painting and the verso the guide. The cover uses a named heading style (`coverStyle`) with `sectionEnd: 'heading'` and an empty header, so only page 1 stays unmarked while pages 2 to 7 all carry running heads and folios.
 
 ## Variations
 
