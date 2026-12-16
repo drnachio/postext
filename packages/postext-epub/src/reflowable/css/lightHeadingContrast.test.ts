@@ -80,4 +80,31 @@ describe('near-white heading contrast guard in reflowable EPUB (#2245)', () => {
     expect(decls(rules, 'p.ps-blurb, div.pt-verse.ps-blurb, div.pt-stanza.ps-blurb')).toContain('color: #2b2320');
     expect(decls(rules, 'aside.pt-callout-velvet p.ps-blurb')).toContain('color: #d9b36c');
   });
+
+  it('guards light body, emphasis, heading and paragraph inks on dark-page books (#2308)', () => {
+    const doc = layOut(
+      '# Into the Wood\n\n*Past the old oaks.*\n\n:::paragraphs{style="colophon"}\nColophon.\n:::',
+      {
+        ...baseConfig,
+        page: { ...baseConfig.page, backgroundColor: hex('#1c2a1e') },
+        bodyText: {
+          ...baseConfig.bodyText,
+          color: hex('#f4ecd6'),
+          boldColor: hex('#a9b98a'),
+          italicColor: hex('#f4ecd6'),
+          referenceColor: hex('#a9b98a'),
+        },
+        headings: { color: hex('#f4ecd6'), levels: [{ level: 1, color: hex('#f4ecd6') }] },
+        paragraphStyles: [{ id: 'colophon', color: hex('#a9b98a') }],
+      },
+    );
+    const rules = bookStylesheet(doc.config, '', { vertical: false }).rules;
+
+    expect(decls(rules, 'body')).toContain('color: #1c2a1e');
+    expect(decls(rules, 'strong, b')).toContain('color: #1c2a1e');
+    expect(decls(rules, 'em, i')).toContain('color: #1c2a1e');
+    expect(decls(rules, 'a.pt-ref')).toContain('color: #1c2a1e');
+    expect(decls(rules, 'h1')).toContain('color: #1c2a1e');
+    expect(decls(rules, 'p.ps-colophon, div.pt-verse.ps-colophon, div.pt-stanza.ps-colophon')).toContain('color: #1c2a1e');
+  });
 });

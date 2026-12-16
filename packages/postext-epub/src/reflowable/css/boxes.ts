@@ -1,6 +1,6 @@
 // The book stylesheet's rules for callouts, composed pages' frames, exercise
 // boxes and paragraph styles (#1276: split out of css.ts).
-import { rule, ALIGN, TRACKED_LIGATURES, hexLuminance, legibleOnLight, LIGHT_INK_LUMINANCE } from './helpers.js';
+import { rule, ALIGN, TRACKED_LIGATURES, hexLuminance, legibleOnLight, LIGHT_INK_LUMINANCE, DARK_PAGE_INK_LUMINANCE, darkPageFallback } from './helpers.js';
 import { idOf, round } from '../inline.js';
 import { isCornerRadii, type CornerRadius, type Dimension, uniformRadius, type ResolvedConfig, type ColorValue, type ResolvedBodyTextConfig, resolveGradientFill, gradientCss } from 'postext';
 import type { StylesheetOptions, CssRule } from './types.js';
@@ -35,6 +35,9 @@ export function createBoxRules(deps: BoxRulesDeps) {
   } = deps;
   // --- callouts ------------------------------------------------------------
   const v = Boolean(options.vertical);
+  const { darkPage, ink: darkInk } = darkPageFallback(config.page.backgroundColor);
+  const paraMax = darkPage ? DARK_PAGE_INK_LUMINANCE : LIGHT_INK_LUMINANCE;
+  const headingMax = darkPage ? DARK_PAGE_INK_LUMINANCE : 0.85;
   const bm = (start: string, end?: string) => (v
     ? (end === undefined || end === start ? `margin: 0 ${start}` : `margin: 0 ${start} 0 ${end}`)
     : (end === undefined ? `margin: ${start} 0` : `margin: ${start} 0 ${end}`));
@@ -153,12 +156,12 @@ export function createBoxRules(deps: BoxRulesDeps) {
     // where they remain legible (#2245, #2304, #2305).
     if (s.backgroundEnabled && (hexLuminance(s.background?.hex) ?? 1) < 0.45) {
       for (const level of config.headings.levels) {
-        if (level.level >= 1 && level.level <= 6 && (hexLuminance(level.color?.hex) ?? 0) > 0.85) {
+        if (level.level >= 1 && level.level <= 6 && (hexLuminance(level.color?.hex) ?? 0) > headingMax) {
           out.push(rule(under(`h${level.level}`), [color(level.color)]));
         }
       }
       for (const hs of config.headingStyles) {
-        const threshold = (hexLuminance(hs.palette.paper) ?? 1) < 0.45 ? LIGHT_INK_LUMINANCE : 0.85;
+        const threshold = darkPage ? DARK_PAGE_INK_LUMINANCE : (hexLuminance(hs.palette.paper) ?? 1) < 0.45 ? LIGHT_INK_LUMINANCE : 0.85;
         if ((hexLuminance(hs.overrides.color?.hex) ?? 0) > threshold) {
           out.push(rule(under(`.${idOf('hs-', hs.id)}`), [color(hs.overrides.color)]));
         }
@@ -314,7 +317,7 @@ export function createBoxRules(deps: BoxRulesDeps) {
     const mt = px(s.marginTop, sPx);
     const mb = px(s.marginBottom, sPx);
     const sb = px(s.spaceBetween, sPx);
-    const pColor = legibleOnLight(s.color, [body.color], LIGHT_INK_LUMINANCE) ?? s.color;
+    const pColor = legibleOnLight(s.color, [body.color, darkInk], paraMax) ?? s.color;
     out.push(rule(`p.${cls}, div.pt-verse.${cls}, div.pt-stanza.${cls}`, [
       fam(s.fontFamily),
       `font-size: ${round(sPx / bodyPx)}em`,
@@ -364,7 +367,7 @@ export function createBoxRules(deps: BoxRulesDeps) {
     }
     // Bold and italic colours/weights declared on a paragraph style (#2101, #2304).
     const rawBold = s.boldColor ?? (s.color.hex !== body.color.hex ? s.color : undefined);
-    const pBoldCol = legibleOnLight(rawBold, [body.boldColor, body.color], LIGHT_INK_LUMINANCE);
+    const pBoldCol = legibleOnLight(rawBold, [body.boldColor, body.color, darkInk], paraMax);
     const pBoldDecls = [
       pBoldCol && pBoldCol.hex !== body.boldColor?.hex && color(pBoldCol),
       s.boldFontWeight !== body.boldFontWeight && `font-weight: ${s.boldFontWeight}`,
@@ -373,7 +376,7 @@ export function createBoxRules(deps: BoxRulesDeps) {
       out.push(rule(`p.${cls} strong, p.${cls} b, aside.pt-callout p.${cls} strong, aside.pt-callout p.${cls} b`, pBoldDecls));
     }
     const rawItalic = s.italicColor ?? (s.color.hex !== body.color.hex ? s.color : undefined);
-    const pItalicCol = legibleOnLight(rawItalic, [body.italicColor, body.color], LIGHT_INK_LUMINANCE);
+    const pItalicCol = legibleOnLight(rawItalic, [body.italicColor, body.color, darkInk], paraMax);
     if (pItalicCol && pItalicCol.hex !== body.italicColor?.hex) {
       out.push(rule(`p.${cls} em, p.${cls} i, aside.pt-callout p.${cls} em, aside.pt-callout p.${cls} i`, [color(pItalicCol)]));
     }
@@ -401,7 +404,7 @@ export function createBoxRules(deps: BoxRulesDeps) {
       const pSel = exFrame ? `aside.${cCls} p.${cls}, div.pt-exercise.${cCls} p.${cls}` : `aside.${cCls} p.${cls}`;
       const midSel = exFrame ? `aside.${cCls} p.${cls}.pt-ps-mid, div.pt-exercise.${cCls} p.${cls}.pt-ps-mid` : `aside.${cCls} p.${cls}.pt-ps-mid`;
       const darkBox = c.backgroundEnabled && (hexLuminance(c.background?.hex) ?? 1) < 0.45;
-      const restoreLight = darkBox && !inh?.has('color') && (hexLuminance(s.color.hex) ?? 0) > LIGHT_INK_LUMINANCE;
+      const restoreLight = darkBox && !inh?.has('color') && (hexLuminance(s.color.hex) ?? 0) > paraMax;
       out.push(rule(pSel, [
         inh?.has('fontFamily') && c.body.fontFamily !== s.fontFamily && fam(c.body.fontFamily),
         inh?.has('color') && c.body.color.hex !== s.color.hex && color(c.body.color),

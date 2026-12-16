@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "forest-tunnel-book",
-  "sourceHash": "ccfa2f1e9021ccfa65ae0a89b2b36f707e9f6d432b922ad8eb9fa8d8eee09aa2",
+  "sourceHash": "d1988c8b98aae307511833746dfa211f6feb214bc24ebed801d19d4f61f7f957",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.139.0",
+    "postextPdf": "1.139.0",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:50.866Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-16T15:13:21.909Z",
   "variants": {
     "en": {
-      "hash8": "7c76300b",
-      "vdtHash": "b4c3c95651fb90990536de0bcd139bd1e682e4f5",
+      "hash8": "261b29da",
+      "vdtHash": "26ef439db20b8e4bb446d6c5a89df55738dafff4",
       "timings": {
-        "importMs": 2276,
-        "fontsMs": 1357,
+        "importMs": 1834,
+        "fontsMs": 161,
         "buildMs": 5,
-        "totalMs": 6622,
+        "totalMs": 4207,
         "builds": 2
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Lora"
         ],
         "pages": 40,
-        "ownLines": 166
+        "ownLines": 192
       },
       "pages": [
         {
@@ -49,7 +49,7 @@
           "h": 1000,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 212800,
+          "bytes": 212808,
           "alt": "Opening page 1: Into the Wood."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1000,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 10006,
+          "bytes": 10372,
           "alt": "Page 2."
         },
         {
@@ -82,7 +82,7 @@
           "h": 1000,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 8614,
+          "bytes": 8878,
           "alt": "Page 4."
         },
         {
@@ -154,13 +154,13 @@
         {
           "n": 40,
           "label": "40",
-          "role": "body",
+          "role": "opener",
           "w": 1000,
           "h": 1000,
           "file": "p40.webp",
           "strip": "p40.s.webp",
-          "bytes": 15922,
-          "alt": "Page 40."
+          "bytes": 22108,
+          "alt": "Opening page 40: Into the Wood."
         }
       ],
       "spreads": [
@@ -219,18 +219,18 @@
       },
       "pdf": {
         "file": "forest-tunnel-book.pdf",
-        "bytes": 1312754,
+        "bytes": 1313065,
         "pages": 40
       },
       "sandbox": {
         "file": "forest-tunnel-book.postext",
-        "bytes": 1166824,
-        "folio": "8e9c80d3",
+        "bytes": 1167854,
+        "folio": "17c5d2d3",
         "chapters": [
           {
             "pages": 40,
-            "hash": "d387eb36cb7f42d0",
-            "lines": "cc4ecea9ae1829c3"
+            "hash": "9d5195fd4b3dad27",
+            "lines": "0c0b4126d55c8678"
           }
         ]
       },
@@ -246,16 +246,18 @@
         "configKeys": [
           "bodyText",
           "bodyText.avoidRunts",
+          "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
           "bodyText.fontSize",
+          "bodyText.fontWeight",
           "bodyText.hyphenation",
           "bodyText.hyphenation.enabled",
-          "bodyText.italic",
           "bodyText.italicColor",
           "bodyText.lineHeight",
           "bodyText.optimalLineBreaking",
+          "bodyText.referenceColor",
           "bodyText.textAlign",
           "colorPalette",
           "colorPalette[].id",
@@ -279,6 +281,7 @@
           "folio",
           "folio.binding",
           "folio.binding.cover",
+          "folio.binding.coverColor",
           "folio.binding.coverMaterial",
           "folio.binding.type",
           "folio.lighting",
@@ -303,18 +306,35 @@
           "headingStyles[].breakBefore",
           "headingStyles[].breakBefore.enabled",
           "headingStyles[].breakBefore.parity",
+          "headingStyles[].fontSize",
           "headingStyles[].id",
+          "headingStyles[].lineHeight",
+          "headingStyles[].marginBottom",
+          "headingStyles[].margins",
+          "headingStyles[].margins.bottom",
+          "headingStyles[].margins.left",
+          "headingStyles[].margins.right",
+          "headingStyles[].margins.top",
           "headingStyles[].numbered",
           "headingStyles[].toc",
           "headings",
           "headings.color",
           "headings.fontFamily",
+          "headings.fontWeight",
           "headings.levels",
           "headings.levels[].fontSize",
+          "headings.levels[].fontWeight",
           "headings.levels[].level",
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "headings.textAlign",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.dieCuts",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -337,10 +357,12 @@
           "paragraphStyles[].firstLineIndent",
           "paragraphStyles[].fontFamily",
           "paragraphStyles[].fontSize",
+          "paragraphStyles[].fontWeight",
           "paragraphStyles[].id",
           "paragraphStyles[].italic",
           "paragraphStyles[].lineHeight",
           "paragraphStyles[].marginBottom",
+          "paragraphStyles[].spaceBetween",
           "paragraphStyles[].textAlign",
           "print",
           "print.convertImages",
@@ -360,14 +382,15 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "print"
         ],
-        "configLeaves": 311,
-        "designElements": 5,
+        "configLeaves": 418,
+        "designElements": 10,
         "directives": [
           ":::paragraphs"
         ],
@@ -382,13 +405,8 @@
         "fonts": [
           {
             "family": "Cormorant Garamond",
-            "weight": 400,
+            "weight": 500,
             "style": "italic"
-          },
-          {
-            "family": "Cormorant Garamond",
-            "weight": 400,
-            "style": "normal"
           },
           {
             "family": "Cormorant Garamond",
@@ -416,6 +434,8 @@
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
+          "section-geometry",
           "unnumbered-headings"
         ],
         "suggestedLevel": 3
@@ -432,16 +452,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "C20",
-            "severity": "info",
-            "detail": "capture.expect.imageMb states 1.5 MB, and the edition weighs 1.23 MB: state 1.25 MB"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.78: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",
@@ -461,13 +471,13 @@
       }
     },
     "es": {
-      "hash8": "1a618830",
-      "vdtHash": "a2b467d8521291a5c607e5598150803a99454dc4",
+      "hash8": "8ef51b63",
+      "vdtHash": "ed9568924460815ec8129492976ee16a8ce79756",
       "timings": {
-        "importMs": 2477,
-        "fontsMs": 250,
+        "importMs": 1828,
+        "fontsMs": 117,
         "buildMs": 5,
-        "totalMs": 5528,
+        "totalMs": 4537,
         "builds": 2
       },
       "specimen": {
@@ -488,7 +498,7 @@
           "Lora"
         ],
         "pages": 40,
-        "ownLines": 166
+        "ownLines": 192
       },
       "pages": [
         {
@@ -499,7 +509,7 @@
           "h": 1000,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 214532,
+          "bytes": 214572,
           "alt": "Página de apertura 1: Al fondo del bosque."
         },
         {
@@ -532,7 +542,7 @@
           "h": 1000,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 9318,
+          "bytes": 9876,
           "alt": "Página 4."
         },
         {
@@ -604,13 +614,13 @@
         {
           "n": 40,
           "label": "40",
-          "role": "body",
+          "role": "opener",
           "w": 1000,
           "h": 1000,
           "file": "p40.webp",
           "strip": "p40.s.webp",
-          "bytes": 16658,
-          "alt": "Página 40."
+          "bytes": 24468,
+          "alt": "Página de apertura 40: Al fondo del bosque."
         }
       ],
       "spreads": [
@@ -669,18 +679,18 @@
       },
       "pdf": {
         "file": "forest-tunnel-book.pdf",
-        "bytes": 1312518,
+        "bytes": 1313110,
         "pages": 40
       },
       "sandbox": {
         "file": "forest-tunnel-book.postext",
-        "bytes": 1166931,
-        "folio": "8e9c80d3",
+        "bytes": 1167946,
+        "folio": "17c5d2d3",
         "chapters": [
           {
             "pages": 40,
-            "hash": "29f546de778d9c40",
-            "lines": "6c2775ac1e543666"
+            "hash": "08c95fe4910cbe42",
+            "lines": "b9d26bf1e4808c4b"
           }
         ]
       },
@@ -696,16 +706,18 @@
         "configKeys": [
           "bodyText",
           "bodyText.avoidRunts",
+          "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
           "bodyText.fontSize",
+          "bodyText.fontWeight",
           "bodyText.hyphenation",
           "bodyText.hyphenation.enabled",
-          "bodyText.italic",
           "bodyText.italicColor",
           "bodyText.lineHeight",
           "bodyText.optimalLineBreaking",
+          "bodyText.referenceColor",
           "bodyText.textAlign",
           "colorPalette",
           "colorPalette[].id",
@@ -729,6 +741,7 @@
           "folio",
           "folio.binding",
           "folio.binding.cover",
+          "folio.binding.coverColor",
           "folio.binding.coverMaterial",
           "folio.binding.type",
           "folio.lighting",
@@ -753,18 +766,35 @@
           "headingStyles[].breakBefore",
           "headingStyles[].breakBefore.enabled",
           "headingStyles[].breakBefore.parity",
+          "headingStyles[].fontSize",
           "headingStyles[].id",
+          "headingStyles[].lineHeight",
+          "headingStyles[].marginBottom",
+          "headingStyles[].margins",
+          "headingStyles[].margins.bottom",
+          "headingStyles[].margins.left",
+          "headingStyles[].margins.right",
+          "headingStyles[].margins.top",
           "headingStyles[].numbered",
           "headingStyles[].toc",
           "headings",
           "headings.color",
           "headings.fontFamily",
+          "headings.fontWeight",
           "headings.levels",
           "headings.levels[].fontSize",
+          "headings.levels[].fontWeight",
           "headings.levels[].level",
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "headings.textAlign",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.dieCuts",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -787,10 +817,12 @@
           "paragraphStyles[].firstLineIndent",
           "paragraphStyles[].fontFamily",
           "paragraphStyles[].fontSize",
+          "paragraphStyles[].fontWeight",
           "paragraphStyles[].id",
           "paragraphStyles[].italic",
           "paragraphStyles[].lineHeight",
           "paragraphStyles[].marginBottom",
+          "paragraphStyles[].spaceBetween",
           "paragraphStyles[].textAlign",
           "print",
           "print.convertImages",
@@ -810,14 +842,15 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "print"
         ],
-        "configLeaves": 311,
-        "designElements": 5,
+        "configLeaves": 418,
+        "designElements": 10,
         "directives": [
           ":::paragraphs"
         ],
@@ -832,13 +865,8 @@
         "fonts": [
           {
             "family": "Cormorant Garamond",
-            "weight": 400,
+            "weight": 500,
             "style": "italic"
-          },
-          {
-            "family": "Cormorant Garamond",
-            "weight": 400,
-            "style": "normal"
           },
           {
             "family": "Cormorant Garamond",
@@ -866,6 +894,8 @@
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
+          "section-geometry",
           "unnumbered-headings"
         ],
         "suggestedLevel": 3
@@ -882,16 +912,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "C20",
-            "severity": "info",
-            "detail": "capture.expect.imageMb states 1.5 MB, and the edition weighs 1.23 MB: state 1.25 MB"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 157.0.8103.78: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",

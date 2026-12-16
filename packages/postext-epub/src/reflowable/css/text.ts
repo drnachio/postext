@@ -1,6 +1,6 @@
 // The book stylesheet's rules for the body text, the headings, quotations and
 // lists (#1276: split out of css.ts).
-import { rule, ALIGN, japaneseDecls, TRACKED_LIGATURES, hexLuminance, legibleOnLight, LIGHT_INK_LUMINANCE } from './helpers.js';
+import { rule, ALIGN, japaneseDecls, TRACKED_LIGATURES, hexLuminance, legibleOnLight, LIGHT_INK_LUMINANCE, DARK_PAGE_INK_LUMINANCE, darkPageFallback } from './helpers.js';
 import { round, idOf } from '../inline.js';
 import { dimensionToPx, linkStyleFor, type ResolvedConfig, type Dimension, type ColorValue, type ResolvedBodyTextConfig } from 'postext';
 import type { StylesheetOptions, CssRule } from './types.js';
@@ -35,10 +35,16 @@ export function createTextRules(deps: TextRulesDeps) {
     out.push(rule('html', ['writing-mode: vertical-rl', '-epub-writing-mode: vertical-rl', '-webkit-writing-mode: vertical-rl']));
     out.push(rule('html.pt-cover', ['writing-mode: horizontal-tb', '-epub-writing-mode: horizontal-tb', '-webkit-writing-mode: horizontal-tb']));
   }
+  const { darkPage, ink: darkInk } = darkPageFallback(config.page.backgroundColor);
+  const inkMax = darkPage ? DARK_PAGE_INK_LUMINANCE : 0.85;
+  const bodyInk = legibleOnLight(body.color, [darkInk], inkMax) ?? body.color;
+  const boldInk = legibleOnLight(body.boldColor, [bodyInk, darkInk], inkMax);
+  const italicInk = legibleOnLight(body.italicColor, [bodyInk, darkInk], inkMax);
+  const refInk = legibleOnLight(body.referenceColor, [boldInk, bodyInk, darkInk], inkMax);
   out.push(rule('body', [
     fam(body.fontFamily),
     lh(body.lineHeight, bodyPx),
-    color(body.color),
+    color(bodyInk),
     `text-align: ${ALIGN[body.textAlign] ?? 'start'}`,
     hyphens && 'hyphens: auto',
     hyphens && '-epub-hyphens: auto',
@@ -82,14 +88,14 @@ export function createTextRules(deps: TextRulesDeps) {
       out.push(rule(after.map((s) => (s.includes(' ') ? s : `${s} + p`)).join(', '), ['text-indent: 0']));
     }
   }
-  out.push(rule('strong, b', [`font-weight: ${body.boldFontWeight}`, color(body.boldColor)]));
+  out.push(rule('strong, b', [`font-weight: ${body.boldFontWeight}`, color(boldInk)]));
   out.push(rule('em, i', body.emphasis === 'bold'
-    ? ['font-style: normal', `font-weight: ${body.boldFontWeight}`, color(body.boldColor)]
+    ? ['font-style: normal', `font-weight: ${body.boldFontWeight}`, color(boldInk)]
     : body.emphasis === 'overline'
-      ? ['font-style: normal', 'text-decoration: overline', color(body.italicColor)]
+      ? ['font-style: normal', 'text-decoration: overline', color(italicInk)]
       : body.emphasis === 'color'
-        ? ['font-style: normal', color(body.italicColor)]
-        : [color(body.italicColor)]));
+        ? ['font-style: normal', color(italicInk)]
+        : [color(italicInk)]));
   // A book that styles its links here (#1402) sets their colour and line;
   // one that does not underlines them in the text's colour.
   const link = linkStyleFor(config.links, options.linkOutput ?? 'epub');
@@ -102,7 +108,7 @@ export function createTextRules(deps: TextRulesDeps) {
     ]
     : ['color: inherit', 'text-decoration: underline']));
   out.push(rule('a.pt-ref', [
-    color(body.referenceColor),
+    color(refInk),
     'text-decoration: none',
     body.referenceBold && `font-weight: ${body.boldFontWeight}`,
     body.referenceItalic && 'font-style: italic',
@@ -146,7 +152,7 @@ export function createTextRules(deps: TextRulesDeps) {
     // become invisible on white pages and part openers (#2245). Fall back to a
     // legible dark ink on bare pages; dark-background callouts restore the
     // light heading colour in boxes.ts.
-    const headingColor = legibleOnLight(level.color, [headings.color, body.color]);
+    const headingColor = legibleOnLight(level.color, [headings.color, body.color, darkInk], inkMax);
     const levelDecls = [
       fam(level.fontFamily || headings.fontFamily),
       `font-size: ${round(hPx / bodyPx)}em`,
@@ -195,8 +201,8 @@ export function createTextRules(deps: TextRulesDeps) {
       o.italic !== undefined && `font-style: ${o.italic ? 'italic' : 'normal'}`,
       o.color && color(legibleOnLight(
         o.color,
-        [headings.color, body.color],
-        (hexLuminance(style.palette.paper) ?? 1) < 0.45 ? LIGHT_INK_LUMINANCE : 0.85,
+        [headings.color, body.color, darkInk],
+        darkPage ? DARK_PAGE_INK_LUMINANCE : (hexLuminance(style.palette.paper) ?? 1) < 0.45 ? LIGHT_INK_LUMINANCE : 0.85,
       )),
       o.textTransform && `text-transform: ${o.textTransform === 'uppercase' ? 'uppercase' : 'none'}`,
       restoreMargins && bm('1.5em', '0.5em'),
@@ -267,8 +273,8 @@ export function createTextRules(deps: TextRulesDeps) {
     'margin-inline-start: -1.6em',
     'text-indent: 0',
   ]));
-  out.push(rule('ul > li > .pt-lbl:first-child', [ul.fontFamily !== body.fontFamily && fam(ul.fontFamily), color(ul.color), ul.fontWeight !== body.fontWeight && `font-weight: ${ul.fontWeight}`]));
-  out.push(rule('ol > li > .pt-lbl:first-child', [ol.fontFamily !== body.fontFamily && fam(ol.fontFamily), color(ol.color), ol.fontWeight !== body.fontWeight && `font-weight: ${ol.fontWeight}`]));
+  out.push(rule('ul > li > .pt-lbl:first-child', [ul.fontFamily !== body.fontFamily && fam(ul.fontFamily), color(legibleOnLight(ul.color, [bodyInk, darkInk], inkMax)), ul.fontWeight !== body.fontWeight && `font-weight: ${ul.fontWeight}`]));
+  out.push(rule('ol > li > .pt-lbl:first-child', [ol.fontFamily !== body.fontFamily && fam(ol.fontFamily), color(legibleOnLight(ol.color, [bodyInk, darkInk], inkMax)), ol.fontWeight !== body.fontWeight && `font-weight: ${ol.fontWeight}`]));
   out.push(rule('.pt-done', ['text-decoration: line-through']));
   if (options.spaceTiers?.length) {
     for (const tier of options.spaceTiers) {
