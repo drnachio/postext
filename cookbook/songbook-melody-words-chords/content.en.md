@@ -8,11 +8,11 @@ author: "Edited by Margaret Hollis"
 
 # To the singers {style="front"}
 
-This little book holds three songs that a table of friends can sing without a piano: a hymn that every congregation knows, a comic ballad of the California gold rush and the Scottish song that sees the old year out. Each is printed with its melody, the guitar chords over the staff and the first verse under the notes. The other verses follow in two columns, so the eye can run on from the last bar without turning the page.
+This little book gathers three songs that a table of friends can sing without a piano: a hymn every congregation knows, a comic ballad of the California gold rush, and the Scottish farewell that sees the old year out. Each is printed with its melody, guitar chords over the staff, and the first verse under the notes; the remaining verses follow below, so the eye can run on from the last bar without turning a page.
 
-The keys suit voices that have had no training. *Amazing Grace* and *Auld Lang Syne* are in G, where the highest note is the D or E at the top of the staff, and *Clementine* is in F. A guitarist who wants a lower key can play the same shapes with a capo and leave the singers where they are.
+The keys suit untrained voices. *Amazing Grace* and *Auld Lang Syne* are set in G, where the highest note is the D or E near the top of the staff, and *Clementine* is in F. A guitarist who wants a higher key can clamp on a capo and keep the same chord shapes.
 
-Where one syllable is held over two notes, the second note has no word under it: carry the vowel on to the next syllable. The notes at the back of the book say where the words and the tunes come from.
+Where a single syllable stretches across two notes, the second note carries no word beneath it: sustain the vowel into the next syllable. The notes at the back of the book trace where the words and tunes come from.
 
 ## Contents
 

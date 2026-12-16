@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "songbook-melody-words-chords",
-  "sourceHash": "8bd370fac89215116788d91aef5df07a05ec9ced0e44ea5c234917e7849b68a3",
+  "sourceHash": "1d71d49e9fa948deabc65e961df5db842fe17b74b7695ca2dc73c3ee5709e8e7",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.138.3",
+    "postextPdf": "1.138.3",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:06.693Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-16T02:39:57.014Z",
   "variants": {
     "en": {
-      "hash8": "9fae8cda",
-      "vdtHash": "d6a8fdaa9e3da74412037acc17818fcf23d97d50",
+      "hash8": "3d90d66b",
+      "vdtHash": "bec65a826a3f878ad37c6494160ced62ae9f565a",
       "timings": {
-        "importMs": 1738,
-        "fontsMs": 1092,
-        "buildMs": 193,
-        "totalMs": 4945,
+        "importMs": 652,
+        "fontsMs": 664,
+        "buildMs": 168,
+        "totalMs": 2221,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Spectral SC"
         ],
         "pages": 6,
-        "ownLines": 164
+        "ownLines": 178
       },
       "pages": [
         {
@@ -61,7 +61,7 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 79548,
+          "bytes": 76950,
           "alt": "Opening page 2: To the singers."
         },
         {
@@ -141,18 +141,18 @@
       },
       "pdf": {
         "file": "songbook-melody-words-chords.pdf",
-        "bytes": 113995,
+        "bytes": 113614,
         "pages": 6
       },
       "sandbox": {
         "file": "songbook-melody-words-chords.postext",
-        "bytes": 22022,
+        "bytes": 22486,
         "folio": "4016a62f",
         "chapters": [
           {
             "pages": 6,
-            "hash": "95535a80ffcfa55c",
-            "lines": "8f43dfc716747b43"
+            "hash": "a38c070c0192cd70",
+            "lines": "2b972090a0cc38e8"
           }
         ]
       },
@@ -237,6 +237,12 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -301,6 +307,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -308,8 +315,8 @@
           "scoreStyle",
           "toc"
         ],
-        "configLeaves": 300,
-        "designElements": 12,
+        "configLeaves": 401,
+        "designElements": 17,
         "directives": [
           ":::toc",
           ":::verse",
@@ -380,6 +387,7 @@
           "pdf-export",
           "pdf-fonts",
           "score-style",
+          "screen-overrides",
           "section-running-heads",
           "toc",
           "unnumbered-headings",
@@ -393,7 +401,7 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 2
+          "worst": 1.73
         },
         "raggedLines": {
           "count": 0
@@ -402,7 +410,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.60, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "vdt",
@@ -423,13 +431,13 @@
       }
     },
     "es": {
-      "hash8": "abcdf9f2",
-      "vdtHash": "34fb1d8fc01f0fcda6d996f3e5521e95327aff3c",
+      "hash8": "5290ff88",
+      "vdtHash": "4be872d0b1f82c20ad1634959dcae764b2b4dd3e",
       "timings": {
-        "importMs": 1038,
-        "fontsMs": 930,
-        "buildMs": 239,
-        "totalMs": 3742,
+        "importMs": 642,
+        "fontsMs": 521,
+        "buildMs": 157,
+        "totalMs": 2206,
         "builds": 1
       },
       "specimen": {
@@ -451,7 +459,7 @@
           "Spectral SC"
         ],
         "pages": 5,
-        "ownLines": 164
+        "ownLines": 178
       },
       "pages": [
         {
@@ -473,7 +481,7 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 70876,
+          "bytes": 72430,
           "alt": "Página de apertura 2: A quien canta."
         },
         {
@@ -484,7 +492,7 @@
           "h": 1419,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 44222,
+          "bytes": 44538,
           "alt": "Página 3: 1 Cumpleaños feliz."
         },
         {
@@ -538,18 +546,18 @@
       },
       "pdf": {
         "file": "songbook-melody-words-chords.pdf",
-        "bytes": 108070,
+        "bytes": 108103,
         "pages": 5
       },
       "sandbox": {
         "file": "songbook-melody-words-chords.postext",
-        "bytes": 19068,
+        "bytes": 19804,
         "folio": "4016a62f",
         "chapters": [
           {
             "pages": 5,
-            "hash": "6d431283e64ed2bf",
-            "lines": "7d5a2c5a33f04a60"
+            "hash": "818e465668416b76",
+            "lines": "dba993ca652815d8"
           }
         ]
       },
@@ -634,6 +642,12 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -698,6 +712,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -705,8 +720,8 @@
           "scoreStyle",
           "toc"
         ],
-        "configLeaves": 300,
-        "designElements": 12,
+        "configLeaves": 401,
+        "designElements": 17,
         "directives": [
           ":::toc",
           ":::columns",
@@ -773,6 +788,7 @@
           "pdf-export",
           "pdf-fonts",
           "score-style",
+          "screen-overrides",
           "section-running-heads",
           "super-subscripts",
           "toc",
@@ -796,7 +812,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 155.0.8059.85: pixels may differ"
+            "detail": "Chrome 159.0.8154.60, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "vdt",

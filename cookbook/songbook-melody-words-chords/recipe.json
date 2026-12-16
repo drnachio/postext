@@ -46,8 +46,8 @@
     "style-inherits-break"
   ],
   "engine": {
-    "postext": "1.54.0",
-    "postextPdf": "1.54.0"
+    "postext": "1.138.3",
+    "postextPdf": "1.138.3"
   },
   "kit": [
     "core",
@@ -70,9 +70,9 @@
     "focus": {
       "page": 3,
       "x": 0,
-      "y": 0.06,
+      "y": 0.035,
       "w": 1,
-      "h": 0.46
+      "h": 0.48
     },
     "pages": "all",
     "expect": {
@@ -114,8 +114,8 @@
     "text": [
       {
         "what": {
-          "en": "Amazing Grace: words (1779, five of the six stanzas, in the Olney Hymns spelling)",
-          "es": "Amazing Grace: letra (1779, cinco de las seis estrofas, con la grafía de los Olney Hymns)"
+          "en": "Amazing Grace: words (1779, four of the six stanzas, in the Olney Hymns spelling)",
+          "es": "Amazing Grace: letra (1779, cuatro de las seis estrofas, con la grafía de los Olney Hymns)"
         },
         "who": "John Newton",
         "source": "https://en.wikipedia.org/wiki/Amazing_Grace",
@@ -205,5 +205,5 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-10-22",
-  "updated": "2026-10-22"
+  "updated": "2026-12-16"
 }
