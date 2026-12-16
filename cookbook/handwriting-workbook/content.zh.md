@@ -3,7 +3,7 @@ title: "我会写字"
 subtitle: "写字练习册 一年级"
 ---
 
-# 我会写字 {style="portada" kicker="写字练习册 · 一年级 上册" nombre="我的名字" colofon="字体：LXGW WenKai TC、Noto Sans SC、Andika、Lexend（SIL OFL） · 原创文字（CC BY 4.0） · 插图由扩散模型生成"}
+# 我会写字 {style="portada" kicker="写字练习册 · 一年级 上册" nombre="我的名字" colofon="字体：LXGW WenKai TC、Noto Serif SC、Noto Sans SC、Andika（SIL OFL） · 原创文字（CC BY 4.0） · 插图由扩散模型生成"}
 
 ## 写字以前 {kicker="写字姿势" letras="一" pic="grip"}
 

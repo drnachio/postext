@@ -22,7 +22,7 @@ import type {
 } from './model.js';
 import { bridgeLinks, formatKey, idOf, linkKey, wrapFormat, xmlAttr, xmlText } from './inline.js';
 import { relativeHref } from './href.js';
-import { calloutHeadXhtml } from './calloutHead.js';
+import { calloutDrawnXhtml, calloutHeadXhtml } from './calloutHead.js';
 import { nodesWithGlossaries } from './glossaryList.js';
 import { listNavType } from '../package/strings.js';
 import { exerciseDataScript, staticKeyHtml } from '../shared/exerciseScript.js';
@@ -386,9 +386,9 @@ class Writer {
         if (node.styleId && FLOW_COLUMNS_STYLES.has(node.styleId)) {
           return `<div class="pt-columns">\n${this.nodes(node.children)}\n</div>`;
         }
-        // An exercise (#1231): a group named by its number, with its key
-        // for a reader with no script; a drawn box, its picture.
+        // An exercise (#1231) or `setsContent` drawn callout (#2252).
         if (node.exercise) return this.exercise(node, node.exercise);
+        if (node.drawn) return calloutDrawnXhtml(node, (id, tint) => this.ctx.imageHref(id, tint), this.file.href);
         const title = calloutHeadXhtml(node, (id, tint) => this.ctx.imageHref(id, tint), this.file.href);
         // A frame of a composed page (#862): a block of the page's section
         // (the page's own text, not an aside), with its style's box.

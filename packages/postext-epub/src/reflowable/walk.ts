@@ -48,7 +48,7 @@ import type {
   WrapFloat,
 } from './model.js';
 import { figureLabelsOverlay } from './labels.js';
-import { calloutIcon, calloutTitle } from './calloutHead.js';
+import { calloutHead } from './calloutHead.js';
 import { CSS_PX_PER_PT, drawnBoxSvg } from './exercises.js';
 import { appendLine, appendLines, fontPx, idOf, mathSvg, plainText, xmlText, type InlineContext, type TextSink } from './inline.js';
 import { echoes, letters } from './echoes.js';
@@ -807,9 +807,7 @@ class DocWalker {
       this.book.wraps = true;
     }
     if ((block.callout?.part ?? 0) === 0) {
-      own.icon ??= calloutIcon(this.config, block, own.styleId, this.book);
-      const title = own.title === undefined ? calloutTitle(block, own.icon) : '';
-      if (title) own.title = title;
+      calloutHead(this.config, block, own, this.book, Boolean(this.doc.pages[block.pageIndex]?.flow && 'mirror' in this.doc.pages[block.pageIndex]!.flow!));
       if (block.pageBreakBefore || block.spaceBefore) applyDirectiveClasses(block, [], this.book, own);
     }
     this.lastContainer = undefined;

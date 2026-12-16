@@ -74,4 +74,42 @@ describe('box shapes in the reflowable EPUB (#1059)', () => {
     });
     expect(sheet).toMatch(/aside\.pt-callout-card > \.pt-callout-title \{[^}]*color: #ffffff;[^}]*display: inline-block;[^}]*background-color: #2f4f7a;/);
   });
+
+  it('renders setsContent design callouts as responsive inline SVGs with packaged images (#2252)', async () => {
+    const svgBytes = new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 40"><path d="M0 20H100" stroke="#7f9ccc"/></svg>');
+    const doc = layOut(':::callout{type="practice" title="Trace and write"}\ndog\n:::', {
+      ...baseConfig,
+      resourceTypes: [{ id: 'ruling', name: 'Ruling', shortLabel: '', captionPrefix: '', numberingTemplate: '', resetOn: 'never', counterFormat: 'decimal', defaultPlacement: { position: 'here' } }],
+      calloutStyles: [{
+        id: 'practice',
+        backgroundEnabled: false,
+        design: {
+          setsContent: true,
+          minHeight: pt(60),
+          slot: {
+            elements: [
+              { kind: 'image', id: 'lines', resourceId: 'ruling-1', decorative: true, placement: { anchor: { to: 'container', edge: 'top-left' }, offset: { x: pt(0), y: pt(0) }, size: { width: pt(200), height: pt(60) } } },
+              { kind: 'text', id: 'model', content: '{boxText}', fontSize: pt(18), color: hex('#22304a'), align: 'left', placement: { anchor: { to: 'container', edge: 'top-left' }, offset: { x: pt(0), y: pt(10) } } },
+              { kind: 'text', id: 'copies', content: '{boxText}', fontSize: pt(18), color: hex('#4d5b76'), align: 'left', dotted: {}, repeat: { gap: pt(10) }, placement: { anchor: { to: 'container', edge: 'top-left' }, offset: { x: pt(0), y: pt(30) }, size: { width: 'fill' } } },
+            ],
+          },
+        },
+      }],
+    }, [{
+      id: 'ruling-1', typeId: 'ruling', kind: 'svg', createdAt: 0, updatedAt: 0,
+      svg: { fileId: 'ruling-1.svg', width: 200, height: 60 },
+    }]);
+    const pub = await buildReflowablePublication([doc], {
+      layout: 'reflowable',
+      metadata: { title: 'Workbook', language: 'en-US', modified: new Date(Date.UTC(2026, 11, 16)) },
+      resourceBytes: (id) => (id === 'ruling-1.svg' ? { bytes: svgBytes, mediaType: 'image/svg+xml' } : undefined),
+    });
+    const xhtml = pub.items.filter((i) => i.mediaType === 'application/xhtml+xml' && i.href.includes('chapter')).map((i) => String(i.data)).join('\n');
+    expect(xhtml).toContain('class="pt-callout pt-callout-practice pt-callout-drawn"');
+    expect(xhtml).toContain('class="pt-callout-drawing"');
+    expect(xhtml).toContain('<image href="../images/');
+    expect(xhtml).toContain('>dog</text>');
+    expect(xhtml).not.toContain('<p class="pt-callout-title">dog dog');
+    expect(pub.items.some((i) => i.href.startsWith('images/') && i.mediaType === 'image/svg+xml')).toBe(true);
+  });
 });

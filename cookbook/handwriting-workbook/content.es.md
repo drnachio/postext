@@ -46,7 +46,7 @@ mamá
 mapa
 :::
 
-Une y lee: :chip[ma]{style="letra"} + :chip[pa]{style="letra"} = :chip[mapa]{style="puntos"} · :chip[pi]{style="letra"} + :chip[pa]{style="letra"} = :chip[pipa]{style="puntos"} · :chip[mo]{style="letra"} + :chip[mo]{style="letra"} = :chip[momo]{style="puntos"}
+Une y lee: :chip[ma]{style="letra"} + :chip[pa]{style="letra"} = :chip[mapa]{style="puntos"} · :chip[pi]{style="letra"} + :chip[pa]{style="letra"} = :chip[pipa]{style="puntos"} · :chip[mi]{style="letra"} + :chip[mo]{style="letra"} = :chip[mimo]{style="puntos"}
 
 :::callout{type="recuerda" title="Recuerda"}
 Antes de **p** y de **b** se escribe siempre **m**: campo, tambor, siempre.
@@ -54,7 +54,7 @@ Antes de **p** y de **b** se escribe siempre **m**: campo, tambor, siempre.
 
 ## La eñe {kicker="Lección 3" letras="ñ" pic="spider"}
 
-La **ñ** es una n con un sombrero en forma de ola. Solo la tiene el español, y está en palabras como niño, piña, araña o sueño. Escribe primero la n entera y pon la ola al final.
+La **ñ** es una n con un sombrero en forma de ola. Es una letra muy especial del español, y está en palabras como niño, piña, araña o sueño. Escribe primero la n entera y pon la ola al final.
 
 :::callout{type="palabra" title="Repasa y escribe"}
 niño

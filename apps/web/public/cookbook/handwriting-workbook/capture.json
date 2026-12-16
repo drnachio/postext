@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "handwriting-workbook",
-  "sourceHash": "635a9e9e9de55ee3fcae9d75886cc9dc678b27e3853f5e82efc387b759c40f15",
+  "sourceHash": "6ed99feaad32d4648733d6093ef87a92097af1aeb629a0efff8f8ab41d6e67bb",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.138.3",
+    "postextPdf": "1.138.3",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:54.705Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-16T02:10:38.606Z",
   "variants": {
     "en": {
-      "hash8": "7082c3e5",
-      "vdtHash": "fed3452a0b9e1a28b605ab6ff152e0460b206bf2",
+      "hash8": "3db7e930",
+      "vdtHash": "7b3d32f8201b32aabd178a8a7613409a3b0e4c86",
       "timings": {
-        "importMs": 847,
-        "fontsMs": 716,
-        "buildMs": 91,
-        "totalMs": 2554,
+        "importMs": 1011,
+        "fontsMs": 221,
+        "buildMs": 81,
+        "totalMs": 1990,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Playwrite GB J"
         ],
         "pages": 12,
-        "ownLines": 300
+        "ownLines": 299
       },
       "pages": [
         {
@@ -50,7 +50,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 112704,
+          "bytes": 112822,
           "alt": "Opening page 1: I can write."
         },
         {
@@ -61,7 +61,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 65872,
+          "bytes": 66694,
           "alt": "Opening page 2: Warm up."
         },
         {
@@ -72,7 +72,7 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 62296,
+          "bytes": 61784,
           "alt": "Opening page 3: Round letters."
         },
         {
@@ -83,7 +83,7 @@
           "h": 1414,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 64044,
+          "bytes": 63596,
           "alt": "Opening page 4: Sh, ch and th."
         },
         {
@@ -94,7 +94,7 @@
           "h": 1414,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 58192,
+          "bytes": 56488,
           "alt": "Opening page 5: Ck and ng."
         },
         {
@@ -105,7 +105,7 @@
           "h": 1414,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 60120,
+          "bytes": 57742,
           "alt": "Opening page 6: Magic e."
         },
         {
@@ -116,7 +116,7 @@
           "h": 1414,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 59208,
+          "bytes": 59496,
           "alt": "Opening page 7: Ee, ai and oa."
         },
         {
@@ -127,7 +127,7 @@
           "h": 1414,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 61652,
+          "bytes": 59182,
           "alt": "Opening page 8: Tricky words."
         },
         {
@@ -138,7 +138,7 @@
           "h": 1414,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 63896,
+          "bytes": 61132,
           "alt": "Opening page 9: Capital letters."
         },
         {
@@ -149,7 +149,7 @@
           "h": 1414,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 72582,
+          "bytes": 72764,
           "alt": "Opening page 10: My first words."
         },
         {
@@ -160,7 +160,7 @@
           "h": 1414,
           "file": "p11.webp",
           "strip": "p11.s.webp",
-          "bytes": 54262,
+          "bytes": 54120,
           "alt": "Opening page 11: Copy a sentence."
         },
         {
@@ -219,17 +219,18 @@
       },
       "pdf": {
         "file": "handwriting-workbook.pdf",
-        "bytes": 1156107,
+        "bytes": 1156075,
         "pages": 12
       },
       "sandbox": {
         "file": "handwriting-workbook.postext",
-        "bytes": 918785,
+        "bytes": 921532,
+        "folio": "78c409a6",
         "chapters": [
           {
             "pages": 12,
-            "hash": "9ebc16ee8eb145ce",
-            "lines": "e4a554f63e1d3a0e"
+            "hash": "f4e9cc400693f840",
+            "lines": "a20737b10a475c2d"
           }
         ]
       },
@@ -356,6 +357,13 @@
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -390,13 +398,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "resourceTypes"
         ],
-        "configLeaves": 778,
-        "designElements": 46,
+        "configLeaves": 1422,
+        "designElements": 88,
         "directives": [
           ":::callout"
         ],
@@ -452,6 +461,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-running-heads"
         ],
         "suggestedLevel": 3
@@ -468,16 +478,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -572,13 +572,13 @@
       }
     },
     "es": {
-      "hash8": "6977d7c3",
-      "vdtHash": "ead4809e85a25f7a319bb8fbaa1ffd1b256009a3",
+      "hash8": "2cd6095a",
+      "vdtHash": "bfaf2d905342ece77b17ddae389e64af01fa8e4a",
       "timings": {
-        "importMs": 866,
-        "fontsMs": 223,
-        "buildMs": 88,
-        "totalMs": 2243,
+        "importMs": 986,
+        "fontsMs": 260,
+        "buildMs": 81,
+        "totalMs": 2006,
         "builds": 1
       },
       "specimen": {
@@ -600,7 +600,7 @@
           "Playwrite ES"
         ],
         "pages": 12,
-        "ownLines": 300
+        "ownLines": 299
       },
       "pages": [
         {
@@ -611,7 +611,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 117558,
+          "bytes": 117736,
           "alt": "Página de apertura 1: Aprendo a escribir."
         },
         {
@@ -622,7 +622,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 64770,
+          "bytes": 62108,
           "alt": "Página de apertura 2: Antes de empezar."
         },
         {
@@ -633,7 +633,7 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 58428,
+          "bytes": 57688,
           "alt": "Página de apertura 3: Las vocales."
         },
         {
@@ -644,7 +644,7 @@
           "h": 1414,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 59794,
+          "bytes": 59148,
           "alt": "Página de apertura 4: La m y la p."
         },
         {
@@ -655,7 +655,7 @@
           "h": 1414,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 56548,
+          "bytes": 57518,
           "alt": "Página de apertura 5: La eñe."
         },
         {
@@ -666,7 +666,7 @@
           "h": 1414,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 60226,
+          "bytes": 60368,
           "alt": "Página de apertura 6: La ll y la rr."
         },
         {
@@ -677,7 +677,7 @@
           "h": 1414,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 60862,
+          "bytes": 60428,
           "alt": "Página de apertura 7: La c, la qu y la z."
         },
         {
@@ -688,7 +688,7 @@
           "h": 1414,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 66884,
+          "bytes": 65462,
           "alt": "Página de apertura 8: La g, la gu y la gü."
         },
         {
@@ -699,7 +699,7 @@
           "h": 1414,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 65798,
+          "bytes": 65496,
           "alt": "Página de apertura 9: La h y la tilde."
         },
         {
@@ -710,7 +710,7 @@
           "h": 1414,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 75032,
+          "bytes": 74948,
           "alt": "Página de apertura 10: Mis primeras palabras."
         },
         {
@@ -721,7 +721,7 @@
           "h": 1414,
           "file": "p11.webp",
           "strip": "p11.s.webp",
-          "bytes": 46254,
+          "bytes": 46182,
           "alt": "Página de apertura 11: Copio frases."
         },
         {
@@ -780,17 +780,18 @@
       },
       "pdf": {
         "file": "handwriting-workbook.pdf",
-        "bytes": 1225144,
+        "bytes": 1224822,
         "pages": 12
       },
       "sandbox": {
         "file": "handwriting-workbook.postext",
-        "bytes": 944589,
+        "bytes": 947385,
+        "folio": "78c409a6",
         "chapters": [
           {
             "pages": 12,
-            "hash": "f2f188426925d366",
-            "lines": "eb7e31920f5fd210"
+            "hash": "d214e02d7084f87d",
+            "lines": "61b1dff22dfde9e6"
           }
         ]
       },
@@ -917,6 +918,13 @@
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -951,13 +959,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "resourceTypes"
         ],
-        "configLeaves": 778,
-        "designElements": 46,
+        "configLeaves": 1422,
+        "designElements": 88,
         "directives": [
           ":::callout"
         ],
@@ -1013,6 +1022,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-running-heads"
         ],
         "suggestedLevel": 3
@@ -1029,16 +1039,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -1133,13 +1133,13 @@
       }
     },
     "ca": {
-      "hash8": "de33e671",
-      "vdtHash": "1653c5b83dabb3958bf5252e443ee2131168360e",
+      "hash8": "310e439b",
+      "vdtHash": "ca45071c03c7e5fd2054f6bfe9f4ebbe89e9dc52",
       "timings": {
-        "importMs": 1581,
-        "fontsMs": 599,
+        "importMs": 979,
+        "fontsMs": 255,
         "buildMs": 87,
-        "totalMs": 3337,
+        "totalMs": 1989,
         "builds": 1
       },
       "specimen": {
@@ -1161,7 +1161,7 @@
           "Playwrite ES"
         ],
         "pages": 12,
-        "ownLines": 300
+        "ownLines": 299
       },
       "pages": [
         {
@@ -1172,7 +1172,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 116656,
+          "bytes": 116628,
           "alt": "Pàgina d'obertura 1: Aprenc a escriure."
         },
         {
@@ -1183,7 +1183,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 63054,
+          "bytes": 61502,
           "alt": "Pàgina d'obertura 2: Abans de començar."
         },
         {
@@ -1194,7 +1194,7 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 65108,
+          "bytes": 64560,
           "alt": "Pàgina d'obertura 3: Les vocals i els accents."
         },
         {
@@ -1205,7 +1205,7 @@
           "h": 1414,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 54136,
+          "bytes": 54910,
           "alt": "Pàgina d'obertura 4: La m i la p."
         },
         {
@@ -1216,7 +1216,7 @@
           "h": 1414,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 61926,
+          "bytes": 60462,
           "alt": "Pàgina d'obertura 5: La ny i la ll."
         },
         {
@@ -1227,7 +1227,7 @@
           "h": 1414,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 73010,
+          "bytes": 71744,
           "alt": "Pàgina d'obertura 6: La ela geminada."
         },
         {
@@ -1238,7 +1238,7 @@
           "h": 1414,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 58434,
+          "bytes": 57908,
           "alt": "Pàgina d'obertura 7: La ç i la qu."
         },
         {
@@ -1249,7 +1249,7 @@
           "h": 1414,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 68608,
+          "bytes": 68474,
           "alt": "Pàgina d'obertura 8: La g, la gu i la gü."
         },
         {
@@ -1260,7 +1260,7 @@
           "h": 1414,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 66030,
+          "bytes": 65694,
           "alt": "Pàgina d'obertura 9: L’apòstrof i la dièresi."
         },
         {
@@ -1271,7 +1271,7 @@
           "h": 1414,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 73830,
+          "bytes": 74040,
           "alt": "Pàgina d'obertura 10: Les meves paraules."
         },
         {
@@ -1282,7 +1282,7 @@
           "h": 1414,
           "file": "p11.webp",
           "strip": "p11.s.webp",
-          "bytes": 46510,
+          "bytes": 46326,
           "alt": "Pàgina d'obertura 11: Copio frases."
         },
         {
@@ -1341,17 +1341,18 @@
       },
       "pdf": {
         "file": "handwriting-workbook.pdf",
-        "bytes": 1225345,
+        "bytes": 1225373,
         "pages": 12
       },
       "sandbox": {
         "file": "handwriting-workbook.postext",
-        "bytes": 940080,
+        "bytes": 942855,
+        "folio": "78c409a6",
         "chapters": [
           {
             "pages": 12,
-            "hash": "4478dc2315b28ba3",
-            "lines": "1bb33aeaaba1f2b0"
+            "hash": "ebd6965f905120a3",
+            "lines": "f256ee5b3e4c39ab"
           }
         ]
       },
@@ -1478,6 +1479,13 @@
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -1512,13 +1520,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "resourceTypes"
         ],
-        "configLeaves": 778,
-        "designElements": 46,
+        "configLeaves": 1422,
+        "designElements": 88,
         "directives": [
           ":::callout"
         ],
@@ -1574,6 +1583,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-running-heads"
         ],
         "suggestedLevel": 3
@@ -1590,16 +1600,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -1694,13 +1694,13 @@
       }
     },
     "zh": {
-      "hash8": "97e02130",
-      "vdtHash": "72b6b0528797a7cabcf583ac547f7f07290eeca4",
+      "hash8": "3a324090",
+      "vdtHash": "5314e23702aef8048bea93a3eb3accf6771d091d",
       "timings": {
-        "importMs": 1420,
-        "fontsMs": 2965,
-        "buildMs": 88,
-        "totalMs": 6016,
+        "importMs": 791,
+        "fontsMs": 1138,
+        "buildMs": 78,
+        "totalMs": 2628,
         "builds": 1
       },
       "specimen": {
@@ -1723,7 +1723,7 @@
           "Noto Serif SC"
         ],
         "pages": 12,
-        "ownLines": 300
+        "ownLines": 299
       },
       "pages": [
         {
@@ -1734,7 +1734,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 111308,
+          "bytes": 111098,
           "alt": "章首页，第 1 页：我会写字。"
         },
         {
@@ -1745,7 +1745,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 53198,
+          "bytes": 53726,
           "alt": "章首页，第 2 页：写字以前。"
         },
         {
@@ -1756,7 +1756,7 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 53246,
+          "bytes": 53754,
           "alt": "章首页，第 3 页：一二三。"
         },
         {
@@ -1767,7 +1767,7 @@
           "h": 1414,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 58892,
+          "bytes": 59520,
           "alt": "章首页，第 4 页：日月山水。"
         },
         {
@@ -1778,7 +1778,7 @@
           "h": 1414,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 63870,
+          "bytes": 63874,
           "alt": "章首页，第 5 页：木林森。"
         },
         {
@@ -1789,7 +1789,7 @@
           "h": 1414,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 41520,
+          "bytes": 41080,
           "alt": "章首页，第 6 页：拼音 b p m f。"
         },
         {
@@ -1800,7 +1800,7 @@
           "h": 1414,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 47278,
+          "bytes": 47060,
           "alt": "章首页，第 7 页：四个声调。"
         },
         {
@@ -1811,7 +1811,7 @@
           "h": 1414,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 67056,
+          "bytes": 67184,
           "alt": "章首页，第 8 页：我和你。"
         },
         {
@@ -1822,7 +1822,7 @@
           "h": 1414,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 62530,
+          "bytes": 63898,
           "alt": "章首页，第 9 页：小动物。"
         },
         {
@@ -1833,7 +1833,7 @@
           "h": 1414,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 68934,
+          "bytes": 68938,
           "alt": "章首页，第 10 页：我的第一本字典。"
         },
         {
@@ -1844,7 +1844,7 @@
           "h": 1414,
           "file": "p11.webp",
           "strip": "p11.s.webp",
-          "bytes": 60988,
+          "bytes": 60492,
           "alt": "章首页，第 11 页：抄写句子。"
         },
         {
@@ -1903,17 +1903,18 @@
       },
       "pdf": {
         "file": "handwriting-workbook.pdf",
-        "bytes": 994550,
+        "bytes": 994589,
         "pages": 12
       },
       "sandbox": {
         "file": "handwriting-workbook.postext",
-        "bytes": 811738,
+        "bytes": 814888,
+        "folio": "78c409a6",
         "chapters": [
           {
             "pages": 12,
-            "hash": "00bfe7474bd89469",
-            "lines": "1a02622839a7aa6c"
+            "hash": "8647e47c97b79e26",
+            "lines": "def34271b6b9809f"
           }
         ]
       },
@@ -2036,6 +2037,13 @@
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -2070,13 +2078,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "resourceTypes"
         ],
-        "configLeaves": 875,
-        "designElements": 53,
+        "configLeaves": 1608,
+        "designElements": 102,
         "directives": [
           ":::callout"
         ],
@@ -2131,6 +2140,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-running-heads"
         ],
         "suggestedLevel": 3
@@ -2152,16 +2162,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -2256,13 +2256,13 @@
       }
     },
     "ar": {
-      "hash8": "1d35998b",
-      "vdtHash": "bae420f24e0a2fff810cfd3dfc21ee65b3f8599d",
+      "hash8": "93916837",
+      "vdtHash": "e3236511157c87eb19f5d4a1e60cc9078622f453",
       "timings": {
-        "importMs": 1200,
-        "fontsMs": 1086,
-        "buildMs": 101,
-        "totalMs": 3145,
+        "importMs": 368,
+        "fontsMs": 165,
+        "buildMs": 82,
+        "totalMs": 1229,
         "builds": 1
       },
       "specimen": {
@@ -2284,7 +2284,7 @@
           "Playpen Sans Arabic"
         ],
         "pages": 12,
-        "ownLines": 300
+        "ownLines": 299
       },
       "pages": [
         {
@@ -2295,7 +2295,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 111866,
+          "bytes": 111256,
           "alt": "صفحة الافتتاح ١: أَتَعَلَّمُ الكِتَابَةَ."
         },
         {
@@ -2306,7 +2306,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 57764,
+          "bytes": 57272,
           "alt": "صفحة الافتتاح ٢: قَبْلَ أَنْ نَبْدَأَ."
         },
         {
@@ -2317,7 +2317,7 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 48276,
+          "bytes": 47566,
           "alt": "صفحة الافتتاح ٣: أَشْكَالُ الحَرْفِ."
         },
         {
@@ -2328,7 +2328,7 @@
           "h": 1414,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 47454,
+          "bytes": 47330,
           "alt": "صفحة الافتتاح ٤: النِّقَاطُ."
         },
         {
@@ -2339,7 +2339,7 @@
           "h": 1414,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 48872,
+          "bytes": 49816,
           "alt": "صفحة الافتتاح ٥: حُرُوفٌ لَا تَتَّصِلُ بِمَا بَعْدَهَا."
         },
         {
@@ -2350,7 +2350,7 @@
           "h": 1414,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 47744,
+          "bytes": 47554,
           "alt": "صفحة الافتتاح ٦: الحَرَكَاتُ."
         },
         {
@@ -2361,7 +2361,7 @@
           "h": 1414,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 45082,
+          "bytes": 45146,
           "alt": "صفحة الافتتاح ٧: المُدُودُ."
         },
         {
@@ -2372,7 +2372,7 @@
           "h": 1414,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 52428,
+          "bytes": 51628,
           "alt": "صفحة الافتتاح ٨: الشَّدَّةُ وَالتَّنْوِينُ."
         },
         {
@@ -2383,7 +2383,7 @@
           "h": 1414,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 52776,
+          "bytes": 52610,
           "alt": "صفحة الافتتاح ٩: الشَّمْسُ وَالقَمَرُ."
         },
         {
@@ -2394,7 +2394,7 @@
           "h": 1414,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 67482,
+          "bytes": 67086,
           "alt": "صفحة الافتتاح ١٠: كَلِمَاتِي الأُولَى."
         },
         {
@@ -2405,7 +2405,7 @@
           "h": 1414,
           "file": "p11.webp",
           "strip": "p11.s.webp",
-          "bytes": 39824,
+          "bytes": 39914,
           "alt": "صفحة الافتتاح ١١: أَنْسَخُ جُمَلًا."
         },
         {
@@ -2465,17 +2465,18 @@
       },
       "pdf": {
         "file": "handwriting-workbook.pdf",
-        "bytes": 1107619,
+        "bytes": 1107825,
         "pages": 12
       },
       "sandbox": {
         "file": "handwriting-workbook.postext",
-        "bytes": 856338,
+        "bytes": 858903,
+        "folio": "78c409a6",
         "chapters": [
           {
             "pages": 12,
-            "hash": "fdd74c65e872519f",
-            "lines": "c724dcfb53efa907"
+            "hash": "782b0b86a07a95f6",
+            "lines": "adf5bf4a65923984"
           }
         ]
       },
@@ -2598,6 +2599,13 @@
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -2632,13 +2640,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "resourceTypes"
         ],
-        "configLeaves": 760,
-        "designElements": 46,
+        "configLeaves": 1390,
+        "designElements": 88,
         "directives": [
           ":::callout"
         ],
@@ -2694,6 +2703,7 @@
           "resource-types",
           "resources",
           "right-binding",
+          "screen-overrides",
           "section-running-heads",
           "text-direction"
         ],
@@ -2711,16 +2721,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -2815,13 +2815,13 @@
       }
     },
     "ja": {
-      "hash8": "fcfc8826",
-      "vdtHash": "f34704954824785737e03aee51a9599752b874df",
+      "hash8": "caf3e42d",
+      "vdtHash": "60dca8e5133e18b4c8344234cbeab7f7c9f479c4",
       "timings": {
-        "importMs": 1148,
-        "fontsMs": 1057,
-        "buildMs": 78,
-        "totalMs": 3636,
+        "importMs": 809,
+        "fontsMs": 553,
+        "buildMs": 67,
+        "totalMs": 2042,
         "builds": 1
       },
       "specimen": {
@@ -2842,7 +2842,7 @@
           "Zen Maru Gothic"
         ],
         "pages": 12,
-        "ownLines": 300
+        "ownLines": 299
       },
       "pages": [
         {
@@ -2853,7 +2853,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 109314,
+          "bytes": 108830,
           "alt": "章扉、1ページ：じを かこう。"
         },
         {
@@ -2864,7 +2864,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 42740,
+          "bytes": 42962,
           "alt": "章扉、2ページ：かく まえに。"
         },
         {
@@ -2875,7 +2875,7 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 46068,
+          "bytes": 46482,
           "alt": "章扉、3ページ：あいうえお。"
         },
         {
@@ -2886,7 +2886,7 @@
           "h": 1414,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 49898,
+          "bytes": 49880,
           "alt": "章扉、4ページ：てんてんと まる。"
         },
         {
@@ -2897,7 +2897,7 @@
           "h": 1414,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 47116,
+          "bytes": 47674,
           "alt": "章扉、5ページ：ちいさい ゃゅょ。"
         },
         {
@@ -2908,7 +2908,7 @@
           "h": 1414,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 46918,
+          "bytes": 48136,
           "alt": "章扉、6ページ：つまる おと のばす おと。"
         },
         {
@@ -2919,7 +2919,7 @@
           "h": 1414,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 50458,
+          "bytes": 51094,
           "alt": "章扉、7ページ：「は」「を」「へ」。"
         },
         {
@@ -2930,7 +2930,7 @@
           "h": 1414,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 45246,
+          "bytes": 45166,
           "alt": "章扉、8ページ：カタカナ。"
         },
         {
@@ -2941,7 +2941,7 @@
           "h": 1414,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 45706,
+          "bytes": 46552,
           "alt": "章扉、9ページ：はじめての かんじ。"
         },
         {
@@ -2952,7 +2952,7 @@
           "h": 1414,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 65338,
+          "bytes": 65320,
           "alt": "章扉、10ページ：ことばの えじてん。"
         },
         {
@@ -2963,7 +2963,7 @@
           "h": 1414,
           "file": "p11.webp",
           "strip": "p11.s.webp",
-          "bytes": 48920,
+          "bytes": 48902,
           "alt": "章扉、11ページ：ぶんを かこう。"
         },
         {
@@ -3022,17 +3022,18 @@
       },
       "pdf": {
         "file": "handwriting-workbook.pdf",
-        "bytes": 1052921,
+        "bytes": 1052137,
         "pages": 12
       },
       "sandbox": {
         "file": "handwriting-workbook.postext",
-        "bytes": 987010,
+        "bytes": 989779,
+        "folio": "78c409a6",
         "chapters": [
           {
             "pages": 12,
-            "hash": "6b8f342f5a377e07",
-            "lines": "6a2b97159fb3d34d"
+            "hash": "758bb19366e17e49",
+            "lines": "47bbd18262ac4712"
           }
         ]
       },
@@ -3155,6 +3156,13 @@
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -3189,13 +3197,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "resourceTypes"
         ],
-        "configLeaves": 792,
-        "designElements": 48,
+        "configLeaves": 1436,
+        "designElements": 92,
         "directives": [
           ":::callout"
         ],
@@ -3235,6 +3244,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-running-heads"
         ],
         "suggestedLevel": 3
@@ -3256,16 +3266,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -3360,13 +3360,13 @@
       }
     },
     "pt": {
-      "hash8": "c665f9d7",
-      "vdtHash": "5d95be7fc6d498594c4abe6e45dc523cb42b9f4f",
+      "hash8": "b4e4775e",
+      "vdtHash": "0cf595d714e9d24682781da16ef886b11ee8dacb",
       "timings": {
-        "importMs": 1455,
-        "fontsMs": 1173,
-        "buildMs": 84,
-        "totalMs": 3709,
+        "importMs": 787,
+        "fontsMs": 251,
+        "buildMs": 79,
+        "totalMs": 1801,
         "builds": 1
       },
       "specimen": {
@@ -3388,7 +3388,7 @@
           "Playwrite BR"
         ],
         "pages": 12,
-        "ownLines": 300
+        "ownLines": 299
       },
       "pages": [
         {
@@ -3399,7 +3399,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 118358,
+          "bytes": 118436,
           "alt": "Página de abertura 1: Aprendo a escrever."
         },
         {
@@ -3410,7 +3410,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 62438,
+          "bytes": 60950,
           "alt": "Página de abertura 2: Antes de começar."
         },
         {
@@ -3421,7 +3421,7 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 61600,
+          "bytes": 61840,
           "alt": "Página de abertura 3: As vogais."
         },
         {
@@ -3432,7 +3432,7 @@
           "h": 1414,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 61390,
+          "bytes": 60008,
           "alt": "Página de abertura 4: Sílabas simples."
         },
         {
@@ -3443,7 +3443,7 @@
           "h": 1414,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 54388,
+          "bytes": 53052,
           "alt": "Página de abertura 5: O til."
         },
         {
@@ -3454,7 +3454,7 @@
           "h": 1414,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 57388,
+          "bytes": 56498,
           "alt": "Página de abertura 6: A cedilha."
         },
         {
@@ -3465,7 +3465,7 @@
           "h": 1414,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 60244,
+          "bytes": 58068,
           "alt": "Página de abertura 7: O nh e o lh."
         },
         {
@@ -3476,7 +3476,7 @@
           "h": 1414,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 54908,
+          "bytes": 54230,
           "alt": "Página de abertura 8: O ch e o x."
         },
         {
@@ -3487,7 +3487,7 @@
           "h": 1414,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 60864,
+          "bytes": 60758,
           "alt": "Página de abertura 9: O rr, o ss e os acentos."
         },
         {
@@ -3498,7 +3498,7 @@
           "h": 1414,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 75112,
+          "bytes": 74930,
           "alt": "Página de abertura 10: Minhas palavras."
         },
         {
@@ -3509,7 +3509,7 @@
           "h": 1414,
           "file": "p11.webp",
           "strip": "p11.s.webp",
-          "bytes": 49070,
+          "bytes": 48496,
           "alt": "Página de abertura 11: Copio frases."
         },
         {
@@ -3568,17 +3568,18 @@
       },
       "pdf": {
         "file": "handwriting-workbook.pdf",
-        "bytes": 1289771,
+        "bytes": 1289378,
         "pages": 12
       },
       "sandbox": {
         "file": "handwriting-workbook.postext",
-        "bytes": 976390,
+        "bytes": 979132,
+        "folio": "78c409a6",
         "chapters": [
           {
             "pages": 12,
-            "hash": "e9b308304e529304",
-            "lines": "bc9c11a7bb897227"
+            "hash": "63732b5cad591224",
+            "lines": "9ab0cc262025548c"
           }
         ]
       },
@@ -3705,6 +3706,13 @@
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -3739,13 +3747,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "resourceTypes"
         ],
-        "configLeaves": 778,
-        "designElements": 46,
+        "configLeaves": 1422,
+        "designElements": 88,
         "directives": [
           ":::callout"
         ],
@@ -3801,6 +3810,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-running-heads"
         ],
         "suggestedLevel": 3
@@ -3817,16 +3827,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -3921,13 +3921,13 @@
       }
     },
     "fr": {
-      "hash8": "56505380",
-      "vdtHash": "9fcb701c416f59991b84c1c75c0b1e9e84b6c795",
+      "hash8": "6b9eb49b",
+      "vdtHash": "51c071d97523aabe7185402e6dffbb8d417a8bfd",
       "timings": {
-        "importMs": 1563,
-        "fontsMs": 595,
-        "buildMs": 86,
-        "totalMs": 3328,
+        "importMs": 721,
+        "fontsMs": 274,
+        "buildMs": 83,
+        "totalMs": 1783,
         "builds": 1
       },
       "specimen": {
@@ -3949,7 +3949,7 @@
           "Playwrite FR Trad"
         ],
         "pages": 12,
-        "ownLines": 300
+        "ownLines": 299
       },
       "pages": [
         {
@@ -3960,7 +3960,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 118434,
+          "bytes": 118446,
           "alt": "Page d’ouverture 1 : J’apprends à écrire."
         },
         {
@@ -3971,7 +3971,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 65006,
+          "bytes": 64496,
           "alt": "Page d’ouverture 2 : Avant d’écrire."
         },
         {
@@ -3982,7 +3982,7 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 67530,
+          "bytes": 67064,
           "alt": "Page d’ouverture 3 : Les accents."
         },
         {
@@ -3993,7 +3993,7 @@
           "h": 1414,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 63768,
+          "bytes": 62944,
           "alt": "Page d’ouverture 4 : Ou, on et an."
         },
         {
@@ -4004,7 +4004,7 @@
           "h": 1414,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 70090,
+          "bytes": 69320,
           "alt": "Page d’ouverture 5 : Les sons ch et gn."
         },
         {
@@ -4015,7 +4015,7 @@
           "h": 1414,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 67544,
+          "bytes": 66510,
           "alt": "Page d’ouverture 6 : Le c, le ç et le ge."
         },
         {
@@ -4026,7 +4026,7 @@
           "h": 1414,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 60752,
+          "bytes": 60482,
           "alt": "Page d’ouverture 7 : Au et eau."
         },
         {
@@ -4037,7 +4037,7 @@
           "h": 1414,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 61934,
+          "bytes": 60602,
           "alt": "Page d’ouverture 8 : Le s et le ss."
         },
         {
@@ -4048,7 +4048,7 @@
           "h": 1414,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 66796,
+          "bytes": 66456,
           "alt": "Page d’ouverture 9 : Lettres muettes."
         },
         {
@@ -4059,7 +4059,7 @@
           "h": 1414,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 76000,
+          "bytes": 76200,
           "alt": "Page d’ouverture 10 : Mon imagier."
         },
         {
@@ -4070,7 +4070,7 @@
           "h": 1414,
           "file": "p11.webp",
           "strip": "p11.s.webp",
-          "bytes": 50802,
+          "bytes": 50380,
           "alt": "Page d’ouverture 11 : Les phrases."
         },
         {
@@ -4129,16 +4129,17 @@
       },
       "pdf": {
         "file": "handwriting-workbook.pdf",
-        "bytes": 1278161,
+        "bytes": 1278025,
         "pages": 12
       },
       "sandbox": {
         "file": "handwriting-workbook.postext",
-        "bytes": 893651,
+        "bytes": 896233,
+        "folio": "78c409a6",
         "chapters": [
           {
             "pages": 12,
-            "hash": "1dbf21f5f2199425",
+            "hash": "f30d23cc34ccf760",
             "lines": "86c8a65be947e1df"
           }
         ]
@@ -4266,6 +4267,13 @@
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -4300,13 +4308,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "resourceTypes"
         ],
-        "configLeaves": 778,
-        "designElements": 46,
+        "configLeaves": 1422,
+        "designElements": 88,
         "directives": [
           ":::callout"
         ],
@@ -4362,6 +4371,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-running-heads"
         ],
         "suggestedLevel": 3
@@ -4378,16 +4388,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -4482,13 +4482,13 @@
       }
     },
     "de": {
-      "hash8": "cadebea4",
-      "vdtHash": "c3f0a137cb62470f3914c6ba2087e61aa5730301",
+      "hash8": "5b4de859",
+      "vdtHash": "7296aad9694db7cae2c48508badd7733e09fa5c7",
       "timings": {
-        "importMs": 1064,
-        "fontsMs": 196,
-        "buildMs": 133,
-        "totalMs": 2381,
+        "importMs": 730,
+        "fontsMs": 270,
+        "buildMs": 75,
+        "totalMs": 1710,
         "builds": 1
       },
       "specimen": {
@@ -4510,7 +4510,7 @@
           "Playwrite DE VA"
         ],
         "pages": 12,
-        "ownLines": 300
+        "ownLines": 299
       },
       "pages": [
         {
@@ -4521,7 +4521,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 119348,
+          "bytes": 119116,
           "alt": "Kapitelauftakt, Seite 1: Ich lerne schreiben."
         },
         {
@@ -4532,7 +4532,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 69238,
+          "bytes": 67412,
           "alt": "Kapitelauftakt, Seite 2: Schwungübungen."
         },
         {
@@ -4543,7 +4543,7 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 66396,
+          "bytes": 65912,
           "alt": "Kapitelauftakt, Seite 3: Die Selbstlaute."
         },
         {
@@ -4554,7 +4554,7 @@
           "h": 1414,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 64538,
+          "bytes": 64104,
           "alt": "Kapitelauftakt, Seite 4: Die Umlaute."
         },
         {
@@ -4565,7 +4565,7 @@
           "h": 1414,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 68800,
+          "bytes": 68720,
           "alt": "Kapitelauftakt, Seite 5: sch und ch."
         },
         {
@@ -4576,7 +4576,7 @@
           "h": 1414,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 58802,
+          "bytes": 58666,
           "alt": "Kapitelauftakt, Seite 6: ie und ei."
         },
         {
@@ -4587,7 +4587,7 @@
           "h": 1414,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 63626,
+          "bytes": 63222,
           "alt": "Kapitelauftakt, Seite 7: eu und äu."
         },
         {
@@ -4598,7 +4598,7 @@
           "h": 1414,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 70390,
+          "bytes": 69350,
           "alt": "Kapitelauftakt, Seite 8: ß und ss."
         },
         {
@@ -4609,7 +4609,7 @@
           "h": 1414,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 64964,
+          "bytes": 64948,
           "alt": "Kapitelauftakt, Seite 9: ck und tz."
         },
         {
@@ -4620,7 +4620,7 @@
           "h": 1414,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 77980,
+          "bytes": 77720,
           "alt": "Kapitelauftakt, Seite 10: Meine ersten Wörter."
         },
         {
@@ -4631,7 +4631,7 @@
           "h": 1414,
           "file": "p11.webp",
           "strip": "p11.s.webp",
-          "bytes": 62488,
+          "bytes": 61988,
           "alt": "Kapitelauftakt, Seite 11: Nomen schreibt man groß."
         },
         {
@@ -4690,17 +4690,18 @@
       },
       "pdf": {
         "file": "handwriting-workbook.pdf",
-        "bytes": 1197833,
+        "bytes": 1196761,
         "pages": 12
       },
       "sandbox": {
         "file": "handwriting-workbook.postext",
-        "bytes": 888576,
+        "bytes": 891453,
+        "folio": "78c409a6",
         "chapters": [
           {
             "pages": 12,
-            "hash": "006c2f1f58a82dbd",
-            "lines": "1852bf912b67ac83"
+            "hash": "bfac9ecba0023e3d",
+            "lines": "eb107ab5b319a943"
           }
         ]
       },
@@ -4827,6 +4828,13 @@
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -4861,13 +4869,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "resourceTypes"
         ],
-        "configLeaves": 778,
-        "designElements": 46,
+        "configLeaves": 1422,
+        "designElements": 88,
         "directives": [
           ":::callout"
         ],
@@ -4923,6 +4932,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-running-heads"
         ],
         "suggestedLevel": 3
@@ -4939,16 +4949,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -5043,13 +5043,13 @@
       }
     },
     "it": {
-      "hash8": "ce2ee7a4",
-      "vdtHash": "1d92f4e97beba018aa236b55f637fdbe13884062",
+      "hash8": "8393d5de",
+      "vdtHash": "98c13632d0aff4b21cda0d2461efaca5ebc5d603",
       "timings": {
-        "importMs": 811,
-        "fontsMs": 696,
-        "buildMs": 90,
-        "totalMs": 2458,
+        "importMs": 896,
+        "fontsMs": 197,
+        "buildMs": 83,
+        "totalMs": 1772,
         "builds": 1
       },
       "specimen": {
@@ -5071,7 +5071,7 @@
           "Playwrite IT Trad"
         ],
         "pages": 12,
-        "ownLines": 300
+        "ownLines": 299
       },
       "pages": [
         {
@@ -5082,7 +5082,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 116680,
+          "bytes": 116788,
           "alt": "Pagina d’apertura 1: Imparo a scrivere."
         },
         {
@@ -5093,7 +5093,7 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 65776,
+          "bytes": 63650,
           "alt": "Pagina d’apertura 2: Prima di cominciare."
         },
         {
@@ -5104,7 +5104,7 @@
           "h": 1414,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 62462,
+          "bytes": 61936,
           "alt": "Pagina d’apertura 3: Le vocali."
         },
         {
@@ -5115,7 +5115,7 @@
           "h": 1414,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 65586,
+          "bytes": 65374,
           "alt": "Pagina d’apertura 4: Le doppie."
         },
         {
@@ -5126,7 +5126,7 @@
           "h": 1414,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 64614,
+          "bytes": 64104,
           "alt": "Pagina d’apertura 5: Gn e gl."
         },
         {
@@ -5137,7 +5137,7 @@
           "h": 1414,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 57582,
+          "bytes": 57468,
           "alt": "Pagina d’apertura 6: Ce e ci, che e chi."
         },
         {
@@ -5148,7 +5148,7 @@
           "h": 1414,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 63014,
+          "bytes": 62858,
           "alt": "Pagina d’apertura 7: Ge e gi, ghe e ghi."
         },
         {
@@ -5159,7 +5159,7 @@
           "h": 1414,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 61604,
+          "bytes": 61238,
           "alt": "Pagina d’apertura 8: Sc, sce e sci."
         },
         {
@@ -5170,7 +5170,7 @@
           "h": 1414,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 61146,
+          "bytes": 60678,
           "alt": "Pagina d’apertura 9: L'acca e l'accento."
         },
         {
@@ -5181,7 +5181,7 @@
           "h": 1414,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 74766,
+          "bytes": 74916,
           "alt": "Pagina d’apertura 10: Le mie prime parole."
         },
         {
@@ -5192,7 +5192,7 @@
           "h": 1414,
           "file": "p11.webp",
           "strip": "p11.s.webp",
-          "bytes": 46390,
+          "bytes": 46320,
           "alt": "Pagina d’apertura 11: Copio le frasi."
         },
         {
@@ -5251,17 +5251,18 @@
       },
       "pdf": {
         "file": "handwriting-workbook.pdf",
-        "bytes": 1173020,
+        "bytes": 1173017,
         "pages": 12
       },
       "sandbox": {
         "file": "handwriting-workbook.postext",
-        "bytes": 891068,
+        "bytes": 893817,
+        "folio": "78c409a6",
         "chapters": [
           {
             "pages": 12,
-            "hash": "05a4532a6a9b29bc",
-            "lines": "305b856935877487"
+            "hash": "af0cf1b2429b838a",
+            "lines": "427d351640057ea8"
           }
         ]
       },
@@ -5388,6 +5389,13 @@
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -5422,13 +5430,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "resourceTypes"
         ],
-        "configLeaves": 778,
-        "designElements": 46,
+        "configLeaves": 1422,
+        "designElements": 88,
         "directives": [
           ":::callout"
         ],
@@ -5484,6 +5493,7 @@
           "pdf-fonts",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-running-heads"
         ],
         "suggestedLevel": 3
@@ -5500,16 +5510,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",

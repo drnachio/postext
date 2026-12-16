@@ -41,6 +41,8 @@ export function createBoxRules(deps: BoxRulesDeps) {
   const defPad = v ? 'padding: 1em 0.75em' : 'padding: 0.75em 1em';
   out.push(rule('aside.pt-callout', [bm('1em'), defPad, 'page-break-inside: avoid']));
   out.push(rule('aside.pt-callout > aside.pt-callout:first-child', ['margin-block-start: 0']));
+  out.push(rule('aside.pt-callout-drawn', ['padding: 0', 'border: none', 'background: none']));
+  out.push(rule('svg.pt-callout-drawing', ['display: block', 'width: 100%', 'height: auto']));
   const bodyHang = body.hangingIndent && px(body.firstLineIndent) > 0;
   out.push(rule('.pt-callout-title', ['font-weight: bold', 'text-indent: 0', bodyHang && 'padding-inline-start: 0', 'margin-block-end: 0.4em']));
   // A composed page's frames (#862): blocks of its section, in Markdown

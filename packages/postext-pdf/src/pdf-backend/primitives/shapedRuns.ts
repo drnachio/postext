@@ -243,6 +243,10 @@ function shapedRun(font: PDFFont, shaping: ShapingInfo, text: string): { parts: 
   }
   if (added) embedder.glyphCache?.invalidate();
   flushHex();
+  // Restore the pen after the last glyph (e.g. a trailing combining mark
+  // shifted left by `xOffset`, #2252) so following words start at `xAdvance`.
+  const tail = tjNumber(pendingAdjust);
+  if (tail !== 0) parts.push(tail);
   return { parts, widths, joined };
 }
 
