@@ -1,5 +1,6 @@
 import type { BorderSides, CornerRadius } from './boxes/calloutParts.js';
 import type { ColorValue, Dimension } from './page.js';
+import type { PaintFill } from './fill.js';
 
 /** Which pages something applies to. */
 export type PageParity = 'all' | 'odd' | 'even';
@@ -139,7 +140,7 @@ export interface ElementPlacement {
 
 /** The fill, border and padding of a design element's box. */
 export interface ElementBoxStyle {
-  backgroundColor?: ColorValue;
+  backgroundColor?: PaintFill;
   borderColor?: ColorValue;
   borderWidth?: Dimension;
   /** One length, or one per corner (#1059). */

@@ -1,6 +1,7 @@
 // A box's decoration in paint order: its shape and border, background,
 // stripe and icon (#1278: split out of layoutCallout.ts).
 import { isCornerRadii, cornerRadiiPx, type ShapeBorder, borderSidesPx, SHAPE_SIDES, normalizeBoxStyle, uniformRadius, boxOutline } from '../../../design/boxShape.js';
+import { resolveGradientFill } from '../../../design/gradient.js';
 import { createBoundingBox, type VDTDesignBlock } from '../../../vdt.js';
 import { resolvedCodeStyle } from '../../../defaults/text/codeStyle.js';
 import { buildIconBlock } from './icons.js';
@@ -58,6 +59,7 @@ export function createBoxDecoration(deps: BoxDecorationDeps) {
     ? borderSidesPx({ enabled: borderOn, color: style.border.color, width: style.border.width }, style.border.sides, px)
     : undefined;
   const boxShapeAt = overlayBlocks.length;
+  const bgGradient = style.backgroundEnabled && style.backgroundGradient ? resolveGradientFill(style.backgroundGradient) : undefined;
   if (style.backgroundEnabled || borderOn || (sides && SHAPE_SIDES.some((side) => sides[side]))) {
     overlayBlocks.push({
       kind: 'box',
@@ -65,6 +67,7 @@ export function createBoxDecoration(deps: BoxDecorationDeps) {
       box: shaped
         ? normalizeBoxStyle({
             backgroundColor: style.backgroundEnabled ? style.background.hex : undefined,
+            ...(bgGradient ? { backgroundGradient: bgGradient } : {}),
             borderColor: borderOn ? style.border.color.hex : undefined,
             borderWidthPx: borderOn ? px(style.border.width) : 0,
             borderRadiusPx: 0,
@@ -73,6 +76,7 @@ export function createBoxDecoration(deps: BoxDecorationDeps) {
           })
         : {
             backgroundColor: style.backgroundEnabled ? style.background.hex : undefined,
+            ...(bgGradient ? { backgroundGradient: bgGradient } : {}),
             borderColor: borderOn ? style.border.color.hex : undefined,
             borderWidthPx: borderOn ? px(style.border.width) : 0,
             borderRadiusPx: px(uniformRadius(style.borderRadius)!),

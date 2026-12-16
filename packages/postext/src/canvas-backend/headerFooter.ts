@@ -9,6 +9,7 @@ import type {
 } from '../vdt.js';
 import { pathMarkerOutline } from '../design/pathBlock.js';
 import { boxNeedsShape, boxStylePathBlocks } from '../design/boxShape.js';
+import { gradientCanvasStyle } from '../design/gradient.js';
 import { fillTextDots } from './textDots.js';
 import { drawResourceImage, roundedOutlinePath } from './renderResourceBlock.js';
 import { fillFlowText, drawUprightInBox, setVerticalPaint, verticalPaintActive } from './verticalText.js';
@@ -82,15 +83,17 @@ export function drawBoxBackground(
     for (const b of boxStylePathBlocks(x, y, w, h, style)) renderPathBlock(ctx, b);
     return;
   }
-  if (!style.backgroundColor && !style.borderColor) return;
+  if (!style.backgroundColor && !style.backgroundGradient && !style.borderColor) return;
   const bw = style.borderColor ? Math.max(0, style.borderWidthPx) : 0;
   const solid = bw > 0 && (bw >= w || bw >= h);
   const outerRadius = Math.max(0, Math.min(style.borderRadiusPx, w / 2, h / 2));
+  const fillStyleOf = (): string | CanvasGradient =>
+    solid ? style.borderColor! : style.backgroundGradient ? gradientCanvasStyle(ctx, style.backgroundGradient, { x, y, width: w, height: h }) : style.backgroundColor!;
   saveContext(ctx);
   if (outerRadius > 0) {
-    if (style.backgroundColor || solid) {
+    if (style.backgroundColor || style.backgroundGradient || solid) {
       drawRoundedRectPath(ctx, x, y, w, h, outerRadius);
-      ctx.fillStyle = solid ? style.borderColor! : style.backgroundColor!;
+      ctx.fillStyle = fillStyleOf();
       ctx.fill();
     }
     if (bw > 0 && !solid) {
@@ -101,8 +104,8 @@ export function drawBoxBackground(
       ctx.fill('evenodd');
     }
   } else {
-    if (style.backgroundColor || solid) {
-      ctx.fillStyle = solid ? style.borderColor! : style.backgroundColor!;
+    if (style.backgroundColor || style.backgroundGradient || solid) {
+      ctx.fillStyle = fillStyleOf();
       ctx.fillRect(x, y, w, h);
     }
     if (bw > 0 && !solid) {
@@ -254,7 +257,7 @@ function renderBoxBlock(ctx: CanvasRenderingContext2D, block: VDTDesignBoxBlock)
 export function renderPathBlock(ctx: CanvasRenderingContext2D, block: VDTDesignPathBlock): void {
   const stroke = block.stroke && block.stroke.widthPx > 0 ? block.stroke : undefined;
   saveContext(ctx);
-  if (block.fill || stroke) {
+  if (block.fill || block.fillGradient || stroke) {
     ctx.beginPath();
     for (const sp of block.subpaths) {
       for (const c of sp) {
@@ -265,8 +268,8 @@ export function renderPathBlock(ctx: CanvasRenderingContext2D, block: VDTDesignP
         else ctx.closePath();
       }
     }
-    if (block.fill) {
-      ctx.fillStyle = block.fill;
+    if (block.fillGradient || block.fill) {
+      ctx.fillStyle = block.fillGradient ? gradientCanvasStyle(ctx, block.fillGradient, block.bbox) : block.fill!;
       ctx.fill(block.fillRule ?? 'nonzero');
     }
     if (stroke) {

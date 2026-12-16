@@ -1,6 +1,7 @@
 // stripCalloutStylesDefaults: drops the fields that match the defaults
 // (#1278: split out of calloutStyles.ts).
 import { dimensionsEqual, colorsEqual } from '../../shared.js';
+import { paintFillsEqual } from '../../../design/gradient.js';
 import type { CalloutStyleConfig, CalloutFixedConfig } from '../../../types.js';
 import { isCornerRadii } from '../../../design/boxShape.js';
 import { DEFAULT_CALLOUT_STYLE_STATIC, PT0 } from './statics.js';
@@ -56,7 +57,7 @@ export function stripCalloutStylesDefaults(
     if (s.backgroundEnabled !== undefined && s.backgroundEnabled !== d.backgroundEnabled) {
       r.backgroundEnabled = s.backgroundEnabled;
     }
-    if (s.background !== undefined && !colorsEqual(s.background, d.background)) r.background = s.background;
+    if (s.background !== undefined && !paintFillsEqual(s.background, d.background, colorsEqual)) r.background = s.background;
     if (s.border) {
       const b: CalloutStyleConfig['border'] = {};
       if (s.border.enabled !== undefined && s.border.enabled !== d.border.enabled) b.enabled = s.border.enabled;

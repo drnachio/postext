@@ -2,7 +2,7 @@
 // tab stops, code listings, drop caps and text wrap (#1276: split out of
 // css.ts).
 import { rule } from './helpers.js';
-import { resolvedCodeStyle, dimensionToPx, type Dimension, type ResolvedConfig, type ColorValue, type ResolvedBodyTextConfig } from 'postext';
+import { resolvedCodeStyle, dimensionToPx, gradientCss, isGradientFill, paintFillFallbackColor, resolveGradientFill, type Dimension, type ResolvedConfig, type ColorValue, type ResolvedBodyTextConfig } from 'postext';
 import { round } from '../inline.js';
 import type { StylesheetOptions, CssRule } from './types.js';
 
@@ -89,8 +89,11 @@ export function createVerseRules(deps: VerseRulesDeps) {
     ]));
     const titleFace = cs.titleStyle?.fontFamily ?? cs.label?.fontFamily ?? cs.fontFamily;
     const titleColor = cs.titleStyle?.color ?? cs.label?.color ?? cs.color;
-    const titleBg = !cs.titleStyle && cs.label?.background && cs.label.background.hex !== cs.background.hex
-      ? cs.label.background : undefined;
+    const rawTitleBg = cs.label?.background;
+    const titleBgColor = rawTitleBg ? paintFillFallbackColor(rawTitleBg, cs.background) : undefined;
+    const titleBgGrad = rawTitleBg && isGradientFill(rawTitleBg) ? resolveGradientFill(rawTitleBg) : undefined;
+    const titleBg = !cs.titleStyle && titleBgColor && (titleBgGrad || titleBgColor.hex !== cs.background.hex)
+      ? titleBgColor : undefined;
     out.push(rule('.pt-code-title', [
       fam(titleFace),
       cs.titleStyle?.fontSize && `font-size: ${round(dimensionToPx(cs.titleStyle.fontSize, dpi, codePx) / codePx)}em`,
@@ -98,6 +101,7 @@ export function createVerseRules(deps: VerseRulesDeps) {
       color(titleColor),
       titleBg && 'display: inline-block',
       titleBg && color(titleBg, 'background-color'),
+      titleBg && titleBgGrad && `background-image: ${gradientCss(titleBgGrad)}`,
       titleBg && 'padding: 0.1em 0.45em',
       'margin: 0 0 0.4em',
       'text-indent: 0',

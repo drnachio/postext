@@ -3,7 +3,8 @@
 // children in the schema's order (CT_PPr, CT_RPr, CT_SectPr), since Word
 // refuses a file whose property elements are out of order.
 
-import type { ColorValue, Dimension } from '../../types.js';
+import type { ColorValue, Dimension, PaintFill } from '../../types.js';
+import { isGradientFill } from '../../design/gradient.js';
 import { dimensionToPx } from '../../units.js';
 import { escapeAttr, escapeXml } from '../xml.js';
 
@@ -29,8 +30,8 @@ export const eighths = (u: Units, d: Dimension | undefined, basePx?: number): nu
 export const emu = (u: Units, pxValue: number): number => Math.round((pxValue * 914400) / u.dpi);
 
 /** `RRGGBB` for a colour, or undefined. */
-export function hex(c: ColorValue | string | undefined): string | undefined {
-  const raw = typeof c === 'string' ? c : c?.hex;
+export function hex(c: PaintFill | string | undefined): string | undefined {
+  const raw = typeof c === 'string' ? c : isGradientFill(c) ? c.stops[0]?.color.hex : c?.hex;
   if (!raw) return undefined;
   let h = raw.trim().replace(/^#/, '');
   if (/^[0-9a-f]{3,4}$/i.test(h)) h = h.slice(0, 3).split('').map((x) => x + x).join('');

@@ -9,7 +9,10 @@
  */
 import {
   appendBezierCurve,
+  clip,
+  clipEvenOdd,
   closePath,
+  endPath,
   fill,
   LineCapStyle,
   LineJoinStyle,
@@ -29,7 +32,7 @@ import {
   fillAndStroke,
 } from 'pdf-lib';
 import { pathMarkerOutline, quadToCubic, type VDTDesignPathBlock, type VDTPathCommand } from 'postext';
-import { alphaOf, alphaStateOp, colorFromHex, opt, type PageCtx } from '../primitives.js';
+import { alphaOf, alphaStateOp, colorFromHex, gradientShadingOps, opt, type PageCtx } from '../primitives.js';
 
 const CAPS: Record<NonNullable<NonNullable<VDTDesignPathBlock['stroke']>['cap']>, LineCapStyle> = {
   butt: LineCapStyle.Butt,
@@ -84,27 +87,42 @@ export function traceOps(ctx: Pick<PageCtx, 'scale' | 'pageHeightPt'>, subpaths:
 /** Paint a path block (see the module comment). */
 export function renderPathBlock(ctx: PageCtx, block: VDTDesignPathBlock): void {
   const stroked = block.stroke && block.stroke.widthPx > 0 ? block.stroke : undefined;
-  const filled = block.fill;
-  if ((filled || stroked) && block.subpaths.length > 0) {
+  const filledGrad = block.fillGradient;
+  const filled = !filledGrad ? block.fill : undefined;
+  if ((filledGrad || filled || stroked) && block.subpaths.length > 0) {
+    const evenOdd = block.fillRule === 'evenodd';
+    if (filledGrad) {
+      // Clip to the path outline and paint the axial/radial shading inside (#2293).
+      const clipOps: PDFOperator[] = [
+        pushGraphicsState(),
+        ...traceOps(ctx, block.subpaths),
+        evenOdd ? clipEvenOdd() : clip(),
+        endPath(),
+        ...gradientShadingOps(ctx, filledGrad, block.bbox),
+        popGraphicsState(),
+      ];
+      ctx.page.pushOperators(...clipOps);
+    }
     const fillColor = filled ? colorFromHex(filled, ctx.colorSpace) : undefined;
     const strokeColor = stroked ? colorFromHex(stroked.color, ctx.colorSpace) : undefined;
-    const evenOdd = block.fillRule === 'evenodd';
-    const paint = fillColor && strokeColor
-      ? (evenOdd ? PDFOperator.of(PDFOperatorNames.FillEvenOddAndStroke) : fillAndStroke())
-      : fillColor
-        ? (evenOdd ? PDFOperator.of(PDFOperatorNames.FillEvenOdd) : fill())
-        : stroke();
-    const ops: PDFOperator[] = [pushGraphicsState()];
-    ops.push(...opt(alphaStateOp(ctx, fillColor ? alphaOf(fillColor) : 1, strokeColor ? alphaOf(strokeColor) : 1)));
-    if (fillColor) ops.push(setFillingColor(fillColor));
-    if (stroked && strokeColor) {
-      ops.push(setStrokingColor(strokeColor), setLineWidth(Math.max(0.01, stroked.widthPx * ctx.scale)));
-      if (stroked.cap && stroked.cap !== 'butt') ops.push(setLineCap(CAPS[stroked.cap]));
-      if (stroked.join && stroked.join !== 'miter') ops.push(setLineJoin(JOINS[stroked.join]));
-      if (stroked.dash && stroked.dash.length > 0) ops.push(setDashPattern(stroked.dash.map((d) => d * ctx.scale), 0));
+    if (fillColor || strokeColor) {
+      const paint = fillColor && strokeColor
+        ? (evenOdd ? PDFOperator.of(PDFOperatorNames.FillEvenOddAndStroke) : fillAndStroke())
+        : fillColor
+          ? (evenOdd ? PDFOperator.of(PDFOperatorNames.FillEvenOdd) : fill())
+          : stroke();
+      const ops: PDFOperator[] = [pushGraphicsState()];
+      ops.push(...opt(alphaStateOp(ctx, fillColor ? alphaOf(fillColor) : 1, strokeColor ? alphaOf(strokeColor) : 1)));
+      if (fillColor) ops.push(setFillingColor(fillColor));
+      if (stroked && strokeColor) {
+        ops.push(setStrokingColor(strokeColor), setLineWidth(Math.max(0.01, stroked.widthPx * ctx.scale)));
+        if (stroked.cap && stroked.cap !== 'butt') ops.push(setLineCap(CAPS[stroked.cap]));
+        if (stroked.join && stroked.join !== 'miter') ops.push(setLineJoin(JOINS[stroked.join]));
+        if (stroked.dash && stroked.dash.length > 0) ops.push(setDashPattern(stroked.dash.map((d) => d * ctx.scale), 0));
+      }
+      ops.push(...traceOps(ctx, block.subpaths), paint, popGraphicsState());
+      ctx.page.pushOperators(...ops);
     }
-    ops.push(...traceOps(ctx, block.subpaths), paint, popGraphicsState());
-    ctx.page.pushOperators(...ops);
   }
   for (const m of block.markers ?? []) {
     const color = colorFromHex(m.color, ctx.colorSpace);

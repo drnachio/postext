@@ -62,6 +62,7 @@ import {
   pushClipOutline,
   pushClipRect,
   popClip,
+  gradientShadingOps,
   type TextOutline,
 } from '../primitives.js';
 
@@ -147,10 +148,15 @@ export function drawRoundedBox(
   const bw = style.borderColor ? Math.max(0, style.borderWidthPx) : 0;
   const solid = bw > 0 && (bw >= wPx || bw >= hPx);
   const fillHex = solid ? style.borderColor : style.backgroundColor;
+  const fillGrad = !solid ? style.backgroundGradient : undefined;
   if (radius <= 0) {
     const rect = (x: number, y: number, w: number, h: number) =>
       ({ x: x * scale, y: pageHeightPt - (y + h) * scale, width: w * scale, height: h * scale });
-    if (fillHex) {
+    if (fillGrad) {
+      pushClipRect(ctx, xPx, yPx, wPx, hPx);
+      ctx.page.pushOperators(...gradientShadingOps(ctx, fillGrad, { x: xPx, y: yPx, width: wPx, height: hPx }));
+      popClip(ctx);
+    } else if (fillHex) {
       const color = colorFromHex(fillHex, ctx.colorSpace);
       ctx.page.drawRectangle({ ...rect(xPx, yPx, wPx, hPx), color, ...opacity(alphaOf(color)) });
     }
@@ -170,7 +176,11 @@ export function drawRoundedBox(
   // downwards) from the origin passed as `x`/`y`, so anchor it at the top-left
   // corner of the page and express the corners in top-down points.
   const origin = { x: 0, y: pageHeightPt };
-  if (fillHex) {
+  if (fillGrad) {
+    pushClipOutline(ctx, { x: xPx, y: yPx, width: wPx, height: hPx, radii: [radius, radius, radius, radius] });
+    ctx.page.pushOperators(...gradientShadingOps(ctx, fillGrad, { x: xPx, y: yPx, width: wPx, height: hPx }));
+    popClip(ctx);
+  } else if (fillHex) {
     const color = colorFromHex(fillHex, ctx.colorSpace);
     ctx.page.drawSvgPath(roundedRectSvgPath(ctx, xPx, yPx, wPx, hPx, radius), { ...origin, color, ...opacity(alphaOf(color)) });
   }

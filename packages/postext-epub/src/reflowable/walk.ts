@@ -305,9 +305,6 @@ class DocWalker {
     }
     const exercises = exerciseDataOf(doc);
     if (exercises) {
-      if (exercises.exercises.some((r) => r.overlay !== undefined)) {
-        this.onWarning?.({ kind: 'unsupported', detail: 'Overlay exercises on composed pages are only interactive in HTML and fixed-layout EPUB' });
-      }
       // Grids are drawn at their printed size in CSS pixels.
       this.exerciseData = { ...exercises, flow: true, pxPerPt: CSS_PX_PER_PT, bodyPx: dimensionToPx(doc.config.bodyText.fontSize, 96) };
       for (const r of exercises.exercises) {

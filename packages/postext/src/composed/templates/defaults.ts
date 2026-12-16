@@ -85,16 +85,16 @@ export const LABEL_KINDS = ['legend'] as const;
 /** The shape of a frame's `look` (#976): which keys it has and what each
  *  holds, a colour or a length. */
 export const LOOK_TREE = {
-  background: 'color',
+  background: 'fill',
   border: { color: 'color' },
   stripe: { color: 'color' },
   icon: { color: 'color' },
   marker: { color: 'color', rule: { color: 'color' } },
   titleStyle: { color: 'color' },
   body: { color: 'color', boldColor: 'color', italicColor: 'color', letterSpacing: 'tracking', wordSpacing: 'tracking', minWordSpacing: 'ratio', maxWordSpacing: 'ratio' },
-  label: { color: 'color', background: 'color', rule: { color: 'color' } },
+  label: { color: 'color', background: 'fill', rule: { color: 'color' } },
 } as const;
-export type LookTree = { readonly [key: string]: 'color' | 'tracking' | 'ratio' | LookTree };
+export type LookTree = { readonly [key: string]: 'color' | 'fill' | 'tracking' | 'ratio' | LookTree };
 
 export const DIMENSION_UNITS = ['cm', 'mm', 'in', 'pt', 'px', 'em', 'rem'];
 

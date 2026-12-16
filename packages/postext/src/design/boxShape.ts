@@ -16,6 +16,7 @@
 import type { BorderSides, ColorValue, CornerRadius, Dimension } from '../types.js';
 import type { BoundingBox, VDTDesignBoxStyle, VDTDesignPathBlock, VDTPathCommand } from '../vdt.js';
 import { createBoundingBox } from '../vdt.js';
+import type { VDTGradient } from './gradient.js';
 
 export type ShapeSide = 'top' | 'right' | 'bottom' | 'left';
 
@@ -376,7 +377,7 @@ function boundsOf(subpaths: readonly VDTPathCommand[][]): BoundingBox {
  *  inside it: the fill, then the border — one ring when all four sides
  *  have a border of one colour, else the pieces of each colour. A border that
  *  leaves no room inside fills the shape in its colour. */
-export function shapePathBlocks(outline: ShapeOutline, fill: string | undefined, border: ShapeBorder | undefined): VDTDesignPathBlock[] {
+export function shapePathBlocks(outline: ShapeOutline, fill: string | undefined, border: ShapeBorder | undefined, fillGradient?: VDTGradient): VDTDesignPathBlock[] {
   const widths: Record<ShapeSide, number> = { top: 0, right: 0, bottom: 0, left: 0 };
   const colors = new Map<string, ShapeSide[]>();
   for (const side of SHAPE_SIDES) {
@@ -397,7 +398,7 @@ export function shapePathBlocks(outline: ShapeOutline, fill: string | undefined,
     return [{ kind: 'path', bbox: { ...bbox }, subpaths: [outer], fill: border![first]!.color, boxPart: 'border', borderWidthPx: widest(SHAPE_SIDES) }];
   }
   // Each block its own box: the passes that move blocks move them in place.
-  if (fill) out.push({ kind: 'path', bbox: { ...bbox }, subpaths: [outer], fill, boxPart: 'fill' });
+  if (fill || fillGradient) out.push({ kind: 'path', bbox: { ...bbox }, subpaths: [outer], ...(fill ? { fill } : {}), ...(fillGradient ? { fillGradient } : {}), boxPart: 'fill' });
   // One ring when every side has a border of one colour; otherwise the
   // pieces, so no edge of the inner outline lies on the outer one (a
   // rasteriser draws such an edge as a hairline).
@@ -443,7 +444,7 @@ export function boxStyleRadii(style: VDTDesignBoxStyle): [number, number, number
 export function boxStylePathBlocks(x: number, y: number, w: number, h: number, style: VDTDesignBoxStyle): VDTDesignPathBlock[] {
   if (w <= 0 || h <= 0) return [];
   const outline = boxOutline(createBoundingBox(x, y, w, h), boxStyleRadii(style));
-  return shapePathBlocks(outline, style.backgroundColor, boxStyleBorder(style));
+  return shapePathBlocks(outline, style.backgroundColor, boxStyleBorder(style), style.backgroundGradient);
 }
 
 /** A box style with its corners and sides folded down to the plain fields

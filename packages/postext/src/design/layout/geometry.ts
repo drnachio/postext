@@ -5,6 +5,7 @@ import { physicalEdge } from '../logicalEdges.js';
 import type { Dimension, ElementBoxStyle, ElementPlacement, ResolvedPlacedDesignElement, AnchorEdge, ElementSize } from '../../types.js';
 import { dimensionToPx } from '../../units.js';
 import { isCornerRadii, uniformRadius, normalizeBoxStyle, cornerRadiiPx, borderSidesPx } from '../boxShape.js';
+import { isGradientFill, resolveGradientFill } from '../gradient.js';
 import { type BoundingBox, createBoundingBox } from '../../vdt.js';
 import type { ResolvedPadding, ResolvedElementBox, DesignFrames, LayoutIssue } from './primitives.js';
 import { isSizeTo } from './slot.js';
@@ -34,9 +35,13 @@ export function resolveBox(
 ): ResolvedElementBox | undefined {
   if (!style) return undefined;
   const padding = resolvePadding(style.padding, dpi, baseFontSizePx);
+  const bgFill = style.backgroundColor;
+  const backgroundGradient = isGradientFill(bgFill) ? resolveGradientFill(bgFill) : undefined;
+  const backgroundColor = isGradientFill(bgFill) ? bgFill.stops[0]?.color.hex : bgFill?.hex;
   if (!isCornerRadii(style.borderRadius) && style.borderSides === undefined) {
     return {
-      backgroundColor: style.backgroundColor?.hex,
+      backgroundColor,
+      ...(backgroundGradient ? { backgroundGradient } : {}),
       borderColor: style.borderColor?.hex,
       borderWidthPx: dimPx(style.borderWidth, dpi, baseFontSizePx),
       borderRadiusPx: dimPx(uniformRadius(style.borderRadius), dpi, baseFontSizePx),
@@ -48,7 +53,8 @@ export function resolveBox(
   const toPx = (d: Dimension) => dimPx(d, dpi, baseFontSizePx);
   const whole = { enabled: true, color: style.borderColor, width: style.borderWidth };
   const shape = normalizeBoxStyle({
-    backgroundColor: style.backgroundColor?.hex,
+    backgroundColor,
+    ...(backgroundGradient ? { backgroundGradient } : {}),
     borderColor: style.borderColor?.hex,
     borderWidthPx: dimPx(style.borderWidth, dpi, baseFontSizePx),
     borderRadiusPx: 0,

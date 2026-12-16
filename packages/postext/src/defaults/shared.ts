@@ -1,7 +1,14 @@
-import type { CaptionStyleConfig, ColorValue, ColorPaletteEntry, CompositionRule, Dimension, OrderedListsConfig, PartsBodyStyleConfig, PostextConfig, ResolvedTableStyleConfig, TableStyleConfig, UnorderedListsConfig } from '../types.js';
+import type { CaptionStyleConfig, ColorValue, ColorPaletteEntry, CompositionRule, Dimension, OrderedListsConfig, PaintFill, PartsBodyStyleConfig, PostextConfig, ResolvedTableStyleConfig, TableStyleConfig, UnorderedListsConfig } from '../types.js';
 import type { ResolvedConfig } from '../vdt.js';
 import { tintPaperOf } from './paletteTint.js';
 import { paletteById, relinkPaletteColors, resolveColor, resolveRequired, withPaper, type TintPaper } from './paletteResolve.js';
+import { isGradientFill, mapGradientFillColors } from '../design/gradient.js';
+
+function resolvePaintFill(fill: PaintFill | undefined, palette: ColorPaletteEntry[]): PaintFill | undefined {
+  if (!fill) return fill;
+  if (isGradientFill(fill)) return mapGradientFillColors(fill, (c) => resolveColor(c, palette) ?? c);
+  return resolveColor(fill, palette);
+}
 
 export { isTinted, paletteTints, paletteTintHex, tintedEntryValue, tintPaperOf } from './paletteTint.js';
 export { resolveColor, resolveColorValue, type TintPaper } from './paletteResolve.js';
@@ -177,6 +184,10 @@ function applyPaletteToListedResolvedColors(
     calloutStyles: resolved.calloutStyles.map((s) => ({
       ...s,
       background: resolveRequired(s.background, palette),
+      ...(s.backgroundGradient ? { backgroundGradient: mapGradientFillColors(s.backgroundGradient, (c) => resolveRequired(c, palette)) } : {}),
+      ...(s.label?.backgroundGradient
+        ? { label: { ...s.label, backgroundGradient: mapGradientFillColors(s.label.backgroundGradient, (c) => resolveRequired(c, palette)) } }
+        : {}),
       border: { ...s.border, color: resolveRequired(s.border.color, palette) },
       stripe: { ...s.stripe, color: resolveRequired(s.stripe.color, palette) },
       icon: { ...s.icon, color: resolveRequired(s.icon.color, palette) },
@@ -413,7 +424,7 @@ function applyPaletteToListedColors(config: PostextConfig, palette: ColorPalette
   if (config.calloutStyles) {
     next.calloutStyles = config.calloutStyles.map((s) => ({
       ...s,
-      background: resolveColor(s.background, palette),
+      background: resolvePaintFill(s.background, palette),
       border: s.border ? { ...s.border, color: resolveColor(s.border.color, palette) } : s.border,
       stripe: s.stripe ? { ...s.stripe, color: resolveColor(s.stripe.color, palette) } : s.stripe,
       icon: s.icon ? { ...s.icon, color: resolveColor(s.icon.color, palette) } : s.icon,

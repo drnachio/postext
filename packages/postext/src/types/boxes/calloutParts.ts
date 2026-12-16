@@ -1,5 +1,6 @@
 import type { ElementAnchor } from '../designPlacement.js';
 import type { ColorValue, Dimension } from '../page.js';
+import type { PaintFill } from '../fill.js';
 import type { TabStop } from '../text/paragraphStyles.js';
 
 // ---------------------------------------------------------------------------
@@ -230,8 +231,8 @@ export interface CalloutLabelConfig {
   fontSize?: Dimension;
   fontWeight?: number;
   color?: ColorValue;
-  /** Tab fill. Default: the main colour. */
-  background?: ColorValue;
+  /** Tab fill (solid colour or gradient, #2293). Default: the main colour. */
+  background?: PaintFill;
   /** Default `'top-right'`. */
   position?: CalloutLabelPosition;
   /** Tab height. Default `1.4em` of the label size. */

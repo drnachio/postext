@@ -3,6 +3,7 @@
 // (#1276: split out of html-backend.ts).
 import type { VDTDesignTextBlock, VDTTextDots, VDTDesignTextRun, VDTDesignBoxStyle, BoundingBox, VDTDesignRuleBlock, VDTDesignPathBlock, VDTDesignBoxBlock, VDTDesignImageBlock, VDTDesignBlock, VDTDesignSlot } from '../vdt.js';
 import { pathSvgData, markerSvgElement } from '../design/pathBlock.js';
+import { gradientCss, gradientSvgDef } from '../design/gradient.js';
 import { hasCJK } from '../measure/cjk/cjk.js';
 import { joiningScriptIn } from '../measure/rtl/joining.js';
 import { isLetterless, faceReadsScript, scriptTextWidth, rtlTextWidth } from '../measure/script.js';
@@ -217,7 +218,9 @@ export function extractFontSizePx(fontString: string): number {
 }
 
 function boxStyleDecls(style: VDTDesignBoxStyle): string {
-  const bg = style.backgroundColor ? `background:${style.backgroundColor};` : '';
+  const bg = style.backgroundGradient
+    ? `background:${gradientCss(style.backgroundGradient)};`
+    : style.backgroundColor ? `background:${style.backgroundColor};` : '';
   const border = style.borderColor && style.borderWidthPx > 0
     ? `border:${style.borderWidthPx}px solid ${style.borderColor};box-sizing:border-box;`
     : '';
@@ -240,7 +243,7 @@ function boxStyleDecls(style: VDTDesignBoxStyle): string {
 
 function renderBoxAt(bbox: BoundingBox, style: VDTDesignBoxStyle): string {
   if (bbox.width <= 0 || bbox.height <= 0) return '';
-  if (!style.backgroundColor && !style.borderColor && !style.borderSides) return '';
+  if (!style.backgroundColor && !style.backgroundGradient && !style.borderColor && !style.borderSides) return '';
   return (
     `<div aria-hidden="true" style="` +
     `position:absolute;` +
@@ -461,13 +464,25 @@ function renderDesignRuleBlock(block: VDTDesignRuleBlock): string {
  *  box like a rule, its outline and markers drawn in the box's own
  *  coordinates (ink past the box, a mitre, still shows). Decoration:
  *  hidden from assistive technology. */
+let svgGradSeq = 0;
+
 export function renderDesignPathBlock(block: VDTDesignPathBlock, mirrored = false): string {
   const { x, y, width, height } = block.bbox;
   const parts: string[] = [];
+  const defs: string[] = [];
   const stroke = block.stroke && block.stroke.widthPx > 0 ? block.stroke : undefined;
-  if ((block.fill || stroke) && block.subpaths.length > 0) {
-    const attrs = [`d="${pathSvgData(block.subpaths, x, y)}"`, `fill="${block.fill ? esc(block.fill) : 'none'}"`];
-    if (block.fill && block.fillRule === 'evenodd') attrs.push('fill-rule="evenodd"');
+  const hasFill = Boolean(block.fill || block.fillGradient);
+  if ((hasFill || stroke) && block.subpaths.length > 0) {
+    let fillAttr = 'none';
+    if (block.fillGradient) {
+      const gid = `pt-g-${++svgGradSeq}`;
+      defs.push(gradientSvgDef(block.fillGradient, gid));
+      fillAttr = `url(#${gid})`;
+    } else if (block.fill) {
+      fillAttr = esc(block.fill);
+    }
+    const attrs = [`d="${pathSvgData(block.subpaths, x, y)}"`, `fill="${fillAttr}"`];
+    if (hasFill && block.fillRule === 'evenodd') attrs.push('fill-rule="evenodd"');
     if (stroke) {
       attrs.push(`stroke="${esc(stroke.color)}"`, `stroke-width="${stroke.widthPx}"`);
       if (stroke.dash && stroke.dash.length > 0) attrs.push(`stroke-dasharray="${stroke.dash.join(' ')}"`);
@@ -481,6 +496,7 @@ export function renderDesignPathBlock(block: VDTDesignPathBlock, mirrored = fals
   return (
     `<svg${mirrored ? ' class="pt-path"' : ''} aria-hidden="true" focusable="false" width="${width}" height="${height}" ` +
     `style="position:absolute;left:${x}px;top:${y}px;width:${width}px;height:${height}px;overflow:visible;">` +
+    (defs.length > 0 ? `<defs>${defs.join('')}</defs>` : '') +
     parts.join('') +
     `</svg>`
   );

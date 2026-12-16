@@ -84,6 +84,7 @@ function pathPrimitiveToBlock(prim: ResolvedPathPrimitive): VDTDesignPathBlock {
     bbox: createBoundingBox(0, 0, 0, 0),
     subpaths: prim.subpaths.map((sp) => sp.map((c) => ({ ...c }))),
     ...(prim.fill ? { fill: prim.fill } : {}),
+    ...(prim.fillGradient ? { fillGradient: prim.fillGradient } : {}),
     ...(prim.stroke ? { stroke: { ...prim.stroke, ...(prim.stroke.dash ? { dash: [...prim.stroke.dash] } : {}) } } : {}),
     // A connector's end marks (#1056).
     ...(prim.markers ? { markers: prim.markers.map((m) => ({ ...m })) } : {}),
@@ -141,6 +142,7 @@ function textPrimitiveToBlock(prim: ResolvedTextPrimitive): VDTDesignTextBlock {
     box: prim.box
       ? {
           backgroundColor: prim.box.backgroundColor,
+          ...(prim.box.backgroundGradient ? { backgroundGradient: prim.box.backgroundGradient } : {}),
           borderColor: prim.box.borderColor,
           borderWidthPx: prim.box.borderWidthPx,
           borderRadiusPx: prim.box.borderRadiusPx,
@@ -189,6 +191,7 @@ function boxPrimitiveToBlock(prim: ResolvedBoxPrimitive): VDTDesignBoxBlock {
     bbox: createBoundingBox(prim.x, prim.y, prim.width, prim.height),
     box: {
       backgroundColor: prim.box.backgroundColor,
+      ...(prim.box.backgroundGradient ? { backgroundGradient: prim.box.backgroundGradient } : {}),
       borderColor: prim.box.borderColor,
       borderWidthPx: prim.box.borderWidthPx,
       borderRadiusPx: prim.box.borderRadiusPx,

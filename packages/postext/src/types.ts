@@ -12,6 +12,7 @@ export type * from './types/resources/video.js';
 export type * from './types/resources/resources.js';
 export type * from './types/content.js';
 export type * from './types/page.js';
+export type * from './types/fill.js';
 export type * from './types/layout.js';
 export type * from './types/text/locale.js';
 export type * from './types/text/bodyText.js';

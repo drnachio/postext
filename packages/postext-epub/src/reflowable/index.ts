@@ -142,6 +142,9 @@ export async function buildReflowablePublication(docs: EpubSource, options: Rend
   if (!first) throw new Error('buildReflowablePublication: no documents');
   const { signal, onProgress } = options;
   const warn = (w: EpubWarning) => options.onWarning?.(w);
+  if (docs.some((d) => d.exercises?.some((r) => r.overlay !== undefined))) {
+    warn({ kind: 'unsupported', detail: 'Overlay exercises on composed pages are only interactive in HTML and fixed-layout EPUB' });
+  }
   const metaTitle = typeof first.metadata.title === 'string' ? first.metadata.title : '';
   const metadata = {
     ...options.metadata,

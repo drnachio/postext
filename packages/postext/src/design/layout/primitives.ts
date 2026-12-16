@@ -1,7 +1,8 @@
 // What a laid-out design slot is made of: the resolved primitives, slot
 // layout, issues and layout context, image alt text, page parity and role
 // tests, and palette overrides (#1276: split out of layout.ts).
-import type { DesignTextAlign, VAlign, Resource, PageRole, PageParity, PageRoleFilter, ColorValue, ElementBoxStyle, ResolvedDesignElement } from '../../types.js';
+import type { DesignTextAlign, VAlign, Resource, PageRole, PageParity, PageRoleFilter, ColorValue, PaintFill, ElementBoxStyle, ResolvedDesignElement } from '../../types.js';
+import { isGradientFill, mapGradientFillColors, type VDTGradient } from '../gradient.js';
 import type { VDTDesignBoxStyle, VDTDesignPathBlock, VDTPathCommand, VDTPathStroke, VDTPathMarker } from '../../vdt.js';
 import { parseInlineSnippetSpans } from '../../parse/inlineSnippet.js';
 import { isTinted, paletteTintHex } from '../../defaults/shared.js';
@@ -50,6 +51,7 @@ export interface ResolvedPadding {
 
 export interface ResolvedElementBox {
   backgroundColor?: string;
+  backgroundGradient?: VDTGradient;
   borderColor?: string;
   borderWidthPx: number;
   borderRadiusPx: number;
@@ -136,6 +138,7 @@ export interface ResolvedPathPrimitive extends ResolvedElementGeometry {
   kind: 'path';
   subpaths: VDTPathCommand[][];
   fill?: string;
+  fillGradient?: VDTGradient;
   stroke?: VDTPathStroke;
   /** A connector's end marks (#1056). */
   markers?: VDTPathMarker[];
@@ -347,12 +350,18 @@ function overrideColor(c: ColorValue | undefined, overrides: Record<string, stri
   return { ...rest, hex: paletteTintHex(hex.startsWith('#') ? hex : `#${hex}`, c.tint, paper && paper !== 'transparent' ? paper : undefined), model: 'hex' };
 }
 
+function overridePaintFill(fill: PaintFill | undefined, overrides: Record<string, string>, paper?: string): PaintFill | undefined {
+  if (!fill) return fill;
+  if (isGradientFill(fill)) return mapGradientFillColors(fill, (c) => overrideColor(c, overrides, paper) ?? c);
+  return overrideColor(fill, overrides, paper);
+}
+
 function overrideBoxStyle(style: ElementBoxStyle | undefined, overrides: Record<string, string>, paper?: string): ElementBoxStyle | undefined {
   if (!style) return style;
   const sides = style.borderSides;
   return {
     ...style,
-    backgroundColor: overrideColor(style.backgroundColor, overrides, paper),
+    backgroundColor: overridePaintFill(style.backgroundColor, overrides, paper),
     borderColor: overrideColor(style.borderColor, overrides, paper),
     // Each side's own colour too (#1059).
     ...(sides && typeof sides === 'object'
@@ -387,7 +396,7 @@ export function applyPaletteOverrides(el: ResolvedDesignElement, overrides: Reco
     case 'path':
       return {
         ...el,
-        ...(el.fill ? { fill: overrideColor(el.fill, overrides, paper) } : {}),
+        ...(el.fill ? { fill: overridePaintFill(el.fill, overrides, paper) } : {}),
         ...(el.stroke ? { stroke: overrideColor(el.stroke, overrides, paper) } : {}),
       };
     case 'connector':

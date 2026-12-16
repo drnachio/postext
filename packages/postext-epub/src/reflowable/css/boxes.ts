@@ -2,7 +2,7 @@
 // boxes and paragraph styles (#1276: split out of css.ts).
 import { rule, ALIGN, TRACKED_LIGATURES, hexLuminance, legibleOnLight, LIGHT_INK_LUMINANCE } from './helpers.js';
 import { idOf, round } from '../inline.js';
-import { isCornerRadii, type CornerRadius, type Dimension, uniformRadius, type ResolvedConfig, type ColorValue, type ResolvedBodyTextConfig } from 'postext';
+import { isCornerRadii, type CornerRadius, type Dimension, uniformRadius, type ResolvedConfig, type ColorValue, type ResolvedBodyTextConfig, resolveGradientFill, gradientCss } from 'postext';
 import type { StylesheetOptions, CssRule } from './types.js';
 
 /** What createBoxRules takes from bookStylesheet. */
@@ -97,8 +97,10 @@ export function createBoxRules(deps: BoxRulesDeps) {
         })
       : [];
     const bodyGap = spacingEm(body.paragraphSpacing, body.lineHeight, bodyPx);
+    const bgGrad = s.backgroundEnabled && s.backgroundGradient ? resolveGradientFill(s.backgroundGradient) : undefined;
     out.push(rule(sel, [
       s.backgroundEnabled && color(s.background, 'background-color'),
+      bgGrad && `background-image: ${gradientCss(bgGrad)}`,
       s.backgroundEnabled && px(pad.bottom) === 0 && 'display: flow-root',
       !s.border.sides && s.border.enabled && px(s.border.width) > 0 && `border: ${round(px(s.border.width) * (96 / dpi))}px solid ${s.border.color.hex}`,
       ...sideBorders,

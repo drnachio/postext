@@ -7,6 +7,7 @@ import { croppedSize, resourceCrop } from '../../pipeline/resources/safeArea.js'
 import type { ResolvedDesignTextElement, ResolvedChipStyleConfig, ResolvedDesignRuleElement, ResolvedDesignImageElement, Resource, Dimension, ResolvedDesignPathElement, ResolvedDesignBoxElement } from '../../types.js';
 import { pictureTraits } from '../../vdt.js';
 import { pathViewBox, parseSvgPathCached, mapPath } from '../svgPath.js';
+import { isGradientFill, resolveGradientFill } from '../gradient.js';
 import { buildFontString } from '../../measure/index.js';
 import { graphemeCount } from '../../measure/graphemes.js';
 import { type DesignLeader, LEADER_MARK } from '../placeholders.js';
@@ -438,8 +439,16 @@ export function layoutPathElement(
     prim.dieCut = { box: { x, y, width, height }, ...el.cut };
     return prim;
   }
-  const fill = el.fill?.hex ?? (el.stroke ? undefined : DEFAULT_PATH_FILL);
-  if (fill) prim.fill = fill;
+  if (isGradientFill(el.fill)) {
+    const grad = resolveGradientFill(el.fill);
+    if (grad) {
+      prim.fillGradient = grad;
+      prim.fill = grad.stops[0]?.color;
+    }
+  } else {
+    const fill = el.fill?.hex ?? (el.stroke ? undefined : DEFAULT_PATH_FILL);
+    if (fill) prim.fill = fill;
+  }
   if (el.stroke?.hex) {
     const widthPx = dimPx(el.width ?? DEFAULT_PATH_STROKE_WIDTH, dpi);
     const dash = (Array.isArray(el.dash) ? el.dash : []).map((d) => Math.max(0, dimPx(d, dpi)));

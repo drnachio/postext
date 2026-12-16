@@ -15,6 +15,7 @@ export { applyMatrix, pushTransform, popTransform, quarterTurnMatrix, mirrorMatr
 export type { PdfMatrix } from './primitives/matrix.js';
 export { drawSwatchPx, drawShapedSwatchPx, fillRectPx, fillRectsPx, drawLinePx, pushClipRect, popClip, pushClipOutline, fillOutlinePx, drawChipBoxPx, strokeOutlinePx } from './primitives/shapes.js';
 export { makeScale, whiteColor, colorFromHex, alphaOf, alphaStateOp, opt, rgbFromHex } from './primitives/color.js';
+export { gradientShadingOps, buildStitchingFunction, registerShading } from './primitives/shading.js';
 export { showTextShaped, textShows, letterTrackingTj } from './primitives/textShows.js';
 export type { TextShow } from './primitives/textShows.js';
 export { textAdvancePx } from './primitives/shapedRuns.js';

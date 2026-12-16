@@ -1,6 +1,7 @@
 import type { DesignTextAlign, DesignTextRepeat, DesignTextStroke, ElementBoxStyle, ElementPlacement, PageParity, PageRoleFilter, SidePosition, TextDotsStyle, TextOverflow, VAlign } from './designPlacement.js';
 import type { FigureStyle } from './text/locale.js';
 import type { ColorValue, Dimension } from './page.js';
+import type { PaintFill } from './fill.js';
 import type { DesignCutElement, ResolvedDesignCut } from './designCut.js';
 
 export type { DesignCutElement, ResolvedDesignCut } from './designCut.js';
@@ -357,9 +358,9 @@ export interface DesignPathElement {
   d: string;
   /** Width and height of the space `d` is written in. Default `[1, 1]`. */
   viewBox?: [number, number];
-  /** Fill colour. When neither `fill` nor `stroke` is set the shape is
-   *  filled black, as an SVG path is. */
-  fill?: ColorValue;
+  /** Fill colour or gradient (#2293). When neither `fill` nor `stroke` is set
+   *  the shape is filled black, as an SVG path is. */
+  fill?: PaintFill;
   /** Outline colour; absent: no outline. */
   stroke?: ColorValue;
   /** Outline width, not scaled with the box. Default `0.5pt`. */

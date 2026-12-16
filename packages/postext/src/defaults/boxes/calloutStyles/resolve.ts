@@ -7,6 +7,7 @@ import { presentTag } from '../../../hyphenation/locale.js';
 import { resolveDesignSlot } from '../../structure/headerFooter.js';
 import { inheritCalloutStyles } from './inherit.js';
 import { DEFAULT_CALLOUT_STYLE_STATIC, resolveBorder, shapeFields, iconTint, labelIconKind, labelIconScale, PT0, DEFAULT_CALLOUT_STYLES } from './statics.js';
+import { gradientOfFill, paintFillFallbackColor } from '../../../design/gradient.js';
 
 function resolveCalloutStyleConfig(
   partial: CalloutStyleConfig,
@@ -38,7 +39,8 @@ function resolveCalloutStyleConfig(
     floatBarrier: partial.floatBarrier ?? d.floatBarrier,
     width: partial.width ?? d.width,
     backgroundEnabled: partial.backgroundEnabled ?? d.backgroundEnabled,
-    background: partial.background ?? d.background,
+    background: paintFillFallbackColor(partial.background, d.background),
+    ...(gradientOfFill(partial.background) ? { backgroundGradient: gradientOfFill(partial.background)! } : {}),
     border: resolveBorder(partial.border),
     borderRadius: partial.borderRadius ?? d.borderRadius,
     padding: {
@@ -75,7 +77,8 @@ function resolveCalloutStyleConfig(
             fontSize: partial.label.fontSize ?? bodyText.fontSize,
             fontWeight: partial.label.fontWeight ?? d.label.fontWeight,
             color: partial.label.color ?? d.label.color,
-            background: partial.label.background ?? d.label.background,
+            background: paintFillFallbackColor(partial.label.background, d.label.background),
+            ...(gradientOfFill(partial.label.background) ? { backgroundGradient: gradientOfFill(partial.label.background)! } : {}),
             position: partial.label.position ?? d.label.position,
             height: partial.label.height ?? d.label.height,
             paddingX: partial.label.paddingX ?? d.label.paddingX,

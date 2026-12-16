@@ -2,6 +2,7 @@
 // pages and boxes: text, rules, boxes, images and paths
 // (#1276: split out of vdt.ts).
 import type { CjkRegion, Dimension, Resource } from '../types.js';
+import type { VDTGradient } from '../design/gradient.js';
 import type { BoundingBox } from './document.js';
 import type { RoundedOutline } from './resourceTables.js';
 import type { VDTChip } from './segments.js';
@@ -121,6 +122,8 @@ export interface VDTTextDots {
 /** Rounded-rectangle box style resolved to absolute px / hex values. */
 export interface VDTDesignBoxStyle {
   backgroundColor?: string;
+  /** Optional linear or radial gradient fill over `backgroundColor` (#2293). */
+  backgroundGradient?: VDTGradient;
   /** The border's colour; with {@link borderSides}, the colour of the
    *  first side that has one (read by checks that want one colour). */
   borderColor?: string;
@@ -375,6 +378,8 @@ export interface VDTDesignPathBlock extends VDTDesignBlockOrigin {
   dieCut?: { box: BoundingBox; process?: 'emboss' | 'deboss'; die?: string; leaves?: number; wrap?: false | { gap?: Dimension } };
   /** Fill colour; absent = no fill. */
   fill?: string;
+  /** Optional linear or radial gradient fill over `fill` (#2293). */
+  fillGradient?: VDTGradient;
   /** Absent: `'nonzero'`. */
   fillRule?: 'nonzero' | 'evenodd';
   /** Absent = no stroke. */
