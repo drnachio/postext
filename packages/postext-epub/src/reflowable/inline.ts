@@ -9,7 +9,7 @@ import type { CjkRegion, MathRender, VDTLine, VDTLineSegment, VDTRuby, VDTSwatch
 import { graphemesOf, hasSwatchShape, verticalRuns } from 'postext';
 import { inlineMathXhtml } from './mathAccess.js';
 import type { Format, InlineItem, LinkTarget } from './model.js';
-import { RULES, markSpace, ruledPieces, ruledSpace } from './ruled.js';
+import { RULES, isSynthSmallCaps, markSpace, ruledPieces, ruledSpace } from './ruled.js';
 import { escapeAttr, escapeXml, stripInvalidXmlChars } from '../shared/xml.js';
 
 /** What turning lines into items needs to know about their document. */
@@ -437,14 +437,14 @@ export function lineItems(line: VDTLine, ctx: InlineContext, segments = line.seg
       } else if (line.kashida) {
         text = text.replace(/ـ/g, '');
       }
-      // The repeated hyphen of a compound broken at its hyphen
-      // ("vencer-" | "-se") is not in the text.
+      // Drop the repeated hyphen of a compound broken at its hyphen ("vencer-" | "-se").
       if (first && line.repeatedHyphen) text = text.replace(/^-/, '');
       first = false;
       if (!text) continue;
+      const sameText = text === run.text;
       const fmt = formatOf(run, seg, ctx);
-      // Struck-through (`~~…~~`) and underlined (`++…++`) characters.
-      const pieces = text === run.text ? ruledPieces(seg, text, start, fmt) : undefined;
+      if (isSynthSmallCaps(seg, text, ctx.basePx, fontPx(seg.fontString))) { text = text.toLowerCase(); fmt.smallCaps = true; }
+      const pieces = sameText ? ruledPieces(seg, text, start, fmt) : undefined;
       if (pieces) {
         for (const [part, f] of pieces) out.push({ t: 'text', text: part, fmt: f, ...(link ? { link } : {}), ...lvlOf(seg) });
         continue;
