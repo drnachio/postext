@@ -482,9 +482,11 @@ export function renderDesignPathBlock(block: VDTDesignPathBlock, mirrored = fals
       fillAttr = esc(block.fill);
     }
     const attrs = [`d="${pathSvgData(block.subpaths, x, y)}"`, `fill="${fillAttr}"`];
+    if (hasFill && block.fillOpacity !== undefined && block.fillOpacity < 1) attrs.push(`fill-opacity="${block.fillOpacity}"`);
     if (hasFill && block.fillRule === 'evenodd') attrs.push('fill-rule="evenodd"');
     if (stroke) {
       attrs.push(`stroke="${esc(stroke.color)}"`, `stroke-width="${stroke.widthPx}"`);
+      if (stroke.opacity !== undefined && stroke.opacity < 1) attrs.push(`stroke-opacity="${stroke.opacity}"`);
       if (stroke.dash && stroke.dash.length > 0) attrs.push(`stroke-dasharray="${stroke.dash.join(' ')}"`);
       if (stroke.cap && stroke.cap !== 'butt') attrs.push(`stroke-linecap="${stroke.cap}"`);
       if (stroke.join && stroke.join !== 'miter') attrs.push(`stroke-linejoin="${stroke.join}"`);
@@ -565,14 +567,45 @@ function renderDesignImageBlock(block: VDTDesignImageBlock, options?: HtmlPaint)
   );
 }
 
+/** Wrap a rendered design block's HTML with compositing CSS (opacity,
+ *  mix-blend-mode, rotate, clip-path, mask-image, #2288). */
+function wrapCompositingHtml(block: VDTDesignBlock, html: string): string {
+  const comp = block.compositing;
+  if (!comp || !html) return html;
+  const { x, y, width, height } = block.bbox;
+  const decls: string[] = [
+    'position:absolute',
+    `left:${x}px`,
+    `top:${y}px`,
+    `width:${width}px`,
+    `height:${height}px`,
+    'overflow:visible',
+    'pointer-events:none',
+  ];
+  if (comp.opacity !== undefined && comp.opacity < 1) decls.push(`opacity:${comp.opacity}`);
+  if (comp.blendMode && comp.blendMode !== 'normal') decls.push(`mix-blend-mode:${comp.blendMode}`);
+  if (comp.rotateDeg) decls.push(`transform-origin:50% 50%`, `transform:rotate(${comp.rotateDeg}deg)`);
+  if (comp.clipPath && comp.clipPath.subpaths.length > 0) {
+    const d = pathSvgData(comp.clipPath.subpaths, x, y);
+    const rule = comp.clipPath.fillRule === 'evenodd' ? 'evenodd, ' : '';
+    decls.push(`clip-path:path(${rule}"${d}")`);
+  }
+  if (comp.maskGradient) {
+    const css = gradientCss(comp.maskGradient);
+    decls.push(`mask-image:${css}`, `-webkit-mask-image:${css}`, 'mask-size:100% 100%', '-webkit-mask-size:100% 100%');
+  }
+  return `<div class="pt-comp" style="${decls.join(';')};"><div style="position:absolute;left:${-x}px;top:${-y}px;width:0;height:0;overflow:visible;">${html}</div></div>`;
+}
+
 function renderDesignBlock(block: VDTDesignBlock, options?: HtmlPaint, mirroredPaths = false): string {
   // Keep linked text accessible instead of hiding it as a pagination artifact (#1948).
   const textBlock = block.kind === 'text' && block.href && block.artifact ? { ...block, artifact: undefined } : block;
-  const html = textBlock.kind === 'text' ? renderDesignTextBlock(textBlock, options)
+  const rawHtml = textBlock.kind === 'text' ? renderDesignTextBlock(textBlock, options)
     : textBlock.kind === 'rule' ? renderDesignRuleBlock(textBlock)
     : textBlock.kind === 'image' ? renderDesignImageBlock(textBlock, options)
     : textBlock.kind === 'path' ? renderDesignPathBlock(textBlock, mirroredPaths)
     : renderDesignBoxBlock(textBlock);
+  const html = wrapCompositingHtml(block, rawHtml);
   if (!block.href || !html) return html;
   const needsLabel = block.kind === 'rule' || block.kind === 'box' || block.kind === 'path'
     || (block.kind === 'image' && !block.altText);

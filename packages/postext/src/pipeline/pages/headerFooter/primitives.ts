@@ -73,6 +73,7 @@ export function primitiveToBlock(prim: ResolvedPrimitive): VDTDesignBlock {
     : prim.kind === 'path' ? pathPrimitiveToBlock(prim)
     : boxPrimitiveToBlock(prim);
   if (prim.href !== undefined) block.href = prim.href;
+  if (prim.compositing !== undefined) block.compositing = prim.compositing;
   return block;
 }
 
@@ -85,6 +86,8 @@ function pathPrimitiveToBlock(prim: ResolvedPathPrimitive): VDTDesignPathBlock {
     subpaths: prim.subpaths.map((sp) => sp.map((c) => ({ ...c }))),
     ...(prim.fill ? { fill: prim.fill } : {}),
     ...(prim.fillGradient ? { fillGradient: prim.fillGradient } : {}),
+    ...(prim.fillOpacity !== undefined ? { fillOpacity: prim.fillOpacity } : {}),
+    ...(prim.fillRule === 'evenodd' ? { fillRule: 'evenodd' as const } : {}),
     ...(prim.stroke ? { stroke: { ...prim.stroke, ...(prim.stroke.dash ? { dash: [...prim.stroke.dash] } : {}) } } : {}),
     // A connector's end marks (#1056).
     ...(prim.markers ? { markers: prim.markers.map((m) => ({ ...m })) } : {}),

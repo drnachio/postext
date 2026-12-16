@@ -201,31 +201,81 @@ export function alphaOf(color: Color | undefined): number {
   return (color as AlphaColor | undefined)?.alpha ?? 1;
 }
 
-/** ExtGState per distinct (fill alpha, stroke alpha) pair, per page. */
+/** ExtGState per distinct (fill alpha, stroke alpha, blend mode) tuple, per page. */
 const alphaStates = new WeakMap<PDFPage, Map<string, PDFName>>();
 
 const roundAlpha = (n: number): number => Math.round(Math.max(0, Math.min(1, n)) * 1000) / 1000;
 
-/** The `gs` operator setting constant fill (`ca`) and stroke (`CA`) alpha,
- *  one shared ExtGState per pair and page; null when both are opaque. */
-export function alphaStateOp(ctx: PageCtx, fillAlpha: number, strokeAlpha = 1): PDFOperator | null {
-  if (fillAlpha >= 1 && strokeAlpha >= 1) return null;
-  const ca = roundAlpha(fillAlpha);
-  const CA = roundAlpha(strokeAlpha);
-  if (ca >= 1 && CA >= 1) return null;
+/** CSS/Postext blend mode -> PDF ISO 32000 `/BM` name (#2288). */
+const PDF_BLEND_MODES: Record<string, string> = {
+  normal: 'Normal',
+  multiply: 'Multiply',
+  screen: 'Screen',
+  overlay: 'Overlay',
+  darken: 'Darken',
+  lighten: 'Lighten',
+  'color-dodge': 'ColorDodge',
+  'color-burn': 'ColorBurn',
+  'hard-light': 'HardLight',
+  'soft-light': 'SoftLight',
+  difference: 'Difference',
+  exclusion: 'Exclusion',
+  hue: 'Hue',
+  saturation: 'Saturation',
+  color: 'Color',
+  luminosity: 'Luminosity',
+};
+
+/** Ensure the page dictionary declares a PDF Transparency `/Group` so non-Normal
+ *  blend modes and soft masks composite cleanly in Acrobat, Preview and MuPDF (#2288). */
+export function ensurePageTransparencyGroup(ctx: PageCtx): void {
+  const dict = ctx.page.node;
+  if (dict.has(PDFName.of('Group'))) return;
+  const cs = ctx.colorSpace === 'cmyk' ? 'DeviceCMYK' : ctx.colorSpace === 'grayscale' ? 'DeviceGray' : 'DeviceRGB';
+  dict.set(
+    PDFName.of('Group'),
+    ctx.page.doc.context.obj({
+      Type: PDFName.of('Group'),
+      S: PDFName.of('Transparency'),
+      CS: PDFName.of(cs),
+      I: false,
+      K: false,
+    }),
+  );
+}
+
+/** The `gs` operator setting fill alpha (`ca`), stroke alpha (`CA`) and/or
+ *  blend mode (`bm`), deduplicated per page (#2288). Null when default. */
+export function graphicsStateOp(
+  ctx: PageCtx,
+  spec: { ca?: number; CA?: number; bm?: string },
+): PDFOperator | null {
+  const ca = spec.ca !== undefined ? roundAlpha(spec.ca) : 1;
+  const CA = spec.CA !== undefined ? roundAlpha(spec.CA) : 1;
+  const bm = spec.bm && spec.bm !== 'normal' ? PDF_BLEND_MODES[spec.bm] : undefined;
+  if (ca >= 1 && CA >= 1 && !bm) return null;
+  if (bm) ensurePageTransparencyGroup(ctx);
   let states = alphaStates.get(ctx.page);
   if (!states) {
     states = new Map();
     alphaStates.set(ctx.page, states);
   }
-  const key = `${ca}|${CA}`;
+  const key = `${ca}|${CA}|${bm ?? ''}`;
   let name = states.get(key);
   if (!name) {
-    const dict = ctx.page.doc.context.obj({ Type: 'ExtGState', ca, CA });
+    const entries: { Type: 'ExtGState'; ca: number; CA: number; BM?: PDFName } = { Type: 'ExtGState', ca, CA };
+    if (bm) entries.BM = PDFName.of(bm);
+    const dict = ctx.page.doc.context.obj(entries);
     name = ctx.page.node.newExtGState('GSa', dict);
     states.set(key, name);
   }
   return setGraphicsState(name);
+}
+
+/** The `gs` operator setting constant fill (`ca`) and stroke (`CA`) alpha,
+ *  one shared ExtGState per pair and page; null when both are opaque. */
+export function alphaStateOp(ctx: PageCtx, fillAlpha: number, strokeAlpha = 1): PDFOperator | null {
+  return graphicsStateOp(ctx, { ca: fillAlpha, CA: strokeAlpha });
 }
 
 /** `op` as a one-element list when set, for spreading into operator runs. */

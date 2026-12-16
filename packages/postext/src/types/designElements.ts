@@ -1,13 +1,13 @@
 import type { DesignTextAlign, DesignTextRepeat, DesignTextStroke, ElementBoxStyle, ElementPlacement, PageParity, PageRoleFilter, SidePosition, TextDotsStyle, TextOverflow, VAlign } from './designPlacement.js';
 import type { FigureStyle } from './text/locale.js';
 import type { ColorValue, Dimension } from './page.js';
-import type { PaintFill } from './fill.js';
+import type { DesignCompositing, PaintFill } from './fill.js';
 import type { DesignCutElement, ResolvedDesignCut } from './designCut.js';
 
 export type { DesignCutElement, ResolvedDesignCut } from './designCut.js';
 
 /** A line of text in a design slot: a running head, a folio, a label. */
-export interface DesignTextElement {
+export interface DesignTextElement extends DesignCompositing {
   kind: 'text';
   /** Stable, unique within the slot. Anchors reference elements by `#id`. */
   id: string;
@@ -174,7 +174,7 @@ export interface DesignTextElement {
 }
 
 /** A rule in a design slot. */
-export interface DesignRuleElement {
+export interface DesignRuleElement extends DesignCompositing {
   kind: 'rule';
   id: string;
   parity?: PageParity;
@@ -215,7 +215,7 @@ export interface DesignRuleElement {
 }
 
 /** A filled or bordered box in a design slot. */
-export interface DesignBoxElement {
+export interface DesignBoxElement extends DesignCompositing {
   kind: 'box';
   id: string;
   parity?: PageParity;
@@ -256,7 +256,7 @@ export interface DesignBoxElement {
  *  `width` / `height` left `'auto'` the other follows the image's aspect
  *  ratio; with both set the image is fitted inside the box, centred. A
  *  missing resource draws nothing. */
-export interface DesignImageElement {
+export interface DesignImageElement extends DesignCompositing {
   kind: 'image';
   id: string;
   parity?: PageParity;
@@ -313,6 +313,9 @@ export interface DesignImageElement {
    *  so the safe area stays in view. Default: the safe area's margins
    *  cropped in proportion, else the centre. */
   focus?: { x: number; y: number };
+  /** Optional element-level crop rectangle in image fractions `0..1` (#2288),
+   *  composed with `Resource.crop` and `fit: 'cover'`. */
+  crop?: { x: number; y: number; width: number; height: number };
   /** Optional external URL or internal anchor (`#toc`, `#sec-intro`) making the image clickable; overrides `Resource.link` (#1948). */
   link?: string;
 }
@@ -326,7 +329,7 @@ export interface DesignImageElement {
  *  heights, `'fill'` and `{ to, edge }` included; a side left out fills to
  *  the container's edge). Path data that cannot be read draws nothing and is
  *  reported as `unknownConfigValue`. */
-export interface DesignPathElement {
+export interface DesignPathElement extends DesignCompositing {
   kind: 'path';
   id: string;
   parity?: PageParity;
@@ -361,12 +364,22 @@ export interface DesignPathElement {
   /** Fill colour or gradient (#2293). When neither `fill` nor `stroke` is set
    *  the shape is filled black, as an SVG path is. */
   fill?: PaintFill;
+  /** Fill opacity `0..1` (#2288). */
+  fillOpacity?: number;
+  /** Fill winding rule (`'nonzero'` default or `'evenodd'`, #2288). */
+  fillRule?: 'nonzero' | 'evenodd';
   /** Outline colour; absent: no outline. */
   stroke?: ColorValue;
+  /** Stroke opacity `0..1` (#2288). */
+  strokeOpacity?: number;
   /** Outline width, not scaled with the box. Default `0.5pt`. */
   width?: Dimension;
   /** Outline dash pattern (on, off, …), not scaled with the box. */
   dash?: Dimension[];
+  /** Line cap style (`'butt'` default, `'round'`, `'square'`, #2288). */
+  cap?: 'butt' | 'round' | 'square';
+  /** Line join style (`'miter'` default, `'round'`, `'bevel'`, #2288). */
+  join?: 'miter' | 'round' | 'bevel';
   /** `'none'` (the default) stretches the `viewBox` to the element's box
    *  on each axis; `'meet'` scales it evenly to fit inside, centred. */
   preserveAspectRatio?: 'none' | 'meet';

@@ -25,7 +25,8 @@ import type { DecorationRemoval, TemplateDecoration } from '../composed/types.js
 import { closestKey } from '../util/closestKey.js';
 
 const COMMON = { kind: true, id: true, parity: true, pages: true, when: true, unless: true, pin: true } as const;
-const PLACED = { ...COMMON, reserve: true, placement: true, link: true } as const;
+const COMPOSITING = { opacity: true, blendMode: true, rotate: true, clip: true, mask: true } as const;
+const PLACED = { ...COMMON, ...COMPOSITING, reserve: true, placement: true, link: true } as const;
 
 export const DESIGN_TEXT_KEYS = {
   ...PLACED, content: true, fontFamily: true, figureStyle: true, fontSize: true, fontWeight: true, italic: true, color: true, align: true,
@@ -35,9 +36,9 @@ export const DESIGN_TEXT_KEYS = {
 } satisfies Record<keyof DesignTextElement, true>;
 export const DESIGN_RULE_KEYS = { ...PLACED, direction: true, color: true, thickness: true } satisfies Record<keyof DesignRuleElement, true>;
 export const DESIGN_BOX_KEYS = { ...PLACED, style: true, over: true } satisfies Record<keyof DesignBoxElement, true>;
-export const DESIGN_IMAGE_KEYS = { ...PLACED, resourceId: true, decorative: true, fit: true, focus: true, over: true } satisfies Record<keyof DesignImageElement, true>;
+export const DESIGN_IMAGE_KEYS = { ...PLACED, resourceId: true, decorative: true, fit: true, focus: true, crop: true, over: true } satisfies Record<keyof DesignImageElement, true>;
 export const DESIGN_PATH_KEYS = {
-  ...PLACED, d: true, viewBox: true, fill: true, stroke: true, width: true, dash: true, preserveAspectRatio: true, over: true,
+  ...PLACED, d: true, viewBox: true, fill: true, fillOpacity: true, fillRule: true, stroke: true, strokeOpacity: true, width: true, dash: true, cap: true, join: true, preserveAspectRatio: true, over: true,
 } satisfies Record<keyof DesignPathElement, true>;
 export const DESIGN_CUT_KEYS = {
   ...COMMON, placement: true, die: true, d: true, viewBox: true, preserveAspectRatio: true, leaves: true, wrap: true, process: true,

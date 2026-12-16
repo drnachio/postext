@@ -63,6 +63,15 @@ export function offsetBlock(blk: VDTBlock, ox: number, oy: number): void {
 
 /** Shift one block of a design slot by `(ox, oy)`. */
 export function offsetDesignBlock(b: VDTDesignBlock, ox: number, oy: number): void {
+  if (b.compositing?.clipPath) {
+    for (const sp of b.compositing.clipPath.subpaths) {
+      for (const c of sp) {
+        if (c.op === 'M' || c.op === 'L') { c.x += ox; c.y += oy; }
+        else if (c.op === 'C') { c.x1 += ox; c.y1 += oy; c.x2 += ox; c.y2 += oy; c.x += ox; c.y += oy; }
+        else if (c.op === 'Q') { c.x1 += ox; c.y1 += oy; c.x += ox; c.y += oy; }
+      }
+    }
+  }
   // A vector shape (#1055): its box, outline and markers.
   if (b.kind === 'path') {
     offsetPathBlock(b, ox, oy);

@@ -18,7 +18,7 @@ import {
   type Color,
 } from 'pdf-lib';
 import { gradientBoxCoords, type BoundingBox, type VDTGradient } from 'postext';
-import { alphaOf, alphaStateOp, colorFromHex, opt } from './color.js';
+import { alphaOf, alphaStateOp, colorFromHex, ensurePageTransparencyGroup, opt } from './color.js';
 import type { PageCtx } from '../primitives.js';
 
 const shadingRefs = new WeakMap<PDFContext, Map<string, PDFRef>>();
@@ -206,6 +206,7 @@ export function gradientShadingOps(
   const ops: PDFOperator[] = [pushGraphicsState()];
   if (maxA - minA > 0.002) {
     // Varying alpha across stops: apply a DeviceGray luminosity soft-mask.
+    ensurePageTransparencyGroup(ctx);
     const bboxPt: [number, number, number, number] = [
       X(bbox.x),
       Y(bbox.y + bbox.height),
@@ -218,4 +219,36 @@ export function gradientShadingOps(
   }
   ops.push(PDFOperator.of('sh' as never, [PDFName.of(name)]), popGraphicsState());
   return ops;
+}
+
+/** Build an `/SMask` ExtGState operator that masks an element with a soft
+ *  linear or radial gradient (`VDTDesignCompositing.maskGradient`, #2288).
+ *  Uses each stop's alpha channel (`0..1`), matching CSS `mask-image` and
+ *  Canvas 2D `destination-in` semantics. */
+export function maskGradientStateOp(
+  ctx: PageCtx,
+  grad: VDTGradient,
+  bbox: BoundingBox,
+): PDFOperator | null {
+  if (grad.stops.length === 0 || bbox.width <= 0 || bbox.height <= 0) return null;
+  ensurePageTransparencyGroup(ctx);
+  const { scale, pageHeightPt: h } = ctx;
+  const X = (px: number) => px * scale;
+  const Y = (px: number) => h - px * scale;
+  const c = gradientBoxCoords(grad, bbox);
+  const shadingType: 2 | 3 = c.kind === 'linear' ? 2 : 3;
+  const coords = c.kind === 'linear'
+    ? [X(c.x0), Y(c.y0), X(c.x1), Y(c.y1)]
+    : [X(c.fx), Y(c.fy), 0, X(c.cx), Y(c.cy), Math.max(0.01, c.r * scale)];
+  const alphaStops = grad.stops.map((s) => {
+    const col = colorFromHex(s.color, 'rgb');
+    return { offset: s.offset, c: [alphaOf(col)] };
+  });
+  const bboxPt: [number, number, number, number] = [
+    X(bbox.x),
+    Y(bbox.y + bbox.height),
+    X(bbox.x + bbox.width),
+    Y(bbox.y),
+  ];
+  return alphaMaskStateOp(ctx, shadingType, coords, alphaStops, bboxPt);
 }

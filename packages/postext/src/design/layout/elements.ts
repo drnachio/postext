@@ -317,9 +317,17 @@ export function layoutImageElement(
   const own = resource?.bitmap ? bitmapLayoutSize(resource.bitmap, dpi) : payload;
   const picW = own?.width && own.width > 0 ? own.width : 1;
   const picH = own?.height && own.height > 0 ? own.height : 1;
-  // A manual crop (`Resource.crop`, #1494): the element shows that part
-  // of the picture, at its ratio.
-  const manual = resource ? resourceCrop(resource) : undefined;
+  // A manual crop (`Resource.crop`, #1494) composed with element-level `el.crop` (#2288).
+  const resCrop = resource ? resourceCrop(resource) : undefined;
+  const elCrop = el.crop;
+  const manual = resCrop && elCrop
+    ? {
+        x: resCrop.x + elCrop.x * resCrop.width,
+        y: resCrop.y + elCrop.y * resCrop.height,
+        width: elCrop.width * resCrop.width,
+        height: elCrop.height * resCrop.height,
+      }
+    : elCrop ?? resCrop;
   const shown0 = croppedSize(picW, picH, manual);
   const natW = upright ? shown0.height : shown0.width;
   const natH = upright ? shown0.width : shown0.height;
@@ -449,13 +457,18 @@ export function layoutPathElement(
     const fill = el.fill?.hex ?? (el.stroke ? undefined : DEFAULT_PATH_FILL);
     if (fill) prim.fill = fill;
   }
+  if (el.fillOpacity !== undefined && el.fillOpacity < 1) prim.fillOpacity = el.fillOpacity;
+  if (el.fillRule === 'evenodd') prim.fillRule = 'evenodd';
   if (el.stroke?.hex) {
     const widthPx = dimPx(el.width ?? DEFAULT_PATH_STROKE_WIDTH, dpi);
     const dash = (Array.isArray(el.dash) ? el.dash : []).map((d) => Math.max(0, dimPx(d, dpi)));
     prim.stroke = {
       color: el.stroke.hex,
       widthPx: Math.max(0, widthPx),
+      ...(el.strokeOpacity !== undefined && el.strokeOpacity < 1 ? { opacity: el.strokeOpacity } : {}),
       ...(dash.length > 0 && dash.some((v) => v > 0) ? { dash } : {}),
+      ...(el.cap && el.cap !== 'butt' ? { cap: el.cap } : {}),
+      ...(el.join && el.join !== 'miter' ? { join: el.join } : {}),
     };
   }
   return prim;

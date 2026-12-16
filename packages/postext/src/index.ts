@@ -80,6 +80,7 @@ export type { CellPos, CellRange, ParseTSVOptions, TableGridIssue } from './tabl
 export { collectContentWarnings, formatWarning } from './pipeline/contentWarnings.js';
 export { collectHeadingDesignCuts, type HeadingDesignCut } from './pipeline/sections/headingDesignCuts.js';
 export { isGradientFill, paintFillFallbackColor, gradientOfFill, linearEndpointsFromAngle, resolveGradientFill, gradientBoxCoords, gradientCanvasStyle, gradientCss, gradientSvgDef, mapGradientFillColors, mapVdtGradientColors, paintFillsEqual, type VDTGradient, type VDTGradientStop } from './design/gradient.js';
+export { DESIGN_BLEND_MODES } from './types/fill.js';
 export { normalizeSafeArea, resourceSafeArea, safeAreaHeightRange, safeAreaSource, uncroppedPictureBox, resourceCrop } from './pipeline/resources/safeArea.js';
 export {
   parseComicSplit, serializeComicSplit, moveComicSplitLine, splitComicCell, mergeComicCells, comicSplitLines, comicSplitLeaves, comicSplitListAt, COMIC_MIN_CELL_PERCENT,
@@ -248,6 +249,15 @@ export type {
   ColorModel,
   ColorValue,
   ColorPaletteEntry,
+  GradientStop,
+  LinearGradientFill,
+  RadialGradientFill,
+  GradientFill,
+  PaintFill,
+  DesignBlendMode,
+  DesignClip,
+  DesignMask,
+  DesignCompositing,
   DimensionUnit,
   Dimension,
   PageSizePreset,
@@ -620,6 +630,7 @@ export type {
   VDTPathStroke,
   VDTPathMarker,
   VDTDesignBoxStyle,
+  VDTDesignCompositing,
   ResolvedResourceBlock,
   VDTResourceVideo,
   VDTVideoPlayMark,

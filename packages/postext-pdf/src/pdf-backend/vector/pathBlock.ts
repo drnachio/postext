@@ -112,7 +112,9 @@ export function renderPathBlock(ctx: PageCtx, block: VDTDesignPathBlock): void {
           ? (evenOdd ? PDFOperator.of(PDFOperatorNames.FillEvenOdd) : fill())
           : stroke();
       const ops: PDFOperator[] = [pushGraphicsState()];
-      ops.push(...opt(alphaStateOp(ctx, fillColor ? alphaOf(fillColor) : 1, strokeColor ? alphaOf(strokeColor) : 1)));
+      const fillAlpha = (fillColor ? alphaOf(fillColor) : 1) * (block.fillOpacity ?? 1);
+      const strokeAlpha = (strokeColor ? alphaOf(strokeColor) : 1) * (stroked?.opacity ?? 1);
+      ops.push(...opt(alphaStateOp(ctx, fillAlpha, strokeAlpha)));
       if (fillColor) ops.push(setFillingColor(fillColor));
       if (stroked && strokeColor) {
         ops.push(setStrokingColor(strokeColor), setLineWidth(Math.max(0.01, stroked.widthPx * ctx.scale)));

@@ -40,3 +40,67 @@ export type GradientFill = LinearGradientFill | RadialGradientFill;
 /** A paint fill: either a solid colour (`ColorValue`) or a gradient
  *  (`GradientFill`, #2293). */
 export type PaintFill = ColorValue | GradientFill;
+
+/** ISO 32000 PDF / CSS / Canvas 2D blend modes for template decoration (#2288). */
+export type DesignBlendMode =
+  | 'normal'
+  | 'multiply'
+  | 'screen'
+  | 'overlay'
+  | 'darken'
+  | 'lighten'
+  | 'color-dodge'
+  | 'color-burn'
+  | 'hard-light'
+  | 'soft-light'
+  | 'difference'
+  | 'exclusion'
+  | 'hue'
+  | 'saturation'
+  | 'color'
+  | 'luminosity';
+
+/** All supported blend mode names (#2288). */
+export const DESIGN_BLEND_MODES: readonly DesignBlendMode[] = [
+  'normal', 'multiply', 'screen', 'overlay', 'darken', 'lighten',
+  'color-dodge', 'color-burn', 'hard-light', 'soft-light', 'difference',
+  'exclusion', 'hue', 'saturation', 'color', 'luminosity',
+];
+
+/** Clipping shape applied to a decoration element (#2288): either a box
+ *  relative to the element's bounds or an arbitrary SVG path in `viewBox`
+ *  coordinates (default `[1, 1]`). */
+export type DesignClip =
+  | {
+    kind: 'rect';
+    /** Optional fractional inset `0..1` (`[x, y, width, height]`) relative to the element's box. */
+    rect?: [number, number, number, number];
+    /** Optional corner radius in px or fraction (`0..0.5` of min side). */
+    radius?: number;
+  }
+  | {
+    kind: 'path';
+    d: string;
+    viewBox?: [number, number];
+    fillRule?: 'nonzero' | 'evenodd';
+  };
+
+/** Soft alpha/luminosity mask applied to a decoration element (#2288). */
+export type DesignMask = {
+  kind: 'gradient';
+  gradient: GradientFill;
+};
+
+/** Shared compositing properties on placed design elements (#2288). */
+export interface DesignCompositing {
+  /** Element opacity (`0` to `1`). Default `1`. */
+  opacity?: number;
+  /** Compositing blend mode (`multiply`, `screen`, `overlay`, …). Default `'normal'`. */
+  blendMode?: DesignBlendMode;
+  /** Clockwise rotation in degrees around the element's centre. Default `0`. */
+  rotate?: number;
+  /** Optional clipping path/rect applied to the element. */
+  clip?: DesignClip;
+  /** Optional soft gradient alpha/luminosity mask applied to the element. */
+  mask?: DesignMask;
+}

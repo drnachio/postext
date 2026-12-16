@@ -102,8 +102,28 @@ function resolveTextElement(el: DesignTextElement, idx: number, kind: DesignSlot
     ...(el.pin ? { pin: true } : {}),
     ...(el.writingMode === 'vertical-rl' ? { writingMode: 'vertical-rl' as const } : {}),
     ...(el.direction === 'ltr' || el.direction === 'rtl' || el.direction === 'auto' ? { direction: el.direction } : {}),
+    ...compositingOf(el),
     box: el.box,
   };
+}
+
+import { DESIGN_BLEND_MODES, type DesignBlendMode, type DesignCompositing } from '../../../types/fill.js';
+
+function compositingOf(el: DesignCompositing): DesignCompositing {
+  const out: DesignCompositing = {};
+  if (typeof el.opacity === 'number' && Number.isFinite(el.opacity)) {
+    const op = Math.max(0, Math.min(1, el.opacity));
+    if (op < 1) out.opacity = op;
+  }
+  if (el.blendMode && (DESIGN_BLEND_MODES as readonly string[]).includes(el.blendMode) && el.blendMode !== 'normal') {
+    out.blendMode = el.blendMode as DesignBlendMode;
+  }
+  if (typeof el.rotate === 'number' && Number.isFinite(el.rotate) && el.rotate !== 0) {
+    out.rotate = el.rotate;
+  }
+  if (el.clip) out.clip = el.clip;
+  if (el.mask) out.mask = el.mask;
+  return out;
 }
 
 function resolveRuleElement(el: DesignRuleElement, idx: number): ResolvedDesignRuleElement {
@@ -114,6 +134,7 @@ function resolveRuleElement(el: DesignRuleElement, idx: number): ResolvedDesignR
     pages: el.pages ?? 'all',
     ...fenceConditionOf(el),
     ...linkOf(el),
+    ...compositingOf(el),
     placement: {
       anchor: el.placement.anchor,
       offset: el.placement.offset ?? {},
@@ -137,6 +158,7 @@ function resolveBoxElement(el: DesignBoxElement, idx: number): ResolvedDesignBox
     pages: el.pages ?? 'all',
     ...fenceConditionOf(el),
     ...linkOf(el),
+    ...compositingOf(el),
     placement: {
       anchor: el.placement.anchor,
       offset: el.placement.offset ?? {},
@@ -156,6 +178,7 @@ function resolveImageElement(el: DesignImageElement, idx: number): ResolvedDesig
     pages: el.pages ?? 'all',
     ...fenceConditionOf(el),
     ...linkOf(el),
+    ...compositingOf(el),
     placement: {
       anchor: el.placement.anchor,
       offset: el.placement.offset ?? {},
@@ -169,6 +192,9 @@ function resolveImageElement(el: DesignImageElement, idx: number): ResolvedDesig
     ...(el.focus && Number.isFinite(el.focus.x) && Number.isFinite(el.focus.y)
       ? { focus: { x: Math.max(0, Math.min(1, el.focus.x)), y: Math.max(0, Math.min(1, el.focus.y)) } }
       : {}),
+    ...(el.crop && Number.isFinite(el.crop.x) && Number.isFinite(el.crop.y) && el.crop.width > 0 && el.crop.height > 0
+      ? { crop: { x: Math.max(0, Math.min(1, el.crop.x)), y: Math.max(0, Math.min(1, el.crop.y)), width: Math.max(0, Math.min(1, el.crop.width)), height: Math.max(0, Math.min(1, el.crop.height)) } }
+      : {}),
   };
 }
 
@@ -180,6 +206,7 @@ function resolvePathElement(el: DesignPathElement, idx: number): ResolvedDesignP
     pages: el.pages ?? 'all',
     ...fenceConditionOf(el),
     ...linkOf(el),
+    ...compositingOf(el),
     placement: {
       anchor: el.placement.anchor,
       offset: el.placement.offset ?? {},
@@ -188,9 +215,14 @@ function resolvePathElement(el: DesignPathElement, idx: number): ResolvedDesignP
     d: el.d,
     ...(el.viewBox !== undefined ? { viewBox: el.viewBox } : {}),
     ...(el.fill ? { fill: el.fill } : {}),
+    ...(typeof el.fillOpacity === 'number' && Number.isFinite(el.fillOpacity) ? { fillOpacity: Math.max(0, Math.min(1, el.fillOpacity)) } : {}),
+    ...(el.fillRule === 'evenodd' ? { fillRule: 'evenodd' as const } : {}),
     ...(el.stroke ? { stroke: el.stroke } : {}),
+    ...(typeof el.strokeOpacity === 'number' && Number.isFinite(el.strokeOpacity) ? { strokeOpacity: Math.max(0, Math.min(1, el.strokeOpacity)) } : {}),
     ...(el.width ? { width: el.width } : {}),
     ...(el.dash ? { dash: el.dash } : {}),
+    ...(el.cap === 'round' || el.cap === 'square' ? { cap: el.cap } : {}),
+    ...(el.join === 'round' || el.join === 'bevel' ? { join: el.join } : {}),
     ...(el.preserveAspectRatio === 'meet' ? { preserveAspectRatio: 'meet' as const } : {}),
     ...(el.reserve === false ? { reserve: false } : {}),
     ...(el.pin ? { pin: true } : {}),
