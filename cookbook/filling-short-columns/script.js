@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 177 · Filling the column the widow rule left short ═════
 // https://postext.dev/en/cookbook/filling-short-columns
 // Code: MIT · Text: original (CC BY 4.0) · Painting: diffusion model
-// Fonts: Public Sans, Libre Caslon Display, Libre Caslon Text (OFL) · Needs postext ≥ 1.65.0
+// Fonts: Public Sans, Libre Caslon Display, Libre Caslon Text (OFL) · Needs postext ≥ 1.138.3
 //
 // A magazine long read in two ragged columns, set twice. Without fillShortColumns a column
 // whose paragraph would split into a widow ends a line above the foot; with it, a paragraph
@@ -106,6 +106,22 @@ const footer = { elements: sides.map(([parity, edge, s]) => ({ kind: 'text', par
   placement: pin(`bottom-${edge}`, s * OUTER, -11) })) }; // the opener's only folio
 // #endregion
 
+// Screen edition (htmlViewer.overrides): stacked opener, no print heads, drop folio, or break.
+const screenSlot = {
+  art: { anchor: { to: 'container', edge: 'top-left' }, size: { width: 'fill', height: mm(90) } },
+  credit: at('container', 'top-right', 0, 92), kicker: at('container', 'top-left', 0, 98),
+  headline: { ...at('#kicker', 'below', 0, 2), size: { width: 'fill' } },
+  standfirst: { ...at('#headline', 'below', 0, 4), size: { width: 'fill' } },
+  byline: at('#standfirst', 'below', 0, 3.5),
+};
+const screen = {
+  page: { margins: { top: mm(14), bottom: mm(16) } }, header: { elements: [] },
+  footer: { elements: [] }, headings: { levels: [{ level: 1, breakBefore: { enabled: false },
+    advancedDesign: { enabled: true, slot: { elements: opener.slot.elements.map((e) => ({
+      ...e, ...(e.id === 'headline' && { fontSize: pt(38) }), placement: screenSlot[e.id],
+    })) } } }] },
+};
+
 const config = {
   locale: t({ en: 'en-gb', es: 'es' }), // each edition's hyphenation patterns
   colorPalette,
@@ -126,7 +142,7 @@ const config = {
   paragraphStyles: [{ id: 'colophon', fontFamily: 'Public Sans', fontSize: pt(6.8),
     lineHeight: pt(9.6), color: col('muted'), textAlign: 'left', firstLineIndent: pt(0),
     marginTop: pt(LEAD) }],
-  header, footer,
+  header, footer, htmlViewer: { overrides: screen },
 };
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
