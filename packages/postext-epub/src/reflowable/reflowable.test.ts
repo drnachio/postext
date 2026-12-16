@@ -926,7 +926,7 @@ describe('reflowable rendition: text wrap (#627)', () => {
     expect(all).toMatch(/<aside class="pt-callout[^"]* pt-wrap pt-wrap-left" style="width:35%;margin-right:[\d.]+%">/);
     const css = pub.items.find((i) => i.href === 'styles/book.css')!.data as string;
     expect(css).toContain('.pt-wrap-right {');
-    expect(css).toMatch(/h1, h2, h3, h4, h5, h6, [^{]*\{[^}]*clear: both/);
+    expect(css).toMatch(/h1, h2, h3, h4, h5, h6, [^{]*\.pt-table[^{]*\{[^}]*clear: both/);
   });
 
   it('floats to the sheet\'s side in a right-to-left book', async () => {

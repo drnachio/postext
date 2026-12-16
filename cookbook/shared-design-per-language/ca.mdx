@@ -54,4 +54,4 @@ Les dades de la taula són contingut i canvien amb l'edició: xifres aràbigues 
 ## Errors freqüents
 
 - Les lletres àrabs van enllaçades, de manera que una etiqueta espaiada als ajustos generals ha de perdre el `letterSpacing` als ajustos àrabs; si no, el motor dona un avís `joiningScriptLetterSpacing`. Amb ell va `textTransform: 'none'`: l'àrab no té majúscules.
-- Les línies d'una edició àrab són més altes i les seves pàgines tallen en altres llocs. Cada edició s'ha ajustat pel seu compte: el requadre àrab flota al peu de la pàgina (`placement="bottom"`) i les frases de tancament corren al costat de l'última fotografia.
+- Les línies d'una edició àrab són més altes i les seves pàgines tallen en altres llocs. Cada edició s'ha ajustat pel seu compte: l'ajust àrab fa flotar el requadre al peu de la pàgina (`placement: 'bottom'`) mentre `htmlViewer.overrides` el torna al flux (`placement: 'here'`) en pantalla, i les frases de tancament corren al costat de l'última fotografia.

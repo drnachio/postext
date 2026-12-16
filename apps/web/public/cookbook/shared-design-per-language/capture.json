@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "shared-design-per-language",
-  "sourceHash": "0658159b45ad96195b196ab1fc7bfa741c8255769452dad0a8b4be8bee63e43f",
+  "sourceHash": "8ff5498eda1c35b4f9a5a071d9b5dfde97249345424b59ccea65c93805141956",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.138.3",
+    "postextPdf": "1.138.3",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:06.498Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-16T06:14:38.784Z",
   "variants": {
     "en": {
-      "hash8": "b2b07d6c",
-      "vdtHash": "f3077aafdebbf5b615851571370ac17554dabddd",
+      "hash8": "976f716c",
+      "vdtHash": "aa05630b29085dfc77c19532cd5ccd1878987985",
       "timings": {
-        "importMs": 1513,
-        "fontsMs": 588,
-        "buildMs": 121,
-        "totalMs": 3892,
+        "importMs": 937,
+        "fontsMs": 251,
+        "buildMs": 96,
+        "totalMs": 1961,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Source Serif 4"
         ],
         "pages": 4,
-        "ownLines": 205
+        "ownLines": 240
       },
       "pages": [
         {
@@ -60,7 +60,7 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 150654,
+          "bytes": 149542,
           "alt": "Page 2: A map of the sky you can turn."
         },
         {
@@ -71,7 +71,7 @@
           "h": 1419,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 120234,
+          "bytes": 121244,
           "alt": "Page 3: A garden of stars. Figure 1.1. Planispheric astrolabe, Iran, 1654–55. Brass and steel."
         },
         {
@@ -82,7 +82,7 @@
           "h": 1419,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 97466,
+          "bytes": 96922,
           "alt": "Page 4. Figure 1.2. Astrolabe attributed to Regiomontanus, 1462. Copper alloy. · Table 1.1. The three instruments."
         }
       ],
@@ -114,18 +114,18 @@
       },
       "pdf": {
         "file": "shared-design-per-language.pdf",
-        "bytes": 598014,
+        "bytes": 598102,
         "pages": 4
       },
       "sandbox": {
         "file": "shared-design-per-language.postext",
-        "bytes": 568381,
+        "bytes": 569256,
         "folio": "232aab1c",
         "chapters": [
           {
             "pages": 4,
-            "hash": "6d282af1a643073b",
-            "lines": "347cd1f4fc5f7800"
+            "hash": "43415ed1bc0e3f31",
+            "lines": "433dbf3d2594fc31"
           }
         ]
       },
@@ -154,6 +154,7 @@
           "bodyText.indentAfterHeading",
           "bodyText.italicColor",
           "bodyText.lineHeight",
+          "bodyText.maxJustifyTracking",
           "bodyText.optimalLineBreaking",
           "bodyText.referenceColor",
           "bodyText.textAlign",
@@ -232,6 +233,13 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "layout.wrap",
@@ -279,14 +287,15 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "tableStyle"
         ],
-        "configLeaves": 236,
-        "designElements": 9,
+        "configLeaves": 330,
+        "designElements": 14,
         "directives": [
           ":::callout",
           "::resource",
@@ -345,6 +354,7 @@
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "text-wrap",
           "title-line-breaks"
         ],
@@ -354,39 +364,14 @@
         "converged": true,
         "iterationCount": 2,
         "looseLines": {
-          "count": 3,
-          "share": 0.0526,
-          "worst": 2.32
+          "count": 1,
+          "share": 0.0179,
+          "worst": 2.07
         },
         "raggedLines": {
           "count": 0
         },
-        "runtFixes": {
-          "count": 1,
-          "tracked": 1,
-          "worst": 10
-        },
         "findings": [
-          {
-            "check": "C24",
-            "severity": "warn",
-            "detail": "3 of 57 justified lines (5.3 %) stretch past 2× (worst 2.32×); loosest: p. 4 2.32× “Set side by side, the three instru-”, p. 3 2.28× “maker, finished it in 1654–55, proba-”, p. 3 2.19× “tronomer Regiomontanus, Johannes Müller (1436–1…”"
-          },
-          {
-            "check": "C35",
-            "severity": "info",
-            "detail": "1 paragraph set a line short with tracking (worst −10‰, the cap): p. 2 −10‰ “The words came to Europe with the instrument. Ar…”"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -401,13 +386,13 @@
       }
     },
     "es": {
-      "hash8": "fbc6ee7d",
-      "vdtHash": "504afff65aeb0560bacddd0a08b1c5d3c1783dd3",
+      "hash8": "fc192b19",
+      "vdtHash": "21ff5cf1dbc4f9fb0b1f395b62c5ec950b696e5b",
       "timings": {
-        "importMs": 1514,
-        "fontsMs": 494,
-        "buildMs": 98,
-        "totalMs": 3670,
+        "importMs": 954,
+        "fontsMs": 240,
+        "buildMs": 95,
+        "totalMs": 1963,
         "builds": 1
       },
       "specimen": {
@@ -428,7 +413,7 @@
           "Source Serif 4"
         ],
         "pages": 4,
-        "ownLines": 205
+        "ownLines": 240
       },
       "pages": [
         {
@@ -450,7 +435,7 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 159898,
+          "bytes": 157848,
           "alt": "Página 2: Un mapa del cielo que se puede girar."
         },
         {
@@ -461,7 +446,7 @@
           "h": 1419,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 120434,
+          "bytes": 126254,
           "alt": "Página 3: Un jardín de estrellas. Figura 1.1. Astrolabio planisférico, Irán, 1654-1655. Latón y acero."
         },
         {
@@ -472,7 +457,7 @@
           "h": 1419,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 100784,
+          "bytes": 98558,
           "alt": "Página 4. Figura 1.2. Astrolabio atribuido a Regiomontano, 1462. Aleación de cobre. · Tabla 1.1. Los tres instrumentos."
         }
       ],
@@ -504,18 +489,18 @@
       },
       "pdf": {
         "file": "shared-design-per-language.pdf",
-        "bytes": 599573,
+        "bytes": 600562,
         "pages": 4
       },
       "sandbox": {
         "file": "shared-design-per-language.postext",
-        "bytes": 568337,
+        "bytes": 569197,
         "folio": "232aab1c",
         "chapters": [
           {
             "pages": 4,
-            "hash": "fba63fbceef4cbe4",
-            "lines": "2f1a0dfc108bf996"
+            "hash": "305b528f5dd46649",
+            "lines": "f3a19b715b7bc793"
           }
         ]
       },
@@ -544,6 +529,7 @@
           "bodyText.indentAfterHeading",
           "bodyText.italicColor",
           "bodyText.lineHeight",
+          "bodyText.maxJustifyTracking",
           "bodyText.optimalLineBreaking",
           "bodyText.referenceColor",
           "bodyText.textAlign",
@@ -622,6 +608,13 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "layout.wrap",
@@ -669,14 +662,15 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "tableStyle"
         ],
-        "configLeaves": 236,
-        "designElements": 9,
+        "configLeaves": 330,
+        "designElements": 14,
         "directives": [
           ":::callout",
           "::resource",
@@ -735,6 +729,7 @@
           "pdf-export",
           "pdf-fonts",
           "resources",
+          "screen-overrides",
           "text-wrap",
           "title-line-breaks"
         ],
@@ -744,39 +739,14 @@
         "converged": true,
         "iterationCount": 1,
         "looseLines": {
-          "count": 2,
-          "share": 0.0357,
-          "worst": 2.46
+          "count": 1,
+          "share": 0.0172,
+          "worst": 2.1
         },
         "raggedLines": {
           "count": 0
         },
-        "runtFixes": {
-          "count": 1,
-          "tracked": 1,
-          "worst": 10
-        },
         "findings": [
-          {
-            "check": "C24",
-            "severity": "warn",
-            "detail": "2 of 56 justified lines (3.6 %) stretch past 2× (worst 2.46×); loosest: p. 3 2.46× “El segundo instrumento viene del”, p. 3 2.12× “probablemente en Mashhad, Muham-”"
-          },
-          {
-            "check": "C35",
-            "severity": "info",
-            "detail": "1 paragraph set a line short with tracking (worst −10‰, the cap): p. 4 −10‰ “Puestos uno junto a otro, los instrumentos respo…”"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -791,13 +761,13 @@
       }
     },
     "ar": {
-      "hash8": "b3ac09c7",
-      "vdtHash": "f1b792eae8014df484a9d07af32ce8310225c0f6",
+      "hash8": "f9ff70b8",
+      "vdtHash": "6f2c0b453e4d7729964aed4649949487a9e11a8f",
       "timings": {
-        "importMs": 1273,
-        "fontsMs": 310,
-        "buildMs": 100,
-        "totalMs": 2445,
+        "importMs": 934,
+        "fontsMs": 244,
+        "buildMs": 97,
+        "totalMs": 1918,
         "builds": 1
       },
       "specimen": {
@@ -818,7 +788,7 @@
           "IBM Plex Sans Arabic"
         ],
         "pages": 4,
-        "ownLines": 205
+        "ownLines": 240
       },
       "pages": [
         {
@@ -862,7 +832,7 @@
           "h": 1419,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 92294,
+          "bytes": 92488,
           "alt": "الصفحة ٤: ثلاث أدوات جنبًا إلى جنب. شكل ١-٢. أسطرلاب يُنسب إلى ريجيومونتانوس، ١٤٦٢ م. سبيكة نحاسية. · جدول ١-١. الأدوات الثلاث."
         }
       ],
@@ -895,18 +865,18 @@
       },
       "pdf": {
         "file": "shared-design-per-language.pdf",
-        "bytes": 633755,
+        "bytes": 633742,
         "pages": 4
       },
       "sandbox": {
         "file": "shared-design-per-language.postext",
-        "bytes": 567699,
+        "bytes": 568560,
         "folio": "232aab1c",
         "chapters": [
           {
             "pages": 4,
-            "hash": "2c1375083bd24166",
-            "lines": "30c10a41dde59441"
+            "hash": "146f43242d7fbe00",
+            "lines": "9817ac5b6a8c1591"
           }
         ]
       },
@@ -935,6 +905,7 @@
           "bodyText.indentAfterHeading",
           "bodyText.italicColor",
           "bodyText.lineHeight",
+          "bodyText.maxJustifyTracking",
           "bodyText.optimalLineBreaking",
           "bodyText.referenceColor",
           "bodyText.textAlign",
@@ -952,6 +923,7 @@
           "calloutStyles[].padding.left",
           "calloutStyles[].padding.right",
           "calloutStyles[].padding.top",
+          "calloutStyles[].placement",
           "calloutStyles[].stripe",
           "calloutStyles[].stripe.color",
           "calloutStyles[].stripe.enabled",
@@ -1013,6 +985,13 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.calloutStyles",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "layout.wrap",
@@ -1060,14 +1039,15 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "tableStyle"
         ],
-        "configLeaves": 236,
-        "designElements": 9,
+        "configLeaves": 331,
+        "designElements": 14,
         "directives": [
           ":::callout",
           "::resource",
@@ -1112,7 +1092,6 @@
         "features": [
           "callout-styles",
           "document-digits",
-          "floated-callouts",
           "heading-attributes",
           "heading-styles",
           "inline-embeds",
@@ -1124,6 +1103,7 @@
           "pdf-fonts",
           "resources",
           "right-binding",
+          "screen-overrides",
           "text-direction",
           "text-wrap",
           "title-line-breaks"
@@ -1142,11 +1122,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",

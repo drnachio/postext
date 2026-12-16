@@ -54,4 +54,4 @@ Les données du tableau sont du contenu et changent avec l’édition : chiffres
 ## Erreurs fréquentes
 
 - Les lettres arabes se lient : un libellé interlettré dans les réglages généraux doit perdre son `letterSpacing` dans la surcharge arabe, sinon le moteur émet un avertissement `joiningScriptLetterSpacing`. `textTransform: 'none'` l’accompagne : l’arabe n’a pas de capitales.
-- Les lignes d’une édition arabe sont plus hautes et ses pages se coupent ailleurs. Chaque édition a été ajustée à part : l’encadré arabe flotte en pied de page (`placement="bottom"`) et ses phrases de clôture courent à côté de la dernière photographie.
+- Les lignes d’une édition arabe sont plus hautes et ses pages se coupent ailleurs. Chaque édition a été ajustée à part : la surcharge arabe fait flotter l’encadré en pied de page (`placement: 'bottom'`) tandis que `htmlViewer.overrides` le garde dans le flux (`placement: 'here'`) à l’écran, et ses phrases de clôture courent à côté de la dernière photographie.

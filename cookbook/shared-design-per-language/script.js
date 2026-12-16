@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 178 · One design for three language editions ═══════════
 // https://postext.dev/en/cookbook/shared-design-per-language
 // Code: MIT · Text: original (CC BY 4.0) · Photographs: The Met, Open Access (CC0)
-// Fonts: Source Serif 4, Source Sans 3, Amiri, IBM Plex Sans Arabic (OFL) · Needs postext ≥ 1.65.0
+// Fonts: Source Serif 4, Source Sans 3, Amiri, IBM Plex Sans Arabic (OFL) · Needs postext ≥ 1.138.3
 import {
   buildDocument, withLoadedFonts, renderPageToCanvas, registerResourceImage, mergeConfigLayers,
 } from 'https://esm.sh/postext';
@@ -72,6 +72,40 @@ const header = { elements: [
 ] };
 // #endregion
 
+// Screen edition (htmlViewer.overrides): container-fitted cover, inline callouts, no print heads.
+const inBox = (edge, x, y, width) => ({ anchor: { to: 'container', edge },
+  offset: { x: mm(x), y: mm(y) }, ...(width ? { size: { width: mm(width) } } : {}) });
+const noteStyle = { id: 'note', background: col('tint'),
+  // 'start': the stripe stands where the lines start, left in English, right in Arabic.
+  stripe: { enabled: true, side: 'start', width: pt(3), color: col('brass') },
+  padding: { top: mm(3), right: mm(4), bottom: mm(3.2), left: mm(4) },
+  titleStyle: { fontFamily: LABEL, fontSize: pt(8), fontWeight: 700, letterSpacing: pt(1.1),
+    textTransform: 'uppercase', color: col('brass') },
+  body: { fontSize: pt(9.4), lineHeight: pt(13), firstLineIndent: pt(0) },
+  marginTop: pt(LEAD * 0.5), marginBottom: pt(LEAD * 0.5) };
+const screenCover = { id: 'cover', span: 'column', marginBottom: mm(8),
+  advancedDesign: { enabled: true, minHeight: mm(188), slot: { elements: [
+    { kind: 'image', id: 'photo', resourceId: 'rasulid', decorative: true, fit: 'cover',
+      placement: { anchor: { to: 'container', edge: 'top-left' },
+        size: { width: 'fill', height: mm(188) } } },
+    { kind: 'text', id: 'kicker', content: '{attr.kicker}', fontSize: pt(8.5), align: 'start',
+      color: col('paper'), ...caps, placement: inBox('top-start', 12, 14) },
+    { kind: 'rule', id: 'rule', direction: 'horizontal', thickness: pt(1.5), color: col('tint'),
+      placement: { anchor: { to: '#kicker', edge: 'below' }, offset: { x: mm(0), y: mm(2.5) },
+        size: { width: mm(16) } } },
+    { kind: 'text', id: 'title', content: '{titleText}', fontFamily: TEXT, fontWeight: 600,
+      fontSize: pt(42), lineHeight: 1.02, color: col('paper'), align: 'start',
+      placement: inBox('top-start', 12, 24, 112) },
+    { kind: 'text', id: 'facts', content: '{attr.facts}', fontSize: pt(8), align: 'start',
+      color: col('ink'), ...caps, placement: inBox('bottom-start', 12, -10) },
+  ] } } };
+const screen = {
+  header: { elements: [] }, footer: { elements: [] },
+  headings: { levels: [{ level: 1, span: 'column', breakBefore: { enabled: false } }] },
+  headingStyles: [screenCover],
+  calloutStyles: [{ ...noteStyle, placement: 'here' }],
+};
+
 // The general settings: every edition reads them. Only the language is each edition's own.
 const config = {
   locale: t({ en: 'en-gb', es: 'es', ar: 'ar' }), // ar: right to left, bound on the right
@@ -81,7 +115,7 @@ const config = {
   bodyText: { fontFamily: TEXT, fontSize: pt(10), lineHeight: pt(LEAD), color: col('ink'),
     boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
     textAlign: 'justify', firstLineIndent: mm(4.5), indentAfterHeading: false,
-    hyphenation: { enabled: true }, optimalLineBreaking: true,
+    hyphenation: { enabled: true }, optimalLineBreaking: true, maxJustifyTracking: 12,
     avoidWidows: true, avoidOrphans: true, avoidRunts: true },
   headings: { fontFamily: TEXT, color: col('ink'), fontWeight: 600, levels: [
     { level: 1, span: 'page', breakBefore: { parity: 'any' } }, // the cover, to the trim
@@ -92,14 +126,7 @@ const config = {
   layout: { layoutType: 'single', wrap: { gap: mm(5) } },
   paragraphStyles: [{ id: 'colophon', fontFamily: LABEL, fontSize: pt(7.4), lineHeight: pt(10),
     color: col('muted'), textAlign: 'start', firstLineIndent: pt(0), marginTop: pt(LEAD) }],
-  // 'start': the stripe stands where the lines start, left in English, right in Arabic.
-  calloutStyles: [{ id: 'note', background: col('tint'),
-    stripe: { enabled: true, side: 'start', width: pt(3), color: col('brass') },
-    padding: { top: mm(3), right: mm(4), bottom: mm(3.2), left: mm(4) },
-    titleStyle: { fontFamily: LABEL, fontSize: pt(8), fontWeight: 700, letterSpacing: pt(1.1),
-      textTransform: 'uppercase', color: col('brass') },
-    body: { fontSize: pt(9.4), lineHeight: pt(13), firstLineIndent: pt(0) },
-    marginTop: pt(LEAD * 0.5), marginBottom: pt(LEAD * 0.5) }],
+  calloutStyles: [noteStyle],
   tableStyle: { rules: 'horizontal', borderColor: col('rule'), borderWidth: pt(0.5),
     headerBackground: col('ink'), headerColor: col('paper'), headerFontFamily: LABEL,
     headerFontSize: pt(7.8), bodyFontFamily: LABEL, bodyFontSize: pt(8.4), bodyColor: col('ink'),
@@ -108,34 +135,41 @@ const config = {
     labelColor: col('brass'), gap: mm(1.8), note: { color: col('muted'), fontSize: pt(6.8) } },
   header,
   footer: { elements: [] },
+  htmlViewer: { overrides: screen },
 };
 
 // #region answer: what each language sets otherwise; the rest comes from the general settings
 const ARABIC_LABEL = { fontFamily: 'IBM Plex Sans Arabic', letterSpacing: pt(0),
   textTransform: 'none' }; // Arabic letters join: never tracked, and they have no capitals
+const coverAr = [
+  { id: 'kicker', ...ARABIC_LABEL, fontSize: pt(10) },
+  { id: 'title', fontFamily: 'Amiri', fontWeight: 700, fontSize: pt(50), lineHeight: 1.25 },
+  { id: 'facts', ...ARABIC_LABEL, fontSize: pt(9.5) },
+];
+const noteAr = { id: 'note', titleStyle: { ...ARABIC_LABEL, fontSize: pt(10) },
+  body: { fontSize: pt(11.5), lineHeight: pt(19) } };
 // English and Spanish need nothing more than their locale: it picks the hyphenation patterns
 // and the words of the figure and table labels. Arabic sets the faces of its script.
 const overrides = {
   ar: {
     bodyText: { fontFamily: 'Amiri', fontSize: pt(12), lineHeight: pt(19),
-      firstLineIndent: em(1.5) },
+      firstLineIndent: em(1.5), maxJustifyTracking: 0 },
     headings: { fontFamily: 'Amiri', fontWeight: 700,
       levels: [{ level: 2, fontSize: pt(15), lineHeight: pt(24) }] },
     // Lists keyed by id merge entry by entry: only these fields of these elements change.
-    headingStyles: [{ id: 'cover', advancedDesign: { slot: { elements: [
-      { id: 'kicker', ...ARABIC_LABEL, fontSize: pt(10) },
-      { id: 'title', fontFamily: 'Amiri', fontWeight: 700, fontSize: pt(50), lineHeight: 1.25 },
-      { id: 'facts', ...ARABIC_LABEL, fontSize: pt(9.5) },
-    ] } } }],
+    headingStyles: [{ id: 'cover', advancedDesign: { slot: { elements: coverAr } } }],
     header: { elements: ['verso-folio', 'verso-title', 'recto-title', 'recto-folio']
       .map((id) => ({ id, ...ARABIC_LABEL, fontSize: pt(9) })) },
-    calloutStyles: [{ id: 'note', titleStyle: { ...ARABIC_LABEL, fontSize: pt(10) },
-      body: { fontSize: pt(11.5), lineHeight: pt(19) } }],
+    calloutStyles: [{ ...noteAr, placement: 'bottom' }],
     tableStyle: { headerFontFamily: 'IBM Plex Sans Arabic', headerFontSize: pt(9),
       bodyFontFamily: 'IBM Plex Sans Arabic', bodyFontSize: pt(9.4) },
     captionStyle: { fontFamily: 'IBM Plex Sans Arabic', fontSize: pt(9) },
     paragraphStyles: [{ id: 'colophon', fontFamily: 'IBM Plex Sans Arabic', fontSize: pt(8.4),
       lineHeight: pt(13) }],
+    htmlViewer: { overrides: {
+      headingStyles: [{ id: 'cover', advancedDesign: { slot: { elements: coverAr } } }],
+      calloutStyles: [{ ...noteAr, placement: 'here' }],
+    } },
   },
 };
 const edition = mergeConfigLayers(config, overrides[LANG]); // config itself for en and es
@@ -204,11 +238,13 @@ const FONTS = {
 };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
-await loadFonts(FONTS, markdown);
-await loadArabicFonts(FONTS, markdown); // gotcha: arabic-fonts-subset
-await loadImage('rasulid-cover-1400.jpg', asset('rasulid-cover-1400.jpg'));
-await loadImage('mashhad-800.jpg', asset('mashhad-800.jpg'));
-await loadImage('regiomontanus-800.jpg', asset('regiomontanus-800.jpg'));
+// gotcha: arabic-fonts-subset
+await Promise.all([
+  loadFonts(FONTS, markdown).then(() => loadArabicFonts(FONTS, markdown)),
+  loadImage('rasulid-cover-1400.jpg', asset('rasulid-cover-1400.jpg')),
+  loadImage('mashhad-800.jpg', asset('mashhad-800.jpg')),
+  loadImage('regiomontanus-800.jpg', asset('regiomontanus-800.jpg')),
+]);
 const doc = await withLoadedFonts(() => buildDocument({ markdown, resources }, edition),
   { ...kitFonts(FONTS), text: markdown });
 showBook(doc, { title: t({ en: 'Three Astrolabes, English edition',

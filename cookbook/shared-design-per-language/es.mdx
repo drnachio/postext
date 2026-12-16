@@ -54,4 +54,4 @@ Los datos de la tabla son contenido y cambian con la edición: cifras arábigo-�
 ## Errores frecuentes
 
 - Las letras árabes van enlazadas, así que una etiqueta espaciada en los ajustes generales debe perder su `letterSpacing` en los ajustes árabes; si no, el motor da un aviso `joiningScriptLetterSpacing`. Con él va `textTransform: 'none'`: el árabe no tiene mayúsculas.
-- Las líneas de una edición árabe son más altas y sus páginas cortan en otros sitios. Cada edición se ha ajustado por su cuenta: el recuadro árabe flota al pie de su página (`placement="bottom"`) y sus frases de cierre corren junto a la última fotografía.
+- Las líneas de una edición árabe son más altas y sus páginas cortan en otros sitios. Cada edición se ha ajustado por su cuenta: el ajuste árabe hace flotar el recuadro al pie de su página (`placement: 'bottom'`) mientras `htmlViewer.overrides` lo devuelve al flujo (`placement: 'here'`) en pantalla, y sus frases de cierre corren junto a la última fotografía.

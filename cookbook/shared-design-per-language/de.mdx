@@ -54,4 +54,4 @@ Die Tabellendaten sind Inhalt und wechseln mit der Ausgabe: arabisch-indische Zi
 ## Häufige Fehler
 
 - Arabische Buchstaben sind verbunden: Eine in den allgemeinen Einstellungen gesperrte Beschriftung muss in der arabischen Abweichung ihr `letterSpacing` verlieren, sonst meldet die Engine `joiningScriptLetterSpacing`. Dazu gehört `textTransform: 'none'`: Arabisch hat keine Versalien.
-- Die Zeilen einer arabischen Ausgabe sind höher, ihre Seiten brechen an anderen Stellen. Jede Ausgabe wurde für sich eingepasst: Der arabische Kasten fließt an den Fuß seiner Seite (`placement="bottom"`), und die Schlusssätze laufen neben dem letzten Foto.
+- Die Zeilen einer arabischen Ausgabe sind höher, ihre Seiten brechen an anderen Stellen. Jede Ausgabe wurde für sich eingepasst: Die arabische Abweichung lässt den Kasten an den Fuß seiner Seite fließen (`placement: 'bottom'`), während `htmlViewer.overrides` ihn für die fortlaufende Bildschirmansicht im Textfluss hält (`placement: 'here'`), und die Schlusssätze laufen neben dem letzten Foto.

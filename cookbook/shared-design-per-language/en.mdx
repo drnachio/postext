@@ -54,4 +54,4 @@ The table's data is content, so it changes with the edition: Arabic-Indic digits
 ## Pitfalls
 
 - Arabic letters join, so a label tracked in the general settings must lose its `letterSpacing` in the Arabic override, or the engine raises a `joiningScriptLetterSpacing` warning. `textTransform: 'none'` goes with it: Arabic has no capitals.
-- The lines of an Arabic edition are deeper, so its pages break in other places. Each edition here was fitted on its own: the Arabic box floats to the foot of its page (`placement="bottom"`) and its closing sentences run beside the last photograph.
+- The lines of an Arabic edition are deeper, so its pages break in other places. Each edition here was fitted on its own: the Arabic override floats its box to the foot of its page (`placement: 'bottom'`) while `htmlViewer.overrides` keeps it inline (`placement: 'here'`) for continuous screen flow, and its closing sentences run beside the last photograph.
