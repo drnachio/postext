@@ -425,8 +425,8 @@ export function renderPageDetailed(
   // Japanese document's, whose glyph forms (a pan-CJK face's `locl`) and
   // vertical forms the browser picks by language (#428).
   const pageAttrs = (options.dir === 'rtl' ? ' dir="rtl"' : '')
-    + (options.lang !== undefined ? ` lang="${options.lang}"` : '')
-    + (page.pageLabel !== undefined ? ` data-page-label="${esc(page.pageLabel)}"` : '')
+    + (options.lang !== undefined ? ` lang="${options.lang}"` : '');
+  const pageIdentityAttrs = (page.pageLabel !== undefined ? ` data-page-label="${esc(page.pageLabel)}"` : '')
     + (page.id ? ` data-page-id="${esc(page.id)}"` : '');
   const outerHtml =
     `<div class="pt-page" id="${pageElementId((options.pageIndexOffset ?? 0) + page.index)}" data-page="${page.index}"${pageAttrs} style="` +
@@ -437,7 +437,7 @@ export function renderPageDetailed(
     `overflow:hidden;` +
     bgDecl +
     clipDecl +
-    `">${innerHtml}</div>`;
+    `"${pageIdentityAttrs}>${innerHtml}</div>`;
   return { outerHtml, innerHtml, blocks, decorationHtml, ...(comicHtml ? { comicHtml } : {}) };
 }
 

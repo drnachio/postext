@@ -764,6 +764,6 @@ markdown: { compat: 'none' },
 ```
 
 Konfigurationen, die unter `configVersion` 22 oder älter gespeichert wurden, erhalten beim Lesen `markdown: { compat: 'none' }` (`pinLegacyMarkdown`), es sei denn, ihre Kapitel enthalten nachweislich keines dieser Konstrukte; so ändert kein gespeichertes Buch seine Seiten (siehe [Pakete, die postext 1.4 oder früher geschrieben hat](/de/docs/configuration-bundles#pakete-die-postext-14-oder-früher-geschrieben-hat)). Konfigurationen, die unter `configVersion` 26 oder älter gespeichert wurden, erhalten auf dieselbe Weise `markdown: { mathml: false }` (`pinLegacyMathML`), wenn ein Kapitel `<math` enthalten kann oder die Kapitel nicht übergeben werden. Eine gespeicherte Konfiguration behält `markdown` nur, wenn `compat` den Wert `'none'` oder `mathml` den Wert `false` hat. Die Kommandozeile setzt ihn für einen Lauf mit `--markdown gfm|none` (siehe [Kommandozeile](/de/docs/command-line#optionen-für-jedes-buch)).
-## Wortabstand und vorgegebene Zeilenumbrüche
+### Wortabstand und vorgegebene Zeilenumbrüche
 
 Seit postext 1.140 steuern `wordSpacing`, `minWordSpacing` und `maxWordSpacing` den Wortabstand in Fließtext, Absatz-, Zeichen-, Überschriften- und Kastenstilen, während `{breaks="..."}` (mit `lineBreakHash` / `stampGivenBreakHashes`) exakte Zeilenumbrüche samt Silbentrennstrich bei sauber kopierbarem PDF (`/ActualText`) und HTML bewahrt.

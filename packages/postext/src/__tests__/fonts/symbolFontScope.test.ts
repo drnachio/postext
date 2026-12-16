@@ -127,7 +127,7 @@ describe('every family quoted in HTML', () => {
 
 describe('the warnings and the symbol font', () => {
   it('advises no family for what the symbol font draws, and names what nothing draws', () => {
-    registerFontCoverage('Texto', 400, 'normal', [[0x20, 0x7e], [0xa0, 0x24f]]);
+    registerFontCoverage('Texto', 400, 'normal', [[0x20, 0x7e], [0xa0, 0x24f], [0x2022, 0x2022]]);
     registerFontCoverage('Simbolos', 400, 'normal', [[0x20, 0x7e], [0x222a, 0x222a]]);
     const doc = build({ ...base, symbolFont: 'Simbolos' });
     const g = glyphFallbacks(doc, { symbolFont: 'Simbolos' });
@@ -139,7 +139,7 @@ describe('the warnings and the symbol font', () => {
   });
 
   it('finds the symbol font in its regular face for bold text, and names each block', () => {
-    registerFontCoverage('Texto', 400, 'normal', [[0x20, 0x7e], [0xa0, 0x24f]]);
+    registerFontCoverage('Texto', 400, 'normal', [[0x20, 0x7e], [0xa0, 0x24f], [0x2022, 0x2022]]);
     registerFontCoverage('Texto', 700, 'normal', [[0x20, 0x7e], [0xa0, 0x24f]]);
     registerFontCoverage('Simbolos', 400, 'normal', [[0x20, 0x7e], [0x2135, 0x2135], [0x222a, 0x222a]]);
     const md = 'Uno **A ∪ B**.\n\nDos ℵ.';

@@ -778,6 +778,6 @@ markdown: { compat: 'none' },
 ```
 
 Les configuracions desades amb `configVersion` 22 o anterior es fixen a `markdown: { compat: 'none' }` quan es llegeixen (`pinLegacyMarkdown`), llevat que se sàpiga que els seus capítols no contenen cap d'aquestes construccions, de manera que cap llibre desat no canvia les pàgines (vegeu [Paquets escrits per postext 1.4 o anterior](/ca/docs/configuration-bundles#paquets-escrits-per-postext-14-o-anterior)). Les configuracions desades amb `configVersion` 26 o anterior es fixen de la mateixa manera a `markdown: { mathml: false }` (`pinLegacyMathML`) quan algun capítol pot contenir `<math`, o quan no es passen els capítols. Una configuració desada només conserva `markdown` quan `compat` val `'none'` o `mathml` val `false`. La línia d'ordres el fixa durant una execució amb `--markdown gfm|none` (vegeu [Línia d'ordres](/ca/docs/command-line#opcions-per-a-qualsevol-llibre)).
-## Espaiat entre paraules i salts de línia donats
+### Espaiat entre paraules i salts de línia donats
 
 Des de postext 1.140, `wordSpacing`, `minWordSpacing` i `maxWordSpacing` permeten ajustar l’espai entre paraules en cos, estils, encapçalaments, recuadres i caràcters, i `{breaks="..."}` (amb `lineBreakHash` / `stampGivenBreakHashes`) conserva els talls de línia exactes d’un paràgraf preservant el text copiable en PDF (`/ActualText`) i HTML.

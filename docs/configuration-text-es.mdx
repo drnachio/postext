@@ -778,7 +778,7 @@ markdown: { compat: 'none' },
 ```
 
 Las configuraciones guardadas con `configVersion` 22 o anterior se fijan en `markdown: { compat: 'none' }` al leerse (`pinLegacyMarkdown`), salvo que se sepa que sus capítulos no contienen ninguna de estas construcciones, de modo que ningún libro guardado cambia sus páginas (véase [Paquetes escritos por postext 1.4 o anterior](/es/docs/configuration-bundles#paquetes-escritos-por-postext-14-o-anterior)). Las configuraciones guardadas con `configVersion` 26 o anterior se fijan del mismo modo en `markdown: { mathml: false }` (`pinLegacyMathML`) si algún capítulo puede contener `<math`, o si no se pasan los capítulos. Una configuración guardada solo conserva `markdown` cuando `compat` vale `'none'` o `mathml` vale `false`. La línea de comandos lo fija durante una ejecución con `--markdown gfm|none` (véase [Línea de comandos](/es/docs/command-line#opciones-para-cualquier-libro)).
-## Espaciado entre palabras y saltos de línea dados
+### Espaciado entre palabras y saltos de línea dados
 
 Desde postext 1.140, dispones de dos controles de precisión tipográfica en Canvas, HTML, EPUB y PDF:
 
