@@ -53,8 +53,8 @@
     "justification-lab"
   ],
   "engine": {
-    "postext": "1.99.1",
-    "postextPdf": "1.99.1"
+    "postext": "1.139.1",
+    "postextPdf": "1.139.1"
   },
   "kit": [
     "core",
@@ -76,6 +76,28 @@
     ],
     "card": "spread",
     "pages": "all"
+  },
+  "downloads": {
+    "pdf": true
+  },
+  "folio": {
+    "paper": {
+      "type": "bookWove",
+      "grammage": 70,
+      "shade": "#fbf8f1"
+    },
+    "binding": {
+      "type": "paperback",
+      "cover": "case",
+      "coverMaterial": "paper",
+      "coverColor": "#2f4f6b"
+    },
+    "surface": {
+      "type": "oak"
+    },
+    "lighting": {
+      "environment": "daylight"
+    }
   },
   "credits": {
     "authors": [
@@ -120,5 +142,5 @@
     "content": "MIT"
   },
   "created": "2026-11-29",
-  "updated": "2026-11-29"
+  "updated": "2026-12-16"
 }

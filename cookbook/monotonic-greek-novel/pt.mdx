@@ -15,7 +15,7 @@ O primeiro capítulo de *Η τιμή και το χρήμα* (*A honra e o dinhe
 
 ### 1 · Declare a língua: el
 
-O código é [a resposta curta](#a-resposta-curta) acima. `locale: 'el'` usa os padrões do grego monotônico ([hifenização](/pt/docs/configuration-language)). Eles mantêm inteiros os dígrafos μπ, ντ, γκ, τσ, τζ e os ditongos e dividem entre duas consoantes como uma gramática escolar grega: a página 3 divide εση-κώθηκε e μεσο-φόρι. `leftMin` e `rightMin` em 2 impedem uma letra sozinha de um lado da divisão, e `hyphenateAcrossColumns: false` evita que uma página termine em palavra dividida. As palavras gregas são longas; espaços de 0,8 a 1,6 vez o da fonte, e depois até 12 ‰ de tracking, igualam as linhas.
+O código é [a resposta curta](#a-resposta-curta) acima. `locale: 'el'` usa os padrões do grego monotônico ([hifenização](/pt/docs/configuration-language)). Eles mantêm inteiros os dígrafos μπ, ντ, γκ, τσ, τζ e os ditongos e dividem entre duas consoantes como uma gramática escolar grega: a página 3 divide εκοιμού-νταν (mantendo ντ inteiro) e στερ-νά. `leftMin` e `rightMin` em 2 impedem uma letra sozinha de um lado da divisão, `lastWord: 'avoid'` evita dividir a última palavra do parágrafo e `hyphenateAcrossColumns: false` evita que uma página termine em palavra dividida. As palavras gregas são longas; espaços de 0,7 a 1,6 vez o da fonte, e depois até 12 ‰ de tracking, igualam as linhas.
 
 ### 2 · Cabeços em versais
 
@@ -33,4 +33,4 @@ O título `# Αʹ {style="chapter"}` é o próprio numeral: uma maiúscula e a k
 
 - Uma maiúscula que abre palavra no texto corrido mantém o tonos, à esquerda (Ό,τι, Ή κάνεις). Só um `textTransform: 'uppercase'` tira os acentos; o Markdown deve trazê-los sempre.
 - A GFS Didot não tem o florão ❦ nem itálico. Um ornamento ou uma *ênfase* nessa fonte cai em outra fonte ou num redondo inclinado; esta receita usa a Didot só para o título e o numeral.
-- Falas curtas de diálogo numa mancha de 96 mm dão pouca margem à justificação. A captura conta 3 de 97 linhas acima de 1,6 vez o espaço normal, a pior na página 4; uma mancha mais larga ou um corpo menor diminuem a conta.
+- Falas curtas de diálogo numa mancha estreita dão pouca margem a Knuth–Plass. Dar à página uma mancha de 98 mm com `minWordSpacing: 0.7` e até 12 ‰ de tracking mantém todas as linhas dentro do teto de 1,6 vez o espaço normal; uma mancha mais estreita ou um corpo maior logo empurram linhas de diálogo além desse limite.

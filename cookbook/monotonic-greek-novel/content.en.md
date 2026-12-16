@@ -13,5 +13,5 @@ Konstantinos Theotokis (1872–1923), of Corfu, published *Η τιμή και τ
 :::
 
 :::paragraphs{style="colophon"}
-Set in Literata and GFS Didot (SIL OFL) · Text: K. Theotokis, public domain, from el.wikisource
+Set in Literata and GFS Didot (SIL OFL) · Text: Konstantinos Theotokis (1914), public domain, via el.wikisource
 :::

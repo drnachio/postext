@@ -15,7 +15,7 @@ El primer capítol d’*Η τιμή και το χρήμα* (*L’honor i els di
 
 ### 1 · Declara la llengua: el
 
-El codi és [la resposta curta](#la-resposta-curta) de dalt. `locale: 'el'` pren els patrons del grec monotònic ([partició](/ca/docs/configuration-language)). Mantenen sencers els dígrafs μπ, ντ, γκ, τσ, τζ i els diftongs, i parteixen entre dues consonants com una gramàtica escolar grega: la pàgina 3 talla εση-κώθηκε i μεσο-φόρι. `leftMin` i `rightMin` a 2 impedeixen deixar una sola lletra a un costat del tall, i `hyphenateAcrossColumns: false` evita que una pàgina acabi en mot partit. Els mots grecs són llargs; espais de 0,8 a 1,6 vegades el de la lletra, i després fins a 12 ‰ de tracking, igualen les línies.
+El codi és [la resposta curta](#la-resposta-curta) de dalt. `locale: 'el'` pren els patrons del grec monotònic ([partició](/ca/docs/configuration-language)). Mantenen sencers els dígrafs μπ, ντ, γκ, τσ, τζ i els diftongs, i parteixen entre dues consonants com una gramàtica escolar grega: la pàgina 3 talla εκοιμού-νταν (mantenint sencer ντ) i στερ-νά. `leftMin` i `rightMin` a 2 impedeixen deixar una sola lletra a un costat del tall, `lastWord: 'avoid'` evita partir l’últim mot del paràgraf i `hyphenateAcrossColumns: false` impedeix que una pàgina acabi en mot partit. Els mots grecs són llargs; espais de 0,7 a 1,6 vegades el de la lletra, i després fins a 12 ‰ de tracking, igualen les línies.
 
 ### 2 · Titolets en versals
 
@@ -33,4 +33,4 @@ L’encapçalament `# Αʹ {style="chapter"}` és el numeral mateix: una majúsc
 
 - Una majúscula que obre mot al text seguit conserva el tonos, a la seva esquerra (Ό,τι, Ή κάνεις). Només un `textTransform: 'uppercase'` treu els accents; el Markdown els ha de dur sempre.
 - GFS Didot no té el floró ❦ ni cursiva. Un ornament o un *èmfasi* en aquesta lletra cau en una altra font o en una rodona inclinada; aquesta recepta fa servir la Didot només per al títol i el numeral.
-- Les rèpliques curtes de diàleg en una caixa de 96 mm deixen poc marge a la justificació. La captura compta 3 de 97 línies per sobre d’1,6 vegades l’espai normal, la pitjor a la pàgina 4; una caixa més ampla o un cos més petit en redueixen el compte.
+- Les rèpliques curtes de diàleg en una caixa estreta deixen poc marge a Knuth–Plass. Donar a la pàgina una caixa de 98 mm amb `minWordSpacing: 0.7` i fins a 12 ‰ de tracking manté totes les línies dins el límit d’1,6 vegades l’espai normal; una caixa més estreta o un cos més gran empenyen de seguida les línies de diàleg per sobre.

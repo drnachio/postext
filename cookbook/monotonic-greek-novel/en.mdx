@@ -16,7 +16,7 @@ The first chapter of Konstantinos Theotokis's *Η τιμή και το χρήμ�
 
 ### 1 · Name the language: el
 
-The code is [the short answer](#the-short-answer) above. `locale: 'el'` takes the monotonic Greek patterns ([hyphenation](/en/docs/configuration-language)). They keep the digraphs μπ, ντ, γκ, τσ, τζ and the diphthongs whole and divide between two consonants as a Greek school grammar does: the vdt of page 3 shows εση-κώθηκε and μεσο-φόρι. `leftMin` and `rightMin` of 2 forbid a single letter on either side of a break, and `hyphenateAcrossColumns: false` keeps a page from ending on a divided word. Greek words run long; spaces from 0.8 to 1.6 times the face's own, then up to 12 ‰ of tracking, keep the lines even.
+The code is [the short answer](#the-short-answer) above. `locale: 'el'` takes the monotonic Greek patterns ([hyphenation](/en/docs/configuration-language)). They keep the digraphs μπ, ντ, γκ, τσ, τζ and the diphthongs whole and divide between two consonants as a Greek school grammar does: page 3 divides εκοιμού-νταν (keeping ντ together) and στερ-νά. `leftMin` and `rightMin` of 2 forbid a single letter on either side of a break, `lastWord: 'avoid'` keeps a paragraph's last word whole, and `hyphenateAcrossColumns: false` keeps a page from ending on a divided word. Greek words run long; spaces from 0.7 to 1.6 times the face's own, then up to 12 ‰ of tracking, keep the lines even.
 
 ### 2 · Running heads in capitals
 
@@ -34,4 +34,4 @@ The heading `# Αʹ {style="chapter"}` is the numeral itself: a capital and the 
 
 - A capital that opens a word in running text keeps its tonos, set to its left (Ό,τι, Ή κάνεις). Only a `textTransform: 'uppercase'` setting removes accents; the Markdown should always carry them.
 - GFS Didot has no fleuron ❦ and no italic. An ornament or an *emphasis* in that face falls back to another font or a slanted Roman; this recipe uses Didot only for the title and the numeral.
-- Short lines of dialogue in a 96 mm measure leave the breaker few choices. The capture counts 3 of 97 lines past 1.6 times the normal space, the worst on page 4; a wider measure or a smaller size lowers the count.
+- Short lines of dialogue in a narrow novel measure leave Knuth–Plass few choices. Giving the page a 98 mm measure with `minWordSpacing: 0.7` and up to 12 ‰ of tracking brings every line within the 1.6× word-spacing ceiling; a narrower measure or a larger body size quickly pushes dialogue lines past it.
