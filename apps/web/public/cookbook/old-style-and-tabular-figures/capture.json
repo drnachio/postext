@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "old-style-and-tabular-figures",
-  "sourceHash": "4de523f9fdaba3ecf5cc148c845bae24fed6eaf7caf980b220884a9884b79ee1",
+  "sourceHash": "df3f5a8c37eedad3bf3604756290e5d3ea2ba25a5d6c37252ab72a472ce5b489",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.138.3",
+    "postextPdf": "1.138.3",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:01.094Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-16T05:46:15.019Z",
   "variants": {
     "en": {
-      "hash8": "3b2c100d",
+      "hash8": "a40b482d",
       "vdtHash": "155710e5ad4b2d49b5d2c77a34be5ddf42d1dd91",
       "timings": {
-        "importMs": 1143,
-        "fontsMs": 78,
-        "buildMs": 67,
-        "totalMs": 2652,
+        "importMs": 637,
+        "fontsMs": 48,
+        "buildMs": 62,
+        "totalMs": 1469,
         "builds": 1
       },
       "specimen": {
@@ -41,7 +41,7 @@
           "Alegreya@tnum"
         ],
         "pages": 6,
-        "ownLines": 160
+        "ownLines": 169
       },
       "pages": [
         {
@@ -148,7 +148,7 @@
       },
       "sandbox": {
         "file": "old-style-and-tabular-figures.postext",
-        "bytes": 307963,
+        "bytes": 307530,
         "folio": "5863e0d0",
         "chapters": [
           {
@@ -241,6 +241,12 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -301,6 +307,7 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -308,7 +315,7 @@
           "resourceTypes",
           "tableStyle"
         ],
-        "configLeaves": 254,
+        "configLeaves": 260,
         "designElements": 9,
         "directives": [
           ":::paragraphs",
@@ -375,7 +382,8 @@
           "pdf-export",
           "pdf-fonts",
           "resource-types",
-          "resources"
+          "resources",
+          "screen-overrides"
         ],
         "suggestedLevel": 3
       },
@@ -397,16 +405,6 @@
             "detail": "the hero is 15.8 % colour, pictures or display type (aim for 25 %+)"
           },
           {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -420,13 +418,13 @@
       }
     },
     "es": {
-      "hash8": "0d896b5f",
-      "vdtHash": "25523a7085cfa8ca92d38dc6f80efe4ddf5abcaa",
+      "hash8": "289b57bb",
+      "vdtHash": "1ab12bc776ed8f644e05c77aad4564a2986dc242",
       "timings": {
-        "importMs": 771,
-        "fontsMs": 369,
-        "buildMs": 74,
-        "totalMs": 2139,
+        "importMs": 642,
+        "fontsMs": 46,
+        "buildMs": 67,
+        "totalMs": 1472,
         "builds": 1
       },
       "specimen": {
@@ -450,7 +448,7 @@
           "Alegreya@tnum"
         ],
         "pages": 6,
-        "ownLines": 160
+        "ownLines": 169
       },
       "pages": [
         {
@@ -472,7 +470,7 @@
           "h": 1543,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 88422,
+          "bytes": 88344,
           "alt": "Página 2."
         },
         {
@@ -494,7 +492,7 @@
           "h": 1543,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 86966,
+          "bytes": 86758,
           "alt": "Página 4: La comida, del 4 de julio al 1 de marzo."
         },
         {
@@ -505,7 +503,7 @@
           "h": 1543,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 90842,
+          "bytes": 90940,
           "alt": "Página 5: La cuenta entera."
         },
         {
@@ -516,7 +514,7 @@
           "h": 1543,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 84922,
+          "bytes": 83802,
           "alt": "Página 6."
         }
       ],
@@ -552,18 +550,18 @@
       },
       "pdf": {
         "file": "old-style-and-tabular-figures.pdf",
-        "bytes": 376814,
+        "bytes": 377099,
         "pages": 6
       },
       "sandbox": {
         "file": "old-style-and-tabular-figures.postext",
-        "bytes": 307945,
+        "bytes": 307330,
         "folio": "5863e0d0",
         "chapters": [
           {
             "pages": 6,
-            "hash": "5dc273e374dc12c1",
-            "lines": "57e71b6d55ebf87f"
+            "hash": "4c9f9a847dbfd380",
+            "lines": "609c14538f0313ff"
           }
         ]
       },
@@ -650,6 +648,12 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -710,6 +714,7 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -717,7 +722,7 @@
           "resourceTypes",
           "tableStyle"
         ],
-        "configLeaves": 254,
+        "configLeaves": 260,
         "designElements": 9,
         "directives": [
           ":::paragraphs",
@@ -784,7 +789,8 @@
           "pdf-export",
           "pdf-fonts",
           "resource-types",
-          "resources"
+          "resources",
+          "screen-overrides"
         ],
         "suggestedLevel": 3
       },
@@ -804,16 +810,6 @@
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 15.4 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 156.0.8078.76: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
