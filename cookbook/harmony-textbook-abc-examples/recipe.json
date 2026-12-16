@@ -26,6 +26,7 @@
       "page-role-filters",
       "callout-styles",
       "paragraph-styles",
+      "table-style",
       "color-palette",
       "widows-orphans-runts",
       "pdf-export"
@@ -36,8 +37,8 @@
   ],
   "gotchas": [],
   "engine": {
-    "postext": "1.66.0",
-    "postextPdf": "1.66.0"
+    "postext": "1.138.3",
+    "postextPdf": "1.138.3"
   },
   "kit": [
     "core",
@@ -60,9 +61,9 @@
     "focus": {
       "page": 3,
       "x": 0,
-      "y": 0.66,
+      "y": 0.39,
       "w": 1,
-      "h": 0.34
+      "h": 0.54
     },
     "pages": "all",
     "expect": {
@@ -119,7 +120,7 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-10-22",
-  "updated": "2026-11-01",
+  "updated": "2026-12-16",
   "related": [
     "textbook-box-family",
     "textbook-margin-column"

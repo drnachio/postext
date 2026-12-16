@@ -4,7 +4,7 @@ title: "Harmony at the Keyboard"
 
 # Cadences {kicker="Chapter 5"}
 
-A phrase of music ends the way a sentence does: with a pause that tells the listener how much has been said. Harmony marks that pause with a cadence, a short chord progression at the end of a phrase. Some cadences close the thought, others leave it open and ask for the next phrase. Hearing the difference is the first step towards writing phrases that end where you mean them to end.
+A phrase of music ends the way a sentence does: with a pause that tells the listener how much has been said. Harmony marks that pause with a cadence, a short chord progression at the end of a phrase. Some cadences close the thought; others leave it open and ask for the next phrase. Hearing the difference is the first step towards writing phrases that end where you mean them to end.
 
 This chapter works in G major, in three upper voices in close position. The bass is not written: it takes the root of each chord, as the Roman numeral under the staff says, upper case for a major chord and lower case for a minor one. Play every example at the keyboard, the right hand on the staff and the left hand on the bass note, and sing the top voice before you read on.
 
@@ -25,7 +25,7 @@ K:G
 w: I IV V I
 ```
 
-The approach to the dominant matters as much as the cadence. Here IV prepares V: the upper voices hold G, then step down, and nothing jumps. A phrase that reaches V by leap sounds hurried, as if it had skipped a word.
+The approach to the dominant matters as much as the cadence itself. Here IV prepares V: the soprano holds G across I–IV, then all three upper voices move down in contrary motion to the rising bass, with no awkward leaps. A phrase that lunges into V sounds hurried, as if it had skipped a word.
 
 ## The imperfect authentic cadence
 
@@ -55,7 +55,7 @@ w: I IV V
 
 ## The plagal cadence
 
-IV–I closes without the leading tone. It is the cadence of the *Amen* sung after a hymn, and it usually follows an authentic cadence that has already ended the phrase: the plagal one adds a coda, not a conclusion.
+IV–I closes without the leading tone. It is the cadence of the *Amen* sung after a hymn, and it usually follows an authentic cadence that has already ended the phrase: the plagal cadence adds a gentle coda rather than a firm conclusion.
 
 ```abc {alt="Plagal cadence in G major: I, IV, I"}
 X:4
@@ -68,9 +68,9 @@ w: I IV I
 
 ## The deceptive cadence
 
-When V moves to vi instead of I, the listener gets a chord that shares two notes with the tonic but is not the tonic. The leading tone still rises to G, so the voice leading keeps its promise while the harmony breaks it. The other two upper voices step down, and the chord doubles its third, G, which keeps the bass and the inner voices out of parallel octaves. The phrase has to go on, and it usually ends with an authentic cadence a few bars later. In a minor key the same move goes from V to VI, the major chord on the sixth degree.
+When V moves to vi instead of I, the listener gets a chord that shares two notes with the tonic but is not the tonic. The leading tone still rises to G, so the voice leading keeps its promise while the harmony breaks it. The other two upper voices move down in contrary motion to the rising bass, doubling the third of vi (G) to avoid parallel fifths and octaves. The phrase has to go on, and it usually ends with an authentic cadence a few bars later. In a minor key the same move goes from V to VI, the major chord on the sixth degree.
 
-```abc {alt="Deceptive cadence in G major: V to VI, the leading tone rising to G"}
+```abc {alt="Deceptive cadence in G major: V to vi, the leading tone rising to G"}
 X:5
 M:4/4
 L:1/2
@@ -94,7 +94,17 @@ A | "i"c2 d e>fe | "VII"d2 B G>AB | "i"c2 A A>^GA | "V"B2 ^G E2 A |
 "III"g3 g>fe | "VII"d2 B G>AB | "i"c>BA "V"^G>^FG | "i"A3 A2 |]
 ```
 
-The four phrases follow the plan of most folk songs: open, closed, open, closed. Notice where the leading tone appears. In the half cadences G-sharp sits inside the dominant chord and goes nowhere; in the authentic cadences it is the note before the last, and it resolves.
+The four phrases follow the plan of most folk songs: open, closed, open, closed. Notice where the leading tone appears. In the half cadences G-sharp drops to E inside the dominant chord rather than resolving; in the authentic cadences it is the note before the last, and it rises cleanly to A.
+
+## Summary of cadences
+
+| Cadence | Chords | Soprano | Effect |
+| --- | --- | --- | --- |
+| Perfect authentic | **V–I** (root pos.) | Tonic | Complete close |
+| Imperfect authentic | **V–I** | 3rd or 5th | Softened close |
+| Half | **I**, **ii** or **IV–V** | Any tone | Open pause |
+| Plagal | **IV–I** | Tonic or 3rd | Gentle coda |
+| Deceptive | **V–vi** (min. **V–VI**) | Tonic | Deferred close |
 
 ## Exercises
 
