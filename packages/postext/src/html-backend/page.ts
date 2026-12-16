@@ -382,7 +382,10 @@ export function renderPageDetailed(
   // that mounts them apart from the document's root (#379); so do a
   // Japanese document's, whose glyph forms (a pan-CJK face's `locl`) and
   // vertical forms the browser picks by language (#428).
-  const pageAttrs = (options.dir === 'rtl' ? ' dir="rtl"' : '') + (options.lang !== undefined ? ` lang="${options.lang}"` : '');
+  const pageAttrs = (options.dir === 'rtl' ? ' dir="rtl"' : '')
+    + (options.lang !== undefined ? ` lang="${options.lang}"` : '')
+    + (page.pageLabel !== undefined ? ` data-page-label="${esc(page.pageLabel)}"` : '')
+    + (page.id ? ` data-page-id="${esc(page.id)}"` : '');
   const outerHtml =
     `<div class="pt-page" id="${pageElementId((options.pageIndexOffset ?? 0) + page.index)}" data-page="${page.index}"${pageAttrs} style="` +
     `position:relative;` +

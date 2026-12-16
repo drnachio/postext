@@ -335,8 +335,11 @@ class DocWalker {
         this.newFile('chapter');
       }
       if (!this.file) this.newFile('chapter');
-      this.book.pages.set(bookIndex, { loc: { file: this.file!, id: '' }, label: page.pageLabel || String(page.pageNumberValue) });
-      this.pendingPages.push(bookIndex);
+      const refLabel = page.explicitPageLabel ? page.pageLabel : (page.pageLabel || String(page.pageNumberValue));
+      if (refLabel !== '') {
+        this.book.pages.set(bookIndex, { loc: { file: this.file!, id: '' }, label: refLabel });
+        this.pendingPages.push(bookIndex);
+      }
       for (const col of page.columns) {
         for (const block of col.blocks) this.place(block, this.root);
       }

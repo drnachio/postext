@@ -115,8 +115,12 @@ export function folioMissingWarnings(pages: readonly VDTPage[], records: readonl
       // Most of the other pages that meant to draw it did.
       if (drawers.length * 2 <= meaning.length - 1) continue;
       for (const r of missing) {
+        // An explicitly unlabelled page (`::::page{label=""}`, #2287) omits
+        // its folio on purpose; do not flag a missing `{pageNumber}` on it.
+        const page = pages.find((p) => p.index === r.pageIndex);
+        if (el.folio && page?.explicitPageLabel && page.pageLabel === '') continue;
         // Pointed at the page fence.
-        const fence = pages.find((p) => p.index === r.pageIndex)?.composed;
+        const fence = page?.composed;
         out.push({
           ...(fence ? { sourceStart: fence.sourceStart, sourceEnd: fence.sourceEnd } : {}),
           kind: 'folioMissing',

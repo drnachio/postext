@@ -11,6 +11,7 @@ import { pageLayoutOf } from '../../../blocks/placement.js';
 import { paperByBlock, stampPagePaper } from '../../../pages/paper.js';
 import { stampDieCuts } from '../../../pages/dieCuts.js';
 import { buildPageLabels } from '../../../../numerals/numbering.js';
+import { stampComposedPageIdentity } from '../../../../composed/pageIdentity.js';
 import { fillPageMarks, stampCarriedSource, carriedByDoc } from '../../pageMarks.js';
 import { buildLineNumbers } from '../../../text/lineNumbers.js';
 import { buildHeadersAndFooters } from '../../../pages/headerFooter.js';
@@ -219,6 +220,9 @@ export function createPassFinish(deps: PassFinishDeps) {
     page.pageLabel = info.label;
     page.pageNumberFormat = info.format;
   }
+  // Composed-page identity (`::::page{id="…" label="…"}`, #2287): applied
+  // before continuation marks, running heads, TOC and cross-references.
+  stampComposedPageIdentity(doc.pages);
   // Continuation marks with a page number (#917): the page the rest goes
   // on on, or comes from, now that pages are numbered.
   fillPageMarks(doc.pages);

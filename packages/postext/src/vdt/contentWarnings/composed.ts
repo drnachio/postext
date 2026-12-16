@@ -114,6 +114,27 @@ export type ComposedPageWarning =
     overflowMm: number;
     configPath: string;
   }
+  /** Two composed pages declare the same stable `id` (#2287). */
+  | {
+    kind: 'duplicatePageId';
+    id: string;
+    firstPageIndex: number;
+  }
+  /** Two pages print the same non-empty `pageLabel` when an explicit
+   *  `::::page{label="…"}` is used (#2287). */
+  | {
+    kind: 'duplicatePageLabel';
+    label: string;
+    firstPageIndex: number;
+  }
+  /** An explicit `::::page{label="…"}` breaks monotonic +1 progression in
+   *  its numbering kind (#2287). */
+  | {
+    kind: 'pageLabelOutOfSequence';
+    label: string;
+    previousLabel: string;
+    expectedLabel: string;
+  }
   /** A frame's `overflow.continueIn: 'page:<id>'` (#917) names no page
    *  fence `::::page{id=…}` after the fence the story is on (`target`, its
    *  `{attr.x}` read; `before`: the fence is there, but before or at this

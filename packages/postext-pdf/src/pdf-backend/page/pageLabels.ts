@@ -8,7 +8,7 @@ import {
   type PDFDocument,
 } from 'pdf-lib';
 import type { PageLabelRun, VDTDocument } from 'postext';
-import { collectPageLabelRuns } from 'postext';
+import { collectPageLabelRuns, formatNumeral } from 'postext';
 
 /**
  * postext `NumeralStyle` → PDF `/S` style code. PDF 1.7 §12.4.2 supports
@@ -48,18 +48,26 @@ export function addPageLabels(pdfDoc: PDFDocument, input: VDTDocument | VDTDocum
   const ctx = pdfDoc.context;
   const nums = PDFArray.withContext(ctx);
   const runs: PageLabelRun[] = collectPageLabelRuns(
-    pages.map((p) => ({
-      value: p.pageNumberValue,
-      label: p.pageLabel,
-      format: p.pageNumberFormat,
-    })),
+    pages.map((p) => {
+      const custom = p.explicitPageLabel === true && (
+        p.pageLabel === ''
+        || !STYLE_CODE[p.pageNumberFormat]
+        || formatNumeral(p.pageNumberValue, p.pageNumberFormat) !== p.pageLabel
+      );
+      return {
+        value: p.pageNumberValue,
+        label: p.pageLabel,
+        format: p.pageNumberFormat,
+        ...(custom ? { custom: true } : {}),
+      };
+    }),
   );
 
   for (const run of runs) {
     const code = STYLE_CODE[run.format] ?? null;
     const isAlpha = run.format === 'upper-alpha' || run.format === 'lower-alpha';
 
-    if (!code || (isAlpha && run.maxValue > 26)) {
+    if (run.custom || !code || (isAlpha && run.maxValue > 26)) {
       for (let i = run.startPageIndex; i <= run.endPageIndex; i++) {
         const page = pages[i]!;
         const dict = PDFDict.withContext(ctx);

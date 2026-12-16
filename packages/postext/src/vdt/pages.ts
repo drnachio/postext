@@ -102,8 +102,12 @@ export interface VDTPage {
    *  numbering config applies. */
   pageNumberValue: number;
   /** Rendered label for `pageNumberValue` using `pageNumberFormat`
-   *  (e.g. `'iv'`, `'1'`, `'A'`). */
+   *  (e.g. `'iv'`, `'1'`, `'A'`), or the composed page's explicit `label` (#2287). */
   pageLabel: string;
+  /** Stable logical identifier for this page (`::::page{id="…"}`, #2287). */
+  id?: string;
+  /** `true` when `pageLabel` was explicitly given by `::::page{label="…"}` (#2287). */
+  explicitPageLabel?: true;
   /** Format active at this page. */
   pageNumberFormat: NumeralStyle;
   /** Marks pages inserted purely to satisfy a parity constraint

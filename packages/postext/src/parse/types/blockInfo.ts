@@ -152,6 +152,10 @@ export interface ComposedPageFence {
   template: string;
   /** The `spread` flag (any value but `false`). */
   spread: boolean;
+  /** Explicit stable page identifier (`id="…"` or `#…`, #2287); absent when unset. */
+  id?: string;
+  /** Explicit printed page label (`label="…"`, #2287; may be `""` for unlabelled); absent when unset. */
+  label?: string;
   /** Every attribute of the fence as written (`template`, `spread`, `id`
    *  and the page's own, read by the template as `{attr.x}`). */
   attrs: DirectiveAttrs;

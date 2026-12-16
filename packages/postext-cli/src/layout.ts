@@ -249,6 +249,9 @@ function reportDocWarnings(doc: VDTDocument, chapter: BookChapter, reporter: Rep
       // A decoration text a frame's content meets (#2276): the frame, the
       // element (its pointer), the words of each and the area.
       ...(w.kind === 'frameCovered' || w.kind === 'frameOutsideArea' || w.kind === 'decorationOverlap' ? { data: overlapData(w) } : {}),
+      ...(w.kind === 'duplicatePageId' ? { data: { id: w.id, firstPageIndex: w.firstPageIndex } } : {}),
+      ...(w.kind === 'duplicatePageLabel' ? { data: { label: w.label, firstPageIndex: w.firstPageIndex } } : {}),
+      ...(w.kind === 'pageLabelOutOfSequence' ? { data: { label: w.label, previousLabel: w.previousLabel, expectedLabel: w.expectedLabel } } : {}),
       // A figure's label and its anchor (#860): where, in which locale.
       ...(w.kind === 'labelAnchorUnknown' || w.kind === 'anchorUnlabelled'
         ? { data: { resourceId: w.resourceId, anchor: w.anchor, ...(w.kind === 'labelAnchorUnknown' ? { known: w.known, ...(w.connector !== undefined ? { connector: w.connector, frame: w.frame } : {}) } : { style: w.style }), ...(w.locale ? { locale: w.locale } : {}) } }

@@ -5,6 +5,7 @@ import type { PostextContent, PostextConfig, LayoutContinuation, OutlineEntry } 
 import { parseMarkdownMemo, type ContentBlock } from '../../parse/index.js';
 import type { VDTDocument, VDTBlock, ContentWarning, ResolvedConfig } from '../../vdt.js';
 import { figureLabelWarnings } from '../../composed/labels.js';
+import { pageIdentityWarnings } from '../../composed/pageIdentity.js';
 import { extractFrontmatter } from '../../parse/frontmatter.js';
 import { buildConfigWarnings } from './configWarnings.js';
 import type { MeasurementCache } from '../../measure/index.js';
@@ -313,8 +314,9 @@ function* buildDocumentSteps(
     // And where: the paragraph each is set in.
     for (const g of glyphFallbackPlaces(doc, { skip, symbolFont, reading })) fallbacks.push({ kind: 'glyphFallbackAt', ...g });
   }
-  if (located.length > 0 || loose.length > 0 || annotations.length > 0 || harakat.length > 0 || fallbacks.length > 0) {
-    doc.contentWarnings = [...located, ...loose, ...annotations, ...harakat, ...fallbacks];
+  const pageIdentity = pageIdentityWarnings(doc.pages, doc.pageNumberRestarts);
+  if (located.length > 0 || loose.length > 0 || annotations.length > 0 || harakat.length > 0 || fallbacks.length > 0 || pageIdentity.length > 0) {
+    doc.contentWarnings = [...located, ...loose, ...annotations, ...harakat, ...fallbacks, ...pageIdentity];
   }
   lap('post.fonts');
   // Config values the build replaced (an unknown number format, a font

@@ -400,6 +400,9 @@ function attachContainerAnchors<T extends { blocks: ContentBlock[] }>(result: T)
   const { blocks } = result;
   for (let i = 0; i < blocks.length; i++) {
     const b = blocks[i]!;
+    // Composed-page ids (`::::page{id="…"}` / `#id`) are page-level anchors
+    // located directly in `locateAnchors` (#2287), never attached to a text block.
+    if (b.containerName === 'composedPage') continue;
     const id = b.type === 'containerStart' ? b.containerAttrs?.id?.trim() : undefined;
     if (!id) continue;
     const host = blocks.slice(i + 1).find((x) => ANCHOR_HOSTS.has(x.type));

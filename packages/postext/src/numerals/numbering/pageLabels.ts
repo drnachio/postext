@@ -23,6 +23,9 @@ export interface PageLabelInfo {
   value: number;
   label: string;
   format: NumeralStyle;
+  /** Explicit literal label (custom string or empty string, #2287): PDF
+   *  `/PageLabels` emits a per-page `/P` entry rather than `/S`. */
+  custom?: boolean;
 }
 
 /** Assign (format, numeric value, rendered label) to every page.
@@ -87,15 +90,29 @@ export interface PageLabelRun {
   format: NumeralStyle;
   startAt: number;
   maxValue: number;
+  /** `true` when this run holds explicit literal labels emitted via `/P` (#2287). */
+  custom?: boolean;
 }
 
 export function collectPageLabelRuns(labels: PageLabelInfo[]): PageLabelRun[] {
   const runs: PageLabelRun[] = [];
   for (let i = 0; i < labels.length; i++) {
     const p = labels[i]!;
+    if (p.custom) {
+      runs.push({
+        startPageIndex: i,
+        endPageIndex: i,
+        format: p.format,
+        startAt: p.value,
+        maxValue: p.value,
+        custom: true,
+      });
+      continue;
+    }
     const prev = runs[runs.length - 1];
     if (
       prev
+      && !prev.custom
       && prev.format === p.format
       && p.value === prev.startAt + (i - prev.startPageIndex)
     ) {

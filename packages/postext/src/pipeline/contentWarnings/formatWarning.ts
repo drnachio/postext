@@ -178,6 +178,15 @@ export function formatWarning(w: LayoutWarning | ContentWarning | ConfigWarning 
     case 'frameContinuationLimit':
       text = `Frame "${w.frame}" of template "${w.template}" went on to ${w.pages} added pages, the most a composed page may add, and is still ${w.overflowMm} mm short — the rest is cut at the frame's foot; give the frame there more room, or shorten the text`;
       break;
+    case 'duplicatePageId':
+      text = `Duplicate page id "${w.id}" — already declared on page ${w.firstPageIndex + 1}; give each ::::page a unique id`;
+      break;
+    case 'duplicatePageLabel':
+      text = `Duplicate printed page label "${w.label}" — already printed on page ${w.firstPageIndex + 1}`;
+      break;
+    case 'pageLabelOutOfSequence':
+      text = `Printed page label "${w.label}" follows "${w.previousLabel}" (expected "${w.expectedLabel}")`;
+      break;
     case 'continueTargetMissing':
       text = w.fromChapter !== undefined
         ? `A story of chapter ${w.fromChapter + 1} jumps to page "${w.target}" (frame "${w.frame}" of template "${w.template}"), and this chapter has no ::::page{id="${w.target}"} fence with a known template — the rest is not set; give the page its fence back, or fix the name in the chapter that sends the story`

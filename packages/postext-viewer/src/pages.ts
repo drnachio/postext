@@ -93,6 +93,10 @@ export function namePages(s: ViewerState): void {
     try {
       const name = pageName(s.labels.page, page, i, count);
       if (name !== v.name) el.setAttribute('aria-label', (v.name = name));
+      if (page.pageLabel !== undefined) el.setAttribute('data-page-label', page.pageLabel);
+      else el.removeAttribute('data-page-label');
+      if (page.id) el.setAttribute('data-page-id', page.id);
+      else el.removeAttribute('data-page-id');
       const side = s.places?.[i]?.side ?? null;
       if (side !== v.side) {
         if (side === null) el.removeAttribute('data-side');
