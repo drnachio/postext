@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "russian-physics-textbook",
-  "sourceHash": "b5ba617b364dbe468c2fe0a6d31903292d051ded48c0509d91ed777406029703",
+  "sourceHash": "f72cd562f9f558a81bbab07754a28a0b14c2bbf1578d6a4f733a4545c81b510b",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.139.1",
+    "postextPdf": "1.139.1",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:04.665Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-16T20:29:25.065Z",
   "variants": {
     "en": {
-      "hash8": "78241ff1",
-      "vdtHash": "59985c87ff9e9510a90dcbc1b51b664dce954106",
+      "hash8": "d046446d",
+      "vdtHash": "5cb7d5a763dbf46b3a22743afa35abf306fcd7ed",
       "timings": {
-        "importMs": 1134,
-        "fontsMs": 145,
-        "buildMs": 16,
-        "totalMs": 2953,
+        "importMs": 805,
+        "fontsMs": 132,
+        "buildMs": 14,
+        "totalMs": 1827,
         "builds": 1
       },
       "specimen": {
@@ -35,10 +35,12 @@
         },
         "families": [
           "Golos Text",
-          "PT Serif"
+          "Golos Text@tnum",
+          "PT Serif",
+          "PT Serif@tnum"
         ],
         "pages": 4,
-        "ownLines": 250
+        "ownLines": 249
       },
       "pages": [
         {
@@ -60,7 +62,7 @@
           "h": 1483,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 111802,
+          "bytes": 111292,
           "alt": "Page 72: Когда тело начинает скользить."
         },
         {
@@ -71,7 +73,7 @@
           "h": 1483,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 66206,
+          "bytes": 66032,
           "alt": "Page 73: Пример решения задачи. Таблица 1 Коэффициенты трения и предельные углы."
         },
         {
@@ -82,7 +84,7 @@
           "h": 1483,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 108966,
+          "bytes": 111534,
           "alt": "Page 74: Вопросы."
         }
       ],
@@ -114,18 +116,18 @@
       },
       "pdf": {
         "file": "russian-physics-textbook.pdf",
-        "bytes": 181356,
+        "bytes": 200306,
         "pages": 4
       },
       "sandbox": {
         "file": "russian-physics-textbook.postext",
-        "bytes": 33723,
+        "bytes": 32638,
         "folio": "5053d070",
         "chapters": [
           {
             "pages": 4,
-            "hash": "5b82e85dae7523af",
-            "lines": "9757082112d3f2d3"
+            "hash": "92e7fab22da5a294",
+            "lines": "5839f00b430296cb"
           }
         ]
       },
@@ -142,6 +144,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -247,6 +250,13 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -315,6 +325,7 @@
           "tableStyle.borderColor",
           "tableStyle.borderWidth",
           "tableStyle.cellPadding",
+          "tableStyle.figureStyle",
           "tableStyle.headerBackground",
           "tableStyle.headerColor",
           "tableStyle.headerFontFamily",
@@ -338,6 +349,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "math",
@@ -348,13 +360,12 @@
           "tableStyle",
           "tableStyles"
         ],
-        "configLeaves": 316,
-        "designElements": 9,
+        "configLeaves": 376,
+        "designElements": 13,
         "directives": [
           "::resource",
           "$$",
           ":::callout",
-          ":::pagebreak",
           ":::paragraphs"
         ],
         "inline": [
@@ -369,6 +380,16 @@
           "table": 2
         },
         "fonts": [
+          {
+            "family": "Golos Text@tnum",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Golos Text@tnum",
+            "weight": 700,
+            "style": "normal"
+          },
           {
             "family": "Golos Text",
             "weight": 400,
@@ -386,6 +407,16 @@
           },
           {
             "family": "Golos Text",
+            "weight": 700,
+            "style": "normal"
+          },
+          {
+            "family": "PT Serif@tnum",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "PT Serif@tnum",
             "weight": 700,
             "style": "normal"
           },
@@ -408,6 +439,7 @@
         "features": [
           "callout-styles",
           "figure-citations",
+          "figure-styles",
           "footnotes",
           "heading-attributes",
           "heading-numbering",
@@ -416,7 +448,6 @@
           "localised-labels",
           "math",
           "opener-design",
-          "page-breaks",
           "page-role-filters",
           "paragraph-styles",
           "pdf-export",
@@ -424,6 +455,7 @@
           "resource-types",
           "resources",
           "roman-front-matter",
+          "screen-overrides",
           "super-subscripts",
           "table-styles"
         ],
@@ -441,11 +473,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",
@@ -465,13 +492,13 @@
       }
     },
     "es": {
-      "hash8": "da902054",
-      "vdtHash": "7060597e2b7d05471debe6551f79f38c6b403421",
+      "hash8": "0cece6db",
+      "vdtHash": "ea100c969460137f76b00d2af1a35b25984d1d2c",
       "timings": {
-        "importMs": 922,
-        "fontsMs": 119,
-        "buildMs": 20,
-        "totalMs": 3334,
+        "importMs": 819,
+        "fontsMs": 138,
+        "buildMs": 14,
+        "totalMs": 1845,
         "builds": 1
       },
       "specimen": {
@@ -489,10 +516,12 @@
         },
         "families": [
           "Golos Text",
-          "PT Serif"
+          "Golos Text@tnum",
+          "PT Serif",
+          "PT Serif@tnum"
         ],
         "pages": 4,
-        "ownLines": 250
+        "ownLines": 249
       },
       "pages": [
         {
@@ -514,7 +543,7 @@
           "h": 1483,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 111802,
+          "bytes": 111292,
           "alt": "Página 72: Когда тело начинает скользить."
         },
         {
@@ -525,7 +554,7 @@
           "h": 1483,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 66206,
+          "bytes": 66032,
           "alt": "Página 73: Пример решения задачи. Таблица 1 Коэффициенты трения и предельные углы."
         },
         {
@@ -536,7 +565,7 @@
           "h": 1483,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 109050,
+          "bytes": 111348,
           "alt": "Página 74: Вопросы."
         }
       ],
@@ -568,18 +597,18 @@
       },
       "pdf": {
         "file": "russian-physics-textbook.pdf",
-        "bytes": 181291,
+        "bytes": 200270,
         "pages": 4
       },
       "sandbox": {
         "file": "russian-physics-textbook.postext",
-        "bytes": 33723,
+        "bytes": 32646,
         "folio": "5053d070",
         "chapters": [
           {
             "pages": 4,
-            "hash": "46a9845418511a04",
-            "lines": "1a703dfc7a8fbc84"
+            "hash": "46bcf3ccaeac61f6",
+            "lines": "0825eb7ae3377478"
           }
         ]
       },
@@ -596,6 +625,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -701,6 +731,13 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -769,6 +806,7 @@
           "tableStyle.borderColor",
           "tableStyle.borderWidth",
           "tableStyle.cellPadding",
+          "tableStyle.figureStyle",
           "tableStyle.headerBackground",
           "tableStyle.headerColor",
           "tableStyle.headerFontFamily",
@@ -792,6 +830,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "math",
@@ -802,13 +841,12 @@
           "tableStyle",
           "tableStyles"
         ],
-        "configLeaves": 316,
-        "designElements": 9,
+        "configLeaves": 376,
+        "designElements": 13,
         "directives": [
           "::resource",
           "$$",
           ":::callout",
-          ":::pagebreak",
           ":::paragraphs"
         ],
         "inline": [
@@ -823,6 +861,16 @@
           "table": 2
         },
         "fonts": [
+          {
+            "family": "Golos Text@tnum",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Golos Text@tnum",
+            "weight": 700,
+            "style": "normal"
+          },
           {
             "family": "Golos Text",
             "weight": 400,
@@ -840,6 +888,16 @@
           },
           {
             "family": "Golos Text",
+            "weight": 700,
+            "style": "normal"
+          },
+          {
+            "family": "PT Serif@tnum",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "PT Serif@tnum",
             "weight": 700,
             "style": "normal"
           },
@@ -862,6 +920,7 @@
         "features": [
           "callout-styles",
           "figure-citations",
+          "figure-styles",
           "footnotes",
           "heading-attributes",
           "heading-numbering",
@@ -870,7 +929,6 @@
           "localised-labels",
           "math",
           "opener-design",
-          "page-breaks",
           "page-role-filters",
           "paragraph-styles",
           "pdf-export",
@@ -878,6 +936,7 @@
           "resource-types",
           "resources",
           "roman-front-matter",
+          "screen-overrides",
           "super-subscripts",
           "table-styles"
         ],
@@ -895,11 +954,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",
@@ -919,13 +973,13 @@
       }
     },
     "ru": {
-      "hash8": "ac4b3c80",
-      "vdtHash": "44085bdbfd62243f70eb164ddf949b5e39f1a4d4",
+      "hash8": "dcfc925f",
+      "vdtHash": "7cfd572fd55d7815571b879fd08690a714583487",
       "timings": {
-        "importMs": 1410,
-        "fontsMs": 409,
-        "buildMs": 15,
-        "totalMs": 3571,
+        "importMs": 829,
+        "fontsMs": 151,
+        "buildMs": 16,
+        "totalMs": 1931,
         "builds": 1
       },
       "specimen": {
@@ -943,10 +997,12 @@
         },
         "families": [
           "Golos Text",
-          "PT Serif"
+          "Golos Text@tnum",
+          "PT Serif",
+          "PT Serif@tnum"
         ],
         "pages": 4,
-        "ownLines": 250
+        "ownLines": 249
       },
       "pages": [
         {
@@ -968,7 +1024,7 @@
           "h": 1483,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 111802,
+          "bytes": 111292,
           "alt": "Страница 72: Когда тело начинает скользить."
         },
         {
@@ -979,7 +1035,7 @@
           "h": 1483,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 66206,
+          "bytes": 66032,
           "alt": "Страница 73: Пример решения задачи. Таблица 1 Коэффициенты трения и предельные углы."
         },
         {
@@ -990,7 +1046,7 @@
           "h": 1483,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 109670,
+          "bytes": 112526,
           "alt": "Страница 74: Вопросы."
         }
       ],
@@ -1022,18 +1078,18 @@
       },
       "pdf": {
         "file": "russian-physics-textbook.pdf",
-        "bytes": 180917,
+        "bytes": 200010,
         "pages": 4
       },
       "sandbox": {
         "file": "russian-physics-textbook.postext",
-        "bytes": 33730,
+        "bytes": 32663,
         "folio": "5053d070",
         "chapters": [
           {
             "pages": 4,
-            "hash": "c128b16529b239d5",
-            "lines": "168b4ff4e744714a"
+            "hash": "0d5095b065310af0",
+            "lines": "6152647c715af41a"
           }
         ]
       },
@@ -1050,6 +1106,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -1155,6 +1212,13 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].numberingTemplate",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.layout",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -1223,6 +1287,7 @@
           "tableStyle.borderColor",
           "tableStyle.borderWidth",
           "tableStyle.cellPadding",
+          "tableStyle.figureStyle",
           "tableStyle.headerBackground",
           "tableStyle.headerColor",
           "tableStyle.headerFontFamily",
@@ -1246,6 +1311,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "math",
@@ -1256,13 +1322,12 @@
           "tableStyle",
           "tableStyles"
         ],
-        "configLeaves": 316,
-        "designElements": 9,
+        "configLeaves": 376,
+        "designElements": 13,
         "directives": [
           "::resource",
           "$$",
           ":::callout",
-          ":::pagebreak",
           ":::paragraphs"
         ],
         "inline": [
@@ -1277,6 +1342,16 @@
           "table": 2
         },
         "fonts": [
+          {
+            "family": "Golos Text@tnum",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Golos Text@tnum",
+            "weight": 700,
+            "style": "normal"
+          },
           {
             "family": "Golos Text",
             "weight": 400,
@@ -1294,6 +1369,16 @@
           },
           {
             "family": "Golos Text",
+            "weight": 700,
+            "style": "normal"
+          },
+          {
+            "family": "PT Serif@tnum",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "PT Serif@tnum",
             "weight": 700,
             "style": "normal"
           },
@@ -1316,6 +1401,7 @@
         "features": [
           "callout-styles",
           "figure-citations",
+          "figure-styles",
           "footnotes",
           "heading-attributes",
           "heading-numbering",
@@ -1324,7 +1410,6 @@
           "localised-labels",
           "math",
           "opener-design",
-          "page-breaks",
           "page-role-filters",
           "paragraph-styles",
           "pdf-export",
@@ -1332,6 +1417,7 @@
           "resource-types",
           "resources",
           "roman-front-matter",
+          "screen-overrides",
           "super-subscripts",
           "table-styles"
         ],
@@ -1349,11 +1435,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
-          },
           {
             "check": "vdt",
             "severity": "info",

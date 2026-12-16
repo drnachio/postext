@@ -1,11 +1,9 @@
 // ═══ Postext Cookbook · Nº 207 · A section of a Russian physics textbook ═════════════════
 // https://postext.dev/en/cookbook/russian-physics-textbook
 // Code: MIT · Text: original (CC BY 4.0) · Diagram: drawn in code (CC BY 4.0)
-// Fonts: PT Serif, Golos Text (SIL OFL 1.1) · Needs postext ≥ 1.100.0
-import {
-  buildDocumentWithFonts, renderPageToCanvas, registerResourceImage, initMathEngine, renderMath,
-  defaultResourceTypes,
-} from 'https://esm.sh/postext';
+// Fonts: PT Serif, Golos Text (SIL OFL 1.1) · Needs postext ≥ 1.139.1
+import { buildDocumentWithFonts, renderPageToCanvas, registerResourceImage, initMathEngine,
+  renderMath, defaultResourceTypes } from 'https://esm.sh/postext';
 import { renderToPdf, decompressWoff2 } from 'https://esm.sh/postext-pdf';
 
 const LANG = 'en'; // @lang: the language of the colophon ('en' | 'es' | 'ru'); the page is Russian
@@ -15,22 +13,15 @@ const RECIPE = 'russian-physics-textbook';
 // Two inks on white, as a school press prints them: a blue for what is learnt, a brick red for
 // what is asked.
 const palette = {
-  ink: '#1d2126', // text
-  blue: '#1c4c86', // the accent: section number, headings, rule box, the body in the diagram
-  mist: '#e8eef6', // the rule box's ground, the table's head, the slope in the diagram
-  brick: '#b03a2a', // problems, questions and the forces in the diagram
-  sand: '#f6efe6', // the «Дано» column
-  rule: '#bcc8d6', // hairlines
-  muted: '#586370', // running heads, the colophon
-  paper: '#ffffff',
+  ink: '#1d2126', blue: '#1c4c86', mist: '#e8eef6', brick: '#b03a2a',
+  sand: '#f6efe6', rule: '#bcc8d6', muted: '#586370', paper: '#ffffff',
 };
 const col = (id) => ({ hex: palette[id], model: 'hex', paletteId: id });
 const colorPalette = Object.entries({ ...palette, 'main-color': palette.blue })
   .map(([id, hex]) => ({ id, name: id, value: { hex, model: 'hex' } }));
 const [SERIF, SANS] = ['PT Serif', 'Golos Text']; // both with Cyrillic
 const [BODY, LEAD] = [10, 13.6]; // pt
-const [TOP, BOTTOM, INNER, OUTER] = [20, 19, 16, 18]; // mm, on a 145 × 215 page
-const MEASURE = 145 - INNER - OUTER; // mm: 111, about 64 characters
+const [TOP, BOTTOM, INNER, OUTER] = [20, 19, 16, 18]; // mm, on a 145 × 215 page (111 mm measure)
 const at = (to, edge, x = 0, y = 0) => ({ anchor: { to, edge }, offset: { x: mm(x), y: mm(y) } });
 const sans = (size, weight, color, extra = {}) => ({ fontFamily: SANS, fontSize: pt(size),
   fontWeight: weight, color: col(color), ...extra });
@@ -65,19 +56,20 @@ const math = { fontSizeScale: 1.1, marginTop: em(0.7), marginBottom: em(0.7),
 
 // #region headings: «§ 14» in a blue tab, then subheads without numbers
 // # Тело на наклонной плоскости {startAt=14 kicker="…"}: a section (параграф) is the H1.
+const opener = [
+  { kind: 'box', id: 'tab', style: { backgroundColor: col('blue') },
+    placement: { ...at('page', 'top-left', 0, 0), size: { width: mm(INNER + 25),
+      height: mm(TOP + 17) } } },
+  { kind: 'text', id: 'number', content: '{number}', align: 'left', ...sans(27, 700, 'paper'),
+    placement: at('container', 'top-left', 0, 3.5) },
+  { kind: 'text', id: 'kicker', content: '{attr.kicker}', align: 'left',
+    ...sans(7.8, 500, 'muted'), placement: at('container', 'top-left', 31, -7) },
+  { kind: 'text', id: 'title', content: '{titleText}', align: 'left', overflow: 'wrap',
+    ...sans(21, 700, 'ink', { lineHeight: 1.12 }),
+    placement: { ...at('container', 'top-left', 31, 0), size: { width: 'fill' } } },
+];
 const paragraph = { level: 1, numberingTemplate: '§ {1}', marginBottom: pt(0),
-  advancedDesign: { enabled: true, minHeight: pt(5 * LEAD), slot: { elements: [
-    { kind: 'box', id: 'tab', style: { backgroundColor: col('blue') },
-      placement: { ...at('page', 'top-left', 0, 0), size: { width: mm(INNER + 25),
-        height: mm(TOP + 17) } } },
-    { kind: 'text', id: 'number', content: '{number}', align: 'left', ...sans(27, 700, 'paper'),
-      placement: at('container', 'top-left', 0, 3.5) },
-    { kind: 'text', id: 'kicker', content: '{attr.kicker}', align: 'left',
-      ...sans(7.8, 500, 'muted'), placement: at('container', 'top-left', 31, -7) },
-    { kind: 'text', id: 'title', content: '{titleText}', align: 'left', overflow: 'wrap',
-      ...sans(21, 700, 'ink', { lineHeight: 1.12 }),
-      placement: { ...at('container', 'top-left', 31, 0), size: { width: mm(MEASURE - 31) } } },
-  ] } } };
+  advancedDesign: { enabled: true, minHeight: pt(5 * LEAD), slot: { elements: opener } } };
 const subhead = { level: 2, numberingTemplate: '', fontFamily: SANS, fontWeight: 600,
   fontSize: pt(11.5), lineHeight: pt(LEAD), color: col('blue'), marginTop: pt(LEAD * 1.3),
   marginBottom: pt(LEAD * 0.5) };
@@ -104,7 +96,7 @@ const captionStyle = { ...sans(8.6, 400, 'ink'), gap: mm(2), align: 'center', la
 const tableStyle = { rules: 'horizontal', borderColor: col('rule'), borderWidth: pt(0.5),
   headerBackground: col('mist'), headerColor: col('blue'), headerFontFamily: SANS,
   headerFontSize: pt(8.4), bodyFontFamily: SANS, bodyFontSize: pt(8.8), bodyColor: col('ink'),
-  cellPadding: mm(1.3) };
+  figureStyle: 'tabular', cellPadding: mm(1.3) };
 const tableStyles = [{ id: 'given', rules: 'none', borders: false, bodyFontFamily: SERIF,
   bodyFontSize: pt(BODY), cellPadding: mm(2.6) }];
 
@@ -123,11 +115,22 @@ const folio = (parity, edge, x) => ({ kind: 'text', id: `folio-${parity}`, parit
 const footer = { elements: [folio('even', 'bottom-left', OUTER),
   folio('odd', 'bottom-right', -OUTER)] };
 
-const config = () => ({
+// Screen edition (htmlViewer.overrides): continuous flow, screen-fitted opener, no print chrome.
+const screen = {
+  page: { margins: { top: mm(14), bottom: mm(16) } },
+  layout: { layoutType: 'single', fitFiguresToPage: true },
+  headings: { levels: [{ level: 1, breakBefore: { enabled: false },
+    advancedDesign: { enabled: true, minHeight: pt(5 * LEAD), slot: { elements: [
+      { ...opener[0], placement: { ...at('page', 'top-left'),
+        size: { width: mm(39), height: mm(31) } } }, ...opener.slice(1),
+    ] } } }] },
+  header: { elements: [] }, footer: { elements: [] },
+};
+
+const config = {
   locale: LOCALE, // written out, never LANG: the page is Russian in every edition
   resourceTypes, colorPalette, math, headingStyles, calloutStyles, captionStyle, tableStyle,
-  tableStyles, orderedLists, header, footer,
-  // 60 × 90/16 is a sheet format of GOST 5773, trimmed to 145 × 215 mm.
+  tableStyles, orderedLists, header, footer, htmlViewer: { overrides: screen },
   page: { sizePreset: '60x90/16', dpi: 150, pageNumbering: { startAt: 71 },
     margins: { top: mm(TOP), bottom: mm(BOTTOM), left: mm(INNER), right: mm(OUTER),
       mirror: true } },
@@ -135,14 +138,14 @@ const config = () => ({
   bodyText: { fontFamily: SERIF, fontSize: pt(BODY), lineHeight: pt(LEAD), color: col('ink'),
     boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
     referenceBold: false, firstLineIndent: em(1.5), indentAfterHeading: true, // all indented
-    minWordSpacing: 0.8, maxWordSpacing: 1.5, maxJustifyTracking: 10 },
+    avoidRunts: true, minWordSpacing: 0.8, maxWordSpacing: 1.5, maxJustifyTracking: 10 },
   headings: { fontFamily: SANS, color: col('ink'), levels: [paragraph, subhead] },
   footnotes: { fontFamily: SERIF, fontSize: pt(8.2), lineHeight: pt(10.8),
     separator: { enabled: true, width: 0.25, lineWidth: pt(0.5), color: col('muted') } },
   paragraphStyles: [{ id: 'colophon', ...sans(7, 400, 'muted'), lineHeight: pt(9.4),
     textAlign: 'left', firstLineIndent: pt(0), marginTop: pt(LEAD),
     hyphenation: false }],
-});
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 // The section (content.text.<lang>.md), then the colophon in the edition's language.
@@ -251,14 +254,11 @@ const resources = [
 ];
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
-const FONTS = { // every face the pages paint, loaded before the first build
-  'PT Serif': ['400', '400i', '700'], // SERIF: the text, the notes, the solution
-  'Golos Text': ['400', '500', '600', '700'], // SANS: headings, captions, table, heads
-};
+const FONTS = { 'PT Serif': ['400', '400i', '700'], 'Golos Text': ['400', '500', '600', '700'] };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 await loadSvg('slope.svg', slope());
-const doc = await buildDocumentWithFonts({ markdown, resources }, config(),
+const doc = await buildDocumentWithFonts({ markdown, resources }, config,
   kitCyrillicFonts(FONTS));
 showPages(doc, { title: 'Физика. 9 класс · § 14' });
 offerPdf(() => renderToPdf(doc, { fontProvider: cyrillicPdfProvider, resourceBytes: imageBytes }),
