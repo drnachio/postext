@@ -3,16 +3,22 @@ title: "Street Trees"
 author: "Owen Hartley"
 ---
 
-# The tree that took the smoke
+# The tree that took the smoke {kicker="Street Trees · Issue 14"}
 
-The London plane lines more streets in the city than any other tree. It is a hybrid of the oriental plane of the eastern Mediterranean and the American sycamore, which reached England from Virginia in the seventeenth century. The cross was first recorded in that century, perhaps in Spain, perhaps in an English garden where the two parents grew side by side. Neither parent does well in a crowded city; their offspring does.
+The London plane (*Platanus × acerifolia*) lines more streets in the capital than any other tree. It is a hybrid of the oriental plane of the eastern Mediterranean and the American sycamore, which reached England from Virginia in the seventeenth century. The cross was first recorded in that century, perhaps in Spain, perhaps in an English garden where the two parents grew side by side. Neither parent thrives in a dense city; their offspring does.
 
-Its defence is in the bark. A plane sheds its outer bark in large flakes, leaving the trunk patched in olive, cream and grey. In the coal-burning city of the nineteenth century, soot settled on every surface and clogged the pores of most trees; the plane threw its dirty bark away with the soot on it. Its broad, glossy leaves wash clean in the rain, and its roots put up with compacted soil and paving.
+Its defence lies in the bark. A mature plane sheds its outer cortex in broad plates, leaving the trunk patched in olive, cream and pale grey. In the coal-burning city of the nineteenth century, soot settled on every surface and choked the pores of most street trees; the plane cast off its dirty bark with the grime attached. Broad, glossy leaves wash clean in a summer shower, and its roots tolerate compacted earth, brick rubble and tarmac better than almost any rival.
 
 ## Planted in the squares
 
-The oldest planes in London stand in Berkeley Square, set out in 1789. Victorian planners used the tree along the new Embankment and in the parks, and in the central boroughs it became the commonest street tree. Councils now plant a wider mix of species, so that a single disease cannot strip a whole street.
+The oldest planes in London stand in Berkeley Square, set out in 1789, their lower boughs still arching across the iron railings. Victorian planners carried the habit along the new Victoria Embankment, through the royal parks and down the broad residential avenues of the western suburbs. In the central boroughs it became the commonest street tree, and across Westminster, Camden and Kensington it still accounts for more than half of the mature roadside canopy.
 
 ## What it costs
 
-The plane is not free of trouble. The fine hairs on its seed balls and young leaves irritate eyes and throats in spring, and a large tree drops a heavy load of leaves that are slow to rot. Its roots can lift pavements. Massaria, a fungal disease first recorded in London in 2008, kills branches high in the crown, which can fall without warning, so the city’s arborists now inspect mature planes every year from the ground and from a lift.
+The plane brings its own troubles. Fine hairs shed from its seed balls and young leaves irritate eyes and throats on dry spring mornings, and a mature specimen drops a thick carpet of tough leaves that rot slowly in street drains. Shallow buttress roots heave paving slabs and crack garden walls. Massaria (*Splanchnonema platani*), a fungal disease first recorded in London in 2008, causes rapid decay on the upper side of large limbs, which can snap without warning. Borough arborists now inspect mature crowns every year from the ground and from aerial lifts.
+
+## Planting for the next century
+
+Councils are no longer willing to bet an entire postcode on one hybrid. Most urban forestry teams follow a rough diversity target: no single species should pass ten per cent of the stock, and no single genus should exceed twenty per cent, so that one pest or fungal blight cannot strip a whole borough bare.
+
+Where a new plane does go in, it rarely sits in a narrow square of brick-packed earth. Engineers increasingly build linked structural soil crates beneath the footway, giving roots uncompacted loam and rainwater runoff without lifting the kerbs. Along side streets, field maple, hornbeam and Turkish hazel now fill the gaps between older planes, keeping the shade unbroken while spreading the risk across three generations of planting.

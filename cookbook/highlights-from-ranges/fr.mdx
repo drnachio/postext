@@ -1,15 +1,15 @@
 ---
 title: "Des surlignages à partir d'une liste de plages"
 summary: "Les fiches d'un outil de relecture, chacune une plage du Markdown et un verdict, peintes sur les pages en surlignages de trois couleurs avec setAnnotations."
-plain: "Un article sur les platanes de Londres, vu par le vérificateur : les affirmations examinées sont teintées de jaune, de bleu ou de rose selon le verdict, et une liste à côté les nomme. Un clic sur l'une mène à ses mots."
-description: "Des plages du Markdown enregistrées, peintes en surlignages colorés dans postext-viewer avec setAnnotations, une couleur par verdict, et une liste qui y mène."
+plain: "Un article sur les platanes de Londres, vu par le vérificateur : les affirmations examinées sont teintées de jaune, de bleu ou de rose selon le verdict, et une liste filtrable à côté les nomme. Un clic sur l'une mène à ses mots."
+description: "Des plages du Markdown enregistrées, peintes en surlignages colorés dans postext-viewer avec setAnnotations, filtrables par verdict, et une liste qui y mène."
 aliases: ["setAnnotations", "surlignage", "annotations", "revealAnnotation", "vérification des faits", "surlignages colorés", "plages du Markdown"]
-shots: ["Cinq affirmations d'une lettre d'information teintées selon le verdict : vérifiée en jaune, source à trouver en bleu, question à l'auteur en rose, chacune reprise aussi dans la liste à côté des pages."]
+shots: ["Six affirmations d'une lettre d'information sur deux pages teintées selon le verdict : vérifiée en jaune, source à trouver en bleu, question à l'auteur en rose, avec filtres par verdict et numéros de page à côté de la page 1.", "Un clic sur une affirmation de la page 2 active sa fiche et appelle revealAnnotation pour amener son surlignage à l'écran."]
 ---
 
 ## Ce que vous allez composer
 
-Un article de lettre d'information sur le platane de Londres, tel que le service de vérification le voit dans un outil de relecture. Cinq affirmations portent un verdict : jaune si elle est vérifiée, bleu si l'auteur doit encore une source, rose pour une question à l'auteur. Les surlignages sont posés sur la page mise en page, coupés là où la phrase change de ligne, et la liste de droite contient les cinq mêmes fiches dans l'ordre de lecture. Cliquez sur une entrée et la visionneuse amène ses mots à l'écran.
+Un article de lettre d'information sur deux pages consacré au platane de Londres, tel que le service de vérification le voit dans un outil de relecture. Six affirmations portent un verdict : jaune si elle est vérifiée, bleu si l'auteur doit encore une source, rose pour une question à l'auteur. Les surlignages se posent sur les pages mises en page, coupés là où la phrase change de ligne, tandis que le panneau de droite filtre ces fiches par verdict et indique le numéro de page de chacune. Cliquez sur une fiche ou sur une marque dans la page, et la visionneuse met la fiche à jour et amène ses mots à l'écran.
 
 ## Préparation
 
@@ -19,9 +19,9 @@ Un article de lettre d'information sur le platane de Londres, tel que le service
 
 Une fiche, c'est ce que l'outil enregistre déjà : une plage `{ start, end }` dans le Markdown du chapitre et le verdict du relecteur. Les marques ne savent rien des verdicts ; le site fait de chacun une couleur. Ici, les décalages viennent d'une citation du texte, pour que les éditions anglaise et espagnole tournent toutes deux ; un système de contenus les lirait dans sa base de données.
 
-### 2 · Les peindre en surlignages
+### 2 · Peindre, filtrer et révéler les surlignages
 
-Le code est [la réponse courte](#la-réponse-courte) plus haut. `setAnnotations` remplace les marques affichées ; chaque surlignage est un aplat translucide sur chaque morceau de sa plage, à 35 % de sa `color`, donc le texte dessous reste noir. Rappelez-la avec la nouvelle liste quand les fiches changent, et la visionneuse ne repeint que les pages visibles. La liste de droite, ce sont les mêmes fiches : `revealAnnotation` amène une marque à l'écran par l'identifiant que le site lui a donné.
+Le code est [la réponse courte](#la-réponse-courte) plus haut. `setAnnotations` remplace les marques affichées ; chaque surlignage est un aplat translucide sur chaque morceau de sa plage, à 35 % de sa `color`, donc le texte dessous reste foncé. Un clic sur un filtre rappelle `setAnnotations` avec le sous-ensemble choisi, et la visionneuse ne repeint que les pages visibles. Un clic sur une fiche appelle `revealAnnotation` pour défiler jusqu'à sa page par identifiant, et `annotationclick` synchronise le panneau quand le lecteur clique une marque sur la page.
 
 ### 3 · Nommer les marques dans la langue du lecteur
 
@@ -33,11 +33,11 @@ La visionneuse fait de chaque marque un bouton pour le clavier, nommé d'après 
 
 ### Des aplats plus soutenus
 
-Sur une page crème ou teintée, un aplat à 35 % peut sembler trop pâle.
+Sur un papier crème plus soutenu ou teinté, un aplat à 35 % peut sembler trop pâle.
 
 ```diff
--  document: doc, markdown, zoom: 'fit-page', labels,
-+  document: doc, markdown, zoom: 'fit-page', labels, marks: { highlightOpacity: 0.5 },
+-  document: doc, markdown, zoom: 'fit-page', gap: 32, labels,
++  document: doc, markdown, zoom: 'fit-page', gap: 32, labels, marks: { highlightOpacity: 0.5 },
 ```
 
 ### Souligner au lieu de surligner
@@ -45,6 +45,6 @@ Sur une page crème ou teintée, un aplat à 35 % peut sembler trop pâle.
 Pour une épreuve plus discrète, soulignez les affirmations dans la couleur du verdict.
 
 ```diff
--  id, kind: 'highlight', range, color: VERDICTS[verdict].color, // 35 % over the text
-+  id, kind: 'underline', range, color: VERDICTS[verdict].color, // under the baseline
+-    id, kind: 'highlight', range, color: VERDICTS[v].color, // 35 % over the text
++    id, kind: 'underline', range, color: VERDICTS[v].color, // under the baseline
 ```

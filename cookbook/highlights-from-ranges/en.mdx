@@ -1,16 +1,16 @@
 ---
 title: "Highlights from a list of ranges"
 summary: "A review tool's records, each a range of the Markdown and a verdict, painted over the laid-out pages as highlights in three colours with setAnnotations."
-plain: "A newsletter article on London's plane trees, as a fact-checker sees it: the claims already looked at are shaded yellow, blue or pink by verdict, and a list beside the page names each one. Clicking an entry scrolls to its words."
-description: "Stored Markdown ranges painted as coloured highlights in postext-viewer with setAnnotations, one colour per verdict, and a list that reveals each mark."
+plain: "A newsletter article on London's plane trees, as a fact-checker sees it: the claims already looked at are shaded yellow, blue or pink by verdict, and a filterable list beside the page names each one. Clicking an entry scrolls to its words."
+description: "Stored Markdown ranges painted as coloured highlights in postext-viewer with setAnnotations, filterable by verdict, and a list that reveals each mark."
 question: "How do I draw highlights on the pages from a list of Markdown ranges?"
 aliases: ["setAnnotations", "highlight", "annotations", "revealAnnotation", "fact-checking", "coloured highlights", "Markdown ranges"]
-shots: ["Five claims in a newsletter tinted by verdict: checked in yellow, needs a source in blue, query the author in pink, each also listed beside the pages."]
+shots: ["Six claims in a two-page newsletter tinted by verdict: checked in yellow, needs a source in blue, query the author in pink, with verdict filters and page numbers beside page 1.", "Clicking a page-2 claim marks its card active and calls revealAnnotation to bring its highlight on page 2 into view."]
 ---
 
 ## What you'll build
 
-A newsletter article on the London plane, as the fact-checking desk sees it in a review tool. Five claims carry a verdict: yellow for checked, blue where the writer still owes a source, pink for a question to the author. The highlights sit on the laid-out page, across line breaks where a claim breaks, and the list on the right holds the same five records in reading order. Click an entry and the viewer scrolls its words into view.
+A two-page newsletter article on the London plane, as the fact-checking desk sees it in a review tool. Six claims carry a verdict: yellow for checked, blue where the writer still owes a source, pink for a question to the author. The highlights sit on the laid-out pages, breaking across lines where a claim wraps, while the panel on the right filters those records by verdict and lists each one with its page number. Click an entry—or a highlight on the page—and the viewer syncs the active card and scrolls its words into view.
 
 ## Method
 
@@ -20,9 +20,9 @@ A newsletter article on the London plane, as the fact-checking desk sees it in a
 
 A record is what the tool already stores: a range `{ start, end }` in the chapter's Markdown and the reviewer's verdict. The marks know nothing of verdicts; the host turns each one into a colour. Here the offsets come from quoting the text, so that the English and the Spanish editions both run, where a content system would read them from its database.
 
-### 2 · Paint them as highlights
+### 2 · Paint, filter and reveal the highlights
 
-The code is [the short answer](#the-short-answer) above. `setAnnotations` replaces the marks the viewer shows; each highlight is a translucent fill over every piece of its range, at 35 % of its `color`, so the text under it stays black. Call it again with a new list whenever the records change, and the viewer repaints only the pages in view. The list on the right is the same records: `revealAnnotation` scrolls a mark into view by the id the host gave it.
+The code is [the short answer](#the-short-answer) above. `setAnnotations` replaces the marks the viewer shows; each highlight is a translucent fill over every piece of its range, at 35 % of its `color`, so the text under it stays dark. Clicking a verdict pill calls `setAnnotations` again with the filtered subset, and the viewer repaints only the pages in view. Clicking a card calls `revealAnnotation` to scroll across pages by id, and `annotationclick` keeps the sidebar in sync when the reader presses a mark on the page.
 
 ### 3 · Name the marks in the reader's language
 
@@ -34,11 +34,11 @@ The viewer makes each mark a button for the keyboard, named from `labels.kinds` 
 
 ### Make the fills stronger
 
-On a cream or tinted page a 35 % fill can read too faint.
+On a deeper cream or tinted stock a 35 % fill can read too faint.
 
 ```diff
--  document: doc, markdown, zoom: 'fit-page', labels,
-+  document: doc, markdown, zoom: 'fit-page', labels, marks: { highlightOpacity: 0.5 },
+-  document: doc, markdown, zoom: 'fit-page', gap: 32, labels,
++  document: doc, markdown, zoom: 'fit-page', gap: 32, labels, marks: { highlightOpacity: 0.5 },
 ```
 
 ### Underline instead of filling
@@ -46,6 +46,6 @@ On a cream or tinted page a 35 % fill can read too faint.
 For a quieter proof, underline the claims in the verdict's colour.
 
 ```diff
--  id, kind: 'highlight', range, color: VERDICTS[verdict].color, // 35 % over the text
-+  id, kind: 'underline', range, color: VERDICTS[verdict].color, // under the baseline
+-    id, kind: 'highlight', range, color: VERDICTS[v].color, // 35 % over the text
++    id, kind: 'underline', range, color: VERDICTS[v].color, // under the baseline
 ```

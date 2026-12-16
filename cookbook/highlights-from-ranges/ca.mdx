@@ -1,15 +1,15 @@
 ---
 title: "Ressaltats a partir d'una llista de rangs"
 summary: "Els registres d'una eina de revisió, cadascun un rang del Markdown i un veredicte, pintats com a ressaltats de tres colors amb setAnnotations."
-plain: "Un article sobre els plàtans de Londres tal com el veu qui comprova les dades: les afirmacions revisades surten ombrejades en groc, blau o rosa segons el veredicte, i una llista al costat les anomena. En prémer-ne una, la pàgina hi va."
-description: "Rangs del Markdown desats, pintats com a ressaltats a postext-viewer amb setAnnotations, un color per veredicte, i una llista que porta a cadascun."
+plain: "Un article sobre els plàtans de Londres tal com el veu la verificació de dades: les afirmacions revisades surten en groc, blau o rosa segons el veredicte, i una llista amb filtres les anomena al costat. En prémer-ne una, la pàgina hi va."
+description: "Rangs del Markdown desats, pintats com a ressaltats a postext-viewer amb setAnnotations, filtrables per veredicte, i una llista que porta a cadascun."
 aliases: ["setAnnotations", "ressaltat", "anotacions", "revealAnnotation", "verificació de dades", "ressaltats de colors", "rangs del Markdown"]
-shots: ["Cinc afirmacions d'un butlletí tenyides segons el veredicte: comprovada en groc, falta la font en blau, cal preguntar a l'autor en rosa, i cadascuna també a la llista al costat de les pàgines."]
+shots: ["Sis afirmacions d'un butlletí de dues pàgines tenyides segons el veredicte: comprovada en groc, falta la font en blau i cal preguntar a l'autor en rosa, amb filtres per veredicte i número de pàgina al costat de la pàgina 1.", "En prémer una afirmació de la pàgina 2, la seva fitxa queda activa i revealAnnotation en desplaça el ressaltat fins a la vista."]
 ---
 
 ## Què compondràs
 
-Un article de butlletí sobre el plàtan de Londres, tal com el veu la taula de verificació en una eina de revisió. Cinc afirmacions porten veredicte: groc si està comprovada, blau si l'autor encara deu la font, rosa per a una pregunta a l'autor. Els ressaltats són sobre la pàgina composta, partits on la frase canvia de línia, i la llista de la dreta guarda els mateixos cinc registres en ordre de lectura. Prem-ne un i el visor desplaça les seves paraules fins a la vista.
+Un article de butlletí en dues pàgines sobre el plàtan de Londres, tal com el veu la taula de verificació en una eina de revisió. Sis afirmacions porten veredicte: groc si està comprovada, blau si l'autor encara deu la font, rosa per a una pregunta a l'autor. Els ressaltats es posen sobre les pàgines compostes, partits on la frase canvia de línia, i el panell de la dreta permet filtrar els registres per veredicte i mostra la pàgina de cadascun. Prem una fitxa, o una marca a la pàgina, i el visor marca el registre actiu i en desplaça les paraules fins a la vista.
 
 ## Elaboració
 
@@ -19,9 +19,9 @@ Un article de butlletí sobre el plàtan de Londres, tal com el veu la taula de 
 
 Un registre és el que l'eina ja desa: un rang `{ start, end }` dins el Markdown del capítol i el veredicte de qui revisa. Les marques no saben res de veredictes; el lloc converteix cadascun en un color. Aquí els desplaçaments surten de citar el text, perquè funcionin l'edició anglesa i la castellana; un sistema de continguts els llegiria de la seva base de dades.
 
-### 2 · Pinta'ls com a ressaltats
+### 2 · Pinta, filtra i desplaça els ressaltats
 
-El codi és [la resposta curta](#la-resposta-curta) de més amunt. `setAnnotations` substitueix les marques que mostra el visor; cada ressaltat és un farciment translúcid sobre cada tros del seu rang, al 35 % del seu `color`, així que el text de sota continua negre. Torna-hi a cridar amb la llista nova quan canviïn els registres, i el visor repinta només les pàgines a la vista. La llista de la dreta són els mateixos registres: `revealAnnotation` porta una marca a la vista per l'id que li va donar el lloc.
+El codi és [la resposta curta](#la-resposta-curta) de més amunt. `setAnnotations` substitueix les marques que mostra el visor; cada ressaltat és un farciment translúcid sobre cada tros del seu rang, al 35 % del seu `color`, així que el text de sota continua fosc. Prémer un filtre de veredicte torna a cridar `setAnnotations` amb el subconjunt triat, i el visor repinta només les pàgines a la vista. En prémer una fitxa, `revealAnnotation` salta fins a la seva pàgina per l'id, i `annotationclick` manté sincronitzat el panell quan es prem una marca sobre el paper.
 
 ### 3 · Anomena les marques en la llengua del lector
 
@@ -33,11 +33,11 @@ El visor converteix cada marca en un botó per al teclat, amb un nom tret de `la
 
 ### Fes els farciments més intensos
 
-En una pàgina crema o tenyida, un farciment del 35 % pot quedar curt.
+En un paper crema més carregat o tenyit, un farciment del 35 % pot quedar curt.
 
 ```diff
--  document: doc, markdown, zoom: 'fit-page', labels,
-+  document: doc, markdown, zoom: 'fit-page', labels, marks: { highlightOpacity: 0.5 },
+-  document: doc, markdown, zoom: 'fit-page', gap: 32, labels,
++  document: doc, markdown, zoom: 'fit-page', gap: 32, labels, marks: { highlightOpacity: 0.5 },
 ```
 
 ### Subratlla en lloc d'omplir
@@ -45,6 +45,6 @@ En una pàgina crema o tenyida, un farciment del 35 % pot quedar curt.
 Per a una prova més discreta, subratlla les afirmacions amb el color del veredicte.
 
 ```diff
--  id, kind: 'highlight', range, color: VERDICTS[verdict].color, // 35 % over the text
-+  id, kind: 'underline', range, color: VERDICTS[verdict].color, // under the baseline
+-    id, kind: 'highlight', range, color: VERDICTS[v].color, // 35 % over the text
++    id, kind: 'underline', range, color: VERDICTS[v].color, // under the baseline
 ```
