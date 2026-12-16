@@ -9,7 +9,7 @@
 
 import { DEFAULT_MAIN_COLOR, type DesignPathElement, type Dimension, type ElementSize, type PageParity, type ResolvedDesignPathElement } from 'postext';
 import { useSandboxLabels } from '../../../../context/SandboxContext.js';
-import { ColorPicker, DimensionInput, NumberInput, SelectInput, ToggleSwitch } from '../../../../controls/index.js';
+import { ColorPicker, DimensionInput, NumberInput, PaintFillPicker, SelectInput, ToggleSwitch } from '../../../../controls/index.js';
 import { FieldRow } from '../../../../controls/FieldRow.js';
 import { useFieldIds } from '../../../../controls/fieldContext.js';
 import { cn } from '../../../../ui/index.js';
@@ -127,7 +127,35 @@ export function PathElementEditor({ raw, resolved, slotKind, siblings = [], fram
         onReset={() => update({ fill: undefined })}
       />
       {raw.fill && (
-        <ColorPicker label={labels.pathFillColor} value={raw.fill} onChange={(c) => update({ fill: c })} fieldId={`path-fill-${raw.id}`} />
+        <>
+          <PaintFillPicker label={labels.pathFillColor} value={raw.fill} onChange={(c) => update({ fill: c })} fieldId={`path-fill-${raw.id}`} />
+          <NumberInput
+            label={labels.pathFillOpacity}
+            value={Math.round((raw.fillOpacity ?? 1) * 100)}
+            onChange={(v) => {
+              const clamped = Math.max(0, Math.min(100, v));
+              update({ fillOpacity: clamped >= 100 ? undefined : clamped / 100 });
+            }}
+            min={0}
+            max={100}
+            step={5}
+            suffix="%"
+            isDefault={raw.fillOpacity === undefined}
+            onReset={() => update({ fillOpacity: undefined })}
+          />
+          <SelectInput
+            variant="segmented"
+            label={labels.pathFillRule}
+            value={raw.fillRule ?? 'nonzero'}
+            options={[
+              { value: 'nonzero', label: 'nonzero' },
+              { value: 'evenodd', label: 'evenodd' },
+            ]}
+            onChange={(v) => update({ fillRule: v === 'nonzero' ? undefined : 'evenodd' })}
+            isDefault={raw.fillRule === undefined}
+            onReset={() => update({ fillRule: undefined })}
+          />
+        </>
       )}
       <ToggleSwitch
         label={labels.pathStroke}
@@ -139,6 +167,20 @@ export function PathElementEditor({ raw, resolved, slotKind, siblings = [], fram
       {raw.stroke && (
         <>
           <ColorPicker label={labels.pathStrokeColor} value={raw.stroke} onChange={(c) => update({ stroke: c })} fieldId={`path-stroke-${raw.id}`} />
+          <NumberInput
+            label={labels.pathStrokeOpacity}
+            value={Math.round((raw.strokeOpacity ?? 1) * 100)}
+            onChange={(v) => {
+              const clamped = Math.max(0, Math.min(100, v));
+              update({ strokeOpacity: clamped >= 100 ? undefined : clamped / 100 });
+            }}
+            min={0}
+            max={100}
+            step={5}
+            suffix="%"
+            isDefault={raw.strokeOpacity === undefined}
+            onReset={() => update({ strokeOpacity: undefined })}
+          />
           <DimensionInput
             label={labels.pathStrokeWidth}
             value={raw.width ?? DEFAULT_STROKE_WIDTH}
@@ -150,6 +192,32 @@ export function PathElementEditor({ raw, resolved, slotKind, siblings = [], fram
             onReset={() => update({ width: undefined })}
           />
           <DashField label={labels.connectorDash} tooltip={labels.connectorDashTooltip} value={raw.dash} onChange={(dash) => update({ dash })} />
+          <SelectInput
+            variant="segmented"
+            label={labels.pathStrokeCap}
+            value={raw.cap ?? 'butt'}
+            options={[
+              { value: 'butt', label: 'butt' },
+              { value: 'round', label: 'round' },
+              { value: 'square', label: 'square' },
+            ]}
+            onChange={(v) => update({ cap: v === 'butt' ? undefined : (v as 'round' | 'square') })}
+            isDefault={raw.cap === undefined}
+            onReset={() => update({ cap: undefined })}
+          />
+          <SelectInput
+            variant="segmented"
+            label={labels.pathStrokeJoin}
+            value={raw.join ?? 'miter'}
+            options={[
+              { value: 'miter', label: 'miter' },
+              { value: 'round', label: 'round' },
+              { value: 'bevel', label: 'bevel' },
+            ]}
+            onChange={(v) => update({ join: v === 'miter' ? undefined : (v as 'round' | 'bevel') })}
+            isDefault={raw.join === undefined}
+            onReset={() => update({ join: undefined })}
+          />
         </>
       )}
       {!widthTo && (

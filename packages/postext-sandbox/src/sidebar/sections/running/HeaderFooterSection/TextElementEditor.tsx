@@ -13,6 +13,7 @@ import type {
   Dimension,
   DimensionUnit,
   ColorValue,
+  PaintFill,
   ElementSize,
   VAlign,
   DesignTextAlign,
@@ -23,6 +24,7 @@ import {
   FontPicker,
   DimensionInput,
   NumberInput,
+  PaintFillPicker,
   ToggleSwitch,
   ColorPicker,
 } from '../../../../controls/index.js';
@@ -727,10 +729,10 @@ export function TextElementEditor({ raw, resolved, slotKind, siblings = [], fram
         };
         return (
           <>
-            <ColorPicker
+            <PaintFillPicker
               label={labels.headerFooterElementBoxBackgroundColor}
               value={bg ?? { hex: '#ffffff', model: 'hex' }}
-              onChange={(c: ColorValue) => updateBox({ backgroundColor: c })}
+              onChange={(c: PaintFill) => updateBox({ backgroundColor: c })}
               isDefault={!bg}
               onReset={() => updateBox({ backgroundColor: undefined })}
               fieldId={`headerFooter-text-bg-${raw.id}`}

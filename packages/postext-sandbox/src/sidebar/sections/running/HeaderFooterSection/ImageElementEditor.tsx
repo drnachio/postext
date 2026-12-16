@@ -359,6 +359,32 @@ export function ImageElementEditor({ raw, resolved, slotKind, siblings = [], fra
           }}
         />
       )}
+      {/* Element-level crop (#2288), composed with Resource.crop and cover fit. */}
+      <ToggleSwitch
+        label={labels.headerFooterImageCrop}
+        tooltip={labels.headerFooterImageCropTooltip}
+        checked={raw.crop !== undefined}
+        onChange={(on) => {
+          const next: DesignImageElement = { ...raw };
+          if (on) next.crop = { x: 0, y: 0, width: 1, height: 1 };
+          else delete next.crop;
+          onChange(next);
+        }}
+        isDefault={raw.crop === undefined}
+        onReset={() => {
+          const next: DesignImageElement = { ...raw };
+          delete next.crop;
+          onChange(next);
+        }}
+      />
+      {raw.crop && (
+        <div className="mb-1 flex flex-col gap-1 pl-2 border-l" style={{ borderColor: 'var(--rule)' }}>
+          <NumberInput label="X" value={Math.round(raw.crop.x * 100)} onChange={(v) => update({ crop: { ...raw.crop!, x: Math.max(0, Math.min(1, v / 100)) } })} min={0} max={100} step={1} suffix="%" />
+          <NumberInput label="Y" value={Math.round(raw.crop.y * 100)} onChange={(v) => update({ crop: { ...raw.crop!, y: Math.max(0, Math.min(1, v / 100)) } })} min={0} max={100} step={1} suffix="%" />
+          <NumberInput label={labels.width} value={Math.round(raw.crop.width * 100)} onChange={(v) => update({ crop: { ...raw.crop!, width: Math.max(0.01, Math.min(1, v / 100)) } })} min={1} max={100} step={1} suffix="%" />
+          <NumberInput label={labels.height} value={Math.round(raw.crop.height * 100)} onChange={(v) => update({ crop: { ...raw.crop!, height: Math.max(0.01, Math.min(1, v / 100)) } })} min={1} max={100} step={1} suffix="%" />
+        </div>
+      )}
       <PlacementFields
         placement={resolved.placement}
         slotKind={slotKind}

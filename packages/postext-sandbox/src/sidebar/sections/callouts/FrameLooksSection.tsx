@@ -2,9 +2,9 @@
 
 import { memo, useMemo, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
-import type { ColorValue, Dimension, FrameLookEntry } from 'postext';
+import { gradientCss, isGradientFill, resolveGradientFill, type ColorValue, type Dimension, type FrameLookEntry, type PaintFill } from 'postext';
 import { useSandboxDispatch, useSandboxLabels, useSandboxSelector } from '../../../context/SandboxContext.js';
-import { CollapsibleSection, ColorPicker, DimensionInput, FieldGroup, ItemCard, ItemCardListActions, moveCardState, openCard } from '../../../controls/index.js';
+import { CollapsibleSection, ColorPicker, DimensionInput, FieldGroup, ItemCard, ItemCardListActions, PaintFillPicker, moveCardState, openCard } from '../../../controls/index.js';
 import { FieldRow } from '../../../controls/FieldRow.js';
 import { Button, ConfirmPopover, IconButton } from '../../../ui/index.js';
 import { applyViewerEdit } from '../../../editor/viewerEdits.js';
@@ -91,12 +91,16 @@ function colourFields(labels: SandboxLabels): { title: string; fields: { path: s
 /** A small sample of the look: its fill, border and text colour. */
 function LookSwatch({ look }: { look: FrameLookEntry }) {
   const hex = (path: string[]) => (lookAt(look, path) as ColorValue | undefined)?.hex;
+  const bg = lookAt(look, ['background']) as PaintFill | undefined;
+  const bgStyle = bg && isGradientFill(bg)
+    ? { background: gradientCss(resolveGradientFill(bg)!) }
+    : { backgroundColor: (bg as ColorValue | undefined)?.hex ?? 'transparent' };
   return (
     <span
       aria-hidden="true"
       className="inline-flex h-5 w-8 shrink-0 items-center justify-center rounded text-[0.6rem] font-semibold"
       style={{
-        backgroundColor: hex(['background']) ?? 'transparent',
+        ...bgStyle,
         border: `2px solid ${hex(['border', 'color']) ?? 'var(--rule)'}`,
         color: hex(['body', 'color']) ?? 'var(--foreground)',
       }}
@@ -133,6 +137,7 @@ function FrameLookCard({ look, uses, otherIds, onChange, onRename, onRemove }: F
     if (draftSlug !== look.id) onRename(draftSlug);
   };
   const tracking = lookAt(look, ['body', 'letterSpacing']) as Dimension | undefined;
+  const wordSp = lookAt(look, ['body', 'wordSpacing']) as Dimension | undefined;
   return (
     <SearchScope title={`${look.name ?? ''} ${look.id}`} overridden>
       <ItemCard
@@ -186,6 +191,21 @@ function FrameLookCard({ look, uses, otherIds, onChange, onRename, onRemove }: F
         {colourFields(labels).map((group) => (
           <FieldGroup key={group.title} title={group.title}>
             {group.fields.map((f) => {
+              const isPaint = (f.path.length === 1 && f.path[0] === 'background') || (f.path.length === 2 && f.path[0] === 'label' && f.path[1] === 'background');
+              if (isPaint) {
+                const value = lookAt(look, f.path) as PaintFill | undefined;
+                return (
+                  <PaintFillPicker
+                    key={f.path.join('.')}
+                    label={f.label}
+                    value={value ?? UNSET}
+                    onChange={(c) => onChange(lookWith(look, f.path, c))}
+                    isDefault={value === undefined}
+                    onReset={() => onChange(lookWith(look, f.path, undefined))}
+                    fieldId={`frameLooks-${look.id}-${f.path.join('-')}`}
+                  />
+                );
+              }
               const value = lookAt(look, f.path) as ColorValue | undefined;
               return (
                 <ColorPicker
@@ -200,16 +220,29 @@ function FrameLookCard({ look, uses, otherIds, onChange, onRename, onRemove }: F
               );
             })}
             {group.title === labels.frameLookGroupText && (
-              <DimensionInput
-                label={labels.pageTemplatesLookTracking}
-                value={tracking ?? { value: 0, unit: 'em' }}
-                onChange={(d) => onChange(lookWith(look, ['body', 'letterSpacing'], d))}
-                min={-1}
-                step={0.005}
-                units={['em', 'pt', 'px']}
-                isDefault={tracking === undefined}
-                onReset={() => onChange(lookWith(look, ['body', 'letterSpacing'], undefined))}
-              />
+              <>
+                <DimensionInput
+                  label={labels.pageTemplatesLookTracking}
+                  value={tracking ?? { value: 0, unit: 'em' }}
+                  onChange={(d) => onChange(lookWith(look, ['body', 'letterSpacing'], d))}
+                  min={-1}
+                  step={0.005}
+                  units={['em', 'pt', 'px']}
+                  isDefault={tracking === undefined}
+                  onReset={() => onChange(lookWith(look, ['body', 'letterSpacing'], undefined))}
+                />
+                <DimensionInput
+                  label={labels.bodyWordSpacing}
+                  tooltip={labels.bodyWordSpacingTooltip}
+                  value={wordSp ?? { value: 0, unit: 'em' }}
+                  onChange={(d) => onChange(lookWith(look, ['body', 'wordSpacing'], d.value === 0 ? undefined : d))}
+                  min={-0.5}
+                  step={0.01}
+                  units={['em', 'pt', 'px']}
+                  isDefault={wordSp === undefined}
+                  onReset={() => onChange(lookWith(look, ['body', 'wordSpacing'], undefined))}
+                />
+              </>
             )}
           </FieldGroup>
         ))}

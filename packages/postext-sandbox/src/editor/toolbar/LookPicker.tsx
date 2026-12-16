@@ -1,7 +1,7 @@
 'use client';
 
 import type { RefObject } from 'react';
-import type { ColorValue, FrameLookEntry } from 'postext';
+import { gradientCss, isGradientFill, resolveGradientFill, type ColorValue, type FrameLookEntry } from 'postext';
 import type { SandboxLabels } from '../../types/labels.js';
 import { Popover } from '../../ui/index.js';
 import type { FramePiece } from '../../templates/frameLooks.js';
@@ -14,12 +14,16 @@ function withCode(text: string) {
 /** A small sample of a look: its fill, border and text colour. */
 function Swatch({ look }: { look: FrameLookEntry | null }) {
   const hex = (c: ColorValue | undefined) => c?.hex;
+  const bg = look?.background;
+  const bgStyle = bg && isGradientFill(bg)
+    ? { background: gradientCss(resolveGradientFill(bg)!) }
+    : { backgroundColor: hex(bg as ColorValue | undefined) ?? 'transparent' };
   return (
     <span
       aria-hidden="true"
       className="inline-flex h-6 w-9 shrink-0 items-center justify-center rounded text-[0.65rem] font-semibold"
       style={{
-        backgroundColor: hex(look?.background) ?? 'transparent',
+        ...bgStyle,
         border: `2px ${look ? 'solid' : 'dashed'} ${hex(look?.border?.color) ?? 'var(--rule)'}`,
         color: hex(look?.body?.color) ?? 'var(--foreground)',
       }}

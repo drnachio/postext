@@ -220,6 +220,22 @@ export function detailFor(payload: WarningPayload, labels: SandboxLabels, locale
     case 'frameOutsideArea':
       return `${payload.frame}${payload.locale ? ` (${payload.locale})` : ''} — ${frameOutsideDetail(payload, labels, locale)}`;
     case 'decorationOverlap': return `${payload.element}${payload.locale ? ` (${payload.locale})` : ''} — ${decorationOverlapDetail(payload, labels, locale)}`; // #2276
+    case 'duplicatePageId':
+      return labels.warningsDuplicatePageIdDetail.replace('__id__', payload.id).replace('__first__', String(payload.firstPage)).replace('__page__', String(payload.page));
+    case 'duplicatePageLabel':
+      return labels.warningsDuplicatePageLabelDetail.replace('__label__', payload.label).replace('__first__', String(payload.firstPage)).replace('__page__', String(payload.page));
+    case 'pageLabelOutOfSequence':
+      return labels.warningsPageLabelOutOfSequenceDetail.replace('__label__', payload.label).replace('__prev__', payload.previousLabel).replace('__expected__', payload.expectedLabel).replace('__page__', String(payload.page));
+    case 'overlayOutsideComposedPage':
+      return labels.warningsOverlayOutsideComposedPageDetail;
+    case 'overlayFrameUnknown':
+      return labels.warningsOverlayFrameUnknownDetail.replace('__frame__', payload.frame).replace('__template__', payload.template).replace('__page__', String(payload.page));
+    case 'overlayRegionMissing':
+      return labels.warningsOverlayRegionMissingDetail.replace('__page__', String(payload.page));
+    case 'overlayRegionOutOfBounds':
+      return labels.warningsOverlayRegionOutOfBoundsDetail.replace('__page__', String(payload.page));
+    case 'overlayRegionOverlap':
+      return labels.warningsOverlayRegionOverlapDetail.replace('__page__', String(payload.page));
     case 'folioMissing':
       // A folio or running head a page lost that its siblings draw (#1163).
       return `${payload.elementId} (${payload.slot}) — ${labels.warningsFolioMissingDetail

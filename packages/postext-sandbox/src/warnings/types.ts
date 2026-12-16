@@ -591,6 +591,14 @@ export type WarningPayload =
   | { kind: 'cffEmbeddedWhole'; family: string; weight: number; style: 'normal' | 'italic'; bytes: number; stale?: true }
   /** The comic pages' warnings (`:::page`, #553). */
   | ComicWarningPayload | ConformanceWarningPayload | GlossaryMarginPayload | GlossaryUnmarkedPayload | CodeCalloutPayload | DecorationOverlapPayload
+  | { kind: 'duplicatePageId'; id: string; firstPage: number; page: number }
+  | { kind: 'duplicatePageLabel'; label: string; firstPage: number; page: number }
+  | { kind: 'pageLabelOutOfSequence'; label: string; previousLabel: string; expectedLabel: string; page: number }
+  | { kind: 'overlayOutsideComposedPage' }
+  | { kind: 'overlayFrameUnknown'; frame: string; template: string; page: number }
+  | { kind: 'overlayRegionMissing'; page: number }
+  | { kind: 'overlayRegionOutOfBounds'; page: number }
+  | { kind: 'overlayRegionOverlap'; page: number }
   /** A print preflight finding (#605): the engine's check, or what a
    *  placed PDF brings in. `page` is the book page number to jump to. */
   | { kind: 'preflight'; check: PreflightCheck; page?: number }

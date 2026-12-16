@@ -288,6 +288,17 @@ export function HeadingLevelSection({
         onReset={() => onReset(level, 'letterSpacing')}
         units={TRACKING_UNITS}
       />
+      <DimensionInput
+        label={labels.bodyWordSpacing}
+        value={resolved.wordSpacing ?? ZERO_PT}
+        onChange={(dim) => onUpdate(level, { wordSpacing: dim.value === 0 ? undefined : dim })}
+        min={-5}
+        step={0.05}
+        tooltip={labels.bodyWordSpacingTooltip}
+        isDefault={raw?.wordSpacing === undefined}
+        onReset={() => onReset(level, 'wordSpacing')}
+        units={TRACKING_UNITS}
+      />
       <TextInput
         label={labels.headingNumberingTemplate}
         value={resolved.numberingTemplate ?? ''}

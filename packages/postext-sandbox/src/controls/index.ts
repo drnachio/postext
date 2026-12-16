@@ -1,6 +1,7 @@
 export { CollapsibleSection } from './CollapsibleSection.js';
 export { ToggleSwitch } from './inputs/ToggleSwitch.js';
 export { ColorPicker } from './color/ColorPicker.js';
+export { PaintFillPicker } from './color/PaintFillPicker.js';
 export { DimensionInput } from './inputs/DimensionInput.js';
 export { SelectInput } from './inputs/SelectInput.js';
 export { NumberInput } from './inputs/NumberInput.js';

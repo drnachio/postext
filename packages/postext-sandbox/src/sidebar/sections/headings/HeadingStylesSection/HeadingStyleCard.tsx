@@ -87,7 +87,7 @@ export function HeadingStyleCard({ style, otherIds, base, onChange, onRename, on
     set('advancedDesign', next);
   };
   const headingFields: (keyof HeadingStyleConfig)[] = [
-    'fontSize', 'lineHeight', 'fontFamily', 'figureStyle', 'fontWeight', 'color', 'italic', 'textTransform', 'letterSpacing',
+    'fontSize', 'lineHeight', 'fontFamily', 'figureStyle', 'fontWeight', 'color', 'italic', 'textTransform', 'letterSpacing', 'wordSpacing',
     'marginTop', 'marginBottom', 'snapToGrid', 'regainGrid', 'snapTopToGrid', 'lineSpan', 'indent', 'firstLineIndent', 'jidori', 'dropCap', 'breakBefore', 'span', 'hidden', 'advancedDesign',
   ];
   const hasHeadingOverrides = headingFields.some((f) => style[f] !== undefined);
@@ -427,6 +427,17 @@ export function HeadingStyleCard({ style, otherIds, base, onChange, onRename, on
           tooltip={labels.headingLetterSpacingTooltip}
           isDefault={unset('letterSpacing')}
           onReset={() => set('letterSpacing', undefined)}
+          units={TRACKING_UNITS}
+        />
+        <DimensionInput
+          label={labels.bodyWordSpacing}
+          value={style.wordSpacing ?? lvl.wordSpacing ?? ZERO_PT}
+          onChange={(dim) => set('wordSpacing', dim.value === 0 ? undefined : dim)}
+          min={-5}
+          step={0.05}
+          tooltip={labels.bodyWordSpacingTooltip}
+          isDefault={unset('wordSpacing')}
+          onReset={() => set('wordSpacing', undefined)}
           units={TRACKING_UNITS}
         />
         <DimensionInput

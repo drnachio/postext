@@ -267,6 +267,17 @@ export function ParagraphStyleCard({
         isDefault={unset('letterSpacing')}
         onReset={() => onResetField('letterSpacing')}
       />
+      <DimensionInput
+        label={labels.bodyWordSpacing}
+        value={resolved.wordSpacing ?? ZERO_EM}
+        onChange={(v) => onChange({ wordSpacing: v.value === 0 ? undefined : v })}
+        min={-0.5}
+        step={0.01}
+        units={TRACKING_UNITS}
+        tooltip={labels.bodyWordSpacingTooltip}
+        isDefault={unset('wordSpacing')}
+        onReset={() => onResetField('wordSpacing')}
+      />
       <SelectInput
         label={labels.alignmentLabel} tooltip={labels.alignmentHelp}
         value={resolved.textAlign}
@@ -275,6 +286,32 @@ export function ParagraphStyleCard({
         isDefault={unset('textAlign')}
         onReset={() => onResetField('textAlign')}
       />
+      {resolved.textAlign === 'justify' && (
+        <>
+          <NumberInput
+            label={labels.bodyMinWordSpacing}
+            tooltip={labels.bodyMinWordSpacingTooltip}
+            value={resolved.minWordSpacing ?? 0.75}
+            onChange={(v) => onChange({ minWordSpacing: v })}
+            min={0.5}
+            max={1}
+            step={0.05}
+            isDefault={unset('minWordSpacing')}
+            onReset={() => onResetField('minWordSpacing')}
+          />
+          <NumberInput
+            label={labels.bodyMaxWordSpacing}
+            tooltip={labels.bodyMaxWordSpacingTooltip}
+            value={resolved.maxWordSpacing ?? 1.5}
+            onChange={(v) => onChange({ maxWordSpacing: v })}
+            min={1}
+            max={3}
+            step={0.05}
+            isDefault={unset('maxWordSpacing')}
+            onReset={() => onResetField('maxWordSpacing')}
+          />
+        </>
+      )}
       {(cjkDocument || style.wordBreak !== undefined) && (
         <SelectInput
           label={labels.cjkWordBreak}

@@ -4,7 +4,7 @@
 // section through tab hosts (#1276: split out of CalloutStylesSection.tsx).
 import { type Resource, type CalloutLabelConfig, uniformRadius, type CalloutLabelIconKind } from 'postext';
 import { useSandboxLabels } from '../../../../context/SandboxContext.js';
-import { CollapsibleSection, ToggleSwitch, FontPicker, DimensionInput, NumberInput, ColorPicker, SelectInput, TextInput } from '../../../../controls/index.js';
+import { CollapsibleSection, ToggleSwitch, FontPicker, DimensionInput, NumberInput, ColorPicker, PaintFillPicker, SelectInput, TextInput } from '../../../../controls/index.js';
 import { CornerRadiusFields } from '../../running/HeaderFooterSection/shapeFields.js';
 import { useRightToLeftFlow, flowSideLabels } from '../../../settings/flowSides.js';
 import { joinedTabPatch, labelIconKindPatch, GlyphPicker, ShapeFields, TintFields } from './iconFields.js';
@@ -116,7 +116,7 @@ export function CalloutLabelFields({ style, resolved, onChange, onResetField, se
               onReset={() => resetGroupField('label', 'color')}
               fieldId={`${fieldId}-label`}
             />
-            <ColorPicker
+            <PaintFillPicker
               label={labels.calloutStyleLabelBackground}
               value={resolved.label.background}
               onChange={(v) => label({ background: v })}
