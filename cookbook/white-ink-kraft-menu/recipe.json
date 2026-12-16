@@ -30,6 +30,7 @@
       "paragraph-styles",
       "tab-stops",
       "callout-styles",
+      "screen-overrides",
       "pdf-export",
       "canvas-rendering"
     ]
@@ -39,8 +40,8 @@
   ],
   "gotchas": [],
   "engine": {
-    "postext": "1.85.1",
-    "postextPdf": "1.85.1"
+    "postext": "1.138.5",
+    "postextPdf": "1.138.5"
   },
   "kit": [
     "core",
@@ -118,7 +119,7 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-11-13",
-  "updated": "2026-11-13",
+  "updated": "2026-12-16",
   "downloads": {
     "pdf": true
   },

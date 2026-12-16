@@ -16,7 +16,7 @@ title: "Horno Alto"
 *Dense and dark, best sliced thin and kept a week*
 
 **Olive oil loaf**, 500 g :tab **3.60**\
-*The one we make the toast with*
+*Soft crumb, golden crust; the loaf we cut for toast*
 
 **Bread of the day**, ask at the counter :tab **3.90**
 :::
@@ -35,14 +35,14 @@ title: "Horno Alto"
 **Cheese and quince twist** :tab **2.60**
 :::
 
-# At the counter {style="square" photo="coffee" kicker="Coffee and breakfast"}
+# At the counter {style="wide" photo="coffee" kicker="Coffee and breakfast"}
 
 ## Coffee
 
 :::paragraphs{style="dish"}
 **Espresso** :tab **1.40**
 
-**Cortado**, a splash of milk :tab **1.60**
+**Cortado**, espresso cut with warm milk :tab **1.60**
 
 **Café con leche**, large cup :tab **2.10**
 
@@ -52,7 +52,7 @@ title: "Horno Alto"
 ## Breakfast
 
 :::paragraphs{style="dish"}
-**Toast with tomato and olive oil** :tab **3.20**
+**Toast with crushed tomato and olive oil** :tab **3.20**
 
 **Toast with butter and apricot jam** :tab **3.00**
 
@@ -60,7 +60,7 @@ title: "Horno Alto"
 :::
 
 :::callout{type="bake"}
-**Today’s bake.** Pumpkin and walnut loaf, from eleven until it runs out. Ask for a slice warm with butter.
+**Today’s bake.** Pumpkin and walnut loaf, warm from the oven at eleven until it runs out. Ask for a thick slice with salted butter.
 :::
 
 # Since 1987 {style="back"}
@@ -71,6 +71,14 @@ The oven in the back room was built by Rosa Alto’s father the year the bakery 
 We bake with flour from two mills in the province, butter from Asturias and eggs from the farm on the Sigüenza road. What is not sold by seven goes to the shelter on Calle Mayor.
 :::
 
+## Whole loaves & orders
+
+:::paragraphs{style="story"}
+Call before noon to set aside a whole loaf for the afternoon, or ask at the counter by Thursday for weekend bakes: fig and anise loaves on Saturday, rosemary focaccia on Sunday.
+
+Every loaf is kneaded by hand in a kitchen that handles wheat, rye, dairy, eggs, tree nuts and sesame. Ask at the counter for the full ingredient list.
+:::
+
 :::callout{type="hours"}
 **Tuesday to Friday** :tab 7.00 – 19.00\
 **Saturday and Sunday** :tab 8.00 – 19.00\
@@ -78,5 +86,5 @@ We bake with flour from two mills in the province, butter from Asturias and eggs
 :::
 
 :::paragraphs{style="story"}
-*Calle del Pozo 14 · 949 214 387 · We cut whole loaves on request.*
+*Calle del Pozo 14 · 949 214 387 · Whole loaves sliced on request.*
 :::
