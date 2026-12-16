@@ -25,13 +25,14 @@
       "page-role-filters",
       "callout-styles",
       "color-palette",
-      "widows-orphans-runts"
+      "widows-orphans-runts",
+      "screen-overrides"
     ]
   },
   "answers": ["Q205", "Q212"],
   "gotchas": [],
   "related": ["epub-fixed-and-reflowable", "primary-workbook-activities", "print-and-screen-editions"],
-  "engine": { "postext": "1.65.0" },
+  "engine": { "postext": "1.138.3" },
   "kit": ["core", "fonts", "viewer", "images"],
   "sample": { "locales": ["en", "es"] },
   "capture": { "hero": 1, "card": "page" },
@@ -62,5 +63,5 @@
   },
   "license": { "code": "MIT", "content": "CC-BY-4.0" },
   "created": "2026-10-31",
-  "updated": "2026-11-01"
+  "updated": "2026-12-16"
 }

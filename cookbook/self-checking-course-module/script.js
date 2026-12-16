@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 179 · A course module with a test answered on screen ═══
 // https://postext.dev/en/cookbook/self-checking-course-module
 // Code: MIT · Text: original (CC BY 4.0) · Painting: generated with diffusion models
-// Fonts: Source Serif 4, Archivo (SIL OFL 1.1) · Needs postext ≥ 1.65.0
+// Fonts: Source Serif 4, Archivo (SIL OFL 1.1) · Needs postext ≥ 1.138.3
 import {
   buildDocumentWithFonts, renderPageToCanvas, registerResourceImage, renderToHtml,
   attachExercises, exerciseSolutionValue,
@@ -46,7 +46,7 @@ const practice = {
 // The test: one check, no fresh start, the solution only once the check is spent. On paper
 // the same questions print without their key.
 const test = {
-  id: 'test', extends: 'practice', box: 'test',
+  id: 'test', extends: 'practice', box: 'test', itemSpacing: em(0.05),
   number: { shape: 'square', background: col('slate') },
   match: { color: col('slate') },
   solutions: { placement: 'none' },
@@ -94,13 +94,23 @@ const footer = { elements: [head('drop-folio', '{pageNumber}', 'all', 'bottom', 
   { ...folio, pages: 'opener', placement: at('page', 'bottom', 0, -11) })] };
 const sansBody = { fontFamily: SANS, fontSize: pt(9.5), lineHeight: pt(13.5), color: col('ink'),
   boldColor: col('ink'), firstLineIndent: pt(0) };
+const screenSlot = { // htmlViewer.overrides: stacked opener without print bleed or heads
+  painting: at('container', 'top-left', 0, 0, { width: 'fill', height: mm(78) }),
+  kicker: at('container', 'top-left', 0, 84),
+  title: at('#kicker', 'below', 0, 3, { width: 'fill' }),
+  lead: at('#title', 'below', 0, 4, { width: 'fill' }) };
+const screen = { page: { margins: { top: mm(14), bottom: mm(16) } },
+  header: { elements: [] }, footer: { elements: [] }, headings: { levels: [{ level: 1,
+    breakBefore: { enabled: false }, advancedDesign: { enabled: true, minHeight: mm(115),
+      slot: { elements: opener.slot.elements.map((e) => ({ ...e,
+        ...(e.id === 'title' && { fontSize: pt(40) }), placement: screenSlot[e.id] })) } } }] } };
 
 const config = {
-  locale: t({ en: 'en-us', es: 'es' }),
+  locale: t({ en: 'en-gb', es: 'es' }),
   colorPalette,
   page: { sizePreset: 'custom', width: mm(176), height: mm(250), dpi: 96, // CSS px on screen
     backgroundColor: col('paper'),
-    margins: { top: mm(TOP), bottom: mm(22), left: mm(21), right: mm(OUTER), mirror: true } },
+    margins: { top: mm(TOP), bottom: mm(20), left: mm(21), right: mm(OUTER), mirror: true } },
   layout: { layoutType: 'single' },
   bodyText: { fontFamily: TEXT, fontSize: pt(10.8), lineHeight: pt(LEAD), color: col('ink'),
     boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
@@ -129,14 +139,13 @@ const config = {
       body: sansBody, marginTop: mm(1), marginBottom: mm(1.5), keepTogether: true },
     { id: 'test', title: '', backgroundEnabled: false,
       stripe: { enabled: true, side: 'top', width: pt(2.5), color: col('slate') },
-      padding: { top: mm(2.5), right: mm(0), bottom: mm(0), left: mm(0) },
-      marginTop: mm(2), marginBottom: mm(0), keepTogether: true },
+      padding: { top: mm(1.8), right: mm(0), bottom: mm(0), left: mm(0) },
+      marginTop: mm(1.2), marginBottom: mm(3.8), keepTogether: true },
   ],
   paragraphStyles: [{ id: 'colophon', ...label, fontWeight: 400, letterSpacing: pt(0),
     textTransform: 'none', lineHeight: pt(10), textAlign: 'left', firstLineIndent: pt(0),
-    marginTop: mm(3) }],
-  header,
-  footer,
+    marginTop: mm(2.5) }],
+  header, footer, htmlViewer: { overrides: screen },
 };
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────

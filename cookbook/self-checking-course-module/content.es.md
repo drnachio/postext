@@ -5,11 +5,11 @@ subtitle: "Un curso de ciencias de la Tierra"
 
 # Terremotos {kicker="Módulo 4 · El planeta inquieto" lead="Por qué tiembla el suelo, cómo viaja la sacudida y cómo se mide."}
 
-Casi siempre, las rocas que pisamos parecen inmóviles. No lo están. Las placas de la capa externa de la Tierra se deslizan unas junto a otras a la velocidad a la que crecen las uñas, unos pocos centímetros al año. Donde dos placas se encuentran, la fricción suele dejar trabadas las rocas a ambos lados de una falla, de modo que el movimiento no es suave. Las rocas se doblan y acumulan energía, igual que una regla que doblamos sobre el borde de la mesa.
+Casi siempre, las rocas que pisamos parecen inmóviles. No lo están. Las placas de la capa externa de la Tierra se deslizan unas junto a otras a la velocidad a la que crecen las uñas, unos pocos centímetros al año. Donde dos placas se encuentran, la fricción suele dejar trabadas las rocas a ambos lados de una falla, de modo que el movimiento no es suave. Las rocas se doblan y acumulan energía, igual que una regla arqueada sobre el borde de una mesa.
 
 ## Donde se rompe el suelo
 
-Un terremoto empieza cuando el esfuerzo sobre una falla trabada supera la fricción que la sujeta. La falla se desliza, a menudo unos metros en pocos segundos, y las rocas dobladas de cada lado recuperan de golpe su forma. Es la teoría del rebote elástico, que propuso el geólogo Harry Fielding Reid tras el terremoto de San Francisco de 1906, cuando aparecieron vallas y caminos que cruzaban la falla de San Andrés desplazados hasta seis metros.
+Un terremoto comienza cuando el esfuerzo sobre una falla trabada supera la fricción que la sujeta. La falla se desliza, a veces varios metros en pocos segundos, y las rocas dobladas de cada lado recobran de golpe su forma original. Es la teoría del rebote elástico, que propuso el geólogo Harry Fielding Reid tras el terremoto de San Francisco de 1906, cuando aparecieron vallas y caminos que cruzaban la falla de San Andrés desplazados hasta seis metros.
 
 El punto bajo tierra donde empieza el deslizamiento es el **hipocentro**, o foco. El punto de la superficie que queda justo encima es el **epicentro**. Los terremotos se producen sobre todo en los bordes de las placas, y los mayores, alrededor del Pacífico, donde las placas oceánicas se hunden bajo sus vecinas.
 
@@ -17,16 +17,16 @@ El punto bajo tierra donde empieza el deslizamiento es el **hipocentro**, o foco
 
 La energía liberada en el foco se propaga en forma de ondas sísmicas. Las primeras en llegar son las **ondas P** (primarias), que comprimen y estiran la roca, como el sonido. Atraviesan sólidos y líquidos a unos 6 km por segundo en la corteza. Después llegan las **ondas S** (secundarias), que sacuden la roca de lado a lado. Son más lentas, unos 3,5 km por segundo, y no atraviesan los líquidos. Las últimas son las ondas superficiales, que causan la mayor parte de los daños.
 
-Como las dos ondas viajan a velocidades distintas, el intervalo entre ellas crece con la distancia. Un sismógrafo que registra la onda P y, 20 segundos después, la onda S está a unos 160 km del epicentro: unos 8 km por cada segundo de retraso. Una estación da la distancia; tres estaciones, cada una con un círculo de su distancia trazado en el mapa, dan el epicentro donde se cortan los círculos.
+Como las dos ondas viajan a velocidades distintas, el intervalo entre ellas crece con la distancia. Un sismógrafo que registra la onda P y, 20 segundos después, la onda S está a unos 160 km del epicentro: unos 8 km por cada segundo de retraso. Una estación da la distancia; tres estaciones, cada una con una circunferencia de ese radio trazada en el mapa, localizan el epicentro allí donde se cortan.
 
 ## Medir un terremoto
 
-Un terremoto se describe con dos números. Su **magnitud** mide el tamaño del suceso en su origen, y un terremoto tiene una sola magnitud. Cada punto entero de la escala libera unas 32 veces más energía, de modo que uno de magnitud 7 libera unas mil veces más que uno de magnitud 5. El mayor terremoto registrado sacudió Valdivia, en el sur de Chile, el 22 de mayo de 1960, con magnitud 9,5.
+Un terremoto se describe con dos medidas distintas. Su **magnitud** indica el tamaño del sismo en su origen y es única para cada terremoto. Cada punto entero de la escala libera unas 32 veces más energía, de modo que uno de magnitud 7 libera unas mil veces más que uno de magnitud 5. El mayor terremoto registrado sacudió Valdivia, en el sur de Chile, el 22 de mayo de 1960, con magnitud 9,5.
 
-La **intensidad** mide la sacudida en un lugar concreto, por lo que sintió la gente y lo que se dañó. Se expresa en números romanos en la escala de Mercalli modificada, desde I (casi nadie lo nota) hasta XII (destrucción casi total), y un terremoto tiene muchas intensidades, que bajan al alejarse del epicentro.
+La **intensidad** mide la sacudida en un lugar concreto, a partir de lo que siente la población y los daños observados. Se expresa en números romanos en la escala de Mercalli modificada, desde I (casi nadie lo nota) hasta XII (destrucción casi total), y varía según la distancia al epicentro.
 
 :::callout{type="keep" title="Si el suelo empieza a temblar"}
-Agáchate, ponte a **cubierto** bajo una mesa resistente y **agárrate** hasta que pare la sacudida.
+**Agáchate**, ponte a **cubierto** bajo una mesa resistente y **agárrate** hasta que pase la sacudida.
 :::
 
 ## Práctica
@@ -44,16 +44,16 @@ Elige la respuesta correcta.
    - [ ] las ondas P
    - [x] las ondas S
    - [ ] las ondas sonoras
-3. Cada punto entero de magnitud multiplica la energía por unas
-   - [ ] 10 veces
-   - [ ] 1000 veces
-   - [x] 32 veces
+3. ¿Cuántas veces más energía libera cada punto entero de magnitud?
+   - [ ] unas 10 veces
+   - [ ] unas 1000 veces
+   - [x] unas 32 veces
 :::
 
 :::exercise{style="practice" bank}
 Completa el texto con las palabras del recuadro.
 
-::bank[funde | gravedad]
+::bank[funden | gravedad]
 
 A lo largo de una falla trabada, las rocas se [[doblan]] y acumulan energía. Cuando el esfuerzo vence a la [[fricción]], la falla se desliza y las rocas recuperan su forma: es la teoría del [[rebote]] elástico. Un [[sismógrafo]] registra las ondas.
 :::
@@ -76,7 +76,7 @@ La magnitud es un solo número para todo el terremoto; la intensidad cambia de u
 
 ## Examen del módulo
 
-Cada pregunta se comprueba una sola vez y no se repite; su solución se abre al gastar la comprobación. Se aprueba con el 70 % de aciertos.
+Cada pregunta admite una sola comprobación y no se puede repetir; la solución se muestra al agotarla. Se aprueba con el 70 % de aciertos.
 
 :::exercise{#test-statements style="test" type=truefalse}
 ¿Verdadero o falso?
@@ -111,9 +111,11 @@ Ordena los sucesos.
 :::
 
 :::exercise{#test-distance style="test"}
-Una estación registra la onda P a las 10:02:05 y la onda S a las 10:02:30. El retraso es de [[25]] segundos, así que el epicentro está a unos [[200]] km de la estación. Para situar el epicentro hacen falta al menos [[tres | 3]] estaciones.
+Calcula la distancia al epicentro.
+
+Una estación registra la onda P a las 10:02:05 y la onda S a las 10:02:30. El retraso es de [[25]] segundos, así que el epicentro está a unos [[200]] km. Para situar el epicentro hacen falta al menos [[tres | 3]] estaciones.
 :::
 
 :::paragraphs{style="colophon"}
-Compuesto en Source Serif 4 y Archivo (SIL OFL) · Texto: original, CC BY 4.0 · Pintura: generada con modelos de difusión
+Compuesto en Source Serif 4 y Archivo (SIL OFL) · Texto original (CC BY 4.0) · Pintura: modelos de difusión
 :::
