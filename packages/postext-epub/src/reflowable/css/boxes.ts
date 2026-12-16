@@ -1,6 +1,6 @@
 // The book stylesheet's rules for callouts, composed pages' frames, exercise
 // boxes and paragraph styles (#1276: split out of css.ts).
-import { rule, ALIGN, TRACKED_LIGATURES, hexLuminance } from './helpers.js';
+import { rule, ALIGN, TRACKED_LIGATURES, hexLuminance, legibleOnLight } from './helpers.js';
 import { idOf, round } from '../inline.js';
 import { isCornerRadii, type CornerRadius, type Dimension, uniformRadius, type ResolvedConfig, type ColorValue, type ResolvedBodyTextConfig } from 'postext';
 import type { StylesheetOptions, CssRule } from './types.js';
@@ -145,11 +145,16 @@ export function createBoxRules(deps: BoxRulesDeps) {
       out.push(rule(`${under('em')}, ${under('i')}`, [color(italicCol)]));
     }
     // Restore near-white heading colours inside dark-background callout boxes
-    // where they remain legible (#2245).
+    // where they remain legible (#2245, #2304).
     if (s.backgroundEnabled && (hexLuminance(s.background?.hex) ?? 1) < 0.45) {
       for (const level of config.headings.levels) {
         if (level.level >= 1 && level.level <= 6 && (hexLuminance(level.color?.hex) ?? 0) > 0.85) {
           out.push(rule(under(`h${level.level}`), [color(level.color)]));
+        }
+      }
+      for (const hs of config.headingStyles) {
+        if ((hexLuminance(hs.overrides.color?.hex) ?? 0) > 0.85) {
+          out.push(rule(under(`.${idOf('hs-', hs.id)}`), [color(hs.overrides.color)]));
         }
       }
     }
@@ -302,11 +307,12 @@ export function createBoxRules(deps: BoxRulesDeps) {
     const mt = px(s.marginTop, sPx);
     const mb = px(s.marginBottom, sPx);
     const sb = px(s.spaceBetween, sPx);
+    const pColor = legibleOnLight(s.color, body.color) ?? s.color;
     out.push(rule(`p.${cls}, div.pt-verse.${cls}, div.pt-stanza.${cls}`, [
       fam(s.fontFamily),
       `font-size: ${round(sPx / bodyPx)}em`,
       lh(s.lineHeight, sPx),
-      color(s.color),
+      color(pColor),
       `text-align: ${ALIGN[s.textAlign] ?? 'start'}`,
       s.fontWeight !== body.fontWeight && `font-weight: ${s.fontWeight}`,
       s.italic && 'font-style: italic',
@@ -348,8 +354,9 @@ export function createBoxRules(deps: BoxRulesDeps) {
     } else if (bodyHang) {
       out.push(rule(`p.${cls}`, ['padding-inline-start: 0']));
     }
-    // Bold and italic colours/weights declared on a paragraph style (#2101).
-    const pBoldCol = s.boldColor ?? (s.color.hex !== body.color.hex ? s.color : undefined);
+    // Bold and italic colours/weights declared on a paragraph style (#2101, #2304).
+    const rawBold = s.boldColor ?? (s.color.hex !== body.color.hex ? s.color : undefined);
+    const pBoldCol = legibleOnLight(rawBold, body.boldColor, body.color);
     const pBoldDecls = [
       pBoldCol && pBoldCol.hex !== body.boldColor?.hex && color(pBoldCol),
       s.boldFontWeight !== body.boldFontWeight && `font-weight: ${s.boldFontWeight}`,
@@ -357,7 +364,8 @@ export function createBoxRules(deps: BoxRulesDeps) {
     if (pBoldDecls.some(Boolean)) {
       out.push(rule(`p.${cls} strong, p.${cls} b, aside.pt-callout p.${cls} strong, aside.pt-callout p.${cls} b`, pBoldDecls));
     }
-    const pItalicCol = s.italicColor ?? (s.color.hex !== body.color.hex ? s.color : undefined);
+    const rawItalic = s.italicColor ?? (s.color.hex !== body.color.hex ? s.color : undefined);
+    const pItalicCol = legibleOnLight(rawItalic, body.italicColor, body.color);
     if (pItalicCol && pItalicCol.hex !== body.italicColor?.hex) {
       out.push(rule(`p.${cls} em, p.${cls} i, aside.pt-callout p.${cls} em, aside.pt-callout p.${cls} i`, [color(pItalicCol)]));
     }
@@ -384,9 +392,12 @@ export function createBoxRules(deps: BoxRulesDeps) {
       const exFrame = exerciseFrames.has(c.id) || c.id.startsWith('__postext-ex');
       const pSel = exFrame ? `aside.${cCls} p.${cls}, div.pt-exercise.${cCls} p.${cls}` : `aside.${cCls} p.${cls}`;
       const midSel = exFrame ? `aside.${cCls} p.${cls}.pt-ps-mid, div.pt-exercise.${cCls} p.${cls}.pt-ps-mid` : `aside.${cCls} p.${cls}.pt-ps-mid`;
+      const darkBox = c.backgroundEnabled && (hexLuminance(c.background?.hex) ?? 1) < 0.45;
+      const restoreLight = darkBox && !inh?.has('color') && (hexLuminance(s.color.hex) ?? 0) > 0.85;
       out.push(rule(pSel, [
         inh?.has('fontFamily') && c.body.fontFamily !== s.fontFamily && fam(c.body.fontFamily),
         inh?.has('color') && c.body.color.hex !== s.color.hex && color(c.body.color),
+        restoreLight && color(s.color),
         inh?.has('fontWeight') && c.body.fontWeight !== s.fontWeight && `font-weight: ${c.body.fontWeight}`,
         cPx !== bodyPx && (inh?.has('fontSize') ? 'font-size: 1em' : `font-size: ${round(sPx / cPx)}em`),
         lh(effLh, effPx),

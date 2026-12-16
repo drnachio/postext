@@ -1,6 +1,6 @@
 // The book stylesheet's rules for the body text, the headings, quotations and
 // lists (#1276: split out of css.ts).
-import { rule, ALIGN, japaneseDecls, TRACKED_LIGATURES, hexLuminance } from './helpers.js';
+import { rule, ALIGN, japaneseDecls, TRACKED_LIGATURES, legibleOnLight } from './helpers.js';
 import { round, idOf } from '../inline.js';
 import { dimensionToPx, linkStyleFor, type ResolvedConfig, type Dimension, type ColorValue, type ResolvedBodyTextConfig } from 'postext';
 import type { StylesheetOptions, CssRule } from './types.js';
@@ -145,13 +145,7 @@ export function createTextRules(deps: TextRulesDeps) {
     // become invisible on white pages and part openers (#2245). Fall back to a
     // legible dark ink on bare pages; dark-background callouts restore the
     // light heading colour in boxes.ts.
-    const headingColor = (hexLuminance(level.color?.hex) ?? 0) > 0.85
-      ? ((hexLuminance(headings.color?.hex) ?? 1) <= 0.5
-        ? headings.color
-        : (hexLuminance(body.color?.hex) ?? 1) <= 0.5
-          ? body.color
-          : { hex: '#111111', model: 'hex' as const })
-      : level.color;
+    const headingColor = legibleOnLight(level.color, headings.color, body.color);
     const levelDecls = [
       fam(level.fontFamily || headings.fontFamily),
       `font-size: ${round(hPx / bodyPx)}em`,
@@ -196,7 +190,7 @@ export function createTextRules(deps: TextRulesDeps) {
       sPx !== undefined && `font-size: ${round(sPx / bodyPx)}em`,
       o.fontWeight !== undefined && `font-weight: ${o.fontWeight}`,
       o.italic !== undefined && `font-style: ${o.italic ? 'italic' : 'normal'}`,
-      o.color && color(o.color),
+      o.color && color(legibleOnLight(o.color, headings.color, body.color)),
       o.textTransform && `text-transform: ${o.textTransform === 'uppercase' ? 'uppercase' : 'none'}`,
       restoreMargins && bm('1.5em', '0.5em'),
       'indent' in o && `margin-inline-start: ${o.indent ? `${round(px(o.indent) / (sPx ?? bodyPx))}${sPx !== undefined ? 'em' : 'rem'}` : '0'}`,

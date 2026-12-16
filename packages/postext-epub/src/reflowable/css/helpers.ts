@@ -1,7 +1,7 @@
 // What the stylesheet of a reflowable book is written with: the Japanese
 // line breaks, emphasis marks, family stacks, alignments and a rule from its
 // declarations (#1276: split out of css.ts).
-import { type ResolvedConfig, featureFamilyParts, primaryFontFamily } from 'postext';
+import { type ResolvedConfig, type ColorValue, featureFamilyParts, primaryFontFamily } from 'postext';
 import { cssString } from '../../shared/assets.js';
 import type { CssRule } from './types.js';
 
@@ -86,6 +86,19 @@ export function hexLuminance(hex: string | undefined): number | undefined {
     return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
   };
   return 0.2126 * ch(0) + 0.7152 * ch(2) + 0.0722 * ch(4);
+}
+
+/** Fall back from a near-white ink meant for a dropped dark print background
+ *  to a legible dark ink on bare reflowable pages (#2245, #2304). */
+export function legibleOnLight(
+  c: ColorValue | undefined,
+  ...fallbacks: (ColorValue | undefined)[]
+): ColorValue | undefined {
+  if ((hexLuminance(c?.hex) ?? 0) <= 0.85) return c;
+  for (const fb of fallbacks) {
+    if ((hexLuminance(fb?.hex) ?? 1) <= 0.5) return fb;
+  }
+  return { hex: '#111111', model: 'hex' };
 }
 
 /** A rule from its declarations (the falsy ones left out); none when it

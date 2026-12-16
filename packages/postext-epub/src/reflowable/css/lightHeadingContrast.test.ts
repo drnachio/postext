@@ -42,4 +42,24 @@ describe('near-white heading contrast guard in reflowable EPUB (#2245)', () => {
     expect(rules.some((r) => r.selector.includes('pt-callout-dato h1'))).toBe(false);
     expect(rules.some((r) => r.selector.includes('pt-callout-titulo h1'))).toBe(false);
   });
+
+  it('guards near-white headingStyles and paragraphStyles on bare pages and restores them in dark callouts (#2304)', () => {
+    const doc = layOut(
+      '# Goodnight {style="back"}\n\n:::paragraphs{style="colophon"}\nColophon.\n:::\n\n:::box{style="dusk"}\n:::paragraphs{style="colophon"}\nInside dusk box.\n:::\n:::',
+      {
+        ...baseConfig,
+        bodyText: { color: hex('#2a2420') },
+        headings: { color: hex('#2a2420') },
+        headingStyles: [{ id: 'back', color: hex('#fff9ec'), palette: { paper: '#253a63' } }],
+        paragraphStyles: [{ id: 'colophon', color: hex('#fff9ec') }],
+        calloutStyles: [{ id: 'dusk', backgroundEnabled: true, background: hex('#253a63') }],
+      },
+    );
+    const rules = bookStylesheet(doc.config, '', { vertical: false, calloutParaStyles: ['dusk\u0000colophon'] }).rules;
+
+    expect(decls(rules, '.hs-back')).toContain('color: #2a2420');
+    expect(decls(rules, 'aside.pt-callout-dusk .hs-back')).toContain('color: #fff9ec');
+    expect(decls(rules, 'p.ps-colophon, div.pt-verse.ps-colophon, div.pt-stanza.ps-colophon')).toContain('color: #2a2420');
+    expect(decls(rules, 'aside.pt-callout-dusk p.ps-colophon')).toContain('color: #fff9ec');
+  });
 });
