@@ -387,7 +387,7 @@ export async function renderToPdf(
       linkRegistry,
       ...(forms ? { forms } : {}),
       fieldNumbers,
-      structure: tree ? new StructureFlow(tree, tree.pdf2 ? { endnotes: doc.config.footnotes?.placement === 'chapterEnd', ...(metaTitle?.trim() ? { title: metaTitle } : {}) } : {}) : undefined,
+      structure: tree ? new StructureFlow(tree, { documentIndex, ...(tree.pdf2 ? { endnotes: doc.config.footnotes?.placement === 'chapterEnd', ...(metaTitle?.trim() ? { title: metaTitle } : {}) } : {}) }) : undefined,
     };
     linkRegistry.documentIndex = documentIndex;
     for (const page of doc.pages) {

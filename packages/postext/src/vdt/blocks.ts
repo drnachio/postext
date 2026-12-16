@@ -178,11 +178,11 @@ export interface VDTBlock {
   headingStyleId?: string;
   /** A heading set in a box or a frame of a composed page whose level or
    *  heading style has a design of its own (#906): what the design
-   *  (`designOverlay`) is laid out with. Such a heading carries no
-   *  `headingStyleId`, `attrs` or `titleBreaks`: in the flow those open a
-   *  styled section, a chapter's attributes, an opener band or a page's
-   *  role, which a heading inside a box does not. The block is as tall as
-   *  the design needs, as a heading in a column is. */
+   *  (`designOverlay`) is laid out with. Such a heading has no
+   *  `titleBreaks`; its `headingStyleId` and `attrs` serve the outline and
+   *  the anchors (#2277) but open no styled section, opener band or page
+   *  role (`flowHeadingStyleId`). The block is as tall as the design
+   *  needs, as a heading in a column is. */
   boxDesign?: {
     styleId?: string;
     attrs?: Record<string, string>;

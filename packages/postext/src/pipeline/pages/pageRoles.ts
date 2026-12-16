@@ -21,7 +21,7 @@
 
 import type { PageRole } from '../../types.js';
 import type { ResolvedConfig, VDTBlock, VDTDocument, VDTPage } from '../../vdt.js';
-import { createHeadingLevelResolver, type HeadingLevelResolver } from '../sections/headingStyles.js';
+import { createHeadingLevelResolver, flowHeadingStyleId, type HeadingLevelResolver } from '../sections/headingStyles.js';
 import { standsAsMade } from '../build/passMade.js';
 
 /** First block of the page in reading order (columns in index order), or
@@ -62,7 +62,7 @@ export function classifyPage(
   if (pageIsEmpty(page)) return 'blank';
   const first = firstBlockInReadingOrder(page);
   if (first && first.type === 'heading' && first.headingLevel !== undefined) {
-    const level = levels.forLevel(first.headingLevel, first.headingStyleId);
+    const level = levels.forLevel(first.headingLevel, flowHeadingStyleId(first));
     if (level && (level.span === 'page' || level.breakBefore.enabled)) return 'opener';
   }
   return 'body';

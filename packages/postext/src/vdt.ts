@@ -9,6 +9,7 @@ export { resourceBlockToPage, resourceBlockToLocal, resourceBlockRectToPage } fr
 export type { VDTResourceRotation, VDTVideoPlayMark, VDTVideoQr, VDTResourceVideo, VDTResourceScore, VDTResourceDiagram, ResolvedResourceBlock, VDTFigureLabel, VDTFigureLabelLayout, VDTFigureLabelLeader } from './vdt/resources.js';
 export { DEFAULT_CENTRAL_BASELINE, verticalFlowOf, pageIsVertical, lineTextAlign, leaderRuleGeometry, pageIsMirrored, flowToPage, pageToFlow, flowRectToPage, pageRectToFlow, verticalFlowFrame, mirroredFlowFrame } from './vdt/flowFrames.js';
 export type { VDTVerticalFlowFrame, VDTMirroredFlowFrame, VDTFlowFrame } from './vdt/flowFrames.js';
+export { pageHeadingBlocks } from './vdt/pageHeadings.js';
 export { pictureTraits } from './vdt/design.js';
 export type { VDTDesignTextRun, VDTDesignTextLine, VDTDesignTextStroke, VDTTextDots, VDTDesignBoxStyle, VDTDesignBlockOrigin, VDTDesignTextBlock, VDTVerticalText, VDTDesignRuleBlock, VDTDesignBoxBlock, VDTDesignImageBlock, VDTPathCommand, VDTPathStroke, VDTPathMarker, VDTDesignPathBlock, VDTDesignBlock, VDTDesignSlot, VDTHeaderFooterSlot, VDTHeaderFooterBlock, VDTHeaderFooterTextBlock, VDTRuleBlock, VDTDesignSlotKind } from './vdt/design.js';
 export type { VDTPoint, VDTComicArt, VDTComicPanel, VDTComicSplitter, VDTComicBalloon, ReflowEventKind, ReflowEvent, VDTFrame, VDTComposedPage, VDTComicPage, VDTColumnRule, VDTPage, VDTLineNumberMark, VDTDieCut, VDTTechnicalPlate } from './vdt/pages.js';

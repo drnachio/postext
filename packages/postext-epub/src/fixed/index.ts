@@ -206,6 +206,8 @@ export async function buildFixedPublication(docs: EpubSource, options: RenderToE
       output: options.linkOutput ?? 'epub',
       refTargets: [...refTargets],
     });
+    // A heading cut across pages is listed once, where it starts.
+    const seenHeadings = new Set<string>();
     for (const [i, page] of doc.pages.entries()) {
       const file = `page-${String(bookIndex + 1).padStart(pad, '0')}.xhtml`;
       let html = epubVideoMarkup(rendered.pages[i]?.innerHtml ?? '');
@@ -213,7 +215,7 @@ export async function buildFixedPublication(docs: EpubSource, options: RenderToE
       const part = partTitle(page);
       if (part) outline.push({ title: part, level: 0, file });
       // An anchor at each listed heading, the target of its TOC entry.
-      for (const [h, block] of pageHeadings(doc, page).entries()) {
+      for (const [h, block] of pageHeadings(doc, page, seenHeadings).entries()) {
         const title = headingTitle(block);
         if (!title) continue;
         const anchorId = `h-${bookIndex + 1}-${h + 1}`;

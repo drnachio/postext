@@ -2,7 +2,7 @@
 // part divider pages) as a nested table of contents, as the PDF backend
 // derives its bookmarks (postext-pdf/src/pdf-backend/structure/outlines.ts).
 
-import { blockLinesText, plainTitleText } from 'postext';
+import { blockLinesText, pageHeadingBlocks, plainTitleText } from 'postext';
 import type { VDTBlock, VDTDocument, VDTPage } from 'postext';
 import type { EpubNavPoint } from '../types.js';
 
@@ -32,22 +32,18 @@ export interface OutlineEntry {
   anchorId?: string;
 }
 
-/** The headings of a page that go in the outline, in reading order. A
- *  level-1 heading whose style keeps it out of the running chapter and out
- *  of the contents (a plate set as a heading) is left out, as the PDF
- *  bookmarks leave it out. A heading continued from the previous column
- *  (`-cont-` id) is listed once, where it starts. */
-export function pageHeadings(doc: VDTDocument, page: VDTPage): VDTBlock[] {
+/** The headings of a page that go in the outline, in reading order: those
+ *  of its columns and of its floats (a composed page's frames, a floated
+ *  box), as the PDF bookmarks read them (`pageHeadingBlocks`, #2277). A
+ *  structural (hidden) heading is left out, and so is a level-1 heading
+ *  whose style keeps it out of the running chapter and out of the contents
+ *  (a plate set as a heading), as the PDF bookmarks leave it out. A heading
+ *  continued from the previous column (`-cont-` id), or from a page `seen`
+ *  holds, is listed once, where it starts. */
+export function pageHeadings(doc: VDTDocument, page: VDTPage, seen?: Set<string>): VDTBlock[] {
   const unlisted = new Set((doc.config.headingStyles ?? []).filter((s) => !s.runningChapter && !s.toc).map((s) => s.id));
-  const out: VDTBlock[] = [];
-  for (const col of page.columns) {
-    for (const block of col.blocks) {
-      if (block.type !== 'heading' || block.hidden || /-cont-\d+$/.test(block.id)) continue;
-      if (block.notRunningChapter && block.headingStyleId && unlisted.has(block.headingStyleId)) continue;
-      out.push(block);
-    }
-  }
-  return out;
+  return pageHeadingBlocks(page, seen).filter((block) =>
+    !block.hidden && !(block.notRunningChapter && block.headingStyleId && unlisted.has(block.headingStyleId)));
 }
 
 /** The part a divider page opens, as an outline entry title. */

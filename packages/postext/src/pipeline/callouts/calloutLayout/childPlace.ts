@@ -9,7 +9,7 @@ import type { CalloutLineWidth } from '../../columns/cutTypes.js';
 import { containerStyle, paragraphLayoutOf, paragraphStyleIdOf, type ParagraphContainer } from '../paragraphContainers.js';
 import { measureContentBlock, type BlockMeasureContext, type MeasureContentBlockOptions, type MeasuredContentBlock } from '../../blocks/measureContentBlock.js';
 import { measureBlockMemo } from '../../composedPages/measureMemo.js';
-import { headingIsHidden, headingStyleOf } from '../../sections/headingStyles.js';
+import { headingIsHidden, headingStyleOf, stampHeadingExtras } from '../../sections/headingStyles.js';
 import { listItemGapPx, mirrorListMarker, directListMarker, listBulletPosition } from '../../text/lists.js';
 import { exclusionInsets, offsetResourceBlock, type BoxExclusion } from './geometry.js';
 import { applyStyleAttrs, widthLessEndIndent } from '../../blocks/buildHelpers.js';
@@ -265,6 +265,17 @@ export function createChildPlace(deps: ChildPlaceDeps) {
     const textLines = isTextRun ? raggedLooseLines(measured.lines, bs.textAlign) : measured.lines;
     const keptLines = isTextRun ? textLines.slice(Math.min(lineFrom, textLines.length - 1), lineTo) : measured.lines;
     const openedMidRun = lineFrom > 0;
+    // As the running text stamps a heading (#2277): its style and its title
+    // as written (bookmarks) and, on the piece holding its first line, its
+    // attributes (an `{#id}` anchor).
+    if (vdtType === 'heading') {
+      stampHeadingExtras(blk, raw, input.resolved, derivedCtx.headingLevels?.forBlock(raw) ?? derivedCtx.resolved.headings.levels.find((l) => l.level === raw.level));
+      if (!openedMidRun && raw.attrs) blk.attrs = raw.attrs;
+      if (!openedMidRun && raw.attrSources) {
+        const offset = input.bodyOffset ?? ctx.bodyOffset;
+        blk.attrSources = Object.fromEntries(Object.entries(raw.attrSources).map(([k, r]) => [k, { start: r.start + offset, end: r.end + offset }]));
+      }
+    }
 
     let height: number;
     if (vdtType === 'resource' && resourceBlock) {

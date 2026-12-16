@@ -6,7 +6,7 @@ import {
   PDFRef,
   type PDFContext,
 } from 'pdf-lib';
-import { blockLinesText, pageIsVertical, plainTitleText } from 'postext';
+import { blockLinesText, pageHeadingBlocks, pageIsVertical, plainTitleText } from 'postext';
 import type { VDTBlock, VDTDocument } from 'postext';
 import type { StructTree } from './tagging.js';
 import { structGoTo } from './pdf2.js';
@@ -16,6 +16,11 @@ interface OutlineEntry {
   level: number;
   pageIndex: number;
   y: number;
+  /** The heading block the entry opens (none for a part divider), and the
+   *  index of its document among those rendered: its element is the
+   *  entry's structure destination in a PDF/UA-2 file (#2277). */
+  blockId?: string;
+  documentIndex?: number;
 }
 
 /** Runs of white space as one space; the ideographic space (U+3000) of a
@@ -64,15 +69,18 @@ function extractBlockText(block: VDTBlock): string {
 }
 
 /** Headings of `doc`, with page indices offset by `base` (the PDF pages of
- *  the documents rendered before it). A level-1 heading whose style keeps it
- *  out of the running chapter and out of the contents (`runningChapter:
- *  false`, `toc: false`: a plate or a map set as a heading inside a chapter)
- *  is not bookmarked either. */
-function collectHeadings(doc: VDTDocument, base = 0): OutlineEntry[] {
+ *  the documents rendered before it): those of each page in reading order,
+ *  the headings of a composed page's frames and of a floated box included
+ *  (`pageHeadingBlocks`, #2277), each once. A level-1 heading whose style
+ *  keeps it out of the running chapter and out of the contents
+ *  (`runningChapter: false`, `toc: false`: a plate or a map set as a
+ *  heading inside a chapter) is not bookmarked either. */
+function collectHeadings(doc: VDTDocument, base = 0, documentIndex = 0): OutlineEntry[] {
   const entries: OutlineEntry[] = [];
   const unlisted = new Set(
     (doc.config.headingStyles ?? []).filter((s) => !s.runningChapter && !s.toc).map((s) => s.id),
   );
+  const seen = new Set<string>();
   for (const page of doc.pages) {
     // Part-divider pages sit above the chapters: level 0 so `buildTree`
     // nests the following H1s (level 1) under them. A forced break in the
@@ -81,21 +89,20 @@ function collectHeadings(doc: VDTDocument, base = 0): OutlineEntry[] {
       const title = `${page.partInfo.number} ${plainTitleText(page.partInfo.title)}`.trim();
       if (title) entries.push({ title, level: 0, pageIndex: base + page.index, y: 0 });
     }
-    for (const col of page.columns) {
-      for (const block of col.blocks) {
-        if (block.type !== 'heading') continue;
-        if (block.notRunningChapter && block.headingStyleId && unlisted.has(block.headingStyleId)) continue;
-        const title = extractBlockText(block);
-        if (!title) continue;
-        entries.push({
-          title,
-          level: block.headingLevel ?? 1,
-          pageIndex: base + page.index,
-          // A vertical page's heading runs down its column from the flow's
-          // x: the top of the column on the sheet, where reading starts.
-          y: pageIsVertical(page) ? block.bbox.x : block.bbox.y,
-        });
-      }
+    for (const block of pageHeadingBlocks(page, seen)) {
+      if (block.notRunningChapter && block.headingStyleId && unlisted.has(block.headingStyleId)) continue;
+      const title = extractBlockText(block);
+      if (!title) continue;
+      entries.push({
+        title,
+        level: block.headingLevel ?? 1,
+        pageIndex: base + page.index,
+        // A vertical page's heading runs down its column from the flow's
+        // x: the top of the column on the sheet, where reading starts.
+        y: pageIsVertical(page) ? block.bbox.x : block.bbox.y,
+        blockId: block.id,
+        documentIndex,
+      });
     }
   }
   return entries;
@@ -135,14 +142,15 @@ function countDescendants(node: TreeNode): number {
  *  page (and approximate Y position). Also sets `/PageMode /UseOutlines` so
  *  the outlines panel is open when the file is first displayed. In a
  *  PDF/UA-2 file (`tree.pdf2`, #1995) each entry also names the heading it
- *  opens (a structure destination): the page's n-th heading for its n-th
- *  entry. */
+ *  opens (a structure destination): the heading block's own element
+ *  (#2277), else (a part divider, a heading not tagged) the page's n-th
+ *  heading for its n-th entry. */
 export function addOutlines(pdfDoc: PDFDocument, input: VDTDocument | VDTDocument[], tree?: StructTree): void {
   const docs = Array.isArray(input) ? input : [input];
   const entries: OutlineEntry[] = [];
   let base = 0;
-  for (const doc of docs) {
-    entries.push(...collectHeadings(doc, base));
+  for (const [documentIndex, doc] of docs.entries()) {
+    entries.push(...collectHeadings(doc, base, documentIndex));
     base += doc.pages.length;
   }
   if (entries.length === 0 || docs.length === 0) return;
@@ -194,7 +202,8 @@ export function addOutlines(pdfDoc: PDFDocument, input: VDTDocument | VDTDocumen
 
     const childRefs = node.children.map((c) => refMap.get(c)!);
 
-    const elem = tree?.pdf2 && pdfPage ? tree.destinationElem(pdfPage, { heading: onPage.get(entry) ?? 0 }) : undefined;
+    const own = tree?.pdf2 && entry.blockId !== undefined ? tree.headingOfBlock(entry.documentIndex ?? 0, entry.blockId) : undefined;
+    const elem = own ?? (tree?.pdf2 && pdfPage ? tree.destinationElem(pdfPage, { heading: onPage.get(entry) ?? 0 }) : undefined);
     const dict = context.obj({
       Title: PDFHexString.fromText(entry.title),
       Parent: parentRef,
