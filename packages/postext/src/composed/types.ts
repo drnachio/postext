@@ -9,7 +9,7 @@
 
 
 export type { FrameSize, FrameGridCell, FrameFitConfig, FrameOverflowConfig, FrameRulesConfig, FrameConfig, FrameLook, FrameLookEntry, FrameRepeatConfig, FrameGroupConfig } from './types/frames.js';
-export type { PageTemplateGrid, DecorationRemoval, TemplateDecoration, PageTemplatePatch, PageTemplate, ModuleWidth, LabelStyle, ComposedPagesConfigKeys } from './types/templates.js';
+export type { PageTemplateGrid, PageTemplatePageConfig, DecorationRemoval, TemplateDecoration, PageTemplatePatch, PageTemplate, ModuleWidth, LabelStyle, ComposedPagesConfigKeys } from './types/templates.js';
 export type { PageSide, ResolvePageTemplateOptions, ComposedModuleUse, ResolvedModule, ResolvedFrameFit, ResolvedFrame, ResolvedFrameGroup, ResolvedPageTemplate, ResolvedLabelStyle } from './types/resolved.js';
 
 // ---------------------------------------------------------------------------

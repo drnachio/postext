@@ -25,6 +25,7 @@ import type {
 } from './types.js';
 import { closestKey } from '../util/closestKey.js';
 import { dimensionToPx } from '../units.js';
+import { PAGE_SIZE_PRESETS } from '../defaults/page.js';
 import {
   FRAME_DIRECTIONS,
   FRAME_EXCLUDES,
@@ -61,13 +62,16 @@ import { POINTER_PATH, TEMPLATE_DECORATION_KEYS, placementUnknownKeys, type Unkn
 // fails to compile until it is listed here.
 const TEMPLATE_KEYS = {
   id: true, name: true, extends: true, spread: true, gutter: true, variants: true, role: true,
-  area: true, grid: true, frames: true, groups: true, decoration: true, header: true, footer: true,
+  page: true, area: true, grid: true, frames: true, groups: true, decoration: true, header: true, footer: true,
   overflowTemplate: true, bodyStyle: true, palette: true, width: true, grow: true, shrink: true,
 } satisfies Record<keyof PageTemplate, true>;
 const PATCH_KEYS = {
-  area: true, grid: true, frames: true, groups: true, decoration: true, header: true, footer: true,
+  page: true, area: true, grid: true, frames: true, groups: true, decoration: true, header: true, footer: true,
   overflowTemplate: true, bodyStyle: true, palette: true,
 } satisfies Record<keyof PageTemplatePatch, true>;
+const PAGE_OVERRIDE_KEYS = { sizePreset: true, width: true, height: true, margins: true } as const;
+const PAGE_MARGINS_KEYS = { top: true, bottom: true, left: true, right: true, mirror: true } as const;
+const PAGE_PRESET_CHOICES = ['custom', ...Object.keys(PAGE_SIZE_PRESETS)] as const;
 const VARIANTS_KEYS = { recto: true, verso: true } satisfies Record<keyof NonNullable<PageTemplate['variants']>, true>;
 const GRID_KEYS = { columns: true, rows: true, columnGap: true, rowGap: true } satisfies Record<keyof PageTemplateGrid, true>;
 const CELL_KEYS = { col: true, row: true, cols: true, rows: true } satisfies Record<keyof FrameGridCell, true>;
@@ -91,7 +95,7 @@ const GROUP_KEYS = {
 const GROUP_OVERFLOW_KEYS = { continueIn: true } satisfies Record<keyof NonNullable<FrameGroupConfig['overflow']>, true>;
 /** What a module template (#1062) does not have: it is laid in a page's
  *  modules group, never as a page. */
-const MODULE_PAGE_KEYS = ['area', 'header', 'footer', 'variants', 'spread', 'gutter', 'overflowTemplate'] as const;
+const MODULE_PAGE_KEYS = ['page', 'area', 'header', 'footer', 'variants', 'spread', 'gutter', 'overflowTemplate'] as const;
 const REPEAT_KEYS = { frames: true, max: true } satisfies Record<keyof FrameRepeatConfig, true>;
 const LABEL_STYLE_KEYS = {
   id: true, name: true, paragraphStyle: true, fontFamily: true, fontSize: true, fontWeight: true, fontStyle: true,
@@ -307,9 +311,35 @@ function checkGroupEntry(group: unknown, path: string, push: Push): void {
   }
 }
 
+function checkPageOverride(page: unknown, path: string, push: Push): void {
+  if (page === undefined) return;
+  if (!isRecord(page)) {
+    push({ kind: 'unknownConfigValue', path, value: String(page), used: '' });
+    return;
+  }
+  unknownKeys(page, PAGE_OVERRIDE_KEYS, path, push);
+  if (page.sizePreset !== undefined) {
+    choice(page, 'sizePreset', PAGE_PRESET_CHOICES, 'custom', path, push);
+  }
+  for (const axis of ['width', 'height'] as const) {
+    const v = page[axis];
+    if (v === undefined) continue;
+    const ok = isRecord(v) && typeof v.value === 'number' && Number.isFinite(v.value) && v.value > 0 && typeof v.unit === 'string';
+    if (!ok) push({ kind: 'unknownConfigValue', path: `${path}/${axis}`, value: JSON.stringify(v) ?? String(v), used: '' });
+  }
+  if (page.margins !== undefined) {
+    if (!isRecord(page.margins)) {
+      push({ kind: 'unknownConfigValue', path: `${path}/margins`, value: String(page.margins), used: '' });
+    } else {
+      unknownKeys(page.margins, PAGE_MARGINS_KEYS, `${path}/margins`, push);
+    }
+  }
+}
+
 function checkPatch(patch: unknown, path: string, push: Push, keys: Record<string, true>): void {
   if (!isRecord(patch)) return;
   unknownKeys(patch, keys, path, push);
+  checkPageOverride(patch.page, `${path}/page`, push);
   choice(patch, 'area', TEMPLATE_AREAS, DEFAULT_PAGE_TEMPLATE.area, path, push);
   checkGrid(patch.grid, `${path}/grid`, push);
   // The decoration's own keys; its elements' are checked with every

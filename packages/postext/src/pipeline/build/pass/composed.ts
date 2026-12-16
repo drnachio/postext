@@ -8,7 +8,7 @@ import { type ComposedContinuation } from '../../../composed/continuation.js';
 import type { ImportedJumps } from '../../../composed/carry.js';
 import type { ContentBlock } from '../../../parse/index.js';
 import { type PlacementCursor } from '../../blocks/placement.js';
-import type { PageTemplate } from '../../../composed/types.js';
+import type { PageTemplate, PageTemplatePageConfig } from '../../../composed/types.js';
 import { isMarkerBlock } from '../../blocks/buildHelpers.js';
 import type { PostextContent, ResolvedCalloutStyleConfig, Resource, ResourceType } from '../../../types.js';
 import type { CaptionCitations } from '../../references/citations.js';
@@ -37,6 +37,7 @@ export interface ComposedDeps {
   pageHeightPx: number;
   designFramesOn: (page: VDTPage | undefined) => { page: BoundingBox; bleed: BoundingBox; upright?: boolean; };
   toLeaf: (page: VDTPage) => void;
+  applyTemplatePage: (page: VDTPage, pageOverride: PageTemplatePageConfig | undefined) => void;
   markdownBody: string;
   bodyOffset: number;
   captionCitations: Map<string, CaptionCitations> | undefined;
@@ -79,7 +80,7 @@ export interface ComposedDeps {
 
 export function createComposed(deps: ComposedDeps) {
   const {
-    content, resolved, dpi, doc, pageIndexOffset, pageWidthPx, pageHeightPx, designFramesOn, toLeaf,
+    content, resolved, dpi, doc, pageIndexOffset, pageWidthPx, pageHeightPx, designFramesOn, toLeaf, applyTemplatePage,
     markdownBody, bodyOffset, captionCitations, footnoteDefs, footnoteNumbering, templateSource,
     contentBlocks, carried, headingPrefixes, headingNumbers, chapterNumberByBlock, resourceById,
     resourceTypeById, resourceNumberById, bodyStyle, calloutStyles, calloutResolved,
@@ -163,7 +164,7 @@ export function createComposed(deps: ComposedDeps) {
   const {
     placeComposedPage
   } = createPlacePage({
-    content, resolved, dpi, doc, pageIndexOffset, pageWidthPx, pageHeightPx, designFramesOn, toLeaf,
+    content, resolved, dpi, doc, pageIndexOffset, pageWidthPx, pageHeightPx, designFramesOn, toLeaf, applyTemplatePage,
     bodyOffset, templateSource, bodyStyle, calloutStyles, floatGapPx, cursor, closeFlowSegment,
     leaveCurrentPage, flushPendingNumberingAtBoundary, mirroredOf, breakToEvenPage, state,
     composedLaid, composedNotes, composedMemo, frameAt, fenceById, jumps, fenceEnd, composedPass,

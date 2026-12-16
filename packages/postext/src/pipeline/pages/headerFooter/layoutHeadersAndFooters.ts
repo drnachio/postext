@@ -9,7 +9,7 @@ import { recolorLineNumbers } from '../../text/lineNumbers.js';
 import type { Resource, PageRole, DesignSlot, ResolvedDesignSlot } from '../../../types.js';
 import { type ResolvedConfig, type VDTDocument, type VDTBlock, type VDTPage, type ContentWarning, pageIsVertical, pageIsMirrored, flowRectToPage } from '../../../vdt.js';
 import { parsePartPalette } from '../../sections/parts.js';
-import { computePageMetrics, sheetRectToFlow, composedLeafConfig, onComposedLeaf } from '../../blocks/buildHelpers.js';
+import { computePageMetrics, sheetRectToFlow, composedLeafConfig, onComposedLeaf, templatePageConfig } from '../../blocks/buildHelpers.js';
 import { resolvedLocale, arabicNumbersOf } from '../../config.js';
 import { classifyPages } from '../pageRoles.js';
 import { createHeadingLevelResolver, computeSectionStyles } from '../../sections/headingStyles.js';
@@ -227,9 +227,17 @@ export function layoutHeadersAndFooters(doc: VDTDocument, resourceById: Readonly
     // page's flow does; running heads and folios are horizontal on the
     // sheet, whatever the flow (see below).
     setMeasureWritingMode(pageIsVertical(page) ? 'vertical-rl' : 'horizontal-tb');
+    const recto = (page.index + pageIndexOffset) % 2 === 0;
+    // A composed page (#855) takes its template's running heads: a slot of
+    // its own, `false` for none, unset for the section's. Resolved early so
+    // per-template page size overrides (#2307) drive metrics, trim and bleed.
+    const template = page.composed
+      ? resolvePageTemplate({ pageTemplates: resolved.pageTemplates, calloutStyles: resolved.calloutStyles }, page.composed.template, { parity: recto ? 'recto' : 'verso', ...(page.composed.modules ? { modules: page.composed.modules } : {}) })
+      : undefined;
     const onLeaf = leafMetrics !== undefined && onComposedLeaf(resolved, page);
-    const pageMetrics = onLeaf ? leafMetrics : metrics;
-    const { physical: physicalFrames, vertical: verticalFrames } = onLeaf ? leafFrames! : docFrames;
+    const overCfg = template?.page ? templatePageConfig(onLeaf ? leafConfig! : resolved, template.page) : undefined;
+    const pageMetrics = overCfg ? computePageMetrics(overCfg) : onLeaf ? leafMetrics : metrics;
+    const { physical: physicalFrames, vertical: verticalFrames } = overCfg ? framesOf(pageMetrics) : onLeaf ? leafFrames! : docFrames;
     // A plate set to the trim or the bleed covers the page (#1461).
     if (!pageIsVertical(page)) spreadPlatesToEdge(page, pageMetrics, page.background ?? paperHex, dpi);
     // Per-page content area: mirrored margins swap inner/outer on even pages.
@@ -254,7 +262,6 @@ export function layoutHeadersAndFooters(doc: VDTDocument, resourceById: Readonly
     // parity, as mirrored margins do).
     const sheetArea = flowRectToPage(page, contentArea);
     const trim = pageMetrics.physical.trimBox;
-    const recto = (page.index + pageIndexOffset) % 2 === 0;
     const outerRight = recto !== (resolved.page.binding === 'right');
     const outer = outerRight
       ? { x: sheetArea.x + sheetArea.width, y: sheetArea.y, width: Math.max(0, trim.x + trim.width - (sheetArea.x + sheetArea.width)), height: sheetArea.height }
@@ -264,11 +271,6 @@ export function layoutHeadersAndFooters(doc: VDTDocument, resourceById: Readonly
     const startRight = resolved.direction === 'rtl' || pageIsVertical(page);
     const sheetExtras: SlotLayoutExtras = { ...extras, frames: { ...physicalFrames, outer }, mirrored: false, ...(startRight ? { startRight: true } : {}) };
     const section = sectionByPage[page.index];
-    // A composed page (#855) takes its template's running heads: a slot of
-    // its own, `false` for none, unset for the section's.
-    const template = page.composed
-      ? resolvePageTemplate({ pageTemplates: resolved.pageTemplates, calloutStyles: resolved.calloutStyles }, page.composed.template, { parity: recto ? 'recto' : 'verso', ...(page.composed.modules ? { modules: page.composed.modules } : {}) })
-      : undefined;
     const pageAttrs = page.composed && Object.keys(page.composed.attrs).length > 0 ? page.composed.attrs : undefined;
     const templateSlot = (own: DesignSlot | false | undefined, kind: 'header' | 'footer', inherited: ResolvedDesignSlot): ResolvedDesignSlot =>
       own === false ? { elements: [] } : own ? resolveDesignSlot(own, kind) : inherited;

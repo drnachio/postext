@@ -512,6 +512,30 @@ function runPreflight(doc: VDTDocument, options: PreflightOptions, placed?: Plac
     }
   }
 
+  // Mixed page trim sizes (#2307): print imposition expects uniform trim.
+  if (pf.enabled && doc.pages.length > 1) {
+    const pxToMm = MM_PER_IN / dpi;
+    const trimOff = doc.trimOffset ?? 0;
+    const base = doc.pages[0]!;
+    const baseW = Math.max(0, base.width - 2 * trimOff);
+    const baseH = Math.max(0, base.height - 2 * trimOff);
+    for (let i = 1; i < doc.pages.length; i++) {
+      const p = doc.pages[i]!;
+      const pw = Math.max(0, p.width - 2 * trimOff);
+      const ph = Math.max(0, p.height - 2 * trimOff);
+      if (Math.abs(pw - baseW) > EPS || Math.abs(ph - baseH) > EPS) {
+        out.push({
+          kind: 'mixedPageSizes',
+          severity: 'warning',
+          pageIndex: i + offset,
+          pageSizeMm: { width: Math.round(pw * pxToMm * 10) / 10, height: Math.round(ph * pxToMm * 10) / 10 },
+          documentSizeMm: { width: Math.round(baseW * pxToMm * 10) / 10, height: Math.round(baseH * pxToMm * 10) / 10 },
+        });
+        break;
+      }
+    }
+  }
+
   // Die-cuts (#1565): holes by the trim, the fold or the text.
   if (pf.enabled) out.push(...dieCutIssues(doc));
   // Folds and reliefs (#1667): a cover's emboss by the trim or a fold,
