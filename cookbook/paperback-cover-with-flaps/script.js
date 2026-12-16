@@ -159,7 +159,7 @@ const config = {
     boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
     textAlign: 'justify',
     firstLineIndent: em(1.2), indentAfterHeading: false, hyphenation: { enabled: true },
-    optimalLineBreaking: true, avoidWidows: true, avoidOrphans: true, avoidRunts: true },
+    optimalLineBreaking: true, maxJustifyTracking: 10, avoidWidows: true, avoidOrphans: true, avoidRunts: true },
   headings: { fontFamily: 'Cormorant Garamond', color: col('ink'), textAlign: 'center', levels: [
     { level: 2, fontSize: pt(12.5), lineHeight: pt(LEAD), fontWeight: 600, color: col('accent'),
       marginTop: pt(LEAD), marginBottom: pt(LEAD / 2) }] },

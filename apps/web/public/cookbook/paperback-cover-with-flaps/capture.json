@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "paperback-cover-with-flaps",
-  "sourceHash": "15d862b38e0db4e4bc1174976272cab99bbaff9c26dfed6a46bbea4d4b5f7121",
+  "sourceHash": "ce3206a3fe59bc3bc4c2f6c6539a3cd445f925ee4f434f1dcfe6245642b08f9e",
   "engine": {
     "postext": "1.139.0",
     "postextPdf": "1.139.0",
     "source": "npm"
   },
   "chrome": "159.0.8154.60",
-  "capturedAt": "2026-12-16T15:33:40.691Z",
+  "capturedAt": "2026-12-16T17:11:54.123Z",
   "variants": {
     "en": {
-      "hash8": "44f7b961",
-      "vdtHash": "e0d441f2229afd40839c537f062e29d3b70a7d49",
+      "hash8": "e49ebbfa",
+      "vdtHash": "76e0e6ad92ff99e788e61cda4ecc3685a3b5de7d",
       "timings": {
-        "importMs": 2339,
-        "fontsMs": 88,
-        "buildMs": 273,
-        "totalMs": 3756,
+        "importMs": 907,
+        "fontsMs": 82,
+        "buildMs": 182,
+        "totalMs": 2029,
         "builds": 2
       },
       "specimen": {
@@ -94,7 +94,7 @@
           "h": 1583,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 67296,
+          "bytes": 67216,
           "alt": "Opening page 9: The Spirits’ Mountain."
         },
         {
@@ -105,7 +105,7 @@
           "h": 1583,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 113166,
+          "bytes": 113178,
           "alt": "Page 10: I."
         },
         {
@@ -116,8 +116,8 @@
           "h": 1583,
           "file": "p20.webp",
           "strip": "p20.s.webp",
-          "bytes": 127198,
-          "alt": "Page 20."
+          "bytes": 127026,
+          "alt": "Page 20: IV."
         },
         {
           "n": 21,
@@ -127,8 +127,8 @@
           "h": 1583,
           "file": "p21.webp",
           "strip": "p21.s.webp",
-          "bytes": 67002,
-          "alt": "Page 21: IV."
+          "bytes": 56268,
+          "alt": "Page 21."
         },
         {
           "n": 23,
@@ -231,20 +231,20 @@
       },
       "pdf": {
         "file": "paperback-cover-with-flaps.pdf",
-        "bytes": 590490,
+        "bytes": 589572,
         "pages": 38
       },
       "sandbox": {
         "file": "paperback-cover-with-flaps.postext",
-        "bytes": 356597,
+        "bytes": 356611,
         "folio": "d01b95e2",
         "keep": "first",
         "pages": 37,
         "chapters": [
           {
             "pages": 37,
-            "hash": "19f41942c8e40d36",
-            "lines": "25b34c7b72a35bc9"
+            "hash": "4d16fa9d7978c7ef",
+            "lines": "461c6667f383e341"
           }
         ]
       },
@@ -273,6 +273,7 @@
           "bodyText.indentAfterHeading",
           "bodyText.italicColor",
           "bodyText.lineHeight",
+          "bodyText.maxJustifyTracking",
           "bodyText.optimalLineBreaking",
           "bodyText.referenceColor",
           "bodyText.textAlign",
@@ -439,7 +440,7 @@
           "production",
           "toc"
         ],
-        "configLeaves": 774,
+        "configLeaves": 775,
         "designElements": 37,
         "directives": [
           ":::paragraphs",
@@ -514,9 +515,9 @@
         "converged": true,
         "iterationCount": 2,
         "looseLines": {
-          "count": 8,
-          "share": 0.0163,
-          "worst": 3
+          "count": 3,
+          "share": 0.0062,
+          "worst": 2.62
         },
         "raggedLines": {
           "count": 0
@@ -535,7 +536,12 @@
           {
             "check": "C35",
             "severity": "info",
-            "detail": "2 paragraphs set a line short with tracking (worst −10‰, the cap): p. 33 −10‰ ““Yes,” continued the elder. “By your parents, by…”, p. 35 −5‰ ““Dost thou behold, behold the limpid depths of t…”"
+            "detail": "2 paragraphs set a line short with tracking (worst −10‰, the cap): p. 15 −10‰ ““Do you recollect the blue scarf I wore to-day t…”, p. 26 −5‰ “And the troop halted, the horns fell silent and …”"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -561,13 +567,13 @@
       }
     },
     "es": {
-      "hash8": "440e4210",
-      "vdtHash": "c1aa9015171a198ab7a169884a5c647f241c7aa4",
+      "hash8": "9adcda9d",
+      "vdtHash": "e5c9134bfb954b89dc2ab09fbb0302a123807e7b",
       "timings": {
-        "importMs": 2338,
-        "fontsMs": 85,
-        "buildMs": 254,
-        "totalMs": 3746,
+        "importMs": 895,
+        "fontsMs": 65,
+        "buildMs": 191,
+        "totalMs": 2046,
         "builds": 2
       },
       "specimen": {
@@ -644,7 +650,7 @@
           "h": 1583,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 73308,
+          "bytes": 73316,
           "alt": "Página de apertura 9: El monte de las ánimas."
         },
         {
@@ -781,20 +787,20 @@
       },
       "pdf": {
         "file": "paperback-cover-with-flaps.pdf",
-        "bytes": 601900,
+        "bytes": 601991,
         "pages": 38
       },
       "sandbox": {
         "file": "paperback-cover-with-flaps.postext",
-        "bytes": 356324,
+        "bytes": 356337,
         "folio": "d01b95e2",
         "keep": "first",
         "pages": 37,
         "chapters": [
           {
             "pages": 37,
-            "hash": "46ce0acd5525af6d",
-            "lines": "227bcb45b3d079ff"
+            "hash": "549f83571ea2ac77",
+            "lines": "25e6a0f4171fd51a"
           }
         ]
       },
@@ -823,6 +829,7 @@
           "bodyText.indentAfterHeading",
           "bodyText.italicColor",
           "bodyText.lineHeight",
+          "bodyText.maxJustifyTracking",
           "bodyText.optimalLineBreaking",
           "bodyText.referenceColor",
           "bodyText.textAlign",
@@ -989,7 +996,7 @@
           "production",
           "toc"
         ],
-        "configLeaves": 774,
+        "configLeaves": 775,
         "designElements": 37,
         "directives": [
           ":::paragraphs",
@@ -1064,17 +1071,12 @@
         "converged": true,
         "iterationCount": 2,
         "looseLines": {
-          "count": 4,
-          "share": 0.0084,
-          "worst": 2.66
+          "count": 0,
+          "share": 0,
+          "worst": 2
         },
         "raggedLines": {
           "count": 0
-        },
-        "runtFixes": {
-          "count": 1,
-          "tracked": 1,
-          "worst": 10
         },
         "findings": [
           {
@@ -1083,9 +1085,9 @@
             "detail": "every element came back to its source: 10 block, 4 frame, 35 line"
           },
           {
-            "check": "C35",
+            "check": "vdt",
             "severity": "info",
-            "detail": "1 paragraph set a line short with tracking (worst −10‰, the cap): p. 9 −10‰ “Sea de ello lo que quiera, ahí va, como el cabal…”"
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

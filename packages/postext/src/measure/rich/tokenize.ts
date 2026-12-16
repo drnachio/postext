@@ -359,9 +359,9 @@ export function tokenizeSpans(
           ...(isSpace ? {} : scFields),
           ...contextFields,
           kind: isSpace ? 'space' : 'text',
-          width: isSpace
-            ? Math.max(0, textWidth(word, font, false) + letterSpacingPx + wordSpacingPx)
-            : (inScript ? inScript(word) : textWidth(word, font, sc)) + (untracked ? 0 : track(word)),
+          width: isSpace && wordSpacingPx !== 0
+            ? Math.max(0, (inScript ? inScript(word) : textWidth(word, font, false)) + (untracked ? 0 : track(word)) + wordSpacingPx)
+            : (inScript ? inScript(word) : textWidth(word, font, sc && !isSpace)) + (untracked ? 0 : track(word)),
         });
       }
     }
