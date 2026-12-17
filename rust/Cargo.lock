@@ -114,6 +114,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "postext-parse"
+version = "0.1.0"
+
+[[package]]
 name = "postext-shaping"
 version = "0.1.0"
 dependencies = [
@@ -131,6 +135,7 @@ dependencies = [
  "postext-kashida",
  "postext-linebreak",
  "postext-measure",
+ "postext-parse",
  "postext-shaping",
  "postext-wordseg",
  "wuff",

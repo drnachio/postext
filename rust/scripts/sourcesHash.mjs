@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 const rustRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 /** The crates the module compiles (`postext-wasm` and what it depends on). */
-const CRATES = ['crates/linebreak', 'crates/hyphen', 'crates/wordseg', 'crates/bidi', 'crates/colorlut', 'crates/kashida', 'crates/compress', 'crates/shaping', 'crates/measure', 'crates/wasm'];
+const CRATES = ['crates/linebreak', 'crates/hyphen', 'crates/wordseg', 'crates/bidi', 'crates/colorlut', 'crates/kashida', 'crates/compress', 'crates/shaping', 'crates/measure', 'crates/parse', 'crates/wasm'];
 const TOP = ['Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml'];
 
 function rustFiles(dir) {

@@ -75,6 +75,7 @@ export function opensPipeTable(rawLines: readonly string[], k: number): boolean 
   const header = rawLines[k];
   const delimiter = rawLines[k + 1];
   if (header === undefined || delimiter === undefined) return false;
+  if (!delimiter.includes('-') || !delimiter.includes('|') || !header.includes('|')) return false;
   const trimmed = header.trim();
   if (trimmed === '' || opensOtherBlock(trimmed)) return false;
   const cells = splitTableRow(trimmed);
