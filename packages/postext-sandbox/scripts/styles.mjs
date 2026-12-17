@@ -18,6 +18,8 @@ import postcss from 'postcss';
 import tailwind from '@tailwindcss/postcss';
 
 const require = createRequire(import.meta.url);
+const tailwindRequire = createRequire(require.resolve('@tailwindcss/postcss'));
+const { transform: transformCss } = createRequire(tailwindRequire.resolve('@tailwindcss/node'))('lightningcss');
 const input = fileURLToPath(new URL('../styles/sandbox.css', import.meta.url));
 const output = fileURLToPath(new URL('../dist/styles.css', import.meta.url));
 const ROOT = '[data-postext-sandbox]';
@@ -47,6 +49,15 @@ prefixUtilities.postcss = true;
 const source = readFileSync(input, 'utf8').replace('/* PREFLIGHT */', preflight);
 const built = await postcss([tailwind({ optimize: false })]).process(source, { from: input, to: output });
 const result = await postcss([prefixUtilities()]).process(built.css, { from: output, to: output });
+const minified = transformCss({
+  filename: 'styles.css',
+  code: Buffer.from(result.css, 'utf8'),
+  minify: true,
+});
+if (minified.warnings.length > 0) {
+  throw new Error(`styles.mjs: lightningcss warnings:\n${minified.warnings.map((w) => w.message).join('\n')}`);
+}
+const css = minified.code.toString('utf8');
 mkdirSync(fileURLToPath(new URL('../dist', import.meta.url)), { recursive: true });
-writeFileSync(output, `/* postext-sandbox styles (Tailwind CSS ${require('tailwindcss/package.json').version}, MIT) */\n${result.css}`);
-console.log(`dist/styles.css: ${(result.css.length / 1024).toFixed(0)} KB`);
+writeFileSync(output, `/* postext-sandbox styles (Tailwind CSS ${require('tailwindcss/package.json').version}, MIT) */\n${css}`);
+console.log(`dist/styles.css: ${(css.length / 1024).toFixed(0)} KB`);
