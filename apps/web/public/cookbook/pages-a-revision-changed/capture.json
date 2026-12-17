@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "pages-a-revision-changed",
-  "sourceHash": "8495858336ded0f27a0703a32defb019b73fe587ed67e2c14c4dbdafd307670c",
+  "sourceHash": "b32e7510ed4666a3b022d8006d262d476c407cbbd2bd084b22b3f63ec52ff083",
   "engine": {
-    "postext": "1.123.1",
+    "postext": "1.139.6",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-12T08:39:26.578Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-17T06:31:29.361Z",
   "variants": {
     "en": {
-      "hash8": "868ed975",
-      "vdtHash": "2896f38c5164e51468364ba79992cef806893a16",
+      "hash8": "167bfb06",
+      "vdtHash": "6e460b11ccd8907eacc9c2dd0106aa163cba2e70",
       "timings": {
-        "importMs": 1033,
+        "importMs": 532,
         "fontsMs": 0,
-        "buildMs": 14,
-        "totalMs": 2035,
+        "buildMs": 6,
+        "totalMs": 1385,
         "builds": 4
       },
       "specimen": {
@@ -37,7 +37,7 @@
           "Work Sans"
         ],
         "pages": 6,
-        "ownLines": 247
+        "ownLines": 250
       },
       "pages": [
         {
@@ -48,7 +48,7 @@
           "h": 1547,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 107158,
+          "bytes": 107594,
           "alt": "Opening page 1: Opening the Hive."
         },
         {
@@ -59,7 +59,7 @@
           "h": 1547,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 164514,
+          "bytes": 164510,
           "alt": "Page 2: Reading a frame."
         },
         {
@@ -92,7 +92,7 @@
           "h": 1547,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 98652,
+          "bytes": 99674,
           "alt": "Opening page 5: Through to Autumn."
         },
         {
@@ -103,7 +103,7 @@
           "h": 1547,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 34414,
+          "bytes": 34404,
           "alt": "Page 6: Before the first frost."
         }
       ],
@@ -139,18 +139,19 @@
       },
       "sandbox": {
         "file": "pages-a-revision-changed.postext",
-        "bytes": 34655,
+        "bytes": 34980,
+        "folio": "ecf7d7bd",
         "keep": "first",
         "chapters": [
           {
             "pages": 4,
-            "hash": "e12a19e1e2e13c9d",
-            "lines": "d4403a9798fff005"
+            "hash": "d946da1a75335a7a",
+            "lines": "9a97723e2fc0c4f8"
           },
           {
             "pages": 2,
-            "hash": "27c573d5e33a5afd",
-            "lines": "14a8a2025b2b216e"
+            "hash": "9d653c3b55fb1c33",
+            "lines": "85ed173fe6a718fb"
           }
         ]
       },
@@ -211,6 +212,9 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -237,7 +241,6 @@
           "unorderedLists",
           "unorderedLists.bulletChar",
           "unorderedLists.color",
-          "unorderedLists.fontWeight",
           "unorderedLists.marginBottom",
           "unorderedLists.marginTop"
         ],
@@ -247,14 +250,15 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "unorderedLists"
         ],
-        "configLeaves": 160,
-        "designElements": 6,
+        "configLeaves": 193,
+        "designElements": 9,
         "directives": [],
         "inline": [
           "{attrs}"
@@ -276,6 +280,11 @@
             "style": "normal"
           },
           {
+            "family": "Literata",
+            "weight": 700,
+            "style": "normal"
+          },
+          {
             "family": "Work Sans",
             "weight": 500,
             "style": "normal"
@@ -289,7 +298,8 @@
         "features": [
           "heading-attributes",
           "opener-design",
-          "page-role-filters"
+          "page-role-filters",
+          "screen-overrides"
         ],
         "suggestedLevel": 2
       },
@@ -316,11 +326,6 @@
             "detail": "2 paragraphs set a line short with tracking (worst −5‰): p. 2 −5‰ “Free the frame nearest the wall first, lift it s…”, p. 6 −5‰ “Tilt the hive forward a little, so rain runs out…”"
           },
           {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 5.1 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "build 2: continuation.pageNumbering not carried (the Sandbox chains the chapters itself)"
@@ -344,13 +349,13 @@
       }
     },
     "es": {
-      "hash8": "611151e1",
-      "vdtHash": "413f90554a1cb9d8210414c8d079062a13d27be9",
+      "hash8": "61be52d3",
+      "vdtHash": "2b65804e812845765a85d0af00bc01cf86fa168f",
       "timings": {
-        "importMs": 1027,
-        "fontsMs": 1,
-        "buildMs": 10,
-        "totalMs": 2021,
+        "importMs": 539,
+        "fontsMs": 0,
+        "buildMs": 4,
+        "totalMs": 1387,
         "builds": 4
       },
       "specimen": {
@@ -371,7 +376,7 @@
           "Work Sans"
         ],
         "pages": 6,
-        "ownLines": 247
+        "ownLines": 250
       },
       "pages": [
         {
@@ -382,7 +387,7 @@
           "h": 1547,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 107150,
+          "bytes": 109052,
           "alt": "Página de apertura 1: Abrir la colmena."
         },
         {
@@ -393,7 +398,7 @@
           "h": 1547,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 161598,
+          "bytes": 161012,
           "alt": "Página 2: Leer un cuadro."
         },
         {
@@ -426,7 +431,7 @@
           "h": 1547,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 97274,
+          "bytes": 98216,
           "alt": "Página de apertura 5: Hacia el otoño."
         },
         {
@@ -473,18 +478,19 @@
       },
       "sandbox": {
         "file": "pages-a-revision-changed.postext",
-        "bytes": 35182,
+        "bytes": 35490,
+        "folio": "ecf7d7bd",
         "keep": "first",
         "chapters": [
           {
             "pages": 4,
-            "hash": "e0b7d5c5c681ba2f",
-            "lines": "066269670d12f675"
+            "hash": "afb7ac165a64e532",
+            "lines": "85e8b263565f4ec1"
           },
           {
             "pages": 2,
-            "hash": "ed1bed9849f65622",
-            "lines": "79e5127fc2fb52d3"
+            "hash": "25017c7c810d0094",
+            "lines": "7ed2ddbf64f19433"
           }
         ]
       },
@@ -545,6 +551,9 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -571,7 +580,6 @@
           "unorderedLists",
           "unorderedLists.bulletChar",
           "unorderedLists.color",
-          "unorderedLists.fontWeight",
           "unorderedLists.marginBottom",
           "unorderedLists.marginTop"
         ],
@@ -581,14 +589,15 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "unorderedLists"
         ],
-        "configLeaves": 160,
-        "designElements": 6,
+        "configLeaves": 193,
+        "designElements": 9,
         "directives": [],
         "inline": [
           "{attrs}"
@@ -610,6 +619,11 @@
             "style": "normal"
           },
           {
+            "family": "Literata",
+            "weight": 700,
+            "style": "normal"
+          },
+          {
             "family": "Work Sans",
             "weight": 500,
             "style": "normal"
@@ -623,27 +637,23 @@
         "features": [
           "heading-attributes",
           "opener-design",
-          "page-role-filters"
+          "page-role-filters",
+          "screen-overrides"
         ],
         "suggestedLevel": 2
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 3,
+        "iterationCount": 2,
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.83
+          "worst": 1.9
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
-          {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 5.0 % colour, pictures or display type (aim for 25 %+)"
-          },
           {
             "check": "sandbox",
             "severity": "info",

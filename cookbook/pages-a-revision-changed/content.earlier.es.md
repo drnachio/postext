@@ -7,11 +7,11 @@ author: "Asociación Apícola de Hollin Vale"
 
 Casi todo lo que un apicultor aprende el primer año lo aprende con la colmena abierta. La revisión es la única manera de saber si la colonia tiene una reina que pone, sitio de sobra y comida suficiente, y si se está preparando para enjambrar. En primavera y a comienzos del verano abrirás la colmena cada siete a nueve días; pasado el solsticio, basta con cada dos semanas.
 
-Elige un día templado y sin viento, por encima de unos 15 °C, y ve entre media mañana y media tarde, cuando muchas pecoreadoras están fuera. Una colonia abierta con viento o lluvia pierde el calor de la cría y se defiende enseguida. Enciende el ahumador antes de ir al colmenar, con hierba seca, arpillera o cartón enrollado sin apretar, y comprueba que da un humo blanco y frío, no llama.
+Elige un día templado y sin viento, por encima de unos 15 °C, y ve entre media mañana y media tarde, cuando muchas pecoreadoras están fuera. Una colonia abierta con viento o lluvia pierde el calor de la cría y se defiende enseguida. Enciende el ahumador antes de ir al colmenar, con hierba seca, arpillera o cartón enrollado sin apretar, y comprueba que da un humo blanco y frío, no llama.
 
 ## Antes de levantar el techo
 
-Colócate a un lado o detrás de la colmena, nunca delante de la piquera, que es la ruta de vuelo de las abejas. Echa dos o tres bocanadas suaves de humo por la piquera y espera un minuto. Después levanta el techo, déjalo bocabajo en el suelo, a tu lado, y suelta la entretapa con la palanca: las abejas la habrán pegado con propóleo. Echa un poco de humo sobre los cabezales mientras la retiras.
+Colócate a un lado o detrás de la colmena, nunca delante de la piquera, que es la ruta de vuelo de las abejas. Echa dos o tres bocanadas suaves de humo por la piquera y espera un minuto. Después levanta el techo, déjalo boca abajo en el suelo, a tu lado, y suelta la entretapa con la palanca: las abejas la habrán pegado con propóleo. Echa un poco de humo sobre los cabezales mientras la retiras.
 
 Trabaja despacio. Los movimientos bruscos y los golpes en las alzas alarman a las abejas mucho más que tu presencia, y un cuadro que se deja caer puede aplastar a una abeja, cuyo olor de alarma llama a las demás a picar. Si la colonia sube por encima de los cabezales y el zumbido se vuelve más agudo, cierra y vuelve otro día.
 

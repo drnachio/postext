@@ -316,6 +316,12 @@ describe('buildReflowablePublication', () => {
     expect(all).toMatch(/<aside epub:type="footnote" role="doc-footnote" id="fn-n" class="pt-footnote"><p>.*The <em>note<\/em> itself\. <a href="#fnref-n" role="doc-backlink"/);
     // The note left the flow: its text is read once, in the notes.
     expect(all.match(/itself/g)).toHaveLength(1);
+    // Hanging list markers float out of the line box so justified list items do not
+    // stretch the space after `.pt-lbl` (#2372).
+    const css = pub.items.find((i) => i.href === 'styles/book.css')!.data as string;
+    expect(css).toMatch(/li > \.pt-lbl:first-child \{[^}]*float: left;[^}]*box-sizing: border-box;/);
+    expect(css).toMatch(/\[dir="rtl"\] li > \.pt-lbl:first-child/);
+    expect(css).toMatch(/nav\.pt-toc li > \.pt-lbl:first-child \{[^}]*float: none;/);
   });
 
   it('drops QR print-height spacer lines from link-note footnotes (#2268)', async () => {

@@ -9,7 +9,7 @@ Cuando en agosto se cosecha la miel de verano, el año de la colonia da la vuelt
 
 ## Varroa y alimentación
 
-Cuenta los ácaros de varroa que caen en la bandeja del fondo durante una semana y, si la cuenta es alta, trata en cuanto hayas cosechado. Después, alimenta. Una colonia de este valle necesita unos 20 kg de reservas para llegar a la primavera, algo más de lo que cabe en una caja de cría junto al racimo. Dale jarabe espeso, dos partes de azúcar por una de agua en peso, en un alimentador sobre la entretapa, y sigue hasta que las abejas dejen de subirlo.
+Cuenta los ácaros de varroa que caen en la bandeja del fondo durante una semana y, si la cuenta es alta, trata en cuanto hayas cosechado. Después, alimenta. Una colonia de este valle necesita unos 20 kg de reservas para llegar a la primavera, algo más de lo que cabe en una caja de cría junto al racimo. Dale jarabe espeso, dos partes de azúcar por una de agua en peso, en un alimentador sobre la entretapa, y sigue hasta que las abejas dejen de subirlo.
 
 Levanta la parte trasera de la colmena unos centímetros cada una o dos semanas. Es lo que se llama sopesar, y con práctica te dice, sin abrir, si las reservas suben o bajan.
 

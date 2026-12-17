@@ -9,7 +9,7 @@ When the summer honey comes off in August, the colony's year turns. The queen la
 
 ## Mites and feeding
 
-Count the varroa mites that fall on to the floor insert over a week, and treat as soon as the honey is off if the count is high. Then feed. A colony in this valley needs about 20 kg of stores to see it through to spring, which is a little more than a full brood box can hold beside the cluster. Give thick syrup, two parts of sugar to one of water by weight, in a feeder over the crown board, and keep feeding until the bees stop taking it down.
+Count the varroa mites that fall on to the floor insert over a week, and treat as soon as the honey is off if the count is high. Then feed. A colony in this valley needs about 20 kg of stores to see it through to spring, which is a little more than a full brood box can hold beside the cluster. Give thick syrup, two parts of sugar to one of water by weight, in a feeder over the crown board, and keep feeding until the bees stop taking it down.
 
 Every fortnight or so, lift the back of the hive by a few centimetres. This is called hefting, and with practice it tells you, without opening the hive, whether the stores are going up or down.
 
