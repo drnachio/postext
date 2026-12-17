@@ -129,9 +129,18 @@ function mayDifferWhole(line: VDTLine, segments: VDTLineSegment[]): boolean {
     if (last?.kind === 'text' && last.text.length > 1 && last.text.endsWith('-')) return true;
   }
   const wide = WIDE_RE.test(line.text);
+  let firstSpaceWidth = -1;
   for (let i = 0; i < segments.length; i++) {
     const seg = segments[i]!;
-    if (seg.kind === 'space') continue;
+    if (seg.kind === 'space') {
+      // Unequal word-space widths (e.g. a styled space on the line, #2390)
+      // cannot be painted by a single fillText call.
+      if (seg.text === ' ') {
+        if (firstSpaceWidth < 0) firstSpaceWidth = seg.width;
+        else if (Math.abs(seg.width - firstSpaceWidth) > 1e-4) return true;
+      }
+      continue;
+    }
     if (i > 0 && segments[i - 1]!.kind !== 'space') return true;
     if (wide && seg.kind === 'text' && !WIDE_RE.test(seg.text) && !LETTER_RE.test(seg.text)) return true;
   }

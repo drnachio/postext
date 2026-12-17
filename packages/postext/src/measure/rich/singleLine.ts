@@ -127,6 +127,9 @@ export function trySingleLineRich(
         if (token.refPageIndex !== undefined) seg.refPageIndex = token.refPageIndex;
         seg.refContinues = true;
       }
+      if (token.labelTab) seg.labelTab = true;
+      if (token.charStyle) seg.charStyle = token.charStyle;
+      if (token.charTracking !== undefined) seg.tracking = token.charTracking;
       lineSegments.push(seg);
       textParts.push(token.text);
       continue;

@@ -494,7 +494,8 @@ export function composeLine(units: readonly Unit[], range: LineRange, li: number
       const ref = u.token?.refResourceId !== undefined
         ? { refResourceId: u.token.refResourceId, ...(u.token.refAnchor ? { refAnchor: true as const } : {}), ...(u.token.refPageIndex !== undefined ? { refPageIndex: u.token.refPageIndex } : {}), refContinues: true }
         : {};
-      segments.push({ kind: 'space', text: u.text, width: spaceWidth ?? u.width, ...ref });
+      const cs = u.style.charStyle ? { charStyle: u.style.charStyle } : {};
+      segments.push({ kind: 'space', text: u.text, width: spaceWidth ?? u.width, ...ref, ...cs });
       lastSeg = undefined;
       continue;
     }
