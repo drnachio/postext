@@ -12,9 +12,9 @@ article:
     ids: { publisher-id: "ras" }
   volume: "14"
   issue: "3"
-  fpage: "214"
-  lpage: "215"
-  doi: "10.5555/ras.2026.0214"
+  fpage: "215"
+  lpage: "216"
+  doi: "10.5555/ras.2026.0215"
   dates: { received: "2026-03-02", revised: "2026-05-11", accepted: "2026-06-08", published: "2026-07-15" }
   license: { type: "CC-BY-4.0", statement: "Artículo publicado en acceso abierto con la licencia Creative Commons Atribución 4.0 Internacional (CC BY 4.0)." }
   copyright: { holder: "Los autores", year: "2026" }
@@ -39,49 +39,65 @@ article:
 
 :::abstract{title="Resumen"}
 :::callout{type="abstract"}
-La quinua se cultiva cada vez más en suelos regados con agua salobre, pero la germinación es la fase más sensible a la sal y los ecotipos responden de forma distinta. Sembramos semillas de un ecotipo costero de la región de Coquimbo y de uno del altiplano en placas con 0 a 400 mM de NaCl y contamos las semillas germinadas cada 12 horas durante diez días. El ecotipo costero mantuvo más del 90 % de germinación hasta 200 mM y el 58 % a 400 mM; el del altiplano bajó al 52 % a 300 mM. La concentración que reduce la germinación a la mitad fue de 437 mM en el ecotipo costero y de 308 mM en el del altiplano. Para suelos regados con agua de más de 20 dS/m conviene sembrar el ecotipo costero.
+La quinua se cultiva cada vez más en suelos regados con agua salobre, pero la germinación sigue siendo la fase más sensible a la sal y los ecotipos responden de modo distinto. Evaluamos semillas de un ecotipo costero de Coquimbo y de uno del altiplano en placas de Petri con 0 a 400 mM de NaCl, con recuentos cada 12 horas durante diez días. El ecotipo costero mantuvo más del 90 % de germinación hasta 200 mM y alcanzó el 58 % a 400 mM, mientras que el del altiplano descendió al 52 % a 300 mM. La concentración que reduce la germinación a la mitad fue de 437 mM en el costero frente a 308 mM en el del altiplano. En suelos regados con agua por encima de 20 dS/m conviene sembrar el ecotipo costero.
 :::
 :::
 
 :::abstract{lang=pt title="Resumo"}
 :::callout{type="resumo"}
-A quinoa é cada vez mais cultivada em solos irrigados com água salobra, mas a germinação é a fase mais sensível ao sal e os ecótipos respondem de modo diferente. Semeamos sementes de um ecótipo costeiro da região de Coquimbo e de um do altiplano em placas com 0 a 400 mM de NaCl e contamos as sementes germinadas a cada 12 horas durante dez dias. O ecótipo costeiro manteve mais de 90 % de germinação até 200 mM e 58 % a 400 mM; o do altiplano caiu para 52 % a 300 mM. A concentração que reduz a germinação à metade foi de 437 mM no ecótipo costeiro e de 308 mM no do altiplano. Para solos irrigados com água de mais de 20 dS/m, recomenda-se semear o ecótipo costeiro.
+A quinoa é cada vez mais cultivada em solos irrigados com água salobra, mas a germinação segue como a fase mais sensível ao sal e os ecótipos respondem de modo distinto. Avaliamos sementes de um ecótipo costeiro de Coquimbo e de um ecótipo do altiplano em placas de Petri com 0 a 400 mM de NaCl, com contagens a cada 12 horas durante dez dias. O ecótipo costeiro manteve mais de 90 % de germinação até 200 mM e atingiu 58 % a 400 mM, enquanto o do altiplano caiu para 52 % a 300 mM. A concentração que reduz a germinação à metade foi de 437 mM no ecótipo costeiro e de 308 mM no do altiplano. Em solos irrigados com água acima de 20 dS/m, recomenda-se semear o ecótipo costeiro.
 :::
 :::
 
 ## Introducción {#sec-intro sec-type=intro}
 
-La quinua (*Chenopodium quinoa* Willd.) es una halófita facultativa: crece en suelos donde la mayoría de los cultivos de grano fracasan, y algunas variedades completan su ciclo con riego de salinidad cercana a la del agua de mar [@jacobsen2003]. Esa tolerancia no es igual en todas las fases. La planta adulta acumula sodio en las vacuolas y en las vesículas de la superficie de la hoja [@hariadi2011], pero la semilla que germina depende de absorber agua de un suelo cuyo potencial osmótico la sal hace más negativo, y la germinación se retrasa o se detiene antes de que el sodio llegue a ser tóxico [@munns2008].
+La quinua (*Chenopodium quinoa* Willd.) es una halófita facultativa: produce en suelos donde la mayoría de los cereales fracasan, y algunos cultivares completan su ciclo bajo riego con salinidad próxima a la del agua de mar [@jacobsen2003]. Esa tolerancia varía según el estado fenológico. La planta adulta secuestra sodio en las vacuolas y en las vesículas epidérmicas de la hoja [@hariadi2011], pero la semilla en germinación debe absorber agua de un sustrato cuyo potencial osmótico la sal vuelve cada vez más negativo; el proceso se frena antes de que aparezca la toxicidad iónica [@munns2008].
 
-En el norte de Chile se cultivan dos grupos de quinua. Los ecotipos costeros, del nivel del mar hasta unos 1000 m, se siembran en valles donde el agua de riego arrastra sales de los suelos. Los ecotipos del altiplano, por encima de 3500 m, crecen en suelos con poca materia orgánica y lluvias escasas. Los agricultores de los valles de Elqui y Limarí que prueban semillas del altiplano preguntan si toleran el agua de sus pozos. Medimos cómo germinan los dos ecotipos en una serie de concentraciones de NaCl para responder a esa pregunta en la fase en que la sal más pesa.
+En el norte de Chile se cultivan dos grupos de quinua. Los ecotipos costeros, desde el nivel del mar hasta unos 1000 m, ocupan valles donde el riego arrastra sales solubles en el perfil. Los del altiplano, por encima de 3500 m, crecen en suelos someros con lluvias escasas. Los agricultores de los valles de Elqui y Limarí que prueban semilla altiplánica suelen preguntarse si tolera el agua de sus pozos. Medimos la germinación de ambos ecotipos a lo largo de un gradiente de NaCl para compararlos en la fase donde la salinidad más limita el establecimiento.
 
 ## Materiales y métodos {#sec-methods sec-type=methods}
 
-### Semillas
+### Lotes de semilla
 
-Las semillas del ecotipo costero se cosecharon en 2025 en un predio de Vicuña (Coquimbo, 650 m) y las del altiplano en Colchane (Tarapacá, 3700 m). Ambos lotes se guardaron a 5 °C en bolsas de papel hasta el ensayo y tenían una humedad del 9 % al sembrarlos.
+La semilla costera se cosechó en 2025 en un predio de Vicuña (Coquimbo, 650 m) y la altiplánica en Colchane (Tarapacá, 3700 m). Ambos lotes se conservaron a 5 °C en bolsas de papel hasta el ensayo y presentaban un 9 % de humedad al inicio.
 
-### Ensayo
+### Ensayo de germinación
 
-Pusimos 50 semillas en cada placa de Petri sobre dos discos de papel de filtro humedecidos con 5 mL de una solución de NaCl de 0, 100, 200, 300 o 400 mM, con cuatro placas por concentración y ecotipo. Las placas se incubaron a 20 °C en oscuridad, como indican las reglas de análisis de semillas para la especie [@ista2024]. Contamos como germinada la semilla con una radícula de al menos 2 mm, cada 12 horas durante diez días.
+Dispusimos 50 semillas por placa de Petri sobre dos discos de papel de filtro humedecidos con 5 mL de solución de NaCl de 0, 100, 200, 300 o 400 mM, con cuatro repeticiones por concentración y ecotipo. Las placas se incubaron a 20 °C en oscuridad conforme a las normas de análisis de semillas para la especie [@ista2024]. Consideramos germinada toda semilla con una radícula de al menos 2 mm, con recuentos cada 12 horas durante diez días.
 
-### Análisis
+### Análisis estadístico
 
-Para cada placa calculamos el porcentaje final de germinación y el tiempo medio de germinación, la media de los tiempos de conteo ponderada por las semillas que germinaron en cada uno. La concentración que reduce la germinación a la mitad, *C*~50~, se estimó con un modelo log-logístico de tres parámetros ajustado a las cuatro placas de cada ecotipo.
+Para cada placa calculamos el porcentaje final de germinación y el tiempo medio de germinación (TMG), definido como la media de los tiempos de recuento ponderada por las semillas germinadas en cada intervalo. La concentración que reduce la germinación a la mitad, *C*~50~, se estimó ajustando un modelo log-logístico de tres parámetros a las cuatro repeticiones de cada ecotipo.
 
 ## Resultados {#sec-results sec-type=results}
 
-Sin sal germinaron el 97 % de las semillas costeras y el 95 % de las del altiplano, casi todas en las primeras 36 horas. Con 100 mM los dos ecotipos se comportaron casi igual. A partir de 200 mM se separaron: el ecotipo del altiplano perdió germinación más deprisa y tardó más en germinar en cada concentración (:ref{id="tbl-germ"}).
+En agua destilada germinó el 97 % de las semillas costeras y el 95 % de las altiplánicas, casi todas en las primeras 36 horas. Con 100 mM ambos ecotipos respondieron de forma parecida. Desde 200 mM sus trayectorias se separaron: el ecotipo del altiplano perdió capacidad germinativa con mayor rapidez y tardó más en emerger en cada concentración (:ref{id="tbl-germ"}).
 
 ::resource{id="tbl-germ"}
 
-La *C*~50~ fue de 437 mM en el ecotipo costero (intervalo de confianza del 95 %, de 415 a 462 mM) y de 308 mM en el del altiplano (de 294 a 322 mM). A 400 mM, las semillas del altiplano que germinaron lo hicieron tras más de cinco días de media, y un tercio de sus radículas se ennegrecieron antes del décimo día.
+La *C*~50~ estimada fue de 437 mM en el ecotipo costero (intervalo de confianza del 95 %, de 415 a 462 mM) y de 308 mM en el del altiplano (de 294 a 322 mM). A 400 mM, las semillas altiplánicas que germinaron necesitaron más de cinco días de media y un tercio de sus radículas se ennegreció antes del décimo día.
 
 ## Discusión {#sec-discussion sec-type=discussion}
 
-El ecotipo costero toleró en la germinación unos 130 mM más de NaCl que el del altiplano. Una solución de 300 mM tiene una conductividad cercana a 28 dS/m, y el agua de los pozos que se usa en la parte baja del valle de Elqui llega en verano a 20 dS/m. Con esa agua, una siembra de semilla del altiplano perdería más de un tercio de las plántulas en la primera semana, mientras que la costera perdería menos de una de cada diez.
+En germinación, el ecotipo costero toleró alrededor de 130 mM más de NaCl que el del altiplano. Dado que una solución de 300 mM tiene una conductividad cercana a 28 dS/m y el agua de pozo del valle bajo de Elqui alcanza 20 dS/m en verano, sembrar allí semilla altiplánica expondría a perder más de un tercio de las plántulas en la primera semana, frente a menos de una de cada diez con la costera.
 
-El ensayo tiene dos límites. Medimos solo la germinación, y la tolerancia de la planta adulta puede ordenar los ecotipos de otra manera [@hariadi2011]. Además, la sal de un suelo regado no es solo NaCl: los sulfatos y el boro de algunos pozos de Coquimbo pueden cambiar el resultado. Un ensayo en campo con el agua de cada predio diría cuánto vale esta clasificación fuera del laboratorio.
+El estudio presenta dos limitaciones. Primero, evaluamos solo la germinación, y la tolerancia de la planta adulta puede ordenar los ecotipos de otro modo cuando se desarrollan las vesículas epidérmicas [@hariadi2011]. Segundo, las sales disueltas en suelos regados no son solo NaCl: los sulfatos y el boro presentes en varios pozos de Coquimbo pueden modificar la emergencia. Ensayos en campo con el agua de cada predio permitirán comprobar hasta dónde se mantiene esta clasificación fuera del laboratorio.
+
+:::paragraphs{style="back"}
+:::acknowledgments
+**Agradecimientos.** Agradecemos a los agricultores de Vicuña y Colchane la cesión de los lotes de semilla. Financiado por el Fondo Regional de Investigación Agraria (proyecto FRIA-2025-118).
+:::
+
+:::data-availability
+**Disponibilidad de datos.** Los recuentos por placa y el código del ajuste dosis-respuesta están disponibles a solicitud al autor de correspondencia.
+:::
+
+:::conflict
+**Conflictos de intereses.** Los autores declaran no tener conflictos de intereses económicos ni personales.
+:::
+:::
+
+## Referencias
 
 :::bibliography
 

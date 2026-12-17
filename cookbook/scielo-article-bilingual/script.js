@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 243 · A bilingual article for SciELO ══════════════════════
 // https://postext.dev/en/cookbook/scielo-article-bilingual
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: none
-// Fonts: Alegreya, Alegreya Sans (SIL OFL 1.1) · Needs postext ≥ 1.134.0
+// Fonts: Alegreya, Alegreya Sans (SIL OFL 1.1) · Needs postext ≥ 1.139.9
 // A seed-germination study with its title and abstract in Portuguese beside its own
 // language: printed on the opener, written as trans-title-group and trans-abstract, and
 // checked as JATS for SciELO, whose rules ask for every affiliation in three forms.
@@ -42,11 +42,11 @@ const titleBlock = { enabled: true, minHeight: mm(60), slot: { elements: [
   text('journal', '{journal}', SANS, 8.4, { fontWeight: 700, color: col('green'),
     letterSpacing: pt(0.6), overflow: 'clip', placement: below('#rule', 2.2, mm(100)) }),
   small('citation', '{citation} · {doiUrl}', '#rule', 2.6, { align: 'right', overflow: 'clip' }),
-  text('title', '{titleText}', SERIF, 20, { fontWeight: 700, lineHeight: 1.1,
-    placement: below('#journal', 7, mm(160)) }),
+  text('title', '{titleText}', SERIF, 25, { fontWeight: 700, lineHeight: 1.08,
+    placement: below('#journal', 6) }),
   // The Portuguese title, from article.translations.pt in the front matter
   text('trans', '{translatedTitle.pt}', SERIF, 12.5, { italic: true, lineHeight: 1.2,
-    color: col('green'), placement: below('#title', 2.4, mm(160)) }),
+    color: col('green'), placement: below('#title', 2.2) }),
   text('authors', '{authors}', SANS, 10, { fontWeight: 500, placement: below('#trans', 5) }),
   small('affiliations', '{affiliations}', '#authors', 1.4),
   small('correspondence', '* {correspondence}', '#affiliations', 0.5),
@@ -89,17 +89,18 @@ registerCitationEngine(createCiteprocEngine({ styles: STYLES, locales: LOCALES }
 const config = {
   locale: t({ en: 'en-gb', es: 'es' }),
   colorPalette, header, footer, calloutStyles,
-  citations: { style: 'apa', bibliography: { fontSize: em(0.86), lineHeight: pt(11) } },
+  citations: { style: 'apa', hyphenateNames: false,
+    bibliography: { title: '', fontSize: em(0.86), lineHeight: pt(11) } },
   resourceTypes: defaultResourceTypes(LANG).map((type) => ({ ...type, shortLabel: type.name })),
   headingStyles: [{ id: 'article', numbered: false, span: 'page', advancedDesign: titleBlock }],
-  // The folios start at the article's fpage, 214, from the front matter
+  // The folios start at the article's fpage, 215 (a recto), from the front matter
   page: { sizePreset: 'custom', width: mm(TRIM_W), height: mm(TRIM_H), dpi: 150,
     margins: { top: mm(TOP), bottom: mm(BOTTOM), left: mm(M), right: mm(M), mirror: true } },
   layout: { layoutType: 'double', gutterWidth: mm(GUTTER) },
   bodyText: { fontFamily: SERIF, fontSize: pt(9.6), lineHeight: pt(LEAD), color: col('ink'),
     boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
-    textAlign: 'justify', firstLineIndent: mm(4), indentAfterHeading: false,
-    hyphenation: { enabled: true }, optimalLineBreaking: true,
+    figureStyle: 'lining', textAlign: 'justify', firstLineIndent: mm(4),
+    indentAfterHeading: false, hyphenation: { enabled: true }, optimalLineBreaking: true,
     avoidWidows: true, avoidOrphans: true, avoidRunts: true },
   headings: { fontFamily: SANS, color: col('green'), fontWeight: 700, levels: [
     { level: 1, breakBefore: { enabled: true, parity: 'any' } },
@@ -108,11 +109,16 @@ const config = {
     { level: 3, fontSize: pt(9.6), fontWeight: 500, italic: true, color: col('ink'),
       lineHeight: pt(LEAD), marginTop: pt(LEAD / 2), marginBottom: pt(0) },
   ] },
+  paragraphStyles: [{ id: 'back', fontFamily: SANS, fontSize: pt(7.6), lineHeight: pt(10.6),
+    color: col('muted'), textAlign: 'left', firstLineIndent: pt(0), spaceBetween: pt(2.4),
+    marginTop: pt(LEAD * 0.65) }],
   tableStyle: { rules: 'booktabs', borderColor: col('green'), headerBackgroundEnabled: false,
     headerColor: col('green'), headerFontFamily: SANS, headerFontSize: pt(7.4),
-    bodyFontFamily: SANS, bodyFontSize: pt(7.8), cellPadding: mm(1), figureStyle: 'tabular' },
+    bodyFontFamily: SANS, bodyFontSize: pt(7.8), cellPadding: mm(1),
+    figureStyle: 'lining-tabular', splitInline: false },
   captionStyle: { fontFamily: SANS, fontSize: pt(7.8), labelColor: col('green'), gap: mm(2),
     position: 'above' },
+  htmlViewer: { overrides: { header: { elements: [] }, footer: { elements: [] } } },
 };
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
@@ -120,7 +126,7 @@ const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookboo
 const germ = /* @content:germ */ ''; // TSV: Table 1, the germination by NaCl concentration
 
 const resources = [{ id: 'tbl-germ', typeId: 'table', kind: 'table', createdAt: 0, updatedAt: 0,
-  placement: { position: 'top' },
+  placement: { position: 'here' },
   caption: t({ en: 'Final germination and mean germination time (MGT) of both ecotypes by NaCl '
     + 'concentration, means of four dishes of 50 seeds.', es: 'Germinación final y tiempo medio '
     + 'de germinación (TMG) de los dos ecotipos según la concentración de NaCl, medias de cuatro '
@@ -133,7 +139,7 @@ const resources = [{ id: 'tbl-germ', typeId: 'table', kind: 'table', createdAt: 
       ...(c > 0 && { align: 'right' }) }))) } } }];
 
 // ─── 3 · Fonts ──────────────────────────────────────────────────────────────
-const FONTS = { Alegreya: ['400', '400i', '700'], 'Alegreya Sans': ['400', '500', '700'] };
+const FONTS = { Alegreya: ['400', '400i', '700'], 'Alegreya Sans': ['400', '500', '500i', '700'] };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 const doc = await buildDocumentWithFonts({ markdown, resources }, config, kitFonts(FONTS));
@@ -160,7 +166,8 @@ const plain = jatsChecks((await write({ ...jats, profile: 'none' })).xml, 'sciel
 const front = (xml) => xml.slice(xml.indexOf('<front>'), xml.indexOf('</front>') + 8);
 const frontXml = new DOMParser().parseFromString(front(result.xml), 'application/xml');
 const translated = [...frontXml.querySelectorAll('*')].filter((e) => e.getAttribute('xml:lang'))
-  .map((e) => `${e.getAttribute('xml:lang')} · <${e.localName}> · ${e.textContent.replace(/\s+/g, ' ').trim()}`);
+  .map((e) => `${e.getAttribute('xml:lang')} · <${e.localName}> · `
+    + e.textContent.replace(/\s+/g, ' ').trim());
 // #endregion
 
 // #region panel: the checks, the translations and the front of the XML

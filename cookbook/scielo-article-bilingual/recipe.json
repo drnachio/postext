@@ -10,7 +10,7 @@
   "outputs": ["canvas"],
   "features": {
     "primary": ["jats-output", "article-translations"],
-    "also": ["article-metadata", "frontmatter", "heading-styles", "opener-design", "heading-attributes", "running-heads", "page-role-filters", "callout-styles", "citation-styles", "generated-bibliography", "super-subscripts", "table-style", "captions", "mirrored-margins", "color-palette"]
+    "also": ["article-metadata", "frontmatter", "heading-styles", "opener-design", "heading-attributes", "running-heads", "page-role-filters", "callout-styles", "citation-styles", "generated-bibliography", "super-subscripts", "table-style", "captions", "paragraph-styles", "mirrored-margins", "color-palette", "screen-overrides"]
   },
   "answers": ["Q277"],
   "gotchas": [],
@@ -18,10 +18,16 @@
     { "package": "postext", "note": "each abstract holds a callout whose style carries its label (Abstract, Resumen, Resumo): an :::abstract prints no title on the page, and a callout inside it is written to JATS as plain paragraphs" }
   ],
   "related": ["pmc-ready-article", "journal-article-full-metadata", "ojs-galley-from-postext", "medical-article-vancouver"],
-  "engine": { "postext": "1.134.0" },
+  "engine": { "postext": "1.139.9" },
   "kit": ["core", "fonts", "viewer"],
   "sample": { "locales": ["en", "es"] },
-  "capture": { "hero": 1, "card": "page", "pages": "all" },
+  "capture": { "hero": 1, "card": "page", "pages": "all", "expect": { "pages": [2, 2] } },
+  "folio": {
+    "paper": { "type": "uncoated", "grammage": 100, "texture": "smooth" },
+    "binding": { "type": "saddleStitch", "cover": "case", "coverMaterial": "paper", "coverColor": "#24594a" },
+    "surface": { "type": "plain", "color": "#e5ebe8" },
+    "lighting": { "environment": "overcast" }
+  },
   "credits": {
     "authors": [{ "name": "Ignacio Ferro", "github": "drnachio" }],
     "text": [
@@ -36,5 +42,5 @@
   },
   "license": { "code": "MIT", "content": "CC-BY-4.0" },
   "created": "2026-12-12",
-  "updated": "2026-12-13"
+  "updated": "2026-12-17"
 }
