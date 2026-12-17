@@ -12,11 +12,34 @@ import { getCustomFontFamily } from './customFonts.js';
 import { isSlanted } from './faces.js';
 import { fetchWithin } from './requests.js';
 
-/** The stylesheets of a family's variable font in `style`, most axes first. */
-export function fontsourceVariableCssUrls(family: string, style: 'normal' | 'italic'): string[] {
+/** The stylesheets of a family's variable font in `style`, most axes first.
+ *  When `axes` is known from Fontsource's variable metadata, picks the exact
+ *  stylesheet so single-axis families (such as `opsz`-only Hedvig Letters Serif)
+ *  never trigger 404 probes on `full.css` / `wght.css`. */
+export function fontsourceVariableCssUrls(family: string, style: 'normal' | 'italic', axes?: readonly string[]): string[] {
   const pkg = `https://cdn.jsdelivr.net/npm/@fontsource-variable/${fontsourceId(family)}@${FONTSOURCE_PACKAGE_VERSION}`;
   const it = style === 'italic' ? '-italic' : '';
-  return [`${pkg}/full${it}.css`, `${pkg}/wght${it}.css`];
+  if (axes && axes.length === 1) {
+    const axis = axes[0]!.toLowerCase();
+    return style === 'normal' ? [`${pkg}/${axis}.css`, `${pkg}/index.css`] : [`${pkg}/${axis}${it}.css`];
+  }
+  return style === 'normal' ? [`${pkg}/full.css`, `${pkg}/wght.css`, `${pkg}/index.css`] : [`${pkg}/full${it}.css`, `${pkg}/wght${it}.css`];
+}
+
+const axesCache = new Map<string, Promise<string[] | undefined>>();
+
+function variableAxesOf(family: string): Promise<string[] | undefined> {
+  const id = fontsourceId(family);
+  const known = axesCache.get(id);
+  if (known) return known;
+  const url = `https://api.fontsource.org/v1/variable/${id}`;
+  const promise = fetchWithin(url, async (res) => {
+    if (!res.ok) return undefined;
+    const data = (await res.json()) as { axes?: Record<string, unknown> };
+    return data.axes ? Object.keys(data.axes) : undefined;
+  }).catch(() => undefined);
+  axesCache.set(id, promise);
+  return promise;
 }
 
 const slicesCache = new Map<string, Promise<FontSlice[] | null>>();
@@ -28,7 +51,8 @@ export function variableFontSlices(family: string, style: 'normal' | 'italic'): 
   const known = slicesCache.get(key);
   if (known) return known;
   const promise = (async (): Promise<FontSlice[] | null> => {
-    for (const url of fontsourceVariableCssUrls(family, style)) {
+    const axes = await variableAxesOf(family);
+    for (const url of fontsourceVariableCssUrls(family, style, axes)) {
       const css = await fetchWithin(url, async (res) => (res.ok ? await res.text() : null)).catch(() => null);
       const slices = css ? parseFontsourceCss(css, url) : [];
       if (slices.length > 0) return slices;
