@@ -44,6 +44,7 @@ import type { VDTComposedPage } from '../../../../vdt/pages/composed.js';
 import type { StoryJump } from '../../../../composed/carryTypes.js';
 import type { PassSetupState } from '../setupState.js';
 import { standsAsMade } from '../../passMade.js';
+import { perfNow, perfTap } from '../../../../util/perfTap.js';
 
 /** What createPassFinish takes from the pass. */
 export interface PassFinishDeps {
@@ -147,8 +148,8 @@ export function createPassFinish(deps: PassFinishDeps) {
     headingClaimWarnings, tocGroupWarnings, composedNotes, fenceEnd, pendingJumps, placeStripTexts,
     setup
   } = deps;
-  // Nothing leaves the layout unseen (#639): a box or a float still in a
-  // queue here is on no page, and the build says so.
+  // Nothing leaves the layout unseen (#639): pass-local queues & notes stay
+  // per-pass so `spliceSegments` can merge warning maps across passes.
   const unplaced: ContentWarning[] = [];
   const sourceOf = (from: number, to: number): { sourceStart?: number; sourceEnd?: number } => {
     const first = contentBlocks[from];
@@ -164,17 +165,16 @@ export function createPassFinish(deps: PassFinishDeps) {
       ? { kind: 'unplaced', ...sourceOf(f.callout!.startIdx, box.plan.endIdx) }
       : { kind: 'unplaced', resourceId: f.resourceId, ...sourceOf(f.firstBlockIdx, f.firstBlockIdx) });
   }
-  // A resource placed `here` that the text cites and never embeds (#1365).
   const resources = givenResources ?? [];
   const incorporated = new Set(Object.keys(continuation?.resourceNumbers ?? {}));
   for (const r of hereResourcesNotEmbedded(contentBlocks, resources, effectiveResourceTypes(config, resources), incorporated)) {
     unplaced.push({ kind: 'hereNotEmbedded', resourceId: r.resourceId, sourceStart: r.sourceStart + bodyOffset, sourceEnd: r.sourceEnd + bodyOffset });
   }
-  // One placed after its citing paragraph that only notes cite (#1492).
   for (const r of paragraphResourcesCitedInNotes(contentBlocks, footnoteDefs.values(), resources, effectiveResourceTypes(config, resources), incorporated)) {
     unplaced.push({ kind: 'paragraphCitedInNote', resourceId: r.resourceId, sourceStart: r.sourceStart + bodyOffset, sourceEnd: r.sourceEnd + bodyOffset });
   }
   if (unplaced.length > 0) unplacedByDoc.set(doc, unplaced);
+
   // The notes, in the room the flow reserved for them.
   reserveLeftoverNotes();
   setColumnNotes();
@@ -189,21 +189,6 @@ export function createPassFinish(deps: PassFinishDeps) {
   // The text panels of the strips, where the strips stand now (#959).
   placeStripTexts();
 
-  // A band that is still cut at the end of the pass (a trailing cap: the
-  // closing band of a chapter or of the document) must hold what it took,
-  // under the same rules as an uncut one. Two ways a cut too low breaks
-  // them, and in both the cap is not delivered, so the driver grows it a
-  // line (or drops it and keeps the uncut layout):
-  //  - a block that cannot split across the cut — a paragraph tail the
-  //    orphan and widow minimums keep whole, a keep-together box — is
-  //    force-placed into an empty capped column and runs past its foot; the
-  //    renderers clip the column to its box, so its last lines would never
-  //    be painted (EF-55, EF-72). What counts is what is painted: a list
-  //    tail's box bakes its bottom margin in and may reach past the cut
-  //    with every line inside it;
-  //  - a keep-with-next heading opening an empty capped column stays there
-  //    (a column-opening heading is never pushed on) while its text goes to
-  //    the next column of the band: the heading closes its column (EF-61).
   const capStrandsHeading = (cols: readonly VDTColumn[]): boolean => {
     if (!setup.resolved.headings.keepWithNext) return false;
     return cols.some((c, i) => {
@@ -216,13 +201,34 @@ export function createPassFinish(deps: PassFinishDeps) {
     if (!spanPlacedInBand.has(capIndex)) continue;
     if (capClipsLines(cols) || capStrandsHeading(cols)) spanPlacedInBand.delete(capIndex);
   }
+  doc.converged = true;
+  doc.iterationCount = 1;
+  if (joiningLetterSpacing.size > 0) joiningSpacingWarnings.set(doc, joiningLetterSpacingWarnings(doc, joiningLetterSpacing));
+  if (dropCapNotes.size > 0 || doc.blocks.some((b) => b.dropCap)) dropCapWarningsByDoc.set(doc, dropCapWarnings(doc, dropCapNotes));
+  if (textWrapNotes.length > 0 || columnsNotes.length > 0 || movedNotes.length > 0) textWrapWarningsByDoc.set(doc, [...textWrapNotes, ...columnsNotes, ...movedNotes]);
+  if (composedNotes.length > 0) composedWarningsByDoc.set(doc, composedNotes);
+  if (pendingJumps.length > 0) doc.pendingJumps = pendingJumps;
+  if (carried) {
+    stampCarriedSource(doc, carried, fenceEnd);
+    carriedByDoc.set(doc, { carried, bodyOffset });
+  }
+  const ruleNotes = [...shortListWarnings(), ...openerFloatNotes, ...tocGroupWarnings(), ...headingClaimWarnings()];
+  if (ruleNotes.length > 0) compositionWarningsByDoc.set(doc, ruleNotes);
+  const { proposals: citingPageProposals, refused: citingPageRefused } = settleCitingPageFloats();
+
+  let finalized = false;
+  const finalize = (timed = false, targetDoc: VDTDocument = doc): void => {
+    if (finalized) return;
+    finalized = true;
+    const t0 = timed ? perfNow() : 0;
+    const d = targetDoc;
 
   // A styled section's pages draw the column rule of its own layout where
   // that differs from the document's (EF-112); the renderers take the
   // document's on every other page.
   const docRule = setup.resolved.layout.columnRule;
   const docRuleWidthPx = dimensionToPx(docRule.lineWidth, dpi);
-  for (const page of doc.pages) {
+  for (const page of d.pages) {
     const layout = pageLayoutOf(page);
     if (!layout || layout === setup.resolved.layout || page.partInfo || standsAsMade(page)) continue;
     const rule = layout.columnRule;
@@ -234,14 +240,14 @@ export function createPassFinish(deps: PassFinishDeps) {
 
   // The paper stock of the pages set from inside a `:::paper` run.
   const paperOfBlock = paperByBlock(contentBlocks, setup.resolved.colorPalette);
-  if (paperOfBlock.some((p) => p !== undefined)) stampPagePaper(doc.pages, paperOfBlock);
+  if (paperOfBlock.some((p) => p !== undefined)) stampPagePaper(d.pages, paperOfBlock);
 
   // Stamp page-number info onto every page (including blank parity pages).
-  const labels = buildPageLabels(doc.pages.length, pageNumberSegments, setup.resolved.numerals);
-  for (let i = 0; i < doc.pages.length; i++) {
+  const labels = buildPageLabels(d.pages.length, pageNumberSegments, setup.resolved.numerals);
+  for (let i = 0; i < d.pages.length; i++) {
     const info = labels[i];
     if (!info) continue;
-    const page = doc.pages[i]!;
+    const page = d.pages[i]!;
     // A page kept from the build before has its label (#1639).
     if (standsAsMade(page)) continue;
     page.pageNumberValue = info.value;
@@ -250,24 +256,24 @@ export function createPassFinish(deps: PassFinishDeps) {
   }
   // Composed-page identity (`::::page{id="…" label="…"}`, #2287): applied
   // before continuation marks, running heads, TOC and cross-references.
-  stampComposedPageIdentity(doc.pages);
+  stampComposedPageIdentity(d.pages);
   // Continuation marks with a page number (#917): the page the rest goes
   // on on, or comes from, now that pages are numbered.
-  fillPageMarks(doc.pages);
+  fillPageMarks(d.pages);
   const restarts = pageNumberSegments
-    .filter((s, i) => i > 0 && s.startAt !== undefined && s.startPageIndex < doc.pages.length)
+    .filter((s, i) => i > 0 && s.startAt !== undefined && s.startPageIndex < d.pages.length)
     .map((s) => s.startPageIndex);
-  if (restarts.length > 0) doc.pageNumberRestarts = restarts;
+  if (restarts.length > 0) d.pageNumberRestarts = restarts;
 
   // Line numbers (#621): the lines of this pass counted where they landed,
   // before the running heads (whose palettes recolour them).
-  buildLineNumbers(doc, contentBlocks, continuation);
+  buildLineNumbers(d, contentBlocks, continuation);
 
   // A resource's colours at a tint of a CMYK or spot entry print as that
   // entry's inks (#1471).
-  addPrintColors(doc, resourceTintColors(resources, setup.resolved.colorPalette, tintPaperOf(setup.resolved.page)));
+  addPrintColors(d, resourceTintColors(resources, setup.resolved.colorPalette, tintPaperOf(setup.resolved.page)));
 
-  buildHeadersAndFooters(doc, resourceById, {
+  buildHeadersAndFooters(d, resourceById, {
     // Where two palette entries share a base value, each kind of flow
     // colour follows its own settings under a part or section palette.
     // (The default resource types set no caption style of their own.)
@@ -288,85 +294,72 @@ export function createPassFinish(deps: PassFinishDeps) {
   });
   // The line numbers of code listings (#624), in the same slot, after the
   // margin numbers' palette pass: they keep `codeStyle.lineNumberColor`.
-  if (codeBoxes.wrapped) buildCodeLineNumbers(doc);
+  if (codeBoxes.wrapped) buildCodeLineNumbers(d);
   // Die-cuts (#1565): the holes and outline of each page's leaf, the cut
   // elements of the templates lifted out of their decoration.
-  stampDieCuts(doc, contentBlocks);
+  stampDieCuts(d, contentBlocks);
   // Explicit `:::space` and `:::pagebreak` directives before each block (#2109).
-  stampDirectives(doc, contentBlocks);
+  stampDirectives(d, contentBlocks);
 
   // Vertical pages: the axis each font's upright characters turn about.
-  if (doc.pages.some((p) => pageIsVertical(p) || p.composed?.frames.some((f) => f.writingMode === 'vertical-rl'))) stampCentralBaselines(doc);
+  if (d.pages.some((p) => pageIsVertical(p) || p.composed?.frames.some((f) => f.writingMode === 'vertical-rl'))) stampCentralBaselines(d);
   // Right-to-left pages: lines advance through the mirrored flow in the
   // reverse of their visual order.
-  if (doc.pages.some((p) => pageIsMirrored(p))) {
-    orientLinesToFrames(doc, mayHaveChipBlocks(doc, contentBlocks, footnoteDefs, carried));
+  if (d.pages.some((p) => pageIsMirrored(p))) {
+    orientLinesToFrames(d, mayHaveChipBlocks(d, contentBlocks, footnoteDefs, carried));
   }
   // Figure labels (#860): where each one is painted, for the source map.
-  stampFigureLabelRects(doc);
-
-  doc.converged = true;
-  doc.iterationCount = 1;
-  if (joiningLetterSpacing.size > 0) joiningSpacingWarnings.set(doc, joiningLetterSpacingWarnings(doc, joiningLetterSpacing));
-  if (dropCapNotes.size > 0 || doc.blocks.some((b) => b.dropCap)) dropCapWarningsByDoc.set(doc, dropCapWarnings(doc, dropCapNotes));
+  stampFigureLabelRects(d);
   // Pictures scaled to the room of their slot (#626), at the block citing them.
-  const shrunk = floatShrinkWarnings(doc, (idx) => {
+  const shrunk = floatShrinkWarnings(d, (idx) => {
     const b = contentBlocks[idx];
     return b ? { start: b.sourceStart + bodyOffset, end: b.sourceEnd + bodyOffset } : undefined;
   });
   // Pictures whose column holds them under half their print size (#901).
-  const belowPrint = pictureBelowPrintSizeWarnings(doc, givenResources, (idx) => {
+  const belowPrint = pictureBelowPrintSizeWarnings(d, givenResources, (idx) => {
     const b = contentBlocks[idx];
     return b ? { start: b.sourceStart + bodyOffset, end: b.sourceEnd + bodyOffset } : undefined;
   });
   // Diagrams written as code (#1958): what reading and drawing them met.
-  const diagramNotes = diagramWarnings(doc, (idx, id) => {
+  const diagramNotes = diagramWarnings(d, (idx, id) => {
     const b = contentBlocks.find((c) => c.diagram?.id === id) ?? contentBlocks[idx];
     return b ? { start: b.sourceStart + bodyOffset, end: b.sourceEnd + bodyOffset } : undefined;
   });
   // Formulas a screen reader will not get whole (#1959).
   const hasMath = carried !== undefined || hasMathBlocks(contentBlocks, footnoteDefs);
-  const mathNotes = mathWarnings(doc, (idx) => {
+  const mathNotes = mathWarnings(d, (idx) => {
     const b = contentBlocks[idx];
     return b ? { start: b.sourceStart + bodyOffset, end: b.sourceEnd + bodyOffset } : undefined;
   }, hasMath);
   // Resources whose caption prints the label alone (#1151).
-  const lonely = emptyCaptionWarnings(doc, (idx) => {
+  const lonely = emptyCaptionWarnings(d, (idx) => {
     const b = contentBlocks[idx];
     return b ? { start: b.sourceStart + bodyOffset, end: b.sourceEnd + bodyOffset } : undefined;
   });
   // Stacks, citations and lone operators at a line edge in captions,
   // notes and table cells (#1542).
-  const snippetEdges = snippetEdgeWarnings(doc, (idx) => {
+  const snippetEdges = snippetEdgeWarnings(d, (idx) => {
     const b = contentBlocks[idx];
     return b ? { start: b.sourceStart + bodyOffset, end: b.sourceEnd + bodyOffset } : undefined;
   });
   // Numbers wider than their line in captions, notes and cells (#1549).
-  const snippetNumbers = snippetNumberWarnings(doc, (idx) => {
+  const snippetNumbers = snippetNumberWarnings(d, (idx) => {
     const b = contentBlocks[idx];
     return b ? { start: b.sourceStart + bodyOffset, end: b.sourceEnd + bodyOffset } : undefined;
   });
   // Floats set by hand that are not where their pin asks (#1494).
-  const pins = floatPinWarnings(doc, givenResources ?? [], pinnedFloats, (idx) => {
+  const pins = floatPinWarnings(d, givenResources ?? [], pinnedFloats, (idx) => {
     const b = contentBlocks[idx];
     return b ? { start: b.sourceStart + bodyOffset, end: b.sourceEnd + bodyOffset } : undefined;
   });
-  if (shrunk.length > 0 || belowPrint.length > 0 || lonely.length > 0 || pins.length > 0 || snippetEdges.length > 0 || snippetNumbers.length > 0 || diagramNotes.length > 0 || mathNotes.length > 0) floatShrinkWarningsByDoc.set(doc, [...shrunk, ...belowPrint, ...lonely, ...pins, ...snippetEdges, ...snippetNumbers, ...diagramNotes, ...mathNotes]);
-  if (textWrapNotes.length > 0 || columnsNotes.length > 0 || movedNotes.length > 0) textWrapWarningsByDoc.set(doc, [...textWrapNotes, ...columnsNotes, ...movedNotes]);
-  // Composed pages (#855): frames whose content does not fit.
-  if (composedNotes.length > 0) composedWarningsByDoc.set(doc, composedNotes);
-  if (pendingJumps.length > 0) doc.pendingJumps = pendingJumps;
-  if (carried) {
-    stampCarriedSource(doc, carried, fenceEnd);
-    carriedByDoc.set(doc, { carried, bodyOffset });
+  if (shrunk.length > 0 || belowPrint.length > 0 || lonely.length > 0 || pins.length > 0 || snippetEdges.length > 0 || snippetNumbers.length > 0 || diagramNotes.length > 0 || mathNotes.length > 0) {
+    floatShrinkWarningsByDoc.set(d, [...shrunk, ...belowPrint, ...lonely, ...pins, ...snippetEdges, ...snippetNumbers, ...diagramNotes, ...mathNotes]);
   }
-  // The composition rules (#749): short lists cut, floats on opener pages.
-  const ruleNotes = [...shortListWarnings(), ...openerFloatNotes, ...tocGroupWarnings(), ...headingClaimWarnings()];
-  if (ruleNotes.length > 0) compositionWarningsByDoc.set(doc, ruleNotes);
+  if (timed && t0 > 0) perfTap()?.('pass.finish', perfNow() - t0);
+  };
 
-  const { proposals: citingPageProposals, refused: citingPageRefused } = settleCitingPageFloats();
   return {
-    citingPageProposals, citingPageRefused
+    citingPageProposals, citingPageRefused, finalize,
   };
 }
 

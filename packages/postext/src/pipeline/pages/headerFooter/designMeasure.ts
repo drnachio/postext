@@ -7,6 +7,9 @@ import { dimensionToPx } from '../../../units.js';
 import { type ResolvedPrimitive, type DesignFrames, layoutDesignSlot } from '../../../design/layout.js';
 import type { HeadingPlaceholderInfo, DesignPlaceholderContext } from '../../../design/placeholders.js';
 import { type SlotLayoutExtras, layoutSlotToVdt } from './slotLayout.js';
+import { measureLanguageKey, measurementGeneration, onTextWidthCacheClear } from '../../../measure/canvas.js';
+import { cjkCompositionKey, getCjkComposition } from '../../../measure/cjk/cjkPunctuation.js';
+import { getMeasureWritingMode } from '../../../measure/vertical.js';
 
 /** Where a primitive's reservation ends: its foot, except for a drop cap,
  *  whose line box runs a quarter of its size under its baseline. The letter
@@ -160,6 +163,53 @@ export function measureHeadingDesign(
   return measureDesignBand(level.advancedDesign, heading, width, dpi, metadata, pageIndex, frames, origin, resourceById);
 }
 
+const designBandPure = new WeakMap<ResolvedDesignSlot, boolean>();
+const designBandSlotId = new WeakMap<ResolvedDesignSlot, number>();
+const designBandFpToId = new Map<string, number>();
+let nextDesignBandSlotId = 1;
+const designBandCache = new Map<string, HeadingDesignMeasure>();
+let designBandGen = -1;
+let designBandLang = '';
+let designBandCjk = '';
+const MAX_DESIGN_BAND_ENTRIES = 1024;
+onTextWidthCacheClear(() => { designBandCache.clear(); });
+
+function slotFingerprintId(slot: ResolvedDesignSlot): number {
+  let id = designBandSlotId.get(slot);
+  if (id === undefined) {
+    const fp = JSON.stringify(slot);
+    id = designBandFpToId.get(fp);
+    if (id === undefined) {
+      if (designBandFpToId.size >= 512) designBandFpToId.clear();
+      id = nextDesignBandSlotId++;
+      designBandFpToId.set(fp, id);
+    }
+    designBandSlotId.set(slot, id);
+  }
+  return id;
+}
+
+function isPureContainerSlot(slot: ResolvedDesignSlot): boolean {
+  let pure = designBandPure.get(slot);
+  if (pure !== undefined) return pure;
+  pure = true;
+  for (let i = 0; i < slot.elements.length; i++) {
+    const el = slot.elements[i]!;
+    if (el.kind === 'connector' || el.kind === 'image' || el.parity !== undefined || el.pages !== undefined) {
+      pure = false;
+      break;
+    }
+    const to = el.placement.anchor.to;
+    if (to === 'page' || to === 'bleed' || to === 'outer') { pure = false; break; }
+    if (el.kind === 'text' && /\{(pageNumber|totalPages|bookTotalPages|pageLabel|firstMark|lastMark|part|chapterTitle|metadata|attr\.)/.test(el.content)) {
+      pure = false;
+      break;
+    }
+  }
+  designBandPure.set(slot, pure);
+  return pure;
+}
+
 /** {@link measureHeadingDesign} for any design laid out in a band: a
  *  heading's, or a box style's (#1014). */
 function measureDesignBand(
@@ -178,6 +228,23 @@ function measureDesignBand(
     ? dimensionToPx(design.minHeight, dpi)
     : 0;
   if (design.slot.elements.length === 0) return { height: minHeightPx, textFloor: 0 };
+
+  let bandKey = '';
+  if (!heading.titleMarked && !heading.chipStyles && !heading.boxText && !heading.typedSpaces && isPureContainerSlot(design.slot)) {
+    const gen = measurementGeneration();
+    const lang = measureLanguageKey();
+    const comp = getCjkComposition();
+    const cjk = `${cjkCompositionKey(comp)}${comp.plainDesignText ? ':pd' : ''}`;
+    if (gen !== designBandGen || lang !== designBandLang || cjk !== designBandCjk) {
+      designBandCache.clear();
+      designBandGen = gen;
+      designBandLang = lang;
+      designBandCjk = cjk;
+    }
+    bandKey = `${slotFingerprintId(design.slot)}|${getMeasureWritingMode()}|${width}|${dpi}|${minHeightPx}|${heading.editing ? 1 : 0}|${heading.formattedNumber}|${heading.chapterNumber ?? ''}|${heading.titleText}`;
+    const hit = designBandCache.get(bandKey);
+    if (hit) return hit;
+  }
   const placeholders = headingPlaceholders(heading, metadata, pageIndex);
   let stubFrames: DesignFrames | undefined;
   if (frames) {
@@ -228,7 +295,12 @@ function measureDesignBand(
     }
   });
   const byMinHeight = minHeightPx > bottom;
-  return { height: Math.max(bottom, minHeightPx), textFloor, ...(byMinHeight ? { byMinHeight: true as const } : claimedBy !== undefined ? { claimedBy } : {}) };
+  const out: HeadingDesignMeasure = { height: Math.max(bottom, minHeightPx), textFloor, ...(byMinHeight ? { byMinHeight: true as const } : claimedBy !== undefined ? { claimedBy } : {}) };
+  if (bandKey !== '') {
+    if (designBandCache.size >= MAX_DESIGN_BAND_ENTRIES) designBandCache.clear();
+    designBandCache.set(bandKey, out);
+  }
+  return out;
 }
 
 /** The band a box style's design (#1014) takes `width` wide: as tall as

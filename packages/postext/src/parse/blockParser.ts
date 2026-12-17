@@ -30,7 +30,7 @@ import { collectLinkDefinitions, createGfmBlocks } from './blockParser/gfmBlocks
 import { emptyParagraph, isEmptyParagraphLine } from './editing.js';
 import { isBlankLine, trimLine } from './edges.js';
 import { quotePairsKey, smartQuoteBlocks } from './quotes/blocks.js';
-import { CF_HAS_BACKTICK, CF_HAS_CONTAINER_ID, CF_HAS_DIR_OR_LANG, CF_HAS_MATH_DISPLAY, CF_HAS_QUOTES, parseBlocksWasmChecked } from './parseWasm.js';
+import { CF_HAS_BACKTICK, CF_HAS_CONTAINER_ID, CF_HAS_DIR_OR_LANG, CF_HAS_MATH_DISPLAY, CF_HAS_QUOTES, parseBlocksWasmChecked } from './wasm/index.js';
 
 export { parseDirectiveAttrs, spaceDirectiveLines, MAX_SPACE_LINES } from './attrs.js';
 export { codeFenceOpen } from './codeFence.js';

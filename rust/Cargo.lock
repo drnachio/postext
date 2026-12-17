@@ -98,6 +98,10 @@ name = "postext-kashida"
 version = "0.1.0"
 
 [[package]]
+name = "postext-layout"
+version = "0.1.0"
+
+[[package]]
 name = "postext-linebreak"
 version = "0.1.0"
 
@@ -133,6 +137,7 @@ dependencies = [
  "postext-compress",
  "postext-hyphen",
  "postext-kashida",
+ "postext-layout",
  "postext-linebreak",
  "postext-measure",
  "postext-parse",

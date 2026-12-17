@@ -29,6 +29,27 @@ export function resetLinePositions(
   }));
 }
 
+/** Mutates freshly owned `lines` in place to block-relative positions (plus
+ *  optional `shiftY`), avoiding per-line object and bbox allocations on the
+ *  hot placement path (#2408). */
+export function resetLinePositionsInPlace(
+  lines: VDTLine[],
+  lineHeightPx: number,
+  shiftY = 0,
+): VDTLine[] {
+  const vertical = measuringVertically();
+  const baseOff = lineHeightPx * 0.8;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]!;
+    const y = i * lineHeightPx;
+    const baseline = vertical ? y + (line.baseline - line.bbox.y) + shiftY : y + baseOff + shiftY;
+    line.bbox.y = y + shiftY;
+    line.bbox.height = lineHeightPx;
+    line.baseline = baseline;
+  }
+  return lines;
+}
+
 /** The layout each page's columns were cut with: the document's, or a
  *  styled section's own (`deriveSectionGeometryConfig`). */
 const pageLayouts = passSideTable('pageLayouts', new WeakMap<VDTPage, ResolvedConfig['layout']>());

@@ -1,385 +1,86 @@
 /**
  * JavaScript bridge to the Rust Enriched-Markdown parser (`rust/crates/parse`,
  * exported from the unified `postext-wasm` module, #2407).
- *
- * Stages chapter UTF-8 directly into WASM linear memory via `TextEncoder.encodeInto`,
- * parses in a single Rust pass, and decodes flat `u32` buffers using zero-copy
- * `markdown.slice(u16Start, u16End)` for plain/ruby/verse/attr strings.
  */
 
-import { readyWasmInstance } from '../knuthPlass/wasm/engine.js';
-import type {
-  BlockSlot,
-  ContainerName,
-  ContentBlock,
-  DirectiveAttrs,
-  DirectiveName,
-  InlineRuby,
-  InlineSpan,
-  ListKind,
-  ParseIssue,
-  ParseOptions,
-} from './types.js';
-import type { SourceRange } from '../composed/types.js';
-import { trimLine } from './edges.js';
-import { createVerseParsing } from './blockParser/verse.js';
-import type { ParseState } from './blockParser/parseState.js';
+import type { ContentBlock, InlineSpan, ParseIssue, ParseOptions } from '../types.js';
+import { trimLine } from '../edges.js';
+import { createVerseParsing } from '../blockParser/verse.js';
+import type { ParseState } from '../blockParser/parseState.js';
+import { keptRunsCheck } from '../blockParser/keptRuns.js';
 import {
-  BREAK_PLACEHOLDER,
-  TITLE_BREAK_RE,
-  extractInlineChips,
-  extractInlineRefs,
-  extractInlineSwatches,
-  injectChipSpans,
-  injectRefSpans,
-  injectSwatchSpans,
-  parseInlineFormatting,
-  protectCodeSpans,
-  readEscapes,
-  titleBreakIndices,
-  trimSpans,
-} from './inlineFormatting.js';
-import { extractInlineMath, fixMathSourceMap, injectMathSpans } from './inlineMath.js';
-import { buildBlockMapping } from './sourceMapping.js';
-import { markerEscaped } from './blockParser/markerEscapes.js';
-import { withChipSources } from './blockParser.js';
-import { keptRunsCheck } from './blockParser/keptRuns.js';
+  ATTR_STRIDE,
+  BFLAG_CONTINUES_PARA,
+  BFLAG_GFM_BREAK,
+  BFLAG_HAS_ATTR_SOURCES,
+  BFLAG_HAS_FN_DEF,
+  BFLAG_HAS_SLOT,
+  BFLAG_HAS_START_NUMBER,
+  BFLAG_LINE_FEED_AFTER,
+  BFLAG_LIST_DEPTH_SHIFT,
+  BFLAG_LIST_KIND_SHIFT,
+  BFLAG_MULTILINE,
+  BFLAG_PLAIN_IDENTITY,
+  BFLAG_TASK_CHECKED,
+  BFLAG_TEXT_IN_POOL,
+  BFLAG_TS_INLINE,
+  BLK_BLOCKQUOTE,
+  BLK_CONTAINER_END,
+  BLK_CONTAINER_START,
+  BLK_DIRECTIVE,
+  BLK_HEADING,
+  BLK_LIST_ITEM,
+  BLK_MATH_DISPLAY,
+  BLK_PARAGRAPH,
+  BLK_RESOURCE,
+  BLK_VERSE_BAYT,
+  BLOCK_STRIDE,
+  CONTAINER_NAMES,
+  DIRECTIVE_NAMES,
+  ISSUE_STRAY_FENCE,
+  ISSUE_STRIDE,
+  ISSUE_UNCLOSED_CONTAINER,
+  ISSUE_UNCLOSED_MATH_BLOCK,
+  LIST_KINDS,
+  OPT_EDITING,
+  OPT_INDENTED_CODE,
+  decodePoolStr,
+  encodeOptions,
+  encoder,
+  getExports,
+  makeIdentityMap,
+  refreshViews,
+  stats,
+  u32View,
+  u8View,
+} from './abi.js';
+import {
+  decodeContainerAttrs,
+  decodeDirectiveAttrs,
+  decodeHeadingAttrs,
+  decodeRustSpans,
+  parseHeadingInlineTs,
+} from './decode.js';
 
-interface ParseWasmExports {
-  memory: WebAssembly.Memory;
-  prs_stage_utf8(byteLen: number): number;
-  prs_parse_chapter(byteLen: number, optionsFlags: number): number;
-  prs_out_meta_ptr(): number;
-}
-
-const BLOCK_STRIDE = 12;
-const SPAN_STRIDE = 6;
-const ATTR_STRIDE = 8;
-const ISSUE_STRIDE = 6;
-
-const OPT_FENCES = 1 << 0;
-const OPT_INDENTED_CODE = 1 << 1;
-const OPT_SCORES = 1 << 2;
-const OPT_DIAGRAMS = 1 << 3;
-const OPT_PLUS_UNDERLINE = 1 << 4;
-const OPT_GFM = 1 << 5;
-const OPT_EDITING = 1 << 6;
-const OPT_HAS_CODE_CALLOUTS = 1 << 7;
-const OPT_HAS_DIAGRAM_INPUTS = 1 << 8;
-
-const BLK_PARAGRAPH = 0;
-const BLK_HEADING = 1;
-const BLK_BLOCKQUOTE = 2;
-const BLK_LIST_ITEM = 3;
-const BLK_MATH_DISPLAY = 4;
-const BLK_RESOURCE = 5;
-const BLK_DIRECTIVE = 6;
-const BLK_CONTAINER_START = 7;
-const BLK_CONTAINER_END = 8;
-const BLK_VERSE_BAYT = 10;
-
-const BFLAG_PLAIN_IDENTITY = 1 << 0;
-const BFLAG_TS_INLINE = 1 << 1;
-const BFLAG_CONTINUES_PARA = 1 << 2;
-const BFLAG_GFM_BREAK = 1 << 3;
-const BFLAG_TASK_CHECKED = 1 << 4;
-const BFLAG_HAS_START_NUMBER = 1 << 5;
-const BFLAG_HAS_FN_DEF = 1 << 6;
-const BFLAG_TEXT_IN_POOL = 1 << 7;
-const BFLAG_LINE_FEED_AFTER = 1 << 8;
-const BFLAG_HAS_ATTR_SOURCES = 1 << 9;
-const BFLAG_MULTILINE = 1 << 10;
-const BFLAG_HAS_SLOT = 1 << 11;
-const BFLAG_LIST_KIND_SHIFT = 12;
-const BFLAG_LIST_DEPTH_SHIFT = 14;
-
-const SFLAG_BOLD = 1 << 0;
-const SFLAG_ITALIC = 1 << 1;
-const SFLAG_TEXT_IN_POOL = 1 << 2;
-const SFLAG_RUBY = 1 << 3;
-const SFLAG_RUBY_GROUP = 1 << 4;
-const SFLAG_RUBY_RT_IN_POOL = 1 << 5;
-const SFLAG_SEP_TAB = 1 << 6;
-const SFLAG_SEP_NL = 1 << 7;
-
-const AFLAG_QUOTED = 1 << 0;
-const AFLAG_FLAG = 1 << 1;
-const AFLAG_IS_ID_SHORTHAND = 1 << 4;
-const AFLAG_IS_SLOT = 1 << 6;
-
-const ISSUE_UNCLOSED_MATH_BLOCK = 0;
-const ISSUE_UNCLOSED_CONTAINER = 1;
-const ISSUE_STRAY_FENCE = 2;
-
-export const CF_HAS_TOC = 1 << 0;
-export const CF_HAS_INDEX = 1 << 1;
-export const CF_HAS_SOLUTIONS = 1 << 2;
-export const CF_HAS_GLOSSARY = 1 << 3;
-export const CF_HAS_RESOURCE = 1 << 4;
-export const CF_HAS_VERSE = 1 << 5;
-export const CF_HAS_MATH_DISPLAY = 1 << 6;
-export const CF_HAS_BACKTICK = 1 << 7;
-export const CF_HAS_CONTAINER_ID = 1 << 8;
-export const CF_HAS_DIR_OR_LANG = 1 << 9;
-export const CF_HAS_QUOTES = 1 << 10;
-export const CF_HAS_FOOTNOTE_DEF = 1 << 11;
-export const CF_HAS_HEADING = 1 << 13;
-
-const DIRECTIVE_NAMES: readonly DirectiveName[] = [
-  'pagebreak', 'numbering', 'columnbreak', 'space', 'toc', 'index', 'bibliography',
-  'references', 'verse', 'page', 'strip', 'figure', 'solutions', 'terms', 'glossary',
-];
-
-const CONTAINER_NAMES: readonly ContainerName[] = [
-  'callout', 'paragraphs', 'part', 'columns', 'paper', 'diecut', 'frame',
-  'abstract', 'acknowledgments', 'acknowledgements', 'data-availability', 'conflict', 'supplementary',
-];
-
-const LIST_KINDS: readonly ListKind[] = ['unordered', 'ordered', 'task'];
-
-const encoder = new TextEncoder();
-const decoder = new TextDecoder();
-
-let cachedExports: ParseWasmExports | null = null;
-let memBuf: ArrayBuffer | null = null;
-let u8View!: Uint8Array;
-let u32View!: Uint32Array;
-
-let wasmEnabled = true;
-
-/** Runtime counters for benchmark/diagnostic hit-rate reporting. */
-export interface ParseWasmStats {
-  chaptersWasm: number;
-  chaptersFallback: number;
-  blocksRustTotal: number;
-  blocksRustInline: number;
-  blocksTsInline: number;
-}
-
-const stats: ParseWasmStats = {
-  chaptersWasm: 0,
-  chaptersFallback: 0,
-  blocksRustTotal: 0,
-  blocksRustInline: 0,
-  blocksTsInline: 0,
-};
-
-export function getParseWasmStats(): Readonly<ParseWasmStats> {
-  return { ...stats };
-}
-
-export function resetParseWasmStats(): void {
-  stats.chaptersWasm = 0;
-  stats.chaptersFallback = 0;
-  stats.blocksRustTotal = 0;
-  stats.blocksRustInline = 0;
-  stats.blocksTsInline = 0;
-}
-
-export function useWasmMarkdownParser(on: boolean): void {
-  wasmEnabled = on;
-}
-
-function getExports(): ParseWasmExports | null {
-  if (!wasmEnabled) return null;
-  if (cachedExports) return cachedExports;
-  const inst = readyWasmInstance();
-  if (!inst) return null;
-  const x = inst.exports as unknown as Partial<ParseWasmExports>;
-  if (typeof x.prs_parse_chapter !== 'function') return null;
-  cachedExports = x as ParseWasmExports;
-  return cachedExports;
-}
-
-function refreshViews(mem: WebAssembly.Memory): void {
-  const buf = mem.buffer;
-  if (buf !== memBuf) {
-    memBuf = buf;
-    u8View = new Uint8Array(buf);
-    u32View = new Uint32Array(buf);
-  }
-}
-
-function encodeOptions(options?: ParseOptions): number {
-  let flags = 0;
-  if (options?.fences !== false) flags |= OPT_FENCES;
-  if (options?.indentedCode === true) flags |= OPT_INDENTED_CODE;
-  if (options?.scores !== false) flags |= OPT_SCORES;
-  if (options?.diagrams !== false) flags |= OPT_DIAGRAMS;
-  if (options?.plusUnderline === true) flags |= OPT_PLUS_UNDERLINE;
-  if (options?.gfm === true) flags |= OPT_GFM;
-  if (options?.editing === true) flags |= OPT_EDITING;
-  if (options?.codeCallouts) flags |= OPT_HAS_CODE_CALLOUTS;
-  if (options?.diagramInputs) flags |= OPT_HAS_DIAGRAM_INPUTS;
-  return flags;
-}
-
-function decodePoolStr(stringsPtr: number, off: number, len: number): string {
-  if (len === 0) return '';
-  return decoder.decode(u8View.subarray(stringsPtr + off, stringsPtr + off + len));
-}
-
-function makeIdentityMap(start: number, len: number): number[] {
-  const map = new Array<number>(len);
-  for (let i = 0; i < len; i++) map[i] = start + i;
-  return map;
-}
-
-function decodeDirectiveAttrs(
-  markdown: string,
-  attrsBase: number,
-  attrStart: number,
-  attrCount: number,
-): DirectiveAttrs {
-  const out: DirectiveAttrs = {};
-  for (let k = 0; k < attrCount; k++) {
-    const o = attrsBase + (attrStart + k) * ATTR_STRIDE;
-    const flags = u32View[o + 6]!;
-    const key = (flags & AFLAG_IS_ID_SHORTHAND) !== 0 ? 'id' : markdown.slice(u32View[o]!, u32View[o + 1]!);
-    const val = (flags & AFLAG_FLAG) !== 0 ? '' : markdown.slice(u32View[o + 2]!, u32View[o + 3]!);
-    out[key] = val;
-  }
-  return out;
-}
-
-function decodeContainerAttrs(
-  markdown: string,
-  attrsBase: number,
-  attrStart: number,
-  attrCount: number,
-  wantSources: boolean,
-  wantSlot: boolean,
-): { attrs: DirectiveAttrs; attrSources?: Record<string, SourceRange>; slot?: BlockSlot } {
-  const attrs: DirectiveAttrs = {};
-  let attrSources: Record<string, SourceRange> | undefined;
-  let slot: BlockSlot | undefined;
-  if (wantSources && attrCount > 0) attrSources = {};
-  for (let k = 0; k < attrCount; k++) {
-    const o = attrsBase + (attrStart + k) * ATTR_STRIDE;
-    const flags = u32View[o + 6]!;
-    const key = (flags & AFLAG_IS_ID_SHORTHAND) !== 0 ? 'id' : markdown.slice(u32View[o]!, u32View[o + 1]!);
-    const val = (flags & AFLAG_FLAG) !== 0 ? '' : markdown.slice(u32View[o + 2]!, u32View[o + 3]!);
-    attrs[key] = val;
-    if (attrSources) {
-      attrSources[key] = { sourceStart: u32View[o + 4]!, sourceEnd: u32View[o + 5]! };
-    }
-    if (wantSlot && (flags & AFLAG_IS_SLOT) !== 0) {
-      slot = { name: val.trim(), sourceStart: u32View[o + 4]!, sourceEnd: u32View[o + 5]! };
-    }
-  }
-  return { attrs, attrSources, slot };
-}
-
-function decodeHeadingAttrs(
-  markdown: string,
-  attrsBase: number,
-  attrStart: number,
-  attrCount: number,
-  wantSources: boolean,
-  wantSlot: boolean,
-): { attrs?: DirectiveAttrs; attrSources?: Record<string, { start: number; end: number }>; slot?: BlockSlot } {
-  if (attrCount === 0) return {};
-  const attrs: DirectiveAttrs = {};
-  let attrSources: Record<string, { start: number; end: number }> | undefined;
-  let slot: BlockSlot | undefined;
-  for (let k = 0; k < attrCount; k++) {
-    const o = attrsBase + (attrStart + k) * ATTR_STRIDE;
-    const flags = u32View[o + 6]!;
-    const key = (flags & AFLAG_IS_ID_SHORTHAND) !== 0 ? 'id' : markdown.slice(u32View[o]!, u32View[o + 1]!);
-    const val = (flags & AFLAG_FLAG) !== 0 ? '' : markdown.slice(u32View[o + 2]!, u32View[o + 3]!);
-    attrs[key] = val;
-    if (wantSources && (flags & AFLAG_QUOTED) !== 0) {
-      attrSources ??= {};
-      attrSources[key] = { start: u32View[o + 4]!, end: u32View[o + 5]! };
-    }
-    if (wantSlot && (flags & AFLAG_IS_SLOT) !== 0) {
-      slot = { name: val.trim(), sourceStart: u32View[o + 4]!, sourceEnd: u32View[o + 5]! };
-    }
-  }
-  return { attrs, attrSources, slot };
-}
-
-function decodeRustSpans(
-  markdown: string,
-  spansBase: number,
-  smapBase: number,
-  stringsPtr: number,
-  spanStart: number,
-  spanCount: number,
-  smapStart: number,
-): { text: string; spans: InlineSpan[]; sourceMap: number[] } {
-  const spans = new Array<InlineSpan>(spanCount);
-  let text = '';
-  for (let k = 0; k < spanCount; k++) {
-    const o = spansBase + (spanStart + k) * SPAN_STRIDE;
-    const sflags = u32View[o]!;
-    let sText: string;
-    if ((sflags & SFLAG_SEP_TAB) !== 0) sText = '\t';
-    else if ((sflags & SFLAG_SEP_NL) !== 0) sText = '\n';
-    else if ((sflags & SFLAG_TEXT_IN_POOL) !== 0) sText = decodePoolStr(stringsPtr, u32View[o + 1]!, u32View[o + 2]!);
-    else sText = markdown.slice(u32View[o + 1]!, u32View[o + 2]!);
-
-    text += sText;
-    const span: InlineSpan = {
-      text: sText,
-      bold: (sflags & SFLAG_BOLD) !== 0,
-      italic: (sflags & SFLAG_ITALIC) !== 0,
-    };
-    if ((sflags & SFLAG_RUBY) !== 0) {
-      const rtText = (sflags & SFLAG_RUBY_RT_IN_POOL) !== 0
-        ? decodePoolStr(stringsPtr, u32View[o + 3]!, u32View[o + 4]!)
-        : markdown.slice(u32View[o + 3]!, u32View[o + 4]!);
-      const ruby: InlineRuby = (sflags & SFLAG_RUBY_GROUP) !== 0
-        ? { text: rtText, group: true, id: u32View[o + 5]! }
-        : { text: rtText, id: u32View[o + 5]! };
-      span.ruby = ruby;
-    }
-    spans[k] = span;
-  }
-  const len = text.length;
-  const sourceMap = new Array<number>(len);
-  const smBase = smapBase + smapStart;
-  for (let k = 0; k < len; k++) sourceMap[k] = u32View[smBase + k]!;
-  return { text, spans, sourceMap };
-}
-
-function parseHeadingInlineTs(
-  markdown: string,
-  contentStart: number,
-  contentEnd: number,
-  srcEnd: number,
-  issues: ParseIssue[],
-  inline: { plusUnderline: true } | undefined,
-): { text: string; spans: InlineSpan[]; sourceMap: number[]; titleBreaks: number[] } {
-  let headingRawContent = markdown.slice(contentStart, contentEnd);
-  headingRawContent = headingRawContent.replace(TITLE_BREAK_RE, BREAK_PLACEHOLDER);
-  headingRawContent = markerEscaped(headingRawContent);
-  const chipExtract = extractInlineChips(readEscapes(protectCodeSpans(headingRawContent)), contentStart);
-  const refExtract = extractInlineRefs(chipExtract.cleaned, contentStart);
-  const swExtract = extractInlineSwatches(refExtract.cleaned, contentStart);
-  const { cleaned, maths, issues: mathIssues } = extractInlineMath(swExtract.cleaned, null, contentStart, srcEnd);
-  issues.push(...mathIssues);
-  const rawSpans = injectChipSpans(
-    injectRefSpans(
-      injectSwatchSpans(
-        injectMathSpans(trimSpans(parseInlineFormatting(cleaned, inline)), maths),
-        swExtract.swatches,
-      ),
-      refExtract.refs,
-    ),
-    chipExtract.chips,
-    inline,
-  );
-  const mapping = withChipSources(markdown, buildBlockMapping(markdown, contentStart, srcEnd, rawSpans, false));
-  fixMathSourceMap(markdown, mapping.text, mapping.spans, mapping.sourceMap);
-  const titleBreaks = titleBreakIndices(mapping.text);
-  return {
-    text: mapping.text,
-    spans: mapping.spans.length > 0 ? mapping.spans : [{ text: '', bold: false, italic: false }],
-    sourceMap: mapping.sourceMap,
-    titleBreaks,
-  };
-}
+export {
+  CF_HAS_BACKTICK,
+  CF_HAS_CONTAINER_ID,
+  CF_HAS_DIR_OR_LANG,
+  CF_HAS_FOOTNOTE_DEF,
+  CF_HAS_GLOSSARY,
+  CF_HAS_HEADING,
+  CF_HAS_INDEX,
+  CF_HAS_MATH_DISPLAY,
+  CF_HAS_QUOTES,
+  CF_HAS_RESOURCE,
+  CF_HAS_SOLUTIONS,
+  CF_HAS_TOC,
+  CF_HAS_VERSE,
+  getParseWasmStats,
+  resetParseWasmStats,
+  useWasmMarkdownParser,
+  type ParseWasmStats,
+} from './abi.js';
 
 export interface WasmParseResult {
   blocks: ContentBlock[];
@@ -404,7 +105,6 @@ export function parseBlocksWasm(markdown: string, options?: ParseOptions): WasmP
   if (!x) return null;
 
   const optFlags = encodeOptions(options);
-  // Early bailout before touching WASM linear memory for editing/indentedCode.
   if ((optFlags & (OPT_EDITING | OPT_INDENTED_CODE)) !== 0) {
     stats.chaptersFallback++;
     return null;
@@ -450,7 +150,6 @@ export function parseBlocksWasm(markdown: string, options?: ParseOptions): WasmP
   const blocks = new Array<ContentBlock>(blockCount);
   const issues: ParseIssue[] = [];
 
-  // Lazily construct TS inline helper ONLY if at least one block needs TS inline.
   const inlineOpts = options?.plusUnderline ? { plusUnderline: true as const } : undefined;
   let breakingRun: ReturnType<typeof createVerseParsing>['breakingRun'] | undefined;
   const getBreakingRun = (): ReturnType<typeof createVerseParsing>['breakingRun'] => {
@@ -768,7 +467,6 @@ export function parseBlocksWasm(markdown: string, options?: ParseOptions): WasmP
     }
   }
 
-  // Decode structural issues emitted by Rust (ordered with any TS inline issues by sourceStart).
   if (issueCount > 0) {
     const rustIssues = new Array<ParseIssue>(issueCount);
     for (let k = 0; k < issueCount; k++) {

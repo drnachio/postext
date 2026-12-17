@@ -15,3 +15,5 @@ export type { VDTDesignTextRun, VDTDesignTextLine, VDTDesignTextStroke, VDTTextD
 export type { VDTPoint, VDTComicArt, VDTComicPanel, VDTComicSplitter, VDTComicBalloon, ReflowEventKind, ReflowEvent, VDTFrame, VDTComposedPage, VDTComicPage, VDTColumnRule, VDTPage, VDTLineNumberMark, VDTDieCut, VDTTechnicalPlate } from './vdt/pages.js';
 export type { CalloutOverflowWarning, ConfigWarning, FrameFitStep, FrameOverflowProposal, FrameCoverProposal, FrameOutsideProposal, PageTemplateWarningKind, LayoutWarning, MissingImageWarning, SvgFontUnavailableWarning, SvgFontsTooLargeWarning, SvgPictureFontWarning, RenderWarning } from './vdt/warnings.js';
 export type { ContentWarning } from './vdt/contentWarnings.js';
+export { encodeCompactVdt, decodeCompactVdt, verifyCompactVdt, inspectCompactVdt } from './vdt/compact.js';
+export type { CompactVdtInfo } from './vdt/compact.js';

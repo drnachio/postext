@@ -101,6 +101,9 @@ export type RequestMessage =
        *  name the client holds. When it is the one the worker last sent,
        *  the answer may come as a patch against it (#1642). */
       haveDoc?: number;
+      /** Transfer the finished `VDTDocument` as a zero-copy compact binary
+       *  buffer (`compactVdt`, #2408). Defaults to automatic for large docs. */
+      compact?: boolean;
     }
   | {
       kind: 'measureWith';
@@ -125,9 +128,12 @@ export type ResponseMessage =
   | {
       kind: 'built';
       id: number;
-      /** Null when the build asked for no document (`wantDoc: false`), and
-       *  when the document comes as `patch`. */
+      /** Null when the build asked for no document (`wantDoc: false`), when
+       *  the document comes as `patch`, or when transferred as `compactVdt`. */
       doc: VDTDocument | null;
+      /** Zero-copy transferred compact `PVDT` binary encoding of the document
+       *  (#2408); decoded transparently by the client via `decodeCompactVdt`. */
+      compactVdt?: ArrayBuffer;
       stats: BuildStats;
       /** The document as it differs from the one the client said it holds
        *  (`haveDoc`): see `docPatch.ts`. */

@@ -6,7 +6,7 @@ import type { PassState } from '../state.js';
 import { type ResolvedConfig, type VDTDocument, type VDTColumn, type VDTPage, type VDTBlock, createVDTBlock } from '../../../../vdt.js';
 import type { HeadingLevelResolver } from '../../../sections/headingStyles.js';
 import type { ContentBlock } from '../../../../parse/index.js';
-import { type PlacementCursor, FIT_EPS, advanceToNextColumn, resetLinePositions, placeBlockInColumn } from '../../../blocks/placement.js';
+import { type PlacementCursor, FIT_EPS, advanceToNextColumn, resetLinePositionsInPlace, placeBlockInColumn } from '../../../blocks/placement.js';
 import type { BlockStyle } from '../../../styles.js';
 import type { ResolvedHeadingLevelConfig } from '../../../../types.js';
 import type { HeadingPlaceholderInfo } from '../../../../design/placeholders.js';
@@ -15,7 +15,6 @@ import type { BlockIteration } from '../blocks/blockIteration.js';
 import { scoreKeepHeight } from '../../../resources/scoreBlocks.js';
 import { dropCapSinkAfter } from '../../../text/dropCap.js';
 import { spaceLinesAfter, applyStyleAttrs } from '../../../blocks/buildHelpers.js';
-import { shiftLinesDown } from '../../passHelpers.js';
 
 /** What createLineFit takes from around the loop. */
 export interface LineFitDeps {
@@ -186,7 +185,7 @@ export function createLineFit(deps: LineFitDeps) {
         // A system keeps its own height (#1172).
         blk.lines = [{ ...blockTurn.remainingLines[0]!, bbox: { ...blockTurn.remainingLines[0]!.bbox, y: 0 } }];
       } else {
-        blk.lines = shiftLinesDown(resetLinePositions(blockTurn.remainingLines, style.lineHeightPx), lineTurn.lineSpanShift);
+        blk.lines = resetLinePositionsInPlace(blockTurn.remainingLines, style.lineHeightPx, lineTurn.lineSpanShift);
       }
       blk.dirty = false;
       blk.snappedToGrid = shouldSnapToGrid && blockTurn.partIndex === 0;

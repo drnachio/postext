@@ -47,6 +47,7 @@ import { createBlockMeasure } from './pass/blocks/blockMeasure.js';
 import { createResourceBlock } from './pass/blocks/resourceBlock.js';
 import { createBlockLines } from './pass/blocks/blockLines.js';
 import { createPlaceLines } from './pass/lines/placeLines.js';
+import { createFlowBatch } from './pass/flowBatch.js';
 import { createPageSetup } from './pass/setup/pageSetup.js';
 import { createContentSetup } from './pass/setup/contentSetup.js';
 import { createPassFinish } from './pass/setup/passFinish.js';
@@ -491,14 +492,16 @@ function placeDocumentPass(
     citedFootTake, tocGroupNeed
   });
 
-  // Die-cut holes (#1565): each column keeps its text clear of the holes
-  // its page is known to have when the flow first reaches it.
+  const { tryPlaceFlowRun } = createFlowBatch({
+    state, resolved: setup.resolved, baselineGrid, doc, pageWidthPx, pageHeightPx, bodyOffset,
+    contentBlocks, footnoteDefs, paragraphContainers, partPlan, sectionPlan, floatsByFirstBlock,
+    composedLaid, pendingFloats, pendingSideBoxes, awaitingSideBoxes, citationGates, uncappedBottoms,
+    balanceExtraPx, balanceLooseness, balanceLooseBudget, bandCaps, cursor, freshPageFlowColumns,
+    reservedOf, openerHeadSpacing, underOpenerHeadFloat, trailingHeadingRun, sectionMeasureCtx,
+    stampBlockExtras, onNewPage, flushPendingNumberingAtBoundary,
+  });
   let dieAt = 0;
   setColumnObstacleSource(dieWrapSource(doc, contentBlocks, () => ({ blockIdx: dieAt, pageIndex: cursor.pageIndex })));
-
-  // What the setup made, for the checkpoints: kept by reference in one
-  // that serves this pass (the check), named by number in one that is to
-  // serve the next build (the tapes), where the setups are also compared.
   const check = ordinal === undefined ? passResumeCheck() : undefined;
   const made = check || ordinal !== undefined ? {
     content: { ...content, markdown: undefined }, config: config ?? {}, setup, hints: given,
@@ -509,64 +512,41 @@ function placeDocumentPass(
   const recording = ordinal !== undefined && options?.tapes
     ? new PassRecording(options.tapes, ordinal, tape, { roots: made!, body: markdownBody, blocks: codeBoxes.blocks, doc, bodyOffset, numbersLines: setup.resolved.lineNumbers?.enabled === true, idCounter: () => state.blockIdCounter })
     : undefined;
-
   lap('pass.wiring');
-  /** Place the blocks from `from` to the end of the document. `again`: a
-   *  run of the check, which reports no progress and saves nothing. */
   const placeFrom = (from: number, again: boolean): void => {
     for (let blockIdx = from; blockIdx < contentBlocks.length; blockIdx++) {
-      const blockTurn = { blockIdx } as BlockIteration;
       dieAt = blockIdx;
       if (options?.shouldCancel?.()) throw new BuildCancelledError();
+      if (!again && !resume && !recording && !options?.onProgress) {
+        const batched = tryPlaceFlowRun(blockIdx);
+        if (batched > 0) { blockIdx += batched - 1; continue; }
+      }
+      const blockTurn = { blockIdx } as BlockIteration;
       if (!again) {
         options?.onProgress?.({ pass: 1, blocks: blockIdx, totalBlocks: contentBlocks.length, pages: doc.pages.length });
         resume?.atBlock(blockIdx, doc.pages.length, contentBlocks.length);
         if (recording?.atBlock(blockIdx)) return;
       }
       const rawBlock = contentBlocks[blockIdx]!;
-      // Blocks a composed page set in its frames (#855) are done.
       if (composedLaid.has(blockIdx)) continue;
-
-      // The styled section this block sits in: its geometry applies to the
-      // pages opened from here (a heading with `breakBefore` opens one).
       const blockSection = sectionPlan.byBlock[blockIdx];
       if (blockSection !== state.currentSection) enterSection(blockSection);
-
-      // The repeat of a contents block's head row (#850): set where a cut
-      // block goes on in a fresh column, skipped everywhere else.
       if (rawBlock.toc?.group?.role === 'continuation' && !tocContinuationOpens(blockIdx)) continue;
-
-      // Floats whose reference landed in an earlier iteration take the first
-      // free slot of the current page now — after their reference in reading
-      // order. Then enqueue the floats first-referenced in this block, so the
-      // next page opened while placing it (or any later block) reserves their
-      // band and the next iteration offers them the slots that follow. A text
-      // block holds its floats back until the line citing them is placed
-      // (`gateCitedFloats`).
       settleAwaitingSideBoxes(false);
       releaseStaleCitationGates(blockIdx);
       tryPlacePendingFloatsOnCurrentPage(spanBoxAt(blockIdx), blockIdx);
       enqueueFloatsFor(blockIdx);
-
       blockTurn.rawBlock = rawBlock;
       const jump = dispatchBlock(blockTurn);
       blockIdx = blockTurn.blockIdx;
       if (jump === 'continue') continue;
-
       if (measureBlock(blockTurn) === 'continue') continue;
-
       if (placeResourceBlock(blockTurn) === 'continue') continue;
-
       prepareLines(blockTurn);
-
       placeLines(blockTurn);
       blockIdx = blockTurn.blockIdx;
-
       flushPendingNumberingAtBoundary();
     }
-
-    // End of the document: level the closing band and place any floats still
-    // pending (referenced on the last page) on pages appended after it.
     closeFlowSegment(contentBlocks.length);
   };
   try {
@@ -581,7 +561,7 @@ function placeDocumentPass(
   lap('pass.blocks');
 
   const {
-    citingPageProposals, citingPageRefused
+    citingPageProposals, citingPageRefused, finalize
   } = createPassFinish({
     config, givenResources, dpi, doc, continuation, bodyOffset, chapterEndNotes, codeBoxes,
     contentBlocks, footnoteDefs, carried, resourceById, paragraphContainers, calloutFloats, pendingFloats,
@@ -594,7 +574,13 @@ function placeDocumentPass(
     setup
   });
 
+  const defer = given.deferFinish === true && !check && ordinal === undefined;
+  if (!defer) finalize(false);
   tape.afterFinish?.();
   lap('pass.finish');
-  return { doc, forcedBreakPages, bandCapProposals, spanPlacedInBand, bandCapsApplied, capSlack, looseOutcome, looseOffGrid, captionUnderProposals, citingPageProposals, citingPageRefused, pullShortfalls, floatSlots };
+  return {
+    doc, forcedBreakPages, bandCapProposals, spanPlacedInBand, bandCapsApplied, capSlack, looseOutcome, looseOffGrid,
+    captionUnderProposals, citingPageProposals, citingPageRefused, pullShortfalls, floatSlots,
+    ...(defer ? { finalize: (targetDoc) => finalize(true, targetDoc) } : {}),
+  };
 }

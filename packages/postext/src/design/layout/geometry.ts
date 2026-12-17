@@ -101,11 +101,21 @@ export function topoSort(
   issues: LayoutIssue[],
   named?: DesignFrames['named'],
 ): ResolvedPlacedDesignElement[] {
+  if (elements.length === 0) return [];
+  if (elements.length === 1) {
+    const el = elements[0]!;
+    const target = anchorTargetId(el.placement);
+    if (target && target !== el.id && !named?.[target]) {
+      issues.push({ kind: 'danglingAnchor', elementId: el.id, targetId: target });
+    }
+    return [el];
+  }
   const byId = new Map<string, ResolvedPlacedDesignElement>();
-  for (const el of elements) byId.set(el.id, el);
+  for (let i = 0; i < elements.length; i++) byId.set(elements[i]!.id, elements[i]!);
 
   // Detect dangling
-  for (const el of elements) {
+  for (let i = 0; i < elements.length; i++) {
+    const el = elements[i]!;
     const target = anchorTargetId(el.placement);
     if (target && !byId.has(target) && !named?.[target]) {
       issues.push({ kind: 'danglingAnchor', elementId: el.id, targetId: target });
@@ -116,7 +126,7 @@ export function topoSort(
   const visiting = new Set<string>();
   const out: ResolvedPlacedDesignElement[] = [];
 
-  function visit(el: ResolvedPlacedDesignElement, path: string[]): void {
+  function visit(el: ResolvedPlacedDesignElement): void {
     if (visited.has(el.id)) return;
     if (visiting.has(el.id)) {
       issues.push({ kind: 'cyclicAnchor', elementId: el.id });
@@ -126,19 +136,20 @@ export function topoSort(
     const target = anchorTargetId(el.placement);
     if (target) {
       const dep = byId.get(target);
-      if (dep) visit(dep, [...path, el.id]);
+      if (dep) visit(dep);
     }
     // An element whose size runs to another's edge (#928) comes after it.
-    for (const id of sizeTargetIds(el.placement)) {
-      const dep = byId.get(id);
-      if (dep && dep !== el) visit(dep, [...path, el.id]);
+    const sizeTargets = sizeTargetIds(el.placement);
+    for (let j = 0; j < sizeTargets.length; j++) {
+      const dep = byId.get(sizeTargets[j]!);
+      if (dep && dep !== el) visit(dep);
     }
     visiting.delete(el.id);
     visited.add(el.id);
     out.push(el);
   }
 
-  for (const el of elements) visit(el, []);
+  for (let i = 0; i < elements.length; i++) visit(elements[i]!);
   return out;
 }
 

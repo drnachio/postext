@@ -2,6 +2,8 @@
 // uses (#1276: split out of layout.ts); a justified line is stretched in
 // `justify.ts`.
 import { flowTextWidth, getMeasureWritingMode, lineBaselineOffset } from '../../measure/vertical.js';
+import { measureLanguageKey, measurementGeneration, onTextWidthCacheClear } from '../../measure/canvas.js';
+import { cjkCompositionKey, getCjkComposition } from '../../measure/cjk/cjkPunctuation.js';
 import type { ResolvedDesignTextElement, ResolvedChipStyleConfig, DesignTextAlign } from '../../types.js';
 import { resolveTextDots } from '../../paint/textDots.js';
 import { resolveDesignLineHeight } from '../../defaults/structure/headerFooter.js';
@@ -117,6 +119,31 @@ function designLineHeightPx(el: ResolvedDesignTextElement, fontSizePx: number, d
   return Number.isFinite(px) ? px : 0;
 }
 
+const textElemId = new WeakMap<ResolvedDesignTextElement, number>();
+const textElemFpToId = new Map<string, number>();
+let nextTextElemId = 1;
+const textElemCache = new Map<string, ResolvedTextPrimitive>();
+let textElemCacheGen = -1;
+let textElemCacheLang = '';
+let textElemCacheCjk = '';
+const MAX_TEXT_ELEM_CACHE = 512;
+onTextWidthCacheClear(() => { textElemCache.clear(); });
+
+function elemFingerprintId(el: ResolvedDesignTextElement): number {
+  let id = textElemId.get(el);
+  if (id === undefined) {
+    const fp = JSON.stringify(el);
+    id = textElemFpToId.get(fp);
+    if (id === undefined) {
+      if (textElemFpToId.size >= 512) textElemFpToId.clear();
+      id = nextTextElemId++;
+      textElemFpToId.set(fp, id);
+    }
+    textElemId.set(el, id);
+  }
+  return id;
+}
+
 export function layoutTextElement(
   el: ResolvedDesignTextElement,
   resolvedText: string,
@@ -136,6 +163,25 @@ export function layoutTextElement(
    *  `typedRowSpaces`): a row the CJK composer sets keeps them. */
   typedRows: ReadonlyMap<number, number> = NO_TYPED_ROWS,
 ): ResolvedTextPrimitive[] {
+  const canCache = seams.length === 0 && typedRows.size === 0 && !el.dropCap && !frame.chipStyles && !el.inlineMarks
+    && !el.content.includes('{pageNumber}') && !el.content.includes('{pageLabel}');
+  let cacheKey = '';
+  if (canCache) {
+    const gen = measurementGeneration();
+    const lang = measureLanguageKey();
+    const comp = getCjkComposition();
+    const cjk = `${cjkCompositionKey(comp)}${comp.plainDesignText ? ':pd' : ''}`;
+    if (gen !== textElemCacheGen || lang !== textElemCacheLang || cjk !== textElemCacheCjk) {
+      textElemCache.clear();
+      textElemCacheGen = gen;
+      textElemCacheLang = lang;
+      textElemCacheCjk = cjk;
+    }
+    const mode = getMeasureWritingMode();
+    cacheKey = `${elemFingerprintId(el)}|${mode}|${dpi}|${pin.anchorX}|${pin.anchorY}|${pin.pinX}|${pin.pinY}|${container.x}|${container.y}|${container.width}|${container.height}|${anchoredToElement ? 1 : 0}|${frame.direction ?? ''}|${frame.mirrored ? 1 : 0}|${frame.arabicNumbers ? 1 : 0}|${resolvedText}`;
+    const hit = textElemCache.get(cacheKey);
+    if (hit) return [{ ...hit }];
+  }
   let text = resolvedText;
   const seamsOf = (a: number, b: number): number[] => seams.filter((s) => s > a && s < b).map((s) => s - a);
   const typedAt = (a: number): number => typedRows.get(a) ?? 0;
@@ -485,7 +531,14 @@ export function layoutTextElement(
     ...(stroke ? { stroke } : {}),
     ...(dotted ? { dotted } : {}),
   };
-  if (!cap) return [main];
+  if (!cap) {
+    if (cacheKey !== '') {
+      if (textElemCache.size >= MAX_TEXT_ELEM_CACHE) textElemCache.clear();
+      textElemCache.set(cacheKey, main);
+      return [{ ...main }];
+    }
+    return [main];
+  }
   // The drop cap: its baseline on the baseline of the last line it spans,
   // wherever `verticalAlign` moves those lines in the box.
   const capLineH = cap.fontPx * 1.2;

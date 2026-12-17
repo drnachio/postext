@@ -1,0 +1,582 @@
+//! Core flow pagination, orphan/widow splitting, and multi-column balancing
+//! kernels (#2408).
+//!
+//! Pure IEEE-754 f64 arithmetic matching `packages/postext/src/pipeline/blocks/`
+//! (`orphanWidow.ts`, `placement.ts`, `lineFit.ts`, `lineSplit.ts`).
+
+/// Fit tolerance in pixels (`FIT_EPS` in `placement.ts`).
+pub const FIT_EPS: f64 = 0.01;
+
+/// Configuration for orphan/widow-aware paragraph splitting.
+#[derive(Clone, Copy, Debug)]
+pub struct OrphanWidowConfig {
+    pub avoid_orphans: bool,
+    pub orphan_min_lines: u32,
+    pub orphan_penalty: f64,
+    pub avoid_widows: bool,
+    pub widow_min_lines: u32,
+    pub widow_penalty: f64,
+    pub slack_weight: f64,
+}
+
+/// Result of scoring every candidate split `0..=min(space_remaining, total_lines)`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct SplitChoice {
+    pub split_at: u32,
+    pub demerit: f64,
+}
+
+/// Exact port of `chooseParagraphSplit` in `orphanWidow.ts`.
+#[inline]
+pub fn choose_paragraph_split(total_lines: u32, space_remaining: u32, cfg: OrphanWidowConfig) -> SplitChoice {
+    if total_lines == 0 {
+        return SplitChoice { split_at: 0, demerit: 0.0 };
+    }
+    let max_fit = space_remaining.min(total_lines);
+    if max_fit == 0 {
+        return SplitChoice { split_at: 0, demerit: 0.0 };
+    }
+
+    let mut best_split = if max_fit >= total_lines { total_lines } else { max_fit.max(1) };
+    let mut best_demerit = f64::INFINITY;
+
+    for k in 0..=max_fit {
+        let tail_lines = total_lines - k;
+        let mut demerit = 0.0_f64;
+
+        if k < space_remaining {
+            let slack = (space_remaining - k) as f64;
+            demerit += cfg.slack_weight * slack * slack;
+        }
+
+        // Widow: too few lines at BOTTOM of current column after a split.
+        if cfg.avoid_widows && k > 0 && k < cfg.widow_min_lines && tail_lines > 0 {
+            demerit += cfg.widow_penalty;
+        }
+
+        // Orphan: too few lines at TOP of next column after a split.
+        if cfg.avoid_orphans && tail_lines > 0 && tail_lines < cfg.orphan_min_lines && k > 0 {
+            demerit += cfg.orphan_penalty;
+        }
+
+        if demerit < best_demerit {
+            best_demerit = demerit;
+            best_split = k;
+        }
+    }
+
+    SplitChoice { split_at: best_split, demerit: best_demerit }
+}
+
+// ---------------------------------------------------------------------------
+// Batch contiguous flow pagination engine
+// ---------------------------------------------------------------------------
+
+/// Block flag bits packed into `blocks_u32[i * BLOCK_U32_STRIDE + 1]`.
+pub const BLK_FLAG_CAN_SPLIT: u32 = 1 << 0;
+pub const BLK_FLAG_AVOID_WIDOWS: u32 = 1 << 1;
+pub const BLK_FLAG_AVOID_ORPHANS: u32 = 1 << 2;
+pub const BLK_FLAG_IS_HEADING: u32 = 1 << 3;
+pub const BLK_FLAG_KEEP_WITH_NEXT: u32 = 1 << 4;
+pub const BLK_FLAG_SNAP_TO_GRID: u32 = 1 << 5;
+pub const BLK_FLAG_SNAP_TOP_TO_GRID: u32 = 1 << 6;
+pub const BLK_FLAG_REGAIN_GRID: u32 = 1 << 7;
+pub const BLK_FLAG_NEXT_IS_HEADING: u32 = 1 << 8;
+pub const BLK_FLAG_HAS_NEXT: u32 = 1 << 9;
+pub const BLK_FLAG_NEXT_SNAPS_TOP: u32 = 1 << 10;
+pub const BLK_FLAG_KEEP_WITH_NEXT_RULES: u32 = 1 << 11;
+pub const BLK_FLAG_COLLAPSE_TOP_MARGIN: u32 = 1 << 12;
+pub const BLK_FLAG_HOST_FALLBACK: u32 = 1 << 13;
+
+/// Per-block `u32` stride in flat staging buffer:
+/// `[0] line_count, [1] flags, [2] widow_min, [3] orphan_min, [4] min_next_lines, [5] space_after_lines`.
+pub const BLOCK_U32_STRIDE: usize = 6;
+
+/// Per-block `f64` stride in flat staging buffer:
+/// `[0] line_height, [1] margin_top, [2] margin_bottom, [3] widow_penalty, [4] orphan_penalty, [5] slack_weight`.
+pub const BLOCK_F64_STRIDE: usize = 6;
+
+/// Per-emitted-slice `u32` stride:
+/// `[0] block_index, [1] part_index, [2] page_index, [3] col_index, [4] start_line, [5] end_line, [6] slice_flags`.
+pub const SLICE_U32_STRIDE: usize = 7;
+
+/// Per-emitted-slice `f64` stride:
+/// `[0] y, [1] spacing_before, [2] block_height, [3] snapped_height`.
+pub const SLICE_F64_STRIDE: usize = 4;
+
+/// Slice flag bits.
+pub const SLICE_FLAG_WHOLE: u32 = 1 << 0;
+pub const SLICE_FLAG_SNAPPED: u32 = 1 << 1;
+pub const SLICE_FLAG_FIRST_IN_COL: u32 = 1 << 2;
+pub const SLICE_FLAG_FORCE_EMPTY_COL: u32 = 1 << 3;
+
+/// Mutable cursor state carried across flow pagination runs.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct FlowCursor {
+    pub page_index: u32,
+    pub col_index: u32,
+    pub used_height: f64,
+    pub pending_spacing: f64,
+    pub blocks_in_col: u32,
+    pub trailing_headings: u32,
+    pub regains_under: bool,
+}
+
+/// Geometry parameters constant across a contiguous flow run.
+#[derive(Clone, Copy, Debug)]
+pub struct FlowRunConfig {
+    pub col_height: f64,
+    pub baseline_grid: f64,
+    pub body_line_height: f64,
+    pub cols_per_page: u32,
+}
+
+/// Output arena for `paginate_flow_run`.
+#[derive(Default)]
+pub struct FlowRunOutput {
+    pub slices_u32: Vec<u32>,
+    pub slices_f64: Vec<f64>,
+    pub blocks_consumed: u32,
+    pub cursor: FlowCursor,
+}
+
+impl Default for FlowCursor {
+    fn default() -> Self {
+        Self {
+            page_index: 0,
+            col_index: 0,
+            used_height: 0.0,
+            pending_spacing: 0.0,
+            blocks_in_col: 0,
+            trailing_headings: 0,
+            regains_under: false,
+        }
+    }
+}
+
+#[inline]
+fn snap_up(value: f64, grid: f64) -> f64 {
+    if grid <= 0.0 {
+        return value;
+    }
+    ((value - 0.01) / grid).ceil() * grid
+}
+
+#[inline]
+fn advance_col(cursor: &mut FlowCursor, cols_per_page: u32) {
+    cursor.col_index += 1;
+    if cursor.col_index >= cols_per_page.max(1) {
+        cursor.col_index = 0;
+        cursor.page_index += 1;
+    }
+    cursor.used_height = 0.0;
+    cursor.pending_spacing = 0.0;
+    cursor.blocks_in_col = 0;
+    cursor.trailing_headings = 0;
+    cursor.regains_under = false;
+}
+
+/// Paginates a contiguous run of standard flow blocks into exact column slices.
+///
+/// Stops and yields cleanly if a block has `BLK_FLAG_HOST_FALLBACK` set or
+/// requires rolling back headings placed before the start of this run.
+pub fn paginate_flow_run(
+    block_count: usize,
+    blocks_u32: &[u32],
+    blocks_f64: &[f64],
+    cfg: FlowRunConfig,
+    initial: FlowCursor,
+    out: &mut FlowRunOutput,
+) -> u32 {
+    out.slices_u32.clear();
+    out.slices_f64.clear();
+    let mut cursor = initial;
+    // Track how many trailing headings in the current column were emitted
+    // during THIS run so we can cleanly roll them back on keepWithNext.
+    let mut run_trailing_headings: u32 = 0;
+    let mut i: usize = 0;
+
+    while i < block_count {
+        let ub = i * BLOCK_U32_STRIDE;
+        let fb = i * BLOCK_F64_STRIDE;
+        if ub + BLOCK_U32_STRIDE > blocks_u32.len() || fb + BLOCK_F64_STRIDE > blocks_f64.len() {
+            break;
+        }
+        let total_lines = blocks_u32[ub];
+        let flags = blocks_u32[ub + 1];
+        if (flags & BLK_FLAG_HOST_FALLBACK) != 0 || total_lines == 0 {
+            break;
+        }
+
+        let widow_min = blocks_u32[ub + 2];
+        let orphan_min = blocks_u32[ub + 3];
+        let min_next_lines = blocks_u32[ub + 4];
+        let space_after_lines = blocks_u32[ub + 5];
+
+        let line_height = blocks_f64[fb];
+        let margin_top = blocks_f64[fb + 1];
+        let margin_bottom = blocks_f64[fb + 2];
+        let widow_penalty = blocks_f64[fb + 3];
+        let orphan_penalty = blocks_f64[fb + 4];
+        let slack_weight = blocks_f64[fb + 5];
+
+        let can_split = (flags & BLK_FLAG_CAN_SPLIT) != 0;
+        let avoid_widows = (flags & BLK_FLAG_AVOID_WIDOWS) != 0;
+        let avoid_orphans = (flags & BLK_FLAG_AVOID_ORPHANS) != 0;
+        let is_heading = (flags & BLK_FLAG_IS_HEADING) != 0;
+        let keep_with_next = (flags & BLK_FLAG_KEEP_WITH_NEXT) != 0;
+        let snap_to_grid = (flags & BLK_FLAG_SNAP_TO_GRID) != 0;
+        let snap_top = (flags & BLK_FLAG_SNAP_TOP_TO_GRID) != 0;
+        let regain_grid = (flags & BLK_FLAG_REGAIN_GRID) != 0;
+        let next_is_heading = (flags & BLK_FLAG_NEXT_IS_HEADING) != 0;
+        let has_next = (flags & BLK_FLAG_HAS_NEXT) != 0;
+        let next_snaps_top = (flags & BLK_FLAG_NEXT_SNAPS_TOP) != 0;
+        let keep_with_next_rules = (flags & BLK_FLAG_KEEP_WITH_NEXT_RULES) != 0;
+        let collapse_top = (flags & BLK_FLAG_COLLAPSE_TOP_MARGIN) != 0;
+
+        let mut start_line: u32 = 0;
+        let mut part_idx: u32 = 0;
+        let mut rewound_to: Option<usize> = None;
+        let mut need_host_yield = false;
+
+        while start_line < total_lines {
+            let remain_lines = total_lines - start_line;
+            let is_first = cursor.blocks_in_col == 0;
+            let mut spacing_before = 0.0_f64;
+
+            if !is_first {
+                spacing_before = cursor.pending_spacing;
+                if (is_heading || collapse_top) && margin_top > spacing_before {
+                    spacing_before = margin_top;
+                }
+                if part_idx == 0 && (snap_top || (!is_heading && cursor.regains_under)) {
+                    let target = snap_up(cursor.used_height + spacing_before, cfg.baseline_grid);
+                    spacing_before = target - cursor.used_height;
+                }
+            }
+
+            let available = cfg.col_height - cursor.used_height;
+            let effective_available = available - spacing_before;
+            let total_remain_height = (remain_lines as f64) * line_height;
+
+            // --- Case 1: Whole block / remaining lines fit ---
+            if total_remain_height <= effective_available + FIT_EPS {
+                // Heading keep-with-next lookahead (exact match to lineFit.ts).
+                if is_heading
+                    && keep_with_next
+                    && !next_is_heading
+                    && has_next
+                    && cursor.blocks_in_col > cursor.trailing_headings
+                {
+                    let would_used = cursor.used_height + spacing_before;
+                    let natural_bottom = would_used + total_remain_height + margin_bottom;
+                    let snapped_bottom = if snap_to_grid || regain_grid || next_snaps_top {
+                        snap_up(natural_bottom, cfg.baseline_grid)
+                    } else {
+                        natural_bottom
+                    };
+                    let remain_after = cfg.col_height - snapped_bottom;
+                    let min_space_after =
+                        (min_next_lines as f64) * cfg.body_line_height + (space_after_lines as f64) * cfg.baseline_grid;
+
+                    if remain_after < min_space_after - FIT_EPS {
+                        if cursor.trailing_headings > 0 {
+                            if run_trailing_headings < cursor.trailing_headings {
+                                // Cannot roll back headings placed before this batch: yield!
+                                need_host_yield = true;
+                                break;
+                            }
+                            let roll_n = cursor.trailing_headings as usize;
+                            let new_slice_count = (out.slices_u32.len() / SLICE_U32_STRIDE) - roll_n;
+                            let first_block = out.slices_u32[new_slice_count * SLICE_U32_STRIDE] as usize;
+                            out.slices_u32.truncate(new_slice_count * SLICE_U32_STRIDE);
+                            out.slices_f64.truncate(new_slice_count * SLICE_F64_STRIDE);
+                            advance_col(&mut cursor, cfg.cols_per_page);
+                            run_trailing_headings = 0;
+                            rewound_to = Some(first_block);
+                            break;
+                        }
+                        advance_col(&mut cursor, cfg.cols_per_page);
+                        run_trailing_headings = 0;
+                        continue;
+                    }
+                }
+
+                let y = cursor.used_height + spacing_before;
+                let mut block_height = total_remain_height;
+                let mut snapped_flag = 0_u32;
+                let mut next_pending = margin_bottom;
+
+                if snap_to_grid && cfg.baseline_grid > 0.0 {
+                    let natural_bottom = y + total_remain_height + margin_bottom;
+                    let snapped_bottom = snap_up(natural_bottom, cfg.baseline_grid);
+                    block_height = snapped_bottom - y;
+                    snapped_flag = SLICE_FLAG_SNAPPED;
+                    next_pending = 0.0;
+                }
+
+                let mut sflags = SLICE_FLAG_WHOLE | snapped_flag;
+                if is_first {
+                    sflags |= SLICE_FLAG_FIRST_IN_COL;
+                }
+                out.slices_u32.extend_from_slice(&[
+                    i as u32,
+                    part_idx,
+                    cursor.page_index,
+                    cursor.col_index,
+                    start_line,
+                    total_lines,
+                    sflags,
+                ]);
+                out.slices_f64.extend_from_slice(&[y, spacing_before, total_remain_height, block_height]);
+
+                cursor.used_height = y + block_height;
+                cursor.pending_spacing = next_pending;
+                cursor.blocks_in_col += 1;
+                if is_heading {
+                    cursor.trailing_headings += 1;
+                    run_trailing_headings += 1;
+                    cursor.regains_under = regain_grid && !snap_to_grid;
+                } else {
+                    cursor.trailing_headings = 0;
+                    run_trailing_headings = 0;
+                    cursor.regains_under = false;
+                }
+                break;
+            }
+
+            // --- Case 2: Does not fit whole -> try orphan/widow split ---
+            let lines_per_avail = if effective_available > 0.0 && line_height > 0.0 {
+                ((effective_available + FIT_EPS) / line_height).floor().max(0.0) as u32
+            } else {
+                0
+            };
+
+            let mut split_at: u32 = 0;
+            if can_split && lines_per_avail >= 1 {
+                let mut choice = choose_paragraph_split(
+                    remain_lines,
+                    lines_per_avail,
+                    OrphanWidowConfig {
+                        avoid_orphans,
+                        orphan_min_lines: orphan_min,
+                        orphan_penalty,
+                        avoid_widows,
+                        widow_min_lines: widow_min,
+                        widow_penalty,
+                        slack_weight,
+                    },
+                );
+
+                // Under a heading: avoid stranding the heading if a legal split exists.
+                if choice.split_at == 0
+                    && part_idx == 0
+                    && cursor.trailing_headings > 0
+                    && cursor.trailing_headings < cursor.blocks_in_col
+                {
+                    let min_keep = if avoid_widows { widow_min.max(1) } else { 1 };
+                    let min_tail = if avoid_orphans && keep_with_next_rules { orphan_min.max(1) } else { 1 };
+                    let mut keep = lines_per_avail.min(remain_lines);
+                    while keep >= min_keep && keep < remain_lines && (remain_lines - keep) < min_tail {
+                        keep -= 1;
+                    }
+                    if keep >= min_keep {
+                        choice.split_at = keep;
+                    }
+                }
+
+                // Empty full-height column: never overflow past column foot (EF-97).
+                if choice.split_at == 0 && is_first {
+                    let max_fit = lines_per_avail.min(remain_lines.saturating_sub(1));
+                    if max_fit >= 1 {
+                        choice.split_at = max_fit;
+                    }
+                }
+                split_at = choice.split_at;
+            }
+
+            if split_at > 0 && split_at < remain_lines {
+                let y = cursor.used_height + spacing_before;
+                let part_height = (split_at as f64) * line_height;
+                let sflags = if is_first { SLICE_FLAG_FIRST_IN_COL } else { 0 };
+                out.slices_u32.extend_from_slice(&[
+                    i as u32,
+                    part_idx,
+                    cursor.page_index,
+                    cursor.col_index,
+                    start_line,
+                    start_line + split_at,
+                    sflags,
+                ]);
+                out.slices_f64.extend_from_slice(&[y, spacing_before, part_height, part_height]);
+
+                start_line += split_at;
+                part_idx += 1;
+                advance_col(&mut cursor, cfg.cols_per_page);
+                run_trailing_headings = 0;
+                continue;
+            }
+
+            // --- Case 3: Cannot split -> move to next column (or force in empty col) ---
+            if !is_first {
+                // Roll back preceding heading run if keepWithNext applies.
+                if part_idx == 0
+                    && keep_with_next
+                    && cursor.trailing_headings > 0
+                    && cursor.trailing_headings < cursor.blocks_in_col
+                {
+                    if run_trailing_headings < cursor.trailing_headings {
+                        need_host_yield = true;
+                        break;
+                    }
+                    let roll_n = cursor.trailing_headings as usize;
+                    let new_slice_count = (out.slices_u32.len() / SLICE_U32_STRIDE) - roll_n;
+                    let first_block = out.slices_u32[new_slice_count * SLICE_U32_STRIDE] as usize;
+                    out.slices_u32.truncate(new_slice_count * SLICE_U32_STRIDE);
+                    out.slices_f64.truncate(new_slice_count * SLICE_F64_STRIDE);
+                    advance_col(&mut cursor, cfg.cols_per_page);
+                    run_trailing_headings = 0;
+                    rewound_to = Some(first_block);
+                    break;
+                }
+                advance_col(&mut cursor, cfg.cols_per_page);
+                run_trailing_headings = 0;
+                continue;
+            }
+
+            // Force-place into empty column (unbreakable block taller than column).
+            let y = cursor.used_height + spacing_before;
+            let mut block_height = total_remain_height;
+            let mut snapped_flag = 0_u32;
+            let mut next_pending = margin_bottom;
+            if snap_to_grid && cfg.baseline_grid > 0.0 {
+                let natural_bottom = y + total_remain_height + margin_bottom;
+                let snapped_bottom = snap_up(natural_bottom, cfg.baseline_grid);
+                block_height = snapped_bottom - y;
+                snapped_flag = SLICE_FLAG_SNAPPED;
+                next_pending = 0.0;
+            }
+            let sflags = SLICE_FLAG_WHOLE | SLICE_FLAG_FIRST_IN_COL | SLICE_FLAG_FORCE_EMPTY_COL | snapped_flag;
+            out.slices_u32.extend_from_slice(&[
+                i as u32,
+                part_idx,
+                cursor.page_index,
+                cursor.col_index,
+                start_line,
+                total_lines,
+                sflags,
+            ]);
+            out.slices_f64.extend_from_slice(&[y, spacing_before, total_remain_height, block_height]);
+            cursor.used_height = y + block_height;
+            cursor.pending_spacing = next_pending;
+            cursor.blocks_in_col += 1;
+            if is_heading {
+                cursor.trailing_headings += 1;
+                run_trailing_headings += 1;
+                cursor.regains_under = regain_grid && !snap_to_grid;
+            } else {
+                cursor.trailing_headings = 0;
+                run_trailing_headings = 0;
+                cursor.regains_under = false;
+            }
+            break;
+        }
+
+        if need_host_yield {
+            break;
+        }
+        if let Some(target) = rewound_to {
+            i = target;
+            continue;
+        }
+        i += 1;
+    }
+
+    out.blocks_consumed = i as u32;
+    out.cursor = cursor;
+    (out.slices_u32.len() / SLICE_U32_STRIDE) as u32
+}
+
+// ---------------------------------------------------------------------------
+// Multi-column balancing height search
+// ---------------------------------------------------------------------------
+
+/// Finds the smallest column height (snapped up to `baseline_grid` when > 0)
+/// in `[min_height, max_height]` such that all indivisible items with heights
+/// `item_heights` pack greedily into at most `num_cols` columns.
+pub fn balance_column_height(item_heights: &[f64], num_cols: u32, baseline_grid: f64, max_height: f64) -> f64 {
+    if item_heights.is_empty() || num_cols == 0 {
+        return 0.0;
+    }
+    let mut sum = 0.0_f64;
+    let mut tallest = 0.0_f64;
+    for &h in item_heights {
+        if h > 0.0 {
+            sum += h;
+            if h > tallest {
+                tallest = h;
+            }
+        }
+    }
+    if num_cols == 1 {
+        return if baseline_grid > 0.0 { snap_up(sum, baseline_grid) } else { sum }.min(max_height);
+    }
+
+    let fits = |cap: f64| -> bool {
+        let mut col = 1_u32;
+        let mut used = 0.0_f64;
+        for &h in item_heights {
+            if h <= 0.0 {
+                continue;
+            }
+            if used > 0.0 && used + h > cap + FIT_EPS {
+                col += 1;
+                if col > num_cols {
+                    return false;
+                }
+                used = h;
+            } else {
+                used += h;
+            }
+        }
+        true
+    };
+
+    let lo_raw = tallest.max(sum / (num_cols as f64));
+    let mut lo = if baseline_grid > 0.0 { snap_up(lo_raw, baseline_grid) } else { lo_raw };
+    let hi_bound = if max_height > 0.0 { max_height } else { sum };
+    if lo >= hi_bound {
+        return hi_bound;
+    }
+    if fits(lo) {
+        return lo;
+    }
+
+    if baseline_grid > 0.0 {
+        let lo_steps = (lo / baseline_grid).round() as i64;
+        let hi_steps = (hi_bound / baseline_grid).ceil() as i64;
+        let mut l = lo_steps;
+        let mut r = hi_steps.max(lo_steps);
+        while l < r {
+            let mid = l + (r - l) / 2;
+            let h = (mid as f64) * baseline_grid;
+            if fits(h) {
+                r = mid;
+            } else {
+                l = mid + 1;
+            }
+        }
+        return ((l as f64) * baseline_grid).min(hi_bound);
+    }
+
+    let mut hi = hi_bound;
+    for _ in 0..32 {
+        let mid = 0.5 * (lo + hi);
+        if fits(mid) {
+            hi = mid;
+        } else {
+            lo = mid;
+        }
+    }
+    hi
+}

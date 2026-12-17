@@ -21,4 +21,5 @@ postext-compress = { path = "../compress" }
 postext-shaping = { path = "../shaping" }
 postext-measure = { path = "../measure" }
 postext-parse = { path = "../parse" }
+postext-layout = { path = "../layout" }
 wuff = { version = "0.2.10", default-features = false, features = ["brotli"] }
