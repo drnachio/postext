@@ -18,19 +18,23 @@
 //       bundlers must leave alone.
 //
 // Declarations (`.d.ts`):
+//   When the sibling `package.json` defines `exports` or `types`, prunes any
+//   `.d.ts` file not reachable from those public entrypoints (plus `--skip`
+//   `.d.ts` paths) via relative imports, re-exports, triple-slash references,
+//   or inline `import("./...")` type expressions, and removes empty directories.
 //   Preserves 100% of JSDoc comments in:
 //     - Every `.d.ts` entrypoint listed in the sibling `package.json` `exports`.
 //     - Public type definition trees (`types.d.ts` and `types/**`).
 //     - Any file passed via `--skip <relpath>`.
-//   For all other internal `.d.ts` files, strips non-essential comments and
-//   redundant blank lines using TypeScript's own scanner (`ts.createScanner`)
+//   For all other reachable internal `.d.ts` files, strips non-essential comments
+//   and redundant blank lines using TypeScript's own scanner (`ts.createScanner`)
 //   while preserving `/// <...>` directives, `/** ... @module ... */`,
 //   `/*! ... */`, `@license`, `@preserve`, and `//# sourceMappingURL=`.
 //
 //   node ../../scripts/minify-dist.mjs dist [--dts-only] [--skip math/mathjax.js ...]
 
 import { existsSync } from 'node:fs';
-import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 
@@ -42,6 +46,8 @@ const MODULE_DOC_RE = /\/\*\*(?:(?!\*\/)[\s\S])*@module\b(?:(?!\*\/)[\s\S])*\*\/
 const LEGAL_COMMENT_RE = /^\/\*!|@(?:license|preserve)\b/;
 const TRIPLE_SLASH_RE = /^\/\/\/\s*</;
 const BUNDLER_IGNORE_RE = /\/\*\s*(?:webpackIgnore|turbopackIgnore|@vite-ignore)\b/;
+const INLINE_IMPORT_RE = /\bimport\s*\(\s*(['"])(\.[^'"]+)\1\s*\)/g;
+const MODULE_AUGMENT_RE = /\bdeclare\s+module\s+(['"])(\.[^'"]+)\1/g;
 
 function parseArgs(argv) {
   let dir = null;
@@ -91,7 +97,13 @@ async function collectFiles(dir) {
 
 function collectExportDtsPaths(value, pkgDir, out) {
   if (typeof value === 'string') {
-    if (value.endsWith('.d.ts')) out.add(resolve(pkgDir, value));
+    if (value.includes('*')) return;
+    if (value.endsWith('.d.ts')) {
+      out.add(resolve(pkgDir, value));
+    } else if (value.endsWith('.js')) {
+      const sibling = resolve(pkgDir, value.replace(/\.js$/, '.d.ts'));
+      if (existsSync(sibling)) out.add(sibling);
+    }
     return;
   }
   if (value && typeof value === 'object') {
@@ -105,12 +117,82 @@ async function loadPublicDtsSet(dir) {
   const pkgJsonPath = resolve(dir, '..', 'package.json');
   if (!existsSync(pkgJsonPath)) return null;
   const pkg = JSON.parse(await readFile(pkgJsonPath, 'utf8'));
+  if (!pkg.exports && typeof pkg.types !== 'string') return null;
   const publicDts = new Set();
   if (pkg.exports) collectExportDtsPaths(pkg.exports, dirname(pkgJsonPath), publicDts);
   if (typeof pkg.types === 'string' && pkg.types.endsWith('.d.ts')) {
     publicDts.add(resolve(dirname(pkgJsonPath), pkg.types));
   }
   return publicDts;
+}
+
+function resolveRelativeDts(fromFile, spec, dtsSet) {
+  if (!spec.startsWith('.')) return null;
+  const base = resolve(dirname(fromFile), spec);
+  if (dtsSet.has(base)) return base;
+  if (/\.[cm]?js$/.test(base)) {
+    const matched = base.replace(/\.([cm]?)js$/, '.d.$1ts');
+    if (dtsSet.has(matched)) return matched;
+    const dts = base.replace(/\.[cm]?js$/, '.d.ts');
+    if (dtsSet.has(dts)) return dts;
+  }
+  for (const candidate of [`${base}.d.ts`, join(base, 'index.d.ts')]) {
+    if (dtsSet.has(candidate)) return candidate;
+  }
+  return null;
+}
+
+async function findReachableDts(dtsFiles, publicDts, dir, skip) {
+  const dtsSet = new Set(dtsFiles);
+  const visited = new Set();
+  const queue = [];
+  const seed = (filePath) => {
+    if (dtsSet.has(filePath) && !visited.has(filePath)) {
+      visited.add(filePath);
+      queue.push(filePath);
+    }
+  };
+  for (const filePath of publicDts) seed(filePath);
+  for (const rel of skip) {
+    if (rel.endsWith('.d.ts')) seed(resolve(dir, rel));
+  }
+  if (visited.size === 0) return { reachable: dtsSet, sources: new Map() };
+
+  const sources = new Map();
+  while (queue.length > 0) {
+    const current = queue.pop();
+    const source = await readFile(current, 'utf8');
+    sources.set(current, source);
+    const info = ts.preProcessFile(source, true, true);
+    const specs = new Set();
+    for (const ref of info.importedFiles) specs.add(ref.fileName);
+    for (const ref of info.referencedFiles) specs.add(ref.fileName);
+    for (const ref of info.typeReferenceDirectives) specs.add(ref.fileName);
+    for (const re of [INLINE_IMPORT_RE, MODULE_AUGMENT_RE]) {
+      re.lastIndex = 0;
+      let m;
+      while ((m = re.exec(source)) !== null) specs.add(m[2]);
+    }
+    for (const spec of specs) {
+      const target = resolveRelativeDts(current, spec, dtsSet);
+      if (target && !visited.has(target)) {
+        visited.add(target);
+        queue.push(target);
+      }
+    }
+  }
+  return { reachable: visited, sources };
+}
+
+async function pruneEmptyDirs(dir, rootDir) {
+  const entries = await readdir(dir, { withFileTypes: true });
+  for (const entry of entries) {
+    if (entry.isDirectory()) await pruneEmptyDirs(join(dir, entry.name), rootDir);
+  }
+  if (dir !== rootDir) {
+    const remaining = await readdir(dir);
+    if (remaining.length === 0) await rm(dir, { recursive: true, force: true });
+  }
 }
 
 function isPublicDts(filePath, rel, publicDts) {
@@ -252,17 +334,35 @@ if (!dtsOnly) for (const filePath of jsFiles) {
 
 let dtsSlimmed = 0;
 let dtsKept = 0;
+let dtsPruned = 0;
 let dtsBeforeBytes = 0;
 let dtsAfterBytes = 0;
 
-for (const filePath of dtsFiles) {
+let activeDtsFiles = dtsFiles;
+let dtsSources = new Map();
+if (publicDts && publicDts.size > 0 && dtsFiles.length > 0) {
+  const { reachable, sources } = await findReachableDts(dtsFiles, publicDts, dir, skip);
+  dtsSources = sources;
+  activeDtsFiles = [];
+  for (const filePath of dtsFiles) {
+    if (reachable.has(filePath)) {
+      activeDtsFiles.push(filePath);
+    } else {
+      await rm(filePath, { force: true });
+      dtsPruned++;
+    }
+  }
+  if (dtsPruned > 0) await pruneEmptyDirs(dir, dir);
+}
+
+for (const filePath of activeDtsFiles) {
   const rel = relative(dir, filePath).split(sep).join('/');
   if (skip.has(rel) || isPublicDts(filePath, rel, publicDts)) {
     dtsKept++;
     continue;
   }
 
-  const source = await readFile(filePath, 'utf8');
+  const source = dtsSources.get(filePath) ?? await readFile(filePath, 'utf8');
   const out = stripDtsComments(source);
   const before = Buffer.byteLength(source, 'utf8');
   const after = Buffer.byteLength(out, 'utf8');
@@ -278,5 +378,5 @@ const jsPct = jsBeforeBytes > 0 ? (((jsBeforeBytes - jsAfterBytes) / jsBeforeByt
 const dtsPct = dtsBeforeBytes > 0 ? (((dtsBeforeBytes - dtsAfterBytes) / dtsBeforeBytes) * 100).toFixed(1) : '0.0';
 console.log(
   `minify-dist: ${jsMinified} js minified (${jsSkipped} skipped, ${(jsBeforeBytes / 1024).toFixed(0)} KB -> ${(jsAfterBytes / 1024).toFixed(0)} KB, -${jsPct}%), ` +
-  `${dtsSlimmed} d.ts slimmed (${dtsKept} public kept, ${(dtsBeforeBytes / 1024).toFixed(0)} KB -> ${(dtsAfterBytes / 1024).toFixed(0)} KB, -${dtsPct}%)`,
+  `${dtsSlimmed} d.ts slimmed (${dtsKept} public kept, ${dtsPruned} pruned, ${(dtsBeforeBytes / 1024).toFixed(0)} KB -> ${(dtsAfterBytes / 1024).toFixed(0)} KB, -${dtsPct}%)`,
 );

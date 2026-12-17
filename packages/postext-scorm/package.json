@@ -76,7 +76,7 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "rm -rf dist && tsc -p tsconfig.build.json && node ../../scripts/minify-dist.mjs dist",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && node ../../scripts/bundle-dist.mjs dist && node ../../scripts/minify-dist.mjs dist --dts-only",
     "dev": "tsc --watch",
     "check-types": "tsc --noEmit",
     "lint": "eslint .",

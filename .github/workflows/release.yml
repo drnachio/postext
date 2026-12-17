@@ -699,6 +699,7 @@ jobs:
     name: Publish on JSR
     needs: release
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     continue-on-error: true
     permissions:
       contents: read
