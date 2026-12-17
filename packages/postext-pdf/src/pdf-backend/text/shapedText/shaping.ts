@@ -83,6 +83,11 @@ const SHOW_CACHE_SLOTS = 50_000;
  *  changed, so a cluster found to read back right stays so. */
 const settledByEmbedder = new WeakMap<Embedder, Set<number>>();
 
+/** What a glyph that stands for no character reads as in the ToUnicode
+ *  map: COMBINING GRAPHEME JOINER, default-ignorable and transparent to
+ *  joining, so a reader that skips `/ActualText` still finds the word. */
+const NO_CHARACTER = 0x034f;
+
 /** The width a viewer gives a glyph with no `W` entry (no `DW` is written). */
 const MISSING_WIDTH = 1000;
 
@@ -316,11 +321,16 @@ function buildShaping(font: PDFFont, text: string, direction: 'ltr' | 'rtl', lan
       const glyph = face.getGlyph(g.gid, want);
       if (!glyph) return;
       // A glyph met for the first time reads as given here; one already in
-      // the font keeps what it was given.
+      // the font keeps what it was given. A glyph given no character (a
+      // piece of a letter Amiri draws in two glyphs) still needs a
+      // ToUnicode entry (PDF/UA-1 §7.21.7, #2379): it reads as a joiner
+      // that changes neither the text nor how it joins, and its cluster
+      // reads through its span.
       const known = settled.has(g.gid) || (embedder.glyphIdMap?.has(g.gid) ?? false) || glyph.codePoints.length > 0;
       if (!known) glyph.codePoints = want;
+      if (glyph.codePoints.length === 0) glyph.codePoints = [NO_CHARACTER];
       settled.add(g.gid);
-      if (!sameCodePoints(glyph.codePoints, want)) readsBack = false;
+      if (want.length === 0 || !sameCodePoints(glyph.codePoints, want)) readsBack = false;
     });
     // A vocalised letter (marks raised or lowered, which readers would set
     // on a line of their own) and a cluster whose glyphs read as other

@@ -150,7 +150,7 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "node scripts/version.mjs && rm -rf dist && tsc -p tsconfig.build.json && node scripts/bundle-mathjax.mjs && node scripts/copy-harfbuzz.mjs && node scripts/woff2-binding.mjs dist && node ../../scripts/minify-dist.mjs dist --skip math/mathjax.js --skip shaping/woff2Binding.js",
+    "build": "node scripts/version.mjs && rm -rf dist && tsc -p tsconfig.build.json && node scripts/bundle-mathjax.mjs && node scripts/copy-harfbuzz.mjs && node scripts/woff2-binding.mjs dist && node ../../scripts/bundle-dist.mjs dist --keep math/mathjax.js --keep shaping/woff2Binding.js && node ../../scripts/minify-dist.mjs dist --dts-only",
     "dev": "node scripts/copy-harfbuzz.mjs && node scripts/woff2-binding.mjs dist && tsc --watch",
     "check-types": "tsc --noEmit",
     "lint": "eslint .",

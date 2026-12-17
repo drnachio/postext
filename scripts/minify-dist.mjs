@@ -27,7 +27,7 @@
 //   while preserving `/// <...>` directives, `/** ... @module ... */`,
 //   `/*! ... */`, `@license`, `@preserve`, and `//# sourceMappingURL=`.
 //
-//   node ../../scripts/minify-dist.mjs dist [--skip math/mathjax.js ...]
+//   node ../../scripts/minify-dist.mjs dist [--dts-only] [--skip math/mathjax.js ...]
 
 import { existsSync } from 'node:fs';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
@@ -45,10 +45,13 @@ const BUNDLER_IGNORE_RE = /\/\*\s*(?:webpackIgnore|turbopackIgnore|@vite-ignore)
 
 function parseArgs(argv) {
   let dir = null;
+  let dtsOnly = false;
   const skip = new Set();
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
-    if (arg === '--skip') {
+    if (arg === '--dts-only') {
+      dtsOnly = true;
+    } else if (arg === '--skip') {
       const next = argv[++i];
       if (!next) throw new Error('minify-dist: --skip requires a relative path');
       skip.add(next.replaceAll('\\', '/').replace(/^\.\//, ''));
@@ -60,8 +63,8 @@ function parseArgs(argv) {
       throw new Error(`minify-dist: unexpected argument ${arg}`);
     }
   }
-  if (!dir) throw new Error('usage: minify-dist.mjs <dir> [--skip <relpath> ...]');
-  return { dir: resolve(dir), skip };
+  if (!dir) throw new Error('usage: minify-dist.mjs <dir> [--dts-only] [--skip <relpath> ...]');
+  return { dir: resolve(dir), dtsOnly, skip };
 }
 
 async function collectFiles(dir) {
@@ -202,7 +205,7 @@ function stripDtsComments(source) {
   return out.join('');
 }
 
-const { dir, skip } = parseArgs(process.argv.slice(2));
+const { dir, dtsOnly, skip } = parseArgs(process.argv.slice(2));
 const { jsFiles, dtsFiles } = await collectFiles(dir);
 const publicDts = await loadPublicDtsSet(dir);
 
@@ -211,7 +214,7 @@ let jsSkipped = 0;
 let jsBeforeBytes = 0;
 let jsAfterBytes = 0;
 
-for (const filePath of jsFiles) {
+if (!dtsOnly) for (const filePath of jsFiles) {
   const rel = relative(dir, filePath).split(sep).join('/');
   if (skip.has(rel)) {
     jsSkipped++;
