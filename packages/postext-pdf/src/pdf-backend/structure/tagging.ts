@@ -259,8 +259,11 @@ export class StructTree {
   readonly root: StructElem;
   private readonly elems: StructElem[] = [];
   private readonly pages: PageTagger[] = [];
+  private readonly pageTaggers = new Map<PDFPage, PageTagger>();
   private readonly annotParents: Array<{ key: number; elem: StructElem }> = [];
   private nextParentKey = 0;
+  /** Incremented whenever {@link dissolve} splices `root.kids` out of order. */
+  rootKidsVersion = 0;
   /** The structure namespaces of a PDF/UA-2 file (#1995). */
   private ns?: Pdf2Namespaces;
   /** The associated MathML files written so far, by name. */
@@ -333,7 +336,7 @@ export class StructTree {
 
   /** The page tagger of `page`, once {@link beginPage} ran for it. */
   taggerOf(page: PDFPage): PageTagger | undefined {
-    return this.pages.find((p) => p.page === page);
+    return this.pageTaggers.get(page);
   }
 
   /** The element a destination on `page` lands on: the owner of the first
@@ -375,6 +378,7 @@ export class StructTree {
   beginPage(page: PDFPage): PageTagger {
     const tagger = new PageTagger(page, this.nextParentKey++);
     this.pages.push(tagger);
+    this.pageTaggers.set(page, tagger);
     page.node.set(PDFName.of('StructParents'), PDFNumber.of(tagger.structParents));
     page.node.set(PDFName.of('Tabs'), PDFName.of('S'));
     return tagger;
@@ -399,11 +403,12 @@ export class StructTree {
     for (const kid of elem.kids) {
       if (kid.kind === 'elem') kid.elem.parent = parent;
       if (kid.kind === 'mcid') {
-        const tagger = this.pages.find((p) => p.page === kid.page);
+        const tagger = this.pageTaggers.get(kid.page);
         if (tagger) tagger.owners[kid.mcid] = parent;
       }
     }
     parent.kids.splice(at, 1, ...elem.kids);
+    if (parent === this.root) this.rootKidsVersion++;
     elem.kids.length = 0;
     // What referred to the element (a note citing a `Link` that never got
     // its annotation) refers to its parent.

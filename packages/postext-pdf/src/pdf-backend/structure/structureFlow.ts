@@ -31,6 +31,7 @@ import { formulaAttrs } from './formulaAlt.js';
 import { taskBoxText } from 'postext';
 import type { VDTBlock } from 'postext';
 import type { StructAttrs, StructElem, StructTree, StructType } from './tagging.js';
+import { RootIndex } from './rootIndex.js';
 
 interface OpenList {
   depth: number;
@@ -41,8 +42,6 @@ interface OpenList {
 }
 
 const HEADING: StructType[] = ['H1', 'H2', 'H3', 'H4', 'H5', 'H6'];
-
-type Kid = StructElem['kids'][number];
 
 /** The id shared by every fragment of a block split across columns /
  *  pages: the head keeps the block id, continuations add `-cont-N`. A
@@ -83,18 +82,7 @@ export class StructureFlow {
   /** Lowest level a heading may take. Above 1 only while a float is
    *  painted: see {@link readFloat}. */
   private headingFloor = 1;
-  /** The level each heading element was tagged with. */
-  private readonly headingLevels = new Map<StructElem, number>();
-  /** The text blocks tagged so far, in reading order, with the content
-   *  index each came from: where {@link readFloat} places a float. */
-  private readonly flow: Array<{ index: number; elem: StructElem }> = [];
-  /** The last float placed after each top-level element, so floats
-   *  anchored to one paragraph keep their order. */
-  private readonly lastPlacedAfter = new Map<StructElem, StructElem>();
-  /** The top-level elements a float added that was read in reading
-   *  order (`readFloat`'s `readAt`): its anchor (null: before all the
-   *  text) and its place in that order. */
-  private readonly readKeys = new Map<StructElem, { anchor: StructElem | null; key: number }>();
+  private readonly rootIndex: RootIndex;
   /** Set while a float is painted: its blocks are not part of the flow. */
   private floating = false;
 
@@ -105,7 +93,9 @@ export class StructureFlow {
    *  `Title` (#1995). `documentIndex`: the document's place among those
    *  rendered into the file, which keys its headings' elements for the
    *  bookmarks (block ids restart per document, #2277). */
-  constructor(readonly tree: StructTree, private readonly options: { endnotes?: boolean; title?: string; documentIndex?: number } = {}) {}
+  constructor(readonly tree: StructTree, private readonly options: { endnotes?: boolean; title?: string; documentIndex?: number } = {}) {
+    this.rootIndex = new RootIndex(tree);
+  }
 
   /** The `Div` of a box — top-level `containerId`, then the nested boxes of
    *  `path` inside it — created on first use. */
@@ -156,13 +146,13 @@ export class StructureFlow {
       this.tree.titled = true;
       this.lastHeadingLevel = 1;
       const elem = parent.child('Title');
-      this.headingLevels.set(elem, 1);
+      this.rootIndex.recordHeading(elem, 1);
       return elem;
     }
     const clamped = Math.max(this.headingFloor, Math.min(6, level, this.lastHeadingLevel + 1));
     this.lastHeadingLevel = clamped;
     const elem = parent.child(HEADING[clamped - 1]!);
-    this.headingLevels.set(elem, clamped);
+    this.rootIndex.recordHeading(elem, clamped);
     return elem;
   }
 
@@ -170,7 +160,7 @@ export class StructureFlow {
    *  read after it. */
   private record(block: VDTBlock, elem: StructElem): void {
     if (this.floating || block.contentIndex === undefined) return;
-    this.flow.push({ index: block.contentIndex, elem });
+    this.rootIndex.recordFlow(block.contentIndex, elem);
   }
 
   /** The element that receives the block's own text (lines, overlay title).
@@ -445,27 +435,22 @@ export class StructureFlow {
    * of the flow is kept (see {@link aside}).
    */
   readInto(target: StructElem, paint: () => void): void {
-    const root = this.tree.root;
-    const start = root.kids.length;
+    const start = this.tree.root.kids.length;
     this.floating = true;
     try {
       this.aside(paint);
     } finally {
       this.floating = false;
     }
-    for (const kid of root.kids.splice(start)) {
-      if (kid.kind === 'elem') kid.elem.parent = target;
-      target.kids.push(kid);
-    }
+    this.rootIndex.moveInto(target, start);
   }
 
   readFloat(block: VDTBlock, paint: () => void, readAt?: number): void {
     const root = this.tree.root;
     const index = readAt ?? block.contentIndex;
-    const at = index === undefined ? undefined : readAt !== undefined ? this.orderedPlace(readAt) : this.readingPlace(index);
-    const place = at ?? root.kids.length;
-    const before = this.lastHeadingIn(root.kids, place) ?? 0;
-    const next = this.firstHeadingIn(root.kids, place);
+    const plan = this.rootIndex.planPlacement(index, readAt);
+    const place = plan.at ?? root.kids.length;
+    const { before, next } = this.rootIndex.headingsAround(place);
     const flowLevel = this.lastHeadingLevel;
     const start = root.kids.length;
     this.floating = true;
@@ -480,112 +465,7 @@ export class StructureFlow {
       // still the flow's own; without one, it is the float's (if any).
       if (next !== undefined) this.lastHeadingLevel = flowLevel;
     }
-    if (at === undefined || root.kids.length === start) return;
-    const added = root.kids.splice(start);
-    root.kids.splice(at, 0, ...added);
-    const anchor = this.anchorOf(index!);
-    if (readAt !== undefined) {
-      for (const kid of added) if (kid.kind === 'elem') this.readKeys.set(kid.elem, { anchor: anchor ?? null, key: readAt });
-      // The last float read after the anchor is the last of the run.
-      if (anchor) {
-        let end = at + added.length;
-        while (end < root.kids.length && this.inRun(root.kids[end]!, anchor)) end++;
-        const last = root.kids[end - 1];
-        if (last && last.kind === 'elem') this.lastPlacedAfter.set(anchor, last.elem);
-      }
-      return;
-    }
-    const lastAdded = added[added.length - 1]!;
-    if (anchor && lastAdded.kind === 'elem') this.lastPlacedAfter.set(anchor, lastAdded.elem);
-  }
-
-  /** Whether `kid` was added by a float read in order after `anchor`. */
-  private inRun(kid: Kid, anchor: StructElem | null): boolean {
-    return kid.kind === 'elem' && this.readKeys.get(kid.elem)?.anchor === anchor;
-  }
-
-  /** Where a float read in order (`readFloat`'s `readAt`) goes: in the run
-   *  of floats read in order at its place, after those whose `readAt` is
-   *  at most its own. */
-  private orderedPlace(readAt: number): number {
-    const root = this.tree.root;
-    const anchor = this.anchorOf(readAt) ?? null;
-    const base = this.readingPlace(readAt);
-    // The run: after the anchor (and the floats read there before), or
-    // just before the first text when the float comes before all of it.
-    let s = base;
-    let e = base;
-    if (anchor) {
-      s = this.kidIndex(anchor) + 1;
-      while (s < e && !this.inRun(root.kids[s]!, anchor)) s++;
-      while (e < root.kids.length && this.inRun(root.kids[e]!, anchor)) e++;
-    } else {
-      while (s > 0 && this.inRun(root.kids[s - 1]!, null)) s--;
-    }
-    let place = s;
-    for (let i = s; i < e; i++) {
-      const kid = root.kids[i]!;
-      const key = kid.kind === 'elem' ? this.readKeys.get(kid.elem)?.key : undefined;
-      if (key !== undefined && key <= readAt) place = i + 1;
-    }
-    return s === e ? base : place;
-  }
-
-  /** The top-level element of `elem` (its ancestor that is a kid of the
-   *  document). */
-  private topOf(elem: StructElem): StructElem {
-    let top = elem;
-    while (top.parent && top.parent !== this.tree.root) top = top.parent;
-    return top;
-  }
-
-  private kidIndex(elem: StructElem): number {
-    return this.tree.root.kids.findIndex((k) => k.kind === 'elem' && k.elem === elem);
-  }
-
-  /** The top-level element of the last text block tagged whose content
-   *  index is at most `contentIndex`. */
-  private anchorOf(contentIndex: number): StructElem | undefined {
-    for (let i = this.flow.length - 1; i >= 0; i--) {
-      if (this.flow[i]!.index <= contentIndex) return this.topOf(this.flow[i]!.elem);
-    }
-    return undefined;
-  }
-
-  /** Where, among the document's kids, a float with this content index is
-   *  read: after its anchor and the floats already read after it, or ahead
-   *  of the first block when it comes before all the text. */
-  private readingPlace(contentIndex: number): number {
-    const root = this.tree.root;
-    const anchor = this.anchorOf(contentIndex);
-    if (anchor) {
-      const after = this.kidIndex(this.lastPlacedAfter.get(anchor) ?? anchor);
-      return after >= 0 ? after + 1 : root.kids.length;
-    }
-    const first = this.flow[0] ? this.kidIndex(this.topOf(this.flow[0].elem)) : -1;
-    return first >= 0 ? first : root.kids.length;
-  }
-
-  /** Level of the last heading in `kids[0, end)`, depth first. */
-  private lastHeadingIn(kids: readonly Kid[], end = kids.length): number | undefined {
-    for (let i = end - 1; i >= 0; i--) {
-      const kid = kids[i]!;
-      if (kid.kind !== 'elem') continue;
-      const level = this.lastHeadingIn(kid.elem.kids) ?? this.headingLevels.get(kid.elem);
-      if (level !== undefined) return level;
-    }
-    return undefined;
-  }
-
-  /** Level of the first heading in `kids[start, …)`, depth first. */
-  private firstHeadingIn(kids: readonly Kid[], start = 0): number | undefined {
-    for (let i = start; i < kids.length; i++) {
-      const kid = kids[i]!;
-      if (kid.kind !== 'elem') continue;
-      const level = this.headingLevels.get(kid.elem) ?? this.firstHeadingIn(kid.elem.kids);
-      if (level !== undefined) return level;
-    }
-    return undefined;
+    this.rootIndex.commitPlacement(plan, start);
   }
 }
 
