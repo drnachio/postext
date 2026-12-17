@@ -1,7 +1,7 @@
 'use client';
 
 import { memo } from 'react';
-import { Plus } from 'lucide-react';
+import { Plus } from '../../../icons/index.js';
 import { resolveBodyTextConfig, type ParagraphStyleConfig, resolveParagraphStylesConfig, type ParagraphContainerSpacing, type BodyTextConfig, type ParagraphStylesInBoxes, DEFAULT_BODY_TEXT_CONFIG } from 'postext';
 import { useSandboxDispatch, useSandboxLabels, useSandboxSelector } from '../../../context/SandboxContext.js';
 import { openCard, moveCardState, CollapsibleSection, SelectInput, ItemCardListActions } from '../../../controls/index.js';

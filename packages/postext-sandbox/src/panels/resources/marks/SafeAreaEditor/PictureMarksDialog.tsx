@@ -3,7 +3,7 @@
 // The dialog that draws a picture's safe area, anchors, speakers and
 // avoid zones over it (#1276: split out of SafeAreaEditor.tsx).
 import { Dialog } from '@base-ui/react/dialog';
-import { X, ZoomOut, ZoomIn, Maximize2, Hand, Smile, TriangleAlert, Crop, Trash2, Plus, Undo2 } from 'lucide-react';
+import { X, ZoomOut, ZoomIn, Maximize2, Hand, Smile, TriangleAlert, Crop, Trash2, Plus, Undo2 } from '../../../../icons/index.js';
 import type { ResourceSafeArea } from 'postext';
 import { useSandboxLabels } from '../../../../context/SandboxContext.js';
 import { NumberInput } from '../../../../controls/index.js';

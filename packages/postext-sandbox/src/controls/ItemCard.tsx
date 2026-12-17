@@ -1,7 +1,7 @@
 'use client';
 
 import { useSyncExternalStore, type ReactNode } from 'react';
-import { ChevronRight, ChevronsDownUp, ChevronsUpDown } from 'lucide-react';
+import { ChevronRight, ChevronsDownUp, ChevronsUpDown } from '../icons/index.js';
 import { loadSectionState, saveSectionState } from '../storage/persistence.js';
 import { useSandboxLabels } from '../context/SandboxContext.js';
 import { Button, Collapsible, HighlightedText, cn } from '../ui/index.js';

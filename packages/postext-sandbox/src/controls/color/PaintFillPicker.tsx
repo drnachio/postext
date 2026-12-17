@@ -14,7 +14,7 @@ import { NumberInput } from '../inputs/NumberInput.js';
 import { SelectInput } from '../inputs/SelectInput.js';
 import { NestedGroup } from '../NestedGroup.js';
 import { Button } from '../../ui/index.js';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from '../../icons/index.js';
 
 interface PaintFillPickerProps {
   label: string;

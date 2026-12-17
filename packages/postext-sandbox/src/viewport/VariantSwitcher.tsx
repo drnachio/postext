@@ -7,7 +7,7 @@
 // review switch (#1983) shows every version at once, marked, with a legend
 // of the axes' colours (`conditions.review`).
 import { useRef, useState } from 'react';
-import { ChevronDown, GitBranch } from 'lucide-react';
+import { ChevronDown, GitBranch } from '../icons/index.js';
 import type { ConditionsConfig, ConditionValues } from 'postext';
 import { useSandboxDispatch, useSandboxLabels, useSandboxSelector } from '../context/SandboxContext.js';
 import { reviewAxisColor } from 'postext';

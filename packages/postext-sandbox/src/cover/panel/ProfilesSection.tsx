@@ -6,7 +6,7 @@
 // (`.postext-production.json`).
 
 import { useRef, useState } from 'react';
-import { Download, Plus, Trash2, Upload } from 'lucide-react';
+import { Download, Plus, Trash2, Upload } from '../../icons/index.js';
 import { exportProductionProfiles, importProductionProfiles, type ProductionConfig, type TrimMm } from 'postext/production';
 import { useSandboxLabels } from '../../context/SandboxContext.js';
 import { CollapsibleSection, SelectInput } from '../../controls/index.js';

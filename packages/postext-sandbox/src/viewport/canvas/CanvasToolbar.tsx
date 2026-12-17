@@ -14,7 +14,7 @@ import {
   Pin,
   PinOff,
   Search,
-} from 'lucide-react';
+} from '../../icons/index.js';
 import { useSandboxDispatch, useSandboxLabels, useSandboxSelector, useSandboxStateGetter } from '../../context/SandboxContext.js';
 import { groupPagesIntoRows } from './CanvasPreview/layoutUtils.js';
 import { Tooltip, useUiRtl } from '../../ui/index.js';

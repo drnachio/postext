@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { FileInput, Undo2 } from 'lucide-react';
+import { FileInput, Undo2 } from '../icons/index.js';
 import { useSandboxDispatch, useSandboxLabels, useSandboxSelector, useSandboxStateGetter } from '../context/SandboxContext.js';
 import { Button, announce } from '../ui/index.js';
 import { openTextMigration } from './migrationRequest.js';

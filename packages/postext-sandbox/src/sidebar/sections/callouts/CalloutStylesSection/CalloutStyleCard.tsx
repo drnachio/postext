@@ -3,7 +3,7 @@
 // One box style's card: every setting of a callout style, with its
 // numbering fields (#1276: split out of CalloutStylesSection.tsx).
 import { useState } from 'react';
-import { Copy, Trash2 } from 'lucide-react';
+import { Copy, Trash2 } from '../../../../icons/index.js';
 import { type CalloutStyleConfig, type CalloutBorderConfig, type CalloutPaddingConfig, type CalloutStripeConfig, type CalloutIconConfig, type CalloutMarkerConfig, type CalloutMarkerRuleConfig, type CalloutBodyStyleConfig, type CalloutListStyleConfig, type CalloutDesignConfig, type DesignSlot, type AnchorEdge, type ElementAnchor, type Dimension, type CalloutFixedConfig, type CalloutSpan, type CalloutSideAtColumnEnd, type CalloutPlacement, type CalloutWidth, uniformRadius, type CalloutMarkerTextAlign, type CalloutStripeSide, resolveDesignSlot } from 'postext';
 import { useSandboxLabels, useSandboxSelector } from '../../../../context/SandboxContext.js';
 import { ItemCard, SelectInput, TextInput, NumberInput, DimensionInput, ToggleSwitch, ColorPicker, PaintFillPicker, CollapsibleSection, NestedGroup, FontPicker } from '../../../../controls/index.js';

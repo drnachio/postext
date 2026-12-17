@@ -3,7 +3,7 @@
 // One exercise style's card: number, instruction, options, blanks, match
 // and grid settings (#1276: split out of ExerciseStylesSection.tsx).
 import { useState } from 'react';
-import { Copy, Trash2 } from 'lucide-react';
+import { Copy, Trash2 } from '../../../../icons/index.js';
 import { type ExerciseStyleConfig, type ResolvedExerciseStyle, type ResolvedExercisesConfig, type ResolvedBodyTextConfig, type ColorValue, type CalloutStyleConfig, type Resource, type ExerciseNumberStyle, type ExerciseInstructionStyle, type ExerciseOptionsStyle, type ExerciseBlankStyle, type ExerciseTrueFalseStyle, type ExerciseMatchStyle, type ExerciseBankStyle, type ExerciseAreaStyle, type ExerciseGridStyle, type ExerciseArithmeticStyle, type ExerciseLevelStyle, type ExerciseAnswersStyle, type ExerciseDigitalStyle, type ExerciseNumberShape, dimensionToPx, type ResourceCounterFormat, type ResourceCounterReset, type ExerciseOptionLabels, type ExerciseSolutionsConfig } from 'postext';
 import { useSandboxLabels } from '../../../../context/SandboxContext.js';
 import { ItemCard, SelectInput, CollapsibleSection, ToggleSwitch, TextInput, ColorPicker, FontPicker, DimensionInput, NumberInput } from '../../../../controls/index.js';

@@ -7,7 +7,7 @@
 // looked up in the edition's own fields and in every edition's.
 
 import { createContext, useContext } from 'react';
-import { Link2, Languages, ArrowUpToLine } from 'lucide-react';
+import { Link2, Languages, ArrowUpToLine } from '../icons/index.js';
 import { diffConfigLayers, overridePaths, type ConfigOverride, type PostextConfig } from 'postext';
 import { useSandboxLabels, type SandboxAction } from '../context/SandboxContext.js';
 import { captureWrites } from '../context/configScope.js';

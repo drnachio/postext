@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowLeft, LayoutTemplate } from 'lucide-react';
+import { ArrowLeft, LayoutTemplate } from '../../icons/index.js';
 import { useSandboxLabels } from '../../context/SandboxContext.js';
 import { IconButton } from '../../ui/index.js';
 

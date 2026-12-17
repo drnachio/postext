@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { PDFDict, PDFDocument, PDFName, PDFStream, StandardFonts, rgb } from 'pdf-lib';
-import UPNG from '@pdf-lib/upng';
+import { encodeRgbaPng } from './pngTestHelper.js';
 import fontkit from '@pdf-lib/fontkit';
 import { buildDocument } from 'postext';
 import type { PdfConformance, PostextConfig, Resource } from 'postext';
@@ -43,9 +43,9 @@ const pt = (value: number) => ({ value, unit: 'pt' as const });
 const hex = (h: string) => ({ hex: h, model: 'hex' as const });
 
 /** A 2 × 2 RGBA PNG, half of it translucent. */
-const PNG = new Uint8Array(UPNG.encode([new Uint8Array([255, 0, 0, 255, 0, 255, 0, 128, 0, 0, 255, 255, 0, 0, 0, 0]).buffer], 2, 2, 0));
+const PNG = encodeRgbaPng(new Uint8Array([255, 0, 0, 255, 0, 255, 0, 128, 0, 0, 255, 255, 0, 0, 0, 0]), 2, 2);
 /** A 4 × 3 opaque PNG: what the stub rasteriser draws. */
-const RASTER = new Uint8Array(UPNG.encode([new Uint8Array(4 * 3 * 4).fill(200).buffer], 4, 3, 0));
+const RASTER = encodeRgbaPng(new Uint8Array(4 * 3 * 4).fill(200), 4, 3);
 const SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="30" viewBox="0 0 40 30"><rect width="40" height="30" fill="#336699"/></svg>';
 
 /** Helvetica text (not embedded) and a JavaScript open action. */

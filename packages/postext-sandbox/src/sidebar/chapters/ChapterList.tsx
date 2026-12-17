@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ArrowDown, ArrowUp, Check, GripVertical, MoreHorizontal, Palette, Pencil, Plus, Replace, Scissors, Trash2, Merge } from 'lucide-react';
+import { ArrowDown, ArrowUp, Check, GripVertical, MoreHorizontal, Palette, Pencil, Plus, Replace, Scissors, Trash2, Merge } from '../../icons/index.js';
 import { chapterStyleIdOf, chapterStyleOf, isCjkLanguage } from 'postext';
 import { useBookContent, useBookPlan, useSandboxDispatch, useSandboxLabels, useSandboxSelector, useSandboxStateGetter } from '../../context/SandboxContext.js';
 import { h1Count, newChapter, wordCount } from '../../book/chapterOps.js';

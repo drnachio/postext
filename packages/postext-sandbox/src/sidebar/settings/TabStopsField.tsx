@@ -1,6 +1,6 @@
 'use client';
 
-import { Ban, Plus, Trash2 } from 'lucide-react';
+import { Ban, Plus, Trash2 } from '../../icons/index.js';
 import type { Dimension, DimensionUnit, TabStop, TabStopAlign, TabStopPosition } from 'postext';
 import { useSandboxLabels, useSandboxSelector } from '../../context/SandboxContext.js';
 import { DimensionInput, NumberInput, SelectInput, TextInput } from '../../controls/index.js';

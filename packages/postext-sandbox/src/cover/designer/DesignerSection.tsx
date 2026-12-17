@@ -8,7 +8,7 @@
  * design's `cover` part, one undo step at a time.
  */
 
-import { ArrowDown, ArrowUp, Box, Image as ImageIcon, LayoutGrid, PenTool, Sparkles, Stamp, Trash2, Type } from 'lucide-react';
+import { ArrowDown, ArrowUp, Box, Image as ImageIcon, LayoutGrid, PenTool, Sparkles, Stamp, Trash2, Type } from '../../icons/index.js';
 import type { CoverFinishProcess } from 'postext/production';
 import { useSandboxLabels, useSandboxSelector } from '../../context/SandboxContext.js';
 import { SelectInput, ToggleSwitch } from '../../controls/index.js';

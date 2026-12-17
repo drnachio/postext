@@ -1,7 +1,7 @@
 'use client';
 
 import { memo } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from '../../../icons/index.js';
 import type { ComicCastMember } from 'postext';
 import { useSandboxLabels } from '../../../context/SandboxContext.js';
 import { CollapsibleSection, ColorPicker, FontPicker, ItemCard, ItemCardListActions, moveCardState, openCard, SelectInput } from '../../../controls/index.js';

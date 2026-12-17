@@ -5,7 +5,7 @@
 // findings by severity with a count and an example each, the fonts the
 // book needs and the links still missing).
 
-import { AlertTriangle, CheckCircle2, Info, XCircle } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Info, XCircle } from '../icons/index.js';
 import type { FindingSeverity, IdmlImportResult, IdmlSummary } from 'postext-idml';
 import type { SandboxLabels } from '../types/index.js';
 import { isolate } from '../word/WordImportDialog.js';

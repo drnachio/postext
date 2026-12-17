@@ -3,7 +3,7 @@
 // The fields of one anchor of a picture and of its label's leader line
 // (#1276: split out of LabelAnchorsPanel.tsx).
 import { type ReactNode, type MutableRefObject, useId } from 'react';
-import { Trash2, TriangleAlert } from 'lucide-react';
+import { Trash2, TriangleAlert } from '../../../../icons/index.js';
 import type { ResourceAnchor, LeaderStyle } from 'postext';
 import { useSandboxLabels } from '../../../../context/SandboxContext.js';
 import { IconButton, Select, SegmentedControl, NumberField, Switch } from '../../../../ui/index.js';

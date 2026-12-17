@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from '../../../../icons/index.js';
 import { useSandboxDocRef, useSandboxLabels, useSandboxSelector } from '../../../../context/SandboxContext.js';
 import { FieldGroup } from '../../../../controls/index.js';
 import { Button, IconButton, Select } from '../../../../ui/index.js';

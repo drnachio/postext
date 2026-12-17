@@ -1,4 +1,4 @@
-import { BookImage, BookMarked, BookOpen, Columns2, FileDown, Heading, Image, Languages, List, MessageCircle, Palette, PanelTop, PencilLine, Pilcrow, SquareMenu, Wrench, WrapText, type LucideIcon } from 'lucide-react';
+import { BookImage, BookMarked, BookOpen, Columns2, FileDown, Heading, Image, Languages, List, MessageCircle, Palette, PanelTop, PencilLine, Pilcrow, SquareMenu, Wrench, WrapText, type LucideIcon } from '../../icons/index.js';
 import type { SettingsGroupId } from '../sections/registry.js';
 
 export const GROUP_ICONS: Record<SettingsGroupId, LucideIcon> = {

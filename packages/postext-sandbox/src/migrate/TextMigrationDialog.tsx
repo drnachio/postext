@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
-import { AlertTriangle, CheckCircle2, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, X } from '../icons/index.js';
 import { renderPageToCanvas, type PostextConfig, type Resource, type TextMigrationReport, type VDTDocument } from 'postext';
 import { useBookPlan, useSandboxDispatch, useSandboxLabels, useSandboxSelector, useSandboxStateGetter, useSandboxStore } from '../context/SandboxContext.js';
 import { composeBookMemo } from '../book/compose.js';

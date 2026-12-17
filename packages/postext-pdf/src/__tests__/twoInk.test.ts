@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
-import UPNG from '@pdf-lib/upng';
+import { encodeRgbaPng } from './pngTestHelper.js';
 import { PDFArray, PDFDocument, PDFName, PDFRawStream, PDFStream, decodePDFRawStream, type PDFObject } from 'pdf-lib';
 import { buildDocument, deltaE, outputTransform, plateMix, srgbToLab, parseIccProfile, resolvePrintConfig } from 'postext';
 import type { ColorValue, PostextConfig, PrintConfig, Resource } from 'postext';
@@ -29,7 +29,7 @@ const varnish: ColorValue = { hex: '#f4f4ee', model: 'spot', spot: { name: 'Varn
 const red: ColorValue = { hex: '#c00020', model: 'hex' };
 
 /** A 2 × 2 RGBA PNG: red, half-transparent green, blue, white. */
-const PNG = new Uint8Array(UPNG.encode([new Uint8Array([255, 0, 0, 255, 0, 255, 0, 128, 0, 0, 255, 255, 255, 255, 255, 255]).buffer], 2, 2, 0));
+const PNG = encodeRgbaPng(new Uint8Array([255, 0, 0, 255, 0, 255, 0, 128, 0, 0, 255, 255, 255, 255, 255, 255]), 2, 2);
 const resources: Resource[] = [{
   id: 'pic', typeId: 'figure', kind: 'bitmap', createdAt: 0, updatedAt: 0,
   bitmap: { fileId: 'pic.png', format: 'png', width: 2, height: 2 },

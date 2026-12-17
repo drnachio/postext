@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import { Trash2 } from 'lucide-react';
+import { Trash2 } from '../../../icons/index.js';
 import { FieldRow } from '../../../controls/FieldRow.js';
 import { ConfirmPopover, IconButton } from '../../../ui/index.js';
 import { inputClass, inputStyle } from './comicsShared.js';

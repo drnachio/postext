@@ -7,7 +7,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
-import { AlertTriangle, X } from 'lucide-react';
+import { AlertTriangle, X } from '../icons/index.js';
 import { useSandboxLabels, useSandboxSelector } from '../context/SandboxContext.js';
 import { withHyphenationLocale } from '../controls/language/hyphenation.js';
 import { downloadBytes } from '../storage/persistence.js';

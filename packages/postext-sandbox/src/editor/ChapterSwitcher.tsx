@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight } from '../icons/index.js';
 import { useBookContent, useBookPlan, useSandboxDispatch, useSandboxLabels } from '../context/SandboxContext.js';
 import { chapterPageLabels } from '../book/pagination.js';
 import { CHAPTER_FILTER_MIN_CHAPTERS, chapterFilterKey, chapterMenuEntries, partLabel, type ChapterMenuSource } from '../book/chapterMenu.js';

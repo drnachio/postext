@@ -1,6 +1,6 @@
 'use client';
 
-import { Printer } from 'lucide-react';
+import { Printer } from '../icons/index.js';
 import { useSandboxLabels } from '../context/SandboxContext.js';
 import { ToolbarButton } from '../viewport/canvas/CanvasToolbar.js';
 import { usePrintPreview } from './printPreviewToggle.js';

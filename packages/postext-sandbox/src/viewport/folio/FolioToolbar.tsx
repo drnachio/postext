@@ -1,7 +1,7 @@
 'use client';
 
 import type { FocusEventHandler } from 'react';
-import { ChevronLeft, ChevronRight, Hand, Orbit, RefreshCw, Rotate3d, Save, Search, TextCursor } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Hand, Orbit, RefreshCw, Rotate3d, Save, Search, TextCursor } from '../../icons/index.js';
 import type { FolioInteraction } from 'postext-folio';
 import { useSandboxLabels } from '../../context/SandboxContext.js';
 import { PrintPreviewButton } from '../../print/PrintPreviewButton.js';

@@ -2,7 +2,7 @@
 
 import { useId, useMemo, useRef, useState } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
-import { AlertOctagon, AlertTriangle, CheckCircle2, ChevronRight, Info, X } from 'lucide-react';
+import { AlertOctagon, AlertTriangle, CheckCircle2, ChevronRight, Info, X } from '../../icons/index.js';
 import type { PdfColorSpace, ResolvedPrintConfig } from 'postext';
 import type { PrintPdfReport } from 'postext-pdf/worker';
 import { useSandboxLabels } from '../../context/SandboxContext.js';

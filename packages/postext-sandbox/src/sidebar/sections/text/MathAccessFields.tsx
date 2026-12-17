@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from '../../../icons/index.js';
 import { DEFAULT_MATH_CONFIG } from 'postext';
 import type { MathConfig, MathOutputMode, ResolvedMathConfig } from 'postext';
 import { useSandboxLabels, useSandboxSelector } from '../../../context/SandboxContext.js';

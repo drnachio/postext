@@ -3,7 +3,7 @@
 // The document language in Body text: a link to Writing system, where it
 // is set.
 import { useSandboxLabels } from '../../../../context/SandboxContext.js';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight } from '../../../../icons/index.js';
 import { useFieldIds } from '../../../../controls/index.js';
 import { documentLocaleLabel } from './constants.js';
 import { useOpenSettingsGroup } from '../../../../context/settingsNavigation.js';

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { Image as ImageIcon } from 'lucide-react';
+import { Image as ImageIcon } from '../../../icons/index.js';
 import type { TableCell, TableCellPos } from 'postext';
 import { useSandboxLabels } from '../../../context/SandboxContext.js';
 import {

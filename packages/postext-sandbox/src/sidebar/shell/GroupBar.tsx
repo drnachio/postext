@@ -1,7 +1,7 @@
 'use client';
 
 import type { RefObject } from 'react';
-import { ArrowLeft, ChevronsUpDown } from 'lucide-react';
+import { ArrowLeft, ChevronsUpDown } from '../../icons/index.js';
 import { useSandboxLabels } from '../../context/SandboxContext.js';
 import { IconButton, Menu, MenuGroup, MenuItem, cn } from '../../ui/index.js';
 import { SETTINGS_CLUSTERS, settingsGroup, type SettingsGroupId } from '../sections/registry.js';

@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, type ReactNode } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight } from '../../icons/index.js';
 import { baseFontFamily, isCjkLanguage, resolveBodyTextConfig, resolveColorValue, resolveLayoutConfig, resolvePageConfig } from 'postext';
 import type { Dimension } from 'postext';
 import { useSandboxLabels, useSandboxSelector } from '../../context/SandboxContext.js';

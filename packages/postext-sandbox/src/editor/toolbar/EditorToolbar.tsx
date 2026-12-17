@@ -27,7 +27,7 @@ import {
   Shapes,
   Palette,
   Link2,
-} from 'lucide-react';
+} from '../../icons/index.js';
 import { isCjkLanguage } from 'postext';
 import type { EditorView } from '@codemirror/view';
 import { memo, useRef, useState, type ReactNode } from 'react';

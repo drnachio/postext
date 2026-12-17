@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
-import { Scissors, Undo2, X } from 'lucide-react';
+import { Scissors, Undo2, X } from '../../../icons/index.js';
 import type { Resource, ResourceSafeArea } from 'postext';
 import { normalizeSafeArea } from 'postext';
 import { useSandboxLabels, useSandboxSelector } from '../../../context/SandboxContext.js';

@@ -1,7 +1,7 @@
 'use client';
 
 import { memo, type FocusEventHandler } from 'react';
-import { ArrowRight, BadgeCheck, Download, Printer, RefreshCw, ShieldCheck } from 'lucide-react';
+import { ArrowRight, BadgeCheck, Download, Printer, RefreshCw, ShieldCheck } from '../../icons/index.js';
 import { useSandboxLabels } from '../../context/SandboxContext.js';
 import { useCompactLayout } from '../../hooks/useCompactLayout.js';
 import {

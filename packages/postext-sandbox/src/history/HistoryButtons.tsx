@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
-import { Redo2, Undo2 } from 'lucide-react';
+import { Redo2, Undo2 } from '../icons/index.js';
 import { useSandboxLabels, useSandboxStore } from '../context/SandboxContext.js';
 import { IconButton } from '../ui/index.js';
 import { runHistoryFromUi } from './historyKeys.js';

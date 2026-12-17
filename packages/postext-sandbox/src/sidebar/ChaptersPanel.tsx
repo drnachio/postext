@@ -1,6 +1,6 @@
 'use client';
 
-import { BookPlus, Copy, Download, Pencil, RotateCcw } from 'lucide-react';
+import { BookPlus, Copy, Download, Pencil, RotateCcw } from '../icons/index.js';
 import { useRef, useState } from 'react';
 import {
   useBookContent,

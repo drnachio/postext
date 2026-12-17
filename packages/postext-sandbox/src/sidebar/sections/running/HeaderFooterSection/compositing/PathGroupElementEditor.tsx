@@ -14,7 +14,7 @@ import {
 import { useSandboxLabels } from '../../../../../context/SandboxContext.js';
 import { ColorPicker, DimensionInput, NumberInput, PaintFillPicker, SelectInput, ToggleSwitch } from '../../../../../controls/index.js';
 import { Button } from '../../../../../ui/index.js';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from '../../../../../icons/index.js';
 import { PlacementFields, PagesSelect, type Sibling } from '../PlacementFields.js';
 import { SizeToFields, isSizeTo, type FrameTarget } from '../sizeTo.js';
 import type { SlotKind } from '../placementAdapter.js';

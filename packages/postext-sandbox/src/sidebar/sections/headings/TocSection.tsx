@@ -1,7 +1,7 @@
 'use client';
 
 import { memo } from 'react';
-import { Trash2, Plus } from 'lucide-react';
+import { Trash2, Plus } from '../../../icons/index.js';
 import { resolveBodyTextConfig, resolveTocConfig, type TocLevelConfig, DEFAULT_TOC_CONFIG, type TocConfig, type TocEntryStyleConfig, type TocLeaderFaceConfig, type ResolvedTocEntryStyleConfig, resolveDesignSlot, type DesignSlot, type TocGroupHead } from 'postext';
 import { useSandboxDispatch, useSandboxLabels, useSandboxSelector } from '../../../context/SandboxContext.js';
 import { openCard, CollapsibleSection, ItemCardListActions, ItemCard, NumberInput, FontPicker, DimensionInput, ToggleSwitch, ColorPicker, NestedGroup, TextInput, SelectInput } from '../../../controls/index.js';

@@ -7,7 +7,7 @@ import { Popover, type PopoverCloseReason } from '../../ui/index.js';
 import { FieldRow } from '../FieldRow.js';
 import { useFieldIds } from '../fieldContext.js';
 import { cn } from '../../ui/cn.js';
-import { ChevronsUpDown } from 'lucide-react';
+import { ChevronsUpDown } from '../../icons/index.js';
 import { listCustomFontFamilies, loadFont, onCustomFontsChanged } from './fontLoader.js';
 import { defaultDocumentLocale } from '../language/hyphenation.js';
 

@@ -4,7 +4,7 @@
 // kind prints, the definition and the cross-references. Saved into the
 // chapter's `:::terms` block by the panel.
 
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft } from '../../icons/index.js';
 import { useId, useMemo, useState } from 'react';
 import type { GlossaryEntry, GlossaryEntryKind } from 'postext';
 import type { SandboxLabels } from '../../types/labels.js';

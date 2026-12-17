@@ -1,7 +1,7 @@
 'use client';
 
 import { memo, useMemo, useRef } from 'react';
-import { ExternalLink, FileText } from 'lucide-react';
+import { ExternalLink, FileText } from '../../icons/index.js';
 import { useSandboxLabels } from '../../context/SandboxContext.js';
 import { useCompactLayout } from '../../hooks/useCompactLayout.js';
 import { pdfPageFragment } from '../../storage/viewHash.js';

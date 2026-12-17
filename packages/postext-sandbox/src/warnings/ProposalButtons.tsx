@@ -12,7 +12,7 @@
  * made.
  */
 
-import { MoveRight, Wand2 } from 'lucide-react';
+import { MoveRight, Wand2 } from '../icons/index.js';
 import { useDesignDispatch, useSandbox } from '../context/SandboxContext.js';
 import { Button, ConfirmPopover, announce } from '../ui/index.js';
 import { fill } from '../print/fillTokens.js';

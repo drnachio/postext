@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Upload } from 'lucide-react';
+import { Upload } from '../../icons/index.js';
 import type { Resource, ScoreFormat } from 'postext';
 import { scoreFormatOfFile } from 'postext';
 import { useSandboxLabels, useSandboxSelector } from '../../context/SandboxContext.js';

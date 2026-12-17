@@ -7,7 +7,7 @@
 import type { ColorValue, DiagramFill, DiagramPaintStyle, DiagramStyleLayer, Dimension, DimensionUnit } from 'postext';
 import { useSandboxLabels } from '../../../../context/SandboxContext.js';
 import { ColorPicker, DimensionInput, FieldGroup, FontPicker, NumberInput, SelectInput, ToggleSwitch } from '../../../../controls/index.js';
-import { Plus, X } from 'lucide-react';
+import { Plus, X } from '../../../../icons/index.js';
 import { Button, IconButton } from '../../../../ui/index.js';
 
 export type DiagramLook = DiagramPaintStyle & { dpi: number };

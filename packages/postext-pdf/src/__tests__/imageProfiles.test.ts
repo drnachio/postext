@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
-import UPNG from '@pdf-lib/upng';
+import { encodeRgbaPng } from './pngTestHelper.js';
 import { deflateSync } from 'node:zlib';
 import { PDFArray, PDFDocument, PDFName, PDFRawStream, PDFStream, decodePDFRawStream } from 'pdf-lib';
 import { buildDocument, embeddedIccProfile, parseIccProfile } from 'postext';
@@ -92,7 +92,7 @@ function withIccp(png: Uint8Array, icc: Uint8Array): Uint8Array {
 }
 
 /** A 2 × 1 PNG: a saturated red and white. */
-const RED = new Uint8Array(UPNG.encode([new Uint8Array([200, 30, 30, 255, 255, 255, 255, 255]).buffer], 2, 1, 0));
+const RED = encodeRgbaPng(new Uint8Array([200, 30, 30, 255, 255, 255, 255, 255]), 2, 1);
 /** A 3 × 1 greyscale PNG (colour type 0): black, middle grey, white. */
 const GRAY = (() => {
   const chunk = (type: string, body: Uint8Array) => {

@@ -1,7 +1,7 @@
 'use client';
 
 import { memo, useEffect, useMemo, useState } from 'react';
-import { Copy, LayoutTemplate, Plus, Trash2 } from 'lucide-react';
+import { Copy, LayoutTemplate, Plus, Trash2 } from '../../../../icons/index.js';
 import { PAGE_SIZE_PRESETS, resolveDesignSlot, resolveHeaderFooterConfig, resolvePageConfig, resolvePageTemplate, type DesignSlot, type PageSizePreset, type PageTemplate, type VDTDocument } from 'postext';
 import { useSandboxDocRef, useSandboxLabels, useSandboxSelector } from '../../../../context/SandboxContext.js';
 import { CollapsibleSection, DimensionInput, FieldGroup, FieldRow, NumberInput, SelectInput, TextControl, ToggleSwitch } from '../../../../controls/index.js';

@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
-import { ChevronRight, RotateCcw } from 'lucide-react';
+import { ChevronRight, RotateCcw } from '../icons/index.js';
 import { saveSectionState, loadSectionState } from '../storage/persistence.js';
 import { useSandboxLabels } from '../context/SandboxContext.js';
 import { Collapsible, ConfirmPopover, HighlightedText, IconButton, cn } from '../ui/index.js';

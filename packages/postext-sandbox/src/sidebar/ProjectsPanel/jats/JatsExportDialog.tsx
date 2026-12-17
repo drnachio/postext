@@ -10,7 +10,7 @@
 
 import { useEffect, useId, useState } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
-import { X } from 'lucide-react';
+import { X } from '../../../icons/index.js';
 import { type ProjectSummary, useSandboxLabels, useSandboxProjects } from '../../../context/SandboxContext.js';
 import type { CompiledBook } from '../../../export/compileBook.js';
 import { cancelCompile, isCompileCancelled, useCompileState } from '../../../export/compileStore.js';

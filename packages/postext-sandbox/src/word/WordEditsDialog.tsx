@@ -7,7 +7,7 @@
 
 import { type ReactNode, type RefObject, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
-import { AlertTriangle, CheckCircle2, ChevronRight, Info, MessageSquare, XCircle, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, ChevronRight, Info, MessageSquare, XCircle, X } from '../icons/index.js';
 import { isExportedDocx, type DocxComment, type DocxEdit, type RebuiltMap } from 'postext/word';
 import { withHyphenationLocale } from '../controls/language/hyphenation.js';
 import { useSandboxDispatch, useSandboxLabels, useSandboxSelector, useSandboxStore } from '../context/SandboxContext.js';

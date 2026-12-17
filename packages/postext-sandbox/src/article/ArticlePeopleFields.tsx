@@ -4,7 +4,7 @@
 // ORCID iD checked as it is typed, e-mail, corresponding, affiliations,
 // CRediT roles), the affiliations and the funding.
 
-import { ArrowUp, Plus, Trash2 } from 'lucide-react';
+import { ArrowUp, Plus, Trash2 } from '../icons/index.js';
 import { CREDIT_ROLES, type CreditRole } from 'postext';
 import { useSandboxLabels } from '../context/SandboxContext.js';
 import type { SandboxLabels } from '../types/labels.js';

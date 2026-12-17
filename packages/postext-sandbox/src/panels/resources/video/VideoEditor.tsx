@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Camera, Film, Loader2, RefreshCw } from 'lucide-react';
+import { Camera, Film, Loader2, RefreshCw } from '../../../icons/index.js';
 import { parseVideoUrl, videoFormatOfUrl, type Resource, type ResourceVideo, type VideoPlayerOptions, type VideoSource } from 'postext';
 import { useSandboxLabels } from '../../../context/SandboxContext.js';
 import type { SandboxLabels } from '../../../types/labels.js';

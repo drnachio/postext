@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
-import { Scissors, Sparkles } from 'lucide-react';
+import { Scissors, Sparkles } from '../../icons/index.js';
 import { useSandboxLabels, useSandboxSelector } from '../../context/SandboxContext.js';
 import type { SandboxLabels } from '../../types/labels.js';
 import { usesSpecialInks } from '../../print/usedInkFinishes.js';

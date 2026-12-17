@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useRef, useState } from 'react';
-import { ImagePlus, Loader2 } from 'lucide-react';
+import { ImagePlus, Loader2 } from '../../../icons/index.js';
 import { bitmapInfo } from 'postext';
 import { putBlob } from '../../../storage/blobStore.js';
 import { useSandboxLabels } from '../../../context/SandboxContext.js';

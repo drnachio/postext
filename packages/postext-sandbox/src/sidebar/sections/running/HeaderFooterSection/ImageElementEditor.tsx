@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { ImagePlus, Loader2, SquarePen } from 'lucide-react';
+import { ImagePlus, Loader2, SquarePen } from '../../../../icons/index.js';
 import { defaultResourceTypes } from 'postext';
 import type {
   DesignImageElement,

@@ -1,7 +1,7 @@
 'use client';
 
 import { memo } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from '../../../icons/index.js';
 import type { NamedPanelStyleConfig } from 'postext';
 import { useSandboxLabels } from '../../../context/SandboxContext.js';
 import { CollapsibleSection, ItemCard, ItemCardListActions, moveCardState, openCard } from '../../../controls/index.js';

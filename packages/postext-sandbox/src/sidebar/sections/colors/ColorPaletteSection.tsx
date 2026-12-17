@@ -1,7 +1,7 @@
 'use client';
 
 import { memo, useState } from 'react';
-import { Pencil, Plus, Sparkles, Trash2 } from 'lucide-react';
+import { Pencil, Plus, Sparkles, Trash2 } from '../../../icons/index.js';
 import type { ColorPaletteEntry } from 'postext';
 import { cloneDefaultColorPalette, isDefaultColorPalette } from 'postext';
 import { useSandboxDispatch, useSandboxLabels, useSandboxSelector } from '../../../context/SandboxContext.js';

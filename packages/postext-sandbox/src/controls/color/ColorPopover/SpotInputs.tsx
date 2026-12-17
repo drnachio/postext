@@ -1,7 +1,7 @@
 'use client';
 
 import { useId } from 'react';
-import { Sparkles } from 'lucide-react';
+import { Sparkles } from '../../../icons/index.js';
 import { finishSheen, guessInkFinish, type InkFinish, type InkSheen, type SpotColor, type SpotInk } from 'postext';
 import { useSandboxLabels, useSandboxSelector } from '../../../context/SandboxContext.js';
 import { Button, NumberField, Select, Switch } from '../../../ui/index.js';

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import { PDFArray, PDFDict, PDFDocument, PDFName, PDFRawStream, PDFStream, PDFString, decodePDFRawStream } from 'pdf-lib';
-import UPNG from '@pdf-lib/upng';
+import { encodeRgbaPng } from './pngTestHelper.js';
 import { buildDocument } from 'postext';
 import type { PostextConfig, PrintConfig, Resource } from 'postext';
 import { renderToPdf, type PdfWarning } from '../pdf-backend/index.js';
@@ -26,7 +26,7 @@ class StubCtx {
 };
 
 /** A 2 × 2 RGBA PNG: red, half-transparent green, blue, white. */
-const PNG = new Uint8Array(UPNG.encode([new Uint8Array([255, 0, 0, 255, 0, 255, 0, 128, 0, 0, 255, 255, 255, 255, 255, 255]).buffer], 2, 2, 0));
+const PNG = encodeRgbaPng(new Uint8Array([255, 0, 0, 255, 0, 255, 0, 128, 0, 0, 255, 255, 255, 255, 255, 255]), 2, 2);
 
 const resources: Resource[] = [{
   id: 'pic',

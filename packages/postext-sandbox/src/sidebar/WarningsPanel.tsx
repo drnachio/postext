@@ -1,7 +1,7 @@
 'use client';
 
 import { type ReactNode, useState } from 'react';
-import { MapPin, CircleCheck, ChevronRight } from 'lucide-react';
+import { MapPin, CircleCheck, ChevronRight } from '../icons/index.js';
 import { useSandbox, useSandboxWarnings } from '../context/SandboxContext.js';
 import { ListRow, IconButton, PanelHeader, PanelBody, EmptyState, Collapsible, cn } from '../ui/index.js';
 import { warningAnchor } from '../warnings/anchorTarget.js';

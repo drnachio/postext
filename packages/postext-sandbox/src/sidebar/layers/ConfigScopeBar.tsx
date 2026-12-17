@@ -8,7 +8,7 @@
 // follow.
 
 import { useId, useState } from 'react';
-import { ChevronDown, Globe, Languages, Link2 } from 'lucide-react';
+import { ChevronDown, Globe, Languages, Link2 } from '../../icons/index.js';
 import { overridePaths } from 'postext';
 import { useSandboxDispatch, useSandboxLabels, useSandboxSelector } from '../../context/SandboxContext.js';
 import { Button, SegmentedControl, cn } from '../../ui/index.js';

@@ -3,7 +3,7 @@
 // One heading style's card with every setting of the style and its
 // baseline readout (#1276: split out of HeadingStylesSection.tsx).
 import { useState } from 'react';
-import { Trash2 } from 'lucide-react';
+import { Trash2 } from '../../../../icons/index.js';
 import { type ResolvedHeadingLevelConfig, resolvePageConfig, resolveLayoutConfig, resolveBodyTextConfig, resolveUnorderedListsConfig, resolveOrderedListsConfig, type ColorPaletteEntry, type ResolvedDesignSlot, type HeadingStyleConfig, type HeadingAdvancedDesignConfig, type PageMargins, type LayoutConfig, type PartsBodyStyleConfig, type OrderedListsConfig, type UnorderedListsConfig, type DesignSlot, resolveDesignSlot, type HeadingStyleSectionEnd, type HeadingTextTransform, type HeadingBreakBeforeConfig, type HeadingBreakParity, type HeadingSpan, type Dimension, DEFAULT_COLUMN_RULE, type ColorValue, type TextAlign } from 'postext';
 import { useSandboxLabels } from '../../../../context/SandboxContext.js';
 import { DimensionInput, CollapsibleSection, ItemCard, ToggleSwitch, TextInput, SelectInput, FontPicker, NumberInput, ColorPicker, NestedGroup, ChoiceInput } from '../../../../controls/index.js';

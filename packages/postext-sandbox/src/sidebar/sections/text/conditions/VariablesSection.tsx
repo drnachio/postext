@@ -5,7 +5,7 @@
 // A value is one text, or one per value of an axis (`$by`), with a value
 // for the rest (`$default`).
 import { memo } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from '../../../../icons/index.js';
 import type { VariableByAxis, VariablesConfig } from 'postext';
 import { useSandboxDispatch, useSandboxLabels, useSandboxSelector } from '../../../../context/SandboxContext.js';
 import { CollapsibleSection, FieldGroup, ItemCard, ItemCardListActions, moveCardState, openCard, SelectInput, TextInput } from '../../../../controls/index.js';

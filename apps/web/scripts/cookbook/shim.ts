@@ -184,7 +184,7 @@ export function localImports(): Record<string, string> {
   imports["speech-rule-engine/"] = `${esm("postext", "speech-rule-engine")}/`;
   // The XML DOM and XPath engine a worker lends it (#1979).
   for (const dep of ["@xmldom/xmldom", "wicked-good-xpath"]) imports[dep] = esm("postext", dep);
-  for (const dep of ["@pdf-lib/fontkit", "@pdf-lib/upng", "jpeg-js", "pdf-lib"]) imports[dep] = esm("postext-pdf", dep);
+  for (const dep of ["@pdf-lib/fontkit", "jpeg-js", "pdf-lib"]) imports[dep] = esm("postext-pdf", dep);
   imports.citeproc = esm("postext-citeproc", "citeproc");
   imports.three = esm("postext-folio", "three");
   // Its post-processing passes (SMAA): three's own example modules.

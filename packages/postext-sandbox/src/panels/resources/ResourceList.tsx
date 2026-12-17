@@ -1,6 +1,6 @@
 'use client';
 
-import { FileCode, Table as TableIcon, ImageIcon, Plus, ChevronDown, FolderOpen, Search, X, Film, Play, Music } from 'lucide-react';
+import { FileCode, Table as TableIcon, ImageIcon, Plus, ChevronDown, FolderOpen, Search, X, Film, Play, Music } from '../../icons/index.js';
 import { useDeferredValue, useMemo, useState } from 'react';
 import type { Resource, ResourceKind, ResourceType } from 'postext';
 import { useSandboxLabels } from '../../context/SandboxContext.js';

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle } from 'lucide-react';
+import { AlertTriangle } from '../../../icons/index.js';
 import {
   bitmapInfo,
   bitmapResolutionOf,

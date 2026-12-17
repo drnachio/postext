@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { RotateCcw } from 'lucide-react';
+import { RotateCcw } from '../../icons/index.js';
 import { useSandboxLabels } from '../../context/SandboxContext.js';
 import { IconButton } from '../../ui/index.js';
 

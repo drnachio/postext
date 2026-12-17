@@ -1,6 +1,6 @@
 'use client';
 
-import { Plus, ArrowUp, ArrowDown, Trash2 } from 'lucide-react';
+import { Plus, ArrowUp, ArrowDown, Trash2 } from '../../../../icons/index.js';
 import { useSandboxLabels, useSandboxSelector } from '../../../../context/SandboxContext.js';
 import { DEFAULT_RULE_ELEMENT, DEFAULT_BOX_ELEMENT, DEFAULT_MAIN_COLOR, resolveBodyTextConfig } from 'postext';
 import type {

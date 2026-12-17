@@ -1,7 +1,7 @@
 'use client';
 
 import { memo, useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from '../../../icons/index.js';
 import type { NamedTableStyleConfig, ResolvedTableStyleConfig, TableStyleConfig } from 'postext';
 import { resolveBodyTextConfig, resolveTableStylesConfig } from 'postext';
 import { useSandboxDispatch, useSandboxLabels, useSandboxResources, useSandboxSelector } from '../../../context/SandboxContext.js';

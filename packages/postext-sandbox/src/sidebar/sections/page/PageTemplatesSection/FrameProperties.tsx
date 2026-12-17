@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Trash2 } from 'lucide-react';
+import { Trash2 } from '../../../../icons/index.js';
 import { DEFAULT_CALLOUT_STYLES, growMembers, type AnchorEdge, type ColorValue, type Dimension, type FrameConfig, type FrameSize } from 'postext';
 import { useSandboxActiveProjectId, useSandboxDocRef, useSandboxEditionActions, useSandboxLabels, useSandboxSelector } from '../../../../context/SandboxContext.js';
 import { applyViewerEdit } from '../../../../editor/viewerEdits.js';

@@ -1,6 +1,6 @@
 'use client';
 
-import { Pointer } from 'lucide-react';
+import { Pointer } from '../icons/index.js';
 import { IconButton } from './inputs/icon-button.js';
 import { useLargeTargets } from './largeTargets.js';
 import type { TooltipSide } from './overlays/tooltip.js';

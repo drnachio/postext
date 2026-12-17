@@ -5,7 +5,7 @@
 // messages (#1276: split out of WordImportDialog.tsx).
 import { type ReactNode, useState, useRef, useId, useMemo } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
-import { ChevronRight, CheckCircle2, AlertTriangle, Info, X, Save, Download, Upload, Trash2 } from 'lucide-react';
+import { ChevronRight, CheckCircle2, AlertTriangle, Info, X, Save, Download, Upload, Trash2 } from '../../icons/index.js';
 import { defaultResourceTypes } from 'postext';
 import { useSandboxDispatch, useSandboxLabels, useSandboxSelector } from '../../context/SandboxContext.js';
 import { downloadBytes } from '../../storage/persistence.js';

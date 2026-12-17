@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
-import { Crop, MapPin, MessageCircle } from 'lucide-react';
+import { Crop, MapPin, MessageCircle } from '../../../icons/index.js';
 import type { Resource, LabelStyle } from 'postext';
 import { useSandboxLabels, useSandboxSelector } from '../../../context/SandboxContext.js';
 import { FieldRow } from '../../../controls/FieldRow.js';

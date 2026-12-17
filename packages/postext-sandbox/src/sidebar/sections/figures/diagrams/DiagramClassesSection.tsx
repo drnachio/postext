@@ -4,7 +4,7 @@
 // line by name (`A:::critical`, `class A critical`, `classDef critical`),
 // so the colours stay in the book's settings and out of the diagram.
 import { memo, useMemo, useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from '../../../../icons/index.js';
 import { diagramLookOf } from 'postext';
 import type { ColorValue, DiagramClassConfig, Dimension } from 'postext';
 import { useSandboxDispatch, useSandboxLabels, useSandboxSelector } from '../../../../context/SandboxContext.js';

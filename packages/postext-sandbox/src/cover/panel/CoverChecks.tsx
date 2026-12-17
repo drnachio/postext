@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { AlertTriangle, CheckCircle2 } from '../../icons/index.js';
 import type { BuildCoverIssue } from 'postext/production';
 import { useSandboxLabels } from '../../context/SandboxContext.js';
 import { coverIssueText } from './coverLabels.js';

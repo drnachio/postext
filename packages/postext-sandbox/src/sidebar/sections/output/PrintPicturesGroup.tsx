@@ -1,7 +1,7 @@
 'use client';
 
 import { memo, useRef, useState } from 'react';
-import { Upload, X } from 'lucide-react';
+import { Upload, X } from '../../../icons/index.js';
 import { parseIccProfile, resolvePrintImageColor } from 'postext';
 import type { PrintConfig, PrintImageColorConfig } from 'postext';
 import { useSandboxDispatch, useSandboxLabels, useSandboxSelector } from '../../../context/SandboxContext.js';

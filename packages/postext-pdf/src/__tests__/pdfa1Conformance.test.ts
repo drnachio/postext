@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { PDFDict, PDFDocument, PDFName, PDFNumber, PDFRawStream, PDFStream, decodePDFRawStream } from 'pdf-lib';
-import UPNG from '@pdf-lib/upng';
+import { encodeRgbaPng } from './pngTestHelper.js';
 import fontkit from '@pdf-lib/fontkit';
 import { buildDocument } from 'postext';
 import type { PdfConformance, PostextConfig, Resource } from 'postext';
@@ -39,7 +39,7 @@ const pt = (value: number) => ({ value, unit: 'pt' as const });
 const hex = (h: string) => ({ hex: h, model: 'hex' as const });
 
 /** A 2 × 2 RGBA PNG: red, half-transparent green, blue, transparent. */
-const PNG = new Uint8Array(UPNG.encode([new Uint8Array([255, 0, 0, 255, 0, 255, 0, 128, 0, 0, 255, 255, 0, 0, 0, 0]).buffer], 2, 2, 0));
+const PNG = encodeRgbaPng(new Uint8Array([255, 0, 0, 255, 0, 255, 0, 128, 0, 0, 255, 255, 0, 0, 0, 0]), 2, 2);
 const SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20" viewBox="0 0 40 20"><rect width="40" height="20" fill="#336699" fill-opacity="0.5"/><circle cx="20" cy="10" r="8" fill="#cc3300" opacity="0.4"/></svg>';
 
 const resources: Resource[] = [

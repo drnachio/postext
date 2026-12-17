@@ -2,7 +2,7 @@
 
 import type { ReactElement, ReactNode, Ref } from 'react';
 import { Menu as MenuPrimitive } from '@base-ui/react/menu';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight } from '../../icons/index.js';
 import { cn } from '../cn.js';
 import { usePortalContainer } from './portal.js';
 import { POPUP_SURFACE, POPUP_Z_INDEX } from '../layout/surface.js';

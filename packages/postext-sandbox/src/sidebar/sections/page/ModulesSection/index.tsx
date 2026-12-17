@@ -1,7 +1,7 @@
 'use client';
 
 import { memo, useMemo, useState } from 'react';
-import { PackagePlus, PenLine, Plus, X } from 'lucide-react';
+import { PackagePlus, PenLine, Plus, X } from '../../../../icons/index.js';
 import { resolvePageTemplate } from 'postext';
 import type { SandboxLabels } from '../../../../types/labels.js';
 import { useSandboxDispatch, useSandboxLabels, useSandboxSelector } from '../../../../context/SandboxContext.js';

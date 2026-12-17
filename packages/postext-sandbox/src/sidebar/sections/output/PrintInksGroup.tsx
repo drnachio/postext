@@ -1,7 +1,7 @@
 'use client';
 
 import { memo, useMemo, useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from '../../../icons/index.js';
 import { authoredSpotColors, finishSheen, spotInks } from 'postext';
 import type { CmykPercent, InkFinish, InkSheen, PrintConfig, PrintInk, SpotInk } from 'postext';
 import { useSandboxDispatch, useSandboxLabels, useSandboxSelector } from '../../../context/SandboxContext.js';

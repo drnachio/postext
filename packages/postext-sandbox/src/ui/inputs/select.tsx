@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { Select as SelectPrimitive } from '@base-ui/react/select';
-import { Check, ChevronsUpDown } from 'lucide-react';
+import { Check, ChevronsUpDown } from '../../icons/index.js';
 import { cn } from '../cn.js';
 import { usePortalContainer } from '../overlays/portal.js';
 import { POPUP_SURFACE, POPUP_Z_INDEX } from '../layout/surface.js';

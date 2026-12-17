@@ -15,7 +15,7 @@
  */
 
 import { useMemo } from 'react';
-import { MoveDiagonal, X } from 'lucide-react';
+import { MoveDiagonal, X } from '../../icons/index.js';
 import type { ReflowEvent, VDTDocument } from 'postext';
 import { useSandboxDocRef, useSandboxLabels, useSandboxSelector, useSandboxWarnings } from '../../context/SandboxContext.js';
 import { IconButton } from '../../ui/index.js';

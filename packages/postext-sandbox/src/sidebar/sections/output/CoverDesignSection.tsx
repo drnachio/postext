@@ -13,7 +13,7 @@
  */
 
 import { memo } from 'react';
-import { BookMarked } from 'lucide-react';
+import { BookMarked } from '../../../icons/index.js';
 import type { ColorValue } from 'postext';
 import type { CoverBarcodePlacement, CoverConfig, CoverSheetKind, CoverSheetName, CoverZoneName } from 'postext/production';
 import { useSandboxDispatch, useSandboxLabels, useSandboxSelector } from '../../../context/SandboxContext.js';
