@@ -37,7 +37,7 @@
 
 import { buildDocument, createLayoutTapes, createMeasurementCache, type VDTDocument } from 'postext';
 // The worker's own pieces (#1642), not part of the package's face.
-import { applyDocumentPatch, makePatch, sentWhole, textChange, type SentDocument } from '../../postext/dist/worker/docPatch.js';
+import { applyDocumentPatch, makePatch, sentWhole, textChange, type SentDocument } from '../../postext/src/worker/docPatch.js';
 import { Options } from '../src/args';
 import { layOut } from '../src/layout';
 import { Reporter } from '../src/log';

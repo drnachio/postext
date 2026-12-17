@@ -135,7 +135,10 @@ function prepare(file) {
   if (file.endsWith('.js')) text = withoutComments(text, file);
   text = text.replace(/^\/\/# sourceMappingURL=.*$/m, '');
   if (file.endsWith('.d.ts') && /^export \{\};\s*$/.test(text)) {
-    const doc = readFileSync(file.replace(/\.d\.ts$/, '.js'), 'utf8').match(/\/\*\*(?:(?!\*\/)[\s\S])*@module\s*\*\//);
+    const siblingJs = file.replace(/\.d\.ts$/, '.js');
+    const doc = existsSync(siblingJs)
+      ? readFileSync(siblingJs, 'utf8').match(/\/\*\*(?:(?!\*\/)[\s\S])*@module\s*\*\//)
+      : null;
     if (doc) text = `${doc[0]}\n${text}`;
   }
   const types = file.replace(/\.js$/, '.d.ts');

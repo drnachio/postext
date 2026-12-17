@@ -49,7 +49,7 @@
 // that crossed are counted.
 
 import { buildDocument, createLayoutAhead, createMeasurementCache, type LayoutAheadRefusal, type VDTDocument } from 'postext';
-import { applyDocumentPatch, makeRestedPatch, sentWhole, textChange, type SentDocument } from '../../postext/dist/worker/docPatch.js';
+import { applyDocumentPatch, makeRestedPatch, sentWhole, textChange, type SentDocument } from '../../postext/src/worker/docPatch.js';
 import { Options } from '../src/args';
 import { layOut } from '../src/layout';
 import { Reporter } from '../src/log';
