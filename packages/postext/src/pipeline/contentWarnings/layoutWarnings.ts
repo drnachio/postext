@@ -30,30 +30,56 @@ export function locateContentWarnings(doc: VDTDocument, warnings: readonly Conte
       if (prev === undefined || b.pageIndex < prev) pageOfResource.set(id, b.pageIndex);
     }
   }
-  /** The page of the first block holding `offset`, else — a container's
-   *  fence line places nothing itself — of the first block after it. */
-  const pageAt = (offset: number): number | undefined => {
-    let holder: number | undefined;
-    let next: { start: number; page: number } | undefined;
+  /** Sorted `(sourceStart, sourceEnd, pageIndex)` intervals with prefix-max
+   *  `sourceEnd`, built lazily on first `pageAt` query for O(log B) lookup. */
+  interface SourceInterval { start: number; end: number; page: number }
+  let intervals: SourceInterval[] | undefined;
+  let prefixMaxEnd: number[] | undefined;
+  const ensureIndex = (): void => {
+    if (intervals !== undefined) return;
+    const list: SourceInterval[] = [];
     for (const b of placed) {
       if (b.pageIndex < 0 || b.sourceStart === undefined || b.sourceEnd === undefined) continue;
-      if (offset >= b.sourceStart && offset <= b.sourceEnd) {
-        if (holder === undefined || b.pageIndex < holder) holder = b.pageIndex;
-      } else if (b.sourceStart > offset && (!next || b.sourceStart < next.start || (b.sourceStart === next.start && b.pageIndex < next.page))) {
-        next = { start: b.sourceStart, page: b.pageIndex };
-      }
+      list.push({ start: b.sourceStart, end: b.sourceEnd, page: b.pageIndex });
     }
     // A comic page holds no block: its whole source range is its page.
     for (const page of doc.pages) {
       const c = page.comic;
-      if (!c) continue;
-      if (offset >= c.sourceStart && offset <= c.sourceEnd) {
-        if (holder === undefined || page.index < holder) holder = page.index;
-      } else if (c.sourceStart > offset && (!next || c.sourceStart < next.start)) {
-        next = { start: c.sourceStart, page: page.index };
-      }
+      if (c) list.push({ start: c.sourceStart, end: c.sourceEnd, page: page.index });
     }
-    return holder ?? next?.page;
+    list.sort((a, b) => a.start - b.start || a.page - b.page);
+    const maxEnd = new Array<number>(list.length);
+    let best = -Infinity;
+    for (let i = 0; i < list.length; i++) {
+      const e = list[i]!.end;
+      if (e > best) best = e;
+      maxEnd[i] = best;
+    }
+    intervals = list;
+    prefixMaxEnd = maxEnd;
+  };
+  /** The page of the first block holding `offset`, else — a container's
+   *  fence line places nothing itself — of the first block after it. */
+  const pageAt = (offset: number): number | undefined => {
+    ensureIndex();
+    const list = intervals!;
+    const n = list.length;
+    if (n === 0) return undefined;
+    // Upper bound: first interval with `start > offset`.
+    let lo = 0;
+    let hi = n;
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1;
+      if (list[mid]!.start <= offset) lo = mid + 1;
+      else hi = mid;
+    }
+    let holder: number | undefined;
+    const maxEnd = prefixMaxEnd!;
+    for (let i = lo - 1; i >= 0 && maxEnd[i]! >= offset; i--) {
+      const it = list[i]!;
+      if (it.end >= offset && (holder === undefined || it.page < holder)) holder = it.page;
+    }
+    return holder ?? (lo < n ? list[lo]!.page : undefined);
   };
   return warnings.map((w) => {
     const owner = w.kind === 'unknownTableStyle' || w.kind === 'raggedTableGrid'

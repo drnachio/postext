@@ -11,7 +11,7 @@ import { withChipSources, joinedLines, CONTAINER_CLOSE_RE, HEMISTICH_WIKI_RE } f
 import { buildBlockMapping } from '../sourceMapping.js';
 import { parseDirectiveAttrs } from '../attrs.js';
 import type { ParseState } from './parseState.js';
-import { keptInlineRun, type KeptReading } from './keptRuns.js';
+import { keptInlineRun, keptRunsCheck, type KeptReading } from './keptRuns.js';
 import { markerEscapedLines } from './markerEscapes.js';
 import { rewriteGfmLinks, gfmLinkSkips } from '../gfm/links.js';
 import type { LinkDefinition } from '../gfm/types.js';
@@ -54,6 +54,55 @@ function endingBackslash(raw: string, from: number): number {
   return at >= from && raw.charCodeAt(at) === 0x5c && raw.charCodeAt(at - 1) !== 0x5c ? at : -1;
 }
 
+/** Single-pass check that `raw` matches `markdown[srcStart..srcEnd)` exactly
+ *  and contains zero characters that any inline pass, escape handler, GFM
+ *  autolink/reflink, directive, placeholder or whitespace normalizer can
+ *  trigger on. Treats `:` as plain unless followed by `[A-Za-z:/]`. */
+function isPlainInlineRun(
+  markdown: string,
+  raw: string,
+  srcStart: number,
+  srcEnd: number,
+  keep: boolean,
+  plusUnderline: boolean,
+): boolean {
+  const len = raw.length;
+  if (len === 0 || len !== srcEnd - srcStart) return false;
+  let prevSpace = false;
+  for (let i = 0; i < len; i++) {
+    const c = raw.charCodeAt(i);
+    if (c !== markdown.charCodeAt(srcStart + i)) return false;
+    if (c <= 0x20) {
+      if (c === 0x20) {
+        if (i === 0 || (!keep && (i === len - 1 || prevSpace))) return false;
+        prevSpace = true;
+      } else if (c >= 0x09 && c <= 0x0d && c !== 0x0b) {
+        return false;
+      } else {
+        prevSpace = false;
+      }
+    } else {
+      prevSpace = false;
+      if (c < 0x80) {
+        if (
+          c === 0x24 || c === 0x2a || (plusUnderline && c === 0x2b) ||
+          c === 0x3c || c === 0x40 || c === 0x5b || c === 0x5c ||
+          c === 0x5e || c === 0x5f || c === 0x60 || c === 0x7b || c === 0x7e
+        ) return false;
+        if (c === 0x3a && i + 1 < len) {
+          const nx = raw.charCodeAt(i + 1);
+          if ((nx >= 0x41 && nx <= 0x5a) || (nx >= 0x61 && nx <= 0x7a) || nx === 0x3a || nx === 0x2f) return false;
+        } else if (c === 0x5d && i + 1 < len && raw.charCodeAt(i + 1) === 0x28) {
+          return false;
+        }
+      } else if (c === 0x2063 || c === 0x2064 || c === 0xfffc || (c >= 0xe100 && c <= 0xe27f)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 export function createVerseParsing(deps: VerseParsingDeps) {
   const {
     markdown, issues, rawLines, lineOffsets, lineEndOffset, inExerciseText, parse, inline, editing, linkDefs
@@ -72,11 +121,26 @@ export function createVerseParsing(deps: VerseParsingDeps) {
    *  (`:icon[…]{…}`, #1058) are read: a figure label's text. `quoted`:
    *  the run is a quotation's, whose lines open with a `>` in the source. */
   const inlineRun = (raw: string, srcStart: number, srcEnd: number, hardBreaks = false, report = true, icons = false, keep = false, quoted = false): InlineReading => {
+    if (!hardBreaks && !quoted && isPlainInlineRun(markdown, raw, srcStart, srcEnd, keep, inline?.plusUnderline === true)) {
+      const len = raw.length;
+      const sourceMap = new Array<number>(len);
+      for (let i = 0; i < len; i++) sourceMap[i] = srcStart + i;
+      const fast: InlineReading = { text: raw, spans: [{ text: raw, bold: false, italic: false }], sourceMap };
+      const checking = keptRunsCheck();
+      if (checking) {
+        const fresh = readInlineRun(raw, srcStart, srcEnd, hardBreaks, report, icons, inExerciseText(), keep, quoted);
+        const a = JSON.stringify([fast, []]);
+        const b = JSON.stringify([fresh.result, fresh.issues]);
+        if (a !== b) checking.differ(`plain:${raw}`, a, b);
+      }
+      return fast;
+    }
     // Kept by its text and how it is read (#1647): a keystroke reads one
     // paragraph anew, the others come back moved in the source.
     const exercise = inExerciseText();
     const how = `${hardBreaks ? 1 : 0}${report ? 1 : 0}${icons ? 1 : 0}${exercise ? 1 : 0}${inline?.plusUnderline ? 1 : 0}${keep ? 1 : ''}${quoted ? 'q' : ''}${defsKey}`;
-    const key = `${how}\u0000${raw}\u0000${markdown.slice(srcStart, srcEnd)}`;
+    const sameSlice = raw.length === srcEnd - srcStart && markdown.startsWith(raw, srcStart);
+    const key = sameSlice ? `${how}=\u0000${raw}` : `${how}!\u0000${raw}\u0000${markdown.slice(srcStart, srcEnd)}`;
     return keptInlineRun(key, srcStart, issues, () => readInlineRun(raw, srcStart, srcEnd, hardBreaks, report, icons, exercise, keep, quoted));
   };
 

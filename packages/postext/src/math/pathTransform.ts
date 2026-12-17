@@ -31,43 +31,39 @@ export function scale(sx: number, sy: number): AffineMatrix {
   return [sx, 0, 0, sy, 0, 0];
 }
 
-function applyPoint(m: AffineMatrix, x: number, y: number): [number, number] {
-  return [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
-}
-
-// Apply linear part only (for arc radii, for which translation is not
-// meaningful). This is an approximation: a full transform of an elliptical
-// arc under a non-uniform scale is not itself an arc. MathJax does not emit
-// arcs in its TeX fonts, so in practice this path is exercised only when the
-// caller passes in external SVG; keep the approximation simple.
-function applyLinear(m: AffineMatrix, x: number, y: number): [number, number] {
-  return [m[0] * x + m[2] * y, m[1] * x + m[3] * y];
-}
-
 type Cmd = { op: string; args: number[] };
+
+const OP_M = 0;
+const OP_L = 1;
+const OP_Q = 2;
+const OP_C = 3;
+const OP_A = 4;
+const OP_Z = 5;
+
+/** Pre-normalized path commands in absolute coordinates (all relative commands,
+ *  H/V, and S/T reflections expanded once when cached), stored in flat typed
+ *  arrays so repeated glyph transforms do zero parsing or intermediate array
+ *  allocations. */
+interface CompiledPath {
+  ops: Uint8Array;
+  coords: Float64Array;
+}
+
+const PATH_TOKEN_RE = /([MmLlHhVvCcSsQqTtAaZz])|(-?\d*\.?\d+(?:[eE][-+]?\d+)?)/g;
 
 /** The commands of the paths read last (#1632): a formula draws the same
  *  glyph outlines again and again, each at a place of its own, and reading
  *  the numbers of each was a twentieth of a maths chapter's first layout.
- *  The commands are read only, never written. */
-const tokenized = new Map<string, readonly Cmd[]>();
-const MAX_TOKENIZED = 4000;
-
-function tokenize(d: string): readonly Cmd[] {
-  const known = tokenized.get(d);
-  if (known) return known;
-  const cmds = readCommands(d);
-  if (tokenized.size >= MAX_TOKENIZED) tokenized.clear();
-  tokenized.set(d, cmds);
-  return cmds;
-}
+ *  The compiled arrays are read only, never written. */
+const compiled = new Map<string, CompiledPath>();
+const MAX_COMPILED = 4000;
 
 function readCommands(d: string): Cmd[] {
   const cmds: Cmd[] = [];
-  const re = /([MmLlHhVvCcSsQqTtAaZz])|(-?\d*\.?\d+(?:[eE][-+]?\d+)?)/g;
+  PATH_TOKEN_RE.lastIndex = 0;
   let current: Cmd | null = null;
   let m: RegExpExecArray | null;
-  while ((m = re.exec(d)) !== null) {
+  while ((m = PATH_TOKEN_RE.exec(d)) !== null) {
     if (m[1]) {
       current = { op: m[1], args: [] };
       cmds.push(current);
@@ -79,25 +75,12 @@ function readCommands(d: string): Cmd[] {
   return cmds;
 }
 
-function fmt(n: number): string {
-  // Round to 3 decimals, drop trailing zeros.
-  if (!Number.isFinite(n)) return '0';
-  const r = Math.round(n * 1000) / 1000;
-  if (r === 0) return '0';
-  return r.toString();
-}
-
-// Transform the path. Output uses only absolute commands with a conservative
-// whitespace policy that is round-trippable through any SVG consumer.
-//
-// Smooth-curve shorthands `T`/`t` and `S`/`s` are expanded to explicit `Q`/`C`
-// commands. pdf-lib 1.17's SVG path parser has a bug in its `T` handler that
-// miscomputes the implicit control point for *chained* T commands, producing
-// ink-splatter artifacts on MathJax font glyphs (which use long T runs).
-// Expanding here keeps the output portable across parsers.
-export function transformPath(d: string, matrix: AffineMatrix): string {
-  if (matrix === IDENTITY) return d;
-  const cmds = tokenize(d);
+function compilePath(d: string): CompiledPath {
+  const known = compiled.get(d);
+  if (known) return known;
+  const cmds = readCommands(d);
+  const opsList: number[] = [];
+  const coordsList: number[] = [];
 
   let cx = 0;
   let cy = 0;
@@ -110,10 +93,6 @@ export function transformPath(d: string, matrix: AffineMatrix): string {
   let prevCC2x: number | null = null;
   let prevCC2y: number | null = null;
 
-  const out: string[] = [];
-  const emit = (op: string, ...args: number[]) => {
-    out.push(op + args.map(fmt).join(' '));
-  };
   const clearControlMemory = () => {
     prevQCx = prevQCy = prevCC2x = prevCC2y = null;
   };
@@ -123,16 +102,18 @@ export function transformPath(d: string, matrix: AffineMatrix): string {
       case 'M':
       case 'L': {
         for (let i = 0; i < args.length; i += 2) {
-          const [x, y] = applyPoint(matrix, args[i]!, args[i + 1]!);
+          const ax = args[i]!;
+          const ay = args[i + 1]!;
           if (i === 0 && op === 'M') {
-            emit('M', x, y);
-            startX = args[i]!;
-            startY = args[i + 1]!;
+            opsList.push(OP_M);
+            startX = ax;
+            startY = ay;
           } else {
-            emit('L', x, y);
+            opsList.push(OP_L);
           }
-          cx = args[i]!;
-          cy = args[i + 1]!;
+          coordsList.push(ax, ay);
+          cx = ax;
+          cy = ay;
         }
         clearControlMemory();
         break;
@@ -142,14 +123,14 @@ export function transformPath(d: string, matrix: AffineMatrix): string {
         for (let i = 0; i < args.length; i += 2) {
           const ax = cx + args[i]!;
           const ay = cy + args[i + 1]!;
-          const [x, y] = applyPoint(matrix, ax, ay);
           if (i === 0 && op === 'm') {
-            emit('M', x, y);
+            opsList.push(OP_M);
             startX = ax;
             startY = ay;
           } else {
-            emit('L', x, y);
+            opsList.push(OP_L);
           }
+          coordsList.push(ax, ay);
           cx = ax;
           cy = ay;
         }
@@ -158,8 +139,8 @@ export function transformPath(d: string, matrix: AffineMatrix): string {
       }
       case 'H': {
         for (const a of args) {
-          const [x, y] = applyPoint(matrix, a, cy);
-          emit('L', x, y);
+          opsList.push(OP_L);
+          coordsList.push(a, cy);
           cx = a;
         }
         clearControlMemory();
@@ -167,18 +148,17 @@ export function transformPath(d: string, matrix: AffineMatrix): string {
       }
       case 'h': {
         for (const a of args) {
-          const ax = cx + a;
-          const [x, y] = applyPoint(matrix, ax, cy);
-          emit('L', x, y);
-          cx = ax;
+          cx += a;
+          opsList.push(OP_L);
+          coordsList.push(cx, cy);
         }
         clearControlMemory();
         break;
       }
       case 'V': {
         for (const a of args) {
-          const [x, y] = applyPoint(matrix, cx, a);
-          emit('L', x, y);
+          opsList.push(OP_L);
+          coordsList.push(cx, a);
           cy = a;
         }
         clearControlMemory();
@@ -186,10 +166,9 @@ export function transformPath(d: string, matrix: AffineMatrix): string {
       }
       case 'v': {
         for (const a of args) {
-          const ay = cy + a;
-          const [x, y] = applyPoint(matrix, cx, ay);
-          emit('L', x, y);
-          cy = ay;
+          cy += a;
+          opsList.push(OP_L);
+          coordsList.push(cx, cy);
         }
         clearControlMemory();
         break;
@@ -204,10 +183,8 @@ export function transformPath(d: string, matrix: AffineMatrix): string {
           const p2y = rel ? cy + args[i + 3]! : args[i + 3]!;
           const ex = rel ? cx + args[i + 4]! : args[i + 4]!;
           const ey = rel ? cy + args[i + 5]! : args[i + 5]!;
-          const [a1x, a1y] = applyPoint(matrix, p1x, p1y);
-          const [a2x, a2y] = applyPoint(matrix, p2x, p2y);
-          const [aex, aey] = applyPoint(matrix, ex, ey);
-          emit('C', a1x, a1y, a2x, a2y, aex, aey);
+          opsList.push(OP_C);
+          coordsList.push(p1x, p1y, p2x, p2y, ex, ey);
           prevCC2x = p2x;
           prevCC2y = p2y;
           prevQCx = prevQCy = null;
@@ -228,10 +205,8 @@ export function transformPath(d: string, matrix: AffineMatrix): string {
           const p2y = rel ? cy + args[i + 1]! : args[i + 1]!;
           const ex = rel ? cx + args[i + 2]! : args[i + 2]!;
           const ey = rel ? cy + args[i + 3]! : args[i + 3]!;
-          const [a1x, a1y] = applyPoint(matrix, p1x, p1y);
-          const [a2x, a2y] = applyPoint(matrix, p2x, p2y);
-          const [aex, aey] = applyPoint(matrix, ex, ey);
-          emit('C', a1x, a1y, a2x, a2y, aex, aey);
+          opsList.push(OP_C);
+          coordsList.push(p1x, p1y, p2x, p2y, ex, ey);
           prevCC2x = p2x;
           prevCC2y = p2y;
           prevQCx = prevQCy = null;
@@ -248,9 +223,8 @@ export function transformPath(d: string, matrix: AffineMatrix): string {
           const p1y = rel ? cy + args[i + 1]! : args[i + 1]!;
           const ex = rel ? cx + args[i + 2]! : args[i + 2]!;
           const ey = rel ? cy + args[i + 3]! : args[i + 3]!;
-          const [a1x, a1y] = applyPoint(matrix, p1x, p1y);
-          const [aex, aey] = applyPoint(matrix, ex, ey);
-          emit('Q', a1x, a1y, aex, aey);
+          opsList.push(OP_Q);
+          coordsList.push(p1x, p1y, ex, ey);
           prevQCx = p1x;
           prevQCy = p1y;
           prevCC2x = prevCC2y = null;
@@ -270,9 +244,8 @@ export function transformPath(d: string, matrix: AffineMatrix): string {
           const p1y: number = prevQCy === null ? cy : 2 * cy - prevQCy;
           const ex = rel ? cx + args[i]! : args[i]!;
           const ey = rel ? cy + args[i + 1]! : args[i + 1]!;
-          const [a1x, a1y] = applyPoint(matrix, p1x, p1y);
-          const [aex, aey] = applyPoint(matrix, ex, ey);
-          emit('Q', a1x, a1y, aex, aey);
+          opsList.push(OP_Q);
+          coordsList.push(p1x, p1y, ex, ey);
           prevQCx = p1x;
           prevQCy = p1y;
           prevCC2x = prevCC2y = null;
@@ -292,9 +265,8 @@ export function transformPath(d: string, matrix: AffineMatrix): string {
           const sweep = args[i + 4]!;
           const ex = rel ? cx + args[i + 5]! : args[i + 5]!;
           const ey = rel ? cy + args[i + 6]! : args[i + 6]!;
-          const [nrx, nry] = applyLinear(matrix, rx, ry);
-          const [aex, aey] = applyPoint(matrix, ex, ey);
-          emit('A', Math.abs(nrx), Math.abs(nry), rot, large, sweep, aex, aey);
+          opsList.push(OP_A);
+          coordsList.push(rx, ry, rot, large, sweep, ex, ey);
           cx = ex;
           cy = ey;
         }
@@ -303,7 +275,7 @@ export function transformPath(d: string, matrix: AffineMatrix): string {
       }
       case 'Z':
       case 'z': {
-        emit('Z');
+        opsList.push(OP_Z);
         cx = startX;
         cy = startY;
         clearControlMemory();
@@ -314,18 +286,146 @@ export function transformPath(d: string, matrix: AffineMatrix): string {
         break;
     }
   }
-  return out.join('');
+
+  const out: CompiledPath = { ops: new Uint8Array(opsList), coords: new Float64Array(coordsList) };
+  if (compiled.size >= MAX_COMPILED) compiled.clear();
+  compiled.set(d, out);
+  return out;
+}
+
+function fmt(n: number): string {
+  // Round to 3 decimals, drop trailing zeros.
+  if (!Number.isFinite(n)) return '0';
+  const r = Math.round(n * 1000) / 1000;
+  if (r === 0) return '0';
+  return r.toString();
+}
+
+// Transform the path. Output uses only absolute commands with a conservative
+// whitespace policy that is round-trippable through any SVG consumer.
+//
+// Smooth-curve shorthands `T`/`t` and `S`/`s` are pre-expanded to explicit
+// `Q`/`C` commands during compilation. pdf-lib 1.17's SVG path parser has a
+// bug in its `T` handler that miscomputes the implicit control point for
+// *chained* T commands, producing ink-splatter artifacts on MathJax font
+// glyphs (which use long T runs). Expanding keeps output portable.
+export function transformPath(d: string, matrix: AffineMatrix): string {
+  if (matrix === IDENTITY) return d;
+  const { ops, coords } = compilePath(d);
+  const a = matrix[0];
+  const b = matrix[1];
+  const c = matrix[2];
+  const dm = matrix[3];
+  const e = matrix[4];
+  const f = matrix[5];
+  const nOps = ops.length;
+  let out = '';
+  let ci = 0;
+
+  if (b === 0 && c === 0) {
+    // Axis-aligned fast path (100% of MathJax <use> transforms: scale + translate).
+    for (let i = 0; i < nOps; i++) {
+      switch (ops[i]) {
+        case OP_M:
+          out += 'M' + fmt(a * coords[ci++]! + e) + ' ' + fmt(dm * coords[ci++]! + f);
+          break;
+        case OP_L:
+          out += 'L' + fmt(a * coords[ci++]! + e) + ' ' + fmt(dm * coords[ci++]! + f);
+          break;
+        case OP_Q:
+          out += 'Q'
+            + fmt(a * coords[ci++]! + e) + ' ' + fmt(dm * coords[ci++]! + f) + ' '
+            + fmt(a * coords[ci++]! + e) + ' ' + fmt(dm * coords[ci++]! + f);
+          break;
+        case OP_C:
+          out += 'C'
+            + fmt(a * coords[ci++]! + e) + ' ' + fmt(dm * coords[ci++]! + f) + ' '
+            + fmt(a * coords[ci++]! + e) + ' ' + fmt(dm * coords[ci++]! + f) + ' '
+            + fmt(a * coords[ci++]! + e) + ' ' + fmt(dm * coords[ci++]! + f);
+          break;
+        case OP_A: {
+          const rx = coords[ci++]!;
+          const ry = coords[ci++]!;
+          const rot = coords[ci++]!;
+          const large = coords[ci++]!;
+          const sweep = coords[ci++]!;
+          const ex = coords[ci++]!;
+          const ey = coords[ci++]!;
+          out += 'A' + fmt(Math.abs(a * rx)) + ' ' + fmt(Math.abs(dm * ry)) + ' '
+            + fmt(rot) + ' ' + fmt(large) + ' ' + fmt(sweep) + ' '
+            + fmt(a * ex + e) + ' ' + fmt(dm * ey + f);
+          break;
+        }
+        case OP_Z:
+          out += 'Z';
+          break;
+      }
+    }
+    return out;
+  }
+
+  for (let i = 0; i < nOps; i++) {
+    switch (ops[i]) {
+      case OP_M: {
+        const x = coords[ci++]!, y = coords[ci++]!;
+        out += 'M' + fmt(a * x + c * y + e) + ' ' + fmt(b * x + dm * y + f);
+        break;
+      }
+      case OP_L: {
+        const x = coords[ci++]!, y = coords[ci++]!;
+        out += 'L' + fmt(a * x + c * y + e) + ' ' + fmt(b * x + dm * y + f);
+        break;
+      }
+      case OP_Q: {
+        const x1 = coords[ci++]!, y1 = coords[ci++]!;
+        const x2 = coords[ci++]!, y2 = coords[ci++]!;
+        out += 'Q'
+          + fmt(a * x1 + c * y1 + e) + ' ' + fmt(b * x1 + dm * y1 + f) + ' '
+          + fmt(a * x2 + c * y2 + e) + ' ' + fmt(b * x2 + dm * y2 + f);
+        break;
+      }
+      case OP_C: {
+        const x1 = coords[ci++]!, y1 = coords[ci++]!;
+        const x2 = coords[ci++]!, y2 = coords[ci++]!;
+        const x3 = coords[ci++]!, y3 = coords[ci++]!;
+        out += 'C'
+          + fmt(a * x1 + c * y1 + e) + ' ' + fmt(b * x1 + dm * y1 + f) + ' '
+          + fmt(a * x2 + c * y2 + e) + ' ' + fmt(b * x2 + dm * y2 + f) + ' '
+          + fmt(a * x3 + c * y3 + e) + ' ' + fmt(b * x3 + dm * y3 + f);
+        break;
+      }
+      case OP_A: {
+        const rx = coords[ci++]!;
+        const ry = coords[ci++]!;
+        const rot = coords[ci++]!;
+        const large = coords[ci++]!;
+        const sweep = coords[ci++]!;
+        const ex = coords[ci++]!;
+        const ey = coords[ci++]!;
+        out += 'A' + fmt(Math.abs(a * rx + c * ry)) + ' ' + fmt(Math.abs(b * rx + dm * ry)) + ' '
+          + fmt(rot) + ' ' + fmt(large) + ' ' + fmt(sweep) + ' '
+          + fmt(a * ex + c * ey + e) + ' ' + fmt(b * ex + dm * ey + f);
+        break;
+      }
+      case OP_Z:
+        out += 'Z';
+        break;
+    }
+  }
+  return out;
 }
 
 // Parse an SVG `transform="..."` attribute value.
 const TRANSFORM_FN_RE = /(matrix|translate|scale|rotate|skewX|skewY)\s*\(([^)]*)\)/g;
+const SPLIT_NUMS_RE = /[\s,]+/;
 
 export function parseSvgTransform(attr: string): AffineMatrix {
   let m: AffineMatrix = IDENTITY;
+  TRANSFORM_FN_RE.lastIndex = 0;
   let match: RegExpExecArray | null;
   while ((match = TRANSFORM_FN_RE.exec(attr)) !== null) {
     const fn = match[1]!;
-    const nums = match[2]!.split(/[\s,]+/).filter(Boolean).map(Number);
+    const nums = match[2]!.split(SPLIT_NUMS_RE).filter(Boolean).map(Number);
     let step: AffineMatrix = IDENTITY;
     switch (fn) {
       case 'matrix':

@@ -122,6 +122,12 @@ const coverage: CoverageEntry[] = [];
  *  (#1635): the slices of a face were merged again for every document
  *  checked, twice, and a Chinese face has a hundred of them. */
 const coverageOf = new Map<string, CodePointRanges | null>();
+let coverageEpoch = 0;
+
+/** Monotonic version bumped whenever registered font coverage changes. */
+export function fontCoverageEpoch(): number {
+  return coverageEpoch;
+}
 
 function weightRange(weight: number | string): [number, number] {
   if (typeof weight === 'number') return [weight, weight];
@@ -156,6 +162,7 @@ export function registerFontCoverage(
   // A feature family (#1237) covers what its base family's files cover.
   coverage.push({ family: baseFontFamily(family).toLowerCase(), weight: weightRange(weight), style: /italic|oblique/i.test(style) ? 'italic' : 'normal', ranges });
   coverageOf.clear();
+  coverageEpoch++;
   return true;
 }
 
@@ -163,6 +170,7 @@ export function registerFontCoverage(
 export function forgetFontCoverage(families?: Iterable<string>): void {
   forgetStrikeout(families);
   coverageOf.clear();
+  coverageEpoch++;
   if (!families) {
     coverage.length = 0;
     return;
@@ -196,11 +204,30 @@ function registeredCoverage(family: string, weight: number, style: 'normal' | 'i
  *  selectors, which go with the letter before them. */
 export const SKIPPED = /^[\p{Z}\p{Cc}\p{Cf}\p{M}\p{Cs}]$/u;
 
-/** {@link SKIPPED} for one character, the ASCII ones answered without the
- *  pattern: every character of a document is asked (#1606). */
+/** BMP ranges verified to contain zero characters matching {@link SKIPPED}
+ *  (`/^[\p{Z}\p{Cc}\p{Cf}\p{M}\p{Cs}]$/u`), bypassing the Unicode regex for
+ *  CJK, Hangul, Kana, Latin Extended, Arabic letters, Greek and Cyrillic. */
+function isFastNonSkippedBmp(c: number): boolean {
+  return (c >= 0x4e00 && c <= 0x9fff)
+    || (c >= 0x00c0 && c <= 0x02ff)
+    || (c >= 0x0620 && c <= 0x064a)
+    || (c >= 0x3400 && c <= 0x4dbf)
+    || (c >= 0xac00 && c <= 0xd7a3)
+    || (c >= 0x3041 && c <= 0x3096)
+    || (c >= 0x30a1 && c <= 0x30fa)
+    || (c >= 0x3001 && c <= 0x3029)
+    || (c >= 0xff01 && c <= 0xff60)
+    || (c >= 0x0370 && c <= 0x0482)
+    || (c >= 0xf900 && c <= 0xfaff);
+}
+
+/** {@link SKIPPED} for one character, the ASCII and common BMP letter ranges
+ *  answered without the regex: every character of a document is asked (#1606). */
 export function skippedChar(ch: string): boolean {
   const code = ch.charCodeAt(0);
-  return code < 0x80 ? code <= 0x20 || code === 0x7f : SKIPPED.test(ch);
+  if (code < 0x80) return code <= 0x20 || code === 0x7f;
+  if (isFastNonSkippedBmp(code)) return false;
+  return SKIPPED.test(ch);
 }
 
 export type Add = (font: string | undefined, text: string | undefined) => void;
@@ -259,6 +286,11 @@ export interface DocumentTexts {
   /** Set by {@link readDocumentTexts}: the reading holds every shorthand
    *  the document sets, so one it does not name sets nothing (#1637). */
   complete?: true;
+  /** Per-font missing characters recorded by {@link glyphFallbacks} under
+   *  default sources, reused by `glyphFallbackPlaces` to avoid re-checking
+   *  every unique character twice. */
+  missingByFont?: Map<string, readonly string[]>;
+  missingEpoch?: number;
 }
 
 const ASCII_CHARS: readonly string[] = Array.from({ length: 128 }, (_, i) => String.fromCharCode(i));
@@ -311,6 +343,8 @@ export function readDocumentTexts(doc: VDTDocument): DocumentTexts {
       bmp[wordIdx] = bmp[wordIdx]! | bit;
       if (c < 0x80) {
         if (c > 0x20 && c !== 0x7f) set.add(ASCII_CHARS[c]!);
+      } else if (isFastNonSkippedBmp(c)) {
+        set.add(String.fromCharCode(c));
       } else if (c < 0xdc00 || c > 0xdfff) {
         const ch = String.fromCharCode(c);
         if (!SKIPPED.test(ch)) set.add(ch);
@@ -502,6 +536,10 @@ export function glyphFallbacks(docs: VDTDocument | readonly VDTDocument[], optio
   interface Found { face: FontFaceRequest; chars: string[]; seen: Set<string>; suppliers: Set<string> }
   const found = new Map<string, Found>();
   const order: string[] = [];
+  const EMPTY_MISSING: readonly string[] = [];
+  const trackReading = !options.hasGlyph && list.length === 1 && options.reading !== undefined;
+  const missingByFont = trackReading ? (options.reading!.missingByFont = new Map<string, readonly string[]>()) : undefined;
+  if (trackReading) options.reading!.missingEpoch = coverageEpoch;
   for (const doc of list) {
     for (const [font, chars] of (list.length === 1 && options.reading ? options.reading : readDocumentTexts(doc)).chars) {
       const face = parseFontString(font);
@@ -512,9 +550,14 @@ export function glyphFallbacks(docs: VDTDocument | readonly VDTDocument[], optio
       // first of them that has the character drew it.
       const rest = fontStringFamilies(font).slice(1).filter((f) => f.toLowerCase() !== face.family.toLowerCase());
       let e = found.get(key);
+      let fontMissing: string[] | undefined;
       for (const ch of chars) {
-        if (e?.seen.has(ch)) continue;
+        if (e?.seen.has(ch)) {
+          if (trackReading) (fontMissing ??= []).push(ch);
+          continue;
+        }
         if (hasGlyph(face.family, face.weight, face.style, ch) !== false) continue;
+        if (trackReading) (fontMissing ??= []).push(ch);
         // Set in the symbol font, as the document asked: nothing to advise.
         if (symbolFontHas(hasGlyph, options.symbolFont, face.weight, face.style, ch)) continue;
         if (!e) {
@@ -525,6 +568,7 @@ export function glyphFallbacks(docs: VDTDocument | readonly VDTDocument[], optio
         e.chars.push(ch);
         e.suppliers.add(rest.find((f) => hasGlyph(f, face.weight, face.style, ch) === true) ?? supplierOf?.(face, ch) ?? '');
       }
+      if (missingByFont) missingByFont.set(font, fontMissing ?? EMPTY_MISSING);
     }
   }
   return order.map((key) => {
