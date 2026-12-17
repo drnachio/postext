@@ -15,7 +15,7 @@ La partie III de *Latarnik* (*Le Gardien du phare*) d'Henryk Sienkiewicz, compl�
 
 ### 1 · Nommez la langue et appliquez la convention polonaise
 
-Le code est [la réponse courte](#la-réponse-courte) ci-dessus. `locale: 'pl'` choisit les motifs polonais fournis depuis postext 1.127, avec deux lettres au moins de chaque côté d'une coupure. `compositionConventionFor('pl')` est la convention que le Sandbox propose sous le nom *composition-pl* : `wordTies: 'avoid'` et `typography: { quotes: 'auto' }`. `applyDesign` l'applique au livre et remet à leur valeur par défaut les règles de composition qu'elle ne nomme pas ; une pénalité à vous se place donc dans le design. Lier deux mots est un coût, pas une interdiction : par défaut, deux lignes de cette justification finissaient encore sur *i*. Voir [Césure et langue](/fr/docs/configuration-language).
+Le code est [la réponse courte](#la-réponse-courte) ci-dessus. `locale: 'pl'` choisit les motifs polonais fournis depuis postext 1.127, avec deux lettres au moins de chaque côté d'une coupure. `compositionConventionFor('pl')` est la convention que le Sandbox propose sous le nom *composition-pl* : `wordTies: 'avoid'` et `typography: { quotes: 'auto' }`. `applyDesign` l'applique au livre et remet à leur valeur par défaut les règles de composition qu'elle ne nomme pas ; une pénalité à vous et `hyphenateAcrossColumns: false` (aucun mot coupé en tourne de page) se placent donc dans le design. Lier deux mots est un coût, pas une interdiction : par défaut, deux lignes de cette justification finissaient encore sur *i*. Voir [Césure et langue](/fr/docs/configuration-language).
 
 ### 2 · Tapez les guillemets droits
 
@@ -50,7 +50,7 @@ L'auteur surmonte les pages paires et le titre les impaires, en capitales espac�
 
 <Excerpt region="front" />
 
-La note est dans la langue de l'édition : `lang=en` sur son conteneur la coupe selon les motifs anglais dans un livre polonais. Ses guillemets sont tapés courbes, car les guillemets suivent la langue du document et non celle du passage.
+La note est dans la langue de l'édition : `lang=en` sur son conteneur la coupe selon les motifs anglais, retire les liaisons polonaises et applique les apostrophes et guillemets anglais dans un livre polonais (voir <RecipeLink slug="quotes-by-passage-language">Les guillemets selon la langue du passage</RecipeLink>). `htmlViewer.overrides` supprime les sauts de page et titres courants imprimés afin que le HTML fluide défile d'un seul tenant.
 
 ## Variantes
 
@@ -61,7 +61,8 @@ La convention tient en deux réglages ; écrits dans le livre, ils se passent d
 ```diff
 -const doc = await buildDocumentWithFonts({ markdown }, applyDesign(config, polish),
 -  kitFonts(FONTS));
-+config.bodyText = { ...bodyText, wordTies: 'avoid', wordTiePenalty: 2000000 };
++config.bodyText = { ...bodyText, wordTies: 'avoid', wordTiePenalty: 2000000,
++  hyphenateAcrossColumns: false };
 +config.typography = { quotes: 'auto' };
 +const doc = await buildDocumentWithFonts({ markdown }, config, kitFonts(FONTS));
 ```
@@ -80,5 +81,5 @@ Le tchèque lie ses mots d'une lettre de la même façon et prend „…“. Ses
 
 ## Erreurs fréquentes
 
-- Les guillemets suivent la `locale` du document. Un passage marqué `lang=en` garde les „…” polonais : tapez ses guillemets courbes, comme le fait la note.
+- Un passage étranger sans balise dans la prose polonaise hérite des guillemets „…” et des liaisons polonaises : marquez-le avec `lang=` (`:::paragraphs{lang=en}` ou `:ltr[…]{lang=en}`) pour lui rendre ses propres règles.
 - Les motifs sont ceux du polonais actuel. Les graphies de 1883 (*karyery*, *pensyi*, *zcicha*) se coupent comme les motifs les lisent : vérifiez-les sur épreuve.

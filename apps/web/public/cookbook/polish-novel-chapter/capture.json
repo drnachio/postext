@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "polish-novel-chapter",
-  "sourceHash": "61fc70cc0767d7bfe6b360b9225943c2848e646f59844c79f9e22c9627fc400e",
+  "sourceHash": "ec800ed4c7c0c85658ad6626980b5ac81dd0318f56e8de239eebf9984afda60a",
   "engine": {
-    "postext": "1.127.0",
-    "postextPdf": "1.127.0",
+    "postext": "1.139.9",
+    "postextPdf": "1.139.9",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-12T15:37:32.034Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-17T08:42:24.050Z",
   "variants": {
     "en": {
-      "hash8": "cbc5cf52",
-      "vdtHash": "8dca90922db0678010454be7d710050ed5eccc5f",
+      "hash8": "bbbf56d6",
+      "vdtHash": "efba3a64f52c0bbd6c882b80952499ff12ff35dc",
       "timings": {
-        "importMs": 17727,
+        "importMs": 877,
         "fontsMs": 28,
-        "buildMs": 73,
-        "totalMs": 21134,
+        "buildMs": 105,
+        "totalMs": 1898,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Poltawski Nowy"
         ],
         "pages": 9,
-        "ownLines": 143
+        "ownLines": 164
       },
       "pages": [
         {
@@ -60,8 +60,8 @@
           "h": 1560,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 47070,
-          "alt": "Opening page 2: A note on the text."
+          "bytes": 47484,
+          "alt": "Opening page 2: A NOTE ON THE TEXT."
         },
         {
           "n": 3,
@@ -82,7 +82,7 @@
           "h": 1560,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 159464,
+          "bytes": 159662,
           "alt": "Page 4."
         },
         {
@@ -93,7 +93,7 @@
           "h": 1560,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 147136,
+          "bytes": 146662,
           "alt": "Page 5."
         },
         {
@@ -138,15 +138,20 @@
         "w": 580,
         "h": 622
       },
+      "pdf": {
+        "file": "polish-novel-chapter.pdf",
+        "bytes": 79154,
+        "pages": 9
+      },
       "sandbox": {
         "file": "polish-novel-chapter.postext",
-        "bytes": 40072,
+        "bytes": 40906,
         "folio": "38bba07e",
         "chapters": [
           {
             "pages": 9,
-            "hash": "6cb6346c6638b674",
-            "lines": "eaa46325bacff511"
+            "hash": "a331ba3943d17167",
+            "lines": "d65654b8d1246ac2"
           }
         ]
       },
@@ -162,6 +167,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.blockquote",
           "bodyText.blockquote.color",
           "bodyText.blockquote.firstLineIndent",
@@ -172,6 +178,7 @@
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
           "bodyText.fontSize",
+          "bodyText.hyphenateAcrossColumns",
           "bodyText.indentAfterHeading",
           "bodyText.italicColor",
           "bodyText.lineHeight",
@@ -221,18 +228,32 @@
           "headingStyles[].breakBefore",
           "headingStyles[].breakBefore.enabled",
           "headingStyles[].breakBefore.parity",
+          "headingStyles[].color",
+          "headingStyles[].fontFamily",
+          "headingStyles[].fontSize",
+          "headingStyles[].fontWeight",
           "headingStyles[].footer",
           "headingStyles[].footer.elements",
           "headingStyles[].header",
           "headingStyles[].header.elements",
           "headingStyles[].id",
+          "headingStyles[].letterSpacing",
           "headingStyles[].marginBottom",
+          "headingStyles[].textTransform",
           "headings",
+          "headings.color",
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].level",
+          "headings.textAlign",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -268,14 +289,15 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "typography"
         ],
-        "configLeaves": 298,
-        "designElements": 15,
+        "configLeaves": 477,
+        "designElements": 24,
         "directives": [
           ":::paragraphs"
         ],
@@ -318,6 +340,7 @@
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
+          "screen-overrides",
           "section-running-heads",
           "smart-quotes",
           "word-ties"
@@ -347,6 +370,16 @@
             "detail": "1 paragraph set a line short with tracking (worst −5‰): p. 5 −5‰ “Skawińskiemu zbrakło głosu. Litery poczęły mu sk…”"
           },
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.60, the committed capture used 159.0.8154.58: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -360,13 +393,13 @@
       }
     },
     "es": {
-      "hash8": "fc265906",
-      "vdtHash": "d754213c09fe982b24c9461a31b36362ccb2484c",
+      "hash8": "36d075af",
+      "vdtHash": "ed90d88712f3ecc4e061c7cad48203fec5e30519",
       "timings": {
-        "importMs": 17726,
-        "fontsMs": 27,
-        "buildMs": 71,
-        "totalMs": 21119,
+        "importMs": 890,
+        "fontsMs": 31,
+        "buildMs": 110,
+        "totalMs": 1900,
         "builds": 1
       },
       "specimen": {
@@ -387,7 +420,7 @@
           "Poltawski Nowy"
         ],
         "pages": 9,
-        "ownLines": 143
+        "ownLines": 164
       },
       "pages": [
         {
@@ -409,8 +442,8 @@
           "h": 1560,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 48478,
-          "alt": "Página de apertura 2: Nota sobre el texto."
+          "bytes": 49228,
+          "alt": "Página de apertura 2: NOTA SOBRE EL TEXTO."
         },
         {
           "n": 3,
@@ -431,7 +464,7 @@
           "h": 1560,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 159464,
+          "bytes": 159662,
           "alt": "Página 4."
         },
         {
@@ -442,7 +475,7 @@
           "h": 1560,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 147136,
+          "bytes": 146662,
           "alt": "Página 5."
         },
         {
@@ -487,15 +520,20 @@
         "w": 580,
         "h": 622
       },
+      "pdf": {
+        "file": "polish-novel-chapter.pdf",
+        "bytes": 79450,
+        "pages": 9
+      },
       "sandbox": {
         "file": "polish-novel-chapter.postext",
-        "bytes": 40078,
+        "bytes": 40908,
         "folio": "38bba07e",
         "chapters": [
           {
             "pages": 9,
-            "hash": "b3eb2ab1099e8cbb",
-            "lines": "c3e7d37c9b3495c6"
+            "hash": "41e930a3bdb2c1a3",
+            "lines": "702094818473c9ef"
           }
         ]
       },
@@ -511,6 +549,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.blockquote",
           "bodyText.blockquote.color",
           "bodyText.blockquote.firstLineIndent",
@@ -521,6 +560,7 @@
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
           "bodyText.fontSize",
+          "bodyText.hyphenateAcrossColumns",
           "bodyText.indentAfterHeading",
           "bodyText.italicColor",
           "bodyText.lineHeight",
@@ -570,18 +610,32 @@
           "headingStyles[].breakBefore",
           "headingStyles[].breakBefore.enabled",
           "headingStyles[].breakBefore.parity",
+          "headingStyles[].color",
+          "headingStyles[].fontFamily",
+          "headingStyles[].fontSize",
+          "headingStyles[].fontWeight",
           "headingStyles[].footer",
           "headingStyles[].footer.elements",
           "headingStyles[].header",
           "headingStyles[].header.elements",
           "headingStyles[].id",
+          "headingStyles[].letterSpacing",
           "headingStyles[].marginBottom",
+          "headingStyles[].textTransform",
           "headings",
+          "headings.color",
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].level",
+          "headings.textAlign",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -617,14 +671,15 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "typography"
         ],
-        "configLeaves": 298,
-        "designElements": 15,
+        "configLeaves": 477,
+        "designElements": 24,
         "directives": [
           ":::paragraphs"
         ],
@@ -667,6 +722,7 @@
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
+          "screen-overrides",
           "section-running-heads",
           "smart-quotes",
           "word-ties"
@@ -694,6 +750,16 @@
             "check": "C35",
             "severity": "info",
             "detail": "1 paragraph set a line short with tracking (worst −5‰): p. 5 −5‰ “Skawińskiemu zbrakło głosu. Litery poczęły mu sk…”"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.60, the committed capture used 159.0.8154.58: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

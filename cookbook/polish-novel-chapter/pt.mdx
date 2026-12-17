@@ -15,7 +15,7 @@ A parte III de *Latarnik* (*O faroleiro*), de Henryk Sienkiewicz, completa, numa
 
 ### 1 · Nomeie o idioma e aplique a convenção polonesa
 
-O código é [a resposta curta](#a-resposta-curta) acima. `locale: 'pl'` escolhe os padrões poloneses incluídos desde o postext 1.127, com pelo menos duas letras de cada lado da divisão. `compositionConventionFor('pl')` é a convenção que o Sandbox oferece como *composition-pl*: `wordTies: 'avoid'` e `typography: { quotes: 'auto' }`. `applyDesign` a aplica ao livro e devolve ao padrão as regras de composição que ela não nomeia, por isso uma penalidade sua vai no design. Unir palavras é um custo, não uma proibição: com o padrão, duas linhas desta medida ainda terminavam em *i*. Veja [Hifenização e idioma](/pt/docs/configuration-language).
+O código é [a resposta curta](#a-resposta-curta) acima. `locale: 'pl'` escolhe os padrões poloneses incluídos desde o postext 1.127, com pelo menos duas letras de cada lado da divisão. `compositionConventionFor('pl')` é a convenção que o Sandbox oferece como *composition-pl*: `wordTies: 'avoid'` e `typography: { quotes: 'auto' }`. `applyDesign` a aplica ao livro e devolve ao padrão as regras de composição que ela não nomeia, por isso uma penalidade sua e `hyphenateAcrossColumns: false` (nenhuma palavra partida ao virar de página) vão no design. Unir palavras é um custo, não uma proibição: com o padrão, duas linhas desta medida ainda terminavam em *i*. Veja [Hifenização e idioma](/pt/docs/configuration-language).
 
 ### 2 · Digite as aspas retas
 
@@ -50,7 +50,7 @@ O autor fica sobre as páginas pares e o título sobre as ímpares, em versais e
 
 <Excerpt region="front" />
 
-A nota está no idioma da edição: `lang=en` no contêiner a divide pelos padrões ingleses dentro de um livro polonês. Suas aspas são digitadas já curvas, porque as aspas seguem o idioma do documento e não o do trecho.
+A nota está no idioma da edição: `lang=en` no contêiner a divide pelos padrões ingleses, suspende as uniões polonesas e aplica apóstrofos e aspas ingleses dentro de um livro polonês (veja <RecipeLink slug="quotes-by-passage-language">Aspas conforme o idioma do trecho</RecipeLink>). `htmlViewer.overrides` remove quebras de página e cabeçalhos impressos para que o HTML fluido corra contínuo.
 
 ## Variações
 
@@ -61,7 +61,8 @@ A convenção são dois ajustes; escritos no livro, dispensam `applyDesign`:
 ```diff
 -const doc = await buildDocumentWithFonts({ markdown }, applyDesign(config, polish),
 -  kitFonts(FONTS));
-+config.bodyText = { ...bodyText, wordTies: 'avoid', wordTiePenalty: 2000000 };
++config.bodyText = { ...bodyText, wordTies: 'avoid', wordTiePenalty: 2000000,
++  hyphenateAcrossColumns: false };
 +config.typography = { quotes: 'auto' };
 +const doc = await buildDocumentWithFonts({ markdown }, config, kitFonts(FONTS));
 ```
@@ -80,5 +81,5 @@ O tcheco une suas palavras de uma letra do mesmo jeito e usa „…“. Seus pad
 
 ## Erros comuns
 
-- As aspas seguem o `locale` do documento. Um trecho marcado `lang=en` mantém as „…” polonesas: digite as aspas dele já curvas, como faz a nota.
+- Uma frase em outro idioma sem marcação na prosa polonesa herda as aspas „…” e as uniões polonesas: marque-a com `lang=` (`:::paragraphs{lang=en}` ou `:ltr[…]{lang=en}`) para que siga suas próprias regras.
 - Os padrões são os do polonês atual. As grafias de 1883 (*karyery*, *pensyi*, *zcicha*) se dividem como os padrões as leem: confira-as na prova.

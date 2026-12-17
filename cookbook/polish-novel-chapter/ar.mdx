@@ -15,7 +15,7 @@ aliases: ["البولندية", "polski", "سينكيفيتش", "Latarnik", "ح�
 
 ### 1 · سمِّ اللغة وطبّق الاتفاقية البولندية
 
-الشيفرة هي [الإجابة المختصرة](#الإجابة-المختصرة) أعلاه. يختار `locale: 'pl'` الأنماط البولندية المضمّنة منذ postext 1.127، بحرفين على الأقل في كل جانب من القطع. و`compositionConventionFor('pl')` هي الاتفاقية التي يعرضها Sandbox باسم *composition-pl*: ‏`wordTies: 'avoid'` و`typography: { quotes: 'auto' }`. يضعها `applyDesign` على الكتاب ويعيد قواعد التنضيد التي لا تسمّيها إلى قيمها الافتراضية، لذا تُكتب العقوبة الخاصة في التصميم. الربط كلفة لا منع: بالقيمة الافتراضية ظل سطران بهذا العرض ينتهيان بـ*i*. انظر [التقسيم واللغة](/ar/docs/configuration-language).
+الشيفرة هي [الإجابة المختصرة](#الإجابة-المختصرة) أعلاه. يختار `locale: 'pl'` الأنماط البولندية المضمّنة منذ postext 1.127، بحرفين على الأقل في كل جانب من القطع. و`compositionConventionFor('pl')` هي الاتفاقية التي يعرضها Sandbox باسم *composition-pl*: ‏`wordTies: 'avoid'` و`typography: { quotes: 'auto' }`. يضعها `applyDesign` على الكتاب ويعيد قواعد التنضيد التي لا تسمّيها إلى قيمها الافتراضية، لذا تُكتب العقوبة الخاصة و`hyphenateAcrossColumns: false` (منع تقسيم الكلمة عبر قلب الصفحة) في التصميم. الربط كلفة لا منع: بالقيمة الافتراضية ظل سطران بهذا العرض ينتهيان بـ*i*. انظر [التقسيم واللغة](/ar/docs/configuration-language).
 
 ### 2 · اكتب علامات التنصيص مستقيمة
 
@@ -50,7 +50,7 @@ A wówczas "Ta, co jasnej broni Częstochowy" zabrała jego duszę…
 
 <Excerpt region="front" />
 
-الملاحظة بلغة الطبعة: يقسّمها `lang=en` على حاويتها بالأنماط الإنجليزية داخل كتاب بولندي. وتُكتب علامات التنصيص فيها منحنية من البداية، لأن العلامات تتبع لغة المستند لا لغة المقطع.
+الملاحظة بلغة الطبعة: يقسّمها `lang=en` على حاويتها بالأنماط الإنجليزية، ويلغي الروابط البولندية، ويطبّق الفواصل العليا وعلامات التنصيص الإنجليزية داخل كتاب بولندي (انظر <RecipeLink slug="quotes-by-passage-language">علامات التنصيص بحسب لغة المقطع</RecipeLink>). ويزيل `htmlViewer.overrides` فواصل الصفحات والترويسات المطبوعة حتى ينساب HTML المرن بلا انقطاع.
 
 ## تنويعات
 
@@ -61,7 +61,8 @@ A wówczas "Ta, co jasnej broni Częstochowy" zabrała jego duszę…
 ```diff
 -const doc = await buildDocumentWithFonts({ markdown }, applyDesign(config, polish),
 -  kitFonts(FONTS));
-+config.bodyText = { ...bodyText, wordTies: 'avoid', wordTiePenalty: 2000000 };
++config.bodyText = { ...bodyText, wordTies: 'avoid', wordTiePenalty: 2000000,
++  hyphenateAcrossColumns: false };
 +config.typography = { quotes: 'auto' };
 +const doc = await buildDocumentWithFonts({ markdown }, config, kitFonts(FONTS));
 ```
@@ -80,5 +81,5 @@ A wówczas "Ta, co jasnej broni Częstochowy" zabrała jego duszę…
 
 ## أخطاء شائعة
 
-- تتبع علامات التنصيص `locale` المستند. والمقطع الموسوم `lang=en` يحتفظ بـ„…” البولندية: اكتب علاماته منحنية كما في الملاحظة.
+- ترث العبارة الأجنبية غير الموسومة داخل النص البولندي علامات „…” والروابط البولندية: سمها بـ`lang=` (`:::paragraphs{lang=en}` أو `:ltr[…]{lang=en}`) لتتبع قواعدها الخاصة.
 - الأنماط أنماط البولندية الحديثة. وتُقسَّم كتابات 1883 (*karyery* و*pensyi* و*zcicha*) كما تقرؤها الأنماط: راجعها في التجربة.

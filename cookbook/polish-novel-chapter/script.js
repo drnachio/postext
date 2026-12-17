@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 241 · A Polish novella set by Polish rules ══════════════════
 // https://postext.dev/en/cookbook/polish-novel-chapter
 // Code: MIT · Text: H. Sienkiewicz, Latarnik, III, Pisma t. V, 1883 (PD, pl.wikisource)
-// Fonts: Poltawski Nowy, Brygada 1918 (SIL OFL 1.1) · Needs postext ≥ 1.127.0
+// Fonts: Poltawski Nowy, Brygada 1918 (SIL OFL 1.1) · Needs postext ≥ 1.139.9
 import {
   buildDocumentWithFonts, renderPageToCanvas, applyDesign, compositionConventionDesign,
   compositionConventionFor,
@@ -57,15 +57,17 @@ const bodyText = { // config.bodyText
   boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
   firstLineIndent: em(1.5), indentAfterHeading: false,
   // Ties tighten a narrow line: spaces from 0.8 to 1.7 of the face's own, then tracking.
-  minWordSpacing: 0.8, maxWordSpacing: 1.7, maxJustifyTracking: 14,
+  minWordSpacing: 0.8, maxWordSpacing: 1.7, maxJustifyTracking: 14, avoidRunts: true,
   // The lines Skawiński reads, upright and indented, as Polish books quote verse.
   blockquote: { color: col('ink'), italic: false, indent: em(1), firstLineIndent: pt(0) },
 };
 const polish = compositionConventionDesign(compositionConventionFor(LOCALE));
 // polish.config: { bodyText: { wordTies: 'avoid' }, typography: { quotes: 'auto' } }
 // A tie the breaker may give up costs 50,000 demerits, a one-letter word half that: in an
-// 85 mm line two i's still ended lines. Forty times as much keeps every one of them off.
+// 85 mm line two i's still ended lines. Forty times as much keeps every one of them off,
+// and hyphenateAcrossColumns keeps a word from splitting across a page turn.
 polish.config.bodyText.wordTiePenalty = 2000000;
+polish.config.bodyText.hyphenateAcrossColumns = false;
 // #endregion
 
 // #region heads: the author over the versos, the title over the rectos, folios outside
@@ -86,8 +88,10 @@ const footer = { elements: [drop('odd', SHIFT), drop('even', -SHIFT)] };
 // #endregion
 
 // #region opener: the part's numeral, sunk eight lines, under the title of the story
-// ## III: the heading's text is the numeral; {title} comes from the front matter.
-const part = { id: 'part', breakBefore: { enabled: true, parity: 'odd' }, marginBottom: pt(0),
+// # III {style="part"}: the heading's text is the numeral; {title} comes from the front matter.
+const part = { id: 'part', breakBefore: { enabled: true, parity: 'odd' },
+  fontFamily: DISPLAY, fontSize: pt(24), fontWeight: 500, color: col('red'),
+  marginBottom: pt(0),
   advancedDesign: { enabled: true, minHeight: pt(9 * LEAD), slot: { elements: [
     text('book', '{title}', DISPLAY, 8, at('container', 'top', 0, 2 * LINE), caps(8, 2.2)),
     text('numeral', '{titleText}', DISPLAY, 28, at('container', 'top', 0, 3.4 * LINE),
@@ -113,18 +117,33 @@ const headingStyles = [
     { kind: 'rule', id: 'rule', direction: 'horizontal', thickness: pt(0.5), color: col('red'),
       placement: { ...at('container', 'top', 0, 14.6 * LINE), size: { width: mm(14) } } },
     text('year', '{attr.year}', DISPLAY, 9, at('container', 'top', 0, 26 * LINE), caps(9, 2)),
-  ]),
+  ], { fontFamily: DISPLAY, fontSize: pt(28), fontWeight: 600, color: col('red') }),
   front('note-page', [text('label', '{titleText}', DISPLAY, 7.5,
     at('container', 'top', 0, 14 * LINE), caps(7.5, 1.6, 'red'))],
-  { minHeight: pt(16 * LEAD) }),
+  { minHeight: pt(16 * LEAD), ...caps(9, 1.6, 'red') }),
   part,
 ];
 // #endregion
 
+// Screen edition (htmlViewer.overrides): continuous flow, compact openers, no print heads/folios.
+const sTop = (y, size) => ({ ...at('container', 'top', 0, y), ...(size && { size }) });
+const sFit = (s, h, pos, mb = 6, mt = 0) => ({ ...s, breakBefore: { enabled: false },
+  marginBottom: mm(mb), ...(mt && { marginTop: mm(mt) }), advancedDesign: { enabled: true,
+    minHeight: mm(h), slot: { elements: s.advancedDesign.slot.elements.map((e, j) => ({ ...e,
+      placement: pos[j] })) } } });
+const screen = { header: { elements: [] }, footer: { elements: [] },
+  headings: { levels: [{ level: 1, breakBefore: { enabled: false } }] },
+  headingStyles: [
+    sFit(headingStyles[0], 50, [sTop(2), sTop(11, { width: 'fill' }), sTop(27),
+      sTop(36, { width: mm(14) }), sTop(41)], 6),
+    sFit(headingStyles[1], 6, [sTop(0)], 2, 2),
+    sFit(part, 25, [sTop(0), sTop(6), sTop(20, { width: mm(12) })], 6, 10),
+  ] };
+
 const paragraphStyles = [
-  // The note is in the edition's language: `lang` on its container picks the patterns.
+  // The note is in the edition's language: `lang` on its container picks patterns, quotes and ties.
   { id: 'note', fontSize: pt(8.8), lineHeight: pt(12), color: col('muted'),
-    italicColor: col('muted'), firstLineIndent: em(1.5) },
+    italicColor: col('muted'), firstLineIndent: pt(0) },
   { id: 'colophon', fontSize: pt(7.2), lineHeight: pt(10), color: col('muted'),
     italicColor: col('muted'), textAlign: 'center', firstLineIndent: pt(0),
     marginTop: pt(LEAD), hyphenation: { enabled: false } },
@@ -134,8 +153,11 @@ const config = {
   locale: LOCALE, // written out, never LANG: the story is Polish in every edition
   colorPalette, page, bodyText, paragraphStyles, headingStyles, header, footer,
   layout: { layoutType: 'single' }, // the default is two columns
-  headings: { fontFamily: DISPLAY, fontWeight: 500,
-    levels: [{ level: 1, breakBefore: { enabled: true, parity: 'any' } }] },
+  htmlViewer: { overrides: screen },
+  headings: { // print designs paint every title; reflowable EPUB uses these traits
+    fontFamily: DISPLAY, fontWeight: 500, color: col('red'), textAlign: 'center',
+    levels: [{ level: 1, breakBefore: { enabled: true, parity: 'any' } }],
+  },
 };
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────

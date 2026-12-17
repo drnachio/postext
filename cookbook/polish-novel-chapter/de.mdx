@@ -15,7 +15,7 @@ Teil III von Henryk Sienkiewicz' *Latarnik* (*Der Leuchtturmwärter*), vollstän
 
 ### 1 · Die Sprache nennen und die polnische Konvention anwenden
 
-Der Code ist [die kurze Antwort](#die-kurze-antwort) oben. `locale: 'pl'` wählt die polnischen Muster, die seit postext 1.127 mitkommen, mit mindestens zwei Buchstaben auf jeder Seite einer Trennung. `compositionConventionFor('pl')` ist die Konvention, die die Sandbox als *composition-pl* anbietet: `wordTies: 'avoid'` und `typography: { quotes: 'auto' }`. `applyDesign` legt sie auf das Buch und setzt die Satzregeln, die sie nicht nennt, auf ihre Vorgaben zurück; eine eigene Strafe gehört deshalb ins Design. Eine Bindung kostet, sie verbietet nicht: mit der Vorgabe endeten zwei Zeilen dieser Satzbreite noch auf *i*. Siehe [Silbentrennung und Sprache](/de/docs/configuration-language).
+Der Code ist [die kurze Antwort](#die-kurze-antwort) oben. `locale: 'pl'` wählt die polnischen Muster, die seit postext 1.127 mitkommen, mit mindestens zwei Buchstaben auf jeder Seite einer Trennung. `compositionConventionFor('pl')` ist die Konvention, die die Sandbox als *composition-pl* anbietet: `wordTies: 'avoid'` und `typography: { quotes: 'auto' }`. `applyDesign` legt sie auf das Buch und setzt die Satzregeln, die sie nicht nennt, auf ihre Vorgaben zurück; eine eigene Strafe und `hyphenateAcrossColumns: false` (kein getrenntes Wort über den Seitenumbruch) gehören deshalb ins Design. Eine Bindung kostet, sie verbietet nicht: mit der Vorgabe endeten zwei Zeilen dieser Satzbreite noch auf *i*. Siehe [Silbentrennung und Sprache](/de/docs/configuration-language).
 
 ### 2 · Die Anführungszeichen gerade tippen
 
@@ -50,7 +50,7 @@ Der Autor steht über den linken Seiten, der Titel über den rechten, in gesperr
 
 <Excerpt region="front" />
 
-Die Anmerkung steht in der Sprache der Ausgabe: `lang=en` an ihrem Container trennt sie nach englischen Mustern in einem polnischen Buch. Ihre Anführungszeichen sind typografisch getippt, denn die Zeichen folgen der Sprache des Dokuments, nicht der des Abschnitts.
+Die Anmerkung steht in der Sprache der Ausgabe: `lang=en` an ihrem Container trennt sie nach englischen Mustern, hebt die polnischen Wortbindungen auf und setzt englische Apostrophe und Anführungszeichen mitten im polnischen Buch (siehe <RecipeLink slug="quotes-by-passage-language">Anführungszeichen nach der Sprache des Abschnitts</RecipeLink>). `htmlViewer.overrides` entfernt Druck-Seitenumbrüche und Kolumnentitel, sodass fließendes HTML durchlaufend lesbar bleibt.
 
 ## Varianten
 
@@ -61,7 +61,8 @@ Die Konvention besteht aus zwei Einstellungen; im Buch selbst geschrieben, brauc
 ```diff
 -const doc = await buildDocumentWithFonts({ markdown }, applyDesign(config, polish),
 -  kitFonts(FONTS));
-+config.bodyText = { ...bodyText, wordTies: 'avoid', wordTiePenalty: 2000000 };
++config.bodyText = { ...bodyText, wordTies: 'avoid', wordTiePenalty: 2000000,
++  hyphenateAcrossColumns: false };
 +config.typography = { quotes: 'auto' };
 +const doc = await buildDocumentWithFonts({ markdown }, config, kitFonts(FONTS));
 ```
@@ -80,5 +81,5 @@ Tschechisch bindet seine Einbuchstabenwörter genauso und nimmt „…“. Seine
 
 ## Häufige Fehler
 
-- Die Anführungszeichen folgen dem `locale` des Dokuments. Ein Abschnitt mit `lang=en` behält die polnischen „…”: seine Zeichen typografisch tippen, wie die Anmerkung es tut.
+- Ein fremdsprachiger Einschub ohne Sprachangabe im polnischen Text erbt die polnischen „…” und Wortbindungen: mit `lang=` (`:::paragraphs{lang=en}` oder `:ltr[…]{lang=en}`) auszeichnen, damit seine eigenen Regeln gelten.
 - Die Muster sind die des heutigen Polnisch. Die Schreibungen von 1883 (*karyery*, *pensyi*, *zcicha*) werden getrennt, wie die Muster sie lesen: in der Korrektur prüfen.
