@@ -12,14 +12,13 @@ const readFileSync = readFile as (path: URL) => Uint8Array;
 const fontFile = (name: string) => new Uint8Array(readFileSync(new URL(`../../../../postext-cli/fonts/${name}`, import.meta.url)));
 const REGULAR = fontFile('EBGaramond-400.ttf');
 const ITALIC = fontFile('EBGaramond-400i.ttf');
-const WASM = new Uint8Array(readFileSync(new URL('../../../node_modules/harfbuzzjs/dist/harfbuzz.wasm', import.meta.url)));
 
 const unmeasured: string[] = [];
 let canvas: string;
 
 beforeAll(async () => {
   expect((globalThis as { OffscreenCanvas?: unknown }).OffscreenCanvas).toBeUndefined();
-  canvas = await measureWithFontFiles({ harfbuzzWasm: WASM.slice().buffer, onUnmeasuredFont: (font) => unmeasured.push(font) });
+  canvas = await measureWithFontFiles({ onUnmeasuredFont: (font) => unmeasured.push(font) });
   noteMeasuredFace('EB Garamond', 400, 'normal', REGULAR);
   noteMeasuredFace('EB Garamond', 400, 'italic', ITALIC);
 }, 30_000);
@@ -32,7 +31,7 @@ describe('measureWithFontFiles in a host with no canvas', () => {
   });
 
   it('measures from the font file, kerning included', () => {
-    const hb: HarfBuzz = instantiateHarfBuzzSync(WASM.slice());
+    const hb: HarfBuzz = instantiateHarfBuzzSync();
     const font = hb.openFont(REGULAR, {});
     const direct = hb.measure(font, 'AVATAR Wayfarer').advance * 24 / font.upem;
     const ctx = context();

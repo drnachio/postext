@@ -51,7 +51,7 @@ describe('postext bits', () => {
     const dir = mkdtempSync(join(tmpdir(), 'postext-bits-'));
     const r = run(['build', ...BOOK, '--bits', 'book.zip', '--bits-package', 'zip', '--bits-version', '2.1', '--json'], dir);
     expect(r.code).toBe(0);
-    const { unzipSync } = await import(Bun.resolveSync('fflate', POSTEXT)) as { unzipSync: (b: Uint8Array) => Record<string, Uint8Array> };
+    const { unzipSync } = await import(Bun.resolveSync('fflate', resolve(POSTEXT, '..', 'postext-epub'))) as { unzipSync: (b: Uint8Array) => Record<string, Uint8Array> };
     const files = unzipSync(new Uint8Array(readFileSync(join(dir, 'book.zip'))));
     expect(Object.keys(files).sort()).toEqual(['book.xml', 'fig-sensors.svg']);
     expect(new TextDecoder().decode(files['book.xml']!)).toContain('BITS Book Interchange DTD v2.1');

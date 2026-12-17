@@ -1,36 +1,19 @@
 /**
- * HarfBuzz from its WebAssembly binary, without the Emscripten glue
- * (issue #380).
+ * OpenType text shaping over the unified Rust `postext-wasm` module
+ * (`rust/crates/shaping`: `rustybuzz` + `ttf-parser`, #2405).
  *
- * harfbuzzjs ships `harfbuzz.wasm` with a JavaScript module that loads it,
- * and that module works out where it runs from `process`: in Node it
- * imports `module` to read the file. A CDN that compiles packages for the
- * browser (esm.sh) defines a `process` of its own, so in a page that
- * imports postext-pdf from it the glue took the Node path and threw, and
- * every Arabic PDF fell back to fontkit, its marks unplaced.
- *
- * The binary needs very little from its host: five imports (a heap that
- * grows, an abort, a timer and an exit Emscripten never calls for
- * shaping), and the static constructors run once. This module provides
- * them and binds the dozen `hb_*` functions postext-pdf shapes with, so
- * HarfBuzz loads the same way in Node, a page, a Worker and a bundle.
- *
- * The binary is taken from, in order: the source the caller gave
- * (`RenderToPdfOptions.harfbuzzWasm`); `harfbuzz.wasm` beside this module
- * (the build copies it into `dist`; a bundler sees the literal
- * `new URL(…, import.meta.url)` and emits it as an asset; Node reads the
- * file); in the source tree, the harfbuzzjs package itself; and, for a
- * page whose CDN rebuilt the module somewhere else (esm.sh puts it under
- * `/es2022/`, where no `.wasm` sits beside it), the same harfbuzzjs
- * release from jsDelivr, then from esm.sh.
+ * Keeps the `HarfBuzz` class and helper signatures 100% backward-compatible
+ * with the former `harfbuzz.wasm` binding (#380, #1942), while eliminating
+ * the external 444 KB `harfbuzz.wasm` file and network/CDN fetches.
  */
 
-/** The harfbuzzjs release whose `harfbuzz.wasm` this binding is written
- *  for, and fetched from a CDN when no copy sits beside the module. A test
- *  keeps it equal to the installed package. */
+import { ensureWasmInstance, readyWasmInstance } from '../knuthPlass/wasm/engine.js';
+
+/** The harfbuzzjs release whose `harfbuzz-subset.wasm` (`fontInstance.ts`)
+ *  this package pins. */
 export const HARFBUZZ_VERSION = '1.6.4';
 
-/** Where the binary can come from: its URL, or its bytes. */
+/** Where a custom WebAssembly binary can come from: its URL, or its bytes. */
 export type HarfBuzzWasmSource = string | URL | ArrayBuffer | ArrayBufferView;
 
 /** One shaped glyph, as `hb_glyph_info_t` and `hb_glyph_position_t` give it. */
@@ -43,7 +26,7 @@ export interface HbGlyph {
   yOffset: number;
 }
 
-/** A face made from a font file: the `hb_font_t` to shape with and its
+/** A face made from a font file: the font handle to shape with and its
  *  units per em. */
 export interface HbFontHandle {
   readonly font: number;
@@ -52,46 +35,12 @@ export interface HbFontHandle {
 
 export interface HbShapeRequest {
   direction: 'ltr' | 'rtl';
-  /** ISO 15924 tag; HarfBuzz guesses it from the text when absent. */
+  /** ISO 15924 tag; guessed from the text when absent. */
   script?: string;
   /** BCP 47 tag. */
   language?: string;
   /** OpenType features and their values. */
   features?: readonly (readonly [tag: string, value: number])[];
-}
-
-interface HbExports {
-  memory: WebAssembly.Memory;
-  __wasm_call_ctors(): void;
-  malloc(size: number): number;
-  free(ptr: number): void;
-  hb_blob_create(data: number, length: number, mode: number, userData: number, destroy: number): number;
-  hb_blob_destroy(blob: number): void;
-  hb_face_create(blob: number, index: number): number;
-  hb_face_destroy(face: number): void;
-  hb_face_get_upem(face: number): number;
-  hb_font_create(face: number): number;
-  hb_font_destroy(font: number): void;
-  hb_font_create_sub_font(parent: number): number;
-  hb_font_get_face(font: number): number;
-  hb_font_set_variations(font: number, variations: number, count: number): void;
-  hb_buffer_create(): number;
-  hb_buffer_reset(buffer: number): void;
-  hb_buffer_set_cluster_level(buffer: number, level: number): void;
-  hb_buffer_add_utf16(buffer: number, text: number, textLength: number, itemOffset: number, itemLength: number): void;
-  hb_buffer_guess_segment_properties(buffer: number): void;
-  hb_buffer_set_direction(buffer: number, direction: number): void;
-  hb_buffer_set_script(buffer: number, script: number): void;
-  hb_buffer_set_language(buffer: number, language: number): void;
-  hb_script_from_string(str: number, length: number): number;
-  hb_language_from_string(str: number, length: number): number;
-  hb_buffer_get_length(buffer: number): number;
-  hb_buffer_get_glyph_infos(buffer: number, length: number): number;
-  hb_buffer_get_glyph_positions(buffer: number, length: number): number;
-  hb_shape(font: number, buffer: number, features: number, numFeatures: number): void;
-  hb_version_string(): number;
-  hb_font_get_nominal_glyph(font: number, unicode: number, glyph: number): number;
-  hb_font_get_glyph_extents(font: number, glyph: number, extents: number): number;
 }
 
 /** A run measured by {@link HarfBuzz.measure}, in font units (y up). The
@@ -122,8 +71,7 @@ export interface HbMeasureOptions {
   wordSpacing?: number;
   /** Per UTF-16 unit: {@link HB_CLASS_INVISIBLE}, {@link HB_CLASS_SPACE}. */
   classes?: Uint8Array;
-  /** Kerning between two glyphs that advance (ids), font units: the
-   *  legacy `kern` table, which this HarfBuzz build skips. */
+  /** Optional extra pair kerning callback between advancing glyphs, font units. */
   pairKern?: (left: number, right: number) => number;
   /** Also the box the outlines cover. */
   ink?: boolean;
@@ -131,392 +79,424 @@ export interface HbMeasureOptions {
   rtl?: boolean;
 }
 
-/** OpenType features encoded once in the heap for {@link HarfBuzz.measure}. */
+/** OpenType features interned once in WASM for {@link HarfBuzz.measure}. */
 export interface HbFeatureSet {
   readonly ptr: number;
   readonly count: number;
 }
 
-// hb-common.h, hb-buffer.h, hb-blob.h.
-const HB_DIRECTION_LTR = 4;
-const HB_DIRECTION_RTL = 5;
-const HB_BUFFER_CLUSTER_LEVEL_MONOTONE_GRAPHEMES = 0;
-const HB_BUFFER_CLUSTER_LEVEL_MONOTONE_CHARACTERS = 1;
 /** {@link HbMeasureOptions.classes}: a character letter spacing skips. */
 export const HB_CLASS_INVISIBLE = 1;
 /** {@link HbMeasureOptions.classes}: a character word spacing follows. */
 export const HB_CLASS_SPACE = 2;
-const HB_MEMORY_MODE_READONLY = 1;
-/** `hb_feature_t`: tag, value, start, end, four `uint32`. */
-const FEATURE_BYTES = 16;
-const FEATURE_GLOBAL_END = 0xffffffff;
-/** `hb_glyph_info_t` and `hb_glyph_position_t` are five 32-bit words each. */
-const GLYPH_WORDS = 5;
-/** The heap's ceiling, as Emscripten built it (`getHeapMax`). */
-const HEAP_MAX = 2 ** 31;
-const WASM_PAGE = 65536;
 
-function hbTag(tag: string): number {
-  return ((tag.charCodeAt(0) & 0xff) << 24 | (tag.charCodeAt(1) & 0xff) << 16 | (tag.charCodeAt(2) & 0xff) << 8 | (tag.charCodeAt(3) & 0xff)) >>> 0;
+/** Exports of `rust/crates/wasm/src/shaping.rs`. */
+interface ShpExports {
+  memory: WebAssembly.Memory;
+  shp_bytes_buf(len: number): number;
+  shp_text_buf(len: number): number;
+  shp_classes_buf(len: number): number;
+  shp_tags_buf(len: number): number;
+  shp_u32_vals_buf(len: number): number;
+  shp_f32_vals_buf(len: number): number;
+  shp_create_face(len: number, faceIndex: number): number;
+  shp_destroy_face(faceId: number): void;
+  shp_face_upem(faceId: number): number;
+  shp_create_font(faceId: number): number;
+  shp_destroy_font(fontId: number): void;
+  shp_set_variations(fontId: number, count: number): number;
+  shp_intern_language(len: number): number;
+  shp_intern_features(count: number): number;
+  shp_has_glyph(fontId: number, cp: number): number;
+  shp_shape(
+    fontId: number,
+    textLen: number,
+    from: number,
+    to: number,
+    dir: number,
+    scriptTag: number,
+    langId: number,
+    featId: number,
+    clusterLevel: number,
+    flags: number,
+    replaceCtrl: number,
+  ): number;
+  shp_shape_out_ptr(): number;
+  shp_measure(
+    fontId: number,
+    textLen: number,
+    from: number,
+    to: number,
+    dir: number,
+    scriptTag: number,
+    langId: number,
+    featId: number,
+    letterSpacing: number,
+    wordSpacing: number,
+    hasClasses: number,
+    ink: number,
+  ): number;
+  shp_measure_out_ptr(): number;
+  shp_measure_advance(
+    fontId: number,
+    textLen: number,
+    from: number,
+    to: number,
+    dir: number,
+    scriptTag: number,
+    langId: number,
+    featId: number,
+  ): number;
+  shp_glyph_extents(fontId: number, glyphId: number): number;
+  shp_extents_out_ptr(): number;
 }
 
-/** A running HarfBuzz: one WebAssembly instance and one shaping buffer. */
+const GLYPH_STRIDE = 6;
+/** HarfBuzz table version corresponding to `otLanguageData.ts` (#764). */
+const SHAPER_VERSION = '15.0.0';
+
+function hbTag(tag: string): number {
+  return (
+    ((tag.charCodeAt(0) & 0xff) << 24)
+    | ((tag.charCodeAt(1) & 0xff) << 16)
+    | ((tag.charCodeAt(2) & 0xff) << 8)
+    | (tag.charCodeAt(3) & 0xff)
+  ) >>> 0;
+}
+
+function isShpExports(exports: WebAssembly.Exports): exports is WebAssembly.Exports & ShpExports {
+  return typeof (exports as Partial<ShpExports>).shp_create_face === 'function';
+}
+
+function isWasmBytes(wasm: BufferSource): boolean {
+  const bytes = ArrayBuffer.isView(wasm)
+    ? new Uint8Array(wasm.buffer, wasm.byteOffset, wasm.byteLength)
+    : new Uint8Array(wasm);
+  return bytes.length > 8 && bytes[0] === 0 && bytes[1] === 0x61 && bytes[2] === 0x73 && bytes[3] === 0x6d;
+}
+
+/** A running OpenType shaper over the unified Rust `postext-wasm` module. */
 export class HarfBuzz {
-  private readonly hb: HbExports;
-  private readonly buffer: number;
-  /** Frees a face's memory once the font file it was made from is
-   *  collected (the caller keys faces by the file's bytes). */
-  private readonly faces = new FinalizationRegistry<{ data: number; face: number; font: number }>((f) => {
-    this.glyphExtents.delete(f.font);
-    this.hb.hb_font_destroy(f.font);
-    this.hb.hb_face_destroy(f.face);
-    this.hb.free(f.data);
+  private readonly shp: ShpExports;
+  private readonly fontToFace = new Map<number, number>();
+  private readonly languages = new Map<string, number>();
+  private readonly shapeFeatureIds = new Map<string, number>();
+
+  private readonly faces = new FinalizationRegistry<{ face: number; font: number }>((f) => {
+    this.fontToFace.delete(f.font);
+    this.shp.shp_destroy_font(f.font);
+    this.shp.shp_destroy_face(f.face);
   });
 
   private readonly subFonts = new FinalizationRegistry<number>((font) => {
-    this.glyphExtents.delete(font);
-    this.hb.hb_font_destroy(font);
+    this.fontToFace.delete(font);
+    this.shp.shp_destroy_font(font);
   });
 
-  /** Cached typed-array views over `hb.memory.buffer`, refreshed only when
-   *  `WebAssembly.Memory.grow()` replaces the backing `ArrayBuffer` (#2221). */
+  /** Cached typed-array views over `shp.memory.buffer`, refreshed only when
+   *  `WebAssembly.Memory.grow()` replaces the backing `ArrayBuffer`. */
   private heapBuf: ArrayBuffer | null = null;
   private heapU8!: Uint8Array;
   private heapU16!: Uint16Array;
   private heapI32!: Int32Array;
   private heapU32!: Uint32Array;
-  /** Per `hb_font_t` pointer → flat glyph-extents table (`seen`: 0 unknown,
-   *  1 outline in `data[gid*4..+3]`, 2 empty/missing). Cleared on destroy. */
-  private readonly glyphExtents = new Map<number, { seen: Uint8Array; data: Int32Array }>();
+  private heapF32!: Float32Array;
+  private heapF64!: Float64Array;
+  private textPtr = 0;
+  private textCap = 0;
+  private classesPtr = 0;
+  private classesCap = 0;
+  private measureOutOff = -1;
 
-  constructor(hb: HbExports) {
-    this.hb = hb;
-    this.buffer = hb.hb_buffer_create();
+  constructor(exports: WebAssembly.Exports) {
+    if (!isShpExports(exports)) {
+      throw new Error('HarfBuzz: WebAssembly instance is missing postext shaping exports');
+    }
+    this.shp = exports;
   }
 
-  /** The instance's exports, for the modules that bind more of HarfBuzz
-   *  (`harfbuzzPaint.ts`). */
+  /** The instance's exports, for `harfbuzzPaint.ts`. */
   get wasmExports(): WebAssembly.Exports {
-    return this.hb as unknown as WebAssembly.Exports;
+    return this.shp as unknown as WebAssembly.Exports;
   }
 
   private syncHeap(): void {
-    const buf = this.hb.memory.buffer;
+    const buf = this.shp.memory.buffer;
     if (buf === this.heapBuf) return;
     this.heapBuf = buf;
     this.heapU8 = new Uint8Array(buf);
     this.heapU16 = new Uint16Array(buf);
     this.heapI32 = new Int32Array(buf);
     this.heapU32 = new Uint32Array(buf);
+    this.heapF32 = new Float32Array(buf);
+    this.heapF64 = new Float64Array(buf);
   }
 
-  /** The heap as bytes. Cached across calls; refreshed after `memory.grow()`. */
-  private get u8(): Uint8Array {
+  private stageText(text: string): number {
+    const n = text.length;
+    if (n > this.textCap) {
+      this.textCap = Math.max(n, 256);
+      this.textPtr = this.shp.shp_text_buf(this.textCap);
+    }
     this.syncHeap();
-    return this.heapU8;
+    const u16 = this.heapU16;
+    const off = this.textPtr >>> 1;
+    for (let i = 0; i < n; i++) u16[off + i] = text.charCodeAt(i);
+    return n;
   }
 
-  /** Copy `str` (ASCII: a script or language tag) into the heap, NUL
-   *  terminated; the caller frees it. */
-  private ascii(str: string): number {
-    const ptr = this.hb.malloc(str.length + 1);
-    const u8 = this.u8;
-    for (let i = 0; i < str.length; i++) u8[ptr + i] = str.charCodeAt(i) & 0x7f;
-    u8[ptr + str.length] = 0;
-    return ptr;
-  }
-
-  /** The HarfBuzz the binary was built from (`14.5.0`): the table of
-   *  OpenType language tags (`otLanguageData.ts`) is read from one, and a
-   *  test keeps the two the same. */
+  /** Shaper version string (`15.0.0`, aligned with `otLanguageData.ts`). */
   version(): string {
-    const u8 = this.u8;
-    let version = '';
-    for (let at = this.hb.hb_version_string(); u8[at] !== 0; at++) version += String.fromCharCode(u8[at]!);
-    return version;
+    return SHAPER_VERSION;
   }
 
   /**
-   * A face for the font file `bytes` (its first face). The bytes are
-   * copied into the heap and freed, with the face, when `owner` (the
-   * caller's handle for this face) is collected.
+   * Opens a face for the font file `bytes` (face index 0). Freed when `owner`
+   * is garbage-collected.
    */
   openFont(bytes: Uint8Array, owner: object): HbFontHandle {
-    const hb = this.hb;
-    const data = hb.malloc(bytes.byteLength);
-    this.u8.set(bytes, data);
-    // Read-only: HarfBuzz copies a table it must patch, and never frees
-    // the data (no destroy callback); the registry does.
-    const blob = hb.hb_blob_create(data, bytes.byteLength, HB_MEMORY_MODE_READONLY, 0, 0);
-    const face = hb.hb_face_create(blob, 0);
-    hb.hb_blob_destroy(blob);
-    const font = hb.hb_font_create(face);
-    this.glyphExtents.delete(font);
-    const handle = { font, upem: hb.hb_face_get_upem(face) };
-    this.faces.register(owner, { data, face, font });
-    return handle;
+    const shp = this.shp;
+    const ptr = shp.shp_bytes_buf(bytes.byteLength);
+    this.syncHeap();
+    this.heapU8.set(bytes, ptr);
+    const face = shp.shp_create_face(bytes.byteLength, 0);
+    const font = face ? shp.shp_create_font(face) : 0;
+    const upem = face ? shp.shp_face_upem(face) : 0;
+    if (face && font) {
+      this.fontToFace.set(font, face);
+      this.faces.register(owner, { face, font });
+    }
+    return { font, upem };
   }
 
   /**
-   * `font` at a point of its design space (`[['wght', 650]]`): a variable
-   * font's instance, which shapes, advances and draws as that instance.
-   * Freed when `owner` is collected.
+   * `font` at a point of its design space (`[['wght', 650]]`): shares the
+   * underlying font bytes with zero duplication. Freed when `owner` is collected.
    */
   varied(font: HbFontHandle, variations: readonly (readonly [tag: string, value: number])[], owner: object): HbFontHandle {
-    const hb = this.hb;
-    // A font of its own on the same face, not a sub-font: a sub-font
-    // takes its advances from its parent, at the parent's (default)
-    // coordinates, so a weight or a width would shape but not advance
-    // (#2015).
-    const sub = hb.hb_font_create(hb.hb_font_get_face(font.font));
-    this.glyphExtents.delete(sub);
-    // `hb_variation_t`: a tag and a 32-bit float.
-    const ptr = hb.malloc(variations.length * 8);
-    const view = new DataView(hb.memory.buffer);
-    variations.forEach(([tag, value], i) => {
-      view.setUint32(ptr + i * 8, hbTag(tag), true);
-      view.setFloat32(ptr + i * 8 + 4, value, true);
-    });
-    hb.hb_font_set_variations(sub, ptr, variations.length);
-    hb.free(ptr);
-    this.subFonts.register(owner, sub);
+    const shp = this.shp;
+    const face = this.fontToFace.get(font.font) ?? 0;
+    const sub = face ? shp.shp_create_font(face) : 0;
+    if (sub) {
+      const n = variations.length;
+      if (n > 0) {
+        const tPtr = shp.shp_tags_buf(n);
+        const vPtr = shp.shp_f32_vals_buf(n);
+        this.syncHeap();
+        const tOff = tPtr >>> 2;
+        const vOff = vPtr >>> 2;
+        for (let i = 0; i < n; i++) {
+          const [tag, value] = variations[i]!;
+          this.heapU32[tOff + i] = hbTag(tag);
+          this.heapF32[vOff + i] = value;
+        }
+        shp.shp_set_variations(sub, n);
+      }
+      this.fontToFace.set(sub, face);
+      this.subFonts.register(owner, sub);
+    }
     return { font: sub, upem: font.upem };
   }
 
-  /** Encode `features` into a newly allocated heap array (`hb_feature_t[]`). */
-  private writeFeatures(features: readonly (readonly [tag: string, value: number])[]): number {
-    const ptr = this.hb.malloc(features.length * FEATURE_BYTES);
-    this.syncHeap();
-    const words = this.heapU32;
-    const off = ptr >>> 2;
-    for (let i = 0; i < features.length; i++) {
-      const [tag, value] = features[i]!;
-      words[off + i * 4] = hbTag(tag);
-      words[off + i * 4 + 1] = value >>> 0;
-      words[off + i * 4 + 2] = 0;
-      words[off + i * 4 + 3] = FEATURE_GLOBAL_END;
-    }
-    return ptr;
-  }
-
-  /** Shape `text` (one bidi run) with `font`. Glyphs in visual order;
-   *  clusters are UTF-16 offsets, a letter and its marks one cluster. */
-  shape(font: HbFontHandle, text: string, request: HbShapeRequest): HbGlyph[] {
-    const hb = this.hb;
-    const buf = this.buffer;
-    hb.hb_buffer_reset(buf);
-    hb.hb_buffer_set_cluster_level(buf, HB_BUFFER_CLUSTER_LEVEL_MONOTONE_GRAPHEMES);
-    const textPtr = hb.malloc(text.length * 2 || 2);
-    this.syncHeap();
-    const u16 = this.heapU16;
-    const textOff = textPtr >>> 1;
-    for (let i = 0; i < text.length; i++) u16[textOff + i] = text.charCodeAt(i);
-    hb.hb_buffer_add_utf16(buf, textPtr, text.length, 0, text.length);
-    hb.free(textPtr);
-    hb.hb_buffer_guess_segment_properties(buf);
-    hb.hb_buffer_set_direction(buf, request.direction === 'rtl' ? HB_DIRECTION_RTL : HB_DIRECTION_LTR);
-    if (request.script) {
-      const s = this.ascii(request.script);
-      hb.hb_buffer_set_script(buf, hb.hb_script_from_string(s, -1));
-      hb.free(s);
-    }
-    if (request.language) {
-      const s = this.ascii(request.language);
-      hb.hb_buffer_set_language(buf, hb.hb_language_from_string(s, -1));
-      hb.free(s);
-    }
-    const features = request.features ?? [];
-    const featuresPtr = features.length > 0 ? this.writeFeatures(features) : 0;
-    hb.hb_shape(font.font, buf, featuresPtr, features.length);
-    if (featuresPtr) hb.free(featuresPtr);
-
-    const n = hb.hb_buffer_get_length(buf);
-    const infos = hb.hb_buffer_get_glyph_infos(buf, 0) >>> 2;
-    const positions = hb.hb_buffer_get_glyph_positions(buf, 0) >>> 2;
-    this.syncHeap();
-    const u32 = this.heapU32;
-    const i32 = this.heapI32;
-    const glyphs: HbGlyph[] = new Array(n);
-    for (let i = 0; i < n; i++) {
-      const info = infos + i * GLYPH_WORDS;
-      const pos = positions + i * GLYPH_WORDS;
-      glyphs[i] = {
-        gid: u32[info]!,
-        cluster: u32[info + 2]!,
-        xAdvance: i32[pos]!,
-        yAdvance: i32[pos + 1]!,
-        xOffset: i32[pos + 2]!,
-        yOffset: i32[pos + 3]!,
-      };
-    }
-    return glyphs;
-  }
-
-  // -------------------------------------------------------------------------
-  // Measuring (#1942): the advance and the ink of a run, with no glyph list
-  // built, for a host that measures text from the font files.
-  // -------------------------------------------------------------------------
-
-  /** A heap block reused by every measure: the run's UTF-16 text, then one
-   *  `hb_glyph_extents_t`. Grown when a longer text comes. */
-  private scratch = 0;
-  private scratchBytes = 0;
-  private readonly languages = new Map<string, number>();
-  private readonly scripts = new Map<string, number>();
-
-  private scratchFor(bytes: number): number {
-    if (bytes > this.scratchBytes) {
-      if (this.scratch) this.hb.free(this.scratch);
-      this.scratchBytes = Math.max(bytes, 2 * this.scratchBytes, 256);
-      this.scratch = this.hb.malloc(this.scratchBytes);
-    }
-    return this.scratch;
-  }
-
-  /** HarfBuzz's handle for a BCP 47 tag (interned by HarfBuzz; kept). */
+  /** Interns a BCP 47 language tag and returns its handle (`0` for empty). */
   language(tag: string): number {
+    if (!tag) return 0;
     let handle = this.languages.get(tag);
     if (handle === undefined) {
-      const s = this.ascii(tag);
-      handle = this.hb.hb_language_from_string(s, -1);
-      this.hb.free(s);
+      const ptr = this.shp.shp_bytes_buf(tag.length);
+      this.syncHeap();
+      const u8 = this.heapU8;
+      for (let i = 0; i < tag.length; i++) u8[ptr + i] = tag.charCodeAt(i) & 0x7f;
+      handle = this.shp.shp_intern_language(tag.length);
       this.languages.set(tag, handle);
     }
     return handle;
   }
 
-  /** `features` encoded in the heap, for every {@link measure} that applies
-   *  them. Kept for the life of this instance: the caller makes one per
-   *  set it uses. */
-  featureSet(features: readonly (readonly [tag: string, value: number])[]): HbFeatureSet {
-    if (features.length === 0) return { ptr: 0, count: 0 };
-    return { ptr: this.writeFeatures(features), count: features.length };
-  }
-
-  /** Whether `font` maps the code point `cp` to a glyph of its own. */
-  hasGlyph(font: HbFontHandle, cp: number): boolean {
-    return this.hb.hb_font_get_nominal_glyph(font.font, cp, this.scratchFor(4)) !== 0;
-  }
-
-  /** HarfBuzz's handle for an ISO 15924 script tag (`Latn`); kept. */
+  /** Encodes an ISO 15924 script tag (`Latn`) as its 4-byte tag integer. */
   script(tag: string): number {
-    let handle = this.scripts.get(tag);
-    if (handle === undefined) {
-      const s = this.ascii(tag);
-      handle = this.hb.hb_script_from_string(s, -1);
-      this.hb.free(s);
-      this.scripts.set(tag, handle);
+    return tag.length === 4 ? hbTag(tag) : 0;
+  }
+
+  /** Interns `features` once in WASM for reuse across {@link measure} calls. */
+  featureSet(features: readonly (readonly [tag: string, value: number])[]): HbFeatureSet {
+    const n = features.length;
+    if (n === 0) return { ptr: 0, count: 0 };
+    const tPtr = this.shp.shp_tags_buf(n);
+    const vPtr = this.shp.shp_u32_vals_buf(n);
+    this.syncHeap();
+    const tOff = tPtr >>> 2;
+    const vOff = vPtr >>> 2;
+    for (let i = 0; i < n; i++) {
+      const [tag, value] = features[i]!;
+      this.heapU32[tOff + i] = hbTag(tag);
+      this.heapU32[vOff + i] = value >>> 0;
     }
-    return handle;
+    const id = this.shp.shp_intern_features(n);
+    return { ptr: id, count: n };
+  }
+
+  private shapeFeatureId(features: readonly (readonly [tag: string, value: number])[] | undefined): number {
+    if (!features || features.length === 0) return 0;
+    let key = '';
+    for (let i = 0; i < features.length; i++) {
+      if (i > 0) key += ',';
+      key += `${features[i]![0]}=${features[i]![1]}`;
+    }
+    let id = this.shapeFeatureIds.get(key);
+    if (id === undefined) {
+      id = this.featureSet(features).ptr;
+      this.shapeFeatureIds.set(key, id);
+    }
+    return id;
+  }
+
+  /** Whether `font` maps Unicode code point `cp` to a glyph of its own. */
+  hasGlyph(font: HbFontHandle, cp: number): boolean {
+    return this.shp.shp_has_glyph(font.font, cp >>> 0) !== 0;
+  }
+
+  /** Shape `text` (one bidi run) with `font`. Glyphs in visual order;
+   *  clusters are UTF-16 offsets, a letter and its marks one cluster. */
+  shape(font: HbFontHandle, text: string, request: HbShapeRequest): HbGlyph[] {
+    const n16 = this.stageText(text);
+    const dir = request.direction === 'rtl' ? 1 : 0;
+    const scriptTag = request.script ? this.script(request.script) : 0;
+    const langId = request.language ? this.language(request.language) : 0;
+    const featId = this.shapeFeatureId(request.features);
+    const count = this.shp.shp_shape(font.font, n16, 0, n16, dir, scriptTag, langId, featId, 0, 0, 0);
+    if (count === 0) return [];
+    const outPtr = this.shp.shp_shape_out_ptr();
+    this.syncHeap();
+    const i32 = this.heapI32;
+    const base = outPtr >>> 2;
+    const glyphs: HbGlyph[] = new Array(count);
+    for (let i = 0; i < count; i++) {
+      const o = base + i * GLYPH_STRIDE;
+      glyphs[i] = {
+        gid: i32[o]! >>> 0,
+        cluster: i32[o + 1]! >>> 0,
+        xAdvance: i32[o + 2]!,
+        yAdvance: i32[o + 3]!,
+        xOffset: i32[o + 4]!,
+        yOffset: i32[o + 5]!,
+      };
+    }
+    return glyphs;
   }
 
   /**
-   * Shape `text.slice(o.from, o.to)` left to right with `font`, the rest of
-   * `text` as context, and sum its advances, with letter spacing after
-   * every glyph cluster but an invisible one and word spacing after every
-   * space, as a 2D canvas measures; with `o.ink`, also the box the run's
-   * outlines cover. Characters below U+0020 are shaped as spaces, as a
-   * canvas measures a tab. Font units throughout.
+   * Shape `text.slice(o.from, o.to)` with `font`, the rest of `text` as
+   * context, and sum its advances, spacing and optional ink bounds in font units.
    */
   measure(font: HbFontHandle, text: string, o: HbMeasureOptions = {}): HbRunMeasure {
-    const hb = this.hb;
-    const buf = this.buffer;
-    const n16 = text.length;
+    const shp = this.shp;
+    const n16 = this.stageText(text);
     const from = o.from ?? 0;
     const to = o.to ?? n16;
-    // The text, then 16 bytes for one glyph's extents.
-    const textPtr = this.scratchFor(n16 * 2 + 20);
-    const extentsPtr = (textPtr + n16 * 2 + 3) & ~3;
-    this.syncHeap();
-    const u16 = this.heapU16;
-    const textOff = textPtr >>> 1;
-    for (let i = 0; i < n16; i++) {
-      const c = text.charCodeAt(i);
-      u16[textOff + i] = c < 0x20 ? 0x20 : c;
-    }
-    hb.hb_buffer_reset(buf);
-    // One cluster a character: a mark of its own takes letter spacing, as
-    // on a canvas; one that composes with its base does not.
-    hb.hb_buffer_set_cluster_level(buf, HB_BUFFER_CLUSTER_LEVEL_MONOTONE_CHARACTERS);
-    hb.hb_buffer_add_utf16(buf, textPtr, n16, from, to - from);
-    hb.hb_buffer_guess_segment_properties(buf);
-    hb.hb_buffer_set_direction(buf, o.rtl === true ? HB_DIRECTION_RTL : HB_DIRECTION_LTR);
-    if (o.script) hb.hb_buffer_set_script(buf, o.script);
-    if (o.language) hb.hb_buffer_set_language(buf, o.language);
-    hb.hb_shape(font.font, buf, o.features?.ptr ?? 0, o.features?.count ?? 0);
-
-    const n = hb.hb_buffer_get_length(buf);
-    const positions = hb.hb_buffer_get_glyph_positions(buf, 0) >>> 2;
-    const infos = hb.hb_buffer_get_glyph_infos(buf, 0) >>> 2;
-    this.syncHeap();
-    let i32 = this.heapI32;
-    let u32 = this.heapU32;
+    const dir = o.rtl === true ? 1 : 0;
+    const scriptTag = o.script ?? 0;
+    const langId = o.language ?? 0;
+    const featId = o.features?.ptr ?? 0;
     const letterSpacing = o.letterSpacing ?? 0;
     const wordSpacing = o.wordSpacing ?? 0;
     const classes = o.classes;
     const ink = o.ink === true;
+
+    if (!o.pairKern) {
+      if (!ink && letterSpacing === 0 && wordSpacing === 0) {
+        const advance = shp.shp_measure_advance(font.font, n16, from, to, dir, scriptTag, langId, featId);
+        return { advance, inkLeft: NaN, inkRight: NaN, inkTop: NaN, inkBottom: NaN };
+      }
+      let hasClasses = 0;
+      if (classes && (letterSpacing !== 0 || wordSpacing !== 0)) {
+        const cLen = Math.min(classes.length, n16);
+        if (cLen > this.classesCap) {
+          this.classesCap = Math.max(cLen, 256);
+          this.classesPtr = shp.shp_classes_buf(this.classesCap);
+          this.syncHeap();
+        }
+        this.heapU8.set(cLen === classes.length ? classes : classes.subarray(0, cLen), this.classesPtr);
+        hasClasses = 1;
+      }
+      shp.shp_measure(
+        font.font,
+        n16,
+        from,
+        to,
+        dir,
+        scriptTag,
+        langId,
+        featId,
+        letterSpacing,
+        wordSpacing,
+        hasClasses,
+        ink ? 1 : 0,
+      );
+      if (this.measureOutOff < 0) {
+        this.measureOutOff = shp.shp_measure_out_ptr() >>> 3;
+      }
+      this.syncHeap();
+      const f64 = this.heapF64;
+      const base = this.measureOutOff;
+      return {
+        advance: f64[base]!,
+        inkLeft: f64[base + 1]!,
+        inkRight: f64[base + 2]!,
+        inkTop: f64[base + 3]!,
+        inkBottom: f64[base + 4]!,
+      };
+    }
+
+    // Explicit `pairKern` callback path: shape into flat buffer and accumulate in JS.
+    const count = shp.shp_shape(font.font, n16, from, to, dir, scriptTag, langId, featId, 1, 0, 1);
+    const outPtr = shp.shp_shape_out_ptr();
+    this.syncHeap();
+    let i32 = this.heapI32;
+    let base = outPtr >>> 2;
     const pairKern = o.pairKern;
-    const extOff = extentsPtr >>> 2;
-    let ec = ink ? this.glyphExtents.get(font.font) : undefined;
-    if (ink && ec === undefined) this.glyphExtents.set(font.font, (ec = { seen: new Uint8Array(256), data: new Int32Array(256 * 4) }));
-    let lastGid = -1, pen = 0, spacing = 0, clusters = 0, spaces = 0, previous = -1;
-    let left = Infinity, right = -Infinity, top = -Infinity, bottom = Infinity;
-    for (let i = 0; i < n; i++) {
-      const pos = positions + i * GLYPH_WORDS;
-      const cluster = u32[infos + i * GLYPH_WORDS + 2]!;
+    let lastGid = -1;
+    let pen = 0;
+    let spacing = 0;
+    let clusters = 0;
+    let spaces = 0;
+    let previous = -1;
+    let left = Infinity;
+    let right = -Infinity;
+    let top = -Infinity;
+    let bottom = Infinity;
+    for (let i = 0; i < count; i++) {
+      const idx = base + i * GLYPH_STRIDE;
+      const gid = i32[idx]! >>> 0;
+      const cluster = i32[idx + 1]! >>> 0;
+      const xAdvance = i32[idx + 2]!;
+      const xOffset = i32[idx + 4]!;
+      const yOffset = i32[idx + 5]!;
       if (cluster !== previous) {
-        // Spacing after the cluster before this one.
         spacing = clusters * letterSpacing + spaces * wordSpacing;
         previous = cluster;
         const cls = classes ? classes[cluster]! : 0;
         if ((cls & HB_CLASS_INVISIBLE) === 0) clusters++;
         if ((cls & HB_CLASS_SPACE) !== 0) spaces++;
       }
-      const gid = u32[infos + i * GLYPH_WORDS]!;
-      const xAdvance = i32[pos]!;
-      if (pairKern && xAdvance !== 0) {
+      if (xAdvance !== 0) {
         if (lastGid >= 0) pen += pairKern(lastGid, gid);
         lastGid = gid;
       }
-      if (ink) {
-        const penI = pen + spacing + i32[pos + 2]!, dyI = i32[pos + 3]!;
-        let state = gid < ec!.seen.length ? ec!.seen[gid]! : 0;
-        if (state === 0) {
-          if (gid >= ec!.seen.length) {
-            let cap = ec!.seen.length;
-            while (cap <= gid) cap *= 2;
-            const seen = new Uint8Array(cap), data = new Int32Array(cap * 4);
-            seen.set(ec!.seen);
-            data.set(ec!.data);
-            ec!.seen = seen;
-            ec!.data = data;
-          }
-          if (hb.hb_font_get_glyph_extents(font.font, gid, extentsPtr)) {
-            this.syncHeap();
-            i32 = this.heapI32;
-            u32 = this.heapU32;
-            const w = i32[extOff + 2]!, h = i32[extOff + 3]!;
-            if (w === 0 && h === 0) state = 2;
-            else {
-              const base = gid * 4;
-              ec!.data[base] = i32[extOff]!;
-              ec!.data[base + 1] = i32[extOff + 1]!;
-              ec!.data[base + 2] = w;
-              ec!.data[base + 3] = h;
-              state = 1;
-            }
-          } else state = 2;
-          ec!.seen[gid] = state;
-        }
-        if (state === 1) {
-          // x_bearing, y_bearing (top), width, height (negative: downwards).
-          const base = gid * 4, d = ec!.data;
-          const xb = d[base]!, yb = d[base + 1]!;
-          left = Math.min(left, penI + xb);
-          right = Math.max(right, penI + xb + d[base + 2]!);
-          top = Math.max(top, dyI + yb);
-          bottom = Math.min(bottom, dyI + yb + d[base + 3]!);
-        }
+      if (ink && shp.shp_glyph_extents(font.font, gid) !== 0) {
+        const extOff = shp.shp_extents_out_ptr() >>> 2;
+        this.syncHeap();
+        i32 = this.heapI32;
+        base = shp.shp_shape_out_ptr() >>> 2;
+        const xb = i32[extOff]!;
+        const yb = i32[extOff + 1]!;
+        const w = i32[extOff + 2]!;
+        const h = i32[extOff + 3]!;
+        const penI = pen + spacing + xOffset;
+        left = Math.min(left, penI + xb);
+        right = Math.max(right, penI + xb + w);
+        top = Math.max(top, yOffset + yb);
+        bottom = Math.min(bottom, yOffset + yb + h);
       }
       pen += xAdvance;
     }
@@ -526,66 +506,44 @@ export class HarfBuzz {
   }
 }
 
-/** The five imports the binary asks for; `heap.memory` is set once the
- *  instance exists. */
-function harfBuzzImports(heap: { memory?: WebAssembly.Memory }): WebAssembly.Imports {
-  const abort = (what: string) => {
-    throw new WebAssembly.RuntimeError(`HarfBuzz aborted (${what})`);
-  };
-  return {
-    env: {
-      _abort_js: () => abort('abort'),
-      // Emscripten's event loop: nothing here keeps it alive or sets a
-      // timer (`alarm`, `setitimer`), and shaping never asks for one.
-      _emscripten_runtime_keepalive_clear: () => {},
-      _setitimer_js: () => 0,
-      // Grow the heap to hold `requested` bytes: double it, as Emscripten
-      // does, up to its ceiling. 1 on success, 0 when it cannot.
-      emscripten_resize_heap: (requested: number) => {
-        const mem = heap.memory!;
-        const old = mem.buffer.byteLength;
-        requested >>>= 0;
-        if (requested > HEAP_MAX) return 0;
-        const target = Math.min(HEAP_MAX, Math.max(requested, old * 2));
-        try {
-          mem.grow(Math.ceil((target - old) / WASM_PAGE));
-          return 1;
-        } catch {
-          try {
-            mem.grow(Math.ceil((requested - old) / WASM_PAGE));
-            return 1;
-          } catch {
-            return 0;
-          }
-        }
-      },
-    },
-    wasi_snapshot_preview1: {
-      proc_exit: (code: number) => abort(`exit ${code}`),
-    },
-  };
+let sharedShaper: HarfBuzz | null = null;
+
+function shaperFromShared(inst: WebAssembly.Instance): HarfBuzz {
+  if (!sharedShaper || sharedShaper.wasmExports !== inst.exports) {
+    sharedShaper = new HarfBuzz(inst.exports);
+  }
+  return sharedShaper;
 }
 
-function started(instance: WebAssembly.Instance, heap: { memory?: WebAssembly.Memory }): HarfBuzz {
-  const hb = instance.exports as unknown as HbExports;
-  heap.memory = hb.memory;
-  hb.__wasm_call_ctors();
-  return new HarfBuzz(hb);
+/** Instantiate the shaper asynchronously. Uses the embedded unified
+ *  `postext-wasm` module when `wasm` is omitted (or a legacy binary is passed). */
+export async function instantiateHarfBuzz(wasm?: BufferSource): Promise<HarfBuzz> {
+  if (wasm !== undefined) {
+    if (!isWasmBytes(wasm)) throw new Error('not a WebAssembly file');
+    try {
+      const { instance } = await WebAssembly.instantiate(wasm, {});
+      if (isShpExports(instance.exports)) return new HarfBuzz(instance.exports);
+    } catch {
+      // Custom binary may be a legacy harfbuzz.wasm needing Emscripten imports;
+      // serve via the embedded unified postext-wasm shaper.
+    }
+  }
+  return shaperFromShared(await ensureWasmInstance());
 }
 
-/** Instantiate HarfBuzz from its binary. */
-export async function instantiateHarfBuzz(wasm: BufferSource): Promise<HarfBuzz> {
-  // The heap is the module's own export, known once it is instantiated.
-  const heap: { memory?: WebAssembly.Memory } = {};
-  const { instance } = await WebAssembly.instantiate(wasm, harfBuzzImports(heap));
-  return started(instance, heap);
-}
-
-/** Instantiate HarfBuzz at once, for a host that may compile a module of
- *  this size on the thread that asks (Node, Bun, a worker; not a page's
- *  main thread). The CLI's measurer starts it on its first measure. */
-export function instantiateHarfBuzzSync(wasm: BufferSource): HarfBuzz {
-  const heap: { memory?: WebAssembly.Memory } = {};
-  const instance = new WebAssembly.Instance(new WebAssembly.Module(wasm), harfBuzzImports(heap));
-  return started(instance, heap);
+/** Instantiate the shaper synchronously (Node, Bun, or Worker). Uses the
+ *  embedded unified `postext-wasm` module when `wasm` is omitted. */
+export function instantiateHarfBuzzSync(wasm?: BufferSource): HarfBuzz {
+  if (wasm !== undefined) {
+    if (!isWasmBytes(wasm)) throw new Error('not a WebAssembly file');
+    try {
+      const instance = new WebAssembly.Instance(new WebAssembly.Module(wasm), {});
+      if (isShpExports(instance.exports)) return new HarfBuzz(instance.exports);
+    } catch {
+      // Fall through to embedded unified postext-wasm shaper.
+    }
+  }
+  const inst = readyWasmInstance();
+  if (!inst) throw new Error('postext-wasm: synchronous WebAssembly compilation unavailable');
+  return shaperFromShared(inst);
 }

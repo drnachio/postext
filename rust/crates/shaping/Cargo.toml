@@ -1,0 +1,11 @@
+[package]
+name = "postext-shaping"
+description = "OpenType text shaping, glyph metrics, outlines, and COLR painting over rustybuzz and ttf-parser."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+rustybuzz = "0.20.1"

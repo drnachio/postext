@@ -57,10 +57,21 @@ export function initLineBreaker(): Promise<boolean> {
 }
 
 /**
+ * Returns the shared `postext-wasm` instance, compiling it asynchronously if
+ * needed. Rejects when WebAssembly is unavailable or refused.
+ */
+export async function ensureWasmInstance(): Promise<WebAssembly.Instance> {
+  if (instance) return instance;
+  const ok = await initLineBreaker();
+  if (!ok || !instance) throw new Error('postext-wasm: WebAssembly module unavailable');
+  return instance;
+}
+
+/**
  * The shared `postext-wasm` instance when it can answer now, else null (and
  * the module compiles in the background when it cannot be compiled at once).
- * Shared by the line breaker and the TeX/Liang hyphenator (#2190) so only
- * one `WebAssembly.Module` / `WebAssembly.Instance` exists per runtime.
+ * Shared by the line breaker, hyphenator, shaper and other Rust modules so
+ * only one `WebAssembly.Module` / `WebAssembly.Instance` exists per runtime.
  */
 export function readyWasmInstance(): WebAssembly.Instance | null {
   if (instance || unavailable) return instance;

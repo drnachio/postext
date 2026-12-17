@@ -40,7 +40,6 @@
 // browsers set it; a face of a feature family (`featureSettings`) with its
 // features on.
 
-import { legacyPairKerning } from './legacyKern.js';
 import { fontStringFamilies, parseFontString } from '../measure/fontString.js';
 import { cssWeightOrderOf, isGenericFamily } from '../fonts/faces.js';
 import { parseUnicodeRange } from '../svg/fontRegistry.js';
@@ -79,8 +78,6 @@ interface MeasuredFace {
   coverage?: Uint8Array;
   /** Past the BMP. */
   astral?: Map<number, boolean>;
-  /** The legacy `kern` table's pairs, read on first use (null: none). */
-  pairKern?: ((left: number, right: number) => number) | null;
 }
 
 /** A face as one set of settings uses it. */
@@ -181,14 +178,6 @@ export function forgetMeasuredFaces(families?: Iterable<string>): void {
 /** Whether a face of `family` was given (any weight or slant). */
 export function hasMeasuredFaces(family: string): boolean {
   return faces.has(family.toLowerCase());
-}
-
-function pairKerning(face: MeasuredFace): ((left: number, right: number) => number) | null {
-  if (face.pairKern === undefined) {
-    const pairs = legacyPairKerning(face.bytes);
-    face.pairKern = pairs ? (left, right) => pairs.get(left * 65536 + right) ?? 0 : null;
-  }
-  return face.pairKern;
 }
 
 function opened(face: MeasuredFace): HbFontHandle {
@@ -468,7 +457,6 @@ function shapeRun(r: Resolved, text: string, p: TextRuns, run: TextRun, ink: boo
     to: run.to,
     script: run.script ? hb().script(run.script) : undefined,
     rtl: run.rtl,
-    pairKern: r.kerning ? (pairKerning(use.face) ?? undefined) : undefined,
     language: r.language,
     features: use.features,
     letterSpacing: r.letterSpacingPx * units,

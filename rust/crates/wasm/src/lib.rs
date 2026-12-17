@@ -13,6 +13,7 @@ mod compress;
 mod hyphen;
 mod kashida;
 mod linebreak;
+mod shaping;
 mod wordseg;
 
 pub use bidi::*;
@@ -21,4 +22,5 @@ pub use compress::*;
 pub use hyphen::*;
 pub use kashida::*;
 pub use linebreak::*;
+pub use shaping::*;
 pub use wordseg::*;

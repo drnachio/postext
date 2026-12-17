@@ -4,7 +4,6 @@ import { createCanvas, GlobalFonts } from '@napi-rs/canvas';
 import { shapingLanguageOf } from 'postext';
 import { DEFAULT_STATE, instantiateHarfBuzzSync, measureFromFontFile, noteMeasuredFace, useHarfBuzz } from 'postext/shaping';
 import { readFileSync } from 'node:fs';
-import { harfbuzzWasm } from '../assets';
 import { shapedAsMeasured } from '../layout';
 
 // #764: a browser shapes a document in its own language (`ctx.lang`), the
@@ -64,7 +63,7 @@ describe('the language of the text on the command line (#764)', () => {
   it('measured from the font files, the language picks the forms: no fi ligature in Turkish (#1945)', () => {
     // The measurer the command line installs (env.ts), called directly: it
     // patches one prototype per process, and another test may have taken it.
-    useHarfBuzz(instantiateHarfBuzzSync(harfbuzzWasm() as Uint8Array<ArrayBuffer>));
+    useHarfBuzz(instantiateHarfBuzzSync());
     noteMeasuredFace('Garamond Language Test', 400, 'normal', new Uint8Array(readFileSync(new URL('../../fonts/EBGaramond-400.ttf', import.meta.url))));
     const width = (lang: string): number => measureFromFontFile({ ...DEFAULT_STATE, font: '100px "Garamond Language Test"', lang }, 'fifi ffi')!.width;
     expect(width('tr')).toBeGreaterThan(width('en') + 20);

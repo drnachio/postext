@@ -18,3 +18,4 @@ postext-bidi = { path = "../bidi" }
 postext-colorlut = { path = "../colorlut" }
 postext-kashida = { path = "../kashida" }
 postext-compress = { path = "../compress" }
+postext-shaping = { path = "../shaping" }

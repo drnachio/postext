@@ -75,7 +75,7 @@ describe('versions from the command line', () => {
 
   it('writes conditional text and text variables in the IDML package (#1985)', async () => {
     // (fflate is postext's dependency, not the command line's.)
-    const { strFromU8, unzipSync } = await import(Bun.resolveSync('fflate', Bun.resolveSync('postext', import.meta.dir))) as { strFromU8: (b: Uint8Array) => string; unzipSync: (b: Uint8Array) => Record<string, Uint8Array> };
+    const { strFromU8, unzipSync } = await import(Bun.resolveSync('fflate', Bun.resolveSync('postext-epub', import.meta.dir))) as { strFromU8: (b: Uint8Array) => string; unzipSync: (b: Uint8Array) => Record<string, Uint8Array> };
     const dir = book();
     writeFileSync(join(dir, 'config.json'), JSON.stringify({ ...CONFIG, variables: { ...CONFIG.variables, product: 'Lantern' } }));
     writeFileSync(join(dir, 'notes.md'), '---\ntitle: Notes\n---\n\n# Notes\n\n:::when{teacher}\nTip.\n:::\n\nAbout :var{product}, :when[EU only]{region=eu}.\n');

@@ -12,7 +12,6 @@ const readFileSync = readFile as (path: URL) => Uint8Array;
 const fontFile = (name: string) => new Uint8Array(readFileSync(new URL(`../../../../postext-cli/fonts/${name}`, import.meta.url)));
 const REGULAR = fontFile('EBGaramond-400.ttf');
 const OPEN_SANS = fontFile('OpenSans-400.ttf');
-const WASM = new Uint8Array(readFileSync(new URL('../../../node_modules/harfbuzzjs/dist/harfbuzz.wasm', import.meta.url)));
 const HOST_WIDTH = -1;
 
 /** A worker's 2D context, as far as the measurer reads it: the host
@@ -56,7 +55,7 @@ describe('the worker\'s font files', () => {
   });
 
   it('measures from the files once HarfBuzz is in, a WOFF2 file decoded', async () => {
-    const set = await setMeasureMode('harfbuzz', WASM.slice().buffer);
+    const set = await setMeasureMode('harfbuzz');
     expect(set).toEqual({ measure: 'harfbuzz' });
     await keepFontFiles([{ key: 'garamond-ttf', face: { family: 'Garamond Plain', weight: '400', style: 'normal', buffer: copy(REGULAR) } }]);
     const packed = widthOf('20px "Garamond Packed"', 'Hamlet, Prince of Denmark');

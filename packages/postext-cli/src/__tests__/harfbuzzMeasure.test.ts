@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import fontkit from '@pdf-lib/fontkit';
-import { harfbuzzWasm } from '../assets';
 import {
   DEFAULT_STATE,
   forgetMeasuredFaces,
@@ -14,7 +13,7 @@ import {
   type ContextState,
 } from 'postext/shaping';
 
-const hb = instantiateHarfBuzzSync(harfbuzzWasm() as Uint8Array<ArrayBuffer>);
+const hb = instantiateHarfBuzzSync();
 
 // #1942 (from #1937): the command line measures text from the font files
 // with HarfBuzz, so a book breaks the same on Linux, macOS and Windows.

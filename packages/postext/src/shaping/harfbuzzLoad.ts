@@ -1,13 +1,8 @@
-// Where HarfBuzz's binary is loaded from (split out of harfbuzz.ts):
-// beside this module, where the build copies it and a bundler emits it,
-// then the harfbuzzjs release on two CDNs.
+// Loads the OpenType shaper: by default from the unified embedded
+// `postext-wasm` binary (no network fetch, no separate `harfbuzz.wasm`),
+// or from an explicit URL / bytes source if the caller gave one.
 
-import { HARFBUZZ_VERSION, instantiateHarfBuzz, type HarfBuzz, type HarfBuzzWasmSource } from './harfbuzz.js';
-
-/** The literal, so a bundler emits the binary beside the chunk. */
-function besideThisModule(): URL {
-  return new URL('./harfbuzz.wasm', import.meta.url);
-}
+import { instantiateHarfBuzz, type HarfBuzz, type HarfBuzzWasmSource } from './harfbuzz.js';
 
 /** Whether `bytes` start as a WebAssembly module (`\0asm`): a server that
  *  answers a missing file with a page must not reach `instantiate`. */
@@ -39,48 +34,26 @@ export function sourceBase(): string {
   return (globalThis as { location?: { href?: string } }).location?.href ?? import.meta.url;
 }
 
-/** The places the binary is looked for when the caller gave none. */
-function defaultLocations(): URL[] {
-  const beside = besideThisModule();
-  if (beside.protocol === 'file:') {
-    // From `src` (tests) or a `dist` built without the copy: the package
-    // this binding is written against. Resolved against `beside`, not
-    // `import.meta.url`, so no bundler takes it for an asset to emit.
-    return [beside, new URL('../../node_modules/harfbuzzjs/dist/harfbuzz.wasm', beside)];
-  }
-  return [
-    beside,
-    new URL(`https://cdn.jsdelivr.net/npm/harfbuzzjs@${HARFBUZZ_VERSION}/dist/harfbuzz.wasm`),
-    new URL(`https://esm.sh/harfbuzzjs@${HARFBUZZ_VERSION}/dist/harfbuzz.wasm`),
-  ];
-}
-
 /**
- * Load HarfBuzz from `source`, or from the default locations in turn.
- * Rejects with every place tried and why it failed.
+ * Load the shaper. Without `source`, initializes the embedded unified
+ * `postext-wasm` module directly (no external `.wasm` file required). When
+ * `source` is given as a URL or bytes, validates and loads from it.
  */
 export async function loadHarfBuzz(source?: HarfBuzzWasmSource): Promise<HarfBuzz> {
-  if (source !== undefined && typeof source !== 'string' && !(source instanceof URL)) {
+  if (source === undefined) return instantiateHarfBuzz();
+  if (typeof source !== 'string' && !(source instanceof URL)) {
     const bytes = ArrayBuffer.isView(source)
       ? new Uint8Array(source.buffer, source.byteOffset, source.byteLength)
       : new Uint8Array(source);
     return instantiateHarfBuzz(bytes as Uint8Array<ArrayBuffer>);
   }
-  const locations = source !== undefined ? [new URL(source, sourceBase())] : defaultLocations();
-  const failures: string[] = [];
-  for (const url of locations) {
-    let bytes: Uint8Array;
-    try {
-      bytes = await fetchBytes(url);
-    } catch (err) {
-      failures.push(`${url.href}: ${err instanceof Error ? err.message : String(err)}`);
-      continue;
-    }
-    if (!isWasm(bytes)) {
-      failures.push(`${url.href}: not a WebAssembly file`);
-      continue;
-    }
-    return instantiateHarfBuzz(bytes as Uint8Array<ArrayBuffer>);
+  const url = new URL(source, sourceBase());
+  let bytes: Uint8Array;
+  try {
+    bytes = await fetchBytes(url);
+  } catch (err) {
+    throw new Error(`${url.href}: ${err instanceof Error ? err.message : String(err)}`);
   }
-  throw new Error(failures.join('; '));
+  if (!isWasm(bytes)) throw new Error(`${url.href}: not a WebAssembly file`);
+  return instantiateHarfBuzz(bytes as Uint8Array<ArrayBuffer>);
 }

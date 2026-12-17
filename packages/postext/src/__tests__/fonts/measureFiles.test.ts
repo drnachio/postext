@@ -16,7 +16,6 @@ const readFileSync = readFile as (path: URL) => Uint8Array;
 const fontFile = (name: string) => new Uint8Array(readFileSync(new URL(`../../../../postext-cli/fonts/${name}`, import.meta.url)));
 const REGULAR = fontFile('EBGaramond-400.ttf');
 const BOLD = fontFile('EBGaramond-700.ttf');
-const WASM = new Uint8Array(readFileSync(new URL('../../../node_modules/harfbuzzjs/dist/harfbuzz.wasm', import.meta.url)));
 
 const context = () => new (globalThis as unknown as { OffscreenCanvas: new (w: number, h: number) => { getContext(kind: '2d'): CanvasRenderingContext2D } }).OffscreenCanvas(1, 1).getContext('2d');
 
@@ -29,12 +28,11 @@ describe('measureFacesFromFiles', () => {
     const result = await measureFacesFromFiles(
       [{ family: 'EB Garamond', weight: 400, style: 'normal' }, { family: 'Nowhere Sans', weight: 400, style: 'normal' }, { family: 'serif', weight: 400, style: 'normal' }],
       'Wayfarer',
-      WASM.slice().buffer,
     );
     expect(result.gained).toBe(true);
     expect(result.byCanvas).toEqual([{ family: 'Nowhere Sans', weight: 400, style: 'normal' }]);
     expect(hasMeasuredFaces('EB Garamond')).toBe(true);
-    const hb = instantiateHarfBuzzSync(WASM.slice());
+    const hb = instantiateHarfBuzzSync();
     const font = hb.openFont(REGULAR, {});
     const ctx = context();
     ctx.font = '24px "EB Garamond"';
@@ -65,7 +63,7 @@ describe('measureFacesFromFiles', () => {
     expect(await measureFacesFromFiles([bold, regular], 'Wayfarer')).toEqual({ byCanvas: [], gained: true });
     const ctx = context();
     ctx.font = '24px "Half Garamond"';
-    const hb = instantiateHarfBuzzSync(WASM.slice());
+    const hb = instantiateHarfBuzzSync();
     const font = hb.openFont(REGULAR, {});
     expect(ctx.measureText('Wayfarer').width).toBeCloseTo(hb.measure(font, 'Wayfarer').advance * 24 / font.upem, 6);
   });

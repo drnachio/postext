@@ -22,7 +22,7 @@ function run(args: string[], cwd: string) {
 const ARTICLE = [join(FIXTURE, 'article.md'), '--resources', join(FIXTURE, 'resources'), '--offline'];
 
 async function unzip(path: string): Promise<Record<string, Uint8Array>> {
-  const { unzipSync } = await import(Bun.resolveSync('fflate', POSTEXT)) as { unzipSync: (b: Uint8Array) => Record<string, Uint8Array> };
+  const { unzipSync } = await import(Bun.resolveSync('fflate', resolve(POSTEXT, '..', 'postext-epub'))) as { unzipSync: (b: Uint8Array) => Record<string, Uint8Array> };
   return unzipSync(new Uint8Array(readFileSync(path)));
 }
 
