@@ -51,7 +51,11 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-KNOWN_CONTAINERS = {"callout", "paragraphs", "part", "columns", "paper", "diecut"}
+KNOWN_CONTAINERS = {
+    "callout", "paragraphs", "part", "columns", "paper", "diecut",
+    "exercise", "solution", "hint", "when", "otherwise",
+    "abstract", "acknowledgments", "acknowledgements", "data-availability", "conflict", "supplementary",
+}
 # The page numbering styles `:::numbering{format=…}` takes (packages/postext
 # src/numerals/numbering.ts NumeralStyle): Latin, East Asian (Chinese, Japanese) and
 # Arabic-script and Cyrillic.
@@ -73,8 +77,8 @@ NUMBERING_TOKENS = {
     "壱", "あ", "ア", "い", "イ", "١", "۱", "أبجد", "أبتث", "а", "А",
 }
 # `page` and `strip` are the raw-body comic blocks (checked by check_comic_block).
-KNOWN_DIRECTIVES = {"pagebreak", "numbering", "columnbreak", "space", "toc", "index", "bibliography", "references", "verse",
-                    "page", "strip"}
+KNOWN_DIRECTIVES = {"pagebreak", "numbering", "columnbreak", "space", "toc", "index", "bibliography", "solutions",
+                    "glossary", "terms", "references", "verse", "page", "strip"}
 FENCE_RE = re.compile(r"^:::\s*([a-z][a-z0-9-]*)\s*(?:\{([^}]*)\})?\s*$")
 ATTR_RE = re.compile(r"([A-Za-z_][A-Za-z0-9_-]*)(?:\s*=\s*(?:\"([^\"]*)\"|'([^']*)'|([^\s]+)))?")
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.+)$")
@@ -102,7 +106,7 @@ def parse_resource_line(line: str) -> tuple[str | None, str | None]:
     if not pairs or " ".join(p.group(0) for p in pairs) != " ".join(blob.split()):
         return None, None
     attrs = {p.group(1): p.group(2) for p in pairs}
-    if len(attrs) != len(pairs) or not set(attrs).issubset({"id", "slot", "link"}):
+    if len(attrs) != len(pairs) or not set(attrs).issubset({"id", "slot", "link", "when"}):
         return None, None
     rid = attrs.get("id")
     if not rid:
@@ -117,14 +121,13 @@ LABEL_RE = re.compile(r"^::label\[(.*)\](?:\{([^{}]*)\})?\s*$")
 FIGURE_WORD_KEYS = ("alt", "caption", "note")
 
 
+FIGURE_WORD_RE = re.compile(r"^::(alt|caption|note)\[(.*)\](?:\{([^{}]*)\})?\s*$")
+
+
 def figure_word(line: str) -> tuple[str, str] | None:
-    """(key, text) of a `::alt[…]` / `::caption[…]` / `::note[…]` line, else None."""
-    s = line.rstrip()
-    for key in FIGURE_WORD_KEYS:
-        head = f"::{key}["
-        if s.startswith(head) and s.endswith("]"):
-            return key, s[len(head):-1]
-    return None
+    """(key, text) of a `::alt[…]` / `::caption[…]{short="…"}` / `::note[…]` line, else None."""
+    m = FIGURE_WORD_RE.match(line.rstrip())
+    return (m.group(1), m.group(2)) if m else None
 
 
 PERCENT_AT_RE = re.compile(r"^\s*-?\d+(?:\.\d+)?%\s+-?\d+(?:\.\d+)?%\s*$")
@@ -171,6 +174,7 @@ def parse_attrs(blob: str | None) -> dict[str, str]:
 # the fullwidth `＝`, values in "…", '…', “…”, 「…」 or bare; a key in another
 # script is read (so the block still parses) and dropped.
 _ATTR_VALUE = "\"([^\"]*)\"|'([^']*)'|\u201c([^\u201d]*)\u201d|\u300c([^\u300d]*)\u300d|(\\S+)"
+_ATTR_SHORTHAND_ID_RE = re.compile(r"#([\w.:-]+)")
 _ATTR_TOKEN_RE = re.compile(r"([A-Za-z_][A-Za-z0-9_-]*)(?:\s*[=\uff1d]\s*(?:" + _ATTR_VALUE + "))?")
 _ATTR_FOREIGN_RE = re.compile(r"([^\W\d][\w-]*)\s*[=\uff1d]\s*(?:" + _ATTR_VALUE + ")")
 # A heading's trailing block: after a space, or glued to a Chinese or
@@ -187,6 +191,16 @@ def parse_attrs_strict(blob: str) -> list[tuple[str, str, bool, bool]] | None:
     out: list[tuple[str, str, bool, bool]] = []
     at = len(blob) - len(blob.lstrip())
     while at < len(blob):
+        sh = _ATTR_SHORTHAND_ID_RE.match(blob, at)
+        if sh:
+            at = sh.end()
+            before = at
+            while at < len(blob) and blob[at].isspace():
+                at += 1
+            if at < len(blob) and at == before:
+                return None
+            out.append(("id", sh.group(1), False, False))
+            continue
         f = _ATTR_FOREIGN_RE.match(blob, at)
         foreign = bool(f and re.search(r"[^\x00-\x7f]", f.group(1)))
         m = f if foreign else _ATTR_TOKEN_RE.match(blob, at)
@@ -307,7 +321,7 @@ def check_config(cfg: dict, where: str, fonts: set[str], rep: Report, partial: b
     if "locale" not in cfg and not partial:
         rep.info(where, "config.locale not set: hyphenation and table continuation strings default to en-us")
     body = cfg.get("bodyText") or {}
-    if body and "boldColor" not in body:
+    if body and "boldColor" not in body and not partial:
         rep.info(where, "bodyText.boldColor defaults to main-color (accent-coloured bold); set it to the body colour for black bold")
     for path, val in walk_values(cfg):
         if path.endswith("fontFamily") and isinstance(val, str) and fonts and val not in fonts:
@@ -2243,7 +2257,8 @@ def check_index(index: dict, rep: Report, lang: str, japanese: bool = False) -> 
 def check_markdown(name: str, text: str, idx: int, ids: dict[str, set[str]], res_ids: set[str], rep: Report,
                    embedded: set[str], referenced: set[str], index: dict | None = None,
                    anchors: set[str] | None = None, comic_ctx: dict | None = None,
-                   engine: tuple[int, int, int] | None = None) -> None:
+                   engine: tuple[int, int, int] | None = None,
+                   gfm_enabled: bool = False, mathml_enabled: bool = False) -> None:
     """`engine`: the postext version the book is pinned to (None: unpinned,
     the Sandbox's latest release)."""
     anchors = anchors or set()
@@ -2405,14 +2420,16 @@ def check_markdown(name: str, text: str, idx: int, ids: dict[str, set[str]], res
         # CommonMark habits
         if raw.startswith("\u2060\u00a0") or (raw.startswith("\u2060") and "\u00a0\u00a0" in raw):
             rep.warn(where, "a code line kept with a word joiner and no-break spaces: write the listing as a ``` fence (postext >= 1.23), as written")
-        if re.match(r"^\|.*\|$", line) and not (i > 0 and re.match(r"^\|.*\|$", lines[i - 1].strip())):
-            rep.error(where, "pipe tables are not supported: tables are resources (kind \"table\") cited with :ref / ::resource")
-        if re.fullmatch(r"(-{3,}|\*{3,}|_{3,})", line):
-            rep.error(where, "horizontal rules are not supported: use a paragraph style (asterism) or an ornament resource")
-        if re.search(r"</?[a-zA-Z][a-zA-Z0-9]*(\s[^>]*)?>", line) or re.search(r"&[a-z]+;|&#\d+;", line):
+        if not gfm_enabled and re.match(r"^\|.*\|$", line) and not (i > 0 and re.match(r"^\|.*\|$", lines[i - 1].strip())):
+            rep.error(where, "pipe tables require configVersion >= 23 (markdown.compat: 'gfm'), or declare tables as resources (kind \"table\")")
+        if not gfm_enabled and re.fullmatch(r"(-{3,}|\*{3,}|_{3,})", line):
+            rep.error(where, "thematic breaks require configVersion >= 23 (markdown.compat: 'gfm'), or use a paragraph style / ornament resource")
+        if (re.search(r"</?[a-zA-Z][a-zA-Z0-9]*(\s[^>]*)?>", line) or re.search(r"&[a-z]+;|&#\d+;", line)) and not (
+            mathml_enabled and re.search(r"</?(?:mml:)?(?:math|mi|mn|mo|mrow|mfrac|msup|msub|msubsup|msqrt|mroot|mtext|mtable|mtr|mtd|mspace|mstyle|mover|munder|munderover|mfenced|semantics|annotation)\b", line)
+        ):
             rep.warn(where, "HTML tags/entities print literally: write the Unicode characters")
-        if re.search(r"!\[[^\]]*\]\([^)]*\)", line):
-            rep.error(where, "inline images are removed: make the picture a resource and cite it")
+        if not gfm_enabled and re.search(r"!\[[^\]]*\]\([^)]*\)", line):
+            rep.error(where, "inline images require configVersion >= 23 (markdown.compat: 'gfm') on their own line, or declare them as resources")
         if "~~" in line and engine is not None and engine < (1, 71, 0):
             rep.warn(where, "~~strike~~ is a strikethrough only since postext 1.71; this engine reads it as a subscript")
         if ":underline[" in line and engine is not None and engine < (1, 72, 0):
@@ -2624,8 +2641,8 @@ def check_markdown(name: str, text: str, idx: int, ids: dict[str, set[str]], res
                     s = attrs.get("style")
                     # align / indent / endIndent alone set the text around it
                     # (地付き is {align=end}, 地から1字上げ {align=end endIndent=1}).
-                    if not s and not any(k in attrs for k in ("align", "indent", "endIndent")):
-                        rep.error(where, ":::paragraphs needs style=\"…\" (or align / indent / endIndent)")
+                    if not s and not any(k in attrs for k in ("align", "indent", "endIndent", "dropcap", "dropCap")):
+                        rep.error(where, ":::paragraphs needs style=\"…\" (or align / indent / endIndent / dropcap)")
                     elif s and s not in ids["paragraphs"]:
                         rep.error(where, f"paragraph style {s!r} is not in paragraphStyles {sorted(ids['paragraphs'])}")
                 elif fname == "part":
@@ -2643,7 +2660,7 @@ def check_markdown(name: str, text: str, idx: int, ids: dict[str, set[str]], res
                     if not any(s[0] == "callout" for s in stack) and page is None \
                             and (not comic_ctx.get("flow_columns", True) or (engine is not None and engine < (1, 25, 0))):
                         rep.warn(where, ":::columns in the running text is ignored with layout.flowColumns off "
-                                        "(configVersion below 11 reads it so): set configVersion 22, or put the "
+                                        "(configVersion below 11 reads it so): set configVersion 27, or put the "
                                         "group in a :::callout")
                 elif fname == "paper":
                     if any(s[0] == "callout" for s in stack):
@@ -2704,6 +2721,9 @@ def check_markdown(name: str, text: str, idx: int, ids: dict[str, set[str]], res
                 if fname == "verse":
                     # A poem: one bayt a line up to the closing ::: (postext >= 1.15).
                     in_refs = True
+                if fname == "terms":
+                    # Glossary term definitions (YAML up to closing :::).
+                    in_refs = True
                 if fname == "numbering" and "format" in attrs and attrs["format"] not in NUMBERING_FORMATS | NUMBERING_TOKENS:
                     rep.error(where, f"numbering format {attrs['format']!r} is invalid")
                 if fname == "numbering" and "lines" in attrs and not re.fullmatch(r"\s*\d+\s*", attrs["lines"]):
@@ -2763,7 +2783,7 @@ def check_markdown(name: str, text: str, idx: int, ids: dict[str, set[str]], res
                 rep.error(where, "an ordered list glued to a paragraph is swallowed into it: add a blank line")
             if re.match(r"^\s*\d{4}[.)]\s", raw) and prev_kind != "list":
                 rep.warn(where, "a paragraph starting with a year + '.' becomes a list item: prefix U+2060 (word joiner)")
-            if UNORDERED_RE.match(raw) and re.match(r"^\s*-\s+[A-ZÁÉÍÓÚÑ¿¡«“]", raw) and prev_kind != "list" and not prev_nonblank:
+            if UNORDERED_RE.match(raw) and re.match(r"^\s*-\s+[A-ZÁÉÍÓÚÑ¿¡«“]", raw) and prev_kind != "list" and not prev_nonblank and not any(s[0] == "exercise" for s in stack):
                 rep.info(where, "a line starting with '- ' is a bullet; for a dialogue dash use '—'")
             prev_nonblank, prev_kind = True, "list"
         elif prev_kind == "list" and prev_nonblank and raw.startswith(" "):
@@ -2782,11 +2802,8 @@ def check_markdown(name: str, text: str, idx: int, ids: dict[str, set[str]], res
             fn_defined.setdefault(dm.group(1), where)
         for m in FOOTNOTE_MARK_RE.finditer(body[dm.end():] if dm else body):
             fn_cited.setdefault(m.group(1), where)
-        body_nomath = re.sub(r"\$[^$]*\$", "", body)
         if body.count("$") % 2 == 1:
             rep.warn(where, "odd number of unescaped $: a lone $ opens math (write \\$ for currency)")
-        if re.search(r"[A-Za-z0-9]_[A-Za-z0-9]", body_nomath):
-            rep.info(where, "intraword underscore italicises (snake_case, URLs): escape as \\_")
         for m in re.finditer(r":ref\{([^}]*)\}", line):
             a = parse_attrs(m.group(1))
             rid = a.get("id")
@@ -2832,6 +2849,7 @@ def check_markdown(name: str, text: str, idx: int, ids: dict[str, set[str]], res
 ANCHOR_RES = [
     re.compile(r"^#{1,6}\s.*\{[^{}]*(?:#|\bid=[\"']?)([\w.:-]+)[^{}]*\}\s*$", re.M),
     re.compile(r"^:::\s*[a-z][a-z0-9-]*\s*\{[^}]*(?:(?<=[{\s])#|\bid=[\"']?)([\w.:-]+)", re.M),
+    re.compile(r"^\s*(?:`{3,}|~{3,})[a-zA-Z0-9_-]+\s*\{[^{}]*(?:(?<=[{\s])#|\bid=[\"']?)([\w.:-]+)", re.M),
     re.compile(r":anchor\{[^}]*?(?:#|\bid=[\"']?)([\w.:-]+)"),
     re.compile(r"(?<![\]\\!])\[[^\]\n]+\]\{#([\w.:-]+)\}"),
 ]
@@ -3188,8 +3206,10 @@ def main() -> None:
                  "below 19: formatted text, captions, cells and notes broken after a slash only inside a web "
                  "address, never between two words such as ACC/AHA; below 20: a ```abc fence read as code, not a "
                  "score; below 21: each top-level key of a localized config replacing the shared one whole; below 22: "
-                 "the HTML viewer setting its lines one by one unless the config names htmlViewer.optimalLineBreaking); "
-                 "set \"configVersion\": 22 for today's rules")
+                 "the HTML viewer setting its lines one by one unless the config names htmlViewer.optimalLineBreaking; "
+                 "below 23: GFM pipe tables/images/--- off; below 24: mermaid fences as code; below 25: dot/d2/plantuml "
+                 "as code; below 26: box first-indent & article start page; below 27: MathML <math> off); "
+                 "set \"configVersion\": 27 for today's rules")
     for k in ("id", "name"):
         if not m.get(k):
             rep.error("preset.json", f"{k} is required")
@@ -3228,14 +3248,19 @@ def main() -> None:
             rep.error(where, "duplicate id")
         res_ids.add(rid)
         kind = r.get("kind")
-        for k in ("file", "pdfFile"):
+        for k in ("file", "pdfFile", "printFile", "poster"):
             if r.get(k) and not (root / r[k]).exists():
                 rep.error(where, f"missing {k} {r[k]}")
         if r.get("file"):
             ext = Path(r["file"]).suffix.lower()
-            if ext not in (".svg", ".png", ".jpg", ".jpeg", ".webp", ".gif"):
-                rep.error(where, f"{ext} files do not load: convert to svg/png/jpg/webp")
-            if ext != ".svg" and not (r.get("width") and r.get("height")):
+            allowed_exts = (
+                (".mp4", ".m4v", ".webm", ".ogv", ".mov") if kind == "video"
+                else (".abc", ".musicxml", ".xml", ".mei", ".krn") if kind == "score"
+                else (".svg", ".png", ".jpg", ".jpeg", ".webp", ".gif")
+            )
+            if ext not in allowed_exts:
+                rep.error(where, f"{ext} files do not load for kind {kind or 'image'}: expected {', '.join(allowed_exts)}")
+            if kind in ("bitmap", None) and ext != ".svg" and not (r.get("width") and r.get("height")):
                 rep.warn(where, "bitmap without width/height (browsers decode it, Node renderers see 0x0)")
         if kind == "table":
             model = (r.get("table") or {}).get("model") or {}
@@ -3261,8 +3286,8 @@ def main() -> None:
                 sid = (r.get("table") or {}).get("styleId")
                 if sid and sid not in style_ids(shared)["tables"]:
                     rep.error(where, f"table styleId {sid!r} is not in tableStyles")
-        elif kind not in ("bitmap", "svg", None):
-            rep.error(where, f"kind {kind!r}: use bitmap, svg or table")
+        elif kind not in ("bitmap", "svg", "video", "score", "diagram", None):
+            rep.error(where, f"kind {kind!r}: use bitmap, svg, table, video, score or diagram")
         check_picture_marks(r, where, rep)
         check_snippet(where + " caption", r.get("caption", ""), res_ids | {x.get('id') for x in resources}, rep)
         check_snippet(where + " note", r.get("note", ""), res_ids | {x.get('id') for x in resources}, rep)
@@ -3320,8 +3345,10 @@ def main() -> None:
                 continue
             chapter = p.read_text(encoding="utf-8")
             texts.append((c["file"], chapter))
+            gfm_on = (isinstance(cv, (int, float)) and not isinstance(cv, bool) and cv >= 23 and (cfg.get("markdown") or {}).get("compat", "gfm") != "none")
+            mathml_on = (isinstance(cv, (int, float)) and not isinstance(cv, bool) and cv >= 27 and (cfg.get("markdown") or {}).get("mathml", True) is not False)
             check_markdown(c["file"], chapter, i, ids, res_ids, rep, embedded, referenced, index, book_anchors, comic_ctx,
-                           engine=engine)
+                           engine=engine, gfm_enabled=gfm_on, mathml_enabled=mathml_on)
             check_fixed_spaces(c["file"], chapter, rep)
             if CJK_RE.search(chapter):
                 check_cjk_lines(c["file"], chapter, rep, japanese_book or is_japanese_text(
@@ -3370,9 +3397,9 @@ def main() -> None:
             pl = {**((types.get(r.get("typeId")) or {}).get("defaultPlacement") or {}), **(r.get("placement") or {})}
             wrap = pl.get("wrap")
             if wrap not in (None, "none"):
-                # postext >= 1.24: text wrap round a picture.
-                if wrap not in ("left", "right", "start", "end"):
-                    rep.warn(f"resource {rid}", f"placement.wrap {wrap!r} is no side (left | right | start | end): it keeps its band")
+                # postext >= 1.24 (sides) / >= 1.36 (contour): text wrap round a picture.
+                if wrap not in ("left", "right", "start", "end", "contour"):
+                    rep.warn(f"resource {rid}", f"placement.wrap {wrap!r} is invalid (left | right | start | end | contour): it keeps its band")
                 elif pl.get("rotate") or pl.get("span") in ("page", "side") or (pl.get("columns") or 1) > 1 or pl.get("captionSide"):
                     rep.warn(f"resource {rid}", "placement.wrap applies to an inline embed or a one-column float: this one keeps its band")
                 elif ((cfg.get("layout") or {}).get("writingMode")) == "vertical-rl":

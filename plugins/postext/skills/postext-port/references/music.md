@@ -1,37 +1,20 @@
-# Music notation (postext ≥ 1.54)
+# Music notation
 
-Postext sets music as part of a book: examples in a harmony textbook, a
-method or a musicology study, melodies with lyrics in a songbook or hymnal.
-The notation is written as text in a fence or kept as a resource file; the
-engine engraves it with [Verovio](https://www.verovio.org) at the width of
-the column and breaks it into **systems** (one line of staves each). Every
-system is a block the layout places, so a long score runs on over columns
-and pages and only breaks between systems. The look comes from `scoreStyle`
-(configuration.md §18b), never from the Markdown.
+Verovio engraves plain-text notation at column width, splitting scores into **systems** (one staff line/block) so long pieces break across columns/pages. Styling lives in `scoreStyle` / `scoreStyles`.
 
-A whole edition of a score (orchestral score, parts, page turns planned bar
-by bar) is out of scope: that is the work of notation software. Port the
-book around the music, and bring the music in as MusicXML, MEI or ABC.
+## 1. Formats & fences
 
-## 1. Formats
+| Fence / ext | Format | Notes |
+|---|---|---|
+| ```` ```abc ```` / `.abc` | ABC 2.1 | Single-voice melodies & `w:` lyrics (**1 voice only**; `V:`/`%%score` ignored). |
+| ```` ```musicxml ```` / `.musicxml` | MusicXML 4.0 | Dorico/Sibelius/Finale/MuseScore; unzip `.mxl` first; keep external. |
+| ```` ```mei ```` / `.mei` | MEI 5 | Scholarly/early music (Verovio native). |
+| ```` ```humdrum ```` / ```` ```kern ```` / `.krn` | Humdrum `**kern` | Chorales/4-part harmony; tab-separated spines, bass first (preserve tabs). |
 
-| Fence / extension | Format | Use it for | Notes |
-|---|---|---|---|
-| ```` ```abc ```` / `.abc` | ABC 2.1 | one-voice examples, melodies with lyrics (`w:`), folk tunes | compact, easy to write by hand. Verovio's ABC reader takes **one voice**: `V:` voices and `%%score` are not read; use MusicXML, MEI or Humdrum for parts |
-| ```` ```musicxml ```` / `.musicxml` | MusicXML 4.0 | anything exported from Dorico, Sibelius, Finale, MuseScore | the exchange format publishers already have. Long: keep it in a resource file. Compressed `.mxl` must be unzipped first |
-| ```` ```mei ```` / `.mei` | MEI 5 | critical and scholarly editions, early music | the richest encoding; the engraver's native format |
-| ```` ```humdrum ```` / ```` ```kern ```` / `.krn` | Humdrum `**kern` | chorales, analysis examples, four-part harmony | one spine per voice, tab-separated, bass first |
+Plain ```` ```xml ```` stays code; `{listing}` renders as code; `scoreStyle.enabled: false` disables fences.
 
-A fence with `{listing}` stays a code listing (```` ```abc {listing} ```` to
-show ABC source in a tutorial). `scoreStyle.enabled: false` keeps every
-notation fence a listing. A plain ```` ```xml ```` fence is always code.
-
-## 2. In the text: a fence
-
-````markdown
-The perfect authentic cadence closes on the tonic in the soprano:
-
-```humdrum {alt="Chorale phrase in G major ending on a perfect authentic cadence"}
+```markdown
+```humdrum {#ex-cad style="small" alt="Four-part cadence in G major"}
 **kern	**kern	**kern	**kern
 *clefF4	*clefGv2	*clefG2	*clefG2
 *k[f#]	*k[f#]	*k[f#]	*k[f#]
@@ -43,109 +26,32 @@ The perfect authentic cadence closes on the tonic in the soprano:
 ==	==	==	==
 *-	*-	*-	*-
 ```
-
-The half cadence stops on the dominant instead.
-````
-
-Attributes: `alt="…"` (text for screen readers and the tagged PDF; default:
-the title and composer read from the notation), `style="…"` (a named
-`scoreStyles` entry). A fence score is not numbered or captioned: it sits in
-the text like a display formula. Use a resource for "Example 2.3".
-
-## 3. Numbered examples: a `score` resource
-
-```json
-{
-  "id": "ex-cadence",
-  "typeId": "example",
-  "kind": "score",
-  "caption": "Perfect authentic cadence in G major",
-  "score": { "format": "musicxml", "source": "<?xml …", "styleId": "small" }
-}
 ```
 
-- `typeId: "example"` gives the built-in **Example** type in the document
-  language (Example, Ejemplo, Exemple, Notenbeispiel, Esempio, Exemplo,
-  谱例, 譜例, مثال), numbered `{h1}.{n}` like figures; it is added to a book's
-  `resourceTypes` when a resource uses it. Define your own type for another
-  name ("Music example", "Ex.").
-- Cite and place it like a figure: `:ref{id="ex-cadence"}` in the text,
-  `::resource{id="ex-cadence"}` to set it where it stands; placement,
-  captions and notes as in document-format.md §9.
-- A resource score is kept whole (it floats as one block). A score too long
-  for one page belongs in a fence, which breaks between systems.
-- CLI: `postext pdf chapters/ --resources res/` reads `.abc`, `.musicxml`,
-  `.mei` and `.krn` files in the folder as `example` resources named by the
-  file (`res/ex-cadence.musicxml` → `id: "ex-cadence"`).
+- **Attrs:** `id`/`#id`, `alt` (def embedded title+composer e.g. ABC `T:`/`C:` or MusicXML `<work-title>`/`<creator>`, unprinted), `style` (`scoreStyles`), `listing`. Unnumbered; breaks between systems; snaps next para to grid.
 
-## 4. Design: `scoreStyle`
+## 2. Numbered examples: `score` resources
 
 ```json
-"scoreStyle": {
-  "staffSize": { "value": 6, "unit": "mm" },
-  "musicFont": "Bravura",
-  "spacing": 1,
-  "barNumbers": "system",
-  "systemGap": { "value": 3, "unit": "mm" },
-  "marginTop": { "value": 6, "unit": "pt" },
-  "marginBottom": { "value": 6, "unit": "pt" },
-  "minSystemsAtBreak": 2
-},
-"scoreStyles": [
-  { "id": "small", "name": "Small examples", "staffSize": { "value": 4.5, "unit": "mm" }, "barNumbers": "none" }
-]
+{ "id": "ex-cadence", "typeId": "example", "kind": "score", "caption": "Authentic cadence in G major",
+  "file": "resources/ex-cadence.musicxml" }
 ```
+Inline: `"score": { "format": "abc|musicxml|mei|humdrum", "source": "...", "styleId": "small" }`.
+`typeId: "example"` uses localized **Example** (`{h1}.{n}`); embed `::resource{id="ex-cadence"}`, cite `:ref{id="ex-cadence"}`. Resource scores float whole (single-page); multi-page belongs in fences. CLI `postext pdf chapters/ --resources res/` auto-imports `.abc`/`.musicxml`/`.mei`/`.krn`.
 
-Mapping a source's design:
+## 3. Configuration: `scoreStyle` & `scoreStyles`
 
-- **Staff size** (rastral): measure the distance from the bottom to the top
-  line of a five-line staff in the source. School books 6–7 mm, textbooks
-  and methods 5–6 mm, examples inside running text 4–5 mm, pocket hymnals
-  4 mm.
-- **Music font**: Bravura (Steinberg, the SMuFL reference, traditional
-  plate look), Leland (MuseScore, lighter), Petaluma (handwritten jazz
-  look), Leipzig and Gootville (Verovio's own). Match the weight of the
-  noteheads and the shape of the treble clef.
-- **Text font** (lyrics, tempo, directions): defaults to the body face. Set
-  `textFont` when the source sets lyrics in another face.
-- **spacing** above 1 spreads the notes (fewer bars per system); below 1
-  packs them.
-- **minSystemsAtBreak**: fewest systems a score leaves at a column foot or
-  carries over; a score with fewer than twice this moves whole.
-- **color** defaults to the body text colour; spot-colour books set the ink
-  here.
+`ScoreStyleConfig` (`scoreStyle`) sets defaults; `NamedScoreStyleConfig` (`scoreStyles[]`) adds `id`, `name?` and overrides any field:
+- `enabled` (`boolean`, def `true`): `false` renders fences as listings.
+- `staffSize` (`Dimension`): 5-line height (school 6-7mm, textbook 5-6mm, running 4-5mm, hymnal 4mm).
+- `musicFont`: `'Bravura'` | `'Leland'` | `'Petaluma'` (jazz) | `'Leipzig'` | `'Gootville'`.
+- `textFont`: lyrics/directions face (def body; wide syllables auto-scale).
+- `spacing`: horizontal density (`>1` spreads, `<1` packs). `barNumbers`: `'none' | 'system' | 'every'`.
+- `systemGap`, `marginTop`, `marginBottom`: `Dimension`. `color`: `ColorValue` (def body text).
+- `minSystemsAtBreak`: min systems kept at break (`< 2 * minSystemsAtBreak` moves whole).
 
-## 5. Porting checklist
+## 4. Porting, outputs & traps
 
-1. Find the music in the source: engraved examples (images or vector
-   art in a PDF), embedded fonts named Bravura, Maestro, Opus, Petrucci or
-   Sonata, chord symbols over lyrics.
-2. Get the notation as text. Best: the publisher's MusicXML or MEI files.
-   Next: re-enter short examples in ABC or Humdrum. Scans: optical music
-   recognition (Audiveris, MuseScore's import, Soundslice) is a manual step;
-   proof every bar against the source.
-3. One fence per unnumbered example in the text; one resource per numbered
-   example, its caption from the source, `typeId: "example"`.
-4. Measure the staff size and pick the music font; set `scoreStyle`. Small
-   examples in the margin or in boxes get a named style.
-5. Render the chapter and compare page breaks with the source
-   (verification.md). Bars per system follow `spacing`, the staff size and
-   the column width, not the source's system breaks (breaks written in the
-   notation are not kept yet): tune `spacing` and `staffSize` until the
-   systems hold about as many bars as the source's.
-
-## 6. Traps
-
-- ABC with several voices sets only the first: write parts in MusicXML,
-  MEI or Humdrum.
-- A Humdrum fence must keep its tabs; editors that turn tabs into spaces
-  break it.
-- Titles inside the notation (ABC `T:`, MusicXML `<work-title>`) are not
-  printed: they give the alt text. Put the title in a caption or the text.
-- The engraver loads only for books with music (about 3.7 MB compressed).
-  Until it is ready the preview shows grey placeholder boxes.
-- The Word exports (semantic and formatted) keep notation fences verbatim
-  in a *Postext Source* content control: Word shows the notation as text
-  and edits to it come back on `import-docx`. The page facsimile
-  (`--variant facsimile`) shows the engraved score as a picture, which is
-  display only.
+- Detect staves/music fonts (`Bravura`/`Maestro`/`Opus`/`Petrucci`/`Sonata`); prefer MusicXML/MEI, hand-key ABC/Humdrum, or proof OMR. Rastral height -> `staffSize`; tune `spacing` for bars/system (source breaks ignored).
+- **Outputs:** Vectors in Canvas/HTML/EPUB (inline SVG) and tagged PDF (`Figure`+alt). Word `semantic`/`formatted` keep source in *Postext Source* content control for `import-docx`; `--variant facsimile` exports images.
+- **Traps:** 1-voice ABC only; tabs->spaces breaks Humdrum; embedded titles feed `alt` only; Verovio (~3.7 MB) loads lazily.
