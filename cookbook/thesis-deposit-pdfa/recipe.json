@@ -23,10 +23,19 @@
       "pdf-export",
       "frontmatter",
       "opener-design",
+      "opener-band",
       "heading-attributes",
       "running-heads",
+      "page-role-filters",
       "mirrored-margins",
-      "color-palette"
+      "table-model",
+      "table-style",
+      "paragraph-styles",
+      "callout-styles",
+      "color-palette",
+      "emphasis-colours",
+      "widows-orphans-runts",
+      "screen-overrides"
     ]
   },
   "answers": [
@@ -34,8 +43,8 @@
   ],
   "gotchas": [],
   "engine": {
-    "postext": "1.124.0",
-    "postextPdf": "1.124.0"
+    "postext": "1.139.6",
+    "postextPdf": "1.139.6"
   },
   "kit": [
     "core",
@@ -50,9 +59,38 @@
     ]
   },
   "capture": {
-    "hero": 3,
+    "hero": 1,
     "card": "page",
-    "pages": "all"
+    "pages": "all",
+    "expect": {
+      "pages": [
+        5,
+        5
+      ]
+    }
+  },
+  "downloads": {
+    "pdf": true
+  },
+  "folio": {
+    "paper": {
+      "type": "bookWove",
+      "grammage": 90,
+      "shade": "#fbfdfc"
+    },
+    "binding": {
+      "type": "hardcover",
+      "cover": "case",
+      "coverMaterial": "cloth",
+      "coverColor": "#1b4036"
+    },
+    "surface": {
+      "type": "plain",
+      "color": "#d6dcda"
+    },
+    "lighting": {
+      "environment": "overcast"
+    }
   },
   "credits": {
     "authors": [
@@ -88,7 +126,7 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-12-12",
-  "updated": "2026-12-12",
+  "updated": "2026-12-17",
   "related": [
     "thesis-abbreviations-and-glossary",
     "accessible-tagged-pdf",
