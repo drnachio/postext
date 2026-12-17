@@ -15,7 +15,7 @@ Il manuale di procedure di una piccola biblioteca di quartiere, per i volontari 
 
 ### 1 · Scrivi ogni diagramma nel testo
 
-Il Markdown contiene semplici blocchi ` ```mermaid `, lo stesso codice che si vede su GitHub o in un editor Mermaid. Gli attributi dopo il linguaggio lo collocano come una figura qualsiasi: `caption` lo numera, `#fig:lend` gli dà l’id che `:ref{id="fig:lend"}` cita, e `size=page` lascia che il grafico a barre occupi tutta la gabbia del testo. Quando cambia una procedura, il disegno cambia insieme al paragrafo accanto.
+Il Markdown contiene semplici blocchi ` ```mermaid `, lo stesso codice che si vede su GitHub o in un editor Mermaid. Gli attributi dopo il linguaggio lo collocano come una figura qualsiasi: `caption` lo numera, `#fig:lend` gli dà l’id che `:ref{id="fig:lend"}` cita, `placement=here` tiene ogni disegno accanto alla sua procedura, e `size=page` lascia che il grafico a barre occupi tutta la gabbia del testo. Quando cambia una procedura, il disegno cambia insieme al paragrafo accanto.
 
 ### 2 · Dai al libro un solo aspetto per i diagrammi
 
@@ -23,7 +23,7 @@ La [risposta breve](#la-risposta-breve) imposta la sezione `diagrams`: il caratt
 
 ### 3 · Colora per significato, non per diagramma
 
-Il diagramma di flusso si limita a nominare classi (`B[Scan the card]:::action`, `F[Call the librarian]:::staff`). L’aspetto di una classe lo decide il libro, in `diagrams.classes`: un fondo verde per i passaggi del volontario stesso, un bordo color mattone più spesso e il testo in semigrassetto per quelli del bibliotecario. Un colore scritto nel diagramma (`style F fill:#f00`) viene escluso con un avviso, così un diagramma copiato da una wiki non può portare la propria tavolozza nel libro.
+Il diagramma di flusso e quello di stato si limitano a nominare classi (`B[Scan the card]:::action`, `F[Call the librarian]:::staff`, `class Repair staff`). L’aspetto di una classe lo decide il libro, in `diagrams.classes`: un fondo verde per i passaggi del volontario stesso, un bordo color mattone più spesso e il testo in semigrassetto per quelli del bibliotecario. Un colore scritto nel diagramma (`style F fill:#f00`) viene escluso con un avviso, così un diagramma copiato da una wiki non può portare la propria tavolozza nel libro.
 
 ### 4 · Crea un tema tutto del libro
 
@@ -56,7 +56,7 @@ Un blocco marcato `{listing}` stampa il suo Mermaid come codice, per una pagina 
 postext diagram process-manual-mermaid-diagrams.postext --id fig:lend --json --check-only
 ```
 
-`postext diagram` disegna da sola una figura del libro, con i suoi caratteri, le sue classi e il suo tema, alla larghezza della colonna in cui va in stampa, e risponde in una frazione di secondo senza costruire il libro (postext 1.136). Qui segnala che il diagramma di flusso del prestito, più alto della gabbia del testo una volta aggiunta sotto la didascalia, è composto al 93% della sua dimensione, e che le sue linee più sottili si stampano allora a 0,28 pt, sotto `diagrams.print.minStrokeWidth`. Ispessisci `edge.width` o accorcia il diagramma, e chiedi di nuovo. `--all -o snapshots/` scrive ogni diagramma del libro come SVG, da confrontare in una pull request.
+`postext diagram` disegna da sola una figura del libro, con i suoi caratteri, le sue classi e il suo tema, alla larghezza della colonna in cui va in stampa, e risponde in una frazione di secondo senza costruire il libro (postext 1.136). Riporta scala, dimensioni stampate in millimetri, tratto più sottile ed etichetta più piccola, e segnala quel che scende sotto `diagrams.print.minStrokeWidth` o `minTextSize`, così puoi ispessire `edge.width` o accorciare le etichette prima di compilare l’intero libro. `--all -o snapshots/` scrive ogni diagramma del libro come SVG, da confrontare in una pull request.
 
 ## Errori frequenti
 

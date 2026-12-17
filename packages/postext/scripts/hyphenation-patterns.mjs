@@ -25,12 +25,38 @@
  * divides the parts of a compound one by one. A file that loads another
  * (`\input hyph-no.tex`, Bokmål and Nynorsk) imports that file's module and
  * adds its own exceptions. Nothing else changes: the modules hold the same
- * patterns, deflate-compressed (fflate level 9) as newline-separated UTF-8
- * TeX patterns (`_` for a word's edge), inflated on first use (#2190).
+ * patterns, front-coded in UTF-16 code-unit order and raw-deflate-compressed
+ * (zlib level 9) as UTF-8 TeX patterns (`_` for a word's edge), inflated on
+ * first use (#2190, #2361).
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { deflateSync } from 'fflate';
+import { deflateRawSync } from 'node:zlib';
+
+/** Front-codes UTF-8 TeX patterns sorted in UTF-16 code-unit order (#2361):
+ *  each record starts with a 1-byte prefix length `k` in `0x00..0x1f`
+ *  (UTF-16 code units shared with the previous pattern, never splitting a
+ *  surrogate pair) followed by the suffix characters (all `>= 0x20`). */
+function frontCodePatterns(patterns) {
+  const sorted = [...patterns].sort();
+  const parts = new Array(sorted.length);
+  let prev = '';
+  for (let i = 0; i < sorted.length; i++) {
+    const s = sorted[i];
+    for (let j = 0; j < s.length; j++) {
+      if (s.charCodeAt(j) < 0x20) {
+        throw new Error(`Pattern contains control byte < 0x20: ${JSON.stringify(s)}`);
+      }
+    }
+    let k = 0;
+    const lim = Math.min(prev.length, s.length, 31);
+    while (k < lim && prev.charCodeAt(k) === s.charCodeAt(k)) k++;
+    if (k > 0 && k < s.length && (s.charCodeAt(k) & 0xfc00) === 0xdc00) k--;
+    parts[i] = String.fromCharCode(k) + s.slice(k);
+    prev = s;
+  }
+  return parts.join('');
+}
 
 /** Module id → [TeX file, folder under patterns/]. */
 const FILES = {
@@ -84,8 +110,8 @@ for (const [id, [file, dir]] of Object.entries(FILES)) {
     ' */',
   ];
   const liangImport = dir === '.' ? '../liang.js' : '../../liang.js';
-  const sortedPatterns = [...sizes.keys()].sort((a, b) => a - b).flatMap((n) => [...sizes.get(n)]);
-  const compressed = Buffer.from(deflateSync(Buffer.from(sortedPatterns.join('\n'), 'utf8'), { level: 9 })).toString('base64');
+  const allPatterns = [...sizes.values()].flatMap((set) => [...set]);
+  const compressed = deflateRawSync(Buffer.from(frontCodePatterns(allPatterns), 'utf8'), { level: 9 }).toString('base64');
   const lines = base
     ? [
       ...head,

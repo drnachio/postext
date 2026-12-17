@@ -15,7 +15,7 @@ Le manuel de procédures d’une petite bibliothèque de quartier, pour les bén
 
 ### 1 · Écrire chaque diagramme dans le texte
 
-Le Markdown contient de simples blocs ` ```mermaid `, le même code qui s’affiche sur GitHub ou dans un éditeur Mermaid. Les attributs placés après le langage le traitent comme n’importe quelle figure : `caption` le numérote, `#fig:lend` lui donne l’id que cite `:ref{id="fig:lend"}`, et `size=page` laisse l’histogramme occuper tout le bloc de texte. Quand une procédure change, le dessin change avec le paragraphe voisin.
+Le Markdown contient de simples blocs ` ```mermaid `, le même code qui s’affiche sur GitHub ou dans un éditeur Mermaid. Les attributs placés après le langage le traitent comme n’importe quelle figure : `caption` le numérote, `#fig:lend` lui donne l’id que cite `:ref{id="fig:lend"}`, `placement=here` garde chaque dessin près de sa procédure, et `size=page` laisse l’histogramme occuper tout le bloc de texte. Quand une procédure change, le dessin change avec le paragraphe voisin.
 
 ### 2 · Donner au livre une seule allure pour ses diagrammes
 
@@ -23,7 +23,7 @@ La [réponse courte](#la-réponse-courte) règle la section `diagrams` : la poli
 
 ### 3 · Colorer selon le sens, pas selon le diagramme
 
-L’organigramme ne fait que nommer des classes (`B[Scan the card]:::action`, `F[Call the librarian]:::staff`). L’aspect d’une classe est décidé par le livre, dans `diagrams.classes` : un fond vert pour les étapes du bénévole lui-même, un contour brique plus épais et un texte demi-gras pour celles du bibliothécaire. Une couleur écrite dans le diagramme (`style F fill:#f00`) est ignorée avec un avertissement : un diagramme copié d’un wiki ne peut pas apporter sa propre palette dans le livre.
+L’organigramme et le diagramme d’états ne font que nommer des classes (`B[Scan the card]:::action`, `F[Call the librarian]:::staff`, `class Repair staff`). L’aspect d’une classe est décidé par le livre, dans `diagrams.classes` : un fond vert pour les étapes du bénévole lui-même, un contour brique plus épais et un texte demi-gras pour celles du bibliothécaire. Une couleur écrite dans le diagramme (`style F fill:#f00`) est ignorée avec un avertissement : un diagramme copié d’un wiki ne peut pas apporter sa propre palette dans le livre.
 
 ### 4 · Créer un thème propre au livre
 
@@ -56,7 +56,7 @@ Un bloc marqué `{listing}` imprime son Mermaid comme du code, pour une page qui
 postext diagram process-manual-mermaid-diagrams.postext --id fig:lend --json --check-only
 ```
 
-`postext diagram` dessine une seule figure du livre, avec ses polices, ses classes et son thème, à la largeur de la colonne où elle s’imprime, et répond en une fraction de seconde sans compiler le livre (postext 1.136). Ici, il signale que l’organigramme du prêt, plus haut que le bloc de texte une fois sa légende placée dessous, est composé à 93 % de sa taille, et que ses traits les plus fins s’impriment alors à 0,28 pt, sous `diagrams.print.minStrokeWidth`. Épaississez `edge.width` ou raccourcissez l’organigramme, puis relancez. `--all -o snapshots/` écrit tous les diagrammes du livre en SVG, à comparer dans une pull request.
+`postext diagram` dessine une seule figure du livre, avec ses polices, ses classes et son thème, à la largeur de la colonne où elle s’imprime, et répond en une fraction de seconde sans compiler le livre (postext 1.136). Il indique l’échelle du diagramme, sa taille imprimée en millimètres, son trait le plus fin et sa plus petite étiquette, et signale ce qui passe sous `diagrams.print.minStrokeWidth` ou `minTextSize` pour épaissir `edge.width` ou raccourcir des libellés avant de compiler tout le livre. `--all -o snapshots/` écrit tous les diagrammes du livre en SVG, à comparer dans une pull request.
 
 ## Erreurs fréquentes
 

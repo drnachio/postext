@@ -12,8 +12,8 @@ import { readyWasmInstance } from '../knuthPlass/wasm/engine.js';
 export interface HyphenationLanguage {
   readonly leftmin: number;
   readonly rightmin: number;
-  /** Raw deflate (level 9) + base64 of newline-separated UTF-8 TeX patterns,
-   *  inflated synchronously on first use. */
+  /** Raw deflate (level 9) + base64 of front-coded (or newline-separated)
+   *  UTF-8 TeX patterns, inflated synchronously on first use. */
   readonly compressed?: string;
   /** Legacy length-grouped pattern map (kept for tests and ad-hoc callers). */
   readonly patterns?: Readonly<Record<string, string>>;
@@ -115,9 +115,49 @@ interface TrieNode {
   vals: number[] | null;
 }
 
+function insertTsPatternUnits(root: TrieNode, units: readonly number[], len: number): void {
+  let cur = root;
+  let letterLen = 0;
+  let vals: number[] | null = null;
+  for (let i = 0; i < len; i++) {
+    const code = units[i]!;
+    if (code >= 0x30 && code <= 0x39) {
+      const d = code - 0x30;
+      if (d > 0) (vals ??= []).push((letterLen << 4) | d);
+    } else {
+      let map = cur.children;
+      if (!map) cur.children = map = new Map();
+      let next = map.get(code);
+      if (!next) {
+        next = { children: null, vals: null };
+        map.set(code, next);
+      }
+      cur = next;
+      letterLen++;
+    }
+  }
+  if (letterLen > 0) cur.vals = vals;
+}
+
 function buildTsTrie(text: string): TrieNode {
   const root: TrieNode = { children: null, vals: null };
   const n = text.length;
+  if (n > 0 && text.charCodeAt(0) === 0) {
+    const cur: number[] = [];
+    let hasRecord = false;
+    for (let i = 0; i < n; i++) {
+      const code = text.charCodeAt(i);
+      if (code < 0x20) {
+        if (hasRecord) insertTsPatternUnits(root, cur, cur.length);
+        cur.length = code < cur.length ? code : cur.length;
+        hasRecord = true;
+      } else {
+        cur.push(code);
+      }
+    }
+    if (hasRecord) insertTsPatternUnits(root, cur, cur.length);
+    return root;
+  }
   let start = 0;
   while (start < n) {
     let end = text.indexOf('\n', start);

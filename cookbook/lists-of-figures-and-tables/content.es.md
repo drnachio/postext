@@ -49,6 +49,8 @@ La espartina, la otra planta de la zona pionera, es una recién llegada. Nació 
 
 Más arriba, donde aún llegan las mareas vivas pero no las muertas, el limonio tiñe de lila la marisma media desde julio (:ref{id="lavender"}). Es perenne, con una roseta de hojas coriáceas y tallos rígidos y ramificados de flores pequeñas que conservan el color una vez secas. Las glándulas de sus hojas expulsan la sal que absorben las raíces.
 
+A su lado, y subiendo algo más hacia el suelo seco, crece la armeria, en almohadillas densas de hojas estrechas rematadas en primavera por cabezuelas rosadas. Cuando el limonio se apaga a finales de septiembre, los cálices secos siguen crujiendo sobre la marisma buena parte del invierno, reteniendo limo y dando abrigo a los insectos hasta las mareas vivas de primavera.
+
 # Aves del fango
 
 El fango es comida. Un metro cuadrado de fango de estuario puede albergar decenas de miles de caracolillos, además de gusanas, lombrices de arena, berberechos y el diminuto anfípodo *Corophium* en sus galerías. Cuando baja la marea, las limícolas la siguen por las llanuras, y cada especie busca su alimento a su propia profundidad (:ref{id="waders"}).

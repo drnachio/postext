@@ -15,7 +15,7 @@ Das Ablaufhandbuch einer kleinen Stadtteilbücherei, für die Ehrenamtlichen an 
 
 ### 1 · Jedes Diagramm in den Text schreiben
 
-Das Markdown enthält gewöhnliche ` ```mermaid `-Blöcke, derselbe Code, der auf GitHub oder in einem Mermaid-Editor angezeigt wird. Die Attribute nach der Sprache platzieren ihn wie jede Abbildung: `caption` nummeriert ihn, `#fig:lend` gibt ihm die Id, die `:ref{id="fig:lend"}` zitiert, und `size=page` lässt das Balkendiagramm über den ganzen Satzspiegel laufen. Ändert sich ein Ablauf, ändert sich die Zeichnung mit dem Absatz daneben.
+Das Markdown enthält gewöhnliche ` ```mermaid `-Blöcke, derselbe Code, der auf GitHub oder in einem Mermaid-Editor angezeigt wird. Die Attribute nach der Sprache platzieren ihn wie jede Abbildung: `caption` nummeriert ihn, `#fig:lend` gibt ihm die Id, die `:ref{id="fig:lend"}` zitiert, `placement=here` hält jede Zeichnung bei ihrem Ablauf, und `size=page` lässt das Balkendiagramm über den ganzen Satzspiegel laufen. Ändert sich ein Ablauf, ändert sich die Zeichnung mit dem Absatz daneben.
 
 ### 2 · Dem Buch ein Aussehen für seine Diagramme geben
 
@@ -23,7 +23,7 @@ Die [kurze Antwort](#die-kurze-antwort) legt den Abschnitt `diagrams` fest: die 
 
 ### 3 · Nach Bedeutung färben, nicht nach Diagramm
 
-Das Flussdiagramm nennt nur Klassen (`B[Scan the card]:::action`, `F[Call the librarian]:::staff`). Wie eine Klasse aussieht, entscheidet das Buch in `diagrams.classes`: eine grüne Füllung für die eigenen Schritte der Ehrenamtlichen, eine kräftigere ziegelrote Kontur und halbfetter Text für die der Bibliothekarin. Eine im Diagramm selbst geschriebene Farbe (`style F fill:#f00`) wird mit einer Warnung weggelassen, damit ein aus einem Wiki kopiertes Diagramm keine eigene Palette ins Buch bringt.
+Flussdiagramm und Zustandsdiagramm nennen nur Klassen (`B[Scan the card]:::action`, `F[Call the librarian]:::staff`, `class Repair staff`). Wie eine Klasse aussieht, entscheidet das Buch in `diagrams.classes`: eine grüne Füllung für die eigenen Schritte der Ehrenamtlichen, eine kräftigere ziegelrote Kontur und halbfetter Text für die der Bibliothekarin. Eine im Diagramm selbst geschriebene Farbe (`style F fill:#f00`) wird mit einer Warnung weggelassen, damit ein aus einem Wiki kopiertes Diagramm keine eigene Palette ins Buch bringt.
 
 ### 4 · Ein eigenes Thema für das Buch anlegen
 
@@ -56,7 +56,7 @@ Ein mit `{listing}` markierter Block druckt sein Mermaid als Code, für eine Sei
 postext diagram process-manual-mermaid-diagrams.postext --id fig:lend --json --check-only
 ```
 
-`postext diagram` zeichnet eine einzelne Abbildung des Buchs für sich, mit dessen Schriften, Klassen und Thema, in der Breite der Spalte, in der sie gedruckt wird, und antwortet in einem Bruchteil einer Sekunde, ohne das Buch zu bauen (postext 1.136). Hier meldet es, dass das Flussdiagramm der Ausleihe, das mit seiner Legende darunter höher ist als der Satzspiegel, auf 93 % seiner Größe gesetzt wird und seine feinsten Linien dann mit 0,28 pt drucken, unter `diagrams.print.minStrokeWidth`. Verstärken Sie `edge.width` oder kürzen Sie das Diagramm, und fragen Sie erneut. `--all -o snapshots/` schreibt jedes Diagramm des Buchs als SVG, um die Diagramme in einem Pull Request zu vergleichen.
+`postext diagram` zeichnet eine einzelne Abbildung des Buchs für sich, mit dessen Schriften, Klassen und Thema, in der Breite der Spalte, in der sie gedruckt wird, und antwortet in einem Bruchteil einer Sekunde, ohne das Buch zu bauen (postext 1.136). Es meldet Maßstab, Druckgröße in Millimetern, feinste Linie und kleinste Beschriftung und warnt bei Werten unter `diagrams.print.minStrokeWidth` oder `minTextSize`, damit Sie `edge.width` verstärken oder Beschriftungen kürzen können, bevor das ganze Buch gebaut wird. `--all -o snapshots/` schreibt jedes Diagramm des Buchs als SVG, um die Diagramme in einem Pull Request zu vergleichen.
 
 ## Häufige Fehler
 

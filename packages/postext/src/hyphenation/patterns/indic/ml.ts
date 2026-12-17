@@ -60,7 +60,7 @@ import type { HyphenationLanguage } from '../../liang.js';
 const language: HyphenationLanguage = {
   leftmin: 2,
   rightmin: 2,
-  compressed: "LdBHUgMxEIXhvW6jOeEARY4FGJOxMamIxpacw1VUPonf39Wbr99CPRq9khYxlLQUuYYN2IQt2IFd2IMDOIQjaMYQS2rAFTThGm7gFu7gHh7gEZ6gBW14hg68wCu8wTt8wCd8wTf8wC/8QRf+oQd9SJBhAEMYwThUJU9gCjOYwwKWoVrVx1WIq1pP1PFtUz1IFSHVhNw3VYhUI7HklmXbym3LJ+apeWaemxfmZdSFSTVLNa7Lda/e67Prs++z57Phs2NTuyzon4mc8ciaR0565KMe+Y7iGg==",
+  compressed: "Pc5pUsJAGITh9JGGE0YoAYGo5YYbCuKSco2hx124SldOYrXG/Hne/jXzJUFcDxC7pmf6ZsMMzNCMzKbZMttmx+yaPbMP8QDiGOIhxCOIxxBPIJ5CnEA8g3gOcQpxBvEC4hziJcQriNcQbyDmEG8h3kG8h/gA8RHiE8QC4jPEEuICIiFGiC8QXyG+QXyH4jRAcRZQpaOQtMS2j+z8XqqYVWnmv5uVN6toVtmsxf+KWQuKH1D8hOIXFL+huITiClWatZK/19153bxuUbesu6i7DIm4ColiatZM23RM1/RM3wzM0IzMOPwA",
 };
 
 export default language;

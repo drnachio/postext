@@ -1,11 +1,13 @@
 //! TeX/Liang hyphenation (#2190): a compact flat sorted-edge CSR trie over
 //! UTF-16 code units with a deduplicated nonzero digit-priority pool.
 //!
-//! Patterns are passed as newline-separated TeX pattern strings (with `_`
-//! marking word boundaries and ASCII digits `0`–`9` marking Liang priorities).
-//! Duplicate letter sequences follow last-wins semantics (matching `hypher`).
-//! Lookups run directly over UTF-16 code units padded with `_`, returning
-//! UTF-16 break offsets into the unpadded word.
+//! Patterns are passed either as a front-coded UTF-8 stream (leading `0x00`,
+//! each record prefixed by a 1-byte shared UTF-16 prefix length `0x00..=0x1f`,
+//! #2361) or as newline-separated TeX pattern strings (with `_` marking word
+//! boundaries and ASCII digits `0`–`9` marking Liang priorities). Duplicate
+//! letter sequences follow last-wins semantics (matching `hypher`). Lookups
+//! run directly over UTF-16 code units padded with `_`, returning UTF-16
+//! break offsets into the unpadded word.
 
 const NO_NODE: u32 = u32::MAX;
 const NO_EDGE: u32 = u32::MAX;
@@ -111,12 +113,94 @@ pub struct HyphenDict {
     root_ascii: [u32; ASCII_ROOT_LEN],
 }
 
+fn split_pattern_units(units: &[u16], letters: &mut Vec<u16>, vals: &mut Vec<u16>) {
+    letters.clear();
+    vals.clear();
+    for &cu in units {
+        if (b'0' as u16..=b'9' as u16).contains(&cu) {
+            let d = cu - (b'0' as u16);
+            if d > 0 {
+                let pos = letters.len() as u16;
+                vals.push((pos << 4) | d);
+            }
+        } else {
+            letters.push(cu);
+        }
+    }
+}
+
+fn insert_pattern(
+    bnodes: &mut Vec<BuildNode>,
+    bedges: &mut Vec<BuildEdge>,
+    root_ascii: &mut [u32; ASCII_ROOT_LEN],
+    pool: &mut ValuePool,
+    letters: &[u16],
+    vals: &[u16],
+) {
+    if letters.is_empty() {
+        return;
+    }
+    let mut cur: u32 = 0;
+    for &cu in letters {
+        let next = if cur == 0 && (cu as usize) < ASCII_ROOT_LEN {
+            let existing = root_ascii[cu as usize];
+            if existing != NO_NODE {
+                existing
+            } else {
+                let target = bnodes.len() as u32;
+                bnodes.push(BuildNode { first_edge: NO_EDGE, edge_count: 0, val_start: 0, val_len: 0 });
+                let edge_idx = bedges.len() as u32;
+                bedges.push(BuildEdge { ch: cu, target, next: bnodes[0].first_edge });
+                bnodes[0].first_edge = edge_idx;
+                bnodes[0].edge_count += 1;
+                root_ascii[cu as usize] = target;
+                target
+            }
+        } else {
+            let mut e = bnodes[cur as usize].first_edge;
+            let mut found = NO_NODE;
+            while e != NO_EDGE {
+                let edge = &bedges[e as usize];
+                if edge.ch == cu {
+                    found = edge.target;
+                    break;
+                }
+                e = edge.next;
+            }
+            if found != NO_NODE {
+                found
+            } else {
+                let target = bnodes.len() as u32;
+                bnodes.push(BuildNode { first_edge: NO_EDGE, edge_count: 0, val_start: 0, val_len: 0 });
+                let edge_idx = bedges.len() as u32;
+                bedges.push(BuildEdge { ch: cu, target, next: bnodes[cur as usize].first_edge });
+                bnodes[cur as usize].first_edge = edge_idx;
+                bnodes[cur as usize].edge_count += 1;
+                target
+            }
+        };
+        cur = next;
+    }
+
+    // Last-wins semantics (matches `hypher` when duplicate letter
+    // sequences appear, e.g. generated syllable overrides).
+    let (val_start, val_len) = pool.intern(vals);
+    bnodes[cur as usize].val_start = val_start;
+    bnodes[cur as usize].val_len = val_len;
+}
+
 impl HyphenDict {
-    /// Compiles newline-separated TeX patterns (`_` for word boundaries,
-    /// ASCII digits `0`–`9` for Liang priorities) into a compact flat CSR trie.
+    /// Compiles TeX patterns (`_` for word boundaries, ASCII digits `0`–`9`
+    /// for Liang priorities) into a compact flat CSR trie.
+    ///
+    /// Accepts either a front-coded UTF-8 stream (leading `0x00`, each record
+    /// prefixed by a 1-byte shared UTF-16 prefix length `0x00..=0x1f`, #2361)
+    /// or plain newline-separated UTF-8 patterns.
     pub fn from_patterns(text: &str) -> Self {
-        let mut bnodes = Vec::with_capacity(text.len() / 3 + 16);
-        let mut bedges = Vec::with_capacity(text.len() / 3 + 16);
+        let front_coded = text.as_bytes().first() == Some(&0);
+        let cap = if front_coded { text.len() / 2 + 16 } else { text.len() / 3 + 16 };
+        let mut bnodes = Vec::with_capacity(cap);
+        let mut bedges = Vec::with_capacity(cap);
         bnodes.push(BuildNode { first_edge: NO_EDGE, edge_count: 0, val_start: 0, val_len: 0 });
         let mut pool = ValuePool::new();
         let mut root_ascii = [NO_NODE; ASCII_ROOT_LEN];
@@ -125,76 +209,48 @@ impl HyphenDict {
         let mut vals: Vec<u16> = Vec::with_capacity(16);
         let mut utf16_buf = [0u16; 2];
 
-        for raw_line in text.split('\n') {
-            let line = raw_line.strip_suffix('\r').unwrap_or(raw_line);
-            if line.is_empty() {
-                continue;
-            }
-            letters.clear();
-            vals.clear();
-            for ch in line.chars() {
-                if ch.is_ascii_digit() {
-                    let d = (ch as u8) - b'0';
-                    if d > 0 {
-                        let pos = letters.len() as u16;
-                        vals.push((pos << 4) | u16::from(d));
+        if front_coded {
+            let mut cur_pat: Vec<u16> = Vec::with_capacity(32);
+            let mut has_record = false;
+            for ch in text.chars() {
+                if (ch as u32) < 0x20 {
+                    if has_record {
+                        split_pattern_units(&cur_pat, &mut letters, &mut vals);
+                        insert_pattern(&mut bnodes, &mut bedges, &mut root_ascii, &mut pool, &letters, &vals);
                     }
+                    let keep = (ch as usize).min(cur_pat.len());
+                    cur_pat.truncate(keep);
+                    has_record = true;
                 } else {
-                    let encoded = ch.encode_utf16(&mut utf16_buf);
-                    letters.extend_from_slice(encoded);
+                    cur_pat.extend_from_slice(ch.encode_utf16(&mut utf16_buf));
                 }
             }
-            if letters.is_empty() {
-                continue;
+            if has_record {
+                split_pattern_units(&cur_pat, &mut letters, &mut vals);
+                insert_pattern(&mut bnodes, &mut bedges, &mut root_ascii, &mut pool, &letters, &vals);
             }
-
-            let mut cur: u32 = 0;
-            for &cu in &letters {
-                let next = if cur == 0 && (cu as usize) < ASCII_ROOT_LEN {
-                    let existing = root_ascii[cu as usize];
-                    if existing != NO_NODE {
-                        existing
-                    } else {
-                        let target = bnodes.len() as u32;
-                        bnodes.push(BuildNode { first_edge: NO_EDGE, edge_count: 0, val_start: 0, val_len: 0 });
-                        let edge_idx = bedges.len() as u32;
-                        bedges.push(BuildEdge { ch: cu, target, next: bnodes[0].first_edge });
-                        bnodes[0].first_edge = edge_idx;
-                        bnodes[0].edge_count += 1;
-                        root_ascii[cu as usize] = target;
-                        target
-                    }
-                } else {
-                    let mut e = bnodes[cur as usize].first_edge;
-                    let mut found = NO_NODE;
-                    while e != NO_EDGE {
-                        let edge = &bedges[e as usize];
-                        if edge.ch == cu {
-                            found = edge.target;
-                            break;
+        } else {
+            for raw_line in text.split('\n') {
+                let line = raw_line.strip_suffix('\r').unwrap_or(raw_line);
+                if line.is_empty() {
+                    continue;
+                }
+                letters.clear();
+                vals.clear();
+                for ch in line.chars() {
+                    if ch.is_ascii_digit() {
+                        let d = (ch as u8) - b'0';
+                        if d > 0 {
+                            let pos = letters.len() as u16;
+                            vals.push((pos << 4) | u16::from(d));
                         }
-                        e = edge.next;
-                    }
-                    if found != NO_NODE {
-                        found
                     } else {
-                        let target = bnodes.len() as u32;
-                        bnodes.push(BuildNode { first_edge: NO_EDGE, edge_count: 0, val_start: 0, val_len: 0 });
-                        let edge_idx = bedges.len() as u32;
-                        bedges.push(BuildEdge { ch: cu, target, next: bnodes[cur as usize].first_edge });
-                        bnodes[cur as usize].first_edge = edge_idx;
-                        bnodes[cur as usize].edge_count += 1;
-                        target
+                        let encoded = ch.encode_utf16(&mut utf16_buf);
+                        letters.extend_from_slice(encoded);
                     }
-                };
-                cur = next;
+                }
+                insert_pattern(&mut bnodes, &mut bedges, &mut root_ascii, &mut pool, &letters, &vals);
             }
-
-            // Last-wins semantics (matches `hypher` when duplicate letter
-            // sequences appear, e.g. generated syllable overrides).
-            let (val_start, val_len) = pool.intern(&vals);
-            bnodes[cur as usize].val_start = val_start;
-            bnodes[cur as usize].val_len = val_len;
         }
 
         // Flatten into CSR with edges sorted ascending by UTF-16 code unit.
@@ -425,5 +481,65 @@ mod tests {
         assert_eq!(hyphenate_word(&dict, "", 2, 2), vec![""]);
         assert_eq!(hyphenate_word(&dict, "abc", 2, 2), vec!["abc"]);
         assert_eq!(hyphenate_word(&dict, "abcb", 2, 2), vec!["ab", "cb"]);
+    }
+
+    fn front_code(patterns: &[&str]) -> String {
+        let mut sorted: Vec<Vec<u16>> = patterns.iter().map(|s| s.encode_utf16().collect()).collect();
+        sorted.sort();
+        let mut out = String::new();
+        let mut prev: &[u16] = &[];
+        for pat in &sorted {
+            let mut k = 0usize;
+            let lim = prev.len().min(pat.len()).min(31);
+            while k < lim && prev[k] == pat[k] {
+                k += 1;
+            }
+            if k > 0 && k < pat.len() && (pat[k] & 0xfc00) == 0xdc00 {
+                k -= 1;
+            }
+            out.push(char::from_u32(k as u32).unwrap());
+            out.push_str(&String::from_utf16(&pat[k..]).unwrap());
+            prev = pat;
+        }
+        out
+    }
+
+    #[test]
+    fn front_coded_matches_newline_separated_identically() {
+        let patterns = [
+            "_hy3ph",
+            "hy1p",
+            "he2n",
+            "3na",
+            "1ti",
+            "2on_",
+            "1ба",
+            "1ва",
+            "1га",
+            "1да",
+            "1жа",
+            "1за",
+            "1ка",
+            "1ла",
+            "1ма",
+            "1на",
+            "1a2bcdefghijklmnopqrstuvwxyz1234567890",
+            "1a2bcdefghijklmnopqrstuvwxyz1234567891",
+        ];
+        let plain = HyphenDict::from_patterns(&patterns.join("\n"));
+        let fc = HyphenDict::from_patterns(&front_code(&patterns));
+        assert_eq!(fc.node_count(), plain.node_count());
+        assert_eq!(fc.value_count(), plain.value_count());
+        assert_eq!(hyphenate_word(&fc, "hyphenation", 2, 2), hyphenate_word(&plain, "hyphenation", 2, 2));
+        assert_eq!(hyphenate_word(&fc, "балаган", 2, 2), hyphenate_word(&plain, "балаган", 2, 2));
+    }
+
+    #[test]
+    fn front_coded_handles_empty_and_clamped_prefix_lengths() {
+        // Single empty record and clamped k > prev.len() never panic.
+        let empty = HyphenDict::from_patterns("\x00");
+        assert_eq!(empty.node_count(), 1);
+        let clamped = HyphenDict::from_patterns("\x00a1b\x1fc");
+        assert_eq!(hyphenate_word(&clamped, "abcb", 1, 1), vec!["a", "bcb"]);
     }
 }
