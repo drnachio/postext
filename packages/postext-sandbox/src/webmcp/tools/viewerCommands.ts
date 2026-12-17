@@ -1,6 +1,7 @@
 // The buttons of the viewers' toolbars and what a click does on their
 // pages: lay out or write again, print, download, play a video.
 
+import { downloadBytes } from '../../storage/persistence/files.js';
 import { VIEWPORT_TABS } from '../../storage/viewHash.js';
 import type { ViewportTab } from '../../types/index.js';
 import { folioSupported } from '../../viewport/folio/folioSupport.js';
@@ -17,7 +18,7 @@ type ViewerAction = (typeof ACTIONS)[number];
 const ACTION_VIEWERS: Partial<Record<ViewerAction, readonly ViewportTab[]>> = {
   print: ['pdf'],
   check: ['pdf'],
-  download: ['pdf', 'epub', 'scorm'],
+  download: ['pdf', 'epub', 'scorm', 'jats'],
   play_video: ['folio', 'html'],
   stop_video: ['folio', 'html'],
 };
@@ -33,8 +34,8 @@ const listVideos = (videos: readonly ViewerVideo[] | undefined): string =>
 export function viewerCommandTools(host: SandboxToolHost): WebMcpTool[] {
   const { store } = host;
 
-  /** The file a PDF or EPUB tab shows, or the reason it shows none. */
-  const fileOnScreen = (tab: 'pdf' | 'epub', controls: ViewerControls): { name: string; bytes: Uint8Array } => {
+  /** The file a PDF, EPUB or JATS tab shows, or the reason it shows none. */
+  const fileOnScreen = (tab: 'pdf' | 'epub' | 'jats', controls: ViewerControls): { name: string; bytes: Uint8Array; mime: string } => {
     const status = controls.status();
     const name = tab.toUpperCase();
     if (status.generating) throw new ToolError(`The ${name} is being written${typeof status.progress === 'number' ? ` (${Math.round(status.progress * 100)}% of the ${status.phase ?? 'work'})` : ''}: its buttons are off until it is. sandbox_run_viewer with action regenerate waits for it.`);
@@ -47,12 +48,12 @@ export function viewerCommandTools(host: SandboxToolHost): WebMcpTool[] {
   const runViewer: WebMcpTool = {
     name: 'sandbox_run_viewer',
     title: "Sandbox: run a viewer's command",
-    description: "Press a button of a viewer's toolbar, or play a video on its pages. regenerate lays the pages of the Canvas, Folio or HTML viewer out again, or writes the PDF, the EPUB or the SCORM package again, and waits for it: the answer carries the viewer's status (pages, file size, an EPUB's warnings, and for a PDF with conformance targets its conformance report: targets declared and written, what the writer changed with the setting of each, attachments, XMP, tagging, a few rules read back and the postext pdf --validate command). print opens the browser's print dialog on the PDF on screen, for the reader to confirm. check reads the PDF on screen back from its bytes and answers with what the Check for print button shows: a verdict (critical, warning, or ok: no problems in what was checked, which is never a promise the printer will take it), the file's items (PDF/X and output intent, trim and bleed, fonts embedded, plates, RGB with and without a profile, transparency), the preflight's findings on the rendered pages and what the check does not read. download saves the PDF or EPUB on screen through the browser, as it is, even when the book has changed since (sandbox_export writes a fresh file and can hand its bytes back). On the SCORM tab, download writes the package of the chapters and sections ticked and saves it. play_video plays a video of the pages in the Folio (on the open spread) or the HTML viewer, as a click on it does: the one of a resource, on a page or at a point, or the first one on show; stop_video stops them. A viewer other than the one on screen is switched to first. sandbox_set_view changes a viewer's settings; sandbox_go_to_page turns its pages.",
+    description: "Press a button of a viewer's toolbar, or play a video on its pages. regenerate lays the pages of the Canvas, Folio or HTML viewer out again, or writes the PDF, the EPUB, the SCORM package or the JATS XML again, and waits for it: the answer carries the viewer's status (pages, file size, an EPUB's warnings, and for a PDF with conformance targets its conformance report: targets declared and written, what the writer changed with the setting of each, attachments, XMP, tagging, a few rules read back and the postext pdf --validate command). print opens the browser's print dialog on the PDF on screen, for the reader to confirm. check reads the PDF on screen back from its bytes and answers with what the Check for print button shows: a verdict (critical, warning, or ok: no problems in what was checked, which is never a promise the printer will take it), the file's items (PDF/X and output intent, trim and bleed, fonts embedded, plates, RGB with and without a profile, transparency), the preflight's findings on the rendered pages and what the check does not read. download saves the PDF, EPUB or JATS XML on screen through the browser, as it is, even when the book has changed since (sandbox_export writes a fresh file and can hand its bytes back). On the SCORM tab, download writes the package of the chapters and sections ticked and saves it. play_video plays a video of the pages in the Folio (on the open spread) or the HTML viewer, as a click on it does: the one of a resource, on a page or at a point, or the first one on show; stop_video stops them. A viewer other than the one on screen is switched to first. sandbox_set_view changes a viewer's settings; sandbox_go_to_page turns its pages.",
     inputSchema: {
       type: 'object',
       properties: {
         viewer: { type: 'string', enum: VIEWPORT_TABS, description: 'The viewer tab to act in; the one on screen when left out. Another one is switched to.' },
-        action: { type: 'string', enum: ACTIONS, description: 'regenerate: every viewer. print, check: pdf. download: pdf, epub, scorm. play_video, stop_video: folio, html.' },
+        action: { type: 'string', enum: ACTIONS, description: 'regenerate: every viewer. print, check: pdf. download: pdf, epub, scorm, jats. play_video, stop_video: folio, html.' },
         wait: { type: 'boolean', description: 'regenerate: wait until the pages are laid out or the file is written (default true; a PDF or an EPUB of a long book takes minutes). false answers at once, with the status as the work starts.' },
         resource: { type: 'string', description: 'play_video: the id of the video resource to play.' },
         page: { type: 'integer', description: 'play_video: the page the video is on, by the number printed on it.' },
@@ -93,7 +94,7 @@ export function viewerCommandTools(host: SandboxToolHost): WebMcpTool[] {
           await sleep(80);
           return answer({ regenerating: true, ...(underWay ? { alreadyUnderWay: true } : {}) });
         }
-        const isFile = tab === 'pdf' || tab === 'epub' || tab === 'scorm';
+        const isFile = tab === 'pdf' || tab === 'epub' || tab === 'scorm' || tab === 'jats';
         let status = underWay ? await whenViewerIdle(tab, controls, { signal }) : controls.status();
         // What was under way is the fresh file, unless the book changed
         // meanwhile or it failed.
@@ -140,10 +141,15 @@ export function viewerCommandTools(host: SandboxToolHost): WebMcpTool[] {
       }
 
       if (action === 'download') {
-        const file = fileOnScreen(tab as 'pdf' | 'epub', controls);
-        if (!controls.download) throw new ToolError(`The ${tab} viewer cannot download from here.`);
+        const file = fileOnScreen(tab as 'pdf' | 'epub' | 'jats', controls);
+        if (controls.download) {
+          controls.download();
+        } else if (tab === 'jats') {
+          if (typeof document !== 'undefined') downloadBytes(file.bytes, file.name, file.mime);
+        } else {
+          throw new ToolError(`The ${tab} viewer cannot download from here.`);
+        }
         const stale = controls.status().stale === true;
-        controls.download();
         return answer({
           downloaded: file.name,
           size: file.bytes.byteLength,

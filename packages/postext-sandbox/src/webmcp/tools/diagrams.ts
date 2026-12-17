@@ -66,7 +66,7 @@ export function diagramTools(host: SandboxToolHost): WebMcpTool[] {
   const renderDiagramTool: WebMcpTool = {
     name: 'sandbox_render_diagram',
     title: 'Sandbox: one diagram by itself',
-    description: 'One diagram written as code (Mermaid, Graphviz DOT, D2, PlantUML) drawn as the book sets it, without laying the book out: in its faces, ink, diagrams settings and themes, at the width of the column it prints in (or the text block for size=page), fitted to the page with its caption, as postext diagram --json does. Name it by id (a fence\'s #id or a diagram resource\'s id; with chapter, among that chapter\'s fences) or pass source and format to try a diagram before it is written. The answer is a JSON text with its scale, printed size in mm, thinnest stroke and smallest word in pt, alt text, its boxes (nodes, in px of the natural drawing, and em, for layout hints) and the problems sandbox_check_document would report for it (syntaxError, scaled, hairline, textTooSmall, staleHint…), the same fields as the command line; with image, a PNG of the drawing (its words in the browser\'s faces). nudge tries layout hints ({"B": {"x": 1.5, "y": -1}}) without writing them; sandbox_edit_text writes the fence.',
+    description: 'One diagram written as code (Mermaid, Graphviz DOT, D2, PlantUML) drawn as the book sets it, without laying the book out: in its faces, ink, diagrams settings and themes, at the width of the column it prints in (or the text block for size=page), fitted to the page with its caption, as postext diagram --json does. Name it by id (a fence\'s #id or a diagram resource\'s id; with chapter, among that chapter\'s fences) or pass source and format to try a diagram before it is written. The answer is a JSON text with its scale, printed size in mm, thinnest stroke and smallest word in pt, alt text, its boxes (nodes, in px of the natural drawing, and em, for layout hints) and the problems sandbox_get_warnings would report for it (syntaxError, scaled, hairline, textTooSmall, staleHint…), the same fields as the command line; with output "png" (default) and image true, a PNG of the drawing (its words in the browser\'s faces); with output "svg", the resolved SVG markup in svg without rasterisation. nudge tries layout hints ({"B": {"x": 1.5, "y": -1}}) without writing them; sandbox_edit_text writes the fence.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -78,7 +78,8 @@ export function diagramTools(host: SandboxToolHost): WebMcpTool[] {
         fit: { type: 'string', enum: ['column', 'natural'], description: 'Override diagrams.fit.' },
         theme: { type: 'string', description: 'Override the diagram\'s theme.' },
         nudge: { type: 'object', description: 'Layout hints to try, by node name: { "B": { "x": 1.5, "y": -1 } } in em.', additionalProperties: { type: 'object', properties: { x: { type: 'number' }, y: { type: 'number' } }, additionalProperties: false } },
-        image: { type: 'boolean', description: 'Add a PNG of the drawing (default true).' },
+        output: { type: 'string', enum: ['png', 'svg'], description: 'Output format: png (default, rasterised when image is true) or svg (returns the resolved SVG markup in svg without rasterisation).' },
+        image: { type: 'boolean', description: 'Add a PNG of the drawing when output is png (default true).' },
         imageWidth: { type: 'integer', minimum: 160, maximum: 2400, description: 'Width of the PNG in pixels (default 900).' },
       },
       additionalProperties: false,
@@ -128,6 +129,10 @@ export function diagramTools(host: SandboxToolHost): WebMcpTool[] {
         ...(args.nudge ? { nudge: args.nudge as Record<string, { x: number; y: number }> } : {}),
       });
       const report = diagramReport(id, source, input, d, caption);
+      if (args.output === 'svg') {
+        const svg = d.render.drawing.svg.replace(/currentColor/g, d.ink);
+        return { ...report, svg };
+      }
       const images = args.image === false || d.failed ? [] : [await diagramImage(d, (args.imageWidth as number | undefined) ?? 900)];
       return imageResult(report, images);
     },

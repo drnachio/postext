@@ -2,17 +2,27 @@
 // fonts: what the Resources and Fonts panels do, done with the functions
 // the panels call.
 
+import type { SandboxState } from '../../context/SandboxContext.js';
 import { invalidateResourceImage } from '../../controls/media/resourceImages.js';
 import { readSvgFaces } from '../../panels/resources/svg/svgFaces.js';
 import { getBlob } from '../../storage/blobStore.js';
 import { type SandboxToolHost, dispatchAndWait } from '../host.js';
 import { type WebMcpTool, ToolError } from '../modelContext.js';
+import { resourceIdRanges } from '../resourceRefs.js';
 import { layoutAnswer } from './book.js';
 import { tableRows, typesOf, sizeOf } from './resources/schema.js';
 import { createSaveResource } from './resources/saveResource.js';
 import { createFontTools } from './resources/fonts.js';
 
 export { readFileInput, type FileInput } from '../fileInput.js';
+
+/** Count parsed references to resource `id` across every chapter. */
+function resourceUses(s: SandboxState, id: string): number {
+  return s.chapters.reduce(
+    (sum, c) => sum + resourceIdRanges(c.id === s.activeChapterId ? s.markdown : c.markdown, id).length,
+    0,
+  );
+}
 
 export function resourceTools(host: SandboxToolHost): WebMcpTool[] {
   const { store } = host;
@@ -29,8 +39,7 @@ export function resourceTools(host: SandboxToolHost): WebMcpTool[] {
     annotations: { readOnlyHint: true, untrustedContentHint: true },
     execute: async (args) => {
       const s = store.getSnapshot();
-      const text = s.chapters.map((c) => c.markdown).join('\n');
-      const uses = (id: string): number => text.split(`id="${id}"`).length - 1;
+      const uses = (id: string): number => resourceUses(s, id);
       if (args.id !== undefined) {
         const resource = s.resources.find((r) => r.id === args.id);
         if (!resource) throw new ToolError(`No resource with id ${JSON.stringify(args.id)}. The ids: ${s.resources.map((r) => r.id).join(', ') || 'none'}.`);
@@ -56,6 +65,16 @@ export function resourceTools(host: SandboxToolHost): WebMcpTool[] {
           // The styles a score can be set in (#1173).
           answer.scoreStyles = (s.config.scoreStyles ?? []).map((t) => ({ id: t.id, ...(t.name ? { name: t.name } : {}) }));
         }
+        if (resource.kind === 'diagram' && resource.diagram) {
+          answer.diagram = {
+            format: resource.diagram.format,
+            ...(resource.diagram.theme ? { theme: resource.diagram.theme } : {}),
+            source: resource.diagram.source,
+            ...(resource.diagram.nudge ? { nudge: resource.diagram.nudge } : {}),
+            ...(resource.diagram.reveal ? { reveal: resource.diagram.reveal } : {}),
+          };
+          answer.diagramThemes = (s.config.diagramThemes ?? []).map((t) => ({ id: t.id, ...(t.name ? { name: t.name } : {}) }));
+        }
         return answer;
       }
       return {
@@ -65,10 +84,13 @@ export function resourceTools(host: SandboxToolHost): WebMcpTool[] {
           kind: r.kind,
           type: r.typeId,
           ...(r.caption ? { caption: r.caption } : {}),
+          ...(r.listCaption ? { listCaption: r.listCaption } : {}),
+          ...(r.printColor ? { printColor: r.printColor } : {}),
           ...(sizeOf(r) ? { size: sizeOf(r) } : {}),
           ...(r.kind === 'table' && r.table ? { rows: r.table.model.rows.length, columns: r.table.model.rows[0]?.length ?? 0 } : {}),
           ...(r.kind === 'video' && r.video ? { source: r.video.source } : {}),
           ...(r.kind === 'score' && r.score ? { format: r.score.format, ...(r.score.styleId ? { styleId: r.score.styleId } : {}) } : {}),
+          ...(r.kind === 'diagram' && r.diagram ? { format: r.diagram.format, ...(r.diagram.theme ? { theme: r.diagram.theme } : {}) } : {}),
           usedInText: uses(r.id),
         })),
       };
@@ -96,7 +118,7 @@ export function resourceTools(host: SandboxToolHost): WebMcpTool[] {
       const s = store.getSnapshot();
       const resource = s.resources.find((r) => r.id === args.id);
       if (!resource) throw new ToolError(`No resource with id ${JSON.stringify(args.id)}. The ids: ${s.resources.map((r) => r.id).join(', ') || 'none'}.`);
-      const usedInText = s.chapters.map((c) => c.markdown).join('\n').split(`id="${resource.id}"`).length - 1;
+      const usedInText = resourceUses(s, resource.id);
       await dispatchAndWait(host, { type: 'DELETE_RESOURCE', payload: resource.id });
       const fileId = resource.bitmap?.fileId ?? resource.svg?.fileId ?? resource.video?.poster?.fileId;
       if (fileId) invalidateResourceImage(fileId);

@@ -19,6 +19,7 @@ import {
   resolveFolioConfig,
   resolveCanvasViewerConfig,
   resolveHtmlViewerConfig,
+  resolveGlossaryConfig,
   resolveLineNumbersConfig,
   resolveLinksConfig,
   resolvePdfGenerationConfig,
@@ -82,7 +83,21 @@ export function resolveEffectiveConfig(config: PostextConfig, locale: string, re
     // language; the words the engine prints are no setting.
     exerciseStyles: resolveExerciseStylesConfig(config.exerciseStyles, documentLocale, resolved.colorPalette),
     exercises: exerciseSettings(config, documentLocale),
-    ...(config.customFonts ? { customFonts: config.customFonts } : {}),
+    glossary: resolved.glossary ?? resolveGlossaryConfig(config.glossary),
+    markdown: { compat: 'gfm', mathml: true, ...config.markdown },
+    ...(config.typography !== undefined ? { typography: config.typography } : {}),
+    ...(config.conditions !== undefined ? { conditions: config.conditions } : {}),
+    ...(config.variables !== undefined ? { variables: config.variables } : {}),
+    ...(config.diagrams !== undefined ? { diagrams: config.diagrams } : {}),
+    ...(config.diagramThemes !== undefined ? { diagramThemes: config.diagramThemes } : {}),
+    ...(config.customFonts !== undefined ? { customFonts: config.customFonts } : {}),
+    ...(config.fontVariations !== undefined ? { fontVariations: config.fontVariations } : {}),
+    ...(config.production !== undefined ? { production: config.production } : {}),
+    ...(config.cover !== undefined ? { cover: config.cover } : {}),
+    ...(config.chapterStyles !== undefined ? { chapterStyles: config.chapterStyles } : {}),
+    ...(config.numbering !== undefined ? { numbering: config.numbering } : {}),
+    ...(config.symbolFont !== undefined ? { symbolFont: config.symbolFont } : {}),
+    ...(config.locale !== undefined ? { locale: config.locale } : {}),
   };
 }
 
@@ -110,9 +125,14 @@ export function isColor(v: unknown): v is { hex: string; model: string; paletteI
   return isRecord(v) && typeof v.hex === 'string' && typeof v.model === 'string';
 }
 
+/** A gradient fill: `{ kind: 'linear' | 'radial', stops: [...] }` (#2293). */
+export function isGradientFill(v: unknown): v is { kind: 'linear' | 'radial'; stops: unknown[] } {
+  return isRecord(v) && (v.kind === 'linear' || v.kind === 'radial') && Array.isArray(v.stops);
+}
+
 /** A value whose members only make sense together: writing one of them
  *  into a book that does not store the value takes the others along. */
-export const isWholeValue = (v: unknown): boolean => isDimension(v) || isColor(v);
+export const isWholeValue = (v: unknown): boolean => isDimension(v) || isColor(v) || isGradientFill(v);
 
 /** The switches that also take a keyword, by the setting's name. */
 const SWITCH_KEYWORDS: Record<string, readonly string[]> = {
@@ -121,7 +141,45 @@ const SWITCH_KEYWORDS: Record<string, readonly string[]> = {
   trimLineStart: ['auto'],
   spaceAfterQuestion: ['auto'],
   dropFinalStop: ['auto'],
+  review: ['plain'],
 };
+
+const HEX_COLOR_RE = /^#?([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
+
+function coerceColor(path: string, value: unknown): Record<string, unknown> {
+  if (typeof value === 'string') {
+    const hex = HEX_COLOR_RE.exec(value.trim())?.[1];
+    if (!hex) throw new ToolError(`${path} is a colour: give a hex string such as "#1f3a5f" (or #rrggbbaa), or { "hex", "model" } / { "paletteId", "tint" }.`);
+    const full = hex.length === 3 || hex.length === 4 ? [...hex].map((c) => c + c).join('') : hex;
+    return { hex: `#${full.toLowerCase()}`, model: 'hex' };
+  }
+  if (isRecord(value) && (typeof value.hex === 'string' || typeof value.paletteId === 'string')) {
+    return typeof value.hex === 'string' ? { model: 'hex', ...value } : { ...value };
+  }
+  throw new ToolError(`${path} is a colour: give a hex string ("#1f3a5f", "#1f3a5f80"), { "hex", "model" }, { "paletteId", "tint" }, or a GradientFill ({ "kind": "linear"|"radial", "stops": [...] }).`);
+}
+
+function coerceGradient(path: string, value: { kind: 'linear' | 'radial'; stops: unknown[] } & Record<string, unknown>): Record<string, unknown> {
+  const stops = value.stops.map((stop, i) => {
+    if (!isRecord(stop) || typeof stop.offset !== 'number') {
+      throw new ToolError(`${path}.stops[${i}] needs numeric offset (0–1) and color.`);
+    }
+    return { ...stop, color: coerceColor(`${path}.stops[${i}].color`, stop.color) };
+  });
+  return { ...value, stops };
+}
+
+/** Paths where a colour may also be `'none'` (diagram fills). */
+const ALLOWS_NONE_COLOR = (path: string): boolean => path.startsWith('diagrams.') || path.startsWith('diagramThemes');
+
+/** Paths whose config type is a union of primitive/keyword and object/array. */
+const UNION_PATHS = (path: string): boolean =>
+  path === 'typography.quotes'
+  || path === 'conditions.active'
+  || path.startsWith('variables.')
+  || path === 'pdfGeneration.forms.font'
+  || /production\.versions(?:\[[^\]]+\])?\.(?:binding|spineWidth|bleed|safeZone)/.test(path)
+  || (ALLOWS_NONE_COLOR(path) && (path.endsWith('.fill') || path.endsWith('.background')));
 
 /** The switches that also take a length (#1115), by the setting's name:
  *  a length given to one of them is read as a length (in mm when it names
@@ -168,15 +226,23 @@ export function coerceSetting(path: string, value: unknown, current: unknown): u
     }
     throw new ToolError(`${path} is a length: give { "value": ${current.value}, "unit": "${current.unit}" }, a number (in ${current.unit}) or a text such as "${current.value}${current.unit}". The units: ${UNITS.join(', ')}.`);
   }
-  if (isColor(current)) {
-    if (typeof value === 'string') {
-      const hex = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(value.trim())?.[1];
-      if (!hex) throw new ToolError(`${path} is a colour: give a hex text such as "#1f3a5f", or { "hex": "#1f3a5f", "model": "hex" }.`);
-      const full = hex.length === 3 ? [...hex].map((c) => c + c).join('') : hex;
-      return { hex: `#${full.toLowerCase()}`, model: 'hex' };
+  // Per-corner borderRadius currently stored as object, set back to a single length.
+  if (path.endsWith('borderRadius') && isRecord(current) && Object.keys(current).some((k) => (CORNER_KEYS as readonly string[]).includes(k))) {
+    if (typeof value === 'number' || typeof value === 'string' || isDimension(value)) {
+      const sample = Object.values(current).find((v) => isDimension(v)) ?? { value: 0, unit: 'pt' };
+      return coerceSetting(path, value, sample);
     }
-    if (isRecord(value) && typeof value.hex === 'string') return { model: 'hex', ...value };
-    throw new ToolError(`${path} is a colour: give a hex text such as "#1f3a5f", or { "hex": "#1f3a5f", "model": "hex" } (with "paletteId" to follow an entry of colorPalette, "tint" 0–100 for that entry at a strength, "overprint": true to overprint in print).`);
+  }
+  if (isColor(current) || isGradientFill(current)) {
+    if (value === 'none' && ALLOWS_NONE_COLOR(path)) return 'none';
+    if (isGradientFill(value)) return coerceGradient(path, value as { kind: 'linear' | 'radial'; stops: unknown[] } & Record<string, unknown>);
+    return coerceColor(path, value);
+  }
+  if (UNION_PATHS(path)) {
+    if (ALLOWS_NONE_COLOR(path) && value !== 'none' && (typeof value === 'string' || isRecord(value))) {
+      return isGradientFill(value) ? coerceGradient(path, value as { kind: 'linear' | 'radial'; stops: unknown[] } & Record<string, unknown>) : coerceColor(path, value);
+    }
+    return value;
   }
   const wrong = (takes: string): never => {
     throw new ToolError(`${path} takes ${takes}, and the value given is ${kindOf(value)}. It is ${JSON.stringify(current)} now.`);

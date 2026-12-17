@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { harness } from './testHarness.js';
+import type { Warning } from '../../warnings/types.js';
+import { migrateTextToMarkdown, normalizeChapterGfm, readArticleMetadata, writeArticleMetadata } from './book.js';
+import { chapter, harness } from './testHarness.js';
 
 describe('the Sandbox tools', () => {
   it('are named apart, described, and take an object', () => {
     const { tools, list } = harness();
+    expect(tools.size).toBe(27);
     expect(tools.size).toBe(list.length);
     expect(list[0]!.name).toBe('sandbox_get_state');
     for (const tool of tools.values()) {
@@ -14,7 +17,7 @@ describe('the Sandbox tools', () => {
     }
     // What cannot be taken back says so.
     expect([...tools.values()].filter((t) => t.annotations?.consequentialHint).map((t) => t.name).sort()).toEqual([
-      'sandbox_answer', 'sandbox_delete_book', 'sandbox_delete_design', 'sandbox_delete_resource', 'sandbox_import_chapters', 'sandbox_import_word', 'sandbox_remove_chapter', 'sandbox_reset_to_original',
+      'sandbox_delete', 'sandbox_replace_book',
     ]);
   });
 
@@ -26,6 +29,63 @@ describe('the Sandbox tools', () => {
     expect(s.chapters.map((c: { title: string }) => c.title)).toEqual(['Opening', 'Second']);
     expect(s.chapters[0].onScreen).toBe(true);
     expect(s.view).toMatchObject({ viewer: 'canvas', panel: 'none', scope: 'chapter', chapter: 1 });
+  });
+
+  it('aligns sandbox_get_state warnings count with Checks panel and reports configScope, editingChapterStyle and conditions', async () => {
+    const noteWarning: Warning = { id: 'n1', payload: { kind: 'gfmConverted', construct: 'table' } };
+    const realWarning: Warning = { id: 'w1', payload: { kind: 'storageUnavailable' } };
+    const { call } = harness(
+      {
+        config: {
+          conditions: { active: 'web', review: true },
+          chapterStyles: [{ id: 'notes', name: 'Notes', config: {} }],
+        },
+        configLayers: { shared: {}, scope: 'all' },
+        editingChapterStyle: 'notes',
+      },
+      { getWarnings: () => [noteWarning, realWarning] },
+    );
+    const s = await call('sandbox_get_state');
+    expect(s.warnings).toBe(1);
+    expect(s.configScope).toBe('all');
+    expect(s.editingChapterStyle).toBe('notes');
+    expect(s.conditions).toEqual({ active: 'web', review: true });
+  });
+
+  it('reads and writes article metadata, normalises GFM, and migrates text to Markdown via exported helpers', async () => {
+    const md = '---\narticle:\n  title: Initial Paper\n  doi: 10.1234/example\n  customNote: keep-me\n---\n\n# Paper\n\n| A | B |\n| - | - |\n| 1 | 2 |\n';
+    const { host, get, tools } = harness({ chapters: [chapter('a', 'Paper', md)], markdown: md });
+
+    // readArticleMetadata / writeArticleMetadata
+    const read = readArticleMetadata(host);
+    expect(read.valid).toBe(true);
+    expect(read.article).toMatchObject({ title: 'Initial Paper', doi: '10.1234/example', customNote: 'keep-me' });
+
+    const written = await writeArticleMetadata(host, {
+      article: { title: 'Updated Paper', authors: [{ name: { given: 'Ada', family: 'Lovelace' }, orcid: '0000-0002-1825-0097' }] },
+      wait: false,
+    });
+    expect(written.changed).toBe(true);
+    expect(written.valid).toBe(true);
+    expect(written.article).toMatchObject({ title: 'Updated Paper', doi: '10.1234/example', customNote: 'keep-me' });
+    expect(get().markdown).toContain('Updated Paper');
+
+    // normalizeChapterGfm
+    const preview = await normalizeChapterGfm(host, { dryRun: true });
+    expect(preview).toMatchObject({ changed: false, dryRun: true, tables: 1 });
+    const norm = await normalizeChapterGfm(host, { wait: false });
+    expect(norm).toMatchObject({ changed: true, tables: 1 });
+    expect((norm.addedResources as string[]).length).toBe(1);
+    expect(get().resources).toHaveLength(1);
+    expect(get().markdown).toContain('::resource{id=');
+
+    // migrateTextToMarkdown (unchanged book reports changed: false)
+    const mig = await migrateTextToMarkdown(host, { dryRun: true });
+    expect(mig).toMatchObject({ changed: false, dryRun: true, wouldChange: false });
+
+    // sandbox_render_page schema accepts finishes
+    const renderPageSchema = tools.get('sandbox_render_page')!.inputSchema;
+    expect(renderPageSchema.properties?.finishes).toMatchObject({ type: 'string', enum: ['flat', 'sheen', 'map'] });
   });
 
   it('read a chapter by its position, title or id, in parts', async () => {
@@ -45,7 +105,7 @@ describe('the Sandbox tools', () => {
     const refused = await call('sandbox_edit_text', { chapter: 2, edits: [{ find: '# Second', replace: '# Two' }, { find: 'typography', replace: 'x' }], wait: false });
     expect(refused.error).toMatch(/Edit 2: the text to find occurs 4 times/);
     expect(get().chapters[1]!.markdown).toContain('# Second');
-    await call('sandbox_write_text', { chapter: 2, markdown: '# Rewritten\n', wait: false });
+    await call('sandbox_edit_text', { action: 'write', chapter: 2, markdown: '# Rewritten\n', wait: false });
     expect(get().chapters[1]!.markdown).toBe('# Rewritten\n');
   });
 
@@ -62,7 +122,7 @@ describe('the Sandbox tools', () => {
     expect(get().chapters[1]!.markdown).toMatch(/^The last words/);
     await call('sandbox_manage_chapters', { action: 'merge_with_previous', chapter: 2, wait: false });
     expect(get().chapters.map((c) => c.title)).toEqual(['Opening', 'Second', 'Notes']);
-    expect((await call('sandbox_remove_chapter', { chapter: 'Notes', wait: false })).removed).toBe(3);
+    expect((await call('sandbox_delete', { kind: 'chapter', chapter: 'Notes', wait: false })).removed).toBe(3);
     expect((await call('sandbox_manage_chapters', { action: 'rename', chapter: 1 })).error).toBe('rename needs a title.');
   });
 
@@ -162,24 +222,24 @@ describe('the Sandbox tools', () => {
 
   it('find a setting from a word', async () => {
     const { call } = harness();
-    const found = await call('sandbox_find_setting', { query: 'orphans' });
+    const found = await call('sandbox_get_config', { action: 'find', query: 'orphans' });
     expect(found.paths.map((p: { path: string }) => p.path)).toContain('bodyText.avoidOrphans');
     expect(found.sections.some((s: { configKeys: string[] }) => s.configKeys.includes('bodyText'))).toBe(true);
   });
 
   it('put the pages into words, and find the page a passage is on', async () => {
     const { call } = harness();
-    const outline = await call('sandbox_inspect_pages', { chapter: 1 });
+    const outline = await call('sandbox_inspect', { target: 'pages', chapter: 1 });
     expect(outline.chapterPages).toBeGreaterThan(1);
     expect(outline.pages[0]).toMatchObject({ position: 1, label: '1', blank: false });
-    const detail = await call('sandbox_inspect_pages', { chapter: 1, position: 1 });
+    const detail = await call('sandbox_inspect', { target: 'pages', chapter: 1, position: 1 });
     const page = detail.pages[0];
     expect(page.blocks[0]).toMatchObject({ type: 'heading', level: 1, text: 'Opening' });
     expect(page.sizeMm).toEqual([120, 180]);
     expect(page.columns[0].fill).toBeGreaterThan(0.5);
-    expect((await call('sandbox_inspect_pages', { chapter: 1, position: 99 })).error).toMatch(/position 99 is not one of them/);
+    expect((await call('sandbox_inspect', { target: 'pages', chapter: 1, position: 99 })).error).toMatch(/position 99 is not one of them/);
 
-    const where = await call('sandbox_search_text', { query: 'last words', pages: true });
+    const where = await call('sandbox_read_text', { action: 'search', query: 'last words', pages: true });
     expect(where.matches).toHaveLength(1);
     expect(where.matches[0].pagePositions).toEqual([outline.chapterPages]);
   });
@@ -192,9 +252,9 @@ describe('the Sandbox tools', () => {
     await call('sandbox_save_resource', { id: 'sizes', caption: '', note: 'ISO 216', wait: false });
     expect(get().resources[0]).toMatchObject({ note: 'ISO 216', kind: 'table' });
     expect(get().resources[0]!.caption).toBeUndefined();
-    expect((await call('sandbox_list_resources', { id: 'sizes' })).rows).toEqual([['Size', 'Use'], ['A5', 'Novels']]);
+    expect((await call('sandbox_list_assets', { kind: 'resources', id: 'sizes' })).rows).toEqual([['Size', 'Use'], ['A5', 'Novels']]);
     expect((await call('sandbox_save_resource', { caption: 'Nothing' })).error).toMatch(/needs an image, an svg source or a table/);
-    expect((await call('sandbox_delete_resource', { id: 'sizes', wait: false })).deleted).toBe('sizes');
+    expect((await call('sandbox_delete', { kind: 'resource', id: 'sizes', wait: false })).deleted).toBe('sizes');
     expect(get().resources).toEqual([]);
   });
 

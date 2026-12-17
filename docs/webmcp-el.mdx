@@ -3,48 +3,44 @@
 export const metadata = {
   title: 'WebMCP: ένας πράκτορας στη δουλειά μέσα στο Sandbox',
   sidebarTitle: 'WebMCP',
-  description: 'Πώς συνεργάζεται ένας πράκτορας τεχνητής νοημοσύνης με το Sandbox στον περιηγητή μέσω των 71 εργαλείων WebMCP — από την επιθεώρηση σελίδων και τις τυπογραφικές ρυθμίσεις έως την επεξεργασία κειμένου, τους ελέγχους και την εξαγωγή.',
+  description: 'Συνδέστε έναν πράκτορα ΤΝ με το ζωντανό Postext Sandbox μέσω των 27 ενοποιημένων εργαλείων sandbox_* και των 8 εργαλείων site_* για επιθεώρηση σελίδων, ρύθμιση σχεδίασης, επεξεργασία περιεχομένου, ελέγχους και εξαγωγή.',
   lang: 'el',
-  lastUpdated: '2026-12-13',
-  readingTime: '12 min',
+  lastUpdated: '2026-12-17',
+  readingTime: '8 min',
   order: 59,
-  plainSummary: "Η σελίδα αυτή απευθύνεται σε όσους θέλουν να αναθέσουν σε έναν βοηθό τεχνητής νοημοσύνης τη δουλειά πάνω σε ένα βιβλίο μέσα στο Sandbox. Όσο το Sandbox παραμένει ανοιχτό, θέτει στη διάθεση του βοηθού 71 εργαλεία για να επιθεωρεί κάθε σελίδα, να προσαρμόζει τη σχεδίαση, να επεξεργάζεται το κείμενο, να προσθέτει εικόνες ή πίνακες, να εντοπίζει τυπογραφικά σφάλματα και να εξάγει τα τελικά αρχεία. Ζητάτε με απλά λόγια αυτό που χρειάζεστε και ο βοηθός εκτελεί τις αλλαγές δείχνοντάς σας αμέσως το νέο αποτέλεσμα. Όλη η διαδικασία εκτελείται τοπικά στο πρόγραμμα περιήγησής σας. Παρακάτω θα δείτε πώς συνδέεται ένας βοηθός, τι μπορεί να αναλάβει και πώς καλείται κάθε εργαλείο.",
+  plainSummary: "Η σελίδα αυτή εξηγεί πώς να συνδέσετε έναν πράκτορα τεχνητής νοημοσύνης απευθείας στο Postext και στο ζωντανό Sandbox του προγράμματος περιήγησης μέσω WebMCP. Κάθε σελίδα του postext.dev καταχωρίζει 8 εργαλεία site_* (αναζήτηση, ανάγνωση σε Markdown, συνταγές Cookbook, γλωσσάριο, πλοήγηση), ενώ το άνοιγμα του Sandbox προσθέτει 27 ενοποιημένα εργαλεία sandbox_* οργανωμένα σε τρία σαφή επίπεδα ασφάλειας: 9 εργαλεία επιθεώρησης μόνο για ανάγνωση, 16 αναστρέψιμα εργαλεία επεξεργασίας/εξαγωγής και 2 μη αναστρέψιμα εργαλεία υψηλού αντικτύπου. Όλα εκτελούνται τοπικά στον browser μέσω του εγγενούς document.modelContext ή του window.postextWebMcp.",
 };
 
 # WebMCP
 
-**Ένας πράκτορας ΤΝ εργάζεται απευθείας πάνω στο βιβλίο που έχετε ανοιχτό στο Sandbox: επιθεωρεί τις σελίδες, εφαρμόζει αλλαγές και ελέγχει αμέσως τη νέα σελιδοποίηση.**
+**Αφήστε έναν πράκτορα ΤΝ να εργαστεί απευθείας πάνω στο βιβλίο που έχετε ανοιχτό στο Sandbox: επιθεωρώντας αποδομένες σελίδες, επεξεργαζόμενος ρυθμίσεις ή κείμενο, εκτελώντας ελέγχους και εξάγοντας σε πραγματικό χρόνο.**
 
-Το [Sandbox](/el/docs/sandbox) παρέχει στους πράκτορες τεχνητής νοημοσύνης τα δικά του εργαλεία μέσω του [WebMCP](https://webmachinelearning.github.io/webmcp/), ενός προσχεδίου προτύπου ιστού που επιτρέπει σε μια ιστοσελίδα να εκθέτει δομημένες λειτουργίες απευθείας στο μοντέλο ΤΝ του προγράμματος περιήγησης. Αντί να προσπαθεί να πατήσει κουμπιά στη διεπαφή, ο πράκτορας διαβάζει τη δομή του βιβλίου, ζητά απόδοση της σελίδας 12 ως εικόνα, αλλάζει το `bodyText.fontSize` σε `10.5pt`, διαπιστώνει ότι το κεφάλαιο αυξήθηκε από 18 σε 19 σελίδες και επαναφέρει την τιμή. Εκτελεί δηλαδή ό,τι θα ελέγχατε εσείς με το μάτι πάνω στο δοκίμιο — τοπικά, πάνω στο δικό σας βιβλίο, μέσα στο πρόγραμμα περιήγησής σας.
+Το [Sandbox](/el/docs/sandbox) εκθέτει ολόκληρη τη μηχανή του μέσω [WebMCP](https://webmachinelearning.github.io/webmcp/), καταχωρίζοντας δομημένα εργαλεία στο `document.modelContext` (και αντικατοπτρίζοντάς τα στο `window.postextWebMcp` για Playwright, Puppeteer, DevTools ή επεκτάσεις). Κάθε σελίδα του `postext.dev` καταχωρίζει **8 εργαλεία `site_*`**· η προσάρτηση του Sandbox προσθέτει **27 ενοποιημένα εργαλεία `sandbox_*`**, καλύπτοντας κάθε δυνατότητα του Sandbox με συμπαγές σχήμα χαμηλού κόστους σε tokens και αυστηρές επισημειώσεις ασφάλειας τριών επιπέδων.
 
-Όσο το Sandbox βρίσκεται στην οθόνη, καταχωρίζονται 71 εργαλεία με πρόθεμα `sandbox_`, ενώ σε κάθε σελίδα του `postext.dev` είναι διαθέσιμα και 8 εργαλεία του ιστότοπου με πρόθεμα `site_*`. Στον οδηγό αυτό τα έχουμε ομαδοποιήσει ανάλογα με το τι θέλετε να ζητήσετε από έναν πράκτορα, μαζί με παραδείγματα κλήσεων και απαντήσεων.
-
-<Illustration name="WebMcpArchitecture" data='{"title":"Πώς αλληλεπιδρά ένας πράκτορας ΤΝ με το Postext μέσω WebMCP","desc":"Ο πράκτορας ανακαλύπτει δομημένα εργαλεία στην ίδια τη σελίδα, διαβάζει τεκμηρίωση ή ανοίγει έργα στο Sandbox και λαμβάνει καθαρό JSON.","caption":"Το WebMCP μετατρέπει τον browser σε άμεση και ασφαλή γέφυρα μεταξύ πρακτόρων ΤΝ και της μηχανής Postext.","agentTitle":"Πράκτορας ΤΝ","agentSub":"Στον browser","toolsTitle":"Εργαλεία WebMCP","tools":["search_docs / get_doc","open_sandbox / inspect","check_layout / export"],"siteTitle":"Ιστότοπος και Sandbox","siteSub":"Ζωντανή μηχανή Postext","reqLabel":"κλήση","resLabel":"JSON"}' />
+<Illustration name="WebMcpArchitecture" data='{"title":"Πώς αλληλεπιδρά ένας πράκτορας ΤΝ με το Postext μέσω WebMCP","desc":"Ο πράκτορας ανακαλύπτει δομημένα εργαλεία απευθείας στη σελίδα, αναζητά τεκμηρίωση ή εργάζεται σε ζωντανά βιβλία στο Sandbox και λαμβάνει καθαρό JSON ή εικόνες σελίδων.","caption":"Το WebMCP μετατρέπει τον browser σε άμεση και ασφαλή γέφυρα μεταξύ πρακτόρων ΤΝ και της μηχανής Postext.","agentTitle":"Πράκτορας ΤΝ","agentSub":"Στον browser","toolsTitle":"Εργαλεία WebMCP","tools":["site_search / site_read_page","sandbox_inspect / set_config","sandbox_get_warnings / export"],"siteTitle":"Ιστότοπος & Sandbox","siteSub":"Ζωντανή μηχανή Postext","reqLabel":"κλήση","resLabel":"JSON"}' />
 
 ## Σύνδεση πράκτορα
 
-### Σε browser με WebMCP
+### Εγγενές WebMCP (`document.modelContext`)
 
-Μόλις φορτωθεί το Sandbox, τα εργαλεία καταχωρίζονται στο `document.modelContext`, και αποσύρονται αυτόματα όταν αποχωρείτε από τη σελίδα. Κάθε πράκτορας στον οποίο το πρόγραμμα περιήγησης παραχωρεί πρόσβαση στα εργαλεία της σελίδας τα εντοπίζει εκεί, χωρίς καμία εγκατάσταση ή πρόσθετη ρύθμιση από την πλευρά του Postext.
+Όταν προσαρτάται το Sandbox, καταχωρίζει τα εργαλεία του στο `document.modelContext` και τα αποσύρει αυτόματα όταν φεύγετε από τη σελίδα. Ο Chrome εκθέτει το WebMCP μέσω origin trial ή της σημαίας `chrome://flags/#enable-webmcp-testing`.
 
-Το WebMCP βρίσκεται ακόμη σε στάδιο προσχεδίου· ο Chrome το υποστηρίζει ως δοκιμή προέλευσης (origin trial) και πίσω από τη σημαία `chrome://flags/#enable-webmcp-testing`. Τα εργαλεία ακολουθούν το περιβάλλον που προβάλλεται: στην αρχική σελίδα ή στην τεκμηρίωση είναι ενεργά τα εργαλεία `site_*`, ενώ μόλις ανοίξει το Sandbox προστίθενται και τα 71 εργαλεία `sandbox_*`.
+### Οποιοσδήποτε browser ή script (`window.postextWebMcp`)
 
-### Σε οποιονδήποτε άλλο browser: `window.postextWebMcp`
-
-Ανεξάρτητα από το αν το πρόγραμμα περιήγησης υποστηρίζει εγγενώς το WebMCP, η σελίδα εκθέτει τα ίδια ακριβώς εργαλεία και στο `window.postextWebMcp`. Έτσι, μπορεί να τα καλέσει οποιοσδήποτε μηχανισμός εκτελεί JavaScript στη σελίδα — ένα εργαλείο αυτοματισμού όπως το Puppeteer ή το Playwright, ένας διακομιστής MCP που ελέγχει τον περιηγητή (όπως το Chrome DevTools MCP), μια επέκταση, ή εσείς οι ίδιοι από την κονσόλα προγραμματιστή:
+Τα ίδια ακριβώς εργαλεία αντικατοπτρίζονται στο `window.postextWebMcp` σε κάθε πρόγραμμα περιήγησης:
 
 ```js
-// What is on this page
+// Inspect registered tools and schemas
 postextWebMcp.listTools().map((t) => t.name);
 
-// Run one tool: the name, then an object with its arguments
+// Call any tool directly
 await postextWebMcp.executeTool('sandbox_get_state', {});
 await postextWebMcp.executeTool('sandbox_set_config', {
   changes: [{ path: 'bodyText.fontSize', value: '10.5pt' }],
 });
 ```
 
-Το ίδιο παράδειγμα μέσα από ένα script του Puppeteer, το οποίο αποθηκεύει την πρώτη σελίδα ως αρχείο εικόνας:
+Παράδειγμα από Puppeteer που αποδίδει τη σελίδα 1 σε PNG:
 
 ```js
 import fs from 'node:fs';
@@ -56,513 +52,120 @@ await page.goto('https://postext.dev/en/sandbox');
 await page.waitForFunction(() => window.postextWebMcp?.listTools().some((t) => t.name === 'sandbox_get_state'));
 await page.waitForFunction(async () => (await window.postextWebMcp.executeTool('sandbox_get_state', {})).ready);
 
-const result = await page.evaluate(() =>
+const res = await page.evaluate(() =>
   window.postextWebMcp.executeTool('sandbox_render_page', { chapter: 1, position: 1, width: 1200, format: 'png' }),
 );
-const picture = result.content.find((part) => part.type === 'image');
-fs.writeFileSync('page-1.png', Buffer.from(picture.data, 'base64'));
+const img = res.content.find((p) => p.type === 'image');
+fs.writeFileSync('page-1.png', Buffer.from(img.data, 'base64'));
 await browser.close();
 ```
 
-Έχετε υπόψη ότι ένα καινούργιο προφίλ περιηγητή διαθέτει κενό τοπικό χώρο αποθήκευσης, οπότε ξεκινά με τα ενσωματωμένα βιβλία επίδειξης και όχι με τα δικά σας έργα. Για να εργαστεί ο πράκτορας πάνω στα προσωπικά σας βιβλία, συνδέστε τον στο προφίλ περιήγησης όπου τα έχετε αποθηκευμένα.
+### Απαντήσεις και επικύρωση
 
-### Πώς μοιάζει κάθε απάντηση
-
-Κάθε εργαλείο επιστρέφει ένα αντικείμενο JSON: είτε `ok: true` μαζί με τα ζητούμενα δεδομένα, είτε `ok: false` και ένα σαφές μήνυμα `error` που εξηγεί τι πήγε στραβά και ποια μορφή αναμενόταν:
-
-```json
-{
-  "ok": false,
-  "error": "bodyText.fontSize is a length: give { \"value\": 11, \"unit\": \"pt\" }, a number (in pt) or a text such as \"11pt\". The units: cm, mm, in, pt, px, em, rem."
-}
-```
-
-Τα ορίσματα επικυρώνονται με βάση το σχήμα (schema) κάθε εργαλείου πριν εκτελεστεί οποιαδήποτε ενέργεια· αν κάποια παράμετρος περιέχει τυπογραφικό λάθος, η κλήση απορρίπτεται παραθέτοντας τη λίστα των έγκυρων πεδίων. Όταν ένα εργαλείο επιστρέφει εικόνες (`sandbox_render_page`), η απάντηση ακολουθεί τη δομή MCP `{ content: [...] }`: περιλαμβάνει ένα τμήμα κειμένου σε JSON που περιγράφει τις σελίδες, ακολουθούμενο από ένα κωδικοποιημένο σε base64 τμήμα εικόνας για κάθε σελίδα.
+Κάθε εργαλείο επικυρώνει τα ορίσματά του βάσει σχήματος πριν εκτελεστεί και επιστρέφει `{ ok: true, ... }` ή `{ ok: false, error }` με σαφές μήνυμα διόρθωσης. Τα εργαλεία που επιστρέφουν εικόνες (`sandbox_render_page` και `sandbox_render_diagram` σε λειτουργία PNG) επιστρέφουν τον φάκελο MCP `{ content: [{ type: 'text', text }, { type: 'image', data, mimeType }] }`. Τα εργαλεία τροποποίησης αναμένουν την επανασελιδοποίηση από προεπιλογή (με `wait: false` επιστρέφουν αμέσως) και αναφέρουν τον ενημερωμένο αριθμό σελίδων.
 
 ## Ο κύκλος εργασίας
 
-Κάθε εργαλείο που τροποποιεί το βιβλίο περιμένει να ολοκληρωθεί η σελιδοποίηση πριν επιστρέψει απάντηση, αναφέροντας πόσες σελίδες προέκυψαν σε κάθε κεφάλαιο. Με αυτόν τον τρόπο, η επόμενη επιθεώρηση βασίζεται πάντοτε στις ενημερωμένες σελίδες και ο πράκτορας ακολουθεί τον φυσικό κύκλο δουλειάς ενός σχεδιαστή:
+1. **Προσανατολισμός:** το `sandbox_get_state` επιστρέφει το ενεργό βιβλίο, τα κεφάλαια και τα εύρη σελίδων, την προβολή, το `configScope`, τα ενεργά `conditions`, το πλήθος `warnings`, το `history`, καθώς και τυχόν εκκρεμή `question` ή `notice`.
+2. **Επιθεώρηση:** `sandbox_render_page` (εικόνες, δισέλιδα, περικοπές, `printProof`, `finishes`), `sandbox_inspect` (`pages`, `point`, `comic`, `formula`), `sandbox_render_diagram` (PNG/SVG + μετρικές) ή `sandbox_get_warnings` (`chapter`, `book` ή πολύγλωσσες `editions`).
+3. **Επεξεργασία:** `sandbox_set_config`, `sandbox_edit_text`, `sandbox_save_resource`, `sandbox_edit_layout`, `sandbox_edit_cover`, `sandbox_edit_glossary`, `sandbox_edit_comic`, `sandbox_manage_design`.
+4. **Επαλήθευση και παράδοση:** εκτελέστε ξανά το `sandbox_get_warnings`, αναιρέστε με `sandbox_undo` αν χρειαστεί και εξαγάγετε με `sandbox_export`.
 
-1. **Επισκόπηση της τρέχουσας κατάστασης**: το `sandbox_get_state` επιστρέφει το ανοιχτό βιβλίο, τη λίστα κεφαλαίων με τον αριθμό σελίδων τους, το ενεργό κεφάλαιο και τη σελίδα στην οθόνη, καθώς και το ανοιχτό πλευρικό πάνελ.
-2. **Επιθεώρηση**: το `sandbox_render_page` αποδίδει μια σελίδα ως εικόνα, το `sandbox_inspect_pages` παραθέτει τη δομή της ως δεδομένα και το `sandbox_get_warnings` συγκεντρώνει τις προειδοποιήσεις των ελέγχων.
-3. **Παρέμβαση**: `sandbox_set_config`, `sandbox_edit_text`, `sandbox_save_resource` και τα υπόλοιπα εργαλεία επεξεργασίας.
-4. **Επανέλεγχος**: νέα αποτίμηση του αποτελέσματος, ώστε η αλλαγή είτε να διατηρηθεί είτε να αναιρεθεί.
+Σε όλα τα εργαλεία που δέχονται `chapter`, περάστε δείκτη με βάση το 1, αναγνωριστικό κεφαλαίου ή τίτλο (η παράλειψη στοχεύει το ενεργό κεφάλαιο).
 
-Η σελιδοποίηση και η απόδοση μιας σελίδας για λογαριασμό του πράκτορα εκτελούνται ανεξάρτητα από την προβολή που έχετε ανοιχτή στην οθόνη· έτσι, ο πράκτορας μπορεί να επιθεωρεί το κεφάλαιο 7 ενώ εσείς διαβάζετε το κεφάλαιο 2.
+## Βασικές ροές εργασίας
 
-## Τι μπορείτε να ζητήσετε και πώς γίνεται
-
-### Μάθετε τι είναι ανοιχτό
+### Επιθεώρηση σελίδων, σημείων, διαγραμμάτων, κόμικ και μαθηματικών τύπων
 
 ```jsonc
-// sandbox_get_state
-{}
+// Render a facing spread with print soft-proof or special-ink finish map
+// sandbox_render_page
+{ "chapter": 1, "position": 1, "count": 2, "width": 1200, "printPreview": true, "finishes": "sheen" }
+
+// Structured page blocks, line fills, hit-test (0–1 x/y), comic geometry, or formula MathML/speech/braille
+// sandbox_inspect
+{ "target": "pages", "chapter": 1, "position": 1 }
+{ "target": "point", "chapter": 1, "position": 1, "x": 0.71, "y": 0.42 }
+{ "target": "comic", "chapter": 1, "comic": 1 }
+{ "target": "formula", "tex": "\\frac{a}{b}", "display": false }
+
+// Standalone diagram metrics + PNG (or raw SVG with output: "svg")
+// sandbox_render_diagram
+{ "id": "fig:flow", "width": "column", "output": "png" }
 ```
 
-```json
-{
-  "ok": true,
-  "ready": true,
-  "book": { "kind": "sample", "id": "postext-guide", "name": "Postext guide" },
-  "pages": 3,
-  "chapters": [
-    { "chapter": 1, "id": "a", "title": "Opening", "onScreen": true, "words": 1007, "pages": 2 },
-    { "chapter": 2, "id": "b", "title": "Second", "words": 101, "pages": 1 }
-  ],
-  "view": { "viewer": "canvas", "panel": "none", "scope": "chapter", "chapter": 1 },
-  "resources": 0,
-  "warnings": 0
-}
-```
+### Σχεδίαση και διαμόρφωση
 
-Το `ready: false` συνοδεύεται από το πεδίο `waitingFor`, που εξηγεί τι αναμένεται (για παράδειγμα, ότι ένα βιβλίο φορτώνεται ακόμη). Τα πεδία `question` και `notice` εμφανίζονται όταν το Sandbox περιμένει κάποια ενέργεια από εσάς· δείτε την ενότητα [Ερωτήσεις και ειδοποιήσεις](#ερωτήσεις-και-ειδοποιήσεις).
+Το `sandbox_get_config` διαβάζει βάσει διαδρομής με τελείες (`action: "get"`, επιστρέφοντας τόσο `set` όσο και `effective`), αναζητά ρυθμίσεις (`action: "find"`), παραθέτει στιλ κεφαλαίων (`action: "chapter_styles"`) ή προεπισκοπεί προεπιλογές CJK/αραβικών (`action: "language_defaults"`). Τα στοιχεία πινάκων επιλύονται σταθερά με `[id=...]`, `[level=...]` ή `[name=...]`.
 
-Κάθε εργαλείο που δέχεται την παράμετρο `chapter` αναγνωρίζει τόσο τη σειρά του κεφαλαίου στο βιβλίο (με αρίθμηση από το `1`), όσο και τον τίτλο ή το `id` του. Αν παραλειφθεί, χρησιμοποιείται το κεφάλαιο που προβάλλεται στην οθόνη.
-
-### Κοιτάξτε μια σελίδα
-
-**Ως εικόνα.** Για αιτήματα όπως «δείξε μου την αρχή του κεφαλαίου 3» ή «πώς φαίνεται το δισέλιδο των σελίδων 24 και 25;»:
-
-```jsonc
-// sandbox_render_page: a spread, 1200 px wide per page
-{ "chapter": 3, "page": 24, "count": 2, "width": 1200 }
-```
-
-Το `page` αντιστοιχεί στον τυπωμένο αριθμό της σελίδας, ενώ το `position` δηλώνει τη διαδοχική θέση της μέσα στο κεφάλαιο (με αρίθμηση από το `1`), πράγμα χρήσιμο για σελίδες χωρίς αρίθμηση. Αν δεν δοθεί κανένα από τα δύο, αποδίδεται η σελίδα που προβάλλεται στην οθόνη. Με το `crop` εστιάζετε σε μια περιοχή της σελίδας — ορίζοντας κλάσματα του πλάτους και του ύψους από την επάνω αριστερή γωνία — για να ελέγξετε από κοντά τη στοιχειοθέτηση και τα διαστήματα:
-
-```jsonc
-// sandbox_render_page: the bottom right quarter, magnified
-{ "chapter": 3, "page": 24, "crop": { "x": 0.5, "y": 0.5, "width": 0.5, "height": 0.5 }, "width": 1600 }
-```
-
-Η επιλογή `printPreview: true` αποδίδει την προσομοίωση εκτύπωσης (soft proof) βάσει του προφίλ εκτύπωσης, μαζί με τους οδηγούς κοπής, το περιθώριο αιμορραγίας και την ασφαλή ζώνη· με `trimmed: true` αφαιρείται το περιθώριο αιμορραγίας και τα σημάδια κοπής, δείχνοντας το κομμένο φύλλο.
-
-**Ως δομημένα δεδομένα.** Για ερωτήματα όπως «ποιες γραμμές αυτής της σελίδας είναι αραιές;» ή «είναι γεμάτη η δεύτερη στήλη;»:
-
-```jsonc
-// sandbox_inspect_pages: without a page, one line per page of the chapter
-{ "chapter": 1 }
-```
-
-```json
-{
-  "chapter": 1, "title": "Opening", "chapterPages": 2, "converged": true,
-  "pages": [
-    { "position": 1, "label": "1", "role": "opener", "blank": false, "lines": 45, "figures": 0, "starts": "Opening" },
-    { "position": 2, "label": "2", "role": "body", "blank": false, "lines": 37, "figures": 0, "starts": "decades. Print typography spent five centuries…" }
-  ]
-}
-```
-
-Όταν δίνεται `page` ή `position`, η απάντηση παραθέτει αναλυτικά κάθε μπλοκ της σελίδας: τον τύπο του, τη στήλη, το κείμενο, το πλήθος των γραμμών, τις γραμμές που κλείνουν με ενωτικό συλλαβισμού, τις αραιές γραμμές πλήρους στοίχισης με το πλάτος των διακένων τους, το πλαίσιο ορίων του στη σελίδα, καθώς και τον βαθμό πλήρωσης κάθε στήλης (`fill: 0.99`).
-
-**Επιθεώρηση συγκεκριμένου σημείου.** Όταν ο πράκτορας εντοπίζει κάτι στην εικόνα μιας σελίδας, μπορεί να ρωτήσει τι ακριβώς βρίσκεται εκεί χρησιμοποιώντας τις ίδιες κανονικοποιημένες συντεταγμένες:
-
-```jsonc
-// sandbox_inspect_point
-{ "chapter": 3, "page": 24, "x": 0.71, "y": 0.42 }
-```
-
-Η απάντηση επιστρέφει το μπλοκ, τη γραμμή, τη στήλη (και την ίδια τη λέξη) στον πηγαίο κώδικα Markdown, τυχόν σύνδεσμο με τη σελίδα προορισμού του, το κελί πίνακα ή τη λεζάντα ενός πόρου. Με `select: true` προσομοιώνεται η ενέργεια ενός κλικ: ανοίγει το πάνελ **Κείμενο** με τον δρομέα τοποθετημένο σε εκείνο το σημείο (`word: true` για επιλογή της λέξης, `to` για επέκταση επιλογής έως δεύτερο σημείο).
-
-Επιπλέον, επιστρέφεται η λίστα `elements` με όλα τα στοιχεία που τέμνουν το σημείο, ταξινομημένα από το εσωτερικότερο προς το εξωτερικότερο — με την ίδια ιεραρχία με την οποία κάθε διαδοχικό κλικ στη σελίδα (ή το **Esc**) ανεβαίνει επίπεδο: από τον γλύφο και την παράγραφο έως το πλαίσιο, το πλαίσιο κειμένου μιας στοιχειοθετημένης σελίδας, την ομάδα, τη σελίδα και το πρότυπό της (ή ένα στοιχείο σχεδίασης και τη θέση του). Κάθε στοιχείο περιλαμβάνει το σταθερό `id` του, την πηγή του (εύρος Markdown, διαδρομή διαμόρφωσης, ιδιότητα ή πόρο) και την ονομασία του στη γραμμή διαδρομής (`path`) του Sandbox. Με `select: true`, το `level` (`block`, `frame`, `template`, `design`…) επιλέγει το αντίστοιχο επίπεδο όπως θα το έκανε ο χρήστης: στη λειτουργία **Περιεχόμενο** επιλέγεται το Markdown, ενώ στη λειτουργία **Σχεδίαση** ανοίγει το πλαίσιο κειμένου, το στιλ ή το πρότυπο. Το `sandbox_get_state` αναφέρει το τρέχον επιλεγμένο στοιχείο στο πεδίο `pageSelection`.
-
-### Αλλάξτε τη σχεδίαση
-
-Κάθε παράμετρος της [διαμόρφωσης](/el/docs/configuration) τροποποιείται μέσω της διαδρομής της. Επειδή ένας πράκτορας δεν χρειάζεται να απομνημονεύει τα ονόματα των διαδρομών, ξεκινά αναζητώντας τες:
-
-```jsonc
-// sandbox_find_setting
-{ "query": "orphans" }
-```
-
-```json
-{
-  "ok": true,
-  "paths": [
-    { "path": "bodyText.avoidOrphans", "effective": true },
-    { "path": "bodyText.avoidOrphansInLists", "effective": true }
-  ],
-  "sections": [{ "section": "Body text", "group": "Typography", "settingsGroup": "text", "settingsSection": "bodyText", "configKeys": ["bodyText"] }]
-}
-```
-
-Το `sandbox_get_config` διαβάζει μία μεμονωμένη ρύθμιση ή μια ολόκληρη ενότητα και επιστρέφει τόσο το `set` (ό,τι έχει αποθηκεύσει ρητά το βιβλίο) όσο και το `effective` (τις ενεργές τιμές συμπληρωμένες με τις προεπιλογές, αποκαλύπτοντας όλα τα διαθέσιμα πεδία της ενότητας):
-
-```jsonc
-// sandbox_get_config
-{ "path": "headings.levels[level=2]" }
-```
-
-Τα στοιχεία μιας λίστας εντοπίζονται από το χαρακτηριστικό τους πεδίο, όπως `headings.levels[level=2].fontSize`, `header.elements[id=titleOdd].italic` ή `calloutStyles[id=note].title`. Στη συνέχεια, το `sandbox_set_config` εφαρμόζει πολλές αλλαγές ταυτόχρονα σε μία κλήση:
+Το `sandbox_set_config` εφαρμόζει ατομικές `changes` (το `null` επαναφέρει στην προεπιλογή), κάνει βαθιά συγχώνευση με `patch`, αντικαθιστά ολόκληρη τη διαμόρφωση με `replace` ή διαχειρίζεται επίπεδα παράκαμψης για πολύγλωσσες εκδόσεις και στιλ κεφαλαίων μέσω `layerOp` (`useGeneral`, `promote`, `useGeneralIn`). Τα μήκη δέχονται `"10.5pt"`, αριθμούς ή `{ value, unit }`· τα χρώματα δέχονται `#rgb`/`#rgba`/`#rrggbb`/`#rrggbbaa`, `{ paletteId, tint }` ή διαβαθμίσεις `PaintFill` (`{ kind: "linear"|"radial", stops }`).
 
 ```jsonc
 // sandbox_set_config
 {
   "changes": [
     { "path": "bodyText.fontSize", "value": "10.5pt" },
-    { "path": "page.margins.top", "value": { "value": 2.5, "unit": "cm" } },
-    { "path": "headings.levels[level=2].color", "value": "#1f3a5f" },
-    { "path": "bodyText.avoidOrphans", "value": true }
+    { "path": "calloutStyles[id=note].background", "value": { "kind": "linear", "angle": 180, "stops": [{ "offset": 0, "color": "#f8fafc" }, { "offset": 1, "color": "#e2e8f0" }] } }
   ]
 }
 ```
 
-Οι τιμές μήκους δέχονται συμβολοσειρά (`"2.5cm"`), αντικείμενο (`{ "value": 2.5, "unit": "cm" }`) ή σκέτο αριθμό στη μονάδα της ρύθμισης, ενώ τα χρώματα δίνονται σε μορφή CSS όπως `"#1f3a5f"`. Η τιμή `null` διαγράφει την τοπική παράκαμψη, επαναφέροντας την προεπιλεγμένη τιμή της σχεδίασης. Η απάντηση παρέχει στον πράκτορα όλα τα στοιχεία για να αποτιμήσει ή να ανακαλέσει την αλλαγή:
+Χρησιμοποιήστε το `sandbox_manage_design` για τη συλλογή σχεδίων (`save`, `try`, `end_trial`, `apply`, `import`, `export`), τα στιλ κεφαλαίων (`create/rename/remove/set_chapter_style`), τις ασφαλείς μετονομασίες/αφαιρέσεις που ενημερώνουν αναφορές (`rename_item`, `remove_item`—καλύπτοντας στιλ πλαισίων, ετικετών, πινάκων, παρτιτούρων, χαρακτήρων και ασκήσεων, θέματα διαγραμμάτων, σχήματα κοπής, παραλλαγές γραμματοσειρών, πρότυπα, πλαίσια και κόμικ), τις προεπιλογές CJK/αραβικών (`language_defaults`), τα προφίλ ICC (`print_profile`) και το `save_layout_as_template`.
 
-```json
-{
-  "ok": true,
-  "changed": [
-    {
-      "path": "bodyText.fontSize",
-      "from": null,
-      "to": { "value": 10.5, "unit": "pt" },
-      "effective": { "from": { "value": 10, "unit": "pt" }, "to": { "value": 10.5, "unit": "pt" } }
-    }
-  ],
-  "followed": [
-    { "path": "captionStyle.fontSize.value", "from": 10, "to": 10.5 },
-    { "path": "tableStyle.bodyFontSize.value", "from": 10, "to": 10.5 }
-  ],
-  "pagesBefore": 212,
-  "pagesAfter": 219,
-  "chapters": [{ "chapter": 1, "title": "Opening", "pages": 19, "pagesBefore": 18 }]
-}
-```
+### Κείμενο, κεφάλαια, άρθρα και μεταβάσεις
 
-Το πεδίο `from` διατηρεί την προηγούμενη αποθηκευμένη τιμή (εδώ `null`, επειδή δεν είχε οριστεί ρητά στο βιβλίο), οπότε μια νέα κλήση με αυτή την τιμή επαναφέρει την αρχική κατάσταση. Το `followed` απαριθμεί τις εξαρτώμενες ρυθμίσεις που μεταβλήθηκαν αυτόματα μαζί της. Όταν η μηχανή προσαρμόζει ή περιορίζει μια τιμή (λόγω ορίου ή αλληλεξάρτησης με άλλο πεδίο), προσθέτει ένα επεξηγηματικό `note`, ενώ τυχόν ακατάλληλες τιμές ή διαμορφώσεις που δεν επιλύονται απορρίπτονται χωρίς να αλλοιώσουν το βιβλίο.
+- `sandbox_read_text`: ανάγνωση αριθμημένων γραμμών (`action: "read"`), αναζήτηση με προαιρετικές θέσεις αποδομένων σελίδων (`action: "search"`) ή ανάγνωση/επικύρωση δομημένου YAML front matter `article:` (`action: "article"`).
+- `sandbox_edit_text`: ατομική εύρεση/αντικατάσταση (`action: "edit"`), εγγραφή ολόκληρου κεφαλαίου από συμβολοσειρά ή `.md` (`action: "write"`), αντικατάσταση με regex ή σε όλο το βιβλίο με `dryRun` (`action: "replace"`), επιλογή στον επεξεργαστή ή σε σημείο (`action: "select"`), δομημένες ενημερώσεις `article:` (`action: "set_article"`), μετατροπή GFM→Postext (`action: "normalize_gfm"`) και μεταφορά παλαιού κειμένου διαμόρφωσης σε Markdown (`action: "move_text_to_markdown"`).
+- `sandbox_manage_chapters`: `add`, `rename`, `move`, `split`, `split_at_headings`, `merge_with_previous`, `switch`.
 
-Κάθε κλήση καταγράφεται ως ένα ενιαίο βήμα στο ιστορικό του Sandbox, ώστε το `sandbox_undo` να την αναιρεί ακριβώς όπως το **Cmd/Ctrl+Z** στο πάνελ **Σχεδίαση**.
+### Πόροι, γραμματοσειρές, γλωσσάριο, συνθεμένες σελίδες, εξώφυλλα και κόμικ
 
-Για μαζικότερες αλλαγές, το `patch` συγχωνεύει ένα τμηματικό αντικείμενο στη διαμόρφωση (τα αντικείμενα συγχωνεύονται, το `null` διαγράφει κλειδιά, οι λίστες αντικαθίστανται ολόκληρες), ενώ το `replace` αντικαθιστά ολόκληρη τη διαμόρφωση του βιβλίου — για παράδειγμα με μια εξαγωγή `postext-config.json`. Το `sandbox_reset_to_original` με `part: "config"` επαναφέρει την αρχική σχεδίαση του βιβλίου.
+- `sandbox_list_assets`: επιθεώρηση `resources` (με `id` για λεπτομέρειες), `fonts` (συμπεριλαμβανομένων `fallback`, `redistributable`, `fontVariations`), `frame_styles` (χρήση και προτάσεις συγχώνευσης), `modules`, `glossary` ή `cover` (διαστάσεις, υποδοχές, έλεγχοι και αναφορά λιανικής καταχώρισης).
+- `sandbox_save_resource`: δημιουργία, ενημέρωση ή μετονομασία (`newId`) πόρων `image`, `svg`, `table`, `video`, `score` ή `diagram`, συμπεριλαμβανομένων `caption`, `listCaption`, `altText`, `printColor`, `contour`, `placement` και `marks` (`crop`, `safeArea`, `anchors`, `avoid`, `faces`, `svgSymbols`).
+- `sandbox_save_font`: `add`, `update_face`, `rename_family`, `set_metadata` (`fallback`, `redistributable`).
+- `sandbox_edit_glossary`: αναστρέψιμα `save`, `delete`, `insert` (παραλλαγές `:gls`) και `import` (CSV/LaTeX).
+- `sandbox_edit_layout`: `merge_styles`, ενέργειες ενοτήτων (`create/rename/insert/extract_module`), `frames_to_grid`, `edit_labels` (`leader`, `icon`, `pointer`) και `apply_proposal` (αυτόματη διόρθωση `frameOverflow`, `frameCovered`, `frameOutsideArea`).
+- `sandbox_edit_cover`: `write_text` (εμπροσθόφυλλο, οπισθόφυλλο, ράχη, αυτιά, εσώφυλλα, πλαίσια κειμένου), `sheet_design`, `set_collection`, `text_box` και `import_profiles` / `export_profiles` (`.postext-production.json`).
+- `sandbox_edit_comic`: `move_splitter`, `split_panel`, `merge_panel`, `move_balloon`, `unpin_balloon`, `rotate`, `move_tail`, `reset_tail`.
 
-**Πολυγλωσσικές εκδόσεις.** Τα βιβλία με πολλές γλώσσες διαχωρίζουν τις κοινές γενικές ρυθμίσεις από τις επιμέρους παρακάμψεις κάθε γλωσσικής έκδοσης (δείτε [Γενικές ρυθμίσεις και παρακάμψεις ανά γλώσσα](/el/docs/configuration-bundles#γενικές-ρυθμίσεις-και-παρακάμψεις-ανά-γλώσσα)). Τα `sandbox_get_config` και `sandbox_set_config` δέχονται την παράμετρο `scope`: το `"all"` διαβάζει ή ενημερώνει τις γενικές ρυθμίσεις και το `"edition"` τη γλώσσα που προβάλλεται στην οθόνη (όταν παραλείπεται, ακολουθεί το ενεργό εύρος του πάνελ **Σχεδίαση**). Σε πολυγλωσσικό βιβλίο, το `sandbox_get_config` επιστρέφει επιπλέον το `scope` και το `ownFields`, δηλαδή τις διαδρομές που έχει παρακάμψει η τρέχουσα έκδοση:
+### Βιβλία, εισαγωγές, εξαγωγές και προβολή
 
-```jsonc
-// sandbox_set_config
-{ "scope": "all", "changes": [{ "path": "bodyText.fontSize", "value": "10.5pt" }] }
-```
+- `sandbox_list_books`: λίστα `books`, `designs`, `word_templates` ή δοκιμαστική προεπισκόπηση εισαγωγής χωρίς καμία μεταβολή (`kind: "preview_import"`, `importFormat: "postext"|"chapters"|"word"|"idml"`).
+- `sandbox_manage_books`: `open`, `new_blank` (με προαιρετικό `design` συλλογής), `copy_current`, `duplicate`, `rename`, `add_language`, `set_cover`, `remove_cover`, `hide_sample`, `show_sample`, `save_word_template`, `dismiss_notice`, `keep_copy`.
+- `sandbox_import`: μη καταστροφική/αναστρέψιμη εισαγωγή `postext` (επιστρέφει `importWarnings`), `idml` (αρχείο ή πακέτο zip, με `hidden`, `pasteboard`, `nonPrinting`, `conditions`, `changes`, `masters`) και `word_edits` (διορθώσεις `.docx` μετ’ επιστροφής).
+- `sandbox_export`: `pdf`, `epub`, `html` (`htmlVersions: true` για εναλλαγή πολλαπλών εκδόσεων), `scorm`, `jats` (`xml`/`pmc`/`meca`/`crossref`), `bits`, `brf`, `pef`, `postext`, `docx` (`formatted`/`semantic`/`facsimile`, `embedFonts`), `idml` (`lines`, `spreads`, `images`, `fonts`, `text`), `cover` (`pdf`/`jpeg`/`png`/`webp`/`proof`, όλες οι ζώνες συμπεριλαμβανομένων `pastedown`/`flyleaf`/`sheet`), `ci` (ροή GitHub/GitLab/Bitbucket/Azure ή αρχικό zip), `markdown` ή `config`. Περάστε `deliver: "data"` για έξοδο base64.
+- `sandbox_set_view` & `sandbox_run_viewer`: έλεγχος προβολέων (`canvas`, `pdf`, `folio`, `html`, `epub`, `scorm`, `jats`), πάνελ, οδηγών, `finishes`, `dieLines`, `fitMarks`, `configScope`, `editingChapterStyle`, `reflowShown`, πλοήγησης `goTo` και εντολών γραμμής εργαλείων (`regenerate`, `print`, `check`, `download`, `play_video`, `stop_video`).
 
-```json
-{ "ok": true, "scope": "all", "keptBy": ["ar"], "changed": [ … ] }
-```
+## Τρία επίπεδα ασφάλειας και συγκατάθεση
 
-Κάθε εγγραφή στις γενικές ρυθμίσεις περνά σε όσες εκδόσεις δεν έχουν ορίσει δική τους τιμή για το συγκεκριμένο πεδίο· το `keptBy` αναφέρει τις γλώσσες που διατηρούν τη δική τους παράκαμψη. Για να ενημερώσετε και εκείνες, μεταβείτε σε κάθε γλώσσα (`sandbox_open_book` με `language`) και καλέστε το εργαλείο με `scope: "edition"` — ορίζοντας την ίδια τιμή με τη γενική, η τοπική παράκαμψη καταργείται. Σε μονογλωσσικά βιβλία το `scope: "all"` απορρίπτεται, καθώς όλες οι ρυθμίσεις ανήκουν στη μοναδική έκδοση.
+Κάθε εργαλείο του Sandbox ανήκει σε ένα αμιγές επίπεδο επισημείωσης:
 
-Τα υπόλοιπα εργαλεία σχεδίασης δεν δέχονται παράμετρο `scope`, αλλά γράφουν στο εύρος που έχει επιλεγεί εκείνη τη στιγμή στο πάνελ **Σχεδίαση** (`sandbox_edit_labels` με `action: "pointer"`, `sandbox_set_view` με `guides`, `sandbox_rename_design_item`, `sandbox_remove_design_item`, `sandbox_chapter_styles`, `sandbox_frames_to_grid`, `sandbox_extract_module`, `sandbox_create_module`, `sandbox_insert_module`, `sandbox_rename_module`, `sandbox_merge_styles`, `sandbox_language_defaults`, `sandbox_print_profile`, `sandbox_save_layout_as_template` και `sandbox_apply_proposal`). Όταν το πάνελ στοχεύει όλες τις γλώσσες, η αλλαγή γράφεται στις γενικές ρυθμίσεις και εφαρμόζεται και στην έκδοση της οθόνης ακόμη κι αν είχε δική της τιμή (διατηρώντας ωστόσο τη δική της γλώσσα). Σε πολυγλωσσικά βιβλία, οι απαντήσεις τους περιλαμβάνουν το πεδίο `scope`.
+- **Μόνο ανάγνωση (`readOnlyHint: true`, 9 εργαλεία):** `sandbox_get_state`, `sandbox_render_page`, `sandbox_render_diagram`, `sandbox_inspect`, `sandbox_read_text`, `sandbox_get_config`, `sandbox_get_warnings`, `sandbox_list_assets`, `sandbox_list_books`.
+- **Αναστρέψιμη / ασφαλής τροποποίηση (16 εργαλεία):** `sandbox_edit_text`, `sandbox_manage_chapters`, `sandbox_set_config`, `sandbox_manage_design`, `sandbox_edit_layout`, `sandbox_undo`, `sandbox_set_view`, `sandbox_run_viewer`, `sandbox_save_resource`, `sandbox_save_font`, `sandbox_edit_glossary`, `sandbox_edit_cover`, `sandbox_edit_comic`, `sandbox_manage_books`, `sandbox_export`, `sandbox_import`.
+- **Υψηλού αντικτύπου / μη αναστρέψιμα (`consequentialHint: true`, 2 εργαλεία):** `sandbox_delete` (διαγράφει οριστικά ένα `chapter`, `resource`, `book`, `design`, `font` ή `word_template`) και `sandbox_replace_book` (`reset_to_original`, `import_word`, `import_chapters`, `replace_copy`). Οι browsers ενδέχεται να ζητήσουν επιβεβαίωση χρήστη πριν από την εκτέλεσή τους· κάνετε πάντα πρώτα προεπισκόπηση εισαγωγής μέσω `sandbox_list_books(kind: "preview_import")` και εξαγάγετε αντίγραφο ασφαλείας `.postext` όταν δεν είστε βέβαιοι.
 
-**Στιλ κεφαλαίων.** Όταν τα κεφάλαια ενός βιβλίου δεν ακολουθούν όλα την ίδια διάταξη, χρησιμοποιούνται [στιλ κεφαλαίων](/el/docs/configuration-styles#στιλ-κεφαλαίων). Το `sandbox_chapter_styles` παραθέτει κάθε στιλ μαζί με τις ρυθμίσεις που τροποποιεί, τα κεφάλαια στα οποία εφαρμόζεται και την προέλευση κληρονόμησής του (`chapter` από τα μεταδεδομένα κεφαλαίου, `part` από την αρχική οδηγία `:::part` ή `partBefore` από προηγούμενο μέρος), ενώ επιτρέπει τη δημιουργία, μετονομασία και διαγραφή στιλ. Με την παράμετρο `chapterStyle`, τα `sandbox_get_config` και `sandbox_set_config` διαβάζουν και γράφουν τις ρυθμίσεις του συγκεκριμένου στιλ, όπως όταν το επιλέγετε στο πάνελ **Σχεδίαση**· διαδρομές που αφορούν ολόκληρο το βιβλίο (`page.width`, `locale`, γραμματοσειρές, εκτύπωση) καταχωρίζονται στο επίπεδο του βιβλίου με σχετική σημείωση στο `notes`. Το `sandbox_set_chapter_style` ορίζει ή αφαιρεί (`style: null`) τη γραμμή `chapterStyle:` ενός κεφαλαίου· για να στοιχειοθετήσετε όλα τα κεφάλαια ενός μέρους με κοινό στιλ, προσθέστε `style="…"` στη γραμμή `:::part` μέσω του `sandbox_edit_text`.
+Τα εργαλεία που επιστρέφουν ή προσλαμβάνουν κείμενο συγγραφέα ή εξωτερικών πηγών φέρουν επίσης την ένδειξη `untrustedContentHint: true`.
 
-**Γραμματοσειρές και στιλ πλαισίων.** Το `sandbox_list_fonts` (π.χ. με `search: "Garamond"`) αναζητά οικογένειες στον ανοιχτό κατάλογο, και η καταχώριση του ονόματος σε μια ρύθμιση `fontFamily` τη φορτώνει αυτόματα.
+## Τα εργαλεία του ιστότοπου (διαθέσιμα σε κάθε σελίδα)
 
-Για τα πλαίσια, το `sandbox_frame_styles` καταγράφει κάθε στιλ πλαισίου μαζί με τα σημεία χρήσης του (πλαίσια προτύπων, στοιχειοθετημένες σελίδες, μπλοκ `:::callout` ανά κεφάλαιο) και προτείνει συγχωνεύσεις για σχεδόν πανομοιότυπα στιλ — αντίστοιχα με τη διαδρομή **Σχεδίαση › Πλαίσια › Στιλ πλαισίων κειμένου**. Το `sandbox_merge_styles` δέχεται `groups` (`{ keep, merge }`) ή `all: true` και ενημερώνει όλα τα πλαίσια και τις περιφράξεις που χρησιμοποιούσαν κάποιο από τα συγχωνευμένα στιλ. Με `lookOnly: true` συγκρίνονται και στιλ των οποίων τα πλαίσια βρίσκονται σε διαφορετικές θέσεις: τα στιλ αυτά διατηρούν μόνο τη θέση τους και κληρονομούν (`extends`) από το διατηρούμενο στιλ, ώστε τα πλαίσια να παραμένουν ακίνητα (επιστρέφονται στο `keptForTheirPlace`), εκτός αν οριστεί `keepPlaces: false` για πλήρη συγχώνευση και μετακίνηση. Η απάντηση αναφέρει το `undoSteps` (ένα βήμα ανά τροποποιημένο κεφάλαιο συν ένα για τα στιλ, τα οποία αναιρούνται με το `sandbox_undo`, ξεκινώντας από τα στιλ).
+Διαθέσιμα σε κάθε διαδρομή του `postext.dev`, συμπεριλαμβανομένου του `/sandbox`:
 
-**Ασφαλής μετονομασία, αφαίρεση και προεπιλογές.** Επειδή η μετονομασία ή η διαγραφή ενός επώνυμου στοιχείου σχεδίασης επηρεάζει πολλαπλές αναφορές μέσα στο κείμενο, ειδικά εργαλεία αναπαράγουν την αυτοματοποιημένη λογική του πάνελ **Σχεδίαση**:
-
-- Το `sandbox_rename_design_item` μετονομάζει ένα στιλ, μια εμφάνιση, ένα πρότυπο σελίδας, ένα πλαίσιο ή ομάδα προτύπου, ή ένα στιλ συννεφάκι, πρόσωπο θιάσου και καρέ κόμικ, ενημερώνοντας κάθε αναφορά (`:::callout`, `::::page`, θέσεις σελίδων, άγκυρες εικόνων, γραμμές `::label`, πίνακες, παρτιτούρες και λίστες θιάσου).
-- Το `sandbox_remove_design_item` αφαιρεί με ασφάλεια ένα στοιχείο: τα παράγωγα στιλ πλαισίων ενσωματώνουν την εμφάνιση του διαγραμμένου στιλ και οι ρυθμίσεις που χρησιμοποιούσαν χρώμα παλέτας διατηρούν την τιμή του χρώματος αποσυνδεδεμένη από την παλέτα.
-- Το `sandbox_language_defaults` παραθέτει και — με `apply: true` — εφαρμόζει τις κινεζικές, ιαπωνικές ή αραβικές προεπιλογές της ενότητας **Σχεδίαση › Κείμενο**.
-- Το `sandbox_print_profile` ανεβάζει ή αφαιρεί το προσαρμοσμένο προφίλ ICC της ενότητας **Εκτύπωση**.
-- Το `sandbox_save_layout_as_template` μετατρέπει μια στοιχειοθετημένη σελίδα σε νέο επαναχρησιμοποιήσιμο πρότυπο.
-- Αν ορίσετε το `layout.bitmapResolution` σε `"file"`, αναγιγνώσκεται αυτόματα η ενσωματωμένη ανάλυση από κάθε υπάρχον αρχείο bitmap.
-
-### Επεξεργαστείτε το κείμενο
-
-Το κείμενο κάθε κεφαλαίου συντάσσεται σε Markdown με τις επεκτάσεις του Postext (δείτε [Μορφή εγγράφου](/el/docs/document-format)). Ο πράκτορας το διαβάζει με αρίθμηση γραμμών, εντοπίζει χωρία και εκτελεί ακριβείς αντικαταστάσεις:
-
-```jsonc
-// sandbox_read_text: lines 40 to 80 of chapter 2
-{ "chapter": 2, "fromLine": 40, "toLine": 80 }
-```
-
-```jsonc
-// sandbox_search_text: where a passage occurs, and on which page
-{ "query": "baseline grid", "pages": true }
-```
-
-```jsonc
-// sandbox_edit_text
-{
-  "chapter": 2,
-  "edits": [
-    { "find": "The last words of the opening.", "replace": "The closing words of the opening." },
-    { "find": "colour", "replace": "color", "all": true }
-  ]
-}
-```
-
-Κάθε `find` πρέπει να ταυτίζεται επακριβώς με το πηγαίο κείμενο και να εμφανίζεται μία μόνο φορά, εκτός αν οριστεί `all: true`. Οι αλλαγές εφαρμόζονται ατομικά (είτε όλες μαζί είτε καμία): αν ένα απόσπασμα δεν βρεθεί, η κλήση απορρίπτεται με υπόδειξη να ξαναδιαβαστεί το κεφάλαιο. Ολόκληρη η κλήση αντιστοιχεί σε ένα βήμα για το `sandbox_undo_text` (με `redo: true` για επανάληψη). Για την αντικατάσταση ολόκληρου κεφαλαίου από συμβολοσειρά `markdown` ή από αρχείο `.md`, χρησιμοποιείται το `sandbox_write_text`.
-
-Για ευρύτερες αναζητήσεις και αντικαταστάσεις σε ένα κεφάλαιο ή σε όλο το βιβλίο, το `sandbox_replace_text` αντιστοιχεί στη λειτουργία **Αντικατάσταση όλων** του πάνελ **Κείμενο**, υποστηρίζοντας τις ίδιες επιλογές (`matchCase`, `wholeWord`, `ignoreAccents`, `regex`). Με `dryRun: true` προβάλλει κάθε αντιστοιχία πριν και μετά χωρίς να τροποποιεί το βιβλίο. Σε λειτουργία κανονικών εκφράσεων (`regex`), η συμβολοσειρά αντικατάστασης ερμηνεύει τα `$1`, `$<name>`, `$&`, `$$`, `\n`, `\t` και `\\`, διατηρώντας όλους τους υπόλοιπους χαρακτήρες αυτούσιους. Όταν εφαρμοστούν, οι αντικαταστάσεις αποτελούν ένα ενιαίο βήμα στο ιστορικό αναίρεσης (`sandbox_undo`). Το `sandbox_search_text` δέχεται τις ίδιες επιλογές αναζήτησης.
-
-```jsonc
-// sandbox_replace_text: υποδιαστολές από τελείες σε κόμματα σε όλο το βιβλίο, σε προεπισκόπηση
-{ "query": "(\\d)\\.(\\d)", "replace": "$1,$2", "regex": true, "scope": "book", "dryRun": true }
-```
-
-Για να επισημάνει στον αναγνώστη ένα σημείο του κειμένου, το `sandbox_select_text` ανοίγει το πάνελ **Κείμενο** με το ζητούμενο εύρος επιλεγμένο (βάσει `text`, `line` ή `offset`), ακριβώς όπως ένα κλικ σε εύρημα του πάνελ **Έλεγχοι**.
-
-### Οργανώστε τα κεφάλαια
-
-Το `sandbox_manage_chapters` προσθέτει, μετονομάζει, μετακινεί, διαιρεί, συγχωνεύει και εναλλάσσει κεφάλαια:
-
-```jsonc
-// add a chapter in third place
-{ "action": "add", "title": "Epilogue", "markdown": "# Epilogue\n\nThe end.\n", "position": 3 }
-
-// split a chapter where a passage starts
-{ "action": "split", "chapter": "Opening", "before": "## Second part" }
-
-// one chapter per level-1 heading
-{ "action": "split_at_headings", "chapter": 1 }
-```
-
-Το `sandbox_remove_chapter` διαγράφει οριστικά ένα κεφάλαιο και δεν αναιρείται.
-
-### Προσθέστε εικόνες, πίνακες, βίντεο και γραμματοσειρές
-
-Το `sandbox_save_resource` καταχωρίζει έναν νέο πόρο ή ενημερώνει έναν υπάρχοντα, όπως το πάνελ **Πόροι**. Το αρχείο παρέχεται μέσω `url` (μια διεύθυνση `https:` προσβάσιμη από τη σελίδα ή ένα `data:` URL) ή σε μορφή `base64`:
-
-```jsonc
-// a picture with its caption and alternative text
-{
-  "id": "harbour",
-  "image": { "url": "https://example.org/harbour.jpg" },
-  "caption": "The harbour at dawn",
-  "altText": "Fishing boats moored at a stone quay, mist over the water",
-  "placement": { "position": "top", "span": "page" }
-}
-```
-
-```jsonc
-// a table from rows of text; the first row is the header
-{
-  "id": "prices",
-  "caption": "Prices in 1850",
-  "table": { "rows": [["Item", "Price"], ["Bread", "2 d"], ["Ink", "6 d"]], "columnWidths": [2, 1] }
-}
-```
-
-```jsonc
-// a YouTube video: its poster, frame size and title are fetched
-{ "id": "interview", "video": { "url": "https://www.youtube.com/watch?v=…" }, "caption": "The author at work" }
-```
-
-Η απάντηση επιστρέφει την αποθηκευμένη εγγραφή μαζί με την οδηγία τοποθέτησής της (`::resource{id="prices"}`), την οποία ο πράκτορας εισάγει στο κεφάλαιο με το `sandbox_edit_text`. Όταν καλείται με ένα υπάρχον `id`, το εργαλείο ενημερώνει μόνο τα πεδία που περνούν στην κλήση (λεζάντα, κελιά πίνακα, τοποθέτηση, ασφαλή ζώνη κ.ά.), ενώ το `newId` μετονομάζει τον πόρο και ενημερώνει από προεπιλογή όλες τις αναφορές του στο βιβλίο. Το `sandbox_list_resources` παραθέτει όλους τους πόρους, ή — όταν δοθεί `id` — επιστρέφει τα πλήρη στοιχεία ενός (όπως μορφοποιημένα κελιά πίνακα ή τον πηγαίο κώδικα ενός SVG).
-
-Το `sandbox_render_diagram` σχεδιάζει ένα μόνο διάγραμμα γραμμένο ως κώδικας, χωρίς να σελιδοποιήσει το βιβλίο, και απαντά με τα ίδια πεδία που δίνει το [`postext diagram --json`](/el/docs/command-line#diagram): την κλίμακα του διαγράμματος στη στήλη του, το τυπωμένο μέγεθος σε mm, τη λεπτότερη γραμμή και τη μικρότερη λέξη σε pt, τα πλαίσιά του και τα προβλήματα που θα ανέφερε ο έλεγχος του εγγράφου, καθώς και ένα PNG του σχεδίου. Το διάγραμμα ορίζεται με `id` (το `#id` ενός μπλοκ κώδικα ή έναν πόρο διαγράμματος)· εναλλακτικά, με `source` και `format` μπορείτε να το δοκιμάσετε πριν το γράψετε στο κεφάλαιο, ενώ το `nudge` δοκιμάζει υποδείξεις διάταξης χωρίς να τις αποθηκεύει (από το `postext` 1.136).
-
-```jsonc
-{ "id": "fig:lend", "width": "column" }
-```
-
-Για περικοπή εικόνας bitmap, SVG ή εξωφύλλου βίντεο, ορίστε στο `marks.crop` το `{ x, y, width, height }` σε κλάσματα της ολόκληρης εικόνας (ίδια κλίμακα με την ασφαλή ζώνη· `null` για επαναφορά ολόκληρης της εικόνας) — η απάντηση προειδοποιεί αν κάποια ασφαλής ζώνη εξέχει από τα όρια της περικοπής. Η χειροκίνητη τοποθέτηση κινητού στοιχείου γίνεται με `placement.pin` (`{ page, column?, slot }`, με `page` από `0` έως `3` και `null` για επιστροφή στην αυτόματη ροή), αν και η περιγραφή του εργαλείου εξηγεί γιατί το καρφίτσωμα δεν συνιστάται έναντι των `position`, `citingPage`, `keepTogether` και `shrink` (δείτε [Μορφή εγγράφου › Τα καρφιτσώματα δεν συνιστώνται](/el/docs/document-format-resources#τα-καρφιτσώματα-δεν-συνιστώνται)).
-
-Το `marks` διαχειρίζεται επίσης τις άγκυρες (`marks.anchors`) για χάρτες και διαγράμματα — επώνυμα σημεία (`id`, κανονικοποιημένα `x` και `y`, καθώς και προεπιλογές ετικέτας `style`, `align`, `verticalAlign`, `rotate`, `width`, `writingMode`) στα οποία συνδέονται οι οδηγίες `::label`. Η απάντηση επισημαίνει τυχόν στιλ ετικέτας που λείπει από τη σχεδίαση, ενώ οι αλλαγές σημάνσεων σε πόρο καταγράφονται στο ιστορικό αναίρεσης (`sandbox_undo` επιστρέφει `kind: "resource"`). Σε σχέδια SVG, το `marks.svgSymbols` (`idPrefix`, `className`) προσθέτει αυτόματα ζώνες αποφυγής πάνω από τα αντίστοιχα στοιχεία του σχεδίου, συμπληρωματικά προς τις ρητές ή υπάρχουσες ζώνες (από το `postext` 1.43).
-
-```jsonc
-// δύο άγκυρες ενός χάρτη, με τα στιλ ετικέτας τους
-{ "id": "map", "marks": { "anchors": [
-  { "id": "albar", "x": 0.19, "y": 0.41, "style": "city", "verticalAlign": "bottom" },
-  { "id": "senne", "x": 0.22, "y": 0.54, "style": "river", "rotate": 68 }
-] } }
-```
-
-Οι προσαρμοσμένες γραμματοσειρές ανεβαίνουν στο βιβλίο μέσω του `sandbox_save_font`:
-
-```json
-{ "action": "add", "family": "My Serif", "weight": 700, "style": "italic", "file": { "url": "https://example.org/MySerif-BoldItalic.woff2" } }
-```
-
-### Ελέγξτε το βιβλίο
-
-```jsonc
-// sandbox_get_warnings: every chapter
-{ "scope": "book" }
-```
-
-Η απάντηση αναπαράγει επακριβώς τα ευρήματα του πάνελ **Έλεγχοι** για οποιοδήποτε κεφάλαιο ή για ολόκληρο το βιβλίο, ανεξάρτητα από το τι προβάλλεται στην οθόνη: γραμματοσειρές και εικόνες που λείπουν, σήμανση που δεν αναγνώστηκε, στοιχεία σχεδίασης που δεν χωρούν, κείμενο με χαμηλή αντίθεση ως προς το φόντο, αραιές γραμμές, χήρες γραμμές, πλαίσια με υπερχείλιση και προελέγχους εκτύπωσης. Κάθε προειδοποίηση περιλαμβάνει την κατηγορία της, το κεφάλαιο, τη γραμμή και τις μετατοπίσεις της, τη σελίδα απόδοσης, καθώς και τη ρύθμιση ή τον πόρο στον οποίο αναφέρεται:
-
-```json
-{
-  "ok": true,
-  "scope": "book",
-  "total": 3,
-  "byCategory": { "typesetting": 2, "design": 1 },
-  "warnings": [
-    {
-      "kind": "headerFooterMetadataMissing",
-      "category": "design",
-      "title": "Placeholder metadata missing",
-      "detail": "header · {title} — The metadata referenced by this placeholder is not set — it will render empty."
-    }
-  ]
-}
-```
-
-Από οποιαδήποτε προειδοποίηση, ο πράκτορας μεταβαίνει απευθείας στο σημείο της πηγής (`sandbox_select_text` με `offset` και `toOffset`, ή `sandbox_go_to_page`), επιθεωρεί τη σελίδα και διορθώνει το κείμενο ή τη διαμόρφωση. Η παράμετρος `category` φιλτράρει τα αποτελέσματα· σε εκτενή βιβλία, το `scope: "book"` σελιδοποιεί όλα τα κεφάλαια και απαιτεί λίγο χρόνο.
-
-Σε πολυγλωσσικά έργα (πακέτα δειγμάτων ή εισηγμένες πολλαπλές εκδόσεις), το `sandbox_get_composed_checks` σελιδοποιεί κάθε έκδοση και αναφέρει τους ελέγχους στοιχειοθετημένων σελίδων ομαδοποιημένους ανά γλώσσα, κεφάλαιο, σελίδα και πλαίσιο κειμένου — όπως η ενότητα *Στοιχειοθετημένες σελίδες* του πάνελ **Έλεγχοι** (με `language` για περιορισμό σε μία έκδοση· από το `postext` 1.40). Το `sandbox_get_warnings` συνεχίζει να ελέγχει τη γλώσσα που προβάλλεται στην οθόνη.
-
-### Δείξτε στον αναγνώστη
-
-Κάθε αλλαγή που εκτελεί ο πράκτορας ενημερώνει ζωντανά την προβολή σας. Για να κατευθύνει την προσοχή σας σε ένα συγκεκριμένο δισέλιδο ή σε έναν διαγνωστικό οδηγό, ελέγχει απευθείας τη θύρα προβολής:
-
-```jsonc
-// sandbox_set_view: the Canvas with facing pages and loose lines highlighted
-{ "viewer": "canvas", "pages": "spread", "fit": "height", "guides": { "looseLines": true, "baselineGrid": true } }
-```
-
-```jsonc
-// sandbox_go_to_page: where a figure is set
-{ "anchor": "harbour" }
-```
-
-Το `sandbox_set_view` εναλλάσσει το πρόγραμμα προβολής (`canvas`, `pdf`, `folio`, `html`, `epub`, `scorm`), τη λειτουργία **Περιεχόμενο** ή **Σχεδίαση** (`mode`), το πλευρικό πάνελ, το εύρος κεφαλαίου ή ολόκληρου βιβλίου, τη μεγέθυνση και το μέγεθος γραμμάτων στον αναγνώστη. Ενεργοποιεί επίσης την προεπισκόπηση εκτύπωσης, τις γραμμές κοπτικού (`dieLines`) και τις προεπισκοπήσεις ειδικών μελανιών (`finishes`: `flat`, `sheen` ή `map`) στον καμβά, ανοίγει ομάδες ή ενότητες του πάνελ **Σχεδίαση** (`settingsSection`) και ρυθμίζει την καρτέλα SCORM (`scormLayout`, `scormVersion`, `scormPick` με αναγνωριστικά από το `contents` της καρτέλας).
-
-Το `sandbox_go_to_page` μεταβαίνει σε συγκεκριμένη σελίδα βάσει `step`, `page`, `position`, αποσπάσματος `text`, `anchor` ή εγγραφής από το `contents` ενός EPUB. Το `sandbox_run_viewer` ενεργοποιεί τα κουμπιά της γραμμής εργαλείων: `regenerate` (επαναδημιουργία PDF, EPUB ή πακέτου SCORM με αναμονή ολοκλήρωσης), `print` (άνοιγμα του διαλόγου εκτύπωσης για επιβεβαίωση από εσάς), `check` (εκτέλεση του **Έλεγχος για εκτύπωση** στο ενεργό PDF με επιστροφή ετυμηγορίας, στοιχείων και ευρημάτων), `download` (λήψη PDF, EPUB ή νέου πακέτου SCORM), καθώς και `play_video` και `stop_video` για ενσωματωμένα βίντεο.
-
-### Σελίδες κόμικ
-
-Το `sandbox_inspect_comic` επιστρέφει κάθε καρέ, διαχωριστική γραμμή και συννεφάκι διαλόγου μιας σελίδας κόμικ με τις συντεταγμένες τους, ενώ το `sandbox_edit_comic` μεταφέρει στην πηγή Markdown τις άμεσες αλλαγές θέσης:
-
-```jsonc
-// move a balloon's centre to a point of its panel's picture, in percent
-{ "comic": 1, "action": "move_balloon", "balloon": 2, "at": { "x": 30, "y": 18 } }
-
-// move the first split line to 45 % of its cell
-{ "comic": 1, "action": "move_splitter", "splitter": 1, "start": 45 }
-```
-
-Η απάντηση προειδοποιεί αμέσως αν ένα συννεφάκι καλύπτει πρόσωπο ή ξεφεύγει από τα όρια του καρέ του. Δείτε τη σελίδα [Κόμικ](/el/docs/comics) για τη σύνταξη.
-
-### Βιβλία, αρχεία και Word
-
-- **Διαχείριση βιβλίων και εκδόσεων.** Το `sandbox_list_books` παραθέτει τα βιβλία επίδειξης και τα αποθηκευμένα έργα σας· το `sandbox_open_book` ανοίγει ένα από αυτά (`{ "kind": "sample", "id": "postext-guide", "language": "es" }`)· το `sandbox_save_book` αποθηκεύει το τρέχον βιβλίο ως έργο (`action: "copy_current"`) ή δημιουργεί ένα κενό (`"new_blank"`). Σε ένα έργο, το `add_language` (π.χ. `"fr"`, `"zh-Hant"`) αντιγράφει την τρέχουσα έκδοση σε νέα γλώσσα και την ανοίγει, το `rename` με `thisLanguageOnly: true` μετονομάζει μόνο τη γλώσσα που προβάλλεται, και τα `set_cover` και `remove_cover` διαχειρίζονται την εικόνα εξωφύλλου.
-- **Εξαγωγή εκδόσεων.** Το `sandbox_export` παράγει αρχεία `pdf`, `epub`, `postext`, `docx`, `idml`, `jats`, `bits`, `markdown` ή `config`. Από προεπιλογή το αρχείο λαμβάνεται από τον περιηγητή· με `deliver: "data"`, τα PDF, EPUB, Word ή IDML επιστρέφονται στον πράκτορα κωδικοποιημένα σε base64. Για το `idml`, οι παράμετροι `idmlLines` (`keep` ή `reflow`), `idmlSpreads` (`facing` ή `single`), `idmlImages` (`embed` ή `link`) και `idmlFonts` αντιστοιχούν στις επιλογές του διαλόγου εξαγωγής (με συνδεδεμένους πόρους ή γραμματοσειρές εξάγεται πακέτο `.zip`). Για το `docx`, το `variant` επιλέγει `formatted` (προεπιλογή: επεξεργάσιμο κείμενο που διατηρεί τη σχεδίαση του βιβλίου και ενσωματωμένες γραμματοσειρές) ή `semantic` (καθαρό περιεχόμενο με απλά στιλ του Word):
-
-  ```json
-  { "format": "pdf", "scope": "book", "deliver": "data" }
-  ```
-
-- **Εξαγωγή JATS.** Το `format: "jats"` γράφει το βιβλίο ως άρθρο περιοδικού, όπως η **Εξαγωγή JATS…** στο πάνελ Βιβλία. Το αντικείμενο `jats` φέρει τις επιλογές του διαλόγου, καθεμία με την προεπιλογή του διαλόγου αν παραλειφθεί: `output` (`xml`, `pmc`, `meca` ή `crossref`), `tagSet`, `version`, `profile`, `math`, `references`, `figures` και `crossref` (`depositorName`, `depositorEmail`, `registrant`, `resourceUrl`), υποχρεωτικό με `output: "crossref"`. Η απάντηση επιστρέφει τις προειδοποιήσεις των ελέγχων στο `jatsWarnings` (δείτε [Άρθρα επιστημονικών περιοδικών και JATS](/el/docs/journal-articles)).
-- **Εξαγωγή BITS.** Το `format: "bits"` γράφει ολόκληρο το βιβλίο σε BITS XML, όπως η **Εξαγωγή BITS…** στο πάνελ Βιβλία. Το αντικείμενο `bits` φέρει τα `version` (`2.2` ή `2.1`), `math`, `references` και `figures`· η απάντηση επιστρέφει τις προειδοποιήσεις των ελέγχων στο `jatsWarnings` (δείτε [Βιβλία: BITS](/el/docs/journal-articles#βιβλία-bits)).
-- **Άμεση εξαγωγή άλλου έργου.** Από το `postext` 1.81, το `sandbox_export` με `format` (`pdf`, `epub` ή `html`) και `book: { "kind": "project", "id": "…", "language": "en" }` εξάγει οποιοδήποτε αποθηκευμένο έργο ακριβώς όπως η επιλογή **Λήψη ως …** στο πάνελ **Βιβλία**: σελιδοποιεί ολόκληρο το βιβλίο στη ζητούμενη γλώσσα χωριστά από το βιβλίο της οθόνης (το οποίο αποθηκεύεται πρώτα χωρίς να αλλοιωθεί). Η κλήση `html` χωρίς `book` εξάγει το ανοιχτό έργο. Η απάντηση περιλαμβάνει το αρχείο, το πλήθος σελίδων, τη γλώσσα και τις προειδοποιήσεις (με `epubLayout` για την επιλογή απόδοσης EPUB).
-- **Εισαγωγή πακέτων `.postext`.** Το `sandbox_import_book` φορτώνει ένα αρχείο `.postext` (με `inspect: true` ελέγχει ποιες γλώσσες περιέχει χωρίς να προχωρήσει σε εισαγωγή).
-- **Εισαγωγή κεφαλαίων από `.postext` και Markdown.** Το `sandbox_import_chapters` ενσωματώνει στο τρέχον βιβλίο κεφάλαια από άλλα πακέτα `.postext` (τμήματα που ετοιμάστηκαν χωριστά) και από αρχεία Markdown, ακόμη και πολλά μαζί (`files`). Κάθε αριθμημένο κεφάλαιο διατηρεί τον αριθμό διάταξής του (`{startAt=N}`, αλλιώς τον επόμενο μετά το προηγούμενο αριθμημένο κεφάλαιο· σε αρχείο Markdown χωρίς αριθμό στην επικεφαλίδα, τον αριθμό από το όνομά του, όπως `03-…`) και είτε αντικαθιστά το αντίστοιχο κεφάλαιο του βιβλίου είτε προστίθεται στη θέση του. Ένα κεφάλαιο χωρίς αριθμό τοποθετείται κατά θέση (`at`, το κεφάλαιο του βιβλίου που αντικαθιστά ή μετά το οποίο εισάγεται, με αρίθμηση από το 1· το `0` το τοποθετεί πρώτο): αντικαθιστά το ομότιτλο μη αριθμημένο κεφάλαιο του βιβλίου, αλλιώς μπαίνει όπου υποδεικνύει το αρχείο του (από το postext 1.116). Με `inspect: true` δεν αλλάζει τίποτα και προεπισκοπεί την προτεινόμενη ενέργεια για κάθε κεφάλαιο καθώς και τυχόν συγκρούσεις ονομάτων πόρων με τα προτεινόμενα νέα ονόματα (τα οποία προσαρμόζετε με `chapters` και `renames`), ενώ η σχεδίαση παραμένει εκείνη του βιβλίου υποδοχής.
-- **Εισαγωγή από Adobe InDesign (`.idml`).** Ξεκινήστε με `sandbox_import_idml` και `dryRun: true` για να δείτε το περιεχόμενο του `.idml` και την αναφορά εισαγωγής: την προτεινόμενη μέθοδο σελιδοποίησης και την αιτιολόγησή της, την ετυμηγορία, τα ευρήματα, τις απαιτούμενες γραμματοσειρές και τις συνδεδεμένες εικόνες που λείπουν. Στη συνέχεια ορίστε `layout` (`pages` ή `flow`) και παραδώστε τις εικόνες στο `links` (αντιστοιχισμένες με βάση το `fileName`). Το `file` δέχεται επίσης συμπιεσμένο πακέτο InDesign, από το οποίο εισάγονται αυτόματα εικόνες και γραμματοσειρές (`linksFromPackage`, `fontsFromPackage`)· αν το πακέτο περιέχει πολλαπλά αρχεία IDML (παρατίθενται στο `documents`), επιλέγετε με το `document`.
-- **Εισαγωγή χειρογράφου Word (`.docx`).** Καλέστε πρώτα το `sandbox_import_word` με `dryRun: true` για να εξετάσετε την αναφορά ποιότητας, την αντιστοίχιση κάθε στιλ του Word και τα κεφάλαια ή τους πόρους που θα παραχθούν χωρίς καμία τροποποίηση. Έπειτα βελτιώστε το `mapping` και εκτελέστε την εισαγωγή:
-
-  ```json
-  {
-    "file": { "url": "https://example.org/manuscript.docx" },
-    "destination": "book",
-    "mapping": { "paragraphs": { "Epigraph": { "kind": "quote" }, "Chapter Title": { "kind": "chapter" } } },
-    "saveTemplateAs": "My publisher"
-  }
-  ```
-
-  Με το `characterSpacing` (από το `postext` 1.40· ενεργό από προεπιλογή όταν τα χρησιμοποιούμενα στιλ του Word ορίζουν αραίωση χαρακτήρων), η αραίωση μεταφέρεται σε `em` στα αντίστοιχα στιλ παραγράφου, στα στιλ και επίπεδα επικεφαλίδων και στους τίτλους πλαισίων όπου το βιβλίο δεν ορίζει δική του τιμή (προβάλλεται επίσης στο πεδίο `characterSpacing` κατά τη δοκιμαστική εκτέλεση). Το `sandbox_word_templates` διαχειρίζεται τις αποθηκευμένες αντιστοιχίσεις εισαγωγής Word.
-
-- **Επιστροφή διορθώσεων από Word.** Από το `postext` 1.68, το `sandbox_apply_word_edits` ενσωματώνει διορθώσεις που έγιναν σε ένα `.docx` που είχε εξαχθεί από το ίδιο βιβλίο. Με `dryRun: true` προεπισκοπεί τα σχόλια του Word και κατατάσσει κάθε αλλαγή σε `applied`, `conflict` (το ίδιο χωρίο άλλαξε ή διαγράφηκε στο μεταξύ) ή `rejected` (αυτόματοι αριθμοί, ετικέτες ή παραγόμενο κείμενο) μαζί με την αιτιολόγηση. Στην κανονική εκτέλεση, οι καθαρές αλλαγές εφαρμόζονται σε κεφάλαια και πόρους ως ένα ενιαίο βήμα του `sandbox_undo`. Αν δώσετε ένα τέτοιο αρχείο στο `sandbox_import_word`, το εργαλείο το απορρίπτει και σας παραπέμπει εδώ.
-- **Συλλογή σχεδιάσεων.** Το `sandbox_list_designs` παραθέτει τη συλλογή του πάνελ **Σχεδίαση** (αποθηκευμένες, ενσωματωμένες και σχεδιάσεις δειγμάτων) μαζί με τα τμήματά τους. Το `sandbox_save_design` αποθηκεύει τη σχεδίαση του βιβλίου, το `sandbox_try_design` τη δοκιμάζει προσωρινά στην οθόνη και το `sandbox_end_design_trial` την οριστικοποιεί ή την απορρίπτει (επαναφέροντας μόνο όσα άλλαξε η δοκιμή). Το `sandbox_apply_design` εφαρμόζει μια σχεδίαση αμέσως ή ως στιλ κεφαλαίου, τα `sandbox_import_design` και `sandbox_export_design` διαχειρίζονται αρχεία σχεδίασης και το `sandbox_delete_design` διαγράφει αποθηκευμένες σχεδιάσεις. Όλα δέχονται `parts` (τις ομάδες του πάνελ **Σχεδίαση**) και αναφέρουν τυχόν στιλ που χρησιμοποιούνται στο κείμενο αλλά λείπουν από τη σχεδίαση.
-
-### Εξώφυλλα εκτύπωσης
-
-Οι εκδοχές εκτύπωσης και η διαμόρφωση του εξωφύλλου ανήκουν στις ρυθμίσεις, οπότε το `sandbox_set_config` ενημερώνει τα `production.versions`, `production.collection` και `cover` (`cover.textBoxes`, `cover.elements`, `cover.finishes`, `cover.sheets` κ.ά.). Έξι εξειδικευμένα εργαλεία καλύπτουν τις υπόλοιπες λειτουργίες του πάνελ **Εξώφυλλο**:
-
-- Το `sandbox_cover_get` διαβάζει το εξώφυλλο μιας εκδοχής (`version`, η πρώτη από προεπιλογή) και ενός φύλλου (`sheet`: `cover`, `jacket`, `endpaperFront` ή `endpaperBack`). Επιστρέφει τις διαθέσιμες εκδοχές, τις διαστάσεις του φύλλου και της ράχης σε mm με το πλήθος σελίδων προέλευσης, το ορθογώνιο κάθε ζώνης, τις θέσεις κειμένου και το περιεχόμενό τους (μαζί με το `sheetText` για αποκλειστικά κείμενα σκληρόδετου, κουβερτούρας ή φόρζας), τη σχεδίαση του φύλλου (`design.uses`: `book` ή όνομα στο `cover.sheets`· `design.choices`: διαθέσιμες επιλογές), τα τοποθετημένα στοιχεία σχεδίασης, το `collection` και τους προελέγχους.
-- Το `sandbox_cover_write_text` γράφει το Markdown μιας θέσης, ζώνης ή πλαισίου κειμένου (με `text: null` το καθαρίζει, επαναφέροντας την πρόσοψη και τη ράχη στον τίτλο, τον υπότιτλο και τον συγγραφέα των μεταδεδομένων). Από προεπιλογή το κείμενο μοιράζεται σε όλες τις εκδοχές και τα φύλλα· με `thisSheetOnly: true` αποθηκεύεται αποκλειστικά για ένα σκληρό εξώφυλλο, μια κουβερτούρα ή μια φόρζα. Καταγράφεται ως ένα βήμα αναίρεσης.
-- Το `sandbox_cover_export` εξάγει έτοιμο PDF για το τυπογραφείο (`format: "pdf"`, μαζί με τα ευρήματα προελέγχου), JPEG μιας ζώνης (`format: "jpeg"`, `zone`, `longSide`) ή δοκίμιο ολόκληρου του φύλλου στα 300 dpi με σχεδιασμένους οδηγούς (`format: "proof"`, `guides`: `trim`, `folds`, `safe`, `barcode`, καθώς και `bleed` για το όριο αιμορραγίας όταν ζητηθεί ρητά). Από προεπιλογή λαμβάνεται το αρχείο, ή επιστρέφεται σε base64 με `deliver: "data"`.
-- Το `sandbox_cover_sheet_design` επιλέγει τη σχεδίαση για ένα φύλλο σκληρόδετης έκδοσης (αντίστοιχα με τη ρύθμιση *Σχεδίαση αυτού του φύλλου*): `design: "book"` (η κοινή σχεδίαση του βιβλίου), `"own"` (αποκλειστική για το σκληρό εξώφυλλο, την κουβερτούρα ή τη συγκεκριμένη φόρζα) ή `"endpapers"` (κοινή και για τις δύο φόρζες), ξεκινώντας ως αντίγραφο της σχεδίασης του βιβλίου. Με `patch` τροποποιούνται πεδία της σχεδίασης (`background`, `image`, `elements`, `textBoxes` κ.ά.· το `null` διαγράφει ένα πεδίο), σε ένα βήμα αναίρεσης.
-- Το `sandbox_cover_set_collection` ενημερώνει τα μεταδεδομένα της εκδοτικής σειράς: `name`, `isbn`, `catalogue` (η διατεταγμένη λίστα `{ id, title, resource? }` που αντικαθιστά την υπάρχουσα) και `volume` (το `id` καταλόγου αυτού του βιβλίου ή `null`), αφήνοντας αμετάβλητο όποιο πεδίο παραληφθεί. Η οδηγία `::catalogue` στο κείμενο εξωφύλλου στοιχειοθετεί τη λίστα τίτλων, ενώ ένα στοιχείο εξωφύλλου τύπου `catalogue` προβάλλει τις μικρογραφίες τους. Καταγράφεται ως ένα βήμα αναίρεσης.
-- Το `sandbox_cover_text_box` προσθέτει, ενημερώνει ή αφαιρεί (`remove: true`) ένα επώνυμο πλαίσιο κειμένου στη σχεδίαση του ενεργού φύλλου: `rect`, `anchor` σε ζώνη ή άλλο πλαίσιο (`to`, `edge`, `x`, `y`), πλαίσιο συνέχειας (`next`), μέγιστο ύψος (`maxHeight`), αυτόματη σμίκρυνση (`fit`), `rotate` και `verticalAlign` (το `null` καθαρίζει ένα πεδίο). Επιστρέφει το πλαίσιο, τη θέση του στο φύλλο και τους σχετικούς ελέγχους, σε ένα βήμα αναίρεσης.
-
-```json
-{ "slot": "back", "text": "A city that keeps its books underground.\n\nAnd the girl who reads them aloud." }
-```
-
-Δείτε τη σελίδα [Εξώφυλλα εκτύπωσης](/el/docs/print-covers) για όλες τις λεπτομέρειες.
-
-### Ερωτήσεις και ειδοποιήσεις
-
-Όταν ανοίγετε έναν σύνδεσμο προς ένα βιβλίο για το οποίο υπάρχει ήδη δικό σας τοπικό αντίγραφο, το Sandbox σάς ρωτά αν θέλετε να το αντικαταστήσετε και το `sandbox_get_state` επιστρέφει `ready: false` μαζί με ένα `question`. Το `sandbox_answer` δίνει την απάντηση: `replaceCopy: false` διατηρεί το τοπικό σας αντίγραφο, ενώ `true` το αντικαθιστά με το δημοσιευμένο βιβλίο διαγράφοντας το δικό σας. Με `dismissNotice: true` κλείνει μια ειδοποίηση του πάνελ **Βιβλία**.
-
-## Τρεις συνεδρίες από την αρχή ώς το τέλος
-
-**«Κάνε το κείμενο λίγο μεγαλύτερο, αλλά κράτα το βιβλίο κάτω από 220 σελίδες».**
-`sandbox_get_state` (212 σελίδες) → `sandbox_set_config` με `bodyText.fontSize` σε `"10.5pt"` (219 σελίδες) → `sandbox_render_page` σε ένα πυκνό δισέλιδο για αξιολόγηση του τυπογραφικού γκρι και του ρυθμού → `sandbox_get_warnings` με `category: "typesetting"` για έλεγχο νέων χηρών γραμμών → αν προκύψει πρόβλημα, επαναφορά μέσω `sandbox_set_config` με την τιμή `from` της πρώτης απάντησης.
-
-**«Διόρθωσε όσα εντόπισαν οι έλεγχοι στο κεφάλαιο 4».**
-`sandbox_get_warnings` (`chapter: 4`) → για κάθε εύρημα, `sandbox_read_text` γύρω από τη `line` του και `sandbox_render_page` στην αντίστοιχη `page` → διόρθωση με `sandbox_edit_text` ή `sandbox_set_config` → επανέλεγχος με `sandbox_get_warnings` ώσπου η λίστα να μείνει κενή. Για πλαίσια κειμένου στοιχειοθετημένων σελίδων με υπερχείλιση που επιστρέφουν προτάσεις (`proposals`), το `sandbox_apply_proposal` με το `frame` και τον αριθμό της πρότασης εφαρμόζει τη λύση, σελιδοποιεί ξανά το κεφάλαιο και επιστρέφει `fits`.
-
-**«Μετάτρεψε αυτό το έγγραφο Word σε βιβλίο και δώσε μου το PDF».**
-`sandbox_save_book` με `action: "new_blank"` → `sandbox_import_word` με `dryRun: true` → προσαρμογή του `mapping` και κανονική εισαγωγή με `destination: "book"` → `sandbox_get_warnings` με `scope: "book"` → `sandbox_export` με `format: "pdf"` και `scope: "book"`.
-
-## Τι ζητά τη συγκατάθεσή σας
-
-Επτά εργαλεία εκτελούν μη αναστρέψιμες ενέργειες και φέρουν τη σήμανση `consequentialHint`, ώστε το πρόγραμμα περιήγησης να ζητά τη ρητή επιβεβαίωσή σας πριν από την εκτέλεση: `sandbox_remove_chapter`, `sandbox_delete_resource`, `sandbox_delete_book`, `sandbox_reset_to_original`, `sandbox_import_chapters`, `sandbox_import_word` (που μπορεί να αντικαταστήσει ολόκληρο το βιβλίο) και `sandbox_answer` (που μπορεί να διαγράψει το τοπικό σας αντίγραφο). Όταν έχετε αμφιβολία, ζητήστε πρώτα από τον πράκτορα να εξαγάγει ένα εφεδρικό πακέτο `.postext`.
-
-Τα εργαλεία ανάγνωσης φέρουν τη σήμανση `readOnlyHint`, ενώ όσα επιστρέφουν εξωτερικό ή συγγραφικό περιεχόμενο (κείμενο κεφαλαίων, εισαγόμενα αρχεία) σημειώνονται με `untrustedContentHint`, ώστε το πρόγραμμα περιήγησης να αποτρέπει την ερμηνεία αυτού του κειμένου ως εντολών προς τον πράκτορα.
+- `site_get_context` — ενεργή σελίδα, γλώσσα, θέμα, ενότητες και ευρετήριο τεκμηρίωσης.
+- `site_search` — αναζήτηση στην τεκμηρίωση και στο Cookbook με λέξεις-κλειδιά, διαδρομές ρυθμίσεων ή οδηγίες.
+- `site_read_page` — ανάκτηση οποιασδήποτε σελίδας του ιστότοπου ως Markdown (με σελιδοποίηση μέσω `offset`).
+- `site_open_page` — πλοήγηση σε οποιαδήποτε διαδρομή του ιστότοπου (το `/sandbox` καταχωρίζει τα `sandbox_*`).
+- `site_list_recipes` / `site_open_recipe_in_sandbox` — φιλτράρισμα συνταγών Cookbook και άμεσο άνοιγμα οποιασδήποτε συνταγής στο Sandbox.
+- `site_lookup_term` — αναζήτηση τυπογραφικών όρων και συντομογραφιών στο γλωσσάριο.
+- `site_set_preferences` — εναλλαγή γλώσσας του ιστότοπου ή φωτεινού/σκοτεινού θέματος.
 
 ## Όρια
 
-- **Όλα μένουν τοπικά στον περιηγητή σας.** Τα εργαλεία δεν έχουν πρόσβαση πέρα από όσα βλέπει το ίδιο το Sandbox: τα βιβλία αποθηκεύονται τοπικά στον περιηγητή και κάθε αρχείο που δίνεται με `url` ανακτάται από τη σελίδα, επομένως ο διακομιστής προέλευσης πρέπει να επιτρέπει CORS (τα `data:` URL και το `base64` λειτουργούν πάντοτε).
-- **Οι απαιτητικές εργασίες χρειάζονται χρόνο.** Από προεπιλογή, τα εργαλεία τροποποίησης περιμένουν να ολοκληρωθεί η σελιδοποίηση (με `wait: false` απαντούν αμέσως). Η εξαγωγή PDF ή EPUB για ένα εκτενές βιβλίο μπορεί να διαρκέσει μερικά λεπτά.
-- **Εύρος αναίρεσης.** Το `sandbox_undo` αναιρεί χρονολογικά την τελευταία αλλαγή κειμένου ή σχεδίασης — όπως το **Cmd/Ctrl+Z** στο Sandbox: πληκτρολογήσεις στο πάνελ **Κείμενο**, τροποποιήσεις εργαλείων και ζωντανών προεπισκοπήσεων, ρυθμίσεις μέσω `sandbox_set_config` ή του πάνελ **Σχεδίαση** και μετακινήσεις πλαισίων κειμένου (`redo: true` για επανάληψη). Το `sandbox_undo_text` αναιρεί μόνο αλλαγές κειμένου και προειδοποιεί αν η πιο πρόσφατη ενέργεια αφορούσε τη σχεδίαση. Η προσθήκη, διαγραφή ή αναδιάταξη κεφαλαίων, πόρων και γραμματοσειρών δεν καταγράφονται στο ιστορικό, το οποίο μηδενίζεται όταν ανοίγετε άλλο βιβλίο ή επαναφορτώνετε τη σελίδα. Το `sandbox_get_state` αναφέρει στο πεδίο `history` τι πρόκειται να αναιρεθεί.
-- **Εστίαση στο ανοιχτό βιβλίο.** Τα περισσότερα εργαλεία δρουν πάνω στο ενεργό βιβλίο της οθόνης. Μόνο η εξαγωγή `.postext` ή έργου μέσω `sandbox_export`, η αντιγραφή, μετονομασία και αλλαγή εξωφύλλου μέσω `sandbox_save_book`, το `sandbox_delete_book` και το `sandbox_reset_to_original` με `sample` προσεγγίζουν άλλο βιβλίο χωρίς να το ανοίξουν.
-
-## Τα εργαλεία του ιστότοπου
-
-Διαθέσιμα σε κάθε σελίδα του `postext.dev`, συμπεριλαμβανομένου του Sandbox:
-
-- `site_get_context`: η ενεργή σελίδα, η γλώσσα και το θέμα της, οι ενότητες πλοήγησης και το πλήρες ευρετήριο τεκμηρίωσης.
-- `site_search`: αναζήτηση στην τεκμηρίωση και στο Συνταγολόγιο με λέξεις-κλειδιά, διαδρομές ρυθμίσεων (`bodyText.avoidOrphans`) ή οδηγίες (`::resource`).
-- `site_read_page`: ανάγνωση οποιασδήποτε σελίδας του ιστότοπου ως Markdown, χωρίς απομάκρυνση από την τρέχουσα σελίδα.
-- `site_open_page`: μετάβαση σε μια σελίδα, προαιρετικά με `#heading` για άμεσο άλμα σε συγκεκριμένη ενότητα.
-- `site_list_recipes` και `site_open_recipe_in_sandbox`: περιήγηση στις συνταγές του Συνταγολογίου και άνοιγμα οποιασδήποτε συνταγής στο Sandbox ως επεξεργάσιμου βιβλίου.
-- `site_lookup_term`: αναζήτηση τυπογραφικών όρων στο γλωσσάριο (χήρα γραμμή, kerning, kinsoku…).
-- `site_set_preferences`: αλλαγή γλώσσας και θέματος εμφάνισης του ιστότοπου.
-
-Ένας πράκτορας που ξεκινά από την αρχική σελίδα μπορεί έτσι να εντοπίσει μια συνταγή στο Συνταγολόγιο, να την ανοίξει στο Sandbox και να συνεχίσει αμέσως τη δουλειά με τα εργαλεία `sandbox_*`.
-
-## Όλα τα εργαλεία
-
-Ομαδοποιημένα όπως τα καταχωρίζει το Sandbox. Για την πλήρη περιγραφή και το σχήμα JSON κάθε εργαλείου, καλέστε `postextWebMcp.listTools()`.
-
-- **Τι είναι ανοιχτό**: `sandbox_get_state`.
-- **Οι σελίδες**: `sandbox_render_page`, `sandbox_inspect_pages`,
-  `sandbox_inspect_point`.
-- **Το κείμενο**: `sandbox_read_text`, `sandbox_write_text`, `sandbox_edit_text`,
-  `sandbox_undo_text`, `sandbox_select_text`, `sandbox_search_text`,
-  `sandbox_replace_text`,
-  `sandbox_manage_chapters`, `sandbox_remove_chapter`.
-- **Η σχεδίαση**: `sandbox_get_config`, `sandbox_set_config`,
-  `sandbox_find_setting`, `sandbox_reset_to_original`,
-  `sandbox_frame_styles`, `sandbox_merge_styles`,
-  `sandbox_chapter_styles`, `sandbox_set_chapter_style`.
-- **Σχεδιάσεις**: `sandbox_list_designs`, `sandbox_save_design`, `sandbox_try_design`, `sandbox_end_design_trial`, `sandbox_apply_design`, `sandbox_import_design`, `sandbox_export_design`, `sandbox_delete_design`.
-- **Αναίρεση**: `sandbox_undo`.
-- **Πώς εμφανίζεται**: `sandbox_set_view`, `sandbox_go_to_page`,
-  `sandbox_run_viewer`.
-- **Πόροι και γραμματοσειρές**: `sandbox_list_resources`, `sandbox_save_resource`,
-  `sandbox_delete_resource`, `sandbox_render_diagram`, `sandbox_list_fonts`, `sandbox_save_font`.
-- **Γλωσσάριο**: `sandbox_glossary`, `sandbox_save_glossary_entry`, `sandbox_delete_glossary_entry`, `sandbox_glossary_insert`, `sandbox_import_glossary`.
-- **Κόμικ**: `sandbox_inspect_comic`, `sandbox_edit_comic`.
-- **Στοιχειοθετημένες σελίδες**: `sandbox_modules`, `sandbox_create_module`, `sandbox_rename_module`, `sandbox_insert_module`, `sandbox_extract_module`, `sandbox_frames_to_grid`, `sandbox_edit_labels`.
-- **Εξώφυλλα εκτύπωσης**: `sandbox_cover_get`, `sandbox_cover_write_text`, `sandbox_cover_export`, `sandbox_cover_sheet_design`, `sandbox_cover_set_collection`, `sandbox_cover_text_box`.
-- **Βιβλία και αρχεία**: `sandbox_list_books`, `sandbox_open_book`,
-  `sandbox_save_book`, `sandbox_delete_book`, `sandbox_import_book`, `sandbox_import_chapters`,
-  `sandbox_export`.
-- **Word**: `sandbox_import_word`, `sandbox_apply_word_edits`, `sandbox_word_templates`.
-- **InDesign**: `sandbox_import_idml`.
-- **Ερωτήσεις**: `sandbox_answer`.
-- **Οι έλεγχοι**: `sandbox_get_warnings`, `sandbox_get_composed_checks`, `sandbox_apply_proposal`.
+- **Τοπικά στον browser:** τα εργαλεία έχουν πρόσβαση μόνο σε βιβλία στην τοπική αποθήκευση του browser και σε URL με ενεργοποιημένο CORS (τα `data:` URL και το `base64` λειτουργούν πάντα).
+- **Στοίβα αναίρεσης:** το `sandbox_undo` (`redo: true` για επανάληψη· `textOnly: true` περιορίζει στο κείμενο) καλύπτει επεξεργασίες κειμένου, σχεδίασης, `marks` πόρων, κειμένου/πλαισίων εξωφύλλου, γλωσσαρίου, μαζικής αντικατάστασης, κανονικοποίησης GFM και διορθώσεων Word. Η αλλαγή βιβλίου ή η επαναφόρτωση εκκαθαρίζει το ιστορικό.
 
 ## Όταν ενσωματώνετε το Sandbox
 
-Το στοιχείο `<PostextSandbox>` καταχωρίζει τα εργαλεία αυτόματα όσο είναι ενεργό· με `webmcp={false}` τα παραλείπετε (δείτε [Props](/el/docs/sandbox-embedding#props)). Μια φιλοξενούσα εφαρμογή μπορεί επίσης να προσθέσει δικά της εργαλεία μέσα από το ίδιο άρθρωμα:
+Το `<PostextSandbox>` καταχωρίζει αυτόματα τα εργαλεία WebMCP όσο είναι προσαρτημένο (`webmcp={false}` το απενεργοποιεί· δείτε [Props](/el/docs/sandbox-embedding#props)). Οι φιλοξενούσες εφαρμογές μπορούν να καταχωρίζουν προσαρμοσμένα εργαλεία στην ίδια γέφυρα:
 
 ```ts
 import { registerWebMcpTools } from 'postext-sandbox/webmcp';
@@ -571,40 +174,28 @@ const controller = new AbortController();
 registerWebMcpTools([
   {
     name: 'shop_list_titles',
-    description: 'The titles of this shop, with the id of the Postext project of each one.',
+    description: 'List titles in this catalog with their Postext project ids.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     annotations: { readOnlyHint: true },
     execute: async () => ({ titles: await fetchTitles() }),
   },
 ], controller.signal);
-// controller.abort() takes them back
 ```
-
-Τα προσαρμοσμένα εργαλεία καταχωρίζονται στο WebMCP όπου το υποστηρίζει το πρόγραμμα περιήγησης και πάντοτε στο `window.postextWebMcp`, με αυτόματη επικύρωση των ορισμάτων τους βάσει του `inputSchema`.
 
 ## Προτάσεις προς αποδοχή (`postext/review`)
 
-Από το `postext` 1.102, η υποδιαδρομή `postext/review` προσφέρει τις προτάσεις των ενοτήτων **Σύστημα γραφής** και **Στιλ πλαισίων** του Sandbox ως καθαρές συναρτήσεις πάνω σε μια διαμόρφωση και το Markdown των κεφαλαίων, χωρίς DOM και χωρίς τη διεπαφή του Sandbox. Έτσι, κάθε φιλοξενούσα εφαρμογή ή πράκτορας ΤΝ μπορεί να υπολογίσει τις προτεινόμενες ρυθμίσεις (για κινεζική, ιαπωνική ή αραβική στοιχειοθέτηση, καθώς και τη συγχώνευση όμοιων στιλ πλαισίων), να τις παρουσιάσει στον χρήστη και να τις εφαρμόσει μόνο εφόσον εγκριθούν.
+Η υποδιαδρομή `postext/review` εκθέτει καθαρές, ανερμάτιστες (stateless) συναρτήσεις χωρίς απαίτηση DOM ή Sandbox για προεπιλογές συστημάτων γραφής και ενοποίηση όμοιων στιλ πλαισίων:
 
 ```ts
-import { chineseDefaults, japaneseDefaults, arabicDefaults, frameStyleLibrary, mergeFrameStyles } from 'postext/review';
+import { chineseDefaults, japaneseDefaults, arabicDefaults, undoDefaults, frameStyleLibrary, mergeFrameStyles } from 'postext/review';
 
 const zh = chineseDefaults(config, { locale: 'zh-Hans', vertical: false });
-// zh.changes: [{ id: 'bodyFont', from: { kind: 'text', text: 'EB Garamond' }, to: { kind: 'text', text: 'Noto Serif SC' },
-//   customised: false, required: false, applied: true }, …]
-// zh.config: config with the rows applied
-
 const ja = japaneseDefaults(config, { book: 'vertical', fontSubsets: (family) => subsetsOf(family) });
 const ar = arabicDefaults(config, { locale: 'ar', faces: 'classical' });
 
-const library = frameStyleLibrary(config, chapters); // chapters: { id, markdown }[]
-// library.suggestions: [{ keep: 'box-a', merge: ['box-b'], fields: ['padding.top', …], groups: ['padding'], moves: 0 }, …]
+const library = frameStyleLibrary(config, chapters);
 const merged = mergeFrameStyles(config, chapters, library.suggestions);
-// merged.config, merged.chapters (only those rewritten: { id, markdown }), merged.merged, merged.fenceCount
 ```
 
-- Οι **`chineseDefaults(config, options)`**, **`japaneseDefaults(config, options)`** και **`arabicDefaults(config, options)`** επιστρέφουν `{ changes, config }` (η `chineseDefaults` επιστρέφει επιπλέον το επιλυμένο `locale` του βιβλίου). Κάθε προτεινόμενη αλλαγή περιλαμβάνει το `id`, την τρέχουσα τιμή (`from`) και την προτεινόμενη τιμή (`to`) με τον τύπο της (`{ kind: 'text', text }`, `{ kind: 'switch', on }`, μήκος, στοίχιση κ.ά.), καθώς και ενδείξεις για το αν είναι `required` (εφαρμόζεται υποχρεωτικά), `customised` (τιμή που έχει ήδη προσαρμόσει ο συγγραφέας, η οποία παραλείπεται εκτός αν αναφέρεται στο `include`) και `applied`. Με το `include` επιλέγετε ρητά ποιες προαιρετικές ρυθμίσεις θα εφαρμοστούν· χωρίς αυτό, εφαρμόζονται όλες όσες δεν έχει τροποποιήσει ο συγγραφέας.
-- Οι εγγραφές φέρουν σταθερά αναγνωριστικά αντί για μεταφρασμένες ετικέτες, ώστε η διεπαφή φιλοξενίας να αποδίδει τα δικά της κείμενα. Οι `japaneseDefaults` και `arabicDefaults` δέχονται μια σύγχρονη συνάρτηση `fontSubsets(family)` που επιστρέφει τα υποσύνολα γραφής κάθε οικογένειας χωρίς δικτυακές κλήσεις· αν παραλειφθεί, ελέγχονται μόνο οι ενσωματωμένες γραμματοσειρές της μηχανής. Η **`undoDefaults(current, before, after)`** αναιρεί μια εφαρμογή προεπιλογών, διατηρώντας ωστόσο όσες ρυθμίσεις άλλαξαν στο μεταξύ.
-- Η **`frameStyleLibrary(config, chapters, options)`** αναλύει τα στιλ πλαισίων του βιβλίου (`styles`, `resolved`), εντοπίζει πού χρησιμοποιείται το καθένα (`usage`), προτείνει συγχωνεύσεις (`suggestions`: το διατηρούμενο στιλ, τα στιλ προς συγχώνευση και τα πεδία όπου διαφέρουν) και κατατάσσει όσα διαφέρουν μόνο ως προς το χρώμα ή επεκτείνουν άλλο στιλ (`kinds`). Το `maxFields` (προεπιλογή `2`) ορίζει το μέγιστο πλήθος διαφερουσών ρυθμίσεων, ενώ το `ignorePosition` συγκρίνει την οπτική εμφάνιση ακόμη και για πλαίσια σε διαφορετικές θέσεις.
-- Η **`mergeFrameStyles(config, chapters, groups, options)`** συγχωνεύει τα στιλ `merge` κάθε ομάδας στο στιλ `keep`, ξαναγράφοντας τις περιφράξεις `:::callout`, τα πλαίσια προτύπων και τις ρυθμίσεις ασκήσεων, και επιστρέφει τη νέα `config` μαζί με τα τροποποιημένα μόνο `chapters` (`{ id, markdown }`). Όταν έχει χρησιμοποιηθεί το `ignorePosition`, το `keepPlaces` (προεπιλογή `true`) διατηρεί ένα ελαφρύ στιλ τοποθέτησης που επεκτείνει το διατηρούμενο στιλ, ώστε κανένα πλαίσιο να μη μετακινηθεί. Η αναφορά άγνωστου στιλ προκαλεί σφάλμα.
-- Για εφαρμογές φιλοξενίας που διατηρούν δικό τους ιστορικό εκδόσεων, οι **`planMerges`**, **`placesToKeep`** και **`rewrittenTexts`** επιστρέφουν τις αλλαγές κάθε κεφαλαίου ως διαστήματα `TextChange`, συμβατά με το μοντέλο επεξεργασίας του Sandbox.
+- Οι **`chineseDefaults` / `japaneseDefaults` / `arabicDefaults`** επιστρέφουν `{ changes, config }` με σταθερά αναγνωριστικά γραμμών, τυποποιημένες τιμές `from`/`to` και σημαίες `required`/`customised`/`applied` (το `include` επιλέγει προαιρετικές γραμμές· η **`undoDefaults(current, before, after)`** αναιρεί διατηρώντας μεταγενέστερες επεξεργασίες).
+- Η **`frameStyleLibrary(config, chapters, options)`** καταγράφει τα στιλ πλαισίων, τη χρήση και τις προτάσεις συγχώνευσης `suggestions` (`maxFields`, `ignorePosition`)· η **`mergeFrameStyles(config, chapters, groups, options)`** ξαναγράφει τη `config` και τα επηρεαζόμενα κεφάλαια (το `keepPlaces` έχει προεπιλογή `true`). Οι **`planMerges`**, **`placesToKeep`** και **`rewrittenTexts`** επιστρέφουν διαστήματα `TextChange` για προσαρμοσμένες στοίβες αναίρεσης.

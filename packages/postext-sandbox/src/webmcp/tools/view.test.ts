@@ -13,6 +13,7 @@ import { pickVideo, type PlayableVideo } from '../../viewport/viewerVideos.js';
 import { runTool } from '../modelContext.js';
 import { editModeNow, resetEditMode } from '../../editing/editMode.js';
 import { fitMarksChoiceNow, resetFitMarksView, setFitMarksChoice } from '../../viewport/composed/fitMarksView.js';
+import { reflowShownNow, resetReflowView, setReflowShown } from '../../viewport/composed/reflowView.js';
 import { dieLinesOn, finishesView, resetSpecialInksViewForTests } from '../../viewport/canvas/specialInksView.js';
 import { sourcePlace } from '../pagePoint.js';
 import { compactStatus } from '../viewerStatus.js';
@@ -202,6 +203,28 @@ describe('sandbox_set_view', () => {
     expect(book.view.fitMarks).toEqual({ mode: 'problems', minScale: 0.95, source: 'book' });
     expect((await call('sandbox_set_view', { fitMarks: 'some' })).error).toBeTruthy();
   });
+
+  it('controls configScope, editingChapterStyle and reflowShown', async () => {
+    cleanups.push(() => { setReflowShown(false); resetReflowView(); });
+    const { call, get } = harness({
+      config: { chapterStyles: [{ id: 'notes', name: 'Notes', config: {} }] },
+      configLayers: { shared: { chapterStyles: [{ id: 'notes', name: 'Notes', config: {} }] }, scope: 'edition' },
+    });
+    const set = await call('sandbox_set_view', { configScope: 'all', editingChapterStyle: 'notes', reflowShown: true });
+    expect(set.view).toMatchObject({ configScope: 'all', editingChapterStyle: 'notes', reflowShown: true });
+    expect(get().configLayers?.scope).toBe('all');
+    expect(get().editingChapterStyle).toBe('notes');
+    expect(reflowShownNow()).toBe(true);
+
+    const cleared = await call('sandbox_set_view', { configScope: 'edition', editingChapterStyle: null, reflowShown: false });
+    expect(cleared.view).toMatchObject({ configScope: 'edition', reflowShown: false });
+    expect(cleared.view.editingChapterStyle).toBeUndefined();
+    expect(get().editingChapterStyle).toBeNull();
+    expect((await call('sandbox_set_view', { editingChapterStyle: 'missing' })).error).toMatch(/No chapter style "missing"/);
+
+    const mono = harness();
+    expect((await mono.call('sandbox_set_view', { configScope: 'all' })).error).toMatch(/one language/);
+  });
 });
 
 describe('the Canvas view of special inks and die-cuts', () => {
@@ -220,32 +243,32 @@ describe('the Canvas view of special inks and die-cuts', () => {
   });
 });
 
-describe('sandbox_go_to_page', () => {
+describe('sandbox_set_view goTo', () => {
   it('goes to a document of the EPUB, and to its first and last', async () => {
     const { call } = harness({ activeViewport: 'epub' });
     const epub = fakeEpub();
-    const gone = await call('sandbox_go_to_page', { position: 3 });
+    const gone = await call('sandbox_set_view', { goTo: { position: 3 } });
     expect(epub.calls).toEqual([['goToPage', 2]]);
     expect(gone).toMatchObject({ ok: true, position: 3, positionCount: 3 });
     expect(gone.view.epub).toMatchObject({ position: 3, positionCount: 3, canNext: true });
-    expect((await call('sandbox_go_to_page', { position: 4 })).error).toMatch(/The EPUB has 3 document\(s\) in its reading order; position 4 is not one of them/);
-    await call('sandbox_go_to_page', { step: 'last' });
-    await call('sandbox_go_to_page', { step: 'next' });
+    expect((await call('sandbox_set_view', { goTo: { position: 4 } })).error).toMatch(/The EPUB has 3 document\(s\) in its reading order; position 4 is not one of them/);
+    await call('sandbox_set_view', { goTo: { step: 'last' } });
+    await call('sandbox_set_view', { goTo: { step: 'next' } });
     expect(epub.calls.slice(1)).toEqual([['goToEdge', 'last'], ['step', 1]]);
-    expect((await call('sandbox_go_to_page', { page: 12 })).error).toMatch(/The EPUB reader shows its own file.*position.*contents.*step/);
-    expect((await call('sandbox_go_to_page', {})).error).toMatch(/position, contents or step/);
-    expect((await call('sandbox_go_to_page', { step: 'next', position: 2 })).error).toMatch(/give one of them/);
+    expect((await call('sandbox_set_view', { goTo: { page: 12 } })).error).toMatch(/The EPUB reader shows its own file.*position.*contents.*step/);
+    expect((await call('sandbox_set_view', { goTo: {} })).error).toMatch(/position, contents or step/);
+    expect((await call('sandbox_set_view', { goTo: { step: 'next', position: 2 } })).error).toMatch(/give one of them/);
   });
 
   it('follows an entry of the EPUB contents by its title', async () => {
     const { call } = harness({ activeViewport: 'epub' });
     const epub = fakeEpub();
-    expect((await call('sandbox_go_to_page', { contents: 'Second' })).contents).toEqual(CONTENTS[2]);
-    await call('sandbox_go_to_page', { contents: 'a QUIET start' });
-    await call('sandbox_go_to_page', { contents: 'thoughts' });
-    await call('sandbox_go_to_page', { contents: 'OEBPS/c1.xhtml' });
+    expect((await call('sandbox_set_view', { goTo: { contents: 'Second' } })).contents).toEqual(CONTENTS[2]);
+    await call('sandbox_set_view', { goTo: { contents: 'a QUIET start' } });
+    await call('sandbox_set_view', { goTo: { contents: 'thoughts' } });
+    await call('sandbox_set_view', { goTo: { contents: 'OEBPS/c1.xhtml' } });
     expect(epub.calls).toEqual([['goTo', 'OEBPS/c2.xhtml'], ['goTo', 'OEBPS/c1.xhtml#quiet'], ['goTo', 'OEBPS/c2.xhtml#thoughts'], ['goTo', 'OEBPS/c1.xhtml']]);
-    expect((await call('sandbox_go_to_page', { contents: 'Third' })).error).toMatch(/No entry of the contents is titled "Third"\. The entries: "Opening", "A quiet start", "Second", "Second thoughts"\./);
+    expect((await call('sandbox_set_view', { goTo: { contents: 'Third' } })).error).toMatch(/No entry of the contents is titled "Third"\. The entries: "Opening", "A quiet start", "Second", "Second thoughts"\./);
     expect(() => contentsEntry(CONTENTS, 'sec')).toThrow(/2 entries of the contents hold "sec": "Second", "Second thoughts"/);
     expect(() => contentsEntry([], 'x')).toThrow(/no table of contents/);
   });
@@ -253,16 +276,16 @@ describe('sandbox_go_to_page', () => {
   it('waits for no EPUB that failed, and has no contents outside the EPUB', async () => {
     const failed = harness({ activeViewport: 'epub' });
     fakeEpub({ error: 'No chapters to write', fileSize: null, positionCount: undefined });
-    expect((await failed.call('sandbox_go_to_page', { position: 1 })).error).toBe('The EPUB could not be written: No chapters to write');
+    expect((await failed.call('sandbox_set_view', { goTo: { position: 1 } })).error).toBe('The EPUB could not be written: No chapters to write');
     const canvas = harness();
-    expect((await canvas.call('sandbox_go_to_page', { contents: 'Second' })).error).toMatch(/contents is the EPUB reader's table of contents, and the viewer is canvas/);
+    expect((await canvas.call('sandbox_set_view', { goTo: { contents: 'Second' } })).error).toMatch(/contents is the EPUB reader's table of contents, and the viewer is canvas/);
   });
 
   it('says so when a viewer has no pages to turn', async () => {
     const { call } = harness({ activeViewport: 'pdf' });
     fakeViewer('pdf', { generating: false });
-    expect((await call('sandbox_go_to_page', { step: 'next' })).error).toMatch(/The pdf viewer has no pages to turn from here/);
-    expect((await call('sandbox_go_to_page', { step: 'first' })).error).toMatch(/The pdf viewer has no first or last page/);
+    expect((await call('sandbox_set_view', { goTo: { step: 'next' } })).error).toMatch(/The pdf viewer has no pages to turn from here/);
+    expect((await call('sandbox_set_view', { goTo: { step: 'first' } })).error).toMatch(/The pdf viewer has no first or last page/);
   });
 
   it('goes where an id is set, in whatever chapter', async () => {
@@ -277,14 +300,14 @@ describe('sandbox_go_to_page', () => {
     (globalThis as { window?: unknown }).window = { location };
     cleanups.push(() => { delete (globalThis as { window?: unknown }).window; });
 
-    const heading = await call('sandbox_go_to_page', { anchor: '#deep' });
+    const heading = await call('sandbox_set_view', { goTo: { anchor: '#deep' } });
     expect(heading).toMatchObject({ ok: true, chapter: 2, position: 1, anchor: { kind: 'anchor', id: 'deep' } });
     expect(location.hash).toBe(`#chapter=2&page=${heading.page}`);
     expect(heading.anchor.at[1]).toBeGreaterThan(0);
-    const table = await call('sandbox_go_to_page', { anchor: 'sizes' });
+    const table = await call('sandbox_set_view', { goTo: { anchor: 'sizes' } });
     expect(table).toMatchObject({ chapter: 2, anchor: { kind: 'resource', id: 'sizes' } });
-    expect((await call('sandbox_go_to_page', { anchor: 'nowhere' })).error).toMatch(/Nothing with the id "nowhere" is set on a page of the book/);
-    expect((await call('sandbox_go_to_page', { chapter: 1, anchor: 'deep' })).error).toMatch(/is set on a page of chapter 1/);
+    expect((await call('sandbox_set_view', { goTo: { anchor: 'nowhere' } })).error).toMatch(/Nothing with the id "nowhere" is set on a page of the book/);
+    expect((await call('sandbox_set_view', { goTo: { chapter: 1, anchor: 'deep' } })).error).toMatch(/is set on a page of chapter 1/);
   });
 });
 
@@ -396,7 +419,7 @@ describe('sandbox_run_viewer', () => {
   it('keeps each command to the viewers that have it', async () => {
     const { host } = harness();
     expect((await run(host, { action: 'print' })).error).toMatch(/print is a command of the pdf viewer, and the viewer is canvas/);
-    expect((await run(host, { viewer: 'canvas', action: 'download' })).error).toMatch(/download is a command of the pdf, epub and scorm viewers/);
+    expect((await run(host, { viewer: 'canvas', action: 'download' })).error).toMatch(/download is a command of the pdf, epub, scorm and jats viewers/);
     expect((await run(host, { viewer: 'pdf', action: 'play_video' })).error).toMatch(/play_video is a command of the folio and html viewers/);
     expect((await run(host, { viewer: 'pdf', action: 'regenerate', resource: 'intro' })).error).toMatch(/resource says which video to play/);
     expect((await run(host, { viewer: 'pdf', action: 'print', wait: false })).error).toBe('wait goes with action regenerate, not print.');
@@ -410,22 +433,32 @@ describe('sandbox_run_viewer', () => {
     expect(canvas.calls).toEqual([['regenerate']]);
     expect(done).toMatchObject({ viewer: 'canvas', regenerated: true, canvas: { pageCount: 9 } });
   });
+
+  it('downloads the JATS XML on screen via controls.file()', async () => {
+    const { host } = harness({ activeViewport: 'jats' });
+    const xml = new TextEncoder().encode('<article/>');
+    fakeViewer('jats', { generating: false, error: null, fileSize: xml.byteLength, jatsScope: 'chapter', jatsView: 'xml' }, () => ({
+      file: () => ({ bytes: xml, name: 'article.xml', mime: 'application/xml' }),
+    }));
+    const saved = await run(host, { viewer: 'jats', action: 'download' });
+    expect(saved).toMatchObject({ ok: true, viewer: 'jats', downloaded: 'article.xml', size: xml.byteLength });
+  });
 });
 
-describe('sandbox_inspect_point', () => {
+describe('sandbox_inspect target="point" and sandbox_edit_text select at point', () => {
   /** The middle of a block of a page, in the fractions the tools take. */
   const middle = (block: { box: [number, number, number, number] }) => ({ x: block.box[0] + block.box[2] / 2, y: block.box[1] + block.box[3] / 2 });
 
   it('finds the source under a point of the page', async () => {
     const { call } = harness();
-    const { blocks } = (await call('sandbox_inspect_pages', { chapter: 1, position: 1 })).pages[0];
-    const title = await call('sandbox_inspect_point', { chapter: 1, position: 1, ...middle(blocks[0]) });
+    const { blocks } = (await call('sandbox_inspect', { target: 'pages', chapter: 1, position: 1 })).pages[0];
+    const title = await call('sandbox_inspect', { target: 'point', chapter: 1, position: 1, ...middle(blocks[0]) });
     expect(title).toMatchObject({ ok: true, chapter: 1, position: 1, page: '1', click: 'place_caret', block: { type: 'heading', level: 1, text: 'Opening' } });
     expect(title.source).toMatchObject({ line: 1, lineText: '# Opening' });
     expect(title.source.column).toBeGreaterThan(2);
     expect(title.source.word).toBe('Opening');
 
-    const paragraph = await call('sandbox_inspect_point', { chapter: 1, position: 1, ...middle(blocks[1]) });
+    const paragraph = await call('sandbox_inspect', { target: 'point', chapter: 1, position: 1, ...middle(blocks[1]) });
     expect(paragraph.block.type).toBe('paragraph');
     expect(paragraph.source.line).toBe(3);
     expect(paragraph.source.lineText.slice(paragraph.source.column - 1)).toContain(paragraph.source.word);
@@ -434,43 +467,43 @@ describe('sandbox_inspect_point', () => {
 
   it('answers for a margin, and for arguments it cannot take', async () => {
     const { call } = harness();
-    const corner = await call('sandbox_inspect_point', { chapter: 1, position: 1, x: 0.002, y: 0.002 });
+    const corner = await call('sandbox_inspect', { target: 'point', chapter: 1, position: 1, x: 0.002, y: 0.002 });
     expect(corner.click).toBe('none');
     expect(corner.block).toBeUndefined();
     expect(corner.source).toBeUndefined();
-    expect((await call('sandbox_inspect_point', { x: 1.2, y: 0.5 })).error).toMatch(/x must be at most 1/);
-    expect((await call('sandbox_inspect_point', { x: 0.5 })).error).toMatch(/y is required/);
-    expect((await call('sandbox_inspect_point', { x: 0.5, y: 0.5, word: true })).error).toMatch(/set select to true/);
-    expect((await call('sandbox_inspect_point', { chapter: 1, position: 99, x: 0.5, y: 0.5 })).error).toMatch(/position 99 is not one of them/);
+    expect((await call('sandbox_inspect', { target: 'point', x: 1.2, y: 0.5 })).error).toMatch(/x must be at most 1/);
+    expect((await call('sandbox_inspect', { target: 'point', x: 0.5 })).error).toMatch(/y is required/);
+    expect((await call('sandbox_inspect', { target: 'point', x: 0.5, y: 0.5, word: true })).error).toMatch(/word is not a parameter/);
+    expect((await call('sandbox_inspect', { target: 'point', chapter: 1, position: 99, x: 0.5, y: 0.5 })).error).toMatch(/position 99 is not one of them/);
   });
 
   it('puts the caret, a word or a selection in the Manuscript panel', async () => {
     const { call, get } = harness();
-    const { blocks } = (await call('sandbox_inspect_pages', { chapter: 2, position: 1 })).pages[0];
+    const { blocks } = (await call('sandbox_inspect', { target: 'pages', chapter: 2, position: 1 })).pages[0];
     const at = middle(blocks[1]);
-    const caret = await call('sandbox_inspect_point', { chapter: 2, position: 1, ...at, select: true });
+    const caret = await call('sandbox_edit_text', { action: 'select', chapter: 2, position: 1, ...at });
     expect(get().activePanel).toBe('markdown');
     expect(get().pendingEditorFocus).toEqual({ chapterId: 'b', anchor: caret.source.offset, head: caret.source.offset, selectWord: false, fromViewer: true });
     expect(caret.selected).toEqual({ panel: 'markdown', chapter: 2, anchor: caret.source.offset, head: caret.source.offset });
 
-    await call('sandbox_inspect_point', { chapter: 2, position: 1, ...at, select: true, word: true });
+    await call('sandbox_edit_text', { action: 'select', chapter: 2, position: 1, ...at, word: true });
     expect(get().pendingEditorFocus).toMatchObject({ chapterId: 'b', selectWord: true });
 
-    const dragged = await call('sandbox_inspect_point', { chapter: 2, position: 1, ...middle(blocks[0]), select: true, to: at });
+    const dragged = await call('sandbox_edit_text', { action: 'select', chapter: 2, position: 1, ...middle(blocks[0]), to: at });
     expect(dragged.selected.anchor).toBeLessThan(dragged.selected.head);
     expect(get().pendingEditorFocus).toMatchObject({ anchor: dragged.selected.anchor, head: caret.source.offset });
-    expect((await call('sandbox_inspect_point', { chapter: 2, position: 1, ...at, select: true, to: { x: 0.002, y: 0.002 } })).error).toMatch(/second point is not on text/);
+    expect((await call('sandbox_edit_text', { action: 'select', chapter: 2, position: 1, ...at, to: { x: 0.002, y: 0.002 } })).error).toMatch(/second point is not on text/);
   });
 
   it('names the resource and the cell under a point, and opens it', async () => {
     const chapters = [chapter('a', 'Opening', '# Opening\n\nA paragraph before the table.\n\n::resource{id="sizes"}\n')];
     const { call, get } = harness({ chapters, markdown: chapters[0]!.markdown });
     await call('sandbox_save_resource', { caption: 'Sizes', table: { rows: [['Size', 'Use'], ['A5', 'Novels']] }, wait: false });
-    const page = (await call('sandbox_inspect_pages', { chapter: 1, position: 1 })).pages[0];
+    const page = (await call('sandbox_inspect', { target: 'pages', chapter: 1, position: 1 })).pages[0];
     const placed = [...page.blocks, ...(page.floats ?? [])].find((b: { resource?: string }) => b.resource === 'sizes');
     expect(placed).toBeDefined();
     // The table's cells fill its body: the middle of the block is in one.
-    const hit = await call('sandbox_inspect_point', { chapter: 1, position: 1, ...middle(placed), select: true });
+    const hit = await call('sandbox_edit_text', { action: 'select', chapter: 1, position: 1, ...middle(placed) });
     expect(hit.resource).toMatchObject({ id: 'sizes' });
     expect(['cell', 'caption', 'note']).toContain(hit.resource.part);
     expect(hit.click).toBe('edit_resource_text');
@@ -487,7 +520,7 @@ describe('sandbox_inspect_point', () => {
     const found = new Map<string, Record<string, any>>(); // eslint-disable-line @typescript-eslint/no-explicit-any
     for (let j = 1; j < rows; j++) {
       for (let i = 0; i <= columns; i++) {
-        const answer = await call('sandbox_inspect_point', { ...where, x: box[0] + (box[2] * i) / columns, y: box[1] + (box[3] * j) / rows });
+        const answer = await call('sandbox_inspect', { target: 'point', ...where, x: box[0] + (box[2] * i) / columns, y: box[1] + (box[3] * j) / rows });
         if (answer[key] && !found.has(JSON.stringify(answer[key]))) found.set(JSON.stringify(answer[key]), answer);
       }
     }
@@ -498,7 +531,7 @@ describe('sandbox_inspect_point', () => {
     const chapters = [chapter('a', 'Opening', '# Opening\n\nSee :ref{id="sizes"} and [the site](https://postext.dev), with a note[^n].\n\n::resource{id="sizes"}\n\n[^n]: The note itself.\n')];
     const { call, get } = harness({ chapters, markdown: chapters[0]!.markdown });
     await call('sandbox_save_resource', { caption: 'Sizes', table: { rows: [['Size', 'Use'], ['A5', 'Novels']] }, wait: false });
-    const paragraph = (await call('sandbox_inspect_pages', { chapter: 1, position: 1 })).pages[0].blocks[1];
+    const paragraph = (await call('sandbox_inspect', { target: 'pages', chapter: 1, position: 1 })).pages[0].blocks[1];
     const links = await over(call, { chapter: 1, position: 1 }, paragraph.box, [80, 4], 'link');
     const byKind = Object.fromEntries(links.map((a) => [a.link.kind, a]));
     expect(byKind.resource).toMatchObject({ click: 'follow_link', link: { kind: 'resource', id: 'sizes', leadsTo: { chapter: 1, position: 1, page: '1' } } });
@@ -514,7 +547,7 @@ describe('sandbox_inspect_point', () => {
   it('names the part of a comic under a point', async () => {
     const chapters = [chapter('a', 'Comic', '# Comic\n\n:::page\n::panel\nana: Did you hear that?\n::panel\nben: Nothing.\n:::\n')];
     const { call } = harness({ chapters, markdown: chapters[0]!.markdown });
-    const outline = await call('sandbox_inspect_pages', { chapter: 1 });
+    const outline = await call('sandbox_inspect', { target: 'pages', chapter: 1 });
     const position = outline.pages.find((p: { role: string }) => p.role === 'comic').position;
     const parts = await over(call, { chapter: 1, position }, [0, 0, 1, 1], [20, 20], 'comic');
     const ana = parts.find((a) => a.comic.balloon?.speaker === 'ana')!;

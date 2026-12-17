@@ -49,11 +49,11 @@ function trio() {
 
 type Check = { language: string; kind: string; chapter?: number; page?: number; frame?: string; title: string };
 
-describe('sandbox_get_composed_checks (#952)', () => {
+describe('sandbox_get_warnings (scope: editions) (#952)', () => {
   it('lays out every language of the book and lists the checks of each, the one on screen too', async () => {
     const { call, get } = trio();
     const before = get();
-    const out = await call('sandbox_get_composed_checks');
+    const out = await call('sandbox_get_warnings', { scope: 'editions' });
     expect(out).toMatchObject({ ok: true, book: { sample: 'trio' } });
     expect(out.editions.map((e: { language: string }) => e.language)).toEqual(['es', 'en', 'ca']);
     expect(out.editions[0]).toMatchObject({ language: 'es', onScreen: true, chapters: 2, settled: true });
@@ -70,20 +70,20 @@ describe('sandbox_get_composed_checks (#952)', () => {
 
   it('checks one language, named as the book names it or by its language', async () => {
     const { call } = trio();
-    const ca = await call('sandbox_get_composed_checks', { language: 'ca' });
+    const ca = await call('sandbox_get_warnings', { scope: 'editions', language: 'ca' });
     expect(ca.editions.map((e: { language: string }) => e.language)).toEqual(['ca']);
     expect((ca.checks as Check[]).some((c) => c.kind === 'frameOverflow')).toBe(true);
-    const es = await call('sandbox_get_composed_checks', { language: 'es-ES' });
+    const es = await call('sandbox_get_warnings', { scope: 'editions', language: 'es-ES' });
     expect(es.editions.map((e: { language: string }) => e.language)).toEqual(['es']);
     expect((es.checks as Check[]).some((c) => c.kind === 'frameOverflow')).toBe(false);
-    expect((await call('sandbox_get_composed_checks', { language: 'fr' })).error).toMatch(/no edition in "fr"\. Its editions: es, en, ca/);
+    expect((await call('sandbox_get_warnings', { scope: 'editions', language: 'fr' })).error).toMatch(/no edition in "fr"\. Its editions: es, en, ca/);
   });
 
   it('limits the list and says how many more', async () => {
     const { call } = trio();
-    const all = await call('sandbox_get_composed_checks');
+    const all = await call('sandbox_get_warnings', { scope: 'editions' });
     expect(all.total).toBeGreaterThan(1);
-    const few = await call('sandbox_get_composed_checks', { limit: 1 });
+    const few = await call('sandbox_get_warnings', { scope: 'editions', limit: 1 });
     expect(few.checks).toHaveLength(1);
     expect(few.more).toBe(all.total - 1);
   });
@@ -92,7 +92,7 @@ describe('sandbox_get_composed_checks (#952)', () => {
     const es = threeEditionsBook('es');
     const chapters = chaptersOf('es');
     const { call } = harness({ chapters, markdown: chapters[0]!.markdown, activeChapterId: chapters[0]!.id, config: es.config, resources: es.resources });
-    const out = await call('sandbox_get_composed_checks');
+    const out = await call('sandbox_get_warnings', { scope: 'editions' });
     expect(out.editions).toHaveLength(1);
     expect(out.editions[0]).toMatchObject({ language: 'es', onScreen: true });
   });
@@ -106,7 +106,7 @@ describe('sandbox_get_composed_checks (#952)', () => {
       activePresetId: 'trio', presetSummaries: [SUMMARY],
       presetApplied: { presetId: 'trio', locale: 'es', fingerprint: null, markdownHash: '', configHash: '', resourcesHash: '' },
     }, { presetProvider: () => offline });
-    const out = await h.call('sandbox_get_composed_checks');
+    const out = await h.call('sandbox_get_warnings', { scope: 'editions' });
     expect(out.editions.filter((e: { error?: string }) => e.error).map((e: { language: string; error: string }) => `${e.language}:${e.error}`)).toEqual(['en:offline', 'ca:offline']);
     expect(out.editions[0]).toMatchObject({ language: 'es', onScreen: true, settled: true });
   });

@@ -181,4 +181,4 @@ EPUB 3では、`rendition:layout`プロパティに対応する2種類のレン�
 - <strong>問題。</strong>ファイルの下に、書き出し処理と[検査](/ja/docs/journal-articles#検査)が見つけた問題が、由来する行とともに並びます。1つを選ぶと、本文パネルがその行で開きます。図や文献を引用している行、節の見出し、またはフロントマターのフィールド（著者の`orcid:`、所属、誌のISSN）です。
 - <strong>検査パネルでも。</strong>本が学術誌の論文であるとき（最初の章のフロントマターに`article`キーがあるとき）、<strong>JATS を書き出す…</strong>が書き出す論文全体について同じ問題が、どのタブを開いていても検査パネルの<strong>JATS XML</strong>グループに並びます。論文メタデータそのものの問題（チェックディジットが誤ったORCID iD、形式の誤ったDOI）は、ほかのコンテンツ警告と一緒にフロントマターの該当行で1回だけ示されます。
 - <strong>スマートフォンでは。</strong>タブはロゴの下のバーの6番目です（スマートフォンではFolioを表示しません）。章か本かの切り替えはアイコンで表示されます。
-- <strong>エージェント。</strong>`sandbox_view`は`viewer: "jats"`、`jatsScope`（`chapter`または`book`）、`jatsView`（`xml`または`rendered`）を受け取ります。ビューアーの状態にはファイルの警告が含まれ、`sandbox_run_viewer`に`regenerate`を渡すと書き直します。
+- <strong>エージェント。</strong>`sandbox_set_view`は`viewer: "jats"`、`jatsScope`（`chapter`または`book`）、`jatsView`（`xml`または`rendered`）を受け取ります。ビューアーの状態にはファイルの警告が含まれ、`sandbox_run_viewer`に`regenerate`を渡すと書き直します。

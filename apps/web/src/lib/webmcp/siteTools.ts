@@ -51,7 +51,7 @@ const COOKBOOK_LABEL: Record<SiteLocale, string> = {
 const LANGUAGE_PARAM = {
   type: "string",
   enum: Object.keys(LOCALE_INFO),
-  description: "The language (the one on screen when left out).",
+  description: "Site locale (default: active).",
 } as const;
 
 const clip = (text: string, max: number): string => (text.length > max ? `${text.slice(0, max).trimEnd()}…` : text);
@@ -116,8 +116,8 @@ export function createSiteTools(deps: SiteToolDeps): WebMcpTool[] {
 
   const getContext: WebMcpTool = {
     name: "site_get_context",
-    title: "Postext site: where you are",
-    description: "The page of postext.dev on screen, its language and theme, the languages the site is in, its main sections and every page of the documentation. postext.dev documents Postext, an open-source layout engine that sets Markdown as books, magazines and textbooks in the browser; its Sandbox (/sandbox) is the editor, and offers its own tools (sandbox_*) while it is the page on screen.",
+    title: "Site context",
+    description: "Current postext.dev page, locale, theme, available locales, main sections, and all documentation paths. Opening /sandbox adds sandbox_* tools.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
     annotations: { readOnlyHint: true },
     execute: async () => {
@@ -144,14 +144,14 @@ export function createSiteTools(deps: SiteToolDeps): WebMcpTool[] {
 
   const search: WebMcpTool = {
     name: "site_search",
-    title: "Postext site: search",
-    description: "Search the documentation and the Cookbook of postext.dev in the language on screen: sections of the docs and recipes that match the words, each with its path (to read with site_read_page or open with site_open_page) and the passage that matched. Setting names (bodyText.avoidOrphans), Markdown directives (::resource) and plain questions all work as queries.",
+    title: "Search docs & Cookbook",
+    description: "Search postext.dev documentation and Cookbook by keywords, config paths (bodyText.avoidOrphans), or directives (::resource). Returns paths and excerpts.",
     inputSchema: {
       type: "object",
       properties: {
-        query: { type: "string", description: "What to look for." },
+        query: { type: "string" },
         language: LANGUAGE_PARAM,
-        limit: { type: "integer", minimum: 1, maximum: 30, description: "Most results of each kind (default 8)." },
+        limit: { type: "integer", minimum: 1, maximum: 30, description: "Max per kind (default 8)." },
       },
       required: ["query"],
       additionalProperties: false,
@@ -198,15 +198,15 @@ export function createSiteTools(deps: SiteToolDeps): WebMcpTool[] {
 
   const readPage: WebMcpTool = {
     name: "site_read_page",
-    title: "Postext site: read a page",
-    description: "The text of a page of postext.dev as Markdown — a documentation page (/docs/configuration-text, /docs/document-format), a recipe (/cookbook/<slug>), the glossary, the home page (/) — without leaving the page on screen. Long pages come in parts: pass the offset the answer gives to read on.",
+    title: "Read site page as Markdown",
+    description: "Fetch any postext.dev page as Markdown (/docs/<slug>, /cookbook/<slug>, /glossary, /) without navigating. Paginate long pages via offset.",
     inputSchema: {
       type: "object",
       properties: {
-        path: { type: "string", description: "The page's path, e.g. /docs/sandbox." },
+        path: { type: "string", description: "Site path, e.g. /docs/webmcp." },
         language: LANGUAGE_PARAM,
-        offset: { type: "integer", minimum: 0, description: "Character to start from, to read a long page on." },
-        length: { type: "integer", minimum: 500, maximum: 200000, description: "Most characters to give (default 40000)." },
+        offset: { type: "integer", minimum: 0 },
+        length: { type: "integer", minimum: 500, maximum: 200000, description: "Max chars (default 40000)." },
       },
       required: ["path"],
       additionalProperties: false,
@@ -233,12 +233,12 @@ export function createSiteTools(deps: SiteToolDeps): WebMcpTool[] {
 
   const openPage: WebMcpTool = {
     name: "site_open_page",
-    title: "Postext site: go to a page",
-    description: "Show a page of postext.dev to the reader: the home page (/), a documentation page (/docs/<page>, with #heading to land on a section), the Cookbook (/cookbook, or /cookbook?q=words to show it filtered), a recipe (/cookbook/<slug>), the glossary (/glossary#<term>), the Sandbox (/sandbox). The tools on offer follow the page: the Sandbox's appear once it is on screen.",
+    title: "Navigate to site page",
+    description: "Navigate to a postext.dev page (/, /docs/<slug>#anchor, /cookbook?q=..., /glossary#<term>, /sandbox). Navigating to /sandbox registers sandbox_* tools.",
     inputSchema: {
       type: "object",
       properties: {
-        path: { type: "string", description: "The page's path." },
+        path: { type: "string" },
         language: LANGUAGE_PARAM,
       },
       required: ["path"],
@@ -254,15 +254,15 @@ export function createSiteTools(deps: SiteToolDeps): WebMcpTool[] {
 
   const listRecipes: WebMcpTool = {
     name: "site_list_recipes",
-    title: "Postext site: the Cookbook's recipes",
-    description: "The recipes of the Postext Cookbook: each solves one layout problem (a drop cap, a table that breaks across pages, a bilingual page, a comic strip) and comes with its Markdown, its settings and the pages they produce. Lists them by chapter, or only those of one chapter or matching some words, with the question each one answers and its path.",
+    title: "List Cookbook recipes",
+    description: "List Postext Cookbook recipes (optionally filtered by query words or chapter id/number) with slug, title, question answered, summary, and path.",
     inputSchema: {
       type: "object",
       properties: {
-        query: { type: "string", description: "Words the recipe's title, question or summary must contain." },
-        chapter: { type: "string", description: "Only the recipes of this chapter (its id or number, as the answer's chapters give them)." },
+        query: { type: "string" },
+        chapter: { type: "string", description: "Chapter id or number." },
         language: LANGUAGE_PARAM,
-        limit: { type: "integer", minimum: 1, maximum: 300, description: "Most recipes to list (default 60)." },
+        limit: { type: "integer", minimum: 1, maximum: 300, description: "Max recipes (default 60)." },
       },
       additionalProperties: false,
     },
@@ -301,12 +301,12 @@ export function createSiteTools(deps: SiteToolDeps): WebMcpTool[] {
 
   const openRecipe: WebMcpTool = {
     name: "site_open_recipe_in_sandbox",
-    title: "Postext site: open a recipe in the Sandbox",
-    description: "Open a Cookbook recipe in the Sandbox as a book the reader can edit — its Markdown, settings, resources and fonts — so its technique can be tried and changed. The recipe is imported as a project the first time; later the reader's copy opens, edits included.",
+    title: "Open recipe in Sandbox",
+    description: "Open a Cookbook recipe by slug in /sandbox as an editable book (Markdown, config, resources, fonts) so sandbox_* tools can inspect and modify it.",
     inputSchema: {
       type: "object",
       properties: {
-        slug: { type: "string", description: "The recipe's slug, as site_list_recipes gives it." },
+        slug: { type: "string" },
         language: LANGUAGE_PARAM,
       },
       required: ["slug"],
@@ -334,11 +334,11 @@ export function createSiteTools(deps: SiteToolDeps): WebMcpTool[] {
 
   const lookupTerm: WebMcpTool = {
     name: "site_lookup_term",
-    title: "Postext site: look a term up",
-    description: "What a typographic or typesetting term means, from the site's glossary: widow, orphan, runt, leading, kerning, baseline grid, kinsoku, tate-chu-yoko, kashida, and the abbreviations the documentation uses. Matches the term, part of it, or its form in another of the site's languages.",
+    title: "Look up typography term",
+    description: "Look up a typography or typesetting term or abbreviation in the site glossary (widow, kerning, kinsoku, kashida, etc.) in any supported locale.",
     inputSchema: {
       type: "object",
-      properties: { term: { type: "string", description: "The term, or part of it." }, language: LANGUAGE_PARAM },
+      properties: { term: { type: "string" }, language: LANGUAGE_PARAM },
       required: ["term"],
       additionalProperties: false,
     },
@@ -362,12 +362,12 @@ export function createSiteTools(deps: SiteToolDeps): WebMcpTool[] {
 
   const setPreferences: WebMcpTool = {
     name: "site_set_preferences",
-    title: "Postext site: language and theme",
-    description: "Switch the site (the Sandbox's interface included) to another of its languages, staying on the same page, or between the light and the dark theme. The choice is remembered by the reader's browser.",
+    title: "Switch language or theme",
+    description: "Switch postext.dev (including Sandbox UI) to another locale on the current page, or toggle light/dark theme.",
     inputSchema: {
       type: "object",
       properties: {
-        language: { ...LANGUAGE_PARAM, description: "The language to switch the site to." },
+        language: LANGUAGE_PARAM,
         theme: { type: "string", enum: ["light", "dark"] },
       },
       additionalProperties: false,

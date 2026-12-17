@@ -33,7 +33,7 @@ const BOOK = {
 describe('the design tools', () => {
   it('list the shipped design with its parts', async () => {
     const { call } = harness({ config: BOOK, activePresetId: 'list' });
-    const listed = await call('sandbox_list_designs');
+    const listed = await call('sandbox_list_books', { kind: 'designs' });
     expect(listed.designs).toContainEqual(expect.objectContaining({ id: 'builtin:lean', kind: 'builtin', name: 'Lean', parts: ['page', 'text'] }));
     expect(listed.trying).toBeNull();
     expect(listed.parts[0]).toBe('page');
@@ -41,7 +41,7 @@ describe('the design tools', () => {
 
   it('try a design and discard it, keeping the edits made meanwhile', async () => {
     const { call, get, host } = harness({ config: BOOK, activePresetId: 'discard' });
-    const tried = await call('sandbox_try_design', { design: 'builtin:lean' });
+    const tried = await call('sandbox_manage_design', { action: 'try', design: 'builtin:lean' });
     expect(tried.ok).toBe(true);
     expect(tried.trying).toMatchObject({ design: 'builtin:lean', parts: ['page', 'text'], missingStyles: [] });
     expect(get().config.page?.sizePreset).toBe('21x28');
@@ -51,20 +51,20 @@ describe('the design tools', () => {
     expect(get().config.headings?.textAlign).toBe('center');
     // An edit made while trying.
     host.store.dispatch({ type: 'SET_CONFIG', payload: { ...get().config, headings: { textAlign: 'start' } } as PostextConfig });
-    const ended = await call('sandbox_end_design_trial', { outcome: 'discard' });
+    const ended = await call('sandbox_manage_design', { action: 'end_trial', outcome: 'discard' });
     expect(ended.discarded).toBe('builtin:lean');
     expect(get().config.page).toEqual(BOOK.page);
     expect(get().config.bodyText?.fontSize).toBeUndefined();
     expect(get().config.paragraphStyles?.map((s) => s.id)).toEqual(['aside']);
     expect(get().config.headings?.textAlign).toBe('start');
-    expect((await call('sandbox_end_design_trial', { outcome: 'keep' })).error).toMatch(/No design is being tried/);
+    expect((await call('sandbox_manage_design', { action: 'end_trial', outcome: 'keep' })).error).toMatch(/No design is being tried/);
   });
 
   it('keep a trial, and take it back with undo', async () => {
     const { call, get } = harness({ config: BOOK, activePresetId: 'keep' });
-    await call('sandbox_try_design', { design: 'builtin:lean', parts: ['text'] });
+    await call('sandbox_manage_design', { action: 'try', design: 'builtin:lean', parts: ['text'] });
     expect(get().config.page).toEqual(BOOK.page);
-    expect((await call('sandbox_end_design_trial', { outcome: 'keep' })).kept).toBe('builtin:lean');
+    expect((await call('sandbox_manage_design', { action: 'end_trial', outcome: 'keep' })).kept).toBe('builtin:lean');
     expect(designTrialOf(get())).toBeNull();
     expect(get().config.bodyText?.fontSize).toEqual(pt(12));
     await call('sandbox_undo', {});
@@ -73,7 +73,7 @@ describe('the design tools', () => {
 
   it('drop a trial when another book opens', async () => {
     const { call, get } = harness({ config: BOOK, activePresetId: 'first' });
-    await call('sandbox_try_design', { design: 'builtin:lean' });
+    await call('sandbox_manage_design', { action: 'try', design: 'builtin:lean' });
     expect(designTrialOf(get())).not.toBeNull();
     expect(designTrialOf({ ...get(), activePresetId: 'second' })).toBeNull();
   });
@@ -82,7 +82,7 @@ describe('the design tools', () => {
     const shared = { ...BOOK } as PostextConfig;
     const edition = { ...BOOK, locale: 'ar', bodyText: { fontFamily: 'Amiri' } } as PostextConfig;
     const { call, get } = harness({ config: edition, configLayers: { shared, scope: 'edition' }, activePresetId: 'many' });
-    const done = await call('sandbox_apply_design', { design: 'builtin:lean' });
+    const done = await call('sandbox_manage_design', { action: 'apply', design: 'builtin:lean' });
     expect(done).toMatchObject({ applied: 'builtin:lean', parts: ['page', 'text'] });
     expect(get().configLayers?.shared.bodyText?.fontSize).toEqual(pt(12));
     expect(get().configLayers?.shared.page?.sizePreset).toBe('21x28');
@@ -93,16 +93,16 @@ describe('the design tools', () => {
 
   it('export the book’s design as a design file, by parts', async () => {
     const { call } = harness({ config: { ...BOOK, bodyText: { fontSize: pt(10) } } as PostextConfig, activePresetId: 'export' });
-    const out = await call('sandbox_export_design', { parts: ['text'], name: 'Mine', deliver: 'data' });
+    const out = await call('sandbox_manage_design', { action: 'export', parts: ['text'], name: 'Mine', deliver: 'data' });
     expect(out).toMatchObject({ file: 'mine.postext', parts: ['text'] });
     expect(atob(out.base64).slice(0, 2)).toBe('PK');
   });
 
   it('say what was wrong', async () => {
     const { call } = harness({ activePresetId: 'wrong' });
-    expect((await call('sandbox_try_design', { design: 'builtin:none' })).error).toMatch(/No design "builtin:none"/);
-    expect((await call('sandbox_try_design', { design: 'builtin:lean', parts: ['typography'] })).error).toMatch(/parts\[0\]/);
-    expect((await call('sandbox_apply_design', { design: 'builtin:lean', asChapterStyle: {} })).error).toMatch(/an id .* or a name/);
-    expect((await call('sandbox_delete_design', { design: 'builtin:lean' })).error).toMatch(/Only a saved design/);
+    expect((await call('sandbox_manage_design', { action: 'try', design: 'builtin:none' })).error).toMatch(/No design "builtin:none"/);
+    expect((await call('sandbox_manage_design', { action: 'try', design: 'builtin:lean', parts: ['typography'] })).error).toMatch(/parts\[0\]/);
+    expect((await call('sandbox_manage_design', { action: 'apply', design: 'builtin:lean', asChapterStyle: {} })).error).toMatch(/an id .* or a name/);
+    expect((await call('sandbox_delete', { kind: 'design', id: 'builtin:lean' })).error).toMatch(/Only a saved design/);
   });
 });

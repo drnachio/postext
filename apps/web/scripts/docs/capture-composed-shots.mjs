@@ -110,12 +110,12 @@ async function river(browser, locale) {
   const reviewPage = r1.book.pages;
   if (SHOTS.has('template')) await templateShot(page, locale, L, reviewPage);
   const fences = ((await page.evaluate(() => window.__d4.raw())).match(/^::::page\{/gm) ?? []).length;
-  await tool(page, 'sandbox_insert_module', { module: 'tree', page: fences });
+  await tool(page, 'sandbox_edit_layout', { action: 'insert_module', module: 'tree', page: fences });
   let text = await page.evaluate(() => window.__d4.raw());
   const at = text.lastIndexOf(':::module{template="tree"}');
   const end = text.indexOf('\n::::', at);
   text = text.slice(0, at) + treeBlock(t) + text.slice(end);
-  await tool(page, 'sandbox_write_text', { markdown: text });
+  await tool(page, 'sandbox_edit_text', { action: 'write', markdown: text });
 
   // §9: the map with notes, its key, the anchors of rio and three pointers.
   const styles = (await tool(page, 'sandbox_get_config', { path: 'labelStyles' })).set;
@@ -125,7 +125,7 @@ async function river(browser, locale) {
   const r2 = await append(page, mapPage(t));
   const mapPageNo = r2.book.pages;
   for (const [n, a] of [[1, 'dam'], [2, 'mill'], [3, 'harbour']]) {
-    await tool(page, 'sandbox_edit_labels', { action: 'pointer', template: 'map-notes', from: `note-${n}`, toFrame: 'map', anchor: a });
+    await tool(page, 'sandbox_edit_layout', { action: 'edit_labels', labelAction: 'pointer', template: 'map-notes', from: `note-${n}`, toFrame: 'map', anchor: a });
   }
 
   // §10: the photo cards.
@@ -137,8 +137,7 @@ async function river(browser, locale) {
   // The Design panel shows one section of a group at a time: each picture
   // opens the tab of the section it is about.
   const design = async (pageNo, settingsSection = 'pageTemplates') => {
-    await tool(page, 'sandbox_set_view', { mode: 'design', panel: 'config', settingsSection, fit: 'height', sidebarWidth: 36 });
-    await tool(page, 'sandbox_go_to_page', { page: pageNo });
+    await tool(page, 'sandbox_set_view', { mode: 'design', panel: 'config', settingsSection, fit: 'height', sidebarWidth: 36, goTo: { page: pageNo } });
     await sleep(1200);
   };
 
@@ -151,7 +150,7 @@ async function river(browser, locale) {
   }
   if (SHOTS.has('modules')) {
     await tool(page, 'sandbox_set_view', { mode: 'content', panel: 'markdown' });
-    await tool(page, 'sandbox_select_text', { text: t.tree[1] });
+    await tool(page, 'sandbox_edit_text', { action: 'select', text: t.tree[1] });
     await design(reviewPage, 'modules');
     await page.evaluate((t) => window.__d4.find(t)?.click(), L.modulesClose);
     await sleep(600);
@@ -191,8 +190,7 @@ async function river(browser, locale) {
     groups: MAP_NOTES.groups.map((g) => (g.name === 'notes' ? { ...g, frames: ['note-1', 'note-2'] } : g)) };
     const keep = (await tool(page, 'sandbox_get_config', { path: 'pageTemplates' })).set.find((x) => x.id === 'map-notes');
     await putTemplates(page, [{ ...over, decoration: keep.decoration }]);
-    await tool(page, 'sandbox_set_view', { mode: 'design', panel: 'warnings', fit: 'height', sidebarWidth: 36 });
-    await tool(page, 'sandbox_go_to_page', { page: mapPageNo });
+    await tool(page, 'sandbox_set_view', { mode: 'design', panel: 'warnings', fit: 'height', sidebarWidth: 36, goTo: { page: mapPageNo } });
     await sleep(2500);
     const at2 = await page.evaluate((t) => { const b = window.__d4.find(t).getBoundingClientRect(); return { x: b.x + 20, y: b.y + b.height / 2 }; }, L.warningsFrameCoveredTitle);
     await page.mouse.click(at2.x, at2.y);
@@ -216,8 +214,7 @@ async function river(browser, locale) {
 /** Composed-page books §2: the Review template open in the Design panel, its
  *  frames outlined on the page. Taken before the tree goes onto that page. */
 async function templateShot(page, locale, L, reviewPage) {
-  await tool(page, 'sandbox_set_view', { mode: 'design', panel: 'config', settingsSection: 'pageTemplates', fit: 'height', sidebarWidth: 36 });
-  await tool(page, 'sandbox_go_to_page', { page: reviewPage });
+  await tool(page, 'sandbox_set_view', { mode: 'design', panel: 'config', settingsSection: 'pageTemplates', fit: 'height', sidebarWidth: 36, goTo: { page: reviewPage } });
   await sleep(1200);
   await click(page, REVIEW.id, { panel: true, top: true, wait: 900 });
   await scrollTo(page, L.pageTemplatesGroupFramesDescription, { pad: 30 });
@@ -236,7 +233,7 @@ async function modes(browser, locale) {
   await tool(page, 'sandbox_set_view', { mode: 'design', panel: 'config', viewer: 'canvas', pages: 'spread', fit: 'width', sidebarWidth: 36 });
   // The pages are fitted again once the sidebar has its width.
   await sleep(1500);
-  await tool(page, 'sandbox_go_to_page', { page: 6 });
+  await tool(page, 'sandbox_set_view', { goTo: { page: 6 } });
   await sleep(2500);
   await shoot(page, locale, 'sandbox-modes');
   await context.close();
@@ -249,7 +246,7 @@ async function places(browser, locale) {
   await ready(page);
   await rejectCookies(page, L);
   const origin = new URL(page.url()).origin;
-  await tool(page, 'sandbox_import_book', { file: { url: `${origin}/docs-examples/river-places-before.postext` } });
+  await tool(page, 'sandbox_import', { format: 'postext', file: { url: `${origin}/docs-examples/river-places-before.postext` } });
   await ready(page);
   await tool(page, 'sandbox_set_view', { mode: 'design', panel: 'config', settingsSection: 'pageTemplates', viewer: 'canvas', fit: 'height', sidebarWidth: 36 });
   await sleep(1500);

@@ -123,7 +123,7 @@ Raccourcis clavier dans l’éditeur et le bandeau :
 - **Cmd/Ctrl+Z** juste après un remplacement : l’annule ; **Maj+Cmd/Ctrl+Z** : le rétablit.
 - **Échap** : referme le bandeau et rend le focus au texte.
 
-Lorsqu’une méthode de saisie (chinois, japonais, coréen) est en cours de composition, Entrée et Échap lui restent réservés. Les agents disposent des mêmes capacités via `sandbox_search_text` et `sandbox_replace_text`.
+Lorsqu’une méthode de saisie (chinois, japonais, coréen) est en cours de composition, Entrée et Échap lui restent réservés. Les agents disposent des mêmes capacités via `sandbox_read_text` (`action: "search"`) et `sandbox_edit_text` (`action: "replace"`).
 
 #### Panneau Livres
 
@@ -311,7 +311,7 @@ Il liste chaque entrée que les chapitres définissent dans des blocs `:::terms`
 - **Supprimer** retire l’entrée de son bloc ; ses emplois restent dans le texte et sont signalés.
 - **Importer** lit un fichier CSV dont la première ligne nomme les colonnes (`id`, `kind`, `term`, `plural`, `short`, `long`, `description`… ou *definition*, *abbreviation*, *expansion*) ou un fichier LaTeX `glossaries` (`\newglossaryentry`, `\longnewglossaryentry`, `\newacronym`, `\newabbreviation`, le LaTeX devenant du Markdown en ligne). Avant tout changement, un aperçu indique ce que devient chaque entrée : ajoutée, laissée de côté ou, si vous choisissez **Les remplacer**, mise à la place de l’entrée du livre de même identifiant.
 
-Chaque changement est une étape de l’historique d’annulation. Les agents font de même avec `sandbox_glossary`, `sandbox_save_glossary_entry`, `sandbox_delete_glossary_entry`, `sandbox_glossary_insert`, `sandbox_import_glossary` ([WebMCP](/fr/docs/webmcp)). Depuis postext 1.132.
+Chaque changement est une étape de l’historique d’annulation. Les agents font de même avec `sandbox_list_assets` (`kind: "glossary"`) et `sandbox_edit_glossary` ([WebMCP](/fr/docs/webmcp)). Depuis postext 1.132.
 
 #### Panneau Polices
 

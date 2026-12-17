@@ -32,7 +32,7 @@ describe('the InDesign tools', () => {
     let imported = 0;
     const { call } = harness({}, { projectActions: { importBundleBytes: async () => { imported++; return 'new'; } } as unknown as ProjectActions });
     const { file } = sample();
-    const dry = await call('sandbox_import_idml', { file, dryRun: true });
+    const dry = await call('sandbox_list_books', { kind: 'preview_import', importFormat: 'idml', file });
     expect(dry).toMatchObject({ ok: true, dryRun: true, imported: false, file: 'harbour.idml', name: 'harbour' });
     expect(dry.holds).toMatchObject({ pages: 1, pictures: { linked: 1, embedded: 0 } });
     expect(['pages', 'flow']).toContain(dry.layout);
@@ -46,7 +46,7 @@ describe('the InDesign tools', () => {
     const got: { bytes: Uint8Array; name: string }[] = [];
     const { call } = harness({}, { projectActions: { importBundleBytes: async (bytes: Uint8Array, name: string) => { got.push({ bytes, name }); return 'new'; } } as unknown as ProjectActions });
     const { file, link } = sample();
-    const done = await call('sandbox_import_idml', { file, layout: 'flow', name: 'Quay', links: [link], wait: false });
+    const done = await call('sandbox_import', { format: 'idml', file, layout: 'flow', name: 'Quay', links: [link], wait: false });
     expect(done).toMatchObject({ ok: true, imported: true, project: 'new', layout: 'flow', name: 'Quay', laidOut: false });
     expect(done.missingLinks).toBeUndefined();
     expect(got).toHaveLength(1);
@@ -61,7 +61,7 @@ describe('the InDesign tools', () => {
     const { call } = harness();
     const indd = new Uint8Array(64);
     indd.set([0x06, 0x06, 0xed, 0xf5]);
-    const refused = await call('sandbox_import_idml', { file: { base64: base64(indd), fileName: 'book.indd' } });
+    const refused = await call('sandbox_import', { format: 'idml', file: { base64: base64(indd), fileName: 'book.indd' } });
     expect(refused.error).toMatch(/book\.indd could not be read as an InDesign document: .*\.indd/);
   });
 
@@ -70,16 +70,16 @@ describe('the InDesign tools', () => {
     const { file, link } = sample();
     const idml = fromBase64(file.base64);
     const pkg = (docs: string[]) => ({ fileName: 'harbour.zip', base64: base64(zipSync({ ...Object.fromEntries(docs.map((d) => [d, idml])), [`Pkg/Links/${link.fileName}`]: fromBase64(link.base64) })) });
-    const one = await call('sandbox_import_idml', { file: pkg(['Pkg/Harbour.idml']), dryRun: true });
+    const one = await call('sandbox_import', { format: 'idml', file: pkg(['Pkg/Harbour.idml']), dryRun: true });
     expect(one).toMatchObject({ ok: true, dryRun: true, document: 'Pkg/Harbour.idml', linksFromPackage: 1 });
     expect(one.missingLinks).toBeUndefined();
     const two = pkg(['Pkg/Harbour.idml', 'Pkg/old/Harbour v1.idml']);
-    const asked = await call('sandbox_import_idml', { file: two, dryRun: true });
+    const asked = await call('sandbox_import', { format: 'idml', file: two, dryRun: true });
     expect(asked.ok).toBe(false);
     expect(JSON.stringify(asked)).toMatch(/document/);
-    const chosen = await call('sandbox_import_idml', { file: two, document: 'Pkg/old/Harbour v1.idml', dryRun: true });
+    const chosen = await call('sandbox_import', { format: 'idml', file: two, document: 'Pkg/old/Harbour v1.idml', dryRun: true });
     expect(chosen).toMatchObject({ ok: true, document: 'Pkg/old/Harbour v1.idml', documents: ['Pkg/Harbour.idml', 'Pkg/old/Harbour v1.idml'] });
-    const none = await call('sandbox_import_idml', { file: { fileName: 'job.zip', base64: base64(zipSync({ 'Job/Job.indd': new Uint8Array([6, 6, 0xed, 0xf5]) })) }, dryRun: true });
+    const none = await call('sandbox_import', { format: 'idml', file: { fileName: 'job.zip', base64: base64(zipSync({ 'Job/Job.indd': new Uint8Array([6, 6, 0xed, 0xf5]) })) }, dryRun: true });
     expect(JSON.stringify(none)).toMatch(/Include IDML/);
   });
 
@@ -92,9 +92,31 @@ describe('the InDesign tools', () => {
     expect(strFromU8(zip['mimetype']!)).toBe('application/vnd.adobe.indesign-idml-package');
     expect(strFromU8(zip['Resources/Preferences.xml']!)).toContain('FacingPages="false"');
 
-    const facing = await call('sandbox_export', { format: 'idml', deliver: 'data', idmlSpreads: 'facing', idmlLines: 'reflow' });
-    expect(strFromU8(unzipSync(fromBase64(facing.base64))['Resources/Preferences.xml']!)).toContain('FacingPages="true"');
+    const facing = await call('sandbox_export', { format: 'idml', deliver: 'data', idml: { spreads: 'facing', lines: 'reflow', text: 'frames' } });
+    const facingZip = unzipSync(fromBase64(facing.base64));
+    expect(strFromU8(facingZip['Resources/Preferences.xml']!)).toContain('FacingPages="true"');
+    // Separate frames produces more stories than threaded text.
+    const threadedStories = Object.keys(zip).filter((k) => k.startsWith('Stories/Story_')).length;
+    const frameStories = Object.keys(facingZip).filter((k) => k.startsWith('Stories/Story_')).length;
+    expect(frameStories).toBeGreaterThanOrEqual(threadedStories);
 
-    expect((await call('sandbox_export', { format: 'pdf', idmlLines: 'keep' })).error).toMatch(/"idmlLines" goes with format "idml"/);
+    expect((await call('sandbox_export', { format: 'pdf', idml: { lines: 'keep' } })).error).toMatch(/"idmlLines" goes with format "idml"/);
+    expect((await call('sandbox_export', { format: 'pdf', idml: { text: 'frames' } })).error).toMatch(/"idmlText" goes with format "idml"/);
+
+    // Import flags: masters: false emits the masterItemsOff info finding.
+    const { file } = sample();
+    const withoutMasters = await call('sandbox_list_books', {
+      kind: 'preview_import',
+      importFormat: 'idml',
+      file,
+      hidden: true,
+      pasteboard: true,
+      nonPrinting: true,
+      conditions: 'all',
+      changes: 'reject',
+      masters: false,
+    });
+    expect(withoutMasters.ok).toBe(true);
+    expect(withoutMasters.findings.some((f: { id: string }) => f.id === 'masterItemsOff')).toBe(true);
   });
 });

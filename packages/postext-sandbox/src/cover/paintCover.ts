@@ -6,6 +6,7 @@
 import { renderPageToCanvas, type VDTDocument } from 'postext';
 import { coverZoneBox, type BuiltCover } from 'postext/production';
 import { coverCanvas } from '../covers/renderCover.js';
+import { sheetSpace } from './designer/sheetSpace.js';
 
 export type CoverCanvas = OffscreenCanvas | HTMLCanvasElement;
 
@@ -43,10 +44,36 @@ export function paintCoverZone(built: BuiltCover, doc: VDTDocument, zone: string
   return out;
 }
 
+/** The whole cover sheet (bleed and turn-in included, without guides or
+ *  crop marks) as a new canvas whose long side is `longSide` px. */
+export function paintCoverSheet(built: BuiltCover, doc: VDTDocument, longSide: number): CoverCanvas | null {
+  if (built.sheet.width <= 0 || built.sheet.height <= 0) return null;
+  const space = sheetSpace(built.sheet, doc);
+  const k = longSide / Math.max(built.sheet.width, built.sheet.height);
+  const whole = coverCanvas();
+  const out = coverCanvas();
+  if (!whole || !out || !paintCoverPage(doc, whole, k / space.k)) return null;
+  out.width = Math.max(1, Math.round(built.sheet.width * k));
+  out.height = Math.max(1, Math.round(built.sheet.height * k));
+  const g = out.getContext('2d') as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null;
+  if (!g) return null;
+  g.fillStyle = '#ffffff';
+  g.fillRect(0, 0, out.width, out.height);
+  g.drawImage(whole, -space.viewBox.x * k, -space.viewBox.y * k, out.width, out.height, 0, 0, out.width, out.height);
+  whole.width = 0;
+  whole.height = 0;
+  return out;
+}
+
+/** A canvas encoded as JPEG, PNG or WebP bytes. */
+export async function canvasImage(canvas: CoverCanvas, mime: 'image/jpeg' | 'image/png' | 'image/webp', quality?: number): Promise<Uint8Array | null> {
+  const blob = 'convertToBlob' in canvas
+    ? await canvas.convertToBlob({ type: mime, ...(quality !== undefined ? { quality } : {}) }).catch(() => null)
+    : await new Promise<Blob | null>((res) => canvas.toBlob(res, mime, quality));
+  return blob ? new Uint8Array(await blob.arrayBuffer()) : null;
+}
+
 /** A canvas as JPEG bytes. */
 export async function canvasJpeg(canvas: CoverCanvas, quality = 0.9): Promise<Uint8Array | null> {
-  const blob = 'convertToBlob' in canvas
-    ? await canvas.convertToBlob({ type: 'image/jpeg', quality }).catch(() => null)
-    : await new Promise<Blob | null>((res) => canvas.toBlob(res, 'image/jpeg', quality));
-  return blob ? new Uint8Array(await blob.arrayBuffer()) : null;
+  return canvasImage(canvas, 'image/jpeg', quality);
 }

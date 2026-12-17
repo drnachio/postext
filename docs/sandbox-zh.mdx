@@ -127,7 +127,7 @@ AI智能体可通过`sandbox_undo`执行撤销与重做（详见[WebMCP](/zh/doc
 - 替换后立即按**Cmd/Ctrl+Z**可撤销该次替换，按**Shift+Cmd/Ctrl+Z**重做。
 - **Esc**：关闭查找栏并返回正文编辑。
 
-使用中文、日文、韩文输入法组字期间，Enter与Esc会优先交给输入法处理。AI智能体则可通过`sandbox_search_text`与`sandbox_replace_text`执行同样的检索与替换。
+使用中文、日文、韩文输入法组字期间，Enter与Esc会优先交给输入法处理。AI智能体则可通过`sandbox_read_text`（`action: "search"`）与`sandbox_edit_text`（`action: "replace"`）执行同样的检索与替换。
 
 #### 书库面板
 
@@ -320,7 +320,7 @@ AI智能体可通过`sandbox_undo`执行撤销与重做（详见[WebMCP](/zh/doc
 - **删除**把条目从所在块中移除；它在正文中的使用保留，并会给出警告。
 - **导入**读取第一行写列名（`id`、`kind`、`term`、`plural`、`short`、`long`、`description`…，或 *definition*、*abbreviation*、*expansion*）的 CSV 文件，或 LaTeX `glossaries` 文件（`\newglossaryentry`、`\longnewglossaryentry`、`\newacronym`、`\newabbreviation`，其中的 LaTeX 转为行内 Markdown）。改动之前，预览会列出每个条目的去向：新增、略过，或在选择<strong>替换</strong>时取代书中同 id 的条目。
 
-每次修改都是撤销历史中的一步。智能体可用 `sandbox_glossary`、`sandbox_save_glossary_entry`、`sandbox_delete_glossary_entry`、`sandbox_glossary_insert`、`sandbox_import_glossary`（[WebMCP](/zh/docs/webmcp)）完成同样的操作。自 postext 1.132 起。
+每次修改都是撤销历史中的一步。智能体可用 `sandbox_list_assets`（`kind: "glossary"`）和 `sandbox_edit_glossary`（[WebMCP](/zh/docs/webmcp)）完成同样的操作。自 postext 1.132 起。
 
 #### 字体面板
 

@@ -390,7 +390,7 @@ export function sandboxMarkdown(locale: string): string {
     "",
     ...(guide ? [`- [${guide.title}](${markdownUrl(locale, "/docs/sandbox")})${guide.description ? `: ${guide.description}` : ""}`] : []),
     `- [${GUIDE_BUNDLE_FILE}](${SITE_URL}${GUIDE_BUNDLE_PATH}): ${labels.guideBundleDesc}`,
-    `- ${labels.webmcp}: ${labels.webmcpDesc}`,
+    `- [${labels.webmcp}](${markdownUrl(locale, "/docs/webmcp")}): ${labels.webmcpDesc}`,
     "",
   ].join("\n");
 }

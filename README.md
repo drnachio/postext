@@ -170,7 +170,7 @@ Every page below is rendered directly by the Postext engine from Markdown + JSON
 | **Publisher or editorial designer** | Open the [Live Sandbox](https://postext.dev/en/sandbox) and explore the 12 built-in showcase books (novels, magazines, textbooks, comics, vertical CJK, Arabic RTL, and the 12-language built-in Postext Guide). |
 | **Author, educator, or researcher** | Read [Document Format](https://postext.dev/en/docs/document-format), [Exercises](https://postext.dev/en/docs/exercises) (12 interactive & printable kinds + SCORM), [Music Notation](https://postext.dev/en/docs/music), and [Notes & Citations](https://postext.dev/en/docs/document-format-notes-references). |
 | **Developer or content platform** | Install `postext` from npm or JSR, embed `<PostextViewer>` / `<PageEditor>` (`postext-viewer`) or `<PostextSandbox>` (`postext-sandbox`), or automate pipelines with the CLI, Python (`pip install postext`), or Rust (`cargo add postext`). |
-| **AI or multilingual publishing team** | Install the [`postext-port` skill](https://postext.dev/en/docs/skill) (`npx skills add drnachio/postext --skill postext-port`), drive the Sandbox through [71 WebMCP tools](https://postext.dev/en/docs/webmcp), and manage multilingual editions with shared base designs + per-language overrides. |
+| **AI or multilingual publishing team** | Install the [`postext-port` skill](https://postext.dev/en/docs/skill) (`npx skills add drnachio/postext --skill postext-port`), drive the Sandbox through [WebMCP](https://postext.dev/en/docs/webmcp) (27 `sandbox_*` + 8 `site_*` tools), and manage multilingual editions with shared base designs + per-language overrides. |
 
 ---
 
@@ -183,7 +183,7 @@ Every page below is rendered directly by the Postext engine from Markdown + JSON
 - **Global scripts & multilingual books** — Shared general config + per-language overrides in one `.postext` bundle, with first-class support for Latin, Greek, **12 Cyrillic languages**, **Chinese** (horizontal/vertical, pinyin/zhuyin, warichu), **Japanese** (JLReq, kinsoku, vertical/tate-chū-yoko, furigana, kanbun), and **Arabic** (BiDi, HarfBuzz, kashida, right-bound spreads, vocalised verse).
 - **Print production & round-trip interchange** — Tagged **PDF/UA-1** (veraPDF-checked), **PDF/X-1a / PDF/X-4** with bundled ICC profiles, CMYK separation, spot colours, foil/varnish/emboss/die-cuts, print covers with calculated spines and barcodes, KDP/IngramSpark/Lulu POD profiles, **EPUB 3** (fixed & reflowable, EPUBCheck-checked, KDP delivery-fee report), **Word (`.docx`)** semantic/formatted/facsimile round-trip with edit re-import, and **InDesign (`.idml`)** bidirectional import/export.
 - **Standalone CLI, Python & Rust** — Single self-contained executable for macOS, Linux, and Windows (`postext pdf`, `html`, `epub`, `image`, `docx`, `idml`, `cover`, `join`, `pack`, `check`, `build --watch`, `--json`), wrapped natively for Python (`pip install postext`) and Rust (`cargo add postext`).
-- **Website, Sandbox & Cookbook** — [postext.dev](https://postext.dev/) in **12 languages** built to **WCAG 2.2 AAA** with **804 localized SVG illustrations**, **232 copy-ready Cookbook recipes**, `.md` & `llms.txt` renditions for agents, and 71 WebMCP tools.
+- **Website, Sandbox & Cookbook** — [postext.dev](https://postext.dev/) in **12 languages** built to **WCAG 2.2 AAA** with **804 localized SVG illustrations**, **232 copy-ready Cookbook recipes**, `.md` & `llms.txt` renditions for agents, and 35 consolidated WebMCP tools (27 Sandbox + 8 Site).
 
 ---
 

@@ -70,6 +70,7 @@ export function pageTools(host: SandboxToolHost): WebMcpTool[] {
         },
         trimmed: { type: 'boolean', description: 'Leave out the margin with the bleed and crop marks, when the layout has cut lines.' },
         printPreview: { type: 'boolean', description: 'Paint the soft proof of the print output profile, with the trim, bleed and safe-zone guides and the preflight marks.' },
+        finishes: { type: 'string', enum: ['flat', 'sheen', 'map'], description: 'How special inks (a colour with a finish) are painted: flat as their screen colour (default), sheen with their metallic or varnish sheen, or map as the map of where each finish prints.' },
       },
       additionalProperties: false,
     },
@@ -90,6 +91,7 @@ export function pageTools(host: SandboxToolHost): WebMcpTool[] {
       const printPreview = args.printPreview ? await printPreviewFor(config, state.resources, doc).catch((err: Error) => {
         throw new ToolError(`The print preview could not be set up: ${err.message}.`);
       }) : undefined;
+      const finishes = args.finishes as 'flat' | 'sheen' | 'map' | undefined;
       const images = [];
       const pages = [];
       for (let i = first; i < first + count; i++) {
@@ -102,6 +104,7 @@ export function pageTools(host: SandboxToolHost): WebMcpTool[] {
           ...(crop ? { crop } : {}),
           trimmed: !!args.trimmed,
           ...(printPreview ? { printPreview } : {}),
+          ...(finishes ? { finishes } : {}),
         });
         images.push(image);
         pages.push({

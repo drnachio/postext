@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { Warning } from '../../warnings/types.js';
 import { chapter, harness } from './testHarness.js';
 
 const PARAGRAPH = 'Print typography spent five centuries learning how to set a page, and a browser learned how to lay out an interface in a few decades. ';
@@ -68,5 +69,35 @@ describe('sandbox_get_warnings', () => {
     expect(few.warnings).toHaveLength(1);
     expect(few.more).toBe(few.total - 1);
     expect((await call('sandbox_get_warnings', { chapter: 9 })).error).toMatch(/No chapter 9/);
+  });
+
+  it('includes JATS checks when present', async () => {
+    const jatsWarning: Warning = {
+      id: 'jats-0-missingDoi-article.doi',
+      payload: { kind: 'jatsCheck', code: 'missingDoi', group: 'metadata', message: 'Article has no DOI.', path: 'article.doi' },
+      chapterId: 'a',
+      chapterIndex: 0,
+      chapterLine: 2,
+      chapterStart: 4,
+      chapterEnd: 12,
+      sourceStart: 4,
+      sourceEnd: 12,
+      line: 2,
+    };
+    const { call } = harness(book(), { getWarnings: () => [jatsWarning] });
+    const res = await call('sandbox_get_warnings', { category: 'jats' });
+    expect(res.ok).toBe(true);
+    expect(res.byCategory.jats).toBe(1);
+    expect(res.warnings).toHaveLength(1);
+    expect(res.warnings[0]).toMatchObject({
+      kind: 'jatsCheck',
+      category: 'jats',
+      code: 'missingDoi',
+      group: 'metadata',
+      path: 'article.doi',
+      chapter: 1,
+      line: 2,
+    });
+    expect(res.warnings[0].setting).toBeUndefined();
   });
 });

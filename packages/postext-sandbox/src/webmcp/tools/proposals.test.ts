@@ -42,9 +42,9 @@ type Listed = { kind: string; frame?: string; page?: number; proposals?: { numbe
 describe('sandbox_inspect_pages on a composed page', () => {
   it('says what the layout moved, in the reflow log’s words', async () => {
     const { call } = harness(book());
-    const done = await call('sandbox_apply_proposal', { frame: 'dinero', proposal: 'raiseMax' });
+    const done = await call('sandbox_edit_layout', { action: 'apply_proposal', frame: 'dinero', proposal: 'raiseMax' });
     expect(done.fits).toBe(true);
-    const pages = await call('sandbox_inspect_pages', { position: 1 });
+    const pages = await call('sandbox_inspect', { target: 'pages', position: 1 });
     const page = pages.pages[0];
     expect(page.composed.template).toBe('tema-cajas');
     expect(page.composed.reflow[0]).toMatch(/^dinero grew [\d.]+ mm$/);
@@ -63,7 +63,7 @@ describe('sandbox_apply_proposal', () => {
     expect(shrink.words).toMatch(/^let its text shrink to /);
 
     const before = get().config;
-    const done = await call('sandbox_apply_proposal', { frame: 'dinero', proposal: shrink.number });
+    const done = await call('sandbox_edit_layout', { action: 'apply_proposal', frame: 'dinero', proposal: shrink.number });
     expect(done).toMatchObject({ ok: true, changed: true, fits: true, fix: { kind: 'allowShrink' }, chapter: 1 });
     expect(done.settings[0]).toMatchObject({ pointer: '/pageTemplates/0/frames/2/fit/minScale', setting: 'tema-cajas › dinero › fit.minScale' });
     expect(get().config).not.toEqual(before);
@@ -77,7 +77,7 @@ describe('sandbox_apply_proposal', () => {
 
   it('by kind; shortenText only selects the text and says how much to cut', async () => {
     const { call, get } = harness(book());
-    const done = await call('sandbox_apply_proposal', { frame: 'dinero', proposal: 'shortenText' });
+    const done = await call('sandbox_edit_layout', { action: 'apply_proposal', frame: 'dinero', proposal: 'shortenText' });
     expect(done).toMatchObject({ ok: true, changed: false, fix: { kind: 'shortenText' } });
     expect(done.cutCharacters).toBeGreaterThan(0);
     const text = get().chapters[0]!.markdown;
@@ -85,16 +85,16 @@ describe('sandbox_apply_proposal', () => {
     expect(get().pendingEditorFocus).toMatchObject({ chapterId: 'p8', anchor: done.selected.offset, head: done.selected.toOffset });
     expect(get().chapters[0]!.markdown).toBe(text);
 
-    const next = await call('sandbox_apply_proposal', { frame: 'dinero', proposal: 'continueNextPage' });
+    const next = await call('sandbox_edit_layout', { action: 'apply_proposal', frame: 'dinero', proposal: 'continueNextPage' });
     expect(next).toMatchObject({ ok: true, changed: true, fits: true });
     expect(next.settings[0].value).toBe('"next-page"');
   });
 
   it('refuses a frame with nothing to fix, a fix it does not have, and says which frames have fixes', async () => {
     const { call } = harness(book());
-    expect((await call('sandbox_apply_proposal', { frame: 'gasto', proposal: 1 })).error).toMatch(/"gasto" has no such check in chapter 1\. The frames with fixes: dinero \(frameOverflow, page 1\)/);
-    expect((await call('sandbox_apply_proposal', { frame: 'dinero', proposal: 'lowerMin' })).error).toMatch(/No such fix for "dinero"\. Its fixes: 1\. /);
-    expect((await call('sandbox_apply_proposal', { frame: 'dinero', proposal: 99 })).error).toMatch(/No such fix/);
+    expect((await call('sandbox_edit_layout', { action: 'apply_proposal', frame: 'gasto', proposal: 1 })).error).toMatch(/"gasto" has no such check in chapter 1\. The frames with fixes: dinero \(frameOverflow, page 1\)/);
+    expect((await call('sandbox_edit_layout', { action: 'apply_proposal', frame: 'dinero', proposal: 'lowerMin' })).error).toMatch(/No such fix for "dinero"\. Its fixes: 1\. /);
+    expect((await call('sandbox_edit_layout', { action: 'apply_proposal', frame: 'dinero', proposal: 99 })).error).toMatch(/No such fix/);
   });
 });
 
@@ -129,7 +129,7 @@ describe('sandbox_apply_proposal on a held pill (#1090)', () => {
     const overflow = (found.warnings as Listed[]).find((w) => w.kind === 'frameOverflow')!;
     const shrink = overflow.proposals!.find((p) => p.kind === 'allowShrink')!;
     expect(shrink.words).toBe('let its text shrink to 75 %, where its long word is whole (fit.minScale: 0.75)');
-    const done = await call('sandbox_apply_proposal', { frame: 'pill', proposal: 'allowShrink' });
+    const done = await call('sandbox_edit_layout', { action: 'apply_proposal', frame: 'pill', proposal: 'allowShrink' });
     expect(done).toMatchObject({ ok: true, changed: true, fits: true, fix: { kind: 'allowShrink' } });
     expect(get().config.pageTemplates![0]!.frames![0]!.fit?.minScale).toBe(0.75);
     const again = await call('sandbox_get_warnings');

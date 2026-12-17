@@ -92,33 +92,23 @@ python3 scripts/port_audit.py source.pdf /tmp/port.pdf --source-pages 23-40 --po
 Inspect every page type (**every** composed ≥80 dpi): opener, heads/folios, margins/cols/grid, body/ink bold-italic, boxes, floats/tables, breaks (±1 p/ch); CJK/JP (kinsoku, punct, no 1-char runt, right-bound p.1=left, vert/furigana/bōten); comics (`comic_panels.py contact` + `check preset.json` + all editions @150 dpi).
 - **Print/Archival**: `postext check my-book --preflight --json`; `inspectPrintPdf(bytes)` (`postext-pdf`) / `sandbox_run_viewer` `check`; `pdffonts out.pdf` (embedded; CFF=`CID Type 0C`; TrueType CJK), `pdfimages -list`, PyMuPDF `get_xobjects()`, 600 dpi crops. Archival: `postext pdf book --pdfa 2u --pdfua 1 --validate --json` (or `--pdfa 4 --pdfua 2 --formula-mathml associated --validate`; `verapdf`).
 
-## 5. Sandbox WebMCP Catalog (79 Tools)
+## 5. Sandbox WebMCP Catalog (27 Sandbox + 8 Site Tools)
 
-`https://postext.dev/en/sandbox` exposes **79 `sandbox_*` tools** on `document.modelContext` & `window.postextWebMcp`:
+`https://postext.dev/en/sandbox` exposes **27 consolidated `sandbox_*` tools** (+ **8 `site_*` tools** on every page) via `document.modelContext` & `window.postextWebMcp`:
 ```js
 await page.waitForFunction(async () => (await window.postextWebMcp?.executeTool('sandbox_get_state', {}))?.ready);
 const run = (n, a) => page.evaluate(([n, a]) => window.postextWebMcp.executeTool(n, a), [n, a]);
-await run('sandbox_import_book', { file: { base64: b64, fileName: 'my-book.postext' }, language: 'es' });
-await run('sandbox_get_warnings', { scope: 'book' }); await run('sandbox_get_composed_checks', {});
+await run('sandbox_import', { format: 'postext', file: { base64: b64, fileName: 'my-book.postext' }, language: 'es' });
+await run('sandbox_get_warnings', { scope: 'book' }); await run('sandbox_get_warnings', { scope: 'editions' });
 await run('sandbox_render_page', { chapter: 3, page: 41, count: 2, width: 1200, format: 'jpeg' });
 await run('sandbox_export', { format: 'pdf', scope: 'book', deliver: 'data' });
 ```
-- **`sandbox_export` (12)**: `pdf,epub,html,jats,bits,brf,pef,postext,docx,idml,markdown,config` (`deliver:"data"`→base64; `book:{kind:"project",id}`). **`sandbox_run_viewer` (6)**: `regenerate`, `print/check` (`pdf`), `download` (`pdf/epub/scorm`), `play_video/stop_video` (`folio/html`).
-- **Multilingual / Non-undoable**: `sandbox_get_config/set_config` `scope:"all"` (`keptBy`)/`"edition"` (`ownFields`); sync to `build_preset.py`. Non-undoable: `sandbox_remove_chapter,sandbox_delete_resource,sandbox_delete_book,sandbox_reset_to_original,sandbox_import_word,sandbox_answer`.
-**All 79 tools**:
-- *Lib(7)*: `sandbox_list_books,sandbox_open_book,sandbox_save_book,sandbox_delete_book,sandbox_import_book,sandbox_export,sandbox_answer`
-- *View(3)*: `sandbox_set_view,sandbox_go_to_page,sandbox_run_viewer`
-- *Text(10)*: `sandbox_get_state,sandbox_read_text,sandbox_write_text,sandbox_edit_text,sandbox_undo_text,sandbox_select_text,sandbox_manage_chapters,sandbox_remove_chapter,sandbox_search_text,sandbox_replace_text`
-- *Check(6)*: `sandbox_get_warnings,sandbox_apply_proposal,sandbox_get_composed_checks,sandbox_render_page,sandbox_inspect_pages,sandbox_inspect_point`
-- *Config(10)*: `sandbox_get_config,sandbox_set_config,sandbox_find_setting,sandbox_reset_to_original,sandbox_undo,sandbox_rename_design_item,sandbox_remove_design_item,sandbox_language_defaults,sandbox_print_profile,sandbox_save_layout_as_template`
-- *Design(10)*: `sandbox_list_designs,sandbox_save_design,sandbox_try_design,sandbox_end_design_trial,sandbox_apply_design,sandbox_import_design,sandbox_export_design,sandbox_delete_design,sandbox_chapter_styles,sandbox_set_chapter_style`
-- *Module(9)*: `sandbox_modules,sandbox_create_module,sandbox_rename_module,sandbox_insert_module,sandbox_frames_to_grid,sandbox_extract_module,sandbox_frame_styles,sandbox_merge_styles,sandbox_edit_labels`
-- *Asset(5)*: `sandbox_list_resources,sandbox_save_resource,sandbox_delete_resource,sandbox_list_fonts,sandbox_save_font`
-- *Diagram(1)*: `sandbox_render_diagram` (Mermaid/DOT/D2/PlantUML; `nudge`, PNG, checks)
-- *Gloss(5)*: `sandbox_glossary,sandbox_save_glossary_entry,sandbox_delete_glossary_entry,sandbox_glossary_insert,sandbox_import_glossary`
-- *Cover(6)*: `sandbox_cover_get,sandbox_cover_write_text,sandbox_cover_export,sandbox_cover_sheet_design,sandbox_cover_set_collection,sandbox_cover_text_box`
-- *Exch(5)*: `sandbox_import_word,sandbox_word_templates,sandbox_apply_word_edits,sandbox_import_idml,sandbox_import_chapters`
-- *Comic(2)*: `sandbox_inspect_comic,sandbox_edit_comic`
+- **`sandbox_export` (15)**: `pdf,epub,html` (`htmlVersions`), `scorm,jats,bits,brf,pef,postext,docx` (`formatted|semantic|facsimile`, `embedFonts`), `idml` (`lines|spreads|images|fonts|text`), `cover` (`pdf|jpeg|png|webp|proof`), `ci,markdown,config` (`deliver:"data"`→base64; `book:{kind,id,language}`). **`sandbox_run_viewer` (6)**: `regenerate,print,check,download` (`pdf|epub|scorm|jats`), `play_video,stop_video`.
+- **Multilingual / Safety tiers**: `sandbox_get_config/set_config` `scope:"all"|"edition"` + `layerOp` (`useGeneral|promote|useGeneralIn`); sync to `build_preset.py`.
+- **Read-only (`readOnlyHint`, 9)**: `sandbox_get_state`, `sandbox_render_page`, `sandbox_render_diagram` (`png|svg`), `sandbox_inspect` (`pages|point|comic|formula`), `sandbox_read_text` (`read|search|article`), `sandbox_get_config` (`get|find|chapter_styles|language_defaults`), `sandbox_get_warnings` (`chapter|book|editions`), `sandbox_list_assets` (`resources|fonts|frame_styles|modules|glossary|cover`), `sandbox_list_books` (`books|designs|word_templates|preview_import`).
+- **Reversible mutating (16)**: `sandbox_edit_text` (`edit|write|replace|select|set_article|normalize_gfm|move_text_to_markdown`), `sandbox_manage_chapters`, `sandbox_set_config`, `sandbox_manage_design` (`save|try|end_trial|apply|import|export|*_chapter_style|rename_item|remove_item|language_defaults|print_profile|save_layout_as_template`), `sandbox_edit_layout` (`merge_styles|*_module|frames_to_grid|edit_labels|apply_proposal`), `sandbox_undo` (`redo,textOnly`), `sandbox_set_view` (`viewer|panel|guides|finishes|configScope|goTo`), `sandbox_run_viewer`, `sandbox_save_resource` (`image|svg|table|video|score|diagram`), `sandbox_save_font` (`add|update_face|rename_family|set_metadata`), `sandbox_edit_glossary` (`save|delete|insert|import`), `sandbox_edit_cover` (`write_text|sheet_design|set_collection|text_box|*_profiles`), `sandbox_edit_comic`, `sandbox_manage_books`, `sandbox_export`, `sandbox_import` (`postext|idml|word_edits`).
+- **Consequential (`consequentialHint`, 2)**: `sandbox_delete` (`chapter|resource|book|design|font|word_template`), `sandbox_replace_book` (`reset_to_original|import_word|import_chapters|replace_copy`).
+- **Site (8)**: `site_get_context,site_search,site_read_page,site_open_page,site_list_recipes,site_open_recipe_in_sandbox,site_lookup_term,site_set_preferences`.
 
 No browser? State so; deliver `.postext` + page images.
 

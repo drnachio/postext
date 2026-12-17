@@ -113,7 +113,7 @@ export function hasTableContent(input: TableInput): boolean {
   return input.rows !== undefined || input.tsv !== undefined || input.cells !== undefined;
 }
 
-const HEX_RE = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
+const HEX_RE = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
 const COLOR_MODELS: readonly string[] = ['hex', 'rgb', 'cmyk', 'hsl', 'spot'];
 
 function fillOf(value: string | Partial<ColorValue>, at: string, palette: readonly ColorPaletteEntry[]): ColorValue {

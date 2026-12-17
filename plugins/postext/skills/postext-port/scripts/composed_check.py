@@ -158,7 +158,7 @@ FEATURES: list[tuple[tuple[int, int, int], str, str, str]] = [
     ((1, 38, 0), "labelsOnPictures", "moveTextToMarkdown({ labelsOnPictures }) turns words on a picture "
      "into labels", "those words stay frames"),
     ((1, 38, 0), "sandboxFixes", "Sandbox Canvas > Reflow, anchors placed by a click, "
-     "sandbox_apply_proposal", "apply the proposals' values to the configuration by hand"),
+     "sandbox_edit_layout(apply_proposal)", "apply the proposals' values to the configuration by hand"),
     ((1, 39, 0), "labelChecks", "labelOverlap / labelOverflow per edition; writingMode 'vertical-rl' on an "
      "anchor or a label style (vertical map names)",
      "look at every edition's map pages for names that collide or overflow; set a CJK map's names "
@@ -207,11 +207,11 @@ FEATURES: list[tuple[tuple[int, int, int], str, str, str]] = [
     ((1, 40, 0), "migrationLayer", "moveTextToMarkdown with labelsOnPictures puts the picture's frame under "
      "decoration the design painted over it (layer -1)",
      "read the overPicture difference and move the decoration by hand"),
-    ((1, 40, 0), "editionChecks", "sandbox_get_composed_checks (WebMCP): the composed checks of every "
+    ((1, 40, 0), "editionChecks", "sandbox_get_warnings(scope=editions) (WebMCP): the composed checks of every "
      "edition by language, chapter, page and frame; useTemplate proposals tried exactly",
      "check each edition by switching to it; read `fits` of every useTemplate proposal"),
     ((1, 40, 0), "wordTrackingSandbox", "the Sandbox's Word import takes the character spacing of the "
-     "Word styles (sandbox_import_word characterSpacing)", "run postext import-docx or set the tracking by hand"),
+     "Word styles (sandbox_replace_book import_word characterSpacing)", "run postext import-docx or set the tracking by hand"),
     ((1, 41, 0), "jumpsAcrossChapters", "continueIn 'page:<id>' reaches a page fence of a later chapter file "
      "(one chapter file per article)", "keep an article and its jump page in one chapter file"),
     ((1, 42, 0), "boxTracking", "calloutStyles[].body.letterSpacing tracks the paragraphs and list items of a box",
@@ -267,7 +267,7 @@ FEATURES: list[tuple[tuple[int, int, int], str, str, str]] = [
      "part but the first", "one contents frame per part, chained by next"),
     ((1, 43, 0), "headingClaimsColumn", "headingClaimsColumn: an in-column heading whose design reserves the "
      "whole column", "look at multi-column pages for text that starts in the next column"),
-    ((1, 43, 0), "sandboxEditions", "Sandbox: Add a language... (sandbox_save_book add_language), rename one "
+    ((1, 43, 0), "sandboxEditions", "Sandbox: Add a language... (sandbox_manage_books add_language), rename one "
      "language only, group order of the template editor", "copy the chapters of an edition and set "
      "config.locale by hand"),
     ((1, 46, 0), "columnHeadings", "a frame set in columns (or a :::columns group) never ends a column on a "

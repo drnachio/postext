@@ -82,4 +82,4 @@ python3 scripts/preset_kit.py pack my-book --manifest-only && postext check my-b
 | Comics, manga & strips (`:::page`, `:::strip`, split grammar, `::panel`, script lines, `comics` config, `comic_panels.py`) | [references/comics.md](references/comics.md) |
 | Music notation (`abc`, `musicxml`, `mei`, `humdrum`/`kern`, `score` resources, `scoreStyle`) | [references/music.md](references/music.md) |
 | Diagrams as code (`mermaid` 13 types, `dot`/`graphviz`, `d2`, `plantuml`/`puml`, `diagrams`/`diagramThemes`, `postext diagram`) | [references/diagrams.md](references/diagrams.md) |
-| Verification, watch mode, `compare_pages.py`, `port_audit.py`, full warning/preflight → fix table, 79 Sandbox WebMCP tools, CI, JATS/BITS, `render.mjs` | [references/verification.md](references/verification.md) |
+| Verification, watch mode, `compare_pages.py`, `port_audit.py`, full warning/preflight → fix table, 27 Sandbox + 8 Site WebMCP tools, CI, JATS/BITS, `render.mjs` | [references/verification.md](references/verification.md) |

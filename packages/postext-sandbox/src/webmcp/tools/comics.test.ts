@@ -1,8 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Resource } from 'postext';
 import { resetViewerEdits, undoViewerEdit } from '../../editor/viewerEdits.js';
-import { runTool } from '../modelContext.js';
-import { comicTools } from './comics.js';
 import { chapter, harness } from './testHarness.js';
 
 // A comic page of two tiers after a paragraph: the first panel shows a
@@ -60,12 +58,10 @@ type Answer = Record<string, any>; // eslint-disable-line @typescript-eslint/no-
 function comics(first = PAGE, second = SPREAD) {
   const chapters = [chapter('a', 'Storm', first), chapter('b', 'Second', second)];
   const h = harness({ chapters, markdown: first, activeChapterId: 'a', resources: [room] });
-  const tools = new Map(comicTools(h.host).map((t) => [t.name, t]));
-  const call = (name: string, args: Record<string, unknown> = {}) => runTool(tools.get(name)!, args) as Promise<Answer>;
-  const edit = (args: Record<string, unknown>) => call('sandbox_edit_comic', { comic: 1, wait: false, ...args });
-  const inspect = async (args: Record<string, unknown> = { comic: 1 }): Promise<Answer> => (await call('sandbox_inspect_comic', args)).comics[0];
+  const edit = (args: Record<string, unknown>) => h.call('sandbox_edit_comic', { comic: 1, wait: false, ...args });
+  const inspect = async (args: Record<string, unknown> = { comic: 1 }): Promise<Answer> => (await h.call('sandbox_inspect', { target: 'comic', ...args })).comics[0];
   const line = (n: number, chapterIndex = 0) => h.get().chapters[chapterIndex]!.markdown.split('\n')[n - 1];
-  return { ...h, tools, call, edit, inspect, line };
+  return { ...h, edit, inspect, line };
 }
 
 describe('the comic tools', () => {
@@ -73,23 +69,23 @@ describe('the comic tools', () => {
 
   it('are a read and an edit', () => {
     const { tools } = comics();
-    expect([...tools.keys()]).toEqual(['sandbox_inspect_comic', 'sandbox_edit_comic']);
-    for (const tool of tools.values()) {
-      expect(tool.title).toMatch(/^Sandbox: /);
+    const readTool = tools.get('sandbox_inspect')!;
+    const editTool = tools.get('sandbox_edit_comic')!;
+    for (const tool of [readTool, editTool]) {
       expect(tool.description.length).toBeGreaterThan(60);
       expect(tool.inputSchema).toMatchObject({ type: 'object', additionalProperties: false });
     }
-    expect(tools.get('sandbox_inspect_comic')!.annotations).toEqual({ readOnlyHint: true, untrustedContentHint: true });
-    expect(tools.get('sandbox_edit_comic')!.annotations?.readOnlyHint).toBeUndefined();
+    expect(readTool.annotations).toEqual({ readOnlyHint: true, untrustedContentHint: true });
+    expect(editTool.annotations?.readOnlyHint).toBeUndefined();
   });
 
   it('list the comics of a chapter and say where everything on a page lies', async () => {
     const { call } = comics();
-    const outline = await call('sandbox_inspect_comic');
+    const outline = await call('sandbox_inspect', { target: 'comic' });
     expect(outline).toMatchObject({ ok: true, chapter: 1, title: 'Storm' });
     expect(outline.comics).toEqual([{ comic: 1, kind: 'page', line: 9, split: '40 / *', pages: [{ position: 2, page: '2' }], panels: 2, splitters: 1, balloons: 4 }]);
 
-    const page = await call('sandbox_inspect_comic', { position: 2 });
+    const page = await call('sandbox_inspect', { target: 'comic', position: 2 });
     expect(page).toMatchObject({ position: 2, page: '2' });
     const comic = page.comics[0];
     expect(comic).toMatchObject({ comic: 1, direction: 'ltr', pages: [{ position: 2, frame: { x: 0.125, width: 0.75 } }] });
@@ -118,10 +114,10 @@ describe('the comic tools', () => {
     expect(box.y).toBeGreaterThanOrEqual(second.box.y);
     expect(box.y + box.height).toBeLessThanOrEqual(second.box.y + second.box.height);
 
-    expect(await call('sandbox_inspect_comic', { position: 1 })).toMatchObject({ comics: [], note: expect.stringMatching(/positions 2\./) });
-    expect((await call('sandbox_inspect_comic', { comic: 4 })).error).toBe('Chapter 1 has 1 comic(s); comic 4 is not one of them.');
+    expect(await call('sandbox_inspect', { target: 'comic', position: 1 })).toMatchObject({ comics: [], note: expect.stringMatching(/positions 2\./) });
+    expect((await call('sandbox_inspect', { target: 'comic', comic: 4 })).error).toBe('Chapter 1 has 1 comic(s); comic 4 is not one of them.');
     const none = harness();
-    const bare = await runTool(comicTools(none.host)[0]!, {}) as Answer;
+    const bare = await none.call('sandbox_inspect', { target: 'comic' });
     expect(bare).toMatchObject({ ok: true, comics: [], note: expect.stringMatching(/no :::page or :::strip block/) });
   });
 
@@ -313,13 +309,13 @@ describe('the comic tools', () => {
 
   it('work on the chapter named: a strip in the text, a spread over two pages', async () => {
     const { call, edit, inspect, line, get } = comics();
-    const outline = await call('sandbox_inspect_comic', { chapter: 'Second' });
+    const outline = await call('sandbox_inspect', { target: 'comic', chapter: 'Second' });
     expect(outline.comics).toMatchObject([
       { comic: 1, kind: 'page', line: 3, pages: [{ position: 2, side: 'left' }, { position: 3, side: 'right' }], panels: 3, splitters: 2, balloons: 3 },
       { comic: 2, kind: 'strip', line: 12, pages: [{ position: 4 }], panels: 2, splitters: 1, balloons: 2 },
     ]);
     // Each half of the spread lists the whole comic.
-    expect((await call('sandbox_inspect_comic', { chapter: 2, position: 3 })).comics.map((c: Answer) => c.comic)).toEqual([1]);
+    expect((await call('sandbox_inspect', { target: 'comic', chapter: 2, position: 3 })).comics.map((c: Answer) => c.comic)).toEqual([1]);
     const spread = await inspect({ chapter: 2, comic: 1 });
     expect(spread.panels.map((p: Answer) => [p.panel, p.position])).toEqual([[1, 2], [2, 2], [3, 3]]);
     // The middle panel crosses the spine.

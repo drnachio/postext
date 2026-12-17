@@ -159,7 +159,7 @@ Si la superposició és intencionada (per exemple, una insígnia que sobresurt o
 - **Revisar, fusionar i desfer.** **Revisar** detalla quins estils desapareixen, en què difereixen i quins marcs o capítols es reescriuen. **Fusionar a** (o **Fusionar totes les propostes**) actualitza els `style` de cada marc (variants incloses) i els `type` dels blocs de cada capítol, elimina els estils sobrants i situa l'estil conservat al lloc del primer del grup (perquè els blocs sense `type` mantinguin l'aspecte). La fusió es desa a l'historial (un pas per capítol i un per als estils i plantilles): **Desfer** la reverteix sencera si no hi ha canvis posteriors, mentre que Cmd/Ctrl+Z la desfà pas a pas començant pels estils perquè cap estat intermedi no quedi trencat.
 - **Reanomenament sincronitzat.** Canviar el nom d'un estil a *Estils de requadre* l'actualitza automàticament a tots els blocs i marcs de plantilla.
 
-La fusió només modifica els capítols de l'edició oberta; les altres llengües desades com a esborranys o projectes separats conserven els seus estils. Els agents d'IA disposen de la mateixa biblioteca a través de `sandbox_frame_styles` i `sandbox_merge_styles` (vegeu [WebMCP](/ca/docs/webmcp)).
+La fusió només modifica els capítols de l'edició oberta; les altres llengües desades com a esborranys o projectes separats conserven els seus estils. Els agents d'IA disposen de la mateixa biblioteca a través de `sandbox_list_assets` (`kind: "frame_styles"`) i `sandbox_edit_layout` (`action: "merge_styles"`) (vegeu [WebMCP](/ca/docs/webmcp)).
 
 
 ## Pàgines compostes en totes les edicions
@@ -180,7 +180,7 @@ Pots agrupar la llista per **Pàgina** (reunint la mateixa pàgina composta a tr
 
 Un clic en qualsevol entrada t'hi porta directament: canvia a la llengua corresponent si cal, obre el capítol i la pàgina, selecciona el marc al canvas (mostrant la ruta al peu) i posa el cursor a l'inici de la ranura al tauler **Text**. Els avisos de plantilla obren la primera pàgina que l'utilitza amb el marc seleccionat, i els avisos de contingut a la configuració obren el tauler **Disseny**.
 
-Els projectes locals importats d'un paquet multilingüe conserven totes les llengües i es revisen exactament igual que els llibres d'exemple. El comptador de la barra d'activitats només suma els avisos del capítol i l'edició visibles. En llibres grans —quan `capítols × edicions` supera 48—, el Sandbox revisa inicialment només el capítol en pantalla i mostra el botó **Revisar totes les edicions** per llançar la resta en segon pla (des de postext 1.40). Els agents d'IA poden consultar aquests resultats directament amb `sandbox_get_composed_checks` ([WebMCP](/ca/docs/webmcp)).
+Els projectes locals importats d'un paquet multilingüe conserven totes les llengües i es revisen exactament igual que els llibres d'exemple. El comptador de la barra d'activitats només suma els avisos del capítol i l'edició visibles. En llibres grans —quan `capítols × edicions` supera 48—, el Sandbox revisa inicialment només el capítol en pantalla i mostra el botó **Revisar totes les edicions** per llançar la resta en segon pla (des de postext 1.40). Els agents d'IA poden consultar aquests resultats directament amb `sandbox_get_warnings` (`scope: "editions"`, [WebMCP](/ca/docs/webmcp)).
 
 
 ## Passar el text al Markdown
@@ -220,7 +220,7 @@ Sota l'avís *El text no cap al seu marc*, les solucions calculades per l'escala
 
 Tota solució que alteri el disseny o l'estructura et demana confirmació prèvia mostrant exactament el paràmetre i el valor (*tema-fija › dinero › maxHeight = 66 mm*) o la plantilla nova, recordant-te que els canvis de plantilla afecten totes les pàgines que l'usen. En confirmar amb **Canviar-ho**, l'ajust entra a l'historial de desfer (reversible amb Cmd/Ctrl+Z o el botó **Desfer**), la pàgina es remaqueta i l'avís desapareix (o revela qualsevol nou desajust derivat del canvi).
 
-Aquests mateixos botons estan disponibles al tauler **Què s'ha mogut i per què** del canvas. Si l'avís correspon a una altra edició, el botó et proposa obrir aquella llengua per aplicar-hi la correcció. Si el llibre s'ha modificat des que es va calcular la proposta (per exemple, si has editat la plantilla o canviat la plantilla del bloc), el botó t'avisa i no aplica cap canvi obsolet. Els agents d'IA poden executar aquestes mateixes solucions amb `sandbox_apply_proposal` ([WebMCP](/ca/docs/webmcp)).
+Aquests mateixos botons estan disponibles al tauler **Què s'ha mogut i per què** del canvas. Si l'avís correspon a una altra edició, el botó et proposa obrir aquella llengua per aplicar-hi la correcció. Si el llibre s'ha modificat des que es va calcular la proposta (per exemple, si has editat la plantilla o canviat la plantilla del bloc), el botó t'avisa i no aplica cap canvi obsolet. Els agents d'IA poden executar aquestes mateixes solucions amb `sandbox_edit_layout` (`action: "apply_proposal"`, [WebMCP](/ca/docs/webmcp)).
 
 
 ## Al visor HTML

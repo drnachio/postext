@@ -36,6 +36,8 @@ export interface PageImageOptions {
   trimmed?: boolean;
   /** The soft proof and guides of the print preview. */
   printPreview?: PrintPreview;
+  /** Special-ink finish preview mode: flat (default), sheen, or map. */
+  finishes?: 'flat' | 'sheen' | 'map';
 }
 
 export interface PageImage {
@@ -113,6 +115,7 @@ export function pageImage(page: VDTPage, doc: VDTDocument, options: PageImageOpt
     renderPageToCanvas(page, doc, big, {
       ...base,
       ...(options.printPreview ? { printPreview: options.printPreview } : {}),
+      ...(options.finishes && options.finishes !== 'flat' ? { finishes: options.finishes } : {}),
       ...(beneath ? { beneath: beneath.source } : {}),
       onWarning: (w) => { if (w.kind === 'missingImage') missingImages++; },
     });

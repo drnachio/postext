@@ -36,4 +36,4 @@ Cascade: theme (`book classic ink blueprint sketch mermaid-default|neutral|dark|
 
 - **Warnings (`kind:'diagram'`, `problem`, `format`):** `syntaxError typeUnsupported styleIgnored unknownClass unknownTheme chartDataMissing scaled` (`TD`/`size=page`/split), `hairline textTooSmall staleHint`. Target: 0.
 - **CLI (`postext diagram`, exit 3):** `postext diagram book/ --all -o out/ --svg-fonts embed --pad 2mm --background paper --check-only --json --fail-on syntaxError,scaled,hairline,textTooSmall,staleHint` (`-f svg|pdf|png|webp|jpeg --id --index --lang --width --fit --theme --nudge --dpi --quality --pattern --strict --watch --design`).
-- **WebMCP (`sandbox_render_diagram`):** By `id` (+`chapter`) or `source`+`format` -> `scale printedMm minStrokePt minTextPt nodes em warnings`.
+- **WebMCP (`sandbox_render_diagram`):** By `id` (+`chapter`) or `source`+`format` (`nudge`, `output:"png"|"svg"`) -> `scale printedMm minStrokePt minTextPt nodes em warnings` + PNG or raw SVG.

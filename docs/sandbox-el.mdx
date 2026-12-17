@@ -121,7 +121,7 @@ export const metadata = {
 - **Cmd/Ctrl+Z** αμέσως μετά από αντικατάσταση: αναίρεσή της· **Shift+Cmd/Ctrl+Z**: επανάληψή της.
 - **Esc**: κλείσιμο της γραμμής και επιστροφή της εστίασης στον επεξεργαστή.
 
-Όσο μια μέθοδος εισαγωγής (IME) συνθέτει χαρακτήρες (κινεζικά, ιαπωνικά, κορεατικά), τα **Enter** και **Esc** παραμένουν δεσμευμένα σε αυτήν. Οι πράκτορες εκτελούν την ίδια αναζήτηση και αντικατάσταση μέσω των `sandbox_search_text` και `sandbox_replace_text`.
+Όσο μια μέθοδος εισαγωγής (IME) συνθέτει χαρακτήρες (κινεζικά, ιαπωνικά, κορεατικά), τα **Enter** και **Esc** παραμένουν δεσμευμένα σε αυτήν. Οι πράκτορες εκτελούν την ίδια αναζήτηση και αντικατάσταση μέσω των `sandbox_read_text` (`action: "search"`) και `sandbox_edit_text` (`action: "replace"`).
 
 #### Πάνελ Βιβλία
 
@@ -313,7 +313,7 @@ export const metadata = {
 - Η **Διαγραφή** βγάζει το λήμμα από το μπλοκ του· οι χρήσεις του μένουν στο κείμενο και αναφέρονται.
 - Η **Εισαγωγή** διαβάζει αρχείο CSV του οποίου η πρώτη γραμμή ονομάζει τις στήλες (`id`, `kind`, `term`, `plural`, `short`, `long`, `description`… ή *definition*, *abbreviation*, *expansion*) ή αρχείο LaTeX του `glossaries` (`\newglossaryentry`, `\longnewglossaryentry`, `\newacronym`, `\newabbreviation`, με το LaTeX να γίνεται Markdown εντός γραμμής). Πριν αλλάξει οτιδήποτε, μια προεπισκόπηση δείχνει τι γίνεται κάθε λήμμα: προστίθεται, μένει εκτός ή, αν επιλέξετε **Αντικατάσταση**, παίρνει τη θέση του λήμματος του βιβλίου με το ίδιο id.
 
-Κάθε αλλαγή είναι ένα βήμα του ιστορικού αναίρεσης. Οι πράκτορες κάνουν το ίδιο με `sandbox_glossary`, `sandbox_save_glossary_entry`, `sandbox_delete_glossary_entry`, `sandbox_glossary_insert`, `sandbox_import_glossary` ([WebMCP](/el/docs/webmcp)). Από το postext 1.132.
+Κάθε αλλαγή είναι ένα βήμα του ιστορικού αναίρεσης. Οι πράκτορες κάνουν το ίδιο με `sandbox_list_assets` (`kind: "glossary"`) και `sandbox_edit_glossary` ([WebMCP](/el/docs/webmcp)). Από το postext 1.132.
 
 #### Πάνελ Γραμματοσειρές
 

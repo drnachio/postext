@@ -34,7 +34,7 @@ describe('the Word round trip as tools (#1397)', () => {
     expect(out).toMatchObject({ ok: true, format: 'docx', variant: 'formatted', scope: 'book', file: 'Guide.docx' });
     // Flowing text in the book's design: nothing sits in a text box.
     expect(strFromU8(unzipSync(fromBase64(out.base64))['word/document.xml']!)).not.toContain('<w:txbxContent>');
-    const dry = await call('sandbox_apply_word_edits', { file: { base64: out.base64, fileName: 'Guide.docx' }, dryRun: true });
+    const dry = await call('sandbox_import', { format: 'word_edits', file: { base64: out.base64, fileName: 'Guide.docx' }, dryRun: true });
     expect(dry).toMatchObject({ ok: true, dryRun: true, counts: { applied: 0, conflict: 0, rejected: 0 }, edits: [] });
   });
 
@@ -45,9 +45,9 @@ describe('the Word round trip as tools (#1397)', () => {
     expect(out.base64.length).toBeGreaterThan(1000);
     const chapter = await call('sandbox_export', { format: 'docx', variant: 'semantic', scope: 'chapter', deliver: 'data' });
     expect(chapter.file).toBe('Guide - Opening.docx');
-    const dry = await call('sandbox_apply_word_edits', { file: { base64: out.base64, fileName: 'Guide.docx' }, dryRun: true });
+    const dry = await call('sandbox_import', { format: 'word_edits', file: { base64: out.base64, fileName: 'Guide.docx' }, dryRun: true });
     expect(dry).toMatchObject({ ok: true, dryRun: true, variant: 'semantic', counts: { applied: 0, conflict: 0, rejected: 0 }, edits: [] });
-    const real = await call('sandbox_apply_word_edits', { file: { base64: out.base64, fileName: 'Guide.docx' }, wait: false });
+    const real = await call('sandbox_import', { format: 'word_edits', file: { base64: out.base64, fileName: 'Guide.docx' }, wait: false });
     expect(real).toMatchObject({ applied: false, changed: false });
   });
 
@@ -57,12 +57,12 @@ describe('the Word round trip as tools (#1397)', () => {
     const out = await call('sandbox_export', { format: 'docx', deliver: 'data' });
     const file = edited(out.base64, [['The last words of the opening.', 'The final words of the opening.'], ['>Second<', '>Latter<']]);
 
-    const dry = await call('sandbox_apply_word_edits', { file, dryRun: true });
+    const dry = await call('sandbox_import', { format: 'word_edits', file, dryRun: true });
     expect(dry.counts.applied).toBe(2);
     expect(dry.wouldChange.chapters).toEqual([1, 2]);
     expect(get().chapters.map((c) => c.markdown)).toEqual(before);
 
-    const done = await call('sandbox_apply_word_edits', { file, wait: false });
+    const done = await call('sandbox_import', { format: 'word_edits', file, wait: false });
     expect(done).toMatchObject({ ok: true, applied: true, changed: true, chapters: [1, 2], laidOut: false });
     expect(done.edits.map((e: { chapter: number; status: string }) => [e.chapter, e.status])).toEqual([[1, 'applied'], [2, 'applied']]);
     expect(get().markdown).toContain('The final words of the opening.');
@@ -85,10 +85,10 @@ describe('the Word round trip as tools (#1397)', () => {
     // would have been merged.
     await call('sandbox_edit_text', { edits: [{ find: 'The last words of the opening.', replace: 'The closing words of the opening.' }], wait: false });
     const file = edited(out.base64, [['The last words of the opening.', 'The final words of the opening.']]);
-    const dry = await call('sandbox_apply_word_edits', { file, dryRun: true });
+    const dry = await call('sandbox_import', { format: 'word_edits', file, dryRun: true });
     expect(dry.counts).toEqual({ applied: 0, conflict: 1, rejected: 0 });
     expect(dry.edits[0]).toMatchObject({ status: 'conflict', chapter: 1, reason: 'changed-since-export' });
-    expect((await call('sandbox_apply_word_edits', { file, wait: false })).changed).toBe(false);
+    expect((await call('sandbox_import', { format: 'word_edits', file, wait: false })).changed).toBe(false);
     expect(get().markdown).toContain('The closing words of the opening.');
   });
 
@@ -99,12 +99,12 @@ describe('the Word round trip as tools (#1397)', () => {
     for (const path of Object.keys(files)) if (path.startsWith('customXml/')) delete files[path];
     files['word/document.xml'] = strToU8(strFromU8(files['word/document.xml']!).replace('The last words of the opening.', 'The final words of the opening.'));
     const file = { base64: base64(zipSync(files)), fileName: 'Guide.docx' };
-    const dry = await call('sandbox_apply_word_edits', { file, dryRun: true });
+    const dry = await call('sandbox_import', { format: 'word_edits', file, dryRun: true });
     expect(dry.counts).toEqual({ applied: 1, conflict: 0, rejected: 0 });
     expect(dry.notes).toMatchObject([{ code: 'map-rebuilt' }]);
     // The import tool sends it here too.
-    expect((await call('sandbox_import_word', { file, dryRun: true })).error).toMatch(/sandbox_apply_word_edits/);
-    const done = await call('sandbox_apply_word_edits', { file, wait: false });
+    expect((await call('sandbox_list_books', { kind: 'preview_import', importFormat: 'word', file })).error).toMatch(/sandbox_import \(format="word_edits"\)/);
+    const done = await call('sandbox_import', { format: 'word_edits', file, wait: false });
     expect(done).toMatchObject({ ok: true, applied: true, changed: true });
     expect(get().markdown).toContain('The final words of the opening.');
   });
@@ -113,10 +113,25 @@ describe('the Word round trip as tools (#1397)', () => {
     const { call } = harness();
     const out = await call('sandbox_export', { format: 'docx', deliver: 'data' });
     const exported = { base64: out.base64, fileName: 'Guide.docx' };
-    expect((await call('sandbox_import_word', { file: exported, dryRun: true })).error).toMatch(/was exported from the Sandbox: sandbox_apply_word_edits/);
+    expect((await call('sandbox_list_books', { kind: 'preview_import', importFormat: 'word', file: exported })).error).toMatch(/was exported from the Sandbox: sandbox_import \(format="word_edits"\)/);
     const old = new Uint8Array(readFileSync(new URL('../../../word/__fixtures__/old-harbour.docx', import.meta.url)));
-    expect((await call('sandbox_apply_word_edits', { file: { base64: base64(old), fileName: 'harbour.docx' } })).error).toMatch(/was not exported from the Sandbox/);
+    expect((await call('sandbox_import', { format: 'word_edits', file: { base64: base64(old), fileName: 'harbour.docx' } })).error).toMatch(/was not exported from the Sandbox/);
     const notZip = base64(new TextEncoder().encode('{\\rtf1 not a docx}'));
-    expect((await call('sandbox_apply_word_edits', { file: { base64: notZip, fileName: 'notes.rtf' } })).error).toMatch(/is not a \.docx file/);
+    expect((await call('sandbox_import', { format: 'word_edits', file: { base64: notZip, fileName: 'notes.rtf' } })).error).toMatch(/is not a \.docx file/);
+  });
+
+  it('exports the facsimile variant and supports embedFonts: false', async () => {
+    const { call } = harness();
+    const fac = await call('sandbox_export', { format: 'docx', variant: 'facsimile', embedFonts: false, deliver: 'data' });
+    expect(fac).toMatchObject({ ok: true, format: 'docx', variant: 'facsimile', scope: 'book', file: 'Guide.docx' });
+    expect(fac.pages).toBeGreaterThan(0);
+    const facFiles = unzipSync(fromBase64(fac.base64));
+    expect(strFromU8(facFiles['word/document.xml']!)).toContain('<w:txbxContent>');
+    expect(Object.keys(facFiles).some((f) => f.startsWith('word/fonts/'))).toBe(false);
+
+    const noFonts = await call('sandbox_export', { format: 'docx', variant: 'formatted', embedFonts: false, deliver: 'data' });
+    expect(noFonts).toMatchObject({ ok: true, format: 'docx', variant: 'formatted' });
+    expect(noFonts.notes).toBeUndefined();
+    expect((await call('sandbox_export', { format: 'pdf', embedFonts: false })).error).toMatch(/"embedFonts" goes with format "docx"/);
   });
 });

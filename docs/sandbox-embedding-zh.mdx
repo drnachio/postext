@@ -17,21 +17,9 @@ export const metadata = {
 
 ## 智能体：WebMCP
 
-运行在浏览器中的 AI 助手不必在界面上逐个点击按钮，也不需要解析 DOM，而是可以通过 [WebMCP](https://webmachinelearning.github.io/webmcp/)（`document.modelContext`）直接调用沙盒暴露的工具来操作你的书稿。这一切无需任何额外配置：只要沙盒呈现在屏幕上，工具集便会自动注册；与此同时，本站的其他页面也会各自注册通用工具（用于检索文档与排版食谱、以 Markdown 格式读取页面、在沙盒中打开食谱，以及切换界面语言或主题）。
+挂载期间，`<PostextSandbox>` 会自动在 [WebMCP](https://webmachinelearning.github.io/webmcp/)（`document.modelContext`）和 `window.postextWebMcp` 上注册 **27 个整合后的 `sandbox_*` 工具**，分为三个安全级别：9 个只读工具（`readOnlyHint`）、16 个可撤销的编辑与导出工具，以及 2 个不可逆工具（`consequentialHint`：`sandbox_delete` 和 `sandbox_replace_book`）。传入 `webmcp={false}` 即可关闭注册（详见[属性](#属性)）。
 
-这套工具遵循了排版设计师凭眼睛反复校调的工作节律——微调一处参数，查看成页效果，再继续润色：
-
-- **看**（观察状态与成页）—— `sandbox_get_state`、`sandbox_render_page`、`sandbox_inspect_pages`、`sandbox_inspect_point`、`sandbox_inspect_comic`、`sandbox_get_warnings`。既可以读取整本书的章节结构、页码范围和界面实时状态（当前选区、提示消息或待确认对话框），也能把任意一页（或局部裁切特写）按指定宽度渲染成 JPEG、PNG 或 WebP，并在需要时开启印刷预览；还能获取每一页的版面结构数据（区块与行信息、各栏填满度、松散行及行末断词情况）、查询页面任意坐标对应的元素（原稿行号、链接目标或表格单元格）、检查漫画分格与对白框，以及调取任意章节或全书的“检查”警告——无论当前屏幕上打开的是哪一章或哪个查看器。
-- **改**（调整参数与书稿）—— `sandbox_set_config`、`sandbox_get_config`、`sandbox_find_setting`、`sandbox_rename_design_item`、`sandbox_remove_design_item`、`sandbox_language_defaults`、`sandbox_print_profile`、`sandbox_save_layout_as_template`、`sandbox_edit_text`、`sandbox_write_text`、`sandbox_read_text`、`sandbox_search_text`、`sandbox_replace_text`、`sandbox_select_text`、`sandbox_undo_text`、`sandbox_manage_chapters`、`sandbox_save_resource`、`sandbox_save_font`、`sandbox_edit_comic`、`sandbox_import_word`、`sandbox_apply_word_edits`。按配置路径读写任何设置（如 `bodyText.fontSize`、`page.margins.top`、`headings.levels[level=2].fontSize`、`header.elements[id=titleOdd].italic`）；使用精确查找替换修改 Markdown 并支持撤销；管理章节、位图、SVG、视频、格式化表格、字体以及漫画分格和对白框；或者导入 Word 文档并映射样式。每次修改都会返回变更前后的值以及各章的最新页数；修改配置时还会附上引擎最终解析出的实际值及连带变化的其他设置，无法解析的非法值则会直接拒绝而不改动原书。在多语言图书中，可以通过 `scope` 指定该配置写入全语言共用的通用设置，还是仅作用于当前屏幕上的语言版本。
-- **显示**（切换视图与定位）—— `sandbox_set_view`、`sandbox_go_to_page`、`sandbox_run_viewer`。切换查看器标签页、侧栏面板、单章或全书视图、缩放比例、适应模式、对页跨页显示、阅读字号、印刷预览、版面参考线与 Folio 放大镜；支持按页码、原文片段、锚点或 EPUB 目录条目直接跳转页面，以及重新生成 PDF/EPUB、唤起打印或播放内嵌视频。
-- **保存**（项目管理与导出）—— `sandbox_list_books`、`sandbox_open_book`、`sandbox_save_book`、`sandbox_import_book`、`sandbox_import_chapters`、`sandbox_import_idml`、`sandbox_export`、`sandbox_word_templates`、`sandbox_answer`。列出示例书与本地项目（含封面）；导入 `.postext` 文件包或 InDesign（IDML）文档；将当前书籍（或后台未打开的项目）导出为 PDF、EPUB、HTML、`.postext`、Word、IDML、Markdown 或 JSON 配置；管理 Word 导入模板；以及响应沙盒弹出的确认询问。
-- **设计**（版面样式与试用）—— `sandbox_list_designs`、`sandbox_save_design`、`sandbox_try_design`、`sandbox_end_design_trial`、`sandbox_apply_design`、`sandbox_import_design`、`sandbox_export_design`、`sandbox_delete_design`。浏览“版面设计”面板中的样式图库，保存、临时试用（随后选择保留或放弃）、直接应用或设为章节样式，以及导入导出设计包。
-
-所有会修改图书的工具都会等待排版稳定后再返回，确保紧接着拍摄的页面截图一定是最新的版面——即便当前屏幕上显示的并不是预览标签页，目标页面也会在后台单独完成排版与绘制。涉及不可逆后果的操作（如删除章节、资源或项目，恢复初始预设，用导入的 Word 文档覆盖正文，或替换你自己的本地副本）均标记为高影响操作，浏览器可先征求你的确认。与你在界面上亲自操作一样，一切计算都留在本地浏览器中完成：沙盒本身无权访问的数据，智能体也同样触碰不到。
-
-由于 WebMCP 目前仍处于草案阶段，Chrome 通过源试用（origin trial）及 `chrome://flags/#enable-webmcp-testing` 实验开关提供支持。在尚未原生支持 WebMCP 的浏览器中，同一套工具挂载在 `window.postextWebMcp` 上（提供 `listTools()` 与 `executeTool(name, args)`），方便能够在页面内执行脚本的智能体直接调用。将沙盒嵌入你自己的应用时，传入 `webmcp={false}` 即可关闭工具注册（详见[属性](#属性)）。
-
-想查看详细的使用场景与每个工具的调用签名，请参阅 [WebMCP](/zh/docs/webmcp) 文档。
+完整的工具参考与用于注册自定义工具的 `registerWebMcpTools` API，请参阅 [WebMCP](/zh/docs/webmcp)。
 
 
 ## 在框架中嵌入托管的 Sandbox

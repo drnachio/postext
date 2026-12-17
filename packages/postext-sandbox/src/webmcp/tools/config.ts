@@ -1,21 +1,22 @@
 // The book's design: reading and writing its configuration.
 
-import { collectConfigWarnings, isBookPageKey, isBookWideKey, overridePaths, stripConfigDefaults } from 'postext';
+import { collectConfigWarnings, isBookPageKey, isBookWideKey, overridePaths, sameConfig, stripConfigDefaults } from 'postext';
 import type { PostextConfig } from 'postext';
 import { SETTINGS_GROUPS, SETTINGS_SECTIONS } from '../../sidebar/sections/registry.js';
 import { tokenize } from '../../sidebar/search/normalize.js';
 import { buildSectionSearchIndex, planSettingsSearch } from '../../sidebar/search/sectionIndex.js';
 import { configFromExport, type ConfigExport } from '../../storage/persistence.js';
-import { isColor, isDimension, resolveEffectiveConfig } from '../configEffective.js';
+import { isColor, isDimension, isGradientFill, resolveEffectiveConfig } from '../configEffective.js';
 import { canonicalSteps, formatPath, getAtPath, leafEntries, parsePath, patchPaths } from '../configPaths.js';
 import { planWrite, stableText } from '../configWrite.js';
-import { bookPagesSummary, dispatchAndWait, whenSettled, type SandboxToolHost } from '../host.js';
+import { bookPagesSummary, dispatchAndWait, whenSettled, writeDesignAndWait, type SandboxToolHost } from '../host.js';
 import { readBitmapResolutions } from './designItems.js';
 import { ToolError, type WebMcpTool } from '../modelContext.js';
-import { editionOverride, generalSettingsFrom, generalSettingsView, ownPathsAt, rebaseEdition, recordSharedConfig, type ConfigScope } from '../../editions/configLayers.js';
-import { getProject } from '../../storage/projects.js';
+import { editionOverride, generalSettingsFrom, generalSettingsView, ownPathsAt, promoteFields, rebaseEdition, recordSharedConfig, removePaths, withoutOwnFields, type ConfigScope } from '../../editions/configLayers.js';
+import { getProject, toSummary, updateProject } from '../../storage/projects.js';
 import { chapterStyleView, writeChapterStyle } from '../../editions/chapterStyleEdit.js';
 import type { SandboxState } from '../../context/SandboxContext.js';
+import { layoutAnswer } from './book.js';
 
 /** The editions of the book on screen that set one of `paths` themselves,
  *  and so keep their value when the general settings change there. */
@@ -70,8 +71,127 @@ function styleIn(config: PostextConfig, id: unknown): string {
 
 const same = (a: unknown, b: unknown): boolean => stableText(a) === stableText(b);
 
+const CALLOUT_BG_RE = /^(calloutStyles\[[^\]]+\](?:\.label)?\.background)((?:\.|\[).*)?$/;
+
+/** For a GradientFill stored on `calloutStyles[...].background` or
+ *  `.label.background`, the engine keeps the fallback solid colour on
+ *  `background` and resolves the gradient onto `backgroundGradient`. */
+function calloutGradientEffectivePath(path: string, stored: PostextConfig): string | null {
+  const match = CALLOUT_BG_RE.exec(path);
+  if (!match) return null;
+  const bgPath = match[1]!;
+  if (!isGradientFill(getAtPath(stored, bgPath))) return null;
+  return `${bgPath}Gradient${match[2] ?? ''}`;
+}
+
 /** Most settings an answer lists as having followed a change. */
 const MAX_FOLLOWED = 40;
+
+/** Edition and chapter-style layer actions (`useGeneral`, `promote`,
+ *  `useGeneralIn`), mirroring `ConfigScopeProvider` (#1209, #1521). */
+export async function applyConfigLayerOp(
+  host: SandboxToolHost,
+  args: {
+    op: 'useGeneral' | 'promote' | 'useGeneralIn';
+    paths: readonly string[];
+    edition?: string;
+    chapterStyle?: string;
+    wait?: boolean;
+  },
+  signal?: AbortSignal,
+): Promise<Record<string, unknown>> {
+  const { store } = host;
+  const { op, paths, edition, chapterStyle, wait } = args;
+  if (!Array.isArray(paths) || paths.length === 0 || !paths.every((p) => typeof p === 'string' && p.trim().length > 0)) {
+    throw new ToolError('layerOp needs a non-empty list of setting paths.');
+  }
+  const state = store.getSnapshot();
+
+  if (chapterStyle !== undefined) {
+    if (op === 'useGeneralIn') {
+      throw new ToolError('useGeneralIn is for an edition of a multilingual book, not a chapter style.');
+    }
+    const book = state.configLayers?.scope === 'all'
+      ? generalSettingsView(state.configLayers.shared, state.config)
+      : state.config;
+    const styleId = styleIn(book, chapterStyle);
+    const style = book.chapterStyles!.find((st) => st.id === styleId)!;
+    if (op === 'useGeneral') {
+      const own = removePaths(style.config, paths);
+      const nextStyles = (book.chapterStyles ?? []).map((st) => (st.id === styleId ? { ...st, config: own } : st));
+      await writeDesignAndWait(host, { type: 'UPDATE_CONFIG', payload: { chapterStyles: nextStyles }, history: { merge: false } });
+    } else {
+      const { chapterStyles, ...bookRest } = book;
+      const { chapterStyles: _v, ...viewRest } = chapterStyleView(book, styleId);
+      void _v;
+      const promoted = {
+        ...promoteFields(bookRest as PostextConfig, viewRest as PostextConfig, paths),
+        chapterStyles: (chapterStyles ?? []).map((st) => (st.id === styleId ? { ...st, config: removePaths(style.config, paths) } : st)),
+      } as PostextConfig;
+      await writeDesignAndWait(host, { type: 'SET_CONFIG', payload: promoted, history: { merge: false } });
+    }
+    return { op, chapterStyle: styleId, paths: [...paths], ...(await layoutAnswer(host, wait, signal)) };
+  }
+
+  const layers = state.configLayers;
+  if (!layers) {
+    throw new ToolError('This book is in one language: it has no general settings layers to promote or reset to.');
+  }
+  const project = state.projects.find((p) => p.id === state.activeProjectId);
+  const applied = state.activeProjectId === null ? state.presetApplied : null;
+  const here = project?.locale ?? (applied?.locale || undefined) ?? state.config.locale ?? '';
+
+  if (op === 'useGeneral' || (op === 'useGeneralIn' && (!edition || edition === here))) {
+    const next = withoutOwnFields(layers.shared, state.config, paths);
+    await dispatchAndWait(host, { type: 'SET_CONFIG', payload: next, history: { merge: false } });
+    return {
+      op,
+      ...(edition ? { edition } : {}),
+      paths: [...paths],
+      ownFields: overridePaths(editionOverride(layers.shared, store.getSnapshot().config)),
+      ...(await layoutAnswer(host, wait, signal)),
+    };
+  }
+
+  if (op === 'promote') {
+    const shared = promoteFields(layers.shared, state.config, paths);
+    const next = rebaseEdition(layers.shared, shared, state.config);
+    await dispatchAndWait(host, { type: 'SET_CONFIG', payload: next, shared, history: { merge: false } });
+    return {
+      op,
+      paths: [...paths],
+      ownFields: overridePaths(editionOverride(shared, store.getSnapshot().config)),
+      ...(await layoutAnswer(host, wait, signal)),
+    };
+  }
+
+  // op === 'useGeneralIn' on another edition of a saved project.
+  if (!edition) {
+    throw new ToolError('useGeneralIn needs "edition": the language tag of the edition whose fields should follow the general settings.');
+  }
+  if (!state.activeProjectId) {
+    throw new ToolError('Only a saved project\'s other editions can be changed aside from the edition on screen.');
+  }
+  let foundEdition = false;
+  let changed = false;
+  const record = await updateProject(state.activeProjectId, (existing) => {
+    const base = recordSharedConfig(existing);
+    const target = existing.editions?.[edition];
+    if (!base || !target) return null;
+    foundEdition = true;
+    const nextCfg = withoutOwnFields(base, target.config, paths);
+    if (sameConfig(nextCfg, target.config)) return null;
+    changed = true;
+    return { editions: { ...existing.editions, [edition]: { ...target, config: nextCfg } }, editionsRev: Date.now() };
+  });
+  if (!foundEdition) {
+    throw new ToolError(`No edition ${JSON.stringify(edition)} found in this project.`);
+  }
+  if (record) {
+    await dispatchAndWait(host, { type: 'UPSERT_PROJECT_SUMMARY', payload: toSummary(record) });
+  }
+  return { op, edition, paths: [...paths], changed };
+}
 
 export function configTools(host: SandboxToolHost): WebMcpTool[] {
   const { store } = host;
@@ -185,6 +305,17 @@ export function configTools(host: SandboxToolHost): WebMcpTool[] {
         },
         patch: { type: 'object', description: 'An object merged into the configuration.' },
         replace: { type: 'object', description: 'A whole configuration (or a postext-config.json export) that takes the place of the book\'s. Not with changes or patch.' },
+        layerOp: {
+          type: 'object',
+          description: 'Edition or chapter-style layer operation (mutually exclusive with changes, patch and replace): useGeneral resets the active edition\'s (or chapterStyle\'s) own fields at paths back to general/book settings; promote copies them to general/book settings; useGeneralIn resets another edition\'s own fields at paths.',
+          properties: {
+            op: { type: 'string', enum: ['useGeneral', 'promote', 'useGeneralIn'] },
+            paths: { type: 'array', minItems: 1, items: { type: 'string' } },
+            edition: { type: 'string', description: 'For useGeneralIn: the language tag of the edition.' },
+          },
+          required: ['op', 'paths'],
+          additionalProperties: false,
+        },
         wait: { type: 'boolean', description: 'Wait for the book to be laid out again and answer with its pages (default true).' },
         scope: { type: 'string', enum: ['all', 'edition'], description: 'A book in several languages: all writes the general settings every edition reads (an edition that sets the field itself keeps its value, and the answer names it in keptBy); edition writes the edition on screen only, as a value of its own. Default: the scope the Design panel is in. A book in one language has only its own settings.' },
         chapterStyle: CHAPTER_STYLE_PARAM,
@@ -195,7 +326,20 @@ export function configTools(host: SandboxToolHost): WebMcpTool[] {
       const changes = (args.changes as { path: string; value?: unknown }[] | undefined) ?? [];
       const patch = args.patch as Record<string, unknown> | undefined;
       const replace = args.replace as Record<string, unknown> | undefined;
-      if (changes.length === 0 && !patch && !replace) throw new ToolError('Give "changes" (a list of { path, value }), "patch" (an object to merge in) or "replace" (a whole configuration).');
+      const layerOp = args.layerOp as { op: 'useGeneral' | 'promote' | 'useGeneralIn'; paths: string[]; edition?: string } | undefined;
+      if (layerOp) {
+        if (changes.length > 0 || patch || replace) throw new ToolError('"layerOp" cannot be combined with "changes", "patch" or "replace".');
+        return applyConfigLayerOp(
+          host,
+          {
+            ...layerOp,
+            ...(args.chapterStyle !== undefined ? { chapterStyle: args.chapterStyle as string } : {}),
+            ...(args.wait !== undefined ? { wait: args.wait as boolean } : {}),
+          },
+          signal,
+        );
+      }
+      if (changes.length === 0 && !patch && !replace) throw new ToolError('Give "changes" (a list of { path, value }), "patch" (an object to merge in), "replace" (a whole configuration) or "layerOp".');
       if (replace && (changes.length > 0 || patch)) throw new ToolError('"replace" puts a whole configuration in place: give it alone, then change settings in another call.');
       const before = store.getSnapshot();
       const layers = before.configLayers;
@@ -261,7 +405,8 @@ export function configTools(host: SandboxToolHost): WebMcpTool[] {
             const steps = parsePath(plan.path);
             const last = steps[steps.length - 1]!;
             const parentPath = formatPath(steps.slice(0, -1));
-            const parent = parentPath !== '' ? getAtPath(effective, parentPath) : undefined;
+            const effectiveParentPath = calloutGradientEffectivePath(parentPath, next) ?? parentPath;
+            const parent = effectiveParentPath !== '' ? getAtPath(effective, effectiveParentPath) : undefined;
             if (!removing && 'key' in last && isRecord(parent) && !(last.key in parent) && Object.keys(parent).length > 0) {
               notes.push(`${plan.path}: "${last.key}" is not among the settings the engine resolves under ${parentPath} (${Object.keys(parent).join(', ')}). It is stored, but check the name.`);
             }
@@ -280,8 +425,10 @@ export function configTools(host: SandboxToolHost): WebMcpTool[] {
         .map((path) => {
           const entry: Record<string, unknown> = { path, from: getAtPath(base, path) ?? null, to: getAtPath(next, path) ?? null };
           if (effectiveBefore && effective) {
-            const was = getAtPath(effectiveBefore, path) ?? null;
-            const is = getAtPath(effective, path) ?? null;
+            const gradBefore = calloutGradientEffectivePath(path, base);
+            const gradAfter = calloutGradientEffectivePath(path, next);
+            const was = (gradBefore ? getAtPath(effectiveBefore, gradBefore) : undefined) ?? getAtPath(effectiveBefore, path) ?? null;
+            const is = (gradAfter ? getAtPath(effective, gradAfter) : undefined) ?? getAtPath(effective, path) ?? null;
             if (!replace) entry.effective = same(was, is) ? is : { from: was, to: is };
             // The engine keeps a setting within its limits, and some only
             // count once another is on: the answer says what it made of
@@ -291,7 +438,10 @@ export function configTools(host: SandboxToolHost): WebMcpTool[] {
             // A tint (#1471) is read into the colour's value: the resolved
             // colour shows the tinted hex, not the strength.
             const tintRead = path.endsWith('.tint') && isColor(holder);
-            if (wanted !== undefined && !tintRead && (isDimension(wanted) || (!isRecord(wanted) && !Array.isArray(wanted))) && !same(is, wanted)) {
+            // A GradientFill on calloutStyles[...].background / .label.background
+            // resolves onto sibling backgroundGradient (#2293).
+            const gradientResolved = isGradientFill(wanted) && gradAfter !== null && isGradientFill(getAtPath(effective, gradAfter));
+            if (wanted !== undefined && !tintRead && !gradientResolved && (isDimension(wanted) || (!isRecord(wanted) && !Array.isArray(wanted))) && !same(is, wanted)) {
               notes.push(isColor(holder) && holder.paletteId
                 ? `${path}: stored as ${JSON.stringify(wanted)}, but this colour follows the palette entry "${holder.paletteId}" and resolves to ${JSON.stringify(is)}. Change colorPalette[id=${holder.paletteId}].value, or set the whole colour (a hex text) to stop following it.`
                 : `${path}: stored as ${JSON.stringify(wanted)}, but the engine resolves ${JSON.stringify(is)} there — a limit of the setting, or a setting that only counts once another one is on.`);

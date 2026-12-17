@@ -153,7 +153,7 @@ export async function putTemplates(page, list) {
 }
 export async function append(page, md) {
   const text = (await page.evaluate(() => window.__d4.raw())).replace(/\s+$/, '');
-  return tool(page, 'sandbox_write_text', { markdown: `${text}\n\n${md.trim()}\n` });
+  return tool(page, 'sandbox_edit_text', { action: 'write', markdown: `${text}\n\n${md.trim()}\n` });
 }
 /** Clicks the element labelled `text`; scrolls it to the top of its panel first when `top`. */
 export async function click(page, text, opts = {}) {
