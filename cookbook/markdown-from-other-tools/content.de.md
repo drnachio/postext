@@ -6,7 +6,10 @@ title: "Veleta"
 
 Veleta ist ein kleines Programm, das die Sensoren einer selbst gebauten Wetterstation ausliest und jede Minute eine Zeile in eine CSV-Datei schreibt. Es läuft auf jedem Einplatinenrechner mit I²C-Bus und braucht etwa 40 MB Arbeitsspeicher. Wir haben es für die Station auf dem Dach unserer Schule geschrieben, die es seit März 2024 aufzeichnet; in dieser Zeit sind elf Stunden Daten verloren gegangen, alle bei einem einzigen Stromausfall.
 
-Die [Aufbauanleitung][anleitung] beschreibt die Verkabelung und das Gehäuse. Releases und der Issue-Tracker liegen unter <https://veleta.example.org>, und Fragen, die keine Fehler sind, gehen an <station@veleta.example.org>.
+Die [Anleitung][anleitung] erklärt Verkabelung und Gehäuse im Einzelnen.
+
+- Releases und Issue-Tracker: <https://veleta.example.org>
+- Fragen, die keine Fehler betreffen: <station@veleta.example.org>
 
 [anleitung]: https://veleta.example.org/aufbau "Verkabelung und Gehäuse"
 
@@ -38,7 +41,7 @@ veleta run --every 60 --out data/   # eine CSV-Datei pro Tag
 
 ## Stromversorgung
 
-Die Station läuft an einem 20-Ah-Akku, den ein 30-W-Solarmodul lädt. @Tbl:power zeigt, was jeder Teil des Tages kostet: Ohne Sonne hält der Akku etwas mehr als vier Tage.
+Ein 20-Ah-Akku versorgt die Station, geladen von einem 30-W-Solarmodul. @Tbl:power zeigt, was jeder Teil des Tages kostet: Ohne Sonne hält der Akku gut vier Tage.
 
 | Betriebsart | Strom | Stunden pro Tag | Ladung pro Tag |
 |---|--:|--:|--:|

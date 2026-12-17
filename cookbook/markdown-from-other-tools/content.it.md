@@ -6,7 +6,7 @@ title: "Veleta"
 
 Veleta è un piccolo programma che legge i sensori di una stazione meteo costruita in casa e scrive una riga al minuto in un file CSV. Gira su qualsiasi computer a scheda singola con bus I²C e richiede circa 40 MB di memoria. L’abbiamo scritto per la stazione sul tetto della nostra scuola, che registra da marzo 2024; in questo tempo ha perso undici ore di dati, tutte durante un solo blackout.
 
-La [guida al montaggio][guida] spiega il cablaggio e il contenitore. Le versioni e il tracker delle segnalazioni sono su <https://veleta.example.org>, e le domande che non riguardano errori si possono mandare a <stazione@veleta.example.org>.
+La [guida al montaggio][guida] spiega cablaggio e contenitore. Versioni e segnalazioni sono su <https://veleta.example.org>, mentre le domande che non riguardano errori possono essere inviate a <stazione@veleta.example.org>.
 
 [guida]: https://veleta.example.org/montaggio "Cablaggio e contenitore"
 
@@ -50,7 +50,7 @@ Table: Consumo della stazione a 5 V, misurato per una settimana di febbraio {#tb
 
 ## Taratura
 
-Ogni sensore deriva. Veleta conserva una correzione per colonna in `veleta.toml` e la somma a ogni lettura prima di scriverla; le letture grezze finiscono anche in `data/raw/`, così una correzione sbagliata si può annullare in seguito. Ogni ottobre confrontiamo il termometro con uno di riferimento: l’anno scorso la correzione era di +0,3 °C, e il sensore di umidità richiedeva −2 %.
+Ogni sensore deriva nel tempo. In `veleta.toml` Veleta conserva una correzione per colonna e la somma a ogni lettura prima di scriverla; i dati grezzi vanno anche in `data/raw/`, così una correzione errata si può annullare in seguito. Ogni ottobre confrontiamo il termometro con uno di riferimento: l’anno scorso la correzione era di +0,3 °C, e il sensore di umidità richiedeva −2 %.
 
 ## Licenza
 

@@ -23,7 +23,7 @@ Each line of the file holds the time and the columns below. A reading the sensor
 | `wind` | Mean wind speed over the minute | m/s | 3 s |
 | `rain` | Rain since local midnight | mm | each tip |
 
-`veleta plot` draws any column of a day's file. @Fig:day is the `temp` column of 14 March 2025, a clear day after a cold night: the low came just after sunrise, the high in mid-afternoon.
+`veleta plot` draws any column of a day’s file. @Fig:day is the `temp` column of 14 March 2025, a clear day after a cold night: the low came just after sunrise, the high in mid-afternoon.
 
 ![Line chart of air temperature over 24 hours, one point every ten minutes: the lowest reading is 6.1 °C at 06:40 and the highest 17.8 °C at 15:20](day-log.svg "Air temperature on the school roof, 14 March 2025, from the temp column") {#fig:day}
 
