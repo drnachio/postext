@@ -1,6 +1,6 @@
 // Character data of the bidi algorithm: Bidi_Class codes and lookup,
 // mirrored glyphs and paired brackets.
-import { BIDI_CLASS_RANGES, MIRROR_PAIRS, BRACKET_PAIRS } from '../bidiData.js';
+import { bidiClassRanges, mirrorPairs, bracketPairs } from '../bidiData.js';
 
 /** A Unicode `Bidi_Class` (UAX #9 table 4). */
 export type BidiClass =
@@ -30,11 +30,12 @@ export const MAX_DEPTH = 125;
 let bmpClasses: Uint8Array | null = null;
 
 function buildBmpClasses(): Uint8Array {
+  const ranges = bidiClassRanges();
   const table = new Uint8Array(0x10000);
-  for (let i = 0; i < BIDI_CLASS_RANGES.length; i += 3) {
-    const first = BIDI_CLASS_RANGES[i]!;
+  for (let i = 0; i < ranges.length; i += 3) {
+    const first = ranges[i]!;
     if (first > 0xFFFF) break;
-    table.fill(BIDI_CLASS_RANGES[i + 2]!, first, Math.min(BIDI_CLASS_RANGES[i + 1]!, 0xFFFF) + 1);
+    table.fill(ranges[i + 2]!, first, Math.min(ranges[i + 1]!, 0xFFFF) + 1);
   }
   bmpClasses = table;
   return table;
@@ -57,7 +58,7 @@ export function rangeLookup(ranges: readonly number[], cp: number, def: number):
  *  {@link BIDI_CLASS_NAMES}). */
 export function classCode(cp: number): number {
   if (cp < 0x10000) return (bmpClasses ?? buildBmpClasses())[cp]!;
-  return rangeLookup(BIDI_CLASS_RANGES, cp, L);
+  return rangeLookup(bidiClassRanges(), cp, L);
 }
 
 /** A code point's Unicode `Bidi_Class`. */
@@ -128,7 +129,8 @@ export function mirroredChar(ch: string): string {
 export function mirroredCodePoint(cp: number): number {
   if (!mirrors) {
     mirrors = new Map();
-    for (let i = 0; i < MIRROR_PAIRS.length; i += 2) mirrors.set(MIRROR_PAIRS[i]!, MIRROR_PAIRS[i + 1]!);
+    const pairs = mirrorPairs();
+    for (let i = 0; i < pairs.length; i += 2) mirrors.set(pairs[i]!, pairs[i + 1]!);
   }
   return mirrors.get(cp) ?? cp;
 }
@@ -141,9 +143,10 @@ export let bracketClose: Map<number, number> | null = null;
 export function bracketTables(): void {
   bracketOpen = new Map();
   bracketClose = new Map();
-  for (let i = 0; i < BRACKET_PAIRS.length; i += 2) {
-    bracketOpen.set(BRACKET_PAIRS[i]!, BRACKET_PAIRS[i + 1]!);
-    bracketClose.set(BRACKET_PAIRS[i + 1]!, BRACKET_PAIRS[i]!);
+  const pairs = bracketPairs();
+  for (let i = 0; i < pairs.length; i += 2) {
+    bracketOpen.set(pairs[i]!, pairs[i + 1]!);
+    bracketClose.set(pairs[i + 1]!, pairs[i]!);
   }
 }
 

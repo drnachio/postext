@@ -1,5 +1,5 @@
 // Arabic joining: Joining_Type lookup and whether two letters join.
-import { JOINING_TYPE_RANGES } from '../bidiData.js';
+import { joiningTypeRanges } from '../bidiData.js';
 import { rangeLookup } from './chars.js';
 
 // ---------------------------------------------------------------------------
@@ -21,12 +21,13 @@ const JT_U = 0, JT_C = 1, JT_D = 2, JT_R = 3, JT_L = 4, JT_T = 5;
 let lowJoining: Uint8Array | null = null;
 
 function buildLowJoining(): Uint8Array {
+  const ranges = joiningTypeRanges();
   const table = new Uint8Array(0x0900); // default JT_U = 0
-  for (let i = 0; i < JOINING_TYPE_RANGES.length; i += 3) {
-    const first = JOINING_TYPE_RANGES[i]!;
+  for (let i = 0; i < ranges.length; i += 3) {
+    const first = ranges[i]!;
     if (first > 0x08FF) break;
-    const last = Math.min(JOINING_TYPE_RANGES[i + 1]!, 0x08FF);
-    table.fill(JOINING_TYPE_RANGES[i + 2]!, first, last + 1);
+    const last = Math.min(ranges[i + 1]!, 0x08FF);
+    table.fill(ranges[i + 2]!, first, last + 1);
   }
   lowJoining = table;
   return table;
@@ -34,7 +35,7 @@ function buildLowJoining(): Uint8Array {
 
 function joiningCode(cp: number): number {
   if (cp >= 0 && cp < 0x0900) return (lowJoining ?? buildLowJoining())[cp]!;
-  return rangeLookup(JOINING_TYPE_RANGES, cp, JT_U);
+  return rangeLookup(joiningTypeRanges(), cp, JT_U);
 }
 
 /** A code point's Unicode `Joining_Type`. */

@@ -55,7 +55,7 @@
   ],
   "workarounds": [],
   "engine": {
-    "postext": "1.119.0"
+    "postext": "1.139.5"
   },
   "kit": [
     "core",
@@ -85,6 +85,29 @@
   "capture": {
     "hero": 2,
     "card": "page"
+  },
+  "folio": {
+    "paper": {
+      "type": "uncoated",
+      "grammage": 90,
+      "texture": "smooth",
+      "shade": "#fdfefd"
+    },
+    "binding": {
+      "type": "paperback",
+      "cover": "case",
+      "coverMaterial": "paper",
+      "coverColor": "#1d6b52"
+    },
+    "surface": {
+      "type": "plain",
+      "color": "#e6ece9"
+    },
+    "lighting": {
+      "environment": "studio",
+      "intensity": 1,
+      "shadows": true
+    }
   },
   "credits": {
     "authors": [
@@ -148,5 +171,5 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-12-11",
-  "updated": "2026-12-11"
+  "updated": "2026-12-17"
 }

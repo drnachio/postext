@@ -20,10 +20,12 @@
 //
 //   node scripts/bundle-mathjax.mjs            write dist/math/mathjax.js and its licences
 //   node scripts/bundle-mathjax.mjs --stdout   print the bundle instead
+import { readdirSync, realpathSync } from 'node:fs';
 import { readFile, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { deflateRawSync } from 'node:zlib';
 import { rolldown } from 'rolldown';
 import { parseAst } from 'rolldown/parseAst';
 
@@ -171,11 +173,82 @@ export function hideHookLikeCalls(code) {
   return out;
 }
 
+const SVG_FONTS_VIRTUAL_ID = '\0postext:mathjax-svg-tex-fonts';
+
+/**
+ * Rolldown plugin that pre-evaluates MathJax's 24 SVG TeX glyph-path tables
+ * (`output/svg/fonts/tex/*.js`, ~1.1 MB combined with their common metrics)
+ * into a single raw-DEFLATE + base64 JSON blob inflated once via `fflate` when
+ * the lazily-imported MathJax bundle loads.
+ */
+function compressSvgTexFonts(mathjaxDir) {
+  const fontsDir = realpathSync(join(mathjaxDir, 'js', 'output', 'svg', 'fonts', 'tex'));
+  const files = readdirSync(fontsDir).filter((f) => f.endsWith('.js')).sort();
+  if (files.length === 0) {
+    throw new Error(`bundle-mathjax: no SVG font tables found in ${fontsDir}`);
+  }
+  const byFile = new Map();
+  const payload = {};
+  for (const file of files) {
+    const full = join(fontsDir, file);
+    const mod = require(full);
+    const names = Object.keys(mod);
+    if (names.length !== 1) {
+      throw new Error(`bundle-mathjax: expected 1 export from ${file}, got ${names.join(', ')}`);
+    }
+    const exportName = names[0];
+    byFile.set(file, exportName);
+    payload[exportName] = mod[exportName];
+  }
+  const fflateEsm = join(dirname(require.resolve('fflate/package.json')), 'esm', 'browser.js');
+  const packed = deflateRawSync(Buffer.from(JSON.stringify(payload), 'utf8'), { level: 9 }).toString('base64');
+  const virtualCode = [
+    `import { inflateSync } from ${JSON.stringify(fflateEsm)};`,
+    `const PACKED = ${JSON.stringify(packed)};`,
+    'function unpack() {',
+    '  const bin = atob(PACKED);',
+    '  const bytes = new Uint8Array(bin.length);',
+    '  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);',
+    '  return JSON.parse(new TextDecoder().decode(inflateSync(bytes)));',
+    '}',
+    'export const FONTS = unpack();',
+  ].join('\n');
+
+  const isSvgFontFile = (id) => {
+    const clean = id.split('?')[0];
+    if (!clean.endsWith('.js')) return null;
+    try {
+      if (dirname(realpathSync(clean)) !== fontsDir) return null;
+    } catch {
+      return null;
+    }
+    return byFile.get(basename(clean)) ?? null;
+  };
+
+  return {
+    name: 'postext-compress-mathjax-svg-fonts',
+    resolveId(source) {
+      if (source === SVG_FONTS_VIRTUAL_ID) return SVG_FONTS_VIRTUAL_ID;
+      return null;
+    },
+    load(id) {
+      if (id === SVG_FONTS_VIRTUAL_ID) return virtualCode;
+      const exportName = isSvgFontFile(id);
+      if (exportName) {
+        return `import { FONTS } from ${JSON.stringify(SVG_FONTS_VIRTUAL_ID)};\nexport const ${exportName} = FONTS[${JSON.stringify(exportName)}];\n`;
+      }
+      return null;
+    },
+  };
+}
+
 /** The bundle's source code. */
 export async function bundleMathJax() {
+  const { mathjax } = bundledPackages();
   const build = await rolldown({
     input: join(root, 'src/math/mathjax.ts'),
     platform: 'neutral',
+    plugins: [compressSvgTexFonts(mathjax.dir)],
     logLevel: 'warn',
   });
   try {

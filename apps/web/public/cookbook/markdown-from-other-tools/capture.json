@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "markdown-from-other-tools",
-  "sourceHash": "576858c867dfe355631fd32054902dbc35a7776c6b04376f0214a7594770eb2b",
+  "sourceHash": "5ad7528b3b46597717840b21b8f8ea323c2043f2a96792e51264fac94487d9cf",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.139.6",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:59.302Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-17T04:02:08.391Z",
   "variants": {
     "en": {
-      "hash8": "ad6c3855",
-      "vdtHash": "7f2359ffb635de4db663073f0f17932fee8be92f",
+      "hash8": "2615e446",
+      "vdtHash": "9d0c75de727f269d97298b7876d26d2c4148ce78",
       "timings": {
-        "importMs": 1591,
-        "fontsMs": 507,
-        "buildMs": 95,
-        "totalMs": 3298,
+        "importMs": 1892,
+        "fontsMs": 582,
+        "buildMs": 93,
+        "totalMs": 3236,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Source Serif 4"
         ],
         "pages": 3,
-        "ownLines": 140
+        "ownLines": 153
       },
       "pages": [
         {
@@ -49,7 +49,7 @@
           "h": 1424,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 87346,
+          "bytes": 87356,
           "alt": "Opening page 1: Veleta."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1424,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 65926,
+          "bytes": 59198,
           "alt": "Page 2: Quick start. Figure 1.1. Air temperature on the school roof, 14 March 2025, from the temp column."
         },
         {
@@ -71,7 +71,7 @@
           "h": 1424,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 34878,
+          "bytes": 41062,
           "alt": "Page 3: Licence. Table 1.1. Power drawn by the station at 5 V, measured over a week in February."
         }
       ],
@@ -99,12 +99,13 @@
       },
       "sandbox": {
         "file": "markdown-from-other-tools.postext",
-        "bytes": 163235,
+        "bytes": 165569,
+        "folio": "ba1f4654",
         "chapters": [
           {
             "pages": 3,
-            "hash": "505c66eb4acebe7f",
-            "lines": "13886a58792f45a8"
+            "hash": "9b6eddaea06a2912",
+            "lines": "63ed1c3895a3751c"
           }
         ],
         "warnings": [
@@ -193,6 +194,7 @@
           "header.elements",
           "header.elements[].color",
           "header.elements[].content",
+          "header.elements[].direction",
           "header.elements[].fontFamily",
           "header.elements[].fontSize",
           "header.elements[].fontWeight",
@@ -203,6 +205,7 @@
           "header.elements[].parity",
           "header.elements[].placement",
           "header.elements[].textTransform",
+          "header.elements[].thickness",
           "headings",
           "headings.color",
           "headings.fontFamily",
@@ -215,6 +218,11 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.resourceTypes",
           "layout",
           "layout.layoutType",
           "links",
@@ -260,6 +268,7 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "links",
           "locale",
@@ -269,8 +278,8 @@
           "tableStyle",
           "unorderedLists"
         ],
-        "configLeaves": 177,
-        "designElements": 5,
+        "configLeaves": 216,
+        "designElements": 6,
         "directives": [],
         "inline": [],
         "resources": {
@@ -323,9 +332,10 @@
           "page-role-filters",
           "print-links",
           "resource-types",
-          "resources"
+          "resources",
+          "screen-overrides"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
@@ -340,16 +350,6 @@
         },
         "findings": [
           {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 21.4 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es, ca, fr, de, it, pt, el, ru, zh, ja, ar"
@@ -363,13 +363,13 @@
       }
     },
     "es": {
-      "hash8": "79c1994e",
-      "vdtHash": "530a46acabffb9e779ff3cb957428a0be4c7cf64",
+      "hash8": "b2977ad1",
+      "vdtHash": "d71a51b5bc2e9df9728d12d9a6504a825f525d64",
       "timings": {
-        "importMs": 1664,
-        "fontsMs": 454,
-        "buildMs": 90,
-        "totalMs": 3162,
+        "importMs": 1885,
+        "fontsMs": 575,
+        "buildMs": 91,
+        "totalMs": 3241,
         "builds": 1
       },
       "specimen": {
@@ -391,7 +391,7 @@
           "Source Serif 4"
         ],
         "pages": 3,
-        "ownLines": 140
+        "ownLines": 153
       },
       "pages": [
         {
@@ -413,7 +413,7 @@
           "h": 1424,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 73850,
+          "bytes": 67972,
           "alt": "Página 2: Primeros pasos. Figura 1.1. Temperatura del aire en la azotea del instituto, 14 de marzo de 2025, de la columna temp."
         },
         {
@@ -424,7 +424,7 @@
           "h": 1424,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 35832,
+          "bytes": 40620,
           "alt": "Página 3: Licencia. Tabla 1.1. Consumo de la estación a 5 V, medido durante una semana de febrero."
         }
       ],
@@ -452,12 +452,13 @@
       },
       "sandbox": {
         "file": "markdown-from-other-tools.postext",
-        "bytes": 108851,
+        "bytes": 110470,
+        "folio": "ba1f4654",
         "chapters": [
           {
             "pages": 3,
-            "hash": "d5a671da63937194",
-            "lines": "29773840a3087b48"
+            "hash": "b62623db9b211dc3",
+            "lines": "8f411a280fc02996"
           }
         ],
         "warnings": [
@@ -546,6 +547,7 @@
           "header.elements",
           "header.elements[].color",
           "header.elements[].content",
+          "header.elements[].direction",
           "header.elements[].fontFamily",
           "header.elements[].fontSize",
           "header.elements[].fontWeight",
@@ -556,6 +558,7 @@
           "header.elements[].parity",
           "header.elements[].placement",
           "header.elements[].textTransform",
+          "header.elements[].thickness",
           "headings",
           "headings.color",
           "headings.fontFamily",
@@ -568,6 +571,11 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.resourceTypes",
           "layout",
           "layout.layoutType",
           "links",
@@ -613,6 +621,7 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "links",
           "locale",
@@ -622,8 +631,8 @@
           "tableStyle",
           "unorderedLists"
         ],
-        "configLeaves": 177,
-        "designElements": 5,
+        "configLeaves": 216,
+        "designElements": 6,
         "directives": [],
         "inline": [],
         "resources": {
@@ -676,9 +685,10 @@
           "page-role-filters",
           "print-links",
           "resource-types",
-          "resources"
+          "resources",
+          "screen-overrides"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
@@ -693,16 +703,6 @@
         },
         "findings": [
           {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 21.4 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: es, en, ca, fr, de, it, pt, el, ru, zh, ja, ar"
@@ -716,13 +716,13 @@
       }
     },
     "ca": {
-      "hash8": "b1b8b75f",
-      "vdtHash": "ba607b1ea61e4e561de23d04828f923a03a50724",
+      "hash8": "22122ffc",
+      "vdtHash": "2626b0f23e55da560172c41978fbda0a13b0877d",
       "timings": {
-        "importMs": 1601,
-        "fontsMs": 509,
-        "buildMs": 96,
-        "totalMs": 3142,
+        "importMs": 1884,
+        "fontsMs": 577,
+        "buildMs": 84,
+        "totalMs": 3228,
         "builds": 1
       },
       "specimen": {
@@ -744,7 +744,7 @@
           "Source Serif 4"
         ],
         "pages": 3,
-        "ownLines": 140
+        "ownLines": 153
       },
       "pages": [
         {
@@ -755,7 +755,7 @@
           "h": 1424,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 95372,
+          "bytes": 94746,
           "alt": "Pàgina d'obertura 1: Veleta."
         },
         {
@@ -766,8 +766,8 @@
           "h": 1424,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 72800,
-          "alt": "Pàgina 2: Primers passos. Figura 1.1. Temperatura de l'aire al terrat de l'institut, 14 de març de 2025, de la columna temp."
+          "bytes": 65690,
+          "alt": "Pàgina 2: Primers passos. Figura 1.1. Temperatura de l’aire al terrat de l’institut, 14 de març de 2025, de la columna temp."
         },
         {
           "n": 3,
@@ -777,8 +777,8 @@
           "h": 1424,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 37182,
-          "alt": "Pàgina 3: Llicència. Taula 1.1. Consum de l'estació a 5 V, mesurat durant una setmana de febrer."
+          "bytes": 43036,
+          "alt": "Pàgina 3: Llicència. Taula 1.1. Consum de l’estació a 5 V, mesurat durant una setmana de febrer."
         }
       ],
       "spreads": [
@@ -805,19 +805,20 @@
       },
       "sandbox": {
         "file": "markdown-from-other-tools.postext",
-        "bytes": 108851,
+        "bytes": 110237,
+        "folio": "ba1f4654",
         "chapters": [
           {
             "pages": 3,
-            "hash": "7ba4ab4f2d06e699",
-            "lines": "a9bb863a429edab2"
+            "hash": "a71d0f4615b7fdee",
+            "lines": "0162beff4641fa65"
           }
         ],
         "warnings": [
           "gfmConverted",
           "gfmConverted",
           "gfmConverted",
-          "gfmConverted gfm-table-e6068a3518a",
+          "gfmConverted gfm-table-c7b0aa5918a",
           "gfmConverted fig:day",
           "gfmConverted tbl:power",
           "gfmConverted"
@@ -899,6 +900,7 @@
           "header.elements",
           "header.elements[].color",
           "header.elements[].content",
+          "header.elements[].direction",
           "header.elements[].fontFamily",
           "header.elements[].fontSize",
           "header.elements[].fontWeight",
@@ -909,6 +911,7 @@
           "header.elements[].parity",
           "header.elements[].placement",
           "header.elements[].textTransform",
+          "header.elements[].thickness",
           "headings",
           "headings.color",
           "headings.fontFamily",
@@ -921,6 +924,11 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.resourceTypes",
           "layout",
           "layout.layoutType",
           "links",
@@ -966,6 +974,7 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "links",
           "locale",
@@ -975,8 +984,8 @@
           "tableStyle",
           "unorderedLists"
         ],
-        "configLeaves": 177,
-        "designElements": 5,
+        "configLeaves": 216,
+        "designElements": 6,
         "directives": [],
         "inline": [],
         "resources": {
@@ -1029,9 +1038,10 @@
           "page-role-filters",
           "print-links",
           "resource-types",
-          "resources"
+          "resources",
+          "screen-overrides"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
@@ -1039,32 +1049,12 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.76
+          "worst": 1.77
         },
         "raggedLines": {
           "count": 0
         },
-        "runtFixes": {
-          "count": 1,
-          "tracked": 1,
-          "worst": 10
-        },
         "findings": [
-          {
-            "check": "C35",
-            "severity": "info",
-            "detail": "1 paragraph set a line short with tracking (worst −10‰, the cap): p. 1 −10‰ “La guia de muntatge (veleta.example.org/muntatge…”"
-          },
-          {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 21.4 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -1079,13 +1069,13 @@
       }
     },
     "zh": {
-      "hash8": "1e5327d8",
-      "vdtHash": "a2866a9deb2e6655a67d5ed409cb3e402e0e753d",
+      "hash8": "a2c319cd",
+      "vdtHash": "02d1ccf0c55f47188f6ac30e2e214a857095d288",
       "timings": {
-        "importMs": 2042,
-        "fontsMs": 1940,
-        "buildMs": 91,
-        "totalMs": 5292,
+        "importMs": 567,
+        "fontsMs": 1045,
+        "buildMs": 85,
+        "totalMs": 2359,
         "builds": 1
       },
       "specimen": {
@@ -1107,7 +1097,7 @@
           "Source Code Pro"
         ],
         "pages": 3,
-        "ownLines": 140
+        "ownLines": 153
       },
       "pages": [
         {
@@ -1129,7 +1119,7 @@
           "h": 1424,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 49734,
+          "bytes": 38270,
           "alt": "第 2 页：快速上手。图 1-1. 学校楼顶的气温，2025年3月14日，取自temp列。"
         },
         {
@@ -1140,8 +1130,8 @@
           "h": 1424,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 37708,
-          "alt": "第 3 页：许可证。表 1-1. 气象站在5 V下的耗电，二月份连续测量一周。"
+          "bytes": 49516,
+          "alt": "第 3 页：校准。表 1-1. 气象站在5 V下的耗电，二月份连续测量一周。"
         }
       ],
       "spreads": [
@@ -1168,12 +1158,13 @@
       },
       "sandbox": {
         "file": "markdown-from-other-tools.postext",
-        "bytes": 161235,
+        "bytes": 162804,
+        "folio": "ba1f4654",
         "chapters": [
           {
             "pages": 3,
-            "hash": "799231b272b85764",
-            "lines": "392258725b2bf61a"
+            "hash": "4f556a14e8c96d46",
+            "lines": "d1a8731c9d721320"
           }
         ],
         "warnings": [
@@ -1262,6 +1253,7 @@
           "header.elements",
           "header.elements[].color",
           "header.elements[].content",
+          "header.elements[].direction",
           "header.elements[].fontFamily",
           "header.elements[].fontSize",
           "header.elements[].fontWeight",
@@ -1272,6 +1264,7 @@
           "header.elements[].parity",
           "header.elements[].placement",
           "header.elements[].textTransform",
+          "header.elements[].thickness",
           "headings",
           "headings.color",
           "headings.fontFamily",
@@ -1284,6 +1277,11 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.resourceTypes",
           "layout",
           "layout.layoutType",
           "links",
@@ -1329,6 +1327,7 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "links",
           "locale",
@@ -1338,8 +1337,8 @@
           "tableStyle",
           "unorderedLists"
         ],
-        "configLeaves": 177,
-        "designElements": 5,
+        "configLeaves": 216,
+        "designElements": 6,
         "directives": [],
         "inline": [],
         "resources": {
@@ -1389,9 +1388,10 @@
           "page-role-filters",
           "print-links",
           "resource-types",
-          "resources"
+          "resources",
+          "screen-overrides"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
@@ -1411,16 +1411,6 @@
         },
         "findings": [
           {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 21.4 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: zh, en, es, ca, fr, de, it, pt, el, ru, ja, ar"
@@ -1434,13 +1424,13 @@
       }
     },
     "ar": {
-      "hash8": "b4fcb32d",
-      "vdtHash": "10f345a9bdaf2546731b199b93557dcb644cce17",
+      "hash8": "cec9e29e",
+      "vdtHash": "0ec54abab181fd8697b15945facd55123dcfc394",
       "timings": {
-        "importMs": 1005,
-        "fontsMs": 1189,
-        "buildMs": 98,
-        "totalMs": 3413,
+        "importMs": 717,
+        "fontsMs": 123,
+        "buildMs": 95,
+        "totalMs": 1590,
         "builds": 1
       },
       "specimen": {
@@ -1453,16 +1443,16 @@
         "mirror": true,
         "body": {
           "family": "Noto Naskh Arabic",
-          "sizePt": 12.5,
-          "leadingPt": 20
+          "sizePt": 11.5,
+          "leadingPt": 18
         },
         "families": [
           "IBM Plex Sans Arabic",
           "Noto Naskh Arabic",
           "Source Code Pro"
         ],
-        "pages": 4,
-        "ownLines": 140
+        "pages": 3,
+        "ownLines": 153
       },
       "pages": [
         {
@@ -1473,7 +1463,7 @@
           "h": 1424,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 64182,
+          "bytes": 64930,
           "alt": "صفحة الافتتاح 1: Veleta."
         },
         {
@@ -1484,7 +1474,7 @@
           "h": 1424,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 41884,
+          "bytes": 39380,
           "alt": "الصفحة 2: البدء السريع. شكل 1-1. حرارة الهواء على سطح المدرسة يوم 14 مارس 2025، من عمود temp."
         },
         {
@@ -1495,19 +1485,8 @@
           "h": 1424,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 62212,
+          "bytes": 66490,
           "alt": "الصفحة 3: الطاقة. جدول 1-1. استهلاك المحطة عند 5 V، مقيسًا على مدى أسبوع من فبراير."
-        },
-        {
-          "n": 4,
-          "label": "4",
-          "role": "body",
-          "w": 1000,
-          "h": 1424,
-          "file": "p04.webp",
-          "strip": "p04.s.webp",
-          "bytes": 25580,
-          "alt": "الصفحة 4: الترخيص."
         }
       ],
       "spreads": [
@@ -1518,10 +1497,6 @@
         [
           1,
           2
-        ],
-        [
-          3,
-          null
         ]
       ],
       "binding": "right",
@@ -1539,12 +1514,13 @@
       },
       "sandbox": {
         "file": "markdown-from-other-tools.postext",
-        "bytes": 162259,
+        "bytes": 163640,
+        "folio": "ba1f4654",
         "chapters": [
           {
-            "pages": 4,
-            "hash": "95f733b7ad9166cd",
-            "lines": "d416ff20c244933a"
+            "pages": 3,
+            "hash": "46d1ae1948ba26e7",
+            "lines": "ee35740b62a1002b"
           }
         ],
         "warnings": [
@@ -1633,6 +1609,7 @@
           "header.elements",
           "header.elements[].color",
           "header.elements[].content",
+          "header.elements[].direction",
           "header.elements[].fontFamily",
           "header.elements[].fontSize",
           "header.elements[].fontWeight",
@@ -1643,6 +1620,7 @@
           "header.elements[].parity",
           "header.elements[].placement",
           "header.elements[].textTransform",
+          "header.elements[].thickness",
           "headings",
           "headings.color",
           "headings.fontFamily",
@@ -1655,6 +1633,11 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.resourceTypes",
           "layout",
           "layout.layoutType",
           "links",
@@ -1700,6 +1683,7 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "links",
           "locale",
@@ -1709,8 +1693,8 @@
           "tableStyle",
           "unorderedLists"
         ],
-        "configLeaves": 177,
-        "designElements": 5,
+        "configLeaves": 216,
+        "designElements": 6,
         "directives": [],
         "inline": [],
         "resources": {
@@ -1761,32 +1745,23 @@
           "resource-types",
           "resources",
           "right-binding",
+          "screen-overrides",
           "text-direction"
         ],
         "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 2,
+        "iterationCount": 3,
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.97
+          "worst": 1.3
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
-          {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 24.6 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -1801,13 +1776,13 @@
       }
     },
     "ja": {
-      "hash8": "81aaa10a",
-      "vdtHash": "fea216a820f5e04a75298e5de2d30f37081f9ba9",
+      "hash8": "b44ac388",
+      "vdtHash": "81466e6d71cb007c18d348642a5269cbbcaf09cf",
       "timings": {
-        "importMs": 2523,
-        "fontsMs": 1752,
-        "buildMs": 97,
-        "totalMs": 5449,
+        "importMs": 544,
+        "fontsMs": 1094,
+        "buildMs": 89,
+        "totalMs": 2345,
         "builds": 1
       },
       "specimen": {
@@ -1829,7 +1804,7 @@
           "Source Code Pro"
         ],
         "pages": 3,
-        "ownLines": 140
+        "ownLines": 153
       },
       "pages": [
         {
@@ -1851,7 +1826,7 @@
           "h": 1424,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 57436,
+          "bytes": 45744,
           "alt": "2ページ：クイックスタート。図1-1 学校の屋上の気温、2025年3月14日、temp列から。"
         },
         {
@@ -1862,8 +1837,8 @@
           "h": 1424,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 52380,
-          "alt": "3ページ：校正。表1-1 5 Vでの観測装置の消費電力。2月に1週間測定。"
+          "bytes": 64596,
+          "alt": "3ページ：電源。表1-1 5 Vでの観測装置の消費電力。2月に1週間測定。"
         }
       ],
       "spreads": [
@@ -1890,12 +1865,13 @@
       },
       "sandbox": {
         "file": "markdown-from-other-tools.postext",
-        "bytes": 163107,
+        "bytes": 164280,
+        "folio": "ba1f4654",
         "chapters": [
           {
             "pages": 3,
-            "hash": "1ddce8abcb2b0e99",
-            "lines": "4937997615c23184"
+            "hash": "649aa587bd34d91d",
+            "lines": "c30d161e1f4ac8bc"
           }
         ],
         "warnings": [
@@ -1984,6 +1960,7 @@
           "header.elements",
           "header.elements[].color",
           "header.elements[].content",
+          "header.elements[].direction",
           "header.elements[].fontFamily",
           "header.elements[].fontSize",
           "header.elements[].fontWeight",
@@ -1994,6 +1971,7 @@
           "header.elements[].parity",
           "header.elements[].placement",
           "header.elements[].textTransform",
+          "header.elements[].thickness",
           "headings",
           "headings.color",
           "headings.fontFamily",
@@ -2006,6 +1984,11 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.resourceTypes",
           "layout",
           "layout.layoutType",
           "links",
@@ -2051,6 +2034,7 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "links",
           "locale",
@@ -2060,8 +2044,8 @@
           "tableStyle",
           "unorderedLists"
         ],
-        "configLeaves": 177,
-        "designElements": 5,
+        "configLeaves": 216,
+        "designElements": 6,
         "directives": [],
         "inline": [],
         "resources": {
@@ -2111,13 +2095,14 @@
           "page-role-filters",
           "print-links",
           "resource-types",
-          "resources"
+          "resources",
+          "screen-overrides"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 2,
+        "iterationCount": 3,
         "looseLines": {
           "count": 0,
           "share": 0,
@@ -2133,16 +2118,6 @@
         },
         "findings": [
           {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 21.4 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: ja, en, es, ca, fr, de, it, pt, el, ru, zh, ar"
@@ -2156,13 +2131,13 @@
       }
     },
     "pt": {
-      "hash8": "c9fe4098",
-      "vdtHash": "d9b0ff47869e38b226110651f986d5305d0802d8",
+      "hash8": "6608f226",
+      "vdtHash": "370e79b752fbce741fd276cfefcc1d99738e6898",
       "timings": {
-        "importMs": 1987,
-        "fontsMs": 153,
-        "buildMs": 86,
-        "totalMs": 3453,
+        "importMs": 682,
+        "fontsMs": 100,
+        "buildMs": 80,
+        "totalMs": 1556,
         "builds": 1
       },
       "specimen": {
@@ -2184,7 +2159,7 @@
           "Source Serif 4"
         ],
         "pages": 3,
-        "ownLines": 140
+        "ownLines": 153
       },
       "pages": [
         {
@@ -2206,7 +2181,7 @@
           "h": 1424,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 73768,
+          "bytes": 67306,
           "alt": "Página 2: Primeiros passos. Figura 1.1. Temperatura do ar no telhado da escola, 14 de março de 2025, da coluna temp."
         },
         {
@@ -2217,7 +2192,7 @@
           "h": 1424,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 36276,
+          "bytes": 42014,
           "alt": "Página 3: Licença. Tabela 1.1. Consumo da estação em 5 V, medido durante uma semana de fevereiro."
         }
       ],
@@ -2245,12 +2220,13 @@
       },
       "sandbox": {
         "file": "markdown-from-other-tools.postext",
-        "bytes": 108816,
+        "bytes": 110282,
+        "folio": "ba1f4654",
         "chapters": [
           {
             "pages": 3,
-            "hash": "2bdcbb6f39fa6cd7",
-            "lines": "6aaca49ae7e2766c"
+            "hash": "ff42e96e76040300",
+            "lines": "ccdeca900ec08f06"
           }
         ],
         "warnings": [
@@ -2339,6 +2315,7 @@
           "header.elements",
           "header.elements[].color",
           "header.elements[].content",
+          "header.elements[].direction",
           "header.elements[].fontFamily",
           "header.elements[].fontSize",
           "header.elements[].fontWeight",
@@ -2349,6 +2326,7 @@
           "header.elements[].parity",
           "header.elements[].placement",
           "header.elements[].textTransform",
+          "header.elements[].thickness",
           "headings",
           "headings.color",
           "headings.fontFamily",
@@ -2361,6 +2339,11 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.resourceTypes",
           "layout",
           "layout.layoutType",
           "links",
@@ -2406,6 +2389,7 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "links",
           "locale",
@@ -2415,8 +2399,8 @@
           "tableStyle",
           "unorderedLists"
         ],
-        "configLeaves": 177,
-        "designElements": 5,
+        "configLeaves": 216,
+        "designElements": 6,
         "directives": [],
         "inline": [],
         "resources": {
@@ -2469,9 +2453,10 @@
           "page-role-filters",
           "print-links",
           "resource-types",
-          "resources"
+          "resources",
+          "screen-overrides"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
@@ -2486,16 +2471,6 @@
         },
         "findings": [
           {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 21.4 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: pt, en, es, ca, fr, de, it, el, ru, zh, ja, ar"
@@ -2509,13 +2484,13 @@
       }
     },
     "fr": {
-      "hash8": "9dbee895",
-      "vdtHash": "9a811f21b82e3d5452ebf88e0f123bb9aa91d1a7",
+      "hash8": "76bc46a4",
+      "vdtHash": "8af8b611d022930dbd3acc9121e6f97e569861d9",
       "timings": {
-        "importMs": 1247,
-        "fontsMs": 1882,
-        "buildMs": 88,
-        "totalMs": 3879,
+        "importMs": 679,
+        "fontsMs": 112,
+        "buildMs": 78,
+        "totalMs": 1576,
         "builds": 1
       },
       "specimen": {
@@ -2537,7 +2512,7 @@
           "Source Serif 4"
         ],
         "pages": 3,
-        "ownLines": 140
+        "ownLines": 153
       },
       "pages": [
         {
@@ -2559,7 +2534,7 @@
           "h": 1424,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 75242,
+          "bytes": 67826,
           "alt": "Page 2 : Démarrage rapide. Figure 1.1. Température de l’air sur le toit du lycée, 14 mars 2025, d’après la colonne temp."
         },
         {
@@ -2570,7 +2545,7 @@
           "h": 1424,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 39014,
+          "bytes": 45042,
           "alt": "Page 3 : Licence. Tableau 1.1. Consommation de la station sous 5 V, mesurée pendant une semaine de février."
         }
       ],
@@ -2598,12 +2573,13 @@
       },
       "sandbox": {
         "file": "markdown-from-other-tools.postext",
-        "bytes": 109088,
+        "bytes": 110416,
+        "folio": "ba1f4654",
         "chapters": [
           {
             "pages": 3,
-            "hash": "f02cefabad94928d",
-            "lines": "c8cdcfd35b4c0145"
+            "hash": "1ad71acae8e1c9b2",
+            "lines": "c6c7ec05bed9fd67"
           }
         ],
         "warnings": [
@@ -2692,6 +2668,7 @@
           "header.elements",
           "header.elements[].color",
           "header.elements[].content",
+          "header.elements[].direction",
           "header.elements[].fontFamily",
           "header.elements[].fontSize",
           "header.elements[].fontWeight",
@@ -2702,6 +2679,7 @@
           "header.elements[].parity",
           "header.elements[].placement",
           "header.elements[].textTransform",
+          "header.elements[].thickness",
           "headings",
           "headings.color",
           "headings.fontFamily",
@@ -2714,6 +2692,11 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.resourceTypes",
           "layout",
           "layout.layoutType",
           "links",
@@ -2759,6 +2742,7 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "links",
           "locale",
@@ -2768,8 +2752,8 @@
           "tableStyle",
           "unorderedLists"
         ],
-        "configLeaves": 177,
-        "designElements": 5,
+        "configLeaves": 216,
+        "designElements": 6,
         "directives": [],
         "inline": [],
         "resources": {
@@ -2822,13 +2806,14 @@
           "page-role-filters",
           "print-links",
           "resource-types",
-          "resources"
+          "resources",
+          "screen-overrides"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 2,
+        "iterationCount": 1,
         "looseLines": {
           "count": 0,
           "share": 0,
@@ -2838,16 +2823,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 21.4 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -2862,13 +2837,13 @@
       }
     },
     "de": {
-      "hash8": "f636d34d",
-      "vdtHash": "2edaee1c28712aad00b6952bca8b1efd1584714a",
+      "hash8": "69da7580",
+      "vdtHash": "1356a91886c78326c958342cdace7659cd64293d",
       "timings": {
-        "importMs": 2021,
-        "fontsMs": 227,
-        "buildMs": 96,
-        "totalMs": 3598,
+        "importMs": 683,
+        "fontsMs": 99,
+        "buildMs": 79,
+        "totalMs": 1566,
         "builds": 1
       },
       "specimen": {
@@ -2890,7 +2865,7 @@
           "Source Serif 4"
         ],
         "pages": 3,
-        "ownLines": 140
+        "ownLines": 153
       },
       "pages": [
         {
@@ -2901,7 +2876,7 @@
           "h": 1424,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 105948,
+          "bytes": 103834,
           "alt": "Kapitelauftakt, Seite 1: Veleta."
         },
         {
@@ -2912,7 +2887,7 @@
           "h": 1424,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 76384,
+          "bytes": 67562,
           "alt": "Seite 2: Schnellstart. Abbildung 1.1. Lufttemperatur auf dem Schuldach am 14. März 2025, aus der Spalte temp."
         },
         {
@@ -2923,7 +2898,7 @@
           "h": 1424,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 40016,
+          "bytes": 46780,
           "alt": "Seite 3: Lizenz. Tabelle 1.1. Stromaufnahme der Station bei 5 V, gemessen über eine Woche im Februar."
         }
       ],
@@ -2951,12 +2926,13 @@
       },
       "sandbox": {
         "file": "markdown-from-other-tools.postext",
-        "bytes": 109054,
+        "bytes": 110385,
+        "folio": "ba1f4654",
         "chapters": [
           {
             "pages": 3,
-            "hash": "af1fcb45349c3c7d",
-            "lines": "2d1c9c5bfe3d9569"
+            "hash": "40df7961fb72116d",
+            "lines": "2cfffef03cfc8678"
           }
         ],
         "warnings": [
@@ -3045,6 +3021,7 @@
           "header.elements",
           "header.elements[].color",
           "header.elements[].content",
+          "header.elements[].direction",
           "header.elements[].fontFamily",
           "header.elements[].fontSize",
           "header.elements[].fontWeight",
@@ -3055,6 +3032,7 @@
           "header.elements[].parity",
           "header.elements[].placement",
           "header.elements[].textTransform",
+          "header.elements[].thickness",
           "headings",
           "headings.color",
           "headings.fontFamily",
@@ -3067,6 +3045,11 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.resourceTypes",
           "layout",
           "layout.layoutType",
           "links",
@@ -3112,6 +3095,7 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "links",
           "locale",
@@ -3121,8 +3105,8 @@
           "tableStyle",
           "unorderedLists"
         ],
-        "configLeaves": 177,
-        "designElements": 5,
+        "configLeaves": 216,
+        "designElements": 6,
         "directives": [],
         "inline": [],
         "resources": {
@@ -3175,37 +3159,23 @@
           "page-role-filters",
           "print-links",
           "resource-types",
-          "resources"
+          "resources",
+          "screen-overrides"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 2,
+        "iterationCount": 1,
         "looseLines": {
-          "count": 2,
-          "share": 0.08,
-          "worst": 2.4
+          "count": 0,
+          "share": 0,
+          "worst": 1.85
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
-          {
-            "check": "C24",
-            "severity": "warn",
-            "detail": "2 of 25 justified lines (8.0 %) stretch past 2× (worst 2.4×); loosest: p. 1 2.4× “belung und das Gehäuse. Releases und der Issue-…”, p. 2 2.36× “Die Station läuft an einem 20-Ah-Akku, den ein…”"
-          },
-          {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 21.4 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -3220,13 +3190,13 @@
       }
     },
     "it": {
-      "hash8": "5c87aa38",
-      "vdtHash": "445e91eff7d98c9ae48a400293c50c13cb733d1d",
+      "hash8": "2886cace",
+      "vdtHash": "8d4cc967ad66d96054226e20a57c7481ca982244",
       "timings": {
-        "importMs": 2056,
-        "fontsMs": 221,
-        "buildMs": 87,
-        "totalMs": 3566,
+        "importMs": 700,
+        "fontsMs": 100,
+        "buildMs": 90,
+        "totalMs": 1528,
         "builds": 1
       },
       "specimen": {
@@ -3248,7 +3218,7 @@
           "Source Serif 4"
         ],
         "pages": 3,
-        "ownLines": 140
+        "ownLines": 153
       },
       "pages": [
         {
@@ -3259,7 +3229,7 @@
           "h": 1424,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 98902,
+          "bytes": 97032,
           "alt": "Pagina d’apertura 1: Veleta."
         },
         {
@@ -3270,7 +3240,7 @@
           "h": 1424,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 70968,
+          "bytes": 62548,
           "alt": "Pagina 2: Per cominciare. Figura 1.1. Temperatura dell’aria sul tetto della scuola, 14 marzo 2025, dalla colonna temp."
         },
         {
@@ -3281,7 +3251,7 @@
           "h": 1424,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 37718,
+          "bytes": 46938,
           "alt": "Pagina 3: Licenza. Tabella 1.1. Consumo della stazione a 5 V, misurato per una settimana di febbraio."
         }
       ],
@@ -3309,12 +3279,13 @@
       },
       "sandbox": {
         "file": "markdown-from-other-tools.postext",
-        "bytes": 108737,
+        "bytes": 109854,
+        "folio": "ba1f4654",
         "chapters": [
           {
             "pages": 3,
-            "hash": "faeaadb4b91aebd4",
-            "lines": "38a5eeba03919400"
+            "hash": "5c02a865ac6f9e2b",
+            "lines": "fad99017d5e0953b"
           }
         ],
         "warnings": [
@@ -3403,6 +3374,7 @@
           "header.elements",
           "header.elements[].color",
           "header.elements[].content",
+          "header.elements[].direction",
           "header.elements[].fontFamily",
           "header.elements[].fontSize",
           "header.elements[].fontWeight",
@@ -3413,6 +3385,7 @@
           "header.elements[].parity",
           "header.elements[].placement",
           "header.elements[].textTransform",
+          "header.elements[].thickness",
           "headings",
           "headings.color",
           "headings.fontFamily",
@@ -3425,6 +3398,11 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.resourceTypes",
           "layout",
           "layout.layoutType",
           "links",
@@ -3470,6 +3448,7 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "links",
           "locale",
@@ -3479,8 +3458,8 @@
           "tableStyle",
           "unorderedLists"
         ],
-        "configLeaves": 177,
-        "designElements": 5,
+        "configLeaves": 216,
+        "designElements": 6,
         "directives": [],
         "inline": [],
         "resources": {
@@ -3533,37 +3512,23 @@
           "page-role-filters",
           "print-links",
           "resource-types",
-          "resources"
+          "resources",
+          "screen-overrides"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
         "iterationCount": 2,
         "looseLines": {
-          "count": 2,
-          "share": 0.0833,
-          "worst": 2.77
+          "count": 0,
+          "share": 0,
+          "worst": 1.74
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
-          {
-            "check": "C24",
-            "severity": "warn",
-            "detail": "2 of 24 justified lines (8.3 %) stretch past 2× (worst 2.77×); loosest: p. 2 2.77× “Ogni sensore deriva. Veleta conserva una correz…”, p. 1 2.09× “gio e il contenitore. Le versioni e il tracker…”"
-          },
-          {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 21.4 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -3578,13 +3543,13 @@
       }
     },
     "el": {
-      "hash8": "30351e17",
-      "vdtHash": "1adb54561ac8c4a06732f78ada2d50e6bdc9335f",
+      "hash8": "9b251eb6",
+      "vdtHash": "7c0c495d79b8ffe75760592556970ca1ca2ed71a",
       "timings": {
-        "importMs": 1438,
-        "fontsMs": 1417,
-        "buildMs": 109,
-        "totalMs": 4084,
+        "importMs": 695,
+        "fontsMs": 104,
+        "buildMs": 87,
+        "totalMs": 1516,
         "builds": 1
       },
       "specimen": {
@@ -3606,7 +3571,7 @@
           "Source Serif 4"
         ],
         "pages": 3,
-        "ownLines": 140
+        "ownLines": 153
       },
       "pages": [
         {
@@ -3628,7 +3593,7 @@
           "h": 1424,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 77654,
+          "bytes": 72042,
           "alt": "Σελίδα 2: Γρήγορη εκκίνηση. Εικόνα 1.1. Θερμοκρασία αέρα στην ταράτσα του σχολείου, 14 Μαρτίου 2025, από τη στήλη temp."
         },
         {
@@ -3639,7 +3604,7 @@
           "h": 1424,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 41476,
+          "bytes": 46344,
           "alt": "Σελίδα 3: Άδεια. Πίνακας 1.1. Κατανάλωση του σταθμού στα 5 V, μετρημένη επί μία εβδομάδα του Φεβρουαρίου."
         }
       ],
@@ -3667,12 +3632,13 @@
       },
       "sandbox": {
         "file": "markdown-from-other-tools.postext",
-        "bytes": 109231,
+        "bytes": 110769,
+        "folio": "ba1f4654",
         "chapters": [
           {
             "pages": 3,
-            "hash": "716c69df11011e0b",
-            "lines": "b06f0003830495fd"
+            "hash": "ba67a1d06670ae10",
+            "lines": "451d22c1b20d6f5f"
           }
         ],
         "warnings": [
@@ -3761,6 +3727,7 @@
           "header.elements",
           "header.elements[].color",
           "header.elements[].content",
+          "header.elements[].direction",
           "header.elements[].fontFamily",
           "header.elements[].fontSize",
           "header.elements[].fontWeight",
@@ -3771,6 +3738,7 @@
           "header.elements[].parity",
           "header.elements[].placement",
           "header.elements[].textTransform",
+          "header.elements[].thickness",
           "headings",
           "headings.color",
           "headings.fontFamily",
@@ -3783,6 +3751,11 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.resourceTypes",
           "layout",
           "layout.layoutType",
           "links",
@@ -3828,6 +3801,7 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "links",
           "locale",
@@ -3837,8 +3811,8 @@
           "tableStyle",
           "unorderedLists"
         ],
-        "configLeaves": 177,
-        "designElements": 5,
+        "configLeaves": 216,
+        "designElements": 6,
         "directives": [],
         "inline": [],
         "resources": {
@@ -3891,9 +3865,10 @@
           "page-role-filters",
           "print-links",
           "resource-types",
-          "resources"
+          "resources",
+          "screen-overrides"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
@@ -3908,16 +3883,6 @@
         },
         "findings": [
           {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 21.4 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          },
-          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: el, en, es, ca, fr, de, it, pt, ru, zh, ja, ar"
@@ -3931,13 +3896,13 @@
       }
     },
     "ru": {
-      "hash8": "776571af",
-      "vdtHash": "ae3b8f5a3a83b8664aef3fd34629955f4da49ff8",
+      "hash8": "3ed90483",
+      "vdtHash": "b239b7309705a6580aa43cab606ba721dc60cfa6",
       "timings": {
-        "importMs": 2071,
-        "fontsMs": 495,
-        "buildMs": 30,
-        "totalMs": 4404,
+        "importMs": 704,
+        "fontsMs": 39,
+        "buildMs": 26,
+        "totalMs": 1575,
         "builds": 2
       },
       "specimen": {
@@ -3959,7 +3924,7 @@
           "Source Serif 4"
         ],
         "pages": 3,
-        "ownLines": 140
+        "ownLines": 153
       },
       "pages": [
         {
@@ -3970,7 +3935,7 @@
           "h": 1424,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 103038,
+          "bytes": 99814,
           "alt": "Начальная полоса 1: Veleta."
         },
         {
@@ -3981,7 +3946,7 @@
           "h": 1424,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 79084,
+          "bytes": 70358,
           "alt": "Страница 2: Быстрый старт. Рис. 1.1. Температура воздуха на крыше школы 14 марта 2025 года, столбец temp."
         },
         {
@@ -3992,7 +3957,7 @@
           "h": 1424,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 38908,
+          "bytes": 45646,
           "alt": "Страница 3: Лицензия. Таблица 1.1 Потребление станции при 5 В, измеренное за неделю в феврале."
         }
       ],
@@ -4020,12 +3985,13 @@
       },
       "sandbox": {
         "file": "markdown-from-other-tools.postext",
-        "bytes": 109149,
+        "bytes": 110463,
+        "folio": "ba1f4654",
         "chapters": [
           {
             "pages": 3,
-            "hash": "d7af3f76c8134d78",
-            "lines": "606b148051563e06"
+            "hash": "fe1903f80b024392",
+            "lines": "533180d3fb3f1211"
           }
         ],
         "warnings": [
@@ -4114,6 +4080,7 @@
           "header.elements",
           "header.elements[].color",
           "header.elements[].content",
+          "header.elements[].direction",
           "header.elements[].fontFamily",
           "header.elements[].fontSize",
           "header.elements[].fontWeight",
@@ -4124,6 +4091,7 @@
           "header.elements[].parity",
           "header.elements[].placement",
           "header.elements[].textTransform",
+          "header.elements[].thickness",
           "headings",
           "headings.color",
           "headings.fontFamily",
@@ -4136,6 +4104,11 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.resourceTypes",
           "layout",
           "layout.layoutType",
           "links",
@@ -4181,6 +4154,7 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "links",
           "locale",
@@ -4190,8 +4164,8 @@
           "tableStyle",
           "unorderedLists"
         ],
-        "configLeaves": 177,
-        "designElements": 5,
+        "configLeaves": 220,
+        "designElements": 6,
         "directives": [],
         "inline": [],
         "resources": {
@@ -4244,32 +4218,23 @@
           "page-role-filters",
           "print-links",
           "resource-types",
-          "resources"
+          "resources",
+          "screen-overrides"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
         "iterationCount": 2,
         "looseLines": {
-          "count": 1,
-          "share": 0.04,
-          "worst": 2.69
+          "count": 0,
+          "share": 0,
+          "worst": 1.61
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
-          {
-            "check": "C24",
-            "severity": "warn",
-            "detail": "1 of 25 justified lines (4.0 %) stretch past 2× (worst 2.69×); loosest: p. 1 2.69× “.org, а вопросы, не связанные с ошибками, можно…”"
-          },
-          {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 21.4 % colour, pictures or display type (aim for 25 %+)"
-          },
           {
             "check": "sandbox",
             "severity": "info",

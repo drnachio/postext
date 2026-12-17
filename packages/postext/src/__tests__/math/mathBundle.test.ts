@@ -22,8 +22,8 @@ const withReactRefresh = (code: string): string =>
 describe('bundled MathJax module (scripts/bundle-mathjax.mjs)', () => {
   it('is one self-contained ES module that renders TeX to SVG', async () => {
     const code = await bundled();
-    // No import, dynamic import or require of anything: MathJax, mhchem and
-    // the handler all live in this one file.
+    // No imports or requires left: MathJax, mhchem, fflate inflate, and the
+    // handler all live in this one self-contained file.
     expect(code).not.toMatch(/\bimport\s*[\s{*("'`]/);
     expect(code).not.toMatch(/\brequire\s*\(\s*["'`]/);
     expect(code).toContain('Apache License 2.0');

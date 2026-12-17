@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 231 · Markdown from GitHub and AI chats, set as a book ══
 // https://postext.dev/en/cookbook/markdown-from-other-tools
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: a chart drawn in code
-// Fonts: the Source and Noto families, IBM Plex Sans Arabic (SIL OFL) · Needs postext ≥ 1.119.0
+// Fonts: the Source and Noto families, IBM Plex Sans Arabic (SIL OFL) · Needs postext ≥ 1.139.5
 import {
   buildDocument, withLoadedFonts, renderPageToCanvas, defaultResourceTypes,
   registerResourceImage, inlineSvgFonts,
@@ -14,7 +14,7 @@ const RECIPE = 'markdown-from-other-tools';
 // #region palette: a cool near-black, one green accent, a pale tint for code, grey rules
 const palette = {
   ink: '#1f2427', // text
-  accent: '#1d6b52', // the one accent: headings' rule, table header, caption labels
+  accent: '#1d6b52', // the one accent: subheadings, table header, caption labels, chart
   tint: '#edf3f0', // the code listing's ground
   rule: '#bfcac5', // hairlines: table rules, the running head's rule
   muted: '#5b6863', // running heads, folios, the colophon
@@ -33,7 +33,8 @@ const FACES = {
 }[LANG] ?? { text: 'Source Serif 4', label: 'Source Sans 3' };
 const [TEXT, LABEL, MONO] = [FACES.text, FACES.label, 'Source Code Pro'];
 const CJK = LANG === 'zh' || LANG === 'ja';
-const [SIZE, LEAD] = LANG === 'ar' ? [12.5, 20] : CJK ? [9.5, 17] : [10, 14]; // pt
+const RTL = LANG === 'ar';
+const [SIZE, LEAD] = RTL ? [11.5, 18] : CJK ? [9.5, 17] : [10, 14]; // pt
 // #endregion
 
 // #region answer: GitHub-flavoured Markdown read as Postext structures
@@ -50,7 +51,7 @@ const links = { print: 'inline', urlDisplay: 'short' };
 // The picture an image names: its id, its file or the file's name without the extension.
 // ![…](day-log.svg "caption") {#fig:day} finds this resource by its fileId.
 const resources = [{ id: 'day-log', typeId: 'figure', kind: 'svg', createdAt: 0, updatedAt: 0,
-  svg: { fileId: 'day-log.svg', width: 600, height: 250 } }];
+  svg: { fileId: 'day-log.svg', width: 600, height: 310 } }];
 // Every table the Markdown makes takes this style, captioned or not.
 const tableStyle = { rules: 'horizontal', borderColor: col('rule'), borderWidth: pt(0.5),
   headerBackground: col('accent'), headerColor: col('paper'), headerFontFamily: LABEL,
@@ -60,16 +61,20 @@ const tableStyle = { rules: 'horizontal', borderColor: col('rule'), borderWidth:
 
 // #region furniture: folio and title outside on body pages, a drop folio on the first
 const head = (id, content, parity, edge, x, extra = {}) => ({ kind: 'text', id, content,
-  parity, pages: 'body', fontFamily: LABEL, fontSize: pt(CJK || LANG === 'ar' ? 8 : 7.5),
-  fontWeight: 600, letterSpacing: pt(CJK || LANG === 'ar' ? 0 : 1),
-  textTransform: CJK || LANG === 'ar' ? 'none' : 'uppercase', color: col('muted'),
+  parity, pages: 'body', fontFamily: LABEL, fontSize: pt(CJK || RTL ? 8 : 7.5),
+  fontWeight: 600, letterSpacing: pt(CJK || RTL ? 0 : 1),
+  textTransform: CJK || RTL ? 'none' : 'uppercase', color: col('muted'),
   placement: { anchor: { to: 'page', edge }, offset: { x: mm(x), y: mm(13) } }, ...extra });
 const folio = { fontWeight: 700, color: col('ink') };
+const [LEFT_PARITY, RIGHT_PARITY] = RTL ? ['odd', 'even'] : ['even', 'odd'];
 const header = { elements: [
-  head('verso-folio', '{pageNumber}', 'even', 'top-left', 18, folio),
-  head('verso-title', '{title}', 'even', 'top-left', 27),
-  head('recto-title', '{chapterTitle}', 'odd', 'top-right', -27),
-  head('recto-folio', '{pageNumber}', 'odd', 'top-right', -18, folio),
+  head('verso-folio', '{pageNumber}', LEFT_PARITY, 'top-left', 18, folio),
+  head('verso-title', '{title}', LEFT_PARITY, 'top-left', 27),
+  head('recto-title', '{chapterTitle}', RIGHT_PARITY, 'top-right', -27),
+  head('recto-folio', '{pageNumber}', RIGHT_PARITY, 'top-right', -18, folio),
+  { kind: 'rule', id: 'head-rule', pages: 'body', direction: 'horizontal', thickness: pt(0.5),
+    color: col('rule'), placement: { anchor: { to: 'container', edge: 'top-left' },
+      offset: { y: mm(17.5) }, size: { width: 'fill' } } },
 ] };
 const footer = { elements: [head('drop-folio', '{pageNumber}', 'all', 'bottom', 0,
   { ...folio, pages: 'opener', placement: { anchor: { to: 'page', edge: 'bottom' },
@@ -112,6 +117,14 @@ const config = {
     color: col('ink'), labelBold: true, labelColor: col('accent'), note: { color: col('muted') } },
   header,
   footer,
+  htmlViewer: {
+    overrides: {
+      header: { elements: [] },
+      footer: { elements: [] },
+      resourceTypes: defaultResourceTypes(LANG).map((rt) =>
+        ({ ...rt, defaultPlacement: { position: 'here' } })),
+    },
+  },
 };
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
@@ -141,26 +154,32 @@ function dayLog() {
     const exact = (Math.abs(h - tLow) < 0.01 && low) || (Math.abs(h - tHigh) < 0.01 && high);
     return [h, exact || at(h) + noise() * 0.3];
   });
-  const [x0, x1, y0, y1] = [46, 570, 222, 18]; // the plot area; 0 °C at y0, 20 °C at y1, room for "24:00"
+  const [x0, x1, y0, y1] = [46, 574, 272, 30]; // plot area: 0..20 °C, room for "24:00"
   const x = (h) => (x0 + (x1 - x0) * h / 24).toFixed(1);
   const y = (c) => (y0 + (y1 - y0) * c / 20).toFixed(1);
   const comma = !['en', 'zh', 'ja', 'ar'].includes(LANG);
   const num = (n) => (comma ? n.toFixed(1).replace('.', ',') : n.toFixed(1));
   const label = (lx, ly, text, anchor = 'middle', fill = palette.muted) =>
     `<text x="${lx}" y="${ly}" text-anchor="${anchor}" fill="${fill}">${text}</text>`;
-  const grid = [0, 5, 10, 15, 20].map((c) => `<line x1="${x0}" x2="${x1}" y1="${y(c)}"
-    y2="${y(c)}" stroke="${palette.rule}" stroke-width="${c ? 0.6 : 1}"/>`
+  const panel = `<rect x="${x0}" y="${y1}" width="${x1 - x0}" height="${y0 - y1}"`
+    + ' fill="#f5f9f7" rx="2"/>';
+  const grid = [0, 5, 10, 15, 20].map((c) => `<line x1="${x0}" x2="${x1}" y1="${y(c)}"`
+    + ` y2="${y(c)}" stroke="${palette.rule}" stroke-width="${c ? 0.6 : 1}"/>`
     + label(x0 - 8, +y(c) + 4, c, 'end')).join('');
-  const hours = [0, 3, 6, 9, 12, 15, 18, 21, 24].map((h) => label(x(h), y0 + 18,
-    `${String(h).padStart(2, '0')}:00`)).join('');
+  const hours = [0, 3, 6, 9, 12, 15, 18, 21, 24].map((h) => `<line x1="${x(h)}" x2="${x(h)}"`
+    + ` y1="${y0}" y2="${y0 + 4}" stroke="${palette.rule}" stroke-width="0.8"/>`
+    + label(x(h), y0 + 20, `${String(h).padStart(2, '0')}:00`)).join('');
   const line = points.map(([h, c], i) => `${i ? 'L' : 'M'}${x(h)} ${y(c)}`).join(' ');
-  const dot = (h, c, dy) => `<circle cx="${x(h)}" cy="${y(c)}" r="3.5" fill="${palette.accent}"/>`
+  const area = `<path d="${line} L${x1} ${y0} L${x0} ${y0} Z" fill="${palette.accent}"`
+    + ' fill-opacity="0.10"/>';
+  const dot = (h, c, dy) => `<circle cx="${x(h)}" cy="${y(c)}" r="4.2" fill="${palette.accent}"`
+    + ` stroke="${palette.paper}" stroke-width="1.8"/>`
     + label(x(h), +y(c) + dy, `${num(c)} °C`, 'middle', palette.ink);
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="250" viewBox="0 0 600 250"
-    font-family="Source Code Pro" font-size="12">${grid}${hours}
-    ${label(x0 - 8, y1 - 8, '°C', 'end')}
-    <path d="${line}" fill="none" stroke="${palette.accent}" stroke-width="2"
-      stroke-linejoin="round"/>${dot(tLow, low, 20)}${dot(tHigh, high, -10)}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="310" viewBox="0 0 600 310"`
+    + ` font-family="Source Code Pro" font-size="11.5">${panel}${grid}${hours}`
+    + `${label(x0 - 8, y1 - 12, '°C', 'end')}${area}`
+    + `<path d="${line}" fill="none" stroke="${palette.accent}" stroke-width="2.2"`
+    + ` stroke-linejoin="round"/>${dot(tLow, low, 21)}${dot(tHigh, high, -11)}</svg>`;
 }
 // #endregion
 

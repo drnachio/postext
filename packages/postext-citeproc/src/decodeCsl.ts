@@ -1,25 +1,37 @@
 import { inflateSync } from 'fflate';
 
-function inflateText(b64: string): string {
+const textDecoder = new TextDecoder();
+
+function decodeBase64(b64: string): Uint8Array {
   const bin = atob(b64);
   const bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  return new TextDecoder().decode(inflateSync(bytes));
+  return bytes;
 }
 
 /**
- * Exposes a map of raw-DEFLATE + base64 XML strings as a `Readonly<Record<string, string>>`
- * whose entries are inflated lazily on first access and memoized in place.
+ * Exposes a single raw-DEFLATE + base64 stream of concatenated UTF-8 XML
+ * documents (indexed by `[key, byteLength]` pairs) as a
+ * `Readonly<Record<string, string>>` whose stream is inflated once on first
+ * access and each entry decoded lazily and memoized in place.
  */
-export function lazyXmlRecord(packed: Readonly<Record<string, string>>): Readonly<Record<string, string>> {
+export function lazyXmlRecord(
+  packed: string,
+  entries: readonly (readonly [key: string, length: number])[],
+): Readonly<Record<string, string>> {
+  let inflated: Uint8Array | null = null;
+  const getBuffer = (): Uint8Array => (inflated ??= inflateSync(decodeBase64(packed)));
   const target: Record<string, string> = {};
-  for (const key of Object.keys(packed)) {
-    const b64 = packed[key]!;
+  let offset = 0;
+  for (const [key, length] of entries) {
+    const start = offset;
+    const end = start + length;
+    offset = end;
     Object.defineProperty(target, key, {
       enumerable: true,
       configurable: true,
       get() {
-        const value = inflateText(b64);
+        const value = textDecoder.decode(getBuffer().subarray(start, end));
         Object.defineProperty(target, key, { value, enumerable: true, configurable: true, writable: false });
         return value;
       },
