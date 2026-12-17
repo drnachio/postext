@@ -69,6 +69,15 @@ interface CacheState {
   /** The contexts measures are kept for, the last used first. */
   standing: Standing[];
   byCtx: WeakMap<BlockMeasureContext, Standing>;
+  /** Kept per-block measures scoped to this cache so clearing or releasing
+   *  `cache` frees every `MeasuredContentBlock` even while `_parseMemos`
+   *  still holds the chapter's `ContentBlock`s (#2342). */
+  keptByBlock: WeakMap<ContentBlock, Map<string, Kept>>;
+  /** Single-entry fast path for repeated lookups in the same pass, stored on
+   *  `CacheState` (weakly keyed by `cache`) rather than a module global so a
+   *  finished build never pins `cache` and its standing chapters (#2342). */
+  lastCtx?: BlockMeasureContext;
+  lastStanding?: Standing;
 }
 
 /** Contexts a cache keeps measures for: a document's own, its parts',
@@ -78,7 +87,6 @@ const MAX_STANDING = 48;
 const MAX_PER_BLOCK = 12;
 
 const states = new WeakMap<MeasurementCache, CacheState>();
-const keptByBlock = new WeakMap<ContentBlock, Map<string, Kept>>();
 let nextId = 1;
 
 /** The members of a context that are not compared member by member: the
@@ -208,15 +216,19 @@ function sameContext(now: BlockMeasureContext, before: BlockMeasureContext): boo
 
 const environment = (): string => `${measurementGeneration()}|${isMathReady() ? 1 : 0}`;
 
-let lastCtx: BlockMeasureContext | undefined;
-let lastStanding: Standing | undefined;
+/** Drop kept per-block measures associated with `cache` (e.g. between
+ *  distinct chapters of a bundle build so finished chapters' parsed blocks
+ *  and kept measures can be reclaimed, #2342). */
+export function clearKeptMeasures(cache: MeasurementCache): void {
+  states.delete(cache);
+}
 
 /** The standing context `ctx` reads as: one found equal to it, or itself.
  *  Comparing two contexts reads every block: not reads of the layout. */
-function contextOf(cache: MeasurementCache, ctx: BlockMeasureContext, tape: PassTape): Standing {
-  if (ctx === lastCtx) return lastStanding!;
+function contextOf(cache: MeasurementCache, ctx: BlockMeasureContext, tape: PassTape): { state: CacheState; standing: Standing } {
   let state = states.get(cache);
-  if (!state) states.set(cache, (state = { standing: [], byCtx: new WeakMap() }));
+  if (!state) states.set(cache, (state = { standing: [], byCtx: new WeakMap(), keptByBlock: new WeakMap() }));
+  if (state.lastCtx === ctx) return { state, standing: state.lastStanding! };
   let found = state.byCtx.get(ctx);
   if (!found) {
     const now = environment();
@@ -234,9 +246,9 @@ function contextOf(cache: MeasurementCache, ctx: BlockMeasureContext, tape: Pass
     state.standing.unshift(found);
     state.byCtx.set(ctx, found);
   }
-  lastCtx = ctx;
-  lastStanding = found;
-  return found;
+  state.lastCtx = ctx;
+  state.lastStanding = found;
+  return { state, standing: found };
 }
 
 const styleKeys = new WeakMap<object, number>();
@@ -343,9 +355,10 @@ export function measureKept(
   const tape = passTapeIfAny();
   const options = tape && cache && !rawBlock.toc && !rawBlock.index && !(globalThis as { __postextNoKeptMeasures?: boolean }).__postextNoKeptMeasures ? optionsKey(opts) : undefined;
   if (options === undefined) return measure(rawBlock, blockIdx, columnWidth, ctx, opts);
-  const key = `${contextOf(cache!, ctx, tape!).id}|${blockIdx}|${columnWidth}${options}|${measureStateKey()}`;
+  const { state, standing } = contextOf(cache!, ctx, tape!);
+  const key = `${standing.id}|${blockIdx}|${columnWidth}${options}|${measureStateKey()}`;
   const keptFor = blockAs.get(rawBlock) ?? rawBlock;
-  let entries = keptByBlock.get(keptFor);
+  let entries = state.keptByBlock.get(keptFor);
   const known = entries?.get(key);
   const counting = tape!.recording && tape!.countsReads;
   if (known && !(counting && known.reads === undefined) && known.flow.every(([start, left]) => (ctx.leftFlow?.has(start) ?? false) === left)) {
@@ -362,7 +375,7 @@ export function measureKept(
   const notes: MeasureNotes = { flow: [], wrote: false };
   const [result, reads] = counted(tape!, () => notingMeasure(notes, () => measure(rawBlock, blockIdx, columnWidth, ctx, opts)));
   if (notes.wrote || (result && (result.resourceBlock || result.dropCap || result.tableRows))) return result;
-  if (!entries) keptByBlock.set(keptFor, (entries = new Map()));
+  if (!entries) state.keptByBlock.set(keptFor, (entries = new Map()));
   else if (entries.size >= MAX_PER_BLOCK && !entries.has(key)) entries.clear();
   entries.set(key, { result, raw: rawBlock, flow: notes.flow, ...(reads !== undefined ? { reads } : {}) });
   if (!result) return null;

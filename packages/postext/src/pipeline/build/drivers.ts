@@ -32,9 +32,9 @@ import { collectContentWarnings, locateContentWarnings, cjkLooseLineWarnings, ra
 import { annotateDocument } from '../../marks/cjkMarks.js';
 import { annotateArabicMarks } from '../../marks/arabicMarks.js';
 import { overlineEmphasis } from '../../marks/emphasisOverline.js';
-import { strikeDocument } from '../../marks/strikethrough.js';
+import { strikeDocument, hasGivenStrike } from '../../marks/strikethrough.js';
 import { colorCharacterStyles } from '../../marks/characterStyles.js';
-import { highlightDocument } from '../../marks/highlightMarks.js';
+import { highlightDocument, textLineGroups } from '../../marks/highlightMarks.js';
 import { markLineDocument } from '../../marks/markLines.js';
 import { underlineDocumentLinks } from '../../marks/linkUnderline.js';
 import { buildDocumentBalanced } from './balanced.js';
@@ -280,19 +280,59 @@ function* buildDocumentSteps(
   // for the column clip, and the paragraphs whose marks meet a
   // neighbouring line.
   const harakat = annotateArabicMarks(doc);
+  // Build `textLineGroups(doc)` once and scan segments once for all five
+  // document-wide segment mark passes so absent features pay zero traversal
+  // cost (#2342). Ordering is preserved: character styles color text before
+  // overline/strike/highlight/markLine read segment colours.
+  const markGroups = textLineGroups(doc);
+  const wantCharStyle = doc.config?.characterStyles?.some((s) => s.color) ?? false;
+  const wantMarkLine = doc.config?.markStyles?.some((s) => s.line) ?? false;
+  const linkStyle = doc.config?.links?.style;
+  const wantLinkUnderline = !!linkStyle && linkStyle.underline !== 'none' && doc.config.layout.writingMode !== 'vertical-rl';
+  let hasCharStyle = false;
+  let hasStrike = false;
+  let hasHighlight = false;
+  let hasMarkLine = false;
+  let hasLink = false;
+  for (let gi = 0; gi < markGroups.length; gi++) {
+    const lines = markGroups[gi]!.lines;
+    for (let li = 0; li < lines.length; li++) {
+      const line = lines[li]!;
+      if (!hasStrike && hasGivenStrike(line)) hasStrike = true;
+      if (!hasHighlight && line.highlights !== undefined) hasHighlight = true;
+      if (!hasMarkLine && line.marks !== undefined) {
+        const lm = line.marks;
+        for (let mi = 0; mi < lm.length; mi++) {
+          if (lm[mi]!.markLine) { hasMarkLine = true; break; }
+        }
+      }
+      const segs = line.segments;
+      if (!segs) continue;
+      for (let si = 0; si < segs.length; si++) {
+        const seg = segs[si]!;
+        if (wantCharStyle && !hasCharStyle && seg.charStyle !== undefined && seg.kind !== 'space') hasCharStyle = true;
+        if (!hasStrike && (seg.strike !== undefined || seg.underline !== undefined)) hasStrike = true;
+        if (seg.mark !== undefined) {
+          hasHighlight = true;
+          if (wantMarkLine) hasMarkLine = true;
+        }
+        if (wantLinkUnderline && !hasLink && seg.href !== undefined) hasLink = true;
+      }
+    }
+  }
   // The colour of the character styles (`:span[…]{style}`), paint only:
   // before the lines below, which take the colour of their text.
-  colorCharacterStyles(doc);
+  if (hasCharStyle) colorCharacterStyles(doc, markGroups);
   // The rules over `*…*` runs under `bodyText.emphasis: 'overline'`.
   overlineEmphasis(doc);
   // The lines through struck-through text (`~~…~~`).
-  strikeDocument(doc);
+  if (hasStrike) strikeDocument(doc, markGroups);
   // The bands of the highlight marks (`:mark[…]`, #888).
-  highlightDocument(doc);
+  if (hasHighlight) highlightDocument(doc, markGroups);
   // Their lines (`markStyles[].line`), in the colour the text took above.
-  markLineDocument(doc);
+  if (hasMarkLine) markLineDocument(doc, markGroups);
   // The lines under the links (`links.style`, #1402).
-  underlineDocumentLinks(doc);
+  if (hasLink) underlineDocumentLinks(doc, markGroups);
   afterMarks(doc.pages);
   lap('post.marks');
   // Faces the text was set in that the font set could not give (#629).

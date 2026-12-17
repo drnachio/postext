@@ -19,7 +19,7 @@ import type { ResolvedMarkLineConfig, ResolvedMarkStyleConfig } from '../types.j
 import type { VDTBlock, VDTDocument, VDTLine, VDTLineMark } from '../vdt.js';
 import { segmentFont } from './cjkMarks.js';
 import { DOTTED_PITCH, DOTTED_SIZE, DOUBLE_GAP, WAVE_HEIGHT, WAVE_LENGTH } from './cjkMarks/geometry.js';
-import { markPieces, textLineGroups, type MarkPiece } from './highlightMarks.js';
+import { markPieces, textLineGroups, type MarkPiece, type TextLineGroup } from './highlightMarks.js';
 import { colorOf, strikeGeometry, type BlockLike } from './strikethrough.js';
 import { pickMarkStyle } from '../defaults/text/markStyles.js';
 import { dimensionToPx } from '../units.js';
@@ -92,11 +92,11 @@ function setMarkLines(line: VDTLine, marks: VDTLineMark[]): void {
 /** Draw the line of every highlight mark whose style has one (see the
  *  module comment). A document whose styles have no `line` is left as it
  *  was. */
-export function markLineDocument(doc: VDTDocument): void {
+export function markLineDocument(doc: VDTDocument, prebuilt?: readonly TextLineGroup[]): void {
   const styles = doc.config?.markStyles ?? [];
   const lined = styles.some((s) => s.line);
   const dpi = doc.config?.page.dpi ?? 96;
-  for (const { lines, like } of textLineGroups(doc)) {
+  for (const { lines, like } of prebuilt ?? textLineGroups(doc)) {
     // A flow block on a vertical page is set vertically; a resource
     // block's text never is.
     const block = 'lines' in like ? (like as VDTBlock) : undefined;

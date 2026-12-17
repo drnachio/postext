@@ -124,21 +124,46 @@ function sourcesByChar(spans: readonly InlineSpan[]): string[] | null {
  * cannot be matched (the block then simply has no live links).
  */
 export function linkSegments(lines: VDTLine[], spans: readonly InlineSpan[]): VDTLine[] {
-  const written = spans.some((s) => s.inserted) ? spans.filter((s) => !s.inserted) : spans;
-  const hrefs = hrefsByChar(written) ?? [];
+  // Single pass over spans to detect any feature stamped here (#2342):
+  // ~99% of blocks carry none and exit immediately without allocating.
+  let hasInserted = false;
+  let hasHref = false;
+  let hasMark = false;
+  let hasStrike = false;
+  let hasUnder = false;
+  let hasGloss = false;
+  let hasSource = false;
+  for (let i = 0; i < spans.length; i++) {
+    const s = spans[i]!;
+    if (s.inserted) { hasInserted = true; continue; }
+    if (s.charStyle?.source !== undefined) hasSource = true;
+    const links = s.links;
+    if (links) {
+      for (let j = 0; j < links.length; j++) {
+        const l = links[j]!;
+        if (l.mark) hasMark = true;
+        if (l.strike) hasStrike = true;
+        if (l.underline) hasUnder = true;
+        if (l.gloss) hasGloss = true;
+        if (!l.mark && !l.strike && !l.underline && l.href !== '') hasHref = true;
+      }
+    }
+  }
+  if (!hasHref && !hasMark && !hasStrike && !hasUnder && !hasGloss && !hasSource) return lines;
+  const written = hasInserted ? spans.filter((s) => !s.inserted) : spans;
+  const hrefs = hasHref ? (hrefsByChar(written) ?? []) : [];
   // Highlight marks (#888) ride on the link ranges and are stamped here
   // too (`VDTLineSegment.mark`).
-  const marks = marksByChar(written);
+  const marks = hasMark ? marksByChar(written) : null;
   // So does struck-through text (`VDTLineSegment.strike`).
-  const strikes = strikesByChar(written);
+  const strikes = hasStrike ? strikesByChar(written) : null;
   // And underlined text (`VDTLineSegment.underline`).
-  const unders = strikesByChar(written, 'underline');
+  const unders = hasUnder ? strikesByChar(written, 'underline') : null;
   // And the glossary uses (`VDTLineSegment.gloss`, #1988).
-  const glosses = glossesByChar(written);
+  const glosses = hasGloss ? glossesByChar(written) : null;
   // And, where a character style set words in capitals, the letters as
   // written (`VDTLineSegment.sourceText`).
-  const sources = sourcesByChar(written);
-  if (hrefs.length === 0 && !marks && !strikes && !unders && !sources && !glosses) return lines;
+  const sources = hasSource ? sourcesByChar(written) : null;
   const text = written.map((s) => s.text).join('');
   // Each mark's first and last character in the text.
   const markEdges = new Map<number, { first: number; last: number }>();

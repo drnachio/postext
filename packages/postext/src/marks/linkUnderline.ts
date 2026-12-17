@@ -17,7 +17,7 @@
 import type { VDTDocument, VDTLine, VDTLineSegment, VDTLinkUnderline } from '../vdt.js';
 import { segmentFont, segmentPositions } from './cjkMarks.js';
 import { fontEm } from '../measure/vertical.js';
-import { textLineGroups } from './highlightMarks.js';
+import { textLineGroups, type TextLineGroup } from './highlightMarks.js';
 import { BIBLIOGRAPHY_ANCHOR_PREFIX } from '../pipeline/references/citations/process.js';
 
 /** Where the underline sits under the baseline and how thick it is, in em
@@ -98,10 +98,10 @@ export function lineLinkUnderlines(line: VDTLine, block: BlockLike): VDTLinkUnde
 /** Set `VDTLine.linkUnderlines` on every line holding a link of a
  *  document that underlines its links (see the module comment). A line
  *  object shared with another build keeps the underlines it was given. */
-export function underlineDocumentLinks(doc: VDTDocument): void {
+export function underlineDocumentLinks(doc: VDTDocument, prebuilt?: readonly TextLineGroup[]): void {
   const style = doc.config?.links?.style;
   if (!style || style.underline === 'none' || doc.config.layout.writingMode === 'vertical-rl') return;
-  for (const { lines, like } of textLineGroups(doc)) {
+  for (const { lines, like } of prebuilt ?? textLineGroups(doc)) {
     for (const line of lines) {
       const runs = lineLinkUnderlines(line, like);
       if (runs.length > 0) line.linkUnderlines = runs;

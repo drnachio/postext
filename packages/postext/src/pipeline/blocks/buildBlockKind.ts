@@ -146,11 +146,15 @@ function isPlainSpan(span: InlineSpan): boolean {
 
 export function resolveBlockKind(
   rawBlock: ContentBlock,
-  ctx: BlockKindContext,
+  ctx: Omit<BlockKindContext, 'blockIdx'> & { blockIdx?: number },
+  blockIdxOverride?: number,
+  styleOverride?: BlockStyle,
 ): BlockKind {
-  const { resolved, bodyStyle, blockquoteStyle, headingPrefixes, blockIdx,
+  const { resolved, bodyStyle, blockquoteStyle, headingPrefixes,
     listLevelIndentsPx, orderedLevelIndentsPx, orderedMetrics,
-    resourceById, resourceTypeById, resourceNumberById, paragraphStyleOverride } = ctx;
+    resourceById, resourceTypeById, resourceNumberById } = ctx;
+  const blockIdx = blockIdxOverride ?? ctx.blockIdx!;
+  const paragraphStyleOverride = styleOverride !== undefined ? styleOverride : ctx.paragraphStyleOverride;
 
   switch (rawBlock.type) {
     case 'resourceBlock': {

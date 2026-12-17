@@ -353,8 +353,20 @@ export function prepareUnits(units: Unit[], c: CjkComposition, letterSpacingPx: 
   let full: Map<Unit, number> | undefined;
   let lastFont = '';
   let lastEm = 16;
+  let hasLatinOrChip = false;
+  let hasQuestion = false;
+  const wantQuestion = !plain && c.spaceAfterQuestion === true;
   for (let i = 0; i < units.length; i++) {
     const u = units[i]!;
+    if (!plain) {
+      if (u.run || (u.kind === 'atomic' && u.token?.chip !== undefined)) hasLatinOrChip = true;
+      if (wantQuestion && !hasQuestion && u.kind === 'text' && !u.run && u.graphemes === 1 && u.text.length === 1) {
+        const ch = u.text.charCodeAt(0);
+        if (ch === 0xff1f || ch === 0xff01 || (ch >= 0x203c && ch <= 0x2049 && QUESTION_MARKS.has(u.text))) {
+          hasQuestion = true;
+        }
+      }
+    }
     const cls = u.first;
     // Fast-path: ideographs and non-mark classes never produce a PunctuationBox.
     if (cls !== 'opening' && cls !== 'closing' && cls !== 'pause' && cls !== 'stop' && cls !== 'interpunct') continue;
@@ -405,6 +417,6 @@ export function prepareUnits(units: Unit[], c: CjkComposition, letterSpacingPx: 
       b.width = full.get(b)! - boxCut(b.punct);
     }
   }
-  const spaced = (c.latinSpacing.px ?? c.latinSpacing.em ?? 0) > 0 ? latinSpaces(units, c) : units;
-  return c.spaceAfterQuestion ? questionSpaces(spaced) : spaced;
+  const spaced = hasLatinOrChip && (c.latinSpacing.px ?? c.latinSpacing.em ?? 0) > 0 ? latinSpaces(units, c) : units;
+  return hasQuestion ? questionSpaces(spaced) : spaced;
 }

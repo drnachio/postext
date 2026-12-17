@@ -166,6 +166,40 @@ export function applyLineDirections(
   widthOf: (seg: VDTLineSegment, piece: string) => number,
 ): void {
   const text = par.text;
+  const parLevels = par.levels;
+  const parLen = parLevels.length;
+  if (parLen === 0) return;
+  const baseLv = par.paragraphLevel;
+  // When every character in the paragraph sits at `par.paragraphLevel`, UAX #9
+  // rule L1 can only reset trailing whitespace/separators to `par.paragraphLevel`
+  // (leaving all levels unchanged), and rule L2 is either identity (`baseLv === 0`)
+  // or exact reversal (`baseLv === 1`) — zero per-line L1/L2 work (#2342).
+  let uniform = baseLv === 0 || baseLv === 1;
+  for (let i = 0; uniform && i < parLen; i++) {
+    if (parLevels[i] !== baseLv) uniform = false;
+  }
+  if (uniform) {
+    if (baseLv === 0) return;
+    for (let li = 0; li < lines.length; li++) {
+      const line = lines[li]!;
+      const segments = line.segments;
+      if (!segments || segments.length === 0) continue;
+      let hasSource = false;
+      for (let s = 0; s < segments.length; s++) {
+        const seg = segments[s]!;
+        if (!seg.inserted && !seg.leader && seg.text.length > 0) { hasSource = true; break; }
+      }
+      if (!hasSource) continue;
+      const n = segments.length;
+      for (let s = 0; s < n; s++) segments[s]!.rtl = true;
+      if (n > 1) {
+        const order = new Array<number>(n);
+        for (let i = 0; i < n; i++) order[i] = n - 1 - i;
+        line.order = order;
+      }
+    }
+    return;
+  }
   let from = 0;
   for (let li = 0; li < lines.length; li++) {
     const line = lines[li]!;
@@ -174,10 +208,27 @@ export function applyLineDirections(
     const { next, start, end } = alignLine(segments, text, from);
     from = next;
     if (end < 0) continue;
+    // Per-line uniform fast path for pure-Arabic / pure-LTR lines inside a
+    // mixed paragraph.
+    let lineUniform = baseLv === 0 || baseLv === 1;
+    for (let i = start; lineUniform && i <= end; i++) {
+      if (parLevels[i] !== baseLv) lineUniform = false;
+    }
+    if (lineUniform) {
+      if (baseLv === 0) continue;
+      const n = segments.length;
+      for (let s = 0; s < n; s++) segments[s]!.rtl = true;
+      if (n > 1) {
+        const order = new Array<number>(n);
+        for (let i = 0; i < n; i++) order[i] = n - 1 - i;
+        line.order = order;
+      }
+      continue;
+    }
     const lv = lineLevels(par, start, end + 1);
-    const out: VDTLineSegment[] = [];
+    let out: VDTLineSegment[] | undefined;
     const levels: number[] = [];
-    let previous = par.paragraphLevel;
+    let previous = baseLv;
     let hasRtlOrNested = false;
     for (let s = 0; s < segments.length; s++) {
       const seg = segments[s]!;
@@ -204,16 +255,17 @@ export function applyLineDirections(
         }
       }
       if (cuts === undefined) {
-        out.push(seg);
+        if (out !== undefined) out.push(seg);
         let segLevel = previous;
         if (segLen > 0) {
           segLevel = ownBuf[0]!;
           for (let k = 1; k < segLen; k++) if (ownBuf[k]! < segLevel) segLevel = ownBuf[k]!;
         }
         levels.push(segLevel);
-        if ((segLevel & 1) === 1 || (par.paragraphLevel === 1 && segLevel > 1)) hasRtlOrNested = true;
+        if ((segLevel & 1) === 1 || (baseLv === 1 && segLevel > 1)) hasRtlOrNested = true;
         continue;
       }
+      if (out === undefined) out = segments.slice(0, s);
       const bounds = [0, ...cuts, segLen];
       const pieces: { text: string; from: number; to: number; level: number; width: number }[] = [];
       let total = 0;
@@ -240,7 +292,7 @@ export function applyLineDirections(
         }
         out.push(piece);
         levels.push(p.level);
-        if ((p.level & 1) === 1 || (par.paragraphLevel === 1 && p.level > 1)) hasRtlOrNested = true;
+        if ((p.level & 1) === 1 || (baseLv === 1 && p.level > 1)) hasRtlOrNested = true;
       }
     }
     // A line with nothing right to left on it paints as it always did,
@@ -248,13 +300,14 @@ export function applyLineDirections(
     // carries `level` so reflowable export keeps trailing digits and
     // punctuation inside the isolate (#2170).
     if (!hasRtlOrNested) continue;
-    for (let i = 0; i < out.length; i++) {
-      const seg = out[i]!;
+    const finalSegs = out ?? segments;
+    for (let i = 0; i < finalSegs.length; i++) {
+      const seg = finalSegs[i]!;
       const level = levels[i]!;
       if (level & 1) seg.rtl = true;
       if (level > 1) seg.level = level;
     }
-    line.segments = out;
+    if (out !== undefined) line.segments = out;
     const order = visualOrder(levels);
     let reordered = false;
     for (let i = 0; i < order.length; i++) if (order[i] !== i) { reordered = true; break; }

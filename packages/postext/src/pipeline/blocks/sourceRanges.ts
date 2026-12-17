@@ -4,19 +4,28 @@
 import type { ContentBlock } from '../../parse/index.js';
 import type { MeasuredBlock } from '../../measure/index.js';
 import { writtenText } from '../../measure/rtl/kashida.js';
-import { NO_BREAK_SPACES } from '../../measure/spaces.js';
 import { GEMINATE_DOT, endsInsideGeminate } from '../../measure/geminate.js';
 import { editingSeparator } from './editingLines.js';
-
-/** An author's soft hyphen or zero-width space: plain text (and source) a
- *  line may leave unprinted. `\s` matches neither. */
-function isUnprinted(c: string | undefined): boolean {
-  return c === '\u00AD' || c === '\u200B';
-}
 
 const SOFT_HYPHEN_CODE = 0xad;
 const ZERO_WIDTH_SPACE_CODE = 0x200b;
 const HYPHEN_CODE = 0x2d;
+
+/** Fast char-code check matching `((/\s/.test(ch) && ch !== '\u3000') || ch === '\u00AD' || ch === '\u200B')`. */
+function isSkipSeparatorCode(c: number): boolean {
+  if (c === 0x20) return true;
+  if (c > 0x20 && c < 0x00a0) return false;
+  if (c >= 0x0600 && c < 0x1680) return false;
+  if (c >= 0x4e00 && c <= 0x9fff) return false;
+  return (c >= 0x09 && c <= 0x0d) || c === 0x00a0 || c === 0x00ad
+    || c === 0x1680 || (c >= 0x2000 && c <= 0x200b) || c === 0x2028 || c === 0x2029
+    || c === 0x202f || c === 0x205f || c === 0xfeff;
+}
+
+/** Fast char-code check matching `NO_BREAK_SPACES.includes(ch)` (`\u00A0\u2007\u202F\uFEFF`). */
+function isNoBreakSpaceCode(c: number): boolean {
+  return c === 0x00a0 || c === 0x2007 || c === 0x202f || c === 0xfeff;
+}
 
 /** What a reference or a note's call counts as in a line's units (see
  *  `stampSourceRanges`): a noncharacter, which no plain text holds. */
@@ -70,33 +79,19 @@ export function stampSourceRanges(
   // offsets index, and what tells a hyphen or a separator the break added
   // from one the source carries.
   const plain = contentBlock.text;
+  const plainLen = plain.length;
   let cumPlain = 0;
-  const lastLineIdx = measured.lines.length - 1;
-  // The line's characters as plain text counts them, one string a line
-  // (#784: an array of one-character strings per line was a tenth of a
-  // book's layout). An inline `:ref` segment renders a multi-char label but
-  // occupies a single placeholder char in the block's plain text /
-  // `sourceMap` (mirrors the math placeholder): it counts as `REF_UNIT`,
-  // which matches no plain character; the later runs of a reference painted
-  // in pieces (small capitals) count 0. A note's call is one placeholder
-  // too, whatever it prints (#1806): `12`, `（1）` and `(١)` are one
-  // character of the paragraph's text.
-  const unitsOf = (line: MeasuredBlock['lines'][number]): string => {
-    if (!line.segments || line.segments.length === 0) return line.text;
-    let units = '';
-    for (const seg of line.segments) {
-      if (seg.refContinues || seg.inserted || seg.leader) continue;
-      units += seg.refResourceId !== undefined || seg.footnoteId !== undefined ? REF_UNIT : writtenText(seg);
-    }
-    return units;
-  };
-  /** The first of {@link unitsOf}, without the rest. */
+  const lines = measured.lines;
+  const lastLineIdx = lines.length - 1;
+  /** The first unit of `line` (only queried when a line ends right before a
+   *  no-break space). */
   const firstUnitOf = (line: MeasuredBlock['lines'][number]): string | undefined => {
-    if (!line.segments || line.segments.length === 0) return line.text[0];
-    for (const seg of line.segments) {
+    const segs = line.segments;
+    if (!segs || segs.length === 0) return line.text[0];
+    for (let s = 0; s < segs.length; s++) {
+      const seg = segs[s]!;
       // Brackets the layout added (a book title's 《》, a warichu note's)
-      // are no plain text.
-      // A leader (#622) is no character either.
+      // are no plain text. A leader (#622) is no character either.
       if (seg.refContinues || seg.inserted || seg.leader) continue;
       if (seg.refResourceId !== undefined || seg.footnoteId !== undefined) return REF_UNIT;
       // Tatweels kashida justification inserted are no plain text.
@@ -105,67 +100,106 @@ export function stampSourceRanges(
     }
     return undefined;
   };
-  for (let li = 0; li < measured.lines.length; li++) {
-    const line = measured.lines[li]!;
-    const units = unitsOf(line);
-    const nextFirst = li < lastLineIdx ? firstUnitOf(measured.lines[li + 1]!) : undefined;
-    // Walk the plain text along the line. An author's soft hyphen or
-    // zero-width space inside the line is plain text the line may not print
-    // (the plain path drops every U+200B); a hyphenated line's final hyphen
-    // is the break's own (a dictionary syllable, a word cut for being wider
-    // than the line) unless the source carries it there (a hard hyphen), and
-    // only then plain text.
+  for (let li = 0; li < lines.length; li++) {
+    const line = lines[li]!;
+    // Walk the plain text along the line directly across `line.segments`
+    // without concatenating a per-line units string (#784, #1631, #2342).
     let i = cumPlain;
-    // The hyphen a line opens with when it repeats the one of the compound
-    // the line before broke at (`repeatHyphen`) is not in the plain text.
-    // By character code (#1631): this loop reads every character of every
-    // line of every pass, and a one-character string and two calls for each
-    // were 5 % of a long book's layout. Past the end of `plain` the code is
-    // NaN, which equals nothing, as `undefined` did.
-    const lastUnit = units.length - 1;
     const breakHyphen = line.hyphenated === true;
     // The characters of the line's range it does not print (#1815), from
     // the line's start: the geometry gives them no width.
     let unprinted: number[] | undefined;
-    for (let u = line.repeatedHyphen && units[0] === '-' ? 1 : 0; u <= lastUnit; u++) {
-      const c = units.charCodeAt(u);
-      let p = plain.charCodeAt(i);
-      // A zero-width character the line holds and the plain text does not
-      // (a break opportunity a measurer inserted) is no source character.
-      if ((c === SOFT_HYPHEN_CODE || c === ZERO_WIDTH_SPACE_CODE) && c !== p) continue;
-      while ((p === SOFT_HYPHEN_CODE || p === ZERO_WIDTH_SPACE_CODE) && c !== p) {
-        (unprinted ??= []).push(i - cumPlain);
-        p = plain.charCodeAt(++i);
+    const segs = line.segments;
+    if (!segs || segs.length === 0) {
+      const units = line.text;
+      const lastUnit = units.length - 1;
+      for (let u = line.repeatedHyphen && units.charCodeAt(0) === HYPHEN_CODE ? 1 : 0; u <= lastUnit; u++) {
+        const c = units.charCodeAt(u);
+        let p = plain.charCodeAt(i);
+        if ((c === SOFT_HYPHEN_CODE || c === ZERO_WIDTH_SPACE_CODE) && c !== p) continue;
+        while ((p === SOFT_HYPHEN_CODE || p === ZERO_WIDTH_SPACE_CODE) && c !== p) {
+          (unprinted ??= []).push(i - cumPlain);
+          p = plain.charCodeAt(++i);
+        }
+        if (u === lastUnit && breakHyphen && c === HYPHEN_CODE && p !== HYPHEN_CODE) {
+          if (plain[i] === GEMINATE_DOT && endsInsideGeminate(plain.slice(i - 1, i + 1))) i++;
+          break;
+        }
+        i++;
       }
-      if (u === lastUnit && breakHyphen && c === HYPHEN_CODE && p !== HYPHEN_CODE) {
-        // The hyphen of a break inside an `l·l` stands for the middle dot
-        // the line drops: the dot is this line's.
-        if (plain[i] === GEMINATE_DOT && endsInsideGeminate(plain.slice(i - 1, i + 1))) i++;
-        break;
+    } else {
+      let lastSeg = -1;
+      for (let s = segs.length - 1; s >= 0; s--) {
+        const seg = segs[s]!;
+        if (seg.refContinues || seg.inserted || seg.leader) continue;
+        if (seg.refResourceId !== undefined || seg.footnoteId !== undefined || writtenText(seg).length > 0) {
+          lastSeg = s;
+          break;
+        }
       }
-      i++;
+      let isFirst = true;
+      for (let s = 0; s <= lastSeg; s++) {
+        const seg = segs[s]!;
+        if (seg.refContinues || seg.inserted || seg.leader) continue;
+        if (seg.refResourceId !== undefined || seg.footnoteId !== undefined) {
+          isFirst = false;
+          let p = plain.charCodeAt(i);
+          while (p === SOFT_HYPHEN_CODE || p === ZERO_WIDTH_SPACE_CODE) {
+            (unprinted ??= []).push(i - cumPlain);
+            p = plain.charCodeAt(++i);
+          }
+          i++;
+          continue;
+        }
+        const segText = writtenText(seg);
+        const segLen = segText.length;
+        const isLastSeg = s === lastSeg;
+        for (let k = 0; k < segLen; k++) {
+          const c = segText.charCodeAt(k);
+          if (isFirst) {
+            isFirst = false;
+            if (line.repeatedHyphen && c === HYPHEN_CODE) continue;
+          }
+          let p = plain.charCodeAt(i);
+          if ((c === SOFT_HYPHEN_CODE || c === ZERO_WIDTH_SPACE_CODE) && c !== p) continue;
+          while ((p === SOFT_HYPHEN_CODE || p === ZERO_WIDTH_SPACE_CODE) && c !== p) {
+            (unprinted ??= []).push(i - cumPlain);
+            p = plain.charCodeAt(++i);
+          }
+          if (isLastSeg && k === segLen - 1 && breakHyphen && c === HYPHEN_CODE && p !== HYPHEN_CODE) {
+            if (plain[i] === GEMINATE_DOT && endsInsideGeminate(plain.slice(i - 1, i + 1))) i++;
+            break;
+          }
+          i++;
+        }
+      }
     }
     line.plainStart = cumPlain;
     line.plainEnd = i;
     if (unprinted) line.unprinted = unprinted;
     else if (line.unprinted) delete line.unprinted;
-    // Advance past the separator the break consumed: the space (or an
-    // author's soft hyphen or zero-width space) right after the line in the
-    // plain text. A break that consumed nothing — at a syllable or a hard
-    // hyphen, between two ideographs, inside a word cut for being wider than
-    // the line — skips nothing, and neither does the last line. Nor does a
-    // no-break space the next line opens on: two runs glued by one (an
-    // italic word and the number after it) part where they meet when the
-    // group is wider than the line, and the second line keeps the space.
-    const after = plain[line.plainEnd];
-    const opensNext = after !== undefined && NO_BREAK_SPACES.includes(after) && nextFirst === after;
-    // The ideographic space (U+3000) is a character of CJK text: a line
-    // that ends before one leaves it to the next.
-    // A line that ends inside a reference label (#702) consumed a space of
-    // the label, which the plain text does not hold: the next line opens
-    // with a later piece of the reference, and nothing is skipped.
-    const insideLabel = li !== lastLineIdx && measured.lines[li + 1]!.segments?.find((s) => !s.inserted && !s.leader)?.refContinues === true;
-    const skipSeparator = li !== lastLineIdx && after !== undefined && ((/\s/.test(after) && after !== '\u3000') || isUnprinted(after)) && !opensNext && !insideLabel ? 1 : 0;
+    // Advance past the separator the break consumed.
+    let skipSeparator = 0;
+    let insideLabel = false;
+    if (li !== lastLineIdx) {
+      const nextSegs = lines[li + 1]!.segments;
+      if (nextSegs) {
+        for (let s = 0; s < nextSegs.length; s++) {
+          const seg = nextSegs[s]!;
+          if (!seg.inserted && !seg.leader) {
+            insideLabel = seg.refContinues === true;
+            break;
+          }
+        }
+      }
+      if (!insideLabel && i < plainLen) {
+        const afterCode = plain.charCodeAt(i);
+        if (isSkipSeparatorCode(afterCode)) {
+          const opensNext = isNoBreakSpaceCode(afterCode) && firstUnitOf(lines[li + 1]!) === plain[i];
+          if (!opensNext) skipSeparator = 1;
+        }
+      }
+    }
     // A block of the editing layout (#1788) keeps every space typed: the
     // ones after a line, and the forced break after them, are not the
     // next line's.
@@ -175,6 +209,13 @@ export function stampSourceRanges(
     line.sourceEnd = plainToSrcStart(line.plainEnd);
   }
 
-  const absoluteSourceMap = srcMap.map((o) => o + bodyOffset);
+  let absoluteSourceMap: number[];
+  if (bodyOffset === 0) {
+    absoluteSourceMap = srcMap.slice();
+  } else {
+    const n = srcMap.length;
+    absoluteSourceMap = new Array<number>(n);
+    for (let k = 0; k < n; k++) absoluteSourceMap[k] = srcMap[k]! + bodyOffset;
+  }
   return { prefixLen, absoluteSourceMap };
 }

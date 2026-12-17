@@ -10,16 +10,16 @@
  */
 
 import type { VDTDocument } from '../vdt.js';
-import { textLineGroups } from './highlightMarks.js';
+import { textLineGroups, type TextLineGroup } from './highlightMarks.js';
 
 /** Paint the words of every character style run of `doc` in its style's
  *  colour (see the module comment). */
-export function colorCharacterStyles(doc: VDTDocument): void {
+export function colorCharacterStyles(doc: VDTDocument, prebuilt?: readonly TextLineGroup[]): void {
   const styles = doc.config?.characterStyles;
   if (!styles || !styles.some((s) => s.color)) return;
   const colors = new Map<string, string>();
   for (const s of styles) if (s.color) colors.set(s.id, s.color.hex);
-  for (const { lines } of textLineGroups(doc)) {
+  for (const { lines } of prebuilt ?? textLineGroups(doc)) {
     for (const line of lines) {
       // A coloured word is a copy: the measurement cache shares a line's
       // segments with every other copy of the paragraph (#1609).

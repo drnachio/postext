@@ -40,7 +40,7 @@
 
 import type { VDTBlock, VDTDocument, VDTLine, VDTLineMark, VDTLineSegment } from '../vdt.js';
 import { segmentFont, segmentPositions } from './cjkMarks.js';
-import { textLineGroups } from './highlightMarks.js';
+import { textLineGroups, type TextLineGroup } from './highlightMarks.js';
 import { CENTRAL } from '../measure/cjk/cjkAnnotate.js';
 import { hasCJK } from '../measure/cjk/cjk.js';
 import { measureTextWidth } from '../measure/canvas.js';
@@ -200,15 +200,20 @@ export function lineStrikes(line: VDTLine, block: BlockLike, vertical = false, r
  *  by two builds (a cached measurement) gets its strikes again, once. */
 const given = new WeakMap<VDTLine, VDTLineMark[]>();
 
+/** Whether `line` was given strikethrough/underline marks by an earlier pass. */
+export function hasGivenStrike(line: VDTLine): boolean {
+  return given.has(line);
+}
+
 /** Draw the strikethrough and underline lines of every line of the
  *  document that holds struck-through or underlined text (see the module comment): paragraphs, headings,
  *  list items, notes and the texts of resource blocks (table cells,
  *  captions), which are set horizontally on every page. */
-export function strikeDocument(doc: VDTDocument): void {
+export function strikeDocument(doc: VDTDocument, prebuilt?: readonly TextLineGroup[]): void {
   // As `underlineDocumentLinks` decides whether links get their own line.
   const style = doc.config?.links?.style;
   const links = !!style && style.underline !== 'none' && doc.config.layout.writingMode !== 'vertical-rl';
-  for (const { lines, like } of textLineGroups(doc)) {
+  for (const { lines, like } of prebuilt ?? textLineGroups(doc)) {
     // A flow block on a vertical page is set vertically; a resource
     // block's text never is.
     const block = 'lines' in like ? (like as VDTBlock) : undefined;

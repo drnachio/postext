@@ -469,22 +469,38 @@ function current(cache: MeasurementCache): MeasurementCache {
   return cache;
 }
 
+/** Upper bound on entries retained in a single `MeasurementCache._blocks` map:
+ *  large enough to cover every block of any single chapter across all passes
+ *  while preventing unbounded multi-chapter or multi-book heap growth (#2342). */
+const MAX_CACHE_BLOCKS = 4_000;
+
 /** The cached block under `key`, or `measure()` kept under it: a copy
  *  either way. `started` is when the caller began building the key, read
  *  only when a benchmark listens (`util/perfTap.ts`). */
 function throughCache(cache: MeasurementCache, key: string, started: number, measure: () => MeasuredBlock): MeasuredBlock {
   const tap = perfTap();
-  const cached = current(cache)._blocks.get(key);
+  const blocks = current(cache)._blocks;
+  const cached = blocks.get(key);
   const found = tap ? perfNow() : 0;
   tap?.('measure.key', found - started);
   if (cached) {
+    // Refresh recency so repeated refrains/headings across chapters stay hot.
+    blocks.delete(key);
+    blocks.set(key, cached);
     const copy = cloneMeasuredBlock(cached);
     tap?.('measure.hit', perfNow() - found);
     return copy;
   }
   const result = measure();
   freezeMeasured(result);
-  cache._blocks.set(key, result);
+  if (blocks.size >= MAX_CACHE_BLOCKS) {
+    let drop = MAX_CACHE_BLOCKS >> 2;
+    for (const oldKey of blocks.keys()) {
+      blocks.delete(oldKey);
+      if (--drop <= 0) break;
+    }
+  }
+  blocks.set(key, result);
   tap?.('measure.miss', perfNow() - found);
   return cloneMeasuredBlock(result);
 }

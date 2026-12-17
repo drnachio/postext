@@ -163,11 +163,12 @@ function linePlacedVisual(line: VDTLine, block: BlockLike, mayHaveMarks: boolean
         if (mk) {
           if (markedIdx === undefined) {
             markedIdx = [];
-            isMarked = new Array<boolean>(idx).fill(false);
+            if (idx > 0) isMarked = new Array<boolean>(idx).fill(false);
           }
           markedIdx.push(idx);
-          isMarked!.push(true);
-        } else if (isMarked !== undefined) {
+          if (isMarked !== undefined) isMarked.push(true);
+        } else if (markedIdx !== undefined) {
+          if (isMarked === undefined) isMarked = new Array<boolean>(idx).fill(true);
           isMarked.push(false);
         }
       }
@@ -358,8 +359,8 @@ function pairNeed(
     }
     return need;
   }
-  const lIsMarked = lower.isMarked!;
-  const uIsMarked = upper.isMarked!;
+  const lIsMarked = lower.isMarked;
+  const uIsMarked = upper.isMarked;
   let uStart = 0;
   for (let l = 0; l < lLen; l++) {
     const lx0 = lx0s[l]!;
@@ -370,7 +371,7 @@ function pairNeed(
     } else {
       while (uStart < uLen && uMaxX1[uStart]! <= lx0) uStart++;
     }
-    const lMark = lIsMarked[l]!;
+    const lMark = lIsMarked === undefined ? true : lIsMarked[l]!;
     const lSeg = lSegs[l]!;
     const lShift = lSeg.baselineShift ?? 0;
     let lAsc = -1;
@@ -379,7 +380,7 @@ function pairNeed(
       if (ux0 >= lx1) break;
       const ux1 = ux1s[u]!;
       if (ux1 <= lx0 || ux1 <= ux0) continue;
-      if (!lMark && !uIsMarked[u]!) continue;
+      if (!lMark && !(uIsMarked === undefined ? true : uIsMarked[u]!)) continue;
       if (lAsc < 0) lAsc = inkOfWord(lower, l, b.block, language).ascent - lShift;
       const uSeg = uSegs[u]!;
       const uShift = uSeg.baselineShift ?? 0;
