@@ -15,7 +15,7 @@ B. Pérez Galdós
 
 :::frame{slot="back"}
 :::paragraphs{style="cover-blurb-first"}
-At nightfall the eye surgeon Teodoro Golfín loses his way among the iron mines of Socartes, in the north of Spain, and is led out of the pits by Pablo, a young man blind from birth who knows every path by heart.
+At nightfall, the eye surgeon Teodoro Golfín loses his way among the iron mines of Socartes, in the north of Spain, and is led out of the pits by Pablo, a young man blind from birth who knows every path by heart.
 :::
 
 :::paragraphs{style="cover-blurb"}

@@ -27,9 +27,9 @@ Pintura de cubierta generada con modelos de difusión. Compuesto en Source Serif
 
 # Perdido {style="chapter" number="I"}
 
-Se puso el sol. Tras el breve crepúsculo vino tranquila y oscura la noche, en cuyo negro seno murieron poco á poco los últimos rumores de la tierra soñolienta, y el viajero siguió adelante en su camino, apresurando su paso á medida que avanzaba el de la noche. Iba por angosta vereda, de esas qué sobre el césped traza el constante pisar de hombres y brutos, y subia sin cansancio por un cerro en cuyas vertientes se alzaban pintorescos grupos de guinderos, hayas y robles. (Ya se ve que estamos en el Norte de España.)
+Se puso el sol. Tras el breve crepúsculo vino tranquila y oscura la noche, en cuyo negro seno murieron poco á poco los últimos rumores de la tierra soñolienta, y el viajero siguió adelante en su camino, apresurando su paso á medida que avanzaba el de la noche. Iba por angosta vereda, de esas que sobre el césped traza el constante pisar de hombres y brutos, y subia sin cansancio por un cerro en cuyas vertientes se alzaban pintorescos grupos de guinderos, hayas y robles. (Ya se ve que estamos en el Norte de España.)
 
-Era un hombre de mediana edad, de complexion récia, de buena talla, ancho de espaldas, resuelto de ademanes, firme de andadur, basto de facciones, de mirar osado y vivo, ligero á pesar de su regular obesidad, y (dígase de una vez aunque sea prematuro) excelente persona por doquiera que se le mirara. Vestia el traje propio de los señores acomodados que viajan en verano, con el redondo sombrerete que debe á su fealdad el nombre de hongo, gemelos de campo pendientes de una correa, y grueso baston que, entre paso y paso, le servia para apalear á las zarzas cuando extendian sus ramas llenas de afiladas uñas para atraparle la ropa.
+Era un hombre de mediana edad, de complexion récia, de buena talla, ancho de espaldas, resuelto de ademanes, firme de andadura, basto de facciones, de mirar osado y vivo, ligero á pesar de su regular obesidad, y (dígase de una vez aunque sea prematuro) excelente persona por doquiera que se le mirara. Vestia el traje propio de los señores acomodados que viajan en verano, con el redondo sombrerete que debe á su fealdad el nombre de hongo, gemelos de campo pendientes de una correa, y grueso baston que, entre paso y paso, le servia para apalear á las zarzas cuando extendian sus ramas llenas de afiladas uñas para atraparle la ropa.
 
 Detúvose, y mirando á todo el círculo del horizonte, parecia impaciente y desasosegado. Sin duda no tenia gran confianza en la exactitud de su itinerario y aguardaba el paso de algun aldeano que le diese buenos informes topográficos para llegar pronto y derechamente á su destino.
 
@@ -51,7 +51,7 @@ El discreto Golfin se sentó tan tranquilamente como podria haberlo hecho en el 
 
 —Vamos—dijo el viajero lleno de gozo,—humanidad tenemos. Ese es el canto de una muchacha; sí, es voz de mujer, y voz preciosísima. Me gusta la música popular de este país... Ahora calla... Oigamos, que pronto ha de volver á empezar... Ya, ya suena otra vez. ¡Qué voz tan bella, qué melodía tan conmovedora! Creeríase que sale de las profundidades de la tierra y que el señor de Golfin, el hombre más sério y ménos supersticioso del mundo, va á andar en tratos ahora con los silfos, ondinas, gnomos, hadas y toda la chusma emparentada con la loca de la casa... Pero, si no me engaña el oido, la voz se aleja... La graciosa cantora se va... ¡Eh! Muchacha, aguarda, detén el paso.
 
-La voz, que durante breve rato habia regalado con encantadora música el oido del hombre extraviado, se iba perdiendo en la inmensidad tenebrosa, y á los gritos de Golfin, el canto extinguióse por completo. Sin duda la misteriosa entidad guómica, que entretenia su soledad subterránea cantando tristes amores, se habia asustado de la brusca interrupcion del hombre, huyendo á las más hondas entrañas de la tierra, donde moran, avaras de sus propios fulgores, las piedras preciosas.
+La voz, que durante breve rato habia regalado con encantadora música el oido del hombre extraviado, se iba perdiendo en la inmensidad tenebrosa, y á los gritos de Golfin, el canto extinguióse por completo. Sin duda la misteriosa entidad gnómica, que entretenia su soledad subterránea cantando tristes amores, se habia asustado de la brusca interrupcion del hombre, huyendo á las más hondas entrañas de la tierra, donde moran, avaras de sus propios fulgores, las piedras preciosas.
 
 —Esta es una situacion divina—murmuró Golfin, considerando que no podia hacer mejor cosa que dar lumbre á su cigarro.—No hay mal que cien años dure. Aguardemos fumando. Me he lucido con querer venir solo y á pié á las minas de Socartes. Mi equipaje habrá llegado primero, lo que prueba de un modo irrebatible las ventajas del adelante, siempre adelante.
 
@@ -81,7 +81,9 @@ La voz que esto decia era juvenil y agradable, y resonaba con las simpáticas in
 
 —Esta no es la entrada de las minas. La entrada es por la pasadera de Rabagones, donde está el camino y el ferro-carril en construccion. Por allá hubiera usted llegado en diez minutos al establecimiento. Por aquí tardaremos más, porque hay bastante distancia y muy mal camino. Estamos en la última zona de explotacion y hemos de atravesar algunas galerías y túneles, bajar escaleras, pasar trincheras, remontar taludes, descender el plano inclinado; en fin, recorrer todas las minas de Socartes desde un extremo, que es este, hasta el otro extremo donde están los talleres, los hornos, las máquinas, el laboratorio y las oficinas.
 
-—Pues á fé mia que ha sido floja mi equivocacion—dijo Golfin riendo. —Yo le guiaré á usted con mucho gusto, porque conozco estos sitios perfectamente.
+—Pues á fé mia que ha sido floja mi equivocacion—dijo Golfin riendo.
+
+—Yo le guiaré á usted con mucho gusto, porque conozco estos sitios perfectamente.
 
 Golfin, hundiendo sus piés en la tierra, resbalando aquí y bailoteando más allá, tocó al fin el benéfico suelo de la vereda, y su primera accion fué examinar al bondadoso jóven. Breve rato estuvo el doctor dominado por la sorpresa.
 

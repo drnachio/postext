@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 226 · One cover design for three print-on-demand printers ═══
 // https://postext.dev/en/cookbook/one-cover-three-printers
 // Code: MIT · Text: B. Pérez Galdós, tr. C. Bell (public domain) · Art: diffusion models
-// Fonts: Source Serif 4, Fraunces, Source Sans 3 (SIL OFL 1.1) · Needs postext ≥ 1.104.0
+// Fonts: Source Serif 4, Fraunces, Source Sans 3 (SIL OFL 1.1) · Needs postext ≥ 1.139.4
 //
 // Marianela, a 6 × 9 in novel, printed three ways: a KDP hardcover, an IngramSpark paperback
 // and a Lulu casewrap. Each version names its platform's binding profile; the cover is
@@ -116,6 +116,24 @@ const head = (id, content, parity) => text(id, content, { ...label(6.8), parity,
   at('page', 'top', 0, 12));
 // #endregion
 
+// Screen edition (htmlViewer.overrides): continuous flow, compact container-anchored
+// front matter, no print running heads, folios or forced page breaks.
+const inBox = (id, h, ys) => {
+  const s = headingStyles.find((x) => x.id === id);
+  return { ...s, breakBefore: { enabled: false }, advancedDesign: design(h,
+    s.advancedDesign.slot.elements.map((e, i) => ({ ...e,
+      placement: at('container', 'top', 0, ys[i], e.placement.size) }))) };
+};
+const screen = {
+  page: { margins: { top: mm(14), bottom: mm(14), left: mm(16), right: mm(16), mirror: false } },
+  header: { elements: [] }, footer: { elements: [] },
+  headingStyles: [
+    inBox('title-page', 72, [4, 24, 36, 42, 50, 62]),
+    inBox('rights', 14, [6]),
+    inBox('chapter', 50, [8, 26, 40]),
+  ],
+};
+
 const config = {
   locale: t({ en: 'en-gb', es: 'es' }),
   colorPalette,
@@ -126,7 +144,8 @@ const config = {
   bodyText: { fontFamily: 'Source Serif 4', fontSize: pt(10.3), lineHeight: pt(LEAD),
     color: col('ink'), boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
     textAlign: 'justify', firstLineIndent: mm(4.5), indentAfterHeading: false, avoidWidows: true,
-    hyphenation: { enabled: true }, optimalLineBreaking: true, avoidOrphans: true },
+    hyphenation: { enabled: true }, optimalLineBreaking: true, avoidOrphans: true,
+    avoidRunts: true },
   headings: { fontFamily: 'Fraunces', color: col('ink'), textAlign: 'center' },
   headingStyles,
   paragraphStyles: [
@@ -136,7 +155,7 @@ const config = {
   header: { elements: [head('v', '{title}', 'even'), head('r', '{chapterTitle}', 'odd')] },
   footer: { elements: [text('f', '{pageNumber}', { ...face('Source Serif 4', 9.5, col('ink')),
     pages: 'body' }, at('page', 'bottom', 0, -12))] },
-  production, cover,
+  production, cover, htmlViewer: { overrides: screen },
 };
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
