@@ -473,6 +473,9 @@ export function reconstructRichLines(
           if (token.refPageIndex !== undefined) spaceSeg.refPageIndex = token.refPageIndex;
           spaceSeg.refContinues = true;
         }
+        if (token.labelTab) spaceSeg.labelTab = true;
+        if (token.charStyle) spaceSeg.charStyle = token.charStyle;
+        if (token.charTracking !== undefined) spaceSeg.tracking = token.charTracking;
         lineSegments.push(spaceSeg);
         textParts.push(token.text);
       }

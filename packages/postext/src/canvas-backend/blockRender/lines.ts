@@ -205,7 +205,7 @@ function renderComposedLine(
   // characters took other forms than in the string it was measured in
   // (`contextText.ts`). Down a vertical page a line in one style is one
   // call: the vertical painter sets it cell by cell.
-  if (segments && segments.length > 0 && (!verticalPaintActive() || segments.some(composedSegmentIsStyled))) {
+  if (segments && segments.length > 0 && (!verticalPaintActive() || (style.wordSpacing ?? 0) !== 0 || segments.some((s) => composedSegmentIsStyled(s) || (s.kind === 'space' && s.charStyle !== undefined)))) {
     renderComposedSegments(ctx, segments, line.bbox.x, line.baseline, style, undefined, tracking, cuts);
     return;
   }
