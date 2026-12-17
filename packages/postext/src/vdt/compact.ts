@@ -45,17 +45,27 @@ const TAG_UINT8ARRAY = 0x0b;
 const textEncoder = new TextEncoder();
 const textDecoder = new TextDecoder();
 
-/** Pure-TS 64-bit FNV-1a matching `rust/crates/layout/src/vdt.rs::vdt_fnv1a64`. */
+/** Pure-TS 64-bit FNV-1a (16-bit limbs, ES2017-safe, no BigInt literals) matching `rust/crates/layout/src/vdt.rs::vdt_fnv1a64`. */
 function fnv1a64Ts(bytes: Uint8Array, offset: number, len: number): [number, number] {
-  let h = 0xcbf29ce484222325n;
-  const prime = 0x00000100000001b3n;
-  const mask = 0xffffffffffffffffn;
+  // 0xcbf29ce484222325 split into 4 × 16-bit limbs (little-endian).
+  let h0 = 0x2325;
+  let h1 = 0x8422;
+  let h2 = 0x9ce4;
+  let h3 = 0xcbf2;
   const end = offset + len;
   for (let i = offset; i < end; i++) {
-    h ^= BigInt(bytes[i]!);
-    h = (h * prime) & mask;
+    h0 ^= bytes[i]!;
+    // Multiply by 0x00000100_000001b3 = 0x1b3 + (1 << 40).
+    const n0 = h0 * 0x1b3;
+    const n1 = h1 * 0x1b3 + (n0 >>> 16);
+    const n2 = h2 * 0x1b3 + (n1 >>> 16) + ((h0 & 0xff) << 8);
+    const n3 = h3 * 0x1b3 + (n2 >>> 16) + (h0 >>> 8) + ((h1 & 0xff) << 8);
+    h0 = n0 & 0xffff;
+    h1 = n1 & 0xffff;
+    h2 = n2 & 0xffff;
+    h3 = n3 & 0xffff;
   }
-  return [Number(h & 0xffffffffn) >>> 0, Number((h >> 32n) & 0xffffffffn) >>> 0];
+  return [((h1 << 16) | h0) >>> 0, ((h3 << 16) | h2) >>> 0];
 }
 
 function hash64(bytes: Uint8Array, offset: number, len: number): [number, number] {
