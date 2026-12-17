@@ -22,6 +22,7 @@
       "mirrored-margins",
       "paragraph-styles",
       "color-palette",
+      "screen-overrides",
       "pdf-export"
     ]
   },
@@ -33,10 +34,17 @@
     "polish-novel-chapter",
     "quotes-by-passage-language"
   ],
-  "engine": { "postext": "1.133.0", "postextPdf": "1.133.0" },
+  "engine": { "postext": "1.139.9", "postextPdf": "1.139.9" },
   "kit": ["core", "fonts", "viewer", "pdf", "cjk"],
   "sample": { "locales": ["en", "es"] },
   "capture": { "hero": [2, 3], "card": "spread", "pages": "all" },
+  "downloads": { "pdf": true },
+  "folio": {
+    "paper": { "type": "bookWove", "grammage": 80, "shade": "#fdfcf9" },
+    "binding": { "type": "paperback", "cover": "case", "coverMaterial": "paper", "coverColor": "#26456e" },
+    "surface": { "type": "linen" },
+    "lighting": { "environment": "daylight" }
+  },
   "credits": {
     "authors": [{ "name": "Ignacio Ferro", "github": "drnachio" }],
     "text": [
@@ -57,5 +65,5 @@
   },
   "license": { "code": "MIT", "content": "CC-BY-4.0" },
   "created": "2026-12-13",
-  "updated": "2026-12-13"
+  "updated": "2026-12-17"
 }
