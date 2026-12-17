@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "scielo-article-bilingual",
-  "sourceHash": "9092876f82d0d692ea7966a7b38ba0a7db8486b1e96e1b48062bf15eb2f6b876",
+  "sourceHash": "8d914ca107fde448def6de07d23fcf8f0cb2f802606e998b80142e9dcf48dc1f",
   "engine": {
-    "postext": "1.134.0",
+    "postext": "1.139.9",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-13T05:20:52.723Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-17T09:11:02.235Z",
   "variants": {
     "en": {
-      "hash8": "9f1a4bb7",
-      "vdtHash": "39c19f1b896a597100cfb8ae0084214c6232ab38",
+      "hash8": "ea0b2fdc",
+      "vdtHash": "0415006dae0be138e51856bb92f7c654ee0e521d",
       "timings": {
-        "importMs": 23781,
-        "fontsMs": 8,
-        "buildMs": 319,
-        "totalMs": 26601,
+        "importMs": 663,
+        "fontsMs": 6,
+        "buildMs": 120,
+        "totalMs": 1671,
         "builds": 1
       },
       "specimen": {
@@ -29,40 +29,41 @@
         "gutterMm": 6,
         "mirror": true,
         "body": {
-          "family": "Alegreya",
+          "family": "Alegreya@lnum",
           "sizePt": 9.6,
           "leadingPt": 13
         },
         "families": [
           "Alegreya",
           "Alegreya Sans",
-          "Alegreya Sans@tnum"
+          "Alegreya Sans@lnum+tnum",
+          "Alegreya@lnum"
         ],
         "pages": 2,
-        "ownLines": 171
+        "ownLines": 178
       },
       "pages": [
         {
           "n": 1,
-          "label": "214",
+          "label": "215",
           "role": "opener",
           "w": 1000,
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 143772,
-          "alt": "Opening page 214: Germination of two quinoa ecotypes under rising salinity."
+          "bytes": 144616,
+          "alt": "Opening page 215: Germination of two quinoa ecotypes under rising salinity."
         },
         {
           "n": 2,
-          "label": "215",
+          "label": "216",
           "role": "body",
           "w": 1000,
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 106632,
-          "alt": "Page 215: Analysis. Table 1. Final germination and mean germination time (MGT) of both ecotypes by NaCl concentration, means of four dishes of 50 seeds."
+          "bytes": 127346,
+          "alt": "Page 216: Statistical analysis. Table 1. Final germination and mean germination time (MGT) of both ecotypes by NaCl concentration, means of four dishes of 50 seeds."
         }
       ],
       "spreads": [
@@ -89,12 +90,13 @@
       },
       "sandbox": {
         "file": "scielo-article-bilingual.postext",
-        "bytes": 26273,
+        "bytes": 27307,
+        "folio": "9b0f788f",
         "chapters": [
           {
             "pages": 2,
-            "hash": "1e7e99ff8353aab9",
-            "lines": "3b7507a1bc6499c7"
+            "hash": "2f72736120bccdad",
+            "lines": "d2c5b51b187afdd9"
           }
         ]
       },
@@ -118,6 +120,7 @@
           "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
+          "bodyText.figureStyle",
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
           "bodyText.fontSize",
@@ -169,6 +172,8 @@
           "citations.bibliography",
           "citations.bibliography.fontSize",
           "citations.bibliography.lineHeight",
+          "citations.bibliography.title",
+          "citations.hyphenateNames",
           "citations.style",
           "colorPalette",
           "colorPalette[].id",
@@ -225,6 +230,10 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].textTransform",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -240,6 +249,16 @@
           "page.margins.top",
           "page.sizePreset",
           "page.width",
+          "paragraphStyles",
+          "paragraphStyles[].color",
+          "paragraphStyles[].firstLineIndent",
+          "paragraphStyles[].fontFamily",
+          "paragraphStyles[].fontSize",
+          "paragraphStyles[].id",
+          "paragraphStyles[].lineHeight",
+          "paragraphStyles[].marginTop",
+          "paragraphStyles[].spaceBetween",
+          "paragraphStyles[].textAlign",
           "resourceTypes",
           "resourceTypes[].captionPrefix",
           "resourceTypes[].counterFormat",
@@ -259,7 +278,8 @@
           "tableStyle.headerColor",
           "tableStyle.headerFontFamily",
           "tableStyle.headerFontSize",
-          "tableStyle.rules"
+          "tableStyle.rules",
+          "tableStyle.splitInline"
         ],
         "configSections": [
           "bodyText",
@@ -271,18 +291,24 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
+          "paragraphStyles",
           "resourceTypes",
           "tableStyle"
         ],
-        "configLeaves": 420,
+        "configLeaves": 435,
         "designElements": 17,
         "directives": [
           ":::abstract",
           ":::callout",
           "::resource",
+          ":::paragraphs",
+          ":::acknowledgments",
+          ":::data-availability",
+          ":::conflict",
           ":::bibliography",
           ":::references"
         ],
@@ -298,12 +324,12 @@
         },
         "fonts": [
           {
-            "family": "Alegreya Sans@tnum",
+            "family": "Alegreya Sans@lnum+tnum",
             "weight": 400,
             "style": "normal"
           },
           {
-            "family": "Alegreya Sans@tnum",
+            "family": "Alegreya Sans@lnum+tnum",
             "weight": 700,
             "style": "normal"
           },
@@ -328,14 +354,24 @@
             "style": "normal"
           },
           {
-            "family": "Alegreya",
+            "family": "Alegreya@lnum",
             "weight": 400,
             "style": "italic"
           },
           {
-            "family": "Alegreya",
+            "family": "Alegreya@lnum",
             "weight": 400,
             "style": "normal"
+          },
+          {
+            "family": "Alegreya@lnum",
+            "weight": 700,
+            "style": "normal"
+          },
+          {
+            "family": "Alegreya",
+            "weight": 400,
+            "style": "italic"
           },
           {
             "family": "Alegreya",
@@ -359,7 +395,9 @@
           "localised-labels",
           "opener-design",
           "page-role-filters",
+          "paragraph-styles",
           "resource-types",
+          "screen-overrides",
           "super-subscripts",
           "table-model",
           "unnumbered-headings"
@@ -368,16 +406,21 @@
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 3,
+        "iterationCount": 2,
         "looseLines": {
           "count": 1,
-          "share": 0.0192,
-          "worst": 2.01
+          "share": 0.0185,
+          "worst": 2.08
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -392,13 +435,13 @@
       }
     },
     "es": {
-      "hash8": "80eab6f6",
-      "vdtHash": "e637039fd6512e2f07bc1753bb11df6a8a54e613",
+      "hash8": "33350d55",
+      "vdtHash": "37a675b98b7d9243e3b0734140690cd13a9f5313",
       "timings": {
-        "importMs": 23784,
-        "fontsMs": 8,
-        "buildMs": 321,
-        "totalMs": 26605,
+        "importMs": 659,
+        "fontsMs": 6,
+        "buildMs": 132,
+        "totalMs": 1674,
         "builds": 1
       },
       "specimen": {
@@ -411,40 +454,41 @@
         "gutterMm": 6,
         "mirror": true,
         "body": {
-          "family": "Alegreya",
+          "family": "Alegreya@lnum",
           "sizePt": 9.6,
           "leadingPt": 13
         },
         "families": [
           "Alegreya",
           "Alegreya Sans",
-          "Alegreya Sans@tnum"
+          "Alegreya Sans@lnum+tnum",
+          "Alegreya@lnum"
         ],
         "pages": 2,
-        "ownLines": 171
+        "ownLines": 178
       },
       "pages": [
         {
           "n": 1,
-          "label": "214",
+          "label": "215",
           "role": "opener",
           "w": 1000,
           "h": 1333,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 140716,
-          "alt": "Página de apertura 214: Germinación de dos ecotipos de quinua bajo salinidad creciente."
+          "bytes": 147122,
+          "alt": "Página de apertura 215: Germinación de dos ecotipos de quinua bajo salinidad creciente."
         },
         {
           "n": 2,
-          "label": "215",
+          "label": "216",
           "role": "body",
           "w": 1000,
           "h": 1333,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 123534,
-          "alt": "Página 215: Análisis. Tabla 1. Germinación final y tiempo medio de germinación (TMG) de los dos ecotipos según la concentración de NaCl, medias de cuatro placas de 50 semillas."
+          "bytes": 138876,
+          "alt": "Página 216: Análisis estadístico. Tabla 1. Germinación final y tiempo medio de germinación (TMG) de los dos ecotipos según la concentración de NaCl, medias de cuatro placas de 50 semillas."
         }
       ],
       "spreads": [
@@ -471,12 +515,13 @@
       },
       "sandbox": {
         "file": "scielo-article-bilingual.postext",
-        "bytes": 25996,
+        "bytes": 27640,
+        "folio": "9b0f788f",
         "chapters": [
           {
             "pages": 2,
-            "hash": "a5ab658dc6fff23b",
-            "lines": "0579c080306bd26a"
+            "hash": "5b51906a27ae2e70",
+            "lines": "3cb115886d59a522"
           }
         ]
       },
@@ -500,6 +545,7 @@
           "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
+          "bodyText.figureStyle",
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
           "bodyText.fontSize",
@@ -551,6 +597,8 @@
           "citations.bibliography",
           "citations.bibliography.fontSize",
           "citations.bibliography.lineHeight",
+          "citations.bibliography.title",
+          "citations.hyphenateNames",
           "citations.style",
           "colorPalette",
           "colorPalette[].id",
@@ -607,6 +655,10 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].textTransform",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -622,6 +674,16 @@
           "page.margins.top",
           "page.sizePreset",
           "page.width",
+          "paragraphStyles",
+          "paragraphStyles[].color",
+          "paragraphStyles[].firstLineIndent",
+          "paragraphStyles[].fontFamily",
+          "paragraphStyles[].fontSize",
+          "paragraphStyles[].id",
+          "paragraphStyles[].lineHeight",
+          "paragraphStyles[].marginTop",
+          "paragraphStyles[].spaceBetween",
+          "paragraphStyles[].textAlign",
           "resourceTypes",
           "resourceTypes[].captionPrefix",
           "resourceTypes[].counterFormat",
@@ -641,7 +703,8 @@
           "tableStyle.headerColor",
           "tableStyle.headerFontFamily",
           "tableStyle.headerFontSize",
-          "tableStyle.rules"
+          "tableStyle.rules",
+          "tableStyle.splitInline"
         ],
         "configSections": [
           "bodyText",
@@ -653,18 +716,24 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
+          "paragraphStyles",
           "resourceTypes",
           "tableStyle"
         ],
-        "configLeaves": 420,
+        "configLeaves": 435,
         "designElements": 17,
         "directives": [
           ":::abstract",
           ":::callout",
           "::resource",
+          ":::paragraphs",
+          ":::acknowledgments",
+          ":::data-availability",
+          ":::conflict",
           ":::bibliography",
           ":::references"
         ],
@@ -680,12 +749,12 @@
         },
         "fonts": [
           {
-            "family": "Alegreya Sans@tnum",
+            "family": "Alegreya Sans@lnum+tnum",
             "weight": 400,
             "style": "normal"
           },
           {
-            "family": "Alegreya Sans@tnum",
+            "family": "Alegreya Sans@lnum+tnum",
             "weight": 700,
             "style": "normal"
           },
@@ -710,14 +779,24 @@
             "style": "normal"
           },
           {
-            "family": "Alegreya",
+            "family": "Alegreya@lnum",
             "weight": 400,
             "style": "italic"
           },
           {
-            "family": "Alegreya",
+            "family": "Alegreya@lnum",
             "weight": 400,
             "style": "normal"
+          },
+          {
+            "family": "Alegreya@lnum",
+            "weight": 700,
+            "style": "normal"
+          },
+          {
+            "family": "Alegreya",
+            "weight": 400,
+            "style": "italic"
           },
           {
             "family": "Alegreya",
@@ -741,7 +820,9 @@
           "localised-labels",
           "opener-design",
           "page-role-filters",
+          "paragraph-styles",
           "resource-types",
+          "screen-overrides",
           "super-subscripts",
           "table-model",
           "unnumbered-headings"
@@ -754,12 +835,17 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.82
+          "worst": 1.77
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
           {
             "check": "sandbox",
             "severity": "info",

@@ -121,6 +121,61 @@ export function createApparatusRules(deps: ApparatusRulesDeps) {
     out.push(rule('dl.pt-gls > div', ['padding-inline-start: 1.5em', 'text-indent: -1.5em', 'margin-block-end: 0.35em']));
   }
   out.push(rule('dl.pt-gls dt, dl.pt-gls dd', ['display: inline', 'margin: 0']));
+  // Margin glossary definitions (`glossary.margin`, #1989, #2387): rendered as
+  // compact `<aside class="pt-margin-gloss">` right after the defining paragraph.
+  const gm = config.glossary?.margin;
+  if (gm?.enabled) {
+    const gmStyle = gm.paragraphStyle
+      ? config.paragraphStyles.find((s) => s.id === gm.paragraphStyle)
+      : undefined;
+    const { darkPage, ink: darkInk } = darkPageFallback(config.page.backgroundColor);
+    const inkMax = darkPage ? DARK_PAGE_INK_LUMINANCE : 0.85;
+    if (gmStyle) {
+      const mPx = px(gmStyle.fontSize);
+      const mCol = legibleOnLight(gmStyle.color, [body.color, darkInk], inkMax) ?? gmStyle.color;
+      const rawBold = gmStyle.boldColor ?? (mCol.hex !== body.color.hex ? mCol : undefined);
+      const mBoldCol = legibleOnLight(rawBold, [body.boldColor, mCol, darkInk], inkMax);
+      const borderCol = mBoldCol ?? mCol;
+      const mNoHyphens = gmStyle.hyphenation === false;
+      out.push(rule('aside.pt-margin-gloss', [
+        'margin: 0.45em 0 0.85em',
+        'padding-inline-start: 0.75em',
+        `border-inline-start: 2px solid ${borderCol.hex}`,
+        gmStyle.fontFamily !== body.fontFamily && fam(gmStyle.fontFamily),
+        mPx !== bodyPx && `font-size: ${round(mPx / bodyPx)}em`,
+        lh(gmStyle.lineHeight, mPx),
+        mCol.hex !== body.color.hex && color(mCol),
+        `text-align: ${ALIGN[gmStyle.textAlign] ?? 'start'}`,
+        mNoHyphens ? 'hyphens: none' : 'hyphens: manual',
+        mNoHyphens && '-epub-hyphens: none',
+        mNoHyphens && '-webkit-hyphens: none',
+      ]));
+      const mBoldDecls = [
+        mBoldCol && color(mBoldCol),
+        gmStyle.boldFontWeight !== body.boldFontWeight && `font-weight: ${gmStyle.boldFontWeight}`,
+      ];
+      if (mBoldDecls.some(Boolean)) out.push(rule('aside.pt-margin-gloss strong, aside.pt-margin-gloss b', mBoldDecls));
+      const rawItalic = gmStyle.italicColor ?? (mCol.hex !== body.color.hex ? mCol : undefined);
+      const mItalicCol = legibleOnLight(rawItalic, [body.italicColor, mCol, darkInk], inkMax);
+      if (mItalicCol && mItalicCol.hex !== body.italicColor?.hex) {
+        out.push(rule('aside.pt-margin-gloss em, aside.pt-margin-gloss i', [color(mItalicCol)]));
+      }
+    } else {
+      out.push(rule('aside.pt-margin-gloss', [
+        'margin: 0.45em 0 0.85em',
+        'padding-inline-start: 0.75em',
+        'border-inline-start: 2px solid currentColor',
+        'font-size: 0.85em',
+        'text-align: start',
+      ]));
+    }
+    out.push(rule('aside.pt-margin-gloss p', [
+      'text-indent: 0',
+      bodyHang && 'padding-inline-start: 0',
+      'margin: 0 0 0.35em',
+    ]));
+    out.push(rule('aside.pt-margin-gloss p:last-child', ['margin-block-end: 0']));
+  }
   out.push(rule('dfn', ['font-style: inherit']));
   out.push(rule('abbr[title]', ['text-decoration: none']));
   // Index group heads and entries (#2121): honour config.index and

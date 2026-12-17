@@ -1,8 +1,8 @@
 # "One dialogue, nine sets of quotation marks" {name="Postext Cookbook" tag="Nº 242"}
 
-A traveller and a guard on a station platform: one dialogue in seven languages, English twice. The Markdown types every mark as `"` or `'`; each card is a document set with its own `locale` and `quotes: 'auto'`.
+A passenger and a guard on a station platform: one exchange set in seven languages, English in both US and UK conventions. The Markdown types every mark straight as `"` or `'`; each card is a document built with its own `locale` and `quotes: 'auto'`.
 
-The last card sets the German text in »…«, a pair of the publisher's own.
+Card 10 resets the German dialogue in »…« and ›…‹, a custom book-setting pair defined in config.
 
 :::paragraphs{style="colophon"}
 Set in Literata and Archivo (SIL OFL) · Text: Postext Cookbook

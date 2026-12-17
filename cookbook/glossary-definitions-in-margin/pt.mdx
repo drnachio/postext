@@ -9,7 +9,7 @@ aliases: ["glossário na margem", "termos-chave", "definições marginais", "mar
 
 ## O que você vai compor
 
-A dupla de abertura de uma unidade sobre o ciclo das rochas num livro de ciências da Terra do ensino médio, de 200 × 260 mm, composto em Literata com Fira Sans para os títulos e as notas. A margem externa mede 58 mm. Cada termo-chave sai em itálico azul-ardósia na primeira vez que o texto o usa, e a sua definição fica na margem ao lado dessa linha: onze termos em duas páginas, sem nenhuma nota posta à mão. Uma faixa cor de areia leva o número da unidade na abertura, e um fio fino ao longo da margem separa as notas do texto.
+A dupla de abertura de uma unidade sobre o ciclo das rochas num livro de ciências da Terra do ensino médio, de 200 × 260 mm, composto em Literata com Fira Sans para os títulos e as notas. A margem externa mede 58 mm. Cada termo-chave sai em itálico azul-ardósia na primeira vez que o texto o usa, e a sua definição fica na margem ao lado dessa linha: onze termos em duas páginas, sem nenhuma nota posta à mão. Uma faixa cor de areia com um bloco azul-ardósia leva o número da unidade sobre a margem na abertura, e um fio fino desce em linha com esse bloco para separar as notas do texto.
 
 ## Preparo
 
@@ -43,7 +43,7 @@ As notas usam um estilo de parágrafo do livro, não um boxe: Fira Sans de 7,5 p
 
 <Excerpt region="running-heads" />
 
-A margem comporta uma nota de quatro linhas em 44 mm, e os fólios e o cabeço ficam sobre a mancha de texto, não sobre as notas. O fio é um elemento do cabeço desenhado a 3 mm do texto; um boxe na margem tiraria espaço das notas, por isso o único fundo colorido destas páginas é a faixa da abertura.
+A margem comporta uma nota de quatro linhas em 44 mm, e os fólios e o cabeço ficam sobre a mancha de texto, não sobre as notas. O fio é um elemento do cabeço desenhado a 3 mm do texto, alinhado com a borda direita do bloco azul-ardósia da abertura; um boxe de altura inteira na margem tiraria espaço das notas. Para HTML fluido, `htmlViewer.overrides` retira cabeços, fólios, fio e definições marginais e passa a uma abertura compacta.
 
 ## Variações
 
@@ -62,5 +62,5 @@ Uma diagramação com uma coluna lateral reservada a flutuantes (`layout.sideCol
 
 ## Erros comuns
 
-- Um elemento do cabeço ou do rodapé que entra na margem (um boxe, um fólio, uma aba) tira espaço das notas: desde o postext 1.134.3, uma nota desce para passar um elemento no alto e sobe a partir de um no pé, e usa o fallback quando eles não lhe deixam espaço. Um boxe da altura toda da margem não deixa espaço nenhum; dê cor à margem com um fio ou com uma faixa que termine acima da primeira nota.
+- Um elemento do cabeço ou do rodapé que entra na margem (um boxe, um fólio, uma aba) tira espaço das notas: uma nota desce para passar um elemento no alto e sobe a partir de um no pé, e usa o fallback quando eles não lhe deixam espaço. Um boxe da altura toda da margem não deixa espaço nenhum; dê cor à margem com um fio ou com uma faixa que termine acima da primeira nota.
 - Dois usos em linhas próximas empilham as notas para baixo; um grupo de termos novos perto do pé da página pode mandar o último para uma nota de rodapé. Espalhe os primeiros usos pelo texto.

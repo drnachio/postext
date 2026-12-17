@@ -28,7 +28,8 @@
       "heading-attributes",
       "page-size",
       "color-palette",
-      "pdf-export"
+      "pdf-export",
+      "screen-overrides"
     ]
   },
   "answers": [
@@ -40,14 +41,14 @@
     "hyphenationFallback"
   ],
   "related": [
+    "quotes-by-passage-language",
     "polish-novel-chapter",
     "cyrillic-specimen-twelve-languages",
-    "one-page-six-languages",
-    "column-arithmetic-by-country"
+    "one-page-six-languages"
   ],
   "engine": {
-    "postext": "1.127.0",
-    "postextPdf": "1.127.0"
+    "postext": "1.139.9",
+    "postextPdf": "1.139.9"
   },
   "kit": [
     "core",
@@ -64,9 +65,33 @@
   "capture": {
     "hero": 3,
     "card": "page",
-    "doc": [0, 4, 5, 9],
+    "doc": [
+      0,
+      4,
+      5,
+      9
+    ],
     "sandbox": "first",
     "pages": "all"
+  },
+  "folio": {
+    "paper": {
+      "type": "uncoated",
+      "grammage": 150,
+      "shade": "#fcfbf8"
+    },
+    "binding": {
+      "type": "paperback",
+      "cover": "case",
+      "coverMaterial": "paper",
+      "coverColor": "#2d4a5e"
+    },
+    "surface": {
+      "type": "linen"
+    },
+    "lighting": {
+      "environment": "daylight"
+    }
   },
   "credits": {
     "authors": [
@@ -102,5 +127,5 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-12-12",
-  "updated": "2026-12-12"
+  "updated": "2026-12-17"
 }

@@ -20,33 +20,12 @@
 import type { ExerciseData, ExerciseRecord, ResolvedConfig, VDTBlock, VDTComicPage, VDTDocument, VDTFrame, VDTLine, VDTLineSegment, VDTPage } from 'postext';
 import { exerciseDataOf, canonicalLocaleTag, comicBalloonKind, labelPlainText, comicBalloonText, comicSpeakerName, composedPaintOrder, composedReadingOrder, dimensionToPx, framePageRect, isComicSpreadPartner, joinComicSpread, pickTableStyle } from 'postext';
 import type {
-  CalloutNode,
-  ComicNode,
-  ComposedNode,
-  FileModel,
-  FigureNode,
-  HeadingEntry,
-  HeadingNode,
-  InlineItem,
-  ListItemNode,
-  ListNode,
-  MathNode,
-  ScoreNode,
-  Node,
-  NoteModel,
-  ParagraphNode,
-  QuoteNode,
-  TableCellNode,
-  TableNode,
-  TocNode,
-  TocRowNode,
-  StanzaNode,
-  CodeNode,
-  CodeRun,
-  VerseLineNode,
-  VerseNode,
-  WrapFloat,
+  CalloutNode, CodeNode, CodeRun, ComicNode, ComposedNode, FigureNode, FileModel,
+  HeadingEntry, HeadingNode, InlineItem, ListItemNode, ListNode, MathNode, Node,
+  NoteModel, ParagraphNode, QuoteNode, ScoreNode, StanzaNode, TableCellNode,
+  TableNode, TocNode, TocRowNode, VerseLineNode, VerseNode, WrapFloat,
 } from './model.js';
+import { MARGIN_GLOSS_PREFIX, marginGlossAnchor, recordMarginGlossAnchors, type MarginGlossIndex } from './glossaryList.js';
 import { figureLabelsOverlay } from './labels.js';
 import { calloutHead } from './calloutHead.js';
 import { CSS_PX_PER_PT, drawnBoxSvg } from './exercises.js';
@@ -263,6 +242,7 @@ class DocWalker {
    *  units, and their boxes by their own container id. */
   private readonly exerciseData?: ExerciseData;
   private readonly exerciseBoxes = new Map<number, { record: ExerciseRecord; outer: boolean }>();
+  private readonly glossIndex: MarginGlossIndex = { byTerm: new Map(), byPage: new Map() };
 
   constructor(
     private readonly book: BookModel,
@@ -609,7 +589,9 @@ class DocWalker {
 
   private record(block: VDTBlock, top: Node): void {
     if (this.floating || block.contentIndex === undefined) return;
-    this.flow.push({ index: block.contentIndex, top, file: this.file! });
+    const anchor = { index: block.contentIndex, top, file: this.file! };
+    this.flow.push(anchor);
+    recordMarginGlossAnchors(this.glossIndex, block, anchor);
   }
 
   // --- blocks --------------------------------------------------------------
@@ -1440,9 +1422,10 @@ class DocWalker {
    *  highest content index up to its own, after the floats already read
    *  there; ahead of the document's first block when none comes before. */
   private readFloat(group: VDTBlock[]): void {
+    const isMarginGloss = group[0]!.id.startsWith(MARGIN_GLOSS_PREFIX);
     const index = group[0]!.contentIndex;
-    let anchor: (typeof this.flow)[number] | undefined;
-    if (index !== undefined) {
+    let anchor: (typeof this.flow)[number] | undefined = isMarginGloss ? marginGlossAnchor(this.glossIndex, group[0]!) : undefined;
+    if (!anchor && index !== undefined) {
       for (let i = this.flow.length - 1; i >= 0; i--) {
         if (this.flow[i]!.index <= index) {
           anchor = this.flow[i];
@@ -1467,6 +1450,9 @@ class DocWalker {
       this.file = saved.file;
     }
     if (temp.nodes.length === 0) return;
+    if (isMarginGloss) {
+      for (const n of temp.nodes) if (n.k === 'p') { n.marginGloss = true; delete n.cls; }
+    }
     if (!anchor) {
       const at = first ? Math.max(0, file.nodes.indexOf(first.top)) : file.nodes.length;
       file.nodes.splice(at, 0, ...temp.nodes);

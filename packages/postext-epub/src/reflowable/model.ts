@@ -117,6 +117,10 @@ export interface ParagraphNode {
   /** An entry of a printed glossary (#1988): the entries in a row are
    *  written as one definition list (`glossaryList.ts`). */
   gloss?: true;
+  /** A margin glossary definition (`glossary.margin`, #1989, #2387):
+   *  placed after the paragraph that introduces its term and wrapped in
+   *  `<aside class="pt-margin-gloss">` (`glossaryList.ts`). */
+  marginGloss?: true;
 }
 
 export interface HeadingNode {

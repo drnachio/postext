@@ -41,7 +41,7 @@ Every pebble on a beach has a history longer than any mountain range now standin
 
 ## Minerals and rocks
 
-The solid Earth is built from :glspl{mineral}. Geologists have named more than six thousand of them, but about a dozen make up almost all of the crust. Quartz, the feldspars and the micas are the most common; calcite comes next, in limestone and in the shells of sea animals. Each mineral can be told apart by its hardness, its colour, the way it breaks and the shape of its crystals.
+The solid Earth is built from :glspl{mineral}. Geologists have named more than six thousand of them, but about a dozen make up almost all of the crust. Quartz, the feldspars and the micas are the most common; calcite comes next, in limestone and in marine shells. Each mineral can be told apart by its hardness, its colour, the way it breaks and the shape of its crystals.
 
 A :gls{rock} is a mixture. Granite, for example, is made of quartz, feldspar and mica, and you can see the three in a polished kitchen worktop: glassy grey grains, pink or white blocks and small black flakes. Some rocks hold a single mineral, as pure limestone does. Geologists sort all rocks into three families by the way they formed, not by what they look like, because two rocks of the same colour may have very different stories.
 
@@ -57,7 +57,7 @@ No rock lasts for ever at the surface. Rain soaks into its cracks, freezes in wi
 
 :Gls{erosion} then carries the broken material away. Rivers move most of it, but wind, glaciers and landslides do their share. All this loose material is called :gls{sediment}. It comes to rest where the water slows down: in lakes, deltas and, above all, on the sea floor, where it builds up in layers.
 
-Over millions of years the lower layers are buried under the weight of new ones. Water is squeezed out, and minerals carried by groundwater (mostly calcite and silica) glue the grains together. This change from loose grains to solid rock is :gls{lithification}, and its product is a :gls{sedimentary}. Sandstone, shale and conglomerate form this way. Many keep fossils and are the main record of the history of life.
+Over millions of years the lower layers are buried under the weight of new ones. Water is squeezed out, and minerals carried by groundwater (mostly calcite and silica) cement the grains together. This change from loose grains to solid rock is :gls{lithification}, and its product is a :gls{sedimentary}. Sandstone, shale and conglomerate form this way. Many keep fossils and are the main record of the history of life.
 
 ## Changed by heat and pressure
 
@@ -70,9 +70,10 @@ These processes link the three families of rock into the :gls{cycle}. An igneous
 The cycle is slow. The oldest rocks found on Earth, in northern Canada, are about four billion years old, and some of the grains of sand on a beach today have been through the cycle more than once.
 
 :::callout{type="check" title="Check your understanding"}
-1. Why is an igneous rock that cools underground coarser than one that cools at the surface?
-2. Name the two processes that must happen before sediment can be carried to the sea.
-3. Draw the rock cycle and mark one path that never passes through magma.
+1. Why is an igneous rock that cools underground coarser than one at the surface?
+2. Name the two processes that break rock down and carry sediment to the sea.
+3. How does a sedimentary rock become metamorphic without melting?
+4. Draw the rock cycle and mark one path that never passes through magma.
 :::
 
 :::paragraphs{style="colophon"}

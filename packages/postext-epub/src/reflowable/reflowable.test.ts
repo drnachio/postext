@@ -2009,4 +2009,28 @@ describe('composite {attr.*} heading metadata in reflowable EPUB (#2112)', () =>
     expect(metaPos).toBeGreaterThan(h1Pos);
     expect(figPos).toBeGreaterThan(metaPos);
   });
+
+  it('suppresses first-line indent on the opening paragraph inside callouts when indentAfterHeading is false (#2384)', async () => {
+    const pt = (value: number) => ({ value, unit: 'pt' as const });
+    const cfg: typeof baseConfig = {
+      ...baseConfig,
+      bodyText: { ...baseConfig.bodyText, firstLineIndent: pt(14), indentAfterHeading: false },
+      calloutStyles: [{ id: 'abstract', title: 'Abstract', body: { fontSize: pt(9), lineHeight: pt(13), textAlign: 'left' } }],
+    };
+    const md = '# Study\n\n:::callout{type="abstract"}\nOpening paragraph.\n\nSecond paragraph.\n:::';
+    const { pub, files } = await render([layOut(md, cfg)]);
+    expectSound(pub, files);
+    const css = String(pub.items.find((i) => i.href === 'styles/book.css')?.data ?? '');
+    expect(css).toContain('aside.pt-callout-abstract > .pt-callout-title + p');
+    expect(css).toMatch(/aside\.pt-callout-abstract > p:first-child, aside\.pt-callout-abstract > \.pt-callout-title \+ p, aside\.pt-callout-abstract > \.pt-callout-icon \+ p \{\n {2}text-indent: 0;\n\}/);
+    // When indentFirstInBox is explicitly true, the opening paragraph keeps its indent.
+    const cfgKeep: typeof baseConfig = {
+      ...cfg,
+      bodyText: { ...cfg.bodyText, indentFirstInBox: true },
+    };
+    const { pub: pubKeep, files: filesKeep } = await render([layOut(md, cfgKeep)]);
+    expectSound(pubKeep, filesKeep);
+    const cssKeep = String(pubKeep.items.find((i) => i.href === 'styles/book.css')?.data ?? '');
+    expect(cssKeep).not.toContain('aside.pt-callout-abstract > .pt-callout-title + p');
+  });
 });

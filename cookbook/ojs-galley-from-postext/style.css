@@ -1,16 +1,19 @@
 /* The OJS desk: each note's galley files, the issue's Crossref deposit, above the pages. */
-#ojs { background: #f2ede8; color: #22201e; padding: 24px 28px 30px;
-  font: 14px/1.45 system-ui, sans-serif; }
+#ojs { background: #f4eee8; color: #22201e; padding: 24px 28px 30px;
+  font: 14px/1.45 'Public Sans', system-ui, sans-serif; }
 #ojs .kicker { margin: 0 0 6px; font: 600 12px/1.2 ui-monospace, Menlo, monospace; color: #8c3b2e; }
-#ojs h2 { margin: 0 0 18px; font: 700 28px/1.1 system-ui, sans-serif; }
-.desk { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 24px; align-items: start; }
+#ojs h2 { margin: 0 0 18px; font: 700 28px/1.1 'Public Sans', system-ui, sans-serif; }
+.desk { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 24px;
+  align-items: start; }
 #ojs table { width: 100%; border-collapse: collapse; background: #fff; }
-#ojs th { padding: 12px 10px 6px; text-align: left; font: 600 13px/1.35 system-ui, sans-serif;
-  border-top: 3px solid #8c3b2e; }
-#ojs td { padding: 5px 10px; border-top: 1px solid #e6dfd8; font: 12px/1.4 ui-monospace, Menlo, monospace; }
+#ojs th { padding: 12px 10px 6px; text-align: left;
+  font: 600 13px/1.35 'Public Sans', system-ui, sans-serif; border-top: 3px solid #8c3b2e; }
+#ojs td { padding: 5px 10px; border-top: 1px solid #e6dfd8;
+  font: 12px/1.4 ui-monospace, Menlo, monospace; }
 #ojs td:nth-child(3) { text-align: right; white-space: nowrap; }
-#ojs td a { color: #8c3b2e; font: 600 13px/1.2 system-ui, sans-serif; }
+#ojs td a { color: #8c3b2e; font: 600 13px/1.2 'Public Sans', system-ui, sans-serif; }
 #deposit td { border-top: 3px solid #56606a; padding-top: 12px; padding-bottom: 12px; }
 #ojs pre { max-height: 560px; margin: 0; padding: 14px 16px; overflow: auto; background: #22201e;
-  color: #ece6e0; border-radius: 6px; font: 11.5px/1.5 ui-monospace, Menlo, monospace; }
+  color: #ece6e0; border-radius: 6px; font: 11.5px/1.5 ui-monospace, Menlo, monospace;
+  white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (max-width: 1000px) { .desk { grid-template-columns: 1fr; } }

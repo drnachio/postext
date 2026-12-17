@@ -35,6 +35,12 @@ redistributed, embedded in PDF/X output intents and altered.
   colprof -qm -kp 0.0 0.3 0.94 0.94 0.48 -l300 [-Z m for FOGRA52] FOGRA51
   ```
 
+  Optional ArgyllCMS diagnostic tags (`DevD`, `CIED`, `targ`, ~111 KB of embedded
+  CGATS measurement tables) are stripped from the shipped binaries while keeping
+  all colour lookup tables (`A2B0/1/2`, `B2A0/1/2`, `gamt`, `wtpt`, `bkpt`,
+  `desc`, `cprt`, `dmnd`, `arts`) bit-for-bit identical and updating the ICC
+  header size and MD5 Profile ID (ICC.1:2010 §7.2.18).
+
   They are released under CC0 like the colord set. ECI's own `PSOcoated_v3.icc`
   and `PSOuncoated_v3_FOGRA52.icc` describe the same conditions but may not be
   redistributed; a user who has them (or a profile from their printer) can

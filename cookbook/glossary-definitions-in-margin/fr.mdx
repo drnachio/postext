@@ -9,7 +9,7 @@ aliases: ["glossaire en marge", "mots clés", "définitions marginales", "marge 
 
 ## Ce que vous allez composer
 
-La double page d’ouverture d’une unité sur le cycle des roches dans un manuel de sciences de la Terre du lycée, au format 200 × 260 mm, composée en Literata avec Fira Sans pour les titres et les notes. La marge extérieure mesure 58 mm. Chaque mot clé est imprimé en italique bleu ardoise la première fois que le texte l’emploie, et sa définition se tient dans la marge à côté de cette ligne : onze termes sur deux pages, sans aucune note placée à la main. Un bandeau sable porte le numéro de l’unité sur l’ouverture, et un filet fin le long de la marge sépare les notes du texte.
+La double page d’ouverture d’une unité sur le cycle des roches dans un manuel de sciences de la Terre du lycée, au format 200 × 260 mm, composée en Literata avec Fira Sans pour les titres et les notes. La marge extérieure mesure 58 mm. Chaque mot clé est imprimé en italique bleu ardoise la première fois que le texte l’emploie, et sa définition se tient dans la marge à côté de cette ligne : onze termes sur deux pages, sans aucune note placée à la main. Un bandeau sable doté d’un pavé ardoise porte le numéro de l’unité au-dessus de la marge sur l’ouverture, et un filet fin prolonge ce pavé pour séparer les notes du texte.
 
 ## Préparation
 
@@ -43,7 +43,7 @@ Les notes prennent un style de paragraphe du livre, pas un encadré : Fira Sans
 
 <Excerpt region="running-heads" />
 
-La marge accueille une note de quatre lignes sur 44 mm, et les folios et le titre courant restent au-dessus du bloc de texte, pas au-dessus des notes. Le filet est un élément du titre courant tracé à 3 mm du texte ; un encadré dans la marge prendrait la place des notes, si bien que le seul aplat de ces pages est le bandeau de l’ouverture.
+La marge accueille une note de quatre lignes sur 44 mm, et les folios et le titre courant restent au-dessus du bloc de texte, pas au-dessus des notes. Le filet est un élément du titre courant tracé à 3 mm du texte, aligné sur le bord droit du pavé ardoise de l’ouverture ; un encadré sur toute la hauteur de la marge prendrait la place des notes. En HTML fluide, `htmlViewer.overrides` retire les titres courants, les folios, le filet et les définitions marginales, et passe à une ouverture compacte.
 
 ## Variantes
 
@@ -62,5 +62,5 @@ Une mise en page avec une colonne latérale réservée aux flottants (`layout.si
 
 ## Erreurs fréquentes
 
-- Un élément du titre courant ou du pied de page qui entre dans la marge (un encadré, un folio, un onglet) prend de la place aux notes : depuis postext 1.134.3, une note descend sous un élément du haut et remonte au-dessus d’un élément du bas, et passe à sa solution de repli quand ils ne lui laissent pas de place. Un encadré sur toute la hauteur de la marge n’en laisse aucune ; colorez la marge avec un filet ou avec un bandeau qui s’arrête au-dessus de la première note.
+- Un élément du titre courant ou du pied de page qui entre dans la marge (un encadré, un folio, un onglet) prend de la place aux notes : une note descend sous un élément du haut et remonte au-dessus d’un élément du bas, et passe à sa solution de repli quand ils ne lui laissent pas de place. Un encadré sur toute la hauteur de la marge n’en laisse aucune ; colorez la marge avec un filet ou avec un bandeau qui s’arrête au-dessus de la première note.
 - Deux emplois sur des lignes proches empilent leurs notes vers le bas ; un groupe de termes nouveaux près du pied de page peut renvoyer le dernier en note de bas de page. Espacez les premiers emplois dans le texte.

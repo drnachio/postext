@@ -49,6 +49,15 @@ export function createBoxRules(deps: BoxRulesDeps) {
   if (options.turned) out.push(rule('aside.pt-turned', ['transform: rotate(180deg)']));
   const bodyHang = body.hangingIndent && px(body.firstLineIndent) > 0;
   out.push(rule('.pt-callout-title', ['font-weight: bold', 'text-indent: 0', bodyHang && 'padding-inline-start: 0', 'margin-block-end: 0.4em']));
+  // Match Canvas/PDF/HTML (#2020, #2384): when `indentFirstInBox` is false
+  // (default when `indentAfterHeading` is false), the opening paragraph of a
+  // callout starts flush rather than inheriting the body's first-line indent.
+  if (!body.indentFirstInBox && !bodyHang && px(body.firstLineIndent) > 0) {
+    out.push(rule(
+      'aside.pt-callout > p:first-child, aside.pt-callout > .pt-callout-title + p, aside.pt-callout > .pt-callout-icon + p',
+      ['text-indent: 0'],
+    ));
+  }
   // A composed page's frames (#862): blocks of its section, in Markdown
   // order; a frame set in a callout style is drawn as its box.
   if (options.composed) {
@@ -142,6 +151,12 @@ export function createBoxRules(deps: BoxRulesDeps) {
         : bodyGap > 0 && 'margin-block-end: 0',
       lh(s.body.lineHeight, bPx),
     ]));
+    if (hang === 0 && first > 0 && !body.indentFirstInBox) {
+      out.push(rule(
+        `${under('> p:first-child')}, ${under('> .pt-callout-title + p')}, ${under('> .pt-callout-icon + p')}`,
+        ['text-indent: 0'],
+      ));
+    }
     const boldCol = s.body.boldColor ?? (s.body.color.hex !== body.color.hex ? s.body.color : undefined);
     const boldDecls = [
       boldCol && boldCol.hex !== body.boldColor?.hex && color(boldCol),

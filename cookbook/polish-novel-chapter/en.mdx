@@ -15,7 +15,7 @@ Part III of Henryk Sienkiewicz's *Latarnik* (*The Lighthouse Keeper*), complete,
 
 ### 1 · Name the language and apply the Polish convention
 
-The code is [the short answer](#the-short-answer) above. `locale: 'pl'` picks the Polish patterns that ship since postext 1.127, with two letters at least on either side of a break. `compositionConventionFor('pl')` is the convention the Sandbox offers as *composition-pl*: `wordTies: 'avoid'` and `typography: { quotes: 'auto' }`. `applyDesign` puts it on the book and resets the composition rules it does not name, so a penalty of your own goes on the design. A tie is a cost, not a ban: at the default, two lines of this measure still ended on *i*. See [Hyphenation and language](/en/docs/configuration-language).
+The code is [the short answer](#the-short-answer) above. `locale: 'pl'` picks the Polish patterns that ship since postext 1.127, with two letters at least on either side of a break. `compositionConventionFor('pl')` is the convention the Sandbox offers as *composition-pl*: `wordTies: 'avoid'` and `typography: { quotes: 'auto' }`. `applyDesign` puts it on the book and resets the composition rules it does not name, so a penalty of your own and `hyphenateAcrossColumns: false` (no divided word across a page turn) go on the design. A tie is a cost, not a ban: at the default, two lines of this measure still ended on *i*. See [Hyphenation and language](/en/docs/configuration-language).
 
 ### 2 · Type the quotes straight
 
@@ -50,7 +50,7 @@ The author stands over the versos and the title over the rectos, in tracked capi
 
 <Excerpt region="front" />
 
-The note is in the edition's language: `lang=en` on its container divides it by the English patterns inside a Polish book. Its quotation marks are typed curly, because the marks follow the document's language and not the passage's.
+The note is in the edition's language: `lang=en` on its container divides it by the English patterns, drops Polish word ties, and applies English apostrophes and quotation marks inside a Polish book (see <RecipeLink slug="quotes-by-passage-language">Quotation marks by the passage's language</RecipeLink>). `htmlViewer.overrides` clears print page breaks and running heads so reflowable HTML reads continuously.
 
 ## Variations
 
@@ -61,7 +61,8 @@ The convention is two settings; written into the book they need no `applyDesign`
 ```diff
 -const doc = await buildDocumentWithFonts({ markdown }, applyDesign(config, polish),
 -  kitFonts(FONTS));
-+config.bodyText = { ...bodyText, wordTies: 'avoid', wordTiePenalty: 2000000 };
++config.bodyText = { ...bodyText, wordTies: 'avoid', wordTiePenalty: 2000000,
++  hyphenateAcrossColumns: false };
 +config.typography = { quotes: 'auto' };
 +const doc = await buildDocumentWithFonts({ markdown }, config, kitFonts(FONTS));
 ```
@@ -80,5 +81,5 @@ Czech ties its one-letter words the same way and takes „…“. Its patterns a
 
 ## Pitfalls
 
-- The quotation marks follow the document's `locale`. A passage marked `lang=en` keeps the Polish „…”: type its marks curly, as the note does.
+- An untagged foreign phrase inside Polish prose inherits Polish `„…”` quotes and word ties: mark it with `lang=` (`:::paragraphs{lang=en}` or `:ltr[…]{lang=en}`) so it uses its own rules.
 - The patterns are those of modern Polish. The spellings of 1883 (*karyery*, *pensyi*, *zcicha*) divide as the patterns read them: check them in proof.

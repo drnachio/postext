@@ -71,6 +71,6 @@ Ein tschechisches Buch im Blocksatz soll nicht nach englischen Mustern getrennt 
 
 ## Häufige Fehler
 
-- Die Zeichen folgen dem `locale` des Dokuments, nicht dem `lang` eines Abschnitts: ein deutsches Zitat in einem englischen Buch erscheint mit “…”. Die Zeichen eines solchen Abschnitts typografisch tippen.
+- Mit `quotes: 'auto'` übernimmt ein mit `lang=…` gekennzeichneter Abschnitt (etwa `:::paragraphs{lang=de}` oder `:ltr[…]{lang=de}`) die Zeichen seiner eigenen Sprache (siehe <RecipeLink slug="quotes-by-passage-language">Anführungszeichen nach Sprache des Abschnitts</RecipeLink>). Ein eigenes Paar (`{ primary, secondary }`) gilt für das ganze Dokument unabhängig von `lang`.
 - `quotes` ist standardmäßig aus: ein Dokument ohne die Einstellung druckt die geraden Zeichen wie getippt.
-- Ein Apostroph am Wortanfang (*'tis*, *'n'*) wird als öffnendes einfaches Zeichen gelesen: dafür ’ tippen.
+- Häufige Elisionen am Wortanfang (*'tis*, *'n'*, deutsches *'s*, Jahreszahlen wie *'63*) werden automatisch als ’ gesetzt; eine nicht gelistete mundartliche Elision (etwa *'appen*) öffnet weiter ein einfaches Zeichen, also ’ tippen.

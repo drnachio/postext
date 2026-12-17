@@ -27,15 +27,19 @@ article:
 # The last ledger of the tide mill at La Barra, 1921–1934
 
 :::abstract
-:::paragraphs{style="abstract"}
-The last ledger of the tide mill at La Barra records 2,388 milling sessions from 1921 to 1934. Set against the tide tables, it shows a mill that worked by the tide, at night on 41% of the days, and that ground less and less of its neighbours' grain and more for two bakeries before it closed.
+:::callout{type="abstract"}
+The last milling ledger of the tide mill at La Barra records 2,388 sessions between 1921 and 1934. Cross-checked against contemporary port tide tables, it documents a mill governed by lunar cycles rather than daylight, grinding at night on 41% of working days, and traces its late shift from local toll-milling to two urban bakeries.
 :::
 :::
 
-The tide mill at La Barra stands on a causeway across a creek of the estuary. Its pond filled through four sluice gates on the rising tide and emptied through the wheel races on the ebb, so the stones turned for about six hours of every twelve and twenty-five minutes. The mill closed in 1934, and its last ledger, kept by the miller Andrés Vera, came to the municipal archive in 2019 with the papers of his family.
+The tide mill at La Barra stands on a masonry causeway closing a tidal creek of the Odiel estuary. Its impounding pond filled through four oak sluice gates on the flood tide and discharged through twin wheel races on the ebb, turning two pairs of horizontal stones (*rodeznos*) for roughly six hours in every twelve hours and twenty-five minutes. The mill ceased grinding in October 1934; its final ledger, kept in black ink by the miller Andrés Vera, entered the municipal archive in 2019 among his family’s estate papers.
 
-The ledger records 2,388 milling sessions between March 1921 and October 1934, each with its date, the hour the gates were opened, the sacks ground and the customer. We transcribed every entry and set the hours against the tide tables the port authority printed for those years.
+The stitched folio volume records 2,388 milling sessions from March 1921 to October 1934, noting for each run the date, the hour the sluices were lifted, the number of 50 kg sacks ground, and the customer’s name. Short marginal notes mark stoppages for dressing the burr-stones, repairing gate planking, and clearing silt after winter floods. We transcribed all entries and paired every opening time with the tide tables published annually by the port authority.
 
-The sessions followed the tide, not the clock. Two thirds began between one and two hours after high water, and the miller ground at night on 41% of the days, when the ebb fell after dark. The output per session was highest at spring tides, with 14.2 sacks on average, and lowest at neaps, with 9.6, because a fuller pond kept the head over the wheels for longer.
+Operation followed the tide rather than the clock. Two thirds of all sessions opened between one and two hours after high water, and Vera ground at night on 41% of working days whenever the ebb fell after dusk. Yield per session peaked on spring tides, averaging 14.2 sacks against 9.6 on neap tides, because a deeper pond maintained working head across the wheels for nearly an extra hour.
 
-Grain brought by customers fell from 61% of the sacks in 1921 to 18% in 1933. In those years the miller ground mostly for two bakeries in the town, and the ledger stops a month after the second of them bought an electric mill. The building is listed, but its wheels have gone; the ledger is now the best record of how it worked.
+Toll grain brought in by smallholders fell from 61% of total sacks in 1921 to 18% in 1933. During its last decade the mill depended on steady contracts from two bakeries in town, and the ledger breaks off abruptly four weeks after the second bakery installed an electric roller mill. Although the millhouse is now listed, its ironwork and races have vanished; Vera’s ledger remains the primary evidence for its daily regime.
+
+:::paragraphs{style="back"}
+**Archival source.** Archivo Municipal de la Ribera, Fondo Vera, *Libro de molienda de La Barra (1921–1934)*, leg. 412, fols. 1–118. Set in Spectral and Public Sans (SIL OFL 1.1).
+:::

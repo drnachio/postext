@@ -71,6 +71,6 @@ Un llibre txec justificat no s'ha de partir amb patrons anglesos. Apaga la parti
 
 ## Errors freqüents
 
-- Les cometes segueixen el `locale` del document, no el `lang` d'un passatge: una cita alemanya dins un llibre anglès surt amb “…”. Escriu ja tipogràfiques les cometes d'aquest passatge.
+- Amb `quotes: 'auto'`, un passatge marcat amb `lang=…` (com ara `:::paragraphs{lang=de}` o `:ltr[…]{lang=de}`) agafa les cometes de la seva llengua (consulta <RecipeLink slug="quotes-by-passage-language">Cometes segons la llengua del passatge</RecipeLink>). Un parell propi (`{ primary, secondary }`) s'aplica a tot el document sense distingir `lang`.
 - `quotes` ve apagat: un document sense aquest ajust imprimeix les cometes rectes tal qual.
-- Un apòstrof que obre paraula (*'tis*, *'n'*) es llegeix com a cometa simple d'obertura: escriu-hi ’.
+- Les elisions inicials habituals (*'tis*, *'n'*, l'alemany *'s*, dècades com *'63*) imprimeixen ’ automàticament; una elisió dialectal fora de la llista (com *'appen*) encara obre cometa simple, així que escriu-hi ’.

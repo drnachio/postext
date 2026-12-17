@@ -15,7 +15,7 @@ aliases: ["польский", "polski", "Сенкевич", "Latarnik", "Сто�
 
 ### 1 · Назовите язык и примените польскую конвенцию
 
-Код — это [короткий ответ](#короткий-ответ) выше. `locale: 'pl'` выбирает польские шаблоны, которые поставляются с postext 1.127, — не меньше двух букв по обе стороны переноса. `compositionConventionFor('pl')` — конвенция, которую Sandbox предлагает как *composition-pl*: `wordTies: 'avoid'` и `typography: { quotes: 'auto' }`. `applyDesign` кладёт её на книгу и возвращает к умолчаниям правила набора, которых она не называет, поэтому собственный штраф задаётся в дизайне. Связка — это цена, а не запрет: с умолчанием две строки этого формата ещё кончались на *i*. См. [Переносы и язык](/ru/docs/configuration-language).
+Код — это [короткий ответ](#короткий-ответ) выше. `locale: 'pl'` выбирает польские шаблоны, которые поставляются с postext 1.127, — не меньше двух букв по обе стороны переноса. `compositionConventionFor('pl')` — конвенция, которую Sandbox предлагает как *composition-pl*: `wordTies: 'avoid'` и `typography: { quotes: 'auto' }`. `applyDesign` кладёт её на книгу и возвращает к умолчаниям правила набора, которых она не называет, поэтому собственный штраф и `hyphenateAcrossColumns: false` (запрет переноса со страницы на страницу) задаются в дизайне. Связка — это цена, а не запрет: с умолчанием две строки этого формата ещё кончались на *i*. См. [Переносы и язык](/ru/docs/configuration-language).
 
 ### 2 · Набирайте кавычки прямыми
 
@@ -50,7 +50,7 @@ A wówczas "Ta, co jasnej broni Częstochowy" zabrała jego duszę…
 
 <Excerpt region="front" />
 
-Заметка на языке издания: `lang=en` на её контейнере переносит её по английским шаблонам внутри польской книги. Кавычки в ней набраны сразу типографскими, потому что кавычки следуют языку документа, а не фрагмента.
+Заметка на языке издания: `lang=en` на её контейнере переносит её по английским шаблонам, отключает польские связки и ставит английские апострофы и кавычки внутри польской книги (см. <RecipeLink slug="quotes-by-passage-language">Кавычки по языку фрагмента</RecipeLink>). `htmlViewer.overrides` убирает печатные разрывы страниц и колонтитулы, чтобы потоковый HTML шёл непрерывно.
 
 ## Варианты
 
@@ -61,7 +61,8 @@ A wówczas "Ta, co jasnej broni Częstochowy" zabrała jego duszę…
 ```diff
 -const doc = await buildDocumentWithFonts({ markdown }, applyDesign(config, polish),
 -  kitFonts(FONTS));
-+config.bodyText = { ...bodyText, wordTies: 'avoid', wordTiePenalty: 2000000 };
++config.bodyText = { ...bodyText, wordTies: 'avoid', wordTiePenalty: 2000000,
++  hyphenateAcrossColumns: false };
 +config.typography = { quotes: 'auto' };
 +const doc = await buildDocumentWithFonts({ markdown }, config, kitFonts(FONTS));
 ```
@@ -80,5 +81,5 @@ A wówczas "Ta, co jasnej broni Częstochowy" zabrała jego duszę…
 
 ## Частые ошибки
 
-- Кавычки следуют `locale` документа. Фрагмент с `lang=en` сохраняет польские „…”: набирайте в нём кавычки сразу типографскими, как в заметке.
+- Иноязычный фрагмент без пометки внутри польского текста наследует польские кавычки „…” и связки: укажите `lang=` (`:::paragraphs{lang=en}` или `:ltr[…]{lang=en}`), чтобы он следовал своим правилам.
 - Шаблоны — современного польского. Написания 1883 года (*karyery*, *pensyi*, *zcicha*) переносятся так, как их читают шаблоны: проверьте их в корректуре.

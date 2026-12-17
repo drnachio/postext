@@ -9,7 +9,7 @@ aliases: ["glosario al margen", "términos clave", "definiciones marginales", "m
 
 ## Lo que vas a componer
 
-El pliego de apertura de una unidad sobre el ciclo de las rocas en un libro de Biología y Geología de secundaria, de 200 × 260 mm, compuesto en Literata con Fira Sans para los títulos y las notas. El margen exterior mide 58 mm. Cada término clave se imprime en cursiva pizarra la primera vez que lo usa el texto, y su definición queda en el margen junto a esa línea: once términos en dos páginas, sin colocar ninguna nota a mano. Una banda arena lleva el número de la unidad en la apertura, y un filete fino a lo largo del margen separa las notas del texto.
+El pliego de apertura de una unidad sobre el ciclo de las rocas en un libro de Biología y Geología de secundaria, de 200 × 260 mm, compuesto en Literata con Fira Sans para los títulos y las notas. El margen exterior mide 58 mm. Cada término clave se imprime en cursiva pizarra la primera vez que lo usa el texto, y su definición queda en el margen junto a esa línea: once términos en dos páginas, sin colocar ninguna nota a mano. Una banda arena con un bloque pizarra lleva el número de la unidad sobre el margen en la apertura, y un filete fino cae en prolongación de ese bloque para separar las notas del texto.
 
 ## Elaboración
 
@@ -43,7 +43,7 @@ Las notas toman un estilo de párrafo del libro, no un recuadro: Fira Sans de 7,
 
 <Excerpt region="running-heads" />
 
-El margen da para una nota de cuatro líneas en 44 mm, y los folios y la cabecera quedan sobre la caja de texto, no sobre las notas. El filete es un elemento de la cabecera dibujado a 3 mm del texto; un recuadro en el margen quitaría sitio a las notas, así que la única tinta de fondo de estas páginas es la banda de la apertura.
+El margen da para una nota de cuatro líneas en 44 mm, y los folios y la cabecera quedan sobre la caja de texto, no sobre las notas. El filete es un elemento de la cabecera dibujado a 3 mm del texto, alineado con el borde derecho del bloque pizarra de la apertura; un recuadro a toda altura en el margen quitaría sitio a las notas. Para HTML adaptable, `htmlViewer.overrides` retira las cabeceras, los folios, el filete y las definiciones marginales, y pasa a una apertura compacta.
 
 ## Variantes
 
@@ -62,5 +62,5 @@ Una disposición con una columna lateral reservada a flotantes (`layout.sideColu
 
 ## Errores frecuentes
 
-- Un elemento de la cabecera o del pie que entra en el margen (un recuadro, un folio, una pestaña) quita sitio a las notas: desde postext 1.134.3, una nota baja para dejar atrás uno que está arriba y sube desde uno que está abajo, y aplica su alternativa cuando no le dejan sitio. Un recuadro que ocupa todo el alto del margen no deja sitio; colorea el margen con un filete o con una banda que termine por encima de la primera nota.
+- Un elemento de la cabecera o del pie que entra en el margen (un recuadro, un folio, una pestaña) quita sitio a las notas: una nota baja para dejar atrás uno que está arriba y sube desde uno que está abajo, y aplica su alternativa cuando no le dejan sitio. Un recuadro que ocupa todo el alto del margen no deja sitio; colorea el margen con un filete o con una banda que termine por encima de la primera nota.
 - Dos usos en líneas cercanas apilan sus notas hacia abajo; un grupo de términos nuevos cerca del pie de página puede mandar el último a una nota al pie. Reparte los primeros usos en el texto.

@@ -71,6 +71,6 @@ Un libro ceco giustificato non va diviso con i pattern inglesi. Disattiva la sil
 
 ## Errori frequenti
 
-- Le virgolette seguono il `locale` del documento, non il `lang` di un passo: una citazione tedesca in un libro inglese esce con “…”. Digita già tipografiche le virgolette di quel passo.
+- Con `quotes: 'auto'`, un passo marcato con `lang=…` (come `:::paragraphs{lang=de}` o `:ltr[…]{lang=de}`) adotta le virgolette della sua lingua (vedi <RecipeLink slug="quotes-by-passage-language">Virgolette secondo la lingua del passo</RecipeLink>). Una coppia personalizzata (`{ primary, secondary }`) vale per l'intero documento a prescindere da `lang`.
 - `quotes` è spento di default: un documento che non lo imposta stampa le virgolette dritte come scritte.
-- Un apostrofo a inizio parola (*'tis*, *'n'*) viene letto come virgoletta semplice di apertura: digita ’ al suo posto.
+- Le elisioni iniziali comuni (*'tis*, *'n'*, il tedesco *'s*, gli anni come *'63*) stampano ’ in automatico; un'elisione dialettale fuori lista (come *'appen*) apre ancora una virgoletta semplice, quindi digita ’ al suo posto.

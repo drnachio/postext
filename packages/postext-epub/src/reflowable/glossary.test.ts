@@ -102,4 +102,96 @@ We tag for :gls{pdfua} at :gls{lambda} and :gls{kerning}.
     expect(css).toContain('dl.pt-gls strong, dl.pt-gls b {\n  color: #2f6b3a;\n}');
     expect(css).toContain('dl.pt-gls strong em, dl.pt-gls strong i, dl.pt-gls b em, dl.pt-gls b i {\n  color: inherit;\n}');
   });
+
+  it('places glossary.margin notes after the defining paragraph in styled asides and coalesces multi-word italic <dfn> (#2387)', async () => {
+    const md = `:::terms
+mineral:
+  term: mineral
+  description: A natural solid with an ordered atomic structure.
+magma:
+  term: magma
+  description: Molten rock below the surface.
+igneous:
+  term: igneous rock
+  description: Rock formed when magma or lava cools.
+:::
+
+# The rock cycle
+
+Opening intro before any term is defined.
+
+## Minerals
+
+Earth is built from :gls{mineral}.
+
+## Fire
+
+Hot :gls{magma} forms :gls{igneous}.
+`;
+    const pub = await buildReflowablePublication([layOut(md, {
+      page: {
+        sizePreset: 'custom',
+        width: { value: 200, unit: 'mm' },
+        height: { value: 260, unit: 'mm' },
+        dpi: 150,
+        margins: {
+          top: { value: 20, unit: 'mm' },
+          bottom: { value: 24, unit: 'mm' },
+          left: { value: 18, unit: 'mm' },
+          right: { value: 58, unit: 'mm' },
+          mirror: true,
+        },
+      },
+      bodyText: {
+        fontFamily: 'Literata',
+        fontSize: { value: 9.5, unit: 'pt' },
+        lineHeight: { value: 14, unit: 'pt' },
+        color: { hex: '#1f2326', model: 'hex' },
+        boldColor: { hex: '#1f2326', model: 'hex' },
+        italicColor: { hex: '#2e5a73', model: 'hex' },
+      },
+      paragraphStyles: [{
+        id: 'gloss',
+        fontFamily: 'Fira Sans',
+        fontSize: { value: 7.5, unit: 'pt' },
+        lineHeight: { value: 10, unit: 'pt' },
+        color: { hex: '#1f2326', model: 'hex' },
+        boldColor: { hex: '#2e5a73', model: 'hex' },
+        textAlign: 'left',
+        firstLineIndent: { value: 0, unit: 'pt' },
+        hyphenation: false,
+      }],
+      glossary: {
+        firstUse: { scope: 'book', italic: true },
+        link: 'none',
+        margin: {
+          enabled: true,
+          use: 'first',
+          side: 'outer',
+          paragraphStyle: 'gloss',
+          gap: { value: 6, unit: 'mm' },
+          width: { value: 44, unit: 'mm' },
+          spacing: { value: 5, unit: 'pt' },
+          maxLines: 7,
+          fallback: 'footnote',
+        },
+      },
+    })], {
+      layout: 'reflowable',
+      metadata: { title: 'Rock cycle', language: 'en', modified: new Date(Date.UTC(2026, 11, 17)) },
+    });
+    const css = String(pub.items.find((i) => i.href === 'styles/book.css')!.data);
+    const chapter = String(pub.items.find((i) => i.href === 'text/chapter-001.xhtml')!.data);
+    expect(checkXml(chapter).errors).toEqual([]);
+    // Opening intro comes immediately after <h1>, never preceded by margin notes.
+    expect(chapter.indexOf('Opening intro')).toBeLessThan(chapter.indexOf('pt-margin-gloss'));
+    // Mineral definition sits directly after the paragraph that introduces mineral.
+    expect(chapter).toMatch(/built from <dfn><em>mineral<\/em><\/dfn>\.<\/p>\n<aside class="pt-margin-gloss">\n<p><strong>mineral<\/strong> A natural solid/);
+    // Multi-word italic term coalesces into a single <dfn><em> element, followed by grouped notes.
+    expect(chapter).toContain('<dfn><em>igneous rock</em></dfn>');
+    expect(chapter).toMatch(/forms <dfn><em>igneous rock<\/em><\/dfn>\.<\/p>\n<aside class="pt-margin-gloss">\n<p><strong>magma<\/strong>[\s\S]*?<\/p>\n<p><strong>igneous rock<\/strong>[\s\S]*?<\/p>\n<\/aside>/);
+    // Stylesheet honours margin.paragraphStyle for aside.pt-margin-gloss.
+    expect(css).toMatch(/aside\.pt-margin-gloss \{[\s\S]*?border-inline-start: 2px solid #2e5a73;[\s\S]*?font-family: "Fira Sans"[\s\S]*?hyphens: none;[\s\S]*?\}/);
+    expect(css).toContain('aside.pt-margin-gloss strong, aside.pt-margin-gloss b {\n  color: #2e5a73;\n}');
+  });
 });

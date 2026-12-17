@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 242 · Quotation marks by language ═══════════════════════════
 // https://postext.dev/en/cookbook/quotation-marks-by-language
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: none
-// Fonts: Literata, Archivo (SIL OFL 1.1) · Needs postext ≥ 1.127.0
+// Fonts: Literata, Archivo (SIL OFL 1.1) · Needs postext ≥ 1.139.9
 // One short dialogue typed with straight quotes, set as nine cards: each card a document in
 // its own language, so each prints the quotation marks its readers expect.
 import {
@@ -63,8 +63,23 @@ const band = { enabled: true, minHeight: mm(42), slot: { elements: [
 ] } };
 // #endregion
 
-const config = () => ({
-  colorPalette,
+// Screen edition (htmlViewer.overrides): container-fitted band, no print breaks or folios.
+const screen = { footer: { elements: [] }, headings: { levels: [{ level: 1,
+  breakBefore: { enabled: false }, marginBottom: mm(6),
+  advancedDesign: { enabled: true, minHeight: mm(44), slot: { elements: [
+    { kind: 'box', id: 'band', style: { backgroundColor: col('band') },
+      placement: { ...at('container', 'top-left'), size: { width: 'fill', height: mm(44) } } },
+    text('name', '{attr.name}', LABEL, 8, { ...at('container', 'top-left', 10, 9),
+      size: { width: mm(80) } }, { fontWeight: 700, textTransform: 'uppercase',
+      letterSpacing: pt(1.4) }),
+    text('tag', '{attr.tag}', LABEL, 8, { ...at('container', 'top-right', -10, 9),
+      size: { width: mm(30) } }, { fontWeight: 400, color: col('tint'), align: 'right' }),
+    text('line', '{titleText}', TEXT, 17, { ...at('container', 'top-left', 10, 19),
+      size: { width: mm(117) } }, { fontWeight: 500, lineHeight: 1.18 }),
+  ] } } }] } };
+
+const config = {
+  locale: t({ en: 'en-US', es: 'es' }), colorPalette,
   page: { sizePreset: 'custom', width: mm(TRIM_W), height: mm(TRIM_H), dpi: 150,
     margins: { top: mm(12), bottom: mm(16), left: mm(SIDE), right: mm(SIDE), mirror: true } },
   layout: { layoutType: 'single' },
@@ -82,14 +97,14 @@ const config = () => ({
   header: { elements: [] },
   footer: { elements: [text('folio', '{pageNumber}', LABEL, 8, at('page', 'bottom', 0, -8),
     { fontWeight: 700, color: col('muted'), align: 'center' })] },
-});
+  htmlViewer: { overrides: screen },
+};
 
 // Each card: the design above, its language, its quotes, its folio numbered on from the last.
-const cardConfig = (card, n) => {
-  const base = config();
-  return { ...base, locale: card.locale, typography: typography(card),
-    page: { ...base.page, pageNumbering: { startAt: n } } };
-};
+const cardConfig = (card, n) => ({
+  ...config, locale: card.locale, typography: typography(card),
+  page: { ...config.page, pageNumbering: { startAt: n } },
+});
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const intro = /* @content */ ''; // content.<lang>.md: the first card, in the edition's language
@@ -101,10 +116,10 @@ const FONTS = { Literata: ['400', '500'], Archivo: ['400', '700'] };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
 // #region build: one document to a card, each with its own locale and quotes
-// typography.quotes is read with the document's locale: a passage marked lang=… keeps the
-// document's marks, so each language is a document. Every letter of every card loads
-// first (ł, ř and ů live in the latin-ext files); then each build is synchronous.
-await prepareFonts([intro, cards].join('\n\n'), config(), kitFonts(FONTS));
+// Each card is built as its own document so it carries a standalone locale, its own
+// doc.contentWarnings (Czech raises hyphenationFallback) and, on card 10, a custom pair.
+// Every letter of every card loads first (ł, ř and ů live in latin-ext); each build is sync.
+await prepareFonts([intro, cards].join('\n\n'), config, kitFonts(FONTS));
 const first = { locale: t({ en: 'en-US', es: 'es' }) };
 const docs = [first, ...CARDS].map((card, i) =>
   buildDocument({ markdown: [intro, ...texts][i] }, cardConfig(card, i + 1)));

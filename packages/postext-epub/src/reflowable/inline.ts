@@ -415,7 +415,11 @@ export function lineItems(line: VDTLine, ctx: InlineContext, segments = line.seg
       // Bridge spaces inside struck/underlined runs, glossary uses (#1988) and highlight marks (#2273).
       const fmt: Format = {};
       for (const key of RULES) if (ruledSpace(segs, i, key)) fmt[key] = true;
-      const gloss = glossSpace(segs, i); if (gloss) fmt.gloss = gloss;
+      const gloss = glossSpace(segs, i);
+      if (gloss) {
+        const a = segs[i - 1]?.runs?.at(-1) ?? segs[i - 1], b = segs[i + 1]?.runs?.[0] ?? segs[i + 1];
+        fmt.gloss = gloss; if (a?.italic && b?.italic) fmt.italic = true; if (a?.bold && b?.bold) fmt.bold = true;
+      }
       const mark = markSpace(segs, i); if (mark) fmt.mark = mark;
       if (text) out.push({ t: 'text', text, fmt, ...(link ? { link } : {}), ...lvlOf(seg) });
       continue;

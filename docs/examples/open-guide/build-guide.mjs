@@ -28,6 +28,37 @@ const { unzipSync } = require('fflate');
 const STORED_EXTENSIONS = new Set(['png', 'jpg', 'jpeg', 'webp', 'gif', 'woff2', 'mp4', 'm4v', 'webm', 'ogv', 'mov']);
 const ZIP_UTF8_FLAG = 0x0800;
 const DOS_DATE_1980_01_01 = 0x0021;
+const ICC_MARKER = Buffer.from('ICC_PROFILE');
+
+let jpegtranAvailable;
+
+function hasJpegtran() {
+  if (jpegtranAvailable !== undefined) return jpegtranAvailable;
+  try {
+    execFileSync('jpegtran', ['-version'], { stdio: 'ignore' });
+    jpegtranAvailable = true;
+  } catch (err) {
+    jpegtranAvailable = err?.code !== 'ENOENT';
+  }
+  return jpegtranAvailable;
+}
+
+/** Losslessly re-encode a JPEG with `jpegtran` when available, preserving any
+ *  embedded ICC profile and keeping the original bytes if not smaller. */
+function optimizeJpegLossless(data) {
+  if (!hasJpegtran()) return data;
+  try {
+    const copyMode = data.includes(ICC_MARKER) ? 'icc' : 'none';
+    const out = execFileSync('jpegtran', ['-optimize', '-progressive', '-copy', copyMode], {
+      input: data,
+      maxBuffer: Math.max(10 * 1024 * 1024, data.length * 2),
+      stdio: ['pipe', 'pipe', 'ignore'],
+    });
+    return out.length > 0 && out.length < data.length ? out : data;
+  } catch {
+    return data;
+  }
+}
 
 function writeStandardZip(entries) {
   const localParts = [];
@@ -102,6 +133,9 @@ export function repackBundleZip(bundlePath) {
       data = Buffer.from(JSON.stringify(JSON.parse(data.toString('utf8'))), 'utf8');
     }
     const ext = name.split('.').pop()?.toLowerCase() ?? '';
+    if (ext === 'jpg' || ext === 'jpeg') {
+      data = optimizeJpegLossless(data);
+    }
     let method = 0;
     let compressed = data;
     if (!STORED_EXTENSIONS.has(ext)) {

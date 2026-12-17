@@ -29,14 +29,14 @@
       "opener-design",
       "heading-styles",
       "heading-attributes",
-      "design-elements",
       "running-heads",
       "page-role-filters",
       "mirrored-margins",
       "page-background",
       "frontmatter",
       "color-palette",
-      "pdf-export"
+      "pdf-export",
+      "screen-overrides"
     ]
   },
   "answers": [
@@ -53,8 +53,8 @@
     "letters-edition"
   ],
   "engine": {
-    "postext": "1.129.0",
-    "postextPdf": "1.129.0"
+    "postext": "1.139.9",
+    "postextPdf": "1.139.9"
   },
   "kit": [
     "core",
@@ -75,6 +75,28 @@
     ],
     "card": "spread",
     "pages": "all"
+  },
+  "downloads": {
+    "pdf": true
+  },
+  "folio": {
+    "paper": {
+      "type": "uncoated",
+      "grammage": 90,
+      "shade": "#fdfcf9"
+    },
+    "binding": {
+      "type": "hardcover",
+      "cover": "case",
+      "coverMaterial": "cloth",
+      "coverColor": "#2f5a46"
+    },
+    "surface": {
+      "type": "linen"
+    },
+    "lighting": {
+      "environment": "daylight"
+    }
   },
   "credits": {
     "authors": [
@@ -114,5 +136,5 @@
     "content": "MIT"
   },
   "created": "2026-12-12",
-  "updated": "2026-12-12"
+  "updated": "2026-12-17"
 }

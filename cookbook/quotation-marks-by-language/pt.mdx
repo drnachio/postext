@@ -71,6 +71,6 @@ Um livro tcheco justificado não deve ser dividido por padrões ingleses. Deslig
 
 ## Erros comuns
 
-- As aspas seguem o `locale` do documento, não o `lang` de um trecho: uma citação alemã num livro inglês sai com “…”. Digite já curvas as aspas desse trecho.
+- Com `quotes: 'auto'`, um trecho marcado com `lang=…` (como `:::paragraphs{lang=de}` ou `:ltr[…]{lang=de}`) recebe as aspas do seu idioma (veja <RecipeLink slug="quotes-by-passage-language">Aspas conforme o idioma do trecho</RecipeLink>). Um par próprio (`{ primary, secondary }`) vale para o documento inteiro, sem considerar `lang`.
 - `quotes` vem desligado: um documento sem ele imprime as aspas retas como digitadas.
-- Um apóstrofo no início da palavra (*'tis*, *'n'*) é lido como aspa simples de abertura: digite ’ no lugar.
+- Elisões iniciais comuns (*'tis*, *'n'*, o alemão *'s*, décadas como *'63*) imprimem ’ de forma automática; uma elisão dialetal fora da lista (como *'appen*) ainda abre aspa simples, então digite ’ no lugar.

@@ -9,7 +9,7 @@ aliases: ["Randglossar", "Schlüsselbegriffe", "Randdefinitionen", "Schulbuchran
 
 ## Was Sie setzen
 
-Die Eröffnungsdoppelseite einer Einheit über den Kreislauf der Gesteine in einem Geografie- und Geologiebuch für die Oberstufe, 200 × 260 mm, gesetzt in Literata mit Fira Sans für Überschriften und Notizen. Der äußere Rand ist 58 mm breit. Jeder Schlüsselbegriff erscheint bei seiner ersten Verwendung kursiv in Schieferblau, und seine Definition steht im Rand neben dieser Zeile: elf Begriffe auf zwei Seiten, keine Notiz von Hand platziert. Ein sandfarbenes Band trägt auf der Eröffnungsseite die Nummer der Einheit, und eine Haarlinie entlang des Randes trennt die Notizen vom Text.
+Die Eröffnungsdoppelseite einer Einheit über den Kreislauf der Gesteine in einem Geografie- und Geologiebuch für die Oberstufe, 200 × 260 mm, gesetzt in Literata mit Fira Sans für Überschriften und Notizen. Der äußere Rand ist 58 mm breit. Jeder Schlüsselbegriff erscheint bei seiner ersten Verwendung kursiv in Schieferblau, und seine Definition steht im Rand neben dieser Zeile: elf Begriffe auf zwei Seiten, keine Notiz von Hand platziert. Ein sandfarbenes Band mit einem schieferblauen Feld trägt auf der Eröffnungsseite die Nummer der Einheit über dem Rand, und eine Haarlinie läuft in Verlängerung dieses Felds herab, um die Notizen vom Text zu trennen.
 
 ## Zubereitung
 
@@ -43,7 +43,7 @@ Die Notizen nehmen einen Absatzstil des Buchs, keinen Kasten: Fira Sans in 7,5 p
 
 <Excerpt region="running-heads" />
 
-Der Rand fasst eine vierzeilige Notiz in 44 mm, und Pagina und Kolumnentitel stehen über dem Satzspiegel, nicht über den Notizen. Die Haarlinie ist ein Element des Kolumnentitels, 3 mm vom Text entfernt gezogen; ein Kasten im Rand nähme den Notizen den Platz, deshalb ist die einzige Farbfläche dieser Seiten das Band der Eröffnung.
+Der Rand fasst eine vierzeilige Notiz in 44 mm, und Pagina und Kolumnentitel stehen über dem Satzspiegel, nicht über den Notizen. Die Haarlinie ist ein Element des Kolumnentitels, 3 mm vom Text entfernt und bündig mit der rechten Kante des schieferblauen Einheitsfelds gezogen; ein Kasten über die volle Höhe des Randes nähme den Notizen den Platz. Für fließendes HTML entfernt `htmlViewer.overrides` Kolumnentitel, Pagina, Haarlinie und Randdefinitionen und schaltet auf eine kompakte Eröffnung um.
 
 ## Varianten
 
@@ -62,5 +62,5 @@ Ein Layout mit einer Seitenspalte für Floats (`layout.sideColumnRole: 'floats'`
 
 ## Häufige Fehler
 
-- Ein Element der Kopf- oder Fußzeile, das in den Rand reicht (ein Kasten, eine Pagina, ein Register), nimmt den Notizen Platz: Seit postext 1.134.3 rückt eine Notiz unter ein Element am Kopf und über eines am Fuß und greift auf ihren Fallback zurück, wenn ihr kein Platz bleibt. Ein Kasten über die ganze Höhe des Randes lässt keinen Platz; färben Sie den Rand mit einer Linie oder einem Band ein, das über der ersten Notiz endet.
+- Ein Element der Kopf- oder Fußzeile, das in den Rand reicht (ein Kasten, eine Pagina, ein Register), nimmt den Notizen Platz: Eine Notiz rückt unter ein Element am Kopf und über eines am Fuß und greift auf ihren Fallback zurück, wenn ihr kein Platz bleibt. Ein Kasten über die ganze Höhe des Randes lässt keinen Platz; färben Sie den Rand mit einer Linie oder einem Band ein, das über der ersten Notiz endet.
 - Zwei Verwendungen auf nahen Zeilen stapeln ihre Notizen nach unten; eine Häufung neuer Begriffe am Fuß der Seite kann die letzte in eine Fußnote schieben. Verteilen Sie die ersten Verwendungen im Text.

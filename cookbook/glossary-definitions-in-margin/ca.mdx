@@ -9,7 +9,7 @@ aliases: ["glossari al marge", "termes clau", "definicions marginals", "marge de
 
 ## Què compondràs
 
-El plec d'obertura d'una unitat sobre el cicle de les roques en un llibre de Biologia i Geologia de secundària, de 200 × 260 mm, compost en Literata amb Fira Sans per als títols i les notes. El marge exterior fa 58 mm. Cada terme clau s'imprimeix en cursiva pissarra la primera vegada que el fa servir el text, i la seva definició queda al marge al costat d'aquella línia: onze termes en dues pàgines, sense col·locar cap nota a mà. Una banda sorra porta el número de la unitat a l'obertura, i un filet fi al llarg del marge separa les notes del text.
+El plec d'obertura d'una unitat sobre el cicle de les roques en un llibre de Biologia i Geologia de secundària, de 200 × 260 mm, compost en Literata amb Fira Sans per als títols i les notes. El marge exterior fa 58 mm. Cada terme clau s'imprimeix en cursiva pissarra la primera vegada que el fa servir el text, i la seva definició queda al marge al costat d'aquella línia: onze termes en dues pàgines, sense col·locar cap nota a mà. Una banda sorra amb un bloc pissarra porta el número de la unitat sobre el marge a l'obertura, i un filet fi cau en prolongació d'aquest bloc per separar les notes del text.
 
 ## Elaboració
 
@@ -43,7 +43,7 @@ Les notes prenen un estil de paràgraf del llibre, no un requadre: Fira Sans de 
 
 <Excerpt region="running-heads" />
 
-El marge permet una nota de quatre línies en 44 mm, i els folis i la capçalera queden sobre la caixa de text, no sobre les notes. El filet és un element de la capçalera dibuixat a 3 mm del text; un requadre al marge trauria lloc a les notes, així que l'únic fons de color d'aquestes pàgines és la banda de l'obertura.
+El marge permet una nota de quatre línies en 44 mm, i els folis i la capçalera queden sobre la caixa de text, no sobre les notes. El filet és un element de la capçalera dibuixat a 3 mm del text, alineat amb la vora dreta del bloc pissarra de l'obertura; un requadre a tota altura al marge trauria lloc a les notes. Per a HTML adaptable, `htmlViewer.overrides` retira les capçaleres, els folis, el filet i les definicions marginals, i passa a una obertura compacta.
 
 ## Variants
 
@@ -62,5 +62,5 @@ Una disposició amb una columna lateral reservada als flotants (`layout.sideColu
 
 ## Errors freqüents
 
-- Un element de la capçalera o del peu que entra al marge (un requadre, un foli, una pestanya) treu lloc a les notes: des de postext 1.134.3, una nota baixa per deixar enrere un element de dalt i puja des d'un de baix, i aplica la seva alternativa quan no li deixen lloc. Un requadre que ocupa tota l'alçada del marge no deixa lloc; acoloreix el marge amb un filet o amb una banda que acabi per sobre de la primera nota.
+- Un element de la capçalera o del peu que entra al marge (un requadre, un foli, una pestanya) treu lloc a les notes: una nota baixa per deixar enrere un element de dalt i puja des d'un de baix, i aplica la seva alternativa quan no li deixen lloc. Un requadre que ocupa tota l'alçada del marge no deixa lloc; acoloreix el marge amb un filet o amb una banda que acabi per sobre de la primera nota.
 - Dos usos en línies properes apilen les notes cap avall; un grup de termes nous a prop del peu de pàgina pot enviar l'últim a una nota al peu. Reparteix els primers usos al text.
