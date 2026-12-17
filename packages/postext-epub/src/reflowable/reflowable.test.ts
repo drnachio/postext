@@ -337,18 +337,19 @@ describe('buildReflowablePublication', () => {
     const { pub, files, all } = await render([layOut(md)]);
     expectSound(pub, files);
     // The drawing for sight, its MathML beside it for screen readers (#1959).
-    expect(all).toMatch(/<span class="pt-math"><svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"[^>]* width="[\d.]+em"[^>]* aria-hidden="true"/);
+    expect(all).toMatch(/<span class="pt-math"><svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"[^>]* width="[\d.]+em"[^>]* aria-hidden="true"[\s\S]*?<\/span>&#x2060;\./);
     expect(all).toMatch(/<div class="pt-math-display"><svg [^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/svg><span class="pt-sr"><math xmlns="http:\/\/www\.w3\.org\/1998\/Math\/MathML" display="block"/);
     expect(all).toContain('<annotation encoding="application/x-tex">\\vec{F}=m\\vec{a}</annotation>');
     expect(all).not.toContain('data-mml-node');
     expect(pub.accessibility.features).toEqual(expect.arrayContaining(['MathML', 'latex']));
     expect(pub.accessibility.features).not.toContain('describedMath');
     // Wide display formulas (such as numbered equations) scale to the reader viewport (#2218),
-    // and scrolling math/table boxes contain the hidden .pt-sr MathML (#2222).
+    // scrolling math/table boxes contain the hidden .pt-sr MathML (#2222), and inline math
+    // keeps attached punctuation on the same line (#2366).
     const css = pub.items.find((i) => i.href === 'styles/book.css')!.data as string;
     expect(css).toMatch(/\.pt-math-display svg\s*\{[^}]*max-width:\s*100%[^}]*height:\s*auto/);
     expect(css).toMatch(/\.pt-table\s*\{[^}]*position:\s*relative[^}]*overflow-x:\s*auto/);
-    expect(css).toMatch(/\.pt-math\s*\{[^}]*position:\s*relative/);
+    expect(css).toMatch(/\.pt-math\s*\{[^}]*position:\s*relative;[^}]*white-space:\s*nowrap/);
     expect(css).toMatch(/\.pt-sr\s*\{[^}]*position:\s*absolute[^}]*left:\s*0/);
   });
 

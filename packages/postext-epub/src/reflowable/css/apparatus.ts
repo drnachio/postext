@@ -128,7 +128,7 @@ export function createApparatusRules(deps: ApparatusRulesDeps) {
   // between two.
   out.push(rule('.pt-score', ['margin: 0.75em 0', 'text-indent: 0', bodyHang && 'padding-inline-start: 0']));
   out.push(rule('.pt-score-system', ['display: block', 'width: 100%', 'height: auto', 'margin: 0 0 0.4em']));
-  out.push(rule('.pt-math', ['position: relative']));
+  out.push(rule('.pt-math', ['position: relative', 'white-space: nowrap']));
   out.push(rule('.pt-math svg', ['display: inline']));
   // A formula's MathML beside its drawing (#1959): read, not seen; anchored
   // inside its math box so it never extends a scroll container (#2222).
