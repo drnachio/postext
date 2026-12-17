@@ -28,7 +28,7 @@ Der Code steht in [der kurzen Antwort](#die-kurze-antwort) oben. Der Betrachter 
 
 <Excerpt region="card" />
 
-Eine Karte dient beiden Zwecken: Schreiben, mit den zitierten Wörtern, einem Textfeld und Speichern; Lesen, mit der Notiz und Bearbeiten oder Löschen. `rangeRects` liefert die letzte Zeile der Stelle in Seitenpixeln, und `pageToClient` rechnet sie in Fensterpixel um, sodass die Karte bei jedem Zoom unter den Wörtern sitzt und ihnen beim Scrollen folgt.
+Eine Karte dient beiden Zwecken: Schreiben, mit den zitierten Wörtern, einem Textfeld und Speichern; Lesen, mit der Notiz und Bearbeiten oder Löschen. `rangeRects` liefert die letzte Zeile der Stelle in Seitenpixeln, und `pageToClient` rechnet sie in Fensterpixel um, innerhalb des Betrachters begrenzt und nahe dem unteren Rand nach oben geklappt, sodass die Karte bei jedem Zoom und beim Scrollen bei den Wörtern bleibt.
 
 ### 4 · Das Heft neben den Seiten führen
 

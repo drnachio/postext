@@ -1,7 +1,7 @@
 'use client';
 
 import { NumberField as NumberFieldPrimitive } from '@base-ui/react/number-field';
-import { Minus, Plus } from 'lucide-react';
+import { Minus, Plus } from '../../icons/index.js';
 import { cn } from '../cn.js';
 
 export interface NumberFieldProps {

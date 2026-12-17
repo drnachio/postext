@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { ArrowUpLeft, X } from 'lucide-react';
+import { ArrowUpLeft, X } from '../icons/index.js';
 import { useSandboxDispatch, useSandboxDocRef, useSandboxDocSourceRef, useSandboxLabels, useSandboxSelector, useSandboxStateGetter } from '../context/SandboxContext.js';
 import { onFrameEditorEvent } from '../templates/frameEvents.js';
 import { createSelectionApply } from './applySelection.js';

@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 227 · Writing on the page ══════════════════════════════════
 // https://postext.dev/en/cookbook/writing-on-the-page
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: none
-// Fonts: Source Serif 4, Jost (SIL OFL 1.1) · Needs postext ≥ 1.106.0
+// Fonts: Source Serif 4, Jost (SIL OFL 1.1) · Needs postext ≥ 1.139.4
 //
 // A chapter of a book on revising, and a person who clicks into its page and writes there:
 // letters, Enter, Backspace, accents, an IME. createPageEditor wires the viewer, a layout
@@ -17,6 +17,7 @@ const palette = {
   ink: '#1c1b19', // text
   pencil: '#1f5a6b', // an editor's blue pencil: kicker, rule, folios
   muted: '#6a6660', // running heads
+  paper: '#f9f6ef', // warm uncoated book paper
 };
 const col = (id) => ({ hex: palette[id], model: 'hex', paletteId: id });
 const colorPalette = [
@@ -27,7 +28,7 @@ const colorPalette = [
 const [OUTER, LEAD] = [14, 14.5]; // mm from the outer edge to the folios; pt of body leading
 
 // #region book: an essay's page, an opener with a kicker and a folio at the foot
-const opener = { enabled: true, minHeight: mm(40), slot: { elements: [
+const opener = { enabled: true, minHeight: mm(36), slot: { elements: [
   { kind: 'text', id: 'kicker', content: '{attr.kicker}', fontFamily: 'Jost',
     fontSize: pt(7.5), fontWeight: 500, letterSpacing: pt(1.6), textTransform: 'uppercase',
     color: col('pencil'), align: 'left', placement: { anchor: { to: 'container', edge: 'top-left' },
@@ -59,12 +60,13 @@ const config = {
   locale: t({ en: 'en-us', es: 'es' }),
   colorPalette,
   page: { sizePreset: 'custom', width: mm(125), height: mm(190), dpi: 150,
+    backgroundColor: col('paper'),
     margins: { top: mm(19), bottom: mm(22), left: mm(17), right: mm(OUTER), mirror: true } },
   layout: { layoutType: 'single' },
   bodyText: { fontFamily: 'Source Serif 4', fontSize: pt(10), lineHeight: pt(LEAD),
     color: col('ink'), boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
     textAlign: 'justify', firstLineIndent: mm(4), indentAfterHeading: false,
-    hyphenation: { enabled: true }, optimalLineBreaking: true,
+    hyphenation: { enabled: true, leftMin: 3, rightMin: 3 }, optimalLineBreaking: true,
     avoidWidows: true, avoidOrphans: true, avoidRunts: true },
   headings: { fontFamily: 'Jost', color: col('ink'), fontWeight: 500, levels: [
     { level: 1, fontFamily: 'Source Serif 4', fontSize: pt(24), advancedDesign: opener },
@@ -120,8 +122,10 @@ const show = () => {
   $('count').textContent = labels.words(count(editor.markdown));
   $('undo').disabled = !editor.canUndo;
   $('redo').disabled = !editor.canRedo;
+  syncMarks();
 };
 editor.on('layout', show);
+editor.viewer.on('caretchange', syncMarks);
 show();
 
 // A button is an edit like the ones the keys send, with the names the keys use.
@@ -139,8 +143,26 @@ for (const [id, run] of Object.entries(clicks)) {
 }
 // #endregion
 
-// The buttons are named for screen readers.
-for (const id of Object.keys(clicks)) $(id).setAttribute('aria-label', labels[id]);
+// Active formatting state for the Bold and Italic buttons.
+function syncMarks() {
+  const { markdown: md, selection: s } = editor;
+  const [a, b] = s ? (s.anchor <= s.focus ? [s.anchor, s.focus] : [s.focus, s.anchor]) : [0, 0];
+  const p0 = md.lastIndexOf('\n\n', a), p1 = md.indexOf('\n\n', b);
+  const pre = s ? md.slice(p0 < 0 ? 0 : p0 + 2, a) : '';
+  const post = s ? md.slice(b, p1 < 0 ? md.length : p1) : '';
+  const bold = ((pre.match(/\*\*/g) ?? []).length & 1) === 1 && post.includes('**');
+  const italic = ((pre.replace(/\*\*/g, '').match(/\*/g) ?? []).length & 1) === 1
+    && post.replace(/\*\*/g, '').includes('*');
+  $('bold').setAttribute('aria-pressed', String(bold));
+  $('italic').setAttribute('aria-pressed', String(italic));
+}
+
+// The buttons are named for screen readers and hover tooltips.
+const tips = { bold: '⌘B', italic: '⌘I', undo: '⌘Z', redo: '⇧⌘Z' };
+for (const id of Object.keys(clicks)) {
+  $(id).setAttribute('aria-label', labels[id]);
+  $(id).title = `${labels[id]} (${tips[id]})`;
+}
 $('tools').setAttribute('aria-label', labels.tools);
 
 // The states the Cookbook photographs: a sentence typed at a paragraph's end, then a

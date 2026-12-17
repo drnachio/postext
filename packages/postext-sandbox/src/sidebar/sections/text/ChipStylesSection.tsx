@@ -1,7 +1,7 @@
 'use client';
 
 import { memo, useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from '../../../icons/index.js';
 import type { ChipStyleConfig, ChipUnderline, DimensionUnit, ResolvedBodyTextConfig, ResolvedChipStyleConfig } from 'postext';
 import { DEFAULT_CHIP_STYLES, resolveBodyTextConfig, resolveChipStylesConfig } from 'postext';
 import { useSandboxDispatch, useSandboxLabels, useSandboxSelector } from '../../../context/SandboxContext.js';

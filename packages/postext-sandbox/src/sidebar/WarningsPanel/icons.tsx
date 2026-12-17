@@ -2,7 +2,7 @@
 
 // The icon a warning shows in the Checks panel, by kind (#1276: split out
 // of WarningsPanel.tsx).
-import { Archive, BookA, FileCode, IdCard, GitBranch, Printer, Contrast, Type, FileWarning, Heading, List, Sigma, FileText, Image, Database, LayoutGrid, MessageCircle, AlertTriangle, Info } from 'lucide-react';
+import { Archive, BookA, FileCode, IdCard, GitBranch, Printer, Contrast, Type, FileWarning, Heading, List, Sigma, FileText, Image, Database, LayoutGrid, MessageCircle, AlertTriangle, Info } from '../../icons/index.js';
 import type { WarningPayload } from '../../warnings/types.js';
 
 export function iconFor(kind: WarningPayload['kind']) {

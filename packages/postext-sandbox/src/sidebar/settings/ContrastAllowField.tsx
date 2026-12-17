@@ -1,6 +1,6 @@
 'use client';
 
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from '../../icons/index.js';
 import type { ContrastAllowEntry } from 'postext';
 import { useSandboxLabels } from '../../context/SandboxContext.js';
 import { TextInput } from '../../controls/index.js';

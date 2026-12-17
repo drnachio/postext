@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ChevronDown, ChevronRight, Download } from 'lucide-react';
+import { ChevronDown, ChevronRight, Download } from '../icons/index.js';
 import type { PostextConfig, VDTDocument } from 'postext';
 import { pickState, renderToScorm, scormLeaves, scormOrganization, scormTree, treeLeaves, type ScormTreeNode, type ScormWarning } from 'postext-scorm';
 import { useBookPlan, useSandboxDispatch, useSandboxSelector, useSandboxStateGetter } from '../context/SandboxContext.js';

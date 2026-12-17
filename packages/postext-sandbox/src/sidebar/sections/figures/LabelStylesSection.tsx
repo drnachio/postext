@@ -1,7 +1,7 @@
 'use client';
 
 import { memo, useState } from 'react';
-import { Plus } from 'lucide-react';
+import { Plus } from '../../../icons/index.js';
 import { resolveBodyTextConfig, type LabelStyle } from 'postext';
 import { useSandboxDispatch, useSandboxLabels, useSandboxSelector } from '../../../context/SandboxContext.js';
 import { moveCardState, CollapsibleSection, ItemCardListActions, openCard } from '../../../controls/index.js';

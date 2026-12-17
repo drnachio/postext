@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState, useEffect, useLayoutEffect, useCallback, type ReactNode, type RefObject } from 'react';
-import { BookOpen, FileText, LayoutTemplate, TextWrap } from 'lucide-react';
+import { BookOpen, FileText, LayoutTemplate, TextWrap } from '../icons/index.js';
 import { setJatsPrefs, useJatsPrefs, type JatsScope } from './jats/jatsPrefs.js';
 import { useSandboxDispatch, useSandboxLabels, useSandboxSelector } from '../context/SandboxContext.js';
 import type { LayoutScope } from '../book/types.js';

@@ -6,7 +6,7 @@
 // panel there, as a Checks row does.
 
 import { useState } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight } from '../../icons/index.js';
 import type { JatsWarning } from 'postext/jats';
 import { useSandboxDispatch, useSandboxLabels } from '../../context/SandboxContext.js';
 import { Collapsible, cn } from '../../ui/index.js';

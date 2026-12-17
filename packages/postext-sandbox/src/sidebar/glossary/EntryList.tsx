@@ -4,7 +4,7 @@
 // kind, forms and definition, where it is used (a click opens the first
 // use of a chapter), a use to insert at the caret, and its actions.
 
-import { BookA, ChevronDown, Pencil, Plus, Search, Trash2, Upload, X, CornerDownLeft } from 'lucide-react';
+import { BookA, ChevronDown, Pencil, Plus, Search, Trash2, Upload, X, CornerDownLeft } from '../../icons/index.js';
 import { useDeferredValue, useMemo, useState } from 'react';
 import type { GlossaryEntryKind } from 'postext';
 import type { SandboxLabels } from '../../types/labels.js';

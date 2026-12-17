@@ -175,7 +175,6 @@
     "@lezer/highlight": "^1.2.5",
     "@lezer/markdown": "^1.8.3",
     "fflate": "^0.8.4",
-    "lucide-react": "^1.91.0",
     "postext-citeproc": "workspace:*",
     "postext-epub": "workspace:*",
     "postext-folio": "workspace:*",

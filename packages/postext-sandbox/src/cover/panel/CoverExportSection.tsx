@@ -1,6 +1,6 @@
 'use client';
 
-import { Download, Image as ImageIcon, Ruler } from 'lucide-react';
+import { Download, Image as ImageIcon, Ruler } from '../../icons/index.js';
 import { useSandboxLabels } from '../../context/SandboxContext.js';
 import { titleFor } from '../../sidebar/WarningsPanel/titles.js';
 import { Button } from '../../ui/index.js';

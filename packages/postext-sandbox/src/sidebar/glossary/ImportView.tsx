@@ -4,7 +4,7 @@
 // pasted, with what each entry becomes (added, replacing the book's, left
 // out) before anything changes, and the chapter that takes the new ones.
 
-import { ArrowLeft, FileUp } from 'lucide-react';
+import { ArrowLeft, FileUp } from '../../icons/index.js';
 import { useId, useMemo, useRef, useState } from 'react';
 import type { SandboxLabels } from '../../types/labels.js';
 import { SelectInput } from '../../controls/index.js';

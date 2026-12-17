@@ -5,7 +5,7 @@ plain: "二人で書いている章を、実際のページとして表示しま
 description: "組まれたページの上の共同編集のキャレット。postext-viewer のページエディター、相手のキャレットを描くホストのレイヤー、各 change の map に対する mapOffset。"
 question: "同じページでほかの人が書いている場所を見せ、自分が打っても正しく保つには？"
 aliases: ["共同編集", "リモートカーソル", "プレゼンス", "mapOffset", "caretRect", "setMarkdown", "ホストのレイヤー", "CRDT", "共有文書"]
-shots: ["開いたときの章：Inés のキャレットはオレンジで、旗に名前が付き、段落の終わりに立つ。バーは彼女がどのページにいるかを示す。", "Inés がそこに一文を書いた。編集はテキストの範囲として届き、キャレットは彼女が書いた最後の語の後ろに立つ。", "その上の段落にあなたが打った一文。緑があなたのキャレットで、彼女のテキストとキャレットは一緒に改ページを越えて動いた。"]
+shots: ["開いたときの章：Inés のキャレットはオレンジで、旗に名前が付き、段落の終わりに立つ。バーは彼女がどのページにいるかを示す。", "Inés がそこに一文を書いた。編集はテキストの範囲として届き、キャレットは彼女が書いた最後の語の後ろに立つ。", "その上の段落にあなたが打った一文。緑があなたのキャレットで、彼女のテキストとキャレットは一緒にページの下へ動いた。"]
 ---
 
 ## できあがり
@@ -39,8 +39,8 @@ shots: ["開いたときの章：Inés のキャレットはオレンジで、�
 `'commit'` では、IME のコンポジションは終わったときに一度だけ `change` に届くので、ほかの書き手が語の半分を受け取ることはありません。
 
 ```diff
--  viewer: { zoom: 'fit-width', maxZoom: 0.95, gap: 24, labels: labels.viewer },
-+  viewer: { zoom: 'fit-width', maxZoom: 0.95, gap: 24, labels: labels.viewer, composition: 'commit' },
+-  viewer: { zoom: 'fit-width', maxZoom: 0.9, gap: 24, labels: labels.viewer },
++  viewer: { zoom: 'fit-width', maxZoom: 0.9, gap: 24, labels: labels.viewer, composition: 'commit' },
 ```
 
 ### 文書を自分の行で持つ

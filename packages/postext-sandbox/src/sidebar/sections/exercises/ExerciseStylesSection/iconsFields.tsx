@@ -3,7 +3,7 @@
 // The icon fields of an exercise style and the icon id input they use
 // (#1276: split out of ExerciseStylesSection.tsx).
 import { useState } from 'react';
-import { Trash2, Plus } from 'lucide-react';
+import { Trash2, Plus } from '../../../../icons/index.js';
 import type { ExerciseIcon, ResolvedBodyTextConfig, Resource } from 'postext';
 import { useSandboxLabels } from '../../../../context/SandboxContext.js';
 import { SelectInput, TextInput, FontPicker, ColorPicker, NumberInput } from '../../../../controls/index.js';

@@ -12,7 +12,7 @@
 // bar only finds.
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { CaseSensitive, ChevronDown, ChevronRight, ChevronUp, List, Redo2, Regex, Replace, ReplaceAll, Undo2, WholeWord, X } from 'lucide-react';
+import { CaseSensitive, ChevronDown, ChevronRight, ChevronUp, List, Redo2, Regex, Replace, ReplaceAll, Undo2, WholeWord, X } from '../../icons/index.js';
 import { useSandbox } from '../../context/SandboxContext.js';
 import { applyTextChanges, type TextChange } from '../../book/textChanges.js';
 import { replaceChanges } from '../../book/find/replace.js';

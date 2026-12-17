@@ -7,7 +7,7 @@
 // lays their pictures out. Every change is a step of the history.
 
 import { useEffect, useState } from 'react';
-import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Plus, Trash2 } from '../../icons/index.js';
 import type { ProductionConfig } from 'postext/production';
 import { useSandboxLabels, useSandboxSelector } from '../../context/SandboxContext.js';
 import { FieldRow, SelectInput, TextControl, TextInput } from '../../controls/index.js';

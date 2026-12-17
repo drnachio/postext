@@ -4,7 +4,7 @@
 // items of the row's menu, one per format (a book in several languages
 // asks which edition), and the line of the panel that follows the work.
 
-import { BookOpen, FileText, Globe, GripVertical, Layers, X } from 'lucide-react';
+import { BookOpen, FileText, Globe, GripVertical, Layers, X } from '../../icons/index.js';
 import { type ProjectSummary, useSandboxActiveProjectId, useSandboxLabels, useSandboxSelector } from '../../context/SandboxContext.js';
 import type { CompiledFormat, CompileProgress } from '../../export/compileBook.js';
 import type { CompileChoice } from '../../export/useCompileBook.js';

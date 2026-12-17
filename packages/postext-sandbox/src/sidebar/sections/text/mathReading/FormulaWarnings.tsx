@@ -5,7 +5,7 @@
 // the whole book (speech asked for in a language the engine does not
 // speak, or an engine that could not start) are notes above the list.
 
-import { FileCode, Sigma } from 'lucide-react';
+import { FileCode, Sigma } from '../../../../icons/index.js';
 import { useSandboxDispatch, useSandboxLabels, useSandboxSelector, useSandboxWarnings } from '../../../../context/SandboxContext.js';
 import { IconButton, ListRow } from '../../../../ui/index.js';
 import { mathDetail } from '../../../WarningsPanel/diagramMathDetails.js';

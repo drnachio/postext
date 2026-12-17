@@ -1,7 +1,7 @@
 'use client';
 
 import { startTransition, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { Search, X } from 'lucide-react';
+import { Search, X } from '../../icons/index.js';
 import { useSandboxLabels } from '../../context/SandboxContext.js';
 import { EmptyState, IconButton } from '../../ui/index.js';
 import { useSettingsSearch } from '../search/SearchContext.js';

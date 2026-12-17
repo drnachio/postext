@@ -10,7 +10,7 @@
  */
 
 import { useMemo, useState, type ReactNode } from 'react';
-import { ChevronRight, LayoutTemplate, Loader2, MapPin } from 'lucide-react';
+import { ChevronRight, LayoutTemplate, Loader2, MapPin } from '../icons/index.js';
 import { useSandboxChapterDocsRef, useSandboxDocRef, useSandboxDocSourceRef, useSandboxSelector } from '../context/SandboxContext.js';
 import { Button, Collapsible, IconButton, ListRow, RowTag, SegmentedControl, Select, cn } from '../ui/index.js';
 import type { SandboxLabels } from '../types/index.js';

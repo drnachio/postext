@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Check, TriangleAlert } from 'lucide-react';
+import { Check, TriangleAlert } from '../icons/index.js';
 import type { SandboxLabels } from '../types/index.js';
 import { cn } from '../ui/cn.js';
 import { Tooltip } from '../ui/overlays/tooltip.js';

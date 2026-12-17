@@ -15,7 +15,7 @@
  * layout docks it as a row at the top, as there is no hover there.
  */
 
-import { Columns2, EyeOff, MoveDiagonal, Pin, PinOff, SquareDashed, TriangleAlert } from 'lucide-react';
+import { Columns2, EyeOff, MoveDiagonal, Pin, PinOff, SquareDashed, TriangleAlert } from '../../icons/index.js';
 import type { CSSProperties } from 'react';
 import { useSandboxDocRef, useSandboxLabels, useSandboxSelector } from '../../context/SandboxContext.js';
 import { selectedFrameNow } from '../../editing/editMode.js';

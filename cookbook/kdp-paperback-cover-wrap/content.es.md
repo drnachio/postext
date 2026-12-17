@@ -10,7 +10,7 @@ keywords:
   - "amores de una viuda joven"
   - "realismo español"
   - "clásicos de la literatura española"
-description: "<p>Luis de Vargas tiene veintidós años y ha pasado diez en el seminario. Vuelve al pueblo andaluz de su padre unas semanas antes de ordenarse y escribe a su tío, el deán, sobre las huertas, las visitas y las comidas, y cada vez más sobre Pepita, la viuda joven con la que su padre quiere casarse.</p><p><b>Juan Valera</b> publicó la novela en Madrid en 1874.</p>"
+description: "<p>A los veintidós años, tras una década en el seminario, Luis de Vargas regresa al pueblo andaluz de su padre unas semanas antes de ordenarse. En sus cartas a su tío, el deán, cuenta las tardes en las huertas, las visitas y los convites, y habla cada vez más de Pepita, la joven viuda con la que su padre pretende casarse.</p><p><b>Juan Valera</b> publicó la novela en Madrid en 1874.</p>"
 ---
 
 # Pepita Jiménez {style="title-page" imprint="Ediciones del Huerto · Cabra"}
@@ -69,7 +69,7 @@ Se me figura que son inútiles los libros que he traído para leer, pues ni un i
 
 La dignidad de cacique, que yo creía cosa de broma, es cosa harto seria. Mi padre es el cacique del lugar.
 
-Apenas hay aquí quien acierte a comprender lo que llaman mi manía de hacerme clérigo, y esta buena gente me dice con un candor selvático que debo ahorcar los hábitos, que el ser clérigo está bien para los pobretones; pero que yo, soy un rico heredero, debo casarme y consolar la vejez de mi padre, dándole media docena de hermosos y robustos nietos.
+Apenas hay aquí quien acierte a comprender lo que llaman mi manía de hacerme clérigo, y esta buena gente me dice con un candor selvático que debo ahorcar los hábitos, que el ser clérigo está bien para los pobretones; pero que yo, que soy un rico heredero, debo casarme y consolar la vejez de mi padre, dándole media docena de hermosos y robustos nietos.
 
 Para adularme y adular a mi padre, dicen hombres y mujeres que soy un real mozo, muy salado, que tengo mucho ángel, que mis ojos son muy pícaros, y otras sandeces que me afligen, disgustan y avergüenzan, a pesar de que no soy tímido y conozco las miserias y locuras de esta vida, para no escandalizarme ni asustarme de nada.
 
@@ -89,7 +89,9 @@ Que le dejó a su muerte
 Sólo su honrosa espada por herencia
 :::
 
+:::paragraphs{style="cont"}
 según dice el poeta. Hasta la edad de diez y seis años vivió Pepita con su madre en la mayor estrechez, casi en la miseria.
+:::
 
 Tenía un tío llamado D. Gumersindo, poseedor de un mezquinísimo mayorazgo, de aquellos que en tiempos antiguos una vanidad absurda fundaba. Cualquier persona regular hubiera vivido con las rentas de este mayorazgo en continuos apuros, llena tal vez de trampas y sin acertar a darse el lustre y decoro propios de su clase; pero D. Gumersindo era un ser extraordinario: el genio de la economía. No se podía decir que crease riqueza; pero tenía una extraordinaria facultad de absorción con respecto a la de los otros, y en punto a consumirla, será difícil hallar sobre la tierra persona alguna en cuyo mantenimiento, conservación y bienestar hayan tenido menos que afanarse la madre naturaleza y la industria humana. No se sabe cómo vivió; pero el caso es que vivió hasta la edad de ochenta años, ahorrando sus rentas íntegras y haciendo crecer su capital por medio de préstamos muy sobre seguro. Nadie por aquí le critica de usurero, antes bien le califican de caritativo, porque siendo moderado en todo, hasta en la usura lo era, y no solía llevar más de un 10 por 100 al año, mientras que en toda esta comarca llevan un 20 y hasta un 30 por 100, y aún parece poco.
 
@@ -100,3 +102,5 @@ D. Gumersindo, muy aseado y cuidadoso de su persona, era un viejo que no inspira
 Con todos estos defectos, que aquí y en otras partes muchos consideran virtudes, aunque virtudes exageradas, D. Gumersindo tenía excelentes cualidades: era afable, servicial, compasivo, y se desvivía por complacer y ser útil a todo el mundo aunque le costase trabajo, desvelos y fatiga, con tal de que no le costase un real. Alegre y amigo de chanzas y de burlas, se hallaba en todas las reuniones y fiestas, cuando no eran a escote, y las regocijaba con la amenidad de su trato y con su discreta aunque poco ática conversación. Nunca había tenido inclinación alguna amorosa a una mujer determinada; pero inocentemente, sin malicia, gustaba de todas y era el viejo más amigo de requebrar a las muchachas y que más las hiciese reír que había en diez leguas a la redonda.
 
 Ya he dicho que era tío de la Pepita. Cuando frisaba en los ochenta años, iba ella a cumplir los diez y seis. Él era poderoso; ella pobre y desvalida.
+
+La madre de ella era una mujer vulgar, de cortas luces y de instintos groseros. Adoraba a su hija, pero continuamente y con honda amargura se lamentaba de los sacrificios que por ella hacía, de las privaciones que sufría y de la desconsolada vejez y triste muerte que iba a tener en medio de tanta pobreza. Tenía además un hijo mayor que Pepita, que había sido gran calavera en el lugar, jugador y pendenciero, a quien después de muchos disgustos, había logrado colocar en la Habana en un empleíllo de mala muerte, viéndose así libre de él y con el charco de por medio. Sin embargo, a los pocos años de estar en la Habana el muchacho, su mala conducta hizo que le dejaran cesante, y asaetaba a cartas a su madre pidiéndole dinero. La madre, que apenas tenía para sí y para Pepita, se desesperaba, rabiaba, maldecía de sí y de su destino con paciencia poco evangélica, y cifraba toda su esperanza en una buena colocación para su hija que la sacase de apuros.

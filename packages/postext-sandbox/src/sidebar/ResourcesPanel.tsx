@@ -3,7 +3,7 @@
 import { composeBookMemo } from '../book/compose.js';
 
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { UploadCloud } from 'lucide-react';
+import { UploadCloud } from '../icons/index.js';
 import type { Resource, ResourceKind, ResourceType } from 'postext';
 import { defaultResourceTypes } from 'postext';
 import { useSandboxDispatch, useSandboxLabels, useSandboxSelector } from '../context/SandboxContext.js';

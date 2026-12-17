@@ -1,7 +1,7 @@
 'use client';
 
 import { memo, useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from '../../../icons/index.js';
 import type { NamedScoreStyleConfig, ResolvedScoreStyleConfig, ScoreStyleConfig } from 'postext';
 import { resolveBodyTextConfig, resolveScoreStylesConfig } from 'postext';
 import { useSandboxDispatch, useSandboxLabels, useSandboxResources, useSandboxSelector } from '../../../context/SandboxContext.js';

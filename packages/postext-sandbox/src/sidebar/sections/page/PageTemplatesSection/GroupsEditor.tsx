@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Plus, Trash2 } from '../../../../icons/index.js';
 import type { AnchorEdge, Dimension, ElementPlacement, FrameGroupConfig } from 'postext';
 import { useSandboxLabels } from '../../../../context/SandboxContext.js';
 import { DimensionInput, FieldRow, ItemCard, ItemCardListActions, moveCardState, NumberInput, openCard, SelectInput, TextControl, ToggleSwitch } from '../../../../controls/index.js';

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import { PDFArray, PDFBool, PDFDocument, PDFName, PDFRawStream, decodePDFRawStream } from 'pdf-lib';
-import UPNG from '@pdf-lib/upng';
+import { encodeRgbaPng } from './pngTestHelper.js';
 import { buildDocument } from 'postext';
 import type { PostextConfig, Resource } from 'postext';
 import { renderToPdf } from '../pdf-backend/index.js';
@@ -31,7 +31,7 @@ const SVG = new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg" vi
 // A 4 × 2 PNG: the left half opaque, the right half transparent.
 const rgba = new Uint8Array(4 * 2 * 4);
 for (let y = 0; y < 2; y++) for (let x = 0; x < 4; x++) rgba.set(x < 2 ? [200, 20, 20, 255] : [200, 20, 20, 0], (y * 4 + x) * 4);
-const PNG = new Uint8Array(UPNG.encode([rgba.buffer as ArrayBuffer], 4, 2, 0));
+const PNG = encodeRgbaPng(rgba, 4, 2);
 
 const svgRing: Resource = { id: 'ring', typeId: 'figure', kind: 'svg', altText: '', createdAt: 0, updatedAt: 0, svg: { fileId: 'ring.svg', width: 20, height: 10 } };
 const bitmapRing: Resource = { id: 'ring', typeId: 'figure', kind: 'bitmap', altText: '', createdAt: 0, updatedAt: 0, bitmap: { fileId: 'ring.png', format: 'png', width: 4, height: 2 } };

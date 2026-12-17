@@ -8,7 +8,7 @@
 
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
-import { X } from 'lucide-react';
+import { X } from '../../icons/index.js';
 import { type ProjectSummary, useSandboxLabels, useSandboxProjects } from '../../context/SandboxContext.js';
 import { CI_PUBLISHING, CI_TOKEN_VARIABLE, ciWorkflow, type CiActionRef, type CiOutput, type CiPublish, type CiSystem, type CiWorkflowOptions } from '../../export/ci/ciWorkflow.js';
 import { repositoryStarter } from '../../export/ci/repositoryStarter.js';

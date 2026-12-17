@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { FileCode, Table as TableIcon, ImageOff, Play } from 'lucide-react';
+import { FileCode, Table as TableIcon, ImageOff, Play } from '../../icons/index.js';
 import type { Resource, ResourceType } from 'postext';
 import { defaultCaptionLabels, dimensionToPx, initMusicEngine, inlineSvgFonts, pickScoreStyle, renderScore, resolveBodyTextConfig, resolveScoreStyleConfig, resolveScoreStylesConfig } from 'postext';
 import { documentLanguage } from '../../context/documentDirection.js';

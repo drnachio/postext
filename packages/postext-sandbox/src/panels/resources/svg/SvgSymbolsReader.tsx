@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useState } from 'react';
-import { Shapes } from 'lucide-react';
+import { Shapes } from '../../../icons/index.js';
 import type { ResourceSafeArea } from 'postext';
 import { useSandboxLabels } from '../../../context/SandboxContext.js';
 import { Button } from '../../../ui/index.js';

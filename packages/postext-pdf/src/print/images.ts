@@ -9,8 +9,8 @@
  */
 
 import { PDFDocument, PDFImage, PDFName, PDFRef } from 'pdf-lib';
-import UPNG from '@pdf-lib/upng';
 import { buildRgbLut, deviceToXyz, outputTransform, rasterProfile, rasterToRgba, sampleRgbLut, type DecodedRaster, type IccProfile, type RgbLut } from 'postext';
+import { decodePngRgba } from './pngDecode.js';
 import type { PrintColorMode } from './colorMode.js';
 import { rgbToCmyk, rgbToGrayscale } from '../colors.js';
 import { platePixels } from './plates.js';
@@ -67,11 +67,7 @@ async function decodeWithCanvas(bytes: Uint8Array, type: string, raw = false): P
 export async function decodeRgba(bytes: Uint8Array, format: 'png' | 'jpeg', raw = false): Promise<RgbaPixels | null> {
   if (format === 'png') {
     try {
-      const img = UPNG.decode(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer);
-      const frames = UPNG.toRGBA8(img);
-      const first = frames[0];
-      if (!first) return null;
-      return { width: img.width, height: img.height, data: new Uint8Array(first) };
+      return decodePngRgba(bytes);
     } catch {
       return decodeWithCanvas(bytes, 'image/png', raw);
     }

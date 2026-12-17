@@ -9,7 +9,7 @@
  */
 
 import { lazy, Suspense } from 'react';
-import { BookCopy, Plus, Trash2 } from 'lucide-react';
+import { BookCopy, Plus, Trash2 } from '../../icons/index.js';
 import type { CoverSheetKind, ProductionVersion } from 'postext/production';
 import { useSandboxDispatch, useSandboxLabels, useSandboxSelector } from '../../context/SandboxContext.js';
 import { CollapsibleSection, SelectInput, TextInput } from '../../controls/index.js';

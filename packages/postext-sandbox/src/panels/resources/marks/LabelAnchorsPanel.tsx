@@ -1,7 +1,7 @@
 'use client';
 
 import { type MutableRefObject, useState, useId, useRef, useEffect, useMemo } from 'react';
-import { MapPin, X, TriangleAlert, Plus } from 'lucide-react';
+import { MapPin, X, TriangleAlert, Plus } from '../../../icons/index.js';
 import type { LabelStyle, ResourceSafeArea, ResourceAnchor } from 'postext';
 import { useSandboxLabels } from '../../../context/SandboxContext.js';
 import { IconButton, Button, Switch } from '../../../ui/index.js';

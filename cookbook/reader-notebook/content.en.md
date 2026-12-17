@@ -3,22 +3,24 @@ title: "Reading Through Time"
 author: "Lena Ortiz"
 ---
 
-# 4 · When books became cheap
+# When books became cheap {kicker="Chapter 4"}
 
-Before the middle of the fifteenth century, every book in Europe was copied by hand. A scribe working steadily could finish a Bible in about a year, and the parchment alone, the skins of some two hundred calves, cost more than a house. Books were chained to desks in monasteries and universities, and most people who could read had held only a handful of them in their lives.
+Before the middle of the fifteenth century, every book in Europe was copied by hand. A scribe working steadily could finish a single Bible in about a year, and the parchment alone, the skins of some two hundred calves, cost more than a modest house. Books were chained to wooden desks in monasteries and universities, and most people who could read had held only a handful of volumes in their lives.
 
-Around 1450, in the city of Mainz, Johannes Gutenberg put together a way of printing that used separate metal letters. Each letter was cast in a mould, so a printer could make thousands that were exactly alike. The letters were set in lines, locked into a frame, inked, and pressed against paper in a press adapted from the ones used to squeeze grapes. When the page had been printed as many times as needed, the letters were taken apart and used again.
+Around 1450, in the Rhineland city of Mainz, Johannes Gutenberg assembled a system of printing built around separate metal letters. Each character was cast in an adjustable hand mould from an alloy of lead, tin and antimony, so a founder could produce thousands of identical sorts. Compositors arranged the letters into lines, locked them into a wooden forme, inked the surface with leather balls and pressed dampened paper onto it in a screw press adapted from wine-making. Once enough sheets had been pulled, the type was distributed back into its case and used again.
 
-The idea spread quickly. By 1500 there were presses in more than two hundred towns, and historians estimate that they had produced some twenty million copies of books. Paper, made from old linen rags, was far cheaper than parchment. A book that had cost a year's wages could now be bought for the price of a few days' work.
+The craft spread across Europe within a single generation. By 1500 workshops were operating in more than two hundred towns, and historians estimate that they had already produced some twenty million copies of books. Paper, beaten from old linen rags and sized with glue, cost a fraction of parchment. A volume that had once demanded a clerk's annual wage could now be bought for the price of a few days' labour.
 
-Cheaper books changed who read and how. Students no longer had to copy their textbooks or listen to a teacher read one aloud; they could own a copy and mark it. Merchants bought printed guides to arithmetic and letter writing. Pamphlets carried news and arguments from one city to another in weeks rather than months, and in the religious quarrels of the sixteenth century both sides printed as fast as they could.
+Cheaper books changed who read and how. University students no longer spent hours copying set texts or taking dictation from a lecturer; they could buy a copy of their own and annotate its margins. Merchants bought printed manuals of arithmetic, bookkeeping and letter writing. Broadsheets and pamphlets carried news and political argument from one city to another in weeks rather than months, and during the religious controversies of the sixteenth century both sides kept presses running day and night.
 
-Printing also fixed the text. Two handwritten copies of the same book were never quite alike, because every scribe made small mistakes and sometimes corrected what he thought were the mistakes of others. Five hundred printed copies of an edition, on the other hand, said the same thing on the same page. A reader in Venice and a reader in London could point to page 37 and know that they were looking at the same words.
+Printing also fixed the text. Two handwritten copies of the same work were never quite alike, because every scribe introduced small slips and sometimes altered what he took to be an earlier copyist's error. Five hundred printed copies of an edition, by contrast, carried the same words on the same page. A scholar in Venice and a reader in London could cite page 37 and know that they were consulting the exact same passage.
 
-That sameness made new kinds of books possible. Indexes, page numbers and tables of contents only work when every copy is laid out alike. Scholars began to compare editions, list their errors, and print corrected ones. Maps and diagrams, which copyists had often redrawn badly, could be cut once in wood or copper and printed without change.
+That uniformity made new kinds of books possible. Alphabetical indexes, numbered pages and detailed tables of contents work only when every copy shares a single layout. Editors began to collate rival editions, append lists of errata and issue revised printings. Maps, botanical plates and astronomical diagrams, which scribes had steadily distorted with each recopying, could be cut once in wood or copper and reproduced without drift. In Venice after 1501, Aldus Manutius went further still, issuing classical texts in small octavo volumes that slipped into a saddlebag or coat pocket.
 
-Not everyone welcomed the flood of print. Some writers complained that there were now too many books to read and too many of them bad. Authorities in several countries set up lists of forbidden titles and required printers to have a licence. Yet the presses kept running, and within a century the printed book had become the ordinary way to learn, argue and remember.
+Not everyone welcomed the flood of print. Some humanists complained that there were suddenly too many books to read and far too many of them careless. Church and royal authorities across Europe drew up catalogues of forbidden titles and required printers to hold a licence before setting up a press. Yet the workshops multiplied, and within a century the printed book had become the ordinary instrument for learning, debate and memory.
 
-## Questions to think about
-
-How did the price of a book change who could own one? Which features of a modern textbook depend on every copy being printed alike?
+:::callout{style="review" title="Questions for review"}
+1. Why did rag paper matter almost as much as movable type in lowering the price of books?
+2. Which features of a modern textbook depend on every copy of an edition being printed alike?
+3. How did portable formats such as Aldus Manutius's octavos change where and when people read?
+:::

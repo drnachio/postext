@@ -6,7 +6,7 @@
 // formulas that have `math` warnings.
 
 import { memo, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Play, Square } from 'lucide-react';
+import { Play, Square } from '../../../../icons/index.js';
 import { resolveBrailleConfig, resolveMathConfig } from 'postext';
 import { useSandboxLabels, useSandboxSelector } from '../../../../context/SandboxContext.js';
 import { CollapsibleSection } from '../../../../controls/index.js';

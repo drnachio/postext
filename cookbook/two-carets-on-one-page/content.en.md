@@ -15,7 +15,7 @@ Curlew worked the far edge in a line. Nearer the wall a party of ringed plover r
 
 ## Behind the reeds
 
-The path was dry for the first time since November. A chiffchaff sang from the sallows by the pumping station on the eleventh, three days earlier than last year, and a second answered it from across the dyke on the twelfth.
+The path was dry underfoot for the first time since November. A chiffchaff sang from the sallows by the pumping station on the eleventh, three days earlier than last year, and a second answered it from across the dyke on the twelfth.
 
 Marsh marigold is open in the wet corner where the cattle drink. The reed itself is still last year’s colour, though at the base of each stem a green blade stands a finger high.
 
@@ -24,3 +24,5 @@ Marsh marigold is open in the wet corner where the cattle drink. The reed itself
 We compared notes at four. The wall had counted 212 dunlin and the reedbed none, which surprised nobody. Both of us had heard the redshank begin its display flight, and neither had written down the hour.
 
 The first sand martin came low over the scrape while we were packing the telescope. One bird, flying north, at ten past four.
+
+The flood tide turned back up the main creek before five, covering the lower mudflats and pushing the remaining redshank toward the saltings. We closed both notebooks by the gate; the next spring tide falls on the twelfth of April, and the lighter will stay under water until then.

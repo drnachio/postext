@@ -7,7 +7,7 @@
 
 import { useId } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
-import { FileText, X } from 'lucide-react';
+import { FileText, X } from '../icons/index.js';
 import { useSandboxLabels } from '../context/SandboxContext.js';
 import { IconButton, Button, usePortalContainer } from '../ui/index.js';
 import { POPUP_SURFACE, POPUP_Z_INDEX } from '../ui/layout/surface.js';

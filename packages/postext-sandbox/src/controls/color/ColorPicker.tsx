@@ -6,7 +6,7 @@ import { useSandbox } from '../../context/SandboxContext.js';
 import { FieldRow } from '../FieldRow.js';
 import { useFieldIds } from '../fieldContext.js';
 import { cn } from '../../ui/cn.js';
-import { Link2 } from 'lucide-react';
+import { Link2 } from '../../icons/index.js';
 import { ColorPopover } from './ColorPopover/index.js';
 import { OverprintField, PaletteTintField } from './ColorPopover/PrintFields.js';
 import { formatColor, hexAlpha, hexWithoutAlpha, type ColorMode } from './color-utils.js';

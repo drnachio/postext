@@ -8,7 +8,7 @@
 // book's Export JATS… choices.
 
 import { useEffect, useMemo, useState } from 'react';
-import { Copy, RefreshCw } from 'lucide-react';
+import { Copy, RefreshCw } from '../../icons/index.js';
 import { parseXml, type XmlElement } from 'postext/jats';
 import { useSandboxLabels } from '../../context/SandboxContext.js';
 import { IconButton, SegmentedControl, announce } from '../../ui/index.js';

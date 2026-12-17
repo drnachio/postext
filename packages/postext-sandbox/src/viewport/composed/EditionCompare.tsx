@@ -16,7 +16,7 @@
  */
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Loader2, X } from 'lucide-react';
+import { Loader2, X } from '../../icons/index.js';
 import { renderPageToCanvas, type VDTDocument } from 'postext';
 import {
   useSandboxChapterDocsRef, useSandboxDocRef, useSandboxDocSourceRef, useSandboxLabels, useSandboxSelector,

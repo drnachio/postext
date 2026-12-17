@@ -6,7 +6,7 @@
 // content with them (`:::when{audience=teacher}`); the `output` axis is set
 // by each preview and export, never here.
 import { memo, useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from '../../../../icons/index.js';
 import type { ConditionAxisConfig, ConditionsConfig, ConditionValues } from 'postext';
 import { useSandboxDispatch, useSandboxLabels, useSandboxSelector } from '../../../../context/SandboxContext.js';
 import { CollapsibleSection, FieldGroup, ItemCard, ItemCardListActions, moveCardState, openCard, SelectInput, ToggleSwitch } from '../../../../controls/index.js';

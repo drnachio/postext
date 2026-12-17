@@ -5,7 +5,7 @@ plain: "Un chapitre écrit à deux, montré en vraies pages. Votre trait clignot
 description: "Des curseurs collaboratifs sur des pages mises en page : l'éditeur de pages de postext-viewer, un calque pour l'autre curseur et mapOffset à chaque changement."
 question: "Comment montrer où une autre personne écrit sur la même page, et le garder juste pendant que je tape ?"
 aliases: ["édition collaborative", "curseur distant", "présence", "mapOffset", "caretRect", "setMarkdown", "calque de l'hôte", "CRDT", "document partagé"]
-shots: ["Le chapitre à l'ouverture : le curseur d'Inés, orange avec son nom sur un drapeau, se tient à la fin d'un paragraphe, et la barre dit sur quelle page elle se trouve.", "Inés y a écrit une phrase. Ses modifications sont arrivées sous forme de plages du texte et son curseur se tient après le dernier mot qu'elle a écrit.", "Une phrase à vous, tapée dans le paragraphe au-dessus du sien : votre curseur est le vert, et son texte et son curseur ont franchi le saut de page avec lui."]
+shots: ["Le chapitre à l'ouverture : le curseur d'Inés, orange avec son nom sur un drapeau, se tient à la fin d'un paragraphe, et la barre dit sur quelle page elle se trouve.", "Inés y a écrit une phrase. Ses modifications sont arrivées sous forme de plages du texte et son curseur se tient après le dernier mot qu'elle a écrit.", "Une phrase à vous, tapée dans le paragraphe au-dessus du sien : votre curseur est le vert, et son texte et son curseur ont descendu la page avec lui."]
 ---
 
 ## Ce que vous allez composer
@@ -39,8 +39,8 @@ Ses modifications arrivent comme le réseau les apporterait : une plage du texte
 Avec `'commit'`, la composition d'un IME atteint `change` une seule fois, quand elle se termine : les autres rédacteurs ne reçoivent jamais un demi-mot.
 
 ```diff
--  viewer: { zoom: 'fit-width', maxZoom: 0.95, gap: 24, labels: labels.viewer },
-+  viewer: { zoom: 'fit-width', maxZoom: 0.95, gap: 24, labels: labels.viewer, composition: 'commit' },
+-  viewer: { zoom: 'fit-width', maxZoom: 0.9, gap: 24, labels: labels.viewer },
++  viewer: { zoom: 'fit-width', maxZoom: 0.9, gap: 24, labels: labels.viewer, composition: 'commit' },
 ```
 
 ### Garder le document dans vos propres lignes

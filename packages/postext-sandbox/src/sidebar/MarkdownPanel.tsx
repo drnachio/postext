@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { BookDown, BookPlus, Download, FileInput, FileOutput, MoreHorizontal, Upload, RotateCcw, Search, Newspaper } from 'lucide-react';
+import { BookDown, BookPlus, Download, FileInput, FileOutput, MoreHorizontal, Upload, RotateCcw, Search, Newspaper } from '../icons/index.js';
 import { MarkdownEditor } from '../editor/MarkdownEditor.js';
 import { FindBar } from '../editor/find/FindBar.js';
 import { closeFind, openFind, searchableSelection, useFindState } from '../editor/find/findStore.js';

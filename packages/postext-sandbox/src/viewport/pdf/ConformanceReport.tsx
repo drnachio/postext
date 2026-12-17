@@ -7,7 +7,7 @@
 // the tests.
 
 import { useId, useState } from 'react';
-import { AlertTriangle, CheckCircle2, ChevronRight, Copy, ExternalLink, Settings2, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, ChevronRight, Copy, ExternalLink, Settings2, X } from '../../icons/index.js';
 import type { SandboxLabels } from '../../types/index.js';
 import { Button, Collapsible, IconButton, announce, cn } from '../../ui/index.js';
 import { fill } from '../../print/fillTokens.js';

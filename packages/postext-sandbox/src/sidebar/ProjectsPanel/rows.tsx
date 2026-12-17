@@ -3,7 +3,7 @@
 // The rows of the library panel: one row per saved book and per built-in
 // preset, with the preset's licence tag (#1276: split out of
 // ProjectsPanel.tsx).
-import { Check, ImagePlus, X, Pencil, Languages, Copy, Download, Trash2, RotateCcw, EyeOff, Eye, Workflow, FileCode2, BookOpenText } from 'lucide-react';
+import { Check, ImagePlus, X, Pencil, Languages, Copy, Download, Trash2, RotateCcw, EyeOff, Eye, Workflow, FileCode2, BookOpenText } from '../../icons/index.js';
 import type { CompiledFormat } from '../../export/compileBook.js';
 import type { CompileChoice } from '../../export/useCompileBook.js';
 import { useState, useRef } from 'react';

@@ -18,7 +18,7 @@ import {
   Split,
   Trash2,
   X,
-} from 'lucide-react';
+} from '../../../icons/index.js';
 import type { ColorValue, TableCellAlign, TableCellVerticalAlign } from 'postext';
 import { useSandboxLabels } from '../../../context/SandboxContext.js';
 import { ColorPicker } from '../../../controls/color/ColorPicker.js';

@@ -5,7 +5,7 @@
 // steps by trim size (up to a size, so many millimetres), as printers give
 // them. Left unset, the style's default shows and is used.
 
-import { Minus, Plus } from 'lucide-react';
+import { Minus, Plus } from '../../icons/index.js';
 import { resolveLength, type ProductionLength, type ProductionLengthStep, type TrimMm } from 'postext/production';
 import { useSandboxLabels } from '../../context/SandboxContext.js';
 import { NumberInput, SelectInput } from '../../controls/index.js';

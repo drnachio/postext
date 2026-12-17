@@ -3,7 +3,7 @@
 // One label style's card: text, halo, plate and leader settings (#1276:
 // split out of LabelStylesSection.tsx).
 import { useState } from 'react';
-import { Trash2 } from 'lucide-react';
+import { Trash2 } from '../../../../icons/index.js';
 import type { LabelStyle, ParagraphStyleConfig, ColorValue, LeaderStyle, LineCap } from 'postext';
 import { useSandboxLabels } from '../../../../context/SandboxContext.js';
 import { ItemCard, CollapsibleSection, SelectInput, FontPicker, DimensionInput, NumberInput, ColorPicker, ToggleSwitch } from '../../../../controls/index.js';

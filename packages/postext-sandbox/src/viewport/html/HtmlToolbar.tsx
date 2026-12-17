@@ -9,7 +9,7 @@ import {
   RefreshCw,
   ChevronLeft,
   ChevronRight,
-} from 'lucide-react';
+} from '../../icons/index.js';
 import { useSandbox } from '../../context/SandboxContext.js';
 import {
   PinToolbarButton,

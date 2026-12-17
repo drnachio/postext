@@ -1,7 +1,7 @@
 'use client';
 
 import { memo, type MutableRefObject } from 'react';
-import { BookOpen } from 'lucide-react';
+import { BookOpen } from '../../icons/index.js';
 import { useSandboxLabels } from '../../context/SandboxContext.js';
 import { EpubReader, type EpubReaderHandle, type EpubReaderPosition } from './EpubReader.js';
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { memo } from 'react';
-import { Plus } from 'lucide-react';
+import { Plus } from '../../../icons/index.js';
 import type { BalloonStyleConfig, ComicBalloonPosition, ComicBalloonShape, ComicBalloonTail, ResolvedBalloonStyleConfig } from 'postext';
 import { useSandboxLabels, useSandboxSelector } from '../../../context/SandboxContext.js';
 import { CollapsibleSection, ColorPicker, DimensionInput, FontPicker, NumberInput, SelectInput, ToggleSwitch } from '../../../controls/index.js';

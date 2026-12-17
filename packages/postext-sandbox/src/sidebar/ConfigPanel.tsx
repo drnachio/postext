@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { CircleHelp, Download, RotateCcw, SlidersHorizontal } from 'lucide-react';
+import { CircleHelp, Download, RotateCcw, SlidersHorizontal } from '../icons/index.js';
 import { isDefaultColorPalette, stripConfigDefaults } from 'postext';
 import {
   useSandboxLabels,

@@ -1,7 +1,7 @@
 'use client';
 
 import { memo, useRef, useState, type FocusEventHandler, type Ref } from 'react';
-import { AArrowDown, AArrowUp, ArrowRight, ChevronLeft, ChevronRight, Download, ListTree, RefreshCw, Scale, TriangleAlert } from 'lucide-react';
+import { AArrowDown, AArrowUp, ArrowRight, ChevronLeft, ChevronRight, Download, ListTree, RefreshCw, Scale, TriangleAlert } from '../../icons/index.js';
 import type { EpubWeightReport } from 'postext-epub';
 import { useSandboxLabels } from '../../context/SandboxContext.js';
 import { useCompactLayout } from '../../hooks/useCompactLayout.js';

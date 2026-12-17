@@ -4,7 +4,7 @@
 // built-in theme (or another of the book's) and sets what differs, picked
 // by `diagrams.theme` or a fence's `theme="…"`.
 import { memo, useMemo, useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from '../../../../icons/index.js';
 import { DIAGRAM_THEME_IDS, diagramLookOf } from 'postext';
 import type { ColorValue, DiagramClassConfig, DiagramStyleLayer, DiagramThemeConfig, DiagramTypeName, Dimension, PostextConfig } from 'postext';
 import { useSandboxDispatch, useSandboxLabels, useSandboxSelector } from '../../../../context/SandboxContext.js';

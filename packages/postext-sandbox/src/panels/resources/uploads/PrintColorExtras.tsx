@@ -6,7 +6,7 @@
 // place of the one it carries).
 
 import { useRef, useState } from 'react';
-import { X } from 'lucide-react';
+import { X } from '../../../icons/index.js';
 import { parseIccProfile, type Resource } from 'postext';
 import { useSandboxLabels } from '../../../context/SandboxContext.js';
 import { putBlob } from '../../../storage/blobStore.js';

@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState, useSyncExternalStore } from 'react';
-import { Grid3x3, PackagePlus, Undo2 } from 'lucide-react';
+import { Grid3x3, PackagePlus, Undo2 } from '../../../../icons/index.js';
 import type { SandboxLabels } from '../../../../types/labels.js';
 import { useSandboxDispatch, useSandboxDocRef, useSandboxLabels, useSandboxSelector, useSandboxStore } from '../../../../context/SandboxContext.js';
 import { FieldRow, TextControl } from '../../../../controls/index.js';

@@ -28,7 +28,7 @@ O código é [a resposta curta](#a-resposta-curta) acima. O visualizador informa
 
 <Excerpt region="card" />
 
-Uma só ficha serve aos dois modos: escrever, com as palavras citadas, uma caixa de texto e Salvar; ler, com a nota e Editar ou Excluir. `rangeRects` dá a última linha do trecho em pixels de página e `pageToClient` a converte em pixels da janela, então a ficha fica sob as palavras em qualquer zoom e as acompanha na rolagem.
+Uma só ficha serve aos dois modos: escrever, com as palavras citadas, uma caixa de texto e Salvar; ler, com a nota e Editar ou Excluir. `rangeRects` dá a última linha do trecho em pixels de página e `pageToClient` a converte em pixels da janela, limitada dentro do visualizador e virada para cima perto da borda inferior, então a ficha acompanha as palavras em qualquer zoom e na rolagem.
 
 ### 4 · Mantenha o caderno ao lado das páginas
 

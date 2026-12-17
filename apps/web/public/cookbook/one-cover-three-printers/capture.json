@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "one-cover-three-printers",
-  "sourceHash": "2a223c073414d0a2289bfb877643a776a3d449a3f1667a110cad47b40cdbfa9d",
+  "sourceHash": "06c1dd9dc0e7a75a2fcfe7ee5e59fbc8f4ac3ca4ab6894914265909a72764c97",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.139.4",
+    "postextPdf": "1.139.4",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:01.158Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-17T01:58:52.530Z",
   "variants": {
     "en": {
-      "hash8": "56a8d8cd",
-      "vdtHash": "0005d12fcd83b80c585f82b56c6164355fd723dc",
+      "hash8": "dc2d7ff0",
+      "vdtHash": "80169205f32c933add5002dfb6f98001a3e3475b",
       "timings": {
-        "importMs": 1207,
-        "fontsMs": 57,
-        "buildMs": 141,
-        "totalMs": 2898,
+        "importMs": 615,
+        "fontsMs": 49,
+        "buildMs": 91,
+        "totalMs": 1569,
         "builds": 4
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Source Serif 4"
         ],
         "pages": 11,
-        "ownLines": 220
+        "ownLines": 238
       },
       "pages": [
         {
@@ -72,7 +72,7 @@
           "h": 1500,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 104978,
+          "bytes": 104974,
           "alt": "Opening page 3: Gone Astray."
         },
         {
@@ -94,7 +94,7 @@
           "h": 1500,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 173230,
+          "bytes": 172406,
           "alt": "Page 5."
         },
         {
@@ -105,7 +105,7 @@
           "h": 745,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 65148,
+          "bytes": 65212,
           "alt": "Page 1."
         },
         {
@@ -116,7 +116,7 @@
           "h": 745,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 71196,
+          "bytes": 70232,
           "alt": "Page 1."
         },
         {
@@ -127,7 +127,7 @@
           "h": 755,
           "file": "p11.webp",
           "strip": "p11.s.webp",
-          "bytes": 63798,
+          "bytes": 63706,
           "alt": "Page 1."
         }
       ],
@@ -171,20 +171,20 @@
       },
       "pdf": {
         "file": "one-cover-three-printers.pdf",
-        "bytes": 398376,
+        "bytes": 398216,
         "pages": 11
       },
       "sandbox": {
         "file": "one-cover-three-printers.postext",
-        "bytes": 326750,
+        "bytes": 327427,
         "folio": "3b4457b5",
         "keep": "first",
         "pages": 8,
         "chapters": [
           {
             "pages": 8,
-            "hash": "ece29c366159a85a",
-            "lines": "054a994f6878a235"
+            "hash": "34699323f100cd95",
+            "lines": "26ce52c2f65a5fe8"
           }
         ]
       },
@@ -203,6 +203,7 @@
         "configKeys": [
           "bodyText",
           "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
           "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
@@ -279,6 +280,12 @@
           "headings.color",
           "headings.fontFamily",
           "headings.textAlign",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -327,14 +334,15 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "production"
         ],
-        "configLeaves": 379,
-        "designElements": 13,
+        "configLeaves": 536,
+        "designElements": 23,
         "directives": [
           ":::paragraphs"
         ],
@@ -393,6 +401,7 @@
           "print-versions",
           "resources",
           "retail-listing",
+          "screen-overrides",
           "section-running-heads",
           "unnumbered-headings"
         ],
@@ -428,7 +437,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+            "detail": "Chrome 159.0.8154.60, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "vdt",
@@ -459,13 +468,13 @@
       }
     },
     "es": {
-      "hash8": "a19263e1",
-      "vdtHash": "864bc354cc5958a8d5aaa241a011aea6cfbd445e",
+      "hash8": "20dabf62",
+      "vdtHash": "c71bb91b51a83f8e8bbadfbaa3de617f1c59ee9a",
       "timings": {
-        "importMs": 772,
-        "fontsMs": 228,
-        "buildMs": 65,
-        "totalMs": 2239,
+        "importMs": 612,
+        "fontsMs": 47,
+        "buildMs": 58,
+        "totalMs": 1522,
         "builds": 4
       },
       "specimen": {
@@ -487,7 +496,7 @@
           "Source Serif 4"
         ],
         "pages": 11,
-        "ownLines": 220
+        "ownLines": 238
       },
       "pages": [
         {
@@ -520,7 +529,7 @@
           "h": 1500,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 109614,
+          "bytes": 109626,
           "alt": "Página de apertura 3: Perdido."
         },
         {
@@ -619,20 +628,20 @@
       },
       "pdf": {
         "file": "one-cover-three-printers.pdf",
-        "bytes": 393024,
+        "bytes": 392937,
         "pages": 11
       },
       "sandbox": {
         "file": "one-cover-three-printers.postext",
-        "bytes": 326094,
+        "bytes": 326772,
         "folio": "3b4457b5",
         "keep": "first",
         "pages": 8,
         "chapters": [
           {
             "pages": 8,
-            "hash": "01e72ddaf5e6c702",
-            "lines": "0ddae35ef4694518"
+            "hash": "711f9ad5b1464743",
+            "lines": "282cf4f4f01025be"
           }
         ]
       },
@@ -651,6 +660,7 @@
         "configKeys": [
           "bodyText",
           "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
           "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
@@ -727,6 +737,12 @@
           "headings.color",
           "headings.fontFamily",
           "headings.textAlign",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -775,14 +791,15 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "production"
         ],
-        "configLeaves": 379,
-        "designElements": 13,
+        "configLeaves": 536,
+        "designElements": 23,
         "directives": [
           ":::paragraphs"
         ],
@@ -841,6 +858,7 @@
           "print-versions",
           "resources",
           "retail-listing",
+          "screen-overrides",
           "section-running-heads",
           "unnumbered-headings"
         ],
@@ -876,7 +894,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+            "detail": "Chrome 159.0.8154.60, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "vdt",

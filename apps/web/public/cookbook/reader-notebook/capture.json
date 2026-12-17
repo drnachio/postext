@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "reader-notebook",
-  "sourceHash": "2d1b321965a67f481e0fdf2f68b04c5ac0cd3e1b924b124e07807dc913c7ead1",
+  "sourceHash": "264066fd1171d99009efd4b48aeebd260ef704d69e5aa025388bc517690b8792",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.139.4",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:04.255Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-17T01:31:31.169Z",
   "variants": {
     "en": {
-      "hash8": "25460a24",
-      "vdtHash": "49ccd23e94f08dd112ea07ee2492687771241368",
+      "hash8": "101e2716",
+      "vdtHash": "84f5311f78bcd8fbf7169424806d4de5b9cdf1da",
       "timings": {
-        "importMs": 823,
+        "importMs": 568,
         "fontsMs": 0,
-        "buildMs": 47,
-        "totalMs": 2350,
+        "buildMs": 52,
+        "totalMs": 1360,
         "builds": 1
       },
       "specimen": {
@@ -29,15 +29,15 @@
         "mirror": false,
         "body": {
           "family": "Source Serif 4",
-          "sizePt": 10.5,
-          "leadingPt": 15
+          "sizePt": 9.8,
+          "leadingPt": 14.3
         },
         "families": [
           "Source Sans 3",
           "Source Serif 4"
         ],
         "pages": 2,
-        "ownLines": 224
+        "ownLines": 180
       },
       "pages": [
         {
@@ -48,8 +48,8 @@
           "h": 1412,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 134782,
-          "alt": "Opening page 1: 4 · When books became cheap."
+          "bytes": 124384,
+          "alt": "Opening page 1: When books became cheap."
         },
         {
           "n": 2,
@@ -59,8 +59,8 @@
           "h": 1412,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 80964,
-          "alt": "Page 2: Questions to think about."
+          "bytes": 127772,
+          "alt": "Page 2."
         }
       ],
       "spreads": [
@@ -86,21 +86,21 @@
           "thumb": "s01.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 151826
+          "bytes": 132760
         },
         {
           "file": "s02.webp",
           "thumb": "s02.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 136030
+          "bytes": 123332
         },
         {
           "file": "s03.webp",
           "thumb": "s03.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 135818
+          "bytes": 134212
         }
       ],
       "og": {
@@ -112,7 +112,6 @@
         "apis": [
           "buildDocumentWithFonts",
           "createViewer",
-          "renderPageToCanvas",
           "resolveAnchor",
           "setAnnotations",
           "textAnchor"
@@ -132,8 +131,36 @@
           "bodyText.indentAfterHeading",
           "bodyText.italicColor",
           "bodyText.lineHeight",
+          "bodyText.optimalLineBreaking",
           "bodyText.referenceColor",
           "bodyText.textAlign",
+          "calloutStyles",
+          "calloutStyles[].background",
+          "calloutStyles[].body",
+          "calloutStyles[].body.boldColor",
+          "calloutStyles[].body.color",
+          "calloutStyles[].body.firstLineIndent",
+          "calloutStyles[].body.fontSize",
+          "calloutStyles[].body.italicColor",
+          "calloutStyles[].body.lineHeight",
+          "calloutStyles[].id",
+          "calloutStyles[].padding",
+          "calloutStyles[].padding.bottom",
+          "calloutStyles[].padding.left",
+          "calloutStyles[].padding.right",
+          "calloutStyles[].padding.top",
+          "calloutStyles[].stripe",
+          "calloutStyles[].stripe.color",
+          "calloutStyles[].stripe.enabled",
+          "calloutStyles[].stripe.side",
+          "calloutStyles[].stripe.width",
+          "calloutStyles[].titleStyle",
+          "calloutStyles[].titleStyle.color",
+          "calloutStyles[].titleStyle.fontFamily",
+          "calloutStyles[].titleStyle.fontSize",
+          "calloutStyles[].titleStyle.fontWeight",
+          "calloutStyles[].titleStyle.letterSpacing",
+          "calloutStyles[].titleStyle.textTransform",
           "colorPalette",
           "colorPalette[].id",
           "colorPalette[].name",
@@ -143,12 +170,15 @@
           "footer.elements[].align",
           "footer.elements[].color",
           "footer.elements[].content",
+          "footer.elements[].direction",
           "footer.elements[].fontFamily",
           "footer.elements[].fontSize",
           "footer.elements[].fontWeight",
           "footer.elements[].id",
           "footer.elements[].kind",
+          "footer.elements[].letterSpacing",
           "footer.elements[].placement",
+          "footer.elements[].thickness",
           "header",
           "header.elements",
           "header.elements[].align",
@@ -160,6 +190,7 @@
           "header.elements[].id",
           "header.elements[].kind",
           "header.elements[].letterSpacing",
+          "header.elements[].pages",
           "header.elements[].placement",
           "header.elements[].textTransform",
           "headings",
@@ -167,15 +198,20 @@
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
+          "headings.levels[].advancedDesign",
           "headings.levels[].fontSize",
           "headings.levels[].level",
-          "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
-          "headings.levels[].marginTop",
           "layout",
           "layout.layoutType",
           "locale",
+          "orderedLists",
+          "orderedLists.color",
+          "orderedLists.fontWeight",
+          "orderedLists.marginTop",
+          "orderedLists.numberFormat",
           "page",
+          "page.backgroundColor",
           "page.dpi",
           "page.height",
           "page.margins",
@@ -188,24 +224,35 @@
         ],
         "configSections": [
           "bodyText",
+          "calloutStyles",
           "colorPalette",
           "footer",
           "header",
           "headings",
           "layout",
           "locale",
+          "orderedLists",
           "page"
         ],
-        "configLeaves": 75,
-        "designElements": 2,
-        "directives": [],
-        "inline": [],
+        "configLeaves": 170,
+        "designElements": 7,
+        "directives": [
+          ":::callout"
+        ],
+        "inline": [
+          "{attrs}"
+        ],
         "resources": {
           "svg": 0,
           "bitmap": 0,
           "table": 0
         },
         "fonts": [
+          {
+            "family": "Source Sans 3",
+            "weight": 600,
+            "style": "normal"
+          },
           {
             "family": "Source Sans 3",
             "weight": 700,
@@ -215,10 +262,20 @@
             "family": "Source Serif 4",
             "weight": 400,
             "style": "normal"
+          },
+          {
+            "family": "Source Serif 4",
+            "weight": 700,
+            "style": "normal"
           }
         ],
         "features": [
           "annotation-marks",
+          "callout-styles",
+          "heading-attributes",
+          "opener-design",
+          "page-background",
+          "page-role-filters",
           "page-viewer",
           "text-anchors"
         ],
@@ -226,52 +283,26 @@
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 1,
+        "iterationCount": 2,
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 0
+          "worst": 1.94
         },
         "raggedLines": {
           "count": 0
         },
-        "runtFixes": {
-          "count": 1,
-          "tracked": 1,
-          "worst": 10
-        },
-        "findings": [
-          {
-            "check": "C35",
-            "severity": "info",
-            "detail": "1 paragraph set a line short with tracking (worst −10‰, the cap): p. 1 −10‰ “Around 1450, in the city of Mainz, Johannes Gute…”"
-          },
-          {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 2.3 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          }
-        ]
+        "findings": []
       }
     },
     "es": {
-      "hash8": "7ff25d6e",
-      "vdtHash": "086f3280b63acbff0ba49a1decc047178f25c449",
+      "hash8": "13ada620",
+      "vdtHash": "779af3fae078704eab36445a333373e3ded95239",
       "timings": {
-        "importMs": 717,
-        "fontsMs": 1,
-        "buildMs": 36,
-        "totalMs": 1875,
+        "importMs": 582,
+        "fontsMs": 0,
+        "buildMs": 54,
+        "totalMs": 1363,
         "builds": 1
       },
       "specimen": {
@@ -284,15 +315,15 @@
         "mirror": false,
         "body": {
           "family": "Source Serif 4",
-          "sizePt": 10.5,
-          "leadingPt": 15
+          "sizePt": 9.8,
+          "leadingPt": 14.3
         },
         "families": [
           "Source Sans 3",
           "Source Serif 4"
         ],
         "pages": 2,
-        "ownLines": 224
+        "ownLines": 180
       },
       "pages": [
         {
@@ -303,8 +334,8 @@
           "h": 1412,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 127012,
-          "alt": "Página de apertura 1: 4 · Cuando los libros se abarataron."
+          "bytes": 125458,
+          "alt": "Página de apertura 1: Cuando los libros se abarataron."
         },
         {
           "n": 2,
@@ -314,8 +345,8 @@
           "h": 1412,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 113266,
-          "alt": "Página 2: Preguntas para pensar."
+          "bytes": 123098,
+          "alt": "Página 2."
         }
       ],
       "spreads": [
@@ -341,21 +372,21 @@
           "thumb": "s01.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 141944
+          "bytes": 133234
         },
         {
           "file": "s02.webp",
           "thumb": "s02.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 118418
+          "bytes": 120686
         },
         {
           "file": "s03.webp",
           "thumb": "s03.s.webp",
           "w": 1600,
           "h": 1147,
-          "bytes": 125264
+          "bytes": 136148
         }
       ],
       "og": {
@@ -367,7 +398,6 @@
         "apis": [
           "buildDocumentWithFonts",
           "createViewer",
-          "renderPageToCanvas",
           "resolveAnchor",
           "setAnnotations",
           "textAnchor"
@@ -387,8 +417,36 @@
           "bodyText.indentAfterHeading",
           "bodyText.italicColor",
           "bodyText.lineHeight",
+          "bodyText.optimalLineBreaking",
           "bodyText.referenceColor",
           "bodyText.textAlign",
+          "calloutStyles",
+          "calloutStyles[].background",
+          "calloutStyles[].body",
+          "calloutStyles[].body.boldColor",
+          "calloutStyles[].body.color",
+          "calloutStyles[].body.firstLineIndent",
+          "calloutStyles[].body.fontSize",
+          "calloutStyles[].body.italicColor",
+          "calloutStyles[].body.lineHeight",
+          "calloutStyles[].id",
+          "calloutStyles[].padding",
+          "calloutStyles[].padding.bottom",
+          "calloutStyles[].padding.left",
+          "calloutStyles[].padding.right",
+          "calloutStyles[].padding.top",
+          "calloutStyles[].stripe",
+          "calloutStyles[].stripe.color",
+          "calloutStyles[].stripe.enabled",
+          "calloutStyles[].stripe.side",
+          "calloutStyles[].stripe.width",
+          "calloutStyles[].titleStyle",
+          "calloutStyles[].titleStyle.color",
+          "calloutStyles[].titleStyle.fontFamily",
+          "calloutStyles[].titleStyle.fontSize",
+          "calloutStyles[].titleStyle.fontWeight",
+          "calloutStyles[].titleStyle.letterSpacing",
+          "calloutStyles[].titleStyle.textTransform",
           "colorPalette",
           "colorPalette[].id",
           "colorPalette[].name",
@@ -398,12 +456,15 @@
           "footer.elements[].align",
           "footer.elements[].color",
           "footer.elements[].content",
+          "footer.elements[].direction",
           "footer.elements[].fontFamily",
           "footer.elements[].fontSize",
           "footer.elements[].fontWeight",
           "footer.elements[].id",
           "footer.elements[].kind",
+          "footer.elements[].letterSpacing",
           "footer.elements[].placement",
+          "footer.elements[].thickness",
           "header",
           "header.elements",
           "header.elements[].align",
@@ -415,6 +476,7 @@
           "header.elements[].id",
           "header.elements[].kind",
           "header.elements[].letterSpacing",
+          "header.elements[].pages",
           "header.elements[].placement",
           "header.elements[].textTransform",
           "headings",
@@ -422,15 +484,20 @@
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
+          "headings.levels[].advancedDesign",
           "headings.levels[].fontSize",
           "headings.levels[].level",
-          "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
-          "headings.levels[].marginTop",
           "layout",
           "layout.layoutType",
           "locale",
+          "orderedLists",
+          "orderedLists.color",
+          "orderedLists.fontWeight",
+          "orderedLists.marginTop",
+          "orderedLists.numberFormat",
           "page",
+          "page.backgroundColor",
           "page.dpi",
           "page.height",
           "page.margins",
@@ -443,24 +510,35 @@
         ],
         "configSections": [
           "bodyText",
+          "calloutStyles",
           "colorPalette",
           "footer",
           "header",
           "headings",
           "layout",
           "locale",
+          "orderedLists",
           "page"
         ],
-        "configLeaves": 75,
-        "designElements": 2,
-        "directives": [],
-        "inline": [],
+        "configLeaves": 170,
+        "designElements": 7,
+        "directives": [
+          ":::callout"
+        ],
+        "inline": [
+          "{attrs}"
+        ],
         "resources": {
           "svg": 0,
           "bitmap": 0,
           "table": 0
         },
         "fonts": [
+          {
+            "family": "Source Sans 3",
+            "weight": 600,
+            "style": "normal"
+          },
           {
             "family": "Source Sans 3",
             "weight": 700,
@@ -470,10 +548,20 @@
             "family": "Source Serif 4",
             "weight": 400,
             "style": "normal"
+          },
+          {
+            "family": "Source Serif 4",
+            "weight": 700,
+            "style": "normal"
           }
         ],
         "features": [
           "annotation-marks",
+          "callout-styles",
+          "heading-attributes",
+          "opener-design",
+          "page-background",
+          "page-role-filters",
           "page-viewer",
           "text-anchors"
         ],
@@ -481,32 +569,16 @@
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 1,
+        "iterationCount": 2,
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 0
+          "worst": 1.95
         },
         "raggedLines": {
           "count": 0
         },
-        "findings": [
-          {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 2.6 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          }
-        ]
+        "findings": []
       }
     }
   }

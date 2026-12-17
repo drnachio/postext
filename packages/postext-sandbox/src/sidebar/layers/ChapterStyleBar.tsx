@@ -9,7 +9,7 @@
 // edited (its name, delete, back to the book).
 
 import { useSyncExternalStore } from 'react';
-import { BookOpen, Check, ChevronsUpDown, Plus, SwatchBook, Trash2 } from 'lucide-react';
+import { BookOpen, Check, ChevronsUpDown, Plus, SwatchBook, Trash2 } from '../../icons/index.js';
 import type { ChapterStyleConfig } from 'postext';
 import { useSandboxDispatch, useSandboxLabels, useSandboxStore } from '../../context/SandboxContext.js';
 import { scopedView } from '../../context/configScope.js';

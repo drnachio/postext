@@ -5,7 +5,7 @@ plain: "两个人合写的一章，显示成真实的书页。你那条闪烁的
 description: "排好的页面上的协作光标：postext-viewer 的页面编辑器，一个画出另一位写作者光标的宿主系统图层，以及用在每次 change 的 map 上的 mapOffset。"
 question: "怎样显示另一个人正在同一页的什么地方写字，并在我打字时保持位置正确？"
 aliases: ["协同编辑", "协作编辑", "远程光标", "在线状态", "mapOffset", "caretRect", "setMarkdown", "宿主系统的图层", "CRDT", "共享文档"]
-shots: ["这一章刚打开时：Inés 的光标是橙色的，旗子上写着她的名字，停在一段的末尾，上方的栏说明她在哪一页。", "Inés 在那里写了一句话。她的修改以文字范围的形式传进来，她的光标停在她写的最后一个词后面。", "你在她上面那一段里打了一句话：你的光标是绿色的那个，她的文字和光标跟着越过了分页处。"]
+shots: ["这一章刚打开时：Inés 的光标是橙色的，旗子上写着她的名字，停在一段的末尾，上方的栏说明她在哪一页。", "Inés 在那里写了一句话。她的修改以文字范围的形式传进来，她的光标停在她写的最后一个词后面。", "你在她上面那一段里打了一句话：你的光标是绿色的那个，她的文字和光标跟着在页面上往下移了一段。"]
 ---
 
 ## 成品一览
@@ -39,8 +39,8 @@ shots: ["这一章刚打开时：Inés 的光标是橙色的，旗子上写着�
 设为 `'commit'` 时，输入法的一次组字只在结束时到达 `change` 一次，所以其他写作者不会收到半个词。
 
 ```diff
--  viewer: { zoom: 'fit-width', maxZoom: 0.95, gap: 24, labels: labels.viewer },
-+  viewer: { zoom: 'fit-width', maxZoom: 0.95, gap: 24, labels: labels.viewer, composition: 'commit' },
+-  viewer: { zoom: 'fit-width', maxZoom: 0.9, gap: 24, labels: labels.viewer },
++  viewer: { zoom: 'fit-width', maxZoom: 0.9, gap: 24, labels: labels.viewer, composition: 'commit' },
 ```
 
 ### 把文档存在你自己的行里

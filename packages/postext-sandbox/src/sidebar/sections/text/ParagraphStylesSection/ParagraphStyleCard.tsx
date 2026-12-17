@@ -3,7 +3,7 @@
 // One paragraph style's card with every setting of the style (#1276: split
 // out of ParagraphStylesSection.tsx).
 import { useState } from 'react';
-import { Trash2 } from 'lucide-react';
+import { Trash2 } from '../../../../icons/index.js';
 import { type ParagraphStyleConfig, type ResolvedParagraphStyleConfig, type ColorValue, isCjkLanguage, resolveCjkConfig, type ParagraphContainerSpacing } from 'postext';
 import { useSandboxLabels, useSandboxSelector } from '../../../../context/SandboxContext.js';
 import { ItemCard, FontPicker, DimensionInput, ColorPicker, NumberInput, ToggleSwitch, SelectInput } from '../../../../controls/index.js';

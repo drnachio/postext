@@ -13,7 +13,7 @@
 
 import { type ReactNode, type RefObject, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
-import { AlertTriangle, X } from 'lucide-react';
+import { AlertTriangle, X } from '../icons/index.js';
 import { bookNumbers, choiceProblems, partChapters, planPartJoin, proposeChoices, renameProblems, replacedChapter, resourceClashes, type PartAction, type PartChoice, type PartProblem } from 'postext/bundle';
 import { useSandboxDispatch, useSandboxLabels, useSandboxStore } from '../context/SandboxContext.js';
 import type { SandboxLabels } from '../types/index.js';

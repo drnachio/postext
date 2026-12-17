@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronRight, LayoutTemplate } from 'lucide-react';
+import { ChevronRight, LayoutTemplate } from '../../icons/index.js';
 import { useSandboxLabels } from '../../context/SandboxContext.js';
 import { useHelpMode } from '../../controls/fieldContext.js';
 import { Tooltip, cn } from '../../ui/index.js';

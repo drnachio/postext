@@ -30,13 +30,13 @@ pageNotes: { "10": "El plec de coberta estès. A l'esquerra la contracoberta, d'
 
 <Excerpt region="count" />
 
-El pen compon nou pàgines: els preliminars, el pròleg i la primera carta, tallada entre dos paràgrafs. El llom necessita el llibre sencer, així que el compte surt de les paraules que caben en una pàgina de text d'aquest disseny i de la llargada del text complet. Surten 232 pàgines, amb un llom de 0,580 in (14,73 mm). És una estimació. Compon el llibre sencer i passa `book.pages` en lloc del número, i el llom seguirà el compte real.
+El pen compon nou pàgines: els preliminars, el pròleg i la primera carta, tallada entre dos paràgrafs. El llom necessita el llibre sencer, així que el compte surt de les paraules que caben en una pàgina de text d'aquest disseny i de la llargada del text complet. L'edició espanyola surt en 212 pàgines, amb un llom de 0,530 in (13,46 mm). És una estimació. Compon el llibre sencer i passa `book.pages` en lloc del número, i el llom seguirà el compte real.
 
 ### 4 · El plec amb les mides de KDP
 
 <Excerpt region="sheet" />
 
-`buildCover` rep el compte de pàgines, les metadades i el Markdown de la coberta, i torna un document amb una sola pàgina, el plec: 12,830 × 9,250 in amb la sang. `barcodeBy: 'printer'` deixa buida la caixa de 2 × 1,2 in de KDP, a 0,25 in del plec del llom i del peu, i el marc de la contracoberta s'acaba a sobre. Amb 232 pàgines el llom porta text; per sota de 79 pàgines KDP no l'admet, i l'avís `spineTextTooFewPages` ho diria.
+`buildCover` rep el compte de pàgines, les metadades i el Markdown de la coberta, i torna un document amb una sola pàgina, el plec: 12,780 × 9,250 in en espanyol amb la sang. `barcodeBy: 'printer'` deixa buida la caixa de 2 × 1,2 in de KDP, a 0,25 in del plec del llom i del peu, i el marc de la contracoberta s'acaba a sobre. Amb 212 pàgines el llom porta text; per sota de 79 pàgines KDP no l'admet, i l'avís `spineTextTooFewPages` ho diria.
 
 ### 5 · Una prova amb les guies de KDP
 
@@ -77,7 +77,7 @@ Amb un ISBN del llibre i `barcodeBy: 'book'`, la caixa porta el seu codi en lloc
 
 ### Imprimeix en paper blanc
 
-El paper blanc de KDP és més prim, 0,002252 in per pàgina, i les mateixes 232 pàgines donen un llom de 0,522 in.
+El paper blanc de KDP és més prim, 0,002252 in per pàgina, i les mateixes 212 pàgines donen un llom de 0,477 in.
 
 ```diff
 -  versions: [{ id: 'kdp', name: 'KDP paperback', binding: 'kdp-paperback-cream',

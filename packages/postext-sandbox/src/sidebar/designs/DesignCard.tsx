@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Download, Trash2 } from 'lucide-react';
+import { Download, Trash2 } from '../../icons/index.js';
 import { applyDesign, baseFontFamily, resolveBodyTextConfig, resolveColorValue, resolveLayoutConfig, resolvePageConfig, type ChapterStyleConfig, type DesignPart, type PostextConfig } from 'postext';
 import { useSandboxLabels } from '../../context/SandboxContext.js';
 import { Button, ConfirmPopover, IconButton, cn } from '../../ui/index.js';

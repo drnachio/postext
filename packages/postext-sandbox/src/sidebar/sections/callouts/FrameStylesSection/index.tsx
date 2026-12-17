@@ -1,7 +1,7 @@
 'use client';
 
 import { memo, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
-import { ChevronDown, ChevronRight, LayoutTemplate, Merge, PenLine, SquareArrowOutUpRight, Undo2 } from 'lucide-react';
+import { ChevronDown, ChevronRight, LayoutTemplate, Merge, PenLine, SquareArrowOutUpRight, Undo2 } from '../../../../icons/index.js';
 import { onFontsChanged, type CalloutStyleConfig, type PostextConfig } from 'postext';
 import type { SandboxLabels } from '../../../../types/labels.js';
 import { useSandboxDispatch, useSandboxLabels, useSandboxResources, useSandboxSelector, useSandboxStore } from '../../../../context/SandboxContext.js';

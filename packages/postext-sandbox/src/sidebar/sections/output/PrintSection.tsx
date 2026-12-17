@@ -1,7 +1,7 @@
 'use client';
 
 import { memo, useRef, useState } from 'react';
-import { Loader2, Upload, X } from 'lucide-react';
+import { Loader2, Upload, X } from '../../../icons/index.js';
 import {
   DEFAULT_CUT_LINES,
   DEFAULT_PRINT_BLACK_CONFIG,

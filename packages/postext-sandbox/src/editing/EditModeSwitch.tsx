@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { LayoutTemplate, PenLine } from 'lucide-react';
+import { LayoutTemplate, PenLine } from '../icons/index.js';
 import { useSandboxDispatch, useSandboxLabels, useSandboxSelector } from '../context/SandboxContext.js';
 import type { PanelId } from '../types/index.js';
 import { SegmentedControl, announce } from '../ui/index.js';

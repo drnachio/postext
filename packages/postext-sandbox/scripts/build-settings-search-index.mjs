@@ -26,7 +26,7 @@ export const OUTPUT = join(SRC, 'sidebar/search/sectionSearchIndex.generated.ts'
 
 /** Shared infrastructure: its labels are the same for every section and are
  *  not part of what a field row matches (reset buttons, pickers' chrome). */
-const EXCLUDED_DIRS = ['controls/', 'ui/', 'context/', 'storage/', 'types/', 'sidebar/search/', 'hooks/', 'worker/'];
+const EXCLUDED_DIRS = ['controls/', 'ui/', 'context/', 'storage/', 'types/', 'sidebar/search/', 'hooks/', 'worker/', 'icons/'];
 
 /** What makes a section's rows show words that are not labels (units, the
  *  colour or font shown, resource names, the box styles a picker offers, the

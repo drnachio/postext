@@ -1,6 +1,6 @@
 'use client';
 
-import { MoreHorizontal } from 'lucide-react';
+import { MoreHorizontal } from '../icons/index.js';
 import { useRef, type ReactNode } from 'react';
 import { ConfirmPopover, IconButton, Menu } from '../ui/index.js';
 

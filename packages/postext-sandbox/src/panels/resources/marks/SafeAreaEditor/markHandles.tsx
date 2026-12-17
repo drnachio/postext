@@ -4,7 +4,7 @@
 // tag, a point mark and a label's handle (#1276: split out of
 // SafeAreaEditor.tsx).
 import type { ReactNode, KeyboardEvent } from 'react';
-import { Type } from 'lucide-react';
+import { Type } from '../../../../icons/index.js';
 import { HANDLES, type Point } from '../pictureMarks.js';
 
 /** The eight resize handles of a rectangle being edited: 12 px squares

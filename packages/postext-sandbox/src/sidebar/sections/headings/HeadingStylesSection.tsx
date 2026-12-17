@@ -1,7 +1,7 @@
 'use client';
 
 import { memo } from 'react';
-import { Plus } from 'lucide-react';
+import { Plus } from '../../../icons/index.js';
 import { type HeadingStyleConfig, resolveBodyTextConfig, resolveHeadingsConfig, resolvePageConfig, resolveLayoutConfig, resolveUnorderedListsConfig, resolveOrderedListsConfig, DEFAULT_COLOR_PALETTE, resolveHeaderFooterConfig } from 'postext';
 import { useSandboxDispatch, useSandboxLabels, useSandboxSelector } from '../../../context/SandboxContext.js';
 import { openCard, moveCardState, CollapsibleSection, ItemCardListActions } from '../../../controls/index.js';

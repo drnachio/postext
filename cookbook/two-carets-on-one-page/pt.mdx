@@ -5,7 +5,7 @@ plain: "Um capítulo que duas pessoas escrevem juntas, em páginas de verdade. A
 description: "Cursores colaborativos em páginas diagramadas: o editor de páginas do postext-viewer, uma camada que pinta o outro cursor e mapOffset no map de cada mudança."
 question: "Como mostro onde outra pessoa está escrevendo na mesma página, e mantenho isso certo enquanto digito?"
 aliases: ["edição colaborativa", "cursor remoto", "presença", "mapOffset", "caretRect", "setMarkdown", "camada do sistema", "CRDT", "documento compartilhado"]
-shots: ["O capítulo ao abrir: o cursor de Inés, laranja e com o nome dela em uma bandeira, fica no fim de um parágrafo, e a barra diz em que página ela está.", "Inés escreveu uma frase ali. As edições dela chegaram como intervalos do texto, e o cursor dela fica depois da última palavra que ela escreveu.", "Uma frase sua, digitada no parágrafo acima do dela: o seu cursor é o verde, e o texto e o cursor dela atravessaram a quebra de página junto com ele."]
+shots: ["O capítulo ao abrir: o cursor de Inés, laranja e com o nome dela em uma bandeira, fica no fim de um parágrafo, e a barra diz em que página ela está.", "Inés escreveu uma frase ali. As edições dela chegaram como intervalos do texto, e o cursor dela fica depois da última palavra que ela escreveu.", "Uma frase sua, digitada no parágrafo acima do dela: o seu cursor é o verde, e o texto e o cursor dela desceram pela página junto com ele."]
 ---
 
 ## O que você vai compor
@@ -39,8 +39,8 @@ As edições dela chegam como a rede as traria, um intervalo do texto e o que o 
 Com `'commit'`, a composição de um IME chega a `change` uma vez, quando termina, então as outras pessoas nunca recebem meia palavra.
 
 ```diff
--  viewer: { zoom: 'fit-width', maxZoom: 0.95, gap: 24, labels: labels.viewer },
-+  viewer: { zoom: 'fit-width', maxZoom: 0.95, gap: 24, labels: labels.viewer, composition: 'commit' },
+-  viewer: { zoom: 'fit-width', maxZoom: 0.9, gap: 24, labels: labels.viewer },
++  viewer: { zoom: 'fit-width', maxZoom: 0.9, gap: 24, labels: labels.viewer, composition: 'commit' },
 ```
 
 ### Guarde o documento em registros próprios

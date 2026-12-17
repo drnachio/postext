@@ -1,7 +1,7 @@
 'use client';
 
 import { memo } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from '../../../../icons/index.js';
 import { dimensionsEqual, resolvePageConfig, type DieCutsConfig, type Dimension } from 'postext';
 import { useSandboxDispatch, useSandboxLabels, useSandboxSelector } from '../../../../context/SandboxContext.js';
 import { CollapsibleSection, DimensionInput, ItemCard, ItemCardListActions, NestedGroup, NumberInput, SelectInput, ToggleSwitch, openCard } from '../../../../controls/index.js';

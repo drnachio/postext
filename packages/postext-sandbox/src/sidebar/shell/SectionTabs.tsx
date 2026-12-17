@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { ChevronsRight } from 'lucide-react';
+import { ChevronsRight } from '../../icons/index.js';
 import { useSandboxLabels } from '../../context/SandboxContext.js';
 import { IconButton, Menu, MenuItem, cn, useUiRtl } from '../../ui/index.js';
 import type { SettingsSectionEntry, SettingsSectionId } from '../sections/registry.js';

@@ -1,6 +1,6 @@
 'use client';
 
-import { Link2Off } from 'lucide-react';
+import { Link2Off } from '../../../icons/index.js';
 import type { ColorPaletteEntry } from 'postext';
 
 interface Props {

@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState, type KeyboardEvent } from 'react';
-import { Minus, Plus } from 'lucide-react';
+import { Minus, Plus } from '../../icons/index.js';
 import { cn } from '../cn.js';
 import { Select, type SelectOption } from './select.js';
 

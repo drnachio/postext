@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Trash2 } from 'lucide-react';
+import { Trash2 } from '../../../../icons/index.js';
 import { dimensionsEqual, type DieShape, type Dimension } from 'postext';
 import { useSandboxLabels } from '../../../../context/SandboxContext.js';
 import { DimensionInput, FieldRow, ItemCard, NestedGroup, NumberInput, SelectInput, TextInput, ToggleSwitch } from '../../../../controls/index.js';

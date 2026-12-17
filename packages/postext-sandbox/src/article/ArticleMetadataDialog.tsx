@@ -7,7 +7,7 @@
 
 import { useEffect, useId, useMemo, useState } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
-import { X } from 'lucide-react';
+import { X } from '../icons/index.js';
 import { useSandbox } from '../context/SandboxContext.js';
 import { minimalChange } from '../book/textChanges.js';
 import type { SandboxLabels } from '../types/labels.js';

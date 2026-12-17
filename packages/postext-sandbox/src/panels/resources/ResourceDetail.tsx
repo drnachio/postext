@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronLeft, Trash2 } from 'lucide-react';
+import { ChevronLeft, Trash2 } from '../../icons/index.js';
 import { type Resource, type ResourceFloatPosition as PlacementPosition, type ResourceFloatSpan as PlacementSpan, type ResourcePlacement, resolveBodyTextConfig, type FloatShrinkMode, type TableModel } from 'postext';
 import { useSandboxDispatch, useSandboxLabels } from '../../context/SandboxContext.js';
 import { InlineMarkdownInput } from '../../controls/inputs/InlineMarkdownInput.js';

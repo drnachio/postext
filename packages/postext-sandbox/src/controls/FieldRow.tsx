@@ -1,7 +1,7 @@
 'use client';
 
 import { forwardRef, useContext, useId, useMemo, useState, type ReactNode } from 'react';
-import { CircleHelp } from 'lucide-react';
+import { CircleHelp } from '../icons/index.js';
 import { cn } from '../ui/cn.js';
 import { HighlightedText } from '../ui/highlight.js';
 import { Tooltip } from '../ui/overlays/tooltip.js';
@@ -11,7 +11,7 @@ import { normalizeText } from '../sidebar/search/normalize.js';
 import { FieldIdsContext, ShowingDefaultsContext, useHelpMode, type FieldIds } from './fieldContext.js';
 import { ResetButton } from './inputs/ResetButton.js';
 import { FieldLayerContext, LayerChip, LayerDot, fieldLayerOf, layerText } from './fieldLayer.js';
-import { Link2 } from 'lucide-react';
+import { Link2 } from '../icons/index.js';
 
 export interface FieldRowProps {
   label: string;

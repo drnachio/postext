@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef } from 'react';
-import { Upload } from 'lucide-react';
+import { Upload } from '../../icons/index.js';
 import { useSandboxLabels } from '../../context/SandboxContext.js';
 import { IconButton, announce } from '../../ui/index.js';
 import { readFileBytes } from '../../storage/persistence.js';

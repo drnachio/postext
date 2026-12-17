@@ -3,22 +3,24 @@ title: "Leer a través del tiempo"
 author: "Lena Ortiz"
 ---
 
-# 4 · Cuando los libros se abarataron
+# Cuando los libros se abarataron {kicker="Capítulo 4"}
 
-Hasta mediados del siglo XV, todos los libros de Europa se copiaban a mano. Un escriba que trabajara sin parar podía terminar una Biblia en un año, y solo el pergamino, la piel de unos doscientos terneros, costaba más que una casa. Los libros estaban encadenados a las mesas de monasterios y universidades, y la mayoría de quienes sabían leer habían tenido en sus manos apenas unos pocos en toda su vida.
+Hasta mediados del siglo XV, todos los libros de Europa se copiaban a mano. Un escriba que trabajara sin pausa tardaba cerca de un año en terminar una Biblia, y solo el pergamino, la piel de unos doscientos terneros, costaba más que una casa modesta. Los volúmenes se encadenaban a los pupitres de monasterios y universidades, y la mayoría de quienes sabían leer habían tenido en sus manos apenas unos pocos en toda su vida.
 
-Hacia 1450, en la ciudad de Maguncia, Johannes Gutenberg reunió una manera de imprimir con letras de metal sueltas. Cada letra se fundía en un molde, de modo que un impresor podía hacer miles exactamente iguales. Las letras se componían en líneas, se ajustaban en un marco, se entintaban y se apretaban contra el papel en una prensa adaptada de las que se usaban para exprimir la uva. Cuando la página se había impreso todas las veces necesarias, las letras se separaban y se volvían a usar.
+Hacia 1450, en la ciudad renana de Maguncia, Johannes Gutenberg reunió un sistema de impresión con letras de metal sueltas. Cada carácter se fundía en un molde manual con una aleación de plomo, estaño y antimonio, lo que permitía obtener miles de tipos idénticos. Los cajistas componían las letras en líneas, las ajustaban en una forma de madera, las entintaban con balas de cuero y prensaban papel humedecido en una prensa de husillo adaptada de los lagares de uva. Tirados los pliegos necesarios, los tipos se devolvían a la caja y se volvían a usar.
 
-La idea se extendió deprisa. Hacia 1500 había imprentas en más de doscientas ciudades, y los historiadores calculan que habían producido unos veinte millones de ejemplares. El papel, hecho de trapos viejos de lino, era mucho más barato que el pergamino. Un libro que había costado el salario de un año se podía comprar ahora por el precio de unos pocos días de trabajo.
+El oficio se extendió por Europa en una sola generación. Hacia 1500 había talleres en más de doscientas ciudades, y los historiadores calculan que ya habían producido unos veinte millones de ejemplares. El papel, batido de trapos viejos de lino y encolado, costaba una fracción del pergamino. Un volumen que antes exigía el salario anual de un escribiente se compraba ahora por el jornal de unos pocos días.
 
-Los libros más baratos cambiaron quién leía y cómo. Los estudiantes ya no tenían que copiar sus manuales ni escuchar cómo el maestro los leía en voz alta; podían tener un ejemplar propio y anotarlo. Los mercaderes compraban guías impresas de aritmética y de redacción de cartas. Los folletos llevaban noticias y argumentos de una ciudad a otra en semanas y no en meses, y en las disputas religiosas del siglo XVI ambos bandos imprimían tan deprisa como podían.
+Los libros más baratos cambiaron quién leía y cómo. Los estudiantes ya no pasaban horas copiando manuales ni tomando al dictado al maestro; podían tener un ejemplar propio y anotar sus márgenes. Los mercaderes compraban guías impresas de aritmética, contabilidad y redacción de cartas. Los folletos llevaban noticias y polémicas de una ciudad a otra en semanas en vez de meses, y en las disputas religiosas del siglo XVI ambos bandos mantuvieron las prensas activas día y noche.
 
-La imprenta también fijó el texto. Dos copias manuscritas del mismo libro nunca eran del todo iguales, porque cada escriba cometía pequeños errores y a veces corregía lo que creía errores de otros. Quinientos ejemplares impresos de una edición, en cambio, decían lo mismo en la misma página. Un lector de Venecia y un lector de Londres podían señalar la página 37 y saber que miraban las mismas palabras.
+La imprenta también fijó el texto. Dos copias manuscritas de una misma obra nunca eran iguales, porque cada copista introducía pequeños descuidos y a veces enmendaba lo que creía errores ajenos. Quinientos ejemplares impresos de una edición, en cambio, llevaban las mismas palabras en la misma página. Un erudito de Venecia y un lector de Londres podían citar la página 37 y saber que miraban exactamente el mismo pasaje.
 
-Esa igualdad hizo posibles nuevos tipos de libros. Los índices, los números de página y las tablas de contenido solo funcionan cuando todos los ejemplares tienen la misma disposición. Los eruditos empezaron a comparar ediciones, a enumerar sus errores y a imprimir otras corregidas. Los mapas y los diagramas, que los copistas solían volver a dibujar mal, podían grabarse una vez en madera o en cobre e imprimirse sin cambios.
+Esa uniformidad hizo posibles nuevos tipos de libros. Los índices alfabéticos, las páginas numeradas y las tablas de contenido solo funcionan cuando todos los ejemplares comparten la misma disposición. Los editores cotejaron ediciones rivales, añadieron fe de erratas y sacaron tiradas corregidas. Los mapas y diagramas, que los copistas deformaban en cada copia, podían grabarse una sola vez en madera o cobre y reproducirse sin variación. En Venecia, desde 1501, Aldo Manucio publicó clásicos en pequeños octavos que cabían en una alforja o un bolsillo.
 
-No todos recibieron bien la avalancha de impresos. Algunos escritores se quejaban de que ahora había demasiados libros para leer y muchos de ellos malos. Las autoridades de varios países hicieron listas de títulos prohibidos y exigieron a los impresores una licencia. Aun así, las prensas siguieron funcionando, y en menos de un siglo el libro impreso se había convertido en la manera corriente de aprender, discutir y recordar.
+No todos celebraron la avalancha de impresos. Algunos humanistas se quejaban de que había demasiados libros y muchos descuidados. Las autoridades eclesiásticas y reales redactaron índices de títulos prohibidos y exigieron licencia para abrir un taller. Aun así, las imprentas se multiplicaron y, en menos de un siglo, el libro impreso se volvió el instrumento corriente para aprender, debatir y recordar.
 
-## Preguntas para pensar
-
-¿Cómo cambió el precio de un libro quién podía tener uno? ¿Qué rasgos de un libro de texto actual dependen de que todos los ejemplares se impriman igual?
+:::callout{style="review" title="Preguntas de repaso"}
+1. ¿Por qué el papel de trapo importó casi tanto como los tipos móviles para abaratar los libros?
+2. ¿Qué rasgos de un libro de texto actual dependen de que todos los ejemplares se impriman igual?
+3. ¿Cómo cambiaron los octavos portátiles de Aldo Manucio el lugar y el momento de la lectura?
+:::

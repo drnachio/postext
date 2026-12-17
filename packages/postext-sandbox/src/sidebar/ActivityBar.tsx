@@ -1,7 +1,7 @@
 'use client';
 
 import { LargeTargetsToggle } from '../ui/LargeTargetsToggle.js';
-import { BookOpen, BookMarked, FileCode, Settings2, FolderOpen, AlertTriangle, Type, Files, Eye, BookA } from 'lucide-react';
+import { BookOpen, BookMarked, FileCode, Settings2, FolderOpen, AlertTriangle, Type, Files, Eye, BookA } from '../icons/index.js';
 import { useRef, useLayoutEffect, useEffect, useCallback, useState, type ReactNode } from 'react';
 import { useSandboxDispatch, useSandboxLabels, useSandboxPresetStale, useSandboxSelector, useSandboxWarnings } from '../context/SandboxContext.js';
 import type { PanelId } from '../types/index.js';

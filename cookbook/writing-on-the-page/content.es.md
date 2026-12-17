@@ -27,4 +27,4 @@ Cuando un párrafo no sale después de tres intentos, mira el párrafo anterior.
 
 ## Déjalo reposar una noche
 
-Una página corregida por la tarde se lee de otra manera en el desayuno. Guarda la última lectura para la mañana, en papel o en la página tal como se va a imprimir, y no cambies nada cuyo motivo no sepas decir.
+Una página corregida por la tarde se lee de otra manera en el desayuno. Guarda la última lectura para la mañana, en papel o en la página tal como se va a imprimir, y no cambies nada sin poder decir por qué.

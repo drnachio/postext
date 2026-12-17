@@ -3,7 +3,7 @@
 import { BookFonts } from './BookFonts.js';
 import { VariationFamilies } from './VariationFamilies.js';
 import { useCallback, useRef, useState } from 'react';
-import { ChevronRight, Pencil, Plus, RotateCcw, Trash2, Type, Upload } from 'lucide-react';
+import { ChevronRight, Pencil, Plus, RotateCcw, Trash2, Type, Upload } from '../icons/index.js';
 import type { CustomFontFamily, CustomFontVariant, CustomFontStyle } from 'postext';
 import {
   useSandboxDispatch,

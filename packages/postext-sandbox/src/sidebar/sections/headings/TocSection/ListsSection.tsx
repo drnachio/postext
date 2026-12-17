@@ -3,7 +3,7 @@
 // The lists of numbered resources (`toc.lists`, #1949): one card per
 // resource type the book styles apart from the first contents level, with
 // the number column's label, the caption's words and the entry typography.
-import { Trash2, Plus } from 'lucide-react';
+import { Trash2, Plus } from '../../../../icons/index.js';
 import { effectiveResourceTypes, type ResolvedTocConfig, type TocConfig, type TocListConfig, type TocEntryStyleConfig } from 'postext';
 import { useSandboxLabels, useSandboxSelector } from '../../../../context/SandboxContext.js';
 import { openCard, CollapsibleSection, ItemCard, SelectInput } from '../../../../controls/index.js';

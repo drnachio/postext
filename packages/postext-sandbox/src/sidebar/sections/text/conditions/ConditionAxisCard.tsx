@@ -3,7 +3,7 @@
 // One axis of a book's versions (#1960): its name (what the Markdown
 // writes in `:::when{audience=teacher}`), its label, its values, the
 // default value, a colour and a label per value.
-import { Trash2 } from 'lucide-react';
+import { Trash2 } from '../../../../icons/index.js';
 import type { ConditionAxisConfig } from 'postext';
 import { useSandboxLabels } from '../../../../context/SandboxContext.js';
 import { ColorPicker, FieldGroup, ItemCard, SelectInput, TextInput } from '../../../../controls/index.js';

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Lock, LockOpen } from 'lucide-react';
+import { Lock, LockOpen } from '../../../icons/index.js';
 import { EditorView, lineNumbers, keymap } from '@codemirror/view';
 import { Compartment, EditorState, Transaction } from '@codemirror/state';
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';

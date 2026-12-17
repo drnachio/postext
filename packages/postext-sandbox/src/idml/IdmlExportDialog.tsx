@@ -10,7 +10,7 @@
 
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
-import { AlertTriangle, X } from 'lucide-react';
+import { AlertTriangle, X } from '../icons/index.js';
 import type { IdmlWarning } from 'postext-idml';
 import { useBookPlan, useSandboxLabels, useSandboxSelector } from '../context/SandboxContext.js';
 import { layOutBookPrint } from '../book/printChain.js';

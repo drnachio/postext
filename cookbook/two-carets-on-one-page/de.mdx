@@ -5,7 +5,7 @@ plain: "Ein Kapitel, das zwei gemeinsam schreiben, als echte Seiten. Der eigene 
 description: "Zu zweit schreiben auf gesetzten Seiten: ein Seiteneditor aus postext-viewer, eine Ebene, die den fremden Cursor malt, und mapOffset auf der map jeder Änderung."
 question: "Wie zeige ich, wo eine andere Person auf derselben Seite schreibt, und halte das richtig, während ich tippe?"
 aliases: ["gemeinsames Bearbeiten", "kollaboratives Schreiben", "fremder Cursor", "Präsenz", "mapOffset", "caretRect", "setMarkdown", "Ebene des Hosts", "CRDT", "gemeinsames Dokument"]
-shots: ["Das Kapitel beim Öffnen: Der Cursor von Inés, orange und mit ihrem Namen auf einem Fähnchen, steht am Ende eines Absatzes, und die Leiste sagt, auf welcher Seite sie ist.", "Inés hat dort einen Satz geschrieben. Ihre Änderungen kamen als Bereiche des Texts an, und ihr Cursor steht hinter dem letzten Wort, das sie schrieb.", "Ein eigener Satz, in den Absatz über ihrem getippt: Der eigene Cursor ist der grüne, und ihr Text und ihr Cursor sind mit ihm über den Seitenumbruch gerückt."]
+shots: ["Das Kapitel beim Öffnen: Der Cursor von Inés, orange und mit ihrem Namen auf einem Fähnchen, steht am Ende eines Absatzes, und die Leiste sagt, auf welcher Seite sie ist.", "Inés hat dort einen Satz geschrieben. Ihre Änderungen kamen als Bereiche des Texts an, und ihr Cursor steht hinter dem letzten Wort, das sie schrieb.", "Ein eigener Satz, in den Absatz über ihrem getippt: Der eigene Cursor ist der grüne, und ihr Text und ihr Cursor sind mit ihm auf der Seite nach unten gerückt."]
 ---
 
 ## Was Sie setzen
@@ -39,8 +39,8 @@ Die Änderungen von Inés kommen an, wie das Netz sie brächte, als Bereich des 
 Mit `'commit'` erreicht die Komposition einer IME `change` ein einziges Mal, wenn sie endet, sodass die anderen Schreibenden nie ein halbes Wort bekommen.
 
 ```diff
--  viewer: { zoom: 'fit-width', maxZoom: 0.95, gap: 24, labels: labels.viewer },
-+  viewer: { zoom: 'fit-width', maxZoom: 0.95, gap: 24, labels: labels.viewer, composition: 'commit' },
+-  viewer: { zoom: 'fit-width', maxZoom: 0.9, gap: 24, labels: labels.viewer },
++  viewer: { zoom: 'fit-width', maxZoom: 0.9, gap: 24, labels: labels.viewer, composition: 'commit' },
 ```
 
 ### Das Dokument in eigenen Datensätzen führen

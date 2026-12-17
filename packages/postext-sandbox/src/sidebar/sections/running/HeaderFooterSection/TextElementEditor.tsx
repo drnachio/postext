@@ -1,6 +1,6 @@
 'use client';
 
-import { AlignCenter, AlignJustify, AlignLeft, AlignRight } from 'lucide-react';
+import { AlignCenter, AlignJustify, AlignLeft, AlignRight } from '../../../../icons/index.js';
 
 import { useState } from 'react';
 import { useSandboxLabels } from '../../../../context/SandboxContext.js';

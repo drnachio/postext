@@ -7,7 +7,7 @@
 // `:::glossary{list=…}` prints are set, and whether the Checks panel
 // reports an entry's words written out where a use was meant (#1991).
 import { memo } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from '../../../icons/index.js';
 import type { PostextConfig } from 'postext';
 import { DEFAULT_GLOSSARY_CONFIG, resolveGlossaryConfig, stripGlossaryDefaults } from 'postext';
 import { useSandboxDispatch, useSandboxLabels, useSandboxSelector } from '../../../context/SandboxContext.js';
