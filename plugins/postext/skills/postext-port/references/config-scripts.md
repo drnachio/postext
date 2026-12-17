@@ -1,6 +1,6 @@
 # Scripts, Locales, CJK, RTL & Font Subsetting Reference
 
-Postext 1.139.10 (`configVersion: 27`). Reference for `locale, direction, numerals, hyphenation, cjk`, numeral styles, script conventions, `fonts.py subset --ranges`.
+Postext 1.139.10 (`configVersion: 27`). Reference for `locale, direction, numerals, hyphenation, cjk`, numeral styles, script conventions, `fonts.py subset` (`--ranges`).
 
 ## 1. Locales, Direction, Numerals & Hyphenation — `locale`, `direction`, `numerals`, `hyphenation` (`HyphenationConfig`)
 
@@ -65,9 +65,9 @@ All 24 `CjkConfig` fields:
 - Indic (`hi/mr/bn/as/pa/gu/or/ta/te/kn/ml`): HarfBuzz + `/ActualText`/word (`complexShapingUnavailable`); MIT patterns match native script only (`cutsBetweenGraphemes`); set `locale` + `Noto Serif/Sans` script face.
 - Thai/Lao/Khmer/Myanmar (`th/lo/km/my`): lazy ICU word lists (JS: `await loadContentWordLists({markdown})`). No hyphenation/no `hyphenationFallback`; `textAlign:left` (`raggedLine`). HarfBuzz + `/ActualText`; `Noto Serif/Sans` script face.
 
-## 8. Font Subsetting — `fonts.py subset --ranges`
+## 8. Font Subsetting — `fonts.py subset` (`--ranges`)
 
-`scripts/fonts.py subset FONT… --out fonts/ --text-from . --ranges <list> [--woff2]` keeps `GSUB, GPOS, vert, vrt2, locl, fwid, vhea, vmtx`. Subset variable CJK **before** `fonts.py instance`.
+`fonts.py subset FONT… --out fonts/ --text-from . --ranges <list> [--woff2]` keeps `GSUB, GPOS, vert, vrt2, locl, fwid, vhea, vmtx`. Subset variable CJK **before** `fonts.py instance`.
 
 | Range | Code points | Purpose |
 |---|---|---|

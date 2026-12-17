@@ -3399,7 +3399,7 @@ def main() -> None:
             if wrap not in (None, "none"):
                 # postext >= 1.24 (sides) / >= 1.36 (contour): text wrap round a picture.
                 if wrap not in ("left", "right", "start", "end", "contour"):
-                    rep.warn(f"resource {rid}", f"placement.wrap {wrap!r} is invalid (left | right | start | end | contour): it keeps its band")
+                    rep.warn(f"resource {rid}", f"placement.wrap {wrap!r} is no side (left | right | start | end | contour): it keeps its band")
                 elif pl.get("rotate") or pl.get("span") in ("page", "side") or (pl.get("columns") or 1) > 1 or pl.get("captionSide"):
                     rep.warn(f"resource {rid}", "placement.wrap applies to an inline embed or a one-column float: this one keeps its band")
                 elif ((cfg.get("layout") or {}).get("writingMode")) == "vertical-rl":
