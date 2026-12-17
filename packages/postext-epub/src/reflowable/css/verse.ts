@@ -124,13 +124,14 @@ export function createVerseRules(deps: VerseRulesDeps) {
     out.push(rule('pre.pt-code code', ['font: inherit', 'background: none']));
     out.push(rule('.pt-code-num', [color(cs.lineNumberColor), 'margin-right: 1em', '-webkit-user-select: none', 'user-select: none']));
     out.push(rule('mark.pt-code-hl', [color(cs.highlightBackground, 'background-color'), 'color: inherit']));
-    // Code callouts (#2010): the glyph of `codeStyle.callouts`.
+    // Code callouts (#2010, #2396): the glyph of `codeStyle.callouts` on code lines,
+    // explanation-list markers, and inline `:conum[n]` citations.
     const co = cs.callouts;
     const boxed = co.glyph !== 'plain' && co.glyph !== 'parenthesised' && co.glyph !== 'bracketed';
     const filled = co.glyph === 'circledFilled' || co.glyph === 'squareFilled';
     const ink = co.color?.hex ?? (filled ? '#ffffff' : boxed ? co.background.hex : cs.lineNumberColor.hex);
     out.push(rule('.pt-conum', [
-      'display: inline-block', 'margin-left: 0.6em', `font-size: ${round(dimensionToPx(co.fontSize, dpi, codePx) / codePx)}em`,
+      'display: inline-block', 'margin-left: 0.75em', `font-size: ${round(dimensionToPx(co.fontSize, dpi, codePx) / codePx)}em`,
       `font-weight: ${co.fontWeight}`, co.fontFamily && fam(co.fontFamily), `color: ${ink}`, 'text-align: center', 'text-indent: 0',
       boxed && 'min-width: 1.3em', boxed && 'line-height: 1.3em', boxed && 'padding: 0 0.15em', 'box-sizing: border-box',
       filled && `background-color: ${co.background.hex}`, boxed && !filled && `border: 0.09em solid ${co.background.hex}`,
@@ -139,7 +140,29 @@ export function createVerseRules(deps: VerseRulesDeps) {
     ]));
     out.push(rule('.pt-conum + .pt-conum', ['margin-left: 0.25em']));
     if (co.glyph !== 'parenthesised') out.push(rule('.pt-conum-p', ['display: none']));
-    out.push(rule('li > .pt-lbl.pt-conum:first-child', ['min-width: 1.3em', 'margin-left: 0', 'margin-inline-start: -1.6em', 'margin-right: 0.4em', 'padding: 0 0.15em', 'font-size: 0.8em']));
+    const listGlyph = co.list.glyph ?? co.glyph;
+    const listBoxed = listGlyph !== 'plain' && listGlyph !== 'parenthesised' && listGlyph !== 'bracketed';
+    const listFilled = listGlyph === 'circledFilled' || listGlyph === 'squareFilled';
+    const listInk = co.color?.hex ?? (listFilled ? '#ffffff' : listBoxed ? co.background.hex : cs.lineNumberColor.hex);
+    out.push(rule('ol > li > .pt-lbl.pt-conum:first-child, li > .pt-lbl.pt-conum:first-child', [
+      'min-width: 1.3em', 'margin-left: 0', 'margin-inline-start: -1.6em', 'margin-right: 0.4em', 'padding: 0 0.15em',
+      'font-size: 0.8em', `color: ${listInk}`,
+      listGlyph !== co.glyph && (listFilled ? `background-color: ${co.background.hex}` : 'background-color: transparent'),
+      listGlyph !== co.glyph && (listBoxed && !listFilled ? `border: 0.09em solid ${co.background.hex}` : 'border: none'),
+      listGlyph !== co.glyph && (listBoxed ? (listGlyph.startsWith('circled') ? 'border-radius: 0.65em' : 'border-radius: 0.18em') : 'border-radius: 0'),
+    ]));
+    out.push(rule('.pt-chip-__postext-conum', [
+      `font-size: ${round(dimensionToPx(co.fontSize, dpi, bodyPx) / bodyPx)}em`,
+      `font-weight: ${co.fontWeight}`, co.fontFamily && fam(co.fontFamily), `color: ${ink}`, 'text-align: center',
+      'box-sizing: border-box',
+      boxed ? 'min-width: 1.3em' : 'min-width: 0',
+      boxed ? 'line-height: 1.3em' : 'line-height: 1',
+      boxed ? 'padding: 0 0.15em' : 'padding: 0',
+      filled && `background-color: ${co.background.hex}`, boxed && !filled && `border: 0.09em solid ${co.background.hex}`,
+      boxed ? (co.glyph.startsWith('circled') ? 'border-radius: 0.65em' : 'border-radius: 0.18em') : 'border-radius: 0',
+      'vertical-align: 0.06em',
+    ]));
+    out.push(rule('a.pt-ref .pt-chip-__postext-conum, a.pt-ref .pt-chip-__postext-conum strong', [`color: ${ink}`]));
   }
   // Drop caps (#623): float the initial on the start side, sized to
   // `lines`. CSS `initial-letter` only applies to `::first-letter` in

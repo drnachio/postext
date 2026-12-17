@@ -4,20 +4,20 @@ subtitle: "Records, streams y el código que ya no hace falta escribir"
 author: "Mara Lindqvist"
 ---
 
-# Datos que dicen lo que son {chapter="4" topics="Records como simples portadores de datos · Constructores compactos · Streams que agrupan y suman"}
+# Datos que dicen lo que son {chapter="4" topics="Records como portadores de datos · Constructores compactos · Streams que agrupan"}
 
-La mayoría de las clases de una aplicación de empresa llevan datos y hacen poco más. Un `Customer` guarda un nombre y un correo; un `Order`, una fecha, un cliente y unas líneas. Durante años cada una ocupó cincuenta líneas: campos privados, un constructor, getters, `equals`, `hashCode` y un `toString` que alguien olvidó actualizar. Java 16 dejó esa clase en una línea. Este capítulo muestra lo que el compilador escribe por usted, dónde sigue haciendo falta escribir código y cómo se combinan los records con los streams para responder preguntas sobre una lista de pedidos.
+La mayoría de las clases en una aplicación empresarial solo transportan datos. Un `Customer` guarda nombre y correo; un `Order`, una fecha, un cliente y sus líneas. Durante años cada una ocupaba cincuenta líneas: campos privados, constructor, getters, `equals`, `hashCode` y un `toString` que alguien olvidaba actualizar. Java 16 redujo esa clase a una sola línea. Este capítulo muestra qué genera el compilador, dónde conviene escribir código propio y cómo combinar records y streams sobre los pedidos de una semana.
 
 ## Un record en una línea
 
-El listado 4.1 declara un punto en el plano. La cabecera :conum[1] nombra los componentes, y a partir de ella el compilador escribe los campos, el constructor, los accesores y los tres métodos que necesita toda clase de valor.
+El listado 4.1 declara un punto en el plano. La cabecera :conum[1]{of="lst:point"} nombra los componentes y, a partir de ella, el compilador genera los campos, el constructor canónico, los accesores y los tres métodos de valor que necesita todo portador de datos.
 
 ```java {#lst:point callouts title="Listado 4.1 · Point.java"}
 public record Point(int x, int y) { // <1>
 
     public Point { // <2>
         if (x < 0 || y < 0) {
-            throw new IllegalArgumentException("negative coordinate");
+            throw new IllegalArgumentException("x or y < 0");
         }
     }
 
@@ -28,42 +28,46 @@ public record Point(int x, int y) { // <1>
 }
 ```
 
-1. La cabecera es toda la declaración de los datos: dos campos `private final`, un constructor que recibe ambos, los accesores `x()` e `y()`, y `equals`, `hashCode` y `toString`, que leen los dos componentes.
-2. Un constructor compacto no tiene lista de parámetros. Se ejecuta antes de asignar los campos, así que puede comprobar o normalizar los argumentos sin repetirlos.
-3. Un record puede tener cualquier método que lea sus componentes. No puede añadir campos de instancia: su estado es la cabecera y nada más.
-4. Los accesores no llevan el prefijo `get`. Dentro del record los campos también se leen directamente, como `x` aquí.
+1. La cabecera constituye toda la declaración de datos: dos campos `private final`, un constructor que recibe ambos, los accesores `x()` e `y()`, y los métodos `equals`, `hashCode` y `toString` calculados sobre los dos componentes.
+2. Un constructor compacto omite la lista de parámetros. Se ejecuta antes de asignar los campos, así que permite validar o normalizar los argumentos sin repetir sus nombres.
+3. Un record admite cualquier método que opere sobre sus componentes. No puede declarar campos de instancia adicionales: su estado es la cabecera y nada más.
+4. Los accesores no llevan prefijo `get`. Dentro del record los campos también se leen directamente, como `x` e `y` aquí.
 
 :::paragraphs{style="resume"}
-Dos puntos con las mismas coordenadas son iguales, y un `HashSet` guarda solo uno. Es el comportamiento que necesita un valor, y la razón para preferir un record a una clase siempre que los datos sean todo lo que hay. La comprobación de :conum[2] se ejecuta en cada construcción, así que en ningún punto del programa puede existir un `Point` con una coordenada negativa.
+Dos puntos con las mismas coordenadas son iguales y un `HashSet` conserva solo uno. Es el comportamiento propio de un tipo de valor y la razón para preferir un record a una clase siempre que los datos basten. Como la guarda de :conum[2] se ejecuta en cada construcción, en ningún punto del programa puede existir un `Point` con una coordenada negativa.
 :::
 
 ## Records en un stream
 
-Los records rinden cuando un programa maneja muchos. El listado 4.2 agrupa los pedidos de una semana por cliente y suma lo que gastó cada uno. Cada línea de la cadena nombra un paso.
+Los records demuestran su valor cuando un programa procesa miles de instancias. El listado 4.2 agrupa los pedidos de una semana por cliente y suma el gasto de cada uno. Cada línea de la cadena nombra un paso concreto.
 
 ```java {#lst:totals callouts title="Listado 4.2 · Totals.java"}
-record Order(String customer, LocalDate date, BigDecimal amount) {} // <1>
+record Order(String client, LocalDate date, BigDecimal total) {} // <1>
 
 var totals = orders.stream()
     .filter(o -> !o.date().isBefore(monday)) // <2>
-    .collect(groupingBy(Order::customer, // <3>
+    .collect(groupingBy(Order::client, // <3>
         TreeMap::new,
-        reducing(ZERO, Order::amount, BigDecimal::add))); // <4>
+        reducing(ZERO, Order::total, BigDecimal::add))); // <4>
 
 totals.forEach((name, sum) ->
     System.out.printf("%-12s %8.2f%n", name, sum)); // <5>
 ```
 
-1. Un record local, declarado junto al código que lo usa. No necesita un fichero propio.
-2. Se queda con los pedidos desde el lunes. El accesor `date()` se lee como el campo que es.
-3. La clave de cada grupo, una referencia de método al accesor (`groupingBy` y `reducing` vienen de `Collectors`, importados de forma estática).
-4. `TreeMap::new` ordena los clientes por nombre; `reducing` suma los importes de cada grupo, empezando por cero.
-5. Imprime una línea por cliente, el nombre alineado a la izquierda en doce columnas y la suma a la derecha en ocho.
+1. Un record local, declarado junto al código que lo usa. No necesita un archivo propio.
+2. Conserva los pedidos a partir del lunes. El accesor `date()` se lee como el campo que representa.
+3. La clave de agrupación, pasada como referencia de método (`groupingBy` y `reducing` provienen de `Collectors`, importados de forma estática).
+4. `TreeMap::new` ordena los clientes alfabéticamente; `reducing` suma los importes de cada grupo partiendo de cero.
+5. Imprime una línea por cliente: el nombre alineado a la izquierda en doce columnas y el total a la derecha en ocho.
 
 :::paragraphs{style="resume"}
-Leída desde :conum[2]{of="lst:totals"} hacia abajo, la cadena plantea la pregunta en el orden en que uno la haría: los pedidos de esta semana, por cliente, sumados. Nada en ella cambia una variable, así que puede ejecutarse en un stream paralelo sin ningún otro cambio.
+Leída desde :conum[2]{of="lst:totals"} hacia abajo, la cadena formula la pregunta en el orden en que la haríamos: los pedidos de esta semana, agrupados por cliente y sumados. Ningún paso modifica estado compartido, así que cambiar a `parallelStream()` no exige otro ajuste.
 :::
 
 ## Dónde se acaban los records
 
-Un record es final, no puede extender otra clase y no puede tener estado mutable propio. Una entidad que cambia a lo largo de su vida, como un pedido que pasa de *realizado* a *enviado*, sigue siendo una clase. El record es la instantánea: el `Order` del listado 4.2 es lo que lee un informe, no lo que actualiza el almacén. El capítulo 5 muestra cómo se encuentran los dos en el borde de la capa de persistencia.
+Un record es implícitamente `final`, no puede extender otra clase ni contener campos mutables propios. Una entidad que cambia a lo largo de su ciclo de vida —como un pedido que pasa de *realizado* a *enviado*— sigue perteneciendo a una clase ordinaria. El record es la instantánea: el `Order` del listado 4.2 es lo que lee un informe financiero, no lo que actualiza el almacén.
+
+Conviene recordar un matiz: la inmutabilidad de un record es superficial. El compilador marca como `final` cada referencia de componente, no el objeto al que apunta. Si un record incluye un `List<LineItem>` en lugar de escalares, quien conserve una referencia a la lista original todavía podrá alterarla tras la construcción salvo que el constructor compacto cierre la frontera con `items = List.copyOf(items)`. Esa copia defensiva cuesta una línea y garantiza que la instantánea permanezca intacta mientras viva en la JVM.
+
+El capítulo 5 enfrenta ambos tipos en la capa de persistencia y muestra cómo proyectar entidades JPA mutables en records de solo lectura para consultas e informes. Cuando los records modelan esas proyecciones, los patrones de record de Java 21 permiten desestructurar sus componentes directamente en un `switch` sin invocar un solo accesor, logrando ramificaciones concisas y verificadas por el compilador.

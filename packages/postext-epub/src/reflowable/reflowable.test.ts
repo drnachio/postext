@@ -978,15 +978,20 @@ describe('reflowable rendition: text wrap (#627)', () => {
 });
 
 describe('reflowable rendition: code callouts (#2010)', () => {
-  const md = ['```js {callouts}', 'const a = 1; // <1>', 'run(a); // <2>', '```', '', '1. Declares it.', '2. Runs it.', '', para].join('\n');
+  const md = ['```js {#lst:run callouts}', 'const a = 1; // <1>', 'run(a); // <2>', '```', '', '1. Declares it.', '2. Runs it.', '', 'See :conum[2] above. ' + para].join('\n');
 
-  it('ends marked lines with hidden glyphs and labels the list items', async () => {
+  it('ends marked lines with hidden glyphs, styles list markers and inline :conum chips (#2396)', async () => {
     const { pub, files, all } = await render([layOut(md, baseConfig)]);
     expectSound(pub, files);
     expect(all).toContain('<span class="pt-conum" aria-hidden="true"><span class="pt-conum-p">(</span>1<span class="pt-conum-p">)</span></span>');
     expect(all).not.toContain('// &lt;1&gt;');
     expect(all).toMatch(/class="pt-lbl pt-conum"/);
-    expect(pub.items.find((i) => i.href === 'styles/book.css')!.data as string).toContain('.pt-conum');
+    expect(all).toContain('pt-chip-__postext-conum');
+    const css = pub.items.find((i) => i.href === 'styles/book.css')!.data as string;
+    expect(css).toContain('.pt-conum');
+    expect(css).toMatch(/ol > li > \.pt-lbl\.pt-conum:first-child[^{]*\{[^}]*color: #ffffff;/);
+    expect(css).toMatch(/\.pt-chip-__postext-conum \{[^}]*background-color:[^;]+;[^}]*border-radius: 0\.65em;/);
+    expect(css).toMatch(/a\.pt-ref \.pt-chip-__postext-conum, a\.pt-ref \.pt-chip-__postext-conum strong \{\n {2}color: #ffffff;\n\}/);
   });
 });
 

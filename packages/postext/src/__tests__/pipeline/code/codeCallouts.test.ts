@@ -97,7 +97,7 @@ describe('code callouts in the layout (#2010)', () => {
     const html = renderToHtml(doc);
     expect(html).toContain('class="pt-conum" data-value="1" aria-hidden="true"');
     expect(html).toMatch(/<a class="pt-conum"[^>]*href="#[^"]*lst%3Asum-1-item"/);
-    expect(html).toContain('pt-conum-item');
+    expect(html).toMatch(/<div class="pt-bullet pt-conum-item" style="[^"]*font:[^;"]+;/);
   });
 
   it('anchors the markers for :conum and :ref', () => {

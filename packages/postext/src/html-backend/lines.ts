@@ -213,10 +213,12 @@ function renderCalloutBullet(block: VDTBlock): string {
   const chip = block.bulletChip;
   const first = block.lines[0];
   if (!chip || block.bulletOffsetX === undefined || !first) return '';
-  const top = first.bbox.y;
-  const baseline = (block.bulletBaselineY ?? first.baseline) - top;
-  return `<div class="pt-bullet pt-conum-item" style="position:absolute;left:0;top:${top}px;height:${first.bbox.height}px;white-space:pre;">` +
-    renderChip(chip, block.bulletOffsetX, baseline, quoteFontString(block.fontString), block.color, () => chip.color ?? block.color) +
+  const font = quoteFontString(block.fontString);
+  const shift = block.bulletBaselineY !== undefined ? block.bulletBaselineY - first.baseline : 0;
+  const top = first.bbox.y + shift;
+  const baseline = first.baseline - first.bbox.y;
+  return `<div class="pt-bullet pt-conum-item" style="position:absolute;left:0;top:${top}px;height:${first.bbox.height}px;font:${font};${baselineLineHeightDecl(first, block.fontString)}white-space:pre;">` +
+    renderChip(chip, block.bulletOffsetX, baseline, font, block.color, () => chip.color ?? block.color) +
     `</div>`;
 }
 
