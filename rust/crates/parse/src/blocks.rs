@@ -362,9 +362,7 @@ impl ChapterParser {
             if trimmed.starts_with('#')
                 && let Some((level, content_start_in_trimmed)) = match_heading(trimmed)
             {
-                let after_marker = &trimmed[level + 1..];
-                let lead_bytes = trim_line_start_byte(after_marker);
-                let content_byte_in_line = ta + level + 1 + lead_bytes;
+                let content_byte_in_line = ta + content_start_in_trimmed;
                 let mut raw_content = &trimmed[content_start_in_trimmed..];
                 let content_abs_u16 = ls.u16_at(src, content_byte_in_line);
                 let mut src_end = ls.u16_end;
