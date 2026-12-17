@@ -22,12 +22,16 @@ const withReactRefresh = (code: string): string =>
 describe('bundled MathJax module (scripts/bundle-mathjax.mjs)', () => {
   it('is one self-contained ES module that renders TeX to SVG', async () => {
     const code = await bundled();
-    // No import, dynamic import or require of anything: MathJax, mhchem and
-    // the handler all live in this one file.
-    expect(code).not.toMatch(/\bimport\s*[\s{*("'`]/);
+    // Only the direct runtime dependency `fflate` may be imported externally:
+    // MathJax, mhchem and the handler all live in this one file.
+    const externalImports = [...code.matchAll(/\bfrom\s*["']([^"']+)["']/g)].map((m) => m[1]);
+    expect(externalImports).toEqual(['fflate']);
+    expect(code).not.toMatch(/\bimport\s*\(/);
     expect(code).not.toMatch(/\brequire\s*\(\s*["'`]/);
     expect(code).toContain('Apache License 2.0');
-    const mod = (await import(/* @vite-ignore */ `data:text/javascript,${encodeURIComponent(code)}`)) as {
+    const fflateUrl = import.meta.resolve('fflate');
+    const runnable = code.replace(/\bfrom\s*["']fflate["']/g, `from${JSON.stringify(fflateUrl)}`);
+    const mod = (await import(/* @vite-ignore */ `data:text/javascript,${encodeURIComponent(runnable)}`)) as {
       createMathJaxConverter(): Converter;
     };
     const { document, adaptor } = mod.createMathJaxConverter();
