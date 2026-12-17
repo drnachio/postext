@@ -1,7 +1,7 @@
 ---
 title: "Emojis coloridos impressos como vetores"
 summary: "Um boletim de horta com emojis no título, nos intertítulos e nas listas: symbolFont nomeia Noto Color Emoji COLRv1, e o PDF pinta cada um como vetores."
-plain: "Um boletim de uma página de uma horta comunitária, com pequenos desenhos coloridos (emojis) de tomates, abelhas e regadores. O PDF desenha cada um com formas nítidas, e o texto e os emojis continuam podendo ser copiados."
+plain: "Um boletim de duas páginas de uma horta comunitária, com pequenos desenhos coloridos (emojis) de tomates, abelhas e mudas. O PDF desenha cada um com formas nítidas, e o texto e os emojis continuam podendo ser copiados."
 description: "Um boletim com emojis coloridos: symbolFont nomeia Noto Color Emoji COLRv1, o canvas a desenha e o postext-pdf pinta cada glifo com preenchimentos e degradês."
 question: "Como imprimo emojis coloridos em um PDF de modo que fiquem nítidos e o texto continue copiável?"
 aliases: ["emoji", "emojis coloridos", "COLR", "COLRv1", "CPAL", "Noto Color Emoji", "fonte colorida", "emojis vetoriais", "symbolFont", "emojis no PDF", "OpenType-SVG"]
@@ -9,7 +9,7 @@ aliases: ["emoji", "emojis coloridos", "COLR", "COLRv1", "CPAL", "Noto Color Emo
 
 ## O que você vai compor
 
-O boletim de maio de uma associação de hortas, em página A5 a uma coluna: um título serifado em verde-folha com uma muda depois dele, um chapéu e um fio cor de argila, e depois seis seções cujos intertítulos começam cada um com um emoji, uma lista de datas, uma lista de cultivos com uma hortaliça no início de cada linha e emojis dentro das frases. O texto é Nunito Sans e os intertítulos Fraunces; nenhuma das duas tem um único emoji. `symbolFont` nomeia a Noto Color Emoji, então cada emoji sai dela no corpo do seu texto, é desenhado em cores no canvas e pintado no PDF como formas vetoriais.
+O boletim de maio de uma associação de hortas, em uma folha A5 frente e verso a uma coluna: um título serifado em verde-folha com uma muda depois dele sobre uma faixa de cabeçalho tingida, um chapéu e um fio cor de argila, e depois seis seções cujos intertítulos começam cada um com um emoji, uma lista de datas, uma lista de cultivos com uma hortaliça no início de cada linha e emojis dentro das frases. O texto é Nunito Sans e os intertítulos Fraunces; nenhuma das duas tem um único emoji. `symbolFont` nomeia a Noto Color Emoji, então cada emoji sai dela no corpo do seu texto, é desenhado em cores no canvas e pintado no PDF como formas vetoriais.
 
 ## Preparo
 
@@ -27,7 +27,7 @@ A Noto Color Emoji existe em dois formatos de cor. A Fontsource serve o de SVG d
 
 <Excerpt region="heads" />
 
-Nada nos estilos menciona emojis. O título é um texto de design em Fraunces a 32 pt alimentado pelo título do documento, e o seu 🌱 vem da fonte de símbolos a 32 pt. Os intertítulos pegam os seus a 13 pt, os itens de lista e o texto corrido a 10 pt, e o 🌸 da despedida a 8,5 pt, em itálico: um glifo colorido tem uma só variante, então a despedida em itálico o mantém em pé. As cores do emoji são as dele, qualquer que seja a cor do texto.
+Nada nos estilos menciona emojis. O título é um texto de design em Fraunces a 28 pt alimentado pelo título do documento, e o seu 🌱 vem da fonte de símbolos a 28 pt. Os intertítulos pegam os seus a 12 pt, os itens de lista e o texto corrido a 9,5 pt, e o 🌸 da despedida a 8,5 pt, em itálico: um glifo colorido tem uma só variante, então a despedida em itálico o mantém em pé. As cores do emoji são as dele, qualquer que seja a cor do texto.
 
 <PageShot page={1} crop="0,0,1,0.45" caption="O título, o chapéu e as primeiras seções: todos os emojis vêm da Noto Color Emoji COLRv1." />
 

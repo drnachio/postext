@@ -25,12 +25,15 @@
       "bullet-lists",
       "heading-styles",
       "opener-design",
+      "opener-band",
       "heading-attributes",
       "design-elements",
+      "running-heads",
       "paragraph-styles",
       "color-palette",
       "frontmatter",
-      "pdf-export"
+      "pdf-export",
+      "screen-overrides"
     ]
   },
   "answers": [
@@ -43,8 +46,8 @@
     "variable-font-axes"
   ],
   "engine": {
-    "postext": "1.134.0",
-    "postextPdf": "1.134.0"
+    "postext": "1.139.11",
+    "postextPdf": "1.139.11"
   },
   "kit": [
     "core",
@@ -60,7 +63,14 @@
   },
   "capture": {
     "hero": 1,
-    "card": "page",
+    "card": "crop",
+    "focus": {
+      "page": 1,
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 0.59
+    },
     "pages": [
       1,
       2
@@ -118,7 +128,7 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-12-13",
-  "updated": "2026-12-13",
+  "updated": "2026-12-17",
   "folio": {
     "paper": {
       "type": "uncoated",

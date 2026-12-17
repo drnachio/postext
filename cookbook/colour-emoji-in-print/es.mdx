@@ -1,7 +1,7 @@
 ---
 title: "Emoji en color impresos como vectores"
 summary: "Una hoja de huerto con emoji en el título, los títulos y las listas: symbolFont nombra Noto Color Emoji COLRv1, y el PDF pinta cada uno como vectores."
-plain: "Un boletín de una página de un huerto comunitario, con pequeños dibujos en color (emoji) de tomates, abejas y regaderas. El PDF dibuja cada uno con formas nítidas, y el texto y los emoji se pueden seguir copiando."
+plain: "Un boletín de dos páginas de un huerto comunitario, con pequeños dibujos en color (emoji) de tomates, abejas y plantones. El PDF dibuja cada uno con formas nítidas, y el texto y los emoji se pueden seguir copiando."
 description: "Un boletín con emoji en color: symbolFont nombra Noto Color Emoji COLRv1, el lienzo lo dibuja y postext-pdf pinta cada glifo con rellenos y degradados."
 question: "¿Cómo imprimo emoji en color en un PDF para que salgan nítidos y el texto se pueda seguir copiando?"
 aliases: ["emoji", "emoji en color", "COLR", "COLRv1", "CPAL", "Noto Color Emoji", "fuente de color", "emoji vectoriales", "symbolFont", "emoji en PDF", "OpenType-SVG"]
@@ -9,7 +9,7 @@ aliases: ["emoji", "emoji en color", "COLR", "COLRv1", "CPAL", "Noto Color Emoji
 
 ## Lo que vas a componer
 
-*La Hoja del Huerto* de mayo de una asociación de huertos urbanos, en una página A5 a una columna: un título con remates en verde hoja seguido de un plantón, un antetítulo y un filete color arcilla, y después seis secciones cuyos títulos empiezan cada uno con un emoji, una lista de fechas, una lista de cultivos con una hortaliza al principio de cada línea y emoji dentro de las frases. El texto va en Nunito Sans y los títulos en Fraunces; ninguna de las dos tiene un solo emoji. `symbolFont` nombra Noto Color Emoji, así que cada emoji sale de ella al cuerpo de su texto, se dibuja en color en el lienzo y se pinta en el PDF como formas vectoriales.
+*La Hoja del Huerto* de mayo de una asociación de huertos urbanos, en una hoja A5 a dos caras y una columna: un título con remates en verde hoja seguido de un plantón sobre una banda de cabecera tintada, un antetítulo y un filete color arcilla, y después seis secciones cuyos títulos empiezan cada uno con un emoji, una lista de fechas, una lista de cultivos con una hortaliza al principio de cada línea y emoji dentro de las frases. El texto va en Nunito Sans y los títulos en Fraunces; ninguna de las dos tiene un solo emoji. `symbolFont` nombra Noto Color Emoji, así que cada emoji sale de ella al cuerpo de su texto, se dibuja en color en el lienzo y se pinta en el PDF como formas vectoriales.
 
 ## Elaboración
 
@@ -27,7 +27,7 @@ Noto Color Emoji existe en dos formatos de color. Fontsource sirve el de SVG den
 
 <Excerpt region="heads" />
 
-Nada en los estilos menciona los emoji. El título es un texto de diseño en Fraunces a 32 pt que toma su contenido del título del documento, y su 🌱 sale de la fuente de símbolos a 32 pt. Los títulos de sección toman los suyos a 13 pt, los elementos de lista y el texto corrido a 10 pt, y el 🌸 de la despedida a 8,5 pt, en cursiva: un glifo de color tiene una sola variante, así que la despedida en cursiva lo deja recto. Los colores del emoji son los suyos, sea cual sea el color del texto.
+Nada en los estilos menciona los emoji. El título es un texto de diseño en Fraunces a 28 pt que toma su contenido del título del documento, y su 🌱 sale de la fuente de símbolos a 28 pt. Los títulos de sección toman los suyos a 12 pt, los elementos de lista y el texto corrido a 9,5 pt, y el 🌸 de la despedida a 8,5 pt, en cursiva: un glifo de color tiene una sola variante, así que la despedida en cursiva lo deja recto. Los colores del emoji son los suyos, sea cual sea el color del texto.
 
 <PageShot page={1} crop="0,0,1,0.45" caption="El título, el antetítulo y las primeras secciones: todos los emoji salen de Noto Color Emoji COLRv1." />
 

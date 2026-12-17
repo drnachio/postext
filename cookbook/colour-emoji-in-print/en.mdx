@@ -1,7 +1,7 @@
 ---
 title: "Colour emoji printed as vectors"
 summary: "An allotment letter with emoji in its title, headings and lists: symbolFont names Noto Color Emoji COLRv1, and the PDF paints each one as vectors."
-plain: "A one-page newsletter from a community garden, with small colour pictures (emoji) of tomatoes, bees and watering cans. The PDF draws each picture as sharp shapes, and the text and emoji can still be copied."
+plain: "A two-page newsletter from a community garden, with small colour pictures (emoji) of tomatoes, bees and seedlings. The PDF draws each picture as sharp shapes, and the text and emoji can still be copied."
 description: "A newsletter with colour emoji: symbolFont names Noto Color Emoji COLRv1, the canvas draws it and postext-pdf paints each glyph as vector fills and gradients."
 question: "How do I print colour emoji in a PDF so they stay sharp and the text still copies?"
 aliases: ["emoji", "colour emoji", "color emoji", "COLR", "COLRv1", "CPAL", "Noto Color Emoji", "color font", "vector emoji", "symbolFont", "emoji in PDF", "OpenType-SVG"]
@@ -9,7 +9,7 @@ aliases: ["emoji", "colour emoji", "color emoji", "COLR", "COLRv1", "CPAL", "Not
 
 ## What you'll build
 
-The May letter of an allotment society, on an A5 page in one column: a serif title in leaf green with a seedling after it, a kicker and a clay rule, then six sections whose headings each start with an emoji, a list of dates, a list of crops with a vegetable at the start of each line, and emoji inside sentences. The text is Nunito Sans and the headings Fraunces; neither has a single emoji. `symbolFont` names Noto Color Emoji, so each emoji is set from it at the size of its text, drawn in colour on the canvas, and painted in the PDF as vector shapes.
+The May letter of an allotment society, on a two-sided A5 sheet in one column: a serif title in leaf green with a seedling after it on a tinted masthead band, a kicker and a clay rule, then six sections whose headings each start with an emoji, a list of dates, a list of crops with a vegetable at the start of each line, and emoji inside sentences. The text is Nunito Sans and the headings Fraunces; neither has a single emoji. `symbolFont` names Noto Color Emoji, so each emoji is set from it at the size of its text, drawn in colour on the canvas, and painted in the PDF as vector shapes.
 
 ## Method
 
@@ -27,7 +27,7 @@ Noto Color Emoji comes in two colour formats. Fontsource serves the SVG-in-OpenT
 
 <Excerpt region="heads" />
 
-Nothing in the styles mentions emoji. The title is a design text in Fraunces at 32 pt fed by the heading, and its 🌱 comes from the symbol font at 32 pt. The headings take theirs at 13 pt, the list items and running text at 10 pt, and the sign-off's 🌸 at 8.5 pt, in italic: a colour glyph has one face, so the italic sign-off keeps it upright. The emoji's colours are its own, whatever colour the text is set in.
+Nothing in the styles mentions emoji. The title is a design text in Fraunces at 28 pt fed by the heading, and its 🌱 comes from the symbol font at 28 pt. The headings take theirs at 12 pt, the list items and running text at 9.5 pt, and the sign-off's 🌸 at 8.5 pt, in italic: a colour glyph has one face, so the italic sign-off keeps it upright. The emoji's colours are its own, whatever colour the text is set in.
 
 <PageShot page={1} crop="0,0,1,0.45" caption="The title, the kicker and the first sections: every emoji from Noto Color Emoji COLRv1." />
 
