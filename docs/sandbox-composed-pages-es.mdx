@@ -141,7 +141,7 @@ En **Diseño › Recuadros › Estilos de marco** puedes explorar todos los esti
 - **Revisión y aplicación segura**: pulsa **Revisar** para comprobar qué estilos desaparecen, en qué se diferenciaban y qué marcos y capítulos se reescribirán. **Fusionar en** (o **Fusionar todas las propuestas**) actualiza todos los `style` de plantillas —variantes incluidas— y todos los `type` del Markdown, elimina los duplicados y sitúa el estilo conservado en el puesto del primero del grupo para no alterar bloques sin `type`. La operación entra en el historial (un paso por capítulo más uno para estilos y plantillas): **Deshacer** en la propia sección revierte todo de golpe mientras no edites nada después, y **Cmd/Ctrl+Z** revierte paso a paso empezando por los estilos para que ningún estado intermedio quede roto.
 - **Renombrado sincronizado**: renombrar un estilo en *Estilos de recuadro* actualiza automáticamente todos los bloques y marcos que lo referencian.
 
-La fusión actúa sobre los capítulos de la edición activa; las demás ediciones de un libro multilingüe conservan sus estilos propios. Los agentes de IA acceden a esta misma biblioteca mediante `sandbox_frame_styles` y `sandbox_merge_styles` (véase [WebMCP](/es/docs/webmcp)).
+La fusión actúa sobre los capítulos de la edición activa; las demás ediciones de un libro multilingüe conservan sus estilos propios. Los agentes de IA acceden a esta misma biblioteca mediante `sandbox_list_assets` (`kind: "frame_styles"`) y `sandbox_edit_layout` (`action: "merge_styles"`) (véase [WebMCP](/es/docs/webmcp)).
 
 
 ## Páginas compuestas en todas las ediciones
@@ -169,7 +169,7 @@ Puedes agrupar la lista por **Página** (reuniendo la misma página compuesta en
 
 Al hacer clic en cualquier entrada saltas directamente al problema: si pertenece a otra edición, el Sandbox cambia automáticamente a ese idioma, abre el capítulo y la página exacta, selecciona el marco (mostrando su ruta al pie) y coloca el cursor al inicio de su ranura en **Texto**. Los avisos de plantilla abren la primera página que la utiliza, y los de texto en configuración abren el panel **Diseño**.
 
-Esto funciona tanto en libros de ejemplo como en proyectos locales importados desde paquetes multilingües. En libros monolingües se muestra la única edición disponible. La insignia de **Revisión** en la barra de actividades cuenta siempre los avisos del capítulo y del idioma en pantalla. En obras muy extensas —cuando capítulos × ediciones supera 48—, el panel comprueba inicialmente solo el capítulo activo y ofrece el botón **Comprobar todas las ediciones** para lanzar el análisis completo en segundo plano bajo demanda (desde postext 1.40). Los agentes consultan esta lista completa con `sandbox_get_composed_checks` (véase [WebMCP](/es/docs/webmcp)).
+Esto funciona tanto en libros de ejemplo como en proyectos locales importados desde paquetes multilingües. En libros monolingües se muestra la única edición disponible. La insignia de **Revisión** en la barra de actividades cuenta siempre los avisos del capítulo y del idioma en pantalla. En obras muy extensas —cuando capítulos × ediciones supera 48—, el panel comprueba inicialmente solo el capítulo activo y ofrece el botón **Comprobar todas las ediciones** para lanzar el análisis completo en segundo plano bajo demanda (desde postext 1.40). Los agentes consultan esta lista completa con `sandbox_get_warnings` (`scope: "editions"`, véase [WebMCP](/es/docs/webmcp)).
 
 
 ## Pasar el texto al Markdown
@@ -210,7 +210,7 @@ Cuando aparece el aviso *El texto no cabe en su marco*, no hace falta calcular m
 
 Como las demás opciones modifican el diseño o la estructura, cada botón muestra antes una confirmación con el cambio exacto (*tema-fija › dinero › maxHeight = 66 mm* o la nueva plantilla), recordando que un ajuste de plantilla afecta a todas las páginas que la emplean. Al confirmar con **Cambiar**, la modificación entra como un solo paso en el historial —reversible con **Cmd/Ctrl+Z** o el botón **Deshacer**— y la página se remaqueta al instante para comprobar si el aviso desaparece o revela un efecto secundario en otra caja.
 
-Estos mismos botones aparecen también en el panel **Qué se ha movido y por qué** del Canvas. En avisos de otra edición, el botón te ofrece cambiar primero a ese idioma para aplicar la solución. Si el libro ha cambiado después de calcular la propuesta (por ejemplo, si ya editaste la plantilla), el botón lo indica y no realiza cambios inesperados. Los agentes aplican estas mismas correcciones con `sandbox_apply_proposal` ([WebMCP](/es/docs/webmcp)).
+Estos mismos botones aparecen también en el panel **Qué se ha movido y por qué** del Canvas. En avisos de otra edición, el botón te ofrece cambiar primero a ese idioma para aplicar la solución. Si el libro ha cambiado después de calcular la propuesta (por ejemplo, si ya editaste la plantilla), el botón lo indica y no realiza cambios inesperados. Los agentes aplican estas mismas correcciones con `sandbox_edit_layout` (`action: "apply_proposal"`, [WebMCP](/es/docs/webmcp)).
 
 
 ## En el visor HTML

@@ -5,14 +5,16 @@
 
 import {
   DEFAULT_CALLOUT_STYLES,
+  DEFAULT_CHARACTER_STYLES,
   DEFAULT_CHIP_STYLES,
   DEFAULT_EXERCISE_STYLES,
   DEFAULT_MARK_STYLES,
+  DIAGRAM_THEME_IDS,
   parseIccProfile,
   resolveComicsConfig,
   resolvePageTemplate,
 } from 'postext';
-import type { ComicsConfig, PostextConfig, Resource } from 'postext';
+import type { ComicsConfig, DiagramThemeConfig, PostextConfig, Resource } from 'postext';
 import { arabicDefaults, isArabicScriptLanguage } from '../../context/arabicDefaults.js';
 import { chineseDefaults } from '../../context/chineseDefaults.js';
 import { japaneseDefaults } from '../../context/japaneseDefaults.js';
@@ -25,6 +27,7 @@ import { removeCalloutStyle } from '../../frameStyles/styleRemove.js';
 import { applyLabelStyleRename } from '../../labelStyles/applyRename.js';
 import { applyFileResolutions, readFileResolutions } from '../../panels/resources/uploads/fileResolutions.js';
 import { pruneComics, removeById, renameById, retargetCast, sanitizeSpeakerId, setComicsField, slugifyStyleId } from '../../sidebar/sections/comics/comicsConfig.js';
+import { removeShape, renameShape, slugifyDieId } from '../../sidebar/sections/page/DieCutsSection/dieCutEdits.js';
 import { putBlob } from '../../storage/blobStore.js';
 import { pageAreas, templateAreaRect } from '../../templates/frameGeometry.js';
 import { renameLookChanges } from '../../templates/frameLooks.js';
@@ -39,13 +42,14 @@ import { CHAPTER_PARAM, WAIT_PARAM, layoutAnswer } from './book.js';
 
 /** The named lists of the design an item is renamed or removed in. */
 const LISTS = [
-  'calloutStyles', 'labelStyles', 'tableStyles', 'scoreStyles', 'paragraphStyles', 'headingStyles', 'chipStyles', 'markStyles',
+  'calloutStyles', 'labelStyles', 'tableStyles', 'scoreStyles', 'paragraphStyles', 'headingStyles', 'chipStyles', 'characterStyles', 'markStyles',
+  'diagramThemes', 'dieCuts.shapes', 'fontVariations',
   'frameLooks', 'colorPalette', 'pageTemplates', 'templateFrames', 'comics.balloonStyles', 'comics.panelStyles', 'comics.cast', 'exerciseStyles',
 ] as const;
 type DesignList = (typeof LISTS)[number];
 
 /** Lists kept in the configuration as a plain array of `{ id }` items. */
-type PlainList = 'paragraphStyles' | 'headingStyles' | 'chipStyles' | 'markStyles' | 'tableStyles' | 'scoreStyles' | 'labelStyles' | 'frameLooks' | 'exerciseStyles';
+type PlainList = 'paragraphStyles' | 'headingStyles' | 'chipStyles' | 'characterStyles' | 'markStyles' | 'diagramThemes' | 'tableStyles' | 'scoreStyles' | 'labelStyles' | 'frameLooks' | 'exerciseStyles';
 
 /** A list as the panel shows it: what the book stores, or the design's
  *  own list when it stores none. */
@@ -53,6 +57,7 @@ function listOf(config: PostextConfig, list: PlainList | 'calloutStyles'): { id:
   switch (list) {
     case 'calloutStyles': return config.calloutStyles ?? DEFAULT_CALLOUT_STYLES;
     case 'chipStyles': return config.chipStyles ?? DEFAULT_CHIP_STYLES;
+    case 'characterStyles': return config.characterStyles ?? DEFAULT_CHARACTER_STYLES;
     case 'markStyles': return config.markStyles ?? DEFAULT_MARK_STYLES;
     case 'exerciseStyles': return config.exerciseStyles ?? DEFAULT_EXERCISE_STYLES;
     default: return (config[list] as { id: string }[] | undefined) ?? [];
@@ -93,7 +98,7 @@ export function designItemTools(host: SandboxToolHost): WebMcpTool[] {
   const rename: WebMcpTool = {
     name: 'sandbox_rename_design_item',
     title: 'Sandbox: rename a style, template or frame with its uses',
-    description: 'Give a named item of the design another id, and everything that names it the new one, as the Settings panel does: calloutStyles (the :::callout{type} fences, template frames, styles based on it and the box, bank.box and solutions.box of the exercise styles), labelStyles (picture anchors and ::label lines), tableStyles and scoreStyles (the table and score resources that use it), frameLooks (the pieces that name the look), pageTemplates (the ::::page fences; a module: its :::module blocks), templateFrames (a frame or group of template: the slot names of the pages, and the editions a local book keeps aside), comics.balloonStyles (the cast members who speak in it); exerciseStyles (the :::exercise{style} fences and the styles based on it); paragraphStyles, headingStyles, chipStyles, markStyles, comics.panelStyles and comics.cast rename the item only. Through sandbox_set_config the uses would be left naming an item that is gone. The new id is made safe the way the panel makes it (lowercase letters, digits, _ and -). Answers what was rewritten and undoSteps (sandbox_undo that many times takes it back).',
+    description: 'Give a named item of the design another id, and everything that names it the new one, as the Settings panel does: calloutStyles (the :::callout{type} fences, template frames, styles based on it and the box, bank.box and solutions.box of the exercise styles), labelStyles (picture anchors and ::label lines), tableStyles and scoreStyles (the table and score resources that use it), frameLooks (the pieces that name the look), pageTemplates (the ::::page fences; a module: its :::module blocks), templateFrames (a frame or group of template: the slot names of the pages, and the editions a local book keeps aside), comics.balloonStyles (the cast members who speak in it), exerciseStyles (the :::exercise{style} fences and the styles based on it), diagramThemes (themes extending it and diagrams.theme), dieCuts.shapes (the page placements that name it); paragraphStyles, headingStyles, chipStyles, characterStyles, markStyles, fontVariations (matched by name), comics.panelStyles and comics.cast rename the item only. Through sandbox_set_config the uses would be left naming an item that is gone. The new id is made safe the way the panel makes it (lowercase letters, digits, _ and -; fontVariations keeps its trimmed name). Answers what was rewritten and undoSteps (sandbox_undo that many times takes it back).',
     inputSchema: {
       type: 'object',
       properties: {
@@ -178,11 +183,28 @@ export function designItemTools(host: SandboxToolHost): WebMcpTool[] {
         }
         write({ comics: pruneComics(next) });
         answer = { renamed: from, to, undoSteps: 1 };
+      } else if (list === 'dieCuts.shapes') {
+        const shapes = config.dieCuts?.shapes ?? [];
+        if (!shapes.some((sh) => sh.id === from)) throw noItem(list, from, shapes.map((sh) => sh.id));
+        const to = slugifyDieId(String(args.to ?? ''));
+        taken(shapes.map((sh) => sh.id), to);
+        const placementsRewritten = (config.dieCuts?.pages ?? []).filter((p) => p.die === from).length;
+        write({ dieCuts: renameShape(config.dieCuts, from, to) });
+        answer = { renamed: from, to, ...(placementsRewritten > 0 ? { placementsRewritten } : {}), undoSteps: 1 };
+      } else if (list === 'fontVariations') {
+        const families = config.fontVariations ?? [];
+        if (!families.some((f) => f.name === from)) throw noItem(list, from, families.map((f) => f.name));
+        const to = String(args.to ?? '').trim();
+        if (!to) throw new ToolError('The new name is empty.');
+        if (to === from) throw new ToolError('The new name is the one it has.');
+        if (families.some((f) => f.name === to)) throw new ToolError(`${JSON.stringify(to)} is taken by another item of ${list}.`);
+        write({ fontVariations: families.map((f) => (f.name === from ? { ...f, name: to } : f)) });
+        answer = { renamed: from, to, undoSteps: 1 };
       } else {
         const styles = listOf(config, list as PlainList | 'calloutStyles');
         if (!styles.some((i) => i.id === from)) throw noItem(list, from, styles.map((i) => i.id));
         const to = slugifyStyleId(String(args.to ?? ''));
-        taken(styles.map((i) => i.id), to);
+        taken(list === 'diagramThemes' ? [...styles.map((i) => i.id), ...DIAGRAM_THEME_IDS] : styles.map((i) => i.id), to);
         if (list === 'calloutStyles') {
           const plan = planRename({ calloutStyles: config.calloutStyles, pageTemplates: config.pageTemplates, exerciseStyles: config.exerciseStyles, exercises: config.exercises }, styles as NonNullable<PostextConfig['calloutStyles']>, chapters, from, to);
           const record = applyStyleRewrite(design, { calloutStyles: config.calloutStyles, pageTemplates: config.pageTemplates }, plan, `${from} → ${to}`, s.activeChapterId);
@@ -195,6 +217,15 @@ export function designItemTools(host: SandboxToolHost): WebMcpTool[] {
         } else if (list === 'labelStyles') {
           const done = applyLabelStyleRename(design, config.labelStyles ?? [], from, to, { chapters, resources: s.resources, activeChapterId: s.activeChapterId });
           answer = { renamed: from, to, anchorsRewritten: done.anchors, labelLinesRewritten: done.lines, undoSteps: done.chapters + done.resources + 1 };
+        } else if (list === 'diagramThemes') {
+          const themes = styles as DiagramThemeConfig[];
+          const renamed = themes.map((t) => (t.id === from ? { ...t, id: to } : t.extends === from ? { ...t, extends: to } : t));
+          const updatedDiagrams = config.diagrams?.theme === from;
+          write({
+            diagramThemes: renamed,
+            ...(updatedDiagrams ? { diagrams: { ...config.diagrams, theme: to } } : {}),
+          });
+          answer = { renamed: from, to, ...(updatedDiagrams ? { defaultThemeUpdated: true } : {}), undoSteps: 1 };
         } else {
           const renamed = styles.map((i) => (i.id === from ? { ...i, id: to } : i));
           let steps = 0;
@@ -226,7 +257,7 @@ export function designItemTools(host: SandboxToolHost): WebMcpTool[] {
   const remove: WebMcpTool = {
     name: 'sandbox_remove_design_item',
     title: 'Sandbox: remove a style or palette colour as the panel does',
-    description: 'Take an item out of a named list of the design, with what the Settings panel does to its uses: a callout style\'s children take its look over (and its parent, if it had one), so no box changes; a palette colour\'s settings keep the colour it gave them, no longer linked to the palette; a comics balloon style leaves the cast members who spoke in it with the default balloon. The other lists (labelStyles, tableStyles, scoreStyles, paragraphStyles, headingStyles, chipStyles, markStyles, frameLooks, exerciseStyles, comics.panelStyles, comics.cast) lose the item only: what names it falls back as the panel says. Page templates, frames and groups are removed with sandbox_set_config (a null value). One step for sandbox_undo.',
+    description: 'Take an item out of a named list of the design, with what the Settings panel does to its uses: a callout style\'s children take its look over (and its parent, if it had one), so no box changes; a palette colour\'s settings keep the colour it gave them, no longer linked to the palette; a comics balloon style leaves the cast members who spoke in it with the default balloon; a die-cut shape removes the page placements that put it on pages. The other lists (labelStyles, tableStyles, scoreStyles, paragraphStyles, headingStyles, chipStyles, characterStyles, markStyles, diagramThemes, fontVariations, frameLooks, exerciseStyles, comics.panelStyles, comics.cast) lose the item only: what names it falls back as the panel says. Page templates, frames and groups are removed with sandbox_set_config (a null value). One step for sandbox_undo.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -264,6 +295,17 @@ export function designItemTools(host: SandboxToolHost): WebMcpTool[] {
         let next = setComicsField(raw, key, removeById(items as never[], id));
         if (key === 'balloonStyles') next = setComicsField(next, 'cast', retargetCast(raw?.cast, id, undefined));
         write({ comics: pruneComics(next) });
+      } else if (list === 'dieCuts.shapes') {
+        const shapes = config.dieCuts?.shapes ?? [];
+        if (!shapes.some((sh) => sh.id === id)) throw noItem(list, id, shapes.map((sh) => sh.id));
+        const placementsRemoved = (config.dieCuts?.pages ?? []).filter((p) => p.die === id).length;
+        write({ dieCuts: removeShape(config.dieCuts, id) });
+        if (placementsRemoved > 0) answer = { ...answer, placementsRemoved };
+      } else if (list === 'fontVariations') {
+        const families = config.fontVariations ?? [];
+        if (!families.some((f) => f.name === id)) throw noItem(list, id, families.map((f) => f.name));
+        const next = families.filter((f) => f.name !== id);
+        write({ fontVariations: next.length > 0 ? next : undefined });
       } else {
         const styles = listOf(config, list as PlainList | 'calloutStyles');
         if (!styles.some((i) => i.id === id)) throw noItem(list, id, styles.map((i) => i.id));

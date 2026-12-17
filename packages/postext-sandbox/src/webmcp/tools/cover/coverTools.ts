@@ -8,7 +8,16 @@
 // catalogue and this book's volume are the book's (production.collection).
 
 import type { CoverConfig, CoverSheetKind, CoverSheetName, CoverTextFrame } from 'postext/production';
-import { buildCover, COVER_BESIDE_EDGES, COVER_GRID_EDGES, coverSheetNames } from 'postext/production';
+import {
+  buildCover,
+  COVER_BESIDE_EDGES,
+  COVER_GRID_EDGES,
+  coverSheetNames,
+  exportProductionProfiles,
+  importProductionProfiles,
+  listingReading,
+  listingRulesOf,
+} from 'postext/production';
 import { createPdfWorker } from 'postext-pdf/worker';
 import { ensureConfigFontsLoaded } from '../../../controls/fonts/fontLoader.js';
 import { withHyphenationLocale } from '../../../controls/language/hyphenation.js';
@@ -18,21 +27,24 @@ import { continuedBoxes, coverSlotTexts, coverTextSlots, setCoverSlotText } from
 import { designerItems } from '../../../cover/designer/designerModel.js';
 import { chooseSheetDesign, designOf, sheetDesignChoices, sheetDesignTarget, withDesign } from '../../../cover/sheetDesign.js';
 import { catalogueIdValid } from '../../../cover/collection.js';
+import { mergeProfiles } from '../../../cover/profiles.js';
 import { productionPatch, setCollection } from '../../../cover/versions.js';
-import { canvasJpeg, paintCoverZone } from '../../../cover/paintCover.js';
-import { canvasPng, paintCoverProof } from '../../../cover/coverProof.js';
+import { canvasImage, paintCoverSheet, paintCoverZone } from '../../../cover/paintCover.js';
+import { canvasPng, paintCoverProof, PROOF_DPI } from '../../../cover/coverProof.js';
 import { familySwitches, GUIDE_FAMILIES, type GuideFamily } from '../../../cover/coverGuides.js';
 import { layOutPrintedCover } from '../../../cover/printedCover.js';
 import type { SandboxState } from '../../../context/SandboxContext.js';
 import { downloadBytes } from '../../../storage/persistence.js';
 import { createPdfFontProvider } from '../../../viewport/pdf/pdfFontProvider.js';
+import { readFileInput, type FileInput } from '../../fileInput.js';
 import { dispatchAndWait, type SandboxToolHost } from '../../host.js';
 import { ToolError, type WebMcpTool } from '../../modelContext.js';
 import { MAX_DATA_BYTES, toBase64 } from '../library.js';
 import { detailFor, titleFor } from '../../../sidebar/WarningsPanel.js';
 
 const SHEETS: readonly CoverSheetKind[] = ['cover', 'jacket', 'endpaperFront', 'endpaperBack'];
-const ZONES = ['front', 'back', 'spine', 'flapFront', 'flapBack'] as const;
+const ZONES = ['front', 'back', 'spine', 'flapFront', 'flapBack', 'pastedown', 'flyleaf', 'sheet'] as const;
+const MAX_PROFILES_BYTES = 2 * 1024 * 1024;
 
 const VERSION_PARAM = { type: 'string', description: 'The version, by id (production.versions[].id); the book\'s first when left out.' } as const;
 const SHEET_PARAM = { type: 'string', enum: SHEETS, description: 'cover (default), jacket (a hardcover\'s dust jacket), endpaperFront or endpaperBack.' } as const;
@@ -112,6 +124,7 @@ export function coverTools(host: SandboxToolHost): WebMcpTool[] {
       const texts = coverSlotTexts(s.coverMarkdown);
       const slots = coverTextSlots(b.sheet.zones.map((z) => z.name), design.textBoxes);
       const collection = s.config.production?.collection;
+      const listingRules = listingRulesOf(b.sheets.profile);
       return {
         versions: bookVersions(s.config).map((v) => ({ id: v.id, name: v.name, binding: v.binding, ...(v.isbn ? { isbn: v.isbn } : {}) })),
         version: version.id,
@@ -123,6 +136,7 @@ export function coverTools(host: SandboxToolHost): WebMcpTool[] {
         ...(Object.keys(texts).some((k) => !slots.includes(k)) ? { otherSlots: Object.keys(texts).filter((k) => !slots.includes(k)) } : {}),
         design: { uses: target ?? 'book', choices: sheetDesignChoices(names), ...(s.config.cover?.sheets ? { sheetDesigns: Object.keys(s.config.cover.sheets) } : {}) },
         ...(collection ? { collection } : {}),
+        ...(listingRules ? { listing: listingReading(b.content.metadata, listingRules) } : {}),
         items: designerItems(design, b.sheet).map((i) => ({ layer: i.layer, id: i.id, kind: i.kind, ...(i.rect ? { rectMm: { x: mm(i.rect.x), y: mm(i.rect.y), width: mm(i.rect.width), height: mm(i.rect.height) } } : {}), ...(i.layer === 'textBoxes' ? textBoxFields(design, i.id) : {}) })),
         issues: b.issues,
       };
@@ -162,15 +176,16 @@ export function coverTools(host: SandboxToolHost): WebMcpTool[] {
   const exportCover: WebMcpTool = {
     name: 'sandbox_cover_export',
     title: 'Sandbox: export the print cover',
-    description: "Write a sheet of the print cover as the Cover panel does: pdf, the whole sheet for the printer (back, spine and front with the flaps, the bleed and the fold marks, written with the book's PDF settings: colour space, output profile, PDF/X), answered with the preflight's findings; or jpeg, one panel as a picture (zone: front by default, back, spine, a flap) with its long side in px; or proof, the whole sheet at 300 DPI with its guides painted over it (guides: trim, folds, safe, barcode, and bleed for the sheet's edge; all but bleed by default), to check the wrap against a printer's template. The file is downloaded by the reader's browser, or handed back base64-encoded with deliver: \"data\".",
+    description: "Write a sheet of the print cover as the Cover panel does: pdf, the whole sheet for the printer (back, spine and front with the flaps, the bleed and the fold marks, written with the book's PDF settings: colour space, output profile, PDF/X), answered with the preflight's findings; jpeg, png or webp, one panel (zone: front by default, back, spine, flapFront, flapBack, pastedown, flyleaf) or the whole sheet (zone: sheet) as a picture with its long side in px; or proof, the whole sheet at dpi (default 300 DPI) with its guides painted over it (guides: trim, folds, safe, barcode, and bleed for the sheet's edge; all but bleed by default), to check the wrap against a printer's template. The file is downloaded by the reader's browser, or handed back base64-encoded with deliver: \"data\".",
     inputSchema: {
       type: 'object',
       properties: {
-        format: { type: 'string', enum: ['pdf', 'jpeg', 'proof'] },
+        format: { type: 'string', enum: ['pdf', 'jpeg', 'png', 'webp', 'proof'] },
         version: VERSION_PARAM,
         sheet: SHEET_PARAM,
-        zone: { type: 'string', enum: ZONES, description: 'jpeg: the panel (default front).' },
-        longSide: { type: 'integer', minimum: 200, maximum: 6000, description: 'jpeg: the picture\'s long side in px (default 2400).' },
+        zone: { type: 'string', enum: ZONES, description: 'jpeg/png/webp: the panel (default front) or sheet for the full sheet.' },
+        longSide: { type: 'integer', minimum: 200, maximum: 6000, description: 'jpeg/png/webp: the picture\'s long side in px (default 2400).' },
+        dpi: { type: 'integer', minimum: 72, maximum: 600, description: 'proof: resolution in dots per inch (default 300).' },
         guides: { type: 'array', items: { type: 'string', enum: GUIDE_FAMILIES }, description: 'proof: the guide families painted (default: all but bleed, the sheet\'s edge).' },
         deliver: { type: 'string', enum: ['download', 'data'], description: 'download (default) saves the file through the browser; data hands it back in the result.' },
       },
@@ -179,7 +194,7 @@ export function coverTools(host: SandboxToolHost): WebMcpTool[] {
     },
     execute: async (args) => {
       const { book, version, sheet } = built(host, args);
-      const format = args.format as 'pdf' | 'jpeg' | 'proof';
+      const format = args.format as 'pdf' | 'jpeg' | 'png' | 'webp' | 'proof';
       let clients = 0;
       const laid = await layOutPrintedCover(book, {
         build: (content, config) => host.layout.build({ clientId: `webmcp:cover:${++clients}`, priority: 'preview', content, config }),
@@ -199,11 +214,12 @@ export function coverTools(host: SandboxToolHost): WebMcpTool[] {
           worker.dispose();
         }
       } else if (format === 'proof') {
+        const dpi = (args.dpi as number | undefined) ?? PROOF_DPI;
         const families = familySwitches(args.guides as GuideFamily[] | undefined);
-        const canvas = paintCoverProof(laid.built, laid.doc, families);
+        const canvas = paintCoverProof(laid.built, laid.doc, families, dpi);
         const bytes = canvas ? await canvasPng(canvas) : null;
         if (canvas) {
-          about = { widthPx: canvas.width, heightPx: canvas.height, dpi: 300 };
+          about = { widthPx: canvas.width, heightPx: canvas.height, dpi };
           canvas.width = 0;
           canvas.height = 0;
         }
@@ -211,14 +227,20 @@ export function coverTools(host: SandboxToolHost): WebMcpTool[] {
         file = { name: `${coverFileName(`${version.id}-${sheet}`)}-proof.png`, bytes, mime: 'image/png' };
       } else {
         const zone = (args.zone as string | undefined) ?? 'front';
-        const canvas = paintCoverZone(laid.built, laid.doc, zone, (args.longSide as number | undefined) ?? 2400);
-        if (!canvas) throw new ToolError(`The ${sheet} has no ${zone}. Its panels: ${laid.built.sheet.zones.map((z) => z.name).join(', ')}.`);
-        const bytes = await canvasJpeg(canvas);
+        const longSide = (args.longSide as number | undefined) ?? 2400;
+        const canvas = zone === 'sheet'
+          ? paintCoverSheet(laid.built, laid.doc, longSide)
+          : paintCoverZone(laid.built, laid.doc, zone, longSide);
+        if (!canvas) throw new ToolError(`The ${sheet} has no ${zone}. Its panels: ${[...laid.built.sheet.zones.map((z) => z.name), 'sheet'].join(', ')}.`);
+        const mime = format === 'png' ? 'image/png' : format === 'webp' ? 'image/webp' : 'image/jpeg';
+        const ext = format === 'png' ? 'png' : format === 'webp' ? 'webp' : 'jpg';
+        const quality = format === 'png' ? undefined : 0.9;
+        const bytes = await canvasImage(canvas, mime, quality);
         about = { widthPx: canvas.width, heightPx: canvas.height };
         canvas.width = 0;
         canvas.height = 0;
         if (!bytes) throw new ToolError('The picture could not be painted.');
-        file = { name: `${coverFileName(`${version.id}-${zone}`)}.jpg`, bytes, mime: 'image/jpeg' };
+        file = { name: `${coverFileName(`${version.id}-${zone === 'sheet' ? sheet : zone}`)}.${ext}`, bytes, mime };
       }
       const answer = { format, version: version.id, sheet, file: file.name, bytes: file.bytes.byteLength, mimeType: file.mime, ...about };
       if (args.deliver === 'data') {
@@ -392,4 +414,92 @@ export function coverTools(host: SandboxToolHost): WebMcpTool[] {
   };
 
   return [get, writeText, exportCover, sheetDesign, setCollectionTool, textBox];
+}
+
+/** Export the book's custom binding and paper profiles as `.postext-production.json`,
+ *  mirroring `ProfilesSection`. */
+export async function exportCoverProfiles(
+  host: SandboxToolHost,
+  args: Record<string, unknown> = {},
+) {
+  const s = host.store.getSnapshot();
+  const production = s.config.production;
+  const papers = production?.papers ?? [];
+  const bindings = production?.bindings ?? [];
+  if (papers.length === 0 && bindings.length === 0) {
+    throw new ToolError('The book has no custom binding or paper profiles to export (production.bindings and production.papers are empty).');
+  }
+  const exported = exportProductionProfiles(papers, bindings);
+  const bytes = new TextEncoder().encode(JSON.stringify(exported, null, 2));
+  const file = 'profiles.postext-production.json';
+  const answer = {
+    file,
+    bytes: bytes.byteLength,
+    mimeType: 'application/json',
+    bindings: bindings.map((b) => b.id),
+    papers: papers.map((p) => p.id),
+  };
+  if (args.deliver === 'download') {
+    downloadBytes(bytes, file, 'application/json');
+    return { ...answer, downloaded: true };
+  }
+  if (bytes.byteLength > MAX_DATA_BYTES) {
+    throw new ToolError(`The profiles file is ${Math.round(bytes.byteLength / 1048576)} MB, too large to hand back in a result; ask for it as a download.`);
+  }
+  return { ...answer, profiles: exported, base64: toBase64(bytes) };
+}
+
+/** Import binding and paper profiles from a `.postext-production.json` file or object
+ *  and merge them into `config.production`, mirroring `ProfilesSection`. */
+export async function importCoverProfiles(
+  host: SandboxToolHost,
+  args: Record<string, unknown>,
+  signal?: AbortSignal,
+) {
+  let raw: unknown;
+  if (args.file !== undefined) {
+    const file = await readFileInput(args.file as FileInput, signal);
+    if (file.size > MAX_PROFILES_BYTES) {
+      throw new ToolError('The profiles file is too large (at most 2 MB).');
+    }
+    try {
+      raw = JSON.parse(await file.text());
+    } catch {
+      throw new ToolError('The profiles file is not valid JSON.');
+    }
+  } else if (args.profiles !== undefined || args.data !== undefined) {
+    const input = args.profiles ?? args.data;
+    if (typeof input === 'string') {
+      if (input.length > MAX_PROFILES_BYTES) throw new ToolError('The profiles payload is too large (at most 2 MB).');
+      try {
+        raw = JSON.parse(input);
+      } catch {
+        throw new ToolError('The profiles text is not valid JSON.');
+      }
+    } else {
+      raw = input;
+    }
+  } else {
+    throw new ToolError('Give "file" (url or base64) or "profiles" (a .postext-production.json object) to import.');
+  }
+
+  const read = importProductionProfiles(raw);
+  if (read.papers.length === 0 && read.bindings.length === 0) {
+    const reasons = read.issues.map((i) => `${i.where}: ${i.reason}`).join('; ');
+    throw new ToolError(`No valid binding or paper profiles found${reasons ? ` (${reasons})` : ''}.`);
+  }
+  const s = host.store.getSnapshot();
+  const merged = mergeProfiles(s.config.production, read.papers, read.bindings);
+  await dispatchAndWait(host, {
+    type: 'UPDATE_CONFIG',
+    payload: productionPatch(merged),
+    history: { merge: false },
+  });
+  return {
+    importedBindings: read.bindings.map((b) => b.id),
+    importedPapers: read.papers.map((p) => p.id),
+    bindingsCount: read.bindings.length,
+    papersCount: read.papers.length,
+    ...(read.issues.length > 0 ? { issues: read.issues } : {}),
+  };
 }

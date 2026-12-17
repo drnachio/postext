@@ -45,7 +45,7 @@ async function layout(browser, locale) {
   await rejectCookies(page, L);
   await tool(page, 'sandbox_set_view', { mode: 'content', panel: 'markdown', viewer: 'canvas', pages: 'spread', fit: 'width', sidebarWidth: 30 });
   await sleep(1500);
-  await tool(page, 'sandbox_go_to_page', { page: 6 });
+  await tool(page, 'sandbox_set_view', { goTo: { page: 6 } });
   await sleep(2500);
   await shoot(page, locale, 'sandbox-layout');
   await context.close();
@@ -60,8 +60,7 @@ async function phone(browser, locale) {
     tag: 'g2', viewport: { width: PW, height: H, deviceScaleFactor: 2, isMobile: true, hasTouch: true } });
   await ready(page);
   await rejectCookies(page, L);
-  await tool(page, 'sandbox_set_view', { mode: 'content', panel: 'none', viewer: 'canvas', pages: 'single', fit: 'width' });
-  await tool(page, 'sandbox_go_to_page', { page: 6 });
+  await tool(page, 'sandbox_set_view', { mode: 'content', panel: 'none', viewer: 'canvas', pages: 'single', fit: 'width', goTo: { page: 6 } });
   await sleep(2500);
   const a = join(WORK, `${locale}-phone-a.png`), b = join(WORK, `${locale}-phone-b.png`);
   await page.screenshot({ path: a });
@@ -84,7 +83,7 @@ async function river(browser, locale) {
   const raw = () => page.evaluate(() => window.__d4.raw());
   /** Puts the review page's opening line in the editor, the whole page in view under it. */
   const fence = async () => {
-    await tool(page, 'sandbox_select_text', { text: '::::page{template="review"}' });
+    await tool(page, 'sandbox_edit_text', { action: 'select', text: '::::page{template="review"}' });
     await page.evaluate(() => {
       const line = [...document.querySelectorAll('.cm-activeLine, .cm-line')].find((e) => e.textContent.includes('::::page{template="review"}'));
       const sc = line?.closest('.cm-scroller');
@@ -95,7 +94,7 @@ async function river(browser, locale) {
   const single = async (panel, pageNo, extra = {}) => {
     await tool(page, 'sandbox_set_view', { mode: 'content', panel, viewer: 'canvas', pages: 'single', fit: 'height', ...extra });
     await sleep(1200);
-    await tool(page, 'sandbox_go_to_page', { page: pageNo });
+    await tool(page, 'sandbox_set_view', { goTo: { page: pageNo } });
     await sleep(1800);
   };
 
@@ -113,8 +112,8 @@ async function river(browser, locale) {
   let text = await raw();
   const bajo = text.indexOf('{at="bajo"}');
   const eol = text.indexOf('\n', bajo);
-  await tool(page, 'sandbox_write_text', { markdown: `${text.slice(0, eol)}\n::label[Stone bridge]{at="bridge"}${text.slice(eol)}` });
-  const { resource } = await tool(page, 'sandbox_list_resources', { id: 'mapa' });
+  await tool(page, 'sandbox_edit_text', { action: 'write', markdown: `${text.slice(0, eol)}\n::label[Stone bridge]{at="bridge"}${text.slice(eol)}` });
+  const { resource } = await tool(page, 'sandbox_list_assets', { kind: 'resources', id: 'mapa' });
   const anchors = (resource.anchors ?? []).filter((a) => a.id !== 'bridge');
   if (anchors.length < 5) throw new Error(`mapa has ${anchors.length} anchors`);
   await tool(page, 'sandbox_save_resource', { id: 'mapa', marks: { anchors: [...anchors, { id: 'bridge', x: 0.468, y: 0.552, style: 'pueblo' }] } });
@@ -142,7 +141,7 @@ async function river(browser, locale) {
   if (SHOTS.has('map')) {
     await tool(page, 'sandbox_set_view', { mode: 'content', panel: 'none', viewer: 'canvas', pages: 'spread', fit: 'width' });
     await sleep(1500);
-    await tool(page, 'sandbox_go_to_page', { page: 6 });
+    await tool(page, 'sandbox_set_view', { goTo: { page: 6 } });
     await sleep(2500);
     await shoot(page, locale, 'map');
   }
@@ -151,7 +150,7 @@ async function river(browser, locale) {
   // guide's Add a language is not needed), its review page translated.
   if (!['translate', 'checks', 'select'].some((s) => SHOTS.has(s))) { await context.close(); return; }
   const { book } = await tool(page, 'sandbox_get_state', {});
-  await tool(page, 'sandbox_open_book', { kind: book.kind, id: book.id, language: 'es' });
+  await tool(page, 'sandbox_manage_books', { action: 'open', kind: book.kind, id: book.id, language: 'es' });
   await ready(page);
   await putTemplates(page, [REVIEW]);
   const esPage = (await append(page, TEXT.es.review)).book.pages;
@@ -165,7 +164,7 @@ async function river(browser, locale) {
   // §6: a remember box that does not fit, in the Checks panel.
   const short = 'Un manantial da un hilo de agua, los arroyos se unen en un río y el río se ensancha al acercarse al mar.';
   text = await raw();
-  await tool(page, 'sandbox_write_text', { markdown: text.replace(short, LONG_ES) });
+  await tool(page, 'sandbox_edit_text', { action: 'write', markdown: text.replace(short, LONG_ES) });
   await tool(page, 'sandbox_set_view', { fitMarks: 'problems' });
   await single('warnings', esPage, { sidebarWidth: 36 });
   await sleep(1500);
@@ -176,7 +175,7 @@ async function river(browser, locale) {
     await click(page, L.warningsFitFixContinue, { tags: 'button', wait: 1200 });
     await click(page, L.proposalConfirmButton, { tags: 'button', wait: 2500 });
     await single('markdown', esPage, { sidebarWidth: 36 });
-    await tool(page, 'sandbox_select_text', { text: 'Dibuja un río desde su manantial hasta el mar.' });
+    await tool(page, 'sandbox_edit_text', { action: 'select', text: 'Dibuja un río desde su manantial hasta el mar.' });
     await sleep(1500);
     await shoot(page, locale, 'select');
   }
@@ -191,7 +190,7 @@ async function move(browser, locale) {
   await ready(page);
   await rejectCookies(page, L);
   const origin = new URL(page.url()).origin;
-  await tool(page, 'sandbox_import_book', { file: { url: `${origin}/docs-examples/our-world-before.postext` } });
+  await tool(page, 'sandbox_import', { format: 'postext', file: { url: `${origin}/docs-examples/our-world-before.postext` } });
   await ready(page);
   await tool(page, 'sandbox_set_view', { mode: 'content', panel: 'warnings', viewer: 'canvas', pages: 'single', fit: 'height', sidebarWidth: 30 });
   await sleep(2000);

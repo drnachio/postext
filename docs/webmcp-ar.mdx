@@ -3,49 +3,44 @@
 export const metadata = {
   title: 'WebMCP: وكيل يعمل في Sandbox',
   sidebarTitle: 'WebMCP',
-  description: 'دليل أدوات WebMCP في Sandbox (71 أداة) وأدوات الموقع (8 أدوات): كيف يفحص وكيل الذكاء الاصطناعي الصفحات داخل المتصفح، ويعدّل التنضيد والنص، ويضيف الموارد والخطوط، ويشغّل الفحوص، ويصدّر الكتاب بأمثلة استدعاء وردود حقيقية',
+  description: 'اربط وكيل ذكاء اصطناعي مباشرةً بـ Postext Sandbox الحيّ عبر 27 أداة sandbox_* موحّدة و8 أدوات site_* لفحص الصفحات وضبط التصميم وتحرير المحتوى وتشغيل الفحوص والتصدير.',
   lang: 'ar',
-  lastUpdated: '2026-12-13',
-  readingTime: '13 دقيقة',
+  lastUpdated: '2026-12-17',
+  readingTime: '8 دقائق',
   order: 59,
-  plainSummary: "هذه الصفحة موجّهة لمن يريد الاستعانة بمساعد ذكيّ للعمل مباشرةً على كتاب مفتوح في Sandbox. ما دام Sandbox مفتوحًا في متصفّحك، فإنه يضع بين يدي المساعد مجموعة متكاملة من الأدوات لمعاينة أي صفحة، وتعديل التصميم والنص، وإضافة الصور والجداول، وفحص الأخطاء الطباعية، وتصدير الملفات. يمكنك أن تطلب منه ما تريد بلغتك الطبيعية، مثل تكبير حجم الخط مع الحفاظ على عدد صفحات محدد، ليستخدم الأدوات بنفسه ويعرض لك النتيجة فورًا. ويبقى كل عملك وملفاتك محليًا داخل متصفّحك. وتشرح هذه الصفحة طريقة ربط المساعد، وما يقدر على تنفيذه، وصيغة استدعاء كل أداة.",
+  plainSummary: "تشرح هذه الصفحة كيفية ربط وكيل ذكاء اصطناعي مباشرةً بـ Postext وبـ Sandbox الحيّ داخل المتصفّح عبر WebMCP. تسجّل كل صفحة في postext.dev ‏8 أدوات site_* (للبحث وقراءة الصفحات بصيغة Markdown ووصفات Cookbook والمعجم والتنقّل)، وعند فتح Sandbox تُضاف 27 أداة sandbox_* موحّدة مصنّفة ضمن ثلاثة مستويات أمان واضحة: 9 أدوات فحص للقراءة فقط، و16 أداة قابلة للتراجع للتحرير والتصدير، وأداتان ذاتا أثر حاسم وهدمي. يعمل كل شيء محليًا داخل متصفّحك عبر document.modelContext الأصيل أو window.postextWebMcp.",
 };
 
 # WebMCP
 
-**وكيل ذكيّ يعمل داخل متصفّحك على الكتاب المفتوح في Sandbox: يعاين الصفحات، يطبّق التعديلات، ثم يعيد فحص النتيجة.**
+**دع وكيل ذكاء اصطناعي يعمل مباشرةً على الكتاب المفتوح في Sandbox: يفحص الصفحات المصفوفة، ويعدّل الإعدادات أو النصوص، ويشغّل الفحوص، ويصدّر في الوقت الفعلي.**
 
-يمنح [Sandbox](/ar/docs/sandbox) وكيلَ الذكاء الاصطناعي مجموعةً من الأدوات المخصّصة عبر
-[WebMCP](https://webmachinelearning.github.io/webmcp/)، وهي مسوّدة معيار ويب تتيح لصفحة الويب أن تعرض أدواتها مباشرةً للنموذج المتّصل بالمتصفّح. بفضل هذه الأدوات، لا يضطر الوكيل إلى النقر الأعمى على أزرار الواجهة؛ بل يقرأ بنية الكتاب، ويطلب معاينة مصوّرة للصفحة 12، ويعدّل `bodyText.fontSize` إلى 10.5 pt، فيلاحظ أن الفصل امتدّ إلى 19 صفحة بعد أن كان 18، فيعيد القيمة إلى أصلها. إنه يتبع المنهجية نفسها التي يعتمدها المصمّم حين يقارن ويوازن، وعلى كتابك نفسه، وداخل متصفّحك.
+يكشف [Sandbox](/ar/docs/sandbox) كامل محرّكه عبر [WebMCP](https://webmachinelearning.github.io/webmcp/)، مسجّلًا أدوات مهيكلة في `document.modelContext` (ومعكوسةً كذلك على `window.postextWebMcp` للاستخدام مع Playwright أو Puppeteer أو DevTools أو الإضافات). تسجّل كل صفحة في `postext.dev` **8 أدوات `site_*`**، ويضيف فتح Sandbox **27 أداة `sandbox_*` موحّدة** تغطّي جميع إمكانات Sandbox بمخطّط موجز منخفض الاستهلاك للرموز وتصنيفات أمان صارمة من ثلاثة مستويات.
 
-يوفّر النظام 71 أداة تبدأ بالسابقة `sandbox_` وتكون متاحةً طوال وجود Sandbox على الشاشة، إلى جانب 8 أدوات للموقع تبدأ بـ`site_*` وتتوفر في جميع صفحات `postext.dev`. ترتّب هذه الصفحة تلك الأدوات حسب المهام العملية التي قد تطلبها من الوكيل، مع أمثلة واضحة لطريقة استدعاء كل أداة.
-
-<Illustration name="WebMcpArchitecture" data='{"title":"كيف يتفاعل وكيل ذكاء اصطناعي مع Postext عبر WebMCP","desc":"يكتشف الوكيل أدوات مهيكلة في الصفحة نفسها، فيطالع التوثيق أو يفتح المشاريع في Sandbox ويتلقى JSON نظيفًا.","caption":"يحوّل WebMCP المتصفح إلى جسر مباشر وآمن بين وكلاء الذكاء الاصطناعي ومحرّك Postext.","agentTitle":"وكيل ذكاء اصطناعي","agentSub":"داخل المتصفح","toolsTitle":"أدوات WebMCP","tools":["search_docs / get_doc","open_sandbox / inspect","check_layout / export"],"siteTitle":"الموقع وSandbox","siteSub":"محرّك Postext حيًا","reqLabel":"استدعاء","resLabel":"JSON"}' />
+<Illustration name="WebMcpArchitecture" data='{"title":"كيف يتفاعل وكيل ذكاء اصطناعي مع Postext عبر WebMCP","desc":"يكتشف الوكيل أدوات مهيكلة مباشرةً في الصفحة، ويستعلم عن التوثيق أو يعمل على الكتب الحيّة في Sandbox، ويتلقى JSON نظيفًا أو صورًا للصفحات.","caption":"يحوّل WebMCP المتصفّح إلى جسر مباشر وآمن بين وكلاء الذكاء الاصطناعي ومحرّك Postext.","agentTitle":"وكيل ذكاء اصطناعي","agentSub":"داخل المتصفّح","toolsTitle":"أدوات WebMCP","tools":["site_search / site_read_page","sandbox_inspect / set_config","sandbox_get_warnings / export"],"siteTitle":"الموقع وSandbox","siteSub":"محرّك Postext حيًّا","reqLabel":"استدعاء","resLabel":"JSON"}' />
 
 ## ربط وكيل
 
-### في متصفح يدعم WebMCP
+### WebMCP الأصيل (`document.modelContext`)
 
-بمجرّد تحميل Sandbox في الصفحة، تُسجَّل أدواته تلقائيًا في `document.modelContext`، وتُلغى عند مغادرتها. أي وكيل يمنحه المتصفّح صلاحية الوصول إلى أدوات الصفحات سيكتشفها فورًا، دون حاجة إلى أي تثبيت أو إعداد إضافي من جانب Postext.
+عند تحميل Sandbox، يُسجّل أدواته في `document.modelContext` ويُلغي تسجيلها تلقائيًا عند مغادرة الصفحة. يتيح Chrome معيار WebMCP عبر تجربة المصدر (origin trial) أو الخيار `chrome://flags/#enable-webmcp-testing`.
 
-لا يزال معيار WebMCP في مرحلة المسوّدة، ويتيح متصفّح Chrome استخدامه ضمن تجربة المصدر (origin trial) أو عبر تفعيل الخيار التجريبي `chrome://flags/#enable-webmcp-testing`. وتتبدّل الأدوات المتاحة بحسب الصفحة المفتوحة: في الصفحة الرئيسية أو صفحات التوثيق تظهر أدوات `site_*`، وبمجرّد فتح Sandbox تنضمّ إليها أدوات `sandbox_*` الـ71 تلقائيًا.
+### أي متصفّح أو سكربت (`window.postextWebMcp`)
 
-### في أي متصفح آخر: `window.postextWebMcp`
-
-تتيح الصفحة الأدوات نفسها أيضًا عبر الكائن العام `window.postextWebMcp` في جميع المتصفّحات، سواء كانت تدعم WebMCP أم لا. وبذلك يمكن لأي بيئة قادرة على تنفيذ شيفرة JavaScript داخل الصفحة الاستفادة منها، مثل أدوات الأتمتة (Puppeteer وPlaywright)، أو خادم MCP يدير المتصفّح (مثل Chrome DevTools MCP)، أو إضافات المتصفّح، أو حتى تجربتها مباشرةً من وحدة تحكّم المطوّر (DevTools Console):
+الأدوات نفسها بالضبط معكوسة على `window.postextWebMcp` في كل متصفّح:
 
 ```js
-// سرد الأدوات المتاحة في هذه الصفحة
+// Inspect registered tools and schemas
 postextWebMcp.listTools().map((t) => t.name);
 
-// استدعاء أداة: اسم الأداة متبوعًا بكائن المعاملات
+// Call any tool directly
 await postextWebMcp.executeTool('sandbox_get_state', {});
 await postextWebMcp.executeTool('sandbox_set_config', {
   changes: [{ path: 'bodyText.fontSize', value: '10.5pt' }],
 });
 ```
 
-إليك المثال نفسه ضمن سكربت Puppeteer يحفظ الصفحة الأولى في ملف صورة:
+مثال عبر Puppeteer لتصيير الصفحة 1 إلى PNG:
 
 ```js
 import fs from 'node:fs';
@@ -53,517 +48,124 @@ import puppeteer from 'puppeteer';
 
 const browser = await puppeteer.launch();
 const page = await browser.newPage();
-await page.goto('https://postext.dev/ar/sandbox');
+await page.goto('https://postext.dev/en/sandbox');
 await page.waitForFunction(() => window.postextWebMcp?.listTools().some((t) => t.name === 'sandbox_get_state'));
 await page.waitForFunction(async () => (await window.postextWebMcp.executeTool('sandbox_get_state', {})).ready);
 
-const result = await page.evaluate(() =>
+const res = await page.evaluate(() =>
   window.postextWebMcp.executeTool('sandbox_render_page', { chapter: 1, position: 1, width: 1200, format: 'png' }),
 );
-const picture = result.content.find((part) => part.type === 'image');
-fs.writeFileSync('page-1.png', Buffer.from(picture.data, 'base64'));
+const img = res.content.find((p) => p.type === 'image');
+fs.writeFileSync('page-1.png', Buffer.from(img.data, 'base64'));
 await browser.close();
 ```
 
-تذكّر أن ملف تعريف المتصفّح الجديد يملك مساحة تخزين مستقلة، لذا يبدأ بالكتب النموذجية لا بمشاريعك الشخصية. للعمل على كتبك المحفوظة، شغّل الوكيل في ملف المتصفّح الذي أنشأتها فيه.
+### الاستجابات والتحقّق من الصحة
 
-### شكل كل جواب
-
-تُعيد كل أداة كائن JSON موحّد البنية: إما `{ "ok": true, ... }` متضمّنًا البيانات المطلوبة، أو `{ "ok": false, "error": "..." }` مع رسالة خطأ توضّح المشكلة والصيغة الصحيحة المطلوبة:
-
-```json
-{
-  "ok": false,
-  "error": "bodyText.fontSize is a length: give { \"value\": 11, \"unit\": \"pt\" }, a number (in pt) or a text such as \"11pt\". The units: cm, mm, in, pt, px, em, rem."
-}
-```
-
-تُتحقَّق المعاملات أمام مخطّط (schema) الأداة قبل تنفيذ أي إجراء؛ لذا يُرفض أي معامل مكتوب بصورة غير صحيحة مع سرد المعاملات المقبولة. أما الأداة التي تُعيد صورًا (`sandbox_render_page`)، فتستخدم صيغة MCP القياسية `{ content: [...] }`: جزء نصي يحتوي على JSON يصف الصفحات، يليه جزء صورة مرمّز بـbase64 لكل صفحة.
+تتحقّق كل أداة من المعاملات وفق مخطّطها قبل التنفيذ، وتُعيد `{ ok: true, ... }` أو `{ ok: false, error }` مع رسالة واضحة قابلة للتصحيح. أمّا الأدوات التي تُعيد صورًا (`sandbox_render_page` و`sandbox_render_diagram` بوضع PNG) فتُعيد غلاف MCP بصيغة `{ content: [{ type: 'text', text }, { type: 'image', data, mimeType }] }`. وتنتظر أدوات التعديل اكتمال إعادة الترقيم افتراضيًا (بينما يعود `wait: false` فورًا) وتُبلغ بأعداد الصفحات المحدّثة.
 
 ## حلقة العمل
 
-تنتظر كل أداة تُدخل تعديلًا على الكتاب حتى ينتهي المحرّك من إعادة التنضيد قبل أن تُعيد ردّها، وتُرفق في الرد عدد الصفحات الجديد لكل فصل. هذا يضمن أن تكون أي معاينة لاحقة مبنيةً دائمًا على أحدث نسخة منضّدة، مما يتيح للوكيل العمل وفق دورة المصمّم الطبيعية:
+1. **الاستطلاع:** تعيد `sandbox_get_state` الكتاب النشط، والفصول ونطاقات الصفحات، ووضع العرض، و`configScope`، و`conditions` الفعّالة، وعدد `warnings`، وسجل `history`، وأي `question` أو `notice` معلّق.
+2. **الفحص:** `sandbox_render_page` (صور أو صفحات متقابلة أو قصاصات أو `printProof` أو طبقات `finishes`)، أو `sandbox_inspect` (`pages` و`point` و`comic` و`formula`)، أو `sandbox_render_diagram` (PNG/SVG مع القياسات)، أو `sandbox_get_warnings` (`chapter` أو `book` أو الطبعات متعددة اللغات `editions`).
+3. **التحرير:** `sandbox_set_config`، و`sandbox_edit_text`، و`sandbox_save_resource`، و`sandbox_edit_layout`، و`sandbox_edit_cover`، و`sandbox_edit_glossary`، و`sandbox_edit_comic`، و`sandbox_manage_design`.
+4. **التحقّق والتسليم:** أعد تشغيل `sandbox_get_warnings`، وتراجع عبر `sandbox_undo` عند الحاجة، ثم صدّر عبر `sandbox_export`.
 
-1. **استكشاف الحالة**: تمنح أداة `sandbox_get_state` نظرةً شاملةً على الكتاب المفتوح، وقائمة فصوله وعدد صفحات كل منها، والفصل والصفحة الظاهرين على الشاشة، واللوحة المفتوحة حاليًا.
-2. **المعاينة والفحص**: تصوّر `sandbox_render_page` الصفحة، وتكشف `sandbox_inspect_pages` بنيتها التفصيلية كبيانات، وتسرد `sandbox_get_warnings` كل ما رصدته الفحوص الطباعية.
-3. **التعديل**: عبر `sandbox_set_config` أو `sandbox_edit_text` أو `sandbox_save_resource` وغيرها.
-4. **إعادة المعاينة**: التحقّق من الأثر البصري والطباعي، ثم اعتماد التعديل أو التراجع عنه.
+في جميع الأدوات التي تقبل `chapter`، يمكنك تمرير فهرس يبدأ من 1 أو معرّف الفصل أو عنوانه (وإغفاله يستهدف الفصل النشط).
 
-ميزة مهمّة هنا: يجري تنضيد الصفحة ورسمها للأداة بمعزل عمّا يظهر على شاشتك حاليًا؛ فيستطيع الوكيل فحص الفصل السابع مثلًا بينما تتصفّح أنت الفصل الثاني.
+## مسارات العمل الأساسية
 
-## ما تستطيع طلبه وطريقة تنفيذه
-
-### معرفة ما هو مفتوح
-
-قبل أي تعديل، يحتاج الوكيل إلى استطلاع الكتاب المفتوح وحالة الواجهة الحالية:
+### فحص الصفحات والنقاط والمخطّطات والقصص المصوّرة والمعادلات
 
 ```jsonc
-// sandbox_get_state
-{}
+// Render a facing spread with print soft-proof or special-ink finish map
+// sandbox_render_page
+{ "chapter": 1, "position": 1, "count": 2, "width": 1200, "printPreview": true, "finishes": "sheen" }
+
+// Structured page blocks, line fills, hit-test (0–1 x/y), comic geometry, or formula MathML/speech/braille
+// sandbox_inspect
+{ "target": "pages", "chapter": 1, "position": 1 }
+{ "target": "point", "chapter": 1, "position": 1, "x": 0.71, "y": 0.42 }
+{ "target": "comic", "chapter": 1, "comic": 1 }
+{ "target": "formula", "tex": "\\frac{a}{b}", "display": false }
+
+// Standalone diagram metrics + PNG (or raw SVG with output: "svg")
+// sandbox_render_diagram
+{ "id": "fig:flow", "width": "column", "output": "png" }
 ```
 
-```json
-{
-  "ok": true,
-  "ready": true,
-  "book": { "kind": "sample", "id": "postext-guide", "name": "Postext guide" },
-  "pages": 3,
-  "chapters": [
-    { "chapter": 1, "id": "a", "title": "Opening", "onScreen": true, "words": 1007, "pages": 2 },
-    { "chapter": 2, "id": "b", "title": "Second", "words": 101, "pages": 1 }
-  ],
-  "view": { "viewer": "canvas", "panel": "none", "scope": "chapter", "chapter": 1 },
-  "resources": 0,
-  "warnings": 0
-}
-```
+### التصميم والإعدادات
 
-عندما يكون `ready: false`، يوضح الحقل `waitingFor` سبب الانتظار (مثل استمرار تحميل الكتاب). أما الحقلا `question` و`notice` فيظهران حين يكون Sandbox بانتظار قرار منك؛ راجع [الأسئلة والإشعارات](#الأسئلة-والإشعارات).
+تقرأ `sandbox_get_config` وفق المسار النقطي (`action: "get"` مع إرجاع `set` و`effective` معًا)، وتبحث في الإعدادات (`action: "find"`)، وتسرد أنماط الفصول (`action: "chapter_styles"`)، وتعاين الإعدادات الافتراضية للغات CJK والعربية (`action: "language_defaults"`). كما تُحلّ عناصر المصفوفات بثبات عبر `[id=...]` أو `[level=...]` أو `[name=...]`.
 
-في جميع الأدوات التي تقبل المعامل `chapter`، يمكنك تمرير رقم الفصل في الكتاب (بدءًا من 1)، أو عنوانه، أو معرّفه؛ وإذا تركته فارغًا استُخدم الفصل المعروض حاليًا على الشاشة.
-
-### النظر إلى صفحة
-
-**معاينة مصوّرة**: لأسئلة مثل «أرني صفحة افتتاح الفصل 3» أو «كيف تبدو الصفحتان المتقابلتان 24 و25؟»:
-
-```jsonc
-// sandbox_render_page: صفحتان متقابلتان، بعرض 1200 px لكل صفحة
-{ "chapter": 3, "page": 24, "count": 2, "width": 1200 }
-```
-
-يشير `page` إلى الرقم المطبوع على الصفحة، بينما يحدّد `position` ترتيبها داخل الفصل (بدءًا من 1) وهو مفيد للصفحات غير المرقّمة. وإذا لم يُحدَّد أيّ منهما، تُرسم الصفحة الظاهرة حاليًا على الشاشة. وللتدقيق في الحروف والمسافات عن قرب، يقتطع المعامل `crop` جزءًا من الصفحة باستخدام نسب من عرضها وارتفاعها بدءًا من الزاوية العليا اليسرى:
-
-```jsonc
-// sandbox_render_page: الربع السفلي الأيمن مكبَّرًا
-{ "chapter": 3, "page": 24, "crop": { "x": 0.5, "y": 0.5, "width": 0.5, "height": 0.5 }, "width": 1600 }
-```
-
-يُفعّل `printPreview: true` البروفة الشاشية (soft proof) وفق ملف تعريف الطباعة مع إظهار خطوط القصّ، وهامش النزف، والمنطقة الآمنة؛ بينما يستبعد `trimmed: true` الهامش الخارجي الذي يحمل علامات القصّ.
-
-**فحص بنية الصفحة كبيانات**: لأسئلة مثل «أيّ الأسطر في هذه الصفحة متخلخلة؟» أو «هل امتلأ العمود الثاني؟»:
-
-```jsonc
-// sandbox_inspect_pages: دون تحديد صفحة، يُعيد سطرًا موجزًا لكل صفحة في الفصل
-{ "chapter": 1 }
-```
-
-```json
-{
-  "chapter": 1, "title": "Opening", "chapterPages": 2, "converged": true,
-  "pages": [
-    { "position": 1, "label": "1", "role": "opener", "blank": false, "lines": 45, "figures": 0, "starts": "Opening" },
-    { "position": 2, "label": "2", "role": "body", "blank": false, "lines": 37, "figures": 0, "starts": "decades. Print typography spent five centuries…" }
-  ]
-}
-```
-
-عند تحديد `page` أو `position`، يسرد الرد كل كتلة على الصفحة: نوعها، وعمودها، ونصها، وعدد أسطرها، والأسطر المنتهية بواصلة (شرطة)، والأسطر المضبوطة المتخلخلة مع عرض مسافاتها، ومستطيلها الهندسي على الصفحة، إضافةً إلى نسبة امتلاء كل عمود (`fill: 0.99`).
-
-**استكشاف ما يقع عند نقطة محددة**: حين يلمح الوكيل تفصيلًا في صورة الصفحة ويريد فحصه، يستعلم عنه بالنسبة نفسها المستخدمة في `crop`:
-
-```jsonc
-// sandbox_inspect_point
-{ "chapter": 3, "page": 24, "x": 0.71, "y": 0.42 }
-```
-
-يكشف الرد الكتلة الواقعة تحت النقطة، ورقم السطر والعمود في مصدر Markdown (والكلمة نفسها)، والرابط والصفحة التي يُحيل إليها، أو خلية الجدول أو التعليق التوضيحي للمورد. وبإضافة `select: true`، يحاكي الوكيل نقرة المستخدم: تُفتح لوحة النص ويقف المؤشر في ذلك الموضع (ويحدّد `word: true` الكلمة كاملةً، كما يحدّد `to` النطاق الممتد حتى نقطة ثانية).
-
-يتضمّن الرد أيضًا مصفوفة `elements` التي تسرد العناصر المتداخلة عند تلك النقطة من الداخل إلى الخارج — بالترتيب نفسه الذي تتنقّل به نقراتك المتتالية أو مفتاح `Esc` على الصفحة (الحرف، ثم فقرته، فالصندوق المحيط بها، فإطار الصفحة المركّبة، فمجموعته، فالصفحة وقالبها؛ أو عنصر التصميم والخانة التي يقع فيها).
-
-يحمل كل عنصر معرّفه الثابت، ومصدره (نطاق في Markdown، أو مسار إعدادات، أو سمة، أو مورد)، واسمه الظاهر في مسار التنقّل (`path`). ومع `select: true`، يختار المعامل `level` (`block` أو `frame` أو `template` أو `design`…) المستوى المطلوب تمامًا كما يفعل المستخدم: في وضع المحتوى يحدّد نص Markdown الموافق، وفي وضع التصميم يفتح إطاره أو نمطه أو قالبه. ويعرض `sandbox_get_state` العنصر المحدَّد حاليًا في الحقل `pageSelection`.
-
-### تغيير التصميم
-
-يمكن تعديل أي إعداد في مرجع [الإعدادات](/ar/docs/configuration) عبر مساره المباشر. ولأن الوكيل لا يحفظ أسماء المسارات كلها غيبًا، يبدأ عادةً بالبحث عنها:
-
-```jsonc
-// sandbox_find_setting
-{ "query": "orphans" }
-```
-
-```json
-{
-  "ok": true,
-  "paths": [
-    { "path": "bodyText.avoidOrphans", "effective": true },
-    { "path": "bodyText.avoidOrphansInLists", "effective": true }
-  ],
-  "sections": [{ "section": "Body text", "group": "Typography", "settingsGroup": "text", "settingsSection": "bodyText", "configKeys": ["bodyText"] }]
-}
-```
-
-يقرأ `sandbox_get_config` قيمة إعداد واحد أو قسم كامل: يعرض `set` ما خُزِّن صراحةً في الكتاب، بينما يعرض `effective` القيمة الفعلية بعد استكمال القيم الافتراضية، كما يكشف جميع الإعدادات داخل القسم المطلوب:
-
-```jsonc
-// sandbox_get_config
-{ "path": "headings.levels[level=2]" }
-```
-
-داخل القوائم، يحدّد المسار العنصر المطلوب عبر الحقل المميّز له، مثل `headings.levels[level=2].fontSize`، و`header.elements[id=titleOdd].italic`، و`calloutStyles[id=note].title`. وبعد معرفة المسار، يطبّق `sandbox_set_config` ما تشاء من التعديلات في استدعاء واحد:
+وتطبّق `sandbox_set_config` تعديلات ذرّية عبر `changes` (القيمة `null` تعيد الإعداد إلى الافتراضي)، أو دمجًا عميقًا عبر `patch`، أو استبدال الإعداد كاملًا عبر `replace`، أو تدير طبقات التخصيص متعددة اللغات وأنماط الفصول عبر `layerOp` (`useGeneral` و`promote` و`useGeneralIn`). تقبل الأطوال `"10.5pt"` أو أرقامًا أو `{ value, unit }`، وتقبل الألوان `#rgb`/`#rgba`/`#rrggbb`/`#rrggbbaa` أو `{ paletteId, tint }` أو تدرّجات `PaintFill` (`{ kind: "linear"|"radial", stops }`).
 
 ```jsonc
 // sandbox_set_config
 {
   "changes": [
     { "path": "bodyText.fontSize", "value": "10.5pt" },
-    { "path": "page.margins.top", "value": { "value": 2.5, "unit": "cm" } },
-    { "path": "headings.levels[level=2].color", "value": "#1f3a5f" },
-    { "path": "bodyText.avoidOrphans", "value": true }
+    { "path": "calloutStyles[id=note].background", "value": { "kind": "linear", "angle": 180, "stops": [{ "offset": 0, "color": "#f8fafc" }, { "offset": 1, "color": "#e2e8f0" }] } }
   ]
 }
 ```
 
-يمكن كتابة الأطوال بصيغة نصية `"2.5cm"` أو كائن `{ "value": 2.5, "unit": "cm" }` أو رقم بوحدة الإعداد نفسها، أما الألوان فتُكتب بصيغة مثل `"#1f3a5f"`. وتؤدّي القيمة `null` إلى حذف التخصيص والعودة إلى قيمة التصميم الافتراضية. ويُعيد الرد كل ما يلزم لتقييم أثر التعديل أو التراجع عنه:
+استخدم `sandbox_manage_design` لمعرض التصاميم (`save` و`try` و`end_trial` و`apply` و`import` و`export`)، وأنماط الفصول (`create/rename/remove/set_chapter_style`)، وإعادة التسمية أو الحذف الآمن مع تحديث المراجع (`rename_item` و`remove_item`—وتشمل أنماط الصناديق والتسميات والجداول والنوتات والشخصيات والتمارين، وسمات المخطّطات، وأشكال القطع القالبي، وتنويعات الخطوط، والقوالب، والإطارات، والقصص المصوّرة)، والافتراضيات للغات CJK والعربية (`language_defaults`)، وملفات ICC اللونية (`print_profile`)، و`save_layout_as_template`.
 
-```json
-{
-  "ok": true,
-  "changed": [
-    {
-      "path": "bodyText.fontSize",
-      "from": null,
-      "to": { "value": 10.5, "unit": "pt" },
-      "effective": { "from": { "value": 10, "unit": "pt" }, "to": { "value": 10.5, "unit": "pt" } }
-    }
-  ],
-  "followed": [
-    { "path": "captionStyle.fontSize.value", "from": 10, "to": 10.5 },
-    { "path": "tableStyle.bodyFontSize.value", "from": 10, "to": 10.5 }
-  ],
-  "pagesBefore": 212,
-  "pagesAfter": 219,
-  "chapters": [{ "chapter": 1, "title": "Opening", "pages": 19, "pagesBefore": 18 }]
-}
-```
+### النصوص والفصول والمقالات والترحيلات
 
-يحفظ الحقل `from` القيمة المخزّنة قبل التغيير (هنا `null` لأن الكتاب لم يخصّصها سابقًا)، بحيث يكفي تمريرها مجددًا لإلغاء التعديل بدقة. ويسرد `followed` الإعدادات التابعة التي تأثّرت وتغيّرت تبعًا لهذا الإعداد، بينما يظهر `note` إذا اضطر المحرّك لاعتماد قيمة مختلفة عن المطلوبة (بسبب حدّ أدنى أو أعلى، أو تبعية لإعداد آخر). أما القيم ذات الصيغة غير الصحيحة أو الإعدادات التي يتعذّر على المحرّك تفسيرها فتُرفض تمامًا دون أي تعديل.
+- `sandbox_read_text`: قراءة الأسطر المرقّمة (`action: "read"`)، أو البحث مع مواضع الصفحات المصفوفة اختياريًا (`action: "search"`)، أو قراءة/التحقّق من ترويسة YAML المهيكلة `article:` (`action: "article"`).
+- `sandbox_edit_text`: بحث واستبدال ذرّي (`action: "edit"`)، وكتابة فصل كامل من نص أو ملف `.md` (`action: "write"`)، واستبدال بالتعابير النمطية أو على مستوى الكتاب مع `dryRun` (`action: "replace"`)، وتحديد المحرّر أو نقطة في الصفحة (`action: "select"`)، وتحديثات `article:` المهيكلة (`action: "set_article"`)، وتحويل GFM إلى Postext (`action: "normalize_gfm"`)، وترحيل النصوص القديمة من الإعدادات إلى Markdown (`action: "move_text_to_markdown"`).
+- `sandbox_manage_chapters`: عمليات `add` و`rename` و`move` و`split` و`split_at_headings` و`merge_with_previous` و`switch`.
 
-يُسجَّل كل استدعاء كخطوة مستقلة في سجل التراجع داخل Sandbox، بحيث يتراجع عنه `sandbox_undo` تمامًا كما يتراجع اختصار `Cmd/Ctrl+Z` عن أي تعديل في لوحة التصميم.
+### الموارد والخطوط والمعجم والصفحات المركّبة والأغلفة والقصص المصوّرة
 
-للتعديلات الواسعة، يدمج المعامل `patch` كائن إعدادات داخل إعدادات الكتاب (تُدمج الكائنات، وتحذف `null` الحقول، وتُستبدل المصفوفات بالكامل)، في حين يستبدل `replace` إعدادات الكتاب بالكامل كما في ملف `postext-config.json` مُصدَّر. وتعيد `sandbox_reset_to_original` مع `part: "config"` التصميم الأصلي الذي بدأ منه الكتاب.
+- `sandbox_list_assets`: فحص `resources` (مع `id` للتفاصيل)، و`fonts` (بما فيها `fallback` و`redistributable` و`fontVariations`)، و`frame_styles` (الاستخدام واقتراحات الدمج)، و`modules`، و`glossary`، أو `cover` (الأبعاد والمواضع والفحوص وبطاقة بيانات البيع بالتجزئة).
+- `sandbox_save_resource`: إنشاء أو تحديث أو إعادة تسمية (`newId`) موارد `image` أو `svg` أو `table` أو `video` أو `score` أو `diagram`، بما في ذلك `caption` و`listCaption` و`altText` و`printColor` و`contour` و`placement` و`marks` (`crop` و`safeArea` و`anchors` و`avoid` و`faces` و`svgSymbols`).
+- `sandbox_save_font`: عمليات `add` و`update_face` و`rename_family` و`set_metadata` (`fallback` و`redistributable`).
+- `sandbox_edit_glossary`: عمليات قابلة للتراجع `save` و`delete` و`insert` (صيغ `:gls`) و`import` (CSV/LaTeX).
+- `sandbox_edit_layout`: `merge_styles`، وعمليات الوحدات (`create/rename/insert/extract_module`)، و`frames_to_grid`، و`edit_labels` (`leader` و`icon` و`pointer`)، و`apply_proposal` (الإصلاح التلقائي لـ `frameOverflow` و`frameCovered` و`frameOutsideArea`).
+- `sandbox_edit_cover`: `write_text` (الغلاف الأمامي والخلفي والكعب واللّسَانَين وبطانة الغلاف وصناديق النص)، و`sheet_design`، و`set_collection`، و`text_box`، و`import_profiles` / `export_profiles` (`.postext-production.json`).
+- `sandbox_edit_comic`: `move_splitter` و`split_panel` و`merge_panel` و`move_balloon` و`unpin_balloon` و`rotate` و`move_tail` و`reset_tail`.
 
-**الكتب متعدّدة اللغات ونطاق الإعدادات (`scope`)**: يجمع الكتاب متعدّد اللغات بين إعدادات عامة تشترك فيها جميع الطبعات، وإعدادات خاصة تحتفظ بها كل طبعة على حدة (انظر [الإعدادات العامة والإعدادات الخاصة بكل لغة](/ar/docs/configuration-bundles#الإعدادات-العامة-والإعدادات-الخاصة-بكل-لغة)). تقبل أداتا `sandbox_get_config` و`sandbox_set_config` المعامل `scope`: القيمة `"all"` تقرأ أو تكتب في الإعدادات العامة، والقيمة `"edition"` تستهدف الطبعة المعروضة حاليًا، وعند إغفاله يُعتمد النطاق النشط في لوحة التصميم. في هذا النوع من الكتب يُعيد `sandbox_get_config` أيضًا الحقلين `scope` و`ownFields` (المسارات التي خصّصتها الطبعة المعروضة بنفسها):
+### الكتب والاستيراد والتصدير ومنطقة العرض
 
-```jsonc
-// sandbox_set_config
-{ "scope": "all", "changes": [{ "path": "bodyText.fontSize", "value": "10.5pt" }] }
-```
+- `sandbox_list_books`: سرد `books` أو `designs` أو `word_templates`، أو معاينة تجريبية للاستيراد دون أي تعديل (`kind: "preview_import"`، مع `importFormat: "postext"|"chapters"|"word"|"idml"`).
+- `sandbox_manage_books`: `open` و`new_blank` (مع `design` اختياري من المعرض) و`copy_current` و`duplicate` و`rename` و`add_language` و`set_cover` و`remove_cover` و`hide_sample` و`show_sample` و`save_word_template` و`dismiss_notice` و`keep_copy`.
+- `sandbox_import`: استيراد غير هدمي وقابل للتراجع بصيغة `postext` (يعيد `importWarnings`)، و`idml` (ملف أو حزمة zip، مع `hidden` و`pasteboard` و`nonPrinting` و`conditions` و`changes` و`masters`)، و`word_edits` (تصحيحات `.docx` ذهابًا وإيابًا).
+- `sandbox_export`: `pdf` و`epub` و`html` (`htmlVersions: true` لمبدّل النسخ المتعددة) و`scorm` و`jats` (`xml`/`pmc`/`meca`/`crossref`) و`bits` و`brf` و`pef` و`postext` و`docx` (`formatted`/`semantic`/`facsimile` مع `embedFonts`) و`idml` (`lines` و`spreads` و`images` و`fonts` و`text`) و`cover` (`pdf`/`jpeg`/`png`/`webp`/`proof` لجميع المناطق بما فيها `pastedown`/`flyleaf`/`sheet`) و`ci` (سير عمل GitHub/GitLab/Bitbucket/Azure أو حزمة zip ابتدائية) و`markdown` و`config`. مرّر `deliver: "data"` للحصول على المخرجات بترميز base64.
+- `sandbox_set_view` و`sandbox_run_viewer`: التحكّم بالعارضات (`canvas` و`pdf` و`folio` و`html` و`epub` و`scorm` و`jats`) واللوحات والخطوط الإرشادية و`finishes` و`dieLines` و`fitMarks` و`configScope` و`editingChapterStyle` و`reflowShown` والتنقّل عبر `goTo`، وأوامر شريط الأدوات (`regenerate` و`print` و`check` و`download` و`play_video` و`stop_video`).
 
-```json
-{ "ok": true, "scope": "all", "keptBy": ["ar"], "changed": [ … ] }
-```
+## مستويات الأمان الثلاثة والموافقة
 
-تسري التعديلات العامة على كل طبعة لا تخصّص ذلك الحقل، بينما يسرد `keptBy` اللغات التي احتفظت بقيمتها الخاصة. لتحديث تلك الطبعات أيضًا، افتح كلًا منها عبر `sandbox_open_book` مع `language` واكتب المسار مع `scope: "edition"`؛ وبمجرّد تطابق القيمة مع القيمة العامة يزول التخصيص الفردي تلقائيًا. أما في الكتاب أحادي اللغة فيُرفض `scope: "all"` لأن جميع إعداداته خاصة به.
+تنتمي كل أداة من أدوات Sandbox إلى مستوى تصنيف أمان واحد صافٍ:
 
-لا تقبل بقية أدوات تعديل التصميم المعامل `scope`، بل تكتب مباشرةً في النطاق النشط بلوحة التصميم، وهي: `sandbox_edit_labels` مع `action: "pointer"`، و`sandbox_set_view` مع `guides`، و`sandbox_rename_design_item`، و`sandbox_remove_design_item`، و`sandbox_chapter_styles`، و`sandbox_frames_to_grid`، و`sandbox_extract_module`، و`sandbox_create_module`، و`sandbox_insert_module`، و`sandbox_rename_module`، و`sandbox_merge_styles`، و`sandbox_language_defaults`، و`sandbox_print_profile`، و`sandbox_save_layout_as_template`، و`sandbox_apply_proposal`. فإذا كانت اللوحة مضبوطةً على «كل اللغات»، ينتقل التعديل إلى الإعدادات العامة وتأخذه الطبعة المعروضة حتى لو كانت تملك قيمةً خاصةً من قبل (مع بقاء لغة الطبعة نفسها مستقلة). وفي الكتب متعدّدة اللغات تتضمّن ردود هذه الأدوات الحقل `scope`.
+- **للقراءة فقط (`readOnlyHint: true`، 9 أدوات):** `sandbox_get_state`، و`sandbox_render_page`، و`sandbox_render_diagram`، و`sandbox_inspect`، و`sandbox_read_text`، و`sandbox_get_config`، و`sandbox_get_warnings`، و`sandbox_list_assets`، و`sandbox_list_books`.
+- **تعديل قابل للتراجع / آمن (16 أداة):** `sandbox_edit_text`، و`sandbox_manage_chapters`، و`sandbox_set_config`، و`sandbox_manage_design`، و`sandbox_edit_layout`، و`sandbox_undo`، و`sandbox_set_view`، و`sandbox_run_viewer`، و`sandbox_save_resource`، و`sandbox_save_font`، و`sandbox_edit_glossary`، و`sandbox_edit_cover`، و`sandbox_edit_comic`، و`sandbox_manage_books`، و`sandbox_export`، و`sandbox_import`.
+- **ذو أثر حاسم / غير قابل للتراجع (`consequentialHint: true`، أداتان):** `sandbox_delete` (تحذف نهائيًا `chapter` أو `resource` أو `book` أو `design` أو `font` أو `word_template`) و`sandbox_replace_book` (`reset_to_original` و`import_word` و`import_chapters` و`replace_copy`). قد تطلب المتصفّحات تأكيد المستخدم قبل تشغيلها؛ احرص دائمًا على معاينة الاستيراد أولًا عبر `sandbox_list_books(kind: "preview_import")` وتصدير نسخة احتياطية `.postext` عند الشك.
 
-**أنماط الفصول**: للكتب التي تختلف فصولها في الإخراج الطباعي [أنماط فصول](/ar/docs/configuration-styles#أنماط-الفصول). تسرد `sandbox_chapter_styles` الأنماط المعرَّفة مع الفروقات التي يضيفها كل نمط والفصول المطبَّق عليها، وتوضح مصدر نمط كل فصل: من مقدّمته (`chapter`)، أو من سطر `:::part` الذي يستهله (`part`)، أو من الجزء الذي يندرج تحته (`partBefore`). كما تتيح الأداة إنشاء الأنماط وإعادة تسميتها وحذفها.
+كما تحمل الأدوات التي تُعيد أو تستقبل نصًا كتبه المستخدم أو واردًا من مصدر خارجي العلامة `untrustedContentHint: true`.
 
-تقبل `sandbox_get_config` و`sandbox_set_config` المعامل `chapterStyle` لقراءة إعدادات نمط معيّن أو تعديلها تمامًا كما تفعل لوحة التصميم عند اختياره؛ أما المسارات المشتركة على مستوى الكتاب كله (مثل `page.width` و`locale` والخطوط وإعدادات الطباعة) فتُكتب على الكتاب نفسه ويُنبِّه إلى ذلك حقل `notes`. وتُسنِد `sandbox_set_chapter_style` نمطًا لفصل بإضافة سطر `chapterStyle:` إليه (أو تحذفه عند تمرير `style: null`). ولضبط نمط موحّد لكل فصول جزء كامل، أضف `style="…"` في سطر `:::part` عبر `sandbox_edit_text`.
+## أدوات الموقع (متاحة في كل صفحة)
 
-**الخطوط ومكتبة أنماط الإطارات**: تُدار الخطوط بالطريقة نفسها عبر الإعدادات؛ تبحث `sandbox_list_fonts` (مثلًا مع `search: "Garamond"`) في فهرس الخطوط المفتوحة، وبمجرّد كتابة اسم العائلة في إعداد `fontFamily` يُحمَّل الخط تلقائيًا.
+متاحة على جميع مسارات `postext.dev`، بما في ذلك `/sandbox`:
 
-أما أنماط الإطارات فتملك مكتبةً مستقلة: تسرد `sandbox_frame_styles` كل نمط ومواضع استخدامه في الكتاب (إطارات القوالب، والصفحات المركّبة، وكتل `:::callout` في الفصول) مع اقتراحات لدمج الأنماط شبه المتطابقة، تمامًا كما في «التصميم › الإطارات › مكتبة أنماط الإطارات». وتنفّذ `sandbox_merge_styles` الدمج عبر تمرير `groups` (`{ keep, merge }`) أو `all: true`، فتعيد كتابة كل إطار وكتلة كانت تشير إلى نمط مدموج. ومع `lookOnly: true` تُقارَن أيضًا الأنماط التي تختلف مواضع صناديقها فقط؛ فيُبقَى كل نمط من هذا النوع لموضعه وحده مبنيًا على النمط المُبقى عبر الوراثة (`extends`) حتى لا تتحرك إطاراته، ويُذكر في `keptForTheirPlace` (أما `keepPlaces: false` فيدمجه كليًا فتنتقل إطاراته). ويوضّح الرد عدد خطوات التراجع في `undoSteps` (خطوة لكل فصل أُعيدت كتابته وخطوة للأنماط، يتراجع عنها `sandbox_undo` بدءًا بالأنماط).
-
-**إعادة التسمية والحذف وأدوات التصميم المتخصّصة**: تتجاوز إعادة تسمية عنصر تصميم أو حذفه مجرّد تعديل سطر واحد، لذا تتولّى أدوات متخصّصة تحديث كل الإحالات التابعة تلقائيًا كما تفعل لوحة التصميم:
-- تُغيّر `sandbox_rename_design_item` معرّف نمط أو مظهر أو قالب صفحة أو إطار أو مجموعة في قالب، أو نمط فقاعة أو شخصية أو لوحة في قصة مصوّرة، وتُحدّث معه كل ما يشير إليه: كتل `:::callout` و`::::page`، وأسماء الخانات في الصفحات، ومراسي الصور وأسطر `::label`، والجداول والمدوّنات الموسيقية، وقائمة الشخصيات.
-- تحذف `sandbox_remove_design_item` العنصر بأمان؛ فالأنماط الوارثة من نمط صندوق محذوف تحتفظ بمظهره، والإعدادات المرتبطة بلون محذوف من لوحة الألوان تحتفظ بقيمته اللونية دون ربطه باللوحة.
-- تعرض `sandbox_language_defaults` الإعدادات الطباعية المقترحة للصينية أو اليابانية أو العربية (المطابقة لقسم «التصميم › النص»)، وتطبّقها مع `apply: true`.
-- ترفع `sandbox_print_profile` ملف ICC الخاص بالطباعة أو تحذفه، وتحوّل `sandbox_save_layout_as_template` صفحةً مركّبةً منضّدةً إلى قالب صفحة جديد. كما يقرأ ضبط `layout.bitmapResolution` على `"file"` الدقة المخزّنة في كل ملف صورة موجود.
-
-### تحرير النص
-
-يُكتب نص كل فصل بلغة Markdown المعزَّزة بامتدادات Postext (انظر [صيغة المستند](/ar/docs/document-format)). يقرأ الوكيل النص بأرقام الأسطر، ويبحث عن عبارات معيّنة، ثم يستبدل مقاطع مطابقةً تمامًا:
-
-```jsonc
-// sandbox_read_text: قراءة الأسطر من 40 إلى 80 في الفصل 2
-{ "chapter": 2, "fromLine": 40, "toLine": 80 }
-```
-
-```jsonc
-// sandbox_search_text: البحث عن عبارة مع معرفة أرقام صفحاتها
-{ "query": "شبكة خطوط الأساس", "pages": true }
-```
-
-```jsonc
-// sandbox_edit_text
-{
-  "chapter": 2,
-  "edits": [
-    { "find": "الكلمات الأخيرة في الافتتاحية.", "replace": "كلمات الختام في الافتتاحية." },
-    { "find": "مسئول", "replace": "مسؤول", "all": true }
-  ]
-}
-```
-
-يشترط في كل نص داخل `find` أن يطابق المصدر حرفيًا وأن يرد مرةً واحدة فقط (ما لم يُفعَّل `all`). وتُطبَّق التعديلات كوحدة متكاملة: إما أن تنجح جميعها معًا، وإما أن تُرفض العملية كلها إذا تعذّر العثور على مقطع، مع تنبيه للوكيل لإعادة قراءة الفصل. ويُسجَّل الاستدعاء الكامل كخطوة واحدة يمكن التراجع عنها عبر `sandbox_undo_text` (أو إعادتها مع `redo: true`). أما `sandbox_write_text` فتستبدل نص فصل كامل دفعةً واحدة من `markdown` أو من ملف `.md`.
-
-للاستبدال الشامل داخل فصل أو على مستوى الكتاب كله، تؤدّي `sandbox_replace_text` دور «استبدال الكل» في شريط البحث بلوحة النص، بالخيارات نفسها (`matchCase` و`wholeWord` و`ignoreAccents` و`regex`). ومع `dryRun` تعرض الأداة معاينةً لكل موضع قبل الاستبدال وبعده دون المساس بالنص. وفي وضع التعابير النمطية، تدعم سلسلة الاستبدال الرموز `$1` و`$<name>` و`$&` و`$$` و`\n` و`\t` و`\\`، وتكتب ما عداها كما هو. وعند التنفيذ الفعلي، تُحفظ الاستبدالات كلها في خطوة تراجع واحدة عبر `sandbox_undo`. كما تقبل `sandbox_search_text` الخيارات نفسها وتُعيد نتائج مطابقة لشريط البحث:
-
-```jsonc
-// sandbox_replace_text: تحويل النقاط العشرية إلى فواصل في الكتاب كله (معاينة أولًا)
-{ "query": "(\\d)\\.(\\d)", "replace": "$1,$2", "regex": true, "scope": "book", "dryRun": true }
-```
-
-وإذا أراد الوكيل لفت انتباهك إلى موضع معيّن في المخطوطة، تفتح `sandbox_select_text` لوحة النص مع تحديد ذلك المقطع (عبر `text` أو `line` أو `offset`)، تمامًا كما يحدث عند النقر على تنبيه في لوحة الفحوص.
-
-### تنظيم الفصول
-
-تتولّى `sandbox_manage_chapters` إدارة بنية الفصول بالكامل: الإضافة، وإعادة التسمية، وإعادة الترتيب، والتقسيم، والدمج، والعرض:
-
-```jsonc
-// إضافة فصل جديد في الموضع الثالث
-{ "action": "add", "title": "خاتمة", "markdown": "# خاتمة\n\nالنهاية.\n", "position": 3 }
-
-// تقسيم فصل عند بداية مقطع معيّن
-{ "action": "split", "chapter": "Opening", "before": "## الجزء الثاني" }
-
-// فصل النص إلى فصول مستقلة عند كل عنوان من المستوى الأول
-{ "action": "split_at_headings", "chapter": 1 }
-```
-
-أما حذف فصل بالكامل فيتم عبر `sandbox_remove_chapter`، وهو إجراء نهائي لا يمكن التراجع عنه.
-
-### إضافة الصور والجداول ومقاطع الفيديو والخطوط
-
-تتيح أداة `sandbox_save_resource` إضافة مورد جديد أو تحديث مورد قائم تمامًا كما تفعل لوحة الموارد. يمكن جلب الملف من رابط `url` (عنوان `https:` تستطيع الصفحة تحميله، أو عنوان `data:`) أو تمريره مباشرةً بصيغة `base64`:
-
-```jsonc
-// صورة مع تعليقها التوضيحي ونصها البديل
-{
-  "id": "harbour",
-  "image": { "url": "https://example.org/harbour.jpg" },
-  "caption": "الميناء عند الفجر",
-  "altText": "قوارب صيد راسية عند رصيف حجري، والضباب فوق الماء",
-  "placement": { "position": "top", "span": "page" }
-}
-```
-
-```jsonc
-// جدول من صفوف نصية، والصف الأول هو الترويسة
-{
-  "id": "prices",
-  "caption": "الأسعار في عام 1850",
-  "table": { "rows": [["الصنف", "السعر"], ["الخبز", "2 بنس"], ["الحبر", "6 بنسات"]], "columnWidths": [2, 1] }
-}
-```
-
-```jsonc
-// فيديو على يوتيوب: يُجلب غلافه وأبعاد إطاره وعنوانه
-{ "id": "interview", "video": { "url": "https://www.youtube.com/watch?v=…" }, "caption": "المؤلف أثناء عمله" }
-```
-
-يُعيد الرد السجلَّ المخزَّن والسطر اللازم لإدراج المورد في النص (`::resource{id="prices"}`)، ليدرجه الوكيل في موضعه عبر `sandbox_edit_text`. وعند استخدام `id` موجود مسبقًا، لا يعدّل الاستدعاء إلا الحقول الممرَّرة فقط (كالتعليق التوضيحي، أو خلايا الجدول، أو موضع التموضع، أو المنطقة الآمنة للصورة). ويُعيد `newId` تسمية المورد ويحدّث تلقائيًا كل إحالة إليه في الكتاب. كما تسرد `sandbox_list_resources` الموارد، وعند تمرير `id` تعيد تفاصيل مورد واحد كاملةً (بما في ذلك خلايا الجدول بتنسيقها أو مصدر SVG).
-
-ترسم الأداة `sandbox_render_diagram` مخططًا واحدًا مكتوبًا بالشيفرة، دون تنضيد الكتاب، وتعيد الحقول نفسها التي يعيدها [`postext diagram --json`](/ar/docs/command-line#diagram): مقياس المخطط داخل عموده، ومقاسه المطبوع بـ mm، وأرفع خط وأصغر كلمة فيه بـ pt، وصناديقه، والمشكلات التي سيُبلغ عنها فحص المستند بشأنه، إضافةً إلى صورة PNG للرسم. يُحدَّد المخطط عبر `id` (معرّف `#id` لكتلة شيفرة أو مورد مخطط)، ويمكن بدلًا من ذلك تمرير `source` و`format` لتجربة المخطط قبل كتابته في الفصل؛ أما `nudge` فيجرّب تلميحات التخطيط دون حفظها (منذ `postext` 1.136).
-
-```jsonc
-{ "id": "fig:lend", "width": "column" }
-```
-
-يُضبط قصّ الصورة في `marks.crop` باستخدام نسب `{ x, y, width, height }` من كامل الصورة تمامًا كالمنطقة الآمنة (بينما يُعيد `null` إظهار الصورة كاملةً). يعمل هذا القصّ مع الصور النقطية وSVG وملصقات الفيديو، وينبّه الرد إن خرجت منطقة آمنة عن حدود القصّ. أما `placement.pin` (`{ page, column?, slot }` مع `page` من 0 إلى 3) فيثبّت عنصرًا عائمًا يدويًا، ويعيده `null` إلى الوضع التلقائي؛ ويشرح وصف الأداة سبب عدم استحسان التثبيت اليدوي ويقترح بدائل مثل `position` و`citingPage` و`keepTogether` و`shrink` (انظر [صيغة المستند › وضع العناصر العائمة يدويا غير مستحسن](/ar/docs/document-format-resources#وضع-العناصر-العائمة-يدويا-غير-مستحسن)).
-
-تضم `marks` في الصور مراسيها (`anchors`) أيضًا، وهي النقاط التي ترتبط بها أسطر `::label` على الخرائط أو المخطّطات: لكل مرساة معرّف `id` وإحداثيان نسبيان `x` و`y` من كامل الصورة، إضافةً إلى خصائص التسمية الافتراضية (`style` و`align` و`verticalAlign` و`rotate` و`width` و`writingMode`). يُنبّه الرد إلى أي نمط تسمية غير معرَّف في التصميم، وتُسجَّل العلامات الجديدة في سجل التراجع (بحيث يُعيد `sandbox_undo` القيمة `kind: "resource"`). وفي رسومات SVG، يضيف `marks.svgSymbols` (`idPrefix` و`className`) منطقة تجنّب فوق كل عنصر يطابق المحدِّد، إلى جانب المناطق الممرَّرة أو المحفوظة مسبقًا (منذ `postext` 1.43):
-
-```jsonc
-// مرساتان لخريطة مع نمطي تسميتهما
-{ "id": "map", "marks": { "anchors": [
-  { "id": "albar", "x": 0.19, "y": 0.41, "style": "city", "verticalAlign": "bottom" },
-  { "id": "senne", "x": 0.22, "y": 0.54, "style": "river", "rotate": 68 }
-] } }
-```
-
-أما رفع الخطوط المخصّصة إلى الكتاب فيتم عبر `sandbox_save_font`:
-
-```json
-{ "action": "add", "family": "My Serif", "weight": 700, "style": "italic", "file": { "url": "https://example.org/MySerif-BoldItalic.woff2" } }
-```
-
-### فحص الكتاب
-
-للتأكّد من خلوّ الكتاب من الأخطاء الطباعية وأخطاء ما قبل الطباعة، استدعِ `sandbox_get_warnings`:
-
-```jsonc
-// sandbox_get_warnings: فحص كل الفصول
-{ "scope": "book" }
-```
-
-يُطابق الرد ما تعرضه لوحة الفحوص، سواء لفصل واحد أو للكتاب كله وبغضّ النظر عمّا يُعرض على الشاشة: الخطوط والصور المفقودة، والترميز الذي تعذّر تحليله، وعناصر التصميم الخارجة عن الحدود، وضعف تباين النص مع خلفيته، والأسطر المتخلخلة، والأسطر الأرامل، والإطارات التي فاض نصها، وفحوص ما قبل الطباعة (preflight). يحمل كل تحذير فئته، وفصله، وسطره وإزاحاته، ورقم صفحته، والإعداد أو المورد المعني:
-
-```json
-{
-  "ok": true,
-  "scope": "book",
-  "total": 3,
-  "byCategory": { "typesetting": 2, "design": 1 },
-  "warnings": [
-    {
-      "kind": "headerFooterMetadataMissing",
-      "category": "design",
-      "title": "Placeholder metadata missing",
-      "detail": "header · {title} — The metadata referenced by this placeholder is not set — it will render empty."
-    }
-  ]
-}
-```
-
-بناءً على بيانات التحذير، يستطيع الوكيل الانتقال مباشرةً إلى موضعه (عبر `sandbox_select_text` مع `offset` و`toOffset`، أو `sandbox_go_to_page`)، ومعاينة الصفحة، ثم إصلاح النص أو الإعداد. يضيّق المعامل `category` نطاق الفحص؛ وفي الكتب الطويلة قد يستغرق `scope: "book"` بعض الوقت لأنه ينضّد جميع الفصول.
-
-وفي الكتب متعدّدة الطبعات (حزم الكتب النموذجية أو المشاريع المستوردة من حزمة)، يمكن فحص الصفحات المركّبة عبر كل اللغات أيضًا: ينضّد `sandbox_get_composed_checks` كل طبعة ويسرد النتائج حسب اللغة والفصل والصفحة والإطار تمامًا كما في قسم *الصفحات المركّبة* بلوحة الفحوص، ويمكن قصره على لغة واحدة عبر `language` (منذ `postext` 1.40). أما `sandbox_get_warnings` فيفحص فصلًا واحدًا ضمن اللغة المعروضة.
-
-### العرض على الشاشة
-
-كل تعديل يجريه الوكيل يظهر أمامك مباشرةً؛ وعندما يحتاج إلى توجيه نظرك إلى موضع معيّن، يتحكّم بالعرض عبر أدوات المعاينة:
-
-```jsonc
-// sandbox_set_view: تبويب Canvas بصفحات متقابلة مع إظهار الأسطر المتخلخلة وشبكة خطوط الأساس
-{ "viewer": "canvas", "pages": "spread", "fit": "height", "guides": { "looseLines": true, "baselineGrid": true } }
-```
-
-```jsonc
-// sandbox_go_to_page: الانتقال إلى موضع شكل محدّد
-{ "anchor": "harbour" }
-```
-
-تتيح `sandbox_set_view` أيضًا تبديل العارض (`canvas` أو `pdf` أو `folio` أو `html` أو `epub` أو `scorm`)، والتبديل بين وضع المحتوى والتصميم (`mode`)، والتحكّم باللوحة الجانبية، ونطاق العرض (فصل أو كتاب كامل)، ومستوى التكبير، وحجم خط القارئ، ومعاينة الطباعة. وفي عارض Canvas، تتحكّم بإظهار خطوط القص (`dieLines`) وأسلوب عرض الأحبار الخاصة (`finishes`: `flat` أو `sheen` أو `map`)، والمجموعة أو القسم المفتوح في لوحة التصميم (`settingsSection`). أما في تبويب SCORM، فتضبط تخطيط المحتوى (`scormLayout`)، والإصدار (`scormVersion`)، والفصول والأقسام المشمولة في الحزمة (`scormPick` باستخدام المعرّفات من `contents`).
-
-تتنقّل `sandbox_go_to_page` بين الصفحات عبر `step` أو `page` أو `position` أو مقطع `text` أو `anchor` أو مدخل `contents` في EPUB. بينما تحاكي `sandbox_run_viewer` أزرار شريط الأدوات: يعيد `regenerate` توليد ملف PDF أو EPUB أو حزمة SCORM وينتظر اكتمالها، ويفتح `print` نافذة الطباعة لتؤكّدها بنفسك، ويُعيد `check` فحص ملف PDF المعروض كما يفعل زر **فحص للطباعة** مع إرجاع الحكم والتفاصيل، ويُنزّل `download` أحدث نسخة من PDF أو EPUB أو SCORM، كما يشغّل `play_video` فيديو داخل الصفحة ويوقفه `stop_video`.
-
-### صفحات القصص المصورة
-
-تقرأ `sandbox_inspect_comic` إطارات صفحة القصة المصوّرة وخطوط تقسيمها وفقاعات الحوار بمواضعها، وتطبّق `sandbox_edit_comic` التعديلات نفسها التي يجريها المستخدم بالفأرة ثم تحفظها مباشرةً في المصدر:
-
-```jsonc
-// نقل مركز فقاعة حوار إلى موضع محدّد بالنسبة المئوية داخل صورة إطارها
-{ "comic": 1, "action": "move_balloon", "balloon": 2, "at": { "x": 30, "y": 18 } }
-
-// تحريك خط التقسيم الأول إلى 45 % من خليته
-{ "comic": 1, "action": "move_splitter", "splitter": 1, "start": 45 }
-```
-
-يُنبّه الرد تلقائيًا إذا تداخلت فقاعة مع وجه شخصية أو تجاوزت حدود إطارها. راجع [القصص المصورة](/ar/docs/comics) لمعرفة الصيغة الكاملة.
-
-### الكتب والملفات وWord
-
-تغطي هذه المجموعة إدارة المشاريع، والتصدير، والاستيراد من Word وInDesign، ومعرض التصاميم:
-
-- **فتح الكتب وإدارة المشاريع**: تسرد `sandbox_list_books` الكتب النموذجية ومشاريعك المحفوظة، وتفتح `sandbox_open_book` أيّ كتاب منها (`{ "kind": "sample", "id": "postext-guide", "language": "ar" }`). وتنسخ `sandbox_save_book` مع `action: "copy_current"` الكتاب الحالي إلى مشروعك الخاص، وتنشئ `new_blank` كتابًا فارغًا. وفي المشاريع، ينسخ `add_language` مع `language` (`"fr"`، `"zh-Hant"`) اللغة المعروضة إلى طبعة لغوية جديدة ويفتحها، وتُعيد `rename` مع `thisLanguageOnly: true` تسمية الطبعة الحالية وحدها، كما يضيف `set_cover` غلافًا ويزيله `remove_cover`.
-- **التصدير**: تُنتج `sandbox_export` الصيغ `pdf` و`epub` و`postext` و`docx` و`idml` و`jats` و`bits` و`markdown` و`config`. افتراضيًا يُنزَّل الملف في المتصفّح، ومع `deliver: "data"` يُعاد ملف PDF أو EPUB أو Word أو حزمة IDML إلى الوكيل مرمّزًا بـbase64. في صيغة `idml`، تقابل المعاملات `idmlLines` (`keep` أو `reflow`) و`idmlSpreads` (`facing` أو `single`) و`idmlImages` (`embed` أو `link`) و`idmlFonts` خيارات حوار التصدير (ويأتي الناتج بملف `.zip` عند تضمين الخطوط أو ربط الصور). وفي صيغة `docx`، يختار `variant` بين `formatted` (الافتراضي: نص قابل للتعديل بتصميم الكتاب مع تضمين الخطوط) و`semantic` (المحتوى البنيوي وحده بأنماط Word مبسّطة):
-
-  ```json
-  { "format": "pdf", "scope": "book", "deliver": "data" }
-  ```
-
-- **تصدير JATS**: يكتب `format: "jats"` الكتابَ مقالةً علمية، مثل **تصدير JATS…** في لوحة الكتب. يحمل الكائن `jats` خيارات النافذة، ويأخذ كل خيار محذوف قيمته الافتراضية: `output` (`xml` أو `pmc` أو `meca` أو `crossref`)، و`tagSet`، و`version`، و`profile`، و`math`، و`references`، و`figures`، و`crossref` (`depositorName` و`depositorEmail` و`registrant` و`resourceUrl`)، وهو إلزامي مع `output: "crossref"`. ويعيد الرد تحذيرات الفحوص في `jatsWarnings` (انظر [مقالات المجلات العلمية وJATS](/ar/docs/journal-articles)).
-- **تصدير BITS**: يكتب `format: "bits"` الكتابَ كله بصيغة BITS XML، مثل **تصدير BITS…** في لوحة الكتب. يحمل الكائن `bits` الخيارات `version` (`2.2` أو `2.1`) و`math` و`references` و`figures`؛ ويعيد الرد تحذيرات الفحوص في `jatsWarnings` (انظر [الكتب: BITS](/ar/docs/journal-articles#الكتب-bits)).
-- **تصدير كتاب من لوحة الكتب**: عند تمرير `format` بقيمة `pdf` أو `epub` أو `html` مع `book: { "kind": "project", "id": "…", "language": "en" }`، تصدّر `sandbox_export` ذلك المشروع تمامًا كخيار **تنزيل بصيغة …** في لوحة الكتب (منذ `postext` 1.81): يُنضَّد الكتاب كله بتلك اللغة بمعزل عن الكتاب المفتوح على الشاشة (والذي يُحفظ أولًا ويبقى دون تغيير). وتصدّر `html` دون `book` المشروع المعروض حاليًا. يُعيد الرد الملف وعدد صفحاته واللغة والتحذيرات، ويضبط `epubLayout` أسلوب عرض EPUB.
-- **استيراد حزمة `.postext`**: تستورد `sandbox_import_book` ملفًا كاملًا (ومع `inspect: true` تستعرض اللغات الموجودة في الحزمة دون استيرادها).
-- **استيراد فصول من ملفات `.postext` أو Markdown**: تدمج `sandbox_import_chapters` فصولًا من كتب `.postext` أُعدّت على حدة ومن ملفات Markdown — عدة ملفات دفعةً واحدة عبر المعامل `files` — داخل الكتاب الحالي. يحتفظ كل فصل برقمه الناتج عن التنضيد (`{startAt=N}`، وإلا فالرقم التالي للفصل المرقّم قبله؛ وفي ملف Markdown الذي لا يذكر عنوانه رقمًا يُؤخذ الرقم من اسمه مثل `03-…`) ليستبدل الفصل المقابل أو يُضاف في موضعه الصحيح. أما الفصل غير المرقّم فيوضع وفق موضعه (`at`، وهو رقم فصل الكتاب الذي يستبدله أو يأتي بعده بالعدّ بدءًا من 1، بينما يضعه `0` في البداية): في موضع فصل الكتاب غير المرقّم الذي يحمل العنوان نفسه، وإلا حيث يضعه ملفه (منذ `postext` 1.116). ومع `inspect: true` لا يُجرى أي تعديل، بل يُعرض مقترح دمج كل فصل وتعارضات أسماء الموارد مع الأسماء المقترحة (ويمكن تخصيص ذلك عبر `chapters` و`renames`)، مع الحفاظ على تصميم الكتاب الأصلي.
-- **استيراد مستندات InDesign**: تنشئ `sandbox_import_idml` كتابًا من ملف `.idml`. ابدأ دائمًا بـ`dryRun: true` لمعاينة المحتوى وتقرير الاستيراد دون إنشاء شيء: نوع التخطيط المقترح وسببه، والتقييم العام، والملاحظات، والخطوط المطلوبة، والصور المرتبطة المفقودة. يحدّد `layout` بين `pages` و`flow`، ويمرّر `links` الصور المرتبطة بمطابقة `fileName`. كما يمكن أن يكون `file` حزمة InDesign مضغوطة (`.zip`) لتُستورد صورها وخطوطها تلقائيًا (`linksFromPackage` و`fontsFromPackage`)، وتحدّد `document` مستند IDML المطلوب إذا ضمّت الحزمة أكثر من واحد (وتُسرَد كلها في `documents`).
-- **استيراد مخطوطات Word**: تبدأ أداة `sandbox_import_word` مثاليًا بتشغيل تجريبي (`dryRun: true`) لا يعدّل شيئًا، بل يُعيد تقرير الجودة ومطابقة كل نمط من أنماط Word والفصول والموارد التي ستُنشأ، وبعد تنقيح المطابقة يُشغَّل الاستيراد الفعلي:
-
-  ```json
-  {
-    "file": { "url": "https://example.org/manuscript.docx" },
-    "destination": "book",
-    "mapping": { "paragraphs": { "اقتباس افتتاحي": { "kind": "quote" }, "عنوان الفصل": { "kind": "chapter" } } },
-    "saveTemplateAs": "دار النشر"
-  }
-  ```
-
-  ومع خيار `characterSpacing` (منذ `postext` 1.40، وهو مفعّل افتراضيًا متى وُجد تباعد حروف قابل للنقل)، يُنسخ تباعد الحروف من أنماط Word بوحدة `em` إلى أنماط الفقرات والعناوين ومستويات العناوين وعناوين الإطارات المقابلة التي لا تملك تباعدًا محدَّدًا في الكتاب، ويظهر ذلك في التشغيل التجريبي تحت `characterSpacing`. وتدير `sandbox_word_templates` قوالب مطابقة Word المحفوظة (عرضًا وقراءةً وحفظًا وحذفًا).
-
-- **استعادة التصحيحات من ملف Word مصدَّر**: تطبّق `sandbox_apply_word_edits` المراجعات التي أُجريت على ملف Word مصدَّر سابقًا من الكتاب (منذ `postext` 1.68). مع `dryRun: true` لا يتغيّر شيء، بل يُصنَّف كل تعديل إلى `applied` أو `conflict` (تغيّر المقطع نفسه في الكتاب منذ التصدير أو لم يعد موجودًا) أو `rejected` (رقم أو تسمية أو نص يولّده الكتاب تلقائيًا) مع توضيح السبب وإرفاق تعليقات Word. وعند التنفيذ الفعلي تُطبَّق التعديلات على الفصول والموارد في خطوة واحدة يمكن التراجع عنها بالكامل عبر `sandbox_undo`. (تكتشف `sandbox_import_word` هذا النوع من الملفات وترفضه موجِّهةً إلى هذه الأداة).
-- **معرض التصاميم**: تسرد `sandbox_list_designs` التصاميم المتاحة في المعرض (المحفوظة والمضمَّنة وتصاميم الكتب النموذجية) مع أجزائها. وتحفظ `sandbox_save_design` تصميم الكتاب الحالي، وتتيح `sandbox_try_design` تجربته مؤقتًا على الكتاب المفتوح، ثم تعتمده أو تلغيه `sandbox_end_design_trial` (يعيد الإلغاء ما غيّره التصميم فقط). كما تطبّق `sandbox_apply_design` تصميمًا مباشرةً أو كنمط فصل، وتقرأ `sandbox_import_design` وتكتب `sandbox_export_design` ملفات التصاميم، وتحذف `sandbox_delete_design` تصميمًا محفوظًا. تقبل جميع هذه الأدوات المعامل `parts` لتحديد مجموعات لوحة التصميم، وتُنبّه إلى الأنماط المستخدمة في النص والناقصة من التصميم.
-
-### أغلفة الطباعة
-
-تُخزَّن النسخ المطبوعة وتصميم الغلاف ضمن الإعدادات، فتعدّلها `sandbox_set_config` عبر المسارات `production.versions` و`production.collection` و`cover` (`cover.textBoxes` و`cover.elements` و`cover.finishes` و`cover.sheets`…). وإلى جانبها تعمل ست أدوات مخصّصة تؤدّي كل ما تفعله لوحة الغلاف:
-
-- **`sandbox_cover_get`**: تقرأ بيانات غلاف نسخة محدَّدة (`version`، الأولى افتراضيًا) وأحد أفراخها (`sheet`: `cover` أو `jacket` أو `endpaperFront` أو `endpaperBack`): قائمة النسخ، وأبعاد الفرخ وعرض الكعب بالمليمتر مع عدد الصفحات المحسوبة منها، ومستطيل كل لوحة، ومواضع نصوص الغلاف ومحتواها (بما في ذلك `sheetText` الخاص بغلاف مقوّى أو سترة واقية أو ورقة حارسة)، والتصميم المعتمَد للفرخ (`design.uses`: إما `book` أو اسم تصميمه في `cover.sheets`، مع الخيارات المتاحة في `design.choices`)، وعناصر التصميم، وبيانات السلسلة (`collection`)، ونتائج الفحوص.
-- **`sandbox_cover_write_text`**: تكتب نص Markdown لموضع واحد (لوحة أو مربّع نص) حسب اسمه؛ وحين تكون القيمة `text: null` يُحذف النص المخصّص فيعود الغلاف الأمامي والكعب تلقائيًا إلى العنوان والعنوان الفرعي والمؤلف من البيانات الوصفية. يسري النص المشترك على جميع النسخ والأفراخ، بينما يخصّصه `thisSheetOnly: true` لفرخ محدّد (غلاف مقوّى أو سترة واقية أو ورقة حارسة) ليحلّ محل النص المشترك. يُسجَّل الإجراء كخطوة واحدة في سجل التراجع.
-- **`sandbox_cover_export`**: تصدّر الفرخ بصيغة `format: "pdf"` جاهزًا للمطبعة (مع نتائج فحص ما قبل الطباعة)، أو تصدّر لوحةً واحدة بصورة JPEG (`format: "jpeg"` مع `zone` و`longSide`)، أو بروفةً كاملة للفرخ بدقة 300 نقطة في البوصة مع خطوط الإرشاد (`format: "proof"` و`guides`: `trim` و`folds` و`safe` و`barcode`، إضافةً إلى `bleed` لحافة النزف والتي لا تُرسم إلا عند تسميتها صراحةً). يُنزَّل الملف افتراضيًا أو يُعاد مرمّزًا بـbase64 مع `deliver: "data"`.
-- **`sandbox_cover_sheet_design`**: تحدّد التصميم الذي يُرسم به فرخ في النسخة ذات الغلاف المقوّى (كمفتاح «تصميم هذا الفرخ»): `design: "book"` (تصميم غلاف الكتاب)، أو `"own"` (تصميم مستقل للغلاف المقوّى أو السترة الواقية أو هذه الورقة الحارسة)، أو `"endpapers"` (تصميم موحّد للورقتين الحارستين)، وتبدأ دائمًا بنسخة من تصميم الكتاب. ثم يحدّث `patch` حقول ذلك التصميم (`background` و`image` و`elements` و`textBoxes`…؛ بينما تحذف `null` الحقل)، في خطوة واحدة بسجل التراجع.
-- **`sandbox_cover_set_collection`**: تضبط بيانات السلسلة التي ينتمي إليها الكتاب: الاسم `name`، ورقم `isbn`، وقائمة العناوين `catalogue` بترتيبها (كل عنصر `{ id, title, resource? }`، وتحل محل القائمة السابقة كلها)، و`volume` (معرّف هذا الكتاب داخل القائمة، أو `null`). تبقى الحقول غير الممرَّرة دون تغيير. يعرض التوجيه `::catalogue` العناوين كقائمة في نص الغلاف، كما يرتّب عنصر الغلاف من نوع `catalogue` صور أغلفتها. يُسجَّل الإجراء كخطوة واحدة في سجل التراجع.
-- **`sandbox_cover_text_box`**: تضيف أو تعدّل مربّع نص في التصميم النشط للفرخ عبر اسمه `name`: مستطيله `rect`، وارتباطه (`anchor`) بمنطقة أو مربّع آخر (`to` و`edge` و`x` و`y`)، والمربّع التالي لمتابعة النص الفائض (`next`)، والارتفاع الأقصى (`maxHeight`)، وطريقة تصغير النص (`fit`)، و`rotate` و`verticalAlign`؛ تحذف `null` حقلًا بعينه، ويحذف `remove: true` المربّع كله. يُعيد الرد بيانات المربّع وموضعه على الفرخ ونتائج الفحوص في خطوة تراجع واحدة.
-
-```json
-{ "slot": "back", "text": "مدينة تحفظ كتبها تحت الأرض.\n\nوفتاة تقرؤها بصوت عالٍ." }
-```
-
-للمزيد من التفاصيل، راجع [أغلفة الطباعة](/ar/docs/print-covers).
-
-### الأسئلة والإشعارات
-
-عندما تفتح رابطًا لكتاب تملك منه نسخةً محفوظة لديك بالفعل، يتوقّف Sandbox ليسألك إن كنت تريد استبدال نسختك، ويُظهر `sandbox_get_state` ذلك في الحقل `question` مع `ready: false`. تتولّى أداة `sandbox_answer` الرد: يُبقي `replaceCopy: false` على نسختك، بينما يستبدلها `true` بالكتاب المنشور ويحذف نسختك. كما يغلق `dismissNotice: true` أي إشعار معروض في لوحة الكتب.
-
-## ثلاث جلسات من البداية إلى النهاية
-
-توضّح هذه الأمثلة الواقعية كيف يربط الوكيل بين عدة أدوات لإنجاز مهمة كاملة بأمان:
-
-**«كبّر النص قليلًا، لكن أبقِ الكتاب دون 220 صفحة»**:
-`sandbox_get_state` (212 صفحة) ← `sandbox_set_config` لضبط `bodyText.fontSize` على `"10.5pt"` (219 صفحة) ← `sandbox_render_page` لمعاينة صفحة كثيفة والحكم على توازنها ← `sandbox_get_warnings` مع `category: "typesetting"` لرصد أي أسطر أرامل جديدة ← وإن تراجع التوازن، يُعيد `sandbox_set_config` قيم `from` من الرد الأول.
-
-**«أصلح ما وجدته الفحوص في الفصل 4»**:
-`sandbox_get_warnings` مع `chapter: 4` ← لكل تحذير، `sandbox_read_text` حول سطره `line` و`sandbox_render_page` لصفحته `page` ← تطبيق الإصلاح عبر `sandbox_edit_text` أو `sandbox_set_config` ← إعادة `sandbox_get_warnings` حتى تخلو القائمة من التنبيهات.
-وفي الصفحات المركّبة، يرافق الإطار الذي فاض نصّه قائمة حلول مقترحة (`proposals`): تطبّق `sandbox_apply_proposal` (بتمرير `frame` ورقم الحل المختار) ذلك الحلَّ، وتعيد تنضيد الفصل، وتُعيد الحقل `fits` للتحقّق من احتواء النص.
-
-**«اصنع كتابًا من ملف Word هذا وأعطني ملف PDF»**:
-`sandbox_save_book` مع `action: "new_blank"` ← `sandbox_import_word` مع `dryRun: true` لمعاينة المطابقة ← تنقيح `mapping` ثم التنفيذ الفعلي مع `destination: "book"` ← `sandbox_get_warnings` مع `scope: "book"` ← `sandbox_export` مع `format: "pdf"` و`scope: "book"`.
-
-## ما يحتاج إلى موافقتك
-
-تُوسَم سبع أدوات لا يمكن التراجع عن أثرها بالعلامة `consequentialHint` (ذات عواقب)، حتى يستطيع المتصفّح استئذانك قبل تنفيذها:
-`sandbox_remove_chapter`، و`sandbox_delete_resource`، و`sandbox_delete_book`، و`sandbox_reset_to_original`، و`sandbox_import_chapters`، و`sandbox_import_word` (لأنه قد يستبدل الكتاب كاملًا)، و`sandbox_answer` (لأنه قد يحذف نسختك المحفوظة). إن ساورك أي شك قبل تنفيذ أحدها، اطلب من الوكيل تصدير نسخة احتياطية بصيغة `.postext` أولًا.
-
-إضافةً إلى ذلك، تحمل الأدوات المخصّصة للقراءة فقط الوسم `readOnlyHint`، وتحمل الأدوات التي تعيد نصوصًا خارجية غير صادرة عن الصفحة نفسها (كنص الكتاب أو ملف مستورد) الوسم `untrustedContentHint`، كي يحمي المتصفّح الوكيل من التعامل مع تلك النصوص كتعليمات برمجية.
+- `site_get_context` — الصفحة النشطة، واللغة، والسمة، والأقسام، وفهرس التوثيق.
+- `site_search` — البحث في التوثيق وCookbook بالكلمات المفتاحية أو مسارات الإعدادات أو التوجيهات.
+- `site_read_page` — جلب أي صفحة من الموقع بصيغة Markdown (مع الترقيم عبر `offset`).
+- `site_open_page` — الانتقال إلى أي مسار في الموقع (فتح `/sandbox` يُسجّل أدوات `sandbox_*`).
+- `site_list_recipes` / `site_open_recipe_in_sandbox` — تصفية وصفات Cookbook وفتح أي وصفة مباشرةً في Sandbox.
+- `site_lookup_term` — البحث عن المصطلحات والاختصارات الطباعية في المعجم.
+- `site_set_preferences` — تبديل لغة الموقع أو السمة الفاتحة/الداكنة.
 
 ## الحدود
 
-- **كل شيء يبقى محليًا في متصفّحك**: لا تملك الأدوات صلاحيات تتجاوز ما يملكه Sandbox نفسه. كتبك محفوظة في تخزين متصفّحك، وأي ملف يُجلب عبر `url` تحمّله الصفحة مباشرةً، لذا يجب أن يسمح خادمه بذلك عبر CORS، في حين يعمل تمرير البيانات عبر `data:` أو `base64` في جميع الأحوال.
-- **العمليات الثقيلة تستغرق وقتًا**: تنتظر الأداة اكتمال التنضيد قبل إرجاع النتيجة، ويمكنك تجاوز الانتظار بتمرير `wait: false` للرد الفوري. كما قد يستغرق تصدير PDF أو EPUB لكتاب طويل بضع دقائق.
-- **نطاق التراجع (`sandbox_undo`)**: يتراجع `sandbox_undo` عن آخر تعديل — في النص أو التصميم — بترتيب حدوثه تمامًا مثل اختصار `Cmd/Ctrl+Z` في Sandbox (الكتابة في لوحة النص، وتعديلات الأدوات والمعاينات، وتعديلات `sandbox_set_config` أو لوحة التصميم، وسحب الإطارات)، ويُعيده `redo: true`. أما `sandbox_undo_text` فيقتصر على تعديلات النص فقط، ويُنبّه إن كان آخر تعديل في التصميم. ولا تدخل في السجل عمليات إضافة الفصول أو حذفها أو نقلها، ولا الموارد والخطوط؛ كما يُفرَّغ السجل عند فتح كتاب آخر أو إعادة تحميل الصفحة. ويعرض `sandbox_get_state` ما سيتراجع عنه كل أمر داخل الحقل `history`.
-- **الكتاب المفتوح حاليًا**: تعمل أغلب الأدوات على الكتاب المعروض على الشاشة. ولا تصل إلى كتاب آخر دون فتحه إلا أربع أدوات: `sandbox_export` لملف `.postext`، و`sandbox_save_book` للنسخ (`duplicate`) أو إعادة التسمية (`rename`) أو الغلاف، و`sandbox_delete_book`، و`sandbox_reset_to_original` مع `sample`.
-
-## أدوات الموقع
-
-تتوفّر هذه الأدوات الثماني في جميع صفحات `postext.dev`، بما فيها Sandbox:
-
-- `site_get_context`: تفاصيل الصفحة الحالية ولغتها ومظهرها، مع فهرس أقسام التوثيق وصفحاته.
-- `site_search`: البحث في التوثيق ودليل الوصفات بالكلمات، أو بأسماء الإعدادات (`bodyText.avoidOrphans`)، أو بالتوجيهات (`::resource`).
-- `site_read_page`: قراءة أي صفحة من الموقع بصيغة Markdown دون مغادرة الصفحة المفتوحة.
-- `site_open_page`: فتح صفحة معيّنة، مع دعم `#heading` للانتقال مباشرةً إلى قسم منها.
-- `site_list_recipes` و`site_open_recipe_in_sandbox`: استعراض دليل الوصفات وفتح أي وصفة مباشرةً في Sandbox ككتاب قابل للتعديل.
-- `site_lookup_term`: البحث عن مصطلح طباعي في المسرد (السطر الأرمل، تقنين الأزواج، الكينسوكو…).
-- `site_set_preferences`: تبديل لغة الموقع ومظهره.
-
-وبذلك يمكن لوكيل يبدأ رحلته من الصفحة الرئيسية أن يبحث في دليل الوصفات، ثم يفتح وصفةً في Sandbox، ويكمل العمل عليها فورًا بأدوات `sandbox_*`.
-
-## كل الأدوات
-
-قائمة مجمَّعة للأدوات الـ71 كما يسجّلها Sandbox. للحصول على الوصف الكامل والمخطّط التفصيلي لكل أداة، استدعِ `postextWebMcp.listTools()`.
-
-- **حالة الكتاب**: `sandbox_get_state`.
-- **الصفحات والمعاينة**: `sandbox_render_page`، و`sandbox_inspect_pages`، و`sandbox_inspect_point`.
-- **النص والفصول**: `sandbox_read_text`، و`sandbox_write_text`، و`sandbox_edit_text`، و`sandbox_undo_text`، و`sandbox_select_text`، و`sandbox_search_text`، و`sandbox_replace_text`، و`sandbox_manage_chapters`، و`sandbox_remove_chapter`.
-- **التصميم والإعدادات**: `sandbox_get_config`، و`sandbox_set_config`، و`sandbox_find_setting`، و`sandbox_reset_to_original`، و`sandbox_frame_styles`، و`sandbox_merge_styles`، و`sandbox_chapter_styles`، و`sandbox_set_chapter_style`.
-- **معرض التصاميم**: `sandbox_list_designs`، و`sandbox_save_design`، و`sandbox_try_design`، و`sandbox_end_design_trial`، و`sandbox_apply_design`، و`sandbox_import_design`، و`sandbox_export_design`، و`sandbox_delete_design`.
-- **التراجع**: `sandbox_undo`.
-- **طريقة العرض**: `sandbox_set_view`، و`sandbox_go_to_page`، و`sandbox_run_viewer`.
-- **الموارد والخطوط**: `sandbox_list_resources`، و`sandbox_save_resource`، و`sandbox_delete_resource`، و`sandbox_render_diagram`، و`sandbox_list_fonts`، و`sandbox_save_font`.
-- **المسرد**: `sandbox_glossary`، و`sandbox_save_glossary_entry`، و`sandbox_delete_glossary_entry`، و`sandbox_glossary_insert`، و`sandbox_import_glossary`.
-- **القصص المصورة**: `sandbox_inspect_comic`، و`sandbox_edit_comic`.
-- **الصفحات المركّبة**: `sandbox_modules`، و`sandbox_create_module`، و`sandbox_rename_module`، و`sandbox_insert_module`، و`sandbox_extract_module`، و`sandbox_frames_to_grid`، و`sandbox_edit_labels`.
-- **أغلفة الطباعة**: `sandbox_cover_get`، و`sandbox_cover_write_text`، و`sandbox_cover_export`، و`sandbox_cover_sheet_design`، و`sandbox_cover_set_collection`، و`sandbox_cover_text_box`.
-- **الكتب والملفات**: `sandbox_list_books`، و`sandbox_open_book`، و`sandbox_save_book`، و`sandbox_delete_book`، و`sandbox_import_book`، و`sandbox_import_chapters`، و`sandbox_export`.
-- **Word**: `sandbox_import_word`، و`sandbox_apply_word_edits`، و`sandbox_word_templates`.
-- **InDesign**: `sandbox_import_idml`.
-- **الأسئلة**: `sandbox_answer`.
-- **الفحوص**: `sandbox_get_warnings`، و`sandbox_get_composed_checks`، و`sandbox_apply_proposal`.
+- **محليّ داخل المتصفّح:** لا تصل الأدوات إلّا إلى الكتب المحفوظة في التخزين المحلّي للمتصفّح وروابط URL المفعّل فيها CORS (وتعمل روابط `data:` و`base64` دائمًا).
+- **مكدّس التراجع:** تشمل `sandbox_undo` (مع `redo: true` لإعادة التطبيق و`textOnly: true` لحصره بالنص) تعديلات النص والتصميم و`marks` الموارد ونصوص/صناديق الغلاف والمعجم والاستبدال الجماعي وتطبيع GFM وتعديلات Word. ويؤدّي تبديل الكتاب أو إعادة تحميل الصفحة إلى مسح السجل.
 
 ## عند تضمين Sandbox
 
-يُسجّل المكوّن `<PostextSandbox>` هذه الأدوات تلقائيًا طوال فترة وجوده في الصفحة، ويمكن تعطيلها بتمرير `webmcp={false}` (انظر [الخصائص](/ar/docs/sandbox-embedding#الخصائص-props)). كما يستطيع التطبيق المضيف تسجيل أدواته الخاصة عبر الوحدة نفسها:
+يُسجّل `<PostextSandbox>` أدوات WebMCP تلقائيًا طوال فترة وجوده في الصفحة (ويمكن تعطيله عبر `webmcp={false}`؛ راجع [الخصائص](/ar/docs/sandbox-embedding#الخصائص-props)). كما تستطيع التطبيقات المضيفة تسجيل أدوات مخصّصة على الجسر نفسه:
 
 ```ts
 import { registerWebMcpTools } from 'postext-sandbox/webmcp';
@@ -572,40 +174,28 @@ const controller = new AbortController();
 registerWebMcpTools([
   {
     name: 'shop_list_titles',
-    description: 'عناوين هذا المتجر، مع معرّف مشروع Postext لكل عنوان.',
+    description: 'List titles in this catalog with their Postext project ids.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     annotations: { readOnlyHint: true },
     execute: async () => ({ titles: await fetchTitles() }),
   },
 ], controller.signal);
-// لإلغاء تسجيلها لاحقًا: controller.abort()
 ```
-
-تُسجَّل هذه الأدوات تلقائيًا في WebMCP متى دعمه المتصفّح، ودائمًا في `window.postextWebMcp`، مع التحقّق من معاملاتها أمام `inputSchema`.
 
 ## اقتراحات يقبلها إنسان (`postext/review`)
 
-يوفّر المسار الفرعي `postext/review` (منذ `postext` 1.102) منطق الاقتراحات نفسه المستخدم في قسمَي «نظام الكتابة» و«أنماط الإطارات» داخل Sandbox، ولكن على هيئة دوال برمجية خالصة تعمل مباشرةً على الإعدادات ونصوص فصول Markdown دون الحاجة إلى DOM أو حالة Sandbox. يشمل ذلك الإعدادات الطباعية الموصى بها للكتب الصينية واليابانية والعربية، واقتراحات دمج أنماط الإطارات المتشابهة في نمط واحد مُبقى؛ بحيث يمكن لأي تطبيق مضيف أو وكيل عرضها على المستخدم وتطبيقها بعد موافقته:
+يوفّر المسار الفرعي `postext/review` دوال خالصة وعديمة الحالة (لا تتطلّب DOM أو Sandbox) للإعدادات الافتراضية لأنظمة الكتابة وإزالة تكرار أنماط الإطارات:
 
 ```ts
-import { chineseDefaults, japaneseDefaults, arabicDefaults, frameStyleLibrary, mergeFrameStyles } from 'postext/review';
+import { chineseDefaults, japaneseDefaults, arabicDefaults, undoDefaults, frameStyleLibrary, mergeFrameStyles } from 'postext/review';
 
 const zh = chineseDefaults(config, { locale: 'zh-Hans', vertical: false });
-// zh.changes: [{ id: 'bodyFont', from: { kind: 'text', text: 'EB Garamond' }, to: { kind: 'text', text: 'Noto Serif SC' },
-//   customised: false, required: false, applied: true }, …]
-// zh.config: config with the rows applied
-
 const ja = japaneseDefaults(config, { book: 'vertical', fontSubsets: (family) => subsetsOf(family) });
 const ar = arabicDefaults(config, { locale: 'ar', faces: 'classical' });
 
-const library = frameStyleLibrary(config, chapters); // chapters: { id, markdown }[]
-// library.suggestions: [{ keep: 'box-a', merge: ['box-b'], fields: ['padding.top', …], groups: ['padding'], moves: 0 }, …]
+const library = frameStyleLibrary(config, chapters);
 const merged = mergeFrameStyles(config, chapters, library.suggestions);
-// merged.config, merged.chapters (only those rewritten: { id, markdown }), merged.merged, merged.fenceCount
 ```
 
-- **الإعدادات الافتراضية للغات**: تعيد دوال `chineseDefaults(config, options)` و`japaneseDefaults(config, options)` و`arabicDefaults(config, options)` كائنًا يضم `{ changes, config }` (وتضيف الصينية حقل `locale` للكتاب). يحمل كل عنصر في `changes` معرّفه `id`، وقيمته الحالية `from`، والمقترحة `to` مصنَّفةً حسب نوعها (`{ kind: 'text', text }`، و`{ kind: 'switch', on }`، والطول، والمحاذاة…)، إضافةً إلى علامات `required` (يُطبَّق دائمًا)، و`customised` (قيمة خصّصها المؤلف فلا تُستبدل إلا إن سُمِّيت في `include`)، و`applied`. ويحدّد `include` الصفوف الاختيارية المطلوب تطبيقها، وعند إغفاله تُطبَّق جميع الصفوف التي لم يخصّصها المؤلف.
-- **التسمية والخطوط والتراجع**: تحمل الصفوف معرّفات ثابتة لا نصوص واجهة، ليترجمها المضيف ويعرضها بلغته. وتقبل `japaneseDefaults` و`arabicDefaults` الدالة `fontSubsets(family)` لمعرفة مجموعات المحارف التي يدعمها كل خط دون تنزيله (ومن دونها لا تُعدّ خاليةً من المحارف المطلوبة إلا خطوط المحرّك المضمَّنة). كما تتراجع `undoDefaults(current, before, after)` عن تطبيق سابق مع الحفاظ على أي إعدادات غيّرها المستخدم لاحقًا.
-- **تحليل مكتبة أنماط الإطارات**: تُعيد `frameStyleLibrary(config, chapters, options)` جميع أنماط الإطارات في الكتاب (`styles` و`resolved`)، ومواضع استخدامها (`usage`)، وعمليات الدمج المقترحة (`suggestions`: النمط المُبقى، والأنماط المدموجة، والحقول المختلفة بينها)، والأنماط التي تقتصر فروقها على اللون أو ترث من غيرها (`kinds`). يحدّد `maxFields` (الافتراضي `2`) أقصى عدد من الإعدادات المختلفة لاعتبار نمطين قابلين للدمج، ويسمح `ignorePosition` بمقارنة المظهر وحده بغضّ النظر عن موضع الإطار.
-- **تنفيذ الدمج أو تخطيطه**: تدمج `mergeFrameStyles(config, chapters, groups, options)` الأنماط الواردة في `merge` داخل النمط `keep` لكل مجموعة، فتعيد كتابة كتل `:::callout` وإطارات القوالب وإعدادات التمارين، وتُعيد `config` الجديدة والفصول المُعدَّلة (`chapters`: `{ id, markdown }`). ومع `ignorePosition`، يُبقي خيار `keepPlaces` (الافتراضي `true`) نمطًا مخصّصًا لموضع الإطارات يرث من النمط المُبقى حتى لا يتزحزح أي إطار، ويُطلق خطأ إذا لم يكن أحد الأنماط موجودًا في الكتاب.
-- **التكامل مع سجل التراجع الخاص بالمضيف**: إذا أراد المضيف تطبيق التعديلات عبر سجلّه الخاص، توفّر دوال `planMerges` و`placesToKeep` و`rewrittenTexts` خطة الدمج وتعديلات كل فصل في صورة نطاقات `TextChange`، بالآلية نفسها التي يعتمدها Sandbox.
+- **`chineseDefaults` / `japaneseDefaults` / `arabicDefaults`** تُعيد `{ changes, config }` بمعرّفات صفوف ثابتة، وقيم `from`/`to` مصنّفة بالنوع، وعلامات `required`/`customised`/`applied` (يحدّد `include` الصفوف الاختيارية؛ وتُعيد **`undoDefaults(current, before, after)`** الحالة السابقة مع الإبقاء على التعديلات اللاحقة).
+- **`frameStyleLibrary(config, chapters, options)`** تجرد أنماط الصناديق ومواضع استخدامها واقتراحات الدمج `suggestions` (`maxFields` و`ignorePosition`)؛ وتعيد `mergeFrameStyles(config, chapters, groups, options)` كتابة `config` والفصول المتأثّرة (وقيمة `keepPlaces` الافتراضية `true`). أمّا `planMerges` و`placesToKeep` و`rewrittenTexts` فتُعيد نطاقات `TextChange` لمكدّسات التراجع المخصّصة.

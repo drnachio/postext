@@ -51,7 +51,7 @@ describe('sandbox_inspect_point and the page selection (#865)', () => {
 
   it('lists what lies at the point, innermost first, with the path the Sandbox shows', async () => {
     const { call } = open();
-    const res = await call('sandbox_inspect_point', { chapter: 1, position: page.index + 1, ...at });
+    const res = await call('sandbox_inspect', { target: 'point', chapter: 1, position: page.index + 1, ...at });
     expect(res.elements.map((e: { level: string }) => e.level)).toEqual(['text', 'block', 'frame', 'template']);
     expect(res.elements[2]).toMatchObject({ id: 'cp0:caja', name: 'caja', source: { kind: 'config', path: '/pageTemplates/0/frames/2' } });
     expect(res.elements[1].source.text).toBe('Antes casi todo se pagaba con monedas.');
@@ -60,7 +60,7 @@ describe('sandbox_inspect_point and the page selection (#865)', () => {
 
   it('select with level picks an element: its Markdown in Content mode, its frame in Design mode', async () => {
     const { call, get } = open();
-    const res = await call('sandbox_inspect_point', { chapter: 1, position: page.index + 1, ...at, select: true, level: 'frame' });
+    const res = await call('sandbox_edit_text', { action: 'select', chapter: 1, position: page.index + 1, ...at, level: 'frame' });
     expect(res.selected).toMatchObject({ path: `Page ${page.pageLabel} › caja`, opens: 'markdown', panel: 'markdown' });
     const focus = get().pendingEditorFocus!;
     expect(MD.slice(focus.anchor, focus.head)).toMatch(/^El dinero nos deja[\s\S]*monedas\.$/);
@@ -68,11 +68,11 @@ describe('sandbox_inspect_point and the page selection (#865)', () => {
     expect(JSON.stringify(state)).toContain('"pageSelection"');
 
     setEditMode('design');
-    const design = await call('sandbox_inspect_point', { chapter: 1, position: page.index + 1, ...at, select: true, level: 'frame' });
+    const design = await call('sandbox_edit_text', { action: 'select', chapter: 1, position: page.index + 1, ...at, level: 'frame' });
     expect(design.selected).toMatchObject({ opens: 'frame', panel: 'config' });
     expect(selectedFrameNow()).toMatchObject({ name: 'caja', template: 'tema', configPath: '/pageTemplates/0/frames/2' });
 
-    expect((await call('sandbox_inspect_point', { chapter: 1, position: page.index + 1, ...at, select: true, level: 'group' })).error).toMatch(/Nothing of level group/);
-    expect((await call('sandbox_inspect_point', { chapter: 1, position: page.index + 1, ...at, level: 'frame' })).error).toMatch(/set select to true/);
+    expect((await call('sandbox_edit_text', { action: 'select', chapter: 1, position: page.index + 1, ...at, level: 'group' })).error).toMatch(/Nothing of level group/);
+    expect((await call('sandbox_inspect', { target: 'point', chapter: 1, position: page.index + 1, ...at, level: 'frame' })).error).toMatch(/level is not a parameter/);
   });
 });

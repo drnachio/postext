@@ -128,7 +128,7 @@ export function llmsTxt(locale: string): string {
     `- [YouTube](${YOUTUBE_URL}): ${labels.linkYoutube}`,
     `- [${labels.sandbox}](${markdownUrl(locale, "/sandbox")}): ${labels.sandboxDesc}`,
     `- [${labels.agentSkills}](${SITE_URL}/.well-known/agent-skills/index.json): ${labels.agentSkillsDesc}`,
-    `- [${labels.webmcp}](${markdownUrl(locale, "/docs/sandbox")}): ${labels.webmcpDesc}`,
+    `- [${labels.webmcp}](${markdownUrl(locale, "/docs/webmcp")}): ${labels.webmcpDesc}`,
     `- [${GUIDE_BUNDLE_FILE}](${SITE_URL}${GUIDE_BUNDLE_PATH}): ${labels.guideBundleDesc}`,
     "",
     `## ${labels.optional}`,

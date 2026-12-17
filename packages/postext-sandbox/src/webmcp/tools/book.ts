@@ -5,6 +5,7 @@ import { chapterPageLabels } from '../../book/pagination.js';
 import type { SandboxAction, SandboxState } from '../../context/SandboxContext.js';
 import { importMarkdownFile } from '../../storage/persistence.js';
 import { generateChapterId } from '../../storage/projects.js';
+import { isUncountedWarning } from '../../warnings/categories.js';
 import { chapterText, editChapter, stateReaches, undoChapterEdit } from '../chapterEdits.js';
 import { bookPagesSummary, chapterOf, dispatchAndWait, isSettled, whenSettled, type SandboxToolHost } from '../host.js';
 import { ToolError, type WebMcpTool } from '../modelContext.js';
@@ -157,7 +158,17 @@ export function bookTools(host: SandboxToolHost): WebMcpTool[] {
         ...editorSelection(s),
         resources: s.resources.length,
         ...(s.activeResourceId !== null ? { openResource: s.activeResourceId } : {}),
-        warnings: store.getWarnings(s).length,
+        ...(s.configLayers ? { configScope: s.configLayers.scope } : {}),
+        ...(s.editingChapterStyle ? { editingChapterStyle: s.editingChapterStyle } : {}),
+        ...(s.config.conditions
+          ? {
+              conditions: {
+                ...(s.config.conditions.active !== undefined ? { active: s.config.conditions.active } : {}),
+                ...(s.config.conditions.review !== undefined ? { review: s.config.conditions.review } : {}),
+              },
+            }
+          : {}),
+        warnings: store.getWarnings(s).filter((w) => !isUncountedWarning(w)).length,
         ...historyState(host),
         ...libraryStanding(s),
       };

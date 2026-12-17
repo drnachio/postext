@@ -70,9 +70,9 @@ export function getAtPath(root: Json, path: string): Json {
 /** The member that tells the items of `list` apart — `id` for the named
  *  styles and design elements, `level` for the per-level lists — or null
  *  when its items are only told apart by position. */
-export function identityKeyOf(list: unknown): 'id' | 'level' | null {
+export function identityKeyOf(list: unknown): 'id' | 'level' | 'name' | null {
   if (!Array.isArray(list) || list.length === 0) return null;
-  for (const key of ['id', 'level'] as const) {
+  for (const key of ['id', 'level', 'name'] as const) {
     const seen = new Set<string>();
     const all = list.every((item) => {
       if (!isRecord(item)) return false;
@@ -110,7 +110,7 @@ export function canonicalSteps(reference: Json, steps: readonly Step[]): Step[] 
 /** The value a new list item made for `step` starts from: the member that
  *  names it. A number where the list's other items carry numbers. */
 function seedOf(step: { where: string; value: string }, list: readonly unknown[]): Record<string, unknown> {
-  const numeric = /^-?\d+(\.\d+)?$/.test(step.value) && (step.where !== 'id') && list.every((item) => !isRecord(item) || typeof item[step.where] !== 'string');
+  const numeric = /^-?\d+(\.\d+)?$/.test(step.value) && step.where !== 'id' && step.where !== 'name' && list.every((item) => !isRecord(item) || typeof item[step.where] !== 'string');
   return { [step.where]: numeric ? Number(step.value) : step.value };
 }
 

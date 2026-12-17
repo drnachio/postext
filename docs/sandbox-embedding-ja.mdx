@@ -17,21 +17,9 @@ export const metadata = {
 
 ## エージェント：WebMCP
 
-ブラウザー上で動作するAIエージェントは、[WebMCP](https://webmachinelearning.github.io/webmcp/)（`document.modelContext`）を通じて、画面のボタンを順番にクリックしたりDOMを解析したりすることなく、開いている本を直接操作できます。特別な初期設定は不要です。Sandboxが画面に表示されている間は専用ツールが自動で登録され、このサイトの各ページでもサイト全体のツール（ドキュメントやレシピ集の検索、任意のページのMarkdown取得、レシピのSandbox起動、言語やテーマの切り替え）が利用できます。
+`<PostextSandbox>` はマウント中、**統合された 27 個の `sandbox_*` ツール**を [WebMCP](https://webmachinelearning.github.io/webmcp/)（`document.modelContext`）および `window.postextWebMcp` に自動登録します。ツールは 3 つの安全区分（読み取り専用 `readOnlyHint` が 9 個、取り消し可能な編集・書き出し用が 16 個、取り消し不可の `consequentialHint` が 2 個：`sandbox_delete` と `sandbox_replace_book`）に分かれます。無効にするには `webmcp={false}` を指定してください（[Props](#props) を参照）。
 
-用意されているツール群は、組版デザイナーが画面を見ながら手を動かす作業サイクル——「設定や原稿を調整し、組み上がったページを確かめ、さらに詰める」——にそのまま対応しています。
-
-- **見る** — `sandbox_get_state`, `sandbox_render_page`, `sandbox_inspect_pages`, `sandbox_inspect_point`, `sandbox_inspect_comic`, `sandbox_get_warnings`：本の章構成、ページ範囲、現在のUI状態（選択範囲、通知、確認ダイアログの待ち状態など）を取得します。任意のページ全体や拡大切り抜きを指定幅のJPEG、PNG、WebP画像として書き出せるほか（印刷プレビューの有効化も可）、ページ内のブロックや行の構造、各段の充足率、緩い行やハイフネーションで折り返された行などの組版情報を読み取れます。また、ページ上の特定座標にある要素（ソース行、リンク先、表のセル）の照会や、漫画ページのコマと吹き出しの検査、さらに現在表示中の章やビューアーを問わず、任意の章または本全体の検査警告の取得も行えます。
-- **変える** — `sandbox_set_config`, `sandbox_get_config`, `sandbox_find_setting`, `sandbox_rename_design_item`, `sandbox_remove_design_item`, `sandbox_language_defaults`, `sandbox_print_profile`, `sandbox_save_layout_as_template`, `sandbox_edit_text`, `sandbox_write_text`, `sandbox_read_text`, `sandbox_search_text`, `sandbox_replace_text`, `sandbox_select_text`, `sandbox_undo_text`, `sandbox_manage_chapters`, `sandbox_save_resource`, `sandbox_save_font`, `sandbox_edit_comic`, `sandbox_import_word`, `sandbox_apply_word_edits`：パス指定による設定の読み書き（`bodyText.fontSize`、`page.margins.top`、`headings.levels[level=2].fontSize`、`header.elements[id=titleOdd].italic`など）、完全一致の検索・置換による本文の編集（取り消し対応）、章の管理、画像・SVG図版・動画・表・フォントの保存、漫画のコマと吹き出しの調整、スタイルを対応づけたWord文書の読み込みを行います。変更を行うと、変更前後の値とともに各章のページ数の変化が返されます。設定の変更ではエンジンが実際に解釈した値と連動して変わったほかの設定も返され、不正な値は本を変更せずに拒否されます。多言語の本では、`scope`によって全言語の共通設定と表示中の版専用設定のどちらを読み書きするかを選べます。
-- **表示する** — `sandbox_set_view`, `sandbox_go_to_page`, `sandbox_run_viewer`：ビューアーのタブ、サイドパネル、表示範囲（章／本全体）、拡大率、フィット表示と見開き表示、リーダーの文字サイズ、印刷プレビュー、ページ上のガイド線、Folioの拡大鏡を切り替えます。ページ番号・本文の一節・アンカー・EPUB目次の項目を指定して移動したり、PDFやEPUBの再生成、印刷の実行、ページ上の動画再生を指示したりすることもできます。
-- **保存する** — `sandbox_list_books`, `sandbox_open_book`, `sandbox_save_book`, `sandbox_import_book`, `sandbox_import_chapters`, `sandbox_import_idml`, `sandbox_export`, `sandbox_word_templates`, `sandbox_answer`：見本の本とローカルプロジェクトの一覧・表紙の参照、`.postext`アーカイブやInDesign文書（IDML）の読み込みを行います。また、開いている本（あるいは保存済みの別の本）をPDF、EPUB、HTML、`.postext`、Word、IDML、Markdown、設定JSONとして書き出したり、Word読み込みテンプレートを管理したり、Sandboxの確認ダイアログに回答したりできます。
-- **デザイン** — `sandbox_list_designs`、`sandbox_save_design`、`sandbox_try_design`、`sandbox_end_design_trial`、`sandbox_apply_design`、`sandbox_import_design`、`sandbox_export_design`、`sandbox_delete_design`：デザインパネルのギャラリー参照、デザインの保存、適用前の仮プレビュー（試用）と保持・破棄、即時適用や章スタイルとしての登録、デザインファイルの読み書きを行います。
-
-本を変更するツールは、組版処理が落ち着くまで待ってから結果を返すため、次に取得するページ画像は常に最新の状態を反映します（別のビューアータブが開いていても、裏側で正しく組まれて描画されます）。なお、章・リソース・プロジェクトの削除、初期状態への復元、Word文書による本文の上書き、手元の本の置き換えなど取り消せない操作には、影響が大きい操作であることを示すフラグが付いており、実行前にブラウザーが確認を求めます。すべての処理はお使いのブラウザー内で完結するため、エージェントがSandboxの権限を超えた情報に触れることはありません。
-
-WebMCPはまだ策定中の仕様であり、Chromeではオリジントライアルおよび`chrome://flags/#enable-webmcp-testing`で提供されています。WebMCPに未対応のブラウザーでも、ページ内でスクリプトを実行できるエージェント向けに`window.postextWebMcp`（`listTools()`、`executeTool(name, args)`）として同じツール一式を公開しています。ご自身のアプリにSandboxを組み込む際、ツール登録を無効にしたい場合は`webmcp={false}`を指定してください（[Props](#props)を参照）。
-
-具体的な依頼例や各ツールの呼び出し方は、[WebMCP](/ja/docs/webmcp)のページで解説しています。
+全ツールのリファレンスと独自ツール登録用の `registerWebMcpTools` API については、[WebMCP](/ja/docs/webmcp) をご覧ください。
 
 
 ## ホスト版 Sandbox をフレームに埋め込む

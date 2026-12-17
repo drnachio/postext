@@ -106,6 +106,18 @@ export interface IdmlImportSettings {
    *  left out. */
   name?: string;
   locale?: string;
+  /** Include hidden layers and hidden objects (default false: skipped). */
+  hidden?: boolean;
+  /** Include items lying on the pasteboard (default false: skipped). */
+  pasteboard?: boolean;
+  /** Include non-printing items (default false: skipped). */
+  nonPrinting?: boolean;
+  /** How conditional text is imported: 'when' (default), 'visible' or 'all'. */
+  conditions?: 'when' | 'visible' | 'all';
+  /** How tracked changes are imported: 'accept' (default) or 'reject'. */
+  changes?: 'accept' | 'reject';
+  /** Include master items (running heads, folios, master artwork; default true). */
+  masters?: boolean;
 }
 
 const fileBase = (name: string): string => name.replace(/\.[^.]+$/, '');
@@ -132,6 +144,7 @@ export async function convertIdml(file: IdmlImportFile, settings: IdmlImportSett
   const given = linkLookup(settings.links ?? []);
   const pkg = file.package;
   const packageLinks = new Set<string>();
+  const include = (on: boolean): 'skip' | 'include' => (on ? 'include' : 'skip');
   const result = idmlToPostext(file.doc, {
     layout: settings.layout ?? 'auto',
     linkBytes: (link) => {
@@ -144,6 +157,12 @@ export async function convertIdml(file: IdmlImportFile, settings: IdmlImportSett
     ...(pkg ? { fontFiles: fontFilesOf(pkg.archive) } : {}),
     ...(name ? { name } : {}),
     ...(settings.locale ? { locale: settings.locale } : {}),
+    ...(settings.hidden !== undefined ? { hiddenLayers: include(settings.hidden), hiddenObjects: include(settings.hidden) } : {}),
+    ...(settings.pasteboard !== undefined ? { pasteboard: include(settings.pasteboard) } : {}),
+    ...(settings.nonPrinting !== undefined ? { nonPrinting: include(settings.nonPrinting) } : {}),
+    ...(settings.conditions !== undefined ? { conditions: settings.conditions } : {}),
+    ...(settings.changes !== undefined ? { trackedChanges: settings.changes } : {}),
+    ...(settings.masters !== undefined ? { masterItems: settings.masters } : {}),
   });
   return { ...result, packageLinks: [...packageLinks] };
 }

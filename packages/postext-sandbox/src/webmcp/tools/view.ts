@@ -4,6 +4,7 @@
 import { applyHtmlViewerOverrides, resolveDebugConfig, resolveLayoutConfig } from 'postext';
 import type { PostextConfig } from 'postext';
 import { requestSettingsGroup, requestSettingsSection, requestSettingsSwitches, settingsChangedOnly } from '../../context/settingsNavigation.js';
+import { generalSettingsView, type ConfigScope } from '../../editions/configLayers.js';
 import { printPreviewOn, setPrintPreview } from '../../print/printPreviewToggle.js';
 import { dieLinesOn, finishesView, setDieLines, setFinishesView, type FinishesView } from '../../viewport/canvas/specialInksView.js';
 import { EDIT_MODES, editModeNow, selectedFrameNow, setEditMode, type EditMode } from '../../editing/editMode.js';
@@ -16,6 +17,7 @@ import { VIEWPORT_TABS, readViewHash, viewHashFragment } from '../../storage/vie
 import type { PanelId, ViewportTab } from '../../types/index.js';
 import { folioSupported } from '../../viewport/folio/folioSupport.js';
 import { FIT_MARKS_MODES, fitMarksViewOf, setFitMarksChoice, type FitMarksMode } from '../../viewport/composed/fitMarksView.js';
+import { reflowShownNow, setReflowShown } from '../../viewport/composed/reflowView.js';
 import { viewerControls, type ViewerContentsEntry, type ViewerControls, type ViewerSettings } from '../../viewport/viewerControls.js';
 import { SETTLE_TIMEOUT_MS, chapterOf, dispatchAndWait, layOutChapter, pageIndexOf, whenSettled, writeDesignAndWait, type SandboxToolHost } from '../host.js';
 import { ToolError, type WebMcpTool } from '../modelContext.js';
@@ -107,6 +109,8 @@ export function viewState(host: SandboxToolHost): Record<string, unknown> {
     ...pageSelectionState(s.labels),
     panel: s.activePanel ?? 'none',
     ...(s.activeResourceId ? { resource: s.activeResourceId } : {}),
+    ...(s.configLayers ? { configScope: s.configLayers.scope } : {}),
+    ...(s.editingChapterStyle ? { editingChapterStyle: s.editingChapterStyle } : {}),
     settingsHelp: loadSettingsHelpMode(),
     settingsChangedOnly: settingsChangedOnly(),
     sidebarWidth: s.sidebarPercent,
@@ -120,6 +124,7 @@ export function viewState(host: SandboxToolHost): Record<string, unknown> {
     dieLines: dieLinesOn(),
     finishes: finishesView(),
     fitMarks: fitMarksViewOf(s.config.debug),
+    reflowShown: reflowShownNow(),
     largeTargets: host.largeTargets.get(),
     guides: guidesOf(s.config),
     ...(status ? { [s.activeViewport]: compactStatus(status) } : {}),
@@ -161,6 +166,8 @@ export function viewTools(host: SandboxToolHost): WebMcpTool[] {
         settingsSection: { type: 'string', enum: SETTINGS_SECTIONS.map((e) => e.id), description: 'Open the Design panel on this section: its group opens with the section\'s tab shown. sandbox_find_setting names the section a setting is in.' },
         settingsHelp: { type: 'boolean', description: 'Design panel: show the explanation under each setting. Kept for the next time the panel opens.' },
         settingsChangedOnly: { type: 'boolean', description: 'Design panel: list only the settings the book changed. Turning it on opens the panel; the filter goes when the panel closes.' },
+        configScope: { type: 'string', enum: ['all', 'edition'], description: 'A book in several languages: whether the Design panel writes to the general settings (all) or the edition on screen alone (edition).' },
+        editingChapterStyle: { type: ['string', 'null'], description: 'Design panel: edit this chapter style (id in config.chapterStyles) over the book\'s settings, or null to return to the book\'s own settings.' },
         resource: { type: ['string', 'null'], description: 'Open the Resources panel on the resource with this id; null closes the resource that is open and goes back to the list.' },
         scope: { type: 'string', enum: ['chapter', 'book'], description: 'What the viewer lays out: the chapter on screen or the whole book. Applies to the PDF when that is the viewer, to Canvas, Folio and HTML otherwise.' },
         epubLayout: { type: 'string', enum: ['reflowable', 'fixed'], description: 'The EPUB rendition: text that reflows, or the printed pages kept.' },
@@ -182,6 +189,7 @@ export function viewTools(host: SandboxToolHost): WebMcpTool[] {
         dieLines: { type: 'boolean', description: 'Canvas: draw each page\'s die-cut holes and outline (dieCuts) as the dashed magenta die line. Kept as the reader\'s choice in this browser.' },
         finishes: { type: 'string', enum: ['flat', 'sheen', 'map'], description: 'Canvas: how special inks (a colour with a finish) are painted: flat as their screen colour, sheen with their metallic or varnish sheen, map as the map of where each finish prints. Kept as the reader\'s choice in this browser.' },
         fitMarks: { type: 'string', enum: [...FIT_MARKS_MODES, 'book'], description: 'Canvas: the marks of how composed frames fit — all (scaled text and pictures too), problems (frames that do not fit, unknown looks) or none. Kept as the reader\'s choice in this browser, over the book\'s debug.fitMarks (problems unless the book sets another); book forgets the choice and follows the book again. Never drawn in the PDF, HTML, EPUB or Folio.' },
+        reflowShown: { type: 'boolean', description: 'Canvas: show or hide the Reflow panel and its marks on composed pages. Kept as the reader\'s choice in this browser.' },
         largeTargets: { type: 'boolean', description: 'Controls at least 44 px, for touch.' },
         guides: {
           type: 'object',
@@ -226,10 +234,23 @@ export function viewTools(host: SandboxToolHost): WebMcpTool[] {
       if (args.settingsChangedOnly === true && (typeof args.resource === 'string' || (args.panel !== undefined && args.panel !== 'config'))) {
         throw new ToolError('settingsChangedOnly is a filter of the Design panel, which it opens: leave panel and resource out, or set panel to config.');
       }
+      if (args.configScope !== undefined && !s.configLayers) {
+        throw new ToolError('This book is in one language: it has no general/edition design scope.');
+      }
+      if (typeof args.editingChapterStyle === 'string') {
+        const nextScope = (args.configScope as ConfigScope | undefined) ?? s.configLayers?.scope;
+        const scopedBook = nextScope === 'all' && s.configLayers ? generalSettingsView(s.configLayers.shared, s.config) : s.config;
+        const styles = scopedBook.chapterStyles ?? [];
+        if (!styles.some((st) => st.id === args.editingChapterStyle)) {
+          throw new ToolError(`No chapter style ${JSON.stringify(args.editingChapterStyle)}. The book's: ${styles.map((st) => st.id).join(', ') || 'none'}.`);
+        }
+      }
       const notes: string[] = [];
 
       if (args.viewer !== undefined && args.viewer !== s.activeViewport) s = await dispatchAndWait(host, { type: 'SET_VIEWPORT', payload: viewer });
       if (args.mode !== undefined) setEditMode(args.mode as EditMode);
+      if (args.configScope !== undefined) s = await dispatchAndWait(host, { type: 'SET_CONFIG_SCOPE', payload: args.configScope as ConfigScope });
+      if (args.editingChapterStyle !== undefined) s = await dispatchAndWait(host, { type: 'SET_EDITING_CHAPTER_STYLE', payload: args.editingChapterStyle as string | null });
       if (args.scope !== undefined) {
         const scope = args.scope as 'chapter' | 'book';
         s = await dispatchAndWait(host, { type: viewer === 'pdf' ? 'SET_PDF_SCOPE' : 'SET_CANVAS_SCOPE', payload: scope });
@@ -279,6 +300,7 @@ export function viewTools(host: SandboxToolHost): WebMcpTool[] {
       if (args.dieLines !== undefined) setDieLines(args.dieLines as boolean);
       if (args.finishes !== undefined) setFinishesView(args.finishes as FinishesView);
       if (args.fitMarks !== undefined) setFitMarksChoice(args.fitMarks === 'book' ? null : (args.fitMarks as FitMarksMode));
+      if (args.reflowShown !== undefined) setReflowShown(args.reflowShown as boolean);
       if (args.largeTargets !== undefined) host.largeTargets.set(args.largeTargets as boolean);
 
       const settings: ViewerSettings = {};

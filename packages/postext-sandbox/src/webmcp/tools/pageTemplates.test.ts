@@ -42,7 +42,7 @@ describe('page templates through the config tools', () => {
     const leaves = leafEntries(read.effective);
     const paths = [...leaves.keys()].filter((p) => p.startsWith('pageTemplates'));
     expect(paths.length).toBeGreaterThan(30);
-    expect(text(leaves.get('pageTemplates[id=tema].frames[0].takes'))).toBe('"h1"');
+    expect(text(leaves.get('pageTemplates[id=tema].frames[name=titulo].takes'))).toBe('"h1"');
   });
 
   it('writes every field with the value it has, and nothing moves', async () => {
@@ -68,7 +68,7 @@ describe('page templates through the config tools', () => {
     const done = await call('sandbox_set_config', { changes: [{ path: 'pageTemplates[id=tema].frames[1].placement.offset.x', value: mm(6) }], wait: false });
     expect(done.ok).toBe(true);
     const read = await call('sandbox_get_config', { path: 'pageTemplates[id=tema].frames[1].placement' });
-    expect(read.path).toBe('pageTemplates[id=tema].frames[1].placement');
+    expect(read.path).toBe('pageTemplates[id=tema].frames[name=texto].placement');
     expect(text(read.set)).toContain('"x":{"value":6,"unit":"mm"}');
     // The other offset and the anchor stay as they were.
     expect(text(read.set)).toContain('"to":"#titulo"');

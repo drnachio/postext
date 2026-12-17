@@ -76,4 +76,17 @@ describe('the Sandbox Word export (#1397)', () => {
     expect(asked).toBe(0);
     expect(Object.keys(files).some((f) => f.startsWith('word/fonts/'))).toBe(false);
   });
+
+  it('skips fontProvider when embedFonts is false on formatted export', async () => {
+    let asked = 0;
+    const bytes = await buildWordExport({
+      ...input('chapter'),
+      variant: 'formatted',
+      embedFonts: false,
+      title: 'Guide',
+      fontProvider: async () => { asked++; throw new Error('not asked'); },
+    });
+    expect(isExportedDocx(bytes)).toBe(true);
+    expect(asked).toBe(0);
+  });
 });

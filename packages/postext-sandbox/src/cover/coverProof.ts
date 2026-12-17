@@ -11,9 +11,9 @@ import { paintCoverPage, type CoverCanvas } from './paintCover.js';
 
 export const PROOF_DPI = 300;
 
-export function paintCoverProof(built: BuiltCover, doc: VDTDocument, families: GuidesState['families']): CoverCanvas | null {
+export function paintCoverProof(built: BuiltCover, doc: VDTDocument, families: GuidesState['families'], dpi = PROOF_DPI): CoverCanvas | null {
   const space = sheetSpace(built.sheet, doc);
-  const k = PROOF_DPI / 25.4;
+  const k = dpi / 25.4;
   const whole = coverCanvas();
   const out = coverCanvas();
   if (!whole || !out || !paintCoverPage(doc, whole, k / space.k)) return null;

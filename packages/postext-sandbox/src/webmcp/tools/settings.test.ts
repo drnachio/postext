@@ -16,7 +16,7 @@ describe('every setting the engine resolves', () => {
     for (const [path, value] of before) {
       if (path.startsWith('customFonts')) continue;
       // What names an item of a list is not a setting of the item.
-      if (/\[(id|level)=[^\]]+\]\.(id|level)$/.test(path)) continue;
+      if (/\[(id|level|name)=[^\]]+\]\.(id|level|name)$/.test(path)) continue;
       let next: unknown;
       if (typeof value === 'boolean') next = !value;
       else if (typeof value === 'number') next = Number.isInteger(value) ? value + 1 : Math.round(value * 1.25 * 1000) / 1000;
@@ -69,8 +69,8 @@ describe('a composed frame\'s overlap', () => {
     const done = await call('sandbox_set_config', { changes: [{ path, value }], wait: false });
     expect(done.ok, text(done)).toBe(true);
     const after = leafEntries((await call('sandbox_get_config', { effective: true })).effective);
-    // Read back by the frame's place in the list.
-    const read = 'pageTemplates[id=card].frames[1].overlap';
+    // Read back by the frame's name in the list.
+    const read = 'pageTemplates[id=card].frames[name=badge].overlap';
     expect(after.get(read)).toBe(value);
     expect(moved(before, after).filter((p) => p !== read)).toEqual([]);
   });
@@ -91,8 +91,8 @@ describe('modules side by side', () => {
     return { chapters, markdown: chapters[0]!.markdown, config };
   };
   it.each([
-    ['pageTemplates[id=shell].groups[name=pair].kind', 'row', 'pageTemplates[id=shell].groups[1].kind', 'row'],
-    ['pageTemplates[id=shell].groups[name=pair].templates', ['box'], 'pageTemplates[id=shell].groups[1].templates[0]', 'box'],
+    ['pageTemplates[id=shell].groups[name=pair].kind', 'row', 'pageTemplates[id=shell].groups[name=pair].kind', 'row'],
+    ['pageTemplates[id=shell].groups[name=pair].templates', ['box'], 'pageTemplates[id=shell].groups[name=pair].templates[0]', 'box'],
     ['pageTemplates[id=box].width', { percent: 40 }, 'pageTemplates[id=box].width.percent', 40],
   ] as const)('writes %s and nothing else moves', async (path, value, read, want) => {
     const { call } = harness(composed() as never);
@@ -181,7 +181,7 @@ describe('modules nested and sharing a row', () => {
     return { chapters, markdown: chapters[0]!.markdown, config };
   };
   it.each([
-    ['pageTemplates[id=shell].groups[name=column].within', 'band', 'pageTemplates[id=shell].groups[2].within', 'band'],
+    ['pageTemplates[id=shell].groups[name=column].within', 'band', 'pageTemplates[id=shell].groups[name=column].within', 'band'],
     ['pageTemplates[id=box].grow', 2, 'pageTemplates[id=box].grow', 2],
     ['pageTemplates[id=box].shrink', 1, 'pageTemplates[id=box].shrink', 1],
   ] as const)('writes %s and nothing else moves', async (path, value, read, want) => {
@@ -208,8 +208,8 @@ describe('a box that grows with the frames inside it', () => {
     return { chapters, markdown: chapters[0]!.markdown, config };
   };
   it.each([
-    ['pageTemplates[id=card].frames[name=box].growWith', 'children', 'pageTemplates[id=card].frames[0].growWith', 'children'],
-    ['pageTemplates[id=card].frames[name=box].growWith', ['note'], 'pageTemplates[id=card].frames[0].growWith[0]', 'note'],
+    ['pageTemplates[id=card].frames[name=box].growWith', 'children', 'pageTemplates[id=card].frames[name=box].growWith', 'children'],
+    ['pageTemplates[id=card].frames[name=box].growWith', ['note'], 'pageTemplates[id=card].frames[name=box].growWith[0]', 'note'],
   ] as const)('writes %s = %j and nothing else moves', async (path, value, read, want) => {
     const { call } = harness(composed() as never);
     const before = leafEntries((await call('sandbox_get_config', { effective: true })).effective);

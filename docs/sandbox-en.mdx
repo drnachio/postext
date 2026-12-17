@@ -121,7 +121,7 @@ Keyboard shortcuts in the editor and search bar:
 - **Cmd/Ctrl+Z** immediately after replacing: undo the replacement; **Shift+Cmd/Ctrl+Z**: redo it.
 - **Esc**: close the bar and return focus to the editor.
 
-While a CJK input method (IME) is actively composing, **Enter** and **Esc** remain bound to the IME. Agents can run identical searches programmatically via `sandbox_search_text` and `sandbox_replace_text`.
+While a CJK input method (IME) is actively composing, **Enter** and **Esc** remain bound to the IME. Agents can run identical searches programmatically via `sandbox_read_text` (`action: "search"`) and `sandbox_edit_text` (`action: "replace"`).
 
 #### Books panel
 
@@ -313,7 +313,7 @@ Lists every entry the chapters define in `:::terms` blocks (see [Glossaries and 
 - **Delete** takes the entry out of its block; its uses stay in the text and are reported.
 - **Import** reads a CSV file whose first row names the columns (`id`, `kind`, `term`, `plural`, `short`, `long`, `description`… or *definition*, *abbreviation*, *expansion*) or a LaTeX `glossaries` file (`\newglossaryentry`, `\longnewglossaryentry`, `\newacronym`, `\newabbreviation`, with the LaTeX turned into inline Markdown). Before anything changes, a preview lists what becomes of each entry: added, left out, or replacing the book's entry of the same id when you choose **Replace them**.
 
-Every change is one step of the undo history. Agents do the same with `sandbox_glossary`, `sandbox_save_glossary_entry`, `sandbox_delete_glossary_entry`, `sandbox_glossary_insert`, `sandbox_import_glossary` ([WebMCP](/en/docs/webmcp)). Since postext 1.132.
+Every change is one step of the undo history. Agents do the same with `sandbox_list_assets` (`kind: "glossary"`) and `sandbox_edit_glossary` ([WebMCP](/en/docs/webmcp)). Since postext 1.132.
 
 #### Fonts panel
 

@@ -4,14 +4,17 @@
 // an edited export back into the book, as the Manuscript panel's export
 // dialog and review dialog do.
 
+import type { VDTDocument } from 'postext';
 import { DocxReadError, type DocxComment, type DocxEdit, type DocxImportNote } from 'postext/word';
+import { layOutBookPrint } from '../../../book/printChain.js';
 import type { SandboxState } from '../../../context/SandboxContext.js';
+import { ensureConfigFontsLoaded } from '../../../controls/fonts/fontLoader.js';
 import { downloadBytes } from '../../../storage/persistence.js';
 import { createPdfFontProvider } from '../../../viewport/pdf/pdfFontProvider.js';
 import { DOCX_MIME, buildWordExport, docxFileName, type WordExportNote, type WordVariant } from '../../../word/wordExport.js';
 import { isWordExport, rebuildWordMap, reviewChanges, reviewWordEdits, writeWordEdits } from '../../../word/wordEdits.js';
 import { chapterText, stateReaches } from '../../chapterEdits.js';
-import { layoutConfig, type SandboxToolHost } from '../../host.js';
+import { layOutChapter, layoutConfig, whenSettled, type SandboxToolHost } from '../../host.js';
 import { ToolError, type WebMcpTool } from '../../modelContext.js';
 import { WAIT_PARAM, fileParam, layoutAnswer } from '../book.js';
 import { readFileInput, type FileInput } from '../resources.js';
@@ -60,9 +63,16 @@ function describeImportNote(s: SandboxState, n: DocxImportNote): Record<string, 
 
 export const VARIANT_PARAM = {
   type: 'string',
-  enum: ['semantic', 'formatted'],
-  description: "docx: both are flowing, editable text built from the Markdown (Word styles, lists, footnotes, tables), for Word or Google Docs. semantic is content only: plain styles that name each part and no page design, for correcting the words. formatted (default) is the same text with the book's design as far as Word allows (page size, margins, columns, embedded fonts, openers, boxes, running heads). Both carry the marks that take the edits made in Word back into the book (sandbox_apply_word_edits).",
+  enum: ['semantic', 'formatted', 'facsimile'],
+  description: "docx: semantic is content only (plain styles that name each part, no page design, for correcting the words); formatted (default) is flowing, editable text with the book's design as far as Word allows (page size, margins, columns, embedded fonts, openers, boxes, running heads); facsimile sets the PDF's pages line by line in placed text boxes, for visual comparison. All three carry the marks that take edits made in Word back into the book (sandbox_apply_word_edits).",
 } as const;
+
+export const EMBED_FONTS_PARAM = {
+  type: 'boolean',
+  description: "docx (formatted, facsimile): embed the book's font files in the .docx (default true; false names the fonts without embedding them). Ignored for semantic.",
+} as const;
+
+let wordBuilds = 0;
 
 /** `sandbox_export` with format docx: the file, downloaded or handed back. */
 export async function exportWordFile(
@@ -70,26 +80,54 @@ export async function exportWordFile(
   args: Record<string, unknown>,
   bookName: string,
   maxDataBytes: number,
+  signal?: AbortSignal,
 ): Promise<Record<string, unknown>> {
   const variant = (args.variant as WordVariant | undefined) ?? 'formatted';
   const scope = (args.scope as 'chapter' | 'book' | undefined) ?? 'book';
+  const embedFonts = args.embedFonts as boolean | undefined;
   const s = host.store.getSnapshot();
+  const config = layoutConfig(s);
   const notes: WordExportNote[] = [];
+  let docs: VDTDocument[] | undefined;
   let bytes: Uint8Array;
+  const clientId = `webmcp:docx:${++wordBuilds}`;
+  const cancel = () => host.layout.cancel(clientId);
+  signal?.addEventListener('abort', cancel, { once: true });
   try {
+    if (variant === 'facsimile') {
+      await whenSettled(host, { signal });
+      await ensureConfigFontsLoaded(config, s.chapters.map((c) => c.markdown)).catch(() => undefined);
+      if (scope === 'chapter') {
+        const { doc } = await layOutChapter(host, s.activeChapterId, signal);
+        docs = [doc];
+      } else {
+        docs = await layOutBookPrint({
+          plan: host.store.getPlan(s),
+          chapters: s.chapters,
+          resources: s.resources,
+          config,
+          build: (content, cfg, opts) => host.layout.build({ clientId, priority: 'pdf', content, config: cfg, cacheKey: opts.cacheKey }),
+        });
+      }
+    }
     bytes = await buildWordExport({
       variant,
       scope,
       chapters: s.chapters,
       activeChapterId: s.activeChapterId,
       resources: s.resources,
-      config: layoutConfig(s),
+      config,
       title: bookName,
-      ...(variant === 'formatted' ? { fontProvider: createPdfFontProvider() } : {}),
+      ...(docs ? { docs } : {}),
+      ...(embedFonts !== undefined ? { embedFonts } : {}),
+      ...(variant !== 'semantic' && embedFonts !== false ? { fontProvider: createPdfFontProvider() } : {}),
       onNote: (n) => notes.push(n),
     });
   } catch (err) {
+    if (err instanceof ToolError || (err instanceof DOMException && err.name === 'AbortError')) throw err;
     throw new ToolError(`The Word document could not be written: ${messageOf(err)}`);
+  } finally {
+    signal?.removeEventListener('abort', cancel);
   }
   const active = s.chapters.find((c) => c.id === s.activeChapterId);
   const file = docxFileName(bookName, scope === 'chapter' && s.chapters.length > 1 ? active?.title ?? '' : null);
@@ -100,6 +138,7 @@ export async function exportWordFile(
     file,
     bytes: bytes.byteLength,
     mimeType: DOCX_MIME,
+    ...(docs ? { pages: docs.reduce((n, d) => n + d.pages.length, 0) } : {}),
     ...(notes.length > 0 ? { notes: notes.map((n) => describeNote(s, n)) } : {}),
   };
   if (args.deliver === 'data') {

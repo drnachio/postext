@@ -176,7 +176,7 @@ describe('the resource tools', () => {
     expect(blobs.get(master)!.contentType).toBe('application/pdf');
     expect(svg().inlineFonts).toBe(false);
 
-    const read = await call('sandbox_list_resources', { id: 'diagram-one' });
+    const read = await call('sandbox_list_assets', { kind: 'resources', id: 'diagram-one' });
     expect(read.svg).toBe(SVG);
     expect(read.fonts).toEqual({ embedded: false, faces: [{ face: 'Lora 700', status: 'kept' }] });
 
@@ -215,7 +215,7 @@ describe('the resource tools', () => {
     expect(table().styleId).toBe('ruled');
 
     // The cells as stored, with a merge, a fill and a picture laid on.
-    const read = await call('sandbox_list_resources', { id: 'sizes' });
+    const read = await call('sandbox_list_assets', { kind: 'resources', id: 'sizes' });
     expect(read.tableStyles).toEqual([{ id: 'ruled', name: 'Ruled' }]);
     const cells = read.resource.table.model.rows;
     cells[0][0] = { ...cells[0][0], colSpan: 2 };
@@ -228,14 +228,14 @@ describe('the resource tools', () => {
     expect(table()).toMatchObject({ styleId: 'ruled', model: { headerRowCount: 1, columnWidths: [1, 2, 2] } });
 
     // What is read back is what is taken.
-    const again = await call('sandbox_list_resources', { id: 'sizes' });
+    const again = await call('sandbox_list_assets', { kind: 'resources', id: 'sizes' });
     const before = JSON.stringify(table());
     await call('sandbox_save_resource', { id: 'sizes', table: { cells: again.resource.table.model.rows }, wait: false });
     expect(JSON.stringify(table())).toBe(before);
 
     // New texts leave the formatting where it is.
     await call('sandbox_save_resource', { id: 'sizes', table: { rows: [['Format', '', 'For'], ['B', 'B5', 'Paperbacks'], ['', 'B4', 'Posters'], ['C', 'C5', 'Envelopes']] }, wait: false });
-    expect((await call('sandbox_list_resources', { id: 'sizes' })).rows).toEqual([['Format', '', 'For'], ['B', 'B5', 'Paperbacks'], ['', 'B4', 'Posters'], ['C', 'C5', 'Envelopes']]);
+    expect((await call('sandbox_list_assets', { kind: 'resources', id: 'sizes' })).rows).toEqual([['Format', '', 'For'], ['B', 'B5', 'Paperbacks'], ['', 'B4', 'Posters'], ['C', 'C5', 'Envelopes']]);
     expect(table().model.rows[0]![0]).toEqual({ content: 'Format', isHeader: true, colSpan: 2 });
     expect(table().model.rows[1]![0]).toEqual({ content: 'B', background: { hex: '#eeeeee', model: 'hex' }, rowSpan: 2 });
     expect(table().model.rows[1]![1]).toEqual({ content: 'B5', image: { resourceId: 'logo', width: 0.5 }, align: 'right' });
@@ -329,7 +329,7 @@ describe('the resource tools', () => {
 
       // With nothing said of it, the empty video "Add video" makes.
       expect((await call('sandbox_save_resource', { video: {}, wait: false })).resource).toMatchObject({ id: 'video', kind: 'video', typeId: 'video', video: { source: 'youtube' } });
-      await call('sandbox_delete_resource', { id: 'video', wait: false });
+      await call('sandbox_delete', { kind: 'resource', id: 'video', wait: false });
 
       // An address alone is a self-hosted video played from it.
       const stream = await call('sandbox_save_resource', { id: 'Lecture', video: { url: 'https://media.example.com/lecture/master.m3u8', player: { exclusive: false, preload: 'none' } }, wait: false });
@@ -341,10 +341,98 @@ describe('the resource tools', () => {
       expect((await call('sandbox_save_resource', { id: 'lecture', video: { fetchPoster: true } })).error).toMatch(/fetchPoster asks YouTube or Vimeo/);
       expect((await call('sandbox_save_resource', { id: 'lecture', image: png(4, 4) })).ok).toBe(true);
       expect((await call('sandbox_save_resource', { id: 'lecture', video: { start: 1 } })).error).toMatch(/"lecture" is a bitmap resource\. A video is a resource of its own/);
-      expect((await call('sandbox_list_resources')).resources.map((r: { id: string; kind: string; source?: string }) => [r.id, r.kind, r.source])).toEqual([['the-talk', 'video', 'vimeo'], ['lecture', 'bitmap', undefined]]);
+      expect((await call('sandbox_list_assets', { kind: 'resources' })).resources.map((r: { id: string; kind: string; source?: string }) => [r.id, r.kind, r.source])).toEqual([['the-talk', 'video', 'vimeo'], ['lecture', 'bitmap', undefined]]);
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+
+  it('counts parsed references with resourceIdRanges, ignoring code spans', async () => {
+    const chapters = [
+      chapter('a', 'Opening', '# Opening\n\nSee :ref{id="map"} and :ref{id=map} and \\ref{map}.\n\n::resource{id="map"}\n\nCode `:ref{id="map"}` and text id="map" are not references.\n'),
+      chapter('b', 'Second', '# Second\n\nAgain :ref{id="map"}.\n'),
+    ];
+    const { call } = harness({ chapters, markdown: chapters[0]!.markdown });
+    await call('sandbox_save_resource', { id: 'map', image: png(100, 100), wait: false });
+
+    const list = await call('sandbox_list_assets', { kind: 'resources' });
+    expect(list.resources[0].usedInText).toBe(5);
+    const detail = await call('sandbox_list_assets', { kind: 'resources', id: 'map' });
+    expect(detail.usedInText).toBe(5);
+    const deleted = await call('sandbox_delete', { kind: 'resource', id: 'map', wait: false });
+    expect(deleted.stillUsedInText).toBe(5);
+  });
+
+  it('creates, lists, and updates diagram resources, listCaption, printColor, and contour', async () => {
+    const { call, get } = harness({ config: { diagramThemes: [{ id: 'custom-theme', name: 'Custom' }] } as PostextConfig });
+    const created = await call('sandbox_save_resource', {
+      id: 'flow',
+      diagram: { format: 'mermaid', source: 'flowchart TD\n  A --> B', theme: 'blueprint', nudge: { B: { x: 1.5, y: -0.5 } }, reveal: 'steps' },
+      caption: 'A long diagram caption',
+      listCaption: 'Short flow',
+      wait: false,
+    });
+    expect(created).toMatchObject({ ok: true, id: 'flow', created: true });
+    expect(get().resources[0]).toMatchObject({
+      kind: 'diagram',
+      typeId: 'figure',
+      caption: 'A long diagram caption',
+      listCaption: 'Short flow',
+      diagram: { format: 'mermaid', source: 'flowchart TD\n  A --> B', theme: 'blueprint', nudge: { B: { x: 1.5, y: -0.5 } }, reveal: 'steps' },
+    });
+
+    const summary = await call('sandbox_list_assets', { kind: 'resources' });
+    expect(summary.resources[0]).toMatchObject({
+      id: 'flow',
+      kind: 'diagram',
+      listCaption: 'Short flow',
+      format: 'mermaid',
+      theme: 'blueprint',
+    });
+    const detail = await call('sandbox_list_assets', { kind: 'resources', id: 'flow' });
+    expect(detail.diagram).toEqual({
+      format: 'mermaid',
+      theme: 'blueprint',
+      source: 'flowchart TD\n  A --> B',
+      nudge: { B: { x: 1.5, y: -0.5 } },
+      reveal: 'steps',
+    });
+    expect(detail.diagramThemes).toEqual([{ id: 'custom-theme', name: 'Custom' }]);
+
+    // Update diagram fields & clear listCaption
+    await call('sandbox_save_resource', {
+      id: 'flow',
+      diagram: { format: 'dot', source: 'digraph { a -> b }', theme: null, nudge: null, reveal: null },
+      listCaption: '',
+      wait: false,
+    });
+    expect(get().resources[0]!.diagram).toEqual({ format: 'dot', source: 'digraph { a -> b }' });
+    expect('listCaption' in get().resources[0]!).toBe(false);
+    expect((await call('sandbox_save_resource', { diagram: { format: 'mermaid' } })).error).toMatch(/needs diagram\.source/);
+
+    // printColor and contour on a bitmap resource
+    await call('sandbox_save_resource', {
+      id: 'photo',
+      image: png(400, 300),
+      printColor: { embeddedProfile: 'use', grayDotGain: 20, cmykProfile: 'convert' },
+      contour: { alpha: false, threshold: 0.4, margin: { value: 4, unit: 'pt' }, points: [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 0.5, y: 1 }] },
+      wait: false,
+    });
+    const photo = get().resources.find((r) => r.id === 'photo')!;
+    expect(photo.printColor).toEqual({ embeddedProfile: 'use', grayDotGain: 20, cmykProfile: 'convert' });
+    expect(photo.contour).toEqual({ alpha: false, threshold: 0.4, margin: { value: 4, unit: 'pt' }, points: [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 0.5, y: 1 }] });
+
+    const photoList = await call('sandbox_list_assets', { kind: 'resources' });
+    expect(photoList.resources.find((r: { id: string }) => r.id === 'photo').printColor).toEqual({ embeddedProfile: 'use', grayDotGain: 20, cmykProfile: 'convert' });
+
+    // Partial update & clearing with null
+    await call('sandbox_save_resource', { id: 'photo', printColor: { grayDotGain: null }, contour: { points: null }, wait: false });
+    expect(get().resources.find((r) => r.id === 'photo')!.printColor).toEqual({ embeddedProfile: 'use', cmykProfile: 'convert' });
+    expect(get().resources.find((r) => r.id === 'photo')!.contour).toEqual({ alpha: false, threshold: 0.4, margin: { value: 4, unit: 'pt' } });
+
+    await call('sandbox_save_resource', { id: 'photo', printColor: null, contour: null, wait: false });
+    expect('printColor' in get().resources.find((r) => r.id === 'photo')!).toBe(false);
+    expect('contour' in get().resources.find((r) => r.id === 'photo')!).toBe(false);
   });
 });
 
@@ -366,7 +454,7 @@ describe('the font tools', () => {
     expect(fonts.has(first)).toBe(false);
     expect(fonts.size).toBe(2);
 
-    const listed = await call('sandbox_list_fonts');
+    const listed = await call('sandbox_list_assets', { kind: 'fonts' });
     // The body's family first; what else the defaults set comes after.
     expect(listed.inUse[0]).toEqual({ family: 'Fabrik', roles: ['body', 'headings'], source: 'custom' });
     expect(listed.inUse.slice(1).every((f: { roles: string[] }) => f.roles.join() === 'other')).toBe(true);
@@ -387,11 +475,11 @@ describe('the font tools', () => {
     expect((await call('sandbox_save_font', { action: 'rename_family', family: 'Fabrik Text' })).error).toBe('rename_family needs the new name (newFamily).');
 
     // One face among several, by its file.
-    const removed = await call('sandbox_save_font', { action: 'remove', family: 'Fabrik Text', fileName: 'Fabrik-Bold.woff2', wait: false });
+    const removed = await call('sandbox_delete', { kind: 'font', family: 'Fabrik Text', fileName: 'Fabrik-Bold.woff2', wait: false });
     expect(removed).toMatchObject({ removedFaces: 1, familyRemoved: false, faces: [{ weight: 300, style: 'italic', file: 'Fabrik-Book.woff2' }] });
     expect(fonts.size).toBe(1);
-    expect((await call('sandbox_save_font', { action: 'remove', family: 'Fabrik Text', weight: 900 })).error).toMatch(/has no face of that file name, weight and style/);
-    expect((await call('sandbox_save_font', { action: 'remove' })).error).toBe('remove needs the family\'s name (family).');
+    expect((await call('sandbox_delete', { kind: 'font', family: 'Fabrik Text', weight: 900 })).error).toMatch(/has no face of that file name, weight and style/);
+    expect((await call('sandbox_delete', { kind: 'font' })).error).toBe('remove needs the family\'s name (family).');
   });
 
   it('take every custom font away', async () => {
@@ -399,9 +487,29 @@ describe('the font tools', () => {
     await call('sandbox_save_font', { action: 'add', family: 'One', file: font('one.ttf'), wait: false });
     await call('sandbox_save_font', { action: 'add', family: 'Two', style: 'italic', file: font('two.otf'), wait: false });
     expect(fonts.size).toBe(2);
-    expect(await call('sandbox_save_font', { action: 'remove_all', wait: false })).toMatchObject({ ok: true, removedFamilies: ['One', 'Two'], removedFaces: 2 });
+    expect(await call('sandbox_delete', { kind: 'font', allFaces: true, wait: false })).toMatchObject({ ok: true, removedFamilies: ['One', 'Two'], removedFaces: 2 });
     expect(get().config.customFonts).toBeUndefined();
     expect(fonts.size).toBe(0);
     expect((await call('sandbox_save_font', { action: 'add', family: 'One', file: { base64: base64('x'), fileName: 'one.txt' } })).error).toMatch(/is not a font file the Sandbox takes/);
+  });
+
+  it('lists fontVariations and sets custom font metadata (fallback and redistributable)', async () => {
+    const variations = [{ name: 'Roboto Condensed', family: 'Roboto Flex', axes: { wdth: 75 } }];
+    const { call, get } = harness({ config: { fontVariations: variations } as PostextConfig });
+    await call('sandbox_save_font', { action: 'add', family: 'Brand', file: font('brand.woff2'), wait: false });
+
+    const set = await call('sandbox_save_font', { action: 'set_metadata', family: 'Brand', fallback: 'Inter', redistributable: false, wait: false });
+    expect(set).toMatchObject({ ok: true, family: 'Brand', fallback: 'Inter', redistributable: false });
+    expect(get().config.customFonts![0]).toMatchObject({ name: 'Brand', fallback: 'Inter', redistributable: false });
+
+    const listed = await call('sandbox_list_assets', { kind: 'fonts' });
+    expect(listed.fontVariations).toEqual(variations);
+    expect(listed.custom[0]).toMatchObject({ family: 'Brand', fallback: 'Inter', redistributable: false });
+
+    const cleared = await call('sandbox_save_font', { action: 'set_metadata', family: 'Brand', fallback: null, redistributable: true, wait: false });
+    expect(cleared).toMatchObject({ ok: true, family: 'Brand', redistributable: true });
+    expect('fallback' in get().config.customFonts![0]!).toBe(false);
+    expect('redistributable' in get().config.customFonts![0]!).toBe(false);
+    expect((await call('sandbox_save_font', { action: 'set_metadata', family: 'Brand' })).error).toBe('set_metadata needs fallback or redistributable.');
   });
 });

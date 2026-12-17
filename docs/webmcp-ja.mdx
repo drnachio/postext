@@ -3,48 +3,44 @@
 export const metadata = {
   title: 'WebMCP：Sandboxで作業するエージェント',
   sidebarTitle: 'WebMCP',
-  description: 'ブラウザー上のAIエージェントが71種類のWebMCPツールを使ってPostext Sandboxを操作する方法を解説。ページの視覚確認、組版設定の変更、本文の編集、図版や表・フォントの追加、品質検査、各種形式への書き出しまで、具体的な引数と応答例を交えて紹介します。',
+  description: '統合された27個のsandbox_*ツールと8個のsite_*ツールを通じてAIエージェントをPostext Sandboxに接続し、ページ確認、デザイン調整、本文編集、品質検査、各種書き出しをリアルタイムで行います。',
   lang: 'ja',
-  lastUpdated: '2026-12-13',
-  readingTime: '14分',
+  lastUpdated: '2026-12-17',
+  readingTime: '8分',
   order: 59,
-  plainSummary: "このページでは、Postext Sandboxで開いている本の組版や編集作業をAIアシスタントに任せる方法を解説します。Sandboxを起動している間、アシスタントにはページを画像として確認する、デザイン設定を調整する、本文や章を編集する、図版や表を加える、組版の警告を点検する、完成データを書き出すといった専用ツールが公開されます。たとえば「本文を少し大きくして、全体が40ページ以内に収まるか確かめて」と普段の言葉で頼むだけで、アシスタントがツールを使って試算し、結果の版面を見せてくれます。処理はすべてお使いのブラウザー内で完結し、外部サーバーへ原稿が送信されることはありません。アシスタントの接続方法から、用途別の実践的な使い分け、全ツールの仕様までを順に説明します。",
+  plainSummary: "このページでは、WebMCPを使ってAIエージェントをPostext本体とブラウザー上のPostext Sandboxへ直接接続する方法を説明します。postext.devのすべてのページは8個のsite_*ツール（検索、Markdown取得、レシピ集、用語集、ページ遷移）を登録し、Sandboxを開くとさらに27個の統合sandbox_*ツールが追加されます。各ツールは3つの明確な安全区分（読み取り専用の検査9個、取り消し可能な編集・書き出し16個、取り消せない破壊的操作2個）に分かれており、すべてブラウザー内のネイティブdocument.modelContextまたはwindow.postextWebMcpでローカル実行されます。",
 };
 
 # WebMCP
 
-**ブラウザー上のAIエージェントが、Sandboxで開いている本を直接操作します。版面を確認し、設定や本文を直し、もう一度見開きで確かめる——デザイナーと同じ作業サイクルをリアルタイムで回せます**。
+**AIエージェントにSandboxで開いている本を直接操作させ、組版済みページの検査、設定や本文の編集、品質チェック、書き出しをリアルタイムで行えます。**
 
-[Sandbox](/ja/docs/sandbox)は、[WebMCP](https://webmachinelearning.github.io/webmcp/)を通じてAIエージェントに専用のツール群を公開しています。WebMCPは、Webページがブラウザー内のAIモデルへ構造化ツールを直接提供するためのWeb標準の草案です。エージェントはこのツールを使うため、メニューを手探りでクリックする必要がありません。本の構成を読み取り、12ページの仕上がり画像を呼び出し、`bodyText.fontSize`を`10.5pt`に引き上げて章が18ページから19ページに増えたことを確認し、元に戻す——人間の組版者やデザイナーが目で確かめながら進める調整を、そのままお使いのブラウザーの中で実行できます。
+[Sandbox](/ja/docs/sandbox)は[WebMCP](https://webmachinelearning.github.io/webmcp/)を通じてエンジン全体を外部公開し、`document.modelContext`に構造化ツールを登録します（Playwright、Puppeteer、DevTools、拡張機能向けに`window.postextWebMcp`へもミラー公開されます）。`postext.dev`の全ページで**8個の`site_*`ツール**が登録され、Sandboxをマウントすると**27個の統合`sandbox_*`ツール**が加わります。少ないトークン数で収まるコンパクトなスキーマと厳格な3段階の安全注釈を備え、Sandboxの全機能をカバーします。
 
-Sandboxがアクティブな間は、`sandbox_`で始まる71個のツールが登録されます。さらに、postext.devのどのページでも利用できるサイト共通の`site_*`ツールが8個あります。以下では、エージェントに頼みたい作業ごとにツールを整理し、実際の呼び出し例と応答のかたちを見ていきます。
-
-<Illustration name="WebMcpArchitecture" data='{"title":"AIエージェントがWebMCP経由でPostextを操作するしくみ","desc":"エージェントはページ上の構造化ツールを検出し、ドキュメント参照やSandbox操作を行って整形されたJSONを受け取ります。","caption":"WebMCPはブラウザーを橋渡しにし、AIエージェントとPostextエンジンを安全に直接つなぎます。","agentTitle":"AIエージェント","agentSub":"ブラウザー内","toolsTitle":"WebMCPツール","tools":["search_docs / get_doc","open_sandbox / inspect","check_layout / export"],"siteTitle":"サイトとSandbox","siteSub":"稼働中のPostextエンジン","reqLabel":"呼び出し","resLabel":"JSON"}' />
+<Illustration name="WebMcpArchitecture" data='{"title":"AIエージェントがWebMCP経由でPostextを操作するしくみ","desc":"エージェントはページ上の構造化ツールを直接検出し、ドキュメントを検索したりSandboxで本を編集したりして、整形されたJSONやページ画像を受け取ります。","caption":"WebMCPはブラウザーを橋渡しにし、AIエージェントとPostextエンジンを安全に直接つなぎます。","agentTitle":"AIエージェント","agentSub":"ブラウザー内","toolsTitle":"WebMCPツール","tools":["site_search / site_read_page","sandbox_inspect / set_config","sandbox_get_warnings / export"],"siteTitle":"サイトとSandbox","siteSub":"稼働中のPostextエンジン","reqLabel":"呼び出し","resLabel":"JSON"}' />
 
 ## エージェントをつなぐ
 
-### WebMCPのあるブラウザー
+### ネイティブWebMCP（`document.modelContext`）
 
-Sandboxが画面にマウントされると、ツール群が自動的に`document.modelContext`へ登録され、ページを離れると登録が解除されます。ページのツールを読み取れるブラウザー連携エージェントであればそのままツールを発見できるため、Postext側で特別なインストールや設定を行う必要はありません。
+Sandboxがマウントされると`document.modelContext`へツールが自動登録され、ページを離れると自動解除されます。Chromeではオリジントライアルまたは`chrome://flags/#enable-webmcp-testing`でWebMCPを有効化できます。
 
-WebMCPはまだ標準化の草案段階にあり、Chromeではオリジントライアルまたは`chrome://flags/#enable-webmcp-testing`フラグを有効にすることで利用できます。登録されるツールは表示中のページに応じて切り替わり、トップページやドキュメントでは8個の`site_*`ツールが、Sandboxを開くと71個の`sandbox_*`ツールが加わります。
+### あらゆるブラウザーやスクリプトから（`window.postextWebMcp`）
 
-### そのほかのブラウザー：`window.postextWebMcp`
-
-ブラウザーがWebMCPにネイティブ対応しているかどうかにかかわらず、ページはまったく同じツール群を`window.postextWebMcp`にも公開しています。したがって、ページ内でJavaScriptを実行できる環境であればどれでも利用できます。PuppeteerやPlaywrightといった自動テストツール、ブラウザーを操作するMCPサーバー（Chrome DevTools MCPなど）、ブラウザー拡張機能、あるいは開発者コンソールから直接呼び出すことも可能です。
+まったく同じツール群が、すべてのブラウザーで`window.postextWebMcp`にミラー公開されています。
 
 ```js
-// このページにあるツール
+// Inspect registered tools and schemas
 postextWebMcp.listTools().map((t) => t.name);
 
-// ツールを1つ実行する：名前と、引数を収めたオブジェクト
+// Call any tool directly
 await postextWebMcp.executeTool('sandbox_get_state', {});
 await postextWebMcp.executeTool('sandbox_set_config', {
   changes: [{ path: 'bodyText.fontSize', value: '10.5pt' }],
 });
 ```
 
-同じ操作をPuppeteerのスクリプトから呼び出し、1ページ目をPNG画像として保存する例は次のとおりです。
+Puppeteerから1ページ目をPNGとしてレンダリングする例：
 
 ```js
 import fs from 'node:fs';
@@ -52,499 +48,124 @@ import puppeteer from 'puppeteer';
 
 const browser = await puppeteer.launch();
 const page = await browser.newPage();
-await page.goto('https://postext.dev/ja/sandbox');
+await page.goto('https://postext.dev/en/sandbox');
 await page.waitForFunction(() => window.postextWebMcp?.listTools().some((t) => t.name === 'sandbox_get_state'));
 await page.waitForFunction(async () => (await window.postextWebMcp.executeTool('sandbox_get_state', {})).ready);
 
-const result = await page.evaluate(() =>
+const res = await page.evaluate(() =>
   window.postextWebMcp.executeTool('sandbox_render_page', { chapter: 1, position: 1, width: 1200, format: 'png' }),
 );
-const picture = result.content.find((part) => part.type === 'image');
-fs.writeFileSync('page-1.png', Buffer.from(picture.data, 'base64'));
+const img = res.content.find((p) => p.type === 'image');
+fs.writeFileSync('page-1.png', Buffer.from(img.data, 'base64'));
 await browser.close();
 ```
 
-なお、新しいブラウザープロファイルで起動するとローカルの保存領域も空になるため、お手元のプロジェクトではなくサンプルの本が開きます。ご自身の本を操作したい場合は、その本を保存したブラウザープロファイルに接続してください。
+### 応答形式と検証
 
-### ツールの応答の形
+各ツールは実行前に引数をスキーマ検証し、`{ ok: true, ... }`または対処可能なエラーメッセージ付きの`{ ok: false, error }`を返します。画像を返すツール（PNGモードの`sandbox_render_page`および`sandbox_render_diagram`）は、MCP形式の`{ content: [{ type: 'text', text }, { type: 'image', data, mimeType }] }`エンベロープを返します。変更系ツールは既定で再組版・再ページネーションの完了を待ち（`wait: false`で即座に返却）、更新後のページ数を報告します。
 
-すべてのツールはJSONオブジェクトを返します。成功時は`ok: true`と結果データ、失敗時は`ok: false`に加えて、何が誤りでどのように指定し直せばよいかを説明する`error`が返ります。
+## 作業ループ
 
-```json
-{
-  "ok": false,
-  "error": "bodyText.fontSize is a length: give { \"value\": 11, \"unit\": \"pt\" }, a number (in pt) or a text such as \"11pt\". The units: cm, mm, in, pt, px, em, rem."
-}
-```
+1. **把握：** `sandbox_get_state`で現在の本、各章とページ範囲、表示モード、`configScope`、有効な`conditions`、`warnings`件数、`history`、保留中の`question`や`notice`を取得します。
+2. **検査：** `sandbox_render_page`（画像・見開き・切り抜き・`printProof`・`finishes`）、`sandbox_inspect`（`pages`、`point`、`comic`、`formula`）、`sandbox_render_diagram`（PNG/SVGと寸法情報）、または`sandbox_get_warnings`（`chapter`、`book`、多言語`editions`）を使います。
+3. **編集：** `sandbox_set_config`、`sandbox_edit_text`、`sandbox_save_resource`、`sandbox_edit_layout`、`sandbox_edit_cover`、`sandbox_edit_glossary`、`sandbox_edit_comic`、`sandbox_manage_design`で更新します。
+4. **検証と書き出し：** `sandbox_get_warnings`を再実行し、必要なら`sandbox_undo`で戻してから、`sandbox_export`で出力します。
 
-引数は実行前にツールのスキーマと照合されるため、パラメーター名を書き誤った場合も正しいキー一覧を添えて即座に拒否されます。画像を返すツール（`sandbox_render_page`）は、標準のMCP形式`{ content: [...] }`で応答します。最初にページのメタデータを収めたテキストパートがあり、続いてページごとに1つずつbase64エンコードされた画像パートが並びます。
+`chapter`を受け取るすべてのツールでは、1始まりの連番、章ID、または章タイトルを指定できます（省略時はアクティブな章が対象）。
 
-## 作業の繰り返し
+## 主なワークフロー
 
-本の内容や設定を変更するツールは、どれも組版エンジンが再計算を終えるのを待ってから応答を返し、各章が何ページになったかを知らせます。そのため、次に確認するときには常に最新の組版結果が得られ、エージェントは人間の組版者と同じリズムで調整を続けられます。
-
-1. **現状を知る**：`sandbox_get_state`で、開いている本、章の一覧とページ数、表示中の章・ページ、開いているパネルを把握します。
-2. **見る**：`sandbox_render_page`で実際の版面を画像として描画し、`sandbox_inspect_pages`で行やブロックの構造データを調べ、`sandbox_get_warnings`で組版・プリフライトの検査結果を取得します。
-3. **変える**：`sandbox_set_config`、`sandbox_edit_text`、`sandbox_save_resource`などで目的の箇所を更新します。
-4. **もう一度見る**：更新後の版面を再び確かめ、問題なければそのまま残し、意図と違えば元に戻します。
-
-ツールからの要求に応じて、画面に表示中のビューアーとは独立して任意の章を組版・描画できます。あなたが第2章を読んでいる最中でも、エージェントは裏で第7章の仕上がりを点検できます。
-
-## 頼めることと、そのやり方
-
-### 開いているものを知る
+### ページ・座標・図表・漫画・数式の検査
 
 ```jsonc
-// sandbox_get_state
-{}
+// Render a facing spread with print soft-proof or special-ink finish map
+// sandbox_render_page
+{ "chapter": 1, "position": 1, "count": 2, "width": 1200, "printPreview": true, "finishes": "sheen" }
+
+// Structured page blocks, line fills, hit-test (0–1 x/y), comic geometry, or formula MathML/speech/braille
+// sandbox_inspect
+{ "target": "pages", "chapter": 1, "position": 1 }
+{ "target": "point", "chapter": 1, "position": 1, "x": 0.71, "y": 0.42 }
+{ "target": "comic", "chapter": 1, "comic": 1 }
+{ "target": "formula", "tex": "\\frac{a}{b}", "display": false }
+
+// Standalone diagram metrics + PNG (or raw SVG with output: "svg")
+// sandbox_render_diagram
+{ "id": "fig:flow", "width": "column", "output": "png" }
 ```
 
-```json
-{
-  "ok": true,
-  "ready": true,
-  "book": { "kind": "sample", "id": "postext-guide", "name": "ガイド" },
-  "pages": 3,
-  "chapters": [
-    { "chapter": 1, "id": "a", "title": "はじめに", "onScreen": true, "words": 1007, "pages": 2 },
-    { "chapter": 2, "id": "b", "title": "第二章", "words": 101, "pages": 1 }
-  ],
-  "view": { "viewer": "canvas", "panel": "none", "scope": "chapter", "chapter": 1 },
-  "resources": 0,
-  "warnings": 0
-}
-```
+### デザインと設定
 
-`ready: false`が返った場合は、まだ準備ができていない理由が`waitingFor`に入ります（本を読み込み中など）。Sandboxがユーザーの判断を待っているときや案内バナーを出しているときは、`question`や`notice`が含まれます（詳しくは[確認と通知](#確認と通知)をご覧ください）。
+`sandbox_get_config`はドット区切りパスによる取得（`action: "get"`、`set`と`effective`の両方を返却）、設定検索（`action: "find"`）、章スタイル一覧（`action: "chapter_styles"`）、CJK・アラビア語プリセットのプレビュー（`action: "language_defaults"`）に対応します。配列要素は`[id=...]`、`[level=...]`、`[name=...]`で安定して指定できます。
 
-`chapter`を受け取るツールでは、1から始まる章番号、章のタイトル、章のidのどれでも指定できます。省略した場合は、現在画面に表示されている章が対象になります。
-
-### ページを見る
-
-**画像**：「第3章の冒頭を見せて」「24〜25ページの見開きはどう組まれている？」といった視覚的な確認には、次のように呼び出します。
-
-```jsonc
-// sandbox_render_page：見開き、1ページあたり幅1200 px
-{ "chapter": 3, "page": 24, "count": 2, "width": 1200 }
-```
-
-`page`には紙面に印刷されるノンブルを、`position`にはその章内での1始まりページ順を指定します（ノンブルのない扉や白ページには`position`を使います）。どちらも省略すると画面上の現在のページが描かれます。字面やアキを細部まで確かめたいときは、`crop`で左上を基準としたページ幅・高さに対する割合（`0`〜`1`）を渡し、一部を拡大できます。
-
-```jsonc
-// sandbox_render_page：右下の4分の1を拡大
-{ "chapter": 3, "page": 24, "crop": { "x": 0.5, "y": 0.5, "width": 0.5, "height": 0.5 }, "width": 1600 }
-```
-
-`printPreview: true`を指定すると、印刷プロファイルを反映したソフトプルーフを仕上がり線・塗り足し・セーフエリアのガイド付きで描画します。`trimmed: true`を添えると、トンボのある余白を切り落とした状態で出力します。
-
-**データとしての同じページ**：「このページで語間がゆるい行はどれ？」「2段目はどこまで埋まっている？」といった数値面の確認には、こちらを使います。
-
-```jsonc
-// sandbox_inspect_pages：ページを指定しなければ、章のページごとに1行
-{ "chapter": 1 }
-```
-
-```json
-{
-  "chapter": 1, "title": "はじめに", "chapterPages": 2, "converged": true,
-  "pages": [
-    { "position": 1, "label": "1", "role": "opener", "blank": false, "lines": 45, "figures": 0, "starts": "はじめに" },
-    { "position": 2, "label": "2", "role": "body", "blank": false, "lines": 37, "figures": 0, "starts": "数十年が過ぎた。活版印刷は五百年をかけて…" }
-  ]
-}
-```
-
-`page`または`position`を渡すと、そのページ上の全ブロック（種別、段、テキスト、行数、ハイフネーションで折り返した行、語間が広がりすぎた両端揃えの行とその語間幅、ページ上のバウンディングボックス）に加え、各段がどこまで埋まっているか（`fill: 0.99`）まで詳しく返します。
-
-**ある点にあるもの**：エージェントが画像の中に気になる箇所を見つけたら、切り抜きと同じ`0`〜`1`の割合座標を渡して、そこに何があるかを問い合わせられます。
-
-```jsonc
-// sandbox_inspect_point
-{ "chapter": 3, "page": 24, "x": 0.71, "y": 0.42 }
-```
-
-応答には、該当するブロック、Markdownソース上の行・桁と語、リンクと飛び先のページ、表のセルやキャプションといった情報が含まれます。`select: true`を付けると画面クリックと同じ動作になり、**本文**パネルが開いてその位置にキャレットが置かれます（`word: true`でその語を選択、`to`を指定すれば2点間を範囲選択します）。
-
-さらに応答には`elements`配列も含まれます。これはその座標に重なる要素を内側から外側へ並べたもので、ページ上をクリックしたときに最初に選ばれる要素から、クリックやEscキーを重ねるごとに外側の階層へ移っていく順序に一致します（グリフ → 段落 → 囲み枠 → テンプレートページの枠 → グループ → ページとテンプレート、またはデザイン要素とそのスロット）。各要素には安定したid、ソース上の出どころ（Markdown範囲・設定パス・属性・リソース）、Sandboxのパンくず表示に対応する`path`が付きます。`select: true`とともに`level`（`block`、`frame`、`template`、`design`など）を指定すれば、狙った階層を直接選択できます。**内容**モードでは対応するMarkdownを選択し、**デザイン**モードではその枠・スタイル・テンプレートを開きます。現在選ばれている要素は`sandbox_get_state`の`pageSelection`で確認できます。
-
-### デザインを変える
-
-[設定](/ja/docs/configuration)のあらゆる項目を、ドット区切りのパスで読み書きできます。最初から正確なパスを知っている必要はありません。まずはキーワードで検索します。
-
-```jsonc
-// sandbox_find_setting
-{ "query": "orphans" }
-```
-
-```json
-{
-  "ok": true,
-  "paths": [
-    { "path": "bodyText.avoidOrphans", "effective": true },
-    { "path": "bodyText.avoidOrphansInLists", "effective": true }
-  ],
-  "sections": [{ "section": "Body text", "group": "Typography", "settingsGroup": "text", "settingsSection": "bodyText", "configKeys": ["bodyText"] }]
-}
-```
-
-`sandbox_get_config`を使うと、1つの設定項目またはセクション全体を読み取れます。返ってくる`set`は本に明示的に保存されている値、一方の`effective`は既定値を補った実効値で、そのセクションにある全設定項目を把握したいときにも役立ちます。
-
-```jsonc
-// sandbox_get_config
-{ "path": "headings.levels[level=2]" }
-```
-
-配列内の要素は、`headings.levels[level=2].fontSize`、`header.elements[id=titleOdd].italic`、`calloutStyles[id=note].title`のように識別キーで指定します。パスが分かったら、`sandbox_set_config`で複数の変更を1回でまとめて適用できます。
+`sandbox_set_config`はアトミックな`changes`（`null`で既定値へリセット）、ディープマージの`patch`、設定全体の置換`replace`、多言語・章スタイルの上書きレイヤー操作`layerOp`（`useGeneral`、`promote`、`useGeneralIn`）をサポートします。長さは`"10.5pt"`、数値、または`{ value, unit }`、色は`#rgb`/`#rgba`/`#rrggbb`/`#rrggbbaa`、`{ paletteId, tint }`、または`PaintFill`グラデーション（`{ kind: "linear"|"radial", stops }`）を受け付けます。
 
 ```jsonc
 // sandbox_set_config
 {
   "changes": [
     { "path": "bodyText.fontSize", "value": "10.5pt" },
-    { "path": "page.margins.top", "value": { "value": 2.5, "unit": "cm" } },
-    { "path": "headings.levels[level=2].color", "value": "#1f3a5f" },
-    { "path": "bodyText.avoidOrphans", "value": true }
+    { "path": "calloutStyles[id=note].background", "value": { "kind": "linear", "angle": 180, "stops": [{ "offset": 0, "color": "#f8fafc" }, { "offset": 1, "color": "#e2e8f0" }] } }
   ]
 }
 ```
 
-長さは`"2.5cm"`、`{ "value": 2.5, "unit": "cm" }`、またはその項目の単位に基づく数値で渡し、色は`"#1f3a5f"`のような文字列で指定します。値に`null`を渡すと明示的な上書きが解除され、デザインの既定値に戻ります。応答には、変更の妥当性を判断したり元に戻したりするための情報がひと通り揃っています。
+`sandbox_manage_design`ではデザインギャラリー（`save`、`try`、`end_trial`、`apply`、`import`、`export`）、章スタイル（`create/rename/remove/set_chapter_style`）、参照も自動で書き換える安全なリネーム・削除（`rename_item`、`remove_item`—囲み枠・ラベル・表・楽譜・キャラクター・演習問題の各スタイル、図表テーマ、抜き型、フォントバリエーション、テンプレート、フレーム、漫画に対応）、CJK・アラビア語既定値（`language_defaults`）、ICCプロファイル（`print_profile`）、`save_layout_as_template`を扱えます。
 
-```json
-{
-  "ok": true,
-  "changed": [
-    {
-      "path": "bodyText.fontSize",
-      "from": null,
-      "to": { "value": 10.5, "unit": "pt" },
-      "effective": { "from": { "value": 10, "unit": "pt" }, "to": { "value": 10.5, "unit": "pt" } }
-    }
-  ],
-  "followed": [
-    { "path": "captionStyle.fontSize.value", "from": 10, "to": 10.5 },
-    { "path": "tableStyle.bodyFontSize.value", "from": 10, "to": 10.5 }
-  ],
-  "pagesBefore": 212,
-  "pagesAfter": 219,
-  "chapters": [{ "chapter": 1, "title": "はじめに", "pages": 19, "pagesBefore": 18 }]
-}
-```
+### 本文・章・論文メタデータ・移行
 
-`from`は変更前に保存されていた値（ここでは`null`、すなわち未指定）なので、この`from`の値をそのまま渡して再実行すればきれいに元へ戻せます。`followed`には、連動して自動更新された関連設定が並びます。エンジンの制約（上限値や他項目への依存など）によって指定と異なる値に調整された場合は`note`で理由が通知されます。形式が不正な値や解釈できないパスは拒否され、本の状態は一切変わりません。
+- `sandbox_read_text`：行番号付き読み取り（`action: "read"`）、組版済みページ位置付きの検索（`action: "search"`）、構造化YAMLフロントマター`article:`の読み取り・検証（`action: "article"`）。
+- `sandbox_edit_text`：アトミックな検索置換（`action: "edit"`）、文字列または`.md`からの章全体書き込み（`action: "write"`）、`dryRun`対応の正規表現・本全体一括置換（`action: "replace"`）、エディター／ページ座標の選択（`action: "select"`）、構造化`article:`更新（`action: "set_article"`）、GFM→Postext変換（`action: "normalize_gfm"`）、旧設定内テキストのMarkdown移行（`action: "move_text_to_markdown"`）。
+- `sandbox_manage_chapters`：`add`、`rename`、`move`、`split`、`split_at_headings`、`merge_with_previous`、`switch`。
 
-`sandbox_set_config`の呼び出しはそれぞれ1手の操作履歴として積まれるため、デザインパネルでCmd/Ctrl+Zを押すのと同様に`sandbox_undo`で取り消せます。
+### リソース・フォント・用語集・固定レイアウトページ・表紙・漫画
 
-設定を大きく書き換えたい場合は、オブジェクトをマージする`patch`（オブジェクトは再帰的にマージ、`null`でキー削除、配列は丸ごと置換）や、書き出した`postext-config.json`などで設定全体を入れ替える`replace`が使えます。また、`sandbox_reset_to_original`に`part: "config"`を渡せば、本の初期デザインへ戻せます。
+- `sandbox_list_assets`：`resources`（`id`で詳細取得）、`fonts`（`fallback`、`redistributable`、`fontVariations`を含む）、`frame_styles`（使用箇所と統合案）、`modules`、`glossary`、`cover`（寸法、スロット、検査結果、書誌・販売情報サマリー）を確認します。
+- `sandbox_save_resource`：`image`、`svg`、`table`、`video`、`score`、`diagram`リソースを作成・更新・改名（`newId`）します。`caption`、`listCaption`、`altText`、`printColor`、`contour`、`placement`、`marks`（`crop`、`safeArea`、`anchors`、`avoid`、`faces`、`svgSymbols`）に対応します。
+- `sandbox_save_font`：`add`、`update_face`、`rename_family`、`set_metadata`（`fallback`、`redistributable`）。
+- `sandbox_edit_glossary`：取り消し可能な`save`、`delete`、`insert`（`:gls`構文の各形式）、`import`（CSV/LaTeX）。
+- `sandbox_edit_layout`：`merge_styles`、モジュール操作（`create/rename/insert/extract_module`）、`frames_to_grid`、`edit_labels`（`leader`、`icon`、`pointer`）、`apply_proposal`（`frameOverflow`、`frameCovered`、`frameOutsideArea`の自動修正）。
+- `sandbox_edit_cover`：`write_text`（表1・表4・背表紙・折り返し・見返し・テキストボックス）、`sheet_design`、`set_collection`、`text_box`、`import_profiles` / `export_profiles`（`.postext-production.json`）。
+- `sandbox_edit_comic`：`move_splitter`、`split_panel`、`merge_panel`、`move_balloon`、`unpin_balloon`、`rotate`、`move_tail`、`reset_tail`。
 
-**多言語の版**。複数の言語を含む本では、全版で共有する「共通設定」と、各言語が独自に保持する「版ごとの上書き」に分かれます（[共通設定と言語ごとの上書き](/ja/docs/configuration-bundles#共通設定と言語ごとの上書き)を参照）。`sandbox_get_config`と`sandbox_set_config`は`scope`引数を取り、`"all"`で共通設定を、`"edition"`で現在表示中の版を対象にします（省略するとデザインパネルで選択中の範囲に従います）。多言語の本では、`sandbox_get_config`の応答に`scope`と`ownFields`（表示中の版が独自に上書きしているパスの配列）が含まれます。
+### 本・インポート・エクスポート・表示制御
 
-```jsonc
-// sandbox_set_config
-{ "scope": "all", "changes": [{ "path": "bodyText.fontSize", "value": "10.5pt" }] }
-```
+- `sandbox_list_books`：`books`、`designs`、`word_templates`の一覧取得、または状態を一切変更せずにインポート内容を事前検証するドライラン（`kind: "preview_import"`、`importFormat: "postext"|"chapters"|"word"|"idml"`）。
+- `sandbox_manage_books`：`open`、`new_blank`（ギャラリーの`design`指定可）、`copy_current`、`duplicate`、`rename`、`add_language`、`set_cover`、`remove_cover`、`hide_sample`、`show_sample`、`save_word_template`、`dismiss_notice`、`keep_copy`。
+- `sandbox_import`：非破壊・取り消し可能な`postext`（`importWarnings`を返却）、`idml`（単体ファイルまたはzipパッケージ、`hidden`、`pasteboard`、`nonPrinting`、`conditions`、`changes`、`masters`対応）、`word_edits`（`.docx`校正差分のラウンドトリップ取り込み）。
+- `sandbox_export`：`pdf`、`epub`、`html`（複数バリアント切替付き`htmlVersions: true`）、`scorm`、`jats`（`xml`/`pmc`/`meca`/`crossref`）、`bits`、`brf`、`pef`、`postext`、`docx`（`formatted`/`semantic`/`facsimile`、`embedFonts`）、`idml`（`lines`、`spreads`、`images`、`fonts`、`text`）、`cover`（`pdf`/`jpeg`/`png`/`webp`/`proof`、`pastedown`/`flyleaf`/`sheet`を含む全ゾーン）、`ci`（GitHub/GitLab/Bitbucket/Azureワークフローまたはスターターzip）、`markdown`、`config`。base64データとして受け取るには`deliver: "data"`を指定します。
+- `sandbox_set_view`・`sandbox_run_viewer`：ビューアー（`canvas`、`pdf`、`folio`、`html`、`epub`、`scorm`、`jats`）、パネル、ガイド、`finishes`、`dieLines`、`fitMarks`、`configScope`、`editingChapterStyle`、`reflowShown`、`goTo`ナビゲーション、ツールバー操作（`regenerate`、`print`、`check`、`download`、`play_video`、`stop_video`）を制御します。
 
-```json
-{ "ok": true, "scope": "all", "keptBy": ["ar"], "changed": [ … ] }
-```
+## 3つの安全区分と同意
 
-`"all"`へ書き込むと、その項目を独自に上書きしていないすべての版に反映されます。独自値を保っている言語は`keptBy`に列挙されます。それらの版も揃えて変えたいときは、`sandbox_open_book`に`language`を渡して各版を開き、`scope: "edition"`で書き込みます（共通設定と同じ値を書き込むと、版独自の上書きは解除されます）。なお、単一言語の本ではすべての設定がその本自身のものなので、`scope: "all"`は受け付けられません。
+Sandboxの全ツールは、以下のいずれか1つの純粋な安全区分に属します。
 
-デザインを変更するほかのツールは`scope`引数を持たず、現在デザインパネルで選ばれている範囲に対して書き込みます。該当するのは`sandbox_edit_labels`（`action: "pointer"`）、`sandbox_set_view`（`guides`）、`sandbox_rename_design_item`、`sandbox_remove_design_item`、`sandbox_chapter_styles`、`sandbox_frames_to_grid`、`sandbox_extract_module`、`sandbox_create_module`、`sandbox_insert_module`、`sandbox_rename_module`、`sandbox_merge_styles`、`sandbox_language_defaults`、`sandbox_print_profile`、`sandbox_save_layout_as_template`、`sandbox_apply_proposal`です。パネルの対象が「すべての言語」になっているときは共通設定に書き込まれ、表示中の版に独自値があった箇所も含めて更新されます（ただし版の`locale`自体は維持されます）。多言語の本では、これらのツールの応答にも`scope`が返ります。
+- **読み取り専用（`readOnlyHint: true`、9ツール）：** `sandbox_get_state`、`sandbox_render_page`、`sandbox_render_diagram`、`sandbox_inspect`、`sandbox_read_text`、`sandbox_get_config`、`sandbox_get_warnings`、`sandbox_list_assets`、`sandbox_list_books`。
+- **取り消し可能／安全な変更（16ツール）：** `sandbox_edit_text`、`sandbox_manage_chapters`、`sandbox_set_config`、`sandbox_manage_design`、`sandbox_edit_layout`、`sandbox_undo`、`sandbox_set_view`、`sandbox_run_viewer`、`sandbox_save_resource`、`sandbox_save_font`、`sandbox_edit_glossary`、`sandbox_edit_cover`、`sandbox_edit_comic`、`sandbox_manage_books`、`sandbox_export`、`sandbox_import`。
+- **重要・取り消し不可（`consequentialHint: true`、2ツール）：** `sandbox_delete`（`chapter`、`resource`、`book`、`design`、`font`、`word_template`を完全削除）と`sandbox_replace_book`（`reset_to_original`、`import_word`、`import_chapters`、`replace_copy`）。ブラウザーは実行前にユーザーの確認を求める場合があります。迷うときは事前に`sandbox_list_books(kind: "preview_import")`で確認し、`.postext`バックアップを書き出してください。
 
-**章スタイル**。章ごとに版面の見た目を切り替えたい本には[章スタイル](/ja/docs/configuration-styles#章スタイル)があります。`sandbox_chapter_styles`を使うと、各スタイルが上書きしている設定と割り当て先の章一覧、そして適用元（フロントマターの`chapter`、章頭の`:::part`行の`part`、所属する部からの継承`partBefore`）を確認できるほか、スタイルの作成・改名・削除も行えます。`sandbox_get_config`と`sandbox_set_config`に`chapterStyle`を渡すと、デザインパネルでそのスタイルを選択しているときと同じように設定を読み書きできます（`page.width`、`locale`、フォント、印刷など本全体で共有されるパスは本の共通設定側へ書き込まれ、その旨が`notes`に記されます）。章へスタイルを割り当てるには`sandbox_set_chapter_style`でフロントマターの`chapterStyle:`行を書き込みます（`style: null`で解除）。部全体の章を1つのスタイルで組む場合は、`sandbox_edit_text`で部の`:::part`行に`style="…"`を追加してください。
+ユーザー記述や外部由来のテキストを返す・取り込むツールには、`untrustedContentHint: true`も付与されています。
 
-**フォントと囲み枠スタイル**。フォントも設定の一部です。`sandbox_list_fonts`（たとえば`{ "search": "Garamond" }`）で公開カタログから書体ファミリーを探し、そのファミリー名を`fontFamily`設定に書き込めば自動で読み込まれます。囲みスタイルには専用の整理ツールがあります。`sandbox_frame_styles`は「デザイン › 囲み › 枠のスタイル」と同じく、各スタイルの使用箇所（テンプレート枠、テンプレートページ、章内の`:::callout`ブロック）を洗い出し、よく似たスタイルの統合候補を提案します。`sandbox_merge_styles`に`groups`（`{ keep, merge }`）または`all: true`を渡すと、統合されるスタイルを参照していた枠とページブロックをすべて書き換えます。`lookOnly: true`を付けると配置場所が異なるスタイルどうしも見た目だけで比較し、位置情報だけを保持して残すスタイルを`extends`する形で残すため、元の囲みは移動しません（応答では`keptForTheirPlace`に報告されます）。`keepPlaces: false`にすれば完全に統合され、囲みの位置も揃います。応答の`undoSteps`には書き換えた章ごとのステップ数とスタイル分の1ステップが示され、`sandbox_undo`でスタイル側から順に元に戻せます。
+## サイトのツール（全ページ共通）
 
-**安全な改名・削除とプリセット**。名前付きのデザイン資産を改名・削除すると原稿側の参照にも影響するため、デザインパネルと同じ整合性処理を保つ専用ツールが用意されています。
+`/sandbox`を含む`postext.dev`のあらゆるルートで利用できます。
 
-- `sandbox_rename_design_item`：スタイル、ルック、ページテンプレート、テンプレートのフレームやグループ、漫画のフキダシ・登場人物・コマスタイルに新しいIDを付け、参照先（`:::callout`と`::::page`ブロック、ページのスロット名、画像アンカーと`::label`行、表、楽譜、登場人物リスト）も漏れなく書き換えます。
-- `sandbox_remove_design_item`：項目を安全に削除します。削除されたボックススタイルを継承していた子スタイルはその見た目を引き継ぎ、削除されたパレット色を参照していた設定はリンクを切ってその色値を保持します。
-- `sandbox_language_defaults`：デザイン › テキストにある中国語・日本語・アラビア語の標準プリセットを一覧表示し、`apply: true`で適用します。
-- `sandbox_print_profile`：印刷セクションの独自ICCプロファイルをアップロードまたは削除します。
-- `sandbox_save_layout_as_template`：組まれたテンプレートページのレイアウトを新しいページテンプレートとして保存します。
-- なお、`layout.bitmapResolution`を`"file"`に設定すると、既存の画像アセットに埋め込まれている解像度情報も読み込まれます。
-
-### 本文を編集する
-
-各章の本文は、Postext独自の拡張を備えたMarkdownで記述されています（[文書形式](/ja/docs/document-format)を参照）。エージェントは行番号付きで原稿を読み取り、該当する一節を特定したうえで、正確な文字列指定による置き換えを行えます。
-
-```jsonc
-// sandbox_read_text：第2章の40行目から80行目
-{ "chapter": 2, "fromLine": 40, "toLine": 80 }
-```
-
-```jsonc
-// sandbox_search_text：一節が現れる場所と、そのページ
-{ "query": "ベースライングリッド", "pages": true }
-```
-
-```jsonc
-// sandbox_edit_text
-{
-  "chapter": 2,
-  "edits": [
-    { "find": "冒頭の最後の言葉。", "replace": "冒頭を締めくくる言葉。" },
-    { "find": "コンピュータ", "replace": "コンピューター", "all": true }
-  ]
-}
-```
-
-それぞれの`find`はソースの記述と完全に一致し、`all: true`を指定しない限り章内に1回だけ現れる必要があります。編集は全体がアトミックに適用されるため、1つでも見つからない箇所があれば何も変更せず、章を読み直すよう促すメッセージを返します。1回の呼び出し全体が`sandbox_undo_text`の1手として記録され、取り消しややり直し（`redo: true`）が可能です。章全体を文字列や`.md`ファイルの内容で一括置換したい場合は`sandbox_write_text`を使います。
-
-章全体や本全体にわたる一括置換には`sandbox_replace_text`が便利です。**本文**パネルの検索バーにある「すべて置換」と同じ挙動を持ち、`matchCase`、`wholeWord`、`ignoreAccents`、`regex`の各オプションが使えます。`dryRun: true`を付けると実際には書き換えず、一致箇所ごとの置換前後のプレビュー一覧を返します。正規表現モードでは、置換文字列内の`$1`、`$<name>`、`$&`、`$$`、`\n`、`\t`、`\\`が展開され、それ以外の文字はそのまま書き込まれます。実行した置換は1つの履歴ステップになり、`sandbox_undo`で元に戻せます。`sandbox_search_text`も同じ検索オプションに対応しています。
-
-```jsonc
-// sandbox_replace_text：本全体の小数点をコンマに置き換える（プレビュー）
-{ "query": "(\\d)\\.(\\d)", "replace": "$1,$2", "regex": true, "scope": "book", "dryRun": true }
-```
-
-本文中の特定箇所をユーザーに指し示したいときは、`sandbox_select_text`（`text`、`line`、`offset`で指定）を呼び出します。**本文**パネルが開いて該当の一節が選択状態になるため、**検査**パネルの項目をクリックしたときと同じように確認してもらえます。
-
-### 章を整理する
-
-`sandbox_manage_chapters`は、章の追加、改名、並び替え、分割、結合、アクティブ章の切り替えを一手に担います。
-
-```jsonc
-// 3番目に章を加える
-{ "action": "add", "title": "エピローグ", "markdown": "# エピローグ\n\nおわり。\n", "position": 3 }
-
-// ある一節が始まる位置で章を分ける
-{ "action": "split", "chapter": "はじめに", "before": "## 第二部" }
-
-// レベル1の見出しごとに1つの章にする
-{ "action": "split_at_headings", "chapter": 1 }
-```
-
-不要になった章を完全に削除するには`sandbox_remove_chapter`を使います（この操作は取り消せません）。
-
-### 画像、表、動画、フォントを加える
-
-`sandbox_save_resource`は、**リソース**パネルと同じように画像・表・SVG・動画を追加または更新します。ファイルは`url`（ページから取得可能な`https:`アドレスまたは`data:` URL）か、生の`base64`データで渡します。
-
-```jsonc
-// キャプションと代替テキストの付いた画像
-{
-  "id": "harbour",
-  "image": { "url": "https://example.org/harbour.jpg" },
-  "caption": "夜明けの港",
-  "altText": "石の岸壁に係留された漁船。水面に霧がかかっている",
-  "placement": { "position": "top", "span": "page" }
-}
-```
-
-```jsonc
-// テキストの行から作る表。最初の行が見出し行になる
-{
-  "id": "prices",
-  "caption": "1850年の価格",
-  "table": { "rows": [["品目", "価格"], ["パン", "2ペンス"], ["インク", "6ペンス"]], "columnWidths": [2, 1] }
-}
-```
-
-```jsonc
-// YouTubeの動画：ポスター画像、フレームの大きさ、タイトルは取得される
-{ "id": "interview", "video": { "url": "https://www.youtube.com/watch?v=…" }, "caption": "仕事中の著者" }
-```
-
-応答には、保存されたリソースレコードとともに本文へ挿入するための行`::resource{id="prices"}`が返るため、エージェントはそれを`sandbox_edit_text`で原稿へ書き込みます。既存の`id`を指定して呼び出すと、渡したフィールド（キャプション、表のセル、配置設定、画像のセーフエリアなど）だけが部分更新されます。`newId`を指定すればリソースのIDを変更でき、既定では本全体の参照箇所もすべて自動で書き換わります。登録済みリソースの一覧確認や、特定リソースの詳細（書式付きの表セルやSVGソースなど）の取得には`sandbox_list_resources`を使います。
-
-`sandbox_render_diagram`は、コードで書かれたダイアグラムを1点だけ、本を組版せずに描画し、[`postext diagram --json`](/ja/docs/command-line#diagram)と同じフィールドを返します。段の中での縮尺、印刷寸法（mm）、最も細い線と最も小さい文字（pt）、図中のボックス、文書チェックがこの図について報告する問題に加え、描画結果のPNGも付きます。対象は`id`（コードブロックの`#id`、またはダイアグラムのリソース）で指定します。章に書き込む前に試したい場合は`source`と`format`を渡します。`nudge`を使うと、レイアウトのヒントを保存せずに試せます（postext 1.136以降）。
-
-```jsonc
-{ "id": "fig:lend", "width": "column" }
-```
-
-ビットマップ画像・SVG・動画ポスターのトリミングは`marks.crop`（`{ x, y, width, height }`、セーフエリアと同じく画像全体に対する`0`〜`1`の割合。`null`でトリミング解除）で設定します。トリミング範囲の外にはみ出るセーフエリアがある場合は応答で警告されます。フロートを特定ページへ固定したい場合は`placement.pin`（`{ page, column?, slot }`、`page`は`0`〜`3`。`null`で自動配置に戻す）も指定できますが、ツールの説明にあるとおり通常は固定配置よりも`position`、`citingPage`、`keepTogether`、`shrink`を使うほうが安全です（[文書形式 › フロートの手動配置は推奨しません](/ja/docs/document-format-resources#フロートの手動配置は推奨しません)を参照）。
-
-また、`marks`では地図や図解に使うアンカー（`marks.anchors`）も管理できます。アンカーは`::label`行が指し示す基準点であり、`id`、画像全体に対する割合`x`・`y`、およびラベルが引き継ぐ既定属性（`style`、`align`、`verticalAlign`、`rotate`、`width`、`writingMode`）で構成されます。デザインに未定義のラベルスタイルが指定された場合は応答で指摘され、マークの編集は履歴の1手として積まれます（`sandbox_undo`は`kind: "resource"`を返します）。SVGでは`marks.svgSymbols`（`idPrefix`、`className`）を指定すると、一致するSVG図形要素の上に回避エリアが自動で追加され、明示指定や既存の回避エリアと合わせて適用されます（postext 1.43以降）。
-
-```jsonc
-// 地図の2つのアンカーとそのラベルスタイル
-{ "id": "map", "marks": { "anchors": [
-  { "id": "albar", "x": 0.19, "y": 0.41, "style": "city", "verticalAlign": "bottom" },
-  { "id": "senne", "x": 0.22, "y": 0.54, "style": "river", "rotate": 68 }
-] } }
-```
-
-独自のフォントファイルを本にアップロードするときは`sandbox_save_font`を使います。
-
-```json
-{ "action": "add", "family": "My Serif", "weight": 700, "style": "italic", "file": { "url": "https://example.org/MySerif-BoldItalic.woff2" } }
-```
-
-### 本を検査する
-
-```jsonc
-// sandbox_get_warnings：すべての章
-{ "scope": "book" }
-```
-
-画面に何が表示されているかにかかわらず、任意の章または本全体に対して**検査**パネルと同じ診断を実行します。フォントや画像の欠落、エンジンが解釈できなかったマークアップ、版面に収まらないデザイン要素、背景に対してコントラストが低い文字、語間が緩みすぎた行、ウィドウ、あふれた囲み枠、印刷プリフライトの指摘まで漏れなく取得できます。各警告には分類、章、ソース上の行・オフセット、該当ページ、関連する設定やリソースの情報が付与されます。
-
-```json
-{
-  "ok": true,
-  "scope": "book",
-  "total": 3,
-  "byCategory": { "typesetting": 2, "design": 1 },
-  "warnings": [
-    {
-      "kind": "headerFooterMetadataMissing",
-      "category": "design",
-      "title": "Placeholder metadata missing",
-      "detail": "header · {title} — The metadata referenced by this placeholder is not set — it will render empty."
-    }
-  ]
-}
-```
-
-警告を見つけたら、その`offset`と`toOffset`を`sandbox_select_text`に渡すか`sandbox_go_to_page`で該当箇所へ移動し、版面を視覚確認したうえで本文やデザイン設定を修正できます。`category`で警告を絞り込むことも可能です。なお、長い本で`scope: "book"`を実行すると全章を組み直すため少し時間がかかります。
-
-複数の言語版を含む本（サンプルのバンドルやそこから読み込んだ多言語プロジェクト）では、テンプレートページの検査も各言語まとめて実行できます。`sandbox_get_composed_checks`は各版を組版し、**検査**パネルの「テンプレートページ」と同じように言語・章・ページ・枠単位で結果を返します（`language`を指定すれば1つの版だけに絞れます。postext 1.40以降）。一方、`sandbox_get_warnings`は従来どおり現在表示中の言語を検査します。
-
-### 画面で見せる
-
-エージェントが行った変更は画面にも即座に反映されます。特定の一節やチェック用のガイドをユーザーへ見せたいときは、ビューアーの表示状態を直接操作できます。
-
-```jsonc
-// sandbox_set_view：Canvasで見開き表示にし、間延びした行を強調する
-{ "viewer": "canvas", "pages": "spread", "fit": "height", "guides": { "looseLines": true, "baselineGrid": true } }
-```
-
-```jsonc
-// sandbox_go_to_page：図が置かれている場所
-{ "anchor": "harbour" }
-```
-
-`sandbox_set_view`ではさらに、ビューアー種別（`canvas`、`pdf`、`folio`、`html`、`epub`、`scorm`）、内容モード／デザインモード（`mode`）、サイドパネルの開閉、章／本全体の表示範囲、拡大率、読者側の文字サイズ、印刷プレビュー、Canvas上の抜き型線（`dieLines`）や特殊インキ表示（`finishes`：`flat`、`sheen`、`map`）、**デザイン**パネル内のグループやセクション（`settingsSection`）まで切り替えられます。SCORMタブでは出力レイアウト（`scormLayout`）、バージョン（`scormVersion`）、パッケージに含める章や節（`scormPick`、IDはタブの`contents`から取得）も指定できます。`sandbox_go_to_page`は、`step`、`page`、`position`、本文の一節`text`、`anchor`、EPUB目次の`contents`項目によるページ移動に対応しています。ツールバーの操作は`sandbox_run_viewer`が担い、`regenerate`でPDF・EPUB・SCORMの再生成を待機、`print`で印刷ダイアログを開いてユーザーの確認を待機、`check`で**印刷用に検査**を実行してPDFの判定・項目・指摘を取得、`download`でPDF・EPUB・最新SCORMパッケージを保存、`play_video`と`stop_video`でページ内の動画を再生・停止します。
-
-### 漫画のページの編集
-
-`sandbox_inspect_comic`は、漫画ページのコマ、割り線、フキダシの一覧を座標付きで返します。対して`sandbox_edit_comic`は、人間がポインターで操作するのと同じ編集を行い、結果をMarkdownソースへ書き戻します。
-
-```jsonc
-// 吹き出しの中心を、そのコマの絵の中の一点に動かす（パーセントで指定）
-{ "comic": 1, "action": "move_balloon", "balloon": 2, "at": { "x": 30, "y": 18 } }
-
-// 1本目の割り線を、そのセルの45 %の位置に動かす
-{ "comic": 1, "action": "move_splitter", "splitter": 1, "start": 45 }
-```
-
-フキダシが検出された顔に重なったり、コマの外にはみ出したりした場合は、応答の中で即座に警告が返ります。記述形式の詳細は[漫画](/ja/docs/comics)をご覧ください。
-
-### 本、ファイル、Word
-
-- **本を開いて保存する**：`sandbox_list_books`で組み込みサンプルと保存済みプロジェクトを一覧し、`sandbox_open_book`で開きます（例：`{ "kind": "sample", "id": "postext-guide", "language": "es" }`）。`sandbox_save_book`は`action: "copy_current"`で画面上の本を自分のプロジェクトとして保存し、`"new_blank"`で新しい空の本を作成します。プロジェクトでは、`language`（`"fr"`、`"zh-Hant"`など）を渡した`add_language`で表示中の版を別言語の新規版として複製して開き、`thisLanguageOnly: true`を付けた`rename`で表示中の言語名だけを変更でき、`set_cover`と`remove_cover`で表紙画像を設定・削除できます。
-- **書き出す**：`sandbox_export`は`pdf`、`epub`、`postext`、`docx`、`idml`、`jats`、`bits`、`markdown`、`config`形式への出力を行います。既定ではブラウザーがファイルをダウンロードしますが、`deliver: "data"`を指定するとPDF・EPUB・Word文書・IDMLパッケージをbase64文字列としてエージェントへ直接返します。`idml`出力では書き出しダイアログに対応する`idmlLines`（`keep`／`reflow`）、`idmlSpreads`（`facing`／`single`）、`idmlImages`（`embed`／`link`）、`idmlFonts`が指定でき、画像をリンクにするかフォントを埋め込むと`.zip`アーカイブになります。`docx`では`variant`で`formatted`（既定。本のデザインと埋め込みフォントを保った編集可能なWord文書）または`semantic`（簡素なWordスタイルによる内容中心の出力）を選べます。
-
-  ```json
-  { "format": "pdf", "scope": "book", "deliver": "data" }
-  ```
-
-- **JATSを書き出す**：`format: "jats"`は、**本**パネルの<strong>JATS を書き出す…</strong>と同じく、本を学術論文として書き出します。`jats`オブジェクトにはダイアログの選択肢を渡し、省略した項目はダイアログの既定値になります。`output`（`xml`、`pmc`、`meca`、`crossref`）、`tagSet`、`version`、`profile`、`math`、`references`、`figures`、そして`output: "crossref"`のときに必須の`crossref`（`depositorName`、`depositorEmail`、`registrant`、`resourceUrl`）です。応答の`jatsWarnings`に検査の警告が並びます（[学術論文とJATS](/ja/docs/journal-articles)を参照）。
-- **BITSを書き出す**：`format: "bits"`は、**本**パネルの<strong>BITS を書き出す…</strong>と同じく、本全体をBITS XMLで書き出します。`bits`オブジェクトには`version`（`2.2`または`2.1`）、`math`、`references`、`figures`を渡します。応答の`jatsWarnings`に検査の警告が並びます（[書籍：BITS](/ja/docs/journal-articles#書籍bits)を参照）。
-- **本パネルから別のプロジェクトを書き出す**：`sandbox_export`に`format`（`pdf`、`epub`、`html`）と`book: { "kind": "project", "id": "…", "language": "en" }`を渡すと、本パネルの行メニューにある **… でダウンロード** と同じ動作でそのプロジェクトを書き出せます（postext 1.81以降）。現在開いている本を先に保存したうえでそのまま残し、対象言語の本全体を裏で組版します（`book`を省略して`html`を指定した場合は表示中のプロジェクトを書き出します）。応答にはファイルデータ、ページ数、言語、警告が含まれ、`epubLayout`でEPUBの体裁も指定できます。
-- **`.postext`ファイルを読み込む**：`sandbox_import_book`でバンドルファイルを読み込みます（`inspect: true`を付けると読み込まずに収録言語だけを確認できます）。
-- **章を読み込む**：分担作成した`.postext`ファイルやMarkdownファイルを現在の本へ取り込むには`sandbox_import_chapters`を使い、複数のファイルを一度に渡せます（`files`）。各章は組版番号（`{startAt=N}`、なければ直前の番号付き章の連番。見出しに番号のないMarkdownファイルではファイル名の`03-…`の番号）を保持したまま、該当番号の章を置き換えるかその位置に挿入されます。番号のない章は位置を指定して配置でき（`at`は置き換える本の章、またはその後ろに挿入する章を1始まりで指定。`0`なら先頭）、同じタイトルを持つ番号のない章が本にあればそれを置き換え、なければファイルが示す位置に入ります（postext 1.116以降）。先に`inspect: true`で実行すると本を変更せずに、各章の配置案や名前が衝突するリソースのリネーム案を事前確認でき、`chapters`や`renames`で調整したうえで取り込めます。本全体のデザインは現在のものが維持されます。
-- **InDesign文書（`.idml`）から本を作る**：`sandbox_import_idml`をまず`dryRun: true`で呼び出し、`.idml`の解析レポート（推奨されるレイアウト方式とその理由、判定、指摘事項、必要なフォント、未解決のリンク画像）を確認します。そのうえで`layout`（`pages`または`flow`）と不足画像（`links`、`fileName`で照合）を渡して実行します。zip圧縮されたInDesignパッケージも`file`として受け付け、同梱のリンク画像やフォントを自動で取り込みます（`linksFromPackage`、`fontsFromPackage`）。パッケージ内に複数のIDMLが含まれる場合は、応答の`documents`一覧から`document`で対象を指定します。
-- **Word原稿（`.docx`）を取り込む**：`sandbox_import_word`も、まずは`dryRun: true`で実行するのが定石です。本を変更せずに品質レポート、WordスタイルとPostext要素の対応案、生成される章やリソースの一覧を取得できるため、そこで`mapping`を調整してから本番の取り込みを実行します。
-
-  ```json
-  {
-    "file": { "url": "https://example.org/manuscript.docx" },
-    "destination": "book",
-    "mapping": { "paragraphs": { "Epigraph": { "kind": "quote" }, "Chapter Title": { "kind": "chapter" } } },
-    "saveTemplateAs": "わたしの出版社"
-  }
-  ```
-
-  `characterSpacing`（postext 1.40以降。取り込み可能な字間情報があれば既定で有効）を使うと、Wordのスタイルに設定された字間をem単位に変換し、対応する本の段落スタイル・見出しスタイル・見出しレベル・囲みタイトルへ反映します（本側ですでに字間が設定されている項目は上書きされません。ドライラン時は`characterSpacing`に候補一覧が出ます）。また、`sandbox_word_templates`で保存済みのスタイル対応テンプレートを管理できます。
-
-- **Wordでの校正を本へ戻す**：本から書き出したWordファイルに加えられた校正や修正は、`sandbox_apply_word_edits`で原稿へ書き戻せます（postext 1.68以降）。`dryRun: true`で実行すると変更を適用せずに、検出された各変更を`applied`、 `conflict`（書き出し後に本の側でも同じ箇所が書き換わったか消えた）、`rejected`（自動番号やラベルなど本が生成する文字列）に分類して理由とともに報告し、Wordのコメントも一覧表示します。本番実行ではクリーンな変更が章とリソースへ1つの`sandbox_undo`ステップとして適用されます。なお、書き出したWordファイルを誤って`sandbox_import_word`に渡した場合は自動で拒否され、このツールを使うよう案内されます。
-- **デザインギャラリー**：`sandbox_list_designs`はデザインパネル内のギャラリー（保存済み、組み込み、サンプル本のデザイン）をパーツ情報付きで一覧表示します。現在のデザインの保存には`sandbox_save_design`、非破壊で試すには`sandbox_try_design`と`sandbox_end_design_trial`（破棄すると試用で上書きされた箇所だけが元に戻ります）、即時適用または章スタイルとしての適用には`sandbox_apply_design`、ファイルのやり取りには`sandbox_import_design`と`sandbox_export_design`、削除には`sandbox_delete_design`を使います。いずれもデザインパネルのグループに対応する`parts`を受け取り、本文で使われているのに適用先デザインに存在しないスタイルがあれば報告します。
-
-### 印刷用の表紙
-
-印刷用のバージョン管理と表紙デザインは設定項目に収められているため、`sandbox_set_config`で`production.versions`、`production.collection`、`cover`（`cover.textBoxes`、`cover.elements`、`cover.finishes`、`cover.sheets`など）を編集します。**カバー**パネルのそのほかの操作には、次の6つの専用ツールが対応しています。
-
-- `sandbox_cover_get`：指定した版（`version`、既定は最初の版）と用紙（`sheet`：`cover`、`jacket`、`endpaperFront`、`endpaperBack`）の情報を取得します。版の一覧、用紙サイズと背幅（mm）および算出元のページ数、各面（表1・背・表4・袖など）の矩形、テキストが入るスロットと現在の文面（上製表紙・カバー・見返し専用の`sheetText`上書きを含む）、使用中の用紙デザイン（`design.uses`：`book`または`cover.sheets`内の独自デザイン名、`design.choices`：選択可能なデザイン）、配置済みのデザイン要素、シリーズ情報（`collection`）、プリフライト結果が返ります。
-- `sandbox_cover_write_text`：面またはテキスト枠のスロットを指定し、Markdownで文字を書き込みます（`text: null`で消去すると、表1と背は書籍メタデータの書名・副題・著者に戻ります）。既定ではすべての版と用紙で文面が共有されますが、`thisSheetOnly: true`を付けると上製表紙・カバー・見返しのいずれか1枚だけの上書きになります。履歴の1手として記録されます。
-- `sandbox_cover_export`：用紙を印刷所入稿用のPDF（`format: "pdf"`、プリフライト結果付き）、単一面のJPEG（`format: "jpeg"`、`zone`、`longSide`）、またはガイド付きの300 dpi確認用プルーフ画像（`format: "proof"`、`guides`：`trim`、`folds`、`safe`、`barcode`、および明示指定時の塗り足し線`bleed`）として書き出します。既定ではダウンロードされ、`deliver: "data"`でbase64データを返します。
-- `sandbox_cover_sheet_design`：上製本の用紙にどのデザインを適用するかを、UIの「この用紙のデザイン」と同様に切り替えます。`design: "book"`（本のカバーデザイン）、`"own"`（この上製表紙・カバー・見返し専用）、`"endpapers"`（前後の見返しで共有）のいずれかを選び、新規デザインは本のデザインの複製から始まります。続けて`patch`でそのデザインのフィールド（`background`、`image`、`elements`、`textBoxes`など、`null`で削除）を更新でき、1手の履歴として記録されます。
-- `sandbox_cover_set_collection`：本が属するシリーズ（レーベル・叢書）情報を更新します。`name`、`isbn`、`catalogue`（順序付きのタイトル配列`{ id, title, resource? }`でリスト全体を更新）、`volume`（既刊一覧におけるこの本のid、該当なしは`null`）を指定でき、省略したフィールドはそのまま保たれます。表紙テキスト内に`::catalogue`と書くと既刊一覧が組まれ、`catalogue`種の表紙要素はその書影を並べます。1手の履歴として記録されます。
-- `sandbox_cover_text_box`：用紙デザイン上の名前付きテキスト枠を追加・変更・削除（`remove: true`）します。`rect`、ゾーンや他枠への`anchor`（`to`、`edge`、`x`、`y`）、テキストの流し込み先（`next`）、伸びる高さの上限（`maxHeight`）、自動縮小（`fit`）、`rotate`、`verticalAlign`を設定でき、`null`で項目を消去します。更新後の枠、用紙上の位置、チェック結果を返し、1手の履歴になります。
-
-```json
-{ "slot": "back", "text": "本を地下にしまっておく町。\n\nそして、それを声に出して読む少女。" }
-```
-
-詳しい仕様は[印刷用の表紙](/ja/docs/print-covers)をご覧ください。
-
-### 確認と通知
-
-共有リンクから開いた本と同じコピーをすでにローカルへ保存している場合、Sandboxは手元のコピーを置き換えるかどうか尋ねます。この状態では`sandbox_get_state`が`ready: false`とともに`question`を返すため、`sandbox_answer`で応答します。`replaceCopy: false`で手元のコピーを残し、`true`で公開版へ置き換えて手元のコピーを削除します。また、**本**パネル上の通知バナーを消すには`dismissNotice: true`を渡します。
-
-## 最初から最後まで、3つの作業例
-
-**「本文を少し大きくして。ただし本は220ページ未満に収めて」**：`sandbox_get_state`（212ページ）→ `sandbox_set_config`で`bodyText.fontSize`を`"10.5pt"`に変更（219ページ）→ 文字密度の高い見開きを`sandbox_render_page`で描画して字面や行送りを視覚確認 → `category: "typesetting"`を渡した`sandbox_get_warnings`で新たなウィドウが発生していないか点検 → もし収まりが悪ければ、ステップ2の応答で受け取った`from`の値を渡して`sandbox_set_config`で元に戻す。
-
-**「第4章で検査が見つけたものを直して」**：`chapter: 4`で`sandbox_get_warnings`を実行 → 各警告について`line`付近を`sandbox_read_text`で読み、該当`page`を`sandbox_render_page`で描画 → `sandbox_edit_text`または`sandbox_set_config`で修正 → 警告が空になるまで`sandbox_get_warnings`を再実行。テンプレートページのあふれた枠に修正提案（`proposals`）が付いている場合は、`sandbox_apply_proposal`にその`frame`と提案番号を渡して適用し、章を組み直して`fits`が通ったか確かめる。
-
-**「このWordファイルから本を作って、PDFをちょうだい」**：`sandbox_save_book`（`action: "new_blank"`）→ `sandbox_import_word`（`dryRun: true`）→ プレビューを見て`mapping`を整え、`destination: "book"`で本番の読み込みを実行 → `sandbox_get_warnings`（`scope: "book"`）で全体を点検 → `sandbox_export`（`format: "pdf"`, `scope: "book"`）で完成PDFを書き出す。
-
-## あなたの同意を求めるツール
-
-取り消しが効かない操作を行う7つのツールには`consequentialHint`が付与されており、ブラウザーが実行前にユーザーへ確認を求めることができます。対象は`sandbox_remove_chapter`、`sandbox_delete_resource`、`sandbox_delete_book`、`sandbox_reset_to_original`、`sandbox_import_chapters`、`sandbox_import_word`（本全体を置き換える場合あり）、`sandbox_answer`（手元のコピーを削除する場合あり）です。迷う操作を頼むときは、先に`.postext`形式のバックアップを書き出すようエージェントに指示しておくと安心です。
-
-読み取り専用のツールには`readOnlyHint`が付いています。また、本の本文や外部から読み込んだファイルなど、ページ自身が生成したのではないテキストを応答に含むツールには`untrustedContentHint`が付いており、ブラウザー側でプロンプトインジェクション対策（データの指示解釈の防止）を講じられるようになっています。
+- `site_get_context` — 表示中のページ、ロケール、テーマ、セクション、ドキュメント索引。
+- `site_search` — キーワード、設定パス、ディレクティブでドキュメントとレシピ集を検索。
+- `site_read_page` — 任意のサイトページをMarkdownとして取得（`offset`でページ送り）。
+- `site_open_page` — 任意のサイトルートへ遷移（`/sandbox`を開くと`sandbox_*`が登録されます）。
+- `site_list_recipes` / `site_open_recipe_in_sandbox` — レシピ集を絞り込み、任意のレシピを直接Sandboxで開く。
+- `site_lookup_term` — 用語集から組版用語や略語を引く。
+- `site_set_preferences` — サイトの言語やライト／ダークテーマを切り替える。
 
 ## 制限
 
-- **処理はすべてブラウザー内で完結します**：ツールが扱える範囲はSandbox自身がアクセスできる領域に限られます。本データはこのブラウザーのローカル保存領域にあり、`url`で渡す外部ファイルはページから直接フェッチするため、配信元サーバーがCORSを許可している必要があります（`data:` URLや`base64`なら環境を問わず確実に読み込めます）。
-- **重い処理には時間がかかります**：本を変更するツールは既定で組版完了まで待機してから応答します（即座に応答させたい場合は`wait: false`を渡します）。また、長大な本の全ページPDFやEPUBの書き出しには数分かかることがあります。
-- **取り消しの範囲**：`sandbox_undo`は、本文かデザインかを問わず、直前の変更を時系列どおり1手ずつ取り消します（SandboxのCmd/Ctrl+Zと同じ動作です）。本文パネルでの入力、ツールやプレビュー上での編集、`sandbox_set_config`やデザインパネルでの調整、枠の移動などが対象で、`redo: true`でやり直せます。一方、`sandbox_undo_text`は本文の編集のみを取り消し、直前の操作がデザイン変更だった場合はその旨を知らせます。章の追加・削除・移動、リソース、フォントは取り消し履歴に含まれず、別の本を開いたりページを再読み込みしたりすると履歴はクリアされます。直前に何が取り消し・やり直し対象になるかは`sandbox_get_state`の`history`で確認できます。
-- **操作対象は開いている本です**：ほとんどのツールは現在画面に開いている本に対して動作します。開かずに別の本を操作できるのは、`.postext`またはプロジェクトを書き出す`sandbox_export`、`duplicate`・`rename`・表紙操作を行う`sandbox_save_book`、`sandbox_delete_book`、`sample`を指定して初期化する`sandbox_reset_to_original`だけです。
-
-## サイトのツール
-
-Sandboxだけでなく、postext.devのすべてのページで以下の8つのツールが利用できます。
-
-- `site_get_context`：現在開いているページ、言語とテーマ、ドキュメントのセクション構成と全ページ一覧を取得します。
-- `site_search`：キーワード、設定パス（`bodyText.avoidOrphans`）、ディレクティブ（`::resource`）でドキュメントとレシピ集を検索します。
-- `site_read_page`：現在の画面を離れずに、サイト上のドキュメントページをMarkdownとして読み込みます。
-- `site_open_page`：指定したページへ移動します（`#heading`を付けるとその見出しへジャンプします）。
-- `site_list_recipes`と`site_open_recipe_in_sandbox`：レシピ集から実例を探し、そのまま編集可能な本としてSandboxで開きます。
-- `site_lookup_term`：用語集から組版用語（ウィドウ、カーニング、禁則など）を引きます。
-- `site_set_preferences`：サイトの表示言語とテーマを切り替えます。
-
-そのため、トップページから作業を始めたエージェントでも、レシピ集で手本を探し、それをSandboxで開いて、そのまま`sandbox_*`ツールでカスタマイズを続けることができます。
-
-## ツールの一覧
-
-Sandboxが登録する機能グループごとに並べています。各ツールの詳しい説明とJSONスキーマは`postextWebMcp.listTools()`で確認できます。
-
-- **開いているもの**：`sandbox_get_state`。
-- **ページ**：`sandbox_render_page`、`sandbox_inspect_pages`、`sandbox_inspect_point`。
-- **本文**：`sandbox_read_text`、`sandbox_write_text`、`sandbox_edit_text`、`sandbox_undo_text`、`sandbox_select_text`、`sandbox_search_text`、`sandbox_replace_text`、`sandbox_manage_chapters`、`sandbox_remove_chapter`。
-- **デザイン**：`sandbox_get_config`、`sandbox_set_config`、`sandbox_find_setting`、`sandbox_reset_to_original`、`sandbox_frame_styles`、`sandbox_merge_styles`、`sandbox_chapter_styles`、`sandbox_set_chapter_style`。
-- **デザインファイル**：`sandbox_list_designs`、`sandbox_save_design`、`sandbox_try_design`、`sandbox_end_design_trial`、`sandbox_apply_design`、`sandbox_import_design`、`sandbox_export_design`、`sandbox_delete_design`。
-- **取り消し**：`sandbox_undo`。
-- **表示**：`sandbox_set_view`、`sandbox_go_to_page`、`sandbox_run_viewer`。
-- **リソースとフォント**：`sandbox_list_resources`、`sandbox_save_resource`、`sandbox_delete_resource`、`sandbox_render_diagram`、`sandbox_list_fonts`、`sandbox_save_font`。
-- **用語**：`sandbox_glossary`、`sandbox_save_glossary_entry`、`sandbox_delete_glossary_entry`、`sandbox_glossary_insert`、`sandbox_import_glossary`。
-- **漫画**：`sandbox_inspect_comic`、`sandbox_edit_comic`。
-- **テンプレートページ**：`sandbox_modules`、`sandbox_create_module`、`sandbox_rename_module`、`sandbox_insert_module`、`sandbox_extract_module`、`sandbox_frames_to_grid`、`sandbox_edit_labels`。
-- **印刷用の表紙**：`sandbox_cover_get`、`sandbox_cover_write_text`、`sandbox_cover_export`、`sandbox_cover_sheet_design`、`sandbox_cover_set_collection`、`sandbox_cover_text_box`。
-- **本とファイル**：`sandbox_list_books`、`sandbox_open_book`、`sandbox_save_book`、`sandbox_delete_book`、`sandbox_import_book`、`sandbox_import_chapters`、`sandbox_export`。
-- **Word**：`sandbox_import_word`、`sandbox_apply_word_edits`、`sandbox_word_templates`。
-- **InDesign**：`sandbox_import_idml`。
-- **確認**：`sandbox_answer`。
-- **検査**：`sandbox_get_warnings`、`sandbox_get_composed_checks`、`sandbox_apply_proposal`。
+- **ブラウザー内ローカル完結：** ツールがアクセスできるのはブラウザーのローカルストレージ上の本とCORS許可URLのみです（`data:` URLと`base64`は常に利用可能）。
+- **取り消し履歴：** `sandbox_undo`（`redo: true`でやり直し、`textOnly: true`で本文のみに限定）は本文、デザイン、リソースの`marks`、表紙テキスト／ボックス、用語集、一括置換、GFM正規化、Word校正の取り込みをカバーします。別の本への切り替えや再読み込みで履歴は消去されます。
 
 ## Sandboxを埋め込むとき
 
-`<PostextSandbox>`はマウントされている間自動的にWebMCPツールを登録しますが、`webmcp={false}`を渡すと登録を無効にできます（[Props](/ja/docs/sandbox-embedding#props)を参照）。また、ホスト側のアプリケーションから同じ仕組みを通じて独自ツールを追加登録することもできます。
+`<PostextSandbox>`はマウント中にWebMCPツールを自動登録します（`webmcp={false}`で無効化可。[Props](/ja/docs/sandbox-embedding#props)を参照）。ホストアプリから同じブリッジへ独自ツールを登録することもできます。
 
 ```ts
 import { registerWebMcpTools } from 'postext-sandbox/webmcp';
@@ -553,40 +174,28 @@ const controller = new AbortController();
 registerWebMcpTools([
   {
     name: 'shop_list_titles',
-    description: 'The titles of this shop, with the id of the Postext project of each one.',
+    description: 'List titles in this catalog with their Postext project ids.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     annotations: { readOnlyHint: true },
     execute: async () => ({ titles: await fetchTitles() }),
   },
 ], controller.signal);
-// controller.abort()でツールを取り下げる
 ```
-
-追加したツールは、ブラウザーがネイティブのWebMCPに対応していればそちらへ登録され、`window.postextWebMcp`には常に登録されます。呼び出し時の引数は`inputSchema`に基づいて自動で検証されます。
 
 ## 人が承認する提案（`postext/review`）
 
-`postext/review`サブパスは、Sandboxの「書字体系」プリセットと「囲み枠スタイル」統合の提案ロジックを、設定（と各章のMarkdown）だけを受け取るステートレスな純粋関数として切り出したものです。DOMにもSandboxの実行状態にも依存しません。中国語・日本語・アラビア語を組むための標準的な組版設定と、見た目の近い囲み枠スタイルの整理案を生成し、別のホストやAIエージェントがユーザーに提示して、承認を得た段階で適用するといったワークフローを組めます（postext 1.102以降）。
+`postext/review`サブパスは、書字体系の既定設定と囲み枠スタイルの重複統合を行うステートレスな純粋関数（DOM・Sandbox不要）を提供します。
 
 ```ts
-import { chineseDefaults, japaneseDefaults, arabicDefaults, frameStyleLibrary, mergeFrameStyles } from 'postext/review';
+import { chineseDefaults, japaneseDefaults, arabicDefaults, undoDefaults, frameStyleLibrary, mergeFrameStyles } from 'postext/review';
 
 const zh = chineseDefaults(config, { locale: 'zh-Hans', vertical: false });
-// zh.changes: [{ id: 'bodyFont', from: { kind: 'text', text: 'EB Garamond' }, to: { kind: 'text', text: 'Noto Serif SC' },
-//   customised: false, required: false, applied: true }, …]
-// zh.config: config with the rows applied
-
 const ja = japaneseDefaults(config, { book: 'vertical', fontSubsets: (family) => subsetsOf(family) });
 const ar = arabicDefaults(config, { locale: 'ar', faces: 'classical' });
 
-const library = frameStyleLibrary(config, chapters); // chapters: { id, markdown }[]
-// library.suggestions: [{ keep: 'box-a', merge: ['box-b'], fields: ['padding.top', …], groups: ['padding'], moves: 0 }, …]
+const library = frameStyleLibrary(config, chapters);
 const merged = mergeFrameStyles(config, chapters, library.suggestions);
-// merged.config, merged.chapters (only those rewritten: { id, markdown }), merged.merged, merged.fenceCount
 ```
 
-- **`chineseDefaults(config, options)`**、**`japaneseDefaults(config, options)`**、**`arabicDefaults(config, options)`** は `{ changes, config }` を返します（`chineseDefaults`では適用先の`locale`も返ります）。各変更行には`id`、型付きの`from`・`to`値（`{ kind: 'text', text }`、`{ kind: 'switch', on }`、長さ、揃えなど）に加えて、`required`（常に適用）、`customised`（著者が独自に設定済みの値で、`include`に挙げない限り適用されない）、`applied`の各フラグが入ります。任意の行を明示したいときは`include`を渡し、省略すると著者が独自設定していない行がすべて適用されます。
-- 各行が持つのは表示文言ではなく安定した識別子（`id`）であるため、ホストのUIに合わせた自由なラベルで表示できます。`japaneseDefaults`と`arabicDefaults`はネットワーク経由でフォント情報を取得する代わりに同期コールバック`fontSubsets(family)`を受け取ります（省略時はエンジン内蔵書体のみを文字セット対応の判定対象とします）。また、**`undoDefaults(current, before, after)`** を使うと、プリセット適用後にユーザーが加えた変更を保ったままプリセット適用分だけを取り消せます。
-- **`frameStyleLibrary(config, chapters, options)`** は、本にある囲み枠スタイル（`styles`、`resolved`）、各スタイルの使用箇所（`usage`）、統合の提案（`suggestions`：残すスタイル、まとめるスタイル、差がある設定項目）、色だけが異なるか継承関係にあるスタイル（`kinds`）を返します。`maxFields`（既定値`2`）は同一候補とみなす差異数の上限を、`ignorePosition`は配置位置が異なる枠も見た目だけで比較するかを指定します。
-- **`mergeFrameStyles(config, chapters, groups, options)`** は、各グループの`merge`スタイルを`keep`スタイルへ統合し、それらを参照する`:::callout`ブロック、テンプレートの枠、練習問題の設定を書き換えて、新しい`config`と変更があった章のみの`chapters`（`{ id, markdown }`）を返します。`ignorePosition`を使う場合、`keepPlaces`（既定値`true`）によって位置保持用の軽量な継承スタイルが残るため、枠がページ上で移動しません。本に存在しないスタイルを指定するとエラーが投げられます。
-- 独自の編集履歴機構を通して更新を適用したいホスト向けに、**`planMerges`**、**`placesToKeep`**、**`rewrittenTexts`** も用意されており、Sandbox内部と同じ`TextChange`範囲の形式で各章の変更を取得できます。
+- **`chineseDefaults` / `japaneseDefaults` / `arabicDefaults`** は、安定した行ID、型付きの`from`/`to`値、`required`/`customised`/`applied`フラグを含む`{ changes, config }`を返します（`include`で任意の行を選択。`undoDefaults(current, before, after)`は後続の編集を保ったまま適用を取り消します）。
+- **`frameStyleLibrary(config, chapters, options)`** は囲み枠スタイル一覧、使用状況、統合提案`suggestions`（`maxFields`、`ignorePosition`）を抽出し、`mergeFrameStyles(config, chapters, groups, options)`は`config`と対象章を書き換えます（`keepPlaces`の既定値は`true`）。`planMerges`、`placesToKeep`、`rewrittenTexts`はカスタムの取り消しスタック向けに`TextChange`範囲を返します。

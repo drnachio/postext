@@ -181,4 +181,4 @@ EPUB 3 支持两种版式规范（由包元数据 `rendition:layout` 声明）�
 - <strong>问题。</strong>文件下方的列表给出写出程序和[检查](/zh/docs/journal-articles#检查)发现的问题，每条附有其来源行。选中一条即在正文面板中打开该行：引用某图或某文献的行、某节的标题，或前置元数据中的字段（某位作者的 `orcid:`、某个单位、期刊的 ISSN）。
 - <strong>在检查面板中。</strong>当本书是一篇期刊论文（第一章的前置元数据含 `article` 键）时，同样的问题——针对<strong>导出 JATS…</strong>所写的整篇文章——会列在检查面板的 <strong>JATS XML</strong> 组下，无论打开的是哪个标签页。文章元数据本身的问题（校验位错误的 ORCID iD、格式不对的 DOI）只列一次，与其他内容警告一起，位于前置元数据中的对应行。
 - <strong>在手机上。</strong>该标签页是标志下方标签栏中的第六个（手机不提供书页视图），章或书的切换以图标显示。
-- <strong>智能体。</strong>`sandbox_view` 接受 `viewer: "jats"`、`jatsScope`（`chapter` 或 `book`）和 `jatsView`（`xml` 或 `rendered`）；查看器状态列出文件的警告，`sandbox_run_viewer` 配合 `regenerate` 会重新写出。
+- <strong>智能体。</strong>`sandbox_set_view` 接受 `viewer: "jats"`、`jatsScope`（`chapter` 或 `book`）和 `jatsView`（`xml` 或 `rendered`）；查看器状态列出文件的警告，`sandbox_run_viewer` 配合 `regenerate` 会重新写出。

@@ -54,6 +54,8 @@ export function createFontTools(deps: FontToolsDeps) {
         })),
         custom: custom.map((f) => ({
           family: f.name,
+          ...(f.fallback !== undefined ? { fallback: f.fallback } : {}),
+          ...(f.redistributable !== undefined ? { redistributable: f.redistributable } : {}),
           faces: f.variants.map((v) => ({
             ...faceOf(v),
             // Two files for one weight and style: the Checks panel asks
@@ -61,6 +63,7 @@ export function createFontTools(deps: FontToolsDeps) {
             ...(f.variants.filter((o) => o.weight === v.weight && o.style === v.style).length > 1 ? { duplicate: true } : {}),
           })),
         })),
+        fontVariations: s.config.fontVariations ?? [],
       };
       const search = (args.search as string | undefined)?.trim().toLowerCase();
       if (search) {
@@ -76,11 +79,11 @@ export function createFontTools(deps: FontToolsDeps) {
   const saveFont: WebMcpTool = {
     name: 'sandbox_save_font',
     title: 'Sandbox: add, change or remove a custom font',
-    description: "The book's own fonts, as the Fonts panel keeps them. add: upload a font file (WOFF2, WOFF, TTF or OTF, by url or base64) as one face — a weight and a style — of a custom family; a face of that weight and style already there is replaced, and the answer says so. update_face: give a face another weight or style. rename_family: give a family another name; the fontFamily settings that name the old one are listed, not changed. remove: take away a family, or its faces of a weight, a style or a file name. remove_all: take away every custom font. A removed face's file is deleted and cannot be brought back. A family's name is used like any other in a fontFamily setting, and travels with the book in its .postext file.",
+    description: "The book's own fonts, as the Fonts panel keeps them. add: upload a font file (WOFF2, WOFF, TTF or OTF, by url or base64) as one face — a weight and a style — of a custom family; a face of that weight and style already there is replaced, and the answer says so. update_face: give a face another weight or style. rename_family: give a family another name; the fontFamily settings that name the old one are listed, not changed. set_metadata: set a family's fallback family (fallback, or null/empty to clear) and whether its files may be redistributed in exported bundles (redistributable). remove: take away a family, or its faces of a weight, a style or a file name. remove_all: take away every custom font. A removed face's file is deleted and cannot be brought back. A family's name is used like any other in a fontFamily setting, and travels with the book in its .postext file.",
     inputSchema: {
       type: 'object',
       properties: {
-        action: { type: 'string', enum: ['add', 'update_face', 'rename_family', 'remove', 'remove_all'] },
+        action: { type: 'string', enum: ['add', 'update_face', 'rename_family', 'set_metadata', 'remove', 'remove_all'] },
         family: { type: 'string', description: 'The family name (every action but remove_all).' },
         weight: { type: 'integer', minimum: 1, maximum: 1000, description: 'add: the face\'s weight (default 400). update_face, remove: the faces of this weight.' },
         style: { type: 'string', enum: ['normal', 'italic'], description: 'add: the face\'s style (default normal). update_face, remove: the faces of this style.' },
@@ -89,6 +92,8 @@ export function createFontTools(deps: FontToolsDeps) {
         newFamily: { type: 'string', description: 'rename_family: the family\'s new name.' },
         newWeight: { type: 'integer', minimum: 1, maximum: 1000, description: 'update_face: the weight the face is declared at.' },
         newStyle: { type: 'string', enum: ['normal', 'italic'], description: 'update_face: the style the face is declared as.' },
+        fallback: { type: ['string', 'null'], description: 'set_metadata: an open fallback family standing in for missing faces; null or empty string clears it.' },
+        redistributable: { type: 'boolean', description: 'set_metadata: whether the family\'s files may be copied out when exporting a bundle (default true).' },
         wait: { type: 'boolean', description: 'Wait for the book to be laid out again (default true).' },
       },
       required: ['action'],
@@ -136,6 +141,29 @@ export function createFontTools(deps: FontToolsDeps) {
       }
       if (at < 0) throw new ToolError(`No custom family named ${JSON.stringify(name)}. The custom families: ${families.map((f) => f.name).join(', ') || 'none'}.`);
       const family = families[at]!;
+      if (args.action === 'set_metadata') {
+        if (args.fallback === undefined && args.redistributable === undefined) {
+          throw new ToolError('set_metadata needs fallback or redistributable.');
+        }
+        const updated: CustomFontFamily = { ...family };
+        if (args.fallback !== undefined) {
+          if (args.fallback === null || (args.fallback as string).trim() === '') delete updated.fallback;
+          else updated.fallback = (args.fallback as string).trim();
+        }
+        if (args.redistributable !== undefined) {
+          if (args.redistributable === false) updated.redistributable = false;
+          else delete updated.redistributable;
+        }
+        const next = families.map((f, i) => (i === at ? updated : f));
+        await write(next);
+        return {
+          family: name,
+          ...(updated.fallback !== undefined ? { fallback: updated.fallback } : {}),
+          redistributable: updated.redistributable !== false,
+          faces: facesOf(next, name),
+          ...(await layoutAnswer(host, args.wait, signal)),
+        };
+      }
       if (args.action === 'rename_family') {
         const wanted = ((args.newFamily as string | undefined) ?? '').trim();
         if (!wanted) throw new ToolError('rename_family needs the new name (newFamily).');

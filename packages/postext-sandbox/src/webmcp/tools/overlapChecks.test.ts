@@ -69,7 +69,7 @@ describe('sandbox_apply_proposal on an overlap', () => {
   it('moves the covering frame off the tab; sandbox_undo takes it back', async () => {
     const { call, get } = harness(book());
     const before = get().config;
-    const done = await call('sandbox_apply_proposal', { frame: 'card', proposal: 'move' });
+    const done = await call('sandbox_edit_layout', { action: 'apply_proposal', frame: 'card', proposal: 'move' });
     expect(done).toMatchObject({ ok: true, changed: true, check: 'frameCovered', fixed: true, fix: { kind: 'move' } });
     expect(done.settings[0]).toMatchObject({ pointer: '/pageTemplates/0/frames/3/placement/offset', setting: 'overlaps › cutout › placement.offset' });
     const undone = await call('sandbox_undo');
@@ -82,19 +82,19 @@ describe('sandbox_apply_proposal on an overlap', () => {
     const found = await call('sandbox_get_warnings');
     const note = (found.warnings as Listed[]).find((w) => w.kind === 'frameOutsideArea' && w.frame === 'note')!;
     const min = note.proposals!.find((p) => p.kind === 'minHeight')!;
-    const done = await call('sandbox_apply_proposal', { frame: 'note', proposal: min.number });
+    const done = await call('sandbox_edit_layout', { action: 'apply_proposal', frame: 'note', proposal: min.number });
     expect(done).toMatchObject({ ok: true, check: 'frameOutsideArea', fixed: true });
     expect(done.settings[0].pointer).toBe('/pageTemplates/0/frames/2/minHeight');
   });
 
   it('lets the covering frame overlap on purpose, the field the frame editor writes (#1081)', async () => {
     const { call, get } = harness(book());
-    const done = await call('sandbox_apply_proposal', { frame: 'figure', proposal: 'allowOverlap' });
+    const done = await call('sandbox_edit_layout', { action: 'apply_proposal', frame: 'figure', proposal: 'allowOverlap' });
     expect(done).toMatchObject({ ok: true, changed: true, check: 'frameCovered', fixed: true, fix: { kind: 'allowOverlap' } });
     expect(done.settings[0]).toMatchObject({ pointer: '/pageTemplates/0/frames/1/overlap', setting: 'overlaps › photo › overlap', value: '"allow"' });
     expect(get().config.pageTemplates![0]!.frames!.find((f) => f.name === 'photo')!.overlap).toBe('allow');
     // A frame past its edge on purpose: allowed on itself.
-    const note = await call('sandbox_apply_proposal', { frame: 'note', proposal: 'allowOverlap' });
+    const note = await call('sandbox_edit_layout', { action: 'apply_proposal', frame: 'note', proposal: 'allowOverlap' });
     expect(note).toMatchObject({ ok: true, check: 'frameOutsideArea', fixed: true });
     expect(note.settings[0].setting).toBe('overlaps › note › overlap');
   });
@@ -111,9 +111,9 @@ describe('sandbox_apply_proposal on an overlap', () => {
 
   it('refuses a frame with no check, a check it does not have, and a fix it does not have', async () => {
     const { call } = harness(book());
-    expect((await call('sandbox_apply_proposal', { frame: 'photo', proposal: 1 })).error).toMatch(/"photo" has no such check .* The frames with fixes: /);
-    expect((await call('sandbox_apply_proposal', { frame: 'note', check: 'frameCovered', proposal: 1 })).error).toMatch(/"note" has no frameCovered check/);
-    expect((await call('sandbox_apply_proposal', { frame: 'note', proposal: 'layer' })).error).toMatch(/No such fix for "note"\. Its fixes: 1\. maxHeight/);
+    expect((await call('sandbox_edit_layout', { action: 'apply_proposal', frame: 'photo', proposal: 1 })).error).toMatch(/"photo" has no such check .* The frames with fixes: /);
+    expect((await call('sandbox_edit_layout', { action: 'apply_proposal', frame: 'note', check: 'frameCovered', proposal: 1 })).error).toMatch(/"note" has no frameCovered check/);
+    expect((await call('sandbox_edit_layout', { action: 'apply_proposal', frame: 'note', proposal: 'layer' })).error).toMatch(/No such fix for "note"\. Its fixes: 1\. maxHeight/);
   });
 });
 

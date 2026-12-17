@@ -22,27 +22,27 @@ const book = () => {
 
 describe('chapter styles through the tools', () => {
   it('list the styles and where each chapter takes its own from', async () => {
-    const answer = await harness(book()).call('sandbox_chapter_styles', {});
+    const answer = await harness(book()).call('sandbox_get_config', { action: 'chapter_styles' });
     expect(answer.styles).toEqual([{ id: 'appendix', name: 'Appendix', changes: ['layout'], chapters: [2, 3] }]);
     expect(answer.chapters.map((c: { style: string | null; from?: string }) => [c.style, c.from ?? null])).toEqual([[null, null], ['appendix', 'part'], ['appendix', 'partBefore']]);
   });
 
   it('give a chapter its style in its front matter, and take it out', async () => {
     const { call, get } = harness(book());
-    const done = await call('sandbox_set_chapter_style', { chapter: 1, style: 'appendix', wait: false });
+    const done = await call('sandbox_manage_design', { action: 'set_chapter_style', chapter: 1, style: 'appendix', wait: false });
     expect(done).toMatchObject({ changed: [1], chapters: [{ chapter: 1, style: 'appendix', from: 'chapter' }] });
     expect(get().markdown).toMatch(/^---\nchapterStyle: appendix\n---\n# One/);
-    await call('sandbox_set_chapter_style', { chapter: 1, style: null, wait: false });
+    await call('sandbox_manage_design', { action: 'set_chapter_style', chapter: 1, style: null, wait: false });
     expect(get().markdown).toBe('# One\n\nWords.\n');
-    expect((await call('sandbox_set_chapter_style', { chapter: 1, style: 'nope' })).error).toMatch(/No chapter style "nope"/);
+    expect((await call('sandbox_manage_design', { action: 'set_chapter_style', chapter: 1, style: 'nope' })).error).toMatch(/No chapter style "nope"/);
   });
 
   it('make, rename and remove a style', async () => {
     const { call, get } = harness(book());
-    expect((await call('sandbox_chapter_styles', { action: 'create', name: 'Glossary' })).created).toBe('glossary');
-    await call('sandbox_chapter_styles', { action: 'rename', style: 'glossary', name: 'Terms' });
+    expect((await call('sandbox_manage_design', { action: 'create_chapter_style', name: 'Glossary' })).created).toBe('glossary');
+    await call('sandbox_manage_design', { action: 'rename_chapter_style', style: 'glossary', name: 'Terms' });
     expect(get().config.chapterStyles!.map((s) => [s.id, s.name])).toEqual([['appendix', 'Appendix'], ['glossary', 'Terms']]);
-    const removed = await call('sandbox_chapter_styles', { action: 'remove', style: 'appendix' });
+    const removed = await call('sandbox_manage_design', { action: 'remove_chapter_style', style: 'appendix' });
     expect(removed).toMatchObject({ removed: 'appendix', chaptersThatNamedIt: [2, 3] });
   });
 

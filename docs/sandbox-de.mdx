@@ -121,7 +121,7 @@ Tastaturkürzel im Editor und in der Suchleiste:
 - **Cmd/Strg+Z** direkt nach einer Ersetzung: Schritt zurücknehmen; **Umschalt+Cmd/Strg+Z**: wiederherstellen.
 - **Esc**: Leiste schließen und zurück in den Text springen.
 
-Solange eine Eingabemethode (IME) Zeichen für Chinesisch, Japanisch oder Koreanisch zusammensetzt, bleiben **Eingabe** und **Esc** ihr vorbehalten. Agenten führen dieselben Such- und Ersetzungsoperationen über `sandbox_search_text` und `sandbox_replace_text` aus.
+Solange eine Eingabemethode (IME) Zeichen für Chinesisch, Japanisch oder Koreanisch zusammensetzt, bleiben **Eingabe** und **Esc** ihr vorbehalten. Agenten führen dieselben Such- und Ersetzungsoperationen über `sandbox_read_text` (`action: "search"`) und `sandbox_edit_text` (`action: "replace"`) aus.
 
 #### Bedienfeld Bücher
 
@@ -313,7 +313,7 @@ Listet jeden Eintrag, den die Kapitel in `:::terms`-Blöcken definieren (siehe [
 - **Löschen** nimmt den Eintrag aus seinem Block; seine Verwendungen bleiben im Text und werden gemeldet.
 - **Importieren** liest eine CSV-Datei, deren erste Zeile die Spalten benennt (`id`, `kind`, `term`, `plural`, `short`, `long`, `description` … oder *definition*, *abbreviation*, *expansion*), oder eine LaTeX-Datei für `glossaries` (`\newglossaryentry`, `\longnewglossaryentry`, `\newacronym`, `\newabbreviation`; das LaTeX wird zu Inline-Markdown). Bevor sich etwas ändert, zeigt eine Vorschau, was aus jedem Eintrag wird: hinzugefügt, ausgelassen oder, wenn Sie **Ersetzen** wählen, an die Stelle des Buch-Eintrags mit derselben ID gesetzt.
 
-Jede Änderung ist ein Schritt des Rückgängig-Verlaufs. Agenten tun dasselbe mit `sandbox_glossary`, `sandbox_save_glossary_entry`, `sandbox_delete_glossary_entry`, `sandbox_glossary_insert`, `sandbox_import_glossary` ([WebMCP](/de/docs/webmcp)). Seit postext 1.132.
+Jede Änderung ist ein Schritt des Rückgängig-Verlaufs. Agenten tun dasselbe mit `sandbox_list_assets` (`kind: "glossary"`) und `sandbox_edit_glossary` ([WebMCP](/de/docs/webmcp)). Seit postext 1.132.
 
 #### Bedienfeld Schriften
 

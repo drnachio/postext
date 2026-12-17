@@ -4,7 +4,7 @@ import { type WebMcpTool, ToolError } from '../../modelContext.js';
 import { FILE_PARAM, type FileInput, readFileInput } from '../../fileInput.js';
 import { TABLE_SCHEMA, type TableInput, hasTableContent, buildTable } from '../../resourceTable.js';
 import { VIDEO_SCHEMA, type VideoInput, withVideoEdits } from '../../resourceVideo.js';
-import { PLACEMENT_SCHEMA, typesOf, defined, withPlacement } from './schema.js';
+import { PLACEMENT_SCHEMA, DIAGRAM_SCHEMA, PRINT_COLOR_SCHEMA, CONTOUR_SCHEMA, type DiagramInputArg, typesOf, defined, withPlacement, withDiagram, withPrintColor, withContour } from './schema.js';
 import { MARKS_SCHEMA, type MarksInput, withMarks } from '../../resourceMarks.js';
 import { type ScoreFormat, type Resource, DEFAULT_COLOR_PALETTE, scoreFormatOfFile, bitmapInfo } from 'postext';
 import type { SandboxAction } from '../../../context/SandboxContext.js';
@@ -45,6 +45,7 @@ export function createSaveResource(deps: SaveResourceDeps) {
         updateReferences: { type: 'boolean', description: 'With newId: also rewrite the id where the book refers to it — ::resource, :ref and \\ref marks and comic panels (art=) in every chapter, :ref marks in the other resources\' captions, notes and table cells, and the table cells that show it (default true). The Resources panel renames without it. Settings of the design that name the id are listed in the answer, not changed.' },
         type: { type: 'string', description: 'The resource type id (figure, table, video, or one the book defines); it decides the numbering and the caption label.' },
         caption: { type: 'string' },
+        listCaption: { type: 'string', description: 'Short caption printed in lists of figures or tables (:::toc{of="…"}). Empty string clears it.' },
         note: { type: 'string', description: 'A note set under the caption (a source, a credit).' },
         altText: { type: 'string', description: 'What the picture shows, for readers who cannot see it.' },
         link: { type: 'string', description: 'Optional external URL (https://…) or internal anchor (#toc, #sec-intro) making a bitmap or SVG picture clickable in HTML, EPUB, PDF, and previews.' },
@@ -63,7 +64,10 @@ export function createSaveResource(deps: SaveResourceDeps) {
           },
           additionalProperties: false,
         },
+        diagram: DIAGRAM_SCHEMA,
         placement: PLACEMENT_SCHEMA,
+        printColor: PRINT_COLOR_SCHEMA,
+        contour: CONTOUR_SCHEMA,
         resolution: { type: ['number', 'string', 'null'], description: 'A bitmap\'s resolution in pixels per inch, which sets its natural print size: a number (1 to 4800), "file" for the one its file states, or null to leave it to the book\'s layout.bitmapResolution setting.' },
         embedFonts: { type: 'boolean', description: 'An SVG: embed the fonts its text names when the picture is shown or exported, as the book\'s diagramStyle.inlineFonts says (true, the default), or keep its markup as it is (false).' },
         printMaster: { ...FILE_PARAM, type: ['object', 'null'], description: 'An SVG\'s print master: a single-page PDF of the same figure, which the PDF export embeds in place of the SVG (url or base64). null removes it.' },
@@ -84,16 +88,24 @@ export function createSaveResource(deps: SaveResourceDeps) {
       const tableInput = args.table as TableInput | undefined;
       const videoInput = args.video as VideoInput | undefined;
       const scoreInput = args.score as { format?: ScoreFormat; source?: string; file?: FileInput; styleId?: string | null } | undefined;
+      const diagramInput = args.diagram as DiagramInputArg | undefined;
       // What replaces the content: a table's members may also only change
       // the table that is there, and a video's the video.
       const tableContent = tableInput !== undefined && (hasTableContent(tableInput) || existing?.kind !== 'table');
-      const contents = [args.image !== undefined, args.svg !== undefined, tableContent, videoInput !== undefined, scoreInput !== undefined].filter(Boolean).length;
-      if (contents > 1 || (contents === 1 && tableInput !== undefined && !tableContent)) throw new ToolError('Give one content: an image, an svg source, a table, a video or a score.');
+      const contents = [args.image !== undefined, args.svg !== undefined, tableContent, videoInput !== undefined, scoreInput !== undefined, diagramInput !== undefined].filter(Boolean).length;
+      if (contents > 1 || (contents === 1 && tableInput !== undefined && !tableContent)) {
+        throw new ToolError(diagramInput !== undefined
+          ? 'Give one content: an image, an svg source, a table, a video, a score or a diagram.'
+          : 'Give one content: an image, an svg source, a table, a video or a score.');
+      }
       if (existing && scoreInput !== undefined && existing.kind !== 'score') {
         throw new ToolError(`${JSON.stringify(existing.id)} is a ${existing.kind} resource. A score is a resource of its own: add one with "score" and no id (or a new id).`);
       }
+      if (existing && diagramInput !== undefined && existing.kind !== 'diagram') {
+        throw new ToolError(`${JSON.stringify(existing.id)} is a ${existing.kind} resource. A diagram is a resource of its own: add one with "diagram" and no id (or a new id).`);
+      }
       if (!existing && contents === 0) {
-        const needs = 'needs an image, an svg source or a table (or "video" for a video, "score" for a music example)';
+        const needs = 'needs an image, an svg source or a table (or a video, score, or diagram)';
         throw new ToolError(args.id !== undefined ? `No resource with id ${JSON.stringify(args.id)} to change; a new one ${needs}. The ids: ${[...ids].join(', ') || 'none'}.` : `A new resource ${needs}.`);
       }
       if (existing && videoInput !== undefined && existing.kind !== 'video') {
@@ -128,8 +140,8 @@ export function createSaveResource(deps: SaveResourceDeps) {
       if (args.type !== undefined && types.length > 0 && !types.some((t) => t.id === args.type)) {
         throw new ToolError(`No resource type ${JSON.stringify(args.type)}. The types: ${types.map((t) => t.id).join(', ')}.`);
       }
-      const typeFor = (kind: 'table' | 'picture' | 'video' | 'score'): string => (args.type as string | undefined)
-        ?? (kind === 'score' ? 'example' : kind === 'video' ? 'video' : kind === 'table' ? types.find((t) => t.id === 'table')?.id : types.find((t) => t.id === 'figure')?.id)
+      const typeFor = (kind: 'table' | 'picture' | 'video' | 'score' | 'diagram'): string => (args.type as string | undefined)
+        ?? (kind === 'score' ? 'example' : kind === 'video' ? 'video' : kind === 'table' ? types.find((t) => t.id === 'table')?.id : kind === 'diagram' ? (types.find((t) => t.id === (s.config.diagrams?.resourceType ?? 'figure'))?.id ?? types.find((t) => t.id === 'figure')?.id) : types.find((t) => t.id === 'figure')?.id)
         ?? types.find((t) => t.id !== 'video')?.id
         ?? types[0]?.id
         ?? (kind === 'table' ? 'table' : 'figure');
@@ -142,7 +154,7 @@ export function createSaveResource(deps: SaveResourceDeps) {
       let stale: string | undefined;
       if (existing) base = { ...existing };
       else {
-        const kind = videoInput !== undefined ? 'video' : scoreInput !== undefined ? 'score' : tableContent ? 'table' : 'picture';
+        const kind = videoInput !== undefined ? 'video' : scoreInput !== undefined ? 'score' : diagramInput !== undefined ? 'diagram' : tableContent ? 'table' : 'picture';
         base = { ...newResource(kind === 'picture' ? 'bitmap' : kind, typeFor(kind), ids), createdAt: now };
         // A new table is built from what was handed over, not from the
         // empty grid the panel's "Add table" starts with.
@@ -155,7 +167,7 @@ export function createSaveResource(deps: SaveResourceDeps) {
         const made = await resourceFromFile(file, '', new Set());
         if (!made || (made.kind !== 'bitmap' && made.kind !== 'svg')) throw new ToolError(`That file is not a picture the Sandbox takes (${file.type || 'unknown type'}): PNG, JPEG, WebP, GIF, TIFF, Photoshop or SVG.`);
         stale = existing?.bitmap?.fileId ?? existing?.svg?.fileId;
-        base = defined({ ...base, ...(made.bitmap ? bitmapReplaced(base, made.bitmap) : svgReplaced(base, made.svg!)) });
+        base = defined({ ...base, ...(made.bitmap ? bitmapReplaced(base, made.bitmap) : svgReplaced(base, made.svg!)), diagram: undefined });
         if (base.svg) base.svg = defined(base.svg);
         nameHint = file.name.replace(/\.[^.]+$/, '');
       } else if (args.svg !== undefined) {
@@ -176,7 +188,7 @@ export function createSaveResource(deps: SaveResourceDeps) {
           }
         } else {
           stale = existing?.bitmap?.fileId;
-          base = defined({ ...base, kind: 'svg', svg: { fileId, ...size }, bitmap: undefined, table: undefined, video: undefined });
+          base = defined({ ...base, kind: 'svg', svg: { fileId, ...size }, bitmap: undefined, table: undefined, video: undefined, diagram: undefined });
         }
       } else if (tableInput !== undefined) {
         const table = buildTable(tableInput, existing?.kind === 'table' ? existing.table : undefined, {
@@ -184,7 +196,7 @@ export function createSaveResource(deps: SaveResourceDeps) {
           styleIds: (s.config.tableStyles ?? []).map((t) => t.id),
           palette: s.config.colorPalette ?? DEFAULT_COLOR_PALETTE,
         });
-        base = defined({ ...base, kind: 'table', table, bitmap: undefined, svg: undefined, video: undefined });
+        base = defined({ ...base, kind: 'table', table, bitmap: undefined, svg: undefined, video: undefined, diagram: undefined });
       } else if (scoreInput !== undefined) {
         let source = scoreInput.source;
         let format = scoreInput.format;
@@ -204,6 +216,9 @@ export function createSaveResource(deps: SaveResourceDeps) {
           score.styleId = scoreInput.styleId;
         }
         base = defined({ ...base, kind: 'score', score });
+      } else if (diagramInput !== undefined) {
+        const diagram = withDiagram(existing?.kind === 'diagram' ? existing.diagram : undefined, diagramInput, { fresh: !existing });
+        base = defined({ ...base, kind: 'diagram', diagram, bitmap: undefined, svg: undefined, table: undefined, video: undefined, score: undefined });
       } else if (videoInput !== undefined) {
         const edited = await withVideoEdits(base, videoInput, { fresh: !existing, signal });
         if (edited.resource.video?.poster?.fileId !== existing?.video?.poster?.fileId) stale = existing?.video?.poster?.fileId;
@@ -216,10 +231,10 @@ export function createSaveResource(deps: SaveResourceDeps) {
 
       if (!existing) {
         const wanted = slugify((args.id as string | undefined) ?? nameHint) || slugify((args.caption as string | undefined) ?? '');
-        base.id = uniqueSlug(wanted, ids, base.kind === 'table' ? 'table' : base.kind === 'video' ? 'video' : base.kind === 'score' ? 'score' : base.kind === 'svg' ? 'svg' : 'image');
+        base.id = uniqueSlug(wanted, ids, base.kind === 'table' ? 'table' : base.kind === 'video' ? 'video' : base.kind === 'score' ? 'score' : base.kind === 'diagram' ? 'diagram' : base.kind === 'svg' ? 'svg' : 'image');
       }
       if (args.type !== undefined) base.typeId = args.type as string;
-      for (const key of ['caption', 'note', 'altText', 'link'] as const) {
+      for (const key of ['caption', 'listCaption', 'note', 'altText', 'link'] as const) {
         if (args[key] === undefined) continue;
         if (args[key] === '') delete base[key];
         else base[key] = args[key] as string;
@@ -228,6 +243,16 @@ export function createSaveResource(deps: SaveResourceDeps) {
         const placement = withPlacement(base.placement, args.placement as Record<string, unknown>);
         if (placement) base.placement = placement;
         else delete base.placement;
+      }
+      if (args.printColor !== undefined) {
+        const printColor = withPrintColor(base.printColor, args.printColor as Record<string, unknown> | null);
+        if (printColor) base.printColor = printColor;
+        else delete base.printColor;
+      }
+      if (args.contour !== undefined) {
+        const contour = withContour(base.contour, args.contour as Record<string, unknown> | null);
+        if (contour) base.contour = contour;
+        else delete base.contour;
       }
 
       if (args.resolution !== undefined) {

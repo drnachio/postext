@@ -3,48 +3,44 @@
 export const metadata = {
   title: 'WebMCP: агент работает в Sandbox',
   sidebarTitle: 'WebMCP',
-  description: 'Подключите ИИ-агента к живому Sandbox через 71 инструмент WebMCP: просматривайте свёрстанные страницы, настраивайте типографику, правьте текст, управляйте ресурсами и обложками, запускайте проверки и экспортируйте книги.',
+  description: 'Подключите ИИ-агента к живому Postext Sandbox через 27 объединённых инструментов sandbox_* и 8 инструментов site_*, чтобы проверять страницы, настраивать дизайн, править текст, запускать проверки и экспортировать книги.',
   lang: 'ru',
-  lastUpdated: '2026-12-13',
-  readingTime: '12 мин',
+  lastUpdated: '2026-12-17',
+  readingTime: '8 мин',
   order: 59,
-  plainSummary: "На этой странице показано, как подключить ИИ-помощника к книге, открытой в Postext Sandbox. Пока открыт Sandbox, он предоставляет браузерному помощнику набор структурированных инструментов: можно просматривать любые страницы, менять оформление, править главы, добавлять иллюстрации и таблицы, проверять вёрстку и сохранять готовые файлы. Вы формулируете задачу обычным языком — например, просите увеличить кегль основного текста так, чтобы книга уложилась в 40 страниц, — а помощник сам вносит правки и проверяет результат на живых страницах. Всё работает локально прямо в вашем браузере, без отправки библиотеки на сторонние серверы. Ниже разобрано, как подключить агента, как устроен его рабочий цикл и какие параметры принимает каждый инструмент.",
+  plainSummary: "На этой странице показано, как подключить ИИ-агента напрямую к Postext и живому браузерному Sandbox через WebMCP. Каждая страница postext.dev регистрирует 8 инструментов site_* (поиск, чтение в Markdown, рецепты Cookbook, глоссарий, навигация), а при открытии Sandbox добавляются 27 объединённых инструментов sandbox_*, распределённых по трём чётким уровням безопасности: 9 инструментов только для чтения, 16 обратимых инструментов редактирования и экспорта и 2 необратимых разрушительных инструмента. Всё выполняется локально в браузере через нативный document.modelContext или window.postextWebMcp.",
 };
 
 # WebMCP
 
-**Позвольте ИИ-агенту работать напрямую с книгой в вашем Sandbox: просматривать свёрстанные страницы, настраивать типографику, править текст и сразу проверять результат.**
+**Позвольте ИИ-агенту работать напрямую с книгой, открытой в вашем Sandbox: проверять свёрстанные страницы, менять настройки или текст, запускать проверки и экспортировать в реальном времени.**
 
-[Sandbox](/ru/docs/sandbox) открывает свои возможности через [WebMCP](https://webmachinelearning.github.io/webmcp/) — черновой веб-стандарт, позволяющий странице передавать структурированные инструменты браузерным ИИ-агентам. Вместо того чтобы наугад нажимать кнопки в интерфейсе, агент читает структуру книги, запрашивает изображение 12-й страницы, выставляет `bodyText.fontSize` в `10.5pt`, видит, что глава выросла с 18 до 19 страниц, и при необходимости откатывает правку. Он работает с той же визуальной обратной связью, что и дизайнер книги — прямо в вашем браузере.
+[Sandbox](/ru/docs/sandbox) открывает весь свой движок через [WebMCP](https://webmachinelearning.github.io/webmcp/), регистрируя структурированные инструменты в `document.modelContext` (и дублируя их в `window.postextWebMcp` для Playwright, Puppeteer, DevTools или расширений). Каждая страница `postext.dev` регистрирует **8 инструментов `site_*`**; монтирование Sandbox добавляет **27 объединённых инструментов `sandbox_*`**, охватывающих все возможности Sandbox с компактной схемой с низким расходом токенов и строгой трёхуровневой разметкой безопасности.
 
-Пока активен Sandbox, Postext регистрирует 71 инструмент с префиксом `sandbox_*`, а ещё 8 инструментов `site_*` доступны на каждой странице postext.dev. Ниже они сгруппированы по задачам — от просмотра полосы набора до экспорта — с реальными аргументами и ответами.
-
-<Illustration name="WebMcpArchitecture" data='{"title":"Как ИИ-агент работает с Postext через WebMCP","desc":"Агент обнаруживает структурированные инструменты прямо на странице, читает документацию или открывает проекты в Sandbox и получает чистый JSON.","caption":"WebMCP превращает браузер в прямой и безопасный мост между ИИ-агентами и движком Postext.","agentTitle":"ИИ-агент","agentSub":"В браузере","toolsTitle":"Инструменты WebMCP","tools":["search_docs / get_doc","open_sandbox / inspect","check_layout / export"],"siteTitle":"Сайт и Sandbox","siteSub":"Живой движок Postext","reqLabel":"вызов","resLabel":"JSON"}' />
+<Illustration name="WebMcpArchitecture" data='{"title":"Как ИИ-агент работает с Postext через WebMCP","desc":"Агент обнаруживает структурированные инструменты прямо на странице, ищет в документации или работает с живыми книгами в Sandbox и получает чистый JSON или изображения страниц.","caption":"WebMCP превращает браузер в прямой и безопасный мост между ИИ-агентами и движком Postext.","agentTitle":"ИИ-агент","agentSub":"В браузере","toolsTitle":"Инструменты WebMCP","tools":["site_search / site_read_page","sandbox_inspect / set_config","sandbox_get_warnings / export"],"siteTitle":"Сайт и Sandbox","siteSub":"Живой движок Postext","reqLabel":"вызов","resLabel":"JSON"}' />
 
 ## Подключить агента
 
-### В браузере с WebMCP
+### Нативный WebMCP (`document.modelContext`)
 
-Как только открывается Sandbox, инструменты автоматически регистрируются в `document.modelContext`, а при уходе со страницы — снимаются. Любой встроенный в браузер агент, который считывает инструменты страницы, сразу их обнаружит: на стороне Postext ничего дополнительно устанавливать или настраивать не нужно.
+При монтировании Sandbox регистрирует свои инструменты в `document.modelContext` и автоматически снимает их при уходе со страницы. Chrome открывает WebMCP в рамках origin trial или через флаг `chrome://flags/#enable-webmcp-testing`.
 
-Поскольку WebMCP пока остаётся черновым стандартом, в Chrome он доступен в рамках origin trial или за флагом `chrome://flags/#enable-webmcp-testing`. Набор инструментов зависит от текущей страницы: на главной и в документации доступны 8 инструментов `site_*`, а при открытии Sandbox к ним добавляется 71 инструмент `sandbox_*`.
+### Любой браузер или скрипт (`window.postextWebMcp`)
 
-### В любом другом браузере: `window.postextWebMcp`
-
-Postext дублирует те же инструменты в объект `window.postextWebMcp` независимо от того, поддерживает ли браузер нативный WebMCP. К ним может обращаться любая среда или скрипт, способный выполнять JavaScript на странице: Puppeteer, Playwright, браузерный MCP-сервер вроде Chrome DevTools MCP, расширение или консоль разработчика.
+Точно те же инструменты продублированы в `window.postextWebMcp` в любом браузере:
 
 ```js
-// What is on this page
+// Inspect registered tools and schemas
 postextWebMcp.listTools().map((t) => t.name);
 
-// Run one tool: the name, then an object with its arguments
+// Call any tool directly
 await postextWebMcp.executeTool('sandbox_get_state', {});
 await postextWebMcp.executeTool('sandbox_set_config', {
   changes: [{ path: 'bodyText.fontSize', value: '10.5pt' }],
 });
 ```
 
-Тот же мост в сценарии Puppeteer для рендера и сохранения страницы в PNG:
+Пример на Puppeteer, сохраняющий первую страницу в PNG:
 
 ```js
 import fs from 'node:fs';
@@ -52,496 +48,124 @@ import puppeteer from 'puppeteer';
 
 const browser = await puppeteer.launch();
 const page = await browser.newPage();
-await page.goto('https://postext.dev/ru/sandbox');
+await page.goto('https://postext.dev/en/sandbox');
 await page.waitForFunction(() => window.postextWebMcp?.listTools().some((t) => t.name === 'sandbox_get_state'));
 await page.waitForFunction(async () => (await window.postextWebMcp.executeTool('sandbox_get_state', {})).ready);
 
-const result = await page.evaluate(() =>
+const res = await page.evaluate(() =>
   window.postextWebMcp.executeTool('sandbox_render_page', { chapter: 1, position: 1, width: 1200, format: 'png' }),
 );
-const picture = result.content.find((part) => part.type === 'image');
-fs.writeFileSync('page-1.png', Buffer.from(picture.data, 'base64'));
+const img = res.content.find((p) => p.type === 'image');
+fs.writeFileSync('page-1.png', Buffer.from(img.data, 'base64'));
 await browser.close();
 ```
 
-Учитывайте, что новый профиль браузера запускается с пустым локальным хранилищем и видит только встроенные книги-примеры. Чтобы работать со своими сохранёнными проектами, подключайтесь к тому профилю браузера, в котором вы их создали.
+### Ответы и валидация
 
-### Как выглядит любой ответ
-
-Каждый инструмент возвращает JSON-объект: либо `ok: true` с запрошенными данными, либо `ok: false` с подробным полем `error`, где указано, что пошло не так и как исправить вызов:
-
-```json
-{
-  "ok": false,
-  "error": "bodyText.fontSize is a length: give { \"value\": 11, \"unit\": \"pt\" }, a number (in pt) or a text such as \"11pt\". The units: cm, mm, in, pt, px, em, rem."
-}
-```
-
-Аргументы проверяются по схеме инструмента ещё до запуска, поэтому параметр с опечаткой сразу отклоняется со списком допустимых ключей. Инструмент, возвращающий изображения (`sandbox_render_page`), использует стандартный формат MCP `{ content: [...] }`: сначала текстовая часть с JSON-метаданными, затем по одному изображению в base64 на каждую страницу.
+Каждый инструмент проверяет аргументы по своей схеме перед выполнением и возвращает `{ ok: true, ... }` либо `{ ok: false, error }` с понятным сообщением об ошибке. Инструменты, возвращающие изображения (`sandbox_render_page` и `sandbox_render_diagram` в режиме PNG), возвращают MCP-конверт `{ content: [{ type: 'text', text }, { type: 'image', data, mimeType }] }`. Изменяющие инструменты по умолчанию ждут завершения перевёрстки (`wait: false` возвращает управление сразу) и сообщают обновлённое число страниц.
 
 ## Рабочий цикл
 
-Каждый инструмент, изменяющий книгу, перед ответом дожидается завершения перевёрстки и возвращает обновлённое число страниц по каждой главе. Благодаря этому агент всегда видит актуальные полосы и может работать итеративно, как опытный верстальщик:
+1. **Ориентация:** `sandbox_get_state` возвращает активную книгу, главы и диапазоны страниц, режим просмотра, `configScope`, активные `conditions`, счётчик `warnings`, `history`, а также ожидающие `question` или `notice`.
+2. **Инспекция:** `sandbox_render_page` (изображения, развороты, кадрирование, `printProof`, `finishes`), `sandbox_inspect` (`pages`, `point`, `comic`, `formula`), `sandbox_render_diagram` (PNG/SVG + метрики) или `sandbox_get_warnings` (`chapter`, `book` или многоязычные `editions`).
+3. **Редактирование:** `sandbox_set_config`, `sandbox_edit_text`, `sandbox_save_resource`, `sandbox_edit_layout`, `sandbox_edit_cover`, `sandbox_edit_glossary`, `sandbox_edit_comic`, `sandbox_manage_design`.
+4. **Проверка и выпуск:** повторно запустите `sandbox_get_warnings`, при необходимости откатите изменения через `sandbox_undo`, а затем выполните `sandbox_export`.
 
-1. **Сориентироваться**: `sandbox_get_state` возвращает открытую книгу, названия и объём глав в страницах, текущую область просмотра и активную панель.
-2. **Проверить**: `sandbox_render_page` отрисовывает полосу, `sandbox_inspect_pages` отдаёт структурированные метрики блоков и строк, а `sandbox_get_warnings` перечисляет замечания допечатной проверки и вёрстки.
-3. **Внести правки**: `sandbox_set_config`, `sandbox_edit_text`, `sandbox_save_resource` и родственные инструменты точечно обновляют оформление или текст.
-4. **Оценить результат**: повторно проверить обновлённую вёрстку и либо оставить изменение, либо откатить его.
+Во всех инструментах, принимающих `chapter`, можно передать индекс с 1, идентификатор главы или её заголовок (если параметр опущен, используется активная глава).
 
-Инструменты верстают и отрисовывают любую запрошенную главу независимо от того, что сейчас открыто у вас на экране: агент может спокойно разбираться с 7-й главой, пока вы читаете 2-ю.
+## Основные рабочие процессы
 
-## О чём можно попросить и как это делается
-
-### Узнать, что открыто
+### Инспекция страниц, точек, диаграмм, комиксов и формул
 
 ```jsonc
-// sandbox_get_state
-{}
+// Render a facing spread with print soft-proof or special-ink finish map
+// sandbox_render_page
+{ "chapter": 1, "position": 1, "count": 2, "width": 1200, "printPreview": true, "finishes": "sheen" }
+
+// Structured page blocks, line fills, hit-test (0–1 x/y), comic geometry, or formula MathML/speech/braille
+// sandbox_inspect
+{ "target": "pages", "chapter": 1, "position": 1 }
+{ "target": "point", "chapter": 1, "position": 1, "x": 0.71, "y": 0.42 }
+{ "target": "comic", "chapter": 1, "comic": 1 }
+{ "target": "formula", "tex": "\\frac{a}{b}", "display": false }
+
+// Standalone diagram metrics + PNG (or raw SVG with output: "svg")
+// sandbox_render_diagram
+{ "id": "fig:flow", "width": "column", "output": "png" }
 ```
 
-```json
-{
-  "ok": true,
-  "ready": true,
-  "book": { "kind": "sample", "id": "postext-guide", "name": "Postext guide" },
-  "pages": 3,
-  "chapters": [
-    { "chapter": 1, "id": "a", "title": "Opening", "onScreen": true, "words": 1007, "pages": 2 },
-    { "chapter": 2, "id": "b", "title": "Second", "words": 101, "pages": 1 }
-  ],
-  "view": { "viewer": "canvas", "panel": "none", "scope": "chapter", "chapter": 1 },
-  "resources": 0,
-  "warnings": 0
-}
-```
+### Дизайн и конфигурация
 
-Если `ready` равно `false`, поле `waitingFor` объясняет причину (например, книга ещё загружается). Поля `question` и `notice` появляются, когда Sandbox ждёт вашего решения или показывает уведомление; подробнее — в разделе [Вопросы и сообщения](#вопросы-и-сообщения).
+`sandbox_get_config` читает значения по пути с точками (`action: "get"`, возвращая и `set`, и `effective`), ищет настройки (`action: "find"`), перечисляет стили глав (`action: "chapter_styles"`) или показывает превью пресетов для CJK и арабского (`action: "language_defaults"`). Элементы массивов стабильно адресуются через `[id=...]`, `[level=...]` или `[name=...]`.
 
-Во всех инструментах с параметром `chapter` главу можно указать по её порядковому номеру в книге (начиная с `1`), по заголовку или по `id`. Если параметр опустить, используется глава, открытая сейчас на экране.
-
-### Посмотреть страницу
-
-**Отрисованное изображение.** Удобно для визуальной оценки: *«Покажи начало третьей главы»* или *«Как смотрится разворот на страницах 24–25?»*:
-
-```jsonc
-// sandbox_render_page: a spread, 1200 px wide per page
-{ "chapter": 3, "page": 24, "count": 2, "width": 1200 }
-```
-
-Параметр `page` задаёт номер, напечатанный в колонтитуле, а `position` — порядковый номер страницы внутри главы (от `1`), что удобно для ненумерованных полос; если не указать ни то ни другое, отрисуется текущая страница на экране. Чтобы рассмотреть вблизи рисунок шрифта, кернинг или межбуквенные просветы, передайте `crop` в долях от `0` до `1` от левого верхнего угла:
-
-```jsonc
-// sandbox_render_page: the bottom right quarter, magnified
-{ "chapter": 3, "page": 24, "crop": { "x": 0.5, "y": 0.5, "width": 0.5, "height": 0.5 }, "width": 1600 }
-```
-
-Параметр `printPreview: true` строит экранную цветопробу печатного профиля с линиями обреза, вылетами и безопасной зоной; добавьте `trimmed: true`, чтобы скрыть поля с метками обреза.
-
-**Структурированные данные полосы.** Подходит для точных вопросов по вёрстке: *«Какие строки здесь получились разреженными?»* или *«Насколько заполнена вторая колонка?»*:
-
-```jsonc
-// sandbox_inspect_pages: without a page, one line per page of the chapter
-{ "chapter": 1 }
-```
-
-```json
-{
-  "chapter": 1, "title": "Opening", "chapterPages": 2, "converged": true,
-  "pages": [
-    { "position": 1, "label": "1", "role": "opener", "blank": false, "lines": 45, "figures": 0, "starts": "Opening" },
-    { "position": 2, "label": "2", "role": "body", "blank": false, "lines": 37, "figures": 0, "starts": "decades. Print typography spent five centuries…" }
-  ]
-}
-```
-
-Если указать `page` или `position`, в ответе придут все блоки страницы: их тип, колонка, текст, количество строк, строки с переносами, разреженные строки с выключкой по формату (включая ширину пробелов), габаритные прямоугольники и коэффициент заполнения каждой колонки (`fill: 0.99`).
-
-**Точечная инспекция.** Заметив проблему на отрендеренной странице, агент может проверить конкретную координату в тех же долях от `0` до `1`:
-
-```jsonc
-// sandbox_inspect_point
-{ "chapter": 3, "page": 24, "x": 0.71, "y": 0.42 }
-```
-
-Ответ возвращает блок, строку и столбец в исходном Markdown (включая конкретное слово), ссылку и страницу назначения, ячейку таблицы или подпись ресурса. С флагом `select: true` действие повторяет клик мышью: открывает панель «Текст» и ставит курсор в найденную точку (`word: true` выделяет слово целиком, а `to` позволяет выделить фрагмент до второй координаты).
-
-Кроме того, ответ содержит массив `elements` — стек вложенных элементов от самого внутреннего к внешнему в том же порядке, в каком их перебирают повторные клики или клавиша Esc на странице (глиф, абзац, обрамляющая врезка, фрейм макетной страницы, её группа, страница и шаблон либо элемент дизайна и его слот). У каждого элемента есть стабильный `id`, источник (диапазон Markdown, путь в конфигурации, атрибут, ресурс) и метка навигационной цепочки (`path`). При `select: true` параметр `level` (`block`, `frame`, `template`, `design` и т. д.) выбирает нужный уровень иерархии: в режиме «Содержимое» подсвечивается соответствующий фрагмент Markdown, а в режиме «Дизайн» открывается нужный фрейм, стиль или шаблон. Текущее выделение `sandbox_get_state` возвращает в поле `pageSelection`.
-
-### Изменить дизайн
-
-Любой параметр [конфигурации](/ru/docs/configuration) можно прочитать и изменить по его пути. Если агент пока не знает точный ключ, он начинает с поиска:
-
-```jsonc
-// sandbox_find_setting
-{ "query": "orphans" }
-```
-
-```json
-{
-  "ok": true,
-  "paths": [
-    { "path": "bodyText.avoidOrphans", "effective": true },
-    { "path": "bodyText.avoidOrphansInLists", "effective": true }
-  ],
-  "sections": [{ "section": "Body text", "group": "Typography", "settingsGroup": "text", "settingsSection": "bodyText", "configKeys": ["bodyText"] }]
-}
-```
-
-`sandbox_get_config` считывает отдельный параметр или целый раздел и возвращает сразу два представления: `set` (что явно сохранено в книге) и `effective` (итоговые значения с подставленными умолчаниями — удобно, чтобы увидеть все доступные ключи раздела).
-
-```jsonc
-// sandbox_get_config
-{ "path": "headings.levels[level=2]" }
-```
-
-Элементы списков адресуются по ключевому полю: `headings.levels[level=2].fontSize`, `header.elements[id=titleOdd].italic`, `calloutStyles[id=note].title`. Узнав пути, агент применяет любое число правок одним атомарным вызовом `sandbox_set_config`:
+`sandbox_set_config` применяет атомарные `changes` (`null` сбрасывает к значению по умолчанию), выполняет глубокое слияние через `patch`, полностью заменяет конфиг через `replace` или управляет слоями переопределений для языков и стилей глав через `layerOp` (`useGeneral`, `promote`, `useGeneralIn`). Длины принимают `"10.5pt"`, числа или `{ value, unit }`; цвета принимают `#rgb`/`#rgba`/`#rrggbb`/`#rrggbbaa`, `{ paletteId, tint }` или градиенты `PaintFill` (`{ kind: "linear"|"radial", stops }`).
 
 ```jsonc
 // sandbox_set_config
 {
   "changes": [
     { "path": "bodyText.fontSize", "value": "10.5pt" },
-    { "path": "page.margins.top", "value": { "value": 2.5, "unit": "cm" } },
-    { "path": "headings.levels[level=2].color", "value": "#1f3a5f" },
-    { "path": "bodyText.avoidOrphans", "value": true }
+    { "path": "calloutStyles[id=note].background", "value": { "kind": "linear", "angle": 180, "stops": [{ "offset": 0, "color": "#f8fafc" }, { "offset": 1, "color": "#e2e8f0" }] } }
   ]
 }
 ```
 
-Длины принимают формат `"2.5cm"`, `{ "value": 2.5, "unit": "cm" }` или число в единицах настройки; цвета — строки вроде `"#1f3a5f"`. Значение `null` сбрасывает явное переопределение, возвращая настройку дизайна по умолчанию. Ответ содержит всё необходимое для оценки и отката правки:
+Используйте `sandbox_manage_design` для галереи оформлений (`save`, `try`, `end_trial`, `apply`, `import`, `export`), стилей глав (`create/rename/remove/set_chapter_style`), безопасного переименования и удаления с обновлением всех ссылок (`rename_item`, `remove_item` — для стилей врезок, подписей, таблиц, партитур, персонажей и упражнений, тем диаграмм, контуров высечки, вариаций шрифтов, шаблонов, фреймов и комиксов), пресетов CJK/арабского (`language_defaults`), ICC-профилей (`print_profile`) и `save_layout_as_template`.
 
-```json
-{
-  "ok": true,
-  "changed": [
-    {
-      "path": "bodyText.fontSize",
-      "from": null,
-      "to": { "value": 10.5, "unit": "pt" },
-      "effective": { "from": { "value": 10, "unit": "pt" }, "to": { "value": 10.5, "unit": "pt" } }
-    }
-  ],
-  "followed": [
-    { "path": "captionStyle.fontSize.value", "from": 10, "to": 10.5 },
-    { "path": "tableStyle.bodyFontSize.value", "from": 10, "to": 10.5 }
-  ],
-  "pagesBefore": 212,
-  "pagesAfter": 219,
-  "chapters": [{ "chapter": 1, "title": "Opening", "pages": 19, "pagesBefore": 18 }]
-}
-```
+### Текст, главы, статьи и миграции
 
-Поле `from` фиксирует прежнее сохранённое значение (здесь `null`, то есть параметр не был задан), поэтому повторный вызов со значением `from` чисто откатит изменение. В `followed` перечислены зависимые параметры, которые сдвинулись автоматически следом за основным. Если движок ограничил или скорректировал запрошенное значение (например, из-за допустимых пределов или связанного поля), в ответе появляется пояснение `note`; некорректные типы или невычислимая конфигурация отклоняются без каких-либо побочных эффектов.
+- `sandbox_read_text`: чтение нумерованных строк (`action: "read"`), поиск с опциональными позициями на свёрстанных страницах (`action: "search"`) или чтение/валидация структурированного YAML front matter `article:` (`action: "article"`).
+- `sandbox_edit_text`: атомарный поиск и замена (`action: "edit"`), перезапись всей главы из строки или `.md` (`action: "write"`), замена по регулярному выражению или по всей книге с `dryRun` (`action: "replace"`), выделение в редакторе или по точке (`action: "select"`), структурированное обновление `article:` (`action: "set_article"`), преобразование GFM→Postext (`action: "normalize_gfm"`) и перенос устаревшего текста из конфигурации в Markdown (`action: "move_text_to_markdown"`).
+- `sandbox_manage_chapters`: `add`, `rename`, `move`, `split`, `split_at_headings`, `merge_with_previous`, `switch`.
 
-Каждый вызов записывается как один шаг в историю Sandbox: `sandbox_undo` отменяет его точно так же, как Cmd/Ctrl+Z на панели «Дизайн».
+### Ресурсы, шрифты, глоссарий, составные страницы, обложки и комиксы
 
-Для масштабных правок параметр `patch` глубоко сливает переданный объект с конфигурацией (вложенные объекты объединяются, `null` удаляет ключи, а списки заменяются целиком), тогда как `replace` подставляет конфигурацию целиком — например, импортированный файл `postext-config.json`. Вызов `sandbox_reset_to_original` с `part: "config"` возвращает исходный дизайн книги.
+- `sandbox_list_assets`: просмотр `resources` (с `id` для деталей), `fonts` (включая `fallback`, `redistributable`, `fontVariations`), `frame_styles` (использование и предложения по слиянию), `modules`, `glossary` или `cover` (размеры, слоты, проверки и сводка для розничных площадок).
+- `sandbox_save_resource`: создание, обновление или переименование (`newId`) ресурсов `image`, `svg`, `table`, `video`, `score` или `diagram`, включая `caption`, `listCaption`, `altText`, `printColor`, `contour`, `placement` и `marks` (`crop`, `safeArea`, `anchors`, `avoid`, `faces`, `svgSymbols`).
+- `sandbox_save_font`: `add`, `update_face`, `rename_family`, `set_metadata` (`fallback`, `redistributable`).
+- `sandbox_edit_glossary`: обратимые `save`, `delete`, `insert` (варианты `:gls`) и `import` (CSV/LaTeX).
+- `sandbox_edit_layout`: `merge_styles`, операции с модулями (`create/rename/insert/extract_module`), `frames_to_grid`, `edit_labels` (`leader`, `icon`, `pointer`) и `apply_proposal` (автоисправление `frameOverflow`, `frameCovered`, `frameOutsideArea`).
+- `sandbox_edit_cover`: `write_text` (лицевая и задняя стороны, корешок, клапаны, форзацы, текстовые блоки), `sheet_design`, `set_collection`, `text_box` и `import_profiles` / `export_profiles` (`.postext-production.json`).
+- `sandbox_edit_comic`: `move_splitter`, `split_panel`, `merge_panel`, `move_balloon`, `unpin_balloon`, `rotate`, `move_tail`, `reset_tail`.
 
-**Многоязычные издания.** В многоязычных книгах общие настройки отделены от языковых переопределений каждой версии (см. [Общие настройки и переопределения по языкам](/ru/docs/configuration-bundles#общие-настройки-и-переопределения-по-языкам)). В `sandbox_get_config` и `sandbox_set_config` можно передать `scope: "all"` для работы с общими настройками или `scope: "edition"` для активной языковой версии; если `scope` не указан, используется текущий переключатель панели «Дизайн». Для многоязычной книги `sandbox_get_config` дополнительно возвращает `scope` и список `ownFields` — пути, переопределённые текущей версией:
+### Книги, импорт, экспорт и область просмотра
 
-```jsonc
-// sandbox_set_config
-{ "scope": "all", "changes": [{ "path": "bodyText.fontSize", "value": "10.5pt" }] }
-```
+- `sandbox_list_books`: список `books`, `designs`, `word_templates` или предпросмотр импорта без изменений (`kind: "preview_import"`, `importFormat: "postext"|"chapters"|"word"|"idml"`).
+- `sandbox_manage_books`: `open`, `new_blank` (с опциональным `design` из галереи), `copy_current`, `duplicate`, `rename`, `add_language`, `set_cover`, `remove_cover`, `hide_sample`, `show_sample`, `save_word_template`, `dismiss_notice`, `keep_copy`.
+- `sandbox_import`: неразрушающий/обратимый импорт `postext` (возвращает `importWarnings`), `idml` (файл или zip-пакет с `hidden`, `pasteboard`, `nonPrinting`, `conditions`, `changes`, `masters`) и `word_edits` (обратный перенос правок из `.docx`).
+- `sandbox_export`: `pdf`, `epub`, `html` (`htmlVersions: true` для переключателя вариантов), `scorm`, `jats` (`xml`/`pmc`/`meca`/`crossref`), `bits`, `brf`, `pef`, `postext`, `docx` (`formatted`/`semantic`/`facsimile`, `embedFonts`), `idml` (`lines`, `spreads`, `images`, `fonts`, `text`), `cover` (`pdf`/`jpeg`/`png`/`webp`/`proof`, все зоны включая `pastedown`/`flyleaf`/`sheet`), `ci` (воркфлоу GitHub/GitLab/Bitbucket/Azure или стартовый zip), `markdown` или `config`. Передайте `deliver: "data"` для вывода в base64.
+- `sandbox_set_view` и `sandbox_run_viewer`: управление просмотрщиками (`canvas`, `pdf`, `folio`, `html`, `epub`, `scorm`, `jats`), панелями, направляющими, `finishes`, `dieLines`, `fitMarks`, `configScope`, `editingChapterStyle`, `reflowShown`, навигацией `goTo` и командами панели инструментов (`regenerate`, `print`, `check`, `download`, `play_video`, `stop_video`).
 
-```json
-{ "ok": true, "scope": "all", "keptBy": ["ar"], "changed": [ … ] }
-```
+## Три уровня безопасности и согласие
 
-Запись в `"all"` обновляет все языковые версии, не переопределившие этот путь, а массив `keptBy` перечисляет языки, сохранившие собственное значение. Чтобы обновить и их, переключитесь на нужную версию (`sandbox_open_book` с `language`) и запишите параметр со `scope: "edition"` — если записать значение, равное общему, индивидуальное переопределение снимется. В одноязычной книге `scope: "all"` отклоняется, поскольку все настройки принадлежат этой единственной версии.
+Каждый инструмент Sandbox относится ровно к одному чистому уровню аннотаций:
 
-Остальные инструменты оформления не принимают `scope` и автоматически пишут туда, на что сейчас нацелена панель «Дизайн». Это `sandbox_edit_labels` (`action: "pointer"`), `sandbox_set_view` (`guides`), `sandbox_rename_design_item`, `sandbox_remove_design_item`, `sandbox_chapter_styles`, `sandbox_frames_to_grid`, `sandbox_extract_module`, `sandbox_create_module`, `sandbox_insert_module`, `sandbox_rename_module`, `sandbox_merge_styles`, `sandbox_language_defaults`, `sandbox_print_profile`, `sandbox_save_layout_as_template` и `sandbox_apply_proposal`. Когда панель работает в режиме «все языки», правки записываются в общие настройки и обновляют активную версию даже поверх её прежнего переопределения (сохраняя собственный `locale` версии). В многоязычных книгах их ответы также содержат `scope`.
+- **Только чтение (`readOnlyHint: true`, 9 инструментов):** `sandbox_get_state`, `sandbox_render_page`, `sandbox_render_diagram`, `sandbox_inspect`, `sandbox_read_text`, `sandbox_get_config`, `sandbox_get_warnings`, `sandbox_list_assets`, `sandbox_list_books`.
+- **Обратимое / безопасное изменение (16 инструментов):** `sandbox_edit_text`, `sandbox_manage_chapters`, `sandbox_set_config`, `sandbox_manage_design`, `sandbox_edit_layout`, `sandbox_undo`, `sandbox_set_view`, `sandbox_run_viewer`, `sandbox_save_resource`, `sandbox_save_font`, `sandbox_edit_glossary`, `sandbox_edit_cover`, `sandbox_edit_comic`, `sandbox_manage_books`, `sandbox_export`, `sandbox_import`.
+- **Ответственное / необратимое (`consequentialHint: true`, 2 инструмента):** `sandbox_delete` (безвозвратно удаляет `chapter`, `resource`, `book`, `design`, `font` или `word_template`) и `sandbox_replace_book` (`reset_to_original`, `import_word`, `import_chapters`, `replace_copy`). Браузеры могут запрашивать подтверждение пользователя перед их запуском; при сомнениях всегда сначала проверяйте импорт через `sandbox_list_books(kind: "preview_import")` и экспортируйте резервную копию `.postext`.
 
-**Стили глав.** Если главы книги различаются по оформлению (см. [стили глав](/ru/docs/configuration-styles#стили-глав)), `sandbox_chapter_styles` выводит список всех стилей вместе с изменёнными в них настройками, привязанными главами и источником наследования: метаданные главы (`chapter`), открывающая строка `:::part` (`part`) или предшествующая часть (`partBefore`). Этот же инструмент создаёт, переименовывает и удаляет стили. Передайте `chapterStyle` в `sandbox_get_config` или `sandbox_set_config`, чтобы читать или править настройки конкретного стиля; общекнижные пути (`page.width`, `locale`, шрифты, параметры печати) при этом направляются в общую конфигурацию книги с пояснением в `notes`. Инструмент `sandbox_set_chapter_style` назначает главе стиль через её заголовок `chapterStyle:` (`style: null` удаляет строку), а чтобы применить стиль ко всем главам части, добавьте `style="…"` в её директиву `:::part` через `sandbox_edit_text`.
+Инструменты, возвращающие или принимающие пользовательский либо внешний текст, также помечены флагом `untrustedContentHint: true`.
 
-**Шрифты и стили врезок.** Вызов `sandbox_list_fonts` (например, с `search: "Garamond"`) находит гарнитуры в открытом каталоге шрифтов, после чего имя гарнитуры можно записать в любую настройку `fontFamily` для её загрузки. Для врезок `sandbox_frame_styles` собирает инвентарь всех стилей с местами их использования (фреймы шаблонов, макетные страницы, блоки `:::callout` по главам) и предлагает объединить почти одинаковые стили — аналогично разделу Дизайн › Врезки › Стили фреймов. `sandbox_merge_styles` принимает `groups` (`{ keep, merge }`) или `all: true` и переписывает все затронутые фреймы и блоки. При `lookOnly: true` сравнивается только внешний вид врезок, даже если они занимают разные позиции на полосе: такие стили сохраняют своё расположение и наследуют оставленный стиль через `extends` (в ответе они перечислены в `keptForTheirPlace`), если только `keepPlaces: false` не задаёт полное слияние со сдвигом врезок. В поле `undoSteps` возвращается число шагов (по одному на каждую переписанную главу плюс один на стили), которые `sandbox_undo` отменяет начиная со стилей.
+## Инструменты сайта (доступны на каждой странице)
 
-**Безопасное переименование, удаление и пресеты.** Поскольку переименование или удаление именованного элемента затрагивает ссылки по всей рукописи, эти операции вынесены в отдельные инструменты с логикой панели «Дизайн». `sandbox_rename_design_item` переименовывает стиль, вид, шаблон страницы, фрейм или группу шаблонов (а в комиксах — стиль облачков, персонажа или стиль кадров) и синхронно обновляет все ссылки: блоки `:::callout` и `::::page`, имена слотов, якоря иллюстраций, строки `::label`, таблицы, нотные фрагменты и списки персонажей. `sandbox_remove_design_item` аккуратно удаляет элемент: дочерние стили врезок перенимают вид удаляемого стиля, а настройки с удалённым цветом палитры сохраняют его итоговое значение без привязки к палитре. `sandbox_language_defaults` просматривает — а с `apply: true` применяет — типографические настройки по умолчанию для китайского, японского или арабского языков из Дизайн › Текст. `sandbox_print_profile` загружает или удаляет собственный ICC-профиль в разделе «Печать», `sandbox_save_layout_as_template` превращает свёрстанную макетную страницу в повторно используемый шаблон, а установка `layout.bitmapResolution` в `"file"` считывает встроенное разрешение из каждого растрового файла.
+Доступны на любом маршруте `postext.dev`, включая `/sandbox`:
 
-### Править текст
-
-Текст каждой главы хранится в Markdown с расширениями Postext (см. [Формат документа](/ru/docs/document-format)). Агент читает его с номерами строк, находит нужные места и вносит точечные замены:
-
-```jsonc
-// sandbox_read_text: lines 40 to 80 of chapter 2
-{ "chapter": 2, "fromLine": 40, "toLine": 80 }
-```
-
-```jsonc
-// sandbox_search_text: where a passage occurs, and on which page
-{ "query": "baseline grid", "pages": true }
-```
-
-```jsonc
-// sandbox_edit_text
-{
-  "chapter": 2,
-  "edits": [
-    { "find": "The last words of the opening.", "replace": "The closing words of the opening." },
-    { "find": "colour", "replace": "color", "all": true }
-  ]
-}
-```
-
-Каждая строка `find` обязана точно совпадать с исходным текстом и встречаться один раз, если не задан флаг `all: true`. Правки применяются атомарно: если не найдена хотя бы одна замена, документ остаётся нетронутым, а инструмент предлагает перечитать главу. Весь вызов формирует один шаг истории для `sandbox_undo_text` (`redo: true` возвращает правку). Чтобы заменить главу целиком из строки `markdown` или файла `.md`, используйте `sandbox_write_text`.
-
-Для массового поиска и замены в главе или по всей книге `sandbox_replace_text` повторяет команду «Заменить всё» из панели «Текст» с теми же параметрами (`matchCase`, `wholeWord`, `ignoreAccents`, `regex`). Флаг `dryRun: true` показывает все пары «до / после» без изменения книги. В режиме регулярных выражений строка замены поддерживает `$1`, `$<name>`, `$&`, `$$`, `\n`, `\t` и `\\`, а все прочие символы подставляет буквально. Применённые замены образуют один шаг истории для `sandbox_undo`. Инструмент `sandbox_search_text` принимает те же параметры поиска.
-
-```jsonc
-// sandbox_replace_text: десятичные точки в запятые во всей книге, предпросмотр
-{ "query": "(\\d)\\.(\\d)", "replace": "$1,$2", "regex": true, "scope": "book", "dryRun": true }
-```
-
-Чтобы показать конкретное место пользователю, вызовите `sandbox_select_text` (по `text`, `line` или `offset`) — откроется панель «Текст» с выделенным фрагментом, как при клике на предупреждение в панели «Проверки».
-
-### Упорядочить главы
-
-`sandbox_manage_chapters` добавляет, переименовывает, перемещает, делит, объединяет и переключает главы:
-
-```jsonc
-// add a chapter in third place
-{ "action": "add", "title": "Epilogue", "markdown": "# Epilogue\n\nThe end.\n", "position": 3 }
-
-// split a chapter where a passage starts
-{ "action": "split", "chapter": "Opening", "before": "## Second part" }
-
-// one chapter per level-1 heading
-{ "action": "split_at_headings", "chapter": 1 }
-```
-
-`sandbox_remove_chapter` удаляет главу безвозвратно — отменить это действие нельзя.
-
-### Добавить изображения, таблицы, видео и шрифты
-
-`sandbox_save_resource` создаёт или обновляет иллюстрации, таблицы, SVG и видео аналогично панели «Ресурсы». Файл можно передать по `url` (доступному со страницы `https:` или `data:` URL) либо в виде `base64`:
-
-```jsonc
-// a picture with its caption and alternative text
-{
-  "id": "harbour",
-  "image": { "url": "https://example.org/harbour.jpg" },
-  "caption": "The harbour at dawn",
-  "altText": "Fishing boats moored at a stone quay, mist over the water",
-  "placement": { "position": "top", "span": "page" }
-}
-```
-
-```jsonc
-// a table from rows of text; the first row is the header
-{
-  "id": "prices",
-  "caption": "Prices in 1850",
-  "table": { "rows": [["Item", "Price"], ["Bread", "2 d"], ["Ink", "6 d"]], "columnWidths": [2, 1] }
-}
-```
-
-```jsonc
-// a YouTube video: its poster, frame size and title are fetched
-{ "id": "interview", "video": { "url": "https://www.youtube.com/watch?v=…" }, "caption": "The author at work" }
-```
-
-Ответ возвращает сохранённый ресурс и готовую директиву вставки (`::resource{id="prices"}`), которую агент добавляет в главу через `sandbox_edit_text`. Если передать существующий `id`, обновятся только указанные поля: подпись, ячейки таблицы, размещение или безопасная зона. Параметр `newId` переименовывает ресурс и по умолчанию обновляет все ссылки на него по всей книге. `sandbox_list_resources` выводит список ресурсов, а при передаче `id` возвращает ресурс целиком (включая отформатированные ячейки таблицы или исходник SVG).
-
-`sandbox_render_diagram` рисует одну диаграмму, записанную кодом, не вёрстая всю книгу, и возвращает те же поля, что и [`postext diagram --json`](/ru/docs/command-line#diagram): масштаб диаграммы в её колонке, размер в печати в mm, самую тонкую линию и самое мелкое слово в pt, её блоки и замечания, которые выдала бы для неё проверка документа, а также PNG с рисунком. Диаграмму указывают через `id` (`#id` блока кода или ресурс-диаграмму); можно вместо этого передать `source` и `format`, чтобы опробовать диаграмму до того, как записать её в главу, а `nudge` пробует подсказки по раскладке, не сохраняя их (с postext 1.136).
-
-```jsonc
-{ "id": "fig:lend", "width": "column" }
-```
-
-Кадрирование растровых картинок, SVG и постеров видео задаётся через `marks.crop` (`{ x, y, width, height }` в долях от `0` до `1`, как у безопасной зоны; `null` возвращает исходный кадр), причём инструмент предупредит, если безопасная зона выходит за границы обрезки. Ручное закрепление плавающего объекта задаётся в `placement.pin` (`{ page, column?, slot }` при `page` от `0` до `3`; `null` возвращает автоматическую вёрстку), хотя описание инструмента сразу предупреждает, почему ручное закрепление нежелательно и чем его заменить — `position`, `citingPage`, `keepTogether` и `shrink` (см. [Формат документа › Закреплять объекты не рекомендуется](/ru/docs/document-format-resources#закреплять-объекты-не-рекомендуется)).
-
-В `marks` также хранятся якоря для карт и схем (`marks.anchors`) — именованные точки (`id`, доли `x` и `y`) с настройками по умолчанию для директив `::label` (`style`, `align`, `verticalAlign`, `rotate`, `width`, `writingMode`). Ответ предупреждает, если указанный стиль подписи отсутствует в дизайне, а правки меток попадают в историю (`sandbox_undo` возвращает `kind: "resource"`). Для SVG параметр `marks.svgSymbols` (`idPrefix`, `className`) автоматически добавляет запретные зоны поверх подходящих элементов рисунка в дополнение к уже заданным зонам (начиная с postext 1.43).
-
-```jsonc
-// два якоря карты и их стили надписей
-{ "id": "map", "marks": { "anchors": [
-  { "id": "albar", "x": 0.19, "y": 0.41, "style": "city", "verticalAlign": "bottom" },
-  { "id": "senne", "x": 0.22, "y": 0.54, "style": "river", "rotate": 68 }
-] } }
-```
-
-Пользовательские файлы шрифтов добавляются в книгу через `sandbox_save_font`:
-
-```json
-{ "action": "add", "family": "My Serif", "weight": 700, "style": "italic", "file": { "url": "https://example.org/MySerif-BoldItalic.woff2" } }
-```
-
-### Проверить книгу
-
-```jsonc
-// sandbox_get_warnings: every chapter
-{ "scope": "book" }
-```
-
-Ответ повторяет список замечаний из панели «Проверки» для выбранной главы или всей книги, независимо от того, что сейчас открыто на экране: недостающие шрифты и изображения, ошибки разметки, выходящие за границы элементы дизайна, слабоконтрастный текст, разреженные или висячие строки, переполненные врезки и ошибки предпечатной проверки. Для каждого предупреждения указываются категория, глава, строка и смещения в исходнике, страница полосы и затронутая настройка или ресурс:
-
-```json
-{
-  "ok": true,
-  "scope": "book",
-  "total": 3,
-  "byCategory": { "typesetting": 2, "design": 1 },
-  "warnings": [
-    {
-      "kind": "headerFooterMetadataMissing",
-      "category": "design",
-      "title": "Placeholder metadata missing",
-      "detail": "header · {title} — The metadata referenced by this placeholder is not set — it will render empty."
-    }
-  ]
-}
-```
-
-От любого предупреждения агент может перейти прямо к источнику (`sandbox_select_text` с `offset` и `toOffset`, или `sandbox_go_to_page`), просмотреть страницу и исправить текст или настройки. Параметр `category` отфильтровывает нужный тип замечаний; учитывайте, что `scope: "book"` верстает каждую главу и на длинной книге занимает больше времени.
-
-В многоязычных проектах (пакетах книг-примеров или импортированных многоязычных проектах) инструмент `sandbox_get_composed_checks` (с postext 1.40) верстает все версии и группирует проверки макетных страниц по языку, главе, странице и фрейму — так же, как группа *Макетные страницы* в панели «Проверки» (фильтр `language` оставляет один язык). `sandbox_get_warnings` по-прежнему проверяет текущую языковую версию на экране.
-
-### Показать читателю
-
-Всё, что меняет агент, сразу отображается у вас на экране. Чтобы привлечь ваше внимание к конкретному развороту или включить диагностические направляющие, агент управляет областью просмотра напрямую:
-
-```jsonc
-// sandbox_set_view: the Canvas with facing pages and loose lines highlighted
-{ "viewer": "canvas", "pages": "spread", "fit": "height", "guides": { "looseLines": true, "baselineGrid": true } }
-```
-
-```jsonc
-// sandbox_go_to_page: where a figure is set
-{ "anchor": "harbour" }
-```
-
-`sandbox_set_view` переключает режим просмотра (`canvas`, `pdf`, `folio`, `html`, `epub`, `scorm`), выбирает режим «Содержимое» или «Дизайн» (`mode`), открывает боковые панели, переключает охват (глава или вся книга), регулирует масштаб и кегль в читалке, включает цветопробу, линии вырубки на холсте (`dieLines`) и отображение специальных красок (`finishes`: `flat`, `sheen` или `map`), открывает нужную группу или раздел панели «Дизайн» (`settingsSection`), а на вкладке SCORM настраивает оглавление (`scormLayout`), версию (`scormVersion`) и состав разделов (`scormPick` по `id` из `contents`). `sandbox_go_to_page` переходит на нужную полосу по `step`, `page`, `position`, фрагменту `text`, якорю `anchor` или пункту `contents` в EPUB. `sandbox_run_viewer` запускает кнопки панели инструментов: `regenerate` пересобирает пакет PDF, EPUB или SCORM и дожидается завершения, `print` открывает диалог печати (где подтверждаете вы), `check` запускает **Проверить для печати** на открытом PDF и возвращает вердикт, пункты и замечания, `download` скачивает PDF, EPUB или свежий пакет SCORM, а `play_video` и `stop_video` управляют встроенным видео.
-
-### Страницы комикса
-
-`sandbox_inspect_comic` возвращает все кадры, разделительные линии и текстовые облачка страницы комикса с их координатами, а `sandbox_edit_comic` вносит прямые правки так же, как человек курсором, и записывает их обратно в Markdown:
-
-```jsonc
-// move a balloon's centre to a point of its panel's picture, in percent
-{ "comic": 1, "action": "move_balloon", "balloon": 2, "at": { "x": 30, "y": 18 } }
-
-// move the first split line to 45 % of its cell
-{ "comic": 1, "action": "move_splitter", "splitter": 1, "start": 45 }
-```
-
-Ответ сразу предупреждает, если облачко перекрывает лицо персонажа или выходит за границы кадра. Подробнее о разметке — в разделе [Комиксы](/ru/docs/comics).
-
-### Книги, файлы и Word
-
-- **Открывать и хранить книги.** `sandbox_list_books` перечисляет встроенные примеры и ваши сохранённые проекты; `sandbox_open_book` открывает нужную книгу (`{ "kind": "sample", "id": "postext-guide", "language": "es" }`); `sandbox_save_book` сохраняет текущую книгу как ваш проект (`action: "copy_current"`) или создаёт пустую (`"new_blank"`). Внутри проекта `add_language` с параметром `language` (`"fr"`, `"zh-Hant"`) клонирует активную версию на новый язык и открывает её, `rename` с `thisLanguageOnly: true` переименовывает только открытую версию, а `set_cover` и `remove_cover` добавляют или убирают её обложку.
-- **Экспорт.** `sandbox_export` выгружает `pdf`, `epub`, `postext`, `docx`, `idml`, `jats`, `bits`, `markdown` или `config`. По умолчанию файл скачивает браузер, но при `deliver: "data"` PDF, EPUB, документ Word или пакет IDML возвращаются агенту в base64. Для `idml` доступны настройки диалога экспорта `idmlLines` (`keep` или `reflow`), `idmlSpreads` (`facing` или `single`), `idmlImages` (`embed` или `link`) и `idmlFonts` (при связанных изображениях или шрифтах формируется архив `.zip`). Для `docx` параметр `variant` выбирает `formatted` (по умолчанию: редактируемый текст с оформлением книги и вложенными шрифтами) либо `semantic` (только содержание в базовых стилях Word):
-
-  ```json
-  { "format": "pdf", "scope": "book", "deliver": "data" }
-  ```
-
-- **Экспорт JATS.** `format: "jats"` пишет книгу как журнальную статью, как **Экспорт JATS…** на панели «Книги». Объект `jats` несёт параметры диалога; пропущенные получают значения диалога по умолчанию: `output` (`xml`, `pmc`, `meca` или `crossref`), `tagSet`, `version`, `profile`, `math`, `references`, `figures` и `crossref` (`depositorName`, `depositorEmail`, `registrant`, `resourceUrl`), обязательный при `output: "crossref"`. Ответ возвращает предупреждения проверок в `jatsWarnings` (см. [Журнальные статьи и JATS](/ru/docs/journal-articles)).
-- **Экспорт BITS.** `format: "bits"` пишет всю книгу в BITS XML, как **Экспорт BITS…** на панели «Книги». Объект `bits` несёт `version` (`2.2` или `2.1`), `math`, `references` и `figures`; ответ возвращает предупреждения проверок в `jatsWarnings` (см. [Книги: BITS](/ru/docs/journal-articles#книги-bits)).
-- **Прямой экспорт другого проекта.** Начиная с postext 1.81 вызов `sandbox_export` с `format` (`pdf`, `epub` или `html`) и `book: { "kind": "project", "id": "…", "language": "en" }` выгружает выбранный проект так же, как кнопка **Скачать как …** в панели «Книги»: вся книга верстается на нужном языке отдельно от текущей книги на экране (которая предварительно сохраняется и остаётся нетронутой). Вызов `html` без `book` экспортирует активный проект. В ответе приходят файл, число страниц, язык и предупреждения; параметр `epubLayout` задаёт тип вёрстки EPUB.
-- **Импорт пакета `.postext`** выполняется через `sandbox_import_book` (флаг `inspect: true` показывает состав языков без импорта).
-- **Импорт глав из других книг и Markdown.** Объединение глав из файлов `.postext` (подготовленных отдельно частей книги) и файлов Markdown — в том числе сразу нескольких через `files` — выполняется инструментом `sandbox_import_chapters`. Каждая нумерованная глава сохраняет свой номер вёрстки (`{startAt=N}` либо следующий по порядку после предыдущей пронумерованной главы; у файла Markdown без номера в заголовке номер берётся из имени `03-…`) и либо заменяет существующую главу с этим номером, либо вставляется на своё место. Глава без номера размещается по позиции (`at` — номер главы книги с 1, которую она заменяет или после которой встаёт; `0` ставит её первой): на место ненумерованной главы с тем же названием, а при её отсутствии — туда, куда указывает файл (начиная с postext 1.116). При `inspect: true` книга не меняется, а инструмент показывает предполагаемое размещение глав и совпадающие имена ресурсов с предложениями по переименованию (их настраивают через `chapters` и `renames`). Дизайн текущей книги сохраняется.
-- **Импорт документа InDesign (`.idml`).** Запустите `sandbox_import_idml` сначала с `dryRun: true`, чтобы просмотреть содержимое `.idml` и отчёт: выбранный режим вёрстки и обоснование, вердикт, замечания, нужные шрифты и недостающие связанные изображения. Затем передайте `layout` (`pages` или `flow`) и связанные файлы в `links` (сопоставление идёт по `fileName`). В `file` можно передать и заархивированный пакет InDesign — его связанные картинки и шрифты подтянутся автоматически (`linksFromPackage`, `fontsFromPackage`), а если внутри несколько файлов IDML (`documents` их перечисляет), нужный выбирается через `document`.
-- **Импорт рукописи из Word (`.docx`).** Начните с пробного запуска `sandbox_import_word` с `dryRun: true`: книга не изменится, а вы получите отчёт о качестве, сопоставление каждого стиля Word и предварительный список глав и ресурсов. Уточните `mapping` и выполните импорт:
-
-  ```json
-  {
-    "file": { "url": "https://example.org/manuscript.docx" },
-    "destination": "book",
-    "mapping": { "paragraphs": { "Epigraph": { "kind": "quote" }, "Chapter Title": { "kind": "chapter" } } },
-    "saveTemplateAs": "My publisher"
-  }
-  ```
-
-  При активном `characterSpacing` (появился в postext 1.40; включается автоматически, если в используемых стилях Word задан разряд или уплотнение) межбуквенные интервалы стилей Word переносятся в `em` в соответствующие стили абзацев, стили и уровни заголовков и заголовки врезок везде, где книга их не переопределяет — это тоже отображается в `characterSpacing` при пробном запуске. Повторно используемыми шаблонами соответствий управляет `sandbox_word_templates`.
-
-- **Обратный импорт правок из Word.** Начиная с postext 1.68 `sandbox_apply_word_edits` переносит правки, внесённые в файл `.docx`, который ранее был экспортирован из этой же книги. Пробный запуск с `dryRun: true` показывает комментарии Word и классифицирует каждое изменение: `applied`, `conflict` (текст успел измениться или исчезнуть в книге после экспорта) или `rejected` (автоматическая нумерация, метки или вычисляемый текст с указанием причины). При обычном запуске все чистые правки ложатся в главы и ресурсы одним шагом истории `sandbox_undo`. Вызов `sandbox_import_word` для такого файла отклонит его и подскажет воспользоваться этим инструментом.
-
-- **Галерея дизайнов.** `sandbox_list_designs` выводит библиотеку панели «Дизайн» (ваши сохранённые дизайны, встроенные темы Sandbox и дизайны книг-примеров) с разбивкой по группам настроек. `sandbox_save_design` сохраняет дизайн текущей книги, `sandbox_try_design` позволяет примерить оформление без риска, а `sandbox_end_design_trial` фиксирует выбор или откатывает только затронутые пробой настройки. `sandbox_apply_design` применяет оформление сразу или как стиль главы, `sandbox_import_design` и `sandbox_export_design` работают с файлами дизайна, а `sandbox_delete_design` удаляет сохранённый дизайн. Каждый инструмент принимает `parts` (разделы панели «Дизайн») и сообщает о стилях из текста, которых не хватает в выбранном дизайне.
-
-### Печатные обложки
-
-Параметры печатных версий и оформления обложки хранятся в конфигурации: `sandbox_set_config` обновляет `production.versions`, `production.collection` и `cover` (`cover.textBoxes`, `cover.elements`, `cover.finishes`, `cover.sheets` и т. д.). Остальные операции панели «Обложка» выполняют шесть специализированных инструментов:
-
-- `sandbox_cover_get` читает обложку выбранной версии (`version`, по умолчанию первая) и нужного листа (`sheet`: `cover`, `jacket`, `endpaperFront` или `endpaperBack`). Возвращает список версий, размеры листа и корешка в миллиметрах (вместе с числом полос, по которым они вычислены), прямоугольники панелей, текстовые слоты с содержимым (включая `sheetText` — текст, переопределённый отдельно для крышки, суперобложки или форзаца), дизайн листа (`design.uses`: `book` или собственное имя из `cover.sheets`; `design.choices`: доступные варианты), размещённые элементы дизайна, `collection` и предпечатные проверки.
-- `sandbox_cover_write_text` записывает Markdown в указанный слот, панель или текстовую рамку (`text: null` очищает текст, возвращая для лицевой стороны и корешка название, подзаголовок и автора из метаданных). По умолчанию текст общий для всех версий и листов; флаг `thisSheetOnly: true` задаёт отдельный текст только для крышки, суперобложки или форзаца. Записывается одним шагом истории.
-- `sandbox_cover_export` экспортирует типографский PDF листа (`format: "pdf"`, с результатами предпечатной проверки), JPEG отдельной панели (`format: "jpeg"`, `zone`, `longSide`) или пробный оттиск всего листа в 300 dpi с нанесёнными направляющими (`format: "proof"`, `guides`: `trim`, `folds`, `safe`, `barcode`, а также `bleed` — линия вылета рисуется, только если указана явно). Файл скачивается браузером или возвращается в base64 при `deliver: "data"`.
-- `sandbox_cover_sheet_design` выбирает оформление для листа в твёрдом переплёте (аналог переключателя «Дизайн этого листа»): `design: "book"` (общий дизайн обложки), `"own"` (отдельный для крышки, суперобложки или этого форзаца) либо `"endpapers"` (общий для обоих форзацев), создаваемый как копия дизайна книги. Поле `patch` сразу обновляет нужные свойства этого дизайна (`background`, `image`, `elements`, `textBoxes` и др.; `null` удаляет поле). Один шаг истории.
-- `sandbox_cover_set_collection` задаёт метаданные книжной серии: `name`, `isbn`, `catalogue` (упорядоченный список `{ id, title, resource? }`, заменяется целиком) и `volume` (id этой книги в каталоге или `null`). Непереданные поля остаются без изменений. Директива `::catalogue` в тексте обложки выводит список книг серии, а элемент обложки типа `catalogue` расставляет их обложки. Один шаг истории.
-- `sandbox_cover_text_box` создаёт, обновляет или удаляет (`remove: true`) текстовую рамку в дизайне активного листа: `rect`, привязку `anchor` к панели или другой рамке (`to`, `edge`, `x`, `y`), следующую рамку для перетекания текста (`next`), предельную высоту (`maxHeight`), автоподбор кегля (`fit`), `rotate` и `verticalAlign` (`null` сбрасывает поле). Возвращает обновлённую рамку, её координаты на листе и проверки. Один шаг истории.
-
-```json
-{ "slot": "back", "text": "A city that keeps its books underground.\n\nAnd the girl who reads them aloud." }
-```
-
-Подробнее — в разделе [Печатные обложки](/ru/docs/print-covers).
-
-### Вопросы и сообщения
-
-Когда открытая по ссылке книга совпадает с уже сохранённой у вас локальной версией, Sandbox спрашивает, заменить ли вашу копию, и `sandbox_get_state` возвращает `question` при `ready: false`. На этот вопрос отвечает `sandbox_answer`: `replaceCopy: false` сохраняет вашу версию, а `true` заменяет её опубликованной и удаляет локальную копию. `dismissNotice: true` закрывает уведомление панели «Книги».
-
-## Три сеанса от начала до конца
-
-**«Сделай текст чуть крупнее, но чтобы книга уложилась в 220 страниц»**.
-`sandbox_get_state` (212 страниц) → `sandbox_set_config` с `bodyText.fontSize` в `"10.5pt"` (219 страниц) → `sandbox_render_page` для плотного разворота, чтобы оценить плотность набора → `sandbox_get_warnings` с `category: "typesetting"`, чтобы отловить новые висячие строки → если результат не устроил, повторный `sandbox_set_config` со значениями `from` из второго шага.
-
-**«Исправь всё, что проверки нашли в четвёртой главе»**.
-`sandbox_get_warnings` с `chapter: 4` → для каждого замечания `sandbox_read_text` вокруг указанной `line` и `sandbox_render_page` нужной `page` → правка через `sandbox_edit_text` или `sandbox_set_config` → повторный `sandbox_get_warnings`, пока список не станет пустым. Если переполнился фрейм макетной страницы и движок вернул варианты исправления (`proposals`), вызовите `sandbox_apply_proposal` с `frame` и номером предложения, чтобы применить правку, переверстать главу и проверить `fits`.
-
-**«Собери книгу из этого документа Word и отдай мне PDF»**.
-`sandbox_save_book` с `action: "new_blank"` → `sandbox_import_word` с `dryRun: true` → уточнённый `mapping` и чистовой импорт с `destination: "book"` → `sandbox_get_warnings` со `scope: "book"` → `sandbox_export` с `format: "pdf"` и `scope: "book"`.
-
-## Что требует вашего согласия
-
-Семь инструментов выполняют необратимые действия и помечены флагом `consequentialHint`, чтобы браузер мог запросить подтверждение перед запуском: `sandbox_remove_chapter`, `sandbox_delete_resource`, `sandbox_delete_book`, `sandbox_reset_to_original`, `sandbox_import_chapters`, `sandbox_import_word` (может заменить книгу целиком) и `sandbox_answer` (может удалить вашу локальную копию книги). Если сомневаетесь, попросите агента сначала экспортировать резервную копию `.postext`.
-
-Инструменты только для чтения отмечены `readOnlyHint`, а те, что возвращают пользовательский или загруженный извне текст (главы книги, импортированные файлы), — `untrustedContentHint`, чтобы браузер защищал агента от внедрения посторонних инструкций (prompt injection).
+- `site_get_context` — активная страница, язык, тема, разделы и оглавление документации.
+- `site_search` — поиск по документации и Cookbook по ключевым словам, путям конфигурации или директивам.
+- `site_read_page` — получение любой страницы сайта в Markdown (с постраничным чтением через `offset`).
+- `site_open_page` — переход на любой маршрут сайта (`/sandbox` регистрирует `sandbox_*`).
+- `site_list_recipes` / `site_open_recipe_in_sandbox` — фильтрация рецептов Cookbook и открытие любого рецепта прямо в Sandbox.
+- `site_lookup_term` — поиск типографских терминов и сокращений в глоссарии.
+- `site_set_preferences` — переключение языка сайта или светлой/тёмной темы.
 
 ## Ограничения
 
-- **Всё остаётся в вашем браузере.** У инструментов нет доступа ни к чему за пределами Sandbox: книги лежат в локальном хранилище этого браузера, а файлы по `url` загружаются самой страницей и требуют разрешения CORS на удалённом сервере (`data:` URL и `base64` работают всегда).
-- **Тяжёлые операции занимают время.** Инструменты с изменениями по умолчанию ждут перевёрстки (передайте `wait: false`, чтобы не ждать), а экспорт объёмной книги в PDF или EPUB может занять несколько минут.
-- **Область отмены.** `sandbox_undo` отменяет последнее изменение текста или оформления в хронологическом порядке, повторяя Cmd/Ctrl+Z: ручной ввод в панели «Текст», правки инструментов и предпросмотра, настройки из панели «Дизайн» или `sandbox_set_config`, а также перетаскивание фреймов (`redo: true` возвращает шаг). `sandbox_undo_text` работает только с текстом и предупреждает, если последней менялась конфигурация. Добавление, удаление и перестановка глав, ресурсов и шрифтов в историю не попадают, а открытие другой книги или перезагрузка страницы очищает стек. Текущее состояние истории показывает `history` в `sandbox_get_state`.
-- **Границы активной книги.** Большинство инструментов работают только с открытой книгой. К другой книге без её открытия обращаются лишь `sandbox_export` (для `.postext` или отдельного проекта), `sandbox_save_book` (дублирование, переименование, обложка), `sandbox_delete_book` и `sandbox_reset_to_original` (для примера).
-
-## Инструменты сайта
-
-Доступны на каждой странице postext.dev, включая Sandbox:
-
-- `site_get_context`: текущая страница, язык и тема, разделы навигации и полный указатель документации.
-- `site_search`: поиск по документации и «Рецептам» — по словам, путям настроек (`bodyText.avoidOrphans`) или директивам (`::resource`).
-- `site_read_page`: загрузка любой страницы сайта в формате Markdown без ухода с текущей вкладки.
-- `site_open_page`: переход на страницу (с `#heading` — сразу к нужному разделу).
-- `site_list_recipes` и `site_open_recipe_in_sandbox`: обзор рецептов и мгновенное открытие любого из них в Sandbox как редактируемой книги.
-- `site_lookup_term`: поиск терминов в типографском глоссарии (висячая строка, кернинг, кинсоку и др.).
-- `site_set_preferences`: переключение языка и темы сайта.
-
-Так агент может начать с главной страницы, подобрать подходящий рецепт в «Рецептах», открыть его в Sandbox и сразу продолжить работу с инструментами `sandbox_*`.
-
-## Все инструменты
-
-Инструменты сгруппированы так же, как их регистрирует Sandbox. Полное описание и JSON-схему каждого возвращает `postextWebMcp.listTools()`.
-
-- **Что открыто**: `sandbox_get_state`.
-- **Страницы**: `sandbox_render_page`, `sandbox_inspect_pages`, `sandbox_inspect_point`.
-- **Текст**: `sandbox_read_text`, `sandbox_write_text`, `sandbox_edit_text`, `sandbox_undo_text`, `sandbox_select_text`, `sandbox_search_text`, `sandbox_replace_text`, `sandbox_manage_chapters`, `sandbox_remove_chapter`.
-- **Дизайн**: `sandbox_get_config`, `sandbox_set_config`, `sandbox_find_setting`, `sandbox_reset_to_original`, `sandbox_frame_styles`, `sandbox_merge_styles`, `sandbox_chapter_styles`, `sandbox_set_chapter_style`.
-- **Дизайны**: `sandbox_list_designs`, `sandbox_save_design`, `sandbox_try_design`, `sandbox_end_design_trial`, `sandbox_apply_design`, `sandbox_import_design`, `sandbox_export_design`, `sandbox_delete_design`.
-- **Отмена**: `sandbox_undo`.
-- **Как это показано**: `sandbox_set_view`, `sandbox_go_to_page`, `sandbox_run_viewer`.
-- **Ресурсы и шрифты**: `sandbox_list_resources`, `sandbox_save_resource`, `sandbox_delete_resource`, `sandbox_render_diagram`, `sandbox_list_fonts`, `sandbox_save_font`.
-- **Глоссарий**: `sandbox_glossary`, `sandbox_save_glossary_entry`, `sandbox_delete_glossary_entry`, `sandbox_glossary_insert`, `sandbox_import_glossary`.
-- **Комиксы**: `sandbox_inspect_comic`, `sandbox_edit_comic`.
-- **Макетные страницы**: `sandbox_modules`, `sandbox_create_module`, `sandbox_rename_module`, `sandbox_insert_module`, `sandbox_extract_module`, `sandbox_frames_to_grid`, `sandbox_edit_labels`.
-- **Печатные обложки**: `sandbox_cover_get`, `sandbox_cover_write_text`, `sandbox_cover_export`, `sandbox_cover_sheet_design`, `sandbox_cover_set_collection`, `sandbox_cover_text_box`.
-- **Книги и файлы**: `sandbox_list_books`, `sandbox_open_book`, `sandbox_save_book`, `sandbox_delete_book`, `sandbox_import_book`, `sandbox_import_chapters`, `sandbox_export`.
-- **Word**: `sandbox_import_word`, `sandbox_apply_word_edits`, `sandbox_word_templates`.
-- **InDesign**: `sandbox_import_idml`.
-- **Вопросы**: `sandbox_answer`.
-- **Проверки**: `sandbox_get_warnings`, `sandbox_get_composed_checks`, `sandbox_apply_proposal`.
+- **Локально в браузере:** инструменты работают только с книгами в локальном хранилище браузера и URL с поддержкой CORS (`data:` URL и `base64` работают всегда).
+- **Стек отмены:** `sandbox_undo` (`redo: true` повторяет действие; `textOnly: true` ограничивает отмену текстом) охватывает правки текста, дизайна, `marks` ресурсов, текста/блоков обложки, глоссария, массовые замены, нормализацию GFM и правки из Word. Переключение книги или перезагрузка страницы очищает историю.
 
 ## Когда Sandbox встраиваете вы
 
-`<PostextSandbox>` автоматически регистрирует инструменты при монтировании; передайте `webmcp={false}`, если они не нужны (см. [Свойства](/ru/docs/sandbox-embedding#пропсы)). Хост-приложение также может добавить собственные инструменты через тот же модуль:
+`<PostextSandbox>` автоматически регистрирует инструменты WebMCP при монтировании (`webmcp={false}` отключает это; см. [Свойства](/ru/docs/sandbox-embedding#пропсы)). Хост-приложение может регистрировать собственные инструменты на том же мосте:
 
 ```ts
 import { registerWebMcpTools } from 'postext-sandbox/webmcp';
@@ -550,40 +174,28 @@ const controller = new AbortController();
 registerWebMcpTools([
   {
     name: 'shop_list_titles',
-    description: 'The titles of this shop, with the id of the Postext project of each one.',
+    description: 'List titles in this catalog with their Postext project ids.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     annotations: { readOnlyHint: true },
     execute: async () => ({ titles: await fetchTitles() }),
   },
 ], controller.signal);
-// Вызовите controller.abort(), чтобы снять регистрацию инструментов
 ```
-
-Пользовательские инструменты регистрируются в нативном WebMCP (если браузер его поддерживает), всегда доступны в `window.postextWebMcp` и проверяют аргументы по `inputSchema`.
 
 ## Предложения на утверждение (`postext/review`)
 
-Начиная с postext 1.102 подпуть `postext/review` предоставляет логику разделов Sandbox «Система письма» и «Стили врезок» в виде чистых функций над конфигурацией и Markdown глав — без DOM и среды выполнения Sandbox: это типовые настройки набора для китайского, японского или арабского языков и слияние похожих стилей врезок. Любое хост-приложение или ИИ-агент может подготовить такой план изменений, показать его человеку и применить после подтверждения.
+Подпуть `postext/review` предоставляет чистые функции без состояния (DOM и Sandbox не требуются) для пресетов систем письма и дедупликации стилей врезок:
 
 ```ts
-import { chineseDefaults, japaneseDefaults, arabicDefaults, frameStyleLibrary, mergeFrameStyles } from 'postext/review';
+import { chineseDefaults, japaneseDefaults, arabicDefaults, undoDefaults, frameStyleLibrary, mergeFrameStyles } from 'postext/review';
 
 const zh = chineseDefaults(config, { locale: 'zh-Hans', vertical: false });
-// zh.changes: [{ id: 'bodyFont', from: { kind: 'text', text: 'EB Garamond' }, to: { kind: 'text', text: 'Noto Serif SC' },
-//   customised: false, required: false, applied: true }, …]
-// zh.config: config with the rows applied
-
 const ja = japaneseDefaults(config, { book: 'vertical', fontSubsets: (family) => subsetsOf(family) });
 const ar = arabicDefaults(config, { locale: 'ar', faces: 'classical' });
 
-const library = frameStyleLibrary(config, chapters); // chapters: { id, markdown }[]
-// library.suggestions: [{ keep: 'box-a', merge: ['box-b'], fields: ['padding.top', …], groups: ['padding'], moves: 0 }, …]
+const library = frameStyleLibrary(config, chapters);
 const merged = mergeFrameStyles(config, chapters, library.suggestions);
-// merged.config, merged.chapters (only those rewritten: { id, markdown }), merged.merged, merged.fenceCount
 ```
 
-- **`chineseDefaults(config, options)`**, **`japaneseDefaults(config, options)`** и **`arabicDefaults(config, options)`** возвращают `{ changes, config }` (китайская функция дополнительно возвращает итоговую `locale`). Каждая запись изменения содержит `id`, текущее значение `from` и предлагаемое `to` с типом (`{ kind: 'text', text }`, `{ kind: 'switch', on }`, длина, выравнивание и т. д.), а также флаги `required` (применяется всегда), `customised` (задано автором вручную и пропускается без явного указания) и `applied`. Параметр `include` перечисляет необязательные строки к применению; если его не передавать, применяются все настройки, не изменённые автором.
-- Записи возвращают стабильные идентификаторы вместо готовых фраз, чтобы хост мог вывести собственные подписи в интерфейсе. `japaneseDefaults` и `arabicDefaults` принимают синхронный колбэк `fontSubsets(family)` для проверки языкового покрытия гарнитур без сетевых запросов (без него проверяются только встроенные шрифты движка). Функция **`undoDefaults(current, before, after)`** откатывает применённый пресет, сохраняя настройки, изменённые позже.
-- **`frameStyleLibrary(config, chapters, options)`** возвращает все стили врезок (`styles`, `resolved`), карту их использования (`usage`), предложения по объединению (`suggestions`: оставляемый стиль, сливаемые и различающиеся поля) и классификацию стилей, отличающихся лишь цветом или наследованием (`kinds`). Порог `maxFields` (по умолчанию `2`) задаёт, в скольких параметрах могут расходиться два стиля; `ignorePosition` сравнивает оформление даже у врезок в разных позициях полосы.
-- **`mergeFrameStyles(config, chapters, groups, options)`** сводит стили `merge` каждой группы в стиль `keep`: переписывает блоки `:::callout`, фреймы шаблонов и настройки упражнений, возвращая обновлённую `config` и только затронутые `chapters` (`{ id, markdown }`). При `ignorePosition` параметр `keepPlaces` (по умолчанию `true`) сохраняет облегчённый стиль для позиции врезок, унаследованный от оставляемого стиля, чтобы ни одна врезка не сдвинулась. Передача несуществующего стиля вызывает ошибку.
-- Если хост ведёт собственную историю правок, функции **`planMerges`**, **`placesToKeep`** и **`rewrittenTexts`** возвращают изменения по главам в виде диапазонов `TextChange` в том же формате, который использует Sandbox.
+- **`chineseDefaults` / `japaneseDefaults` / `arabicDefaults`** возвращают `{ changes, config }` со стабильными ID строк, типизированными значениями `from`/`to` и флагами `required`/`customised`/`applied` (`include` выбирает необязательные строки; **`undoDefaults(current, before, after)`** откатывает изменения, сохраняя последующие правки).
+- **`frameStyleLibrary(config, chapters, options)`** собирает стили врезок, их использование и предложения по слиянию `suggestions` (`maxFields`, `ignorePosition`); **`mergeFrameStyles(config, chapters, groups, options)`** переписывает `config` и затронутые главы (`keepPlaces` по умолчанию `true`). **`planMerges`**, **`placesToKeep`** и **`rewrittenTexts`** возвращают диапазоны `TextChange` для собственных стеков отмены.

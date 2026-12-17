@@ -72,10 +72,10 @@ const book = () => ({
   resources: [{ id: 'fig-1-1', type: 'figure', kind: 'bitmap', caption: 'El libro.', bitmap: { fileId: 'own', format: 'png', width: 10, height: 10 } } as unknown as Resource],
 });
 
-describe('sandbox_import_chapters', () => {
+describe('sandbox_replace_book (import_chapters) and sandbox_list_books (preview_import)', () => {
   it('shows what it proposes, changing nothing', async () => {
     const { call, get } = harness(book());
-    const seen = await call('sandbox_import_chapters', { file: partFile(), inspect: true });
+    const seen = await call('sandbox_list_books', { kind: 'preview_import', importFormat: 'chapters', file: partFile() });
     expect(seen).toMatchObject({
       ok: true, imported: false,
       chapters: [
@@ -91,7 +91,7 @@ describe('sandbox_import_chapters', () => {
 
   it('joins the chapters at their numbers, with their resources renamed and the missing font', async () => {
     const { call, get } = harness(book());
-    const done = await call('sandbox_import_chapters', { file: partFile(), renames: { 'fig-1-1': 'fig-5-1' }, wait: false });
+    const done = await call('sandbox_replace_book', { action: 'import_chapters', file: partFile(), renames: { 'fig-1-1': 'fig-5-1' }, wait: false });
     expect(done).toMatchObject({ ok: true, imported: true, added: 1, replaced: 1, resources: 1, renamed: [{ from: 'fig-1-1', to: 'fig-5-1' }], fontsAdded: ['Barlow'] });
     const s = get();
     expect(s.chapters.map((c) => c.title)).toEqual(['Uno', 'Dos, corregido', 'Muñeca y mano', 'Columna lumbar']);
@@ -107,9 +107,9 @@ describe('sandbox_import_chapters', () => {
 
   it('follows the choices, and refuses those that do not fit', async () => {
     const { call, get } = harness(book());
-    const wrong = await call('sandbox_import_chapters', { file: partFile(), chapters: [{ action: 'add' }, { action: 'replace', number: 4 }] });
+    const wrong = await call('sandbox_replace_book', { action: 'import_chapters', file: partFile(), chapters: [{ action: 'add' }, { action: 'replace', number: 4 }] });
     expect(wrong.error).toMatch(/chapter 1 of the files, its number is taken.*chapter 2 of the files, no chapter of the book has that number/);
-    const done = await call('sandbox_import_chapters', { file: partFile(), chapters: [{ action: 'skip' }, { action: 'add', number: 12 }], wait: false });
+    const done = await call('sandbox_replace_book', { action: 'import_chapters', file: partFile(), chapters: [{ action: 'skip' }, { action: 'add', number: 12 }], wait: false });
     expect(done).toMatchObject({ added: 1, replaced: 0 });
     expect(get().chapters.map((c) => c.title)).toEqual(['Uno', 'Dos', 'Columna lumbar', 'Muñeca y mano']);
     expect(get().chapters[3]!.markdown).toMatch(/^# Muñeca y mano \{startAt=12\}/);
@@ -123,12 +123,12 @@ describe('sandbox_import_chapters', () => {
       chapters: [chapter('c0', 'Prólogo', '# Prólogo {style=front}\n\nAntes.\n'), ...chapters],
       config: { ...state().config, headingStyles: [{ id: 'front', numbered: false }] } as PostextConfig,
     });
-    const seen = await call('sandbox_import_chapters', { file: partFile(), inspect: true });
+    const seen = await call('sandbox_list_books', { kind: 'preview_import', importFormat: 'chapters', file: partFile() });
     expect(seen).toMatchObject({
       chapters: [{ action: 'replace', to: 2, replaces: { chapter: 3, title: 'Dos' } }, { action: 'add', to: 5 }],
       book: [{ number: null, title: 'Prólogo' }, { number: 1 }, { number: 2 }, { number: 9 }],
     });
-    await call('sandbox_import_chapters', { file: partFile(), wait: false });
+    await call('sandbox_replace_book', { action: 'import_chapters', file: partFile(), wait: false });
     expect(get().chapters.map((c) => c.title)).toEqual(['Prólogo', 'Uno', 'Dos, corregido', 'Muñeca y mano', 'Columna lumbar']);
   });
   // Loose Markdown chapters beside a .postext, as the Chapters panel's "Import chapters…" takes them (#1886).
@@ -137,7 +137,7 @@ describe('sandbox_import_chapters', () => {
 
   it('takes several files, Markdown included, and places the chapters with no number', async () => {
     const { call, get } = harness(book());
-    const seen = await call('sandbox_import_chapters', { files: files(), inspect: true });
+    const seen = await call('sandbox_list_books', { kind: 'preview_import', importFormat: 'chapters', files: files() });
     expect(seen).toMatchObject({
       imported: false,
       chapters: [
@@ -148,7 +148,7 @@ describe('sandbox_import_chapters', () => {
         { chapter: 5, title: 'Muñeca y mano', number: 5, action: 'add', to: 5 },
       ],
     });
-    await call('sandbox_import_chapters', { files: files(), renames: { 'fig-1-1': 'fig-5-1' }, wait: false });
+    await call('sandbox_replace_book', { action: 'import_chapters', files: files(), renames: { 'fig-1-1': 'fig-5-1' }, wait: false });
     expect(get().chapters.map((c) => c.title)).toEqual(['Dedicatoria', 'Uno', 'Dos, corregido', 'Muñeca y mano', 'Columna lumbar', 'Cadera', 'Bibliografia']);
     expect(get().chapters[0]!.markdown).toBe('A mis padres.\n');
     expect(get().chapters[5]!.markdown).toBe('# Cadera\n\nTexto.\n'); // chapter 10 by its place
@@ -157,11 +157,11 @@ describe('sandbox_import_chapters', () => {
   it('puts a chapter with no number where at says, counting the book from 1', async () => {
     const { call, get } = harness(book());
     const one = [md('bibliografia.md', 'Referencias.\n')];
-    const wrong = await call('sandbox_import_chapters', { files: one, chapters: [{ action: 'replace', at: 2 }] });
+    const wrong = await call('sandbox_replace_book', { action: 'import_chapters', files: one, chapters: [{ action: 'replace', at: 2 }] });
     expect(wrong.error).toMatch(/chapter 1 of the files, it has no numbered heading/);
-    await call('sandbox_import_chapters', { files: one, chapters: [{ action: 'add', at: 1 }], wait: false });
+    await call('sandbox_replace_book', { action: 'import_chapters', files: one, chapters: [{ action: 'add', at: 1 }], wait: false });
     expect(get().chapters.map((c) => c.title)).toEqual(['Uno', 'Bibliografia', 'Dos', 'Columna lumbar']);
-    const unread = await call('sandbox_import_chapters', { file: { base64: base64(strToU8('no zip')), fileName: 'roto.postext' } });
+    const unread = await call('sandbox_replace_book', { action: 'import_chapters', file: { base64: base64(strToU8('no zip')), fileName: 'roto.postext' } });
     expect(unread.error).toMatch(/could not be read as a \.postext book or a Markdown chapter: roto\.postext/);
   });
 });

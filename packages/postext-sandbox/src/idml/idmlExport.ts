@@ -81,9 +81,12 @@ export interface IdmlExportChoices {
   /** A book with versions: `all`, every version's text as InDesign
    *  conditional text; `active`, the version the preview shows (#1985). */
   conditions: 'all' | 'active';
+  /** `thread` (default): running text threaded through one story per column;
+   *  `frames`: a separate frame and story for each block where painted. */
+  text: 'thread' | 'frames';
 }
 
-export const DEFAULT_IDML_CHOICES: IdmlExportChoices = { lineBreaks: 'keep', spreads: 'auto', images: 'embed', fonts: false, conditions: 'all' };
+export const DEFAULT_IDML_CHOICES: IdmlExportChoices = { lineBreaks: 'keep', spreads: 'auto', images: 'embed', fonts: false, conditions: 'all', text: 'thread' };
 
 /** The configuration the package's pages are laid out with: with every
  *  version's text when the choices ask for it and the book declares axes
@@ -203,6 +206,7 @@ export async function buildIdmlExport(input: IdmlExportInput): Promise<IdmlExpor
     originals: true,
     resources: input.resources,
     lineBreaks: choices.lineBreaks,
+    text: choices.text,
     ...(choices.spreads !== 'auto' ? { spreads: choices.spreads } : {}),
     // A face is named as its file names it, which is how InDesign finds it.
     ...(faces.length > 0 ? { fontFile: (family: string, weight: number, italic: boolean) => pickIdmlFace(faces, family, weight, italic)?.bytes } : {}),

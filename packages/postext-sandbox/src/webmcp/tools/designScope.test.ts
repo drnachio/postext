@@ -74,12 +74,12 @@ const boxes = (config: PostextConfig = BOXES): Book => {
   return { chapters, markdown: chapters[0]!.markdown, activeChapterId: 'a', config };
 };
 
-describe('sandbox_edit_labels in a book in several languages', () => {
-  const pointer = { action: 'pointer', template: 'parts', from: 'n1', toFrame: 'map', anchor: 'title', wait: false };
+describe('edit_labels in a book in several languages', () => {
+  const pointer = { action: 'edit_labels', labelAction: 'pointer', template: 'parts', from: 'n1', toFrame: 'map', anchor: 'title', wait: false };
 
   it('writes a pointer into the settings every edition reads, so the panel lists it', async () => {
     const h = harness(editions(map()));
-    const added = await h.call('sandbox_edit_labels', pointer);
+    const added = await h.call('sandbox_edit_layout', pointer);
     expect(added).toMatchObject({ scope: 'all', pointer: 'pointer-n1-title' });
     const shared = await wentToAll(h, MAP_NOTES_CONFIG);
     expect(shared.pageTemplates!.find((t) => t.id === 'parts')!.decoration!.elements).toHaveLength(1);
@@ -95,13 +95,13 @@ describe('sandbox_edit_labels in a book in several languages', () => {
 
   it('writes it into the edition on screen alone with the panel on that edition', async () => {
     const h = harness(editions(map(), 'edition'));
-    expect((await h.call('sandbox_edit_labels', pointer)).scope).toBe('edition');
+    expect((await h.call('sandbox_edit_layout', pointer)).scope).toBe('edition');
     expect(h.get().configLayers!.shared).toEqual(MAP_NOTES_CONFIG);
     expect(h.get().config.pageTemplates!.find((t) => t.id === 'parts')!.decoration!.elements).toHaveLength(1);
   });
 
   it('says nothing of a scope in a book in one language', async () => {
-    const added = await harness(map()).call('sandbox_edit_labels', pointer);
+    const added = await harness(map()).call('sandbox_edit_layout', pointer);
     expect('scope' in added).toBe(false);
   });
 });
@@ -109,7 +109,7 @@ describe('sandbox_edit_labels in a book in several languages', () => {
 describe('the design-item tools in a book in several languages', () => {
   it('rename a box style for every language, with its uses', async () => {
     const h = harness(editions(boxes()));
-    const done = await h.call('sandbox_rename_design_item', { list: 'calloutStyles', id: 'caja', to: 'box', wait: false });
+    const done = await h.call('sandbox_manage_design', { action: 'rename_item', list: 'calloutStyles', id: 'caja', to: 'box', wait: false });
     expect(done).toMatchObject({ scope: 'all', renamed: 'caja', to: 'box' });
     const shared = await wentToAll(h, BOXES);
     expect(shared.calloutStyles!.map((s) => s.id)).toEqual(['note', 'box', 'hija']);
@@ -119,10 +119,10 @@ describe('the design-item tools in a book in several languages', () => {
   it('rename a table style, a page template and a frame for every language', async () => {
     const table = { id: 't1', kind: 'table', table: { rows: [], styleId: 'plain' }, createdAt: 1, updatedAt: 1 } as unknown as Resource;
     const h = harness(editions({ ...boxes(), resources: [table] }));
-    await h.call('sandbox_rename_design_item', { list: 'tableStyles', id: 'plain', to: 'ruled', wait: false });
+    await h.call('sandbox_manage_design', { action: 'rename_item', list: 'tableStyles', id: 'plain', to: 'ruled', wait: false });
     expect((await wentToAll(h, BOXES)).tableStyles![0]!.id).toBe('ruled');
-    await h.call('sandbox_rename_design_item', { list: 'pageTemplates', id: 'tema', to: 'topic', wait: false });
-    await h.call('sandbox_rename_design_item', { list: 'templateFrames', template: 'topic', id: 'caja', to: 'aside', wait: false });
+    await h.call('sandbox_manage_design', { action: 'rename_item', list: 'pageTemplates', id: 'tema', to: 'topic', wait: false });
+    await h.call('sandbox_manage_design', { action: 'rename_item', list: 'templateFrames', template: 'topic', id: 'caja', to: 'aside', wait: false });
     const shared = await wentToAll(h, BOXES);
     expect(shared.pageTemplates![0]!.id).toBe('topic');
     expect(shared.pageTemplates![0]!.frames!.map((f) => f.name)).toEqual(['texto', 'aside']);
@@ -130,9 +130,9 @@ describe('the design-item tools in a book in several languages', () => {
 
   it('remove a box style and a palette colour for every language', async () => {
     const h = harness(editions(boxes()));
-    expect((await h.call('sandbox_remove_design_item', { list: 'calloutStyles', id: 'caja', wait: false })).scope).toBe('all');
+    expect((await h.call('sandbox_manage_design', { action: 'remove_item', list: 'calloutStyles', id: 'caja', wait: false })).scope).toBe('all');
     expect((await wentToAll(h, BOXES)).calloutStyles!.map((s) => s.id)).toEqual(['note', 'hija']);
-    await h.call('sandbox_remove_design_item', { list: 'colorPalette', id: 'ink', wait: false });
+    await h.call('sandbox_manage_design', { action: 'remove_item', list: 'colorPalette', id: 'ink', wait: false });
     const shared = await wentToAll(h, BOXES);
     expect(shared.colorPalette).toBeUndefined();
     expect(shared.bodyText!.color).toEqual({ hex: '#123456', model: 'hex' });
@@ -140,7 +140,7 @@ describe('the design-item tools in a book in several languages', () => {
 
   it('apply a language\'s defaults for every language, the language itself staying the edition\'s', async () => {
     const h = harness(editions(boxes({})));
-    const applied = await h.call('sandbox_language_defaults', { language: 'chinese', locale: 'zh-Hans', vertical: false, apply: true, wait: false });
+    const applied = await h.call('sandbox_manage_design', { action: 'language_defaults', language: 'chinese', locale: 'zh-Hans', vertical: false, wait: false });
     expect(applied).toMatchObject({ scope: 'all', undoSteps: 1 });
     const shared = h.get().configLayers!.shared;
     expect(shared.locale).toBeUndefined();
@@ -154,9 +154,9 @@ describe('the design-item tools in a book in several languages', () => {
   it('keep a page\'s layout as a template, and take the print profile away, for every language', async () => {
     const h = harness(editions(boxes({ ...BOXES, print: { outputProfile: 'custom', customProfile: { name: 'Press', fileId: 'f1' } } })));
     const before = h.get().configLayers!.shared;
-    expect((await h.call('sandbox_save_layout_as_template', { chapter: 1 })).scope).toBe('all');
+    expect((await h.call('sandbox_manage_design', { action: 'save_layout_as_template', chapter: 1 })).scope).toBe('all');
     expect((await wentToAll(h, before)).pageTemplates!.map((t) => t.id)).toEqual(['tema', 'tema-layout']);
-    expect((await h.call('sandbox_print_profile', { remove: true, wait: false })).scope).toBe('all');
+    expect((await h.call('sandbox_manage_design', { action: 'print_profile', remove: true, wait: false })).scope).toBe('all');
     expect((await wentToAll(h, before)).print).toBeUndefined();
   });
 });
@@ -174,10 +174,10 @@ describe('the guides of sandbox_set_view in a book in several languages', () => 
 describe('the chapter-style tools in a book in several languages', () => {
   it('make, rename and remove a style for every language', async () => {
     const h = harness(editions(boxes()));
-    expect(await h.call('sandbox_chapter_styles', { action: 'create', name: 'Glossary' })).toMatchObject({ scope: 'all', created: 'glossary' });
+    expect(await h.call('sandbox_manage_design', { action: 'create_chapter_style', name: 'Glossary' })).toMatchObject({ scope: 'all', created: 'glossary' });
     expect((await wentToAll(h, BOXES)).chapterStyles!.map((s) => s.id)).toEqual(['appendix', 'glossary']);
-    expect((await h.call('sandbox_chapter_styles', { action: 'rename', style: 'glossary', name: 'Terms' })).scope).toBe('all');
-    expect((await h.call('sandbox_chapter_styles', { action: 'remove', style: 'appendix' })).scope).toBe('all');
+    expect((await h.call('sandbox_manage_design', { action: 'rename_chapter_style', style: 'glossary', name: 'Terms' })).scope).toBe('all');
+    expect((await h.call('sandbox_manage_design', { action: 'remove_chapter_style', style: 'appendix' })).scope).toBe('all');
     expect((await wentToAll(h, BOXES)).chapterStyles).toEqual([{ id: 'glossary', name: 'Terms', config: {} }]);
   });
 });
@@ -186,15 +186,15 @@ describe('the module and frame-style tools in a book in several languages', () =
   it('turn frames into a grid and into a module for every language', async () => {
     const chapters = [chapter('a', 'River', oneOffPage())];
     const h = harness(editions({ chapters, markdown: chapters[0]!.markdown, activeChapterId: 'a', config: RESHAPE_CONFIG, resources: RESHAPE_RESOURCES }));
-    await h.call('sandbox_frames_to_grid', { template: 'rio', frames: ['foto1', 'pie1', 'foto2', 'pie2', 'foto3', 'pie3', 'foto4', 'pie4', 'foto5', 'pie5'], wait: false });
+    await h.call('sandbox_edit_layout', { action: 'frames_to_grid', template: 'rio', frames: ['foto1', 'pie1', 'foto2', 'pie2', 'foto3', 'pie3', 'foto4', 'pie4', 'foto5', 'pie5'], wait: false });
     expect((await wentToAll(h, RESHAPE_CONFIG)).pageTemplates![0]!.groups![0]).toMatchObject({ kind: 'grid' });
-    expect((await h.call('sandbox_extract_module', { template: 'rio', frames: ['nota', 'imagen'], name: 'Caja', wait: false })).scope).toBe('all');
+    expect((await h.call('sandbox_edit_layout', { action: 'extract_module', template: 'rio', frames: ['nota', 'imagen'], name: 'Caja', wait: false })).scope).toBe('all');
     const shared = await wentToAll(h, RESHAPE_CONFIG);
     expect(shared.pageTemplates!.map((t) => t.id)).toContain('caja');
-    await h.call('sandbox_rename_module', { module: 'caja', to: 'box', wait: false });
+    await h.call('sandbox_edit_layout', { action: 'rename_module', module: 'caja', to: 'box', wait: false });
     expect((await wentToAll(h, RESHAPE_CONFIG)).pageTemplates!.map((t) => t.id)).toContain('box');
-    await h.call('sandbox_create_module', { name: 'Nota' });
-    await h.call('sandbox_insert_module', { module: 'nota', chapter: 1, page: 1, wait: false });
+    await h.call('sandbox_edit_layout', { action: 'create_module', name: 'Nota' });
+    await h.call('sandbox_edit_layout', { action: 'insert_module', module: 'nota', chapter: 1, page: 1, wait: false });
     expect((await wentToAll(h, RESHAPE_CONFIG)).pageTemplates!.map((t) => t.id)).toContain('nota');
   });
 
@@ -213,7 +213,7 @@ describe('the module and frame-style tools in a book in several languages', () =
       chapter('b', 'Two', '::::page{template="tema"}\n# Tema\n::::\n\n:::callout{type="caja-b"}\nTres.\n:::\n'),
     ];
     const h = harness(editions({ chapters, markdown: chapters[0]!.markdown, config }));
-    expect(await h.call('sandbox_merge_styles', { all: true, wait: false })).toMatchObject({ scope: 'all', merged: ['caja-b'] });
+    expect(await h.call('sandbox_edit_layout', { action: 'merge_styles', all: true, wait: false })).toMatchObject({ scope: 'all', merged: ['caja-b'] });
     const shared = await wentToAll(h, config);
     expect(shared.calloutStyles!.map((s) => s.id)).toEqual(['note', 'caja-a']);
     expect(shared.pageTemplates![0]!.frames![1]!.style).toBe('caja-a');
@@ -239,7 +239,7 @@ describe('a check\'s fix in a book in several languages', () => {
     const chapters = [chapter('p8', 'Page 8', markdown)];
     const h = harness(editions({ chapters, activeChapterId: 'p8', markdown, config, resources: fixture.resources }));
     const general = h.get().configLayers!.shared;
-    const done = await h.call('sandbox_apply_proposal', { frame: 'dinero', proposal: 'allowShrink' });
+    const done = await h.call('sandbox_edit_layout', { action: 'apply_proposal', frame: 'dinero', proposal: 'allowShrink' });
     expect(done).toMatchObject({ ok: true, changed: true, scope: 'all', fits: true });
     const shared = await wentToAll(h, general);
     expect(shared.pageTemplates![0]!.frames!.find((f) => f.name === 'dinero')!.fit).toBeDefined();

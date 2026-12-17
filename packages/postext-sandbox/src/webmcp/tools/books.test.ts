@@ -1,10 +1,13 @@
-import { strToU8, zipSync } from 'fflate';
-import { afterEach, describe, expect, it } from 'vitest';
+import { strToU8, unzipSync, zipSync } from 'fflate';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { extractDesign, type Design, type PostextConfig } from 'postext';
+import { createDesignBundle } from 'postext/bundle';
 import type { DuplicateSource, ProjectSummary, SandboxState } from '../../context/SandboxContext.js';
 import type { ProjectActions } from '../../context/projectActions.js';
+import { setDesignUrls } from '../../designs/designSources.js';
 import { resetViewerEdits } from '../../editor/viewerEdits.js';
-import { runTool } from '../modelContext.js';
-import { answerTools } from './library.js';
+import type { BuiltBundle } from '../../presets/bundle.js';
+import { POSTEXT_MIME } from '../../presets/zip.js';
 import { harness } from './testHarness.js';
 
 afterEach(() => resetViewerEdits());
@@ -87,7 +90,7 @@ describe('what is open', () => {
   });
 });
 
-describe('sandbox_answer', () => {
+describe('prompts and notices', () => {
   const answerOn = (initial: Partial<SandboxState>, answers: boolean[] = []) => {
     const h = harness(initial, {
       answerBundleReplace: (replace: boolean) => {
@@ -95,27 +98,27 @@ describe('sandbox_answer', () => {
         h.host.store.dispatch({ type: 'SET_BUNDLE_REPLACE_PROMPT', payload: null });
       },
     });
-    const tool = answerTools(h.host)[0]!;
-    return { ...h, tool, answer: (args: Record<string, unknown>) => runTool(tool, args) as Promise<Record<string, any>> }; // eslint-disable-line @typescript-eslint/no-explicit-any
+    return h;
   };
 
   it('answers the question a link raised', async () => {
     const answers: boolean[] = [];
-    const { answer, get, tool } = answerOn({ bundleReplacePrompt: { kind: 'preset', id: 'guide', name: 'Guide' } }, answers);
-    expect(tool.annotations?.consequentialHint).toBe(true);
-    const done = await answer({ replaceCopy: false });
+    const { call, get, tools } = answerOn({ bundleReplacePrompt: { kind: 'preset', id: 'guide', name: 'Guide' } }, answers);
+    expect(tools.get('sandbox_replace_book')!.annotations?.consequentialHint).toBe(true);
+    expect(tools.get('sandbox_manage_books')!.annotations?.consequentialHint).toBeUndefined();
+    const done = await call('sandbox_manage_books', { action: 'keep_copy' });
     expect(done).toMatchObject({ ok: true, answered: { about: 'sample', id: 'guide', name: 'Guide', replaced: false }, onScreen: { kind: 'sample', id: 'guide' } });
     expect(answers).toEqual([false]);
     expect(get().bundleReplacePrompt).toBeNull();
-    expect((await answer({ replaceCopy: true })).error).toMatch(/not asking anything/);
+    expect((await call('sandbox_replace_book', { action: 'replace_copy' })).error).toMatch(/not asking anything/);
     expect(answers).toEqual([false]);
   });
 
   it('dismisses the notice', async () => {
-    const { answer, get } = answerOn({ projectNotice: 'Two pictures were left out' });
-    expect(await answer({ dismissNotice: true })).toMatchObject({ ok: true, dismissed: 'Two pictures were left out' });
+    const { call, get } = answerOn({ projectNotice: 'Two pictures were left out' });
+    expect(await call('sandbox_manage_books', { action: 'dismiss_notice' })).toMatchObject({ ok: true, dismissed: 'Two pictures were left out' });
     expect(get().projectNotice).toBeNull();
-    expect((await answer({})).error).toMatch(/Nothing to answer/);
+    expect(await call('sandbox_manage_books', { action: 'dismiss_notice' })).toMatchObject({ ok: true, dismissed: null });
   });
 });
 
@@ -150,18 +153,18 @@ describe('the books', () => {
         },
       } as unknown as ProjectActions,
     });
-    expect(await h.call('sandbox_save_book', { action: 'remove_cover' })).toMatchObject({ ok: true, cover: false, changed: false });
+    expect(await h.call('sandbox_manage_books', { action: 'remove_cover' })).toMatchObject({ ok: true, cover: false, changed: false });
     expect(calls).toEqual([]);
-    expect(await h.call('sandbox_save_book', { action: 'set_cover', file: { base64: base64(png), fileName: 'cover.png' } })).toMatchObject({ ok: true, project: 'p1', cover: true });
+    expect(await h.call('sandbox_manage_books', { action: 'set_cover', file: { base64: base64(png), fileName: 'cover.png' } })).toMatchObject({ ok: true, project: 'p1', cover: true });
     expect(h.get().projects[0]!.thumbnail).toBeDefined();
-    const refused = await h.call('sandbox_save_book', { action: 'set_cover', id: 'p1', file: { base64: base64('hello'), fileName: 'notes.txt', mimeType: 'text/plain' } });
+    const refused = await h.call('sandbox_manage_books', { action: 'set_cover', id: 'p1', file: { base64: base64('hello'), fileName: 'notes.txt', mimeType: 'text/plain' } });
     expect(refused.error).toMatch(/was not taken as the cover \(text\/plain\).*That file is not an image/);
     expect(refused.notice).toBe('That file is not an image');
-    expect(await h.call('sandbox_save_book', { action: 'remove_cover', id: 'p1' })).toMatchObject({ ok: true, cover: false, changed: true });
+    expect(await h.call('sandbox_manage_books', { action: 'remove_cover', id: 'p1' })).toMatchObject({ ok: true, cover: false, changed: true });
     expect(calls).toEqual([['p1', 'image/png'], ['p1', 'text/plain'], ['p1', null]]);
-    expect((await h.call('sandbox_save_book', { action: 'set_cover', id: 'nope', file: { base64: base64(png) } })).error).toMatch(/No project with id "nope"/);
-    expect((await h.call('sandbox_save_book', { action: 'set_cover' })).error).toMatch(/needs the picture as "file"/);
-    expect((await harness().call('sandbox_save_book', { action: 'remove_cover' })).error).toMatch(/A cover belongs to a project/);
+    expect((await h.call('sandbox_manage_books', { action: 'set_cover', id: 'nope', file: { base64: base64(png) } })).error).toMatch(/No project with id "nope"/);
+    expect((await h.call('sandbox_manage_books', { action: 'set_cover' })).error).toMatch(/needs the picture as "file"/);
+    expect((await harness().call('sandbox_manage_books', { action: 'remove_cover' })).error).toMatch(/A cover belongs to a project/);
   });
 
   it('duplicate a sample from the reader\'s edited version, or from the original', async () => {
@@ -178,12 +181,12 @@ describe('the books', () => {
       presetDrafts: [draft('guide', 'es')],
     };
     const { call } = harness(initial, { projectActions: actions });
-    expect(await call('sandbox_save_book', { action: 'duplicate', kind: 'sample', id: 'guide' })).toMatchObject({ ok: true, project: 'new', copied: 'edited' });
-    expect(await call('sandbox_save_book', { action: 'duplicate', kind: 'sample', id: 'guide', language: 'es', from: 'edited' })).toMatchObject({ copied: 'edited' });
-    expect(await call('sandbox_save_book', { action: 'duplicate', kind: 'sample', id: 'guide', language: 'es', from: 'original' })).toMatchObject({ copied: 'original' });
-    expect(await call('sandbox_save_book', { action: 'duplicate', kind: 'sample', id: 'guide', language: 'en' })).toMatchObject({ copied: 'original' });
-    expect((await call('sandbox_save_book', { action: 'duplicate', kind: 'sample', id: 'guide', language: 'en', from: 'edited' })).error).toMatch(/no edited version of "guide" in en \(edited: es\)/);
-    expect(await call('sandbox_save_book', { action: 'duplicate', kind: 'project', id: 'p1' })).toMatchObject({ ok: true, project: 'new' });
+    expect(await call('sandbox_manage_books', { action: 'duplicate', kind: 'sample', id: 'guide' })).toMatchObject({ ok: true, project: 'new', copied: 'edited' });
+    expect(await call('sandbox_manage_books', { action: 'duplicate', kind: 'sample', id: 'guide', language: 'es', from: 'edited' })).toMatchObject({ copied: 'edited' });
+    expect(await call('sandbox_manage_books', { action: 'duplicate', kind: 'sample', id: 'guide', language: 'es', from: 'original' })).toMatchObject({ copied: 'original' });
+    expect(await call('sandbox_manage_books', { action: 'duplicate', kind: 'sample', id: 'guide', language: 'en' })).toMatchObject({ copied: 'original' });
+    expect((await call('sandbox_manage_books', { action: 'duplicate', kind: 'sample', id: 'guide', language: 'en', from: 'edited' })).error).toMatch(/no edited version of "guide" in en \(edited: es\)/);
+    expect(await call('sandbox_manage_books', { action: 'duplicate', kind: 'project', id: 'p1' })).toMatchObject({ ok: true, project: 'new' });
     expect(sources).toEqual([
       { kind: 'preset', id: 'guide', locale: 'es', draftKey: 'guide::es' },
       { kind: 'preset', id: 'guide', locale: 'es', draftKey: 'guide::es' },
@@ -191,12 +194,12 @@ describe('the books', () => {
       { kind: 'preset', id: 'guide', locale: 'en' },
       { kind: 'project', id: 'p1' },
     ]);
-    expect((await call('sandbox_save_book', { action: 'duplicate', kind: 'sample', id: 'nope' })).error).toMatch(/No sample with id "nope"/);
+    expect((await call('sandbox_manage_books', { action: 'duplicate', kind: 'sample', id: 'nope' })).error).toMatch(/No sample with id "nope"/);
 
     // The sample on screen with edits is copied as it stands.
     sources.length = 0;
     const onScreen = harness({ presetSummaries: initial.presetSummaries! }, { projectActions: actions });
-    expect(await onScreen.call('sandbox_save_book', { action: 'duplicate', kind: 'sample', id: 'guide' })).toMatchObject({ copied: 'edited' });
+    expect(await onScreen.call('sandbox_manage_books', { action: 'duplicate', kind: 'sample', id: 'guide' })).toMatchObject({ copied: 'edited' });
     expect(sources).toEqual([{ from: 'current' }]);
   });
 
@@ -209,16 +212,16 @@ describe('the books', () => {
         rename: async (...args: unknown[]) => { renamed.push(args); },
       } as unknown as ProjectActions,
     });
-    expect(await h.call('sandbox_save_book', { action: 'add_language', language: 'fr' })).toMatchObject({ ok: true, project: 'p1', language: 'fr' });
-    expect(await h.call('sandbox_save_book', { action: 'add_language', id: 'p2', language: 'zh-Hant' })).toMatchObject({ ok: true, project: 'p2' });
+    expect(await h.call('sandbox_manage_books', { action: 'add_language', language: 'fr' })).toMatchObject({ ok: true, project: 'p1', language: 'fr' });
+    expect(await h.call('sandbox_manage_books', { action: 'add_language', id: 'p2', language: 'zh-Hant' })).toMatchObject({ ok: true, project: 'p2' });
     expect(added).toEqual([['p1', 'fr'], ['p2', 'zh-Hant']]);
-    expect((await h.call('sandbox_save_book', { action: 'add_language', language: 'es' })).error).toMatch(/already has an edition in es \(es, en\)/);
-    expect((await h.call('sandbox_save_book', { action: 'add_language' })).error).toMatch(/needs "language"/);
-    expect((await h.call('sandbox_save_book', { action: 'add_language', language: '!!' })).error).toMatch(/needs "language"/);
-    expect((await h.call('sandbox_save_book', { action: 'add_language', id: 'nope', language: 'fr' })).error).toMatch(/No project with id "nope"/);
-    expect((await harness().call('sandbox_save_book', { action: 'add_language', language: 'fr' })).error).toMatch(/works on a project/);
-    expect(await h.call('sandbox_save_book', { action: 'rename', name: 'My book', thisLanguageOnly: true })).toMatchObject({ ok: true, name: 'My book', language: 'es' });
-    await h.call('sandbox_save_book', { action: 'rename', id: 'p2', name: 'Renamed' });
+    expect((await h.call('sandbox_manage_books', { action: 'add_language', language: 'es' })).error).toMatch(/already has an edition in es \(es, en\)/);
+    expect((await h.call('sandbox_manage_books', { action: 'add_language' })).error).toMatch(/needs "language"/);
+    expect((await h.call('sandbox_manage_books', { action: 'add_language', language: '!!' })).error).toMatch(/needs "language"/);
+    expect((await h.call('sandbox_manage_books', { action: 'add_language', id: 'nope', language: 'fr' })).error).toMatch(/No project with id "nope"/);
+    expect((await harness().call('sandbox_manage_books', { action: 'add_language', language: 'fr' })).error).toMatch(/works on a project/);
+    expect(await h.call('sandbox_manage_books', { action: 'rename', name: 'My book', thisLanguageOnly: true })).toMatchObject({ ok: true, name: 'My book', language: 'es' });
+    await h.call('sandbox_manage_books', { action: 'rename', id: 'p2', name: 'Renamed' });
     expect(renamed).toEqual([['p1', 'My book', undefined, { edition: true }], ['p2', 'Renamed', undefined, undefined]]);
   });
 
@@ -336,19 +339,146 @@ describe('the books', () => {
     expect(asked.map((a) => a[1])).toEqual(['brf', 'pef']);
   });
 
+  it('forwards htmlVersions on html compile and exports open samples in-memory for html, jats, bits, brf and pef', async () => {
+    const asked: unknown[][] = [];
+    const proj = harness({ projects: [project({ id: 'p2', name: 'Bare' })], activeProjectId: 'p2' }, {
+      projectActions: {
+        compile: async (id: string, format: string, opts: Record<string, unknown>) => {
+          asked.push([id, format, opts]);
+          return { bytes: new Uint8Array([60, 104, 116, 109, 108, 62]), fileName: 'bare.html', mime: 'text/html;charset=utf-8', pages: 2, locale: 'en', warnings: [] };
+        },
+      } as unknown as ProjectActions,
+    });
+    const htmlV = await proj.call('sandbox_export', { format: 'html', deliver: 'data', htmlVersions: true });
+    expect(htmlV).toMatchObject({ ok: true, format: 'html', file: 'bare.html', pages: 2 });
+    expect(asked).toEqual([['p2', 'html', { htmlVersions: true }]]);
+    expect((await proj.call('sandbox_export', { format: 'pdf', htmlVersions: true })).error).toMatch(/"htmlVersions" goes with format "html"/);
+
+    // Sample open (activeProjectId: null): html, jats, bits, brf, pef compile in-memory.
+    const sample = harness();
+    const html = await sample.call('sandbox_export', { format: 'html', deliver: 'data' });
+    expect(html).toMatchObject({ ok: true, format: 'html', file: 'Guide.html', book: { kind: 'sample', id: 'guide' } });
+    expect(atob(html.base64)).toMatch(/<!doctype html/i);
+
+    const jats = await sample.call('sandbox_export', { format: 'jats', deliver: 'data', book: { kind: 'sample', id: 'guide' } });
+    expect(jats).toMatchObject({ ok: true, format: 'jats', book: { kind: 'sample', id: 'guide' } });
+    expect(atob(jats.base64)).toContain('<article');
+
+    const bits = await sample.call('sandbox_export', { format: 'bits', deliver: 'data' });
+    expect(bits).toMatchObject({ ok: true, format: 'bits', book: { kind: 'sample', id: 'guide' } });
+    expect(atob(bits.base64)).toContain('<book');
+
+    const brf = await sample.call('sandbox_export', { format: 'brf', deliver: 'data' });
+    expect(brf).toMatchObject({ ok: true, format: 'brf', file: 'Guide.brf', book: { kind: 'sample', id: 'guide' } });
+    expect(brf.pages).toBeGreaterThan(0);
+
+    const pef = await sample.call('sandbox_export', { format: 'pef', deliver: 'data' });
+    expect(pef).toMatchObject({ ok: true, format: 'pef', file: 'Guide.pef', book: { kind: 'sample', id: 'guide' } });
+    expect(atob(pef.base64)).toContain('<pef');
+  });
+
+  it('supports deliver: data for postext, plus format scorm and format ci (workflow and starter)', async () => {
+    const fakeBundle = (): BuiltBundle => ({
+      files: { 'preset.json': strToU8(JSON.stringify({ version: 2, id: 'mine', name: 'Mine' })), 'chapters/01.md': strToU8('# Hi\n') },
+      manifest: { version: 2, id: 'mine', name: 'Mine', locale: 'en', chapters: [{ title: 'Hi', file: 'chapters/01.md' }], config: {} } as unknown as BuiltBundle['manifest'],
+      warnings: [],
+    });
+    const { call } = harness({
+      projects: [project({ id: 'p1', name: 'Mine', locales: ['en', 'es'], locale: 'en' })],
+      activeProjectId: 'p1',
+    }, {
+      projectActions: {
+        exportProject: async (_target?: DuplicateSource, opts?: { deliver?: (bundle: BuiltBundle, fileName: string) => void | Promise<void> }) => {
+          if (opts?.deliver) await opts.deliver(fakeBundle(), 'mine');
+        },
+      } as unknown as ProjectActions,
+    });
+
+    // postext as data
+    const archive = await call('sandbox_export', { format: 'postext', deliver: 'data' });
+    expect(archive).toMatchObject({ ok: true, format: 'postext', file: 'mine.postext', mimeType: POSTEXT_MIME });
+    const archiveFiles = unzipSync(Uint8Array.from(atob(archive.base64), (c) => c.charCodeAt(0)));
+    expect(archiveFiles['preset.json']).toBeDefined();
+
+    // scorm as data
+    const scorm = await call('sandbox_export', { format: 'scorm', deliver: 'data', scorm: { version: '2004', layout: 'reflowable' } });
+    expect(scorm).toMatchObject({ ok: true, format: 'scorm', version: '2004', layout: 'reflowable', mimeType: 'application/zip' });
+    expect(scorm.scos).toBeGreaterThan(0);
+    const scormFiles = unzipSync(Uint8Array.from(atob(scorm.base64), (c) => c.charCodeAt(0)));
+    expect(scormFiles['imsmanifest.xml']).toBeDefined();
+    expect((await call('sandbox_export', { format: 'scorm', deliver: 'data', scorm: { pick: ['nonexistent-node'] } })).error).toMatch(/Unknown SCORM tree node/);
+    expect((await call('sandbox_export', { format: 'pdf', scorm: { version: '1.2' } })).error).toMatch(/"scorm" goes with format "scorm"/);
+
+    // ci workflow YAML as data
+    const wf = await call('sandbox_export', { format: 'ci', deliver: 'data', ci: { host: 'github', outputs: ['pdf', 'html'], publish: 'pages', actionRef: 'major', strict: true, previews: false } });
+    expect(wf).toMatchObject({ ok: true, format: 'ci', host: 'github', starter: false, path: '.github/workflows/postext.yml', file: 'postext.yml', mimeType: 'application/yaml' });
+    const yaml = atob(wf.base64);
+    expect(yaml).toContain('drnachio/postext@v');
+    expect(yaml).toContain('--strict');
+    expect(yaml).toContain('github-pages');
+
+    // ci repository starter zip as data
+    const starter = await call('sandbox_export', { format: 'ci', deliver: 'data', ci: { host: 'gitlab', starter: true } });
+    expect(starter).toMatchObject({ ok: true, format: 'ci', host: 'gitlab', starter: true, workflowPath: '.gitlab-ci.yml', file: 'mine-repository.zip', mimeType: 'application/zip' });
+    const starterFiles = unzipSync(Uint8Array.from(atob(starter.base64), (c) => c.charCodeAt(0)));
+    expect(starterFiles['.gitlab-ci.yml']).toBeDefined();
+    expect(starterFiles['README.md']).toBeDefined();
+    expect(starterFiles['book/preset.json']).toBeDefined();
+    expect((await call('sandbox_export', { format: 'pdf', ci: { host: 'github' } })).error).toMatch(/"ci" goes with format "ci"/);
+  });
+
+  it('passes a gallery design on new_blank and returns importWarnings on sandbox_import_book', async () => {
+    const created: { from: string; name?: string; design?: Design }[] = [];
+    const designUrl = '/designs/starter-test.postext';
+    const designBundle = await createDesignBundle({
+      id: 'starter-test',
+      name: 'Starter Test',
+      locale: 'en',
+      design: extractDesign({ page: { sizePreset: '21x28' } } as PostextConfig, ['page']),
+      mtime: new Date(1980, 0, 1),
+    });
+    vi.stubGlobal('fetch', async (url: string) => (url === designUrl ? new Response(designBundle.bytes.slice()) : new Response(null, { status: 404 })));
+    setDesignUrls([designUrl]);
+    try {
+      const { call } = harness({}, {
+        projectActions: {
+          create: async (opts: { from: string; name?: string; design?: Design }) => { created.push(opts); return 'p-new'; },
+          importBundleBytes: async (_bytes: Uint8Array, _name: string, opts?: { onWarning?: (m: string) => void }) => {
+            opts?.onWarning?.('Missing image fig-1');
+            return 'p-imp';
+          },
+        } as unknown as ProjectActions,
+      });
+      const blank = await call('sandbox_manage_books', { action: 'new_blank', name: 'Draft', design: 'builtin:starter-test' });
+      expect(blank).toMatchObject({ ok: true, project: 'p-new', design: 'builtin:starter-test' });
+      expect(created).toHaveLength(1);
+      expect(created[0]).toMatchObject({ from: 'blank', name: 'Draft' });
+      expect(created[0]!.design?.parts).toContain('page');
+      expect((await call('sandbox_manage_books', { action: 'new_blank', design: 'builtin:missing' })).error).toMatch(/No design/);
+      expect((await call('sandbox_manage_books', { action: 'copy_current', design: 'builtin:starter-test' })).error).toMatch(/"design" goes with action "new_blank"/);
+
+      const bundleBytes = base64(zipSync({ 'preset.json': strToU8(JSON.stringify({ id: 'b', locale: 'en' })) }));
+      const imp = await call('sandbox_import', { format: 'postext', file: { base64: bundleBytes, fileName: 'b.postext' } });
+      expect(imp).toMatchObject({ ok: true, project: 'p-imp', importWarnings: ['Missing image fig-1'] });
+    } finally {
+      setDesignUrls([]);
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('say which languages a .postext file carries, without importing it', async () => {
     let imported = 0;
     const { call } = harness({}, { projectActions: { importBundleBytes: async () => { imported++; return 'new'; } } as unknown as ProjectActions });
     const bundle = (manifest: Record<string, unknown>): string => base64(zipSync({ 'preset.json': strToU8(JSON.stringify(manifest)) }));
-    const several = await call('sandbox_import_book', { inspect: true, file: { base64: bundle({ id: 'quijote', name: 'Don Quijote', locale: 'es', chapters: { es: [], en: [] } }), fileName: 'quijote.postext' } });
+    const several = await call('sandbox_list_books', { kind: 'preview_import', importFormat: 'postext', file: { base64: bundle({ id: 'quijote', name: 'Don Quijote', locale: 'es', chapters: { es: [], en: [] } }), fileName: 'quijote.postext' } });
     expect(several).toMatchObject({ ok: true, imported: false, file: 'quijote.postext', id: 'quijote', name: 'Don Quijote', languages: ['es', 'en'], writtenIn: 'es' });
     expect(several.note).toMatch(/language/);
-    const one = await call('sandbox_import_book', { inspect: true, file: { base64: bundle({ id: 'solo', locale: 'ca' }) } });
+    const one = await call('sandbox_list_books', { kind: 'preview_import', importFormat: 'postext', file: { base64: bundle({ id: 'solo', locale: 'ca' }) } });
     expect(one).toMatchObject({ languages: ['ca'], writtenIn: 'ca' });
     expect(one).not.toHaveProperty('note');
-    expect((await call('sandbox_import_book', { inspect: true, file: { base64: base64('not a zip') } })).error).toMatch(/not a \.postext book/);
+    expect((await call('sandbox_list_books', { kind: 'preview_import', importFormat: 'postext', file: { base64: base64('not a zip') } })).error).toMatch(/not a \.postext book/);
     expect(imported).toBe(0);
-    const done = await call('sandbox_import_book', { file: { base64: bundle({ id: 'quijote', locales: ['es', 'en'] }) }, language: 'en' });
+    const done = await call('sandbox_import', { format: 'postext', file: { base64: bundle({ id: 'quijote', locales: ['es', 'en'] }) }, language: 'en' });
     expect(done).toMatchObject({ ok: true, project: 'new', languages: ['es', 'en'] });
     expect(imported).toBe(1);
   });
@@ -357,36 +487,36 @@ describe('the books', () => {
 describe('the text', () => {
   it('is replaced from a Markdown file', async () => {
     const { call, get } = harness();
-    const done = await call('sandbox_write_text', { chapter: 2, file: { base64: base64('# From a file\n\nTexto con eñe.\n'), fileName: 'second.md' }, wait: false });
+    const done = await call('sandbox_edit_text', { action: 'write', chapter: 2, file: { base64: base64('# From a file\n\nTexto con eñe.\n'), fileName: 'second.md' }, wait: false });
     expect(done).toMatchObject({ ok: true, chapter: 2, changed: true, file: 'second.md', undo: expect.stringMatching(/sandbox_undo_text/) });
     expect(get().chapters[1]!.markdown).toBe('# From a file\n\nTexto con eñe.\n');
-    expect((await call('sandbox_write_text', { chapter: 2 })).error).toMatch(/one of the two/);
-    expect((await call('sandbox_write_text', { markdown: 'x', file: { base64: base64('y') } })).error).toMatch(/one of the two/);
+    expect((await call('sandbox_edit_text', { action: 'write', chapter: 2 })).error).toMatch(/one of the two/);
+    expect((await call('sandbox_edit_text', { action: 'write', markdown: 'x', file: { base64: base64('y') } })).error).toMatch(/one of the two/);
   });
 
   it('takes an edit back, and puts it back', async () => {
     const { call, get } = harness();
     const second = get().chapters[1]!.markdown;
     const opening = get().markdown;
-    expect((await call('sandbox_undo_text')).error).toMatch(/no edit to take back/);
+    expect((await call('sandbox_undo', { textOnly: true })).error).toMatch(/no edit to take back/);
     const edited = await call('sandbox_edit_text', { edits: [{ find: 'The last words of the opening.', replace: 'New last words.' }, { find: '# Opening', replace: '# Overture' }], wait: false });
     expect(edited.undo).toMatch(/sandbox_undo_text/);
-    await call('sandbox_write_text', { chapter: 2, markdown: '# Rewritten\n', wait: false });
+    await call('sandbox_edit_text', { action: 'write', chapter: 2, markdown: '# Rewritten\n', wait: false });
 
     // Latest first, whatever the chapter; a chapter named is a condition.
-    expect((await call('sandbox_undo_text', { chapter: 1, wait: false })).error).toMatch(/was to chapter 2 \(Second\)/);
-    expect(await call('sandbox_undo_text', { chapter: 2, wait: false })).toMatchObject({ ok: true, undone: true, chapter: 2, title: 'Second', canUndo: true, canRedo: true, laidOut: false });
+    expect((await call('sandbox_undo', { textOnly: true, chapter: 1, wait: false })).error).toMatch(/was to chapter 2 \(Second\)/);
+    expect(await call('sandbox_undo', { textOnly: true, chapter: 2, wait: false })).toMatchObject({ ok: true, undone: true, chapter: 2, title: 'Second', canUndo: true, canRedo: true, laidOut: false });
     expect(get().chapters[1]!.markdown).toBe(second);
-    expect(await call('sandbox_undo_text', { wait: false })).toMatchObject({ undone: true, chapter: 1, canUndo: false, canRedo: true });
+    expect(await call('sandbox_undo', { textOnly: true, wait: false })).toMatchObject({ undone: true, chapter: 1, canUndo: false, canRedo: true });
     expect(get().markdown).toBe(opening);
     expect(get().chapters[0]!.markdown).toBe(opening);
 
-    expect(await call('sandbox_undo_text', { redo: true, wait: false })).toMatchObject({ redone: true, chapter: 1, canUndo: true, canRedo: true });
+    expect(await call('sandbox_undo', { textOnly: true, redo: true, wait: false })).toMatchObject({ redone: true, chapter: 1, canUndo: true, canRedo: true });
     expect(get().markdown).toContain('# Overture');
     expect(get().markdown).toContain('New last words.');
-    expect(await call('sandbox_undo_text', { redo: true, wait: false })).toMatchObject({ redone: true, chapter: 2, canRedo: false });
+    expect(await call('sandbox_undo', { textOnly: true, redo: true, wait: false })).toMatchObject({ redone: true, chapter: 2, canRedo: false });
     expect(get().chapters[1]!.markdown).toBe('# Rewritten\n');
-    expect((await call('sandbox_undo_text', { redo: true })).error).toMatch(/no edit to put back/);
+    expect((await call('sandbox_undo', { textOnly: true, redo: true })).error).toMatch(/no edit to put back/);
   });
 
   it('takes an edit back over what was changed since by other means, and forgets the edits of a chapter removed', async () => {
@@ -395,25 +525,25 @@ describe('the text', () => {
     await call('sandbox_edit_text', { edits: [{ find: 'The last words of the opening.', replace: 'The end.' }], wait: false });
     // The chapter is changed by other means (no step of the history).
     host.store.dispatch({ type: 'SET_MARKDOWN', payload: `${get().markdown}\nAdded by other means.\n` });
-    expect(await call('sandbox_undo_text', { wait: false })).toMatchObject({ undone: true, chapter: 1 });
+    expect(await call('sandbox_undo', { textOnly: true, wait: false })).toMatchObject({ undone: true, chapter: 1 });
     // The edit is taken back, what came after it stays (#899).
     expect(get().markdown).toContain('The last words of the opening.');
     expect(get().markdown).toContain('Added by other means.');
     expect(get().markdown).toContain('# First');
 
     // An edit to a chapter that is gone is forgotten: the one before it comes back.
-    await call('sandbox_write_text', { chapter: 2, markdown: '# Short\n', wait: false });
-    await call('sandbox_remove_chapter', { chapter: 2, wait: false });
-    expect(await call('sandbox_undo_text', { wait: false })).toMatchObject({ undone: true, chapter: 1, canUndo: false });
+    await call('sandbox_edit_text', { action: 'write', chapter: 2, markdown: '# Short\n', wait: false });
+    await call('sandbox_delete', { kind: 'chapter', chapter: 2, wait: false });
+    expect(await call('sandbox_undo', { textOnly: true, wait: false })).toMatchObject({ undone: true, chapter: 1, canUndo: false });
     expect(get().markdown.startsWith('# Opening')).toBe(true);
-    expect((await call('sandbox_undo_text')).error).toMatch(/no edit to take back/);
+    expect((await call('sandbox_undo', { textOnly: true })).error).toMatch(/no edit to take back/);
   });
 
   it('refuses a design change, which sandbox_undo takes back', async () => {
     const { call, get } = harness();
     await call('sandbox_edit_text', { edits: [{ find: '# Opening', replace: '# First' }], wait: false });
     expect((await call('sandbox_set_config', { changes: [{ path: 'bodyText.fontSize', value: { value: 11, unit: 'pt' } }], wait: false })).ok).toBe(true);
-    expect((await call('sandbox_undo_text')).error).toMatch(/was to the design \(bodyText\.fontSize\).*sandbox_undo/);
+    expect((await call('sandbox_undo', { textOnly: true })).error).toMatch(/was to the design \(bodyText\.fontSize\).*sandbox_undo/);
     expect(await call('sandbox_undo', { wait: false })).toMatchObject({ undone: { kind: 'design', settings: ['bodyText.fontSize'] }, canUndo: true, canRedo: true });
     expect(get().config.bodyText?.fontSize).toBeUndefined();
     expect(await call('sandbox_undo', { wait: false })).toMatchObject({ undone: { kind: 'text', chapter: 1, title: 'Opening' }, canUndo: false });
@@ -428,35 +558,35 @@ describe('the text', () => {
   it('places the caret or a selection, and opens the Manuscript panel on it', async () => {
     const { call, get } = harness();
     const second = get().chapters[1]!.markdown;
-    const byText = await call('sandbox_select_text', { chapter: 2, text: '# Second' });
+    const byText = await call('sandbox_edit_text', { action: 'select', chapter: 2, text: '# Second' });
     expect(byText).toMatchObject({ ok: true, chapter: 2, title: 'Second', placed: false, selection: { chapter: 2, from: 0, to: 8, fromLine: 1, toLine: 1, toColumn: 9, text: '# Second' } });
     expect(get().activePanel).toBe('markdown');
     // The request switches the chapter, as a click on a finding does.
     expect(get().activeChapterId).toBe('b');
     expect(get().pendingEditorFocus).toEqual({ chapterId: 'b', anchor: 0, head: 8, selectWord: false });
 
-    const line = await call('sandbox_select_text', { chapter: 2, line: 3 });
+    const line = await call('sandbox_edit_text', { action: 'select', chapter: 2, line: 3 });
     expect(line.caret).toEqual({ chapter: 2, offset: 10, line: 3, column: 1 });
-    const lines = await call('sandbox_select_text', { chapter: 2, line: 1, toLine: 3 });
+    const lines = await call('sandbox_edit_text', { action: 'select', chapter: 2, line: 1, toLine: 3 });
     expect(lines.selection).toMatchObject({ from: 0, to: second.length - 1, fromLine: 1, toLine: 3 });
-    const range = await call('sandbox_select_text', { chapter: 2, offset: 2, toOffset: 8 });
+    const range = await call('sandbox_edit_text', { action: 'select', chapter: 2, offset: 2, toOffset: 8 });
     expect(range.selection.text).toBe('Second');
     expect(get().pendingEditorFocus).toEqual({ chapterId: 'b', anchor: 2, head: 8, selectWord: false });
 
-    const nth = await call('sandbox_select_text', { chapter: 2, text: 'typography', occurrence: 2 });
+    const nth = await call('sandbox_edit_text', { action: 'select', chapter: 2, text: 'typography', occurrence: 2 });
     expect(nth.selection.from).toBe(second.indexOf('typography', second.indexOf('typography') + 1));
-    expect((await call('sandbox_select_text', { chapter: 2, text: 'typography' })).error).toMatch(/occurs 4 times in chapter 2 \(Second\) \(lines 3, 3, 3, 3\)/);
-    expect((await call('sandbox_select_text', { chapter: 2, text: 'typography', occurrence: 9 })).error).toMatch(/occurrence 9 is not one of them/);
-    expect((await call('sandbox_select_text', { chapter: 2, text: 'nowhere' })).error).toMatch(/not in chapter 2/);
-    expect((await call('sandbox_select_text', { chapter: 2, line: 99 })).error).toBe('Chapter 2 has 4 line(s).');
-    expect((await call('sandbox_select_text', { chapter: 2, offset: 99999 })).error).toMatch(/characters long/);
-    expect((await call('sandbox_select_text', { chapter: 2, line: 1, offset: 3 })).error).toMatch(/one of "text"/);
-    expect((await call('sandbox_select_text', { chapter: 2, line: 1, toOffset: 3 })).error).toBe('"toOffset" goes with "offset", not with "line".');
+    expect((await call('sandbox_edit_text', { action: 'select', chapter: 2, text: 'typography' })).error).toMatch(/occurs 4 times in chapter 2 \(Second\) \(lines 3, 3, 3, 3\)/);
+    expect((await call('sandbox_edit_text', { action: 'select', chapter: 2, text: 'typography', occurrence: 9 })).error).toMatch(/occurrence 9 is not one of them/);
+    expect((await call('sandbox_edit_text', { action: 'select', chapter: 2, text: 'nowhere' })).error).toMatch(/not in chapter 2/);
+    expect((await call('sandbox_edit_text', { action: 'select', chapter: 2, line: 99 })).error).toBe('Chapter 2 has 4 line(s).');
+    expect((await call('sandbox_edit_text', { action: 'select', chapter: 2, offset: 99999 })).error).toMatch(/characters long/);
+    expect((await call('sandbox_edit_text', { action: 'select', chapter: 2, line: 1, offset: 3 })).error).toMatch(/one of "text"/);
+    expect((await call('sandbox_edit_text', { action: 'select', chapter: 2, line: 1, toOffset: 3 })).error).toBe('"toOffset" goes with "offset", not with "line".');
   });
 
   it('leaves the side panel alone when told to', async () => {
     const { call, get } = harness({ activePanel: 'config' });
-    const done = await call('sandbox_select_text', { line: 1, openPanel: false });
+    const done = await call('sandbox_edit_text', { action: 'select', line: 1, openPanel: false });
     expect(done).toMatchObject({ placed: false, caret: { chapter: 1, offset: 0, line: 1, column: 1 } });
     expect(done.note).toMatch(/Manuscript panel is not open/);
     expect(get().activePanel).toBe('config');
@@ -472,7 +602,7 @@ describe('the text', () => {
       h.host.store.dispatch({ type: 'SET_SELECTION', payload: { from: focus.anchor, to: focus.head, head: focus.head } });
       h.host.store.dispatch({ type: 'SET_PENDING_EDITOR_FOCUS', payload: null });
     });
-    const done = await h.call('sandbox_select_text', { text: '# Opening' });
+    const done = await h.call('sandbox_edit_text', { action: 'select', text: '# Opening' });
     unsubscribe();
     expect(done).toMatchObject({ placed: true, selection: { chapter: 1, from: 0, to: 9, text: '# Opening' } });
     expect(done).not.toHaveProperty('note');

@@ -30,6 +30,7 @@ export const IDML_EXPORT_PARAMS = {
   idmlImages: { type: 'string', enum: ['embed', 'link'], description: 'idml: pictures inside the document (default), or linked from a Links folder beside it; linked, the file is a .zip that holds the .idml and the folder.' },
   idmlConditions: { type: 'string', enum: ['all', 'active'], description: 'idml, for a book that declares condition axes: all (default) writes every version\'s text as InDesign conditional text, a condition per axis value in the axis colour and a condition set per variant; active writes the version on screen only, as the PDF prints it.' },
   idmlFonts: { type: 'boolean', description: 'idml: also hand over the font files of the faces the book is set in, in a Document fonts folder beside the document (the file is then a .zip). A custom family marked as not redistributable is left out and named under fontsWithheld.' },
+  idmlText: { type: 'string', enum: ['thread', 'frames'], description: 'idml: thread (default) threads the running text through one story per column frame, as in a book set in InDesign; frames writes a separate frame and story for each block where the engine painted it.' },
 } as const;
 
 let builds = 0;
@@ -66,6 +67,7 @@ export async function exportIdmlFile(
     ...(args.idmlImages !== undefined ? { images: args.idmlImages as IdmlExportChoices['images'] } : {}),
     ...(args.idmlFonts !== undefined ? { fonts: args.idmlFonts === true } : {}),
     ...(args.idmlConditions !== undefined ? { conditions: args.idmlConditions as IdmlExportChoices['conditions'] } : {}),
+    ...(args.idmlText !== undefined ? { text: args.idmlText as IdmlExportChoices['text'] } : {}),
   };
   const notes: string[] = [];
   const clientId = `webmcp:idml:${++builds}`;
@@ -140,6 +142,12 @@ export function idmlTools(host: SandboxToolHost): WebMcpTool[] {
         },
         name: { type: 'string', description: "The new book's name. The document's title, else its file name, when left out." },
         language: { type: 'string', description: 'The language of the book (en, es, ja…). The one most of the text is set in when left out.' },
+        hidden: { type: 'boolean', description: 'Include hidden layers and hidden objects (default false: skipped and counted in the report).' },
+        pasteboard: { type: 'boolean', description: 'Include items lying on the pasteboard (default false: skipped and counted in the report).' },
+        nonPrinting: { type: 'boolean', description: 'Include non-printing items (default false: skipped and counted in the report).' },
+        conditions: { type: 'string', enum: ['when', 'visible', 'all'], description: 'How InDesign conditional text is imported: when (default, as book conditions/variants), visible (only text under visible conditions) or all (every conditional text as ordinary text).' },
+        changes: { type: 'string', enum: ['accept', 'reject'], description: 'How tracked changes are handled: accept (default: keep insertions, drop deletions) or reject (keep deletions, drop insertions).' },
+        masters: { type: 'boolean', description: 'Include master items (running heads, folios, master artwork; default true). Set false to leave master items out.' },
         wait: WAIT_PARAM,
       },
       required: ['file'],
@@ -176,6 +184,12 @@ export function idmlTools(host: SandboxToolHost): WebMcpTool[] {
         links,
         ...(typeof args.name === 'string' ? { name: args.name } : {}),
         ...(typeof args.language === 'string' ? { locale: args.language } : {}),
+        ...(typeof args.hidden === 'boolean' ? { hidden: args.hidden } : {}),
+        ...(typeof args.pasteboard === 'boolean' ? { pasteboard: args.pasteboard } : {}),
+        ...(typeof args.nonPrinting === 'boolean' ? { nonPrinting: args.nonPrinting } : {}),
+        ...(args.conditions !== undefined ? { conditions: args.conditions as 'when' | 'visible' | 'all' } : {}),
+        ...(args.changes !== undefined ? { changes: args.changes as 'accept' | 'reject' } : {}),
+        ...(typeof args.masters === 'boolean' ? { masters: args.masters } : {}),
       });
       const about = {
         file: picked.name,

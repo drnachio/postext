@@ -5,8 +5,9 @@
 // `sandbox_export` tool share it. Both files carry the export map, so the
 // edited document comes back through `applyDocxEdits` (./wordEdits).
 
-import { baseFontFamily, setCitationEngineLoader, type PostextConfig, type Resource } from 'postext';
+import { baseFontFamily, setCitationEngineLoader, type PostextConfig, type Resource, type VDTDocument } from 'postext';
 import {
+  facsimileDocx,
   planWordFonts,
   semanticDocx,
   type FontWarning,
@@ -25,7 +26,7 @@ setCitationEngineLoader(() => import('postext-citeproc/register'));
 
 export const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
-export type WordVariant = 'semantic' | 'formatted';
+export type WordVariant = 'semantic' | 'formatted' | 'facsimile';
 export type WordScope = 'chapter' | 'book';
 
 /** Where an export stands: faces fetched, then the document written. */
@@ -154,8 +155,14 @@ export interface WordExportInput {
   config: PostextConfig;
   title?: string;
   /** The PDF tab's provider (`createPdfFontProvider()`): TrueType bytes.
-   *  With it the Formatted document embeds the book's faces. */
+   *  With it the Formatted and Facsimile documents embed the book's faces
+   *  unless `embedFonts` is false. */
   fontProvider?: PdfFontProvider;
+  /** Whether to embed the book's font files (default true for formatted
+   *  and facsimile; semantic never embeds fonts). */
+  embedFonts?: boolean;
+  /** The laid-out documents (required for `variant: 'facsimile'`). */
+  docs?: readonly VDTDocument[];
   onProgress?: (p: WordExportProgress) => void;
   onNote?: (note: WordExportNote) => void;
 }
@@ -176,9 +183,10 @@ export async function buildWordExport(input: WordExportInput): Promise<Uint8Arra
   const content = (w: { code: string; message: string; chapter?: string }) => note({ kind: 'content', code: w.code, message: w.message, ...(w.chapter ? { chapter: w.chapter } : {}) });
   const chapters = wordChapters(input.chapters, input.scope, input.activeChapterId);
   // Semantic: content only, in neutral styles and the reader's own fonts.
-  // Formatted: the book's design, with its faces embedded.
+  // Formatted / Facsimile: the book's design, with its faces embedded unless
+  // embedFonts is false.
   let plan: WordFontPlan | undefined;
-  if (input.variant === 'formatted' && input.fontProvider) {
+  if (input.variant !== 'semantic' && input.embedFonts !== false && input.fontProvider) {
     // The loader knows each family's files once the previews asked for it.
     await ensureConfigFontsLoaded(input.config).catch(() => undefined);
     const use = fontUse(input.config, chapters, input.resources, input.title);
@@ -188,6 +196,20 @@ export async function buildWordExport(input: WordExportInput): Promise<Uint8Arra
   }
   const bytes = await wordResourceBytes(input.resources);
   input.onProgress?.({ phase: 'write', done: 0, total: 1 });
+  if (input.variant === 'facsimile') {
+    if (!input.docs) throw new Error('The facsimile Word document needs the laid-out pages.');
+    return facsimileDocx({
+      docs: [...input.docs],
+      chapters,
+      resources: input.resources,
+      resourceBytes: (id) => bytes.get(id),
+      rasterizeSvg,
+      ...(plan ? { fonts: plan } : {}),
+      ...(input.title ? { title: input.title } : {}),
+      onWarning: content,
+      onProgress: (done, total) => input.onProgress?.({ phase: 'write', done, total }),
+    });
+  }
   return semanticDocx({
     chapters,
     config: input.config,

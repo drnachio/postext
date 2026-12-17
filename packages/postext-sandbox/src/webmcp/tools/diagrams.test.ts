@@ -29,4 +29,16 @@ describe('sandbox_render_diagram', () => {
     expect(bad.warnings.length).toBeGreaterThan(0);
     expect((await call('sandbox_render_diagram', { source: 'x', width: 'wide', image: false })).error).toMatch(/width "wide"/);
   });
+
+  it('returns resolved SVG markup without rasterising when output is "svg", without stale tool names', async () => {
+    const { call, tools } = harness();
+    const desc = tools.get('sandbox_render_diagram')!.description;
+    expect(desc).not.toContain('sandbox_check_document');
+    const r = await call('sandbox_render_diagram', { source: 'flowchart TD\n  A[Start] --> B[End]', output: 'svg' });
+    expect(r.ok).toBe(true);
+    expect(r.content).toBeUndefined();
+    expect(typeof r.svg).toBe('string');
+    expect(r.svg).toContain('<svg');
+    expect(r.svg).not.toContain('currentColor');
+  });
 });

@@ -27,7 +27,7 @@ const book = () => {
 
 describe('the frame-style tools', () => {
   it('say where each style is used and what could be merged', async () => {
-    const read = await harness(book()).call('sandbox_frame_styles');
+    const read = await harness(book()).call('sandbox_list_assets', { kind: 'frame_styles' });
     expect(read.styles.find((s: { id: string }) => s.id === 'caja-a')).toMatchObject({ boxes: 2, byChapter: [{ chapter: 1, boxes: 2 }] });
     expect(read.styles.find((s: { id: string }) => s.id === 'caja-b')).toMatchObject({ boxes: 1, frames: [{ templateId: 'tema', frame: 'dinero', scope: 'base' }], composedPages: 1 });
     expect(read.suggestions).toEqual([{ keep: 'caja-a', merge: ['caja-b'], fields: ['padding.bottom', 'padding.left', 'padding.right', 'padding.top'], groups: ['padding'], moves: 0 }]);
@@ -36,7 +36,7 @@ describe('the frame-style tools', () => {
 
   it('merge every suggestion, rewriting the frames and the fences, as steps sandbox_undo takes back', async () => {
     const { call, get } = harness(book());
-    const done = await call('sandbox_merge_styles', { all: true, wait: false });
+    const done = await call('sandbox_edit_layout', { action: 'merge_styles', all: true, wait: false });
     expect(done).toMatchObject({ merged: ['caja-b'], styles: 2, fencesRewritten: 1, inChapters: [2], undoSteps: 2 });
     const s = get();
     expect(s.config.calloutStyles!.map((st) => st.id)).toEqual(['note', 'caja-a']);
@@ -51,7 +51,7 @@ describe('the frame-style tools', () => {
   });
 
   it('refuse a style the book does not have', async () => {
-    const done = await harness(book()).call('sandbox_merge_styles', { groups: [{ keep: 'caja-a', merge: ['nope'] }] });
+    const done = await harness(book()).call('sandbox_edit_layout', { action: 'merge_styles', groups: [{ keep: 'caja-a', merge: ['nope'] }] });
     expect(done.error).toMatch(/No callout style "nope"/);
   });
 });

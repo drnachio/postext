@@ -13,6 +13,8 @@ import { svgPictureSurveys } from '../../controls/media/svgPictures.js';
 import { onPreflightInputsChange, preflightInputs, type PreflightInputs } from '../../print/preflightInputs.js';
 import { detailFor, titleFor } from '../../sidebar/WarningsPanel.js';
 import { hasIndexedDB } from '../../storage/blobStore.js';
+import { jatsCheckWarnings } from '../../viewport/jats/checksWarnings.js';
+import { jatsSlot } from '../../viewport/jats/jatsStore.js';
 import { WARNING_CATEGORY_ORDER, isAcceptedWarning, isNoteWarning, warningCategory } from '../../warnings/categories.js';
 import { computeComposedWarnings, computeWarnings } from '../../warnings/compute.js';
 import { FRAME_FIX_KINDS, fixesOfPayload, isFrameFixPayload, planIsAdvice, planProposal, proposalContextOf, valueInWords, type FrameFixPayload } from '../../warnings/proposalActions.js';
@@ -120,6 +122,27 @@ export function checkTools(host: SandboxToolHost): WebMcpTool[] {
         perChapter.push({ chapter: target.index + 1, title: target.chapter.title, warnings: own });
       }
 
+      // Include JATS checks (#2006) from the JATS checks slot and/or live store warnings.
+      const finalState = store.getSnapshot();
+      const targetIndices = new Set(targets.map((t) => t.index));
+      const jatsWarnings = [
+        ...jatsCheckWarnings(jatsSlot('checks').result, finalState.chapters),
+        ...store.getWarnings(finalState).filter((w) => warningCategory(w.payload.kind) === 'jats'),
+      ];
+      for (const warning of jatsWarnings) {
+        if (warning.chapterIndex !== undefined && !whole && !targetIndices.has(warning.chapterIndex)) continue;
+        const placed = warning.sourceStart !== undefined || typeof (warning.payload as { page?: unknown }).page === 'number';
+        const chIndex = warning.chapterIndex;
+        const key = placed && chIndex !== undefined ? `${chIndex}:${warning.id}` : warning.id;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        all.push({ warning, chapter: chIndex !== undefined ? chIndex + 1 : null });
+        if (placed && chIndex !== undefined) {
+          const entry = perChapter.find((c) => c.chapter === chIndex + 1);
+          if (entry) entry.warnings++;
+        }
+      }
+
       const counts: Record<string, number> = {};
       // Contrast pairs `contrast.allow` accepts (#1124) are listed, marked
       // accepted, and left out of the counts.
@@ -155,7 +178,8 @@ export function checkTools(host: SandboxToolHost): WebMcpTool[] {
             ...(chapter !== null ? { chapter } : {}),
             ...(w.chapterLine ?? w.line ? { line: w.chapterLine ?? w.line } : {}),
             ...(w.chapterStart !== undefined ? { offset: w.chapterStart, toOffset: w.chapterEnd ?? w.chapterStart } : {}),
-            ...(typeof payload.path === 'string' ? { setting: payload.path } : {}),
+            ...(typeof payload.path === 'string' && payload.path !== '' && w.payload.kind !== 'jatsCheck' ? { setting: payload.path } : {}),
+            ...(w.payload.kind === 'jatsCheck' ? { code: w.payload.code, group: w.payload.group, ...(w.payload.path ? { path: w.payload.path } : {}) } : {}),
             ...(typeof payload.resourceId === 'string' ? { resource: payload.resourceId } : {}),
             ...(typeof payload.page === 'number' ? { page: payload.page } : {}),
             ...(w.payload.kind === 'contrast' && w.payload.check.accepted ? { accepted: w.payload.check.accepted } : {}),
