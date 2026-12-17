@@ -35,29 +35,29 @@ article:
 
 :::abstract{title="Resumen"}
 :::paragraphs{style="abstract"}
-**Introducción.** La gentamicina en dosis única diaria se administra cada 24 horas a la mayoría de los adultos, pero los pacientes con la función renal reducida la eliminan más despacio y necesitan intervalos más largos.
+**Introducción.** La gentamicina en dosis única diaria se administra cada 24 horas a la mayoría de los adultos, pero los pacientes con función renal reducida la eliminan más despacio y requieren intervalos más amplios para evitar su acumulación.
 
-**Métodos.** Simulamos las concentraciones séricas de 500 adultos virtuales con aclaramientos de creatinina de 20 a 120 mL/min, con un modelo de un compartimento cuya velocidad de eliminación crece linealmente con el aclaramiento, y calculamos el intervalo que deja caer un pico de 20 mg/L por debajo de 1 mg/L antes de la dosis siguiente.
+**Métodos.** Simulamos las concentraciones séricas de 500 adultos virtuales con aclaramientos de creatinina de 20 a 120 mL/min mediante un modelo monocompartimental cuya constante de eliminación aumenta linealmente con el aclaramiento, y calculamos el intervalo que permite descender un pico de 20 mg/L por debajo de 1 mg/L antes de la dosis siguiente.
 
-**Resultados.** El intervalo fue de 24 horas o menos hasta un aclaramiento de 49 mL/min, de 36 horas entre 31 y 48 mL/min y de 48 horas entre 23 y 30 mL/min. Por debajo de 23 mL/min, ningún intervalo fijo mantuvo el valle por debajo de 1 mg/L.
+**Resultados.** El intervalo calculado fue de 24 horas o menos hasta un aclaramiento de 49 mL/min, se redondeó a 36 horas entre 31 y 48 mL/min y a 48 horas entre 23 y 30 mL/min. Por debajo de 23 mL/min ninguna pauta fija mantuvo el valle bajo 1 mg/L.
 
-**Conclusiones.** Una tabla de tres intervalos según el aclaramiento reproduce el modelo con la precisión suficiente para un protocolo de planta, con niveles séricos para los pacientes por debajo de 23 mL/min.
+**Conclusiones.** Una tabla hospitalaria de tres intervalos reproduce bien el modelo farmacocinético por encima de 23 mL/min; por debajo de ese umbral sigue siendo imprescindible medir niveles séricos.
 :::
 :::
 
 ## Introducción {#sec-intro sec-type=intro}
 
-Los aminoglucósidos matan las bacterias en proporción a su concentración máxima, y el cociente entre el pico y la concentración mínima inhibitoria predice la respuesta clínica [@moore1987]. Su toxicidad para el riñón y el oído depende, en cambio, del tiempo que la concentración se mantiene alta entre dosis. Dar toda la dosis diaria de una vez, y esperar a que el nivel baje antes de la siguiente, sirve a los dos fines; un programa que lo hizo en 2184 adultos comunicó una tasa baja de nefrotoxicidad [@nicolau1995].
+Los aminoglucósidos ejercen una actividad bactericida dependiente de la concentración, y el cociente entre el pico sérico y la concentración mínima inhibitoria predice la respuesta clínica[@moore1987]. Su nefrotoxicidad y ototoxicidad dependen, en cambio, del tiempo durante el cual el valle permanece elevado entre dosis. Concentrar la dosis diaria en una sola infusión y aguardar a que descienda el nivel sérico atiende ambos objetivos; un programa de intervalo ampliado en 2184 adultos registró una baja incidencia de nefrotoxicidad[@nicolau1995].
 
-La espera depende de lo deprisa que se elimina el fármaco, y la gentamicina se elimina casi por completo por el riñón. Un paciente con la mitad de la función renal normal conserva el fármaco el doble de tiempo. Por eso los protocolos de planta estiman la función renal a pie de cama y alargan el intervalo cuando es baja. Nos preguntamos cómo se traduce un único modelo de eliminación en los intervalos que puede imprimir un protocolo así.
+Como la gentamicina se elimina casi por completo mediante filtración glomerular, la espera varía de forma inversa con la función renal: un paciente con la mitad del aclaramiento normal retiene el fármaco el doble de tiempo. Por ello los protocolos hospitalarios estiman la función renal a pie de cama y espacian la pauta según franjas discretas. Analizamos cómo un único modelo lineal de eliminación se traduce en los intervalos de un protocolo de planta y dónde dejan de servir las pautas fijas.
 
 ## Métodos {#sec-methods sec-type=methods}
 
-Esta es una simulación escrita para el Recetario de Postext. Sus parámetros son ilustrativos, sus pacientes son virtuales y sus resultados no son una pauta de dosificación.
+Esta simulación se ha diseñado para el Recetario de Postext con parámetros farmacocinéticos ilustrativos y pacientes virtuales; sus resultados no constituyen una pauta clínica de dosificación.
 
 ### Función renal
 
-El aclaramiento de creatinina $\mathrm{ClCr}$, en mL/min, se estimó a partir de la edad, el peso $W$ en kg y la creatinina sérica $S_{\mathrm{Cr}}$ en mg/dL con la fórmula de Cockcroft y Gault [@cockcroft1976], multiplicada por 0,85 en las mujeres:
+El aclaramiento de creatinina $\mathrm{ClCr}$, en mL/min, se estimó a partir de la edad, el peso corporal $W$ en kg y la creatinina sérica $S_{\mathrm{Cr}}$ en mg/dL mediante la ecuación de Cockcroft-Gault[@cockcroft1976], multiplicada por 0,85 en mujeres:
 
 $$
 \mathrm{ClCr} = \frac{(140 - \mathrm{edad}) \, W}{72 \, S_{\mathrm{Cr}}} \label{eq:cg}
@@ -65,19 +65,19 @@ $$
 
 ### Modelo farmacocinético
 
-Se supuso que la constante de eliminación $k_e$, en h^−1^, crece linealmente con el aclaramiento:
+La constante de eliminación de primer orden $k_e$, en h^−1^, se modeló como función lineal del aclaramiento de creatinina:
 
 $$
 k_e = 0{,}0024 \, \mathrm{ClCr} + 0{,}01 \label{eq:ke}
 $$
 
-Tras una infusión de 30 minutos que alcanza el pico $C_{\max}$, la concentración sérica cae como en un solo compartimento [@sawchuk1976]:
+Tras una infusión intravenosa de 30 minutos que alcanza un pico $C_{\max}$, la concentración sérica desciende de forma monoexponencial como en un solo compartimento[@sawchuk1976]:
 
 $$
 C(t) = C_{\max} \, e^{-k_e t} \label{eq:decay}
 $$
 
-Al despejar en \eqref{eq:decay} el tiempo en que $C$ llega a un valle $C_{\min}$, y sumar el tiempo de infusión $t_{\mathrm{inf}}$, se obtiene el intervalo de dosis:
+Al despejar en \eqref{eq:decay} el tiempo necesario para alcanzar el valle objetivo $C_{\min}$ y sumar la duración de la infusión $t_{\mathrm{inf}} = 0{,}5\text{ h}$, se obtiene el intervalo mínimo de dosis:
 
 $$
 \tau = \frac{\ln(C_{\max} / C_{\min})}{k_e} + t_{\mathrm{inf}} \label{eq:tau}
@@ -85,33 +85,39 @@ $$
 
 ### Simulación
 
-Generamos 500 adultos virtuales de 18 a 90 años, con pesos y creatininas que daban aclaramientos de 20 a 120 mL/min según \eqref{eq:cg}. Para cada uno calculamos $k_e$ con \eqref{eq:ke} y $\tau$ con \eqref{eq:tau}, con $C_{\max} = 20$ mg/L y $C_{\min} = 1$ mg/L, y redondeamos $\tau$ hacia arriba a 24, 36 o 48 horas.
+Generamos 500 adultos virtuales de 18 a 90 años, repartidos por igual según sexo, con pesos y creatininas que abarcaron aclaramientos de 20 a 120 mL/min por \eqref{eq:cg}. Para cada sujeto calculamos $k_e$ con \eqref{eq:ke}, la semivida $t_{1/2} = \ln 2 / k_e$ y $\tau$ con \eqref{eq:tau}, tomando $C_{\max} = 20$ mg/L y $C_{\min} = 1$ mg/L, y redondeando $\tau$ hacia arriba a 24, 36 o 48 horas.
 
 ## Resultados {#sec-results sec-type=results}
 
-El intervalo calculado bajó de 52 horas con un aclaramiento de 20 mL/min a 11 horas con 120 mL/min (:ref{id="tbl-intervals"}). A todos los pacientes con un aclaramiento de 49 mL/min o más les bastaban 24 horas. Entre 31 y 48 mL/min el intervalo se redondeó a 36 horas, y entre 23 y 30 mL/min a 48 horas. Por debajo de 23 mL/min el intervalo calculado superó las 48 horas, y ninguna pauta fija mantuvo el valle por debajo de 1 mg/L.
+La semivida creció más de cinco veces en el rango simulado, de 2,3 horas con 120 mL/min a 12,0 horas con 20 mL/min, llevando el intervalo mínimo de 10,6 a 52,2 horas (:ref{id="tbl-intervals"}). Todos los pacientes con un aclaramiento de 49 mL/min o mayor bajaron de 1 mg/L antes de las 24 horas. Entre 31 y 48 mL/min el intervalo se redondeó a 36 horas y entre 23 y 30 mL/min a 48 horas. Por debajo de 23 mL/min, $\tau$ superó las 48 horas y ninguna pauta fija mantuvo el valle bajo 1 mg/L.
 
 ::resource{id="tbl-intervals"}
 
+Las curvas de concentración frente al tiempo (:ref{id="fig-decay"}) muestran por qué las franjas se estrechan con rapidez cuando cae el aclaramiento. Con 100 y 60 mL/min el descenso cruza el umbral de 1 mg/L mucho antes de las 24 horas. Con 40 y 30 mL/min las trayectorias se aplanan dentro de las ventanas de 24–36 y 36–48 horas, mientras que con 20 mL/min el nivel sérico permanece en 1,24 mg/L incluso a las 48 horas.
+
+::resource{id="fig-decay"}
+
 ## Discusión {#sec-discussion sec-type=discussion}
 
-Una sola relación lineal entre la eliminación y el aclaramiento de creatinina da los tres intervalos que muchos protocolos de planta ya imprimen, y muestra dónde dejan de servir. Las franjas son anchas porque el intervalo crece despacio con aclaramientos altos y deprisa con los bajos, como predice \eqref{eq:tau}: reducir $k_e$ a la mitad duplica el tiempo hasta el valle.
+Una sola relación lineal entre aclaramiento renal y eliminación reproduce las tres franjas de dosificación —cada 24, 36 o 48 horas— habituales en protocolos hospitalarios, y delimita el umbral por debajo del cual las pautas fijas dejan de evitar la acumulación en el valle. Las franjas son amplias con función renal conservada y se comprimen por debajo de 40 mL/min porque \eqref{eq:tau} es inversamente proporcional a $k_e$: reducir la eliminación a la mitad duplica el tiempo de lavado, de modo que pequeños errores al estimar el aclaramiento producen grandes variaciones del intervalo.
 
-El modelo no tiene en cuenta la variación del volumen de distribución ni el error de la estimación de Cockcroft-Gault, que son grandes precisamente en los pacientes con el aclaramiento más bajo. Son los pacientes para los que la tabla no ofrece intervalo, y en ellos la regla sigue siendo medir los niveles séricos.
+De la estructura del modelo se derivan dos limitaciones clínicas. Primero, la cinética monocompartimental omite la variación interindividual del volumen de distribución, que aumenta en sepsis, edemas o quemaduras y modifica el pico inicial. Segundo, la ecuación de Cockcroft-Gault pierde precisión en fracaso renal inestable, pesos extremos y adultos mayores con poca masa muscular, precisamente los pacientes cercanos al corte de 23 mL/min. En ellos las tablas fijas deben ceder paso a la monitorización de niveles séricos y la redosificación individualizada.
 
 :::paragraphs{style="back"}
 :::acknowledgments
-Agradecemos a los residentes de farmacia del Riverside University Hospital que cotejaran las tablas del protocolo con el modelo.
+Agradecemos a los residentes de farmacia clínica del Riverside University Hospital que cotejaran las franjas del protocolo hospitalario con los resultados de la simulación.
 :::
 
 :::data-availability
-El código de la simulación y los 500 pacientes virtuales están disponibles a petición de la autora de correspondencia.
+El código de la simulación y los 500 registros virtuales están disponibles a petición razonada a la autora de correspondencia.
 :::
 
 :::conflict
-Los autores declaran que no tienen conflictos de intereses.
+Los autores declaran no tener conflictos de intereses.
 :::
 :::
+
+## Referencias
 
 :::bibliography
 

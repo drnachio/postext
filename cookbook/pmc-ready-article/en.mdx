@@ -9,7 +9,7 @@ aliases: ["PubMed Central", "PMC", "JATS XML", "PMC package", "journal deposit",
 
 ## What you'll build
 
-Two A4 pages of a pharmacology article in two columns, on the dosing interval of once-daily gentamicin by creatinine clearance: a simulation with four numbered equations, a table and four references from BibTeX printed in AMA style. Above the pages, the PubMed Central desk: the checks of the JATS XML under PMC's rules, the same checks on a copy without its licence, a button that builds the PMC package with the PDF, the files in the zip and the XML itself. The study is invented for this recipe and its numbers are not dosing guidance. The writer, the profiles and the packages are described in [Journal articles and JATS](/en/docs/journal-articles).
+Two A4 pages of a pharmacology article in two columns, on the dosing interval of once-daily gentamicin by creatinine clearance: a simulation with four numbered equations, a table, a pharmacokinetic decay figure and four references from BibTeX printed in AMA style. Above the pages, the PubMed Central desk: the checks of the JATS XML under PMC's rules, the same checks on a copy without its licence, a button that builds the PMC package with the PDF and PNG figure, the files in the zip and the XML itself. The study is invented for this recipe and its numbers are not dosing guidance. The writer, the profiles and the packages are described in [Journal articles and JATS](/en/docs/journal-articles).
 
 ## Method
 
@@ -101,6 +101,6 @@ const deposit = crossrefDeposit(result.article, {
 
 ## Pitfalls
 
-- PMC takes figures as TIFF, JPEG, PNG or EPS. An SVG figure needs `figureFormat: 'png'` and a `rasterize` function, or `jatsChecks` reports it.
+- PMC takes figures as TIFF, JPEG, PNG or EPS. This recipe draws Figure 1 as vector SVG for print and rasterises it with `figureFormat: 'png'` and `rasterize`; without them `jatsChecks` flags the SVG.
 - Without a citation engine registered the references have no printed form, and `jatsDocument` warns `citationsUnformatted`. `references: 'element'` writes only the structured form.
 - The profile checks what a typesetter can get wrong. It does not replace the DTD or PMC's own checker before you deposit.

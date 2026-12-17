@@ -9,7 +9,7 @@ aliases: ["PubMed Central", "PMC", "JATS XML", "PMC文件包", "期刊投递", "
 
 ## 成品一览
 
-一篇双栏药理学论文的两页A4，内容是按肌酐清除率确定庆大霉素每日一次给药的间隔：一项模拟，有四个编号公式、一张表和四条BibTeX文献，按AMA格式印出。页面上方是PubMed Central工作台：按PMC规则检查JATS XML的结果，去掉许可后的副本的同样检查，一个连同PDF构建PMC文件包的按钮，zip中的文件，以及XML本身。研究为本食谱虚构，数字不是用药建议。写出器、配置和文件包见[期刊论文与JATS](/zh/docs/journal-articles)。
+一篇双栏药理学论文的两页A4，内容是按肌酐清除率确定庆大霉素每日一次给药的间隔：一项模拟，有四个编号公式、一张表、一张浓度下降曲线图和四条BibTeX文献，按AMA格式印出。页面上方是PubMed Central工作台：按PMC规则检查JATS XML的结果，去掉许可后的副本的同样检查，一个连同PDF和PNG图片构建PMC文件包的按钮，zip中的文件，以及XML本身。研究为本食谱虚构，数字不是用药建议。写出器、配置和文件包见[期刊论文与JATS](/zh/docs/journal-articles)。
 
 ## 做法
 
@@ -101,6 +101,6 @@ const deposit = crossrefDeposit(result.article, {
 
 ## 常见问题
 
-- PMC接受TIFF、JPEG、PNG或EPS格式的图片。SVG图片需要`figureFormat: 'png'`和`rasterize`函数，否则`jatsChecks`会报告。
+- PMC接受TIFF、JPEG、PNG或EPS格式的图片。本食谱印刷用SVG绘制图1，并通过`figureFormat: 'png'`和`rasterize`转为PNG；否则`jatsChecks`会报告SVG。
 - 没有注册引文引擎时，文献没有印刷形式，`jatsDocument`会发出`citationsUnformatted`警告。`references: 'element'`只写结构化形式。
 - 配置检查的是排版人员可能出错的地方，投递前仍要用DTD和PMC自己的检查工具。
