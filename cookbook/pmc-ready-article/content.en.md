@@ -35,29 +35,29 @@ article:
 
 :::abstract{title="Abstract"}
 :::paragraphs{style="abstract"}
-**Background.** Once-daily gentamicin is given every 24 hours to most adults, but patients with reduced renal function clear it more slowly and need longer intervals.
+**Background.** Once-daily gentamicin is administered every 24 hours to most adults, yet patients with reduced renal function clear the drug more slowly and require extended intervals to avoid accumulation.
 
-**Methods.** We simulated the serum concentrations of 500 virtual adults with creatinine clearances from 20 to 120 mL/min, using a one-compartment model whose elimination rate rises linearly with clearance, and computed the interval that lets a peak of 20 mg/L fall below 1 mg/L before the next dose.
+**Methods.** We simulated serum concentrations in 500 virtual adults with creatinine clearances from 20 to 120 mL/min using a one-compartment model whose elimination rate increases linearly with clearance, and calculated the interval allowing a peak of 20 mg/L to decline below 1 mg/L before the next dose.
 
-**Results.** The interval was 24 hours or less down to a clearance of 49 mL/min, 36 hours from 31 to 48 mL/min and 48 hours from 23 to 30 mL/min. Below 23 mL/min no fixed interval kept the trough under 1 mg/L.
+**Results.** Calculated intervals remained at 24 hours or less down to a clearance of 49 mL/min, rounded to 36 hours between 31 and 48 mL/min, and to 48 hours between 23 and 30 mL/min. Below 23 mL/min no fixed schedule maintained troughs below 1 mg/L.
 
-**Conclusions.** A table of three intervals by clearance reproduces the model closely enough for a ward protocol, with serum levels for the patients below 23 mL/min.
+**Conclusions.** A three-tier ward table reproduces the pharmacokinetic model closely above 23 mL/min, while serum concentration monitoring remains necessary below that threshold.
 :::
 :::
 
 ## Introduction {#sec-intro sec-type=intro}
 
-Aminoglycosides kill bacteria in proportion to their peak concentration, and the ratio of the peak to the minimal inhibitory concentration predicts the clinical response [@moore1987]. Their toxicity to the kidney and the ear depends instead on how long the concentration stays high between doses. Giving the whole daily dose at once, and waiting until the level has fallen before the next, serves both ends; a program that did so in 2,184 adults reported a low rate of nephrotoxicity [@nicolau1995].
+Aminoglycosides kill bacteria in proportion to peak serum concentration, and the ratio of peak to minimal inhibitory concentration predicts clinical response.[@moore1987] By contrast, nephrotoxicity and ototoxicity correlate with prolonged exposure to elevated trough levels between doses. Consolidating the daily dose into a single infusion, then waiting until serum concentrations clear before redosing, satisfies both targets; an extended-interval programme in 2,184 adults achieved a low rate of nephrotoxicity.[@nicolau1995]
 
-The wait depends on how fast the drug is cleared, and gentamicin is cleared almost entirely by the kidney. A patient with half the normal renal function keeps the drug for twice as long. Ward protocols therefore estimate renal function at the bedside and lengthen the interval when it is low. We asked how a single model of elimination translates into the intervals such a protocol can print.
+Because gentamicin is eliminated almost exclusively by glomerular filtration, the required wait scales inversely with renal function: a patient with half of normal clearance retains the drug roughly twice as long. Bedside protocols therefore estimate renal function before the first dose and extend the dosing interval across discrete clearance bands. We examined how a single linear elimination model maps onto the intervals printed in a practical ward protocol, and identified the threshold at which fixed intervals break down.
 
 ## Methods {#sec-methods sec-type=methods}
 
-This is a simulation written for the Postext Cookbook. Its parameters are illustrative, its patients are virtual, and its results are not dosing guidance.
+This simulation was constructed for the Postext Cookbook using illustrative pharmacokinetic parameters and virtual patients; its output is not clinical dosing guidance.
 
 ### Renal function
 
-Creatinine clearance $\mathrm{CrCl}$, in mL/min, was estimated from age, weight $W$ in kg and serum creatinine $S_{\mathrm{Cr}}$ in mg/dL by the formula of Cockcroft and Gault [@cockcroft1976], multiplied by 0.85 for women:
+Creatinine clearance $\mathrm{CrCl}$, in mL/min, was estimated from age, body weight $W$ in kg and serum creatinine $S_{\mathrm{Cr}}$ in mg/dL using the Cockcroft–Gault equation,[@cockcroft1976] multiplied by 0.85 for women:
 
 $$
 \mathrm{CrCl} = \frac{(140 - \mathrm{age}) \, W}{72 \, S_{\mathrm{Cr}}} \label{eq:cg}
@@ -65,19 +65,19 @@ $$
 
 ### Pharmacokinetic model
 
-The elimination rate constant $k_e$, in h^−1^, was taken to rise linearly with clearance:
+The first-order elimination rate constant $k_e$, in h^−1^, was modelled as a linear function of creatinine clearance:
 
 $$
 k_e = 0.0024 \, \mathrm{CrCl} + 0.01 \label{eq:ke}
 $$
 
-After a 30-minute infusion that reaches the peak $C_{\max}$, the serum concentration falls as in a single compartment [@sawchuk1976]:
+Following a 30-minute intravenous infusion reaching a target peak $C_{\max}$, serum concentrations decline monoexponentially as in a single compartment[@sawchuk1976]:
 
 $$
 C(t) = C_{\max} \, e^{-k_e t} \label{eq:decay}
 $$
 
-Solving \eqref{eq:decay} for the time at which $C$ reaches a trough $C_{\min}$, and adding the infusion time $t_{\mathrm{inf}}$, gives the dosing interval:
+Solving \eqref{eq:decay} for the time required to reach a target trough $C_{\min}$, and adding the infusion duration $t_{\mathrm{inf}} = 0.5\text{ h}$, yields the minimum dosing interval:
 
 $$
 \tau = \frac{\ln(C_{\max} / C_{\min})}{k_e} + t_{\mathrm{inf}} \label{eq:tau}
@@ -85,33 +85,39 @@ $$
 
 ### Simulation
 
-We drew 500 virtual adults aged 18 to 90 years with weights and creatinine values that gave clearances from 20 to 120 mL/min by \eqref{eq:cg}. For each we computed $k_e$ by \eqref{eq:ke} and $\tau$ by \eqref{eq:tau} with $C_{\max} = 20$ mg/L and $C_{\min} = 1$ mg/L, and rounded $\tau$ up to 24, 36 or 48 hours.
+We generated 500 virtual adults aged 18 to 90 years, balanced by sex, with body weights and serum creatinine levels spanning clearances from 20 to 120 mL/min by \eqref{eq:cg}. For each subject we calculated $k_e$ from \eqref{eq:ke}, half-life $t_{1/2} = \ln 2 / k_e$, and $\tau$ from \eqref{eq:tau} with $C_{\max} = 20$ mg/L and $C_{\min} = 1$ mg/L, rounding $\tau$ upward to 24, 36 or 48 hours.
 
 ## Results {#sec-results sec-type=results}
 
-The computed interval fell from 52 hours at a clearance of 20 mL/min to 11 hours at 120 mL/min (:ref{id="tbl-intervals"}). All patients with a clearance of 49 mL/min or more were served by 24 hours. Between 31 and 48 mL/min the interval rounded to 36 hours, and between 23 and 30 mL/min to 48 hours. Below 23 mL/min the computed interval exceeded 48 hours, and no fixed schedule kept the trough under 1 mg/L.
+Across the simulated range, the elimination half-life rose more than fivefold from 2.3 hours at 120 mL/min to 12.0 hours at 20 mL/min, pushing the minimum interval from 10.6 to 52.2 hours (:ref{id="tbl-intervals"}). Every subject with clearance of 49 mL/min or higher cleared gentamicin below 1 mg/L within 24 hours. Between 31 and 48 mL/min the interval rounded to 36 hours, and between 23 and 30 mL/min to 48 hours. Below 23 mL/min, $\tau$ exceeded 48 hours and no fixed schedule kept troughs under 1 mg/L.
 
 ::resource{id="tbl-intervals"}
 
+Serum concentration trajectories (:ref{id="fig-decay"}) show why the protocol bands narrow sharply at lower clearances. At 100 and 60 mL/min the decay curves cross the 1 mg/L trough limit well before 24 hours, leaving ample washout time. At 40 and 30 mL/min the curves flatten into the 24–36 and 36–48 hour windows, whereas at 20 mL/min serum concentration remains at 1.24 mg/L even 48 hours after infusion.
+
+::resource{id="fig-decay"}
+
 ## Discussion {#sec-discussion sec-type=discussion}
 
-A single linear relation between elimination and creatinine clearance yields the three intervals that many ward protocols already print, and shows where they stop working. The bands are wide because the interval grows slowly at high clearance and quickly at low clearance, as \eqref{eq:tau} predicts: halving $k_e$ doubles the time to the trough.
+A single linear relation between renal clearance and elimination reproduces the three dosing bands—every 24, 36 or 48 hours—used in many hospital protocols, while delineating the renal threshold below which fixed intervals cease to protect against trough accumulation. The bands are broad at normal clearance and compress steeply below 40 mL/min because \eqref{eq:tau} varies inversely with $k_e$: halving elimination doubles the washout time, so small errors in estimated clearance produce large swings in the required interval.
 
-The model ignores the variation in volume of distribution and the error of the Cockcroft–Gault estimate, both of which are large in the patients with the lowest clearance. Those are the patients for whom the table offers no interval, and for whom measured serum levels remain the rule.
+Two clinical limitations follow directly from the model structure. First, single-compartment kinetics omit inter-individual variation in volume of distribution, which expands in sepsis, oedema and burns and alters the initial peak. Second, the Cockcroft–Gault equation loses accuracy in unstable kidney injury, extremes of body mass and older adults with low muscle mass—precisely the patients clustered near the 23 mL/min cutoff. For these patients, fixed protocol tables should give way to measured serum concentrations and individualised redosing.
 
 :::paragraphs{style="back"}
 :::acknowledgments
-We thank the pharmacy residents of Riverside University Hospital for checking the protocol tables against the model.
+We thank the clinical pharmacy residents of Riverside University Hospital for cross-checking the ward protocol bands against the simulation output.
 :::
 
 :::data-availability
-The simulation code and the 500 virtual patients are available from the corresponding author.
+The simulation script and the 500 virtual patient records are available from the corresponding author upon reasonable request.
 :::
 
 :::conflict
 The authors declare no competing interests.
 :::
 :::
+
+## References
 
 :::bibliography
 

@@ -9,7 +9,7 @@ aliases: ["PubMed Central", "PMC", "XML JATS", "paquete PMC", "depósito en revi
 
 ## Lo que vas a componer
 
-Dos páginas A4 de un artículo de farmacología a dos columnas, sobre el intervalo de dosis de la gentamicina en dosis única diaria según el aclaramiento de creatinina: una simulación con cuatro ecuaciones numeradas, una tabla y cuatro referencias en BibTeX impresas en estilo AMA. Encima de las páginas, la mesa de PubMed Central: las comprobaciones del XML JATS con las reglas de PMC, las mismas comprobaciones sobre una copia sin licencia, un botón que construye el paquete PMC con el PDF, los archivos del zip y el propio XML. El estudio es inventado para esta receta y sus cifras no son una pauta de dosificación. El escritor, los perfiles y los paquetes se explican en [Artículos de revista y JATS](/es/docs/journal-articles).
+Dos páginas A4 de un artículo de farmacología a dos columnas, sobre el intervalo de dosis de la gentamicina en dosis única diaria según el aclaramiento de creatinina: una simulación con cuatro ecuaciones numeradas, una tabla, una figura de descenso farmacocinético y cuatro referencias en BibTeX impresas en estilo AMA. Encima de las páginas, la mesa de PubMed Central: las comprobaciones del XML JATS con las reglas de PMC, las mismas comprobaciones sobre una copia sin licencia, un botón que construye el paquete PMC con el PDF y la figura en PNG, los archivos del zip y el propio XML. El estudio es inventado para esta receta y sus cifras no son una pauta de dosificación. El escritor, los perfiles y los paquetes se explican en [Artículos de revista y JATS](/es/docs/journal-articles).
 
 ## Elaboración
 
@@ -101,6 +101,6 @@ const deposit = crossrefDeposit(result.article, {
 
 ## Errores frecuentes
 
-- PMC admite figuras en TIFF, JPEG, PNG o EPS. Una figura SVG necesita `figureFormat: 'png'` y una función `rasterize`, o `jatsChecks` la señala.
+- PMC admite figuras en TIFF, JPEG, PNG o EPS. Esta receta dibuja la figura 1 en SVG vectorial para impresión y la rasteriza con `figureFormat: 'png'` y `rasterize`; sin ellos `jatsChecks` señala el SVG.
 - Sin un motor de citas registrado las referencias no tienen forma impresa, y `jatsDocument` avisa con `citationsUnformatted`. `references: 'element'` escribe solo la forma estructurada.
 - El perfil comprueba lo que un maquetador puede hacer mal. No sustituye a la DTD ni al validador de PMC antes de depositar.

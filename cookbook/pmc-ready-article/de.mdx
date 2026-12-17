@@ -9,7 +9,7 @@ aliases: ["PubMed Central", "PMC", "JATS-XML", "PMC-Paket", "Einreichung bei Zei
 
 ## Was Sie setzen
 
-Zwei A4-Seiten eines zweispaltigen Pharmakologie-Artikels über das Dosierungsintervall von Gentamicin in einmal täglicher Gabe nach der Kreatinin-Clearance: eine Simulation mit vier nummerierten Gleichungen, einer Tabelle und vier Referenzen aus BibTeX im AMA-Stil. Über den Seiten liegt der PubMed-Central-Tisch: die Prüfungen des JATS-XML nach den Regeln von PMC, dieselben Prüfungen an einer Kopie ohne Lizenz, ein Knopf, der das PMC-Paket mit dem PDF baut, die Dateien im Zip und das XML selbst. Die Studie ist für dieses Rezept erfunden, ihre Zahlen sind keine Dosierungsempfehlung. Writer, Profile und Pakete sind unter [Zeitschriftenartikel und JATS](/de/docs/journal-articles) beschrieben.
+Zwei A4-Seiten eines zweispaltigen Pharmakologie-Artikels über das Dosierungsintervall von Gentamicin in einmal täglicher Gabe nach der Kreatinin-Clearance: eine Simulation mit vier nummerierten Gleichungen, einer Tabelle, einer pharmakokinetischen Abfallkurve und vier Referenzen aus BibTeX im AMA-Stil. Über den Seiten liegt der PubMed-Central-Tisch: die Prüfungen des JATS-XML nach den Regeln von PMC, dieselben Prüfungen an einer Kopie ohne Lizenz, ein Knopf, der das PMC-Paket mit dem PDF und der PNG-Abbildung baut, die Dateien im Zip und das XML selbst. Die Studie ist für dieses Rezept erfunden, ihre Zahlen sind keine Dosierungsempfehlung. Writer, Profile und Pakete sind unter [Zeitschriftenartikel und JATS](/de/docs/journal-articles) beschrieben.
 
 ## Zubereitung
 
@@ -101,6 +101,6 @@ const deposit = crossrefDeposit(result.article, {
 
 ## Häufige Fehler
 
-- PMC nimmt Abbildungen als TIFF, JPEG, PNG oder EPS. Eine SVG-Abbildung braucht `figureFormat: 'png'` und eine Funktion `rasterize`, sonst meldet sie `jatsChecks`.
+- PMC nimmt Abbildungen als TIFF, JPEG, PNG oder EPS. Dieses Rezept zeichnet Abbildung 1 für den Druck als Vektor-SVG und rastert sie mit `figureFormat: 'png'` und `rasterize`; ohne beides meldet `jatsChecks` das SVG.
 - Ohne registrierte Zitier-Engine haben die Referenzen keine gedruckte Form, und `jatsDocument` warnt mit `citationsUnformatted`. `references: 'element'` schreibt nur die strukturierte Form.
 - Das Profil prüft, was beim Setzen schiefgehen kann. Es ersetzt weder die DTD noch den Prüfer von PMC vor der Einreichung.
