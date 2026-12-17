@@ -14,6 +14,8 @@ export type LinkTarget =
   | { kind: 'anchor'; id: string }
   /** A citation link to a bibliography entry (`ref-<key>`). */
   | { kind: 'cite'; id: string }
+  /** A glossary use linking to its entry (`gls-<id>`). */
+  | { kind: 'gloss'; id: string }
   /** A numbered resource (figure, table). */
   | { kind: 'resource'; id: string }
   /** A footnote of the chapter document `doc`. */

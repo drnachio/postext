@@ -42,7 +42,64 @@ describe('glossary semantics in the reflowable EPUB (#1988)', () => {
     expect(body).toMatch(/<div><dt epub:type="glossterm" id="[^"]+"><dfn><strong>kerning<\/strong><\/dfn><\/dt><dd epub:type="glossdef">/);
     expect(body.match(/<dt /g)).toHaveLength(2);
     // A use links to its entry; a full stop glued to the words stays out of the <dfn>.
-    expect(body).toContain('<a class="pt-ref" href="#a-gls-kerning"><dfn>kerning</dfn>.</a>');
+    expect(body).toContain('<a class="pt-gls-ref" href="#a-gls-kerning"><dfn>kerning</dfn>.</a>');
     expect(body).not.toContain('<p class="pt-gls"');
+  });
+
+  it('honours glossary.paragraphStyle, bold-italic colour precedence, and silent prose glossary links (#2370)', async () => {
+    const md = `${TERMS}
+:::terms
+lambda:
+  symbol: "*λ*"
+  description: Wavelength
+  unit: nm
+:::
+
+We tag for :gls{pdfua} at :gls{lambda} and :gls{kerning}.
+
+:::glossary{list=abbreviations}
+
+:::glossary{list=symbols}
+
+:::glossary{list=main}
+`;
+    const pub = await buildReflowablePublication([layOut(md, {
+      bodyText: {
+        fontSize: { value: 10.5, unit: 'pt' },
+        lineHeight: { value: 15, unit: 'pt' },
+        color: { hex: '#1d211c', model: 'hex' },
+        boldColor: { hex: '#1d211c', model: 'hex' },
+        italicColor: { hex: '#1d211c', model: 'hex' },
+        referenceColor: { hex: '#2f6b3a', model: 'hex' },
+        referenceBold: true,
+        textAlign: 'justify',
+      },
+      paragraphStyles: [{
+        id: 'entry',
+        fontSize: { value: 9.5, unit: 'pt' },
+        lineHeight: { value: 13, unit: 'pt' },
+        color: { hex: '#1d211c', model: 'hex' },
+        boldColor: { hex: '#2f6b3a', model: 'hex' },
+        textAlign: 'left',
+        hangingIndent: { value: 6, unit: 'mm' },
+        spaceBetween: { value: 4, unit: 'pt' },
+        hyphenation: false,
+      }],
+      glossary: { paragraphStyle: 'entry' },
+    })], {
+      layout: 'reflowable',
+      metadata: { title: 'Thesis', language: 'en', modified: new Date(Date.UTC(2026, 11, 17)) },
+    });
+    const css = String(pub.items.find((i) => i.href === 'styles/book.css')!.data);
+    const chapter = String(pub.items.find((i) => i.href === 'text/chapter-001.xhtml')!.data);
+    expect(checkXml(chapter).errors).toEqual([]);
+    expect(chapter).toContain('<a class="pt-gls-ref" href="#a-gls-pdfua">');
+    expect(chapter).toContain('<dfn><strong><em>λ</em></strong></dfn>');
+    expect(css).toContain('strong em, strong i, b em, b i {\n  color: inherit;\n}');
+    expect(css).toContain('a.pt-gls-ref {\n  color: inherit;\n  text-decoration: none;\n}');
+    expect(css).toMatch(/dl\.pt-gls \{[\s\S]*?font-size: 0\.905em;[\s\S]*?line-height: 1\.368;[\s\S]*?text-align: start;[\s\S]*?hyphens: none;[\s\S]*?\}/);
+    expect(css).toContain('dl.pt-gls > div {\n  padding-inline-start: 1.79em;\n  text-indent: -1.79em;\n  margin-block-end: 0.421em;\n}');
+    expect(css).toContain('dl.pt-gls strong, dl.pt-gls b {\n  color: #2f6b3a;\n}');
+    expect(css).toContain('dl.pt-gls strong em, dl.pt-gls strong i, dl.pt-gls b em, dl.pt-gls b i {\n  color: inherit;\n}');
   });
 });

@@ -157,8 +157,7 @@ class Writer {
     switch (link.kind) {
       case 'url':
         return link.href;
-      case 'anchor':
-      case 'cite':
+      case 'anchor': case 'cite': case 'gloss':
         loc = book.anchors.get(link.id);
         break;
       case 'resource':
@@ -183,8 +182,8 @@ class Writer {
         return `<a href="${h}">`;
       case 'note':
         return `<a epub:type="noteref" role="doc-noteref" class="pt-noteref" href="${h}"${link.first ? ` id="${idOf('fnref-', link.id)}"` : ''}>`;
-      case 'cite':
-        return `<a class="pt-cite" href="${h}">`;
+      case 'cite': return `<a class="pt-cite" href="${h}">`;
+      case 'gloss': return `<a class="pt-gls-ref" href="${h}">`;
       case 'page':
         return `<a class="pt-pageref" href="${h}">`;
       default:
