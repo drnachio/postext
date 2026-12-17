@@ -10,6 +10,7 @@ import { getCjkCircledNumbers, setCjkCircledNumbers, getCjkLineBreak, isLineStar
 import { graphemesOf, graphemeCount } from '../../graphemes.js';
 import { getMeasureWritingMode, withMeasureWritingMode, lineBaselineOffset } from '../../vertical.js';
 import { type CjkComposition, compositionFor, getCjkComposition, routesSharedMarks, joinsDashPairs, DEFAULT_TITLE_MIN_CHARS, DEFAULT_NOTE_MIN_CHARS } from '../cjkPunctuation.js';
+import { composeCjkWasm } from '../cjkComposeWasm.js';
 import { breakOpportunities, titleBreaks, noteBreaks, keepAllBreaks } from './breaks.js';
 import { lineFitOf, type LineRange, breakUnits } from './breakUnits.js';
 import { buildAllUnits, buildUnits } from './buildUnits.js';
@@ -95,6 +96,8 @@ export function composeCjkParagraph(
   // The marks Latin text shares with Chinese take Chinese boxes in Chinese
   // text only (`routesSharedMarks`).
   const plainText = spans.length === 1 ? spans[0]!.text : spans.map((s) => s.text).join('');
+  const wasmComposed = composeCjkWasm(spans, plainText, normalFont, boldFont, italicFont, boldItalicFont, maxWidthPx, lineHeightPx, options, composition, vertical);
+  if (wasmComposed !== null) return wasmComposed;
   let hasRuby = false;
   let hasKunten = false;
   let hasSmallCaps = false;

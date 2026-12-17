@@ -1,0 +1,651 @@
+//! Rust CJK Horizontal & Vertical Paragraph Composer (#2406 Phase 3B).
+//!
+//! Direct port of `packages/postext/src/measure/cjk/cjkCompose/*`, sharing
+//! `WordMeasureCache` and `ShaperRegistry` with the rich/RTL measurer and
+//! emitting flat TypedArray output buffers over the WASM C ABI.
+
+pub mod classes;
+pub mod layout;
+pub mod punct;
+pub mod units;
+
+use crate::word_measure::{FontSpec, WordMeasureCache};
+use postext_shaping::ShaperRegistry;
+
+use self::classes::{CjkLineBreakLevel, CjkRegion};
+use self::layout::{
+    CJK_LINE_FLAG_LOOSE, EmitBuffers, LineRange, break_opportunities, break_units, compose_all_lines, keep_all_breaks,
+    paragraph_start_indent, title_breaks,
+};
+use self::punct::CjkCompositionCfg;
+use self::units::{CjkDashMetrics, CjkRouteMode, CjkSpanIn, CjkUnit, UnitKind, build_units, prepare_units};
+
+/// Sentinel returned when a paragraph has no non-space units (empty result).
+pub const CJK_EMPTY_SENTINEL: u32 = 0xFFFF_FFFF;
+
+/// All parameters for a single CJK paragraph composition call.
+pub struct CjkParams<'a> {
+    pub fonts: &'a [FontSpec],
+    pub dash_metrics: &'a [CjkDashMetrics],
+    pub measures: &'a [f64],
+    pub indents: &'a [f64],
+    pub raw_indent_0: f64,
+    pub composition: CjkCompositionCfg,
+    pub level: CjkLineBreakLevel,
+    pub vert_region: CjkRegion,
+    pub upright_digits: u8,
+    pub route: CjkRouteMode,
+    pub justify: bool,
+    pub letter_spacing_px: f64,
+    pub em: f64,
+    pub tracking_cap: f64,
+    pub normal_space: f64,
+    pub runt_penalty: f64,
+    pub looseness: i32,
+    pub label_length: usize,
+}
+
+/// Reusable Rust CJK paragraph composer holding all scratch and output arenas.
+pub struct CjkComposer {
+    units: Vec<CjkUnit>,
+    scratch_units: Vec<CjkUnit>,
+    level_breaks: Vec<u8>,
+    titled_breaks: Vec<u8>,
+    keep_all_breaks_buf: Vec<u8>,
+    measures_work: Vec<f64>,
+    indents_work: Vec<f64>,
+    ranges: Vec<LineRange>,
+    try_ranges: Vec<LineRange>,
+    pub out: EmitBuffers,
+    try_out: EmitBuffers,
+}
+
+impl Default for CjkComposer {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl CjkComposer {
+    pub fn new() -> Self {
+        Self {
+            units: Vec::new(),
+            scratch_units: Vec::new(),
+            level_breaks: Vec::new(),
+            titled_breaks: Vec::new(),
+            keep_all_breaks_buf: Vec::new(),
+            measures_work: Vec::new(),
+            indents_work: Vec::new(),
+            ranges: Vec::new(),
+            try_ranges: Vec::new(),
+            out: EmitBuffers::new(),
+            try_out: EmitBuffers::new(),
+        }
+    }
+
+    /// Composes a CJK paragraph into `self.out`.
+    /// Returns:
+    /// - `0` if any construct requires JS fallback
+    /// - `CJK_EMPTY_SENTINEL` (`0xFFFF_FFFF`) if the paragraph produces 0 lines
+    /// - `line_count >= 1` on success
+    pub fn compose(
+        &mut self,
+        reg: &mut ShaperRegistry,
+        word_cache: &mut WordMeasureCache,
+        text: &[u16],
+        spans: &[CjkSpanIn],
+        params: &CjkParams<'_>,
+    ) -> u32 {
+        let c = &params.composition;
+        let ok = build_units(
+            reg,
+            word_cache,
+            text,
+            spans,
+            params.fonts,
+            params.dash_metrics,
+            params.letter_spacing_px,
+            c.vertical,
+            params.vert_region,
+            params.upright_digits,
+            c.enclosed_as_cjk,
+            params.route,
+            &mut self.units,
+        );
+        if !ok {
+            return 0;
+        }
+
+        prepare_units(
+            &mut self.units,
+            &mut self.scratch_units,
+            text,
+            params.dash_metrics,
+            c,
+            params.letter_spacing_px,
+            params.label_length,
+        );
+
+        let has_non_space = self.units.iter().any(|u| u.kind != UnitKind::Space);
+        if !has_non_space {
+            return CJK_EMPTY_SENTINEL;
+        }
+
+        // Break opportunities -> titleBreaks -> keepAllBreaks.
+        break_opportunities(&self.units, params.level, text, c.enclosed_as_cjk, &mut self.level_breaks);
+
+        let has_inserted = spans.iter().any(|s| s.inserted);
+        let may_have_title = has_inserted || text.iter().any(|&ch| matches!(ch, 0x300A | 0x3008 | 0xFE3D | 0xFE3F));
+        let has_titled = if may_have_title && c.title_min_chars > 1 {
+            title_breaks(&self.units, spans, text, &self.level_breaks, c.title_min_chars, &mut self.titled_breaks)
+        } else {
+            false
+        };
+
+        if c.keep_all {
+            let src = if has_titled { &self.titled_breaks } else { &self.level_breaks };
+            keep_all_breaks(&self.units, src, &mut self.keep_all_breaks_buf);
+        }
+
+        // Paragraph-start opening bracket indent adjustment (JLReq §3.1.5).
+        self.measures_work.clear();
+        self.measures_work.extend_from_slice(params.measures);
+        self.indents_work.clear();
+        self.indents_work.extend_from_slice(params.indents);
+        let first_indent = paragraph_start_indent(&mut self.units, params.raw_indent_0, c);
+        let delta_indent = first_indent - params.raw_indent_0;
+        if delta_indent != 0.0 && !self.indents_work.is_empty() && !self.measures_work.is_empty() {
+            self.indents_work[0] += delta_indent;
+            self.measures_work[0] -= delta_indent;
+        }
+
+        let active_breaks: &[u8] = if c.keep_all {
+            &self.keep_all_breaks_buf
+        } else if has_titled {
+            &self.titled_breaks
+        } else {
+            &self.level_breaks
+        };
+        let emergency: Option<&[u8]> = if c.keep_all || has_titled { Some(&self.level_breaks) } else { None };
+
+        if !break_units(
+            &self.units,
+            active_breaks,
+            emergency,
+            &self.measures_work,
+            0.0,
+            text,
+            params.dash_metrics,
+            c,
+            None,
+            None,
+            &mut self.ranges,
+        ) {
+            return 0;
+        }
+
+        let Some(mut summary) = compose_all_lines(
+            reg,
+            word_cache,
+            &self.units,
+            &self.ranges,
+            spans,
+            text,
+            params.fonts,
+            params.dash_metrics,
+            &self.measures_work,
+            &self.indents_work,
+            c,
+            params.justify,
+            params.letter_spacing_px,
+            params.em,
+            params.tracking_cap,
+            params.normal_space,
+            &mut self.out,
+        ) else {
+            return 0;
+        };
+
+        let mut accepted_line_count = self.ranges.len();
+        let has_fit = !c.is_plain();
+
+        // 孤字 (avoidRunts): JLReq push-in first.
+        if params.runt_penalty > 0.0 && summary.last_line_one_char && has_fit && c.is_jlreq() && self.ranges.len() >= 2
+        {
+            if !break_units(
+                &self.units,
+                active_breaks,
+                emergency,
+                &self.measures_work,
+                0.0,
+                text,
+                params.dash_metrics,
+                c,
+                None,
+                Some(self.ranges.len() - 2),
+                &mut self.try_ranges,
+            ) {
+                return 0;
+            }
+            if self.try_ranges.len() == self.ranges.len() - 1 {
+                let Some(try_sum) = compose_all_lines(
+                    reg,
+                    word_cache,
+                    &self.units,
+                    &self.try_ranges,
+                    spans,
+                    text,
+                    params.fonts,
+                    params.dash_metrics,
+                    &self.measures_work,
+                    &self.indents_work,
+                    c,
+                    params.justify,
+                    params.letter_spacing_px,
+                    params.em,
+                    params.tracking_cap,
+                    params.normal_space,
+                    &mut self.try_out,
+                ) else {
+                    return 0;
+                };
+                if !try_sum.any_loose && !try_sum.last_line_one_char {
+                    std::mem::swap(&mut self.out, &mut self.try_out);
+                    summary = try_sum;
+                    accepted_line_count = self.try_ranges.len();
+                }
+            }
+        }
+
+        // 孤字 (avoidRunts): push-out.
+        if params.runt_penalty > 0.0
+            && (params.justify || !c.grid_full_lines)
+            && summary.last_line_one_char
+            && self.ranges.len() >= 2
+        {
+            let li = self.ranges.len() - 2;
+            let above = self.ranges[li];
+            let mut at = above.end.saturating_sub(1);
+            while at > above.start && active_breaks[at] == 0 {
+                at -= 1;
+            }
+            if at > above.start {
+                if !break_units(
+                    &self.units,
+                    active_breaks,
+                    emergency,
+                    &self.measures_work,
+                    0.0,
+                    text,
+                    params.dash_metrics,
+                    c,
+                    Some((li, at)),
+                    None,
+                    &mut self.try_ranges,
+                ) {
+                    return 0;
+                }
+                if self.try_ranges.len() == self.ranges.len() {
+                    let Some(try_sum) = compose_all_lines(
+                        reg,
+                        word_cache,
+                        &self.units,
+                        &self.try_ranges,
+                        spans,
+                        text,
+                        params.fonts,
+                        params.dash_metrics,
+                        &self.measures_work,
+                        &self.indents_work,
+                        c,
+                        params.justify,
+                        params.letter_spacing_px,
+                        params.em,
+                        params.tracking_cap,
+                        params.normal_space,
+                        &mut self.try_out,
+                    ) else {
+                        return 0;
+                    };
+                    let li_loose = (self.try_out.lines_u32[li * 3 + 2] & CJK_LINE_FLAG_LOOSE) != 0;
+                    if !li_loose && !try_sum.last_line_one_char {
+                        std::mem::swap(&mut self.out, &mut self.try_out);
+                        accepted_line_count = self.try_ranges.len();
+                    }
+                }
+            }
+        }
+
+        // Column balancing looseness (> 0).
+        if params.looseness > 0 {
+            let target = accepted_line_count + params.looseness as usize;
+            for step in 1..=16 {
+                if !break_units(
+                    &self.units,
+                    active_breaks,
+                    emergency,
+                    &self.measures_work,
+                    (f64::from(step) * params.em) / 8.0,
+                    text,
+                    params.dash_metrics,
+                    c,
+                    None,
+                    None,
+                    &mut self.try_ranges,
+                ) {
+                    return 0;
+                }
+                if self.try_ranges.len() < target {
+                    continue;
+                }
+                if self.try_ranges.len() > target {
+                    break;
+                }
+                let Some(try_sum) = compose_all_lines(
+                    reg,
+                    word_cache,
+                    &self.units,
+                    &self.try_ranges,
+                    spans,
+                    text,
+                    params.fonts,
+                    params.dash_metrics,
+                    &self.measures_work,
+                    &self.indents_work,
+                    c,
+                    params.justify,
+                    params.letter_spacing_px,
+                    params.em,
+                    params.tracking_cap,
+                    params.normal_space,
+                    &mut self.try_out,
+                ) else {
+                    return 0;
+                };
+                if !try_sum.any_loose && !try_sum.last_line_one_char {
+                    std::mem::swap(&mut self.out, &mut self.try_out);
+                    accepted_line_count = self.try_ranges.len();
+                    break;
+                }
+            }
+        }
+
+        accepted_line_count as u32
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::classes::{CjkClass, CjkLineBreakLevel, CjkRegion, cjk_break_allowed, cjk_class_of, is_vertical_cell};
+    use super::layout::{CJK_LINE_FLAG_IS_LAST, CJK_SEG_FLAG_HANGS, CJK_SEG_FLAG_HAS_INK_OFFSET};
+    use super::punct::{CjkCompositionCfg, CjkHanging, CjkParaStartBracket, CjkPunctWidth, PunctBox, compress_pair};
+    use super::units::{CjkDashMetrics, CjkRouteMode, CjkSpanIn, ORIENT_NONE};
+    use super::{CjkComposer, CjkParams};
+    use crate::word_measure::{FontSpec, WordMeasureCache};
+    use postext_shaping::ShaperRegistry;
+
+    fn utf16(s: &str) -> Vec<u16> {
+        s.encode_utf16().collect()
+    }
+
+    fn base_cfg(region: CjkRegion, vertical: bool) -> CjkCompositionCfg {
+        CjkCompositionCfg {
+            region,
+            punctuation_width: CjkPunctWidth::Fullwidth,
+            compress_adjacent: false,
+            trim_line_start: false,
+            hanging: CjkHanging::None,
+            latin_spacing_is_px: false,
+            latin_spacing_val: 0.0,
+            vertical,
+            space_after_question: false,
+            para_start_bracket: CjkParaStartBracket::None,
+            keep_all: false,
+            title_min_chars: 2,
+            enclosed_as_cjk: true,
+            latin_spacing_edge_western: false,
+            grid_full_lines: false,
+        }
+    }
+
+    #[test]
+    fn vertical_chinese_grid_and_kinsoku_pushout() {
+        // 5 ideographs + period = 6 em, measure = 5 em -> '。' cannot start line 2 (gb),
+        // so push-out moves the 5th char + '。' onto line 2 (4 chars line 1, 2 chars line 2).
+        let text = utf16("紅樓夢好讀。");
+        let spans = [CjkSpanIn {
+            start: 0,
+            len: text.len() as u32,
+            font_slot: 0,
+            bold: false,
+            italic: false,
+            caption_label: false,
+            inserted: false,
+            orient: ORIENT_NONE,
+            style_key: 0,
+        }];
+        let dm = [CjkDashMetrics { em: 10.0, ..Default::default() }];
+        let fonts: [FontSpec; 0] = [];
+        let measures = [50.0];
+        let indents = [0.0];
+        let params = CjkParams {
+            fonts: &fonts,
+            dash_metrics: &dm,
+            measures: &measures,
+            indents: &indents,
+            raw_indent_0: 0.0,
+            composition: base_cfg(CjkRegion::Taiwan, true),
+            level: CjkLineBreakLevel::Gb,
+            vert_region: CjkRegion::Taiwan,
+            upright_digits: 2,
+            route: CjkRouteMode::Chinese,
+            justify: true,
+            letter_spacing_px: 0.0,
+            em: 10.0,
+            tracking_cap: 5.0,
+            normal_space: 0.0,
+            runt_penalty: 0.0,
+            looseness: 0,
+            label_length: 0,
+        };
+        let mut reg = ShaperRegistry::new();
+        let mut wc = WordMeasureCache::new();
+        let mut composer = CjkComposer::new();
+        let lines = composer.compose(&mut reg, &mut wc, &text, &spans, &params);
+        assert_eq!(lines, 2);
+        // Line 1: 4 chars (紅樓夢好) justified across 50px; Line 2: 2 chars (讀。) 20px.
+        let l0_seg_start = composer.out.lines_u32[0] as usize;
+        let l0_seg_count = composer.out.lines_u32[1] as usize;
+        let l0_chars: u32 = (0..l0_seg_count).map(|k| composer.out.segs_u32[(l0_seg_start + k) * 3 + 1]).sum();
+        assert_eq!(l0_chars, 4);
+        assert!((composer.out.lines_f64[1] - 50.0).abs() < 1e-6);
+
+        let l1_seg_start = composer.out.lines_u32[3] as usize;
+        let l1_seg_count = composer.out.lines_u32[4] as usize;
+        let l1_chars: u32 = (0..l1_seg_count).map(|k| composer.out.segs_u32[(l1_seg_start + k) * 3 + 1]).sum();
+        assert_eq!(l1_chars, 2);
+        assert!((composer.out.lines_f64[5] - 20.0).abs() < 1e-6);
+        assert_ne!(composer.out.lines_u32[5] & CJK_LINE_FLAG_IS_LAST, 0);
+    }
+
+    #[test]
+    fn hanging_punctuation_force_vertical() {
+        // 4 chars + '。' with measure = 40px and hanging = Force: '。' hangs on line 1!
+        let text = utf16("紅樓夢好。續");
+        let spans = [CjkSpanIn {
+            start: 0,
+            len: text.len() as u32,
+            font_slot: 0,
+            bold: false,
+            italic: false,
+            caption_label: false,
+            inserted: false,
+            orient: ORIENT_NONE,
+            style_key: 0,
+        }];
+        let dm = [CjkDashMetrics { em: 10.0, ..Default::default() }];
+        let mut cfg = base_cfg(CjkRegion::Mainland, true);
+        cfg.hanging = CjkHanging::Force;
+        let params = CjkParams {
+            fonts: &[],
+            dash_metrics: &dm,
+            measures: &[40.0],
+            indents: &[0.0],
+            raw_indent_0: 0.0,
+            composition: cfg,
+            level: CjkLineBreakLevel::Gb,
+            vert_region: CjkRegion::Mainland,
+            upright_digits: 2,
+            route: CjkRouteMode::Chinese,
+            justify: false,
+            letter_spacing_px: 0.0,
+            em: 10.0,
+            tracking_cap: 5.0,
+            normal_space: 0.0,
+            runt_penalty: 0.0,
+            looseness: 0,
+            label_length: 0,
+        };
+        let mut reg = ShaperRegistry::new();
+        let mut wc = WordMeasureCache::new();
+        let mut composer = CjkComposer::new();
+        let lines = composer.compose(&mut reg, &mut wc, &text, &spans, &params);
+        assert_eq!(lines, 2);
+        // Line 1 width excludes hung mark (40px), last seg of line 1 has HANGS flag.
+        assert!((composer.out.lines_f64[1] - 40.0).abs() < 1e-6);
+        let l0_seg_start = composer.out.lines_u32[0] as usize;
+        let l0_seg_count = composer.out.lines_u32[1] as usize;
+        let last_seg_flags = composer.out.segs_u32[(l0_seg_start + l0_seg_count - 1) * 3 + 2];
+        assert_ne!(last_seg_flags & CJK_SEG_FLAG_HANGS, 0);
+    }
+
+    #[test]
+    fn adjacent_punctuation_compression_and_line_start_trim() {
+        let mut cfg = base_cfg(CjkRegion::Mainland, true);
+        cfg.compress_adjacent = true;
+        cfg.trim_line_start = true;
+        let mut a = PunctBox::create(0x3002, CjkClass::Stop, 10.0, 10.0, &cfg);
+        let mut b = PunctBox::create(0x300D, CjkClass::Closing, 10.0, 10.0, &cfg);
+        compress_pair(&mut a, &mut b, false);
+        // 。」 compresses to 1.5 em total (a gives up 0.5 em at end).
+        assert!((a.cut() + b.cut() - 5.0).abs() < 1e-9);
+
+        // Full vertical compose with line-start opening bracket trim: 「紅樓夢」
+        let text = utf16("「紅樓夢」");
+        let spans = [CjkSpanIn {
+            start: 0,
+            len: text.len() as u32,
+            font_slot: 0,
+            bold: false,
+            italic: false,
+            caption_label: false,
+            inserted: false,
+            orient: ORIENT_NONE,
+            style_key: 0,
+        }];
+        let dm = [CjkDashMetrics { em: 10.0, ..Default::default() }];
+        let params = CjkParams {
+            fonts: &[],
+            dash_metrics: &dm,
+            measures: &[100.0],
+            indents: &[0.0],
+            raw_indent_0: 0.0,
+            composition: cfg,
+            level: CjkLineBreakLevel::Gb,
+            vert_region: CjkRegion::Mainland,
+            upright_digits: 2,
+            route: CjkRouteMode::Chinese,
+            justify: false,
+            letter_spacing_px: 0.0,
+            em: 10.0,
+            tracking_cap: 5.0,
+            normal_space: 0.0,
+            runt_penalty: 0.0,
+            looseness: 0,
+            label_length: 0,
+        };
+        let mut reg = ShaperRegistry::new();
+        let mut wc = WordMeasureCache::new();
+        let mut composer = CjkComposer::new();
+        let lines = composer.compose(&mut reg, &mut wc, &text, &spans, &params);
+        assert_eq!(lines, 1);
+        // 「 trimmed 5px at start, 」 trimmed 5px at end -> total 40px.
+        assert!((composer.out.lines_f64[1] - 40.0).abs() < 1e-6);
+        let s0_flags = composer.out.segs_u32[2];
+        assert_ne!(s0_flags & CJK_SEG_FLAG_HAS_INK_OFFSET, 0);
+        assert!((composer.out.segs_f64[2] + 5.0).abs() < 1e-6);
+    }
+
+    #[test]
+    fn japanese_kinsoku_small_kana_and_uax50() {
+        assert!(is_vertical_cell('漢' as u32));
+        assert!(is_vertical_cell('。' as u32));
+        assert!(!is_vertical_cell('A' as u32));
+        assert_eq!(cjk_class_of('っ' as u32, true), CjkClass::Ideograph);
+        // Small kana 'っ' cannot start a line under ja-very-strict, CAN under ja-strict.
+        assert!(!cjk_break_allowed(
+            CjkClass::Ideograph,
+            true,
+            CjkClass::Ideograph,
+            true,
+            CjkLineBreakLevel::JaVeryStrict,
+            Some('ち' as u32),
+            Some('っ' as u32),
+        ));
+        assert!(cjk_break_allowed(
+            CjkClass::Ideograph,
+            true,
+            CjkClass::Ideograph,
+            true,
+            CjkLineBreakLevel::JaStrict,
+            Some('ち' as u32),
+            Some('っ' as u32),
+        ));
+    }
+
+    #[test]
+    fn paragraph_start_bracket_half_and_flush() {
+        let text = utf16("「こんにちは」");
+        let spans = [CjkSpanIn {
+            start: 0,
+            len: text.len() as u32,
+            font_slot: 0,
+            bold: false,
+            italic: false,
+            caption_label: false,
+            inserted: false,
+            orient: ORIENT_NONE,
+            style_key: 0,
+        }];
+        let dm = [CjkDashMetrics { em: 10.0, ..Default::default() }];
+        let mut cfg = base_cfg(CjkRegion::Japan, true);
+        cfg.para_start_bracket = CjkParaStartBracket::Half;
+        let params = CjkParams {
+            fonts: &[],
+            dash_metrics: &dm,
+            measures: &[90.0],
+            indents: &[10.0],
+            raw_indent_0: 10.0,
+            composition: cfg,
+            level: CjkLineBreakLevel::JaStrict,
+            vert_region: CjkRegion::Japan,
+            upright_digits: 2,
+            route: CjkRouteMode::Dashes,
+            justify: false,
+            letter_spacing_px: 0.0,
+            em: 10.0,
+            tracking_cap: 5.0,
+            normal_space: 0.0,
+            runt_penalty: 0.0,
+            looseness: 0,
+            label_length: 0,
+        };
+        let mut reg = ShaperRegistry::new();
+        let mut wc = WordMeasureCache::new();
+        let mut composer = CjkComposer::new();
+        let lines = composer.compose(&mut reg, &mut wc, &text, &spans, &params);
+        assert_eq!(lines, 1);
+        // Half pattern: bracket trimmed to 5px, indent becomes 10 - 5 = 5px!
+        assert!((composer.out.lines_f64[0] - 5.0).abs() < 1e-6);
+    }
+}

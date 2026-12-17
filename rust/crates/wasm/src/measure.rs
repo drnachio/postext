@@ -5,8 +5,9 @@ use std::cell::UnsafeCell;
 
 use postext_hyphen::HyphenDict;
 use postext_measure::{
-    AmLineIn, AmSegIn, ArabicMarksBatch, FaceSlot, FontSpec, GlyphFallbackScanner, MAX_FONT_STACK,
-    RichParagraphMeasurer, RichParams, SpanIn, WordMeasureCache,
+    AmLineIn, AmSegIn, ArabicMarksBatch, CjkComposer, CjkCompositionCfg, CjkDashMetrics, CjkHanging, CjkLineBreakLevel,
+    CjkParaStartBracket, CjkParams, CjkPunctWidth, CjkRegion, CjkRouteMode, CjkSpanIn, FaceSlot, FontSpec,
+    GlyphFallbackScanner, MAX_FONT_STACK, RichParagraphMeasurer, RichParams, SpanIn, WordMeasureCache,
 };
 
 use crate::shaping::with_shaper;
@@ -25,12 +26,20 @@ const RP_PARAMS_U32_LEN: usize = 14;
 const RP_PARAMS_F64_LEN: usize = 15;
 const RP_STAGE_INFO_LEN: usize = 9;
 const RP_OUT_INFO_LEN: usize = 10;
+const CJK_SPAN_U32_STRIDE: usize = 4;
+const CJK_DASH_F64_STRIDE: usize = 10;
+const CJK_PARAMS_U32_LEN: usize = 8;
+const CJK_PARAMS_F64_LEN: usize = 8;
+const CJK_STAGE_INFO_LEN: usize = 9;
+const CJK_OUT_INFO_LEN: usize = 5;
+const CJK_CLEAR_FONTS_SENTINEL: usize = 0xFFFF_FFFF;
 
 struct State {
     gf: GlyphFallbackScanner,
     word_cache: WordMeasureCache,
     am_batch: ArabicMarksBatch,
     rp: RichParagraphMeasurer,
+    cjk: CjkComposer,
     u16_in: Vec<u16>,
     u32_in: Vec<u32>,
     f64_in: Vec<f64>,
@@ -38,6 +47,7 @@ struct State {
     fonts_f64: Vec<f64>,
     fonts_parsed: Vec<FontSpec>,
     rp_fonts_parsed: Vec<FontSpec>,
+    cjk_fonts_parsed: Vec<FontSpec>,
     am_lines_u32: Vec<u32>,
     am_lines_f64: Vec<f64>,
     am_segs_u32: Vec<u32>,
@@ -55,6 +65,16 @@ struct State {
     rp_params_f64: [f64; RP_PARAMS_F64_LEN],
     rp_stage_info: [u32; RP_STAGE_INFO_LEN],
     rp_out_info: [u32; RP_OUT_INFO_LEN],
+    cjk_spans_u32: Vec<u32>,
+    cjk_spans_parsed: Vec<CjkSpanIn>,
+    cjk_measures: Vec<f64>,
+    cjk_indents: Vec<f64>,
+    cjk_dash_f64: Vec<f64>,
+    cjk_dash_parsed: Vec<CjkDashMetrics>,
+    cjk_params_u32: [u32; CJK_PARAMS_U32_LEN],
+    cjk_params_f64: [f64; CJK_PARAMS_F64_LEN],
+    cjk_stage_info: [u32; CJK_STAGE_INFO_LEN],
+    cjk_out_info: [u32; CJK_OUT_INFO_LEN],
 }
 
 impl State {
@@ -64,6 +84,7 @@ impl State {
             word_cache: WordMeasureCache::new(),
             am_batch: ArabicMarksBatch::new(),
             rp: RichParagraphMeasurer::new(),
+            cjk: CjkComposer::new(),
             u16_in: Vec::new(),
             u32_in: Vec::new(),
             f64_in: Vec::new(),
@@ -71,6 +92,7 @@ impl State {
             fonts_f64: Vec::new(),
             fonts_parsed: Vec::new(),
             rp_fonts_parsed: Vec::new(),
+            cjk_fonts_parsed: Vec::new(),
             am_lines_u32: Vec::new(),
             am_lines_f64: Vec::new(),
             am_segs_u32: Vec::new(),
@@ -88,6 +110,16 @@ impl State {
             rp_params_f64: [0.0; RP_PARAMS_F64_LEN],
             rp_stage_info: [0; RP_STAGE_INFO_LEN],
             rp_out_info: [0; RP_OUT_INFO_LEN],
+            cjk_spans_u32: Vec::new(),
+            cjk_spans_parsed: Vec::new(),
+            cjk_measures: Vec::new(),
+            cjk_indents: Vec::new(),
+            cjk_dash_f64: Vec::new(),
+            cjk_dash_parsed: Vec::new(),
+            cjk_params_u32: [0; CJK_PARAMS_U32_LEN],
+            cjk_params_f64: [0.0; CJK_PARAMS_F64_LEN],
+            cjk_stage_info: [0; CJK_STAGE_INFO_LEN],
+            cjk_out_info: [0; CJK_OUT_INFO_LEN],
         }
     }
 }
@@ -502,6 +534,169 @@ pub unsafe extern "C" fn meas_rp_measure(
             s.rp.out_breaks.as_ptr() as usize as u32,
             s.rp.out_breaks.len() as u32,
             u32::from(s.rp.out_last_line_runt),
+        ];
+
+        result
+    })
+}
+
+// ---------------------------------------------------------------------------
+// CJK Horizontal & Vertical Composer (#2406 Phase 3B)
+// ---------------------------------------------------------------------------
+
+/// Resizes all staging arenas for one CJK paragraph call in a single WASM
+/// boundary crossing, returning a pointer to 9 `u32` buffer addresses:
+/// `[u16_ptr, fonts_u32_ptr, fonts_f64_ptr, spans_ptr, measures_ptr,
+///   indents_ptr, dash_f64_ptr, params_u32_ptr, params_f64_ptr]`.
+#[unsafe(no_mangle)]
+pub extern "C" fn meas_cjk_stage(
+    font_count: usize,
+    text_len: usize,
+    span_count: usize,
+    measure_count: usize,
+    dash_font_count: usize,
+) -> *const u32 {
+    with_state(|s| {
+        if font_count > 0 && font_count != CJK_CLEAR_FONTS_SENTINEL {
+            s.fonts_u32.resize(font_count * FONT_U32_STRIDE, 0);
+            s.fonts_f64.resize(font_count, 0.0);
+        }
+        s.u16_in.resize(text_len, 0);
+        s.cjk_spans_u32.resize(span_count * CJK_SPAN_U32_STRIDE, 0);
+        s.cjk_measures.resize(measure_count, 0.0);
+        s.cjk_indents.resize(measure_count, 0.0);
+        if dash_font_count > 0 {
+            s.cjk_dash_f64.resize(dash_font_count * CJK_DASH_F64_STRIDE, 0.0);
+        }
+        s.cjk_stage_info = [
+            s.u16_in.as_mut_ptr() as usize as u32,
+            s.fonts_u32.as_mut_ptr() as usize as u32,
+            s.fonts_f64.as_mut_ptr() as usize as u32,
+            s.cjk_spans_u32.as_mut_ptr() as usize as u32,
+            s.cjk_measures.as_mut_ptr() as usize as u32,
+            s.cjk_indents.as_mut_ptr() as usize as u32,
+            s.cjk_dash_f64.as_mut_ptr() as usize as u32,
+            s.cjk_params_u32.as_mut_ptr() as usize as u32,
+            s.cjk_params_f64.as_mut_ptr() as usize as u32,
+        ];
+        s.cjk_stage_info.as_ptr()
+    })
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn meas_cjk_out_info_ptr() -> *const u32 {
+    with_state(|s| s.cjk_out_info.as_ptr())
+}
+
+/// Runs the Rust CJK horizontal/vertical composer in a single WASM call.
+#[unsafe(no_mangle)]
+pub extern "C" fn meas_cjk_compose(font_count: usize, text_len: usize, span_count: usize) -> u32 {
+    with_state(|s| {
+        if font_count == CJK_CLEAR_FONTS_SENTINEL {
+            s.cjk_fonts_parsed.clear();
+        } else if font_count > 0 {
+            decode_fonts(&s.fonts_u32, &s.fonts_f64, font_count, &mut s.cjk_fonts_parsed);
+        }
+
+        let ns = span_count.min(s.cjk_spans_u32.len() / CJK_SPAN_U32_STRIDE);
+        s.cjk_spans_parsed.clear();
+        s.cjk_spans_parsed.reserve(ns);
+        for i in 0..ns {
+            let base = i * CJK_SPAN_U32_STRIDE;
+            let flags = s.cjk_spans_u32[base + 2];
+            s.cjk_spans_parsed.push(CjkSpanIn {
+                start: s.cjk_spans_u32[base],
+                len: s.cjk_spans_u32[base + 1],
+                font_slot: (flags & 0xFF) as u8,
+                bold: (flags & (1 << 8)) != 0,
+                italic: (flags & (1 << 9)) != 0,
+                caption_label: (flags & (1 << 10)) != 0,
+                inserted: (flags & (1 << 11)) != 0,
+                orient: ((flags >> 12) & 0x3) as u8,
+                style_key: s.cjk_spans_u32[base + 3],
+            });
+        }
+
+        let pu = s.cjk_params_u32;
+        let pf = s.cjk_params_f64;
+        let fb = pu[0];
+        let packed = pu[1];
+        let measure_count = (pu[5] as usize).min(s.cjk_measures.len()).min(s.cjk_indents.len());
+        let dash_count = (pu[6] as usize).min(s.cjk_dash_f64.len() / CJK_DASH_F64_STRIDE);
+        let dash_mask = pu[7];
+
+        s.cjk_dash_parsed.clear();
+        s.cjk_dash_parsed.reserve(dash_count);
+        for i in 0..dash_count {
+            let db = i * CJK_DASH_F64_STRIDE;
+            let dm = (dash_mask >> (i * 4)) & 0xF;
+            s.cjk_dash_parsed.push(CjkDashMetrics {
+                em: s.cjk_dash_f64[db],
+                central_baseline: s.cjk_dash_f64[db + 1],
+                em_has_ink: (dm & 1) != 0,
+                em_ink_start: s.cjk_dash_f64[db + 2],
+                em_ink_end: s.cjk_dash_f64[db + 3],
+                em_has_box: (dm & 2) != 0,
+                em_box_ascent: s.cjk_dash_f64[db + 4],
+                em_box_descent: s.cjk_dash_f64[db + 5],
+                bar_has_ink: (dm & 4) != 0,
+                bar_ink_start: s.cjk_dash_f64[db + 6],
+                bar_ink_end: s.cjk_dash_f64[db + 7],
+                bar_has_box: (dm & 8) != 0,
+                bar_box_ascent: s.cjk_dash_f64[db + 8],
+                bar_box_descent: s.cjk_dash_f64[db + 9],
+            });
+        }
+
+        let composition = CjkCompositionCfg {
+            region: CjkRegion::from_u32(packed & 0xF),
+            punctuation_width: CjkPunctWidth::from_u32((packed >> 4) & 0xF),
+            compress_adjacent: (fb & (1 << 1)) != 0,
+            trim_line_start: (fb & (1 << 2)) != 0,
+            hanging: CjkHanging::from_u32((packed >> 8) & 0xF),
+            latin_spacing_is_px: (fb & (1 << 3)) != 0,
+            latin_spacing_val: pf[0],
+            vertical: (fb & (1 << 0)) != 0,
+            space_after_question: (fb & (1 << 4)) != 0,
+            para_start_bracket: CjkParaStartBracket::from_u32((packed >> 12) & 0xF),
+            keep_all: (fb & (1 << 5)) != 0,
+            title_min_chars: pu[2] as usize,
+            enclosed_as_cjk: (fb & (1 << 6)) != 0,
+            latin_spacing_edge_western: (fb & (1 << 7)) != 0,
+            grid_full_lines: (fb & (1 << 8)) != 0,
+        };
+
+        let tn = text_len.min(s.u16_in.len());
+        let params = CjkParams {
+            fonts: &s.cjk_fonts_parsed,
+            dash_metrics: &s.cjk_dash_parsed,
+            measures: &s.cjk_measures[..measure_count],
+            indents: &s.cjk_indents[..measure_count],
+            raw_indent_0: pf[6],
+            composition,
+            level: CjkLineBreakLevel::from_u32((packed >> 16) & 0xF),
+            vert_region: CjkRegion::from_u32((packed >> 20) & 0xF),
+            upright_digits: ((packed >> 24) & 0xF) as u8,
+            route: CjkRouteMode::from_u32((packed >> 28) & 0xF),
+            justify: (fb & (1 << 9)) != 0,
+            letter_spacing_px: pf[1],
+            em: pf[2],
+            tracking_cap: pf[3],
+            normal_space: pf[4],
+            runt_penalty: pf[5],
+            looseness: pu[3] as i32,
+            label_length: pu[4] as usize,
+        };
+
+        let result =
+            with_shaper(|reg| s.cjk.compose(reg, &mut s.word_cache, &s.u16_in[..tn], &s.cjk_spans_parsed, &params));
+
+        s.cjk_out_info = [
+            s.cjk.out.lines_u32.as_ptr() as usize as u32,
+            s.cjk.out.lines_f64.as_ptr() as usize as u32,
+            s.cjk.out.segs_u32.as_ptr() as usize as u32,
+            s.cjk.out.segs_f64.as_ptr() as usize as u32,
+            s.cjk.out.out_text.as_ptr() as usize as u32,
         ];
 
         result

@@ -12,6 +12,11 @@ const TAG_GREK: u32 = u32::from_be_bytes(*b"Grek");
 const TAG_CYRL: u32 = u32::from_be_bytes(*b"Cyrl");
 const TAG_HEBR: u32 = u32::from_be_bytes(*b"Hebr");
 const TAG_ARAB: u32 = u32::from_be_bytes(*b"Arab");
+const TAG_HANI: u32 = u32::from_be_bytes(*b"Hani");
+const TAG_HIRA: u32 = u32::from_be_bytes(*b"Hira");
+const TAG_KANA: u32 = u32::from_be_bytes(*b"Kana");
+const TAG_BOPO: u32 = u32::from_be_bytes(*b"Bopo");
+const TAG_HANG: u32 = u32::from_be_bytes(*b"Hang");
 
 /// Maximum faces in a resolved font stack handled on the Rust fast path.
 pub const MAX_FONT_STACK: usize = 4;
@@ -396,6 +401,76 @@ impl WordMeasureCache {
         let (ascent, descent) = if ink && has_any_ink { (top, -bottom) } else { (0.0, 0.0) };
         Some(WordMetrics { advance, ascent, descent, has_ink: ink })
     }
+
+    /// Measures a single BMP code unit in LTR context (matching `measureTextWidth`
+    /// for single-character CJK cells, punctuation, and symbols in horizontal CJK
+    /// composition). Shares the exact same `table` + `pool` cache as `measure`.
+    pub fn measure_single_bmp(&mut self, reg: &mut ShaperRegistry, font: &FontSpec, c: u16) -> Option<f64> {
+        if !font.is_valid() || c < 0x20 || (0xD800..=0xDFFF).contains(&c) || is_invisible_bmp(c) {
+            return None;
+        }
+        let text = [c];
+        let hash = Self::hash_key(font.key_hash, false, &text);
+        if !self.table.is_empty() {
+            let mask = self.table.len() - 1;
+            let mut slot = (hash as usize) & mask;
+            loop {
+                let e = self.table[slot];
+                if (e.flags & FLAG_OCCUPIED) == 0 {
+                    break;
+                }
+                if e.hash == hash && e.font_hash == font.key_hash && (e.flags & FLAG_RTL) == 0 && e.text_len == 1 {
+                    let off = e.text_off as usize;
+                    if self.pool[off] == c {
+                        return Some(e.advance);
+                    }
+                }
+                slot = (slot + 1) & mask;
+            }
+        }
+
+        let (script_tag, is_rtl) = classify_single_bmp(c)?;
+        let face_idx = face_for(reg, font, u32::from(c));
+        let face = font.faces[face_idx];
+        let dir = if is_rtl { Direction::RightToLeft } else { Direction::LeftToRight };
+        let script = if script_tag == 0 { None } else { script_from_tag(script_tag) };
+        let m = reg.measure_utf16(
+            face.font_id,
+            &text,
+            0,
+            1,
+            dir,
+            script,
+            font.lang_id,
+            face.feat_id,
+            0.0,
+            0.0,
+            None,
+            false,
+        );
+        let advance = (m.advance * font.px) / f64::from(face.upem);
+
+        self.ensure_capacity();
+        let mask = self.table.len() - 1;
+        let mut slot = (hash as usize) & mask;
+        while (self.table[slot].flags & FLAG_OCCUPIED) != 0 {
+            slot = (slot + 1) & mask;
+        }
+        let text_off = self.pool.len() as u32;
+        self.pool.push(c);
+        self.table[slot] = CacheEntry {
+            hash,
+            font_hash: font.key_hash,
+            text_off,
+            text_len: 1,
+            flags: FLAG_OCCUPIED,
+            advance,
+            ascent: 0.0,
+            descent: 0.0,
+        };
+        self.count += 1;
+        Some(advance)
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -716,6 +791,117 @@ fn is_rtl_punct_bmp(c: u16) -> bool {
 #[inline]
 fn is_number_sep(c: u16) -> bool {
     matches!(c, 0x002E | 0x002C | 0x003A | 0x002F | 0x002B | 0x002D | 0x060C)
+}
+
+const HANI_BMP: &[(u16, u16)] = &[
+    (0x2E80, 0x2E99),
+    (0x2E9B, 0x2EF3),
+    (0x2F00, 0x2FD5),
+    (0x3005, 0x3005),
+    (0x3007, 0x3007),
+    (0x3021, 0x3029),
+    (0x3038, 0x303B),
+    (0x3400, 0x4DBF),
+    (0x4E00, 0x9FFF),
+    (0xF900, 0xFA6D),
+    (0xFA70, 0xFAD9),
+];
+
+const HIRA_BMP: &[(u16, u16)] = &[(0x3041, 0x3096), (0x309D, 0x309F)];
+
+const KANA_BMP: &[(u16, u16)] = &[
+    (0x30A1, 0x30FA),
+    (0x30FD, 0x30FF),
+    (0x31F0, 0x31FF),
+    (0x32D0, 0x32FE),
+    (0x3300, 0x3357),
+    (0xFF66, 0xFF6F),
+    (0xFF71, 0xFF9D),
+];
+
+const BOPO_BMP: &[(u16, u16)] = &[(0x02EA, 0x02EB), (0x3105, 0x312F), (0x31A0, 0x31BF)];
+
+const HANG_BMP: &[(u16, u16)] = &[
+    (0x1100, 0x11FF),
+    (0x302E, 0x302F),
+    (0x3131, 0x318E),
+    (0x3200, 0x321E),
+    (0x3260, 0x327E),
+    (0xA960, 0xA97C),
+    (0xAC00, 0xD7A3),
+    (0xD7B0, 0xD7C6),
+    (0xD7CB, 0xD7FB),
+    (0xFFA0, 0xFFBE),
+    (0xFFC2, 0xFFC7),
+    (0xFFCA, 0xFFCF),
+    (0xFFD2, 0xFFD7),
+    (0xFFDA, 0xFFDC),
+];
+
+/// Classifies a single BMP code unit for `measure_single_bmp`, matching `textRuns.ts`
+/// `scriptOf(c)` + `RTL` for CJK, Latin, Greek, Cyrillic, Hebrew, Arabic, and
+/// common punctuation/symbols (Zyyy/Zinh -> `0`).
+#[inline]
+fn classify_single_bmp(c: u16) -> Option<(u32, bool)> {
+    // Fast paths for the vast majority of CJK text.
+    if (0x4E00..=0x9FFF).contains(&c) || (0x3400..=0x4DBF).contains(&c) {
+        return Some((TAG_HANI, false));
+    }
+    if (0x3000..=0x30FF).contains(&c) {
+        if in_ranges16(HIRA_BMP, c) {
+            return Some((TAG_HIRA, false));
+        }
+        if in_ranges16(KANA_BMP, c) {
+            return Some((TAG_KANA, false));
+        }
+        if in_ranges16(HANI_BMP, c) {
+            return Some((TAG_HANI, false));
+        }
+        if (0x302E..=0x302F).contains(&c) {
+            return Some((TAG_HANG, false));
+        }
+        return Some((0, false));
+    }
+    if (0xFF00..=0xFFEF).contains(&c) {
+        if in_ranges16(LATN_BMP, c) {
+            return Some((TAG_LATN, false));
+        }
+        if in_ranges16(KANA_BMP, c) {
+            return Some((TAG_KANA, false));
+        }
+        if in_ranges16(HANG_BMP, c) {
+            return Some((TAG_HANG, false));
+        }
+        return Some((0, false));
+    }
+    if in_ranges16(HANI_BMP, c) {
+        return Some((TAG_HANI, false));
+    }
+    if in_ranges16(HANG_BMP, c) {
+        return Some((TAG_HANG, false));
+    }
+    if in_ranges16(BOPO_BMP, c) {
+        return Some((TAG_BOPO, false));
+    }
+    if in_ranges16(KANA_BMP, c) {
+        return Some((TAG_KANA, false));
+    }
+    if let Some(v) = classify_verified_bmp(c) {
+        return Some(v);
+    }
+    // Common CJK/symbol/punctuation blocks with Script=Common (Zyyy).
+    let common_cjk = (0x2000..=0x27BF).contains(&c)
+        || (0x2900..=0x2BFF).contains(&c)
+        || (0x2E00..=0x2E7F).contains(&c)
+        || (0x2FF0..=0x2FFF).contains(&c)
+        || (0x3190..=0x319F).contains(&c)
+        || (0x31C0..=0x31EF).contains(&c)
+        || (0x3220..=0x325F).contains(&c)
+        || (0x327F..=0x32CF).contains(&c)
+        || (0x32FF..=0x33FF).contains(&c)
+        || (0xFE10..=0xFE1F).contains(&c)
+        || (0xFE30..=0xFE6F).contains(&c);
+    if common_cjk { Some((0, false)) } else { None }
 }
 
 /// Classifies a BMP code unit into `(script_tag, is_rtl_script)` if it belongs
