@@ -15,7 +15,7 @@
   "answers": ["Q272"],
   "gotchas": [],
   "related": ["anchors-through-a-revision", "proof-sheet-diagnostics"],
-  "engine": { "postext": "1.123.1" },
+  "engine": { "postext": "1.139.6" },
   "kit": ["core", "fonts", "viewer"],
   "sample": {
     "locales": ["en", "es"]
@@ -28,6 +28,12 @@
     "pages": "all",
     "doc": [2, 3],
     "sandbox": "first"
+  },
+  "folio": {
+    "paper": { "type": "uncoated", "grammage": 100, "shade": "#faf8f4" },
+    "binding": { "type": "saddleStitch", "cover": "case", "coverMaterial": "cloth", "coverColor": "#7a3f5e" },
+    "surface": { "type": "linen" },
+    "lighting": { "environment": "daylight" }
   },
   "credits": {
     "authors": [
@@ -51,5 +57,5 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-12-12",
-  "updated": "2026-12-12"
+  "updated": "2026-12-17"
 }

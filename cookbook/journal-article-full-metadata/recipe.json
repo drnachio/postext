@@ -10,12 +10,12 @@
   "outputs": ["canvas"],
   "features": {
     "primary": ["article-metadata", "jats-output"],
-    "also": ["frontmatter", "opener-design", "running-heads", "page-role-filters", "math", "citation-styles", "generated-bibliography", "table-style", "captions", "paragraph-styles", "heading-attributes", "mirrored-margins", "color-palette"]
+    "also": ["frontmatter", "opener-design", "running-heads", "page-role-filters", "math", "citation-styles", "generated-bibliography", "table-style", "captions", "paragraph-styles", "heading-attributes", "mirrored-margins", "color-palette", "inline-embeds", "screen-overrides"]
   },
   "answers": ["Q273"],
   "gotchas": [],
   "related": ["pmc-ready-article", "medical-article-vancouver", "journal-article-with-maths", "protein-paper-methods-section"],
-  "engine": { "postext": "1.128.0", "math": true },
+  "engine": { "postext": "1.139.6", "math": true },
   "kit": ["core", "fonts", "viewer"],
   "sample": {
     "locales": ["en", "es"]
@@ -23,7 +23,14 @@
   "capture": {
     "hero": 1,
     "card": "page",
-    "pages": "all"
+    "pages": "all",
+    "expect": { "pages": [3, 3] }
+  },
+  "folio": {
+    "paper": { "type": "uncoated", "grammage": 100, "texture": "smooth" },
+    "binding": { "type": "paperback", "cover": "case", "coverMaterial": "paper", "coverColor": "#6b3f6e" },
+    "surface": { "type": "plain", "color": "#e5e0e6" },
+    "lighting": { "environment": "overcast" }
   },
   "credits": {
     "authors": [
@@ -47,5 +54,5 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-12-12",
-  "updated": "2026-12-12"
+  "updated": "2026-12-17"
 }

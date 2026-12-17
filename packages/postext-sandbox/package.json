@@ -180,8 +180,7 @@
     "postext-folio": "workspace:*",
     "postext-idml": "workspace:*",
     "postext-pdf": "workspace:*",
-    "postext-scorm": "workspace:*",
-    "tailwind-merge": "^3.7.3"
+    "postext-scorm": "workspace:*"
   },
   "devDependencies": {
     "@postext/typescript-config": "workspace:*",

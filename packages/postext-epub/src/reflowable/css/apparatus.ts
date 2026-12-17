@@ -40,9 +40,9 @@ export function createApparatusRules(deps: ApparatusRulesDeps) {
   out.push(rule('a.pt-noteref', ['text-decoration: none', color(body.referenceColor)]));
   out.push(rule('a[role="doc-backlink"]', ['text-decoration: none']));
   out.push(rule('nav.pt-toc ol', ['list-style: none', 'padding-inline-start: 0']));
-  out.push(rule('nav.pt-toc li', ['margin-block-start: 0.3em']));
+  out.push(rule('nav.pt-toc li', ['display: block', 'margin-block-start: 0.3em']));
   out.push(rule('nav.pt-toc a', ['text-decoration: none', 'color: inherit']));
-  out.push(rule('nav.pt-toc li > .pt-lbl:first-child', ['margin-inline-start: 0', 'min-width: 2em']));
+  out.push(rule('nav.pt-toc li > .pt-lbl:first-child', ['float: none', 'display: inline-block', 'margin-inline-start: 0', 'padding-inline-end: 0', 'min-width: 2em']));
   out.push(rule('.pt-toc-part', ['font-weight: bold', 'margin-block-start: 0.8em']));
   out.push(rule('.pt-toc-subtitle', ['font-style: italic', 'font-size: 0.9em']));
   const bib = config.citations.bibliography;

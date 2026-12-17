@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 238 · The pages a revision changed ═════════════════════════
 // https://postext.dev/en/cookbook/pages-a-revision-changed
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: none
-// Fonts: Literata, Work Sans (SIL OFL 1.1) · Needs postext ≥ 1.123.1
+// Fonts: Literata, Work Sans (SIL OFL 1.1) · Needs postext ≥ 1.139.6
 // The draft and the revision of a handbook compared page by page, as `postext diff` does in CI:
 // the pages that changed, moved, came or went, painted before | after | difference.
 import { buildDocumentWithFonts, renderPageToCanvas } from 'https://esm.sh/postext';
@@ -10,30 +10,35 @@ const LANG = 'en'; // @lang: the language of the sample document ('en' | 'es')
 const RECIPE = 'pages-a-revision-changed';
 
 // ─── 1 · Design ─────────────────────────────────────────────────────────────
-// Ink, a heather accent for kickers and folios, a grey for the running heads.
-const palette = { ink: '#1f1d1a', heather: '#7a3f5e', muted: '#6d6760' };
+// Ink, a heather accent for kickers and folios, a soft tint band for openers, and warm greys.
+const palette = {
+  ink: '#1f1d1a', heather: '#7a3f5e', muted: '#6d6760', tint: '#f3edf0', rule: '#d8ccd2',
+};
 const col = (id) => ({ hex: palette[id], model: 'hex', paletteId: id });
 const colorPalette = [
   ...Object.entries(palette).map(([id, hex]) => ({ id, name: id, value: { hex, model: 'hex' } })),
   { id: 'main-color', name: 'heather (defaults)', value: { hex: palette.heather, model: 'hex' } },
 ];
-const [LEAD, SANS] = [13.5, 'Work Sans']; // pt of body leading; the face of heads and labels
+const [LEAD, SANS, folio] = [13.5, 'Work Sans', { fontWeight: 600, color: col('heather') }];
+const bandBox = (id, y, height, fill) => ({ kind: 'box', id, style: { backgroundColor: col(fill) },
+  placement: { anchor: { to: 'page', edge: 'top-left' }, offset: { x: mm(0), y },
+    size: { width: 'fill', height } } });
 
-const opener = { enabled: true, minHeight: mm(40), slot: { elements: [
+const opener = { enabled: true, minHeight: mm(44), slot: { elements: [
+  bandBox('band', mm(0), mm(52), 'tint'), bandBox('bar', mm(0), mm(2), 'heather'),
+  bandBox('seam', mm(52), pt(0.5), 'rule'),
   { kind: 'text', id: 'kicker', content: '{attr.kicker}', fontFamily: SANS, fontSize: pt(7.5),
     fontWeight: 600, letterSpacing: pt(1.4), textTransform: 'uppercase', color: col('heather'),
-    align: 'left',
-    placement: { anchor: { to: 'container', edge: 'top-left' }, offset: { x: mm(0), y: mm(8) } } },
-  { kind: 'text', id: 'title', content: '{titleText}', fontFamily: 'Literata', fontSize: pt(21),
+    placement: { anchor: { to: 'container', edge: 'top-left' }, offset: { x: mm(0), y: mm(4) } } },
+  { kind: 'text', id: 'title', content: '{titleText}', fontFamily: 'Literata', fontSize: pt(24),
     lineHeight: 1.1, fontWeight: 600, color: col('ink'), align: 'left',
     placement: { anchor: { to: '#kicker', edge: 'below' }, offset: { x: mm(0), y: mm(2.5) },
-      size: { width: mm(90), height: 'auto' } } },
+      size: { width: mm(92), height: 'auto' } } },
 ] } };
 const head = (id, content, parity, edge, x, extra = {}) => ({ kind: 'text', id, content, parity,
   pages: 'body', fontFamily: SANS, fontSize: pt(6.5), fontWeight: 500, letterSpacing: pt(1),
   textTransform: 'uppercase', color: col('muted'),
   placement: { anchor: { to: 'page', edge }, offset: { x: mm(x), y: mm(10) } }, ...extra });
-const folio = { fontWeight: 600, color: col('heather') };
 
 const config = {
   locale: t({ en: 'en-gb', es: 'es' }),
@@ -47,14 +52,13 @@ const config = {
     hyphenation: { enabled: true }, optimalLineBreaking: true,
     avoidWidows: true, avoidOrphans: true, avoidRunts: true },
   headings: { fontFamily: SANS, color: col('ink'), fontWeight: 600, levels: [
-    { level: 1, fontFamily: 'Literata', fontSize: pt(21), breakBefore: { parity: 'odd' },
+    { level: 1, fontFamily: 'Literata', fontSize: pt(24), breakBefore: { parity: 'odd' },
       advancedDesign: opener },
     { level: 2, fontSize: pt(10.5), lineHeight: pt(LEAD), color: col('heather'),
       marginTop: pt(LEAD), marginBottom: pt(LEAD / 3) },
     { level: 3, fontSize: pt(9), marginTop: pt(LEAD / 2), marginBottom: pt(0) },
   ] },
-  unorderedLists: { bulletChar: '–', color: col('heather'), fontWeight: 400,
-    marginTop: pt(0), marginBottom: pt(0) },
+  unorderedLists: { bulletChar: '–', color: col('heather'), marginTop: pt(0), marginBottom: pt(0) },
   paragraphStyles: [{ id: 'colophon', fontFamily: SANS, fontSize: pt(6.5), lineHeight: pt(9),
     fontWeight: 500, color: col('muted'), firstLineIndent: pt(0), marginTop: pt(LEAD * 2) }],
   header: { elements: [
@@ -64,6 +68,8 @@ const config = {
     head('recto-folio', '{pageNumber}', 'odd', 'top-right', -14, folio),
   ] },
   footer: { elements: [] },
+  htmlViewer: { overrides: {
+    headings: { levels: [{ level: 1, breakBefore: { parity: 'any' } }] } } },
 };
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
@@ -87,8 +93,7 @@ async function layOutBook(chapters) {
   }
   return docs;
 }
-const before = await layOutBook(DRAFT);
-const after = await layOutBook(REVISION);
+const [before, after] = [await layOutBook(DRAFT), await layOutBook(REVISION)];
 // #endregion
 
 // #region digests: two keys a page, from its blocks and lines, as layoutDigest.ts makes them
@@ -209,10 +214,9 @@ const count = (kind) => (kind === 'unchanged' ? diff.unchanged
 const where = (c) => (c.kind === 'added' ? `${SAY.fresh} ${c.after.label}`
   : c.kind === 'removed' ? `${c.before.label} (${SAY.gone})`
     : c.before.label === c.after.label ? c.after.label : `${c.before.label} → ${c.after.label}`);
-const el = (tag, text = '', className = '', ...children) => {
-  const node = Object.assign(document.createElement(tag), { textContent: text, className });
-  node.append(...children);
-  return node;
+const el = (tag, text = '', className = '', ...kids) => {
+  const n = Object.assign(document.createElement(tag), { textContent: text, className });
+  return (n.append(...kids), n);
 };
 const table = (heads, rows) => {
   const tbl = el('table');
@@ -226,9 +230,8 @@ const perChapter = [1, 2].map((n) => [n, ...[before, after].map((d) => d[n - 1].
 const totals = ['changed', 'moved', 'added', 'removed', 'unchanged']
   .map((k) => `${count(k)} ${word(k, count(k))}`).join(', ');
 const $ = (id) => document.getElementById(id);
-$('kicker').textContent = SAY.kicker;
-$('headline').textContent = SAY.title;
-$('totals').textContent = `${diff.pagesBefore} → ${diff.pagesAfter} ${SAY.pages}: ${totals}.`;
+[$('kicker').textContent, $('headline').textContent, $('totals').textContent] = [
+  SAY.kicker, SAY.title, `${diff.pagesBefore} → ${diff.pagesAfter} ${SAY.pages}: ${totals}.`];
 $('tables').replaceChildren(table(SAY.head.slice(0, 4), perChapter),
   table(SAY.head.slice(4), diff.changes.map((c) => [where(c), word(c.kind)])));
 $('changes').replaceChildren(...diff.changes.map((c) => {
@@ -250,16 +253,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: drnachio/postext@v1.125.0
+      - uses: drnachio/postext@v1.139.6
         with:
           book: book/
           command: check
           previews: changed`;
 $('command').textContent = `# the same comparison in any shell
-postext diff base/ head/ --summary changes.md --images previews/`;
+postext diff base/ head/ \\
+  --summary changes.md --images previews/`;
 // #endregion
 
-showPages(after, { title: t({ en: 'The First Season · the revision',
-  es: 'La primera temporada · la revisión' }) });
+showPages(after, { title: t({ en: 'The First Season', es: 'La primera temporada' }) });
 
 // @kit core fonts viewer · the Cookbook inlines cookbook/_kit/*.js here

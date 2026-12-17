@@ -657,9 +657,6 @@ importers:
       postext-scorm:
         specifier: workspace:*
         version: link:../postext-scorm
-      tailwind-merge:
-        specifier: ^3.7.3
-        version: 3.7.3
     devDependencies:
       '@postext/typescript-config':
         specifier: workspace:*

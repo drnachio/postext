@@ -265,18 +265,24 @@ export function createTextRules(deps: TextRulesDeps) {
   }
   const sameItemGap = em(ul.itemSpacing) === em(ol.itemSpacing);
   if (sameItemGap) {
-    out.push(rule('li', [ol.itemSpacing.value > 0 && `margin-block-start: ${em(ol.itemSpacing)}`]));
+    out.push(rule('li', ['display: flow-root', ol.itemSpacing.value > 0 && `margin-block-start: ${em(ol.itemSpacing)}`]));
   } else {
+    out.push(rule('li', ['display: flow-root']));
     out.push(rule('ul > li', [ul.itemSpacing.value > 0 && `margin-block-start: ${em(ul.itemSpacing)}`]));
     out.push(rule('ol > li', [ol.itemSpacing.value > 0 && `margin-block-start: ${em(ol.itemSpacing)}`]));
   }
   out.push(rule('li li', ['margin-block-start: 0']));
+  // Float hanging markers out of the line box so justified list items do not
+  // stretch the space after `.pt-lbl` and line 1 aligns with wrapped lines (#2372).
   out.push(rule('li > .pt-lbl:first-child', [
-    'display: inline-block',
+    'float: left',
     'min-width: 1.6em',
     'margin-inline-start: -1.6em',
+    'padding-inline-end: 0.35em',
+    'box-sizing: border-box',
     'text-indent: 0',
   ]));
+  out.push(rule('[dir="rtl"] li > .pt-lbl:first-child, li[dir="rtl"] > .pt-lbl:first-child', ['float: right']));
   out.push(rule('ul > li > .pt-lbl:first-child', [ul.fontFamily !== body.fontFamily && fam(ul.fontFamily), color(legibleOnLight(ul.color, [bodyInk, darkInk], inkMax)), ul.fontWeight !== body.fontWeight && `font-weight: ${ul.fontWeight}`]));
   out.push(rule('ol > li > .pt-lbl:first-child', [ol.fontFamily !== body.fontFamily && fam(ol.fontFamily), color(legibleOnLight(ol.color, [bodyInk, darkInk], inkMax)), ol.fontWeight !== body.fontWeight && `font-weight: ${ol.fontWeight}`]));
   out.push(rule('.pt-done', ['text-decoration: line-through']));

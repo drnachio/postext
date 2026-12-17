@@ -139,7 +139,7 @@ export function createVerseRules(deps: VerseRulesDeps) {
     ]));
     out.push(rule('.pt-conum + .pt-conum', ['margin-left: 0.25em']));
     if (co.glyph !== 'parenthesised') out.push(rule('.pt-conum-p', ['display: none']));
-    out.push(rule('.pt-lbl.pt-conum', ['margin-left: 0', 'margin-right: 0.4em', 'font-size: 0.8em']));
+    out.push(rule('li > .pt-lbl.pt-conum:first-child', ['min-width: 1.3em', 'margin-left: 0', 'margin-inline-start: -1.6em', 'margin-right: 0.4em', 'padding: 0 0.15em', 'font-size: 0.8em']));
   }
   // Drop caps (#623): float the initial on the start side, sized to
   // `lines`. CSS `initial-letter` only applies to `::first-letter` in

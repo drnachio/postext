@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "journal-article-full-metadata",
-  "sourceHash": "187044ab649601784805cb8ba28e0398d845031623d3d1d8c7554dcbb44512fe",
+  "sourceHash": "81aeb841bf51697f182409d40d454c204e50d8922f88d7a27139ca7ef31160fc",
   "engine": {
-    "postext": "1.128.0",
+    "postext": "1.139.7",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-12T19:33:04.969Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-17T06:48:27.645Z",
   "variants": {
     "en": {
-      "hash8": "726e9c90",
-      "vdtHash": "0e2c8f3ca772c32cb9c594f9e16951390585619d",
+      "hash8": "b8294e08",
+      "vdtHash": "bc870d56aa6b5704eeeb8d5edad6f043baf4a313",
       "timings": {
-        "importMs": 611,
-        "fontsMs": 1721,
-        "buildMs": 271,
-        "totalMs": 3320,
+        "importMs": 1727,
+        "fontsMs": 88,
+        "buildMs": 154,
+        "totalMs": 2987,
         "builds": 1
       },
       "specimen": {
@@ -29,8 +29,8 @@
         "mirror": true,
         "body": {
           "family": "Crimson Pro",
-          "sizePt": 10.5,
-          "leadingPt": 14
+          "sizePt": 10,
+          "leadingPt": 13.4
         },
         "families": [
           "Crimson Pro",
@@ -38,7 +38,7 @@
           "Libre Franklin@tnum"
         ],
         "pages": 3,
-        "ownLines": 159
+        "ownLines": 170
       },
       "pages": [
         {
@@ -49,7 +49,7 @@
           "h": 1412,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 120064,
+          "bytes": 121982,
           "alt": "Opening page 77: Morning temperature and the first foraging flights of bumblebees on an upland meadow."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1412,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 101940,
+          "bytes": 77740,
           "alt": "Page 78: METHODS."
         },
         {
@@ -71,7 +71,7 @@
           "h": 1412,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 108908,
+          "bytes": 114474,
           "alt": "Page 79: DISCUSSION. Table 1. Air temperature and bumblebees on the 24 transects, means of 18 mornings."
         }
       ],
@@ -99,12 +99,13 @@
       },
       "sandbox": {
         "file": "journal-article-full-metadata.postext",
-        "bytes": 25316,
+        "bytes": 26427,
+        "folio": "8d93b1df",
         "chapters": [
           {
             "pages": 3,
-            "hash": "1760266046bbe6f4",
-            "lines": "467ddf53fe5b4d57"
+            "hash": "879daa357356eec5",
+            "lines": "34cfec0ae22a112a"
           }
         ]
       },
@@ -128,6 +129,7 @@
           "bodyText.avoidRunts",
           "bodyText.avoidWidows",
           "bodyText.boldColor",
+          "bodyText.boldFontWeight",
           "bodyText.color",
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
@@ -149,6 +151,8 @@
           "citations.bibliography",
           "citations.bibliography.fontSize",
           "citations.bibliography.lineHeight",
+          "citations.bibliography.title",
+          "citations.hyphenateNames",
           "citations.style",
           "colorPalette",
           "colorPalette[].id",
@@ -197,6 +201,10 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].textTransform",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
           "layout",
           "layout.layoutType",
           "locale",
@@ -209,8 +217,6 @@
           "page.margins.mirror",
           "page.margins.right",
           "page.margins.top",
-          "page.pageNumbering",
-          "page.pageNumbering.startAt",
           "page.sizePreset",
           "page.width",
           "paragraphStyles",
@@ -245,7 +251,8 @@
           "tableStyle.headerColor",
           "tableStyle.headerFontFamily",
           "tableStyle.headerFontSize",
-          "tableStyle.rules"
+          "tableStyle.rules",
+          "tableStyle.splitInline"
         ],
         "configSections": [
           "bodyText",
@@ -255,6 +262,7 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -262,8 +270,8 @@
           "resourceTypes",
           "tableStyle"
         ],
-        "configLeaves": 368,
-        "designElements": 16,
+        "configLeaves": 404,
+        "designElements": 18,
         "directives": [
           ":::abstract",
           ":::paragraphs",
@@ -302,18 +310,13 @@
             "style": "normal"
           },
           {
-            "family": "Crimson Pro",
-            "weight": 700,
-            "style": "normal"
-          },
-          {
             "family": "Libre Franklin@tnum",
             "weight": 400,
             "style": "normal"
           },
           {
             "family": "Libre Franklin@tnum",
-            "weight": 700,
+            "weight": 600,
             "style": "normal"
           },
           {
@@ -353,32 +356,32 @@
           "page-role-filters",
           "paragraph-styles",
           "resource-types",
-          "roman-front-matter",
+          "screen-overrides",
           "table-model"
         ],
         "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 1,
+        "iterationCount": 4,
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.86
+          "worst": 2
         },
         "raggedLines": {
           "count": 0
         },
+        "runtFixes": {
+          "count": 2,
+          "tracked": 2,
+          "worst": 10
+        },
         "findings": [
           {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 11.6 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
-            "check": "vdt",
+            "check": "C35",
             "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "2 paragraphs set a line short with tracking (worst −10‰, the cap): p. 3 −10‰ “Goulson, D. (2010). Bumblebees: Behaviour, Ecolo…”, p. 3 −5‰ “We thank the farmers of Low Moss for access to t…”"
           },
           {
             "check": "sandbox",
@@ -394,13 +397,13 @@
       }
     },
     "es": {
-      "hash8": "2335e1ea",
-      "vdtHash": "2a93f658ea29f03ed51fa91018f23b73a491bc81",
+      "hash8": "cf1ba451",
+      "vdtHash": "9a2a86ef2d2327110115efdecf4c6b0312d9c887",
       "timings": {
-        "importMs": 608,
-        "fontsMs": 1705,
-        "buildMs": 288,
-        "totalMs": 3321,
+        "importMs": 1737,
+        "fontsMs": 122,
+        "buildMs": 140,
+        "totalMs": 2991,
         "builds": 1
       },
       "specimen": {
@@ -413,16 +416,16 @@
         "mirror": true,
         "body": {
           "family": "Crimson Pro",
-          "sizePt": 10.5,
-          "leadingPt": 14
+          "sizePt": 10,
+          "leadingPt": 13.4
         },
         "families": [
           "Crimson Pro",
           "Libre Franklin",
           "Libre Franklin@tnum"
         ],
-        "pages": 4,
-        "ownLines": 159
+        "pages": 3,
+        "ownLines": 170
       },
       "pages": [
         {
@@ -433,7 +436,7 @@
           "h": 1412,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 125048,
+          "bytes": 131892,
           "alt": "Página de apertura 77: La temperatura de la mañana y los primeros vuelos de pecoreo de los abejorros en un prado de montaña."
         },
         {
@@ -444,7 +447,7 @@
           "h": 1412,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 96610,
+          "bytes": 83182,
           "alt": "Página 78: MÉTODOS."
         },
         {
@@ -455,19 +458,8 @@
           "h": 1412,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 105504,
-          "alt": "Página 79: RESULTADOS. Tabla 1. Temperatura del aire y abejorros en los 24 transectos, medias de 18 mañanas."
-        },
-        {
-          "n": 4,
-          "label": "80",
-          "role": "body",
-          "w": 1000,
-          "h": 1412,
-          "file": "p04.webp",
-          "strip": "p04.s.webp",
-          "bytes": 35896,
-          "alt": "Página 80."
+          "bytes": 118478,
+          "alt": "Página 79: DISCUSIÓN. Tabla 1. Temperatura del aire y abejorros en los 24 transectos, medias de 18 mañanas."
         }
       ],
       "spreads": [
@@ -478,10 +470,6 @@
         [
           1,
           2
-        ],
-        [
-          3,
-          null
         ]
       ],
       "card": {
@@ -498,12 +486,13 @@
       },
       "sandbox": {
         "file": "journal-article-full-metadata.postext",
-        "bytes": 25848,
+        "bytes": 27330,
+        "folio": "8d93b1df",
         "chapters": [
           {
-            "pages": 4,
-            "hash": "f822ffb9a5796e91",
-            "lines": "969ae3a5398992a3"
+            "pages": 3,
+            "hash": "ee96c9a11a11be57",
+            "lines": "ebfc5bd11257230f"
           }
         ]
       },
@@ -527,6 +516,7 @@
           "bodyText.avoidRunts",
           "bodyText.avoidWidows",
           "bodyText.boldColor",
+          "bodyText.boldFontWeight",
           "bodyText.color",
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
@@ -548,6 +538,8 @@
           "citations.bibliography",
           "citations.bibliography.fontSize",
           "citations.bibliography.lineHeight",
+          "citations.bibliography.title",
+          "citations.hyphenateNames",
           "citations.style",
           "colorPalette",
           "colorPalette[].id",
@@ -596,6 +588,10 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].textTransform",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
           "layout",
           "layout.layoutType",
           "locale",
@@ -608,8 +604,6 @@
           "page.margins.mirror",
           "page.margins.right",
           "page.margins.top",
-          "page.pageNumbering",
-          "page.pageNumbering.startAt",
           "page.sizePreset",
           "page.width",
           "paragraphStyles",
@@ -644,7 +638,8 @@
           "tableStyle.headerColor",
           "tableStyle.headerFontFamily",
           "tableStyle.headerFontSize",
-          "tableStyle.rules"
+          "tableStyle.rules",
+          "tableStyle.splitInline"
         ],
         "configSections": [
           "bodyText",
@@ -654,6 +649,7 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -661,8 +657,8 @@
           "resourceTypes",
           "tableStyle"
         ],
-        "configLeaves": 368,
-        "designElements": 16,
+        "configLeaves": 404,
+        "designElements": 18,
         "directives": [
           ":::abstract",
           ":::paragraphs",
@@ -701,18 +697,13 @@
             "style": "normal"
           },
           {
-            "family": "Crimson Pro",
-            "weight": 700,
-            "style": "normal"
-          },
-          {
             "family": "Libre Franklin@tnum",
             "weight": 400,
             "style": "normal"
           },
           {
             "family": "Libre Franklin@tnum",
-            "weight": 700,
+            "weight": 600,
             "style": "normal"
           },
           {
@@ -752,7 +743,7 @@
           "page-role-filters",
           "paragraph-styles",
           "resource-types",
-          "roman-front-matter",
+          "screen-overrides",
           "table-model"
         ],
         "suggestedLevel": 3
@@ -763,16 +754,26 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.7
+          "worst": 1.66
         },
         "raggedLines": {
           "count": 0
         },
+        "runtFixes": {
+          "count": 1,
+          "tracked": 1,
+          "worst": 10
+        },
         "findings": [
           {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 12.3 % colour, pictures or display type (aim for 25 %+)"
+            "check": "C35",
+            "severity": "info",
+            "detail": "1 paragraph set a line short with tracking (worst −10‰, the cap): p. 3 −10‰ “Agradecemos a los agricultores de Low Moss el ac…”"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

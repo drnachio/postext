@@ -33,7 +33,8 @@
       "captions",
       "paragraph-styles",
       "mirrored-margins",
-      "color-palette"
+      "color-palette",
+      "screen-overrides"
     ]
   },
   "answers": [
@@ -47,15 +48,16 @@
     "accessible-tagged-pdf"
   ],
   "engine": {
-    "postext": "1.128.0",
-    "postextPdf": "1.128.0",
+    "postext": "1.139.7",
+    "postextPdf": "1.139.7",
     "math": true
   },
   "kit": [
     "core",
     "fonts",
     "viewer",
-    "pdf"
+    "pdf",
+    "images"
   ],
   "sample": {
     "locales": [
@@ -71,7 +73,33 @@
       "width": 1000,
       "height": 960
     },
-    "pages": "all"
+    "pages": "all",
+    "expect": {
+      "pages": [
+        2,
+        2
+      ]
+    }
+  },
+  "folio": {
+    "paper": {
+      "type": "uncoated",
+      "grammage": 100,
+      "texture": "smooth"
+    },
+    "binding": {
+      "type": "saddleStitch",
+      "cover": "case",
+      "coverMaterial": "paper",
+      "coverColor": "#0b5d6b"
+    },
+    "surface": {
+      "type": "plain",
+      "color": "#e3ebec"
+    },
+    "lighting": {
+      "environment": "overcast"
+    }
   },
   "credits": {
     "authors": [
@@ -107,5 +135,5 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-12-12",
-  "updated": "2026-12-12"
+  "updated": "2026-12-17"
 }

@@ -9,7 +9,7 @@ aliases: ["PubMed Central", "PMC", "JATS XML", "PMC パッケージ", "学術誌
 
 ## できあがり
 
-2 段組の薬理学論文の A4 2 ページです。内容はクレアチニンクリアランスに応じたゲンタマイシン 1 日 1 回投与の間隔で、番号付きの数式 4 つ、表 1 つ、BibTeX の文献 4 件を AMA 形式で印字したシミュレーションです。ページの上には PubMed Central の作業台を置きます。PMC のルールによる JATS XML の検査、ライセンスを外したコピーの同じ検査、PDF とともに PMC パッケージを作るボタン、zip の中のファイル、そして XML そのものです。研究はこのレシピのための架空のもので、数値は投与の指針ではありません。書き出し、プロファイル、パッケージは[学術誌の論文と JATS](/ja/docs/journal-articles)で説明しています。
+2 段組の薬理学論文の A4 2 ページです。内容はクレアチニンクリアランスに応じたゲンタマイシン 1 日 1 回投与の間隔で、番号付きの数式 4 つ、表 1 つ、濃度推移の図 1 つ、BibTeX の文献 4 件を AMA 形式で印字したシミュレーションです。ページの上には PubMed Central の作業台を置きます。PMC のルールによる JATS XML の検査、ライセンスを外したコピーの同じ検査、PDF と PNG 図版を入れた PMC パッケージを作るボタン、zip の中のファイル、そして XML そのものです。研究はこのレシピのための架空のもので、数値は投与の指針ではありません。書き出し、プロファイル、パッケージは[学術誌の論文と JATS](/ja/docs/journal-articles)で説明しています。
 
 ## 作り方
 
@@ -101,6 +101,6 @@ const deposit = crossrefDeposit(result.article, {
 
 ## よくあるつまずき
 
-- PMC が受け取る図版は TIFF、JPEG、PNG、EPS です。SVG の図版には `figureFormat: 'png'` と `rasterize` 関数が必要で、ないと `jatsChecks` が指摘します。
+- PMC が受け取る図版は TIFF、JPEG、PNG、EPS です。このレシピは印刷用に図 1 を SVG で描き、`figureFormat: 'png'` と `rasterize` で変換します。省くと `jatsChecks` が SVG を指摘します。
 - 引用エンジンを登録しないと文献に印字形がなく、`jatsDocument` が `citationsUnformatted` で警告します。`references: 'element'` なら構造化した形だけを書きます。
 - プロファイルが調べるのは組版で誤りやすい点です。納品の前の DTD や PMC 自身のチェックの代わりにはなりません。

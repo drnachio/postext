@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "pmc-ready-article",
-  "sourceHash": "0a935bda5250f0961799537b818cea88e92d73d4141634955a6e41bba3b7953c",
+  "sourceHash": "8ef64bd19259cabe23a33bae328bc5b769579f04a54e4e3f2195b95727dbf604",
   "engine": {
-    "postext": "1.128.0",
-    "postextPdf": "1.128.0",
+    "postext": "1.139.7",
+    "postextPdf": "1.139.7",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-12T19:33:08.566Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-17T07:13:48.312Z",
   "variants": {
     "en": {
-      "hash8": "c0bd3eab",
-      "vdtHash": "03b1db8b0bd7de4c561a8561fdc1a770793c892a",
+      "hash8": "1d3dc7cd",
+      "vdtHash": "1f0706a57a9293e81121e863bbd90be610ae906b",
       "timings": {
-        "importMs": 727,
-        "fontsMs": 135,
-        "buildMs": 47,
-        "totalMs": 1792,
+        "importMs": 793,
+        "fontsMs": 152,
+        "buildMs": 169,
+        "totalMs": 1879,
         "builds": 1
       },
       "specimen": {
@@ -31,8 +31,8 @@
         "mirror": true,
         "body": {
           "family": "IBM Plex Serif",
-          "sizePt": 9.2,
-          "leadingPt": 12.6
+          "sizePt": 9,
+          "leadingPt": 12.2
         },
         "families": [
           "IBM Plex Sans",
@@ -40,7 +40,7 @@
           "IBM Plex Serif"
         ],
         "pages": 2,
-        "ownLines": 192
+        "ownLines": 250
       },
       "pages": [
         {
@@ -51,7 +51,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 157060,
+          "bytes": 185274,
           "alt": "Opening page 412: Dosing intervals for once-daily gentamicin from creatinine clearance: a simulation study."
         },
         {
@@ -62,8 +62,8 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 87748,
-          "alt": "Page 413: Discussion. Table 1. Elimination, half-life and dosing interval by creatinine clearance."
+          "bytes": 131706,
+          "alt": "Page 413: Discussion. Table 1. Elimination, half-life and dosing interval by creatinine clearance. · Figure 1. Simulated gentamicin decay after a 20 mg/L peak across five clearances, against the 1 mg/L trough limit (dashed)."
         }
       ],
       "spreads": [
@@ -90,12 +90,13 @@
       },
       "sandbox": {
         "file": "pmc-ready-article.postext",
-        "bytes": 32291,
+        "bytes": 91809,
+        "folio": "29914124",
         "chapters": [
           {
             "pages": 2,
-            "hash": "d2d7535e116936f4",
-            "lines": "3dbf0e51972371fb"
+            "hash": "6bf089d448d0ec8a",
+            "lines": "529019045c4cbf1e"
           }
         ]
       },
@@ -108,11 +109,13 @@
           "decompressWoff2",
           "defaultResourceTypes",
           "initMathEngine",
+          "inlineSvgFonts",
           "jatsChecks",
           "jatsDocument",
           "jatsPackage",
           "parseTSV",
           "registerCitationEngine",
+          "registerResourceImage",
           "renderPageToCanvas",
           "renderToPdf"
         ],
@@ -122,6 +125,7 @@
           "bodyText.avoidRunts",
           "bodyText.avoidWidows",
           "bodyText.boldColor",
+          "bodyText.boldFontWeight",
           "bodyText.color",
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
@@ -142,7 +146,11 @@
           "citations",
           "citations.bibliography",
           "citations.bibliography.fontSize",
+          "citations.bibliography.labelAlign",
+          "citations.bibliography.labelWidth",
           "citations.bibliography.lineHeight",
+          "citations.bibliography.title",
+          "citations.hyphenateNames",
           "citations.style",
           "colorPalette",
           "colorPalette[].id",
@@ -197,6 +205,10 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -213,12 +225,11 @@
           "page.margins.mirror",
           "page.margins.right",
           "page.margins.top",
-          "page.pageNumbering",
-          "page.pageNumbering.startAt",
           "page.sizePreset",
           "page.width",
           "paragraphStyles",
           "paragraphStyles[].boldColor",
+          "paragraphStyles[].boldFontWeight",
           "paragraphStyles[].color",
           "paragraphStyles[].firstLineIndent",
           "paragraphStyles[].fontFamily",
@@ -253,7 +264,8 @@
           "tableStyle.headerColor",
           "tableStyle.headerFontFamily",
           "tableStyle.headerFontSize",
-          "tableStyle.rules"
+          "tableStyle.rules",
+          "tableStyle.splitInline"
         ],
         "configSections": [
           "bodyText",
@@ -264,6 +276,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "math",
@@ -272,8 +285,8 @@
           "resourceTypes",
           "tableStyle"
         ],
-        "configLeaves": 371,
-        "designElements": 16,
+        "configLeaves": 421,
+        "designElements": 18,
         "directives": [
           ":::abstract",
           ":::paragraphs",
@@ -292,7 +305,7 @@
           ":ref"
         ],
         "resources": {
-          "svg": 0,
+          "svg": 1,
           "bitmap": 0,
           "table": 1
         },
@@ -304,12 +317,12 @@
           },
           {
             "family": "IBM Plex Sans@tnum",
-            "weight": 700,
+            "weight": 600,
             "style": "italic"
           },
           {
             "family": "IBM Plex Sans@tnum",
-            "weight": 700,
+            "weight": 600,
             "style": "normal"
           },
           {
@@ -323,11 +336,6 @@
             "style": "normal"
           },
           {
-            "family": "IBM Plex Sans",
-            "weight": 700,
-            "style": "normal"
-          },
-          {
             "family": "IBM Plex Serif",
             "weight": 400,
             "style": "italic"
@@ -339,7 +347,7 @@
           },
           {
             "family": "IBM Plex Serif",
-            "weight": 700,
+            "weight": 600,
             "style": "normal"
           }
         ],
@@ -362,7 +370,8 @@
           "pdf-export",
           "pdf-fonts",
           "resource-types",
-          "roman-front-matter",
+          "resources",
+          "screen-overrides",
           "super-subscripts",
           "table-model",
           "unnumbered-headings"
@@ -371,20 +380,30 @@
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 3,
+        "iterationCount": 4,
         "looseLines": {
-          "count": 0,
-          "share": 0,
-          "worst": 2
+          "count": 1,
+          "share": 0.0154,
+          "worst": 2.26
         },
         "raggedLines": {
           "count": 0
         },
+        "runtFixes": {
+          "count": 2,
+          "tracked": 2,
+          "worst": 5
+        },
         "findings": [
           {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 8.2 % colour, pictures or display type (aim for 25 %+)"
+            "check": "C35",
+            "severity": "info",
+            "detail": "2 paragraphs set a line short with tracking (worst −5‰): p. 1 −5‰ “Conclusions. A three-tier ward table reproduces …”, p. 2 −5‰ “We thank the clinical pharmacy residents of Rive…”"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -400,13 +419,13 @@
       }
     },
     "es": {
-      "hash8": "3bb1c3bc",
-      "vdtHash": "04836753bd4ea342d76a935d39cf6f1ccc9203dd",
+      "hash8": "eb4fd3f8",
+      "vdtHash": "84b0bd6797ab7ac51ec69d57cd2a8bc60850ad6b",
       "timings": {
-        "importMs": 720,
-        "fontsMs": 119,
-        "buildMs": 53,
-        "totalMs": 1776,
+        "importMs": 795,
+        "fontsMs": 126,
+        "buildMs": 185,
+        "totalMs": 1866,
         "builds": 1
       },
       "specimen": {
@@ -420,8 +439,8 @@
         "mirror": true,
         "body": {
           "family": "IBM Plex Serif",
-          "sizePt": 9.2,
-          "leadingPt": 12.6
+          "sizePt": 9,
+          "leadingPt": 12.2
         },
         "families": [
           "IBM Plex Sans",
@@ -429,7 +448,7 @@
           "IBM Plex Serif"
         ],
         "pages": 2,
-        "ownLines": 192
+        "ownLines": 250
       },
       "pages": [
         {
@@ -440,7 +459,7 @@
           "h": 1414,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 166314,
+          "bytes": 198278,
           "alt": "Página de apertura 412: Intervalos de dosis de la gentamicina en dosis única diaria a partir del aclaramiento de creatinina: un estudio de simulación."
         },
         {
@@ -451,8 +470,8 @@
           "h": 1414,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 105836,
-          "alt": "Página 413: Resultados. Tabla 1. Eliminación, semivida e intervalo de dosis según el aclaramiento de creatinina."
+          "bytes": 137326,
+          "alt": "Página 413: Discusión. Tabla 1. Eliminación, semivida e intervalo de dosis según el aclaramiento de creatinina. · Figura 1. Descenso simulado de gentamicina tras un pico de 20 mg/L en cinco aclaramientos, frente al límite valle de 1 mg/L (discontinua)."
         }
       ],
       "spreads": [
@@ -479,12 +498,13 @@
       },
       "sandbox": {
         "file": "pmc-ready-article.postext",
-        "bytes": 32514,
+        "bytes": 91484,
+        "folio": "29914124",
         "chapters": [
           {
             "pages": 2,
-            "hash": "47ed3941c4633def",
-            "lines": "baafa8bb2b35d969"
+            "hash": "979491bc8aa663c6",
+            "lines": "b83993f2f0ab2074"
           }
         ]
       },
@@ -497,11 +517,13 @@
           "decompressWoff2",
           "defaultResourceTypes",
           "initMathEngine",
+          "inlineSvgFonts",
           "jatsChecks",
           "jatsDocument",
           "jatsPackage",
           "parseTSV",
           "registerCitationEngine",
+          "registerResourceImage",
           "renderPageToCanvas",
           "renderToPdf"
         ],
@@ -511,6 +533,7 @@
           "bodyText.avoidRunts",
           "bodyText.avoidWidows",
           "bodyText.boldColor",
+          "bodyText.boldFontWeight",
           "bodyText.color",
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
@@ -531,7 +554,11 @@
           "citations",
           "citations.bibliography",
           "citations.bibliography.fontSize",
+          "citations.bibliography.labelAlign",
+          "citations.bibliography.labelWidth",
           "citations.bibliography.lineHeight",
+          "citations.bibliography.title",
+          "citations.hyphenateNames",
           "citations.style",
           "colorPalette",
           "colorPalette[].id",
@@ -586,6 +613,10 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -602,12 +633,11 @@
           "page.margins.mirror",
           "page.margins.right",
           "page.margins.top",
-          "page.pageNumbering",
-          "page.pageNumbering.startAt",
           "page.sizePreset",
           "page.width",
           "paragraphStyles",
           "paragraphStyles[].boldColor",
+          "paragraphStyles[].boldFontWeight",
           "paragraphStyles[].color",
           "paragraphStyles[].firstLineIndent",
           "paragraphStyles[].fontFamily",
@@ -642,7 +672,8 @@
           "tableStyle.headerColor",
           "tableStyle.headerFontFamily",
           "tableStyle.headerFontSize",
-          "tableStyle.rules"
+          "tableStyle.rules",
+          "tableStyle.splitInline"
         ],
         "configSections": [
           "bodyText",
@@ -653,6 +684,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "math",
@@ -661,8 +693,8 @@
           "resourceTypes",
           "tableStyle"
         ],
-        "configLeaves": 371,
-        "designElements": 16,
+        "configLeaves": 421,
+        "designElements": 18,
         "directives": [
           ":::abstract",
           ":::paragraphs",
@@ -681,7 +713,7 @@
           ":ref"
         ],
         "resources": {
-          "svg": 0,
+          "svg": 1,
           "bitmap": 0,
           "table": 1
         },
@@ -693,12 +725,12 @@
           },
           {
             "family": "IBM Plex Sans@tnum",
-            "weight": 700,
+            "weight": 600,
             "style": "italic"
           },
           {
             "family": "IBM Plex Sans@tnum",
-            "weight": 700,
+            "weight": 600,
             "style": "normal"
           },
           {
@@ -712,11 +744,6 @@
             "style": "normal"
           },
           {
-            "family": "IBM Plex Sans",
-            "weight": 700,
-            "style": "normal"
-          },
-          {
             "family": "IBM Plex Serif",
             "weight": 400,
             "style": "italic"
@@ -728,7 +755,7 @@
           },
           {
             "family": "IBM Plex Serif",
-            "weight": 700,
+            "weight": 600,
             "style": "normal"
           }
         ],
@@ -751,7 +778,8 @@
           "pdf-export",
           "pdf-fonts",
           "resource-types",
-          "roman-front-matter",
+          "resources",
+          "screen-overrides",
           "super-subscripts",
           "table-model",
           "unnumbered-headings"
@@ -760,25 +788,30 @@
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 3,
+        "iterationCount": 4,
         "looseLines": {
-          "count": 2,
-          "share": 0.0417,
-          "worst": 2.31
+          "count": 0,
+          "share": 0,
+          "worst": 1.94
         },
         "raggedLines": {
           "count": 0
         },
+        "runtFixes": {
+          "count": 1,
+          "tracked": 1,
+          "worst": 5
+        },
         "findings": [
           {
-            "check": "C24",
-            "severity": "warn",
-            "detail": "2 of 48 justified lines (4.2 %) stretch past 2× (worst 2.31×); loosest: p. 1 2.31× “Esta es una simulación escrita para el Recetari…”, p. 2 2.01× “El intervalo calculado bajó de 52 horas con un…”"
+            "check": "C35",
+            "severity": "info",
+            "detail": "1 paragraph set a line short with tracking (worst −5‰): p. 1 −5‰ “La constante de eliminación de primer orden ￼, e…”"
           },
           {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 10.0 % colour, pictures or display type (aim for 25 %+)"
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

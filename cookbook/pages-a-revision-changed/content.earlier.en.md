@@ -7,7 +7,7 @@ author: "Hollin Vale Beekeepers"
 
 A new beekeeper learns most of the craft in the first year, and learns it with the roof off. The inspection is the only way to know whether the colony has a laying queen, enough room and enough food, and whether it is getting ready to swarm. Through the spring and early summer you will open the hive every seven to nine days; after midsummer, every two weeks is enough.
 
-Choose a warm, still day, above about 15 °C, and come between late morning and mid-afternoon, when many of the foragers are out. A colony opened in wind or rain loses heat from the brood and is quick to defend itself. Light the smoker before you go to the apiary, with dry grass, hessian or cardboard rolled loosely, and check that it gives cool white smoke rather than flame.
+Choose a warm, still day, above 15 °C, and come between late morning and mid-afternoon, when many of the foragers are out. A colony opened in wind or rain loses heat from the brood and is quick to defend itself. Light the smoker before you go to the apiary, with dry grass, hessian or cardboard rolled loosely, and check that it gives cool white smoke rather than flame.
 
 ## Before you lift the roof
 
