@@ -169,6 +169,9 @@
     "@xmldom/xmldom": {
       "optional": true
     },
+    "react": {
+      "optional": true
+    },
     "speech-rule-engine": {
       "optional": true
     },
