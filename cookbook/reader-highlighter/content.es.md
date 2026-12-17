@@ -23,6 +23,12 @@ No pidió ver el cuaderno. Subió a su lado la cuesta hasta la oficina del puert
 
 En la puerta de la oficina se detuvo y abrió el cuaderno por la página de octubre. Las mayúsculas eran más pequeñas de lo que recordaba, apretadas contra el papel, como si él hubiera querido que duraran. Las leyó dos veces y cerró la tapa.
 
-Dentro, el empleado le dio las gracias y un recibo, y el cuaderno fue a parar a una caja gris con un número en el costado. Eso fue todo. Cuando salió, Tom miraba el agua oscura más allá del embarcadero, y durante un momento ninguno de los dos habló.
+Dentro, el empleado le dio las gracias y le extendió un recibo en papel verde pálido, y el cuaderno fue a parar a una caja gris de archivo con un número estarcido en el costado. Eso fue todo. Al salir de nuevo al viento salado, las luces de cubierta del ferri ya estaban bajas para la noche. Tom esperaba junto al murete, mirando el agua oscura más allá del embarcadero, y durante un momento ninguno de los dos habló.
 
-Entonces algo asomó allí fuera, un lomo largo y negro a la luz de la luna, y volvió a hundirse sin un ruido.
+—El primer viaje de vuelta sale a las seis —dijo sin volverse—. Mi hermana dejó aireado el cuarto de invitados, por si prefieres no pasar la noche en la sala de espera.
+
+—Bajo contigo primero —dijo Agnes. Guardó el recibo doblado en el bolsillo del abrigo, junto a su propio cuaderno y un lápiz corto. Abajo, en el muelle, la marea había cambiado; la cadena colgaba floja de su argolla de hierro y rozaba despacio los pilotes de madera con cada vaivén.
+
+Más allá de la boya del norte, donde la punta cortaba el viento, la luna tendía una franja de estaño sobre el agua. Tom señaló el canal con la barbilla. Algo asomó allí fuera, un lomo largo y negro que brilló un instante bajo la luz pálida, y volvió a hundirse sin un ruido.
+
+Ninguno de los dos se movió hasta que los círculos se borraron en la corriente. Entonces Agnes apoyó su cuaderno sobre el murete, buscó una hoja en blanco y apuntó la fecha en lo alto de la página.

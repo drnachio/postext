@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "reader-highlighter",
-  "sourceHash": "14ad9ffd9cd7c32b571d6627f76e9af990e401ff1ad2e51042824aa5e30c4abf",
+  "sourceHash": "7e496719acce68e020895a3f99dc3cd8201ab0a5ce312fd34ae3053f3fa2f9d5",
   "engine": {
-    "postext": "1.119.1",
+    "postext": "1.139.3",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:40:04.248Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-17T01:04:09.077Z",
   "variants": {
     "en": {
-      "hash8": "41f3343a",
-      "vdtHash": "7ca3701001b59f7da68428d057d1ba7258d53261",
+      "hash8": "456d0a1e",
+      "vdtHash": "56a9f53b36a248fcfb8c7d12868309fc2717631b",
       "timings": {
-        "importMs": 1440,
-        "fontsMs": 1,
+        "importMs": 469,
+        "fontsMs": 0,
         "buildMs": 52,
-        "totalMs": 2823,
+        "totalMs": 1219,
         "builds": 1
       },
       "specimen": {
@@ -37,7 +37,7 @@
           "Source Sans 3"
         ],
         "pages": 3,
-        "ownLines": 242
+        "ownLines": 179
       },
       "pages": [
         {
@@ -48,7 +48,7 @@
           "h": 1535,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 105478,
+          "bytes": 120632,
           "alt": "Opening page 1: The Night Ferry."
         },
         {
@@ -59,7 +59,7 @@
           "h": 1535,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 149632,
+          "bytes": 145762,
           "alt": "Page 2."
         },
         {
@@ -70,7 +70,7 @@
           "h": 1535,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 13864,
+          "bytes": 85528,
           "alt": "Page 3."
         }
       ],
@@ -96,22 +96,22 @@
           "file": "s01.webp",
           "thumb": "s01.s.webp",
           "w": 1600,
-          "h": 1147,
-          "bytes": 97962
+          "h": 1145,
+          "bytes": 97732
         },
         {
           "file": "s02.webp",
           "thumb": "s02.s.webp",
           "w": 1600,
-          "h": 1147,
-          "bytes": 121130
+          "h": 1145,
+          "bytes": 121042
         },
         {
           "file": "s03.webp",
           "thumb": "s03.s.webp",
           "w": 1600,
-          "h": 1147,
-          "bytes": 110150
+          "h": 1145,
+          "bytes": 114620
         }
       ],
       "og": {
@@ -123,7 +123,6 @@
         "apis": [
           "buildDocumentWithFonts",
           "createViewer",
-          "renderPageToCanvas",
           "resolveAnchor",
           "setAnnotations",
           "textAnchor",
@@ -191,6 +190,7 @@
           "layout.layoutType",
           "locale",
           "page",
+          "page.backgroundColor",
           "page.dpi",
           "page.height",
           "page.margins",
@@ -212,7 +212,7 @@
           "locale",
           "page"
         ],
-        "configLeaves": 159,
+        "configLeaves": 163,
         "designElements": 8,
         "directives": [],
         "inline": [
@@ -254,6 +254,7 @@
           "annotation-marks",
           "heading-attributes",
           "opener-design",
+          "page-background",
           "page-role-filters",
           "page-viewer",
           "text-anchors",
@@ -267,21 +268,21 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.77
+          "worst": 1.89
         },
         "raggedLines": {
           "count": 0
         },
+        "runtFixes": {
+          "count": 1,
+          "tracked": 1,
+          "worst": 5
+        },
         "findings": [
           {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 6.3 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
+            "check": "C35",
+            "severity": "info",
+            "detail": "1 paragraph set a line short with tracking (worst −5‰): p. 2 −5‰ “At the office door she stopped and opened the bo…”"
           },
           {
             "check": "vdt",
@@ -292,13 +293,13 @@
       }
     },
     "es": {
-      "hash8": "2045c5e8",
-      "vdtHash": "be99faf80d266d02e6ef49b3e1d018c6f15a2fb4",
+      "hash8": "42e63d76",
+      "vdtHash": "6773636861dfe0057691bfcc7538939f5286386a",
       "timings": {
-        "importMs": 1002,
+        "importMs": 481,
         "fontsMs": 0,
-        "buildMs": 56,
-        "totalMs": 2735,
+        "buildMs": 51,
+        "totalMs": 1237,
         "builds": 1
       },
       "specimen": {
@@ -319,7 +320,7 @@
           "Source Sans 3"
         ],
         "pages": 3,
-        "ownLines": 242
+        "ownLines": 179
       },
       "pages": [
         {
@@ -330,7 +331,7 @@
           "h": 1535,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 106844,
+          "bytes": 113342,
           "alt": "Página de apertura 1: El ferri de la noche."
         },
         {
@@ -341,7 +342,7 @@
           "h": 1535,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 147910,
+          "bytes": 157078,
           "alt": "Página 2."
         },
         {
@@ -352,7 +353,7 @@
           "h": 1535,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 22082,
+          "bytes": 96028,
           "alt": "Página 3."
         }
       ],
@@ -378,22 +379,22 @@
           "file": "s01.webp",
           "thumb": "s01.s.webp",
           "w": 1600,
-          "h": 1147,
-          "bytes": 99504
+          "h": 1145,
+          "bytes": 93510
         },
         {
           "file": "s02.webp",
           "thumb": "s02.s.webp",
           "w": 1600,
-          "h": 1147,
-          "bytes": 115644
+          "h": 1145,
+          "bytes": 120036
         },
         {
           "file": "s03.webp",
           "thumb": "s03.s.webp",
           "w": 1600,
-          "h": 1147,
-          "bytes": 116512
+          "h": 1145,
+          "bytes": 114306
         }
       ],
       "og": {
@@ -405,7 +406,6 @@
         "apis": [
           "buildDocumentWithFonts",
           "createViewer",
-          "renderPageToCanvas",
           "resolveAnchor",
           "setAnnotations",
           "textAnchor",
@@ -473,6 +473,7 @@
           "layout.layoutType",
           "locale",
           "page",
+          "page.backgroundColor",
           "page.dpi",
           "page.height",
           "page.margins",
@@ -494,7 +495,7 @@
           "locale",
           "page"
         ],
-        "configLeaves": 159,
+        "configLeaves": 163,
         "designElements": 8,
         "directives": [],
         "inline": [
@@ -536,6 +537,7 @@
           "annotation-marks",
           "heading-attributes",
           "opener-design",
+          "page-background",
           "page-role-filters",
           "page-viewer",
           "text-anchors",
@@ -554,23 +556,7 @@
         "raggedLines": {
           "count": 0
         },
-        "findings": [
-          {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 6.8 % colour, pictures or display type (aim for 25 %+)"
-          },
-          {
-            "check": "chrome",
-            "severity": "warn",
-            "detail": "Chrome 159.0.8154.58, the committed capture used 158.0.8127.89: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
-          }
-        ]
+        "findings": []
       }
     }
   }
