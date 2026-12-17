@@ -27,13 +27,19 @@ article:
 # ¿Quién construyó el depósito de agua del empalme de Los Llanos?
 
 :::abstract
-:::paragraphs{style="abstract"}
-Un pedido y un albarán de 1896 muestran que el depósito de hierro fundido del empalme de Los Llanos llegó de una fundición de Bilbao siete años después de abrirse la línea, y que sustituyó a un depósito anterior.
+:::callout{type="abstract"}
+Un pedido y un albarán de 1896 prueban que el depósito de hierro fundido del empalme de Los Llanos procedía de una fundición de Bilbao siete años tras abrirse el ramal, en relevo de un tanque insuficiente y no como obra de los talleres propios.
 :::
 :::
 
-El depósito de agua de hierro fundido del empalme de Los Llanos suele fecharse en la apertura del ramal, en 1889, y atribuirse a los talleres de la propia compañía ferroviaria. Dos documentos del archivo de la compañía, catalogados apenas en 2024, cuentan otra historia.
+El depósito de agua de hierro fundido del empalme de Los Llanos suele fecharse en la apertura del ramal minero, en 1889, y atribuirse a los talleres de la compañía ferroviaria. Su sobrio zócalo de mampostería y su armazón atornillado favorecieron ese error en el catálogo regional. Dos expedientes del archivo de la empresa, catalogados en 2024, corrigen fecha y autoría.
 
-El primero es un pedido del 14 de marzo de 1896 de «un depósito de 80 metros cúbicos sobre cuatro columnas», hecho a una fundición de Bilbao. El segundo es el albarán de entrega de esa misma fundición, fechado el 2 de octubre de 1896, que enumera 36 placas de depósito, 4 columnas, el arriostramiento y 1920 pernos. El depósito que hoy se conserva tiene 36 placas de 1,5 por 1,2 m, cuatro columnas estriadas y una capacidad de unos 80 m³ según nuestra medición, y la marca de la fundición aún se lee en la basa de la columna norte.
+El primero es un pedido del 14 de marzo de 1896 de «un depósito de placas de 80 metros cúbicos sobre cuatro columnas», cursado a *Talleres y Fundiciones del Nervión*, en Bilbao. El segundo es el albarán del 2 de octubre de 1896, que detalla 36 placas con pestaña, cuatro columnas huecas, tirantes de hierro forjado y 1920 pernos expedidos en tres vagones plataforma. Nuestra medición coincide punto por punto: 36 placas atornilladas de 1,5 por 1,2 m, cuatro columnas estriadas y 80 m³ de capacidad útil.
 
-Hasta 1896 las locomotoras debieron de tomar agua en otro lugar, y las actas del consejo de la compañía de 1895 mencionan «la insuficiencia del depósito de Los Llanos» tras un verano seco. El depósito es, por tanto, el segundo del empalme, siete años más joven que la línea, y un producto de catálogo de una fundición, no un diseño de los talleres. Su ficha de protección debería corregirse.
+Al limpiar el encalado de la basa norte afloró la marca de fundición en relieve (*Nervión · Bilbao · 1896*) sobre los pernos de anclaje. Estos depósitos modulares permitían a los ferrocarriles secundarios ampliar su aguada sin levantar aljibes de obra, sellando las juntas en obra con masilla de minio.
+
+Las actas del consejo de septiembre de 1895 explican el relevo: tras un verano seco, el jefe de tracción denunció «la insuficiencia del depósito de Los Llanos» para las locomotoras ténder que remontaban la rampa de 16 milésimas al salir del valle. El depósito actual es el segundo del empalme, siete años posterior a la línea, y una pieza de catálogo vasca, no un diseño de taller. Su ficha patrimonial debe corregirse.
+
+:::paragraphs{style="back"}
+**Fuente de archivo.** Centro de Documentación Ferroviaria del Sur, Fondo Compañía del Ramal de Los Llanos, *Pedidos de vía y obras (1895-1897)*, caja 19, exps. 4 y 11.
+:::

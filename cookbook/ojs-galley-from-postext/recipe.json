@@ -10,13 +10,15 @@
   "outputs": ["canvas", "pdf"],
   "features": {
     "primary": ["jats-output", "crossref-deposit", "pdf-export"],
-    "also": ["article-metadata", "frontmatter", "opener-design", "page-role-filters", "paragraph-styles", "mirrored-margins", "color-palette"]
+    "also": ["article-metadata", "frontmatter", "opener-design", "callout-styles", "page-role-filters", "paragraph-styles", "mirrored-margins", "color-palette", "screen-overrides"]
   },
   "answers": ["Q278"],
   "gotchas": [],
-  "workarounds": [],
+  "workarounds": [
+    { "package": "postext", "note": "each abstract holds a callout whose style carries its label (Abstract, Resumen): an :::abstract prints no title on the page, and a callout inside it is written to JATS as plain paragraphs" }
+  ],
   "related": ["pmc-ready-article", "journal-article-full-metadata", "scielo-article-bilingual", "thesis-deposit-pdfa"],
-  "engine": { "postext": "1.134.0", "postextPdf": "1.134.0" },
+  "engine": { "postext": "1.139.9", "postextPdf": "1.139.9" },
   "kit": ["core", "fonts", "viewer", "pdf"],
   "sample": { "locales": ["en", "es"] },
   "capture": {
@@ -26,7 +28,14 @@
     "viewport": { "width": 1000, "height": 960 },
     "pages": "all",
     "doc": [0, 1, 2],
-    "sandbox": "first"
+    "sandbox": "first",
+    "expect": { "pages": [3, 3] }
+  },
+  "folio": {
+    "paper": { "type": "uncoated", "grammage": 100, "texture": "smooth" },
+    "binding": { "type": "saddleStitch", "cover": "case", "coverMaterial": "paper", "coverColor": "#8c3b2e" },
+    "surface": { "type": "plain", "color": "#ebe5de" },
+    "lighting": { "environment": "overcast" }
   },
   "credits": {
     "authors": [{ "name": "Ignacio Ferro", "github": "drnachio" }],
@@ -42,5 +51,5 @@
   },
   "license": { "code": "MIT", "content": "CC-BY-4.0" },
   "created": "2026-12-12",
-  "updated": "2026-12-13"
+  "updated": "2026-12-17"
 }

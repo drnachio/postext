@@ -1,44 +1,44 @@
 {
   "schemaVersion": 1,
   "slug": "ojs-galley-from-postext",
-  "sourceHash": "c275dfbf50dfd8c10933be9b6826541f6e3b7dd62ee4c2c041d21158034bf17a",
+  "sourceHash": "d8e625c394bbdeb83fa2879041137d2e604054d3485342b9575742a075313a91",
   "engine": {
-    "postext": "1.134.0",
-    "postextPdf": "1.134.0",
+    "postext": "1.139.10",
+    "postextPdf": "1.139.10",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-13T05:20:52.740Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-17T09:25:13.796Z",
   "variants": {
     "en": {
-      "hash8": "0a045711",
-      "vdtHash": "062b0db8f9dfddcb3d9ab4e131ea8a57adad3c13",
+      "hash8": "07b96807",
+      "vdtHash": "6f672b1f0b75f1464af324510d151a6967c08677",
       "timings": {
-        "importMs": 23779,
-        "fontsMs": 68,
-        "buildMs": 56,
-        "totalMs": 26459,
+        "importMs": 274,
+        "fontsMs": 40,
+        "buildMs": 46,
+        "totalMs": 1260,
         "builds": 3
       },
       "specimen": {
         "trimMm": [
-          170,
-          240
+          168,
+          238
         ],
         "dpi": 150,
         "layoutType": "single",
         "mirror": true,
         "body": {
           "family": "Spectral",
-          "sizePt": 10,
-          "leadingPt": 13.6
+          "sizePt": 9.5,
+          "leadingPt": 12.7
         },
         "families": [
           "Public Sans",
           "Spectral"
         ],
         "pages": 3,
-        "ownLines": 137
+        "ownLines": 170
       },
       "pages": [
         {
@@ -46,10 +46,10 @@
           "label": "41",
           "role": "opener",
           "w": 1000,
-          "h": 1412,
+          "h": 1417,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 113346,
+          "bytes": 144002,
           "alt": "Opening page 41: The last ledger of the tide mill at La Barra, 1921–1934."
         },
         {
@@ -57,10 +57,10 @@
           "label": "42",
           "role": "opener",
           "w": 1000,
-          "h": 1412,
+          "h": 1417,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 94972,
+          "bytes": 147824,
           "alt": "Opening page 42: Lime kilns on the Cañada Honda road, sixty years after the first survey."
         },
         {
@@ -68,10 +68,10 @@
           "label": "43",
           "role": "opener",
           "w": 1000,
-          "h": 1412,
+          "h": 1417,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 94990,
+          "bytes": 144480,
           "alt": "Opening page 43: Who built the water tower at Los Llanos junction?"
         }
       ],
@@ -103,14 +103,15 @@
       },
       "sandbox": {
         "file": "ojs-galley-from-postext.postext",
-        "bytes": 25607,
+        "bytes": 28052,
+        "folio": "b0082390",
         "keep": "first",
         "pages": 1,
         "chapters": [
           {
             "pages": 1,
-            "hash": "2ee3ba75995e1dcb",
-            "lines": "2cd3de39567239fd"
+            "hash": "d23986d084689038",
+            "lines": "49e5e989db2215c9"
           }
         ]
       },
@@ -129,6 +130,8 @@
           "bodyText.avoidOrphans",
           "bodyText.avoidRunts",
           "bodyText.avoidWidows",
+          "bodyText.boldColor",
+          "bodyText.boldFontWeight",
           "bodyText.color",
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
@@ -136,9 +139,41 @@
           "bodyText.hyphenation",
           "bodyText.hyphenation.enabled",
           "bodyText.indentAfterHeading",
+          "bodyText.italicColor",
           "bodyText.lineHeight",
           "bodyText.optimalLineBreaking",
+          "bodyText.referenceColor",
           "bodyText.textAlign",
+          "calloutStyles",
+          "calloutStyles[].background",
+          "calloutStyles[].body",
+          "calloutStyles[].body.color",
+          "calloutStyles[].body.fontFamily",
+          "calloutStyles[].body.fontSize",
+          "calloutStyles[].body.lineHeight",
+          "calloutStyles[].body.textAlign",
+          "calloutStyles[].id",
+          "calloutStyles[].marginBottom",
+          "calloutStyles[].marginTop",
+          "calloutStyles[].padding",
+          "calloutStyles[].padding.bottom",
+          "calloutStyles[].padding.left",
+          "calloutStyles[].padding.right",
+          "calloutStyles[].padding.top",
+          "calloutStyles[].stripe",
+          "calloutStyles[].stripe.color",
+          "calloutStyles[].stripe.enabled",
+          "calloutStyles[].stripe.side",
+          "calloutStyles[].stripe.width",
+          "calloutStyles[].title",
+          "calloutStyles[].titleStyle",
+          "calloutStyles[].titleStyle.color",
+          "calloutStyles[].titleStyle.fontFamily",
+          "calloutStyles[].titleStyle.fontSize",
+          "calloutStyles[].titleStyle.fontWeight",
+          "calloutStyles[].titleStyle.gap",
+          "calloutStyles[].titleStyle.letterSpacing",
+          "calloutStyles[].titleStyle.textTransform",
           "colorPalette",
           "colorPalette[].id",
           "colorPalette[].name",
@@ -155,6 +190,7 @@
           "footer.elements[].kind",
           "footer.elements[].overflow",
           "footer.elements[].placement",
+          "footer.elements[].thickness",
           "header",
           "header.elements",
           "headings",
@@ -164,6 +200,10 @@
           "headings.levels[].color",
           "headings.levels[].fontFamily",
           "headings.levels[].level",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
           "layout",
           "layout.layoutType",
           "locale",
@@ -179,30 +219,36 @@
           "page.sizePreset",
           "page.width",
           "paragraphStyles",
+          "paragraphStyles[].boldColor",
+          "paragraphStyles[].boldFontWeight",
           "paragraphStyles[].color",
           "paragraphStyles[].firstLineIndent",
           "paragraphStyles[].fontFamily",
           "paragraphStyles[].fontSize",
           "paragraphStyles[].id",
+          "paragraphStyles[].italicColor",
           "paragraphStyles[].lineHeight",
-          "paragraphStyles[].marginBottom",
+          "paragraphStyles[].marginTop",
           "paragraphStyles[].textAlign"
         ],
         "configSections": [
           "bodyText",
+          "calloutStyles",
           "colorPalette",
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 196,
-        "designElements": 10,
+        "configLeaves": 294,
+        "designElements": 14,
         "directives": [
           ":::abstract",
+          ":::callout",
           ":::paragraphs"
         ],
         "inline": [],
@@ -212,6 +258,11 @@
           "table": 0
         },
         "fonts": [
+          {
+            "family": "Public Sans",
+            "weight": 400,
+            "style": "italic"
+          },
           {
             "family": "Public Sans",
             "weight": 400,
@@ -235,6 +286,11 @@
           {
             "family": "Spectral",
             "weight": 400,
+            "style": "italic"
+          },
+          {
+            "family": "Spectral",
+            "weight": 400,
             "style": "normal"
           },
           {
@@ -245,14 +301,16 @@
         ],
         "features": [
           "article-metadata",
+          "callout-styles",
           "crossref-deposit",
           "jats-output",
           "opener-design",
           "paragraph-styles",
           "pdf-export",
-          "pdf-fonts"
+          "pdf-fonts",
+          "screen-overrides"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
@@ -260,17 +318,12 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.79
+          "worst": 1.71
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
-          {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 7.1 % colour, pictures or display type (aim for 25 %+)"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -290,34 +343,34 @@
       }
     },
     "es": {
-      "hash8": "8661b6a7",
-      "vdtHash": "a67c3a8dca0684fa0619fa9a3bc60289aae78f6e",
+      "hash8": "1029464e",
+      "vdtHash": "47c61638dff2e10f419cd160aded5772c664fe88",
       "timings": {
-        "importMs": 1041,
-        "fontsMs": 44,
-        "buildMs": 45,
-        "totalMs": 2076,
+        "importMs": 269,
+        "fontsMs": 39,
+        "buildMs": 47,
+        "totalMs": 1245,
         "builds": 3
       },
       "specimen": {
         "trimMm": [
-          170,
-          240
+          168,
+          238
         ],
         "dpi": 150,
         "layoutType": "single",
         "mirror": true,
         "body": {
           "family": "Spectral",
-          "sizePt": 10,
-          "leadingPt": 13.6
+          "sizePt": 9.5,
+          "leadingPt": 12.7
         },
         "families": [
           "Public Sans",
           "Spectral"
         ],
         "pages": 3,
-        "ownLines": 137
+        "ownLines": 170
       },
       "pages": [
         {
@@ -325,10 +378,10 @@
           "label": "41",
           "role": "opener",
           "w": 1000,
-          "h": 1412,
+          "h": 1417,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 126834,
+          "bytes": 136710,
           "alt": "Página de apertura 41: El último libro de molienda del molino de mareas de La Barra, 1921-1934."
         },
         {
@@ -336,21 +389,21 @@
           "label": "42",
           "role": "opener",
           "w": 1000,
-          "h": 1412,
+          "h": 1417,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 104526,
-          "alt": "Página de apertura 42: Los hornos de cal del camino de Cañada Honda, sesenta años después del primer inventario."
+          "bytes": 137896,
+          "alt": "Página de apertura 42: Los hornos de cal de Cañada Honda, sesenta años después del inventario."
         },
         {
           "n": 3,
           "label": "43",
           "role": "opener",
           "w": 1000,
-          "h": 1412,
+          "h": 1417,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 103692,
+          "bytes": 132966,
           "alt": "Página de apertura 43: ¿Quién construyó el depósito de agua del empalme de Los Llanos?"
         }
       ],
@@ -382,14 +435,15 @@
       },
       "sandbox": {
         "file": "ojs-galley-from-postext.postext",
-        "bytes": 27011,
+        "bytes": 29128,
+        "folio": "b0082390",
         "keep": "first",
         "pages": 1,
         "chapters": [
           {
             "pages": 1,
-            "hash": "bf5e60e7778fa15d",
-            "lines": "398f25e3c665d35d"
+            "hash": "3e23fdd544bf1405",
+            "lines": "54b02a359116ee0b"
           }
         ]
       },
@@ -408,6 +462,8 @@
           "bodyText.avoidOrphans",
           "bodyText.avoidRunts",
           "bodyText.avoidWidows",
+          "bodyText.boldColor",
+          "bodyText.boldFontWeight",
           "bodyText.color",
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
@@ -415,9 +471,41 @@
           "bodyText.hyphenation",
           "bodyText.hyphenation.enabled",
           "bodyText.indentAfterHeading",
+          "bodyText.italicColor",
           "bodyText.lineHeight",
           "bodyText.optimalLineBreaking",
+          "bodyText.referenceColor",
           "bodyText.textAlign",
+          "calloutStyles",
+          "calloutStyles[].background",
+          "calloutStyles[].body",
+          "calloutStyles[].body.color",
+          "calloutStyles[].body.fontFamily",
+          "calloutStyles[].body.fontSize",
+          "calloutStyles[].body.lineHeight",
+          "calloutStyles[].body.textAlign",
+          "calloutStyles[].id",
+          "calloutStyles[].marginBottom",
+          "calloutStyles[].marginTop",
+          "calloutStyles[].padding",
+          "calloutStyles[].padding.bottom",
+          "calloutStyles[].padding.left",
+          "calloutStyles[].padding.right",
+          "calloutStyles[].padding.top",
+          "calloutStyles[].stripe",
+          "calloutStyles[].stripe.color",
+          "calloutStyles[].stripe.enabled",
+          "calloutStyles[].stripe.side",
+          "calloutStyles[].stripe.width",
+          "calloutStyles[].title",
+          "calloutStyles[].titleStyle",
+          "calloutStyles[].titleStyle.color",
+          "calloutStyles[].titleStyle.fontFamily",
+          "calloutStyles[].titleStyle.fontSize",
+          "calloutStyles[].titleStyle.fontWeight",
+          "calloutStyles[].titleStyle.gap",
+          "calloutStyles[].titleStyle.letterSpacing",
+          "calloutStyles[].titleStyle.textTransform",
           "colorPalette",
           "colorPalette[].id",
           "colorPalette[].name",
@@ -434,6 +522,7 @@
           "footer.elements[].kind",
           "footer.elements[].overflow",
           "footer.elements[].placement",
+          "footer.elements[].thickness",
           "header",
           "header.elements",
           "headings",
@@ -443,6 +532,10 @@
           "headings.levels[].color",
           "headings.levels[].fontFamily",
           "headings.levels[].level",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
           "layout",
           "layout.layoutType",
           "locale",
@@ -458,30 +551,36 @@
           "page.sizePreset",
           "page.width",
           "paragraphStyles",
+          "paragraphStyles[].boldColor",
+          "paragraphStyles[].boldFontWeight",
           "paragraphStyles[].color",
           "paragraphStyles[].firstLineIndent",
           "paragraphStyles[].fontFamily",
           "paragraphStyles[].fontSize",
           "paragraphStyles[].id",
+          "paragraphStyles[].italicColor",
           "paragraphStyles[].lineHeight",
-          "paragraphStyles[].marginBottom",
+          "paragraphStyles[].marginTop",
           "paragraphStyles[].textAlign"
         ],
         "configSections": [
           "bodyText",
+          "calloutStyles",
           "colorPalette",
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 196,
-        "designElements": 10,
+        "configLeaves": 294,
+        "designElements": 14,
         "directives": [
           ":::abstract",
+          ":::callout",
           ":::paragraphs"
         ],
         "inline": [],
@@ -491,6 +590,11 @@
           "table": 0
         },
         "fonts": [
+          {
+            "family": "Public Sans",
+            "weight": 400,
+            "style": "italic"
+          },
           {
             "family": "Public Sans",
             "weight": 400,
@@ -514,6 +618,11 @@
           {
             "family": "Spectral",
             "weight": 400,
+            "style": "italic"
+          },
+          {
+            "family": "Spectral",
+            "weight": 400,
             "style": "normal"
           },
           {
@@ -524,14 +633,16 @@
         ],
         "features": [
           "article-metadata",
+          "callout-styles",
           "crossref-deposit",
           "jats-output",
           "opener-design",
           "paragraph-styles",
           "pdf-export",
-          "pdf-fonts"
+          "pdf-fonts",
+          "screen-overrides"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
@@ -539,17 +650,12 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.81
+          "worst": 1.68
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
-          {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 8.2 % colour, pictures or display type (aim for 25 %+)"
-          },
           {
             "check": "sandbox",
             "severity": "info",

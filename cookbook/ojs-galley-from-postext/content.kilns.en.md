@@ -28,13 +28,19 @@ article:
 # Lime kilns on the Cañada Honda road, sixty years after the first survey
 
 :::abstract
-:::paragraphs{style="abstract"}
-A walk along the Cañada Honda road with the 1964 survey found 17 of its 23 lime kilns. The six missing ones stood on a stretch widened in 1989, and the survivors are larger than the survey recorded.
+:::callout{type="abstract"}
+A 2025 field resurvey of the Cañada Honda road against the 1964 provincial inventory located 17 of its 23 vernacular lime kilns. All six missing kilns stood beside a stretch widened in 1989, while the survivors prove consistently wider than recorded and remain without statutory protection.
 :::
 :::
 
-In 1964 the provincial survey of rural buildings listed 23 lime kilns along the 11 km of the Cañada Honda road, where a band of limestone crosses the hills. We walked the road again in the spring of 2025 with the survey's sketch map and looked for each kiln it marks.
+In 1964 the provincial inventory of rural architecture catalogued 23 intermittent lime kilns (*caleras*) along the 11 km of the Cañada Honda road, where a ridge of Jurassic limestone crosses the foothills. Each kiln was dug directly into the roadside bank so that mule carts could tip broken stone into the top lip while brushwood fuel—chiefly holm-oak prunings and rockrose—was stoked from the lower grade. In spring 2025 we walked the entire corridor with the 1964 sketch map to assess every plotted site.
 
-We found 17 of the 23. Eleven keep their full circular wall, with the draw-hole at the foot facing the road; four have lost the upper courses; two are mounds of burnt stone with only the floor of the firebox visible. The six we could not find all stood within 40 m of the road, on the stretch widened in 1989, and the works probably removed them.
+Seventeen of the 23 kilns survive. Eleven retain their full circular dry-stone walling and arched draw-hole (*boca de saca*) facing the road; four have lost their upper stone courses to scrub roots and winter frost; two survive only as vitrified mounds around the hearth floor. All six missing kilns stood within 40 m of the carriageway along the lower 3.4 km widened for timber lorries in 1989, where grading cut straight through the limestone bank.
 
-The surviving kilns are larger than the survey says. Their inner diameters, measured at the draw-hole, range from 2.9 to 4.1 m, against 2.5 to 3.0 m in the 1964 list, which seems to have given the diameter of the firebox rather than of the chamber. Charcoal from the floors of three kilns, now being dated, may tell when the last firing took place. Until then, the 17 kilns are the largest group of their kind left in the province, and none of them is protected.
+Measured across the firing chamber at draw-hole level, the surviving kilns are markedly wider than the 1964 inventory implies. Internal diameters range from 2.9 to 4.1 m, compared with 2.5 to 3.0 m in the earlier schedule, which appears to have recorded the narrower firebox throat rather than the main chamber. Wall thicknesses average 0.85 m, lined internally with clay rendering baked blue-grey by repeated firings.
+
+Fourteen of the surviving structures cluster along the unwidened upper track above kilometre 6, forming a continuous roadside landscape still linked by quarry scrapes and loading platforms. Radiocarbon samples of charred holm-oak from three hearth floors are now being dated to establish when the last burn took place. Until those results arrive, the 17 Cañada Honda kilns constitute the largest intact group of their kind left in the province, yet none carries heritage protection.
+
+:::paragraphs{style="back"}
+**Field record.** Provincial Inventory of Rural Buildings (1964), sheet 14-B; 2025 GPS resurvey coordinates archived at Universidad de la Ribera (dataset CH-2025-17).
+:::
