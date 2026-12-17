@@ -96,6 +96,8 @@ export function createTextRules(deps: TextRulesDeps) {
       : body.emphasis === 'color'
         ? ['font-style: normal', color(italicInk)]
         : [color(italicInk)]));
+  // Match Canvas/PDF/HTML: bold colour takes precedence over italic colour (#2370).
+  out.push(rule('strong em, strong i, b em, b i', ['color: inherit']));
   // A book that styles its links here (#1402) sets their colour and line;
   // one that does not underlines them in the text's colour.
   const link = linkStyleFor(config.links, options.linkOutput ?? 'epub');
@@ -121,6 +123,8 @@ export function createTextRules(deps: TextRulesDeps) {
     !config.citations.hyphenateNames && '-epub-hyphens: none',
     !config.citations.hyphenateNames && '-webkit-hyphens: none',
   ]));
+  // Glossary uses link silently in prose ink like citations (#2370).
+  out.push(rule('a.pt-gls-ref', ['color: inherit', 'text-decoration: none']));
   out.push(rule('a.pt-pageref', ['text-decoration: none']));
   out.push(rule('sup, sub', ['line-height: 0', 'font-size: 0.7em']));
 

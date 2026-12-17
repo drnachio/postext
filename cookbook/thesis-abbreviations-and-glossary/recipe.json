@@ -19,13 +19,18 @@
       "glossary"
     ],
     "also": [
+      "opener-band",
       "opener-design",
       "heading-attributes",
       "running-heads",
       "mirrored-margins",
       "page-role-filters",
       "paragraph-styles",
-      "color-palette"
+      "color-palette",
+      "emphasis-colours",
+      "widows-orphans-runts",
+      "screen-overrides",
+      "pdf-export"
     ]
   },
   "answers": [
@@ -33,8 +38,8 @@
   ],
   "gotchas": [],
   "engine": {
-    "postext": "1.123.0",
-    "postextPdf": "1.123.0"
+    "postext": "1.139.6",
+    "postextPdf": "1.139.6"
   },
   "kit": [
     "core",
@@ -51,7 +56,36 @@
   "capture": {
     "hero": 1,
     "card": "page",
-    "pages": "all"
+    "pages": "all",
+    "expect": {
+      "pages": [
+        4,
+        4
+      ]
+    }
+  },
+  "downloads": {
+    "pdf": true
+  },
+  "folio": {
+    "paper": {
+      "type": "bookWove",
+      "grammage": 90,
+      "shade": "#fcfdfb"
+    },
+    "binding": {
+      "type": "hardcover",
+      "cover": "case",
+      "coverMaterial": "cloth",
+      "coverColor": "#1e4d2b"
+    },
+    "surface": {
+      "type": "plain",
+      "color": "#d8dbd6"
+    },
+    "lighting": {
+      "environment": "overcast"
+    }
   },
   "credits": {
     "authors": [
@@ -87,9 +121,10 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-12-12",
-  "updated": "2026-12-12",
+  "updated": "2026-12-17",
   "related": [
     "names-and-subjects-indexes",
+    "thesis-back-matter",
     "teacher-and-student-textbook"
   ]
 }

@@ -27,8 +27,11 @@
       "callout-styles",
       "paragraph-styles",
       "color-palette",
+      "exercise-styles",
       "exercise-choice",
-      "exercise-gaps"
+      "exercise-gaps",
+      "resources",
+      "captions"
     ]
   },
   "answers": [
@@ -36,14 +39,15 @@
   ],
   "gotchas": [],
   "engine": {
-    "postext": "1.122.0",
-    "postextPdf": "1.122.0"
+    "postext": "1.139.6",
+    "postextPdf": "1.139.6"
   },
   "kit": [
     "core",
     "fonts",
     "viewer",
-    "pdf"
+    "pdf",
+    "images"
   ],
   "sample": {
     "locales": [
@@ -58,7 +62,29 @@
     "doc": [
       0,
       1
-    ]
+    ],
+    "sandbox": "last"
+  },
+  "downloads": {
+    "pdf": true
+  },
+  "folio": {
+    "paper": {
+      "type": "uncoated",
+      "grammage": 100
+    },
+    "binding": {
+      "type": "paperback",
+      "cover": "case",
+      "coverMaterial": "paper",
+      "coverColor": "#1f6f8b"
+    },
+    "surface": {
+      "type": "oak"
+    },
+    "lighting": {
+      "environment": "daylight"
+    }
   },
   "credits": {
     "authors": [
@@ -77,7 +103,17 @@
         "license": "CC-BY-4.0"
       }
     ],
-    "images": [],
+    "images": [
+      {
+        "what": {
+          "en": "Glass bowl of water with a floating wooden spoon and a brass coin on the bottom.",
+          "es": "Cuenco de cristal con agua, una cuchara de madera flotando y una moneda de latón en el fondo."
+        },
+        "who": "Generated With Diffusion Models",
+        "license": "original",
+        "file": "bowl-1080.jpg"
+      }
+    ],
     "fonts": [
       {
         "family": "Source Serif 4",
@@ -94,7 +130,7 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-12-12",
-  "updated": "2026-12-12",
+  "updated": "2026-12-17",
   "related": [
     "primary-workbook-activities",
     "worksheet-answer-boxes"

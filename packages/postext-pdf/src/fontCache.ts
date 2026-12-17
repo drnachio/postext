@@ -524,11 +524,24 @@ function fontKeyOf(fontString: string): string {
   return parsed ? fontKey(parsed.family, parsed.weight, parsed.style) : '';
 }
 
-/** Whether two files hold the same bytes. */
+const NodeBuffer = (globalThis as { Buffer?: { compare: (a: Uint8Array, b: Uint8Array) => number } }).Buffer;
+
+/** Whether two files hold the same bytes (native `Buffer.compare` when
+ *  available, else 32-bit word comparison with byte tail fallback). */
 function sameBytes(a: Uint8Array, b: Uint8Array): boolean {
   if (a === b) return true;
-  if (a.length !== b.length) return false;
-  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+  const len = a.length;
+  if (len !== b.length) return false;
+  if (NodeBuffer) return NodeBuffer.compare(a, b) === 0;
+  let i = 0;
+  if (((a.byteOffset | b.byteOffset) & 3) === 0) {
+    const words = len >>> 2;
+    const ua = new Uint32Array(a.buffer, a.byteOffset, words);
+    const ub = new Uint32Array(b.buffer, b.byteOffset, words);
+    for (let w = 0; w < words; w++) if (ua[w] !== ub[w]) return false;
+    i = words << 2;
+  }
+  for (; i < len; i++) if (a[i] !== b[i]) return false;
   return true;
 }
 

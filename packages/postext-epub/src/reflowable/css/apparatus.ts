@@ -1,7 +1,7 @@
 // The book stylesheet's rules for notes, contents, bibliography and index,
 // maths, chips, swatches, scores, exercises and the Chinese and Japanese marks
 // (#1276: split out of css.ts).
-import { rule, ALIGN, dotsRule } from './helpers.js';
+import { rule, ALIGN, dotsRule, legibleOnLight, darkPageFallback, DARK_PAGE_INK_LUMINANCE } from './helpers.js';
 import { round, idOf } from '../inline.js';
 import type { ResolvedConfig, Dimension, ColorValue, ResolvedBodyTextConfig, ResolvedMarkStyleConfig } from 'postext';
 import type { StylesheetOptions, CssRule } from './types.js';
@@ -73,9 +73,53 @@ export function createApparatusRules(deps: ApparatusRulesDeps) {
   // Keep the 0.6em lead-in only before the first entry of an untitled list (#2154).
   out.push(rule('p.pt-bib + p.pt-bib, p.pt-bib-title + p.pt-bib', ['margin-block-start: 0']));
   out.push(rule('p.pt-bib a', ['overflow-wrap: anywhere']));
-  // A glossary (#1988): term and definition on one line, turnovers hung.
-  out.push(rule('dl.pt-gls', ['margin: 0']));
-  out.push(rule('dl.pt-gls > div', ['padding-inline-start: 1.5em', 'text-indent: -1.5em', 'margin-block-end: 0.35em']));
+  // A glossary (#1988, #2370): term and definition on one line, turnovers hung;
+  // honour config.glossary.paragraphStyle when configured.
+  const glsStyle = config.glossary?.paragraphStyle
+    ? config.paragraphStyles.find((s) => s.id === config.glossary!.paragraphStyle)
+    : undefined;
+  if (glsStyle) {
+    const gPx = px(glsStyle.fontSize);
+    const gHang = px(glsStyle.hangingIndent, gPx);
+    const gIndent = gHang > 0 ? round(gHang / gPx) : 1.5;
+    const gGap = round(px(glsStyle.spaceBetween, gPx) / gPx);
+    const { darkPage, ink: darkInk } = darkPageFallback(config.page.backgroundColor);
+    const inkMax = darkPage ? DARK_PAGE_INK_LUMINANCE : 0.85;
+    const gCol = legibleOnLight(glsStyle.color, [body.color, darkInk], inkMax) ?? glsStyle.color;
+    const gNoHyphens = glsStyle.hyphenation === false;
+    out.push(rule('dl.pt-gls', [
+      'margin: 0',
+      glsStyle.fontFamily !== body.fontFamily && fam(glsStyle.fontFamily),
+      gPx !== bodyPx && `font-size: ${round(gPx / bodyPx)}em`,
+      lh(glsStyle.lineHeight, gPx),
+      gCol.hex !== body.color.hex && color(gCol),
+      `text-align: ${ALIGN[glsStyle.textAlign] ?? 'start'}`,
+      gNoHyphens ? 'hyphens: none' : 'hyphens: manual',
+      gNoHyphens && '-epub-hyphens: none',
+      gNoHyphens && '-webkit-hyphens: none',
+    ]));
+    out.push(rule('dl.pt-gls > div', [
+      `padding-inline-start: ${gIndent}em`,
+      `text-indent: -${gIndent}em`,
+      `margin-block-end: ${gGap}em`,
+    ]));
+    const rawBold = glsStyle.boldColor ?? (gCol.hex !== body.color.hex ? gCol : undefined);
+    const gBoldCol = legibleOnLight(rawBold, [body.boldColor, gCol, darkInk], inkMax);
+    const gBoldDecls = [
+      gBoldCol && color(gBoldCol),
+      glsStyle.boldFontWeight !== body.boldFontWeight && `font-weight: ${glsStyle.boldFontWeight}`,
+    ];
+    if (gBoldDecls.some(Boolean)) out.push(rule('dl.pt-gls strong, dl.pt-gls b', gBoldDecls));
+    const rawItalic = glsStyle.italicColor ?? (gCol.hex !== body.color.hex ? gCol : undefined);
+    const gItalicCol = legibleOnLight(rawItalic, [body.italicColor, gCol, darkInk], inkMax);
+    if (gItalicCol && gItalicCol.hex !== body.italicColor?.hex) {
+      out.push(rule('dl.pt-gls em, dl.pt-gls i', [color(gItalicCol)]));
+    }
+    out.push(rule('dl.pt-gls strong em, dl.pt-gls strong i, dl.pt-gls b em, dl.pt-gls b i', ['color: inherit']));
+  } else {
+    out.push(rule('dl.pt-gls', ['margin: 0', 'text-align: start', 'hyphens: manual']));
+    out.push(rule('dl.pt-gls > div', ['padding-inline-start: 1.5em', 'text-indent: -1.5em', 'margin-block-end: 0.35em']));
+  }
   out.push(rule('dl.pt-gls dt, dl.pt-gls dd', ['display: inline', 'margin: 0']));
   out.push(rule('dfn', ['font-style: inherit']));
   out.push(rule('abbr[title]', ['text-decoration: none']));
@@ -128,7 +172,7 @@ export function createApparatusRules(deps: ApparatusRulesDeps) {
   // between two.
   out.push(rule('.pt-score', ['margin: 0.75em 0', 'text-indent: 0', bodyHang && 'padding-inline-start: 0']));
   out.push(rule('.pt-score-system', ['display: block', 'width: 100%', 'height: auto', 'margin: 0 0 0.4em']));
-  out.push(rule('.pt-math', ['position: relative']));
+  out.push(rule('.pt-math', ['position: relative', 'white-space: nowrap']));
   out.push(rule('.pt-math svg', ['display: inline']));
   // A formula's MathML beside its drawing (#1959): read, not seen; anchored
   // inside its math box so it never extends a scroll container (#2222).

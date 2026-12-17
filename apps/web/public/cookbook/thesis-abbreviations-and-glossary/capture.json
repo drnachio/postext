@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "thesis-abbreviations-and-glossary",
-  "sourceHash": "55d6d7b44495240bbd74f724d87b7ac83ccd69a8ec198c63770267b5af7f6136",
+  "sourceHash": "658d30fa462067630c9ed0ee877d2ed745ac27a78fd68c7ca4c167450a014eef",
   "engine": {
-    "postext": "1.123.0",
-    "postextPdf": "1.123.0",
+    "postext": "1.139.6",
+    "postextPdf": "1.139.6",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-12T07:07:07.682Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-17T05:57:50.192Z",
   "variants": {
     "en": {
-      "hash8": "20275926",
-      "vdtHash": "f77977f1d78eb3573349ab16ac02a7c5d6a1f835",
+      "hash8": "a0e60766",
+      "vdtHash": "e07aeb1e23e1d377646c6ec08d7075325252833a",
       "timings": {
-        "importMs": 21022,
-        "fontsMs": 29,
-        "buildMs": 66,
-        "totalMs": 23425,
+        "importMs": 584,
+        "fontsMs": 24,
+        "buildMs": 62,
+        "totalMs": 1418,
         "builds": 1
       },
       "specimen": {
@@ -30,15 +30,15 @@
         "mirror": true,
         "body": {
           "family": "Source Serif 4",
-          "sizePt": 10.5,
-          "leadingPt": 15
+          "sizePt": 10.2,
+          "leadingPt": 14.5
         },
         "families": [
           "Source Sans 3",
           "Source Serif 4"
         ],
-        "pages": 5,
-        "ownLines": 135
+        "pages": 4,
+        "ownLines": 172
       },
       "pages": [
         {
@@ -49,52 +49,41 @@
           "h": 1500,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 35656,
+          "bytes": 65976,
           "alt": "Opening page 1: Abbreviations and symbols."
         },
         {
           "n": 2,
           "label": "2",
-          "role": "blank",
+          "role": "opener",
           "w": 1000,
           "h": 1500,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 3240,
-          "alt": "Blank page 2."
+          "bytes": 131548,
+          "alt": "Opening page 2: Materials and methods."
         },
         {
           "n": 3,
           "label": "3",
-          "role": "opener",
+          "role": "body",
           "w": 1000,
           "h": 1500,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 96036,
-          "alt": "Opening page 3: Materials and methods."
+          "bytes": 144570,
+          "alt": "Page 3: Spectrophotometric determination."
         },
         {
           "n": 4,
           "label": "4",
-          "role": "body",
+          "role": "opener",
           "w": 1000,
           "h": 1500,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 48952,
-          "alt": "Page 4: Measuring absorbance."
-        },
-        {
-          "n": 5,
-          "label": "5",
-          "role": "opener",
-          "w": 1000,
-          "h": 1500,
-          "file": "p05.webp",
-          "strip": "p05.s.webp",
-          "bytes": 43210,
-          "alt": "Opening page 5: Glossary."
+          "bytes": 93092,
+          "alt": "Opening page 4: Glossary."
         }
       ],
       "spreads": [
@@ -108,7 +97,7 @@
         ],
         [
           3,
-          4
+          null
         ]
       ],
       "card": {
@@ -123,14 +112,20 @@
         "w": 580,
         "h": 622
       },
+      "pdf": {
+        "file": "thesis-abbreviations-and-glossary.pdf",
+        "bytes": 65604,
+        "pages": 4
+      },
       "sandbox": {
         "file": "thesis-abbreviations-and-glossary.postext",
-        "bytes": 11272,
+        "bytes": 18240,
+        "folio": "edd58a3b",
         "chapters": [
           {
-            "pages": 5,
-            "hash": "594877555cd2d699",
-            "lines": "31df217dcd7011ad"
+            "pages": 4,
+            "hash": "3f229023ab697089",
+            "lines": "e745975dfd7ea199"
           }
         ]
       },
@@ -147,23 +142,49 @@
           "bodyText.avoidOrphans",
           "bodyText.avoidRunts",
           "bodyText.avoidWidows",
+          "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
           "bodyText.fontSize",
           "bodyText.hyphenation",
           "bodyText.hyphenation.enabled",
+          "bodyText.indentAfterHeading",
           "bodyText.italicColor",
           "bodyText.lineHeight",
           "bodyText.optimalLineBreaking",
           "bodyText.paragraphSpacing",
+          "bodyText.referenceBold",
+          "bodyText.referenceColor",
           "bodyText.textAlign",
+          "calloutStyles",
+          "calloutStyles[].backgroundEnabled",
+          "calloutStyles[].body",
+          "calloutStyles[].body.color",
+          "calloutStyles[].body.firstLineIndent",
+          "calloutStyles[].body.fontFamily",
+          "calloutStyles[].body.fontSize",
+          "calloutStyles[].body.lineHeight",
+          "calloutStyles[].body.textAlign",
+          "calloutStyles[].id",
+          "calloutStyles[].marginTop",
+          "calloutStyles[].padding",
+          "calloutStyles[].padding.bottom",
+          "calloutStyles[].padding.left",
+          "calloutStyles[].padding.right",
+          "calloutStyles[].padding.top",
+          "calloutStyles[].stripe",
+          "calloutStyles[].stripe.color",
+          "calloutStyles[].stripe.enabled",
+          "calloutStyles[].stripe.side",
+          "calloutStyles[].stripe.width",
           "colorPalette",
           "colorPalette[].id",
           "colorPalette[].name",
           "colorPalette[].value",
           "footer",
           "footer.elements",
+          "footer.elements[].align",
           "footer.elements[].color",
           "footer.elements[].content",
           "footer.elements[].fontFamily",
@@ -189,6 +210,7 @@
           "header.elements",
           "header.elements[].color",
           "header.elements[].content",
+          "header.elements[].direction",
           "header.elements[].fontFamily",
           "header.elements[].fontSize",
           "header.elements[].fontWeight",
@@ -199,6 +221,7 @@
           "header.elements[].parity",
           "header.elements[].placement",
           "header.elements[].textTransform",
+          "header.elements[].thickness",
           "headings",
           "headings.color",
           "headings.fontFamily",
@@ -209,10 +232,16 @@
           "headings.levels[].color",
           "headings.levels[].fontFamily",
           "headings.levels[].fontSize",
+          "headings.levels[].fontWeight",
           "headings.levels[].level",
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -236,6 +265,7 @@
           "paragraphStyles[].hangingIndent",
           "paragraphStyles[].hyphenation",
           "paragraphStyles[].id",
+          "paragraphStyles[].italicColor",
           "paragraphStyles[].lineHeight",
           "paragraphStyles[].spaceBetween",
           "paragraphStyles[].textAlign",
@@ -243,22 +273,25 @@
         ],
         "configSections": [
           "bodyText",
+          "calloutStyles",
           "colorPalette",
           "footer",
           "glossary",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "resourceTypes"
         ],
-        "configLeaves": 187,
-        "designElements": 8,
+        "configLeaves": 254,
+        "designElements": 10,
         "directives": [
           ":::terms",
-          ":::glossary"
+          ":::glossary",
+          ":::callout"
         ],
         "inline": [
           "{attrs}",
@@ -270,6 +303,11 @@
           "table": 0
         },
         "fonts": [
+          {
+            "family": "Source Sans 3",
+            "weight": 400,
+            "style": "normal"
+          },
           {
             "family": "Source Sans 3",
             "weight": 600,
@@ -308,6 +346,7 @@
         ],
         "features": [
           "bibliography",
+          "callout-styles",
           "glossary",
           "heading-attributes",
           "localised-labels",
@@ -315,31 +354,27 @@
           "page-role-filters",
           "pdf-export",
           "pdf-fonts",
-          "resource-types"
+          "resource-types",
+          "screen-overrides"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 2,
+        "iterationCount": 1,
         "looseLines": {
-          "count": 1,
-          "share": 0.0455,
-          "worst": 2.22
+          "count": 0,
+          "share": 0,
+          "worst": 1.9
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
           {
-            "check": "C24",
-            "severity": "warn",
-            "detail": "1 of 22 justified lines (4.5 %) stretch past 2× (worst 2.22×); loosest: p. 3 2.22× “Forty bean plants were raised from seed under l…”"
-          },
-          {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 8.3 % colour, pictures or display type (aim for 25 %+)"
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -355,13 +390,13 @@
       }
     },
     "es": {
-      "hash8": "cdb0f350",
-      "vdtHash": "9b365940b2c48fa49a87bd3ec37207fd7d034fcb",
+      "hash8": "58f066dd",
+      "vdtHash": "ddb20f79b9cdaddce2cec13f92d0a12cad8b87fe",
       "timings": {
-        "importMs": 21020,
-        "fontsMs": 29,
-        "buildMs": 72,
-        "totalMs": 23427,
+        "importMs": 585,
+        "fontsMs": 25,
+        "buildMs": 93,
+        "totalMs": 1420,
         "builds": 1
       },
       "specimen": {
@@ -374,15 +409,15 @@
         "mirror": true,
         "body": {
           "family": "Source Serif 4",
-          "sizePt": 10.5,
-          "leadingPt": 15
+          "sizePt": 10.2,
+          "leadingPt": 14.5
         },
         "families": [
           "Source Sans 3",
           "Source Serif 4"
         ],
-        "pages": 5,
-        "ownLines": 135
+        "pages": 4,
+        "ownLines": 172
       },
       "pages": [
         {
@@ -393,52 +428,41 @@
           "h": 1500,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 36240,
+          "bytes": 69590,
           "alt": "Página de apertura 1: Abreviaturas y símbolos."
         },
         {
           "n": 2,
           "label": "2",
-          "role": "blank",
+          "role": "opener",
           "w": 1000,
           "h": 1500,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 3240,
-          "alt": "Página en blanco 2."
+          "bytes": 123646,
+          "alt": "Página de apertura 2: Material y métodos."
         },
         {
           "n": 3,
           "label": "3",
-          "role": "opener",
+          "role": "body",
           "w": 1000,
           "h": 1500,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 101162,
-          "alt": "Página de apertura 3: Material y métodos."
+          "bytes": 152124,
+          "alt": "Página 3: Muestreo foliar y extracción de pigmentos."
         },
         {
           "n": 4,
           "label": "4",
-          "role": "body",
+          "role": "opener",
           "w": 1000,
           "h": 1500,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 49444,
-          "alt": "Página 4: Medida de la absorbancia."
-        },
-        {
-          "n": 5,
-          "label": "5",
-          "role": "opener",
-          "w": 1000,
-          "h": 1500,
-          "file": "p05.webp",
-          "strip": "p05.s.webp",
-          "bytes": 46812,
-          "alt": "Página de apertura 5: Glosario."
+          "bytes": 98298,
+          "alt": "Página de apertura 4: Glosario."
         }
       ],
       "spreads": [
@@ -452,7 +476,7 @@
         ],
         [
           3,
-          4
+          null
         ]
       ],
       "card": {
@@ -467,14 +491,20 @@
         "w": 580,
         "h": 622
       },
+      "pdf": {
+        "file": "thesis-abbreviations-and-glossary.pdf",
+        "bytes": 67740,
+        "pages": 4
+      },
       "sandbox": {
         "file": "thesis-abbreviations-and-glossary.postext",
-        "bytes": 11266,
+        "bytes": 18382,
+        "folio": "edd58a3b",
         "chapters": [
           {
-            "pages": 5,
-            "hash": "29cc823b03a5369d",
-            "lines": "ae98ad8de0ccc725"
+            "pages": 4,
+            "hash": "68cb949271adf770",
+            "lines": "026379a43e3fa662"
           }
         ]
       },
@@ -491,23 +521,49 @@
           "bodyText.avoidOrphans",
           "bodyText.avoidRunts",
           "bodyText.avoidWidows",
+          "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
           "bodyText.fontSize",
           "bodyText.hyphenation",
           "bodyText.hyphenation.enabled",
+          "bodyText.indentAfterHeading",
           "bodyText.italicColor",
           "bodyText.lineHeight",
           "bodyText.optimalLineBreaking",
           "bodyText.paragraphSpacing",
+          "bodyText.referenceBold",
+          "bodyText.referenceColor",
           "bodyText.textAlign",
+          "calloutStyles",
+          "calloutStyles[].backgroundEnabled",
+          "calloutStyles[].body",
+          "calloutStyles[].body.color",
+          "calloutStyles[].body.firstLineIndent",
+          "calloutStyles[].body.fontFamily",
+          "calloutStyles[].body.fontSize",
+          "calloutStyles[].body.lineHeight",
+          "calloutStyles[].body.textAlign",
+          "calloutStyles[].id",
+          "calloutStyles[].marginTop",
+          "calloutStyles[].padding",
+          "calloutStyles[].padding.bottom",
+          "calloutStyles[].padding.left",
+          "calloutStyles[].padding.right",
+          "calloutStyles[].padding.top",
+          "calloutStyles[].stripe",
+          "calloutStyles[].stripe.color",
+          "calloutStyles[].stripe.enabled",
+          "calloutStyles[].stripe.side",
+          "calloutStyles[].stripe.width",
           "colorPalette",
           "colorPalette[].id",
           "colorPalette[].name",
           "colorPalette[].value",
           "footer",
           "footer.elements",
+          "footer.elements[].align",
           "footer.elements[].color",
           "footer.elements[].content",
           "footer.elements[].fontFamily",
@@ -533,6 +589,7 @@
           "header.elements",
           "header.elements[].color",
           "header.elements[].content",
+          "header.elements[].direction",
           "header.elements[].fontFamily",
           "header.elements[].fontSize",
           "header.elements[].fontWeight",
@@ -543,6 +600,7 @@
           "header.elements[].parity",
           "header.elements[].placement",
           "header.elements[].textTransform",
+          "header.elements[].thickness",
           "headings",
           "headings.color",
           "headings.fontFamily",
@@ -553,10 +611,16 @@
           "headings.levels[].color",
           "headings.levels[].fontFamily",
           "headings.levels[].fontSize",
+          "headings.levels[].fontWeight",
           "headings.levels[].level",
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -580,6 +644,7 @@
           "paragraphStyles[].hangingIndent",
           "paragraphStyles[].hyphenation",
           "paragraphStyles[].id",
+          "paragraphStyles[].italicColor",
           "paragraphStyles[].lineHeight",
           "paragraphStyles[].spaceBetween",
           "paragraphStyles[].textAlign",
@@ -587,22 +652,25 @@
         ],
         "configSections": [
           "bodyText",
+          "calloutStyles",
           "colorPalette",
           "footer",
           "glossary",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "resourceTypes"
         ],
-        "configLeaves": 187,
-        "designElements": 8,
+        "configLeaves": 254,
+        "designElements": 10,
         "directives": [
           ":::terms",
-          ":::glossary"
+          ":::glossary",
+          ":::callout"
         ],
         "inline": [
           "{attrs}",
@@ -614,6 +682,11 @@
           "table": 0
         },
         "fonts": [
+          {
+            "family": "Source Sans 3",
+            "weight": 400,
+            "style": "normal"
+          },
           {
             "family": "Source Sans 3",
             "weight": 600,
@@ -652,6 +725,7 @@
         ],
         "features": [
           "bibliography",
+          "callout-styles",
           "glossary",
           "heading-attributes",
           "localised-labels",
@@ -659,27 +733,23 @@
           "page-role-filters",
           "pdf-export",
           "pdf-fonts",
-          "resource-types"
+          "resource-types",
+          "screen-overrides"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 2,
+        "iterationCount": 3,
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.8
+          "worst": 1.88
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
-          {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 5.3 % colour, pictures or display type (aim for 25 %+)"
-          },
           {
             "check": "sandbox",
             "severity": "info",

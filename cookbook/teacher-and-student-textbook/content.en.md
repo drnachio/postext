@@ -1,61 +1,71 @@
 # Floating and sinking {unit="Unit 4 · Matter"}
 
-Drop a coin and a wooden spoon into a bowl of water. The coin goes straight to the bottom and the spoon stays on top, although the spoon is the heavier of the two. Whether a thing floats does not depend on its weight alone. It depends on how much matter is packed into each piece of it: its **density**.
+Drop a brass coin and a wooden spoon into a bowl of water. The coin sinks straight to the bottom while the spoon stays on the surface, even though the spoon is twenty times heavier. Floating does not depend on weight alone. It depends on how tightly matter is packed into a given space: its **density**.
 
 :::when{teacher}
 :::callout{type="notes"}
-Start with the bowl on your desk and let the class guess before anyone touches it. Most pupils say that heavy things sink; write that idea on the board and come back to it at the end of the lesson.
+Set the bowl of water on your desk and ask the class to predict what will happen before anyone drops the objects in. Most pupils expect the heavier object to sink; write that hypothesis on the board and return to it at the end of the lesson.
 :::
 :::
 :::otherwise
 :::callout{type="think"}
-Before you read on, guess: which will sink, a 1-gram coin or a 20-gram wooden spoon? Write your guess in your notebook.
+Before you read on, make a prediction: which will sink in a bowl of water, a 1-gram brass coin or a 20-gram wooden spoon? Write your prediction and a short reason in your notebook, then compare it with what you learn below.
 :::
 :::
+
+::resource{id="bowl"}
 
 ## What density is
 
-Density tells us how much mass fits into a given volume. A cube of iron and a cube of cork can be exactly the same size, but the iron cube is far heavier, because its particles are heavier and packed more closely. Water has a density of 1 gram per cubic centimetre. Anything denser than water sinks in it, and anything less dense floats.
+Density measures how much mass fits into a given volume. Take two cubes of the exact same size, one of iron and one of cork. Both occupy the same volume, yet the iron cube is far heavier because its particles have more mass and sit much closer together. Fresh water has a density of 1 gram per cubic centimetre (1 g/cm³). Materials denser than water, such as iron (7.9 g/cm³) or stone, sink; materials less dense than water, such as cork (0.24 g/cm³) or dry pine wood, float.
 
-That is why a huge steel ship floats. Its hull holds a great deal of air, so the ship as a whole, steel and air together, is less dense than the water it rests on.
+That explains how a cargo ship built of steel stays afloat. Solid steel is nearly eight times denser than water, so a steel block drops straight to the seabed. A ship's hull, however, encloses an enormous volume of air. Taken together, the steel and the trapped air have a lower average density than the water beneath them. If water floods the hull and drives out that air, the ship sinks.
 
 :::when{teacher}
 :::callout{type="notes"}
-A common mistake is to think that big things float and small things sink. Ask the class for a big thing that sinks (a stone, a car) and a small thing that floats (a cork, a leaf).
+Pupils often confuse size with density, assuming large objects float and small ones sink. Ask the class for a large object that sinks (a boulder, a steel anchor) and a tiny object that floats (a cork stopper, a dry leaf).
 :::
 :::
 
 ## Pacing {when="audience=teacher"}
 
-1. Guess and test with the bowl: 15 minutes.
-2. Reading and discussion of density: 15 minutes.
-3. Exercises, corrected together: 10 minutes.
+1. Prediction and bowl demonstration at the front desk: 15 minutes.
+2. Shared reading and discussion of density examples: 15 minutes.
+3. Independent exercises, checked together on the board: 10 minutes.
 
-Pupils who finish early can test their own objects at home and bring a list of the ones that float.
+Pupils who finish early can test five household objects in a bowl at home and sort them into two columns by whether they float or sink.
 
 ## Check what you know
 
-Work on your own, then compare with a partner.:when[ Correct the answers together: they are printed in red.]{teacher}
+Work on your own first, then compare your answers with a partner.:when[ Review the answers together: the teacher's solutions are printed in red.]{teacher}
 
 :::exercise
-Choose the right answer.
+Choose the correct answer.
 
 1. A wooden spoon floats in water because wood is
    - [ ] heavier than water
    - [x] less dense than water
-   - [ ] smaller than a coin
-2. A steel ship floats because
-   - [ ] steel is less dense than water
-   - [x] its hull holds a lot of air
-   - [ ] the sea is very deep
+   - [ ] smaller than a brass coin
+2. A steel cargo ship floats because
+   - [ ] solid steel is less dense than water
+   - [x] its hull encloses a large volume of air
+   - [ ] ocean water is always very deep
 :::
 
 :::exercise
 Complete the sentences.
 
-The density of water is [[1]] gram per cubic centimetre. A stone is [[denser]] than water, so it sinks.
+Fresh water has a density of [[1]] gram per cubic centimetre. A stone is [[denser]] than water, so it sinks.
+:::
+
+:::exercise{type="truefalse"}
+Read each statement and mark **T** (true) or **F** (false).
+
+- [ ] A heavier object always sinks faster than a lighter one.
+- [x] An iron cube has more mass than a cork cube of the same size.
+- [x] Any material less dense than water floats on its surface.
 :::
 
 :::paragraphs{style="colophon"}
-:var{course} · :var{edition}. Text written for the Postext Cookbook, CC BY 4.0.
+:var{course} · :var{edition} · Set in Source Serif 4 and Source Sans 3 (SIL OFL) · Text: Postext Cookbook, CC BY 4.0.
 :::

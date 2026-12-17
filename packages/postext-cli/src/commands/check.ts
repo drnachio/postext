@@ -1,4 +1,5 @@
-import { attrPlaceholdersNeverSet, bitmapInfo, composedReflowLog, fenceAttributesSet, fenceConditionsNeverMet, markdownAttributesSet, parseMarkdown, contrastDocument, contrastMedia, outputTransform, parseIccProfile, preflightDocument, resolveContrastConfig, resolvePrintConfig, svgSpotInks, type ContrastIssue, type OutputTransform } from 'postext';
+import { attrPlaceholdersNeverSet, bitmapInfo, composedReflowLog, extractFrontmatter, fenceAttributesSet, fenceConditionsNeverMet, markdownAttributesSet, contrastDocument, contrastMedia, outputTransform, parseIccProfile, preflightDocument, resolveContrastConfig, resolvePrintConfig, svgSpotInks, type ContrastIssue, type OutputTransform } from 'postext';
+import { chapterParseOptions, holdParseMemo, parseMarkdownMemo } from 'postext/bundle';
 import { iccProfile } from '../assets';
 import type { CommandContext } from '../context';
 import { pageLabelOf, sourceAt } from '../layout';
@@ -10,6 +11,8 @@ import { checkAllVariants } from './checkVariants';
 
 export default async function check(ctx: CommandContext): Promise<void> {
   const { opts, reporter } = ctx;
+  const releaseMemo = holdParseMemo();
+  try {
   const { book, layout } = await openAndLayOut(ctx);
   const print = resolvePrintConfig(book.config.print);
   const pdfGen = book.config.pdfGeneration;
@@ -139,7 +142,10 @@ export default async function check(ctx: CommandContext): Promise<void> {
     // An `{attr.x}` no heading or fence of the book sets (#1152): it always
     // reads '', so the folio or running foot it fills prints nothing.
     const attrs = new Set<string>();
-    for (const chapter of layout.chapters) for (const k of markdownAttributesSet(parseMarkdown(chapter.markdown))) attrs.add(k);
+    for (const [i, chapter] of layout.chapters.entries()) {
+      const body = i === 0 ? extractFrontmatter(chapter.markdown).content : chapter.markdown;
+      for (const k of markdownAttributesSet(parseMarkdownMemo(body, chapterParseOptions(chapter.markdown, book.config)))) attrs.add(k);
+    }
     for (const use of attrPlaceholdersNeverSet(book.config, attrs)) {
       reporter.warn({
         kind: 'conditionNeverMet',
@@ -159,4 +165,7 @@ export default async function check(ctx: CommandContext): Promise<void> {
   reporter.info(failed
     ? style.red(`check failed: ${errors} error${errors === 1 ? '' : 's'}, ${warnings} warning${warnings === 1 ? '' : 's'}`)
     : style.green(`check passed${warnings ? ` with ${warnings} warning${warnings === 1 ? '' : 's'}` : ''}`));
+  } finally {
+    releaseMemo();
+  }
 }

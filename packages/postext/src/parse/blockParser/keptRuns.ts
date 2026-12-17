@@ -34,10 +34,10 @@ let keptChars = 0;
 
 /** On in tests (`POSTEXT_PARSE_CHECK=1`): every reading taken from the
  *  kept ones is read again and must be the same. */
-interface KeptRunsCheck {
+export interface KeptRunsCheck {
   differ(key: string, kept: string, fresh: string): never;
 }
-const check = (): KeptRunsCheck | undefined => (globalThis as { __postextKeptRunsCheck?: KeptRunsCheck }).__postextKeptRunsCheck;
+export const keptRunsCheck = (): KeptRunsCheck | undefined => (globalThis as { __postextKeptRunsCheck?: KeptRunsCheck }).__postextKeptRunsCheck;
 
 /** `value` copied, with every place in the source moved by `delta`. Objects
  *  held twice are copied once. */
@@ -70,6 +70,82 @@ function moved<T>(value: T, delta: number, done = new Map<object, unknown>()): T
   return out as T;
 }
 
+interface InlineReadingLike {
+  text: string;
+  spans: Record<string, unknown>[];
+  sourceMap: number[];
+}
+
+function isInlineReadingLike(value: unknown): value is InlineReadingLike {
+  if (typeof value !== 'object' || value === null) return false;
+  const rec = value as Record<string, unknown>;
+  return typeof rec.text === 'string' && Array.isArray(rec.spans) && Array.isArray(rec.sourceMap);
+}
+
+/** Fast specialized clone for an inline reading (`{ text, spans, sourceMap }`):
+ *  avoids `new Map()`, `Object.getPrototypeOf`, and generic recursion on the
+ *  common plain/math/ref/footnote spans and copies `sourceMap` in a tight loop. */
+function cloneInlineReading<T>(value: T, delta: number): T {
+  if (!isInlineReadingLike(value)) return moved(value, delta);
+  const srcMap = value.sourceMap;
+  const mapLen = srcMap.length;
+  const sourceMap = new Array<number>(mapLen);
+  if (delta === 0) {
+    for (let i = 0; i < mapLen; i++) sourceMap[i] = srcMap[i]!;
+  } else {
+    for (let i = 0; i < mapLen; i++) sourceMap[i] = srcMap[i]! + delta;
+  }
+  const srcSpans = value.spans;
+  const spanLen = srcSpans.length;
+  const spans = new Array<Record<string, unknown>>(spanLen);
+  let done: Map<object, unknown> | undefined;
+  const getDone = (): Map<object, unknown> => (done ??= new Map());
+  for (let i = 0; i < spanLen; i++) {
+    const span = srcSpans[i]!;
+    const out: Record<string, unknown> = {};
+    for (const key in span) {
+      const v = span[key];
+      if (typeof v !== 'object' || v === null) {
+        out[key] = (key === 'sourceStart' || key === 'sourceEnd') && typeof v === 'number' ? v + delta : v;
+      } else if (key === 'math') {
+        const m = v as { tex: string; sourceStart: number; sourceEnd: number };
+        out[key] = { tex: m.tex, sourceStart: m.sourceStart + delta, sourceEnd: m.sourceEnd + delta };
+      } else if (key === 'footnote' || key === 'ref') {
+        out[key] = { ...(v as Record<string, unknown>) };
+      } else {
+        out[key] = moved(v, delta, getDone());
+      }
+    }
+    spans[i] = out;
+  }
+  const out: Record<string, unknown> = {};
+  for (const key in value) {
+    if (key === 'text') out[key] = value.text;
+    else if (key === 'spans') out[key] = spans;
+    else if (key === 'sourceMap') out[key] = sourceMap;
+    else {
+      const member = (value as Record<string, unknown>)[key];
+      out[key] = (key === 'sourceStart' || key === 'sourceEnd') && typeof member === 'number'
+        ? member + delta
+        : moved(member, delta, getDone());
+    }
+  }
+  return out as T;
+}
+
+function cloneIssues(list: readonly ParseIssue[], delta: number): ParseIssue[] {
+  const len = list.length;
+  if (len === 0) return [];
+  const out = new Array<ParseIssue>(len);
+  for (let i = 0; i < len; i++) {
+    const issue = list[i]!;
+    out[i] = delta === 0
+      ? { ...issue }
+      : { ...issue, sourceStart: issue.sourceStart + delta, sourceEnd: issue.sourceEnd + delta };
+  }
+  return out;
+}
+
 function remember(key: string, entry: Kept): void {
   const had = kept.get(key);
   if (had) {
@@ -98,9 +174,9 @@ export function keptInlineRun<T>(key: string, start: number, issues: ParseIssue[
     kept.delete(key);
     kept.set(key, hit);
     const delta = start - hit.start;
-    const result = moved(hit.result as T, delta);
-    const reported = moved(hit.issues, delta);
-    const checking = check();
+    const result = cloneInlineReading(hit.result as T, delta);
+    const reported = cloneIssues(hit.issues, delta);
+    const checking = keptRunsCheck();
     if (checking) {
       const fresh = read();
       const a = JSON.stringify([result, reported]);
@@ -111,7 +187,7 @@ export function keptInlineRun<T>(key: string, start: number, issues: ParseIssue[
     return result;
   }
   const fresh = read();
-  remember(key, { start, result: moved(fresh.result, 0), issues: moved(fresh.issues, 0), size: key.length });
+  remember(key, { start, result: cloneInlineReading(fresh.result, 0), issues: cloneIssues(fresh.issues, 0), size: key.length });
   for (const issue of fresh.issues) issues.push(issue);
   return fresh.result;
 }

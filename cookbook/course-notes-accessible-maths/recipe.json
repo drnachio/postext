@@ -20,13 +20,18 @@
     ],
     "also": [
       "opener-design",
+      "opener-band",
       "heading-attributes",
+      "callout-styles",
+      "resources",
+      "captions",
       "running-heads",
       "mirrored-margins",
       "page-role-filters",
       "paragraph-styles",
       "color-palette",
-      "cross-references"
+      "cross-references",
+      "figure-citations"
     ]
   },
   "answers": [
@@ -34,15 +39,16 @@
   ],
   "gotchas": [],
   "engine": {
-    "postext": "1.121.0",
-    "postextPdf": "1.121.0",
+    "postext": "1.139.6",
+    "postextPdf": "1.139.6",
     "math": true
   },
   "kit": [
     "core",
     "fonts",
     "viewer",
-    "pdf"
+    "pdf",
+    "images"
   ],
   "sample": {
     "locales": [
@@ -56,7 +62,35 @@
       3
     ],
     "card": "spread",
-    "pages": "all"
+    "pages": "all",
+    "expect": {
+      "pages": [
+        3,
+        3
+      ]
+    }
+  },
+  "downloads": {
+    "pdf": true
+  },
+  "folio": {
+    "paper": {
+      "type": "bookWove",
+      "grammage": 90
+    },
+    "binding": {
+      "type": "hardcover",
+      "cover": "case",
+      "coverMaterial": "cloth",
+      "coverColor": "#2d4696"
+    },
+    "surface": {
+      "type": "plain",
+      "color": "#e4e9f4"
+    },
+    "lighting": {
+      "environment": "studio"
+    }
   },
   "credits": {
     "authors": [
@@ -92,7 +126,7 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-12-12",
-  "updated": "2026-12-12",
+  "updated": "2026-12-17",
   "related": [
     "journal-article-with-maths",
     "lab-report-formulas"

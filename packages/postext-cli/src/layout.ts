@@ -5,6 +5,7 @@
 
 import {
   createMeasurementCache,
+  extractFrontmatter,
   formatWarning,
   glyphFallbacks,
   initMathEngine,
@@ -12,12 +13,12 @@ import {
   contentNeedsWordLists,
   loadContentWordLists,
   markdownHasScore,
-  parseMarkdownWithIssues,
   type ContentWarning,
   type MeasurementCache,
+  type ParseIssue,
   type VDTDocument,
 } from 'postext';
-import { buildBundle, type BundleLayoutCache } from 'postext/bundle';
+import { buildBundle, chapterParseOptions, holdParseMemo, parseMarkdownWithIssuesMemo, type BundleLayoutCache } from 'postext/bundle';
 import { layOutOnWorkers, pageHintsOf, poolSize, type LayoutSource } from './layoutPool';
 import { UsageError, type Options } from './args';
 import { fontFallbackWarnings, type FontSet } from './fonts';
@@ -42,7 +43,7 @@ const CITATION_RE = /\[[^\]\n]*@[\p{L}\d_][^\]\n]*\]|^(?:references|bibliography
 
 let citeprocLoaded = false;
 
-type ParseIssues = ReturnType<typeof parseMarkdownWithIssues>['issues'];
+type ParseIssues = ParseIssue[];
 /** The parse problems of each chapter text of the last layout: --watch
  *  parses again only the chapters that changed. */
 let issuesByText = new Map<string, ParseIssues>();
@@ -103,39 +104,53 @@ export async function layOut(
   const chapters = selectChapters(book, opts);
   const text = chapters.map((c) => c.markdown);
   await prepareEngines(text, book, reporter);
-  const issues = new Map<string, ParseIssues>();
-  for (const [i, chapter] of chapters.entries()) {
-    const found = issues.get(chapter.markdown) ?? issuesByText.get(chapter.markdown) ?? parseMarkdownWithIssues(chapter.markdown).issues;
-    issues.set(chapter.markdown, found);
-    for (const issue of found ?? []) {
-      reporter.warn({ kind: issue.kind, severity: 'warning', message: describeIssue(issue), at: sourceAt(chapters[i], issue.sourceStart) });
+  const config = shapedAsMeasured(book.config);
+  const releaseMemo = holdParseMemo();
+  let docs: VDTDocument[];
+  try {
+    const issues = new Map<string, ParseIssues>();
+    for (const [i, chapter] of chapters.entries()) {
+      let found = issues.get(chapter.markdown) ?? issuesByText.get(chapter.markdown);
+      if (found === undefined) {
+        const fm = i === 0 ? extractFrontmatter(chapter.markdown) : undefined;
+        const body = fm ? fm.content : chapter.markdown;
+        const offset = fm ? fm.contentOffset : 0;
+        const raw = parseMarkdownWithIssuesMemo(body, chapterParseOptions(chapter.markdown, config)).issues;
+        found = offset === 0 ? raw : raw.map((issue) => ({ ...issue, sourceStart: issue.sourceStart + offset, sourceEnd: issue.sourceEnd + offset }));
+      }
+      issues.set(chapter.markdown, found);
+      for (const issue of found) {
+        reporter.warn({ kind: issue.kind, severity: 'warning', message: describeIssue(issue), at: sourceAt(chapters[i], issue.sourceStart) });
+      }
     }
+    issuesByText = issues;
+    // Where the book starts (`preset.json`'s `start`) is where its first
+    // chapter does: a selection that leaves that chapter out (--chapters) is
+    // laid out from page 1, as it always was.
+    const start = chapters[0] === book.chapters[0] ? book.start : undefined;
+    const bundle = { chapters, config, resources: book.resources, ...(start ? { start } : {}) };
+    const onThisThread = (): VDTDocument[] => buildBundle(bundle, {
+      cache: cache ?? createMeasurementCache(),
+      ...(layoutCache ? { layoutCache } : {}),
+    });
+    const hints = source ? pageHintsOf(book, chapters, source) : undefined;
+    const workers = poolSize(opts, chapters, source, layoutCache !== undefined, hints !== undefined);
+    docs = await reporter.time('layout', async () => {
+      if (workers === 0) return onThisThread();
+      try {
+        const laid = await layOutOnWorkers(bundle, source!, opts, workers, undefined, hints);
+        reporter.detail(`  laid out on ${workers} threads: ${laid.layouts} chapter layouts in ${laid.rounds} rounds${hints ? ', from the pages of the book\'s layouts file' : ''}`);
+        return laid.docs;
+      } catch (err) {
+        if (err instanceof UsageError) throw err;
+        // The pool is a short cut: whatever stops it, the book is laid out here.
+        reporter.detail(`  ${err instanceof Error ? err.message : String(err)}; laying out on one thread`);
+        return onThisThread();
+      }
+    });
+  } finally {
+    releaseMemo();
   }
-  issuesByText = issues;
-  // Where the book starts (`preset.json`'s `start`) is where its first
-  // chapter does: a selection that leaves that chapter out (--chapters) is
-  // laid out from page 1, as it always was.
-  const start = chapters[0] === book.chapters[0] ? book.start : undefined;
-  const bundle = { chapters, config: shapedAsMeasured(book.config), resources: book.resources, ...(start ? { start } : {}) };
-  const onThisThread = (): VDTDocument[] => buildBundle(bundle, {
-    cache: cache ?? createMeasurementCache(),
-    ...(layoutCache ? { layoutCache } : {}),
-  });
-  const hints = source ? pageHintsOf(book, chapters, source) : undefined;
-  const workers = poolSize(opts, chapters, source, layoutCache !== undefined, hints !== undefined);
-  const docs = await reporter.time('layout', async () => {
-    if (workers === 0) return onThisThread();
-    try {
-      const laid = await layOutOnWorkers(bundle, source!, opts, workers, undefined, hints);
-      reporter.detail(`  laid out on ${workers} threads: ${laid.layouts} chapter layouts in ${laid.rounds} rounds${hints ? ', from the pages of the book\'s layouts file' : ''}`);
-      return laid.docs;
-    } catch (err) {
-      if (err instanceof UsageError) throw err;
-      // The pool is a short cut: whatever stops it, the book is laid out here.
-      reporter.detail(`  ${err instanceof Error ? err.message : String(err)}; laying out on one thread`);
-      return onThisThread();
-    }
-  });
   const laidOut = layoutCache ? layoutCache.stats.laidOut : docs.map(() => true);
   docs.forEach((doc, i) => reporter.detail(`  ${laidOut[i] ? 'laid out' : 'kept'} ${chapters[i]!.file ?? chapters[i]!.title}: ${doc.pages.length} pages`));
   docs.forEach((doc, i) => reportDocWarnings(doc, chapters[i]!, reporter));

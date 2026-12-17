@@ -65,33 +65,33 @@ function embedLineName(line: string): string | undefined {
  *  holding no fullwidth character is ordinary markup and is skipped. */
 const FULLWIDTH_MARKUP: readonly { re: RegExp; ascii: (typed: string) => string }[] = [
   // A fence: `：：：callout{…}`, a closing `：：：`.
-  { re: /^[:：]{3,}(?=[a-z]|\s*$|\s*[{｛])/u, ascii: () => ':::' },
+  { re: /^[:：]{3,}(?=[a-z]|\s*$|\s*[{｛])/gu, ascii: () => ':::' },
   // A heading: `＃ 第一回`, `＃＃　回目`.
-  { re: /^[#＃]{1,6}(?=[ \t\u3000])/u, ascii: (t) => '#'.repeat(t.length) },
+  { re: /^[#＃]{1,6}(?=[ \t\u3000])/gu, ascii: (t) => '#'.repeat(t.length) },
   // A footnote marker: `［＾1］`.
-  { re: /[［[][＾^][^［[\]］\s]+[］\]]/u, ascii: () => '[^…]' },
+  { re: /[［[][＾^][^［[\]］\s]+[］\]]/gu, ascii: () => '[^…]' },
   // Bold: `＊＊强调＊＊`.
-  { re: /＊＊[^＊\n]+＊＊/u, ascii: () => '**…**' },
+  { re: /＊＊[^＊\n]+＊＊/gu, ascii: () => '**…**' },
 ];
 /** Fullwidth braces at the end of a heading line or after a fence's name. */
 const FULLWIDTH_ATTRS_RE = /｛[^｛｝\n]*｝\s*$|(?<=^[:：]{3}\s*[a-z][a-z0-9-]*\s*)｛[^｛｝\n]*｝/u;
 const HAS_FULLWIDTH_RE = /[\uFF00-\uFFEF]/u;
+const FULLWIDTH_NON_COLON_RE = /[＃［＾］＊｛]/;
 
 /** The fullwidth markup of one source line — the first on the line — or
  *  undefined. `at` is its offset in the line. */
 export function fullwidthMarkupIn(line: string): { typed: string; ascii: string; at: number } | undefined {
-  if (!/[：＃［＾］＊｛]/u.test(line)) return undefined;
+  const hasNonColon = FULLWIDTH_NON_COLON_RE.test(line);
+  if (!hasNonColon && !line.includes('：')) return undefined;
   const lead = line.length - line.trimStart().length;
   const text = line.slice(lead);
+  if (!hasNonColon && text.charCodeAt(0) !== 0x3a && text.charCodeAt(0) !== 0xff1a && !text.includes('[^')) return undefined;
   let found: { typed: string; ascii: string; at: number } | undefined;
   for (const { re, ascii } of FULLWIDTH_MARKUP) {
-    // The first match that holds a fullwidth character (`[^1]` before a
-    // `［＾2］` is ordinary markup).
-    const all = new RegExp(re.source, 'gu');
+    // First match holding a fullwidth char (`[^1]` before `［＾2］` is ASCII).
+    re.lastIndex = 0;
     let m: RegExpExecArray | null;
-    while ((m = all.exec(text)) !== null && !HAS_FULLWIDTH_RE.test(m[0])) {
-      if (m[0].length === 0) all.lastIndex++;
-    }
+    while ((m = re.exec(text)) !== null && !HAS_FULLWIDTH_RE.test(m[0])) if (m[0].length === 0) re.lastIndex++;
     if (m && (!found || m.index < found.at)) found = { typed: m[0], ascii: ascii(m[0]), at: m.index };
   }
   if (!found && /^(?:[#＃]{1,6}[ \t\u3000]|[:：]{3})/u.test(text)) {
@@ -245,9 +245,8 @@ export function collectContentWarnings(
     || (config?.headingStyles ?? []).some((s) => s.layout?.writingMode === 'vertical-rl');
   let verticalAt: (blockIdx: number) => boolean = () => false;
   if (anyVertical) {
-    const resolved = resolveAllConfig(config);
-    const sections = planHeadingSections(blocks, resolved);
-    verticalAt = (blockIdx) => sectionWritingMode(sections, resolved, blockIdx) === 'vertical-rl';
+    const sections = planHeadingSections(blocks, resolvedConfig);
+    verticalAt = (blockIdx) => sectionWritingMode(sections, resolvedConfig, blockIdx) === 'vertical-rl';
   }
 
   /** First embed or reference of every known resource, in reading order,
@@ -327,6 +326,8 @@ export function collectContentWarnings(
   if (parseOptions?.gfm) out.push(...gfmTextWarnings(body, blocks).map((w) => ({ ...w, sourceStart: w.sourceStart! + offset, sourceEnd: w.sourceEnd! + offset })));
 
   let comics: ReturnType<typeof resolvedComics> | undefined;
+  let comicCallouts: Set<string> | undefined;
+  let comicPanelsOk: boolean | undefined;
   for (const b of blocks) {
     blockIdx++;
     const range = { start: b.sourceStart, end: b.sourceEnd };
@@ -387,13 +388,14 @@ export function collectContentWarnings(
         }
         // A comic page (#555): its split, panels, script and pictures.
         if (b.comic) {
-          comics ??= resolvedComics(resolveAllConfig(config));
+          comics ??= resolvedComics(resolvedConfig);
           for (const w of comicSourceWarnings(b.comic, comics, byId)) {
             out.push({ ...w, ...abs({ start: w.sourceStart ?? b.sourceStart, end: w.sourceEnd ?? b.sourceEnd }) });
           }
           // Its frames (#885): a `box` style, text panels set in the flow.
-          const all = resolveAllConfig(config);
-          for (const w of comicFrameSourceWarnings(b.comic, new Set(all.calloutStyles.map((st) => st.id)), comicTextPanelsSupported(all))) {
+          comicCallouts ??= new Set(resolvedConfig.calloutStyles.map((st) => st.id));
+          comicPanelsOk ??= comicTextPanelsSupported(resolvedConfig);
+          for (const w of comicFrameSourceWarnings(b.comic, comicCallouts, comicPanelsOk)) {
             out.push({ ...w, ...abs({ start: w.sourceStart ?? b.sourceStart, end: w.sourceEnd ?? b.sourceEnd }) });
           }
         }
@@ -414,19 +416,21 @@ export function collectContentWarnings(
           const lineStart = body.lastIndexOf('\n', b.sourceStart - 1) + 1;
           footnoteDefs.set(b.footnoteDef, { start: lineStart, end: b.sourceEnd });
         }
-        // A `:::name` line the parser did not take as a directive or a
-        // container is set as text: it opens its paragraph, or sits in one
-        // when text follows the name on the line. So is a `::name` line that
-        // is no well-formed embed, or one glued under a paragraph line.
-        let lineStart = b.sourceStart;
-        for (const line of body.slice(b.sourceStart, b.sourceEnd).split('\n')) {
-          const lead = line.length - line.trimStart().length;
-          const at = { start: lineStart + lead, end: lineStart + line.trimEnd().length };
-          const m = FENCE_LINE_RE.exec(line.trim());
-          if (m && !KNOWN_FENCE_NAMES.has(m[1]!)) out.push({ kind: 'unknownDirective', name: m[1]!, ...abs(at) });
-          const embed = embedLineName(line.trim());
-          if (embed !== undefined) out.push({ kind: 'malformedEmbed', name: embed, ...abs(at) });
-          lineStart += line.length + 1;
+        // Unrecognized `:::name` / malformed `::name` lines set as paragraph text.
+        const colonAt = body.indexOf('::', b.sourceStart);
+        if (colonAt >= 0 && colonAt < b.sourceEnd) {
+          let lineStart = b.sourceStart;
+          for (const line of body.slice(b.sourceStart, b.sourceEnd).split('\n')) {
+            const trimmed = line.trim();
+            if (trimmed.startsWith('::')) {
+              const at = { start: lineStart + line.length - line.trimStart().length, end: lineStart + line.trimEnd().length };
+              const m = FENCE_LINE_RE.exec(trimmed);
+              if (m && !KNOWN_FENCE_NAMES.has(m[1]!)) out.push({ kind: 'unknownDirective', name: m[1]!, ...abs(at) });
+              const embed = embedLineName(trimmed);
+              if (embed !== undefined) out.push({ kind: 'malformedEmbed', name: embed, ...abs(at) });
+            }
+            lineStart += line.length + 1;
+          }
         }
         break;
       }

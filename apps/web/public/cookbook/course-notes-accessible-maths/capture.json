@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "course-notes-accessible-maths",
-  "sourceHash": "5b96d4107b605ee11ca3d2dd62cce0ce8e1a505ac7c96fcd7433ea864a5dcb12",
+  "sourceHash": "dfe2eb61dd4efd4c08fcc1c3b9d3c84decd377342a5fa5d72e5ce339291b763a",
   "engine": {
-    "postext": "1.121.0",
-    "postextPdf": "1.121.0",
+    "postext": "1.139.6",
+    "postextPdf": "1.139.6",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-12T01:06:52.385Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-17T05:24:39.743Z",
   "variants": {
     "en": {
-      "hash8": "200861ce",
-      "vdtHash": "6922aa1723b3ff84c6065baeb353bfb0063e06e3",
+      "hash8": "3115deb7",
+      "vdtHash": "8dfdbb6e7d2a1bd641d4d212c158f88835152a06",
       "timings": {
-        "importMs": 28546,
-        "fontsMs": 1991,
-        "buildMs": 102,
-        "totalMs": 34545,
+        "importMs": 547,
+        "fontsMs": 114,
+        "buildMs": 106,
+        "totalMs": 1448,
         "builds": 1
       },
       "specimen": {
@@ -30,15 +30,15 @@
         "mirror": true,
         "body": {
           "family": "Source Serif 4",
-          "sizePt": 10.5,
-          "leadingPt": 14
+          "sizePt": 10.1,
+          "leadingPt": 13.4
         },
         "families": [
           "Source Sans 3",
           "Source Serif 4"
         ],
         "pages": 3,
-        "ownLines": 168
+        "ownLines": 172
       },
       "pages": [
         {
@@ -49,7 +49,7 @@
           "h": 1500,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 104882,
+          "bytes": 109994,
           "alt": "Opening page 1: Expectation and Variance."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1500,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 101826,
+          "bytes": 88604,
           "alt": "Page 2: LINEARITY."
         },
         {
@@ -71,8 +71,8 @@
           "h": 1500,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 60448,
-          "alt": "Page 3: Exercises."
+          "bytes": 87352,
+          "alt": "Page 3: Exercises. Figure 1.1. Chebyshev bound at ￼: the shaded outer tails ￼ hold at most ￼ of the probability, leaving at least ￼ inside."
         }
       ],
       "spreads": [
@@ -97,14 +97,20 @@
         "w": 580,
         "h": 622
       },
+      "pdf": {
+        "file": "course-notes-accessible-maths.pdf",
+        "bytes": 204798,
+        "pages": 3
+      },
       "sandbox": {
         "file": "course-notes-accessible-maths.postext",
-        "bytes": 22818,
+        "bytes": 35235,
+        "folio": "bf08afc5",
         "chapters": [
           {
             "pages": 3,
-            "hash": "b77ef45a5bb4ea46",
-            "lines": "6dee0f37d8ece0f5"
+            "hash": "a5e6468ee6dea6fc",
+            "lines": "2df1b26eafff42e8"
           }
         ]
       },
@@ -118,6 +124,8 @@
           "initMathSpeech",
           "mathBraille",
           "mathSpeech",
+          "registerResourceImage",
+          "renderMath",
           "renderPageToCanvas",
           "renderToPdf"
         ],
@@ -134,8 +142,47 @@
           "bodyText.hyphenation.enabled",
           "bodyText.indentAfterHeading",
           "bodyText.lineHeight",
+          "bodyText.maxRuntTracking",
+          "bodyText.minWordSpacing",
           "bodyText.optimalLineBreaking",
           "bodyText.textAlign",
+          "calloutStyles",
+          "calloutStyles[].background",
+          "calloutStyles[].body",
+          "calloutStyles[].body.firstLineIndent",
+          "calloutStyles[].body.fontSize",
+          "calloutStyles[].body.lineHeight",
+          "calloutStyles[].id",
+          "calloutStyles[].marginBottom",
+          "calloutStyles[].marginTop",
+          "calloutStyles[].padding",
+          "calloutStyles[].padding.bottom",
+          "calloutStyles[].padding.left",
+          "calloutStyles[].padding.right",
+          "calloutStyles[].padding.top",
+          "calloutStyles[].stripe",
+          "calloutStyles[].stripe.color",
+          "calloutStyles[].stripe.enabled",
+          "calloutStyles[].stripe.side",
+          "calloutStyles[].stripe.width",
+          "calloutStyles[].titleStyle",
+          "calloutStyles[].titleStyle.color",
+          "calloutStyles[].titleStyle.fontFamily",
+          "calloutStyles[].titleStyle.fontSize",
+          "calloutStyles[].titleStyle.fontWeight",
+          "calloutStyles[].titleStyle.gap",
+          "calloutStyles[].titleStyle.letterSpacing",
+          "calloutStyles[].titleStyle.textTransform",
+          "captionStyle",
+          "captionStyle.color",
+          "captionStyle.fontFamily",
+          "captionStyle.fontSize",
+          "captionStyle.gap",
+          "captionStyle.labelColor",
+          "captionStyle.lineHeight",
+          "captionStyle.note",
+          "captionStyle.note.color",
+          "captionStyle.note.fontSize",
           "colorPalette",
           "colorPalette[].id",
           "colorPalette[].name",
@@ -180,11 +227,18 @@
           "headings.levels[].fontSize",
           "headings.levels[].fontWeight",
           "headings.levels[].italic",
+          "headings.levels[].letterSpacing",
           "headings.levels[].level",
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].textTransform",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -210,6 +264,7 @@
           "orderedLists",
           "orderedLists.color",
           "orderedLists.fontWeight",
+          "orderedLists.itemSpacing",
           "orderedLists.marginBottom",
           "orderedLists.marginTop",
           "orderedLists.numberFormat",
@@ -237,10 +292,13 @@
         ],
         "configSections": [
           "bodyText",
+          "calloutStyles",
+          "captionStyle",
           "colorPalette",
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "math",
@@ -249,19 +307,22 @@
           "paragraphStyles",
           "resourceTypes"
         ],
-        "configLeaves": 203,
-        "designElements": 8,
+        "configLeaves": 350,
+        "designElements": 16,
         "directives": [
           "$$",
-          ":::paragraphs"
+          ":::callout",
+          ":::paragraphs",
+          "::resource"
         ],
         "inline": [
           "{attrs}",
           "$…$",
-          "^…^"
+          "^…^",
+          ":ref"
         ],
         "resources": {
-          "svg": 0,
+          "svg": 1,
           "bitmap": 0,
           "table": 0
         },
@@ -299,7 +360,10 @@
         ],
         "features": [
           "accessible-math",
+          "callout-styles",
+          "figure-citations",
           "heading-attributes",
+          "inline-embeds",
           "localised-labels",
           "math",
           "opener-design",
@@ -308,36 +372,28 @@
           "pdf-export",
           "pdf-fonts",
           "resource-types",
+          "resources",
+          "screen-overrides",
           "super-subscripts"
         ],
         "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 2,
+        "iterationCount": 3,
         "looseLines": {
-          "count": 3,
-          "share": 0.0968,
-          "worst": 2.88
+          "count": 0,
+          "share": 0,
+          "worst": 1.95
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
           {
-            "check": "C21",
-            "severity": "warn",
-            "detail": "the pen took 34.5 s to finish (warning at 30 s)"
-          },
-          {
-            "check": "C24",
-            "severity": "warn",
-            "detail": "3 of 31 justified lines (9.7 %) stretch past 2× (worst 2.88×); loosest: p. 2 2.88× “￼, so ￼. The standard deviation”, p. 2 2.62× “The second form is the one to compute with. For…”, p. 3 2.01× “A variable has mean ￼ and standard deviation ￼.…”"
-          },
-          {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 0.0 % colour, pictures or display type (aim for 25 %+)"
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -353,13 +409,13 @@
       }
     },
     "es": {
-      "hash8": "6ab8afda",
-      "vdtHash": "59a16f7b39a05d8aa3745a8089111c90fc1186f1",
+      "hash8": "bc84cc67",
+      "vdtHash": "67a58c26928731b90369d4f62895b5b7d55b8961",
       "timings": {
-        "importMs": 28549,
-        "fontsMs": 1975,
-        "buildMs": 102,
-        "totalMs": 34547,
+        "importMs": 554,
+        "fontsMs": 126,
+        "buildMs": 108,
+        "totalMs": 1483,
         "builds": 1
       },
       "specimen": {
@@ -372,15 +428,15 @@
         "mirror": true,
         "body": {
           "family": "Source Serif 4",
-          "sizePt": 10.5,
-          "leadingPt": 14
+          "sizePt": 10.1,
+          "leadingPt": 13.4
         },
         "families": [
           "Source Sans 3",
           "Source Serif 4"
         ],
         "pages": 3,
-        "ownLines": 168
+        "ownLines": 172
       },
       "pages": [
         {
@@ -391,7 +447,7 @@
           "h": 1500,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 105138,
+          "bytes": 115466,
           "alt": "Página de apertura 1: Esperanza y varianza."
         },
         {
@@ -402,7 +458,7 @@
           "h": 1500,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 105818,
+          "bytes": 96748,
           "alt": "Página 2: LINEALIDAD."
         },
         {
@@ -413,8 +469,8 @@
           "h": 1500,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 65922,
-          "alt": "Página 3: Ejercicios."
+          "bytes": 92464,
+          "alt": "Página 3: Ejercicios. Figura 1.1. Cota de Chebyshov para ￼: las colas sombreadas ￼ acumulan como mucho ￼ de la probabilidad y dejan al menos ￼ en el centro."
         }
       ],
       "spreads": [
@@ -439,14 +495,20 @@
         "w": 580,
         "h": 622
       },
+      "pdf": {
+        "file": "course-notes-accessible-maths.pdf",
+        "bytes": 207458,
+        "pages": 3
+      },
       "sandbox": {
         "file": "course-notes-accessible-maths.postext",
-        "bytes": 23200,
+        "bytes": 35893,
+        "folio": "bf08afc5",
         "chapters": [
           {
             "pages": 3,
-            "hash": "865ba3ec4aa6e96a",
-            "lines": "c0e9ca201d228b74"
+            "hash": "e9b8c5fe70e0bb78",
+            "lines": "14baff45f4c748bb"
           }
         ]
       },
@@ -460,6 +522,8 @@
           "initMathSpeech",
           "mathBraille",
           "mathSpeech",
+          "registerResourceImage",
+          "renderMath",
           "renderPageToCanvas",
           "renderToPdf"
         ],
@@ -476,8 +540,47 @@
           "bodyText.hyphenation.enabled",
           "bodyText.indentAfterHeading",
           "bodyText.lineHeight",
+          "bodyText.maxRuntTracking",
+          "bodyText.minWordSpacing",
           "bodyText.optimalLineBreaking",
           "bodyText.textAlign",
+          "calloutStyles",
+          "calloutStyles[].background",
+          "calloutStyles[].body",
+          "calloutStyles[].body.firstLineIndent",
+          "calloutStyles[].body.fontSize",
+          "calloutStyles[].body.lineHeight",
+          "calloutStyles[].id",
+          "calloutStyles[].marginBottom",
+          "calloutStyles[].marginTop",
+          "calloutStyles[].padding",
+          "calloutStyles[].padding.bottom",
+          "calloutStyles[].padding.left",
+          "calloutStyles[].padding.right",
+          "calloutStyles[].padding.top",
+          "calloutStyles[].stripe",
+          "calloutStyles[].stripe.color",
+          "calloutStyles[].stripe.enabled",
+          "calloutStyles[].stripe.side",
+          "calloutStyles[].stripe.width",
+          "calloutStyles[].titleStyle",
+          "calloutStyles[].titleStyle.color",
+          "calloutStyles[].titleStyle.fontFamily",
+          "calloutStyles[].titleStyle.fontSize",
+          "calloutStyles[].titleStyle.fontWeight",
+          "calloutStyles[].titleStyle.gap",
+          "calloutStyles[].titleStyle.letterSpacing",
+          "calloutStyles[].titleStyle.textTransform",
+          "captionStyle",
+          "captionStyle.color",
+          "captionStyle.fontFamily",
+          "captionStyle.fontSize",
+          "captionStyle.gap",
+          "captionStyle.labelColor",
+          "captionStyle.lineHeight",
+          "captionStyle.note",
+          "captionStyle.note.color",
+          "captionStyle.note.fontSize",
           "colorPalette",
           "colorPalette[].id",
           "colorPalette[].name",
@@ -522,11 +625,18 @@
           "headings.levels[].fontSize",
           "headings.levels[].fontWeight",
           "headings.levels[].italic",
+          "headings.levels[].letterSpacing",
           "headings.levels[].level",
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].textTransform",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
+          "htmlViewer.overrides.page",
           "layout",
           "layout.layoutType",
           "locale",
@@ -552,6 +662,7 @@
           "orderedLists",
           "orderedLists.color",
           "orderedLists.fontWeight",
+          "orderedLists.itemSpacing",
           "orderedLists.marginBottom",
           "orderedLists.marginTop",
           "orderedLists.numberFormat",
@@ -579,10 +690,13 @@
         ],
         "configSections": [
           "bodyText",
+          "calloutStyles",
+          "captionStyle",
           "colorPalette",
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "math",
@@ -591,19 +705,22 @@
           "paragraphStyles",
           "resourceTypes"
         ],
-        "configLeaves": 203,
-        "designElements": 8,
+        "configLeaves": 350,
+        "designElements": 16,
         "directives": [
           "$$",
-          ":::paragraphs"
+          ":::callout",
+          ":::paragraphs",
+          "::resource"
         ],
         "inline": [
           "{attrs}",
           "$…$",
-          "^…^"
+          "^…^",
+          ":ref"
         ],
         "resources": {
-          "svg": 0,
+          "svg": 1,
           "bitmap": 0,
           "table": 0
         },
@@ -641,7 +758,10 @@
         ],
         "features": [
           "accessible-math",
+          "callout-styles",
+          "figure-citations",
           "heading-attributes",
+          "inline-embeds",
           "localised-labels",
           "math",
           "opener-design",
@@ -650,36 +770,28 @@
           "pdf-export",
           "pdf-fonts",
           "resource-types",
+          "resources",
+          "screen-overrides",
           "super-subscripts"
         ],
         "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 2,
+        "iterationCount": 3,
         "looseLines": {
-          "count": 3,
-          "share": 0.0882,
-          "worst": 2.85
+          "count": 0,
+          "share": 0,
+          "worst": 1.84
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
           {
-            "check": "C21",
-            "severity": "warn",
-            "detail": "the pen took 34.5 s to finish (warning at 30 s)"
-          },
-          {
-            "check": "C24",
-            "severity": "warn",
-            "detail": "3 of 34 justified lines (8.8 %) stretch past 2× (worst 2.85×); loosest: p. 2 2.85× “La segunda forma es la que se usa para calcular…”, p. 1 2.26× “Un dado equilibrado sirve de primer ejemplo. Ca…”, p. 1 2.12× “1 al 6 sale con probabilidad ￼, así que por (1)…”"
-          },
-          {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 0.0 % colour, pictures or display type (aim for 25 %+)"
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "thesis-deposit-pdfa",
-  "sourceHash": "ee9010204d49b397d6d4059039bfb80c78ca9798b823a59a630637acfd0d0121",
+  "sourceHash": "fc20ac6a745081a2a34ab9976a9edb0b8822ee75c3f6bdfde041cde0aff2b6fe",
   "engine": {
-    "postext": "1.124.0",
-    "postextPdf": "1.124.0",
+    "postext": "1.139.6",
+    "postextPdf": "1.139.6",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-12T09:36:26.516Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-17T06:13:05.565Z",
   "variants": {
     "en": {
-      "hash8": "58743ac4",
-      "vdtHash": "08a8e8feec70bb8f53524839d3ebab7c454d770c",
+      "hash8": "5c2f2544",
+      "vdtHash": "99600f736c4961a41cc5f5a7bb645a1538deef3f",
       "timings": {
-        "importMs": 16677,
-        "fontsMs": 28,
-        "buildMs": 44,
-        "totalMs": 18870,
+        "importMs": 575,
+        "fontsMs": 26,
+        "buildMs": 16,
+        "totalMs": 1418,
         "builds": 1
       },
       "specimen": {
@@ -30,15 +30,16 @@
         "mirror": true,
         "body": {
           "family": "Source Serif 4",
-          "sizePt": 10.5,
-          "leadingPt": 15
+          "sizePt": 10.2,
+          "leadingPt": 14.6
         },
         "families": [
           "Source Sans 3",
+          "Source Sans 3@tnum",
           "Source Serif 4"
         ],
         "pages": 5,
-        "ownLines": 130
+        "ownLines": 174
       },
       "pages": [
         {
@@ -49,19 +50,19 @@
           "h": 1500,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 56232,
-          "alt": "Opening page 1: Abstract."
+          "bytes": 99236,
+          "alt": "Opening page 1: Deposit copy. Table 1. Archival deposit specification and embedded files."
         },
         {
           "n": 2,
           "label": "2",
-          "role": "blank",
+          "role": "opener",
           "w": 1000,
           "h": 1500,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 3240,
-          "alt": "Blank page 2."
+          "bytes": 129380,
+          "alt": "Opening page 2: Abstract."
         },
         {
           "n": 3,
@@ -71,30 +72,30 @@
           "h": 1500,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 50454,
-          "alt": "Opening page 3: Deposit copy."
+          "bytes": 144322,
+          "alt": "Opening page 3: Introduction."
         },
         {
           "n": 4,
           "label": "4",
-          "role": "blank",
+          "role": "body",
           "w": 1000,
           "h": 1500,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 3240,
-          "alt": "Blank page 4."
+          "bytes": 111946,
+          "alt": "Page 4: Experimental questions. Table 2. Chamber light regimes and summary foliar traits at day 28."
         },
         {
           "n": 5,
           "label": "5",
-          "role": "opener",
+          "role": "body",
           "w": 1000,
           "h": 1500,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 84698,
-          "alt": "Opening page 5: Introduction."
+          "bytes": 107112,
+          "alt": "Page 5: Methodological scope and archival record."
         }
       ],
       "spreads": [
@@ -123,14 +124,20 @@
         "w": 580,
         "h": 622
       },
+      "pdf": {
+        "file": "thesis-deposit-pdfa.pdf",
+        "bytes": 98418,
+        "pages": 5
+      },
       "sandbox": {
         "file": "thesis-deposit-pdfa.postext",
-        "bytes": 12148,
+        "bytes": 24341,
+        "folio": "c7c46b4f",
         "chapters": [
           {
             "pages": 5,
-            "hash": "246e81eaeba799be",
-            "lines": "09cbd4ee27766710"
+            "hash": "7a9541e6c5074a0e",
+            "lines": "30860005209f6d61"
           }
         ]
       },
@@ -147,23 +154,64 @@
           "bodyText.avoidOrphans",
           "bodyText.avoidRunts",
           "bodyText.avoidWidows",
+          "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
           "bodyText.fontSize",
           "bodyText.hyphenation",
           "bodyText.hyphenation.enabled",
+          "bodyText.indentAfterHeading",
           "bodyText.italicColor",
           "bodyText.lineHeight",
           "bodyText.optimalLineBreaking",
           "bodyText.paragraphSpacing",
+          "bodyText.referenceBold",
+          "bodyText.referenceColor",
           "bodyText.textAlign",
+          "calloutStyles",
+          "calloutStyles[].backgroundEnabled",
+          "calloutStyles[].body",
+          "calloutStyles[].body.color",
+          "calloutStyles[].body.firstLineIndent",
+          "calloutStyles[].body.fontFamily",
+          "calloutStyles[].body.fontSize",
+          "calloutStyles[].body.lineHeight",
+          "calloutStyles[].body.textAlign",
+          "calloutStyles[].id",
+          "calloutStyles[].marginTop",
+          "calloutStyles[].padding",
+          "calloutStyles[].padding.bottom",
+          "calloutStyles[].padding.left",
+          "calloutStyles[].padding.right",
+          "calloutStyles[].padding.top",
+          "calloutStyles[].stripe",
+          "calloutStyles[].stripe.color",
+          "calloutStyles[].stripe.enabled",
+          "calloutStyles[].stripe.side",
+          "calloutStyles[].stripe.width",
+          "captionStyle",
+          "captionStyle.color",
+          "captionStyle.fontFamily",
+          "captionStyle.fontSize",
+          "captionStyle.gap",
+          "captionStyle.label",
+          "captionStyle.label.color",
+          "captionStyle.label.fontWeight",
+          "captionStyle.lineHeight",
+          "captionStyle.note",
+          "captionStyle.note.color",
+          "captionStyle.note.fontFamily",
+          "captionStyle.note.fontSize",
+          "captionStyle.note.lineHeight",
+          "captionStyle.position",
           "colorPalette",
           "colorPalette[].id",
           "colorPalette[].name",
           "colorPalette[].value",
           "footer",
           "footer.elements",
+          "footer.elements[].align",
           "footer.elements[].color",
           "footer.elements[].content",
           "footer.elements[].fontFamily",
@@ -180,6 +228,7 @@
           "header.elements",
           "header.elements[].color",
           "header.elements[].content",
+          "header.elements[].direction",
           "header.elements[].fontFamily",
           "header.elements[].fontSize",
           "header.elements[].fontWeight",
@@ -190,6 +239,7 @@
           "header.elements[].parity",
           "header.elements[].placement",
           "header.elements[].textTransform",
+          "header.elements[].thickness",
           "headings",
           "headings.color",
           "headings.fontFamily",
@@ -200,13 +250,24 @@
           "headings.levels[].color",
           "headings.levels[].fontFamily",
           "headings.levels[].fontSize",
+          "headings.levels[].fontWeight",
           "headings.levels[].level",
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
+          "orderedLists",
+          "orderedLists.color",
+          "orderedLists.fontWeight",
+          "orderedLists.marginBottom",
+          "orderedLists.marginTop",
           "page",
           "page.dpi",
           "page.height",
@@ -218,37 +279,114 @@
           "page.margins.top",
           "page.sizePreset",
           "page.width",
+          "paragraphStyles",
+          "paragraphStyles[].boldColor",
+          "paragraphStyles[].color",
+          "paragraphStyles[].firstLineIndent",
+          "paragraphStyles[].fontFamily",
+          "paragraphStyles[].fontSize",
+          "paragraphStyles[].hyphenation",
+          "paragraphStyles[].id",
+          "paragraphStyles[].italicColor",
+          "paragraphStyles[].lineHeight",
+          "paragraphStyles[].marginTop",
+          "paragraphStyles[].textAlign",
           "pdfGeneration",
           "pdfGeneration.archive",
           "pdfGeneration.archive.attach",
           "pdfGeneration.archive.onConflict",
           "pdfGeneration.conformance",
-          "resourceTypes"
+          "resourceTypes",
+          "resourceTypes[].captionPrefix",
+          "resourceTypes[].counterFormat",
+          "resourceTypes[].defaultPlacement",
+          "resourceTypes[].defaultPlacement.position",
+          "resourceTypes[].id",
+          "resourceTypes[].name",
+          "resourceTypes[].namePlural",
+          "resourceTypes[].numberingTemplate",
+          "resourceTypes[].resetOn",
+          "resourceTypes[].shortLabel",
+          "tableStyle",
+          "tableStyle.bodyAlternateBackground",
+          "tableStyle.bodyAlternateBackgroundEnabled",
+          "tableStyle.bodyColor",
+          "tableStyle.bodyFontFamily",
+          "tableStyle.bodyFontSize",
+          "tableStyle.borderColor",
+          "tableStyle.borderWidth",
+          "tableStyle.cellPadding",
+          "tableStyle.figureStyle",
+          "tableStyle.headerBackground",
+          "tableStyle.headerBackgroundEnabled",
+          "tableStyle.headerBold",
+          "tableStyle.headerColor",
+          "tableStyle.headerFontFamily",
+          "tableStyle.headerFontSize",
+          "tableStyle.headerLetterSpacing",
+          "tableStyle.headerTextTransform",
+          "tableStyle.rules"
         ],
         "configSections": [
           "bodyText",
+          "calloutStyles",
+          "captionStyle",
           "colorPalette",
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
+          "orderedLists",
           "page",
+          "paragraphStyles",
           "pdfGeneration",
-          "resourceTypes"
+          "resourceTypes",
+          "tableStyle"
         ],
-        "configLeaves": 172,
-        "designElements": 8,
-        "directives": [],
+        "configLeaves": 333,
+        "designElements": 11,
+        "directives": [
+          "::resource",
+          ":::callout",
+          ":::paragraphs"
+        ],
         "inline": [
-          "{attrs}"
+          "{attrs}",
+          ":ref"
         ],
         "resources": {
           "svg": 0,
           "bitmap": 0,
-          "table": 0
+          "table": 2
         },
         "fonts": [
+          {
+            "family": "Source Sans 3@tnum",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Source Sans 3@tnum",
+            "weight": 700,
+            "style": "normal"
+          },
+          {
+            "family": "Source Sans 3",
+            "weight": 400,
+            "style": "italic"
+          },
+          {
+            "family": "Source Sans 3",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Source Sans 3",
+            "weight": 600,
+            "style": "normal"
+          },
           {
             "family": "Source Sans 3",
             "weight": 700,
@@ -276,34 +414,40 @@
           }
         ],
         "features": [
+          "callout-styles",
+          "figure-citations",
+          "figure-styles",
           "heading-attributes",
+          "inline-embeds",
           "localised-labels",
           "opener-design",
           "page-role-filters",
+          "paragraph-styles",
           "pdf-archive",
           "pdf-export",
           "pdf-fonts",
           "resource-types",
-          "retail-listing"
+          "retail-listing",
+          "screen-overrides"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 1,
+        "iterationCount": 2,
         "looseLines": {
-          "count": 0,
-          "share": 0,
-          "worst": 1.58
+          "count": 1,
+          "share": 0.0127,
+          "worst": 2.23
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
           {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 4.1 % colour, pictures or display type (aim for 25 %+)"
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -319,13 +463,13 @@
       }
     },
     "es": {
-      "hash8": "5b6512fb",
-      "vdtHash": "f6db4cc3dc24b4d94203375d2f8af11a657622c0",
+      "hash8": "f8eb1d44",
+      "vdtHash": "e0ecbe2c115346ea48f73b32d9f93a355b2276c3",
       "timings": {
-        "importMs": 16679,
-        "fontsMs": 28,
-        "buildMs": 47,
-        "totalMs": 18872,
+        "importMs": 560,
+        "fontsMs": 24,
+        "buildMs": 23,
+        "totalMs": 1421,
         "builds": 1
       },
       "specimen": {
@@ -338,15 +482,16 @@
         "mirror": true,
         "body": {
           "family": "Source Serif 4",
-          "sizePt": 10.5,
-          "leadingPt": 15
+          "sizePt": 10.2,
+          "leadingPt": 14.6
         },
         "families": [
           "Source Sans 3",
+          "Source Sans 3@tnum",
           "Source Serif 4"
         ],
         "pages": 5,
-        "ownLines": 130
+        "ownLines": 174
       },
       "pages": [
         {
@@ -357,19 +502,19 @@
           "h": 1500,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 57034,
-          "alt": "Página de apertura 1: Resumen."
+          "bytes": 101188,
+          "alt": "Página de apertura 1: Copia de depósito. Tabla 1. Ficha de depósito archivístico y archivos adjuntos."
         },
         {
           "n": 2,
           "label": "2",
-          "role": "blank",
+          "role": "opener",
           "w": 1000,
           "h": 1500,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 3240,
-          "alt": "Página en blanco 2."
+          "bytes": 132868,
+          "alt": "Página de apertura 2: Resumen."
         },
         {
           "n": 3,
@@ -379,30 +524,30 @@
           "h": 1500,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 55140,
-          "alt": "Página de apertura 3: Copia de depósito."
+          "bytes": 137344,
+          "alt": "Página de apertura 3: Introducción."
         },
         {
           "n": 4,
           "label": "4",
-          "role": "blank",
+          "role": "body",
           "w": 1000,
           "h": 1500,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 3240,
-          "alt": "Página en blanco 4."
+          "bytes": 109074,
+          "alt": "Página 4: Preguntas experimentales. Tabla 2. Regímenes de luz en cámara y rasgos foliares al día 28."
         },
         {
           "n": 5,
           "label": "5",
-          "role": "opener",
+          "role": "body",
           "w": 1000,
           "h": 1500,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 85940,
-          "alt": "Página de apertura 5: Introducción."
+          "bytes": 114730,
+          "alt": "Página 5: Alcance metodológico y archivo reproducible."
         }
       ],
       "spreads": [
@@ -431,14 +576,20 @@
         "w": 580,
         "h": 622
       },
+      "pdf": {
+        "file": "thesis-deposit-pdfa.pdf",
+        "bytes": 103909,
+        "pages": 5
+      },
       "sandbox": {
         "file": "thesis-deposit-pdfa.postext",
-        "bytes": 12639,
+        "bytes": 24582,
+        "folio": "c7c46b4f",
         "chapters": [
           {
             "pages": 5,
-            "hash": "e2fa03a4f609a83c",
-            "lines": "50180988ec9f9c6a"
+            "hash": "86b3ca729fc21a44",
+            "lines": "65c3c2cffb4826ad"
           }
         ]
       },
@@ -455,23 +606,64 @@
           "bodyText.avoidOrphans",
           "bodyText.avoidRunts",
           "bodyText.avoidWidows",
+          "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
           "bodyText.fontSize",
           "bodyText.hyphenation",
           "bodyText.hyphenation.enabled",
+          "bodyText.indentAfterHeading",
           "bodyText.italicColor",
           "bodyText.lineHeight",
           "bodyText.optimalLineBreaking",
           "bodyText.paragraphSpacing",
+          "bodyText.referenceBold",
+          "bodyText.referenceColor",
           "bodyText.textAlign",
+          "calloutStyles",
+          "calloutStyles[].backgroundEnabled",
+          "calloutStyles[].body",
+          "calloutStyles[].body.color",
+          "calloutStyles[].body.firstLineIndent",
+          "calloutStyles[].body.fontFamily",
+          "calloutStyles[].body.fontSize",
+          "calloutStyles[].body.lineHeight",
+          "calloutStyles[].body.textAlign",
+          "calloutStyles[].id",
+          "calloutStyles[].marginTop",
+          "calloutStyles[].padding",
+          "calloutStyles[].padding.bottom",
+          "calloutStyles[].padding.left",
+          "calloutStyles[].padding.right",
+          "calloutStyles[].padding.top",
+          "calloutStyles[].stripe",
+          "calloutStyles[].stripe.color",
+          "calloutStyles[].stripe.enabled",
+          "calloutStyles[].stripe.side",
+          "calloutStyles[].stripe.width",
+          "captionStyle",
+          "captionStyle.color",
+          "captionStyle.fontFamily",
+          "captionStyle.fontSize",
+          "captionStyle.gap",
+          "captionStyle.label",
+          "captionStyle.label.color",
+          "captionStyle.label.fontWeight",
+          "captionStyle.lineHeight",
+          "captionStyle.note",
+          "captionStyle.note.color",
+          "captionStyle.note.fontFamily",
+          "captionStyle.note.fontSize",
+          "captionStyle.note.lineHeight",
+          "captionStyle.position",
           "colorPalette",
           "colorPalette[].id",
           "colorPalette[].name",
           "colorPalette[].value",
           "footer",
           "footer.elements",
+          "footer.elements[].align",
           "footer.elements[].color",
           "footer.elements[].content",
           "footer.elements[].fontFamily",
@@ -488,6 +680,7 @@
           "header.elements",
           "header.elements[].color",
           "header.elements[].content",
+          "header.elements[].direction",
           "header.elements[].fontFamily",
           "header.elements[].fontSize",
           "header.elements[].fontWeight",
@@ -498,6 +691,7 @@
           "header.elements[].parity",
           "header.elements[].placement",
           "header.elements[].textTransform",
+          "header.elements[].thickness",
           "headings",
           "headings.color",
           "headings.fontFamily",
@@ -508,13 +702,24 @@
           "headings.levels[].color",
           "headings.levels[].fontFamily",
           "headings.levels[].fontSize",
+          "headings.levels[].fontWeight",
           "headings.levels[].level",
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
+          "orderedLists",
+          "orderedLists.color",
+          "orderedLists.fontWeight",
+          "orderedLists.marginBottom",
+          "orderedLists.marginTop",
           "page",
           "page.dpi",
           "page.height",
@@ -526,37 +731,114 @@
           "page.margins.top",
           "page.sizePreset",
           "page.width",
+          "paragraphStyles",
+          "paragraphStyles[].boldColor",
+          "paragraphStyles[].color",
+          "paragraphStyles[].firstLineIndent",
+          "paragraphStyles[].fontFamily",
+          "paragraphStyles[].fontSize",
+          "paragraphStyles[].hyphenation",
+          "paragraphStyles[].id",
+          "paragraphStyles[].italicColor",
+          "paragraphStyles[].lineHeight",
+          "paragraphStyles[].marginTop",
+          "paragraphStyles[].textAlign",
           "pdfGeneration",
           "pdfGeneration.archive",
           "pdfGeneration.archive.attach",
           "pdfGeneration.archive.onConflict",
           "pdfGeneration.conformance",
-          "resourceTypes"
+          "resourceTypes",
+          "resourceTypes[].captionPrefix",
+          "resourceTypes[].counterFormat",
+          "resourceTypes[].defaultPlacement",
+          "resourceTypes[].defaultPlacement.position",
+          "resourceTypes[].id",
+          "resourceTypes[].name",
+          "resourceTypes[].namePlural",
+          "resourceTypes[].numberingTemplate",
+          "resourceTypes[].resetOn",
+          "resourceTypes[].shortLabel",
+          "tableStyle",
+          "tableStyle.bodyAlternateBackground",
+          "tableStyle.bodyAlternateBackgroundEnabled",
+          "tableStyle.bodyColor",
+          "tableStyle.bodyFontFamily",
+          "tableStyle.bodyFontSize",
+          "tableStyle.borderColor",
+          "tableStyle.borderWidth",
+          "tableStyle.cellPadding",
+          "tableStyle.figureStyle",
+          "tableStyle.headerBackground",
+          "tableStyle.headerBackgroundEnabled",
+          "tableStyle.headerBold",
+          "tableStyle.headerColor",
+          "tableStyle.headerFontFamily",
+          "tableStyle.headerFontSize",
+          "tableStyle.headerLetterSpacing",
+          "tableStyle.headerTextTransform",
+          "tableStyle.rules"
         ],
         "configSections": [
           "bodyText",
+          "calloutStyles",
+          "captionStyle",
           "colorPalette",
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
+          "orderedLists",
           "page",
+          "paragraphStyles",
           "pdfGeneration",
-          "resourceTypes"
+          "resourceTypes",
+          "tableStyle"
         ],
-        "configLeaves": 172,
-        "designElements": 8,
-        "directives": [],
+        "configLeaves": 333,
+        "designElements": 11,
+        "directives": [
+          "::resource",
+          ":::callout",
+          ":::paragraphs"
+        ],
         "inline": [
-          "{attrs}"
+          "{attrs}",
+          ":ref"
         ],
         "resources": {
           "svg": 0,
           "bitmap": 0,
-          "table": 0
+          "table": 2
         },
         "fonts": [
+          {
+            "family": "Source Sans 3@tnum",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Source Sans 3@tnum",
+            "weight": 700,
+            "style": "normal"
+          },
+          {
+            "family": "Source Sans 3",
+            "weight": 400,
+            "style": "italic"
+          },
+          {
+            "family": "Source Sans 3",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Source Sans 3",
+            "weight": 600,
+            "style": "normal"
+          },
           {
             "family": "Source Sans 3",
             "weight": 700,
@@ -584,34 +866,40 @@
           }
         ],
         "features": [
+          "callout-styles",
+          "figure-citations",
+          "figure-styles",
           "heading-attributes",
+          "inline-embeds",
           "localised-labels",
           "opener-design",
           "page-role-filters",
+          "paragraph-styles",
           "pdf-archive",
           "pdf-export",
           "pdf-fonts",
           "resource-types",
-          "retail-listing"
+          "retail-listing",
+          "screen-overrides"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 1,
+        "iterationCount": 3,
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.76
+          "worst": 1.85
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
           {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 4.6 % colour, pictures or display type (aim for 25 %+)"
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

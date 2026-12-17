@@ -30,9 +30,11 @@ function markup(tex: string, display: boolean, svg: string): string {
   return m.html;
 }
 
-/** An inline formula: its drawing (`svg`, from mathSvg) and its MathML. */
+/** An inline formula: its drawing (`svg`, from mathSvg) and its MathML.
+ *  A trailing Word Joiner (U+2060) glues attached punctuation (`,`, `.`, `)`)
+ *  to the formula so browsers never strand a lone mark on a new line (#2366). */
 export function inlineMathXhtml(tex: string, svg: string): string {
-  return `<span class="pt-math">${markup(tex, false, svg)}</span>`;
+  return `<span class="pt-math">${markup(tex, false, svg)}</span>&#x2060;`;
 }
 
 /** A display formula, after `pre` (the page markers before it); `unique`

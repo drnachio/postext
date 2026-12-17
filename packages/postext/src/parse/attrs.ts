@@ -61,13 +61,20 @@ function idTokenAt(m: RegExpExecArray): AttrToken {
   return { key: 'id', value, start, end, valueStart: start + 1, valueEnd: end, quoted: false, flag: false };
 }
 
+const SCAN_ATTRS_RE = new RegExp(`(?:^|(?<=\\s))${ID_TOKEN}|${TOKEN}`, 'gu');
+const STRICT_TOKEN_RE = new RegExp(TOKEN, 'y');
+const STRICT_ID_RE = new RegExp(ID_TOKEN, 'uy');
+const STRICT_FOREIGN_RE = new RegExp(FOREIGN_TOKEN, 'uy');
+const INVALID_KEY_RE = new RegExp(ANY_KEY, 'uy');
+const QUOTE_CLOSERS: Record<string, string> = { '"': '"', "'": "'", '“': '”', '「': '」' };
+
 /** Every token of an attribute blob, read leniently: anything that is not
  *  a token is skipped (see {@link parseDirectiveAttrs}). */
 export function scanDirectiveAttrs(raw: string): AttrToken[] {
-  const re = new RegExp(`(?:^|(?<=\\s))${ID_TOKEN}|${TOKEN}`, 'gu');
+  SCAN_ATTRS_RE.lastIndex = 0;
   const out: AttrToken[] = [];
   let m: RegExpExecArray | null;
-  while ((m = re.exec(raw)) !== null) {
+  while ((m = SCAN_ATTRS_RE.exec(raw)) !== null) {
     if (m[1] !== undefined) out.push(idTokenAt(m));
     else out.push(tokenAt(shiftGroups(m)));
   }
@@ -114,9 +121,6 @@ export function parseDirectiveAttrs(raw: string): DirectiveAttrs {
  * outside ASCII (`{風月寶鑑}`) is not a token.
  */
 export function parseAttrBlobStrict(raw: string): AttrToken[] | undefined {
-  const re = new RegExp(TOKEN, 'y');
-  const idRe = new RegExp(ID_TOKEN, 'uy');
-  const foreign = new RegExp(FOREIGN_TOKEN, 'uy');
   const out: AttrToken[] = [];
   let at = 0;
   const skipSpace = (): void => {
@@ -126,18 +130,18 @@ export function parseAttrBlobStrict(raw: string): AttrToken[] | undefined {
   while (at < raw.length) {
     // A foreign key first: the ASCII grammar would read `author作者=x`
     // as a flag `author` followed by junk.
-    foreign.lastIndex = at;
-    const f = foreign.exec(raw);
+    STRICT_FOREIGN_RE.lastIndex = at;
+    const f = STRICT_FOREIGN_RE.exec(raw);
     let token: AttrToken;
-    idRe.lastIndex = at;
-    const id = idRe.exec(raw);
+    STRICT_ID_RE.lastIndex = at;
+    const id = STRICT_ID_RE.exec(raw);
     if (id) {
       token = idTokenAt(id);
     } else if (f && NON_ASCII.test(f[1]!)) {
       token = { ...tokenAt(f), invalidKey: true };
     } else {
-      re.lastIndex = at;
-      const m = re.exec(raw);
+      STRICT_TOKEN_RE.lastIndex = at;
+      const m = STRICT_TOKEN_RE.exec(raw);
       if (!m) return undefined;
       token = tokenAt(m);
     }
@@ -166,19 +170,17 @@ export interface InvalidAttrKey {
  */
 export function invalidAttributeKeys(raw: string): InvalidAttrKey[] {
   const out: InvalidAttrKey[] = [];
-  const closers: Record<string, string> = { '"': '"', "'": "'", '“': '”', '「': '」' };
-  const keyRe = new RegExp(ANY_KEY, 'uy');
   let i = 0;
   while (i < raw.length) {
     const ch = raw[i]!;
-    const close = closers[ch];
+    const close = QUOTE_CLOSERS[ch];
     if (close !== undefined) {
       const end = raw.indexOf(close, i + 1);
       i = end < 0 ? raw.length : end + 1;
       continue;
     }
-    keyRe.lastIndex = i;
-    const m = keyRe.exec(raw);
+    INVALID_KEY_RE.lastIndex = i;
+    const m = INVALID_KEY_RE.exec(raw);
     if (!m) {
       i++;
       continue;
