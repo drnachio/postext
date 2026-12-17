@@ -45,7 +45,7 @@ Fontsource は Noto Serif Devanagari をウエイトごとに `latin`、`latin-e
 
 <Excerpt region="front" />
 
-注記は版の言語で書かれ、コンテナの `lang=en` がヒンディー語の本の中でそれを英語のパターンで分綴します。注記の中のヒンディー語の名前も同じ書体で組まれます。
+注記は版の言語で書かれ、コンテナの `lang=en` がヒンディー語の本の中でそれを英語のパターンで分綴します。注記の中のヒンディー語の名前も同じ書体で組まれます。`htmlViewer.overrides` は印刷用の改ページと柱を外し、リフロー版 HTML を続けて読めるようにします。
 
 ## アレンジ
 
@@ -55,6 +55,7 @@ Fontsource は Noto Serif Devanagari をウエイトごとに `latin`、`latin-e
 
 ```diff
 -  minWordSpacing: 0.8, maxWordSpacing: 1.6,
+-  hyphenation: { lastWord: 'avoid' }, hyphenateAcrossColumns: false,
 +  minWordSpacing: 0.8, maxWordSpacing: 2,
 +  hyphenation: { enabled: false }, // lines break at spaces only
 ```

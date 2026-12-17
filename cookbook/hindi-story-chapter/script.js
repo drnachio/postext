@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 248 · A Hindi story set in Devanagari ══════════════════════
 // https://postext.dev/en/cookbook/hindi-story-chapter
 // Code: MIT · Text: Premchand, Bade Ghar ki Beti, Prem-Dvadashi, 1938 (PD, hi.wikisource)
-// Fonts: Noto Serif Devanagari, Noto Sans Devanagari (SIL OFL 1.1) · Needs postext ≥ 1.134.0
+// Fonts: Noto Serif Devanagari, Noto Sans Devanagari (SIL OFL 1.1) · Needs postext ≥ 1.139.9
 import { buildDocumentWithFonts, renderPageToCanvas } from 'https://esm.sh/postext';
 import { renderToPdf, decompressWoff2 } from 'https://esm.sh/postext-pdf';
 
@@ -10,12 +10,7 @@ const RECIPE = 'hindi-story-chapter';
 
 // ─── 1 · Design ─────────────────────────────────────────────────────────────
 // Black on a warm book paper, and the dark red of kattha for the titles and rules.
-const palette = {
-  ink: '#1f1b18', // text, folios
-  red: '#7a2331', // the title, the section numbers, the rules
-  muted: '#675e56', // running heads, the note on the text, the colophon
-  paper: '#fbf6ec', // a cream book paper
-};
+const palette = { ink: '#1f1b18', red: '#7a2331', muted: '#675e56', paper: '#fbf6ec' };
 const col = (id) => ({ hex: palette[id], model: 'hex', paletteId: id });
 const colorPalette = [
   ...Object.entries(palette).map(([id, hex]) => ({ id, name: id, value: { hex, model: 'hex' } })),
@@ -56,8 +51,9 @@ const LOCALE = 'hi';
 const bodyText = { // config.bodyText
   fontFamily: SERIF, fontSize: pt(BODY), lineHeight: pt(LEAD), color: col('ink'),
   boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
-  textAlign: 'justify', firstLineIndent: em(1.5), indentAfterHeading: false,
+  textAlign: 'justify', firstLineIndent: em(1.5), indentAfterHeading: false, avoidRunts: true,
   minWordSpacing: 0.8, maxWordSpacing: 1.6,
+  hyphenation: { lastWord: 'avoid' }, hyphenateAcrossColumns: false,
 };
 // #endregion
 
@@ -81,6 +77,7 @@ const footer = { elements: [drop('odd', SHIFT), drop('even', -SHIFT)] };
 
 // #region opener: the author and the title, sunk on a recto; the sections numbered (२)
 const story = { id: 'story', breakBefore: { enabled: true, parity: 'odd' },
+  fontFamily: SERIF, fontSize: pt(24), fontWeight: 600, color: col('red'),
   marginBottom: pt(0), advancedDesign: { enabled: true, minHeight: pt(8 * LEAD), slot: {
     elements: [
       text('author', '{author}', SANS, 10, at('container', 'top', 0, 1.6 * LINE),
@@ -92,6 +89,7 @@ const story = { id: 'story', breakBefore: { enabled: true, parity: 'odd' },
 // ## (२): the edition's own numbers, a line of space above and below. Half a line of margin
 // and the number half a line down keep it on the line grid.
 const section = { id: 'section', marginTop: pt(LEAD / 2), marginBottom: pt(0),
+  fontFamily: SANS, fontSize: pt(10.5), fontWeight: 500, color: col('red'),
   advancedDesign: { enabled: true, minHeight: pt(2 * LEAD), slot: { elements: [
     text('number', '{titleText}', SANS, 10, at('container', 'top', 0, LINE / 2),
       { color: col('red'), fontWeight: 500, lineHeight: pt(LEAD) }),
@@ -113,18 +111,33 @@ const headingStyles = [
     rule('rule', 12.8 * LINE, 14),
     text('from', '{attr.from}', SANS, 9, at('container', 'top', 0, 24 * LINE),
       { fontWeight: 500, color: col('muted') }),
-  ]),
+  ], { fontFamily: SERIF, fontSize: pt(28), fontWeight: 600, color: col('red') }),
   front('note-page', [text('label', '{titleText}', SANS, 8.5,
     at('container', 'top', 0, 11 * LINE), { fontWeight: 600, color: col('red') })],
-  { minHeight: pt(13 * LEAD) }),
+  { minHeight: pt(13 * LEAD), fontFamily: SANS, fontSize: pt(9.5), fontWeight: 600,
+    color: col('red') }),
   story, section,
 ];
 // #endregion
 
+// Screen edition (htmlViewer.overrides): continuous flow, compact openers, no print heads/folios.
+const sTop = (y, size) => ({ ...at('container', 'top', 0, y), ...(size && { size }) });
+const sFit = (s, h, pos, mb = 6, mt = 0) => ({ ...s, breakBefore: { enabled: false },
+  marginBottom: mm(mb), ...(mt && { marginTop: mm(mt) }), advancedDesign: { enabled: true,
+    minHeight: mm(h), slot: { elements: s.advancedDesign.slot.elements.map((e, j) => ({ ...e,
+      placement: pos[j] })) } } });
+const screen = { header: { elements: [] }, footer: { elements: [] },
+  headings: { levels: [{ level: 1, breakBefore: { enabled: false } }] },
+  headingStyles: [
+    sFit(headingStyles[0], 50, [sTop(1), sTop(10, { width: 'fill' }), sTop(27),
+      sTop(37, { width: mm(14) }), sTop(42)], 4),
+    sFit(headingStyles[1], 6, [sTop(0)], 2, 2),
+    sFit(story, 28, [sTop(0), sTop(6), sTop(24, { width: mm(12) })], 2, 6), section,
+  ] };
+
 const paragraphStyles = [
   // The note is in the edition's language: `lang` on its container picks its patterns.
-  { id: 'note', fontSize: pt(9), lineHeight: pt(14), color: col('muted'),
-    firstLineIndent: em(1.5) },
+  { id: 'note', fontSize: pt(9), lineHeight: pt(14), color: col('muted'), firstLineIndent: pt(0) },
   { id: 'colophon', fontSize: pt(7.5), lineHeight: pt(11), color: col('muted'),
     textAlign: 'center', firstLineIndent: pt(0), marginTop: pt(LEAD),
     hyphenation: { enabled: false } },
@@ -134,8 +147,11 @@ const config = {
   locale: LOCALE, // written out, never LANG: the story is Hindi in every edition
   colorPalette, page, bodyText, paragraphStyles, headingStyles, header, footer,
   layout: { layoutType: 'single' }, // the default is two columns
-  headings: { fontFamily: SANS, fontWeight: 600,
-    levels: [{ level: 1, breakBefore: { enabled: true, parity: 'any' } }] },
+  htmlViewer: { overrides: screen },
+  headings: { // print designs paint every title; reflowable EPUB uses these traits
+    fontFamily: SERIF, fontWeight: 600, color: col('red'), textAlign: 'center',
+    levels: [{ level: 1, breakBefore: { enabled: true, parity: 'any' } }],
+  },
 };
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
@@ -157,9 +173,9 @@ const DEVANAGARI = 'U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+20F0,U+2
 const devanagariUrl = async (family, weight, style, id = fontsourceId(family)) =>
   `${await fontsourceAt(id)}files/${id}-devanagari-${weight}-${style}.woff2`;
 const fonts = { ...kitFonts(FONTS), resolve: async (family, weight, style, request = {}) => {
-  const files = await fontsourceResolver(family, weight, style, request);
-  return files && [...files,
-    { source: await devanagariUrl(family, weight, style), unicodeRange: DEVANAGARI }];
+  const [files, dev] = await Promise.all([fontsourceResolver(family, weight, style, request),
+    devanagariUrl(family, weight, style)]);
+  return files && [...files, { source: dev, unicodeRange: DEVANAGARI }];
 } };
 const pdfFonts = async (family, weight, style, request) => {
   const first = await fontsourceProvider(family, weight, style, request);

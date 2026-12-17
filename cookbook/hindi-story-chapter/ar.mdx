@@ -45,7 +45,7 @@ aliases: ["الهندية", "हिंदी", "الديفاناغاري", "द�
 
 <Excerpt region="front" />
 
-الملاحظة بلغة الطبعة: يقسّمها `lang=en` على حاويتها بالأنماط الإنجليزية داخل كتاب هندي، وتُنضَّد الأسماء الهندية فيها بالخط نفسه.
+الملاحظة بلغة الطبعة: يقسّمها `lang=en` على حاويتها بالأنماط الإنجليزية داخل كتاب هندي، وتُنضَّد الأسماء الهندية فيها بالخط نفسه. ويزيل `htmlViewer.overrides` فواصل الصفحات وترويسات الطباعة ليُقرأ HTML المتدفق باستمرار.
 
 ## تنويعات
 
@@ -55,6 +55,7 @@ aliases: ["الهندية", "हिंदी", "الديفاناغاري", "द�
 
 ```diff
 -  minWordSpacing: 0.8, maxWordSpacing: 1.6,
+-  hyphenation: { lastWord: 'avoid' }, hyphenateAcrossColumns: false,
 +  minWordSpacing: 0.8, maxWordSpacing: 2,
 +  hyphenation: { enabled: false }, // lines break at spaces only
 ```

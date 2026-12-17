@@ -45,7 +45,7 @@ El autor va sobre las páginas pares y el título sobre las impares, en Noto San
 
 <Excerpt region="front" />
 
-La nota está en el idioma de la edición: `lang=es` en su contenedor la divide con los patrones españoles dentro de un libro hindi, y sus nombres en hindi salen de la misma fuente.
+La nota está en el idioma de la edición: `lang=es` en su contenedor la divide con los patrones españoles dentro de un libro hindi, y sus nombres en hindi salen de la misma fuente. `htmlViewer.overrides` quita los saltos de página y las cabeceras de imprenta para que el HTML adaptable se lea de corrido.
 
 ## Variantes
 
@@ -55,6 +55,7 @@ Si tu norma de casa no divide palabras, apaga los patrones y da más margen a lo
 
 ```diff
 -  minWordSpacing: 0.8, maxWordSpacing: 1.6,
+-  hyphenation: { lastWord: 'avoid' }, hyphenateAcrossColumns: false,
 +  minWordSpacing: 0.8, maxWordSpacing: 2,
 +  hyphenation: { enabled: false }, // lines break at spaces only
 ```

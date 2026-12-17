@@ -45,7 +45,7 @@ Der Autor steht über den linken Seiten, der Titel über den rechten, in Noto Sa
 
 <Excerpt region="front" />
 
-Die Anmerkung steht in der Sprache der Ausgabe: `lang=en` an ihrem Container trennt sie nach englischen Mustern in einem Hindi-Buch, und ihre Hindi-Namen kommen aus derselben Schrift.
+Die Anmerkung steht in der Sprache der Ausgabe: `lang=en` an ihrem Container trennt sie nach englischen Mustern in einem Hindi-Buch, und ihre Hindi-Namen kommen aus derselben Schrift. `htmlViewer.overrides` entfernt die Druckumbrüche und Kolumnentitel, sodass fließendes HTML durchgehend lesbar bleibt.
 
 ## Varianten
 
@@ -55,6 +55,7 @@ Trennt Ihre Hausregel keine Wörter, schalten Sie die Muster ab und geben Sie de
 
 ```diff
 -  minWordSpacing: 0.8, maxWordSpacing: 1.6,
+-  hyphenation: { lastWord: 'avoid' }, hyphenateAcrossColumns: false,
 +  minWordSpacing: 0.8, maxWordSpacing: 2,
 +  hyphenation: { enabled: false }, // lines break at spaces only
 ```

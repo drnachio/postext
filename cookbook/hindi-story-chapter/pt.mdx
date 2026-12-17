@@ -45,7 +45,7 @@ O autor fica sobre as páginas pares e o título sobre as ímpares, em Noto Sans
 
 <Excerpt region="front" />
 
-A nota está no idioma da edição: `lang=en` no contêiner a divide pelos padrões ingleses dentro de um livro em híndi, e os nomes em híndi saem da mesma fonte.
+A nota está no idioma da edição: `lang=en` no contêiner a divide pelos padrões ingleses dentro de um livro em híndi, e os nomes em híndi saem da mesma fonte. `htmlViewer.overrides` remove as quebras de página e os cabeçalhos de impressão para que o HTML fluido se leia continuamente.
 
 ## Variações
 
@@ -55,6 +55,7 @@ Se a norma da sua casa não divide palavras, desligue os padrões e dê mais fol
 
 ```diff
 -  minWordSpacing: 0.8, maxWordSpacing: 1.6,
+-  hyphenation: { lastWord: 'avoid' }, hyphenateAcrossColumns: false,
 +  minWordSpacing: 0.8, maxWordSpacing: 2,
 +  hyphenation: { enabled: false }, // lines break at spaces only
 ```

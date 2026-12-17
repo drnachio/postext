@@ -45,7 +45,7 @@ Fontsource 把 Noto Serif Devanagari 的每个字重分成三个文件：`latin`
 
 <Excerpt region="front" />
 
-说明用版本的语言写：容器上的 `lang=en` 让它在印地语书里按英语规则断词，说明里的印地语名字也用同一款字体排出。
+说明用版本的语言写：容器上的 `lang=en` 让它在印地语书里按英语规则断词，说明里的印地语名字也用同一款字体排出。`htmlViewer.overrides` 去掉印刷版分页和页眉，使流式 HTML 能够连续阅读。
 
 ## 变化
 
@@ -55,6 +55,7 @@ Fontsource 把 Noto Serif Devanagari 的每个字重分成三个文件：`latin`
 
 ```diff
 -  minWordSpacing: 0.8, maxWordSpacing: 1.6,
+-  hyphenation: { lastWord: 'avoid' }, hyphenateAcrossColumns: false,
 +  minWordSpacing: 0.8, maxWordSpacing: 2,
 +  hyphenation: { enabled: false }, // lines break at spaces only
 ```

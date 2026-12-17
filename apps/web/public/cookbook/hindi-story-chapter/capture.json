@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "hindi-story-chapter",
-  "sourceHash": "9722364945123345afac7b0c267c1e13aa8447e27b50d2768fb67e8967c3eb10",
+  "sourceHash": "d253697fa3c2faee71bc147bdcef97f9e298b3b3f8982c3dfe24ce0748b4ebf7",
   "engine": {
-    "postext": "1.134.0",
-    "postextPdf": "1.134.0",
+    "postext": "1.139.10",
+    "postextPdf": "1.139.10",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-13T05:20:52.767Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-17T10:31:11.981Z",
   "variants": {
     "en": {
-      "hash8": "3a1cb0b3",
-      "vdtHash": "da76bac9784c0e23fa880bf223234ab5853bb0e7",
+      "hash8": "bc412a00",
+      "vdtHash": "09be90ebeca3bccfa47f9e3cfd9842cbc972106c",
       "timings": {
-        "importMs": 996,
-        "fontsMs": 24,
-        "buildMs": 120,
-        "totalMs": 1948,
+        "importMs": 306,
+        "fontsMs": 26,
+        "buildMs": 114,
+        "totalMs": 1251,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Noto Serif Devanagari"
         ],
         "pages": 10,
-        "ownLines": 164
+        "ownLines": 179
       },
       "pages": [
         {
@@ -60,7 +60,7 @@
           "h": 1543,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 63638,
+          "bytes": 63848,
           "alt": "Opening page 2: A note on the text."
         },
         {
@@ -93,7 +93,7 @@
           "h": 1543,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 123126,
+          "bytes": 122836,
           "alt": "Page 5."
         },
         {
@@ -104,7 +104,7 @@
           "h": 1543,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 113356,
+          "bytes": 113398,
           "alt": "Page 9."
         },
         {
@@ -155,18 +155,18 @@
       },
       "pdf": {
         "file": "hindi-story-chapter.pdf",
-        "bytes": 115091,
+        "bytes": 114994,
         "pages": 10
       },
       "sandbox": {
         "file": "hindi-story-chapter.postext",
-        "bytes": 41739,
+        "bytes": 42603,
         "folio": "53eebf83",
         "chapters": [
           {
             "pages": 10,
-            "hash": "8ae7b14c98ebd894",
-            "lines": "b862b903fd027cdb"
+            "hash": "3a08f759005d3c59",
+            "lines": "50dd3c22a6d522e0"
           }
         ]
       },
@@ -179,11 +179,15 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
           "bodyText.fontSize",
+          "bodyText.hyphenateAcrossColumns",
+          "bodyText.hyphenation",
+          "bodyText.hyphenation.lastWord",
           "bodyText.indentAfterHeading",
           "bodyText.italicColor",
           "bodyText.lineHeight",
@@ -227,6 +231,10 @@
           "headingStyles[].breakBefore",
           "headingStyles[].breakBefore.enabled",
           "headingStyles[].breakBefore.parity",
+          "headingStyles[].color",
+          "headingStyles[].fontFamily",
+          "headingStyles[].fontSize",
+          "headingStyles[].fontWeight",
           "headingStyles[].footer",
           "headingStyles[].footer.elements",
           "headingStyles[].header",
@@ -235,11 +243,19 @@
           "headingStyles[].marginBottom",
           "headingStyles[].marginTop",
           "headings",
+          "headings.color",
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].level",
+          "headings.textAlign",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -272,13 +288,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 287,
-        "designElements": 16,
+        "configLeaves": 481,
+        "designElements": 26,
         "directives": [
           ":::paragraphs"
         ],
@@ -322,6 +339,7 @@
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
+          "screen-overrides",
           "section-running-heads"
         ],
         "suggestedLevel": 3
@@ -330,9 +348,9 @@
         "converged": true,
         "iterationCount": 2,
         "looseLines": {
-          "count": 1,
-          "share": 0.0074,
-          "worst": 1.81
+          "count": 0,
+          "share": 0,
+          "worst": 1.57
         },
         "raggedLines": {
           "count": 0
@@ -357,13 +375,13 @@
       }
     },
     "es": {
-      "hash8": "2bcffc4b",
-      "vdtHash": "66651d8972237363242a070858cd3bfc7895209f",
+      "hash8": "061f0669",
+      "vdtHash": "7d06e8156966d4ad03e88016a4d0447dd02f8912",
       "timings": {
-        "importMs": 1028,
-        "fontsMs": 28,
-        "buildMs": 119,
-        "totalMs": 1960,
+        "importMs": 302,
+        "fontsMs": 25,
+        "buildMs": 115,
+        "totalMs": 1244,
         "builds": 1
       },
       "specimen": {
@@ -384,7 +402,7 @@
           "Noto Serif Devanagari"
         ],
         "pages": 10,
-        "ownLines": 164
+        "ownLines": 179
       },
       "pages": [
         {
@@ -439,7 +457,7 @@
           "h": 1543,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 123126,
+          "bytes": 122836,
           "alt": "Página 5."
         },
         {
@@ -450,7 +468,7 @@
           "h": 1543,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 113356,
+          "bytes": 113398,
           "alt": "Página 9."
         },
         {
@@ -501,18 +519,18 @@
       },
       "pdf": {
         "file": "hindi-story-chapter.pdf",
-        "bytes": 116145,
+        "bytes": 116051,
         "pages": 10
       },
       "sandbox": {
         "file": "hindi-story-chapter.postext",
-        "bytes": 41743,
+        "bytes": 42599,
         "folio": "53eebf83",
         "chapters": [
           {
             "pages": 10,
-            "hash": "fd557fd3641af659",
-            "lines": "2d98f011a086bce7"
+            "hash": "60f74013302a6eab",
+            "lines": "486198608415d93a"
           }
         ]
       },
@@ -525,11 +543,15 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
           "bodyText.fontSize",
+          "bodyText.hyphenateAcrossColumns",
+          "bodyText.hyphenation",
+          "bodyText.hyphenation.lastWord",
           "bodyText.indentAfterHeading",
           "bodyText.italicColor",
           "bodyText.lineHeight",
@@ -573,6 +595,10 @@
           "headingStyles[].breakBefore",
           "headingStyles[].breakBefore.enabled",
           "headingStyles[].breakBefore.parity",
+          "headingStyles[].color",
+          "headingStyles[].fontFamily",
+          "headingStyles[].fontSize",
+          "headingStyles[].fontWeight",
           "headingStyles[].footer",
           "headingStyles[].footer.elements",
           "headingStyles[].header",
@@ -581,11 +607,19 @@
           "headingStyles[].marginBottom",
           "headingStyles[].marginTop",
           "headings",
+          "headings.color",
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
           "headings.levels[].breakBefore",
           "headings.levels[].level",
+          "headings.textAlign",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -618,13 +652,14 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 287,
-        "designElements": 16,
+        "configLeaves": 481,
+        "designElements": 26,
         "directives": [
           ":::paragraphs"
         ],
@@ -668,6 +703,7 @@
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
+          "screen-overrides",
           "section-running-heads"
         ],
         "suggestedLevel": 3

@@ -45,7 +45,7 @@ L'autore sta sopra le pagine pari e il titolo sopra le dispari, in Noto Sans Dev
 
 <Excerpt region="front" />
 
-La nota è nella lingua dell'edizione: `lang=en` sul suo contenitore la divide con i pattern inglesi dentro un libro in hindi, e i suoi nomi hindi escono dallo stesso carattere.
+La nota è nella lingua dell'edizione: `lang=en` sul suo contenitore la divide con i pattern inglesi dentro un libro in hindi, e i suoi nomi hindi escono dallo stesso carattere. `htmlViewer.overrides` toglie le interruzioni di pagina e le testatine di stampa perché l'HTML adattabile si legga di seguito.
 
 ## Varianti
 
@@ -55,6 +55,7 @@ Se la tua norma redazionale non divide parole, spegni i pattern e dai più margi
 
 ```diff
 -  minWordSpacing: 0.8, maxWordSpacing: 1.6,
+-  hyphenation: { lastWord: 'avoid' }, hyphenateAcrossColumns: false,
 +  minWordSpacing: 0.8, maxWordSpacing: 2,
 +  hyphenation: { enabled: false }, // lines break at spaces only
 ```
