@@ -4,7 +4,7 @@
 import { uprightFace } from '../../writing/uprightArabic.js';
 import type { InlineSpan, CharStyleLook } from '../../parse/index.js';
 import type { VDTSegmentCharStyle } from '../../vdt.js';
-import { getMeasureLanguage, setMeasureLanguage, measureTextWidth } from '../canvas.js';
+import { getMeasureLanguage, setMeasureLanguage, measureTextWidth, widthMapFor } from '../canvas.js';
 import { spanShapingLanguage, spanLanguageTag } from '../spanLanguage.js';
 import { enterHyphenationLanguage } from '../../hyphenation/hyphenate.js';
 import { hasCJK } from '../cjk/cjk.js';
@@ -266,6 +266,18 @@ export function tokenizeSpans(
     const spanNeedsContext = scriptContextEnabled && (spanReadsScript || (bidi !== undefined && spanHasMeasureLang));
     let spanRtlMeasure: ScriptMeasurement | undefined;
     let spanSpaceWidth = -1;
+    let spanHyphenWidth = -1;
+    let widthMap = !isVertical && !sc ? widthMapFor(font) : undefined;
+    const plainWordWidth = (w: string): number => {
+      if (widthMap !== undefined) {
+        const cached = widthMap.get(w);
+        if (cached !== undefined) return cached;
+        const measured = measureTextWidth(w, font);
+        widthMap = widthMapFor(font);
+        return measured;
+      }
+      return textWidth(w, font, sc);
+    };
     const resolveWordContext = (word: string, at: number, length: number): WordScriptContext | undefined => {
       const rtl = bidi !== undefined && (bidi.levels[at]! & 1) === 1;
       // A face whose marks are the same in every script: no word of it
@@ -362,7 +374,7 @@ export function tokenizeSpans(
           ...(scFields ?? {}),
           ...inScript.fields,
           kind: 'text',
-          width: (inScript.whole ? inScript.whole(clean) : textWidth(clean, font, sc)) + (inScript.untracked ? 0 : track(clean)),
+          width: (inScript.whole ? inScript.whole(clean) : plainWordWidth(clean)) + (inScript.untracked ? 0 : track(clean)),
           ...(breakPoints.length > 0 ? { breakPoints, hyphenWidth: 0, bareBreaks: true } : {}),
           // The rest of an address divided at a joint is measured as the
           // text that opens the next line (#770).
@@ -415,8 +427,9 @@ export function tokenizeSpans(
       const contextFields = measured.fields;
       const breakPoints = wordBreakPoints(clean, soft, font, wordSpacing, sc, dashBreaks, touching, cjk, measured.upTo, ownPieces && !cjk, zeroWidth);
       if (breakPoints.length > 0) {
-        const w = cjk ? cjk.width : (inScript ? inScript(clean) : textWidth(clean, font, sc)) + (untracked ? 0 : track(clean));
-        const hyphenW = measureTextWidth('-', font) + letterSpacingPx;
+        const w = cjk ? cjk.width : (inScript ? inScript(clean) : plainWordWidth(clean)) + (untracked ? 0 : track(clean));
+        if (spanHyphenWidth < 0) spanHyphenWidth = measureTextWidth('-', font);
+        const hyphenW = spanHyphenWidth + letterSpacingPx;
         if (scriptFields === undefined && !sc && (measured === PLAIN_MEASURE || contextFields === RTL_FIELDS)) {
           const tok: RichToken = {
             text: clean,
@@ -453,7 +466,7 @@ export function tokenizeSpans(
         // A word of a joining script loses the soft hyphens it may not
         // break at (`syllabify`); any other keeps its text as written.
         const word = clean !== part && joiningScriptIn(part) ? clean : part;
-        const w = (inScript ? inScript(word) : textWidth(word, font, sc)) + (untracked ? 0 : track(word));
+        const w = (inScript ? inScript(word) : plainWordWidth(word)) + (untracked ? 0 : track(word));
         if (scriptFields === undefined && !sc && (measured === PLAIN_MEASURE || contextFields === RTL_FIELDS)) {
           const tok: RichToken = {
             text: word,

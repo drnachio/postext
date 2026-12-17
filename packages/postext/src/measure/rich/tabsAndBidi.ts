@@ -5,11 +5,13 @@ import type { TabRun } from '../tabs.js';
 import type { VDTLineSegment, VDTLine } from '../../vdt.js';
 import type { InlineSpan } from '../../parse/index.js';
 import type { MeasureBlockOptions } from '../types.js';
-import { cleanSoftHyphens, measureTextWidth } from '../canvas.js';
+import { cleanSoftHyphens, getMeasureLanguage, measureTextWidth, rtlWidthMapFor, widthMapFor } from '../canvas.js';
 import { graphemeCount } from '../graphemes.js';
 import { wordLetterSpacing, joiningScriptIn } from '../rtl/joining.js';
 import { getMeasureDirection, getMeasureArabicNumbers, applyLineDirections } from '../rtl/bidiLines.js';
-import { chosenKashidaPoints, TATWEEL } from '../rtl/kashida.js';
+import { chosenCacheFor, chosenKashidaPoints, TATWEEL } from '../rtl/kashida.js';
+import { getMeasureScriptContext, faceReadsScript, rtlTextWidth } from '../script.js';
+import { measuringVertically } from '../vertical.js';
 import { type BidiParagraph, needsBidi, resolveParagraph, spanIsolates } from '../../writing/bidi.js';
 import { type RichToken, tokenFont, textWidth, pickSpanFont } from './tokens.js';
 
@@ -125,10 +127,19 @@ export function markKashidaCapacity(
 ): void {
   let lastFont = '';
   let lastUnitCap = 0;
+  let byWord = chosenCacheFor(options.patterns, options.perWord);
   for (let i = 0; i < tokens.length; i++) {
     const t = tokens[i]!;
     if (t.kind !== 'text' || t.inserted || t.mathRender || t.swatch || t.chip || t.refResourceId !== undefined || t.footnoteId !== undefined || t.script) continue;
-    if (!joiningScriptIn(t.text)) continue;
+    let pts = byWord.get(t.text);
+    if (pts === undefined) {
+      if (!joiningScriptIn(t.text)) continue;
+      pts = chosenKashidaPoints(t.text, options.patterns, options.perWord);
+      byWord = chosenCacheFor(options.patterns, options.perWord);
+    } else if (pts.length > 0 && pts[0]!.priority === 9 && !joiningScriptIn(t.text)) {
+      continue;
+    }
+    if (pts.length === 0) continue;
     const font = tokenFont(t, normalFont, boldFont, italicFont, boldItalicFont);
     if (font !== lastFont) {
       lastFont = font;
@@ -137,9 +148,40 @@ export function markKashidaCapacity(
       lastUnitCap = units > 0 ? units * tatweelPx : 0;
     }
     if (lastUnitCap <= 0) continue;
-    const pts = chosenKashidaPoints(t.text, options.patterns, options.perWord);
-    if (pts.length > 0) t.kashida = pts.length * lastUnitCap;
+    t.kashida = pts.length * lastUnitCap;
   }
+}
+
+/** Fast per-paragraph `widthOf` callback for `justifyLinesWithKashida`,
+ *  hoisting the font -> RTL/LTR width map lookup across trial insertions. */
+export function makeKashidaWidthOf(
+  normalFont: string,
+  boldFont: string,
+  italicFont: string,
+  boldItalicFont: string,
+): (seg: VDTLineSegment, text: string) => number {
+  const vertical = measuringVertically();
+  const scEnabled = getMeasureScriptContext().enabled && !vertical;
+  const hasLang = getMeasureLanguage() !== undefined;
+  let lastFont = '';
+  let lastUseRtl = false;
+  let lastMap: Map<string, number> | undefined;
+  return (seg, text) => {
+    const font = seg.fontString ?? pickSpanFont(!!seg.bold, !!seg.italic, normalFont, boldFont, italicFont, boldItalicFont);
+    if (font !== lastFont) {
+      lastFont = font;
+      lastUseRtl = scEnabled && (hasLang || faceReadsScript(font));
+      lastMap = lastUseRtl ? rtlWidthMapFor(font) : (!vertical ? widthMapFor(font) : undefined);
+    }
+    if (lastMap !== undefined) {
+      const hit = lastMap.get(text);
+      if (hit !== undefined) return hit;
+      const w = lastUseRtl ? rtlTextWidth(text, font) : textWidth(text, font, false);
+      lastMap = lastUseRtl ? rtlWidthMapFor(font) : widthMapFor(font);
+      return w;
+    }
+    return lastUseRtl ? rtlTextWidth(text, font) : textWidth(text, font, false);
+  };
 }
 
 /** A paragraph's bidi levels (UAX #9, with its inline `:rtl[…]` /

@@ -137,6 +137,7 @@ const VO_CLASS: readonly UaxVerticalOrientation[] = ['R', 'U', 'Tu', 'Tr'];
 
 /** A code point's Unicode `Vertical_Orientation`. */
 export function uaxVerticalOrientation(cp: number): UaxVerticalOrientation {
+  if (cp >= 0x3380 && cp <= 0xA4CF) return 'U';
   let lo = 0;
   let hi = VO_RANGES.length / 3 - 1;
   while (lo <= hi) {
@@ -237,9 +238,13 @@ export const SMALL_KANA_OFFSET_EM = ALT_SMALL_KANA.offset!;
  * its base.
  */
 export function verticalOrientation(grapheme: string, region: CjkRegion = 'mainland'): VerticalGlyph {
-  const cp = grapheme.codePointAt(0);
-  if (cp === undefined) return SIDEWAYS;
-  if (cp < 0x80) return SIDEWAYS;
+  if (grapheme.length === 0) return SIDEWAYS;
+  const c0 = grapheme.charCodeAt(0);
+  if (c0 < 0x80) return SIDEWAYS;
+  // CJK Unified Ideographs & Extension A are 100% UAX #50 `U` (0x3380..0xA4CF)
+  // and outside every region-specific punctuation/quote set.
+  if ((c0 >= 0x4E00 && c0 <= 0x9FFF) || (c0 >= 0x3400 && c0 <= 0x4DBF)) return UPRIGHT;
+  const cp = c0 >= 0xD800 && c0 <= 0xDBFF ? grapheme.codePointAt(0)! : c0;
   const ch = String.fromCodePoint(cp);
   const japan = region === 'japan';
   // Japan sets 、。，． in the corner too, and ！？ upright and centred: a

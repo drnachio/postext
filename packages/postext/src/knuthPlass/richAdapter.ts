@@ -8,7 +8,7 @@ import { justifiedSpaceRatios } from '../measure/spaceRatios.js';
 import type { VDTAnnotationRun, VDTChip, VDTLine, VDTLineSegment, VDTSegmentMarks, VDTSwatch, VDTSegmentCharStyle } from '../vdt.js';
 import { createBoundingBox } from '../vdt.js';
 import type { TextAlign } from '../types.js';
-import type { KPItem, RichTokenMeta } from './types.js';
+import type { KPBox, KPGlue, KPItem, KPPenalty, RichTokenMeta } from './types.js';
 import { HYPHEN_PENALTY, KP_INFINITY, MAX_STRETCH } from './constants.js';
 import { cleanSoftHyphens } from './utils.js';
 import { trimChipLineEdges } from '../measure/chipEdges.js';
@@ -144,23 +144,24 @@ export function richTokensToItems(
 
   for (let t = 0; t < tokens.length; t++) {
     const token = tokens[t]!;
-    const meta: RichTokenMeta = {
-      bold: token.bold,
-      italic: token.italic,
-      originalTokenIndex: t,
-    };
+    const bold = token.bold;
+    const italic = token.italic;
 
     if (token.kind === 'space') {
-      items.push({
+      const glue: KPGlue = {
         type: 'glue',
         width: token.width,
         // A space inside inline code keeps its width (#845).
         stretch: token.fixedGlue ? 0 : stretchPerSpace,
         shrink: token.fixedGlue ? 0 : shrinkPerSpace,
         sourceIndex: t,
-        meta: { ...meta },
-        ...(ruled?.has(t) ? { breakDemerits: ruled.get(t)! } : {}),
-      });
+        meta: { bold, italic, originalTokenIndex: t },
+      };
+      if (ruled !== undefined) {
+        const bd = ruled.get(t);
+        if (bd !== undefined) glue.breakDemerits = bd;
+      }
+      items.push(glue);
       continue;
     }
 
@@ -170,108 +171,126 @@ export function richTokensToItems(
     // no tracking at all.
     // Two stacked scripts advance as far as the wider one: the first
     // counts no character, the second the longer run's (see `trackSegments`).
-    const atomic = token.mathRender !== undefined || token.swatch !== undefined || token.chip !== undefined || joiningScriptIn(token.text);
+    const tokenText = token.text;
+    const textLen = tokenText.length;
+    const hasChip = token.chip !== undefined;
+    const opaque = hasChip || token.mathRender !== undefined || token.swatch !== undefined;
+    const atomic = opaque || joiningScriptIn(tokenText);
     const stackedChars = token.stacked === 'first'
       ? 0
-      : token.stacked === 'second' ? Math.max(graphemeCount(token.text), graphemeCount(tokens[t - 1]?.text ?? '')) : undefined;
-    const tracking = (from: number, to: number): { chars: number; noTracking?: true } => (
-      token.chip ? { chars: 0, noTracking: true } : { chars: atomic ? 0 : stackedChars ?? graphemeCount(token.text.slice(from, to)) }
-    );
-    // What stacks compare (#1463): no text for a formula, a swatch or a
-    // chip (an edge reaching one is not compared, nor read by its TeX
-    // source), nothing for a footnote marker.
-    const opaque = token.mathRender !== undefined || token.swatch !== undefined || token.chip !== undefined;
-    const textOf = (from: number, to?: number): { text?: string } => (
-      !withText || opaque ? {} : { text: token.footnoteId !== undefined ? '' : token.text.slice(from, to) }
-    );
+      : token.stacked === 'second' ? Math.max(graphemeCount(tokenText), graphemeCount(tokens[t - 1]?.text ?? '')) : undefined;
+    const emitText = withText && !opaque;
+    const isFootnote = token.footnoteId !== undefined;
 
     // Text token — may have soft-hyphen break points (the greedy breaker's
     // own ones left out: Knuth–Plass breaks there on neither path)
-    const breakPoints = token.breakPoints?.filter((bp) => !bp.greedyOnly);
-    if (breakPoints && breakPoints.length > 0) {
+    const rawBps = token.breakPoints;
+    let hasBreakPoints = false;
+    if (rawBps !== undefined && rawBps.length > 0) {
+      for (let k = 0; k < rawBps.length; k++) {
+        if (!rawBps[k]!.greedyOnly) { hasBreakPoints = true; break; }
+      }
+    }
+    if (hasBreakPoints) {
       const hyphenW = token.hyphenWidth ?? 0;
+      const bareBreaks = token.bareBreaks === true;
       let prevCharIndex = 0;
       let prevWidth = 0;
 
-      for (let bp = 0; bp < breakPoints.length; bp++) {
-        const breakPoint = breakPoints[bp]!;
+      for (let bp = 0; bp < rawBps!.length; bp++) {
+        const breakPoint = rawBps![bp]!;
+        if (breakPoint.greedyOnly) continue;
+        const charIndex = breakPoint.charIndex;
         const fragmentWidth = breakPoint.widthBefore - prevWidth;
 
         // Box for the fragment before this break point
-        items.push({
+        const box: KPBox = {
           type: 'box',
           width: fragmentWidth,
           sourceIndex: t,
-          meta: { ...meta, subStart: prevCharIndex, subEnd: breakPoint.charIndex },
-          ...tracking(prevCharIndex, breakPoint.charIndex),
-          ...textOf(prevCharIndex, breakPoint.charIndex),
-        });
+          meta: { bold, italic, originalTokenIndex: t, subStart: prevCharIndex, subEnd: charIndex },
+          chars: hasChip || atomic ? 0 : (stackedChars ?? graphemeCount(tokenText.slice(prevCharIndex, charIndex))),
+        };
+        if (hasChip) box.noTracking = true;
+        if (emitText) box.text = isFootnote ? '' : tokenText.slice(prevCharIndex, charIndex);
+        items.push(box);
 
         // Penalty at the break: a soft hyphen adds one, a hard hyphen the
         // word carries ends the line as it is, and a break between
         // ideographs costs nothing and adds nothing.
         // The rest of the word as the text that opens the next line (#770).
-        const rest = breakPoint.restShift !== undefined ? { postShift: breakPoint.restShift } : {};
-        items.push(breakPoint.free
-          ? {
-            type: 'penalty', width: 0, penalty: 0, flagged: false, sourceIndex: t, meta: { ...meta, free: true, ...(breakPoint.cjk ? { cjk: true } : {}) }, ...rest,
-            // A zero-width space the author typed: stacks read the words on
-            // either side apart (#1463).
-            ...(withText && breakPoint.zeroWidth ? { separates: true } : {}),
-          }
-          : {
+        if (breakPoint.free) {
+          const pMeta: RichTokenMeta = { bold, italic, originalTokenIndex: t, free: true };
+          if (breakPoint.cjk) pMeta.cjk = true;
+          const pen: KPPenalty = { type: 'penalty', width: 0, penalty: 0, flagged: false, sourceIndex: t, meta: pMeta };
+          if (breakPoint.restShift !== undefined) pen.postShift = breakPoint.restShift;
+          // A zero-width space the author typed: stacks read the words on
+          // either side apart (#1463).
+          if (withText && breakPoint.zeroWidth) pen.separates = true;
+          items.push(pen);
+        } else {
+          const bare = breakPoint.bare === true;
+          const pMeta: RichTokenMeta = { bold, italic, originalTokenIndex: t };
+          if (bare) pMeta.bare = true;
+          if (breakPoint.replacesWidth !== undefined) pMeta.replacesWidth = breakPoint.replacesWidth;
+          const pen: KPPenalty = {
             type: 'penalty',
-            width: breakPoint.bare ? 0 : hyphenW - (token.bareBreaks ? 0 : breakPoint.replacesWidth ?? 0),
+            width: bare ? 0 : hyphenW - (bareBreaks ? 0 : breakPoint.replacesWidth ?? 0),
             penalty: HYPHEN_PENALTY,
             flagged: true,
             sourceIndex: t,
-            meta: {
-              ...meta,
-              ...(breakPoint.bare ? { bare: true } : {}),
-              ...(breakPoint.replacesWidth !== undefined ? { replacesWidth: breakPoint.replacesWidth } : {}),
-            },
-            // The hyphen a syllable break adds (a URL joint adds none).
-            ...(breakPoint.bare || token.bareBreaks ? {} : { chars: 1 }),
-            // A dictionary syllable: the hyphenation zone of ragged text
-            // governs it (the author's soft hyphens and the word's own
-            // joints always break).
-            ...(breakPoint.bare || token.bareBreaks || breakPoint.author ? {} : { zoned: true }),
-            // The compound's hyphen, repeated at the start of the next line.
-            ...(repeatHyphen && breakPoint.bare && !token.bareBreaks ? { postWidth: hyphenW, postChars: 1 } : {}),
-            ...rest,
-          });
+            meta: pMeta,
+          };
+          // The hyphen a syllable break adds (a URL joint adds none).
+          if (!bare && !bareBreaks) pen.chars = 1;
+          // A dictionary syllable: the hyphenation zone of ragged text
+          // governs it (the author's soft hyphens and the word's own
+          // joints always break).
+          if (!bare && !bareBreaks && !breakPoint.author) pen.zoned = true;
+          // The compound's hyphen, repeated at the start of the next line.
+          if (repeatHyphen && bare && !bareBreaks) {
+            pen.postWidth = hyphenW;
+            pen.postChars = 1;
+          }
+          if (breakPoint.restShift !== undefined) pen.postShift = breakPoint.restShift;
+          items.push(pen);
+        }
 
-        prevCharIndex = breakPoint.charIndex;
+        prevCharIndex = charIndex;
         prevWidth = breakPoint.widthBefore;
       }
 
       // Final fragment after last break point
-      items.push({
+      const finalBox: KPBox = {
         type: 'box',
         width: token.width - prevWidth,
         sourceIndex: t,
-        meta: { ...meta, subStart: prevCharIndex, subEnd: token.text.length },
-        ...tracking(prevCharIndex, token.text.length),
-        ...textOf(prevCharIndex),
-      });
+        meta: { bold, italic, originalTokenIndex: t, subStart: prevCharIndex, subEnd: textLen },
+        chars: hasChip || atomic ? 0 : (stackedChars ?? graphemeCount(tokenText.slice(prevCharIndex, textLen))),
+      };
+      if (hasChip) finalBox.noTracking = true;
+      if (emitText) finalBox.text = isFootnote ? '' : tokenText.slice(prevCharIndex);
+      items.push(finalBox);
     } else {
       // Simple text token without break points (an Arabic word has none:
       // it may stretch by its kashidas instead, `KPBox.stretch`).
-      items.push({
+      const box: KPBox = {
         type: 'box',
         width: token.width,
         sourceIndex: t,
-        meta: { ...meta, subStart: 0, subEnd: token.text.length },
-        ...tracking(0, token.text.length),
-        ...textOf(0),
-        ...(token.kashida ? { stretch: token.kashida } : {}),
-      });
+        meta: { bold, italic, originalTokenIndex: t, subStart: 0, subEnd: textLen },
+        chars: hasChip || atomic ? 0 : (stackedChars ?? graphemeCount(tokenText)),
+      };
+      if (hasChip) box.noTracking = true;
+      if (emitText) box.text = isFootnote ? '' : tokenText;
+      if (token.kashida) box.stretch = token.kashida;
+      items.push(box);
     }
 
     // A closed dash that ends this run, the next run touching it: the line
     // may end on the dash, as after one inside a word.
     if (token.dashJoin) {
-      items.push({ type: 'penalty', width: 0, penalty: 0, flagged: false, sourceIndex: t, meta: { ...meta, free: true } });
+      items.push({ type: 'penalty', width: 0, penalty: 0, flagged: false, sourceIndex: t, meta: { bold, italic, originalTokenIndex: t, free: true } });
     }
   }
 
@@ -441,14 +460,20 @@ export function reconstructRichLines(
         textParts.push(cleanText);
       } else if (it.type === 'glue' && meta) {
         const token = tokens[meta.originalTokenIndex]!;
-        lineSegments.push({
+        const spaceSeg: VDTLineSegment = {
           kind: 'space',
           text: token.text,
           width: it.width,
-          ...(token.captionLabel ? { captionLabel: true } : {}),
-          // A space inside a reference label (#702) is of the reference.
-          ...(token.refResourceId !== undefined ? { refResourceId: token.refResourceId, ...(token.refAnchor ? { refAnchor: true as const } : {}), ...(token.refPageIndex !== undefined ? { refPageIndex: token.refPageIndex } : {}), refContinues: true } : {}),
-        });
+        };
+        if (token.captionLabel) spaceSeg.captionLabel = true;
+        // A space inside a reference label (#702) is of the reference.
+        if (token.refResourceId !== undefined) {
+          spaceSeg.refResourceId = token.refResourceId;
+          if (token.refAnchor) spaceSeg.refAnchor = true;
+          if (token.refPageIndex !== undefined) spaceSeg.refPageIndex = token.refPageIndex;
+          spaceSeg.refContinues = true;
+        }
+        lineSegments.push(spaceSeg);
         textParts.push(token.text);
       }
     }
@@ -492,24 +517,28 @@ export function reconstructRichLines(
     // Tracking the breaker counted on for this line, spread on its letters.
     const tracking = trackingPerChar > 0 ? lineTracking(items, lineStart, breakAt, lineMaxWidth, trackingPerChar) : 0;
     if (tracking !== 0) trackSegments(segments, tracking);
-    const contentWidth = segments.reduce((s, seg) => s + seg.width, 0);
+    let contentWidth = 0;
+    for (let k = 0; k < segments.length; k++) contentWidth += segments[k]!.width;
 
     // The line's word spacing: as painted, and as the breaker bounds it.
-    const spaceRatios = textAlign === 'justify' && !isLastLine ? justifiedSpaceRatios(segments, lineMaxWidth, normalSpaceWidth) : {};
-
-    lines.push({
+    const lineObj: VDTLine = {
       text: lineText,
       bbox: createBoundingBox(lineIndent, li * lineHeightPx, contentWidth, lineHeightPx),
       baseline: li * lineHeightPx + baselineOffsetPx,
       hyphenated,
-      // The line ends on a hyphen the word carries (EF-140).
-      ...(hyphenated && breakMeta?.bare ? { hardHyphen: true } : {}),
-      ...(opensRepeated ? { repeatedHyphen: true } : {}),
       segments,
       isLastLine,
-      ...spaceRatios,
-      ...(tracking !== 0 ? { letterSpacing: tracking } : {}),
-    });
+    };
+    // The line ends on a hyphen the word carries (EF-140).
+    if (hyphenated && breakMeta?.bare) lineObj.hardHyphen = true;
+    if (opensRepeated) lineObj.repeatedHyphen = true;
+    if (textAlign === 'justify' && !isLastLine) {
+      const spaceRatios = justifiedSpaceRatios(segments, lineMaxWidth, normalSpaceWidth);
+      if (spaceRatios.justifiedSpaceRatio !== undefined) lineObj.justifiedSpaceRatio = spaceRatios.justifiedSpaceRatio;
+      if (spaceRatios.justifiedSpaceLimitRatio !== undefined) lineObj.justifiedSpaceLimitRatio = spaceRatios.justifiedSpaceLimitRatio;
+    }
+    if (tracking !== 0) lineObj.letterSpacing = tracking;
+    lines.push(lineObj);
 
     lineStart = breakAt + 1;
   }

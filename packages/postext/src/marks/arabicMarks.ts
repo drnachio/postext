@@ -30,6 +30,7 @@ import {
   hasArabicMarks,
   inkBoxOf,
   inkBoxOfIn,
+  inkWordsFor,
   profileNeedCoords,
   type Ink,
   type WordInk,
@@ -71,7 +72,7 @@ interface VisualLine {
   inks: (Ink | undefined)[] | undefined;
 }
 
-function inkOfWord(vl: VisualLine, idx: number, block: BlockLike, language: string): Ink {
+function inkOfWord(vl: VisualLine, idx: number, block: BlockLike, language: string, blockWords?: Map<string, Ink>): Ink {
   let inks = vl.inks;
   if (inks === undefined) {
     inks = new Array<Ink | undefined>(vl.segs.length);
@@ -80,7 +81,11 @@ function inkOfWord(vl: VisualLine, idx: number, block: BlockLike, language: stri
   let ink = inks[idx];
   if (ink === undefined) {
     const seg = vl.segs[idx]!;
-    ink = inkBoxOfIn(seg.text, fontOfSeg(seg, block), language);
+    if (blockWords !== undefined && !seg.fontString && !seg.bold && !seg.italic) {
+      ink = blockWords.get(seg.text) ?? inkBoxOfIn(seg.text, block.fontString, language);
+    } else {
+      ink = inkBoxOfIn(seg.text, fontOfSeg(seg, block), language);
+    }
     inks[idx] = ink;
   }
   return ink;
@@ -294,6 +299,8 @@ function pairNeed(
   const lSegs = lower.segs;
   const lMaxX1 = lower.maxX1;
   const lLen = lSegs.length;
+  const aWords = inkWordsFor(a.block.fontString, language);
+  const bWords = b.block.fontString === a.block.fontString ? aWords : inkWordsFor(b.block.fontString, language);
   let need = 0;
   if (!b.hasMarked) {
     const uMarked = upper.markedIdx!;
@@ -310,7 +317,7 @@ function pairNeed(
       }
       const uSeg = uSegs[u]!;
       const uShift = uSeg.baselineShift ?? 0;
-      const uDesc = inkOfWord(upper, u, a.block, language).descent + uShift;
+      const uDesc = inkOfWord(upper, u, a.block, language, aWords).descent + uShift;
       for (let l = lStart; l < lLen; l++) {
         const lx0 = lx0s[l]!;
         if (lx0 >= ux1) break;
@@ -318,7 +325,7 @@ function pairNeed(
         if (lx1 <= ux0 || lx1 <= lx0) continue;
         const lSeg = lSegs[l]!;
         const lShift = lSeg.baselineShift ?? 0;
-        const boxes = inkOfWord(lower, l, b.block, language).ascent - lShift + uDesc;
+        const boxes = inkOfWord(lower, l, b.block, language, bWords).ascent - lShift + uDesc;
         if (boxes <= threshold) continue;
         const prof = profileNeedCoords(lx0, lx1, lSeg.text, fontOfSeg(lSeg, b.block), lShift, ux0, ux1, uSeg.text, fontOfSeg(uSeg, a.block), uShift, language);
         const v = prof ?? boxes;
@@ -342,7 +349,7 @@ function pairNeed(
       }
       const lSeg = lSegs[l]!;
       const lShift = lSeg.baselineShift ?? 0;
-      const lAsc = inkOfWord(lower, l, b.block, language).ascent - lShift;
+      const lAsc = inkOfWord(lower, l, b.block, language, bWords).ascent - lShift;
       for (let u = uStart; u < uLen; u++) {
         const ux0 = ux0s[u]!;
         if (ux0 >= lx1) break;
@@ -350,7 +357,7 @@ function pairNeed(
         if (ux1 <= lx0 || ux1 <= ux0) continue;
         const uSeg = uSegs[u]!;
         const uShift = uSeg.baselineShift ?? 0;
-        const boxes = lAsc + inkOfWord(upper, u, a.block, language).descent + uShift;
+        const boxes = lAsc + inkOfWord(upper, u, a.block, language, aWords).descent + uShift;
         if (boxes <= threshold) continue;
         const prof = profileNeedCoords(lx0, lx1, lSeg.text, fontOfSeg(lSeg, b.block), lShift, ux0, ux1, uSeg.text, fontOfSeg(uSeg, a.block), uShift, language);
         const v = prof ?? boxes;
@@ -381,10 +388,10 @@ function pairNeed(
       const ux1 = ux1s[u]!;
       if (ux1 <= lx0 || ux1 <= ux0) continue;
       if (!lMark && !(uIsMarked === undefined ? true : uIsMarked[u]!)) continue;
-      if (lAsc < 0) lAsc = inkOfWord(lower, l, b.block, language).ascent - lShift;
+      if (lAsc < 0) lAsc = inkOfWord(lower, l, b.block, language, bWords).ascent - lShift;
       const uSeg = uSegs[u]!;
       const uShift = uSeg.baselineShift ?? 0;
-      const boxes = lAsc + inkOfWord(upper, u, a.block, language).descent + uShift;
+      const boxes = lAsc + inkOfWord(upper, u, a.block, language, aWords).descent + uShift;
       if (boxes <= threshold) continue;
       const prof = profileNeedCoords(lx0, lx1, lSeg.text, fontOfSeg(lSeg, b.block), lShift, ux0, ux1, uSeg.text, fontOfSeg(uSeg, a.block), uShift, language);
       const v = prof ?? boxes;
@@ -413,9 +420,15 @@ export function annotateArabicMarks(doc: VDTDocument): ContentWarning[] {
   const columns = new Map<number, ColumnLine[] | { kept: ContentWarning[] }>();
   const marked = new Set<number>();
   const placed = new Map<VDTLine, { visual: VisualLine; hasMarked: boolean; allMarked: boolean; maxAbove: number; maxBelow: number }>();
+  let pass1Font = '';
+  let pass1Words: Map<string, Ink> | undefined;
   for (const block of doc.blocks) {
     if (block.type === 'resource' || block.designOverlay || block.hidden || !block.lines) continue;
     if (keptAnswer(doc, block)) continue;
+    if (block.fontString !== pass1Font) {
+      pass1Font = block.fontString;
+      pass1Words = inkWordsFor(pass1Font, language);
+    }
     for (const line of block.lines) {
       if (!hasArabicMarks(line.text)) continue;
       const visual = linePlacedVisual(line, block, true);
@@ -429,7 +442,7 @@ export function annotateArabicMarks(doc: VDTDocument): ContentWarning[] {
         for (let mi = 0; mi < mIdx.length; mi++) {
           const wi = mIdx[mi]!;
           const shift = segs[wi]!.baselineShift ?? 0;
-          const ink = inkOfWord(visual, wi, block, language);
+          const ink = inkOfWord(visual, wi, block, language, pass1Words);
           const a = ink.ascent - shift;
           const d = ink.descent + shift;
           if (a > above) above = a;

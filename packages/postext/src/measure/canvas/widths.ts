@@ -81,7 +81,9 @@ let _lastRtlC: typeof C | null = null;
 let _lastRtlFont = '';
 let _lastRtlMap: Map<string, number> | null = null;
 
-function rtlWidthMapFor(font: string): Map<string, number> {
+/** Per-font RTL width map in the active language cache: allows kashida and
+ *  RTL loops to hoist the outer `C.rtl.get(font)` lookup once per font. */
+export function rtlWidthMapFor(font: string): Map<string, number> {
   const gen = measurementGeneration();
   if (_lastRtlGen === gen && _lastRtlC === C && _lastRtlFont === font && _lastRtlMap !== null) {
     return _lastRtlMap;

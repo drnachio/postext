@@ -30,7 +30,7 @@ import { mathWarnings } from '../../../contentWarnings/mathWarnings.js';
 import type { PostextConfig, Resource, ResolvedCalloutStyleConfig } from '../../../../types.js';
 import type { VDTDocument } from '../../../../vdt/document.js';
 import type { LayoutContinuation } from '../../../../types/content.js';
-import { type ContentBlock, spaceDirectiveLines } from '../../../../parse/index.js';
+import { type ContentBlock, spaceDirectiveLines, CHIP_PLACEHOLDER } from '../../../../parse/index.js';
 import { MATH_PLACEHOLDER } from '../../../../parse/inlineMath.js';
 import type { ImportedJumps } from '../../../../composed/carry.js';
 import type { ParagraphContainerPlan } from '../../../callouts/paragraphContainers.js';
@@ -105,6 +105,34 @@ function hasMathBlocks(contentBlocks: readonly ContentBlock[], footnoteDefs: Rea
   for (const b of footnoteDefs.values()) {
     if (b.type === 'mathDisplay' || b.text.includes(MATH_PLACEHOLDER)) return true;
   }
+  return false;
+}
+
+/** Whether a chapter's content blocks, footnotes, carried jumps, or composed
+ *  pages may contain inline chips whose run order needs mirroring. */
+function mayHaveChipBlocks(
+  doc: VDTDocument,
+  contentBlocks: readonly ContentBlock[],
+  footnoteDefs: ReadonlyMap<string, ContentBlock>,
+  carried: ImportedJumps | undefined,
+): boolean {
+  if (carried !== undefined) return true;
+  for (let i = 0; i < doc.pages.length; i++) {
+    if (doc.pages[i]!.composed !== undefined) return true;
+  }
+  const check = (b: ContentBlock): boolean => {
+    if (b.toc !== undefined || b.index !== undefined || b.type === 'code') return true;
+    if (b.type === 'containerStart' && (b.containerName === 'exercise' || b.containerName === 'solution' || b.containerName === 'hint')) return true;
+    if (b.type === 'directive' && b.directiveName === 'solutions') return true;
+    if (b.inlineCode && b.inlineCode.length > 0) return true;
+    if (b.text.includes(CHIP_PLACEHOLDER)) return true;
+    if (b.spans) {
+      for (let i = 0; i < b.spans.length; i++) if (b.spans[i]!.chip !== undefined) return true;
+    }
+    return false;
+  };
+  for (let i = 0; i < contentBlocks.length; i++) if (check(contentBlocks[i]!)) return true;
+  for (const b of footnoteDefs.values()) if (check(b)) return true;
   return false;
 }
 
@@ -271,7 +299,9 @@ export function createPassFinish(deps: PassFinishDeps) {
   if (doc.pages.some((p) => pageIsVertical(p) || p.composed?.frames.some((f) => f.writingMode === 'vertical-rl'))) stampCentralBaselines(doc);
   // Right-to-left pages: lines advance through the mirrored flow in the
   // reverse of their visual order.
-  if (doc.pages.some((p) => pageIsMirrored(p))) orientLinesToFrames(doc);
+  if (doc.pages.some((p) => pageIsMirrored(p))) {
+    orientLinesToFrames(doc, mayHaveChipBlocks(doc, contentBlocks, footnoteDefs, carried));
+  }
   // Figure labels (#860): where each one is painted, for the source map.
   stampFigureLabelRects(doc);
 

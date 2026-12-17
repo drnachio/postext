@@ -26,9 +26,9 @@ import { isNumberWord } from './numbers.js';
 import { spanLanguages, applySegmentLanguages } from '../rtl/bidiLines.js';
 import { justifyLinesWithKashida } from '../rtl/kashida.js';
 import { sidewaysNumberSpans, setLabelTabs, tokenSegment } from './spanTokens.js';
-import { tabsAsSpaces, paragraphBidi, markKashidaCapacity, withDirections, tabRun, setTabbedLine } from './tabsAndBidi.js';
+import { tabsAsSpaces, paragraphBidi, markKashidaCapacity, makeKashidaWidthOf, withDirections, tabRun, setTabbedLine } from './tabsAndBidi.js';
 import { tokenizeSpans } from './tokenize.js';
-import { type RichToken, tokenFont, pickSpanFont, rtlWordWidth, expandSmallCaps, type RichBreakPoint } from './tokens.js';
+import { type RichToken, tokenFont, expandSmallCaps, type RichBreakPoint } from './tokens.js';
 import { greedyRules, ruleBackoff, noteLineEnd } from './greedyRules.js';
 import { ownRest, markRestShifts, withLeadingHyphen, MAX_RAGGED_HYPHEN_RUN, trailingSpaceWidth, splitToken, isDivisible, emergencySplit, gluedTailLength, lastPlainBreakInGroup, lastSyllableInGroup } from './wordBreaks.js';
 import { trySingleLineRich } from './singleLine.js';
@@ -189,12 +189,9 @@ function measureRichText(
 
   // Kashida justification (#375): a justified paragraph with Arabic words.
   const kashida = textAlign === 'justify' && options?.kashida && bidi ? options.kashida : undefined;
-  const fontOf = (seg: VDTLineSegment) => seg.fontString ?? pickSpanFont(!!seg.bold, !!seg.italic, normalFont, boldFont, italicFont, boldItalicFont);
   const withKashida = (lines: VDTLine[]) => {
     if (!kashida) return;
-    justifyLinesWithKashida(lines, (li) => {
-      return lineWidthAt(maxWidthPx, options, li);
-    }, normalSpaceWidth, kashida, (seg, text) => rtlWordWidth(text, fontOf(seg)));
+    justifyLinesWithKashida(lines, (li) => lineWidthAt(maxWidthPx, options, li), normalSpaceWidth, kashida, makeKashidaWidthOf(normalFont, boldFont, italicFont, boldItalicFont));
   };
 
   // Knuth-Plass optimal line breaking path. A Latin paragraph quoting CJK

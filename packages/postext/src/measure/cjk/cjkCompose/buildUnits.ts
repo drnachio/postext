@@ -8,6 +8,7 @@ import { cjkClassOf, isCjkGrapheme } from '../cjkClasses.js';
 import { graphemesOf, graphemeCount, isSimpleGraphemes } from '../../graphemes.js';
 import { isBreakingSpace, isBreakingSpaceCode } from '../../spaces.js';
 import { fontEm, cellAdvance, verticalTrackCount, getMeasureRegion } from '../../vertical.js';
+import { isVerticalCell } from '../../../writing/writingMode.js';
 import { withFontSize } from '../cjkAnnotate.js';
 import { type MarkRouting, emOfFont, combineMarkPairs, routeSharedMarks, isSharedMarkCode } from './prepareUnits.js';
 import { rubyBaseUnit, attachKunten } from './ruby.js';
@@ -88,6 +89,7 @@ function noteUnits(spans: readonly InlineSpan[], note: InlineWarichu, fonts: Fon
 export function buildUnits(spans: readonly InlineSpan[], fonts: Fonts, letterSpacingPx: number, vertical = false, route: MarkRouting = false): Unit[] {
   const units: Unit[] = [];
   const track1 = letterSpacingPx;
+  const vertRegion = vertical ? getMeasureRegion() : 'mainland';
   let zwsp = false;
   // A word joiner (U+2060) before the next unit: no break there, in one
   // span or across two (`**①**⁠文`). It takes no room and is left out.
@@ -188,6 +190,7 @@ export function buildUnits(spans: readonly InlineSpan[], fonts: Fonts, letterSpa
     const style = styleOf(span, fonts, vertical);
     const hasScriptStyle = style.script !== undefined;
     const font = style.font;
+    const vertEm = vertical ? fontEm(font) : 0;
     let widthMap = !vertical && !style.smallCaps ? widthMapFor(font) : undefined;
     const spanFirst = units.length;
     let run: string[] = [];
@@ -261,6 +264,10 @@ export function buildUnits(spans: readonly InlineSpan[], fonts: Fonts, letterSpa
       pairOpen = -1;
     };
     const charAdvance = (g: string, cls: Unit['first']): number => {
+      if (vertical) {
+        if (isVerticalCell(g)) return vertRegion === 'mainland' && cls === 'interpunct' ? vertEm * 0.5 : vertEm;
+        return measureTextWidth(g, font);
+      }
       if (widthMap !== undefined) {
         const cached = widthMap.get(g);
         if (cached !== undefined) return cached;
@@ -268,13 +275,13 @@ export function buildUnits(spans: readonly InlineSpan[], fonts: Fonts, letterSpa
         widthMap = widthMapFor(font);
         return measured;
       }
-      return style.smallCaps && !vertical ? textWidth(g, font, true) : cellAdvance(g, font, vertical, cls);
+      return style.smallCaps ? textWidth(g, font, true) : cellAdvance(g, font, false, cls);
     };
-    const pushCjk = (g: string, cls: Unit['first'], gAt: number, link: string | undefined): void => {
+    const pushCjkWidth = (g: string, cls: Unit['first'], width: number, gAt: number, link: string | undefined): void => {
       const u: Unit = {
         kind: 'text',
         text: g,
-        width: charAdvance(g, cls) + track1,
+        width,
         graphemes: 1,
         first: cls,
         last: cls,
@@ -289,8 +296,12 @@ export function buildUnits(spans: readonly InlineSpan[], fonts: Fonts, letterSpa
       wj = false;
       units.push(u);
     };
+    const pushCjk = (g: string, cls: Unit['first'], gAt: number, link: string | undefined): void => {
+      pushCjkWidth(g, cls, charAdvance(g, cls) + track1, gAt, link);
+    };
 
     if (isSimpleGraphemes(text)) {
+      const vertHanWidth = vertEm + track1;
       for (let i = 0; i < textLen; i++) {
         const c = text.charCodeAt(i);
         if ((c >= 0x4E00 && c <= 0x9FFF) || (c >= 0x3400 && c <= 0x4DBF)) {
@@ -298,7 +309,8 @@ export function buildUnits(spans: readonly InlineSpan[], fonts: Fonts, letterSpa
           if (run.length > 0) flushRun();
           const g = text[i]!;
           const link = links !== undefined ? linkAt(i) : undefined;
-          pushCjk(g, 'ideograph', i, link);
+          if (vertical) pushCjkWidth(g, 'ideograph', vertHanWidth, i, link);
+          else pushCjk(g, 'ideograph', i, link);
           pairOpen = -1;
           continue;
         }

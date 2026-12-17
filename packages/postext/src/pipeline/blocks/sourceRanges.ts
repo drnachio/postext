@@ -34,6 +34,22 @@ const REF_UNIT = '\uFFFF';
 /** ASCII punctuation: what a backslash may escape (CommonMark). */
 const ESCAPABLE_RE = /[!-/:-@[-`{-~]/;
 
+/** Length of `writtenText(seg)` without allocating a stripped string. */
+function writtenTextLength(seg: { text: string; kashida?: number[] }): number {
+  const at = seg.kashida;
+  const text = seg.text;
+  if (!at || at.length === 0) return text.length;
+  let removed = 0;
+  let from = 0;
+  for (let k = 0; k < at.length; k++) {
+    const idx = at[k]!;
+    if (idx < from || idx >= text.length) break;
+    removed++;
+    from = idx + 1;
+  }
+  return text.length - removed;
+}
+
 /**
  * Stamps `plainStart` / `plainEnd` / `sourceStart` / `sourceEnd` on every line
  * of `measured`, accounting for any heading-number prefix that prepends chars
@@ -80,6 +96,7 @@ export function stampSourceRanges(
   // from one the source carries.
   const plain = contentBlock.text;
   const plainLen = plain.length;
+  const plainHasUnprinted = plain.includes('\u00AD') || plain.includes('\u200B');
   let cumPlain = 0;
   const lines = measured.lines;
   const lastLineIdx = lines.length - 1;
@@ -112,28 +129,102 @@ export function stampSourceRanges(
     const segs = line.segments;
     if (!segs || segs.length === 0) {
       const units = line.text;
-      const lastUnit = units.length - 1;
-      for (let u = line.repeatedHyphen && units.charCodeAt(0) === HYPHEN_CODE ? 1 : 0; u <= lastUnit; u++) {
-        const c = units.charCodeAt(u);
-        let p = plain.charCodeAt(i);
-        if ((c === SOFT_HYPHEN_CODE || c === ZERO_WIDTH_SPACE_CODE) && c !== p) continue;
-        while ((p === SOFT_HYPHEN_CODE || p === ZERO_WIDTH_SPACE_CODE) && c !== p) {
-          (unprinted ??= []).push(i - cumPlain);
-          p = plain.charCodeAt(++i);
+      if (!plainHasUnprinted && !breakHyphen && !line.repeatedHyphen && !units.includes('\u00AD') && !units.includes('\u200B')) {
+        i += units.length;
+      } else {
+        const lastUnit = units.length - 1;
+        for (let u = line.repeatedHyphen && units.charCodeAt(0) === HYPHEN_CODE ? 1 : 0; u <= lastUnit; u++) {
+          const c = units.charCodeAt(u);
+          let p = plain.charCodeAt(i);
+          if ((c === SOFT_HYPHEN_CODE || c === ZERO_WIDTH_SPACE_CODE) && c !== p) continue;
+          while ((p === SOFT_HYPHEN_CODE || p === ZERO_WIDTH_SPACE_CODE) && c !== p) {
+            (unprinted ??= []).push(i - cumPlain);
+            p = plain.charCodeAt(++i);
+          }
+          if (u === lastUnit && breakHyphen && c === HYPHEN_CODE && p !== HYPHEN_CODE) {
+            if (plain[i] === GEMINATE_DOT && endsInsideGeminate(plain.slice(i - 1, i + 1))) i++;
+            break;
+          }
+          i++;
         }
-        if (u === lastUnit && breakHyphen && c === HYPHEN_CODE && p !== HYPHEN_CODE) {
-          if (plain[i] === GEMINATE_DOT && endsInsideGeminate(plain.slice(i - 1, i + 1))) i++;
-          break;
+      }
+    } else if (!plainHasUnprinted && !line.repeatedHyphen) {
+      let lastSeg = -1;
+      let lastSegText: string | undefined;
+      if (breakHyphen) {
+        for (let s = segs.length - 1; s >= 0; s--) {
+          const seg = segs[s]!;
+          if (seg.refContinues || seg.inserted || seg.leader) continue;
+          if (seg.refResourceId !== undefined || seg.footnoteId !== undefined) {
+            lastSeg = s;
+            break;
+          }
+          const wt = writtenText(seg);
+          if (wt.length > 0) {
+            lastSeg = s;
+            lastSegText = wt;
+            break;
+          }
         }
-        i++;
+      }
+      const endSeg = breakHyphen ? lastSeg : segs.length - 1;
+      for (let s = 0; s <= endSeg; s++) {
+        const seg = segs[s]!;
+        if (seg.refContinues || seg.inserted || seg.leader) continue;
+        if (seg.refResourceId !== undefined || seg.footnoteId !== undefined) {
+          i++;
+          continue;
+        }
+        const rawText = seg.text;
+        const cleanSeg = !rawText.includes('\u00AD') && !rawText.includes('\u200B');
+        if (!breakHyphen || s !== lastSeg) {
+          if (cleanSeg) {
+            i += writtenTextLength(seg);
+          } else {
+            const segText = writtenText(seg);
+            for (let k = 0; k < segText.length; k++) {
+              const c = segText.charCodeAt(k);
+              if (c !== SOFT_HYPHEN_CODE && c !== ZERO_WIDTH_SPACE_CODE) i++;
+            }
+          }
+        } else {
+          const segText = lastSegText!;
+          const segLen = segText.length;
+          if (cleanSeg) {
+            i += segLen - 1;
+            const c = segText.charCodeAt(segLen - 1);
+            if (c === HYPHEN_CODE && plain.charCodeAt(i) !== HYPHEN_CODE) {
+              if (plain[i] === GEMINATE_DOT && endsInsideGeminate(plain.slice(i - 1, i + 1))) i++;
+            } else {
+              i++;
+            }
+          } else {
+            for (let k = 0; k < segLen; k++) {
+              const c = segText.charCodeAt(k);
+              if (c === SOFT_HYPHEN_CODE || c === ZERO_WIDTH_SPACE_CODE) continue;
+              if (k === segLen - 1 && c === HYPHEN_CODE && plain.charCodeAt(i) !== HYPHEN_CODE) {
+                if (plain[i] === GEMINATE_DOT && endsInsideGeminate(plain.slice(i - 1, i + 1))) i++;
+                break;
+              }
+              i++;
+            }
+          }
+        }
       }
     } else {
       let lastSeg = -1;
+      let lastSegText: string | undefined;
       for (let s = segs.length - 1; s >= 0; s--) {
         const seg = segs[s]!;
         if (seg.refContinues || seg.inserted || seg.leader) continue;
-        if (seg.refResourceId !== undefined || seg.footnoteId !== undefined || writtenText(seg).length > 0) {
+        if (seg.refResourceId !== undefined || seg.footnoteId !== undefined) {
           lastSeg = s;
+          break;
+        }
+        const wt = writtenText(seg);
+        if (wt.length > 0) {
+          lastSeg = s;
+          lastSegText = wt;
           break;
         }
       }
@@ -151,7 +242,7 @@ export function stampSourceRanges(
           i++;
           continue;
         }
-        const segText = writtenText(seg);
+        const segText = s === lastSeg && lastSegText !== undefined ? lastSegText : writtenText(seg);
         const segLen = segText.length;
         const isLastSeg = s === lastSeg;
         for (let k = 0; k < segLen; k++) {

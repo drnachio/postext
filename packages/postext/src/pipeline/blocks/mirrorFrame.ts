@@ -162,26 +162,26 @@ function orientResourceBlock(rb: ResolvedResourceBlock): ResolvedResourceBlock {
   return { ...rb, captionLines, noteLines, continuesLines, ...(table ? { table } : {}), ...(labels ? { labels } : {}) };
 }
 
-function orientLinesInPlace(lines: VDTLine[]): void {
+function orientLinesInPlace(lines: VDTLine[], checkChips: boolean): void {
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i]!;
     if (oriented.has(line) || standsAsMade(line)) continue;
     const segs = line.segments;
     const n = segs ? segs.length : 0;
-    const segments = n > 0 ? orientChips(segs!) : undefined;
+    const segments = checkChips && n > 0 ? orientChips(segs!) : undefined;
     if (n < 2 && !segments) continue;
     if (n >= 2) {
       const order = mirroredLineOrder(line.order, n);
       if (order) line.order = order;
-      else if (line.order !== undefined) delete line.order;
+      else if (line.order !== undefined) line.order = undefined;
     }
     if (segments) line.segments = segments;
     oriented.add(line);
   }
 }
 
-function orientBlock(block: VDTBlock, inPlace = false): void {
-  if (inPlace && !standsAsMade(block)) orientLinesInPlace(block.lines);
+function orientBlock(block: VDTBlock, inPlace = false, checkChips = true): void {
+  if (inPlace && !standsAsMade(block)) orientLinesInPlace(block.lines, checkChips);
   else block.lines = orientLines(block.lines);
   if (block.resourceBlock) block.resourceBlock = orientResourceBlock(block.resourceBlock);
 }
@@ -215,6 +215,7 @@ function unmirroredBlocks(page: VDTPage): Set<VDTBlock> | undefined {
 function orientPageWithTracking(
   page: VDTPage,
   inPlace: boolean,
+  checkChips: boolean,
   visited?: Set<VDTBlock>,
   onSkip?: (skip: Set<VDTBlock>) => void,
 ): void {
@@ -225,7 +226,7 @@ function orientPageWithTracking(
     const blocks = page.columns[c]!.blocks;
     for (let i = 0; i < blocks.length; i++) {
       const block = blocks[i]!;
-      orientBlock(block, inPlace);
+      orientBlock(block, inPlace, checkChips);
       visited?.add(block);
     }
   }
@@ -234,14 +235,14 @@ function orientPageWithTracking(
     for (let i = 0; i < floats.length; i++) {
       const block = floats[i]!;
       if (skip?.has(block)) continue;
-      orientBlock(block, inPlace);
+      orientBlock(block, inPlace, checkChips);
       visited?.add(block);
     }
   }
   const notes = page.marginNotes;
   for (let i = 0; i < notes.length; i++) {
     const block = notes[i]!;
-    orientBlock(block, inPlace);
+    orientBlock(block, inPlace, checkChips);
     visited?.add(block);
   }
   // The half of a spread frame painted on the facing page (#861): a copy
@@ -255,7 +256,7 @@ function orientPageWithTracking(
       for (let i = 0; i < facing.length; i++) {
         const block = facing[i]!;
         if (skip?.has(block)) continue;
-        orientBlock(block, false);
+        orientBlock(block, false, checkChips);
         visited?.add(block);
       }
     }
@@ -267,11 +268,14 @@ function orientPageWithTracking(
  *  comment. Design slots are left alone, and so are the frames painted
  *  unmirrored (#960). */
 export function orientPageLinesToFrame(page: VDTPage): void {
-  orientPageWithTracking(page, false);
+  orientPageWithTracking(page, false, true);
 }
 
-/** {@link orientPageLinesToFrame} on every page of `doc`. */
-export function orientLinesToFrames(doc: VDTDocument): void {
+/** {@link orientPageLinesToFrame} on every page of `doc`. When `checkChips`
+ *  is false (caller proved the chapter's prose/notes hold no inline chips),
+ *  per-segment chip scans on ordinary flow lines are skipped while resource
+ *  blocks still orient any chips they carry. */
+export function orientLinesToFrames(doc: VDTDocument, checkChips = true): void {
   const visited = new Set<VDTBlock>();
   let skip: Set<VDTBlock> | undefined;
   const collectSkip = (s: Set<VDTBlock>): void => {
@@ -282,13 +286,13 @@ export function orientLinesToFrames(doc: VDTDocument): void {
     const page = doc.pages[i]!;
     // A page kept from the build before is turned already (#1639).
     if (standsAsMade(page)) continue;
-    orientPageWithTracking(page, true, visited, collectSkip);
+    orientPageWithTracking(page, true, checkChips, visited, collectSkip);
   }
   // Blocks the pages do not list (none today) are turned with their page.
   for (let i = 0; i < doc.blocks.length; i++) {
     const block = doc.blocks[i]!;
     if (visited.has(block)) continue;
     const page = block.pageIndex >= 0 ? doc.pages[block.pageIndex] : undefined;
-    if (page && pageIsMirrored(page) && !skip?.has(block) && !standsAsMade(block)) orientBlock(block, true);
+    if (page && pageIsMirrored(page) && !skip?.has(block) && !standsAsMade(block)) orientBlock(block, true, checkChips);
   }
 }

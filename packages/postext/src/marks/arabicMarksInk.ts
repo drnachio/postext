@@ -144,14 +144,20 @@ export function inkBoxOf(text: string, font: string): Ink {
   return inkBoxOfIn(text, font, measureLanguageKey());
 }
 
-export function inkBoxOfIn(text: string, font: string, language: string): Ink {
+/** Returns the word->Ink map for `(font, language)`, reusing the active MRU scope. */
+export function inkWordsFor(font: string, language: string): Map<string, Ink> {
   if (!inkScope || inkScope.font !== font || inkScope.language !== language) {
     const key = `${language}\u0000${font}`;
     let words = inkCache.get(key);
     if (!words) inkCache.set(key, (words = new Map()));
     inkScope = { language, font, words };
   }
-  const cached = inkScope.words.get(text);
+  return inkScope.words;
+}
+
+export function inkBoxOfIn(text: string, font: string, language: string): Ink {
+  const words = inkWordsFor(font, language);
+  const cached = words.get(text);
   if (cached) return cached;
   if (inkEntries >= MAX_INK_ENTRIES) {
     dropInkBoxes();
@@ -170,7 +176,7 @@ export function inkBoxOfIn(text: string, font: string, language: string): Ink {
       ink = { ascent: em * ESTIMATE.latinAscent, descent: em * ESTIMATE.latinDescent };
     }
   }
-  inkScope.words.set(text, ink);
+  words.set(text, ink);
   inkEntries++;
   return ink;
 }
