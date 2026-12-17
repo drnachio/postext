@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "variable-font-axes",
-  "sourceHash": "28b7fe651fbea4ceb67bf1c0c926cde9cc7d5163a5f5491a2cbf0b1ee4ebb116",
+  "sourceHash": "27714d2eec8a3d838a9dd002133296b56a4c5c55afca6fcee449f9f5e3a1c861",
   "engine": {
-    "postext": "1.134.0",
-    "postextPdf": "1.134.0",
+    "postext": "1.139.11",
+    "postextPdf": "1.139.11",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-13T05:20:52.781Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-17T10:54:18.765Z",
   "variants": {
     "en": {
-      "hash8": "a5340589",
-      "vdtHash": "92d6b13a8c6f0ceb373d1c03bb8dd0a911809d07",
+      "hash8": "aacdbfae",
+      "vdtHash": "49c0035f660bcd606565166c543caaada6fc14da",
       "timings": {
-        "importMs": 407,
+        "importMs": 252,
         "fontsMs": 25,
-        "buildMs": 66,
-        "totalMs": 1595,
+        "buildMs": 79,
+        "totalMs": 1385,
         "builds": 1
       },
       "specimen": {
@@ -42,7 +42,7 @@
           "Roboto Flex@wdth=25+wght=1000"
         ],
         "pages": 2,
-        "ownLines": 114
+        "ownLines": 177
       },
       "pages": [
         {
@@ -53,7 +53,7 @@
           "h": 1300,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 132684,
+          "bytes": 146176,
           "alt": "Opening page 1: Cut to size."
         },
         {
@@ -64,7 +64,7 @@
           "h": 1300,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 60852,
+          "bytes": 114998,
           "alt": "Page 2: Where it pays."
         }
       ],
@@ -92,19 +92,22 @@
       },
       "pdf": {
         "file": "variable-font-axes.pdf",
-        "bytes": 44152,
+        "bytes": 68397,
         "pages": 2
       },
       "sandbox": {
         "file": "variable-font-axes.postext",
-        "bytes": 21897,
+        "bytes": 26506,
         "folio": "3fc80ec6",
         "chapters": [
           {
             "pages": 2,
-            "hash": "5822a0c661372f24",
-            "lines": "f9dba3288ff8bff4"
+            "hash": "9c0c85e7956695f7",
+            "lines": "62e0e752d57d8dbe"
           }
+        ],
+        "warnings": [
+          "gfmConverted gfm-table-88afb0b8143"
         ]
       },
       "detected": {
@@ -116,14 +119,52 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
+          "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
           "bodyText.fontSize",
+          "bodyText.hyphenation",
+          "bodyText.hyphenation.enabled",
           "bodyText.indentAfterHeading",
+          "bodyText.italicColor",
           "bodyText.lineHeight",
+          "bodyText.optimalLineBreaking",
+          "bodyText.referenceColor",
           "bodyText.textAlign",
+          "calloutStyles",
+          "calloutStyles[].background",
+          "calloutStyles[].body",
+          "calloutStyles[].body.boldColor",
+          "calloutStyles[].body.color",
+          "calloutStyles[].body.firstLineIndent",
+          "calloutStyles[].body.fontFamily",
+          "calloutStyles[].body.fontSize",
+          "calloutStyles[].body.italicColor",
+          "calloutStyles[].body.lineHeight",
+          "calloutStyles[].body.textAlign",
+          "calloutStyles[].id",
+          "calloutStyles[].padding",
+          "calloutStyles[].padding.bottom",
+          "calloutStyles[].padding.left",
+          "calloutStyles[].padding.right",
+          "calloutStyles[].padding.top",
+          "calloutStyles[].stripe",
+          "calloutStyles[].stripe.color",
+          "calloutStyles[].stripe.enabled",
+          "calloutStyles[].stripe.side",
+          "calloutStyles[].stripe.width",
+          "calloutStyles[].title",
+          "calloutStyles[].titleStyle",
+          "calloutStyles[].titleStyle.color",
+          "calloutStyles[].titleStyle.fontFamily",
+          "calloutStyles[].titleStyle.fontSize",
+          "calloutStyles[].titleStyle.fontWeight",
+          "calloutStyles[].titleStyle.letterSpacing",
+          "calloutStyles[].titleStyle.textTransform",
           "colorPalette",
           "colorPalette[].id",
           "colorPalette[].name",
@@ -148,8 +189,10 @@
           "footer.elements[].placement",
           "header",
           "header.elements",
+          "header.elements[].align",
           "header.elements[].color",
           "header.elements[].content",
+          "header.elements[].direction",
           "header.elements[].fontFamily",
           "header.elements[].fontSize",
           "header.elements[].id",
@@ -158,6 +201,7 @@
           "header.elements[].pages",
           "header.elements[].placement",
           "header.elements[].textTransform",
+          "header.elements[].thickness",
           "headingStyles",
           "headingStyles[].advancedDesign",
           "headingStyles[].advancedDesign.enabled",
@@ -176,6 +220,9 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.headingStyles",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -199,25 +246,43 @@
           "paragraphStyles[].lineHeight",
           "paragraphStyles[].marginBottom",
           "paragraphStyles[].marginTop",
-          "paragraphStyles[].textAlign"
+          "paragraphStyles[].textAlign",
+          "tableStyle",
+          "tableStyle.bodyAlternateBackground",
+          "tableStyle.bodyAlternateBackgroundEnabled",
+          "tableStyle.bodyColor",
+          "tableStyle.bodyFontFamily",
+          "tableStyle.bodyFontSize",
+          "tableStyle.borderColor",
+          "tableStyle.borderWidth",
+          "tableStyle.cellPadding",
+          "tableStyle.headerBackground",
+          "tableStyle.headerColor",
+          "tableStyle.headerFontFamily",
+          "tableStyle.headerFontSize",
+          "tableStyle.rules"
         ],
         "configSections": [
           "bodyText",
+          "calloutStyles",
           "colorPalette",
           "fontVariations",
           "footer",
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
-          "paragraphStyles"
+          "paragraphStyles",
+          "tableStyle"
         ],
-        "configLeaves": 141,
-        "designElements": 5,
+        "configLeaves": 319,
+        "designElements": 16,
         "directives": [
-          ":::paragraphs"
+          ":::paragraphs",
+          ":::callout"
         ],
         "inline": [
           "{attrs}"
@@ -265,6 +330,7 @@
           }
         ],
         "features": [
+          "callout-styles",
           "heading-attributes",
           "heading-styles",
           "opener-design",
@@ -273,27 +339,23 @@
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
+          "screen-overrides",
           "variable-fonts"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 5,
+        "iterationCount": 6,
         "looseLines": {
-          "count": 0,
-          "share": 0,
-          "worst": 1.87
+          "count": 1,
+          "share": 0.0135,
+          "worst": 2.08
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
-          {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 10.1 % colour, pictures or display type (aim for 25 %+)"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -308,13 +370,13 @@
       }
     },
     "es": {
-      "hash8": "c535ecfe",
-      "vdtHash": "c0db009d4bd39ab6ea77b316bad5d28cce600456",
+      "hash8": "c949dabe",
+      "vdtHash": "c12bbd3ed858e99d53fb85d4f8bacfb4f14343eb",
       "timings": {
-        "importMs": 704,
-        "fontsMs": 24,
-        "buildMs": 59,
-        "totalMs": 1832,
+        "importMs": 255,
+        "fontsMs": 26,
+        "buildMs": 100,
+        "totalMs": 1403,
         "builds": 1
       },
       "specimen": {
@@ -339,7 +401,7 @@
           "Roboto Flex@wdth=25+wght=1000"
         ],
         "pages": 2,
-        "ownLines": 114
+        "ownLines": 177
       },
       "pages": [
         {
@@ -350,7 +412,7 @@
           "h": 1300,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 121334,
+          "bytes": 118670,
           "alt": "Página de apertura 1: Cortada a medida."
         },
         {
@@ -361,7 +423,7 @@
           "h": 1300,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 100772,
+          "bytes": 145300,
           "alt": "Página 2: El tamaño óptico sigue al texto."
         }
       ],
@@ -389,19 +451,22 @@
       },
       "pdf": {
         "file": "variable-font-axes.pdf",
-        "bytes": 50297,
+        "bytes": 72915,
         "pages": 2
       },
       "sandbox": {
         "file": "variable-font-axes.postext",
-        "bytes": 21278,
+        "bytes": 24429,
         "folio": "3fc80ec6",
         "chapters": [
           {
             "pages": 2,
-            "hash": "ed5306b2fffe7f74",
-            "lines": "48905d73ee2f558b"
+            "hash": "ebaabc5b5e8a5b5f",
+            "lines": "cbb67311beae2d03"
           }
+        ],
+        "warnings": [
+          "gfmConverted gfm-table-48389223141"
         ]
       },
       "detected": {
@@ -413,14 +478,52 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
+          "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
           "bodyText.fontSize",
+          "bodyText.hyphenation",
+          "bodyText.hyphenation.enabled",
           "bodyText.indentAfterHeading",
+          "bodyText.italicColor",
           "bodyText.lineHeight",
+          "bodyText.optimalLineBreaking",
+          "bodyText.referenceColor",
           "bodyText.textAlign",
+          "calloutStyles",
+          "calloutStyles[].background",
+          "calloutStyles[].body",
+          "calloutStyles[].body.boldColor",
+          "calloutStyles[].body.color",
+          "calloutStyles[].body.firstLineIndent",
+          "calloutStyles[].body.fontFamily",
+          "calloutStyles[].body.fontSize",
+          "calloutStyles[].body.italicColor",
+          "calloutStyles[].body.lineHeight",
+          "calloutStyles[].body.textAlign",
+          "calloutStyles[].id",
+          "calloutStyles[].padding",
+          "calloutStyles[].padding.bottom",
+          "calloutStyles[].padding.left",
+          "calloutStyles[].padding.right",
+          "calloutStyles[].padding.top",
+          "calloutStyles[].stripe",
+          "calloutStyles[].stripe.color",
+          "calloutStyles[].stripe.enabled",
+          "calloutStyles[].stripe.side",
+          "calloutStyles[].stripe.width",
+          "calloutStyles[].title",
+          "calloutStyles[].titleStyle",
+          "calloutStyles[].titleStyle.color",
+          "calloutStyles[].titleStyle.fontFamily",
+          "calloutStyles[].titleStyle.fontSize",
+          "calloutStyles[].titleStyle.fontWeight",
+          "calloutStyles[].titleStyle.letterSpacing",
+          "calloutStyles[].titleStyle.textTransform",
           "colorPalette",
           "colorPalette[].id",
           "colorPalette[].name",
@@ -445,8 +548,10 @@
           "footer.elements[].placement",
           "header",
           "header.elements",
+          "header.elements[].align",
           "header.elements[].color",
           "header.elements[].content",
+          "header.elements[].direction",
           "header.elements[].fontFamily",
           "header.elements[].fontSize",
           "header.elements[].id",
@@ -455,6 +560,7 @@
           "header.elements[].pages",
           "header.elements[].placement",
           "header.elements[].textTransform",
+          "header.elements[].thickness",
           "headingStyles",
           "headingStyles[].advancedDesign",
           "headingStyles[].advancedDesign.enabled",
@@ -473,6 +579,9 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.headingStyles",
           "layout",
           "layout.gutterWidth",
           "layout.layoutType",
@@ -496,25 +605,43 @@
           "paragraphStyles[].lineHeight",
           "paragraphStyles[].marginBottom",
           "paragraphStyles[].marginTop",
-          "paragraphStyles[].textAlign"
+          "paragraphStyles[].textAlign",
+          "tableStyle",
+          "tableStyle.bodyAlternateBackground",
+          "tableStyle.bodyAlternateBackgroundEnabled",
+          "tableStyle.bodyColor",
+          "tableStyle.bodyFontFamily",
+          "tableStyle.bodyFontSize",
+          "tableStyle.borderColor",
+          "tableStyle.borderWidth",
+          "tableStyle.cellPadding",
+          "tableStyle.headerBackground",
+          "tableStyle.headerColor",
+          "tableStyle.headerFontFamily",
+          "tableStyle.headerFontSize",
+          "tableStyle.rules"
         ],
         "configSections": [
           "bodyText",
+          "calloutStyles",
           "colorPalette",
           "fontVariations",
           "footer",
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
-          "paragraphStyles"
+          "paragraphStyles",
+          "tableStyle"
         ],
-        "configLeaves": 141,
-        "designElements": 5,
+        "configLeaves": 319,
+        "designElements": 16,
         "directives": [
-          ":::paragraphs"
+          ":::paragraphs",
+          ":::callout"
         ],
         "inline": [
           "{attrs}"
@@ -562,6 +689,7 @@
           }
         ],
         "features": [
+          "callout-styles",
           "heading-attributes",
           "heading-styles",
           "opener-design",
@@ -570,26 +698,32 @@
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
+          "screen-overrides",
           "variable-fonts"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 4,
+        "iterationCount": 8,
         "looseLines": {
-          "count": 1,
-          "share": 0.0154,
-          "worst": 2.07
+          "count": 0,
+          "share": 0,
+          "worst": 1.92
         },
         "raggedLines": {
           "count": 0
         },
+        "runtFixes": {
+          "count": 1,
+          "tracked": 1,
+          "worst": 5
+        },
         "findings": [
           {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 20.1 % colour, pictures or display type (aim for 25 %+)"
+            "check": "C35",
+            "severity": "info",
+            "detail": "1 paragraph set a line short with tracking (worst −5‰): p. 2 −5‰ “Peso frente a grado: subir wght ensancha los bla…”"
           },
           {
             "check": "sandbox",

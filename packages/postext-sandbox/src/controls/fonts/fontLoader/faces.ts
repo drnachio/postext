@@ -9,6 +9,7 @@ import { getCustomFontFamily } from './customFonts.js';
 import { parseFontFaceCss, faceCacheKey } from './payloads.js';
 import { fetchWithin } from './requests.js';
 import { matchWeight, weightSpan } from './standIns.js';
+import { variableFacesOf } from './variableFaces.js';
 
 // ---------------------------------------------------------------------------
 // The files of a family: Fontsource's static cuts (#757)
@@ -292,6 +293,15 @@ function nearestWeight(weights: readonly number[], target: number): number {
  */
 export async function facesForUse(family: string, files: FamilyFiles, use: FontVariantUse): Promise<FamilyFace[]> {
   const { meta, cuts } = files;
+  // A variable-only family (e.g. Roboto Flex, whose static Fontsource package
+  // ships only a single 400 cut) must load its variable file so non-400 weights
+  // and automatic optical sizing match the print layout (#2393).
+  if (meta?.variable && meta.weights.length === 1) {
+    const variable = await variableFacesOf(family, [use]);
+    if (variable && variable.length > 0) {
+      return variable.map((f) => ({ family, weight: f.weight, style: f.style, url: f.source, ...(f.unicodeRange ? { unicodeRange: f.unicodeRange } : {}) }));
+    }
+  }
   if (!cuts || !meta) return files.faces;
   const style = cutStyle(meta, use.style);
   const exact = cuts.get(cutKey(use.weight, style));
@@ -437,9 +447,10 @@ export const SLICED_CUT_FILES = 16;
 export async function familyCutFaces(family: string, uses: readonly FontVariantUse[], options: { standard?: boolean } = {}): Promise<FamilyFace[]> {
   if (getCustomFontFamily(family) || isGenericFontFamily(family)) return [];
   const files = await familyFiles(family);
-  if (!files.cuts) return files.faces;
+  const variableOnly = Boolean(files.meta?.variable && files.meta.weights.length === 1);
+  if (!files.cuts && !variableOnly) return files.faces;
   let asked = uses.length > 0 ? uses : REGULAR_USE;
-  if (options.standard) {
+  if (options.standard && files.cuts) {
     let largest = 0;
     for (const cut of files.cuts.values()) largest = Math.max(largest, cut.length);
     if (largest <= SLICED_CUT_FILES) asked = [...asked, ...STANDARD_FONT_VARIANTS];

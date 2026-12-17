@@ -70,4 +70,17 @@ describe('variation families in the Sandbox (#2015)', () => {
     await provider('Roboto Flex', 700, 'normal', { codePoints: new Set([0x41]) }).catch(() => null);
     expect(asked.some((u) => u.includes('@fontsource-variable/'))).toBe(false);
   });
+
+  it('sends the variable file for a variable-only base family (single static weight, #2393)', async () => {
+    const { collectFontPayloadsForFaces } = await import('./fontLoader.js');
+    const payloads = await collectFontPayloadsForFaces([
+      { family: 'Roboto Flex', weight: 400, style: 'normal' },
+      { family: 'Roboto Flex', weight: 700, style: 'normal' },
+    ]);
+    expect(payloads.map((p) => [p.family, p.weight, p.style])).toEqual([
+      ['Roboto Flex', '400', 'normal'],
+      ['Roboto Flex', '700', 'normal'],
+    ]);
+    expect(payloads.every((p) => p.buffer.byteLength === 16)).toBe(true);
+  });
 });

@@ -105,6 +105,7 @@ export function register(face: Face): void {
   // would answer for it. The face is registered with the declared weight
   // and slant (#940); the alias is the family the book names.
   const bytes = declaredFace(face);
+  if (variationAxisRanges(bytes).length > 0) noteFontInstances(face.family, bytes);
   GlobalFonts.register(Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength), face.family, faceDescriptors(measuredWeight(face), face.style));
   noteMeasuredFace(face.family, measuredWeight(face), face.style, bytes);
   noteSvgFont(bytes, face.family);
@@ -125,7 +126,7 @@ function faceDescriptors(weight: number | string, style: 'normal' | 'italic'): F
 /** The weights a face answers for as the measurer notes it: a variable
  *  face's `wght` range (#2015), as a page declares it, so the text is
  *  measured at the weight it asks for, the instance the PDF embeds. */
-function measuredWeight(face: Face): number | string {
+export function measuredWeight(face: Face): number | string {
   const wght = variationAxisRanges(face.bytes).find((a) => a.tag === 'wght');
   return wght ? `${wght.min} ${wght.max}` : face.weight;
 }

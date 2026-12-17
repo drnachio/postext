@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { exerciseAnswerKey, htmlBookFiles, redistributableFaces, renderHtmlBook, renderHtmlBookVersions } from 'postext';
 import { diagramInkHex, mimeForFile } from 'postext/bundle';
 import { UsageError, type Options } from '../args';
-import type { FontSet } from '../fonts';
+import { measuredWeight, type FontSet } from '../fonts';
 import type { Book } from '../input';
 import { byteLength, writeOut } from '../io';
 import type { Layout } from '../layout';
@@ -57,8 +57,9 @@ export async function writeHtml(
   // family it names as its fallback goes in under its name (#993).
   const { faces, notes } = await redistributableFaces(fonts.usedFaces(), book.config.customFonts, (family) => fonts.exportStandIn(family));
   const pageFaces = faces.map((f) => {
-    const file = `fonts/${safeName(`${f.family}-${f.weight}${f.style === 'italic' ? 'i' : ''}.${f.format}`)}`;
-    return { family: f.family, weight: f.weight, style: f.style, url: asset(file, f.format === 'otf' ? 'font/otf' : 'font/ttf', f.bytes) };
+    const weight = measuredWeight(f);
+    const file = `fonts/${safeName(`${f.family}-${weight}${f.style === 'italic' ? 'i' : ''}.${f.format}`)}`;
+    return { family: f.family, weight, style: f.style, url: asset(file, f.format === 'otf' ? 'font/otf' : 'font/ttf', f.bytes) };
   });
 
   const options = {

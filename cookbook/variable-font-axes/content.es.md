@@ -3,7 +3,7 @@ title: "Cortada a medida"
 author: "Postext Cookbook"
 ---
 
-# Cortada a medida {style="feature" kicker="Tipografía en un archivo"}
+# Cortada a medida {style="feature" kicker="Tipografía en un archivo" axes="wdth 25–151 · wght 100–1000 · opsz 8–144 · GRAD −200…150"}
 
 :::paragraphs{style="standfirst"}
 El grabador de punzones abría a mano cada cuerpo de un tipo, y no había dos iguales. Una fuente variable recupera esas diferencias en unos ejes que la maquetación puede fijar.
@@ -11,15 +11,15 @@ El grabador de punzones abría a mano cada cuerpo de un tipo, y no había dos ig
 
 ## Cada cuerpo, su propia letra
 
-En una fundición de tipos de plomo, un diseño no crecía ni encogía. Cada cuerpo se grababa en sus propios punzones, y el grabador cambiaba las letras sobre la marcha. En cuerpo 6 eran más anchas, con los blancos interiores más abiertos, los trazos finos más gruesos y el espaciado más holgado, para que el texto aguantase la ganancia de tinta en papel blando y se leyera con la vista cansada. En cuerpo 48 el mismo diseño era más estrecho y más apretado, con perfiles tan finos como permitía el metal, porque a ese tamaño se notaba cualquier defecto del dibujo.
+En una fundición de tipos de plomo, un diseño nunca crecía ni encogía por pura geometría. Cada cuerpo se abría en sus propios punzones de acero, y el grabador ajustaba las proporciones al bajar por la escala. En cuerpo 6 las letras eran más anchas, con los blancos interiores más abiertos, los trazos finos más firmes y el espaciado más holgado, para que la letra menuda resistiera la ganancia de tinta en papel blando y se leyera con poca luz. En cuerpo 48 el mismo diseño se estrechaba y se ceñía, con perfiles afinados y remates precisos, porque a tamaño de rótulo saltaba a la vista cualquier torpeza del dibujo.
 
-La fotocomposición, y después la tipografía digital, abandonaron esas diferencias. Un único dibujo maestro se escalaba a todos los cuerpos, y la mayoría de las fuentes digitales se dibujan para texto y se amplían para los titulares, o se dibujan para rótulos y se reducen para los pies. En los dos casos, un extremo de la escala queda mal. Algunas familias vendieron cortes separados llamados Caption, Text, Subhead y Display para recuperar la práctica, pero pocos libros los usaron: cada corte era otra fuente que licenciar, cargar y mantener al día.
+La fotocomposición y la primera tipografía digital abandonaron esos ajustes. Un único dibujo maestro se escalaba a todos los cuerpos, de modo que casi todas las fuentes digitales se dibujaron para texto corrido y se ampliaron para titulares, o se trazaron para carteles y se redujeron para pies. En ambos casos, un extremo de la escala quedaba forzado. Algunas fundiciones sacaron después cortes separados —Caption, Text, Subhead y Display—, pero pocas revistas adoptaron los cuatro: cada corte suponía otro archivo que licenciar, cargar y mantener sincronizado.
 
 ## Ejes en lugar de archivos
 
-Las fuentes variables de OpenType 1.8 guardan un espacio de diseño en lugar de estilos sueltos. Una fuente declara sus ejes, cada uno con un intervalo y un valor por defecto: peso (wght), anchura (wdth), tamaño óptico (opsz), inclinación (slnt) y los demás que registre su diseñador. Un punto de ese espacio es un estilo, y la fuente lo dibuja interpolando entre los maestros que el diseñador trazó en las esquinas. Una instancia con nombre, como Italic o Condensed Bold, es solo un punto al que el diseñador puso nombre.
+Las fuentes variables de OpenType 1.8 guardan un espacio de diseño continuo en vez de estilos aislados. El archivo declara sus ejes, cada uno con un mínimo, un valor por defecto y un máximo: **wght** (peso), **wdth** (anchura), **opsz** (tamaño óptico), **slnt** (inclinación) y los controles paramétricos que exponga el diseñador. Cualquier coordenada de ese espacio produce un estilo por interpolación entre los maestros de las esquinas, y una instancia con nombre como Italic o Condensed Bold no es más que una coordenada etiquetada.
 
-Roboto Flex, dibujada por Font Bureau para Google, tiene trece ejes. Además de los habituales tiene un grado (GRAD), que cambia el grosor de los trazos sin cambiar la anchura de la letra, así que una línea en blanco sobre negro o en un papel áspero se oscurece o se aclara sin volver a cortar ni una línea. Su tamaño óptico va de 8 a 144, y su anchura, de 25 a 151.
+Roboto Flex, dibujada por Font Bureau para Google, reúne trece ejes en un archivo latino. Junto al peso, la anchura y el tamaño óptico incluye **GRAD** (grado), que engrosa o aclara los trazos sin variar el ancho de avance de cada letra. Una línea en blanco sobre negro, o impresa en papel sin estucar muy absorbente, gana peso óptico sin volver a cortar ni un renglón. Su tamaño óptico abarca de 8 a 144, y su anchura va de 25 a 151.
 
 :::paragraphs{style="quote"}
 En cuerpo 6 las letras eran más anchas, los blancos más abiertos y el espaciado más holgado.
@@ -27,15 +27,23 @@ En cuerpo 6 las letras eran más anchas, los blancos más abiertos y el espaciad
 
 ## El tamaño óptico sigue al texto
 
-Esta página está compuesta con ese único archivo. El texto va en cuerpo 9 con la anchura por defecto de la fuente, y nadie eligió su tamaño óptico: la maquetación pone el eje opsz al tamaño del texto, como hace un navegador, de modo que el cuerpo sale del extremo de texto del eje y el titular, del extremo de rótulo. La negrita del texto es el peso 700 del mismo archivo; el titular es anchura 25 y peso 1000; la entradilla, anchura 151 y peso 300; la cita destacada, la instancia Italic un poco más ancha.
+Todos los glifos de estas dos páginas salen de ese único archivo. El texto corrido va en cuerpo 9 con la anchura por defecto, sin tamaño óptico manual: el motor ajusta **opsz** al cuerpo en píxeles CSS, igual que los navegadores, tomando el texto del extremo de lectura (opsz 12) y el titular de 96 pt del extremo de rótulo (opsz 128). **Las negritas del texto** usan el peso 700 del mismo archivo; el titular fija anchura 25 y peso 1000; la entradilla, anchura 151 y peso 300; las citas llaman a la instancia Italic ensanchada a 112.
 
-Lo que el lector ve impreso es un juego de estilos fijos. El PDF no admite una fuente variable, así que incrusta una instancia estática por cada estilo, peso y cuerpo que usan las páginas, escrita desde el archivo variable con sus ejes fijados. Las páginas se miden con los mismos valores, de modo que una línea se corta en el PDF donde se cortó en pantalla.
+En papel, el lector recibe contornos fijos. Como el PDF no admite tablas variables con fiabilidad en todos los visores, el exportador corta con HarfBuzz una instancia estática para cada estilo, peso y tamaño óptico, fijando cada eje exactamente en las coordenadas medidas. Cada línea se parte en el PDF donde se partió en pantalla.
 
 ## Dónde compensa
 
-El tamaño óptico importa sobre todo en los extremos de la escala. Los pies, las notas y la letra pequeña de una tabla ganan el espaciado abierto de un corte de texto, y los titulares grandes pierden el espaciado basto de uno ampliado. La anchura es la otra palanca: un titular estrecho cabe en una columna angosta sin bajar el cuerpo, y una entradilla ancha llena una línea corta sin espaciar letras. Todo sale de una familia, así que los estilos coinciden en proporciones y detalles.
+El tamaño óptico rinde más en los extremos de una publicación. Las notas, las celdas de tabla y los pies ganan el ritmo abierto de un corte de texto, mientras los titulares grandes pierden el espaciado basto de una letra ampliada. La anchura ofrece la segunda palanca: un titular condensado encaja en una columna estrecha sin perder presencia, y una entradilla ancha llena la medida sin forzar el interletrado. Al compartir esqueleto y terminaciones, todo el pliego mantiene unidad visual.
 
-El coste está en el archivo. El archivo latino de Roboto Flex pesa unos 320 KB, varias veces un estilo estático, pero sustituye a todos ellos, y el PDF guarda solo los glifos que usa cada instancia.
+| Rol | Variación | Ejes | Pt |
+|---|---|---|---|
+| Titular | Flex Headline | wdth 25, wght 1000 | 96 |
+| Entradilla | Flex Standfirst | wdth 151, wght 300 | 13 |
+| Cuerpo | Roboto Flex | opsz auto, wght 400/700 | 9 |
+| Cita | Flex Quote | Italic, wdth 112 | 15 |
+| Antetítulo | Flex Kicker | wdth 50, GRAD 150 | 9 / 11 |
+
+El coste está en la descarga inicial. El archivo latino variable de Roboto Flex ronda los 320 KB, varias veces un corte estático, pero sustituye a media docena de archivos y el escritor PDF reduce cada instancia a los glifos que realmente se imprimen.
 
 :::paragraphs{style="quote"}
 Un punto de ese espacio es un estilo, y una instancia con nombre es un punto al que el diseñador puso nombre.
@@ -43,4 +51,12 @@ Un punto de ese espacio es un estilo, y una instancia con nombre es un punto al 
 
 ## Cómo elegir los valores
 
-Parte del texto: deja el peso y el tamaño óptico a la maquetación y nombra solo lo que cambia el diseño. La anchura y el grado se pueden variar sin riesgo entre estilos. La inclinación se lee como cursiva solo en las familias dibujadas para ello, y Roboto Flex lo está. Prueba los valores extremos impresos antes de decidirte: una anchura de 25 en cuerpo 96 es un titular; en cuerpo 9 es una pared de verticales.
+Empieza por el texto corrido: deja **wght** y **opsz** libres para que las negritas y los distintos cuerpos se resuelvan solos, y fija únicamente los ejes que cada estilo cambia a propósito. La anchura y el grado viajan con seguridad entre jerarquías porque preservan el pulso de la familia. La inclinación funciona como cursiva solo en familias construidas para ello, como Roboto Flex. Conviene probar siempre los extremos impresos: una anchura de 25 a 96 pt sostiene una apertura de revista, pero a 9 pt se cierra en una empalizada de astas verticales.
+
+:::callout{type="specimen"}
+**Peso frente a grado:** subir **wght** ensancha los blancos laterales y reajusta párrafos, lo que conviene a títulos y énfasis. Subir **GRAD** añade tinta dentro del mismo ancho de avance, oscureciendo antetítulos y etiquetas sin mover ni un corte de línea.
+:::
+
+:::paragraphs{style="colophon"}
+Compuesto en Roboto Flex (SIL OFL 1.1) · Cinco estilos desde un archivo variable · Recetario Postext Nº 249.
+:::
