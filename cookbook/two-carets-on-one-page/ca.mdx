@@ -5,7 +5,7 @@ plain: "Un capítol que escriuen dues persones, en pàgines reals. La teva ratll
 description: "Cursors col·laboratius en pàgines maquetades: l'editor de postext-viewer, una capa del lloc que pinta el cursor de l'altra autora i mapOffset a cada canvi."
 question: "Com mostro on escriu una altra persona a la mateixa pàgina, i ho mantinc bé mentre teclejo?"
 aliases: ["edició col·laborativa", "cursor remot", "presència", "mapOffset", "caretRect", "setMarkdown", "capa del sistema", "capa del lloc", "CRDT", "document compartit"]
-shots: ["El capítol tal com s'obre: el cursor d'Inés, taronja i amb el seu nom en una bandera, és al final d'un paràgraf, i la barra diu a quina pàgina és ella.", "Inés hi ha escrit una frase. Les seves edicions han arribat com a rangs del text i el seu cursor queda després de l'última paraula que ha escrit.", "Una frase teva, teclejada al paràgraf de damunt del seu: el teu cursor és el verd, i el seu text i, amb ell, el seu cursor han passat a l'altra banda del salt de pàgina."]
+shots: ["El capítol tal com s'obre: el cursor d'Inés, taronja i amb el seu nom en una bandera, és al final d'un paràgraf, i la barra diu a quina pàgina és ella.", "Inés hi ha escrit una frase. Les seves edicions han arribat com a rangs del text i el seu cursor queda després de l'última paraula que ha escrit.", "Una frase teva, teclejada al paràgraf de damunt del seu: el teu cursor és el verd, i el seu text i el seu cursor han baixat per la pàgina amb ell."]
 ---
 
 ## Què compondràs
@@ -39,8 +39,8 @@ Les seves edicions arriben com les portaria la xarxa, un rang del text i el que 
 Amb `'commit'` la composició d'un IME arriba a `change` una sola vegada, quan s'acaba, de manera que els altres autors no reben mai mitja paraula.
 
 ```diff
--  viewer: { zoom: 'fit-width', maxZoom: 0.95, gap: 24, labels: labels.viewer },
-+  viewer: { zoom: 'fit-width', maxZoom: 0.95, gap: 24, labels: labels.viewer, composition: 'commit' },
+-  viewer: { zoom: 'fit-width', maxZoom: 0.9, gap: 24, labels: labels.viewer },
++  viewer: { zoom: 'fit-width', maxZoom: 0.9, gap: 24, labels: labels.viewer, composition: 'commit' },
 ```
 
 ### Desa el document en files pròpies

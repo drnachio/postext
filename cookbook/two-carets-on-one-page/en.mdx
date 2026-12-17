@@ -5,7 +5,7 @@ plain: "A chapter that two people write together, shown as real pages. Your blin
 description: "Collaborative carets on laid-out pages: a page editor of postext-viewer, a host layer that paints the other writer's caret, and mapOffset on each change's map."
 question: "How do I show where another person is writing on the same page, and keep it right as I type?"
 aliases: ["collaborative editing", "remote cursor", "presence", "mapOffset", "caretRect", "setMarkdown", "host layer", "CRDT", "shared document"]
-shots: ["The chapter as it opens: Inés's caret, in orange with her name on a flag, stands at the end of a paragraph, and the bar says which page she is on.", "Inés has written a sentence there. Her edits came in as ranges of the text and her caret stands after the last word she wrote.", "A sentence of yours, typed in the paragraph above hers: your caret is the green one, and her text and her caret have moved over the page break with it."]
+shots: ["The chapter as it opens: Inés's caret, in orange with her name on a flag, stands at the end of a paragraph, and the bar says which page she is on.", "Inés has written a sentence there. Her edits came in as ranges of the text and her caret stands after the last word she wrote.", "A sentence of yours, typed in the paragraph above hers: your caret is the green one, and her text and her caret have moved down the page with it."]
 ---
 
 ## What you'll build
@@ -39,8 +39,8 @@ Her edits arrive as the network would bring them, a range of the text and what r
 With `'commit'` an IME's composition reaches `change` once, when it ends, so the other writers never receive half a word.
 
 ```diff
--  viewer: { zoom: 'fit-width', maxZoom: 0.95, gap: 24, labels: labels.viewer },
-+  viewer: { zoom: 'fit-width', maxZoom: 0.95, gap: 24, labels: labels.viewer, composition: 'commit' },
+-  viewer: { zoom: 'fit-width', maxZoom: 0.9, gap: 24, labels: labels.viewer },
++  viewer: { zoom: 'fit-width', maxZoom: 0.9, gap: 24, labels: labels.viewer, composition: 'commit' },
 ```
 
 ### Keep the document in rows of your own

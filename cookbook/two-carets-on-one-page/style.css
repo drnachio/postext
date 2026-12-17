@@ -6,24 +6,41 @@ main#pages {
 }
 #tools {
   display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-  gap: 8px 24px; padding: 8px 16px; background: #15171a; border-bottom: 1px solid #262a30;
+  gap: 8px 24px; padding: 8px 16px; background: #14171a; border-bottom: 1px solid #252a2f;
   font: 500 14px/1.2 system-ui, sans-serif; color: #f2f3f5;
 }
-#tools .group { display: flex; align-items: center; gap: 12px; }
-.writer { display: inline-flex; align-items: center; gap: 6px; }
-.writer::before { content: ''; width: 3px; height: 18px; border-radius: 1px; background: currentColor; }
-.writer.mine { color: #7fc4a5; }
-.writer.theirs { color: #f0a36b; }
-#tools button {
-  min-width: 44px; min-height: 44px; padding: 0 14px; border: 1px solid #4b525c;
-  border-radius: 6px; background: #1d2126; color: #f2f3f5; font: inherit; cursor: pointer;
+#tools .group { display: flex; align-items: center; gap: 10px; }
+.writer {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 5px 11px 5px 9px; border-radius: 999px; border: 1px solid transparent;
+  font-size: 13px; letter-spacing: 0.01em;
 }
-#tools button:hover { border-color: #f0a36b; }
+.writer::before {
+  content: ''; width: 2.5px; height: 14px; border-radius: 1.5px; background: currentColor;
+}
+.writer.mine {
+  color: #8fd1b5; background: rgb(29 107 79 / .22); border-color: rgb(127 196 165 / .34);
+}
+.writer.theirs {
+  color: #f4b27e; background: rgb(194 87 26 / .22); border-color: rgb(240 163 107 / .36);
+}
+#tools button {
+  min-width: 44px; min-height: 44px; padding: 0 15px; border: 1px solid #48505a;
+  border-radius: 6px; background: #1d2227; color: #f2f3f5; font: inherit; cursor: pointer;
+  transition: border-color .12s, background-color .12s, color .12s;
+}
+#tools button:hover:not(:disabled) { border-color: #f0a36b; background: #242a30; }
+#tools button:disabled {
+  color: #7c848d; border-color: #282e35; background: #181c20; cursor: default;
+}
 #tools button:focus-visible { outline: 2px solid #7fc4a5; outline-offset: 2px; }
-#where { font-variant-numeric: tabular-nums; color: #c8ccd2; }
+#where {
+  font-size: 13px; font-variant-numeric: tabular-nums; color: #c4cbd2;
+}
 #viewer { flex: 1; min-height: 0; }
 #viewer .postext-viewer {
   --pv-background: #0e1012;
+  --pv-page-background: #f8f6f0;
   --pv-page-shadow: 0 1px 2px rgb(0 0 0 / .5), 0 18px 40px -16px rgb(0 0 0 / .8);
   --pv-focus: #7fc4a5;
   --pv-caret: #1d6b4f; /* this writer's green */
