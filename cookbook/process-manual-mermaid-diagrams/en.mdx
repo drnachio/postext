@@ -15,7 +15,7 @@ The procedures handbook of a small branch library, for the volunteers who run it
 
 ### 1 · Write each diagram in the text
 
-The Markdown holds plain ` ```mermaid ` fences, the same source that renders on GitHub or in a Mermaid editor. The attributes after the language place it like any figure: `caption` numbers it, `#fig:lend` gives the id that `:ref{id="fig:lend"}` cites, and `size=page` lets the bar chart run across the whole text block. When a procedure changes, the drawing changes with the paragraph beside it.
+The Markdown holds plain ` ```mermaid ` fences, the same source that renders on GitHub or in a Mermaid editor. The attributes after the language place it like any figure: `caption` numbers it, `#fig:lend` gives the id that `:ref{id="fig:lend"}` cites, `placement=here` keeps each drawing beside its procedure, and `size=page` lets the bar chart run across the whole text block. When a procedure changes, the drawing changes with the paragraph beside it.
 
 ### 2 · Give the book one look for its diagrams
 
@@ -23,7 +23,7 @@ The [short answer](#the-short-answer) sets the `diagrams` section: the font of e
 
 ### 3 · Colour by meaning, not by diagram
 
-The flowchart only names classes (`B[Scan the card]:::action`, `F[Call the librarian]:::staff`). What a class looks like is decided by the book, in `diagrams.classes`: a green fill for the reader's own steps, a heavier rust outline and semibold text for the librarian's. A colour written in the diagram itself (`style F fill:#f00`) is left out with a warning, so a diagram copied from a wiki cannot bring its own palette into the book.
+The flowchart and state diagram only name classes (`B[Scan the card]:::action`, `F[Call the librarian]:::staff`, `class Repair staff`). What a class looks like is decided by the book, in `diagrams.classes`: a green fill for the volunteer's steps, a heavier rust outline and semibold text for the librarian's. A colour written in the diagram itself (`style F fill:#f00`) is left out with a warning, so a diagram copied from a wiki cannot bring its own palette into the book.
 
 ### 4 · Make a theme of the book's own
 
@@ -56,7 +56,7 @@ A fence marked `{listing}` prints its Mermaid as code, for a page that teaches t
 postext diagram process-manual-mermaid-diagrams.postext --id fig:lend --json --check-only
 ```
 
-`postext diagram` draws one figure of the book by itself, in its fonts, classes and theme, at the width of the column it prints in, and answers in a fraction of a second without building the book (postext 1.136). Here it reports that the loan flowchart, taller than the text block once its caption is under it, is set at 93 % of its size, and that its finest lines then print at 0.28 pt, under `diagrams.print.minStrokeWidth`: thicken `edge.width` or shorten the chart, and ask again. `--all -o snapshots/` writes every diagram of the book as an SVG, to compare in a pull request.
+`postext diagram` draws one figure of the book by itself, in its fonts, classes and theme, at the width of the column it prints in, and answers in a fraction of a second without building the book (postext 1.136). It prints the diagram's scale, printed size in millimetres, thinnest stroke and smallest label, and flags anything under `diagrams.print.minStrokeWidth` or `minTextSize` so you can widen `edge.width` or tighten labels before building the whole book. `--all -o snapshots/` writes every diagram of the book as an SVG, to compare in a pull request.
 
 ## Pitfalls
 

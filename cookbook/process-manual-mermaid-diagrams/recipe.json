@@ -34,7 +34,7 @@
   ],
   "gotchas": [],
   "engine": {
-    "postext": "1.120.1"
+    "postext": "1.139.6"
   },
   "kit": [
     "core",
@@ -89,7 +89,7 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-12-11",
-  "updated": "2026-12-11",
+  "updated": "2026-12-17",
   "related": [
     "piano-score-from-musicxml"
   ],

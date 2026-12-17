@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "process-manual-mermaid-diagrams",
-  "sourceHash": "7727122bfa71f0734fa4b55a73de1b2a570ee7b0a68390e1da476f6c5e210358",
+  "sourceHash": "9859aa6f41f48d1d78e84991a83e60e3f796e046745b04e55b15aeaa9df36ecb",
   "engine": {
-    "postext": "1.136.1",
+    "postext": "1.139.6",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-14T04:28:17.433Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-17T05:00:56.426Z",
   "variants": {
     "en": {
-      "hash8": "859eecad",
-      "vdtHash": "71bd25f14ef48f536687f6643dd3d333bc66abe2",
+      "hash8": "2751a66a",
+      "vdtHash": "d811d6d752adea0b71fafab564d322d58b729663",
       "timings": {
-        "importMs": 20696,
-        "fontsMs": 1,
-        "buildMs": 75,
-        "totalMs": 23523,
+        "importMs": 1834,
+        "fontsMs": 0,
+        "buildMs": 89,
+        "totalMs": 2860,
         "builds": 1
       },
       "specimen": {
@@ -37,7 +37,7 @@
           "Source Serif 4"
         ],
         "pages": 6,
-        "ownLines": 171
+        "ownLines": 176
       },
       "pages": [
         {
@@ -48,7 +48,7 @@
           "h": 1500,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 112258,
+          "bytes": 88134,
           "alt": "Opening page 1: The Lending Desk."
         },
         {
@@ -59,7 +59,7 @@
           "h": 1500,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 24168,
+          "bytes": 46000,
           "alt": "Page 2. Figure 1.1. Lending a book at the desk."
         },
         {
@@ -70,7 +70,7 @@
           "h": 1500,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 71042,
+          "bytes": 70030,
           "alt": "Page 3: Renewing online. Figure 1.2. What happens when a reader renews from home."
         },
         {
@@ -81,8 +81,8 @@
           "h": 1500,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 34268,
-          "alt": "Page 4. Figure 1.3. The states of a copy and what moves it between them."
+          "bytes": 51632,
+          "alt": "Page 4: A copy's life. Figure 1.3. The states of a copy and what moves it between them."
         },
         {
           "n": 5,
@@ -92,7 +92,7 @@
           "h": 1500,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 52986,
+          "bytes": 55352,
           "alt": "Opening page 5: The Year at the Desk. Figure 2.1. Loans by section, last year."
         },
         {
@@ -103,7 +103,7 @@
           "h": 1500,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 62472,
+          "bytes": 64828,
           "alt": "Page 6: When the desk is busy. Figure 2.2. Loans by month, last year (bars) and the year before (line)."
         }
       ],
@@ -139,18 +139,14 @@
       },
       "sandbox": {
         "file": "process-manual-mermaid-diagrams.postext",
-        "bytes": 19141,
+        "bytes": 21410,
         "folio": "2b673f01",
         "chapters": [
           {
             "pages": 6,
-            "hash": "41770c89438cc0dd",
-            "lines": "300e9f9d5c7ed029"
+            "hash": "6eb82fbd90b717e7",
+            "lines": "61e4787c99145bee"
           }
-        ],
-        "warnings": [
-          "diagram fig:lend",
-          "diagram fig:renew"
         ]
       },
       "detected": {
@@ -282,6 +278,11 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].textTransform",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -328,6 +329,7 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
@@ -336,7 +338,7 @@
           "resourceTypes",
           "unorderedLists"
         ],
-        "configLeaves": 264,
+        "configLeaves": 269,
         "designElements": 8,
         "directives": [
           ":::paragraphs"
@@ -392,7 +394,8 @@
           "opener-design",
           "page-role-filters",
           "paragraph-styles",
-          "resource-types"
+          "resource-types",
+          "screen-overrides"
         ],
         "suggestedLevel": 3
       },
@@ -402,7 +405,7 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.58
+          "worst": 1.98
         },
         "raggedLines": {
           "count": 0
@@ -415,8 +418,8 @@
           },
           {
             "check": "vdt",
-            "severity": "warn",
-            "detail": "the layout changed with the same sources (engine or font regression?)"
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
@@ -432,13 +435,13 @@
       }
     },
     "es": {
-      "hash8": "36d1ad35",
-      "vdtHash": "34bcfafe23daa91225150a441e1b7bd9fff171c6",
+      "hash8": "b7ca0c2c",
+      "vdtHash": "33393f9b5f030042cbfbc04d4f3baf687301eeb0",
       "timings": {
-        "importMs": 20695,
-        "fontsMs": 0,
-        "buildMs": 79,
-        "totalMs": 23507,
+        "importMs": 1736,
+        "fontsMs": 1,
+        "buildMs": 82,
+        "totalMs": 2781,
         "builds": 1
       },
       "specimen": {
@@ -459,7 +462,7 @@
           "Source Serif 4"
         ],
         "pages": 6,
-        "ownLines": 171
+        "ownLines": 176
       },
       "pages": [
         {
@@ -470,7 +473,7 @@
           "h": 1500,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 116536,
+          "bytes": 103242,
           "alt": "Página de apertura 1: El mostrador de préstamo."
         },
         {
@@ -481,7 +484,7 @@
           "h": 1500,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 25574,
+          "bytes": 37820,
           "alt": "Página 2. Figura 1.1. Préstamo de un libro en el mostrador."
         },
         {
@@ -492,7 +495,7 @@
           "h": 1500,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 71290,
+          "bytes": 81136,
           "alt": "Página 3: Renovar desde casa. Figura 1.2. Lo que ocurre cuando un lector renueva desde casa."
         },
         {
@@ -503,7 +506,7 @@
           "h": 1500,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 56000,
+          "bytes": 57482,
           "alt": "Página 4: La vida de un ejemplar. Figura 1.3. Los estados de un ejemplar y lo que lo hace pasar de uno a otro."
         },
         {
@@ -514,7 +517,7 @@
           "h": 1500,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 60834,
+          "bytes": 63114,
           "alt": "Página de apertura 5: El año en el mostrador. Figura 2.1. Préstamos por sección, el año pasado."
         },
         {
@@ -525,7 +528,7 @@
           "h": 1500,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 65378,
+          "bytes": 69744,
           "alt": "Página 6: Cuándo hay más trabajo. Figura 2.2. Préstamos por mes, el año pasado (barras) y el anterior (línea)."
         }
       ],
@@ -561,19 +564,14 @@
       },
       "sandbox": {
         "file": "process-manual-mermaid-diagrams.postext",
-        "bytes": 21636,
+        "bytes": 22300,
         "folio": "2b673f01",
         "chapters": [
           {
             "pages": 6,
-            "hash": "ce891593e9161823",
-            "lines": "244dbcca701e4258"
+            "hash": "c69930d8efb1d5b2",
+            "lines": "f2100a0756ccab8f"
           }
-        ],
-        "warnings": [
-          "diagram fig:lend",
-          "diagram fig:lend",
-          "diagram fig:renew"
         ]
       },
       "detected": {
@@ -705,6 +703,11 @@
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
           "headings.levels[].textTransform",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -751,6 +754,7 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
@@ -759,7 +763,7 @@
           "resourceTypes",
           "unorderedLists"
         ],
-        "configLeaves": 264,
+        "configLeaves": 269,
         "designElements": 8,
         "directives": [
           ":::paragraphs"
@@ -815,7 +819,8 @@
           "opener-design",
           "page-role-filters",
           "paragraph-styles",
-          "resource-types"
+          "resource-types",
+          "screen-overrides"
         ],
         "suggestedLevel": 3
       },
@@ -838,8 +843,8 @@
           },
           {
             "check": "vdt",
-            "severity": "warn",
-            "detail": "the layout changed with the same sources (engine or font regression?)"
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",

@@ -15,7 +15,7 @@ El manual de procediments d'una petita biblioteca de barri, per als voluntaris q
 
 ### 1 · Escriu cada diagrama al text
 
-El Markdown porta blocs ` ```mermaid ` normals, el mateix codi que es veu a GitHub o en un editor de Mermaid. Els atributs després del llenguatge el col·loquen com qualsevol figura: `caption` el numera, `#fig:lend` li dona l'id que cita `:ref{id="fig:lend"}` i `size=page` deixa que el gràfic de barres ocupi tota la caixa de text. Quan canvia un procediment, el dibuix canvia amb el paràgraf que té al costat.
+El Markdown porta blocs ` ```mermaid ` normals, el mateix codi que es veu a GitHub o en un editor de Mermaid. Els atributs després del llenguatge el col·loquen com qualsevol figura: `caption` el numera, `#fig:lend` li dona l'id que cita `:ref{id="fig:lend"}`, `placement=here` manté cada dibuix al costat del seu procediment i `size=page` deixa que el gràfic de barres ocupi tota la caixa de text. Quan canvia un procediment, el dibuix canvia amb el paràgraf que té al costat.
 
 ### 2 · Dona al llibre un aspecte per als seus diagrames
 
@@ -23,7 +23,7 @@ La [resposta curta](#la-resposta-curta) fixa la secció `diagrams`: la font de c
 
 ### 3 · Color per significat, no per diagrama
 
-El diagrama de flux només anomena classes (`B[Pasar el carné]:::action`, `F[Llamar al bibliotecario]:::staff`). L'aspecte de cada classe el decideix el llibre, a `diagrams.classes`: farciment verd per als passos del mateix voluntari, una vora teula més gruixuda i text seminegre per als del bibliotecari. Un color escrit al mateix diagrama (`style F fill:#f00`) s'omet amb un avís, de manera que un diagrama copiat d'una wiki no pot ficar la seva paleta al llibre.
+El diagrama de flux i el d'estats només anomenen classes (`B[Pasar el carné]:::action`, `F[Llamar al bibliotecario]:::staff`, `class Reparacion staff`). L'aspecte de cada classe el decideix el llibre, a `diagrams.classes`: farciment verd per als passos del voluntari, una vora teula més gruixuda i text seminegre per als del bibliotecari. Un color escrit al mateix diagrama (`style F fill:#f00`) s'omet amb un avís, de manera que un diagrama copiat d'una wiki no pot ficar la seva paleta al llibre.
 
 ### 4 · Crea un tema propi del llibre
 
@@ -56,7 +56,7 @@ Un bloc marcat `{listing}` imprimeix el seu Mermaid com a codi, per a una pàgin
 postext diagram process-manual-mermaid-diagrams.postext --id fig:lend --json --check-only
 ```
 
-`postext diagram` dibuixa una sola figura del llibre, amb les seves fonts, classes i tema, a l'amplada de la columna on s'imprimeix, i respon en una fracció de segon sense compilar el llibre (postext 1.136). Aquí informa que el diagrama de flux del préstec, més alt que la caixa de text un cop porta el peu a sota, queda al 93 % de la seva mida, i que les seves línies més fines s'imprimeixen llavors a 0,28 pt, per sota de `diagrams.print.minStrokeWidth`. Engruixeix `edge.width` o escurça el diagrama, i torna a executar l'ordre. `--all -o snapshots/` escriu tots els diagrames del llibre en SVG, per comparar-los en una pull request.
+`postext diagram` dibuixa una sola figura del llibre, amb les seves fonts, classes i tema, a l'amplada de la columna on s'imprimeix, i respon en una fracció de segon sense compilar el llibre (postext 1.136). Mostra l'escala del diagrama, la mida impresa en mil·límetres, el traç més fi i l'etiqueta més petita, i avisa si res cau per sota de `diagrams.print.minStrokeWidth` o `minTextSize` per engruixir `edge.width` o escurçar etiquetes abans de compilar tot el llibre. `--all -o snapshots/` escriu tots els diagrames del llibre en SVG, per comparar-los en una pull request.
 
 ## Errors freqüents
 
