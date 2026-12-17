@@ -9,7 +9,7 @@ aliases: ["margin glossary", "key terms", "marginal definitions", "textbook marg
 
 ## What you'll build
 
-The opening spread of a unit on the rock cycle in a secondary-school earth science book, 200 × 260 mm, set in Literata with Fira Sans for the heads and the notes. The outer margin is 58 mm wide. Each key term is printed in slate italics the first time the text uses it, and its definition stands in the margin beside that line: eleven terms over two pages, with no note placed by hand. A sand band carries the unit number on the opener, and a hairline down the margin keeps the notes apart from the text.
+The opening spread of a unit on the rock cycle in a secondary-school earth science book, 200 × 260 mm, set in Literata with Fira Sans for the heads and the notes. The outer margin is 58 mm wide. Each key term is printed in slate italics the first time the text uses it, and its definition stands in the margin beside that line: eleven terms over two pages, with no note placed by hand. A sand band with a slate panel carries the unit number over the margin on the opener, and a hairline drops straight down from that panel to keep the notes apart from the text.
 
 ## Method
 
@@ -43,7 +43,7 @@ The notes take a paragraph style of the book, not a box: 7.5 pt Fira Sans on a 1
 
 <Excerpt region="running-heads" />
 
-The margin is wide enough for a note of four lines in 44 mm, and the folios and the running head stand over the text block, not over the notes. The hairline is a running-head element drawn 3 mm out from the text; a box in the margin would take the notes' room, so the only tint on these pages is the opener's band.
+The margin is wide enough for a note of four lines in 44 mm, and the folios and the running head stand over the text block, not over the notes. The hairline is a running-head element drawn 3 mm out from the text, aligned with the right edge of the opener's slate unit panel; a full-height box in the margin would take the notes' room. For reflowable HTML, `htmlViewer.overrides` drops the print heads, folios, hairline and margin definitions and switches to a compact opener.
 
 ## Variations
 
@@ -62,5 +62,5 @@ A layout with a side column kept for floats (`layout.sideColumnRole: 'floats'`) 
 
 ## Pitfalls
 
-- A header or footer element that reaches into the margin (a box, a folio, a tab) takes room from the notes: since postext 1.134.3 a note moves down past one at the head and up from one at the foot, and falls back when they leave it no room. A full-height box behind the margin leaves no room at all; tint the margin with a rule or a band that ends above the first note.
+- A header or footer element that reaches into the margin (a box, a folio, a tab) takes room from the notes: a note moves down past one at the head and up from one at the foot, and falls back when they leave it no room. A full-height box behind the margin leaves no room at all; tint the margin with a rule or a band that ends above the first note.
 - Two uses on nearby lines stack their notes downward; a cluster of new terms near the foot of a page can push the last one into a footnote. Space the first uses out in the text.

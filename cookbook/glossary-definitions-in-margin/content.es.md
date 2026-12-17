@@ -45,7 +45,7 @@ Cualquier canto rodado de una playa tiene una historia más larga que la de las 
 
 ## Minerales y rocas
 
-La Tierra sólida está hecha de :glspl{mineral}. Los geólogos han descrito más de seis mil, pero una docena forma casi toda la corteza. Los más comunes son el cuarzo, los feldespatos y las micas; después viene la calcita, presente en la caliza y en las conchas de los animales marinos. Cada mineral se reconoce por su dureza, su color, su manera de romperse y la forma de sus cristales.
+La Tierra sólida está hecha de :glspl{mineral}. Los geólogos han descrito más de seis mil, pero una docena forma casi toda la corteza. Los más comunes son el cuarzo, los feldespatos y las micas; después viene la calcita, presente en la caliza y en las conchas marinas. Cada mineral se reconoce por su dureza, su color, su manera de romperse y la forma de sus cristales.
 
 Una :gls{rock} es una mezcla. El granito, por ejemplo, contiene cuarzo, feldespato y mica, y los tres se ven en una encimera de cocina pulida: granos grises y vítreos, bloques rosados o blancos y pequeñas láminas negras. Los geólogos agrupan todas las rocas en tres familias según cómo se formaron, no según su aspecto, porque dos rocas del mismo color pueden tener historias muy distintas.
 
@@ -59,9 +59,9 @@ Cuando el magma se enfría despacio, en el interior, los cristales tienen miles 
 
 Ninguna roca dura para siempre en la superficie. La lluvia empapa sus grietas, se hiela en invierno y la abre; los ácidos del suelo y del aire disuelven algunos de sus minerales; las raíces se meten en las fisuras. Esta rotura lenta y sin desplazamiento se llama :gls{weathering}. El feldespato se transforma en arcilla, mientras que el cuarzo, que resiste, queda como arena.
 
-La :gls{erosion} se lleva después el material roto. Todo este material suelto es :gls{sediment}. Se detiene donde el agua pierde velocidad: en lagos, deltas y, sobre todo, en el fondo del mar, donde se acumula en capas.
+La :gls{erosion} se lleva después el material roto; los ríos mueven la mayor parte, ayudados por el viento, los glaciares y los desprendimientos. Todo este material suelto es :gls{sediment}. Se detiene donde el agua pierde velocidad: en lagos, deltas y, sobre todo, en el fondo del mar, donde se acumula en capas.
 
-A lo largo de millones de años, las capas inferiores quedan enterradas bajo el peso de las nuevas. El agua sale y los minerales que lleva el agua subterránea, sobre todo calcita y sílice, pegan los granos. Este paso de granos sueltos a roca sólida es la :gls{lithification}, y su producto es una :gls{sedimentary}. Así se forman la arenisca, la lutita y el conglomerado. Muchas guardan fósiles y son el archivo principal de la historia de la vida.
+A lo largo de millones de años, las capas inferiores quedan enterradas bajo el peso de las nuevas. El agua queda expulsada y los minerales disueltos en ella, sobre todo calcita y sílice, cementan los granos. Este paso de granos sueltos a roca sólida es la :gls{lithification}, y su producto es una :gls{sedimentary}. Así se forman la arenisca, la lutita y el conglomerado. Muchas guardan fósiles y son el archivo principal de la historia de la vida.
 
 ## Transformadas por el calor y la presión
 
@@ -75,8 +75,9 @@ El ciclo es lento. Las rocas más antiguas encontradas en la Tierra, en el norte
 
 :::callout{type="check" title="Comprueba lo que sabes"}
 1. ¿Por qué tiene el grano más grueso una roca ígnea que se enfría en el interior?
-2. Nombra los dos procesos que deben ocurrir antes de que el sedimento llegue al mar.
-3. Dibuja el ciclo de las rocas y marca un camino que nunca pase por el magma.
+2. Nombra los dos procesos que rompen una roca y llevan el sedimento al mar.
+3. ¿Cómo pasa una roca sedimentaria a metamórfica sin llegar a fundirse?
+4. Dibuja el ciclo de las rocas y marca un camino que nunca pase por el magma.
 :::
 
 :::paragraphs{style="colophon"}

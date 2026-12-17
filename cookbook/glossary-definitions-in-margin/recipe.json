@@ -12,6 +12,7 @@
     "primary": ["glossary-margin", "glossary"],
     "also": [
       "mirrored-margins",
+      "opener-band",
       "opener-design",
       "heading-attributes",
       "running-heads",
@@ -19,6 +20,9 @@
       "paragraph-styles",
       "callout-styles",
       "color-palette",
+      "emphasis-colours",
+      "widows-orphans-runts",
+      "screen-overrides",
       "pdf-export"
     ]
   },
@@ -30,10 +34,36 @@
     "annotated-classic-glosses",
     "teacher-and-student-textbook"
   ],
-  "engine": { "postext": "1.132.0", "postextPdf": "1.132.0" },
+  "engine": { "postext": "1.139.9", "postextPdf": "1.139.9" },
   "kit": ["core", "fonts", "viewer", "pdf"],
   "sample": { "locales": ["en", "es"] },
-  "capture": { "hero": [1, 2], "card": "spread", "pages": "all" },
+  "capture": {
+    "hero": [1, 2],
+    "card": "spread",
+    "pages": "all",
+    "expect": { "pages": [2, 2] }
+  },
+  "downloads": { "pdf": true },
+  "folio": {
+    "paper": {
+      "type": "coatedMatte",
+      "grammage": 100,
+      "shade": "#fcfbf8"
+    },
+    "binding": {
+      "type": "hardcover",
+      "cover": "case",
+      "coverMaterial": "paper",
+      "coverColor": "#2e5a73"
+    },
+    "surface": {
+      "type": "plain",
+      "color": "#d9dce0"
+    },
+    "lighting": {
+      "environment": "overcast"
+    }
+  },
   "credits": {
     "authors": [{ "name": "Ignacio Ferro", "github": "drnachio" }],
     "text": [
@@ -54,5 +84,5 @@
   },
   "license": { "code": "MIT", "content": "CC-BY-4.0" },
   "created": "2026-12-13",
-  "updated": "2026-12-13"
+  "updated": "2026-12-17"
 }

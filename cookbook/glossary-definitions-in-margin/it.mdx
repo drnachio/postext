@@ -9,7 +9,7 @@ aliases: ["glossario a margine", "termini chiave", "definizioni marginali", "mar
 
 ## Che cosa comporrai
 
-La doppia pagina d'apertura di un'unità sul ciclo delle rocce in un manuale di scienze della Terra per le superiori, 200 × 260 mm, composta in Literata con Fira Sans per i titoli e le note. Il margine esterno misura 58 mm. Ogni termine chiave è stampato in corsivo blu ardesia la prima volta che il testo lo usa, e la sua definizione sta nel margine accanto a quella riga: undici termini su due pagine, senza nessuna nota messa a mano. Una fascia color sabbia porta il numero dell'unità sull'apertura, e un filetto sottile lungo il margine separa le note dal testo.
+La doppia pagina d'apertura di un'unità sul ciclo delle rocce in un manuale di scienze della Terra per le superiori, 200 × 260 mm, composta in Literata con Fira Sans per i titoli e le note. Il margine esterno misura 58 mm. Ogni termine chiave è stampato in corsivo blu ardesia la prima volta che il testo lo usa, e la sua definizione sta nel margine accanto a quella riga: undici termini su due pagine, senza nessuna nota messa a mano. Una fascia color sabbia con un riquadro blu ardesia porta il numero dell'unità sopra il margine sull'apertura, e un filetto sottile scende in linea con quel riquadro per separare le note dal testo.
 
 ## Preparazione
 
@@ -43,7 +43,7 @@ Le note prendono uno stile di paragrafo del libro, non un riquadro: Fira Sans da
 
 <Excerpt region="running-heads" />
 
-Il margine contiene una nota di quattro righe in 44 mm, e i folii e la testatina stanno sopra la gabbia del testo, non sopra le note. Il filetto è un elemento della testatina tracciato a 3 mm dal testo; un riquadro nel margine toglierebbe spazio alle note, perciò l'unico fondo colorato di queste pagine è la fascia dell'apertura.
+Il margine contiene una nota di quattro righe in 44 mm, e i folii e la testatina stanno sopra la gabbia del testo, non sopra le note. Il filetto è un elemento della testatina tracciato a 3 mm dal testo, allineato al bordo destro del riquadro ardesia dell'apertura; un riquadro a tutta altezza nel margine toglierebbe spazio alle note. Per l'HTML adattabile, `htmlViewer.overrides` rimuove testatine, folii, filetto e definizioni marginali e passa a un'apertura compatta.
 
 ## Varianti
 
@@ -62,5 +62,5 @@ Un'impaginazione con una colonna laterale riservata ai flottanti (`layout.sideCo
 
 ## Errori frequenti
 
-- Un elemento della testatina o del piede che entra nel margine (un riquadro, un folio, un'unghia) toglie spazio alle note: da postext 1.134.3 una nota scende oltre un elemento in alto e sale da uno in basso, e ricorre al fallback quando non le lasciano spazio. Un riquadro alto quanto tutto il margine non ne lascia; colora il margine con un filetto o con una fascia che finisca sopra la prima nota.
+- Un elemento della testatina o del piede che entra nel margine (un riquadro, un folio, un'unghia) toglie spazio alle note: una nota scende oltre un elemento in alto e sale da uno in basso, e ricorre al fallback quando non le lasciano spazio. Un riquadro alto quanto tutto il margine non ne lascia; colora il margine con un filetto o con una fascia che finisca sopra la prima nota.
 - Due usi su righe vicine impilano le note verso il basso; un gruppo di termini nuovi vicino al piede della pagina può spingere l'ultimo in una nota a piè di pagina. Distribuisci i primi usi nel testo.

@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "glossary-definitions-in-margin",
-  "sourceHash": "a4a9365709d476c203e1b04cd1438b861243bb8dea527ac5fa9a5a17d5137d1a",
+  "sourceHash": "874309ca618b41826bfc4c2f911f79b0675d6479f24a1dd8232d520b6085f034",
   "engine": {
-    "postext": "1.132.0",
-    "postextPdf": "1.132.0",
+    "postext": "1.139.10",
+    "postextPdf": "1.139.10",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-13T01:02:04.076Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-17T09:52:11.400Z",
   "variants": {
     "en": {
-      "hash8": "69e7fc2e",
-      "vdtHash": "b01ed7d1ff9c775b4e36dd8e41999b8b61656791",
+      "hash8": "03567fdd",
+      "vdtHash": "f377f7b3961ccbe727a19babc065e0dab5200ae1",
       "timings": {
-        "importMs": 19890,
-        "fontsMs": 37,
-        "buildMs": 80,
-        "totalMs": 23013,
+        "importMs": 249,
+        "fontsMs": 25,
+        "buildMs": 58,
+        "totalMs": 1078,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Literata"
         ],
         "pages": 2,
-        "ownLines": 178
+        "ownLines": 171
       },
       "pages": [
         {
@@ -49,7 +49,7 @@
           "h": 1300,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 124948,
+          "bytes": 113488,
           "alt": "Opening page 42: The rock cycle."
         },
         {
@@ -60,8 +60,8 @@
           "h": 1300,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 145380,
-          "alt": "Page 43: Changed by heat and pressure."
+          "bytes": 157010,
+          "alt": "Page 43: Breaking down and building up."
         }
       ],
       "spreads": [
@@ -82,14 +82,20 @@
         "w": 580,
         "h": 622
       },
+      "pdf": {
+        "file": "glossary-definitions-in-margin.pdf",
+        "bytes": 58247,
+        "pages": 2
+      },
       "sandbox": {
         "file": "glossary-definitions-in-margin.postext",
-        "bytes": 34933,
+        "bytes": 35649,
+        "folio": "c19c2f3b",
         "chapters": [
           {
             "pages": 2,
-            "hash": "6248e17ca0c58a28",
-            "lines": "5678d31b1d868c71"
+            "hash": "5cbe93bf776e1ad7",
+            "lines": "93204274f28d525e"
           }
         ]
       },
@@ -210,6 +216,12 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.glossary",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -251,6 +263,7 @@
           "glossary",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
@@ -258,8 +271,8 @@
           "paragraphStyles",
           "resourceTypes"
         ],
-        "configLeaves": 272,
-        "designElements": 12,
+        "configLeaves": 336,
+        "designElements": 17,
         "directives": [
           ":::terms",
           ":::callout",
@@ -317,13 +330,14 @@
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
-          "resource-types"
+          "resource-types",
+          "screen-overrides"
         ],
         "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 1,
+        "iterationCount": 2,
         "looseLines": {
           "count": 0,
           "share": 0,
@@ -333,11 +347,6 @@
           "count": 0
         },
         "findings": [
-          {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 22.3 % colour, pictures or display type (aim for 25 %+)"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -357,13 +366,13 @@
       }
     },
     "es": {
-      "hash8": "4cf29631",
-      "vdtHash": "30ac604cfae7942165af036d2fc0e782af5a203d",
+      "hash8": "3ad8e893",
+      "vdtHash": "5f15f13adfb02344ac2b7b8d8fe46905f9efd51e",
       "timings": {
-        "importMs": 19886,
-        "fontsMs": 43,
-        "buildMs": 100,
-        "totalMs": 23040,
+        "importMs": 249,
+        "fontsMs": 25,
+        "buildMs": 61,
+        "totalMs": 1080,
         "builds": 1
       },
       "specimen": {
@@ -384,7 +393,7 @@
           "Literata"
         ],
         "pages": 2,
-        "ownLines": 178
+        "ownLines": 171
       },
       "pages": [
         {
@@ -395,7 +404,7 @@
           "h": 1300,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 121362,
+          "bytes": 121466,
           "alt": "Página de apertura 42: El ciclo de las rocas."
         },
         {
@@ -406,7 +415,7 @@
           "h": 1300,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 159750,
+          "bytes": 167882,
           "alt": "Página 43: Destruir y construir."
         }
       ],
@@ -428,14 +437,20 @@
         "w": 580,
         "h": 622
       },
+      "pdf": {
+        "file": "glossary-definitions-in-margin.pdf",
+        "bytes": 57708,
+        "pages": 2
+      },
       "sandbox": {
         "file": "glossary-definitions-in-margin.postext",
-        "bytes": 36199,
+        "bytes": 36817,
+        "folio": "c19c2f3b",
         "chapters": [
           {
             "pages": 2,
-            "hash": "593dd43dcd1d2e5f",
-            "lines": "5f265bd0c225da8c"
+            "hash": "3d97db5c2d4b98a8",
+            "lines": "7ed5925331aecce7"
           }
         ]
       },
@@ -556,6 +571,12 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.glossary",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -597,6 +618,7 @@
           "glossary",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
@@ -604,8 +626,8 @@
           "paragraphStyles",
           "resourceTypes"
         ],
-        "configLeaves": 272,
-        "designElements": 12,
+        "configLeaves": 336,
+        "designElements": 17,
         "directives": [
           ":::terms",
           ":::callout",
@@ -663,7 +685,8 @@
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
-          "resource-types"
+          "resource-types",
+          "screen-overrides"
         ],
         "suggestedLevel": 3
       },
@@ -680,9 +703,9 @@
         },
         "findings": [
           {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 21.6 % colour, pictures or display type (aim for 25 %+)"
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
           },
           {
             "check": "sandbox",
