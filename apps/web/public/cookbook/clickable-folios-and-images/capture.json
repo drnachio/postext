@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "clickable-folios-and-images",
-  "sourceHash": "725a4edf064f2246de514659bb85cfac6392e9de7f641a09757922a48f5476c2",
+  "sourceHash": "5b29655006a93a9882a4d76d719532f1d0bf124a7a277445e8ead84db50dbd93",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.139.5",
+    "postextPdf": "1.139.5",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:44.366Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-17T03:17:18.496Z",
   "variants": {
     "en": {
-      "hash8": "4b94d3ed",
-      "vdtHash": "33b3a296dfaf7e55d49a043f6beb6cfc5305b24b",
+      "hash8": "13616563",
+      "vdtHash": "64479786a505d29d2c8cdc9e98b5b1b590b448e4",
       "timings": {
-        "importMs": 795,
-        "fontsMs": 29,
-        "buildMs": 56,
-        "totalMs": 2277,
+        "importMs": 561,
+        "fontsMs": 46,
+        "buildMs": 64,
+        "totalMs": 1383,
         "builds": 1
       },
       "specimen": {
@@ -30,15 +30,15 @@
         "mirror": true,
         "body": {
           "family": "Newsreader",
-          "sizePt": 10,
-          "leadingPt": 14.5
+          "sizePt": 9.8,
+          "leadingPt": 14.2
         },
         "families": [
           "Inter",
           "Newsreader"
         ],
         "pages": 5,
-        "ownLines": 95
+        "ownLines": 180
       },
       "pages": [
         {
@@ -49,8 +49,8 @@
           "h": 1419,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 15616,
-          "alt": "Opening page 1: Contents."
+          "bytes": 57740,
+          "alt": "Opening page 1: Harbour Survey Handbook."
         },
         {
           "n": 2,
@@ -60,8 +60,8 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 94192,
-          "alt": "Opening page 2: Coastal Beacons. Figure 1.1. Compass emblem linking to postext.dev (or #beacons below)."
+          "bytes": 91718,
+          "alt": "Opening page 2: Coastal Beacons. Figure 1.1. West Mole lantern and buoys. Select for Notices (postext.dev)."
         },
         {
           "n": 3,
@@ -71,8 +71,8 @@
           "h": 1419,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 65596,
-          "alt": "Page 3: Fog Signals and Radar Beacons."
+          "bytes": 92464,
+          "alt": "Page 3: Fog Signals and Radar Beacons. Table 1.1. Primary approach beacons and nominal ranges in clear visibility."
         },
         {
           "n": 4,
@@ -82,8 +82,8 @@
           "h": 1419,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 89918,
-          "alt": "Opening page 4: Tidal Stations. Figure 1.1. Compass emblem linking to postext.dev (or #beacons below)."
+          "bytes": 94784,
+          "alt": "Opening page 4: Tidal Stations. Figure 2.1. Custom-House Quay tide pavilion. Select plate to jump back to Coastal Beacons."
         },
         {
           "n": 5,
@@ -93,8 +93,8 @@
           "h": 1419,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 12174,
-          "alt": "Page 5."
+          "bytes": 94392,
+          "alt": "Page 5: Harmonic Predictions and Surge Residuals."
         }
       ],
       "spreads": [
@@ -125,18 +125,18 @@
       },
       "pdf": {
         "file": "clickable-folios-and-images.pdf",
-        "bytes": 44476,
+        "bytes": 386616,
         "pages": 5
       },
       "sandbox": {
         "file": "clickable-folios-and-images.postext",
-        "bytes": 22972,
-        "folio": "6f64af81",
+        "bytes": 353944,
+        "folio": "5b7d57cb",
         "chapters": [
           {
             "pages": 5,
-            "hash": "44bd30e94f83ede3",
-            "lines": "c8ee59e9359fafa1"
+            "hash": "99faf36125790eeb",
+            "lines": "c017e7c31a5414f9"
           }
         ]
       },
@@ -150,18 +150,59 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
+          "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
           "bodyText.fontSize",
+          "bodyText.hyphenation",
           "bodyText.indentAfterHeading",
+          "bodyText.italicColor",
           "bodyText.lineHeight",
+          "bodyText.optimalLineBreaking",
+          "bodyText.orphans",
+          "bodyText.referenceColor",
+          "bodyText.textAlign",
+          "bodyText.widows",
+          "calloutStyles",
+          "calloutStyles[].background",
+          "calloutStyles[].body",
+          "calloutStyles[].body.boldColor",
+          "calloutStyles[].body.color",
+          "calloutStyles[].body.firstLineIndent",
+          "calloutStyles[].body.fontFamily",
+          "calloutStyles[].body.fontSize",
+          "calloutStyles[].body.italicColor",
+          "calloutStyles[].body.lineHeight",
+          "calloutStyles[].borderRadius",
+          "calloutStyles[].id",
+          "calloutStyles[].marginBottom",
+          "calloutStyles[].marginTop",
+          "calloutStyles[].padding",
+          "calloutStyles[].padding.bottom",
+          "calloutStyles[].padding.left",
+          "calloutStyles[].padding.right",
+          "calloutStyles[].padding.top",
+          "calloutStyles[].stripe",
+          "calloutStyles[].stripe.color",
+          "calloutStyles[].stripe.enabled",
+          "calloutStyles[].stripe.side",
+          "calloutStyles[].stripe.width",
+          "calloutStyles[].titleStyle",
+          "calloutStyles[].titleStyle.color",
+          "calloutStyles[].titleStyle.fontFamily",
+          "calloutStyles[].titleStyle.fontSize",
+          "calloutStyles[].titleStyle.fontWeight",
+          "calloutStyles[].titleStyle.letterSpacing",
+          "calloutStyles[].titleStyle.textTransform",
           "captionStyle",
           "captionStyle.color",
           "captionStyle.fontFamily",
           "captionStyle.fontSize",
           "captionStyle.gap",
           "captionStyle.labelColor",
+          "captionStyle.lineHeight",
           "colorPalette",
           "colorPalette[].id",
           "colorPalette[].name",
@@ -188,12 +229,17 @@
           "header.elements[].fontWeight",
           "header.elements[].id",
           "header.elements[].kind",
+          "header.elements[].letterSpacing",
           "header.elements[].link",
           "header.elements[].pages",
           "header.elements[].placement",
           "header.elements[].resourceId",
           "header.elements[].thickness",
           "headingStyles",
+          "headingStyles[].advancedDesign",
+          "headingStyles[].advancedDesign.enabled",
+          "headingStyles[].advancedDesign.minHeight",
+          "headingStyles[].advancedDesign.slot",
           "headingStyles[].color",
           "headingStyles[].fontFamily",
           "headingStyles[].fontSize",
@@ -212,6 +258,7 @@
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
+          "headings.levels[].advancedDesign",
           "headings.levels[].breakBefore",
           "headings.levels[].color",
           "headings.levels[].fontSize",
@@ -235,6 +282,28 @@
           "page.margins.top",
           "page.sizePreset",
           "page.width",
+          "paragraphStyles",
+          "paragraphStyles[].color",
+          "paragraphStyles[].firstLineIndent",
+          "paragraphStyles[].fontFamily",
+          "paragraphStyles[].fontSize",
+          "paragraphStyles[].hyphenation",
+          "paragraphStyles[].id",
+          "paragraphStyles[].lineHeight",
+          "paragraphStyles[].marginTop",
+          "tableStyle",
+          "tableStyle.bodyColor",
+          "tableStyle.bodyFontFamily",
+          "tableStyle.bodyFontSize",
+          "tableStyle.borderColor",
+          "tableStyle.borderWidth",
+          "tableStyle.cellPadding",
+          "tableStyle.headerBackground",
+          "tableStyle.headerColor",
+          "tableStyle.headerFontFamily",
+          "tableStyle.headerFontSize",
+          "tableStyle.headerFontWeight",
+          "tableStyle.rules",
           "toc",
           "toc.leader",
           "toc.leader.char",
@@ -257,6 +326,7 @@
         ],
         "configSections": [
           "bodyText",
+          "calloutStyles",
           "captionStyle",
           "colorPalette",
           "footer",
@@ -266,12 +336,16 @@
           "layout",
           "locale",
           "page",
+          "paragraphStyles",
+          "tableStyle",
           "toc"
         ],
-        "configLeaves": 142,
-        "designElements": 4,
+        "configLeaves": 327,
+        "designElements": 15,
         "directives": [
           ":::toc",
+          ":::callout",
+          ":::paragraphs",
           "::resource"
         ],
         "inline": [
@@ -279,8 +353,8 @@
         ],
         "resources": {
           "svg": 1,
-          "bitmap": 0,
-          "table": 0
+          "bitmap": 2,
+          "table": 1
         },
         "fonts": [
           {
@@ -310,12 +384,15 @@
           }
         ],
         "features": [
+          "callout-styles",
           "cross-references",
           "heading-attributes",
           "heading-styles",
           "inline-embeds",
+          "opener-design",
           "page-background",
           "page-role-filters",
+          "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
           "resources",
@@ -323,7 +400,7 @@
           "toc",
           "unnumbered-headings"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
@@ -331,12 +408,17 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.99
+          "worst": 1.78
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -351,13 +433,13 @@
       }
     },
     "es": {
-      "hash8": "8aa4c683",
-      "vdtHash": "6d1509d22c64e416a8e3312f5c39cb42a8ae4d99",
+      "hash8": "fa4cf684",
+      "vdtHash": "109837913a5ddfd5112228f9a2e36d81ef9129d1",
       "timings": {
-        "importMs": 914,
-        "fontsMs": 27,
-        "buildMs": 88,
-        "totalMs": 2691,
+        "importMs": 573,
+        "fontsMs": 54,
+        "buildMs": 66,
+        "totalMs": 1402,
         "builds": 1
       },
       "specimen": {
@@ -370,15 +452,15 @@
         "mirror": true,
         "body": {
           "family": "Newsreader",
-          "sizePt": 10,
-          "leadingPt": 14.5
+          "sizePt": 9.8,
+          "leadingPt": 14.2
         },
         "families": [
           "Inter",
           "Newsreader"
         ],
         "pages": 5,
-        "ownLines": 95
+        "ownLines": 180
       },
       "pages": [
         {
@@ -389,8 +471,8 @@
           "h": 1419,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 16416,
-          "alt": "Página de apertura 1: Índice."
+          "bytes": 61946,
+          "alt": "Página de apertura 1: Manual del Servicio Portuario."
         },
         {
           "n": 2,
@@ -400,8 +482,8 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 79702,
-          "alt": "Página de apertura 2: Balizas costeras. Figura 1.1. Emblema que enlaza con postext.dev (o con #beacons más adelante)."
+          "bytes": 94650,
+          "alt": "Página de apertura 2: Balizas costeras. Figura 1.1. Fanal del dique oeste y boyas. Pulsa para abrir Avisos (postext.dev)."
         },
         {
           "n": 3,
@@ -411,8 +493,8 @@
           "h": 1419,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 84582,
-          "alt": "Página 3: Señales de niebla y balizas radar."
+          "bytes": 90086,
+          "alt": "Página 3: Señales de niebla y balizas radar. Tabla 1.1. Balizas de aproximación y alcances nominales en tiempo claro."
         },
         {
           "n": 4,
@@ -422,8 +504,8 @@
           "h": 1419,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 85928,
-          "alt": "Página de apertura 4: Estaciones mareográficas. Figura 1.1. Emblema que enlaza con postext.dev (o con #beacons más adelante)."
+          "bytes": 101038,
+          "alt": "Página de apertura 4: Estaciones mareográficas. Figura 2.1. Caseta mareográfica del Muelle de la Aduana. Pulsa para volver a Balizas costeras."
         },
         {
           "n": 5,
@@ -433,8 +515,8 @@
           "h": 1419,
           "file": "p05.webp",
           "strip": "p05.s.webp",
-          "bytes": 24354,
-          "alt": "Página 5."
+          "bytes": 99626,
+          "alt": "Página 5: Predicciones armónicas y residuos meteorológicos."
         }
       ],
       "spreads": [
@@ -465,18 +547,18 @@
       },
       "pdf": {
         "file": "clickable-folios-and-images.pdf",
-        "bytes": 47503,
+        "bytes": 389367,
         "pages": 5
       },
       "sandbox": {
         "file": "clickable-folios-and-images.postext",
-        "bytes": 23667,
-        "folio": "6f64af81",
+        "bytes": 353936,
+        "folio": "5b7d57cb",
         "chapters": [
           {
             "pages": 5,
-            "hash": "d3f551f7c45c203b",
-            "lines": "80172969f0e8f129"
+            "hash": "6dcc4493ffa3686f",
+            "lines": "256b6d5dbf0a1b75"
           }
         ]
       },
@@ -490,18 +572,59 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
+          "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
           "bodyText.fontSize",
+          "bodyText.hyphenation",
           "bodyText.indentAfterHeading",
+          "bodyText.italicColor",
           "bodyText.lineHeight",
+          "bodyText.optimalLineBreaking",
+          "bodyText.orphans",
+          "bodyText.referenceColor",
+          "bodyText.textAlign",
+          "bodyText.widows",
+          "calloutStyles",
+          "calloutStyles[].background",
+          "calloutStyles[].body",
+          "calloutStyles[].body.boldColor",
+          "calloutStyles[].body.color",
+          "calloutStyles[].body.firstLineIndent",
+          "calloutStyles[].body.fontFamily",
+          "calloutStyles[].body.fontSize",
+          "calloutStyles[].body.italicColor",
+          "calloutStyles[].body.lineHeight",
+          "calloutStyles[].borderRadius",
+          "calloutStyles[].id",
+          "calloutStyles[].marginBottom",
+          "calloutStyles[].marginTop",
+          "calloutStyles[].padding",
+          "calloutStyles[].padding.bottom",
+          "calloutStyles[].padding.left",
+          "calloutStyles[].padding.right",
+          "calloutStyles[].padding.top",
+          "calloutStyles[].stripe",
+          "calloutStyles[].stripe.color",
+          "calloutStyles[].stripe.enabled",
+          "calloutStyles[].stripe.side",
+          "calloutStyles[].stripe.width",
+          "calloutStyles[].titleStyle",
+          "calloutStyles[].titleStyle.color",
+          "calloutStyles[].titleStyle.fontFamily",
+          "calloutStyles[].titleStyle.fontSize",
+          "calloutStyles[].titleStyle.fontWeight",
+          "calloutStyles[].titleStyle.letterSpacing",
+          "calloutStyles[].titleStyle.textTransform",
           "captionStyle",
           "captionStyle.color",
           "captionStyle.fontFamily",
           "captionStyle.fontSize",
           "captionStyle.gap",
           "captionStyle.labelColor",
+          "captionStyle.lineHeight",
           "colorPalette",
           "colorPalette[].id",
           "colorPalette[].name",
@@ -528,12 +651,17 @@
           "header.elements[].fontWeight",
           "header.elements[].id",
           "header.elements[].kind",
+          "header.elements[].letterSpacing",
           "header.elements[].link",
           "header.elements[].pages",
           "header.elements[].placement",
           "header.elements[].resourceId",
           "header.elements[].thickness",
           "headingStyles",
+          "headingStyles[].advancedDesign",
+          "headingStyles[].advancedDesign.enabled",
+          "headingStyles[].advancedDesign.minHeight",
+          "headingStyles[].advancedDesign.slot",
           "headingStyles[].color",
           "headingStyles[].fontFamily",
           "headingStyles[].fontSize",
@@ -552,6 +680,7 @@
           "headings.fontFamily",
           "headings.fontWeight",
           "headings.levels",
+          "headings.levels[].advancedDesign",
           "headings.levels[].breakBefore",
           "headings.levels[].color",
           "headings.levels[].fontSize",
@@ -575,6 +704,28 @@
           "page.margins.top",
           "page.sizePreset",
           "page.width",
+          "paragraphStyles",
+          "paragraphStyles[].color",
+          "paragraphStyles[].firstLineIndent",
+          "paragraphStyles[].fontFamily",
+          "paragraphStyles[].fontSize",
+          "paragraphStyles[].hyphenation",
+          "paragraphStyles[].id",
+          "paragraphStyles[].lineHeight",
+          "paragraphStyles[].marginTop",
+          "tableStyle",
+          "tableStyle.bodyColor",
+          "tableStyle.bodyFontFamily",
+          "tableStyle.bodyFontSize",
+          "tableStyle.borderColor",
+          "tableStyle.borderWidth",
+          "tableStyle.cellPadding",
+          "tableStyle.headerBackground",
+          "tableStyle.headerColor",
+          "tableStyle.headerFontFamily",
+          "tableStyle.headerFontSize",
+          "tableStyle.headerFontWeight",
+          "tableStyle.rules",
           "toc",
           "toc.leader",
           "toc.leader.char",
@@ -597,6 +748,7 @@
         ],
         "configSections": [
           "bodyText",
+          "calloutStyles",
           "captionStyle",
           "colorPalette",
           "footer",
@@ -606,12 +758,16 @@
           "layout",
           "locale",
           "page",
+          "paragraphStyles",
+          "tableStyle",
           "toc"
         ],
-        "configLeaves": 142,
-        "designElements": 4,
+        "configLeaves": 327,
+        "designElements": 15,
         "directives": [
           ":::toc",
+          ":::callout",
+          ":::paragraphs",
           "::resource"
         ],
         "inline": [
@@ -619,8 +775,8 @@
         ],
         "resources": {
           "svg": 1,
-          "bitmap": 0,
-          "table": 0
+          "bitmap": 2,
+          "table": 1
         },
         "fonts": [
           {
@@ -650,12 +806,15 @@
           }
         ],
         "features": [
+          "callout-styles",
           "cross-references",
           "heading-attributes",
           "heading-styles",
           "inline-embeds",
+          "opener-design",
           "page-background",
           "page-role-filters",
+          "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
           "resources",
@@ -663,15 +822,15 @@
           "toc",
           "unnumbered-headings"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 2,
+        "iterationCount": 1,
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.73
+          "worst": 1.7
         },
         "raggedLines": {
           "count": 0

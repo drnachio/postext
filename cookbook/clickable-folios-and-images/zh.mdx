@@ -1,21 +1,43 @@
 ---
 title: "可点击页码、页眉与图片"
 summary: "在 HTML、EPUB 与 PDF 中为页码、页眉、设计元素及图片添加外部链接或 #toc 等内部锚点。"
-plain: "一本数字手册，点击任意页码即可返回目录，图片可打开网页或跳转到内部章节。"
+plain: "一本五页的港口数字手册，点击任意页码或页眉标题即可返回目录，插图可打开网页或跳转内部章节。"
 description: "在页码、页眉、设计元素、图片资源或 ::resource 上设置 link，为 PDF、HTML、EPUB 与 Canvas 提供外部链接和 #toc 内部导航。"
 question: "如何在 PDF 和 HTML 中让页码、页眉或图片可点击跳转？"
-aliases: ["可点击页码","返回目录链接","图片链接"]
-pageNotes: {"1":"未定义显式 {#toc} 锚点时，:::toc 会自动注册内置的 #toc 跳转目标。","2":"页脚页码胶囊链接到 #toc，徽标图片链接到 postext.dev。","3":"正文页眉中的徽标继承 Resource.link，章标题链接回 #toc。"}
+aliases: ["可点击页码", "返回目录链接", "图片链接"]
+pageNotes: { "1": "扉页风向玫瑰继承 Resource.link；未定义显式 {#toc} 时，:::toc 自动注册 #toc 锚点。", "2": "第 1 章首页：页脚页码胶囊链接到 #toc，图 1.1 从 Resource 继承 https://postext.dev。", "3": "正文页：页眉风向玫瑰继承 Resource.link，章标题链接回 #toc，表 1.1 汇总航标射程。", "4": "第 2 章首页：图 2.1 通过 link=\"#beacons\" 在本次嵌入中覆盖默认网址，跳回第 1 章。", "5": "尾页包含可点击页眉、校准提示框与返回目录的页码胶囊。" }
 ---
 
 ## 成品一览
 
-一本面向屏幕与 PDF 阅读的数字手册：每页页脚页码都设置了 `link: '#toc'` 直达目录，页眉徽标继承 `Resource.link`，第二处嵌入通过 `::resource{id="emblem" link="#beacons"}` 覆盖目标。
+一本五页的 A5 港口数字手册，以 Newsreader 与 Inter 排印在米色海图纸底色（`#f5f1e6`）上。第 1 页由海事扉页、可点击风向玫瑰和自动注册 `#toc` 的目录组成。在两个内文跨页（<PageRef page={2}>第 2–3 页</PageRef>与<PageRef page={4}>第 4–5 页</PageRef>）中，页脚页码胶囊和页眉章标题都直接跳回 `#toc`。风向玫瑰与防波堤灯塔图从各自的 `Resource` 继承 `https://postext.dev`，而<PageRef page={4}>第 4 页</PageRef>的验潮站插图则在单次嵌入中将目标覆盖为 `#beacons`。
 
 ## 做法
 
+### 1 · 在资源、页眉和页码上绑定链接
+
 <Excerpt region="answer" />
 
-1. **页码链接回目录。** 在页脚 `{pageNumber}` 上添加 `link: '#toc'`，Postext 会在首个 `:::toc` 上自动注册 `#toc`。
-2. **在图片资源上设置默认链接。** 为位图或 SVG `Resource` 设置 `link`，正文插图和未覆盖的 `DesignImageElement` 都会继承。
-3. **按需在单次嵌入中覆盖。** 在 `::resource{id="emblem" link="#beacons"}` 上指定 `link` 即可跳转到指定锚点。
+在 SVG 或位图 `Resource`（`emblem`、`beacon`、`station`）上定义一次 `link`，正文中的 `::resource` 与未单独指定 `link` 的 `DesignImageElement` 都会继承它。在页脚 `{pageNumber}` 与页眉 `{chapterTitle}` 上设置 `link: '#toc'`，即可指向首个 `:::toc` 自动注册的 `#toc` 锚点。
+
+### 2 · 在扉页开篇复用带链接的徽标
+
+<Excerpt region="opener" />
+
+`front` 标题样式清空了目录页的 `header` 与 `footer`，同时在 `advancedDesign` 槽位中放入 `emblem`。由于 `f-emblem` 未写自身 `link`，它与正文页眉一样继承 `https://postext.dev`。
+
+### 3 · 并行加载插图并导出带标签 PDF
+
+<Excerpt region="build" />
+
+在调用 `buildDocumentWithFonts` 前用 `Promise.all` 并行加载矢量徽标与两幅水彩插图。导出时开启 `accessible: true`，会为每个页码、页眉和图版写入 PDF/UA `/Link` 结构标签以及可交互的 `/URI` 和 `/Dest` 注释，HTML 与 EPUB 也会同步输出链接。
+
+## 变化
+
+### 在单个设计槽位覆盖图片链接
+
+直接在 `hdr-emblem` 或 `f-emblem` 上添加 `link: '#tides'`，即可只改变该槽位的目标，不影响 `emblem` 在别处的默认网址。
+
+### 按单次嵌入覆盖正文图版链接
+
+<PageRef page={4}>第 4 页</PageRef>的 `::resource{id="station" link="#beacons"}` 仅替换该处的默认链接；同一属性也适用于 `:::figure`。
