@@ -138,7 +138,7 @@ export function createVerseRules(deps: VerseRulesDeps) {
       boxed && (co.glyph.startsWith('circled') ? 'border-radius: 0.65em' : 'border-radius: 0.18em'),
       '-webkit-user-select: none', 'user-select: none',
     ]));
-    out.push(rule('.pt-conum + .pt-conum', ['margin-left: 0.25em']));
+    out.push(rule('.pt-conum.pt-conum-next', ['margin-left: 0.3em']));
     if (co.glyph !== 'parenthesised') out.push(rule('.pt-conum-p', ['display: none']));
     const listGlyph = co.list.glyph ?? co.glyph;
     const listBoxed = listGlyph !== 'plain' && listGlyph !== 'parenthesised' && listGlyph !== 'bracketed';

@@ -1006,7 +1006,9 @@ class DocWalker {
       }
       const info = line.codeLine;
       if (info?.continued && lines.length > 0) {
-        lines[lines.length - 1]!.runs.push(...runs);
+        const prev = lines[lines.length - 1]!;
+        prev.runs.push(...runs);
+        if (info.callouts) prev.conums = [...(prev.conums ?? []), ...info.callouts];
         continue;
       }
       lines.push({ runs, ...(info?.number !== undefined ? { num: info.number } : {}), ...(info?.highlight ? { highlight: true } : {}), ...(info?.callouts ? { conums: info.callouts } : {}) });
