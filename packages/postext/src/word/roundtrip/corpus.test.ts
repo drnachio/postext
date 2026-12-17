@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error -- a Node built-in: the package compiles without @types/node.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
+import { strFromU8, strToU8, unzipSync, zipSync } from '../../util/compress.js';
 import { openBundleZip } from '../../bundle/index.js';
 import { semanticDocx } from '../semantic/index.js';
 import { applyDocxEdits } from './index.js';

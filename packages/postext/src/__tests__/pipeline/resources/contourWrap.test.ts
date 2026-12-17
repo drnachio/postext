@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { zlibSync } from 'fflate';
+import { zlibSync } from '../../../util/compress.js';
 import { buildDocument } from '../../../pipeline/build.js';
 import { createMeasurementCache } from '../../../measure/index.js';
 import { exclusionInsets } from '../../../pipeline/callouts/calloutLayout.js';

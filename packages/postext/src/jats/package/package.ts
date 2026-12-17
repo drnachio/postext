@@ -3,7 +3,7 @@
 // side, named after the article) or a NISO MECA package (a manifest
 // naming each item by its role, the files in `content/`).
 
-import { strToU8, zipSync, type Zippable } from 'fflate';
+import { strToU8, zipSync, type Zippable } from '../../util/compress.js';
 import type { JatsResult } from '../types.js';
 import { attr, el, esc } from '../xml.js';
 import { mediaTypeOf } from '../body/assets.js';

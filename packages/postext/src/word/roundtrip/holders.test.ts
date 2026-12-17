@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { strToU8, zipSync } from 'fflate';
+import { strToU8, zipSync } from '../../util/compress.js';
 import { initMathEngine } from '../../math/index.js';
 import type { PostextConfig } from '../../index.js';
 import { applyDocxEdits } from './index.js';

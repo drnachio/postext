@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { zipSync, strToU8 } from 'fflate';
+import { zipSync, strToU8 } from '../../../util/compress.js';
 import { buildDocument } from '../../../pipeline/build.js';
 import { createMeasurementCache } from '../../../measure/index.js';
 import { resolveLayoutConfig, stripLayoutDefaults } from '../../../defaults/index.js';

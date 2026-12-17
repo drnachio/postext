@@ -4,7 +4,7 @@
 // paragraph moved, a note deleted, a link saved with a closing slash.
 
 import { describe, expect, it } from 'vitest';
-import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
+import { strFromU8, strToU8, unzipSync, zipSync } from '../../util/compress.js';
 import type { Resource } from '../../types/resources/resources.js';
 import { exportDocx, type Exported } from '../semantic/fixtures/harness.js';
 import { applyDocxEdits, exportMapLost, isExportedDocx } from './index.js';

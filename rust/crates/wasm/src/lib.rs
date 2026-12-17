@@ -9,6 +9,7 @@
 
 mod bidi;
 mod colorlut;
+mod compress;
 mod hyphen;
 mod kashida;
 mod linebreak;
@@ -16,6 +17,7 @@ mod wordseg;
 
 pub use bidi::*;
 pub use colorlut::*;
+pub use compress::*;
 pub use hyphen::*;
 pub use kashida::*;
 pub use linebreak::*;

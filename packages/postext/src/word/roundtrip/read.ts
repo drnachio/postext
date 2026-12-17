@@ -4,7 +4,7 @@
 // paragraph without any bookmark is a paragraph the user added, read as a
 // paragraph break plus its text at the end of the fragment before it.
 
-import { unzipSync } from 'fflate';
+import { unzipSync } from '../../util/compress.js';
 import { attr, child, children, parseXml, textOf, type XmlElement } from '../xml.js';
 import { readCustomProp, readExportMap, xmlPartText, PROP_EXPORT_ID } from '../anchors/exportMap.js';
 import { BOOKMARK_PREFIX, type ExportMap } from '../anchors/types.js';

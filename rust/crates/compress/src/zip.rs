@@ -1,0 +1,286 @@
+//! Standard PKZIP archive writer and reader (STORE + DEFLATE, UTF-8 names, CRC-32).
+
+use crate::CompressError;
+use crate::checksum::crc32;
+use crate::deflate::deflate_raw;
+use crate::inflate::inflate_raw;
+
+const SIG_LFH: u32 = 0x0403_4b50;
+const SIG_CDH: u32 = 0x0201_4b50;
+const SIG_EOCD: u32 = 0x0605_4b50;
+const GPBF_UTF8: u16 = 1 << 11;
+
+/// Input entry for [`zip`].
+pub struct ZipEntryInput<'a> {
+    pub name: &'a [u8],
+    pub data: &'a [u8],
+    /// `0` = STORE, `1..=9` = DEFLATE.
+    pub level: u8,
+    pub dos_time: u16,
+    pub dos_date: u16,
+}
+
+/// Output entry from [`unzip`].
+pub struct ZipEntryOutput {
+    pub name: Vec<u8>,
+    pub data: Vec<u8>,
+}
+
+#[inline]
+fn read_u16(b: &[u8], at: usize) -> u16 {
+    u16::from_le_bytes([b[at], b[at + 1]])
+}
+
+#[inline]
+fn read_u32(b: &[u8], at: usize) -> u32 {
+    u32::from_le_bytes([b[at], b[at + 1], b[at + 2], b[at + 3]])
+}
+
+#[inline]
+fn read_u64(b: &[u8], at: usize) -> u64 {
+    u64::from_le_bytes([b[at], b[at + 1], b[at + 2], b[at + 3], b[at + 4], b[at + 5], b[at + 6], b[at + 7]])
+}
+
+/// Writes a standard PKZIP archive containing `entries` in order.
+pub fn zip(entries: &[ZipEntryInput<'_>]) -> Vec<u8> {
+    let mut out = Vec::new();
+    let mut cd = Vec::new();
+
+    for entry in entries {
+        let lfh_offset = out.len() as u32;
+        let crc = crc32(entry.data);
+        let uncomp_len = entry.data.len() as u32;
+
+        let (method, compressed_owned): (u16, Option<Vec<u8>>) =
+            if entry.level == 0 { (0, None) } else { (8, Some(deflate_raw(entry.data, entry.level))) };
+        let payload: &[u8] = compressed_owned.as_deref().unwrap_or(entry.data);
+        let comp_len = payload.len() as u32;
+        let name_len = entry.name.len() as u16;
+
+        // Local File Header (30 bytes + name + payload)
+        out.extend_from_slice(&SIG_LFH.to_le_bytes());
+        out.extend_from_slice(&20u16.to_le_bytes()); // version needed: 2.0
+        out.extend_from_slice(&GPBF_UTF8.to_le_bytes());
+        out.extend_from_slice(&method.to_le_bytes());
+        out.extend_from_slice(&entry.dos_time.to_le_bytes());
+        out.extend_from_slice(&entry.dos_date.to_le_bytes());
+        out.extend_from_slice(&crc.to_le_bytes());
+        out.extend_from_slice(&comp_len.to_le_bytes());
+        out.extend_from_slice(&uncomp_len.to_le_bytes());
+        out.extend_from_slice(&name_len.to_le_bytes());
+        out.extend_from_slice(&0u16.to_le_bytes()); // extra len
+        out.extend_from_slice(entry.name);
+        out.extend_from_slice(payload);
+
+        // Central Directory Header (46 bytes + name)
+        cd.extend_from_slice(&SIG_CDH.to_le_bytes());
+        cd.extend_from_slice(&20u16.to_le_bytes()); // version made by
+        cd.extend_from_slice(&20u16.to_le_bytes()); // version needed
+        cd.extend_from_slice(&GPBF_UTF8.to_le_bytes());
+        cd.extend_from_slice(&method.to_le_bytes());
+        cd.extend_from_slice(&entry.dos_time.to_le_bytes());
+        cd.extend_from_slice(&entry.dos_date.to_le_bytes());
+        cd.extend_from_slice(&crc.to_le_bytes());
+        cd.extend_from_slice(&comp_len.to_le_bytes());
+        cd.extend_from_slice(&uncomp_len.to_le_bytes());
+        cd.extend_from_slice(&name_len.to_le_bytes());
+        cd.extend_from_slice(&0u16.to_le_bytes()); // extra len
+        cd.extend_from_slice(&0u16.to_le_bytes()); // comment len
+        cd.extend_from_slice(&0u16.to_le_bytes()); // disk number
+        cd.extend_from_slice(&0u16.to_le_bytes()); // internal attrs
+        cd.extend_from_slice(&0u32.to_le_bytes()); // external attrs
+        cd.extend_from_slice(&lfh_offset.to_le_bytes());
+        cd.extend_from_slice(entry.name);
+    }
+
+    let cd_offset = out.len() as u32;
+    let cd_size = cd.len() as u32;
+    let count = entries.len() as u16;
+    out.extend_from_slice(&cd);
+
+    // End of Central Directory (22 bytes)
+    out.extend_from_slice(&SIG_EOCD.to_le_bytes());
+    out.extend_from_slice(&0u16.to_le_bytes()); // disk number
+    out.extend_from_slice(&0u16.to_le_bytes()); // cd start disk
+    out.extend_from_slice(&count.to_le_bytes());
+    out.extend_from_slice(&count.to_le_bytes());
+    out.extend_from_slice(&cd_size.to_le_bytes());
+    out.extend_from_slice(&cd_offset.to_le_bytes());
+    out.extend_from_slice(&0u16.to_le_bytes()); // comment len
+
+    out
+}
+
+/// Parses a ZIP64 extended information extra field (`0x0001`) if any 32-bit
+/// size or offset sentinel (`0xffff_ffff`) is present.
+fn resolve_zip64_extra(
+    extra: &[u8],
+    uncomp_size: &mut usize,
+    comp_size: &mut usize,
+    local_offset: &mut usize,
+) -> Result<(), CompressError> {
+    let need_uncomp = *uncomp_size == 0xffff_ffff;
+    let need_comp = *comp_size == 0xffff_ffff;
+    let need_offset = *local_offset == 0xffff_ffff;
+    if !need_uncomp && !need_comp && !need_offset {
+        return Ok(());
+    }
+    let mut pos = 0;
+    while pos + 4 <= extra.len() {
+        let tag = read_u16(extra, pos);
+        let size = usize::from(read_u16(extra, pos + 2));
+        pos += 4;
+        if pos + size > extra.len() {
+            return Err(CompressError::InvalidZip);
+        }
+        if tag == 0x0001 {
+            let mut cur = pos;
+            let end = pos + size;
+            if need_uncomp {
+                if cur + 8 > end {
+                    return Err(CompressError::InvalidZip);
+                }
+                *uncomp_size = read_u64(extra, cur) as usize;
+                cur += 8;
+            }
+            if need_comp {
+                if cur + 8 > end {
+                    return Err(CompressError::InvalidZip);
+                }
+                *comp_size = read_u64(extra, cur) as usize;
+                cur += 8;
+            }
+            if need_offset {
+                if cur + 8 > end {
+                    return Err(CompressError::InvalidZip);
+                }
+                *local_offset = read_u64(extra, cur) as usize;
+            }
+            return Ok(());
+        }
+        pos += size;
+    }
+    Err(CompressError::InvalidZip)
+}
+
+/// Reads all entries from a PKZIP archive, supporting STORE (0) and DEFLATE (8).
+///
+/// Validates CRC-32 on every entry. When `max_output_bytes > 0`, rejects archives
+/// whose total uncompressed payload exceeds `max_output_bytes`.
+pub fn unzip(input: &[u8], max_output_bytes: usize) -> Result<Vec<ZipEntryOutput>, CompressError> {
+    if input.len() < 22 {
+        return Err(CompressError::InvalidZip);
+    }
+
+    // Search backwards for End of Central Directory (max 65535-byte comment).
+    let min_eocd = input.len().saturating_sub(22 + 65_535);
+    let mut eocd_pos = None;
+    let mut scan = input.len() - 22;
+    loop {
+        if read_u32(input, scan) == SIG_EOCD {
+            let comment_len = usize::from(read_u16(input, scan + 20));
+            if scan + 22 + comment_len == input.len() {
+                eocd_pos = Some(scan);
+                break;
+            }
+        }
+        if scan == min_eocd {
+            break;
+        }
+        scan -= 1;
+    }
+
+    let eocd = eocd_pos.ok_or(CompressError::InvalidZip)?;
+    let total_entries = usize::from(read_u16(input, eocd + 10));
+    let cd_size = read_u32(input, eocd + 12) as usize;
+    let cd_offset = read_u32(input, eocd + 16) as usize;
+
+    let cd_end = cd_offset.checked_add(cd_size).ok_or(CompressError::InvalidZip)?;
+    if cd_end > eocd {
+        return Err(CompressError::InvalidZip);
+    }
+
+    let mut entries = Vec::with_capacity(total_entries);
+    let mut total_out = 0usize;
+    let mut cd_pos = cd_offset;
+
+    for _ in 0..total_entries {
+        if cd_pos + 46 > cd_end || read_u32(input, cd_pos) != SIG_CDH {
+            return Err(CompressError::InvalidZip);
+        }
+        let method = read_u16(input, cd_pos + 10);
+        let expected_crc = read_u32(input, cd_pos + 16);
+        let mut comp_size = read_u32(input, cd_pos + 20) as usize;
+        let mut uncomp_size = read_u32(input, cd_pos + 24) as usize;
+        let name_len = usize::from(read_u16(input, cd_pos + 28));
+        let extra_len = usize::from(read_u16(input, cd_pos + 30));
+        let comment_len = usize::from(read_u16(input, cd_pos + 32));
+        let mut local_offset = read_u32(input, cd_pos + 42) as usize;
+
+        let name_start = cd_pos + 46;
+        let extra_start = name_start + name_len;
+        let next_cd = extra_start
+            .checked_add(extra_len)
+            .and_then(|v| v.checked_add(comment_len))
+            .ok_or(CompressError::InvalidZip)?;
+        if next_cd > cd_end {
+            return Err(CompressError::InvalidZip);
+        }
+
+        let name = input[name_start..extra_start].to_vec();
+        let extra = &input[extra_start..extra_start + extra_len];
+        resolve_zip64_extra(extra, &mut uncomp_size, &mut comp_size, &mut local_offset)?;
+
+        if local_offset.checked_add(30).is_none_or(|v| v > input.len()) || read_u32(input, local_offset) != SIG_LFH {
+            return Err(CompressError::InvalidZip);
+        }
+        let local_name_len = usize::from(read_u16(input, local_offset + 26));
+        let local_extra_len = usize::from(read_u16(input, local_offset + 28));
+        let data_start = local_offset
+            .checked_add(30)
+            .and_then(|v| v.checked_add(local_name_len))
+            .and_then(|v| v.checked_add(local_extra_len))
+            .ok_or(CompressError::InvalidZip)?;
+        let data_end = data_start.checked_add(comp_size).ok_or(CompressError::InvalidZip)?;
+        if data_end > input.len() {
+            return Err(CompressError::InvalidZip);
+        }
+
+        let remaining_cap = if max_output_bytes > 0 {
+            if total_out.saturating_add(uncomp_size) > max_output_bytes {
+                return Err(CompressError::OutputLimitExceeded);
+            }
+            max_output_bytes - total_out
+        } else {
+            0
+        };
+
+        let comp_slice = &input[data_start..data_end];
+        let data = match method {
+            0 => {
+                if comp_size != uncomp_size {
+                    return Err(CompressError::InvalidZip);
+                }
+                comp_slice.to_vec()
+            }
+            8 => {
+                let inflated = inflate_raw(comp_slice, remaining_cap)?;
+                if inflated.len() != uncomp_size {
+                    return Err(CompressError::CorruptStream);
+                }
+                inflated
+            }
+            _ => return Err(CompressError::UnsupportedMethod),
+        };
+
+        if crc32(&data) != expected_crc {
+            return Err(CompressError::ChecksumMismatch);
+        }
+
+        total_out = total_out.saturating_add(data.len());
+        entries.push(ZipEntryOutput { name, data });
+        cd_pos = next_cd;
+    }
+
+    Ok(entries)
+}

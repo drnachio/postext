@@ -4,7 +4,7 @@
 // needs a decompressor handed in, since this package stays free of the
 // Brotli/WASM dependency postext-pdf carries.
 
-import { unzlibSync } from 'fflate';
+import { unzlibSync } from '../../util/compress.js';
 
 export const SFNT_TRUETYPE = 0x00010000;
 export const SFNT_TRUE = 0x74727565; // 'true' (old Apple TrueType)

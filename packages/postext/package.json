@@ -202,8 +202,5 @@
     "wawoff2": "^2.0.1",
     "wicked-good-xpath": "1.3.0"
   },
-  "dependencies": {
-    "@chenglou/pretext": "^1.0.0",
-    "fflate": "^0.8.4"
-  }
+  "dependencies": {}
 }

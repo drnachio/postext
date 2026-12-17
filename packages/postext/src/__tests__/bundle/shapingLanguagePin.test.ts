@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
+import { strFromU8, strToU8, unzipSync, zipSync } from '../../util/compress.js';
 import { createBundle, openBundle, pinLegacySlashBreaks } from '../../bundle/index.js';
 import { CONFIG_VERSION, migrateBundleConfig, migrateConfig, pinLegacyShapingLanguage, pinLegacyHtmlViewerBreaking } from '../../bundle/configVersion.js';
 import { stripConfigDefaults } from '../../defaults/index.js';

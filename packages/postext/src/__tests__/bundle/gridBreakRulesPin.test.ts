@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { unzipSync } from 'fflate';
+import { unzipSync } from '../../util/compress.js';
 import { createBundle, openBundle, pinLegacySlashBreaks } from '../../bundle/index.js';
 import { CONFIG_VERSION, migrateBundleConfig, migrateConfig, pinLegacyGridBreakRules, pinLegacyHtmlViewerBreaking, pinLegacyMarkdown, pinLegacyDiagramFences, pinLegacyDiagramInputs, pinLegacyArticlePageNumbers, pinLegacyMathML } from '../../bundle/configVersion.js';
 import { stripConfigDefaults } from '../../defaults/index.js';
@@ -130,7 +130,7 @@ describe('a bundle keeps the break rules of its grid (#717)', () => {
     const manifest = JSON.parse(new TextDecoder().decode(files['preset.json']));
     expect(manifest.config.bodyText).toBeUndefined();
     manifest.configVersion = 11;
-    const { zipSync } = await import('fflate');
+    const { zipSync } = await import('../../util/compress.js');
     const old = zipSync({ ...files, 'preset.json': new TextEncoder().encode(JSON.stringify(manifest)) });
     const opened = await openBundle(old);
     expect(rules(opened.config)).toEqual(ON);

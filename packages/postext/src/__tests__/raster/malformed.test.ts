@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { zlibSync } from 'fflate';
+import { zlibSync } from '../../util/compress.js';
 import { embeddedIccProfile } from '../../color/imageProfile.js';
 import { RasterDecodeError, decodePsd, decodeTiff } from '../../raster/index.js';
 

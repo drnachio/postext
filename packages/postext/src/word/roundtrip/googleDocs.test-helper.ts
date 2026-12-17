@@ -21,7 +21,7 @@
 // - the separator notes go and the footnotes are numbered again from 0, in
 //   their order (the guide's two notes, 1 and 2, came back as 0 and 1).
 
-import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
+import { strFromU8, strToU8, unzipSync, zipSync } from '../../util/compress.js';
 import { decodeEntities, escapeXml, parseXml } from '../xml.js';
 import { LOOK_CAPS, LOOK_HIDDEN, styleLooks, type StyleLooks } from './looks.js';
 

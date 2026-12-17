@@ -2,7 +2,7 @@
 // design is the Formatted export, content only is the Semantic one, and
 // the reports and the file's properties say so; the writer is kept apart.
 
-import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
+import { strFromU8, strToU8, unzipSync, zipSync } from '../../util/compress.js';
 import { describe, expect, it } from 'vitest';
 import { exportVariantName } from '../anchors/exportMap.js';
 import { exportDocx } from '../semantic/fixtures/harness.js';

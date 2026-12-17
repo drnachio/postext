@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { pinLegacyScriptContext, pinLegacyShapingLanguage, pinLegacySlashBreaks } from '../../bundle/configVersion.js';
-import { zipSync } from 'fflate';
+import { zipSync } from '../../util/compress.js';
 import {
   bitmapSize,
   buildBundle,

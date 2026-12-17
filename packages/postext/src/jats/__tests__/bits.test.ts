@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import * as fs from 'node:fs';
 import { bitsChecks, bitsDoctype, jatsPackage } from '../index.js';
 import { all, child, parseXml, text, type XmlElement } from '../checks/dom.js';
-import { unzipSync } from 'fflate';
+import { unzipSync } from '../../util/compress.js';
 import { BOOK_CONFIG } from '../__fixtures__/book.js';
 import { writeBook } from './writeBook.js';
 

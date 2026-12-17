@@ -5,7 +5,7 @@
  * fallback when WebAssembly is not yet ready or unavailable.
  */
 
-import { inflateSync } from 'fflate';
+import { inflateSync } from '../util/compress.js';
 import { readyWasmInstance } from '../knuthPlass/wasm/engine.js';
 
 /** Pattern definition for a hyphenation dictionary. */

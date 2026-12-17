@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 // @ts-expect-error -- a Node built-in: the package compiles without @types/node.
 import { existsSync as exists, readdirSync as readDir, readFileSync as readFile } from 'node:fs';
-import { strFromU8, unzipSync } from 'fflate';
+import { strFromU8, unzipSync } from '../../util/compress.js';
 import { parseMarkdown } from '../../parse/index.js';
 import type { ContentBlock } from '../../parse/index.js';
 import { linkDestinationRanges } from '../../parse/inlineFormatting/links.js';

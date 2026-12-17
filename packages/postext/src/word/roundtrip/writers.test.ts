@@ -2,7 +2,7 @@
 // comes back unchanged, and a word edited in Word lands in the source.
 
 import { describe, expect, it } from 'vitest';
-import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
+import { strFromU8, strToU8, unzipSync, zipSync } from '../../util/compress.js';
 import { semanticDocx } from '../semantic/index.js';
 import { formattedDocx } from '../formatted/index.js';
 import { build, config, LOREM, mm } from '../formatted/formatted.test-helper.js';

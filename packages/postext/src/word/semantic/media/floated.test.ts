@@ -1,7 +1,7 @@
 // Resources only a `:ref` cites (#1444): written once as a figure after the
 // block holding the first reference, and read back as no edit at all.
 
-import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
+import { strFromU8, strToU8, unzipSync, zipSync } from '../../../util/compress.js';
 import { describe, expect, it } from 'vitest';
 import type { Resource } from '../../../types.js';
 import { applyDocxEdits } from '../../roundtrip/index.js';

@@ -4,7 +4,7 @@
  * layout worker and Node alike, with no canvas. Only what the trace needs
  * is decoded: the opacity of every pixel.
  */
-import { unzlibSync } from 'fflate';
+import { unzlibSync } from '../util/compress.js';
 
 /** One byte of opacity per pixel, row by row (0 transparent, 255 opaque). */
 export interface AlphaRaster {

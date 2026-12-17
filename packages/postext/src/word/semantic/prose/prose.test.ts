@@ -5,7 +5,7 @@
 // unchanged.
 
 import { describe, expect, it } from 'vitest';
-import { strToU8, unzipSync, zipSync } from 'fflate';
+import { strToU8, unzipSync, zipSync } from '../../../util/compress.js';
 import type { PostextConfig } from '../../../types.js';
 import { applyDocxEdits } from '../../roundtrip/index.js';
 import { exportDocx, exportProblems, type Exported } from '../fixtures/harness.js';

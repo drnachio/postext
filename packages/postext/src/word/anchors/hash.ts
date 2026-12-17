@@ -3,7 +3,7 @@
 // `crypto` dependency. Computed on four 16-bit limbs so plain numbers
 // never lose precision.
 
-import { strToU8 } from 'fflate';
+import { strToU8 } from '../../util/compress.js';
 
 /** FNV-1a 64 of raw bytes as 16 lowercase hex digits. */
 export function hashBytes(bytes: Uint8Array, seed?: string): string {

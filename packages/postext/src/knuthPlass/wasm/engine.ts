@@ -9,7 +9,7 @@
  * WebAssembly is missing or refused, the TypeScript breaker answers.
  */
 
-import { inflateSync } from 'fflate';
+import { inflateRaw } from '../../util/inflateRaw.js';
 import { wasmBreaker, type Breaker } from './abi.js';
 import { LINEBREAK_WASM_BASE64 } from './bytes.generated.js';
 
@@ -27,7 +27,7 @@ function moduleBytes(): Uint8Array<ArrayBuffer> {
   const text = atob(LINEBREAK_WASM_BASE64);
   const compressed = new Uint8Array(text.length);
   for (let i = 0; i < text.length; i++) compressed[i] = text.charCodeAt(i);
-  cachedBytes = inflateSync(compressed) as Uint8Array<ArrayBuffer>;
+  cachedBytes = inflateRaw(compressed);
   return cachedBytes;
 }
 

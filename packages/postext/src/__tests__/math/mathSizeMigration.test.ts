@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest';
-import { zipSync, strToU8 } from 'fflate';
+import { zipSync, strToU8 } from '../../util/compress.js';
 import {
   openBundle,
   buildBundle,

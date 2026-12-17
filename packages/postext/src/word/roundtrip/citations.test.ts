@@ -2,7 +2,7 @@
 // citation (prefix, locator, suffix) come back into the citation's source;
 // the parts the processor writes from the bibliography are reported.
 
-import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
+import { strFromU8, strToU8, unzipSync, zipSync } from '../../util/compress.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { registerCitationEngine } from '../../citations/registry.js';
 import type { CitationEngine } from '../../citations/types.js';

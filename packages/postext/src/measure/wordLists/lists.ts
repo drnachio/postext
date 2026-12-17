@@ -3,7 +3,7 @@
 // is a module of its own (`data/<script>.ts`, ICU's lists, packed), which a
 // bundler splits off, so a book in Latin letters never fetches one.
 
-import { inflateSync } from 'fflate';
+import { inflateSync } from '../../util/compress.js';
 import { WORD_LIST_SCRIPTS, wordListScriptsIn, type WordListScript } from './scripts.js';
 import { compileWasmWordList, getWordSegExports, type WordSegWasmExports } from './wasm.js';
 

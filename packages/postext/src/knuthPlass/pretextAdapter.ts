@@ -1,12 +1,12 @@
 /**
- * Adapter between @chenglou/pretext `PreparedTextWithSegments` and the
+ * Adapter between plain-text `PreparedTextWithSegments` and the
  * Knuth-Plass item stream, plus reconstruction of VDT lines from the
  * optimal breakpoint sequence.
  */
 
 import { justifiedSpaceRatios } from '../measure/spaceRatios.js';
 import { graphemeCount } from '../measure/graphemes.js';
-import type { PreparedTextWithSegments } from '@chenglou/pretext';
+import type { PreparedTextWithSegments } from '../measure/plain/types.js';
 import type { VDTLine, VDTLineSegment } from '../vdt.js';
 import { createBoundingBox } from '../vdt.js';
 import type { TextAlign } from '../types.js';

@@ -32,6 +32,10 @@ name = "postext-colorlut"
 version = "0.1.0"
 
 [[package]]
+name = "postext-compress"
+version = "0.1.0"
+
+[[package]]
 name = "postext-hyphen"
 version = "0.1.0"
 
@@ -49,6 +53,7 @@ version = "0.1.0"
 dependencies = [
  "postext-bidi",
  "postext-colorlut",
+ "postext-compress",
  "postext-hyphen",
  "postext-kashida",
  "postext-linebreak",

@@ -4,7 +4,7 @@
 // unchanged file re-imports into the very same Markdown.
 
 import { describe, expect, it } from 'vitest';
-import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
+import { strFromU8, strToU8, unzipSync, zipSync } from '../../util/compress.js';
 import { applyDocxEdits } from '../roundtrip/index.js';
 import { exportDocx, exportProblems, looseMarkup, sectionsOf } from './fixtures/harness.js';
 import { pageNumberFormat, pageNumberStart } from './directives.js';

@@ -3,7 +3,7 @@
 // answers out of the pupil's text, and an unedited export reading back
 // into the exact Markdown.
 
-import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
+import { strFromU8, strToU8, unzipSync, zipSync } from '../../../util/compress.js';
 import { describe, expect, it } from 'vitest';
 import { applyDocxEdits } from '../../roundtrip/index.js';
 import { exportDocx, exportProblems, looseMarkup } from '../fixtures/harness.js';

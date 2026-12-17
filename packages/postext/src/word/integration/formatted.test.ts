@@ -8,7 +8,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { formattedDocx } from '../formatted/index.js';
 import { build, config, LOREM } from '../formatted/formatted.test-helper.js';
 import { readExportMap } from '../anchors/exportMap.js';
-import { unzipSync } from 'fflate';
+import { unzipSync } from '../../util/compress.js';
 import type { PostextConfig, Resource } from '../../index.js';
 import type { WordChapterInput } from '../semantic/types.js';
 import { apply, DATE, editDocx, expectUnchanged, RESOURCES, resourceBytes } from './integration.test-helper.js';

@@ -3,7 +3,7 @@
 // run properties, and the edits a proofreader makes there.
 
 import { describe, expect, it } from 'vitest';
-import { strFromU8, unzipSync } from 'fflate';
+import { strFromU8, unzipSync } from '../../util/compress.js';
 import type { Resource } from '../../types/resources/resources.js';
 import { readExportTrace } from '../anchors/trace.js';
 import { exportDocx } from '../semantic/fixtures/harness.js';

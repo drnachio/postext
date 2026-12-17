@@ -3,7 +3,7 @@
 // limits, box room, table grids and the version stamp.
 
 import { describe, it, expect } from 'vitest';
-import { strFromU8 } from 'fflate';
+import { strFromU8 } from '../../util/compress.js';
 import type { DisplayItem, DisplayLine, DisplayRun } from '../../paint/displayList/types.js';
 import { CONFIG_VERSION } from '../../bundle/configVersion/rules.js';
 import { readExportMap } from '../anchors/exportMap.js';

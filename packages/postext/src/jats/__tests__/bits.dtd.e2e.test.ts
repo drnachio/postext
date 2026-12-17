@@ -4,7 +4,7 @@
 // xmllint or without the network.
 
 import { describe, expect, it } from 'vitest';
-import { unzipSync } from 'fflate';
+import { unzipSync } from '../../util/compress.js';
 // @ts-expect-error -- a Node built-in: the package compiles without @types/node.
 import * as fs from 'node:fs';
 // @ts-expect-error -- a Node built-in: the package compiles without @types/node.

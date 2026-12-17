@@ -10,7 +10,7 @@
 // (`WORD_CORPUS_VARIANT=semantic|formatted` runs one writer only).
 
 import { beforeAll, describe, expect, it } from 'vitest';
-import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
+import { strFromU8, strToU8, unzipSync, zipSync } from '../../util/compress.js';
 import { semanticDocx } from '../semantic/index.js';
 import { formattedDocx } from '../formatted/index.js';
 import { build, config as formattedConfig } from '../formatted/formatted.test-helper.js';

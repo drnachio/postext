@@ -2,7 +2,7 @@
 // stays when an editor drops the export map.
 
 import { describe, expect, it } from 'vitest';
-import { strFromU8, strToU8, unzipSync } from 'fflate';
+import { strFromU8, strToU8, unzipSync } from '../../util/compress.js';
 import { semanticDocx, semanticExportMap } from '../semantic/index.js';
 import { hashText } from './hash.js';
 import { exportTrace, readExportTrace, traceId, traceProps, type ExportTrace } from './trace.js';

@@ -4,7 +4,7 @@
 // and mirrored pictures (comic art) through `a:xfrm rot` / `flipH`. Inline maths and music are small SVG
 // pictures anchored where their run stands.
 
-import { strFromU8, strToU8 } from 'fflate';
+import { strFromU8, strToU8 } from '../../util/compress.js';
 import type { DisplayItem, DisplayRect } from '../../paint/displayList/types.js';
 import { base64Decode } from '../anchors/base64.js';
 import { wordFontFor } from '../fonts/plan.js';

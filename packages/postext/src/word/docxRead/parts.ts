@@ -1,6 +1,6 @@
 // The package parts of a `.docx`: files, relationships, styles, numbering
 // and tab stops.
-import { strFromU8 } from 'fflate';
+import { strFromU8 } from '../../util/compress.js';
 import type { WordStyle, WordNumbering, WordTabStop } from '../model.js';
 import { type XmlElement, parseXml, children, attr, child, onOff } from '../xml.js';
 

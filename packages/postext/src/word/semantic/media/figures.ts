@@ -3,7 +3,7 @@
 // (label, SEQ number, then the caption text mapped to the figure's own
 // words in the Markdown or to the resource's field).
 
-import { strFromU8, strToU8 } from 'fflate';
+import { strFromU8, strToU8 } from '../../../util/compress.js';
 import type { ContentBlock, InlineSpan } from '../../../parse/types.js';
 import type { Resource } from '../../../types.js';
 import type { ResolvedConfig } from '../../../vdt.js';

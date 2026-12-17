@@ -2,7 +2,7 @@
 // ways such an archive gets made by hand (a top-level folder, macOS
 // resource forks); writing produces the flat layout.
 
-import { unzipSync, zipSync } from 'fflate';
+import { unzipSync, zipSync } from '../util/compress.js';
 import type { BundleFileReader } from './types.js';
 
 /** The file extension of a bundle. */

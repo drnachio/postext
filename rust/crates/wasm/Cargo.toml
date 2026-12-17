@@ -17,3 +17,4 @@ postext-wordseg = { path = "../wordseg" }
 postext-bidi = { path = "../bidi" }
 postext-colorlut = { path = "../colorlut" }
 postext-kashida = { path = "../kashida" }
+postext-compress = { path = "../compress" }

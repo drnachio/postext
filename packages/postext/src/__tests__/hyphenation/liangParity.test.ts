@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { deflateSync, inflateSync } from 'fflate';
+import { deflateSync, inflateSync } from '../../util/compress.js';
 import { LiangHyphenator, useWasmHyphenator } from '../../hyphenation/liang.js';
 import { PATTERNS } from '../../hyphenation/patterns/index.js';
 import {
