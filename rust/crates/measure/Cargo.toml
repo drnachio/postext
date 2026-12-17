@@ -1,0 +1,15 @@
+[package]
+name = "postext-measure"
+description = "Unified text measurement, Arabic marks, glyph fallback, and rich/RTL paragraph breaking for postext."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+postext-bidi = { path = "../bidi" }
+postext-hyphen = { path = "../hyphen" }
+postext-kashida = { path = "../kashida" }
+postext-linebreak = { path = "../linebreak" }
+postext-shaping = { path = "../shaping" }
+postext-wordseg = { path = "../wordseg" }

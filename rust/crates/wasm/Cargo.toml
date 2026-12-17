@@ -19,3 +19,5 @@ postext-colorlut = { path = "../colorlut" }
 postext-kashida = { path = "../kashida" }
 postext-compress = { path = "../compress" }
 postext-shaping = { path = "../shaping" }
+postext-measure = { path = "../measure" }
+wuff = { version = "0.2.10", default-features = false, features = ["brotli"] }

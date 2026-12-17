@@ -23,7 +23,6 @@
 // A face neither source knows of is not checked.
 
 import type { VDTBlock, VDTDocument, VDTLine } from '../vdt.js';
-import { standsAsMade } from '../pipeline/build/passMade.js';
 import { quoteFamily } from '../measure/font.js';
 import { measureTextWidth } from '../measure/canvas.js';
 import { fontStringFamilies, parseFontString, type FontFaceRequest } from '../measure/fontString.js';
@@ -33,6 +32,7 @@ import { intersectRanges, rangesHave, sfntCodePointRanges, unionRanges, type Cod
 import { minimalFont } from './minimalFont.js';
 import { baseFontFamily, isFeatureFamily } from './figureStyle.js';
 import { forgetStrikeout, registerStrikeout } from './strikeout.js';
+import { scanGlyphFallbacksWasm, walkDocumentTexts, type WasmGlyphFallbackScan } from './glyphFallbackWasm.js';
 
 /** Characters of one face that another face drew. */
 export interface GlyphFallback extends FontFaceRequest {
@@ -297,6 +297,36 @@ const ASCII_CHARS: readonly string[] = Array.from({ length: 128 }, (_, i) => Str
 const BMP_POOL: Uint32Array[] = [];
 const BMP_POOL_MAX = 32;
 
+function cachedCoverageRanges(family: string, weight: number, style: 'normal' | 'italic'): CodePointRanges | null {
+  const key = `${family.toLowerCase()}|${weight}|${style}`;
+  let ranges = coverageOf.get(key);
+  if (ranges === undefined) {
+    ranges = registeredCoverage(family, weight, style) ?? null;
+    coverageOf.set(key, ranges);
+  }
+  return ranges;
+}
+
+/** Fast Rust/WASM batch scan for registered font coverage (null when probe or
+ *  WASM is unavailable). Used by `drivers.ts` to skip JS `Set<string>` scans. */
+export function scanDocumentGlyphFallbacks(
+  doc: VDTDocument,
+  options: { skip?: ReadonlySet<string>; symbolFont?: string } = {},
+): WasmGlyphFallbackScan | null {
+  if (probeReady() || coverage.length === 0) return null;
+  const sources = defaultSources();
+  if (!sources) return null;
+  return scanGlyphFallbacksWasm(
+    doc,
+    coverageEpoch,
+    (d, add) => walkDocumentTexts(d, readBlockTexts, walkTexts, add),
+    cachedCoverageRanges,
+    sources.hasGlyph,
+    options.skip,
+    options.symbolFont,
+  );
+}
+
 export function readDocumentTexts(doc: VDTDocument): DocumentTexts {
   // Per-font BMP bitset (Uint32Array(2048) = 8 KB) + astral set (#2160):
   // checks each code point at most once in exact first-appearance order
@@ -354,27 +384,7 @@ export function readDocumentTexts(doc: VDTDocument): DocumentTexts {
     }
   };
   try {
-    const blocks = new Set(doc.blocks);
-    for (const page of doc.pages) {
-      if (page.floats) for (const b of page.floats) blocks.add(b);
-      if (page.marginNotes) for (const b of page.marginNotes) blocks.add(b);
-    }
-    for (const block of blocks) {
-      if (standsAsMade(block)) {
-        const texts = keptTexts(block, readBlockTexts);
-        for (let i = 0; i < texts.length; i += 2) add(texts[i], texts[i + 1]);
-      } else {
-        readBlockTexts(block, add);
-      }
-    }
-    for (const page of doc.pages) {
-      if (standsAsMade(page)) {
-        const texts = keptTexts(page, (p, a) => walkTexts(p, a));
-        for (let i = 0; i < texts.length; i += 2) add(texts[i], texts[i + 1]);
-      } else {
-        walkTexts(page, add);
-      }
-    }
+    walkDocumentTexts(doc, readBlockTexts, walkTexts, add);
     const out = new Map<string, Set<string>>();
     for (const [font, scan] of scans) out.set(font, scan.chars);
     return { chars: out, texts: new Map(), complete: true };
@@ -385,27 +395,6 @@ export function readDocumentTexts(doc: VDTDocument): DocumentTexts {
       BMP_POOL.push(scan.bmp);
     }
   }
-}
-
-/** The texts of a block or a page that stands as the build before made
- *  it, by font, as `[font, text, …]` (#1637): an edit lays out a page or
- *  two, and the pages it takes from the build before are not read again. */
-const keptReadings = new WeakMap<object, (string | undefined)[]>();
-
-function keptTexts<T extends object>(value: T, read: (value: T, add: Add) => void): (string | undefined)[] {
-  const made = standsAsMade(value);
-  if (made) {
-    const kept = keptReadings.get(value);
-    if (kept) return kept;
-  }
-  const texts: (string | undefined)[] = [];
-  read(value, (font, text) => {
-    texts.push(font, text);
-  });
-  // Only what stands as made is kept: a page of this build may still be
-  // written to by the steps after the reading.
-  if (made) keptReadings.set(value, texts);
-  return texts;
 }
 
 export function readBlockTexts(block: VDTBlock, add: Add): void {
@@ -538,6 +527,10 @@ export function defaultSources(): { hasGlyph: HasGlyph; supplierOf?: SupplierOf 
  * them. Generic families and the faces in `options.skip` are not checked.
  */
 export function glyphFallbacks(docs: VDTDocument | readonly VDTDocument[], options: GlyphFallbackOptions = {}): GlyphFallback[] {
+  if (!options.hasGlyph && !options.supplierOf && !options.reading && !Array.isArray(docs)) {
+    const fast = scanDocumentGlyphFallbacks(docs as VDTDocument, options);
+    if (fast) return fast.fallbacks;
+  }
   const sources = options.hasGlyph ? { hasGlyph: options.hasGlyph } : defaultSources();
   if (!sources) return [];
   const { hasGlyph } = sources;

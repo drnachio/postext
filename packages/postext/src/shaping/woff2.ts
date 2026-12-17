@@ -1,42 +1,45 @@
-type DecompressFn = (input: Uint8Array) => Uint8Array | false;
+import { ensureWasmInstance } from '../knuthPlass/wasm/engine.js';
 
-let decoderPromise: Promise<DecompressFn> | null = null;
+interface Woff2Exports {
+  memory: WebAssembly.Memory;
+  woff2_in_buf(len: number): number;
+  woff2_decompress(len: number): number;
+  woff2_out_ptr(): number;
+  woff2_clear(): void;
+}
 
-/** The WOFF2 decoder, imported and built once, on first use. It is
- *  wawoff2's emscripten decoder written as a module of this package
- *  (scripts/woff2-binding.mjs), not wawoff2 itself: wawoff2 waits on an export its glue assigns only when
- *  it believes it runs in Node, so a CDN or bundler that builds it as a web
- *  module (esm.sh does) gets a decoder that never answers. */
-function loadDecoder(): Promise<DecompressFn> {
-  if (!decoderPromise) {
-    decoderPromise = import('./woff2Binding.js').then((binding) => binding.default()).then((mod) => {
-      if (typeof mod.decompress !== 'function') throw new Error('WOFF2 decoder: no decompress export');
-      return (input: Uint8Array) => mod.decompress(input);
-    });
-    decoderPromise.catch(() => { decoderPromise = null; });
-  }
-  return decoderPromise;
+function isWoff2Exports(exports: WebAssembly.Exports): exports is WebAssembly.Exports & Woff2Exports {
+  return typeof (exports as Partial<Woff2Exports>).woff2_decompress === 'function';
 }
 
 let queue: Promise<unknown> = Promise.resolve();
 
 /**
- * Decompress a WOFF2 (RFC 8844) binary to raw TTF/OTF bytes. The WASM
- * decoder weighs ~300 KB and is loaded lazily on first use.
+ * Decompress a WOFF2 (RFC 8844) binary to raw TTF/OTF bytes using the pure-Rust
+ * decoder (`wuff` + `brotli-decompressor`) embedded in `postext-wasm` (#2406).
  *
- * Calls are serialized and the output is copied out of WASM memory: the
- * emscripten-generated module keeps a single shared heap, so concurrent
- * invocations corrupt each other, and the returned Uint8Array is a live
- * view that a subsequent call would overwrite.
+ * Calls are serialized and the output is copied out of WASM linear memory so
+ * concurrent invocations never clobber the shared staging buffers.
  */
 export async function decompressWoff2(input: Uint8Array): Promise<Uint8Array> {
   const run = async (): Promise<Uint8Array> => {
-    const decompress = await loadDecoder();
-    const out = decompress(input);
-    if (out === false) throw new Error('WOFF2 decoder: ConvertWOFF2ToTTF failed');
-    const view = out instanceof Uint8Array ? out : new Uint8Array(out);
-    const copy = new Uint8Array(view.byteLength);
-    copy.set(view);
+    const inst = await ensureWasmInstance();
+    if (!isWoff2Exports(inst.exports)) {
+      throw new Error('WOFF2 decoder: postext-wasm is missing woff2 exports');
+    }
+    const exp = inst.exports;
+    const len = input.byteLength;
+    const inPtr = exp.woff2_in_buf(len);
+    new Uint8Array(exp.memory.buffer, inPtr, len).set(input);
+    const outLen = exp.woff2_decompress(len);
+    if (outLen === 0) {
+      exp.woff2_clear();
+      throw new Error('WOFF2 decoder: decompression failed');
+    }
+    const outPtr = exp.woff2_out_ptr();
+    const copy = new Uint8Array(outLen);
+    copy.set(new Uint8Array(exp.memory.buffer, outPtr, outLen));
+    exp.woff2_clear();
     return copy;
   };
   const next = queue.then(run, run);

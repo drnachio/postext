@@ -67,6 +67,10 @@ fn with_state<R>(f: impl FnOnce(&mut State) -> R) -> R {
     })
 }
 
+pub(crate) fn with_shaper<R>(f: impl FnOnce(&mut ShaperRegistry) -> R) -> R {
+    with_state(|s| f(&mut s.reg))
+}
+
 fn decode_dir(dir: u32) -> Direction {
     match dir {
         1 => Direction::RightToLeft,

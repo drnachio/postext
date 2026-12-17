@@ -14,7 +14,7 @@ import { hasExercises } from '../../exercises/model.js';
 import { validateConfigCache, resolveAllConfig } from '../config.js';
 import { resolveDebugConfig } from '../../defaults/output/debug.js';
 import { defaultFontSet, fontFallbacks, documentFontFaces, faceRequestKey } from '../../fonts/faces.js';
-import { glyphFallbacks, glyphSourcesReady, readDocumentTexts } from '../../fonts/glyphFallback.js';
+import { glyphFallbacks, glyphSourcesReady, readDocumentTexts, scanDocumentGlyphFallbacks } from '../../fonts/glyphFallback.js';
 import { glyphFallbackPlaces } from '../../fonts/glyphPlaces.js';
 import { syncFontSet } from '../../fonts/fontSet.js';
 import { hasAnchorRefs, printsAnchorPages, anchorTargetsOf } from '../references/crossRefs.js';
@@ -347,12 +347,20 @@ function* buildDocumentSteps(
     // What the document's symbol font draws is drawn as it asked (#1460):
     // no family is advised for it, and its places say who draws it.
     const symbolFont = config?.symbolFont?.trim() || undefined;
-    // The document is read once for both (#1635), where there is
-    // something to check it against.
-    const reading = glyphSourcesReady() ? readDocumentTexts(doc) : undefined;
-    for (const g of glyphFallbacks(doc, { skip, symbolFont, reading })) fallbacks.push({ kind: 'glyphFallback', ...g });
-    // And where: the paragraph each is set in.
-    for (const g of glyphFallbackPlaces(doc, { skip, symbolFont, reading })) fallbacks.push({ kind: 'glyphFallbackAt', ...g });
+    const fastScan = scanDocumentGlyphFallbacks(doc, { skip, symbolFont });
+    if (fastScan) {
+      for (const g of fastScan.fallbacks) fallbacks.push({ kind: 'glyphFallback', ...g });
+      if (fastScan.anyMissing) {
+        for (const g of glyphFallbackPlaces(doc, { skip, symbolFont, reading: fastScan.reading })) fallbacks.push({ kind: 'glyphFallbackAt', ...g });
+      }
+    } else {
+      // The document is read once for both (#1635), where there is
+      // something to check it against.
+      const reading = glyphSourcesReady() ? readDocumentTexts(doc) : undefined;
+      for (const g of glyphFallbacks(doc, { skip, symbolFont, reading })) fallbacks.push({ kind: 'glyphFallback', ...g });
+      // And where: the paragraph each is set in.
+      for (const g of glyphFallbackPlaces(doc, { skip, symbolFont, reading })) fallbacks.push({ kind: 'glyphFallbackAt', ...g });
+    }
   }
   const pageIdentity = pageIdentityWarnings(doc.pages, doc.pageNumberRestarts);
   if (located.length > 0 || loose.length > 0 || annotations.length > 0 || harakat.length > 0 || fallbacks.length > 0 || pageIdentity.length > 0) {

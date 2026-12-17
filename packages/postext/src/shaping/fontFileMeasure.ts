@@ -584,3 +584,14 @@ export function installFontFileMeasure(prototype: object, harfBuzz: HarfBuzz | (
     },
   });
 }
+export interface WasmFontSpec { readonly faces: readonly { readonly fontId: number; readonly upem: number; readonly featId: number }[]; readonly px: number; readonly langId: number }
+const wasmSpecCache = new WeakMap<Resolved, WasmFontSpec | null>();
+export function resolveFontForWasm(font: string, lang?: string): WasmFontSpec | null {
+  if (!installed || !enabled || !harfBuzzSource) return null;
+  const r = resolve({ ...DEFAULT_STATE, font, lang: lang ?? 'inherit' });
+  if (!r) return null;
+  let spec = wasmSpecCache.get(r);
+  if (spec === undefined) wasmSpecCache.set(r, (spec = r.elsewhere || r.stack.length === 0 || r.stack.length > 4 || r.stack.some((u) => u.face.ranges !== null)
+    ? null : { faces: r.stack.map((u) => ({ fontId: u.font.font, upem: u.font.upem, featId: u.features?.ptr ?? 0 })), px: r.px, langId: r.language }));
+  return spec;
+}

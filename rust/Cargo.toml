@@ -3,7 +3,7 @@
 # (WebAssembly, later a Node addon) are thin crates over them.
 [workspace]
 resolver = "3"
-members = ["crates/linebreak", "crates/hyphen", "crates/wordseg", "crates/bidi", "crates/colorlut", "crates/kashida", "crates/compress", "crates/shaping", "crates/wasm", "bench"]
+members = ["crates/linebreak", "crates/hyphen", "crates/wordseg", "crates/bidi", "crates/colorlut", "crates/kashida", "crates/compress", "crates/shaping", "crates/measure", "crates/wasm", "bench"]
 
 [workspace.package]
 version = "0.1.0"
@@ -22,6 +22,12 @@ debug = false
 opt-level = "s"
 
 [profile.release.package.ttf-parser]
+opt-level = "s"
+
+[profile.release.package.wuff]
+opt-level = "s"
+
+[profile.release.package.brotli-decompressor]
 opt-level = "s"
 
 # Benchmarks keep symbols for profilers.
