@@ -191,7 +191,7 @@ for (const r of manifest.resources ?? []) {
 const cfgTypes = (manifest.configVersion ?? 0) >= 21 && overrides.config?.resourceTypes
   ? [...(manifest.config?.resourceTypes ?? []), ...overrides.config.resourceTypes.filter((t) => t.$remove !== true)]
   : overrides.config?.resourceTypes ?? manifest.config?.resourceTypes;
-const typeIds = new Set((cfgTypes ?? [{ id: 'figure' }, { id: 'table' }]).map((t) => t.id));
+const typeIds = new Set((cfgTypes ?? [{ id: 'figure' }, { id: 'table' }, { id: 'video' }, { id: 'example' }]).map((t) => t.id));
 for (const r of manifest.resources ?? []) if (r.typeId) need(typeIds.has(r.typeId), `resource ${r.id}: typeId "${r.typeId}" not in resourceTypes`);
 for (const f of manifest.fonts ?? []) for (const v of f.variants) need(existsSync(join(BUNDLE, v.file)), `missing font ${v.file}`);
 if (problems.some((p) => p.startsWith('missing'))) { for (const p of problems) console.log('PROBLEM', p); process.exit(1); }
@@ -430,6 +430,12 @@ if (typeof bundleApi?.migrateConfig === 'function') {
     [(c) => c.bodyText?.scriptContext, 'words with no letter shaped alone'],
     [(c) => c.bodyText?.shapingLanguage, 'text shaped in the language of the page that hosts the layout'],
     [(c) => c.bodyText?.breakAfterSlashes, 'formatted text broken after a slash only inside a web address'],
+    [(c) => c.markdown?.compat, 'GFM compatibility (pipe tables, standalone images, thematic breaks)'],
+    [(c) => c.diagrams?.enabled, 'diagram fences (mermaid)'],
+    [(c) => JSON.stringify(c.diagrams?.inputs), 'diagram input languages (dot, d2, plantuml)'],
+    [(c) => c.bodyText?.indentFirstInBox, 'first-paragraph indent inside callout boxes'],
+    [(c) => c.page?.pageNumbering?.fromArticle, 'article start page numbering'],
+    [(c) => c.markdown?.mathml, 'inline/display MathML (<math>) input'],
   ].filter(([of]) => of(read) !== of(config)).map(([, what]) => what);
   if (kept.length) {
     const v = manifest.configVersion;

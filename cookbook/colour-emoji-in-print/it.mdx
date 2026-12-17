@@ -1,7 +1,7 @@
 ---
 title: "Emoji a colori stampate come vettori"
 summary: "Un notiziario di orti con emoji nel titolo, nei titoli e negli elenchi: symbolFont nomina Noto Color Emoji COLRv1, e il PDF le dipinge come vettori."
-plain: "Il notiziario di una pagina di un orto comunitario, con piccoli disegni a colori (emoji) di pomodori, api e annaffiatoi. Il PDF disegna ciascuno con forme nitide, e il testo e le emoji si possono ancora copiare."
+plain: "Il notiziario di due pagine di un orto comunitario, con piccoli disegni a colori (emoji) di pomodori, api e piantine. Il PDF disegna ciascuno con forme nitide, e il testo e le emoji si possono ancora copiare."
 description: "Un notiziario con emoji a colori: symbolFont nomina Noto Color Emoji COLRv1, il canvas lo disegna e postext-pdf dipinge ogni glifo con riempimenti e sfumature."
 question: "Come stampo emoji a colori in un PDF in modo che restino nitide e il testo si possa ancora copiare?"
 aliases: ["emoji", "emoji a colori", "COLR", "COLRv1", "CPAL", "Noto Color Emoji", "font a colori", "emoji vettoriali", "symbolFont", "emoji nel PDF", "OpenType-SVG"]
@@ -9,7 +9,7 @@ aliases: ["emoji", "emoji a colori", "COLR", "COLRv1", "CPAL", "Noto Color Emoji
 
 ## Che cosa comporrai
 
-Il notiziario di maggio di un’associazione di orti, su una pagina A5 a una colonna: un titolo graziato verde foglia seguito da una piantina, un occhiello e un filetto color argilla, poi sei sezioni i cui titoli cominciano ciascuno con un’emoji, un elenco di date, un elenco di colture con un ortaggio all’inizio di ogni riga ed emoji dentro le frasi. Il testo è in Nunito Sans e i titoli in Fraunces; nessuno dei due ha una sola emoji. `symbolFont` nomina Noto Color Emoji, quindi ogni emoji viene da lì al corpo del suo testo, è disegnata a colori sul canvas e dipinta nel PDF come forme vettoriali.
+Il notiziario di maggio di un’associazione di orti, su un foglio A5 fronte e retro a una colonna: un titolo graziato verde foglia seguito da una piantina su una fascia di testata colorata, un occhiello e un filetto color argilla, poi sei sezioni i cui titoli cominciano ciascuno con un’emoji, un elenco di date, un elenco di colture con un ortaggio all’inizio di ogni riga ed emoji dentro le frasi. Il testo è in Nunito Sans e i titoli in Fraunces; nessuno dei due ha una sola emoji. `symbolFont` nomina Noto Color Emoji, quindi ogni emoji viene da lì al corpo del suo testo, è disegnata a colori sul canvas e dipinta nel PDF come forme vettoriali.
 
 ## Preparazione
 
@@ -27,7 +27,7 @@ Noto Color Emoji esiste in due formati di colore. Fontsource serve quello SVG de
 
 <Excerpt region="heads" />
 
-Niente negli stili parla di emoji. Il titolo è un testo di design in Fraunces a 32 pt alimentato dal titolo del documento, e il suo 🌱 viene dal font dei simboli a 32 pt. I titoli di sezione prendono le loro a 13 pt, le voci di elenco e il testo corrente a 10 pt, e il 🌸 della firma a 8,5 pt, in corsivo: un glifo a colori ha una sola forma, quindi la firma in corsivo lo lascia dritto. I colori dell’emoji sono i suoi, qualunque sia il colore del testo.
+Niente negli stili parla di emoji. Il titolo è un testo di design in Fraunces a 28 pt alimentato dal titolo del documento, e il suo 🌱 viene dal font dei simboli a 28 pt. I titoli di sezione prendono le loro a 12 pt, le voci di elenco e il testo corrente a 9,5 pt, e il 🌸 della firma a 8,5 pt, in corsivo: un glifo a colori ha una sola forma, quindi la firma in corsivo lo lascia dritto. I colori dell’emoji sono i suoi, qualunque sia il colore del testo.
 
 <PageShot page={1} crop="0,0,1,0.45" caption="Il titolo, l’occhiello e le prime sezioni: ogni emoji viene da Noto Color Emoji COLRv1." />
 

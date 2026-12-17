@@ -23,17 +23,18 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { type FontVariantUse, fontFallbackOf, configFeatureFamilies, featureFamilyParts, exportStandInOf, type VDTDocument, documentFontFaces } from 'postext';
+import { type FontVariantUse, baseFontFamily, fontFallbackOf, configFeatureFamilies, featureFamilyParts, exportStandInOf, type VDTDocument, documentFontFaces } from 'postext';
+import { variationAxisRanges } from 'postext/shaping';
 import { FALLBACK_FAMILY, EMBEDDED_FACES, readEmbedded } from './assets';
 import type { Book } from './input';
 import type { Reporter, Warning } from './log';
 import { fontBytes, scanFontDir } from './fonts/fontFiles';
-import { defaultCacheDir, wantedVariants, type FamilyMeta, slug, familyMeta, matchedVariants, variantFile, variantKey, recordAbsent, download } from './fonts/fontsource';
+import { defaultCacheDir, wantedVariants, type FamilyMeta, slug, familyMeta, matchedVariants, variantFile, variantKey, variableFile, recordAbsent, download, downloadVariable } from './fonts/fontsource';
 import { matchedFace, register, registerStandIns, registerFeatureFamily } from './fonts/skia';
 
-export { matchedFace, skiaFontShorthand, fileStyleFlags, restyleFace } from './fonts/skia';
+export { matchedFace, measuredWeight, skiaFontShorthand, fileStyleFlags, restyleFace } from './fonts/skia';
 export { readFontMeta, fontBytes, scanFontDir } from './fonts/fontFiles';
-export { defaultCacheDir, fontsourceFiles, matchedVariants, wantedVariants } from './fonts/fontsource';
+export { defaultCacheDir, fontsourceFiles, matchedVariants, parseVariableSubsetUrl, wantedVariants } from './fonts/fontsource';
 export type { FamilyMeta, FontsourceRecord } from './fonts/fontsource';
 
 export type FaceSource = 'book' | 'font-dir' | 'embedded' | 'cache' | 'download' | 'fallback';
@@ -140,6 +141,14 @@ export async function resolveFonts(book: Book, options: FontOptions, reporter: R
   const has = (family: string) => faces.some((f) => f.family.toLowerCase() === family.toLowerCase());
 
   const wanted = wantedVariants(book);
+  // Base families referenced by `fontVariations` or inline variation families
+  // need the variable font file (`@fontsource-variable`), not static cuts (#2393).
+  const variationBases = new Set<string>([
+    ...(book.config.fontVariations ?? []).map((v) => v.family.toLowerCase()),
+    ...configFeatureFamilies(book.config)
+      .filter((f) => { const p = featureFamilyParts(f); return p.axes.length > 0 || p.instance !== undefined; })
+      .map((f) => baseFontFamily(f).toLowerCase()),
+  ]);
   // What each family ships, where the cache has its record (#741): a face
   // the pages ask for that the family has and the set does not is reported
   // after the layout (`fontFallbackWarnings`). Read from disk only: a
@@ -171,6 +180,29 @@ export async function resolveFonts(book: Book, options: FontOptions, reporter: R
       const meta = await familyMeta(family, dir, options.offline);
       ships(family, meta);
       if (meta?.available) {
+        // Variation families need the variable file so all axes (`wdth`, `wght`,
+        // `GRAD`, `opsz`, `slnt` and named instances) work in PDF, HTML and EPUB (#2393).
+        if (meta.variable && variationBases.has(key)) {
+          const styles: ('normal' | 'italic')[] = ['normal'];
+          if (meta.styles.includes('italic') && variants.some((v) => v.style === 'italic')) styles.push('italic');
+          const varFaces: Face[] = [];
+          for (const style of styles) {
+            const file = join(dir, variableFile(style));
+            let source: FaceSource = 'cache';
+            if (!existsSync(file) && !options.offline) {
+              reporter.info(`downloading ${family} (variable ${style}) from Fontsource`);
+              try {
+                if (await downloadVariable(family, style, dir, meta.defSubset)) source = 'download';
+              } catch (err) {
+                reporter.warn({ kind: 'fontDownload', severity: 'warning', message: `${family}: ${(err as Error).message}` });
+              }
+            }
+            if (existsSync(file)) {
+              varFaces.push({ family, weight: 400, style, bytes: new Uint8Array(readFileSync(file)), format: 'ttf', source });
+            }
+          }
+          if (varFaces.length > 0) return varFaces;
+        }
         let targets = matchedVariants(missing, meta)
           .filter((v) => !found.some((f) => f.weight === v.weight && f.style === v.style));
         const absent = targets.filter((v) => !existsSync(join(dir, variantFile(v))));
@@ -304,6 +336,8 @@ export function fontFallbackWarnings(docs: readonly VDTDocument[], fonts: FontSe
       if (!ships?.some((v) => v.weight === face.weight && v.style === face.style)) continue;
       const used = fonts.pick(face.family, face.weight, face.style);
       if (!used || (used.weight === face.weight && used.style === face.style)) continue;
+      const wght = variationAxisRanges(used.bytes).find((a) => a.tag === 'wght');
+      if (wght && used.style === face.style && face.weight >= wght.min && face.weight <= wght.max) continue;
       const name = (weight: number, style: string) => `${weight}${style === 'italic' ? ' italic' : ''}`;
       out.push({
         kind: 'fontFallback',

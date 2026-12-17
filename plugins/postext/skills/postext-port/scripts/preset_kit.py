@@ -61,9 +61,9 @@ Library (import from build_preset.py):
   mm(12) / pt(9.5) / em(1.2)          Dimension objects
   color("#1d3557", "main-color")       ColorValue linked to a palette entry
   palette({"main-color": ("Main", "#1d3557"), ...})
-  text_el(...), rule_el(...), box_el(...), image_el(...)   design elements
+  text_el(...), rule_el(...), box_el(...), image_el(...), path_el(...), path_group_el(...), connector_el(...), cut_el(...)
   place(anchor, edge, x=0, y=0, width=None, height=None)   ElementPlacement
-  bitmap(id, file, caption, ...), svg(id, file, ...), table(id, rows, ...)
+  bitmap(project, id_, file, caption="", ...), svg(project, id_, file, ...), table(id_, rows, ...), video(...), score(...), diagram(...)
   chapters_from_dir(project, lang)     [{title, file}] from chapters/<lang>/*.md
   font_families(project)               `fonts` entries from fonts/
   write_manifest(project, manifest)    writes preset.json (+ fingerprint.json)
@@ -121,11 +121,11 @@ from typing import Any
 # breaks the HTML viewer's lines with Knuth-Plass by default
 # (htmlViewer.optimalLineBreaking: true); 21 and older that don't name it
 # keep the screen edition set line by line.
-# A book ported today is stamped 22 and is shaped in its own language. An
-# engine older than 1.23 reads 9 as 8, one older than 1.24 reads 10 as 9,
-# one older than 1.25 reads 11 as 10, one older than 1.28 reads 12 as 11,
-# one older than 1.30 reads 14 as 13, one older than 1.34 reads 15 as 14.
-CONFIG_VERSION = 22
+# 23 (#1950) enables GFM compat (`markdown.compat: 'gfm'`); 24 (#1958) reads
+# ```mermaid fences as diagrams; 25 (#1969) adds dot/graphviz, d2, plantuml/puml;
+# 26 (#2020/#2021) aligns box first-paragraph indent & article start page; 27
+# (#2105) reads `<math>` MathML elements as formulas.
+CONFIG_VERSION = 27
 
 # The rules from which a localized config is an override merged field by
 # field (postext's LOCALE_LAYER_RULES).
@@ -251,12 +251,57 @@ def box_el(id_: str, placement: dict, *, fill: dict | None = None, border: dict 
 
 
 def image_el(id_: str, resource_id: str, placement: dict, *, parity: str | None = None,
-             pages: str | None = None) -> dict:
+             pages: str | None = None, fit: str | None = None, slice_: dict | None = None,
+             crop: dict | None = None, link: str | None = None, **extra) -> dict:
     el = {"kind": "image", "id": id_, "placement": placement, "resourceId": resource_id}
     if parity:
         el["parity"] = parity
     if pages:
         el["pages"] = pages
+    if fit:
+        el["fit"] = fit
+    if slice_:
+        el["slice"] = slice_
+    if crop:
+        el["crop"] = crop
+    if link:
+        el["link"] = link
+    el.update(extra)
+    return el
+
+
+def path_el(id_: str, d: str, placement: dict, *, view_box: list[float] | None = None,
+            fill: Any = None, stroke: Any = None, width: dict | None = None, **extra) -> dict:
+    el: dict = {"kind": "path", "id": id_, "d": d, "placement": placement}
+    if view_box is not None:
+        el["viewBox"] = view_box
+    if fill is not None:
+        el["fill"] = fill
+    if stroke is not None:
+        el["stroke"] = stroke
+    if width is not None:
+        el["width"] = width
+    el.update(extra)
+    return el
+
+
+def path_group_el(id_: str, view_box: list[float], paths: list[dict], placement: dict, **extra) -> dict:
+    el: dict = {"kind": "pathGroup", "id": id_, "viewBox": view_box, "paths": paths, "placement": placement}
+    el.update(extra)
+    return el
+
+
+def connector_el(id_: str, from_ref: dict, to_ref: dict, *, routing: str = "straight", **extra) -> dict:
+    el: dict = {"kind": "connector", "id": id_, "from": from_ref, "to": to_ref, "routing": routing}
+    el.update(extra)
+    return el
+
+
+def cut_el(id_: str, die: str, placement: dict | None = None, **extra) -> dict:
+    el: dict = {"kind": "cut", "id": id_, "die": die}
+    if placement:
+        el["placement"] = placement
+    el.update(extra)
     return el
 
 
@@ -330,15 +375,15 @@ def _picture_marks(r: dict, safe_area: dict | None, anchors: list | None, avoid:
 
 
 def bitmap(project: Path | str, id_: str, file: str, caption: str = "", *, type_id: str = "figure",
-           alt: str | None = None, note: str | None = None, position: str | None = None,
-           span: str | None = None, safe_area: dict | None = None, anchors: list | None = None,
-           avoid: list | None = None, faces: list | None = None, resolution: float | None = None,
-           contour: dict | None = None, **placement) -> dict:
+           alt: str | None = None, note: str | None = None, list_caption: str | None = None,
+           link: str | None = None, print_file: str | None = None, print_color: dict | None = None,
+           crop: dict | None = None, file_resolution: dict | None = None,
+           position: str | None = None, span: str | None = None, safe_area: dict | None = None,
+           anchors: list | None = None, avoid: list | None = None, faces: list | None = None,
+           resolution: float | None = None, contour: dict | None = None, **placement) -> dict:
     """A bitmap resource with its pixel size (Node renderers cannot decode it).
-    `resolution` (postext >= 1.24) is its ppi at its natural print size, on a
-    page of any dpi. A comic panel picture takes `safe_area`, `anchors`,
-    `avoid` and `faces` (the faces of people who do not speak, postext >= 1.28;
-    references/comics.md §9)."""
+    `resolution` is its ppi at natural print size; `print_file` names a TIFF/PSD
+    print original; `safe_area`/`anchors`/`avoid`/`faces` mark comic/map regions."""
     size = image_size(Path(project) / file)
     r = {"id": id_, "typeId": type_id, "kind": "bitmap", "file": file, "caption": caption,
          "altText": alt if alt is not None else re.sub(r"[*_^~]", "", caption)}
@@ -346,6 +391,18 @@ def bitmap(project: Path | str, id_: str, file: str, caption: str = "", *, type_
         r["width"], r["height"] = size
     if resolution:
         r["resolution"] = resolution
+    if file_resolution:
+        r["fileResolution"] = file_resolution
+    if print_file:
+        r["printFile"] = print_file
+    if print_color:
+        r["printColor"] = print_color
+    if crop:
+        r["crop"] = crop
+    if list_caption:
+        r["listCaption"] = list_caption
+    if link:
+        r["link"] = link
     _picture_marks(r, safe_area, anchors, avoid, faces, contour)
     if note:
         r["note"] = note
@@ -357,9 +414,10 @@ def bitmap(project: Path | str, id_: str, file: str, caption: str = "", *, type_
 
 def svg(project: Path | str, id_: str, file: str, caption: str = "", *, type_id: str = "figure",
         pdf_file: str | None = None, alt: str | None = None, note: str | None = None,
-        position: str | None = None, span: str | None = None, safe_area: dict | None = None,
-        anchors: list | None = None, avoid: list | None = None, faces: list | None = None,
-        inline_fonts: bool = True, contour: dict | None = None, **placement) -> dict:
+        list_caption: str | None = None, link: str | None = None, crop: dict | None = None,
+        print_color: dict | None = None, position: str | None = None, span: str | None = None,
+        safe_area: dict | None = None, anchors: list | None = None, avoid: list | None = None,
+        faces: list | None = None, inline_fonts: bool = True, contour: dict | None = None, **placement) -> dict:
     size = svg_size(Path(project) / file)
     r = {"id": id_, "typeId": type_id, "kind": "svg", "file": file, "caption": caption,
          "altText": alt if alt is not None else re.sub(r"[*_^~]", "", caption)}
@@ -369,8 +427,15 @@ def svg(project: Path | str, id_: str, file: str, caption: str = "", *, type_id:
     if pdf_file:
         r["pdfFile"] = pdf_file
     if not inline_fonts:
-        # Keep the markup as stored: no @font-face added when shown (postext >= 1.25).
         r["inlineFonts"] = False
+    if crop:
+        r["crop"] = crop
+    if print_color:
+        r["printColor"] = print_color
+    if list_caption:
+        r["listCaption"] = list_caption
+    if link:
+        r["link"] = link
     if note:
         r["note"] = note
     pl = _placement(position, span, **placement)
@@ -381,6 +446,7 @@ def svg(project: Path | str, id_: str, file: str, caption: str = "", *, type_id:
 
 def table(id_: str, rows: list[list[Any]], caption: str = "", *, header_rows: int = 1,
           column_widths: list[float] | None = None, style_id: str | None = None,
+          direction: str | None = None, list_caption: str | None = None,
           type_id: str = "table", note: str | None = None, position: str | None = None,
           span: str | None = None, **placement) -> dict:
     """rows: lists of cells; a cell is a string or a TableCell dict. Header rows
@@ -403,15 +469,84 @@ def table(id_: str, rows: list[list[Any]], caption: str = "", *, header_rows: in
         model["headerRowCount"] = header_rows
     if column_widths:
         model["columnWidths"] = column_widths
-    t = {"id": id_, "typeId": type_id, "kind": "table", "caption": caption, "table": {"model": model}}
+    t: dict = {"id": id_, "typeId": type_id, "kind": "table", "caption": caption, "table": {"model": model}}
     if style_id:
         t["table"]["styleId"] = style_id
+    if direction:
+        t["table"]["direction"] = direction
+    if list_caption:
+        t["listCaption"] = list_caption
     if note:
         t["note"] = note
     pl = _placement(position, span, **placement)
     if pl:
         t["placement"] = pl
     return t
+
+
+def video(id_: str, file: str, caption: str = "", *, poster: str | None = None,
+          type_id: str = "video", alt: str | None = None, note: str | None = None,
+          list_caption: str | None = None, position: str | None = None, span: str | None = None,
+          **placement) -> dict:
+    r: dict = {"id": id_, "typeId": type_id, "kind": "video", "file": file, "caption": caption,
+               "altText": alt if alt is not None else re.sub(r"[*_^~]", "", caption)}
+    if poster:
+        r["poster"] = poster
+    if list_caption:
+        r["listCaption"] = list_caption
+    if note:
+        r["note"] = note
+    pl = _placement(position, span, **placement)
+    if pl:
+        r["placement"] = pl
+    return r
+
+
+def score(id_: str, fmt: str, source: str | None = None, *, file: str | None = None,
+          caption: str = "", type_id: str = "example", style_id: str | None = None,
+          alt: str | None = None, note: str | None = None, list_caption: str | None = None,
+          position: str | None = None, span: str | None = None, **placement) -> dict:
+    r: dict = {"id": id_, "typeId": type_id, "kind": "score", "caption": caption,
+               "altText": alt if alt is not None else re.sub(r"[*_^~]", "", caption)}
+    if file:
+        r["file"] = file
+    sc: dict = {"format": fmt}
+    if source is not None:
+        sc["source"] = source
+    if style_id:
+        sc["styleId"] = style_id
+    r["score"] = sc
+    if list_caption:
+        r["listCaption"] = list_caption
+    if note:
+        r["note"] = note
+    pl = _placement(position, span, **placement)
+    if pl:
+        r["placement"] = pl
+    return r
+
+
+def diagram(id_: str, fmt: str, source: str, *, caption: str = "", type_id: str = "figure",
+            theme: str | None = None, nudge: dict | None = None, reveal: str | None = None,
+            alt: str | None = None, note: str | None = None, list_caption: str | None = None,
+            position: str | None = None, span: str | None = None, **placement) -> dict:
+    d: dict = {"format": fmt, "source": source}
+    if theme:
+        d["theme"] = theme
+    if nudge:
+        d["nudge"] = nudge
+    if reveal:
+        d["reveal"] = reveal
+    r: dict = {"id": id_, "typeId": type_id, "kind": "diagram", "diagram": d, "caption": caption,
+               "altText": alt if alt is not None else re.sub(r"[*_^~]", "", caption)}
+    if list_caption:
+        r["listCaption"] = list_caption
+    if note:
+        r["note"] = note
+    pl = _placement(position, span, **placement)
+    if pl:
+        r["placement"] = pl
+    return r
 
 
 # ---------------------------------------------------------------------------
@@ -859,7 +994,7 @@ def resources() -> list:
 def main() -> None:
     primary = LANGS[0]
     manifest = {{
-        "version": 2, "configVersion": 22, "id": ID, "name": NAME, "locale": primary, "locales": LANGS,
+        "version": 2, "configVersion": 27, "id": ID, "name": NAME, "locale": primary, "locales": LANGS,
         "view": {{"canvasScope": "book"}},
         "chapters": {{lang: chapters_from_dir(HERE, lang) for lang in LANGS}},
         "config": config(primary),

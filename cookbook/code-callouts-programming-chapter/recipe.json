@@ -10,16 +10,26 @@
   "outputs": ["canvas"],
   "features": {
     "primary": ["code-callouts", "code-listings"],
-    "also": ["numbered-lists", "opener-design", "heading-attributes", "running-heads", "page-role-filters", "mirrored-margins", "color-palette", "paragraph-styles"]
+    "also": ["numbered-lists", "opener-design", "heading-attributes", "running-heads", "page-role-filters", "mirrored-margins", "color-palette", "paragraph-styles", "html-viewer"]
   },
   "answers": ["Q286"],
   "gotchas": [],
   "explainsWarnings": ["codeCallout"],
   "related": ["code-listings-and-keycaps", "technical-book-crossref-chapters"],
-  "engine": { "postext": "1.135.0" },
+  "engine": { "postext": "1.139.11" },
   "kit": ["core", "fonts", "viewer"],
   "sample": { "locales": ["en", "es"] },
-  "capture": { "hero": [2, 3], "card": "page" },
+  "capture": {
+    "hero": 1,
+    "card": "loupe",
+    "focus": { "page": 1, "x": 0.11, "y": 0.538, "w": 0.80, "h": 0.372 }
+  },
+  "folio": {
+    "paper": { "type": "uncoated", "grammage": 80 },
+    "binding": { "type": "paperback", "cover": "case", "coverMaterial": "paper", "coverColor": "#1d1f23" },
+    "surface": { "type": "oak" },
+    "lighting": { "environment": "studio" }
+  },
   "credits": {
     "authors": [{ "name": "Ignacio Ferro", "github": "drnachio" }],
     "text": [],
@@ -32,5 +42,5 @@
   },
   "license": { "code": "MIT", "content": "CC-BY-4.0" },
   "created": "2026-12-13",
-  "updated": "2026-12-13"
+  "updated": "2026-12-17"
 }

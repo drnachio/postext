@@ -21,7 +21,7 @@ The code is [the short answer](#the-short-answer) above. An AsciiDoc listing alr
 
 <Excerpt region="list" />
 
-What changes is the list after the block. AsciiDoc writes `<1> text`, `<2> text`; Markdown needs `1. text`, `2. text`, right after the closing fence, with nothing in between. Items written `<.>` are numbered in the order they come, as the markers are. DocBook keeps the marks apart from the code: each `<co>` in a `<programlisting>` becomes `# <n>` at the end of its line, and each `<callout>` of the `<calloutlist>` becomes item n. An `<areaspec>` that points at lines by number becomes `callouts="3,7"` on the fence. With the list's top margin at zero and the listing's bottom margin at zero, the notes start on the line after the box.
+What changes is the list after the block. AsciiDoc writes `<1> text`, `<2> text`; Markdown needs `1. text`, `2. text`, right after the closing fence, with nothing in between. Items written `<.>` are numbered in the order they come, as the markers are. DocBook keeps the marks apart from the code: each `<co>` in a `<programlisting>` becomes `# <n>` at the end of its line, and each `<callout>` of the `<calloutlist>` becomes item n. An `<areaspec>` that points at lines by number becomes `callouts="3,7"` on the fence. With the list's top margin at zero and a third-line gap below the framed box, the notes sit cleanly right under their listing.
 
 ### 3 · Show markers as text where they are the subject
 

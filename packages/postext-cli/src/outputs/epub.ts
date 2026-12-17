@@ -10,7 +10,7 @@ import { renderToEpub, type EpubCover, type EpubFontFile, type EpubImageEncoder,
 import { sourceDate } from '../ci/sourceDate';
 import { epubMetadataOf } from '../../../postext-sandbox/src/epub/metadata';
 import { Options, UsageError } from '../args';
-import type { FontSet } from '../fonts';
+import { measuredWeight, type FontSet } from '../fonts';
 import type { Book } from '../input';
 import { byteLength, writeOut } from '../io';
 import type { Layout } from '../layout';
@@ -165,7 +165,7 @@ export async function writeEpub(book: Book, layout: Layout, fonts: FontSet, opts
   // open family it names as its fallback goes in under its name (#993).
   const { faces, notes } = await redistributableFaces(fonts.usedFaces(), book.config.customFonts, (family) => fonts.exportStandIn(family));
   for (const note of notes) reporter.warn(fontNoteWarning(note, 'EPUB'));
-  const epubFonts: EpubFontFile[] = faces.map((f) => ({ family: f.family, weight: f.weight, style: f.style, bytes: f.bytes, format: f.format }));
+  const epubFonts: EpubFontFile[] = faces.map((f) => ({ family: f.family, weight: measuredWeight(f), style: f.style, bytes: f.bytes, format: f.format }));
   const inkHex = diagramInkHex(book.config);
   const svgOf = new Set(book.resources.filter((r) => r.kind === 'svg').map((r) => r.svg?.fileId));
   const metadata = epubMetadataOf(layout.docs[0]?.metadata ?? {}, book.config, { kind: 'preset', id: book.id, locale: book.locale, name: book.name }, book.locale);

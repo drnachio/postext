@@ -287,27 +287,36 @@ function placedMarkerToken(span: InlineSpan, place: 'side' | 'right', font: stri
  *  (soft hyphens removed), width and every flag the renderers read. Small
  *  capitals stay flagged until {@link expandSmallCaps} splits them. */
 export function tokenSegment(t: RichToken): PendingSegment {
-  const seg = {
+  const seg: PendingSegment = {
     kind: t.mathRender ? 'math' : t.swatch ? 'swatch' : t.chip ? 'chip' : t.kind,
     text: cleanSoftHyphens(t.text),
     width: t.width,
     bold: t.bold || undefined,
     italic: t.italic || undefined,
-    ...(t.mathRender ? { mathRender: t.mathRender } : {}),
-    ...(t.swatch ? { swatch: t.swatch } : {}),
-    ...(t.chip ? { chip: t.chip } : {}),
-    ...(t.refResourceId !== undefined ? { refResourceId: t.refResourceId, ...(t.refAnchor ? { refAnchor: true as const } : {}), ...(t.refPageIndex !== undefined ? { refPageIndex: t.refPageIndex } : {}), ...(t.refContinues ? { refContinues: true } : {}) } : {}),
-    ...(t.footnoteId !== undefined ? { footnoteId: t.footnoteId } : {}),
-    ...(t.captionLabel ? { captionLabel: true } : {}),
-    ...(t.labelTab || t.tab ? { labelTab: true as const } : {}),
-    ...(t.script ? { script: t.script, fontString: t.scriptFont, baselineShift: t.baselineShift } : {}),
-    ...(t.markerFont && !t.script ? { fontString: t.markerFont } : {}),
-    ...(t.sideRuns ? { sideMarker: { runs: t.sideRuns } } : {}),
-    ...(t.markerShift !== undefined ? { baselineShift: t.markerShift } : {}),
-    ...(t.faceFont && !t.script ? { fontString: t.faceFont } : {}),
-    ...(t.stacked === 'first' ? { stacked: true } : {}),
-    ...(t.smallCaps ? { smallCaps: true } : {}),
-  } as PendingSegment;
+  };
+  if (t.mathRender) seg.mathRender = t.mathRender;
+  if (t.swatch) seg.swatch = t.swatch;
+  if (t.chip) seg.chip = t.chip;
+  if (t.refResourceId !== undefined) {
+    seg.refResourceId = t.refResourceId;
+    if (t.refAnchor) seg.refAnchor = true;
+    if (t.refPageIndex !== undefined) seg.refPageIndex = t.refPageIndex;
+    if (t.refContinues) seg.refContinues = true;
+  }
+  if (t.footnoteId !== undefined) seg.footnoteId = t.footnoteId;
+  if (t.captionLabel) seg.captionLabel = true;
+  if (t.labelTab || t.tab) seg.labelTab = true;
+  if (t.script) {
+    seg.script = t.script;
+    seg.fontString = t.scriptFont;
+    seg.baselineShift = t.baselineShift;
+  }
+  if (t.markerFont && !t.script) seg.fontString = t.markerFont;
+  if (t.sideRuns) seg.sideMarker = { runs: t.sideRuns };
+  if (t.markerShift !== undefined) seg.baselineShift = t.markerShift;
+  if (t.faceFont && !t.script) seg.fontString = t.faceFont;
+  if (t.stacked === 'first') seg.stacked = true;
+  if (t.smallCaps) seg.smallCaps = true;
   // The fields of vertical and Chinese text, last, when set.
   if (t.tcy) seg.tcy = true;
   if (t.orientation) seg.orientation = t.orientation;

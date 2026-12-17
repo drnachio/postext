@@ -3,5 +3,5 @@
 // where a reading system drops the style sheet (`.pt-conum-p` shows the
 // brackets only then, or in the parenthesised glyph).
 export function conumSpans(numbers: readonly number[] | undefined): string {
-  return (numbers ?? []).map((n) => `<span class="pt-conum" aria-hidden="true"><span class="pt-conum-p">(</span>${n}<span class="pt-conum-p">)</span></span>`).join('');
+  return (numbers ?? []).map((n, i) => `<span class="pt-conum${i > 0 ? ' pt-conum-next' : ''}" aria-hidden="true"><span class="pt-conum-p">(</span>${n}<span class="pt-conum-p">)</span></span>`).join('');
 }

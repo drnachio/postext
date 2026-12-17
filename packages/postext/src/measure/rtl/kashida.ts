@@ -78,7 +78,7 @@ export function kashidaMeasureOptions(
 
 /** A point chosen in a word: where the tatweels go (UTF-16 offset in the
  *  word as written) and its rank. */
-interface ChosenPoint {
+export interface ChosenPoint {
   offset: number;
   priority: number;
 }
@@ -88,7 +88,7 @@ let chosenEntries = 0;
 let lastChosenScope: { patterns: KashidaPatternSetName; perWord: number; map: Map<string, readonly ChosenPoint[]> } | null = null;
 const CHOSEN_CACHE_LIMIT = 400_000;
 
-function chosenCacheFor(patterns: KashidaPatternSetName, perWord: number): Map<string, readonly ChosenPoint[]> {
+export function chosenCacheFor(patterns: KashidaPatternSetName, perWord: number): Map<string, readonly ChosenPoint[]> {
   if (lastChosenScope !== null && lastChosenScope.patterns === patterns && lastChosenScope.perWord === perWord) {
     return lastChosenScope.map;
   }
@@ -167,12 +167,11 @@ export function chosenKashidaPoints(word: string, patterns: KashidaPatternSetNam
   return out;
 }
 
-/** Whether a segment is a word kashida may elongate: Arabic-script text,
- *  not a reference label, a footnote marker, a chip, a formula or
- *  characters the layout added. */
-function elongatable(seg: VDTLineSegment): boolean {
+/** Whether a segment's structural flags allow kashida elongation (caller
+ *  checks joining script / cached points). */
+function elongatableShape(seg: VDTLineSegment): boolean {
   return seg.kind === 'text' && !seg.inserted && seg.refResourceId === undefined && seg.footnoteId === undefined
-    && !seg.chip && !seg.mathRender && joiningScriptIn(seg.text);
+    && !seg.chip && !seg.mathRender;
 }
 
 /** How far kashidas can widen a word (px): its points times the whole
@@ -274,10 +273,20 @@ export function distributeKashida(
   let hasCachedFont = false;
   let cachedUnit = 0;
   let cachedMax = 0;
+  let byWord = chosenCacheFor(options.patterns, options.perWord);
   for (let i = 0; i < segments.length; i++) {
     const seg = segments[i]!;
-    if (!elongatable(seg)) continue;
-    const pts = chosenKashidaPoints(writtenText(seg), options.patterns, options.perWord);
+    if (!elongatableShape(seg)) continue;
+    const word = seg.kashida && seg.kashida.length > 0 ? writtenText(seg) : seg.text;
+    let pts = byWord.get(word);
+    if (pts === undefined) {
+      if (!joiningScriptIn(seg.text)) continue;
+      pts = chosenKashidaPoints(word, options.patterns, options.perWord);
+      byWord = chosenCacheFor(options.patterns, options.perWord);
+    } else if (pts.length > 0 && pts[0]!.priority === 9 && !joiningScriptIn(seg.text)) {
+      // Priority 9 is a bare typed tatweel, which can match a non-joining word.
+      continue;
+    }
     if (pts.length === 0) continue;
     const fs = seg.fontString;
     const bold = !!seg.bold;

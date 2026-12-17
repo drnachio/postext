@@ -45,7 +45,7 @@ L’auteur se place au-dessus des pages paires et le titre au-dessus des impaire
 
 <Excerpt region="front" />
 
-La note est dans la langue de l’édition : `lang=en` sur son conteneur la coupe selon les motifs anglais dans un livre en hindi, et ses noms hindis sont composés dans la même police.
+La note est dans la langue de l’édition : `lang=en` sur son conteneur la coupe selon les motifs anglais dans un livre en hindi, et ses noms hindis sont composés dans la même police. `htmlViewer.overrides` retire les sauts de page et les titres courants d’imprimerie afin que le HTML fluide se lise en continu.
 
 ## Variantes
 
@@ -55,6 +55,7 @@ Si votre usage maison ne coupe aucun mot, désactivez les motifs et donnez plus 
 
 ```diff
 -  minWordSpacing: 0.8, maxWordSpacing: 1.6,
+-  hyphenation: { lastWord: 'avoid' }, hyphenateAcrossColumns: false,
 +  minWordSpacing: 0.8, maxWordSpacing: 2,
 +  hyphenation: { enabled: false }, // lines break at spaces only
 ```

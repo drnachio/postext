@@ -7,7 +7,8 @@
 
   fonts.py instance VARIABLE.ttf --out fonts/ --stem Newsreader --weights 400,700
         [--italic] [--axis opsz=16 --axis wdth=100]
-      Static instances of a variable font (Postext wants single static faces):
+      Cut static instances from a variable font when needed (Postext >= 1.134
+      also supports variable fonts natively via `config.fontVariations`):
       writes <stem>-Regular.ttf, <stem>-Bold.ttf… Static fonts are copied.
 
   fonts.py subset FONT... --out fonts/ [--ranges latin,latin-ext,greek,punct,math]

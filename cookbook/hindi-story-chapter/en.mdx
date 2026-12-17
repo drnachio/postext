@@ -45,7 +45,7 @@ The author stands over the versos and the title over the rectos, in Noto Sans De
 
 <Excerpt region="front" />
 
-The note is in the edition's language: `lang=en` on its container divides it by the English patterns inside a Hindi book, and its Hindi names are set from the same face.
+The note is in the edition's language: `lang=en` on its container divides it by the English patterns inside a Hindi book, and its Hindi names are set from the same face. `htmlViewer.overrides` clears print page breaks and running heads so reflowable HTML reads continuously.
 
 ## Variations
 
@@ -55,6 +55,7 @@ If your house style divides no words, switch the patterns off and give the space
 
 ```diff
 -  minWordSpacing: 0.8, maxWordSpacing: 1.6,
+-  hyphenation: { lastWord: 'avoid' }, hyphenateAcrossColumns: false,
 +  minWordSpacing: 0.8, maxWordSpacing: 2,
 +  hyphenation: { enabled: false }, // lines break at spaces only
 ```

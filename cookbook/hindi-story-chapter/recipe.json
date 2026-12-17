@@ -33,6 +33,7 @@
       "paragraph-styles",
       "frontmatter",
       "color-palette",
+      "screen-overrides",
       "pdf-export"
     ]
   },
@@ -48,8 +49,8 @@
     "quotes-by-passage-language"
   ],
   "engine": {
-    "postext": "1.134.0",
-    "postextPdf": "1.134.0"
+    "postext": "1.139.9",
+    "postextPdf": "1.139.9"
   },
   "kit": [
     "core",
@@ -125,7 +126,7 @@
     "content": "MIT"
   },
   "created": "2026-12-13",
-  "updated": "2026-12-13",
+  "updated": "2026-12-17",
   "folio": {
     "paper": {
       "type": "bookWove",

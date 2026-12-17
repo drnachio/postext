@@ -1,17 +1,15 @@
 // ═══ Postext Cookbook · Nº 253 · Callouts placed from the fence ═══
 // https://postext.dev/en/cookbook/code-callouts-from-the-fence
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: none
-// Fonts: IBM Plex Sans, IBM Plex Mono (SIL OFL 1.1) · Needs postext ≥ 1.135.0
-import {
-  buildDocument, prepareFonts, withLoadedFonts, renderPageToCanvas,
-} from 'https://esm.sh/postext';
+// Fonts: IBM Plex Sans, IBM Plex Mono (SIL OFL 1.1) · Needs postext ≥ 1.139.11
+import { buildDocumentWithFonts, renderPageToCanvas } from 'https://esm.sh/postext';
 
 const LANG = 'en'; // @lang: the language of the sample document ('en' | 'es')
 const RECIPE = 'code-callouts-from-the-fence';
 
 // ─── 1 · Design ─────────────────────────────────────────────────────────────
 const palette = { ink: '#1a1d21', muted: '#5f6670', signal: '#e8590c', // text, heads, accent
-  night: '#14202b', code: '#dbe3ea', dim: '#8696a5', // the listings' ground, text, output
+  night: '#14202b', light: '#f4f7fa', code: '#dbe3ea', dim: '#8696a5', // box, opener type, output
   key: '#8fc3f7', str: '#a8d8a0', num: '#f7c27b' }; // JSON keys, strings, numbers
 const col = (id) => ({ hex: palette[id], model: 'hex', paletteId: id });
 // The engine's defaults link to 'main-color': point it at the accent, so nothing prints blue.
@@ -38,12 +36,12 @@ const callouts = {
 
 // #region listing: a dark box, the file's name in the accent
 const codeStyle = {
-  fontFamily: MONO, fontSize: pt(8.2), lineHeight: pt(12), color: col('code'),
+  fontFamily: MONO, fontSize: pt(8.2), lineHeight: pt(11.6), color: col('code'),
   background: col('night'), border: { enabled: false },
-  padding: { top: mm(4), right: mm(5), bottom: mm(4), left: mm(5) },
+  padding: { top: mm(3.4), right: mm(5), bottom: mm(3.4), left: mm(5) },
   marginTop: pt(LEAD / 2), marginBottom: pt(LEAD / 3),
   titleStyle: { fontFamily: MONO, fontSize: pt(7.5), fontWeight: 600, color: col('signal'),
-    letterSpacing: pt(0.4), gap: mm(2.5) },
+    letterSpacing: pt(0.4), gap: mm(2.2) },
   callouts, tokens: tokens(),
   inline: { fontSize: em(0.88) }, // `pool` in running text
 };
@@ -79,17 +77,23 @@ const text = (id, content, family, size, look, placement) => ({ kind: 'text', id
   fontFamily: family, fontSize: pt(size), color: col('ink'), placement, ...look, align: 'left' });
 const below = (id, y, width) => ({ anchor: { to: `#${id}`, edge: 'below' },
   offset: { x: ZERO, y: mm(y) }, size: { width } });
-const opener = { enabled: true, slot: { elements: [
-  text('kicker', '{attr.kicker}', MONO, 8, { fontWeight: 600, letterSpacing: pt(1.4),
+const opener = { enabled: true, minHeight: mm(34), slot: { elements: [
+  { kind: 'box', id: 'band', style: { backgroundColor: col('night') },
+    placement: { anchor: { to: 'container', edge: 'top-left' }, offset: { x: ZERO, y: ZERO },
+      size: { width: 'fill', height: mm(30.5) } } },
+  { kind: 'box', id: 'stripe', style: { backgroundColor: col('signal') },
+    placement: { anchor: { to: 'container', edge: 'top-left' }, offset: { x: ZERO, y: ZERO },
+      size: { width: mm(1.6), height: mm(30.5) } } },
+  text('kicker', '{attr.kicker}', MONO, 7.5, { fontWeight: 600, letterSpacing: pt(1.4),
     textTransform: 'uppercase', color: col('signal') },
-  { anchor: { to: 'container', edge: 'top-left' }, offset: { x: ZERO, y: mm(2) } }),
-  text('title', '{titleText}', SANS, 26, { fontWeight: 700, lineHeight: 1.1 },
-    below('kicker', 3, 'fill')),
-  text('lead', '{attr.lead}', SANS, 10.5, { color: col('muted'), lineHeight: 1.4 },
-    below('title', 4, mm(112))),
+  { anchor: { to: 'container', edge: 'top-left' }, offset: { x: mm(6.5), y: mm(3.4) } }),
+  text('title', '{titleText}', SANS, 21, { fontWeight: 700, lineHeight: 1.1, color: col('light') },
+    below('kicker', 1.4, mm(117))),
+  text('lead', '{attr.lead}', SANS, 9.5, { color: col('code'), lineHeight: 1.35 },
+    below('title', 1.8, mm(117))),
 ] } };
 
-const config = () => ({
+const config = {
   locale: t({ en: 'en-us', es: 'es' }),
   colorPalette, orderedLists, codeStyle, paragraphStyles: [resume],
   // #region page: a 170 × 240 mm handbook, one column
@@ -99,7 +103,7 @@ const config = () => ({
   // #endregion
   bodyText: { fontFamily: SANS, fontSize: pt(9.5), lineHeight: pt(LEAD), color: col('ink'),
     boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('signal'),
-    firstLineIndent: mm(4.5), indentAfterHeading: false },
+    firstLineIndent: mm(4.5), indentAfterHeading: false, avoidRunts: true },
   headings: { fontFamily: SANS, color: col('ink'), fontWeight: 700, levels: [
     { level: 1, breakBefore: { enabled: true, parity: 'odd' }, advancedDesign: opener },
     { level: 2, fontSize: pt(12), lineHeight: pt(LEAD),
@@ -114,7 +118,8 @@ const config = () => ({
   footer: { elements: [head('drop-folio', '{pageNumber}', 'all', 'top', 0, {
     ...folio, pages: 'opener', // the opener has no running head: its folio drops to the foot
     placement: { anchor: { to: 'container', edge: 'top' }, offset: { x: ZERO, y: mm(9) } } })] },
-});
+  htmlViewer: { overrides: { header: { elements: [] }, footer: { elements: [] } } },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
@@ -125,9 +130,7 @@ const FONTS = { 'IBM Plex Sans': ['400', '400i', '600', '700'],
   'IBM Plex Mono': ['400', '600', '700'] };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
-await prepareFonts(markdown, config(), kitFonts(FONTS));
-const build = () => buildDocument({ markdown, continuation }, config());
-const doc = await withLoadedFonts(build, { ...kitFonts(FONTS), text: markdown });
+const doc = await buildDocumentWithFonts({ markdown, continuation }, config, kitFonts(FONTS));
 showPages(doc, {
   title: t({ en: 'Relay Operations Handbook', es: 'Manual de operación de Relay' }) });
 

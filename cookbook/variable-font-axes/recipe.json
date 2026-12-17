@@ -25,9 +25,13 @@
       "paragraph-styles",
       "heading-styles",
       "opener-design",
+      "opener-band",
       "heading-attributes",
       "design-elements",
       "running-heads",
+      "callout-styles",
+      "table-style",
+      "hyphenation-languages",
       "color-palette",
       "frontmatter",
       "pdf-export"
@@ -42,8 +46,8 @@
     "symbol-font-for-logic"
   ],
   "engine": {
-    "postext": "1.134.0",
-    "postextPdf": "1.134.0"
+    "postext": "1.139.11",
+    "postextPdf": "1.139.11"
   },
   "kit": [
     "core",
@@ -98,7 +102,7 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-12-13",
-  "updated": "2026-12-13",
+  "updated": "2026-12-17",
   "folio": {
     "paper": {
       "type": "coatedMatte",

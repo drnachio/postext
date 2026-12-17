@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "code-callouts-from-the-fence",
-  "sourceHash": "92d136e1b427fedfd6a3f4da7ff4d37418d0e19a5292ac5b6c0869206cb532cf",
+  "sourceHash": "5455b9d8fc950ff945279acc5e02cf0230b07c2f83e0f3323ef632481ed2860a",
   "engine": {
-    "postext": "1.135.0",
+    "postext": "1.139.11",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-13T18:40:24.405Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-17T11:54:51.888Z",
   "variants": {
     "en": {
-      "hash8": "a8084f64",
-      "vdtHash": "ecd1ef99bf7975008b2ec655f1cbe774a029b7ab",
+      "hash8": "0a4d7e19",
+      "vdtHash": "830f1628858dfa1ded597318d4182a1fbd73b881",
       "timings": {
-        "importMs": 545,
-        "fontsMs": 103,
-        "buildMs": 89,
-        "totalMs": 1338,
+        "importMs": 165,
+        "fontsMs": 1,
+        "buildMs": 59,
+        "totalMs": 977,
         "builds": 1
       },
       "specimen": {
@@ -37,7 +37,7 @@
           "IBM Plex Sans"
         ],
         "pages": 3,
-        "ownLines": 120
+        "ownLines": 123
       },
       "pages": [
         {
@@ -48,7 +48,7 @@
           "h": 1412,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 89028,
+          "bytes": 86974,
           "alt": "Opening page 41: Deploying a release."
         },
         {
@@ -59,7 +59,7 @@
           "h": 1412,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 104446,
+          "bytes": 103954,
           "alt": "Page 42: The deploy script."
         },
         {
@@ -70,7 +70,7 @@
           "h": 1412,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 91348,
+          "bytes": 92084,
           "alt": "Page 43: Checking the release."
         }
       ],
@@ -89,7 +89,7 @@
         "file480": "card.480.webp",
         "w": 960,
         "h": 720,
-        "mode": "page"
+        "mode": "loupe"
       },
       "og": {
         "file": "og.jpg",
@@ -98,24 +98,24 @@
       },
       "sandbox": {
         "file": "code-callouts-from-the-fence.postext",
-        "bytes": 21141,
+        "bytes": 26734,
+        "folio": "8a6ef491",
         "chapters": [
           {
             "pages": 3,
-            "hash": "a044f44e38c6620c",
-            "lines": "443fe5d421b0c2a2"
+            "hash": "cb616ced6d008467",
+            "lines": "39687338420d26ec"
           }
         ]
       },
       "detected": {
         "apis": [
-          "buildDocument",
-          "prepareFonts",
-          "renderPageToCanvas",
-          "withLoadedFonts"
+          "buildDocumentWithFonts",
+          "renderPageToCanvas"
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -216,6 +216,10 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
           "layout",
           "layout.layoutType",
           "locale",
@@ -244,14 +248,15 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 226,
-        "designElements": 8,
+        "configLeaves": 251,
+        "designElements": 10,
         "directives": [
           ":::paragraphs"
         ],
@@ -304,7 +309,8 @@
           "math",
           "opener-design",
           "page-role-filters",
-          "paragraph-styles"
+          "paragraph-styles",
+          "screen-overrides"
         ],
         "suggestedLevel": 3
       },
@@ -314,17 +320,12 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.79
+          "worst": 1.77
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
-          {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 22.7 % colour, pictures or display type (aim for 25 %+)"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -344,13 +345,13 @@
       }
     },
     "es": {
-      "hash8": "333c366d",
-      "vdtHash": "cd58e6c63ecd964465c89f81520aa71804b2bae0",
+      "hash8": "eea1b84e",
+      "vdtHash": "5d5bd60b8af759231e6c45efb34baeaf792e4694",
       "timings": {
-        "importMs": 546,
-        "fontsMs": 110,
-        "buildMs": 87,
-        "totalMs": 1340,
+        "importMs": 165,
+        "fontsMs": 0,
+        "buildMs": 61,
+        "totalMs": 930,
         "builds": 1
       },
       "specimen": {
@@ -371,7 +372,7 @@
           "IBM Plex Sans"
         ],
         "pages": 3,
-        "ownLines": 120
+        "ownLines": 123
       },
       "pages": [
         {
@@ -382,7 +383,7 @@
           "h": 1412,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 91992,
+          "bytes": 87610,
           "alt": "Página de apertura 41: Desplegar una versión."
         },
         {
@@ -393,7 +394,7 @@
           "h": 1412,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 104590,
+          "bytes": 107826,
           "alt": "Página 42: El script de despliegue."
         },
         {
@@ -404,7 +405,7 @@
           "h": 1412,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 88706,
+          "bytes": 94408,
           "alt": "Página 43: Comprobar la versión."
         }
       ],
@@ -423,7 +424,7 @@
         "file480": "card.480.webp",
         "w": 960,
         "h": 720,
-        "mode": "page"
+        "mode": "loupe"
       },
       "og": {
         "file": "og.jpg",
@@ -432,24 +433,24 @@
       },
       "sandbox": {
         "file": "code-callouts-from-the-fence.postext",
-        "bytes": 21008,
+        "bytes": 26805,
+        "folio": "8a6ef491",
         "chapters": [
           {
             "pages": 3,
-            "hash": "595c3bcbee0e816b",
-            "lines": "96266f2e12cb7b52"
+            "hash": "1b87b4aa0256f7da",
+            "lines": "0dd98939c3ef60e5"
           }
         ]
       },
       "detected": {
         "apis": [
-          "buildDocument",
-          "prepareFonts",
-          "renderPageToCanvas",
-          "withLoadedFonts"
+          "buildDocumentWithFonts",
+          "renderPageToCanvas"
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -550,6 +551,10 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
           "layout",
           "layout.layoutType",
           "locale",
@@ -578,14 +583,15 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 226,
-        "designElements": 8,
+        "configLeaves": 251,
+        "designElements": 10,
         "directives": [
           ":::paragraphs"
         ],
@@ -638,7 +644,8 @@
           "math",
           "opener-design",
           "page-role-filters",
-          "paragraph-styles"
+          "paragraph-styles",
+          "screen-overrides"
         ],
         "suggestedLevel": 3
       },
@@ -648,27 +655,12 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.91
+          "worst": 1.56
         },
         "raggedLines": {
           "count": 0
         },
-        "runtFixes": {
-          "count": 1,
-          "tracked": 1,
-          "worst": 10
-        },
         "findings": [
-          {
-            "check": "C35",
-            "severity": "info",
-            "detail": "1 paragraph set a line short with tracking (worst −10‰, the cap): p. 3 −10‰ “Un despliegue correcto no imprime nada, porque c…”"
-          },
-          {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 22.7 % colour, pictures or display type (aim for 25 %+)"
-          },
           {
             "check": "sandbox",
             "severity": "info",

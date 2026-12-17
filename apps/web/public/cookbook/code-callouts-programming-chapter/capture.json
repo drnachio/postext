@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "code-callouts-programming-chapter",
-  "sourceHash": "80639cbfa20fe793534e79e5eea225a2d155b11e6af7d629b43b039e32d2e4bf",
+  "sourceHash": "c0b83ef7bff68bf35326b905becbe5ebb8c75bd412a0fe6747eed8d4ed16a440",
   "engine": {
-    "postext": "1.135.0",
+    "postext": "1.139.11",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-13T18:40:21.616Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-17T11:44:45.747Z",
   "variants": {
     "en": {
-      "hash8": "08dfdb56",
-      "vdtHash": "572c664e2ae756189bf2bda1531c0d90b961533a",
+      "hash8": "250c4bff",
+      "vdtHash": "41d16e4f57814a9ffb2096cbf47b0c62cf716fd4",
       "timings": {
-        "importMs": 1367,
-        "fontsMs": 512,
-        "buildMs": 98,
-        "totalMs": 2585,
+        "importMs": 195,
+        "fontsMs": 0,
+        "buildMs": 65,
+        "totalMs": 996,
         "builds": 1
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Source Sans 3"
         ],
         "pages": 3,
-        "ownLines": 104
+        "ownLines": 108
       },
       "pages": [
         {
@@ -49,7 +49,7 @@
           "h": 1257,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 67864,
+          "bytes": 81514,
           "alt": "Opening page 73: Data that says what it is."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1257,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 95730,
+          "bytes": 108276,
           "alt": "Page 74: Records in a stream."
         },
         {
@@ -71,7 +71,7 @@
           "h": 1257,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 60996,
+          "bytes": 94378,
           "alt": "Page 75: Where records stop."
         }
       ],
@@ -90,7 +90,7 @@
         "file480": "card.480.webp",
         "w": 960,
         "h": 720,
-        "mode": "page"
+        "mode": "loupe"
       },
       "og": {
         "file": "og.jpg",
@@ -99,24 +99,24 @@
       },
       "sandbox": {
         "file": "code-callouts-programming-chapter.postext",
-        "bytes": 20559,
+        "bytes": 22860,
+        "folio": "3edd2926",
         "chapters": [
           {
             "pages": 3,
-            "hash": "ab89f32a8b6b770a",
-            "lines": "ed622e5937030833"
+            "hash": "9d454c473e820ce3",
+            "lines": "491c800d9241a02d"
           }
         ]
       },
       "detected": {
         "apis": [
-          "buildDocument",
-          "prepareFonts",
-          "renderPageToCanvas",
-          "withLoadedFonts"
+          "buildDocumentWithFonts",
+          "renderPageToCanvas"
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -200,6 +200,10 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
           "layout",
           "layout.layoutType",
           "locale",
@@ -228,14 +232,15 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 186,
-        "designElements": 8,
+        "configLeaves": 212,
+        "designElements": 10,
         "directives": [
           ":::paragraphs"
         ],
@@ -281,26 +286,32 @@
           "heading-attributes",
           "opener-design",
           "page-role-filters",
-          "paragraph-styles"
+          "paragraph-styles",
+          "screen-overrides"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 3,
+        "iterationCount": 2,
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.49
+          "worst": 1.98
         },
         "raggedLines": {
           "count": 0
         },
+        "runtFixes": {
+          "count": 1,
+          "tracked": 1,
+          "worst": 10
+        },
         "findings": [
           {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 11.4 % colour, pictures or display type (aim for 25 %+)"
+            "check": "C35",
+            "severity": "info",
+            "detail": "1 paragraph set a line short with tracking (worst −10‰, the cap): p. 2 −10‰ “Keeps orders from Monday onward. The accessor da…”"
           },
           {
             "check": "sandbox",
@@ -321,13 +332,13 @@
       }
     },
     "es": {
-      "hash8": "98850ff6",
-      "vdtHash": "e69eb040346e88a8cb618a67f35ce12e74fd42ec",
+      "hash8": "427ba18d",
+      "vdtHash": "13a8dc73568a02e1417d2d6acf1c48b3586d23d7",
       "timings": {
-        "importMs": 1365,
-        "fontsMs": 515,
-        "buildMs": 96,
-        "totalMs": 2586,
+        "importMs": 195,
+        "fontsMs": 0,
+        "buildMs": 58,
+        "totalMs": 982,
         "builds": 1
       },
       "specimen": {
@@ -349,7 +360,7 @@
           "Source Sans 3"
         ],
         "pages": 3,
-        "ownLines": 104
+        "ownLines": 108
       },
       "pages": [
         {
@@ -360,7 +371,7 @@
           "h": 1257,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 74504,
+          "bytes": 83218,
           "alt": "Página de apertura 73: Datos que dicen lo que son."
         },
         {
@@ -371,7 +382,7 @@
           "h": 1257,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 88780,
+          "bytes": 117932,
           "alt": "Página 74: Records en un stream."
         },
         {
@@ -382,7 +393,7 @@
           "h": 1257,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 80636,
+          "bytes": 98960,
           "alt": "Página 75: Dónde se acaban los records."
         }
       ],
@@ -401,7 +412,7 @@
         "file480": "card.480.webp",
         "w": 960,
         "h": 720,
-        "mode": "page"
+        "mode": "loupe"
       },
       "og": {
         "file": "og.jpg",
@@ -410,24 +421,24 @@
       },
       "sandbox": {
         "file": "code-callouts-programming-chapter.postext",
-        "bytes": 20179,
+        "bytes": 23157,
+        "folio": "3edd2926",
         "chapters": [
           {
             "pages": 3,
-            "hash": "2d7512c2210150b6",
-            "lines": "1d5b2c28d904358a"
+            "hash": "d21ca47479c97d22",
+            "lines": "934fc3c92da599af"
           }
         ]
       },
       "detected": {
         "apis": [
-          "buildDocument",
-          "prepareFonts",
-          "renderPageToCanvas",
-          "withLoadedFonts"
+          "buildDocumentWithFonts",
+          "renderPageToCanvas"
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -511,6 +522,10 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
           "layout",
           "layout.layoutType",
           "locale",
@@ -539,14 +554,15 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 186,
-        "designElements": 8,
+        "configLeaves": 212,
+        "designElements": 10,
         "directives": [
           ":::paragraphs"
         ],
@@ -592,27 +608,23 @@
           "heading-attributes",
           "opener-design",
           "page-role-filters",
-          "paragraph-styles"
+          "paragraph-styles",
+          "screen-overrides"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 3,
+        "iterationCount": 1,
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.68
+          "worst": 1.77
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
-          {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 12.4 % colour, pictures or display type (aim for 25 %+)"
-          },
           {
             "check": "sandbox",
             "severity": "info",

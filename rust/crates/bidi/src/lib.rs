@@ -41,6 +41,40 @@ pub const MAX_DEPTH: u8 = 125;
 
 const NO_STRONG: u8 = u8::MAX;
 
+/// Explicit formatting and directional isolate classes (UAX #9 X1–X8).
+const EXPLICIT_MASK: u32 =
+    (1 << LRE) | (1 << LRO) | (1 << RLE) | (1 << RLO) | (1 << PDF) | (1 << LRI) | (1 << RLI) | (1 << FSI) | (1 << PDI);
+
+/// Classes that can produce a level other than 1 (0 or 2+) in a level-1 paragraph.
+/// Without any of these (and with `paragraph_level == 1`), W1–W7/N0–N2/I1–I2 leave
+/// every kept and removed unit at level 1 regardless of `arabic_lead` or brackets.
+const PURE_RTL_FORBIDDEN: u32 = EXPLICIT_MASK | (1 << L) | (1 << EN) | (1 << AN);
+
+/// Classes that can produce a level other than 0 (1 or 2+) in a level-0 paragraph.
+/// Without any of these (and with `base_level <= 0`), `sos == L` and no `R`/`AL`/`AN`
+/// exists, so W2 never produces `AN`, W7 turns all `EN` to `L`, N0–N2 turns all
+/// neutrals to `L`, and I1 leaves every unit at level 0.
+const PURE_LTR_FORBIDDEN: u32 = EXPLICIT_MASK | (1 << R) | (1 << AL) | (1 << AN);
+
+const RTL_STRONG_MASK: u32 = (1 << R) | (1 << AL);
+
+#[inline]
+fn try_uniform_fast_path(n: usize, seen_mask: u32, base_level: i8, levels: &mut Vec<u8>) -> Option<u8> {
+    if (seen_mask & PURE_RTL_FORBIDDEN) == 0
+        && (base_level == 1 || (base_level < 0 && (seen_mask & (1 << B)) == 0 && (seen_mask & RTL_STRONG_MASK) != 0))
+    {
+        levels.clear();
+        levels.resize(n, 1);
+        return Some(1);
+    }
+    if base_level <= 0 && (seen_mask & PURE_LTR_FORBIDDEN) == 0 {
+        levels.clear();
+        levels.resize(n, 0);
+        return Some(0);
+    }
+    None
+}
+
 /// A directional isolate span `[start, end)` in UTF-16 code units.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Isolate {
@@ -224,13 +258,14 @@ impl WorkBuf {
     }
 
     /// Computes per-UTF-16-code-unit `Bidi_Class` codes (with `TAIL` for
-    /// surrogate low units) into `out`.
-    pub fn classes_of(&mut self, text: &[u16], out: &mut Vec<u8>) {
+    /// surrogate low units) into `out` and returns the bitmask of seen classes.
+    fn classes_of_masked(&mut self, text: &[u16], out: &mut Vec<u8>) -> u32 {
         self.ensure_bmp();
         let n = text.len();
         out.clear();
         out.resize(n, L);
         let bmp = &self.bmp;
+        let mut seen_mask = 0u32;
         let mut i = 0;
         while i < n {
             let u = text[i];
@@ -238,15 +273,26 @@ impl WorkBuf {
                 let lo = text[i + 1];
                 if (0xdc00..=0xdfff).contains(&lo) {
                     let cp = (u32::from(u - 0xd800) << 10) + u32::from(lo - 0xdc00) + 0x10000;
-                    out[i] = class_code_astral(cp);
+                    let cls = class_code_astral(cp);
+                    out[i] = cls;
                     out[i + 1] = TAIL;
+                    seen_mask |= (1u32 << u32::from(cls)) | (1u32 << u32::from(TAIL));
                     i += 2;
                     continue;
                 }
             }
-            out[i] = bmp[u as usize];
+            let cls = bmp[u as usize];
+            out[i] = cls;
+            seen_mask |= 1u32 << u32::from(cls);
             i += 1;
         }
+        seen_mask
+    }
+
+    /// Computes per-UTF-16-code-unit `Bidi_Class` codes (with `TAIL` for
+    /// surrogate low units) into `out`.
+    pub fn classes_of(&mut self, text: &[u16], out: &mut Vec<u8>) {
+        let _ = self.classes_of_masked(text, out);
     }
 }
 
@@ -285,6 +331,25 @@ fn first_strong(cls: &[u8], match_pdi: &[i32], from: usize, to: usize) -> i8 {
 /// `text` and `map` are passed for rule N0 paired brackets (`None` skips N0,
 /// matching `BidiTest.txt`).
 pub fn resolve_classes(
+    cls: &[u8],
+    base_level: i8,
+    text: Option<&[u16]>,
+    map: Option<&[i32]>,
+    arabic_lead: bool,
+    ws: &mut WorkBuf,
+    levels: &mut Vec<u8>,
+) -> u8 {
+    let mut seen_mask = 0u32;
+    for &c in cls {
+        seen_mask |= 1u32 << u32::from(c);
+    }
+    if let Some(par) = try_uniform_fast_path(cls.len(), seen_mask, base_level, levels) {
+        return par;
+    }
+    resolve_classes_full(cls, base_level, text, map, arabic_lead, ws, levels)
+}
+
+fn resolve_classes_full(
     cls: &[u8],
     base_level: i8,
     text: Option<&[u16]>,
@@ -774,9 +839,12 @@ pub fn resolve_paragraph(
     classes: &mut Vec<u8>,
     levels: &mut Vec<u8>,
 ) -> u8 {
-    ws.classes_of(text, classes);
+    let seen_mask = ws.classes_of_masked(text, classes);
     if isolates.is_empty() {
-        return resolve_classes(classes, base_level, Some(text), None, arabic_lead, ws, levels);
+        if let Some(par) = try_uniform_fast_path(classes.len(), seen_mask, base_level, levels) {
+            return par;
+        }
+        return resolve_classes_full(classes, base_level, Some(text), None, arabic_lead, ws, levels);
     }
 
     // Insert isolate controls as virtual characters, resolve, and project back.
@@ -1128,5 +1196,73 @@ mod tests {
         assert_eq!(mirrored_code_point(b'(' as u32), b')' as u32);
         assert_eq!(mirrored_code_point(0xFD3E), 0xFD3E);
         assert_eq!(mirrored_code_point(0x2264), 0x2265);
+    }
+
+    #[test]
+    fn uniform_fast_path_matches_full_algorithm() {
+        let mut ws = WorkBuf::default();
+        let mut fast_levels = Vec::new();
+        let mut slow_levels = Vec::new();
+        let all_classes: Vec<u8> = (0..=TAIL).collect();
+        // Every 1-class and 2-class sequence, across all base_level and arabic_lead settings.
+        for &base in &[-1i8, 0, 1] {
+            for &arabic_lead in &[false, true] {
+                for &a in &all_classes {
+                    let seq1 = [a];
+                    let p_fast = resolve_classes(&seq1, base, None, None, arabic_lead, &mut ws, &mut fast_levels);
+                    let p_slow = resolve_classes_full(&seq1, base, None, None, arabic_lead, &mut ws, &mut slow_levels);
+                    assert_eq!(
+                        (p_fast, &fast_levels),
+                        (p_slow, &slow_levels),
+                        "1-cls {a} base={base} al={arabic_lead}"
+                    );
+                    for &b in &all_classes {
+                        let seq2 = [a, b];
+                        let p_fast = resolve_classes(&seq2, base, None, None, arabic_lead, &mut ws, &mut fast_levels);
+                        let p_slow =
+                            resolve_classes_full(&seq2, base, None, None, arabic_lead, &mut ws, &mut slow_levels);
+                        assert_eq!(
+                            (p_fast, &fast_levels),
+                            (p_slow, &slow_levels),
+                            "2-cls [{a},{b}] base={base} al={arabic_lead}"
+                        );
+                    }
+                }
+            }
+        }
+        // Bracketed pure-RTL and pure-LTR paragraphs (including EN in LTR, NSM, B, punctuation).
+        let samples = [
+            "قَالَ الْمَلِكُ (شَهْرَيَارُ) لِشَهْرَزَادَ: مَا هَذَا؟",
+            "Hello (world) 123-456 +78.90%!",
+            "123 + 456 (789)",
+            "\nقَالَ",
+            "   \t\n   ",
+            "(\u{064E}ب)",
+        ];
+        let mut classes = Vec::new();
+        for s in samples {
+            let utf16: Vec<u16> = s.encode_utf16().collect();
+            ws.classes_of(&utf16, &mut classes);
+            for &base in &[-1i8, 0, 1] {
+                for &arabic_lead in &[false, true] {
+                    let p_fast =
+                        resolve_paragraph(&utf16, base, &[], arabic_lead, &mut ws, &mut classes, &mut fast_levels);
+                    let p_slow = resolve_classes_full(
+                        &classes,
+                        base,
+                        Some(&utf16),
+                        None,
+                        arabic_lead,
+                        &mut ws,
+                        &mut slow_levels,
+                    );
+                    assert_eq!(
+                        (p_fast, &fast_levels),
+                        (p_slow, &slow_levels),
+                        "sample={s:?} base={base} al={arabic_lead}"
+                    );
+                }
+            }
+        }
     }
 }

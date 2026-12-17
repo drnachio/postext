@@ -294,6 +294,8 @@ export interface DocumentTexts {
 }
 
 const ASCII_CHARS: readonly string[] = Array.from({ length: 128 }, (_, i) => String.fromCharCode(i));
+const BMP_POOL: Uint32Array[] = [];
+const BMP_POOL_MAX = 32;
 
 export function readDocumentTexts(doc: VDTDocument): DocumentTexts {
   // Per-font BMP bitset (Uint32Array(2048) = 8 KB) + astral set (#2160):
@@ -311,7 +313,7 @@ export function readDocumentTexts(doc: VDTDocument): DocumentTexts {
     if (!font || !text) return;
     if (font !== font0) {
       let scan = scans.get(font);
-      if (!scan) scans.set(font, (scan = { chars: new Set(), bmp: new Uint32Array(2048) }));
+      if (!scan) scans.set(font, (scan = { chars: new Set(), bmp: BMP_POOL.pop() ?? new Uint32Array(2048) }));
       font0 = font;
       scan0 = scan;
     }
@@ -351,30 +353,38 @@ export function readDocumentTexts(doc: VDTDocument): DocumentTexts {
       }
     }
   };
-  const blocks = new Set(doc.blocks);
-  for (const page of doc.pages) {
-    if (page.floats) for (const b of page.floats) blocks.add(b);
-    if (page.marginNotes) for (const b of page.marginNotes) blocks.add(b);
-  }
-  for (const block of blocks) {
-    if (standsAsMade(block)) {
-      const texts = keptTexts(block, readBlockTexts);
-      for (let i = 0; i < texts.length; i += 2) add(texts[i], texts[i + 1]);
-    } else {
-      readBlockTexts(block, add);
+  try {
+    const blocks = new Set(doc.blocks);
+    for (const page of doc.pages) {
+      if (page.floats) for (const b of page.floats) blocks.add(b);
+      if (page.marginNotes) for (const b of page.marginNotes) blocks.add(b);
+    }
+    for (const block of blocks) {
+      if (standsAsMade(block)) {
+        const texts = keptTexts(block, readBlockTexts);
+        for (let i = 0; i < texts.length; i += 2) add(texts[i], texts[i + 1]);
+      } else {
+        readBlockTexts(block, add);
+      }
+    }
+    for (const page of doc.pages) {
+      if (standsAsMade(page)) {
+        const texts = keptTexts(page, (p, a) => walkTexts(p, a));
+        for (let i = 0; i < texts.length; i += 2) add(texts[i], texts[i + 1]);
+      } else {
+        walkTexts(page, add);
+      }
+    }
+    const out = new Map<string, Set<string>>();
+    for (const [font, scan] of scans) out.set(font, scan.chars);
+    return { chars: out, texts: new Map(), complete: true };
+  } finally {
+    for (const scan of scans.values()) {
+      if (BMP_POOL.length >= BMP_POOL_MAX) break;
+      scan.bmp.fill(0);
+      BMP_POOL.push(scan.bmp);
     }
   }
-  for (const page of doc.pages) {
-    if (standsAsMade(page)) {
-      const texts = keptTexts(page, (p, a) => walkTexts(p, a));
-      for (let i = 0; i < texts.length; i += 2) add(texts[i], texts[i + 1]);
-    } else {
-      walkTexts(page, add);
-    }
-  }
-  const out = new Map<string, Set<string>>();
-  for (const [font, scan] of scans) out.set(font, scan.chars);
-  return { chars: out, texts: new Map(), complete: true };
 }
 
 /** The texts of a block or a page that stands as the build before made

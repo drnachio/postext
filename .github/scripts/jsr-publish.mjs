@@ -123,6 +123,43 @@ function withoutComments(text, file) {
   return candidate.length < cleaned.length ? candidate : cleaned;
 }
 
+/** Rewrite relative `.js` specifiers in a staged `.d.ts` file to `.d.ts`
+ *  when the `.js` module was bundled into shared chunks and only its `.d.ts`
+ *  exists on disk. TypeScript resolves `.js` → `.d.ts` automatically, while
+ *  JSR's server-side `deno_doc` generator requires the referenced file to exist. */
+function rewriteDtsSpecifiers(text, file) {
+  const sf = ts.createSourceFile(basename(file), text, ts.ScriptTarget.Latest, false, ts.ScriptKind.TS);
+  const replacements = [];
+  const visit = (node) => {
+    let literal = null;
+    if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier)) {
+      literal = node.moduleSpecifier;
+    } else if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument) && ts.isStringLiteral(node.argument.literal)) {
+      literal = node.argument.literal;
+    } else if (ts.isModuleDeclaration(node) && ts.isStringLiteral(node.name)) {
+      literal = node.name;
+    } else if (ts.isExternalModuleReference(node) && ts.isStringLiteral(node.expression)) {
+      literal = node.expression;
+    }
+    if (literal && literal.text.startsWith('.') && literal.text.endsWith('.js')) {
+      const targetJs = join(dirname(file), literal.text);
+      const targetDts = targetJs.replace(/\.js$/, '.d.ts');
+      if (!existsSync(targetJs) && existsSync(targetDts)) {
+        replacements.push([literal.getStart(sf) + 1, literal.getEnd() - 1, literal.text.replace(/\.js$/, '.d.ts')]);
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sf);
+  if (replacements.length === 0) return text;
+  replacements.sort((a, b) => b[0] - a[0]);
+  let out = text;
+  for (const [start, end, next] of replacements) {
+    out = out.slice(0, start) + next + out.slice(end);
+  }
+  return out;
+}
+
 /** Ready one file for JSR, in place. JSR refuses a package whose types
  *  widen the global scope (`declare global`) only once the upload is on
  *  the server, which a dry run does not reach: fail here instead. */
@@ -133,6 +170,7 @@ function prepare(file) {
   }
   let text = readFileSync(file, 'utf8').replace(/^\/\/\/ <reference lib="[^"]*" \/>\r?\n/m, '');
   if (file.endsWith('.js')) text = withoutComments(text, file);
+  if (file.endsWith('.d.ts')) text = rewriteDtsSpecifiers(text, file);
   text = text.replace(/^\/\/# sourceMappingURL=.*$/m, '');
   if (file.endsWith('.d.ts') && /^export \{\};\s*$/.test(text)) {
     const siblingJs = file.replace(/\.d\.ts$/, '.js');

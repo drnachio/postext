@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "colour-emoji-in-print",
-  "sourceHash": "746450e1984d4ceee5d98a740120ff0b0b6a0c10c477ddcbe3edab95fdb60bbd",
+  "sourceHash": "839c1499cc36df008fd3c9b8afdf998c189623f745a8f52f69b59c235bb1072c",
   "engine": {
-    "postext": "1.134.0",
-    "postextPdf": "1.134.0",
+    "postext": "1.139.11",
+    "postextPdf": "1.139.11",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-13T05:20:52.790Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-17T11:12:56.726Z",
   "variants": {
     "en": {
-      "hash8": "5a018cd4",
-      "vdtHash": "e639502d732bb07f05954cca4fb47e1c833a1eb2",
+      "hash8": "f3fdef03",
+      "vdtHash": "c5e9d7c134963139baba5f0f8fc642a95e6f99bd",
       "timings": {
-        "importMs": 697,
-        "fontsMs": 24,
-        "buildMs": 42,
-        "totalMs": 1561,
+        "importMs": 251,
+        "fontsMs": 26,
+        "buildMs": 51,
+        "totalMs": 1024,
         "builds": 1
       },
       "specimen": {
@@ -30,15 +30,15 @@
         "mirror": false,
         "body": {
           "family": "Nunito Sans",
-          "sizePt": 10,
-          "leadingPt": 15
+          "sizePt": 9.5,
+          "leadingPt": 13.3
         },
         "families": [
           "Fraunces",
           "Nunito Sans"
         ],
-        "pages": 3,
-        "ownLines": 102
+        "pages": 2,
+        "ownLines": 133
       },
       "pages": [
         {
@@ -49,7 +49,7 @@
           "h": 1419,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 74768,
+          "bytes": 88854,
           "alt": "Page 1: The Plot Letter 🌱."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 98958,
+          "bytes": 100988,
           "alt": "Page 2: 🐝 Bees in the borders."
         }
       ],
@@ -79,7 +79,7 @@
         "file480": "card.480.webp",
         "w": 960,
         "h": 720,
-        "mode": "page"
+        "mode": "crop"
       },
       "og": {
         "file": "og.jpg",
@@ -88,22 +88,21 @@
       },
       "pdf": {
         "file": "colour-emoji-in-print.pdf",
-        "bytes": 131416,
-        "pages": 3
+        "bytes": 131431,
+        "pages": 2
       },
       "sandbox": {
         "file": "colour-emoji-in-print.postext",
-        "bytes": 16525,
+        "bytes": 23625,
         "folio": "46f2ae02",
         "chapters": [
           {
-            "pages": 3,
-            "hash": "d7b2adcea643a48e",
-            "lines": "c1297b73b68704d5"
+            "pages": 2,
+            "hash": "7b8771eed6a21cb6",
+            "lines": "bbde92d05855f6fa"
           }
         ],
         "warnings": [
-          "glyphFallbackAt",
           "glyphFallbackAt",
           "glyphFallbackAt",
           "glyphFallbackAt",
@@ -133,13 +132,18 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
+          "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
           "bodyText.fontSize",
+          "bodyText.italicColor",
           "bodyText.lineHeight",
           "bodyText.paragraphSpacing",
+          "bodyText.referenceColor",
           "bodyText.textAlign",
           "colorPalette",
           "colorPalette[].id",
@@ -157,6 +161,20 @@
           "footer.elements[].placement",
           "header",
           "header.elements",
+          "header.elements[].align",
+          "header.elements[].color",
+          "header.elements[].content",
+          "header.elements[].direction",
+          "header.elements[].fontFamily",
+          "header.elements[].fontSize",
+          "header.elements[].fontWeight",
+          "header.elements[].id",
+          "header.elements[].kind",
+          "header.elements[].letterSpacing",
+          "header.elements[].parity",
+          "header.elements[].placement",
+          "header.elements[].textTransform",
+          "header.elements[].thickness",
           "headingStyles",
           "headingStyles[].advancedDesign",
           "headingStyles[].advancedDesign.enabled",
@@ -174,6 +192,10 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
           "layout",
           "layout.layoutType",
           "locale",
@@ -196,7 +218,10 @@
           "paragraphStyles[].marginTop",
           "symbolFont",
           "unorderedLists",
-          "unorderedLists.color"
+          "unorderedLists.color",
+          "unorderedLists.itemSpacing",
+          "unorderedLists.marginBottom",
+          "unorderedLists.marginTop"
         ],
         "configSections": [
           "bodyText",
@@ -205,6 +230,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -212,8 +238,8 @@
           "symbolFont",
           "unorderedLists"
         ],
-        "configLeaves": 103,
-        "designElements": 4,
+        "configLeaves": 171,
+        "designElements": 8,
         "directives": [
           ":::paragraphs"
         ],
@@ -261,296 +287,7 @@
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
-          "symbol-font"
-        ],
-        "suggestedLevel": 2
-      },
-      "diagnostics": {
-        "converged": true,
-        "iterationCount": 1,
-        "looseLines": {
-          "count": 0,
-          "share": 0,
-          "worst": 0
-        },
-        "raggedLines": {
-          "count": 0
-        },
-        "runtFixes": {
-          "count": 2,
-          "tracked": 2,
-          "worst": 5
-        },
-        "findings": [
-          {
-            "check": "C35",
-            "severity": "info",
-            "detail": "2 paragraphs set a line short with tracking (worst −5‰): p. 1 −5‰ “The soil at the bottom of the site is still cold…”, p. 2 −5‰ “The two hoses at the main taps are for filling c…”"
-          },
-          {
-            "check": "sandbox",
-            "severity": "info",
-            "detail": "book in several languages: en, es"
-          },
-          {
-            "check": "sandbox",
-            "severity": "info",
-            "detail": "book in several languages: en, es"
-          }
-        ]
-      }
-    },
-    "es": {
-      "hash8": "8acd3ef7",
-      "vdtHash": "355934bba4a3a9b6dd344f8f9542e7adac6fd4e3",
-      "timings": {
-        "importMs": 604,
-        "fontsMs": 23,
-        "buildMs": 57,
-        "totalMs": 1625,
-        "builds": 1
-      },
-      "specimen": {
-        "trimMm": [
-          148,
-          210
-        ],
-        "dpi": 150,
-        "layoutType": "single",
-        "mirror": false,
-        "body": {
-          "family": "Nunito Sans",
-          "sizePt": 10,
-          "leadingPt": 15
-        },
-        "families": [
-          "Fraunces",
-          "Nunito Sans"
-        ],
-        "pages": 3,
-        "ownLines": 102
-      },
-      "pages": [
-        {
-          "n": 1,
-          "label": "1",
-          "role": "body",
-          "w": 1000,
-          "h": 1419,
-          "file": "p01.webp",
-          "strip": "p01.s.webp",
-          "bytes": 79142,
-          "alt": "Página 1: La Hoja del Huerto 🌱."
-        },
-        {
-          "n": 2,
-          "label": "2",
-          "role": "body",
-          "w": 1000,
-          "h": 1419,
-          "file": "p02.webp",
-          "strip": "p02.s.webp",
-          "bytes": 97040,
-          "alt": "Página 2: 🐝 Abejas en los márgenes."
-        }
-      ],
-      "spreads": [
-        [
-          null,
-          0
-        ],
-        [
-          1,
-          null
-        ]
-      ],
-      "card": {
-        "file": "card.webp",
-        "file480": "card.480.webp",
-        "w": 960,
-        "h": 720,
-        "mode": "page"
-      },
-      "og": {
-        "file": "og.jpg",
-        "w": 580,
-        "h": 622
-      },
-      "pdf": {
-        "file": "colour-emoji-in-print.pdf",
-        "bytes": 132234,
-        "pages": 3
-      },
-      "sandbox": {
-        "file": "colour-emoji-in-print.postext",
-        "bytes": 16996,
-        "folio": "46f2ae02",
-        "chapters": [
-          {
-            "pages": 3,
-            "hash": "16631d7b7867772b",
-            "lines": "3127d17fc2b9e891"
-          }
-        ],
-        "warnings": [
-          "glyphFallbackAt",
-          "glyphFallbackAt",
-          "glyphFallbackAt",
-          "glyphFallbackAt",
-          "glyphFallbackAt",
-          "glyphFallbackAt",
-          "glyphFallbackAt",
-          "glyphFallbackAt",
-          "glyphFallbackAt",
-          "glyphFallbackAt",
-          "glyphFallbackAt",
-          "glyphFallbackAt",
-          "glyphFallbackAt",
-          "glyphFallbackAt",
-          "glyphFallbackAt",
-          "glyphFallbackAt",
-          "glyphFallbackAt",
-          "glyphFallbackAt",
-          "glyphFallbackAt"
-        ]
-      },
-      "detected": {
-        "apis": [
-          "buildDocumentWithFonts",
-          "decompressWoff2",
-          "renderPageToCanvas",
-          "renderToPdf"
-        ],
-        "configKeys": [
-          "bodyText",
-          "bodyText.boldColor",
-          "bodyText.color",
-          "bodyText.firstLineIndent",
-          "bodyText.fontFamily",
-          "bodyText.fontSize",
-          "bodyText.lineHeight",
-          "bodyText.paragraphSpacing",
-          "bodyText.textAlign",
-          "colorPalette",
-          "colorPalette[].id",
-          "colorPalette[].name",
-          "colorPalette[].value",
-          "footer",
-          "footer.elements",
-          "footer.elements[].color",
-          "footer.elements[].content",
-          "footer.elements[].fontFamily",
-          "footer.elements[].fontSize",
-          "footer.elements[].fontWeight",
-          "footer.elements[].id",
-          "footer.elements[].kind",
-          "footer.elements[].placement",
-          "header",
-          "header.elements",
-          "headingStyles",
-          "headingStyles[].advancedDesign",
-          "headingStyles[].advancedDesign.enabled",
-          "headingStyles[].advancedDesign.minHeight",
-          "headingStyles[].advancedDesign.slot",
-          "headingStyles[].id",
-          "headings",
-          "headings.color",
-          "headings.fontFamily",
-          "headings.fontWeight",
-          "headings.levels",
-          "headings.levels[].breakBefore",
-          "headings.levels[].fontSize",
-          "headings.levels[].level",
-          "headings.levels[].lineHeight",
-          "headings.levels[].marginBottom",
-          "headings.levels[].marginTop",
-          "layout",
-          "layout.layoutType",
-          "locale",
-          "page",
-          "page.backgroundColor",
-          "page.dpi",
-          "page.height",
-          "page.margins",
-          "page.margins.bottom",
-          "page.margins.left",
-          "page.margins.right",
-          "page.margins.top",
-          "page.width",
-          "paragraphStyles",
-          "paragraphStyles[].color",
-          "paragraphStyles[].fontSize",
-          "paragraphStyles[].id",
-          "paragraphStyles[].italic",
-          "paragraphStyles[].lineHeight",
-          "paragraphStyles[].marginTop",
-          "symbolFont",
-          "unorderedLists",
-          "unorderedLists.color"
-        ],
-        "configSections": [
-          "bodyText",
-          "colorPalette",
-          "footer",
-          "header",
-          "headingStyles",
-          "headings",
-          "layout",
-          "locale",
-          "page",
-          "paragraphStyles",
-          "symbolFont",
-          "unorderedLists"
-        ],
-        "configLeaves": 103,
-        "designElements": 4,
-        "directives": [
-          ":::paragraphs"
-        ],
-        "inline": [
-          "{attrs}"
-        ],
-        "resources": {
-          "svg": 0,
-          "bitmap": 0,
-          "table": 0
-        },
-        "fonts": [
-          {
-            "family": "Fraunces",
-            "weight": 600,
-            "style": "normal"
-          },
-          {
-            "family": "Fraunces",
-            "weight": 700,
-            "style": "normal"
-          },
-          {
-            "family": "Nunito Sans",
-            "weight": 400,
-            "style": "italic"
-          },
-          {
-            "family": "Nunito Sans",
-            "weight": 400,
-            "style": "normal"
-          },
-          {
-            "family": "Nunito Sans",
-            "weight": 700,
-            "style": "normal"
-          }
-        ],
-        "features": [
-          "color-fonts",
-          "heading-attributes",
-          "heading-styles",
-          "opener-design",
-          "page-background",
-          "paragraph-styles",
-          "pdf-export",
-          "pdf-fonts",
+          "screen-overrides",
           "symbol-font"
         ],
         "suggestedLevel": 2
@@ -575,7 +312,324 @@
           {
             "check": "C35",
             "severity": "info",
-            "detail": "1 paragraph set a line short with tracking (worst −10‰, the cap): p. 2 −10‰ “Las dos mangueras de las tomas principales son s…”"
+            "detail": "1 paragraph set a line short with tracking (worst −10‰, the cap): p. 1 −10‰ “🍅 Tomatoes and 🥒 cucumbers: set out once night…”"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
+          }
+        ]
+      }
+    },
+    "es": {
+      "hash8": "0f7c3206",
+      "vdtHash": "d078007fb90e4dc898041521942aa95b9a35427b",
+      "timings": {
+        "importMs": 247,
+        "fontsMs": 26,
+        "buildMs": 56,
+        "totalMs": 1026,
+        "builds": 1
+      },
+      "specimen": {
+        "trimMm": [
+          148,
+          210
+        ],
+        "dpi": 150,
+        "layoutType": "single",
+        "mirror": false,
+        "body": {
+          "family": "Nunito Sans",
+          "sizePt": 9.5,
+          "leadingPt": 13.3
+        },
+        "families": [
+          "Fraunces",
+          "Nunito Sans"
+        ],
+        "pages": 2,
+        "ownLines": 133
+      },
+      "pages": [
+        {
+          "n": 1,
+          "label": "1",
+          "role": "body",
+          "w": 1000,
+          "h": 1419,
+          "file": "p01.webp",
+          "strip": "p01.s.webp",
+          "bytes": 99896,
+          "alt": "Página 1: La Hoja del Huerto 🌱."
+        },
+        {
+          "n": 2,
+          "label": "2",
+          "role": "body",
+          "w": 1000,
+          "h": 1419,
+          "file": "p02.webp",
+          "strip": "p02.s.webp",
+          "bytes": 109654,
+          "alt": "Página 2: 🐝 Abejas en los márgenes."
+        }
+      ],
+      "spreads": [
+        [
+          null,
+          0
+        ],
+        [
+          1,
+          null
+        ]
+      ],
+      "card": {
+        "file": "card.webp",
+        "file480": "card.480.webp",
+        "w": 960,
+        "h": 720,
+        "mode": "crop"
+      },
+      "og": {
+        "file": "og.jpg",
+        "w": 580,
+        "h": 622
+      },
+      "pdf": {
+        "file": "colour-emoji-in-print.pdf",
+        "bytes": 132178,
+        "pages": 2
+      },
+      "sandbox": {
+        "file": "colour-emoji-in-print.postext",
+        "bytes": 25624,
+        "folio": "46f2ae02",
+        "chapters": [
+          {
+            "pages": 2,
+            "hash": "aa39ec1cba21b836",
+            "lines": "d0fbe423be2c6bad"
+          }
+        ],
+        "warnings": [
+          "glyphFallbackAt",
+          "glyphFallbackAt",
+          "glyphFallbackAt",
+          "glyphFallbackAt",
+          "glyphFallbackAt",
+          "glyphFallbackAt",
+          "glyphFallbackAt",
+          "glyphFallbackAt",
+          "glyphFallbackAt",
+          "glyphFallbackAt",
+          "glyphFallbackAt",
+          "glyphFallbackAt",
+          "glyphFallbackAt",
+          "glyphFallbackAt",
+          "glyphFallbackAt",
+          "glyphFallbackAt",
+          "glyphFallbackAt",
+          "glyphFallbackAt"
+        ]
+      },
+      "detected": {
+        "apis": [
+          "buildDocumentWithFonts",
+          "decompressWoff2",
+          "renderPageToCanvas",
+          "renderToPdf"
+        ],
+        "configKeys": [
+          "bodyText",
+          "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
+          "bodyText.avoidWidows",
+          "bodyText.boldColor",
+          "bodyText.color",
+          "bodyText.firstLineIndent",
+          "bodyText.fontFamily",
+          "bodyText.fontSize",
+          "bodyText.italicColor",
+          "bodyText.lineHeight",
+          "bodyText.paragraphSpacing",
+          "bodyText.referenceColor",
+          "bodyText.textAlign",
+          "colorPalette",
+          "colorPalette[].id",
+          "colorPalette[].name",
+          "colorPalette[].value",
+          "footer",
+          "footer.elements",
+          "footer.elements[].color",
+          "footer.elements[].content",
+          "footer.elements[].fontFamily",
+          "footer.elements[].fontSize",
+          "footer.elements[].fontWeight",
+          "footer.elements[].id",
+          "footer.elements[].kind",
+          "footer.elements[].placement",
+          "header",
+          "header.elements",
+          "header.elements[].align",
+          "header.elements[].color",
+          "header.elements[].content",
+          "header.elements[].direction",
+          "header.elements[].fontFamily",
+          "header.elements[].fontSize",
+          "header.elements[].fontWeight",
+          "header.elements[].id",
+          "header.elements[].kind",
+          "header.elements[].letterSpacing",
+          "header.elements[].parity",
+          "header.elements[].placement",
+          "header.elements[].textTransform",
+          "header.elements[].thickness",
+          "headingStyles",
+          "headingStyles[].advancedDesign",
+          "headingStyles[].advancedDesign.enabled",
+          "headingStyles[].advancedDesign.minHeight",
+          "headingStyles[].advancedDesign.slot",
+          "headingStyles[].id",
+          "headings",
+          "headings.color",
+          "headings.fontFamily",
+          "headings.fontWeight",
+          "headings.levels",
+          "headings.levels[].breakBefore",
+          "headings.levels[].fontSize",
+          "headings.levels[].level",
+          "headings.levels[].lineHeight",
+          "headings.levels[].marginBottom",
+          "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "layout",
+          "layout.layoutType",
+          "locale",
+          "page",
+          "page.backgroundColor",
+          "page.dpi",
+          "page.height",
+          "page.margins",
+          "page.margins.bottom",
+          "page.margins.left",
+          "page.margins.right",
+          "page.margins.top",
+          "page.width",
+          "paragraphStyles",
+          "paragraphStyles[].color",
+          "paragraphStyles[].fontSize",
+          "paragraphStyles[].id",
+          "paragraphStyles[].italic",
+          "paragraphStyles[].lineHeight",
+          "paragraphStyles[].marginTop",
+          "symbolFont",
+          "unorderedLists",
+          "unorderedLists.color",
+          "unorderedLists.itemSpacing",
+          "unorderedLists.marginBottom",
+          "unorderedLists.marginTop"
+        ],
+        "configSections": [
+          "bodyText",
+          "colorPalette",
+          "footer",
+          "header",
+          "headingStyles",
+          "headings",
+          "htmlViewer",
+          "layout",
+          "locale",
+          "page",
+          "paragraphStyles",
+          "symbolFont",
+          "unorderedLists"
+        ],
+        "configLeaves": 171,
+        "designElements": 8,
+        "directives": [
+          ":::paragraphs"
+        ],
+        "inline": [
+          "{attrs}"
+        ],
+        "resources": {
+          "svg": 0,
+          "bitmap": 0,
+          "table": 0
+        },
+        "fonts": [
+          {
+            "family": "Fraunces",
+            "weight": 600,
+            "style": "normal"
+          },
+          {
+            "family": "Fraunces",
+            "weight": 700,
+            "style": "normal"
+          },
+          {
+            "family": "Nunito Sans",
+            "weight": 400,
+            "style": "italic"
+          },
+          {
+            "family": "Nunito Sans",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Nunito Sans",
+            "weight": 700,
+            "style": "normal"
+          }
+        ],
+        "features": [
+          "color-fonts",
+          "heading-attributes",
+          "heading-styles",
+          "opener-design",
+          "page-background",
+          "paragraph-styles",
+          "pdf-export",
+          "pdf-fonts",
+          "screen-overrides",
+          "symbol-font"
+        ],
+        "suggestedLevel": 2
+      },
+      "diagnostics": {
+        "converged": true,
+        "iterationCount": 2,
+        "looseLines": {
+          "count": 0,
+          "share": 0,
+          "worst": 0
+        },
+        "raggedLines": {
+          "count": 0
+        },
+        "runtFixes": {
+          "count": 1,
+          "tracked": 1,
+          "worst": 5
+        },
+        "findings": [
+          {
+            "check": "C35",
+            "severity": "info",
+            "detail": "1 paragraph set a line short with tracking (worst −5‰): p. 2 −5‰ “La primavera pasada los márgenes del camino cent…”"
           },
           {
             "check": "sandbox",

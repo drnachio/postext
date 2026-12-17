@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 247 · A Korean essay that breaks only between words ═══
 // https://postext.dev/en/cookbook/korean-essay-word-breaks
 // Code: MIT · Text: original Korean essay (CC BY 4.0) · Pictures: none
-// Fonts: Noto Serif KR, Noto Sans KR (SIL OFL 1.1) · Needs postext ≥ 1.133.0
+// Fonts: Noto Serif KR, Noto Sans KR (SIL OFL 1.1) · Needs postext ≥ 1.139.9
 import {
   buildDocument, withLoadedFonts, renderPageToCanvas,
 } from 'https://esm.sh/postext';
@@ -59,6 +59,7 @@ const bodyText = {
   textAlign: 'justify', // the slack goes into the word spaces, the syllables keep theirs
   maxJustifyTracking: 30, // a line its spaces cannot fill takes up to 0.03 em a syllable
   firstLineIndent: em(1), indentAfterHeading: true, // one syllable, every paragraph
+  avoidRunts: true, // no single short word left alone on a paragraph's last line
 };
 // #endregion
 
@@ -111,8 +112,15 @@ const footer = { elements: [{ kind: 'text', id: 'drop-folio', content: '{pageNum
   ...label, ...folio, pages: 'opener', align: 'center', placement: at('bottom', 0, -12) }] };
 // #endregion
 
-const config = () => ({
+// Screen edition (htmlViewer.overrides): continuous flow without print heads, folios or breaks.
+const screen = {
+  header: { elements: [] }, footer: { elements: [] },
+  headings: { levels: [{ level: 1, breakBefore: { enabled: false } }] },
+};
+
+const config = {
   ...korean, colorPalette, bodyText, header, footer,
+  htmlViewer: { overrides: screen },
   page: {
     width: mm(TRIM.width), height: mm(TRIM.height), dpi: 150, backgroundColor: col('paper'),
     margins: { top: mm(TOP), bottom: mm(BOTTOM), left: mm(INNER), right: mm(OUTER),
@@ -130,10 +138,10 @@ const config = () => ({
     ],
   },
   paragraphStyles: [
-    { id: 'colophon', fontFamily: SANS, fontSize: pt(7), lineHeight: pt(11),
+    { id: 'colophon', fontFamily: SANS, fontWeight: 500, fontSize: pt(7), lineHeight: pt(11),
       color: col('muted'), textAlign: 'left', firstLineIndent: pt(0), marginTop: pt(LEAD) },
   ],
-});
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
@@ -150,11 +158,13 @@ const FONTS = { // every face the pages use, loaded before the build
 const headings = (markdown.match(/^#.*$/gm) ?? []).join('\n');
 const colophon = markdown.match(/:::paragraphs\{style="colophon"\}[\s\S]*$/)?.[0] ?? '';
 await loadFonts(FONTS, markdown);
-await loadCjkFonts({ [SERIF]: ['400'] }, markdown);
-await loadCjkFonts({ [SERIF]: ['700'] }, headings);
-await loadCjkFonts({ [SANS]: ['500', '700'] }, `${headings}0123456789${colophon}`);
+await Promise.all([
+  loadCjkFonts({ [SERIF]: ['400'] }, markdown),
+  loadCjkFonts({ [SERIF]: ['700'] }, headings),
+  loadCjkFonts({ [SANS]: ['500', '700'] }, `${headings}0123456789${colophon}`),
+]);
 // #endregion
-const doc = await withLoadedFonts(() => buildDocument({ markdown }, config()),
+const doc = await withLoadedFonts(() => buildDocument({ markdown }, config),
   { ...kitFonts(FONTS), text: markdown });
 showPages(doc, { title: t({ en: 'A Korean essay set word by word',
   es: 'Un ensayo coreano compuesto palabra a palabra' }) });

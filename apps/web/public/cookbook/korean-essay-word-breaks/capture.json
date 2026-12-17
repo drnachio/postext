@@ -1,24 +1,24 @@
 {
   "schemaVersion": 1,
   "slug": "korean-essay-word-breaks",
-  "sourceHash": "8d2408dd246fc68e94e1d8da14945c2646ad6a30fdb9bb769bab8a548b0e3854",
+  "sourceHash": "4df50e7448ad805528100a8b5dd6bc2e1caa956294f2d15b26d744a816bcc329",
   "engine": {
-    "postext": "1.133.0",
-    "postextPdf": "1.133.0",
+    "postext": "1.139.10",
+    "postextPdf": "1.139.10",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-13T04:04:17.516Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-17T10:17:31.620Z",
   "variants": {
     "en": {
-      "hash8": "8836c3d3",
-      "vdtHash": "d9c3e8c1f4adf388ecda53231de272cc785c8ba7",
+      "hash8": "4e734029",
+      "vdtHash": "2e1b3ffcf9adea573cb02bd24f5c7695f8c078ff",
       "timings": {
-        "importMs": 20704,
-        "fontsMs": 2697,
-        "buildMs": 16,
-        "totalMs": 24178,
-        "builds": 2
+        "importMs": 279,
+        "fontsMs": 609,
+        "buildMs": 83,
+        "totalMs": 1580,
+        "builds": 1
       },
       "specimen": {
         "trimMm": [
@@ -38,7 +38,7 @@
           "Noto Serif KR"
         ],
         "pages": 3,
-        "ownLines": 150
+        "ownLines": 159
       },
       "pages": [
         {
@@ -49,7 +49,7 @@
           "h": 1480,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 94416,
+          "bytes": 94104,
           "alt": "Opening page 1: 띄어쓰기의 짧은 역사."
         },
         {
@@ -60,7 +60,7 @@
           "h": 1480,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 118506,
+          "bytes": 118404,
           "alt": "Page 2: 규칙이 되기까지."
         },
         {
@@ -71,7 +71,7 @@
           "h": 1480,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 93826,
+          "bytes": 93356,
           "alt": "Page 3: 빈칸의 너비."
         }
       ],
@@ -97,14 +97,20 @@
         "w": 580,
         "h": 622
       },
+      "pdf": {
+        "file": "korean-essay-word-breaks.pdf",
+        "bytes": 155641,
+        "pages": 3
+      },
       "sandbox": {
         "file": "korean-essay-word-breaks.postext",
-        "bytes": 29826,
+        "bytes": 29906,
+        "folio": "f6edc06e",
         "chapters": [
           {
             "pages": 3,
-            "hash": "55c0cfde77c4f392",
-            "lines": "dcbba5633c53bed9"
+            "hash": "acaf20f74abbcbe1",
+            "lines": "42b241591f9c4185"
           }
         ]
       },
@@ -118,6 +124,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -179,6 +186,11 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -198,6 +210,7 @@
           "paragraphStyles[].firstLineIndent",
           "paragraphStyles[].fontFamily",
           "paragraphStyles[].fontSize",
+          "paragraphStyles[].fontWeight",
           "paragraphStyles[].id",
           "paragraphStyles[].lineHeight",
           "paragraphStyles[].marginTop",
@@ -210,12 +223,13 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 191,
+        "configLeaves": 197,
         "designElements": 10,
         "directives": [
           ":::paragraphs"
@@ -229,11 +243,6 @@
           "table": 0
         },
         "fonts": [
-          {
-            "family": "Noto Sans KR",
-            "weight": 400,
-            "style": "normal"
-          },
           {
             "family": "Noto Sans KR",
             "weight": 500,
@@ -265,7 +274,8 @@
           "page-role-filters",
           "paragraph-styles",
           "pdf-export",
-          "pdf-fonts"
+          "pdf-fonts",
+          "screen-overrides"
         ],
         "suggestedLevel": 2
       },
@@ -282,6 +292,11 @@
         },
         "findings": [
           {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -295,14 +310,14 @@
       }
     },
     "es": {
-      "hash8": "d6c3fb88",
-      "vdtHash": "cef37282a941bd130f352c2f130e47e906d8dce9",
+      "hash8": "08c1f69b",
+      "vdtHash": "408c7f72c1725b79d0ad523d3ccc7f4741973e71",
       "timings": {
-        "importMs": 20702,
-        "fontsMs": 2694,
-        "buildMs": 16,
-        "totalMs": 24231,
-        "builds": 2
+        "importMs": 278,
+        "fontsMs": 616,
+        "buildMs": 83,
+        "totalMs": 1599,
+        "builds": 1
       },
       "specimen": {
         "trimMm": [
@@ -322,7 +337,7 @@
           "Noto Serif KR"
         ],
         "pages": 3,
-        "ownLines": 150
+        "ownLines": 159
       },
       "pages": [
         {
@@ -333,7 +348,7 @@
           "h": 1480,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 94416,
+          "bytes": 94104,
           "alt": "Página de apertura 1: 띄어쓰기의 짧은 역사."
         },
         {
@@ -344,7 +359,7 @@
           "h": 1480,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 118506,
+          "bytes": 118404,
           "alt": "Página 2: 규칙이 되기까지."
         },
         {
@@ -355,7 +370,7 @@
           "h": 1480,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 94218,
+          "bytes": 93338,
           "alt": "Página 3: 빈칸의 너비."
         }
       ],
@@ -381,14 +396,20 @@
         "w": 580,
         "h": 622
       },
+      "pdf": {
+        "file": "korean-essay-word-breaks.pdf",
+        "bytes": 155604,
+        "pages": 3
+      },
       "sandbox": {
         "file": "korean-essay-word-breaks.postext",
-        "bytes": 29852,
+        "bytes": 29901,
+        "folio": "f6edc06e",
         "chapters": [
           {
             "pages": 3,
-            "hash": "4b60b8b856cab236",
-            "lines": "9237085b97680da5"
+            "hash": "bca1dcc8f7b91fec",
+            "lines": "08b2e2e7b69d53d3"
           }
         ]
       },
@@ -402,6 +423,7 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -463,6 +485,11 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -482,6 +509,7 @@
           "paragraphStyles[].firstLineIndent",
           "paragraphStyles[].fontFamily",
           "paragraphStyles[].fontSize",
+          "paragraphStyles[].fontWeight",
           "paragraphStyles[].id",
           "paragraphStyles[].lineHeight",
           "paragraphStyles[].marginTop",
@@ -494,12 +522,13 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 191,
+        "configLeaves": 197,
         "designElements": 10,
         "directives": [
           ":::paragraphs"
@@ -513,11 +542,6 @@
           "table": 0
         },
         "fonts": [
-          {
-            "family": "Noto Sans KR",
-            "weight": 400,
-            "style": "normal"
-          },
           {
             "family": "Noto Sans KR",
             "weight": 500,
@@ -549,7 +573,8 @@
           "page-role-filters",
           "paragraph-styles",
           "pdf-export",
-          "pdf-fonts"
+          "pdf-fonts",
+          "screen-overrides"
         ],
         "suggestedLevel": 2
       },
@@ -565,6 +590,11 @@
           "count": 0
         },
         "findings": [
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
           {
             "check": "sandbox",
             "severity": "info",

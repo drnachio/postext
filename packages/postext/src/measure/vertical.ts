@@ -81,10 +81,27 @@ export function withMeasureWritingMode<T>(mode: WritingMode, fn: () => T, region
   }
 }
 
+let lastEmFont: string | undefined;
+let lastEmValue = 16;
+const fontEmCache = new Map<string, number>();
+const FONT_EM_CACHE_MAX = 4096;
+
 /** The em of a font string (its size in px), 16 when it names none. */
 export function fontEm(font: string): number {
+  if (font === lastEmFont) return lastEmValue;
+  const hit = fontEmCache.get(font);
+  if (hit !== undefined) {
+    lastEmFont = font;
+    lastEmValue = hit;
+    return hit;
+  }
   const m = findPxSize(font);
-  return m ? parseFloat(m.value) : 16;
+  const em = m ? parseFloat(m.value) : 16;
+  if (fontEmCache.size >= FONT_EM_CACHE_MAX) fontEmCache.clear();
+  fontEmCache.set(font, em);
+  lastEmFont = font;
+  lastEmValue = em;
+  return em;
 }
 
 /**

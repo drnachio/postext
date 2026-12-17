@@ -31,8 +31,15 @@ beforeEach(() => {
     asked.push(url);
     const ok = (body: { json?: object; text?: string; bytes?: ArrayBuffer }) => ({ ok: true, status: 200, headers: { get: () => null }, json: async () => body.json ?? {}, text: async () => body.text ?? '', arrayBuffer: async () => body.bytes ?? new ArrayBuffer(8) });
     if (url === 'https://api.fontsource.org/v1/fonts/roboto-flex') return ok({ json: { family: 'Roboto Flex', type: 'google', variable: true, weights: [400], styles: ['normal'] } });
+    if (url === 'https://api.fontsource.org/v1/variable/roboto-flex') return ok({ json: { family: 'Roboto Flex', axes: { opsz: {}, wdth: {}, wght: {}, GRAD: {} } } });
     if (url === 'https://cdn.jsdelivr.net/npm/@fontsource-variable/roboto-flex@5/full.css') return ok({ text: VARIABLE_CSS });
     if (url.endsWith('roboto-flex-latin-full-normal.woff2')) return ok({ bytes: new ArrayBuffer(16) });
+    if (url === 'https://api.fontsource.org/v1/fonts/hedvig-letters-serif') return ok({ json: { family: 'Hedvig Letters Serif', type: 'google', variable: true, weights: [400], styles: ['normal'] } });
+    if (url === 'https://api.fontsource.org/v1/variable/hedvig-letters-serif') return ok({ json: { family: 'Hedvig Letters Serif', axes: { opsz: { default: '24', min: '12', max: '24' } } } });
+    if (url === 'https://cdn.jsdelivr.net/npm/@fontsource-variable/hedvig-letters-serif@5/opsz.css') {
+      return ok({ text: `@font-face { font-family: 'Hedvig Letters Serif Variable'; font-style: normal; font-weight: 400; src: url(./files/hedvig-letters-serif-latin-opsz-normal.woff2) format('woff2-variations'); unicode-range: ${LATIN}; }` });
+    }
+    if (url.endsWith('hedvig-letters-serif-latin-opsz-normal.woff2')) return ok({ bytes: new ArrayBuffer(16) });
     return { ok: false, status: 404, headers: { get: () => null }, json: async () => ({}), text: async () => '', arrayBuffer: async () => new ArrayBuffer(0) };
   });
 });
@@ -69,5 +76,26 @@ describe('variation families in the Sandbox (#2015)', () => {
     asked.length = 0;
     await provider('Roboto Flex', 700, 'normal', { codePoints: new Set([0x41]) }).catch(() => null);
     expect(asked.some((u) => u.includes('@fontsource-variable/'))).toBe(false);
+  });
+
+  it('sends the variable file for a variable-only base family (single static weight, #2393)', async () => {
+    const { collectFontPayloadsForFaces } = await import('./fontLoader.js');
+    const payloads = await collectFontPayloadsForFaces([
+      { family: 'Roboto Flex', weight: 400, style: 'normal' },
+      { family: 'Roboto Flex', weight: 700, style: 'normal' },
+    ]);
+    expect(payloads.map((p) => [p.family, p.weight, p.style])).toEqual([
+      ['Roboto Flex', '400', 'normal'],
+      ['Roboto Flex', '700', 'normal'],
+    ]);
+    expect(payloads.every((p) => p.buffer.byteLength === 16)).toBe(true);
+  });
+
+  it('loads single-non-wght-axis variable families (e.g. opsz-only Hedvig Letters Serif) without 404 probes', async () => {
+    const { collectFontPayloadsForFaces } = await import('./fontLoader.js');
+    const payloads = await collectFontPayloadsForFaces([{ family: 'Hedvig Letters Serif', weight: 400, style: 'normal' }]);
+    expect(payloads.map((p) => [p.family, p.weight, p.style])).toEqual([['Hedvig Letters Serif', '400', 'normal']]);
+    expect(asked.some((u) => u.endsWith('/hedvig-letters-serif@5/opsz.css'))).toBe(true);
+    expect(asked.some((u) => /hedvig-letters-serif@5\/(full|wght)\.css/.test(u))).toBe(false);
   });
 });

@@ -45,7 +45,7 @@ L'autor va sobre les pàgines parells i el títol sobre les senars, en Noto Sans
 
 <Excerpt region="front" />
 
-La nota és en la llengua de l'edició: `lang=es` al contenidor la parteix amb els patrons castellans dins un llibre hindi, i els noms en hindi surten de la mateixa font.
+La nota és en la llengua de l'edició: `lang=es` al contenidor la parteix amb els patrons castellans dins un llibre hindi, i els noms en hindi surten de la mateixa font. `htmlViewer.overrides` treu els salts de pàgina i les capçaleres d'impremta perquè l'HTML adaptable es llegeixi seguit.
 
 ## Variants
 
@@ -55,6 +55,7 @@ Si la teva norma de casa no parteix paraules, apaga els patrons i dona més marg
 
 ```diff
 -  minWordSpacing: 0.8, maxWordSpacing: 1.6,
+-  hyphenation: { lastWord: 'avoid' }, hyphenateAcrossColumns: false,
 +  minWordSpacing: 0.8, maxWordSpacing: 2,
 +  hyphenation: { enabled: false }, // lines break at spaces only
 ```

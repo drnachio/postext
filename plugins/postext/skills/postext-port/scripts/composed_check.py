@@ -303,22 +303,26 @@ FEATURES: list[tuple[tuple[int, int, int], str, str, str]] = [
      "keep a module's connectors between its own frames"),
     ((1, 49, 0), "ringBarCaps", "ring and bar caps on connectors and leaders, opacity on connector and leader "
      "lines", "dot caps; an opaque casing under a dashed line"),
-    ((1, 140, 0), "pageIdentity", "explicit printed page label and stable id per ::::page (PDF /PageLabels, "
+    ((1, 139, 1), "pageIdentity", "explicit printed page label and stable id per ::::page (PDF /PageLabels, "
      "HTML data-page-label/data-page-id, duplicatePageId / duplicatePageLabel / pageLabelOutOfSequence)",
      "rely on continuation.pageNumbering and positional page indices"),
-    ((1, 140, 0), "templatePageSize", "per-template page size, orientation and margins (PageTemplate.page, "
+    ((1, 139, 1), "templatePageSize", "per-template page size, orientation and margins (PageTemplate.page, "
      "mixedPageSizes preflight warning)",
      "split landscape or foldout pages into a separate Postext project"),
-    ((1, 140, 0), "gradientsAndCompositing", "linear and radial PaintFill gradients on callouts, tabs, boxes "
+    ((1, 139, 1), "gradientsAndCompositing", "linear and radial PaintFill gradients on callouts, tabs, boxes "
      "and paths; opacity, blendMode, rotate, clip, gradient mask, element image.crop, and kind 'pathGroup' "
      "(plus native PDF vector SVG gradients/blend modes/masks)",
      "bake gradients and composited bands into raster PNG artwork"),
-    ((1, 140, 0), "overlayAndKeylessExercises", ":::exercise{overlay} over composed pages (at='#frame' or "
+    ((1, 139, 1), "overlayAndKeylessExercises", ":::exercise{overlay} over composed pages (at='#frame' or "
      "rect='x y w h') without moving print blocks, plus exercises.digital.keys 'omit' and exerciseAnswerKey()",
      "build separate print and digital Markdown sources"),
-    ((1, 140, 0), "givenBreaksAndWordSpacing", "paragraph {breaks='...'} given line breaks with hash verification "
+    ((1, 139, 1), "givenBreaksAndWordSpacing", "paragraph {breaks='...'} given line breaks with hash verification "
      "and wordSpacing / minWordSpacing / maxWordSpacing across text, headings, frames and character styles",
      "rely on automatic line breaking and tracking alone"),
+    ((1, 139, 2), "nineSliceAndDecoOverlap", "nine-slice bitmap scaling (DesignImageElement fit: 'slice', "
+     "slice: {top, right, bottom, left, edges, center}, imageSliceClamped) and opt-in sibling decoration "
+     "overlap checks (avoidOverlapWith, decorationPairOverlap)",
+     "split stretchable frames into separate border/corner images or check decoration pairs visually"),
 ]
 
 ROUND2: tuple[int, int, int] = (1, 35, 0)
@@ -1611,12 +1615,18 @@ FAIL_KINDS = {
     # draw (an {attr.x} its fence leaves unset). A page meant bare turns the element off with when / unless,
     # which the engine does not report.
     "folioMissing",
+    # postext 1.139.1+: page identity, overlay exercises, given breaks, and nine-slice image bounds.
+    "duplicatePageId", "duplicatePageLabel", "pageLabelOutOfSequence",
+    "overlayOutsideComposedPage", "overlayFrameUnknown", "overlayRegionMissing",
+    "overlayRegionOutOfBounds", "overlayRegionOverlap",
+    "imageSliceClamped", "givenBreaksStale",
 }
 # postext 1.48: a frame under another frame, or past the trim, the bleed or the frame it is anchored
 # inside. Both fail unless the project records the pair as meant (composed-check.json, below); a frame
 # set `overlap: "allow"` is silenced by the engine itself and listed as a note.
-# postext 1.139: a frame's content over a text of the template's decoration (decorationOverlap).
-OVERLAP_KINDS = {"frameCovered", "frameOutsideArea", "decorationOverlap"}
+# postext 1.139: a frame's content over a text of the template's decoration (decorationOverlap),
+# and 1.139.2: opt-in decoration-vs-decoration collision (decorationPairOverlap).
+OVERLAP_KINDS = {"frameCovered", "frameOutsideArea", "decorationOverlap", "decorationPairOverlap"}
 EXCEPTIONS_FILE = "composed-check.json"
 _OVERLAP_HINT = {
     "frameCovered": "take a fix the message lists (a lower layer, exclude: 'push', a move), or, when the "
@@ -1629,6 +1639,8 @@ _OVERLAP_HINT = {
                          "the source prints the text over the label on purpose (a watermark, a large numeral), "
                          f"set overlap: 'allow' on the decoration text element or record it in {EXCEPTIONS_FILE} "
                          "with the reason",
+    "decorationPairOverlap": "adjust placement or size of the colliding decoration elements listed in "
+                             "avoidOverlapWith, or record the pair in " + EXCEPTIONS_FILE + " with the reason",
 }
 # labelOverlap between two labels is a note: whether two labels that meet are wrong is the reader's
 # call. A label that runs onto one of the picture's `avoid` zones (a symbol; 1.42, data.withSymbol) is a

@@ -4,6 +4,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { type FontVariantUse, cssWeightOrder, configFontFamilies, collectFontUsage, baseFontFamily, STANDARD_FONT_VARIANTS } from 'postext';
+import { decompressWoff2 } from 'postext/shaping';
 import type { Book } from '../input';
 import { ensureDir } from '../io';
 
@@ -20,6 +21,7 @@ export function defaultCacheDir(): string {
 export const slug = (family: string) => family.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 export const variantKey = (v: FontVariantUse) => `${v.weight}-${v.style}`;
 export const variantFile = (v: FontVariantUse) => `${variantKey(v)}.ttf`;
+export const variableFile = (style: 'normal' | 'italic') => `variable-${style}.ttf`;
 
 export interface FamilyMeta {
   /** False when neither Google Fonts nor Fontsource has the family. */
@@ -27,6 +29,11 @@ export interface FamilyMeta {
   weights: number[];
   styles: ('normal' | 'italic')[];
   checkedAt: number;
+  /** True when Fontsource ships a `@fontsource-variable` package for this
+   *  family (#2393). */
+  variable?: boolean;
+  /** Default subset from Fontsource (`latin`, etc.). */
+  defSubset?: string;
   /** The family's TrueType files by variant (`400-normal`), for a family
    *  Fontsource carries that Google Fonts does not (Commit Mono, FiraGO):
    *  downloaded from there (#689). */
@@ -35,12 +42,12 @@ export interface FamilyMeta {
    *  (Google Fonts omitted them or answered 400; Fontsource answered 404),
    *  so subsequent runs do not retry them (#2155). */
   absent?: string[];
-  /** The shape of this record: one written before Fontsource's own
-   *  families were read (no `v`) is asked again when it says unavailable. */
+  /** The shape of this record: one written before newer fields were read
+   *  is refreshed when online. */
   v?: number;
 }
 
-const META_VERSION = 2;
+const META_VERSION = 3;
 
 /** What the Fontsource API says of a family, as far as it is read. */
 export interface FontsourceRecord {
@@ -48,6 +55,7 @@ export interface FontsourceRecord {
   styles?: string[];
   type?: string;
   defSubset?: string;
+  variable?: boolean;
   variants?: Record<string, Record<string, Record<string, { url?: { ttf?: string } }>>>;
 }
 
@@ -73,7 +81,7 @@ export async function familyMeta(family: string, dir: string, offline: boolean):
   if (existsSync(file)) {
     try {
       const meta = JSON.parse(readFileSync(file, 'utf8')) as FamilyMeta;
-      if (meta.available || offline || (meta.v === META_VERSION && Date.now() - meta.checkedAt < UNAVAILABLE_TTL_MS)) return meta;
+      if (offline || (meta.v === META_VERSION && (meta.available || Date.now() - meta.checkedAt < UNAVAILABLE_TTL_MS))) return meta;
     } catch {
       // A broken file is fetched again.
     }
@@ -96,6 +104,8 @@ export async function familyMeta(family: string, dir: string, offline: boolean):
             weights: (data.weights ?? []).filter((w) => typeof w === 'number'),
             styles: (data.styles ?? ['normal']).filter((s): s is 'normal' | 'italic' => s === 'normal' || s === 'italic'),
             checkedAt: Date.now(),
+            ...(data.variable ? { variable: true } : {}),
+            ...(data.defSubset ? { defSubset: data.defSubset } : {}),
             ...(files ? { files } : {}),
             v: META_VERSION,
           };
@@ -197,6 +207,44 @@ export async function download(family: string, variants: FontVariantUse[], dir: 
     writeFileSync(file, new Uint8Array(await font.arrayBuffer()));
   }));
   return variants.filter((v) => !received.has(variantKey(v)));
+}
+
+/** Pick the variable WOFF2 URL for `subset` (e.g. `latin`) from a
+ *  `@fontsource-variable` stylesheet, falling back to the last `@font-face`
+ *  rule (Fontsource lists the default subset last). */
+export function parseVariableSubsetUrl(css: string, cssUrl: string, subset = 'latin'): string | undefined {
+  const urls: string[] = [];
+  for (const m of css.matchAll(/@font-face\s*\{([^}]*)\}/g)) {
+    const src = /url\(\s*['"]?([^'")\s]+)['"]?\s*\)/.exec(m[1]!);
+    if (!src?.[1]) continue;
+    try { urls.push(new URL(src[1], cssUrl).href); } catch { /* ignore malformed */ }
+  }
+  if (urls.length === 0) return undefined;
+  const esc = subset.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const exact = new RegExp(`-${esc}-(?!ext-)`, 'i');
+  return urls.find((u) => exact.test(u)) ?? urls[urls.length - 1];
+}
+
+/** Download the variable font of `family` in `style` from
+ *  `@fontsource-variable` (`full.css`, else `wght.css`), decode WOFF2 to
+ *  TrueType and save it to `dir/variable-<style>.ttf` (#2393). */
+export async function downloadVariable(family: string, style: 'normal' | 'italic', dir: string, subset = 'latin'): Promise<boolean> {
+  const pkg = `https://cdn.jsdelivr.net/npm/@fontsource-variable/${slug(family)}@5`;
+  const it = style === 'italic' ? '-italic' : '';
+  for (const cssUrl of [`${pkg}/full${it}.css`, `${pkg}/wght${it}.css`]) {
+    const res = await fetch(cssUrl);
+    if (!res.ok) continue;
+    const fontUrl = parseVariableSubsetUrl(await res.text(), cssUrl, subset);
+    if (!fontUrl) continue;
+    const font = await fetch(fontUrl);
+    if (!font.ok) continue;
+    const bytes = new Uint8Array(await font.arrayBuffer());
+    const ttf = /\.woff2(?:$|\?)/i.test(fontUrl) ? await decompressWoff2(bytes) : bytes;
+    ensureDir(dir);
+    writeFileSync(join(dir, variableFile(style)), ttf);
+    return true;
+  }
+  return false;
 }
 
 // ---------------------------------------------------------------------------

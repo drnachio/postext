@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import { GlobalFonts, createCanvas } from '@napi-rs/canvas';
 import { EMBEDDED_FACES, readEmbedded } from '../assets';
-import { fileStyleFlags, fontsourceFiles, matchedFace, matchedVariants, readFontMeta, resolveFonts, restyleFace, skiaFontShorthand, wantedVariants, type FamilyMeta } from '../fonts';
+import { fileStyleFlags, fontsourceFiles, matchedFace, matchedVariants, measuredWeight, parseVariableSubsetUrl, readFontMeta, resolveFonts, restyleFace, skiaFontShorthand, wantedVariants, type FamilyMeta } from '../fonts';
 import type { Book } from '../input';
 import type { Reporter } from '../log';
 
@@ -367,6 +367,28 @@ describe('the faces an export sets a family it may not hand on in (#993)', () =>
     const free = { ...bookOf('Export Serif Four', 'Open Sans'), config: { bodyText: { fontFamily: 'Export Serif Four' }, customFonts: [{ name: 'Export Serif Four', variants: [], fallback: 'Open Sans' }] } } as unknown as Book;
     const fonts = await resolveFonts(free, { fontDirs: [], offline: true }, reporter);
     expect(await fonts.exportStandIn('Export Serif Four')).toEqual([]);
+  });
+});
+
+// #2393: variable font stylesheet parsing and weight range descriptors.
+describe('variable fonts in CLI (#2393)', () => {
+  it('picks the requested subset URL from a @fontsource-variable stylesheet', () => {
+    const css = [
+      `@font-face { font-family: 'Roboto Flex Variable'; src: url(./files/roboto-flex-cyrillic-full-normal.woff2) format('woff2-variations'); }`,
+      `@font-face { font-family: 'Roboto Flex Variable'; src: url(./files/roboto-flex-latin-ext-full-normal.woff2) format('woff2-variations'); }`,
+      `@font-face { font-family: 'Roboto Flex Variable'; src: url(./files/roboto-flex-latin-full-normal.woff2) format('woff2-variations'); }`,
+    ].join('\n');
+    const base = 'https://cdn.jsdelivr.net/npm/@fontsource-variable/roboto-flex@5/full.css';
+    expect(parseVariableSubsetUrl(css, base, 'latin')).toBe('https://cdn.jsdelivr.net/npm/@fontsource-variable/roboto-flex@5/files/roboto-flex-latin-full-normal.woff2');
+    expect(parseVariableSubsetUrl(css, base, 'cyrillic')).toBe('https://cdn.jsdelivr.net/npm/@fontsource-variable/roboto-flex@5/files/roboto-flex-cyrillic-full-normal.woff2');
+    // Unknown subset falls back to the last @font-face (the default subset).
+    expect(parseVariableSubsetUrl(css, base, 'hebrew')).toBe('https://cdn.jsdelivr.net/npm/@fontsource-variable/roboto-flex@5/files/roboto-flex-latin-full-normal.woff2');
+    expect(parseVariableSubsetUrl('/* empty */', base, 'latin')).toBeUndefined();
+  });
+
+  it('keeps static faces at their numeric weight in measuredWeight', () => {
+    const bytes = regular();
+    expect(measuredWeight({ family: 'Open Sans', weight: 400, style: 'normal', bytes, format: 'ttf', source: 'embedded' })).toBe(400);
   });
 });
 

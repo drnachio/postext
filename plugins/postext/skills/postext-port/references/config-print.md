@@ -1,0 +1,82 @@
+# Print, Cover, Conformance, Folio, Braille & XML Reference
+
+Postext 1.139.10 (`configVersion: 27`). Layout ignores `print, pdfGeneration, checks, contrast, folio, production, cover, braille`; only `dieCuts` affects layout (text wraps holes).
+
+## 1. Print Production — `print` (`PrintConfig`)
+
+Drives `postext-pdf`, preflight, soft-proofing. `standard≠none` separates CMYK via `outputProfile` (overrides `pdfGeneration.colorSpace`), strips links (keeps outlines), emits `TrimBox/BleedBox`.
+
+- `PrintConfig`: `standard` (`PdfXStandard`: `none[def]|pdfx1a[CMYK/flat]|pdfx4[transp]`), `outputProfile` (`fogra39[def]|fogra51|fogra52|fogra47|fogra29|fogra30|fogra27|fogra28|fogra45|fogra40|gracol2006|swop3|swop5|ifra26|snap2007|custom`), `customProfile` (`CustomOutputProfile`: `{name,fileId,registryName,inkLimit}`), `renderingIntent` (`PrintRenderingIntent`: `relative[def]|perceptual`), `blackPointCompensation:true`, `convertImages:true` (x1a always; `false` in x4 tags sRGB), `inkLimit` (% TAC: ifra26 230, fogra39/51 300, snap2007 320, fogra30/40 340). `CmykPercent`: `{c,m,y,k}` (0–100).
+- `PrintBlackConfig` (`print.black`): `kOnlyNeutrals:true, overprint:true` (100% K text/strokes), `richBlack:true` (large fills only, never text), `richBlackColor:{c:60,m:40,y:40,k:100}`, `richBlackMinSize:6mm`.
+- `PrintPreflightConfig` (`print.preflight`): `enabled:true` (`--preflight`, critical→exit 3), `minImageResolution:300, criticalImageResolution:150, minRuleWidth:0.25pt, smallTextSize:9pt` (K-only exempt), `safeZone:5mm, bleedSnap:3mm, checkFonts:true`.
+  - Codes: `lowImageResolution, declaredPixelsMismatch, rgbImage, thinRule, smallProcessText, inkLimit, safeZone, nearTrim, spotInks, spotInkConflict, spotInkUndefined, spotInkName` (All/None/process/>127B), `spotInkSimilar, overprintWhite` (crit), `platesJob, offPlateInk, offPlateCmyk, offPlateColor, plateUndefined, cmykImageForeign, spotInkFinish, inkPressOrder, whiteInkOnWhite, dieCutText, dieCutTrim, dieCutGutter, dieCutUnknown`; render: `finishInkDropped, artworkOffPlates, pictureOriginalUnreadable`.
+- `PrintInk` (`print.inks[]`): `{name,aliases,pdfName,output:spot|process(spot),cmyk:CmykPercent,overprint,finish:InkFinish}` (ci match `spot.name`/SVG; `pdfName`=Separation). `SpotColor`: `{name,cmyk,tint:0..100(100),overprint,finish}`. `InkFinish`: `{kind:metallic|foil|fluorescent|white|varnish,sheen:gloss|satin|matte|softTouch}` (def gloss varnish/foil, satin metallic; softTouch varnish-only). White/varnish overprint (`overprint:false` knocks out under white type); later marks never cut white/varnish plates; varnishes stack in `print.inks` order (unlisted over listed). Set `page.backgroundColor` to stock with white ink (`whiteInkOnWhite`).
+- `PrintPlatesConfig` (`print.plates`, 1–2 inks): `{inks(Cyan|Magenta|Yellow|Black|spot; empty=all), images(1 mono, 2 duo), curves([tone,ink]%)}`. Off-plate→`DeviceN`; SVG `pdfFileId` skipped. Verify via `inspectPrintPdf`.
+- `PrintImageColorConfig` (`print.imageColor`): `{embeddedProfile:use|ignore(ignore=sRGB), assignedRgbProfile:{name,fileId}, grayDotGain:profile|none|number(10–30%@50%), cmykProfile:convert|keep(keep; convert re-separates TIFF/PSD, tags CMYK JPEG in x4, passes through in x1a→cmykImageForeign)}`. Resource `printColor` overrides. TIFF/PSD (`bitmap.printFileId, printFormat:tiff|psd`) print directly; PDF-compat `.ai`=PDF master.
+- `PrintDieLineConfig` (`print.dieLine`): `{output:page|none(page), ink:'Die', cmyk:0/100/0/0, width:0.25pt}` (overprint Separation, OCG `"Die line"` outside x1a; `--die-line none`).
+
+## 2. PDF Output & Conformance — `pdfGeneration` (`PdfGenerationConfig`, `PdfArchiveConfig`)
+
+`renderToPdf`: call opts → doc 1 `pdfGeneration` → defaults; `{date}` for deterministic bytes.
+- `PdfGenerationConfig`: `outlines:true, forceColorSpace:false, colorSpace(PdfColorSpace:rgb|cmyk|grayscale; cmyk via print.outputProfile w/o PDF/X), accessible:true(tags+/Lang+Artifacts), baselineGrid:true(false=screen), forms(PdfFormsConfig:{currency:'€',currencyBefore:true,separatorStyle:0|1|2|3,font:PdfFormFieldFont('chip'|'helvetica'|{family,weight,style:normal|italic})}), conformance(PdfConformance[]:pdfa-1b|1a|2b|2u|2a|3b|3u|3a|4|4f|pdfua-1|pdfua-2), archive(PdfArchiveConfig:{onConflict:fix|error(fix),attach:PdfArchiveAttachment[](source|config|data)}), formulaMathML(PdfFormulaMathML:auto|associated|structure|none, def auto)`.
+- Rules: **A-1** (1.4) no attach, flattens transp (`pdfaTransparency`). **A-2** (1.7) default; pairs w/ `pdfx4`+`pdfua-1`. **A-3** (1.7) & **A-4f** (2.0) allow `archive.attach` (`source` MD, `config` JSON, `data` CSV). **A-4** (`4/4f`, 2.0) & **UA-2** (2.0) pair only together (UA-2 downgrades to UA-1 w/ parts 1–3/PDF/X; adds 2.0 namespaces, `Title`, `FENote`+`/Ref`, `/SD`).
+- `formulaMathML` (UA-2 only, else `pdfConformanceConflict`): `auto`=associated `application/mathml+xml` (omitted in `pdfa-4`), `associated`=associated (structure in `pdfa-4`), `structure`=ISO 32005 MathML under `Formula` (for `pdfa-4`), `none`=`/Alt` only.
+- Placed PDFs (`pdfaPlacedPdf`): unembedded fonts, foreign DeviceCMYK, part-1 JPEG2000, or encryption → SVG or 600 ppi raster (`rasterizePdf` in Sandbox; none in CLI).
+- CLI: `postext pdf book/ -o out.pdf --pdfx x4 --profile fogra51 --pdfa 2u --pdfua 1 --validate` | `--pdfa 4 --pdfua 2 --formula-mathml structure`.
+
+## 3. Quality Checks — `checks` (`ChecksConfig`) & `contrast` (`ContrastConfig`)
+
+- `ChecksConfig` / `ContentInConfigCheckConfig` (`checks.contentInConfig`): flags prose in design `content` (`enabled:true, allow:[], maxWords:2, maxChars:24`, CJK/Thai 3). Move prose to MD; never raise limits.
+- `ContrastConfig` (`contrast`): `enabled:true, level(ContrastLevel:AA|AAA; AA=4.5:1 / 3:1 ≥18pt or ≥14pt bold), mode(ContrastMode:auto|screen|print|both; auto=screen+print if PDF/X/CMYK/cutLines), reversedText(ContrastReversedTextConfig:{enabled:true,minSize:8pt,minFineSize:12pt,lightWeight:300}), allow(ContrastAllowEntry[]:{fg,bg,style,reason})`. Print ratios via profile (~14:1 coated, ~8:1 uncoated, ~5:1 newsprint); whitelist in `contrast.allow`.
+
+## 4. Die-Cuts — `dieCuts` (`DieCutsConfig`, `DieShape`, `DieCutPlacement`)
+
+- `DieCutsConfig`: `shapes(DieShape[]), pages(DieCutPlacement[]:{pages:'5'|'3-12'|'3,7,11-13',die}, 1-based), corners({radius:Dimension,edges:fore|all(fore)}), outline({d,viewBox:[w,h]}, recto SVG mirrored on versos; beats corners)`.
+- `DieShape`: `{id,name,shape:rect|roundRect|circle|ellipse|path,x,y,width,height,radius(3mm),d,viewBox([1,1]),leaves(1),wrap:false|{gap:Dimension(3mm)}}`. **`x, y, width, height, radius` are `Dimension` (`{value, unit}`), NOT plain numbers.** `x/y` from trim top-left; cuts both sides mirrored + `leaves` leaves.
+- Placement: `dieCuts.pages`, `:::diecut{die="<id>"}` (starts page — put `:::pagebreak{parity="odd"}` **before AND after** `:::diecut` so the backing verso stays blank, preventing `dieCutText` under `--preflight`), or template decoration `{kind:'cut',id,placement,die,d,viewBox,leaves,wrap}` (composed frames don't wrap). PDF prints full page + `print.dieLine`; `render.mjs --jpeg` composites holes.
+
+## 5. Print Covers & Production — `production` (`ProductionConfig`) & `cover` (`CoverConfig`)
+
+- `ProductionConfig`: `{versions:ProductionVersion[], bindings:BindingProfile[], papers:PaperProfile[], collection:ProductionCollection}`.
+- `ProductionVersion`: `{id,name,isbn,isbnAddOn(5d;90000 ES),workIsbn(→collection.isbn),binding:string|BindingProfile,flaps,caseMaterial:printed|cloth(printed),overrides(BindingMeasures),spineOverride?:number(mm, NOT Dimension),spineText:{direction:topToBottom|bottomToTop,minSpine:6,minPages},barcodeBy:book|printer}`. `flaps`=softcover flaps/jacket; `isbn`=EAN-13 on back.
+- `BindingProfile`: `{id,name,printer,style:BindingStyle(perfect|sewnSoftcover|caseFlat|caseRound),signature,measures:BindingMeasures,accepts:BindingAccepts,pageCaliper,spineTable:SpineStep[],spineEstimated,spineText:{minPages,minSpine},barcodeBox:BarcodeBox,listing:ListingRules}`.
+  - `BindingAccepts`: `{trim:{min,max:TrimMm},spine:{min,max},pages:{min,max}}`; `TrimMm={width,height}`; `SpineStep={upToPages,mm}`; `BarcodeBox={width,height,fromSpine,fromFoot}`; `ProductionLength=number|ProductionLengthStep[]({upTo:{width,height},mm})|{ratio,of:width|height,min,max}`.
+  - `BindingMeasures` (mm): `spineAllowance`.5, `safeMargin` 5, `designMargin` 5, `spineSafe` (2; 1 if ≤9), `hingeClear`; soft `bleed` 3, `hingeScore` 6, `flapWidth` `{ratio:2/3,min:65}`, `flapFoldInset` 2; case `board` 2/2.5/3, `square` 3, `joint` 7, `turnIn` 15, `boardSetback` 7, `caseSpineAllowance` 0, `roundSpineAllowance` 3; jacket `jacketFoldAllowance` 3, `jacketFlapWidth` `{ratio:2/3,min:80}`, `jacketBleed` 3; endpapers `endpaperGlueStrip` 5, `endpaperBleed` 3.
+  - `ListingRules`: `{platform,keywords:{max,maxBytes,maxChars,maxLineChars},description:{maxChars,maxBytes,minChars,tags},bannedTerms}` (`INGRAM_LISTING/LULU_LISTING`).
+- `PaperProfile`: `FolioPaperConfig`+`{id,name,supplier,commercialName}`.
+- `ProductionCollection`: `{name,isbn,catalogue:{id,title,resource}[],volume?:string}` — **`volume` is a catalogue entry `id` string (e.g. `'v2'`), NOT a number**.
+- Built-ins: `perfect, sewn-softcover, case-flat, case-round, kdp-paperback-{white|cream|groundwood|standard-color|premium-color}, kdp-hardcover-{white|cream|premium-color}, ingramspark-{paperback|hardcover}-{creme|white|white-70}, lulu-{paperback|casewrap}`.
+- Spine & short books: `leaves×grammage×bulk/1000+spineAllowance` (rounded to `signature`, warning `signatureBlanks` if trailing blanks added; `:::paper` beats `folio.paper`; `pageCaliper/spineTable/spineOverride` win). On short/thin books, `spineOverride` (plain mm number) emits `cover.spineOverridden` and built-in `perfect` emits `signatureBlanks`; for 0 cover warnings define a custom `production.bindings[]` profile with `signature: 1` and `pageCaliper` or `spineTable`. Right-bound mirrors sheets (`front` left).
+- `CoverZoneName`: `flapBack|back|jointBack|spine|jointFront|front|flapFront|pastedown|flyleaf|hinge`. `CoverSheetName`: `cover|case|jacket|endpapers|endpaperFront|endpaperBack`. `CoverSheetDesign=Omit<CoverConfig,'sheets'>` (replaces whole sheet).
+- `CoverConfig`: `{background,image:{resourceId,area:sheet|front,focus:{x,y}},zones,verticalAlign,elements:CoverElement[](under),effects:CoverElement[](over),logos:CoverLogo[](kind:'image',clearance mm),finishes:CoverFinish[],textBoxes:CoverTextFrame[],mirrorMargin(≥2mm),barcodeMagnification(0.8..2,1),barcode:CoverBarcodePlacement,sheets}`.
+- `CoverElement` (`CoverPlacement`+`CoverEffects`): `{id,kind:image|box|shape|catalogue,columns,gap(3),first,last,outline:CoverOutline,path:CoverPath,resourceId,color,opacity(1),fit:contain|cover,clip:CoverOutline,bleed:mirror|own(mirror)}`. `CoverPlacement`: `{zone,x,y,width,height,basis:{width,height},to:{zone,x,basis}}`. `CoverEffects`: `{radius,stroke:{color,width},gradient:{to,angle},shadow:{color,opacity,x,y,blur}}`. `CoverPoint={x,y}`; `CoverOutline=CoverPoint[][]`; `CoverPath={nodes:CoverPathNode[],closed}[]`; `CoverPathNode`=`CoverPoint`+`{in,out}`.
+- `CoverFinish`: `{id,process:CoverFinishProcess(varnish|foil|emboss|deboss),ink,sheen,shape:CoverFinishShape({box}|{element}|{outline,box})}`.
+- `CoverTextFrame`: `{name,rect:SheetRect({x,y,width,height} mm from bleed),rotate:90|-90,verticalAlign,anchor:CoverTextAnchor({to,edge:CoverAnchorEdge,x,y}),next,maxHeight,fit:{shrinkText,minScale(0.9)}}`. `CoverAnchorEdge`: `top-left|top|top-right|left|center|right|bottom-left|bottom|bottom-right|right-of|left-of|below|above`.
+- `CoverBarcodePlacement` (`cover.barcode`): `{zone(back),edge(9 box points; def bottom-right; right-bound spine-foot=bottom-left),x,y}`.
+- `cover.md` & `::catalogue`: `coverMarkdown` (`localized[lang].coverMarkdown`), `:::frame{slot="<zone|box>" sheet?="<sheets>"}`. Empty `front/spine` auto-fill ch. 1 metadata via `cover-title` (2.4× bold), `cover-subtitle` (1.4×), `cover-author` (1.2×), `cover-spine` (1× — **applies only when `spine` frame is left empty & auto-filled**), `cover-catalogue`, `cover-catalogue-current` (merge in `paragraphStyles`; avoid `#`). `::catalogue{numbers="1|01|I|i|A|a|none" first=1 last=6}` lists `collection.catalogue`.
+- CLI: `postext cover book.postext [--print-version ID --sheet cover|jacket|endpaper-front|endpaper-back] -o cover.pdf` (`proof.png --guides --bleed-guide`, `front.jpg --zone front`, `--json`).
+
+## 6. 3D Viewer — `folio` (`FolioConfig`)
+
+- `FolioConfig`: `tilt(0..70°,22), yaw(−180..180°,0), paper(FolioPaperConfig), binding(FolioBindingConfig), surface(FolioSurfaceConfig), lighting(FolioLightingConfig)`.
+- `FolioPaperConfig`: `{type:FolioPaperType(def uncoated; newsprint on newspaper trims),grammage:20–2500,bulk:0.5–3,finish:FolioPaperFinish(auto|uncoated|matte|silk|gloss),texture:FolioPaperTexture(auto|smooth|vellum|wove|laid|linen|felt),textureStrength:0–2(1),shade,showThrough:true}`.
+- `FolioBindingConfig`: `{type:FolioBindingType(hardcover|paperback|sewn|layflat|saddleStitch|folded; folded on newspaper),cover:FolioCoverSource(case|pages,def case),coverMaterial:FolioCoverMaterial(auto|cloth|paper|leather),coverColor:ColorValue({"model":"hex","hex":"#2c3e57"} — bare string crashes postext cover!),spineImage(ignored on saddleStitch/folded)}`.
+- `FolioSurfaceConfig`: `{type:FolioSurfaceType(oak|walnut|linen|felt|leather|marble|plain|none,def oak),color}`. `FolioLightingConfig`: `{environment:FolioEnvironment(studio|daylight|lamp|overcast|night,def studio),intensity:0.25–2(1),shadows:true}`.
+- Stocks (`FOLIO_PAPER_STOCKS`, g/bulk/µm/tex/hex): `uncoated` 90/1.25/113/wove/#fcfbf8; `bookWove` 80/1.6/128/wove/#f6efdc; `coatedMatte` 115/1/115/smooth/#fdfdfc; `coatedSilk` 115/.9/104/smooth/#fff; `coatedGloss` 115/.8/92/smooth/#fff; `bible` 40/1.1/44/vellum/#f9f6ee; `newsprint` 48/1.5/72/wove/#ebe7dc; `cardStock` 250/1.2/300/vellum/#fbfaf6; `board` 1250/1.6/2000/silk-smooth/#fff. Override: `:::paper{type=coatedGloss grammage=130}`.
+
+## 7. Braille Edition — `braille` (`BrailleConfig`)
+
+`renderToBrf` (`postext/braille`) emits BRF (NA Braille ASCII, CRLF+FF) + Unicode cells; `brailleToPef(result)` emits PEF.
+- `BrailleConfig`: `code(BrailleCode:auto|ueb|es|fr; auto→es ONCE, fr 2008, else UEB), grade(BrailleGrade:1|2, def 1; 2=UEB whole-word only, else gradeUnavailable), cellsPerLine(10–100,40), linesPerPage(5–100,25), mathCode(BrailleMathCode:nemeth|latex; nemeth for UEB in ⠸⠩…⠸⠱, latex else)`.
+- CLI: `postext brf book/ -o book.brf|.pef [--code --grade --cells --lines --math-code]`, `build --brf out/book.brf`. Non-Latin drops (`untranslated`).
+
+## 8. JATS & BITS XML Deposits
+
+- `article:` YAML (ch. 1): journal/ISSN/publisher, DOI, dates, licence, copyright, keywords, authors (ORCID/CRediT/email/corresponding), affiliations (ROR/country), funding (`check --strict`→`articleMetadata`). Fences: `:::abstract`, `:::acknowledgments`, `:::data-availability`, `:::conflict`, `:::supplementary{href title}`; heading `sec-type=methods`. `article:` sets figure/table `numbering.scope:auto` to 1,2,3. **JATS omits fenced diagrams (`mermaid`/`dot`/etc., so `:ref` to one emits `jats.refUnresolved`, and `:ref` to a code listing fails `jats.xmlInvalid`)** — use a `kind: "svg"` resource when a figure must appear in JATS `<fig>`.
+- JATS CLI: `postext jats book/ -o out/article.xml [--tag-set publishing|archiving|authoring --jats-version 1.4|1.3 --profile pmc|scielo --math mathml+tex|mathml|tex --references both|element|mixed --figures original|png|tiff --package zip|pmc|meca --with-pdf --crossref deposit.xml --depositor-name … --depositor-email … --registrant …]` (`build --jats`). Fix `jats.*` (`pmc` SVG→PNG; `scielo` needs both citation forms).
+- BITS CLI: ch. 1 YAML (`title,author/editor/translator,isbn,eisbn,publisher,publishDate,edition,copyright,license`) + `production.versions/collection` fill `book-meta/collection-meta`. Unnumbered openers→`front-matter`, `:::part`+chapters→`book-body`, bib/glossary/index→`book-back`. `postext bits book/ -o out/book.xml [--bits-version 2.2|2.1 --math --references --figures --package zip --with-pdf]` (`build --bits`).
+- DTD (`xmllint`, empty=valid; user runs PMC Style Checker / uploads Crossref XML):
+  ```
+  xmllint --noout --dtdvalid "$(find jats-dtd -name 'JATS-journalpublishing1-4-mathml3.dtd')" out/article.xml
+  xmllint --noout --dtdvalid bits-dtd/BITS-2-2-DTD/BITS-book2-2.dtd out/book.xml
+  ```

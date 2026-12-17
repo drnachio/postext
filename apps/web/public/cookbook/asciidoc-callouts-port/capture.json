@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "asciidoc-callouts-port",
-  "sourceHash": "a553ccddb8f390e8082d3e016d3505e6c60027eff3c7a20d4137f57d5ff0a260",
+  "sourceHash": "cc87a4241889a3814025734fd7c358e348f8b7bdd80e97da55397e51a4060558",
   "engine": {
-    "postext": "1.135.0",
+    "postext": "1.139.11",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-13T18:40:27.180Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-17T12:08:09.045Z",
   "variants": {
     "en": {
-      "hash8": "b210b9a0",
-      "vdtHash": "b1ce3ae2e5c2e34035aeb0e11a7650ff79297618",
+      "hash8": "4efe0073",
+      "vdtHash": "24fd73fb0ac47923f29ea3d506ad3ec87843da67",
       "timings": {
-        "importMs": 561,
-        "fontsMs": 105,
-        "buildMs": 87,
-        "totalMs": 1352,
+        "importMs": 167,
+        "fontsMs": 0,
+        "buildMs": 62,
+        "totalMs": 919,
         "builds": 1
       },
       "specimen": {
@@ -37,7 +37,7 @@
           "Source Serif 4"
         ],
         "pages": 3,
-        "ownLines": 108
+        "ownLines": 119
       },
       "pages": [
         {
@@ -48,8 +48,8 @@
           "h": 1412,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 83834,
-          "alt": "Opening page 41: Workers, queues and the jobs between them."
+          "bytes": 87488,
+          "alt": "Opening page 41: Workers, queues, and the jobs between them."
         },
         {
           "n": 2,
@@ -59,7 +59,7 @@
           "h": 1412,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 100442,
+          "bytes": 102056,
           "alt": "Page 42: Writing a task."
         },
         {
@@ -70,7 +70,7 @@
           "h": 1412,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 81378,
+          "bytes": 98072,
           "alt": "Page 43: Writing for this handbook."
         }
       ],
@@ -89,7 +89,7 @@
         "file480": "card.480.webp",
         "w": 960,
         "h": 720,
-        "mode": "page"
+        "mode": "loupe"
       },
       "og": {
         "file": "og.jpg",
@@ -98,24 +98,24 @@
       },
       "sandbox": {
         "file": "asciidoc-callouts-port.postext",
-        "bytes": 19671,
+        "bytes": 28432,
+        "folio": "eee7d894",
         "chapters": [
           {
             "pages": 3,
-            "hash": "bc1287076fd1f353",
-            "lines": "0e18af7b97df461d"
+            "hash": "a94baf8491a7937c",
+            "lines": "4020b0ae0c70dde4"
           }
         ]
       },
       "detected": {
         "apis": [
-          "buildDocument",
-          "prepareFonts",
-          "renderPageToCanvas",
-          "withLoadedFonts"
+          "buildDocumentWithFonts",
+          "renderPageToCanvas"
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -128,7 +128,10 @@
           "codeStyle",
           "codeStyle.background",
           "codeStyle.border",
+          "codeStyle.border.color",
           "codeStyle.border.enabled",
+          "codeStyle.border.width",
+          "codeStyle.borderRadius",
           "codeStyle.callouts",
           "codeStyle.callouts.align",
           "codeStyle.callouts.background",
@@ -161,8 +164,15 @@
           "codeStyle.titleStyle.gap",
           "codeStyle.tokens",
           "codeStyle.tokens.comment",
+          "codeStyle.tokens.function",
           "codeStyle.tokens.keyword",
+          "codeStyle.tokens.meta",
+          "codeStyle.tokens.number",
+          "codeStyle.tokens.operator",
+          "codeStyle.tokens.punctuation",
           "codeStyle.tokens.string",
+          "codeStyle.tokens.type",
+          "codeStyle.tokens.variable",
           "colorPalette",
           "colorPalette[].id",
           "colorPalette[].name",
@@ -206,6 +216,10 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
           "layout",
           "layout.layoutType",
           "locale",
@@ -234,14 +248,15 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 196,
-        "designElements": 8,
+        "configLeaves": 237,
+        "designElements": 10,
         "directives": [
           ":::paragraphs"
         ],
@@ -297,9 +312,10 @@
           "heading-attributes",
           "opener-design",
           "page-role-filters",
-          "paragraph-styles"
+          "paragraph-styles",
+          "screen-overrides"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
@@ -307,17 +323,12 @@
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.71
+          "worst": 1.77
         },
         "raggedLines": {
           "count": 0
         },
         "findings": [
-          {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 24.4 % colour, pictures or display type (aim for 25 %+)"
-          },
           {
             "check": "sandbox",
             "severity": "info",
@@ -337,13 +348,13 @@
       }
     },
     "es": {
-      "hash8": "7465d5fa",
-      "vdtHash": "b6d0409e087155cbf33e88d78ba50bee5fd6af15",
+      "hash8": "d10556bb",
+      "vdtHash": "3580f0d45f8ad7f1464f2ccd21f758c5d2424212",
       "timings": {
-        "importMs": 562,
-        "fontsMs": 111,
-        "buildMs": 81,
-        "totalMs": 1353,
+        "importMs": 167,
+        "fontsMs": 0,
+        "buildMs": 60,
+        "totalMs": 921,
         "builds": 1
       },
       "specimen": {
@@ -364,7 +375,7 @@
           "Source Serif 4"
         ],
         "pages": 3,
-        "ownLines": 108
+        "ownLines": 119
       },
       "pages": [
         {
@@ -375,8 +386,8 @@
           "h": 1412,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 90252,
-          "alt": "Página de apertura 41: Workers, colas y los trabajos que van entre ellos."
+          "bytes": 90706,
+          "alt": "Página de apertura 41: Workers, colas y los trabajos que las unen."
         },
         {
           "n": 2,
@@ -386,7 +397,7 @@
           "h": 1412,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 104618,
+          "bytes": 95494,
           "alt": "Página 42: Escribir una tarea."
         },
         {
@@ -397,7 +408,7 @@
           "h": 1412,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 85418,
+          "bytes": 96004,
           "alt": "Página 43: Escribir para este manual."
         }
       ],
@@ -416,7 +427,7 @@
         "file480": "card.480.webp",
         "w": 960,
         "h": 720,
-        "mode": "page"
+        "mode": "loupe"
       },
       "og": {
         "file": "og.jpg",
@@ -425,24 +436,24 @@
       },
       "sandbox": {
         "file": "asciidoc-callouts-port.postext",
-        "bytes": 20077,
+        "bytes": 27358,
+        "folio": "eee7d894",
         "chapters": [
           {
             "pages": 3,
-            "hash": "f8393d779d17389d",
-            "lines": "c55f6f5ad55adf42"
+            "hash": "49cf9d44b52243ac",
+            "lines": "8937d17a81bdcd58"
           }
         ]
       },
       "detected": {
         "apis": [
-          "buildDocument",
-          "prepareFonts",
-          "renderPageToCanvas",
-          "withLoadedFonts"
+          "buildDocumentWithFonts",
+          "renderPageToCanvas"
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -455,7 +466,10 @@
           "codeStyle",
           "codeStyle.background",
           "codeStyle.border",
+          "codeStyle.border.color",
           "codeStyle.border.enabled",
+          "codeStyle.border.width",
+          "codeStyle.borderRadius",
           "codeStyle.callouts",
           "codeStyle.callouts.align",
           "codeStyle.callouts.background",
@@ -488,8 +502,15 @@
           "codeStyle.titleStyle.gap",
           "codeStyle.tokens",
           "codeStyle.tokens.comment",
+          "codeStyle.tokens.function",
           "codeStyle.tokens.keyword",
+          "codeStyle.tokens.meta",
+          "codeStyle.tokens.number",
+          "codeStyle.tokens.operator",
+          "codeStyle.tokens.punctuation",
           "codeStyle.tokens.string",
+          "codeStyle.tokens.type",
+          "codeStyle.tokens.variable",
           "colorPalette",
           "colorPalette[].id",
           "colorPalette[].name",
@@ -533,6 +554,10 @@
           "headings.levels[].lineHeight",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
           "layout",
           "layout.layoutType",
           "locale",
@@ -561,14 +586,15 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "orderedLists",
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 196,
-        "designElements": 8,
+        "configLeaves": 237,
+        "designElements": 10,
         "directives": [
           ":::paragraphs"
         ],
@@ -624,37 +650,23 @@
           "heading-attributes",
           "opener-design",
           "page-role-filters",
-          "paragraph-styles"
+          "paragraph-styles",
+          "screen-overrides"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
-        "iterationCount": 1,
+        "iterationCount": 2,
         "looseLines": {
           "count": 0,
           "share": 0,
-          "worst": 1.98
+          "worst": 1.71
         },
         "raggedLines": {
           "count": 0
         },
-        "runtFixes": {
-          "count": 1,
-          "tracked": 1,
-          "worst": 5
-        },
         "findings": [
-          {
-            "check": "C35",
-            "severity": "info",
-            "detail": "1 paragraph set a line short with tracking (worst −5‰): p. 2 −5‰ “Un reintento tras un envío que sí salió mandaría…”"
-          },
-          {
-            "check": "C26",
-            "severity": "warn",
-            "detail": "the hero is 24.4 % colour, pictures or display type (aim for 25 %+)"
-          },
           {
             "check": "sandbox",
             "severity": "info",

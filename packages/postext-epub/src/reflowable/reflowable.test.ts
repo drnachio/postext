@@ -978,15 +978,38 @@ describe('reflowable rendition: text wrap (#627)', () => {
 });
 
 describe('reflowable rendition: code callouts (#2010)', () => {
-  const md = ['```js {callouts}', 'const a = 1; // <1>', 'run(a); // <2>', '```', '', '1. Declares it.', '2. Runs it.', '', para].join('\n');
+  const md = ['```js {#lst:run callouts}', 'const a = 1; // <1>', 'run(a); // <2>', '```', '', '1. Declares it.', '2. Runs it.', '', 'See :conum[2] above. ' + para].join('\n');
 
-  it('ends marked lines with hidden glyphs and labels the list items', async () => {
+  it('ends marked lines with hidden glyphs, styles list markers and inline :conum chips (#2396)', async () => {
     const { pub, files, all } = await render([layOut(md, baseConfig)]);
     expectSound(pub, files);
     expect(all).toContain('<span class="pt-conum" aria-hidden="true"><span class="pt-conum-p">(</span>1<span class="pt-conum-p">)</span></span>');
     expect(all).not.toContain('// &lt;1&gt;');
     expect(all).toMatch(/class="pt-lbl pt-conum"/);
-    expect(pub.items.find((i) => i.href === 'styles/book.css')!.data as string).toContain('.pt-conum');
+    expect(all).toContain('pt-chip-__postext-conum');
+    const css = pub.items.find((i) => i.href === 'styles/book.css')!.data as string;
+    expect(css).toContain('.pt-conum');
+    expect(css).toMatch(/ol > li > \.pt-lbl\.pt-conum:first-child[^{]*\{[^}]*color: #ffffff;/);
+    expect(css).toMatch(/\.pt-chip-__postext-conum \{[^}]*background-color:[^;]+;[^}]*border-radius: 0\.65em;/);
+    expect(css).toMatch(/a\.pt-ref \.pt-chip-__postext-conum, a\.pt-ref \.pt-chip-__postext-conum strong \{\n {2}color: #ffffff;\n\}/);
+  });
+
+  it('scopes tight inter-callout spacing to same-line multiples so unhighlighted lines keep their leading gap (#2398)', async () => {
+    const toml = [
+      '```toml {callouts}',
+      'listen = "127.0.0.1:7400" # <1>',
+      'backoff = { base = "2s", max = "10m" } # <2> <3>',
+      'workers = 1 # <4>',
+      '```', '', '1. First.', '2. Second.', '3. Third.', '4. Fourth.',
+    ].join('\n');
+    const { pub, files, all } = await render([layOut(toml, baseConfig)]);
+    expectSound(pub, files);
+    expect(all).toContain('listen = "127.0.0.1:7400"<span class="pt-conum" aria-hidden="true"><span class="pt-conum-p">(</span>1<span class="pt-conum-p">)</span></span>');
+    expect(all).toContain('<span class="pt-conum" aria-hidden="true"><span class="pt-conum-p">(</span>2<span class="pt-conum-p">)</span></span><span class="pt-conum pt-conum-next" aria-hidden="true"><span class="pt-conum-p">(</span>3<span class="pt-conum-p">)</span></span>');
+    expect(all).toContain('workers = 1<span class="pt-conum" aria-hidden="true"><span class="pt-conum-p">(</span>4<span class="pt-conum-p">)</span></span>');
+    const css = pub.items.find((i) => i.href === 'styles/book.css')!.data as string;
+    expect(css).toContain('.pt-conum.pt-conum-next');
+    expect(css).not.toContain('.pt-conum + .pt-conum');
   });
 });
 

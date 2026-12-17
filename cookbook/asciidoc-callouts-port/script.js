@@ -1,17 +1,16 @@
 // ═══ Postext Cookbook · Nº 254 · A manual ported from AsciiDoc ═══
 // https://postext.dev/en/cookbook/asciidoc-callouts-port
 // Code: MIT · Text: original (CC BY 4.0) · Pictures: none
-// Fonts: Source Serif 4, Source Code Pro (SIL OFL 1.1) · Needs postext ≥ 1.135.0
-import {
-  buildDocument, prepareFonts, withLoadedFonts, renderPageToCanvas,
-} from 'https://esm.sh/postext';
+// Fonts: Source Serif 4, Source Code Pro (SIL OFL 1.1) · Needs postext ≥ 1.139.11
+import { buildDocumentWithFonts, renderPageToCanvas } from 'https://esm.sh/postext';
 
 const LANG = 'en'; // @lang: the language of the sample document ('en' | 'es')
 const RECIPE = 'asciidoc-callouts-port';
 
 // ─── 1 · Design ─────────────────────────────────────────────────────────────
-const palette = { ink: '#22262b', muted: '#626a73', teal: '#16707a', // text, heads, accent
-  ground: '#edf2f2' }; // the listings' ground
+const palette = { ink: '#1f2429', muted: '#5c6670', teal: '#16707a', // text, heads, accent
+  slate: '#2c5a6e', ochre: '#8c5a18', // functions/types, decorators/attributes
+  ground: '#e6f0f0', rule: '#b9d1d4' }; // listing ground and opener rule
 const col = (id) => ({ hex: palette[id], model: 'hex', paletteId: id });
 // The engine's defaults link to 'main-color': point it at the accent, so nothing prints blue.
 const colorPalette = Object.entries({ ...palette, 'main-color': palette.teal })
@@ -35,18 +34,25 @@ const callouts = {
 };
 // #endregion
 
-// #region listing: a pale ground, a teal title, colouring where the engine has it
+// #region listing: a tinted ground with a quiet frame, colouring where the engine has it
 const codeStyle = {
   fontFamily: MONO, fontSize: pt(8.2), lineHeight: pt(11.5), color: col('ink'),
   background: col('ground'),
-  border: { enabled: false },
-  padding: { top: mm(2.5), right: mm(3), bottom: mm(2.5), left: mm(4) },
-  marginTop: pt(LEAD / 2), marginBottom: ZERO, // the list below starts on the next line
+  border: { enabled: true, color: col('rule'), width: pt(0.6) }, borderRadius: pt(2),
+  padding: { top: mm(3), right: mm(3.6), bottom: mm(3), left: mm(4.4) },
+  marginTop: pt(LEAD / 2), marginBottom: pt(LEAD / 3), // notes sit right below the box
   titleStyle: { fontFamily: MONO, fontSize: pt(7.8), fontWeight: 600, color: col('teal'),
-    gap: mm(1.5) },
+    gap: mm(1.6) },
   callouts, // python, html and sql are coloured; toml and asciidoc print in one ink
-  tokens: { keyword: { color: col('teal'), bold: true },
-    comment: { color: col('muted'), italic: false }, string: { color: col('ink'), italic: true } },
+  tokens: {
+    keyword: { color: col('teal'), bold: true },
+    function: { color: col('slate') }, type: { color: col('slate') },
+    variable: { color: col('ochre') }, meta: { color: col('ochre') },
+    number: { color: col('ochre') },
+    comment: { color: col('muted'), italic: false },
+    string: { color: col('ink'), italic: true },
+    operator: { color: col('ink') }, punctuation: { color: col('ink') },
+  },
   inline: { fontSize: em(0.86), color: col('teal') }, // `retry_limit` in running text
 };
 // #endregion
@@ -67,17 +73,23 @@ const text = (id, content, size, look, placement) => ({ kind: 'text', id, conten
   fontFamily: TEXT, fontSize: pt(size), color: col('ink'), placement, ...look, align: 'left' });
 const below = (id, y, width) => ({ anchor: { to: `#${id}`, edge: 'below' },
   offset: { x: ZERO, y: mm(y) }, size: { width } });
-const opener = { enabled: true, slot: { elements: [
-  text('kicker', '{attr.kicker}', 9, { fontWeight: 600, letterSpacing: pt(1.2),
-    color: col('teal') }, { anchor: { to: 'container', edge: 'top-left' },
-    offset: { x: ZERO, y: mm(14) } }),
-  text('title', '{titleText}', 23, { fontWeight: 600, lineHeight: 1.15 },
-    below('kicker', 3, mm(115))),
-  text('topics', '{attr.topics}', 9.5, { italic: true, color: col('muted'), lineHeight: 1.4 },
-    below('title', 4, mm(115))),
+const opener = { enabled: true, minHeight: mm(42), slot: { elements: [
+  { kind: 'box', id: 'bar', style: { backgroundColor: col('teal') },
+    placement: { anchor: { to: 'container', edge: 'top-left' }, offset: { x: ZERO, y: mm(4) },
+      size: { width: mm(18), height: mm(1.2) } } },
+  text('kicker', '{attr.kicker}', 8.5, { fontWeight: 600, letterSpacing: pt(1.4),
+    color: col('teal') }, { anchor: { to: '#bar', edge: 'below' },
+    offset: { x: ZERO, y: mm(2.8) } }),
+  text('title', '{titleText}', 22, { fontWeight: 600, lineHeight: 1.15 },
+    below('kicker', 2.4, mm(126))),
+  text('topics', '{attr.topics}', 9, { italic: true, color: col('muted'), lineHeight: 1.35 },
+    below('title', 3, mm(134))),
+  { kind: 'box', id: 'rule', style: { backgroundColor: col('rule') },
+    placement: { anchor: { to: '#topics', edge: 'below' }, offset: { x: ZERO, y: mm(3.5) },
+      size: { width: 'fill', height: pt(0.6) } } },
 ] } };
 
-const config = () => ({
+const config = {
   locale: t({ en: 'en-us', es: 'es' }),
   colorPalette, orderedLists, codeStyle, paragraphStyles: [resume],
   // #region page: 170 × 240 mm, one column on mirrored margins
@@ -87,7 +99,7 @@ const config = () => ({
   // #endregion
   bodyText: { fontFamily: TEXT, fontSize: pt(9.8), lineHeight: pt(LEAD), color: col('ink'),
     boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('teal'),
-    firstLineIndent: mm(4.5), indentAfterHeading: false },
+    firstLineIndent: mm(4.5), indentAfterHeading: false, avoidRunts: true },
   headings: { fontFamily: TEXT, color: col('ink'), fontWeight: 600, levels: [
     { level: 1, breakBefore: { enabled: true, parity: 'odd' }, advancedDesign: opener },
     { level: 2, fontSize: pt(12.5), lineHeight: pt(LEAD), color: col('teal'),
@@ -102,7 +114,8 @@ const config = () => ({
   footer: { elements: [head('drop-folio', '{pageNumber}', 'all', 'top', 0, {
     ...folio, pages: 'opener', // the opener has no running head: its folio drops to the foot
     placement: { anchor: { to: 'container', edge: 'top' }, offset: { x: ZERO, y: mm(8) } } })] },
-});
+  htmlViewer: { overrides: { header: { elements: [] }, footer: { elements: [] } } },
+};
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
 const markdown = /* @content */ ''; // content.<lang>.md, inlined by the Cookbook
@@ -113,9 +126,7 @@ const FONTS = { 'Source Serif 4': ['400', '400i', '600', '600i'],
   'Source Code Pro': ['400', '400i', '600'] };
 
 // ─── 4 · Build & show ───────────────────────────────────────────────────────
-await prepareFonts(markdown, config(), kitFonts(FONTS));
-const build = () => buildDocument({ markdown, continuation }, config());
-const doc = await withLoadedFonts(build, { ...kitFonts(FONTS), text: markdown });
+const doc = await buildDocumentWithFonts({ markdown, continuation }, config, kitFonts(FONTS));
 showPages(doc, { title: t({ en: 'Ostler Handbook', es: 'Manual de Ostler' }) });
 
 // @kit core fonts viewer · the Cookbook inlines cookbook/_kit/*.js here

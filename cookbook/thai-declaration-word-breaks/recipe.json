@@ -46,8 +46,8 @@
     "cyrillic-specimen-twelve-languages"
   ],
   "engine": {
-    "postext": "1.134.0",
-    "postextPdf": "1.134.0"
+    "postext": "1.139.11",
+    "postextPdf": "1.139.11"
   },
   "kit": [
     "core",
@@ -82,8 +82,8 @@
     "text": [
       {
         "what": {
-          "en": "The preamble and Articles 1 to 14 of the Universal Declaration of Human Rights in Thai, and Article 1 in Lao, Khmer and Burmese, from the plain texts of the UDHR in Unicode project, with five misprints of the Thai file corrected and the spaces that split one phrase taken out",
-          "es": "El preámbulo y los artículos 1 a 14 de la Declaración Universal de Derechos Humanos en tailandés, y el artículo 1 en lao, jemer y birmano, de los textos del proyecto UDHR in Unicode, con cinco erratas del fichero tailandés corregidas y quitados los espacios que partían una expresión"
+          "en": "The preamble and Articles 1 to 14 of the Universal Declaration of Human Rights in Thai, and Article 1 in Lao, Khmer and Burmese, from the texts of the UDHR in Unicode project, with source-file OCR misprints and misplaced spaces corrected",
+          "es": "El preámbulo y los artículos 1 a 14 de la Declaración Universal de Derechos Humanos en tailandés, y el artículo 1 en lao, jemer y birmano, de los textos del proyecto UDHR in Unicode, con erratas de OCR y espacios indebidos del fichero original corregidos"
         },
         "who": "United Nations",
         "source": "https://github.com/eric-muller/udhr",
@@ -127,7 +127,7 @@
     "content": "MIT"
   },
   "created": "2026-12-13",
-  "updated": "2026-12-13",
+  "updated": "2026-12-17",
   "folio": {
     "paper": {
       "type": "bookWove",

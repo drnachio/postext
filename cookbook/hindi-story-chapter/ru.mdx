@@ -45,7 +45,7 @@ Fontsource отдаёт Noto Serif Devanagari тремя файлами на н�
 
 <Excerpt region="front" />
 
-Заметка написана на языке издания: `lang=en` на её контейнере переносит её по английским шаблонам внутри книги на хинди, а имена на хинди берутся из того же шрифта.
+Заметка написана на языке издания: `lang=en` на её контейнере переносит её по английским шаблонам внутри книги на хинди, а имена на хинди берутся из того же шрифта. `htmlViewer.overrides` снимает печатные разрывы страниц и колонтитулы, чтобы потоковый HTML читался подряд.
 
 ## Варианты
 
@@ -55,6 +55,7 @@ Fontsource отдаёт Noto Serif Devanagari тремя файлами на н�
 
 ```diff
 -  minWordSpacing: 0.8, maxWordSpacing: 1.6,
+-  hyphenation: { lastWord: 'avoid' }, hyphenateAcrossColumns: false,
 +  minWordSpacing: 0.8, maxWordSpacing: 2,
 +  hyphenation: { enabled: false }, // lines break at spaces only
 ```
