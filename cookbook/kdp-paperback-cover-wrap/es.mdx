@@ -30,13 +30,13 @@ Es el formato más común de KDP, 152,4 × 228,6 mm, con el margen interior más
 
 <Excerpt region="count" />
 
-El pen compone nueve páginas: los preliminares, el prólogo y la primera carta, cortada entre dos párrafos. El lomo necesita el libro entero, así que la cuenta sale de las palabras que caben en una página de texto de este diseño y de la extensión del texto completo. Salen 232 páginas, con un lomo de 0,580 in (14,73 mm). Es una estimación. Compón el libro entero y pasa `book.pages` en vez del número, y el lomo seguirá la cuenta real.
+El pen compone nueve páginas: los preliminares, el prólogo y la primera carta, cortada entre dos párrafos. El lomo necesita el libro entero, así que la cuenta sale de las palabras que caben en una página de texto de este diseño y de la extensión del texto completo. La edición española sale en 212 páginas, con un lomo de 0,530 in (13,46 mm). Es una estimación. Compón el libro entero y pasa `book.pages` en vez del número, y el lomo seguirá la cuenta real.
 
 ### 4 · El pliego con las medidas de KDP
 
 <Excerpt region="sheet" />
 
-`buildCover` recibe la cuenta de páginas, los metadatos y el Markdown de la cubierta, y devuelve un documento cuya única página es el pliego: 12,830 × 9,250 in con el sangrado. `barcodeBy: 'printer'` deja vacía la caja de 2 × 1,2 in de KDP, a 0,25 in del pliegue del lomo y del pie, y el marco de la contracubierta acaba encima. Con 232 páginas el lomo lleva texto; por debajo de 79 páginas KDP no lo admite, y el aviso `spineTextTooFewPages` lo diría.
+`buildCover` recibe la cuenta de páginas, los metadatos y el Markdown de la cubierta, y devuelve un documento cuya única página es el pliego: 12,780 × 9,250 in en español con el sangrado. `barcodeBy: 'printer'` deja vacía la caja de 2 × 1,2 in de KDP, a 0,25 in del pliegue del lomo y del pie, y el marco de la contracubierta acaba encima. Con 212 páginas el lomo lleva texto; por debajo de 79 páginas KDP no lo admite, y el aviso `spineTextTooFewPages` lo diría.
 
 ### 5 · Una prueba con las guías de KDP
 
@@ -77,7 +77,7 @@ Con un ISBN del libro y `barcodeBy: 'book'`, la caja lleva su código en vez de 
 
 ### Imprime en papel blanco
 
-El papel blanco de KDP es más fino, 0,002252 in por página, y las mismas 232 páginas dan un lomo de 0,522 in.
+El papel blanco de KDP es más fino, 0,002252 in por página, y las mismas 212 páginas dan un lomo de 0,477 in.
 
 ```diff
 -  versions: [{ id: 'kdp', name: 'KDP paperback', binding: 'kdp-paperback-cream',
