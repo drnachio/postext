@@ -334,3 +334,179 @@ export function computePartValues(
   }
   return { partTitleByPageIndex, partNumberByPageIndex, partPaletteByPageIndex };
 }
+
+/** All per-page and per-heading-block chapter metadata computed in a single
+ *  pass over `markBlocks` (and `docBlocks` only when composed frames add
+ *  extra blocks) without allocating intermediate per-page `Map`s (#2342). */
+export interface ChapterMetadata {
+  chapterTitleByPageIndex: string[];
+  chapterNumberByPageIndex: string[];
+  chapterTitleAtTopByPageIndex: string[];
+  chapterNumberAtTopByPageIndex: string[];
+  chapterAttrsByPageIndex: Record<string, string>[];
+  chapterNumberByBlock: Map<VDTBlock, string>;
+  chapterAttrsByBlock: Map<VDTBlock, Record<string, string>>;
+}
+
+function backfillParity<T>(
+  out: T[],
+  h1s: readonly { pageIndex: number; value: T }[],
+  pages: readonly ChapterTitlePageInfo[] | undefined,
+): void {
+  if (!pages || h1s.length === 0) return;
+  for (let k = 0; k < h1s.length; k++) {
+    const { pageIndex, value } = h1s[k]!;
+    for (let p = pageIndex - 1; p >= 0; p--) {
+      const info = pages[p];
+      if (!info || info.blankForForce || !info.blankForParity) break;
+      out[p] = value;
+    }
+  }
+}
+
+export function computeChapterMetadata(
+  markBlocks: readonly VDTBlock[],
+  docBlocks: readonly VDTBlock[],
+  totalPages: number,
+  pages: readonly ChapterTitlePageInfo[] | undefined,
+  ordinalOffset = 0,
+  numberless?: (block: VDTBlock) => boolean,
+  digits?: DigitSystem,
+): ChapterMetadata {
+  const emptyAttrs: Record<string, string> = {};
+  const chapterTitleByPageIndex = new Array<string>(totalPages).fill('');
+  const chapterNumberByPageIndex = new Array<string>(totalPages).fill('');
+  const chapterTitleAtTopByPageIndex = new Array<string>(totalPages).fill('');
+  const chapterNumberAtTopByPageIndex = new Array<string>(totalPages).fill('');
+  const chapterAttrsByPageIndex = new Array<Record<string, string>>(totalPages).fill(emptyAttrs);
+  const chapterNumberByBlock = new Map<VDTBlock, string>();
+  const chapterAttrsByBlock = new Map<VDTBlock, Record<string, string>>();
+
+  const sameList = markBlocks === docBlocks;
+  const nextNum = chapterNumberCounter(ordinalOffset, numberless, digits);
+  let curTitle = '';
+  let curNum = '';
+  let curAttrs: Record<string, string> = emptyAttrs;
+  let lastPageIndex = -1;
+  const h1Titles: Array<{ pageIndex: number; value: string }> = [];
+  const h1Nums: Array<{ pageIndex: number; value: string }> = [];
+  const h1TitlesTop: Array<{ pageIndex: number; value: string }> = [];
+  const h1NumsTop: Array<{ pageIndex: number; value: string }> = [];
+  const h1Attrs: Array<{ pageIndex: number; value: Record<string, string> }> = [];
+
+  for (let i = 0; i < markBlocks.length; i++) {
+    const b = markBlocks[i]!;
+    const pi = b.pageIndex;
+    if (pi < 0) continue;
+    const opensPage = pi > lastPageIndex;
+    while (lastPageIndex < pi) {
+      lastPageIndex++;
+      if (lastPageIndex < totalPages) {
+        chapterTitleByPageIndex[lastPageIndex] = curTitle;
+        chapterNumberByPageIndex[lastPageIndex] = curNum;
+        chapterTitleAtTopByPageIndex[lastPageIndex] = curTitle;
+        chapterNumberAtTopByPageIndex[lastPageIndex] = curNum;
+        if (sameList) chapterAttrsByPageIndex[lastPageIndex] = curAttrs;
+      }
+    }
+    if (b.headingLevel === 1) {
+      const title = plainTextOfBlock(b);
+      const num = nextNum(b);
+      const attrs = sameList ? (b.attrs ?? emptyAttrs) : emptyAttrs;
+      if (b.notRunningChapter) {
+        if (sameList && (b.type === 'heading' || b.tocPart !== undefined)) {
+          chapterNumberByBlock.set(b, num);
+          chapterAttrsByBlock.set(b, attrs);
+        }
+        continue;
+      }
+      curTitle = title;
+      curNum = num;
+      if (sameList) curAttrs = attrs;
+      if (pi < totalPages) {
+        chapterTitleByPageIndex[pi] = curTitle;
+        chapterNumberByPageIndex[pi] = curNum;
+        if (sameList) chapterAttrsByPageIndex[pi] = curAttrs;
+      }
+      h1Titles.push({ pageIndex: pi, value: curTitle });
+      h1Nums.push({ pageIndex: pi, value: curNum });
+      if (sameList) h1Attrs.push({ pageIndex: pi, value: curAttrs });
+      if (opensPage) {
+        if (pi < totalPages) {
+          chapterTitleAtTopByPageIndex[pi] = curTitle;
+          chapterNumberAtTopByPageIndex[pi] = curNum;
+        }
+        h1TitlesTop.push({ pageIndex: pi, value: curTitle });
+        h1NumsTop.push({ pageIndex: pi, value: curNum });
+      }
+    }
+    if (sameList && (b.type === 'heading' || b.tocPart !== undefined)) {
+      chapterNumberByBlock.set(b, curNum);
+      chapterAttrsByBlock.set(b, curAttrs);
+    }
+  }
+  for (let p = Math.max(0, lastPageIndex + 1); p < totalPages; p++) {
+    if (p > 0) {
+      chapterTitleByPageIndex[p] = chapterTitleByPageIndex[p - 1]!;
+      chapterNumberByPageIndex[p] = chapterNumberByPageIndex[p - 1]!;
+      chapterTitleAtTopByPageIndex[p] = chapterTitleAtTopByPageIndex[p - 1]!;
+      chapterNumberAtTopByPageIndex[p] = chapterNumberAtTopByPageIndex[p - 1]!;
+      if (sameList) chapterAttrsByPageIndex[p] = chapterAttrsByPageIndex[p - 1]!;
+    }
+  }
+  backfillParity(chapterTitleByPageIndex, h1Titles, pages);
+  backfillParity(chapterNumberByPageIndex, h1Nums, pages);
+  backfillParity(chapterTitleAtTopByPageIndex, h1TitlesTop, pages);
+  backfillParity(chapterNumberAtTopByPageIndex, h1NumsTop, pages);
+  if (sameList) {
+    backfillParity(chapterAttrsByPageIndex, h1Attrs, pages);
+  } else {
+    const docNum = chapterNumberCounter(ordinalOffset, numberless, digits);
+    let dNum = '';
+    let dAttrs: Record<string, string> = emptyAttrs;
+    let dLastPage = -1;
+    const dH1Attrs: Array<{ pageIndex: number; value: Record<string, string> }> = [];
+    for (let i = 0; i < docBlocks.length; i++) {
+      const b = docBlocks[i]!;
+      const pi = b.pageIndex;
+      if (pi < 0) continue;
+      while (dLastPage < pi) {
+        dLastPage++;
+        if (dLastPage < totalPages) chapterAttrsByPageIndex[dLastPage] = dAttrs;
+      }
+      if (b.headingLevel === 1) {
+        const num = docNum(b);
+        const attrs = b.attrs ?? emptyAttrs;
+        if (b.notRunningChapter) {
+          if (b.type === 'heading' || b.tocPart !== undefined) {
+            chapterNumberByBlock.set(b, num);
+            chapterAttrsByBlock.set(b, attrs);
+          }
+          continue;
+        }
+        dNum = num;
+        dAttrs = attrs;
+        if (pi < totalPages) chapterAttrsByPageIndex[pi] = dAttrs;
+        dH1Attrs.push({ pageIndex: pi, value: dAttrs });
+      }
+      if (b.type === 'heading' || b.tocPart !== undefined) {
+        chapterNumberByBlock.set(b, dNum);
+        chapterAttrsByBlock.set(b, dAttrs);
+      }
+    }
+    for (let p = Math.max(0, dLastPage + 1); p < totalPages; p++) {
+      if (p > 0) chapterAttrsByPageIndex[p] = chapterAttrsByPageIndex[p - 1]!;
+    }
+    backfillParity(chapterAttrsByPageIndex, dH1Attrs, pages);
+  }
+
+  return {
+    chapterTitleByPageIndex,
+    chapterNumberByPageIndex,
+    chapterTitleAtTopByPageIndex,
+    chapterNumberAtTopByPageIndex,
+    chapterAttrsByPageIndex,
+    chapterNumberByBlock,
+    chapterAttrsByBlock,
+  };
+}

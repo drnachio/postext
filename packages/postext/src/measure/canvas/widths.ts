@@ -184,7 +184,12 @@ export function measureMarkedWidth(text: string, font: string, lead: string, tra
       mark = metricsOf('', font, true).width;
       C.rtlMark.set(font, mark);
     }
-    const width = Math.max(0, metricsOf(text, font, true).width - mark);
+    const whole = metricsOf(text, font, true);
+    const wantInk = hasArabicInk(text);
+    // Probe ink before width so lazy HarfBuzz metrics (`FontFileMetrics`)
+    // shape the word once with ink instead of twice (#2221, #2342).
+    if (wantInk) void (whole as Partial<TextMetrics>).actualBoundingBoxAscent;
+    const width = Math.max(0, whole.width - mark);
     if (C.markedEntries >= MAX_WIDTH_CACHE_ENTRIES) {
       C.marked = new Map();
       C.rtl = new Map();
@@ -198,6 +203,7 @@ export function measureMarkedWidth(text: string, font: string, lead: string, tra
       _lastRtlFont = font;
       _lastRtlMap = byText;
     }
+    if (wantInk) keepInk(text, font, whole);
     byText.set(text, width);
     C.markedEntries++;
     return width;

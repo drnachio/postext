@@ -162,8 +162,27 @@ function orientResourceBlock(rb: ResolvedResourceBlock): ResolvedResourceBlock {
   return { ...rb, captionLines, noteLines, continuesLines, ...(table ? { table } : {}), ...(labels ? { labels } : {}) };
 }
 
-function orientBlock(block: VDTBlock): void {
-  block.lines = orientLines(block.lines);
+function orientLinesInPlace(lines: VDTLine[]): void {
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]!;
+    if (oriented.has(line) || standsAsMade(line)) continue;
+    const segs = line.segments;
+    const n = segs ? segs.length : 0;
+    const segments = n > 0 ? orientChips(segs!) : undefined;
+    if (n < 2 && !segments) continue;
+    if (n >= 2) {
+      const order = mirroredLineOrder(line.order, n);
+      if (order) line.order = order;
+      else if (line.order !== undefined) delete line.order;
+    }
+    if (segments) line.segments = segments;
+    oriented.add(line);
+  }
+}
+
+function orientBlock(block: VDTBlock, inPlace = false): void {
+  if (inPlace && !standsAsMade(block)) orientLinesInPlace(block.lines);
+  else block.lines = orientLines(block.lines);
   if (block.resourceBlock) block.resourceBlock = orientResourceBlock(block.resourceBlock);
 }
 
@@ -193,15 +212,20 @@ function unmirroredBlocks(page: VDTPage): Set<VDTBlock> | undefined {
   return out;
 }
 
-function orientPageWithTracking(page: VDTPage, visited?: Set<VDTBlock>, skipOut?: Set<VDTBlock>): void {
+function orientPageWithTracking(
+  page: VDTPage,
+  inPlace: boolean,
+  visited?: Set<VDTBlock>,
+  onSkip?: (skip: Set<VDTBlock>) => void,
+): void {
   if (!pageIsMirrored(page)) return;
   const skip = unmirroredBlocks(page);
-  if (skip && skipOut) for (const b of skip) skipOut.add(b);
+  if (skip && onSkip) onSkip(skip);
   for (let c = 0; c < page.columns.length; c++) {
     const blocks = page.columns[c]!.blocks;
     for (let i = 0; i < blocks.length; i++) {
       const block = blocks[i]!;
-      orientBlock(block);
+      orientBlock(block, inPlace);
       visited?.add(block);
     }
   }
@@ -210,18 +234,19 @@ function orientPageWithTracking(page: VDTPage, visited?: Set<VDTBlock>, skipOut?
     for (let i = 0; i < floats.length; i++) {
       const block = floats[i]!;
       if (skip?.has(block)) continue;
-      orientBlock(block);
+      orientBlock(block, inPlace);
       visited?.add(block);
     }
   }
   const notes = page.marginNotes;
   for (let i = 0; i < notes.length; i++) {
     const block = notes[i]!;
-    orientBlock(block);
+    orientBlock(block, inPlace);
     visited?.add(block);
   }
   // The half of a spread frame painted on the facing page (#861): a copy
   // of the frame's blocks, set in this page's mirrored frame like its own.
+  // Keep cloning for facingBlocks in case lines are shared with the host frame.
   const frames = page.composed?.frames;
   if (frames) {
     for (let fi = 0; fi < frames.length; fi++) {
@@ -230,7 +255,7 @@ function orientPageWithTracking(page: VDTPage, visited?: Set<VDTBlock>, skipOut?
       for (let i = 0; i < facing.length; i++) {
         const block = facing[i]!;
         if (skip?.has(block)) continue;
-        orientBlock(block);
+        orientBlock(block, false);
         visited?.add(block);
       }
     }
@@ -242,24 +267,28 @@ function orientPageWithTracking(page: VDTPage, visited?: Set<VDTBlock>, skipOut?
  *  comment. Design slots are left alone, and so are the frames painted
  *  unmirrored (#960). */
 export function orientPageLinesToFrame(page: VDTPage): void {
-  orientPageWithTracking(page);
+  orientPageWithTracking(page, false);
 }
 
 /** {@link orientPageLinesToFrame} on every page of `doc`. */
 export function orientLinesToFrames(doc: VDTDocument): void {
   const visited = new Set<VDTBlock>();
-  const skip = new Set<VDTBlock>();
+  let skip: Set<VDTBlock> | undefined;
+  const collectSkip = (s: Set<VDTBlock>): void => {
+    if (!skip) skip = new Set<VDTBlock>();
+    for (const b of s) skip.add(b);
+  };
   for (let i = 0; i < doc.pages.length; i++) {
     const page = doc.pages[i]!;
     // A page kept from the build before is turned already (#1639).
     if (standsAsMade(page)) continue;
-    orientPageWithTracking(page, visited, skip);
+    orientPageWithTracking(page, true, visited, collectSkip);
   }
   // Blocks the pages do not list (none today) are turned with their page.
   for (let i = 0; i < doc.blocks.length; i++) {
     const block = doc.blocks[i]!;
     if (visited.has(block)) continue;
     const page = block.pageIndex >= 0 ? doc.pages[block.pageIndex] : undefined;
-    if (page && pageIsMirrored(page) && !skip.has(block) && !standsAsMade(block)) orientBlock(block);
+    if (page && pageIsMirrored(page) && !skip?.has(block) && !standsAsMade(block)) orientBlock(block, true);
   }
 }

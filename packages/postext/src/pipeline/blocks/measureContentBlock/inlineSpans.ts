@@ -16,15 +16,44 @@ import type { BlockMeasureContext } from './types.js';
  *  capitals and Chinese and Japanese annotations applied. */
 export function resolveInlineSpans(block: ContentBlock, style: BlockStyle, ctx: BlockMeasureContext): ContentBlock {
   const { resolved, bodyStyle } = ctx;
+  const spans0 = block.spans;
+  const cjk = resolved.cjk;
+  const em = cjk.emphasisMark;
+  const markDefaults = em.style !== 'dot' || em.fill !== 'auto' || em.position !== 'auto';
+  const dotsEmphasis = cjk.emphasis === 'dots';
+  const wantSmallCaps = style.smallCaps === true;
+  let hasMath = false;
+  let hasRef = false;
+  let hasFootnote = false;
+  let hasSwatch = false;
+  let hasChipOrCharStyle = false;
+  let needsSmallCaps = false;
+  let mayAnnotate = false;
+  for (let i = 0; i < spans0.length; i++) {
+    const s = spans0[i]!;
+    if (s.math) hasMath = true;
+    if (s.ref) hasRef = true;
+    if (s.footnote) hasFootnote = true;
+    if (s.swatch) hasSwatch = true;
+    if (s.chip || s.charStyle) hasChipOrCharStyle = true;
+    if (wantSmallCaps && !s.smallCaps) needsSmallCaps = true;
+    if (s.ruby || s.warichu || s.bookTitle || s.kunten || (markDefaults && s.emphasisMark) || (dotsEmphasis && s.italic && !s.math && !s.chip && !s.swatch && !s.ref)) {
+      mayAnnotate = true;
+    }
+  }
+  if (!hasMath && !hasRef && !hasFootnote && !hasSwatch && !hasChipOrCharStyle && !needsSmallCaps && !mayAnnotate) {
+    return block;
+  }
+
   let contentBlock = block;
   // Resolve inline math on spans (no-op when the block has no math).
-  contentBlock = enrichMathSpans(contentBlock, style, resolved);
+  if (hasMath) contentBlock = enrichMathSpans(contentBlock, style, resolved);
 
   // Resolve inline `:ref{…}` spans to their computed label so references
   // print their number in the running text. Each label becomes one atomic,
   // non-breaking token tagged with its `refResourceId` (handled by the
   // rich-text measurer), so we always take the rich path for ref blocks.
-  if (contentBlock.spans.some((s) => s.ref)) {
+  if (hasRef) {
     const spans = resolveRefSpans(contentBlock.spans, ctx.resourceNumbering, ctx.resourceTypes, ctx.resources, {
       bold: bodyStyle.referenceBold ?? true,
       italic: bodyStyle.referenceItalic ?? false,
@@ -47,7 +76,7 @@ export function resolveInlineSpans(block: ContentBlock, style: BlockStyle, ctx: 
   // A Japanese marker (JLReq §4.2.3) stands in the line gap beside the text
   // (`'side'`) or, down a vertical line, flush with its right side
   // (`'right'`; a superscript in horizontal text).
-  if (contentBlock.spans.some((s) => s.footnote)) {
+  if (hasFootnote) {
     const f = resolved.footnotes;
     const position = f.markerPosition === 'right' && !measuringVertically() ? 'superscript' : f.markerPosition;
     const inline = position !== 'superscript';
@@ -74,28 +103,28 @@ export function resolveInlineSpans(block: ContentBlock, style: BlockStyle, ctx: 
 
   // Inline colour swatches: a palette id resolves to its hex here, and an
   // inline symbol's resource to its picture.
-  if (contentBlock.spans.some((s) => s.swatch)) {
+  if (hasSwatch) {
     contentBlock = { ...contentBlock, spans: resolveSwatchSpans(contentBlock.spans, resolved.colorPalette, ctx.resources, { dpi: resolved.page.dpi, fontSizePx: style.fontSizePx }) };
   }
 
   // Inline chips: the style resolves to a box sized against this text;
   // character styles to the face of their runs.
-  if (contentBlock.spans.some((s) => s.chip || s.charStyle)) {
+  if (hasChipOrCharStyle) {
     contentBlock = { ...contentBlock, spans: resolveChipSpans(contentBlock.spans, chipContextOf(resolved), style.fontSizePx) };
   }
 
   // A small-caps style (paragraph style, callout body) sets every span so.
-  if (style.smallCaps && contentBlock.spans.some((s) => !s.smallCaps)) {
+  if (wantSmallCaps && (needsSmallCaps || hasRef || hasFootnote || hasChipOrCharStyle) && contentBlock.spans.some((s) => !s.smallCaps)) {
     contentBlock = { ...contentBlock, spans: contentBlock.spans.map((s) => (s.smallCaps ? s : { ...s, smallCaps: true })) };
   }
 
   // Chinese and Japanese annotations (#193–#195, #421): emphasis dots for
   // `*…*` and the region's mark, book-title brackets, the fonts of
   // readings and notes.
-  if (hasAnnotations(contentBlock.spans, resolved.cjk)) {
+  if ((mayAnnotate || hasRef || hasChipOrCharStyle) && hasAnnotations(contentBlock.spans, cjk)) {
     contentBlock = {
       ...contentBlock,
-      spans: resolveAnnotationSpans(contentBlock.spans, { cjk: resolved.cjk, dpi: resolved.page.dpi, fontString: style.fontString, fontSizePx: style.fontSizePx }),
+      spans: resolveAnnotationSpans(contentBlock.spans, { cjk, dpi: resolved.page.dpi, fontString: style.fontString, fontSizePx: style.fontSizePx }),
     };
   }
   return contentBlock;

@@ -77,8 +77,10 @@ function emphasisMarkDefaults(cjk: Pick<ResolvedCjkConfig, 'emphasisMark'>): Emp
 /** Whether a span list holds anything {@link resolveAnnotationSpans}
  *  changes under `cjk`. */
 export function hasAnnotations(spans: readonly InlineSpan[], cjk: ResolvedCjkConfig): boolean {
-  const marks = emphasisMarkDefaults(cjk) !== undefined;
-  for (const s of spans) {
+  const m = cjk.emphasisMark;
+  const marks = m.style !== 'dot' || m.fill !== 'auto' || m.position !== 'auto';
+  for (let i = 0; i < spans.length; i++) {
+    const s = spans[i]!;
     if (s.ruby || s.warichu || s.bookTitle || s.kunten) return true;
     if (marks && s.emphasisMark) return true;
     if (cjk.emphasis === 'dots' && s.italic && !s.math && !s.chip && !s.swatch && !s.ref && CJK_ANY_RE.test(s.text)) return true;

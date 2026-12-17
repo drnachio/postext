@@ -207,11 +207,16 @@ function resourceTexts(block: VDTBlock): { lines: VDTLine[]; like: BlockLike }[]
   return out;
 }
 
+export interface TextLineGroup {
+  lines: VDTLine[];
+  like: BlockLike;
+}
+
 /** Every set text line of the document with what it is painted from:
  *  paragraphs, headings, list items, notes and the texts of resource
  *  blocks (each block once). */
-export function textLineGroups(doc: VDTDocument): { lines: VDTLine[]; like: BlockLike }[] {
-  const groups: { lines: VDTLine[]; like: BlockLike }[] = [];
+export function textLineGroups(doc: VDTDocument): TextLineGroup[] {
+  const groups: TextLineGroup[] = [];
   const seen = new Set<VDTBlock>();
   const visit = (block: VDTBlock): void => {
     if (seen.has(block)) return;
@@ -234,10 +239,10 @@ export function textLineGroups(doc: VDTDocument): { lines: VDTLine[]; like: Bloc
  *  highlight mark (see the module comment): paragraphs, headings, list
  *  items, notes and the texts of resource blocks. A style that sets the
  *  text's `color` gives it to the marked words. */
-export function highlightDocument(doc: VDTDocument): void {
+export function highlightDocument(doc: VDTDocument, prebuilt?: readonly TextLineGroup[]): void {
   const styles = doc.config?.markStyles ?? [];
   const dpi = doc.config?.page.dpi ?? 96;
-  for (const { lines, like } of textLineGroups(doc)) {
+  for (const { lines, like } of prebuilt ?? textLineGroups(doc)) {
     for (let li = 0; li < lines.length; li++) {
       const line = lines[li]!;
       const segments = line.segments;

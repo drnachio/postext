@@ -2,7 +2,7 @@
 // contents designs laid out once body placement is done (#1276: split out of headerFooter.ts).
 import { resolvedComics } from '../../../defaults/comics.js';
 import { setMeasureWritingMode } from '../../../measure/vertical.js';
-import { computeChapterTitles, computeChapterNumbers, computeChapterTitlesAtTop, computeChapterNumbersAtTop, computeChapterNumbersByBlock, computeChapterAttrs, computeChapterAttrsByBlock, type PageMarks, computePageMarks, markSourceOf, computePartValues } from '../placeholders.js';
+import { computeChapterMetadata, type PageMarks, computePageMarks, markSourceOf, computePartValues } from '../placeholders.js';
 import { applyPartPalettesToFlow, paperUnder } from '../../sections/partPalette.js';
 import { addPrintColors, overprintingOverrides } from '../../sections/partPalette/printColors.js';
 import { recolorLineNumbers } from '../../text/lineNumbers.js';
@@ -78,7 +78,6 @@ export function layoutHeadersAndFooters(doc: VDTDocument, resourceById: Readonly
   // The headings a composed page's frames set (#874) count as running
   // marks too: they live in the page's floats, not in `doc.blocks`.
   const markBlocks = withComposedHeadings(doc);
-  const chapterTitleByPageIndex = computeChapterTitles(markBlocks, doc.pages.length, doc.pages);
   // A heading style with an empty `numberingTemplate` prints no number, not
   // even the chapter ordinal `{chapterNumber}` falls back to.
   const numberlessStyles = new Set(resolved.headingStyles.filter((s) => s.numberingTemplate === '').map((s) => s.id));
@@ -87,37 +86,27 @@ export function layoutHeadersAndFooters(doc: VDTDocument, resourceById: Readonly
     : undefined;
   // The digits of the chapter ordinals and page counts the slots print.
   const numerals = resolved.numerals;
-  const chapterNumberByPageIndex = computeChapterNumbers(
+  const {
+    chapterTitleByPageIndex,
+    chapterNumberByPageIndex,
+    chapterTitleAtTopByPageIndex,
+    chapterNumberAtTopByPageIndex,
+    chapterAttrsByPageIndex,
+    chapterNumberByBlock,
+    chapterAttrsByBlock,
+  } = computeChapterMetadata(
     markBlocks,
+    doc.blocks,
     doc.pages.length,
     doc.pages,
     doc.chapterOrdinalOffset ?? 0,
     numberless,
     numerals,
   );
-  // The chapter in force at the top of each page (`{chapterTitleAtTop}`,
-  // `{chapterNumberAtTop}`): the one a page runs on from, even where a new
-  // chapter starts lower down (EF-187).
-  const chapterTitleAtTopByPageIndex = computeChapterTitlesAtTop(markBlocks, doc.pages.length, doc.pages);
-  const chapterNumberAtTopByPageIndex = computeChapterNumbersAtTop(
-    markBlocks,
-    doc.pages.length,
-    doc.pages,
-    doc.chapterOrdinalOffset ?? 0,
-    numberless,
-    numerals,
-  );
-  // A heading design (opener, in-column overlay, contents part row) prints
-  // the chapter its block belongs to, not the page's: where two chapters
-  // meet on a page, the page value is the later one's. Its height was
-  // measured with this value too (`build.ts`).
-  const chapterNumberByBlock = computeChapterNumbersByBlock(doc.blocks, doc.chapterOrdinalOffset ?? 0, numberless, numerals);
   const chapterNumberOf = (block: VDTBlock, pageIndex: number): string =>
     chapterNumberByBlock.get(block) ?? chapterNumberByPageIndex[pageIndex] ?? '';
   // Parity (odd/even elements) counts the pages before a continued document.
   const pageIndexOffset = doc.pageIndexOffset ?? 0;
-  const chapterAttrsByPageIndex = computeChapterAttrs(doc.blocks, doc.pages.length, doc.pages);
-  const chapterAttrsByBlock = computeChapterAttrsByBlock(doc.blocks);
   const chapterAttrsOf = (block: VDTBlock, pageIndex: number): Record<string, string> =>
     chapterAttrsByBlock.get(block) ?? chapterAttrsByPageIndex[pageIndex] ?? {};
   /** Per composed page, the furniture its slots mean to draw (#1163). */

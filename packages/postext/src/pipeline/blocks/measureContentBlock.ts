@@ -99,11 +99,7 @@ function measureContentBlockIn(
   // A block of an expanded `:::index`: an entry and its page numbers.
   if (rawBlock.index) return measureIndexBlock(rawBlock, columnWidth, ctx);
 
-  const kind = resolveBlockKind(rawBlock, {
-    ...ctx,
-    blockIdx,
-    paragraphStyleOverride: opts?.styleOverride,
-  });
+  const kind = resolveBlockKind(rawBlock, ctx, blockIdx, opts?.styleOverride);
 
   // A link note's QR code (#1302): the note set beside it, as tall as it.
   if (rawBlock.linkQr !== undefined && !opts?.linkQr && !measuringVertically()) {
@@ -142,7 +138,7 @@ function measureContentBlockIn(
       contentBlock: rawBlock,
       measured: { lines: measured.lines, totalHeight: measured.totalHeight },
       prefixLen: 0,
-      absoluteSourceMap: rawBlock.sourceMap.map((o) => o + bodyOffset),
+      absoluteSourceMap: bodyOffset === 0 ? rawBlock.sourceMap.slice() : rawBlock.sourceMap.map((o) => o + bodyOffset),
       code,
       ...(mirrored ? { direction: 'ltr' as const } : {}),
     };
@@ -250,12 +246,23 @@ function measureContentBlockIn(
   const written = contentBlock;
   const typed = rawBlock.editing && !contentBlock.verse ? editingMeasure(contentBlock) : undefined;
   if (typed) contentBlock = typed.block;
-  const hasRichSpans = typed?.formatted === true || contentBlock.spans.some((s) => s.bold || s.italic || s.mathRender || s.ref || s.footnote || s.swatch || s.chip || s.script || s.smallCaps || s.fixedSpace || s.labelTab || s.tab
-    || s.emphasisMark || s.properName !== undefined || s.bookTitle || s.ruby || s.warichu || s.inserted || s.sideline || s.kunten
-    || s.charStyle !== undefined
-    // An inline `:rtl[…]` / `:ltr[…]` isolate is read on the spans.
-    || s.direction !== undefined
-    || (vertical && (s.combineUpright || s.orientation)));
+  let hasRichSpans = typed?.formatted === true;
+  let hasUrlSpan = false;
+  let hasAnyLinks = false;
+  const cbSpans = contentBlock.spans;
+  for (let i = 0; i < cbSpans.length; i++) {
+    const s = cbSpans[i]!;
+    if (!hasRichSpans && (s.bold || s.italic || s.mathRender || s.ref || s.footnote || s.swatch || s.chip || s.script || s.smallCaps || s.fixedSpace || s.labelTab || s.tab
+      || s.emphasisMark || s.properName !== undefined || s.bookTitle || s.ruby || s.warichu || s.inserted || s.sideline || s.kunten
+      || s.charStyle !== undefined
+      // An inline `:rtl[…]` / `:ltr[…]` isolate is read on the spans.
+      || s.direction !== undefined
+      || (vertical && (s.combineUpright || s.orientation)))) {
+      hasRichSpans = true;
+    }
+    if (s.url) hasUrlSpan = true;
+    if (s.links !== undefined && s.links.length > 0) hasAnyLinks = true;
+  }
 
   // List items reserve horizontal space for indent + bullet + gap.
   const {
@@ -276,7 +283,7 @@ function measureContentBlockIn(
     const indices = poemStanzaIndices(contentBlocks, rawBlock, blockIdx);
     const poem = indices.length === 0 ? [contentBlock] : indices.map((j) => {
       if (j === blockIdx) return contentBlock;
-      const sibling = resolveBlockKind(contentBlocks[j]!, { ...ctx, blockIdx: j, paragraphStyleOverride: opts?.styleOverride });
+      const sibling = resolveBlockKind(contentBlocks[j]!, ctx, j, opts?.styleOverride);
       return prepareTabs(resolveInlineSpans(sibling.contentBlock, sibling.style, ctx), sibling.style, resolved, { vertical, rich: hasRichFonts }).block;
     });
     const measured = measureVerseLines({
@@ -352,13 +359,13 @@ function measureContentBlockIn(
   });
   // URLs / DOIs get their bare break opportunities on the rich path only,
   // and so does a hyphenation zone (the rich greedy breaker weighs it).
-  const hasUrl = /(?:^|\s)(?:(?:https?|ftp):\/\/|www\.|10\.\d{4,}\/)\S/i.test(contentBlock.text) || contentBlock.spans.some((s) => s.url);
+  const hasUrl = hasUrlSpan || /(?:^|\s)(?:(?:https?|ftp):\/\/|www\.|10\.\d{4,}\/)\S/i.test(contentBlock.text);
   const zoned = style.hyphenationZonePx !== undefined;
   // A Markdown link in a paragraph the CJK composer sets: on the formatted
   // path the composer sees the link's range and gives its characters
   // segments of their own, so the link covers them and nothing else (the
   // lines are the same on both paths).
-  const cjkLinks = contentBlock.spans.some((s) => s.links !== undefined && s.links.length > 0) && composesAsCjk(contentBlock.text);
+  const cjkLinks = hasAnyLinks && composesAsCjk(contentBlock.text);
   const wordSpacingPx = style.wordSpacingPx ?? 0;
   const hasGivenBreaks = (contentBlock.givenBreaks?.length ?? 0) > 0;
   // A box's end mark (#530) is moved on its line segment by segment.
@@ -538,7 +545,7 @@ function measureContentBlockIn(
       ...(dropCap.hang ? { hang: { ...dropCap.hang, x: opposite ? capX + width : capX - dropCap.hang.width } } : {}),
     };
     return {
-      kind, contentBlock: written, measured, prefixLen: 0, absoluteSourceMap: rawBlock.sourceMap.map((o) => o + bodyOffset), mathDisplayRender,
+      kind, contentBlock: written, measured, prefixLen: 0, absoluteSourceMap: bodyOffset === 0 ? rawBlock.sourceMap.slice() : rawBlock.sourceMap.map((o) => o + bodyOffset), mathDisplayRender,
       ...(trackingPx !== 0 ? { letterSpacingPx: trackingPx } : {}),
       ...(runtTracking !== undefined ? { runtTracking } : {}),
       dropCap: placed,
