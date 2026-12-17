@@ -1,4 +1,4 @@
-import { inflateSync } from 'fflate';
+import { inflateSync, strFromU8 } from 'fflate';
 import type { SandboxLabels } from '../types/labels.js';
 import { DEFAULT_LABELS } from '../types/defaultLabels.js';
 
@@ -12,13 +12,13 @@ function base64ToBytes(b64: string): Uint8Array {
 }
 
 /**
- * Inflates a raw-DEFLATE + base64 JSON array of translated label values
+ * Inflates a raw-DEFLATE + base64 NUL-separated list of translated label values
  * ordered by `Object.keys(DEFAULT_LABELS).sort()`, returning a full
  * `SandboxLabels` object.
  */
 export function decodeLocale(data: string): SandboxLabels {
   const keys = (sortedKeys ??= Object.keys(DEFAULT_LABELS).sort());
-  const values = JSON.parse(new TextDecoder().decode(inflateSync(base64ToBytes(data)))) as string[];
+  const values = strFromU8(inflateSync(base64ToBytes(data))).split('\0');
   if (values.length !== keys.length) {
     throw new Error(`decodeLocale: expected ${keys.length} labels, got ${values.length}`);
   }

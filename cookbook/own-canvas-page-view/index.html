@@ -1,8 +1,18 @@
 <main id="pages">
   <section id="view">
     <div id="bar" role="status">
-      <span id="selection"></span>
-      <span id="offsets"></span>
+      <div class="readout">
+        <span class="swatch sel" aria-hidden="true"></span>
+        <span id="selection"></span>
+      </div>
+      <div class="meta">
+        <span id="range"></span>
+        <span class="sep" aria-hidden="true">·</span>
+        <span class="caret-pill">
+          <span class="swatch caret" aria-hidden="true"></span>
+          <span id="caret"></span>
+        </span>
+      </div>
     </div>
     <div id="sheets"></div>
   </section>
