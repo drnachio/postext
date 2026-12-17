@@ -1,21 +1,43 @@
 ---
 title: "Fólios, cabeçalhos e imagens clicáveis"
 summary: "Adicione URLs externas ou âncoras internas como #toc a fólios, cabeçalhos, elementos de design e imagens em HTML, EPUB e PDF."
-plain: "Um manual digital em que cada número de página volta ao sumário e as imagens abrem links externos ou internos."
+plain: "Um manual portuário digital de cinco páginas em que cada fólio e título corrente volta ao sumário e as pranchas abrem destinos externos ou internos."
 description: "Defina link em fólios, cabeçalhos, elementos de design, recursos de imagem ou inserções ::resource para navegação em PDF, HTML, EPUB e Canvas."
 question: "Como tornar números de página, cabeçalhos ou imagens clicáveis em PDF e HTML?"
-aliases: ["fólio clicável","link para sumário","imagem clicável"]
-pageNotes: {"1":"O bloco :::toc registra #toc automaticamente quando não há âncora {#toc} explícita.","2":"O fólio no rodapé leva a #toc enquanto o emblema abre postext.dev.","3":"Nas páginas internas, o emblema do cabeçalho herda Resource.link e o título leva a #toc."}
+aliases: ["fólio clicável", "link para sumário", "imagem clicável"]
+pageNotes: { "1": "A rosa dos ventos do frontispício herda Resource.link e :::toc registra #toc automaticamente quando não há {#toc} explícita.", "2": "Abertura da Seção 1: o fólio leva a #toc enquanto a Figura 1.1 herda https://postext.dev de seu Resource.", "3": "Página interna: a rosa do cabeçalho herda Resource.link, o título volta a #toc e a Tabela 1.1 resume os alcances.", "4": "Abertura da Seção 2: a Figura 2.1 sobrescreve a URL com link=\"#beacons\" para retornar à Seção 1.", "5": "Página final com cabeçalho clicável, quadro de calibração e fólio de retorno ao sumário." }
 ---
 
 ## O que você vai compor
 
-Um manual digital compacto: cada fólio traz `link: '#toc'`, o emblema no cabeçalho herda `Resource.link` e uma segunda inserção sobrescreve o destino com `::resource{id="emblem" link="#beacons"}`.
+Um manual portuário digital A5 de cinco páginas composto em Newsreader e Inter sobre papel creme (`#f5f1e6`). A página 1 abre com um frontispício marítimo, uma rosa dos ventos clicável e um sumário que registra `#toc` automaticamente. Nas duas páginas duplas internas (<PageRef page={2}>páginas 2–3</PageRef> e <PageRef page={4}>páginas 4–5</PageRef>), cada fólio no rodapé e cada título corrente volta para `#toc`. A rosa e a prancha do farol herdam `https://postext.dev` de seus `Resource`, enquanto a prancha maregráfica da <PageRef page={4}>página 4</PageRef> sobrescreve o destino para `#beacons`.
 
 ## Preparo
 
+### 1 · Configure links em recursos, cabeçalhos e fólios
+
 <Excerpt region="answer" />
 
-1. **Vincule o fólio ao sumário.** Adicione `link: '#toc'` em `{pageNumber}`; o Postext registra `#toc` automaticamente sobre `:::toc`.
-2. **Vincule um recurso de imagem.** Defina `link` no `Resource` bitmap ou SVG para herança em figuras e `DesignImageElement`.
-3. **Sobrescreva por inserção.** Use `link="#beacons"` em `::resource{id="emblem" link="#beacons"}` para um destino específico.
+Defina `link` uma vez em cada `Resource` SVG ou bitmap (`emblem`, `beacon`, `station`): tanto as inserções `::resource` quanto os `DesignImageElement` sem `link` próprio o herdam. Em `{pageNumber}` e `{chapterTitle}`, `link: '#toc'` aponta para a âncora `#toc` registrada automaticamente sobre `:::toc`.
+
+### 2 · Reaproveite o emblema com link no frontispício
+
+<Excerpt region="opener" />
+
+O estilo `front` limpa `header` e `footer` na página do sumário, mas coloca `emblem` em seu slot `advancedDesign`. Sem `link` próprio, `f-emblem` herda `https://postext.dev` do mesmo recurso compartilhado com os cabeçalhos.
+
+### 3 · Carregue as pranchas em paralelo e exporte PDF com tags
+
+<Excerpt region="build" />
+
+Carregue a rosa vetorial e ambas as pranchas em paralelo com `Promise.all` antes de `buildDocumentWithFonts`. Exportar com `accessible: true` grava tags PDF/UA `/Link` junto com ações `/URI` e destinos internos `/Dest`, que também funcionam em HTML e EPUB.
+
+## Variações
+
+### Sobrescrever o link em um elemento de design específico
+
+Adicione `link: '#tides'` diretamente em `hdr-emblem` ou `f-emblem` para alterar apenas esse slot sem mudar a URL padrão de `emblem`.
+
+### Sobrescrever o link de uma figura por inserção
+
+Na <PageRef page={4}>página 4</PageRef>, `::resource{id="station" link="#beacons"}` substitui a URL padrão só nessa colocação; o mesmo atributo vale para `:::figure`.

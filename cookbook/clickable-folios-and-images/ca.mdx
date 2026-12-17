@@ -1,21 +1,43 @@
 ---
 title: "Folis, capçaleres i imatges clicables"
 summary: "Afegeix enllaços externs o àncores internes com #toc a folis, capçaleres, elements de disseny i imatges en HTML, EPUB i PDF."
-plain: "Un manual digital on cada número de pàgina torna al sumari i les imatges obren destinacions externes o internes."
+plain: "Un manual portuari digital de cinc pàgines on cada foli i cada capçalera torna al sumari i les làmines obren destinacions externes o internes."
 description: "Configura link en folis, capçaleres, elements de disseny i recursos d'imatge o insercions ::resource per navegar en PDF, HTML, EPUB i Canvas."
 question: "Com faig clicables els números de pàgina, les capçaleres o les imatges en PDF i HTML?"
-aliases: ["foli clicable","enllaç al sumari","imatge clicable"]
-pageNotes: {"1":"El bloc :::toc registra automàticament #toc quan no existeix una àncora {#toc} explícita.","2":"La pastilla del foli al peu enllaça amb #toc mentre l'emblema obre postext.dev.","3":"A les pàgines interiors, l'emblema de capçalera hereta Resource.link i el títol enllaça amb #toc."}
+aliases: ["foli clicable", "enllaç al sumari", "imatge clicable"]
+pageNotes: { "1": "La rosa dels vents del frontispici hereta Resource.link i :::toc registra #toc automàticament si no hi ha cap {#toc} explícit.", "2": "Obertura de la Secció 1: la pastilla del foli enllaça amb #toc i la Figura 1.1 hereta https://postext.dev del seu Resource.", "3": "Pàgina interior: la rosa de capçalera hereta Resource.link, el títol torna a #toc i la Taula 1.1 resumeix els abasts.", "4": "Obertura de la Secció 2: la Figura 2.1 sobreescriu la URL amb link=\"#beacons\" per tornar a la Secció 1.", "5": "Pàgina final amb enllaços de capçalera, requadre de calibratge i pastilla de foli cap al sumari." }
 ---
 
 ## Què compondràs
 
-Un manual digital pensat per a pantalla i PDF. Cada foli duu `link: '#toc'` per tornar al sumari, l'emblema de la capçalera hereta `Resource.link` i una segona inserció sobreescriu el destí amb `::resource{id="emblem" link="#beacons"}`.
+Un manual portuari digital A5 de cinc pàgines compost en Newsreader i Inter sobre paper crema (`#f5f1e6`). La pàgina 1 obre amb un frontispici marítim, una rosa dels vents clicable i un sumari que registra `#toc` automàticament. Als dos plecs interiors (<PageRef page={2}>pàgines 2–3</PageRef> i <PageRef page={4}>pàgines 4–5</PageRef>), cada pastilla de foli i cada títol de capçalera tornen a `#toc`. La rosa i la làmina del far hereten `https://postext.dev` dels seus `Resource`, mentre la làmina mareogràfica de la <PageRef page={4}>pàgina 4</PageRef> sobreescriu el destí per saltar a `#beacons`.
 
 ## Elaboració
 
+### 1 · Enllaça recursos, capçaleres i folis
+
 <Excerpt region="answer" />
 
-1. **Enllaça el foli al sumari.** Afegeix `link: '#toc'` a `{pageNumber}`; Postext registra `#toc` automàticament sobre `:::toc`.
-2. **Enllaça el recurs d'imatge.** Defineix `link` al `Resource` bitmap o SVG perquè l'heretin tant les figures com els `DesignImageElement`.
-3. **Sobreescriu per inserció.** Fes servir `link="#beacons"` a `::resource{id="emblem" link="#beacons"}` per canviar el destí d'una col·locació concreta.
+Defineix `link` una sola vegada a cada `Resource` SVG o bitmap (`emblem`, `beacon`, `station`): tant les insercions `::resource` com els `DesignImageElement` sense `link` propi l'hereten. A `{pageNumber}` i `{chapterTitle}`, `link: '#toc'` apunta a l'àncora `#toc` que Postext registra automàticament sobre `:::toc`.
+
+### 2 · Reutilitza l'emblema enllaçat al frontispici
+
+<Excerpt region="opener" />
+
+L'estil `front` buida `header` i `footer` a la pàgina del sumari, però insereix `emblem` dins la seva ranura `advancedDesign`. Sense `link` propi, `f-emblem` hereta `https://postext.dev` del mateix recurs compartit amb les capçaleres.
+
+### 3 · Carrega les làmines en paral·lel i exporta un PDF etiquetat
+
+<Excerpt region="build" />
+
+Carrega la rosa vectorial i les dues làmines en paral·lel amb `Promise.all` abans de `buildDocumentWithFonts`. Exportar amb `accessible: true` escriu etiquetes PDF/UA `/Link` juntament amb accions `/URI` i destinacions `/Dest` actives, igual que en HTML i EPUB.
+
+## Variants
+
+### Sobreescriure l'enllaç en un element de disseny
+
+Afegeix `link: '#tides'` directament a `hdr-emblem` o `f-emblem` per canviar només aquella ranura sense tocar la URL per defecte d'`emblem`.
+
+### Sobreescriure l'enllaç d'una figura per inserció
+
+A la <PageRef page={4}>pàgina 4</PageRef>, `::resource{id="station" link="#beacons"}` substitueix la destinació només en aquella col·locació; el mateix atribut funciona en blocs `:::figure`.

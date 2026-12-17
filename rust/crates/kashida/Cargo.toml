@@ -1,0 +1,9 @@
+[package]
+name = "postext-kashida"
+description = "Arabic kashida pattern engine (naskh, simple, nastaliq) for postext."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]

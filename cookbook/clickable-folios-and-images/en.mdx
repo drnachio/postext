@@ -1,21 +1,43 @@
 ---
 title: "Clickable folios, headers, and images"
 summary: "Attach external URLs or internal anchors such as #toc to folios, running heads, design elements, and images across HTML, EPUB, and PDF."
-plain: "A compact digital handbook where every page number jumps back to the table of contents and images open web or internal targets."
+plain: "A five-page digital harbour handbook where every folio pill and running head jumps back to the table of contents and illustrated plates open web or internal targets."
 description: "Set link on folios, headers, design elements, and image resources or ::resource embeds to add clickable navigation in PDF, HTML, EPUB, and Canvas."
 question: "How do I make page numbers, headers, or images clickable links in PDF and HTML?"
-aliases: ["clickable folio","link to toc","clickable image","header link","footer link"]
-pageNotes: {"1":"The automatic :::toc block registers #toc as a built-in destination when no explicit {#toc} exists.","2":"The folio pill at the foot links to #toc while the emblem opens postext.dev.","3":"On body pages, the running head emblem inherits Resource.link and the chapter title links back to #toc."}
+aliases: ["clickable folio", "link to toc", "clickable image", "header link", "footer link"]
+pageNotes: { "1": "The frontispiece compass rose inherits Resource.link, and :::toc registers #toc automatically when no explicit {#toc} anchor exists.", "2": "Section 1 opener: the folio pill links to #toc while Figure 1.1 inherits https://postext.dev from its Resource.", "3": "Body page: the running head compass inherits Resource.link, the chapter title links back to #toc, and Table 1.1 summarises approach ranges.", "4": "Section 2 opener: Figure 2.1 overrides its default URL per placement with link=\"#beacons\" to cross-reference Section 1.", "5": "Closing body page with running head links, calibration callout, and folio return pill." }
 ---
 
 ## What you'll build
 
-A compact digital handbook designed for screen and PDF reading. Every page carries a folio pill with `link: '#toc'` that jumps straight back to the table of contents, the running head's compass emblem inherits `Resource.link` (`https://postext.dev`), and a second embed overrides that link per placement with `::resource{id="emblem" link="#beacons"}`.
+A five-page A5 digital harbour handbook set in Newsreader and Inter on warm chart stock (`#f5f1e6`). Page 1 opens with a maritime frontispiece, a clickable compass rose, and a table of contents that automatically registers `#toc`. Across the two interior spreads (<PageRef page={2}>pages 2–3</PageRef> and <PageRef page={4}>pages 4–5</PageRef>), every folio pill at the foot and every running chapter title returns directly to `#toc`. The compass rose and the West Mole breakwater plate inherit `https://postext.dev` from their `Resource` entries, while the tide-station plate on <PageRef page={4}>page 4</PageRef> overrides that destination per placement to jump back to `#beacons`.
 
 ## Method
 
+### 1 · Wire links on resources, headers, and folios
+
 <Excerpt region="answer" />
 
-1. **Link the folio to the table of contents.** Add `link: '#toc'` to the footer's `{pageNumber}` element. Whenever the document contains `:::toc` and no explicit `{#toc}` anchor, Postext registers `#toc` automatically on the first contents block.
-2. **Link an image resource once.** Set `link` on a bitmap or SVG `Resource`. Both body figures and any `DesignImageElement` that leaves its own `link` unset inherit it.
-3. **Override per embed when needed.** Pass `link="#beacons"` on `::resource{id="emblem" link="#beacons"}` (or `:::figure`) to send one placement to a different internal anchor or URL.
+Set `link` once on any SVG or bitmap `Resource` (`emblem`, `beacon`, `station`): both body `::resource` embeds and `DesignImageElement` slots that omit their own `link` inherit it. On the footer's `{pageNumber}` pill and the header's `{chapterTitle}`, `link: '#toc'` targets the built-in `#toc` anchor Postext registers on the first `:::toc` block whenever the Markdown defines no explicit `{#toc}`.
+
+### 2 · Reuse a linked emblem in the frontispiece opener
+
+<Excerpt region="opener" />
+
+The frontispiece heading style (`front`) clears `header` and `footer` so no running furniture prints on the contents page, yet places `emblem` inside its `advancedDesign` slot. Because `f-emblem` sets no `link` of its own, it inherits `https://postext.dev` from the same shared resource used in every body running head.
+
+### 3 · Load plates in parallel and export a tagged PDF
+
+<Excerpt region="build" />
+
+Load the vector compass rose and both ink-and-wash plates in parallel with `Promise.all` before calling `buildDocumentWithFonts`. Exporting with `accessible: true` writes PDF/UA `/Link` structure elements alongside interactive `/URI` actions and internal `/Dest` annotations for every folio, header, and figure, while the same `link` metadata also emits clickable anchors in HTML and EPUB.
+
+## Variations
+
+### Override a design image link on one slot
+
+Add `link: '#tides'` directly on `hdr-emblem` or `f-emblem` to override the `Resource.link` inherited from `emblem` on that specific slot without changing the resource's default URL elsewhere.
+
+### Override a figure link per Markdown placement
+
+On <PageRef page={4}>page 4</PageRef>, `::resource{id="station" link="#beacons"}` replaces the plate's default URL for that placement alone. The same attribute works on `:::figure` blocks when one image asset serves multiple navigational roles.

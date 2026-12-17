@@ -1,21 +1,43 @@
 ---
 title: "Folio, intestazioni e immagini cliccabili"
 summary: "Collega numeri di pagina, testatine, elementi di design e immagini a URL esterni o ancore interne come #toc in HTML, EPUB e PDF."
-plain: "Un manuale digitale in cui ogni numero di pagina torna all'indice e le immagini aprono destinazioni esterne o interne."
+plain: "Un manuale portuale digitale di cinque pagine in cui ogni folio e testatina torna all'indice e le tavole aprono destinazioni esterne o interne."
 description: "Imposta link su folio, testatine, elementi di design, risorse immagine o blocchi ::resource per navigare nei documenti PDF, HTML, EPUB e Canvas."
 question: "Come rendo cliccabili numeri di pagina, intestazioni o immagini in PDF e HTML?"
-aliases: ["folio cliccabile","link all indice","immagine cliccabile"]
-pageNotes: {"1":"Il blocco :::toc registra automaticamente #toc quando manca un'ancora {#toc} esplicita.","2":"Il numero di pagina al piede rimanda a #toc mentre l'emblema apre postext.dev.","3":"Sulle pagine correnti l'emblema eredita Resource.link e il titolo corrente rimanda a #toc."}
+aliases: ["folio cliccabile", "link all indice", "immagine cliccabile"]
+pageNotes: { "1": "La rosa dei venti del frontespizio eredita Resource.link e :::toc registra #toc automaticamente in assenza di {#toc}.", "2": "Apertura Sezione 1: il folio rimanda a #toc mentre la Figura 1.1 eredita https://postext.dev dalla sua Resource.", "3": "Pagina corrente: la rosa in testatina eredita Resource.link, il titolo torna a #toc e la Tabella 1.1 riassume le portate.", "4": "Apertura Sezione 2: la Figura 2.1 sovrascrive l'URL con link=\"#beacons\" per tornare alla Sezione 1.", "5": "Pagina finale con testatina cliccabile, riquadro di taratura e folio di ritorno all'indice." }
 ---
 
 ## Che cosa comporrai
 
-Un manuale digitale compatto: ogni folio usa `link: '#toc'`, l'emblema in testatina eredita `Resource.link` e un secondo inserimento sovrascrive la meta con `::resource{id="emblem" link="#beacons"}`.
+Un manuale portuale digitale A5 di cinque pagine composto in Newsreader e Inter su carta avorio da carta nautica (`#f5f1e6`). La pagina 1 apre con un frontespizio marittimo, una rosa dei venti cliccabile e un indice che registra `#toc` automaticamente. Nei due doppi fogli interni (<PageRef page={2}>pagine 2–3</PageRef> e <PageRef page={4}>pagine 4–5</PageRef>), ogni folio al piede e ogni testatina riporta a `#toc`. La rosa e la tavola del faro ereditano `https://postext.dev` dalle rispettive `Resource`, mentre la tavola del mareografo a <PageRef page={4}>pagina 4</PageRef> sovrascrive la meta puntando a `#beacons`.
 
 ## Preparazione
 
+### 1 · Imposta i link su risorse, testatine e folio
+
 <Excerpt region="answer" />
 
-1. **Collega il folio all'indice.** Aggiungi `link: '#toc'` su `{pageNumber}`: Postext registra `#toc` automaticamente su `:::toc`.
-2. **Collega una risorsa immagine.** Imposta `link` su `Resource` bitmap o SVG per ereditarlo nelle figure e nei `DesignImageElement`.
-3. **Sovrascrivi per singolo inserimento.** Passa `link="#beacons"` su `::resource{id="emblem" link="#beacons"}`.
+Definisci `link` una sola volta su ogni `Resource` SVG o bitmap (`emblem`, `beacon`, `station`): sia gli inserimenti `::resource` sia i `DesignImageElement` senza `link` proprio lo ereditano. Su `{pageNumber}` e `{chapterTitle}`, `link: '#toc'` punta all'ancora `#toc` registrata automaticamente sul primo blocco `:::toc`.
+
+### 2 · Riutilizza l'emblema collegato nel frontespizio
+
+<Excerpt region="opener" />
+
+Lo stile `front` azzera `header` e `footer` sulla pagina dell'indice, ma colloca `emblem` nello slot `advancedDesign`. Senza `link` proprio, `f-emblem` eredita `https://postext.dev` dalla stessa risorsa condivisa con le testatine.
+
+### 3 · Carica le tavole in parallelo ed esporta un PDF taggato
+
+<Excerpt region="build" />
+
+Carica la rosa vettoriale ed entrambe le tavole ad acquerello in parallelo con `Promise.all` prima di `buildDocumentWithFonts`. Esportando con `accessible: true` ottieni tag PDF/UA `/Link`, azioni `/URI` e destinazioni `/Dest`, attive anche in HTML ed EPUB.
+
+## Varianti
+
+### Sovrascrivere il link su un singolo elemento di design
+
+Aggiungi `link: '#tides'` direttamente su `hdr-emblem` o `f-emblem` per cambiare destinazione in quello slot senza toccare l'URL predefinito di `emblem`.
+
+### Sovrascrivere il link di una figura per singolo inserimento
+
+A <PageRef page={4}>pagina 4</PageRef>, `::resource{id="station" link="#beacons"}` sostituisce l'URL predefinito solo in quella posizione; lo stesso attributo vale anche per `:::figure`.

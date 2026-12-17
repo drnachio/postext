@@ -25,7 +25,11 @@
       "resources",
       "color-palette",
       "heading-styles",
+      "opener-design",
+      "callout-styles",
+      "table-style",
       "mirrored-margins",
+      "tagged-pdf",
       "pdf-export"
     ]
   },
@@ -40,8 +44,8 @@
   ],
   "workarounds": [],
   "engine": {
-    "postext": "1.119.0",
-    "postextPdf": "1.119.0"
+    "postext": "1.139.5",
+    "postextPdf": "1.139.5"
   },
   "kit": [
     "core",
@@ -77,13 +81,13 @@
     "paper": {
       "type": "coatedMatte",
       "grammage": 115,
-      "shade": "#f7f5ef"
+      "shade": "#f5f1e6"
     },
     "binding": {
       "type": "saddleStitch",
       "cover": "case",
       "coverMaterial": "paper",
-      "coverColor": "#1f3a52"
+      "coverColor": "#1b3850"
     },
     "surface": {
       "type": "linen"
@@ -113,7 +117,26 @@
         "license": "CC-BY-4.0"
       }
     ],
-    "images": [],
+    "images": [
+      {
+        "what": {
+          "en": "Ink-and-wash illustration of the West Mole breakwater lighthouse",
+          "es": "Ilustración a tinta y aguada del faro del morro del dique oeste"
+        },
+        "who": "Generated With Diffusion Models",
+        "license": "original",
+        "file": "beacon-approach-1248.jpg"
+      },
+      {
+        "what": {
+          "en": "Ink-and-wash illustration of the Custom-House Quay tide-gauge pavilion",
+          "es": "Ilustración a tinta y aguada de la caseta mareográfica del Muelle de la Aduana"
+        },
+        "who": "Generated With Diffusion Models",
+        "license": "original",
+        "file": "tide-station-1248.jpg"
+      }
+    ],
     "fonts": [
       {
         "family": "Newsreader",
@@ -130,5 +153,5 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-12-11",
-  "updated": "2026-12-11"
+  "updated": "2026-12-17"
 }

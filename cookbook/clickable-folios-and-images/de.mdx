@@ -1,21 +1,43 @@
 ---
 title: "Klickbare Folios, Kopfzeilen und Bilder"
 summary: "Versehen Sie Seitenzahlen, Kopfzeilen, Design-Elemente und Bilder in HTML, EPUB und PDF mit externen URLs oder internen Ankern wie #toc."
-plain: "Ein digitales Handbuch, in dem jede Seitenzahl zum Inhaltsverzeichnis springt und Bilder externe oder interne Ziele öffnen."
+plain: "Ein fünfseitiges digitales Hafenhandbuch, in dem jede Seitenzahl und Kopfzeile zum Inhaltsverzeichnis springt und Tafeln externe oder interne Ziele öffnen."
 description: "Setzen Sie link auf Folios, Kopfzeilen, Design-Elementen, Bildressourcen oder ::resource-Einbettungen für Navigation in PDF, HTML, EPUB und Canvas."
 question: "Wie mache ich Seitenzahlen, Kopfzeilen oder Bilder in PDF und HTML anklickbar?"
-aliases: ["klickbare Seitenzahl","Link zum Inhaltsverzeichnis","klickbares Bild"]
-pageNotes: {"1":"Der Block :::toc registriert #toc automatisch als Ziel, wenn kein expliziter {#toc}-Anker existiert.","2":"Die Seitenzahl im Fuß verlinkt auf #toc, während das Emblem postext.dev öffnet.","3":"Auf Textseiten erbt das Kopfzeilen-Emblem Resource.link und der Kapiteltitel verlinkt auf #toc."}
+aliases: ["klickbare Seitenzahl", "Link zum Inhaltsverzeichnis", "klickbares Bild"]
+pageNotes: { "1": "Die Windrose im Frontispiz erbt Resource.link, und :::toc registriert #toc automatisch, solange kein explizites {#toc} existiert.", "2": "Auftakt Abschnitt 1: Das Folio springt zu #toc, während Abbildung 1.1 https://postext.dev von seiner Resource erbt.", "3": "Textseite: Die Kopfzeilen-Windrose erbt Resource.link, der Kapiteltitel führt zu #toc und Tabelle 1.1 fasst Reichweiten zusammen.", "4": "Auftakt Abschnitt 2: Abbildung 2.1 überschreibt die Standard-URL mit link=\"#beacons\" zurück zu Abschnitt 1.", "5": "Schlussseite mit verlinkter Kopfzeile, Kalibrierungskasten und Rücksprung-Folio." }
 ---
 
 ## Was Sie setzen
 
-Ein kompaktes digitales Handbuch: Jede Seitenzahl trägt `link: '#toc'`, das Emblem in der Kopfzeile erbt `Resource.link` und eine zweite Einbettung überschreibt das Ziel mit `::resource{id="emblem" link="#beacons"}`.
+Ein fünfseitiges digitales Hafenhandbuch im Format A5, gesetzt in Newsreader und Inter auf warmem Seekartenpapier (`#f5f1e6`). Seite 1 vereint ein maritimes Frontispiz, eine anklickbare Windrose und ein Inhaltsverzeichnis mit automatischem `#toc`-Anker. Auf den beiden Doppelseiten (<PageRef page={2}>Seiten 2–3</PageRef> und <PageRef page={4}>Seiten 4–5</PageRef>) führt jede Seitenzahl im Fuß und jeder Kolumnentitel direkt zu `#toc`. Windrose und Leuchtturmtafel erben `https://postext.dev` aus ihren `Resource`-Einträgen, während die Pegeltafel auf <PageRef page={4}>Seite 4</PageRef> das Ziel pro Einbettung auf `#beacons` überschreibt.
 
 ## Zubereitung
 
+### 1 · Links auf Ressourcen, Kopfzeilen und Folios setzen
+
 <Excerpt region="answer" />
 
-1. **Folio mit dem Inhaltsverzeichnis verlinken.** Setzen Sie `link: '#toc'` auf `{pageNumber}`; Postext registriert `#toc` automatisch auf `:::toc`.
-2. **Bildressource einmal verlinken.** Setzen Sie `link` auf einer Bitmap- oder SVG-`Resource`, sodass Abbildungen und `DesignImageElement` ihn erben.
-3. **Pro Einbettung überschreiben.** Nutzen Sie `link="#beacons"` in `::resource{id="emblem" link="#beacons"}` für ein eigenes Ziel.
+Hinterlegen Sie `link` einmalig auf jeder SVG- oder Bitmap-`Resource` (`emblem`, `beacon`, `station`): Sowohl `::resource`-Einbettungen als auch `DesignImageElement`-Slots ohne eigenes `link` erben ihn. Auf `{pageNumber}` und `{chapterTitle}` verweist `link: '#toc'` auf den eingebauten `#toc`-Anker des ersten `:::toc`-Blocks.
+
+### 2 · Verlinktes Emblem im Frontispiz wiederverwenden
+
+<Excerpt region="opener" />
+
+Der Titelstil `front` blendet `header` und `footer` auf der Inhaltsseite aus, platziert `emblem` jedoch im `advancedDesign`-Slot. Ohne eigenes `link` erbt `f-emblem` `https://postext.dev` von derselben Ressource wie die laufenden Kopfzeilen.
+
+### 3 · Tafeln parallel laden und getaggtes PDF exportieren
+
+<Excerpt region="build" />
+
+Laden Sie die Vektor-Windrose und beide Aquarelltafeln parallel mit `Promise.all` vor `buildDocumentWithFonts`. Der Export mit `accessible: true` erzeugt PDF/UA-`/Link`-Tags sowie aktive `/URI`-Aktionen und interne `/Dest`-Sprungziele; dieselben Links funktionieren auch in HTML und EPUB.
+
+## Varianten
+
+### Link eines Design-Bildes in einem Slot überschreiben
+
+Setzen Sie `link: '#tides'` direkt auf `hdr-emblem` oder `f-emblem`, um das Ziel nur an diesem Platz zu ändern, ohne die Standard-URL von `emblem` anzupassen.
+
+### Abbildungslink pro Markdown-Einbettung ändern
+
+Auf <PageRef page={4}>Seite 4</PageRef> ersetzt `::resource{id="station" link="#beacons"}` die Standard-URL ausschließlich für diese Platzierung; dasselbe Attribut gilt auch für `:::figure`.

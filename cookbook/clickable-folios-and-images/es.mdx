@@ -1,21 +1,43 @@
 ---
 title: "Folios, encabezados e imágenes clicables"
 summary: "Añade enlaces externos o anclas internas como #toc a folios, encabezados, elementos de diseño e imágenes en HTML, EPUB y PDF."
-plain: "Un manual digital compacto donde cada número de página vuelve al índice y las imágenes abren destinos externos o internos."
+plain: "Un manual portuario digital de cinco páginas donde cada pastilla de folio y cada cabecera vuelve al índice, y las láminas abren destinos externos o internos."
 description: "Configura link en folios, encabezados, elementos de diseño y recursos de imagen o inserciones ::resource para navegar en PDF, HTML, EPUB y Canvas."
 question: "¿Cómo hago clicables los números de página, los encabezados o las imágenes en PDF y HTML?"
-aliases: ["folio clicable","enlace al índice","imagen clicable","enlace en cabecera","enlace en pie"]
-pageNotes: {"1":"El bloque :::toc registra automáticamente #toc cuando no existe un ancla {#toc} explícita.","2":"La pastilla del folio al pie enlaza con #toc mientras el emblema abre postext.dev.","3":"En las páginas interiores, el emblema de cabecera hereda Resource.link y el título enlaza con #toc."}
+aliases: ["folio clicable", "enlace al índice", "imagen clicable", "enlace en cabecera", "enlace en pie"]
+pageNotes: { "1": "La rosa de los vientos del frontispicio hereda Resource.link y :::toc registra #toc automáticamente si no existe un {#toc} explícito.", "2": "Apertura de la Sección 1: la pastilla del folio enlaza con #toc y la Figura 1.1 hereda https://postext.dev de su Resource.", "3": "Página interior: la rosa de cabecera hereda Resource.link, el título vuelve a #toc y la Tabla 1.1 resume los alcances.", "4": "Apertura de la Sección 2: la Figura 2.1 sobrescribe su URL por inserción con link=\"#beacons\" para remitir a la Sección 1.", "5": "Página final con enlaces en cabecera, recuadro de calibración y pastilla de folio de vuelta al índice." }
 ---
 
 ## Lo que vas a componer
 
-Un manual digital compacto diseñado para lectura en pantalla y PDF. En cada página, la pastilla del folio lleva `link: '#toc'` para volver al índice, el emblema de la cabecera hereda `Resource.link` (`https://postext.dev`) y una segunda inserción sobrescribe el destino con `::resource{id="emblem" link="#beacons"}`.
+Un manual portuario digital A5 de cinco páginas compuesto en Newsreader e Inter sobre papel crema de carta náutica (`#f5f1e6`). La página 1 abre con un frontispicio marítimo, una rosa de los vientos clicable y un índice que registra `#toc` automáticamente. En los dos pliegos interiores (<PageRef page={2}>páginas 2–3</PageRef> y <PageRef page={4}>páginas 4–5</PageRef>), cada pastilla de folio al pie y cada título corriente de cabecera regresan a `#toc`. La rosa y la lámina del faro del dique oeste heredan `https://postext.dev` desde sus `Resource`, mientras la lámina mareográfica de la <PageRef page={4}>página 4</PageRef> sobrescribe ese destino en su inserción para saltar a `#beacons`.
 
 ## Elaboración
 
+### 1 · Define enlaces en recursos, cabeceras y folios
+
 <Excerpt region="answer" />
 
-1. **Enlaza el folio al índice.** Añade `link: '#toc'` al elemento `{pageNumber}` del pie. Cuando el documento incluye `:::toc` y no define un `{#toc}` explícito, Postext registra `#toc` automáticamente en el primer bloque del índice.
-2. **Enlaza un recurso de imagen una sola vez.** Define `link` en un `Resource` bitmap o SVG: tanto las figuras del cuerpo como los `DesignImageElement` sin `link` propio lo heredan.
-3. **Sobrescribe por inserción cuando convenga.** Pasa `link="#beacons"` en `::resource{id="emblem" link="#beacons"}` (o `:::figure`) para llevar una inserción concreta a otra ancla o URL.
+Define `link` una sola vez en cada `Resource` SVG o bitmap (`emblem`, `beacon`, `station`): tanto las inserciones `::resource` del cuerpo como los `DesignImageElement` sin `link` propio lo heredan. En la pastilla `{pageNumber}` del pie y en `{chapterTitle}` de la cabecera, `link: '#toc'` apunta al ancla integrada `#toc` que Postext registra en el primer bloque `:::toc` cuando no hay ningún `{#toc}` explícito.
+
+### 2 · Reutiliza el emblema enlazado en el frontispicio
+
+<Excerpt region="opener" />
+
+El estilo de título `front` vacía `header` y `footer` para dejar limpia la página del índice, pero coloca `emblem` dentro de su ranura `advancedDesign`. Como `f-emblem` no declara `link` propio, hereda `https://postext.dev` del mismo recurso compartido por las cabeceras de cuerpo.
+
+### 3 · Carga las láminas en paralelo y exporta un PDF etiquetado
+
+<Excerpt region="build" />
+
+Carga en paralelo el vector de la rosa y ambas láminas a tinta y aguada con `Promise.all` antes de llamar a `buildDocumentWithFonts`. Exportar con `accessible: true` genera etiquetas PDF/UA `/Link` junto con acciones `/URI` y destinos internos `/Dest` en cada folio, cabecera y figura; esos mismos enlaces pasan también a HTML y EPUB.
+
+## Variantes
+
+### Sobrescribir el enlace en un elemento de diseño concreto
+
+Añade `link: '#tides'` directamente en `hdr-emblem` o `f-emblem` para cambiar el destino de esa ranura sin alterar la URL por defecto definida en `emblem`.
+
+### Sobrescribir el enlace de una figura en una inserción Markdown
+
+En la <PageRef page={4}>página 4</PageRef>, `::resource{id="station" link="#beacons"}` sustituye la URL predeterminada solo en esa colocación. El mismo atributo funciona en bloques `:::figure` cuando una misma imagen cumple distintos papeles de navegación.

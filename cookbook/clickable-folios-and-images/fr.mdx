@@ -1,21 +1,43 @@
 ---
 title: "Folios, en-têtes et images cliquables"
 summary: "Ajoutez des URL externes ou des ancres internes comme #toc aux folios, en-têtes, éléments de design et images en HTML, EPUB et PDF."
-plain: "Un manuel numérique où chaque numéro de page ramène à la table des matières et où les images ouvrent des liens externes ou internes."
+plain: "Un manuel portuaire numérique de cinq pages où chaque folio et chaque titre courant renvoie au sommaire et où les planches ouvrent des cibles externes ou internes."
 description: "Définissez link sur les folios, en-têtes, éléments de design, ressources image et balises ::resource pour la navigation PDF, HTML, EPUB et Canvas."
 question: "Comment rendre cliquables les folios, en-têtes ou images en PDF et HTML ?"
-aliases: ["folio cliquable","lien vers sommaire","image cliquable"]
-pageNotes: {"1":"Le bloc :::toc enregistre automatiquement #toc en l'absence d'ancre {#toc} explicite.","2":"La pastille de folio en pied renvoie vers #toc tandis que l'emblème ouvre postext.dev.","3":"Sur les pages courantes, l'emblème d'en-tête hérite de Resource.link et le titre renvoie vers #toc."}
+aliases: ["folio cliquable", "lien vers sommaire", "image cliquable"]
+pageNotes: { "1": "La rose des vents du frontispice hérite de Resource.link et :::toc enregistre #toc automatiquement sans {#toc} explicite.", "2": "Ouverture de la Section 1 : la pastille de folio renvoie à #toc et la Figure 1.1 hérite de https://postext.dev.", "3": "Page courante : la rose d'en-tête hérite de Resource.link, le titre renvoie à #toc et le Tableau 1.1 résume les portées.", "4": "Ouverture de la Section 2 : la Figure 2.1 remplace son URL par link=\"#beacons\" pour revenir à la Section 1.", "5": "Page finale avec en-tête cliquable, encadré d'étalonnage et folio de retour au sommaire." }
 ---
 
 ## Ce que vous allez composer
 
-Un manuel numérique pensé pour l'écran et le PDF : chaque folio porte `link: '#toc'`, l'emblème d'en-tête hérite de `Resource.link` et une seconde insertion remplace la cible avec `::resource{id="emblem" link="#beacons"}`.
+Un manuel portuaire numérique A5 de cinq pages composé en Newsreader et Inter sur papier crème (`#f5f1e6`). La page 1 réunit un frontispice maritime, une rose des vents cliquable et une table des matières qui enregistre `#toc` automatiquement. Sur les deux doubles pages intérieures (<PageRef page={2}>pages 2–3</PageRef> et <PageRef page={4}>pages 4–5</PageRef>), chaque folio en pied et chaque titre courant ramène à `#toc`. La rose et la planche du phare héritent de `https://postext.dev` depuis leur `Resource`, tandis que la planche marégraphique de la <PageRef page={4}>page 4</PageRef> surcharge sa cible vers `#beacons`.
 
 ## Préparation
 
+### 1 · Définir les liens sur les ressources, en-têtes et folios
+
 <Excerpt region="answer" />
 
-1. **Reliez le folio au sommaire.** Ajoutez `link: '#toc'` sur `{pageNumber}` : Postext enregistre `#toc` automatiquement sur `:::toc`.
-2. **Reliez une ressource image.** Définissez `link` sur un `Resource` bitmap ou SVG pour qu'il soit hérité par les figures et `DesignImageElement`.
-3. **Surchargez par insertion.** Utilisez `link="#beacons"` sur `::resource{id="emblem" link="#beacons"}` pour une cible spécifique.
+Déclarez `link` une fois sur chaque `Resource` SVG ou bitmap (`emblem`, `beacon`, `station`) : les insertions `::resource` et les `DesignImageElement` sans `link` propre en héritent. Sur `{pageNumber}` et `{chapterTitle}`, `link: '#toc'` vise l'ancre `#toc` enregistrée par Postext sur le premier bloc `:::toc`.
+
+### 2 · Réutiliser l'emblème lié dans le frontispice
+
+<Excerpt region="opener" />
+
+Le style `front` vide `header` et `footer` sur la page du sommaire, tout en plaçant `emblem` dans son emplacement `advancedDesign`. Sans `link` propre, `f-emblem` hérite de `https://postext.dev` depuis la ressource partagée avec les en-têtes courants.
+
+### 3 · Charger les planches en parallèle et exporter en PDF balisé
+
+<Excerpt region="build" />
+
+Chargez la rose vectorielle et les deux planches illustrées en parallèle via `Promise.all` avant `buildDocumentWithFonts`. L'export avec `accessible: true` produit les balises PDF/UA `/Link`, les actions `/URI` et les destinations `/Dest`, également actives en HTML et EPUB.
+
+## Variantes
+
+### Surcharger le lien d'une image de design sur un seul emplacement
+
+Ajoutez `link: '#tides'` directement sur `hdr-emblem` ou `f-emblem` pour modifier la cible de cet emplacement sans changer l'URL par défaut de `emblem`.
+
+### Surcharger le lien d'une figure par insertion Markdown
+
+Sur la <PageRef page={4}>page 4</PageRef>, `::resource{id="station" link="#beacons"}` remplace l'URL par défaut uniquement à cet endroit ; le même attribut fonctionne sur `:::figure`.
