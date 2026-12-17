@@ -28,7 +28,7 @@ The code is [the short answer](#the-short-answer) above. The viewer reports a fi
 
 <Excerpt region="card" />
 
-One card serves both moods: writing, with the quoted words, a text box and Save; reading, with the note and Edit or Delete. `rangeRects` gives the passage's last line in page pixels and `pageToClient` turns it into window pixels, so the card sits under the words at any zoom and follows them on scroll.
+One card serves both modes: writing, with the quoted words, a text box and Save; reading, with the note and Edit or Delete. `rangeRects` gives the passage's last line in page pixels and `pageToClient` turns it into window pixels, clamped inside the viewer and flipped above when near the bottom, so the card stays with its words at any zoom and follows them on scroll.
 
 ### 4 · Keep the notebook beside the pages
 
