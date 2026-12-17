@@ -30,7 +30,8 @@ import { collectLinkDefinitions, createGfmBlocks } from './blockParser/gfmBlocks
 import { emptyParagraph, isEmptyParagraphLine } from './editing.js';
 import { isBlankLine, trimLine } from './edges.js';
 import { quotePairsKey, smartQuoteBlocks } from './quotes/blocks.js';
-import { CF_HAS_BACKTICK, CF_HAS_CONTAINER_ID, CF_HAS_DIR_OR_LANG, CF_HAS_MATH_DISPLAY, CF_HAS_QUOTES, parseBlocksWasmChecked } from './wasm/index.js';
+import { CF_HAS_BACKTICK, CF_HAS_CONTAINER_ID, CF_HAS_DIR_OR_LANG, CF_HAS_MATH_DISPLAY, CF_HAS_QUOTES, parseBlocksWasmChecked, type WasmParseResult } from './wasm/index.js';
+import { prewarmChaptersNative } from './wasm/batch.js';
 
 export { parseDirectiveAttrs, spaceDirectiveLines, MAX_SPACE_LINES } from './attrs.js';
 export { codeFenceOpen } from './codeFence.js';
@@ -287,6 +288,21 @@ export function parseMarkdownWithIssuesMemo(markdown: string, options?: ParseOpt
   return parseMemoLookup(markdown, options);
 }
 
+/** Pre-parses multiple chapters in parallel via native Rayon threads into the active parse memo (#2409). */
+export function prewarmChaptersParseMemo(sources: readonly string[], optionsFor: (source: string) => ParseOptions | undefined): void {
+  if (_memoHolds > 0 && sources.length >= 2) prewarmChaptersNative(sources, optionsFor, optionsKey, _parseMemos, finishWasmParse);
+}
+
+function finishWasmParse(wasm: WasmParseResult, markdown: string, options?: ParseOptions): { blocks: ContentBlock[]; issues: ParseIssue[] } {
+  const cf = wasm.contentsFlags;
+  let out: { blocks: ContentBlock[]; issues: ParseIssue[] } = { blocks: wasm.blocks, issues: wasm.issues };
+  if ((cf & CF_HAS_MATH_DISPLAY) !== 0) out = attachEquationAnchors(out, markdown);
+  if ((cf & CF_HAS_CONTAINER_ID) !== 0) out = attachContainerAnchors(out);
+  if ((cf & CF_HAS_DIR_OR_LANG) !== 0) out = attachDirections(out);
+  if ((cf & CF_HAS_BACKTICK) !== 0) out = attachInlineCode(out, markdown);
+  return options?.quotes && (cf & CF_HAS_QUOTES) !== 0 ? smartQuoteBlocks(out, options.quotes) : out;
+}
+
 export function parseMarkdown(markdown: string, options?: ParseOptions): ContentBlock[] {
   return parseMarkdownWithIssues(markdown, options).blocks;
 }
@@ -306,15 +322,7 @@ export function parseMarkdownWithIssues(source: string, options?: ParseOptions):
   const marks = extractIndexMarks(read.text, { fences: options?.fences !== false });
   if (!marks && !read.toOriginal) {
     const wasm = parseBlocksWasmChecked(markdown, options, parseBlocksTs);
-    if (wasm) {
-      const cf = wasm.contentsFlags;
-      let out: { blocks: ContentBlock[]; issues: ParseIssue[] } = { blocks: wasm.blocks, issues: wasm.issues };
-      if ((cf & CF_HAS_MATH_DISPLAY) !== 0) out = attachEquationAnchors(out, markdown);
-      if ((cf & CF_HAS_CONTAINER_ID) !== 0) out = attachContainerAnchors(out);
-      if ((cf & CF_HAS_DIR_OR_LANG) !== 0) out = attachDirections(out);
-      if ((cf & CF_HAS_BACKTICK) !== 0) out = attachInlineCode(out, markdown);
-      return options?.quotes && (cf & CF_HAS_QUOTES) !== 0 ? smartQuoteBlocks(out, options.quotes) : out;
-    }
+    if (wasm) return finishWasmParse(wasm, markdown, options);
     return smartQuoteBlocks(attachInlineCode(attachDirections(attachContainerAnchors(attachEquationAnchors(parseBlocksTs(markdown, options), markdown))), markdown), options?.quotes);
   }
   const result = parseBlocks(marks ? marks.text : read.text, options);

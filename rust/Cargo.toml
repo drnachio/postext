@@ -3,7 +3,7 @@
 # (WebAssembly, later a Node addon) are thin crates over them.
 [workspace]
 resolver = "3"
-members = ["crates/linebreak", "crates/hyphen", "crates/wordseg", "crates/bidi", "crates/colorlut", "crates/kashida", "crates/compress", "crates/shaping", "crates/measure", "crates/parse", "crates/layout", "crates/wasm", "bench"]
+members = ["crates/linebreak", "crates/hyphen", "crates/wordseg", "crates/bidi", "crates/colorlut", "crates/kashida", "crates/compress", "crates/shaping", "crates/measure", "crates/parse", "crates/layout", "crates/wasm", "crates/native", "bench"]
 
 [workspace.package]
 version = "0.1.0"

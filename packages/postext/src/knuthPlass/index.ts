@@ -16,6 +16,6 @@ export type {
 } from './types.js';
 
 export { computeBreakpoints, computeBreakpointsTs } from './breakpoints.js';
-export { initLineBreaker, useWasmLineBreaker } from './wasm/engine.js';
+export { activeEngineKind, initLineBreaker, setEnginePreference, setNativeThreads, useWasmLineBreaker, type EngineKind, type EnginePreference } from './wasm/engine.js';
 export { pretextSegmentsToItems, reconstructPretextLines, hasExtraPretextPenalty } from './pretextAdapter.js';
 export { richTokensToItems, reconstructRichLines } from './richAdapter.js';

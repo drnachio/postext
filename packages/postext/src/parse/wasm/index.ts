@@ -3,6 +3,7 @@
  * exported from the unified `postext-wasm` module, #2407).
  */
 
+import type { NativeParsedChapter } from '../../knuthPlass/wasm/engine.js';
 import type { ContentBlock, InlineSpan, ParseIssue, ParseOptions } from '../types.js';
 import { trimLine } from '../edges.js';
 import { createVerseParsing } from '../blockParser/verse.js';
@@ -44,6 +45,7 @@ import {
   LIST_KINDS,
   OPT_EDITING,
   OPT_INDENTED_CODE,
+  bindBufferView,
   decodePoolStr,
   encodeOptions,
   encoder,
@@ -124,18 +126,62 @@ export function parseBlocksWasm(markdown: string, options?: ParseOptions): WasmP
   const metaPtr = x.prs_out_meta_ptr();
   refreshViews(x.memory);
   const mb = metaPtr >>> 2;
-  const blocksPtr = u32View[mb]!;
-  const blockCount = u32View[mb + 1]!;
-  const spansPtr = u32View[mb + 2]!;
-  const attrsPtr = u32View[mb + 4]!;
-  const smapPtr = u32View[mb + 6]!;
-  const issuesPtr = u32View[mb + 8]!;
-  const issueCount = u32View[mb + 9]!;
-  const stringsPtr = u32View[mb + 10]!;
-  const contentsFlags = u32View[mb + 12]!;
-  const rustInline = u32View[mb + 13]!;
-  const tsInline = u32View[mb + 14]!;
+  return decodeParsedArena(
+    markdown,
+    options,
+    u32View[mb]!,
+    u32View[mb + 1]!,
+    u32View[mb + 2]!,
+    u32View[mb + 4]!,
+    u32View[mb + 6]!,
+    u32View[mb + 8]!,
+    u32View[mb + 9]!,
+    u32View[mb + 10]!,
+    u32View[mb + 12]!,
+    u32View[mb + 13]!,
+    u32View[mb + 14]!,
+  );
+}
 
+/** Decodes a chapter parsed in parallel by the native Rayon batch parser. */
+export function decodeNativeParsedChapter(
+  markdown: string,
+  options: ParseOptions | undefined,
+  ch: NativeParsedChapter,
+): WasmParseResult {
+  bindBufferView(ch.blocks.buffer as ArrayBuffer);
+  return decodeParsedArena(
+    markdown,
+    options,
+    ch.blocks.byteOffset,
+    ch.blocks.length / BLOCK_STRIDE,
+    ch.spans.byteOffset,
+    ch.attrs.byteOffset,
+    ch.smap.byteOffset,
+    ch.issues.byteOffset,
+    ch.issues.length / ISSUE_STRIDE,
+    ch.strings.byteOffset,
+    ch.contentsFlags,
+    ch.rustInline,
+    ch.tsInline,
+  );
+}
+
+function decodeParsedArena(
+  markdown: string,
+  options: ParseOptions | undefined,
+  blocksPtr: number,
+  blockCount: number,
+  spansPtr: number,
+  attrsPtr: number,
+  smapPtr: number,
+  issuesPtr: number,
+  issueCount: number,
+  stringsPtr: number,
+  contentsFlags: number,
+  rustInline: number,
+  tsInline: number,
+): WasmParseResult {
   stats.chaptersWasm++;
   stats.blocksRustTotal += blockCount;
   stats.blocksRustInline += rustInline;

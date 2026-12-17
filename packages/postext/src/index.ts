@@ -787,7 +787,7 @@ export { initMusicEngine, isMusicReady, onMusicReady, renderScore, clearMusicCac
 // The Rust line breaker compiled to WebAssembly (#779): the same breaks as
 // the TypeScript one, faster; started on its own, `initLineBreaker` starts
 // it early.
-export { initLineBreaker, useWasmLineBreaker } from './knuthPlass/index.js';
+export { activeEngineKind, initLineBreaker, setNativeThreads, useWasmLineBreaker, type EngineKind } from './knuthPlass/index.js';
 export { applySingleInkToSvg } from './svg/singleInk.js';
 // The document's fonts inside SVG pictures (#630).
 export { svgFontRequests, svgDeclaredFontFamilies, inlineSvgFonts, inlineSvgFontsSync, inlineSvgFontsDetailed, inlineSvgFontsDetailedSync, chainSvgFontProviders, injectSvgStyle, fontFaceRule, sniffFontFormat, parseFontFamilyList, isFontFaceOnlyStyleSheet, DEFAULT_SVG_FONT_MAX_BYTES } from './svg/fonts.js';

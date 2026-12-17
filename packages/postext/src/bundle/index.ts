@@ -8,7 +8,7 @@
 export { openBundle, createBundle, bundleFileMime } from './api.js';
 export type { PostextBundle, OpenBundleOptions, CreateBundleInput, CreateBundleLocale, CreatedBundle, BundleFileData } from './api.js';
 export { buildBundle, buildBundleParallel, layOutChapter } from './book.js';
-export { holdParseMemo, parseMarkdownMemo, parseMarkdownWithIssuesMemo } from '../parse/blockParser.js';
+export { holdParseMemo, parseMarkdownMemo, parseMarkdownWithIssuesMemo, prewarmChaptersParseMemo } from '../parse/blockParser.js';
 export { chapterParseOptions } from '../pipeline/continuation.js';
 export { createDesignBundle, openDesignBundle, DESIGN_BUNDLE_MAX_BYTES } from './design.js';
 export type { DesignBundleInput, OpenedDesign, OpenDesignOptions } from './design.js';

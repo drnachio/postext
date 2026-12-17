@@ -101,6 +101,7 @@ export const LIST_KINDS: readonly ListKind[] = ['unordered', 'ordered', 'task'];
 export const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
+let cachedInstance: WebAssembly.Instance | null = null;
 let cachedExports: ParseWasmExports | null = null;
 let memBuf: ArrayBuffer | null = null;
 export let u8View!: Uint8Array;
@@ -143,22 +144,26 @@ export function useWasmMarkdownParser(on: boolean): void {
 
 export function getExports(): ParseWasmExports | null {
   if (!wasmEnabled) return null;
-  if (cachedExports) return cachedExports;
   const inst = readyWasmInstance();
   if (!inst) return null;
+  if (inst === cachedInstance) return cachedExports;
+  cachedInstance = inst;
+  memBuf = null;
   const x = inst.exports as unknown as Partial<ParseWasmExports>;
-  if (typeof x.prs_parse_chapter !== 'function') return null;
-  cachedExports = x as ParseWasmExports;
+  cachedExports = typeof x.prs_parse_chapter === 'function' ? (x as ParseWasmExports) : null;
   return cachedExports;
 }
 
-export function refreshViews(mem: WebAssembly.Memory): void {
-  const buf = mem.buffer;
+export function bindBufferView(buf: ArrayBuffer): void {
   if (buf !== memBuf) {
     memBuf = buf;
     u8View = new Uint8Array(buf);
     u32View = new Uint32Array(buf);
   }
+}
+
+export function refreshViews(mem: WebAssembly.Memory): void {
+  bindBufferView(mem.buffer);
 }
 
 export function encodeOptions(options?: ParseOptions): number {
