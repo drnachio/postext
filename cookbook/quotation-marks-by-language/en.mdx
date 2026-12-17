@@ -71,6 +71,6 @@ A justified Czech book should not be divided by English patterns. Turn hyphenati
 
 ## Pitfalls
 
-- The marks follow the document's `locale`, not a passage's `lang`: a German quotation inside an English book prints “…”. Type the marks of such a passage curly.
+- Under `quotes: 'auto'`, a passage marked with `lang=…` (such as `:::paragraphs{lang=de}` or `:ltr[…]{lang=de}`) takes its own language's marks (see <RecipeLink slug="quotes-by-passage-language">Quotation marks by the passage's language</RecipeLink>). A custom pair (`{ primary, secondary }`) applies to the whole document regardless of `lang`.
 - `quotes` is off by default: a document without it prints the straight marks as typed.
-- An apostrophe that opens a word (*'tis*, *'n'*) reads as an opening single quote: type ’ for it.
+- Common leading elisions (*'tis*, *'n'*, German *'s*, decades like *'63*) print ’ automatically; an unlisted dialectal elision (such as *'appen*) still opens a single quote, so type ’ for it.

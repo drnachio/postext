@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "quotation-marks-by-language",
-  "sourceHash": "7842b1b9aa4cf79c173e98f55d61ca214a0194b5769b63a1a5b3df830c988e82",
+  "sourceHash": "8ef5f9b9691b47a60abf2e792a7c85de8a5738434ad2f531938bf430d4322486",
   "engine": {
-    "postext": "1.127.0",
-    "postextPdf": "1.127.0",
+    "postext": "1.139.9",
+    "postextPdf": "1.139.9",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-12T15:37:59.942Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-17T08:54:23.838Z",
   "variants": {
     "en": {
-      "hash8": "ff5c8c35",
-      "vdtHash": "ef7821df789a5ea167b48c2a31c6d376e3d6a7ae",
+      "hash8": "552dc20b",
+      "vdtHash": "e1b9343dbad26c676f085e8c73b349a1de8c3c9e",
       "timings": {
-        "importMs": 681,
-        "fontsMs": 824,
-        "buildMs": 53,
-        "totalMs": 2188,
+        "importMs": 865,
+        "fontsMs": 177,
+        "buildMs": 63,
+        "totalMs": 1806,
         "builds": 10
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "Literata"
         ],
         "pages": 4,
-        "ownLines": 121
+        "ownLines": 135
       },
       "pages": [
         {
@@ -49,7 +49,7 @@
           "h": 1410,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 54494,
+          "bytes": 63088,
           "alt": "Opening page 1: “One dialogue, nine sets of quotation marks”."
         },
         {
@@ -82,7 +82,7 @@
           "h": 1410,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 52018,
+          "bytes": 52252,
           "alt": "Opening page 10: »Er sagt ›zehn Minuten‹ und meint eine Stunde.«."
         }
       ],
@@ -118,14 +118,15 @@
       },
       "sandbox": {
         "file": "quotation-marks-by-language.postext",
-        "bytes": 11055,
+        "bytes": 11637,
+        "folio": "3cfca8f5",
         "keep": "first",
         "pages": 1,
         "chapters": [
           {
             "pages": 1,
-            "hash": "b1d4cbdcab4b53c2",
-            "lines": "f8d5b6f21b80826e"
+            "hash": "6381d054aaf60648",
+            "lines": "12d7302606dd4af0"
           }
         ]
       },
@@ -181,6 +182,10 @@
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -217,14 +222,15 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "typography"
         ],
-        "configLeaves": 131,
-        "designElements": 5,
+        "configLeaves": 191,
+        "designElements": 9,
         "directives": [
           ":::paragraphs"
         ],
@@ -265,6 +271,7 @@
           "pdf-export",
           "pdf-fonts",
           "roman-front-matter",
+          "screen-overrides",
           "smart-quotes"
         ],
         "suggestedLevel": 2
@@ -300,13 +307,13 @@
       }
     },
     "es": {
-      "hash8": "d7d6efff",
-      "vdtHash": "d806f1126cdfd3469119e4ac7a40bb43c08cfa3c",
+      "hash8": "9a2d7971",
+      "vdtHash": "9237e2b0211e8730fbd9e361aea3c85b30f79d33",
       "timings": {
-        "importMs": 660,
-        "fontsMs": 854,
-        "buildMs": 50,
-        "totalMs": 2255,
+        "importMs": 875,
+        "fontsMs": 188,
+        "buildMs": 58,
+        "totalMs": 1825,
         "builds": 10
       },
       "specimen": {
@@ -327,7 +334,7 @@
           "Literata"
         ],
         "pages": 4,
-        "ownLines": 121
+        "ownLines": 135
       },
       "pages": [
         {
@@ -338,7 +345,7 @@
           "h": 1410,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 55066,
+          "bytes": 59840,
           "alt": "Página de apertura 1: «Un diálogo, nueve juegos de comillas»."
         },
         {
@@ -371,7 +378,7 @@
           "h": 1410,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 52018,
+          "bytes": 52252,
           "alt": "Página de apertura 10: »Er sagt ›zehn Minuten‹ und meint eine Stunde.«."
         }
       ],
@@ -407,14 +414,15 @@
       },
       "sandbox": {
         "file": "quotation-marks-by-language.postext",
-        "bytes": 11057,
+        "bytes": 11637,
+        "folio": "3cfca8f5",
         "keep": "first",
         "pages": 1,
         "chapters": [
           {
             "pages": 1,
-            "hash": "6ce3cc59402e3d55",
-            "lines": "dca47ee21c4eef9a"
+            "hash": "95a0ed7b45f5d03d",
+            "lines": "c04e2793ad23542b"
           }
         ]
       },
@@ -470,6 +478,10 @@
           "headings.levels[].level",
           "headings.levels[].marginBottom",
           "headings.levels[].marginTop",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -506,14 +518,15 @@
           "footer",
           "header",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "typography"
         ],
-        "configLeaves": 131,
-        "designElements": 5,
+        "configLeaves": 191,
+        "designElements": 9,
         "directives": [
           ":::paragraphs"
         ],
@@ -554,6 +567,7 @@
           "pdf-export",
           "pdf-fonts",
           "roman-front-matter",
+          "screen-overrides",
           "smart-quotes"
         ],
         "suggestedLevel": 2
@@ -570,6 +584,11 @@
           "count": 0
         },
         "findings": [
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
           {
             "check": "sandbox",
             "severity": "info",

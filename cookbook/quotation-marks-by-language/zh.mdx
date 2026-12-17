@@ -71,6 +71,6 @@ aliases: ["弯引号", "智能引号", "typography.quotes", "quotePairsFor", "�
 
 ## 常见问题
 
-- 引号跟随文档的 `locale`，而不是段落的 `lang`：英文书里的德语引文印出 “…”。这样的段落请直接输入弯引号。
+- 开启 `quotes: 'auto'` 时，标有 `lang=…` 的段落或短语（如 `:::paragraphs{lang=de}` 或 `:ltr[…]{lang=de}`）会采用对应语言的引号（参见<RecipeLink slug="quotes-by-passage-language">按段落语言设置引号</RecipeLink>）。自定的引号对（`{ primary, secondary }`）会作用于整份文档，不受 `lang` 影响。
 - `quotes` 默认关闭：没有设置的文档按原样印出直引号。
-- 词首的撇号（*'tis*、*'n'*）会被读成单引号的前引号：请直接输入 ’。
+- 常见的词首省略（*'tis*、*'n'*、德语 *'s*、年份如 *'63*）会自动印成 ’；不在列表中的方言省略（如 *'appen*）仍会被读成前单引号，请直接输入 ’。

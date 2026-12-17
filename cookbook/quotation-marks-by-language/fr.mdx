@@ -71,6 +71,6 @@ Un livre tchèque justifié ne doit pas être coupé par des motifs anglais. Cou
 
 ## Erreurs fréquentes
 
-- Les guillemets suivent la `locale` du document, pas le `lang` d'un passage : une citation allemande dans un livre anglais s'imprime “…”. Tapez courbes les guillemets d'un tel passage.
+- Avec `quotes: 'auto'`, un passage marqué `lang=…` (comme `:::paragraphs{lang=de}` ou `:ltr[…]{lang=de}`) prend les guillemets de sa langue (voir <RecipeLink slug="quotes-by-passage-language">Les guillemets selon la langue du passage</RecipeLink>). Une paire sur mesure (`{ primary, secondary }`) s'applique à tout le document sans tenir compte de `lang`.
 - `quotes` est désactivé par défaut : un document qui ne le règle pas imprime les guillemets droits tels quels.
-- Une apostrophe en début de mot (*'tis*, *'n'*) se lit comme un guillemet simple ouvrant : tapez ’ à sa place.
+- Les élisions courantes en début de mot (*'tis*, *'n'*, l'allemand *'s*, les décennies comme *'63*) s'impriment ’ automatiquement ; une élision dialectale absente de la liste (comme *'appen*) ouvre encore un guillemet simple, tapez ’ à sa place.

@@ -24,7 +24,7 @@
 
 "Ja", sagte der Schaffner, "aber auf der Tafel steht 'Verspätung', und der Lokführer ist noch nicht da."
 
-"Wie lange geht's denn noch?"
+"Wie lange dauert's denn noch?"
 
 "Fragen Sie ihn selbst. Er sagt 'zehn Minuten' und meint eine Stunde."
 
@@ -84,6 +84,6 @@
 
 "Ja", sagte der Schaffner, "aber auf der Tafel steht 'Verspätung', und der Lokführer ist noch nicht da."
 
-"Wie lange geht's denn noch?"
+"Wie lange dauert's denn noch?"
 
 "Fragen Sie ihn selbst. Er sagt 'zehn Minuten' und meint eine Stunde."

@@ -71,6 +71,6 @@ Un libro checo justificado no debe dividirse con patrones ingleses. Apaga la sep
 
 ## Errores frecuentes
 
-- Las comillas siguen el `locale` del documento, no el `lang` de un pasaje: una cita alemana dentro de un libro inglés sale con “…”. Escribe ya tipográficas las comillas de ese pasaje.
+- Con `quotes: 'auto'`, un pasaje marcado con `lang=…` (como `:::paragraphs{lang=de}` o `:ltr[…]{lang=de}`) adopta las comillas de su idioma (consulta <RecipeLink slug="quotes-by-passage-language">Comillas según el idioma del pasaje</RecipeLink>). Un par propio (`{ primary, secondary }`) se aplica a todo el documento sin distinguir `lang`.
 - `quotes` viene apagado: un documento sin él imprime las comillas rectas tal cual.
-- Un apóstrofo que abre palabra (*'tis*, *'n'*) se lee como comilla simple de apertura: escribe ’ en su lugar.
+- Las elisiones iniciales comunes (*'tis*, *'n'*, el alemán *'s*, décadas como *'63*) imprimen ’ de forma automática; una elisión dialectal fuera de la lista (como *'appen*) aún abre comilla simple, así que escribe ’ en su lugar.
