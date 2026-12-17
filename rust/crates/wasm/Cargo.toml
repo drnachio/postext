@@ -15,3 +15,5 @@ postext-linebreak = { path = "../linebreak" }
 postext-hyphen = { path = "../hyphen" }
 postext-wordseg = { path = "../wordseg" }
 postext-bidi = { path = "../bidi" }
+postext-colorlut = { path = "../colorlut" }
+postext-kashida = { path = "../kashida" }

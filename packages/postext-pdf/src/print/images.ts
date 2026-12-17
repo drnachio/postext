@@ -9,7 +9,7 @@
  */
 
 import { PDFDocument, PDFImage, PDFName, PDFRef } from 'pdf-lib';
-import { buildRgbLut, deviceToXyz, outputTransform, rasterProfile, rasterToRgba, sampleRgbLut, type DecodedRaster, type IccProfile, type RgbLut } from 'postext';
+import { buildRgbLut, deviceToXyz, outputTransform, rasterProfile, rasterToRgba, separateRgbaLut, type DecodedRaster, type IccProfile, type RgbLut } from 'postext';
 import { decodePngRgba } from './pngDecode.js';
 import type { PrintColorMode } from './colorMode.js';
 import { rgbToCmyk, rgbToGrayscale } from '../colors.js';
@@ -118,52 +118,9 @@ function pixelLut(mode: PrintColorMode, source?: IccProfile): RgbLut {
  *  is translucent and the mode keeps transparency). */
 export function separatePixels(px: RgbaPixels, mode: PrintColorMode, source?: IccProfile): { cmyk: Uint8Array; alpha?: Uint8Array } {
   const lut = pixelLut(mode, source);
-  const n = px.width * px.height;
-  const cmyk = new Uint8Array(n * 4);
-  const keepAlpha = !mode.flattenTransparency;
-  let alpha: Uint8Array | undefined;
-  const out = new Float32Array(4);
-  // Flat areas repeat colours: remember the last few conversions.
-  const memo = new Map<number, number>();
-  for (let i = 0; i < n; i++) {
-    let r = px.data[i * 4]!;
-    let g = px.data[i * 4 + 1]!;
-    let b = px.data[i * 4 + 2]!;
-    const a = px.data[i * 4 + 3]!;
-    if (a < 255) {
-      if (keepAlpha) {
-        alpha ??= new Uint8Array(n).fill(255);
-        alpha[i] = a;
-      } else {
-        // Over the paper.
-        const f = a / 255;
-        r = Math.round(r * f + 255 * (1 - f));
-        g = Math.round(g * f + 255 * (1 - f));
-        b = Math.round(b * f + 255 * (1 - f));
-      }
-    }
-    const key = (r << 16) | (g << 8) | b;
-    const hit = memo.get(key);
-    if (hit !== undefined) {
-      cmyk[i * 4] = hit >>> 24;
-      cmyk[i * 4 + 1] = (hit >>> 16) & 255;
-      cmyk[i * 4 + 2] = (hit >>> 8) & 255;
-      cmyk[i * 4 + 3] = hit & 255;
-      continue;
-    }
-    sampleRgbLut(lut, r, g, b, out);
-    const c = Math.round(out[0]! * 255);
-    const m = Math.round(out[1]! * 255);
-    const y = Math.round(out[2]! * 255);
-    const k = Math.round(out[3]! * 255);
-    cmyk[i * 4] = c;
-    cmyk[i * 4 + 1] = m;
-    cmyk[i * 4 + 2] = y;
-    cmyk[i * 4 + 3] = k;
-    if (memo.size > 4096) memo.clear();
-    memo.set(key, ((c << 24) | (m << 16) | (y << 8) | k) >>> 0);
-  }
-  return alpha ? { cmyk, alpha } : { cmyk };
+  const byteLen = px.width * px.height * 4;
+  const rgba = px.data.length === byteLen ? px.data : px.data.subarray(0, byteLen);
+  return separateRgbaLut(lut, rgba, mode.flattenTransparency);
 }
 
 /** A pdf-lib PDFImage over an image XObject already written to `ref`.

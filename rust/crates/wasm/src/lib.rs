@@ -8,11 +8,15 @@
 //! See `js/linebreak.mjs` for the JavaScript side.
 
 mod bidi;
+mod colorlut;
 mod hyphen;
+mod kashida;
 mod linebreak;
 mod wordseg;
 
 pub use bidi::*;
+pub use colorlut::*;
 pub use hyphen::*;
+pub use kashida::*;
 pub use linebreak::*;
 pub use wordseg::*;

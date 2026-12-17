@@ -36,6 +36,9 @@
 import { joiningTypeOf, type JoiningType } from '../../writing/bidi.js';
 import { JOINING_GROUP_NAMES, JOINING_GROUP_RANGES } from './joiningGroups.js';
 import { NASKH, SIMPLE, NASTALIQ } from './kashidaBuiltins.js';
+import { findKashidaPointsWasm, useWasmKashida } from './wasmKashida.js';
+
+export { useWasmKashida };
 
 /** A place a kashida may go. */
 export interface KashidaPoint {
@@ -268,6 +271,8 @@ interface Pattern {
 /** A compiled pattern set. */
 export interface KashidaPatternSet {
   readonly patterns: readonly Pattern[];
+  /** Built-in preset ID (`0` = naskh, `1` = simple, `2` = nastaliq) for the WASM path. */
+  readonly presetId?: 0 | 1 | 2;
 }
 
 /** A pattern line that does not compile: `line` is 1-based. */
@@ -538,9 +543,15 @@ export function findKashidaPoints(word: string, set: KashidaPatternSet): Kashida
   }
   const hit = byWord.get(word);
   if (hit !== undefined) return hit.length === 0 ? [] : hit.slice();
-  const g = splitGraphemes(word);
-  const out: KashidaPoint[] = [];
-  for (const run of joinedRuns(g)) resolveRun(g, run, set, out);
+  const wasmOut = set.presetId !== undefined ? findKashidaPointsWasm(word, set.presetId) : null;
+  let out: KashidaPoint[];
+  if (wasmOut !== null) {
+    out = wasmOut;
+  } else {
+    const g = splitGraphemes(word);
+    out = [];
+    for (const run of joinedRuns(g)) resolveRun(g, run, set, out);
+  }
   if (byWord.size >= POINTS_CACHE_MAX) {
     let drop = POINTS_CACHE_MAX >> 2;
     for (const k of byWord.keys()) {
@@ -558,7 +569,8 @@ const compiled = new Map<KashidaPatternSetName, KashidaPatternSet>();
 export function kashidaPatternSet(name: KashidaPatternSetName): KashidaPatternSet {
   let set = compiled.get(name);
   if (!set) {
-    set = compileKashidaPatterns(name === 'naskh' ? NASKH : name === 'simple' ? SIMPLE : NASTALIQ);
+    const presetId: 0 | 1 | 2 = name === 'naskh' ? 0 : name === 'simple' ? 1 : 2;
+    set = { ...compileKashidaPatterns(name === 'naskh' ? NASKH : name === 'simple' ? SIMPLE : NASTALIQ), presetId };
     compiled.set(name, set);
   }
   return set;

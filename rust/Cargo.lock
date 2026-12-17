@@ -28,7 +28,15 @@ name = "postext-bidi"
 version = "0.1.0"
 
 [[package]]
+name = "postext-colorlut"
+version = "0.1.0"
+
+[[package]]
 name = "postext-hyphen"
+version = "0.1.0"
+
+[[package]]
+name = "postext-kashida"
 version = "0.1.0"
 
 [[package]]
@@ -40,7 +48,9 @@ name = "postext-wasm"
 version = "0.1.0"
 dependencies = [
  "postext-bidi",
+ "postext-colorlut",
  "postext-hyphen",
+ "postext-kashida",
  "postext-linebreak",
  "postext-wordseg",
 ]

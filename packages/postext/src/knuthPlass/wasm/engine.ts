@@ -9,22 +9,26 @@
  * WebAssembly is missing or refused, the TypeScript breaker answers.
  */
 
+import { inflateSync } from 'fflate';
 import { wasmBreaker, type Breaker } from './abi.js';
 import { LINEBREAK_WASM_BASE64 } from './bytes.generated.js';
 
 let instance: WebAssembly.Instance | null = null;
 let breaker: Breaker | null = null;
 let pending: Promise<boolean> | null = null;
+let cachedBytes: Uint8Array<ArrayBuffer> | null = null;
 /** The module could not be compiled here: never tried again. */
 let unavailable = false;
 /** Off by {@link useWasmLineBreaker}. */
 let enabled = true;
 
 function moduleBytes(): Uint8Array<ArrayBuffer> {
+  if (cachedBytes) return cachedBytes;
   const text = atob(LINEBREAK_WASM_BASE64);
-  const bytes = new Uint8Array(text.length);
-  for (let i = 0; i < text.length; i++) bytes[i] = text.charCodeAt(i);
-  return bytes;
+  const compressed = new Uint8Array(text.length);
+  for (let i = 0; i < text.length; i++) compressed[i] = text.charCodeAt(i);
+  cachedBytes = inflateSync(compressed) as Uint8Array<ArrayBuffer>;
+  return cachedBytes;
 }
 
 /**
@@ -40,10 +44,12 @@ export function initLineBreaker(): Promise<boolean> {
     ({ instance: inst }) => {
       instance = inst;
       breaker = wasmBreaker(inst);
+      cachedBytes = null;
       return true;
     },
     () => {
       unavailable = true;
+      cachedBytes = null;
       return false;
     },
   );
@@ -66,6 +72,7 @@ export function readyWasmInstance(): WebAssembly.Instance | null {
   try {
     instance = new WebAssembly.Instance(new WebAssembly.Module(moduleBytes()), {});
     breaker = wasmBreaker(instance);
+    cachedBytes = null;
   } catch {
     // A page's main thread compiles a module this size only
     // asynchronously; a policy (CSP) may refuse it altogether.

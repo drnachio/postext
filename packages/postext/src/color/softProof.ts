@@ -11,7 +11,8 @@
 
 import type { BoundingBox } from '../vdt.js';
 import type { ResolvedPrintConfig } from '../types.js';
-import { buildRgbLut, sampleRgbLut, type OutputTransform, type RgbLut } from './transform.js';
+import { buildRgbLut, type OutputTransform, type RgbLut } from './transform.js';
+import { proofRgbaLut } from './wasmLut.js';
 import { dimensionToPx } from '../units.js';
 
 /** What a print preview paints with: the proofing lookup, the rich black
@@ -125,27 +126,18 @@ function largeBlackAreas(data: Uint8ClampedArray, w: number, h: number, s: numbe
  *  rich-black size is in page px). */
 export function proofPixels(data: Uint8ClampedArray, width: number, height: number, preview: PrintPreview, pxPerPagePx = 1): void {
   const rich = preview.richBlack ? largeBlackAreas(data, width, height, Math.round(preview.richBlack.minSidePx * pxPerPagePx)) : null;
-  const memo = new Map<number, number>();
-  const out = new Float32Array(3);
   const n = width * height;
-  for (let p = 0; p < n; p++) {
-    const i = p * 4;
-    if (rich && rich[p]) {
-      data[i] = preview.richBlack!.rgb[0];
-      data[i + 1] = preview.richBlack!.rgb[1];
-      data[i + 2] = preview.richBlack!.rgb[2];
-      continue;
+  const slice = data.length === n * 4 ? data : data.subarray(0, n * 4);
+  proofRgbaLut(preview.lut, slice, slice);
+  if (rich) {
+    const [rr, rg, rb] = preview.richBlack!.rgb;
+    for (let p = 0; p < n; p++) {
+      if (rich[p]) {
+        const i = p * 4;
+        data[i] = rr;
+        data[i + 1] = rg;
+        data[i + 2] = rb;
+      }
     }
-    const key = (data[i]! << 16) | (data[i + 1]! << 8) | data[i + 2]!;
-    let v = memo.get(key);
-    if (v === undefined) {
-      sampleRgbLut(preview.lut, data[i]!, data[i + 1]!, data[i + 2]!, out);
-      v = (Math.round(out[0]! * 255) << 16) | (Math.round(out[1]! * 255) << 8) | Math.round(out[2]! * 255);
-      if (memo.size > 65536) memo.clear();
-      memo.set(key, v);
-    }
-    data[i] = (v >> 16) & 255;
-    data[i + 1] = (v >> 8) & 255;
-    data[i + 2] = v & 255;
   }
 }
