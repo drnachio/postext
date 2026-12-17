@@ -30,7 +30,7 @@ import type { Book } from './input';
 import type { Reporter, Warning } from './log';
 import { fontBytes, scanFontDir } from './fonts/fontFiles';
 import { defaultCacheDir, wantedVariants, type FamilyMeta, slug, familyMeta, matchedVariants, variantFile, variantKey, variableFile, recordAbsent, download, downloadVariable } from './fonts/fontsource';
-import { matchedFace, measuredWeight, register, registerStandIns, registerFeatureFamily } from './fonts/skia';
+import { matchedFace, register, registerStandIns, registerFeatureFamily } from './fonts/skia';
 
 export { matchedFace, measuredWeight, skiaFontShorthand, fileStyleFlags, restyleFace } from './fonts/skia';
 export { readFontMeta, fontBytes, scanFontDir } from './fonts/fontFiles';
