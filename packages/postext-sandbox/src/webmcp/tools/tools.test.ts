@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Warning } from '../../warnings/types.js';
-import { migrateTextToMarkdown, normalizeChapterGfm, readArticleMetadata, writeArticleMetadata } from './book.js';
+import { migrateTextToMarkdown, normalizeChapterGfm, readArticleMetadata, writeArticleMetadata } from './v2/textActions.js';
 import { chapter, harness } from './testHarness.js';
 
 describe('the Sandbox tools', () => {

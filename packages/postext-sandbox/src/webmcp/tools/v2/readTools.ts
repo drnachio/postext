@@ -5,7 +5,7 @@ import { readFormula } from '../../../sidebar/sections/text/mathReading/readForm
 import { WARNING_CATEGORY_ORDER } from '../../../warnings/categories.js';
 import type { SandboxToolHost } from '../../host.js';
 import { ToolError, type WebMcpTool } from '../../modelContext.js';
-import { readArticleMetadata } from '../book.js';
+import { readArticleMetadata } from './textActions.js';
 import { CHAPTER_PARAM, FILE_SCHEMA, RECT_SCHEMA, SCOPE_LAYERS_PARAM, fileParam } from '../schemaHelpers.js';
 import { invoke, pick, type InternalHandlers } from './dispatch.js';
 

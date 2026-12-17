@@ -3,7 +3,7 @@
 
 import type { SandboxToolHost } from '../../host.js';
 import { ToolError, type WebMcpTool } from '../../modelContext.js';
-import { migrateTextToMarkdown, normalizeChapterGfm, writeArticleMetadata } from '../book.js';
+import { migrateTextToMarkdown, normalizeChapterGfm, writeArticleMetadata } from './textActions.js';
 import { CHAPTER_PARAM, POINT_SCHEMA, SCOPE_LAYERS_PARAM, WAIT_PARAM, fileParam } from '../schemaHelpers.js';
 import { invoke, pick, type InternalHandlers } from './dispatch.js';
 
