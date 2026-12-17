@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { deflateSync, inflateSync } from 'fflate';
 import { LiangHyphenator, useWasmHyphenator } from '../../hyphenation/liang.js';
 import { PATTERNS } from '../../hyphenation/patterns/index.js';
 import {
@@ -181,5 +182,91 @@ describe('LiangHyphenator WASM ↔ TypeScript parity (#2190)', () => {
     h.hyphenateText('hyphenation internationalization extraordinary');
     expect(calls.length).toBe(2);
     expect(calls.every((ms) => ms >= 0)).toBe(true);
+  });
+
+  it('front-coded streaming decode matches plain newline-separated decode in WASM and TS (#2361)', () => {
+    const decoder = new TextDecoder('utf-8', { fatal: true });
+    const decodeFrontCoded = (b64: string): string => {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const raw = inflateSync(bytes);
+      expect(raw[0]).toBe(0);
+      const text = decoder.decode(raw);
+      const out: string[] = [];
+      const cur: number[] = [];
+      let hasRecord = false;
+      for (let i = 0; i < text.length; i++) {
+        const code = text.charCodeAt(i);
+        if (code < 0x20) {
+          if (hasRecord) out.push(String.fromCharCode(...cur));
+          cur.length = Math.min(code, cur.length);
+          hasRecord = true;
+        } else {
+          cur.push(code);
+        }
+      }
+      if (hasRecord) out.push(String.fromCharCode(...cur));
+      return out.join('\n');
+    };
+
+    // Every bundled compressed dictionary uses the front-coded format (leading 0x00).
+    for (const locale of HYPHENATION_LOCALES) {
+      const lang = PATTERNS[locale];
+      if (!lang.compressed) continue;
+      const plainText = decodeFrontCoded(lang.compressed);
+      expect(plainText.length, `${locale} decoded patterns`).toBeGreaterThan(0);
+    }
+
+    // Compare front-coded compressed vs plain newline-separated across diverse scripts in both backends.
+    const locales: readonly HyphenationLocale[] = ['en-us', 'es', 'de', 'fr', 'ru', 'el', 'grc', 'pl', 'nb', 'hi', 'ml'];
+    for (const locale of locales) {
+      const lang = PATTERNS[locale];
+      const plainText = decodeFrontCoded(lang.compressed!);
+      const fromFrontCoded = new LiangHyphenator(lang);
+      const fromPlain = new LiangHyphenator({
+        leftmin: lang.leftmin,
+        rightmin: lang.rightmin,
+        build: () => plainText,
+        exceptions: lang.exceptions,
+      });
+      const words = [...(LOCALE_SAMPLES[locale] ?? []), ...EDGE_CASES];
+      for (const wasm of [true, false]) {
+        useWasmHyphenator(wasm);
+        for (const word of words) {
+          expect(fromFrontCoded.hyphenate(word), `${locale} wasm=${wasm} ${word}`).toEqual(fromPlain.hyphenate(word));
+        }
+      }
+    }
+
+    // Synthetic front-coded stream with shared digit prefixes and >31-unit patterns.
+    const rawPatterns = [
+      '_hy3ph',
+      'hy1p',
+      'he2n',
+      '3na',
+      '1ti',
+      '2on_',
+      '1a2bcdefghijklmnopqrstuvwxyz1234567890',
+      '1a2bcdefghijklmnopqrstuvwxyz1234567891',
+    ];
+    const sorted = [...rawPatterns].sort();
+    let prev = '';
+    const fc = sorted.map((s) => {
+      let k = 0;
+      const lim = Math.min(prev.length, s.length, 31);
+      while (k < lim && prev.charCodeAt(k) === s.charCodeAt(k)) k++;
+      prev = s;
+      return String.fromCharCode(k) + s.slice(k);
+    }).join('');
+    const deflated = deflateSync(new TextEncoder().encode(fc), { level: 9 });
+    let bin = '';
+    for (let i = 0; i < deflated.length; i++) bin += String.fromCharCode(deflated[i]!);
+    const fcHyph = new LiangHyphenator({ leftmin: 2, rightmin: 2, compressed: btoa(bin) });
+    const plainHyph = new LiangHyphenator({ leftmin: 2, rightmin: 2, build: () => rawPatterns.join('\n') });
+    for (const wasm of [true, false]) {
+      useWasmHyphenator(wasm);
+      expect(fcHyph.hyphenate('hyphenation')).toEqual(plainHyph.hyphenate('hyphenation'));
+    }
   });
 });

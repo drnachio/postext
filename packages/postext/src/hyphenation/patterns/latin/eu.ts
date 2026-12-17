@@ -65,7 +65,7 @@ import type { HyphenationLanguage } from '../../liang.js';
 const language: HyphenationLanguage = {
   leftmin: 2,
   rightmin: 2,
-  compressed: "JdLbcYRADETRf2ezysiAocwAHmCWV1bEQGK+3fux7aqjEqWR9aq+v17VD78/fr/83l+vGquxGquxGmuwBmuwBmuwFmuxFmuxFuuwDuuwDuuwHuuxHuuxHktYwhKWsIQN2IAN2IAN2IiN2IiN2IhN2IRN2IRN2HODz40+N/zc+HNTyHiGM5rBjM3YjM3YjM3Ygi3Ygi3Ygq3Yiq3Yiq1YwQpWsIIVbMM2bMM2bMN2bMd2bMd27MAO7MAO7MBO7MRO7MRO7MIu7MIu7NJywusJLyi8ovCSQmtawvOHXxB+Q/gVoXeU0EtIzR16DanZwy8KzUW6qtlIVzVfCU1DuqqJSFc1VeWpSJ2QpyJ1Rp6q8lSkq5qKdFVTNa6SOitXSZ2Wq62/TOrA/GVSR+Yvt+4lXVUv6ap6O/eSOkT3kjpG93buJV1VL+mqepN7SR2ne0kdqHuTe0lX1Uu6qt7sXlL35l5SN+fe7F7SVfWSrn7+R6qS3rOqpPdMdX0HO/v8Gf4B",
+  compressed: "hc/JDYAgEIVhHbEg6cgFDYobiAtdWYONeeNxIOH2ZfLnJZNVDVc1E0yyldlCe1JNgiStZPMW7Hi06JMbQ7IYwSkZq6AIzjO4gFtybgd1/EMDHkFRGPAGXWziBC/wBh/Qgd/rnRnLG65K/QM=",
 };
 
 export default language;

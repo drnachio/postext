@@ -60,7 +60,7 @@ import type { HyphenationLanguage } from '../../liang.js';
 const language: HyphenationLanguage = {
   leftmin: 2,
   rightmin: 2,
-  compressed: "Hc9JDkFBFIXhee2maoWF6AmJvu+5pX0IYcJWKm8l7m/yTU5yck6UvDVRClCEEpShAg1oQgva8IGvEjxkIAsUBApCFWrW2Cgd6EIP+jCAIYxgDBOYwgzmsIAlrGANG9jCDgT2cIAjnOAMF0jgBnd4wBNe8DYu9XVnbOp1sIuif1Q9pOYwaKomf6/uBw==",
+  compressed: "FcxbLoNRAIXRs4d0/hH+rbi3Iam6U3f7lFKE8MJUvnQksl/W4yoVT4UPhY+Ej4VPhE+Fz4TPhS+EL4VnwlfC18I3wrfCd8L3wg/Cj8IWngs/CT8LL4RfhF+Fl8Lvwh/Cn8Jfwt/CP1r1o1o6PKjCw7BWRRt3oi3DW6dVP+4KXq8Fb4TNsBW2w07YC/thEg7Cb/irhdaHQRiGBC1B2w2j+g8=",
 };
 
 export default language;
