@@ -17,9 +17,29 @@ const { minifySync } = require('rolldown/experimental');
 const ts = require('typescript');
 
 const MODULE_DOC_RE = /\/\*\*(?:(?!\*\/)[\s\S])*@module\b(?:(?!\*\/)[\s\S])*\*\//;
-const USE_CLIENT_RE = /^\s*(?:\/\*[\s\S]*?\*\/\s*|\/\/[^\n]*\n\s*)*(['"])use client\1\s*;?/;
 const BUNDLER_IGNORE_RE = /\/\*\s*(?:webpackIgnore|turbopackIgnore|@vite-ignore)\b/;
 const RELATIVE_META_URL_RE = /new\s+URL\s*\(\s*(['"`])\.\.?\//;
+
+function hasUseClientDirective(code) {
+  let i = 0;
+  const n = code.length;
+  while (i < n) {
+    const ch = code.charCodeAt(i);
+    if (ch <= 32) {
+      i++;
+    } else if (ch === 47 && code.charCodeAt(i + 1) === 47) {
+      const nl = code.indexOf('\n', i + 2);
+      i = nl === -1 ? n : nl + 1;
+    } else if (ch === 47 && code.charCodeAt(i + 1) === 42) {
+      const end = code.indexOf('*/', i + 2);
+      if (end === -1) return false;
+      i = end + 2;
+    } else {
+      break;
+    }
+  }
+  return code.startsWith("'use client'", i) || code.startsWith('"use client"', i);
+}
 
 function toPosix(p) {
   return p.split(sep).join('/');
@@ -172,7 +192,7 @@ for (const rel of entryRel) {
   const source = sourceByRel.get(rel);
   const doc = source?.match(MODULE_DOC_RE)?.[0];
   if (doc) moduleDocs.set(rel, doc);
-  if (source && USE_CLIENT_RE.test(source)) useClientEntries.add(rel);
+  if (source && hasUseClientDirective(source)) useClientEntries.add(rel);
 }
 
 const keptAbs = new Set([...keptRel].map((rel) => join(distDir, rel)));
@@ -231,7 +251,7 @@ for (const item of output) {
   }
   const doc = moduleDocs.get(rel);
   let code = doc && !item.code.includes(doc) ? `${doc}\n${item.code}` : item.code;
-  if (useClientEntries.has(rel) && !USE_CLIENT_RE.test(code)) {
+  if (useClientEntries.has(rel) && !hasUseClientDirective(code)) {
     code = `'use client';\n${code}`;
   }
   emitted.set(rel, code);
