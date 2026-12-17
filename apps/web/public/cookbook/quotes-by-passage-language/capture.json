@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "quotes-by-passage-language",
-  "sourceHash": "adf107276d1f8184a8f2986fa9d2ad7069c69ef0046b16074a156dccfb545b3f",
+  "sourceHash": "b6c80341fe09b964d70a408bd45d4dfe997126b5a1adadeab0bf76415544e936",
   "engine": {
-    "postext": "1.129.0",
-    "postextPdf": "1.129.0",
+    "postext": "1.139.10",
+    "postextPdf": "1.139.10",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-12T20:55:32.524Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-17T09:35:04.889Z",
   "variants": {
     "en": {
-      "hash8": "949d6465",
-      "vdtHash": "6cd7b8895003b934ef3117b67e19189a1a32d1e2",
+      "hash8": "15572128",
+      "vdtHash": "a94f5ffa0547ffb82ca3a19555448fd13df9e15a",
       "timings": {
-        "importMs": 1310,
-        "fontsMs": 25,
-        "buildMs": 57,
-        "totalMs": 2293,
+        "importMs": 293,
+        "fontsMs": 28,
+        "buildMs": 68,
+        "totalMs": 1153,
         "builds": 1
       },
       "specimen": {
@@ -39,7 +39,7 @@
           "Crimson Pro"
         ],
         "pages": 3,
-        "ownLines": 151
+        "ownLines": 164
       },
       "pages": [
         {
@@ -98,13 +98,19 @@
         "w": 580,
         "h": 622
       },
+      "pdf": {
+        "file": "quotes-by-passage-language.pdf",
+        "bytes": 52888,
+        "pages": 3
+      },
       "sandbox": {
         "file": "quotes-by-passage-language.postext",
-        "bytes": 27075,
+        "bytes": 27582,
+        "folio": "8545dca7",
         "chapters": [
           {
             "pages": 3,
-            "hash": "ac131c825f1b4948",
+            "hash": "3450353b77cbdd01",
             "lines": "ac27a4f9fc290ccb"
           }
         ]
@@ -122,11 +128,13 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
           "bodyText.fontSize",
+          "bodyText.hyphenateAcrossColumns",
           "bodyText.indentAfterHeading",
           "bodyText.italicColor",
           "bodyText.lineHeight",
@@ -179,11 +187,23 @@
           "headingStyles[].breakBefore",
           "headingStyles[].breakBefore.enabled",
           "headingStyles[].breakBefore.parity",
+          "headingStyles[].color",
+          "headingStyles[].fontFamily",
+          "headingStyles[].fontSize",
+          "headingStyles[].fontWeight",
           "headingStyles[].id",
+          "headingStyles[].italic",
           "headingStyles[].marginBottom",
           "headings",
+          "headings.color",
           "headings.fontFamily",
           "headings.fontWeight",
+          "headings.textAlign",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
           "layout",
           "layout.layoutType",
           "locale",
@@ -223,14 +243,15 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "typography"
         ],
-        "configLeaves": 199,
-        "designElements": 8,
+        "configLeaves": 259,
+        "designElements": 11,
         "directives": [
           ":::paragraphs"
         ],
@@ -284,10 +305,11 @@
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
+          "screen-overrides",
           "smart-quotes",
           "word-ties"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
@@ -302,6 +324,16 @@
         },
         "findings": [
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.60, the committed capture used 159.0.8154.58: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -315,13 +347,13 @@
       }
     },
     "es": {
-      "hash8": "b65b5dd1",
-      "vdtHash": "ecaf3b105eb6cc5f92296bb96e1f5b86cf7f0f7e",
+      "hash8": "a529a6ab",
+      "vdtHash": "6a7de469a964b3daf9b3b70829ca02101bdf0cca",
       "timings": {
-        "importMs": 1308,
-        "fontsMs": 25,
-        "buildMs": 57,
-        "totalMs": 2296,
+        "importMs": 297,
+        "fontsMs": 28,
+        "buildMs": 61,
+        "totalMs": 1155,
         "builds": 1
       },
       "specimen": {
@@ -343,7 +375,7 @@
           "Crimson Pro"
         ],
         "pages": 3,
-        "ownLines": 151
+        "ownLines": 164
       },
       "pages": [
         {
@@ -402,13 +434,19 @@
         "w": 580,
         "h": 622
       },
+      "pdf": {
+        "file": "quotes-by-passage-language.pdf",
+        "bytes": 53342,
+        "pages": 3
+      },
       "sandbox": {
         "file": "quotes-by-passage-language.postext",
-        "bytes": 27015,
+        "bytes": 27522,
+        "folio": "8545dca7",
         "chapters": [
           {
             "pages": 3,
-            "hash": "3308e11699724ce0",
+            "hash": "ebbbe74d109a56b5",
             "lines": "5e86348069de6894"
           }
         ]
@@ -426,11 +464,13 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidRunts",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
           "bodyText.fontFamily",
           "bodyText.fontSize",
+          "bodyText.hyphenateAcrossColumns",
           "bodyText.indentAfterHeading",
           "bodyText.italicColor",
           "bodyText.lineHeight",
@@ -483,11 +523,23 @@
           "headingStyles[].breakBefore",
           "headingStyles[].breakBefore.enabled",
           "headingStyles[].breakBefore.parity",
+          "headingStyles[].color",
+          "headingStyles[].fontFamily",
+          "headingStyles[].fontSize",
+          "headingStyles[].fontWeight",
           "headingStyles[].id",
+          "headingStyles[].italic",
           "headingStyles[].marginBottom",
           "headings",
+          "headings.color",
           "headings.fontFamily",
           "headings.fontWeight",
+          "headings.textAlign",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
           "layout",
           "layout.layoutType",
           "locale",
@@ -527,14 +579,15 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
           "paragraphStyles",
           "typography"
         ],
-        "configLeaves": 199,
-        "designElements": 8,
+        "configLeaves": 259,
+        "designElements": 11,
         "directives": [
           ":::paragraphs"
         ],
@@ -588,10 +641,11 @@
           "paragraph-styles",
           "pdf-export",
           "pdf-fonts",
+          "screen-overrides",
           "smart-quotes",
           "word-ties"
         ],
-        "suggestedLevel": 2
+        "suggestedLevel": 3
       },
       "diagnostics": {
         "converged": true,
@@ -605,6 +659,16 @@
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.60, the committed capture used 159.0.8154.58: pixels may differ"
+          },
+          {
+            "check": "vdt",
+            "severity": "info",
+            "detail": "the layout changed since the committed capture"
+          },
           {
             "check": "sandbox",
             "severity": "info",

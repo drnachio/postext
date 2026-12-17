@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 245 · Quotation marks by the passage's language ═════════════
 // https://postext.dev/en/cookbook/quotes-by-passage-language
 // Code: MIT · Text: original (CC0 1.0) · Pictures: none
-// Fonts: Crimson Pro, Cormorant Garamond, Courier Prime (SIL OFL 1.1) · Needs postext ≥ 1.129.0
+// Fonts: Crimson Pro, Cormorant Garamond, Courier Prime (SIL OFL 1.1) · Needs postext ≥ 1.139.9
 // A chapter of a Polish novel with an English letter, a German postcard and English words in
 // the Polish text: one document, and each passage prints the marks and ties of its language.
 import {
@@ -17,7 +17,7 @@ const RECIPE = 'quotes-by-passage-language';
 // Ink on an off-white, the bottle green of a sailor's record book for the opener and rules.
 const palette = {
   ink: '#1b1d1c', // text, folios
-  green: '#2f5a46', // the chapter numeral, the rules, the letter's date line
+  green: '#2f5a46', // the chapter numeral and rule
   muted: '#646b66', // running heads, the editor's note
   paper: '#fcfaf5', // an off-white book paper
 };
@@ -56,6 +56,7 @@ const page = {
 const LOCALE = 'pl';
 const polish = compositionConventionDesign(compositionConventionFor(LOCALE));
 // polish.config: { bodyText: { wordTies: 'avoid' }, typography: { quotes: 'auto' } }
+polish.config.bodyText.hyphenateAcrossColumns = false;
 const paragraphStyles = [
   // The letter, typed: ragged, indented 6 mm, one line of space between its paragraphs.
   { id: 'letter', fontFamily: TYPED, fontSize: pt(9.2), lineHeight: pt(LEAD), color: col('ink'),
@@ -84,8 +85,8 @@ const header = { elements: [
 const footer = { elements: [{ ...head('drop', '{pageNumber}', 'all', 'bottom', SHIFT, -11,
   'opener'), ...folio }] };
 const opener = { id: 'chapter', breakBefore: { enabled: true, parity: 'odd' },
-  marginBottom: pt(0), advancedDesign: { enabled: true, minHeight: pt(9 * LEAD),
-    slot: { elements: [
+  fontFamily: DISPLAY, fontSize: pt(23), fontWeight: 500, italic: true, color: col('ink'),
+  marginBottom: pt(0), advancedDesign: { enabled: true, minHeight: pt(9 * LEAD), slot: { elements: [
       text('numeral', '{attr.number}', at('container', 'top', 0, 1.6 * LINE),
         { fontFamily: DISPLAY, fontSize: pt(30), fontWeight: 500, color: col('green') }),
       { kind: 'rule', id: 'rule', direction: 'horizontal', thickness: pt(0.5),
@@ -97,15 +98,28 @@ const opener = { id: 'chapter', breakBefore: { enabled: true, parity: 'odd' },
     ] } } };
 // #endregion
 
+// Screen edition (htmlViewer.overrides): continuous flow, compact opener, no print heads/folios.
+const screenOpener = { ...opener, breakBefore: { enabled: false }, marginBottom: mm(5),
+  advancedDesign: { enabled: true, minHeight: mm(28), slot: { elements: [
+    { ...opener.advancedDesign.slot.elements[0], placement: at('container', 'top', 0, 2) },
+    { ...opener.advancedDesign.slot.elements[1],
+      placement: { ...at('container', 'top', 0, 14.5), size: { width: mm(12) } } },
+    { ...opener.advancedDesign.slot.elements[2],
+      placement: { ...at('container', 'top', 0, 17.5), size: { width: 'fill' } } },
+  ] } } };
+const screen = { header: { elements: [] }, footer: { elements: [] },
+  headingStyles: [screenOpener] };
+
 const config = {
   locale: LOCALE, // written out, never LANG: the novel is Polish in every edition
   colorPalette, page, paragraphStyles, header, footer, headingStyles: [opener],
   layout: { layoutType: 'single' }, // the default is two columns
+  htmlViewer: { overrides: screen },
   bodyText: { fontFamily: TEXT, fontSize: pt(BODY), lineHeight: pt(LEAD), color: col('ink'),
     boldColor: col('ink'), italicColor: col('ink'), referenceColor: col('ink'),
     firstLineIndent: em(1.4), indentAfterHeading: false,
-    minWordSpacing: 0.8, maxWordSpacing: 1.7, maxJustifyTracking: 14 },
-  headings: { fontFamily: DISPLAY, fontWeight: 500 },
+    avoidRunts: true, minWordSpacing: 0.8, maxWordSpacing: 1.7, maxJustifyTracking: 14 },
+  headings: { fontFamily: DISPLAY, fontWeight: 500, color: col('green'), textAlign: 'center' },
 };
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────
