@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import fontkit from '@pdf-lib/fontkit';
-import { PDFArray, PDFDocument, PDFHexString, PDFRawStream, decodePDFRawStream } from 'pdf-lib';
+import { PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName, PDFRawStream, decodePDFRawStream } from 'pdf-lib';
 import { buildDocument, lineLevels, resolveParagraph, visualOrder } from 'postext';
 import type { PostextConfig, VDTDocument, VDTLine } from 'postext';
 import { renderToPdf } from '../pdf-backend/index.js';
@@ -267,6 +267,30 @@ describe('Arabic in the PDF (HarfBuzz)', () => {
       for (const p of [SALAM, KASHIDA, MIXED]) expect(rows, name).toContain(squeeze(p));
       expect(rows, name).toHaveLength(4);
     }
+  });
+
+  it('maps every glyph shown to Unicode, a letter drawn in two glyphs too (#2379)', async () => {
+    // Amiri draws a letter of الكتب in two glyphs; the second stands for no
+    // character. PDF/UA-1 (ISO 14289-1 §7.21.7) wants a ToUnicode entry for
+    // it all the same: it reads as a combining grapheme joiner and its
+    // cluster reads through a span.
+    const doc = buildDocument({ markdown: 'الكتب' }, config());
+    const pdf = await render(doc);
+    const content = pageContent(pdf);
+    const shown = new Set<string>();
+    for (const m of content.matchAll(/<([0-9a-f]+)>/g)) for (let k = 0; k < m[1]!.length; k += 4) shown.add(m[1]!.slice(k, k + 4));
+    const mapped = new Set<string>();
+    const fonts = pdf.getPage(0).node.Resources()!.lookup(PDFName.of('Font'), PDFDict);
+    for (const [, ref] of fonts.entries()) {
+      const cmap = pdf.context.lookup(pdf.context.lookup(ref, PDFDict).get(PDFName.of('ToUnicode')));
+      if (!(cmap instanceof PDFRawStream)) continue;
+      const text = new TextDecoder('latin1').decode(decodePDFRawStream(cmap).decode());
+      for (const m of text.matchAll(/^<([0-9a-f]{4})> <([0-9a-f]+)>$/gm)) mapped.add(m[1]!);
+    }
+    expect(shown.size).toBeGreaterThan(4);
+    expect([...shown].filter((code) => !mapped.has(code))).toEqual([]);
+    expect(actualTexts(content)).toEqual(['ل']);
+    if (hasPdftotext) expect(extract(await renderToPdf(doc, { fontProvider }), 'two-glyph-kaf')).toEqual(['الكتب']);
   });
 
   it('reads unvocalised words through the ToUnicode map alone', async () => {
