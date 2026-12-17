@@ -200,9 +200,10 @@ function compressSvgTexFonts(mathjaxDir) {
     byFile.set(file, exportName);
     payload[exportName] = mod[exportName];
   }
+  const fflateEsm = join(dirname(require.resolve('fflate/package.json')), 'esm', 'browser.js');
   const packed = deflateRawSync(Buffer.from(JSON.stringify(payload), 'utf8'), { level: 9 }).toString('base64');
   const virtualCode = [
-    "import { inflateSync } from 'fflate';",
+    `import { inflateSync } from ${JSON.stringify(fflateEsm)};`,
     `const PACKED = ${JSON.stringify(packed)};`,
     'function unpack() {',
     '  const bin = atob(PACKED);',
@@ -247,7 +248,6 @@ export async function bundleMathJax() {
   const build = await rolldown({
     input: join(root, 'src/math/mathjax.ts'),
     platform: 'neutral',
-    external: ['fflate'],
     plugins: [compressSvgTexFonts(mathjax.dir)],
     logLevel: 'warn',
   });
