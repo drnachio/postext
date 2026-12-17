@@ -9,7 +9,7 @@ High marsh	spring tides only	under 100	sea lavender, thrift
 Strandline	the highest springs and storm surges	a few	sea couch, sea beet
 
 flowering
-Six marsh plants: where they grow and when they flower
+Six marsh plants: zones and flowering months
 -
 Plant	Scientific name	Zone	In flower
 Marsh samphire	*Salicornia europaea*	pioneer	Aug–Sep

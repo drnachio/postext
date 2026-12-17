@@ -19,7 +19,7 @@ Limonio, con una inflorescencia ampliada. Las glándulas de las hojas expulsan l
 Una mata de limonio con una roseta de hojas anchas y coriáceas y tallos ramificados rematados por ramilletes de florecillas lilas, y un ramillete dibujado más grande a su lado.
 
 waders
-Zarapito real, avoceta y archibebe, dibujados a la misma escala. La longitud y la curva de cada pico deciden a qué profundidad del fango puede comer el ave.
+Zarapito, avoceta y archibebe a la misma escala. La longitud y la curva de cada pico deciden a qué profundidad del fango puede comer el ave.
 -
 Tres limícolas de perfil sobre el fango mojado: un zarapito grande, pardo y listado, con un pico largo y curvado hacia abajo; una avoceta blanca y negra con un pico fino curvado hacia arriba, y un archibebe más pequeño, pardo grisáceo, con patas rojo anaranjado.
 

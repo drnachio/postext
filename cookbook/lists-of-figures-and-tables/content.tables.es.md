@@ -9,7 +9,7 @@ Marisma alta	solo las mareas vivas	menos de 100	limonio, armeria
 Línea de pleamar	las vivas más altas y los temporales	unas pocas	grama marina, acelga marina
 
 flowering
-Seis plantas de marisma: dónde crecen y cuándo florecen
+Seis plantas de marisma: zona y floración
 -
 Planta	Nombre científico	Zona	En flor
 Salicornia	*Salicornia europaea*	pionera	ago–sep
@@ -20,7 +20,7 @@ Limonio	*Limonium vulgare*	marisma media y alta	jul–sep
 Armeria	*Armeria maritima*	marisma alta	abr–jul
 
 bills
-Longitud del pico y alimento principal de cinco limícolas
+Pico y alimento principal de cinco limícolas
 Intervalos de adultos, machos y hembras juntos; las hembras de zarapito tienen el pico más largo.
 Ave	Pico (mm)	Alimento principal
 Zarapito real	90–150	lombrices de arena, gusanas, cangrejos

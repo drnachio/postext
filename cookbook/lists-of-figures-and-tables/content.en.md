@@ -49,6 +49,8 @@ Common cordgrass, the other plant of the pioneer zone, is a newcomer. It arose i
 
 Higher up, where spring tides still reach but neap tides do not, common sea lavender colours the middle marsh lilac from July (:ref{id="lavender"}). It is a perennial, with a rosette of leathery leaves and stiff branched stems of small flowers that keep their colour when dried. Glands on its leaves pass out the salt the roots take in.
 
+Alongside it, and climbing slightly higher onto the drier turf, grows thrift, forming dense cushions of narrow grassy leaves topped in spring with round pink flower-heads. When sea lavender fades in late September, the papery calyces stay rustling on the marsh well into winter, catching blown silt and sheltering overwintering insects until the next spring tides arrive.
+
 # Birds of the mud
 
 Mud is food. A square metre of estuary mud can hold tens of thousands of small snails, along with ragworms, lugworms, cockles and the tiny shrimp *Corophium* in their burrows. When the tide drops, the waders follow it out onto the flats, and each species takes its food at its own depth (:ref{id="waders"}).

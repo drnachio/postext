@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "lists-of-figures-and-tables",
-  "sourceHash": "346844d95ad914263138400eb738e9a10bb6cc182147e7575414b55dac3ffb68",
+  "sourceHash": "a728df925f3bec7ee8b4b237a08865017b67209340b195a702f3930398229079",
   "engine": {
-    "postext": "1.119.1",
-    "postextPdf": "1.119.1",
+    "postext": "1.139.6",
+    "postextPdf": "1.139.6",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-11T10:39:55.882Z",
+  "chrome": "159.0.8154.60",
+  "capturedAt": "2026-12-17T04:41:32.476Z",
   "variants": {
     "en": {
-      "hash8": "759059e4",
-      "vdtHash": "08100c03545e3573a89dc9090a829fa37501cea3",
+      "hash8": "4a8d591b",
+      "vdtHash": "132dc71502050c1e2402348a977149541fecaa39",
       "timings": {
-        "importMs": 2325,
-        "fontsMs": 228,
-        "buildMs": 104,
-        "totalMs": 3943,
+        "importMs": 538,
+        "fontsMs": 66,
+        "buildMs": 86,
+        "totalMs": 1418,
         "builds": 1
       },
       "specimen": {
@@ -36,7 +36,9 @@
         "families": [
           "Fraunces",
           "Literata",
-          "Work Sans"
+          "Literata@tnum",
+          "Work Sans",
+          "Work Sans@tnum"
         ],
         "pages": 10,
         "ownLines": 179
@@ -61,7 +63,7 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 41910,
+          "bytes": 41400,
           "alt": "Opening page 2: List of figures."
         },
         {
@@ -83,7 +85,7 @@
           "h": 1419,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 122976,
+          "bytes": 123020,
           "alt": "Page 4: Creeks and pans. Table 1.1. How often the tide covers each zone."
         },
         {
@@ -105,8 +107,8 @@
           "h": 1419,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 92146,
-          "alt": "Opening page 6: 2 Plants that drink salt. Table 2.1. Six marsh plants: where they grow and when they flower."
+          "bytes": 91570,
+          "alt": "Opening page 6: 2 Plants that drink salt. Table 2.1. Six marsh plants: zones and flowering months."
         },
         {
           "n": 7,
@@ -116,7 +118,7 @@
           "h": 1419,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 106788,
+          "bytes": 110358,
           "alt": "Page 7: Cordgrass. Figure 2.1. Marsh samphire in July and in October. The jointed stems store water against the salt and turn red as the plant dies back in autumn."
         },
         {
@@ -127,7 +129,7 @@
           "h": 1419,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 54812,
+          "bytes": 87284,
           "alt": "Page 8: Sea lavender. Figure 2.2. Common sea lavender, with a spray of flowers enlarged. Glands on the leaves pass out the salt the roots take in."
         },
         {
@@ -149,7 +151,7 @@
           "h": 1419,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 113842,
+          "bytes": 113868,
           "alt": "Page 10: When to watch. Table 3.1. Bill length and main food of five waders."
         }
       ],
@@ -193,17 +195,18 @@
       },
       "pdf": {
         "file": "lists-of-figures-and-tables.pdf",
-        "bytes": 1177003,
+        "bytes": 1187889,
         "pages": 10
       },
       "sandbox": {
         "file": "lists-of-figures-and-tables.postext",
-        "bytes": 1096268,
+        "bytes": 1097403,
+        "folio": "580133da",
         "chapters": [
           {
             "pages": 10,
-            "hash": "95698b8cee2c0706",
-            "lines": "ca527c6bc6ea6c55"
+            "hash": "546433c9bd12c257",
+            "lines": "cf86a78ba893a6e7"
           }
         ]
       },
@@ -219,6 +222,9 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
+          "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -227,6 +233,7 @@
           "bodyText.indentAfterHeading",
           "bodyText.italicColor",
           "bodyText.lineHeight",
+          "bodyText.optimalLineBreaking",
           "bodyText.referenceColor",
           "captionStyle",
           "captionStyle.color",
@@ -307,6 +314,12 @@
           "headings.levels[].marginTop",
           "headings.levels[].numberingTemplate",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -349,6 +362,7 @@
           "tableStyle.borderColor",
           "tableStyle.borderWidth",
           "tableStyle.cellPadding",
+          "tableStyle.figureStyle",
           "tableStyle.headerBackground",
           "tableStyle.headerColor",
           "tableStyle.headerFontFamily",
@@ -390,6 +404,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -398,8 +413,8 @@
           "tableStyle",
           "toc"
         ],
-        "configLeaves": 401,
-        "designElements": 14,
+        "configLeaves": 582,
+        "designElements": 23,
         "directives": [
           ":::toc",
           ":::paragraphs"
@@ -425,6 +440,16 @@
             "style": "normal"
           },
           {
+            "family": "Literata@tnum",
+            "weight": 400,
+            "style": "italic"
+          },
+          {
+            "family": "Literata@tnum",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
             "family": "Literata",
             "weight": 400,
             "style": "italic"
@@ -441,6 +466,11 @@
           },
           {
             "family": "Literata",
+            "weight": 700,
+            "style": "normal"
+          },
+          {
+            "family": "Work Sans@tnum",
             "weight": 700,
             "style": "normal"
           },
@@ -462,6 +492,7 @@
         ],
         "features": [
           "figure-citations",
+          "figure-styles",
           "heading-attributes",
           "heading-numbering",
           "heading-styles",
@@ -476,6 +507,7 @@
           "resource-lists",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-running-heads",
           "table-model",
           "toc",
@@ -509,13 +541,13 @@
       }
     },
     "es": {
-      "hash8": "ecceedb0",
-      "vdtHash": "9d22d7d91cc62611224f0437f35d0782dab771f9",
+      "hash8": "673a1e60",
+      "vdtHash": "80d31e9af0f588b0c5cbd7fdf4328eeac792822e",
       "timings": {
-        "importMs": 2310,
-        "fontsMs": 229,
-        "buildMs": 106,
-        "totalMs": 3771,
+        "importMs": 547,
+        "fontsMs": 79,
+        "buildMs": 97,
+        "totalMs": 1435,
         "builds": 1
       },
       "specimen": {
@@ -534,7 +566,9 @@
         "families": [
           "Fraunces",
           "Literata",
-          "Work Sans"
+          "Literata@tnum",
+          "Work Sans",
+          "Work Sans@tnum"
         ],
         "pages": 10,
         "ownLines": 179
@@ -548,7 +582,7 @@
           "h": 1419,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 164130,
+          "bytes": 164452,
           "alt": "Página de apertura 1: Índice."
         },
         {
@@ -559,7 +593,7 @@
           "h": 1419,
           "file": "p02.webp",
           "strip": "p02.s.webp",
-          "bytes": 43846,
+          "bytes": 41320,
           "alt": "Página de apertura 2: Índice de figuras."
         },
         {
@@ -570,7 +604,7 @@
           "h": 1419,
           "file": "p03.webp",
           "strip": "p03.s.webp",
-          "bytes": 136060,
+          "bytes": 136142,
           "alt": "Página de apertura 3: 1 Hasta donde llega la marea. Figura 1.1. Una marisma en sección, desde la llanura de fango, a la izquierda, hasta la línea de pleamar, a la derecha. Cada banda de plantas empieza donde el suelo está lo bastante alto para que lo cubran menos mareas: salic…"
         },
         {
@@ -581,7 +615,7 @@
           "h": 1419,
           "file": "p04.webp",
           "strip": "p04.s.webp",
-          "bytes": 126754,
+          "bytes": 126786,
           "alt": "Página 4: Caños y lucios. Tabla 1.1. Cuántas veces cubre la marea cada zona."
         },
         {
@@ -603,8 +637,8 @@
           "h": 1419,
           "file": "p06.webp",
           "strip": "p06.s.webp",
-          "bytes": 85900,
-          "alt": "Página de apertura 6: 2 Plantas que beben sal. Tabla 2.1. Seis plantas de marisma: dónde crecen y cuándo florecen."
+          "bytes": 84960,
+          "alt": "Página de apertura 6: 2 Plantas que beben sal. Tabla 2.1. Seis plantas de marisma: zona y floración."
         },
         {
           "n": 7,
@@ -614,7 +648,7 @@
           "h": 1419,
           "file": "p07.webp",
           "strip": "p07.s.webp",
-          "bytes": 107598,
+          "bytes": 111228,
           "alt": "Página 7: La salicornia. Figura 2.1. Salicornia en julio y en octubre. Los tallos articulados guardan agua frente a la sal y se vuelven rojos cuando la planta se seca en otoño."
         },
         {
@@ -625,7 +659,7 @@
           "h": 1419,
           "file": "p08.webp",
           "strip": "p08.s.webp",
-          "bytes": 63520,
+          "bytes": 97246,
           "alt": "Página 8: El limonio. Figura 2.2. Limonio, con una inflorescencia ampliada. Las glándulas de las hojas expulsan la sal que absorben las raíces."
         },
         {
@@ -636,8 +670,8 @@
           "h": 1419,
           "file": "p09.webp",
           "strip": "p09.s.webp",
-          "bytes": 105150,
-          "alt": "Página de apertura 9: 3 Aves del fango. Figura 3.1. Zarapito real, avoceta y archibebe, dibujados a la misma escala. La longitud y la curva de cada pico deciden a qué profundidad del fango puede comer el ave."
+          "bytes": 111200,
+          "alt": "Página de apertura 9: 3 Aves del fango. Figura 3.1. Zarapito, avoceta y archibebe a la misma escala. La longitud y la curva de cada pico deciden a qué profundidad del fango puede comer el ave."
         },
         {
           "n": 10,
@@ -647,8 +681,8 @@
           "h": 1419,
           "file": "p10.webp",
           "strip": "p10.s.webp",
-          "bytes": 117224,
-          "alt": "Página 10: Cuándo mirar. Tabla 3.1. Longitud del pico y alimento principal de cinco limícolas."
+          "bytes": 111504,
+          "alt": "Página 10: Cuándo mirar. Tabla 3.1. Pico y alimento principal de cinco limícolas."
         }
       ],
       "spreads": [
@@ -691,17 +725,18 @@
       },
       "pdf": {
         "file": "lists-of-figures-and-tables.pdf",
-        "bytes": 1178279,
+        "bytes": 1188466,
         "pages": 10
       },
       "sandbox": {
         "file": "lists-of-figures-and-tables.postext",
-        "bytes": 1096802,
+        "bytes": 1097833,
+        "folio": "580133da",
         "chapters": [
           {
             "pages": 10,
-            "hash": "4eea9708dfceaff2",
-            "lines": "322a7131bcac3a87"
+            "hash": "e938398feef5cb51",
+            "lines": "b12c0d45743e7567"
           }
         ]
       },
@@ -717,6 +752,9 @@
         ],
         "configKeys": [
           "bodyText",
+          "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
+          "bodyText.avoidWidows",
           "bodyText.boldColor",
           "bodyText.color",
           "bodyText.firstLineIndent",
@@ -725,6 +763,7 @@
           "bodyText.indentAfterHeading",
           "bodyText.italicColor",
           "bodyText.lineHeight",
+          "bodyText.optimalLineBreaking",
           "bodyText.referenceColor",
           "captionStyle",
           "captionStyle.color",
@@ -805,6 +844,12 @@
           "headings.levels[].marginTop",
           "headings.levels[].numberingTemplate",
           "headings.levels[].span",
+          "htmlViewer",
+          "htmlViewer.overrides",
+          "htmlViewer.overrides.footer",
+          "htmlViewer.overrides.header",
+          "htmlViewer.overrides.headingStyles",
+          "htmlViewer.overrides.headings",
           "layout",
           "layout.layoutType",
           "locale",
@@ -847,6 +892,7 @@
           "tableStyle.borderColor",
           "tableStyle.borderWidth",
           "tableStyle.cellPadding",
+          "tableStyle.figureStyle",
           "tableStyle.headerBackground",
           "tableStyle.headerColor",
           "tableStyle.headerFontFamily",
@@ -888,6 +934,7 @@
           "header",
           "headingStyles",
           "headings",
+          "htmlViewer",
           "layout",
           "locale",
           "page",
@@ -896,8 +943,8 @@
           "tableStyle",
           "toc"
         ],
-        "configLeaves": 401,
-        "designElements": 14,
+        "configLeaves": 582,
+        "designElements": 23,
         "directives": [
           ":::toc",
           ":::paragraphs"
@@ -923,6 +970,16 @@
             "style": "normal"
           },
           {
+            "family": "Literata@tnum",
+            "weight": 400,
+            "style": "italic"
+          },
+          {
+            "family": "Literata@tnum",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
             "family": "Literata",
             "weight": 400,
             "style": "italic"
@@ -939,6 +996,11 @@
           },
           {
             "family": "Literata",
+            "weight": 700,
+            "style": "normal"
+          },
+          {
+            "family": "Work Sans@tnum",
             "weight": 700,
             "style": "normal"
           },
@@ -960,6 +1022,7 @@
         ],
         "features": [
           "figure-citations",
+          "figure-styles",
           "heading-attributes",
           "heading-numbering",
           "heading-styles",
@@ -974,6 +1037,7 @@
           "resource-lists",
           "resource-types",
           "resources",
+          "screen-overrides",
           "section-running-heads",
           "table-model",
           "toc",
