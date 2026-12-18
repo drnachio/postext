@@ -12,7 +12,7 @@
 // renders), so numbering, footnotes, citations, cross-references, the TOC and
 // the index arrive resolved.
 
-import type { EpubDeliveryConfig, EpubDeliveryEstimate, EpubImagesConfig, SvgFontProvider, VDTDocument } from 'postext';
+import type { EpubDeliveryConfig, EpubDeliveryEstimate, EpubImagesConfig, SvgFontProvider, TdmReservation, VDTDocument } from 'postext';
 
 /** The two values of the EPUB 3 `rendition:layout` property, as the
  *  industry names them: a fixed layout (`pre-paginated`, FXL) reproduces
@@ -41,6 +41,10 @@ export interface EpubMetadata {
   subjects?: string[];
   /** `dcterms:modified`; defaults to now (pass one for reproducible output). */
   modified?: Date;
+  /** W3C TDMRep (#2413): `tdm:reservation` and, with `reservation: 1`,
+   *  `tdm:policy`, under the `tdm` prefix the package declares. Read it
+   *  from the front matter with `readTdm` (postext). */
+  tdm?: TdmReservation;
 }
 
 /** One font face the book embeds: every family its pages or styles use. */

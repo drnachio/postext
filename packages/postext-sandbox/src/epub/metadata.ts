@@ -1,7 +1,7 @@
 // The package metadata of the Sandbox's EPUB: the book's front matter,
 // its configured language and a stable identifier per book.
 
-import { authorText, canonicalLocaleTag, metadataText, readArticle, type DocumentMetadata, type PostextConfig } from 'postext';
+import { authorText, canonicalLocaleTag, metadataText, readArticle, readTdm, type DocumentMetadata, type PostextConfig } from 'postext';
 import { listingKeywords } from 'postext/production';
 import { uuidV5, type EpubMetadata } from 'postext-epub';
 
@@ -52,7 +52,7 @@ export function sandboxBookIdentifier(identity: EpubBookIdentity): string {
 
 /** The package metadata from the book's front matter (`title`,
  *  `subtitle`, `author`, `publishDate` or `date`, `isbn` or `identifier`,
- *  `publisher`, `rights`, `description`, `keywords`), its configured language and the
+ *  `publisher`, `rights`, `description`, `keywords`, `tdm`), its configured language and the
  *  book it is. A journal article's `article` key (#1964) gives the
  *  authors, and what the plain keys leave out: the DOI as identifier, the
  *  publication date, the licence, the abstract, the keywords and the
@@ -77,6 +77,7 @@ export function epubMetadataOf(
   const creators = article?.authors.length ? article.authors.map(authorText) : creatorsOf(fm.author ?? fm.authors);
   const listed = listingKeywords(frontMatter);
   const subjects = listed.length > 0 ? listed : article?.keywords ?? [];
+  const tdm = readTdm(fm);
   return {
     title,
     language: bookLanguageOf(config, uiLocale),
@@ -88,6 +89,7 @@ export function epubMetadataOf(
     ...(rights ? { rights } : {}),
     ...(description ? { description } : {}),
     ...(subjects.length > 0 ? { subjects } : {}),
+    ...(tdm ? { tdm } : {}),
   };
 }
 

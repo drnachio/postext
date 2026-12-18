@@ -15,11 +15,12 @@
  */
 
 import { PDFArray, PDFDict, PDFHexString, PDFName, PDFNumber, PDFRef, PDFString, type PDFDocument } from 'pdf-lib';
-import { srgbProfileBytes, pdfAAllowsAttachments, type PdfConformanceTargets } from 'postext';
+import { srgbProfileBytes, pdfAAllowsAttachments, type PdfConformanceTargets, type TdmReservation } from 'postext';
 import type { PrintColorMode } from '../print/colorMode.js';
 import { listEmbeddedFiles } from '../pdf-backend/structure/pdf2.js';
 import { seededBytes } from '../print/pdfx.js';
 import { buildXmp, xmpDate, type XmpPrism } from './xmp.js';
+import { setXmpPacket } from './tdm.js';
 
 /** A file the PDF carries as an associated file. */
 export interface PdfAttachment {
@@ -49,6 +50,8 @@ export interface ArchiveMeta {
   prism?: XmpPrism;
   /** `xmpRights:WebStatement`: the licence's address. */
   webStatement?: string;
+  /** W3C TDMRep (#2413): the text-and-data-mining reservation. */
+  tdm?: TdmReservation;
 }
 
 /** What the writer changed to meet the targets, for the warnings. */
@@ -260,8 +263,7 @@ export function writeConformance(pdfDoc: PDFDocument, opts: ConformanceOptions):
     ...(opts.tagged && targets.pdfua2 ? { pdfua2: true } : {}),
     ...(opts.pdfx ? { pdfx: opts.pdfx, trapped: true } : {}),
   });
-  const metadata = context.stream(new TextEncoder().encode(xmp), { Type: 'Metadata', Subtype: 'XML' });
-  pdfDoc.catalog.set(PDFName.of('Metadata'), context.register(metadata));
+  setXmpPacket(pdfDoc, xmp);
   return fixes;
 }
 

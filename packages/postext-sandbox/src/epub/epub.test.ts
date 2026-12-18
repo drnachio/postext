@@ -62,6 +62,12 @@ describe('EPUB metadata', () => {
     expect(meta.identifier).toMatch(/^urn:uuid:[0-9a-f-]{36}$/);
   });
 
+  it('carries the TDMRep reservation of the front matter (#2413)', () => {
+    const meta = epubMetadataOf({ title: 'Libro', tdm: { reservation: 1, policy: 'https://example.com/tdm.json' } }, config, null, 'en');
+    expect(meta.tdm).toEqual({ reservation: 1, policy: 'https://example.com/tdm.json' });
+    expect(epubMetadataOf({ title: 'Libro' }, config, null, 'en').tdm).toBeUndefined();
+  });
+
   it('takes an ISBN over the book identity and the book name for a missing title', () => {
     const meta = epubMetadataOf({ isbn: '978-84-0000-000-0', date: 'March 2020' }, {} as PostextConfig, { kind: 'preset', id: 'guide', locale: 'zh', name: 'Guide' }, 'zh-Hans');
     expect(meta.title).toBe('Guide');

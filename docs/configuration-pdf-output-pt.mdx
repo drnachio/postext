@@ -590,6 +590,16 @@ const bytes = await renderToPdf(doc, {
 
 A chave `article` de um artigo de periódico acrescenta a esses campos (veja [Artigos de periódico e JATS](/pt/docs/journal-articles#pdf-epub-e-html)): os autores, o DOI como identificador, o resumo, as palavras-chave e a editora onde as chaves simples não dizem nada, a licença como direitos e seu endereço como `xmpRights:WebStatement`, e os campos PRISM que os indexadores leem: `prism:doi`, `prism:url`, `prism:publicationName`, `prism:issn`, `prism:eIssn`, `prism:volume`, `prism:number`, `prism:startingPage`, `prism:endingPage` ou `prism:pageRange`, e `prism:aggregationType`. Arquivos PDF/A-2 e 3 declaram o schema de extensão PRISM.
 
+**Reserva de mineração de textos e dados.** Uma chave `tdm` no front matter diz, no vocabulário W3C TDMRep, se o titular dos direitos reserva a mineração de textos e dados da obra (Diretiva DSM da UE, art. 4; Regulamento de IA da UE, art. 53):
+
+```yaml
+tdm:
+  reservation: 1   # 1: reservada, 0: não reservada
+  policy: https://publisher.example.com/tdm-policy.json
+```
+
+Todo PDF a leva no seu pacote XMP como `tdm:reservation` e `tdm:policy` (espaço de nomes `http://www.w3.org/ns/tdmrep/`). Um arquivo sem pacote recebe um, cujo `xmp:ModifyDate` coincide com o `ModDate` do dicionário Info. Os arquivos PDF/A-1, 2 e 3 declaram o esquema de extensão `tdm`, então o veraPDF os aprova; o PDF/A-4 não precisa dele. O EPUB escreve as mesmas duas propriedades no `package.opf` com o prefixo `tdm` (`http://www.w3.org/ns/tdmrep#`): o Sandbox e a CLI as leem do front matter, e quem chama `renderToEpub` passa `metadata.tdm` (que `readTdm(frontMatter)` lê). `tdm: 1` é a forma curta de `reservation: 1`. A política, um endereço http(s), só é escrita junto de `reservation: 1`, porque os agentes TDMRep a ignoram nos outros casos; uma reserva diferente de 0 ou 1 é omitida.
+
 O idioma vem de `locale`.
 
 **Validação.** O veraPDF é o validador de referência. `postext pdf --validate` roda um `verapdf` local para cada alvo e informa cada regra que falhou (veja [Linha de comando](/pt/docs/command-line#pdf)). Os testes do próprio Postext verificam cada alvo com ele, em todas as combinações listadas aqui. No Sandbox, o **Relatório de conformidade** da aba PDF mostra o que um arquivo exportado declara e contém, com este comando para o livro e um link para a [demo on-line do veraPDF](https://demo.verapdf.org/) (veja [Sandbox: as pré-visualizações](/pt/docs/sandbox-previews)). Desde o postext 1.132.

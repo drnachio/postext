@@ -8,12 +8,13 @@ import './text/verticalText.js';
 import { PDFDocument, ReadingDirection, PDFName } from 'pdf-lib';
 import { type ResourceBytesProvider, type SvgRasterizer, type ResourceImageMap, preloadResourceImages } from './blocks/renderResourceBlock.js';
 import fontkit from '@pdf-lib/fontkit';
-import { type PdfColorSpace, type PdfConformance, type PdfFormulaMathML, type PrintConfig, type VDTDocument, shapingLanguageOf, documentLanguageOf, formNumberStyle, formOptionsOf, type ResolvedPrintConfig, resolvePrintConfig, outputProfileInfo, parseIccProfile, loadOutputProfile, type IccProfile, type CmykPercent, authoredCmykColors, authoredSpotColors, overprintColors, type ResolvedSpotColor } from 'postext';
+import { type PdfColorSpace, type PdfConformance, type PdfFormulaMathML, type PrintConfig, type VDTDocument, shapingLanguageOf, readTdm, documentLanguageOf, formNumberStyle, formOptionsOf, type ResolvedPrintConfig, resolvePrintConfig, outputProfileInfo, parseIccProfile, loadOutputProfile, type IccProfile, type CmykPercent, authoredCmykColors, authoredSpotColors, overprintColors, type ResolvedSpotColor } from 'postext';
 import { type ColorMode, type PrintColorMode, createPrintColorMode } from '../print/colorMode.js';
 import { screenVarnishHexes, spotFinishNotes, withInkFinishes, withScreenVarnish, type SpotFinishNote } from '../print/finishes.js';
 import { DieLineWriter } from './page/dieLine.js';
 import { runPagePrintPass } from '../print/printPass.js';
 import { writePdfX } from '../print/pdfx.js';
+import { writeTdmXmp } from '../archive/tdm.js';
 import { type PdfFontProvider, type PdfFontAnswer, type PdfFontFile, type PdfFontFileDeclaration, type PdfFontRequest, withBareFiles, FontCache } from '../fontCache.js';
 import { codePointNeedsComplexShaping, loadComplexShaper } from '../complexShaping.js';
 import type { HarfBuzzWasmSource } from 'postext/shaping';
@@ -483,6 +484,9 @@ export async function renderToPdf(
   // PDF/A-1's last pass reads the pictures and fonts as written.
   if (part1) await pdfDoc.flush();
   const header = finishConformance(pdfDoc, conformance, { docs, tagged: !!tree, flattened: flattened.size, paper: paperOf(first.config.page.backgroundColor.hex), ...(date ? { date } : {}), pages: totalPages, ...(printMode ? { printMode } : {}), ...(pdfx ? { pdfx } : {}), ...(options.archiveSources ? { archiveSources: options.archiveSources } : {}), warn });
+  // W3C TDMRep (#2413): a PDF/A packet carries it already.
+  const tdm = conformance.targets.pdfa ? undefined : readTdm(first.metadata);
+  if (tdm) writeTdmXmp(pdfDoc, { tdm, title: documentTitle(docs), ...(languageTag(first.config) ? { lang: languageTag(first.config)! } : {}), ...(date ? { date } : {}) });
 
   options.onProgress?.({ phase: 'save', pages: rendered, totalPages });
   // PDF/X-1a and PDF/A-1 are PDF 1.4: no object or cross-reference

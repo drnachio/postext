@@ -596,6 +596,16 @@ const bytes = await renderToPdf(doc, {
 
 A journal article's `article` key adds to these (see [Journal articles and JATS](/en/docs/journal-articles#pdf-epub-and-html)): its authors, its DOI as identifier, the abstract, keywords and publisher where the plain keys say nothing, the licence as rights and its address as `xmpRights:WebStatement`, and the PRISM fields indexers read: `prism:doi`, `prism:url`, `prism:publicationName`, `prism:issn`, `prism:eIssn`, `prism:volume`, `prism:number`, `prism:startingPage`, `prism:endingPage` or `prism:pageRange`, and `prism:aggregationType`. PDF/A-2 and 3 files declare the PRISM extension schema.
 
+**Text and data mining reservation.** A `tdm` key in the front matter says, in the W3C TDMRep vocabulary, whether the rights holder reserves text and data mining of the work (EU DSM Directive Art. 4, EU AI Act Art. 53):
+
+```yaml
+tdm:
+  reservation: 1   # 1: reserved, 0: not reserved
+  policy: https://publisher.example.com/tdm-policy.json
+```
+
+Every PDF carries it in its XMP packet as `tdm:reservation` and `tdm:policy` (namespace `http://www.w3.org/ns/tdmrep/`). A file with no packet gets one, whose `xmp:ModifyDate` matches the Info `ModDate`. PDF/A-1, 2 and 3 files declare the `tdm` extension schema, so veraPDF passes them; PDF/A-4 needs none. The EPUB writes the same two properties in `package.opf` under the `tdm` prefix (`http://www.w3.org/ns/tdmrep#`): the Sandbox and the CLI read them from the front matter, and a `renderToEpub` caller passes `metadata.tdm` (`readTdm(frontMatter)` reads it). `tdm: 1` is short for `reservation: 1`. The policy, an http(s) address, is written only beside `reservation: 1`, since TDMRep agents ignore it otherwise; a reservation other than 0 or 1 is left out.
+
 The language comes from `locale`.
 
 **Validation.** veraPDF is the reference validator. `postext pdf --validate` runs a local `verapdf` against each target and reports every failed rule (see [Command line](/en/docs/command-line#pdf)). Postext's own tests check every target with it, in every combination listed here. In the Sandbox, the PDF tab's **Conformance report** shows what an exported file declares and holds, with this command for the book and a link to the [veraPDF online demo](https://demo.verapdf.org/) (see [Sandbox: the previews](/en/docs/sandbox-previews)). Since postext 1.132.

@@ -2,6 +2,7 @@
 // navigation document and the legacy NCX.
 
 import { zipSync, type Zippable } from 'fflate';
+import { TDMREP_EPUB_PREFIX } from 'postext';
 import type { EpubItem, EpubNavPoint, EpubPublication } from '../types.js';
 import { bookIdentifier } from '../shared/assets.js';
 import { escapeAttr, escapeXml, stripInvalidXmlChars, xhtmlDocument } from '../shared/xml.js';
@@ -95,6 +96,11 @@ export function buildOpf(pub: EpubPublication, identifier = bookIdentifier(pub.m
   if (md.description) add(`<dc:description>${escapeXml(md.description)}</dc:description>`);
   for (const subject of md.subjects ?? []) if (subject.trim()) add(`<dc:subject>${escapeXml(subject.trim())}</dc:subject>`);
   add(`<meta property="dcterms:modified">${modifiedStamp(md.modified ?? new Date())}</meta>`);
+  // W3C TDMRep (#2413), under the `tdm` prefix declared on <package>.
+  if (md.tdm) {
+    add(`<meta property="tdm:reservation">${md.tdm.reservation}</meta>`);
+    if (md.tdm.reservation === 1 && md.tdm.policy) add(`<meta property="tdm:policy">${escapeXml(md.tdm.policy)}</meta>`);
+  }
 
   const a11y = pub.accessibility;
   for (const v of a11y.accessModes) add(`<meta property="schema:accessMode">${escapeXml(v)}</meta>`);
@@ -139,9 +145,10 @@ export function buildOpf(pub: EpubPublication, identifier = bookIdentifier(pub.m
     (s.properties?.length ? ` properties="${escapeAttr(s.properties.join(' '))}"` : '') + `/>`,
   );
   const dir = isRtlLanguage(lang) ? ` dir="rtl"` : '';
+  const prefix = md.tdm ? ` prefix="tdm: ${TDMREP_EPUB_PREFIX}"` : '';
   return (
     `<?xml version="1.0" encoding="UTF-8"?>\n` +
-    `<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="book-id" xml:lang="${escapeAttr(lang)}"${dir}>\n` +
+    `<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="book-id" xml:lang="${escapeAttr(lang)}"${dir}${prefix}>\n` +
     `  <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">\n${meta.join('\n')}\n  </metadata>\n` +
     `  <manifest>\n${manifest.join('\n')}\n  </manifest>\n` +
     `  <spine toc="ncx" page-progression-direction="${pub.pageProgression}">\n${spine.join('\n')}\n  </spine>\n` +

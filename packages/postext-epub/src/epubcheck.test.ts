@@ -84,6 +84,9 @@ const samples: { name: string; options: RenderToEpubOptions; book?: () => Return
   { name: 'fixed', options: base('fixed') },
   { name: 'fixed-cover', options: { ...base('fixed'), cover: { bytes: PNG, mediaType: 'image/png', alt: 'A red square' } } },
   { name: 'reflowable', options: base('reflowable') },
+  // W3C TDMRep (#2413): the tdm prefix and its two properties.
+  { name: 'tdm-reflowable', options: { ...base('reflowable'), metadata: { ...base('reflowable').metadata, tdm: { reservation: 1, policy: 'https://example.com/tdm-policy.json' } } } },
+  { name: 'tdm-fixed', options: { ...base('fixed'), metadata: { ...base('fixed').metadata, tdm: { reservation: 0 } } } },
   { name: 'reflowable-cover', options: { ...base('reflowable'), cover: { bytes: PNG, mediaType: 'image/png', alt: 'A red square' } } },
   { name: 'arabic-fixed', options: arabic('fixed'), book: arabicSampleBook },
   { name: 'arabic-reflowable', options: arabic('reflowable'), book: arabicSampleBook },

@@ -600,6 +600,16 @@ const bytes = await renderToPdf(doc, {
 
 期刊论文的 `article` 键会在此基础上补充（见[期刊论文与JATS](/zh/docs/journal-articles#pdfepub与html)）：作者、作为标识符的 DOI；在普通键没有给出的地方补充摘要、关键词和出版者；许可写作版权信息，其网址写入 `xmpRights:WebStatement`；以及索引服务读取的 PRISM 字段：`prism:doi`、`prism:url`、`prism:publicationName`、`prism:issn`、`prism:eIssn`、`prism:volume`、`prism:number`、`prism:startingPage`、`prism:endingPage` 或 `prism:pageRange`，以及 `prism:aggregationType`。PDF/A-2 和 PDF/A-3 文件会声明 PRISM 扩展 schema。
 
+**文本与数据挖掘保留声明。** 前置元数据（front matter）中的 `tdm` 键以 W3C TDMRep 词汇说明权利人是否保留作品的文本与数据挖掘权利（欧盟 DSM 指令第 4 条、欧盟《人工智能法》第 53 条）：
+
+```yaml
+tdm:
+  reservation: 1   # 1：保留，0：不保留
+  policy: https://publisher.example.com/tdm-policy.json
+```
+
+每个 PDF 都在其 XMP 包中以 `tdm:reservation` 和 `tdm:policy`（命名空间 `http://www.w3.org/ns/tdmrep/`）写入该声明。没有 XMP 包的文件会得到一个，其 `xmp:ModifyDate` 与 Info 字典的 `ModDate` 一致。PDF/A-1、2、3 文件会声明 `tdm` 扩展模式，因此能通过 veraPDF 校验；PDF/A-4 无需声明。EPUB 以 `tdm` 前缀（`http://www.w3.org/ns/tdmrep#`）在 `package.opf` 中写入同样的两个属性：Sandbox 和 CLI 从前置元数据读取，调用 `renderToEpub` 时则传入 `metadata.tdm`（可用 `readTdm(frontMatter)` 读取）。`tdm: 1` 是 `reservation: 1` 的简写。策略地址（http(s) 地址）只在 `reservation: 1` 时写入，因为其他情况下 TDMRep 代理会忽略它；0 和 1 以外的保留值不会写入。
+
 语言取自 `locale`。
 
 **验证。** veraPDF 是参考验证器。`postext pdf --validate` 会针对每个目标运行本地的 `verapdf`，并报告每一条未通过的规则（见[命令行](/zh/docs/command-line#pdf)）。Postext 自身的测试用它检查每个目标，覆盖这里列出的所有组合。在 Sandbox 中，PDF 标签页的<strong>合规报告</strong>会显示导出文件声明了什么、包含什么，并给出这本书的上述命令和 [veraPDF 在线演示](https://demo.verapdf.org/)的链接（见 [Sandbox：预览](/zh/docs/sandbox-previews)）。自 postext 1.132 起。

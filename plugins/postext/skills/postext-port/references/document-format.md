@@ -21,6 +21,7 @@ YAML/JSON at start (BOM ok): `---`...`---`/`...`, `---json`...`---`/`...`; rejec
   - `authors[]:{name:"A B"|{given family suffix} orcid affiliations[] corresponding email roles[](14 CRediT — ASCII hyphen: "Writing - original draft", "Writing - review & editing", NOT en-dash) collab equalContrib}`, `affiliations[]:{id institution department city country ror text}`, `translations:{<lang>:{title abstract keywords[]}}`.
   - **Check digits:** `article.journal.issn.*` & `article.authors[].orcid` validate Mod-11 (`articleMetadata` warning).
 - **BITS/EPUB:** `editor/editors translator/translators illustrator/illustrators isbn eisbn doi publisher publisherLocation(place) date edition copyright(rights) license description(abstract) keywords`.
+- **`tdm:` (W3C TDMRep, 1.141+):** `{reservation: 1|0, policy: https-url}` or `tdm: 1` -> PDF XMP `tdm:reservation/policy` (any PDF; PDF/A-1/2/3 extension schema) + EPUB OPF `tdm:` metas; policy only with 1; other reservations dropped.
 
 ## 3. Headings
 

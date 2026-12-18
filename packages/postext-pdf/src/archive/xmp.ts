@@ -3,8 +3,11 @@
  * (`pdfaid`), PDF/UA-1 or 2 (`pdfuaid`, #1995) and PDF/X (`pdfxid`), with the Dublin
  * Core and `xmp:` fields the Info dictionary repeats. PDF/A-2 and 3 allow
  * only their predefined schemas unless a `pdfaExtension` describes the
- * others: the packet carries that description for `pdfuaid` and `pdfxid`.
+ * others: the packet carries that description for `pdfuaid` and `pdfxid`,
+ * PRISM (#1964) and W3C TDMRep (#2413).
  */
+
+import { TDMREP_XMP_NAMESPACE, type TdmReservation } from 'postext';
 
 /** What the packet says. Dates are one instant, written to the second. */
 export interface XmpMeta {
@@ -24,6 +27,8 @@ export interface XmpMeta {
   prism?: XmpPrism;
   /** `xmpRights:WebStatement`: the address of the licence. */
   webStatement?: string;
+  /** W3C TDMRep (#2413): `tdm:reservation` and `tdm:policy`. */
+  tdm?: TdmReservation;
   producer: string;
   creatorTool: string;
   date: Date;
@@ -73,6 +78,20 @@ const PRISM_PROPS: [keyof XmpPrism, string, string][] = [
   ['url', 'URL', 'Address of the article'],
 ];
 
+/** The TDMRep properties (#2413), for the PDF/A-1/2/3 extension schema:
+ *  set by the rights holder, so `external`. */
+const TDM_PROPS: [string, string, string][] = [
+  ['reservation', 'Integer', 'Whether text and data mining rights are reserved (1) or not (0)'],
+  ['policy', 'URL', 'Address of the text and data mining policy'],
+];
+
+/** The TDMRep properties of a packet (#2413). */
+export function tdmProperties(tdm: TdmReservation): string[] {
+  const out = [`<tdm:reservation>${tdm.reservation}</tdm:reservation>`];
+  if (tdm.policy) out.push(`<tdm:policy>${xmlEscape(tdm.policy)}</tdm:policy>`);
+  return out;
+}
+
 export function xmlEscape(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
@@ -87,14 +106,15 @@ const NS = {
   pdfxid: 'http://www.npes.org/pdfx/ns/id/',
   prism: 'http://prismstandard.org/namespaces/basic/2.0/',
   xmpRights: 'http://ns.adobe.com/xap/1.0/rights/',
+  tdm: TDMREP_XMP_NAMESPACE,
 };
 
 /** The `pdfaExtension` description of a schema PDF/A-2/3 does not define. */
-function extensionSchema(name: string, prefix: string, uri: string, props: [string, string, string][]): string {
+function extensionSchema(name: string, prefix: string, uri: string, props: [string, string, string][], category: 'internal' | 'external' = 'internal'): string {
   const rows = props.map(([prop, type, description]) =>
     '<rdf:li rdf:parseType="Resource">' +
     `<pdfaProperty:name>${prop}</pdfaProperty:name><pdfaProperty:valueType>${type}</pdfaProperty:valueType>` +
-    `<pdfaProperty:category>internal</pdfaProperty:category><pdfaProperty:description>${description}</pdfaProperty:description>` +
+    `<pdfaProperty:category>${category}</pdfaProperty:category><pdfaProperty:description>${description}</pdfaProperty:description>` +
     '</rdf:li>').join('');
   return '<rdf:li rdf:parseType="Resource">' +
     `<pdfaSchema:schema>${name}</pdfaSchema:schema><pdfaSchema:namespaceURI>${uri}</pdfaSchema:namespaceURI>` +
@@ -137,6 +157,7 @@ export function buildXmp(meta: XmpMeta): string {
   const prism = PRISM_PROPS.filter(([k]) => meta.prism?.[k]);
   for (const [k] of prism) lines.push(`<prism:${k}>${xmlEscape(meta.prism![k]!)}</prism:${k}>`);
   if (meta.webStatement) lines.push(`<xmpRights:WebStatement>${xmlEscape(meta.webStatement)}</xmpRights:WebStatement>`);
+  if (meta.tdm) lines.push(...tdmProperties(meta.tdm));
 
   // PDF/A-2 and 3 read only the schemas they define, unless described.
   const schemas: string[] = [];
@@ -144,6 +165,7 @@ export function buildXmp(meta: XmpMeta): string {
     if (meta.pdfua) schemas.push(extensionSchema('PDF/UA identification schema', 'pdfuaid', NS.pdfuaid, [['part', 'Integer', 'Indicates, which part of ISO 14289 standard is followed']]));
     if (meta.pdfx) schemas.push(extensionSchema('PDF/X ID Schema', 'pdfxid', NS.pdfxid, [['GTS_PDFXVersion', 'Text', 'ID of PDF/X standard']]));
     if (prism.length) schemas.push(extensionSchema('PRISM Basic Metadata', 'prism', NS.prism, prism));
+    if (meta.tdm) schemas.push(extensionSchema('W3C TDMRep', 'tdm', NS.tdm, TDM_PROPS, 'external'));
     if (meta.trapped) schemas.push(extensionSchema('Adobe PDF Schema', 'pdf', 'http://ns.adobe.com/pdf/1.3/', [['Trapped', 'Text', 'Whether the document has been trapped']]));
   }
   const extension = schemas.length
@@ -164,6 +186,7 @@ export function buildXmp(meta: XmpMeta): string {
     (meta.pdfx ? ` xmlns:pdfxid="${NS.pdfxid}"` : '') +
     (prism.length ? ` xmlns:prism="${NS.prism}"` : '') +
     (meta.webStatement ? ` xmlns:xmpRights="${NS.xmpRights}"` : '') +
+    (meta.tdm ? ` xmlns:tdm="${NS.tdm}"` : '') +
     '>\n' + lines.join('\n') + '\n</rdf:Description>\n' + extension +
     '</rdf:RDF>\n</x:xmpmeta>\n' +
     // Room to edit the packet in place, as XMP writers leave.
