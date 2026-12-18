@@ -63,6 +63,10 @@ export const FIXED = {
   'pass/setup/passFinish.ts:unplaced': 'made by the pass finish',
   'pass/setup/passFinish.ts:incorporated': 'made by the pass finish',
   'pass/setup/passFinish.ts:ruleNotes': 'made by the pass finish',
+  'pass/setup/passFinish.ts:preHiddenOpeners': 'tracks band-0 page openers hidden before deferred passFinish and restored on finalize',
+  'pass/setup/passFinish.ts:finalized': 'one-shot guard in pass finish after all blocks are placed',
+  // Scratch buffer local to a single tryPlaceFlowRun batch (disabled under resume/recording).
+  'pass/flowBatch.ts:staged': 'scratch array cleared at the top of every tryPlaceFlowRun call (inactive under resume/recording)',
 };
 
 const files = [];
