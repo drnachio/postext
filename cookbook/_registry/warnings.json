@@ -1860,6 +1860,68 @@
       }
     }
   },
+  "configTypeMismatch": {
+    "source": "engine",
+    "label": {
+      "en": "Setting that should be a list",
+      "es": "Ajuste que debería ser una lista",
+      "ca": "Paràmetre que hauria de ser una llista",
+      "zh": "应为列表的设置",
+      "ar": "إعداد ينبغي أن يكون قائمة",
+      "ja": "リストであるべき設定",
+      "pt": "Configuração que deveria ser uma lista",
+      "fr": "Réglage qui devrait être une liste",
+      "de": "Einstellung, die eine Liste sein sollte",
+      "it": "Impostazione che dovrebbe essere un elenco",
+      "el": "Ρύθμιση που θα έπρεπε να είναι λίστα",
+      "ru": "Настройка, которая должна быть списком"
+    },
+    "cause": {
+      "en": "A list setting (diagrams.classes, a style list, colorPalette, resourceTypes…) is written as something else, usually an object map of ids; the engine ignores it.",
+      "es": "Un ajuste de lista (diagrams.classes, una lista de estilos, colorPalette, resourceTypes…) está escrito como otra cosa, normalmente un mapa de objetos por id; el motor lo ignora.",
+      "ca": "Un paràmetre de llista (diagrams.classes, una llista d'estils, colorPalette, resourceTypes…) està escrit com una altra cosa, normalment un mapa d'objectes per id; el motor l'ignora.",
+      "zh": "列表类设置（diagrams.classes、样式列表、colorPalette、resourceTypes……）被写成了别的形式，通常是按 id 的对象映射；引擎会忽略它。",
+      "ar": "إعداد قائمة (diagrams.classes، قائمة أنماط، colorPalette، resourceTypes…) مكتوب بشكل آخر، غالبًا خريطة كائنات بحسب المعرّف؛ فيتجاهله المحرّك.",
+      "ja": "リストの設定（diagrams.classes、スタイル一覧、colorPalette、resourceTypes…）が別の形、たいていは id ごとのオブジェクトのマップで書かれています。エンジンはこれを無視します。",
+      "pt": "Uma configuração de lista (diagrams.classes, uma lista de estilos, colorPalette, resourceTypes…) está escrita como outra coisa, geralmente um mapa de objetos por id; o motor a ignora.",
+      "fr": "Un réglage de liste (diagrams.classes, une liste de styles, colorPalette, resourceTypes…) est écrit autrement, le plus souvent comme une table d’objets par id ; le moteur l’ignore.",
+      "de": "Eine Listeneinstellung (diagrams.classes, eine Stilliste, colorPalette, resourceTypes…) ist anders geschrieben, meist als Objekttabelle nach id; die Engine ignoriert sie.",
+      "it": "Un’impostazione di elenco (diagrams.classes, un elenco di stili, colorPalette, resourceTypes…) è scritta in altro modo, di solito come mappa di oggetti per id; il motore la ignora.",
+      "el": "Μια ρύθμιση λίστας (diagrams.classes, λίστα στυλ, colorPalette, resourceTypes…) είναι γραμμένη αλλιώς, συνήθως ως χάρτης αντικειμένων ανά id· η μηχανή την αγνοεί.",
+      "ru": "Списочная настройка (diagrams.classes, список стилей, colorPalette, resourceTypes…) записана иначе, обычно как словарь объектов по id; движок её пропускает."
+    },
+    "fix": {
+      "en": "Write it as an array of entries, each with its id: [ { \"id\": \"neutral\", … } ].",
+      "es": "Escríbelo como un array de entradas, cada una con su id: [ { \"id\": \"neutral\", … } ].",
+      "ca": "Escriu-lo com un array d'entrades, cadascuna amb el seu id: [ { \"id\": \"neutral\", … } ].",
+      "zh": "写成由各带 id 的条目组成的数组：[ { \"id\": \"neutral\", … } ]。",
+      "ar": "اكتبه مصفوفةً من المدخلات، لكل منها معرّفه: [ { \"id\": \"neutral\", … } ].",
+      "ja": "id を持つ項目の配列として書いてください：[ { \"id\": \"neutral\", … } ]。",
+      "pt": "Escreva-a como um array de entradas, cada uma com seu id: [ { \"id\": \"neutral\", … } ].",
+      "fr": "Écrivez-le comme un tableau d’entrées, chacune avec son id : [ { \"id\": \"neutral\", … } ].",
+      "de": "Schreiben Sie sie als Array von Einträgen, jeder mit seiner id: [ { \"id\": \"neutral\", … } ].",
+      "it": "Scrivila come array di voci, ciascuna con il suo id: [ { \"id\": \"neutral\", … } ].",
+      "el": "Γράψτε την ως πίνακα καταχωρίσεων, η καθεμία με το id της: [ { \"id\": \"neutral\", … } ].",
+      "ru": "Запишите её как массив записей, у каждой свой id: [ { \"id\": \"neutral\", … } ]."
+    },
+    "docs": {
+      "slug": "configuration-fonts-colors-viewers",
+      "heading": {
+        "en": "Configuration warnings",
+        "es": "Avisos de configuración",
+        "ca": "Avisos de configuració",
+        "zh": "配置警告",
+        "ar": "تحذيرات الإعدادات",
+        "ja": "設定の警告",
+        "pt": "Avisos de configuração",
+        "fr": "Avertissements de configuration",
+        "de": "Konfigurationswarnungen",
+        "it": "Avvisi di configurazione",
+        "el": "Προειδοποιήσεις ρύθμισης",
+        "ru": "Предупреждения конфигурации"
+      }
+    }
+  },
   "unknownCalloutType": {
     "source": "engine",
     "label": {
