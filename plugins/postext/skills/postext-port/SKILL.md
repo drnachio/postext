@@ -38,6 +38,7 @@ my-book/
 
 **Config:**
 - Always stamp `"version": 2, "configVersion": 27` (lower versions pin off GFM, diagrams, MathML, layered locales, etc.).
+- **Check shapes, never guess**: `postext config --json-schema [--section diagrams]` prints the canonical JSON Schema (also at `https://postext.dev/schemas/postext-config.schema.json`, versioned `…/postext-config.v27.schema.json`; put it in a config file's `"$schema"` for editor checks); `postext config --effective my-book --section <name>` prints the resolved settings (defaults + book) the engine uses, same shapes as Sandbox `sandbox_get_config effective:true`.
 - Adding `headings` removes H1 page break unless `levels[0].breakBefore` is set; bold/italic/accents default to `main-color` (blue); unset `header` prints a built-in blue Open Sans head; built-in `resourceTypes` labels are English.
 - Geometry, font sizes, and rule/box/image offsets reject `em` (use `mm`/`pt`). Never write `config.customFonts` in a bundle (use manifest `fonts[]` + `config.fontVariations`).
 - **Multilingual = ONE bundle**: `chapters.<lang>` + `localized.<lang>.config` (merged field-by-field) + `localized.<lang>.resources` + `localized.<lang>.coverMarkdown`.
@@ -75,7 +76,7 @@ python3 scripts/preset_kit.py pack my-book --manifest-only && postext check my-b
 | Print (`print`, ICC/spot/finishes/preflight), `dieCuts`, `production` & `cover` (`cover.md`, `::catalogue`), `folio`, `braille`, JATS/BITS | [references/config-print.md](references/config-print.md) |
 | Scripts & locales: Chinese/CJK, Japanese (JLReq/Aozora), Arabic/RTL, Cyrillic, Latin-script, Indic, Thai/Lao/Khmer/Myanmar, `numerals` | [references/config-scripts.md](references/config-scripts.md) |
 | Composed pages: `pageTemplates`, `frames`, `frameLooks`, `labelStyles`, grids, modules, connectors, `::::page{id label}`, `:::figure`+`::label`, `:::exercise{overlay}`, worked example, `pdf_regions.py`/`composed_check.py` | [references/composed-pages.md](references/composed-pages.md) |
-| `preset.json` manifest v2, `localized`, `resources[]` (6 kinds), `fonts[]`, `preset_kit.py` signatures, all 23 CLI commands & flags, programmatic `postext/*` & ecosystem packages | [references/project-format.md](references/project-format.md) |
+| `preset.json` manifest v2, `localized`, `resources[]` (6 kinds), `fonts[]`, `preset_kit.py` signatures, all 24 CLI commands & flags, programmatic `postext/*` & ecosystem packages | [references/project-format.md](references/project-format.md) |
 | Source extraction per format (PDF, DOCX, PPTX, EPUB, HTML, IDML, XML, LaTeX, MD, scans, CJK/Arabic, inks, covers) | [references/sources.md](references/sources.md) |
 | Design measurement (geometry, baseline/CJK/RTL grids, roles, palette, boxes) + canonical config example | [references/design-analysis.md](references/design-analysis.md) |
 | Layout pattern cookbook (parts, openers, verse, glosses, footnotes, index, tabs, boxes, exercises, print masters, rotated tables, Folio, multilingual, round-1 legacy) | [references/playbooks.md](references/playbooks.md) |

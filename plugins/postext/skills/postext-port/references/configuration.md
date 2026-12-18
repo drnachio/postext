@@ -1,5 +1,5 @@
 # Postext Config (`PostextConfig`, v1.139.10 / `configVersion: 27`)
-Schema, defaults, units & traps for `preset.json→config`. Unknown keys ignored (`scripts/lint_project.py`); write overrides only.
+Schema, defaults, units & traps for `preset.json→config`. Unknown keys ignored (`scripts/lint_project.py`); write overrides only. Canonical machine-readable schema: `postext config --json-schema [--section <key>]` (hosted `https://postext.dev/schemas/postext-config.schema.json`, Draft 2020-12, `x-postext-configVersion`); resolved values: `postext config --effective <book> [--section <key>]`.
 **Notation**: `D`=Dimension, `C`=ColorValue, `PF`=PaintFill, `b`=boolean, `n`=number, `s`=string; optional unless `!`; `=v` default (`T`/`F`=true/false; primitive type omitted when inferred from default); `a,b:T` shared type/default; `A<B` extends `B`; bare lowercase/kebab union tokens=string literals (quotes for empty/punct/caps).
 **Order**: palette→bodyText(locale)→headings→lists→page→layout→tables/captions/diagrams→paragraphStyles→calloutStyles→chips/marks/chars→math→header/footer→parts→headingStyles→toc. **Grid pitch**=bodyText.fontSize×lineHeight (em) or abs lineHeight.
 

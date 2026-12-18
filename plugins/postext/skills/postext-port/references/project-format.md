@@ -75,11 +75,11 @@ Design bundle (`postext design book/ -o house.postext`): `chapters:[]`, `design:
 - **Sandbox**: `preset_kit.py pack my-book --manifest-only` (<1 MB config); permalink `/<ui-locale>/sandbox#preset=<id>&lang=<locale>&view=canvas|pdf|folio|html|epub&chapter=<1-based>&page=<printed>`.
 - **Dev/Git**: `preset_kit.py index <root>` + `POSTEXT_PRIVATE_PRESETS_DIR=/abs/root` (`apps/web/.env.local`). Commit `preset.json,chapters/,resources/`, open `fonts/`, CI; ignore `source/,work/,out/`, caches (`postext unpack book.postext -o book/`).
 
-## 7. `postext` CLI Reference (23 Subcommands)
+## 7. `postext` CLI Reference (24 Subcommands)
 
 Inputs: `book.postext`, folder, `.md`. Exits: `0` ok, `1` err, `2` usage, `3` check/diff/Word-edit/diagram fail, or `pdf|html|epub|build` under `--strict`/`--fail-on` (outputs still written). Hash prefix `--page '#1'` / `--pages '#1'` is required for article-numbered or custom-labelled (`::::page{label=…}`) pages.
 - **Global**: `--json --report-format json|github|sarif|gitlab|junit --report-file --path-prefix -q/--quiet --verbose --[no-]color -h/--help -v/--version`
-- **Book opts** (all 19 except `import-docx,import-idml,join,unpack`): `-l/--locale -c/--chapters -s/--set PATH=VAL --design --design-parts --composition TAG|auto --config --markdown gfm|none --variant --when AXIS=VAL --var NAME=VAL --hyphenation-exceptions [LANG=]FILE --resources --fonts --name --font-dir --offline --cache-dir --threads N|auto`
+- **Book opts** (all 20 except `import-docx,import-idml,join,unpack`): `-l/--locale -c/--chapters -s/--set PATH=VAL --design --design-parts --composition TAG|auto --config --markdown gfm|none --variant --when AXIS=VAL --var NAME=VAL --hyphenation-exceptions [LANG=]FILE --resources --fonts --name --font-dir --offline --cache-dir --threads N|auto`
 - **Groups**: *F* (Fail, 1.146): `--strict` (exit 3 on any warning) `--fail-on LIST` (diagram problems `syntaxError,typeUnsupported,hairline…` or `diagram.syntaxError`, or any warning kind `unknownResourceId,missingFont,contrast.lowContrast…`); *V* (Variants): `--all-variants --variants --out-pattern -j/--jobs`; *P* (PDF): `--accessible --color-space rgb|cmyk|grayscale --pdfx none|x1a|x4 --pdfa none|1b|1a|2b|2u|2a|3b|3u|3a|4|4f --pdfua none|1|2 --formula-mathml auto|associated|structure|none --validate --profile --die-line page|none --[no-]outlines --page-negative`; *H* (HTML): `--mode single|multi --assets embed|folder`; *E* (EPUB): `--layout fixed|reflowable --cover --optimize-images --max-image-side --image-quality 1-100 --convert-webp --marketplace com|co.uk|de|…`; *K* (Keys): `--exercise-keys embed|omit --answer-key`; *I* (Img): `-f/--format png|jpeg|webp --dpi --quality 1-100 --print-preview`.
 
 |Cmd|Own Options|
@@ -102,6 +102,7 @@ Inputs: `book.postext`, folder, `.md`. Exits: `0` ok, `1` err, `2` usage, `3` ch
 |`pack`|`-o --id --description --thumbnail --[no-]auto-thumbnail` *(keeps all fonts; use `preset_kit.py pack` to omit non-redistributable)*|
 |`design`|`-o --parts --design-name --id --description`|
 |`unpack`|`-o --force`|
+|`config`|`--json-schema` (no input) or `--effective [book]` (book opts; none = defaults + `--config`/`--set`), `--section KEY[.path] -o` — schema/resolved settings as JSON|
 |`info`|`--pages`|
 |`check`|`--strict --fail-on --preflight --all-variants`|
 |`fonts`|`--weights --cache-dir`|
@@ -112,5 +113,5 @@ Inputs: `book.postext`, folder, `.md`. Exits: `0` ok, `1` err, `2` usage, `3` ch
 
 - **`postext/bundle`**: `openBundle,createBundle,buildBundle,buildBundleParallel,layOutChapter,createBundleLayoutCache,loadBundleFonts,registerBundleImages,bundleImageUrl,bundleVideoUrl,bundleResourceBytes,bundlePreviewBytes,bundleFontProvider,bundleSvgFontProvider,createDesignBundle,openDesignBundle,joinBundleFiles`. Flow: `b = await openBundle(bytes,{locale:'es'})` → `loadBundleFonts(b,{measure:'harfbuzz',harfbuzzWasm,fallback})` → `registerBundleImages(b)` → `renderToPdf(buildBundle(b,{layoutCache:createBundleLayoutCache()}), {fontProvider:bundleFontProvider(b,{decodeWoff2:decompressWoff2,fallback}), resourceBytes:bundleResourceBytes(b)})`.
 - **`createBundle`**: `name,locale,chapters,config,resources,files,localized?,sharedConfig?,coverMarkdown?,design?,start?,canvasScope?,thumbnail?,mtime:new Date(1980,0,1)`; strips `redistributable:false`.
-- **`postext` subpaths**: `postext` (`buildDocument,renderPage,renderPageToCanvas,renderToHtml,prepareFonts,extractDesign,applyDesign,mergeConfigLayers,diffConfigLayers,commonConfig,overridePaths,mathMLToTex,normalizeGfm,COMPOSITION_CONVENTIONS,crossrefDeposit`), `postext/{bundle,braille,jats,word,annotate,review,production,shaping,geometry,writer,react,worker}` (+`worker/entry`).
+- **`postext` subpaths**: `postext` (`buildDocument,renderPage,renderPageToCanvas,renderToHtml,prepareFonts,extractDesign,applyDesign,mergeConfigLayers,diffConfigLayers,commonConfig,overridePaths,mathMLToTex,normalizeGfm,COMPOSITION_CONVENTIONS,crossrefDeposit`), `postext/schema` (`CONFIG_SCHEMA,CONFIG_SCHEMA_VERSION,CONFIG_SECTIONS,effectiveConfig,configSchemaUrl`), `postext/{bundle,braille,jats,word,annotate,review,production,shaping,geometry,writer,react,worker}` (+`worker/entry`).
 - **Ecosystem**: `postext-pdf` (`renderToPdf,decompressWoff2,inspectPrintPdf`, PDF/X/A/UA, CMYK, spots, die-lines, colour/var fonts, `/worker`), `postext-epub` (EPUB 3 fixed/reflow, image opt, KDP, `/worker`), `postext-scorm` (1.2/2004 — `exercises.digital.keys:"omit"` warns `unsupported`, LMS needs keys), `postext-idml` (`./export,./import,./read`), `postext-folio` (3D), `postext-viewer` (`./react,./markdown,./editor,./editor/react,./styles.css`), `postext-citeproc/register` (CSL/BibTeX), `postext-python` (`pip install postext`), `postext-rust` (`cargo add postext`).

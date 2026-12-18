@@ -32,6 +32,17 @@ const document = buildDocument(content, {
 
 <Illustration name="OutputTargetsMatrix" data='{"title":"Одна конфигурация создаёт все пять форматов Postext","desc":"Единый объект PostextConfig рассчитывает геометрию документа (VDT) для Canvas, HTML, печатного PDF, EPUB 3 и 3D-просмотрщика Folio.","caption":"Настройте книгу один раз — Postext сверстает её одинаково для экрана и типографии.","vdtTitle":"Ваша книга (VDT)","vdtSub":"Единая геометрия","targets":[{"name":"Canvas","sub":"Точный до пикселя предпросмотр в браузере","tag":"Вживую"},{"name":"HTML","sub":"Выделяемый и доступный текст для веба","tag":"DOM"},{"name":"Печатный PDF","sub":"CMYK, вылеты, метки и размеченный PDF/UA","tag":"Печать"},{"name":"EPUB 3","sub":"Электронная книга: фиксированная или гибкая","tag":"eBook"},{"name":"Folio 3D","sub":"Интерактивное чтение с перелистыванием в 3D","tag":"WebGL"}]}' />
 
+Каждая настройка конфигурации описана в JSON Schema (draft 2020-12), созданной из типов движка. postext.dev раздаёт её по адресу [postext.dev/schemas/postext-config.schema.json](/schemas/postext-config.schema.json), а схему каждой `configVersion` — по адресу `postext-config.v<N>.schema.json`. Укажите её в файле конфигурации, и редакторы вроде VS Code или IDE JetBrains будут дополнять каждый ключ, показывать его документацию и отмечать ключ не на своём месте или с опечаткой, который движок пропустил бы:
+
+```json
+{
+  "$schema": "https://postext.dev/schemas/postext-config.schema.json",
+  "diagrams": { "theme": "ink", "font": { "family": "body" } }
+}
+```
+
+`postext config --json-schema` выводит ту же схему (один раздел — с `--section diagrams`), а `postext config --effective` — во что превращается конфигурация со всеми значениями по умолчанию; см. [Командную строку](/ru/docs/command-line#config). В коде `postext/schema` экспортирует схему как `CONFIG_SCHEMA`, а `effectiveConfig(config)` (из `postext`) возвращает действующую конфигурацию.
+
 ## Указатель
 
 Справочник охватывает двадцать тематических страниц. Каждый заголовок ниже ведёт на отдельную страницу справочника, а список под ним раскрывает описанные на ней настройки.

@@ -129,6 +129,10 @@
       "types": "./dist/review/index.d.ts",
       "default": "./dist/review/index.js"
     },
+    "./schema": {
+      "types": "./dist/schema/index.d.ts",
+      "default": "./dist/schema/index.js"
+    },
     "./shaping": {
       "types": "./dist/shaping/index.d.ts",
       "default": "./dist/shaping/index.js"
@@ -195,6 +199,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "@xmldom/xmldom": "^0.9.12",
+    "ajv": "^8.20.0",
     "eslint": "^10.17.0",
     "harfbuzzjs": "1.6.4",
     "mathjax-full": "^3.2.2",

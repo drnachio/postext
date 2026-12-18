@@ -147,6 +147,7 @@ postext image my-book.postext --page 1 -o cover.png
     <tr><td><code>import-docx</code></td><td><code>docx</code>で書き出したWordファイルへの校正結果を元の本へ戻します。それ以外のWord文書を渡した場合は、新しい本（フォルダーまたは<code>.postext</code>）へ変換します。</td></tr>
     <tr><td><code>import-idml</code></td><td>IDML形式のInDesign文書、またはzip圧縮されたInDesignパッケージから新しい本（フォルダーまたは<code>.postext</code>）を作成します。</td></tr>
     <tr><td><code>design</code></td><td>本のデザイン設定（全体または指定グループのみ）を抽出し、章を含まないデザイン用<code>.postext</code>ファイルとして保存します。</td></tr>
+    <tr><td><code>config</code></td><td>設定のJSON Schemaを出力します。または、本の設定をすべての既定値を埋めた形で、全体またはセクションごとに出力します。</td></tr>
     <tr><td><code>join</code></td><td>別の<code>.postext</code>ファイル（分担作成した本の一部）に含まれる章やMarkdownファイルを、それぞれ所定の位置で既存の本へ統合します。</td></tr>
     <tr><td><code>pack</code></td><td>本のフォルダーや独立したMarkdownファイル一式を、1つの<code>.postext</code>アーカイブにまとめます。</td></tr>
     <tr><td><code>unpack</code></td><td><code>.postext</code>ファイルを編集可能なフォルダー構造へ展開します。</td></tr>
@@ -394,6 +395,19 @@ postext pdf other/ --design novel.postext -o other.pdf
 postext pdf book/ --composition auto -o book.pdf
 postext design book/ --composition es --parts composition -o house-rules.postext
 ```
+
+### config
+
+```bash
+postext config --json-schema -o postext-config.schema.json
+postext config --json-schema --section diagrams
+postext config --effective book/ --section diagrams
+postext config --effective --config config.json --section codeStyle
+```
+
+`--json-schema`は設定のJSON Schema（draft 2020-12）を出力します。`preset.json`の`config`、`--config`ファイル、デザインに書けるすべての設定を、その型、取りうる値、説明とともに記述したものです。エンジンの型から生成されるため、実行中のバージョンと必ず一致し、パッケージ形式の`configVersion`（`x-postext-configVersion`）を持ちます。`--section diagrams`は一つのセクションを、それが使う定義だけを添えて出力します。同じスキーマはpostext.devの`https://postext.dev/schemas/postext-config.schema.json`で、`configVersion`ごとのものは`postext-config.v<N>.schema.json`で公開しています。設定ファイルの`"$schema"`に指定すると、VS Code、JetBrainsのIDE、エージェントがすべてのキーを補完・検査します。
+
+`--effective`は、すべての既定値を埋めたときに設定がどうなるかを出力します。本の設定（その言語の設定、`--design`、`--config`、`--set`を適用したもの）、本がなければ`--config`ファイルと`--set`を既定値に重ねたものです。`postext design`は本が変えた部分しか書きませんが、`--effective`は`diagrams.font`、`diagrams.node`、`codeStyle`など、存在するすべての設定を示します。`--section`で一つのセクション、またはその中の設定（`diagrams.font`）に絞れます。セクションとその形は、Sandboxの`sandbox_get_config`が`effective: true`で返すものと同じです。どちらのモードもJSONを標準出力か`-o`で指定したファイルに書き出し、`--json`ではレポートの`schema`または`effective`に入ります。
 
 ### packとunpack
 

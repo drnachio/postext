@@ -34,6 +34,17 @@ Si quieres ver una panorámica de cómo transforma el motor esta configuración 
 
 <Illustration name="OutputTargetsMatrix" data='{"title":"Una sola configuración genera las cinco salidas de Postext","desc":"Un único PostextConfig calcula la geometría del documento (VDT) y alimenta Canvas, HTML, PDF de imprenta, EPUB 3 y el visor 3D Folio.","caption":"Configuras el libro una sola vez y Postext lo renderiza con idéntico criterio en pantalla y en papel.","vdtTitle":"Tu libro (VDT)","vdtSub":"Una sola geometría","targets":[{"name":"Canvas","sub":"Vista previa exacta al píxel en el navegador","tag":"En vivo"},{"name":"HTML","sub":"Texto seleccionable y accesible para web","tag":"DOM"},{"name":"PDF de imprenta","sub":"CMYK, sangrados, marcas y PDF/UA etiquetado","tag":"Imprenta"},{"name":"EPUB 3","sub":"Libro electrónico fijo o adaptable","tag":"eBook"},{"name":"Folio 3D","sub":"Lectura interactiva pasando páginas en 3D","tag":"WebGL"}]}' />
 
+Cada ajuste de una configuración está descrito en un JSON Schema (draft 2020-12) generado a partir de los tipos del motor. postext.dev lo sirve en [postext.dev/schemas/postext-config.schema.json](/schemas/postext-config.schema.json), y el de cada `configVersion` en `postext-config.v<N>.schema.json`. Nómbralo en un archivo de configuración y editores como VS Code o los IDE de JetBrains completan cada clave, muestran su documentación y marcan la que está mal colocada o mal escrita, que el motor pasaría por alto:
+
+```json
+{
+  "$schema": "https://postext.dev/schemas/postext-config.schema.json",
+  "diagrams": { "theme": "ink", "font": { "family": "body" } }
+}
+```
+
+`postext config --json-schema` imprime el mismo esquema (una sección con `--section diagrams`), y `postext config --effective`, en qué queda una configuración con todos los valores por defecto rellenos; consulta [Línea de órdenes](/es/docs/command-line#config). En código, `postext/schema` exporta el esquema como `CONFIG_SCHEMA`, y `effectiveConfig(config)` (de `postext`) devuelve la configuración efectiva.
+
 ## Índice
 
 La referencia completa está organizada en veinte páginas. Cada bloque de esta lista corresponde a una página y resume las secciones que abarca.

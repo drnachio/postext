@@ -32,6 +32,17 @@ const document = buildDocument(content, {
 
 <Illustration name="OutputTargetsMatrix" data='{"title":"Μία μόνο διαμόρφωση παράγει και τις πέντε εξόδους του Postext","desc":"Ένα ενιαίο PostextConfig υπολογίζει τη γεωμετρία του εγγράφου (VDT) και τροφοδοτεί Canvas, HTML, PDF εκτύπωσης, EPUB 3 και τον προβολέα Folio 3D.","caption":"Ρυθμίζετε το βιβλίο μία φορά και το Postext το αποδίδει με το ίδιο κριτήριο στην οθόνη και στο χαρτί.","vdtTitle":"Το βιβλίο σας (VDT)","vdtSub":"Μία ενιαία γεωμετρία","targets":[{"name":"Canvas","sub":"Προεπισκόπηση με ακρίβεια pixel στον browser","tag":"Ζωντανά"},{"name":"HTML","sub":"Επιλέξιμο και προσβάσιμο κείμενο για τον ιστό","tag":"DOM"},{"name":"PDF εκτύπωσης","sub":"CMYK, ξάκρισμα, σημάδια και προσβάσιμο PDF/UA","tag":"Τυπογραφείο"},{"name":"EPUB 3","sub":"Ηλεκτρονικό βιβλίο σταθερό ή ρευστό","tag":"eBook"},{"name":"Folio 3D","sub":"Διαδραστική ανάγνωση με γύρισμα σελίδων 3D","tag":"WebGL"}]}' />
 
+Κάθε ρύθμιση περιγράφεται σε ένα JSON Schema (draft 2020-12) που παράγεται από τους τύπους της μηχανής. Το postext.dev το σερβίρει στο [postext.dev/schemas/postext-config.schema.json](/schemas/postext-config.schema.json), και το σχήμα κάθε `configVersion` στο `postext-config.v<N>.schema.json`. Δηλώστε το σε ένα αρχείο ρυθμίσεων και επεξεργαστές όπως το VS Code ή τα IDE της JetBrains συμπληρώνουν κάθε κλειδί, δείχνουν την τεκμηρίωσή του και σημειώνουν όποιο είναι σε λάθος θέση ή γραμμένο λάθος, που η μηχανή θα αγνοούσε:
+
+```json
+{
+  "$schema": "https://postext.dev/schemas/postext-config.schema.json",
+  "diagrams": { "theme": "ink", "font": { "family": "body" } }
+}
+```
+
+Το `postext config --json-schema` τυπώνει το ίδιο σχήμα (μία ενότητα με `--section diagrams`), και το `postext config --effective` τι γίνεται μια ρύθμιση με όλες τις προεπιλογές συμπληρωμένες· δείτε τη [Γραμμή εντολών](/el/docs/command-line#config). Σε κώδικα, το `postext/schema` εξάγει το σχήμα ως `CONFIG_SCHEMA`, και η `effectiveConfig(config)` (από το `postext`) επιστρέφει την ενεργή ρύθμιση.
+
 ## Ευρετήριο ενοτήτων
 
 Η αναφορά ρυθμίσεων απλώνεται σε είκοσι θεματικές σελίδες. Κάθε τίτλος παρακάτω ανοίγει τη σελίδα της ενότητας, με τις επιμέρους ρυθμίσεις που καλύπτει ακριβώς από κάτω.

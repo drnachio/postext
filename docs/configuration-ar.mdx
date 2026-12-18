@@ -32,6 +32,17 @@ const document = buildDocument(content, {
 
 <Illustration name="OutputTargetsMatrix" data='{"title":"إعداد واحد يولّد مخرجات Postext الخمسة","desc":"يحسب كائن PostextConfig واحد هندسة المستند (VDT) ويغذّي Canvas وHTML وPDF للطباعة وEPUB 3 وعارض Folio ثلاثي الأبعاد.","caption":"اضبط إعدادات كتابك مرة واحدة، ويُخرجه Postext بالاتساق نفسه على الشاشة وعلى الورق.","vdtTitle":"كتابك (VDT)","vdtSub":"هندسة واحدة","targets":[{"name":"Canvas","sub":"معاينة دقيقة بالبكسل داخل المتصفح","tag":"مباشر"},{"name":"HTML","sub":"نص قابل للتحديد وميسّر للويب","tag":"DOM"},{"name":"PDF للطباعة","sub":"CMYK والنزف وعلامات القص وPDF/UA","tag":"طباعة"},{"name":"EPUB 3","sub":"كتاب إلكتروني ثابت أو متجاوب","tag":"eBook"},{"name":"Folio 3D","sub":"قراءة تفاعلية بتقليب صفحات ثلاثي الأبعاد","tag":"WebGL"}]}' />
 
+كل إعداد موصوف في مخطط JSON Schema (draft 2020-12) مولَّد من أنواع المحرك. يقدّمه postext.dev على [postext.dev/schemas/postext-config.schema.json](/schemas/postext-config.schema.json)، ومخطط كل `configVersion` على `postext-config.v<N>.schema.json`. اذكره في ملف الإعدادات، فتكمل محررات مثل VS Code وبيئات JetBrains كل مفتاح وتعرض توثيقه وتعلّم المفتاح الموضوع في غير مكانه أو المكتوب خطأً، وهو مفتاح كان المحرك سيتجاهله:
+
+```json
+{
+  "$schema": "https://postext.dev/schemas/postext-config.schema.json",
+  "diagrams": { "theme": "ink", "font": { "family": "body" } }
+}
+```
+
+يطبع `postext config --json-schema` المخطط نفسه (قسمًا واحدًا مع `--section diagrams`)، ويطبع `postext config --effective` ما تؤول إليه الإعدادات بعد ملء كل القيم الافتراضية؛ انظر [سطر الأوامر](/ar/docs/command-line#config). وفي الشيفرة، يصدّر `postext/schema` المخطط باسم `CONFIG_SCHEMA`، وتعيد `effectiveConfig(config)` (من `postext`) الإعدادات الفعلية.
+
 ## فهرس المرجع
 
 يتوزّع هذا المرجع على عشرين صفحة متخصّصة؛ يعرض كل بند أدناه صفحة مستقلة، متبوعةً بأهم الأقسام التي تغطيها:

@@ -1,6 +1,6 @@
 // The book's design: reading and writing its configuration.
 
-import { collectConfigWarnings, isBookPageKey, isBookWideKey, overridePaths, stripConfigDefaults } from 'postext';
+import { collectConfigWarnings, CONFIG_SECTIONS, isBookPageKey, isBookWideKey, overridePaths, stripConfigDefaults } from 'postext';
 import type { PostextConfig } from 'postext';
 import { SETTINGS_GROUPS, SETTINGS_SECTIONS } from '../../sidebar/sections/registry.js';
 import { tokenize } from '../../sidebar/search/normalize.js';
@@ -40,23 +40,9 @@ async function editionsKeeping(state: SandboxState, paths: readonly string[]): P
 }
 
 /** Every top-level key a configuration has: a path outside them is
- *  refused. */
-const CONFIG_KEYS = [
-  'page', 'layout', 'bodyText', 'headings', 'tableStyle', 'tableStyles', 'captionStyle', 'diagramStyle', 'diagrams', 'diagramThemes', 'scoreStyle', 'scoreStyles', 'videoStyle',
-  'paragraphStyles', 'calloutStyles', 'chipStyles', 'characterStyles', 'markStyles', 'parts', 'headingStyles', 'toc', 'index', 'unorderedLists',
-  'orderedLists', 'math', 'footnotes', 'links', 'markdown', 'typography', 'conditions', 'variables', 'glossary', 'crossRefs', 'citations', 'cjk', 'lineNumbers', 'codeStyle', 'header', 'footer',
-  'locale', 'direction', 'numerals', 'debug', 'htmlViewer', 'canvasViewer', 'folio', 'production', 'cover', 'dieCuts', 'comics', 'pdfGeneration', 'epubGeneration', 'braille', 'print', 'contrast', 'checks',
-  'colorPalette', 'customFonts', 'fontVariations', 'symbolFont', 'resourceTypes', 'numbering', 'pageTemplates', 'chapterStyles', 'labelStyles', 'frameLooks', 'exerciseStyles', 'exercises',
-] as const satisfies readonly (keyof PostextConfig)[];
-
-/** Keys a host sets for one layout and a book never stores: the leaf the
- *  HTML viewer lays composed pages out on (#1045). */
-type HostOnlyKey = 'composedViewerLeaf';
-
-// A section the engine gains must be added above (or, set by hosts only,
-// to HostOnlyKey): this line stops compiling until it is.
-const everySection: Exclude<keyof PostextConfig, (typeof CONFIG_KEYS)[number] | HostOnlyKey> extends never ? true : never = true;
-void everySection;
+ *  refused. The engine's list, which `postext config --section` reads
+ *  too (#2428). */
+const CONFIG_KEYS = CONFIG_SECTIONS;
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 

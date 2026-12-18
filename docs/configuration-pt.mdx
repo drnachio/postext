@@ -33,6 +33,17 @@ Se quiser entender como o motor transforma essas regras em páginas prontas, dê
 <Illustration name="OutputTargetsMatrix" data='{"title":"Uma única configuração gera as cinco saídas do Postext","desc":"Um único PostextConfig calcula a geometria do documento (VDT) e alimenta Canvas, HTML, PDF gráfico, EPUB 3 e o visualizador 3D Folio.","caption":"Configure o livro uma só vez e o Postext o renderiza com o mesmo critério na tela e no papel.","vdtTitle":"Seu livro (VDT)","vdtSub":"Uma única geometria","targets":[{"name":"Canvas","sub":"Visualização exata ao pixel no navegador","tag":"Ao vivo"},{"name":"HTML","sub":"Texto selecionável e acessível para a web","tag":"DOM"},{"name":"PDF gráfico","sub":"CMYK, sangria, marcas e PDF/UA marcado","tag":"Gráfica"},{"name":"EPUB 3","sub":"Livro digital fixo ou refluível","tag":"eBook"},{"name":"Folio 3D","sub":"Leitura interativa virando páginas em 3D","tag":"WebGL"}]}' />
 
 
+Cada ajuste de uma configuração é descrito por um JSON Schema (draft 2020-12) gerado a partir dos tipos do motor. O postext.dev o serve em [postext.dev/schemas/postext-config.schema.json](/schemas/postext-config.schema.json), e o de cada `configVersion` em `postext-config.v<N>.schema.json`. Indique-o em um arquivo de configuração e editores como o VS Code ou os IDEs da JetBrains completam cada chave, mostram sua documentação e marcam a que está fora do lugar ou escrita errada, que o motor ignoraria:
+
+```json
+{
+  "$schema": "https://postext.dev/schemas/postext-config.schema.json",
+  "diagrams": { "theme": "ink", "font": { "family": "body" } }
+}
+```
+
+`postext config --json-schema` imprime o mesmo esquema (uma seção com `--section diagrams`), e `postext config --effective`, em que se torna uma configuração com todos os valores padrão preenchidos; veja [Linha de comando](/pt/docs/command-line#config). No código, `postext/schema` exporta o esquema como `CONFIG_SCHEMA`, e `effectiveConfig(config)` (de `postext`) devolve a configuração efetiva.
+
 ## Índice
 
 Esta referência se divide em vinte páginas temáticas. Cada item abaixo leva a uma página inteira e aponta direto para as suas seções.

@@ -32,6 +32,17 @@ Si vols entendre com interpreta el motor aquesta configuració de principi a fi,
 
 <Illustration name="OutputTargetsMatrix" data='{"title":"Una sola configuració genera les cinc sortides de Postext","desc":"Un únic PostextConfig calcula la geometria del document (VDT) i alimenta Canvas, HTML, PDF d’impremta, EPUB 3 i el visor 3D Folio.","caption":"Configura el llibre un sol cop i Postext el renderitza amb idèntic criteri en pantalla i en paper.","vdtTitle":"El teu llibre (VDT)","vdtSub":"Una sola geometria","targets":[{"name":"Canvas","sub":"Vista prèvia exacta al píxel al navegador","tag":"En viu"},{"name":"HTML","sub":"Text seleccionable i accessible per al web","tag":"DOM"},{"name":"PDF d’impremta","sub":"CMYK, sang, marques i PDF/UA etiquetat","tag":"Impremta"},{"name":"EPUB 3","sub":"Llibre electrònic fix o adaptable","tag":"eBook"},{"name":"Folio 3D","sub":"Lectura interactiva passant pàgines en 3D","tag":"WebGL"}]}' />
 
+Cada paràmetre d'una configuració està descrit en un JSON Schema (draft 2020-12) generat a partir dels tipus del motor. postext.dev el serveix a [postext.dev/schemas/postext-config.schema.json](/schemas/postext-config.schema.json), i el de cada `configVersion` a `postext-config.v<N>.schema.json`. Anomena'l en un fitxer de configuració i editors com VS Code o els IDE de JetBrains completen cada clau, en mostren la documentació i marquen la que és mal col·locada o mal escrita, que el motor passaria per alt:
+
+```json
+{
+  "$schema": "https://postext.dev/schemas/postext-config.schema.json",
+  "diagrams": { "theme": "ink", "font": { "family": "body" } }
+}
+```
+
+`postext config --json-schema` imprimeix el mateix esquema (una secció amb `--section diagrams`), i `postext config --effective`, en què queda una configuració amb tots els valors per defecte omplerts; vegeu [Línia d'ordres](/ca/docs/command-line#config). En codi, `postext/schema` exporta l'esquema com a `CONFIG_SCHEMA`, i `effectiveConfig(config)` (de `postext`) retorna la configuració efectiva.
+
 ## Índex
 
 La referència s'organitza en vint pàgines temàtiques. Cada bloc d'aquesta llista enllaça amb la pàgina principal i detalla les seccions que hi trobaràs.

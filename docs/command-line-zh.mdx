@@ -147,6 +147,7 @@ postext image my-book.postext --page 1 -o cover.png
     <tr><td><code>import-docx</code></td><td>将导出的 Word 文档中的编辑校改合并回原书；若未指定原书，则将任意 Word 文稿转换为一本新书（文件夹或 <code>.postext</code> 文件）。</td></tr>
     <tr><td><code>import-idml</code></td><td>将 InDesign IDML 文档或压缩为 zip 的 InDesign 打包文件转换为一本新书（文件夹或 <code>.postext</code> 文件）。</td></tr>
     <tr><td><code>design</code></td><td>提取一本书的完整或部分版面设计，保存为不含正文内容的独立设计 <code>.postext</code> 文件。</td></tr>
+    <tr><td><code>config</code></td><td>输出配置的 JSON Schema，或输出一本书填入全部默认值后的配置，可整体输出，也可逐节输出。</td></tr>
     <tr><td><code>join</code></td><td>将其他 <code>.postext</code> 文件中的章节以及 Markdown 文件合并到当前图书中，并放置到各自对应的位置。</td></tr>
     <tr><td><code>pack</code></td><td>将图书文件夹或零散 Markdown 打包为单个 <code>.postext</code> 文件。</td></tr>
     <tr><td><code>unpack</code></td><td>将 <code>.postext</code> 文件包解包为可编辑的项目文件夹。</td></tr>
@@ -395,6 +396,19 @@ postext pdf other/ --design novel.postext -o other.pdf
 postext pdf book/ --composition auto -o book.pdf
 postext design book/ --composition es --parts composition -o house-rules.postext
 ```
+
+### config
+
+```bash
+postext config --json-schema -o postext-config.schema.json
+postext config --json-schema --section diagrams
+postext config --effective book/ --section diagrams
+postext config --effective --config config.json --section codeStyle
+```
+
+`--json-schema` 输出配置的 JSON Schema（draft 2020-12）：`preset.json` 的 `config`、`--config` 文件或版式设计中可写的每一项设置，连同其类型、可取的值和说明。它由引擎的类型生成，因此与正在运行的版本一致，并带有包格式的 `configVersion`（`x-postext-configVersion`）。`--section diagrams` 只输出一节，并只附上该节用到的定义。postext.dev 在 `https://postext.dev/schemas/postext-config.schema.json` 提供同一份模式，各 `configVersion` 的版本位于 `postext-config.v<N>.schema.json`：在配置的 `"$schema"` 中写明它，VS Code、JetBrains 的 IDE 和智能体就会补全并检查每个键。
+
+`--effective` 输出填入全部默认值后配置的实际样子：书的配置（应用其语言的设置以及 `--design`、`--config` 和 `--set`），没有书时则是 `--config` 文件和 `--set` 叠加在默认值之上的结果。`postext design` 只写出书所改动的部分；`--effective` 则列出所有存在的设置，例如 `diagrams.font`、`diagrams.node` 或 `codeStyle`。`--section` 可把输出限定为一节，或其中的一项设置（`diagrams.font`）。各节及其结构与 Sandbox 的 `sandbox_get_config` 在 `effective: true` 时给出的相同。两种模式都把 JSON 写到标准输出，或写到 `-o` 指定的文件；加上 `--json` 时，报告把它放在 `schema` 或 `effective` 中。
 
 ### pack和unpack
 

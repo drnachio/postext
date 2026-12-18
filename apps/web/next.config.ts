@@ -70,9 +70,10 @@ const nextConfig: NextConfig = {
       // Public books, designs and print profiles an app that installs the
       // Sandbox from npm may load from here (#1938): the guide bundle
       // (`guideBundleUrl`), the showcase presets (`presetSources`), the
-      // designs (`designUrls`) and ICC profiles (`outputProfileBaseUrl`).
+      // designs (`designUrls`) and ICC profiles (`outputProfileBaseUrl`),
+      // and the configuration's JSON Schema web editors load (#2428).
       {
-        source: "/:dir(bundles|presets|designs|icc)/:path*",
+        source: "/:dir(bundles|presets|designs|icc|schemas)/:path*",
         headers: [{ key: "Access-Control-Allow-Origin", value: "*" }],
       },
       {
