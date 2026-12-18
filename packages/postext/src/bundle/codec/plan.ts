@@ -17,6 +17,9 @@ export interface BundleMeta {
   id: string;
   name: string;
   description?: string;
+  /** The book's stable identifier (#2414), written as `preset.json`'s
+   *  `identifier`. */
+  identifier?: string;
   locale?: string;
 }
 
@@ -28,6 +31,9 @@ export interface BundleLocaleContent {
   name?: string;
   /** The description in this language, likewise. */
   description?: string;
+  /** This edition's own identifier (its ISBN), written as
+   *  `localized[…].identifier` when it is not the shared one (#2414). */
+  identifier?: string;
   /** The locale's own chapters, in book order. Absent: it reads the
    *  shared (primary) chapters. */
   chapters?: readonly { title: string; markdown: string }[];
@@ -378,6 +384,7 @@ export function planBundle(meta: BundleMeta, content: BundleContent): BundlePlan
     const overrides: BundleLocaleOverrides = {};
     if (entry.name && entry.name !== meta.name) overrides.name = entry.name;
     if (entry.description && entry.description !== meta.description) overrides.description = entry.description;
+    if (entry.identifier && entry.identifier !== meta.identifier) overrides.identifier = entry.identifier;
     if (entry.config) {
       const config = localizedConfig(entry.config, configWithoutFonts, sharedSource, !!content.sharedConfig);
       if (Object.keys(config).length > 0) overrides.config = config;
@@ -459,6 +466,7 @@ export function planBundle(meta: BundleMeta, content: BundleContent): BundlePlan
     id: meta.id,
     name: meta.name,
     ...(meta.description ? { description: meta.description } : {}),
+    ...(meta.identifier?.trim() ? { identifier: meta.identifier.trim() } : {}),
     ...(meta.locale ? { locale: meta.locale } : {}),
     ...(localized && meta.locale ? { locales: [meta.locale, ...Object.keys(localized)] } : {}),
     ...(thumbnailPath ? { thumbnail: thumbnailPath } : {}),

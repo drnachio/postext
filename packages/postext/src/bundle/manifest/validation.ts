@@ -61,7 +61,7 @@ function isDesignField(v: unknown): boolean {
 
 function isLocaleOverrides(v: unknown): v is BundleLocaleOverrides {
   if (!isRecord(v)) return false;
-  if (!isOptionalString(v.name) || !isOptionalString(v.description)) return false;
+  if (!isOptionalString(v.name) || !isOptionalString(v.description) || !isOptionalString(v.identifier)) return false;
   if (v.config !== undefined && !isRecord(v.config)) return false;
   if (v.view !== undefined && !isViewField(v.view)) return false;
   if (v.start !== undefined && !isRecord(v.start)) return false;
@@ -88,6 +88,7 @@ export function isBundleManifest(data: unknown): data is BundleManifest {
   if (!isRecord(data)) return false;
   if (data.version !== 1 && data.version !== 2) return false;
   if (!isNonEmptyString(data.id) || !isNonEmptyString(data.name)) return false;
+  if (!isOptionalString(data.identifier)) return false;
   if (data.version === 1 && !isMarkdownField(data.markdown)) return false;
   if (data.design !== undefined && !isDesignField(data.design)) return false;
   if (data.version === 2 && !isChaptersField(data.chapters, data.design !== undefined)) return false;

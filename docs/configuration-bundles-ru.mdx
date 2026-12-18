@@ -67,6 +67,7 @@ bundle.files;      // Map<path, Uint8Array>: every file of the bundle
       <td><code>id</code>, <code>name</code>, <code>description</code></td>
       <td>Метаданные из манифеста. В многоязычных пакетах <code>name</code> и <code>description</code> берутся из открытой языковой версии (<code>localized[…].name</code> и <code>description</code>, если они заданы; иначе используются значения из корня манифеста).</td>
     </tr>
+    <tr><td><code>identifier</code></td><td>Постоянный идентификатор книги: <code>identifier</code> из <code>preset.json</code> или <code>localized[…].identifier</code> открытого издания. Передайте его как <code>metadata.identifier</code> в <code>renderToEpub</code> из postext-epub, и EPUB сохранит свой <code>dc:identifier</code> при любом названии.</td></tr>
     <tr>
       <td><code>locale</code>, <code>locales</code></td>
       <td>Итоговая локаль открытого издания и список всех локалей многоязычного пакета. Параметр <code>options.locale</code> выбирает версию по приоритету: сначала точное совпадение тега, затем базовый язык, а если ничего не подошло — основная локаль пакета.</td>
@@ -346,6 +347,7 @@ const { bytes, manifest, warnings } = await createBundle({
       <td><code>start</code></td>
       <td>Начальное состояние для пакета, представляющего фрагмент или продолжение книги (формат совпадает с <code>continuation</code> функции <code>buildDocument</code>); записывается в <code>preset.json</code> как <code>start</code>.</td>
     </tr>
+    <tr><td><code>identifier</code></td><td>Постоянный идентификатор книги для её изданий (ISBN, <code>urn:uuid:…</code> или URI), записывается как <code>identifier</code> в <code>preset.json</code>; издание в <code>localized</code> может указать свой <code>identifier</code>.</td></tr>
     <tr>
       <td><code>mtime</code></td>
       <td>Дата изменения, проставляемая каждому файлу архива (объект <code>Date</code>, числовая метка времени или строка даты). Если её опустить, подставится текущее время, из-за чего повторные вызовы при том же входе дадут разные байты; передайте фиксированную дату, чтобы получать детерминированный архив для хеширования и сравнения. Формат ZIP хранит местное время с точностью до двух секунд в диапазоне 1980–2099 без часового пояса, поэтому для побайтового совпадения на разных машинах задавайте дату из локальных компонентов — например <code>new Date(1980, 0, 1)</code> (строка с <code>Z</code> вроде <code>'1980-01-01T00:00:00Z'</code> к западу от UTC окажется ещё в 1979 году). Дата вне этого диапазона по местному времени вызовет ошибку.</td>

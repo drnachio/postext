@@ -4,7 +4,7 @@
 
 import { readFileSync } from 'node:fs';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
-import { applySingleInkToSvg, exerciseAnswerKey, fontNoteWarning, KDP_MARKETPLACES, redistributableFaces, screenSvgColors, type EpubDeliveryConfig, type EpubImagesConfig, type KdpMarketplace } from 'postext';
+import { applySingleInkToSvg, extractFrontmatter, exerciseAnswerKey, fontNoteWarning, KDP_MARKETPLACES, redistributableFaces, screenSvgColors, type DocumentMetadata, type EpubDeliveryConfig, type EpubImagesConfig, type KdpMarketplace } from 'postext';
 import { diagramInkHex, mimeForFile } from 'postext/bundle';
 import { renderToEpub, type EpubCover, type EpubFontFile, type EpubImageEncoder, type EpubWarning, type EpubWeightReport, type RenderToEpubOptions } from 'postext-epub';
 import { sourceDate } from '../ci/sourceDate';
@@ -159,6 +159,15 @@ export function weightReportLines(report: EpubWeightReport): string[] {
   return lines;
 }
 
+/** The book's front matter: its first chapter's, also when --chapters
+ *  leaves that chapter out, so a part of the book keeps the whole book's
+ *  title and identifier (#2414). */
+export function bookFrontMatter(book: Book, layout: Layout): DocumentMetadata {
+  const first = book.chapters[0];
+  if (first && layout.chapters[0] !== first) return extractFrontmatter(first.markdown).metadata;
+  return layout.docs[0]?.metadata ?? {};
+}
+
 export async function writeEpub(book: Book, layout: Layout, fonts: FontSet, opts: Options, reporter: Reporter, out: string): Promise<void> {
   const layoutKind = opts.choice('layout', ['fixed', 'reflowable'] as const) ?? 'fixed';
   // A family the book may not hand on: its own files stay out, and the
@@ -168,7 +177,10 @@ export async function writeEpub(book: Book, layout: Layout, fonts: FontSet, opts
   const epubFonts: EpubFontFile[] = faces.map((f) => ({ family: f.family, weight: measuredWeight(f), style: f.style, bytes: f.bytes, format: f.format }));
   const inkHex = diagramInkHex(book.config);
   const svgOf = new Set(book.resources.filter((r) => r.kind === 'svg').map((r) => r.svg?.fileId));
-  const metadata = epubMetadataOf(layout.docs[0]?.metadata ?? {}, book.config, { kind: 'preset', id: book.id, locale: book.locale, name: book.name }, book.locale);
+  const metadata = epubMetadataOf(bookFrontMatter(book, layout), book.config, { kind: 'preset', id: book.id, locale: book.locale, name: book.name, ...(book.identifier ? { identifier: book.identifier } : {}) }, book.locale);
+  // `--identifier` names the book whatever its text says (#2414).
+  const identifier = opts.string('identifier')?.trim();
+  if (identifier) metadata.identifier = identifier;
   // A reproducible build's date (#1963).
   const modified = sourceDate();
   if (modified) metadata.modified = modified;

@@ -58,6 +58,7 @@ bundle.files;      // Map<path, Uint8Array>: every file of the bundle
   <tbody>
     <tr><td><code>manifest</code></td><td>検証済みの <code>preset.json</code> オブジェクト。</td></tr>
     <tr><td><code>id</code>, <code>name</code>, <code>description</code></td><td>マニフェストから取得されるメタデータ。多言語バンドルでは、読み込んだ版に応じた <code>name</code> と <code>description</code> が返ります（<code>localized[…].name</code> や <code>description</code> があればそれを優先し、なければルートのマニフェストの値を使います）。</td></tr>
+    <tr><td><code>identifier</code></td><td>本の変わらない識別子：<code>preset.json</code> の <code>identifier</code>、または読み込んだ版の <code>localized[…].identifier</code>。postext-epub の <code>renderToEpub</code> に <code>metadata.identifier</code> として渡せば、書名が変わっても EPUB の <code>dc:identifier</code> は変わりません。</td></tr>
     <tr><td><code>locale</code>, <code>locales</code></td><td>実際に読み込まれた版のロケールと、多言語バンドルに含まれる全ロケールの一覧。<code>options.locale</code> で開く版を指定すると、完全一致するタグ → 基本言語 → バンドル自身の主ロケールの順に照合します。</td></tr>
     <tr><td><code>chapters</code></td><td>読書順に並んだ <code>&#123; title, file, markdown &#125;</code> の配列。マニフェストで <code>title</code> が省略されている章は、本文の最初の <code>#</code> 見出しテキストをタイトルとして使います。</td></tr>
     <tr><td><code>config</code></td><td>Sandbox で開くのと同等の組版可能な設定オブジェクト。対象言語の既定カラーパレットとローカライズ済みリソース種別をベースに、マニフェストの <code>config</code> とロケールの上書きを順に重ねて生成されます。1言語のみのバンドルではバンドル自身の <code>locale</code> からラベルを解決するため、<code>options.locale</code> に別の言語を指定してもリソースラベルが上書きされることはありません。マニフェストに言語が明記されていない場合は、<code>config.locale</code>、ハイフネーションのロケール、最後に <code>options.locale</code> の順で言語を推定します。<code>customFonts</code> にはバンドル内のフォントファミリーが自動的に並びます。</td></tr>
@@ -289,6 +290,7 @@ const { bytes, manifest, warnings } = await createBundle({
     <tr><td><code>thumbnail</code></td><td><code>&#123; data, mime &#125;</code> 形式の表紙サムネイル画像（PNG、JPEG、WebP、GIF、SVG）。</td></tr>
     <tr><td><code>canvasScope</code></td><td><code>'book'</code> を指定すると、本全体を 1 つの連続したキャンバスとして表示するようビューアーに指示します。</td></tr>
     <tr><td><code>start</code></td><td>本の途中から始まるバンドルの初期状態（単独ビルドの <code>continuation</code> と同じ構造）。マニフェストの <code>start</code> として書き込まれます。</td></tr>
+    <tr><td><code>identifier</code></td><td>本の版をまたいで変わらない識別子（ISBN、<code>urn:uuid:…</code>、URI）。<code>preset.json</code> の <code>identifier</code> として書き込まれ、<code>localized</code> の各版は独自の <code>identifier</code> を指定できます。</td></tr>
     <tr><td><code>mtime</code></td><td>アーカイブ内の全ファイルに記録する更新日時（<code>Date</code>、数値タイムスタンプ、日付文字列）。省略すると現在時刻が使われるため、同じ入力でも呼び出すたびに異なるバイト列になります。固定の日時を渡せば再現性のあるハッシュ可能なアーカイブを生成できます。なお、ZIP の日時形式はタイムゾーンを持たず、2 秒刻みで 1980〜2099 年までをローカル時刻で記録します。どの環境のマシンでもバイト単位で完全に一致させたい場合は、<code>new Date(1980, 0, 1)</code> のようにローカル時刻の各フィールドから日付を構築してください（<code>'1980-01-01T00:00:00Z'</code> のような <code>Z</code> 付き文字列は特定の瞬間を指すため、UTC より西の地域では 1979 年と解釈されます）。ローカル時刻で 1980〜2099 年の範囲外の日時はエラーになります。</td></tr>
     <tr><td><code>localized</code></td><td>同じ本の別言語版。ロケールタグをキーとして <code>&#123; es: &#123; name?, description?, chapters?, config?, resources? &#125; &#125;</code> の形式で指定します。利用するには主言語の <code>locale</code> 指定が必須です。<a href="#多言語のバンドル">多言語のバンドル</a>を参照してください。</td></tr>
   </tbody>

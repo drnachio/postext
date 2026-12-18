@@ -207,6 +207,8 @@ postext epub book.postext --layout reflowable --optimize-images --marketplace co
 
 自 postext 1.115 起，可使用 `--optimize-images`、`--max-image-side`、`--image-quality` 与 `--convert-webp` 在单次导出中临时覆盖 `epubGeneration.images` 设置，并通过 `--marketplace` 覆盖目标商店。生成完毕后，命令行会打印总文件体积、体积最大的资源文件、预估 KDP 传输费以及不同定价下的净版税（见[减轻图片与传输费](/zh/docs/configuration-html-folio-epub#减轻图片与传输费)）；配合 `--json` 时，这份报告会完整出现在输出的 `report` 字段中。
 
+**稳定的 `dc:identifier`。** 阅读器依据标识符区分图书：EPUB 保持标识符不变，读者的阅读位置、划线和笔记也就随之保留，即使下一版草稿换了书名。只需声明一次：在第一章的前置元数据（front matter）中写 `isbn` 或 `identifier`，或在 `preset.json` 中写 `identifier`（其他语言版本可在 `localized.<语言>.identifier` 中给出自己的标识符）。`--identifier ID` 在单次构建中优先于以上两者，`postext pack --identifier` 则把它写入新的文件包。纯 ISBN 会写成 `urn:isbn:…`。若未声明，标识符由图书的 id 生成，绝不取自书名。即使 `--chapters` 未包含第一章，标识符仍取自第一章（自 postext 1.142 起）。
+
 ### cover
 
 ```bash
@@ -433,6 +435,8 @@ postext check chapters/ --strict --json
 `check` 排版全书并运行与沙盒“检查”面板一致的完整诊断：未闭合的 Markdown、未知的资源/指令/样式、被迫强制处理的布局框、缺失字体、被截断或回退的配置；针对印刷配置图书（或加上 `--preflight`），还会执行印前检查（低分辨率图片、过细发丝线、多色叠印小字、超限总墨量、过于靠近裁切线的文字）。此外，它还会以 `contrast` 列出前景文字在底色上对比度不足的问题（每组颜色报告一次，同时给出屏幕对比度与印刷特性文件纸张上的对比度）。每条问题都会精确定位到章节文件、行号与页码。发现错误时退出码为 `3`，开启 `--strict` 时只要存在任何警告也返回 `3`。
 
 `check` 还会排查设计配置中直接写死而未使用占位符的书内文字（`contentInConfig`），逐一报告涉及的标题样式、书眉或篇名页设计路径，提示你将其迁回 Markdown，或将书名、出版社名等固有字样加入 `checks.contentInConfig.allow` 白名单。
+
+自 postext 1.142 起，`check` 还会检查电子书读者实际读到的内容。手写的交叉引用会与其目标比对：链接 `[图 4.2](#fig-map "map")`、带 `text="…"` 的 `:ref`，或只打印编号的引用前手动输入的词（`表 :ref{id="fig-map" style=number}`、`Figure~\ref{x}`），若其编号与书中为该目标打印的编号不同（`crossRef.numberMismatch`），或其中的词指向另一类目标（例如把图写成表，`crossRef.typeMismatch`），都会报告。自动生成标签的 `:ref` 不会出错，而 EPUBCheck 只检查目标是否存在。流式 EPUB 的阅读顺序按 EPUB 实际写出的顺序检查：方框、图、表或边注插在同一句话的两部分之间，阅读器会在段落中途读到它（`readingOrder.interruptedParagraph`）；标题跳级，例如一级标题后直接出现三级标题，EPUB 会为保持大纲完整而重新编号（`readingOrder.headingSkip`）。每条警告都给出章节文件和行号；使用 `--json` 时，其 `data` 包含目标 id、所写内容和书中实际打印的内容，或标题层级以及断开处前后的文字。
 
 针对模板页图书，`check` 还会检测框内文字溢出（`frameOverflow`，附带重排阶梯尝试过的步骤与可行修改建议）、接续文本超出最大续页限制（`frameContinuationLimit`）、跳转目标页未在后续出现（`continueTargetMissing`）、无法绘制或互相碰撞的插图标注（`labelAnchorUnknown`、`anchorUnlabelled`、`labelOverflow`、`labelOverlap`）、被遮挡或越界的框（`frameCovered`、`frameOutsideArea`）、超出网格容量的卡片（`repeatOverflow`）以及模块调用异常（`moduleUnknown`、`moduleAsPage`、`moduleNested`、`moduleNameRejected`）。所有警告之后，每个发生重排事件的模板页还会打印一行 `reflow` 摘要；配合 `--json` 时，上述所有步骤、建议与重排日志均作为结构化数据输出。见[模板页 › 警告](/zh/docs/composed-pages#警告)和[重排记录](/zh/docs/composed-pages#重排记录)。
 

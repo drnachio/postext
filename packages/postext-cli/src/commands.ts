@@ -105,6 +105,7 @@ export const EPUB_OPTIONS: OptionSpec[] = [
   { name: 'image-quality', kind: 'number', arg: '1-100', help: 'JPEG quality of optimised pictures (default 82)' },
   { name: 'convert-webp', kind: 'boolean', help: 'Write WebP pictures as JPEG or PNG, for Kindle (default off)' },
   { name: 'marketplace', kind: 'string', arg: 'com|co.uk|de|…', help: 'Kindle store whose delivery fee the weight report estimates (default com)' },
+  { name: 'identifier', kind: 'string', arg: 'ID', help: 'The book\'s dc:identifier (an ISBN, urn:uuid:…, a URI), kept whatever the title (default: the first chapter\'s isbn or identifier, else preset.json\'s identifier, else one derived from the book\'s id, never from its title)' },
 ];
 
 export const IMAGE_OPTIONS: OptionSpec[] = [
@@ -400,6 +401,7 @@ export const COMMANDS: CommandSpec[] = [
       OUT,
       { name: 'id', kind: 'string', arg: 'ID', help: 'Bundle id (default: a slug of the name)' },
       { name: 'description', kind: 'string', arg: 'TEXT', help: 'Bundle description' },
+      { name: 'identifier', kind: 'string', arg: 'ID', help: 'The book\'s stable identifier, written as preset.json\'s identifier: an ISBN, urn:uuid:… or a URI (an EPUB\'s dc:identifier)' },
       { name: 'thumbnail', kind: 'string', arg: 'FILE', help: 'Cover picture (default: the first page, painted)' },
       { name: 'auto-thumbnail', kind: 'boolean', help: 'Paint the first page as the cover when the book has none (default on; --no-auto-thumbnail leaves it out)' },
     ],

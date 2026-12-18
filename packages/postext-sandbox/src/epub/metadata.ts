@@ -5,10 +5,12 @@ import { authorText, canonicalLocaleTag, metadataText, readArticle, readTdm, typ
 import { listingKeywords } from 'postext/production';
 import { uuidV5, type EpubMetadata } from 'postext-epub';
 
-/** The book on screen, for its identifier and fallback title. */
+/** The book on screen, for its identifier and fallback title.
+ *  `identifier`: the one the book declares outside its text (a bundle's
+ *  `preset.json` `identifier`, #2414), kept whatever the title. */
 export type EpubBookIdentity =
-  | { kind: 'project'; id: string; name?: string }
-  | { kind: 'preset'; id: string; locale?: string; name?: string };
+  | { kind: 'project'; id: string; name?: string; identifier?: string }
+  | { kind: 'preset'; id: string; locale?: string; name?: string; identifier?: string };
 
 /** A front-matter value as text: a list joined, typed YAML coerced. */
 function textOf(value: unknown): string | undefined {
@@ -51,7 +53,8 @@ export function sandboxBookIdentifier(identity: EpubBookIdentity): string {
 }
 
 /** The package metadata from the book's front matter (`title`,
- *  `subtitle`, `author`, `publishDate` or `date`, `isbn` or `identifier`,
+ *  `subtitle`, `author`, `publishDate` or `date`, `isbn` or `identifier`
+ *  (else the identity's declared `identifier`),
  *  `publisher`, `rights`, `description`, `keywords`, `tdm`), its configured language and the
  *  book it is. A journal article's `article` key (#1964) gives the
  *  authors, and what the plain keys leave out: the DOI as identifier, the
@@ -67,7 +70,8 @@ export function epubMetadataOf(
   const { article } = readArticle(fm);
   const title = textOf(fm.title) ?? article?.title ?? identity?.name?.trim() ?? 'Untitled';
   const doi = article?.doi ? `doi:${article.doi}` : undefined;
-  const identifier = textOf(fm.isbn) ?? textOf(fm.identifier) ?? doi ?? (identity ? sandboxBookIdentifier(identity) : undefined);
+  const declared = identity?.identifier?.trim() || undefined;
+  const identifier = textOf(fm.isbn) ?? textOf(fm.identifier) ?? declared ?? doi ?? (identity ? sandboxBookIdentifier(identity) : undefined);
   const date = article?.dates.published ?? isoDateOf(fm.publishDate ?? fm.date);
   const subtitle = textOf(fm.subtitle);
   const publisher = textOf(fm.publisher) ?? article?.journal?.publisher;

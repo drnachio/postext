@@ -7,6 +7,7 @@ import { fontFileMeasureInstalled } from 'postext/shaping';
 import { dumpLayoutPlaces, layoutDigests, pageDigests } from '../layoutDigest';
 import { style } from '../log';
 import { openAndLayOut } from '../session';
+import { checkCrossRefLabels, checkReadingOrder } from './checkReading';
 import { checkAllVariants } from './checkVariants';
 
 export default async function check(ctx: CommandContext): Promise<void> {
@@ -155,6 +156,10 @@ export default async function check(ctx: CommandContext): Promise<void> {
       });
     }
   }
+  // Cross-references whose words name another target, and the reading
+  // order of the reflowable EPUB (#2414).
+  checkCrossRefLabels(book, layout, reporter);
+  checkReadingOrder(layout, reporter);
   // Every declared variant (#1960): what each version's conditions report.
   if (opts.flag('all-variants') === true) checkAllVariants(book, layout, reporter);
   const errors = reporter.errorCount();

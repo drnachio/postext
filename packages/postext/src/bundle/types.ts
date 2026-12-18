@@ -114,6 +114,9 @@ export interface BundleLocaleOverrides {
   /** The edition's description, in place of the manifest's
    *  `description`. */
   description?: string;
+  /** The edition's own identifier (its ISBN), in place of the manifest's
+   *  `identifier` (#2414). */
+  identifier?: string;
   /** The fields this language sets differently from the shared `config`,
    *  merged over it field by field (`mergeConfigLayers`): objects key by
    *  key, lists of entries with an `id` (styles, palette, resource types)
@@ -161,6 +164,12 @@ interface BundleManifestBase extends BundleShowcaseMeta {
   id: string;
   name: string;
   description?: string;
+  /** The book's stable identifier (#2414): an ISBN, a URN (`urn:uuid:…`,
+   *  `doi:…`) or a URI. What an EPUB writes as its `dc:identifier`, so a
+   *  reading system keeps the reader's place, highlights and notes when a
+   *  later build changes the title. Declared once here; a front-matter
+   *  `isbn` or `identifier` of the first chapter goes over it. */
+  identifier?: string;
   locale?: string;
   /** Sandbox only: auto-load this bundle for a pristine sandbox when it is
    *  served from a private preset source. */
