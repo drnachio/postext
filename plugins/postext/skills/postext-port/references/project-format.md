@@ -1,12 +1,12 @@
 # Postext Project Format, CLI & Programmatic API
 
-Postext **project**: book (or chapterless design bundle) as folder or `.postext` zip (**Postext 1.139.10**, `configVersion: 27`).
+Postext **project**: book (or chapterless design bundle) as folder or `.postext` zip (**Postext 1.148.0**, `configVersion: 28`).
 **Layout**: `preset.json` (from `build_preset.py`), `chapters/<lang>/NN-slug.md` (book order), `cover.md` (or `localized.<lang>.coverMarkdown`), `resources/` (`.svg/.png/.jpg/.jpeg/.webp/.gif`, `.pdf/.ai` masters, `.tif/.tiff/.psd` `printFile`, `.mp4/.webm/.ogv/.mov`+poster, `.abc/.musicxml/.mei/.krn`), `fonts/` (`.ttf/.otf/.woff2` single faces; `.woff/.ttc` unsupported), `thumbnail.jpg`, `fingerprint.json` (`{"fingerprint":"<sha1>"}`). Ignored: `layouts*.json` (never edit), `build_preset.py`, `source/`, `work/`, `resources.json`.
 
 ## 1. `preset.json` (Manifest v2) & `preset_kit.py`
 
 ```jsonc
-{"version":2,"configVersion":27,"id":"my-book","name":"My Book","description":"…",
+{"version":2,"configVersion":28,"id":"my-book","name":"My Book","description":"…",
  "locale":"es","locales":["es","en"],"openLocale":"es","default":false,"binding":"right",
  "thumbnail":"thumbnail.jpg","license":"CC BY 4.0","credits":"…","tags":["book"],"coverMarkdown":"cover.md",
  "design":{"parts":["page","text"]}, // ONLY in design bundles (chapters: []; §5)

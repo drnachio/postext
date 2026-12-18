@@ -1,4 +1,4 @@
-# Postext Config — Specialized Subsystems (`configVersion: 27`, v1.139.10)
+# Postext Config — Specialized Subsystems (`configVersion: 28`, v1.148.0)
 
 Schema for specialized `PostextConfig` subsystems. **Notation**: `D`=Dimension, `C`=ColorValue, `b`=boolean, `n`=number, `s`=string; optional unless `!`; `=v` default (`T`/`F`=true/false); `a,b:T` shared type/default; bare lowercase/kebab union tokens = string literals (quotes for empty/punct/caps). Shared primitives (`Dimension`, `ColorValue`, `PageMargins`, `TextAlignKeyword`, `FigureStyle`, `CjkWordBreak`) live in core references.
 

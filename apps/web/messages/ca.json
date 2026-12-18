@@ -5445,6 +5445,8 @@
     "diagramsPrintGroupTooltip": "S'avisa d'un diagrama amb traços o paraules per sota d'aquestes mides un cop ajustat",
     "diagramsMinStrokeWidth": "Traç més fi",
     "diagramsMinTextSize": "Text més petit",
+    "diagramsThickenStrokes": "Engruixir traços en reduir",
+    "diagramsThickenStrokesTooltip": "Quan un diagrama es redueix per cabre a la columna, dibuixa amb el gruix del traç més prim qualsevol línia que quedaria per sota, perquè s'imprimeixi. Desactivat: conserva les línies del tema i avisa de les fines.",
     "diagramsLookGroup": "Aspecte",
     "diagramsLookGroupTooltip": "Els ajustos del llibre sobre el seu tema, per a tots els tipus de diagrama. Cada camp mostra el que dona el tema fins que es fixa",
     "diagramsTypeLook": "Aspecte d'un tipus",

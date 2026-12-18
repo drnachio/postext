@@ -1,6 +1,6 @@
 # Scripts, Locales, CJK, RTL & Font Subsetting Reference
 
-Postext 1.139.10 (`configVersion: 27`). Reference for `locale, direction, numerals, hyphenation, cjk`, numeral styles, script conventions, `fonts.py subset` (`--ranges`).
+Postext 1.148.0 (`configVersion: 28`). Reference for `locale, direction, numerals, hyphenation, cjk`, numeral styles, script conventions, `fonts.py subset` (`--ranges`).
 
 ## 1. Locales, Direction, Numerals & Hyphenation — `locale`, `direction`, `numerals`, `hyphenation` (`HyphenationConfig`)
 

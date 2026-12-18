@@ -7,13 +7,13 @@ metadata:
   repository: https://github.com/drnachio/postext
 ---
 
-# Port a Publication to Postext (v1.139.10 / `configVersion: 27`)
+# Port a Publication to Postext (v1.148.0 / `configVersion: 28`)
 
 Postext typesets enriched Markdown + a config manifest into paged layouts (PDF, HTML, EPUB, DOCX, IDML, JATS, BITS, Braille, SCORM, canvas). Always generate `preset.json` from `build_preset.py` (never hand-edit `preset.json`). All helper scripts live in this skill's `scripts/` folder (`--help`).
 
 ```text
 my-book/
-  preset.json              # generated manifest (version: 2, configVersion: 27)
+  preset.json              # generated manifest (version: 2, configVersion: 28)
   build_preset.py          # measured design constants -> preset.json (via preset_kit)
   chapters/<lang>/NN-*.md  # content (one bundle holds all languages)
   resources/               # svg/png/jpg/webp/mp4/abc + .pdf/.ai/.tif/.psd print masters
@@ -33,12 +33,12 @@ my-book/
 - **No-closer single-line directives** (NEVER add closing `:::`): `:::pagebreak`, `:::columnbreak`, `:::space`, `:::numbering`, `:::toc`, `:::index`, `:::bibliography`, `:::solutions`, `:::glossary`, `::resource`, `::catalogue`.
 - **Containers (MUST close with `:::`)**: `:::callout`, `:::paragraphs`, `:::part`, `:::columns`, `:::paper`, `:::diecut`, `:::exercise`/`:::solution`/`:::hint`, `:::abstract`/`:::acknowledgments`/`:::data-availability`/`:::conflict`/`:::supplementary`, `:::frame`, `:::module`, `:::when{expr} … :::` (closed BEFORE `:::otherwise … :::`); composed pages use 4+ colons (`::::page … ::::`).
 - **Inline**: marks don't nest (`**a** ***b***`); intraword `_` is literal; block-start markers escape with `\` (`\-`, `\#`, `\>`, `\:::`, `1\.`, `1\)`); hard line break is trailing `\` or `\\ ` (poems → `:::verse`). Raw HTML prints literally except MathML `<math>`.
-- **GFM & resources**: pipe tables, standalone images, and `---` work at `configVersion: 27`, but ported tables/figures with spans, widths, captions, or print masters should be `resources[]` (`:ref{id="…"}` / `::resource{id="…"}`).
+- **GFM & resources**: pipe tables, standalone images, and `---` work at `configVersion: 28`, but ported tables/figures with spans, widths, captions, or print masters should be `resources[]` (`:ref{id="…"}` / `::resource{id="…"}`).
 - **Code/Diagrams/Music**: fences ```` ``` ```` (`{callouts}` + `// <1>` + ordered list), `mermaid|dot|graphviz|d2|plantuml|puml`, `abc|musicxml|mei|humdrum|kern` (add `{listing}` to print as code). Never fake TOC/LOF/index/glossary/tabs/drop-caps/line-numbers/links manually.
 
 **Config:**
-- Always stamp `"version": 2, "configVersion": 27` (lower versions pin off GFM, diagrams, MathML, layered locales, etc.).
-- **Check shapes, never guess**: `postext config --json-schema [--section diagrams]` prints the canonical JSON Schema (also at `https://postext.dev/schemas/postext-config.schema.json`, versioned `…/postext-config.v27.schema.json`; put it in a config file's `"$schema"` for editor checks); `postext config --effective my-book --section <name>` prints the resolved settings (defaults + book) the engine uses, same shapes as Sandbox `sandbox_get_config effective:true`.
+- Always stamp `"version": 2, "configVersion": 28` (lower versions pin off GFM, diagrams, MathML, layered locales, etc.).
+- **Check shapes, never guess**: `postext config --json-schema [--section diagrams]` prints the canonical JSON Schema (also at `https://postext.dev/schemas/postext-config.schema.json`, versioned `…/postext-config.v28.schema.json`; put it in a config file's `"$schema"` for editor checks); `postext config --effective my-book --section <name>` prints the resolved settings (defaults + book) the engine uses, same shapes as Sandbox `sandbox_get_config effective:true`.
 - Adding `headings` removes H1 page break unless `levels[0].breakBefore` is set; bold/italic/accents default to `main-color` (blue); unset `header` prints a built-in blue Open Sans head; built-in `resourceTypes` labels are English.
 - Geometry, font sizes, and rule/box/image offsets reject `em` (use `mm`/`pt`). Never write `config.customFonts` in a bundle (use manifest `fonts[]` + `config.fontVariations`).
 - **Multilingual = ONE bundle**: `chapters.<lang>` + `localized.<lang>.config` (merged field-by-field) + `localized.<lang>.resources` + `localized.<lang>.coverMarkdown`.

@@ -10,7 +10,7 @@ export const DEFAULT_DIAGRAMS_CONFIG: Omit<ResolvedDiagramsConfig, 'layer' | 'cl
   fit: 'column',
   minScale: 0.75,
   align: 'center',
-  print: { minStrokeWidth: { value: 0.25, unit: 'pt' }, minTextSize: { value: 6, unit: 'pt' } },
+  print: { minStrokeWidth: { value: 0.25, unit: 'pt' }, minTextSize: { value: 6, unit: 'pt' }, thickenStrokes: true },
   stepReveal: false,
 };
 
@@ -35,6 +35,7 @@ export function resolveDiagramsConfig(partial: DiagramsConfig | undefined, theme
     print: {
       minStrokeWidth: p.print?.minStrokeWidth ?? d.print.minStrokeWidth,
       minTextSize: p.print?.minTextSize ?? d.print.minTextSize,
+      thickenStrokes: p.print?.thickenStrokes ?? d.print.thickenStrokes,
     },
     stepReveal: p.stepReveal === true,
     layer,
@@ -72,6 +73,7 @@ export function stripDiagramsDefaults(diagrams?: DiagramsConfig): DiagramsConfig
     const print = { ...out.print };
     if (print.minStrokeWidth && dimensionsEqual(print.minStrokeWidth, d.print.minStrokeWidth)) delete print.minStrokeWidth;
     if (print.minTextSize && dimensionsEqual(print.minTextSize, d.print.minTextSize)) delete print.minTextSize;
+    if (print.thickenStrokes === d.print.thickenStrokes) delete print.thickenStrokes;
     if (Object.keys(print).length === 0) delete out.print;
     else out.print = print;
   }

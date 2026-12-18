@@ -2,8 +2,8 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://postext.dev/schemas/postext-config.schema.json",
   "title": "Postext configuration (PostextConfig)",
-  "description": "The whole design of a document. Every field is optional: what is left out\ntakes its default. Generated from the engine's TypeScript types for configVersion 27: a preset.json's \"config\", a --config file, a design's settings. Every field is optional; `postext config --effective` prints what each comes to with the defaults filled in.",
-  "x-postext-configVersion": 27,
+  "description": "The whole design of a document. Every field is optional: what is left out\ntakes its default. Generated from the engine's TypeScript types for configVersion 28: a preset.json's \"config\", a --config file, a design's settings. Every field is optional; `postext config --effective` prints what each comes to with the defaults filled in.",
+  "x-postext-configVersion": 28,
   "type": "object",
   "properties": {
     "$schema": {
@@ -8440,7 +8440,7 @@
           ]
         },
         "print": {
-          "description": "Print limits: strokes and words smaller than these (after scaling)\nare reported (`diagram` warnings `hairline` and `textTooSmall`).",
+          "description": "Print limits: strokes and words smaller than these (after scaling)\nare reported (`diagram` warnings `hairline` and `textTooSmall`).\n`thickenStrokes` (default `true`, #2429): a diagram scaled down to\nits column draws a stroke that would fall under `minStrokeWidth` at\nthat width as thick as `minStrokeWidth`, so it prints; `false` keeps\nthe theme's strokes and reports them.",
           "type": "object",
           "properties": {
             "minStrokeWidth": {
@@ -8448,6 +8448,9 @@
             },
             "minTextSize": {
               "$ref": "#/$defs/Dimension"
+            },
+            "thickenStrokes": {
+              "type": "boolean"
             }
           },
           "additionalProperties": false

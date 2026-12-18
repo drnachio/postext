@@ -5445,6 +5445,8 @@
     "diagramsPrintGroupTooltip": "合わせた後の線や文字がこの大きさを下回る図を報告します",
     "diagramsMinStrokeWidth": "最も細い線",
     "diagramsMinTextSize": "最小の文字",
+    "diagramsThickenStrokes": "縮小時に線を太くする",
+    "diagramsThickenStrokesTooltip": "図を段の幅まで縮小するとき、最小の線幅より細くなる線をその太さで描き、印刷に出るようにします。オフにすると、テーマの線をそのまま使い、細い線を警告します。",
     "diagramsLookGroup": "見た目",
     "diagramsLookGroupTooltip": "すべての種類の図に、テーマの上から本の設定を重ねます。各欄は設定するまでテーマの値を示します",
     "diagramsTypeLook": "種類ごとの見た目",

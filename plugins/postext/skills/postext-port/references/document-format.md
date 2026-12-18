@@ -1,6 +1,6 @@
 # Postext Document (Markdown) Format Reference
 
-Postext **1.139.10** (`configVersion: 27`). Hand-written line tokenizer + sequential inline passes (not CommonMark/remark).
+Postext **1.148.0** (`configVersion: 28`). Hand-written line tokenizer + sequential inline passes (not CommonMark/remark).
 
 ## 1. Mental Model & Block Types
 

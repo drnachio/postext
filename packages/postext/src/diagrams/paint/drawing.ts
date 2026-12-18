@@ -178,3 +178,17 @@ export function sketchPath(points: readonly Pt[], closed: boolean, seed: number,
   }
   return d;
 }
+
+/** `system` with every stroke at least `floor` px wide (#2429), in its
+ *  items and its SVG alike. */
+export function thickenStrokes(system: ScoreSystem, floor: number): ScoreSystem {
+  let thin = false;
+  const items = system.items.map((it) => {
+    if (it.type !== 'path' || it.fill || it.strokeWidth === undefined || it.strokeWidth >= floor) return it;
+    thin = true;
+    return { ...it, strokeWidth: floor };
+  });
+  if (!thin) return system;
+  const svg = system.svg.replace(/stroke-width="([\d.]+)"/g, (m, w: string) => (Number(w) < floor ? `stroke-width="${num(floor)}"` : m));
+  return { ...system, items, svg };
+}

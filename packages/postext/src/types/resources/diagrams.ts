@@ -173,8 +173,12 @@ export interface DiagramsConfig extends DiagramStyleLayer {
    *  `'honour'` draws them as written. */
   sourceStyles?: 'classes' | 'ignore' | 'honour';
   /** Print limits: strokes and words smaller than these (after scaling)
-   *  are reported (`diagram` warnings `hairline` and `textTooSmall`). */
-  print?: { minStrokeWidth?: Dimension; minTextSize?: Dimension };
+   *  are reported (`diagram` warnings `hairline` and `textTooSmall`).
+   *  `thickenStrokes` (default `true`, #2429): a diagram scaled down to
+   *  its column draws a stroke that would fall under `minStrokeWidth` at
+   *  that width as thick as `minStrokeWidth`, so it prints; `false` keeps
+   *  the theme's strokes and reports them. */
+  print?: { minStrokeWidth?: Dimension; minTextSize?: Dimension; thickenStrokes?: boolean };
   /** Show sequence diagrams one message at a time in the HTML output, with
    *  buttons to step through (#1971). Default `false`; a fence's
    *  `reveal=steps` or `reveal=none` decides for one diagram. Print, PDF
@@ -193,7 +197,7 @@ export interface ResolvedDiagramsConfig {
   minScale: number;
   align: 'left' | 'center' | 'right';
   sourceStyles?: 'classes' | 'ignore' | 'honour';
-  print: { minStrokeWidth: Dimension; minTextSize: Dimension };
+  print: { minStrokeWidth: Dimension; minTextSize: Dimension; thickenStrokes: boolean };
   stepReveal: boolean;
   /** The book's own style layer (`font`, `node` … as written). */
   layer: DiagramStyleLayer;

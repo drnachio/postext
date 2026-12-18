@@ -18,6 +18,8 @@ import { paintGitGraph } from './paint/gitgraph.js';
 import { paintJourney } from './paint/journey.js';
 import { describeDiagram } from './alt.js';
 import { measurementGeneration } from '../measure/canvas.js';
+import { thickenStrokes } from './paint/drawing.js';
+import { dimensionToPx } from '../units.js';
 
 export type { DiagramFormat } from './parse.js';
 
@@ -153,7 +155,14 @@ function draw(source: string, format: DiagramFormat, opts: DiagramRenderOptions)
   const made = describeDiagram(d.model, opts.lang, d.title);
   const alt = [d.accTitle, d.accDescr].filter(Boolean).join('. ') || made.alt;
   const description = made.description;
-  const drawing = out.drawing.toSystem(out.width, out.height, d.accTitle ?? alt, description || undefined);
+  let drawing = out.drawing.toSystem(out.width, out.height, d.accTitle ?? alt, description || undefined);
+  // Scaled down to its column, a stroke still prints (#2429): one that the
+  // scale would take under `print.minStrokeWidth` is drawn that thick as set.
+  const { fit, print } = opts.diagrams;
+  if (print.thickenStrokes !== false && fit === 'column' && out.width > opts.width && opts.width > 0) {
+    const floor = dimensionToPx(print.minStrokeWidth, opts.book.dpi) / (opts.width / out.width);
+    if (floor > 0 && Number.isFinite(floor)) drawing = thickenStrokes(drawing, floor);
+  }
   let minStroke = Infinity;
   let minText = Infinity;
   for (const it of drawing.items) {

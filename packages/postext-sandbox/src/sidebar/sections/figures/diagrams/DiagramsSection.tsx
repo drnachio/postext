@@ -6,7 +6,7 @@
 // every type, then for one type).
 import { memo, useMemo, useState } from 'react';
 import { DEFAULT_DIAGRAMS_CONFIG, DIAGRAM_FORMAT_NAMES, DIAGRAM_FORMATS, DIAGRAM_THEME_IDS, diagramLookOf, effectiveResourceTypes } from 'postext';
-import type { DiagramInput, DiagramsConfig, DiagramStyleLayer, DiagramTypeName, Dimension } from 'postext';
+import type { DiagramInput, DiagramsConfig, DiagramStyleLayer, DiagramTypeName } from 'postext';
 import { useSandboxDispatch, useSandboxLabels, useSandboxSelector } from '../../../../context/SandboxContext.js';
 import { CollapsibleSection, DimensionInput, FieldGroup, NumberInput, SelectInput, ToggleSwitch } from '../../../../controls/index.js';
 import { DiagramLayerFields } from './DiagramLayerFields.js';
@@ -56,9 +56,9 @@ export const DiagramsSection = memo(function DiagramsSection() {
     else delete next[type];
     update({ types: Object.keys(next).length > 0 ? next : undefined });
   };
-  const setPrint = (field: 'minStrokeWidth' | 'minTextSize', v: Dimension | undefined) => {
+  const setPrint = <K extends 'minStrokeWidth' | 'minTextSize' | 'thickenStrokes'>(field: K, v: NonNullable<DiagramsConfig['print']>[K] | undefined) => {
     const next = { ...(raw?.print ?? {}) };
-    if (v) next[field] = v;
+    if (v !== undefined) next[field] = v;
     else delete next[field];
     update({ print: Object.keys(next).length > 0 ? next : undefined });
   };
@@ -203,6 +203,14 @@ export const DiagramsSection = memo(function DiagramsSection() {
           units={['pt', 'mm']}
           isDefault={raw?.print?.minTextSize === undefined}
           onReset={() => setPrint('minTextSize', undefined)}
+        />
+        <ToggleSwitch
+          label={labels.diagramsThickenStrokes}
+          checked={raw?.print?.thickenStrokes ?? d.print.thickenStrokes}
+          onChange={(v) => setPrint('thickenStrokes', v)}
+          tooltip={labels.diagramsThickenStrokesTooltip}
+          isDefault={raw?.print?.thickenStrokes === undefined}
+          onReset={() => setPrint('thickenStrokes', undefined)}
         />
       </FieldGroup>
       <FieldGroup title={labels.diagramsLookGroup} description={labels.diagramsLookGroupTooltip}>

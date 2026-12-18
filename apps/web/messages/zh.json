@@ -5445,6 +5445,8 @@
     "diagramsPrintGroupTooltip": "适配后线条或文字小于这些尺寸的图表会被报告",
     "diagramsMinStrokeWidth": "最细线条",
     "diagramsMinTextSize": "最小文字",
+    "diagramsThickenStrokes": "缩小时加粗线条",
+    "diagramsThickenStrokesTooltip": "图表缩小到栏宽时，凡会印得比最细线宽更细的线条，都按该线宽绘制，确保能够印出。关闭时保留主题的线条，并对过细的线条发出警告。",
     "diagramsLookGroup": "外观",
     "diagramsLookGroupTooltip": "书在主题之上的自有设置，适用于所有图表类型。未设定的字段显示主题的值",
     "diagramsTypeLook": "单一类型的外观",

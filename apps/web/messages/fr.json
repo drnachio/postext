@@ -5445,6 +5445,8 @@
     "diagramsPrintGroupTooltip": "Un diagramme dont les traits ou les mots passent sous ces tailles une fois ajusté est signalé",
     "diagramsMinStrokeWidth": "Trait le plus fin",
     "diagramsMinTextSize": "Texte le plus petit",
+    "diagramsThickenStrokes": "Épaissir les traits réduits",
+    "diagramsThickenStrokesTooltip": "Quand un diagramme est réduit à la largeur de sa colonne, toute ligne qui s'imprimerait plus fine que le trait minimal est tracée à cette épaisseur, pour qu'elle s'imprime. Désactivé : garde les lignes du thème et signale les plus fines.",
     "diagramsLookGroup": "Apparence",
     "diagramsLookGroupTooltip": "Les réglages du livre par-dessus son thème, pour tous les types de diagramme. Chaque champ montre la valeur du thème tant qu'il n'est pas fixé",
     "diagramsTypeLook": "Apparence d'un type",

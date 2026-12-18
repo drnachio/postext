@@ -117,12 +117,13 @@ describe('DOT, D2 and PlantUML fences (#1969)', () => {
 
 describe('pinLegacyDiagramInputs (#1969)', () => {
   it('reads DOT, D2 and PlantUML fences of a book stored under 25 as code', () => {
-    expect(CONFIG_VERSION).toBe(27);
+    expect(CONFIG_VERSION).toBe(28);
     const content = 'Text\n\n```dot\ndigraph { a -> b }\n```\n';
     const base: PostextConfig = {};
-    expect(migrateConfig(base, 24, { content }).diagrams).toEqual({ inputs: ['mermaid'] });
+    // It keeps the strokes of its Mermaid diagrams too (rules 28, #2429).
+    expect(migrateConfig(base, 24, { content }).diagrams).toEqual({ inputs: ['mermaid'], print: { thickenStrokes: false } });
     expect(migrateConfig(base, 24, { content: 'No fences here.' }).diagrams).toBeUndefined();
-    expect(migrateConfig(base, 25, { content }).diagrams).toBeUndefined();
+    expect(migrateConfig(base, 25, { content }).diagrams).toEqual({ print: { thickenStrokes: false } });
     const own = { diagrams: { inputs: ['dot' as const] } };
     expect(pinLegacyDiagramInputs(own)).toBe(own);
   });

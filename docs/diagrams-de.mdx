@@ -162,11 +162,21 @@ sequenceDiagram
 
 Ein Diagramm kann auch in den Ressourcen des Buchs abgelegt werden, wie ein Bild oder eine Tabelle: eine Ressource vom Typ `kind: 'diagram'` mit `diagram: { format: 'mermaid', source, theme? }`, platziert mit einer Zeile `::resource`. Bildunterschrift, Nummerierung und Platzierung sind die der Ressource.
 
+## Untergraphen und unsichtbare Verbindungen
+
+Ein `subgraph`, der seine eigene `direction` setzt, wird in einem anders ausgerichteten Diagramm so angeordnet (seit postext 1.148): Die Schritte eines Untergraphen mit `direction LR` stehen in einem `flowchart TB` in einer Reihe, und die Untergraphen stapeln sich nach unten. Ein Pfeil zwischen einem Knoten innen und einem außen trifft auf den Rahmen des Untergraphen und läuft weiter bis zu seinem Knoten. Postext beachtet die Richtung auch dann, wenn innere Knoten mit äußeren verbunden sind; Mermaids Web-Renderer ignoriert sie in diesem Fall.
+
+Eine unsichtbare Verbindung (`A ~~~ B`) setzt B einen Rang nach A und richtet beide aus, ohne Linie und ohne Platz dafür (seit postext 1.148). Zwischen Untergraph-IDs geschrieben (`T1 ~~~ T2`), stapelt sie den zweiten Untergraphen unter den ersten: der übliche Weg, Ebenen untereinander zu setzen.
+
+In einer Spalte einer Hochformatseite wird eine Reihe von links nach rechts mit mehr als vier oder fünf Kästen unter `minScale` verkleinert. Schreiben Sie einen langen Ablauf als `TB` mit kurzen `LR`-Untergraphen für die Schritte, oder geben Sie dem Diagramm die ganze Seite (`size=page`).
+
 ## An die Spalte anpassen
 
 Ein Diagramm wird in der Größe gezeichnet, die ihm seine Wörter geben, gesetzt in der Größe des Grundtexts. Mit `diagrams.fit: 'column'` (Standard) wird ein Diagramm, das breiter als seine Spalte ist, auf deren Breite verkleinert. Unter `diagrams.minScale` (0.75) meldet das eine Warnung: Lassen Sie es mit `size=page` über die Seite laufen, teilen Sie das Diagramm in zwei oder drehen Sie seine Richtung (`flowchart TD` statt `LR`). `fit: 'natural'` belässt jedes Diagramm in seiner eigenen Größe. Ein Diagramm, das höher als die Seite ist, wird ebenso verkleinert, damit es mit seiner Bildunterschrift auf eine Seite passt: Ein Diagramm wird nie geteilt.
 
 `diagrams.print` legt die dünnste Linie (`minStrokeWidth`, 0,25 pt) und die kleinste Schrift (`minTextSize`, 6 pt) fest, mit der ein Diagramm nach dem Verkleinern gedruckt werden darf. Wird eine davon unterschritten, sagt eine Warnung, welche.
+
+Mit `diagrams.print.thickenStrokes` (seit postext 1.148 standardmäßig an) zeichnet ein auf seine Spalte verkleinertes Diagramm eine Linie, die dünner als `minStrokeWidth` gedruckt würde, in dieser Stärke, damit sie gedruckt wird und keine `hairline`-Warnung auslöst; ausreichend dicke Linien behalten die Stärke des Themas. Aus: Die Linien des Themas bleiben, wie sie sind, und die Warnung meldet die zu dünnen. Bücher, die postext 1.147 oder älter mit einem Diagramm gespeichert hat, behalten die Einstellung aus (Regeln 28).
 
 ## Das Aussehen eines Diagramms
 

@@ -2243,6 +2243,8 @@
     "diagramsPrintGroupTooltip": "Se avisa de un diagrama cuyos trazos o palabras quedan por debajo de estos tamaños una vez ajustado",
     "diagramsMinStrokeWidth": "Trazo más fino",
     "diagramsMinTextSize": "Texto más pequeño",
+    "diagramsThickenStrokes": "Engrosar trazos al reducir",
+    "diagramsThickenStrokesTooltip": "Cuando un diagrama se reduce para caber en su columna, dibuja con el grosor del trazo más fino cualquier línea que quedaría por debajo, para que se imprima. Desactivado: conserva las líneas del tema y avisa de las finas.",
     "diagramsLookGroup": "Aspecto",
     "diagramsLookGroupTooltip": "Los ajustes del libro sobre su tema, para todos los tipos de diagrama. Cada campo muestra lo que da el tema hasta que se fija",
     "diagramsTypeLook": "Aspecto de un tipo",

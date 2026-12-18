@@ -101,3 +101,21 @@ export function pinLegacyMathML<T extends Partial<PostextConfig>>(config: T): T 
   if (markdown.mathml !== undefined) return config;
   return { ...config, markdown: { ...markdown, mathml: false } };
 }
+
+/**
+ * A configuration written for postext 1.147 or earlier whose text may hold
+ * a diagram fence, pinned to the strokes its themes set (#2429):
+ * `diagrams.print.thickenStrokes: false`, so a diagram scaled down to its
+ * column keeps the strokes it was laid out with (and their `hairline`
+ * warnings). A configuration that names the setting already, or draws no
+ * diagram (`diagrams.enabled: false`), is returned as it is (the same
+ * object).
+ */
+export function pinLegacyDiagramStrokes<T extends Partial<PostextConfig>>(config: T): T {
+  const diagrams: DiagramsConfig = isRecord(config.diagrams) ? config.diagrams : {};
+  const print = isRecord(diagrams.print) ? diagrams.print : {};
+  // One that draws no diagram (stored under 24, its fences read as code)
+  // has no stroke to keep.
+  if (print.thickenStrokes !== undefined || diagrams.enabled === false) return config;
+  return { ...config, diagrams: { ...diagrams, print: { ...print, thickenStrokes: false } } };
+}
