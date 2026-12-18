@@ -470,7 +470,7 @@ export const COMMANDS: CommandSpec[] = [
     ],
     examples: ['postext check book.postext', 'postext check chapters/ --json --strict', 'postext check book/ --fail-on syntaxError,unknownResourceId'],
     canvas: true,
-    run: () => import('./commands/check'),
+    run: () => import('./commands/check/check'),
   },
   {
     name: 'fonts',

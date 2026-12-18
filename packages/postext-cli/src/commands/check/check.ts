@@ -1,15 +1,15 @@
 import { attrPlaceholdersNeverSet, bitmapInfo, officeMarginIssues, type PreflightIssue, type VDTDocument, composedReflowLog, extractFrontmatter, fenceAttributesSet, fenceConditionsNeverMet, markdownAttributesSet, contrastDocument, contrastMedia, outputTransform, parseIccProfile, preflightDocument, resolveContrastConfig, resolvePrintConfig, svgSpotInks, type ContrastIssue, type OutputTransform } from 'postext';
 import { chapterParseOptions, holdParseMemo, parseMarkdownMemo } from 'postext/bundle';
-import { iccProfile } from '../assets';
-import type { CommandContext } from '../context';
-import { pageLabelOf, sourceAt } from '../layout';
+import { iccProfile } from '../../assets';
+import type { CommandContext } from '../../context';
+import { pageLabelOf, sourceAt } from '../../layout';
 import { fontFileMeasureInstalled } from 'postext/shaping';
-import { dumpLayoutPlaces, layoutDigests, pageDigests } from '../layoutDigest';
-import { style } from '../log';
-import { openAndLayOut } from '../session';
+import { dumpLayoutPlaces, layoutDigests, pageDigests } from '../../layoutDigest';
+import { style } from '../../log';
+import { openAndLayOut } from '../../session';
 import { checkCrossRefLabels, checkReadingOrder } from './checkReading';
 import { checkAllVariants } from './checkVariants';
-import { failingWarnings } from '../failPolicy';
+import { failingWarnings } from '../../failPolicy';
 
 export default async function check(ctx: CommandContext): Promise<void> {
   const { opts, reporter } = ctx;
