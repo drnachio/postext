@@ -3616,6 +3616,8 @@
     "warningsUnknownConfigKeySuggestion": "Vouliez-vous dire __suggestion__ ?",
     "warningsUnknownConfigValueTitle": "Valeur de réglage inconnue",
     "warningsUnknownConfigValueDetail": "Ce n’est pas l’une des valeurs acceptées par ce réglage : le moteur utilise __used__.",
+    "warningsConfigTypeMismatchTitle": "Réglage qui devrait être une liste",
+    "warningsConfigTypeMismatchDetail": "Ce réglage est une liste (un tableau d’entrées, chacune avec son id), pas une table d’objets ni une valeur isolée. Le moteur l’ignore : écrivez-le sous la forme [ … ].",
     "warningsCalloutStyleExtendsUnknownTitle": "Style d’encadré basé sur un style inconnu",
     "warningsCalloutStyleExtendsUnknownDetail": "Aucun style d’encadré ne porte cet identifiant. Le style est autonome, avec les valeurs intégrées pour ce qu’il ne définit pas.",
     "warningsCalloutStyleExtendsCycleTitle": "Styles d’encadré basés les uns sur les autres en boucle",

@@ -3616,6 +3616,8 @@
     "warningsUnknownConfigKeySuggestion": "Meinten Sie __suggestion__?",
     "warningsUnknownConfigValueTitle": "Unbekannter Einstellungswert",
     "warningsUnknownConfigValueDetail": "Keiner der Werte, die diese Einstellung annimmt: Die Engine verwendet __used__.",
+    "warningsConfigTypeMismatchTitle": "Einstellung, die eine Liste sein sollte",
+    "warningsConfigTypeMismatchDetail": "Diese Einstellung ist eine Liste (ein Array von Einträgen, jeder mit seiner id), keine Objekttabelle und kein Einzelwert. Die Engine ignoriert sie: schreiben Sie sie als [ … ].",
     "warningsCalloutStyleExtendsUnknownTitle": "Kastenstil basiert auf einem unbekannten Stil",
     "warningsCalloutStyleExtendsUnknownDetail": "Kein Kastenstil hat diese ID. Der Stil steht für sich, mit den eingebauten Werten für alles, was er offenlässt.",
     "warningsCalloutStyleExtendsCycleTitle": "Kastenstile basieren im Kreis aufeinander",

@@ -461,6 +461,9 @@ export function formatWarning(w: LayoutWarning | ContentWarning | ConfigWarning 
     case 'fontFamilyStack':
       text = `${w.path}: font stack "${w.value}" — set in "${w.used}"`;
       break;
+    case 'configTypeMismatch':
+      text = `${w.path}: ${w.used === 'array' ? 'must be an array (a list of { id, … } objects for styles and classes)' : `must be ${w.used}`}, not ${w.value === 'object' ? 'an object' : w.value} — ignored`;
+      break;
     case 'unknownConfigKey':
       text = `${w.path}: unknown setting "${w.value}" — ignored${w.suggestion ? ` (did you mean "${w.suggestion}"?)` : ''}`;
       break;

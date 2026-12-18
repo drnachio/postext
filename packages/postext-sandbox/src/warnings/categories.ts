@@ -98,6 +98,7 @@ export function warningCategory(kind: WarningPayload['kind']): WarningCategory {
     case 'calloutStyleExtendsUnknown':
     case 'calloutStyleExtendsCycle':
     case 'chapterStyleBookSetting':
+    case 'configTypeMismatch':
     case 'templateDuplicate':
     case 'templateExtendsCycle':
     case 'templateExtendsUnknown':

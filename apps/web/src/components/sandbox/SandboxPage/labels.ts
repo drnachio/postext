@@ -2948,6 +2948,8 @@ export function buildSandboxLabels(t: SandboxTranslator): SandboxLabels {
     warningsUnknownConfigKeySuggestion: t("warningsUnknownConfigKeySuggestion"),
     warningsUnknownConfigValueTitle: t("warningsUnknownConfigValueTitle"),
     warningsUnknownConfigValueDetail: t("warningsUnknownConfigValueDetail"),
+    warningsConfigTypeMismatchTitle: t("warningsConfigTypeMismatchTitle"),
+    warningsConfigTypeMismatchDetail: t("warningsConfigTypeMismatchDetail"),
     warningsCalloutStyleExtendsUnknownTitle: t("warningsCalloutStyleExtendsUnknownTitle"),
     warningsCalloutStyleExtendsUnknownDetail: t("warningsCalloutStyleExtendsUnknownDetail"),
     warningsCalloutStyleExtendsCycleTitle: t("warningsCalloutStyleExtendsCycleTitle"),

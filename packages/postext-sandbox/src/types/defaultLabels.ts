@@ -3007,6 +3007,8 @@ export const DEFAULT_LABELS: SandboxLabels = {
   warningsUnknownConfigKeySuggestion: 'Did you mean __suggestion__?',
   warningsUnknownConfigValueTitle: 'Unknown setting value',
   warningsUnknownConfigValueDetail: 'Not one of the values this setting takes: the engine uses __used__.',
+  warningsConfigTypeMismatchTitle: 'Setting that should be a list',
+  warningsConfigTypeMismatchDetail: 'This setting takes a list (an array of entries, each with its id), not an object map or a single value. The engine ignores it: write it as [ … ].',
   warningsCalloutStyleExtendsUnknownTitle: "Box style based on an unknown style",
   warningsCalloutStyleExtendsUnknownDetail: "No box style has this id. The style stands alone, with the built-in values for what it leaves unset.",
   warningsCalloutStyleExtendsCycleTitle: "Box styles based on each other in a loop",

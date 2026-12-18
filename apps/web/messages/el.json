@@ -3616,6 +3616,8 @@
     "warningsUnknownConfigKeySuggestion": "Μήπως εννοούσατε __suggestion__;",
     "warningsUnknownConfigValueTitle": "Άγνωστη τιμή ρύθμισης",
     "warningsUnknownConfigValueDetail": "Δεν είναι μία από τις τιμές που δέχεται αυτή η ρύθμιση: η μηχανή χρησιμοποιεί __used__.",
+    "warningsConfigTypeMismatchTitle": "Ρύθμιση που θα έπρεπε να είναι λίστα",
+    "warningsConfigTypeMismatchDetail": "Αυτή η ρύθμιση είναι λίστα (πίνακας καταχωρίσεων, η καθεμία με το id της), όχι χάρτης αντικειμένων ούτε μεμονωμένη τιμή. Η μηχανή την αγνοεί: γράψτε την ως [ … ].",
     "warningsCalloutStyleExtendsUnknownTitle": "Στιλ πλαισίου βασισμένο σε άγνωστο στιλ",
     "warningsCalloutStyleExtendsUnknownDetail": "Κανένα στιλ πλαισίου δεν έχει αυτό το id. Το στιλ στέκεται αυτόνομο, με τις ενσωματωμένες τιμές για ό,τι αφήνει χωρίς ορισμό.",
     "warningsCalloutStyleExtendsCycleTitle": "Στιλ πλαισίων που βασίζονται το ένα στο άλλο σε κύκλο",

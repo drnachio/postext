@@ -6,7 +6,7 @@
 
 import { watch, type FSWatcher } from 'node:fs';
 import { extname, join, resolve, sep } from 'node:path';
-import { dimensionToPx, readNudgeAttr, renderDiagramFor, type DiagramProblem, type DiagramWidthContext, type Dimension, type DimensionUnit, type StandaloneDiagram } from 'postext';
+import { collectConfigWarnings, dimensionToPx, formatWarning, readNudgeAttr, renderDiagramFor, type ConfigWarning, type PostextConfig, type DiagramProblem, type DiagramWidthContext, type Dimension, type DimensionUnit, type StandaloneDiagram } from 'postext';
 import { UsageError, type Options } from '../args';
 import type { CommandContext } from '../context';
 import { resolveFonts, type FontSet } from '../fonts';
@@ -40,6 +40,13 @@ function widthOf(raw: string | undefined): DiagramWidthContext | undefined {
     return v >= 1 ? 'column' : v;
   }
   return lengthOf(raw, 'width');
+}
+
+/** The config warnings of the diagram settings (#2427): `diagrams`,
+ *  `diagramThemes`, and a top-level key that means them (`diagram`). */
+function diagramConfigWarnings(config: PostextConfig | undefined): ConfigWarning[] {
+  return collectConfigWarnings(config).filter((w) => (w.kind === 'unknownConfigKey' || w.kind === 'configTypeMismatch')
+    && (/^(?:htmlViewer\.overrides\.)?diagram(?:s|Themes)\b/.test(w.path) || w.suggestion === 'diagrams'));
 }
 
 /** --fail-on: the problems that fail the run. */
@@ -114,9 +121,13 @@ async function drawAll(ctx: CommandContext, reporter: Reporter, fonts?: FontSet)
   if (nudgeRaw && !nudge) throw new UsageError(`--nudge: "${nudgeRaw}" reads no hint (write ID:X,Y, in em of the node labels)`);
   const failOn = failOnOf(opts);
   const strict = opts.flag('strict') === true;
+  // The diagram settings as written (#2427): a key the engine does not
+  // read (`diagrams.fontFamily`), a list given as an object map.
+  const configWarnings = diagramConfigWarnings(book.config);
+  for (const w of configWarnings) reporter.warn({ kind: w.kind, severity: 'warning', message: formatWarning(w), at: 'config', data: { path: w.path, value: w.value, ...(w.suggestion ? { suggestion: w.suggestion } : {}) } });
   const pattern = opts.string('pattern') ?? '{id}.{ext}';
   const entries: DiagramEntry[] = [];
-  let failed = false;
+  let failed = strict && configWarnings.length > 0;
   const names = new Set<string>();
   for (const [i, target] of targets.entries()) {
     const t0 = performance.now();

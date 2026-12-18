@@ -11,6 +11,8 @@ import { collectChoiceWarnings, collectNumeralsWarnings } from './choices.js';
 import { collectContentInConfigWarnings } from './contentInConfig.js';
 import { collectCalloutStyleWarnings, collectLabelIconWarnings, collectDesignAnchorWarnings, collectDesignPathWarnings, collectDesignKeyWarnings, collectDesignLinkWarnings, collectDesignCompositingWarnings, collectBoxShapeWarnings, collectConnectorWarnings, collectTextOverWarnings, collectFenceConditionWarnings } from './design.js';
 import { collectUnknownKeyWarnings } from './unknownKeys.js';
+import { collectSectionKeyWarnings } from './sectionKeys.js';
+import { checkConfigShapes } from '../configShapes.js';
 import { collectDieCutWarnings } from './dieCuts.js';
 import { collectProductionWarnings } from './production.js';
 import { collectCoverWarnings } from './cover.js';
@@ -60,6 +62,9 @@ import { collectValueWarnings, collectSideColumnWarnings, collectColumnCountWarn
  *   tab's `position` outside its choices, a joined tab with an `offset`;
  * - a design element's `when` / `unless` that names no attribute, or that
  *   a heading, part or box design would ignore (#1087);
+ * - a list given as something else (`configTypeMismatch`, #2427), and
+ *   the keys of the diagram settings and the plain sections (`page`,
+ *   `layout`, `bodyText`…) with curated hints (`unknownConfigKey`, #2427);
  * - the exercise styles and settings (#1226): keys they do not have, words
  *   outside their choices, numbering styles the engine does not know;
  * - a chapter style that sets what stays the book's
@@ -73,10 +78,14 @@ import { collectValueWarnings, collectSideColumnWarnings, collectColumnCountWarn
  *   boxes the cover leaves out or changes (see `collectCoverWarnings`).
  * Pure.
  */
-export function collectConfigWarnings(config: PostextConfig | undefined, options: ConfigWarningOptions = {}): ConfigWarning[] {
-  if (!config) return [];
+export function collectConfigWarnings(given: PostextConfig | undefined, options: ConfigWarningOptions = {}): ConfigWarning[] {
+  if (!given) return [];
+  // A list given as something else (#2427): reported, and left out of the
+  // checks below, which iterate it.
+  const { config, misshapen } = checkConfigShapes(given);
   return [
-    ...collectValueWarnings(config), ...collectSideColumnWarnings(config), ...collectColumnCountWarnings(config), ...collectUnknownKeyWarnings(config),
+    ...misshapen.map((m): ConfigWarning => ({ kind: 'configTypeMismatch', path: m.path, value: m.found, used: 'array' })),
+    ...collectValueWarnings(config), ...collectSideColumnWarnings(config), ...collectColumnCountWarnings(config), ...collectUnknownKeyWarnings(config), ...collectSectionKeyWarnings(config),
     ...collectCjkGridWarnings(config), ...collectChoiceWarnings(config), ...collectNumeralsWarnings(config),
     ...collectPageTemplateWarnings(config, options), ...collectCalloutStyleWarnings(config), ...collectLabelIconWarnings(config),
     ...collectContentInConfigWarnings(config, options),

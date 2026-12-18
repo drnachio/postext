@@ -3616,6 +3616,8 @@
     "warningsUnknownConfigKeySuggestion": "Intendevi __suggestion__?",
     "warningsUnknownConfigValueTitle": "Valore di impostazione sconosciuto",
     "warningsUnknownConfigValueDetail": "Non è uno dei valori che questa impostazione accetta: il motore usa __used__.",
+    "warningsConfigTypeMismatchTitle": "Impostazione che dovrebbe essere un elenco",
+    "warningsConfigTypeMismatchDetail": "Questa impostazione è un elenco (un array di voci, ciascuna con il suo id), non una mappa di oggetti né un valore singolo. Il motore la ignora: scrivila come [ … ].",
     "warningsCalloutStyleExtendsUnknownTitle": "Stile di riquadro basato su uno stile inesistente",
     "warningsCalloutStyleExtendsUnknownDetail": "Nessuno stile di riquadro ha questo id. Lo stile resta autonomo, con i valori predefiniti per ciò che non imposta.",
     "warningsCalloutStyleExtendsCycleTitle": "Stili di riquadro basati l’uno sull’altro in un ciclo",

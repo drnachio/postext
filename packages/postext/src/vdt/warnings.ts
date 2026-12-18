@@ -127,9 +127,14 @@ export interface ConfigWarning {
    *  `accessible`, `archive.attach` and `print.standard`) asks what no file
    *  can meet. `suggestion` is the problem (`unknown`, `twoPdfA`,
    *  `pdfA4WithUa1`, `pdfA4WithPdfX`, `untagged`, `attachNotAllowed`),
-   *  `value` the target, `used` what the writer keeps instead. */
+   *  `value` the target, `used` what the writer keeps instead.
+   *
+   *  `configTypeMismatch` (#2427): a list of the config (`diagrams.classes`,
+   *  `calloutStyles`, `colorPalette`…) given as something else, typically
+   *  an object map of ids; it is ignored. `value` is what was given
+   *  (`object`), `used` the type the setting takes (`array`). */
   kind: 'unknownNumberFormat' | 'fontFamilyStack' | 'sideColumnPercentClamped' | 'columnCountClamped' | 'unknownConfigKey' | 'cjkGridClamped' | 'unknownConfigValue' | 'unknownNumerals' | 'lineNumbersUnsupported' | 'wrapUnsupported' | 'contentInConfig'
-    | 'calloutStyleExtendsUnknown' | 'calloutStyleExtendsCycle' | 'chapterStyleBookSetting' | 'pdfConformanceConflict'
+    | 'calloutStyleExtendsUnknown' | 'calloutStyleExtendsCycle' | 'chapterStyleBookSetting' | 'pdfConformanceConflict' | 'configTypeMismatch'
     | PageTemplateWarningKind;
   /** Where the value sits in the config, e.g.
    *  `orderedLists.levels[1].numberFormat`, `header.elements[0].fontFamily`,
