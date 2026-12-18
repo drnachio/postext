@@ -40,7 +40,7 @@ const INTERRUPTIONS: Record<Extract<EpubReadingOrderIssue, { kind: 'interruptedP
 
 function readingOrderMessage(issue: EpubReadingOrderIssue): string {
   if (issue.kind === 'headingSkip') {
-    return `heading “${issue.text}” (level ${issue.to}) follows a level-${issue.from} heading: a reflowable EPUB renumbers it ${issue.from + 1}; give it level ${issue.from + 1} or add the level it skips`;
+    return `heading “${issue.text}” (level ${issue.to}) follows a level-${issue.from} heading: a reflowable EPUB writes it as a level-${issue.from + 1} heading; give it level ${issue.from + 1} or add the level it skips`;
   }
   return `${INTERRUPTIONS[issue.interruption]} is read in the middle of a sentence in a reflowable EPUB (“${issue.before}” | “${issue.after}”): move it after the paragraph, or join the two parts`;
 }
