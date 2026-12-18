@@ -4,7 +4,7 @@ import { ChapterOpener } from "@/components/brand/ChapterOpener";
 import { Kicker } from "@/components/brand/Kicker";
 import { PageMock } from "../PageMock";
 import { siteLocale, type SiteLocale } from "@/i18n/locales";
-import { NewTabNote } from "@/components/ui/NewTabNote";
+import { Link } from "@/i18n/navigation";
 
 /** The markdown the miniature page is set from, per language. */
 const SOURCE: Record<SiteLocale, string> = {
@@ -250,17 +250,14 @@ export async function AboutSection() {
           <p>{abbreviate(t("paragraph1"), locale, ["css"])}</p>
           <p>
             {abbreviate(t("paragraph2prefix"), locale, ["dom"])}
-            <a
-              href="https://github.com/chenglou/pretext"
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              href="/docs/architecture"
               className="font-semibold text-brand underline decoration-brand/30 underline-offset-4 hover:decoration-brand"
             >
-              {/* A package name: left to right inside an Arabic sentence. */}
-              <bdi dir="ltr">{t("pretextLink")}</bdi>
-              <NewTabNote />
-            </a>
-            {t("paragraph2suffix")}
+              {/* Technical names stay left-to-right inside an Arabic sentence. */}
+              <bdi dir="ltr">{t("engineLink")}</bdi>
+            </Link>
+            {abbreviate(t("paragraph2suffix"), locale, ["dom"])}
           </p>
         </div>
 

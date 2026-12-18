@@ -134,7 +134,7 @@ Na prática, o contraste salta aos olhos. Em uma composição gulosa, você enco
 
 O Postext implementa o algoritmo completo no módulo `knuthPlass/` do pacote principal: um núcleo de programação dinâmica (nós ativos, deméritos e retrocesso) conectado a dois adaptadores que convertem o texto no modelo caixa-cola-penalidade:
 
-- **Caminho de texto simples**: usa `@chenglou/pretext` para medir sem depender de DOM. O Pretext entrega as larguras de segmentos e hífens discricionários, e o Postext as converte em primitivas KP.
+- **Caminho de texto simples**: usa o medidor simples integrado sem DOM do Postext (`measure/plain/`), convertendo as larguras de segmentos e hífens discricionários diretamente em primitivas KP.
 - **Caminho de texto rico**: trata trechos com negrito e itálico medindo diretamente em Canvas. Cada trecho estilizado gera uma ou mais caixas, com pontos de hifenização convertidos em penalidades.
 
 O núcleo de programação dinâmica existe em duas versões que produzem exatamente as mesmas quebras: em TypeScript e, desde o postext 1.33, em Rust compilado para WebAssembly — usado por padrão por ser mais rápido. A implementação em TypeScript assume enquanto o módulo Wasm carrega ou em ambientes sem WebAssembly, sem nunca alterar a paginação (veja [O quebrador de linhas (WebAssembly)](/pt/docs/configuration-programmatic-usage#o-quebrador-de-linhas-webassembly)).
@@ -151,7 +151,7 @@ A quebra de linhas também conversa diretamente com os demais recursos editoriai
 
 Veja [Formato do documento › Recursos](/pt/docs/document-format-resources#recursos), [Estilo de tabela](/pt/docs/configuration-resources#estilo-de-tabela) e [Estilo de legenda](/pt/docs/configuration-resources#estilo-de-legenda) para mais detalhes.
 
-**Comportamento de reserva**: se o Knuth-Plass não encontrar nenhuma sequência válida de quebras (o que pode ocorrer em colunas muito estreitas ou diante de palavras gigantescas), o motor recorre ao `layoutNextLine()` guloso do Pretext para que a diagramação nunca trave.
+**Comportamento de reserva**: se o Knuth-Plass não encontrar nenhuma sequência válida de quebras (o que pode ocorrer em colunas muito estreitas ou diante de palavras gigantescas), o motor recorre ao seu quebrador guloso integrado `layoutNextLine()` para que a diagramação nunca trave.
 
 
 ## Hifenização
@@ -162,7 +162,7 @@ Hifenização e justificação caminham juntas. Sem hifenização, a única saí
 
 ### Padrões com a qualidade do TeX
 
-O Postext usa o **Hypher** (`hypher` v0.2.5) apoiado nos **padrões de hifenização TeX/Liang** — a mesma base adotada pelo TeX desde 1983. Esses padrões condensam regras de divisão silábica extraídas pelo algoritmo de Frank Liang a partir de grandes dicionários e corpora reais.
+O Postext hifeniza com seu **motor integrado de hifenização TeX/Liang em Rust puro** (`postext-hyphen`, usando uma *trie* CSR plana e compacta sobre palavras UTF-16, com reserva em TypeScript quando o WebAssembly não está disponível), apoiado nos **padrões de hifenização TeX/Liang** — a mesma base adotada pelo TeX desde 1983. Esses padrões condensam regras de divisão silábica extraídas pelo algoritmo de Frank Liang a partir de grandes dicionários e corpora reais.
 
 As regras atribuem pesos numéricos às posições dentro da palavra: números ímpares liberam a quebra e números pares a proíbem. Cada idioma define ainda `leftmin` e `rightmin`, garantindo um mínimo de caracteres antes e depois do hífen. Em inglês (`en-us`), por exemplo, esses valores costumam ser `2` e `3`: ao menos duas letras antes do hífen e três depois.
 
@@ -201,7 +201,7 @@ As regras atribuem pesos numéricos às posições dentro da palavra: números �
   </tbody>
 </table>
 
-Cada idioma carrega seu próprio conjunto de padrões. As instâncias do Hypher são criadas sob demanda e mantidas em cache: apenas a primeira chamada de uma língua paga o custo de inicialização. Códigos com região aproveitam os padrões do idioma-base (`'es-ES'` usa `'es'`, `'en-GB'` usa `'en-us'`). Se um idioma não tiver tabela própria, o motor recorre a `en-us` e registra um único aviso no console (veja [Hifenização](/pt/docs/configuration-language#hifenização) na referência de configuração). Chinês, japonês e coreano fogem à regra: são compostos sem hifenização e sem aviso, quebrando livremente entre caracteres (veja [Chinês, japonês e coreano](#chinês-japonês-e-coreano)).
+Cada idioma carrega seu próprio conjunto de padrões. As instâncias do hifenizador são criadas sob demanda e mantidas em cache: apenas a primeira chamada de uma língua paga o custo de inicialização. Códigos com região aproveitam os padrões do idioma-base (`'es-ES'` usa `'es'`, `'en-GB'` usa `'en-us'`). Se um idioma não tiver tabela própria, o motor recorre a `en-us` e registra um único aviso no console (veja [Hifenização](/pt/docs/configuration-language#hifenização) na referência de configuração). Chinês, japonês e coreano fogem à regra: são compostos sem hifenização e sem aviso, quebrando livremente entre caracteres (veja [Chinês, japonês e coreano](#chinês-japonês-e-coreano)).
 
 Desde o postext 1.14, o **catalão** aplica integralmente as normas do Institut d'Estudis Catalans (*Llibre d'estil*, capítulo VI):
 
@@ -212,7 +212,7 @@ Desde o postext 1.14, o **catalão** aplica integralmente as normas do Institut 
 - Compostos com prefixos comuns dividem no limite do prefixo (`vos-altres`, `cel-obert`, `ben-estar`).
 - Para manter inteiras formas com pronomes enclíticos e quebrar apenas no hífen já existente (`portar-` | `lo`), conforme recomenda o IEC, defina [`hyphenation.compounds`](/pt/docs/configuration-language#hifenização) como `false`.
 
-### Por que o Hypher (e não um algoritmo próprio)
+### Por que padrões TeX/Liang (e não uma heurística própria)
 
 Nas primeiras versões, o Postext usava uma **heurística própria baseada em vogais**: identificava sílabas procurando encontros vocálicos, prefixos comuns (`over-`, `under-`, `inter-`) e sufixos frequentes (`-tion`, `-ment`, `-sion`). Era leve e veloz, mas esbarrava em limites inevitáveis:
 
@@ -221,7 +221,7 @@ Nas primeiras versões, o Postext usava uma **heurística própria baseada em vo
     <tr>
       <th>Aspecto</th>
       <th>Heurística própria</th>
-      <th>Hypher (padrões TeX)</th>
+      <th>Padrões TeX/Liang (<code>postext-hyphen</code>)</th>
     </tr>
   </thead>
   <tbody>
@@ -248,7 +248,7 @@ Nas primeiras versões, o Postext usava uma **heurística própria baseada em vo
     <tr>
       <td><strong>Tamanho do bundle</strong></td>
       <td>~170 linhas, sem dependências.</td>
-      <td>Núcleo do Hypher com ~3 KB. Cada tabela de idioma soma 20–80 KB (5–20 KB em gzip). O motor inclui os 54 conjuntos de padrões.</td>
+      <td>O motor <code>postext-hyphen</code> vem integrado sem dependências npm. Cada tabela de idioma soma 20–80 KB (5–20 KB em gzip). O motor inclui os 54 conjuntos de padrões.</td>
     </tr>
     <tr>
       <td><strong>Desempenho</strong></td>
@@ -262,7 +262,7 @@ A troca compensa com folga: alguns kilobytes a mais no pacote em troca de rigor 
 
 ### Como a hifenização se integra ao Knuth-Plass
 
-Antes de entrar no Knuth-Plass, o texto passa pelo Hypher, que insere **hífens discricionários** (*soft hyphens*, Unicode `\u00AD`) em cada ponto de divisão válido. Esses marcadores invisíveis viram **penalidades** KP de custo `50` com `flagged: true`.
+Antes de entrar no Knuth-Plass, o texto passa pelo motor de hifenização, que insere **hífens discricionários** (*soft hyphens*, Unicode `\u00AD`) em cada ponto de divisão válido. Esses marcadores invisíveis viram **penalidades** KP de custo `50` com `flagged: true`.
 
 Assim, o algoritmo avalia cortes hifenizados em pé de igualdade com os espaços entre palavras. Se usar um hífen reduzir o total de deméritos mais do que esticar a linha, ele corta a palavra; caso contrário, mantém a palavra inteira.
 
@@ -425,7 +425,7 @@ Existe apenas uma exceção pontual. Como no TeX, o Knuth-Plass pode aceitar uma
 A propriedade `bodyText.optimalLineBreaking` (padrão: `true`) define o algoritmo de quebra usado pelo motor:
 
 - **`true`**: programação dinâmica de Knuth-Plass. Avalia o parágrafo inteiro e escolhe o ótimo global — recomendado para qualquer texto justificado. Também rege o texto corrido em bandeira por meio de `bodyText.optimalRagged` (ativo por padrão): os espaços mantêm largura fixa enquanto o algoritmo penaliza linhas curtas demais (uma linha `3 em` menor que a medida custa o mesmo que uma linha justificada em `maxWordSpacing`), resultando em uma margem direita mais harmoniosa e sujeita às regras de linha curta.
-- **`false`**: quebra gulosa (*first-fit*) via `layoutNextLine()` do Pretext. Mais rápida, porém com espaçamento irregular; útil apenas quando velocidade extrema importa mais que refinamento tipográfico (como em prévias em tempo real de textos gigantescos).
+- **`false`**: quebra gulosa (*first-fit*) via quebrador integrado `layoutNextLine()`. Mais rápida, porém com espaçamento irregular; útil apenas quando velocidade extrema importa mais que refinamento tipográfico (como em prévias em tempo real de textos gigantescos).
 
 Mesmo com `optimalLineBreaking: true`, se não existir nenhuma solução viável (colunas minúsculas ou palavras maiores que a largura), o motor aciona automaticamente a quebra gulosa apenas para aquele parágrafo.
 

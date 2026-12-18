@@ -698,7 +698,7 @@ Ten en cuenta que `prepareFonts` activa esta vigilancia por defecto (pasa `watch
 Medir el texto es la operación más costosa de todo el proceso de composición. Postext reduce drásticamente ese trabajo mediante dos niveles de caché:
 
 - **Caché de bloques por documento (`createMeasurementCache()`)**: guarda el resultado de medir cada párrafo indexado por su texto, fuentes, ancho de columna, opciones de partición y diccionario de separación silábica. Pásala como tercer argumento a `buildDocument` o `buildDocumentAsync`: así, al editar una palabra en un libro largo, solo se vuelven a medir los párrafos modificados. El resultado en caché es idéntico al de una medición desde cero (en postext 1.4.1 se corrigió un detalle por el que se perdía la marca de última línea corta). Además, cada caché rastrea la generación de fuentes activa: si cambian las variantes de una familia, descarta automáticamente solo los bloques afectados.
-- **Cachés globales de anchos**: los anchos de palabra se comparten a nivel de módulo por cadena de fuente junto con la caché interna de Pretext. Al detectarse cambios tipográficos (al compilar o desde `watchFonts`, `prepareFonts` o `loadBundleFonts`), el motor expulsa los anchos de esa familia y vacía la caché de Pretext.
+- **Cachés globales de anchos**: los anchos de palabra se comparten a nivel de módulo por cadena de fuente junto con la caché interna de preparación de párrafos planos. Al detectarse cambios tipográficos (al compilar o desde `watchFonts`, `prepareFonts` o `loadBundleFonts`), el motor expulsa los anchos de esa familia y vacía la caché de preparación de párrafos planos.
 
 ```ts
 import { buildDocument, createMeasurementCache, evictFontFamilies, clearMeasurementCache } from 'postext';
@@ -1048,7 +1048,7 @@ try {
 }
 ```
 
-El motor consulta `shouldCancel` una vez por cada bloque de primer nivel durante la colocación. Aunque no interrumpe a Pretext a mitad de una línea, ofrece una granularidad de unos pocos milisegundos, más que suficiente para que la escritura en directo se mantenga ágil.
+El motor consulta `shouldCancel` una vez por cada bloque de primer nivel durante la colocación. Aunque no interrumpe la medición de líneas a mitad de una línea, ofrece una granularidad de unos pocos milisegundos, más que suficiente para que la escritura en directo se mantenga ágil.
 
 ### Exportar PDF desde el worker
 

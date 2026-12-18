@@ -707,7 +707,7 @@ const off = onFontsChanged((families) => relayout());
 La mesure typographique des caractères constitue l’étape la plus coûteuse de la composition. Deux niveaux de cache permettent d’en réduire drastiquement le coût :
 
 - **Un cache de blocs sous votre contrôle.** `createMeasurementCache()` crée un `MeasurementCache` qui mémorise chaque paragraphe mesuré en l’indexant par son texte, ses fontes, sa justification, ses règles de coupure et son dictionnaire de césure. Passez-le en troisième argument à `buildDocument` (ou `buildDocumentAsync`) pour réutiliser les mesures d’une passe de placement à l’autre et entre deux constructions successives : dans un éditeur interactif, seules les lignes modifiées par la frappe sont remesurées. Un paragraphe lu depuis le cache est strictement équivalent à une mesure à neuf : la composition reste identique à celle d’un appel sans cache (dans postext 1.4.1, un paragraphe en cache perdait la marque de sa ligne creuse, ce qui pouvait modifier le resserrement des fins de paragraphe ou l’équilibrage des colonnes). Chaque entrée retient aussi sa génération de polices : dès qu’une fonte arrive ou disparaît dans une famille, la consultation suivante purge les blocs concernés afin de ne jamais recycler des mesures réalisées avec une police de repli.
-- **Des caches globaux de largeurs.** Les largeurs de mots sont conservées par chaîne de police au niveau du module, partagées entre toutes les constructions de la page, tandis que `pretext` gère son propre cache interne. Dès que les fontes d’une famille évoluent (au début d’une construction, ou via `watchFonts`, `prepareFonts` et `loadBundleFonts`), le moteur purge les largeurs de cette famille ; le cache de `pretext` n’étant pas indexé par famille, il est alors vidé intégralement.
+- **Des caches globaux de largeurs.** Les largeurs de mots sont conservées par chaîne de police au niveau du module, partagées entre toutes les constructions de la page, aux côtés du cache interne de préparation des paragraphes en texte brut. Dès que les fontes d’une famille évoluent (au début d’une construction, ou via `watchFonts`, `prepareFonts` et `loadBundleFonts`), le moteur purge les largeurs de cette famille et vide le cache de préparation du texte brut.
 
 ```ts
 import { buildDocument, createMeasurementCache, evictFontFamilies, clearMeasurementCache } from 'postext';
@@ -1053,7 +1053,7 @@ try {
 }
 ```
 
-`shouldCancel` est interrogé à chaque bloc de premier niveau durant le placement. Cette annulation volontairement coopérative n’interrompt pas `pretext` en plein milieu d’une ligne, mais offre une granularité de quelques millisecondes — largement suffisante pour qu’une frappe rapide n’attende jamais la fin d’une passe périmée.
+`shouldCancel` est interrogé à chaque bloc de premier niveau durant le placement. Cette annulation volontairement coopérative n’interrompt pas la mesure de ligne en plein milieu d’une ligne, mais offre une granularité de quelques millisecondes — largement suffisante pour qu’une frappe rapide n’attende jamais la fin d’une passe périmée.
 
 ### Piloter l’export PDF depuis le worker
 

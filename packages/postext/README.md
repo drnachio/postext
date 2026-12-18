@@ -2,7 +2,7 @@
 
 **A programmable typesetter for the web.**
 
-postext is a layout engine that takes semantic content — enriched markdown with referenced resources — and applies professional editorial layout rules to produce publication-grade output. Built on top of [`@chenglou/pretext`](https://github.com/chenglou/pretext) for DOM-free, pixel-perfect text measurement.
+postext is a zero-dependency layout engine that takes semantic content — enriched Markdown with referenced resources — and applies professional editorial layout rules to produce publication-grade output. Powered by its built-in Rust/WebAssembly engine (`rustybuzz` + `ttf-parser` OpenType shaping, Knuth–Plass line breaking, TeX/Liang hyphenation, Unicode 18 BiDi, CJK composition, and pure-Rust WOFF2/DEFLATE codecs) with a native N-API acceleration path on Node/CLI — DOM-free and pixel-identical across browser, Web Worker, CLI, and server.
 
 **Website:** [postext.dev](https://postext.dev/)
 
@@ -136,21 +136,14 @@ const { bytes } = await createBundle({ name: 'My Book', chapters: [{ markdown: '
 
 See [Bundles](https://postext.dev/en/docs/configuration-bundles#bundles-postext-files) for the full API, the PDF adapters and live examples.
 
-## With pretext
+## Architecture & Dependencies
 
-postext is designed to work alongside [`@chenglou/pretext`](https://github.com/chenglou/pretext). **pretext** measures how much space text needs (DOM-free, 300-600x faster than DOM measurement). **postext** uses those measurements to make editorial layout decisions.
+`postext` has **zero runtime npm dependencies**. Its core algorithms live in a unified Rust workspace compiled to WebAssembly (`postext-wasm`, bundled inside the package) with an optional native Rust N-API addon (`postext-native` + Rayon parallelism) on Node and the CLI:
 
-```ts
-import { prepare, layout } from '@chenglou/pretext';
-import { buildDocument } from 'postext';
-
-// pretext: measure text dimensions
-const prepared = prepare(paragraphText, '16px/1.5 Inter');
-const { height } = layout(prepared, columnWidth, 24);
-
-// postext: apply layout rules
-const doc = buildDocument(content, config);
-```
+- **OpenType shaping & font-file measurement** — `rustybuzz` + `ttf-parser` (`postext-shaping`, `measureWithFontFiles`) and built-in DOM-free text measurement (`postext-measure`).
+- **Typography & script engines** — Knuth–Plass line breaking (`postext-linebreak`), TeX/Liang hyphenation (`postext-hyphen`), Southeast Asian word segmentation (`postext-wordseg`), Unicode 18 BiDi (`postext-bidi`), Arabic kashida (`postext-kashida`), and CJK horizontal/vertical composition.
+- **Parsing, layout & codecs** — Enriched-Markdown parser (`postext-parse`), layout/VDT kernels (`postext-layout`), 3D CMYK color LUTs (`postext-colorlut`), DEFLATE/zlib/PKZIP (`postext-compress`), and pure-Rust WOFF2 decoding (`wuff` + `brotli-decompressor`).
+- **Bundled / optional capabilities** — MathJax (bundled for LaTeX → SVG), `harfbuzz-subset.wasm` (variable-font instancing), and optional peer dependencies for `react` (`postext/react`), `verovio` (music notation), and `speech-rule-engine` (accessible math speech).
 
 ## Full Documentation
 

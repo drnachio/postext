@@ -138,7 +138,7 @@ Der Unterschied fällt sofort ins Auge. In einem zeilenweisen Satz begegnen Ihne
 
 Postext kapselt den vollständigen Knuth-Plass-Algorithmus im Modul `knuthPlass/` des Kernpakets: einen Löser auf Basis dynamischer Programmierung (aktive Knoten, Demerits, Rückverfolgung) und zwei Adapterpfade, die Text in Boxen, Glues und Penaltys übersetzen:
 
-- **Pfad für reinen Text**: Nutzt `@chenglou/pretext` für die DOM-freie Textmessung und überführt Segmentbreiten sowie bedingte Trennstriche direkt in Knuth-Plass-Elemente.
+- **Pfad für reinen Text**: Nutzt das eingebaute, DOM-freie Messmodul für reinen Text (`measure/plain/`) und überführt Segmentbreiten sowie bedingte Trennstriche direkt in Knuth-Plass-Elemente.
 - **Pfad für formatierten Text**: Misst fette, kursive und gemischte Auszeichnungen über Canvas und zerlegt jedes formatierte Token in Boxen mit Trenn-Penaltys.
 
 Der Kern der dynamischen Programmierung existiert in zwei absolut deckungsgleichen Fassungen: in TypeScript und – seit postext 1.33 – in Rust, kompiliert nach WebAssembly. Nach der Initialisierung übernimmt standardmäßig die schnellere WebAssembly-Fassung, während TypeScript während des Starts oder in Umgebungen ohne WebAssembly einspringt. Da beide identische Umbrüche liefern, ändert das aktive Backend das Layout niemals (siehe [Der Zeilenumbrecher (WebAssembly)](/de/docs/configuration-programmatic-usage#der-zeilenumbrecher-webassembly)).
@@ -153,7 +153,7 @@ Rund um den Zeilenumbruch liegt die Textmessung im Modul `measure/` (Messpfade f
 
 Auch mit besonderen Inhaltsarten arbeitet der Zeilenumbruch nahtlos zusammen: Gleitende Ressourcen belegen das obere oder untere Band einer Spalte bzw. Seite und verkürzen dadurch die verfügbare Spaltenhöhe für Waisen-, Witwen- und Restraumregeln. Legenden und Tabellenzellen werden als formatierte Textläufe in ihren eigenen Schriften umbrochen; abgesetzte Formeln bleiben zentriert und unteilbar – weder umbrochen noch im Blocksatz gestreckt. Details dazu finden Sie unter [Dokumentformat › Ressourcen](/de/docs/document-format-resources#ressourcen) sowie [Konfiguration › Tabellenstil](/de/docs/configuration-resources#tabellenstil) und [Legendenstil](/de/docs/configuration-resources#legendenstil).
 
-**Rückfallverhalten**: Findet Knuth-Plass keine gültige Umbruchfolge (etwa in extrem schmalen Spalten oder bei überlangen Wörtern), greift die Engine automatisch auf die Greedy-Funktion `layoutNextLine()` von Pretext zurück – der Umbruch läuft so in jedem Fall sauber zu Ende.
+**Rückfallverhalten**: Findet Knuth-Plass keine gültige Umbruchfolge (etwa in extrem schmalen Spalten oder bei überlangen Wörtern), greift die Engine automatisch auf ihren eingebauten Greedy-Umbrecher `layoutNextLine()` zurück – der Umbruch läuft so in jedem Fall sauber zu Ende.
 
 
 ## Silbentrennung
@@ -164,7 +164,7 @@ Silbentrennung und Blocksatz gehören untrennbar zusammen. Ohne Silbentrennung l
 
 ### Trennmuster in TeX-Qualität
 
-Postext trennt Wörter über **Hypher** (`hypher` v0.2.5) auf Grundlage der **TeX-Trennmuster nach Frank Liang**. Das sind dieselben Regelwerke, auf die TeX seit 1983 baut – kompakte, aus umfangreichen Wortkorpora gewonnene Muster für Silbengrenzen.
+Postext trennt Wörter mit seiner eingebauten, rein in Rust geschriebenen **TeX/Liang-Silbentrennungs-Engine** (`postext-hyphen`, auf Basis eines kompakten, flachen CSR-Tries über UTF-16-Wörter, mit TypeScript-Rückfallpfad bei fehlendem WebAssembly) auf Grundlage der **TeX-Trennmuster nach Frank Liang**. Das sind dieselben Regelwerke, auf die TeX seit 1983 baut – kompakte, aus umfangreichen Wortkorpora gewonnene Muster für Silbengrenzen.
 
 Jede Sprachdatei kodiert überlappende, nummerierte Regeln über einem Wort: Ungerade Ziffern erlauben dort eine Trennung, gerade Ziffern verbieten sie. Die Parameter `leftmin` und `rightmin` sichern eine Mindestanzahl an Buchstaben vor und nach dem Trennstrich – im Englischen (`en-us`) beispielsweise mindestens 2 Zeichen davor und 3 dahinter.
 
@@ -203,7 +203,7 @@ Jede Sprachdatei kodiert überlappende, nummerierte Regeln über einem Wort: Ung
   </tbody>
 </table>
 
-Jede Sprache lädt ihren eigenen Mustersatz. Hypher-Instanzen werden erst bei Bedarf erzeugt und anschließend zwischengespeichert – nur der allererste Aufruf einer Sprache trägt Initialisierungskosten, alle weiteren erfolgen sofort. Sprachkennungen mit Region ordnet Postext automatisch ihrer Basissprache zu (`'es-ES'` trennt mit `'es'`, `'en-GB'` mit `'en-us'`). Fehlt eine Sprache in der Tabelle, fällt die Trennung mit einer einmaligen Konsolenwarnung auf `en-us` zurück (siehe [Silbentrennung](/de/docs/configuration-language#silbentrennung)). Chinesisch, Japanisch und Koreanisch bilden die Ausnahme: Sie setzen ohne Silbentrennung und ohne Warnung und brechen unmittelbar zwischen den Zeichen um (siehe [Chinesisch, Japanisch und Koreanisch](#chinesisch-japanisch-und-koreanisch) weiter unten).
+Jede Sprache lädt ihren eigenen Mustersatz. Die Trenn-Tries werden erst bei Bedarf aufgebaut und anschließend zwischengespeichert – nur der allererste Aufruf einer Sprache trägt Initialisierungskosten, alle weiteren erfolgen sofort. Sprachkennungen mit Region ordnet Postext automatisch ihrer Basissprache zu (`'es-ES'` trennt mit `'es'`, `'en-GB'` mit `'en-us'`). Fehlt eine Sprache in der Tabelle, fällt die Trennung mit einer einmaligen Konsolenwarnung auf `en-us` zurück (siehe [Silbentrennung](/de/docs/configuration-language#silbentrennung)). Chinesisch, Japanisch und Koreanisch bilden die Ausnahme: Sie setzen ohne Silbentrennung und ohne Warnung und brechen unmittelbar zwischen den Zeichen um (siehe [Chinesisch, Japanisch und Koreanisch](#chinesisch-japanisch-und-koreanisch) weiter unten).
 
 **Katalanisch** folgt seit postext 1.14 den Regeln des Institut d’Estudis Catalans (*Llibre d’estil*, Kapitel VI):
 
@@ -214,7 +214,7 @@ Jede Sprache lädt ihren eigenen Mustersatz. Hypher-Instanzen werden erst bei Be
 - Gängige Wörter mit Präfix trennen sauber am Präfix (`vos-altres`, `cel-obert`, `ben-estar`).
 - Sollen Wörter mit enklitischen Pronomen gemäß IEC-Empfehlung nur am eigenen Bindestrich getrennt werden (`portar-` | `lo`), setzen Sie [`hyphenation.compounds`](/de/docs/configuration-language#silbentrennung) auf `false`.
 
-### Warum Hypher (und kein eigener Algorithmus)
+### Warum TeX/Liang-Muster (und kein eigener Algorithmus)
 
 Frühe Versionen von Postext arbeiteten mit einer **eigenen Heuristik auf Vokalbasis**, die nach Vokalgruppen, geläufigen Vorsilben (`over-`, `under-`, `inter-`) und Endungen (`-tion`, `-ment`, `-sion`) suchte. Das war kompakt und schnell, stieß aber rasch an Grenzen:
 
@@ -223,7 +223,7 @@ Frühe Versionen von Postext arbeiteten mit einer **eigenen Heuristik auf Vokalb
     <tr>
       <th>Aspekt</th>
       <th>Eigene Heuristik</th>
-      <th>Hypher (TeX-Muster)</th>
+      <th>TeX/Liang-Muster (<code>postext-hyphen</code>)</th>
     </tr>
   </thead>
   <tbody>
@@ -250,7 +250,7 @@ Frühe Versionen von Postext arbeiteten mit einer **eigenen Heuristik auf Vokalb
     <tr>
       <td><strong>Bundle-Größe</strong></td>
       <td>ca. 170 Codezeilen, keine Abhängigkeiten.</td>
-      <td>Der Hypher-Kern misst rund 3 KB. Jede Sprachdatei fügt 20–80 KB hinzu (mit gzip 5–20 KB). Die Engine bringt alle 54 Mustersätze mit.</td>
+      <td>Die Engine <code>postext-hyphen</code> ist ohne externe Abhängigkeiten direkt in das Rust/WASM-Modul eingebettet (mit TypeScript-Rückfallpfad). Jede Sprachdatei fügt 20–80 KB hinzu (mit gzip 5–20 KB). Die Engine bringt alle 54 Mustersätze mit.</td>
     </tr>
     <tr>
       <td><strong>Geschwindigkeit</strong></td>
@@ -264,7 +264,7 @@ Die Abwägung ist eindeutig: ein moderat größeres Bundle gegen deutlich höher
 
 ### Wie die Silbentrennung mit Knuth-Plass zusammenspielt
 
-Bevor Text an Knuth-Plass übergeben wird, fügt Postext mithilfe von Hypher an jeder zulässigen Silbengrenze einen unsichtbaren **bedingten Trennstrich** (Unicode `\u00AD`) ein. Der Adapter übersetzt jeden dieser Punkte in eine markierte Knuth-Plass-**Penalty** mit Kosten von `50`.
+Bevor Text an Knuth-Plass übergeben wird, fügt Postext mithilfe seiner eingebauten Trenn-Engine (`postext-hyphen`) an jeder zulässigen Silbengrenze einen unsichtbaren **bedingten Trennstrich** (Unicode `\u00AD`) ein. Der Adapter übersetzt jeden dieser Punkte in eine markierte Knuth-Plass-**Penalty** mit Kosten von `50`.
 
 Für den Algorithmus stehen Trennstellen damit gleichberechtigt neben natürlichen Wortzwischenräumen. Führt eine Silbentrennung zu niedrigeren Gesamt-Demerits als eine aufgerissene Zeile, trennt er das Wort; andernfalls bleibt es ungeteilt. Der Standard-Demerit für aufeinanderfolgende Trennungen (`3000`) unterbindet dabei wirksam zwei Trennstriche direkt untereinander – ganz wie es klassische Satzregeln fordern.
 
@@ -424,7 +424,7 @@ Es gibt eine einzige Ausnahme: Nach den üblichen TeX-Regeln kann Knuth-Plass ei
 Die Option `bodyText.optimalLineBreaking` (Standard `true`) bestimmt die Umbruchstrategie:
 
 - **`true`**: Der Knuth-Plass-Algorithmus auf Basis dynamischer Programmierung prüft alle Umbruchkombinationen und wählt die global beste Lösung – empfohlen für jeden anspruchsvollen Blocksatz. Bei aktiviertem `bodyText.optimalRagged` (Standard) setzt Knuth-Plass auch Fließtext im Flattersatz: Die Wortzwischenräume behalten ihre feste Breite, jede Zeile zahlt für ihren Rückstand gegenüber der Satzbreite (3 Geviert Rückstand kosten so viel wie eine Blocksatzzeile an der Grenze `maxWordSpacing`), der Flatterrand fällt gleichmäßiger aus, und die Ausgangszeilen-Regeln greifen.
-- **`false`**: Schaltet auf das Greedy-Verfahren (First Fit) über `layoutNextLine()` von Pretext um. Das rechnet schneller, liefert aber einen deutlich unruhigeren Satz – sinnvoll nur dann, wenn extreme Echtzeit-Durchsätze bei der Bearbeitung Vorrang vor Druckqualität haben.
+- **`false`**: Schaltet auf das Greedy-Verfahren (First Fit) über den eingebauten Umbrecher `layoutNextLine()` um. Das rechnet schneller, liefert aber einen deutlich unruhigeren Satz – sinnvoll nur dann, wenn extreme Echtzeit-Durchsätze bei der Bearbeitung Vorrang vor Druckqualität haben.
 
 Findet Knuth-Plass in einem Absatz keine gültige Lösung (etwa bei extrem schmalen Spalten oder überbreiten Wörtern), wechselt Postext für diesen Absatz automatisch zum Greedy-Verfahren.
 

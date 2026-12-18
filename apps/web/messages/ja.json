@@ -5,7 +5,7 @@
     "ogTitle": "Postext — ウェブで動く、プログラム可能な出版組版エンジン",
     "ogDescription": "すっきりとしたMarkdownを書くだけで、HTML、Canvas、EPUB、印刷用PDFに出版品質のページを生成します。",
     "ogImageAlt": "Postext — ウェブで動く、プログラム可能な出版組版エンジン",
-    "keywords": "組版システム, タイポグラフィ, 組版エンジン, markdown, pretext, 印刷用pdf, epub, 書籍組版, 段末そろえ, ウィドウ・オーファン防止, ハイフネーション, knuth-plass, ウェブ書籍"
+    "keywords": "組版システム, タイポグラフィ, 組版エンジン, markdown, rust, webassembly, 印刷用pdf, epub, 書籍組版, 段末そろえ, ウィドウ・オーファン防止, ハイフネーション, knuth-plass, ウェブ書籍"
   },
   "DocsIndex": {
     "metaTitle": "ドキュメント — Postext",
@@ -396,9 +396,9 @@
     "titleLine2": "そのままウェブの世界へ",
     "lead": "印刷の世界は500年かけて「美しいページの組み方」を磨いてきました。一方、ブラウザーは「画面のUIを描くこと」に進化しました。Postextは、この2つの世界をつなぎます。",
     "paragraph1": "現代のCSSにはFlexboxやGridなど優れた仕組みがありますが、本来は書籍を組むために設計されたものではありません。左右の段の高さをそろえたり、見出しだけがページ末に孤立するのを防いだり、読者が求める場所に図版を自然に収めたりする組版判断までは担えないのです。",
-    "paragraph2prefix": "Postextはまさにその課題を解決します。すっきりとしたMarkdownで本文を書き、見通しのよい設定でデザインのルールを定義するだけ。",
-    "pretextLink": "@chenglou/pretext",
-    "paragraph2suffix": "を活用してDOMの300〜600倍の速さでテキストを計測し、すべての行・図版・脚注の配置をミリ単位で計算。HTML、Canvas、EPUB、そして印刷入稿用PDFまで、まったく同じ仕上がりで描画します。",
+    "paragraph2prefix": "Postextはまさにその課題を解決します。すっきりとしたMarkdownで本文を書き、見通しのよい設定でデザインのルールを定義するだけ。外部依存のない",
+    "engineLink": "Rust・WebAssembly",
+    "paragraph2suffix": "エンジンがフォントファイルからDOMに触れずにテキストを計測し、すべての行・図版・脚注の配置をミリ単位で計算。HTML、Canvas、EPUB、そして印刷入稿用PDFまで、まったく同じ仕上がりで描画します。",
     "inputLabel": "あなたが書くMarkdown",
     "outputLabel": "Postextが組むページ",
     "inputAriaLabel": "Markdown入力のサンプル",

@@ -24,15 +24,12 @@ export async function Footer() {
             <p className="mt-5 max-w-sm font-body text-base leading-relaxed text-cream italic">{t("tagline")}</p>
             <p className="mt-4 font-sans text-sm text-mist">
               {t("builtWith")}{" "}
-              <a
-                href="https://github.com/chenglou/pretext"
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                href="/docs/architecture"
                 className="text-cream underline decoration-gold/40 underline-offset-4 hover:decoration-gold"
               >
-                @chenglou/pretext
-                <NewTabNote />
-              </a>
+                Rust &amp; WebAssembly
+              </Link>
             </p>
           </div>
 

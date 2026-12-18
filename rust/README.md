@@ -1,11 +1,23 @@
-# postext's Rust engine (research, #779)
+# postext's Rust engine
 
-A Cargo workspace beside the pnpm one. The engine crates do one thing each and have no dependencies. The bindings are thin crates over them.
+A Cargo workspace beside the pnpm one. Most engine crates have zero third-party dependencies (`shaping` uses `rustybuzz` + `ttf-parser`; `wasm`/`native` add `wuff` for WOFF2 decoding and `native` adds `rayon` for chapter & LUT parallelism).
 
 | Crate | What it is |
 |---|---|
+| `crates/shaping` | OpenType text shaping, glyph metrics, outlines, and COLR painting over `rustybuzz` and `ttf-parser` |
+| `crates/measure` | Unified text measurement, Arabic marks, glyph fallback, CJK horizontal/vertical composer, and rich/RTL paragraph breaking |
+| `crates/parse` | Enriched-Markdown block/inline parser and exact UTF-16 source mapper |
+| `crates/layout` | Pagination, column-balancing, pass-finish geometry, and compact VDT codec kernels |
 | `crates/linebreak` | Knuth–Plass line breaking (`packages/postext/src/knuthPlass`), with the two-pass looseness of #780 |
-| `crates/wasm` | The WebAssembly module: a C ABI over linear memory (no binding generator), and `js/linebreak.mjs`, its JavaScript side |
+| `crates/hyphen` | TeX/Liang hyphenation: compact flat CSR trie over UTF-16 words |
+| `crates/wordseg` | Southeast Asian word segmentation (Thai, Lao, Khmer, Myanmar): flat CSR trie and DP breaker |
+| `crates/bidi` | Unicode 18 UAX #9 bidirectional algorithm |
+| `crates/kashida` | Arabic kashida pattern engine (`naskh`, `simple`, `nastaliq`) |
+| `crates/colorlut` | Tetrahedral 3D RGB LUT separation (CMYK) and soft-proofing (sRGB) |
+| `crates/compress` | Zero-dependency DEFLATE (RFC 1951), zlib (RFC 1950), and PKZIP codec |
+| `crates/core_maths` | Std-backed `CoreFloat` shim eliminating `libm` `build.rs` for reproducible WASM builds |
+| `crates/wasm` | The unified WebAssembly module (`postext-wasm`): a C ABI over linear memory (no binding generator) plus `wuff` WOFF2 decoding |
+| `crates/native` | Native Node N-API addon (`postext-native`) with Rayon chapter & batch parallelism and transparent WASM fallback |
 | `bench` | Replays corpora recorded from real books against the Rust engine, natively |
 
 ## Toolchain

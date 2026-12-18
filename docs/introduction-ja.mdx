@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'はじめに',
   description: 'Postextとは何か、なぜWebに編集組版の仕組みが欠けていたのか、そしてエンジンがどのようにページを組むのか',
   lang: 'ja',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-18',
   readingTime: '8分',
   order: 1,
   plainSummary: "Postextは、書籍・雑誌・レポートなどのページをWebと印刷の両方向けに組版する無料ソフトウェアです。印刷された本は、段の高さをそろえたり図を参照箇所の近くに置いたりといった、何世紀にもわたる組版の知恵に支えられています。Webブラウザーにはそうした編集組版の仕組みが組み込まれていなかったため、Postextがその役割を担います。原稿を書けば、行の割り付けから図表や注の配置まで、エンジンが自動でページに組み上げます。このページでは、Postextが生まれた背景と基本的な仕組みを紹介します。",
@@ -21,7 +21,7 @@ export const metadata = {
 
 Postextはその溝を埋める組版エンジンです。Markdownで書いた原稿と、本文から参照して組み込むリソース（ビットマップ画像、SVG図版、表、動画）を渡すと、熟練の組版者と同じ判断を自動で下します。オーファンやウィドウの抑止、段末そろえ、図表を避けて流れる本文、意図に沿ったアキの調整。その出力は出版品質のレイアウト幾何情報となり、canvas、HTML、PDF、EPUB、あるいは3Dの書籍としてそのまま描画できます。
 
-土台を支えているのは[`@chenglou/pretext`](https://github.com/chenglou/pretext)です。DOMを介さずに文字を計測できるその速さが、リアルタイムでの反復的な組版計算を可能にしています。
+土台を支えているのは、**npm実行時依存ゼロ**で動作する統合型の**Rust/WebAssemblyエンジン**（NodeおよびCLIではネイティブのN-API + Rayonパスを使用）です。`rustybuzz`と`ttf-parser`を使ってフォントファイルから直接シェーピングと計測を行うため、DOMに一切触れずにリアルタイムの反復的な組版計算を実現できます。
 
 
 ## 印刷とWebのあいだの差
@@ -60,46 +60,36 @@ Webに本格的な編集組版の品質を持ち込もうとする試みは、20
 
 ## 欠けていた一片
 
-2025年、Cheng Louが[`Pretext`](https://github.com/chenglou/pretext)を公開しました。DOMを使わずにテキストを計測するこのライブラリーは、ブラウザーのリフローより300〜600倍高速に動作し、Chrome・Safari・Firefoxのすべてでピクセル単位の精度を保ちます。canvasのフォントメトリクスと純粋な算術計算だけで、DOMに一切触れずに段落の高さと改行位置を導き出すのです。
+2025年、Cheng Louが[`Pretext`](https://github.com/chenglou/pretext)を公開し、純粋な算術計算によってDOMを使わないテキスト計測がブラウザーのリフローより何桁も高速に動くことを証明しました。この突破口が10年来のボトルネックを取り除き、Postextの名前と出発点を与えてくれたのです。
 
-この登場によって、10年間プロジェクトを阻んでいたボトルネックは一気に解消しました。何千ものテキストブロックを数ミリ秒で計測し、複数の段組み案を比較して最良のものを残し、ウィンドウサイズが変わるたびにメインスレッドを止めることなく組版アルゴリズム全体を再実行できるようになりました。
-
-その先に生まれたのがPostextです。
+その後、アラビア文字・CJK・キリル文字をはじめとする複雑スクリプトのOpenTypeシェーピングや、ブラウザー・Web Worker・Nodeサーバー・単体CLIバイナリー間で完全に一致するページ組みを実現するため、Postextは外部の計測・圧縮ライブラリーを**依存関係ゼロの統合Rust/WebAssemblyエンジン**（`postext-wasm`、およびNode/CLI向けネイティブN-API + Rayonアドオン）へ置き換えました。`rustybuzz`、`ttf-parser`、内蔵のDOM非依存プレーン／リッチテキスト計測器により、DOMに触れることなくフォントファイルから直接、数千ものテキストブロックを数ミリ秒で計測できます。
 
 
-## Pretext + Postext
+## まず測り、それから組む
 
-「Pretext」と「Postext」という名前は、ひとつの組版工程を成す対の役割を表しています。計測と判断を意図的に切り分けているのには理由があります。片方が幾何的な寸法を測り、もう片方が編集上の判断を下すという責務分離によって、どの描画バックエンドも同じ計測結果を共有でき、編集規則との密結合を避けられるためです。
+計測と組版判断を意図的に切り分けているのには理由があります。一方の層が正確なグリフと行の幾何寸法を算出し、もう一方の層がタイポグラフィ上の判断を下すことで、すべての描画バックエンドが編集規則と密結合することなく同一の計測結果を共有できるからです。
 
-- **Pretext**は、配置する*前*（pre）の工程です。DOMを使わずcanvasと数値計算だけで、テキストに必要なスペースを正確に測ります。
-- **Postext**は、測った*後*（post）の工程です。あらゆる幅における各要素の正確な寸法を受け取り、どの段のどの位置に置くか、図版をどう避けて流すか、どこで改行・改段するかという編集判断を下します。
+- **計測**（Rust/WASM + OpenType）は、配置する*前*に動きます。`rustybuzz`と`ttf-parser`を使ってフォントファイルから直接グリフをシェーピングし、DOMに触れずに正確な行幅とブロックの高さを算出します。
+- **編集組版**（Postext）は、計測の*後*に動きます。あらゆる幅における各要素の正確な寸法を受け取り、どの段のどの位置に置くか、図版をどう避けて流すか、どこで改行・改段するかという編集判断を下します。
 
 ```ts
-import { prepare, layout } from '@chenglou/pretext';
 import { buildDocument, renderToCanvas, renderToHtml } from 'postext';
 import { renderToPdf } from 'postext-pdf';
 
-// pretext: measure (the "pre" work)
-const prepared = prepare(paragraphText, '16px/1.5 Inter');
-const { height } = layout(prepared, columnWidth, 24);
-// => "This paragraph is 144px tall at this column width."
-
-// postext: decide (the "post" work)
+// 依存関係ゼロの統合エンジン：解析・計測（Rust/WASM）・組版を一貫実行
 const vdt = buildDocument(content, config);
 // => A complete Virtual Document Tree with every paragraph,
 //     heading, and resource placed at exact coordinates.
 
-// One VDT, three output modes:
+// 1つのVDTから、あらゆる出力形式へ：
 const canvases = renderToCanvas(vdt);                       // pixel-accurate bitmap per page
 const html = renderToHtml(vdt);                             // selectable DOM for the web
 const pdfBytes = await renderToPdf(vdt, { fontProvider });  // print-ready PDF
 ```
 
-Pretextが寸法を与え、Postextがページを組み上げます。
+内蔵の計測エンジンが正確なグリフ寸法を導き出し、組版パイプラインがページを組み上げます。
 
-<Illustration name="PretextPostextPipeline" data='{"title": "Pretextが測り、Postextが決める", "desc": "PretextはDOMを使わずにcanvas上でテキストを測ります。Postextはその正確な寸法を使って、各ブロックの段と位置、リソースを避ける流し込みを決め、オーファン、ウィドウ、段末そろえの規則を適用します。", "caption": "1つの処理の前半と後半です。前半がPretext、後半がPostext。", "pretextTitle": "Pretext", "pretextSubtitle": "測る", "pretextBullets": ["DOMを使わずcanvasで測定", "リフローより300〜600倍速い", "ピクセル単位で正確な改行"], "bridge": ["正確な", "寸法"], "postextTitle": "Postext", "postextSubtitle": "決める", "postextBullets": ["どの段の、どの位置か", "リソースを避けて流す", "オーファン、ウィドウ、段末そろえ"]}' />
-
-*Pretextは[Cheng Lou](https://github.com/chenglou)が開発しました。Postextはその土台の上に築かれています。*
+<Illustration name="PretextPostextPipeline" data='{"title": "まず測り、それから組む", "desc": "Postext内蔵のRust/WebAssembly・OpenType計測器が、DOMを使わずに正確なグリフと行の寸法を算出します。組版パイプラインはその寸法を使って、各ブロックの段と位置、リソースを避ける流し込みを決め、オーファン、ウィドウ、段末そろえの規則を適用します。", "caption": "1つの処理の前半と後半です。前半がDOM非依存の計測、後半が編集組版。", "pretextTitle": "Rust / WASM", "pretextSubtitle": "測る", "pretextBullets": ["DOMを使わないフォントファイル計測", "rustybuzz + ttf-parserによるシェーピング", "npm実行時依存ゼロ"], "bridge": ["正確な", "寸法"], "postextTitle": "Postext", "postextSubtitle": "決める", "postextBullets": ["どの段の、どの位置か", "リソースを避けて流す", "オーファン、ウィドウ、段末そろえ"]}' />
 
 
 ## しくみ
@@ -108,7 +98,7 @@ Postextでの組版は、次の3つの段階で進みます。
 
 1. **原稿を構造化して書く** — Markdownで書いた本文と、別に宣言したリソース（ビットマップ画像、SVG図版、表、動画）を用意します。本文中に`:ref{id="..."}`と書けば、リソースに自動で番号が振られ、初出箇所の近くの上端または下端の帯へフロート配置されます。印刷の組版者が図版を差し込むのと同じ流れです。原稿には「何を伝えるか」だけを書けばよく、「どこに置くか」というレイアウト指定で本文が汚れることはありません。詳しい構文は[文書形式](/ja/docs/document-format)のリソースの節で解説しています。
 
-2. **エンジンがページを組み立てる** — Postextは原稿を解析し、Pretextを使ってDOMに触れずにピクセル単位でテキストを計測します。その上で複数パスの組版パイプラインを実行し、段末そろえ、リソースの番号付けとフロート配置、ウィドウ・オーファンの抑止、ベースライングリッドへの整列、アキの微調整を行います。判断のすべては設定に従います。ページや段の寸法、本文と見出しの書式はもちろん、表の体裁を決める`tableStyle`、キャプション用の`captionStyle`、さらにSVG図版を輝度に応じた単色インクの濃淡へ変換して特色1色刷りに対応する`diagramStyle`の`singleInk`まで、あなたが定めた組版ルールをエンジンが忠実に適用します。
+2. **エンジンがページを組み立てる** — Postextは原稿を解析し、内蔵のRust/WebAssemblyエンジンによってDOMに触れずにピクセル単位でテキストを計測します。その上で複数パスの組版パイプラインを実行し、段末そろえ、リソースの番号付けとフロート配置、ウィドウ・オーファンの抑止、ベースライングリッドへの整列、アキの微調整を行います。判断のすべては設定に従います。ページや段の寸法、本文と見出しの書式はもちろん、表の体裁を決める`tableStyle`、キャプション用の`captionStyle`、さらにSVG図版を輝度に応じた単色インクの濃淡へ変換して特色1色刷りに対応する`diagramStyle`の`singleInk`まで、あなたが定めた組版ルールをエンジンが忠実に適用します。
 
 3. **1つの組版結果から各メディアへ出力する** — エンジンはすべてのページ・すべての要素について正確な座標とサイズを算出します。あとは目的に応じたレンダラーを選ぶだけです。
    - **Canvas**（`renderToCanvas`、`renderPage`）— ピクセル単位で正確なページプレビューを描画します。
@@ -118,14 +108,16 @@ Postextでの組版は、次の3つの段階で進みます。
    - **SCORM**（`postext-scorm`の`renderToScorm`）— 演習問題の解答結果をLMSへ報告する学習パッケージを書き出します。
    - **3Dの本**（`postext-folio`の`createFolioFromDocument`）— ブラウザー上でページをめくれる立体的な書籍として表示します。
 
-<Illustration name="LayoutProcess" data='{"title": "レイアウト処理の3段階", "desc": "拡張Markdownとその設定がエンジンに入ります。エンジンはPretextでテキストを測り、複数のパスでレイアウトして、HTMLまたはPDFを出力します。", "caption": "コンテンツを入れると幾何情報が得られ、それを目的の形式に描画します。", "inputTitle": "拡張Markdown", "inputSubtitle": "+ 設定", "parse": "解析", "engineTitle": "Postextエンジン", "engineSub1": "内部でPretextが測定", "engineSub2": "複数パスのレイアウト", "render": "描画", "outputTitle": "HTML / PDF", "outputSubtitle": "描画結果"}' />
+<Illustration name="LayoutProcess" data='{"title": "レイアウト処理の3段階", "desc": "拡張Markdownとその設定がエンジンに入ります。エンジンは内蔵のRust/WebAssembly計測器でテキストを測り、複数のパスでレイアウトして、HTMLまたはPDFを出力します。", "caption": "コンテンツを入れると幾何情報が得られ、それを目的の形式に描画します。", "inputTitle": "拡張Markdown", "inputSubtitle": "+ 設定", "parse": "解析", "engineTitle": "Postextエンジン", "engineSub1": "内部にRust / WASM計測を搭載", "engineSub2": "複数パスのレイアウト", "render": "描画", "outputTitle": "HTML / PDF", "outputSubtitle": "描画結果"}' />
 
 仮想文書ツリー（Virtual Document Tree）や複数パス処理、収束ループなどエンジンの内部構造については[アーキテクチャー](/ja/docs/architecture)をご覧ください。ページ設計から表・キャプション・図のスタイルまで、すべての設定項目は[設定](/ja/docs/configuration)にまとめています。まずは手で動かしてみたい方は、ブラウザー上で動く[Sandbox](/ja/docs/sandbox)を開いてみてください。章エディター、表エディターや画像・SVGのアップロードを備えた**リソース**パネル、組版の言葉で設定を探せる**デザイン**パネルに加え、canvas・PDF・Folio（3D）・HTML・EPUBのライブプレビューとSCORM書き出しをその場で試せます。
 
 
 ## 謝辞
 
-**[Pretext](https://github.com/chenglou/pretext)**（Cheng Lou）— Postextの実現を支えるテキスト計測ライブラリーです。DOMを使わずに1ミリ秒未満でピクセル精度の計測ができなければ、このプロジェクトは現実的ではありませんでした。
+**[Pretext](https://github.com/chenglou/pretext)**（Cheng Lou）— Postextの名前とDOM非依存テキスト計測モデルの原点となったインスピレーションです。その後Postextは実行時依存を自前の内蔵Rust/WebAssemblyエンジンへ置き換えましたが、高速なDOM非依存計測の可能性を示したPretextの存在こそが、このプロジェクトを動かすきっかけになりました。
+
+オープンソースのRustタイポグラフィエコシステム——とりわけ [**rustybuzz**](https://github.com/harfbuzz/rustybuzz)、[**ttf-parser**](https://github.com/harfbuzz/ttf-parser)、[**wuff**](https://github.com/nicoburns/wuff)、そして **HarfBuzz** ——これらのOpenTypeシェーピングとフォントツール群が、Postextのフォントファイル計測とバリアブルフォントのインスタンス化を支えています。
 
 **Content First**（2014年ごろ）— Web上で質の高い編集組版を追い求めた最初の探究です。10年にわたり技術的な壁に挑み、何がうまくいかないかを身をもって学んだことで、本質的な解決策が必要だという確信が育ちました。
 

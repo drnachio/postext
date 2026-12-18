@@ -79,7 +79,7 @@ export function PretextPostextPipeline({ labels }: { labels: PretextPostextLabel
         </linearGradient>
       </defs>
 
-      {/* ── Pretext: measure ── */}
+      {/* ── Measurement stage (Rust/WASM + OpenType) ── */}
       <Panel
         x={LEFT_X}
         color="purple"

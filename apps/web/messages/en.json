@@ -5,7 +5,7 @@
     "ogTitle": "Postext — Programmable Editorial Typesetting for the Web",
     "ogDescription": "Write in clean Markdown and generate print-grade pages for HTML, canvas, EPUB, and press-ready PDF.",
     "ogImageAlt": "Postext — Programmable Editorial Typesetting for the Web",
-    "keywords": "typesetter, typography, editorial layout, layout engine, markdown, pretext, print pdf, epub, column balancing, orphans, widows, hyphenation, knuth-plass, web books"
+    "keywords": "typesetter, typography, editorial layout, layout engine, markdown, rust, webassembly, print pdf, epub, column balancing, orphans, widows, hyphenation, knuth-plass, web books"
   },
   "DocsIndex": {
     "metaTitle": "Documentation — Postext",
@@ -396,9 +396,9 @@
     "titleLine2": "built for the web",
     "lead": "Print spent five hundred years perfecting the art of composing a page; browsers were built to draw interfaces. Postext brings both worlds together.",
     "paragraph1": "Modern CSS gives you remarkable tools for responsive interfaces — flexbox, grid, container queries — but the web was never designed to typeset books. It can’t balance columns, keep a heading attached to its paragraph, prevent widows and orphans, or float an illustration right where the reader expects it.",
-    "paragraph2prefix": "Postext solves exactly that. Write your content in Markdown and describe your design rules in a clean configuration. Powered by ",
-    "pretextLink": "@chenglou/pretext",
-    "paragraph2suffix": ", it measures text 300–600× faster than the DOM and calculates exact page geometry — every line, figure, and note — then renders that same geometry to HTML, canvas, EPUB, or press-ready PDF.",
+    "paragraph2prefix": "Postext solves exactly that. Write your content in Markdown and describe your design rules in a clean configuration. Powered by a zero-dependency ",
+    "engineLink": "Rust & WebAssembly",
+    "paragraph2suffix": " engine, it measures text directly from font files without touching the DOM and calculates exact page geometry — every line, figure, and note — then renders that same geometry to HTML, canvas, EPUB, or press-ready PDF.",
     "inputLabel": "You write Markdown",
     "outputLabel": "Postext sets the page",
     "inputAriaLabel": "Example Markdown input",

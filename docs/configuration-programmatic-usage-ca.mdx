@@ -686,7 +686,7 @@ const off = onFontsChanged((families) => relayout());
 La mesura del text és el pas més costós del procés de composició. Hi ha dues menes de memòria cau que en redueixen el cost:
 
 - **Una memòria cau de blocs que és teva.** `createMeasurementCache()` retorna una `MeasurementCache` que recorda cada paràgraf mesurat, fent servir com a clau el text, les fonts, l'amplada, les opcions de tall de línies i el diccionari de partició de mots actiu. Passa-la com a tercer argument de `buildDocument` (o de `buildDocumentAsync`) per reutilitzar les mesures entre les passades de col·locació d'una composició i entre composicions: un editor que recompon el document a cada pulsació mesura llavors només els paràgrafs que han canviat. Sense ella, cada passada torna a mesurar tots els blocs. Un paràgraf llegit de la memòria cau és igual que un de mesurat de nou, de manera que una composició amb memòria cau talla cada línia igual que una sense; a postext 1.4.1, un paràgraf desat a la memòria cau perdia la marca d'última línia massa curta, i la correcció d'aquestes línies i l'equilibratge de columnes el podien tallar d'una altra manera. La memòria cau porta la generació de mesures amb què es va omplir: quan arriben o desapareixen variants d'una família, la consulta següent descarta els blocs compostos en aquella família, de manera que una memòria cau que es conserva mentre es carreguen les fonts mai no serveix línies mesurades amb la de reserva.
-- **Memòries cau globals d'amplades.** Les amplades de paraula es desen per cadena de font en un estat de mòdul que comparteixen totes les composicions de la pàgina, i pretext té la seva pròpia memòria cau. El motor descarta les amplades d'una família quan en canvien les variants (en començar una construcció, des de `watchFonts`, des de `prepareFonts` i des de `loadBundleFonts`); la memòria cau de pretext no té índex per família i es buida sencera.
+- **Memòries cau globals d'amplades.** Les amplades de paraula es desen per cadena de font en un estat de mòdul que comparteixen totes les composicions de la pàgina, juntament amb la memòria cau interna de preparació de paràgrafs plans. El motor descarta les amplades d'una família quan en canvien les variants (en començar una construcció, des de `watchFonts`, des de `prepareFonts` i des de `loadBundleFonts`) i buida la memòria cau de preparació de paràgrafs plans.
 
 ```ts
 import { buildDocument, createMeasurementCache, evictFontFamilies, clearMeasurementCache } from 'postext';
@@ -1032,7 +1032,7 @@ try {
 }
 ```
 
-`shouldCancel` s'invoca una vegada per cada bloc de nivell superior durant la col·locació. El hook és cooperatiu a propòsit: no pot aturar a mitja línia la crida de maquetació de Pretext, però manté la cancel·lació prou fina (mil·lisegons) perquè un usuari que escriu de pressa no hagi d'esperar mai una construcció obsoleta.
+`shouldCancel` s'invoca una vegada per cada bloc de nivell superior durant la col·locació. El hook és cooperatiu a propòsit: no interromp la mesura de línies a mitja línia, però manté la cancel·lació prou fina (mil·lisegons) perquè un usuari que escriu de pressa no hagi d'esperar mai una construcció obsoleta.
 
 ### Exportar PDF des del worker
 

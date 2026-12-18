@@ -5,7 +5,7 @@
     "ogTitle": "Postext — Mise en page éditoriale programmable pour le web",
     "ogDescription": "Écrivez en Markdown clair et générez des pages de qualité éditoriale en HTML, canvas, EPUB et PDF.",
     "ogImageAlt": "Postext — Mise en page éditoriale programmable pour le web",
-    "keywords": "typographie, mise en page éditoriale, moteur de mise en page, markdown, pretext, pdf impression, epub, équilibrage des colonnes, veuves et orphelines, césure, knuth-plass, livres web"
+    "keywords": "typographie, mise en page éditoriale, moteur de mise en page, markdown, rust, webassembly, pdf impression, epub, équilibrage des colonnes, veuves et orphelines, césure, knuth-plass, livres web"
   },
   "DocsIndex": {
     "metaTitle": "Documentation — Postext",
@@ -396,9 +396,9 @@
     "titleLine2": "taillé pour le web",
     "lead": "L’imprimerie perfectionne depuis cinq siècles l’art de composer une page ; les navigateurs ont été conçus pour afficher des interfaces. Postext réunit ces deux mondes.",
     "paragraph1": "Avec CSS, Flexbox et Grid permettent de bâtir des interfaces adaptables remarquables, mais le web n’a jamais été pensé pour mettre en page des livres. Il ne sait ni équilibrer des colonnes, ni empêcher un titre de rester seul en bas de page, ni éviter les veuves et les orphelines, ni placer une illustration exactement là où le lecteur l’attend.",
-    "paragraph2prefix": "Postext répond précisément à ce besoin. Rédigez votre texte en Markdown et décrivez vos règles de mise en page dans une configuration lisible. Grâce à ",
-    "pretextLink": "@chenglou/pretext",
-    "paragraph2suffix": ", il mesure le texte 300 à 600 fois plus vite que le DOM et calcule au millimètre la géométrie de chaque page — chaque ligne, chaque figure, chaque note — pour la restituer à l’identique en HTML, canvas, EPUB ou PDF prêt pour l’impression.",
+    "paragraph2prefix": "Postext répond précisément à ce besoin. Rédigez votre texte en Markdown et décrivez vos règles de mise en page dans une configuration lisible. Propulsé par son moteur intégré ",
+    "engineLink": "Rust et WebAssembly",
+    "paragraph2suffix": " sans dépendance externe, il mesure le texte directement à partir des fichiers de polices sans toucher au DOM et calcule au millimètre la géométrie de chaque page — chaque ligne, chaque figure, chaque note — pour la restituer à l’identique en HTML, canvas, EPUB ou PDF prêt pour l’impression.",
     "inputLabel": "Vous écrivez en Markdown",
     "outputLabel": "Postext compose la page",
     "inputAriaLabel": "Exemple de texte source en Markdown",

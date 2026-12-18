@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Architecture',
   description: 'Architecture interne du moteur typographique Postext : concepts fondamentaux, arbre de document virtuel, rythme vertical, moteurs de rendu et stratégie de performance',
   lang: 'fr',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-18',
   readingTime: '31 min',
   order: 2,
   plainSummary: "Cette page dévoile les rouages internes de Postext à l’intention des développeurs et des intégrateurs. Le moteur commence par mesurer chaque mot hors écran, sans solliciter le DOM du navigateur, ce qui lui assure une grande rapidité. Il calcule ensuite la position exacte de chaque ligne, colonne et illustration, puis consigne toute cette géométrie en mémoire avant de produire la sortie web, canvas, PDF ou EPUB. Lorsque vous retouchez un passage, il recalcule la mise en page en réutilisant les mesures déjà acquises pour tout ce qui n’a pas bougé. La page suivante détaille, étape par étape, le déroulement de ce placement.",
@@ -15,7 +15,7 @@ export const metadata = {
 
 Si vous avez déjà utilisé React, le principe fondamental vous est familier. Là où React bâtit un DOM virtuel en mémoire, calcule les écarts et ne touche au navigateur qu’en dernier ressort, Postext construit un arbre de **pages, colonnes, blocs de texte et boîtes englobantes**. Toute la géométrie d’un document multipage et multicolonne est calculée avant qu’un seul pixel soit tracé. Chaque paragraphe, titre, illustration, note de bas de page ou exergue reçoit des coordonnées exactes, dans le respect de règles typographiques séculaires que le CSS ne sait tout simplement pas exprimer.
 
-Tout cela repose sur [`@chenglou/pretext`](https://github.com/chenglou/pretext), une bibliothèque de mesure du texte sans DOM, de 300 à 600 fois plus rapide que le recalcul de mise en page du navigateur. Pour découvrir l’histoire du projet — une décennie de tentatives infructueuses, le goulot d’étranglement qui les bloquait toutes et la bibliothèque qui l’a enfin levé —, reportez-vous à l’[Introduction](/fr/docs/introduction).
+Tout cela devient praticable, dans les navigateurs comme côté serveur, grâce au **moteur Rust/WebAssembly intégré** à Postext (`postext-wasm`, doublé d’une voie native N-API + Rayon sous Node et en CLI), qui façonne et mesure le texte directement d’après les fichiers de police (`rustybuzz` + `ttf-parser`) sans aucune dépendance npm à l’exécution et sans recalcul de mise en page du DOM. Pour découvrir l’histoire du projet — une décennie de tentatives infructueuses, le goulot d’étranglement qui les bloquait toutes et l’évolution de Postext —, reportez-vous à l’[Introduction](/fr/docs/introduction).
 
 ## L’idée centrale
 
@@ -58,7 +58,7 @@ Voici un glossaire synthétique des notions mobilisées dans la suite de cette p
     </tr>
     <tr>
       <td><strong>Ligne</strong></td>
-      <td>Une ligne de texte mesurée au sein d’un bloc et produite par Pretext. Chacune porte sa boîte englobante et l’ordonnée de sa ligne de base.</td>
+      <td>Une ligne de texte mesurée au sein d’un bloc et produite par le module de mesure intégré. Chacune porte sa boîte englobante et l’ordonnée de sa ligne de base.</td>
     </tr>
     <tr>
       <td><strong>Boîte englobante</strong></td>
@@ -94,7 +94,7 @@ Voici un glossaire synthétique des notions mobilisées dans la suite de cette p
     </tr>
     <tr>
       <td><strong>Moteur de rendu (backend)</strong></td>
-      <td>Une cible de sortie qui exploite le VDT achevé. Quatre moteurs sont disponibles aujourd’hui : <strong>canvas</strong> (aperçu bitmap), <strong>HTML</strong> (lecture à l’écran appuyée sur le DOM), <strong>PDF</strong> (sortie prête pour l’impression via <code>postext-pdf</code>) et <strong>EPUB</strong> (livre numérique via <code>postext-epub</code>). Tous quatre s’appuient sur la même mesure (le module measure, au-dessus de Pretext). La visionneuse 3D <code>postext-folio</code> peint quant à elle ses feuillets avec le moteur canvas.</td>
+      <td>Une cible de sortie qui exploite le VDT achevé. Quatre moteurs sont disponibles aujourd’hui : <strong>canvas</strong> (aperçu bitmap), <strong>HTML</strong> (lecture à l’écran appuyée sur le DOM), <strong>PDF</strong> (sortie prête pour l’impression via <code>postext-pdf</code>) et <strong>EPUB</strong> (livre numérique via <code>postext-epub</code>). Tous quatre s’appuient sur exactement les mêmes mesures, produites par le module de mesure Rust/WASM intégré. La visionneuse 3D <code>postext-folio</code> peint quant à elle ses feuillets avec le moteur canvas.</td>
     </tr>
     <tr>
       <td><strong>Passe de placement</strong></td>
@@ -110,12 +110,12 @@ Voici un glossaire synthétique des notions mobilisées dans la suite de cette p
 
 ## Architecture du système
 
-<Illustration name="SystemArchitecture" data='{"title": "Architecture du système Postext", "desc": "Le Markdown enrichi et PostextConfig entrent dans l’analyseur. La passe de placement mesure le texte via Pretext et remplit l’arbre de document virtuel ; buildDocument relance la passe avec des indications jusqu’à ce que la mise en page se stabilise. Un moteur de rendu convertit le VDT terminé en HTML ou en PDF.", "caption": "Analyseur → passe de placement ↔ Pretext → VDT → moteur de rendu → sortie.", "markdown": "Markdown enrichi", "configTitle": "PostextConfig", "configSubtitle": "(colonnes, règles, espacements)", "engine": "Moteur de mise en page", "parser": "Analyseur", "pass1": "Markdown → blocs", "vdtLine1": "Arbre de document", "vdtLine2": "virtuel (VDT)", "vdtAttr1": "rempli en place par une passe", "vdtAttr2": "pages > colonnes > blocs", "vdtAttr3": "chaque nœud a une bbox", "vdtAttr4": "un nouvel arbre à chaque passe", "pretext": "Pretext", "pretextSubtitle": "mesure du texte", "passesTitle": "Passe de placement (un parcours du contenu)", "passes": [{"num": "Mesurer", "name": "les lignes, via le cache"}, {"num": "Placer", "name": "les blocs dans les colonnes et les pages"}, {"num": "Loger", "name": "les ressources dans les bandes de page"}, {"num": "Couper", "name": "les paragraphes en fin de colonne"}, {"num": "Lier", "name": "titres et listes à leur texte"}, {"num": "Recaler", "name": "le flux sur la grille"}], "convergence": "relancer avec des indications", "backend": "Moteur de rendu", "backendSubtitle": "(interface unifiée)", "backendItems": ["Canvas / navigateur", "PDF", "EPUB"], "output": "HTML / PDF", "outputSubtitle": "sortie rendue"}' />
+<Illustration name="SystemArchitecture" data='{"title": "Architecture du système Postext", "desc": "Le Markdown enrichi et PostextConfig entrent dans l’analyseur. La passe de placement mesure le texte via le module de mesure Rust/WASM intégré et remplit l’arbre de document virtuel ; buildDocument relance la passe avec des indications jusqu’à ce que la mise en page se stabilise. Un moteur de rendu convertit le VDT terminé en HTML ou en PDF.", "caption": "Analyseur → passe de placement ↔ mesure Rust/WASM → VDT → moteur de rendu → sortie.", "markdown": "Markdown enrichi", "configTitle": "PostextConfig", "configSubtitle": "(colonnes, règles, espacements)", "engine": "Moteur de mise en page", "parser": "Analyseur", "pass1": "Markdown → blocs", "vdtLine1": "Arbre de document", "vdtLine2": "virtuel (VDT)", "vdtAttr1": "rempli en place par une passe", "vdtAttr2": "pages > colonnes > blocs", "vdtAttr3": "chaque nœud a une bbox", "vdtAttr4": "un nouvel arbre à chaque passe", "pretext": "Rust / WASM", "pretextSubtitle": "mesure du texte", "passesTitle": "Passe de placement (un parcours du contenu)", "passes": [{"num": "Mesurer", "name": "les lignes, via le cache"}, {"num": "Placer", "name": "les blocs dans les colonnes et les pages"}, {"num": "Loger", "name": "les ressources dans les bandes de page"}, {"num": "Couper", "name": "les paragraphes en fin de colonne"}, {"num": "Lier", "name": "titres et listes à leur texte"}, {"num": "Recaler", "name": "le flux sur la grille"}], "convergence": "relancer avec des indications", "backend": "Moteur de rendu", "backendSubtitle": "(interface unifiée)", "backendItems": ["Canvas / navigateur", "PDF", "EPUB"], "output": "HTML / PDF", "outputSubtitle": "sortie rendue"}' />
 
 **Voici le parcours de votre contenu au sein du moteur :**
 
 1. L’**analyseur** lit votre Markdown enrichi et en extrait une suite plate de blocs typés — du contenu et une structure logique, encore dépourvus de coordonnées.
-2. Une **passe de placement** parcourt cette liste d’un bout à l’autre pour bâtir le VDT. Elle mesure chaque bloc via Pretext à la justification de sa colonne d’accueil, dispose le texte, les flottants et les encadrés dans les pages, et veille au fil de l’eau aux règles de coupure et de maintien.
+2. Une **passe de placement** parcourt cette liste d’un bout à l’autre pour bâtir le VDT. Elle mesure chaque bloc via le module de mesure intégré à la justification de sa colonne d’accueil, dispose le texte, les flottants et les encadrés dans les pages, et veille au fil de l’eau aux règles de coupure et de maintien.
 3. Le **pilote** (`buildDocument`) relance une passe dès qu’une décision dépend du document complet : une table des matières qui cite des folios, un encadré pleine largeur exigeant d’équilibrer les colonnes en amont, ou une colonne interrompue trop tôt. Chaque nouveau tour reçoit les enseignements du précédent, dans la limite de son propre quota.
 4. Le **VDT final** livre l’intégralité de la géométrie : chaque élément connaît sa page, sa colonne, ses coordonnées et sa boîte englobante. Le document est entièrement composé avant la moindre opération graphique.
 5. Un **moteur de rendu** parcourt ce VDT achevé pour produire le format cible : image bitmap sur canvas, arbre DOM en HTML positionné, fichier PDF à polices incorporées ou livre EPUB. Le même arbre alimente les quatre sorties ; le choix du moteur relève uniquement de l’exportation.
@@ -423,7 +423,7 @@ Aucune étape ne compare directement deux colonnes entre elles. Chaque colonne p
 
 ## Interface des moteurs de rendu
 
-Il existe une seule et unique source de vérité pour la mesure du texte — le module de mesure, bâti sur Pretext, qui lit avec HarfBuzz les chasses et le crénage de chaque police dans son propre fichier —, et chaque moteur de rendu dessine d’après le VDT achevé qu’elle a produit.
+Il existe une seule et unique source de vérité pour la mesure du texte — le module de mesure intégré, adossé au moteur de façonnage OpenType unifié en Rust/WebAssembly (`rustybuzz` + `ttf-parser`), qui lit les chasses et le crénage de chaque police directement dans son fichier —, et chaque moteur de rendu dessine d’après le VDT achevé qu’elle a produit.
 
 Ce choix est délibéré, pour une raison fondamentale : **la mesure du texte doit correspondre exactement à son rendu.** Supposez un instant que la mesure utilise les métriques du canvas, mais qu’un moteur de rendu s’appuie sur une bibliothèque PDF aux tables de crénage légèrement différentes : la composition divergerait aussitôt de la sortie imprimée. Des lignes jugées aptes à tenir dans 320 px pourraient déborder ou paraître trop courtes à l’impression. Chaque pixel d’écart trahit la maquette. En mesurant une fois pour toutes et en dessinant chaque sortie à partir de cette géométrie figée, aucun moteur de rendu ne peut diverger : coupures de ligne, hauteurs de colonne et placement des figures sont gravés dans le VDT avant même l’exécution du moindre rendu.
 
@@ -476,43 +476,43 @@ Comme les données binaires des ressources circulent hors bande, chaque moteur r
   <tbody>
     <tr>
       <td><strong>Canvas</strong></td>
-      <td>Pretext (HarfBuzz, d’après les fichiers de police)</td>
+      <td>Module de mesure Rust/WASM intégré (<code>rustybuzz</code> + <code>ttf-parser</code>, d’après les fichiers de police)</td>
       <td>Dessin bitmap sur un <code>HTMLCanvasElement</code> (<code>renderToCanvas</code>, <code>renderPage</code>, <code>renderPageToCanvas</code>)</td>
       <td><strong>Disponible</strong></td>
     </tr>
     <tr>
       <td><strong>HTML</strong></td>
-      <td>Pretext (la même mesure)</td>
+      <td>Module de mesure intégré (la même mesure)</td>
       <td>Nœuds DOM en position absolue accompagnés d’un CSS éditorial (<code>renderToHtml</code>, <code>renderToHtmlIndexed</code>)</td>
       <td><strong>Disponible</strong></td>
     </tr>
     <tr>
       <td><strong>PDF</strong></td>
-      <td>Consomme le VDT déjà mesuré avec Pretext</td>
+      <td>Consomme le VDT déjà mesuré par le moteur</td>
       <td>Construction de pages PDF via pdf-lib avec incorporation des polices graisse par graisse (<code>renderToPdf</code> dans <code>postext-pdf</code>)</td>
       <td><strong>Disponible</strong></td>
     </tr>
     <tr>
       <td><strong>EPUB</strong></td>
-      <td>Consomme le VDT déjà mesuré avec Pretext</td>
+      <td>Consomme le VDT déjà mesuré par le moteur</td>
       <td>Fichier EPUB 3 : un document XHTML par page imprimée (mise en page fixe) ou par chapitre (recomposable), avec polices incorporées (<code>renderToEpub</code> dans <code>postext-epub</code>)</td>
       <td><strong>Disponible</strong></td>
     </tr>
     <tr>
       <td><strong>SCORM</strong></td>
-      <td>Consomme le VDT déjà mesuré avec Pretext</td>
+      <td>Consomme le VDT déjà mesuré par le moteur</td>
       <td>Archive zip SCORM 1.2 ou 2004 destinée aux plateformes d’apprentissage (LMS) : reprend les pages ou le texte du générateur EPUB en HTML5 avec une visionneuse par SCO et des exercices remontant score, achèvement et statut de réussite (<code>renderToScorm</code> dans <code>postext-scorm</code>)</td>
       <td><strong>Disponible</strong></td>
     </tr>
     <tr>
       <td><strong>Folio</strong> (visionneuse 3D)</td>
-      <td>Consomme le VDT déjà mesuré avec Pretext</td>
+      <td>Consomme le VDT déjà mesuré par le moteur</td>
       <td>Chaque page est peinte par le moteur canvas (<code>renderPageToCanvas</code>) et appliquée comme texture d’un feuillet three.js, uniquement autour de la double page ouverte (<code>createFolioFromDocument</code> dans <code>postext-folio</code>)</td>
       <td><strong>Disponible</strong></td>
     </tr>
     <tr>
       <td><strong>Ligne de commande</strong></td>
-      <td>Pretext avec HarfBuzz, comme dans le navigateur ; Skia (<code>@napi-rs/canvas</code>) dessine les images de page</td>
+      <td>Moteur Rust N-API natif / WASM (<code>rustybuzz</code> + <code>ttf-parser</code>), comme dans le navigateur ; Skia (<code>@napi-rs/canvas</code>) dessine les images de page</td>
       <td>Exporte en PDF, HTML, EPUB, images de page et Word depuis un terminal sans navigateur (<code>postext-cli</code>) ; <code>pip install postext</code> et <code>cargo add postext</code> la pilotent depuis Python et Rust</td>
       <td><strong>Disponible</strong></td>
     </tr>
@@ -521,7 +521,7 @@ Comme les données binaires des ressources circulent hors bande, chaque moteur r
 
 Les quatre moteurs de rendu et la visionneuse Folio exploitent tous le même `VDTDocument`. Si `postext` (qui exporte les moteurs canvas et HTML) est séparé de `postext-pdf` (moteur PDF), c’est uniquement pour alléger les dépendances : la filière PDF entraîne `pdf-lib` et `@pdf-lib/fontkit`, inutiles à la plupart des intégrations web. N’installez `postext-pdf` que si vous générez réellement des fichiers PDF. `postext-epub` forme un paquet distinct pour la même raison, dédié aux livres numériques ; quant à `postext-scorm`, il s’appuie sur ce dernier pour empaqueter ses sorties à destination des plateformes d’apprentissage et ne constitue donc pas un moteur indépendant. De même, la ligne de commande n’est pas un cinquième moteur : `postext-cli` exécute ces mêmes générateurs là où aucun navigateur n’est disponible. Les documents Word vivent à part (`postext/word`) : `semanticDocx` exporte les chapitres Markdown et leurs styles dans un `.docx` sans mise en page ; `formattedDocx` produit les pages composées depuis la même chaîne `VDTDocument` que le PDF ; et `applyDocxEdits` répercute dans le Markdown les corrections effectuées dans l’un ou l’autre. Enfin, `readDocx` et `wordToPostext` convertissent en Markdown n’importe quel autre fichier Word.
 
-**Où s’exécute la mise en page :** comme le moteur mesure le texte d’après les fichiers de police avec HarfBuzz, compilé en WebAssembly, il fonctionne dans tout navigateur ainsi que sous Node, Bun et Deno, sans aucun canvas (`measureWithFontFiles`, de `postext/shaping`). Dans un navigateur, la chaîne tourne soit sur le thread principal (`buildDocument`), soit dans un Web Worker dédié (`createLayoutWorker` de `postext/worker`). Ce second mode est vivement recommandé pour toute application dotée d’une interface interactive : il isole les mesures et les passes hors du thread principal, permet d’annuler un calcul dépassé dès qu’une nouvelle requête arrive via `AbortSignal`, et conserve son propre cache de mesure ainsi que son cache de rastérisation mathématique pour accélérer les reconstructions successives. Consultez [Configuration → Exécuter la mise en page dans un Web Worker](/fr/docs/configuration-programmatic-usage#mise-en-page-dans-un-web-worker) pour le schéma complet d’intégration. Hors navigateur, la [ligne de commande](/fr/docs/command-line) mesure de la même façon et dessine avec Skia : un ouvrage se pagine ainsi à l’identique dans tout navigateur, un terminal, un script de CI ou un serveur de compilation.
+**Où s’exécute la mise en page :** comme le moteur mesure le texte directement d’après les fichiers de police au sein de son module Rust/WebAssembly unifié (`rustybuzz` + `ttf-parser`, avec accélération native N-API sous Node et en CLI), il fonctionne dans tout navigateur ainsi que sous Node, Bun et Deno, sans aucun canvas (`measureWithFontFiles`, de `postext/shaping`). Dans un navigateur, la chaîne tourne soit sur le thread principal (`buildDocument`), soit dans un Web Worker dédié (`createLayoutWorker` de `postext/worker`). Ce second mode est vivement recommandé pour toute application dotée d’une interface interactive : il isole les mesures et les passes hors du thread principal, permet d’annuler un calcul dépassé dès qu’une nouvelle requête arrive via `AbortSignal`, et conserve son propre cache de mesure ainsi que son cache de rastérisation mathématique pour accélérer les reconstructions successives. Consultez [Configuration → Exécuter la mise en page dans un Web Worker](/fr/docs/configuration-programmatic-usage#mise-en-page-dans-un-web-worker) pour le schéma complet d’intégration. Hors navigateur, la [ligne de commande](/fr/docs/command-line) mesure de la même façon et dessine avec Skia : un ouvrage se pagine ainsi à l’identique dans tout navigateur, un terminal, un script de CI ou un serveur de compilation.
 
 ## Stratégie de performance
 
@@ -537,9 +537,9 @@ Songez à la charge que doit absorber le moteur : des milliers de blocs de text
 
 3. **Des tours bornés.** Chaque type de relance obéit à un plafond strict (voir [Le pilote des passes](/fr/docs/architecture-layout-pipeline#le-pilote-des-passes)), et l’équilibrage des colonnes dispose d’une limite globale par document en plus de son quota par segment : un ouvrage riche de nombreux chapitres ne peut donc jamais s’enliser dans des passes sans fin. Vous pouvez mesurer le coût réel d’une construction passe par passe grâce à `BuildDocumentOptions.onPass`, qui rapporte chaque exécution et sa durée.
 
-4. **La vitesse de Pretext.** Mesurer le texte 300 à 600 fois plus vite que le DOM permet au moteur de tester des hypothèses — essayer d’autres justifications de colonne, d’autres points de césure ou d’autres réglages d’approche — sans jamais bloquer l’interface.
+4. **Vitesse du moteur Rust/WASM sans DOM.** Mesurer le texte directement depuis les fichiers de police sans aucun recalcul du DOM permet au moteur de tester des hypothèses — essayer d’autres justifications de colonne, d’autres points de césure ou d’autres réglages d’approche — sans jamais bloquer l’interface.
 
-5. **Un cache de mesure en couches.** Le module de mesure (`packages/postext/src/measure/`) maintient un cache explicite indexé par le texte, les polices, la largeur et l’ensemble des options influant sur la composition, par-dessus le cache interne de `prepare()` dans Pretext et un cache brut de largeurs. Remesurer un paragraphe inchangé se résume à une simple lecture en table. Lorsque les fontes d’une famille changent, le moteur invalide les largeurs de cette famille ainsi que le cache de Pretext, et le cache de mesure évince les blocs concernés dès la consultation suivante (grâce à un compteur de génération) : les chasses restent donc exactes sitôt les polices chargées, sans intervention de l’hôte. `clearMeasurementCache()` permet par ailleurs de vider toutes les familles d’un coup.
+5. **Un cache de mesure en couches.** Le module de mesure (`packages/postext/src/measure/`) maintient un cache explicite indexé par le texte, les polices, la largeur et l’ensemble des options influant sur la composition, par-dessus le cache interne `prepareWithSegments()` des paragraphes en texte brut et un cache brut de largeurs. Remesurer un paragraphe inchangé se résume à une simple lecture en table. Lorsque les fontes d’une famille changent, le moteur invalide les largeurs de cette famille ainsi que les entrées de texte brut correspondantes, et le cache de mesure évince les blocs concernés dès la consultation suivante (grâce à un compteur de génération) : les chasses restent donc exactes sitôt les polices chargées, sans intervention de l’hôte. `clearMeasurementCache()` permet par ailleurs de vider toutes les familles d’un coup.
 
 6. **Une coupure de lignes optimisée sur le chemin critique.** La gestion des nœuds actifs de Knuth-Plass a été réécrite pour la vitesse : l’ensemble actif est compacté en place au fur et à mesure des suppressions, et les candidats sont dédoublonnés par couple `(ligne, classe d’ajustement)`, de sorte que seul le nœud au plus faible démérite survit par clé. Les résultats restent strictement identiques — exactement les mêmes coupures, simplement calculées plus vite. Le même algorithme existe aussi en Rust (`rust/crates/linebreak`), compilé en WebAssembly et embarqué dans le paquet : il exécute la même arithmétique dans le même ordre, deux à trois fois plus rapidement, dès que le module est compilé. Sur le fil principal d’une page, la compilation démarre en arrière-plan ; en attendant qu’elle aboutisse — ou si WebAssembly est absent ou bloqué —, l’implémentation TypeScript prend le relais. `initLineBreaker()` amorce la compilation par anticipation, tandis que `useWasmLineBreaker(false)` force tous les paragraphes sur la version TypeScript.
 
@@ -555,7 +555,7 @@ Dès que le contenu ou la configuration évolue — une saisie au clavier, un no
 
 **Pour peindre seulement.** `BuildDocumentOptions.warnings: false` ignore les contrôles qui ne produisent que des avertissements éditoriaux : renvois ou balises mal nommés dans le texte, lignes ou mots dépassant leur justification, styles ou caractères absents des fontes. Le tableau `contentWarnings` reste alors vide, sans altérer d’un pixel les pages composées. La construction anticipée effectuée en entier par `createLayoutAhead` pour Entrée ou une jonction l’active, puisque les avertissements arrivent déjà via le worker sur le même texte.
 
-**Mesure.** Instanciez un `MeasurementCache` une seule fois avec `createMeasurementCache()`, puis passez-le en troisième argument à chaque appel de `buildDocument`. Tout paragraphe dont le texte, les polices, la largeur et les paramètres de coupure n’ont pas bougé est lu directement dans ce cache : un éditeur qui recalcule la maquette à chaque frappe ne remesure donc que le paragraphe en cours de saisie. Les lignes issues du cache partagent avec lui leurs segments de mots : tout code modifiant un segment sur un document composé (pour changer sa couleur, par exemple) doit donc placer une copie dans le tableau `segments` de la ligne plutôt que de muter l’objet existant. Si le format de page ou le nombre de colonnes change, les largeurs varient et les paragraphes sont recalculés ; les résultats de `prepare()` dans Pretext demeurent toutefois valides — puisqu’ils ne dépendent que de la police et du texte —, et seule s’exécute la légère arithmétique de `layout()`. L’analyse Markdown est elle aussi mémoïsée. Il en va de même pour les pages composées (`composed/pageMemo.ts`) : toute page dont le gabarit, le Markdown, les styles et les polices sont restés identiques est reprise de la construction précédente, si bien qu’une retouche sur une page n’entraîne la recomposition que de cette seule page (à l’exception des pages renfermant une note de bas de page, un renvoi, une citation, une table des matières, un index ou un strip de bande dessinée, toujours recalculées).
+**Mesure.** Instanciez un `MeasurementCache` une seule fois avec `createMeasurementCache()`, puis passez-le en troisième argument à chaque appel de `buildDocument`. Tout paragraphe dont le texte, les polices, la largeur et les paramètres de coupure n’ont pas bougé est lu directement dans ce cache : un éditeur qui recalcule la maquette à chaque frappe ne remesure donc que le paragraphe en cours de saisie. Les lignes issues du cache partagent avec lui leurs segments de mots : tout code modifiant un segment sur un document composé (pour changer sa couleur, par exemple) doit donc placer une copie dans le tableau `segments` de la ligne plutôt que de muter l’objet existant. Si le format de page ou le nombre de colonnes change, les largeurs varient et les paragraphes sont recalculés ; les largeurs de segments préparées (`prepareWithSegments()`) demeurent toutefois valides — puisqu’elles ne dépendent que de la police et du texte, pas de la largeur —, et seule s’exécute la légère passe de coupure de lignes. L’analyse Markdown est elle aussi mémoïsée. Il en va de même pour les pages composées (`composed/pageMemo.ts`) : toute page dont le gabarit, le Markdown, les styles et les polices sont restés identiques est reprise de la construction précédente, si bien qu’une retouche sur une page n’entraîne la recomposition que de cette seule page (à l’exception des pages renfermant une note de bas de page, un renvoi, une citation, une table des matières, un index ou un strip de bande dessinée, toujours recalculées).
 
 Pour un éditeur en direct, `createLayoutWorker` (dans `postext/worker`) orchestre tout cela hors du thread principal : le worker maintient un cache de mesure sur toute sa durée de vie, et toute nouvelle demande `build()` annule automatiquement la précédente. Reportez-vous à [Configuration → Cache de mesure](/fr/docs/configuration-programmatic-usage#cache-de-mesures) et à [Exécuter la mise en page dans un Web Worker](/fr/docs/configuration-programmatic-usage#mise-en-page-dans-un-web-worker).
 

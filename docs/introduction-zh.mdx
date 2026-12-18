@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: '简介',
   description: '了解Postext是什么、Web为何一直缺少书刊级排版，以及这套排版引擎如何运作',
   lang: 'zh',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-18',
   readingTime: '5分钟',
   order: 1,
   plainSummary: "Postext是一款免费开源软件，用来在网页与印刷出版中为书籍、杂志和报告排版。几百年来，印刷出版积累了一套细致的排版规则，比如让各栏齐底、把插图留在引用它的文字附近。网页浏览器从未内置这些书刊排版的规则，而Postext把它们补齐了。你只需专注于撰写内容，引擎就会自动安排好每一行文字、每一张插图和每一条脚注的位置。本页将带你认识Postext是什么、它为何诞生，以及这段探索是如何开始的。",
@@ -21,7 +21,7 @@ export const metadata = {
 
 Postext要补上的，正是这一块拼图。你把Markdown正文交给它，再附上事先声明并在文中按需引用的资源（位图、SVG图示、表格和视频），它就会像一位经验丰富的书刊排版师那样做出判断：控制段首与段末孤行、平衡各栏高度、让文字绕排插图与框体、保持稳定的行间与段间节奏。最终输出的，是可直接用于出版的版面几何数据——既能绘制到Canvas和HTML，也能输出为PDF、EPUB，甚至是一本可在浏览器里翻页的3D书。
 
-在底层，Postext构建于[`@chenglou/pretext`](https://github.com/chenglou/pretext)之上。它能在不触碰DOM的情况下测量文字，速度之快，足以让实时、多轮的书刊级排版成为现实。
+在底层，Postext**零 npm 运行时依赖**，由统一的**Rust/WebAssembly 引擎**驱动（在 Node 与 CLI 环境下同时具备原生 N-API + Rayon 加速路径），借助 `rustybuzz` 与 `ttf-parser` 直接从字体文件进行字形塑形与测量——全程不触碰 DOM，速度之快足以让实时、多轮的书刊级排版成为现实。
 
 
 ## 印刷与Web之间的缺口
@@ -60,46 +60,36 @@ Postext要补上的，正是这一块拼图。你把Markdown正文交给它，�
 
 ## 缺失的一环
 
-直到2025年，Cheng Lou开源了[`Pretext`](https://github.com/chenglou/pretext)。它是一个不依赖DOM的文字测量库，比浏览器重排快300到600倍，在Chrome、Safari和Firefox上都能达到像素级一致。它直接利用Canvas字体度量和纯算术来计算断行与段落高度，全程完全不碰DOM。
+直到2025年，Cheng Lou开源了[`Pretext`](https://github.com/chenglou/pretext)，证明了不依赖DOM的文本测量完全可以通过纯算术达到比浏览器重排快几个数量级的速度。这一突破打破了困扰十年的瓶颈，也为Postext赋予了名字和起点。
 
-这道困扰了十年的瓶颈，自此豁然开朗。我们终于可以在几毫秒内测完上千个文本块，同时比对多种分栏方案并择优采用，甚至在窗口每次缩放时重跑整套排版算法，而主线程依旧丝滑流畅。
-
-Postext，正是建立在这块基石之上的下一步。
+随着Postext逐步扩展到支持阿拉伯文、中日韩（CJK）、西里尔文等复杂文字的OpenType塑形，并要求在浏览器、Web Worker、Node服务器与独立CLI二进制之间产出完全一致的分页结果，引擎用一套**统一、零依赖的Rust/WebAssembly引擎**（`postext-wasm`，在Node/CLI下还提供原生N-API + Rayon扩展）替代了外部的测量与压缩依赖。凭借`rustybuzz`、`ttf-parser`以及内置的脱离DOM纯文本与富文本测量器，Postext无需触碰DOM即可在数毫秒内直接从字体文件测完上千个文本块。
 
 
-## Pretext + Postext
+## 先测量，再排布
 
-这两个名字并不是巧合，它们是一套流程的前后两半。特意把“测量”和“决策”拆开，是为了让职责边界保持清晰：底层只管算几何尺寸，上层专心做版面判断，这样任何渲染后端都能复用同一套测量能力，而不必与具体的排版规则绑死。
+特意把“测量”和“排版决策”拆开，是为了让职责边界保持清晰：一层只管算出确切的字形与行几何尺寸，另一层专心做版面判断，这样每个渲染后端都能共享完全一致的测量结果，而不必与具体的排版规则绑死。
 
-- **Pretext**负责落版*之前*的测量：不依赖DOM，基于Canvas和纯数值运算，精确算出每段文字要占多大地方。
-- **Postext**负责测量*之后*的决策：拿到了各个文本块在任意宽度下的确切尺寸，引擎就能决定每个元素该落在哪里——放进哪一栏、摆在什么坐标、如何绕排插图、怎样按排版规矩妥善断行与分页。
+- **测量**（Rust/WASM + OpenType）在落版*之前*运行：借助`rustybuzz`与`ttf-parser`直接从字体文件塑形字形，不触碰DOM便算出每一行的确切宽度与段落高度。
+- **书刊排版**（Postext）在测量*之后*运行：拿到了各个文本块在任意宽度下的确切尺寸，引擎就能决定每个元素该落在哪里——放进哪一栏、摆在什么坐标、如何绕排插图、怎样按排版规矩妥善断行与分页。
 
 ```ts
-import { prepare, layout } from '@chenglou/pretext';
 import { buildDocument, renderToCanvas, renderToHtml } from 'postext';
 import { renderToPdf } from 'postext-pdf';
 
-// pretext：测量（“pre”，落版前的工作）
-const prepared = prepare(paragraphText, '16px/1.5 Inter');
-const { height } = layout(prepared, columnWidth, 24);
-// => “在这个栏宽下，这段文字高144px。”
-
-// postext：决策（“post”，测量后的工作）
+// 一套零依赖引擎：解析、测量（Rust/WASM）与排布一体化完成
 const vdt = buildDocument(content, config);
 // => 生成完整的虚拟文档树（VDT），其中每个段落、
 //     标题和资源都已定位到确切的坐标上。
 
-// 一棵VDT，多种输出形态：
+// 一棵VDT，各种输出形态：
 const canvases = renderToCanvas(vdt);                       // 每页一张像素级精确的位图
 const html = renderToHtml(vdt);                             // 面向Web的可选中DOM
 const pdfBytes = await renderToPdf(vdt, { fontProvider });  // 可直接送印的PDF
 ```
 
-Pretext给出尺码，Postext裁出整页版面。
+内置测量引擎给出确切的字形几何尺寸，排版流水线据此裁出整页版面。
 
-<Illustration name="PretextPostextPipeline" data='{"title": "Pretext负责测量，Postext负责决策", "desc": "Pretext提供不依赖DOM、基于Canvas的文字测量。Postext拿这些确切尺寸来决定栏、位置、绕排资源的方式，以及段首孤行、段末孤行和各栏齐底的规则。", "caption": "同一件事的前后两半：Pretext在前，Postext在后。", "pretextTitle": "Pretext", "pretextSubtitle": "测量", "pretextBullets": ["不依赖DOM，基于Canvas", "比重排快300-600倍", "像素级精确的断行"], "bridge": ["确切", "尺寸"], "postextTitle": "Postext", "postextSubtitle": "决策", "postextBullets": ["哪一栏，什么位置", "绕排资源", "孤行控制、各栏齐底"]}' />
-
-*Pretext由[Cheng Lou](https://github.com/chenglou)创建，Postext构建在它之上。*
+<Illustration name="PretextPostextPipeline" data='{"title": "先测量，再排布", "desc": "Postext内置的Rust/WebAssembly与OpenType测量器在不触碰DOM的情况下算出确切的字形与行尺寸。排版流水线拿这些尺寸来决定栏、位置、绕排资源的方式，以及段首孤行、段末孤行和各栏齐底的规则。", "caption": "同一件事的前后两半：先脱离DOM精确测量，后做书刊排布。", "pretextTitle": "Rust / WASM", "pretextSubtitle": "测量", "pretextBullets": ["不依赖DOM的字体文件度量", "rustybuzz + ttf-parser 塑形", "零 npm 运行时依赖"], "bridge": ["确切", "尺寸"], "postextTitle": "Postext", "postextSubtitle": "决策", "postextBullets": ["哪一栏，什么位置", "绕排资源", "孤行控制、各栏齐底"]}' />
 
 
 ## 工作原理
@@ -108,7 +98,7 @@ Pretext给出尺码，Postext裁出整页版面。
 
 1. **只管写清内容语义**。你用Markdown写正文，并搭配预先声明好的资源——位图、SVG图示、表格和视频。在行内插上一句`:ref{id="..."}`，引擎就会顺手为资源编号，并像专业书刊排版师那样，把它浮动到首次引用附近的天头或地脚区域。源文件始终只关心*写什么*，不夹杂*怎么摆*的硬编码指令。完整语法请参阅[文档格式](/zh/docs/document-format)中的“资源”一节。
 
-2. **交给引擎统筹排布**。Postext先解析你的书稿，调用Pretext在不触碰DOM的前提下完成像素级文字测量，随后跑起多轮排版流水线：拉平各栏底线、为图表编号并安排浮动位置、消除段末与段首孤行、对齐基线网格、微调行段间距。每一项判断都严格听命于你的配置——从版心和栏宽、正文与标题，到控制表格文字的`tableStyle`、管束图注的`captionStyle`，再到带有`singleInk`选项的`diagramStyle`（它能按亮度把SVG图示重映射到同一色系的深浅阶调，专为单专色印刷而设）。版式规矩由你定，繁重的执行交给引擎。
+2. **交给引擎统筹排布**。Postext先解析你的书稿，通过内置的Rust/WebAssembly引擎在不触碰DOM的前提下完成像素级文字测量，随后跑起多轮排版流水线：拉平各栏底线、为图表编号并安排浮动位置、消除段末与段首孤行、对齐基线网格、微调行段间距。每一项判断都严格听命于你的配置——从版心和栏宽、正文与标题，到控制表格文字的`tableStyle`、管束图注的`captionStyle`，再到带有`singleInk`选项的`diagramStyle`（它能按亮度把SVG图示重映射到同一色系的深浅阶调，专为单专色印刷而设）。版式规矩由你定，繁重的执行交给引擎。
 
 3. **一份版面，渲染到各种载体**。引擎输出每一页上每个元素的精确坐标与尺寸，随后由专门的渲染器把同一套几何版面转换到目标介质：
    - **Canvas**（`renderToCanvas`、`renderPage`）：用于像素级精确的位图预览；
@@ -118,14 +108,16 @@ Pretext给出尺码，Postext裁出整页版面。
    - **SCORM**（`postext-scorm`包中的`renderToScorm`）：面向在线学习平台（LMS），其中的练习题可向平台上报作答成绩；
    - **3D立体翻页书**（`postext-folio`包中的`createFolioFromDocument`）：直接在浏览器里翻阅立体书页。
 
-<Illustration name="LayoutProcess" data='{"title": "三阶段排版流程", "desc": "增强的Markdown加上配置进入引擎，引擎在内部借助Pretext测量，运行多轮排版流水线，输出渲染好的HTML或PDF。", "caption": "输入内容，输出几何数据，再渲染成目标格式。", "inputTitle": "增强的Markdown", "inputSubtitle": "+ 配置", "parse": "解析", "engineTitle": "Postext引擎", "engineSub1": "内部借助Pretext测量", "engineSub2": "多轮排版", "render": "渲染", "outputTitle": "HTML / PDF", "outputSubtitle": "渲染输出"}' />
+<Illustration name="LayoutProcess" data='{"title": "三阶段排版流程", "desc": "增强的Markdown加上配置进入引擎，引擎通过内置的Rust/WebAssembly测量器测量文本，运行多轮排版流水线，输出渲染好的HTML或PDF。", "caption": "输入内容，输出几何数据，再渲染成目标格式。", "inputTitle": "增强的Markdown", "inputSubtitle": "+ 配置", "parse": "解析", "engineTitle": "Postext引擎", "engineSub1": "内置Rust / WASM测量", "engineSub2": "多轮排版", "render": "渲染", "outputTitle": "HTML / PDF", "outputSubtitle": "渲染输出"}' />
 
 如果想深入引擎内部，了解虚拟文档树（VDT）、多轮流水线以及收敛循环，欢迎继续阅读[架构](/zh/docs/architecture)。需要逐项查阅从版心几何到表格、图注和图示样式的全部参数，请前往[配置](/zh/docs/configuration)。如果你想马上动手一试，不妨打开[沙盒](/zh/docs/sandbox)——那里集成了章节编辑器、带表格编辑和图片/SVG上传功能的“资源”面板、用书刊行话组织起来的“版面设计”面板，以及实时的Canvas、PDF、Folio（3D）、HTML、EPUB预览和SCORM导出。
 
 
 ## 致谢
 
-**[Pretext](https://github.com/chenglou/pretext)**（作者Cheng Lou）：让Postext成为可能的基础文字测量库。没有它不依赖DOM、亚毫秒级且像素级精确的测量能力，这套排版构想便无从谈起。
+**[Pretext](https://github.com/chenglou/pretext)**（作者Cheng Lou）：Postext名字与脱离DOM文本测量模型的最初灵感来源。尽管Postext后来用自研的内置Rust/WebAssembly引擎替换了运行时依赖，但正是Pretext对高速、脱离DOM测量的精彩示范，让这个项目得以启程。
+
+开源Rust排印生态——尤其是 [**rustybuzz**](https://github.com/harfbuzz/rustybuzz)、[**ttf-parser**](https://github.com/harfbuzz/ttf-parser)、[**wuff**](https://github.com/nicoburns/wuff) 以及 **HarfBuzz** ——它们的OpenType塑形与字体工具支撑着Postext的字体文件测量与可变字体实例化。
 
 **Content First**（约2014年）：把高质量书刊排版带到Web的最初探索。整整十年间，团队一次次试错与碰壁，既摸清了哪些路走不通，也愈发笃定——Web值得拥有一套真正的排版引擎。
 

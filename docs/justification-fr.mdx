@@ -138,7 +138,7 @@ La différence saute aux yeux. Dans une composition gloutonne, vous repérez vit
 
 Postext implémente l’algorithme de Knuth-Plass complet dans le module `knuthPlass/` du paquet principal : un noyau de programmation dynamique (nœuds actifs, démérites, remontée du chemin optimal) alimenté par deux adaptateurs qui traduisent le texte en boîtes, colles et pénalités :
 
-- **Chemin du texte brut** : s’appuie sur `@chenglou/pretext` pour mesurer le texte sans DOM, et convertit directement ses largeurs de segments et de traits d’union conditionnels en éléments Knuth-Plass.
+- **Chemin du texte brut** : s’appuie sur le mesureur de texte brut sans DOM intégré à Postext (`measure/plain/`), et convertit directement ses largeurs de segments et de traits d’union conditionnels en éléments Knuth-Plass.
 - **Chemin du texte enrichi** : mesure le gras, l’italique et les changements de style sur Canvas, en transformant chaque jeton stylé en boîtes séparées par des pénalités de césure.
 
 Le cœur de programmation dynamique existe en deux implémentations rigoureusement équivalentes : en TypeScript et, depuis postext 1.33, en Rust compilé en WebAssembly. WebAssembly s’exécute par défaut dès qu’il est prêt pour de meilleures performances, tandis que la version TypeScript assure le relais au démarrage ou dans les environnements sans WebAssembly. Les deux choisissent exactement les mêmes coupures : le moteur actif ne modifie jamais votre pagination (voir [Le module de coupure des lignes (WebAssembly)](/fr/docs/configuration-programmatic-usage#le-module-de-coupure-des-lignes-webassembly)).
@@ -153,7 +153,7 @@ Autour du moteur de coupure, la mesure du texte (chemins brut et enrichi, métri
 
 La coupure des lignes compose aussi avec les autres éléments du livre : les ressources flottantes occupent la bande supérieure ou inférieure d’une colonne ou d’une page (réduisant d’autant la hauteur disponible pour les pénalités d’orpheline, de veuve et de vide), les légendes et cellules de tableau s’enroulent comme des suites de texte enrichi dans leurs propres polices, et les formules hors texte restent centrées et atomiques, jamais justifiées ni coupées. Reportez-vous à [Format du document › Ressources](/fr/docs/document-format-resources#ressources), [Configuration › Style des tableaux](/fr/docs/configuration-resources#style-de-tableau) et [Style des légendes](/fr/docs/configuration-resources#style-de-légende).
 
-**Comportement de repli** : si Knuth-Plass ne trouve aucune suite de coupures valide (par exemple dans une colonne extrêmement étroite ou face à un mot démesuré), le moteur bascule automatiquement sur la coupure gloutonne `layoutNextLine()` de Pretext. La mise en page aboutit ainsi dans tous les cas.
+**Comportement de repli** : si Knuth-Plass ne trouve aucune suite de coupures valide (par exemple dans une colonne extrêmement étroite ou face à un mot démesuré), le moteur bascule automatiquement sur son coupeur glouton intégré `layoutNextLine()`. La mise en page aboutit ainsi dans tous les cas.
 
 
 ## Césure
@@ -164,7 +164,7 @@ Césure et justification sont les deux faces d’un même métier. Sans césure,
 
 ### Des motifs de la qualité de TeX
 
-Postext s’appuie sur **Hypher** (`hypher` v0.2.5) et les **motifs de césure TeX/Liang** — les tables syllabiques sur lesquelles TeX repose depuis 1983, extraites de vastes corpus lexicaux grâce à l’algorithme de Frank Liang.
+Postext assure la césure grâce à son **moteur de césure TeX/Liang intégré, écrit intégralement en Rust** (`postext-hyphen`, reposant sur un trie CSR plat et compact sur mots UTF-16, avec un repli en TypeScript lorsque WebAssembly n’est pas disponible), adossé aux **motifs de césure TeX/Liang** — les tables syllabiques sur lesquelles TeX repose depuis 1983, extraites de vastes corpus lexicaux grâce à l’algorithme de Frank Liang.
 
 Chaque fichier de langue superpose des règles numérotées à travers le mot : les chiffres impairs autorisent une coupure, les chiffres pairs l’interdisent. Les paramètres `leftmin` et `rightmin` garantissent un nombre minimal de caractères de part et d’autre du trait d’union — en anglais (`en-us`), généralement 2 caractères avant et 3 après.
 
@@ -203,7 +203,7 @@ Chaque fichier de langue superpose des règles numérotées à travers le mot :
   </tbody>
 </table>
 
-Chaque langue charge son propre jeu de motifs. Les instances d’Hypher sont créées à la demande puis mises en cache : seul le premier appel pour une langue donnée paie le coût d’initialisation, les suivants étant instantanés. Un code régional se rabat sur sa langue de base (`'es-ES'` utilise `'es'`, `'en-GB'` utilise `'en-us'`). Toute langue absente de ce tableau se replie sur `en-us` en émettant un avertissement unique dans la console (voir [Césure](/fr/docs/configuration-language#césure) dans la référence de configuration). Font exception le chinois, le japonais et le coréen, qui se composent sans césure ni avertissement en coupant directement entre les caractères (voir [Chinois, japonais et coréen](#chinois-japonais-et-coréen) ci-dessous).
+Chaque langue charge son propre jeu de motifs. Les tries de césure sont construits à la demande puis mis en cache : seul le premier appel pour une langue donnée paie le coût d’initialisation, les suivants étant instantanés. Un code régional se rabat sur sa langue de base (`'es-ES'` utilise `'es'`, `'en-GB'` utilise `'en-us'`). Toute langue absente de ce tableau se replie sur `en-us` en émettant un avertissement unique dans la console (voir [Césure](/fr/docs/configuration-language#césure) dans la référence de configuration). Font exception le chinois, le japonais et le coréen, qui se composent sans césure ni avertissement en coupant directement entre les caractères (voir [Chinois, japonais et coréen](#chinois-japonais-et-coréen) ci-dessous).
 
 Le **catalan** suit les règles de l’Institut d’Estudis Catalans (*Llibre d’estil*, chapitre VI, depuis postext 1.14) :
 
@@ -214,7 +214,7 @@ Le **catalan** suit les règles de l’Institut d’Estudis Catalans (*Llibre d�
 - Les mots préfixés courants se coupent au préfixe (`vos-altres`, `cel-obert`, `ben-estar`).
 - Pour garder entiers les mots suivis de pronoms enclitiques — sauf à leur propre trait d’union (`portar-` | `lo`) — selon la préférence de l’IEC, réglez [`hyphenation.compounds`](/fr/docs/configuration-language#césure) sur `false`.
 
-### Pourquoi Hypher (et pas un algorithme maison)
+### Pourquoi des motifs TeX/Liang (et pas un algorithme maison)
 
 Les premières versions de Postext employaient une **heuristique maison fondée sur les voyelles** : le moteur cherchait les groupes vocaliques ainsi que les préfixes (`over-`, `under-`, `inter-`) et suffixes courants (`-tion`, `-ment`, `-sion`). Simple et véloce, cette méthode se heurtait vite à ses limites :
 
@@ -223,7 +223,7 @@ Les premières versions de Postext employaient une **heuristique maison fondée 
     <tr>
       <th>Aspect</th>
       <th>Heuristique maison</th>
-      <th>Hypher (motifs TeX)</th>
+      <th>Motifs TeX/Liang (<code>postext-hyphen</code>)</th>
     </tr>
   </thead>
   <tbody>
@@ -250,7 +250,7 @@ Les premières versions de Postext employaient une **heuristique maison fondée 
     <tr>
       <td><strong>Poids dans le paquet</strong></td>
       <td>Environ 170 lignes, zéro dépendance.</td>
-      <td>Le cœur d’Hypher pèse environ 3 Ko. Chaque table de langue ajoute 20 à 80 Ko (5 à 20 Ko en gzip). Le moteur embarque les 54 jeux de motifs.</td>
+      <td>Le moteur <code>postext-hyphen</code> est intégré au module Rust/WASM (avec repli TypeScript), sans dépendance externe. Chaque table de langue ajoute 20 à 80 Ko (5 à 20 Ko en gzip). Le moteur embarque les 54 jeux de motifs.</td>
     </tr>
     <tr>
       <td><strong>Performances</strong></td>
@@ -264,7 +264,7 @@ Le compromis est limpide : un paquet à peine plus lourd contre une précision 
 
 ### Comment la césure s’intègre à Knuth-Plass
 
-Avant que le texte n’atteigne Knuth-Plass, Postext le passe dans Hypher et insère des **traits d’union conditionnels** (Unicode `\u00AD`) à chaque frontière syllabique valide. L’adaptateur convertit ensuite ces marques invisibles en **pénalités** marquées (`flagged: true`) d’un coût de `50`.
+Avant que le texte n’atteigne Knuth-Plass, Postext le passe dans son moteur de césure intégré (`postext-hyphen`) et insère des **traits d’union conditionnels** (Unicode `\u00AD`) à chaque frontière syllabique valide. L’adaptateur convertit ensuite ces marques invisibles en **pénalités** marquées (`flagged: true`) d’un coût de `50`.
 
 Knuth-Plass évalue ces césures au même titre que les espaces entre les mots. Si couper un mot abaisse le total des démérites par rapport à une ligne lâche, le solveur place le trait d’union ; sinon, il garde le mot entier. Le démérite par défaut des traits d’union consécutifs (`3000`) décourage fortement deux fins de ligne coupées coup sur coup — conformément aux usages de quasi tous les codes typographiques.
 
@@ -423,7 +423,7 @@ Une subtilité demeure : conformément à la sémantique de TeX, Knuth-Plass pe
 La propriété `bodyText.optimalLineBreaking` (`true` par défaut) choisit la stratégie de coupure :
 
 - **`true`** : exécute le solveur par programmation dynamique de Knuth-Plass pour obtenir les coupures globalement optimales du paragraphe. C’est le choix recommandé pour toute composition justifiée. Lorsque `bodyText.optimalRagged` est également actif (par défaut), Knuth-Plass compose aussi le texte courant en drapeau : les espaces entre mots gardent leur chasse normale et chaque ligne est pénalisée selon son écart à la justification (un déficit de 3 em équivaut au coût d’une ligne justifiée à `maxWordSpacing`), donnant un drapeau plus harmonieux tout en respectant les règles de ligne creuse.
-- **`false`** : bascule sur la méthode gloutonne (*first-fit*) via `layoutNextLine()` de Pretext. Plus rapide mais visuellement inférieure, cette option est à réserver aux cas extrêmes d’édition en temps réel sur des volumes massifs, où la réactivité brute prime sur la qualité d’impression.
+- **`false`** : bascule sur la méthode gloutonne (*first-fit*) via le coupeur intégré `layoutNextLine()`. Plus rapide mais visuellement inférieure, cette option est à réserver aux cas extrêmes d’édition en temps réel sur des volumes massifs, où la réactivité brute prime sur la qualité d’impression.
 
 Lorsque Knuth-Plass est actif mais ne trouve aucune suite de coupures valide (colonne minuscule ou mot plus long que la justification), Postext se replie automatiquement sur la coupure gloutonne pour ce paragraphe.
 

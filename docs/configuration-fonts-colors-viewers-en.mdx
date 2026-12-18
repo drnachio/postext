@@ -143,7 +143,7 @@ Since postext 1.43, the stand-in also travels wherever the licensed binary canno
 Under the hood:
 
 - Whenever `customFonts` changes, Postext registers every declared family as `FontFace` entries on `document.fonts`. The HTML viewer, the Canvas viewport (which measures through `document.fonts`), and any direct CSS reference pick up the typeface immediately — no need to open the Font Picker first.
-- The layout worker receives the same `ArrayBuffer` payloads through the standard font transfer path, so measurement (`buildFontString`, pretext) works identically to catalogue families.
+- The layout worker receives the same `ArrayBuffer` payloads through the standard font transfer path, so measurement (`buildFontString`, Rust/WASM font-file shaping) works identically to catalogue families.
 - Adding, editing, or removing a variant clears the worker's cached face for that family and re-registers on the next build, keeping previews in sync.
 - **PDF export**: uploaded binaries flow through the same `PdfFontProvider` pipeline. `.woff2` files are decompressed automatically, and `.ttf` / `.otf` files pass straight through. Raw `.woff` is rejected with a clear error (`pdf-lib` cannot embed WOFF — re-upload as `.woff2`, `.ttf`, or `.otf`). CFF-flavoured OpenType (`.otf` with `OTTO` magic) is embedded **without subsetting**, because `pdf-lib`'s CFF subsetter walks every glyph during `save()` and can stall for minutes on full production fonts; skipping subsetting trades a slightly larger PDF for predictable render times. The face is declared as CFF (`CIDFontType0`, `FontFile3` / `CIDFontType0C`) so print preflight sees its true type, while CID-keyed CFF faces (such as Source Han and Noto CJK `.otf`) retain the TrueType declaration.
 

@@ -5,10 +5,10 @@ export const metadata = {
   sidebarTitle: 'Introduzione',
   description: 'Che cos’è Postext, perché al web mancava una vera impaginazione editoriale e come funziona il motore di composizione',
   lang: 'it',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-18',
   readingTime: '7 min',
   order: 1,
-  plainSummary: "Postext è un software libero che impagina libri, riviste e relazioni con la stessa cura della stampa, sia per il web sia per la carta. Da secoli l’editoria segue regole precise — come bilanciare l’altezza delle colonne e tenere figure e note accanto al testo che le richiama — che i browser non hanno mai integrato. Postext colma questa lacuna portando sul web una vera regia tipografica. Tu ti concentri sui contenuti in Markdown e il motore posiziona automaticamente ogni riga, immagine e nota nella gabbia della pagina. Qui scopri perché il progetto è nato, come dialoga con Pretext e quali formati puoi generare da un unico sorgente.",
+  plainSummary: "Postext è un software libero che impagina libri, riviste e relazioni con la stessa cura della stampa, sia per il web sia per la carta. Da secoli l’editoria segue regole precise — come bilanciare l’altezza delle colonne e tenere figure e note accanto al testo che le richiama — che i browser non hanno mai integrato. Postext colma questa lacuna portando sul web una vera regia tipografica. Tu ti concentri sui contenuti in Markdown e il motore posiziona automaticamente ogni riga, immagine e nota nella gabbia della pagina. Qui scopri perché il progetto è nato, come misura il testo e compone le pagine e quali formati puoi generare da un unico sorgente.",
 };
 
 # Introduzione a Postext
@@ -31,8 +31,11 @@ applica gli stessi criteri di un compositore esperto: controllo di orfane e vedo
 scontorno pulito attorno agli elementi grafici e un ritmo verticale costante. Ne nasce una geometria di pagina
 di qualità editoriale pronta per essere resa in canvas, HTML, PDF, EPUB o in un libro interattivo in 3D.
 
-Sotto il cofano, Postext poggia su [`@chenglou/pretext`](https://github.com/chenglou/pretext), una libreria che
-misura il testo fuori dal DOM con una rapidità tale da rendere praticabile l’impaginazione iterativa in tempo reale.
+Sotto il cofano, Postext non ha **alcuna dipendenza npm a runtime**: è alimentato da un **motore
+Rust/WebAssembly unificato** (con un percorso nativo N-API + Rayon su Node e da riga di comando) che
+modella e misura il testo direttamente dai file dei font tramite `rustybuzz` e `ttf-parser`, con una
+rapidità tale da rendere praticabile l’impaginazione editoriale iterativa in tempo reale senza mai
+toccare il DOM.
 
 
 ## La distanza tra la stampa e il web
@@ -96,54 +99,52 @@ bloccare il thread principale. Per dieci anni quello strumento non c’è stato.
 
 ## Il pezzo mancante
 
-Nel 2025 Cheng Lou ha pubblicato [`Pretext`](https://github.com/chenglou/pretext): una libreria per misurare il
-testo fuori dal DOM, da 300 a 600 volte più rapida del reflow del browser e precisa al pixel su Chrome, Safari e
-Firefox. Sfruttando le metriche dei font su canvas e pura aritmetica, calcola le interruzioni di riga e
-l’altezza dei blocchi senza mai toccare il DOM.
+Nel 2025 Cheng Lou ha pubblicato [`Pretext`](https://github.com/chenglou/pretext), dimostrando che la
+misurazione del testo fuori dal DOM poteva girare ordini di grandezza più veloce del reflow del browser
+grazie alla pura aritmetica. Quel passo avanti ha rimosso il collo di bottiglia che frenava il settore
+da un decennio e ha dato a Postext sia il suo nome sia il suo punto di partenza.
 
-Quel singolo progresso spazza via il collo di bottiglia che frenava il settore da un decennio. Ora è possibile
-misurare migliaia di blocchi di testo in pochi millisecondi, confrontare diverse configurazioni di colonne per
-tenere la migliore o ricalcolare l’intera impaginazione a ogni ridimensionamento della finestra, sempre senza
-bloccare il thread principale.
+Man mano che Postext cresceva per supportare il modellamento OpenType su arabo, CJK, cirillico e
+scritture complesse — e un’impaginazione identica tra browser, Web Worker, server Node ed eseguibili
+CLI autonomi —, il motore ha sostituito le proprie dipendenze esterne di misurazione e compressione con
+un **motore Rust/WebAssembly unificato e privo di dipendenze** (`postext-wasm`, affiancato da un addon
+nativo N-API + Rayon su Node e CLI). Alimentato da `rustybuzz`, `ttf-parser` e misuratori interni fuori
+dal DOM per il testo semplice e formattato, Postext misura migliaia di blocchi di testo direttamente
+dai file dei font in pochi millisecondi, senza mai toccare il DOM.
 
-Postext è ciò che diventa possibile subito dopo.
 
+## Prima misurare, poi comporre
 
-## Pretext + Postext
+Tenere separata la misurazione dalle decisioni di impaginazione è una scelta precisa: uno strato calcola
+la geometria esatta di glifi e righe, l’altro applica il giudizio tipografico, così ogni backend di
+rendering condivide le stesse identiche misure senza legarsi alle regole editoriali.
 
-I due nomi raccontano le due metà dello stesso mestiere. Tenere separata la misurazione dalle decisioni di
-impaginazione è una scelta precisa: uno strato calcola le geometrie, l’altro applica il giudizio tipografico, così
-qualsiasi backend di rendering può condividere le stesse misure senza legarsi alle regole editoriali.
-
-- **Pretext** lavora *prima* che il testo venga posizionato: misura quanto spazio gli occorre, fuori dal DOM e su canvas, operando soltanto su numeri.
-- **Postext** entra in gioco *dopo* la misurazione: note le dimensioni esatte di ogni blocco a qualsiasi larghezza, stabilisce dove va ogni elemento — in quale colonna, a quali coordinate, attorno a quali risorse scorre il testo e quali regole tipografiche governano ogni stacco.
+- **Misurazione (Rust/WASM + OpenType)** lavora *prima* del posizionamento: modella i glifi direttamente
+  dai file dei font (`rustybuzz` + `ttf-parser`) e calcola larghezze di riga e altezze dei blocchi esatte
+  senza toccare il DOM.
+- **Impaginazione editoriale (Postext)** entra in gioco *dopo* la misurazione: note le dimensioni esatte
+  di ogni blocco a qualsiasi larghezza, stabilisce dove va ogni elemento — in quale colonna, a quali
+  coordinate, attorno a quali risorse scorre il testo e quali regole tipografiche governano ogni stacco.
 
 ```ts
-import { prepare, layout } from '@chenglou/pretext';
 import { buildDocument, renderToCanvas, renderToHtml } from 'postext';
 import { renderToPdf } from 'postext-pdf';
 
-// pretext: measure (the "pre" work)
-const prepared = prepare(paragraphText, '16px/1.5 Inter');
-const { height } = layout(prepared, columnWidth, 24);
-// => "This paragraph is 144px tall at this column width."
-
-// postext: decide (the "post" work)
+// Un solo motore senza dipendenze: analizza, misura (Rust/WASM) e compone
 const vdt = buildDocument(content, config);
-// => A complete Virtual Document Tree with every paragraph,
-//     heading, and resource placed at exact coordinates.
+// => Un Virtual Document Tree completo con ogni paragrafo,
+//    titolo e risorsa posizionati a coordinate esatte.
 
-// One VDT, three output modes:
-const canvases = renderToCanvas(vdt);                       // pixel-accurate bitmap per page
-const html = renderToHtml(vdt);                             // selectable DOM for the web
-const pdfBytes = await renderToPdf(vdt, { fontProvider });  // print-ready PDF
+// Un solo VDT, tutti i formati di uscita:
+const canvases = renderToCanvas(vdt);                       // bitmap precisa al pixel per ogni pagina
+const html = renderToHtml(vdt);                             // DOM selezionabile per il web
+const pdfBytes = await renderToPdf(vdt, { fontProvider });  // PDF pronto per la stampa
 ```
 
-Pretext fornisce le misure; Postext compone la pagina.
+Il motore di misurazione integrato fornisce la geometria esatta dei glifi; la pipeline di impaginazione
+compone la pagina.
 
-<Illustration name="PretextPostextPipeline" data='{"title": "Pretext misura, Postext decide", "desc": "Pretext misura il testo su un canvas, senza DOM. Postext usa quelle dimensioni esatte per decidere la colonna e la posizione di ogni blocco, il testo attorno alle risorse e le regole su orfane, vedove e bilanciamento.", "caption": "Le due metà della stessa operazione: Pretext prima, Postext dopo.", "pretextTitle": "Pretext", "pretextSubtitle": "misura", "pretextBullets": ["Senza DOM, basato sul canvas", "300-600 volte più veloce del reflow", "a capo precisi al pixel"], "bridge": ["dimensioni", "esatte"], "postextTitle": "Postext", "postextSubtitle": "decide", "postextBullets": ["Quale colonna, quale posizione", "Testo attorno alle risorse", "Orfane, vedove, bilanciamento"]}' />
-
-*Pretext è stato creato da [Cheng Lou](https://github.com/chenglou). Postext costruisce su quelle fondamenta.*
+<Illustration name="PretextPostextPipeline" data='{"title": "Prima misurare, poi comporre", "desc": "Il misuratore Rust/WebAssembly e OpenType integrato in Postext calcola le dimensioni esatte di glifi e righe senza DOM. La pipeline di impaginazione usa quelle misure per decidere colonna e posizione di ogni blocco, il testo attorno alle risorse e le regole su orfane, vedove e bilanciamento.", "caption": "Le due metà della stessa operazione: prima la misurazione fuori dal DOM, poi la composizione editoriale.", "pretextTitle": "Rust / WASM", "pretextSubtitle": "misura", "pretextBullets": ["Metriche dai font senza DOM", "Shaping rustybuzz + ttf-parser", "Zero dipendenze npm a runtime"], "bridge": ["dimensioni", "esatte"], "postextTitle": "Postext", "postextSubtitle": "decide", "postextBullets": ["Quale colonna, quale posizione", "Testo attorno alle risorse", "Orfane, vedove, bilanciamento"]}' />
 
 
 ## Come funziona
@@ -157,8 +158,8 @@ Una pubblicazione in Postext attraversa tre fasi:
    impaginazione non sporcano mai il manoscritto. La sintassi completa è raccolta nella sezione Risorse della guida
    [Formato del documento](/it/docs/document-format).
 
-2. **Lascia che il motore componga le pagine.** Postext analizza il manoscritto, interroga Pretext per misurare
-   il testo al pixel fuori dal DOM ed esegue una pipeline di impaginazione in più passate: bilancia le colonne,
+2. **Lascia che il motore componga le pagine.** Postext analizza il manoscritto, calcola misure
+   precise al pixel fuori dal DOM con il proprio motore Rust/WebAssembly integrato ed esegue una pipeline di impaginazione in più passate: bilancia le colonne,
    numera e colloca gli elementi flottanti, evita vedove e orfane, allinea le righe alla griglia di base e affina
    le spaziature. Ogni decisione riflette la tua configurazione: gabbia e geometria delle colonne, testo corrente e
    titoli, più `tableStyle` per la tipografia delle celle, `captionStyle` per le didascalie delle figure e
@@ -176,7 +177,7 @@ Una pubblicazione in Postext attraversa tre fasi:
    - **SCORM** (`renderToScorm`, in `postext-scorm`) per pacchetti didattici interattivi i cui esercizi inviano i risultati a una piattaforma LMS;
    - **Libro in 3D** (`createFolioFromDocument`, in `postext-folio`) da sfogliare direttamente nel browser.
 
-<Illustration name="LayoutProcess" data='{"title": "Impaginazione in tre fasi", "desc": "Il Markdown arricchito e la configurazione entrano nel motore, che misura il testo con Pretext, lo impagina in più passate e produce HTML o PDF.", "caption": "Contenuto in ingresso, geometria in uscita, poi il rendering nel formato di destinazione.", "inputTitle": "Markdown arricchito", "inputSubtitle": "+ configurazione", "parse": "analisi", "engineTitle": "Motore Postext", "engineSub1": "misurazione Pretext all’interno", "engineSub2": "impaginazione in più passate", "render": "rendering", "outputTitle": "HTML / PDF", "outputSubtitle": "output finale"}' />
+<Illustration name="LayoutProcess" data='{"title": "Impaginazione in tre fasi", "desc": "Il Markdown arricchito e la configurazione entrano nel motore, che misura il testo con il proprio misuratore Rust/WebAssembly integrato, lo impagina in più passate e produce HTML o PDF.", "caption": "Contenuto in ingresso, geometria in uscita, poi il rendering nel formato di destinazione.", "inputTitle": "Markdown arricchito", "inputSubtitle": "+ configurazione", "parse": "analisi", "engineTitle": "Motore Postext", "engineSub1": "misurazione Rust / WASM integrata", "engineSub2": "impaginazione in più passate", "render": "rendering", "outputTitle": "HTML / PDF", "outputSubtitle": "output finale"}' />
 
 Vuoi scendere più in profondità? Leggi [Architettura](/it/docs/architecture) per scoprire l’albero virtuale del
 documento, la pipeline in più passate e il ciclo di convergenza, oppure consulta [Configurazione](/it/docs/configuration)
@@ -188,9 +189,16 @@ termini editoriali, anteprime istantanee in canvas, PDF, Folio (3D), HTML ed EPU
 
 ## Ringraziamenti
 
-- **[Pretext](https://github.com/chenglou/pretext)** di Cheng Lou: la libreria di misurazione del testo che rende
-  possibile Postext. Senza una misura precisa al pixel, fuori dal DOM e in meno di un millisecondo, nulla di tutto
-  questo sarebbe praticabile.
+- **[Pretext](https://github.com/chenglou/pretext)** di Cheng Lou: l’ispirazione originaria per il nome
+  di Postext e per il suo modello di misurazione del testo fuori dal DOM. Anche se in seguito Postext ha
+  sostituito la dipendenza a runtime con il proprio motore Rust/WebAssembly integrato, la dimostrazione
+  di Pretext di una misurazione rapida e priva di DOM è ciò che ha dato avvio al progetto.
+- L’ecosistema tipografico open source in Rust — in particolare
+  **[rustybuzz](https://github.com/harfbuzz/rustybuzz)**,
+  **[ttf-parser](https://github.com/harfbuzz/ttf-parser)**,
+  **[wuff](https://github.com/nicoburns/wuff)** e **HarfBuzz** — i cui strumenti di shaping OpenType e
+  gestione dei font alimentano la misurazione dai file dei font e l’istanziazione dei font variabili di
+  Postext.
 - **Content First** (~2014): la prima esplorazione di una vera impaginazione editoriale sul web. Dieci anni
   trascorsi a mettere alla prova le idee, a scontrarsi con i limiti dei browser e a maturare la convinzione che il
   web meritasse una composizione degna di questo nome.

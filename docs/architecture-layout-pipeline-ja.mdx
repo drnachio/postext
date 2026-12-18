@@ -35,26 +35,26 @@ Postextのレイアウトパイプラインは驚くほどシンプルです。�
 ### ステージ2：テキストの計測
 
 - **入力**：テキストを含むコンテンツブロックと、配置先となる段の幅
-- **処理**：専用の**measureモジュール**（`packages/postext/src/measure/`）を使い、指定された段幅でブロック内の行を計測します。このモジュールはPretextを土台に、ハイフネーション、両端揃え、書式が混在するインライン要素、Knuth-Plass法による最適行分割を統合しており、結果としてブロックの`VDTLine[]`と全体の高さを返します。
+- **処理**：専用の**measureモジュール**（`packages/postext/src/measure/`および`rust/crates/measure`）を使い、指定された段幅でブロック内の行を計測します。このモジュールはフォントファイルからのシェーピング（`rustybuzz` + `ttf-parser`）、ハイフネーション、両端揃え、書式が混在するインライン要素、Knuth-Plass法による最適行分割を統合しており、結果としてブロックの`VDTLine[]`と全体の高さを返します。
 - **要点**：計測結果はキャッシュされます。`measure/cache.ts`内の`cachedMeasureBlock`および`cachedMeasureRichBlock`は、テキスト内容・フォント・段幅・レイアウトに影響する全オプションをキーとするため、変更のない段落はマップ参照1回で再計測をスキップできます。
 - **出力**：ピクセル単位で正確な寸法が確定した行データの配列
 - **実行タイミング**：事前の一括計測ではなく、配置パスがそのブロックに到達した瞬間に実行します。サイド段の隣、回り込み図版の横、`:::columns`グループ内など、実際にどの段へ入るかによって有効幅が変わるためです。より狭い（または広い）別の段へ送られたブロックは、その新しい幅で計測し直されます。
 
-measureモジュールは役割ごとにきれいに分割されています。`plain.ts`がプレーンテキストのランを、`rich.ts`が太字・イタリック・数式を含むスパンを扱い、`font.ts`がCSSフォント文字列の構築とキャッシュ寿命を管理し、`canvas.ts`がCanvasの生のテキスト幅計測APIをラップしています。
+measureモジュールは役割ごとにきれいに分割されています。`plain.ts`（および`measure/plain/`）がプレーンテキストのランを、`rich.ts`が太字・イタリック・数式を含むスパンを扱い、`font.ts`がフォント文字列の構築とキャッシュ寿命を管理し、`canvas.ts`が生のテキスト幅計測APIをラップしています（フォントファイルが登録されている場合はRust/WASM OpenTypeシェーパーで処理されます）。
 
-ここで実運用上重要なライフサイクルの細部が1つあります。それは、Webフォント読み込み前に代替フォントで測ったグリフ幅を、本来のフォントが届いたあとまで残さないことです。`canvas.ts`はフォント文字列単位で幅をキャッシュしつつ計測世代を追跡しており、`watchFonts`、`prepareFonts`、`loadBundleFonts`がファミリー内のフェイス変化を検出すると`evictFontFamilies`を呼び出して該当ファミリーの幅とPretextのキャッシュを破棄します。古い世代のデータを保持した`MeasurementCache`も、次の参照時に該当ファミリーのブロックだけを無効化します（`clearMeasurementCache()`は全ファミリーを一括消去します）。フォント自体の事前読み込みは`fonts/prepare.ts`の`prepareFonts`が担い、`fonts/faces.ts`は組版済み文書が実際に使ったフェイスを読み戻して`fontFallback`警告の判定に利用します。
+ここで実運用上重要なライフサイクルの細部が1つあります。それは、Webフォント読み込み前に代替フォントで測ったグリフ幅を、本来のフォントが届いたあとまで残さないことです。`canvas.ts`はフォント文字列単位で幅をキャッシュしつつ計測世代を追跡しており、`watchFonts`、`prepareFonts`、`loadBundleFonts`がファミリー内のフェイス変化を検出すると`evictFontFamilies`を呼び出して該当ファミリーの幅とプレーン段落の準備キャッシュを破棄します。古い世代のデータを保持した`MeasurementCache`も、次の参照時に該当ファミリーのブロックだけを無効化します（`clearMeasurementCache()`は全ファミリーを一括消去します）。フォント自体の事前読み込みは`fonts/prepare.ts`の`prepareFonts`が担い、`fonts/faces.ts`は組版済み文書が実際に使ったフェイスを読み戻して`fontFallback`警告の判定に利用します。
 
 中国語・日本語・韓国語（CJK）の段落は、同じモジュール内の専用経路を通ります。語間のスペースよりCJK文字を多く含む段落は**CJKコンポーザー**（`cjkCompose.ts`）へ送られ、1文字単位や欧文ワード、2倍ダーシ・3点リーダー、チップ・注番号のような分割不能ボックスなどの単位に切り分けられます。各単位は1回だけ計測されたあと、`cjkClasses.ts`の禁則分類に従って行の先頭から順に入るだけ詰め込まれます。行頭禁則にあたる約物が行頭に来そうなときは、次の行へ送る前に約物のアキ（`cjkPunctuation.ts`）を詰めて行内に収め、両端揃えの行では残りのアキを文字間に配分します。
 
 出力は通常の`VDTLine`形式でありながら、各セグメントにはレンダラーが計測どおりに組むための情報——`tracking`（各文字の後ろのアキ量、セグメント幅に加算済み）、詰められた約物の`inkOffset`、ぶら下げ組を示す`hangs`、和欧間スペース用の`autospace`セグメント、圏点・ルビ・割注の行データ——がすべて含まれます。日本語文書では同じコンポーザーがJLReq（日本語組版処理の要件）に準拠し、各レベルごとの禁則分類を改行境界の文字から読み取って、JLReqの優先順どおりに約物のアキを詰めたり戻したりします。また、ルビは`rubyJis.ts`が1:2:1のルールや仮名への掛かり・熟語ルビを配置し、漢文の訓点は親文字の単位幅を拡張します。計算量は段落長に対して線形（O(N)）で、『紅樓夢』第1回（6,949字）もユニークな文字ごとに1回しか計測しないためわずか1,298字分の計測で組版できます（段落先頭から累積計測する方式では636,948字分の計測が必要でした）。詳しくは[中国語の組版](/ja/docs/chinese-layout)をご覧ください。
 
-この土台の上でPretextの設計が活きてきます。`prepare()`はHarfBuzzでフォントファイルから文字列を計測し、グリフのデータをキャッシュするため処理コストがかかりますが、その結果をキャッシュした後の`layout()`は純粋な算術計算だけで完結するため極めて高速です。テキストを1度だけ準備しておけば、狭い段へ流れて幅が変わったときも、段末揃えのために段落を1行長く組み直すときも、ほとんど負荷をかけずに何度でも改行をやり直せます。
+この土台の上で、プレーン計測器の2段階分割が反復的な再レイアウトを高速に保ちます。`prepareWithSegments()`はテキストを分割し、`rustybuzz`でフォントファイルからグリフをシェーピングしてセグメント幅をキャッシュする重い処理を担います。一方、行分割（`computeBreakpoints()`または`layoutNextLine()`）は純粋な算術計算だけで完結するため極めて高速です。テキストを1度だけ準備しておけば、狭い段へ流れて幅が変わったときも、段末揃えのために段落を1行長く組み直すときも、ほとんど負荷をかけずに何度でも改行をやり直せます。
 
 ```typescript
-// Simplified: how the measure module uses pretext internally
-const prepared = prepare(paragraphText, '16px/1.5 Inter');
-const { height } = layout(prepared, columnWidth, 24); // 24px line-height
-// => "This paragraph is 168px tall at 320px column width — that's 7 lines."
+// Simplified: two-phase measurement inside measure/plain/
+const prepared = prepareWithSegments(paragraphText, '16px Inter');
+// Segment widths depend only on text + font; breaking at any width is pure arithmetic.
+const line = layoutNextLine(prepared, startCursor, columnWidth);
 ```
 
 ### ステージ3：ページと段への配置

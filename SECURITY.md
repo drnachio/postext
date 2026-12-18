@@ -4,14 +4,12 @@ Thank you for taking the time to help keep postext and its users safe. This docu
 
 ## Supported Versions
 
-postext is distributed on npm as [`postext`](https://www.npmjs.com/package/postext). While the library is pre-1.0 and the API is still stabilizing, only the latest `0.x` release line receives security fixes.
+postext is distributed on npm as [`postext`](https://www.npmjs.com/package/postext) (alongside companion packages released in lockstep). Only the latest `1.x` minor release line receives security fixes.
 
 | Version              | Supported                |
 | -------------------- | ------------------------ |
-| Latest `0.x` minor   | Yes                      |
-| Older `0.x` versions | No — please upgrade      |
-
-Once postext reaches `1.0`, this table will be updated to cover the current major plus the previous one.
+| Latest `1.x` minor   | Yes                      |
+| Older versions       | No — please upgrade      |
 
 ## Reporting a Vulnerability
 
@@ -29,7 +27,7 @@ Use one of the following private channels instead:
 
 A good report lets the maintainer reproduce the problem quickly. Please include as much of the following as you can:
 
-- The postext version (and `@chenglou/pretext` version, if relevant).
+- The `postext` version (and companion package versions, e.g. `postext-pdf`, `postext-epub`, if relevant).
 - The environment: browser and version, Node.js version, or worker context.
 - A minimal reproduction — ideally a short snippet of input markdown, configuration, and the postext API call that triggers the issue.
 - The observed behavior and the behavior you expected.
@@ -71,7 +69,7 @@ Classes of issue we are particularly interested in:
 
 ### Out of scope
 
-- Vulnerabilities in third-party dependencies (e.g. `@chenglou/pretext`, `mathjax-full`, `hypher`, `gray-matter`). Please report those upstream. If the vulnerability is triggered *through* postext in a way the upstream project would not consider a bug, that **is** in scope.
+- Vulnerabilities in third-party dependencies (e.g. `rustybuzz`, `ttf-parser`, `wuff`, `mathjax-full`, `harfbuzzjs`, `pdf-lib`, `fflate`, `citeproc`, `verovio`). Please report those upstream. If the vulnerability is triggered *through* postext in a way the upstream project would not consider a bug, that **is** in scope.
 - Missing security headers, TLS configuration, or rate limiting on `postext.dev` or other externally hosted surfaces not built from this repository.
 - Denial of service through obviously adversarial inputs that exceed documented limits (e.g. multi-gigabyte markdown, pathological configuration values) unless the impact is disproportionate to the input.
 - Self-XSS, clickjacking on pages without sensitive state, and issues that require a compromised local machine or a malicious browser extension.
@@ -96,7 +94,7 @@ postext is a layout engine. It turns semantic content and configuration into lay
 - **Treat input as untrusted.** If you pass user-authored markdown or configuration into `buildDocument`, apply the same sanitization posture you would for any other templating engine. The HTML renderer aims to escape text content, but user-supplied HTML, URLs in figures and links, and configuration values should be validated at your application boundary.
 - **Run heavy layouts in a Web Worker.** The `postext/worker` entry point isolates the pipeline from the main thread and supports `AbortSignal` cancellation. This is the recommended path for any interactive integration.
 - **Keep dependencies up to date.** You should audit your own lockfile regularly. Subscribe to this repository's releases to be notified of security-relevant fixes.
-- **Pin a known-good version** in production and review the changelog before upgrading across a minor bump while the project is still pre-1.0.
+- **Pin a known-good version** in production and review the release notes before upgrading.
 
 ## Public Disclosure and Advisories
 

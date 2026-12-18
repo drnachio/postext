@@ -139,7 +139,7 @@ La differenza si nota a colpo d’occhio. In un impaginato greedy capita spesso 
 
 Postext implementa l’algoritmo di Knuth-Plass nel modulo `knuthPlass/` del pacchetto core: un solutore a programmazione dinamica (nodi attivi, demeriti, ricostruzione a ritroso) alimentato da due adattatori che convertono il testo in box, glue e penalty:
 
-- **Percorso del testo semplice**: usa `@chenglou/pretext` per misurare il testo senza DOM, trasformando le larghezze dei segmenti e dei trattini discrezionali direttamente in elementi Knuth-Plass.
+- **Percorso del testo semplice**: usa il misuratore integrato fuori dal DOM per il testo semplice (`measure/plain/`), trasformando le larghezze dei segmenti e dei trattini discrezionali direttamente in elementi Knuth-Plass.
 - **Percorso del testo arricchito**: misura via Canvas i tratti in grassetto, corsivo e misti, convertendo ogni token con stile in box separati da penalità di sillabazione.
 
 Il nucleo di programmazione dinamica esiste in due varianti identiche nel risultato: una in TypeScript e, da postext 1.33, una più veloce in Rust compilata in WebAssembly. Una volta compilato, il modulo WebAssembly gira per impostazione predefinita, mentre la versione TypeScript interviene all’avvio o negli ambienti privi di WebAssembly. Entrambe scelgono esattamente le stesse interruzioni di riga, così il backend attivo non altera mai l’impaginazione (vedi [Il motore di divisione in righe (WebAssembly)](/it/docs/configuration-programmatic-usage#il-motore-di-divisione-in-righe-webassembly)).
@@ -154,7 +154,7 @@ Attorno al motore di divisione in righe lavorano i moduli di supporto: la misura
 
 La divisione in righe dialoga inoltre con tutti gli altri elementi dell’impaginato: le risorse flottanti occupano la fascia superiore o inferiore di una colonna o di una pagina (riducendo l’altezza disponibile per le penalità di orfane, vedove e spazio residuo), didascalie e celle di tabella vanno a capo come testo arricchito nei propri font, e le formule in evidenza restano centrate e indivisibili, mai spezzate né giustificate. Vedi [Formato del documento › Risorse](/it/docs/document-format-resources#risorse), [Configurazione › Stile delle tabelle](/it/docs/configuration-resources#stile-delle-tabelle) e [Stile delle didascalie](/it/docs/configuration-resources#stile-delle-didascalie).
 
-**Comportamento di ripiego**: se Knuth-Plass non trova alcuna divisione praticabile (ad esempio in una colonna strettissima o attorno a una parola eccezionalmente lunga), il motore ripiega automaticamente sul `layoutNextLine()` greedy di Pretext, così l’impaginazione arriva sempre in fondo senza bloccarsi.
+**Comportamento di ripiego**: se Knuth-Plass non trova alcuna divisione praticabile (ad esempio in una colonna strettissima o attorno a una parola eccezionalmente lunga), il motore ripiega automaticamente sul proprio algoritmo greedy integrato `layoutNextLine()`, così l’impaginazione arriva sempre in fondo senza bloccarsi.
 
 
 ## Sillabazione
@@ -165,7 +165,7 @@ Sillabazione e giustificazione sono due facce dello stesso mestiere. Senza silla
 
 ### Pattern di qualità TeX
 
-Per la sillabazione, Postext usa **Hypher** (`hypher` v0.2.5) con i **pattern di sillabazione TeX/Liang**. Sono le stesse tabelle sui confini di sillaba usate da TeX fin dal 1983, ricavate da ampi corpora linguistici con l’algoritmo di generazione di pattern di Frank Liang.
+Per la sillabazione, Postext usa il proprio **motore di sillabazione TeX/Liang integrato scritto in Rust puro** (`postext-hyphen`, basato su un trie CSR compatto e piatto su parole UTF-16, con un fallback in TypeScript quando WebAssembly non è disponibile) abbinato ai **pattern di sillabazione TeX/Liang**. Sono le stesse tabelle sui confini di sillaba usate da TeX fin dal 1983, ricavate da ampi corpora linguistici con l’algoritmo di generazione di pattern di Frank Liang.
 
 I pattern codificano regole numerate che si sovrappongono lungo la parola: i numeri dispari consentono la divisione, quelli pari la vietano. I parametri `leftmin` e `rightmin` di ciascuna lingua assicurano un numero minimo di lettere prima e dopo il trattino — per l’inglese (`en-us`), in genere 2 caratteri prima e 3 dopo.
 
@@ -204,7 +204,7 @@ I pattern codificano regole numerate che si sovrappongono lungo la parola: i num
   </tbody>
 </table>
 
-Ogni lingua carica il proprio set di pattern. Le istanze di Hypher vengono create in modo pigro (lazy) e messe in cache: solo la prima chiamata per una lingua paga il costo di inizializzazione, le successive sono istantanee. Le varianti regionali ereditano i pattern della lingua base (`'es-ES'` usa `'es'`, `'en-GB'` usa `'en-us'`). Se una lingua non ha pattern dedicati in questa tabella, il motore ripiega su `en-us` segnalandolo una sola volta nella console (vedi [Sillabazione](/it/docs/configuration-language#sillabazione)). Fanno eccezione cinese, giapponese e coreano, che si compongono senza sillabazione e senza alcun avviso, andando a capo direttamente tra un carattere e l’altro (vedi [Cinese, giapponese e coreano](#cinese-giapponese-e-coreano) più avanti).
+Ogni lingua carica il proprio set di pattern. I trie di sillabazione vengono costruiti in modo pigro (lazy) e messi in cache: solo la prima chiamata per una lingua paga il costo di inizializzazione, le successive sono istantanee. Le varianti regionali ereditano i pattern della lingua base (`'es-ES'` usa `'es'`, `'en-GB'` usa `'en-us'`). Se una lingua non ha pattern dedicati in questa tabella, il motore ripiega su `en-us` segnalandolo una sola volta nella console (vedi [Sillabazione](/it/docs/configuration-language#sillabazione)). Fanno eccezione cinese, giapponese e coreano, che si compongono senza sillabazione e senza alcun avviso, andando a capo direttamente tra un carattere e l’altro (vedi [Cinese, giapponese e coreano](#cinese-giapponese-e-coreano) più avanti).
 
 Il **catalano** segue le regole dell’Institut d’Estudis Catalans (*Llibre d’estil*, capitolo VI; da postext 1.14):
 
@@ -215,7 +215,7 @@ Il **catalano** segue le regole dell’Institut d’Estudis Catalans (*Llibre d�
 - Le parole prefissate più comuni si dividono al prefisso (`vos-altres`, `cel-obert`, `ben-estar`).
 - Per tenere intere le parole con pronomi enclitici salvo al loro trattino (`portar-` | `lo`), secondo la preferenza dell’IEC, imposta [`hyphenation.compounds`](/it/docs/configuration-language#sillabazione) su `false`.
 
-### Perché Hypher (e non un algoritmo su misura)
+### Perché i pattern TeX/Liang (e non un algoritmo su misura)
 
 Le prime versioni di Postext usavano un’**euristica su misura basata sulle vocali**: cercava i confini di sillaba individuando gruppi vocalici, prefissi comuni (`over-`, `under-`, `inter-`) e suffissi comuni (`-tion`, `-ment`, `-sion`). Era snella e veloce, ma aveva limiti strutturali evidenti:
 
@@ -224,7 +224,7 @@ Le prime versioni di Postext usavano un’**euristica su misura basata sulle voc
     <tr>
       <th>Aspetto</th>
       <th>Euristica su misura</th>
-      <th>Hypher (pattern TeX)</th>
+      <th>Pattern TeX/Liang (<code>postext-hyphen</code>)</th>
     </tr>
   </thead>
   <tbody>
@@ -251,7 +251,7 @@ Le prime versioni di Postext usavano un’**euristica su misura basata sulle voc
     <tr>
       <td><strong>Dimensione del bundle</strong></td>
       <td>~170 righe, zero dipendenze.</td>
-      <td>Il nucleo di Hypher pesa ~3 KB; ogni file linguistico aggiunge 20–80 KB (5–20 KB con gzip). Il motore include tutti i 54 set di pattern.</td>
+      <td>Il motore <code>postext-hyphen</code> è integrato nel modulo Rust/WASM (con fallback TypeScript), senza dipendenze esterne; ogni file linguistico aggiunge 20–80 KB (5–20 KB con gzip). Il motore include tutti i 54 set di pattern.</td>
     </tr>
     <tr>
       <td><strong>Prestazioni</strong></td>
@@ -265,7 +265,7 @@ Il compromesso è netto: un bundle leggermente più ampio in cambio di un’accu
 
 ### Come la sillabazione si integra con Knuth-Plass
 
-Prima che il testo entri in Knuth-Plass, Postext lo elabora con Hypher inserendo **trattini morbidi** (`\u00AD`) in ogni punto di divisione lecito. L’adattatore li converte in **penalità** Knuth-Plass con costo `50` e `flagged: true`.
+Prima che il testo entri in Knuth-Plass, Postext lo elabora con il proprio motore di sillabazione integrato (`postext-hyphen`) inserendo **trattini morbidi** (`\u00AD`) in ogni punto di divisione lecito. L’adattatore li converte in **penalità** Knuth-Plass con costo `50` e `flagged: true`.
 
 L’algoritmo valuta le divisioni di sillaba sullo stesso piano degli spazi tra le parole. Se spezzare una parola riduce i demeriti totali rispetto a lasciare una riga lasca, sceglie il trattino; altrimenti lascia la parola intera. Il demerito per trattini consecutivi (predefinito `3000`) impedisce quasi sempre due sillabazioni su righe adiacenti, rispettando una regola universale della buona tipografia.
 
@@ -424,7 +424,7 @@ Esiste un solo caso particolare: secondo la semantica standard del glue in TeX, 
 La proprietà `bodyText.optimalLineBreaking` (predefinito `true`) sceglie l’algoritmo di divisione in righe:
 
 - **`true`**: esegue il solutore a programmazione dinamica di Knuth-Plass, trovando le interruzioni globalmente ottimali per l’intero paragrafo. È la scelta consigliata per qualsiasi composizione giustificata. Con `bodyText.optimalRagged` attivo (predefinito), Knuth-Plass impagina anche il testo corrente in bandiera: gli spazi mantengono la larghezza naturale e ogni riga paga per quanto resta corta rispetto alla giustezza (uno scarto di 3 em costa quanto una riga giustificata a `maxWordSpacing`), ottenendo un margine in bandiera più armonioso e rispettando le regole sulle righe finali corte.
-- **`false`**: passa all’algoritmo greedy first-fit tramite `layoutNextLine()` di Pretext. È più rapido ma visivamente meno curato: usalo solo in scenari di modifica in tempo reale dove la velocità pura conta più della qualità tipografica.
+- **`false`**: passa all’algoritmo greedy first-fit tramite il separatore di righe integrato `layoutNextLine()`. È più rapido ma visivamente meno curato: usalo solo in scenari di modifica in tempo reale dove la velocità pura conta più della qualità tipografica.
 
 Quando Knuth-Plass non individua alcuna sequenza valida (ad esempio in colonne strettissime o con parole più larghe della giustezza), il motore ripiega automaticamente sull’approccio greedy per quel paragrafo.
 
