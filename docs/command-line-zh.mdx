@@ -434,6 +434,8 @@ postext check chapters/ --strict --json
 
 `check` 排版全书并运行与沙盒“检查”面板一致的完整诊断：未闭合的 Markdown、未知的资源/指令/样式、被迫强制处理的布局框、缺失字体、被截断或回退的配置；针对印刷配置图书（或加上 `--preflight`），还会执行印前检查（低分辨率图片、过细发丝线、多色叠印小字、超限总墨量、过于靠近裁切线的文字）。此外，它还会以 `contrast` 列出前景文字在底色上对比度不足的问题（每组颜色报告一次，同时给出屏幕对比度与印刷特性文件纸张上的对比度）。每条问题都会精确定位到章节文件、行号与页码。发现错误时退出码为 `3`，开启 `--strict` 时只要存在任何警告也返回 `3`。
 
+`pdf`、`html`、`epub` 和 `build` 同样接受 `--strict`，以及带逗号分隔问题列表的 `--fail-on`：图表问题（`syntaxError`、`typeUnsupported`、`hairline`、`textTooSmall`……，也可写作 `diagram.syntaxError`）或任意警告类型（`unknownResourceId`、`missingFont`、`contrast.lowContrast`……）。输出照常写出，但运行以代码 `3` 结束，因此 CI 任务不会再发布图表未能绘制、只留下空框的 PDF：`postext pdf book/ -o book.pdf --fail-on syntaxError,typeUnsupported`。`check` 也接受 `--fail-on`（postext 1.146）。
+
 用于办公打印机打印的文档，请设置 `print.preflight.minOfficeMargin`（例如 `{ "value": 8, "unit": "mm" }`）：此后 `check` 会在正文、书眉、页码或线条离边缘更近的每一页报告 `preflight.officeMargin`，并指出元素和边缘，即使书没有设置为印刷也是如此。使用 `--json` 时，每条印前检查警告都在 `data` 中带有其字段（`element`、`part`、`edge`、`distanceMm`、`marginMm`、`text`）。
 
 `check` 还会排查设计配置中直接写死而未使用占位符的书内文字（`contentInConfig`），逐一报告涉及的标题样式、书眉或篇名页设计路径，提示你将其迁回 Markdown，或将书名、出版社名等固有字样加入 `checks.contentInConfig.allow` 白名单。

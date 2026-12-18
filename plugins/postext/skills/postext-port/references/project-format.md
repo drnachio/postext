@@ -77,16 +77,16 @@ Design bundle (`postext design book/ -o house.postext`): `chapters:[]`, `design:
 
 ## 7. `postext` CLI Reference (23 Subcommands)
 
-Inputs: `book.postext`, folder, `.md`. Exits: `0` ok, `1` err, `2` usage, `3` check/diff/Word-edit/diagram fail. Hash prefix `--page '#1'` / `--pages '#1'` is required for article-numbered or custom-labelled (`::::page{label=…}`) pages.
+Inputs: `book.postext`, folder, `.md`. Exits: `0` ok, `1` err, `2` usage, `3` check/diff/Word-edit/diagram fail, or `pdf|html|epub|build` under `--strict`/`--fail-on` (outputs still written). Hash prefix `--page '#1'` / `--pages '#1'` is required for article-numbered or custom-labelled (`::::page{label=…}`) pages.
 - **Global**: `--json --report-format json|github|sarif|gitlab|junit --report-file --path-prefix -q/--quiet --verbose --[no-]color -h/--help -v/--version`
 - **Book opts** (all 19 except `import-docx,import-idml,join,unpack`): `-l/--locale -c/--chapters -s/--set PATH=VAL --design --design-parts --composition TAG|auto --config --markdown gfm|none --variant --when AXIS=VAL --var NAME=VAL --hyphenation-exceptions [LANG=]FILE --resources --fonts --name --font-dir --offline --cache-dir --threads N|auto`
-- **Groups**: *V* (Variants): `--all-variants --variants --out-pattern -j/--jobs`; *P* (PDF): `--accessible --color-space rgb|cmyk|grayscale --pdfx none|x1a|x4 --pdfa none|1b|1a|2b|2u|2a|3b|3u|3a|4|4f --pdfua none|1|2 --formula-mathml auto|associated|structure|none --validate --profile --die-line page|none --[no-]outlines --page-negative`; *H* (HTML): `--mode single|multi --assets embed|folder`; *E* (EPUB): `--layout fixed|reflowable --cover --optimize-images --max-image-side --image-quality 1-100 --convert-webp --marketplace com|co.uk|de|…`; *K* (Keys): `--exercise-keys embed|omit --answer-key`; *I* (Img): `-f/--format png|jpeg|webp --dpi --quality 1-100 --print-preview`.
+- **Groups**: *F* (Fail, 1.146): `--strict` (exit 3 on any warning) `--fail-on LIST` (diagram problems `syntaxError,typeUnsupported,hairline…` or `diagram.syntaxError`, or any warning kind `unknownResourceId,missingFont,contrast.lowContrast…`); *V* (Variants): `--all-variants --variants --out-pattern -j/--jobs`; *P* (PDF): `--accessible --color-space rgb|cmyk|grayscale --pdfx none|x1a|x4 --pdfa none|1b|1a|2b|2u|2a|3b|3u|3a|4|4f --pdfua none|1|2 --formula-mathml auto|associated|structure|none --validate --profile --die-line page|none --[no-]outlines --page-negative`; *H* (HTML): `--mode single|multi --assets embed|folder`; *E* (EPUB): `--layout fixed|reflowable --cover --optimize-images --max-image-side --image-quality 1-100 --convert-webp --marketplace com|co.uk|de|…`; *K* (Keys): `--exercise-keys embed|omit --answer-key`; *I* (Img): `-f/--format png|jpeg|webp --dpi --quality 1-100 --print-preview`.
 
 |Cmd|Own Options|
 |---|---|
-|`pdf`|`-o --review-conditions`, *P,V*|
-|`html`|`-o --switcher --review-conditions`, *H,K,V*|
-|`epub`|`-o`, *E,K,V*|
+|`pdf`|`-o --review-conditions`, *P,V,F*|
+|`html`|`-o --switcher --review-conditions`, *H,K,V,F*|
+|`epub`|`-o`, *E,K,V,F*|
 |`cover`|`-o --print-version --sheet cover\|jacket\|endpaper-front\|endpaper-back --zone front\|back\|spine\|flapFront\|flapBack\|sheet --guides --bleed-guide`, *P,I*|
 |`image`|`-p/--page N\|#N -o`, *I*|
 |`images`|`-o -p/--pages LIST --pattern -j/--jobs`, *I*|
@@ -103,10 +103,10 @@ Inputs: `book.postext`, folder, `.md`. Exits: `0` ok, `1` err, `2` usage, `3` ch
 |`design`|`-o --parts --design-name --id --description`|
 |`unpack`|`-o --force`|
 |`info`|`--pages`|
-|`check`|`--strict --preflight --all-variants`|
+|`check`|`--strict --fail-on --preflight --all-variants`|
 |`fonts`|`--weights --cache-dir`|
 |`diff`|`--images --max-images --summary --image-url --title --comment gitlab\|bitbucket\|azure --artifacts-url --fail-on-change --all-variants --variants`, *I* (72 dpi)|
-|`build`|`--pdf --html --epub --images --docx --docx-variant --[no-]docx-fonts --idml --idml-{images,lines,text,spreads,fonts,conditions} --jats --jats-{tag-set,version,profile,math,references,figures,package} --bits --bits-{version,math,references,figures,package} --brf --braille-{code,grade,cells,lines,math} -p/--pages --pattern -j/--jobs -w/--watch`, *V,P,H,E,K,I*|
+|`build`|`--pdf --html --epub --images --docx --docx-variant --[no-]docx-fonts --idml --idml-{images,lines,text,spreads,fonts,conditions} --jats --jats-{tag-set,version,profile,math,references,figures,package} --bits --bits-{version,math,references,figures,package} --brf --braille-{code,grade,cells,lines,math} -p/--pages --pattern -j/--jobs -w/--watch`, *V,P,H,E,K,I,F*|
 
 ## 8. Programmatic APIs & Ecosystem
 
