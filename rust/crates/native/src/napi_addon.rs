@@ -102,18 +102,33 @@ impl BackingStore for NapiArrayBufferStore {
 // Argument extraction & return helpers
 // ---------------------------------------------------------------------------
 
+/// Reads up to `N` arguments of a callback and the engine bound to it as the
+/// callback's `data`.
+///
+/// The engine comes back as `None` when N-API hands no `data` (null), so no
+/// caller ever dereferences a null pointer.
+///
+/// # Safety
+/// `env` and `info` must be the ones N-API passed to the running callback.
+/// A non-null `data` is the `Box<NativeEngine>` leaked by
+/// [`napi_register_module_v1`]: it stays alive until the environment's cleanup
+/// hook frees it, after which N-API runs no more callbacks of this module.
+/// Callbacks run one at a time on the JS thread, so the `&mut` is unique for
+/// the duration of the call.
 #[inline]
-pub unsafe fn get_args<const N: usize>(
+pub unsafe fn get_args<'a, const N: usize>(
     env: napi_env,
     info: napi_callback_info,
-) -> ([napi_value; N], usize, *mut NativeEngine) {
+) -> ([napi_value; N], usize, Option<&'a mut NativeEngine>) {
     let mut argc = N;
     let mut argv = [ptr::null_mut(); N];
     let mut data: *mut c_void = ptr::null_mut();
     unsafe {
         (fns().get_cb_info)(env, info, &mut argc, argv.as_mut_ptr(), ptr::null_mut(), &mut data);
     }
-    (argv, argc, data as *mut NativeEngine)
+    let engine = data as *mut NativeEngine;
+    let engine = if engine.is_null() { None } else { Some(unsafe { &mut *engine }) };
+    (argv, argc, engine)
 }
 
 #[inline]
@@ -237,8 +252,10 @@ macro_rules! define_callbacks {
             #[allow(unused_variables, unused_mut)]
             unsafe extern "C" fn $fn_name(env: napi_env, info: napi_callback_info) -> napi_value {
                 const ARGC: usize = count_args!($($arg_ty),*);
-                let (argv, _n, eng_ptr) = unsafe { get_args::<ARGC>(env, info) };
-                let eng = unsafe { &mut *eng_ptr };
+                let (argv, _n, eng) = unsafe { get_args::<ARGC>(env, info) };
+                let Some(eng) = eng else {
+                    return unsafe { ret_undef(env) };
+                };
                 let res = eng.$fn_name($( parse_arg!(env, argv[$arg_idx], $arg_ty) ),*);
                 make_ret!(env, res, $ret_ty)
             }

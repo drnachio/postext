@@ -85,6 +85,42 @@ export function scanXmlMarkup(source: string, visit: (markup: XmlMarkup) => void
   }
 }
 
+const isSpace = (ch: string): boolean => /\s/.test(ch);
+const isNameChar = (ch: string): boolean => ch !== '=' && ch !== '/' && ch !== '>' && !isSpace(ch);
+
+/** The `name="value"` pairs of an open tag's attribute text, values decoded.
+ *  A single left-to-right pass: every character is read a bounded number of
+ *  times, so text with no `=` (a long run of `!`) costs linear time. Reads
+ *  what the expression `([^\s=/>]+)\s*=\s*(?:"([^"]*)"|'([^']*)')` read with
+ *  the `g` flag: a pair that fails at one character of a name fails at every
+ *  later one of that name, so the scan resumes past the name. */
+export function readXmlAttrs(text: string): Record<string, string> {
+  const attrs: Record<string, string> = {};
+  const n = text.length;
+  let i = 0;
+  while (i < n) {
+    if (!isNameChar(text[i]!)) {
+      i++;
+      continue;
+    }
+    const nameStart = i;
+    while (i < n && isNameChar(text[i]!)) i++;
+    const nameEnd = i;
+    let j = i;
+    while (j < n && isSpace(text[j]!)) j++;
+    if (text[j] !== '=') continue;
+    j++;
+    while (j < n && isSpace(text[j]!)) j++;
+    const quote = text[j];
+    if (quote !== '"' && quote !== "'") continue;
+    const close = text.indexOf(quote, j + 1);
+    if (close < 0) continue;
+    attrs[text.slice(nameStart, nameEnd)] = decodeEntities(text.slice(j + 1, close));
+    i = close + 1;
+  }
+  return attrs;
+}
+
 /** Parse an XML document; returns its root element. */
 export function parseXml(source: string): XmlElement {
   const root: XmlElement = { name: '#document', attrs: {}, children: [] };
@@ -103,11 +139,7 @@ export function parseXml(source: string): XmlElement {
       const at = stack.map((e) => e.name).lastIndexOf(m.close);
       if (at > 0) stack.length = at;
     } else if (m.open !== undefined) {
-      const attrs: Record<string, string> = {};
-      const ar = /([^\s=/>]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
-      let a: RegExpExecArray | null;
-      while ((a = ar.exec(m.attrs ?? ''))) attrs[a[1]!] = decodeEntities(a[2] ?? a[3] ?? '');
-      const el: XmlElement = { name: m.open, attrs, children: [] };
+      const el: XmlElement = { name: m.open, attrs: readXmlAttrs(m.attrs ?? ''), children: [] };
       top().children.push(el);
       if (!m.selfClose) stack.push(el);
     }
