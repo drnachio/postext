@@ -180,6 +180,8 @@ jobs:
   # and 1a with flattened transparency (pdfa1Conformance.test.ts, #1994), and the
   # PDF/UA-1 checks of the other VERAPDF tests (skipped by `pnpm test`). The
   # runner's Java installs the pinned release headless, as Homebrew does.
+  # Poppler gives the mixed-direction suite (bidiTagging.test.ts, #2412) its
+  # `pdftotext` word check.
   verapdf:
     name: veraPDF
     needs: lockfile
@@ -203,6 +205,7 @@ jobs:
       - name: veraPDF
         if: steps.passed.outputs.cache-hit != 'true'
         run: |
+          command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends poppler-utils)
           curl -fsSL -o "$RUNNER_TEMP/verapdf.zip" https://software.verapdf.org/rel/1.28/verapdf-greenfield-1.28.2-installer.zip
           unzip -q "$RUNNER_TEMP/verapdf.zip" -d "$RUNNER_TEMP/verapdf-installer"
           JAR=$(find "$RUNNER_TEMP/verapdf-installer" -name 'verapdf-izpack-installer-*.jar' | head -1)
