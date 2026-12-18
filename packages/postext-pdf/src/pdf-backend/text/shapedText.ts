@@ -28,7 +28,9 @@
  * characters, a vocalised letter (readers set a raised or lowered mark on
  * a line of its own, or after the next letter) and a cluster holding
  * kashidas justification inserted are shown under an `/ActualText` span
- * with the cluster's text as written, in logical order (PDF 1.7 §14.9.4).
+ * with the cluster's text as written, in logical order (PDF 1.7 §14.9.4);
+ * kashidas alone in their cluster share the span of the letter they
+ * extend, so no span reads as nothing and leaves a gap in the word (#2412).
  * pdf.js 5 ignores the span and reads the glyphs; Poppler reads it, but
  * turns a span of several characters around in a right-to-left line.
  * The text fontkit sets in the same font is checked against the same map

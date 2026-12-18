@@ -235,8 +235,10 @@ describe('Arabic in the PDF (HarfBuzz)', () => {
     lines(doc)[0]!.kashida = 2;
     const bytes = await renderToPdf(doc, { fontProvider });
     const spans = actualTexts(pageContent(await PDFDocument.load(bytes)));
-    // Amiri sets the two tatweels as one glyph: it reads as nothing.
-    expect(spans).toEqual(['']);
+    // Amiri sets the two tatweels as one glyph: it reads as nothing, under
+    // the span of the letter it extends (ت, right of it), so no gap opens
+    // in the word for a reader that places text by its glyphs (#2412).
+    expect(spans).toEqual(['ت']);
     if (hasPdftotext) expect(extract(bytes, 'kashida')).toEqual([squeeze('كتاب الله')]);
   });
 

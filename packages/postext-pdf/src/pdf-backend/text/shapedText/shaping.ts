@@ -374,6 +374,13 @@ function encodeStretch(font: PDFFont, shaping: Shaping, from: number, to: number
   const spans: string[] = [];
   const spanOfCluster = new Map<number, number | undefined>();
   let toHide = hideTatweel;
+  // What cluster `c` reads as in the stretch, kashidas left out.
+  const textOf = (c: number): string => {
+    const cluster = shaping.clusters[c]!;
+    const whole = cluster.glyphs.every(inside);
+    const text = whole ? cluster.text : cluster.glyphs.filter(inside).map((g) => String.fromCodePoint(...shaping.wants[g]!)).join('');
+    return toHide > 0 && text.includes('ـ') ? text.replace(/ـ/g, (t) => (toHide-- > 0 ? '' : t)) : text;
+  };
   const spanOf = (i: number): number | undefined => {
     const c = shaping.clusterOf[i]!;
     if (spanOfCluster.has(c)) return spanOfCluster.get(c);
@@ -381,11 +388,17 @@ function encodeStretch(font: PDFFont, shaping: Shaping, from: number, to: number
     const tatweel = toHide > 0 && cluster.text.includes('ـ');
     let span: number | undefined;
     if (cluster.span || tatweel) {
-      const whole = cluster.glyphs.every(inside);
-      let text = whole ? cluster.text : cluster.glyphs.filter(inside).map((g) => String.fromCodePoint(...shaping.wants[g]!)).join('');
-      if (tatweel) text = text.replace(/ـ/g, (t) => (toHide-- > 0 ? '' : t));
-      spans.push(text);
+      spans.push(textOf(c));
       span = spans.length - 1;
+      // Kashidas alone in their cluster read as nothing, and a reader that
+      // places text by its glyphs (Poppler) cut the word at the gap they
+      // leave: «الس لام» (#2412). In a right-to-left run they share the
+      // span of the letter they extend, the cluster right of them (shown
+      // next), which then reads over the box of both.
+      for (let next = c + 1; shaping.rtl && spans[span] === '' && next < shaping.clusters.length && !spanOfCluster.has(next) && shaping.clusters[next]!.glyphs.some(inside); next++) {
+        spans[span] = textOf(next);
+        spanOfCluster.set(next, span);
+      }
     }
     spanOfCluster.set(c, span);
     return span;
