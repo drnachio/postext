@@ -1,10 +1,46 @@
 import type { InlineSpan, MathMeta, ParseIssue } from './types.js';
 import { injectPlaceholderSpans } from './injectSpans.js';
 import { unreadEscapes } from './inlineFormatting/markup.js';
+import { destinationEnd, linkDestinationRanges } from './inlineFormatting/links.js';
 
 /** Object Replacement Character — atomic plain-text placeholder for a math
  *  span. One code unit per formula so `sourceMap` stays 1-to-1. */
 export const MATH_PLACEHOLDER = '\uFFFC';
+
+/** `[start, end)` of each stretch of `text` whose `$` signs are text, in
+ *  order (#2430): a whole image `![alt](dest)`, read as
+ *  `replaceLinkSyntax` reads it (its alt text describes a picture, and
+ *  "$85/hr" there is a price), and each link destination. */
+export function mathFreeRanges(text: string): Array<readonly [number, number]> {
+  if (!text.includes('](')) return [];
+  const images: Array<readonly [number, number]> = [];
+  for (let at = text.indexOf('!['); at >= 0; ) {
+    const close = text.indexOf('](', at + 2);
+    if (close < 0) break;
+    const nl = text.indexOf('\n', at + 2);
+    if (nl >= 0 && nl < close) {
+      at = text.indexOf('![', nl + 1);
+      continue;
+    }
+    let end = destinationEnd(text, close + 2);
+    if (end <= close + 3) {
+      const paren = text.indexOf(')', close + 2);
+      const lineEnd = text.indexOf('\n', close + 2);
+      if (paren < 0 || (lineEnd >= 0 && lineEnd < paren)) {
+        at = lineEnd < 0 ? -1 : text.indexOf('![', lineEnd + 1);
+        continue;
+      }
+      end = paren + 1;
+    }
+    images.push([at, end]);
+    at = text.indexOf('![', end);
+  }
+  const out = [...images];
+  for (const range of linkDestinationRanges(text)) {
+    if (!images.some(([a, b]) => range[0] >= a && range[0] < b)) out.push(range);
+  }
+  return out.sort((a, b) => a[0] - b[0]);
+}
 
 /** Extract inline `$...$` math spans from a line's text.
  *  - Returns a cleaned text where each match is replaced by `MATH_PLACEHOLDER`.
@@ -34,6 +70,11 @@ export function extractInlineMath(
   }
   const maths: MathMeta[] = [];
   const issues: ParseIssue[] = [];
+  // Images and link destinations are passed over whole (#2430): a `$` in
+  // them opens nothing, and a formula outside closes before them.
+  const free = mathFreeRanges(text);
+  let nextFree = 0;
+  let freeAt = free.length > 0 ? free[0]![0] : Infinity;
   // Cleaned output is assembled from slices of `text` (plus placeholders and
   // unescaped `$`) instead of per-character concatenation. `segStart` marks
   // the beginning of the literal run not yet flushed into `parts`.
@@ -46,6 +87,12 @@ export function extractInlineMath(
     return fallbackStart + idx;
   };
   while (i < text.length) {
+    if (i >= freeAt) {
+      i = Math.max(i, free[nextFree]![1]);
+      nextFree++;
+      freeAt = nextFree < free.length ? free[nextFree]![0] : Infinity;
+      continue;
+    }
     const ch = text[i]!;
     if (ch === '\\' && text[i + 1] === '$' && strict) {
       // A snippet's escapes were read before (`protectDollarEscapes`): one
@@ -91,8 +138,9 @@ export function extractInlineMath(
         foundClose = j;
         break;
       }
-      // Bail on newline — inline math must be on a single line.
-      if (text[j] === '\n') break;
+      // Bail on newline — inline math must be on a single line — and
+      // before an image or a link destination.
+      if (text[j] === '\n' || j >= freeAt) break;
       j++;
     }
     if (foundClose < 0 && strict) {
