@@ -748,6 +748,7 @@ interface PrintPreflightConfig {
   safeZone?: Dimension;
   bleedSnap?: Dimension;
   checkFonts?: boolean;
+  minOfficeMargin?: Dimension;
 }
 ```
 
@@ -769,10 +770,13 @@ interface PrintPreflightConfig {
     <tr><td><code>safeZone</code></td><td><code>Dimension</code></td><td><code>5mm</code></td><td>Avisa de text situat massa a prop de la línia de tall, amb risc que la guillotina el talli.</td></tr>
     <tr><td><code>bleedSnap</code></td><td><code>Dimension</code></td><td><code>3mm</code></td><td>Detecta caixes o imatges que s'aturen molt a prop del tall sense sortir a sang: convé portar-les a sang o enretirar-les cap endins.</td></tr>
     <tr><td><code>checkFonts</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Detecta fonts no incrustades dins de PDF col·locats (el Sandbox inspecciona cada màster amb <code>inspectPrintMaster</code>). Les fonts que compon Postext s'incrusten sempre.</td></tr>
+    <tr><td><code>minOfficeMargin</code></td><td><code>Dimension</code></td><td>sense definir</td><td>Comprovació per a impressora d’oficina (opcional): avisa del text, les capçaleres, els folis, els filets i les imatges a menys d’aquesta distància de la vora de la pàgina, que una impressora làser o d’injecció d’oficina deixa sense imprimir (de 6,35 a 9 mm en la majoria de models; <code>OFFICE_PRINTER_MARGIN</code> val 8 mm). Sense definir o a 0 queda desactivada: els treballs d’impremta es tallen i no necessiten aquest marge.</td></tr>
   </tbody>
 </table>
 
 La funció `preflightDocument(doc, options)` revisa un document ja maquetat i retorna una llista d'incidències, cadascuna amb `kind`, `severity` (`'critical'`, `'warning'` o `'info'`), l'índex absolut de pàgina (`pageIndex`), el rectangle afectat (`rect`, en px de pàgina) i, quan existeix, l'interval corresponent al text font. Els tipus d'incidència són `lowImageResolution`, `declaredPixelsMismatch`, `rgbImage`, `thinRule`, `smallProcessText`, `inkLimit`, `safeZone` i `nearTrim`.
+
+Amb `minOfficeMargin` definit, el preflight també retorna `officeMargin`: un cop per pàgina per a cada element (`text`, `figure`, `marginNote`, `header`, `footer`, `openerBand`, `lineNumbers`, `decoration`, `overlay`) i part (`text`, `rule`, `box`, `image`, `path`, `table`), el més proper a la vora, amb el seu `edge`, `distanceMm`, `marginMm`, les paraules que mostra (`text`) i el seu element de disseny (`elementId`). Les paraules, els filets i el contingut del flux són avisos; els farciments i imatges d’un disseny són informació, perquè una banda que sagna expressament només surt amb una vora blanca. Un document que no està preparat per a impremta executa la comprovació sola amb `officeMarginIssues(doc)`; el Sandbox i `postext check` ho fan quan el marge està definit.
 
 Si crides la funció sense `transform`, els neutres compten com una tinta, la resta com tres i no s'avalua la cobertura màxima; passant-hi un `transform`, els recomptes i la cobertura són exactes. La resolució es calcula amb les dimensions declarades al recurs o, si facilites `imageSize(fileId)` (amb `bitmapInfo` sobre els bytes o la imatge descodificada), amb els píxels reals del fitxer —emetent un sol avís `declaredPixelsMismatch` si la declaració divergeix més d'un píxel o anuncia més píxels dels reals. `placedImageResolutions(doc, { resources, imageSize })` llista tots els mapes de bits col·locats amb els seus ppp efectius fins i tot amb el preflight desactivat. Els rètols d'una figura compten com a text a efectes de `smallProcessText`, `inkLimit` i `safeZone`.
 

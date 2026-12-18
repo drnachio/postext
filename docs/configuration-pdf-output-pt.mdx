@@ -757,6 +757,7 @@ interface PrintPreflightConfig {
   safeZone?: Dimension;
   bleedSnap?: Dimension;
   checkFonts?: boolean;
+  minOfficeMargin?: Dimension;
 }
 ```
 
@@ -778,10 +779,13 @@ interface PrintPreflightConfig {
     <tr><td><code>safeZone</code></td><td><code>Dimension</code></td><td><code>5mm</code></td><td>Sinaliza texto posicionado mais perto do refile que essa margem de segurança, sob risco de corte na guilhotina.</td></tr>
     <tr><td><code>bleedSnap</code></td><td><code>Dimension</code></td><td><code>3mm</code></td><td>Sinaliza caixas ou imagens que param perto demais do refile sem alcançar a sangria: estenda-as até a sangria ou recue-as para dentro da zona segura.</td></tr>
     <tr><td><code>checkFonts</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Relata fontes não incorporadas em PDFs inseridos (o Sandbox inspeciona cada matriz de impressão via <code>inspectPrintMaster</code>). O Postext incorpora automaticamente todas as fontes que compõe.</td></tr>
+    <tr><td><code>minOfficeMargin</code></td><td><code>Dimension</code></td><td>não definido</td><td>Verificação para impressora de escritório (opcional): aponta texto, cabeços, fólios, fios e imagens mais próximos da borda da página do que esta distância, que uma impressora laser ou jato de tinta de escritório deixa sem imprimir (6,35–9 mm na maioria dos modelos; <code>OFFICE_PRINTER_MARGIN</code> vale 8 mm). Não definido ou 0 desliga a verificação: trabalhos de gráfica são refilados e não precisam dessa margem.</td></tr>
   </tbody>
 </table>
 
 `preflightDocument(doc, options)` executa todas essas checagens sobre um documento diagramado e devolve uma lista de ocorrências, cada uma com `kind`, `severity` (`'critical'`, `'warning'` ou `'info'`), o `pageIndex` absoluto no livro, o `rect` do elemento em pixels de página e, quando disponível, seu intervalo no Markdown de origem. Os tipos reportados são `lowImageResolution`, `declaredPixelsMismatch`, `rgbImage`, `thinRule`, `smallProcessText`, `inkLimit`, `safeZone` e `nearTrim`. Sem um `transform` ICC, cores neutras contam como uma tinta e demais cores como três, sem checagem de cobertura máxima; com `transform`, tanto a contagem de tintas quanto o limite de cobertura são exatos. A resolução efetiva parte dos pixels declarados no recurso — ou das dimensões reais do arquivo quando você fornece `imageSize(fileId)` (via `bitmapInfo` nos bytes ou imagem decodificada); qualquer divergência superior a um pixel entre o declarado e o arquivo gera um aviso único `declaredPixelsMismatch` (especialmente quando o recurso declara mais pixels do que o arquivo realmente tem). Você também pode consultar `placedImageResolutions(doc, { resources, imageSize })` para listar cada bitmap posicionado com seu ppi efetivo, mesmo com o preflight desligado. Rótulos dentro de figuras contam como texto para `smallProcessText`, `inkLimit` e `safeZone`.
+
+Com `minOfficeMargin` definido, o preflight também reporta `officeMargin`: uma vez por página para cada elemento (`text`, `figure`, `marginNote`, `header`, `footer`, `openerBand`, `lineNumbers`, `decoration`, `overlay`) e parte (`text`, `rule`, `box`, `image`, `path`, `table`), o mais próximo da borda, com `edge`, `distanceMm`, `marginMm`, as palavras que mostra (`text`) e seu elemento de design (`elementId`). Palavras, fios e o conteúdo do fluxo são avisos; preenchimentos e imagens de um design são informação, pois uma faixa que sangra de propósito só sai com uma borda branca. Um documento que não está configurado para gráfica roda a verificação sozinha com `officeMarginIssues(doc)`; o Sandbox e o `postext check` fazem isso quando a margem está definida.
 
 ```ts
 import { bitmapInfo, outputTransform, parseIccProfile, preflightDocument, resolvePrintConfig } from 'postext';

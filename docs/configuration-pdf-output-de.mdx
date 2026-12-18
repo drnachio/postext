@@ -765,6 +765,7 @@ interface PrintPreflightConfig {
   safeZone?: Dimension;
   bleedSnap?: Dimension;
   checkFonts?: boolean;
+  minOfficeMargin?: Dimension;
 }
 ```
 
@@ -786,12 +787,15 @@ interface PrintPreflightConfig {
     <tr><td><code>safeZone</code></td><td><code>Dimension</code></td><td><code>5mm</code></td><td>Meldet Text, der näher am Endformat steht und durch Schneidetoleranzen gefährdet ist.</td></tr>
     <tr><td><code>bleedSnap</code></td><td><code>Dimension</code></td><td><code>3mm</code></td><td>Meldet Kästen oder Bilder, die knapp vor dem Endformat enden, ohne bis in den Anschnitt zu laufen – ziehen Sie diese bis zum Anschnitt durch oder rücken Sie sie weiter nach innen.</td></tr>
     <tr><td><code>checkFonts</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Prüft platzierte PDF-Druckoriginale auf nicht eingebettete Schriften (die Sandbox untersucht jedes Original per <code>inspectPrintMaster</code>). Selbst gesetzte Schriften bettet Postext stets ein.</td></tr>
+    <tr><td><code>minOfficeMargin</code></td><td><code>Dimension</code></td><td>nicht gesetzt</td><td>Prüfung für Bürodrucker (optional): meldet Text, Kolumnentitel, Seitenzahlen, Linien und Bilder, die näher als dieser Abstand am Seitenrand liegen, den ein Laser- oder Tintenstrahldrucker im Büro nicht bedruckt (6,35–9 mm bei den meisten Modellen; <code>OFFICE_PRINTER_MARGIN</code> sind 8 mm). Nicht gesetzt oder 0 schaltet sie ab: Druckereiaufträge werden beschnitten und brauchen keinen solchen Rand.</td></tr>
   </tbody>
 </table>
 
 Mit `preflightDocument(doc, options)` sammeln Sie sämtliche Druckbefunde eines gesetzten `VDTDocument`. Jeder Eintrag liefert `kind`, `severity` (`'critical'`, `'warning'` oder `'info'`), den buchweiten `pageIndex`, das betroffene `rect` (in Seitenpixeln) sowie gegebenenfalls den Quellbereich im Markdown.
 
 Zu den zentralen Befundarten zählen `lowImageResolution`, `declaredPixelsMismatch`, `rgbImage`, `thinRule`, `smallProcessText`, `inkLimit`, `safeZone` und `nearTrim`. Übergeben Sie eine ICC-`transform`, berechnet der Preflight Druckfarbenanzahl und Gesamtfarbauftrag exakt (ohne sie zählen neutrale Farben als eine Druckfarbe, alle übrigen als drei, und der Gesamtfarbauftrag wird nicht geprüft). Die effektive Bildauflösung leitet sich aus den angegebenen Pixelmaßen der Ressource oder – falls Sie `imageSize(fileId)` übergeben (etwa per `bitmapInfo` oder dekodiertem Bild) – direkt aus der Datei ab; weicht die Angabe um mehr als ein Pixel von der Datei ab, meldet `declaredPixelsMismatch` dies einmalig (als Warnung, wenn die Ressource mehr Pixel angibt als vorhanden). Mit `placedImageResolutions(doc, { resources, imageSize })` fragen Sie die effektive ppi-Zahl jeder platzierten Bitmap auch unabhängig vom Preflight direkt ab. Beschriftungen innerhalb von Abbildungen werden für `smallProcessText`, `inkLimit` und `safeZone` wie Text geprüft.
+
+Ist `minOfficeMargin` gesetzt, meldet der Preflight auch `officeMargin`: einmal pro Seite für jedes Element (`text`, `figure`, `marginNote`, `header`, `footer`, `openerBand`, `lineNumbers`, `decoration`, `overlay`) und jeden Teil (`text`, `rule`, `box`, `image`, `path`, `table`), jeweils das dem Rand nächste, mit `edge`, `distanceMm`, `marginMm`, den gezeigten Wörtern (`text`) und seinem Gestaltungselement (`elementId`). Wörter, Linien und der Inhalt des Textflusses sind Warnungen; Flächen und Bilder einer Gestaltung sind Hinweise, denn ein bewusst angeschnittenes Band bekommt nur einen weißen Rand. Ein Dokument, das nicht für die Druckerei eingerichtet ist, führt die Prüfung allein mit `officeMarginIssues(doc)` aus; die Sandbox und `postext check` tun das, sobald der Rand gesetzt ist.
 
 ```ts
 import { bitmapInfo, outputTransform, parseIccProfile, preflightDocument, resolvePrintConfig } from 'postext';

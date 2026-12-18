@@ -23,8 +23,7 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { type FontVariantUse, baseFontFamily, fontFallbackOf, configFeatureFamilies, featureFamilyParts, exportStandInOf, type VDTDocument, documentFontFaces } from 'postext';
-import { variationAxisRanges } from 'postext/shaping';
+import { type FontVariantUse, baseFontFamily, fontFallbackOf, configFeatureFamilies, featureFamilyParts, exportStandInOf } from 'postext';
 import { FALLBACK_FAMILY, EMBEDDED_FACES, readEmbedded } from './assets';
 import type { Book } from './input';
 import type { Reporter, Warning } from './log';
@@ -69,6 +68,9 @@ export class FontSet {
     /** The faces a file that leaves the book is set in for a family the
      *  book may not hand on (#993); see {@link FontSet.exportStandIn}. */
     private readonly standIns: (family: string) => Promise<Face[]> = async () => [],
+    /** The `missingFont` warning of each family found nowhere, by family
+     *  in lower case: the layout fills in where it is first set (#2415). */
+    readonly missing: ReadonlyMap<string, Warning> = new Map(),
   ) {}
 
   /** The open faces that take the place of a family the book may not hand
@@ -151,7 +153,7 @@ export async function resolveFonts(book: Book, options: FontOptions, reporter: R
   ]);
   // What each family ships, where the cache has its record (#741): a face
   // the pages ask for that the family has and the set does not is reported
-  // after the layout (`fontFallbackWarnings`). Read from disk only: a
+  // after the layout (`fontFaceDiagnostics`). Read from disk only: a
   // family the book or a font folder supplies is never asked about online.
   const shipped = new Map<string, FontVariantUse[]>();
   const ships = (family: string, meta: FamilyMeta | undefined) => {
@@ -230,6 +232,7 @@ export async function resolveFonts(book: Book, options: FontOptions, reporter: R
     }
     return found;
   };
+  const missing = new Map<string, Warning>();
   for (const [family, variants] of wanted) {
     const named = fontFallbackOf(book.config.customFonts, family);
     // The open family a bundle names for the faces it leaves out (#978):
@@ -263,11 +266,14 @@ export async function resolveFonts(book: Book, options: FontOptions, reporter: R
       continue;
     }
     // Nowhere: the fallback face stands in under the family's name.
-    reporter.warn({
+    const warning: Warning = {
       kind: 'missingFont',
       severity: 'warning',
       message: `font family "${family}" is not in the book${options.offline ? ' (offline)' : ' nor on Google Fonts or Fontsource'}; set in ${FALLBACK_FAMILY} instead (add it with --font-dir)`,
-    });
+      data: { family, resolved: { family: FALLBACK_FAMILY, source: 'fallback' } },
+    };
+    missing.set(family.toLowerCase(), warning);
+    reporter.warn(warning);
     faces.push(...embedded().filter((f) => f.family === FALLBACK_FAMILY).map((f) => ({ ...f, family, source: 'fallback' as const, standsInFor: FALLBACK_FAMILY })));
   }
   // The fallback family is always there for the PDF writer.
@@ -312,39 +318,5 @@ export async function resolveFonts(book: Book, options: FontOptions, reporter: R
     }
     return found;
   };
-  return new FontSet(faces, new Set([...wanted.keys(), ...book.fonts.map((f) => f.family)]), shipped, standIns);
-}
-
-/**
- * The faces the pages were set in that the set does not hold although
- * their family ships them (#741): offline with no cached file, a download
- * that failed, a font folder without the file. The canvas measured the
- * text with another face of the family, so lines and pages may differ
- * from a host that has the face. A weight or a slant the family does not
- * ship stays silent: the face that answers for it stands in on purpose
- * (#688).
- */
-export function fontFallbackWarnings(docs: readonly VDTDocument[], fonts: FontSet): Warning[] {
-  const out: Warning[] = [];
-  const seen = new Set<string>();
-  for (const doc of docs) {
-    for (const face of documentFontFaces(doc)) {
-      const key = `${face.family.toLowerCase()}|${face.weight}|${face.style}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      const ships = fonts.shipped.get(face.family.toLowerCase());
-      if (!ships?.some((v) => v.weight === face.weight && v.style === face.style)) continue;
-      const used = fonts.pick(face.family, face.weight, face.style);
-      if (!used || (used.weight === face.weight && used.style === face.style)) continue;
-      const wght = variationAxisRanges(used.bytes).find((a) => a.tag === 'wght');
-      if (wght && used.style === face.style && face.weight >= wght.min && face.weight <= wght.max) continue;
-      const name = (weight: number, style: string) => `${weight}${style === 'italic' ? ' italic' : ''}`;
-      out.push({
-        kind: 'fontFallback',
-        severity: 'warning',
-        message: `${face.family} ${name(face.weight, face.style)}: the family ships this face but it is not loaded (offline with no cached file, a failed download or a font folder without it); the text is set in its ${name(used.weight, used.style)} instead, and lines may break otherwise than where the face is there`,
-      });
-    }
-  }
-  return out;
+  return new FontSet(faces, new Set([...wanted.keys(), ...book.fonts.map((f) => f.family)]), shipped, standIns, missing);
 }

@@ -962,6 +962,10 @@ export interface SandboxLabels {
   printBleedSnapTooltip: string;
   printCheckFonts: string;
   printCheckFontsTooltip: string;
+  printOfficeMargin: string;
+  printOfficeMarginTooltip: string;
+  printMinOfficeMargin: string;
+  printMinOfficeMarginTooltip: string;
   printGroupInks: string;
   printInksIntro: string;
   printInksEmpty: string;
@@ -1134,6 +1138,8 @@ export interface SandboxLabels {
   preflightSafeZoneDetail: string;
   preflightNearTrim: string;
   preflightNearTrimDetail: string;
+  preflightOfficeMargin: string;
+  preflightOfficeMarginDetail: string;
   preflightEdgeTop: string;
   preflightEdgeRight: string;
   preflightEdgeBottom: string;

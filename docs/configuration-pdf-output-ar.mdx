@@ -775,6 +775,7 @@ interface PrintPreflightConfig {
   safeZone?: Dimension;
   bleedSnap?: Dimension;
   checkFonts?: boolean;
+  minOfficeMargin?: Dimension;
 }
 ```
 
@@ -796,10 +797,13 @@ interface PrintPreflightConfig {
     <tr><td><code>safeZone</code></td><td><code>Dimension</code></td><td><code>5mm</code></td><td>ينبّه إلى أي نص يقترب من خط القص بأقل من هذه المسافة خشية قطعه بالمقصلة.</td></tr>
     <tr><td><code>bleedSnap</code></td><td><code>Dimension</code></td><td><code>3mm</code></td><td>ينبّه إلى الصناديق والصور التي تتوقف على هذه المسافة القريبة من خط القص دون بلوغ هامش النزف، لتمدّها إلى النزف أو تسحبها للداخل.</td></tr>
     <tr><td><code>checkFonts</code></td><td><code>boolean</code></td><td><code>true</code></td><td>يحذّر من أي خطوط غير مضمَّنة داخل ملفات PDF المدرجة في الكتاب (يفحص Sandbox كل نسخة أصلية للطباعة عبر <code>inspectPrintMaster</code>). أما الخطوط التي ينضّد بها Postext فيُضمّنها دائمًا.</td></tr>
+    <tr><td><code>minOfficeMargin</code></td><td><code>Dimension</code></td><td>غير معيّن</td><td>فحص لطابعة المكتب (اختياري): يُبلغ عن النص والترويسات وأرقام الصفحات والخطوط والصور الأقرب من هذه المسافة إلى حافة الصفحة، وهي منطقة تتركها طابعة الليزر أو النفث الحبري المكتبية دون طباعة (من 6.35 إلى 9 mm في أغلب الطرازات؛ و<code>OFFICE_PRINTER_MARGIN</code> يساوي 8 mm). يتعطّل الفحص إن لم يُعيَّن أو كانت قيمته 0: فأعمال المطبعة تُقصّ ولا تحتاج إلى هذا الهامش.</td></tr>
   </tbody>
 </table>
 
 تنفّذ الدالة `preflightDocument(doc, options)` جميع الفحوص على المستند المُنضَّد وتعيد قائمةً بالمشكلات؛ تحمل كل مشكلة نوعها (`kind`)، ودرجة خطورتها (`severity`: `'critical'` أو `'warning'` أو `'info'`)، ورقم الصفحة المطلق في الكتاب (`pageIndex`)، ومستطيل العنصر المخالف ببكسلات الصفحة (`rect`)، ونطاقه في النص المصدري إن وُجد. وتشمل الأنواع المرصودة: `lowImageResolution`، و`declaredPixelsMismatch`، و`rgbImage`، و`thinRule`، و`smallProcessText`، و`inkLimit`، و`safeZone`، و`nearTrim`.
+
+عند تعيين `minOfficeMargin` يُبلغ الفحص المسبق أيضًا عن `officeMargin`: مرة واحدة في كل صفحة لكل عنصر (`text`، `figure`، `marginNote`، `header`، `footer`، `openerBand`، `lineNumbers`، `decoration`، `overlay`) وجزء (`text`، `rule`، `box`، `image`، `path`، `table`)، الأقرب إلى الحافة، مع `edge` و`distanceMm` و`marginMm` والكلمات التي يعرضها (`text`) وعنصر التصميم الذي ينتمي إليه (`elementId`). الكلمات والخطوط ومحتوى التدفق تحذيرات؛ أما تعبئات التصميم وصوره فمعلومات، لأن الشريط الذي يتجاوز الحافة عمدًا يخرج بحافة بيضاء فحسب. والمستند غير المُعَدّ للمطبعة يُجري هذا الفحص وحده عبر `officeMarginIssues(doc)`؛ ويفعل ذلك Sandbox و`postext check` متى عُيِّن الهامش.
 
 عند استدعائها دون `transform`، يُحتسب اللون المحايد حبرًا واحدًا وأي لون آخر ثلاثة أحبار دون فحص حد التغطية؛ أما عند تمرير `transform` فتكون أعداد الأحبار ونسب التغطية دقيقة تمامًا. وتُحسب دقة كل صورة من الأبعاد المصرَّح بها في موردها أو من أبعاد الملف الفعلية متى قدّمتها عبر `imageSize(fileId)` (باستخدام `bitmapInfo` على البايتات أو بعد فك الصورة)؛ وإذا اختلف التصريح عن الملف بأكثر من بكسل واحد صدر تحذير `declaredPixelsMismatch` مرة واحدة (ويُعدّ تحذيرًا عندما يدّعي المورد بكسلات أكثر مما في الملف). كما تتيح لك دالة `placedImageResolutions(doc, { resources, imageSize })` استعراض كل صورة نقطية موضوعة مع دقتها الفعلية بوحدة ppi سواء أكان الفحص قبل الطباعة مفعّلًا أم لا. وتُعامل تسميات الأشكال بوصفها نصًا في فحوص `smallProcessText` و`inkLimit` و`safeZone`.
 

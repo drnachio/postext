@@ -20,7 +20,7 @@ export { columnRuleSegments, footnoteRuleSegments, pageColumnRule } from './pain
 export type { FootnoteRuleSegment, ColumnRuleSegment } from './paint/columnRule.js';
 export { cropMarkSegments } from './paint/cropMarks.js';
 export * from './color/index.js';
-export { preflightDocument, placedImageResolutions, type PreflightIssue, type PreflightKind, type PreflightOptions, type PreflightSeverity, type PlacedImageResolution } from './checks/preflight.js';
+export { preflightDocument, placedImageResolutions, officeMarginIssues, type OfficeMarginElement, type OfficeMarginPart, type PreflightIssue, type PreflightKind, type PreflightOptions, type PreflightSeverity, type PlacedImageResolution } from './checks/preflight.js';
 export { bookCrossRefTargets, crossRefLabelIssues, type CrossRefTarget, type CrossRefTargets, type CrossRefLabelIssue } from './checks/crossRefLabels.js';
 export {
   contrastDocument, contrastPairs, contrastMedia, contrastRatio, contrastThreshold,
@@ -150,7 +150,7 @@ export type {
   ChipUnderline,
   FigureStyle,
 } from './types.js';
-export { DEFAULT_PRINT_CONFIG, DEFAULT_PRINT_BLACK_CONFIG, DEFAULT_PRINT_PREFLIGHT_CONFIG, DEFAULT_RICH_BLACK, resolvePrintConfig, resolvePrintBlackConfig, resolvePrintPreflightConfig, resolvePrintInks, resolvePrintPlates, resolvePrintImageColor, stripPrintDefaults, profileInkLimit, resolveInkFinish, resolvePrintDieLine, DEFAULT_PRINT_DIE_LINE, resolveDieCutsConfig, stripDieCutsDefaults } from './defaults/index.js';
+export { DEFAULT_PRINT_CONFIG, DEFAULT_PRINT_BLACK_CONFIG, DEFAULT_PRINT_PREFLIGHT_CONFIG, DEFAULT_RICH_BLACK, resolvePrintConfig, resolvePrintBlackConfig, resolvePrintPreflightConfig, resolvePrintInks, resolvePrintPlates, resolvePrintImageColor, stripPrintDefaults, profileInkLimit, resolveInkFinish, resolvePrintDieLine, DEFAULT_PRINT_DIE_LINE, OFFICE_PRINTER_MARGIN, resolveDieCutsConfig, stripDieCutsDefaults } from './defaults/index.js';
 export { DEFAULT_CHECKS_CONFIG, DEFAULT_CONTENT_IN_CONFIG_CHECK, resolveChecksConfig, resolveContentInConfigCheck, stripChecksDefaults } from './defaults/index.js';
 export { DEFAULT_CONTRAST_CONFIG, DEFAULT_CONTRAST_REVERSED_TEXT_CONFIG, CONTRAST_LEVELS, CONTRAST_MODES, resolveContrastConfig, resolveContrastReversedTextConfig, stripContrastDefaults } from './defaults/index.js';
 export type { FolioPaperStock, KdpDeliveryRate, EpubDeliveryEstimate, EpubRoyaltyRow } from './defaults/index.js';
@@ -803,7 +803,7 @@ export { buildDocumentWithFonts } from './fonts/buildWithFonts.js';
 export type { BuildDocumentWithFontsOptions } from './fonts/buildWithFonts.js';
 export { watchFonts, onFontsChanged, syncFontSet } from './fonts/fontSet.js';
 export type { FontsChangedListener } from './fonts/fontSet.js';
-export { documentFontFaces, documentFontFamilies, fontFallbacks, defaultFontSet, cssWeightOrder, cssWeightOrderOf } from './fonts/faces.js';
+export { documentFontFaces, documentFontFacePlaces, type FontFacePlace, documentFontFamilies, fontFallbacks, defaultFontSet, cssWeightOrder, cssWeightOrderOf } from './fonts/faces.js';
 export type { FontFaceLike, FontFaceSetLike, FontFallback, FontFallbackReason, FontFallbackOptions, FontFaceRequest } from './fonts/faces.js';
 export { exportStandInOf, fontFallbackOf, fontFallbackFamilies, hasOwnStyle } from './fonts/fallback.js';
 // Characters a face lacks, drawn from another face (#1105).

@@ -780,6 +780,7 @@ interface PrintPreflightConfig {
   safeZone?: Dimension;
   bleedSnap?: Dimension;
   checkFonts?: boolean;
+  minOfficeMargin?: Dimension;
 }
 ```
 
@@ -801,12 +802,15 @@ interface PrintPreflightConfig {
     <tr><td><code>safeZone</code></td><td><code>Dimension</code></td><td><code>5mm</code></td><td>Signale tout texte trop proche du format rogné, exposé à la coupe du massicot.</td></tr>
     <tr><td><code>bleedSnap</code></td><td><code>Dimension</code></td><td><code>3mm</code></td><td>Signale tout bloc ou image qui s’arrête près du bord rogné sans déborder dans le fond perdu : prolongez-le jusqu’au fond perdu ou rentrez-le en deçà de la zone tranquille.</td></tr>
     <tr><td><code>checkFonts</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Vérifie que les originaux d’impression PDF incorporés embarquent bien toutes leurs polices (le Sandbox lance <code>inspectPrintMaster</code> sur chaque original). Postext incorpore systématiquement toutes les polices qu’il compose lui-même.</td></tr>
+    <tr><td><code>minOfficeMargin</code></td><td><code>Dimension</code></td><td>non défini</td><td>Contrôle pour imprimante de bureau (facultatif) : signale le texte, les titres courants, les folios, les filets et les images à moins de cette distance du bord de la page, qu’une imprimante laser ou jet d’encre de bureau laisse non imprimée (6,35 à 9 mm sur la plupart des modèles ; <code>OFFICE_PRINTER_MARGIN</code> vaut 8 mm). Non défini ou à 0, il est désactivé : les travaux d’imprimerie sont massicotés et n’ont pas besoin de cette marge.</td></tr>
   </tbody>
 </table>
 
 Appelez `preflightDocument(doc, options)` sur un `VDTDocument` mis en page pour obtenir la liste des anomalies relevées, chacune décrite par son type (`kind`), sa gravité (`severity` : `'critical'`, `'warning'` ou `'info'`), son indice de page absolu dans l’ouvrage (`pageIndex`), son rectangle englobant (`rect`, en pixels de page) et, le cas échéant, sa plage dans le Markdown source.
 
 Les diagnostics principaux couvrent `lowImageResolution`, `declaredPixelsMismatch`, `rgbImage`, `thinRule`, `smallProcessText`, `inkLimit`, `safeZone` et `nearTrim`. En fournissant une transformation ICC (`transform`), le décompte d’encres et la limite d’encrage total sont calculés exactement (sans transformation, un ton neutre compte pour une encre, toute autre couleur pour trois, et le contrôle d’encrage total est ignoré). La résolution d’image s’appuie sur les dimensions déclarées par la ressource, ou sur les dimensions réelles lues dans le fichier via `imageSize(fileId)` (`bitmapInfo` ou image décodée) : un écart de plus d’un pixel entre la déclaration et le fichier déclenche une fois `declaredPixelsMismatch` (en avertissement lorsque la ressource surestime le nombre de pixels). Vous pouvez aussi obtenir directement la résolution effective en ppp de chaque image placée avec `placedImageResolutions(doc, { resources, imageSize })`, que le contrôle en amont soit activé ou non. Les libellés textuels des figures sont eux aussi évalués pour `smallProcessText`, `inkLimit` et `safeZone`.
+
+Avec `minOfficeMargin` défini, le contrôle en amont signale aussi `officeMargin` : une fois par page pour chaque élément (`text`, `figure`, `marginNote`, `header`, `footer`, `openerBand`, `lineNumbers`, `decoration`, `overlay`) et partie (`text`, `rule`, `box`, `image`, `path`, `table`), le plus proche du bord, avec son `edge`, `distanceMm`, `marginMm`, les mots qu’il affiche (`text`) et son élément de maquette (`elementId`). Les mots, les filets et le contenu du flux sont des avertissements ; les aplats et images d’une maquette sont des informations, car une bande qui déborde volontairement sort seulement avec un bord blanc. Un document qui n’est pas préparé pour l’imprimerie lance le contrôle seul avec `officeMarginIssues(doc)` ; le Sandbox et `postext check` le font dès que la marge est définie.
 
 ```ts
 import { bitmapInfo, outputTransform, parseIccProfile, preflightDocument, resolvePrintConfig } from 'postext';

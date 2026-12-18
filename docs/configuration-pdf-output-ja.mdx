@@ -776,6 +776,7 @@ interface PrintPreflightConfig {
   safeZone?: Dimension;
   bleedSnap?: Dimension;
   checkFonts?: boolean;
+  minOfficeMargin?: Dimension;
 }
 ```
 
@@ -797,12 +798,15 @@ interface PrintPreflightConfig {
     <tr><td><code>safeZone</code></td><td><code>Dimension</code></td><td><code>5mm</code></td><td>仕上がり線からこの距離より内側に配置されていない文字を検出します。断裁時の誤差で文字が切れるのを防ぎます。</td></tr>
     <tr><td><code>bleedSnap</code></td><td><code>Dimension</code></td><td><code>3mm</code></td><td>仕上がり線の手前この距離付近で止まり、塗り足しまで届いていないボックスや画像を検出します。塗り足し端まで伸ばすか、安全圏の内側へ下げてください。</td></tr>
     <tr><td><code>checkFonts</code></td><td><code>boolean</code></td><td><code>true</code></td><td>配置したPDF印刷用マスター内に非埋め込みフォントがないかを検査します（Sandboxは各マスターを<code>inspectPrintMaster</code>で調べます）。Postext自身が組版したフォントは常にすべて埋め込まれます。</td></tr>
+    <tr><td><code>minOfficeMargin</code></td><td><code>Dimension</code></td><td>未設定</td><td>オフィスプリンター向けの検査（任意）：ページの端からこの距離より近い本文・柱・ノンブル・罫線・画像を報告します。オフィスのレーザーやインクジェットプリンターはこの範囲を印刷しません（多くの機種で6.35〜9 mm、<code>OFFICE_PRINTER_MARGIN</code>は8 mm）。未設定または0でオフになります。印刷所の仕事は断裁するので、この余白は要りません。</td></tr>
   </tbody>
 </table>
 
 組版済みの`VDTDocument`に対して`preflightDocument(doc, options)`を呼び出すと、検出された問題の一覧を取得できます。各項目には`kind`、`severity`（`'critical'`、`'warning'`、`'info'`）、書籍通しでの`pageIndex`、問題の領域を示す`rect`（ページpx座標）、および該当要素のMarkdownソース範囲が含まれます。
 
 主な`kind`には、`lowImageResolution`、`declaredPixelsMismatch`、`rgbImage`、`thinRule`、`smallProcessText`、`inkLimit`、`safeZone`、`nearTrim`があります。ICCプロファイルの`transform`を渡すと正確な版数と総インキ量を算出します（省略時は無彩色を1色・有彩色を3色として数え、インキ総量チェックはスキップします）。画像解像度は原則としてリソース定義の宣言ピクセル数から計算されますが、`imageSize(fileId)`で実ファイルのピクセル数（バイト列に対する`bitmapInfo`やデコード済み画像サイズ）を返せばそちらが優先されます。宣言値と実ファイルの寸法が1ピクセルを超えて食い違うと`declaredPixelsMismatch`が1回報告され、実ファイルより大きなピクセル数を宣言している場合は警告扱いになります。プリフライトの有効・無効にかかわらず、`placedImageResolutions(doc, { resources, imageSize })`を使えば配置された全ビットマップの実効ppiを直接一覧取得できます。なお、図版のラベルも`smallProcessText`、`inkLimit`、`safeZone`の検査ではテキストとして評価されます。
+
+`minOfficeMargin`を設定すると、プリフライトは`officeMargin`も報告します。ページごとに、要素（`text`、`figure`、`marginNote`、`header`、`footer`、`openerBand`、`lineNumbers`、`decoration`、`overlay`）と部分（`text`、`rule`、`box`、`image`、`path`、`table`）の組み合わせにつき端に最も近いもの一つを、`edge`、`distanceMm`、`marginMm`、表示する語（`text`）、デザイン要素（`elementId`）とともに返します。文字、罫線、本文の流れの内容は警告、デザインの塗りや画像は情報です。わざと裁ち落とした帯は白い縁が出るだけだからです。印刷所向けに設定していない文書は`officeMarginIssues(doc)`でこの検査だけを実行でき、Sandboxと`postext check`は余白が設定されているとそうします。
 
 ```ts
 import { bitmapInfo, outputTransform, parseIccProfile, preflightDocument, resolvePrintConfig } from 'postext';

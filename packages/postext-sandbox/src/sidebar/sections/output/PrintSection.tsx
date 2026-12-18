@@ -7,6 +7,7 @@ import {
   DEFAULT_PRINT_BLACK_CONFIG,
   DEFAULT_PRINT_CONFIG,
   DEFAULT_PRINT_PREFLIGHT_CONFIG,
+  OFFICE_PRINTER_MARGIN,
   OUTPUT_PROFILES,
   dimensionsEqual,
   colorsEqual,
@@ -303,6 +304,13 @@ export const PrintSection = memo(function PrintSection() {
               tooltip={labels.printBleedSnapTooltip} isDefault={dimensionsEqual(cfg.preflight.bleedSnap, P.bleedSnap)} onReset={() => resetPreflight('bleedSnap')} />
             <ToggleSwitch label={labels.printCheckFonts} checked={cfg.preflight.checkFonts} onChange={(v) => updatePreflight({ checkFonts: v })}
               tooltip={labels.printCheckFontsTooltip} isDefault={cfg.preflight.checkFonts === P.checkFonts} onReset={() => resetPreflight('checkFonts')} />
+            <ToggleSwitch label={labels.printOfficeMargin} checked={!!cfg.preflight.minOfficeMargin}
+              onChange={(v) => (v ? updatePreflight({ minOfficeMargin: OFFICE_PRINTER_MARGIN }) : resetPreflight('minOfficeMargin'))}
+              tooltip={labels.printOfficeMarginTooltip} isDefault={!cfg.preflight.minOfficeMargin} onReset={() => resetPreflight('minOfficeMargin')} />
+            {cfg.preflight.minOfficeMargin && (
+              <DimensionInput label={labels.printMinOfficeMargin} value={cfg.preflight.minOfficeMargin} onChange={(d) => updatePreflight({ minOfficeMargin: d })} min={0} step={0.5}
+                tooltip={labels.printMinOfficeMarginTooltip} isDefault={dimensionsEqual(cfg.preflight.minOfficeMargin, OFFICE_PRINTER_MARGIN)} onReset={() => updatePreflight({ minOfficeMargin: OFFICE_PRINTER_MARGIN })} />
+            )}
           </NestedGroup>
         )}
       </CollapsibleSection>

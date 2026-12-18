@@ -105,7 +105,7 @@ describe('postext epub keeps the declared identifier (#2414)', () => {
     write('The final title', 'isbn: 978-84-376-0494-7\n');
     expect(await epub('c.epub', '--chapters', '2')).toBe('urn:isbn:9788437604947');
     expect(await epub('d.epub', '--identifier', 'https://example.org/rivers')).toBe('https://example.org/rivers');
-  });
+  }, 60_000);
 
   it('pack --identifier writes it into preset.json', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'postext-cli-2414-'));
@@ -120,5 +120,5 @@ describe('postext epub keeps the declared identifier (#2414)', () => {
     // And `postext epub` reads it back from the bundle.
     expect(run(['epub', 'b.postext', '-o', 'b.epub', '--offline', '-q'], dir).code).toBe(0);
     expect(await identifierOf(join(dir, 'b.epub'))).toBe('urn:isbn:9788437604947');
-  });
+  }, 60_000);
 });

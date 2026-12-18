@@ -76,6 +76,13 @@ export interface PrintPreflightConfig {
   /** Report fonts a placed PDF print master does not embed. Defaults to
    *  true. */
   checkFonts?: boolean;
+  /** The margin an office printer cannot print in (#2415): text, running
+   *  heads, folios, rules and pictures closer than this to the edge of the
+   *  page are reported (`officeMargin`), with the page and the element.
+   *  Unset (or 0) by default: a press job trims its pages and needs no
+   *  such margin. Office laser printers leave 6.35–9 mm unprinted;
+   *  `OFFICE_PRINTER_MARGIN` (8 mm) suits most of them. */
+  minOfficeMargin?: Dimension;
 }
 
 /** The preflight limits with every default filled in. */
@@ -88,6 +95,8 @@ export interface ResolvedPrintPreflightConfig {
   safeZone: Dimension;
   bleedSnap: Dimension;
   checkFonts: boolean;
+  /** Absent when the office-printer check is off. */
+  minOfficeMargin?: Dimension;
 }
 
 /** The conformance level a contrast ratio is held to (WCAG 2): `'AA'`

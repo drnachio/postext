@@ -433,6 +433,8 @@ postext check chapters/ --strict --json
 
 `check`は本を実際に組版し、Sandboxの**検査**パネルと同じ診断を実行します。閉じ忘れのMarkdown、不明なリソース・ディレクティブ・スタイル、無理に収めた囲み、不足フォント、エンジンによって丸められたり置き換えられたりした設定はもちろん、背景とのコントラスト不足（`contrast`）も色の組み合わせごとに1回ずつ、画面上のコントラスト比と印刷プロファイル用紙上の比を併記して報告します。さらに印刷向けの設定がある本（または`--preflight`指定時）では、画像の解像度不足、細すぎる罫線（ヘアライン）、複数インキによる小さな文字（リッチブラックの小文字）、総インキ量超過、仕上がり線に近すぎる文字といったプリフライト項目も検査します。すべての指摘には章ファイル・行番号・ページ番号が添えられ、エラーが1件でもあれば終了コード`3`で終了します（`--strict`指定時は警告でも`3`になります）。
 
+オフィスプリンターで印刷する文書では、`print.preflight.minOfficeMargin`を設定します（例：`{ "value": 8, "unit": "mm" }`）。すると`check`は、本文・柱・ノンブル・罫線がそれより端に近づくページごとに、要素と端を示して`preflight.officeMargin`を報告します。本が印刷所向けに設定されていなくても同様です。`--json`では、プリフライトの各警告が`data`にその項目（`element`、`part`、`edge`、`distanceMm`、`marginMm`、`text`）を持ちます。
+
 また、プレースホルダーではなく本の本文テキストそのものが設定内のデザイン欄（見出しスタイル、柱、部扉デザインなど）に直書きされている場合は`contentInConfig`として警告され、該当箇所のパスが示されます。本文をMarkdownへ移すか、シリーズ名や出版社名など意図的な固定文字列であれば`checks.contentInConfig.allow`に許可リストとして登録してください。
 
 postext 1.142 以降、`check` は電子書籍の読者が目にする内容も検査します。手書きの相互参照は参照先と照合されます。リンク `[図 4.2](#fig-map "map")`、`text="…"` 付きの `:ref`、番号だけを出力する参照の前に書かれた語（`表 :ref{id="fig-map" style=number}`、`Figure~\ref{x}`）について、番号がその参照先に本が付ける番号と異なる場合（`crossRef.numberMismatch`）や、語が別の種類の参照先を指す場合（図なのに表と書くなど、`crossRef.typeMismatch`）を報告します。ラベルを自動で出力する `:ref` は誤りようがなく、EPUBCheck は参照先の存在しか確かめません。リフロー型 EPUB の読み順は、EPUB が書き出す順序のまま検査されます。囲み・図・表・傍注が一つの文の途中に置かれ、読書システムが段落の途中でそれを読んでしまう場合（`readingOrder.interruptedParagraph`）と、見出しがレベルを飛ばす場合（レベル1の次にレベル3など。EPUB はアウトラインを保つため番号を付け直します、`readingOrder.headingSkip`）です。各警告は章ファイルと行を示し、`--json` では `data` に参照先の id、書かれた語と本が出力する内容、または見出しのレベルと切れ目の前後のテキストが入ります。
@@ -516,6 +518,8 @@ postext diff base/ book/ --all-variants --images out/diff --summary out/diff.md
 CLIが自動取得するのは、レギュラー・ボールド・各イタリックに加え、設定で明示的に参照されたウェイト（たとえば`bodyText.boldFontWeight: 600`なら600）です。本来そのファミリーにあるはずのウェイトが読み込めなかった場合（オフラインでキャッシュがない、通信に失敗した、`--font-dir`にファイルが不足しているなど）は、同じファミリー内で同じ規則に従って選ばれた別の書体で組まれ、`postext check`が`fontFallback`警告を出力してSandboxと改行位置が変わる可能性を知らせます。
 
 割り当てられたフォントにグリフが存在しない文字は、別のフォントへフォールバックして描画されます。`postext check`は読み込まれた各書体の`cmap`テーブルを検査し、本全体で書体ごとに1件の`glyphFallback`警告として報告します（`--json`の`data`には該当文字と出現回数が記録されます）。
+
+CLIがシステムフォントを読まないコンテナやCIランナーでは、`postext check --json`が、ページが代わりの書体で組まれた書体を`fonts.fallbacks`にすべて列挙します。求められた書体（`requested`：ファミリー、ウエイト、スタイル）、実際に組んだ書体（`resolved`：ファミリー、ウエイト、スタイル、ファイルの出どころ）、最初に使われる場所（`at`、`page`）です。`kind`は`missingFamily`、`faceNotLoaded`、`glyph`のいずれか、または本が意図したもので`expected`と記されます。`faceSubstituted`（ファミリーにないウエイトやスタイルを、代わりに応じる書体で組んだもの）と`bookFallback`（マニフェストの`fallback`）です。意図しないものは同じ`data`を持つ警告（`missingFont`、`fontFallback`、`glyphFallback`、`glyphFallbackAt`）にもなるので、`postext check --strict`はどれか一つでも`3`で終了します。`fonts.unexpected`がその数です。
 
 テキストはSandboxやほかのブラウザーと同じく、HarfBuzzでフォントファイルから計測します。そのため、macOS・Linux・Windowsのどこでも、ブラウザー上でも、本は同じ位置で改行されます。1.117まではCLIがSkiaで計測しており、その字幅はOSによってわずかに異なっていました。`POSTEXT_MEASURE=skia`を設定するとその方法で計測し直し、両者を比較できます。
 

@@ -775,6 +775,7 @@ interface PrintPreflightConfig {
   safeZone?: Dimension;
   bleedSnap?: Dimension;
   checkFonts?: boolean;
+  minOfficeMargin?: Dimension;
 }
 ```
 
@@ -796,12 +797,15 @@ interface PrintPreflightConfig {
     <tr><td><code>safeZone</code></td><td><code>Dimension</code></td><td><code>5mm</code></td><td>检出距离裁切线过近的文字，防止装订裁切时被意外切掉。</td></tr>
     <tr><td><code>bleedSnap</code></td><td><code>Dimension</code></td><td><code>3mm</code></td><td>检出停在裁切线附近却未真正延伸至出血线的方框或图片——这类元素要么应拖满出血，要么应退回安全区以内。</td></tr>
     <tr><td><code>checkFonts</code></td><td><code>boolean</code></td><td><code>true</code></td><td>检查置入的 PDF 中是否存在未嵌入字体（沙盒会调用 <code>inspectPrintMaster</code> 逐一检查每个印刷母版）；由 Postext 自身排版的字体均会自动嵌入。</td></tr>
+    <tr><td><code>minOfficeMargin</code></td><td><code>Dimension</code></td><td>未设置</td><td>办公打印机检查（可选）：报告离页面边缘比这个距离更近的正文、书眉、页码、线条和图片，办公室激光或喷墨打印机印不出这一圈（大多数机型为 6.35–9 mm；<code>OFFICE_PRINTER_MARGIN</code> 为 8 mm）。未设置或为 0 时关闭：印刷厂的作业会裁切，不需要这一边距。</td></tr>
   </tbody>
 </table>
 
 调用 `preflightDocument(doc, options)` 可对排好的 `VDTDocument` 执行上述全套检查，返回结构化的问题列表——每条问题均包含 `kind`、`severity`（`'critical'`、`'warning'` 或 `'info'`）、全书范围的页码索引 `pageIndex`、问题所在的页面坐标矩形 `rect`（单位 px），以及关联元素对应的源码位置范围（若存在）。
 
 主要问题类型（`kind`）包括 `lowImageResolution`、`declaredPixelsMismatch`、`rgbImage`、`thinRule`、`smallProcessText`、`inkLimit`、`safeZone` 与 `nearTrim`。未传入色彩转换器 `transform` 时，中性色按 1 种油墨估算、其他颜色按 3 种油墨估算且跳过总墨量检查；传入 `transform` 后，用墨种数与总墨量均按真实分色精确计算。图像分辨率默认依据资源声明的像素尺寸测算；若传入 `imageSize(fileId)` 返回文件实际像素（可直接对字节调用 `bitmapInfo` 或读取解码后图像尺寸），则改按实际像素计算，并在声明像素与实际像素相差超过 1 像素时报告 `declaredPixelsMismatch`（若声明像素虚高大于文件实有像素，级别为警告）。无论印前检查是否开启，调用 `placedImageResolutions(doc, { resources, imageSize })` 都可以直接列出全书每张已放置位图及其有效 ppi。此外，插图内的标注文字在 `smallProcessText`、`inkLimit` 与 `safeZone` 中同样按正文文字纳入检查。
+
+设置 `minOfficeMargin` 后，印前检查还会报告 `officeMargin`：每页按元素（`text`、`figure`、`marginNote`、`header`、`footer`、`openerBand`、`lineNumbers`、`decoration`、`overlay`）和部分（`text`、`rule`、`box`、`image`、`path`、`table`）各报告一次离边缘最近的那一个，附带 `edge`、`distanceMm`、`marginMm`、所显示的文字（`text`）及其设计元素（`elementId`）。文字、线条和正文流的内容是警告；设计中的填充和图片是提示，因为有意出血的色带只会留下白边。未设置为印刷的文档可以用 `officeMarginIssues(doc)` 单独运行这项检查；设置了边距时，沙盒和 `postext check` 就是这样做的。
 
 ```ts
 import { bitmapInfo, outputTransform, parseIccProfile, preflightDocument, resolvePrintConfig } from 'postext';
