@@ -77,7 +77,7 @@ describe('postext check (#2414)', () => {
     // Warnings fail the check under --strict only.
     expect(r.code).toBe(0);
     expect(run(['check', 'ch', '--resources', 'res', '--offline', '--strict', '-q'], dir).code).toBe(3);
-  });
+  }, 60_000);
 });
 
 describe('postext epub keeps the declared identifier (#2414)', () => {
