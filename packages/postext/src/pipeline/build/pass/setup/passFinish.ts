@@ -44,7 +44,48 @@ import type { VDTComposedPage } from '../../../../vdt/pages/composed.js';
 import type { StoryJump } from '../../../../composed/carryTypes.js';
 import type { PassSetupState } from '../setupState.js';
 import { standsAsMade } from '../../passMade.js';
+import { type HeadingLevelResolver, flowHeadingStyleId, headingIsHidden } from '../../../sections/headingStyles.js';
 import { perfNow, perfTap } from '../../../../util/perfTap.js';
+
+/** Band-0 `span: 'page'` opener headings temporarily marked `hidden` during
+ *  deferred passes so balancing (`columnGaps` / `bandCaps`) sees the same
+ *  visible column heads before `buildHeadersAndFooters` runs. */
+const preHiddenOpeners = new WeakSet<VDTBlock>();
+
+function preHidePageOpeners(doc: VDTDocument, levels: HeadingLevelResolver): void {
+  for (const page of doc.pages) {
+    let found = false;
+    for (const col of page.columns) {
+      if ((col.band ?? 0) > 0) continue;
+      for (const block of col.blocks) {
+        if (block.type !== 'heading' || !block.headingLevel) continue;
+        const lvl = levels.forLevel(block.headingLevel, flowHeadingStyleId(block));
+        if (!lvl || lvl.span !== 'page' || headingIsHidden(block, lvl)) continue;
+        if (!block.hidden) {
+          block.hidden = true;
+          preHiddenOpeners.add(block);
+        }
+        found = true;
+        break;
+      }
+      if (found) break;
+    }
+  }
+}
+
+function clearPreHiddenOpeners(doc: VDTDocument): void {
+  for (const page of doc.pages) {
+    for (const col of page.columns) {
+      if ((col.band ?? 0) > 0) continue;
+      for (const block of col.blocks) {
+        if (preHiddenOpeners.has(block)) {
+          delete block.hidden;
+          preHiddenOpeners.delete(block);
+        }
+      }
+    }
+  }
+}
 
 /** What createPassFinish takes from the pass. */
 export interface PassFinishDeps {
@@ -94,6 +135,8 @@ export interface PassFinishDeps {
   pendingJumps: StoryJump[];
   placeStripTexts: () => void;
   setup: PassSetupState;
+  headingLevels: HeadingLevelResolver;
+  defer?: boolean;
 }
 
 /** Whether a chapter's content blocks or footnotes may contain any math
@@ -146,7 +189,7 @@ export function createPassFinish(deps: PassFinishDeps) {
     dropChapterEndNotes, ruleChapterEndNotes, setColumnNotes, spanPlacedInBand, cappedBandColumns,
     pageNumberSegments, isFreeHeading, columnsNotes, capClipsLines, shortListWarnings,
     headingClaimWarnings, tocGroupWarnings, composedNotes, fenceEnd, pendingJumps, placeStripTexts,
-    setup
+    setup, headingLevels, defer,
   } = deps;
   // Nothing leaves the layout unseen (#639): pass-local queues & notes stay
   // per-pass so `spliceSegments` can merge warning maps across passes.
@@ -215,6 +258,7 @@ export function createPassFinish(deps: PassFinishDeps) {
   const ruleNotes = [...shortListWarnings(), ...openerFloatNotes, ...tocGroupWarnings(), ...headingClaimWarnings()];
   if (ruleNotes.length > 0) compositionWarningsByDoc.set(doc, ruleNotes);
   const { proposals: citingPageProposals, refused: citingPageRefused } = settleCitingPageFloats();
+  if (defer) preHidePageOpeners(doc, headingLevels);
 
   let finalized = false;
   const finalize = (timed = false, targetDoc: VDTDocument = doc): void => {
@@ -222,6 +266,7 @@ export function createPassFinish(deps: PassFinishDeps) {
     finalized = true;
     const t0 = timed ? perfNow() : 0;
     const d = targetDoc;
+    if (defer) clearPreHiddenOpeners(d);
 
   // A styled section's pages draw the column rule of its own layout where
   // that differs from the document's (EF-112); the renderers take the

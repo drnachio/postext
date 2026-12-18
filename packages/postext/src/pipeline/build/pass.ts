@@ -55,7 +55,7 @@ import type { PassSetupState } from './pass/setupState.js';
 import type { PlacedSlot } from './floatPads.js';
 import { perfLap } from '../../util/perfTap.js';
 import { ClosedPageWrite, PassResume, isClosedPageWrite, passResumeCheck, withPassTape, type PassTape } from './passResume.js';
-import { withMeasuringAsFound } from './pass/measuringAsFound.js';
+import { withMeasuringAsFound, captureMeasuringState, withMeasuringState } from './pass/measuringAsFound.js';
 import { PassRecording, dropTapePass, nextTapePass } from './passReuse.js';
 
 /**
@@ -560,6 +560,7 @@ function placeDocumentPass(
   tape.open();
   lap('pass.blocks');
 
+  const defer = given.deferFinish === true && !check && ordinal === undefined;
   const {
     citingPageProposals, citingPageRefused, finalize
   } = createPassFinish({
@@ -571,16 +572,16 @@ function placeDocumentPass(
     dropChapterEndNotes, ruleChapterEndNotes, setColumnNotes, spanPlacedInBand, cappedBandColumns,
     pageNumberSegments, isFreeHeading, columnsNotes, capClipsLines, shortListWarnings,
     headingClaimWarnings, tocGroupWarnings, composedNotes, fenceEnd, pendingJumps, placeStripTexts,
-    setup
+    setup, headingLevels, defer,
   });
 
-  const defer = given.deferFinish === true && !check && ordinal === undefined;
+  const finishState = defer ? captureMeasuringState() : undefined;
   if (!defer) finalize(false);
   tape.afterFinish?.();
   lap('pass.finish');
   return {
     doc, forcedBreakPages, bandCapProposals, spanPlacedInBand, bandCapsApplied, capSlack, looseOutcome, looseOffGrid,
     captionUnderProposals, citingPageProposals, citingPageRefused, pullShortfalls, floatSlots,
-    ...(defer ? { finalize: (targetDoc) => finalize(true, targetDoc) } : {}),
+    ...(defer ? { finalize: (targetDoc) => withMeasuringState(finishState!, () => finalize(true, targetDoc)) } : {}),
   };
 }
