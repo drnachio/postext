@@ -302,6 +302,43 @@ export function documentFontFaces(doc: VDTDocument): FontFaceRequest[] {
   return [...out.values()];
 }
 
+/** Where a face is first set in a laid-out document (#2415): the
+ *  book-absolute page and the source of the block, when it has one. */
+export interface FontFacePlace {
+  pageIndex: number;
+  sourceStart?: number;
+  sourceEnd?: number;
+}
+
+/** The first place each face of {@link documentFontFaces} is set, by
+ *  {@link faceRequestKey}: page by page, the blocks of the flow, floats
+ *  and margin notes first, then what the page itself sets (running heads,
+ *  folios, opener bands). A host reports a face that fell back there. */
+export function documentFontFacePlaces(doc: VDTDocument): Map<string, FontFacePlace> {
+  const out = new Map<string, FontFacePlace>();
+  const offset = doc.pageIndexOffset ?? 0;
+  const note = (fonts: readonly string[], place: FontFacePlace) => {
+    for (const font of fonts) {
+      const face = parseFontString(font);
+      if (!face || isGenericFamily(face.family)) continue;
+      const key = faceRequestKey(face);
+      if (!out.has(key)) out.set(key, place);
+    }
+  };
+  for (const page of doc.pages) {
+    const pageIndex = page.index + offset;
+    const blocks = [...page.columns.flatMap((c) => c.blocks), ...(page.floats ?? []), ...(page.marginNotes ?? [])];
+    for (const block of blocks) {
+      note(keptFonts(block, blockFonts), {
+        pageIndex,
+        ...(block.sourceStart !== undefined ? { sourceStart: block.sourceStart, ...(block.sourceEnd !== undefined ? { sourceEnd: block.sourceEnd } : {}) } : {}),
+      });
+    }
+    note(keptFonts(page, (p, a) => walkFonts(p, a)), { pageIndex });
+  }
+  return out;
+}
+
 /** The font families the text of a laid-out document is set in. */
 export function documentFontFamilies(doc: VDTDocument): string[] {
   return [...new Set(documentFontFaces(doc).map((f) => f.family))];

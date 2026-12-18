@@ -20,6 +20,8 @@
  *   SVGs name, and names a plate cannot carry (`preflightInks.ts`).
  * - Die-cuts: text by a hole, a hole by the trim or across the fold, a die
  *   nobody defined (`preflightDieCuts.ts`).
+ * - With `minOfficeMargin` (#2415), what an office printer would leave
+ *   unprinted near the edge of the page (`preflightOffice.ts`).
  * - Text inside the safe zone near the trim (a figure's labels too, #902), and boxes or pictures that
  *   stop short of the trim by less than `bleedSnap` without bleeding.
  */
@@ -34,12 +36,14 @@ import { platesIssues } from './preflightPlates.js';
 import { finishIssues } from './preflightFinishes.js';
 import { dieCutIssues } from './preflightDieCuts.js';
 import { foldIssues } from './preflightFolds.js';
+import { officeMarginIssues } from './preflightOffice.js';
 import { resolvePrintConfig } from '../defaults/output/print.js';
 import { dimensionToPx } from '../units.js';
 import { findPxSize } from '../measure/fontString.js';
 import { figureLabelLeaderPath } from '../composed/labels.js';
 
-export type { PreflightIssue, PreflightKind, PreflightSeverity } from './preflightIssues.js';
+export type { OfficeMarginElement, OfficeMarginPart, PreflightIssue, PreflightKind, PreflightSeverity } from './preflightIssues.js';
+export { officeMarginIssues } from './preflightOffice.js';
 import type { PreflightIssue } from './preflightIssues.js';
 
 /** Options of `preflightDocument`: the limits, the resources and how images
@@ -541,6 +545,8 @@ function runPreflight(doc: VDTDocument, options: PreflightOptions, placed?: Plac
   // Folds and reliefs (#1667): a cover's emboss by the trim or a fold,
   // text across a fold.
   if (pf.enabled) out.push(...foldIssues(doc, safePx));
+  // What an office printer leaves unprinted (#2415), when asked.
+  if (pf.enabled && pf.minOfficeMargin) out.push(...officeMarginIssues(doc, { print }));
 
   // A job on a few plates: the colours it moves onto them.
   if (cmykJob) out.push(...platesIssues({ print, spots, authored, usedColors, usedInks, ...(t ? { transform: t } : {}), pageIndex: offset }));

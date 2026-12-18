@@ -776,6 +776,7 @@ interface PrintPreflightConfig {
   safeZone?: Dimension;
   bleedSnap?: Dimension;
   checkFonts?: boolean;
+  minOfficeMargin?: Dimension;
 }
 ```
 
@@ -797,12 +798,15 @@ interface PrintPreflightConfig {
     <tr><td><code>safeZone</code></td><td><code>Dimension</code></td><td><code>5mm</code></td><td>Segnala il testo troppo vicino alla linea di rifilo, dove la tolleranza della taglierina potrebbe intaccarlo.</td></tr>
     <tr><td><code>bleedSnap</code></td><td><code>Dimension</code></td><td><code>3mm</code></td><td>Segnala riquadri o immagini che si arrestano vicino al rifilo senza entrare nell’abbondanza: estendili fino al margine di abbondanza oppure arretrali.</td></tr>
     <tr><td><code>checkFonts</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Segnala eventuali font non incorporati nei master PDF collocati (la Sandbox controlla ogni master con <code>inspectPrintMaster</code>). Postext incorpora sempre tutti i font che compone.</td></tr>
+    <tr><td><code>minOfficeMargin</code></td><td><code>Dimension</code></td><td>non impostato</td><td>Controllo per stampante da ufficio (facoltativo): segnala testo, testatine, numeri di pagina, filetti e immagini più vicini di questa distanza al bordo della pagina, che una stampante laser o a getto d’inchiostro da ufficio lascia non stampata (6,35–9 mm nella maggior parte dei modelli; <code>OFFICE_PRINTER_MARGIN</code> vale 8 mm). Non impostato o a 0 è disattivato: i lavori in tipografia vengono rifilati e non hanno bisogno di questo margine.</td></tr>
   </tbody>
 </table>
 
 Chiama `preflightDocument(doc, options)` su un `VDTDocument` già impaginato per raccogliere l’elenco delle anomalie: ciascuna riporta `kind`, `severity` (`'critical'`, `'warning'` o `'info'`), `pageIndex` assoluto nel libro, rettangolo coinvolto (`rect`, in px di pagina) e intervallo nel sorgente Markdown quando applicabile.
 
 I tipi principali sono `lowImageResolution`, `declaredPixelsMismatch`, `rgbImage`, `thinRule`, `smallProcessText`, `inkLimit`, `safeZone` e `nearTrim`. Passando un `transform` ICC, i conteggi degli inchiostri e la copertura totale risultano esatti (in sua assenza, i toni neutri contano come un inchiostro, tutti gli altri colori come tre, e il limite di copertura viene saltato). La risoluzione si calcola dalle dimensioni in pixel dichiarate dalla risorsa oppure dai pixel reali del file tramite `imageSize(fileId)` (`bitmapInfo` sui byte o immagine decodificata): se i valori dichiarati differiscono dal file per più di un pixel, viene emesso `declaredPixelsMismatch` una volta sola (come avviso quando la risorsa sovrastima i pixel reali). Puoi ottenere direttamente i ppi effettivi di ogni bitmap con `placedImageResolutions(doc, { resources, imageSize })`, anche a preflight disattivato. Le etichette di una figura vengono valutate come testo per `smallProcessText`, `inkLimit` e `safeZone`.
+
+Con `minOfficeMargin` impostato, il preflight segnala anche `officeMargin`: una volta per pagina per ogni elemento (`text`, `figure`, `marginNote`, `header`, `footer`, `openerBand`, `lineNumbers`, `decoration`, `overlay`) e parte (`text`, `rule`, `box`, `image`, `path`, `table`), quello più vicino al bordo, con `edge`, `distanceMm`, `marginMm`, le parole che mostra (`text`) e il suo elemento di design (`elementId`). Parole, filetti e contenuto del flusso sono avvisi; i riempimenti e le immagini di un design sono informazioni, perché una fascia che va al vivo di proposito esce solo con un bordo bianco. Un documento non preparato per la tipografia esegue il controllo da solo con `officeMarginIssues(doc)`; il Sandbox e `postext check` lo fanno quando il margine è impostato.
 
 ```ts
 import { bitmapInfo, outputTransform, parseIccProfile, preflightDocument, resolvePrintConfig } from 'postext';

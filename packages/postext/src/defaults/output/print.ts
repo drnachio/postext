@@ -41,6 +41,10 @@ export const DEFAULT_PRINT_PREFLIGHT_CONFIG: ResolvedPrintPreflightConfig = {
   checkFonts: true,
 };
 
+/** The margin most office laser printers leave unprinted (#2415): a
+ *  value for `print.preflight.minOfficeMargin`. */
+export const OFFICE_PRINTER_MARGIN: Dimension = { value: 8, unit: 'mm' };
+
 export const DEFAULT_PRINT_DIE_LINE: ResolvedPrintDieLineConfig = {
   output: 'page',
   ink: 'Die',
@@ -108,6 +112,8 @@ export function resolvePrintPreflightConfig(partial?: PrintPreflightConfig): Res
     safeZone: partial?.safeZone ?? d.safeZone,
     bleedSnap: partial?.bleedSnap ?? d.bleedSnap,
     checkFonts: partial?.checkFonts ?? d.checkFonts,
+    // Off unless a positive margin is given.
+    ...(partial?.minOfficeMargin && partial.minOfficeMargin.value > 0 ? { minOfficeMargin: { ...partial.minOfficeMargin } } : {}),
   };
 }
 

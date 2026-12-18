@@ -782,6 +782,7 @@ interface PrintPreflightConfig {
   safeZone?: Dimension;
   bleedSnap?: Dimension;
   checkFonts?: boolean;
+  minOfficeMargin?: Dimension;
 }
 ```
 
@@ -803,12 +804,15 @@ interface PrintPreflightConfig {
     <tr><td><code>safeZone</code></td><td><code>Dimension</code></td><td><code>5mm</code></td><td>Εντοπίζει κείμενο πιο κοντά από αυτή την απόσταση στη γραμμή κοπής, όπου ενδέχεται να κοπεί από τη γκιλοτίνα.</td></tr>
     <tr><td><code>bleedSnap</code></td><td><code>Dimension</code></td><td><code>3mm</code></td><td>Εντοπίζει πλαίσια ή εικόνες που σταματούν πολύ κοντά στη γραμμή κοπής χωρίς να φτάνουν ως το ξάκρισμα (bleed): επεκτείνετέ τα έως το ξάκρισμα ή τραβήξτε τα πιο μέσα.</td></tr>
     <tr><td><code>checkFonts</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Ελέγχει τοποθετημένα PDF πρωτότυπα εκτύπωσης για μη ενσωματωμένες γραμματοσειρές (το Sandbox ελέγχει κάθε πρωτότυπο με το `inspectPrintMaster`). Το Postext ενσωματώνει πάντα κάθε γραμματοσειρά που στοιχειοθετεί.</td></tr>
+    <tr><td><code>minOfficeMargin</code></td><td><code>Dimension</code></td><td>χωρίς τιμή</td><td>Έλεγχος για εκτυπωτή γραφείου (προαιρετικός): αναφέρει κείμενο, τρέχοντες τίτλους, αριθμούς σελίδων, γραμμές και εικόνες πιο κοντά από αυτή την απόσταση στην άκρη της σελίδας, που ένας εκτυπωτής laser ή inkjet γραφείου αφήνει ανεκτύπωτη (6,35–9 mm στα περισσότερα μοντέλα· το <code>OFFICE_PRINTER_MARGIN</code> είναι 8 mm). Χωρίς τιμή ή με 0 είναι ανενεργός: οι εργασίες τυπογραφείου κόβονται και δεν χρειάζονται τέτοιο περιθώριο.</td></tr>
   </tbody>
 </table>
 
 Η κλήση `preflightDocument(doc, options)` εκτελεί τους ελέγχους πάνω σε ένα σελιδοποιημένο έγγραφο και επιστρέφει λίστα ευρημάτων — το καθένα με `kind`, `severity` (`'critical'`, `'warning'` ή `'info'`), απόλυτο `pageIndex` στο βιβλίο, `rect` σε px σελίδας και το εύρος πηγής στο Markdown όπου υπάρχει.
 
 Τα βασικά είδη ευρημάτων είναι `lowImageResolution`, `declaredPixelsMismatch`, `rgbImage`, `thinRule`, `smallProcessText`, `inkLimit`, `safeZone` και `nearTrim`. Χωρίς `transform`, τα ουδέτερα χρώματα μετρούν ως 1 μελάνι, τα υπόλοιπα ως 3 και η συνολική κάλυψη δεν ελέγχεται· με `transform`, οι μετρήσεις μελανιών και το όριο κάλυψης είναι ακριβή. Η ανάλυση κάθε εικόνας υπολογίζεται από τις διαστάσεις pixels που δηλώνει ο πόρος ή από τις πραγματικές διαστάσεις του αρχείου όταν παρέχετε το `imageSize(fileId)` (μέσω `bitmapInfo` ή αποκωδικοποίησης)· αν η δήλωση διαφέρει κατά περισσότερο από 1 pixel, αναφέρεται μία φορά το `declaredPixelsMismatch` (ως προειδοποίηση αν δηλώνονται περισσότερα pixels απ’ όσα έχει το αρχείο). Με το `placedImageResolutions(doc, { resources, imageSize })` μπορείτε να πάρετε τα πραγματικά ppi κάθε τοποθετημένου bitmap ανεξάρτητα από το αν είναι ενεργό το preflight. Οι ετικέτες μιας εικόνας ελέγχονται ως κείμενο για τα `smallProcessText`, `inkLimit` και `safeZone`.
+
+Με ορισμένο `minOfficeMargin`, ο προέλεγχος αναφέρει και `officeMargin`: μία φορά ανά σελίδα για κάθε στοιχείο (`text`, `figure`, `marginNote`, `header`, `footer`, `openerBand`, `lineNumbers`, `decoration`, `overlay`) και μέρος (`text`, `rule`, `box`, `image`, `path`, `table`), αυτό που είναι πιο κοντά στην άκρη, με `edge`, `distanceMm`, `marginMm`, τις λέξεις που δείχνει (`text`) και το στοιχείο σχεδίου του (`elementId`). Οι λέξεις, οι γραμμές και το περιεχόμενο της ροής είναι προειδοποιήσεις· τα γεμίσματα και οι εικόνες ενός σχεδίου είναι πληροφορίες, αφού μια ζώνη που ξεχειλώνει σκόπιμα απλώς βγαίνει με λευκή άκρη. Ένα έγγραφο που δεν έχει ρυθμιστεί για τυπογραφείο εκτελεί τον έλεγχο μόνο του με `officeMarginIssues(doc)`· το Sandbox και το `postext check` το κάνουν όταν έχει οριστεί το περιθώριο.
 
 ```ts
 import { bitmapInfo, outputTransform, parseIccProfile, preflightDocument, resolvePrintConfig } from 'postext';

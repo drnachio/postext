@@ -1,4 +1,4 @@
-import { type PostextConfig, type VDTDocument, type Resource, type SvgFontFaceReport, extractFrontmatter, type OutputTransform, resolveContrastConfig, contrastDocument, resolvePrintConfig, resolvePdfGenerationConfig, preflightDocument, authoredSpotColors, placedInkProblems, spotsThroughInkTable, type ResolvedSpotColor } from 'postext';
+import { type PostextConfig, type VDTDocument, type Resource, type SvgFontFaceReport, extractFrontmatter, type OutputTransform, resolveContrastConfig, contrastDocument, resolvePrintConfig, resolvePdfGenerationConfig, preflightDocument, officeMarginIssues, authoredSpotColors, placedInkProblems, spotsThroughInkTable, type ResolvedSpotColor } from 'postext';
 import type { Warning, ContrastCheck, PreflightCheck, WarningPayload } from './types.js';
 import { isPdfArchiveCheck, type PdfArchiveCheck, type PdfFontCheck } from '../controls/fonts/pdfFontWarnings.js';
 import type { EmbeddedPicture } from '../controls/media/svgPictures.js';
@@ -133,9 +133,11 @@ export function collectPreflightWarnings(doc: VDTDocument, config: PostextConfig
   const pdfGen = resolvePdfGenerationConfig(config.pdfGeneration);
   const cmyk = print.standard !== 'none' || (pdfGen.forceColorSpace && pdfGen.colorSpace === 'cmyk');
   // Only a book set up for print is checked as one: a PDF/X standard, a
-  // CMYK PDF, or crop marks.
-  if (!cmyk && !doc.config.page.cutLines.enabled) return [];
-  const issues = preflightDocument(doc, {
+  // CMYK PDF, or crop marks. A book for the office printer (#2415) is
+  // checked for the margin that printer leaves unprinted alone.
+  const press = cmyk || doc.config.page.cutLines.enabled;
+  if (!press && !print.preflight.minOfficeMargin) return [];
+  const issues = !press ? officeMarginIssues(doc, { print }) : preflightDocument(doc, {
     print,
     resources,
     cmyk,

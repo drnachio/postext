@@ -1,4 +1,4 @@
-import { attrPlaceholdersNeverSet, bitmapInfo, composedReflowLog, extractFrontmatter, fenceAttributesSet, fenceConditionsNeverMet, markdownAttributesSet, contrastDocument, contrastMedia, outputTransform, parseIccProfile, preflightDocument, resolveContrastConfig, resolvePrintConfig, svgSpotInks, type ContrastIssue, type OutputTransform } from 'postext';
+import { attrPlaceholdersNeverSet, bitmapInfo, officeMarginIssues, type PreflightIssue, type VDTDocument, composedReflowLog, extractFrontmatter, fenceAttributesSet, fenceConditionsNeverMet, markdownAttributesSet, contrastDocument, contrastMedia, outputTransform, parseIccProfile, preflightDocument, resolveContrastConfig, resolvePrintConfig, svgSpotInks, type ContrastIssue, type OutputTransform } from 'postext';
 import { chapterParseOptions, holdParseMemo, parseMarkdownMemo } from 'postext/bundle';
 import { iccProfile } from '../assets';
 import type { CommandContext } from '../context';
@@ -53,24 +53,17 @@ export default async function check(ctx: CommandContext): Promise<void> {
       }
       return inksOf.get(fileId);
     };
-    const value = (v: unknown): string => {
-      if (typeof v === 'number') return String(Math.round(v * 100) / 100);
-      if (v && typeof v === 'object' && 'width' in v && 'height' in v) return `${(v as { width: number }).width}×${(v as { height: number }).height}`;
-      return String(v);
-    };
     let issues = 0;
     reporter.time('preflight', () => layout.docs.forEach((doc, i) => {
-      for (const issue of preflightDocument(doc, { print, resources: book.resources, imageSize, svgInks, cmyk: print.standard !== 'none' || cmyk, ...(transform ? { transform } : {}) })) {
-        const { kind, severity, pageIndex, rect: _rect, sourceStart, sourceEnd: _end, ...detail } = issue;
-        issues++;
-        reporter.warn({
-          kind: `preflight.${kind}`,
-          severity: severity === 'critical' ? 'error' : severity === 'warning' ? 'warning' : 'info',
-          message: Object.entries(detail).map(([k, v]) => `${k} ${value(v)}`).join(', '),
-          at: sourceAt(layout.chapters[i], sourceStart),
-          page: pageLabelOf(doc, pageIndex),
-        });
-      }
+      issues += reportPreflight(preflightDocument(doc, { print, resources: book.resources, imageSize, svgInks, cmyk: print.standard !== 'none' || cmyk, ...(transform ? { transform } : {}) }), doc, layout.chapters[i], reporter);
+    }));
+    reporter.data.preflight = { standard: print.standard, profile: print.outputProfile, issues };
+  } else if (print.preflight.enabled && print.preflight.minOfficeMargin) {
+    // A book for the office printer (#2415): the margin it cannot print in,
+    // without the press checks.
+    let issues = 0;
+    reporter.time('preflight', () => layout.docs.forEach((doc, i) => {
+      issues += reportPreflight(officeMarginIssues(doc, { print }), doc, layout.chapters[i], reporter);
     }));
     reporter.data.preflight = { standard: print.standard, profile: print.outputProfile, issues };
   }
@@ -173,4 +166,27 @@ export default async function check(ctx: CommandContext): Promise<void> {
   } finally {
     releaseMemo();
   }
+}
+
+const preflightValue = (v: unknown): string => {
+  if (typeof v === 'number') return String(Math.round(v * 100) / 100);
+  if (v && typeof v === 'object' && 'width' in v && 'height' in v) return `${(v as { width: number }).width}×${(v as { height: number }).height}`;
+  return String(v);
+};
+
+/** Each preflight issue of a chapter as a warning (`preflight.<kind>`),
+ *  its fields in the message and, for `--json`, in `data`. */
+function reportPreflight(found: readonly PreflightIssue[], doc: VDTDocument, chapter: Parameters<typeof sourceAt>[0], reporter: CommandContext['reporter']): number {
+  for (const issue of found) {
+    const { kind, severity, pageIndex, rect: _rect, sourceStart, sourceEnd: _end, ...detail } = issue;
+    reporter.warn({
+      kind: `preflight.${kind}`,
+      severity: severity === 'critical' ? 'error' : severity === 'warning' ? 'warning' : 'info',
+      message: Object.entries(detail).map(([k, v]) => `${k} ${preflightValue(v)}`).join(', '),
+      at: sourceAt(chapter, sourceStart),
+      page: pageLabelOf(doc, pageIndex),
+      data: detail,
+    });
+  }
+  return found.length;
 }

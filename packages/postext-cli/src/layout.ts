@@ -21,7 +21,8 @@ import {
 import { buildBundle, chapterParseOptions, holdParseMemo, parseMarkdownWithIssuesMemo, prewarmChaptersParseMemo, type BundleLayoutCache } from 'postext/bundle';
 import { layOutOnWorkers, pageHintsOf, poolSize, type LayoutSource } from './layoutPool';
 import { UsageError, type Options } from './args';
-import { fontFallbackWarnings, type FontSet } from './fonts';
+import type { FontSet } from './fonts';
+import { blockPlaces, fontFaceDiagnostics, fontFaceKey, glyphFirstPlaces, type FontFallbackRecord, type PlaceOf } from './fonts/diagnostics';
 import type { Book, BookChapter } from './input';
 import { parseChapterList } from './input';
 import type { Reporter } from './log';
@@ -165,21 +166,39 @@ export async function layOut(
   const laidOut = layoutCache ? layoutCache.stats.laidOut : docs.map(() => true);
   docs.forEach((doc, i) => reporter.detail(`  ${laidOut[i] ? 'laid out' : 'kept'} ${chapters[i]!.file ?? chapters[i]!.title}: ${doc.pages.length} pages`));
   docs.forEach((doc, i) => reportDocWarnings(doc, chapters[i]!, reporter));
-  // A weight the family ships, set in another face (#741).
-  if (fonts) for (const warning of fontFallbackWarnings(docs, fonts)) reporter.warn(warning);
+  // What the faces of the pages fell back to (#2415): a family found
+  // nowhere, a face the family ships that was not loaded (#741), a weight
+  // it does not ship, the book's own fallback; with where each is first set.
+  const placeOf: PlaceOf = (i, place) => {
+    const at = sourceAt(chapters[i], place.sourceStart);
+    const page = pageLabelOf(docs[i]!, place.pageIndex);
+    return { ...(at ? { at } : {}), ...(page ? { page } : {}) };
+  };
+  const fallbacks: FontFallbackRecord[] = [];
+  if (fonts) {
+    const found = fontFaceDiagnostics(docs, fonts, placeOf);
+    fallbacks.push(...found.records);
+    for (const warning of found.warnings) reporter.warn(warning);
+  }
   // Characters a face lacks (#1105): each chapter's build found its own,
-  // reported once per face for the book.
+  // reported once per face for the book, where they are first set.
   if (docs.some((doc) => doc.contentWarnings?.some((w) => w.kind === 'glyphFallback'))) {
+    const first = glyphFirstPlaces(docs, placeOf);
     // What the book's symbol font draws needs no advice (#1460).
     for (const g of glyphFallbacks(docs, { symbolFont: book.config.symbolFont?.trim() || undefined })) {
+      const where = first.get(fontFaceKey(g)) ?? {};
+      const requested = { family: g.family, weight: g.weight, style: g.style };
+      fallbacks.push({ kind: 'glyph', expected: false, requested, ...(g.supplier ? { resolved: { family: g.supplier } } : {}), characters: g.characters, count: g.count, ...where });
       reporter.warn({
         kind: 'glyphFallback',
         severity: 'warning',
         message: formatWarning({ kind: 'glyphFallback', ...g }),
-        data: { family: g.family, weight: g.weight, style: g.style, characters: g.characters, count: g.count, ...(g.supplier ? { supplier: g.supplier } : {}) },
+        ...where,
+        data: { family: g.family, weight: g.weight, style: g.style, characters: g.characters, count: g.count, ...(g.supplier ? { supplier: g.supplier } : {}), requested, ...(g.supplier ? { resolved: { family: g.supplier } } : {}) },
       });
     }
   }
+  reporter.data.fonts = { fallbacks, unexpected: fallbacks.filter((f) => !f.expected).length };
   const pageCount = docs.reduce((n, d) => n + d.pages.length, 0);
   reporter.data.pages = pageCount;
   return { docs, chapters, pageCount, laidOut };
@@ -244,8 +263,24 @@ function reportDocWarnings(doc: VDTDocument, chapter: BookChapter, reporter: Rep
   type Any = Parameters<typeof formatWarning>[0] & { sourceStart?: number; pageIndex?: number };
   // A face's missing characters are reported once for the book (see layOut).
   const all: Any[] = [...(doc.warnings ?? []), ...(doc.contentWarnings ?? []).filter((w) => w.kind !== 'glyphFallback'), ...(doc.configWarnings ?? [])] as Any[];
+  let blocks: ReturnType<typeof blockPlaces> | undefined;
   for (const w of all) {
     const local = w.pageIndex !== undefined ? doc.pages[w.pageIndex] : undefined;
+    // A paragraph whose characters another face draws (#2415): where it is.
+    if (w.kind === 'glyphFallbackAt') {
+      const place = (blocks ??= blockPlaces(doc)).get(w.blockId);
+      const at = sourceAt(chapter, place?.sourceStart);
+      const page = pageLabelOf(doc, place?.pageIndex);
+      reporter.warn({
+        kind: w.kind,
+        severity: 'warning',
+        message: formatWarning(w),
+        ...(at ? { at } : {}),
+        ...(page ? { page } : {}),
+        data: { requested: { family: w.family, weight: w.weight, style: w.style }, characters: w.characters, ...(w.supplier ? { resolved: { family: w.supplier } } : {}) },
+      });
+      continue;
+    }
     reporter.warn({
       kind: w.kind,
       // A template frame left empty is a note (#854): a page may leave a

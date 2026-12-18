@@ -7,6 +7,16 @@ import type { InkFinishKind, InkSheen } from '../types.js';
 import type { BoundingBox } from '../vdt.js';
 import type { InkNameProblem } from '../color/inks.js';
 
+/** Where an element too close to the edge for an office printer comes
+ *  from (#2415): the text of the flow, a figure or table, a margin note,
+ *  a running head, a folio, an opener band, line numbers, a composed
+ *  page's decoration, or a block's design (a heading's, a box's). */
+export type OfficeMarginElement = 'text' | 'figure' | 'marginNote' | 'header' | 'footer' | 'openerBand' | 'lineNumbers' | 'decoration' | 'overlay';
+
+/** What of that element: its words, a rule or stroke, a filled box, a
+ *  picture, a vector shape or a table. */
+export type OfficeMarginPart = 'text' | 'rule' | 'box' | 'image' | 'path' | 'table';
+
 /** How much a preflight problem matters. */
 export type PreflightSeverity = 'critical' | 'warning' | 'info';
 
@@ -111,6 +121,14 @@ export type PreflightIssue = {
   /** A page whose trimmed dimensions differ from the document's base page size
    *  (#2307): digital PDF, HTML and fixed-layout EPUB support mixed portrait and
    *  landscape sheets, while bound-book print imposition expects uniform trim. */
+  /** An element closer to the edge of the page than
+   *  `print.preflight.minOfficeMargin` (#2415): an office printer leaves
+   *  it unprinted or clipped. Once per page for each element and part,
+   *  the one nearest the edge; `distanceMm` 0 when it reaches or passes
+   *  the edge. A warning for words, rules and the content of the flow;
+   *  information for the fills and pictures of a design (a band that
+   *  bleeds on purpose comes out with a white edge). */
+  | { kind: 'officeMargin'; element: OfficeMarginElement; part: OfficeMarginPart; edge: 'top' | 'right' | 'bottom' | 'left'; distanceMm: number; marginMm: number; text?: string; elementId?: string }
   | { kind: 'mixedPageSizes'; pageSizeMm: { width: number; height: number }; documentSizeMm: { width: number; height: number } }
 );
 

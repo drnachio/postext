@@ -779,6 +779,7 @@ interface PrintPreflightConfig {
   safeZone?: Dimension;
   bleedSnap?: Dimension;
   checkFonts?: boolean;
+  minOfficeMargin?: Dimension;
 }
 ```
 
@@ -800,12 +801,15 @@ interface PrintPreflightConfig {
     <tr><td><code>safeZone</code></td><td><code>Dimension</code></td><td><code>5mm</code></td><td>Flags text sitting closer than this distance to the trim edge, where guillotine tolerance could clip it.</td></tr>
     <tr><td><code>bleedSnap</code></td><td><code>Dimension</code></td><td><code>3mm</code></td><td>Flags boxes or images ending close to the trim without extending fully into the bleed—either pull them back or push them out to the bleed edge.</td></tr>
     <tr><td><code>checkFonts</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Checks placed PDF print masters for unembedded fonts (the Sandbox runs <code>inspectPrintMaster</code> on every master). Postext always embeds every font it typesets itself.</td></tr>
+    <tr><td><code>minOfficeMargin</code></td><td><code>Dimension</code></td><td>unset</td><td>Office-printer check (opt-in): reports text, running heads, folios, rules and pictures closer than this to the edge of the page, which an office laser or inkjet printer leaves unprinted (6.35–9 mm on most models; <code>OFFICE_PRINTER_MARGIN</code> is 8 mm). Unset or 0 turns it off: press jobs are trimmed and need no such margin.</td></tr>
   </tbody>
 </table>
 
 Call `preflightDocument(doc, options)` on any laid-out `VDTDocument` to collect print issues. Each issue reports its `kind`, `severity` (`'critical'`, `'warning'`, or `'info'`), book-absolute `pageIndex`, bounding `rect` (in page px), and Markdown source range when applicable.
 
 Core issue kinds include `lowImageResolution`, `declaredPixelsMismatch`, `rgbImage`, `thinRule`, `smallProcessText`, `inkLimit`, `safeZone`, and `nearTrim`. Passing an ICC `transform` computes exact ink counts and total ink coverage (without one, neutrals count as 1 ink, other colours as 3, and ink-limit checks are skipped). Image resolution uses each resource's declared pixel dimensions unless you pass `imageSize(fileId)` (for example via `bitmapInfo` or decoded dimensions)—if declared pixels differ from actual file dimensions by more than 1 px, preflight emits `declaredPixelsMismatch` once (as a warning when the resource overstates pixel count). You can also query effective placed ppi for every bitmap directly with `placedImageResolutions(doc, { resources, imageSize })`, regardless of whether preflight is enabled. Figure labels are evaluated as text for `smallProcessText`, `inkLimit`, and `safeZone`.
+
+With `minOfficeMargin` set, preflight also reports `officeMargin`: once per page for each element (`text`, `figure`, `marginNote`, `header`, `footer`, `openerBand`, `lineNumbers`, `decoration`, `overlay`) and part (`text`, `rule`, `box`, `image`, `path`, `table`), the one nearest the edge, with its `edge`, `distanceMm`, `marginMm`, the words it shows (`text`) and its design element (`elementId`). Words, rules and the content of the flow are warnings; the fills and pictures of a design are information, since a band that bleeds on purpose only comes out with a white edge. A document not set up for press runs the check alone with `officeMarginIssues(doc)`; the Sandbox and `postext check` do so when the margin is set.
 
 ```ts
 import { bitmapInfo, outputTransform, parseIccProfile, preflightDocument, resolvePrintConfig } from 'postext';

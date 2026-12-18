@@ -770,6 +770,7 @@ interface PrintPreflightConfig {
   safeZone?: Dimension;
   bleedSnap?: Dimension;
   checkFonts?: boolean;
+  minOfficeMargin?: Dimension;
 }
 ```
 
@@ -791,12 +792,15 @@ interface PrintPreflightConfig {
     <tr><td><code>safeZone</code></td><td><code>Dimension</code></td><td><code>5mm</code></td><td>Находит текст ближе указанного расстояния от линии обреза, где его может задеть резальный нож.</td></tr>
     <tr><td><code>bleedSnap</code></td><td><code>Dimension</code></td><td><code>3mm</code></td><td>Находит врезки и изображения, которые подходят вплотную к обрезу, но не дотянуты до вылета: их нужно либо дотянуть за обрез, либо отодвинуть вглубь полосы.</td></tr>
     <tr><td><code>checkFonts</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Проверяет помещённые PDF-оригиналы на наличие невстроенных шрифтов (Sandbox вызывает <code>inspectPrintMaster</code> для каждого оригинала). Шрифты, которыми набирает сам Postext, встраиваются всегда.</td></tr>
+    <tr><td><code>minOfficeMargin</code></td><td><code>Dimension</code></td><td>не задано</td><td>Проверка для офисного принтера (по желанию): сообщает о тексте, колонтитулах, колонцифрах, линейках и изображениях ближе этого расстояния к краю страницы, которое офисный лазерный или струйный принтер оставляет непропечатанным (6,35–9 мм у большинства моделей; <code>OFFICE_PRINTER_MARGIN</code> равно 8 мм). Если не задано или 0, проверка выключена: типографские заказы обрезаются, и такое поле им не нужно.</td></tr>
   </tbody>
 </table>
 
 Функция `preflightDocument(doc, options)` проверяет свёрстанный `VDTDocument` и возвращает список замечаний; каждое содержит `kind`, `severity` (`'critical'`, `'warning'` или `'info'`), сквозной номер страницы `pageIndex` по всей книге, ограничивающий прямоугольник `rect` (в пикселях страницы) и диапазон в исходнике Markdown, если он есть.
 
 Основные типы замечаний: `lowImageResolution`, `declaredPixelsMismatch`, `rgbImage`, `thinRule`, `smallProcessText`, `inkLimit`, `safeZone` и `nearTrim`. Переданный профиль `transform` позволяет точно считать число красок и суммарное покрытие (без него нейтральные цвета считаются за 1 краску, остальные — за 3, а лимит покрытия пропускается). Разрешение вычисляется по размерам, объявленным в ресурсе, либо по фактическим пикселям файла из `imageSize(fileId)` (например, через `bitmapInfo` или декодированный растр): при расхождении больше чем на 1 пиксель один раз выдаётся `declaredPixelsMismatch` (как предупреждение, если ресурс завышает разрешение). Эффективное ppi каждого размещённого растра можно получить напрямую через `placedImageResolutions(doc, { resources, imageSize })`, даже если сама проверка отключена. Подписи внутри векторных иллюстраций тоже учитываются в `smallProcessText`, `inkLimit` и `safeZone`.
+
+Если задано `minOfficeMargin`, предпечатная проверка сообщает и `officeMargin`: по разу на страницу для каждого элемента (`text`, `figure`, `marginNote`, `header`, `footer`, `openerBand`, `lineNumbers`, `decoration`, `overlay`) и части (`text`, `rule`, `box`, `image`, `path`, `table`) — ближайший к краю, с `edge`, `distanceMm`, `marginMm`, показанными словами (`text`) и элементом оформления (`elementId`). Слова, линейки и содержимое потока — предупреждения; заливки и изображения оформления — сведения, ведь полоса, намеренно уходящая под обрез, просто выйдет с белым краем. Документ, не настроенный для типографии, запускает эту проверку отдельно через `officeMarginIssues(doc)`; Sandbox и `postext check` делают так, когда поле задано.
 
 ```ts
 import { bitmapInfo, outputTransform, parseIccProfile, preflightDocument, resolvePrintConfig } from 'postext';

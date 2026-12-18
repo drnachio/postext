@@ -754,6 +754,7 @@ interface PrintPreflightConfig {
   safeZone?: Dimension;
   bleedSnap?: Dimension;
   checkFonts?: boolean;
+  minOfficeMargin?: Dimension;
 }
 ```
 
@@ -775,10 +776,13 @@ interface PrintPreflightConfig {
     <tr><td><code>safeZone</code></td><td><code>Dimension</code></td><td><code>5mm</code></td><td>Distancia mínima de seguridad entre cualquier texto y la línea de corte de guillotina.</td></tr>
     <tr><td><code>bleedSnap</code></td><td><code>Dimension</code></td><td><code>3mm</code></td><td>Detecta cajas o imágenes que se detienen demasiado cerca del corte sin llegar a sangre: conviene o llevarlas al sangrado o retirarlas hacia el interior.</td></tr>
     <tr><td><code>checkFonts</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Revisa que los PDF colocados como máster lleven todas sus fuentes incrustadas (el Sandbox usa <code>inspectPrintMaster</code>). Postext incrusta siempre todas las tipografías con las que compone.</td></tr>
+    <tr><td><code>minOfficeMargin</code></td><td><code>Dimension</code></td><td>sin definir</td><td>Comprobación para impresora de oficina (opcional): avisa del texto, las cabeceras, los folios, los filetes y las imágenes a menos de esta distancia del borde de la página, que una impresora láser o de inyección de oficina deja sin imprimir (de 6,35 a 9 mm en la mayoría de modelos; <code>OFFICE_PRINTER_MARGIN</code> vale 8 mm). Sin definir o a 0 queda desactivada: los trabajos de imprenta se cortan y no necesitan ese margen.</td></tr>
   </tbody>
 </table>
 
 `preflightDocument(doc, options)` devuelve una lista de hallazgos con `kind`, `severity` (`'critical'`, `'warning'` o `'info'`), `pageIndex` absoluto, `rect` en píxeles de página y rango de origen cuando existe. Los tipos emitidos son `lowImageResolution`, `declaredPixelsMismatch`, `rgbImage`, `thinRule`, `smallProcessText`, `inkLimit`, `safeZone` y `nearTrim`.
+
+Con `minOfficeMargin` definido, el preflight también devuelve `officeMargin`: una vez por página para cada elemento (`text`, `figure`, `marginNote`, `header`, `footer`, `openerBand`, `lineNumbers`, `decoration`, `overlay`) y parte (`text`, `rule`, `box`, `image`, `path`, `table`), el más cercano al borde, con su `edge`, `distanceMm`, `marginMm`, las palabras que muestra (`text`) y su elemento de diseño (`elementId`). Las palabras, los filetes y el contenido del flujo son avisos; los rellenos e imágenes de un diseño son información, porque una banda que sangra a propósito solo sale con un borde blanco. Un documento que no está preparado para imprenta ejecuta la comprobación sola con `officeMarginIssues(doc)`; el Sandbox y `postext check` lo hacen cuando el margen está definido.
 
 Si pasas el `transform` del perfil ICC, el recuento de tintas y la cobertura total son exactos (sin él, los neutros cuentan como 1 tinta, el resto como 3 y no se mide cobertura). Para la resolución de imágenes se toman los píxeles declarados en el recurso o, mejor aún, los del archivo real si pasas `imageSize(fileId)` (con `bitmapInfo`); si la declaración difiere en más de un píxel del archivo real se notifica `declaredPixelsMismatch` (como aviso cuando el archivo tiene menos píxeles de los declarados). También dispones de `placedImageResolutions(doc, { resources, imageSize })` para consultar la resolución efectiva de cada imagen aunque el preflight esté apagado. Los rótulos de figura se evalúan igual que el texto en `smallProcessText`, `inkLimit` y `safeZone`.
 

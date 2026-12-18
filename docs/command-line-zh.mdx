@@ -434,6 +434,8 @@ postext check chapters/ --strict --json
 
 `check` 排版全书并运行与沙盒“检查”面板一致的完整诊断：未闭合的 Markdown、未知的资源/指令/样式、被迫强制处理的布局框、缺失字体、被截断或回退的配置；针对印刷配置图书（或加上 `--preflight`），还会执行印前检查（低分辨率图片、过细发丝线、多色叠印小字、超限总墨量、过于靠近裁切线的文字）。此外，它还会以 `contrast` 列出前景文字在底色上对比度不足的问题（每组颜色报告一次，同时给出屏幕对比度与印刷特性文件纸张上的对比度）。每条问题都会精确定位到章节文件、行号与页码。发现错误时退出码为 `3`，开启 `--strict` 时只要存在任何警告也返回 `3`。
 
+用于办公打印机打印的文档，请设置 `print.preflight.minOfficeMargin`（例如 `{ "value": 8, "unit": "mm" }`）：此后 `check` 会在正文、书眉、页码或线条离边缘更近的每一页报告 `preflight.officeMargin`，并指出元素和边缘，即使书没有设置为印刷也是如此。使用 `--json` 时，每条印前检查警告都在 `data` 中带有其字段（`element`、`part`、`edge`、`distanceMm`、`marginMm`、`text`）。
+
 `check` 还会排查设计配置中直接写死而未使用占位符的书内文字（`contentInConfig`），逐一报告涉及的标题样式、书眉或篇名页设计路径，提示你将其迁回 Markdown，或将书名、出版社名等固有字样加入 `checks.contentInConfig.allow` 白名单。
 
 自 postext 1.142 起，`check` 还会检查电子书读者实际读到的内容。手写的交叉引用会与其目标比对：链接 `[图 4.2](#fig-map "map")`、带 `text="…"` 的 `:ref`，或只打印编号的引用前手动输入的词（`表 :ref{id="fig-map" style=number}`、`Figure~\ref{x}`），若其编号与书中为该目标打印的编号不同（`crossRef.numberMismatch`），或其中的词指向另一类目标（例如把图写成表，`crossRef.typeMismatch`），都会报告。自动生成标签的 `:ref` 不会出错，而 EPUBCheck 只检查目标是否存在。流式 EPUB 的阅读顺序按 EPUB 实际写出的顺序检查：方框、图、表或边注插在同一句话的两部分之间，阅读器会在段落中途读到它（`readingOrder.interruptedParagraph`）；标题跳级，例如一级标题后直接出现三级标题，EPUB 会为保持大纲完整而重新编号（`readingOrder.headingSkip`）。每条警告都给出章节文件和行号；使用 `--json` 时，其 `data` 包含目标 id、所写内容和书中实际打印的内容，或标题层级以及断开处前后的文字。
@@ -517,6 +519,8 @@ postext diff base/ book/ --all-variants --images out/diff --summary out/diff.md
 命令会自动拉取配置中用到的字重：每个字体族的常规体、粗体、斜体、粗斜体，以及配置明确指定的额外字重（例如 `bodyText.boldFontWeight: 600` 会请求 600 字重）。若某个本应存在的字重未能加载（例如离线且无缓存、网络失败或字体目录缺文件），引擎按相同规则选用替代字重并在 `postext check` 中报出 `fontFallback` 警告——此时行尾断行可能与沙盒存在细微差异。
 
 如果某段文本包含当前字体缺少的字符，系统会回退到其他字体绘制该字符。`postext check` 会扫描每个已加载字体的 `cmap` 表，按字体在全书范围内汇总报告一次 `glyphFallback` 警告；使用 `--json` 时，警告的 `data` 字段会列出缺失字符及其出现次数。
+
+在不读取系统字体的容器或 CI 运行器中，`postext check --json` 会在 `fonts.fallbacks` 中列出页面上每一个被替代的字面：所要求的字面（`requested`：字族、字重、样式）、实际排出它的字面（`resolved`：字族、字重、样式及文件来源），以及首次出现的位置（`at`、`page`）。其 `kind` 为 `missingFamily`、`faceNotLoaded` 或 `glyph`，或者是书本身有意如此、标为 `expected` 的情况：`faceSubstituted`（字族没有的字重或样式，由顶替它的字面排出）和 `bookFallback`（清单中的 `fallback`）。意外的情况同时也是带有相同 `data` 的警告（`missingFont`、`fontFallback`、`glyphFallback`、`glyphFallbackAt`），因此只要出现其中任何一个，`postext check --strict` 就以 `3` 退出；`fonts.unexpected` 是它们的数量。
 
 文字由 HarfBuzz 从字体文件测量，与沙盒和任何浏览器相同，因此同一本书在 macOS、Linux、Windows 和浏览器中都会在相同的位置断行。1.117 及以前的版本中，命令行用 Skia 测量，其宽度在不同操作系统之间略有差异；设置 `POSTEXT_MEASURE=skia` 即可恢复这种测量方式，对比两者的结果。
 
