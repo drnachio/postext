@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseXml, scanXmlMarkup } from './xml.js';
+import { parseXml, readXmlAttrs, scanXmlMarkup } from './xml.js';
 import { topLevelElements } from './ooxml/parts.js';
 import { xeField } from './semantic/marks.js';
 
@@ -26,6 +26,22 @@ describe('scanXmlMarkup (#1419)', () => {
       expect(() => parseXml(text)).toThrow('no root element');
       expect(performance.now() - start, text.slice(0, 12)).toBeLessThan(500);
     }
+  });
+});
+
+describe('readXmlAttrs (#2424)', () => {
+  it('reads quoted pairs, decodes values and skips what is not a pair', () => {
+    expect(readXmlAttrs(` w:val="a &amp; b" r:id = 'rId7' bare x="unclosed`)).toEqual({ 'w:val': 'a & b', 'r:id': 'rId7' });
+    expect(readXmlAttrs('a="1" a="2"')).toEqual({ a: '2' });
+    expect(readXmlAttrs('')).toEqual({});
+  });
+
+  it('takes a long run of name characters with no `=` in linear time', () => {
+    const start = performance.now();
+    expect(readXmlAttrs('!'.repeat(200_000))).toEqual({});
+    expect(readXmlAttrs(` ${'!'.repeat(200_000)} ok="1"`)).toEqual({ ok: '1' });
+    expect(Object.values(parseXml(`<a ${'!'.repeat(200_000)}="v"/>`).attrs)).toEqual(['v']);
+    expect(performance.now() - start).toBeLessThan(500);
   });
 });
 

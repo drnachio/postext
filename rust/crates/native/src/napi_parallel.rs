@@ -307,11 +307,10 @@ pub unsafe extern "C" fn cb_meas_gf_scan_batch(env: napi_env, info: napi_callbac
 
 /// `shp_measure_words_parallel(fontId, textU16, rangesU32, dir, scriptTag, langId, featId, threads?) -> Int32Array`
 pub unsafe extern "C" fn cb_shp_measure_words_parallel(env: napi_env, info: napi_callback_info) -> napi_value {
-    let (argv, argc, eng_ptr) = unsafe { get_args::<8>(env, info) };
-    if argc < 7 {
+    let (argv, argc, eng) = unsafe { get_args::<8>(env, info) };
+    let Some(eng) = eng.filter(|_| argc >= 7) else {
         return unsafe { ret_undef(env) };
-    }
-    let eng = unsafe { &*eng_ptr };
+    };
     let font_id = unsafe { arg_u32(env, argv[0]) };
     let Some(text_u16) = (unsafe { read_typedarray::<u16>(env, argv[1], NAPI_UINT16_ARRAY) }) else {
         return unsafe { ret_undef(env) };
