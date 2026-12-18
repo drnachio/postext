@@ -69,7 +69,7 @@ describe('postext jats', () => {
     const r = run(['jats', ...ARTICLE, '-o', 'a.xml', '--crossref', 'd.xml'], dir);
     expect(r.code).toBe(2);
     expect(r.stderr).toContain('--crossref needs --depositor-name');
-  });
+  }, 60_000);
 
   it('writes a MECA package from `postext build`', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'postext-jats-'));

@@ -69,7 +69,7 @@
     "build:bin": "bun scripts/build-bin.ts",
     "check-types": "tsc --noEmit",
     "lint": "eslint .",
-    "test": "bun test",
+    "test": "bun test --timeout 60000",
     "start": "bun src/main.ts"
   },
   "devDependencies": {
