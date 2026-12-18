@@ -70,6 +70,9 @@ export interface BookModel {
   code?: boolean;
   /** Original heading levels clamped to keep an unbroken XHTML outline (#2083). */
   clampedHeadings?: Set<number>;
+  /** Where each node read from a block came from: the block's source
+   *  offset in its document's Markdown, for the reading-order check (#2414). */
+  sources: WeakMap<Node, number>;
   /** Paragraph styles used inside callouts (`calloutStyleId\0paraStyleId`, #2101). */
   calloutParaStyles?: Set<string>;
   /** Explicit `:::space` tiers (1..3), `:::pagebreak` markers (#2109), and turned callouts (#2267). */
@@ -178,6 +181,7 @@ export function walkBook(docs: readonly VDTDocument[], options: WalkOptions): Bo
     maths: false,
     verse: false,
     dots: new Set(),
+    sources: new WeakMap(),
   };
   const counters = { heading: 0, block: 0 };
   docs.forEach((doc, i) => new DocWalker(book, doc, i, options, counters).walk());
@@ -638,7 +642,16 @@ class DocWalker {
     appendLines(sink, lines, ctx, (line, i) => [...(i === 0 ? before : []), ...this.anchorsAt(block, line)]);
   }
 
+  /** Read a block into `root`; the nodes it adds there remember its source. */
   private place(block: VDTBlock, root: Container): void {
+    const nodes = root.nodes;
+    const from = nodes.length;
+    this.placeBlock(block, root);
+    if (block.sourceStart === undefined) return;
+    for (let i = from; i < nodes.length; i++) if (!this.book.sources.has(nodes[i]!)) this.book.sources.set(nodes[i]!, block.sourceStart);
+  }
+
+  private placeBlock(block: VDTBlock, root: Container): void {
     if (block.footnoteNote !== undefined) {
       this.note(block);
       return;

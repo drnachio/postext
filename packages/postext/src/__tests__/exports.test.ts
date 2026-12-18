@@ -132,6 +132,8 @@ describe("package exports", () => {
       "cropMarkSegments",
       "preflightDocument",
       "placedImageResolutions",
+      "bookCrossRefTargets",
+      "crossRefLabelIssues",
       "contrastDocument",
       "contrastPairs",
       "contrastMedia",

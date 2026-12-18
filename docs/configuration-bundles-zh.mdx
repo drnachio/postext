@@ -58,6 +58,7 @@ bundle.files;      // Map<path, Uint8Array>：文件包中的所有文件
   <tbody>
     <tr><td><code>manifest</code></td><td>经过校验的 <code>preset.json</code> 清单对象。</td></tr>
     <tr><td><code>id</code>、<code>name</code>、<code>description</code></td><td>来自清单的书籍标识、名称与简介。其中 <code>name</code> 和 <code>description</code> 对应当前所选语言版本：若该语言的 <code>localized[…].name</code> 或 <code>description</code> 有值，则优先使用，否则回退到清单的默认值。</td></tr>
+    <tr><td><code>identifier</code></td><td>图书的稳定标识符：<code>preset.json</code> 的 <code>identifier</code>，或所读语言版本的 <code>localized[…].identifier</code>。将其作为 <code>metadata.identifier</code> 传给 postext-epub 的 <code>renderToEpub</code>，无论书名如何变化，EPUB 的 <code>dc:identifier</code> 都保持不变。</td></tr>
     <tr><td><code>locale</code>、<code>locales</code></td><td>当前读取的语言代码，以及多语言文件包内包含的全部语言列表。<code>options.locale</code> 按“精确匹配 → 基础语言匹配 → 文件包默认语言”的顺序挑选其一。</td></tr>
     <tr><td><code>chapters</code></td><td>每章对应一个 <code>&#123; title, file, markdown &#125;</code> 对象。若清单未填写章标题，则自动提取该章第一个 <code>#</code> 标题的文字。</td></tr>
     <tr><td><code>config</code></td><td>按三层顺序合并得出：先是该文件包语言下的默认调色板与资源类型，接着叠加清单的 <code>config</code>，最后叠加所选语言的覆盖设置。这里的语言即上方的 <code>locale</code>，因此单语文件包无论传入什么 <code>options.locale</code>，都会保留自身原有的语言标签。若清单顶层未声明语言，则回退到其 <code>config</code> 中的设定（先查 <code>locale</code>，再查断词语言），仍无值时才采用 <code>options.locale</code>。文件包内附带的字体族会填入 <code>customFonts</code>。沙盒打开文件包时遵循的也是同一套配置。</td></tr>
@@ -284,6 +285,7 @@ const { bytes, manifest, warnings } = await createBundle({
     <tr><td><code>thumbnail</code></td><td><code>&#123; data, mime &#125;</code>：封面缩略图（支持 PNG、JPEG、WebP、GIF 或 SVG）。</td></tr>
     <tr><td><code>canvasScope</code></td><td>设为 <code>'book'</code> 时，提示查看器将整本书排布在同一张画布中。</td></tr>
     <tr><td><code>start</code></td><td>文件包只包含长篇书籍的某一段时，指定本书从何处续接（即单独构建文档时传入的 <code>continuation</code>），并写入清单的 <code>start</code> 字段。</td></tr>
+    <tr><td><code>identifier</code></td><td>图书各版本共用的稳定标识符（ISBN、<code>urn:uuid:…</code> 或 URI），写入 <code>preset.json</code> 的 <code>identifier</code>；<code>localized</code> 中的语言版本可给出自己的 <code>identifier</code>。</td></tr>
     <tr><td><code>mtime</code></td><td>写入 ZIP 内每个文件条目的修改时间（<code>Date</code>、时间戳或日期字符串）。省略时使用当前调用时刻，因此相同输入两次打包生成的字节会略有不同；若传入固定日期，即可得到完全可复现的字节流，便于哈希校验或版本比对。注意 ZIP 格式以 2 秒为步长、按本地时间存储 1980–2099 年间无时区信息的日期：为保证不同时区的机器生成一致字节，请使用本地时间构造日期，例如 <code>new Date(1980, 0, 1)</code>——纯时间戳或带 <code>Z</code> 的 ISO 字符串代表绝对时刻，在 UTC 以西时区会落回 1979 年并触发越界异常。</td></tr>
     <tr><td><code>localized</code></td><td>同一本书的其他语言版本，以语言代码为键：<code>&#123; es: &#123; name?, description?, chapters?, config?, resources? &#125; &#125;</code>。启用此项时，顶层输入代表主要语言的内容，且 <code>locale</code> 变为必填。详见<a href="#双语文件包">双语文件包</a>。</td></tr>
   </tbody>

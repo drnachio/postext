@@ -19,6 +19,11 @@ export interface PostextBundle {
   name: string;
   /** The edition's description, likewise. */
   description?: string;
+  /** The edition's stable identifier (#2414): the manifest's
+   *  `identifier`, or the locale's `localized[…].identifier`. Pass it as
+   *  `metadata.identifier` to `renderToEpub` (postext-epub) and the EPUB
+   *  keeps its `dc:identifier` whatever its title. */
+  identifier?: string;
   /** The locale the content was read in. */
   locale: string;
   /** Every locale a bilingual bundle carries (the manifest's `locales`). */
@@ -91,6 +96,7 @@ export async function openBundle(
     id: manifest.id,
     name: meta.name,
     ...(meta.description ? { description: meta.description } : {}),
+    ...(meta.identifier ? { identifier: meta.identifier } : {}),
     locale: read.locale,
     ...(manifest.locales ? { locales: manifest.locales } : {}),
     chapters: read.chapters.map((c, i) => ({ ...c, title: c.title || chapterTitle(c.markdown, i + 1) })),
@@ -181,6 +187,9 @@ export interface CreateBundleInput {
   /** Stable identifier; defaults to a slug of `name`. */
   id?: string;
   description?: string;
+  /** The book's stable identifier for its editions (#2414), written as
+   *  `preset.json`'s `identifier`: an ISBN, a URN or a URI. */
+  identifier?: string;
   /** The content's language (`en`, `es`, …). */
   locale?: string;
   /** The book, one entry per chapter. A chapter without a title takes the
@@ -242,6 +251,9 @@ export interface CreateBundleLocale {
   name?: string;
   /** The description in this language (`localized[…].description`). */
   description?: string;
+  /** This edition's identifier (its ISBN), written as
+   *  `localized[…].identifier` (#2414). */
+  identifier?: string;
   /** The book in this language, one entry per chapter (a chapter without
    *  a title takes its first `# ` heading). Absent: the locale reads the
    *  primary chapters. */
@@ -297,6 +309,7 @@ export async function createBundle(input: CreateBundleInput): Promise<CreatedBun
     ? Object.fromEntries(Object.entries(input.localized).map(([locale, entry]) => [locale, {
       ...(entry.name ? { name: entry.name } : {}),
       ...(entry.description ? { description: entry.description } : {}),
+      ...(entry.identifier ? { identifier: entry.identifier } : {}),
       ...(entry.chapters && entry.chapters.length > 0 ? { chapters: titled(entry.chapters) } : {}),
       ...(entry.config ? { config: entry.config } : {}),
       ...(entry.resources ? { resources: entry.resources } : {}),
@@ -311,7 +324,7 @@ export async function createBundle(input: CreateBundleInput): Promise<CreatedBun
     return data === undefined ? null : dataToBytes(data);
   };
   const plan = planBundle(
-    { id: input.id || slugify(input.name) || 'bundle', name: input.name, ...(input.description ? { description: input.description } : {}), ...(input.locale ? { locale: input.locale } : {}) },
+    { id: input.id || slugify(input.name) || 'bundle', name: input.name, ...(input.description ? { description: input.description } : {}), ...(input.identifier ? { identifier: input.identifier } : {}), ...(input.locale ? { locale: input.locale } : {}) },
     {
       chapters,
       config: input.config ?? {},

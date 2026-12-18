@@ -69,6 +69,7 @@ export { bookIdentifier, epubFontProvider } from './shared/assets.js';
 export { uuidV5 } from './shared/uuid.js';
 export { buildFixedPublication } from './fixed/index.js';
 export { buildReflowablePublication } from './reflowable/index.js';
+export { epubReadingOrderIssues, type EpubReadingOrderIssue, type EpubReadingOrderOptions } from './check/readingOrder.js';
 export type {
   EpubLayout,
   EpubMetadata,

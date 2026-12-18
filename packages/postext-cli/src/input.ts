@@ -43,6 +43,9 @@ export interface Book {
   name: string;
   id: string;
   description?: string;
+  /** The book's stable identifier (#2414): `preset.json`'s `identifier`
+   *  (or the edition's `localized[…].identifier`), else `--identifier`. */
+  identifier?: string;
   locale: string;
   locales?: string[];
   chapters: BookChapter[];
@@ -339,8 +342,10 @@ export async function looseBundleInput(inputs: readonly string[], opts: Options)
     config = { ...config, customFonts: [...(config.customFonts ?? []), ...families.values()] };
   }
   const name = opts.string('name') ?? (inputs.length === 1 ? basename(resolve(inputs[0]!), extname(inputs[0]!)) : chapters[0]!.title);
+  const identifier = opts.string('identifier')?.trim();
   return {
     name,
+    ...(identifier ? { identifier } : {}),
     locale: opts.string('locale') ?? config.locale ?? 'en',
     chapters,
     config,
@@ -416,6 +421,7 @@ export async function loadBook(inputs: readonly string[], opts: Options, reporte
       name: meta.name,
       id: m.id,
       ...(meta.description ? { description: meta.description } : {}),
+      ...(meta.identifier ? { identifier: meta.identifier } : {}),
       locale: read.locale,
       ...(m.locales ? { locales: m.locales } : {}),
       chapters: read.chapters.map((c, i) => ({ title: c.title || chapterTitle(c.markdown, i + 1), file: c.file, markdown: c.markdown })),
@@ -528,6 +534,7 @@ function bookOfBundle(opened: Awaited<ReturnType<typeof openBundle>>, kind: Inpu
     name: opened.name,
     id: opened.id,
     ...(opened.description ? { description: opened.description } : {}),
+    ...(opened.identifier ? { identifier: opened.identifier } : {}),
     locale: opened.locale,
     ...(opened.locales ? { locales: opened.locales } : {}),
     chapters: opened.chapters.map((c) => ({ title: c.title, file: c.file, markdown: c.markdown })),
