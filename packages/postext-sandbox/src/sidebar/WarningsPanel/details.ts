@@ -513,6 +513,8 @@ export function detailFor(payload: WarningPayload, labels: SandboxLabels, locale
       const detail = payload.kind === 'calloutStyleExtendsUnknown' ? labels.warningsCalloutStyleExtendsUnknownDetail : labels.warningsCalloutStyleExtendsCycleDetail;
       return `${payload.path}: "${payload.value}" — ${detail}${payload.suggestion ? ` ${labels.warningsUnknownConfigKeySuggestion.replace('__suggestion__', payload.suggestion)}` : ''}`;
     }
+    case 'configTypeMismatch':
+      return `${payload.path}: ${payload.value} — ${labels.warningsConfigTypeMismatchDetail}`;
     case 'chapterStyleBookSetting':
       return `${payload.path} — ${labels.warningsChapterStyleBookSettingDetail}`;
     case 'pdfConformanceConflict':

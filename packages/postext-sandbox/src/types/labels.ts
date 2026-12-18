@@ -3183,6 +3183,8 @@ export interface SandboxLabels {
   warningsUnknownConfigKeySuggestion: string;
   warningsUnknownConfigValueTitle: string;
   warningsUnknownConfigValueDetail: string;
+  warningsConfigTypeMismatchTitle: string;
+  warningsConfigTypeMismatchDetail: string;
   warningsCalloutStyleExtendsUnknownTitle: string;
   warningsCalloutStyleExtendsUnknownDetail: string;
   warningsCalloutStyleExtendsCycleTitle: string;

@@ -3616,6 +3616,8 @@
     "warningsUnknownConfigKeySuggestion": "你是不是想用__suggestion__？",
     "warningsUnknownConfigValueTitle": "未知的设置值",
     "warningsUnknownConfigValueDetail": "不是该设置可取的值：引擎改用__used__。",
+    "warningsConfigTypeMismatchTitle": "应为列表的设置",
+    "warningsConfigTypeMismatchDetail": "此设置是一个列表（由各带 id 的条目组成的数组），而不是对象映射或单个值。引擎会忽略它：请写成 [ … ]。",
     "warningsCalloutStyleExtendsUnknownTitle": "标注框样式基于不存在的样式",
     "warningsCalloutStyleExtendsUnknownDetail": "没有标注框样式使用这个ID。该样式单独成立，未设置的项使用内置默认值。",
     "warningsCalloutStyleExtendsCycleTitle": "标注框样式相互基于，形成循环",

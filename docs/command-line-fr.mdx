@@ -456,6 +456,8 @@ Pour les ouvrages à gabarits de page, `check` repère en outre les débordement
 
 Chaque diagnostic précise le fichier, la ligne et la page. Le code de sortie vaut `3` en cas d’erreur (ou au moindre avertissement avec `--strict`).
 
+`pdf`, `html`, `epub` et `build` acceptent le même `--strict`, ainsi que `--fail-on` suivi d’une liste de problèmes séparés par des virgules : un problème de diagramme (`syntaxError`, `typeUnsupported`, `hairline`, `textTooSmall`…, aussi écrit `diagram.syntaxError`) ou n’importe quel type d’avertissement (`unknownResourceId`, `missingFont`, `contrast.lowContrast`…). Les sorties sont tout de même écrites, mais l’exécution se termine avec le code `3` : un job de CI ne publie plus un PDF avec une boîte vide là où un diagramme n’a pas pu être dessiné : `postext pdf book/ -o book.pdf --fail-on syntaxError,typeUnsupported`. `check` accepte aussi `--fail-on` (postext 1.146).
+
 ### diff et fonts
 
 ```bash

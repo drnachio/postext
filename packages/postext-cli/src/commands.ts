@@ -4,6 +4,7 @@
 
 import type { OptionSpec } from './args';
 import type { CommandContext } from './context';
+import { FAIL_OPTIONS } from './failPolicy';
 
 export interface CommandSpec {
   name: string;
@@ -126,7 +127,7 @@ export const COMMANDS: CommandSpec[] = [
     name: 'pdf',
     summary: 'Typeset the book into a PDF',
     usage: 'postext pdf <input…> [-o book.pdf]',
-    options: [OUT, ...PDF_OPTIONS, REVIEW_CONDITIONS, ...VARIANTS_OPTIONS, VARIANT_JOBS],
+    options: [OUT, ...PDF_OPTIONS, REVIEW_CONDITIONS, ...VARIANTS_OPTIONS, VARIANT_JOBS, ...FAIL_OPTIONS],
     examples: ['postext pdf book.postext -o book.pdf', 'postext pdf chapters/*.md --name "My book" -o book.pdf', 'postext pdf book.postext --pdfx x4 --profile fogra51', 'postext pdf thesis.postext --pdfa 2u --pdfua 1 --validate', 'postext pdf book.postext --all-variants -o out/book.pdf --jobs 2', 'postext pdf book.postext --review-conditions -o review.pdf'],
     canvas: true,
     run: () => import('./commands/pdf'),
@@ -136,7 +137,7 @@ export const COMMANDS: CommandSpec[] = [
     summary: 'Write the laid-out pages as an HTML page',
     usage: 'postext html <input…> [-o book.html | -o folder/]',
     description: 'A path ending in .html gets one self-contained file; any other path is a folder with index.html and assets/.',
-    options: [OUT, ...HTML_OPTIONS, ...EXERCISE_KEY_OPTIONS, HTML_SWITCHER, REVIEW_CONDITIONS, ...VARIANTS_OPTIONS, VARIANT_JOBS],
+    options: [OUT, ...HTML_OPTIONS, ...EXERCISE_KEY_OPTIONS, HTML_SWITCHER, REVIEW_CONDITIONS, ...VARIANTS_OPTIONS, VARIANT_JOBS, ...FAIL_OPTIONS],
     examples: ['postext html book.postext -o book.html', 'postext html book.postext -o site/ --mode single', 'postext html book.postext --switcher -o book.html', 'postext html book.postext --switcher --variants student,teacher --variant teacher -o book.html'],
     canvas: true,
     run: () => import('./commands/html'),
@@ -145,7 +146,7 @@ export const COMMANDS: CommandSpec[] = [
     name: 'epub',
     summary: 'Write an EPUB 3 book',
     usage: 'postext epub <input…> [-o book.epub]',
-    options: [OUT, ...EPUB_OPTIONS, ...EXERCISE_KEY_OPTIONS, ...VARIANTS_OPTIONS, VARIANT_JOBS],
+    options: [OUT, ...EPUB_OPTIONS, ...EXERCISE_KEY_OPTIONS, ...VARIANTS_OPTIONS, VARIANT_JOBS, ...FAIL_OPTIONS],
     examples: ['postext epub book.postext -o book.epub', 'postext epub book.postext --layout reflowable'],
     canvas: true,
     run: () => import('./commands/epub'),
@@ -444,14 +445,15 @@ export const COMMANDS: CommandSpec[] = [
   {
     name: 'check',
     summary: 'Lay the book out and report problems',
-    usage: 'postext check <input…> [--strict]',
-    description: 'Reports Markdown issues, unknown resources and directives, boxes the layout had to force, missing fonts and, for print, the preflight. Exit code 3 when an error is found (any warning with --strict).',
+    usage: 'postext check <input…> [--strict] [--fail-on LIST]',
+    description: 'Reports Markdown issues, unknown resources and directives, boxes the layout had to force, missing fonts and, for print, the preflight. Exit code 3 when an error is found (any warning with --strict; the problems --fail-on names with it).',
     options: [
       { name: 'strict', kind: 'boolean', help: 'Fail on warnings too' },
+      FAIL_OPTIONS[1]!,
       { name: 'preflight', kind: 'boolean', help: 'Run the print preflight even when the book is not set up for print' },
       { name: 'all-variants', kind: 'boolean', help: 'Also read the text as every variant of conditions.variants and report each one\'s condition warnings' },
     ],
-    examples: ['postext check book.postext', 'postext check chapters/ --json --strict'],
+    examples: ['postext check book.postext', 'postext check chapters/ --json --strict', 'postext check book/ --fail-on syntaxError,unknownResourceId'],
     canvas: true,
     run: () => import('./commands/check'),
   },
@@ -537,6 +539,7 @@ export const COMMANDS: CommandSpec[] = [
       ...EPUB_OPTIONS,
       ...EXERCISE_KEY_OPTIONS,
       ...IMAGE_OPTIONS,
+      ...FAIL_OPTIONS,
     ],
     examples: ['postext build book/ --pdf out/book.pdf --html out/book.html --images out/pages', 'postext build chapters/ --pdf book.pdf --watch', 'postext build book/ --pdf book.pdf --docx book.docx --docx-variant semantic', 'postext build article/ --pdf article.pdf --jats out/article.zip --jats-package pmc --jats-profile pmc', 'postext build book/ --pdf book.pdf --bits out/book.zip --bits-package zip', 'postext build book/ --pdf book.pdf --brf book.brf --braille-grade 2', 'postext build book/ --pdf out/{variant}/book.pdf --epub out/{variant}/book.epub --all-variants'],
     canvas: true,

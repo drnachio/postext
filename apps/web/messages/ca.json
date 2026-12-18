@@ -3616,6 +3616,8 @@
     "warningsUnknownConfigKeySuggestion": "Volies dir __suggestion__?",
     "warningsUnknownConfigValueTitle": "Valor de paràmetre desconegut",
     "warningsUnknownConfigValueDetail": "No és cap dels valors que admet aquest paràmetre: el motor fa servir __used__.",
+    "warningsConfigTypeMismatchTitle": "Paràmetre que hauria de ser una llista",
+    "warningsConfigTypeMismatchDetail": "Aquest paràmetre és una llista (un array d'entrades, cadascuna amb el seu id), no un mapa d'objectes ni un valor solt. El motor l'ignora: escriu-lo com a [ … ].",
     "warningsCalloutStyleExtendsUnknownTitle": "Estil de requadre basat en un que no existeix",
     "warningsCalloutStyleExtendsUnknownDetail": "Cap estil de requadre no té aquest id. L'estil no hereta de cap altre i, en el que no fixa, fa servir els valors de sèrie.",
     "warningsCalloutStyleExtendsCycleTitle": "Estils de requadre basats els uns en els altres en bucle",

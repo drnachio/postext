@@ -7,6 +7,7 @@ import type { DigitSystem, PostextConfig, ResolvedDieCutsConfig, ResolvedHeading
 import { resolveExerciseStylesConfig, resolveExercisesConfig } from '../defaults/boxes/exercises.js';
 import { columnCountUsed, layoutColumnCount, MULTIPLE_COLUMNS_MAX, MULTIPLE_COLUMNS_MIN } from '../defaults/layout.js';
 import { separatePrintColors } from '../color/inks.js';
+import { checkConfigShapes } from '../checks/configShapes.js';
 
 export { columnCountUsed, layoutColumnCount, MULTIPLE_COLUMNS_MAX, MULTIPLE_COLUMNS_MIN };
 export { balancingOnByDefault, avoidWidowsByDefault, avoidOrphansByDefault };
@@ -161,7 +162,10 @@ function resolveAllConfigUncached(givenConfig?: PostextConfig): ResolvedConfig {
   // `{var.name}` in the configuration's texts (#1960).
   // Families set from a variable font at chosen axes (#2015) are written
   // as variation families before any section reads a family.
-  const rawConfig = separatePrintColors(fillConfigVariables(withFontVariations(givenConfig)));
+  // A list given as something else (#2427) is dropped before any section
+  // iterates it; `collectConfigWarnings` reports it.
+  const shaped = givenConfig ? checkConfigShapes(givenConfig).config : givenConfig;
+  const rawConfig = separatePrintColors(fillConfigVariables(withFontVariations(shaped)));
   // The character grid (`cjk.grid`) sets the margins and the gutter before
   // anything reads them (see `cjkGrid.ts`).
   const config = applyCjkGrid(applyPaletteToConfig(rawConfig));

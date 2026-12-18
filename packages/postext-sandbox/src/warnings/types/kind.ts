@@ -185,6 +185,7 @@ export type WarningKind =
   | 'calloutStyleExtendsUnknown'
   | 'calloutStyleExtendsCycle'
   | 'chapterStyleBookSetting'
+  | 'configTypeMismatch'
   | 'pdfConformanceConflict'
   | 'pdfArchive'
   | 'templateDuplicate'

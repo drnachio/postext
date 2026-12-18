@@ -369,6 +369,8 @@ export function titleFor(payload: WarningPayload, labels: SandboxLabels): string
       return labels.warningsUnknownConfigKeyTitle;
     case 'unknownConfigValue':
       return labels.warningsUnknownConfigValueTitle;
+    case 'configTypeMismatch':
+      return labels.warningsConfigTypeMismatchTitle;
     case 'calloutStyleExtendsUnknown':
       return labels.warningsCalloutStyleExtendsUnknownTitle;
     case 'calloutStyleExtendsCycle':

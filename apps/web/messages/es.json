@@ -5315,6 +5315,8 @@
     "warningsUnknownConfigKeySuggestion": "¿Querías decir __suggestion__?",
     "warningsUnknownConfigValueTitle": "Valor de ajuste desconocido",
     "warningsUnknownConfigValueDetail": "No es ninguno de los valores que admite este ajuste: el motor usa __used__.",
+    "warningsConfigTypeMismatchTitle": "Ajuste que debería ser una lista",
+    "warningsConfigTypeMismatchDetail": "Este ajuste es una lista (un array de entradas, cada una con su id), no un mapa de objetos ni un valor suelto. El motor lo ignora: escríbelo como [ … ].",
     "warningsCalloutStyleExtendsUnknownTitle": "Estilo de recuadro basado en uno que no existe",
     "warningsCalloutStyleExtendsUnknownDetail": "Ningún estilo de recuadro tiene este id. El estilo queda solo, con los valores de serie en lo que no fija.",
     "warningsCalloutStyleExtendsCycleTitle": "Estilos de recuadro basados unos en otros en bucle",

@@ -8,6 +8,7 @@ import { Reporter, setColor, style } from './log';
 import { formatReport, reportTargets } from './ci/reportFormats';
 import { ENGINE_VERSION, VERSION } from './version';
 import { asksForVariants } from './variants/plan';
+import { applyFailPolicy, FAIL_POLICY_COMMANDS, failOnOf } from './failPolicy';
 
 function closest(name: string): string | undefined {
   const distance = (a: string, b: string) => {
@@ -85,8 +86,12 @@ async function main(argv: string[]): Promise<number> {
     // Every variant of the book, each to its own files (#1984).
     // `html --switcher` writes them all on one page (#1986).
     const onePage = spec.name === 'html' && opts.flag('switcher') === true;
+    // A bad --fail-on is told before the book is laid out (#2426).
+    const failPolicy = FAIL_POLICY_COMMANDS.has(spec.name);
+    if (failPolicy || spec.name === 'check') failOnOf(opts);
     if (VARIANT_COMMANDS.has(spec.name) && asksForVariants(opts) && !onePage) await (await import('./variants/run')).runVariants(ctx, mod.default);
     else await mod.default(ctx);
+    if (failPolicy) applyFailPolicy(opts, reporter);
   } catch (err) {
     error = err;
   }

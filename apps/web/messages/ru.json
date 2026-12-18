@@ -3616,6 +3616,8 @@
     "warningsUnknownConfigKeySuggestion": "Возможно, вы имели в виду __suggestion__?",
     "warningsUnknownConfigValueTitle": "Неизвестное значение настройки",
     "warningsUnknownConfigValueDetail": "Настройка не принимает такое значение: движок использует __used__.",
+    "warningsConfigTypeMismatchTitle": "Настройка, которая должна быть списком",
+    "warningsConfigTypeMismatchDetail": "Эта настройка — список (массив записей, у каждой свой id), а не словарь объектов и не одиночное значение. Движок её пропускает: запишите её как [ … ].",
     "warningsCalloutStyleExtendsUnknownTitle": "Стиль врезки основан на неизвестном стиле",
     "warningsCalloutStyleExtendsUnknownDetail": "Стиля врезки с таким id нет. Стиль действует сам по себе, незаданное берётся из встроенных значений.",
     "warningsCalloutStyleExtendsCycleTitle": "Стили врезок основаны друг на друге по кругу",

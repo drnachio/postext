@@ -65,7 +65,9 @@ export function layerFromConfig(l: DiagramStyleLayer | undefined): ThemeLayer {
 
 function classesFromConfig(list: readonly DiagramClassConfig[] | undefined): Record<string, ThemeClass> {
   const out: Record<string, ThemeClass> = {};
-  for (const c of list ?? []) {
+  // A list only (#2427): an object map is reported by the config checks.
+  for (const c of Array.isArray(list) ? list : []) {
+    if (!c || typeof c !== 'object' || typeof c.id !== 'string') continue;
     out[c.id] = {
       ...(c.node ? { node: { ...c.node, fill: c.node.fill === undefined ? undefined : c.node.fill === 'none' ? 'none' : c.node.fill.hex, stroke: c.node.stroke?.hex, textColor: c.node.textColor?.hex } } : {}),
       ...(c.edge ? { edge: { ...c.edge, color: c.edge.color?.hex } } : {}),

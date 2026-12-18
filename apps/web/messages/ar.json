@@ -3616,6 +3616,8 @@
     "warningsUnknownConfigKeySuggestion": "هل تقصد __suggestion__؟",
     "warningsUnknownConfigValueTitle": "قيمة إعداد غير معروفة",
     "warningsUnknownConfigValueDetail": "ليست من القيم التي يقبلها هذا الإعداد: يستخدم المحرّك __used__.",
+    "warningsConfigTypeMismatchTitle": "إعداد ينبغي أن يكون قائمة",
+    "warningsConfigTypeMismatchDetail": "هذا الإعداد قائمة (مصفوفة من المدخلات، لكل منها معرّف id)، لا خريطة كائنات ولا قيمة مفردة. يتجاهله المحرّك: اكتبه على شكل [ … ].",
     "warningsCalloutStyleExtendsUnknownTitle": "نمط إطار مبني على نمط غير موجود",
     "warningsCalloutStyleExtendsUnknownDetail": "لا يوجد نمط إطار بهذا المعرّف، فيبقى النمط مستقلًّا، ويأخذ ما لم يحدّده من الإعدادات القيمَ المدمجة.",
     "warningsCalloutStyleExtendsCycleTitle": "أنماط إطارات مبني بعضها على بعض في حلقة",

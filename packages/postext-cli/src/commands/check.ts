@@ -9,6 +9,7 @@ import { style } from '../log';
 import { openAndLayOut } from '../session';
 import { checkCrossRefLabels, checkReadingOrder } from './checkReading';
 import { checkAllVariants } from './checkVariants';
+import { failingWarnings } from '../failPolicy';
 
 export default async function check(ctx: CommandContext): Promise<void> {
   const { opts, reporter } = ctx;
@@ -157,7 +158,9 @@ export default async function check(ctx: CommandContext): Promise<void> {
   if (opts.flag('all-variants') === true) checkAllVariants(book, layout, reporter);
   const errors = reporter.errorCount();
   const warnings = reporter.warnings.filter((w) => w.severity === 'warning').length;
-  const failed = errors > 0 || (opts.flag('strict') === true && warnings > 0);
+  // --fail-on (#2426): the problems it names fail the check too.
+  const named = opts.string('fail-on') !== undefined ? failingWarnings(reporter.warnings, opts).length : 0;
+  const failed = errors > 0 || (opts.flag('strict') === true && warnings > 0) || named > 0;
   reporter.data.check = { errors, warnings, passed: !failed };
   if (failed) reporter.exitCode = 3;
   reporter.info(failed

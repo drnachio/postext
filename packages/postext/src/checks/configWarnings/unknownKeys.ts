@@ -6,6 +6,7 @@ import { type UnknownKey, unknownKeysOf, CONFIG_KEYS, DOTTED_PATH } from '../../
 import { CODE_TOKEN_KINDS } from '../../defaults/text/codeStyle.js';
 import { closestKey } from '../../util/closestKey.js';
 import { tabStopLists, dropCapSettings } from './choices.js';
+import { TOP_LEVEL_HINTS } from './sectionKeys.js';
 
 // The keys of the heading settings, checked against their types: a key
 // added to (or removed from) a type fails to compile until it is listed
@@ -155,7 +156,15 @@ export function collectUnknownKeyWarnings(config: PostextConfig): ConfigWarning[
   unknownKeysOf(config, CONFIG_KEYS, '', DOTTED_PATH, top);
   const overrideKeys: Record<string, true> = Object.fromEntries(Object.keys(CONFIG_KEYS).filter((k) => k !== 'htmlViewer').map((k) => [k, true as const]));
   unknownKeysOf(config.htmlViewer?.overrides, overrideKeys, 'htmlViewer.overrides', DOTTED_PATH, top);
-  for (const k of top) out.push({ kind: 'unknownConfigKey', path: k.path, value: k.value, used: '', ...(k.suggestion ? { suggestion: k.suggestion } : {}) });
+  for (const k of top) {
+    // `$schema` names the JSON Schema an editor checks the file with (#2427).
+    if (k.path === '$schema') continue;
+    // The sections headless configs most often misname (#2427): `code` for
+    // `codeStyle`, `table` for `tableStyle`…
+    const key = k.path.startsWith('htmlViewer.overrides.') ? k.path.slice('htmlViewer.overrides.'.length) : k.path;
+    const suggestion = Object.prototype.hasOwnProperty.call(TOP_LEVEL_HINTS, key) ? TOP_LEVEL_HINTS[key] : k.suggestion;
+    out.push({ kind: 'unknownConfigKey', path: k.path, value: k.value, used: '', ...(suggestion ? { suggestion } : {}) });
+  }
   for (const { stops, path } of tabStopLists(config)) stops.forEach((st, i) => check(st, TAB_STOP_KEYS, `${path}[${i}]`));
   for (const { cap, path } of dropCapSettings(config)) {
     check(cap, DROP_CAP_KEYS, path);

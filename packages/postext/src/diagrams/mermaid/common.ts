@@ -43,7 +43,7 @@ function readInit(body: string): Prelude['init'] | undefined {
 /**
  * Split a Mermaid source into its lines: the front matter (`---` …
  * `---`: `title:`, `config: theme:`) read and dropped, `%%` comments and
- * the init directive taken out, `accTitle:` / `accDescr:` (one line, or
+ * the init directive (on one line or several) taken out, `accTitle:` / `accDescr:` (one line, or
  * `accDescr { … }` over several) read. Blank lines are dropped; each kept
  * line keeps its number for the warnings.
  */
@@ -65,11 +65,28 @@ export function readPrelude(source: string): Prelude {
   }
   for (; i < raw.length; i++) {
     let text = raw[i]!;
-    const init = /%%\{([\s\S]*?)\}%%/.exec(text);
-    if (init) {
-      const v = readInit(init[1]!);
+    // Directives (`%%{init: …}%%`), on one line or over several (#2426):
+    // each is read and taken out before the `%%` comments, and the line
+    // that closes one keeps its number for what follows it.
+    for (let open = text.indexOf('%%{'); open >= 0; open = text.indexOf('%%{')) {
+      let body = text.slice(open + 3);
+      let close = body.indexOf('}%%');
+      let j = i;
+      while (close < 0 && j + 1 < raw.length) {
+        j++;
+        body += '\n' + raw[j]!;
+        close = body.indexOf('}%%');
+      }
+      // Unclosed: the opening line is a comment, the lines after it are read.
+      if (close < 0) break;
+      const v = readInit(body.slice(0, close));
       if (v) out.init = { ...(out.init ?? {}), ...v };
-      text = text.replace(init[0], '');
+      const after = body.slice(close + 3);
+      if (j === i) text = text.slice(0, open) + after;
+      else {
+        i = j;
+        text = after;
+      }
     }
     // A comment runs from `%%` to the end of its line.
     const c = text.indexOf('%%');

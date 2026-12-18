@@ -566,8 +566,8 @@ export type WarningPayload =
    *  (`suggestion` the closest id), or that comes back to it (`value` the
    *  loop): the style stands alone. */
   | { kind: 'calloutStyleExtendsUnknown' | 'calloutStyleExtendsCycle'; path: string; value: string; used: string; suggestion?: string }
-  /** A chapter style sets what the whole book shares (#1521): `path`. */
-  | { kind: 'chapterStyleBookSetting'; path: string; value: string; used: string }
+  /** A chapter style sets what the book shares (#1521); a list given as something else (#2427). */
+  | { kind: 'chapterStyleBookSetting' | 'configTypeMismatch'; path: string; value: string; used: string }
   /** A page template problem (#853), from the engine's
    *  `validatePageTemplates`: `path` is a JSON pointer
    *  (`/pageTemplates/3/frames/2/style`), `value` the id, name, loop or

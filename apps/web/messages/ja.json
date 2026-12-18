@@ -3616,6 +3616,8 @@
     "warningsUnknownConfigKeySuggestion": "__suggestion__のことですか？",
     "warningsUnknownConfigValueTitle": "不明な設定値",
     "warningsUnknownConfigValueDetail": "この設定が受け付ける値ではありません。エンジンは__used__を使います。",
+    "warningsConfigTypeMismatchTitle": "リストであるべき設定",
+    "warningsConfigTypeMismatchDetail": "この設定はリスト（それぞれ id を持つ項目の配列）で、オブジェクトのマップや単一の値ではありません。エンジンは無視します：[ … ] の形で書いてください。",
     "warningsCalloutStyleExtendsUnknownTitle": "存在しないスタイルを元にした囲みスタイル",
     "warningsCalloutStyleExtendsUnknownDetail": "このidの囲みスタイルはありません。このスタイルは単独で使われ、設定していない項目は既定値になります。",
     "warningsCalloutStyleExtendsCycleTitle": "囲みスタイルが互いを元にして循環",

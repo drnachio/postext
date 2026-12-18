@@ -211,6 +211,7 @@ export function iconFor(kind: WarningPayload['kind']) {
     case 'calloutStyleExtendsUnknown':
     case 'calloutStyleExtendsCycle':
     case 'chapterStyleBookSetting':
+    case 'configTypeMismatch':
     case 'contentInConfig':
     case 'pdfConformanceConflict':
       return FileWarning;

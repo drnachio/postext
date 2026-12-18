@@ -3613,6 +3613,8 @@
     "warningsUnknownConfigKeySuggestion": "Você quis dizer __suggestion__?",
     "warningsUnknownConfigValueTitle": "Valor de configuração desconhecido",
     "warningsUnknownConfigValueDetail": "Não é um dos valores que esta configuração aceita: o motor usa __used__.",
+    "warningsConfigTypeMismatchTitle": "Configuração que deveria ser uma lista",
+    "warningsConfigTypeMismatchDetail": "Esta configuração é uma lista (um array de entradas, cada uma com seu id), não um mapa de objetos nem um valor solto. O motor a ignora: escreva-a como [ … ].",
     "warningsCalloutStyleExtendsUnknownTitle": "Estilo de boxe baseado num estilo que não existe",
     "warningsCalloutStyleExtendsUnknownDetail": "Nenhum estilo de boxe tem este id. O estilo não herda de nenhum outro e usa os valores padrão no que deixa sem valor.",
     "warningsCalloutStyleExtendsCycleTitle": "Estilos de boxe baseados uns nos outros em círculo",
