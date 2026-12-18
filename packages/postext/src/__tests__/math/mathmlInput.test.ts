@@ -222,7 +222,7 @@ describe('MathML in a document', () => {
 
 describe('config rules 27', () => {
   it('pins an older configuration whose text holds <math>', () => {
-    expect(CONFIG_VERSION).toBe(27);
+    expect(CONFIG_VERSION).toBe(28);
     expect(pinLegacyMathML({})).toEqual({ markdown: { mathml: false } });
     expect(pinLegacyMathML({ markdown: { mathml: true } })).toEqual({ markdown: { mathml: true } });
     expect(migrateConfig({}, 26, { content: 'a <math><mi>x</mi></math>' })).toEqual({ markdown: { mathml: false } });

@@ -477,6 +477,20 @@ mod tests {
     }
 
     #[test]
+    fn dollar_in_image_alt_text_goes_to_ts() {
+        // #2430: TS reads an image's `$` as text (`mathFreeRanges`); Rust
+        // must hand every such run over, never read it as plain or math.
+        let mut arena = ChapterArena::new();
+        for line in [
+            "![Costs at $85/hr rework.](fig.svg)",
+            "See ![from $5 to $10](fig.svg) here.",
+            "A [list](https://x.org/$5) link.",
+        ] {
+            assert_eq!(parse_inline_slice(&mut arena, line, 0, false), InlineOutcome::NeedsTs);
+        }
+    }
+
+    #[test]
     fn compact_ruby_mono_and_group_and_source_map() {
         let mut arena = ChapterArena::new();
         let line = "{私|わたくし}は{頭文字|かしらもじ}と{東京|とう|きょう}。";

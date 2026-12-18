@@ -1,6 +1,6 @@
 # Print, Cover, Conformance, Folio, Braille & XML Reference
 
-Postext 1.139.10 (`configVersion: 27`). Layout ignores `print, pdfGeneration, checks, contrast, folio, production, cover, braille`; only `dieCuts` affects layout (text wraps holes).
+Postext 1.148.0 (`configVersion: 28`). Layout ignores `print, pdfGeneration, checks, contrast, folio, production, cover, braille`; only `dieCuts` affects layout (text wraps holes).
 
 ## 1. Print Production — `print` (`PrintConfig`)
 

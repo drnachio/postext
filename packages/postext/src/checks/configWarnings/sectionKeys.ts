@@ -94,7 +94,7 @@ const DIAGRAM_GROUP_KEYS = {
 } satisfies Record<keyof DiagramGroupConfig, true>;
 const DIAGRAM_NOTE_KEYS = { fill: true, stroke: true, textColor: true } satisfies Record<keyof DiagramNoteConfig, true>;
 const DIAGRAM_SPACING_KEYS = { node: true, rank: true } satisfies Record<keyof DiagramSpacingConfig, true>;
-const DIAGRAM_PRINT_KEYS = { minStrokeWidth: true, minTextSize: true } satisfies Record<keyof NonNullable<DiagramsConfig['print']>, true>;
+const DIAGRAM_PRINT_KEYS = { minStrokeWidth: true, minTextSize: true, thickenStrokes: true } satisfies Record<keyof NonNullable<DiagramsConfig['print']>, true>;
 const DIAGRAM_GRID_KEYS = { color: true, step: true } satisfies Record<keyof NonNullable<DiagramThemeConfig['grid']>, true>;
 const DIAGRAM_CLASS_KEYS = { id: true, name: true, node: true, edge: true } satisfies Record<keyof DiagramClassConfig, true>;
 const DIAGRAM_CLASS_NODE_KEYS = {

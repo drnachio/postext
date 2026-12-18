@@ -47,7 +47,7 @@ describe('pinLegacyHtmlViewerBreaking (#1400)', () => {
   });
 
   it('pins every version before 22, whatever the text holds, and none from 22', () => {
-    expect(CONFIG_VERSION).toBe(27);
+    expect(CONFIG_VERSION).toBe(28);
     for (const v of [undefined, 1, 8, 14, 17, 20, 21]) {
       expect(breaking(migrateConfig({}, v)), String(v)).toBe(false);
       expect(breaking(migrateConfig({}, v, { content: 'Words and nothing else.' })), String(v)).toBe(false);

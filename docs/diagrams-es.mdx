@@ -162,11 +162,21 @@ sequenceDiagram
 
 Un diagrama también puede guardarse en los recursos del libro, como una imagen o una tabla: un recurso de `kind: 'diagram'` con `diagram: { format: 'mermaid', source, theme? }`, que se coloca con una línea `::resource`. Su pie, su numeración y su colocación son los del recurso.
 
+## Subgrafos y enlaces invisibles
+
+Un `subgraph` que fija su propia `direction` se dispone así dentro de un diagrama que va en otro sentido (desde postext 1.148): los pasos de un subgrafo `direction LR` quedan en una fila dentro de un `flowchart TB`, y los subgrafos se apilan hacia abajo. Una flecha entre un nodo de dentro y otro de fuera llega a la caja del subgrafo y sigue hasta su nodo. Postext respeta la dirección aunque los nodos de dentro enlacen con nodos de fuera, caso en el que el renderizador web de Mermaid la ignora.
+
+Un enlace invisible (`A ~~~ B`) pone B un rango después de A y los alinea, sin dibujar línea ni reservarle espacio (desde postext 1.148). Escrito entre ids de subgrafos (`T1 ~~~ T2`), apila el segundo subgrafo bajo el primero: la forma habitual de poner niveles uno debajo de otro.
+
+En una columna de una página vertical, una fila de izquierda a derecha de más de cuatro o cinco cajas se reduce por debajo de `minScale`. Escribe un proceso largo en `TB`, con subgrafos `LR` cortos para sus pasos, o dale la página al diagrama (`size=page`).
+
 ## Ajuste a la columna
 
 Un diagrama se dibuja al tamaño que le dan sus palabras, compuestas al cuerpo del texto general. Con `diagrams.fit: 'column'` (el valor por defecto), un diagrama más ancho que su columna se reduce hasta caber en ella. Por debajo de `diagrams.minScale` (0,75) aparece un aviso: haz que ocupe toda la página con `size=page`, divide el diagrama en dos o gíralo al otro sentido (`flowchart TD` en lugar de `LR`). `fit: 'natural'` deja cada diagrama a su propio tamaño. Un diagrama más alto que la página se reduce del mismo modo, para que quepa con su pie en una página: un diagrama nunca se divide.
 
 `diagrams.print` fija el trazo más fino (`minStrokeWidth`, 0,25 pt) y el texto más pequeño (`minTextSize`, 6 pt) con que puede imprimirse un diagrama una vez reducido. Si queda por debajo de alguno, un aviso dice cuál.
+
+Con `diagrams.print.thickenStrokes` (activado por defecto desde postext 1.148), un diagrama reducido a su columna dibuja con ese grosor una línea que se imprimiría más fina que `minStrokeWidth`, para que se imprima y no dé el aviso `hairline`; las líneas que ya son bastante gruesas conservan el grosor del tema. Desactivado, las líneas del tema quedan como están y el aviso señala las finas. Los libros guardados con postext 1.147 o anterior que tienen un diagrama lo mantienen desactivado (reglas 28).
 
 ## El aspecto de un diagrama
 

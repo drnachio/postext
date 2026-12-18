@@ -32,6 +32,17 @@ Pour découvrir comment le moteur transforme cette configuration en pages compos
 
 <Illustration name="OutputTargetsMatrix" data='{"title":"Une seule configuration génère les cinq sorties de Postext","desc":"Un unique PostextConfig calcule la géométrie du document (VDT) et alimente Canvas, HTML, PDF d’impression, EPUB 3 et la visionneuse 3D Folio.","caption":"Vous configurez le livre une seule fois et Postext le rend de façon identique à l’écran comme sur papier.","vdtTitle":"Votre livre (VDT)","vdtSub":"Une seule géométrie","targets":[{"name":"Canvas","sub":"Aperçu fidèle au pixel près dans le navigateur","tag":"En direct"},{"name":"HTML","sub":"Texte sélectionnable et accessible pour le web","tag":"DOM"},{"name":"PDF impression","sub":"CMJN, fond perdu, repères et PDF/UA balisé","tag":"Imprimé"},{"name":"EPUB 3","sub":"Livre numérique fixe ou fluide","tag":"eBook"},{"name":"Folio 3D","sub":"Lecture interactive avec tourné de pages 3D","tag":"WebGL"}]}' />
 
+Chaque réglage d’une configuration est décrit par un JSON Schema (draft 2020-12) généré à partir des types du moteur. postext.dev le sert à [postext.dev/schemas/postext-config.schema.json](/schemas/postext-config.schema.json), et celui de chaque `configVersion` à `postext-config.v<N>.schema.json`. Indiquez-le dans un fichier de configuration : des éditeurs comme VS Code ou les IDE JetBrains complètent chaque clé, affichent sa documentation et signalent celle qui est mal placée ou mal orthographiée, que le moteur ignorerait :
+
+```json
+{
+  "$schema": "https://postext.dev/schemas/postext-config.schema.json",
+  "diagrams": { "theme": "ink", "font": { "family": "body" } }
+}
+```
+
+`postext config --json-schema` affiche le même schéma (une section avec `--section diagrams`), et `postext config --effective` ce que devient une configuration une fois toutes les valeurs par défaut remplies ; voir [Ligne de commande](/fr/docs/command-line#config). Dans le code, `postext/schema` exporte le schéma sous le nom `CONFIG_SCHEMA`, et `effectiveConfig(config)` (de `postext`) renvoie la configuration effective.
+
 ## Index
 
 La référence de configuration se déploie sur vingt pages ciblées. Chaque rubrique ci-dessous ouvre une page de référence, suivie des sections qu’elle rassemble.

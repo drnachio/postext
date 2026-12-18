@@ -151,6 +151,7 @@ L'opció `--config` també es pot aplicar sobre un paquet `.postext` o una carpe
     <tr><td><code>import-docx</code></td><td>Reincorpora al llibre les correccions fetes sobre un Word exportat, o converteix qualsevol altre document de Word en un llibre nou (carpeta o <code>.postext</code>).</td></tr>
     <tr><td><code>import-idml</code></td><td>Importa un document IDML o un paquet comprimit d'InDesign i el converteix en un llibre nou (carpeta o <code>.postext</code>).</td></tr>
     <tr><td><code>design</code></td><td>Extreu el disseny d'un llibre (sencer o per parts) en un fitxer de disseny <code>.postext</code> sense capítols.</td></tr>
+    <tr><td><code>config</code></td><td>Imprimeix el JSON Schema d'una configuració, o la configuració d'un llibre amb tots els valors per defecte omplerts, sencera o per seccions.</td></tr>
     <tr><td><code>join</code></td><td>Integra en un llibre capítols procedents d'altres paquets <code>.postext</code> (una part del llibre treballada a part) i fitxers Markdown, col·locant cadascun al seu lloc.</td></tr>
     <tr><td><code>pack</code></td><td>Empaqueta una carpeta de projecte o fitxers Markdown solts en un únic fitxer <code>.postext</code>.</td></tr>
     <tr><td><code>unpack</code></td><td>Desempaqueta un fitxer <code>.postext</code> en una carpeta editable.</td></tr>
@@ -412,6 +413,19 @@ De manera similar, `--composition ETIQUETA` (des de postext 1.80) aplica les con
 postext pdf book/ --composition auto -o book.pdf
 postext design book/ --composition es --parts composition -o house-rules.postext
 ```
+
+### config
+
+```bash
+postext config --json-schema -o postext-config.schema.json
+postext config --json-schema --section diagrams
+postext config --effective book/ --section diagrams
+postext config --effective --config config.json --section codeStyle
+```
+
+`--json-schema` imprimeix el JSON Schema (draft 2020-12) d'una configuració: cada paràmetre del `config` d'un `preset.json`, d'un fitxer `--config` o d'un disseny, amb el seu tipus, els valors que admet i la seva documentació. Es genera a partir dels tipus del motor, de manera que coincideix amb la versió que executes, i porta el `configVersion` del format dels paquets (`x-postext-configVersion`). `--section diagrams` imprimeix una sola secció amb només les definicions que fa servir. postext.dev serveix el mateix esquema a `https://postext.dev/schemas/postext-config.schema.json`, i el de cada `configVersion` a `postext-config.v<N>.schema.json`: anomena'l al `"$schema"` d'una configuració i VS Code, els IDE de JetBrains i els agents completen i comproven cada clau.
+
+`--effective` imprimeix en què queda una configuració amb tots els valors per defecte omplerts: la del llibre (amb els paràmetres de la seva llengua, `--design`, `--config` i `--set` aplicats) o, sense llibre, un fitxer `--config` i `--set` sobre els valors per defecte. `postext design` només escriu el que un llibre canvia; `--effective` mostra tots els paràmetres que hi ha, com ara `diagrams.font`, `diagrams.node` o `codeStyle`. `--section` el redueix a una secció o a un paràmetre de dins (`diagrams.font`). Les seccions i la seva forma són les mateixes que dona `sandbox_get_config` al Sandbox amb `effective: true`. Tots dos modes escriuen JSON a la sortida estàndard, o al fitxer que indiqui `-o`; amb `--json`, l'informe el porta com a `schema` o `effective`.
 
 ### pack i unpack
 

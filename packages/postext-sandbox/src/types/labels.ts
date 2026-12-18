@@ -5109,6 +5109,8 @@ export interface SandboxLabels {
   diagramsPrintGroupTooltip: string;
   diagramsMinStrokeWidth: string;
   diagramsMinTextSize: string;
+  diagramsThickenStrokes: string;
+  diagramsThickenStrokesTooltip: string;
   diagramsLookGroup: string;
   diagramsLookGroupTooltip: string;
   diagramsTypeLook: string;

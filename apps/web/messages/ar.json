@@ -5445,6 +5445,8 @@
     "diagramsPrintGroupTooltip": "يُبلَّغ عن المخطط الذي تصغر خطوطه أو كلماته بعد الملاءمة عن هذه المقاسات",
     "diagramsMinStrokeWidth": "أرفع خط",
     "diagramsMinTextSize": "أصغر نص",
+    "diagramsThickenStrokes": "تثخين الخطوط عند التصغير",
+    "diagramsThickenStrokesTooltip": "حين يُصغَّر المخطط ليتسع في عموده، يُرسم كل خط كان سيُطبع أرق من أدق خط مسموح بذلك السُّمك، كي يظهر في الطباعة. عند الإيقاف: تبقى خطوط السمة كما هي ويُنبَّه إلى الرفيعة منها.",
     "diagramsLookGroup": "المظهر",
     "diagramsLookGroupTooltip": "إعدادات الكتاب فوق سمته لكل أنواع المخططات. يعرض كل حقل قيمة السمة حتى يُضبط",
     "diagramsTypeLook": "مظهر نوع واحد",

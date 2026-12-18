@@ -5445,6 +5445,8 @@
     "diagramsPrintGroupTooltip": "Ein Diagramm, dessen Linien oder Wörter nach dem Einpassen unter diesen Größen liegen, wird gemeldet",
     "diagramsMinStrokeWidth": "Dünnste Linie",
     "diagramsMinTextSize": "Kleinster Text",
+    "diagramsThickenStrokes": "Verkleinerte Linien verstärken",
+    "diagramsThickenStrokesTooltip": "Wird ein Diagramm auf seine Spalte verkleinert, zeichnet es jede Linie, die dünner als die kleinste Linienstärke würde, in dieser Stärke, damit sie gedruckt wird. Aus: behält die Linien des Themas und meldet die zu dünnen.",
     "diagramsLookGroup": "Aussehen",
     "diagramsLookGroupTooltip": "Die eigenen Einstellungen des Buchs über seinem Thema, für alle Diagrammarten. Jedes Feld zeigt den Wert des Themas, bis es gesetzt wird",
     "diagramsTypeLook": "Aussehen einer Art",

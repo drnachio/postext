@@ -426,6 +426,21 @@ export const COMMANDS: CommandSpec[] = [
     run: () => import('./commands/design'),
   },
   {
+    name: 'config',
+    summary: 'The JSON Schema of a configuration, or a book\'s configuration with every default filled in',
+    usage: 'postext config --json-schema [--section NAME] [-o schema.json]  |  postext config --effective [input…] [--section PATH] [-o config.json]',
+    description: 'The schema (JSON Schema draft 2020-12, generated from the engine\'s types; also at https://postext.dev/schemas/postext-config.schema.json) describes every setting of a configuration (a preset.json\'s "config", a --config file, a design) with its type, its words and its documentation: give it to an editor with "$schema", or to an agent. --effective prints what a configuration comes to with the defaults filled in (the same sections and shapes as the Sandbox\'s sandbox_get_config with effective: true): the book\'s, with --design, --config and --set applied; with no book, a --config file and --set over the defaults. --section narrows either to one section (diagrams, codeStyle, header…), --effective also to a setting inside one (diagrams.font).',
+    options: [
+      { name: 'json-schema', kind: 'boolean', help: 'Print the JSON Schema of a configuration' },
+      { name: 'effective', kind: 'boolean', help: 'Print the configuration with every default filled in' },
+      { name: 'section', kind: 'string', arg: 'NAME|PATH', help: 'Only this section (diagrams, codeStyle…), or with --effective a setting inside one (diagrams.font)' },
+      { ...OUT, help: 'Write the JSON here instead of stdout' },
+    ],
+    examples: ['postext config --json-schema -o postext-config.schema.json', 'postext config --json-schema --section diagrams', 'postext config --effective book/ --section diagrams', 'postext config --effective --config config.json --section codeStyle', 'postext config --effective --section diagrams.font'],
+    canvas: true,
+    run: () => import('./commands/config'),
+  },
+  {
     name: 'unpack',
     summary: 'Extract a .postext bundle into a folder',
     usage: 'postext unpack <book.postext> [-o folder/]',
@@ -455,7 +470,7 @@ export const COMMANDS: CommandSpec[] = [
     ],
     examples: ['postext check book.postext', 'postext check chapters/ --json --strict', 'postext check book/ --fail-on syntaxError,unknownResourceId'],
     canvas: true,
-    run: () => import('./commands/check'),
+    run: () => import('./commands/check/check'),
   },
   {
     name: 'fonts',
@@ -548,7 +563,7 @@ export const COMMANDS: CommandSpec[] = [
 ];
 
 /** Commands that read a book (and take BOOK_OPTIONS). */
-export const BOOK_COMMANDS = new Set(['pdf', 'html', 'epub', 'image', 'images', 'diagram', 'docx', 'idml', 'jats', 'bits', 'brf', 'cover', 'pack', 'design', 'info', 'check', 'diff', 'fonts', 'build']);
+export const BOOK_COMMANDS = new Set(['pdf', 'html', 'epub', 'image', 'images', 'diagram', 'docx', 'idml', 'jats', 'bits', 'brf', 'cover', 'pack', 'design', 'config', 'info', 'check', 'diff', 'fonts', 'build']);
 
 export function findCommand(name: string): CommandSpec | undefined {
   return COMMANDS.find((c) => c.name === name);

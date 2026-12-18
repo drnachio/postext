@@ -138,7 +138,7 @@ function readJson(path: string, what: string): unknown {
 }
 
 /** A config file may be a bare configuration or a preset.json. */
-function readConfigFile(path: string): PostextConfig {
+export function readConfigFile(path: string): PostextConfig {
   const data = readJson(path, 'Configuration') as Record<string, unknown>;
   const config = data && typeof data.config === 'object' && (data.chapters || data.markdownFile || data.name) ? data.config : data;
   return config as PostextConfig;

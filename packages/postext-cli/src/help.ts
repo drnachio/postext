@@ -53,6 +53,7 @@ export function mainHelp(): string {
     '  postext jats article/ --profile pmc --package pmc --with-pdf -o article.zip',
     '  postext bits book/ --package zip -o book.zip',
     '  postext design book.postext -o novel.postext && postext pdf other/ --design novel.postext',
+    '  postext config --json-schema -o postext-config.schema.json',
     '',
     style.bold('Book options') + ' (every command that reads a book)',
     ...optionLines(BOOK_OPTIONS),

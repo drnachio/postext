@@ -1,4 +1,4 @@
-# Postext Config — Specialized Subsystems (`configVersion: 27`, v1.139.10)
+# Postext Config — Specialized Subsystems (`configVersion: 28`, v1.148.0)
 
 Schema for specialized `PostextConfig` subsystems. **Notation**: `D`=Dimension, `C`=ColorValue, `b`=boolean, `n`=number, `s`=string; optional unless `!`; `=v` default (`T`/`F`=true/false); `a,b:T` shared type/default; bare lowercase/kebab union tokens = string literals (quotes for empty/punct/caps). Shared primitives (`Dimension`, `ColorValue`, `PageMargins`, `TextAlignKeyword`, `FigureStyle`, `CjkWordBreak`) live in core references.
 
@@ -87,6 +87,8 @@ fit:column|natural=column;minScale:n=0.75;align:left|center|right=center;classes
 sourceStyles:classes|ignore|honour=classes;print:{minStrokeWidth:D=0.25pt;minTextSize:D=6pt};stepReveal:b=F; // sourceStyles drops raw colors w/ warning; print=hairline/textTooSmall warnings; stepReveal=HTML sequence step-through (fence reveal=steps|none)
 }
 ```
+- **Traps (schema rejects)**: `diagrams.classes` and `diagramThemes` are ARRAYS of `{id,…}` (never `{name:{…}}` maps); font settings live under `diagrams.font.{family,size,…}` (no `diagrams.fontFamily`/`fontSize`); class colours go in `node`/`edge` (`{"id":"warn","node":{"fill":{"hex":"#fde2e2","model":"hex"},"stroke":{"hex":"#b42318","model":"hex"}},"edge":{"color":{"hex":"#b42318","model":"hex"},"dash":true}}`); colours are `ColorValue` objects or `"none"` where allowed.
+- **Check**: `postext config --json-schema --section diagrams` (shapes incl. `$defs`), `postext config --effective my-book --section diagrams` (theme layer + defaults resolved: `font.family` body face, `node.strokeWidth` 0.6pt…).
 
 ## scoreStyle & scoreStyles
 `scoreStyle` & `scoreStyles[]` (`style="id"` on `abc`/`musicxml`/`mei`/`humdrum` fences).

@@ -5442,6 +5442,8 @@
     "diagramsPrintGroupTooltip": "Um diagrama cujos traços ou palavras ficam abaixo destes tamanhos depois do ajuste é avisado",
     "diagramsMinStrokeWidth": "Traço mais fino",
     "diagramsMinTextSize": "Texto menor",
+    "diagramsThickenStrokes": "Engrossar traços reduzidos",
+    "diagramsThickenStrokesTooltip": "Quando um diagrama é reduzido para caber na coluna, desenha com a espessura do traço mínimo qualquer linha que ficaria mais fina, para que seja impressa. Desligado: mantém as linhas do tema e avisa sobre as finas.",
     "diagramsLookGroup": "Aparência",
     "diagramsLookGroupTooltip": "As configurações do livro sobre o tema, para todos os tipos de diagrama. Cada campo mostra o valor do tema até ser definido",
     "diagramsTypeLook": "Aparência de um tipo",

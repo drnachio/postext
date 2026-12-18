@@ -33,6 +33,17 @@ To see how the engine turns this configuration into laid-out pages, read [Archit
 <Illustration name="OutputTargetsMatrix" data='{"title":"A single configuration produces all five Postext outputs","desc":"One PostextConfig computes document geometry (VDT) and feeds Canvas, HTML, print PDF, EPUB 3, and the Folio 3D viewer.","caption":"Configure the book once and Postext renders it identically on screen and in print.","vdtTitle":"Your book (VDT)","vdtSub":"One shared geometry","targets":[{"name":"Canvas","sub":"Pixel-exact live preview in the browser","tag":"Live"},{"name":"HTML","sub":"Selectable, accessible text for the web","tag":"DOM"},{"name":"Print PDF","sub":"CMYK, bleeds, marks, and tagged PDF/UA","tag":"Print"},{"name":"EPUB 3","sub":"Fixed-layout or reflowable eBook","tag":"eBook"},{"name":"Folio 3D","sub":"Interactive 3D page-turning reader","tag":"WebGL"}]}' />
 
 
+Every setting of a configuration is described by a JSON Schema (draft 2020-12) generated from the engine's types. postext.dev serves it at [postext.dev/schemas/postext-config.schema.json](/schemas/postext-config.schema.json), and each `configVersion`'s at `postext-config.v<N>.schema.json`. Name it in a configuration file and editors such as VS Code and JetBrains IDEs complete every key, show its documentation and mark a misplaced or misspelt one, which the engine would ignore:
+
+```json
+{
+  "$schema": "https://postext.dev/schemas/postext-config.schema.json",
+  "diagrams": { "theme": "ink", "font": { "family": "body" } }
+}
+```
+
+`postext config --json-schema` prints the same schema (one section with `--section diagrams`), and `postext config --effective` prints what a configuration comes to with every default filled in; see [Command line](/en/docs/command-line#config). In code, `postext/schema` exports the schema as `CONFIG_SCHEMA`, and `effectiveConfig(config)` (from `postext`) returns the effective configuration.
+
 ## Index
 
 The configuration reference spans twenty focused pages. Each heading below opens one reference page, followed by the settings covered inside it.

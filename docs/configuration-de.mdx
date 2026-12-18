@@ -32,6 +32,17 @@ Wie die Layout-Engine diese Vorgaben in gesetzte Seiten umsetzt, erklärt die Se
 
 <Illustration name="OutputTargetsMatrix" data='{"title":"Eine einzige Konfiguration erzeugt alle fünf Ausgaben von Postext","desc":"Eine einzige PostextConfig berechnet die Dokumentgeometrie (VDT) und speist Canvas, HTML, Druck-PDF, EPUB 3 und den 3D-Betrachter Folio.","caption":"Sie konfigurieren das Buch einmal, und Postext rendert es konsistent für Bildschirm und Druck.","vdtTitle":"Ihr Buch (VDT)","vdtSub":"Eine Geometrie","targets":[{"name":"Canvas","sub":"Pixelgenaue Live-Vorschau im Browser","tag":"Live"},{"name":"HTML","sub":"Auswählbarer, barrierefreier Webtext","tag":"DOM"},{"name":"Druck-PDF","sub":"CMYK, Anschnitt, Marken und PDF/UA","tag":"Druck"},{"name":"EPUB 3","sub":"Festes oder umfließendes E-Book","tag":"E-Book"},{"name":"Folio 3D","sub":"Interaktives Blättern in 3D","tag":"WebGL"}]}' />
 
+Jede Einstellung einer Konfiguration ist in einem JSON Schema (Draft 2020-12) beschrieben, das aus den Typen der Engine erzeugt wird. postext.dev stellt es unter [postext.dev/schemas/postext-config.schema.json](/schemas/postext-config.schema.json) bereit, das jeder `configVersion` unter `postext-config.v<N>.schema.json`. In einer Konfigurationsdatei angegeben, vervollständigen Editoren wie VS Code oder JetBrains-IDEs jeden Schlüssel, zeigen seine Dokumentation und markieren einen falsch platzierten oder falsch geschriebenen, den die Engine übergehen würde:
+
+```json
+{
+  "$schema": "https://postext.dev/schemas/postext-config.schema.json",
+  "diagrams": { "theme": "ink", "font": { "family": "body" } }
+}
+```
+
+`postext config --json-schema` gibt dasselbe Schema aus (einen Abschnitt mit `--section diagrams`), `postext config --effective`, was aus einer Konfiguration mit allen Standardwerten wird; siehe [Kommandozeile](/de/docs/command-line#config). Im Code exportiert `postext/schema` das Schema als `CONFIG_SCHEMA`, und `effectiveConfig(config)` (aus `postext`) liefert die effektive Konfiguration.
+
 ## Übersicht
 
 Die Konfigurationsreferenz gliedert sich in zwanzig thematische Seiten. Jeder Eintrag unten verweist auf eine dieser Seiten und zeigt, welche Einstellungen Sie dort finden.

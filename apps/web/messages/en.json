@@ -5445,6 +5445,8 @@
     "diagramsPrintGroupTooltip": "A diagram whose strokes or words come out under these sizes once fitted is reported",
     "diagramsMinStrokeWidth": "Thinnest stroke",
     "diagramsMinTextSize": "Smallest text",
+    "diagramsThickenStrokes": "Thicken scaled strokes",
+    "diagramsThickenStrokesTooltip": "When a diagram is scaled down to its column, draw any line that would print thinner than the smallest stroke at that thickness, so it still prints. Off: keep the theme's lines and warn about the thin ones.",
     "diagramsLookGroup": "Look",
     "diagramsLookGroupTooltip": "The book's own settings over its theme, for every type of diagram. Each field shows what the theme gives until it is set",
     "diagramsTypeLook": "Look of one type",

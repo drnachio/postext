@@ -168,6 +168,40 @@ export const FIDELITY_CASES: FidelityCase[] = [
     limits: { nodeOverlaps: 0, labelOverlaps: 0, edgeNodeHits: 0 },
   },
   {
+    // #2429: subgraphs that run across inside a diagram that runs down.
+    name: 'subgraph-directions',
+    source: `flowchart TB
+  subgraph A [Intake]
+    direction LR
+    a1[Receive] --> a2[Triage] --> a3[Route]
+  end
+  subgraph B [Work]
+    direction LR
+    b1[Draft] --> b2[Review] --> b3[Publish]
+  end
+  a3 --> b1
+  b3 --> done([Done])`,
+    limits: { crossings: 0, nodeOverlaps: 0, labelOverlaps: 0, edgeNodeHits: 0 },
+  },
+  {
+    // #2429: tiers stacked with invisible links, one under the other.
+    name: 'strut-tiers',
+    source: `flowchart TB
+  subgraph T1 [Tier 1]
+    x1[Ingest] ~~~ x2[Parse]
+  end
+  subgraph T2 [Tier 2]
+    y1[Plan]
+    y2[Run]
+  end
+  subgraph T3 [Tier 3]
+    z1[Store]
+  end
+  T1 ~~~ T2
+  T2 ~~~ T3`,
+    limits: { crossings: 0, nodeOverlaps: 0, labelOverlaps: 0, edgeNodeHits: 0 },
+  },
+  {
     name: 'sequence',
     source: `sequenceDiagram
   participant A as Author

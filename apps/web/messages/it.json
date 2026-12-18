@@ -5445,6 +5445,8 @@
     "diagramsPrintGroupTooltip": "Viene segnalato un diagramma i cui tratti o parole, una volta adattato, scendono sotto queste dimensioni",
     "diagramsMinStrokeWidth": "Tratto più sottile",
     "diagramsMinTextSize": "Testo più piccolo",
+    "diagramsThickenStrokes": "Ispessisci i tratti ridotti",
+    "diagramsThickenStrokesTooltip": "Quando un diagramma viene ridotto alla larghezza della colonna, ogni linea che risulterebbe più sottile del tratto minimo viene disegnata con quello spessore, così da essere stampata. Disattivato: mantiene le linee del tema e segnala quelle sottili.",
     "diagramsLookGroup": "Aspetto",
     "diagramsLookGroupTooltip": "Le impostazioni del libro sopra il suo tema, per ogni tipo di diagramma. Ogni campo mostra il valore del tema finché non viene impostato",
     "diagramsTypeLook": "Aspetto di un tipo",

@@ -145,6 +145,7 @@ postext image my-book.postext --page 1 -o cover.png
     <tr><td><code>bits</code></td><td>Записывает всю книгу в BITS XML, наборе тегов JATS для книг, вместе с рисунками, при желании упаковывая её в zip.</td></tr>
     <tr><td><code>import-idml</code></td><td>Преобразует файл InDesign IDML или zip-архив пакета InDesign в новую книгу (папку или <code>.postext</code>).</td></tr>
     <tr><td><code>design</code></td><td>Извлекает всё оформление книги или выбранные группы настроек в отдельный файл дизайна <code>.postext</code> без глав.</td></tr>
+    <tr><td><code>config</code></td><td>Выводит JSON Schema конфигурации или конфигурацию книги со всеми заполненными значениями по умолчанию, целиком или по разделам.</td></tr>
     <tr><td><code>join</code></td><td>Присоединяет к существующей книге главы из других архивов <code>.postext</code> (частей книги, подготовленных отдельно) и файлов Markdown, расставляя каждую на своё место.</td></tr>
     <tr><td><code>pack</code></td><td>Упаковывает папку книги или отдельные файлы Markdown в единый архив <code>.postext</code>.</td></tr>
     <tr><td><code>unpack</code></td><td>Распаковывает архив <code>.postext</code> в редактируемую папку проекта.</td></tr>
@@ -392,6 +393,19 @@ postext pdf other/ --design novel.postext -o other.pdf
 postext pdf book/ --composition auto -o book.pdf
 postext design book/ --composition es --parts composition -o house-rules.postext
 ```
+
+### config
+
+```bash
+postext config --json-schema -o postext-config.schema.json
+postext config --json-schema --section diagrams
+postext config --effective book/ --section diagrams
+postext config --effective --config config.json --section codeStyle
+```
+
+`--json-schema` выводит JSON Schema (draft 2020-12) конфигурации: каждую настройку `config` в `preset.json`, файла `--config` или оформления, с её типом, допустимыми значениями и документацией. Схема создаётся из типов движка, поэтому соответствует запущенной версии, и несёт `configVersion` формата пакетов (`x-postext-configVersion`). `--section diagrams` выводит один раздел только с теми определениями, которые он использует. postext.dev раздаёт ту же схему по адресу `https://postext.dev/schemas/postext-config.schema.json`, а схему каждой `configVersion` — по адресу `postext-config.v<N>.schema.json`: укажите её в `"$schema"` конфигурации, и VS Code, IDE JetBrains и агенты будут дополнять и проверять каждый ключ.
+
+`--effective` выводит, во что превращается конфигурация, когда заполнены все значения по умолчанию: конфигурация книги (с настройками её языка, `--design`, `--config` и `--set`) или, без книги, файл `--config` и `--set` поверх значений по умолчанию. `postext design` записывает только то, что книга меняет; `--effective` показывает все существующие настройки, например `diagrams.font`, `diagrams.node` или `codeStyle`. `--section` сужает вывод до раздела или до настройки внутри него (`diagrams.font`). Разделы и их форма те же, что даёт `sandbox_get_config` в Sandbox с `effective: true`. Оба режима пишут JSON в стандартный вывод или в файл, указанный в `-o`; с `--json` отчёт содержит его в поле `schema` или `effective`.
 
 ### pack и unpack
 

@@ -33,6 +33,17 @@ const document = buildDocument(content, {
 <Illustration name="OutputTargetsMatrix" data='{"title":"1つの設定からPostextの5つの出力を生成","desc":"1つのPostextConfigから文書のレイアウト（VDT）を計算し、Canvas、HTML、印刷用PDF、EPUB 3、Folio 3Dへ同じ結果を描画します。","caption":"設定は一度だけ。画面でも紙でも、同じ組版結果が出力されます。","vdtTitle":"本のVDT","vdtSub":"単一のレイアウト","targets":[{"name":"Canvas","sub":"ブラウザー上のピクセル正確なプレビュー","tag":"ライブ"},{"name":"HTML","sub":"選択可能でアクセシブルなWeb出力","tag":"DOM"},{"name":"印刷用PDF","sub":"CMYK、裁ち落とし、トンボ、タグ付きPDF/UA","tag":"印刷"},{"name":"EPUB 3","sub":"固定レイアウト・リフロー型の電子書籍","tag":"eBook"},{"name":"Folio 3D","sub":"ページをめくって読める3Dビューアー","tag":"WebGL"}]}' />
 
 
+設定のすべての項目は、エンジンの型から生成したJSON Schema（draft 2020-12）に記述されています。postext.devの[postext.dev/schemas/postext-config.schema.json](/schemas/postext-config.schema.json)で公開し、`configVersion`ごとのものは`postext-config.v<N>.schema.json`にあります。設定ファイルで指定すると、VS CodeやJetBrainsのIDEなどのエディタがすべてのキーを補完して説明を表示し、場所違いや綴り違いのキー（エンジンなら無視してしまうもの）に印を付けます。
+
+```json
+{
+  "$schema": "https://postext.dev/schemas/postext-config.schema.json",
+  "diagrams": { "theme": "ink", "font": { "family": "body" } }
+}
+```
+
+`postext config --json-schema`は同じスキーマを（`--section diagrams`なら一つのセクションを）出力し、`postext config --effective`はすべての既定値を埋めた設定を出力します。詳しくは[コマンドライン](/ja/docs/command-line#config)を参照してください。コードでは、`postext/schema`がスキーマを`CONFIG_SCHEMA`として公開し、`postext`の`effectiveConfig(config)`が実際に使われる設定を返します。
+
 ## 内容一覧
 
 設定リファレンスはテーマ別の20ページで構成されています。以下の各見出しが一つのリファレンスページに対応し、その中に含まれる主な項目をまとめています。

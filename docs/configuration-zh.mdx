@@ -32,6 +32,17 @@ const document = buildDocument(content, {
 
 <Illustration name="OutputTargetsMatrix" data='{"title":"同一份配置生成Postext的五种输出","desc":"一份PostextConfig计算出文档几何结构（VDT），同时驱动Canvas、HTML、印刷PDF、EPUB 3和Folio 3D书本。","caption":"一次配置整本书，Postext在屏幕与纸面上呈现完全一致的排版结果。","vdtTitle":"你的书（VDT）","vdtSub":"统一版面几何","targets":[{"name":"Canvas","sub":"浏览器内像素级精确预览","tag":"实时"},{"name":"HTML","sub":"可选中、无障碍的网页正文","tag":"DOM"},{"name":"印刷PDF","sub":"CMYK、出血、裁切线与PDF/UA","tag":"印刷"},{"name":"EPUB 3","sub":"固定版式或自适应电子书","tag":"电子书"},{"name":"Folio 3D","sub":"支持真实翻页的3D交互阅读","tag":"WebGL"}]}' />
 
+配置中的每一项设置都在一份由引擎类型生成的 JSON Schema（draft 2020-12）中有说明。postext.dev 在 [postext.dev/schemas/postext-config.schema.json](/schemas/postext-config.schema.json) 提供该模式，各 `configVersion` 的版本位于 `postext-config.v<N>.schema.json`。在配置文件中写明它后，VS Code、JetBrains 的 IDE 等编辑器会补全每个键、显示其说明，并标出位置不对或拼写有误、引擎会忽略的键：
+
+```json
+{
+  "$schema": "https://postext.dev/schemas/postext-config.schema.json",
+  "diagrams": { "theme": "ink", "font": { "family": "body" } }
+}
+```
+
+`postext config --json-schema` 输出同一份模式（用 `--section diagrams` 只输出一节），`postext config --effective` 输出填入全部默认值后的配置；详见[命令行](/zh/docs/command-line#config)。在代码中，`postext/schema` 以 `CONFIG_SCHEMA` 导出该模式，`postext` 的 `effectiveConfig(config)` 返回实际生效的配置。
+
 ## 内容一览
 
 这份参考分为二十个专题页面。下面按页面归类，列出每一页包含的核心章节，方便你按需查阅。

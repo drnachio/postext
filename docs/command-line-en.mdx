@@ -145,6 +145,7 @@ You can also pass `--config` alongside a `.postext` bundle or book folder to mer
     <tr><td><code>import-docx</code></td><td>Merges edits from an exported Word file back into an existing book, or converts any other Word document into a new book (folder or <code>.postext</code>).</td></tr>
     <tr><td><code>import-idml</code></td><td>Imports an InDesign IDML file or zipped InDesign package into a new book (folder or <code>.postext</code>).</td></tr>
     <tr><td><code>design</code></td><td>Extracts all or selected groups of a book's visual design into a chapterless design <code>.postext</code> file.</td></tr>
+    <tr><td><code>config</code></td><td>Prints the JSON Schema of a configuration, or a book's configuration with every default filled in, whole or one section at a time.</td></tr>
     <tr><td><code>join</code></td><td>Merges chapters from other <code>.postext</code> books and Markdown files into an existing book, each in its proper place.</td></tr>
     <tr><td><code>pack</code></td><td>Bundles a book folder or loose Markdown into a single <code>.postext</code> archive.</td></tr>
     <tr><td><code>unpack</code></td><td>Extracts a <code>.postext</code> bundle into an editable project folder.</td></tr>
@@ -392,6 +393,19 @@ Every book-reading command also accepts `--composition TAG` (since postext 1.80)
 postext pdf book/ --composition auto -o book.pdf
 postext design book/ --composition es --parts composition -o house-rules.postext
 ```
+
+### config
+
+```bash
+postext config --json-schema -o postext-config.schema.json
+postext config --json-schema --section diagrams
+postext config --effective book/ --section diagrams
+postext config --effective --config config.json --section codeStyle
+```
+
+`--json-schema` prints the JSON Schema (draft 2020-12) of a configuration: every setting of a `preset.json`'s `config`, a `--config` file or a design, with its type, the values it takes and its documentation. It is generated from the engine's types, so it matches the version you run, and it carries the bundle format's `configVersion` (`x-postext-configVersion`). `--section diagrams` prints one section with only the definitions it uses. postext.dev serves the same schema at `https://postext.dev/schemas/postext-config.schema.json`, and each `configVersion`'s at `postext-config.v<N>.schema.json`: name it in a configuration's `"$schema"` and VS Code, JetBrains IDEs and agents complete and check every key.
+
+`--effective` prints what a configuration comes to with every default filled in: the book's (its language's settings, `--design`, `--config` and `--set` applied), or, with no book, a `--config` file and `--set` over the defaults. `postext design` writes only what a book changes; `--effective` shows every setting there is, such as `diagrams.font`, `diagrams.node` or `codeStyle`. `--section` narrows it to a section, or to a setting inside one (`diagrams.font`). The sections and their shapes are the ones the Sandbox's `sandbox_get_config` gives with `effective: true`. Both modes write JSON to stdout, or to the file `-o` names; with `--json` the report carries it as `schema` or `effective`.
 
 ### pack and unpack
 

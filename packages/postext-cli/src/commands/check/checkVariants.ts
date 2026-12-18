@@ -2,10 +2,10 @@
 // version a book declares, each tagged with its variant.
 
 import { conditionWarnings, conditionWarningText, extractFrontmatter, resolveConditionsConfig } from 'postext';
-import type { Book } from '../input';
-import type { Layout } from '../layout';
-import { sourceAt } from '../layout';
-import type { Reporter } from '../log';
+import type { Book } from '../../input';
+import type { Layout } from '../../layout';
+import { sourceAt } from '../../layout';
+import type { Reporter } from '../../log';
 
 export function checkAllVariants(book: Book, layout: Layout, reporter: Reporter): void {
   const variants = Object.keys(book.config.conditions?.variants ?? {});

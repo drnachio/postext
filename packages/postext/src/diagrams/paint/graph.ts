@@ -4,7 +4,8 @@
 import type { GraphEdge, GraphModel, GraphNode, NodeShape, SourceClassDefs, SourceStyle } from '../model.js';
 import type { DiagramPaintStyle, BoxPaint } from '../style.js';
 import type { DiagramNodeBox, DiagramNudge, DiagramWarning } from '../types.js';
-import { layered, type LayoutClusterIn, type LayoutEdgeIn, type LayoutNodeIn } from '../layout/layered.js';
+import type { LayoutEdgeIn, LayoutNodeIn } from '../layout/layered.js';
+import { layeredCompound, type CompoundClusterIn } from '../layout/compound.js';
 import { setText, type Measure, type SetText, type TextFace } from '../text.js';
 import { Drawing, rectPath, sketchPath, type Pt } from './drawing.js';
 import { shapeExtent, shapeOutline, shapeSize } from './shapes.js';
@@ -134,20 +135,20 @@ export function paintGraph(model: GraphModel, ctx: PaintContext, title?: string)
   const edgeLabels = new Map<number, SetText>();
   const layoutEdges: LayoutEdgeIn[] = edges.map((e, i) => {
     let label: { w: number; h: number } | undefined;
-    if (e.label) {
+    if (e.label && e.line !== 'invisible') {
       const t = setText(e.label, labelFace, st.node.maxWidth, ctx.measure);
       edgeLabels.set(i, t);
       label = { w: t.width + st.font.labelSize * 0.6, h: t.height + st.font.labelSize * 0.3 };
     }
-    return { id: i, from: e.from, to: e.to, minLen: e.minLen, ...(label ? { label } : {}) };
+    return { id: i, from: e.from, to: e.to, minLen: e.minLen, ...(label ? { label } : {}), ...(e.line === 'invisible' ? { invisible: true } : {}) };
   });
   const groupTitles = new Map<string, SetText>();
-  const clusters: LayoutClusterIn[] = model.groups.map((g) => {
+  const clusters: CompoundClusterIn[] = model.groups.map((g) => {
     const t = setText(g.label, groupFace, st.node.maxWidth * 1.6, ctx.measure);
     groupTitles.set(g.id, t);
-    return { id: g.id, ...(g.parent ? { parent: g.parent } : {}), titleW: g.label ? t.width : 0, titleH: g.label ? t.height + st.group.padding * 0.3 : 0 };
+    return { id: g.id, ...(g.parent ? { parent: g.parent } : {}), ...(g.direction ? { direction: g.direction } : {}), titleW: g.label ? t.width : 0, titleH: g.label ? t.height + st.group.padding * 0.3 : 0 };
   });
-  const lay = layered(layoutNodes, layoutEdges, clusters, {
+  const lay = layeredCompound(layoutNodes, layoutEdges, clusters, {
     direction: model.direction,
     nodeSep: st.spacing.node,
     rankSep: st.spacing.rank,
@@ -223,7 +224,7 @@ export function paintGraph(model: GraphModel, ctx: PaintContext, title?: string)
       line[0] = { x: tipStart.x - dirStart.x * startInset, y: tipStart.y - dirStart.y * startInset };
       line[line.length - 1] = { x: tipEnd.x - dirEnd.x * endInsetPx, y: tipEnd.y - dirEnd.y * endInsetPx };
     }
-    const d = routing === 'orthogonal' ? roundedPolyline(line, st.edge.cornerRadius) : routing === 'spline' ? splinePath(line, rankDir(model.direction), r.startDir, r.endDir) : roundedPolyline(line, 0);
+    const d = routing === 'orthogonal' ? roundedPolyline(line, st.edge.cornerRadius) : routing === 'spline' ? splinePath(line, rankDir(r.direction ?? model.direction), r.startDir, r.endDir) : roundedPolyline(line, 0);
     dr.path(d, { stroke: ep.color, width, dash: e.line === 'dotted' || ep.dash ? [Math.max(2, width * 3), Math.max(2, width * 3)] : null, cap: 'butt', join: 'round' });
     drawEnd(dr, e.end, tipEnd, dirEnd, paintEnd);
     drawEnd(dr, e.start, tipStart, dirStart, paintEnd);

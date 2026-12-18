@@ -162,11 +162,21 @@ sequenceDiagram
 
 A diagram can also be stored in the book's resources, like a picture or a table: a resource of `kind: 'diagram'` with `diagram: { format: 'mermaid', source, theme? }`, placed with a `::resource` line. Its caption, numbering and placement are the resource's own.
 
+## Subgraphs and invisible links
+
+A `subgraph` that sets its own `direction` is laid out that way inside a diagram that runs another way (since postext 1.148): the steps of a `direction LR` subgraph stand in one row inside a `flowchart TB`, and the subgraphs stack down the page. An arrow between a node inside and one outside meets the subgraph's box and runs on to its node. Postext honours the direction even when nodes inside link to nodes outside, where Mermaid's web renderer ignores it.
+
+An invisible link (`A ~~~ B`) puts B a rank after A and lines the two up, with no line drawn and no room kept for one (since postext 1.148). Written between subgraph ids (`T1 ~~~ T2`), it stacks the second subgraph under the first: the usual way to set tiers one under another.
+
+In one column of a portrait page, a left-to-right row of more than four or five boxes is scaled below `minScale`. Write a long process `TB`, with short `LR` subgraphs for its steps, or give the diagram the page (`size=page`).
+
 ## Fitting the column
 
 A diagram is drawn at the size its words give it, set at the size of the body text. With `diagrams.fit: 'column'` (the default), a diagram wider than its column is scaled down to it. Below `diagrams.minScale` (0.75) a warning says so: span the page with `size=page`, split the diagram in two, or turn it the other way (`flowchart TD` instead of `LR`). `fit: 'natural'` keeps every diagram at its own size. A diagram taller than the page is scaled down the same way, so that it and its caption fit one page: a diagram is never split.
 
 `diagrams.print` sets the smallest stroke (`minStrokeWidth`, 0.25 pt) and the smallest text (`minTextSize`, 6 pt) a diagram may print at once scaled. Below either, a warning says which.
+
+With `diagrams.print.thickenStrokes` (on by default since postext 1.148), a diagram scaled down to its column draws a line that would print thinner than `minStrokeWidth` at that thickness, so it prints and raises no `hairline` warning; lines thick enough keep the theme's width. Off, the theme's lines stay as they are and the warning reports the thin ones. Books saved by postext 1.147 or earlier that hold a diagram keep it off (rules 28).
 
 ## The look of a diagram
 

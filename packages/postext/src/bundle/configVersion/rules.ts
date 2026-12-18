@@ -232,6 +232,10 @@
  * - 27 (#2105): a `<math>` element in the text is the formula it draws
  *   (`markdown.mathml`), where up to 1.136 its markup printed as text
  *   ({@link pinLegacyMathML}).
+ * - 28 (#2429): a diagram scaled down to its column draws a stroke that
+ *   would fall under `diagrams.print.minStrokeWidth` as thick as that
+ *   (`diagrams.print.thickenStrokes`), where up to 1.147 it kept the
+ *   theme's ({@link pinLegacyDiagramStrokes}).
  * - 22 (#1400): the HTML viewer breaks its lines with Knuth–Plass
  *   (`htmlViewer.optimalLineBreaking: true`), where up to 1.67 the screen
  *   edition replaced `bodyText.optimalLineBreaking` with a line-by-line
@@ -271,9 +275,11 @@
  * (which every older one gets too); one stored as 25 was written by
  * postext 1.134 or 1.133 and gets the version-26 pins (which every older
  * one gets too); one stored as 26 was written by postext 1.134 to 1.136
- * and gets the version-27 pin (which every older one gets too).
+ * and gets the version-27 pin (which every older one gets too); one stored
+ * as 27 was written by postext 1.137 to 1.147 and gets the version-28 pin
+ * (which every older one gets too).
  */
-export const CONFIG_VERSION = 27;
+export const CONFIG_VERSION = 28;
 
 /** The rules that merge a partial heading break onto its level's. */
 export const HEADING_BREAK_RULES = 3;
@@ -414,3 +420,6 @@ export const BOX_FIRST_INDENT_RULES = 26;
 export const ARTICLE_PAGE_NUMBER_RULES = 26;
 /** The rules that read MathML written in the text (#2105). */
 export const MATHML_INPUT_RULES = 27;
+/** The rules that thicken the strokes of a diagram scaled down to its
+ *  column (#2429). */
+export const DIAGRAM_STROKE_RULES = 28;

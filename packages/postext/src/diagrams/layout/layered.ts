@@ -37,6 +37,9 @@ export interface LayoutEdgeIn {
   minLen: number;
   /** The label's size in the final drawing. */
   label?: { w: number; h: number };
+  /** Mermaid's `~~~` (#2429): ranks and orders its ends like any edge,
+   *  but takes no room across the ranks and is not routed. */
+  invisible?: boolean;
 }
 
 export interface LayoutClusterIn {
@@ -88,6 +91,8 @@ export interface Item {
   label?: boolean;
   /** Room kept free on both sides across the ranks. */
   margin?: number;
+  /** A point of an invisible edge: there while the ranks are ordered. */
+  strut?: boolean;
   x: number;
   y: number;
   order: number;
@@ -179,6 +184,19 @@ export function layered(nodesIn: readonly LayoutNodeIn[], edgesIn: readonly Layo
     }
     if (!moved) break;
   }
+  // A node with no edge inside a group stands in the group's first rank
+  // that holds a linked member, not in the first rank of all (#2429): a
+  // group pushed down by an edge (a `~~~` strut under the one above)
+  // keeps its members together instead of reaching up beside it.
+  for (const n of nodesIn) {
+    if (!n.cluster || !clusterOf.has(n.cluster) || preds.get(n.id)!.length || succs.get(n.id)!.length) continue;
+    let first = Infinity;
+    for (const m of nodesIn) {
+      if (m.cluster !== n.cluster || (!preds.get(m.id)!.length && !succs.get(m.id)!.length)) continue;
+      first = Math.min(first, rank.get(m.id)!);
+    }
+    if (Number.isFinite(first)) rank.set(n.id, first);
+  }
   const maxRank = Math.max(0, ...rank.values());
 
   // ---- items: nodes, the points of edges over more than one rank, and a
@@ -199,12 +217,12 @@ export function layered(nodesIn: readonly LayoutNodeIn[], edgesIn: readonly Layo
     const chain: Item[] = [];
     const mid = Math.round((r0 + r1) / 2);
     for (let r = r0 + 1; r < r1; r++) {
-      const label = e.label && r === mid;
+      const label = e.label && !e.invisible && r === mid;
       const it: Item = {
         key: `e:${e.id}:${r}`, rank: r,
         cross: label ? (sideways ? e.label!.h : e.label!.w) : 0,
         along: label ? (sideways ? e.label!.w : e.label!.h) : 0,
-        ...(cluster ? { cluster } : {}), edge: e.id, ...(label ? { label: true } : {}), x: 0, y: 0, order: 0,
+        ...(cluster ? { cluster } : {}), edge: e.id, ...(label ? { label: true } : {}), ...(e.invisible ? { strut: true } : {}), x: 0, y: 0, order: 0,
       };
       items.push(it);
       chain.push(it);
@@ -218,7 +236,7 @@ export function layered(nodesIn: readonly LayoutNodeIn[], edgesIn: readonly Layo
       range.set(g, cur ? [Math.min(cur[0], r), Math.max(cur[1], r)] : [r, r]);
     }
   };
-  for (const it of items) widen(it.cluster, it.rank);
+  for (const it of items) if (!it.strut) widen(it.cluster, it.rank);
   for (const [g, [a, b]] of range) {
     for (let r = a; r <= b; r++) {
       const has = items.some((it) => it.rank === r && chainOf(it.cluster).includes(g));
@@ -236,6 +254,22 @@ export function layered(nodesIn: readonly LayoutNodeIn[], edgesIn: readonly Layo
     for (let i = 0; i + 1 < path.length; i++) links.push([path[i]!, path[i + 1]!]);
   }
   orderRanks(ranks as OrderItem[][], links as Array<[OrderItem, OrderItem]>, chainOf, nodesIn.map((n) => n.id));
+  // The points of invisible edges leave once the ranks are ordered (#2429):
+  // their ends still pull toward each other across the ranks, and nothing
+  // keeps room for a line that is not drawn.
+  if (edges.some((e) => e.invisible)) {
+    for (const rank of ranks) {
+      const kept = rank.filter((it) => !it.strut);
+      if (kept.length === rank.length) continue;
+      rank.splice(0, rank.length, ...kept);
+      rank.forEach((it, i) => { it.order = i; });
+    }
+    for (let i = items.length - 1; i >= 0; i--) if (items[i]!.strut) items.splice(i, 1);
+    const shown = links.filter(([a, b]) => !a.strut && !b.strut);
+    for (const e of edges) if (e.invisible) { const d = dir(e); shown.push([byNode.get(d.from)!, byNode.get(d.to)!]); }
+    links.splice(0, links.length, ...shown);
+  }
+  const drawn = edges.filter((e) => !e.invisible);
 
   // ---- across: group bands solved from the innermost out.
   const pad = opt.clusterPad;
@@ -290,7 +324,7 @@ export function layered(nodesIn: readonly LayoutNodeIn[], edgesIn: readonly Layo
   // A gap that holds horizontal legs deepens to fit them (#2097):
   // where the legs run across does not depend on the ranks' depth.
   const tracks = new Map<number, number>();
-  routeEdges({ edges, reversed, chains, byNode, nodesIn, ranks, ys, along, rankSep: opt.rankSep, nodeSep: opt.nodeSep, maxRank, dir: (e) => dir(e), tracks });
+  routeEdges({ edges: drawn, reversed, chains, byNode, nodesIn, ranks, ys, along, rankSep: opt.rankSep, nodeSep: opt.nodeSep, maxRank, dir: (e) => dir(e), tracks });
   let push = 0;
   for (let r = 0; r <= maxRank; r++) {
     if (r > 0) {
@@ -341,7 +375,7 @@ export function layered(nodesIn: readonly LayoutNodeIn[], edgesIn: readonly Layo
 
   // ---- edges, internal.
   const routed = routeEdges({
-    edges, reversed, chains, byNode, nodesIn, ranks, ys, along, rankSep: opt.rankSep, nodeSep: opt.nodeSep, maxRank,
+    edges: drawn, reversed, chains, byNode, nodesIn, ranks, ys, along, rankSep: opt.rankSep, nodeSep: opt.nodeSep, maxRank,
     dir: (e) => dir(e),
   });
 

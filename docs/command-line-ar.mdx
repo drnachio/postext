@@ -148,6 +148,7 @@ postext image my-book.postext --page 1 -o cover.png
     <tr><td><code>import-docx</code></td><td>يعيد دمج التصحيحات المجراة في ملف Word مصدَّر إلى كتابه الأصلي، أو يحوّل أي مستند Word آخر إلى كتاب جديد (مجلدًا أو ملف <code>.postext</code>).</td></tr>
     <tr><td><code>import-idml</code></td><td>يحوّل مستند InDesign محفوظًا بصيغة IDML — أو حزمة InDesign مضغوطة — إلى كتاب جديد (مجلدًا أو ملف <code>.postext</code>).</td></tr>
     <tr><td><code>design</code></td><td>يستخلص تصميم كتاب (كاملًا أو أجزاء مختارة منه) في ملف تصميم، أي ملف <code>.postext</code> بلا فصول.</td></tr>
+    <tr><td><code>config</code></td><td>يطبع JSON Schema الخاصة بالإعدادات، أو إعدادات كتاب بعد ملء كل القيم الافتراضية، كاملةً أو قسمًا قسمًا.</td></tr>
     <tr><td><code>join</code></td><td>يضمّ إلى الكتاب فصولًا من ملفات <code>.postext</code> أخرى (كأجزاء أُعدّت مستقلةً) ومن ملفات Markdown، كلٌّ في موضعه.</td></tr>
     <tr><td><code>pack</code></td><td>يحزم مجلد كتاب أو ملفات Markdown منفردة في ملف <code>.postext</code> واحد.</td></tr>
     <tr><td><code>unpack</code></td><td>يفكّ ملف <code>.postext</code> إلى مجلد كتاب.</td></tr>
@@ -397,6 +398,19 @@ postext pdf other/ --design novel.postext -o other.pdf
 postext pdf book/ --composition auto -o book.pdf
 postext design book/ --composition es --parts composition -o house-rules.postext
 ```
+
+### config
+
+```bash
+postext config --json-schema -o postext-config.schema.json
+postext config --json-schema --section diagrams
+postext config --effective book/ --section diagrams
+postext config --effective --config config.json --section codeStyle
+```
+
+يطبع `--json-schema` مخطط JSON Schema (draft 2020-12) للإعدادات: كل إعداد في `config` داخل `preset.json` أو في ملف `--config` أو في تصميم، مع نوعه والقيم التي يقبلها وتوثيقه. يُولَّد المخطط من أنواع المحرك، فيطابق الإصدار الذي تشغّله، ويحمل `configVersion` الخاص بصيغة الحزم (`x-postext-configVersion`). ويطبع `--section diagrams` قسمًا واحدًا مع التعريفات التي يستعملها وحدها. ويقدّم postext.dev المخطط نفسه على `https://postext.dev/schemas/postext-config.schema.json`، ومخطط كل `configVersion` على `postext-config.v<N>.schema.json`: اذكره في `"$schema"` داخل ملف الإعدادات، فيكمل VS Code وبيئات JetBrains والوكلاء كل مفتاح ويتحققون منه.
+
+يطبع `--effective` ما تؤول إليه الإعدادات بعد ملء كل القيم الافتراضية: إعدادات الكتاب (مع إعدادات لغته و`--design` و`--config` و`--set`)، أو، من دون كتاب، ملف `--config` و`--set` فوق القيم الافتراضية. لا يكتب `postext design` إلا ما يغيّره الكتاب؛ أما `--effective` فيعرض كل إعداد موجود، مثل `diagrams.font` و`diagrams.node` و`codeStyle`. ويقصر `--section` المخرجات على قسم واحد أو على إعداد داخله (`diagrams.font`). والأقسام وأشكالها هي نفسها التي يعطيها `sandbox_get_config` في الـSandbox مع `effective: true`. يكتب الوضعان JSON في المخرج القياسي، أو في الملف الذي يسمّيه `-o`؛ ومع `--json` يحمله التقرير في `schema` أو `effective`.
 
 ### pack وunpack
 

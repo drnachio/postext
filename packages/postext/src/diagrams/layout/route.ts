@@ -8,6 +8,7 @@
 // straight; a decision's outer ways out leave from its side corners and
 // turn once, as Mermaid draws them (#1970).
 import type { Pt } from '../paint/drawing.js';
+import type { GraphDirection } from '../model.js';
 import type { LayoutEdgeIn, LayoutNodeIn, Item } from './layered.js';
 
 export interface RoutedEdge {
@@ -22,6 +23,9 @@ export interface RoutedEdge {
   /** The orthogonal route: start, its corners, end. */
   ortho: Pt[];
   label?: Pt;
+  /** The direction of the ranks it was laid out in, when that is not the
+   *  diagram's: an edge inside a group that sets its own (#2429). */
+  direction?: GraphDirection;
 }
 
 interface RouteInput {

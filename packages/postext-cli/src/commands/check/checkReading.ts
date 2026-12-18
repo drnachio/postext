@@ -5,9 +5,9 @@
 
 import { bookCrossRefTargets, crossRefLabelIssues, type LayoutContinuation } from 'postext';
 import { epubReadingOrderIssues, type EpubReadingOrderIssue } from 'postext-epub';
-import type { Book } from '../input';
-import { sourceAt, type Layout } from '../layout';
-import type { Reporter } from '../log';
+import type { Book } from '../../input';
+import { sourceAt, type Layout } from '../../layout';
+import type { Reporter } from '../../log';
 
 /** Cross-references whose words disagree with their target, numbered over
  *  the whole book whatever chapters were laid out. */

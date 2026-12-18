@@ -851,3 +851,6 @@ export type {
 } from './citations/types.js';
 export { configFontFamilies, configFeatureFamilies, collectFontUsage, hasLatinEmphasis, STANDARD_FONT_VARIANTS } from './fonts/usage.js';
 export type { FontContentText, FontUsageDocument, FontVariantUse } from './fonts/usage.js';
+// The effective configuration and its sections (#2428); the JSON Schema is
+// postext/schema's.
+export { CONFIG_SECTIONS, effectiveConfig, type ConfigSection, type EffectiveConfigOptions } from './schema/effective.js';

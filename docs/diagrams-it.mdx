@@ -162,11 +162,21 @@ sequenceDiagram
 
 Un diagramma si può anche conservare tra le risorse del libro, come un'immagine o una tabella: una risorsa di `kind: 'diagram'` con `diagram: { format: 'mermaid', source, theme? }`, collocata con una riga `::resource`. Didascalia, numerazione e collocazione sono quelle della risorsa.
 
+## Sottografi e collegamenti invisibili
+
+Un `subgraph` che fissa una propria `direction` viene disposto così dentro un diagramma orientato in altro modo (da postext 1.148): i passi di un sottografo `direction LR` stanno su una riga dentro un `flowchart TB`, e i sottografi si impilano verso il basso. Una freccia tra un nodo interno e uno esterno raggiunge il riquadro del sottografo e prosegue fino al suo nodo. Postext rispetta la direzione anche quando nodi interni sono collegati a nodi esterni, caso in cui il renderer web di Mermaid la ignora.
+
+Un collegamento invisibile (`A ~~~ B`) mette B un rango dopo A e li allinea, senza disegnare linee né riservare spazio (da postext 1.148). Scritto tra id di sottografi (`T1 ~~~ T2`), impila il secondo sottografo sotto il primo: il modo consueto di disporre livelli uno sotto l'altro.
+
+In una colonna di una pagina verticale, una riga da sinistra a destra di più di quattro o cinque riquadri viene ridotta sotto `minScale`. Scrivi un processo lungo in `TB`, con brevi sottografi `LR` per i suoi passi, oppure dai la pagina al diagramma (`size=page`).
+
 ## Adattamento alla colonna
 
 Un diagramma viene disegnato alla dimensione che gli danno le sue parole, composte nel corpo del testo principale. Con `diagrams.fit: 'column'` (il valore predefinito), un diagramma più largo della sua colonna viene ridotto fino a starci. Sotto `diagrams.minScale` (0,75) compare un avviso: fallo estendere su tutta la pagina con `size=page`, dividi il diagramma in due o giralo nell'altro verso (`flowchart TD` invece di `LR`). `fit: 'natural'` lascia ogni diagramma alla sua dimensione. Un diagramma più alto della pagina viene ridotto allo stesso modo, perché stia con la sua didascalia in una pagina: un diagramma non viene mai diviso.
 
 `diagrams.print` fissa il tratto più sottile (`minStrokeWidth`, 0,25 pt) e il testo più piccolo (`minTextSize`, 6 pt) con cui un diagramma può essere stampato una volta ridotto. Se scende sotto uno dei due, un avviso dice quale.
+
+Con `diagrams.print.thickenStrokes` (attivo per impostazione predefinita da postext 1.148), un diagramma ridotto alla sua colonna disegna con quello spessore una linea che verrebbe stampata più sottile di `minStrokeWidth`, così che sia stampata senza l'avviso `hairline`; le linee abbastanza spesse mantengono lo spessore del tema. Disattivato, le linee del tema restano come sono e l'avviso segnala quelle sottili. I libri salvati con postext 1.147 o precedente che contengono un diagramma lo mantengono disattivato (regole 28).
 
 ## L'aspetto di un diagramma
 

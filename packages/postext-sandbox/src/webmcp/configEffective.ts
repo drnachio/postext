@@ -3,111 +3,20 @@
 // shape each setting takes. The tools read settings from it and check
 // every write against it.
 
-import {
-  buildDocument,
-  cloneDefaultColorPalette,
-  effectiveResourceTypes,
-  FIGURE_STYLES,
-  isFigureStyle,
-  resolveCodeStyleConfig,
-  resolveComicsConfig,
-  resolveChecksConfig,
-  resolveContrastConfig,
-  resolveDebugConfig,
-  resolveExerciseStylesConfig,
-  resolveExercisesConfig,
-  resolveFolioConfig,
-  resolveCanvasViewerConfig,
-  resolveHtmlViewerConfig,
-  resolveGlossaryConfig,
-  resolveLineNumbersConfig,
-  resolveLinksConfig,
-  resolvePdfGenerationConfig,
-  resolveEpubGenerationConfig,
-  resolveBrailleConfig,
-  resolvePrintConfig,
-  resolveDieCutsConfig,
-} from 'postext';
+import { effectiveConfig, FIGURE_STYLES, isFigureStyle } from 'postext';
 import type { PostextConfig, Resource } from 'postext';
 import { withHyphenationLocale } from '../controls/language/hyphenation.js';
 import { ToolError } from './modelContext.js';
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
-/** `config` as the engine resolves it for a book read in `locale`, with
- *  the sections the engine only resolves when a book sets them (print,
- *  the PDF, the Folio, line numbers, code, links in print, comics, the
- *  contrast check,
- *  the checks of the configuration, page templates, label styles and the
- *  exercise settings)
- *  and the ones the Sandbox reads itself (the guides, the HTML reader).
- *  Throws when the engine cannot resolve the configuration. */
+/** `config` as the engine resolves it for a book read in `locale`
+ *  (`effectiveConfig`, which `postext config --effective` prints too, so
+ *  both give the same sections in the same shapes): every section with its
+ *  defaults, those the engine only resolves when a book sets them
+ *  included. Throws when the engine cannot resolve the configuration. */
 export function resolveEffectiveConfig(config: PostextConfig, locale: string, resources: readonly Resource[] = []): Record<string, unknown> {
-  // An empty document resolves the whole configuration and lays out its
-  // running heads, in a millisecond or two.
-  const resolved = buildDocument({ markdown: '' }, withHyphenationLocale(config, locale)).config;
-  const documentLocale = resolved.locale ?? resolved.bodyText.hyphenation.tag ?? resolved.bodyText.hyphenation.locale;
-  // The engine's own resolution of the exercise settings (only once the
-  // book sets them) is no setting: `exerciseStyles` and `exercises` below
-  // are.
-  const { exerciseSettings: _resolvedExercises, ...rest } = resolved;
-  void _resolvedExercises;
-  return {
-    ...(rest as unknown as Record<string, unknown>),
-    direction: resolved.direction ?? 'ltr',
-    numerals: resolved.numerals ?? 'latn',
-    colorPalette: resolved.colorPalette ?? cloneDefaultColorPalette(),
-    pdfGeneration: resolved.pdfGeneration ?? resolvePdfGenerationConfig(config.pdfGeneration),
-    epubGeneration: resolved.epubGeneration ?? resolveEpubGenerationConfig(config.epubGeneration),
-    braille: resolveBrailleConfig(config.braille, config.locale ?? locale),
-    print: resolved.print ?? resolvePrintConfig(config.print),
-    contrast: resolved.contrast ?? resolveContrastConfig(config.contrast),
-    checks: resolved.checks ?? resolveChecksConfig(config.checks),
-    folio: resolved.folio ?? resolveFolioConfig(config.folio, resolved.page.sizePreset),
-    // Die-cuts (#1565): resolved here while the engine resolves them only
-    // where it lays them out.
-    dieCuts: (resolved as { dieCuts?: unknown }).dieCuts ?? resolveDieCutsConfig(config.dieCuts),
-    lineNumbers: resolved.lineNumbers ?? resolveLineNumbersConfig(config.lineNumbers, resolved.bodyText),
-    codeStyle: resolved.codeStyle ?? resolveCodeStyleConfig(config.codeStyle, resolved.bodyText),
-    links: resolved.links ?? resolveLinksConfig(config.links),
-    comics: resolved.comics ?? resolveComicsConfig(config.comics, documentLocale),
-    debug: resolveDebugConfig(config.debug),
-    htmlViewer: resolveHtmlViewerConfig(config.htmlViewer),
-    canvasViewer: resolveCanvasViewerConfig(config.canvasViewer),
-    resourceTypes: effectiveResourceTypes(config, resources),
-    // Composed pages (#853): lists the engine resolves only when set.
-    pageTemplates: resolved.pageTemplates ?? [],
-    labelStyles: resolved.labelStyles ?? [],
-    frameLooks: resolved.frameLooks ?? [],
-    // Exercises (#1226): resolved apart from the layout, in the document
-    // language; the words the engine prints are no setting.
-    exerciseStyles: resolveExerciseStylesConfig(config.exerciseStyles, documentLocale, resolved.colorPalette),
-    exercises: exerciseSettings(config, documentLocale),
-    glossary: resolved.glossary ?? resolveGlossaryConfig(config.glossary),
-    markdown: { compat: 'gfm', mathml: true, ...config.markdown },
-    ...(config.typography !== undefined ? { typography: config.typography } : {}),
-    ...(config.conditions !== undefined ? { conditions: config.conditions } : {}),
-    ...(config.variables !== undefined ? { variables: config.variables } : {}),
-    ...(config.diagrams !== undefined ? { diagrams: config.diagrams } : {}),
-    ...(config.diagramThemes !== undefined ? { diagramThemes: config.diagramThemes } : {}),
-    ...(config.customFonts !== undefined ? { customFonts: config.customFonts } : {}),
-    ...(config.fontVariations !== undefined ? { fontVariations: config.fontVariations } : {}),
-    ...(config.production !== undefined ? { production: config.production } : {}),
-    ...(config.cover !== undefined ? { cover: config.cover } : {}),
-    ...(config.chapterStyles !== undefined ? { chapterStyles: config.chapterStyles } : {}),
-    ...(config.numbering !== undefined ? { numbering: config.numbering } : {}),
-    ...(config.symbolFont !== undefined ? { symbolFont: config.symbolFont } : {}),
-    ...(config.locale !== undefined ? { locale: config.locale } : {}),
-  };
-}
-
-/** The book's exercise settings as the engine reads them, without the
- *  words and language the resolution carries along. */
-function exerciseSettings(config: PostextConfig, locale: string | undefined): Record<string, unknown> {
-  const settings: Partial<ReturnType<typeof resolveExercisesConfig>> = { ...resolveExercisesConfig(config.exercises, locale) };
-  delete settings.words;
-  delete settings.language;
-  return settings;
+  return effectiveConfig(withHyphenationLocale(config, locale), { locale, resources });
 }
 
 const UNITS = ['cm', 'mm', 'in', 'pt', 'px', 'em', 'rem'] as const;

@@ -32,6 +32,17 @@ Per scoprire come il motore trasforma questa configurazione in pagine impaginate
 
 <Illustration name="OutputTargetsMatrix" data='{"title":"Una sola configurazione genera tutti e cinque gli output di Postext","desc":"Un unico PostextConfig calcola la geometria del documento (VDT) e alimenta Canvas, HTML, PDF di stampa, EPUB 3 e il visualizzatore 3D Folio.","caption":"Configuri il libro una volta sola e Postext lo rende con lo stesso criterio su schermo e su carta.","vdtTitle":"Il tuo libro (VDT)","vdtSub":"Un’unica geometria","targets":[{"name":"Canvas","sub":"Anteprima fedele al pixel nel browser","tag":"Dal vivo"},{"name":"HTML","sub":"Testo selezionabile e accessibile per il web","tag":"DOM"},{"name":"PDF di stampa","sub":"CMYK, abbondanze, segni e PDF/UA taggato","tag":"Stampa"},{"name":"EPUB 3","sub":"E-book a layout fisso o fluido","tag":"eBook"},{"name":"Folio 3D","sub":"Lettura interattiva sfogliando le pagine in 3D","tag":"WebGL"}]}' />
 
+Ogni impostazione di una configurazione è descritta da un JSON Schema (draft 2020-12) generato dai tipi del motore. postext.dev lo serve in [postext.dev/schemas/postext-config.schema.json](/schemas/postext-config.schema.json), e quello di ogni `configVersion` in `postext-config.v<N>.schema.json`. Indicalo in un file di configurazione ed editor come VS Code o gli IDE JetBrains completano ogni chiave, ne mostrano la documentazione e segnalano quella fuori posto o scritta male, che il motore ignorerebbe:
+
+```json
+{
+  "$schema": "https://postext.dev/schemas/postext-config.schema.json",
+  "diagrams": { "theme": "ink", "font": { "family": "body" } }
+}
+```
+
+`postext config --json-schema` stampa lo stesso schema (una sezione con `--section diagrams`), e `postext config --effective` ciò che diventa una configurazione con tutti i valori predefiniti compilati; vedi [Riga di comando](/it/docs/command-line#config). Nel codice, `postext/schema` esporta lo schema come `CONFIG_SCHEMA`, e `effectiveConfig(config)` (da `postext`) restituisce la configurazione effettiva.
+
 ## Indice
 
 Il riferimento è organizzato in venti pagine mirate. Ogni titolo qui sotto apre una pagina del riferimento, seguito dagli argomenti trattati al suo interno.

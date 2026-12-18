@@ -4765,6 +4765,8 @@ export function buildSandboxLabels(t: SandboxTranslator): SandboxLabels {
     diagramsPrintGroupTooltip: t("diagramsPrintGroupTooltip"),
     diagramsMinStrokeWidth: t("diagramsMinStrokeWidth"),
     diagramsMinTextSize: t("diagramsMinTextSize"),
+    diagramsThickenStrokes: t("diagramsThickenStrokes"),
+    diagramsThickenStrokesTooltip: t("diagramsThickenStrokesTooltip"),
     diagramsLookGroup: t("diagramsLookGroup"),
     diagramsLookGroupTooltip: t("diagramsLookGroupTooltip"),
     diagramsTypeLook: t("diagramsTypeLook"),

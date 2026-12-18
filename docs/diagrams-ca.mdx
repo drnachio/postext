@@ -162,11 +162,21 @@ sequenceDiagram
 
 Un diagrama també es pot desar als recursos del llibre, com una imatge o una taula: un recurs de `kind: 'diagram'` amb `diagram: { format: 'mermaid', source, theme? }`, que es col·loca amb una línia `::resource`. El peu, la numeració i la col·locació són els del recurs.
 
+## Subgrafs i enllaços invisibles
+
+Un `subgraph` que fixa la seva pròpia `direction` es disposa així dins d'un diagrama que va en un altre sentit (des de postext 1.148): els passos d'un subgraf `direction LR` queden en una fila dins d'un `flowchart TB`, i els subgrafs s'apilen cap avall. Una fletxa entre un node de dins i un de fora arriba a la caixa del subgraf i continua fins al seu node. Postext respecta la direcció encara que els nodes de dins enllacin amb nodes de fora, cas en què el renderitzador web de Mermaid la ignora.
+
+Un enllaç invisible (`A ~~~ B`) posa B un rang després d'A i els alinea, sense dibuixar cap línia ni reservar-hi espai (des de postext 1.148). Escrit entre ids de subgrafs (`T1 ~~~ T2`), apila el segon subgraf sota el primer: la manera habitual de posar nivells l'un sota l'altre.
+
+En una columna d'una pàgina vertical, una fila d'esquerra a dreta de més de quatre o cinc caixes es redueix per sota de `minScale`. Escriu un procés llarg en `TB`, amb subgrafs `LR` curts per als seus passos, o dona la pàgina al diagrama (`size=page`).
+
 ## Ajust a la columna
 
 Un diagrama es dibuixa a la mida que li donen les seves paraules, compostes al cos del text general. Amb `diagrams.fit: 'column'` (el valor per defecte), un diagrama més ample que la seva columna es redueix fins que hi cap. Per sota de `diagrams.minScale` (0,75) apareix un avís: fes que ocupi tota la pàgina amb `size=page`, divideix el diagrama en dos o gira'l a l'altre sentit (`flowchart TD` en lloc de `LR`). `fit: 'natural'` deixa cada diagrama a la seva pròpia mida. Un diagrama més alt que la pàgina es redueix de la mateixa manera, perquè hi càpiga amb el seu peu en una pàgina: un diagrama mai no es divideix.
 
 `diagrams.print` fixa el traç més fi (`minStrokeWidth`, 0,25 pt) i el text més petit (`minTextSize`, 6 pt) amb què es pot imprimir un diagrama un cop reduït. Si queda per sota d'algun dels dos, un avís diu quin.
+
+Amb `diagrams.print.thickenStrokes` (activat per defecte des de postext 1.148), un diagrama reduït a la seva columna dibuixa amb aquest gruix una línia que s'imprimiria més prima que `minStrokeWidth`, perquè s'imprimeixi i no doni l'avís `hairline`; les línies prou gruixudes conserven el gruix del tema. Desactivat, les línies del tema queden com són i l'avís assenyala les primes. Els llibres desats amb postext 1.147 o anterior que tenen un diagrama el mantenen desactivat (regles 28).
 
 ## L'aspecte d'un diagrama
 
