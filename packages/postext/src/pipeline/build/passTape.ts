@@ -17,7 +17,7 @@
 // This file imports nothing of the engine but `passMade.ts`, which
 // imports nothing: the modules that keep side tables import it.
 
-import { SOURCE_KEYS } from './passMade.js';
+import { SOURCE_KEYS, noteFrozenMade } from './passMade.js';
 import type { Renumbering } from './passRenumber.js';
 
 /** A table another module keeps by an object of the document. */
@@ -296,6 +296,7 @@ export class PassTape {
    *  set on a page behind it is placed again from its first block, with no
    *  page closed. The objects of the setup they point at are left alone. */
   close(pages: readonly unknown[]): void {
+    noteFrozenMade();
     this.named();
     const freeze = (value: unknown): void => {
       if (typeof value !== 'object' || value === null) return;

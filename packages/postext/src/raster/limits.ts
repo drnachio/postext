@@ -5,7 +5,7 @@
  * says. A file that breaks them is a {@link RasterDecodeError}.
  */
 
-import { Unzlib } from 'fflate';
+import { InflateLimitError, unzlibBounded } from '../util/compress.js';
 import { RasterDecodeError } from './types.js';
 
 /** Pixels a picture may have: some 100 million (a 600 ppi scan of an A2
@@ -35,36 +35,16 @@ export function within(bytes: Uint8Array, at: number, length: number, what: stri
   return bytes.subarray(at, at + length);
 }
 
-/** Compressed bytes inflated at a time: at deflate's 1032:1 at most,
- *  about 4 MB of output before the size is checked again. */
-const INFLATE_STEP = 4096;
-
 /** Inflate a zlib stream to at most `max` bytes: past that, or on a
  *  corrupt stream, an error. */
 export function inflateBounded(raw: Uint8Array, max: number, what: string): Uint8Array {
-  const chunks: Uint8Array[] = [];
-  let total = 0;
-  const z = new Unzlib((chunk) => {
-    total += chunk.length;
-    if (total > max) throw new RasterDecodeError(`${what} inflates past its size`);
-    chunks.push(chunk);
-  });
   try {
-    // In slices: fflate inflates all it is given before it hands the
-    // output over, so a bomb pushed whole is paid for in full.
-    if (raw.length === 0) z.push(raw, true);
-    for (let at = 0; at < raw.length; at += INFLATE_STEP) z.push(raw.subarray(at, at + INFLATE_STEP), at + INFLATE_STEP >= raw.length);
+    return unzlibBounded(raw, max);
   } catch (err) {
+    if (err instanceof InflateLimitError) throw new RasterDecodeError(`${what} inflates past its size`);
     if (err instanceof RasterDecodeError) throw err;
     throw new RasterDecodeError(`corrupt ${what} (${(err as Error).message})`);
   }
-  const out = new Uint8Array(total);
-  let o = 0;
-  for (const c of chunks) {
-    out.set(c, o);
-    o += c.length;
-  }
-  return out;
 }
 
 /** Run a decoder, turning whatever it throws (a read past the end of a

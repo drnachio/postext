@@ -1,0 +1,9 @@
+[package]
+name = "postext-compress"
+description = "Pure-Rust zero-dependency DEFLATE (RFC 1951), zlib (RFC 1950), and PKZIP codec for postext."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]

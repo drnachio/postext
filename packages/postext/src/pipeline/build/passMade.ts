@@ -11,6 +11,15 @@
 
 const MADE = Symbol('made by the build before');
 
+/** True once any object has been marked or frozen as made in this runtime;
+ *  lets `standsAsMade` avoid slow `Object.isFrozen` VM calls on fresh builds. */
+let anyMade = false;
+
+/** Record that a tape closed (froze) one or more pages in this runtime. */
+export function noteFrozenMade(): void {
+  anyMade = true;
+}
+
 /** Where a block or a line stands in the source: an edit moves these, for
  *  everything after it, by its length. `breakEnd`: a composed paragraph's
  *  place past a final forced break (`ContentBlock.breakEnd`, #1867). */
@@ -26,13 +35,15 @@ export const BODY_SOURCE_KEYS: ReadonlySet<string> = new Set(['headingSource']);
 /** Whether `value` (a page, a block, a line) stands as the build before
  *  made it: every step after the placing leaves it alone. */
 export function standsAsMade(value: object): boolean {
-  return Object.isFrozen(value) || (value as { [MADE]?: true })[MADE] === true;
+  if (!anyMade) return false;
+  return (value as { [MADE]?: true })[MADE] === true || Object.isFrozen(value);
 }
 
 /** Mark `value` and every object it holds (the words of its lines apart)
  *  as made. Once per object: a page keeps its mark build after build. */
 export function markMade(value: unknown): void {
   if (typeof value !== 'object' || value === null || standsAsMade(value)) return;
+  anyMade = true;
   if (Array.isArray(value)) {
     for (const item of value) markMade(item);
     return;

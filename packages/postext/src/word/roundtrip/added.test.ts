@@ -2,7 +2,7 @@
 // a chapter's start or end, as headings or list items by their style.
 
 import { describe, expect, it } from 'vitest';
-import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
+import { strFromU8, strToU8, unzipSync, zipSync } from '../../util/compress.js';
 import { semanticDocx } from '../semantic/index.js';
 import { applyDocxEdits } from './index.js';
 

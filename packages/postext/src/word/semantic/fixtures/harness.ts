@@ -2,7 +2,7 @@
 // (package structure, well-formed XML, property order, bookmark texts
 // against the map, map offsets against the Markdown).
 
-import { strFromU8, unzipSync } from 'fflate';
+import { strFromU8, unzipSync } from '../../../util/compress.js';
 import { readExportMap } from '../../anchors/exportMap.js';
 import type { ExportMap, MapFragment } from '../../anchors/types.js';
 import { validateDocxPackage } from '../../ooxml/validate.js';

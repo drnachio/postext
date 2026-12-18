@@ -1,4 +1,4 @@
-import { clearCache } from '@chenglou/pretext';
+import { clearPlainCache } from './plain/prepare.js';
 import type { LocaleTag } from '../types.js';
 import { setHyphenationLocale, setHyphenationRules, type HyphenationRules } from '../hyphenation/hyphenate.js';
 import { clearTextWidthCache, evictTextWidths, measurementGeneration } from './canvas.js';
@@ -145,7 +145,7 @@ export function initHyphenator(locale: LocaleTag, rules?: HyphenationRules): voi
  * to ensure accurate measurements.
  */
 export function clearMeasurementCache(): void {
-  clearCache();
+  clearPlainCache();
   clearTextWidthCache();
 }
 
@@ -157,7 +157,7 @@ export function clearMeasurementCache(): void {
  * arrive or leave; {@link clearMeasurementCache} drops every family.
  */
 export function evictFontFamilies(families: Iterable<string>): void {
-  clearCache();
+  clearPlainCache();
   evictTextWidths(families);
 }
 

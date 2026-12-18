@@ -1,6 +1,6 @@
 // Segments of a measured line: extraction, geminate dots, hyphen width,
 // overfull lines and justified space ratios.
-import type { PreparedTextWithSegments, LayoutCursor, LayoutLine } from '@chenglou/pretext';
+import type { PreparedTextWithSegments, LayoutCursor, LayoutLine } from './types.js';
 import type { VDTLineSegment, VDTLine } from '../../vdt.js';
 import type { TextAlign } from '../../types.js';
 import { SOFT_HYPHEN } from '../types.js';

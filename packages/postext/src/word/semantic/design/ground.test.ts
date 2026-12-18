@@ -3,7 +3,7 @@
 // ink, the part's list of chapters stands on it, and a band across the
 // foot of the sheet is drawn from the page's footer, which holds its text.
 
-import { strFromU8, unzlibSync } from 'fflate';
+import { strFromU8, unzlibSync } from '../../../util/compress.js';
 import { describe, expect, it } from 'vitest';
 import { applyDocxEdits } from '../../roundtrip/index.js';
 import { exportDocx, exportProblems } from '../fixtures/harness.js';

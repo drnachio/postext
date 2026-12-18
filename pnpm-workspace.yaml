@@ -2,7 +2,6 @@ packages:
   - "apps/*"
   - "packages/*"
 patchedDependencies:
-  '@chenglou/pretext@1.0.0': patches/@chenglou__pretext@1.0.0.patch
   wawoff2: patches/wawoff2.patch
 overrides:
   # GHSA-g3hv-75wg-m249 (#1412), GHSA-cf2h-pxjq-68xw, GHSA-hqmv-qgp3-jx75 and

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error -- a Node built-in: the package compiles without @types/node.
 import { readFileSync as readFile } from 'node:fs';
-import { unzipSync } from 'fflate';
+import { unzipSync } from '../../util/compress.js';
 import { bitmapInfo, bitmapSize, createBundle, readBundle, resourceFromSpec } from '../../bundle/index.js';
 import { pictureResolution } from '../../word/index.js';
 import type { BundleManifestV2 } from '../../bundle/index.js';

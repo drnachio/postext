@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { strToU8 } from 'fflate';
+import { strToU8 } from '../../util/compress.js';
 import { base64Decode, base64Encode } from './base64.js';
 import { bookmarkEndXml, bookmarkName, bookmarkStartXml, fragmentIdOf, newFragmentId } from './bookmarks.js';
 import { decodeExportMap, decodeOffsetRuns, encodeExportMap, encodeOffsetRuns, readExportMap } from './exportMap.js';

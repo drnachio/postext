@@ -1,0 +1,858 @@
+//! Tokenization, BiDi level cutting, script-context resolution, and TeX/Liang
+//! hyphenation for the unified Rust rich/RTL paragraph measurer (#2406).
+
+use postext_bidi::{AL, R, class_code};
+use postext_hyphen::HyphenDict;
+use postext_kashida::{JT_C, JT_D, JT_L, JT_R, JT_T, joining_type_of};
+use postext_shaping::ShaperRegistry;
+
+use crate::word_measure::{FontSpec, WordMeasureCache};
+
+/// Script context tags matching `ScriptContext` in `measure/script.ts`.
+pub const SC_NONE: u8 = 0;
+pub const SC_LATN: u8 = 1;
+pub const SC_GREK: u8 = 2;
+pub const SC_CYRL: u8 = 3;
+pub const SC_ARAB: u8 = 4;
+pub const SC_HEBR: u8 = 5;
+pub const SC_HANI: u8 = 6;
+
+const GLUE: u16 = 0x00A0;
+
+/// One input span staged by JS: UTF-16 slice `[start..start+len]` in `plain_text`.
+#[derive(Clone, Copy)]
+pub struct SpanIn {
+    pub start: u32,
+    pub len: u32,
+    pub bold: bool,
+    pub italic: bool,
+    pub font_slot: u8,
+}
+
+/// Break point inside a word token (matching `RichBreakPoint`).
+#[derive(Clone, Copy)]
+pub struct BreakPoint {
+    pub char_index: u32,
+    pub width_before: f64,
+    pub bare: bool,
+    pub rest_shift: f64,
+    pub has_rest_shift: bool,
+}
+
+/// Token produced by `tokenize_spans` (zero heap string allocation: references
+/// `plain_text[start..start+len]`).
+#[derive(Clone, Copy)]
+pub struct Token {
+    pub start: u32,
+    pub len: u32,
+    pub bold: bool,
+    pub italic: bool,
+    pub font_slot: u8,
+    pub is_space: bool,
+    pub width: f64,
+    pub hyphen_width: f64,
+    pub bp_start: u32,
+    pub bp_count: u16,
+    pub kashida: f64,
+    pub script_context: u8,
+    pub script_rtl: bool,
+    pub own_pieces: bool,
+    pub own_spacing: f64,
+}
+
+/// Whether `c` is a breaking whitespace code unit (`isBreakingSpaceCode` in `spaces.ts`).
+#[inline]
+pub fn is_breaking_space_u16(c: u16) -> bool {
+    if c == 0x20 {
+        return true;
+    }
+    if c > 0x20 {
+        if !(0x1680..0x3000).contains(&c) {
+            return false;
+        }
+        return c == 0x1680
+            || ((0x2000..=0x200A).contains(&c) && c != 0x2007)
+            || c == 0x2028
+            || c == 0x2029
+            || c == 0x205F;
+    }
+    (0x09..=0x0D).contains(&c)
+}
+
+/// Whether `text` is a character space run (`isCharacterSpaceRun` in `spaces.ts`).
+#[inline]
+pub fn is_character_space_run(text: &[u16]) -> bool {
+    !text.iter().any(|&c| c == 0x20 || (0x09..=0x0D).contains(&c))
+}
+
+/// Whether `text` holds any RTL letter or explicit bidi control (`needsBidi` in `bidi/chars.ts`).
+#[inline]
+pub fn needs_bidi_u16(text: &[u16]) -> bool {
+    for &c in text {
+        if c < 0x0590 {
+            continue;
+        }
+        if (0x0590..=0x08FF).contains(&c)
+            || (0xFB1D..=0xFDFF).contains(&c)
+            || (0xFE70..=0xFEFF).contains(&c)
+            || matches!(c, 0x200F | 0x202B | 0x202E | 0x2067 | 0x2068)
+        {
+            let cls = class_code(u32::from(c));
+            if matches!(cls, R | AL | 16 | 17 | 20 | 21) {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+/// Fast BMP check matching `joiningScriptIn` in `measure/rtl/joining.ts`.
+#[inline]
+pub fn joining_script_in(text: &[u16]) -> bool {
+    for &c in text {
+        if c < 0x0620 {
+            continue;
+        }
+        if c <= 0x064A {
+            if c >= 0x0622 && c != 0x0640 {
+                return true;
+            }
+            if matches!(joining_type_of(u32::from(c)), JT_D | JT_R | JT_L) {
+                return true;
+            }
+            continue;
+        }
+        if (c <= 0x08C8 || (0x1807..=0x18AA).contains(&c) || (0xA840..=0xA872).contains(&c))
+            && matches!(joining_type_of(u32::from(c)), JT_D | JT_R | JT_L)
+        {
+            return true;
+        }
+    }
+    false
+}
+
+#[inline]
+fn joins_in_word(cp: u32) -> bool {
+    matches!(joining_type_of(cp), JT_D | JT_R | JT_L | JT_C | JT_T)
+}
+
+/// Exact match to `insideJoiningWord` in `measure/rtl/joining.ts`.
+#[inline]
+pub fn inside_joining_word(text: &[u16], idx: usize) -> bool {
+    if idx == 0 || idx >= text.len() {
+        return false;
+    }
+    let next = text[idx];
+    if (0xDC00..=0xDFFF).contains(&next) {
+        return true;
+    }
+    if next < 0x0600 && text[idx - 1] < 0x0600 {
+        return false;
+    }
+    let next_type = joining_type_of(u32::from(next));
+    if next_type == JT_T {
+        return joining_script_in(&text[..idx]);
+    }
+    let mut k = idx - 1;
+    while k > 0 && joining_type_of(u32::from(text[k])) == JT_T {
+        k -= 1;
+    }
+    let prev = u32::from(text[k]);
+    joins_in_word(prev) && joining_type_of(prev) != JT_T && joins_in_word(u32::from(next))
+}
+
+/// Fast grapheme count matching `graphemeCount` in `measure/graphemes.ts` for
+/// simple BMP text (no combining marks, joiners, variation selectors, Hangul jamo,
+/// surrogates, or CRLF). Returns `None` if complex segmentation is needed.
+#[inline]
+pub fn simple_grapheme_count(text: &[u16]) -> Option<usize> {
+    let n = text.len();
+    for i in 0..n {
+        let c = text[i];
+        if c < 0x0300 {
+            if c == 0x0D && i + 1 < n && text[i + 1] == 0x0A {
+                return None;
+            }
+            continue;
+        }
+        if (0x0300..=0x036F).contains(&c)
+            || c == 0x200D
+            || (0xFE00..=0xFE0F).contains(&c)
+            || (0x1100..=0x11FF).contains(&c)
+            || (0xD800..=0xDFFF).contains(&c)
+            || (0x0610..=0x061A).contains(&c)
+            || (0x064B..=0x065F).contains(&c)
+            || c == 0x0670
+            || (0x06D6..=0x06ED).contains(&c)
+            || (0x08CA..=0x08FF).contains(&c)
+            || (0x0483..=0x0489).contains(&c)
+            || (0x0591..=0x05C7).contains(&c)
+            || (0x20D0..=0x20F0).contains(&c)
+        {
+            return None;
+        }
+    }
+    Some(n)
+}
+
+/// Whether `c` is a BMP letter (`\p{L}`) in our supported Latin/Greek/Cyrillic/Hebrew/Arabic ranges.
+#[inline]
+fn is_letter_bmp(c: u16) -> bool {
+    (0x0041..=0x005A).contains(&c)
+        || (0x0061..=0x007A).contains(&c)
+        || matches!(c, 0x00AA | 0x00B5 | 0x00BA)
+        || (0x00C0..=0x00D6).contains(&c)
+        || (0x00D8..=0x00F6).contains(&c)
+        || (0x00F8..=0x02C1).contains(&c)
+        || (0x0370..=0x03FF).contains(&c)
+        || (0x0400..=0x052F).contains(&c)
+        || (0x05D0..=0x05EA).contains(&c)
+        || (0x0620..=0x064A).contains(&c)
+        || (0x066E..=0x066F).contains(&c)
+        || (0x0671..=0x06D3).contains(&c)
+        || (0x1E00..=0x1EFF).contains(&c)
+}
+
+/// Script of a single BMP code unit matching `scriptOfChar` in `measure/script.ts`.
+/// Returns `SC_NONE` for Zyyy/Zinh, `SC_LATN..=SC_HEBR`, or `u8::MAX` for other.
+#[inline]
+fn script_of_char_bmp(c: u16) -> u8 {
+    if (0x0041..=0x005A).contains(&c)
+        || (0x0061..=0x007A).contains(&c)
+        || matches!(c, 0x00AA | 0x00BA)
+        || (0x00C0..=0x00D6).contains(&c)
+        || (0x00D8..=0x00F6).contains(&c)
+        || (0x00F8..=0x02B8).contains(&c)
+        || (0x1E00..=0x1EFF).contains(&c)
+    {
+        return SC_LATN;
+    }
+    if (0x0600..=0x0604).contains(&c)
+        || (0x0606..=0x060B).contains(&c)
+        || (0x060D..=0x061A).contains(&c)
+        || (0x061C..=0x061E).contains(&c)
+        || (0x0620..=0x063F).contains(&c)
+        || (0x0641..=0x064A).contains(&c)
+        || (0x0656..=0x066F).contains(&c)
+        || (0x0671..=0x06DC).contains(&c)
+        || (0x06DE..=0x06FF).contains(&c)
+        || (0x0750..=0x077F).contains(&c)
+        || (0x0870..=0x08FF).contains(&c)
+        || (0xFB50..=0xFD3D).contains(&c)
+        || (0xFD40..=0xFDCF).contains(&c)
+        || (0xFDF0..=0xFDFF).contains(&c)
+        || (0xFE70..=0xFE74).contains(&c)
+        || (0xFE76..=0xFEFC).contains(&c)
+    {
+        return SC_ARAB;
+    }
+    if (0x0370..=0x03FF).contains(&c) {
+        return SC_GREK;
+    }
+    if (0x0400..=0x052F).contains(&c) {
+        return SC_CYRL;
+    }
+    if (0x0591..=0x05F4).contains(&c) {
+        return SC_HEBR;
+    }
+    SC_NONE
+}
+
+#[inline]
+fn is_letterless_u16(text: &[u16]) -> bool {
+    if text.is_empty() {
+        return false;
+    }
+    for &c in text {
+        if script_of_char_bmp(c) != SC_NONE {
+            return false;
+        }
+    }
+    true
+}
+
+/// Resolves `ScriptContext` for a letterless word at `[start..end)` in `paragraph`
+/// (with no isolates, matching `resolveScriptContext` in `measure/script.ts`).
+fn resolve_script_context(paragraph: &[u16], start: usize, end: usize, odd: bool, fallback: u8) -> u8 {
+    let counts = |c: u16| -> bool {
+        if !odd {
+            return true;
+        }
+        let cls = class_code(u32::from(c));
+        cls == R || cls == AL
+    };
+    let mut near = SC_NONE;
+    let mut at = start;
+    while at > 0 {
+        at -= 1;
+        let c = paragraph[at];
+        let s = script_of_char_bmp(c);
+        if s != SC_NONE && counts(c) {
+            near = s;
+            break;
+        }
+    }
+    if near == SC_NONE {
+        for &c in &paragraph[end..] {
+            let s = script_of_char_bmp(c);
+            if s != SC_NONE && counts(c) {
+                near = s;
+                break;
+            }
+        }
+    }
+    let is_rtl_sc = |s: u8| s == SC_ARAB || s == SC_HEBR;
+    if near != SC_NONE {
+        return if odd && !is_rtl_sc(near) { SC_NONE } else { near };
+    }
+    if fallback == SC_NONE {
+        return SC_NONE;
+    }
+    if odd && !is_rtl_sc(fallback) { SC_NONE } else { fallback }
+}
+
+/// Measures a letterless word in `script` (`scriptTextWidth` in `measure/script.ts`).
+pub fn measure_script_text_width(
+    reg: &mut ShaperRegistry,
+    cache: &mut WordMeasureCache,
+    font: &FontSpec,
+    word: &[u16],
+    script: u8,
+    rtl: bool,
+    scratch: &mut Vec<u16>,
+) -> Option<f64> {
+    if word.is_empty() {
+        return Some(0.0);
+    }
+    let (lead, trail): (Option<u16>, Option<u16>) = if rtl {
+        match script {
+            SC_ARAB => (Some(0x0628), None),
+            SC_HEBR => (Some(0x05D0), None),
+            _ => (None, Some(after_mark(script))),
+        }
+    } else {
+        (None, Some(after_mark(script)))
+    };
+
+    // Measure `lead + trail` (2 code units).
+    scratch.clear();
+    if let Some(ch) = lead {
+        scratch.push(ch);
+        scratch.push(GLUE);
+    }
+    if let Some(ch) = trail {
+        scratch.push(GLUE);
+        scratch.push(ch);
+    }
+    let mark_w = cache.measure(reg, font, scratch, rtl, false)?.advance;
+
+    // Measure `lead + word + trail`.
+    scratch.clear();
+    if let Some(ch) = lead {
+        scratch.push(ch);
+        scratch.push(GLUE);
+    }
+    scratch.extend_from_slice(word);
+    if let Some(ch) = trail {
+        scratch.push(GLUE);
+        scratch.push(ch);
+    }
+    let full_w = cache.measure(reg, font, scratch, rtl, false)?.advance;
+    Some((full_w - mark_w).max(0.0))
+}
+
+#[inline]
+fn after_mark(script: u8) -> u16 {
+    match script {
+        SC_LATN => b'n' as u16,
+        SC_GREK => 0x03BD,
+        SC_CYRL => 0x043D,
+        SC_ARAB => 0x060E,
+        SC_HEBR => 0xFB29,
+        SC_HANI => 0x4E00,
+        _ => b'n' as u16,
+    }
+}
+
+/// Whether `c` is matched by `LEGACY_WORD_RE` in `hyphenation/liang.ts` (case-insensitive).
+#[inline]
+fn is_legacy_word_char(c: u16) -> bool {
+    let lc = lowercase_bmp_1to1(c);
+    (0x0061..=0x007A).contains(&lc)
+        || (0x0030..=0x0039).contains(&lc)
+        || matches!(lc, 0x0027 | 0x005F | 0x00AD | 0x200D | 0x2019)
+        || (0x00DF..=0x00EF).contains(&lc)
+        || (0x00F1..=0x00F6).contains(&lc)
+        || (0x00F8..=0x00FD).contains(&lc)
+}
+
+#[inline]
+fn lowercase_bmp_1to1(c: u16) -> u16 {
+    if (0x0041..=0x005A).contains(&c) || (0x00C0..=0x00D6).contains(&c) || (0x00D8..=0x00DE).contains(&c) {
+        c + 0x20
+    } else {
+        c
+    }
+}
+
+/// Quick check matching `mayBeUrlLike` in `tokenize.ts` (`http(s)://`, `ftp://`, `www.`, `10.xxxx/`).
+#[inline]
+fn may_be_url_like(w: &[u16]) -> bool {
+    if w.len() < 5 {
+        return false;
+    }
+    let c0 = w[0];
+    if !matches!(c0, 0x68 | 0x48 | 0x66 | 0x46 | 0x77 | 0x57 | 0x31 | 0xAD) {
+        return false;
+    }
+    let lo = |c: u16| if (0x41..=0x5A).contains(&c) { c + 32 } else { c };
+    if w.len() >= 7
+        && lo(w[0]) == b'h' as u16
+        && lo(w[1]) == b't' as u16
+        && lo(w[2]) == b't' as u16
+        && lo(w[3]) == b'p' as u16
+        && ((w[4] == b':' as u16 && w[5] == b'/' as u16 && w[6] == b'/' as u16)
+            || (w.len() >= 8
+                && lo(w[4]) == b's' as u16
+                && w[5] == b':' as u16
+                && w[6] == b'/' as u16
+                && w[7] == b'/' as u16))
+    {
+        return true;
+    }
+    if w.len() >= 6
+        && lo(w[0]) == b'f' as u16
+        && lo(w[1]) == b't' as u16
+        && lo(w[2]) == b'p' as u16
+        && w[3] == b':' as u16
+        && w[4] == b'/' as u16
+        && w[5] == b'/' as u16
+    {
+        return true;
+    }
+    if lo(w[0]) == b'w' as u16 && lo(w[1]) == b'w' as u16 && lo(w[2]) == b'w' as u16 && w[3] == b'.' as u16 {
+        return true;
+    }
+    if w[0] == b'1' as u16 && w[1] == b'0' as u16 && w[2] == b'.' as u16 {
+        let mut k = 3;
+        while k < w.len() && (b'0' as u16..=b'9' as u16).contains(&w[k]) {
+            k += 1;
+        }
+        if k >= 7 && k < w.len() && w[k] == b'/' as u16 {
+            return true;
+        }
+    }
+    false
+}
+
+/// Reusable tokenization & hyphenation scratch.
+#[derive(Default)]
+pub struct TokenizeScratch {
+    pub tokens: Vec<Token>,
+    pub bps: Vec<BreakPoint>,
+    padded: Vec<u16>,
+    hy_points: Vec<u8>,
+    hy_breaks: Vec<u16>,
+    word_bps: Vec<(u32, bool)>,
+    mark_buf: Vec<u16>,
+    parts: Vec<(usize, usize, bool)>,
+}
+
+/// Configuration for `tokenize_spans`.
+pub struct TokenizeConfig<'a> {
+    pub fonts: &'a [FontSpec],
+    pub face_reads_script_mask: u8,
+    pub should_hyphenate: bool,
+    pub hyphen_dict: Option<&'a HyphenDict>,
+    pub hyphen_left_min: usize,
+    pub hyphen_right_min: usize,
+    pub hyphen_min_word_len: usize,
+    pub letter_spacing_px: f64,
+    pub word_spacing_px: f64,
+    pub script_context_enabled: bool,
+    pub has_measure_lang: bool,
+    pub own_pieces: bool,
+    pub fallback_script: u8,
+    pub slash_breaks: bool,
+    pub bidi_levels: Option<&'a [u8]>,
+    pub bidi_uniform: bool,
+}
+
+/// Tokenizes and measures all spans of a standard rich/RTL paragraph.
+/// Returns `false` if any construct requires the JS fallback path.
+pub fn tokenize_spans(
+    reg: &mut ShaperRegistry,
+    cache: &mut WordMeasureCache,
+    text: &[u16],
+    spans: &[SpanIn],
+    cfg: &TokenizeConfig<'_>,
+    sc: &mut TokenizeScratch,
+) -> bool {
+    sc.tokens.clear();
+    sc.bps.clear();
+
+    // Quick reject characters handled exclusively on the TS path:
+    // soft hyphens (U+00AD), zero-width spaces (U+200B), Catalan middle dot (U+00B7),
+    // or non-ASCII characters above U+00FF when hyphenation is active (e.g. Greek/extended
+    // chars that might need Unicode lowercase outside Latin-1).
+    for &c in text {
+        if c == 0x00AD || c == 0x200B || c == 0x00B7 {
+            return false;
+        }
+        if cfg.should_hyphenate
+            && c > 0x00FF
+            && !matches!(c, 0x2013 | 0x2014 | 0x2018 | 0x2019 | 0x201C | 0x201D | 0x2026)
+        {
+            return false;
+        }
+    }
+
+    let mut span_space_w = [-1.0_f64; 4];
+    let mut span_hyphen_w = [-1.0_f64; 4];
+    let space_u16 = [0x0020_u16];
+    let hyphen_u16 = [0x002D_u16];
+
+    for span in spans {
+        let s_start = span.start as usize;
+        let s_len = span.len as usize;
+        if s_len == 0 {
+            continue;
+        }
+        let s_end = (s_start + s_len).min(text.len());
+        let font_idx = usize::from(span.font_slot);
+        let Some(font) = cfg.fonts.get(font_idx) else {
+            return false;
+        };
+        let span_reads_script = cfg.script_context_enabled && ((cfg.face_reads_script_mask >> font_idx) & 1) != 0;
+        let span_needs_context =
+            cfg.script_context_enabled && (span_reads_script || (cfg.bidi_levels.is_some() && cfg.has_measure_lang));
+
+        // Split span into breaking-space runs and word runs, cutting non-spaces at BiDi level changes.
+        sc.parts.clear();
+        let mut i = s_start;
+        while i < s_end {
+            let run_start = i;
+            let is_sp = is_breaking_space_u16(text[i]);
+            i += 1;
+            while i < s_end && is_breaking_space_u16(text[i]) == is_sp {
+                i += 1;
+            }
+            if is_sp || cfg.bidi_uniform {
+                sc.parts.push((run_start, i, is_sp));
+            } else if let Some(levels) = cfg.bidi_levels {
+                let mut piece_start = run_start;
+                for k in (run_start + 1)..i {
+                    if levels[k] == levels[k - 1] || inside_joining_word(&text[run_start..i], k - run_start) {
+                        continue;
+                    }
+                    if (0xDC00..=0xDFFF).contains(&text[k]) {
+                        continue;
+                    }
+                    sc.parts.push((piece_start, k, false));
+                    piece_start = k;
+                }
+                sc.parts.push((piece_start, i, false));
+            } else {
+                sc.parts.push((run_start, i, false));
+            }
+        }
+
+        for pi in 0..sc.parts.len() {
+            let (p_start, p_end, is_sp) = sc.parts[pi];
+            let part = &text[p_start..p_end];
+
+            if is_sp {
+                let mut w = if part.len() == 1 && part[0] == 0x20 && cfg.letter_spacing_px == 0.0 {
+                    if span_space_w[font_idx] < 0.0 {
+                        let Some(m) = cache.measure(reg, font, &space_u16, false, false) else {
+                            return false;
+                        };
+                        span_space_w[font_idx] = m.advance;
+                    }
+                    span_space_w[font_idx]
+                } else {
+                    let Some(m) = cache.measure(reg, font, part, false, false) else {
+                        return false;
+                    };
+                    let tr = if cfg.letter_spacing_px == 0.0 {
+                        0.0
+                    } else {
+                        let Some(gc) = simple_grapheme_count(part) else {
+                            return false;
+                        };
+                        cfg.letter_spacing_px * (gc as f64)
+                    };
+                    m.advance + tr
+                };
+                if cfg.word_spacing_px != 0.0 {
+                    w = (w + cfg.word_spacing_px).max(0.0);
+                }
+                sc.tokens.push(Token {
+                    start: p_start as u32,
+                    len: (p_end - p_start) as u32,
+                    bold: span.bold,
+                    italic: span.italic,
+                    font_slot: span.font_slot,
+                    is_space: true,
+                    width: w,
+                    hyphen_width: 0.0,
+                    bp_start: 0,
+                    bp_count: 0,
+                    kashida: 0.0,
+                    script_context: SC_NONE,
+                    script_rtl: false,
+                    own_pieces: false,
+                    own_spacing: 0.0,
+                });
+                continue;
+            }
+
+            if may_be_url_like(part) {
+                return false;
+            }
+            if cfg.slash_breaks && part.contains(&(b'/' as u16)) {
+                return false;
+            }
+
+            // Resolve word script / RTL context.
+            let mut word_sc = SC_NONE;
+            let mut word_rtl = false;
+            let mut has_piece_script = false;
+            if span_needs_context {
+                let rtl = cfg.bidi_levels.is_some_and(|lv| (lv[p_start] & 1) == 1);
+                if !span_reads_script {
+                    if rtl && cfg.has_measure_lang {
+                        word_rtl = true;
+                    }
+                } else if !is_letterless_u16(part) {
+                    if rtl {
+                        word_rtl = true;
+                    } else if part.iter().any(|&c| script_of_char_bmp(c) == SC_NONE) {
+                        has_piece_script = true;
+                    }
+                } else {
+                    word_sc = resolve_script_context(text, p_start, p_end, rtl, cfg.fallback_script);
+                    word_rtl = rtl;
+                }
+            }
+
+            let untracked = word_sc == SC_ARAB;
+            let joining = joining_script_in(part);
+            let word_spacing =
+                if untracked || cfg.letter_spacing_px == 0.0 || joining { 0.0 } else { cfg.letter_spacing_px };
+
+            // Collect break points (hard hyphens + TeX/Liang dictionary syllables).
+            sc.word_bps.clear();
+            let part_len = part.len();
+            if part_len >= 3 {
+                for k in 1..(part_len - 1) {
+                    if part[k] == b'-' as u16 && is_letter_bmp(part[k - 1]) && is_letter_bmp(part[k + 1]) {
+                        sc.word_bps.push(((k + 1) as u32, true));
+                    }
+                }
+            }
+            if cfg.should_hyphenate
+                && !joining
+                && let Some(dict) = cfg.hyphen_dict
+            {
+                let mut r_idx = 0;
+                while r_idx < part_len {
+                    while r_idx < part_len && !is_legacy_word_char(part[r_idx]) {
+                        r_idx += 1;
+                    }
+                    let r_start = r_idx;
+                    while r_idx < part_len && is_legacy_word_char(part[r_idx]) {
+                        r_idx += 1;
+                    }
+                    let r_len = r_idx - r_start;
+                    if r_len >= cfg.hyphen_min_word_len {
+                        sc.padded.clear();
+                        sc.padded.reserve(r_len + 2);
+                        sc.padded.push(b'_' as u16);
+                        for &c in &part[r_start..r_idx] {
+                            sc.padded.push(lowercase_bmp_1to1(c));
+                        }
+                        sc.padded.push(b'_' as u16);
+                        let count = dict.hyphenate_padded(
+                            &sc.padded,
+                            cfg.hyphen_left_min,
+                            cfg.hyphen_right_min,
+                            &mut sc.hy_points,
+                            &mut sc.hy_breaks,
+                        );
+                        for bi in 0..count {
+                            let pos = (r_start + usize::from(sc.hy_breaks[bi])) as u32;
+                            if pos > 0 && (pos as usize) < part_len {
+                                // Hard hyphen wins over soft hyphen at same position.
+                                if !sc.word_bps.iter().any(|&(p, _)| p == pos) {
+                                    sc.word_bps.push((pos, false));
+                                }
+                            }
+                        }
+                    }
+                }
+                if sc.word_bps.len() > 1 {
+                    sc.word_bps.sort_unstable_by_key(|&(pos, _)| pos);
+                }
+            }
+
+            // If a word has `wordPieceScript` AND break points, bail to TS to avoid subtle piece script diffs.
+            if has_piece_script && !sc.word_bps.is_empty() {
+                return false;
+            }
+
+            // Measure whole word width.
+            let base_w = if word_sc != SC_NONE {
+                let Some(w) = measure_script_text_width(reg, cache, font, part, word_sc, word_rtl, &mut sc.mark_buf)
+                else {
+                    return false;
+                };
+                w
+            } else {
+                let Some(m) = cache.measure(reg, font, part, word_rtl, false) else {
+                    return false;
+                };
+                m.advance
+            };
+            let track_w = if word_spacing == 0.0 {
+                0.0
+            } else {
+                let Some(gc) = simple_grapheme_count(part) else {
+                    return false;
+                };
+                word_spacing * (gc as f64)
+            };
+            let whole_w = base_w + track_w;
+
+            let bp_start = sc.bps.len() as u32;
+            let mut hyphen_w = 0.0;
+            if !sc.word_bps.is_empty() {
+                if span_hyphen_w[font_idx] < 0.0 {
+                    let Some(m) = cache.measure(reg, font, &hyphen_u16, false, false) else {
+                        return false;
+                    };
+                    span_hyphen_w[font_idx] = m.advance;
+                }
+                hyphen_w = span_hyphen_w[font_idx] + cfg.letter_spacing_px;
+
+                for &(char_index, bare) in &sc.word_bps {
+                    let head = &part[..char_index as usize];
+                    let head_base = if word_sc != SC_NONE {
+                        let Some(w) =
+                            measure_script_text_width(reg, cache, font, head, word_sc, word_rtl, &mut sc.mark_buf)
+                        else {
+                            return false;
+                        };
+                        w
+                    } else {
+                        let Some(m) = cache.measure(reg, font, head, word_rtl, false) else {
+                            return false;
+                        };
+                        m.advance
+                    };
+                    let head_tr = if word_spacing == 0.0 {
+                        0.0
+                    } else {
+                        let Some(gc) = simple_grapheme_count(head) else {
+                            return false;
+                        };
+                        word_spacing * (gc as f64)
+                    };
+                    let width_before = head_base + head_tr;
+
+                    // `ownPieces` rest shift (#770) when shaping in document's own language.
+                    let mut rest_shift = 0.0;
+                    let mut has_rest_shift = false;
+                    if cfg.own_pieces {
+                        let tail = &part[char_index as usize..];
+                        if tail.len() > 32 {
+                            return false;
+                        }
+                        let tail_base = if word_sc != SC_NONE {
+                            let Some(w) =
+                                measure_script_text_width(reg, cache, font, tail, word_sc, word_rtl, &mut sc.mark_buf)
+                            else {
+                                return false;
+                            };
+                            w
+                        } else {
+                            let Some(m) = cache.measure(reg, font, tail, word_rtl, false) else {
+                                return false;
+                            };
+                            m.advance
+                        };
+                        let tail_tr = if word_spacing == 0.0 {
+                            0.0
+                        } else {
+                            let Some(gc) = simple_grapheme_count(tail) else {
+                                return false;
+                            };
+                            word_spacing * (gc as f64)
+                        };
+                        rest_shift = (tail_base + tail_tr) - (whole_w - width_before);
+                        has_rest_shift = true;
+                    }
+
+                    sc.bps.push(BreakPoint { char_index, width_before, bare, rest_shift, has_rest_shift });
+                }
+            }
+            let bp_count = (sc.bps.len() as u32 - bp_start) as u16;
+
+            sc.tokens.push(Token {
+                start: p_start as u32,
+                len: (p_end - p_start) as u32,
+                bold: span.bold,
+                italic: span.italic,
+                font_slot: span.font_slot,
+                is_space: false,
+                width: whole_w,
+                hyphen_width: hyphen_w,
+                bp_start,
+                bp_count,
+                kashida: 0.0,
+                script_context: word_sc,
+                script_rtl: word_rtl,
+                own_pieces: cfg.own_pieces && bp_count > 0,
+                own_spacing: word_spacing,
+            });
+        }
+    }
+
+    // If multi-span paragraph has adjacent joining-script runs, bail to TS for `joinStyledRuns`.
+    if spans.len() > 1 && sc.tokens.len() > 1 {
+        for i in 0..(sc.tokens.len() - 1) {
+            let a = sc.tokens[i];
+            let b = sc.tokens[i + 1];
+            if !a.is_space && !b.is_space && a.len > 0 && b.len > 0 {
+                let a_last = text[(a.start + a.len - 1) as usize];
+                let b_first = text[b.start as usize];
+                if a_last >= 0x0600 || b_first >= 0x0600 {
+                    // Check if joining across the boundary.
+                    sc.mark_buf.clear();
+                    sc.mark_buf.extend_from_slice(&text[a.start as usize..(a.start + a.len) as usize]);
+                    let split_at = sc.mark_buf.len();
+                    sc.mark_buf.extend_from_slice(&text[b.start as usize..(b.start + b.len) as usize]);
+                    if inside_joining_word(&sc.mark_buf, split_at) {
+                        return false;
+                    }
+                }
+            }
+        }
+    }
+
+    // Character-space runs at paragraph edges stay as text (#1805).
+    if let Some(first) = sc.tokens.first_mut()
+        && first.is_space
+        && is_character_space_run(&text[first.start as usize..(first.start + first.len) as usize])
+    {
+        first.is_space = false;
+    }
+    if let Some(last) = sc.tokens.last_mut()
+        && last.is_space
+        && is_character_space_run(&text[last.start as usize..(last.start + last.len) as usize])
+    {
+        last.is_space = false;
+    }
+
+    true
+}

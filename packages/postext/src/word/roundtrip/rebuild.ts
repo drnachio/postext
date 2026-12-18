@@ -7,7 +7,7 @@
 // chapters) and what the book was like, so a book that changed since is
 // told apart; then the import still runs, against the book as it is now.
 
-import { unzipSync } from 'fflate';
+import { unzipSync } from '../../util/compress.js';
 import type { PostextConfig, Resource } from '../../types.js';
 import { readExportMap, xmlPartText } from '../anchors/exportMap.js';
 import { readExportTrace, traceId, type ExportTrace } from '../anchors/trace.js';

@@ -178,7 +178,7 @@ const SVG_FONTS_VIRTUAL_ID = '\0postext:mathjax-svg-tex-fonts';
 /**
  * Rolldown plugin that pre-evaluates MathJax's 24 SVG TeX glyph-path tables
  * (`output/svg/fonts/tex/*.js`, ~1.1 MB combined with their common metrics)
- * into a single raw-DEFLATE + base64 JSON blob inflated once via `fflate` when
+ * into a single raw-DEFLATE + base64 JSON blob inflated once via `inflateRaw` when
  * the lazily-imported MathJax bundle loads.
  */
 function compressSvgTexFonts(mathjaxDir) {
@@ -200,16 +200,16 @@ function compressSvgTexFonts(mathjaxDir) {
     byFile.set(file, exportName);
     payload[exportName] = mod[exportName];
   }
-  const fflateEsm = join(dirname(require.resolve('fflate/package.json')), 'esm', 'browser.js');
+  const inflateRawPath = join(root, 'src', 'util', 'inflateRaw.ts');
   const packed = deflateRawSync(Buffer.from(JSON.stringify(payload), 'utf8'), { level: 9 }).toString('base64');
   const virtualCode = [
-    `import { inflateSync } from ${JSON.stringify(fflateEsm)};`,
+    `import { inflateRaw } from ${JSON.stringify(inflateRawPath)};`,
     `const PACKED = ${JSON.stringify(packed)};`,
     'function unpack() {',
     '  const bin = atob(PACKED);',
     '  const bytes = new Uint8Array(bin.length);',
     '  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);',
-    '  return JSON.parse(new TextDecoder().decode(inflateSync(bytes)));',
+    '  return JSON.parse(new TextDecoder().decode(inflateRaw(bytes)));',
     '}',
     'export const FONTS = unpack();',
   ].join('\n');

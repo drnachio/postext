@@ -14,7 +14,6 @@ import os400i from '../fonts/OpenSans-400i.ttf' with { type: 'file' };
 import os600 from '../fonts/OpenSans-600.ttf' with { type: 'file' };
 import os700 from '../fonts/OpenSans-700.ttf' with { type: 'file' };
 import os700i from '../fonts/OpenSans-700i.ttf' with { type: 'file' };
-import harfbuzz from '../../postext/dist/shaping/harfbuzz.wasm' with { type: 'file' };
 import fogra27 from 'postext/icc/fogra27.icc' with { type: 'file' };
 import fogra28 from 'postext/icc/fogra28.icc' with { type: 'file' };
 import fogra29 from 'postext/icc/fogra29.icc' with { type: 'file' };
@@ -67,8 +66,4 @@ export function readEmbedded(path: string): Uint8Array {
 export function iccProfile(name: string): Uint8Array | undefined {
   const path = ICC[name];
   return path ? readEmbedded(path) : undefined;
-}
-
-export function harfbuzzWasm(): Uint8Array {
-  return readEmbedded(harfbuzz);
 }

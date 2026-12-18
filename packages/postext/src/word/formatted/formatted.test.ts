@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { strFromU8 } from 'fflate';
+import { strFromU8 } from '../../util/compress.js';
 import type { PostextConfig, Resource, TableCell, VDTDocument } from '../../index.js';
 import { documentDisplayList } from '../../paint/displayList/index.js';
 import type { DisplayItem, DisplayPage } from '../../paint/displayList/types.js';

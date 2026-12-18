@@ -4,7 +4,7 @@
 import type { LineIteration, StepJump } from './lineIteration.js';
 import { type ResolvedConfig, type VDTDocument, type VDTColumn, type VDTLine, type VDTBlock, type VDTPage, createVDTBlock } from '../../../../vdt.js';
 import type { PassState } from '../state.js';
-import { type PlacementCursor, columnClosesPage, resetLinePositions, placeBlockInColumn, advanceToNextColumn, bandColumns, currentBand } from '../../../blocks/placement.js';
+import { type PlacementCursor, columnClosesPage, resetLinePositionsInPlace, placeBlockInColumn, advanceToNextColumn, bandColumns, currentBand } from '../../../blocks/placement.js';
 import type { ContentBlock } from '../../../../parse/index.js';
 import type { BlockIteration } from '../blocks/blockIteration.js';
 import { chooseParagraphSplit } from '../../../blocks/orphanWidow.js';
@@ -244,7 +244,7 @@ export function createLineSplit(deps: LineSplitDeps) {
         blk.contentIndex = blockTurn.blockIdx;
         stampBlockExtras(blk, rawBlock);
         if (blockTurn.partIndex === 0) { blk.headingLevel = headingLevel; if (numberPrefix) { blk.numberPrefix = numberPrefix; if (numberSeparator !== undefined) blk.numberSeparator = numberSeparator; } if (headingNumber !== undefined) blk.headingNumber = headingNumber; }
-        blk.lines = resetLinePositions(splitLines, style.lineHeightPx);
+        blk.lines = resetLinePositionsInPlace(splitLines, style.lineHeightPx);
         blk.dirty = false;
         blk.snappedToGrid = false;
         if (splitLines.length > 0) {

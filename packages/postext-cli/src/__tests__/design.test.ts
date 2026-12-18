@@ -17,7 +17,7 @@ function run(args: string[], cwd: string) {
 }
 
 async function manifestOf(file: string): Promise<{ design?: { parts: string[] }; chapters: unknown[]; config: Record<string, unknown> }> {
-  const { unzipSync, strFromU8 } = await import(Bun.resolveSync('fflate', POSTEXT)) as {
+  const { unzipSync, strFromU8 } = await import(Bun.resolveSync('fflate', resolve(POSTEXT, '..', 'postext-epub'))) as {
     unzipSync: (b: Uint8Array) => Record<string, Uint8Array>;
     strFromU8: (b: Uint8Array) => string;
   };

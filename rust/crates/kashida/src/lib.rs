@@ -5,13 +5,18 @@
 mod data;
 mod patterns;
 
-use data::{
-    ASTRAL_JOINING_TYPE_RANGES, BMP_JOINING_TYPE_RANGES, GROUP_COUNT, JOINING_GROUP_RANGES, JT_C, JT_D, JT_L, JT_R,
-    JT_T, JT_U, NO_GROUP,
-};
+use data::{ASTRAL_JOINING_TYPE_RANGES, BMP_JOINING_TYPE_RANGES, GROUP_COUNT, JOINING_GROUP_RANGES, NO_GROUP};
 use patterns::{CompiledRule, CompiledToken, Weight, compile_preset};
 
+pub use data::{JT_C, JT_D, JT_L, JT_R, JT_T, JT_U};
 pub use patterns::{PRESET_NASKH, PRESET_NASTALIQ, PRESET_SIMPLE};
+
+/// Returns the Unicode `Joining_Type` constant (`JT_U`, `JT_T`, `JT_C`, `JT_D`,
+/// `JT_R`, or `JT_L`) for Unicode scalar value `cp`.
+#[inline]
+pub fn joining_type_of(cp: u32) -> u8 {
+    if cp < 0x10000 { joining_type_bmp_search(cp as u16) } else { joining_type_astral_search(cp) }
+}
 
 const TATWEEL: u32 = 0x0640;
 const ZWNJ: u32 = 0x200C;

@@ -3,7 +3,7 @@
 // `map` arrays are stored as runs of consecutive offsets (`m`), which the
 // deflate pass then shrinks further; decoding restores them exactly.
 
-import { deflateSync, inflateSync, strFromU8, strToU8 } from 'fflate';
+import { deflateSync, inflateSync, strFromU8, strToU8 } from '../../util/compress.js';
 import { attr, children, escapeAttr, localName, parseXml, textOf } from '../xml.js';
 import { base64Decode, base64Encode } from './base64.js';
 import { EXPORT_MAP_NS, EXPORT_MAP_ROOT, type ExportMap, type ExportName, type ExportVariant, type MapFragment } from './types.js';

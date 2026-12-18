@@ -8,11 +8,10 @@ import { HB_CLASS_INVISIBLE, HB_CLASS_SPACE, instantiateHarfBuzzSync, loadHarfBu
 
 // The command line's own body face: a full Latin face with GPOS kerning.
 const GARAMOND = new Uint8Array(readFileSync(new URL('../../../postext-cli/fonts/EBGaramond-400.ttf', import.meta.url)));
-const WASM = readFileSync(new URL('../../node_modules/harfbuzzjs/dist/harfbuzz.wasm', import.meta.url));
 
 let hb: HarfBuzz;
 beforeAll(async () => {
-  hb = await loadHarfBuzz(WASM);
+  hb = await loadHarfBuzz();
 });
 
 /** The run's advance as fontkit lays it out: design advances and GPOS. */
@@ -23,7 +22,7 @@ function fontkitAdvance(text: string): number {
 
 describe('HarfBuzz measure (#1942)', () => {
   it('starts at once as well as from a promise', () => {
-    const sync = instantiateHarfBuzzSync(WASM);
+    const sync = instantiateHarfBuzzSync();
     const font = sync.openFont(GARAMOND, {});
     expect(sync.measure(font, 'officers').advance).toBe(hb.measure(hb.openFont(GARAMOND, {}), 'officers').advance);
   });

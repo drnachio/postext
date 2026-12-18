@@ -2,7 +2,7 @@
 // body blocks, footnotes and endnotes, pictures, core properties and the
 // import template a Postext export embeds. Runs in the browser and in Node.
 
-import { unzipSync } from 'fflate';
+import { unzipSync } from '../util/compress.js';
 import type { WordDocument, WordMedia } from './model.js';
 import { child, textOf, parseXml, localName } from './xml.js';
 import { type ReadContext, readBlocks, readNotes } from './docxRead/body.js';

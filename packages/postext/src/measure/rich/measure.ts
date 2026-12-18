@@ -32,6 +32,7 @@ import { type RichToken, tokenFont, expandSmallCaps, type RichBreakPoint } from 
 import { greedyRules, ruleBackoff, noteLineEnd } from './greedyRules.js';
 import { ownRest, markRestShifts, withLeadingHyphen, MAX_RAGGED_HYPHEN_RUN, trailingSpaceWidth, splitToken, isDivisible, emergencySplit, gluedTailLength, lastPlainBreakInGroup, lastSyllableInGroup } from './wordBreaks.js';
 import { trySingleLineRich } from './singleLine.js';
+import { measureRichWasm } from './measureWasm.js';
 
 /**
  * Measure a rich text block with mixed font weights.
@@ -141,6 +142,8 @@ function measureRichText(
   if ((cjkText && composesAsCjk(plainText) && !hasTabs) || annotated || dashRow) {
     return composeCjkParagraph(hasTabs ? tabsAsSpaces(spans) : spans, normalFont, boldFont, italicFont, boldItalicFont, maxWidthPx, lineHeightPx, options);
   }
+  const wasmMeasured = measureRichWasm(spans, plainText, normalFont, boldFont, italicFont, boldItalicFont, maxWidthPx, lineHeightPx, options, cjkText, hasTabs);
+  if (wasmMeasured !== null) return wasmMeasured;
 
   const shouldHyphenate = options?.hyphenate ?? false;
   // Each line's start: its indent past its inset beside a picture (#627).

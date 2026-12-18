@@ -2,7 +2,7 @@
 // (#1964). Both written with no dependency but fflate's deflate: a PNG of
 // RGBA rows, a baseline TIFF of RGB strips (alpha flattened on white).
 
-import { zlibSync } from 'fflate';
+import { zlibSync } from '../../util/compress.js';
 import type { JatsRaster } from '../types.js';
 
 const CRC_TABLE = (() => {

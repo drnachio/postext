@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error -- a Node built-in: the package compiles without @types/node.
 import { readFileSync } from 'node:fs';
-import { strToU8, zipSync } from 'fflate';
+import { strToU8, zipSync } from '../util/compress.js';
 import { parseMarkdown } from '../parse/index.js';
 import type { PostextConfig } from '../types.js';
 import { analyzeDocx } from './analyze.js';

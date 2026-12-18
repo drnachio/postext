@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { strFromU8, unzipSync } from 'fflate';
+import { strFromU8, unzipSync } from '../../util/compress.js';
 import { readDocx } from '../docxRead.js';
 import { parseXml, descendants, attr, child, children } from '../xml.js';
 import { bookmarkEndXml, bookmarkName, bookmarkStartXml, newFragmentId } from '../anchors/bookmarks.js';

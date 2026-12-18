@@ -2,7 +2,7 @@
 // book exported by either writer, and edits to document.xml made the way
 // Word writes them.
 
-import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
+import { strFromU8, strToU8, unzipSync, zipSync } from '../../util/compress.js';
 import { expect } from 'vitest';
 import type { Resource } from '../../types.js';
 import type { WordChapterInput } from '../semantic/types.js';

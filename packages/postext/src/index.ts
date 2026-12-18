@@ -664,7 +664,7 @@ export type {
   VDTDropCap,
 } from './vdt.js';
 export { resourceBlockToPage, resourceBlockToLocal, resourceBlockRectToPage, tableFrameOutline, tableCellFill, tableCellFillRects } from './vdt.js';
-export { flowToPage, pageToFlow, flowRectToPage, pageRectToFlow, pageIsVertical, pageIsMirrored, verticalFlowOf, lineTextAlign, leaderRuleGeometry, DEFAULT_CENTRAL_BASELINE, pageHeadingBlocks } from './vdt.js';
+export { flowToPage, pageToFlow, flowRectToPage, pageRectToFlow, pageIsVertical, pageIsMirrored, verticalFlowOf, lineTextAlign, leaderRuleGeometry, DEFAULT_CENTRAL_BASELINE, pageHeadingBlocks, encodeCompactVdt, decodeCompactVdt, verifyCompactVdt, inspectCompactVdt, type CompactVdtInfo } from './vdt.js';
 export { verticalOrientation, verticalRuns, uaxVerticalOrientation, isVerticalCell, verticalCellEms, CORNER_OFFSET_EM, uprightDigitRuns, forcedVerticalRuns, segmentOrientation } from './writing/writingMode.js';
 export { graphemesOf, cutsBetweenGraphemes } from './measure/graphemes.js'; /* Thai, Lao, Khmer and Myanmar line breaks from ICU's word lists (#2015): */ export { loadWordLists, loadContentWordLists, contentNeedsWordLists, wordListReady, wordListNotices, wordListBreaks, hasWordListScript, wordListScriptsIn, WORD_LIST_SCRIPTS, type WordListScript } from './measure/wordLists/index.js';
 // The box of a task-list item, drawn by the renderers (#765,
@@ -787,7 +787,7 @@ export { initMusicEngine, isMusicReady, onMusicReady, renderScore, clearMusicCac
 // The Rust line breaker compiled to WebAssembly (#779): the same breaks as
 // the TypeScript one, faster; started on its own, `initLineBreaker` starts
 // it early.
-export { initLineBreaker, useWasmLineBreaker } from './knuthPlass/index.js';
+export { activeEngineKind, initLineBreaker, setNativeThreads, useWasmLineBreaker, type EngineKind } from './knuthPlass/index.js';
 export { applySingleInkToSvg } from './svg/singleInk.js';
 // The document's fonts inside SVG pictures (#630).
 export { svgFontRequests, svgDeclaredFontFamilies, inlineSvgFonts, inlineSvgFontsSync, inlineSvgFontsDetailed, inlineSvgFontsDetailedSync, chainSvgFontProviders, injectSvgStyle, fontFaceRule, sniffFontFormat, parseFontFamilyList, isFontFaceOnlyStyleSheet, DEFAULT_SVG_FONT_MAX_BYTES } from './svg/fonts.js';

@@ -153,6 +153,9 @@ export interface PassHints {
    *  there and the float on a later page or column. The page is opened
    *  with the float at its head, before any text. */
   citingPageFloats?: ReadonlyMap<string, CitingPageSlot>;
+  /** @internal When true, defer post-placement decoration/orientation/warnings
+   *  until the caller invokes `PassResult.finalize()` on the winning pass. */
+  deferFinish?: boolean;
 }
 
 /** Where a float set at the head of its citing page goes (#633): the page
@@ -199,6 +202,9 @@ export interface PassResult extends BandPassReport {
   /** The slot each figure set alone in a column took in this pass: what
    *  `layout.alignFloatsAcrossColumns` lines up (`proposeFloatPads`). */
   floatSlots: Map<string, PlacedSlot>;
+  /** @internal Runs deferred post-placement finish (running heads, orientation,
+   *  doc-level warnings) idempotently on `targetDoc` (defaults to `this.doc`). */
+  finalize?: (targetDoc?: VDTDocument) => void;
 }
 
 /** Why a float was not kept at the head of its citing page (#633). */

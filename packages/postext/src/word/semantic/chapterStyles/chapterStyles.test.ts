@@ -3,7 +3,7 @@
 // after it, and a round trip through Word that keeps the source as it was.
 
 import { describe, expect, it } from 'vitest';
-import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
+import { strFromU8, strToU8, unzipSync, zipSync } from '../../../util/compress.js';
 import { semanticDocx } from '../index.js';
 import { applyDocxEdits } from '../../roundtrip/index.js';
 import { config, LOREM, mm } from '../../formatted/formatted.test-helper.js';

@@ -23,7 +23,7 @@
  */
 
 import { bidiClassOf, lineLevels, needsBidi, resolveParagraph, visualOrder } from '../writing/bidi.js';
-import { getMeasureLanguage } from '../measure/canvas.js';
+import { getMeasureLanguage, measureLanguageKey, measurementGeneration, onTextWidthCacheClear } from '../measure/canvas.js';
 import { graphemeCount } from '../measure/graphemes.js';
 import { rtlTextWidth } from '../measure/script.js';
 import { flowTextWidth, measuringVertically } from '../measure/vertical.js';
@@ -67,9 +67,25 @@ export function paintedRunWidth(text: string, font: string, rtl: boolean): numbe
  * changes, each piece measured in its direction. A left-to-right text
  * with no right-to-left character is measured whole, as it is painted.
  */
+const directedWidthCache = new Map<string, number>();
+let directedWidthGen = -1;
+let directedWidthLang = '';
+const MAX_DIRECTED_WIDTH_CACHE = 4096;
+onTextWidthCacheClear(() => { directedWidthCache.clear(); });
+
 export function directedTextWidth(text: string, font: string, base: 'ltr' | 'rtl', arabicNumbers = false): number {
   if (text.length === 0) return 0;
   if (base === 'ltr' && !needsBidi(text)) return flowTextWidth(text, font);
+  const gen = measurementGeneration();
+  const lang = measureLanguageKey();
+  if (gen !== directedWidthGen || lang !== directedWidthLang) {
+    directedWidthCache.clear();
+    directedWidthGen = gen;
+    directedWidthLang = lang;
+  }
+  const key = `${base === 'rtl' ? 'R' : 'L'}${arabicNumbers ? '1' : '0'}|${font}|${text}`;
+  const hit = directedWidthCache.get(key);
+  if (hit !== undefined) return hit;
   const levels = lineLevels(resolveParagraph(text, base, undefined, arabicNumbers ? { arabicNumbers: true } : undefined));
   let width = 0;
   let from = 0;
@@ -78,6 +94,8 @@ export function directedTextWidth(text: string, font: string, base: 'ltr' | 'rtl
     width += paintedRunWidth(text.slice(from, i), font, (levels[from]! & 1) === 1);
     from = i;
   }
+  if (directedWidthCache.size >= MAX_DIRECTED_WIDTH_CACHE) directedWidthCache.clear();
+  directedWidthCache.set(key, width);
   return width;
 }
 

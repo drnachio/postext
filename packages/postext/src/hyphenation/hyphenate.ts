@@ -22,6 +22,24 @@ export { setHyphenationLocale, getHyphenationLocale, dictionaryInForce, hyphenat
  *  which the monotonic patterns do not read. */
 const POLYTONIC_RE = /[\u1F00-\u1FFF]/;
 
+/** Active WASM `HyphenDict*` and limits for Rust fast-path hyphenation
+ *  (`undefined` -> TS fallback; `null` -> active passage has no dictionary). */
+export function activeWasmHyphenDict(text: string): { dictPtr: number; leftMin: number; rightMin: number; minWordLength: number } | null | undefined {
+  if (activeRules !== null) return undefined;
+  const loc = dictionaryInForce();
+  if (loc === null) return null;
+  if (loc === 'ca' || loc === 'el' || isCyrillicLocale(loc) || LETTER_RUN_LOCALES.has(loc)) return undefined;
+  if (APOSTROPHE_LOCALES.has(loc) && APOSTROPHE_RE.test(text)) return undefined;
+  const h = getHyphenator(loc);
+  if (!(h instanceof LiangHyphenator)) return undefined;
+  const dictPtr = h.wasmDictPtr();
+  if (dictPtr === 0) return undefined;
+  const { limits } = activeLimits();
+  const base = PATTERNS[loc];
+  const minWordLength = (((limits.minWordLength ?? DEFAULT_MIN_WORD_LENGTH) - 1) || 4) + 1;
+  return { dictPtr, leftMin: limits.leftMin ?? base.leftmin, rightMin: limits.rightMin ?? base.rightmin, minWordLength };
+}
+
 /** The patterns of `locale` under the limits in force. */
 function getHyphenator(locale: HyphenationLocale): Hyphenator {
   const { hyphenators, limits } = activeLimits();

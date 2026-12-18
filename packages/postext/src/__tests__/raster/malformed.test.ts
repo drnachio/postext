@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { zlibSync } from 'fflate';
+import { zlibSync } from '../../util/compress.js';
 import { embeddedIccProfile } from '../../color/imageProfile.js';
 import { RasterDecodeError, decodePsd, decodeTiff } from '../../raster/index.js';
 
@@ -110,8 +110,10 @@ describe('TIFF with broken headers', () => {
   });
 
   it('allocates nothing for a size its strips cannot hold', () => {
-    rejects(() => decodeTiff(grey(9_000, 9_000, new Uint8Array(64))), 50);
-    rejects(() => decodeTiff(grey(9_000, 9_000, zlibSync(new Uint8Array(64)), [], 8)), 50);
+    const raw = grey(9_000, 9_000, new Uint8Array(64));
+    const deflated = grey(9_000, 9_000, zlibSync(new Uint8Array(64)), [], 8);
+    rejects(() => decodeTiff(raw), 50);
+    rejects(() => decodeTiff(deflated), 50);
   });
 
   it('refuses empty strips and tiles', () => {

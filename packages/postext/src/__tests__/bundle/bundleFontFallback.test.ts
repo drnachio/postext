@@ -1,7 +1,7 @@
 // A bundle that leaves a licensed family's files out names an open family
 // of about the same width for it (#978).
 import { describe, it, expect } from 'vitest';
-import { zipSync } from 'fflate';
+import { zipSync } from '../../util/compress.js';
 import { bundleFontProvider, createBundle, isBundleManifest, openBundle } from '../../bundle/index.js';
 import type { BundleManifestV2 } from '../../bundle/index.js';
 import { exportStandInOf, fontFallbackFamilies, fontFallbackOf, hasOwnStyle } from '../../fonts/fallback.js';

@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 // @ts-expect-error -- a Node built-in: the package compiles without @types/node.
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { zlibSync } from 'fflate';
+import { zlibSync } from '../../util/compress.js';
 import { readCmap, writeCmap } from './cmap.js';
 import { componentGlyphs, readGlyphs } from './glyf.js';
 import { mergeSlices } from './merge.js';

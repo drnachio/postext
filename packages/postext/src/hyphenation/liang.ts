@@ -5,7 +5,7 @@
  * fallback when WebAssembly is not yet ready or unavailable.
  */
 
-import { inflateSync } from 'fflate';
+import { inflateSync } from '../util/compress.js';
 import { readyWasmInstance } from '../knuthPlass/wasm/engine.js';
 
 /** Pattern definition for a hyphenation dictionary. */
@@ -348,6 +348,14 @@ export class LiangHyphenator implements Hyphenator {
     this.leftMin = language.leftmin;
     this.rightMin = language.rightmin;
     this.exceptions = parseExceptions(language.exceptions);
+  }
+
+  /** Returns the compiled WASM `HyphenDict*` pointer when this hyphenator has
+   *  no per-language exceptions and WASM is ready, else `0`. */
+  wasmDictPtr(): number {
+    if (this.exceptions !== null) return 0;
+    const x = getWasmExports();
+    return x ? this.dict.ensureWasm(x) : 0;
   }
 
   hyphenate(word: string): string[] {

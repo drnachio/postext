@@ -14,7 +14,7 @@ const POSTEXT = resolve(import.meta.dir, '..', '..', '..', 'postext');
  *  in Word that keeps the runs leaves it. */
 async function editDocx(src: string, out: string, from: string, to: string): Promise<void> {
   // fflate, from postext (the CLI does not depend on it).
-  const { unzipSync, zipSync, strFromU8, strToU8 } = await import(Bun.resolveSync('fflate', POSTEXT)) as {
+  const { unzipSync, zipSync, strFromU8, strToU8 } = await import(Bun.resolveSync('fflate', resolve(POSTEXT, '..', 'postext-epub'))) as {
     unzipSync: (b: Uint8Array) => Record<string, Uint8Array>;
     zipSync: (f: Record<string, Uint8Array>) => Uint8Array;
     strFromU8: (b: Uint8Array) => string;
@@ -31,7 +31,7 @@ async function editDocx(src: string, out: string, from: string, to: string): Pro
  *  no custom XML part, so no export map; the properties and the bookmarks
  *  stay. `from`/`to`: a word changed there. */
 async function withoutMap(src: string, out: string, from?: string, to?: string): Promise<void> {
-  const { unzipSync, zipSync, strFromU8, strToU8 } = await import(Bun.resolveSync('fflate', POSTEXT)) as {
+  const { unzipSync, zipSync, strFromU8, strToU8 } = await import(Bun.resolveSync('fflate', resolve(POSTEXT, '..', 'postext-epub'))) as {
     unzipSync: (b: Uint8Array) => Record<string, Uint8Array>;
     zipSync: (f: Record<string, Uint8Array>) => Uint8Array;
     strFromU8: (b: Uint8Array) => string;
@@ -159,7 +159,7 @@ describe('postext cli', () => {
     expect(run(['pack', 'ch', '--name', 'Test', '--no-auto-thumbnail', '-o', 'b.postext', '-q'], dir).code).toBe(0);
     expect(run(['unpack', 'b.postext', '-o', 'proj', '-q'], dir).code).toBe(0);
     const { isExportedDocx } = await import('postext/word');
-    const { unzipSync } = await import(Bun.resolveSync('fflate', POSTEXT)) as { unzipSync: (b: Uint8Array) => Record<string, Uint8Array> };
+    const { unzipSync } = await import(Bun.resolveSync('fflate', resolve(POSTEXT, '..', 'postext-epub'))) as { unzipSync: (b: Uint8Array) => Record<string, Uint8Array> };
     const entries = (file: string) => unzipSync(new Uint8Array(readFileSync(join(dir, file))));
     const boxed = (file: string) => new TextDecoder().decode(entries(file)['word/document.xml']).includes('<w:txbxContent>');
     const embedded = (file: string) => Object.keys(entries(file)).some((f) => f.startsWith('word/fonts/'));

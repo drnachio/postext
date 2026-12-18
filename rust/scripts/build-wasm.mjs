@@ -12,13 +12,29 @@
 
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { deflateRawSync } from 'node:zlib';
 import { wasmSourcesHash } from './sourcesHash.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const run = (cmd, args) => execFileSync(cmd, args, { cwd: root, stdio: 'inherit' });
+const cargoHome = resolve(process.env.CARGO_HOME || resolve(homedir(), '.cargo'));
+const remapFlags = [
+  `--remap-path-prefix=${cargoHome}=/cargo`,
+  `--remap-path-prefix=${root}=/postext/rust`,
+];
+const prevEncoded = process.env.CARGO_ENCODED_RUSTFLAGS
+  ? process.env.CARGO_ENCODED_RUSTFLAGS.split('\x1f')
+  : process.env.RUSTFLAGS
+    ? process.env.RUSTFLAGS.trim().split(/\s+/).filter(Boolean)
+    : [];
+const env = {
+  ...process.env,
+  CARGO_ENCODED_RUSTFLAGS: [...prevEncoded, ...remapFlags].join('\x1f'),
+};
+delete env.RUSTFLAGS;
+const run = (cmd, args) => execFileSync(cmd, args, { cwd: root, stdio: 'inherit', env });
 
 run('cargo', ['build', '--release', '--target', 'wasm32-unknown-unknown', '-p', 'postext-wasm']);
 const raw = resolve(root, 'target/wasm32-unknown-unknown/release/postext_wasm.wasm');

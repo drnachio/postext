@@ -319,7 +319,7 @@ describe("the local engine's bare imports (#742)", () => {
     for (const name of ["postext", "postext/bundle", "postext/worker", "postext-pdf", "postext-citeproc/register", "postext-epub", "postext-folio"]) {
       expect(map[name], name).toMatch(/^\/__local\/postext[\w-]*\/.+\.js$/);
     }
-    for (const name of ["@chenglou/pretext", "fflate", "pdf-lib", "citeproc", "three"]) {
+    for (const name of ["fflate", "pdf-lib", "citeproc", "three"]) {
       expect(map[name], name).toMatch(/^https:\/\/esm\.sh\/.+@\d+\.\d+\.\d+/);
     }
     // The layout worker's own source: every bare import it has resolves.
@@ -339,6 +339,8 @@ describe("the local engine's bare imports (#742)", () => {
     // Left over from #2190: postext runs its own Rust/WASM Liang hyphenator with vendored patterns.
     expect(localImports().hypher).toBeUndefined();
     expect(localImports()["hyphenation.es"]).toBeUndefined();
+    // Left over from #2404: postext measures plain text internally with zero runtime deps.
+    expect(localImports()["@chenglou/pretext"]).toBeUndefined();
   });
 });
 

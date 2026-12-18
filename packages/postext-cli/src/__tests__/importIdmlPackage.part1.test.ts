@@ -12,7 +12,7 @@ const cmd = process.env.POSTEXT_BIN ? [resolve(process.env.POSTEXT_BIN)] : [proc
 const POSTEXT = resolve(import.meta.dir, '..', '..', '..', 'postext');
 
 // fflate, from postext (the CLI does not depend on it).
-const { unzipSync, zipSync, strFromU8 } = await import(Bun.resolveSync('fflate', POSTEXT)) as {
+const { unzipSync, zipSync, strFromU8 } = await import(Bun.resolveSync('fflate', resolve(POSTEXT, '..', 'postext-epub'))) as {
   unzipSync: (b: Uint8Array) => Record<string, Uint8Array>;
   zipSync: (f: Record<string, Uint8Array>) => Uint8Array;
   strFromU8: (b: Uint8Array) => string;

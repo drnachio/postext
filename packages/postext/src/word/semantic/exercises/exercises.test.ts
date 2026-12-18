@@ -2,7 +2,7 @@
 // numbers counted through the book, the book's digits, keys where the
 // engine flushes them, and the text around a gap kept editable.
 
-import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
+import { strFromU8, strToU8, unzipSync, zipSync } from '../../../util/compress.js';
 import { describe, expect, it } from 'vitest';
 import { applyDocxEdits } from '../../roundtrip/index.js';
 import { exportDocx, exportProblems } from '../fixtures/harness.js';

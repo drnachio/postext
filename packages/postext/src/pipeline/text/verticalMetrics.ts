@@ -20,30 +20,54 @@ interface FlowFonts {
   dashes: Map<string, Set<string>>;
 }
 
+/** Exact BMP code-point guard matching `STRETCHED` in `writingMode.ts`. */
+function hasStretchedDashChar(text: string): boolean {
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charCodeAt(i);
+    if (c === 0x2014 || c === 0x2015 || c === 0x2e3a || c === 0x2e3b || c === 0x2013 || c === 0xff0d) {
+      return true;
+    }
+  }
+  return false;
+}
+
 /** Record the stretched dashes of `text`, set in each of `fonts`. */
 function addDashes(text: string | undefined, fonts: readonly (string | undefined)[], out: FlowFonts): void {
-  if (!text) return;
+  if (!text || !hasStretchedDashChar(text)) return;
   const found = stretchedDashesOf(text);
   if (found.length === 0) return;
-  for (const font of fonts) {
+  for (let i = 0; i < fonts.length; i++) {
+    const font = fonts[i];
     if (!font) continue;
     let set = out.dashes.get(font);
     if (!set) out.dashes.set(font, (set = new Set()));
-    for (const d of found) set.add(d);
+    for (let j = 0; j < found.length; j++) set.add(found[j]!);
   }
 }
 
 function addLines(lines: readonly VDTLine[] | undefined, blockFonts: readonly (string | undefined)[], out: FlowFonts): void {
-  for (const line of lines ?? []) {
-    if (!line.segments || line.segments.length === 0) addDashes(line.text, blockFonts, out);
-    for (const seg of line.segments ?? []) {
+  if (!lines) return;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]!;
+    const segs = line.segments;
+    if (!segs || segs.length === 0) {
+      addDashes(line.text, blockFonts, out);
+      continue;
+    }
+    for (let j = 0; j < segs.length; j++) {
+      const seg = segs[j]!;
       if (seg.fontString) out.fonts.add(seg.fontString);
-      for (const run of seg.chip?.runs ?? []) if (run.fontString) out.fonts.add(run.fontString);
-      addDashes(seg.text, seg.fontString ? [seg.fontString] : blockFonts, out);
-      for (const run of seg.ruby?.runs ?? []) addDashes(run.text, [run.fontString], out);
-      for (const run of seg.kunten?.runs ?? []) addDashes(run.text, [run.fontString], out);
-      for (const run of seg.warichu?.runs ?? []) addDashes(run.text, [run.fontString], out);
-      for (const run of seg.sideMarker?.runs ?? []) addDashes(run.text, [run.fontString], out);
+      if (seg.chip) {
+        const runs = seg.chip.runs;
+        for (let r = 0; r < runs.length; r++) if (runs[r]!.fontString) out.fonts.add(runs[r]!.fontString);
+      }
+      if (seg.text && hasStretchedDashChar(seg.text)) {
+        addDashes(seg.text, seg.fontString ? [seg.fontString] : blockFonts, out);
+      }
+      if (seg.ruby) for (const run of seg.ruby.runs) addDashes(run.text, [run.fontString], out);
+      if (seg.kunten) for (const run of seg.kunten.runs) addDashes(run.text, [run.fontString], out);
+      if (seg.warichu) for (const run of seg.warichu.runs) addDashes(run.text, [run.fontString], out);
+      if (seg.sideMarker) for (const run of seg.sideMarker.runs) addDashes(run.text, [run.fontString], out);
     }
   }
 }

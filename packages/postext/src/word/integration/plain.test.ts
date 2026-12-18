@@ -5,7 +5,7 @@
 // the same edits come back.
 
 import { beforeAll, describe, expect, it } from 'vitest';
-import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
+import { strFromU8, strToU8, unzipSync, zipSync } from '../../util/compress.js';
 import { encodeExportMap, readExportMap } from '../anchors/exportMap.js';
 import { EXPORT_MAP_ROOT } from '../anchors/types.js';
 import { semanticDocx } from '../semantic/index.js';

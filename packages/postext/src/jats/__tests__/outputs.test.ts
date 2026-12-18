@@ -2,7 +2,7 @@
 // XML, the packages (zip, PMC, MECA) and the Crossref deposit.
 
 import { describe, expect, it } from 'vitest';
-import { strFromU8, unzipSync } from 'fflate';
+import { strFromU8, unzipSync } from '../../util/compress.js';
 import { crossrefDeposit, jatsChecks, jatsPackage } from '../index.js';
 import { parseXml, all, text } from '../checks/dom.js';
 import { writeArticle } from './write.js';

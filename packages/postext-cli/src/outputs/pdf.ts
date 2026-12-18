@@ -9,7 +9,7 @@ import { sourceDate } from '../ci/sourceDate';
 import { bundlePreviewBytes, bundleResourceBytes } from 'postext/bundle';
 import { renderToPdf, type RenderToPdfOptions } from 'postext-pdf';
 import { CliError, UsageError, type Options } from '../args';
-import { harfbuzzWasm, iccProfile, ICC_PROFILES } from '../assets';
+import { iccProfile, ICC_PROFILES } from '../assets';
 import type { FontSet } from '../fonts';
 import type { Book } from '../input';
 import { byteLength, writeOut } from '../io';
@@ -24,7 +24,6 @@ export async function pdfOptions(book: Book, fonts: FontSet, opts: Options, repo
     fontProvider: fonts.provider(),
     resourceBytes: bundleResourceBytes(book),
     previewBytes: bundlePreviewBytes(book),
-    harfbuzzWasm: harfbuzzWasm(),
     rasterizeSvg,
     onWarning: (w) => reporter.warn({ kind: `pdf.${w.kind}`, severity: 'warning', message: (w as { message?: string }).message ?? w.kind }),
     onProgress: (p) => {

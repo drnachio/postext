@@ -1,0 +1,1358 @@
+//! Unified Rust rich/RTL paragraph measurement, line breaking, BiDi line
+//! ordering, and Arabic kashida justification (#2406 Phase 3A).
+//!
+//! Runs the entire hot path of `measureRichBlock` / `measureRichSnippet` in
+//! a single WASM call over flat TypedArray buffers, sharing `WordMeasureCache`
+//! with the Arabic marks pass.
+
+pub mod bidi;
+pub mod kashida;
+pub mod tokenize;
+
+use postext_bidi::{WorkBuf as BidiWorkBuf, resolve_paragraph};
+use postext_hyphen::HyphenDict;
+use postext_linebreak::{Breaker, ItemKind, Items, KP_INFINITY, LoosenessMode, Options, adjust_line};
+use postext_shaping::ShaperRegistry;
+
+use crate::word_measure::{FontSpec, WordMeasureCache};
+use bidi::{BidiLineScratch, apply_line_directions};
+use kashida::{KashidaLineScratch, KashidaPointCache, justify_lines_with_kashida, mark_kashida_capacity};
+use tokenize::{
+    SC_NONE, SpanIn, Token, TokenizeConfig, TokenizeScratch, joining_script_in, measure_script_text_width,
+    needs_bidi_u16, simple_grapheme_count, tokenize_spans,
+};
+
+const SAME_RATIO: f64 = 1e-9;
+const HYPHEN_PENALTY: f64 = 50.0;
+const MAX_STRETCH: f64 = 9_007_199_254_740_991.0; // Number.MAX_SAFE_INTEGER
+
+// Line flags bitmask (matches `packages/postext/src/measure/rich/measureWasm.ts`).
+pub const LINE_FLAG_HYPHENATED: u32 = 1 << 0;
+pub const LINE_FLAG_HARD_HYPHEN: u32 = 1 << 1;
+pub const LINE_FLAG_IS_LAST: u32 = 1 << 2;
+pub const LINE_FLAG_HAS_SPACE_RATIO: u32 = 1 << 3;
+pub const LINE_FLAG_HAS_LIMIT_RATIO: u32 = 1 << 4;
+pub const LINE_FLAG_HAS_LETTER_SPACING: u32 = 1 << 5;
+pub const LINE_FLAG_REVERSED_ORDER: u32 = 1 << 6;
+pub const LINE_FLAG_HAS_KASHIDA: u32 = 1 << 7;
+
+// Segment flags bitmask (matches `packages/postext/src/measure/rich/measureWasm.ts`).
+pub const SEG_FLAG_IS_SPACE: u32 = 1 << 0;
+pub const SEG_FLAG_BOLD: u32 = 1 << 1;
+pub const SEG_FLAG_ITALIC: u32 = 1 << 2;
+pub const SEG_FLAG_RTL: u32 = 1 << 3;
+pub const SEG_FLAG_TEXT_IN_OUT: u32 = 1 << 4;
+
+// `postext_linebreak::items::flag` constants (mirrors `rust/crates/linebreak/src/items.rs`).
+const KP_FLAG_FLAGGED: u8 = 1;
+const KP_FLAG_ZONED: u8 = 2;
+const KP_FLAG_WORD_SPACE: u8 = 8;
+
+/// Computes `(justifiedSpaceRatio, justifiedSpaceLimitRatio)` matching
+/// `ratiosOf` in `packages/postext/src/measure/spaceRatios.ts` bit-for-bit.
+#[inline]
+pub fn justified_space_ratios(
+    room: f64,
+    own_spaces: f64,
+    space_count: u32,
+    normal_space_width: f64,
+) -> (Option<f64>, Option<f64>) {
+    if !normal_space_width.is_finite() || normal_space_width <= 0.0 || space_count == 0 {
+        return (None, None);
+    }
+    let sc = f64::from(space_count);
+    let ratio = room / sc / normal_space_width;
+    let limit = 1.0 + (room - own_spaces) / (sc * normal_space_width);
+    if (limit - ratio).abs() > SAME_RATIO { (Some(ratio), Some(limit)) } else { (Some(ratio), None) }
+}
+
+/// Internal segment working record during line reconstruction, BiDi, and kashida.
+#[derive(Clone, Copy)]
+pub struct SegWork {
+    pub is_space: bool,
+    pub bold: bool,
+    pub italic: bool,
+    pub font_slot: u8,
+    pub text_start: u32,
+    pub text_len: u32,
+    pub text_in_out: bool,
+    pub width: f64,
+    pub script_context: u8,
+    pub rtl: bool,
+    pub level: u8,
+    pub kashida_start: u32,
+    pub kashida_count: u32,
+}
+
+/// Internal line working record.
+#[derive(Clone, Copy)]
+pub struct LineWork {
+    pub seg_start: usize,
+    pub seg_count: usize,
+    pub indent: f64,
+    pub content_width: f64,
+    pub hyphenated: bool,
+    pub hard_hyphen: bool,
+    pub is_last_line: bool,
+    pub space_ratio: Option<f64>,
+    pub limit_ratio: Option<f64>,
+    pub letter_spacing: f64,
+    pub order_start: usize,
+    pub order_count: usize,
+    pub reversed_order: bool,
+    pub kashida_count: u32,
+}
+
+/// Parallel metadata for each Knuth–Plass item.
+#[derive(Clone, Copy)]
+struct ItemMeta {
+    token_idx: i32,
+    sub_start: u32,
+    sub_end: u32,
+    bare: bool,
+    has_post_shift: bool,
+}
+
+/// All scalar & slice parameters for one rich paragraph measurement call.
+pub struct RichParams<'a> {
+    pub fonts: &'a [FontSpec],
+    pub face_reads_script_mask: u8,
+    pub widths: &'a [f64],
+    pub indents: &'a [f64],
+    pub uniform_from: Option<u32>,
+    pub avoid_hyphen_at_lines: &'a [u32],
+    pub hyphen_dict: Option<&'a HyphenDict>,
+    pub hyphen_left_min: usize,
+    pub hyphen_right_min: usize,
+    pub hyphen_min_word_len: usize,
+    pub should_hyphenate: bool,
+    pub greedy: bool,
+    pub ragged: bool,
+    pub base_rtl: bool,
+    pub arabic_numbers: bool,
+    pub script_context_enabled: bool,
+    pub has_measure_lang: bool,
+    pub own_pieces: bool,
+    pub fallback_script: u8,
+    pub slash_breaks: bool,
+    pub kashida_enabled: bool,
+    pub kashida_preset: u32,
+    pub kashida_per_word: u32,
+    pub kashida_max_length_px: f64,
+    pub letter_spacing_px: f64,
+    pub word_spacing_px: f64,
+    pub normal_space_width: f64,
+    pub space_width: f64,
+    pub max_stretch_ratio: f64,
+    pub min_shrink_ratio: f64,
+    pub runt_penalty: f64,
+    pub runt_min_width: f64,
+    pub runt_graded: bool,
+    pub looseness: i32,
+    pub tracking_per_char: f64,
+    pub ragged_stretch: f64,
+    pub hyphenation_zone: Option<f64>,
+    pub ladder_run: u32,
+    pub ladder_demerits: f64,
+    pub last_word_demerits: f64,
+    pub extra_hyphen_penalty: f64,
+}
+
+/// Persistent reusable state & flat output arenas for rich paragraph measurement.
+#[derive(Default)]
+pub struct RichParagraphMeasurer {
+    bidi_work: BidiWorkBuf,
+    bidi_levels: Vec<u8>,
+    bidi_classes: Vec<u8>,
+    tok_scratch: TokenizeScratch,
+    kashida_cache: KashidaPointCache,
+    kashida_scratch: KashidaLineScratch,
+    bidi_line_scratch: BidiLineScratch,
+    breaker: Breaker,
+    kp_items: Items,
+    kp_meta: Vec<ItemMeta>,
+    kp_opts: Options,
+    lines: Vec<LineWork>,
+    segs: Vec<SegWork>,
+    rest_boxes: Vec<usize>,
+    rest_cuts: Vec<u32>,
+    rest_widths: Vec<f64>,
+    rest_mark_buf: Vec<u16>,
+
+    // Flat output buffers read directly from JS via WASM memory views.
+    pub out_lines_u32: Vec<u32>,
+    pub out_lines_f64: Vec<f64>,
+    pub out_segs_u32: Vec<u32>,
+    pub out_segs_f64: Vec<f64>,
+    pub out_text: Vec<u16>,
+    pub out_kashida: Vec<u32>,
+    pub out_order: Vec<u32>,
+    pub out_breaks: Vec<u32>,
+    pub out_last_line_runt: bool,
+    pub out_line_count: u32,
+}
+
+impl RichParagraphMeasurer {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn clear_caches(&mut self) {
+        self.kashida_cache.clear();
+    }
+
+    /// Runs the full rich/RTL paragraph measurement pipeline.
+    ///
+    /// Returns:
+    /// - `0`: paragraph could not be handled on the fast path (caller falls back to TS).
+    /// - `u32::MAX`: paragraph is valid and empty (`lines: []`).
+    /// - `n > 0`: `n` lines written into `out_lines_*`, `out_segs_*`, `out_text`, `out_kashida`, `out_order`, `out_breaks`.
+    pub fn measure(
+        &mut self,
+        reg: &mut ShaperRegistry,
+        word_cache: &mut WordMeasureCache,
+        plain_text: &[u16],
+        spans: &[SpanIn],
+        params: &RichParams<'_>,
+    ) -> u32 {
+        self.out_lines_u32.clear();
+        self.out_lines_f64.clear();
+        self.out_segs_u32.clear();
+        self.out_segs_f64.clear();
+        self.out_text.clear();
+        self.out_kashida.clear();
+        self.out_order.clear();
+        self.out_breaks.clear();
+        self.out_last_line_runt = false;
+        self.out_line_count = 0;
+
+        if params.widths.is_empty() || params.indents.is_empty() || params.fonts.is_empty() {
+            return 0;
+        }
+
+        // 1. Resolve paragraph BiDi levels if RTL base or any RTL/bidi char present.
+        let has_bidi = params.base_rtl || needs_bidi_u16(plain_text);
+        let mut par_level = 0_u8;
+        let mut bidi_uniform = true;
+        if has_bidi {
+            par_level = resolve_paragraph(
+                plain_text,
+                if params.base_rtl { 1 } else { 0 },
+                &[],
+                params.arabic_numbers,
+                &mut self.bidi_work,
+                &mut self.bidi_classes,
+                &mut self.bidi_levels,
+            );
+            bidi_uniform = (par_level == 0 || par_level == 1) && self.bidi_levels.iter().all(|&lv| lv == par_level);
+        } else {
+            self.bidi_levels.clear();
+            self.bidi_classes.clear();
+        }
+
+        // 2. Tokenize, measure words, and apply TeX/Liang hyphenation.
+        let tok_cfg = TokenizeConfig {
+            fonts: params.fonts,
+            face_reads_script_mask: params.face_reads_script_mask,
+            should_hyphenate: params.should_hyphenate,
+            hyphen_dict: params.hyphen_dict,
+            hyphen_left_min: params.hyphen_left_min,
+            hyphen_right_min: params.hyphen_right_min,
+            hyphen_min_word_len: params.hyphen_min_word_len,
+            letter_spacing_px: params.letter_spacing_px,
+            word_spacing_px: params.word_spacing_px,
+            script_context_enabled: params.script_context_enabled,
+            has_measure_lang: params.has_measure_lang,
+            own_pieces: params.own_pieces,
+            fallback_script: params.fallback_script,
+            slash_breaks: params.slash_breaks,
+            bidi_levels: if has_bidi { Some(&self.bidi_levels) } else { None },
+            bidi_uniform,
+        };
+        if !tokenize_spans(reg, word_cache, plain_text, spans, &tok_cfg, &mut self.tok_scratch) {
+            return 0;
+        }
+
+        if self.tok_scratch.tokens.is_empty() {
+            return u32::MAX;
+        }
+
+        // 3. Greedy path OR Knuth–Plass optimal path.
+        self.lines.clear();
+        self.segs.clear();
+        let mut single_line = false;
+
+        if params.greedy {
+            if !self.layout_greedy(plain_text, params) {
+                return 0;
+            }
+        } else {
+            single_line = self.try_single_line(params);
+
+            if !single_line {
+                // 4. Kashida capacity marking (for justified Arabic paragraphs).
+                if params.kashida_enabled
+                    && has_bidi
+                    && !mark_kashida_capacity(
+                        reg,
+                        word_cache,
+                        &mut self.kashida_cache,
+                        params.fonts,
+                        plain_text,
+                        &mut self.tok_scratch.tokens,
+                        params.kashida_preset,
+                        params.kashida_per_word,
+                        params.kashida_max_length_px,
+                    )
+                {
+                    return 0;
+                }
+
+                // 5. Build Knuth–Plass Items directly in Rust.
+                if !self.build_kp_items(plain_text, params) {
+                    return 0;
+                }
+
+                // 6. Run Knuth–Plass DP solver directly on `self.kp_items`.
+                self.fill_kp_options(params);
+                let breaks = self.breaker.breakpoints(&self.kp_items, &self.kp_opts);
+                if breaks.is_empty() {
+                    return 0;
+                }
+                self.out_breaks.extend_from_slice(breaks);
+
+                // 7. Reconstruct lines, apply ownPieces rest widths, tracking, and space ratios.
+                if !self.reconstruct_lines(reg, word_cache, plain_text, params) {
+                    return 0;
+                }
+
+                // 8. Check overfull line (same fallback-to-greedy rule as TS `hasOverfullLine`).
+                for (li, line) in self.lines.iter().enumerate() {
+                    let lw = params.widths[li.min(params.widths.len() - 1)];
+                    let mut w = 0.0_f64;
+                    for seg in &self.segs[line.seg_start..line.seg_start + line.seg_count] {
+                        if params.ragged || !seg.is_space {
+                            w += seg.width;
+                        }
+                    }
+                    if w > lw + 0.5 {
+                        return 0;
+                    }
+                }
+            }
+        }
+
+        // 9. Apply UAX #9 BiDi line directions & visual ordering.
+        if has_bidi
+            && !apply_line_directions(
+                reg,
+                word_cache,
+                params.fonts,
+                plain_text,
+                par_level,
+                &self.bidi_levels,
+                &self.bidi_classes,
+                bidi_uniform,
+                &self.out_text,
+                &mut self.out_order,
+                &mut self.lines,
+                &mut self.segs,
+                &mut self.bidi_line_scratch,
+            )
+        {
+            return 0;
+        }
+
+        // 10. Apply Arabic kashida justification (skipped on single-line fast path, matching TS).
+        if !single_line
+            && params.kashida_enabled
+            && has_bidi
+            && !justify_lines_with_kashida(
+                reg,
+                word_cache,
+                &mut self.kashida_cache,
+                params.fonts,
+                params.face_reads_script_mask,
+                params.script_context_enabled,
+                params.has_measure_lang,
+                plain_text,
+                &mut self.out_text,
+                &mut self.out_kashida,
+                &mut self.lines,
+                &mut self.segs,
+                params.widths,
+                params.normal_space_width,
+                params.kashida_preset,
+                params.kashida_per_word,
+                params.kashida_max_length_px,
+                &mut self.kashida_scratch,
+            )
+        {
+            return 0;
+        }
+
+        // 11. Runt check (`isRuntLastLine`) — Knuth–Plass path only.
+        if !params.greedy && params.runt_min_width > 0.0 && self.lines.len() >= 2 {
+            let last = &self.lines[self.lines.len() - 1];
+            if !last.hyphenated && last.content_width < params.runt_min_width {
+                self.out_last_line_runt = true;
+            }
+        }
+
+        // 12. Serialize compact flat output buffers for JS.
+        self.serialize_outputs();
+        self.out_line_count
+    }
+
+    fn layout_greedy(&mut self, plain_text: &[u16], params: &RichParams<'_>) -> bool {
+        let tokens = &self.tok_scratch.tokens;
+        let n = tokens.len();
+        let mut tok_idx = 0usize;
+        let mut li = 0usize;
+
+        while tok_idx < n {
+            let line_indent = params.indents[li.min(params.indents.len() - 1)];
+            let line_max_width = params.widths[li.min(params.widths.len() - 1)];
+
+            while tok_idx < n && tokens[tok_idx].is_space {
+                tok_idx += 1;
+            }
+            if tok_idx >= n {
+                break;
+            }
+
+            let seg_start = self.segs.len();
+            let mut line_width = 0.0_f64;
+
+            while tok_idx < n {
+                let tok = tokens[tok_idx];
+                if line_width + tok.width <= line_max_width {
+                    self.segs.push(SegWork {
+                        is_space: tok.is_space,
+                        bold: if tok.is_space { false } else { tok.bold },
+                        italic: if tok.is_space { false } else { tok.italic },
+                        font_slot: tok.font_slot,
+                        text_start: tok.start,
+                        text_len: tok.len,
+                        text_in_out: false,
+                        width: tok.width,
+                        script_context: if tok.is_space { SC_NONE } else { tok.script_context },
+                        rtl: false,
+                        level: 0,
+                        kashida_start: 0,
+                        kashida_count: 0,
+                    });
+                    line_width += tok.width;
+                    tok_idx += 1;
+                    continue;
+                }
+
+                // Overflow: bail on hyphenated/compound splits, dashes, or empty-line overwide words.
+                if !tok.is_space {
+                    if tok.bp_count > 0 {
+                        return false;
+                    }
+                    let slice = &plain_text[tok.start as usize..(tok.start + tok.len) as usize];
+                    if slice.iter().any(|&c| c == 0x2013 || c == 0x2014) {
+                        return false;
+                    }
+                }
+                let line_len = self.segs.len() - seg_start;
+                if line_len == 0 {
+                    // Single token wider than the line: bail to TS for emergencySplit / wordOverflow.
+                    return false;
+                }
+
+                // Glued non-space tokens touching at a span or BiDi cut stay together.
+                if !tok.is_space {
+                    let mut glued = 0usize;
+                    while glued < line_len && !self.segs[self.segs.len() - 1 - glued].is_space {
+                        glued += 1;
+                    }
+                    if glued > 0 {
+                        if glued >= line_len {
+                            return false;
+                        }
+                        // Check none of the glued tokens had break points or dashes that greedy would split at.
+                        for g in 0..glued {
+                            let gt = tokens[tok_idx - 1 - g];
+                            if gt.bp_count > 0 {
+                                return false;
+                            }
+                            let gslice = &plain_text[gt.start as usize..(gt.start + gt.len) as usize];
+                            if gslice.iter().any(|&c| c == 0x2013 || c == 0x2014) {
+                                return false;
+                            }
+                        }
+                        for _ in 0..glued {
+                            self.segs.pop();
+                        }
+                        tok_idx -= glued;
+                    }
+                }
+                break;
+            }
+
+            if self.segs.len() == seg_start {
+                break;
+            }
+            while self.segs.len() > seg_start && self.segs[self.segs.len() - 1].is_space {
+                self.segs.pop();
+            }
+
+            let mut peek = tok_idx;
+            while peek < n && tokens[peek].is_space {
+                peek += 1;
+            }
+            let is_last_line = peek >= n;
+
+            let mut content_width = 0.0_f64;
+            let mut word_width = 0.0_f64;
+            let mut own_spaces = 0.0_f64;
+            let mut space_count = 0_u32;
+            for seg in &self.segs[seg_start..] {
+                content_width += seg.width;
+                if seg.is_space {
+                    space_count += 1;
+                    own_spaces += seg.width;
+                } else {
+                    word_width += seg.width;
+                }
+            }
+            let (space_ratio, limit_ratio) = if !params.ragged && !is_last_line {
+                justified_space_ratios(line_max_width - word_width, own_spaces, space_count, params.normal_space_width)
+            } else {
+                (None, None)
+            };
+
+            self.lines.push(LineWork {
+                seg_start,
+                seg_count: self.segs.len() - seg_start,
+                indent: line_indent,
+                content_width,
+                hyphenated: false,
+                hard_hyphen: false,
+                is_last_line,
+                space_ratio,
+                limit_ratio,
+                letter_spacing: 0.0,
+                order_start: 0,
+                order_count: 0,
+                reversed_order: false,
+                kashida_count: 0,
+            });
+            li += 1;
+        }
+        true
+    }
+
+    fn try_single_line(&mut self, params: &RichParams<'_>) -> bool {
+        if params.looseness != 0 {
+            return false;
+        }
+        let available = params.widths[0];
+        let mut total_width = 0.0_f64;
+        let mut item_count = 0_u32;
+        for t in &self.tok_scratch.tokens {
+            total_width += t.width;
+            if t.is_space {
+                item_count += 1;
+            } else {
+                item_count += u32::from(t.bp_count) * 2 + 1;
+            }
+        }
+        if total_width > available - 1e-6 {
+            return false;
+        }
+        if params.runt_penalty > 0.0 && total_width > 0.0 && total_width < params.runt_min_width {
+            return false;
+        }
+
+        self.segs.clear();
+        for t in &self.tok_scratch.tokens {
+            if t.is_space {
+                self.segs.push(SegWork {
+                    is_space: true,
+                    bold: false,
+                    italic: false,
+                    font_slot: t.font_slot,
+                    text_start: t.start,
+                    text_len: t.len,
+                    text_in_out: false,
+                    width: t.width,
+                    script_context: SC_NONE,
+                    rtl: false,
+                    level: 0,
+                    kashida_start: 0,
+                    kashida_count: 0,
+                });
+                continue;
+            }
+            if t.bp_count > 0 {
+                let b0 = t.bp_start as usize;
+                let b1 = b0 + usize::from(t.bp_count);
+                let mut prev_ci = 0_u32;
+                let mut prev_w = 0.0_f64;
+                for bp in &self.tok_scratch.bps[b0..b1] {
+                    self.segs.push(SegWork {
+                        is_space: false,
+                        bold: t.bold,
+                        italic: t.italic,
+                        font_slot: t.font_slot,
+                        text_start: t.start + prev_ci,
+                        text_len: bp.char_index - prev_ci,
+                        text_in_out: false,
+                        width: bp.width_before - prev_w,
+                        script_context: t.script_context,
+                        rtl: false,
+                        level: 0,
+                        kashida_start: 0,
+                        kashida_count: 0,
+                    });
+                    prev_ci = bp.char_index;
+                    prev_w = bp.width_before;
+                }
+                self.segs.push(SegWork {
+                    is_space: false,
+                    bold: t.bold,
+                    italic: t.italic,
+                    font_slot: t.font_slot,
+                    text_start: t.start + prev_ci,
+                    text_len: t.len - prev_ci,
+                    text_in_out: false,
+                    width: t.width - prev_w,
+                    script_context: t.script_context,
+                    rtl: false,
+                    level: 0,
+                    kashida_start: 0,
+                    kashida_count: 0,
+                });
+            } else {
+                self.segs.push(SegWork {
+                    is_space: false,
+                    bold: t.bold,
+                    italic: t.italic,
+                    font_slot: t.font_slot,
+                    text_start: t.start,
+                    text_len: t.len,
+                    text_in_out: false,
+                    width: t.width,
+                    script_context: t.script_context,
+                    rtl: false,
+                    level: 0,
+                    kashida_start: 0,
+                    kashida_count: 0,
+                });
+            }
+        }
+
+        while self.segs.last().is_some_and(|s| s.is_space) {
+            self.segs.pop();
+        }
+        let mut content_width = 0.0_f64;
+        for s in &self.segs {
+            content_width += s.width;
+        }
+        if content_width > available + 1e-6 {
+            self.segs.clear();
+            return false;
+        }
+
+        self.lines.push(LineWork {
+            seg_start: 0,
+            seg_count: self.segs.len(),
+            indent: params.indents[0],
+            content_width,
+            hyphenated: false,
+            hard_hyphen: false,
+            is_last_line: true,
+            space_ratio: None,
+            limit_ratio: None,
+            letter_spacing: 0.0,
+            order_start: 0,
+            order_count: 0,
+            reversed_order: false,
+            kashida_count: 0,
+        });
+        self.out_breaks.push(item_count + 1);
+        true
+    }
+
+    fn build_kp_items(&mut self, plain_text: &[u16], params: &RichParams<'_>) -> bool {
+        self.kp_items.clear();
+        self.kp_meta.clear();
+
+        let stretch_per_space = params.space_width * (params.max_stretch_ratio - 1.0);
+        let shrink_per_space = params.space_width * (1.0 - params.min_shrink_ratio);
+        let need_chars = params.tracking_per_char > 0.0;
+
+        for (ti, t) in self.tok_scratch.tokens.iter().enumerate() {
+            let ti_i32 = ti as i32;
+            if t.is_space {
+                self.kp_items.push(
+                    ItemKind::Glue,
+                    t.width,
+                    stretch_per_space,
+                    shrink_per_space,
+                    0.0,
+                    KP_FLAG_WORD_SPACE,
+                    0.0,
+                    0.0,
+                    0.0,
+                );
+                self.kp_meta.push(ItemMeta {
+                    token_idx: ti_i32,
+                    sub_start: 0,
+                    sub_end: t.len,
+                    bare: false,
+                    has_post_shift: false,
+                });
+                continue;
+            }
+
+            let word = &plain_text[t.start as usize..(t.start + t.len) as usize];
+            let atomic = joining_script_in(word);
+
+            if t.bp_count > 0 {
+                let b0 = t.bp_start as usize;
+                let b1 = b0 + usize::from(t.bp_count);
+                let mut prev_ci = 0_u32;
+                let mut prev_w = 0.0_f64;
+
+                for bp in &self.tok_scratch.bps[b0..b1] {
+                    let ci = bp.char_index;
+                    let chars = if atomic || !need_chars {
+                        0.0
+                    } else {
+                        let Some(gc) = simple_grapheme_count(&word[prev_ci as usize..ci as usize]) else {
+                            return false;
+                        };
+                        gc as f64
+                    };
+                    self.kp_items.push(ItemKind::Box, bp.width_before - prev_w, 0.0, 0.0, 0.0, 0, chars, 0.0, 0.0);
+                    self.kp_meta.push(ItemMeta {
+                        token_idx: ti_i32,
+                        sub_start: prev_ci,
+                        sub_end: ci,
+                        bare: false,
+                        has_post_shift: false,
+                    });
+
+                    let pen_w = if bp.bare { 0.0 } else { t.hyphen_width };
+                    let pen_chars = if bp.bare { 0.0 } else { 1.0 };
+                    let pen_flags = KP_FLAG_FLAGGED | if bp.bare { 0 } else { KP_FLAG_ZONED };
+                    let post_w = if bp.has_rest_shift { bp.rest_shift } else { 0.0 };
+                    self.kp_items.push(
+                        ItemKind::Penalty,
+                        pen_w,
+                        0.0,
+                        0.0,
+                        HYPHEN_PENALTY,
+                        pen_flags,
+                        pen_chars,
+                        post_w,
+                        0.0,
+                    );
+                    self.kp_meta.push(ItemMeta {
+                        token_idx: ti_i32,
+                        sub_start: 0,
+                        sub_end: 0,
+                        bare: bp.bare,
+                        has_post_shift: bp.has_rest_shift,
+                    });
+
+                    prev_ci = ci;
+                    prev_w = bp.width_before;
+                }
+
+                let tail_chars = if atomic || !need_chars {
+                    0.0
+                } else {
+                    let Some(gc) = simple_grapheme_count(&word[prev_ci as usize..]) else {
+                        return false;
+                    };
+                    gc as f64
+                };
+                self.kp_items.push(ItemKind::Box, t.width - prev_w, 0.0, 0.0, 0.0, 0, tail_chars, 0.0, 0.0);
+                self.kp_meta.push(ItemMeta {
+                    token_idx: ti_i32,
+                    sub_start: prev_ci,
+                    sub_end: t.len,
+                    bare: false,
+                    has_post_shift: false,
+                });
+            } else {
+                let chars = if atomic || !need_chars {
+                    0.0
+                } else {
+                    let Some(gc) = simple_grapheme_count(word) else {
+                        return false;
+                    };
+                    gc as f64
+                };
+                self.kp_items.push(ItemKind::Box, t.width, t.kashida, 0.0, 0.0, 0, chars, 0.0, 0.0);
+                self.kp_meta.push(ItemMeta {
+                    token_idx: ti_i32,
+                    sub_start: 0,
+                    sub_end: t.len,
+                    bare: false,
+                    has_post_shift: false,
+                });
+            }
+        }
+
+        // Closing glue + forced break penalty.
+        self.kp_items.push(ItemKind::Glue, 0.0, MAX_STRETCH, 0.0, 0.0, 0, 0.0, 0.0, 0.0);
+        self.kp_meta.push(ItemMeta { token_idx: -1, sub_start: 0, sub_end: 0, bare: false, has_post_shift: false });
+        self.kp_items.push(ItemKind::Penalty, 0.0, 0.0, 0.0, -KP_INFINITY, 0, 0.0, 0.0, 0.0);
+        self.kp_meta.push(ItemMeta { token_idx: -1, sub_start: 0, sub_end: 0, bare: false, has_post_shift: false });
+
+        true
+    }
+
+    fn fill_kp_options(&mut self, params: &RichParams<'_>) {
+        let o = &mut self.kp_opts;
+        o.widths.clear();
+        o.widths.extend_from_slice(params.widths);
+        o.uniform_from = params.uniform_from;
+        o.normal_space_width = params.space_width;
+        o.max_stretch_ratio = params.max_stretch_ratio;
+        o.runt_penalty = params.runt_penalty;
+        o.runt_min_width = params.runt_min_width;
+        o.runt_graded = params.runt_graded;
+        o.avoid_hyphen_at_lines.clear();
+        o.avoid_hyphen_at_lines.extend_from_slice(params.avoid_hyphen_at_lines);
+        o.fixed_breaks.clear();
+        o.looseness = params.looseness;
+        o.looseness_mode = LoosenessMode::default();
+        o.tracking_per_char = params.tracking_per_char;
+        o.ragged_stretch = params.ragged_stretch;
+        o.hyphenation_zone = params.hyphenation_zone;
+        o.rules.ladder_run = params.ladder_run;
+        o.rules.ladder_demerits = params.ladder_demerits;
+        o.rules.last_word_demerits = params.last_word_demerits;
+        o.rules.extra_hyphen_penalty = params.extra_hyphen_penalty;
+        o.rules.stack_demerits = None;
+    }
+
+    fn reconstruct_lines(
+        &mut self,
+        reg: &mut ShaperRegistry,
+        word_cache: &mut WordMeasureCache,
+        plain_text: &[u16],
+        params: &RichParams<'_>,
+    ) -> bool {
+        let break_count = self.out_breaks.len();
+        let mut line_start = 0usize;
+
+        for li in 0..break_count {
+            let break_at = self.out_breaks[li] as usize;
+            let is_last_line = li + 1 == break_count;
+            let line_indent = params.indents[li.min(params.indents.len() - 1)];
+            let line_max_width = params.widths[li.min(params.widths.len() - 1)];
+
+            let break_kind = self.kp_items.kind[break_at];
+            let break_flags = self.kp_items.flags[break_at];
+            let break_meta = self.kp_meta[break_at];
+            let hyphenated = break_kind == ItemKind::Penalty && (break_flags & KP_FLAG_FLAGGED) != 0;
+
+            // `ownPieces` rest-piece measurement when the previous line broke inside a word (#770).
+            self.rest_boxes.clear();
+            self.rest_cuts.clear();
+            self.rest_widths.clear();
+            if line_start > 0 {
+                let before_idx = line_start - 1;
+                if self.kp_items.kind[before_idx] == ItemKind::Penalty && self.kp_meta[before_idx].has_post_shift {
+                    let tok_idx = self.kp_meta[before_idx].token_idx;
+                    let mut j = line_start;
+                    while j < break_at && self.kp_meta[j].token_idx == tok_idx {
+                        if self.kp_items.kind[j] == ItemKind::Box {
+                            self.rest_boxes.push(j);
+                            self.rest_cuts.push(self.kp_meta[j].sub_end);
+                        }
+                        j += 1;
+                    }
+                    if !self.rest_boxes.is_empty() {
+                        let tok = self.tok_scratch.tokens[tok_idx as usize];
+                        let from = self.kp_meta[self.rest_boxes[0]].sub_start;
+                        if !measure_rest_pieces(
+                            reg,
+                            word_cache,
+                            params.fonts,
+                            plain_text,
+                            &tok,
+                            from,
+                            &self.rest_cuts,
+                            &mut self.rest_mark_buf,
+                            &mut self.rest_widths,
+                        ) {
+                            return false;
+                        }
+                    }
+                }
+            }
+
+            let seg_start = self.segs.len();
+            let mut rest_cursor = 0usize;
+
+            for j in line_start..break_at {
+                let meta = self.kp_meta[j];
+                if meta.token_idx < 0 {
+                    continue;
+                }
+                let tok = self.tok_scratch.tokens[meta.token_idx as usize];
+                match self.kp_items.kind[j] {
+                    ItemKind::Box => {
+                        let w = if rest_cursor < self.rest_boxes.len() && self.rest_boxes[rest_cursor] == j {
+                            let rw = self.rest_widths[rest_cursor];
+                            rest_cursor += 1;
+                            rw
+                        } else {
+                            self.kp_items.width[j]
+                        };
+                        self.segs.push(SegWork {
+                            is_space: false,
+                            bold: tok.bold,
+                            italic: tok.italic,
+                            font_slot: tok.font_slot,
+                            text_start: tok.start + meta.sub_start,
+                            text_len: meta.sub_end - meta.sub_start,
+                            text_in_out: false,
+                            width: w,
+                            script_context: tok.script_context,
+                            rtl: false,
+                            level: 0,
+                            kashida_start: 0,
+                            kashida_count: 0,
+                        });
+                    }
+                    ItemKind::Glue => {
+                        self.segs.push(SegWork {
+                            is_space: true,
+                            bold: false,
+                            italic: false,
+                            font_slot: tok.font_slot,
+                            text_start: tok.start,
+                            text_len: tok.len,
+                            text_in_out: false,
+                            width: self.kp_items.width[j],
+                            script_context: SC_NONE,
+                            rtl: false,
+                            level: 0,
+                            kashida_start: 0,
+                            kashida_count: 0,
+                        });
+                    }
+                    ItemKind::Penalty => {}
+                }
+            }
+
+            // Trim trailing spaces on this line.
+            while self.segs.len() > seg_start && self.segs[self.segs.len() - 1].is_space {
+                self.segs.pop();
+            }
+
+            // Append '-' to last text segment if hyphenated (and not a hard hyphen).
+            if hyphenated && !break_meta.bare && self.segs.len() > seg_start {
+                let last_idx = self.segs.len() - 1;
+                if !self.segs[last_idx].is_space {
+                    let hyphen_w = if break_meta.token_idx >= 0 {
+                        self.tok_scratch.tokens[break_meta.token_idx as usize].hyphen_width
+                    } else {
+                        0.0
+                    };
+                    let last = &mut self.segs[last_idx];
+                    let out_start = self.out_text.len() as u32;
+                    if last.text_in_out {
+                        let a = last.text_start as usize;
+                        let b = a + last.text_len as usize;
+                        self.out_text.extend_from_within(a..b);
+                    } else {
+                        let a = last.text_start as usize;
+                        let b = a + last.text_len as usize;
+                        self.out_text.extend_from_slice(&plain_text[a..b]);
+                    }
+                    self.out_text.push(b'-' as u16);
+                    last.text_start = out_start;
+                    last.text_len += 1;
+                    last.text_in_out = true;
+                    last.width += hyphen_w;
+                }
+            }
+
+            // Line justification tracking (`lineTracking` + `trackSegments`).
+            let tracking = if params.tracking_per_char > 0.0 {
+                compute_line_tracking(&self.kp_items, line_start, break_at, line_max_width, params.tracking_per_char)
+            } else {
+                0.0
+            };
+            if tracking != 0.0 {
+                for seg in &mut self.segs[seg_start..] {
+                    if seg.is_space {
+                        continue;
+                    }
+                    let slice = if seg.text_in_out {
+                        &self.out_text[seg.text_start as usize..(seg.text_start + seg.text_len) as usize]
+                    } else {
+                        &plain_text[seg.text_start as usize..(seg.text_start + seg.text_len) as usize]
+                    };
+                    if joining_script_in(slice) {
+                        continue;
+                    }
+                    let Some(gc) = simple_grapheme_count(slice) else {
+                        return false;
+                    };
+                    seg.width += tracking * (gc as f64);
+                }
+            }
+
+            let mut content_width = 0.0_f64;
+            let mut word_width = 0.0_f64;
+            let mut own_spaces = 0.0_f64;
+            let mut space_count = 0_u32;
+            for seg in &self.segs[seg_start..] {
+                content_width += seg.width;
+                if seg.is_space {
+                    space_count += 1;
+                    own_spaces += seg.width;
+                } else {
+                    word_width += seg.width;
+                }
+            }
+
+            let (space_ratio, limit_ratio) = if !params.ragged && !is_last_line {
+                justified_space_ratios(line_max_width - word_width, own_spaces, space_count, params.normal_space_width)
+            } else {
+                (None, None)
+            };
+
+            self.lines.push(LineWork {
+                seg_start,
+                seg_count: self.segs.len() - seg_start,
+                indent: line_indent,
+                content_width,
+                hyphenated,
+                hard_hyphen: hyphenated && break_meta.bare,
+                is_last_line,
+                space_ratio,
+                limit_ratio,
+                letter_spacing: tracking,
+                order_start: 0,
+                order_count: 0,
+                reversed_order: false,
+                kashida_count: 0,
+            });
+
+            line_start = break_at + 1;
+        }
+
+        true
+    }
+
+    fn serialize_outputs(&mut self) {
+        let line_count = self.lines.len();
+        let seg_count = self.segs.len();
+        self.out_lines_u32.reserve(line_count * 6);
+        self.out_lines_f64.reserve(line_count * 5);
+        self.out_segs_u32.reserve(seg_count * 5);
+        self.out_segs_f64.reserve(seg_count);
+
+        for line in &self.lines {
+            let mut flags = 0_u32;
+            if line.hyphenated {
+                flags |= LINE_FLAG_HYPHENATED;
+            }
+            if line.hard_hyphen {
+                flags |= LINE_FLAG_HARD_HYPHEN;
+            }
+            if line.is_last_line {
+                flags |= LINE_FLAG_IS_LAST;
+            }
+            if line.space_ratio.is_some() {
+                flags |= LINE_FLAG_HAS_SPACE_RATIO;
+            }
+            if line.limit_ratio.is_some() {
+                flags |= LINE_FLAG_HAS_LIMIT_RATIO;
+            }
+            if line.letter_spacing != 0.0 {
+                flags |= LINE_FLAG_HAS_LETTER_SPACING;
+            }
+            if line.reversed_order {
+                flags |= LINE_FLAG_REVERSED_ORDER;
+            }
+            if line.kashida_count > 0 {
+                flags |= LINE_FLAG_HAS_KASHIDA;
+            }
+            self.out_lines_u32.push(line.seg_start as u32);
+            self.out_lines_u32.push(line.seg_count as u32);
+            self.out_lines_u32.push(line.order_start as u32);
+            self.out_lines_u32.push(line.order_count as u32);
+            self.out_lines_u32.push(flags);
+            self.out_lines_u32.push(line.kashida_count);
+
+            self.out_lines_f64.push(line.indent);
+            self.out_lines_f64.push(line.content_width);
+            self.out_lines_f64.push(line.space_ratio.unwrap_or(0.0));
+            self.out_lines_f64.push(line.limit_ratio.unwrap_or(0.0));
+            self.out_lines_f64.push(line.letter_spacing);
+        }
+
+        for seg in &self.segs {
+            let mut flags = (u32::from(seg.level) << 8) | (u32::from(seg.script_context) << 16);
+            if seg.is_space {
+                flags |= SEG_FLAG_IS_SPACE;
+            }
+            if seg.bold {
+                flags |= SEG_FLAG_BOLD;
+            }
+            if seg.italic {
+                flags |= SEG_FLAG_ITALIC;
+            }
+            if seg.rtl {
+                flags |= SEG_FLAG_RTL;
+            }
+            if seg.text_in_out {
+                flags |= SEG_FLAG_TEXT_IN_OUT;
+            }
+            self.out_segs_u32.push(seg.text_start);
+            self.out_segs_u32.push(seg.text_len);
+            self.out_segs_u32.push(seg.kashida_start);
+            self.out_segs_u32.push(seg.kashida_count);
+            self.out_segs_u32.push(flags);
+            self.out_segs_f64.push(seg.width);
+        }
+
+        self.out_line_count = line_count as u32;
+    }
+}
+
+/// Computes `lineTracking` matching `packages/postext/src/knuthPlass/tracking.ts`.
+fn compute_line_tracking(
+    items: &Items,
+    line_start: usize,
+    break_at: usize,
+    line_width: f64,
+    tracking_per_char: f64,
+) -> f64 {
+    let mut width = 0.0_f64;
+    let mut stretch = 0.0_f64;
+    let mut shrink = 0.0_f64;
+    let mut chars = 0.0_f64;
+    let mut spaces = 0_u32;
+    for j in line_start..break_at {
+        match items.kind[j] {
+            ItemKind::Box => {
+                width += items.width[j];
+                stretch += items.stretch[j];
+                chars += items.chars[j];
+            }
+            ItemKind::Glue => {
+                width += items.width[j];
+                stretch += items.stretch[j];
+                shrink += items.shrink[j];
+                if (items.flags[j] & KP_FLAG_WORD_SPACE) != 0 {
+                    spaces += 1;
+                }
+            }
+            ItemKind::Penalty => {}
+        }
+    }
+    if items.kind[break_at] == ItemKind::Penalty {
+        width += items.width[break_at];
+        chars += items.chars[break_at];
+    }
+    if line_start > 0 && items.kind[line_start - 1] == ItemKind::Penalty {
+        width += items.post_width[line_start - 1];
+        chars += items.post_chars[line_start - 1];
+    }
+    adjust_line(line_width - width, stretch, shrink, chars, tracking_per_char, spaces > 0).tracking
+}
+
+#[allow(clippy::too_many_arguments)]
+fn measure_rest_pieces(
+    reg: &mut ShaperRegistry,
+    cache: &mut WordMeasureCache,
+    fonts: &[FontSpec],
+    plain_text: &[u16],
+    tok: &Token,
+    from: u32,
+    cuts: &[u32],
+    mark_buf: &mut Vec<u16>,
+    out_widths: &mut Vec<f64>,
+) -> bool {
+    let Some(font) = fonts.get(usize::from(tok.font_slot)) else {
+        return false;
+    };
+    let word = &plain_text[tok.start as usize..(tok.start + tok.len) as usize];
+    let mut before = 0.0_f64;
+    for &to in cuts {
+        let slice = &word[from as usize..to as usize];
+        let base = if tok.script_context != SC_NONE {
+            let Some(w) =
+                measure_script_text_width(reg, cache, font, slice, tok.script_context, tok.script_rtl, mark_buf)
+            else {
+                return false;
+            };
+            w
+        } else {
+            let Some(m) = cache.measure(reg, font, slice, tok.script_rtl, false) else {
+                return false;
+            };
+            m.advance
+        };
+        let tr = if tok.own_spacing == 0.0 {
+            0.0
+        } else {
+            let Some(gc) = simple_grapheme_count(slice) else {
+                return false;
+            };
+            tok.own_spacing * (gc as f64)
+        };
+        let up_to = base + tr;
+        out_widths.push(up_to - before);
+        before = up_to;
+    }
+    true
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::PathBuf;
+
+    use super::*;
+    use crate::word_measure::FaceSlot;
+
+    fn load_font(reg: &mut ShaperRegistry, rel: &str, px: f64) -> FontSpec {
+        let base = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        let bytes = std::fs::read(base.join(rel)).unwrap_or_else(|e| panic!("read {rel}: {e}"));
+        let face_id = reg.create_face(bytes, 0);
+        assert_ne!(face_id, 0);
+        let upem = reg.face_upem(face_id);
+        let font_id = reg.create_font(face_id);
+        assert_ne!(font_id, 0);
+        FontSpec::new(&[FaceSlot { font_id, upem, feat_id: 0 }], px, 0)
+    }
+
+    fn base_params<'a>(fonts: &'a [FontSpec], widths: &'a [f64], indents: &'a [f64], space_w: f64) -> RichParams<'a> {
+        RichParams {
+            fonts,
+            face_reads_script_mask: 0,
+            widths,
+            indents,
+            uniform_from: Some(widths.len().saturating_sub(1) as u32),
+            avoid_hyphen_at_lines: &[],
+            hyphen_dict: None,
+            hyphen_left_min: 2,
+            hyphen_right_min: 2,
+            hyphen_min_word_len: 5,
+            should_hyphenate: false,
+            greedy: false,
+            ragged: false,
+            base_rtl: false,
+            arabic_numbers: false,
+            script_context_enabled: false,
+            has_measure_lang: false,
+            own_pieces: false,
+            fallback_script: 0,
+            slash_breaks: false,
+            kashida_enabled: false,
+            kashida_preset: 0,
+            kashida_per_word: 1,
+            kashida_max_length_px: 0.0,
+            letter_spacing_px: 0.0,
+            word_spacing_px: 0.0,
+            normal_space_width: space_w,
+            space_width: space_w,
+            max_stretch_ratio: 1.5,
+            min_shrink_ratio: 0.8,
+            runt_penalty: 0.0,
+            runt_min_width: 0.0,
+            runt_graded: false,
+            looseness: 0,
+            tracking_per_char: 0.0,
+            ragged_stretch: 0.0,
+            hyphenation_zone: None,
+            ladder_run: 0,
+            ladder_demerits: 0.0,
+            last_word_demerits: 0.0,
+            extra_hyphen_penalty: 0.0,
+        }
+    }
+
+    #[test]
+    fn justified_space_ratios_identical_vs_distinct() {
+        let (r1, l1) = justified_space_ratios(20.0, 16.0, 4, 4.0);
+        assert_eq!(r1, Some(1.25));
+        assert_eq!(l1, None);
+        let (r2, l2) = justified_space_ratios(20.0, 14.0, 4, 4.0);
+        assert_eq!(r2, Some(1.25));
+        assert!(l2.is_some());
+        assert!((l2.unwrap() - 1.375).abs() < 1e-12);
+    }
+
+    #[test]
+    fn latin_single_line_and_hyphenated_multiline() {
+        let mut reg = ShaperRegistry::new();
+        let font = load_font(&mut reg, "packages/postext-cli/fonts/EBGaramond-400.ttf", 16.0);
+        let mut cache = WordMeasureCache::new();
+        let mut rp = RichParagraphMeasurer::new();
+        let sp_w = cache.measure(&mut reg, &font, &[0x20], false, false).unwrap().advance;
+
+        // Single-line fast path
+        let short: Vec<u16> = "Hello world".encode_utf16().collect();
+        let spans = [SpanIn { start: 0, len: short.len() as u32, bold: false, italic: false, font_slot: 0 }];
+        let fonts = [font];
+        let widths = [300.0];
+        let indents = [0.0];
+        let params = base_params(&fonts, &widths, &indents, sp_w);
+        assert_eq!(rp.measure(&mut reg, &mut cache, &short, &spans, &params), 1);
+        assert_eq!(rp.out_breaks.len(), 1);
+
+        // Multi-line justified with TeX/Liang hyphenation
+        let dict = HyphenDict::from_patterns("hy1phen1a1tion\npa1ra1graph\n");
+        let long: Vec<u16> =
+            "A paragraph with hyphenation and several words to wrap cleanly across lines.".encode_utf16().collect();
+        let long_spans = [SpanIn { start: 0, len: long.len() as u32, bold: false, italic: false, font_slot: 0 }];
+        let narrow = [130.0];
+        let mut p2 = base_params(&fonts, &narrow, &indents, sp_w);
+        p2.should_hyphenate = true;
+        p2.hyphen_dict = Some(&dict);
+        let n_lines = rp.measure(&mut reg, &mut cache, &long, &long_spans, &p2);
+        assert!(n_lines >= 3, "expected >=3 lines, got {n_lines}");
+        // Last line must be flagged is_last_line
+        let last_flags = rp.out_lines_u32[(n_lines as usize - 1) * 6 + 4];
+        assert_ne!(last_flags & LINE_FLAG_IS_LAST, 0);
+    }
+
+    #[test]
+    fn arabic_rtl_kashida_and_greedy() {
+        let mut reg = ShaperRegistry::new();
+        let font = load_font(&mut reg, "packages/postext-pdf/src/__tests__/fixtures/arabic/amiri-subset.ttf", 18.0);
+        let mut cache = WordMeasureCache::new();
+        let mut rp = RichParagraphMeasurer::new();
+        let sp_w = cache.measure(&mut reg, &font, &[0x20], false, false).unwrap().advance;
+
+        let text: Vec<u16> = "بسم الله الرحمن الرحيم الحمد لله رب العالمين".encode_utf16().collect();
+        let spans = [SpanIn { start: 0, len: text.len() as u32, bold: false, italic: false, font_slot: 0 }];
+        let fonts = [font];
+        let widths = [180.0];
+        let indents = [0.0];
+        let mut params = base_params(&fonts, &widths, &indents, sp_w);
+        params.base_rtl = true;
+        params.script_context_enabled = true;
+        params.kashida_enabled = true;
+        params.kashida_max_length_px = 18.0;
+
+        let n_kp = rp.measure(&mut reg, &mut cache, &text, &spans, &params);
+        assert!(n_kp >= 2, "expected >=2 RTL lines, got {n_kp}");
+        // Uniform RTL lines set reversed_order flag when seg_count > 1.
+        let l0_flags = rp.out_lines_u32[4];
+        assert_ne!(l0_flags & LINE_FLAG_REVERSED_ORDER, 0);
+
+        // Greedy path on same RTL paragraph.
+        params.greedy = true;
+        let n_greedy = rp.measure(&mut reg, &mut cache, &text, &spans, &params);
+        assert!(n_greedy >= 2, "expected >=2 greedy RTL lines, got {n_greedy}");
+        assert!(rp.out_breaks.is_empty());
+    }
+}

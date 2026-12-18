@@ -1,4 +1,5 @@
-import { type LayoutCursor, layoutNextLine } from '@chenglou/pretext';
+import { layoutNextLine } from './plain/layout.js';
+import type { LayoutCursor } from './plain/types.js';
 import { type VDTLine, createBoundingBox } from '../vdt.js';
 import { hyphenateTextKeepingCompounds, hyphenateText, withoutEdgeSoftHyphens } from '../hyphenation/hyphenate.js';
 import { ruledSpaces, spaceBreakRules } from '../knuthPlass/spaceBreaks.js';

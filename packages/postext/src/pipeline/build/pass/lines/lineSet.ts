@@ -5,14 +5,13 @@ import type { LineIteration, StepJump } from './lineIteration.js';
 import { type VDTDocument, type VDTBlock, type VDTColumn, createVDTBlock } from '../../../../vdt.js';
 import type { HeadingLevelResolver } from '../../../sections/headingStyles.js';
 import type { PassState } from '../state.js';
-import { type PlacementCursor, resetLinePositions, placeBlockInColumn } from '../../../blocks/placement.js';
+import { type PlacementCursor, resetLinePositionsInPlace, placeBlockInColumn } from '../../../blocks/placement.js';
 import type { ContentBlock } from '../../../../parse/index.js';
 import type { ResolvedHeadingLevelConfig } from '../../../../types.js';
 import type { HeadingPlaceholderInfo } from '../../../../design/placeholders.js';
 import type { HeadingClaim } from '../../passTypes.js';
 import type { BlockIteration } from '../blocks/blockIteration.js';
 import { applyStyleAttrs } from '../../../blocks/buildHelpers.js';
-import { shiftLinesDown } from '../../passHelpers.js';
 
 /** What createLineSet takes from around the loop. */
 export interface LineSetDeps {
@@ -68,7 +67,7 @@ export function createLineSet(deps: LineSetDeps) {
     }
     blk.lines = vdtType === 'mathDisplay' || vdtType === 'score'
       ? [{ ...blockTurn.remainingLines[0]!, bbox: { ...blockTurn.remainingLines[0]!.bbox, y: 0 } }]
-      : shiftLinesDown(resetLinePositions(blockTurn.remainingLines, style.lineHeightPx), lineTurn.lineSpanShift);
+      : resetLinePositionsInPlace(blockTurn.remainingLines, style.lineHeightPx, lineTurn.lineSpanShift);
     blk.dirty = false;
     blk.snappedToGrid = false;
     if (blockTurn.remainingLines.length > 0) {

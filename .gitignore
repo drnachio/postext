@@ -26,5 +26,6 @@ packages/postext-cli/bin/*
 !packages/postext-cli/bin/readme.txt
 packages/postext-cli/npm/dist/
 
-# Rust engine (#779): cargo build output
+# Rust engine (#779, #2409): cargo build output and platform-specific native addons
 rust/target/
+rust/native/

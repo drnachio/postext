@@ -3,7 +3,7 @@
 // `build` assembles relationships, content types, properties, fonts, notes,
 // the export map and a deterministic zip (fixed timestamps, fixed order).
 
-import { strToU8, zipSync, type Zippable } from 'fflate';
+import { strToU8, zipSync, type Zippable } from '../../util/compress.js';
 import { encodeExportMap, exportVariantName, PROP_EXPORT, PROP_EXPORT_ID, PROP_VARIANT, PROP_VERSION } from '../anchors/exportMap.js';
 import { guidFrom, hashBytes } from '../anchors/hash.js';
 import { CONTENT_TYPE, DEFAULT_TYPES, REL, type Rel, relsXml, WORDML_NAMESPACES, W_NAMESPACES, XML_DECL } from './constants.js';

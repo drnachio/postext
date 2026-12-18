@@ -7,7 +7,7 @@
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error -- a Node built-in: the package compiles without @types/node.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { strFromU8 } from 'fflate';
+import { strFromU8 } from '../../util/compress.js';
 import { openBundleZip } from '../../bundle/index.js';
 import type { Resource } from '../../types.js';
 import type { MapFragment } from '../anchors/types.js';

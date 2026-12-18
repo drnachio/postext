@@ -2,7 +2,7 @@
 // the semantic .docx (#1444, round three): each set as print shows it, and
 // an unedited export reading back into the exact Markdown.
 
-import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
+import { strFromU8, strToU8, unzipSync, zipSync } from '../../../util/compress.js';
 import { describe, expect, it } from 'vitest';
 import type { PostextConfig, Resource } from '../../../types.js';
 import { applyDocxEdits } from '../../roundtrip/index.js';

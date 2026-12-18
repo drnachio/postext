@@ -35,6 +35,7 @@ import {
   type Ink,
   type WordInk,
 } from './arabicMarksInk.js';
+import { annotateArabicMarksWasm } from './arabicMarksWasm.js';
 
 export { ARABIC_MARK_RE, hasArabicMarks, inkBoxOf };
 
@@ -416,6 +417,8 @@ export function annotateArabicMarks(doc: VDTDocument): ContentWarning[] {
   }
   if (!any) return [];
   currentInkCaches();
+  const fast = annotateArabicMarksWasm(doc, columnWarnings);
+  if (fast !== null) return fast;
   const language = measureLanguageKey();
   const columns = new Map<number, ColumnLine[] | { kept: ContentWarning[] }>();
   const marked = new Set<number>();

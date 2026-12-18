@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { unzipSync, zipSync } from 'fflate';
+import { unzipSync, zipSync } from '../../util/compress.js';
 import { createBundle, openBundle } from '../../bundle/index.js';
 import { buildCover, coverParagraphStyles, coverSource, coverZoneBox, folioOfBook, productionFolioBinding, type BuiltCover } from '../../production/index.js';
 import { buildDocument } from '../../pipeline/index.js';

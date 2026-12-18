@@ -9,14 +9,26 @@
 
 mod bidi;
 mod colorlut;
+mod compress;
 mod hyphen;
 mod kashida;
+mod layout;
 mod linebreak;
+mod measure;
+mod parse;
+mod shaping;
+mod woff2;
 mod wordseg;
 
 pub use bidi::*;
 pub use colorlut::*;
+pub use compress::*;
 pub use hyphen::*;
 pub use kashida::*;
+pub use layout::*;
 pub use linebreak::*;
+pub use measure::*;
+pub use parse::*;
+pub use shaping::*;
+pub use woff2::*;
 pub use wordseg::*;

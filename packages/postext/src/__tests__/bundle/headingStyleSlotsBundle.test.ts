@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { unzipSync } from 'fflate';
+import { unzipSync } from '../../util/compress.js';
 import { buildBundle, createBundle, openBundle } from '../../bundle/index.js';
 import { buildDocument } from '../../pipeline/index.js';
 import type { DesignElement, PostextConfig } from '../../types.js';

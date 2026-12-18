@@ -7,7 +7,7 @@ import type { HeadingLevelResolver } from '../../../sections/headingStyles.js';
 import { type VDTDocument, type ResolvedConfig, type VDTPage, type BoundingBox, type VDTColumn, type VDTBlock, type VDTLine, createVDTBlock } from '../../../../vdt.js';
 import type { PassState } from '../state.js';
 import type { ContentBlock, ListKind } from '../../../../parse/index.js';
-import { type PlacementCursor, FIT_EPS, resetLinePositions, placeBlockInColumn, advanceToNextColumn } from '../../../blocks/placement.js';
+import { type PlacementCursor, FIT_EPS, resetLinePositionsInPlace, placeBlockInColumn, advanceToNextColumn } from '../../../blocks/placement.js';
 import type { Resource } from '../../../../types.js';
 import type { BlockStyle } from '../../../styles.js';
 import { type BlockMeasureContext, measureContentBlock } from '../../../blocks/measureContentBlock.js';
@@ -226,7 +226,7 @@ export function createLineKeeps(deps: LineKeepsDeps) {
           stampBlockExtras(blk, rawBlock);
           blk.headingLevel = headingLevel;
           if (numberPrefix) { blk.numberPrefix = numberPrefix; if (numberSeparator !== undefined) blk.numberSeparator = numberSeparator; }
-          blk.lines = resetLinePositions(splitLines, style.lineHeightPx);
+          blk.lines = resetLinePositionsInPlace(splitLines, style.lineHeightPx);
           blk.dirty = false;
           blk.snappedToGrid = false;
           blk.sourceStart = splitLines[0]!.sourceStart;
@@ -321,7 +321,7 @@ export function createLineKeeps(deps: LineKeepsDeps) {
           if (blockTurn.letterSpacingPx !== undefined) blk.letterSpacing = blockTurn.letterSpacingPx; if (blockTurn.runtTracking !== undefined) blk.runtFix = { tracking: blockTurn.runtTracking };
           blk.contentIndex = blockTurn.blockIdx;
           stampBlockExtras(blk, rawBlock);
-          blk.lines = resetLinePositions(splitLines, style.lineHeightPx);
+          blk.lines = resetLinePositionsInPlace(splitLines, style.lineHeightPx);
           blk.dirty = false;
           blk.snappedToGrid = false;
           blk.sourceStart = splitLines[0]!.sourceStart;

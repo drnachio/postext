@@ -2,7 +2,7 @@
 // deterministic measurer, and readers of what the writer put in the
 // document (text boxes per page, bookmarked text, element orders).
 
-import { strFromU8, unzipSync } from 'fflate';
+import { strFromU8, unzipSync } from '../../util/compress.js';
 import { buildDocument } from '../../pipeline/index.js';
 import type { PostextConfig, Resource, VDTDocument } from '../../index.js';
 import { parseXml, type XmlElement, localName } from '../xml.js';

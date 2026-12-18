@@ -16,9 +16,10 @@ import type { VDTDesignCompositing, VDTPathCommand } from '../../vdt.js';
 import { resolveGradientFill } from '../gradient.js';
 import { mapPath, parseSvgPathCached, pathViewBox } from '../svgPath.js';
 import { boxOutline, outlineSubpath } from '../boxShape.js';
-import { layoutVerticalTextElement, layoutLeaderTextElement, layoutRuleElement, layoutPathElement, layoutPathGroupElement, layoutImageElement, layoutBoxElement } from './elements.js';
+import { layoutLeaderTextElement, layoutRuleElement, layoutPathElement, layoutPathGroupElement, layoutImageElement, layoutBoxElement } from './elements.js';
 import { type AnchorResult, type AnchorReference, anchorTargetId, sizeTargetIds, topoSort, frameFor, ELEMENT_TO_ELEMENT_EDGES, resolveElementAnchor, resolveContainerAnchor, resolveFixedSize, dimPx } from './geometry.js';
 import { type ResolvedPrimitive, type ResolvedTextPrimitive, type DesignFrames, type LayoutIssue, type ResolvedPathPrimitive, type LayoutContext, type DesignSlotLayout, pageMatchesParity, pageMatchesRole, applyPaletteOverrides } from './primitives.js';
+import { getStaticSlotPlan, cachedVerticalText } from './slotCache.js';
 import { mirroredTextSeams, typedRowSpaces } from './text.js';
 import { layoutTextElement } from './textElement.js';
 import { toCapitals } from '../../pipeline/text/greekCaps.js';
@@ -234,6 +235,7 @@ export function layoutDesignSlot(
   // Filter by parity and page role first; then let the current part's
   // palette overrides recolour the palette-linked colours.
   const overrides = context.placeholders.partPaletteByPageIndex?.[context.placeholders.page.index];
+  const hasOverrides = overrides !== undefined && Object.keys(overrides).length > 0;
   // A module's elements (#1189) read its fence's attributes first.
   const ownPlaceholders = new Map<string, DesignPlaceholderContext>();
   const placeholdersOf = (el: ResolvedDesignElement): DesignPlaceholderContext => {
@@ -246,19 +248,24 @@ export function layoutDesignSlot(
     }
     return ctx;
   };
-  const candidates = drawnOnFence(slot.elements, context.placeholders, context.elementAttrs)
-    .filter((el) => pageMatchesParity(pageIndex, el.parity) && pageMatchesRole(el.pages, context.pageRole))
-    .map((el) => (overrides && Object.keys(overrides).length > 0 ? applyPaletteOverrides(el, overrides, context.placeholders.page.background ?? context.placeholders.tintPaper) : el))
-    // Start and end edges read as the physical ones of this page (#936).
-    .map((el) => (el.kind !== 'connector' && isLogicalEdge(el.placement.anchor.edge) ? { ...el, placement: physicalPlacement(el.placement, context.startRight === true) } : el));
-  // Connectors (#1056) are laid after every placed element, between the
-  // boxes they join; only where there are frames to join (a composed
-  // page's decoration).
-  const placed = candidates.filter((el): el is ResolvedPlacedDesignElement => el.kind !== 'connector');
-
-  // Topologically sort (dependencies first) to resolve geometry; paint
-  // order is still the array order (first = back), restored below.
-  const ordered = topoSort(placed, issues, context.frames?.named);
+  let candidates: ResolvedDesignElement[];
+  let ordered: ResolvedPlacedDesignElement[];
+  const staticPlan = !hasOverrides && !context.elementAttrs && !context.frames?.named
+    ? getStaticSlotPlan(slot.elements, pageIndex, context.pageRole, context.startRight === true)
+    : undefined;
+  if (staticPlan) {
+    candidates = staticPlan.candidates;
+    ordered = staticPlan.ordered;
+    if (staticPlan.issues.length > 0) issues.push(...staticPlan.issues);
+  } else {
+    candidates = drawnOnFence(slot.elements, context.placeholders, context.elementAttrs)
+      .filter((el) => pageMatchesParity(pageIndex, el.parity) && pageMatchesRole(el.pages, context.pageRole))
+      .map((el) => (hasOverrides ? applyPaletteOverrides(el, overrides, context.placeholders.page.background ?? context.placeholders.tintPaper) : el))
+      // Start and end edges read as the physical ones of this page (#936).
+      .map((el) => (el.kind !== 'connector' && isLogicalEdge(el.placement.anchor.edge) ? { ...el, placement: physicalPlacement(el.placement, context.startRight === true) } : el));
+    const placed = candidates.filter((el): el is ResolvedPlacedDesignElement => el.kind !== 'connector');
+    ordered = topoSort(placed, issues, context.frames?.named);
+  }
 
   // Precompute: resolved text contents (placeholder-expanded), with the
   // `\n` escape of the template and of attribute values turned into a
@@ -363,7 +370,7 @@ export function layoutDesignSlot(
       const leadered = content.includes(LEADER_MARK) && leader && !turned && getMeasureWritingMode() !== 'vertical-rl';
       const text = leadered ? content : content.split(LEADER_MARK).join('');
       const layOut = (e: typeof el): ResolvedTextPrimitive[] => (turned
-        ? layoutVerticalTextElement(e, text, pin, fillRef, context.dpi, useElementEdge, textSeams.get(e.id), chipStyles, typedRows.get(e.id))
+        ? cachedVerticalText(e, text, pin, fillRef, context.dpi, useElementEdge, textSeams.get(e.id), chipStyles, typedRows.get(e.id))
         : leadered
           ? layoutLeaderTextElement(e, text, leader, pin, fillRef, context.dpi, useElementEdge, context)
           : layoutTextElement(e, text, pin, fillRef, context.dpi, useElementEdge, textFrame, textSeams.get(e.id), typedRows.get(e.id)));

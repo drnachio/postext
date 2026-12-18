@@ -146,7 +146,7 @@ describe('postext cover', () => {
   it('gives the EPUB the front of the print cover', async () => {
     const dir = book();
     expect(run(['epub', '.', '-o', 'b.epub'], dir).code).toBe(0);
-    const { unzipSync } = await import(Bun.resolveSync('fflate', resolve(import.meta.dir, '..', '..', '..', 'postext'))) as { unzipSync: (b: Uint8Array) => Record<string, Uint8Array> };
+    const { unzipSync } = await import(Bun.resolveSync('fflate', resolve(import.meta.dir, '..', '..', '..', 'postext-epub'))) as { unzipSync: (b: Uint8Array) => Record<string, Uint8Array> };
     const files = unzipSync(new Uint8Array(readFileSync(join(dir, 'b.epub'))));
     const cover = Object.keys(files).find((p) => /images\/cover\.jpe?g$/.test(p));
     expect(cover).toBeDefined();

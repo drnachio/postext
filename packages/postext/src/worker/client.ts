@@ -22,6 +22,7 @@ import { STANDARD_FONT_VARIANTS } from '../fonts/usage.js';
 /** A fetch that fetches nothing: files the registry holds the bytes of only. */
 const IN_HAND: typeof fetch = () => Promise.reject(new Error('not in hand'));
 import { applyDocumentPatch } from './docPatch.js';
+import { decodeCompactVdt } from '../vdt/compact.js';
 
 /** `config` as text, or nothing for one that has no text (a cycle). */
 function configText(config: PostextConfig): string | undefined {
@@ -60,6 +61,9 @@ export interface BuildOptions {
    *  the page before the edit, with what the last build under that name
    *  left (see `tapesKey` in the protocol). */
   tapesKey?: string;
+  /** Transfer the finished document as a zero-copy compact binary buffer
+   *  (`PVDT`, #2408). Defaults to automatic for large documents. */
+  compact?: boolean;
 }
 
 /** A running layout worker: give it fonts, build documents on it, `dispose`
@@ -229,7 +233,7 @@ export function createLayoutWorker(
         }
         entry.onStats?.(msg.stats);
         {
-          let doc = msg.doc;
+          let doc = msg.doc ?? (msg.compactVdt ? decodeCompactVdt(new Uint8Array(msg.compactVdt)) : null);
           // A document that comes as it differs from the one held: put
           // together here. The worker patches only against the number it
           // was told, so the held one is that document.
@@ -412,7 +416,7 @@ export function createLayoutWorker(
           else sentConfig = { key: (sentConfig?.key ?? 0) + 1, text };
           configKey = sentConfig.key;
         }
-        send({ kind: 'build', id, content: payload, config: settings, ...(configKey !== undefined ? { configKey } : {}), resourcesKey, cacheKey: opts?.cacheKey, wantDoc: opts?.wantDoc, ...(opts?.tapesKey !== undefined ? { tapesKey: opts.tapesKey, ...(heldDoc?.key === opts.tapesKey ? { haveDoc: heldDoc.seq } : {}) } : {}) });
+        send({ kind: 'build', id, content: payload, config: settings, ...(configKey !== undefined ? { configKey } : {}), resourcesKey, cacheKey: opts?.cacheKey, wantDoc: opts?.wantDoc, ...(opts?.compact !== undefined ? { compact: opts.compact } : {}), ...(opts?.tapesKey !== undefined ? { tapesKey: opts.tapesKey, ...(heldDoc?.key === opts.tapesKey ? { haveDoc: heldDoc.seq } : {}) } : {}) });
       });
     },
     dispose() {

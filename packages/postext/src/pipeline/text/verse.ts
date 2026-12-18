@@ -156,20 +156,45 @@ function verseKey(input: VerseLayoutInput): string {
 export function measureVerse(input: VerseLayoutInput): MeasuredBlock {
   const key = verseKey(input);
   const held = verseMemo.get(input.contentBlock);
-  if (held?.key === key) return copyOf(held.measured);
+  if (held?.key === key) return cloneVerseBlock(held.measured);
   const measured = layOutVerse(input);
-  verseMemo.set(input.contentBlock, { key, measured: copyOf(measured) });
+  verseMemo.set(input.contentBlock, { key, measured: cloneVerseBlock(measured) });
   return measured;
 }
 
-/** A copy of plain data (objects, arrays, numbers, strings), down to its
- *  leaves: what a measured poem is made of. */
-function copyOf<T>(value: T): T {
-  if (Array.isArray(value)) return value.map(copyOf) as T;
-  if (typeof value !== 'object' || value === null) return value;
-  const out: Record<string, unknown> = {};
-  for (const key in value) out[key] = copyOf((value as Record<string, unknown>)[key]);
-  return out as T;
+/** Fast structural copy of a measured poem block (lines, bboxes, segment
+ *  arrays, order arrays), avoiding generic `for..in` recursion over leaf fields. */
+function cloneVerseBlock(block: MeasuredBlock): MeasuredBlock {
+  const src = block.lines;
+  const n = src.length;
+  const lines = new Array<VDTLine>(n);
+  for (let i = 0; i < n; i++) {
+    const l = src[i]!;
+    const b = l.bbox;
+    let segments: VDTLineSegment[] | undefined;
+    if (l.segments) {
+      const sn = l.segments.length;
+      segments = new Array<VDTLineSegment>(sn);
+      for (let j = 0; j < sn; j++) {
+        const s = l.segments[j]!;
+        segments[j] = s.kashida || s.runs
+          ? {
+            ...s,
+            ...(s.kashida ? { kashida: s.kashida.slice() } : {}),
+            ...(s.runs ? { runs: s.runs.map((r) => ({ ...r })) } : {}),
+          }
+          : { ...s };
+      }
+    }
+    lines[i] = {
+      ...l,
+      bbox: { x: b.x, y: b.y, width: b.width, height: b.height },
+      ...(segments ? { segments } : {}),
+      ...(l.order ? { order: l.order.slice() } : {}),
+      ...(l.verse ? { verse: { ...l.verse } } : {}),
+    };
+  }
+  return { ...block, lines };
 }
 
 function layOutVerse(input: VerseLayoutInput): MeasuredBlock {
@@ -198,12 +223,16 @@ function layOutVerse(input: VerseLayoutInput): MeasuredBlock {
     };
   };
 
-  const rows = verseRows(contentBlock.spans).map((row) => row.map((spans) => ({ spans, line: measureSpans(spans, ONE_LINE)[0] })));
+  const rows = verseRows(contentBlock.spans).map((row) =>
+    row.map((spans) => {
+      const line = measureSpans(spans, ONE_LINE)[0];
+      return { spans, line, hemi: line ? hemistichOf(line) : undefined };
+    }));
   // The common width: the widest hemistich of the two-hemistich lines,
   // within half the measure less the gap.
   const half = Math.max(0, (measure - settings.gapPx) / 2);
   let widest = 0;
-  for (const row of rows) if (row.length === 2) for (const h of row) widest = Math.max(widest, h.line ? hemistichOf(h.line).width : 0);
+  for (const row of rows) if (row.length === 2) for (const h of row) widest = Math.max(widest, h.hemi ? h.hemi.width : 0);
   const w = Math.min(settings.widthPx ?? widest, half);
   const total = 2 * w + settings.gapPx;
   const hasBayts = rows.some((r) => r.length === 2);
@@ -282,20 +311,21 @@ function layOutVerse(input: VerseLayoutInput): MeasuredBlock {
   };
 
   rows.forEach((row, bayt) => {
-    const measured = row.map((r) => (r.line ? hemistichOf(r.line) : undefined));
-    if (row.length === 1 || !measured[0] || !measured[1]) {
-      const r = row.find((x) => x.line)!;
-      if (!r) return;
-      alone(r.spans, hemistichOf(r.line!), 'center', bayt, 'single', hasBayts ? poemX : 0, poemEnd);
+    const h0 = row[0]?.hemi;
+    const h1 = row[1]?.hemi;
+    if (row.length === 1 || !h0 || !h1) {
+      const r = row.find((x) => x.hemi !== undefined);
+      if (!r || !r.hemi) return;
+      alone(r.spans, r.hemi, 'center', bayt, 'single', hasBayts ? poemX : 0, poemEnd);
       return;
     }
-    const sadr = justify(measured[0], w);
-    const ajuz = justify(measured[1], w);
+    const sadr = justify(h0, w);
+    const ajuz = justify(h1, w);
     if (!sadr.fits || !ajuz.fits) {
       // Staggered: the ṣadr flush with the start side, the ʿajuz with the
       // end, each at its natural width.
-      alone(row[0]!.spans, measured[0], 'start', bayt, 'sadr', poemX, poemEnd);
-      alone(row[1]!.spans, measured[1], 'end', bayt, 'ajuz', poemX, poemEnd);
+      alone(row[0]!.spans, h0, 'start', bayt, 'sadr', poemX, poemEnd);
+      alone(row[1]!.spans, h1, 'end', bayt, 'ajuz', poemX, poemEnd);
       return;
     }
     // The gap takes what the hemistichs could not fill, so the ṣadr starts

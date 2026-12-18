@@ -18,7 +18,7 @@ import {
   type ParseIssue,
   type VDTDocument,
 } from 'postext';
-import { buildBundle, chapterParseOptions, holdParseMemo, parseMarkdownWithIssuesMemo, type BundleLayoutCache } from 'postext/bundle';
+import { buildBundle, chapterParseOptions, holdParseMemo, parseMarkdownWithIssuesMemo, prewarmChaptersParseMemo, type BundleLayoutCache } from 'postext/bundle';
 import { layOutOnWorkers, pageHintsOf, poolSize, type LayoutSource } from './layoutPool';
 import { UsageError, type Options } from './args';
 import { fontFallbackWarnings, type FontSet } from './fonts';
@@ -108,6 +108,17 @@ export async function layOut(
   const releaseMemo = holdParseMemo();
   let docs: VDTDocument[];
   try {
+    const uncachedBodies: string[] = [];
+    const bodyToRaw = new Map<string, string>();
+    for (const [i, chapter] of chapters.entries()) {
+      if (issuesByText.has(chapter.markdown)) continue;
+      const body = i === 0 ? extractFrontmatter(chapter.markdown).content : chapter.markdown;
+      uncachedBodies.push(body);
+      bodyToRaw.set(body, chapter.markdown);
+    }
+    if (uncachedBodies.length >= 2) {
+      prewarmChaptersParseMemo(uncachedBodies, (body) => chapterParseOptions(bodyToRaw.get(body) ?? body, config));
+    }
     const issues = new Map<string, ParseIssues>();
     for (const [i, chapter] of chapters.entries()) {
       let found = issues.get(chapter.markdown) ?? issuesByText.get(chapter.markdown);

@@ -35,9 +35,12 @@ import {
 } from '../../vdt.js';
 import { mirrorLabelLayout } from '../../composed/labels.js';
 import { standsAsMade } from '../build/passMade.js';
+import { orientMirroredLinesBatchWasm } from '../build/wasmLayout.js';
 
 /** Lines this pass made (already in flow order). */
 const oriented = new WeakSet<VDTLine>();
+/** Fresh blocks oriented in place by `orientLinesToFrames`. */
+const orientedBlocks = new WeakSet<VDTBlock>();
 
 /** The flow order of a line of `n` segments on a mirrored page, given its
  *  visual order (`undefined` = 0 … n − 1): its reverse, or `undefined`
@@ -165,9 +168,10 @@ function orientResourceBlock(rb: ResolvedResourceBlock): ResolvedResourceBlock {
 function orientLinesInPlace(lines: VDTLine[], checkChips: boolean): void {
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i]!;
-    if (oriented.has(line) || standsAsMade(line)) continue;
     const segs = line.segments;
     const n = segs ? segs.length : 0;
+    if (n < 2 && (!checkChips || n === 0)) continue;
+    if (oriented.has(line) || standsAsMade(line)) continue;
     const segments = checkChips && n > 0 ? orientChips(segs!) : undefined;
     if (n < 2 && !segments) continue;
     if (n >= 2) {
@@ -180,9 +184,52 @@ function orientLinesInPlace(lines: VDTLine[], checkChips: boolean): void {
   }
 }
 
+function collectFreshBlockLines(block: VDTBlock, checkChips: boolean, batch: VDTLine[]): void {
+  if (orientedBlocks.has(block)) return;
+  if (standsAsMade(block)) {
+    block.lines = orientLines(block.lines);
+    if (block.resourceBlock) block.resourceBlock = orientResourceBlock(block.resourceBlock);
+    return;
+  }
+  orientedBlocks.add(block);
+  const lines = block.lines;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]!;
+    const segs = line.segments;
+    const n = segs ? segs.length : 0;
+    if (n < 2 && (!checkChips || n === 0)) continue;
+    if (checkChips && n > 0) {
+      const segments = orientChips(segs!);
+      if (segments) line.segments = segments;
+    }
+    if (n >= 2) {
+      // Fast path for pure RTL lines (95%+ of Arabic prose): visual order is
+      // `[n-1, n-2, ..., 0]`, whose flow reverse is identity (`undefined`).
+      const ord = line.order;
+      if (ord !== undefined && ord.length === n && ord[0] === n - 1 && ord[n - 1] === 0) {
+        let revIdentity = true;
+        for (let k = 1; k < n - 1; k++) {
+          if (ord[k] !== n - 1 - k) { revIdentity = false; break; }
+        }
+        if (revIdentity) {
+          line.order = undefined;
+          continue;
+        }
+      }
+      batch.push(line);
+    }
+  }
+  if (block.resourceBlock) block.resourceBlock = orientResourceBlock(block.resourceBlock);
+}
+
 function orientBlock(block: VDTBlock, inPlace = false, checkChips = true): void {
-  if (inPlace && !standsAsMade(block)) orientLinesInPlace(block.lines, checkChips);
-  else block.lines = orientLines(block.lines);
+  if (orientedBlocks.has(block)) return;
+  if (inPlace && !standsAsMade(block)) {
+    orientLinesInPlace(block.lines, checkChips);
+    orientedBlocks.add(block);
+  } else {
+    block.lines = orientLines(block.lines);
+  }
   if (block.resourceBlock) block.resourceBlock = orientResourceBlock(block.resourceBlock);
 }
 
@@ -276,7 +323,7 @@ export function orientPageLinesToFrame(page: VDTPage): void {
  *  per-segment chip scans on ordinary flow lines are skipped while resource
  *  blocks still orient any chips they carry. */
 export function orientLinesToFrames(doc: VDTDocument, checkChips = true): void {
-  const visited = new Set<VDTBlock>();
+  const batch: VDTLine[] = [];
   let skip: Set<VDTBlock> | undefined;
   const collectSkip = (s: Set<VDTBlock>): void => {
     if (!skip) skip = new Set<VDTBlock>();
@@ -285,14 +332,52 @@ export function orientLinesToFrames(doc: VDTDocument, checkChips = true): void {
   for (let i = 0; i < doc.pages.length; i++) {
     const page = doc.pages[i]!;
     // A page kept from the build before is turned already (#1639).
-    if (standsAsMade(page)) continue;
-    orientPageWithTracking(page, true, checkChips, visited, collectSkip);
+    if (standsAsMade(page) || !pageIsMirrored(page)) continue;
+    const pageSkip = unmirroredBlocks(page);
+    if (pageSkip) collectSkip(pageSkip);
+    const cols = page.columns;
+    for (let c = 0; c < cols.length; c++) {
+      const blocks = cols[c]!.blocks;
+      for (let bi = 0; bi < blocks.length; bi++) collectFreshBlockLines(blocks[bi]!, checkChips, batch);
+    }
+    const floats = page.floats;
+    if (floats) {
+      for (let fi = 0; fi < floats.length; fi++) {
+        const block = floats[fi]!;
+        if (pageSkip?.has(block)) continue;
+        collectFreshBlockLines(block, checkChips, batch);
+      }
+    }
+    const notes = page.marginNotes;
+    for (let ni = 0; ni < notes.length; ni++) collectFreshBlockLines(notes[ni]!, checkChips, batch);
+    const frames = page.composed?.frames;
+    if (frames) {
+      for (let fi = 0; fi < frames.length; fi++) {
+        const facing = frames[fi]!.facingBlocks;
+        if (!facing) continue;
+        for (let bi = 0; bi < facing.length; bi++) {
+          const block = facing[bi]!;
+          if (pageSkip?.has(block)) continue;
+          orientBlock(block, false, checkChips);
+        }
+      }
+    }
   }
   // Blocks the pages do not list (none today) are turned with their page.
   for (let i = 0; i < doc.blocks.length; i++) {
     const block = doc.blocks[i]!;
-    if (visited.has(block)) continue;
+    if (orientedBlocks.has(block)) continue;
     const page = block.pageIndex >= 0 ? doc.pages[block.pageIndex] : undefined;
-    if (page && pageIsMirrored(page) && !skip?.has(block) && !standsAsMade(block)) orientBlock(block, true, checkChips);
+    if (page && pageIsMirrored(page) && !skip?.has(block) && !standsAsMade(block)) {
+      collectFreshBlockLines(block, checkChips, batch);
+    }
+  }
+  if (batch.length > 0 && !orientMirroredLinesBatchWasm(batch)) {
+    for (let i = 0; i < batch.length; i++) {
+      const line = batch[i]!;
+      const order = mirroredLineOrder(line.order, line.segments!.length);
+      if (order) line.order = order;
+      else if (line.order !== undefined) line.order = undefined;
+    }
   }
 }

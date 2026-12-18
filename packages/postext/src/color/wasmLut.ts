@@ -7,7 +7,7 @@
  * Falls back seamlessly to the JS `sampleRgbLut` path when WASM is unavailable.
  */
 
-import { readyWasmInstance } from '../knuthPlass/wasm/engine.js';
+import { getNativeBatchExports, readyWasmInstance } from '../knuthPlass/wasm/engine.js';
 import { sampleRgbLut, type RgbLut } from './transform.js';
 
 const CHUNK_PIXELS = 65_536;
@@ -155,6 +155,10 @@ export function separateRgbaLut(
 ): { cmyk: Uint8Array; alpha?: Uint8Array } {
   const pixels = Math.floor(rgba.length / 4);
   if (pixels === 0) return { cmyk: new Uint8Array(0) };
+  if (wasmEnabled && lut.channels === 4 && pixels >= 32_768) {
+    const native = getNativeBatchExports();
+    if (native) return native.cl_separate_rgba_parallel(lut.data, lut.size, rgba, flattenAlpha);
+  }
   const wasm = lut.channels === 4 ? getExports() : null;
   if (!wasm || !ensureLutUploaded(wasm.inst, wasm.x, lut)) {
     return separateRgbaJs(lut, rgba, flattenAlpha);
@@ -228,6 +232,17 @@ export function proofRgbaLut<T extends Uint8Array | Uint8ClampedArray = Uint8Arr
   const dest = (out ?? new Uint8Array(rgba.length)) as T;
   const pixels = Math.floor(rgba.length / 4);
   if (pixels === 0) return dest;
+  if (wasmEnabled && lut.channels === 3 && pixels >= 32_768) {
+    const native = getNativeBatchExports();
+    if (native) {
+      const res = native.cl_proof_rgba_parallel(lut.data, lut.size, rgba);
+      if (out) {
+        dest.set(res);
+        return dest;
+      }
+      return res as unknown as T;
+    }
+  }
   const wasm = lut.channels === 3 ? getExports() : null;
   if (!wasm || !ensureLutUploaded(wasm.inst, wasm.x, lut)) {
     return proofRgbaJs(lut, rgba, dest);

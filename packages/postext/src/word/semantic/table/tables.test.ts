@@ -7,7 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import type { PostextConfig, Resource, TableCell } from '../../../types.js';
 import { applyDocxEdits } from '../../roundtrip/index.js';
-import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
+import { strFromU8, strToU8, unzipSync, zipSync } from '../../../util/compress.js';
 import { exportDocx, exportProblems, type Exported } from '../fixtures/harness.js';
 import { columnFractions, visibleText } from './widths.js';
 

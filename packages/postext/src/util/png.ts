@@ -5,7 +5,7 @@
  * bottom, deflated by `fflate`.
  */
 
-import { zlibSync } from 'fflate';
+import { zlibSync } from './compress.js';
 
 const CRC = (() => {
   const t = new Uint32Array(256);

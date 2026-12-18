@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { unzipSync, zipSync } from 'fflate';
+import { unzipSync, zipSync } from '../../util/compress.js';
 import { buildBundle, bundleStart, createBundle, isBundleManifest, openBundle, pickBundleStart } from '../../bundle/index.js';
 import type { BundleManifest, BundleStart } from '../../bundle/index.js';
 import { buildDocument, continuationAfter } from '../../pipeline/index.js';

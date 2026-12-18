@@ -26,7 +26,7 @@ import type { BundleChapter, BundleStart } from './types.js';
 import { beginLayoutBuild, createBundleLayoutCache, jsonKey } from './layoutCache.js';
 import type { BundleLayoutCache, ChapterRecord } from './layoutCache.js';
 import { perfLap, perfTimed } from '../util/perfTap.js';
-import { holdParseMemo } from '../parse/blockParser.js';
+import { holdParseMemo, prewarmChaptersParseMemo } from '../parse/blockParser.js';
 import { clearKeptMeasures } from '../pipeline/blocks/measureContentBlock/kept.js';
 
 /** Options of `buildBundle`: those of a build, plus a design override, caches
@@ -354,6 +354,7 @@ function bundleLayout(bundle: BundleInput, options: BuildBundleOptions, speculat
   // reads the whole book's outline; so does one whose references name
   // anchors, which may lie in another chapter (#262).
   const lap = perfLap();
+  prewarmChaptersParseMemo(sources, (md) => chapterParseOptions(md, config));
   const hasToc = sources.map((markdown) => build.derive(`toc\u0000${markdown}`, () => {
     const { hasToc: toc, hasIndex, hasRefs } = contentOutline({ markdown, resources }, config);
     return toc || hasIndex || hasRefs;

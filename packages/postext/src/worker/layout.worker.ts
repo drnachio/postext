@@ -29,6 +29,7 @@ import { makePatch, sentWhole, textChange, type SentDocument } from './docPatch.
 import { tapesRest } from '../pipeline/build/passReuse.js';
 import { holdConfig } from '../pipeline/config.js';
 import { documentCacheKey } from './cacheKey.js';
+import { encodeCompactVdt } from '../vdt/compact.js';
 
 const ctx: DedicatedWorkerGlobalScope = self as unknown as DedicatedWorkerGlobalScope;
 
@@ -229,8 +230,28 @@ function unregisterFonts(families: string[]): void {
 
 const PROGRESS_INTERVAL_MS = 80;
 
-function post(msg: ResponseMessage): void {
-  ctx.postMessage(msg);
+/** Minimum page count for automatic zero-copy compact VDT transfer (#2408). */
+const COMPACT_TRANSFER_MIN_PAGES = 16;
+
+function post(msg: ResponseMessage, transfer?: Transferable[]): void {
+  if (transfer && transfer.length > 0) ctx.postMessage(msg, transfer);
+  else ctx.postMessage(msg);
+}
+
+function postBuiltDoc(
+  id: number,
+  doc: VDTDocument | null,
+  stats: Extract<ResponseMessage, { kind: 'built' }>['stats'],
+  compact: boolean | undefined,
+  docSeq?: number,
+): void {
+  const useCompact = doc !== null && (compact === true || (compact !== false && doc.pages.length >= COMPACT_TRANSFER_MIN_PAGES));
+  if (useCompact) {
+    const bytes = encodeCompactVdt(doc);
+    post({ kind: 'built', id, doc: null, compactVdt: bytes.buffer, stats, ...(docSeq !== undefined ? { docSeq } : {}) }, [bytes.buffer]);
+  } else {
+    post({ kind: 'built', id, doc, stats, ...(docSeq !== undefined ? { docSeq } : {}) });
+  }
 }
 
 function serializeError(err: unknown): { message: string; stack?: string } {
@@ -294,7 +315,7 @@ async function runBuild(msg: BuildRequest): Promise<void> {
     const cacheKey = documentCacheKey(msg.cacheKey, content);
     const cached = cacheKey ? docCacheGet(cacheKey) : undefined;
     if (cached) {
-      post({ kind: 'built', id: msg.id, doc: msg.wantDoc === false ? null : cached, stats: { passes: [], totalMs: 0, cached: true } });
+      postBuiltDoc(msg.id, msg.wantDoc === false ? null : cached, { passes: [], totalMs: 0, cached: true }, msg.compact);
       return;
     }
     await glyphProbe;
@@ -368,7 +389,7 @@ async function runBuild(msg: BuildRequest): Promise<void> {
       const held = msg.tapesKey !== undefined && heldTapes?.key === msg.tapesKey && msg.wantDoc !== false ? heldTapes : undefined;
       const stats = { passes, totalMs, measure: measureMode(), ...(missing ? { missingFonts: missing } : {}), ...(byCanvas ? { measuredByCanvas: byCanvas } : {}), ...(held ? { tapes: held.tapes.stats } : {}) };
       if (!held) {
-        post({ kind: 'built', id: msg.id, doc: msg.wantDoc === false ? null : doc, stats });
+        postBuiltDoc(msg.id, msg.wantDoc === false ? null : doc, stats, msg.compact);
       } else {
         // A document of a chapter being edited goes out as it differs from
         // the one the client holds, when that is the one last sent (#1642).
@@ -385,7 +406,7 @@ async function runBuild(msg: BuildRequest): Promise<void> {
         } else {
           held.sent = sentWhole(doc, seq);
           held.text = content.markdown;
-          post({ kind: 'built', id: msg.id, doc, docSeq: seq, stats });
+          postBuiltDoc(msg.id, doc, stats, msg.compact, seq);
         }
       }
     }

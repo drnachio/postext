@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 // @ts-expect-error -- a Node built-in: the package compiles without @types/node.
 import { fileURLToPath } from 'node:url';
-import { strFromU8, strToU8, zipSync } from 'fflate';
+import { strFromU8, strToU8, zipSync } from '../../util/compress.js';
 import type { DisplayItem, DisplayLine, DisplayRun } from '../../paint/displayList/types.js';
 import { decodeExportMap, encodeExportMap, xmlPartText } from '../anchors/exportMap.js';
 import { EXPORT_MAP_ROOT } from '../anchors/types.js';

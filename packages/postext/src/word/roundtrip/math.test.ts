@@ -4,7 +4,7 @@
 // keeps its TeX byte-identical, and a changed one goes through ommlToTex.
 
 import { describe, expect, it } from 'vitest';
-import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
+import { strFromU8, strToU8, unzipSync, zipSync } from '../../util/compress.js';
 import { semanticDocx } from '../semantic/index.js';
 import { readExportMap } from '../anchors/exportMap.js';
 import { ommlHash } from '../anchors/ommlHash.js';

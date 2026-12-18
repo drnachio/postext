@@ -2,7 +2,7 @@
 // bookmarks + an export map) the way the two writers lay them out, and a
 // way to edit their document.xml as Word would.
 
-import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
+import { strFromU8, strToU8, unzipSync, zipSync } from '../../util/compress.js';
 import { bookmarkEndXml, bookmarkName, bookmarkStartXml, newFragmentId } from '../anchors/bookmarks.js';
 import { hashText } from '../anchors/hash.js';
 import type { ExportMap, ExportVariant, FragmentTarget, MapFormat, MapFragment } from '../anchors/types.js';

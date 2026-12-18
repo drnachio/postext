@@ -1,0 +1,10 @@
+[package]
+name = "postext-parse"
+description = "postext's Enriched-Markdown block/inline parser and exact UTF-16 source mapper."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]

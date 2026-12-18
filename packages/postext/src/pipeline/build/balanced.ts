@@ -14,6 +14,7 @@ import { pullFloatsToCitation, withPull, pullHeld } from './floatPull.js';
 import { markGridRefusals } from './gridRefusals.js';
 import { type BuildDocumentOptions, type PassHints, type PassResult, BOX_ROOM_EPS_PX } from './passTypes.js';
 import { unplacedByDoc, SPLICED_WARNING_MAPS } from './warnings.js';
+import { passResumeCheck } from './passResume.js';
 import { passTap } from '../../util/perfTap.js';
 
 export function* buildDocumentBalanced(
@@ -49,6 +50,7 @@ export function* buildDocumentBalanced(
   // left the page, or it could not be set there) is never proposed again.
   const citingPage = citing.hints;
   const citingRefused = citing.refused;
+  const deferFinish = !passTap() && !options?.tapes && !passResumeCheck();
   const runPass = (hints?: PassHints): PassResult => {
     passIndex++;
     const started = onPass ? now() : 0;
@@ -58,6 +60,7 @@ export function* buildDocumentBalanced(
       ...(align.pads.size > 0 ? { floatPads: align.pads } : {}),
       ...(footnoteNumbers ? { footnoteNumbers } : {}),
       ...(citingPage.size > 0 ? { citingPageFloats: new Map(citingPage) } : {}),
+      ...(deferFinish ? { deferFinish: true } : {}),
     };
     const result = buildDocumentPass(content, config, cache, passOptions, given);
     for (const id of result.captionUnderProposals) captionUnder.add(id);
@@ -183,6 +186,7 @@ export function* buildDocumentBalanced(
   if (!balancing.enabled) {
     yield* settleAlign({ ...withPull(pull, new Map()), bandCaps });
     if (gridBalancing) best.doc.gridBalancing = gridBalancing;
+    best.finalize?.(best.doc);
     return best.doc;
   }
 
@@ -303,20 +307,16 @@ export function* buildDocumentBalanced(
    */
   const spliceSegments = (next: PassResult, ranges: readonly PageRange[]): PassResult => {
     const taken = (p: number | undefined): boolean => ranges.some((r) => inRange(r, p));
-    const pages = best.doc.pages.map((pg, i) => (taken(i) ? next.doc.pages[i]! : pg));
     const blocks = [
       ...best.doc.blocks.filter((b) => !taken(b.pageIndex)),
       ...next.doc.blocks.filter((b) => taken(b.pageIndex)),
     ].sort((a, b) => (a.pageIndex ?? -1) - (b.pageIndex ?? -1));
+    if (!sameContent(blocks, next.doc.blocks)) return best;
+    const pages = best.doc.pages.map((pg, i) => (taken(i) ? next.doc.pages[i]! : pg));
     const warnings = [
       ...(best.doc.warnings ?? []).filter((w) => !taken(w.pageIndex)),
       ...(next.doc.warnings ?? []).filter((w) => taken(w.pageIndex)),
     ].sort((a, b) => (a.pageIndex ?? -1) - (b.pageIndex ?? -1));
-    // Everything the layout sets must survive the splice: a float or box
-    // that moved to a page outside the ranges in `next` (one drained before
-    // a chapter's end) would otherwise drop out of both halves (#515).
-    // Such a splice is not taken.
-    if (!sameContent(blocks, next.doc.blocks)) return best;
     const doc: VDTDocument = { ...best.doc, pages, blocks, ...(warnings.length > 0 ? { warnings } : { warnings: undefined }) };
     // It holds what `next` holds: what `next` placed nowhere is still
     // missing from it (#639).
@@ -357,6 +357,7 @@ export function* buildDocumentBalanced(
       citingPageProposals: best.citingPageProposals,
       citingPageRefused: best.citingPageRefused,
       floatSlots: new Map([...[...best.floatSlots].filter(([, f]) => !taken(f.page)), ...[...next.floatSlots].filter(([, f]) => taken(f.page))]),
+      ...(best.finalize ? { finalize: best.finalize } : {}),
     };
   };
 
@@ -561,13 +562,8 @@ export function* buildDocumentBalanced(
   yield* balance();
 
   // --- Trailing bands (closing columns cut level) -------------------------
-  // Once the balancing levers have settled the earlier pages, level the
-  // closing band of every chapter / the document with a trailing cap. It is
-  // resolved AFTER balancing because a cap is keyed by the block that opens
-  // its band, and that block moves whenever an earlier page absorbs extra
-  // lines; with the balancing hints frozen the band opens with the same
-  // block and the cap applies. A short polish round then lets the levers
-  // fill what the cut left short (a column ending a line under the cap).
+  // Resolved after balancing so band-opening blocks are settled; a short
+  // polish round lets levers fill any line left short under the cap.
   if (balancing.trailing) {
     const frozen = hintsFrom(applied.lines, applied.loose);
     const trailing = yield* resolveTrailingCapsGen(
@@ -596,5 +592,6 @@ export function* buildDocumentBalanced(
   best.doc.iterationCount = passCount;
   best.doc.converged = segments.every((s) => s.stable || s.bestScore === 0);
   if (onGrid) markGridRefusals(best.doc, best.forcedBreakPages, looseOffGrid, gridBalancing);
+  best.finalize?.(best.doc);
   return best.doc;
 }
