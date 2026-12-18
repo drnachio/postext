@@ -587,6 +587,16 @@ const bytes = await renderToPdf(doc, {
 
 Ключ `article` журнальной статьи дополняет эти поля (см. [Журнальные статьи и JATS](/ru/docs/journal-articles#pdf-epub-и-html)): авторами, DOI как идентификатором, аннотацией, ключевыми словами и издателем там, где обычные ключи ничего не задают, лицензией как правами и её адресом как `xmpRights:WebStatement`, а также полями PRISM, которые читают индексаторы: `prism:doi`, `prism:url`, `prism:publicationName`, `prism:issn`, `prism:eIssn`, `prism:volume`, `prism:number`, `prism:startingPage`, `prism:endingPage` или `prism:pageRange` и `prism:aggregationType`. Файлы PDF/A-2 и 3 объявляют схему расширения PRISM.
 
+**Оговорка об интеллектуальном анализе текстов и данных.** Ключ `tdm` во front matter сообщает в словаре W3C TDMRep, оставляет ли правообладатель за собой право на анализ текстов и данных произведения (директива ЕС DSM, ст. 4; регламент ЕС об ИИ, ст. 53):
+
+```yaml
+tdm:
+  reservation: 1   # 1: право оговорено, 0: не оговорено
+  policy: https://publisher.example.com/tdm-policy.json
+```
+
+Каждый PDF несёт её в пакете XMP как `tdm:reservation` и `tdm:policy` (пространство имён `http://www.w3.org/ns/tdmrep/`). Файл без пакета получает его, и `xmp:ModifyDate` в нём совпадает с `ModDate` словаря Info. Файлы PDF/A-1, 2 и 3 объявляют схему расширения `tdm`, поэтому проходят проверку veraPDF; PDF/A-4 она не нужна. EPUB записывает те же два свойства в `package.opf` с префиксом `tdm` (`http://www.w3.org/ns/tdmrep#`): Sandbox и CLI берут их из front matter, а при вызове `renderToEpub` передаётся `metadata.tdm` (его читает `readTdm(frontMatter)`). `tdm: 1` — краткая запись `reservation: 1`. Политика, адрес http(s), записывается только рядом с `reservation: 1`, так как иначе агенты TDMRep её не учитывают; значение оговорки, отличное от 0 и 1, опускается.
+
 Язык берётся из `locale`.
 
 **Проверка.** Эталонный валидатор — veraPDF. `postext pdf --validate` запускает локальный `verapdf` для каждой цели и сообщает о каждом нарушенном правиле (см. [Командная строка](/ru/docs/command-line#pdf)). Собственные тесты Postext проверяют им каждую цель во всех перечисленных здесь сочетаниях. В Sandbox **отчёт о соответствии** во вкладке PDF показывает, что заявляет и содержит экспортированный файл, с этой командой для книги и ссылкой на [онлайн-демо veraPDF](https://demo.verapdf.org/) (см. [Sandbox: предпросмотр](/ru/docs/sandbox-previews)). Начиная с postext 1.132.

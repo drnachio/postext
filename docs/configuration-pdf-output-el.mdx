@@ -596,6 +596,16 @@ const bytes = await renderToPdf(doc, {
 
 Το κλειδί `article` ενός άρθρου περιοδικού προσθέτει σε αυτά (βλ. [Άρθρα επιστημονικών περιοδικών και JATS](/el/docs/journal-articles#pdf-epub-και-html)): τους συγγραφείς του, το DOI του ως αναγνωριστικό, την περίληψη, τις λέξεις-κλειδιά και τον εκδότη όπου τα απλά κλειδιά δεν λένε τίποτα, την άδεια ως δικαιώματα και τη διεύθυνσή της ως `xmpRights:WebStatement`, και τα πεδία PRISM που διαβάζουν τα ευρετήρια: `prism:doi`, `prism:url`, `prism:publicationName`, `prism:issn`, `prism:eIssn`, `prism:volume`, `prism:number`, `prism:startingPage`, `prism:endingPage` ή `prism:pageRange`, και `prism:aggregationType`. Τα αρχεία PDF/A-2 και 3 δηλώνουν το σχήμα επέκτασης PRISM.
 
+**Επιφύλαξη εξόρυξης κειμένων και δεδομένων.** Ένα κλειδί `tdm` στο front matter δηλώνει, με το λεξιλόγιο W3C TDMRep, αν ο δικαιούχος επιφυλάσσεται της εξόρυξης κειμένων και δεδομένων από το έργο (Οδηγία DSM της ΕΕ, άρθ. 4· Κανονισμός της ΕΕ για την ΤΝ, άρθ. 53):
+
+```yaml
+tdm:
+  reservation: 1   # 1: με επιφύλαξη, 0: χωρίς επιφύλαξη
+  policy: https://publisher.example.com/tdm-policy.json
+```
+
+Κάθε PDF τη φέρει στο πακέτο XMP ως `tdm:reservation` και `tdm:policy` (χώρος ονομάτων `http://www.w3.org/ns/tdmrep/`). Ένα αρχείο χωρίς πακέτο αποκτά ένα, με `xmp:ModifyDate` ίδιο με το `ModDate` του λεξικού Info. Τα αρχεία PDF/A-1, 2 και 3 δηλώνουν το σχήμα επέκτασης `tdm`, ώστε να περνούν τον έλεγχο του veraPDF· το PDF/A-4 δεν το χρειάζεται. Το EPUB γράφει τις ίδιες δύο ιδιότητες στο `package.opf` με το πρόθεμα `tdm` (`http://www.w3.org/ns/tdmrep#`): το Sandbox και το CLI τις διαβάζουν από το front matter, και όποιος καλεί το `renderToEpub` δίνει `metadata.tdm` (το διαβάζει το `readTdm(frontMatter)`). Το `tdm: 1` είναι σύντομη μορφή του `reservation: 1`. Η πολιτική, μια διεύθυνση http(s), γράφεται μόνο δίπλα στο `reservation: 1`, αφού οι πράκτορες TDMRep αλλιώς την αγνοούν· μια επιφύλαξη άλλη από 0 ή 1 παραλείπεται.
+
 Η γλώσσα προέρχεται από το `locale`.
 
 **Επικύρωση.** Το veraPDF είναι ο επικυρωτής αναφοράς. Το `postext pdf --validate` τρέχει ένα τοπικό `verapdf` για κάθε στόχο και αναφέρει κάθε κανόνα που αποτυγχάνει (βλ. [Γραμμή εντολών](/el/docs/command-line#pdf)). Οι δοκιμές του ίδιου του Postext ελέγχουν μαζί του κάθε στόχο, σε όλους τους συνδυασμούς που αναφέρονται εδώ. Στο Sandbox, η **Αναφορά συμμόρφωσης** της καρτέλας PDF δείχνει τι δηλώνει και τι περιέχει ένα αρχείο που εξήχθη, με αυτή την εντολή για το βιβλίο και σύνδεσμο προς τη [διαδικτυακή επίδειξη του veraPDF](https://demo.verapdf.org/) (δείτε [Sandbox: οι προεπισκοπήσεις](/el/docs/sandbox-previews)). Από το postext 1.132.

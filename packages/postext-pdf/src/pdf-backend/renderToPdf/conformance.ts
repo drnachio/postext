@@ -3,7 +3,7 @@
 // written once everything else is.
 
 import type { PDFDocument } from 'pdf-lib';
-import { pdfConformanceIssues, settledConformance, conformanceNeedsTags, formulaMathMLMode, type PdfFormulaMathML, readArticle, authorText, type ArticleMetadata, type PdfConformance, type PdfConformanceTargets, type PdfConformanceProblem, type VDTDocument, type ResolvedPrintConfig } from 'postext';
+import { pdfConformanceIssues, settledConformance, conformanceNeedsTags, formulaMathMLMode, type PdfFormulaMathML, readArticle, readTdm, authorText, type ArticleMetadata, type PdfConformance, type PdfConformanceTargets, type PdfConformanceProblem, type VDTDocument, type ResolvedPrintConfig } from 'postext';
 import { writeConformance, conformanceHeader, type ArchiveMeta } from '../../archive/pdfa.js';
 import { archiveAttachments, type ArchiveSources } from '../../archive/attachments.js';
 import { settlePdfA1 } from '../../archive/pdfa1.js';
@@ -87,6 +87,8 @@ export function archiveMeta(docs: readonly VDTDocument[]): ArchiveMeta {
     const v = one(m[key]);
     if (v) meta[key] = v;
   }
+  const tdm = readTdm(m);
+  if (tdm) meta.tdm = tdm;
   const { article } = readArticle(m);
   return article ? withArticle(meta, article) : meta;
 }

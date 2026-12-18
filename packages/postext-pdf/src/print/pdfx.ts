@@ -17,6 +17,7 @@
 import { PDFDict, PDFDocument, PDFHexString, PDFName, PDFString, type PDFPage } from 'pdf-lib';
 import { srgbProfileBytes } from 'postext';
 import type { PrintColorMode } from './colorMode.js';
+import { setXmpPacket } from '../archive/tdm.js';
 
 export interface PdfXMeta {
   title: string;
@@ -168,8 +169,7 @@ export function writePdfX(pdfDoc: PDFDocument, mode: PrintColorMode, meta: PdfXM
 
   // XMP (replacing the PDF/UA-only packet of a tagged render).
   const xmp = buildPdfXXmp(meta, standard, date, documentId);
-  const metadata = context.stream(new TextEncoder().encode(xmp), { Type: 'Metadata', Subtype: 'XML' });
-  pdfDoc.catalog.set(PDFName.of('Metadata'), context.register(metadata));
+  setXmpPacket(pdfDoc, xmp);
 
   // Trailer ID: the same bytes twice (a first version of the file).
   const id = PDFHexString.of(hex(idBytes));

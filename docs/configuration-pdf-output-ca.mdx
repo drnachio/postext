@@ -581,6 +581,16 @@ const bytes = await renderToPdf(doc, {
 
 La clau `article` d'un article de revista hi afegeix (consulta [Articles de revista i JATS](/ca/docs/journal-articles#pdf-epub-i-html)) els autors, el DOI com a identificador, el resum, les paraules clau i l'editorial quan les claus senzilles no diuen res, la llicència com a drets i la seva adreça com a `xmpRights:WebStatement`, i els camps PRISM que llegeixen els indexadors: `prism:doi`, `prism:url`, `prism:publicationName`, `prism:issn`, `prism:eIssn`, `prism:volume`, `prism:number`, `prism:startingPage`, `prism:endingPage` o `prism:pageRange`, i `prism:aggregationType`. Els fitxers PDF/A-2 i 3 declaren l'esquema d'extensió PRISM.
 
+**Reserva de mineria de textos i dades.** Una clau `tdm` al front matter indica, amb el vocabulari W3C TDMRep, si el titular dels drets es reserva la mineria de textos i dades de l'obra (Directiva DSM de la UE, art. 4; Llei d'IA de la UE, art. 53):
+
+```yaml
+tdm:
+  reservation: 1   # 1: reservada, 0: no reservada
+  policy: https://publisher.example.com/tdm-policy.json
+```
+
+Tot PDF la porta al seu paquet XMP com a `tdm:reservation` i `tdm:policy` (espai de noms `http://www.w3.org/ns/tdmrep/`). Un fitxer sense paquet en rep un, amb un `xmp:ModifyDate` igual al `ModDate` del diccionari Info. Els fitxers PDF/A-1, 2 i 3 declaren l'esquema d'extensió `tdm`, de manera que veraPDF els dona per bons; PDF/A-4 no el necessita. L'EPUB escriu les mateixes dues propietats a `package.opf` amb el prefix `tdm` (`http://www.w3.org/ns/tdmrep#`): el Sandbox i la CLI les llegeixen del front matter, i qui crida `renderToEpub` passa `metadata.tdm` (el llegeix `readTdm(frontMatter)`). `tdm: 1` equival a `reservation: 1`. La política, una adreça http(s), només s'escriu al costat de `reservation: 1`, perquè els agents TDMRep la ignoren en cas contrari; una reserva que no sigui 0 ni 1 s'omet.
+
 La llengua surt de `locale`.
 
 **Validació.** veraPDF és el validador de referència. `postext pdf --validate` executa un `verapdf` local per a cada objectiu i informa de cada regla incomplerta (consulta [Línia d'ordres](/ca/docs/command-line#pdf)). Les proves de Postext validen amb ell cada objectiu, en totes les combinacions que es descriuen aquí. Al Sandbox, l’**Informe de conformitat** de la pestanya PDF mostra el que declara i conté un fitxer exportat, amb aquesta ordre per al llibre i un enllaç a la [demo en línia de veraPDF](https://demo.verapdf.org/) (vegeu [Sandbox: les previsualitzacions](/ca/docs/sandbox-previews)). Des de postext 1.132.

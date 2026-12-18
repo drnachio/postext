@@ -589,6 +589,16 @@ const bytes = await renderToPdf(doc, {
 
 ويضيف المفتاح `article` للمقالة العلمية إلى هذه الحقول (انظر [مقالات المجلات العلمية وJATS](/ar/docs/journal-articles#pdf-وepub-وhtml)): مؤلفيها، ومعرّف DOI الخاص بها معرّفًا، والملخّص والكلمات المفتاحية والناشر حيث لا تقول المفاتيح العادية شيئًا، والترخيص بوصفه الحقوق وعنوانه بوصفه `xmpRights:WebStatement`، وحقول PRISM التي تقرؤها الفهارس: `prism:doi` و`prism:url` و`prism:publicationName` و`prism:issn` و`prism:eIssn` و`prism:volume` و`prism:number` و`prism:startingPage` و`prism:endingPage` أو `prism:pageRange`، و`prism:aggregationType`. وتعلن ملفات PDF/A-2 وPDF/A-3 مخطط امتداد PRISM.
 
+**التحفظ على التنقيب في النصوص والبيانات.** يبيّن المفتاح `tdm` في البيانات الأمامية (front matter)، بمفردات W3C TDMRep، هل يحتفظ صاحب الحقوق بحق التنقيب في نصوص العمل وبياناته (توجيه الاتحاد الأوروبي DSM، المادة 4؛ قانون الاتحاد الأوروبي للذكاء الاصطناعي، المادة 53):
+
+```yaml
+tdm:
+  reservation: 1   # 1: محفوظ، 0: غير محفوظ
+  policy: https://publisher.example.com/tdm-policy.json
+```
+
+يحمله كل ملف PDF في حزمة XMP باسم `tdm:reservation` و`tdm:policy` (مساحة الأسماء `http://www.w3.org/ns/tdmrep/`). والملف الذي لا حزمة له تُكتب له حزمة يطابق فيها `xmp:ModifyDate` قيمةَ `ModDate` في قاموس Info. وتُعلن ملفات PDF/A-1 و2 و3 مخطط الامتداد `tdm`، فتجتاز تحقق veraPDF؛ ولا يحتاج إليه PDF/A-4. ويكتب EPUB الخاصيتين نفسيهما في `package.opf` بالبادئة `tdm` (`http://www.w3.org/ns/tdmrep#`): يقرؤهما Sandbox وCLI من البيانات الأمامية، ومن يستدعي `renderToEpub` يمرّر `metadata.tdm` (تقرؤه `readTdm(frontMatter)`). و`tdm: 1` اختصار لـ`reservation: 1`. ولا تُكتب السياسة، وهي عنوان http(s)، إلا مع `reservation: 1`، لأن وكلاء TDMRep يتجاهلونها في غير ذلك؛ وتُحذف قيمة التحفظ إن لم تكن 0 أو 1.
+
 وتؤخذ اللغة من `locale`.
 
 **التحقق.** veraPDF هو أداة التحقق المرجعية. يشغّل الأمر `postext pdf --validate` نسخة محلية من `verapdf` على كل معيار، ويبلغ عن كل قاعدة لم يستوفها الملف (راجع [سطر الأوامر](/ar/docs/command-line#pdf)). وتفحص اختبارات Postext نفسها كل معيار بها، في كل التركيبات المذكورة هنا. في Sandbox، يعرض **تقرير المطابقة** في تبويب PDF ما يعلنه الملف المصدَّر وما يحويه، مع هذا الأمر للكتاب ورابط إلى [العرض التجريبي لـ veraPDF](https://demo.verapdf.org/) (انظر [Sandbox: المعاينات](/ar/docs/sandbox-previews)). منذ postext 1.132.

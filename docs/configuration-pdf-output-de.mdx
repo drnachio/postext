@@ -582,6 +582,16 @@ const bytes = await renderToPdf(doc, {
 
 Der Schlüssel `article` eines Zeitschriftenartikels ergänzt diese Angaben (siehe [Zeitschriftenartikel und JATS](/de/docs/journal-articles#pdf-epub-und-html)): seine Autorinnen und Autoren, seine DOI als Kennung, Abstract, Schlagwörter und Verlag, wo die einfachen Schlüssel nichts sagen, die Lizenz als Rechte und ihre Adresse als `xmpRights:WebStatement` sowie die PRISM-Felder, die Suchdienste lesen: `prism:doi`, `prism:url`, `prism:publicationName`, `prism:issn`, `prism:eIssn`, `prism:volume`, `prism:number`, `prism:startingPage`, `prism:endingPage` oder `prism:pageRange` und `prism:aggregationType`. Dateien nach PDF/A-2 und 3 deklarieren das PRISM-Erweiterungsschema.
 
+**Nutzungsvorbehalt für Text und Data Mining.** Ein Schlüssel `tdm` im Front Matter gibt im Vokabular von W3C TDMRep an, ob sich der Rechteinhaber das Text und Data Mining des Werks vorbehält (DSM-Richtlinie der EU, Art. 4; § 44b UrhG; KI-Verordnung der EU, Art. 53):
+
+```yaml
+tdm:
+  reservation: 1   # 1: vorbehalten, 0: nicht vorbehalten
+  policy: https://publisher.example.com/tdm-policy.json
+```
+
+Jedes PDF trägt ihn in seinem XMP-Paket als `tdm:reservation` und `tdm:policy` (Namensraum `http://www.w3.org/ns/tdmrep/`). Eine Datei ohne Paket erhält eines, dessen `xmp:ModifyDate` dem `ModDate` des Info-Wörterbuchs entspricht. PDF/A-1-, 2- und 3-Dateien deklarieren das Erweiterungsschema `tdm`, sodass veraPDF sie besteht; PDF/A-4 braucht keines. Das EPUB schreibt dieselben zwei Eigenschaften mit dem Präfix `tdm` (`http://www.w3.org/ns/tdmrep#`) in `package.opf`: Sandbox und CLI lesen sie aus dem Front Matter, wer `renderToEpub` aufruft, übergibt `metadata.tdm` (`readTdm(frontMatter)` liest es). `tdm: 1` ist die Kurzform von `reservation: 1`. Die Policy, eine http(s)-Adresse, wird nur neben `reservation: 1` geschrieben, da TDMRep-Agenten sie sonst nicht beachten; ein anderer Vorbehalt als 0 oder 1 entfällt.
+
 Die Sprache kommt aus `locale`.
 
 **Validierung.** veraPDF ist der Referenzvalidator. `postext pdf --validate` lässt ein lokales `verapdf` gegen jedes Ziel laufen und meldet jede verletzte Regel (siehe [Kommandozeile](/de/docs/command-line#pdf)). Die Tests von Postext prüfen jedes Ziel damit, in allen hier genannten Kombinationen. In der Sandbox zeigt der **Konformitätsbericht** des PDF-Tabs, was eine exportierte Datei erklärt und enthält, mit diesem Befehl für das Buch und einem Link zur [Online-Demo von veraPDF](https://demo.verapdf.org/) (siehe [Sandbox: die Vorschauen](/de/docs/sandbox-previews)). Seit postext 1.132.

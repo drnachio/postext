@@ -593,6 +593,16 @@ const bytes = await renderToPdf(doc, {
 
 学術論文の`article`キーは、これらに次の情報を加えます（[学術論文とJATS](/ja/docs/journal-articles#pdfepubhtml)を参照）。著者、識別子としてのDOI、通常のキーに何も書かれていない場合の抄録・キーワード・出版社、権利としてのライセンスと`xmpRights:WebStatement`としてのそのアドレス、そして索引サービスが読むPRISMのフィールド（`prism:doi`、`prism:url`、`prism:publicationName`、`prism:issn`、`prism:eIssn`、`prism:volume`、`prism:number`、`prism:startingPage`、`prism:endingPage`または`prism:pageRange`、`prism:aggregationType`）です。PDF/A-2と3のファイルはPRISMの拡張スキーマを宣言します。
 
+**テキスト・データマイニングの留保。** 前付け（front matter）の`tdm`キーは、W3C TDMRepの語彙で、権利者が作品のテキスト・データマイニングを留保するかどうかを示します（EU DSM指令第4条、EU AI法第53条）。
+
+```yaml
+tdm:
+  reservation: 1   # 1: 留保する、0: 留保しない
+  policy: https://publisher.example.com/tdm-policy.json
+```
+
+すべてのPDFは、これをXMPパケットに`tdm:reservation`と`tdm:policy`（名前空間`http://www.w3.org/ns/tdmrep/`）として持ちます。パケットのないファイルには新たにパケットが書かれ、その`xmp:ModifyDate`はInfoの`ModDate`と一致します。PDF/A-1、2、3のファイルは`tdm`の拡張スキーマを宣言するので、veraPDFの検証を通ります。PDF/A-4には不要です。EPUBは同じ二つのプロパティを`tdm`接頭辞（`http://www.w3.org/ns/tdmrep#`）で`package.opf`に書きます。SandboxとCLIは前付けから読み、`renderToEpub`を呼ぶ側は`metadata.tdm`を渡します（`readTdm(frontMatter)`で読めます）。`tdm: 1`は`reservation: 1`の短縮形です。ポリシー（http(s)のアドレス）は`reservation: 1`のときだけ書かれます。それ以外ではTDMRepのエージェントが無視するためです。0か1以外の留保の値は書かれません。
+
 言語は`locale`から取られます。
 
 **検証。** 基準となる検証ツールはveraPDFです。`postext pdf --validate`はローカルの`verapdf`を目標ごとに実行し、満たしていない規則をすべて報告します（[コマンドライン](/ja/docs/command-line#pdf)を参照）。Postext自身のテストでも、ここに挙げたすべての組み合わせで、各目標をveraPDFで検証しています。Sandboxでは、PDFタブの<strong>適合レポート</strong>が書き出したファイルの宣言と内容を示し、その本向けのこのコマンドと[veraPDFオンラインデモ](https://demo.verapdf.org/)へのリンクを表示します（[Sandbox：プレビュー](/ja/docs/sandbox-previews)を参照）。postext 1.132以降。

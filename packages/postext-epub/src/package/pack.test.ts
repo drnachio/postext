@@ -95,6 +95,19 @@ describe('buildOpf', () => {
   it('is well-formed XML', () => {
     expect(() => parseXml(opf)).not.toThrow();
   });
+
+  it('declares the W3C TDMRep reservation under the tdm prefix (#2413)', () => {
+    expect(opf).not.toContain('tdm');
+    const reserved = buildOpf(sample({ metadata: { ...sample().metadata, tdm: { reservation: 1, policy: 'https://example.com/tdm?a=1&b=2' } } }));
+    expect(reserved).toContain('xml:lang="es" prefix="tdm: http://www.w3.org/ns/tdmrep#">');
+    expect(reserved).toContain('<meta property="tdm:reservation">1</meta>');
+    expect(reserved).toContain('<meta property="tdm:policy">https://example.com/tdm?a=1&amp;b=2</meta>');
+    expect(() => parseXml(reserved)).not.toThrow();
+    // TDMRep agents read no policy beside 0.
+    const open = buildOpf(sample({ metadata: { ...sample().metadata, tdm: { reservation: 0, policy: 'https://example.com/tdm' } } }));
+    expect(open).toContain('<meta property="tdm:reservation">0</meta>');
+    expect(open).not.toContain('tdm:policy');
+  });
 });
 
 describe('w3cDate', () => {

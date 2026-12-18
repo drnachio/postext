@@ -593,6 +593,16 @@ const bytes = await renderToPdf(doc, {
 
 I metadati della chiave `article` di un articolo di rivista si aggiungono a questi (vedi [Articoli di rivista e JATS](/it/docs/journal-articles#pdf-epub-e-html)): gli autori, il DOI come identificativo, l’abstract, le parole chiave e l’editore dove le chiavi semplici non dicono nulla, la licenza come diritti e il suo indirizzo come `xmpRights:WebStatement`, e i campi PRISM che leggono gli indicizzatori: `prism:doi`, `prism:url`, `prism:publicationName`, `prism:issn`, `prism:eIssn`, `prism:volume`, `prism:number`, `prism:startingPage`, `prism:endingPage` o `prism:pageRange`, e `prism:aggregationType`. I file PDF/A-2 e 3 dichiarano lo schema di estensione PRISM.
 
+**Riserva di estrazione di testo e dati.** Una chiave `tdm` nel front matter indica, con il vocabolario W3C TDMRep, se il titolare dei diritti si riserva l’estrazione di testo e dati dell’opera (direttiva DSM dell’UE, art. 4; regolamento UE sull’IA, art. 53):
+
+```yaml
+tdm:
+  reservation: 1   # 1: riservata, 0: non riservata
+  policy: https://publisher.example.com/tdm-policy.json
+```
+
+Ogni PDF la porta nel suo pacchetto XMP come `tdm:reservation` e `tdm:policy` (spazio dei nomi `http://www.w3.org/ns/tdmrep/`). Un file senza pacchetto ne riceve uno, con un `xmp:ModifyDate` uguale al `ModDate` del dizionario Info. I file PDF/A-1, 2 e 3 dichiarano lo schema di estensione `tdm`, così veraPDF li convalida; PDF/A-4 non ne ha bisogno. L’EPUB scrive le stesse due proprietà in `package.opf` con il prefisso `tdm` (`http://www.w3.org/ns/tdmrep#`): il Sandbox e la CLI le leggono dal front matter, e chi chiama `renderToEpub` passa `metadata.tdm` (lo legge `readTdm(frontMatter)`). `tdm: 1` è la forma breve di `reservation: 1`. La policy, un indirizzo http(s), si scrive solo accanto a `reservation: 1`, perché altrimenti gli agenti TDMRep la ignorano; una riserva diversa da 0 o 1 viene omessa.
+
 La lingua viene da `locale`.
 
 **Validazione.** veraPDF è il validatore di riferimento. `postext pdf --validate` esegue un `verapdf` locale per ogni obiettivo e segnala ogni regola non rispettata (vedi [Riga di comando](/it/docs/command-line#pdf)). I test di Postext verificano con esso ogni obiettivo, in tutte le combinazioni elencate qui. Nel Sandbox, il **Rapporto di conformità** della scheda PDF mostra ciò che un file esportato dichiara e contiene, con questo comando per il libro e un link alla [demo online di veraPDF](https://demo.verapdf.org/) (vedi [Sandbox: le anteprime](/it/docs/sandbox-previews)). Da postext 1.132.
