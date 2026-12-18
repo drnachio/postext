@@ -134,7 +134,7 @@ La diferencia salta a la vista en cualquier página real. En un texto compuesto 
 
 Postext implementa el algoritmo completo dentro del módulo `knuthPlass/` del paquete principal: un núcleo de programación dinámica (nodos activos, cálculo de deméritos y reconstrucción hacia atrás) más dos adaptadores encargados de traducir el texto a cajas, pegamento y penalizaciones:
 
-- **Texto sin formato:** utiliza `@chenglou/pretext` para medir fuera del DOM. Pretext entrega los anchos de cada segmento y de los posibles cortes, y Postext construye con ellos la secuencia de Knuth-Plass.
+- **Texto sin formato:** utiliza el medidor plano integrado sin DOM de Postext (`measure/plain/`), convirtiendo sus anchos de segmento y de guion discrecional directamente en elementos de Knuth-Plass.
 - **Texto con formato:** mide mediante Canvas los tramos en negrita, cursiva y demás estilos en línea. Cada fragmento estilado se convierte en una o varias cajas y los puntos de división silábica se insertan como penalizaciones.
 
 El núcleo de programación dinámica existe por duplicado y ambas versiones producen exactamente los mismos cortes: una en TypeScript y, desde postext 1.33, otra en Rust compilada a WebAssembly que se usa por defecto por ser más rápida. La versión en TypeScript cubre el breve instante mientras se compila el módulo y cualquier entorno sin WebAssembly, garantizando que el resultado visual nunca cambie según qué implementación se ejecutó (véase [El corte de líneas (WebAssembly)](/es/docs/configuration-programmatic-usage#el-corte-de-líneas-webassembly)).
@@ -145,7 +145,7 @@ Alrededor del algoritmo de corte, toda la medición vive en el módulo `measure/
 
 El corte de líneas coopera además con los demás bloques del documento: los recursos flotantes reducen la altura útil de las columnas (lo que a su vez activa las reglas de huérfanas, viudas y holgura), los pies de figura y las celdas de tabla se miden como tramos de texto con formato con sus propias fuentes, y las fórmulas en bloque se centran como piezas indivisibles que nunca se justifican ni se parten. Tienes más detalles en [Formato de documento › Recursos](/es/docs/document-format-resources#recursos) y en [Configuración › Estilo de tablas](/es/docs/configuration-resources#estilo-de-tablas) y [Estilo de pies de recurso](/es/docs/configuration-resources#estilo-de-pies-de-recurso).
 
-**Red de seguridad:** si en un caso extremo Knuth-Plass no encuentra ningún camino válido (por ejemplo, una columna diminuta o una palabra más ancha que la medida), el motor recurre automáticamente al corte voraz de Pretext (`layoutNextLine()`). La composición siempre llega a buen puerto.
+**Red de seguridad:** si en un caso extremo Knuth-Plass no encuentra ningún camino válido (por ejemplo, una columna diminuta o una palabra más ancha que la medida), el motor recurre automáticamente a su cortador voraz integrado (`layoutNextLine()`). La composición siempre llega a buen puerto.
 
 
 ## Separación silábica
@@ -156,7 +156,7 @@ Separación silábica y justificación van de la mano. Sin guiones de división,
 
 ### Patrones de calidad TeX
 
-Postext utiliza **Hypher** (`hypher` v0.2.5) junto con los **patrones de separación silábica de TeX/Liang**. Son los mismos patrones que emplea TeX desde 1983: una representación extraordinariamente compacta de las reglas silábicas de cada lengua, obtenida con el algoritmo de Frank Liang a partir de grandes diccionarios.
+Postext divide palabras con su **motor de separación silábica TeX/Liang integrado en Rust puro** (`postext-hyphen`, basado en un *trie* CSR plano y compacto sobre palabras UTF-16, con respaldo en TypeScript cuando WebAssembly no está disponible), alimentado por los **patrones de separación silábica de TeX/Liang**. Son los mismos patrones que emplea TeX desde 1983: una representación extraordinariamente compacta de las reglas silábicas de cada lengua, obtenida con el algoritmo de Frank Liang a partir de grandes diccionarios.
 
 Cada patrón asigna pesos numéricos a secuencias de letras: al superponer todos los patrones que coinciden sobre una palabra, el número más alto en cada posición indica si se permite cortar (impar) o si queda prohibido (par). Además, los parámetros `leftmin` y `rightmin` de cada idioma garantizan un mínimo de letras antes y después del guion; en inglés (`en-us`), por ejemplo, son 2 y 3, así que nunca quedan menos de dos letras antes del corte ni menos de tres después.
 
@@ -195,7 +195,7 @@ Cada patrón asigna pesos numéricos a secuencias de letras: al superponer todos
   </tbody>
 </table>
 
-Cada idioma carga su propio juego de patrones bajo demanda y guarda en caché su instancia de Hypher: solo pagas la inicialización la primera vez, y a partir de ahí las consultas son instantáneas. Las etiquetas con región heredan los patrones de su idioma base (`'es-ES'` usa `'es'` y `'en-GB'` usa `'en-us'`). Si indicas un idioma sin patrones disponibles, el motor recurre a `en-us` y emite un aviso único en consola (véase [Separación silábica](/es/docs/configuration-language#separación-silábica)). El chino, el japonés y el coreano son la excepción lógica: se componen sin división silábica ni aviso, cortando directamente entre caracteres (véase [Chino, japonés y coreano](#chino-japonés-y-coreano)).
+Cada idioma carga su propio juego de patrones bajo demanda y guarda en caché su instancia del separador silábico: solo pagas la inicialización la primera vez, y a partir de ahí las consultas son instantáneas. Las etiquetas con región heredan los patrones de su idioma base (`'es-ES'` usa `'es'` y `'en-GB'` usa `'en-us'`). Si indicas un idioma sin patrones disponibles, el motor recurre a `en-us` y emite un aviso único en consola (véase [Separación silábica](/es/docs/configuration-language#separación-silábica)). El chino, el japonés y el coreano son la excepción lógica: se componen sin división silábica ni aviso, cortando directamente entre caracteres (véase [Chino, japonés y coreano](#chino-japonés-y-coreano)).
 
 **Reglas específicas del catalán.** Desde postext 1.14, el catalán sigue la normativa del Institut d'Estudis Catalans (*Llibre d'estil*, capítulo VI):
 
@@ -206,7 +206,7 @@ Cada idioma carga su propio juego de patrones bajo demanda y guarda en caché su
 - Los compuestos con prefijo más habituales se dividen por el prefijo (`vos-altres`, `cel-obert`, `ben-estar`).
 - Si deseas que las formas con pronombres enclíticos se corten únicamente por su propio guion (`portar-` | `lo`), como recomienda el IEC, configura [`hyphenation.compounds`](/es/docs/configuration-language#separación-silábica) en `false`.
 
-### Por qué Hypher (y no un algoritmo propio)
+### Por qué patrones TeX/Liang (y no una heurística propia)
 
 Las primeras versiones de Postext utilizaban una **heurística propia basada en vocales** que buscaba grupos vocálicos junto a prefijos (`over-`, `under-`, `inter-`) y sufijos (`-tion`, `-ment`, `-sion`). Era ligera y rápida, pero mostraba límites difíciles de salvar:
 
@@ -215,7 +215,7 @@ Las primeras versiones de Postext utilizaban una **heurística propia basada en 
     <tr>
       <th>Aspecto</th>
       <th>Heurística propia</th>
-      <th>Hypher (patrones TeX)</th>
+      <th>Patrones TeX/Liang (<code>postext-hyphen</code>)</th>
     </tr>
   </thead>
   <tbody>
@@ -242,7 +242,7 @@ Las primeras versiones de Postext utilizaban una **heurística propia basada en 
     <tr>
       <td><strong>Tamaño</strong></td>
       <td>Unas 170 líneas sin dependencias.</td>
-      <td>El núcleo de Hypher pesa alrededor de 3 KB. Cada idioma suma entre 20 y 80 KB (5–20 KB con gzip); el motor incluye los 54 diccionarios.</td>
+      <td>El motor <code>postext-hyphen</code> viene integrado sin dependencias npm. Cada idioma suma entre 20 y 80 KB (5–20 KB con gzip); el motor incluye los 54 diccionarios.</td>
     </tr>
     <tr>
       <td><strong>Rendimiento</strong></td>
@@ -256,7 +256,7 @@ El intercambio no deja dudas: un poco más de peso en el paquete a cambio de una
 
 ### Cómo se integra la separación silábica con Knuth-Plass
 
-Antes de pasar el texto a Knuth-Plass, Postext lo procesa con Hypher para insertar **guiones blandos** (`\u00AD` en Unicode) en cada corte silábico válido. Esos marcadores invisibles se traducen luego en **penalizaciones** de Knuth-Plass con coste `50` y `flagged: true`.
+Antes de pasar el texto a Knuth-Plass, Postext lo procesa con su motor de separación silábica para insertar **guiones blandos** (`\u00AD` en Unicode) en cada corte silábico válido. Esos marcadores invisibles se traducen luego en **penalizaciones** de Knuth-Plass con coste `50` y `flagged: true`.
 
 De este modo, el algoritmo evalúa los cortes silábicos en pie de igualdad con los espacios entre palabras: si partir una palabra ahorra deméritos frente a dejar una línea demasiado abierta, la parte; si no compensa, la deja entera. Al mismo tiempo, el demérito por guiones consecutivos (`3000` por defecto) impide que aparezcan dos renglones seguidos acabados en guion, tal como exige casi cualquier manual de estilo.
 
@@ -408,7 +408,7 @@ Solo existe una excepción, heredada directamente de la semántica de ajuste de 
 La opción `bodyText.optimalLineBreaking` (por defecto `true`) decide qué estrategia usa el motor:
 
 - **`true`:** activa programación dinámica de Knuth-Plass. Evalúa globalmente todas las particiones viables del párrafo y elige la óptima. Es siempre la opción recomendada para texto justificado, y también mejora el texto en bandera mediante `bodyText.optimalRagged` (activo por defecto): los espacios mantienen su ancho natural y el algoritmo pondera cuánto le falta a cada línea para llegar a la medida —una línea a la que le faltan 3 em cuesta lo mismo que una línea justificada al tope de `maxWordSpacing`—, logrando un borde derecho mucho más equilibrado y respetando las reglas contra líneas cortas.
-- **`false`:** utiliza el corte voraz línea a línea (`layoutNextLine()` de Pretext). Es algo más veloz a costa de menor calidad tipográfica; resérvalo solo para escenarios extremos donde el rendimiento puro prime sobre el acabado visual (por ejemplo, una vista previa instantánea de documentos gigantescos).
+- **`false`:** utiliza el corte voraz línea a línea mediante el cortador integrado `layoutNextLine()`. Es algo más veloz a costa de menor calidad tipográfica; resérvalo solo para escenarios extremos donde el rendimiento puro prime sobre el acabado visual (por ejemplo, una vista previa instantánea de documentos gigantescos).
 
 Incluso con `optimalLineBreaking: true`, si un párrafo aislado no admite ninguna solución viable en Knuth-Plass (como una columna minúscula o una palabra más ancha que la columna), el motor recurre automáticamente al corte voraz solo para ese párrafo.
 

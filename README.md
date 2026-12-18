@@ -28,7 +28,7 @@
 
 Postext brings five centuries of print typesetting discipline to modern software. Hand it semantic Markdown (enriched Postext Markdown or standard GitHub-Flavoured Markdown), declared figures and tables, and a clean JSON design manifest — Postext applies Knuth–Plass justification, balanced columns, orphan/widow prevention, floating figures, running heads, footnotes, citations, and indexes to produce publication-grade **Canvas**, **HTML**, **PDF (PDF/UA & PDF/X)**, **EPUB 3**, **SCORM**, **Word (`.docx`)**, **InDesign (`.idml`)**, and **3D Folio** books.
 
-Built on [`@chenglou/pretext`](https://github.com/chenglou/pretext) and **HarfBuzz** font-file measurement (`measureWithFontFiles`), so the exact same pagination runs pixel-identically in the browser, in a Web Worker, from the CLI, and on Node servers — with no DOM and no canvas required.
+Powered by a **zero-dependency unified Rust/WebAssembly engine** (`rustybuzz` + `ttf-parser` OpenType shaping, built-in DOM-free text measurement, Knuth–Plass line breaking, TeX/Liang hyphenation, Unicode 18 BiDi, CJK composition, and pure-Rust WOFF2/DEFLATE codecs) with a native N-API + Rayon path on Node/CLI — so the exact same pagination runs pixel-identically in the browser, in a Web Worker, from the CLI, and on Node servers with no DOM and no canvas required (`measureWithFontFiles`).
 
 <p align="center">
   <a href="https://postext.dev/en/sandbox">
@@ -84,11 +84,11 @@ Every page below is rendered directly by the Postext engine from Markdown + JSON
   <tr>
     <td width="50%" align="center" valign="top">
       <a href="https://postext.dev/en/cookbook/arabic-novel-right-bound">
-        <img src="https://postext.dev/cookbook/arabic-novel-right-bound/en/card.webp" alt="Right-bound Arabic novel spread with ornamental part opener and HarfBuzz-shaped Arabic typography" width="100%" />
+        <img src="https://postext.dev/cookbook/arabic-novel-right-bound/en/card.webp" alt="Right-bound Arabic novel spread with ornamental part opener and OpenType-shaped Arabic typography" width="100%" />
       </a>
       <br />
       <strong>Arabic RTL &amp; right-bound books</strong><br />
-      <sub>BiDi layout, HarfBuzz shaping, kashida justification, vowel marks, Arabic-Indic numerals, and classical verse.</sub>
+      <sub>BiDi layout, OpenType shaping (<code>rustybuzz</code>), kashida justification, vowel marks, Arabic-Indic numerals, and classical verse.</sub>
     </td>
     <td width="50%" align="center" valign="top">
       <a href="https://postext.dev/en/cookbook/jukugo-furigana-textbook">
@@ -144,21 +144,21 @@ Every page below is rendered directly by the Postext engine from Markdown + JSON
 ```
   Semantic Input                  Postext Engine                     Outputs
   ──────────────────          ──────────────────────────          ─────────────────────────
-  Enriched Markdown           ┌────────────────────────┐      ┌─► Canvas / Page Images
-  or standard GFM             │ 1. Parse & resolve     │      ├─► HTML (live & indexed)
-  + Resources (SVG,      ───► │ 2. Measure font files  │ ─────┼─► PDF (PDF/UA & PDF/X)
-    images, tables,           │    (HarfBuzz + Pretext)│      ├─► EPUB 3 (fixed & reflow)
-    scores, videos)           │ 3. Knuth–Plass & flow  │      ├─► SCORM 1.2 / 2004
-                              │ 4. Balance & converge  │      ├─► Word (.docx round-trip)
-                              └────────────────────────┘      ├─► InDesign (.idml round-trip)
-                                          ▲                   └─► 3D Folio (three.js)
-                                   Design Manifest
-                              (columns, grids, styles,
-                               general + locale layers)
+  Enriched Markdown           ┌──────────────────────────┐      ┌─► Canvas / Page Images
+  or standard GFM             │ 1. Parse & resolve       │      ├─► HTML (live & indexed)
+  + Resources (SVG,      ───► │ 2. Measure font files    │ ─────┼─► PDF (PDF/UA & PDF/X)
+    images, tables,           │    (Rust/WASM + rustybuzz)│     ├─► EPUB 3 (fixed & reflow)
+    scores, videos)           │ 3. Knuth–Plass & flow    │      ├─► SCORM 1.2 / 2004
+                              │ 4. Balance & converge    │      ├─► Word (.docx round-trip)
+                              └──────────────────────────┘      ├─► InDesign (.idml round-trip)
+                                           ▲                    └─► 3D Folio (three.js)
+                                    Design Manifest
+                               (columns, grids, styles,
+                                general + locale layers)
 ```
 
 1. **Content stays semantic.** Write enriched Postext Markdown or standard GitHub-Flavoured Markdown (pipe tables, block images, reference links, autolinks) alongside declared resources. Every word lives in the Markdown; form lives in the configuration.
-2. **DOM-free, font-file accurate measurement.** Built on [`@chenglou/pretext`](https://github.com/chenglou/pretext) and **HarfBuzz** (`measureWithFontFiles`), Postext measures glyphs straight from the font files themselves — producing identical line breaks across browsers, Web Workers, CLI binaries, and Node servers without touching the DOM.
+2. **DOM-free, font-file accurate measurement — zero runtime npm dependencies.** Postext's built-in Rust/WebAssembly engine (with a native N-API + Rayon path on Node/CLI) shapes and measures glyphs straight from the font files via **`rustybuzz`** and **`ttf-parser`** (`measureWithFontFiles`) — producing identical line breaks across browsers, Web Workers, CLI binaries, and Node servers without touching the DOM.
 3. **One geometry, every publishing format.** The engine computes a format-agnostic Virtual Document Tree (`VDTDocument`) with exact page, column, line, float, and anchor coordinates. Every renderer paints from that single source of truth.
 
 ---
@@ -180,7 +180,7 @@ Every page below is rendered directly by the Postext engine from Markdown + JSON
 - **Enriched Markdown & GFM** — Directives (`:::columns`, `:::callout`, `:::verse`, `:::toc`, `:::toc{of="figure"}`, `:::index`, `:::exercise`, `:::pagebreak`, `:::paper`, `:::part`), inline chips and character/highlight styles, LaTeX math (MathJax SVG), plus GitHub-Flavoured Markdown support (pipe tables, block images, thematic breaks, reference links, autolinks, and one-click *Normalise to Postext*).
 - **Resources, tables, video & clickable links** — Typed first-reference floats, safe-area cropping, multi-page split tables with repeated headers, rotated/transposed tables, single-ink SVG recoloring, video resources (poster + QR in print, players in HTML/EPUB), and clickable links on images, design elements, and `#toc` folios.
 - **Composed pages, comics, music & exercises** — Fixed-page templates (`::::page`) with frames, repeating grids, nested modules, vector connectors, anchored map labels, and one-click overflow/overlap fixes; engine-lettered comics and manga; Verovio music engraving (ABC, MusicXML, MEI, Humdrum); 12 exercise types with solutions, teacher editions, interactive HTML/EPUB checking, and SCORM LMS reporting.
-- **Global scripts & multilingual books** — Shared general config + per-language overrides in one `.postext` bundle, with first-class support for Latin, Greek, **12 Cyrillic languages**, **Chinese** (horizontal/vertical, pinyin/zhuyin, warichu), **Japanese** (JLReq, kinsoku, vertical/tate-chū-yoko, furigana, kanbun), and **Arabic** (BiDi, HarfBuzz, kashida, right-bound spreads, vocalised verse).
+- **Global scripts & multilingual books** — Shared general config + per-language overrides in one `.postext` bundle, with first-class support for Latin, Greek, **12 Cyrillic languages**, **Chinese** (horizontal/vertical, pinyin/zhuyin, warichu), **Japanese** (JLReq, kinsoku, vertical/tate-chū-yoko, furigana, kanbun), and **Arabic** (Unicode 18 BiDi, `rustybuzz` OpenType shaping, kashida, right-bound spreads, vocalised verse).
 - **Print production & round-trip interchange** — Tagged **PDF/UA-1** (veraPDF-checked), **PDF/X-1a / PDF/X-4** with bundled ICC profiles, CMYK separation, spot colours, foil/varnish/emboss/die-cuts, print covers with calculated spines and barcodes, KDP/IngramSpark/Lulu POD profiles, **EPUB 3** (fixed & reflowable, EPUBCheck-checked, KDP delivery-fee report), **Word (`.docx`)** semantic/formatted/facsimile round-trip with edit re-import, and **InDesign (`.idml`)** bidirectional import/export.
 - **Standalone CLI, Python & Rust** — Single self-contained executable for macOS, Linux, and Windows (`postext pdf`, `html`, `epub`, `image`, `docx`, `idml`, `cover`, `join`, `pack`, `check`, `build --watch`, `--json`), wrapped natively for Python (`pip install postext`) and Rust (`cargo add postext`).
 - **Website, Sandbox & Cookbook** — [postext.dev](https://postext.dev/) in **12 languages** built to **WCAG 2.2 AAA** with **804 localized SVG illustrations**, **232 copy-ready Cookbook recipes**, `.md` & `llms.txt` renditions for agents, and 35 consolidated WebMCP tools (27 Sandbox + 8 Site).
@@ -269,25 +269,27 @@ The repository is also an action: it installs the postext executable, checks or 
 
 ## Packages & Monorepo Structure
 
-Every package in the monorepo is released in lockstep (currently **`1.119.2`**).
+Every package in the monorepo is released in lockstep (check the badges above for the latest version). The core `postext` package ships with **zero runtime npm dependencies** — its unified Rust engine compiles to WebAssembly (`postext-wasm`) and a native Node N-API addon (`postext-native` with Rayon parallelism).
 
 | Package | Registry | Purpose |
 |---|---|---|
-| [`packages/postext`](packages/postext) | npm `postext` · JSR `@postext/postext` | Core layout engine, HarfBuzz font-file measurement, canvas/HTML renderers, worker, `.postext` bundles, Word round-trip, geometry/annotations, React entry. |
-| [`packages/postext-pdf`](packages/postext-pdf) | npm `postext-pdf` · JSR `@postext/pdf` | Print-ready & accessible PDF (PDF/UA-1, PDF/X-1a/4, CMYK, spot inks, forms, covers, preflight). |
-| [`packages/postext-epub`](packages/postext-epub) | npm `postext-epub` · JSR `@postext/epub` | EPUB 3.3 writer (fixed-layout & reflowable, interactive exercises, KDP delivery report) and reader. |
-| [`packages/postext-scorm`](packages/postext-scorm) | npm `postext-scorm` · JSR `@postext/scorm` | SCORM 1.2 / 2004 packages for LMS platforms with graded exercise reporting. |
-| [`packages/postext-folio`](packages/postext-folio) | npm `postext-folio` · JSR `@postext/folio` | Interactive 3D book viewer powered by three.js. |
-| [`packages/postext-citeproc`](packages/postext-citeproc) | npm `postext-citeproc` · JSR `@postext/citeproc` | CSL citation formatting & bibliography generator (bundled CSL styles and locales). |
-| [`packages/postext-idml`](packages/postext-idml) | npm `postext-idml` · JSR `@postext/idml` | Bidirectional InDesign Markup (IDML) export and import. |
+| [`packages/postext`](packages/postext) | npm `postext` · JSR `@postext/postext` | Zero-dependency core layout engine: Rust/WASM (`rustybuzz` + `ttf-parser` shaping, `wuff` WOFF2, Knuth–Plass, TeX hyphenation, BiDi, CJK, parser, layout, compress), canvas/HTML renderers, worker, `.postext` bundles, Word round-trip, geometry/annotations, bundled MathJax, React entry. |
+| [`packages/postext-pdf`](packages/postext-pdf) | npm `postext-pdf` · JSR `@postext/pdf` | Print-ready & accessible PDF (PDF/UA-1, PDF/X-1a/4, CMYK, spot inks, forms, covers, preflight; built on `pdf-lib`, `@pdf-lib/fontkit`, `jpeg-js`, `fflate`). |
+| [`packages/postext-epub`](packages/postext-epub) | npm `postext-epub` · JSR `@postext/epub` | EPUB 3.3 writer (fixed-layout & reflowable, interactive exercises, KDP delivery report) and reader (`fflate`). |
+| [`packages/postext-scorm`](packages/postext-scorm) | npm `postext-scorm` · JSR `@postext/scorm` | SCORM 1.2 / 2004 packages for LMS platforms with graded exercise reporting (`fflate`). |
+| [`packages/postext-folio`](packages/postext-folio) | npm `postext-folio` · JSR `@postext/folio` | Interactive 3D book viewer powered by `three` (optional `hls.js` for video). |
+| [`packages/postext-citeproc`](packages/postext-citeproc) | npm `postext-citeproc` · JSR `@postext/citeproc` | CSL citation formatting & bibliography generator (`citeproc`, `fflate`, bundled CSL styles and locales). |
+| [`packages/postext-idml`](packages/postext-idml) | npm `postext-idml` · JSR `@postext/idml` | Bidirectional InDesign Markup (IDML) export and import (`fflate`). |
 | [`packages/postext-viewer`](packages/postext-viewer) | npm `postext-viewer` · JSR `@postext/viewer` | Embeddable page viewer and on-page Markdown editor (`<PostextViewer>`, `<PageEditor>`) for CMS & review hosts. |
-| [`packages/postext-sandbox`](packages/postext-sandbox) | npm `postext-sandbox` · JSR `@postext/sandbox` | Full interactive Postext Sandbox editor as a React component (`<PostextSandbox />`). |
-| [`packages/postext-cli`](packages/postext-cli) | npm `postext-cli` · Homebrew · Scoop · Releases | Self-contained executables for macOS, Linux, and Windows (Bun + Skia + HarfBuzz + ICC profiles). |
+| [`packages/postext-sandbox`](packages/postext-sandbox) | npm `postext-sandbox` · JSR `@postext/sandbox` | Full interactive Postext Sandbox editor as a React component (`<PostextSandbox />`; CodeMirror 6, `@base-ui/react`). |
+| [`packages/postext-cli`](packages/postext-cli) | npm `postext-cli` · Homebrew · Scoop · Releases | Self-contained executables for macOS, Linux, and Windows (Bun + native Rust engine + Skia + ICC profiles). |
 | [`packages/postext-python`](packages/postext-python) | PyPI `postext` | Typed Python wrapper over the CLI returning structured `--json` dataclass reports. |
 | [`packages/postext-rust`](packages/postext-rust) | crates.io `postext` | Ergonomic Rust builder crate driving the same CLI executable. |
 | [`apps/web`](apps/web) | [postext.dev](https://postext.dev) | Next.js 16 + Tailwind CSS 4 site in 12 languages: landing, 68-chapter docs, hosted Sandbox, and 232-recipe Cookbook. |
 
-Top-level directories: `docs/` (68 MDX chapters × 12 locales = 816 files, synced to the [GitHub Wiki](https://github.com/drnachio/postext/wiki) via `pnpm --filter web wiki`), `cookbook/` (232 recipes + capture/lint/bench tooling), `plugins/postext/` (`postext-port` agent skill), and `rust/` (WebAssembly Knuth–Plass line breaker).
+Optional peer dependencies of `postext`: `react` (`postext/react`), `verovio` (ABC/MusicXML/MEI/Humdrum music engraving), and `speech-rule-engine` + `@xmldom/xmldom` + `wicked-good-xpath` (accessible math speech / PDF/UA alt text). Variable font static instancing uses `harfbuzz-subset.wasm` (bundled from `harfbuzzjs`).
+
+Top-level directories: `docs/` (68 MDX chapters × 12 locales = 816 files, synced to the [GitHub Wiki](https://github.com/drnachio/postext/wiki) via `pnpm --filter web wiki`), `cookbook/` (232 recipes + capture/lint/bench tooling), `plugins/postext/` (`postext-port` agent skill), and `rust/` (unified Rust engine workspace: `shaping`, `measure`, `parse`, `layout`, `linebreak`, `hyphen`, `wordseg`, `bidi`, `kashida`, `colorlut`, `compress`, `wasm`, and `native`).
 
 ---
 
@@ -311,7 +313,7 @@ pnpm lint         # ESLint across all packages
 
 ## Roadmap & Contributing
 
-Every milestone of the original four-phase roadmap is complete — plus books, composed pages, comics, music notation, exercises, print covers, Word/InDesign round-trip, HarfBuzz font-file measurement, GFM support, `postext-viewer`, `postext-sandbox`, CLI/Python/Rust, and 232 Cookbook recipes. Ongoing work is tracked in [GitHub Issues](https://github.com/drnachio/postext/issues) and summarized on the [Wiki Roadmap](https://github.com/drnachio/postext/wiki/Roadmap).
+Every milestone of the original four-phase roadmap is complete — plus books, composed pages, comics, music notation, exercises, print covers, Word/InDesign round-trip, a zero-dependency Rust/WebAssembly & native N-API engine (`rustybuzz` + `ttf-parser` font-file measurement), GFM support, `postext-viewer`, `postext-sandbox`, CLI/Python/Rust, and 232 Cookbook recipes. Ongoing work is tracked in [GitHub Issues](https://github.com/drnachio/postext/issues) and summarized on the [Wiki Roadmap](https://github.com/drnachio/postext/wiki/Roadmap).
 
 Contributions are warmly welcome — especially in typographic algorithms, PDF/print engineering, editorial design, language/script typography, documentation, and Cookbook recipes:
 
@@ -323,9 +325,9 @@ Contributions are warmly welcome — especially in typographic algorithms, PDF/p
 
 ## Acknowledgments
 
-- **[`pretext`](https://github.com/chenglou/pretext)** by [Cheng Lou](https://github.com/chenglou) — the DOM-free text measurement foundation that made speculative, real-time editorial layout on the web possible.
+- **[`pretext`](https://github.com/chenglou/pretext)** by [Cheng Lou](https://github.com/chenglou) — the original inspiration for Postext's name and DOM-free text measurement model. Postext later replaced the runtime dependency with its own built-in Rust/WebAssembly measurement and shaping engine, while remaining grateful for the idea that got the project moving.
 - **Content First (~2014)** — the earlier exploration into web editorial layout that revealed why fast, exact measurement had to come first.
-- Centuries of print typography craft, from Gutenberg and Tschichold to Bringhurst, JLReq, and the open-source type and HarfBuzz communities.
+- Centuries of print typography craft, from Gutenberg and Tschichold to Bringhurst, JLReq, and the open-source type, `rustybuzz`, and HarfBuzz communities.
 
 ---
 

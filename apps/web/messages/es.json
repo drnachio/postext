@@ -5,7 +5,7 @@
     "ogTitle": "Postext — Maquetación editorial programable para la web",
     "ogDescription": "Escribe en Markdown limpio y genera páginas con calidad de imprenta en HTML, canvas, EPUB y PDF.",
     "ogImageAlt": "Postext — Maquetación editorial programable para la web",
-    "keywords": "tipografía, maquetación editorial, motor de maquetación, markdown, pretext, pdf imprenta, epub, equilibrado de columnas, huérfanas, viudas, separación silábica, knuth-plass, libros web"
+    "keywords": "tipografía, maquetación editorial, motor de maquetación, markdown, rust, webassembly, pdf imprenta, epub, equilibrado de columnas, huérfanas, viudas, separación silábica, knuth-plass, libros web"
   },
   "DocsIndex": {
     "metaTitle": "Documentación — Postext",
@@ -396,9 +396,9 @@
     "titleLine2": "listo para la web",
     "lead": "La imprenta lleva cinco siglos perfeccionando el arte de componer una página; los navegadores nacieron para dibujar interfaces. Postext une ambos mundos.",
     "paragraph1": "Con CSS puedes crear interfaces adaptables increíbles gracias a flexbox o grid, pero la web nunca se diseñó para maquetar libros. No sabe equilibrar columnas, impedir que un título quede huérfano al final de una página, evitar viudas ni situar una ilustración justo donde el lector la espera.",
-    "paragraph2prefix": "Postext resuelve justo eso. Escribe tu texto en Markdown y define las reglas de diseño en una configuración clara. Gracias a ",
-    "pretextLink": "@chenglou/pretext",
-    "paragraph2suffix": ", mide el texto entre 300 y 600 veces más rápido que el DOM y calcula al milímetro la geometría de cada página —cada línea, cada figura y cada nota— para renderizarla igual en HTML, canvas, EPUB o PDF listo para imprenta.",
+    "paragraph2prefix": "Postext resuelve justo eso. Escribe tu texto en Markdown y define las reglas de diseño en una configuración clara. Gracias a su motor integrado en ",
+    "engineLink": "Rust y WebAssembly",
+    "paragraph2suffix": " sin dependencias externas, mide el texto directamente desde los archivos de fuente sin tocar el DOM y calcula al milímetro la geometría de cada página —cada línea, cada figura y cada nota— para renderizarla igual en HTML, canvas, EPUB o PDF listo para imprenta.",
     "inputLabel": "Tú escribes Markdown",
     "outputLabel": "Postext compone la página",
     "inputAriaLabel": "Ejemplo de texto de entrada en Markdown",

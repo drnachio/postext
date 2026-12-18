@@ -42,7 +42,7 @@ export interface SystemArchitectureLabels {
  *   yellow = engine machinery (parser, placement pass, its re-runs)
  *   green  = the VDT itself (and the finished VDT flowing to the backend)
  *   teal   = output side (backend + rendered output)
- *   neutral= Pretext, an external measurement service
+ *   neutral= Built-in Rust/WASM text measurement & shaping module
  */
 export function SystemArchitecture({ labels }: { labels: SystemArchitectureLabels }) {
   // "re-run with hints" → two stacked lines: "re-run" / "with hints"
@@ -97,7 +97,7 @@ export function SystemArchitecture({ labels }: { labels: SystemArchitectureLabel
 
       <line x1={396} y1={132} x2={446} y2={132} stroke="var(--svg-stroke)" strokeWidth={2} markerEnd="url(#sa-arrow)" />
 
-      {/* ── Pretext (neutral external service) ─────────────────── */}
+      {/* ── Built-in measurement & shaping (Rust/WASM) ─────────── */}
       <rect x={272} y={188} width={124} height={52} rx={6} fill="var(--svg-legend-fill)" stroke="var(--svg-legend-stroke)" strokeWidth={1.5} />
       <Label x={334} y={210} anchor="middle" size={11} bold color="mid">{labels.pretext}</Label>
       <Label x={334} y={228} anchor="middle" size={9} color="light">{labels.pretextSubtitle}</Label>

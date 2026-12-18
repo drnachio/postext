@@ -11,7 +11,7 @@ body:
         Before you open this issue:
 
         - **Search existing issues** (open and closed) to see whether the same problem has already been reported.
-        - **Try the latest version** on npm (`postext@latest`) — the pre-1.0 API still changes quickly and the bug may already be fixed.
+        - **Try the latest version** on npm (`postext@latest`) — the bug may already be fixed.
         - **Security issues do not belong here.** If you believe this is a security vulnerability, please follow [SECURITY.md](https://github.com/drnachio/postext/blob/main/SECURITY.md) instead.
 
   - type: textarea
@@ -57,16 +57,9 @@ body:
     attributes:
       label: postext version
       description: Output of `pnpm why postext` or the version pinned in your `package.json`.
-      placeholder: "0.3.15"
+      placeholder: "1.142.0"
     validations:
       required: true
-
-  - type: input
-    id: pretext-version
-    attributes:
-      label: "`@chenglou/pretext` version"
-      description: Only required for bugs that look measurement-related (wrong heights, broken line breaks, off-by-a-pixel layouts). Leave blank otherwise.
-      placeholder: "0.0.5"
 
   - type: dropdown
     id: entry-point
@@ -89,7 +82,7 @@ body:
     attributes:
       label: Environment
       description: |
-        Browser(s) + version where you reproduced it, OS, and Node.js version if you ran postext in Node. If the bug only shows in one browser, say so explicitly — pretext and the HTML renderer target Chrome, Safari, and Firefox, and cross-browser regressions are important.
+        Browser(s) + version where you reproduced it, OS, and Node.js version if you ran postext in Node. If the bug only shows in one browser, say so explicitly — the engine and the HTML renderer target Chrome, Safari, and Firefox, and cross-browser regressions are important.
       placeholder: |
         - Browser: Chrome 131 (also reproduces on Firefox 133; does not reproduce on Safari 18)
         - OS: macOS 15.2 (Apple Silicon)

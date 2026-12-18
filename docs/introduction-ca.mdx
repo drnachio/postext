@@ -5,10 +5,10 @@ export const metadata = {
   sidebarTitle: 'Introducció',
   description: 'Descobreix què és Postext, per què neix per tancar la bretxa entre la tipografia editorial i el web, i com converteix Markdown en pàgines compostes amb rigor tipogràfic.',
   lang: 'ca',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-18',
   readingTime: '7 min',
   order: 1,
-  plainSummary: "Postext és un motor lliure i gratuït que porta les regles clàssiques de la composició editorial al web per maquetar llibres, revistes i informes. Al món imprès fa segles que s'equilibren les columnes, s'eviten les línies soltes i es col·loca cada imatge a prop del text que hi remet, però els navegadors mai no han incorporat aquests criteris. Amb Postext, tu et centres a escriure el contingut i el motor decideix la posició exacta de cada línia, figura i nota per generar sortides en pantalla o en paper. Aquesta introducció explica quin problema resol el projecte, com s'articula amb Pretext i com funciona el procés de composició.",
+  plainSummary: "Postext és un motor lliure i gratuït que porta les regles clàssiques de la composició editorial al web per maquetar llibres, revistes i informes. Al món imprès fa segles que s'equilibren les columnes, s'eviten les línies soltes i es col·loca cada imatge a prop del text que hi remet, però els navegadors mai no han incorporat aquests criteris. Amb Postext, tu et centres a escriure el contingut i el motor decideix la posició exacta de cada línia, figura i nota per generar sortides en pantalla o en paper. Aquesta introducció explica quin problema resol el projecte, com va néixer i com funciona el procés de composició.",
 };
 
 # Introducció a Postext
@@ -21,7 +21,7 @@ Ara obre una pàgina web. Fins i tot les més cuidades transmeten una altra cosa
 
 Postext neix per cobrir aquest buit. És un motor de composició que pren el teu contingut —text en Markdown i recursos declarats per referència, com imatges de mapa de bits, diagrames SVG, taules i vídeos— i hi aplica els criteris d'un tipògraf professional: evita òrfenes i vídues, equilibra columnes, fa córrer el text al voltant d'obstacles i afina cada espaiat. El resultat és una geometria de pàgina amb rigor editorial que pots renderitzar en canvas, HTML, PDF, EPUB o fins i tot com un llibre interactiu en 3D.
 
-Al cor del motor hi batega [`@chenglou/pretext`](https://github.com/chenglou/pretext), una biblioteca capaç de mesurar text fora del DOM a una velocitat que fa viable tot aquest càlcul en temps real.
+Per dins, Postext es distribueix amb **zero dependències npm en temps d'execució**, impulsat per un **motor unificat en Rust/WebAssembly** (amb una ruta nativa N-API + Rayon a Node i a la CLI) que conforma i mesura el text directament des dels fitxers de font amb `rustybuzz` i `ttf-parser` —prou ràpid per fer viable la composició editorial iterativa en temps real sense tocar el DOM.
 
 
 ## La bretxa entre la impremta i el web
@@ -60,46 +60,36 @@ Faltava una manera de mesurar text prou veloç per experimentar lliurement sense
 
 ## La peça que faltava
 
-El 2025, Cheng Lou va publicar [`Pretext`](https://github.com/chenglou/pretext): una biblioteca que mesura text sense tocar el DOM, entre 300 i 600 vegades més ràpida que el *reflow* del navegador i exacta al píxel a Chrome, Safari i Firefox. Calcula l'alçada dels paràgrafs i els salts de línia combinant les mètriques de font del canvas amb aritmètica pura.
+El 2025, Cheng Lou va publicar [`Pretext`](https://github.com/chenglou/pretext), demostrant que mesurar text fora del DOM amb aritmètica pura podia ser ordres de magnitud més ràpid que el *reflow* del navegador. Aquell avenç va eliminar el coll d'ampolla d'una dècada i va donar a Postext tant el nom com el punt de partida.
 
-Amb Pretext desapareix el coll d'ampolla que havia frenat aquest camí durant una dècada. Ara podem mesurar milers de blocs de text en qüestió de mil·lisegons, comparar deu configuracions de columnes per quedar-nos amb la millor o tornar a compondre el document sencer cada cop que l'usuari redimensiona la finestra, sense cap entrebanc al fil principal.
-
-Postext és el pas següent.
+A mesura que Postext va créixer per admetre conformació OpenType en àrab, CJK, ciríl·lic i escriptures complexes —i una paginació idèntica en navegadors, Web Workers, servidors Node i binaris autònoms de línia d'ordres—, el motor va substituir les dependències externes de mesura i compressió per un **motor unificat en Rust/WebAssembly sense dependències** (`postext-wasm`, més un complement natiu N-API + Rayon a Node i la CLI). Impulsat per `rustybuzz`, `ttf-parser` i mesuradors integrats sense DOM per a text pla i enriquit, Postext mesura milers de blocs directament a partir dels fitxers de font en mil·lisegons, sense tocar el DOM.
 
 
-## Pretext + Postext
+## Mesurar primer, compondre després
 
-Els dos noms no són casuals: representen les dues meitats d'una mateixa operació. Mantenir-les separades té tot el sentit perquè resolen problemes diferents —una mesura, l'altra decideix—, i aquesta separació permet reutilitzar el motor de mesura des de qualsevol entorn sense lligar-lo a unes regles editorials concretes.
+Separar la mesura de les decisions de maquetació és deliberat: una capa calcula la geometria exacta de glifs i línies i l'altra aplica el criteri tipogràfic, de manera que tots els renderitzadors comparteixen exactament les mateixes mesures sense acoblar-se a les regles editorials.
 
-- **Pretext** actua *abans* de col·locar el text: calcula quant espai ocuparà cada bloc treballant amb el canvas i aritmètica pura, sense tocar mai el DOM.
-- **Postext** entra en acció *després* de la mesura: pren les decisions editorials. Amb les dimensions exactes de cada fragment a qualsevol amplada, determina en quina columna i posició va cada element, al voltant de quins recursos ha de fluir el text i quines regles tipogràfiques s'han de complir.
+- **La mesura (Rust/WASM + OpenType)** actua *abans* de col·locar el text: conforma glifs directament des dels fitxers de font (`rustybuzz` + `ttf-parser`) i calcula amplades de línia i alçades de bloc exactes sense tocar el DOM.
+- **La composició editorial (Postext)** entra en acció *després* de la mesura: amb les dimensions exactes de cada bloc a qualsevol amplada, determina en quina columna i posició va cada element, al voltant de quins recursos ha de fluir el text i quines regles tipogràfiques governen cada salt.
 
 ```ts
-import { prepare, layout } from '@chenglou/pretext';
 import { buildDocument, renderToCanvas, renderToHtml } from 'postext';
 import { renderToPdf } from 'postext-pdf';
 
-// pretext: mesurar (la feina "pre")
-const prepared = prepare(paragraphText, '16px/1.5 Inter');
-const { height } = layout(prepared, columnWidth, 24);
-// => "Aquest paràgraf fa 144px d'alçada a aquesta amplada de columna."
-
-// postext: decidir (la feina "post")
+// Un sol motor sense dependències: analitza, mesura (Rust/WASM) i compon
 const vdt = buildDocument(content, config);
 // => Un Arbre Virtual del Document complet amb cada paràgraf,
 //     encapçalament i recurs col·locats en coordenades exactes.
 
-// Un únic VDT, tres modes de sortida:
+// Un únic VDT, tots els modes de sortida:
 const canvases = renderToCanvas(vdt);                       // bitmap pixel-perfect per pàgina
 const html = renderToHtml(vdt);                             // DOM seleccionable per al web
 const pdfBytes = await renderToPdf(vdt, { fontProvider });  // PDF a punt per imprimir
 ```
 
-Pretext aporta les mesures; Postext hi posa el criteri editorial.
+El motor de mesura integrat aporta la geometria exacta dels glifs; el pipeline de composició basteix la pàgina.
 
-<Illustration name="PretextPostextPipeline" data='{"title": "Pretext mesura, Postext decideix", "desc": "Pretext mesura el text sense el DOM, a partir del canvas. Postext fa servir aquestes dimensions exactes per decidir la columna, la posició, el flux al voltant dels recursos i les regles d’òrfenes, vídues i equilibratge.", "caption": "Dues meitats de la mateixa operació: Pretext abans, Postext després.", "pretextTitle": "Pretext", "pretextSubtitle": "mesurar", "pretextBullets": ["Sense DOM, basat en canvas", "300-600x més ràpid que el reflow", "Talls de línia exactes al píxel"], "bridge": ["dimensions", "exactes"], "postextTitle": "Postext", "postextSubtitle": "decidir", "postextBullets": ["Quina columna, quina posició", "Flux al voltant de recursos", "Òrfenes, vídues, equilibratge"]}' />
-
-*Pretext és creació de [Cheng Lou](https://github.com/chenglou), i Postext s'hi recolza.*
+<Illustration name="PretextPostextPipeline" data='{"title": "Mesurar primer, compondre després", "desc": "El mesurador integrat Rust/WebAssembly i OpenType de Postext calcula les dimensions exactes de glifs i línies sense el DOM. El pipeline de composició fa servir aquestes dimensions per decidir la columna, la posició, el flux al voltant dels recursos i les regles d’òrfenes, vídues i equilibratge.", "caption": "Dues meitats de la mateixa operació: mesura sense DOM primer, composició editorial després.", "pretextTitle": "Rust / WASM", "pretextSubtitle": "mesurar", "pretextBullets": ["Mètriques de font sense DOM", "Conformació rustybuzz + ttf-parser", "Zero dependències npm"], "bridge": ["dimensions", "exactes"], "postextTitle": "Postext", "postextSubtitle": "decidir", "postextBullets": ["Quina columna, quina posició", "Flux al voltant de recursos", "Òrfenes, vídues, equilibratge"]}' />
 
 
 ## Com funciona
@@ -108,7 +98,7 @@ El flux de composició es divideix en tres etapes:
 
 1. **Aportes el contingut**: escrius el text en Markdown i hi declares els recursos —imatges de mapa de bits, diagrames SVG, taules o vídeos—. Una referència en línia `:ref{id="..."}` numera automàticament el recurs i el fa flotar cap a una banda superior o inferior a prop de la primera menció, tal com faria un compaginador d'impremta. El document d'origen es manté purament semàntic: expressa *què* vols explicar, mai *com* s'ha de col·locar, sense incrustar decisions visuals al text. Pots consultar la sintaxi completa a la secció de Recursos del [format de document](/ca/docs/document-format).
 
-2. **El motor pren les decisions**: Postext analitza el contingut, obté de Pretext mesures exactes al píxel sense tocar el DOM i executa un pipeline de composició en diverses passades. Equilibra les columnes, numera i posiciona les figures flotants, evita vídues i òrfenes, alinea les línies de base i ajusta l'espaiat. Tot plegat obeeix la teva configuració: des de la geometria de la pàgina, el cos de text i els encapçalaments fins a `tableStyle` per a les cel·les de taula, `captionStyle` per als peus de figura o `diagramStyle` amb `singleInk`, que recolora els diagrames SVG amb matisos d'una sola tinta segons la luminància per imprimir a un únic color directe. Tu marques les regles; el motor les executa.
+2. **El motor pren les decisions**: Postext analitza el contingut, calcula mesures exactes al píxel sense tocar el DOM amb el seu motor integrat en Rust/WebAssembly i executa un pipeline de composició en diverses passades. Equilibra les columnes, numera i posiciona les figures flotants, evita vídues i òrfenes, alinea les línies de base i ajusta l'espaiat. Tot plegat obeeix la teva configuració: des de la geometria de la pàgina, el cos de text i els encapçalaments fins a `tableStyle` per a les cel·les de taula, `captionStyle` per als peus de figura o `diagramStyle` amb `singleInk`, que recolora els diagrames SVG amb matisos d'una sola tinta segons la luminància per imprimir a un únic color directe. Tu marques les regles; el motor les executa.
 
 3. **Obtens una composició llesta per a qualsevol suport**: el resultat és la geometria exacta de cada element en cada pàgina, que els renderitzadors tradueixen al format que necessitis, sempre a partir de la mateixa composició:
    - **Canvas**: previsualització en mapa de bits exacta al píxel (`renderToCanvas`, `renderPage`).
@@ -118,7 +108,7 @@ El flux de composició es divideix en tres etapes:
    - **SCORM**: paquets formatius amb exercicis que envien els resultats a una plataforma d'aprenentatge (`renderToScorm`, a `postext-scorm`).
    - **Llibre en 3D**: una experiència interactiva per fullejar l'obra directament al navegador (`createFolioFromDocument`, a `postext-folio`).
 
-<Illustration name="LayoutProcess" data='{"title": "Procés de composició en tres etapes", "desc": "El Markdown enriquit i la configuració entren al motor, que compon en diverses passades amb la mesura de Pretext integrada i genera HTML o PDF renderitzat.", "caption": "Hi entra contingut i en surt geometria, que després es renderitza al format de destinació.", "inputTitle": "Markdown enriquit", "inputSubtitle": "+ configuració", "parse": "analitzar", "engineTitle": "Motor de Postext", "engineSub1": "mesura amb Pretext", "engineSub2": "composició en diverses passades", "render": "renderitzar", "outputTitle": "HTML / PDF", "outputSubtitle": "sortida renderitzada"}' />
+<Illustration name="LayoutProcess" data='{"title": "Procés de composició en tres etapes", "desc": "El Markdown enriquit i la configuració entren al motor, que mesura el text amb el seu mesurador integrat Rust/WebAssembly, compon en diverses passades i genera HTML o PDF renderitzat.", "caption": "Hi entra contingut i en surt geometria, que després es renderitza al format de destinació.", "inputTitle": "Markdown enriquit", "inputSubtitle": "+ configuració", "parse": "analitzar", "engineTitle": "Motor de Postext", "engineSub1": "mesura Rust / WASM integrada", "engineSub2": "composició en diverses passades", "render": "renderitzar", "outputTitle": "HTML / PDF", "outputSubtitle": "sortida renderitzada"}' />
 
 Si vols saber com treballa el motor per dins —l'Arbre Virtual del Document, el pipeline de diverses passades i el bucle de convergència—, continua per [Arquitectura](/ca/docs/architecture). Per explorar totes les opcions de disseny, des de la geometria de pàgina fins als estils de taules, peus i diagrames, consulta [Configuració](/ca/docs/configuration).
 
@@ -129,7 +119,8 @@ I si prefereixes provar-ho directament al navegador, obre el [Sandbox](/ca/docs/
 
 Aquest projecte es recolza en peces i tradicions que en fan possible l'existència:
 
-- **[Pretext](https://github.com/chenglou/pretext)**, de Cheng Lou: la biblioteca de mesura de text sobre la qual s'aixeca Postext. Sense una mesura exacta al píxel, fora del DOM i en menys d'un mil·lisegon, res d'això no seria viable.
+- **[Pretext](https://github.com/chenglou/pretext)**, de Cheng Lou: la inspiració original del nom de Postext i del seu model de mesura de text sense DOM. Tot i que més endavant Postext va substituir la dependència en temps d'execució pel seu propi motor integrat en Rust/WebAssembly, la demostració de Pretext d'una mesura ràpida fora del DOM és allò que va fer arrencar aquest projecte.
+- L'ecosistema obert de tipografia en Rust —especialment **[rustybuzz](https://github.com/harfbuzz/rustybuzz)**, **[ttf-parser](https://github.com/harfbuzz/ttf-parser)**, **[wuff](https://github.com/nicoburns/wuff)** i **HarfBuzz**—, la conformació OpenType i les eines de fonts dels quals impulsen la mesura a partir de fitxers de font i la instanciació de fonts variables a Postext.
 - **Content First** (~2014): la primera exploració per portar la composició editorial d'alta qualitat al web. Una dècada xocant contra límits tècnics, aprenent què falla i refermant la convicció que aquest problema mereixia una solució de debò.
 
 Per damunt de tot, Postext beu de segles de tradició tipogràfica. Les regles que aplica no són invents recents: són l'herència de tipògrafs, dissenyadors i compaginadors que van polir l'art de fer llegible la paraula escrita molt abans que existissin les pantalles. Dels tipus mòbils de Gutenberg a la tipografia asimètrica de Jan Tschichold, passant pels *Elements de l'estil tipogràfic* de Robert Bringhurst, l'ofici de disposar text sobre una pàgina fa més de cinc-cents anys que evoluciona. Postext trasllada aquesta saviesa acumulada al web, allà on més faltava.

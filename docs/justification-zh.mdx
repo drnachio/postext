@@ -140,7 +140,7 @@ Knuth-Plass不直接以“词和空格”的视角处理文本，而是先把段
 
 Postext在核心包的`knuthPlass/`模块中完整实现了Knuth-Plass算法：由一个动态规划求解核心（维护活动节点、计算缺陷值并回溯），搭配两条把文本转化为盒子–粘连–惩罚值序列的适配器路径：
 
-- **纯文本路径**：借助`@chenglou/pretext`做不依赖DOM的文本测量，将Pretext返回的片段宽度与软连字符宽度直接转换成KP元素。
+- **纯文本路径**：使用Postext内置的脱离DOM纯文本测量器（`measure/plain/`），将其片段宽度与软连字符宽度直接转换成KP元素。
 - **富文本路径**：通过基于Canvas的测量处理粗体、斜体及混排片段，将每个带样式的记号转为一个或多个盒子，并在断词处插入惩罚值。
 
 动态规划核心备有两份完全等价的实现，选出的断点分毫不差：一份用TypeScript编写；另一份自postext 1.33起用Rust编写并编译为WebAssembly，默认优先使用，运行更快。在WebAssembly尚未编译就绪或不支持的环境中，TypeScript断行器会自动接管，因此无论底层由哪一份执行，分页结果永远完全一致（见[断行器（WebAssembly）](/zh/docs/configuration-programmatic-usage#断行器webassembly)）。
@@ -155,7 +155,7 @@ Postext在核心包的`knuthPlass/`模块中完整实现了Knuth-Plass算法：�
 
 断行器还会与正文以外的几类元素协同工作：资源浮动体会占据一栏或一页顶部或底部的条带，缩短可用栏高，而段首孤行、段末孤行与空余量惩罚正是据此计算的；题注与表格单元格使用各自的字体作为自动换行的富文本测量；行间数学公式则保持居中且不可分割，从不两端对齐，也从不断开。详见[文档格式 › 资源](/zh/docs/document-format-resources#资源)、[配置 › 表格样式](/zh/docs/configuration-resources#表格样式)与[题注样式](/zh/docs/configuration-resources#题注样式)。
 
-**回退机制**：倘若在极窄栏宽或超长单词下，Knuth-Plass确实找不到任何可行的断点组合，引擎会自动回退到Pretext的贪心`layoutNextLine()`，确保排版始终顺利完成。
+**回退机制**：倘若在极窄栏宽或超长单词下，Knuth-Plass确实找不到任何可行的断点组合，引擎会自动回退到内置的贪心`layoutNextLine()`断行器，确保排版始终顺利完成。
 
 
 ## 断词
@@ -166,7 +166,7 @@ Postext在核心包的`knuthPlass/`模块中完整实现了Knuth-Plass算法：�
 
 ### TeX品质的断词模式
 
-Postext用**Hypher**（`hypher` v0.2.5）断词，背后是**TeX/Liang断词模式**。这与TeX自1983年起使用的模式相同：Frank Liang的模式生成算法从大型词语语料中归纳出音节边界规则，并以紧凑的形式表示。
+Postext使用内置的纯Rust **TeX/Liang断词引擎**（`postext-hyphen`，基于UTF-16词串的紧凑扁平CSR字典树，在WebAssembly不可用时回退到TypeScript实现）进行断词，背后是**TeX/Liang断词模式**。这与TeX自1983年起使用的模式相同：Frank Liang的模式生成算法从大型词语语料中归纳出音节边界规则，并以紧凑的形式表示。
 
 这些模式编码了一组带编号的规则，叠加到一个词上时，奇数表示允许断开，偶数表示禁止断开。每种语言模式文件中的`leftmin`和`rightmin`参数保证任何断点前后都至少有一定数量的字符。英语（`en-us`）通常分别为2和3，即连字符前至少2个字符，之后至少3个。
 
@@ -205,7 +205,7 @@ Postext用**Hypher**（`hypher` v0.2.5）断词，背后是**TeX/Liang断词模�
   </tbody>
 </table>
 
-每种语言加载各自的模式集。Hypher实例按需创建并缓存：某种语言的第一次调用承担初始化开销，之后的调用即刻返回。带地区子标签的语言标签使用其语言的模式（`'es-ES'`按`'es'`断词，`'en-GB'`按`'en-us'`）。这里没有模式的语言回退到`en-us`，引擎会在控制台警告一次（见配置参考中的[断词](/zh/docs/configuration-language#断词)）。中文、日文和韩文例外：它们不断词，也不发出警告，行在字与字之间断开（见下文[中文、日文和韩文](#中文日文和韩文)）。
+每种语言加载各自的模式集。各语言的断词字典树按需构建并缓存：某种语言的第一次调用承担初始化开销，之后的调用即刻返回。带地区子标签的语言标签使用其语言的模式（`'es-ES'`按`'es'`断词，`'en-GB'`按`'en-us'`）。这里没有模式的语言回退到`en-us`，引擎会在控制台警告一次（见配置参考中的[断词](/zh/docs/configuration-language#断词)）。中文、日文和韩文例外：它们不断词，也不发出警告，行在字与字之间断开（见下文[中文、日文和韩文](#中文日文和韩文)）。
 
 **加泰罗尼亚语**遵循加泰罗尼亚研究院（IEC）《Llibre d'estil》第六章的规则，自postext 1.14起生效：
 
@@ -216,7 +216,7 @@ Postext用**Hypher**（`hypher` v0.2.5）断词，背后是**TeX/Liang断词模�
 - 常见的带前缀词在前缀处断开（`vos-altres`、`cel-obert`、`ben-estar`）。
 - IEC建议，带后附代词的词只在自身的连字符处断开（`portar-` | `lo`）；如要照此处理，把[`hyphenation.compounds`](/zh/docs/configuration-language#断词)设为`false`。
 
-### 为什么选Hypher（而不是自定义算法）
+### 为什么选用TeX/Liang模式（而不是自定义算法）
 
 Postext最初的断词系统用的是一种**基于元音的自定义启发式方法**：通过查找元音组合、常见前缀（`over-`、`under-`、`inter-`）和常见后缀（`-tion`、`-ment`、`-sion`）来判断音节边界。它简单、快速，但有根本局限：
 
@@ -225,7 +225,7 @@ Postext最初的断词系统用的是一种**基于元音的自定义启发式�
     <tr>
       <th>方面</th>
       <th>自定义启发式方法</th>
-      <th>Hypher（TeX模式）</th>
+      <th>内置TeX/Liang引擎（<code>postext-hyphen</code>）</th>
     </tr>
   </thead>
   <tbody>
@@ -252,12 +252,12 @@ Postext最初的断词系统用的是一种**基于元音的自定义启发式�
     <tr>
       <td><strong>包体积</strong></td>
       <td>约170行，无依赖。</td>
-      <td>Hypher核心约3 KB。每个语言模式文件增加20–80 KB（gzip后5–20 KB）。引擎内置全部54套断词模式。</td>
+      <td>内置纯Rust引擎（<code>postext-hyphen</code>）零外部依赖；每个语言模式文件增加20–80 KB（gzip后5–20 KB），引擎内置全部54套断词模式。</td>
     </tr>
     <tr>
       <td><strong>性能</strong></td>
       <td>很快（简单的字符串扫描）。</td>
-      <td>快（每个字符一次trie查找）。实际开销可以忽略，断词从来不是瓶颈。</td>
+      <td>极快（扁平CSR字典树查找，Rust/WASM实现）。实际开销可以忽略，断词从来不是瓶颈。</td>
     </tr>
   </tbody>
 </table>
@@ -266,7 +266,7 @@ Postext最初的断词系统用的是一种**基于元音的自定义启发式�
 
 ### 断词如何与Knuth-Plass结合
 
-文本进入Knuth-Plass算法之前，引擎先用Hypher预处理，在每个合法断点插入**软连字符**（Unicode `\u00AD`）。这些不可见字符随后映射为KP的**惩罚值**，代价为50，`flagged: true`。
+文本进入Knuth-Plass算法之前，引擎先用内置的TeX/Liang断词引擎预处理，在每个合法断点插入**软连字符**（Unicode `\u00AD`）。这些不可见字符随后映射为KP的**惩罚值**，代价为50，`flagged: true`。
 
 算法把断词断点当作又一个选项，与自然的词边界（粘连处允许断开）一起评估。如果使用连字符得到的缺陷值总和比让这一行松散更低，算法就采用连字符；否则保留整个词。
 
@@ -409,7 +409,7 @@ bodyText: {
 `bodyText.optimalLineBreaking`属性（默认`true`）决定引擎启用哪种断行算法：
 
 - **`true`**：Knuth-Plass动态规划算法。通盘评估所有可行的断点组合，挑出全局最优解，所有两端对齐文本都推荐开启。当`bodyText.optimalRagged`（默认开启）同时为`true`时，齐左正文也会改用它：词间空格维持自然宽度，求解器转为权衡每行短于行长的幅度（短3 em的齐左行，其代价大致相当于词间距达到`maxWordSpacing`的两端对齐行），使右侧边缘起伏更匀称，同时也适用孤字规则。
-- **`false`**：由Pretext的`layoutNextLine()`实现的贪心首次适配。计算更快，但均匀度逊色不少，仅建议在速度压倒排版质量的场景下使用（例如超长文稿的实时预览）。
+- **`false`**：由内置`layoutNextLine()`断行器实现的贪心首次适配。计算更快，但均匀度逊色不少，仅建议在速度压倒排版质量的场景下使用（例如超长文稿的实时预览）。
 
 即便开启了Knuth-Plass，一旦在极窄栏宽或超宽单词下找不到合法断点组合，引擎仍会对该段落自动回退到贪心断行。
 

@@ -5,7 +5,7 @@
     "ogTitle": "Postext — 面向 Web 的可编程书刊排版引擎",
     "ogDescription": "用清爽的 Markdown 写作，直接生成 HTML、Canvas、EPUB 与印刷级 PDF 页面。",
     "ogImageAlt": "Postext — 面向 Web 的可编程书刊排版引擎",
-    "keywords": "排版引擎,书刊排版,字体排印,可编程排版,markdown,pretext,印刷pdf,epub,各栏齐底,段首孤行,段末孤行,断词,knuth-plass,Web图书"
+    "keywords": "排版引擎,书刊排版,字体排印,可编程排版,markdown,rust,webassembly,印刷pdf,epub,各栏齐底,段首孤行,段末孤行,断词,knuth-plass,Web图书"
   },
   "DocsIndex": {
     "metaTitle": "文档 — Postext",
@@ -396,9 +396,9 @@
     "titleLine2": "为现代 Web 而生",
     "lead": "印刷出版用了五个世纪打磨出一页好书的章法；浏览器则是为绘制交互界面而生。Postext 让两者真正融为一体。",
     "paragraph1": "借助 Flexbox 和 Grid，CSS 能做出极出色的响应式界面，但它从未被设计来排一本书——它不会自动拉齐多栏底边，挡不住标题孤零零留在页尾，处理不了段首段末孤行，也无法把插图优雅地浮动到读者最期待的位置。",
-    "paragraph2prefix": "Postext 正为此而生。你只需用 Markdown 写内容、用清晰的配置定规则，它便借助 ",
-    "pretextLink": "@chenglou/pretext",
-    "paragraph2suffix": " 以快于 DOM 300–600 倍的速度精密测量文字，按毫米级精度算好整本书的版面几何——每一行、每一幅图、每一条脚注各安其位——再无损输出为 HTML、Canvas、EPUB 或印刷级 PDF。",
+    "paragraph2prefix": "Postext 正为此而生。你只需用 Markdown 写内容、用清晰的配置定规则，它便借助零外部依赖的 ",
+    "engineLink": "Rust 与 WebAssembly",
+    "paragraph2suffix": " 内置引擎，无需触碰 DOM 直接从字体文件精密测量文字，按毫米级精度算好整本书的版面几何——每一行、每一幅图、每一条脚注各安其位——再无损输出为 HTML、Canvas、EPUB 或印刷级 PDF。",
     "inputLabel": "你写 Markdown",
     "outputLabel": "Postext 排出书页",
     "inputAriaLabel": "Markdown 输入文本示例",

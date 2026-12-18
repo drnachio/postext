@@ -703,7 +703,7 @@ const off = onFontsChanged((families) => relayout());
 Measuring text is the most expensive step in typesetting. Postext uses two layers of caching to keep incremental rebuilds fast:
 
 - **A block cache you manage.** `createMeasurementCache()` returns a `MeasurementCache` storing measured paragraphs keyed by text, fonts, column width, line-breaking options, and active hyphenation dictionary. Pass it as the third argument to `buildDocument` (or `buildDocumentAsync`) to reuse measurements across placement passes and across consecutive builds—so typing in an editor only re-measures paragraphs that actually changed. Without a cache, every pass re-measures every block from scratch. Cached paragraphs behave identically to freshly measured ones (fixing a postext 1.4.1 bug where cached paragraphs lost their runt-last-line flag, causing runt tightening and column balancing to diverge). Each cache also tracks the font generation under which it was populated: whenever faces of a family load or unload, the next lookup drops blocks set in that family so fallback measurements never linger.
-- **Global width caches.** Individual word widths are cached per font string in module-level state shared across builds in the same realm, and pretext maintains its own internal cache. Whenever a family's faces change (at build start, or via `watchFonts`, `prepareFonts`, or `loadBundleFonts`), the engine evicts that family's word widths and clears pretext's cache (which is not indexed by family).
+- **Global width caches.** Individual word widths are cached per font string in module-level state shared across builds in the same realm, alongside the internal plain-paragraph preparation cache. Whenever a family's faces change (at build start, or via `watchFonts`, `prepareFonts`, or `loadBundleFonts`), the engine evicts that family's word widths and clears the plain-paragraph preparation cache.
 
 ```ts
 import { buildDocument, createMeasurementCache, evictFontFamilies, clearMeasurementCache } from 'postext';
@@ -1054,7 +1054,7 @@ try {
 }
 ```
 
-The engine checks `shouldCancel` once per top-level block during placement. Cancellation is cooperative—it will not interrupt pretext mid-line—but checking per block keeps stop latency down to a few milliseconds so rapid typing never stalls behind stale layouts.
+The engine checks `shouldCancel` once per top-level block during placement. Cancellation is cooperative—it will not interrupt line measurement mid-line—but checking per block keeps stop latency down to a few milliseconds so rapid typing never stalls behind stale layouts.
 
 ### Driving PDF export from the worker
 

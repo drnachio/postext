@@ -692,7 +692,7 @@ const off = onFontsChanged((families) => relayout());
 Medir texto é a etapa mais pesada da diagramação. Para torná-la instantânea em edições sucessivas, o Postext trabalha com duas camadas de cache:
 
 - **Cache de blocos por chamada (`MeasurementCache`).** `createMeasurementCache()` cria um cache que armazena cada parágrafo já medido, indexado por texto, fontes, largura disponível, opções de quebra de linha e dicionário de hifenização ativo. Passe-o como terceiro argumento de `buildDocument` (ou `buildDocumentAsync`) para reaproveitar medidas tanto entre as várias passadas de posicionamento de uma mesma compilação quanto entre compilações consecutivas — num editor ao vivo, apenas os parágrafos editados são recalculados a cada tecla. Sem esse cache, cada passada mede todos os blocos novamente. O resultado lido do cache é idêntico ao medido do zero (no postext 1.4.1, um parágrafo vindo do cache perdia a marca de última linha curta, o que podia alterar a compressão dessas linhas e o equilíbrio de colunas). O cache também registra a geração de fontes em que cada bloco foi medido: se novas variantes de uma família chegarem ou saírem, a consulta seguinte invalida os blocos daquela família, garantindo que linhas medidas com fonte substituta nunca sejam reutilizadas.
-- **Caches globais de larguras.** As larguras individuais de palavras ficam armazenadas por string de fonte em estado de módulo compartilhado por todas as compilações da página, enquanto o pretext mantém um cache interno próprio. Sempre que as variantes de uma família mudam (no início da compilação ou via `watchFonts`, `prepareFonts` e `loadBundleFonts`), o motor invalida as larguras daquela família e limpa o cache do pretext por completo.
+- **Caches globais de larguras.** As larguras individuais de palavras ficam armazenadas por string de fonte em estado de módulo compartilhado por todas as compilações da página, ao lado do cache interno de preparação de parágrafos simples. Sempre que as variantes de uma família mudam (no início da compilação ou via `watchFonts`, `prepareFonts` e `loadBundleFonts`), o motor invalida as larguras daquela família e limpa o cache de preparação de parágrafos simples.
 
 ```ts
 import { buildDocument, createMeasurementCache, evictFontFamilies, clearMeasurementCache } from 'postext';
@@ -1038,7 +1038,7 @@ try {
 }
 ```
 
-O callback `shouldCancel` é consultado uma vez por bloco de primeiro nível durante a fase de posicionamento. O cancelamento é cooperativo por design: ele não interrompe uma chamada interna do pretext no meio de uma linha, mas mantém a resposta em poucos milissegundos para que quem digita rápido nunca fique preso esperando uma compilação ultrapassada.
+O callback `shouldCancel` é consultado uma vez por bloco de primeiro nível durante a fase de posicionamento. O cancelamento é cooperativo por design: ele não interrompe a medição de linhas no meio de uma linha, mas mantém a resposta em poucos milissegundos para que quem digita rápido nunca fique preso esperando uma compilação ultrapassada.
 
 ### Conduzir a exportação de PDF a partir do worker
 

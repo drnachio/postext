@@ -1,6 +1,6 @@
 {
   "name": "postext",
-  "description": "A programmable typesetter for the web. Layout engine that applies professional editorial rules — columns, orphan/widow prevention, balanced columns, resource placement, running heads — to semantic content. Built on @chenglou/pretext for DOM-free text measurement.",
+  "description": "A programmable typesetter for the web and print. Zero-dependency layout engine powered by a unified Rust/WebAssembly engine (rustybuzz + ttf-parser OpenType shaping, Knuth-Plass line breaking, TeX hyphenation, BiDi, CJK) applying professional editorial rules — columns, orphan/widow prevention, balanced columns, floats, running heads — to semantic Markdown.",
   "keywords": [
     "postext",
     "typesetting",
@@ -28,7 +28,10 @@
     "vertical-text",
     "rtl",
     "arabic",
-    "pretext",
+    "rust",
+    "webassembly",
+    "rustybuzz",
+    "opentype",
     "react",
     "web-worker"
   ],

@@ -56,19 +56,15 @@ In the browser, load the web fonts (`document.fonts.load(...)`) before calling `
 
 ## WOFF2 decoding and bundlers
 
-`decompressWoff2` runs [`wawoff2`](https://www.npmjs.com/package/wawoff2)'s emscripten WebAssembly decoder (about 320 KB, loaded on first use), shipped inside the engine as `postext/dist/shaping/woff2Binding.js` (postext-pdf's own before #1944) and re-exported here. Neither package imports wawoff2 itself: wawoff2's glue hands its decoder over only when it detects Node, so a bundler or a CDN that builds it as a web module (Vite, webpack, Turbopack, esm.sh) got a decoder that never answered. The module postext-pdf ships hides the host's globals from the glue, decodes the embedded WebAssembly itself and needs no patch, in Node, a page, a worker or from a CDN.
+`decompressWoff2` runs Postext's pure-Rust WOFF2 (RFC 8844) decoder (`wuff` + `brotli-decompressor`), embedded directly inside the engine's unified `postext-wasm` module (`packages/postext/src/shaping/woff2.ts`) and re-exported here. There is no external `wawoff2` dependency or separate Emscripten glue — it works identically in Node, browsers, Web Workers, bundlers (Vite, webpack, Turbopack), and CDNs such as esm.sh.
 
 ## Arabic, Hebrew and other right-to-left scripts
 
-Text in a right-to-left or joining script (Hebrew, Arabic, Syriac, Thaana, N'Ko and the other right-to-left blocks) is shaped with [HarfBuzz](https://www.npmjs.com/package/harfbuzzjs) compiled to WebAssembly: joining forms, ligatures, harakat stacked as the font places them, brackets mirrored in right-to-left runs, numbers and Latin words kept left to right. Its `harfbuzz.wasm` (about 430 KB, 145 KB brotli) is loaded only when a document sets such text. Character spacing is never applied to joining letters.
+Text in a right-to-left or joining script (Hebrew, Arabic, Syriac, Thaana, N'Ko and the other right-to-left blocks) is shaped by Postext's unified Rust OpenType shaper (`rustybuzz` + `ttf-parser` in `postext-wasm`): joining forms, ligatures, harakat stacked as the font places them, brackets mirrored in right-to-left runs, numbers and Latin words kept left to right. Character spacing is never applied to joining letters. Because shaping lives directly inside the engine's embedded WebAssembly module, no external `harfbuzz.wasm` download or CDN fetch is needed (`options.harfbuzzWasm` is kept only for backwards compatibility).
 
-postext-pdf instantiates the binary itself, without the harfbuzzjs JavaScript glue, so it loads the same in Node, a page, a Worker and a bundled app, and from a CDN that rebuilds packages for the browser (esm.sh). It looks for the file, in order:
+Static instancing of variable fonts still uses `harfbuzz-subset.wasm` (from `harfbuzzjs`), loaded lazily only when a variable font is embedded and configurable via `options.harfbuzzSubsetWasm`.
 
-1. `options.harfbuzzWasm`: a URL (a relative one resolves against the page) or the file's bytes;
-2. `harfbuzz.wasm` beside the engine's shaping module (`postext/dist/shaping/harfbuzz.wasm`; beside postext-pdf's own before #1944), as `new URL('./harfbuzz.wasm', import.meta.url)`: Node reads the file, Vite, webpack and Turbopack emit it as an asset, and jsDelivr or unpkg serve it from the package;
-3. the same harfbuzzjs release from jsDelivr, then from esm.sh, for a page that imports postext-pdf from esm.sh (which serves the module from a path with no `.wasm` beside it).
-
-When none loads, the PDF is still written, shaped with fontkit: Arabic keeps its joining but loses its mark positions. The render reports it as a `complexShapingUnavailable` warning (to `onWarning`, else `console.warn`), with every place tried and why it failed.
+If WebAssembly shaping is unavailable in a restricted host environment, the PDF is still written, shaped with fontkit: Arabic keeps its joining but loses its mark positions, reported via a `complexShapingUnavailable` warning (to `onWarning`, else `console.warn`).
 
 ## License
 

@@ -5,7 +5,7 @@
     "ogTitle": "Postext — Diagramação editorial programável para a web",
     "ogDescription": "Escreva em Markdown limpo e gere páginas com qualidade de gráfica em HTML, canvas, EPUB e PDF.",
     "ogImageAlt": "Postext — Diagramação editorial programável para a web",
-    "keywords": "tipografia, diagramação editorial, motor de diagramação, markdown, pretext, pdf gráfica, epub, equilíbrio de colunas, viúvas e órfãs, hifenização, knuth-plass, livros web"
+    "keywords": "tipografia, diagramação editorial, motor de diagramação, markdown, rust, webassembly, pdf gráfica, epub, equilíbrio de colunas, viúvas e órfãs, hifenização, knuth-plass, livros web"
   },
   "DocsIndex": {
     "metaTitle": "Documentação — Postext",
@@ -396,9 +396,9 @@
     "titleLine2": "pronto para a web",
     "lead": "A imprensa passou cinco séculos aperfeiçoando a arte de compor uma página; os navegadores nasceram para desenhar interfaces. O Postext une esses dois mundos.",
     "paragraph1": "Com CSS você cria interfaces responsivas incríveis usando flexbox ou grid, mas a web nunca foi pensada para diagramar livros. Ela não sabe equilibrar colunas, impedir que um título fique órfão no fim da página, evitar viúvas nem posicionar uma ilustração exatamente onde o leitor espera encontrá-la.",
-    "paragraph2prefix": "O Postext resolve exatamente isso. Você escreve o texto em Markdown e define as regras de design numa configuração clara. Graças ao ",
-    "pretextLink": "@chenglou/pretext",
-    "paragraph2suffix": ", ele mede o texto de 300 a 600 vezes mais rápido que o DOM e calcula milimetricamente a geometria de cada página — cada linha, figura e nota — para renderizá-la de forma idêntica em HTML, canvas, EPUB ou PDF pronto para impressão.",
+    "paragraph2prefix": "O Postext resolve exatamente isso. Você escreve o texto em Markdown e define as regras de design numa configuração clara. Graças ao seu motor integrado em ",
+    "engineLink": "Rust e WebAssembly",
+    "paragraph2suffix": " sem dependências externas, ele mede o texto diretamente dos arquivos de fonte sem tocar no DOM e calcula milimetricamente a geometria de cada página — cada linha, figura e nota — para renderizá-la de forma idêntica em HTML, canvas, EPUB ou PDF pronto para impressão.",
     "inputLabel": "Você escreve Markdown",
     "outputLabel": "O Postext compõe a página",
     "inputAriaLabel": "Exemplo de texto de entrada em Markdown",

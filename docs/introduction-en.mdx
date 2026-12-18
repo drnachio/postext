@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Introduction',
   description: 'What Postext is, why editorial layout has been missing from the web, and how the engine works',
   lang: 'en',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-18',
   readingTime: '6 min',
   order: 1,
   plainSummary: "Postext is free software that lays out books, magazines, and reports for both the web and print. Printed books follow centuries of careful craft, such as balancing columns and keeping figures close to the text that cites them. Web browsers never built in those editorial rules, so Postext provides them. You write the content, and Postext places every line, figure, and note on the page automatically. This page introduces what Postext does, why it exists, and how it started.",
@@ -21,7 +21,7 @@ Now open a typical webpage. Even careful web designs hit hard limits: text colli
 
 Postext closes that gap. Give it Markdown prose alongside declared resources (bitmap images, SVG diagrams, tables, and videos) cited inline, and it applies the same judgment a skilled book typesetter uses: orphan and widow control, balanced columns, text flowing cleanly around obstacles, and consistent vertical rhythm. The result is publication-grade layout geometry that renders to canvas, HTML, PDF, EPUB, or an interactive 3D book.
 
-Under the hood, Postext builds on [`@chenglou/pretext`](https://github.com/chenglou/pretext), which measures text outside the DOM fast enough to make iterative editorial layout practical in real time.
+Under the hood, Postext ships with **zero runtime npm dependencies**, powered by a unified **Rust/WebAssembly engine** (with a native N-API + Rayon path on Node and the CLI) that shapes and measures text directly from font files via `rustybuzz` and `ttf-parser` — fast enough to make iterative editorial layout practical in real time without touching the DOM.
 
 
 ## The Gap Between Print and Web
@@ -60,46 +60,36 @@ What was missing was a way to measure text quickly enough to explore layouts fre
 
 ## The Missing Piece
 
-In 2025, Cheng Lou released [`Pretext`](https://github.com/chenglou/pretext): a DOM-free text measurement library that runs 300 to 600 times faster than browser reflow while staying pixel-accurate across Chrome, Safari, and Firefox. Using canvas font metrics and pure arithmetic, it computes exact line breaks and block heights without touching the DOM.
+In 2025, Cheng Lou released [`Pretext`](https://github.com/chenglou/pretext), proving that DOM-free text measurement could run orders of magnitude faster than browser reflow using pure arithmetic. That breakthrough removed the decade-old bottleneck and gave Postext both its name and its starting point.
 
-That single breakthrough removes the decade-old bottleneck. You can now measure thousands of text blocks in milliseconds, compare multiple column configurations and keep the best one, or rerun an entire editorial layout as a window resizes — all without blocking the main thread.
-
-Postext is what becomes possible next.
+As Postext grew to support OpenType shaping across Arabic, CJK, Cyrillic, and complex scripts — and identical pagination across browsers, Web Workers, Node servers, and standalone CLI binaries — the engine replaced its external measurement and compression dependencies with a **unified, zero-dependency Rust/WebAssembly engine** (`postext-wasm`, plus a native N-API + Rayon addon on Node/CLI). Powered by `rustybuzz`, `ttf-parser`, and built-in DOM-free plain and rich text measurers, Postext measures thousands of text blocks straight from the font files in milliseconds without touching the DOM.
 
 
-## Pretext + Postext
+## Measure First, Then Compose
 
-The two names describe two halves of a single craft. Keeping measurement separate from layout decisions is deliberate: one layer calculates geometry, the other applies typographic judgment, so any rendering backend can share the same measurements without coupling to editorial rules.
+Separating measurement from layout decisions is deliberate: one layer calculates exact glyph and line geometry, and the other applies typographic judgment, so every rendering backend shares the exact same measurements without coupling to editorial rules.
 
-- **Pretext** runs *before* placement: it measures how much space text needs, DOM-free and canvas-based, working purely on numbers.
-- **Postext** runs *after* measurement: given exact dimensions for every block at any width, it decides where everything belongs — which column, what coordinates, how prose wraps around resources, and which typographic rules govern each break.
+- **Measurement (Rust/WASM + OpenType)** runs *before* placement: it shapes glyphs directly from the font files (`rustybuzz` + `ttf-parser`) and computes exact line widths and block heights without touching the DOM.
+- **Editorial layout (Postext)** runs *after* measurement: given exact dimensions for every block at any width, it decides where everything belongs — which column, what coordinates, how prose wraps around resources, and which typographic rules govern each break.
 
 ```ts
-import { prepare, layout } from '@chenglou/pretext';
 import { buildDocument, renderToCanvas, renderToHtml } from 'postext';
 import { renderToPdf } from 'postext-pdf';
 
-// pretext: measure (the "pre" work)
-const prepared = prepare(paragraphText, '16px/1.5 Inter');
-const { height } = layout(prepared, columnWidth, 24);
-// => "This paragraph is 144px tall at this column width."
-
-// postext: decide (the "post" work)
+// One zero-dependency engine: parse, measure (Rust/WASM), and compose
 const vdt = buildDocument(content, config);
 // => A complete Virtual Document Tree with every paragraph,
 //     heading, and resource placed at exact coordinates.
 
-// One VDT, three output modes:
+// One VDT, every output mode:
 const canvases = renderToCanvas(vdt);                       // pixel-accurate bitmap per page
 const html = renderToHtml(vdt);                             // selectable DOM for the web
 const pdfBytes = await renderToPdf(vdt, { fontProvider });  // print-ready PDF
 ```
 
-Pretext supplies the measurements; Postext composes the page.
+The built-in measurement engine supplies exact glyph geometry; the layout pipeline composes the page.
 
-<Illustration name="PretextPostextPipeline" data='{"title": "Pretext measures, Postext decides", "desc": "Pretext measures text on a canvas, without the DOM. Postext uses those exact dimensions to decide each block’s column and position, the flow around resources, and the orphan, widow and balancing rules.", "caption": "Two halves of the same operation: Pretext before, Postext after.", "pretextTitle": "Pretext", "pretextSubtitle": "measure", "pretextBullets": ["DOM-free, canvas-based", "300-600x faster than reflow", "pixel-perfect line breaks"], "bridge": ["exact", "dimensions"], "postextTitle": "Postext", "postextSubtitle": "decide", "postextBullets": ["Which column, what position", "Flow around resources", "Orphans, widows, balancing"]}' />
-
-*Pretext was created by [Cheng Lou](https://github.com/chenglou). Postext builds on top of it.*
+<Illustration name="PretextPostextPipeline" data='{"title": "Measure first, then compose", "desc": "Postext’s built-in Rust/WebAssembly and OpenType measurer computes exact glyph and line dimensions without the DOM. The layout pipeline uses those dimensions to decide each block’s column and position, the flow around resources, and the orphan, widow and balancing rules.", "caption": "Two halves of the same operation: DOM-free measurement first, editorial composition after.", "pretextTitle": "Rust / WASM", "pretextSubtitle": "measure", "pretextBullets": ["DOM-free font-file metrics", "rustybuzz + ttf-parser shaping", "zero npm runtime dependencies"], "bridge": ["exact", "dimensions"], "postextTitle": "Postext", "postextSubtitle": "decide", "postextBullets": ["Which column, what position", "Flow around resources", "Orphans, widows, balancing"]}' />
 
 
 ## How It Works
@@ -108,7 +98,7 @@ A Postext publication moves through three stages:
 
 1. **Write semantic content.** You author Markdown prose alongside declared resources — bitmap images, SVG diagrams, tables, and videos. Writing an inline `:ref{id="..."}` both numbers a resource and floats it into a top or bottom band near its first citation, just as a print typesetter places figures. Because your source describes *what* to say rather than *where* to put it, layout choices never pollute the manuscript. See the Resources section of the [Document format](/en/docs/document-format) guide for the complete syntax.
 
-2. **Let the engine compose the pages.** Postext parses your manuscript, asks Pretext for pixel-accurate DOM-free measurements, and runs a multi-pass layout pipeline: balancing columns, numbering and floating resources, preventing widows and orphans, locking lines to the baseline grid, and refining spacing. Every choice follows your configuration — page and column geometry, body copy and headings, `tableStyle` for table typography, `captionStyle` for figure captions, and `diagramStyle` with `singleInk` (which remaps SVG diagrams to luminance-based tints of one color for single-spot-ink printing). You set the house style; the engine carries it out.
+2. **Let the engine compose the pages.** Postext parses your manuscript, computes pixel-accurate DOM-free measurements with its built-in Rust/WebAssembly engine, and runs a multi-pass layout pipeline: balancing columns, numbering and floating resources, preventing widows and orphans, locking lines to the baseline grid, and refining spacing. Every choice follows your configuration — page and column geometry, body copy and headings, `tableStyle` for table typography, `captionStyle` for figure captions, and `diagramStyle` with `singleInk` (which remaps SVG diagrams to luminance-based tints of one color for single-spot-ink printing). You set the house style; the engine carries it out.
 
 3. **Render to any target from one layout.** The engine outputs exact coordinates and dimensions for every element on every page, and dedicated renderers translate that same geometry to each medium:
    - **Canvas** (`renderToCanvas`, `renderPage`) for pixel-accurate page previews
@@ -118,14 +108,16 @@ A Postext publication moves through three stages:
    - **SCORM** (`renderToScorm` in `postext-scorm`) for interactive learning packages whose exercises report to an LMS
    - **3D book** (`createFolioFromDocument` in `postext-folio`) for turning pages directly in the browser
 
-<Illustration name="LayoutProcess" data='{"title": "Three-stage layout process", "desc": "Enriched markdown and its configuration go into the engine, which measures the text with Pretext, lays it out over several passes and outputs HTML or PDF.", "caption": "Content in, geometry out — then rendered to the target format.", "inputTitle": "Enriched Markdown", "inputSubtitle": "+ config", "parse": "parse", "engineTitle": "Postext engine", "engineSub1": "Pretext measurement inside", "engineSub2": "multi-pass layout", "render": "render", "outputTitle": "HTML / PDF", "outputSubtitle": "rendered output"}' />
+<Illustration name="LayoutProcess" data='{"title": "Three-stage layout process", "desc": "Enriched markdown and its configuration go into the engine, which measures text with its built-in Rust/WebAssembly measurer, lays it out over several passes and outputs HTML or PDF.", "caption": "Content in, geometry out — then rendered to the target format.", "inputTitle": "Enriched Markdown", "inputSubtitle": "+ config", "parse": "parse", "engineTitle": "Postext engine", "engineSub1": "Rust / WASM measurement inside", "engineSub2": "multi-pass layout", "render": "render", "outputTitle": "HTML / PDF", "outputSubtitle": "rendered output"}' />
 
 Ready to go deeper? Read [Architecture](/en/docs/architecture) to explore the Virtual Document Tree, the multi-pass pipeline, and the convergence loop, or browse [Configuration](/en/docs/configuration) for every setting from page geometry to tables, captions, and diagrams. To experiment right away, open the [Sandbox](/en/docs/sandbox) — it pairs a live chapter editor, a Resources panel with a table editor and image/SVG upload, and a Design panel organized in editorial terms with instant canvas, PDF, Folio (3D), HTML, and EPUB previews plus SCORM export.
 
 
 ## Acknowledgments
 
-**[Pretext](https://github.com/chenglou/pretext)** by Cheng Lou — the text measurement library that makes Postext possible. Without DOM-free, pixel-accurate measurement at sub-millisecond speed, none of this would be practical.
+**[Pretext](https://github.com/chenglou/pretext)** by Cheng Lou — the original inspiration for Postext's name and DOM-free text measurement model. Although Postext later replaced the runtime dependency with its own built-in Rust/WebAssembly engine, Pretext's demonstration of fast, DOM-free measurement is what made this project start.
+
+The open-source Rust typography ecosystem — especially **[rustybuzz](https://github.com/harfbuzz/rustybuzz)**, **[ttf-parser](https://github.com/harfbuzz/ttf-parser)**, **[wuff](https://github.com/nicoburns/wuff)**, and **HarfBuzz** — whose OpenType shaping and font tooling power Postext's font-file measurement and variable-font instancing.
 
 **Content First** (~2014) — the earlier exploration into true editorial layout on the web: a decade of testing ideas, hitting browser limits, and building the conviction that the web deserves real typesetting.
 

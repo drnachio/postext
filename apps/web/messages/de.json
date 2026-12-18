@@ -5,7 +5,7 @@
     "ogTitle": "Postext – Das programmierbare Satzsystem für das Web",
     "ogDescription": "Schreiben Sie in sauberem Markdown und erzeugen Sie Seiten in Verlagsqualität als HTML, Canvas, EPUB und druckfertiges PDF.",
     "ogImageAlt": "Postext – Das programmierbare Satzsystem für das Web",
-    "keywords": "Satzsystem, Typografie, Editorial-Layout, Layout-Engine, Markdown, Pretext, Druck-PDF, EPUB, Spaltenausgleich, Witwen und Waisen, Silbentrennung, Blocksatz, Knuth-Plass, Web-Bücher"
+    "keywords": "Satzsystem, Typografie, Editorial-Layout, Layout-Engine, Markdown, Rust, WebAssembly, Druck-PDF, EPUB, Spaltenausgleich, Witwen und Waisen, Silbentrennung, Blocksatz, Knuth-Plass, Web-Bücher"
   },
   "DocsIndex": {
     "metaTitle": "Dokumentation – Postext",
@@ -396,9 +396,9 @@
     "titleLine2": "gemacht für das Web",
     "lead": "Fünf Jahrhunderte lang hat die Druckkunst verfeinert, wie man eine Seite setzt; Browser wurden gebaut, um Oberflächen zu zeichnen. Postext bringt beides zusammen.",
     "paragraph1": "Mit CSS, Flexbox und Grid entstehen großartige responsive Oberflächen – doch für den Buchsatz wurde das Web nie entworfen. CSS kann keine Spalten ausgleichen, keine Überschrift am Seitenende vor dem Alleinstehen bewahren, keine Witwen und Waisen vermeiden und keine Abbildung genau dort platzieren, wo Leser sie erwarten.",
-    "paragraph2prefix": "Genau das löst Postext. Schreiben Sie Ihren Text in Markdown und legen Sie die Gestaltungsregeln in einer klaren Konfiguration fest. Mit ",
-    "pretextLink": "@chenglou/pretext",
-    "paragraph2suffix": " misst Postext Text 300- bis 600-mal schneller als das DOM und berechnet millimetergenau die Geometrie jeder Seite – jede Zeile, jede Abbildung, jede Fußnote –, um sie identisch als HTML, Canvas, EPUB oder druckfertiges PDF auszugeben.",
+    "paragraph2prefix": "Genau das löst Postext. Schreiben Sie Ihren Text in Markdown und legen Sie die Gestaltungsregeln in einer klaren Konfiguration fest. Mit seiner abhängigkeitsfreien ",
+    "engineLink": "Rust- und WebAssembly-Engine",
+    "paragraph2suffix": " misst Postext Text direkt aus den Schriftdateien ohne DOM-Zugriff und berechnet millimetergenau die Geometrie jeder Seite – jede Zeile, jede Abbildung, jede Fußnote –, um sie identisch als HTML, Canvas, EPUB oder druckfertiges PDF auszugeben.",
     "inputLabel": "Sie schreiben Markdown",
     "outputLabel": "Postext setzt die Seite",
     "inputAriaLabel": "Beispiel für Markdown-Eingabetext",

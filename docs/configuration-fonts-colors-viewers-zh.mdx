@@ -142,7 +142,7 @@ interface PostextConfig {
 底层运行时的具体机制如下：
 
 - **自动注册**：每当 `customFonts` 发生变化，引擎会自动将所有已声明的字体族作为 `FontFace` 实例注册进 `document.fonts`。这样 HTML 阅读器、Canvas 视口（通过 `document.fonts` 测量宽度）以及任意自定义 CSS 都能即刻识别并使用这些字体，无需手动触发字体选择器。
-- **Worker 同步**：排版 Worker 通过既有的字体传输通道接收同一份 ArrayBuffer，因此基于 `buildFontString` 和 pretext 的测量逻辑与公共字体目录中的字体完全一致。
+- **Worker 同步**：排版 Worker 通过既有的字体传输通道接收同一份 ArrayBuffer，因此基于 `buildFontString` 和 Rust/WASM 字体文件塑形的测量逻辑与公共字体目录中的字体完全一致。
 - **缓存失效**：修改或删除某个字体变体后，Worker 会清除该字体族的缓存，并在下次构建时重新注册，确保预览画面与当前变体集合严格同步。
 - **PDF 导出**：上传的二进制字体统一走 `PdfFontProvider` 管道。其中 `.woff2` 会自动解压；`.ttf` 与 `.otf` 直接送入嵌入器；`.woff` 则会被明确拒绝并报错（`pdf-lib` 不支持嵌入原始 WOFF，请改用 `.woff2`、`.ttf` 或 `.otf`）。对于带 `OTTO` 头的 CFF 风格 OpenType（`.otf`），引擎会跳过子集化直接完整嵌入——因为 `pdf-lib` 的 CFF 子集化器在 `save()` 阶段会逐字形遍历，遇到大型字体时可能卡顿数分钟；跳过子集化虽会让 PDF 体积略大，却能换来稳定可控的导出耗时。这类字体在 PDF 中会声明为标准 CFF（`CIDFontType0`、`FontFile3` / `CIDFontType0C`），方便印前检查识别；而以 CID 为键的 CFF 字体（如思源黑体、Noto CJK 的 `.otf`）则保留 TrueType 声明。
 

@@ -18,6 +18,7 @@ For **every** code, documentation, or configuration task—no matter how small�
    - Commit and push directly to `origin/develop`.
 3. **Open and monitor the Pull Request (`develop` → `main`)**:
    - Open a Pull Request from `develop` into `main` referencing `Closes #<number>`.
+   - **Release versioning (`minor` by default)**: Apply the `minor` label to the Pull Request so the release workflow bumps the minor version (`1.X.0`) — only leave it as a `patch` release for genuinely tiny, trivial changes.
    - Actively monitor all PR checks (CI, tests, CodeQL, Vercel, etc.). If **any** check fails, intercept it, fix the cause directly on `develop`, push, and re-verify until every check passes cleanly.
 4. **Merge into `main` and monitor the release**:
    - Once all PR checks are green, merge the Pull Request into `main` (which automatically closes the issue).

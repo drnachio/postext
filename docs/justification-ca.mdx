@@ -132,7 +132,7 @@ A la pràctica, la diferència salta a la vista. En una composició voraç apare
 
 Postext implementa l'algorisme complet al mòdul `knuthPlass/` del paquet principal: un nucli de programació dinàmica (nodes actius, demèrits i recorregut enrere) i dos adaptadors que converteixen el text en caixes, coles i penalitzacions:
 
-- **Adaptador de text sense format**: mesura el text sense DOM amb `@chenglou/pretext`. Pretext aporta les amplades dels segments i dels guionets discrecionals, i Postext els tradueix a primitives KP.
+- **Adaptador de text sense format**: fa servir el mesurador pla integrat sense DOM de Postext (`measure/plain/`), que tradueix les amplades dels segments i dels guionets discrecionals directament a primitives KP.
 - **Adaptador de text amb format**: gestiona trams en negreta, cursiva i altres estils, i els mesura sobre Canvas. Cada token amb estil es converteix en una o més caixes, amb els punts de partició inserits com a penalitzacions.
 
 El nucli de programació dinàmica existeix en dues implementacions que trien exactament els mateixos talls: en TypeScript i, des de postext 1.33, en Rust compilat a WebAssembly, que actua per defecte i és més ràpid. La versió TypeScript respon mentre el mòdul encara es compila o en entorns sense WebAssembly, de manera que la maquetació no canvia mai segons quin nucli l'hagi calculat (vegeu [El separador de línies (WebAssembly)](/ca/docs/configuration-programmatic-usage#el-separador-de-línies-webassembly)).
@@ -145,7 +145,7 @@ La mesura de text viu al mòdul `measure/` (text sense format i amb format, mèt
 
 El tall de línies també conviu amb tots els blocs especials del document. Els recursos flotants ocupen la part superior o inferior d'una columna o pàgina i escurcen l'alçada útil sobre la qual actuen les penalitzacions d'òrfenes, vídues i espai sobrant (*slack*). Els peus i les cel·les de taula es mesuren i es parteixen com a text amb format amb les seves fonts pròpies, mentre que les fórmules en bloc queden centrades i indivisibles —mai no es justifiquen ni es parteixen. Per a més detall, consulta [Format de document › Recursos](/ca/docs/document-format-resources#recursos), [Configuració › Estil de taules](/ca/docs/configuration-resources#estil-de-taules) i [Estil de peus de recurs](/ca/docs/configuration-resources#estil-dels-peus-de-recurs).
 
-**Comportament de reserva**: si Knuth-Plass no troba cap seqüència de talls viable —per exemple, en columnes extremadament estretes o amb paraules més amples que tota la columna—, el motor recorre automàticament al tall voraç de Pretext (`layoutNextLine()`). Així s'assegura que la composició sempre arribi a bon port.
+**Comportament de reserva**: si Knuth-Plass no troba cap seqüència de talls viable —per exemple, en columnes extremadament estretes o amb paraules més amples que tota la columna—, el motor recorre automàticament al seu tallador voraç integrat (`layoutNextLine()`). Així s'assegura que la composició sempre arribi a bon port.
 
 
 ## Partició de mots
@@ -156,7 +156,7 @@ La partició de mots i la justificació van de bracet. Sense partició, l'únic 
 
 ### Patrons de qualitat TeX
 
-Per a la partició de mots, Postext utilitza **Hypher** (`hypher` v0.2.5) alimentat amb **patrons TeX/Liang**. Són els mateixos patrons que TeX empra des del 1983: una representació compacta de les regles de separació sil·làbica, extreta de grans corpus lingüístics amb l'algorisme de Frank Liang.
+Per a la partició de mots, Postext utilitza el seu **motor de partició sil·làbica TeX/Liang integrat en Rust pur** (`postext-hyphen`, amb un *trie* CSR pla i compacte sobre mots UTF-16 i amb reserva en TypeScript quan WebAssembly no és disponible), alimentat amb **patrons TeX/Liang**. Són els mateixos patrons que TeX empra des del 1983: una representació compacta de les regles de separació sil·làbica, extreta de grans corpus lingüístics amb l'algorisme de Frank Liang.
 
 Els patrons codifiquen regles numerades que, superposades sobre una paraula, indiquen on es pot tallar (nombres senars) i on queda prohibit (nombres parells). A més, els paràmetres `leftmin` i `rightmin` de cada llengua garanteixen un mínim de lletres abans i després del guionet: en anglès (`en-us`), per exemple, són 2 i 3 respectivament.
 
@@ -206,7 +206,7 @@ Cada llengua carrega el seu propi fitxer de patrons sota demanda i el conserva a
 - Els compostos amb prefix més habituals es tallen pel prefix (`vos-altres`, `cel-obert`, `ben-estar`).
 - Si vols que les formes amb pronoms enclítics només es tallin pel seu propi guionet (`portar-` | `lo`), tal com prefereix l'IEC, fixa [`hyphenation.compounds`](/ca/docs/configuration-language#partició-de-mots) a `false`.
 
-### Per què Hypher (i no un algorisme propi)
+### Per què patrons TeX/Liang (i no una heurística pròpia)
 
 La primera versió de Postext partia els mots amb una **heurística pròpia basada en vocals**, buscant grups vocàlics i llistes de prefixos (`over-`, `under-`, `inter-`) i sufixos (`-tion`, `-ment`, `-sion`). Era lleugera i ràpida, però arrossegava límits estructurals clars:
 
@@ -215,7 +215,7 @@ La primera versió de Postext partia els mots amb una **heurística pròpia basa
     <tr>
       <th>Aspecte</th>
       <th>Heurística pròpia</th>
-      <th>Hypher (patrons TeX)</th>
+      <th>Patrons TeX/Liang (<code>postext-hyphen</code>)</th>
     </tr>
   </thead>
   <tbody>
@@ -242,7 +242,7 @@ La primera versió de Postext partia els mots amb una **heurística pròpia basa
     <tr>
       <td><strong>Pes del paquet</strong></td>
       <td>~170 línies, sense dependències.</td>
-      <td>El nucli de Hypher ocupa ~3 KB. Cada llengua suma 20–80 KB (5–20 KB amb gzip); el motor inclou els 54 jocs de patrons.</td>
+      <td>El motor <code>postext-hyphen</code> ve integrat sense dependències npm. Cada llengua suma 20–80 KB (5–20 KB amb gzip); el motor inclou els 54 jocs de patrons.</td>
     </tr>
     <tr>
       <td><strong>Rendiment</strong></td>
@@ -256,7 +256,7 @@ El balanç és clar: uns quants kilobytes més a canvi d'una correcció molt sup
 
 ### Com s'integra la partició de mots amb Knuth-Plass
 
-Abans que el paràgraf entri a Knuth-Plass, Hypher el preprocessa i insereix **guionets tous** (Unicode `\u00AD`) a cada punt de tall legítim. Tot seguit, aquests marcadors invisibles es converteixen en **penalitzacions** KP de cost 50 amb `flagged: true`.
+Abans que el paràgraf entri a Knuth-Plass, el motor de partició sil·làbica el preprocessa i insereix **guionets tous** (Unicode `\u00AD`) a cada punt de tall legítim. Tot seguit, aquests marcadors invisibles es converteixen en **penalitzacions** KP de cost 50 amb `flagged: true`.
 
 L'algorisme avalua aquests punts de tall exactament com qualsevol límit natural entre paraules. Si partir una paraula redueix els demèrits globals respecte a deixar la línia fluixa, l'algorisme posa el guionet; si no, deixa la paraula sencera. A més, el demèrit per guionets consecutius (3000 per defecte) impedeix en la mesura del possible que dues línies seguides acabin en guionet, una regla bàsica de gairebé tots els llibres d'estil.
 
@@ -397,7 +397,7 @@ Hi ha una excepció. Knuth-Plass pot acceptar una línia final amb un contingut 
 La propietat `bodyText.optimalLineBreaking` (per defecte: `true`) controla quin algorisme de tall de línies fa servir el motor:
 
 - **`true`**: algorisme de programació dinàmica de Knuth-Plass. Avalua tots els conjunts de talls possibles i tria el globalment òptim. És la configuració recomanada per a qualsevol text justificat. El text corregut en bandera també el fa servir amb `bodyText.optimalRagged` (activat per defecte): els espais entre paraules no canvien d'amplada i l'algorisme pondera en canvi quant es queda curta cada línia respecte de la mesura, de manera que una línia 3 em més curta costa el mateix que una línia justificada amb `maxWordSpacing`; així el marge irregular queda més igualat i s'apliquen les regles contra les línies curtes.
-- **`false`**: algorisme voraç de primer ajust, amb `layoutNextLine()` de Pretext. Més ràpid, però amb resultats de menys qualitat. Fes-lo servir només quan el rendiment importa més que la qualitat tipogràfica (p. ex., previsualització en temps real amb recomptes de caràcters molt alts).
+- **`false`**: algorisme voraç de primer ajust mitjançant el tallador integrat `layoutNextLine()`. Més ràpid, però amb resultats de menys qualitat. Fes-lo servir només quan el rendiment importa més que la qualitat tipogràfica (p. ex., previsualització en temps real amb recomptes de caràcters molt alts).
 
 Quan Knuth-Plass està actiu i no produeix talls vàlids (cosa que pot passar amb columnes extremadament estretes o paraules més llargues que l'amplada de columna), el motor recorre automàticament al tall voraç per a aquest paràgraf.
 

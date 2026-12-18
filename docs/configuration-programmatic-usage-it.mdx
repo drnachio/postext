@@ -703,7 +703,7 @@ const off = onFontsChanged((families) => relayout());
 La misurazione del testo è il passaggio più oneroso dell’impaginazione. Due livelli di cache mantengono rapide le modifiche incrementali:
 
 - **Una cache dei blocchi gestita da te.** `createMeasurementCache()` restituisce una `MeasurementCache` che memorizza ogni paragrafo misurato in base a testo, font, larghezza di colonna, opzioni di divisione in righe e dizionario di sillabazione attivo. Passala come terzo argomento a `buildDocument` (o `buildDocumentAsync`) per riutilizzare le misure sia tra i diversi passaggi di collocazione sia tra un’elaborazione e la successiva: in un editor dal vivo, digitando vengono rimisurati soltanto i paragrafi modificati. Senza cache, ogni passaggio rimisura ogni blocco da capo. Un paragrafo letto dalla cache produce righe identiche a uno misurato sul momento (risolvendo un bug di postext 1.4.1 in cui un paragrafo in cache perdeva il contrassegno di ultima riga troppo corta, facendo divergere la correzione delle righe corte e il bilanciamento delle colonne). La cache traccia inoltre la generazione di font con cui è stata popolata: quando i tagli di una famiglia vengono caricati o rimossi, la consultazione successiva scarta i blocchi di quella famiglia affinché non sopravvivano misure prese con il font di ripiego.
-- **Cache globali delle larghezze.** Le larghezze delle singole parole restano in cache per stringa di font nello stato del modulo condiviso tra tutte le elaborazioni della pagina, mentre pretext mantiene una propria cache interna. Ogni volta che i tagli di una famiglia cambiano (all’avvio di un’impaginazione, o tramite `watchFonts`, `prepareFonts` e `loadBundleFonts`), il motore elimina le larghezze di quella famiglia e svuota la cache di pretext (che non è indicizzata per famiglia).
+- **Cache globali delle larghezze.** Le larghezze delle singole parole restano in cache per stringa di font nello stato del modulo condiviso tra tutte le elaborazioni della pagina, accanto alla cache interna di preparazione dei paragrafi di testo semplice. Ogni volta che i tagli di una famiglia cambiano (all’avvio di un’impaginazione, o tramite `watchFonts`, `prepareFonts` e `loadBundleFonts`), il motore elimina le larghezze di quella famiglia e svuota la cache di preparazione del testo semplice.
 
 ```ts
 import { buildDocument, createMeasurementCache, evictFontFamilies, clearMeasurementCache } from 'postext';
@@ -1054,7 +1054,7 @@ try {
 }
 ```
 
-Il motore invoca `shouldCancel` una volta per ogni blocco di primo livello durante la collocazione. L’annullamento è cooperativo — non può interrompere pretext a metà riga — ma la verifica blocco per blocco mantiene la latenza d’arresto nell’ordine di pochi millisecondi, così chi digita velocemente non resta mai in attesa dietro un’impaginazione superata.
+Il motore invoca `shouldCancel` una volta per ogni blocco di primo livello durante la collocazione. L’annullamento è cooperativo — non può interrompere la misurazione a metà riga — ma la verifica blocco per blocco mantiene la latenza d’arresto nell’ordine di pochi millisecondi, così chi digita velocemente non resta mai in attesa dietro un’impaginazione superata.
 
 ### Guidare l’esportazione PDF dal worker
 

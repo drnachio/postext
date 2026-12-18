@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: '架构',
   description: '深入理解Postext排版引擎：核心概念、虚拟文档树、垂直韵律、渲染后端与性能优化',
   lang: 'zh',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-18',
   readingTime: '20分钟',
   order: 2,
   plainSummary: "本页面向开发者，拆解Postext排版引擎的内部机制。引擎先在内存中逐词测量文本，全程不触碰屏幕或DOM，因此速度极快。随后，它计算每一行、每一栏和每张插图的精确坐标，将整套版面保存为虚拟文档树。拿到这份版面数据后，后端再将其渲染为网页、Canvas图像、PDF或电子书。当你修改文稿时，引擎只需重新排布受影响的版面，并直接复用未改动段落的测量缓存。",
@@ -15,7 +15,7 @@ export const metadata = {
 
 如果你熟悉React，就已经掌握了Postext的核心思路。React先在内存中构建虚拟DOM，对比差异后再更新浏览器里的真实DOM。Postext做的事情异曲同工，只是它构建的不是界面组件，而是一棵由**页面、栏、文本块和边界框**组成的文档树。在画出第一个像素之前，整份多页、多栏文档的几何坐标就已经全部算好——每个段落、标题、插图、脚注和引文框都落在了精确的位置上，并遵循传承数百年、CSS至今难以表达的书刊排版规则。
 
-这一切之所以成为可能，归功于[`@chenglou/pretext`](https://github.com/chenglou/pretext)。它是一个脱离DOM的文本测量库，速度比浏览器原生的布局重排快300至600倍。关于这个项目十余年的探索历程、一度卡住所有尝试的关键瓶颈，以及最终破局的底层设计，可以查看[简介](/zh/docs/introduction)。
+这一切之所以在浏览器和服务端都切实可行，归功于Postext内置的**Rust/WebAssembly引擎**（`postext-wasm`，在Node/CLI环境下同时具备原生N-API + Rayon加速路径）：它借助`rustybuzz`与`ttf-parser`直接从字体文件进行字形塑形与测量，零npm运行时依赖，也无需触发DOM布局重排。关于这个项目十余年的探索历程、一度卡住所有尝试的关键瓶颈，以及Postext的演进过程，可以查看[简介](/zh/docs/introduction)。
 
 ## 核心思路
 
@@ -58,7 +58,7 @@ export const metadata = {
     </tr>
     <tr>
       <td><strong>行</strong></td>
-      <td>文本块中经过测量的一整行文字，由Pretext算得。每一行都带有自己的边界框与基线位置。</td>
+      <td>文本块中经过测量的一整行文字，由内置测量模块算得。每一行都带有自己的边界框与基线位置。</td>
     </tr>
     <tr>
       <td><strong>边界框</strong></td>
@@ -94,7 +94,7 @@ export const metadata = {
     </tr>
     <tr>
       <td><strong>后端</strong></td>
-      <td>负责消费完整VDT的目标渲染器。目前已提供四种：<strong>canvas</strong>（位图预览）、<strong>HTML</strong>（基于DOM的屏幕阅读）、<strong>PDF</strong>（通过<code>postext-pdf</code>生成可付印文件）以及<strong>EPUB</strong>（<code>postext-epub</code>，打包整本电子书）。四者共享同一套基于Pretext的测量结果；3D翻书查看器<code>postext-folio</code>则依托Canvas后端绘制书页。</td>
+      <td>负责消费完整VDT的目标渲染器。目前已提供四种：<strong>canvas</strong>（位图预览）、<strong>HTML</strong>（基于DOM的屏幕阅读）、<strong>PDF</strong>（通过<code>postext-pdf</code>生成可付印文件）以及<strong>EPUB</strong>（<code>postext-epub</code>，打包整本电子书）。四者共享同一套由内置Rust/WASM测量模块产出的测量结果；3D翻书查看器<code>postext-folio</code>则依托Canvas后端绘制书页。</td>
     </tr>
     <tr>
       <td><strong>放置遍（Placement Pass）</strong></td>
@@ -110,12 +110,12 @@ export const metadata = {
 
 ## 系统架构
 
-<Illustration name="SystemArchitecture" data='{"title": "Postext系统架构", "desc": "增强Markdown和PostextConfig进入解析器。放置遍用Pretext测量文本，并填充虚拟文档树；buildDocument带着提示重新运行这一遍，直到版面稳定。后端把完成的VDT渲染为HTML或PDF。", "caption": "解析器 → 放置遍 ↔ Pretext → VDT → 后端 → 输出。", "markdown": "增强Markdown", "configTitle": "PostextConfig", "configSubtitle": "（栏、规则、间距）", "engine": "排版引擎", "parser": "解析器", "pass1": "Markdown → 块", "vdtLine1": "虚拟文档树", "vdtLine2": "（VDT）", "vdtAttr1": "由放置遍原地填充", "vdtAttr2": "页面 > 栏 > 块", "vdtAttr3": "每个节点都有bbox", "vdtAttr4": "每一遍都是一棵新树", "pretext": "Pretext", "pretextSubtitle": "文本测量", "passesTitle": "放置遍（对内容的一次遍历）", "passes": [{"num": "测量", "name": "各行，经由缓存"}, {"num": "放置", "name": "块，排入栏和页"}, {"num": "浮动", "name": "资源，浮到页面区带"}, {"num": "断开", "name": "栏末的段落"}, {"num": "保持", "name": "标题和列表紧跟正文"}, {"num": "对齐", "name": "文本流回到网格上"}], "convergence": "带着提示 重新运行", "backend": "后端", "backendSubtitle": "（统一接口）", "backendItems": ["Canvas / 浏览器", "PDF", "EPUB"], "output": "HTML / PDF", "outputSubtitle": "渲染输出"}' />
+<Illustration name="SystemArchitecture" data='{"title": "Postext系统架构", "desc": "增强Markdown和PostextConfig进入解析器。放置遍通过内置Rust/WASM测量模块测量文本，并填充虚拟文档树；buildDocument带着提示重新运行这一遍，直到版面稳定。后端把完成的VDT渲染为HTML或PDF。", "caption": "解析器 → 放置遍 ↔ Rust/WASM测量 → VDT → 后端 → 输出。", "markdown": "增强Markdown", "configTitle": "PostextConfig", "configSubtitle": "（栏、规则、间距）", "engine": "排版引擎", "parser": "解析器", "pass1": "Markdown → 块", "vdtLine1": "虚拟文档树", "vdtLine2": "（VDT）", "vdtAttr1": "由放置遍原地填充", "vdtAttr2": "页面 > 栏 > 块", "vdtAttr3": "每个节点都有bbox", "vdtAttr4": "每一遍都是一棵新树", "pretext": "Rust / WASM", "pretextSubtitle": "文本测量", "passesTitle": "放置遍（对内容的一次遍历）", "passes": [{"num": "测量", "name": "各行，经由缓存"}, {"num": "放置", "name": "块，排入栏和页"}, {"num": "浮动", "name": "资源，浮到页面区带"}, {"num": "断开", "name": "栏末的段落"}, {"num": "保持", "name": "标题和列表紧跟正文"}, {"num": "对齐", "name": "文本流回到网格上"}], "convergence": "带着提示 重新运行", "backend": "后端", "backendSubtitle": "（统一接口）", "backendItems": ["Canvas / 浏览器", "PDF", "EPUB"], "output": "HTML / PDF", "outputSubtitle": "渲染输出"}' />
 
 **内容在引擎中的流转经历以下五步**：
 
 1. **解析器**读取你的增强Markdown，输出一份按类型划分的内容块扁平列表。这一步只整理内容与语义结构，尚不涉及任何坐标或分页。
-2. **放置遍**从头到尾扫描这个列表，逐步搭建VDT。它按照每个块即将落入的栏宽调用Pretext测量文本，再将段落、浮动体与框体依次放入页面和栏中，同时就地执行分页规则和保持同页规则。
+2. **放置遍**从头到尾扫描这个列表，逐步搭建VDT。它按照每个块即将落入的栏宽调用内置测量模块测量文本，再将段落、浮动体与框体依次放入页面和栏中，同时就地执行分页规则和保持同页规则。
 3. **驱动器**（`buildDocument`）负责处理依赖全局结果的排版决策——比如目录中要印出的页码、通栏框上方各栏必须在同一高度齐平切断，或者填补提前结束的短栏。只要遇到这类需要全局视野的情况，驱动器就会带着上一遍的提示重新运行放置遍，且每类重跑都设有明确的次数上限。
 4. **最终的VDT**就是整份版面的完整几何清单：每个元素各自位于哪一页、哪一栏、占地多宽多高，全已落定。换言之，还没开始画图，书就已经排好了。
 5. **后端**遍历这份定稿的VDT，将其转换为你需要的最终格式——栅格化的Canvas位图、绝对定位的HTML DOM树、嵌入字体的PDF文件，或是EPUB电子书。四者读取的是同一份VDT，选用哪一个纯粹取决于输出需要。
@@ -428,7 +428,7 @@ Postext的目标就是把这种秩序感牢牢锁住：哪怕标题、图片或�
 
 ## 后端接口
 
-整套引擎只认一个文本测量事实来源：基于Pretext的测量模块，它用HarfBuzz从字体文件中读取每个字面的步进宽度和字偶距。所有后端都直接读取由它生成的同一份定稿VDT进行渲染。
+整套引擎只认一个文本测量事实来源：内置测量模块，由统一的Rust/WebAssembly OpenType塑形器（`rustybuzz` + `ttf-parser`）驱动，直接从字体文件中读取每个字面的步进宽度和字偶距。所有后端都直接读取由它生成的同一份定稿VDT进行渲染。
 
 这样设计背后有一个不容妥协的原则：**测量文本所用的尺子，必须与渲染文本完全一致**。试想如果测量阶段用的是Canvas字体度量，而PDF后端换用了字距表略有差异的另一种库，版面与成品立刻就会打架——引擎算好320px刚好放得下一行，印出来却可能溢出一截或留出一道尴尬的缝隙。差之毫厘，整个版面就不再可信。只测一次，所有后端照同一份几何坐标绘制，才从根源上杜绝了分歧：断行位置、栏高和插图坐标，在任何渲染器接手之前就已经钉死在VDT里了。
 
@@ -487,43 +487,43 @@ renderToScorm(docs, options): Promise<Uint8Array>;
   <tbody>
     <tr>
       <td><strong>Canvas</strong></td>
-      <td>Pretext（HarfBuzz，读取字体文件）</td>
+      <td>内置Rust/WASM测量模块（<code>rustybuzz</code> + <code>ttf-parser</code>，读取字体文件）</td>
       <td>在<code>HTMLCanvasElement</code>上绘制位图（<code>renderToCanvas</code>、<code>renderPage</code>、<code>renderPageToCanvas</code>）</td>
       <td><strong>已发布</strong></td>
     </tr>
     <tr>
       <td><strong>HTML</strong></td>
-      <td>Pretext（同一套测量）</td>
+      <td>内置测量模块（同一套测量）</td>
       <td>使用绝对定位的DOM节点和书刊排版CSS（<code>renderToHtml</code>、<code>renderToHtmlIndexed</code>）</td>
       <td><strong>已发布</strong></td>
     </tr>
     <tr>
       <td><strong>PDF</strong></td>
-      <td>接收已由Pretext测量过的VDT</td>
+      <td>接收已由引擎测量过的VDT</td>
       <td>通过pdf-lib构建PDF页面，按字重嵌入字体（<code>postext-pdf</code>中的<code>renderToPdf</code>）</td>
       <td><strong>已发布</strong></td>
     </tr>
     <tr>
       <td><strong>EPUB</strong></td>
-      <td>接收已由Pretext测量过的VDT</td>
+      <td>接收已由引擎测量过的VDT</td>
       <td>EPUB 3文件：每个印刷页（固定版式）或每章（流式版式）一个XHTML文档，嵌入字体（<code>postext-epub</code>中的<code>renderToEpub</code>）</td>
       <td><strong>已发布</strong></td>
     </tr>
     <tr>
       <td><strong>SCORM</strong></td>
-      <td>接收已由Pretext测量过的VDT</td>
+      <td>接收已由引擎测量过的VDT</td>
       <td>供学习管理系统使用的SCORM 1.2或2004 zip文件：EPUB写入器的页面或文字做成HTML5，每个SCO配一个播放器，练习报告得分、完成情况和是否通过（<code>postext-scorm</code>中的<code>renderToScorm</code>）</td>
       <td><strong>已发布</strong></td>
     </tr>
     <tr>
       <td><strong>Folio</strong>（3D查看器）</td>
-      <td>接收已用Pretext测量好的VDT</td>
+      <td>接收已由引擎测量好的VDT</td>
       <td>每一页由Canvas后端绘制（<code>renderPageToCanvas</code>），作为three.js书页的纹理显示，只绘制打开的跨页附近（<code>postext-folio</code>中的<code>createFolioFromDocument</code>）</td>
       <td><strong>已发布</strong></td>
     </tr>
     <tr>
       <td><strong>命令行</strong></td>
-      <td>Pretext加HarfBuzz，与浏览器相同；页面图像由Skia（<code>@napi-rs/canvas</code>）绘制</td>
+      <td>原生Rust N-API / WASM引擎（<code>rustybuzz</code> + <code>ttf-parser</code>），与浏览器相同；页面图像由Skia（<code>@napi-rs/canvas</code>）绘制</td>
       <td>PDF、HTML和EPUB写入器，以及页面图像和Word，在终端中运行，不需要浏览器（<code>postext-cli</code>）；Python和Rust可通过<code>pip install postext</code>和<code>cargo add postext</code>使用它</td>
       <td><strong>已发布</strong></td>
     </tr>
@@ -534,7 +534,7 @@ renderToScorm(docs, options): Promise<Uint8Array>;
 
 同样，命令行工具也不是第五个后端：`postext-cli`只是在脱离浏览器的环境中运行同一批写入器。至于Word文档转换模块（`postext/word`），则作为辅助能力与后端并列：`semanticDocx`不经过排版，直接将Markdown章节及样式导出为`.docx`；`formattedDocx`则读取与PDF同一套`VDTDocument`产物，还原成排好版的页面；`applyDocxEdits`能把在任意一种Word文档中做过的审校修改回写回Markdown；而`readDocx`配合`wordToPostext`则可以把其他来源的Word文件导入为Markdown。
 
-**排版运行环境**：引擎用编译为WebAssembly的HarfBuzz从字体文件测量文字，因此能在任何浏览器中运行，也能在完全没有Canvas的Node、Bun和Deno中运行（`postext/shaping`中的`measureWithFontFiles`）。在浏览器里，排版流水线既可以直接跑在主线程上（`buildDocument`），也可以放进专用的Web Worker（`postext/worker`中的`createLayoutWorker`）。对于带界面的交互式应用，强烈建议使用Worker模式：它能将繁重的测量和放置遍彻底移出主线程，支持通过`AbortSignal`随时取消过期构建、只保留最新一次请求，并自带独立的测量缓存与数学公式光栅缓存，让连续编辑时的重排开销保持在极低水平。完整接入方式参见[配置 › 在Web Worker中运行排版](/zh/docs/configuration-programmatic-usage#在web-worker中运行排版)。在浏览器之外，[命令行](/zh/docs/command-line)以同样的方式测量，再用Skia绘制，确保同一本书无论在哪个浏览器、终端、CI脚本还是构建服务器上，分页结果都分毫不差。
+**排版运行环境**：引擎在其统一的Rust/WebAssembly模块内直接从字体文件测量文字（`rustybuzz` + `ttf-parser`，在Node/CLI上具备原生N-API加速），因此能在任何浏览器中运行，也能在完全没有Canvas的Node、Bun和Deno中运行（`postext/shaping`中的`measureWithFontFiles`）。在浏览器里，排版流水线既可以直接跑在主线程上（`buildDocument`），也可以放进专用的Web Worker（`postext/worker`中的`createLayoutWorker`）。对于带界面的交互式应用，强烈建议使用Worker模式：它能将繁重的测量和放置遍彻底移出主线程，支持通过`AbortSignal`随时取消过期构建、只保留最新一次请求，并自带独立的测量缓存与数学公式光栅缓存，让连续编辑时的重排开销保持在极低水平。完整接入方式参见[配置 › 在Web Worker中运行排版](/zh/docs/configuration-programmatic-usage#在web-worker中运行排版)。在浏览器之外，[命令行](/zh/docs/command-line)以同样的方式测量，再用Skia绘制，确保同一本书无论在哪个浏览器、终端、CI脚本还是构建服务器上，分页结果都分毫不差。
 
 
 ## 性能策略
@@ -551,9 +551,9 @@ renderToScorm(docs, options): Promise<Uint8Array>;
 
 3. **有边界的轮次**。每一类重跑都设有硬性上限（见[放置遍的驱动器](/zh/docs/architecture-layout-pipeline#放置遍的驱动器)），各栏齐底也同时受单分段上限和整篇文档上限的双重约束，因此章节再多的长书也不会陷入死循环。如果想知道每次构建到底花在哪里，可以通过`BuildDocumentOptions.onPass`逐遍采集实际耗时。
 
-4. **Pretext的极速测量**。依托比原生DOM快300至600倍的文本测量能力，引擎可以放心地进行“试探性”重测——例如反复试算不同栏宽、断词点或微调字距——而不至于卡死主线程。
+4. **脱离DOM的Rust/WASM极速测量**。直接从字体文件测量文本且零DOM重排，让引擎可以放心地进行“试探性”重测——例如反复试算不同栏宽、断词点或微调字距——而不至于卡死主线程。
 
-5. **分层测量缓存**。测量模块（`packages/postext/src/measure/`）在Pretext自身的`prepare()`缓存和底层字宽缓存之上，额外架设了一层显式测量缓存，以文本内容、字体、栏宽和所有排版选项作为联合键。重排未修改的段落，开销退化为一次哈希查找。一旦某个字体族的字面发生变化，引擎会自动驱逐该字体族的宽度与Pretext缓存；测量缓存则借助“测量代次”标记，在下一次查找时自动淘汰旧字体族算出的块并重测，确保字体加载到位后字形宽度立刻准确无误，宿主无需手动清理（若要全量清空，调用`clearMeasurementCache()`即可）。
+5. **分层测量缓存**。测量模块（`packages/postext/src/measure/`）在内置纯文本段落`prepareWithSegments()`缓存和底层字宽缓存之上，额外架设了一层显式测量缓存，以文本内容、字体、栏宽和所有排版选项作为联合键。重排未修改的段落，开销退化为一次哈希查找。一旦某个字体族的字面发生变化，引擎会自动驱逐该字体族的宽度与纯文本段落缓存；测量缓存则借助“测量代次”标记，在下一次查找时自动淘汰旧字体族算出的块并重测，确保字体加载到位后字形宽度立刻准确无误，宿主无需手动清理（若要全量清空，调用`clearMeasurementCache()`即可）。
 
 6. **打磨热路径上的断行器**。引擎为速度重写了Knuth-Plass的活动节点管理：节点退出时原地压缩活动集合，候选节点按（行号, 适配等级）去重，每个键只保留缺陷值最低的一路。最终选出的断点组合与标准算法完全等价，但计算明显更快。此外，同一套断行算法还有一份Rust实现（`rust/crates/linebreak`），编译为WebAssembly内嵌在包中：它以完全一致的顺序执行相同的计算，速度却再快两到三倍，只要Wasm模块就绪就会自动接管。主线程中该模块会在后台静默编译；在此之前或不支持Wasm的环境中，由TypeScript版本无缝兜底。你也可以调用`initLineBreaker()`提前触发编译，或用`useWasmLineBreaker(false)`强制切回TypeScript版本。
 
@@ -569,7 +569,7 @@ renderToScorm(docs, options): Promise<Uint8Array>;
 
 **纯绘制快车道**。设置`BuildDocumentOptions.warnings: false`后，引擎会跳过那些只用来收集内容警告的校验——包括源码写错的引用与标记、超出栏宽的行和单词，以及字体缺失的字面与字符。此时文档的`contentWarnings`为空，但排出来的页面分毫不差。`createLayoutAhead`在后台预排按Enter换行或合并段落后的整章页面时，就会开启这个选项，反正完整的警告稍后还会随Worker的正式构建一并送达。
 
-**测量结果复用**。通过`createMeasurementCache()`创建一次`MeasurementCache`实例，并在每次调用`buildDocument`时作为第三个参数传入。只要段落的文本、字体、栏宽和断行参数没变，就直接命中缓存，因此实时编辑器每次击键实际上只需重测光标所在的那一段。需要注意，从缓存取出的行会共享词片段对象，如果渲染层想原地微调某个片段（比如高亮改色），应当在`segments`里放入拷贝后的新对象，不要直接修改原片段。若调整了页面尺寸或栏数导致栏宽变化，这些段落确实需要按新宽度重测，但Pretext的`prepare()`中间结果只绑字不绑宽，依然全部有效，所以只需补算极其轻量的`layout()`算术即可。此外，Markdown解析结果有记忆化缓存，模板页同样能跨构建延续——只要模板定义、Markdown、样式和字体均未改动，`composed/pageMemo.ts`就会直接沿用上一轮的模板页结果，哪怕整章都是模板页，改哪一页也只重排那一页（包含脚注、交叉引用、引文、目录或索引列表、漫画条的页面除外，这类页面每次都会重新排版）。
+**测量结果复用**。通过`createMeasurementCache()`创建一次`MeasurementCache`实例，并在每次调用`buildDocument`时作为第三个参数传入。只要段落的文本、字体、栏宽和断行参数没变，就直接命中缓存，因此实时编辑器每次击键实际上只需重测光标所在的那一段。需要注意，从缓存取出的行会共享词片段对象，如果渲染层想原地微调某个片段（比如高亮改色），应当在`segments`里放入拷贝后的新对象，不要直接修改原片段。若调整了页面尺寸或栏数导致栏宽变化，这些段落确实需要按新宽度重测，但已准备好的片段宽度（`prepareWithSegments()`）只绑字不绑宽，依然全部有效，所以只需补算极其轻量的断行算术即可。此外，Markdown解析结果有记忆化缓存，模板页同样能跨构建延续——只要模板定义、Markdown、样式和字体均未改动，`composed/pageMemo.ts`就会直接沿用上一轮的模板页结果，哪怕整章都是模板页，改哪一页也只重排那一页（包含脚注、交叉引用、引文、目录或索引列表、漫画条的页面除外，这类页面每次都会重新排版）。
 
 如果你的场景是实时编辑器，直接采用`postext/worker`提供的`createLayoutWorker`是最省心的方案：Worker内置了与自身生命周期一致的测量缓存，每次发起新的`build()`还会自动取消未完成的前一次构建。详见[配置 › 测量缓存](/zh/docs/configuration-programmatic-usage#测量缓存)和[在Web Worker中运行排版](/zh/docs/configuration-programmatic-usage#在web-worker中运行排版)。
 

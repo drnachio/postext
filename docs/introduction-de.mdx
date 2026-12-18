@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Einführung',
   description: 'Was Postext ist, warum verlegerischer Satz im Web bisher fehlte und wie die Engine arbeitet',
   lang: 'de',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-18',
   readingTime: '6 min',
   order: 1,
   plainSummary: "Postext ist eine freie Software, die Bücher, Zeitschriften und Berichte für Web und Druck nach klassischen Satzregeln gestaltet. Gedruckte Bücher folgen seit Jahrhunderten bewährten Prinzipien wie ausgeglichenen Spalten und Abbildungen nahe am zugehörigen Text. Webbrowser kannten solche verlegerischen Regeln bisher nicht – genau hier setzt Postext an. Sie liefern den Text, und die Engine setzt jede Zeile, jede Abbildung und jede Anmerkung automatisch in einen sauberen Satzspiegel. Diese Einführung zeigt, was Postext leistet, warum es entwickelt wurde und wie es seinen Anfang nahm.",
@@ -21,7 +21,7 @@ Schlagen Sie ein sorgfältig gesetztes Buch auf und betrachten Sie den Satzspieg
 
 Postext schließt diese Lücke. Sie übergeben der Engine Ihren Markdown-Text samt deklarierten Ressourcen (Bitmap-Bilder, SVG-Grafiken, Tabellen und Videos), auf die Sie im Fließtext verweisen. Postext wendet darauf dieselbe Sorgfalt an wie ein erfahrener Buchsetzer: Schutz vor alleinstehenden Zeilen, ausgeglichene Spalten, sauberer Textumfluss um Hindernisse und ein stimmiges Grundlinienraster. Das Ergebnis ist eine satzreife Layoutgeometrie in Verlagsqualität – ausgegeben als Canvas, HTML, PDF, EPUB oder interaktives 3D-Buch.
 
-Die technische Grundlage bildet [`@chenglou/pretext`](https://github.com/chenglou/pretext): Die Bibliothek misst Text völlig ohne DOM und so schnell, dass ein iterativer Buchsatz in Echtzeit möglich wird.
+Unter der Haube kommt Postext mit **null npm-Laufzeitabhängigkeiten** aus: Eine einheitliche **Rust/WebAssembly-Engine** (mit nativem N-API- und Rayon-Pfad unter Node und in der CLI) formt und misst Text über `rustybuzz` und `ttf-parser` direkt aus den Schriftdateien – schnell genug, um iterativen Buchsatz in Echtzeit ganz ohne DOM möglich zu machen.
 
 
 ## Die Kluft zwischen Druck und Web
@@ -60,46 +60,36 @@ Was fehlte, war ein Verfahren, Text so rasant zu vermessen, dass die Engine frei
 
 ## Das fehlende Teil
 
-2025 veröffentlichte Cheng Lou [`Pretext`](https://github.com/chenglou/pretext): eine Bibliothek zur Textmessung ganz ohne DOM, 300- bis 600-mal schneller als ein Browser-Reflow und dabei pixelgenau in Chrome, Safari und Firefox. Statt das DOM anzufassen, berechnet sie Zeilenumbrüche und Blockhöhen anhand von Canvas-Schriftmetriken und reiner Arithmetik.
+2025 veröffentlichte Cheng Lou [`Pretext`](https://github.com/chenglou/pretext) und bewies damit, dass sich Text ohne DOM und mit reiner Arithmetik um Größenordnungen schneller vermessen lässt als über einen Browser-Reflow. Dieser Durchbruch löste den jahrzehntealten Engpass und gab Postext sowohl seinen Namen als auch seinen Ausgangspunkt.
 
-Dieser eine Durchbruch löst den Knoten, der die Entwicklung ein Jahrzehnt lang blockiert hat. Nun lassen sich Tausende Textblöcke in wenigen Millisekunden vermessen, verschiedene Spaltenaufteilungen vergleichen und das gesamte Satzbild bei jeder Fensteränderung neu berechnen – flüssig und ohne den Browser auszubremsen.
-
-Postext ist der nächste Schritt darauf.
+Als Postext um OpenType-Shaping für Arabisch, CJK, Kyrillisch und komplexe Schriftsysteme – sowie um identischen Seitenumbruch in Browsern, Web Workern, Node-Servern und eigenständigen CLI-Binärdateien – wuchs, ersetzte die Engine ihre externen Mess- und Kompressionsabhängigkeiten durch eine **einheitliche, abhängigkeitsfreie Rust/WebAssembly-Engine** (`postext-wasm`, ergänzt um ein natives N-API- und Rayon-Addon unter Node und in der CLI). Angetrieben von `rustybuzz`, `ttf-parser` und eingebauten DOM-freien Messmodulen für reinen und formatierten Text vermisst Postext Tausende Textblöcke in wenigen Millisekunden direkt aus den Schriftdateien, ohne jemals das DOM anzufassen.
 
 
-## Pretext + Postext
+## Erst messen, dann setzen
 
-Die beiden Namen markieren zwei Hälften desselben Arbeitsgangs. Dass Messung und Gestaltung sauber getrennt bleiben, ist bewusste Architektur: Die eine Schicht ermittelt die Geometrie, die andere trifft die typografischen Entscheidungen. So kann jedes Ausgabe-Backend dieselben Messwerte nutzen, ohne an bestimmte Satzregeln gebunden zu sein.
+Dass Messung und Gestaltung sauber getrennt bleiben, ist bewusste Architektur: Die eine Schicht berechnet die exakte Glyphen- und Zeilengeometrie, die andere trifft die typografischen Entscheidungen. So teilen sich alle Ausgabe-Backends exakt dieselben Messwerte, ohne an bestimmte Satzregeln gebunden zu sein.
 
-- **Pretext** arbeitet *vor* dem Satz: Es bestimmt rein rechnerisch und auf Canvas-Basis, wie viel Platz jeder Text benötigt – ganz ohne DOM.
-- **Postext** übernimmt *nach* dem Messen: Mit den exakten Maßen jedes Blocks bei jeder Breite legt die Engine den Umbruch fest – welche Spalte, welche Koordinaten, wie der Text um Ressourcen fließt und welche Satzregeln greifen.
+- **Messung (Rust/WASM + OpenType)** arbeitet *vor* der Platzierung: Sie formt Glyphen direkt aus den Schriftdateien (`rustybuzz` + `ttf-parser`) und berechnet exakte Zeilenbreiten und Blockhöhen, ganz ohne DOM.
+- **Verlegerischer Satz (Postext)** übernimmt *nach* dem Messen: Mit den exakten Maßen jedes Blocks bei jeder Breite legt die Engine den Umbruch fest – welche Spalte, welche Koordinaten, wie der Text um Ressourcen fließt und welche Satzregeln greifen.
 
 ```ts
-import { prepare, layout } from '@chenglou/pretext';
 import { buildDocument, renderToCanvas, renderToHtml } from 'postext';
 import { renderToPdf } from 'postext-pdf';
 
-// pretext: measure (the "pre" work)
-const prepared = prepare(paragraphText, '16px/1.5 Inter');
-const { height } = layout(prepared, columnWidth, 24);
-// => "This paragraph is 144px tall at this column width."
-
-// postext: decide (the "post" work)
+// Eine einzige Engine ohne Abhängigkeiten: parsen, messen (Rust/WASM) und setzen
 const vdt = buildDocument(content, config);
-// => A complete Virtual Document Tree with every paragraph,
-//     heading, and resource placed at exact coordinates.
+// => Ein vollständiger virtueller Dokumentbaum mit exakten Koordinaten
+//    für jeden Absatz, jede Überschrift und jede Ressource.
 
-// One VDT, three output modes:
-const canvases = renderToCanvas(vdt);                       // pixel-accurate bitmap per page
-const html = renderToHtml(vdt);                             // selectable DOM for the web
-const pdfBytes = await renderToPdf(vdt, { fontProvider });  // print-ready PDF
+// Ein VDT, jedes Ausgabeformat:
+const canvases = renderToCanvas(vdt);                       // pixelgenaue Bitmap pro Seite
+const html = renderToHtml(vdt);                             // auswählbares DOM fürs Web
+const pdfBytes = await renderToPdf(vdt, { fontProvider });  // druckfertiges PDF
 ```
 
-Pretext liefert die Maße; Postext komponiert die Seite.
+Die eingebaute Mess-Engine liefert die exakte Glyphengeometrie; die Satz-Pipeline komponiert die Seite.
 
-<Illustration name="PretextPostextPipeline" data='{"title": "Pretext misst, Postext entscheidet", "desc": "Pretext liefert eine Textmessung ohne DOM auf Canvas-Basis. Postext nutzt diese genauen Maße, um über Spalte, Position, Textumfluss um Ressourcen sowie die Regeln für Waisen, Witwen und Spaltenausgleich zu entscheiden.", "caption": "Zwei Hälften desselben Vorgangs: Pretext davor, Postext danach.", "pretextTitle": "Pretext", "pretextSubtitle": "messen", "pretextBullets": ["Ohne DOM, auf Canvas-Basis", "300- bis 600-mal schneller als Reflow", "pixelgenaue Zeilenumbrüche"], "bridge": ["genaue", "Maße"], "postextTitle": "Postext", "postextSubtitle": "entscheiden", "postextBullets": ["Welche Spalte, welche Position", "Textumfluss um Ressourcen", "Waisen, Witwen, Ausgleich"]}' />
-
-*Pretext wurde von [Cheng Lou](https://github.com/chenglou) entwickelt. Postext baut darauf auf.*
+<Illustration name="PretextPostextPipeline" data='{"title": "Erst messen, dann setzen", "desc": "Der eingebaute Rust/WebAssembly- und OpenType-Messer von Postext berechnet exakte Glyphen- und Zeilenmaße ohne DOM. Die Satz-Pipeline nutzt diese Maße, um über Spalte, Position, Textumfluss um Ressourcen sowie die Regeln für Waisen, Witwen und Spaltenausgleich zu entscheiden.", "caption": "Zwei Hälften desselben Vorgangs: zuerst DOM-freie Messung, danach verlegerischer Satz.", "pretextTitle": "Rust / WASM", "pretextSubtitle": "messen", "pretextBullets": ["DOM-freie Metriken aus Schriftdateien", "Shaping mit rustybuzz + ttf-parser", "Null npm-Laufzeitabhängigkeiten"], "bridge": ["genaue", "Maße"], "postextTitle": "Postext", "postextSubtitle": "entscheiden", "postextBullets": ["Welche Spalte, welche Position", "Textumfluss um Ressourcen", "Waisen, Witwen, Ausgleich"]}' />
 
 
 ## So funktioniert es
@@ -108,7 +98,7 @@ Jede Postext-Publikation durchläuft drei Stufen:
 
 1. **Sie schreiben rein semantischen Inhalt.** Sie verfassen Ihren Text in Markdown zusammen mit deklarierten Ressourcen – Bitmap-Bildern, SVG-Diagrammen, Tabellen und Videos. Ein Verweis `:ref{id="..."}` im Fließtext nummeriert eine Ressource automatisch und setzt sie als Gleitobjekt an den Kopf oder Fuß einer Seite nahe der ersten Erwähnung – genau wie ein Setzer im Buchdruck Abbildungen platziert. Ihre Quelle beschreibt also stets, *was* ausgesagt wird, niemals *wo* etwas stehen muss; Layoutanweisungen verschmutzen das Manuskript nicht. Die vollständige Syntax finden Sie im Abschnitt über Ressourcen unter [Dokumentformat](/de/docs/document-format).
 
-2. **Die Engine übernimmt den Umbruch.** Postext liest das Manuskript ein, lässt Pretext alle Textblöcke ohne DOM pixelgenau vermessen und durchläuft anschließend eine mehrstufige Satz-Pipeline: Spalten ausgleichen, Ressourcen nummerieren und als Gleitobjekte einpassen, Witwen und Waisen verhindern, Zeilen am Grundlinienraster ausrichten und Abstände verfeinern. Jede Entscheidung richtet sich nach Ihrer Konfiguration – von Satzspiegel, Spalten, Grundtext und Überschriften über `tableStyle` für die Tabellentypografie und `captionStyle` für Bildlegenden bis hin zu `diagramStyle` mit `singleInk`, das SVG-Diagramme für den Einfarbendruck nach Helligkeit in Tonwerte einer einzigen Druckfarbe überführt. Sie definieren die Hausregeln; die Engine setzt sie konsequent um.
+2. **Die Engine übernimmt den Umbruch.** Postext liest das Manuskript ein, ermittelt mit seiner eingebauten Rust/WebAssembly-Engine pixelgenaue, DOM-freie Messwerte für alle Textblöcke und durchläuft anschließend eine mehrstufige Satz-Pipeline: Spalten ausgleichen, Ressourcen nummerieren und als Gleitobjekte einpassen, Witwen und Waisen verhindern, Zeilen am Grundlinienraster ausrichten und Abstände verfeinern. Jede Entscheidung richtet sich nach Ihrer Konfiguration – von Satzspiegel, Spalten, Grundtext und Überschriften über `tableStyle` für die Tabellentypografie und `captionStyle` für Bildlegenden bis hin zu `diagramStyle` mit `singleInk`, das SVG-Diagramme für den Einfarbendruck nach Helligkeit in Tonwerte einer einzigen Druckfarbe überführt. Sie definieren die Hausregeln; die Engine setzt sie konsequent um.
 
 3. **Ein Satzbild speist jedes Zielformat.** Am Ende liegen für jedes Element auf jeder Seite exakte Koordinaten und Maße vor. Spezialisierte Renderer übertragen genau diese Geometrie in das gewünschte Medium:
    - **Canvas** (`renderToCanvas`, `renderPage`) für eine pixelgenaue Seitenvorschau
@@ -118,14 +108,16 @@ Jede Postext-Publikation durchläuft drei Stufen:
    - **SCORM** (`renderToScorm` aus `postext-scorm`) für Lernpakete, deren Aufgaben Ergebnisse direkt an ein LMS melden
    - **3D-Buch** (`createFolioFromDocument` aus `postext-folio`) zum interaktiven Umblättern im Browser
 
-<Illustration name="LayoutProcess" data='{"title": "Layout in drei Stufen", "desc": "Erweitertes Markdown samt Konfiguration geht in die Engine, die eine Layout-Pipeline in mehreren Durchgängen mit eingebauter Pretext-Messung ausführt und gerendertes HTML oder PDF ausgibt.", "caption": "Inhalt hinein, Geometrie heraus – dann im Zielformat gerendert.", "inputTitle": "Erweitertes Markdown", "inputSubtitle": "+ Konfiguration", "parse": "einlesen", "engineTitle": "Postext-Engine", "engineSub1": "mit Pretext-Messung", "engineSub2": "Layout in Durchgängen", "render": "rendern", "outputTitle": "HTML / PDF", "outputSubtitle": "gerenderte Ausgabe"}' />
+<Illustration name="LayoutProcess" data='{"title": "Layout in drei Stufen", "desc": "Erweitertes Markdown samt Konfiguration geht in die Engine, die Text mit dem eingebauten Rust/WebAssembly-Messer vermisst, eine Layout-Pipeline in mehreren Durchgängen ausführt und gerendertes HTML oder PDF ausgibt.", "caption": "Inhalt hinein, Geometrie heraus – dann im Zielformat gerendert.", "inputTitle": "Erweitertes Markdown", "inputSubtitle": "+ Konfiguration", "parse": "einlesen", "engineTitle": "Postext-Engine", "engineSub1": "mit Rust/WASM-Messung", "engineSub2": "Layout in Durchgängen", "render": "rendern", "outputTitle": "HTML / PDF", "outputSubtitle": "gerenderte Ausgabe"}' />
 
 Möchten Sie tiefer in das Innenleben der Engine einsteigen? Unter [Architektur](/de/docs/architecture) lernen Sie den virtuellen Dokumentbaum, die mehrstufige Satz-Pipeline und die Konvergenzschleife im Detail kennen. Eine vollständige Übersicht aller Einstellungen – vom Satzspiegel bis zur Gestaltung von Tabellen, Legenden und Diagrammen – bietet die Seite [Konfiguration](/de/docs/configuration). Und wenn Sie Postext direkt im Browser ausprobieren möchten – mit Kapitel-Editor, Ressourcenverwaltung samt Tabelleneditor, einem in Verlagssprache gehaltenen Gestaltungsbereich sowie Live-Vorschauen für Canvas, PDF, Folio (3D), HTML, EPUB und SCORM –, öffnen Sie die [Sandbox](/de/docs/sandbox).
 
 
 ## Danksagung
 
-**[Pretext](https://github.com/chenglou/pretext)** von Cheng Lou – die Textmessbibliothek, die Postext überhaupt erst ermöglicht. Ohne pixelgenaue Messungen ohne DOM im Sub-Millisekundenbereich wäre all dies nicht praktikabel.
+**[Pretext](https://github.com/chenglou/pretext)** von Cheng Lou – die ursprüngliche Inspiration für den Namen von Postext und sein Modell der DOM-freien Textmessung. Auch wenn Postext die Laufzeitabhängigkeit später durch eine eigene, eingebaute Rust/WebAssembly-Engine ersetzt hat, war Pretexts Nachweis schneller, DOM-freier Messung der Auslöser, der dieses Projekt überhaupt erst in Gang brachte.
+
+Das quelloffene Rust-Typografie-Ökosystem – insbesondere **[rustybuzz](https://github.com/harfbuzz/rustybuzz)**, **[ttf-parser](https://github.com/harfbuzz/ttf-parser)**, **[wuff](https://github.com/nicoburns/wuff)** und **HarfBuzz** – dessen OpenType-Shaping- und Schriftwerkzeuge die Messung direkt aus Schriftdateien und die Instanziierung variabler Schriften in Postext antreiben.
 
 **Content First** (~2014) – die frühe Entdeckungsreise auf dem Weg zu echtem verlegerischem Satz im Web: ein Jahrzehnt des Ausprobierens, des Scheiterns an Browsergrenzen und der wachsenden Überzeugung, dass das Web ein würdiges Satzsystem verdient.
 

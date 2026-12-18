@@ -703,7 +703,7 @@ const off = onFontsChanged((families) => relayout());
 Text zu messen ist der rechenintensivste Schritt beim Satz. Zwei Cache-Ebenen halten inkrementelle Neuberechnungen schnell:
 
 - **Ein Block-Cache unter Ihrer Kontrolle.** `createMeasurementCache()` liefert einen `MeasurementCache`, der jeden gemessenen Absatz samt Text, Schriften, Spaltenbreite, Umbruchoptionen und aktivem Trennwörterbuch zwischenspeichert. Übergeben Sie ihn als drittes Argument an `buildDocument` (oder `buildDocumentAsync`), um Messungen über sämtliche Platzierungsdurchläufe eines Builds und über aufeinanderfolgende Builds hinweg wiederzuverwenden – in einem Editor wird beim Tippen dann nur noch der tatsächlich geänderte Absatz neu gemessen. Ohne Cache misst jeder Durchlauf jeden Block von Grund auf neu. Zwischengespeicherte Absätze verhalten sich identisch zu frisch gemessenen (was auch einen Fehler aus postext 1.4.1 behebt, bei dem zwischengespeicherte Absätze ihre Markierung für zu kurze Ausgangszeilen verloren und beim Einziehen oder Spaltenausgleich anders umbrachen). Jeder Cache merkt sich zudem die Schriftgeneration, unter der er gefüllt wurde: Kommen Schnitte einer Familie hinzu oder entfallen, verwirft der nächste Zugriff automatisch alle in dieser Familie gesetzten Blöcke, sodass niemals Messungen einer Ersatzschrift stehen bleiben.
-- **Globale Breiten-Caches.** Einzelne Wortbreiten werden je Font-String auf Modulebene gespeichert und zwischen allen Builds im selben Realm geteilt; zudem führt pretext einen eigenen internen Cache. Ändern sich die Schnitte einer Familie (zu Beginn eines Builds sowie durch `watchFonts`, `prepareFonts` oder `loadBundleFonts`), verwirft die Engine die Wortbreiten dieser Familie und leert den Cache von pretext vollständig (da dieser keinen Familienindex führt).
+- **Globale Breiten-Caches.** Einzelne Wortbreiten werden je Font-String auf Modulebene gespeichert und zwischen allen Builds im selben Realm geteilt, neben dem internen Vorbereitungs-Cache für reine Textabsätze. Ändern sich die Schnitte einer Familie (zu Beginn eines Builds sowie durch `watchFonts`, `prepareFonts` oder `loadBundleFonts`), verwirft die Engine die Wortbreiten dieser Familie und leert den Vorbereitungs-Cache für reine Textabsätze.
 
 ```ts
 import { buildDocument, createMeasurementCache, evictFontFamilies, clearMeasurementCache } from 'postext';
@@ -1054,7 +1054,7 @@ try {
 }
 ```
 
-`shouldCancel` wird während der Platzierung einmal je Block der obersten Ebene geprüft. Der Abbruch erfolgt bewusst kooperativ – er unterbricht pretext nicht mitten in einer Zeile –, hält die Reaktionszeit aber auf wenige Millisekunden begrenzt, sodass schnelles Tippen nie hinter veralteten Durchläufen hängt.
+`shouldCancel` wird während der Platzierung einmal je Block der obersten Ebene geprüft. Der Abbruch erfolgt bewusst kooperativ – er unterbricht die Zeilenmessung nicht mitten in einer Zeile –, hält die Reaktionszeit aber auf wenige Millisekunden begrenzt, sodass schnelles Tippen nie hinter veralteten Durchläufen hängt.
 
 ### PDF-Export über den Worker
 

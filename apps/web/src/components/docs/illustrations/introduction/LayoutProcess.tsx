@@ -69,7 +69,7 @@ export function LayoutProcess({ labels }: { labels: LayoutProcessLabels }) {
       <g>
         <Box x={276} y={46} width={248} height={130} color="orange" rx={8} filter="url(#lp-shadow)" />
         <Label x={400} y={76} anchor="middle" size={12} bold color="orange">{labels.engineTitle}</Label>
-        {/* Pretext measurement inside */}
+        {/* Built-in Rust/WASM measurement inside */}
         <rect x={294} y={92} width={212} height={26} rx={6} fill="var(--svg-purple-fill)" stroke="var(--svg-purple-stroke)" strokeWidth={1.5} />
         <Label x={400} y={109} anchor="middle" size={10} color="purple">{labels.engineSub1}</Label>
         {/* multi-pass layout: dashed border cycles to suggest iteration */}

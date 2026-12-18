@@ -63,8 +63,7 @@ How does the change work? Anything a reviewer should know before reading the dif
 Call out specifically:
 - Changes to the VDT shape or the iterative convergence loop.
 - Changes that affect the main-thread vs. worker split or the font pipeline.
-- Any place where you relied on existing behavior of `@chenglou/pretext` or worked
-  around it.
+- Any place where you relied on browser canvas metrics vs. Rust/WASM (`rustybuzz` + `ttf-parser`) font-file measurement.
 - Non-obvious performance tradeoffs (allocations inside the layout loop, cache
   invalidation, work added per iteration).
 -->

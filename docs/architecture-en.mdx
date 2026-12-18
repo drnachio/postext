@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Architecture',
   description: 'How the Postext layout engine works: the Virtual Document Tree, vertical rhythm, rendering backends, and performance strategy',
   lang: 'en',
-  lastUpdated: '2026-12-10',
+  lastUpdated: '2026-12-18',
   readingTime: '26 min',
   order: 2,
   plainSummary: "This page looks inside Postext to explain how the layout engine works. First, Postext measures every word in memory without drawing anything on screen, which keeps the process remarkably fast. Next, it builds a complete layout map that places every line, column, figure, and page before rendering a single pixel. Finally, a rendering backend turns that finished map into a web page, a canvas preview, a print-ready PDF, or an EPUB e-book. When you edit the text, Postext lays out the pages again while reusing measurements from unchanged paragraphs, and the next page walks through that pipeline step by step.",
@@ -15,7 +15,7 @@ export const metadata = {
 
 If you have worked with React, you already know the core idea. React builds a virtual DOM in memory, calculates what changed, and only then updates the browser DOM. Postext applies the same principle to editorial layout: it builds an in-memory tree of **pages, columns, text blocks, and bounding boxes**, resolving the complete geometry of a multi-page, multi-column document before a single pixel is drawn. Every paragraph, heading, image, footnote, and pull quote lands at exact coordinates, obeying centuries-old typographic rules that CSS cannot express.
 
-What makes this practical in JavaScript is [`@chenglou/pretext`](https://github.com/chenglou/pretext), a DOM-free text measurement library that runs 300–600× faster than browser layout reflow. For the backstory — the decade of failed attempts, the measurement bottleneck that blocked them, and how Pretext removed it — see the [Introduction](/en/docs/introduction).
+What makes this practical in browsers and servers alike is Postext's built-in **Rust/WebAssembly engine** (`postext-wasm`, with a native N-API + Rayon path on Node/CLI), which shapes and measures text directly from font files (`rustybuzz` + `ttf-parser`) with zero npm runtime dependencies and no DOM layout reflow. For the backstory — the decade of failed attempts, the measurement bottleneck that blocked them, and how Postext evolved — see the [Introduction](/en/docs/introduction).
 
 ## The Core Idea
 
@@ -58,7 +58,7 @@ Before diving into the pipeline, here is a quick glossary of the terms used thro
     </tr>
     <tr>
       <td><strong>Line</strong></td>
-      <td>A single measured line of text inside a block, produced via Pretext. Each line carries a bounding box and a baseline coordinate.</td>
+      <td>A single measured line of text inside a block, produced by the built-in measure module. Each line carries a bounding box and a baseline coordinate.</td>
     </tr>
     <tr>
       <td><strong>Bounding Box</strong></td>
@@ -94,7 +94,7 @@ Before diving into the pipeline, here is a quick glossary of the terms used thro
     </tr>
     <tr>
       <td><strong>Backend</strong></td>
-      <td>A rendering target that turns a finished VDT into output. Four backends ship today: <strong>canvas</strong> (bitmap preview), <strong>HTML</strong> (DOM-based screen reading), <strong>PDF</strong> (print-ready files via <code>postext-pdf</code>), and <strong>EPUB</strong> (e-books via <code>postext-epub</code>). All four draw from the exact same measurements, produced by the measure module over Pretext. The 3D viewer <code>postext-folio</code> renders its pages through the canvas backend.</td>
+      <td>A rendering target that turns a finished VDT into output. Four backends ship today: <strong>canvas</strong> (bitmap preview), <strong>HTML</strong> (DOM-based screen reading), <strong>PDF</strong> (print-ready files via <code>postext-pdf</code>), and <strong>EPUB</strong> (e-books via <code>postext-epub</code>). All four draw from the exact same measurements, produced by the built-in Rust/WASM measure module. The 3D viewer <code>postext-folio</code> renders its pages through the canvas backend.</td>
     </tr>
     <tr>
       <td><strong>Placement Pass</strong></td>
@@ -110,12 +110,12 @@ Before diving into the pipeline, here is a quick glossary of the terms used thro
 
 ## System Architecture
 
-<Illustration name="SystemArchitecture" data='{"title": "Postext system architecture", "desc": "Enriched markdown and PostextConfig enter the parser. The placement pass measures text through Pretext and fills the Virtual Document Tree; buildDocument runs the pass again with hints until the layout settles. A backend renders the finished VDT to HTML or PDF.", "caption": "Parser → placement pass ↔ Pretext → VDT → backend → output.", "markdown": "Enriched Markdown", "configTitle": "PostextConfig", "configSubtitle": "(columns, rules, spacing)", "engine": "Layout Engine", "parser": "Parser", "pass1": "markdown → blocks", "vdtLine1": "Virtual Document", "vdtLine2": "Tree (VDT)", "vdtAttr1": "filled in place by a pass", "vdtAttr2": "pages > columns > blocks", "vdtAttr3": "every node has a bbox", "vdtAttr4": "a new tree for every pass", "pretext": "Pretext", "pretextSubtitle": "text measurement", "passesTitle": "Placement pass (one walk of the content)", "passes": [{"num": "Measure", "name": "lines, through the cache"}, {"num": "Place", "name": "blocks into columns and pages"}, {"num": "Float", "name": "resources into page bands"}, {"num": "Break", "name": "paragraphs at column ends"}, {"num": "Keep", "name": "headings and lists with their text"}, {"num": "Snap", "name": "the flow back onto the grid"}], "convergence": "re-run with hints", "backend": "Backend", "backendSubtitle": "(unified interface)", "backendItems": ["Canvas / Browser", "PDF", "EPUB"], "output": "HTML / PDF", "outputSubtitle": "rendered output"}' />
+<Illustration name="SystemArchitecture" data='{"title": "Postext system architecture", "desc": "Enriched markdown and PostextConfig enter the parser. The placement pass measures text through the built-in Rust/WASM measure module and fills the Virtual Document Tree; buildDocument runs the pass again with hints until the layout settles. A backend renders the finished VDT to HTML or PDF.", "caption": "Parser → placement pass ↔ Rust/WASM measure → VDT → backend → output.", "markdown": "Enriched Markdown", "configTitle": "PostextConfig", "configSubtitle": "(columns, rules, spacing)", "engine": "Layout Engine", "parser": "Parser", "pass1": "markdown → blocks", "vdtLine1": "Virtual Document", "vdtLine2": "Tree (VDT)", "vdtAttr1": "filled in place by a pass", "vdtAttr2": "pages > columns > blocks", "vdtAttr3": "every node has a bbox", "vdtAttr4": "a new tree for every pass", "pretext": "Rust / WASM", "pretextSubtitle": "text measurement", "passesTitle": "Placement pass (one walk of the content)", "passes": [{"num": "Measure", "name": "lines, through the cache"}, {"num": "Place", "name": "blocks into columns and pages"}, {"num": "Float", "name": "resources into page bands"}, {"num": "Break", "name": "paragraphs at column ends"}, {"num": "Keep", "name": "headings and lists with their text"}, {"num": "Snap", "name": "the flow back onto the grid"}], "convergence": "re-run with hints", "backend": "Backend", "backendSubtitle": "(unified interface)", "backendItems": ["Canvas / Browser", "PDF", "EPUB"], "output": "HTML / PDF", "outputSubtitle": "rendered output"}' />
 
 **Here is how your content travels through the engine:**
 
 1. The **parser** reads your enriched Markdown and turns it into a flat sequence of typed content blocks — pure content and semantic structure, with no layout coordinates yet.
-2. A **placement pass** walks that list once to assemble a VDT. It measures each block through Pretext at the exact width of the column it is about to enter, places text, floats, and boxes into pages and columns, and enforces break and keep rules along the way.
+2. A **placement pass** walks that list once to assemble a VDT. It measures each block through the built-in measure module at the exact width of the column it is about to enter, places text, floats, and boxes into pages and columns, and enforces break and keep rules along the way.
 3. The **pass driver** (`buildDocument`) re-runs the placement pass whenever a layout decision depends on downstream results — for instance, a table of contents that prints page numbers, a page-spanning box whose columns above must end evenly, or a short column that needs balancing. Each round carries forward hints from the previous pass, and every round type is strictly bounded.
 4. The **finished VDT** holds the complete geometry of the publication: every element knows its page number, column, coordinates, and bounding box. The document is fully typeset before any renderer touches it.
 5. A **backend** walks the finished VDT and emits the chosen output: a rasterized canvas bitmap, positioned HTML elements, a PDF with embedded fonts, or an EPUB package. Because all four read the same VDT, switching output formats never alters the layout.
@@ -424,7 +424,7 @@ Crucially, no column ever inspects its neighbor. Because every column begins on 
 
 ## Backend Interface
 
-Postext has a single source of truth for text measurement — the measure module built on Pretext, which reads every face's advances and kerning from its font file with HarfBuzz — and every backend renders from the finished VDT it produces.
+Postext has a single source of truth for text measurement — its built-in measure module backed by the unified Rust/WebAssembly OpenType shaper (`rustybuzz` + `ttf-parser`), which reads every face's advances and kerning directly from its font file — and every backend renders from the finished VDT it produces.
 
 That constraint exists for a non-negotiable reason: **measurement and rendering must agree to the pixel.** If layout measured text using canvas metrics while a PDF backend relied on a different library's kerning tables, lines measured to fit in 320px would wrap early or overflow on the printed page. Every pixel of drift breaks the typography. By measuring once and freezing line breaks, column heights, and float coordinates into the VDT before any backend executes, Postext guarantees that every output matches.
 
@@ -483,43 +483,43 @@ Because binary assets live out-of-band, each backend resolves `fileId` reference
   <tbody>
     <tr>
       <td><strong>Canvas</strong></td>
-      <td>Pretext (HarfBuzz, from the font files)</td>
+      <td>Built-in Rust/WASM measure module (<code>rustybuzz</code> + <code>ttf-parser</code>, from font files)</td>
       <td>Bitmap drawing onto an <code>HTMLCanvasElement</code> (<code>renderToCanvas</code>, <code>renderPage</code>, <code>renderPageToCanvas</code>)</td>
       <td><strong>Shipping</strong></td>
     </tr>
     <tr>
       <td><strong>HTML</strong></td>
-      <td>Pretext (the same measurement)</td>
+      <td>Built-in measure module (the same measurement)</td>
       <td>Absolutely positioned DOM nodes with editorial CSS (<code>renderToHtml</code>, <code>renderToHtmlIndexed</code>)</td>
       <td><strong>Shipping</strong></td>
     </tr>
     <tr>
       <td><strong>PDF</strong></td>
-      <td>Consumes the VDT already measured with Pretext</td>
+      <td>Consumes the VDT already measured by the engine</td>
       <td>PDF page construction via <code>pdf-lib</code> with per-weight font embedding (<code>renderToPdf</code> in <code>postext-pdf</code>)</td>
       <td><strong>Shipping</strong></td>
     </tr>
     <tr>
       <td><strong>EPUB</strong></td>
-      <td>Consumes the VDT already measured with Pretext</td>
+      <td>Consumes the VDT already measured by the engine</td>
       <td>EPUB 3 package with embedded fonts — one XHTML file per printed page (fixed layout) or per chapter (reflowable) via <code>renderToEpub</code> in <code>postext-epub</code></td>
       <td><strong>Shipping</strong></td>
     </tr>
     <tr>
       <td><strong>SCORM</strong></td>
-      <td>Consumes the VDT already measured with Pretext</td>
+      <td>Consumes the VDT already measured by the engine</td>
       <td>SCORM 1.2 or 2004 zip package for learning management systems: the EPUB writer's pages or text as HTML5, a player per SCO, and interactive exercises that report score, completion, and pass/fail status (<code>renderToScorm</code> in <code>postext-scorm</code>)</td>
       <td><strong>Shipping</strong></td>
     </tr>
     <tr>
       <td><strong>Folio</strong> (3D viewer)</td>
-      <td>Consumes the VDT already measured with Pretext</td>
+      <td>Consumes the VDT already measured by the engine</td>
       <td>Pages painted via the canvas backend (<code>renderPageToCanvas</code>) and mapped as textures onto Three.js leaves around the currently open spread (<code>createFolioFromDocument</code> in <code>postext-folio</code>)</td>
       <td><strong>Shipping</strong></td>
     </tr>
     <tr>
       <td><strong>Command line</strong></td>
-      <td>Pretext with HarfBuzz, as in the browser; Skia (<code>@napi-rs/canvas</code>) paints the page images</td>
+      <td>Native Rust N-API / WASM engine (<code>rustybuzz</code> + <code>ttf-parser</code>), as in the browser; Skia (<code>@napi-rs/canvas</code>) paints the page images</td>
       <td>Runs the PDF, HTML, EPUB, page-image, and Word writers directly from the terminal with no browser (<code>postext-cli</code>); <code>pip install postext</code> and <code>cargo add postext</code> drive it from Python and Rust</td>
       <td><strong>Shipping</strong></td>
     </tr>
@@ -530,7 +530,7 @@ All four core backends and the Folio viewer read the same `VDTDocument`. Splitti
 
 Word interoperability lives alongside the backends in `postext/word`: `semanticDocx` exports Markdown chapters and their styles into an unpaginated `.docx` for editorial review, `formattedDocx` exports laid-out pages from the same `VDTDocument` chain used for PDF, `applyDocxEdits` merges changes from either back into Markdown, and `readDocx` paired with `wordToPostext` imports arbitrary Word files into Markdown.
 
-**Where layout runs:** Because the engine measures text from the font files with HarfBuzz, compiled to WebAssembly, it runs in any browser and in Node, Bun, and Deno with no canvas at all (`measureWithFontFiles` from `postext/shaping`). In the browser, you can call `buildDocument` directly on the main thread or offload it to a dedicated Web Worker via `createLayoutWorker` (`postext/worker`). For interactive apps, the worker path is strongly recommended: it keeps measurement and layout passes off the UI thread, supports last-wins cancellation with `AbortSignal`, and maintains persistent measurement and math-raster caches across rebuilds (see [Configuration → Running layout in a Web Worker](/en/docs/configuration-programmatic-usage#running-layout-in-a-web-worker)). Outside the browser, the [command line](/en/docs/command-line) measures the same way and paints with Skia, so a book breaks into identical pages in every browser, a terminal, a CI script, or a build server.
+**Where layout runs:** Because the engine measures text directly from font files inside its unified Rust/WebAssembly module (`rustybuzz` + `ttf-parser`, with native N-API acceleration on Node/CLI), it runs in any browser and in Node, Bun, and Deno with no canvas at all (`measureWithFontFiles` from `postext/shaping`). In the browser, you can call `buildDocument` directly on the main thread or offload it to a dedicated Web Worker via `createLayoutWorker` (`postext/worker`). For interactive apps, the worker path is strongly recommended: it keeps measurement and layout passes off the UI thread, supports last-wins cancellation with `AbortSignal`, and maintains persistent measurement and math-raster caches across rebuilds (see [Configuration → Running layout in a Web Worker](/en/docs/configuration-programmatic-usage#running-layout-in-a-web-worker)). Outside the browser, the [command line](/en/docs/command-line) measures the same way and paints with Skia, so a book breaks into identical pages in every browser, a terminal, a CI script, or a build server.
 
 
 ## Performance Strategy
@@ -547,9 +547,9 @@ The challenge is real: thousands of blocks across hundreds of pages, potentially
 
 3. **Bounded rounds.** Every type of re-run has a strict iteration cap (see [The Pass Driver](/en/docs/architecture-layout-pipeline#the-pass-driver)), and column balancing enforces both a per-segment limit and a per-document limit so long multi-chapter books never spiral into unbounded passes. You can profile any build pass by pass using `BuildDocumentOptions.onPass`, which reports each pass alongside its wall-clock time.
 
-4. **Pretext speed.** Measuring text 300–600× faster than browser reflow lets the engine afford speculative work — testing alternate column widths, hyphenation candidates, and tracking adjustments — without stalling the main thread.
+4. **DOM-free Rust/WASM speed.** Measuring text directly from font files with zero DOM reflow lets the engine afford speculative work — testing alternate column widths, hyphenation candidates, and tracking adjustments — without stalling the main thread.
 
-5. **Layered measurement caching.** The measure module (`packages/postext/src/measure/`) maintains a high-level cache keyed on text, fonts, measure width, and every layout-affecting option, layered over Pretext's own `prepare()` cache and a raw text-width cache. Re-measuring an unchanged paragraph reduces to a map lookup. Whenever a font family's loaded faces change, the engine automatically invalidates that family's widths and Pretext entries, and each cache discards stale blocks on its next lookup using generation tracking — so glyph widths stay accurate once web fonts finish loading without manual host intervention. Calling `clearMeasurementCache()` flushes every family explicitly.
+5. **Layered measurement caching.** The measure module (`packages/postext/src/measure/`) maintains a high-level cache keyed on text, fonts, measure width, and every layout-affecting option, layered over the internal plain-paragraph `prepareWithSegments()` cache and a raw text-width cache. Re-measuring an unchanged paragraph reduces to a map lookup. Whenever a font family's loaded faces change, the engine automatically invalidates that family's widths and plain-paragraph entries, and each cache discards stale blocks on its next lookup using generation tracking — so glyph widths stay accurate once web fonts finish loading without manual host intervention. Calling `clearMeasurementCache()` flushes every family explicitly.
 
 6. **Hot-path line breaking.** The Knuth-Plass active-node loop is tuned for tight execution: active nodes are compacted in place as they retire, and candidates are deduplicated per `(line, fitnessClass)` so only the lowest-demerit path survives for each bucket. The resulting break sets are mathematically identical, just computed faster. The same algorithm is also implemented in Rust (`rust/crates/linebreak`) and shipped as an embedded WebAssembly module that performs the exact same arithmetic in the exact same order, 2–3× faster. On the browser main thread, WebAssembly compiles asynchronously in the background; until it is ready — or in environments where WebAssembly is unavailable or blocked — the TypeScript breaker handles layout seamlessly. Call `initLineBreaker()` to warm up compilation early, or `useWasmLineBreaker(false)` to stay on the TypeScript implementation.
 
@@ -565,7 +565,7 @@ When content or configuration changes — from a keystroke to a new trim size �
 
 **Painting-only builds.** Passing `BuildDocumentOptions.warnings: false` skips diagnostic checks that only populate `contentWarnings` — broken references, invalid markup, overfull lines, and missing font glyphs. The laid-out pages are identical, while `contentWarnings` stays empty. Lookahead builds created by `createLayoutAhead` (for Enter or line joins) use this flag because the worker's main build for the same text already computes the warnings.
 
-**Measurement reuse.** Create a `MeasurementCache` once with `createMeasurementCache()` and pass it as the third argument to every `buildDocument` call. Any paragraph whose text, fonts, width, and line-breaking options remain unchanged is served straight from the cache, so a live editor re-measures only the paragraph being edited. Because cached lines share their word-segment arrays, any consumer that modifies a segment on a laid-out document (such as recoloring it) should replace the segment with a copy rather than mutating it in place. Changing page dimensions or column counts alters column widths and triggers re-measurement, yet Pretext's `prepare()` results still hold — they depend only on text and font, not width — so only the lightweight `layout()` pass runs. Markdown parsing is memoized as well. Composed pages benefit from their own cache (`composed/pageMemo.ts`): any composed page whose template, Markdown, styles, and fonts have not changed is reused wholesale from the prior build, so editing one composed page re-sets only that page (pages containing footnotes, cross-references, citations, tables of contents, indexes, or comic strips are always re-set).
+**Measurement reuse.** Create a `MeasurementCache` once with `createMeasurementCache()` and pass it as the third argument to every `buildDocument` call. Any paragraph whose text, fonts, width, and line-breaking options remain unchanged is served straight from the cache, so a live editor re-measures only the paragraph being edited. Because cached lines share their word-segment arrays, any consumer that modifies a segment on a laid-out document (such as recoloring it) should replace the segment with a copy rather than mutating it in place. Changing page dimensions or column counts alters column widths and triggers re-measurement, yet prepared segment widths (`prepareWithSegments()`) still hold — they depend only on text and font, not width — so only the lightweight line-breaking pass runs. Markdown parsing is memoized as well. Composed pages benefit from their own cache (`composed/pageMemo.ts`): any composed page whose template, Markdown, styles, and fonts have not changed is reused wholesale from the prior build, so editing one composed page re-sets only that page (pages containing footnotes, cross-references, citations, tables of contents, indexes, or comic strips are always re-set).
 
 For interactive editors, `createLayoutWorker` (`postext/worker`) handles all of this off the main thread: it maintains a long-lived measurement cache and cancels superseded builds automatically. See [Configuration → Measurement cache](/en/docs/configuration-programmatic-usage#measurement-cache) and [Running layout in a Web Worker](/en/docs/configuration-programmatic-usage#running-layout-in-a-web-worker).
 

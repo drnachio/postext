@@ -204,7 +204,7 @@ export function homeMarkdown(locale: string): string {
     "",
     m.About.paragraph1,
     "",
-    `${m.About.paragraph2prefix}[${m.About.pretextLink}](https://github.com/chenglou/pretext)${m.About.paragraph2suffix}`,
+    `${m.About.paragraph2prefix}[${m.About.engineLink}](${markdownUrl(locale, "/docs/architecture")})${m.About.paragraph2suffix}`,
     "",
     `## ${profiles.title}`,
     "",

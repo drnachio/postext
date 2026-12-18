@@ -33,26 +33,26 @@ export const metadata = {
 ### 第2阶段：文本测量
 
 - **输入**：待测量的文本内容块，以及它即将落入的那一栏的可用宽度
-- **处理**：交给专门的**测量模块**（`packages/postext/src/measure/`），按指定栏宽测算出各行文本。该模块在Pretext的基础上叠加了自动断词、两端对齐、富文本行内混排片段与Knuth-Plass全局断行，最终输出块的`VDTLine[]`数组和总高度
+- **处理**：交给专门的**测量模块**（`packages/postext/src/measure/`与`rust/crates/measure`），按指定栏宽测算出各行文本。该模块将字体文件塑形（`rustybuzz` + `ttf-parser`）、自动断词、两端对齐、富文本行内混排片段与Knuth-Plass全局断行融为一体，最终输出块的`VDTLine[]`数组和总高度
 - **缓存机制**：测量结果全程缓存。`cachedMeasureBlock`与`cachedMeasureRichBlock`（位于`measure/cache.ts`）以文本、字体、宽度和所有版面选项为键；只要段落未改动，重测就只是一次内存查表
 - **输出**：附带精确像素尺寸的各行结果
 - **运行时机**：直到遍历真正走到该块时才按需测量，而非提前批处理——因为块落在哪里决定了它的栏宽（侧栏旁的窄栏、文字绕排图旁边的缩进区、`:::columns`分栏组的子栏）。一旦块换到了宽度不同的栏里，引擎就会按新宽度立刻重测
 
-测量模块内部按职责做了清晰的模块化分工：`plain.ts`专攻纯文本片段，`rich.ts`处理粗体、斜体与行内公式混排，`font.ts`负责拼接字体字符串并管理缓存生命周期，`canvas.ts`则封装底层的Canvas文本宽度原语。
+测量模块内部按职责做了清晰的模块化分工：`plain.ts`（以及`measure/plain/`）专攻纯文本片段，`rich.ts`处理粗体、斜体与行内公式混排，`font.ts`负责拼接字体字符串并管理缓存生命周期，`canvas.ts`则封装底层的文本宽度原语（注册字体文件后由Rust/WASM OpenType塑形器支撑）。
 
-在字体加载的生命周期中，有一个工程细节尤为关键：如果页面先用后备字体测出了字形宽度，等到真正的Web字体加载到位后，旧宽度绝不能继续沿用。为此，`canvas.ts`按字体字符串保存宽度的同时还会记录一个“测量代次”；一旦`watchFonts`、`prepareFonts`或`loadBundleFonts`探测到某个字体族的字面发生变化，就会调用`evictFontFamilies`清除该字体族的宽度缓存并清空Pretext缓存，而处于较早代次的`MeasurementCache`条目会在下次查找时自动失效重测（`clearMeasurementCache()`则直接重置全部字体族）。排版开始前，由`fonts/prepare.ts`（`prepareFonts`）统一加载字体；排完后，`fonts/faces.ts`会统计文档实际用到的字面，供`fontFallback`发出缺字提醒。
+在字体加载的生命周期中，有一个工程细节尤为关键：如果页面先用后备字体测出了字形宽度，等到真正的Web字体加载到位后，旧宽度绝不能继续沿用。为此，`canvas.ts`按字体字符串保存宽度的同时还会记录一个“测量代次”；一旦`watchFonts`、`prepareFonts`或`loadBundleFonts`探测到某个字体族的字面发生变化，就会调用`evictFontFamilies`清除该字体族的宽度缓存并清空纯文本段落准备缓存，而处于较早代次的`MeasurementCache`条目会在下次查找时自动失效重测（`clearMeasurementCache()`则直接重置全部字体族）。排版开始前，由`fonts/prepare.ts`（`prepareFonts`）统一加载字体；排完后，`fonts/faces.ts`会统计文档实际用到的字面，供`fontFallback`发出缺字提醒。
 
 面向中文、日文与韩文段落，同一模块会切换至另一条专用通路。只要一段文字中的CJK字符数多于词间空格数，引擎就会将其交给**CJK排版器**（`cjkCompose.ts`）。它会把文本拆解为基本排版单元——单个汉字、连续的拉丁字母串、占两字宽的破折号或省略号，以及行内标签或注释标记这类不可切分的盒子。每个单元仅测量一次，随后依据`cjkClasses.ts`的避头尾禁则以首次适应（first-fit）策略填满每一行：一旦遇到不得落在下一行行首的标点，本行会先通过`cjkPunctuation.ts`执行标点挤压、腾出空白将其吸纳进来，实在挤不下才退一步把前一个汉字移到下一行；若启用两端对齐，则将剩余空隙均匀分摊到各字符之间。最终产出的依然是标准的`VDTLine`，只是片段中附带了渲染所需的一切微调参数：字符后附加的字距像素`tracking`（已计入片段总宽）、压缩后标点的`inkOffset`、行尾悬垂标记`hangs`、作为`autospace`片段插入的中西文混排间隙，以及中文批注标记所需的着重号、注音与双行夹注各行。
 
 排布日文文稿时，这套排版器还完整遵循JLReq规范：断行时从每个单元首尾字符读取日文禁则级别，标点空白严格按JLReq优先级挤压与让位；振假名交由`rubyJis.ts`排布（支持1:2:1间距、向相邻假名上方探出以及熟语注音）；汉文训读记号则会相应加宽宿主字符的单元宽度。更重要的是，整套算法的计算复杂度与段落长度呈严格的线性关系：实测排版《紅樓夢》第1回（共6,949个字符）时，底层实际仅调用了1,298次字形测量（每个不重复字符只测一次）；若采用逐个前缀试探的朴素做法，则需测量高达636,948个字符。更多细节请参阅[中文排版](/zh/docs/chinese-layout)。
 
-剥开上层封装，Pretext在这里扮演着最核心的加速引擎。`prepare()`操作开销较大——它需要用HarfBuzz从字体文件测量文字，并缓存字形数据；而`layout()`则纯粹是轻量级的算术推演，耗时几乎可以忽略不计。正是这种“重准备、轻布局”的拆分，让文本一旦准备就绪，引擎就能以近乎零成本的代价反复为它重新断行——无论是流向更窄的栏，还是在各栏齐底时被拉松多排一行。准备一次，即可任意重排。
+剥开上层封装，纯文本测量器的两阶段拆分让迭代重排保持极速。调用`prepareWithSegments()`完成重活——切分文本、借助`rustybuzz`从字体文件塑形字形并缓存片段宽度；而断行（`computeBreakpoints()`或`layoutNextLine()`）则纯粹是轻量级的算术推演，耗时几乎可以忽略不计。正是这种“重准备、轻断行”的拆分，让文本一旦准备就绪，引擎就能以近乎零成本的代价反复为它重新断行——无论是流向更窄的栏，还是在各栏齐底时被拉松多排一行。准备一次，即可任意断行。
 
 ```typescript
-// 简化示例：测量模块在内部如何使用pretext
-const prepared = prepare(paragraphText, '16px/1.5 Inter');
-const { height } = layout(prepared, columnWidth, 24); // 行距24px
-// => “在320px栏宽下，这个段落高168px，即7行。”
+// 简化示例：measure/plain/ 内部的两阶段测量
+const prepared = prepareWithSegments(paragraphText, '16px Inter');
+// 片段宽度只取决于文本和字体；按任意栏宽断行都是纯算术计算。
+const line = layoutNextLine(prepared, startCursor, columnWidth);
 ```
 
 ### 第3阶段：页面与栏的放置
