@@ -117,3 +117,17 @@ warnings and preflight with first-difference reporting. Include invalid input, e
 multilingual, table, resource and long-book cases. Track unexplained differences as
 failures. Only remove the superseded host rule after its tests run against the shared
 implementation. No approval of a missing capability is implied by these decisions.
+
+## 007 — Extend the original scanner without changing its host contract
+
+**Accepted.** Preserve the compact arena ABI and the legacy caller's explicit
+fallback decision. Give in-process callers a separate entry that can consume
+special blocks on the same line index. Reuse the scanner for ordinary blocks
+and its attribute, plain-text and ruby paths. Decode into a typed, persistent
+model. Store block-relative offsets to share the suffix after an edit.
+Front matter, glossary and annotation passes retain original source anchors.
+Use the pure Rust yaml-rust2 event reader without encoding conversion to parse
+UTF-8 in memory. Bound nesting and event count before building a metadata
+tree. Disallow file includes, executable front matter, explicit tags and alias
+expansion. This is a read path, independent of document layout and publication.
+Historical API compatibility still requires differential checks for edge syntax.

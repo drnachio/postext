@@ -4,11 +4,13 @@
 #![deny(missing_docs)]
 
 mod error;
+pub mod markup;
 mod project;
 mod sequence;
 mod source;
 
 pub use error::{Diagnostic, Error, Result, Severity};
+pub use markup::{Block, BlockId, BlockKind, Inline, ParsedChapter, Parser};
 pub use project::{
     CONFIG_VERSION, Chapter, Document, FontVariant, Limits, OpenOptions, Resource, ResourceProvider, merge_config,
 };

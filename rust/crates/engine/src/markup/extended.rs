@@ -1,0 +1,372 @@
+use super::{At, Attributes, Block, BlockKind, Cursor, Options, front, gfm, inline, text::Builder};
+use crate::Offset;
+use postext_parse::{arena::*, attrs::scan_directive_attrs, utf16::LineSpan};
+use serde_json::json;
+use std::collections::BTreeMap;
+use std::sync::Arc;
+
+#[derive(Default)]
+pub(super) struct Extra {
+    pub items: BTreeMap<u32, Vec<At>>,
+    pub issues: Vec<(&'static str, usize, usize)>,
+    stack: Vec<(Arc<str>, usize, usize, usize)>,
+    diagrams: BTreeMap<String, usize>,
+}
+
+pub(super) fn attrs(blob: &str) -> Attributes {
+    let mut tokens = Vec::new();
+    scan_directive_attrs(blob, &mut tokens);
+    let mut result = Attributes::new();
+    for token in tokens {
+        let key = if token.is_id_shorthand { "id" } else { &blob[token.key_start..token.key_end] };
+        let value = if token.has_value { &blob[token.val_start..token.val_end] } else { "" };
+        result.insert(key.to_owned(), value.to_owned());
+    }
+    result
+}
+
+fn properties(raw: &str) -> Attributes {
+    raw.split_once('{').and_then(|(_, s)| s.strip_suffix('}')).map(attrs).unwrap_or_default()
+}
+
+pub(super) fn fence(line: &str) -> Option<(&str, &str, usize)> {
+    let trimmed = line.trim_start_matches(' ');
+    let indent = line.len() - trimmed.len();
+    let marker = trimmed.chars().next()?;
+    if indent > 3 || !matches!(marker, '~' | '\x60') {
+        return None;
+    }
+    let info = trimmed.trim_start_matches(marker);
+    let size = trimmed.len() - info.len();
+    if size < 3 || marker == '\x60' && info.contains(marker) {
+        return None;
+    }
+    Some((&trimmed[..size], info.trim(), indent))
+}
+
+fn at(lines: &[LineSpan], i: usize, j: usize, kind: BlockKind) -> At {
+    let (a, b) = (lines[i], lines[j - 1]);
+    let offset = Offset { utf8: a.byte_start as usize, utf16: a.u16_start as usize };
+    let size = Offset { utf8: (b.byte_end - a.byte_start) as usize, utf16: (b.u16_end - a.u16_start) as usize };
+    (offset, Block::new(kind, size))
+}
+
+fn lang(info: &str) -> &str {
+    info.trim_start_matches(['{', '.']).split([' ', '{', '}', '\t']).next().unwrap_or("")
+}
+
+fn code_text(src: &str, lines: &[LineSpan], range: std::ops::Range<usize>, indent: usize, start: u32) -> super::Text {
+    let mut b = Builder::default();
+    let first = range.start;
+    for k in range {
+        let raw = lines[k].slice(src);
+        let cut = if indent == 4 && raw.starts_with('\t') {
+            1
+        } else {
+            indent.min(raw.len() - raw.trim_start_matches(' ').len())
+        };
+        if k > first {
+            b.plain("\n", (lines[k - 1].u16_end - start) as usize);
+        }
+        b.plain(&raw[cut..], (lines[k].u16_start - start) as usize + cut);
+    }
+    b.finish()
+}
+
+impl Extra {
+    fn save(&mut self, i: usize, j: usize, entry: At) -> Option<usize> {
+        self.items.entry(i as u32).or_default().push(entry);
+        Some(j)
+    }
+
+    fn code(&mut self, src: &str, lines: &[LineSpan], i: usize, options: &Options<'_>) -> Option<usize> {
+        let raw = lines[i].slice(src);
+        if options.has(OPT_FENCES)
+            && let Some((marker, info, indent)) = fence(raw)
+        {
+            let n = lines.len();
+            let end = (i + 1..n)
+                .find(|&k| {
+                    let s = lines[k].slice(src);
+                    s.len() - s.trim_start_matches(' ').len() <= 3
+                        && s.trim().starts_with(marker)
+                        && s.trim().trim_matches(marker.chars().next().unwrap()).is_empty()
+                })
+                .unwrap_or(n);
+            let stop = (end + 1).min(n);
+            let language = lang(info).to_ascii_lowercase();
+            let mut item = at(lines, i, stop, BlockKind::Code(language.as_str().into()));
+            item.1.attrs = properties(info);
+            let text = code_text(src, lines, i + 1..end, indent, lines[i].u16_start);
+            let format = match language.as_str() {
+                "graphviz" => "dot",
+                "puml" => "plantuml",
+                "kern" => "humdrum",
+                s => s,
+            };
+            let allowed =
+                options.config["diagrams"]["inputs"].as_array().is_none_or(|a| a.iter().any(|entry| entry == format));
+            if end == n {
+                self.issues.push(("unclosedCodeBlock", item.0.utf16, item.0.utf16 + item.1.length.utf16));
+                item.1.text = text;
+            } else if !item.1.attrs.contains_key("listing")
+                && options.has(OPT_SCORES)
+                && matches!(format, "abc" | "musicxml" | "mei" | "humdrum")
+            {
+                item.1.kind = BlockKind::Score(format.into());
+                item.1.model = Some(json!({"format":format,"source":&*text.value}).into());
+            } else if !item.1.attrs.contains_key("listing")
+                && options.has(OPT_DIAGRAMS)
+                && allowed
+                && matches!(format, "mermaid" | "plantuml" | "d2" | "dot")
+            {
+                let id = item.1.attrs.get("id").cloned().unwrap_or_else(|| {
+                    let id = format!("diagram-{}", gfm::hash(&text.value));
+                    let count = self.diagrams.entry(id.clone()).or_default();
+                    *count += 1;
+                    if *count == 1 { id } else { format!("{id}-{count}") }
+                });
+                item.1.kind = BlockKind::Resource(id.as_str().into());
+                item.1.model = Some(json!({"kind":"diagram","format":format,"source":&*text.value,"id":id}).into());
+            } else {
+                item.1.text = text;
+                super::callouts::read(&mut item.1, &options.config["codeStyle"]["callouts"]);
+            }
+            return self.save(i, stop, item);
+        }
+        let indented = |s: &str| s.starts_with("    ") || s.starts_with('\t');
+        if options.has(OPT_INDENTED_CODE) && indented(raw) {
+            let mut end = i + 1;
+            for (k, span) in lines.iter().enumerate().skip(end) {
+                let s = span.slice(src);
+                if s.trim().is_empty() {
+                    continue;
+                }
+                if !indented(s) {
+                    break;
+                }
+                end = k + 1;
+            }
+            let mut item = at(lines, i, end, BlockKind::Code("".into()));
+            item.1.text = code_text(src, lines, i..end, 4, lines[i].u16_start);
+            return self.save(i, end, item);
+        }
+        None
+    }
+
+    pub fn consume(&mut self, src: &str, lines: &[LineSpan], i: usize, options: &Options<'_>) -> Option<usize> {
+        let line = lines[i].slice(src);
+        let t = line.trim();
+        if (t.starts_with(['~', '\x60']) || options.has(OPT_INDENTED_CODE))
+            && let Some(end) = self.code(src, lines, i, options)
+        {
+            return Some(end);
+        }
+        if options.has(OPT_GFM) {
+            if t.starts_with('[') && gfm::definition(t).is_some() {
+                return Some(i + 1);
+            }
+            if (t.contains('|') || t.get(..6).is_some_and(|p| p.eq_ignore_ascii_case("table:")))
+                && let Some((kind, model, end)) = gfm::table(src, lines, i)
+            {
+                let mut item = at(lines, i, end, kind);
+                item.1.model = Some(model.into());
+                return self.save(i, end, item);
+            }
+            if (t.starts_with("![") || t.starts_with("[!["))
+                && let Some((kind, model)) = gfm::image(t, options)
+            {
+                let mut item = at(lines, i, i + 1, kind);
+                item.1.model = Some(model.into());
+                return self.save(i, i + 1, item);
+            }
+        }
+        if !t.starts_with("::") {
+            return None;
+        }
+        if let Some(tail) = t.strip_prefix("::section")
+            && (tail.trim().is_empty() || tail.trim_start().starts_with('{'))
+        {
+            self.issues.push(("partStyleMidChapter", lines[i].u16_start as usize, lines[i].u16_end as usize));
+            return Some(i + 1);
+        }
+        if t.starts_with("::resource") {
+            let attrs = properties(t);
+            let id = attrs.get("id")?;
+            let mut item = at(lines, i, i + 1, BlockKind::Resource(id.as_str().into()));
+            item.1.attrs = attrs;
+            return self.save(i, i + 1, item);
+        }
+        if t.starts_with("::bank") && self.stack.iter().any(|(s, ..)| s.as_ref() == "exercise") {
+            let mut item = at(lines, i, i + 1, BlockKind::Directive("bank".into()));
+            item.1.attrs = properties(t);
+            if let Some((_, tail)) = t.split_once('[')
+                && let Some((words, _)) = tail.rsplit_once(']')
+            {
+                let offset = (lines[i].u16_at(src, line.find('[').unwrap() + 1) - lines[i].u16_start) as usize;
+                inline::read(&mut item.1, words, offset, options);
+            }
+            return self.save(i, i + 1, item);
+        }
+        let rest = t.trim_start_matches(':');
+        let colons = t.len() - rest.len();
+        if colons < 3 {
+            return None;
+        }
+        let name = rest.trim_start().split(['{', ' ', '\t']).next()?;
+        if rest.is_empty() {
+            if self.stack.last().is_some_and(|(_, n, ..)| *n == colons) {
+                let (name, ..) = self.stack.pop().unwrap();
+                return self.save(i, i + 1, at(lines, i, i + 1, BlockKind::End(name)));
+            }
+            return None;
+        }
+        if colons > 3 && name != "page" {
+            return None;
+        }
+        if colons > 3 || native_container_name_id(name).is_some() || is_fallback_container_name(name) {
+            let name: Arc<str> = if colons > 3 { "composedPage" } else { name }.into();
+            let mut item = at(lines, i, i + 1, BlockKind::Begin(name.clone()));
+            self.stack.push((name, colons, item.0.utf16, item.0.utf16 + item.1.length.utf16));
+            item.1.attrs = properties(t);
+            return self.save(i, i + 1, item);
+        }
+        if !matches!(name, "verse" | "page" | "strip" | "references" | "terms" | "figure") {
+            return None;
+        }
+        let mut labels = 0;
+        let close = (i + 1..lines.len())
+            .find(|&k| {
+                let t = lines[k].slice(src).trim();
+                if name == "figure" && (t == ":::label" || t.starts_with(":::label{")) {
+                    labels += 1;
+                }
+                if t != ":::" {
+                    return false;
+                }
+                if labels == 0 {
+                    return true;
+                }
+                labels -= 1;
+                false
+            })
+            .unwrap_or(lines.len());
+        let end = (close + 1).min(lines.len());
+        if close == lines.len() {
+            self.issues.push(("unclosedContainer", lines[i].u16_start as usize, lines[i].u16_end as usize));
+        }
+        let properties = properties(t);
+        if name == "verse" {
+            let blocks = verse(src, lines, i, close, properties, options);
+            self.items.insert(i as u32, blocks);
+            return Some(end);
+        }
+        let body = (i + 1..close).map(|k| lines[k].slice(src)).collect::<Vec<_>>().join("\n");
+        let kind = if name == "figure" {
+            BlockKind::Resource(
+                properties.get("resource").or_else(|| properties.get("ref")).map_or("", String::as_str).into(),
+            )
+        } else {
+            BlockKind::Directive(name.into())
+        };
+        let mut item = at(lines, i, end, kind);
+        if name == "references"
+            && (properties.get("format").is_some_and(|s| matches!(s.as_str(), "bibtex" | "biblatex" | "ris"))
+                || body.trim_start().starts_with('@'))
+        {
+            item.1.model =
+                Some(json!({"format":properties.get("format").map_or("bibtex",String::as_str),"source":body}).into());
+        } else if matches!(name, "references" | "terms") {
+            match front::yaml(&body) {
+                Ok(data) => item.1.model = Some(data.into()),
+                Err(_) => {
+                    self.issues.push(("invalidDefinitions", item.0.utf16, item.0.utf16 + item.1.length.utf16));
+                    item.1.model = Some(json!({"raw":body}).into());
+                }
+            }
+        } else {
+            item.1.model = Some(json!({"kind":name,"source":body}).into());
+        }
+        item.1.attrs = properties;
+        self.save(i, end, item)
+    }
+
+    pub(super) fn finish(&mut self, cursor: &Cursor<'_>, items: &mut Vec<At>) {
+        if self.stack.is_empty() {
+            return;
+        }
+        let end = Offset::len_of(cursor.text);
+        while let Some((name, _, a, b)) = self.stack.pop() {
+            self.issues.push(("unclosedContainer", a, b));
+            items.push((end, Block::new(BlockKind::End(name), Offset::ZERO)));
+        }
+    }
+}
+
+fn verse(src: &str, lines: &[LineSpan], i: usize, end: usize, attrs: Attributes, opts: &Options<'_>) -> Vec<At> {
+    let start = i + 1;
+    let layout = attrs.get("layout").map(String::as_str);
+    let paired = layout == Some("bayt")
+        || (layout != Some("lines")
+            && (start..end).any(|k| {
+                let s = lines[k].slice(src);
+                s.contains("||") || s.contains(" \\\\ ")
+            }));
+    let mut groups = Vec::<Vec<usize>>::new();
+    let mut new = true;
+    for (k, line) in lines.iter().enumerate().take(end).skip(start) {
+        if line.slice(src).trim().is_empty() {
+            new = !paired;
+            continue;
+        }
+        if new {
+            groups.push(Vec::new());
+            new = false;
+        }
+        groups.last_mut().unwrap().push(k);
+    }
+    let count = groups.len();
+    groups
+        .into_iter()
+        .enumerate()
+        .map(|(index, group)| {
+            let a = if index == 0 { i } else { group[0] };
+            let j = if index + 1 == count { (end + 1).min(lines.len()) } else { group.last().unwrap() + 1 };
+            let mut entry = at(lines, a, j, BlockKind::Paragraph);
+            let mut result = Builder::default();
+            for (n, &k) in group.iter().enumerate() {
+                let l = lines[k];
+                let line = l.slice(src);
+                let base = (l.u16_start - lines[a].u16_start) as usize;
+                if n > 0 {
+                    result.plain("\n", base - 1);
+                }
+                let cut = paired.then(|| line.find("||").or_else(|| line.find(" \\\\ ").map(|c| c + 1))).flatten();
+                let emit = |from: usize, to: usize, out: &mut Builder| {
+                    let value = &line[from..to];
+                    let lead = value.len() - value.trim_start().len();
+                    let offset = (l.u16_at(src, from + lead) - lines[a].u16_start) as usize;
+                    inline::append(out, &mut vec![], value.trim(), offset, opts);
+                };
+                if let Some(cut) = cut {
+                    emit(0, cut, &mut result);
+                    result.plain("\t", (l.u16_at(src, cut) - lines[a].u16_start) as usize);
+                    emit(cut + 2, line.len(), &mut result);
+                } else {
+                    let step = line.trim_start();
+                    let from = if step.starts_with("+ ") || step.starts_with("+\t") || step.starts_with("\\+ ") {
+                        line.len() - step.len() + 1
+                    } else {
+                        0
+                    };
+                    emit(from, line.len(), &mut result);
+                }
+            }
+            entry.1.text = result.finish();
+            entry.1.attrs = attrs.clone();
+            entry.1.verse = true;
+            entry.1.model = Some(json!({"paired":paired,"stanza":index,"last":index+1==count}).into());
+            entry
+        })
+        .collect()
+}

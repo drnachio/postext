@@ -39,6 +39,9 @@ pub const BLK_CONTAINER_START: u32 = 7;
 pub const BLK_CONTAINER_END: u32 = 8;
 pub const BLK_CODE: u32 = 9;
 pub const BLK_VERSE_BAYT: u32 = 10;
+/// Emitted only by the explicit in-process extension API. The final word
+/// identifies the first source line. The regular arena ABI never emits it.
+pub const BLK_EXTENSION: u32 = 11;
 
 // ---------------------------------------------------------------------------
 // Block flags (w1)

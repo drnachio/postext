@@ -37,3 +37,55 @@ The separate parser reference saw 140,865 blocks and 24,263,545 UTF-16 body
 units in these chapters. It calls the public front matter and chapter-option
 resolvers before parsing each chapter. Matching project settings alone establishes
 no block, page or export parity.
+
+## Structured Markdown
+
+With the scratch directory above, use the previously opened editions for both
+parsers. Timing and serialization are outside comparison.
+
+```sh
+(cd rust && cargo build --locked --release -p postext-engine --example parse_probe)
+rust/target/release/examples/parse_probe < "$out/reference" > "$out/parsed-native"
+python3 rust/migration/parse-diff.py "$out/parsed" "$out/parsed-native" \
+  --cases "$out/reference" --details "$out/differences.jsonl"
+```
+
+The comparator exits unsuccessfully on an empty input or any discrepancy.
+It pairs chapters by file, requested edition and chapter identity. A chapter
+with a different block count fails as a whole. It reports the unpaired block
+count separately. The following comparisons are exact.
+
+- Body start after the preamble, block count and kind, full displayed text,
+  heading level, math source, resource id, list kind, depth, start number and
+  checked state, footnote id and continued paragraphs.
+- Heading, container and directive attributes and scope names. A missing
+  attribute map and an empty map have the same meaning.
+- Original block limits and every entry of the displayed UTF-16 source map.
+- Intervals of bold, italic, underline and strike, including the host's nested
+  decoration ranges. Runs are joined only across identical emphasis.
+- Parser issue codes in order, where produced. This corpus is well formed
+  and exercises very few error cases. Native tests cover malformed input.
+
+For a new example, pipe its original Markdown to
+`POSTEXT_ENGINE=wasm node rust/migration/inspect-parse.mjs`. An optional first
+argument supplies a JSON configuration. Keep the published reference fixed
+while diagnosing a change. The comparison omits internal container ids, exact
+inline payloads and link destinations, glossary and index metadata, attribute
+token positions, code marker details, math interpretation, page layout and
+specialized graphical objects. It cannot certify any of those capabilities.
+
+The first native pass exposed discrepancies in 373 chapters, with 55
+different block counts. A leading invisible index mark could turn a callout
+into prose. A label inside a figure could close the figure one fence too
+early. Other examples exercised voiced citations, exercise gaps, glossary
+forms, local quotation pairs and code callouts. Keeping the original
+source map through each transformation fixed the position differences.
+The comparison also reads underline and strike intervals from the host's
+nested link records. Treating them only as top-level text styles had
+reported differences where the host actually applied the same decoration.
+
+On 2026-12-19, all 3,479 chapters paired in order with 140,865 corresponding
+blocks and 140,865 matching UTF-16 maps. The fields above had zero observed
+differences. The reference included no parser issues. The native tests also
+exercise 2,500 generated delimiter and Unicode sequences and check scalar
+alignment against the original input. No reference output was updated.

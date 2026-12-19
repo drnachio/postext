@@ -1,0 +1,158 @@
+use postext_engine::{BlockKind, Document, Inline, Offset, Parser, Source};
+use serde_json::json;
+
+#[test]
+fn original_offsets_survive_bom_crlf_yaml_and_inline_replacements() {
+    let md = "\u{feff}---\r\ntitle: 'A 🦊'\r\nconfig:\r\n  columns: 2\r\n---\r\n# Title {#start}\r\n\r\nA 🦊 **bold** and :ref{id=\"pic\"}.\r\n";
+    let source = Source::new(md);
+    let parsed = Parser::new().read(3, &source, &json!({})).unwrap();
+    assert_eq!(parsed.front.metadata["title"], "A 🦊");
+    assert_eq!(parsed.front.metadata["config"]["columns"], 2);
+    let title = parsed.front.fields["title"];
+    assert_eq!(&md[title.start.utf8..title.end.utf8], "A 🦊");
+    assert_eq!(parsed.front.body.utf8, md.find("# Title").unwrap());
+    assert_eq!(parsed.len(), 2);
+    assert_eq!(parsed.block(0).unwrap().kind, BlockKind::Heading(1));
+    let range = parsed.range(1).unwrap();
+    let text = &parsed.block(1).unwrap().text;
+    assert_eq!(range.chapter, 3);
+    assert_eq!(&*text.value, "A 🦊 bold and \u{2063}.");
+    assert_eq!(parsed.block_at(md.find("bold").unwrap()), Some(1));
+    let authored = |r| {
+        let span = text.original_range(r).unwrap();
+        let byte = |i: usize| source.at_utf16(range.start.utf16 + i).unwrap().utf8;
+        &md[byte(span.start)..byte(span.end)]
+    };
+    let bold = text.spans.iter().find(|s| s.marks.bold).unwrap();
+    assert_eq!(authored(bold.range.clone()), "bold");
+    let r = text.spans.iter().find(|s| matches!(s.role, Inline::Reference(_))).unwrap();
+    assert_eq!(authored(r.range.clone()), ":ref{id=\"pic\"}");
+}
+
+#[test]
+fn fenced_code_and_gfm_payloads_are_native_data() {
+    let source = Source::new(
+        "~~~rs\nlet s = \"**hello**\";\n~~~\n\n| Fruit | Price |\n| :-- | --: |\n| Apple | 1 |\n\n![Apple](apple.png \"Fruit\")\n\n[Go][a]\n\n[a]: https://example.org\n",
+    );
+    let p = Parser::new().read(0, &source, &json!({})).unwrap();
+    assert_eq!(p.len(), 4);
+    assert_eq!(p.block(0).unwrap().kind, BlockKind::Code("rs".into()));
+    assert_eq!(&*p.block(0).unwrap().text.value, "let s = \"**hello**\";");
+    let t = p.block(1).unwrap().model.as_ref().unwrap();
+    assert_eq!(t["table"]["model"]["rows"][1][1]["align"], "right");
+    assert_eq!(p.block(2).unwrap().model.as_ref().unwrap()["file"], "apple.png");
+    assert_eq!(p.block(3).unwrap().text.spans[0].role, Inline::Link("https://example.org".into()));
+    assert!(p.diagnostics.is_empty());
+}
+
+#[test]
+fn conditions_variables_and_verbatim_code_keep_their_source() {
+    let md = concat!(
+        ":::when{not student and (pdf or locale=de)}\n",
+        "Hi :var{who}! :when[Yes]{teacher}\n",
+        ":::\n",
+        ":::otherwise\n",
+        "No\n",
+        ":::\n\n",
+        "# Hidden {when=\"audience=student\"}\n\nremoved\n\n",
+        "# Public\n\n~~~\n:var{who}\n~~~\n",
+    );
+    let cfg = json!({"conditions":{"axes":{"audience":{"values":["student","teacher"]}},
+        "variants":{"answers":{"audience":"teacher"}},"active":"answers"},
+        "variables":{"who":{"$by":"audience","student":"reader","teacher":"professor"}}});
+    let src = Source::new(md);
+    let p = Parser::new().read(0, &src, &cfg).unwrap();
+    assert_eq!(p.blocks().map(|b| &*b.text.value).collect::<Vec<_>>(), ["Hi professor! Yes", "Public", ":var{who}"]);
+    let text = &p.block(0).unwrap().text;
+    let base = p.range(0).unwrap().start.utf16;
+    assert_eq!(base + text.original(4).unwrap(), md.find(":var").unwrap());
+    assert_eq!(base + text.original(14).unwrap(), md.find("Yes").unwrap());
+}
+
+#[test]
+fn verse_ruby_language_and_footnotes_retain_semantics() {
+    let p =
+        Document::markdown(":::verse\nفجر || سلام\nنور || فلك\n:::\n\n{花|はな} [^n]\n\n[^n]: הערה\n").parse(0).unwrap();
+    assert!(p.block(0).unwrap().verse);
+    assert_eq!(&*p.block(0).unwrap().text.value, "فجر\tسلام\nنور\tفلك");
+    let s = &p.block(1).unwrap().text.spans;
+    assert!(matches!(&s[0].role,Inline::Ruby(text,_) if &**text=="はな"));
+    assert!(matches!(&s.last().unwrap().role,Inline::Footnote(id) if &**id=="n"));
+    assert_eq!(p.block(2).unwrap().footnote.as_deref(), Some("n"));
+}
+
+#[test]
+fn resets_scanner_after_a_broken_fence_and_rejects_executable_metadata() {
+    let mut parser = Parser::new();
+    let bad = Source::new("---js\nreturn process.exit(1)\n---\n~~~plain\nbody");
+    let p = parser.read(0, &bad, &json!({})).unwrap();
+    assert_eq!(p.diagnostics.iter().map(|d| d.code).collect::<Vec<_>>(), ["invalidFrontmatter", "unclosedCodeBlock"]);
+    let p = parser.read(1, &Source::new("Hello"), &json!({})).unwrap();
+    assert!(p.diagnostics.is_empty());
+    assert_eq!(p.range(0).unwrap().start, Offset::ZERO);
+}
+
+#[test]
+fn generated_markup_always_returns_scalar_aligned_block_bounds() {
+    let tokens = [
+        "\n",
+        "\n\n",
+        "\r\n",
+        "👩‍🔬",
+        "بَ",
+        "あ",
+        "{",
+        ":",
+        " ",
+        "*",
+        "## ",
+        "~",
+        "[",
+        "]",
+        "|",
+        "!",
+        "\\",
+        "}",
+        ":::",
+        "::resource",
+        "$",
+        "..",
+        "^",
+        "\t",
+        ":var{x}",
+        ":when[",
+        "'",
+        "\x60",
+        "---",
+        "_",
+        "中",
+        "a",
+        "- ",
+        "123.",
+        "0",
+        "😇",
+    ];
+    let mut state = 0xfeb2190du32;
+    let mut parser = Parser::new();
+    let config = json!({"variables":{"x":"👋"}});
+    for round in 0..2500 {
+        let mut s = String::new();
+        for _ in 0..3 + round % 64 {
+            state = state.wrapping_mul(1664525).wrapping_add(1013904223);
+            s.push_str(tokens[(state as usize >> 8) % tokens.len()]);
+        }
+        let src = Source::new(s.as_str());
+        let Ok(ch) = parser.read(0, &src, &config) else {
+            continue;
+        };
+        let mut last = 0;
+        for (i, b) in ch.blocks().enumerate() {
+            let r = ch.range(i).unwrap();
+            assert!(last <= r.start.utf8 && r.start.utf8 <= r.end.utf8, "{s:?}");
+            assert_eq!(src.at_utf16(r.start.utf16).unwrap(), r.start, "{s:?}");
+            assert_eq!(src.at_utf16(r.end.utf16).unwrap(), r.end, "{s:?}");
+            assert_eq!(b.text.units(), b.text.value.encode_utf16().count());
+            last = r.start.utf8;
+        }
+    }
+}

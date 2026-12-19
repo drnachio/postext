@@ -1,0 +1,347 @@
+//! Conditional text is a view of one immutable source. Keep a sparse map
+//! for edited regions, and borrow all ordinary chapters unchanged.
+use super::{
+    Annotation, At, BlockKind,
+    conditions::Scope,
+    delta,
+    extended::{attrs, fence},
+};
+use crate::{Offset, Result, Source};
+use serde_json::Value;
+use std::borrow::Cow;
+use std::sync::Arc;
+
+#[derive(Clone, Copy)]
+struct Segment {
+    unit: usize,
+    source: usize,
+    fixed: bool,
+}
+
+pub(super) struct Projection<'a> {
+    pub text: Cow<'a, str>,
+    map: Vec<Segment>,
+    layers: Vec<Vec<Segment>>,
+    pending: Vec<(usize, Annotation)>,
+}
+
+impl Projection<'_> {
+    pub fn changed(&self) -> bool {
+        !self.map.is_empty() || !self.layers.is_empty()
+    }
+    pub fn original(&self, unit: usize) -> usize {
+        let n = self.layers.iter().rev().fold(unit, |n, layer| Self::lookup(layer, n));
+        Self::lookup(&self.map, n)
+    }
+    fn lookup(map: &[Segment], unit: usize) -> usize {
+        let i = map.partition_point(|j| j.unit <= unit);
+        if i == 0 {
+            return unit;
+        }
+        let segment = map[i - 1];
+        segment.source + if segment.fixed { 0 } else { unit - segment.unit }
+    }
+    pub fn restore(&self, source: &Source, front: Offset, blocks: &mut [At]) -> Result<()> {
+        let mut expansions = Vec::new();
+        // An inserted word can cover just one position in the exchange
+        // source map. Retain the whole expression for native selections.
+        for (index, map) in std::iter::once(&self.map).chain(self.layers.iter()).enumerate() {
+            for pair in map.windows(2).filter(|pair| pair[0].fixed && pair[1].source > pair[0].source) {
+                let original = |n| {
+                    if index == 0 {
+                        return n;
+                    }
+                    let n = self.layers[..index - 1].iter().rev().fold(n, |n, layer| Self::lookup(layer, n));
+                    Self::lookup(&self.map, n)
+                };
+                expansions.push(original(pair[0].source)..original(pair[1].source));
+            }
+        }
+        expansions.sort_unstable_by_key(|r| r.start);
+        expansions.dedup();
+        let mut pending = self.pending.iter().peekable();
+        let last = blocks.iter().rposition(|(_, b)| is_text(&b.kind));
+        for (i, (start, block)) in blocks.iter_mut().enumerate() {
+            let from = start.utf16;
+            let base = if matches!(block.kind, BlockKind::Paragraph) && from > 0 {
+                self.original(from - 1) + 1
+            } else {
+                self.original(from)
+            };
+            let block_end = block.length.utf16;
+            let end = self.original(from + block_end);
+            let original = |n: usize| self.original(from + n).saturating_sub(base);
+            *start = source.at_utf16(front.utf16 + base)?;
+            block.length = delta(*start, source.at_utf16(front.utf16 + end)?);
+            let first = expansions.partition_point(|r| r.start < base);
+            let stop = expansions.partition_point(|r| r.start < end);
+            if first < stop {
+                block.text.expansions = expansions[first..stop].iter().map(|r| r.start - base..r.end - base).collect();
+            }
+            let text = block.text.clone();
+            block.text.set_map((0..text.units()).map(|i| original(text.original(i).unwrap())));
+            if text.spans.iter().any(|s| s.replacement.is_some()) {
+                for span in Arc::make_mut(&mut block.text.spans) {
+                    if let Some(r) = &mut span.replacement {
+                        *r = original(r.start)..original(r.end);
+                    }
+                }
+            }
+            if !block.annotations.is_empty() {
+                for a in Arc::make_mut(&mut block.annotations) {
+                    a.range = original(a.range.start as usize) as i64..original(a.range.end as usize) as i64;
+                }
+            }
+            if is_text(&block.kind) && pending.peek().is_some_and(|(at, _)| *at <= from + block_end || last == Some(i))
+            {
+                let mut marks = block.annotations.to_vec();
+                while pending.peek().is_some_and(|(at, _)| *at <= from + block_end || last == Some(i)) {
+                    let (_, mark) = pending.next().unwrap();
+                    let mut mark = mark.clone();
+                    if mark.range.is_empty()
+                        && let Some(interval) =
+                            expansions.get(expansions.partition_point(|r| r.start < mark.range.start as usize))
+                        && interval.start == mark.range.start as usize
+                    {
+                        mark.range.end = interval.end as i64;
+                    }
+                    mark.range = (mark.range.start - base as i64)..(mark.range.end - base as i64);
+                    marks.push(mark);
+                }
+                block.annotations = marks.into();
+            }
+        }
+        Ok(())
+    }
+
+    fn install(&mut self, mut out: Writer) {
+        let n = units(&self.text);
+        out.map.push(Segment { unit: out.units, source: n, fixed: false });
+        self.text = Cow::Owned(out.text);
+        self.layers.push(out.map);
+    }
+}
+fn is_text(kind: &BlockKind) -> bool {
+    matches!(kind, BlockKind::Heading(_) | BlockKind::Paragraph | BlockKind::Quote | BlockKind::ListItem(..))
+}
+mod anchors;
+mod glossary;
+
+#[derive(Default)]
+struct Writer {
+    text: String,
+    units: usize,
+    map: Vec<Segment>,
+}
+
+fn units(text: &str) -> usize {
+    Offset::len_of(text).utf16
+}
+
+impl Writer {
+    fn push(&mut self, text: &str, at: usize, fixed: bool) {
+        if text.is_empty() {
+            return;
+        }
+        if self.map.last().is_none_or(|j| fixed || j.fixed || at != j.source + self.units - j.unit) {
+            self.map.push(Segment { unit: self.units, source: at, fixed });
+        }
+        self.text.push_str(text);
+        self.units += units(text);
+    }
+    fn inline(&mut self, mut s: &str, mut at: usize, scope: &Scope<'_>, depth: usize) {
+        if depth >= 32 {
+            self.push(s, at, false);
+            return;
+        }
+        while let Some(i) = s.find([':', '\x60', '\\']) {
+            let before = &s[..i];
+            self.push(before, at, false);
+            at += units(before);
+            s = &s[i..];
+            let mut end = 1;
+            let mut copy = true;
+            if let Some(escaped) = s.strip_prefix('\\') {
+                end += escaped.chars().next().map_or(0, char::len_utf8);
+            } else if s.starts_with('\x60') {
+                let rest = s.trim_start_matches('\x60');
+                end = s.len() - rest.len();
+                if let Some(n) = rest.find(&s[..end]) {
+                    end = 2 * end + n;
+                }
+            } else if let Some(rest) = s.strip_prefix(":var{")
+                && let Some((name, _)) = rest.split_once('}')
+            {
+                end = 6 + name.len();
+                if let Some(value) = scope.variable(name.trim()) {
+                    self.push(value, at, true);
+                    copy = false;
+                } else if !name.trim().is_empty() {
+                    self.push(&format!("[{}]", name.trim()), at, true);
+                    copy = false;
+                }
+            } else if let Some(rest) = s.strip_prefix(":when[")
+                && let Some(close) = bracket(rest)
+                && let Some(tail) = rest[close + 1..].strip_prefix('{')
+                && let Some((test, _)) = tail.split_once('}')
+            {
+                end = 9 + close + test.len();
+                if scope.test(test) {
+                    self.inline(&rest[..close], at + 6, scope, depth + 1);
+                }
+                copy = false;
+            }
+            if copy {
+                self.push(&s[..end], at, false);
+            }
+            at += units(&s[..end]);
+            s = &s[end..];
+        }
+        self.push(s, at, false);
+    }
+}
+
+fn bracket(s: &str) -> Option<usize> {
+    let mut nesting = 0;
+    let mut escaped = false;
+    for (i, c) in s.char_indices() {
+        if escaped {
+            escaped = false;
+            continue;
+        }
+        match c {
+            '\\' => escaped = true,
+            '[' => nesting += 1,
+            ']' if nesting == 0 => return Some(i),
+            ']' => nesting -= 1,
+            _ => (),
+        }
+    }
+    None
+}
+
+#[derive(Clone, Copy)]
+struct Frame {
+    colons: usize,
+    visible: bool,
+    chain: Option<bool>,
+}
+
+pub(super) fn read<'a>(body: &'a str, config: &Value) -> Projection<'a> {
+    let mut p = conditions(body, config);
+    if p.text.contains(":gls") || p.text.contains(":Gls") {
+        glossary::expand(&mut p, &config["glossary"]);
+    }
+    if p.text.contains(":index") || p.text.contains(":anchor{") || p.text.contains("]{#") {
+        anchors::extract(&mut p, config["codeStyle"]["blocks"] != false);
+    }
+    p
+}
+
+fn conditions<'a>(body: &'a str, config: &Value) -> Projection<'a> {
+    let unchanged = || Projection { text: Cow::Borrowed(body), map: Vec::new(), layers: vec![], pending: vec![] };
+    if !(body.contains(":when") || body.contains(":var{") || body.contains("when=") || body.contains("when ")) {
+        return unchanged();
+    }
+    let scope = Scope::new(config);
+    let mut stack = Vec::<Frame>::new();
+    let mut section = None;
+    let mut code: Option<&str> = None;
+    let mut last = None;
+    let mut out = Writer::default();
+    let mut at = 0;
+    for raw in body.split_inclusive('\n') {
+        let line = raw.strip_suffix('\n').unwrap_or(raw);
+        let t = line.trim();
+        let heading = t.len() - t.trim_start_matches('#').len();
+        let heading =
+            if (1..=6).contains(&heading) && t[heading..].starts_with(char::is_whitespace) { heading } else { 0 };
+        if code.is_none()
+            && section.is_some_and(|(level, depth)| heading > 0 && heading <= level && depth == stack.len())
+        {
+            section = None;
+        }
+        let visible = stack.last().is_none_or(|f| f.visible) && section.is_none();
+        let mut keep = visible;
+        let mut literal = true;
+        if let Some(marker) = code {
+            if t.starts_with(marker) && t.trim_matches(marker.chars().next().unwrap()).is_empty() {
+                code = None;
+            }
+        } else if let Some((marker, ..)) = fence(line) {
+            code = Some(marker);
+        } else {
+            literal = false;
+            let rest = t.trim_start_matches(':');
+            let n = t.len() - rest.len();
+            let name = rest.trim_start().split(['{', ' ', '\t']).next().unwrap_or("");
+            let blob = t.strip_suffix('}').and_then(|s| s.rsplit_once('{')).map_or("", |(_, x)| x);
+            if n >= 3 && matches!(name, "when" | "otherwise") {
+                let already = name == "otherwise" && last.take().unwrap_or(true);
+                let show = visible && !already && scope.test(blob);
+                stack.push(Frame { colons: n, visible: show, chain: Some(already || show) });
+                keep = false;
+                last = None;
+            } else if n >= 3 && rest.is_empty() {
+                if let Some(i) = stack.iter().rposition(|f| n == 3 || f.colons == n) {
+                    let frame = stack[i];
+                    last = frame.chain;
+                    keep &= last.is_none();
+                    stack.truncate(i);
+                    if section.is_some_and(|(_, d)| d > i) {
+                        section = None;
+                    }
+                }
+            } else {
+                if !t.is_empty() {
+                    last = None;
+                }
+                if visible
+                    && scope.read_attrs
+                    && (heading != 0 || n >= 2)
+                    && blob.contains("when")
+                    && let Some(test) = attrs(blob).get("when")
+                    && !scope.test(test)
+                {
+                    if heading != 0 {
+                        section = Some((heading, stack.len()));
+                    }
+                    keep = false;
+                }
+                if n >= 3
+                    && !name.is_empty()
+                    && !matches!(
+                        name,
+                        "pagebreak"
+                            | "numbering"
+                            | "columnbreak"
+                            | "space"
+                            | "toc"
+                            | "index"
+                            | "bibliography"
+                            | "solutions"
+                    )
+                {
+                    stack.push(Frame { colons: n, visible: keep, chain: None });
+                }
+            }
+        }
+        if keep {
+            if literal {
+                out.push(line, at, false);
+            } else {
+                out.inline(line, at, &scope, 0);
+            }
+        }
+        at += units(line);
+        if raw.ends_with('\n') {
+            out.push("\n", at, false);
+            at += 1;
+        }
+    }
+    if out.text == body {
+        return unchanged();
+    }
+    out.map.push(Segment { unit: out.units, source: at, fixed: false });
+    Projection { text: Cow::Owned(out.text), map: out.map, layers: vec![], pending: vec![] }
+}

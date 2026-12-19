@@ -1,0 +1,348 @@
+use super::FrontMatter;
+use crate::sequence::Sequence;
+use crate::{Diagnostic, Offset, SourceRange};
+use serde_json::Value;
+use std::collections::BTreeMap;
+use std::ops::Range;
+use std::sync::Arc;
+
+/// Attributes as authored, in a stable order.
+pub type Attributes = BTreeMap<String, String>;
+
+/// Logical address in a particular revision. A structural splice can change
+/// later ordinals. Check the revision returned by the owning session.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Default)]
+pub struct BlockId {
+    /// Zero-based chapter.
+    pub chapter: usize,
+    /// Logical block ordinal within the chapter.
+    pub index: usize,
+}
+
+/// Role of a list marker.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ListKind {
+    /// Bullet item.
+    Bullet,
+    /// Numbered item.
+    Ordered,
+    /// Task, with its checked state.
+    Task(bool),
+}
+
+/// Logical block before text measurement.
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum BlockKind {
+    /// Prose, a footnote definition or a stanza.
+    Paragraph,
+    /// Heading from one to six.
+    Heading(u8),
+    /// A block quotation.
+    Quote,
+    /// List level, marker and explicit starting number.
+    ListItem(ListKind, u8, Option<u32>),
+    /// Open a named scope. Its attributes apply until the matching end.
+    Begin(Arc<str>),
+    /// Close a named scope.
+    End(Arc<str>),
+    /// Page break, numbering, contents, index or another named instruction.
+    Directive(Arc<str>),
+    /// Reference to a resource, including an inline Markdown table or image.
+    Resource(Arc<str>),
+    /// Display equation, with its TeX source.
+    Math(Arc<str>),
+    /// Verbatim listing with optional language.
+    Code(Arc<str>),
+    /// Music notation with format name.
+    Score(Arc<str>),
+    /// Diagram source with format name.
+    Diagram(Arc<str>),
+}
+
+impl BlockKind {
+    /// Public content-block name used at the host boundary.
+    pub fn name(&self) -> &'static str {
+        match self {
+            Self::Paragraph => "paragraph",
+            Self::Heading(_) => "heading",
+            Self::Quote => "blockquote",
+            Self::ListItem(..) => "listItem",
+            Self::Begin(_) => "containerStart",
+            Self::End(_) => "containerEnd",
+            Self::Directive(_) => "directive",
+            Self::Resource(_) => "resourceBlock",
+            Self::Math(_) => "mathDisplay",
+            Self::Code(_) => "code",
+            Self::Score(_) => "score",
+            Self::Diagram(_) => "diagram",
+        }
+    }
+}
+
+/// A semantic run of text. Values are retained for reflowable publication
+/// independently of the final glyphs or any chosen graphics backend.
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum Inline {
+    /// Ordinary formatted text.
+    Text,
+    /// A verbatim code span.
+    Code,
+    /// Hyperlink destination.
+    Link(Arc<str>),
+    /// Anchor or resource id. The authored attributes select the label form.
+    Reference(Arc<str>),
+    /// Footnote id.
+    Footnote(Arc<str>),
+    /// TeX for an inline formula.
+    Math(Arc<str>),
+    /// Bracketed citation cluster.
+    Citation(Arc<str>),
+    /// Ruby reading and whether its annotation covers the whole group.
+    Ruby(Arc<str>, bool),
+    /// A styled object, with its original label or alternative text.
+    Object(Arc<str>, Arc<str>),
+    /// A named mark such as a script, direction, emphasis or book title.
+    Mark(Arc<str>),
+}
+
+/// Style of a semantic text run.
+#[derive(Clone, Debug, PartialEq, Eq, Default)]
+pub struct Marks {
+    /// Strong emphasis.
+    pub bold: bool,
+    /// Emphasis.
+    pub italic: bool,
+    /// Underlined text.
+    pub underline: bool,
+    /// Struck text.
+    pub strike: bool,
+}
+
+/// A run covering a half-open range in the block's display text.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Span {
+    /// UTF-16 code units in the displayed text.
+    pub range: Range<usize>,
+    /// Text emphasis independent of semantic role.
+    pub marks: Marks,
+    /// Meaning of this run.
+    pub role: Inline,
+    /// Additional authored properties.
+    pub attrs: Attributes,
+    /// Authored range for a replacement object, relative to the block in UTF-16.
+    pub replacement: Option<Range<usize>>,
+}
+
+/// A piecewise linear map. Only a jump away from the previous source
+/// position needs a new record. Ordinary paragraphs need no records.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct Jump {
+    pub display: u32,
+    pub original: u32,
+}
+
+/// Text and its relationship to the original source.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Text {
+    /// Displayed text before numbering or reference resolution.
+    pub value: Arc<str>,
+    /// Runs in logical order.
+    pub spans: Arc<[Span]>,
+    pub(super) units: usize,
+    pub(super) first: usize,
+    pub(super) jumps: Arc<[Jump]>,
+    pub(super) expansions: Arc<[Range<usize>]>,
+}
+
+impl Text {
+    /// UTF-16 length in the display text.
+    pub fn units(&self) -> usize {
+        self.units
+    }
+    /// UTF-16 offset in the raw block for a code unit of display text.
+    /// The end of the last character maps immediately after that character.
+    pub fn original(&self, unit: usize) -> Option<usize> {
+        if unit > self.units {
+            return None;
+        }
+        let i = self.jumps.partition_point(|j| j.display as usize <= unit);
+        Some(if i == 0 {
+            self.first + unit
+        } else {
+            let j = self.jumps[i - 1];
+            j.original as usize + unit - j.display as usize
+        })
+    }
+
+    /// Convert a nonempty display range to a block-local UTF-16 interval.
+    /// Opening and closing delimiters are excluded, but a generated object
+    /// covers the original expression from which it was produced.
+    pub fn original_range(&self, units: Range<usize>) -> Option<Range<usize>> {
+        if units.start > units.end || units.end > self.units {
+            return None;
+        }
+        let start = self.original(units.start)?;
+        if units.is_empty() {
+            return Some(start..start);
+        }
+        let at = self.spans.partition_point(|span| span.range.end <= units.start);
+        let last = self.spans.partition_point(|span| span.range.start < units.end);
+        let start = self.spans.get(at).and_then(|s| s.replacement.as_ref()).map_or(start, |r| r.start);
+        let end = last
+            .checked_sub(1)
+            .and_then(|i| self.spans.get(i))
+            .and_then(|s| s.replacement.as_ref())
+            .map_or(self.original(units.end - 1)? + 1, |r| r.end);
+        let start = self.expansion(start).map_or(start, |r| r.start);
+        let end = self.expansion(end.saturating_sub(1)).map_or(end, |r| r.end);
+        Some(start..end.max(start))
+    }
+
+    fn expansion(&self, unit: usize) -> Option<&Range<usize>> {
+        let i = self.expansions.partition_point(|r| r.end <= unit);
+        self.expansions.get(i).filter(|r| r.contains(&unit))
+    }
+
+    pub(crate) fn plain(value: &str, first: usize) -> Self {
+        let units = Offset::len_of(value).utf16;
+        let spans = if units == 0 {
+            vec![]
+        } else {
+            vec![Span {
+                range: 0..units,
+                marks: Marks::default(),
+                role: Inline::Text,
+                attrs: Attributes::new(),
+                replacement: None,
+            }]
+        };
+        Self {
+            value: value.into(),
+            spans: spans.into(),
+            units,
+            first,
+            jumps: Arc::default(),
+            expansions: Arc::default(),
+        }
+    }
+}
+
+/// An inline annotation anchored to the source before layout.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Annotation {
+    /// Mark name such as index or anchor.
+    pub name: Arc<str>,
+    /// Visible wording.
+    pub label: Arc<str>,
+    /// Mark-specific properties.
+    pub attrs: Attributes,
+    /// Original UTF-16 interval relative to the owning block. A mark
+    /// before the first visible character may start at a negative offset.
+    pub range: Range<i64>,
+}
+
+/// One logical block. Its source position is held by the chapter index
+/// so edits can shift later blocks without rewriting their text or geometry.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Block {
+    /// Editorial role.
+    pub kind: BlockKind,
+    /// Authored attributes and scope.
+    pub attrs: Attributes,
+    /// Semantic runs, including their source correspondence.
+    pub text: Text,
+    /// Length of the block's public source range in original coordinates.
+    pub length: Offset,
+    /// Content of a table, definition list, notation or other rich block.
+    pub model: Option<Arc<Value>>,
+    /// Index entries and independent anchors.
+    pub annotations: Arc<[Annotation]>,
+    /// Language of the block, including inherited scopes.
+    pub language: Option<Arc<str>>,
+    /// Explicit or inherited base direction.
+    pub direction: Option<Arc<str>>,
+    /// Footnote defined by this paragraph.
+    pub footnote: Option<Arc<str>>,
+    /// Whether this continues a paragraph after a display equation.
+    pub continues: bool,
+    /// Whether line boundaries are significant.
+    pub verse: bool,
+}
+
+impl Block {
+    pub(super) fn new(kind: BlockKind, length: Offset) -> Self {
+        Self {
+            kind,
+            length,
+            attrs: Attributes::new(),
+            text: Text::plain("", 0),
+            model: None,
+            annotations: Arc::default(),
+            language: None,
+            direction: None,
+            footnote: None,
+            continues: false,
+            verse: false,
+        }
+    }
+}
+
+/// A parsed chapter with logarithmic position lookup in both source units.
+#[derive(Clone, Debug)]
+pub struct ParsedChapter {
+    /// Parsed preamble with its original length.
+    pub front: FrontMatter,
+    /// Parser diagnostics.
+    pub diagnostics: Arc<[Diagnostic]>,
+    pub(crate) number: usize,
+    pub(crate) leading: Offset,
+    pub(crate) blocks: Sequence<Arc<Block>>,
+}
+
+impl ParsedChapter {
+    /// Number of semantic blocks, including nonprinting instructions.
+    pub fn len(&self) -> usize {
+        self.blocks.len()
+    }
+    /// Whether this chapter has no blocks.
+    pub fn is_empty(&self) -> bool {
+        self.blocks.len() == 0
+    }
+    /// Logical order, independent of later visual reordering.
+    pub fn blocks(&self) -> impl Iterator<Item = &Block> {
+        self.blocks.iter().map(AsRef::as_ref)
+    }
+    /// Borrow one block.
+    pub fn block(&self, index: usize) -> Option<&Block> {
+        self.blocks.get(index).map(AsRef::as_ref)
+    }
+    /// Block start and end in the original chapter file.
+    pub fn range(&self, index: usize) -> Option<SourceRange> {
+        let block = self.block(index)?;
+        let start = self.leading + self.blocks.prefix(index);
+        Some(SourceRange { chapter: self.number, start, end: start + block.length })
+    }
+    /// Original chapter interval of an annotation, even when the mark
+    /// occurs before the block it belongs to.
+    pub fn annotation_units(&self, index: usize, number: usize) -> Option<Range<usize>> {
+        let mark = self.block(index)?.annotations.get(number)?;
+        let base = i64::try_from(self.range(index)?.start.utf16).ok()?;
+        Some(
+            usize::try_from(base.checked_add(mark.range.start)?).ok()?
+                ..usize::try_from(base.checked_add(mark.range.end)?).ok()?,
+        )
+    }
+
+    /// Locate the block containing an original byte offset. Whitespace between
+    /// blocks has no owner. An insertion at a block end belongs to that block.
+    pub fn block_at(&self, byte: usize) -> Option<usize> {
+        let byte = byte.checked_sub(self.leading.utf8)?;
+        let (i, start, b) = self.blocks.locate(|_, end| byte < end.utf8).or_else(|| {
+            let i = self.len().checked_sub(1)?;
+            Some((i, self.blocks.prefix(i), self.blocks.get(i)?))
+        })?;
+        (byte <= start.utf8 + b.length.utf8).then_some(i)
+    }
+}

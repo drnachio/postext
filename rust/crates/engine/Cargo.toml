@@ -21,3 +21,4 @@ postext-colorlut = { path = "../colorlut" }
 wuff = { version = "0.2.10", default-features = false, features = ["brotli"] }
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 unicode-segmentation = "1.14"
+yaml-rust2 = { version = "0.13.2", default-features = false }

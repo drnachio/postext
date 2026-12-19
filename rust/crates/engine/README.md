@@ -82,3 +82,45 @@ The bundled resource labels are data from Postext's existing multilingual
 tables. Compare `node rust/migration/resource-data.mjs` to
 [data/resource-types.json](data/resource-types.json) when labels change.
 That development check is independent of Cargo build and runtime.
+
+## Read structured Markdown
+
+```rust
+use postext_engine::{Document, BlockKind, Parser, Result};
+
+fn inspect() -> Result<()> {
+    let source = "# First\n\nRead **this** first.";
+    let book = Document::markdown(source);
+    let mut parser = Parser::new();
+    let chapter = parser.chapter(&book, 0)?;
+    assert_eq!(chapter.block(0).unwrap().kind, BlockKind::Heading(1));
+    let prose = chapter.block(1).unwrap();
+    let range = chapter.range(1).unwrap();
+    assert_eq!(&*prose.text.value, "Read this first.");
+    let run = prose.text.spans.iter().find(|r| r.marks.bold).unwrap();
+    let authored = prose.text.original_range(run.range.clone()).unwrap();
+    let input = &book.chapter(0).unwrap().source;
+    let a = input.at_utf16(range.start.utf16 + authored.start)?;
+    let b = input.at_utf16(range.start.utf16 + authored.end)?;
+    assert_eq!(input.slice(a.utf8..b.utf8)?, "this");
+    Ok(())
+}
+```
+
+`Document::parse` is the one-shot version. Reuse a `Parser` to retain scratch
+buffers between chapters. `ParsedChapter::range` includes the front matter
+offset in its origin. `Text::original` is a block-local UTF-16 position, like
+the exchange source map after subtracting the block start. Select a whole
+generated object or variable with `Text::original_range`. An invisible index
+mark can precede its owner. `ParsedChapter::annotation_units` returns the
+mark's location in the original chapter.
+
+The model separates structural blocks, displayed text, marks, annotations
+and rich payloads. Scope and source identity survive parsing. Block ordinals
+belong to one revision. For source-preserving edits use `Document::replace`
+on the original text. Do not regenerate the file from display strings.
+
+See [the comparison protocol](../../migration/CONFORMANCE.md) for measured
+coverage. Raw BibTeX, notation, figure and comic payloads still require a
+specialized consumer. This parser does not execute front matter, recognize
+arbitrary YAML tags, fetch links or initiate a host fallback.

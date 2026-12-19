@@ -1,0 +1,217 @@
+//! Native structured reading of Postext Markdown.
+mod callouts;
+mod conditions;
+mod decode;
+mod extended;
+mod front;
+mod gfm;
+mod inline;
+mod model;
+mod quotes;
+mod rewrite;
+mod text;
+
+use crate::sequence::Sequence;
+use crate::{Diagnostic, Document, Error, Offset, Result, Source, SourceRange};
+pub use front::FrontMatter;
+pub use model::{
+    Annotation, Attributes, Block, BlockId, BlockKind, Inline, ListKind, Marks, ParsedChapter, Span, Text,
+};
+use postext_parse::{ChapterArena, ChapterParser, arena::*};
+use serde_json::Value;
+use std::collections::BTreeMap;
+use std::sync::Arc;
+
+pub(super) type At = (Offset, Block);
+type Links = BTreeMap<String, String>;
+
+struct Options<'a> {
+    flags: u32,
+    space_breaks: bool,
+    exercise: usize,
+    config: &'a Value,
+    links: Links,
+}
+
+impl<'a> Options<'a> {
+    fn new(config: &'a Value) -> Self {
+        let mut flags = 0;
+        if config["codeStyle"]["blocks"] != false {
+            flags |= OPT_FENCES;
+        }
+        if config["codeStyle"]["indentedCode"] == true {
+            flags |= OPT_INDENTED_CODE;
+        }
+        if config["scoreStyle"]["enabled"] != false {
+            flags |= OPT_SCORES;
+        }
+        if config["diagrams"]["enabled"] != false {
+            flags |= OPT_DIAGRAMS;
+        }
+        if config["markdown"]["compat"] != "none" {
+            flags |= OPT_GFM;
+        }
+        if config["bodyText"]["plusUnderline"] == true {
+            flags |= OPT_PLUS_UNDERLINE;
+        }
+        let space_breaks = flags & OPT_GFM != 0 && config["markdown"]["trailingSpaceBreaks"] != false;
+        Self { flags, space_breaks, config, links: Links::new(), exercise: 0 }
+    }
+
+    fn has(&self, flag: u32) -> bool {
+        self.flags & flag != 0
+    }
+}
+
+/// Reusable scanner state. No handle or borrowed buffer escapes a parse.
+#[derive(Default)]
+pub struct Parser {
+    scanner: ChapterParser,
+    arena: ChapterArena,
+    units: Vec<u32>,
+}
+
+impl Parser {
+    /// Start a reusable native reader.
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Parse one selected chapter, in the project's rule context.
+    pub fn chapter(&mut self, book: &Document, index: usize) -> Result<ParsedChapter> {
+        let chapter = book.chapter(index).ok_or(Error::InvalidPosition)?;
+        self.read(index, &chapter.source, book.config())
+    }
+
+    /// Parse raw source with explicit editorial settings.
+    pub fn read(&mut self, chapter: usize, source: &Source, config: &Value) -> Result<ParsedChapter> {
+        if source.len().utf8 > u32::MAX as usize / 2 {
+            return Err(Error::Limit("chapter size"));
+        }
+        let text = source.text();
+        let mut issues = Vec::new();
+        let front = front::read(chapter, &text, &mut issues);
+        let body = &text[front.body.utf8..];
+        let projected = rewrite::read(body, config);
+        let input = projected.text.as_ref();
+        let mut options = Options::new(config);
+        let mut extra = extended::Extra::default();
+        let extended = input.contains("::bank")
+            || input.contains("::section")
+            || !self.scanner.parse(input, options.flags, &mut self.arena);
+        if extended {
+            if options.has(OPT_GFM) && input.contains("]:") {
+                options.links = gfm::definitions(input);
+            }
+            if !self.scanner.parse_extended(input, options.flags, &mut self.arena, |lines, i| {
+                extra.consume(input, lines, i, &options)
+            }) {
+                return Err(Error::Unsupported(format!("unresolved Markdown construct in chapter {chapter}")));
+            }
+        }
+        let cursor = Cursor::new(input, &mut self.units);
+        let mut blocks = Vec::with_capacity(self.arena.block_count() as usize);
+        for row in self.arena.blocks_u32.as_chunks::<BLOCK_STRIDE>().0 {
+            if row[0] == BLK_EXTENSION {
+                if let Some(items) = extra.items.remove(&row[11]) {
+                    for (_, b) in &items {
+                        match &b.kind {
+                            BlockKind::Begin(name) if &**name == "exercise" => options.exercise += 1,
+                            BlockKind::End(name) if &**name == "exercise" => {
+                                options.exercise = options.exercise.saturating_sub(1)
+                            }
+                            _ => (),
+                        }
+                    }
+                    blocks.extend(items);
+                }
+            } else {
+                blocks.push(decode::block(&cursor, &options, &self.arena, row)?);
+            }
+        }
+        for issue in self.arena.issues_u32.as_chunks::<ISSUE_STRIDE>().0 {
+            let code = match issue[0] {
+                ISSUE_STRAY_FENCE => "strayFence",
+                ISSUE_UNCLOSED_CONTAINER => "unclosedContainer",
+                _ => "unclosedMathBlock",
+            };
+            extra.issues.push((code, issue[1] as usize, issue[2] as usize));
+        }
+        extra.finish(&cursor, &mut blocks);
+        quotes::resolve(&mut blocks, config);
+        for (code, start, end) in extra.issues {
+            let start = source.at_utf16(front.body.utf16 + projected.original(start))?;
+            let end = source.at_utf16(front.body.utf16 + projected.original(end))?;
+            issues.push(Diagnostic::warning(code, code).at(SourceRange { chapter, start, end }));
+        }
+        if projected.changed() {
+            projected.restore(source, front.body, &mut blocks)?;
+        } else {
+            for (at, _) in &mut blocks {
+                *at = front.body + *at;
+            }
+        }
+        let leading = blocks.first().map_or(source.len(), |entry| entry.0);
+        let mut iter = blocks.into_iter().peekable();
+        let mut parts = Vec::with_capacity(iter.len());
+        while let Some((at, b)) = iter.next() {
+            let end = iter.peek().map_or(source.len(), |entry| entry.0);
+            if end.utf8 < at.utf8 || end.utf16 < at.utf16 {
+                return Err(Error::InvalidPosition);
+            }
+            parts.push((Arc::new(b), delta(at, end)));
+        }
+        Ok(ParsedChapter {
+            number: chapter,
+            front,
+            diagnostics: issues.into(),
+            leading,
+            blocks: Sequence::from_items(parts),
+        })
+    }
+}
+
+fn delta(a: Offset, b: Offset) -> Offset {
+    Offset { utf8: b.utf8 - a.utf8, utf16: b.utf16 - a.utf16 }
+}
+
+impl Document {
+    /// Borrow the chapter's Markdown and parse its structure without a host.
+    pub fn parse(&self, chapter: usize) -> Result<ParsedChapter> {
+        Parser::new().chapter(self, chapter)
+    }
+}
+
+/// Decoder for the arena's UTF-16 indices. ASCII needs no offset table.
+struct Cursor<'a> {
+    text: &'a str,
+    bytes: &'a [u32],
+}
+
+impl<'a> Cursor<'a> {
+    fn new(text: &'a str, bytes: &'a mut Vec<u32>) -> Self {
+        bytes.clear();
+        if !text.is_ascii() {
+            for (i, c) in text.char_indices() {
+                bytes.push(i as u32);
+                if c.len_utf16() == 2 {
+                    bytes.push(u32::MAX);
+                }
+            }
+            bytes.push(text.len() as u32);
+        }
+        Self { text, bytes }
+    }
+    fn at(&self, unit: u32) -> Result<Offset> {
+        let utf16 = unit as usize;
+        let utf8 =
+            if self.bytes.is_empty() { utf16 } else { *self.bytes.get(utf16).ok_or(Error::InvalidPosition)? as usize };
+        if utf8 > self.text.len() {
+            return Err(Error::InvalidPosition);
+        }
+        Ok(Offset { utf8, utf16 })
+    }
+    fn slice(&self, a: u32, b: u32) -> Result<&str> {
+        self.text.get(self.at(a)?.utf8..self.at(b)?.utf8).ok_or(Error::InvalidPosition)
+    }
+}

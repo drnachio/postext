@@ -1,0 +1,576 @@
+//! Inline reader for runs the compact arena leaves to its caller. Every
+//! transformation emits its source position at the same time as the text.
+use super::{Annotation, Attributes, Block, BlockKind, Inline, Marks, Options, extended::attrs, gfm, text::Builder};
+use postext_parse::arena::OPT_PLUS_UNDERLINE;
+use postext_parse::edges::{is_ruby_base_char, trim_line};
+use postext_parse::utf16::utf16_len;
+use std::ops::Range;
+use unicode_segmentation::UnicodeSegmentation;
+
+fn units(s: &str) -> usize {
+    utf16_len(s.as_bytes()) as usize
+}
+
+#[derive(Clone)]
+struct Format {
+    marks: Marks,
+    role: Inline,
+    attrs: Attributes,
+}
+
+impl Default for Format {
+    fn default() -> Self {
+        Self { marks: Marks::default(), role: Inline::Text, attrs: Attributes::new() }
+    }
+}
+
+fn east(c: char) -> bool {
+    matches!(c as u32,0x3000..=0x30ff|0x3400..=0x9fff|0xf900..=0xfaff|0xff01..=0xff60|0x20000..=0x323af)
+}
+
+pub(super) fn read(item: &mut Block, raw: &str, offset: usize, opts: &Options<'_>) {
+    let quote = matches!(item.kind, BlockKind::Quote);
+    let mut builder = Builder::new(raw.len());
+    let mut annotations = vec![];
+    let mut start = offset;
+    let mut previous = None;
+    let lines = raw.split_inclusive('\n');
+    for source in lines {
+        let line = source.trim_end_matches(['\n', '\r']);
+        let mut t = trim_line(line);
+        if quote && let Some(s) = t.strip_prefix('>') {
+            t = s.strip_prefix([' ', '\t', '\u{3000}']).unwrap_or(s);
+        }
+        let lead = line.find(t).unwrap_or_default();
+        let begin = start + units(&line[..lead]);
+        if let Some((at, hard, glue)) = previous {
+            if hard {
+                builder.plain(if opts.config["bodyText"]["hardLineBreaks"] == false { " " } else { "\u{2028}" }, at);
+            } else if !(glue && t.starts_with(east) || t.is_empty() || builder.is_empty() || builder.ends_with(' ')) {
+                builder.plain(" ", at);
+            }
+        }
+        let mut hard = opts.space_breaks && line.ends_with("  ") && !t.is_empty();
+        let mut break_at = None;
+        if source.ends_with('\n') && t.ends_with('\\') {
+            break_at = Some(begin + units(t) - if t.ends_with("\\\\") { 2 } else { 1 });
+            hard = true;
+            t = t.strip_suffix("\\\\").or_else(|| t.strip_suffix('\\')).unwrap().trim_end();
+        }
+        if t.ends_with('}')
+            && let Some((words, blob)) = t[..t.len() - 1].rsplit_once(" {")
+            && blob.contains("breaks")
+            && let Some(value) = attrs(blob).remove("breaks")
+        {
+            item.attrs.insert("breaks".to_owned(), value);
+            t = words.trim_end();
+        }
+        append(&mut builder, &mut annotations, t, begin, opts);
+        previous = Some((break_at.unwrap_or(begin + units(t)), hard, t.trim_end_matches(['*', '_']).ends_with(east)));
+        start += units(source);
+    }
+    item.text = builder.finish();
+    item.annotations = annotations.into();
+}
+
+pub(super) fn append(out: &mut Builder, annotations: &mut Vec<Annotation>, raw: &str, at: usize, opts: &Options<'_>) {
+    let mut reader = Reader { out, annotations, opts, fuel: raw.len().saturating_mul(48).saturating_add(1024) };
+    reader.scan(raw, at, &Format::default(), 0);
+}
+
+struct Reader<'a, 'b> {
+    out: &'a mut Builder,
+    annotations: &'a mut Vec<Annotation>,
+    opts: &'a Options<'b>,
+    fuel: usize,
+}
+
+/// Find the end of one bracketed expression, respecting quoted delimiters,
+/// escapes and nested link text. Work is charged to the current source line.
+fn close(s: &str, open: char, end: char, fuel: &mut usize) -> Option<usize> {
+    if !s.starts_with(open) {
+        return None;
+    }
+    let mut depth = 1;
+    let mut escaped = false;
+    for (i, c) in s.char_indices().skip(1) {
+        *fuel = fuel.checked_sub(1)?;
+        if escaped {
+            escaped = false;
+            continue;
+        }
+        if c == '\\' {
+            escaped = true;
+            continue;
+        }
+        if c == end {
+            depth -= 1;
+            if depth == 0 {
+                return Some(i);
+            }
+        } else if c == open {
+            depth += 1;
+        }
+    }
+    None
+}
+
+fn valid_id(id: &str) -> bool {
+    !id.is_empty() && id.chars().all(|c| c.is_alphanumeric() || "_.:-".contains(c))
+}
+
+fn ref_id(text: &str) -> Option<&str> {
+    let text = text.strip_prefix('-').unwrap_or(text);
+    let name = text.strip_prefix('@')?;
+    let (prefix, suffix) = name.split_once(':')?;
+    (matches!(prefix, "fig" | "Fig" | "sec" | "Sec" | "tbl" | "Tbl" | "eq" | "Eq" | "lst" | "Lst") && valid_id(suffix))
+        .then_some(name)
+}
+
+fn delimiter<'a>(
+    s: &'a str,
+    before: Option<char>,
+    plus: bool,
+    budget: &mut usize,
+) -> Option<(&'a str, &'a str, usize)> {
+    let first = s.chars().next()?;
+    let count = s.bytes().take_while(|&b| b == first as u8).take(4).count();
+    let valid = match first {
+        '*' | '_' => count <= 3,
+        '~' => count <= 2,
+        '^' => count == 1,
+        '+' => plus && count == 2,
+        _ => false,
+    };
+    if !valid || s.len() <= count || before == Some(first) {
+        return None;
+    }
+    let rest = &s[count..];
+    if rest.starts_with(char::is_whitespace) {
+        return None;
+    }
+    if first == '*'
+        && count == 1
+        && before.is_some_and(|c| c.is_alphanumeric() && !east(c))
+        && rest.starts_with([',', '.', ')', ':', '’', '\''])
+    {
+        return None;
+    }
+    if first == '_' && before.is_some_and(|c| c.is_alphanumeric() && !east(c)) {
+        return None;
+    }
+    if first == '~'
+        && count == 1
+        && before.is_some_and(|c| {
+            c.is_ascii_digit() && rest.starts_with(|n: char| n.is_ascii_digit()) || east(c) && rest.starts_with(east)
+        })
+    {
+        return None;
+    }
+    if count == 3
+        && !rest.contains(&s[..count])
+        && let Some(k) = rest.find(&s[..2])
+        && k > 1
+        && rest[..k].contains(first)
+    {
+        return Some((&s[..2], &s[2..3 + k], 5 + k));
+    }
+    let marker = &s[..count];
+    let mut last = 0;
+    for (end, _) in rest.match_indices(marker) {
+        *budget = budget.checked_sub(end - last + 1)?;
+        last = end;
+        let body = &rest[..end];
+        let tail = &rest[end + count..];
+        if body.is_empty()
+            || body.ends_with(['\\', first])
+            || body.ends_with(char::is_whitespace)
+            || tail.starts_with(first)
+        {
+            continue;
+        }
+        if first == '_' && tail.starts_with(|c: char| c.is_alphanumeric() && !east(c)) {
+            continue;
+        }
+        if first == '^' && matches!(body, "_" | "o" | "O") {
+            return None;
+        }
+        if count == 1 && matches!(first, '_' | '*') && (body.contains("**") || body.contains("__")) {
+            return None;
+        }
+        return Some((marker, body, 2 * count + end));
+    }
+    *budget = budget.saturating_sub(rest.len() - last);
+    None
+}
+
+impl Reader<'_, '_> {
+    fn object(&mut self, mark: &str, range: Range<usize>, role: Inline, format: &Format, attrs: Attributes) {
+        self.out.push(mark, range.start, &format.marks, role, &attrs, Some(range));
+    }
+
+    fn emit(&mut self, s: &str, at: usize, f: &Format) {
+        self.out.push(s, at, &f.marks, f.role.clone(), &f.attrs, None);
+    }
+
+    fn scan(&mut self, raw: &str, mut at: usize, f: &Format, depth: u8) {
+        if depth >= 24 || self.fuel == 0 {
+            self.emit(raw, at, f);
+            return;
+        }
+        let mut pos = 0;
+        while pos < raw.len() {
+            let tail = &raw[pos..];
+            let before = raw[..pos].chars().next_back();
+            let c = tail.chars().next().unwrap();
+            let mut size = None;
+            if self.fuel > 0 {
+                match c {
+                    ' ' => {
+                        let after = tail.trim_start_matches(' ');
+                        size = Some(tail.len() - after.len());
+                        if !self.out.is_empty()
+                            && !self.out.ends_with(' ')
+                            && !self.out.ends_with('\t')
+                            && !after.starts_with('\t')
+                            && !after.starts_with(":tab")
+                            && !after.starts_with("\\\\ ")
+                        {
+                            self.emit(" ", at, f);
+                        }
+                    }
+                    '\t' => {
+                        let n = tail.len() - tail.trim_start_matches('\t').len();
+                        self.object("\t", at..at + n, Inline::Mark("tab".into()), f, Attributes::new());
+                        size = Some(n);
+                    }
+                    '\x60' => {
+                        if let Some(i) = self.find(&tail[1..], '\x60')
+                            && i > 0
+                        {
+                            let inner = &tail[1..1 + i];
+                            self.out.push(inner, at + 1, &f.marks, Inline::Code, &f.attrs, None);
+                            size = Some(i + 2);
+                        }
+                    }
+                    '$' if before != Some('$') && !tail.starts_with("$$") => {
+                        if let Some(end) = close(tail, '$', '$', &mut self.fuel)
+                            && end > 1
+                            && !tail[end + 1..].starts_with('$')
+                        {
+                            let tex = &tail[1..end];
+                            self.object(
+                                "\u{fffc}",
+                                at..at + units(&tail[..=end]),
+                                Inline::Math(tex.into()),
+                                f,
+                                Attributes::new(),
+                            );
+                            size = Some(end + 1);
+                        }
+                    }
+                    '\\' => size = self.backslash(tail, at, f, pos == 0),
+                    '[' => size = self.bracket(tail, at, f, depth),
+                    ':' if before != Some(':') => size = self.mark(tail, at, f, depth),
+                    '{' => size = self.ruby(tail, at, f),
+                    '@' if !before.is_some_and(|v| v.is_alphanumeric() || matches!(v, '_' | '\\')) => {
+                        let token = tail
+                            .split(|ch: char| !(ch.is_alphanumeric() || "@_.:-".contains(ch)))
+                            .next()
+                            .unwrap_or("")
+                            .trim_end_matches(['.', ':', '-']);
+                        if let Some(id) = ref_id(token) {
+                            self.object(
+                                "\u{2063}",
+                                at..at + units(token),
+                                Inline::Reference(id.into()),
+                                f,
+                                Attributes::new(),
+                            );
+                            size = Some(token.len());
+                        } else if token[1..].starts_with(|c: char| c.is_ascii_alphanumeric() || c == '_') {
+                            let mut end = token.len();
+                            if let Some(after) = tail[end..].strip_prefix(" [")
+                                && let Some(n) = self.find(after, ']')
+                                && !after[..n].contains('@')
+                            {
+                                end += n + 3;
+                            }
+                            let source = &tail[..end];
+                            self.object(
+                                "\u{e1a9}",
+                                at..at + units(source),
+                                Inline::Citation(source.into()),
+                                f,
+                                Attributes::new(),
+                            );
+                            size = Some(end);
+                        }
+                    }
+                    '<' if self.opts.has(postext_parse::arena::OPT_GFM) => {
+                        if let Some(end) = self.find(tail, '>') {
+                            let url = &tail[1..end];
+                            if !url.contains(char::is_whitespace)
+                                && (url.contains("://") || url.contains('@') && url.contains('.'))
+                            {
+                                let target = if url.contains('@') && !url.contains(':') {
+                                    format!("mailto:{url}")
+                                } else {
+                                    url.to_owned()
+                                };
+                                self.out.push(url, at + 1, &f.marks, Inline::Link(target.into()), &f.attrs, None);
+                                size = Some(end + 1);
+                            }
+                        }
+                    }
+                    '*' | '_' | '~' | '^' | '+' => {
+                        if c == '~' && (tail.starts_with("~\\eqref{") || tail.starts_with("~\\ref{")) {
+                            self.emit("\u{a0}", at, f);
+                            size = Some(1);
+                        } else if let Some((marker, body, len)) =
+                            delimiter(tail, before, self.opts.has(OPT_PLUS_UNDERLINE), &mut self.fuel)
+                        {
+                            let mut inner = f.clone();
+                            match marker {
+                                "**" | "__" => inner.marks.bold = true,
+                                "*" | "_" => inner.marks.italic = true,
+                                "***" | "___" => {
+                                    inner.marks.bold = true;
+                                    inner.marks.italic = true;
+                                }
+                                "~~" => inner.marks.strike = true,
+                                "++" => inner.marks.underline = true,
+                                "^" => inner.role = Inline::Mark("sup".into()),
+                                "~" => inner.role = Inline::Mark("sub".into()),
+                                _ => (),
+                            }
+                            self.scan(body, at + marker.len(), &inner, depth + 1);
+                            size = Some(len);
+                        }
+                    }
+                    _ => (),
+                }
+            }
+            let take = if let Some(n) = size {
+                n
+            } else {
+                let mut end = c.len_utf8();
+                for (i, ch) in tail.char_indices().skip(1) {
+                    if " \t\x60$\\[:{@<*_~^+".contains(ch) {
+                        break;
+                    }
+                    end = i + ch.len_utf8();
+                }
+                self.emit(&tail[..end], at, f);
+                end
+            };
+            at += units(&tail[..take]);
+            pos += take;
+        }
+    }
+
+    fn find(&mut self, s: &str, c: char) -> Option<usize> {
+        let i = s.find(c);
+        self.fuel = self.fuel.saturating_sub(i.unwrap_or(s.len()));
+        i
+    }
+
+    fn backslash(&mut self, t: &str, at: usize, f: &Format, leading: bool) -> Option<usize> {
+        if let Some(rest) = t.strip_prefix("\\\\")
+            && self.opts.config["bodyText"]["hardLineBreaks"] != false
+        {
+            self.emit("\u{2028}", at, f);
+            return Some(t.len() - rest.trim_start_matches([' ', '\t']).len());
+        }
+        if let Some(rest) = t.strip_prefix("\\ref{").or_else(|| t.strip_prefix("\\eqref{")) {
+            let end = self.find(rest, '}')?;
+            let n = t.len() - rest.len() + end + 1;
+            let id = &rest[..end];
+            let mut attrs = Attributes::new();
+            attrs.insert("style".into(), "number".into());
+            self.object("\u{2063}", at..at + units(&t[..n]), Inline::Reference(id.into()), f, attrs);
+            return Some(n);
+        }
+        let next = t[1..].chars().next()?;
+        if "*_^~+\x60@$[]{}".contains(next) || leading && "-#>:".contains(next) {
+            self.emit(&t[1..1 + next.len_utf8()], at + 1, f);
+            return Some(1 + next.len_utf8());
+        }
+        None
+    }
+
+    fn bracket(&mut self, t: &str, at: usize, f: &Format, depth: u8) -> Option<usize> {
+        let end = close(t, '[', ']', &mut self.fuel)?;
+        let text = &t[1..end];
+        let suffix = &t[end + 1..];
+        if self.opts.exercise > 0
+            && let Some(inner) = text.strip_prefix('[').and_then(|s| s.strip_suffix(']'))
+        {
+            let mut used = end + 1;
+            let mut props = Attributes::new();
+            if suffix.starts_with('{')
+                && let Some(close) = self.find(suffix, '}')
+            {
+                used += close + 1;
+                props = attrs(&suffix[1..close]);
+            }
+            self.object("\u{e1a0}", at..at + units(&t[..used]), Inline::Object("gap".into(), inner.into()), f, props);
+            return Some(used);
+        }
+        if let Some(id) = text.strip_prefix('^').filter(|s| valid_id(s)) {
+            self.object("\u{e1a6}", at..at + units(&t[..=end]), Inline::Footnote(id.into()), f, Attributes::new());
+        } else if let Some(id) = ref_id(text) {
+            self.object("\u{2063}", at..at + units(&t[..=end]), Inline::Reference(id.into()), f, Attributes::new());
+        } else if suffix.starts_with('(') || suffix.starts_with('[') && self.opts.has(postext_parse::arena::OPT_GFM) {
+            let (a, b) = if suffix.starts_with('(') { ('(', ')') } else { ('[', ']') };
+            let stop = close(suffix, a, b, &mut self.fuel)?;
+            let raw = &suffix[1..stop];
+            let url = if a == '(' {
+                raw.split_whitespace().next()?.trim_matches(['<', '>'])
+            } else {
+                self.opts.links.get(&gfm::key(if raw.is_empty() { text } else { raw }))?.as_str()
+            };
+            let mut inner = f.clone();
+            inner.role = Inline::Link(url.into());
+            self.scan(text, at + 1, &inner, depth + 1);
+            return Some(end + stop + 2);
+        } else if suffix.starts_with("{#")
+            && let Some(stop) = self.find(suffix, '}')
+        {
+            let n = end + stop + 2;
+            self.annotations.push(Annotation {
+                name: "anchor".into(),
+                label: text.into(),
+                attrs: attrs(&suffix[1..stop]),
+                range: at as i64..(at + units(&t[..n])) as i64,
+            });
+            self.scan(text, at + 1, f, depth + 1);
+            return Some(n);
+        } else if text.contains('@') && text.split('@').skip(1).any(|s| s.starts_with(char::is_alphanumeric)) {
+            let source = &t[..=end];
+            self.object("\u{e1a9}", at..at + units(source), Inline::Citation(source.into()), f, Attributes::new());
+        } else {
+            return None;
+        }
+        Some(end + 1)
+    }
+
+    fn ruby(&mut self, t: &str, at: usize, f: &Format) -> Option<usize> {
+        let end = self.find(t, '}')?;
+        let (base, rt) = t[1..end].split_once('|')?;
+        if base.is_empty() || !base.chars().all(is_ruby_base_char) || rt.trim().is_empty() || rt.contains('{') {
+            return None;
+        }
+        let parts: Vec<_> = rt.split('|').collect();
+        if parts.len() == base.graphemes(true).count() {
+            let mut start = at + 1;
+            for (s, r) in base.graphemes(true).zip(parts) {
+                self.out.push(s, start, &f.marks, Inline::Ruby(r.into(), false), &f.attrs, None);
+                start += units(s);
+            }
+        } else {
+            self.out.push(base, at + 1, &f.marks, Inline::Ruby(rt.into(), true), &f.attrs, None);
+        }
+        Some(end + 1)
+    }
+
+    fn mark(&mut self, t: &str, at: usize, f: &Format, depth: u8) -> Option<usize> {
+        let rest = t[1..].trim_start_matches(|c: char| c.is_ascii_alphabetic());
+        let name = &t[1..t.len() - rest.len()];
+        if name == "tab" && !rest.starts_with('{') {
+            self.object("\t", at..at + 4, Inline::Mark(name.into()), f, Attributes::new());
+            return Some(4);
+        }
+        if !matches!(
+            name,
+            "index"
+                | "anchor"
+                | "ref"
+                | "chip"
+                | "conum"
+                | "swatch"
+                | "ruby"
+                | "mark"
+                | "tab"
+                | "tcy"
+                | "upright"
+                | "sideways"
+                | "name"
+                | "span"
+                | "book"
+                | "kunten"
+                | "warichu"
+                | "ltr"
+                | "rtl"
+                | "dots"
+                | "smallcaps"
+                | "underline"
+                | "sideline"
+                | "icon"
+        ) {
+            return None;
+        }
+        let mut n = name.len() + 1;
+        let text = if rest.starts_with('[') {
+            let end = close(rest, '[', ']', &mut self.fuel)?;
+            n += end + 1;
+            Some(&rest[1..end])
+        } else {
+            None
+        };
+        let blob = if t[n..].starts_with('{') {
+            let end = close(&t[n..], '{', '}', &mut self.fuel)?;
+            let blob = &t[n + 1..n + end];
+            n += end + 1;
+            Some(blob)
+        } else {
+            None
+        };
+        let props = blob.map(attrs).unwrap_or_default();
+        let range = at..at + units(&t[..n]);
+        let inner_at = at + name.len() + 2;
+        match name {
+            "ref" if text.is_none() => {
+                let id = props.get("id").filter(|s| !s.is_empty())?.as_str().into();
+                self.object("\u{2063}", range, Inline::Reference(id), f, props);
+            }
+            "tab" => self.object("\t", range, Inline::Mark(name.into()), f, props),
+            "swatch" if blob.is_some() => {
+                self.object("\u{2064}", range, Inline::Object(name.into(), "".into()), f, props)
+            }
+            "chip" | "conum" => self.object("\u{e1a0}", range, Inline::Object(name.into(), text?.into()), f, props),
+            "anchor" | "index" if blob.is_some() || text.is_some() => {
+                let label = text.unwrap_or_default();
+                self.annotations.push(Annotation {
+                    name: name.into(),
+                    label: label.into(),
+                    attrs: props,
+                    range: range.start as i64..range.end as i64,
+                });
+                self.scan(label, inner_at, f, depth + 1);
+            }
+            "icon" if text.is_some() && blob.is_some() => {
+                self.annotations.push(Annotation {
+                    name: name.into(),
+                    label: text?.into(),
+                    attrs: props,
+                    range: range.start as i64..range.end as i64,
+                });
+                self.emit(&t[..n], at, f);
+            }
+            _ => {
+                let body = text.filter(|s| !s.is_empty())?;
+                let mut inner = f.clone();
+                inner.attrs = props;
+                match name {
+                    "underline" => inner.marks.underline = true,
+                    "ruby" => inner.role = Inline::Ruby(inner.attrs.get("rt")?.as_str().into(), true),
+                    "ref" | "anchor" | "index" | "swatch" | "icon" => return None,
+                    _ => inner.role = Inline::Mark(name.into()),
+                }
+                self.scan(body, inner_at, &inner, depth + 1);
+            }
+        }
+        Some(n)
+    }
+}

@@ -61,12 +61,38 @@ impl ChapterParser {
     /// carry `BFLAG_TS_INLINE` for complex inline markup), or `false` if the
     /// chapter uses a construct delegated to the TypeScript parser.
     pub fn parse(&mut self, src: &str, options_flags: u32, arena: &mut ChapterArena) -> bool {
+        self.parse_impl::<false>(src, options_flags, arena, |_, _| None)
+    }
+
+    /// Scan with an in-process handler for extended blocks. At a nonempty
+    /// line the handler may consume a contiguous range by returning its
+    /// exclusive end line. The caller owns the payload keyed by start line.
+    /// All other blocks keep their original arena representation. The handler
+    /// is responsible for fences, GFM links, special directives, composed
+    /// pages, exercises and indented code when enabled.
+    pub fn parse_extended(
+        &mut self,
+        src: &str,
+        options_flags: u32,
+        arena: &mut ChapterArena,
+        read: impl FnMut(&[LineSpan], usize) -> Option<usize>,
+    ) -> bool {
+        self.parse_impl::<true>(src, options_flags, arena, read)
+    }
+
+    fn parse_impl<const EXTENDED: bool>(
+        &mut self,
+        src: &str,
+        options_flags: u32,
+        arena: &mut ChapterArena,
+        mut read: impl FnMut(&[LineSpan], usize) -> Option<usize>,
+    ) -> bool {
         arena.clear();
         self.container_stack.clear();
         self.open_list_items.clear();
 
         // Editing mode and indented-code mode are rare and delegate cleanly to TS.
-        if (options_flags & (OPT_EDITING | OPT_INDENTED_CODE)) != 0 {
+        if !EXTENDED && (options_flags & (OPT_EDITING | OPT_INDENTED_CODE)) != 0 {
             return false;
         }
 
@@ -79,7 +105,7 @@ impl ChapterParser {
 
         // Under GFM, check if the chapter contains any link reference definition (`]:`).
         // Fast O(1) skip when `]:` never appeared during `index_lines`!
-        if gfm && has_bracket_colon && has_gfm_link_definition(src, &self.lines) {
+        if !EXTENDED && gfm && has_bracket_colon && has_gfm_link_definition(src, &self.lines) {
             return false;
         }
 
@@ -101,9 +127,32 @@ impl ChapterParser {
             }
             let trimmed = &line[ta..tb];
 
+            if EXTENDED && let Some(end) = read(&self.lines, i) {
+                if end <= i || end > line_count {
+                    return false;
+                }
+                arena.push_block(
+                    crate::arena::BLK_EXTENSION,
+                    0,
+                    ls.u16_start,
+                    self.lines[end - 1].u16_end,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    i as u32,
+                );
+                i = end;
+                last_block_is_list = false;
+                continue;
+            }
+
             // 2. Code fence (` ``` ` or `~~~`) -> delegate chapter to TS for
             // full score/diagram/callout/slot/unclosedCodeBlock fidelity.
-            if fences && is_code_fence_open(line) {
+            if !EXTENDED && fences && is_code_fence_open(line) {
                 return false;
             }
 
@@ -128,7 +177,7 @@ impl ChapterParser {
                     i += 1;
                     continue;
                 }
-                if may_open_pipe_table(src, &self.lines, i) || is_gfm_block_image_candidate(trimmed) {
+                if !EXTENDED && (may_open_pipe_table(src, &self.lines, i) || is_gfm_block_image_candidate(trimmed)) {
                     return false;
                 }
             }
@@ -231,13 +280,13 @@ impl ChapterParser {
                     i += 1;
                     continue;
                 }
-                if trimmed.contains("slot") || trimmed.contains("link") {
+                if !EXTENDED && (trimmed.contains("slot") || trimmed.contains("link")) {
                     return false;
                 }
             }
 
             // 6. Fence lines (`::::page`, `:::`, `:::name{...}`, `::bank`)
-            if trimmed.starts_with("::::") && (is_page_fence(trimmed) || is_long_close(trimmed)) {
+            if !EXTENDED && trimmed.starts_with("::::") && (is_page_fence(trimmed) || is_long_close(trimmed)) {
                 return false;
             }
             if trimmed.starts_with(":::") {
@@ -663,7 +712,7 @@ impl ChapterParser {
                         break;
                     }
                     if gfm && (is_thematic_break(raw_l) || may_open_pipe_table(src, &self.lines, i)) {
-                        if may_open_pipe_table(src, &self.lines, i) {
+                        if !EXTENDED && may_open_pipe_table(src, &self.lines, i) {
                             return false;
                         }
                         break;
@@ -686,7 +735,7 @@ impl ChapterParser {
 
             // Check trailing `{breaks="..."}` on last line (rare #2285) -> delegate chapter
             let last_pl = trim_line(self.lines[last_idx].slice(src));
-            if last_pl.ends_with('}') && last_pl.contains("breaks") {
+            if !EXTENDED && last_pl.ends_with('}') && last_pl.contains("breaks") {
                 return false;
             }
 

@@ -109,3 +109,23 @@ and 0.250 ms at the median. See [the raw observations](baseline/) for every
 sample, module startup, RSS, parse, PVDT encoding, export, preflight count
 and transfer size. The high spread and single cold samples preclude ranking
 the two accelerators on these results alone.
+
+## Structured reader observation
+
+The [reader comparison](CONFORMANCE.md) also emits an `elapsed` field per
+chapter. These observations use the 3,479 chapters of different sizes in
+corpus order, one sample per chapter. The percentiles describe that mix
+of inputs. They do not predict repeated edits of one paragraph.
+
+| Read path | p50 ms | p95 ms | p99 ms | Total ms |
+| --- | ---: | ---: | ---: | ---: |
+| 1.149.1 host, WASM kernels | 0.14029 | 1.01275 | 2.13600 | 1,027.29 |
+| In-process release reader | 0.08325 | 1.05412 | 14.72283 | 2,136.01 |
+
+The Rust run on this shared M4 overlapped sustained unrelated video encoding.
+The host timer also excludes front matter and chapter-option resolution. The
+native timer includes metadata parsing, conditional projection and persistent
+block construction. Both exclude JSONL output. These are descriptive readings
+only. A lower median and substantially higher tail warrant an interleaved
+comparison with identical boundaries on a quiet machine before attributing
+any change to the migration.
