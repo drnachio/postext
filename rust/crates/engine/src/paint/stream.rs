@@ -1,0 +1,151 @@
+use super::{Brush, Command, DisplayList, Group, Letters, Owner, Path, Winding};
+use crate::{
+    Color, Error, LineId, Location, PlacedLine, Point, Rect, Result, Snapshot, Transform,
+    vdt::{Decoration, Fragment, Object, Table},
+};
+
+struct Stream<'a, 'b> {
+    view: &'a Snapshot,
+    visible: Rect,
+    send: &'b mut dyn FnMut(Command<'a>) -> Result<()>,
+}
+impl<'a> Stream<'a, '_> {
+    fn fill(&mut self, box_: Rect, color: Color) -> Result<()> {
+        if color.a != 0 {
+            (self.send)(Command::Path(Path::Rect(box_), Brush::Fill(color, Winding::NonZero)))?
+        }
+        Ok(())
+    }
+    fn text(&mut self, line: &'a PlacedLine, id: Option<LineId>, mapping: Transform) -> Result<()> {
+        if !self.visible.intersects(mapping.bounds(line.paint_bounds())) {
+            return Ok(());
+        }
+        (self.send)(Command::Push(Group::new(Owner::Line(id, line))))?;
+        let origin = line.origin();
+        for run in line.line.runs.iter() {
+            let face =
+                self.view.fonts().get(run.font).ok_or_else(|| Error::InvalidFont("unknown glyph run face".into()))?;
+            let glyphs = &line.line.glyphs[run.glyphs.clone()];
+            let text = &line.text()[run.text.clone()];
+            (self.send)(Command::Glyphs(Letters { origin, run, face, glyphs, text }))?;
+            if !run.underline && !run.strike {
+                continue;
+            }
+            let width = (run.size / 20.0).max(0.1);
+            let across = |offset: f64| {
+                let base = line.baseline() + offset;
+                if line.line.writing.vertical() {
+                    let top = origin.y + run.start;
+                    Path::Rule(Point::new(base, top), Point::new(base, top + run.advance))
+                } else {
+                    let left = origin.x + run.start;
+                    Path::Rule(Point::new(left, base), Point::new(left + run.advance, base))
+                }
+            };
+            for (enabled, delta) in [(run.underline, 0.1), (run.strike, -0.28)] {
+                if enabled {
+                    (self.send)(Command::Path(across(run.size * delta), Brush::Stroke(run.color, width)))?;
+                }
+            }
+        }
+        (self.send)(Command::Pop)
+    }
+    fn table(&mut self, table: &Table) -> Result<()> {
+        for cell in table.cells.iter() {
+            self.fill(cell.bounds, cell.fill)?
+        }
+        if table.stroke_width > 0.0 && table.stroke.a != 0 {
+            for cell in table.cells.iter() {
+                (self.send)(Command::Path(Path::Rect(cell.bounds), Brush::Stroke(table.stroke, table.stroke_width)))?;
+            }
+        }
+        Ok(())
+    }
+    fn fragment(&mut self, f: &'a Fragment, location: Location) -> Result<()> {
+        if !self.visible.intersects(f.paint_bounds()) {
+            return Ok(());
+        }
+        let mut group = Group::new(Owner::Fragment(f.block, location));
+        group.transform = f.transform;
+        (self.send)(Command::Push(group))?;
+        match f.object.as_deref() {
+            Some(Object::Image(img)) => (self.send)(Command::Image(img))?,
+            Some(Object::Table(table)) => self.table(table)?,
+            Some(Object::Vector { bounds, svg, alt }) => (self.send)(Command::Vector(*bounds, svg, alt))?,
+            None => (),
+        }
+        for (line, placed) in f.lines.iter().enumerate() {
+            self.text(placed, Some(LineId { location, line }), f.transform)?;
+        }
+        (self.send)(Command::Pop)
+    }
+    fn decoration(&mut self, item: &'a Decoration) -> Result<()> {
+        let bounds = match item {
+            Decoration::Fill(rect, _) => *rect,
+            Decoration::Text(l) => l.paint_bounds(),
+            Decoration::Image(img) => img.bounds,
+        };
+        if !self.visible.intersects(bounds) {
+            return Ok(());
+        }
+        (self.send)(Command::Push(Group::new(Owner::Decoration)))?;
+        match item {
+            Decoration::Fill(rect, color) => self.fill(*rect, *color)?,
+            Decoration::Text(l) => self.text(l, None, Transform::IDENTITY)?,
+            Decoration::Image(img) => (self.send)(Command::Image(img))?,
+        }
+        (self.send)(Command::Pop)
+    }
+}
+
+impl Snapshot {
+    /// Stream drawing commands without allocating an intermediate display
+    /// list. A backend can stop by returning an error at any instruction.
+    /// The callback owns no font, text or media buffers.
+    pub fn paint<'a>(
+        &'a self,
+        page: usize,
+        region: Option<Rect>,
+        mut visit: impl FnMut(Command<'a>) -> Result<()>,
+    ) -> Result<()> {
+        let p = self.page(page).ok_or(Error::InvalidPosition)?;
+        let area = region.unwrap_or(p.bounds);
+        if !area.is_valid() {
+            return Err(Error::Layout("invalid visible region".into()));
+        }
+        let Some(visible) = p.bounds.intersection(area) else { return Ok(()) };
+        let mut group = Group::new(Owner::Page(page));
+        group.clip = Some(visible);
+        visit(Command::Push(group))?;
+        let mut stream = Stream { view: self, visible, send: &mut visit };
+        stream.fill(p.bounds, p.background)?;
+        for d in p.decorations.iter().filter(|d| matches!(d, Decoration::Fill(..))) {
+            stream.decoration(d)?;
+        }
+        for (fragment, f) in p.fragments.iter().enumerate() {
+            stream.fragment(f, Location { page, fragment })?;
+        }
+        for d in p.decorations.iter().filter(|d| !matches!(d, Decoration::Fill(..))) {
+            stream.decoration(d)?;
+        }
+        visit(Command::Pop)
+    }
+
+    /// Collect all commands on a physical page.
+    pub fn display_list(&self, page: usize) -> Result<DisplayList<'_>> {
+        let p = self.page(page).ok_or(Error::InvalidPosition)?;
+        self.display_region(page, p.bounds)
+    }
+
+    /// Collect a clipped display list. A region outside the page gives an
+    /// empty stream. Coordinates remain in page space when zooming or panning.
+    pub fn display_region(&self, page: usize, region: Rect) -> Result<DisplayList<'_>> {
+        let bounds = self.page(page).ok_or(Error::InvalidPosition)?.bounds;
+        let mut commands = vec![];
+        self.paint(page, Some(region), |command| {
+            commands.push(command);
+            Ok(())
+        })?;
+        Ok(DisplayList { page, bounds, visible: bounds.intersection(region), commands })
+    }
+}

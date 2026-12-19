@@ -92,7 +92,7 @@ pub(super) fn set(
             if end > input.units.len() {
                 return Err(Error::Layout("segment outside input".into()));
             }
-            let slot = seg.font_slot as usize;
+            let slot = if seg.is_space { 0 } else { seg.font_slot as usize };
             let level = seg.level | u8::from(seg.rtl);
             // The solver represents every *possible* split with adjacent
             // boxes. Rejoin unbroken parts before OpenType substitution.

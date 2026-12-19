@@ -79,6 +79,15 @@ impl PlacedLine {
     pub fn advance_bounds(&self) -> Rect {
         self.line.bounds().translate(self.origin())
     }
+    /// Union of all visible glyph extents, independent of the advance.
+    pub fn ink_bounds(&self) -> Option<Rect> {
+        self.line.runs.iter().filter_map(|run| run.ink).reduce(Rect::union).map(|r| r.translate(self.origin()))
+    }
+    /// Advance and ink together, including overhanging glyphs.
+    pub fn paint_bounds(&self) -> Rect {
+        let bounds = self.advance_bounds();
+        self.ink_bounds().map_or(bounds, |r| r.union(bounds))
+    }
     /// Baseline y for horizontal lines or x for vertical lines.
     pub fn baseline(&self) -> f64 {
         if self.line.writing.vertical() {
@@ -204,6 +213,14 @@ pub struct Fragment {
     pub anchor: Option<Arc<str>>,
 }
 
+impl Fragment {
+    /// Physical bounds including glyph ink outside the block box.
+    pub fn paint_bounds(&self) -> Rect {
+        let with_lines = self.lines.iter().map(PlacedLine::paint_bounds).fold(self.bounds, Rect::union);
+        self.transform.bounds(with_lines)
+    }
+}
+
 /// A line or image independent of the main reading order.
 #[derive(Clone, Debug, PartialEq)]
 #[non_exhaustive]
@@ -273,7 +290,7 @@ impl Page {
     }
     /// Query only fragments intersecting a rectangular viewport.
     pub fn visible(&self, region: Rect) -> impl Iterator<Item = &Fragment> {
-        self.fragments.iter().filter(move |f| f.transform.bounds(f.bounds).intersects(region))
+        self.fragments.iter().filter(move |f| f.paint_bounds().intersects(region))
     }
     /// Placed images on this page.
     pub fn images(&self) -> impl Iterator<Item = &Image> {

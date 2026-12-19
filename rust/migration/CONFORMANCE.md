@@ -215,3 +215,35 @@ Chinese text, combining marks, cross-chapter and disjoint selections,
 line goals across pages, table cells and images. These are native
 invariants. Cross-host agreement on those additional cases, complex
 frames and all font combinations remains a separate requirement.
+
+## Display lists
+
+Run each comparison independently. The unmeasured reference currently
+returns a nonzero status from the native probe.
+
+```sh
+for mode in paint paint-measured; do
+  POSTEXT_ENGINE=wasm node rust/migration/layout-host.mjs --$mode > "$mode-wasm.ndjson"
+  POSTEXT_ENGINE=native node rust/migration/layout-host.mjs --$mode > "$mode-addon.ndjson"
+  cmp "$mode-wasm.ndjson" "$mode-addon.ndjson"
+  (cd rust && cargo run --locked -p postext-engine --example paint_probe < "../$mode-wasm.ndjson")
+done
+```
+
+On 1.149.1 the two hosts agree in both modes. The default helper
+(SHA-256 `1c500a4ccabc3c7f96571cc71314a5cb620ee8459bcb12bf2f7f180ad2e8f271`)
+estimates a list marker as 0.55 em per UTF-16 unit. Four widths differ.
+The shaped bullet is 12.43 px instead of 18.33 px, and the two numbered
+markers are 25.87 px instead of 36.67 px. Pass the original helper's
+optional measurement function backed by the same fonts
+(`56b5db466a9853e445c2577ef4f3f76e53c52205bf8871d014b92be190f00721`)
+and all 382 nonempty lines and 30 rules agree. The first run also caught
+a folio on an inserted blank page and incorrect inheritance for strong
+spans in quotations. Both were fixed in the native engine.
+
+Compared fields are page, role, text, baseline, adjacent runs with the
+same font, weight, slant, size and color, physical starts and advances, and
+rule endpoints, width and color. Positions use 0.01 px resolution. This
+does not establish pixel identity, every glyph position or all graphic
+objects. Native tests exercise borrowed pointers, group balance, bounded
+outlines, overhangs, clipping, cancellation and image deferral.

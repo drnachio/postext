@@ -275,3 +275,21 @@ complete graphemes. An authored soft hyphen can take a logical cursor step
 even when it has zero ink. Generated hyphens cannot introduce a new source
 offset. The hit test inside a block and optional snapping to the nearest
 text have separate entry points.
+
+## 014 — Keep the VDT, drawing and rasterization separate
+
+`Snapshot::paint` visits a single page in paint order. The caller decides
+the device transform, whether to materialize the command list and which
+resources to decode. A command borrows a positioned run or media reference
+for the lifetime of the snapshot. Groups carry semantic owners, affine
+transforms, clip, opacity and blending. An early error aborts traversal,
+so a backend should discard its partial frame on failure.
+
+A glyph maps from design units through variation, scale, rotation, pen
+position, line origin and enclosing groups. Reuse an outline across zoom
+levels. A cache owns the font collection it indexes and bounds its retained
+outline payload by bytes. A texture atlas or a decoded image cache belongs
+to the device, with its own lifetime and scale policy. Ink bounds, including
+overhangs, participate in dirty rectangles and culling. Text hit testing
+continues to use logical caret edges. No window toolkit, OS font service,
+GPU adapter or drawing surface is required.

@@ -62,6 +62,9 @@ pub struct GlyphRun {
     pub strike: bool,
     /// Span ordinal in the block before shaping, when present.
     pub span: Option<u32>,
+    /// Bounds of the visible glyph ink relative to the line's aligned
+    /// origin. Whitespace can have advance without ink.
+    pub ink: Option<Rect>,
     /// Pen position along the line.
     pub start: f64,
     /// Final inline advance.

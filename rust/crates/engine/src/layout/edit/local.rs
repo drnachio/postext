@@ -193,8 +193,9 @@ impl Change {
                         lines.push(PlacedLine { bounds: area, line: line.clone(), role: LineRole::Body });
                         depth += line.height;
                     }
-                    bounds = bounds.union(f.transform.bounds(f.bounds));
+                    bounds = bounds.union(f.paint_bounds());
                     f.lines = lines.into();
+                    bounds = bounds.union(f.paint_bounds());
                 }
                 job.page(&page, Some(pages.len()))?;
                 pages = pages.replace(loc.page, Arc::new(page), Offset::ZERO);

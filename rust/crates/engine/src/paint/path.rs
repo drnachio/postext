@@ -1,0 +1,169 @@
+use crate::{Color, Error, FontId, FontLibrary, Point, Rect, Result, Typesetter};
+use postext_shaping::{OutlineOutput, paint::*};
+use std::collections::{BTreeMap, VecDeque};
+use std::sync::Arc;
+
+/// One segment in a reusable path.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum PathElement {
+    /// Start a contour.
+    Move(Point),
+    /// Connect to the next point.
+    Line(Point),
+    /// Quadratic control point and endpoint.
+    Quad(Point, Point),
+    /// Cubic control points and endpoint.
+    Cubic(Point, Point, Point),
+    /// Return to the contour's first point.
+    Close,
+}
+
+/// Borrowed path, with an allocation-free representation for rectangles
+/// and rules. Glyph outlines use the font's y-up design coordinates.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Path<'a> {
+    /// Axis-aligned box.
+    Rect(Rect),
+    /// Single straight segment.
+    Rule(Point, Point),
+    /// Arbitrary compound path.
+    Contours(&'a [PathElement]),
+}
+
+/// Whether a point inside multiple contours is painted.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Winding {
+    /// Use the signed winding number.
+    #[default]
+    NonZero,
+    /// Use the parity of ray intersections.
+    EvenOdd,
+}
+
+/// The appearance of a path. Stroke widths use the path's coordinate system.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Brush {
+    /// Solid interior.
+    Fill(Color, Winding),
+    /// Centered outline.
+    Stroke(Color, f64),
+}
+
+/// Decode a path in the existing OpenType paint stream, checking lengths
+/// even for streams supplied by external consumers.
+pub fn contours(cmds: &[u8], coordinates: &[f32]) -> Result<Vec<PathElement>> {
+    let (pairs, remainder) = coordinates.as_chunks::<2>();
+    let mut positions = pairs.iter();
+    let mut point = || -> Result<Point> {
+        let p = positions.next().ok_or_else(|| Error::InvalidFont("truncated path".into()))?;
+        if !p[0].is_finite() || !p[1].is_finite() {
+            return Err(Error::InvalidFont("non-finite path".into()));
+        }
+        Ok(Point::new(p[0].into(), p[1].into()))
+    };
+    let mut path = Vec::with_capacity(cmds.len());
+    for &op in cmds {
+        path.push(match op {
+            PATH_MOVE => PathElement::Move(point()?),
+            PATH_LINE => PathElement::Line(point()?),
+            PATH_QUAD => PathElement::Quad(point()?, point()?),
+            PATH_CUBIC => PathElement::Cubic(point()?, point()?, point()?),
+            PATH_CLOSE => PathElement::Close,
+            _ => return Err(Error::InvalidFont("unknown contour operation".into())),
+        })
+    }
+    if positions.next().is_some() || !remainder.is_empty() {
+        return Err(Error::InvalidFont("trailing path coordinates".into()));
+    }
+    Ok(path)
+}
+
+type Key = (FontId, u16);
+/// Bounded, renderer-owned outline cache. A key belongs to a frozen set of
+/// font instances, including their variation coordinates. Scale, position
+/// and paint color do not change a design-unit outline.
+pub struct GlyphCache {
+    worker: Typesetter,
+    paths: BTreeMap<Key, Arc<[PathElement]>>,
+    order: VecDeque<Key>,
+    scratch: OutlineOutput,
+    bytes: usize,
+    limit: usize,
+}
+fn cost(path: &[PathElement]) -> usize {
+    // Include a fixed charge for empty paths and the two index entries.
+    std::mem::size_of_val(path).saturating_add(96)
+}
+impl GlyphCache {
+    /// Start a cache with an explicit estimated byte budget. Zero disables
+    /// retention but still allows callers to use transient paths.
+    pub fn new(fonts: &FontLibrary, budget: usize) -> Self {
+        Self {
+            worker: Typesetter::new(fonts.clone()),
+            paths: BTreeMap::new(),
+            order: VecDeque::new(),
+            scratch: OutlineOutput::default(),
+            bytes: 0,
+            limit: budget,
+        }
+    }
+    /// Charged bytes of currently retained paths.
+    pub fn bytes(&self) -> usize {
+        self.bytes
+    }
+    /// Number of retained outlines.
+    pub fn len(&self) -> usize {
+        self.paths.len()
+    }
+    /// Whether there are any retained outlines.
+    pub fn is_empty(&self) -> bool {
+        self.paths.is_empty()
+    }
+    /// Drop all retained geometry, including the shaper's temporary buffers.
+    pub fn clear(&mut self) {
+        self.paths.clear();
+        self.order = VecDeque::new();
+        self.worker.clear_cache();
+        self.scratch = OutlineOutput::default();
+        self.bytes = 0;
+    }
+    /// Shared geometry in font units. Empty outlines are normal for a space
+    /// or for a face with a bitmap or layered glyph instead of an outline.
+    pub fn outline(&mut self, face: FontId, glyph: u16) -> Result<Arc<[PathElement]>> {
+        let key = (face, glyph);
+        if let Some(path) = self.paths.get(&key) {
+            return Ok(path.clone());
+        }
+        let slot = self.worker.slot(face)?;
+        self.worker.registry.glyph_outline(slot.font_id, glyph, &mut self.scratch);
+        let path: Arc<[PathElement]> = contours(&self.scratch.cmds, &self.scratch.coords)?.into();
+        let size = cost(&path);
+        if size <= self.limit {
+            while self.bytes > self.limit - size {
+                let Some(old) = self.order.pop_front() else { break };
+                if let Some(value) = self.paths.remove(&old) {
+                    self.bytes -= cost(&value)
+                }
+            }
+            self.paths.insert(key, path.clone());
+            self.order.push_back(key);
+            self.bytes += size;
+        }
+        Ok(path)
+    }
+    /// Read the existing COLR, SVG, bitmap or outline paint program into
+    /// caller-owned scratch storage. The packed format is shared with the
+    /// Rust shaping crate and the existing web integration.
+    pub fn color_glyph(
+        &mut self,
+        face: FontId,
+        glyph: u16,
+        palette: u16,
+        foreground: Color,
+        out: &mut PaintOutput,
+    ) -> Result<usize> {
+        let slot = self.worker.slot(face)?;
+        let rgba = u32::from_be_bytes([foreground.r, foreground.g, foreground.b, foreground.a]);
+        Ok(self.worker.registry.paint_glyph(slot.font_id, glyph, palette, rgba, out))
+    }
+}

@@ -207,6 +207,8 @@ impl Styles {
         let q = &body["blockquote"];
         quote.text.italic = flag(&q["italic"], true);
         quote.text.color = Color::read(&q["color"], main.text.color);
+        quote.text.bold_color = Color::read(&q["boldColor"], quote.text.color);
+        quote.text.italic_color = Color::read(&q["italicColor"], quote.text.color);
         quote.inset = dim(&q["indent"], page.dpi, main.text.size, 0.0);
         let mut headings = Vec::with_capacity(6);
         for n in 1..=6 {

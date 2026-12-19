@@ -265,3 +265,32 @@ Use `nearest_caret` for drag operations that continue through a margin.
 `move_caret` accepts its previous result to retain the desired position on
 short intermediate lines. `highlights` and `visible_highlights` accept
 multiple directional selections across columns, pages or chapters.
+
+## Paint a viewport
+
+```rust
+use postext_engine::{Command, GlyphCache, Rect, Result, Snapshot};
+
+fn viewport(book: &Snapshot, page: usize, region: Rect) -> Result<()> {
+    let mut cache = GlyphCache::new(book.fonts(), 4 * 1024 * 1024);
+    book.paint(page, Some(region), |op| {
+        if let Command::Glyphs(letters) = op {
+            for glyph in letters.glyphs {
+                let outline = cache.outline(letters.run.font, glyph.id)?;
+                let transform = letters.placement(glyph);
+                // Map the design-space outline through this transform,
+                // the enclosing groups and finally the device transform.
+                println!("{:?} {} segments", transform, outline.len());
+            }
+        }
+        Ok(())
+    })
+}
+```
+
+A renderer implements the full `Command` stream, including push and pop,
+clipping, images, vector art and paths. Use `display_list` or
+`display_region` to hold commands for replay. Retain the snapshot while
+borrowing its runs and keep the outline cache tied to its font collection.
+The consumer can discard offscreen pages and repaint only the rectangles
+reported by an edit. Device resolution never changes the line breaks.

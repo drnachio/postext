@@ -10,6 +10,7 @@ pub mod interactive;
 pub mod language;
 mod layout;
 pub mod markup;
+pub mod paint;
 pub mod paragraph;
 mod project;
 mod runtime;
@@ -26,6 +27,7 @@ pub use interactive::{Affinity, Caret, Highlight, Hit, LineId, Motion, Navigatio
 pub use language::{Dictionary, Hyphenation, Languages};
 pub use layout::edit::{Damage, Edit, Preview, Reflow, Update};
 pub use markup::{Block, BlockId, BlockKind, Inline, ParsedChapter, Parser};
+pub use paint::{Brush, Command, DisplayList, GlyphCache, Group, Letters, Owner, Path, PathElement, Winding};
 pub use paragraph::{Composer, Glyph, GlyphRun, Line, Measures, Paragraph};
 pub use project::{
     CONFIG_VERSION, Chapter, Document, FontVariant, Limits, OpenOptions, Resource, ResourceProvider, merge_config,

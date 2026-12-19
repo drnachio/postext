@@ -388,9 +388,8 @@ pub(super) fn paginate(
             fragments: fragments.into(),
             decorations: Arc::default(),
         };
-        if role != PageRole::Blank {
-            page.decorations = cache.compose(plan, worker, &page, &heading, count)?;
-        }
+        // A parity blank has no body but still belongs to the master.
+        page.decorations = cache.compose(plan, worker, &page, &heading, count)?;
         job.page(&page, Some(count))?;
         pages.push(Arc::new(page));
         number_at = number_at.saturating_add(1);

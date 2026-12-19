@@ -367,12 +367,13 @@ impl Ink {
                 let span = ctx.text.spans.get(i).filter(|s| s.range.contains(&at));
                 let font = &style.text;
                 let color = match span {
+                    _ if p.space => font.color,
                     Some(s) if matches!(s.role, Inline::Reference(_) | Inline::Link(_)) => font.reference_color,
                     Some(s) if s.marks.bold => font.bold_color,
                     Some(s) if s.marks.italic => font.italic_color,
                     _ => font.color,
                 };
-                runs.push(GlyphRun {
+                let mut run = GlyphRun {
                     glyphs: run_start..glyphs.len(),
                     text: bytes.start + part.text.start..bytes.start + part.text.end,
                     font: part.font,
@@ -388,7 +389,26 @@ impl Ink {
                     span: span.map(|_| i as u32),
                     start: run_pen,
                     advance: pen - run_pen,
-                });
+                    ink: None,
+                };
+                let metrics =
+                    worker.fonts().get(part.font).ok_or_else(|| Error::InvalidFont("glyph run face".into()))?.metrics();
+                if !p.space {
+                    let slot = worker.slot(part.font)?;
+                    for glyph in &glyphs[run.glyphs.clone()] {
+                        if let Some([x, y, w, h]) = worker.registry.glyph_extents(slot.font_id, glyph.id) {
+                            let area = crate::Rect::new(
+                                f64::from(x),
+                                f64::from(y) + f64::from(h),
+                                f64::from(w),
+                                -f64::from(h),
+                            );
+                            let paint = run.placement(glyph, metrics.units_per_em).bounds(area);
+                            run.ink = Some(run.ink.map_or(paint, |r| r.union(paint)));
+                        }
+                    }
+                }
+                runs.push(run);
             }
         }
         letter_edges.sort_unstable_by_key(|e| e.0);

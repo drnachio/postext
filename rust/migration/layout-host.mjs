@@ -88,12 +88,45 @@ function interactions(doc, markdown) {
   }
   return {edges,ranges,points};
 }
+function paint(doc) {
+  const text=[], rules=[];
+  const context=new OffscreenCanvas(1,1).getContext('2d');
+  const options=process.argv[2]==='--paint-measured' ? {measure:(text,font)=>{
+    context.font=font;
+    return context.measureText(text).width;
+  }} : {};
+  for (const page of doc.pages) for (const item of p.pageDisplayList(doc,page.index,options).items) {
+    if (item.kind==='rule') {
+      rules.push([page.index,px(item.x1),px(item.y1),px(item.x2),px(item.y2),px(item.widthPx),item.color.toLowerCase()]);
+      continue;
+    }
+    assert.equal(item.kind,'text');
+    for (const l of item.lines) {
+      if (!l.text) continue;
+      const runs=[];
+      for (const r of l.runs) {
+        const font=/^(italic )?(\d+) ([\d.]+)px (.*)$/.exec(r.fontString);
+        assert(font,r.fontString);
+        const style=[font[4],Number(font[2]),!!font[1],px(Number(font[3])),r.color.toLowerCase()];
+        const last=runs.at(-1);
+        if (last && last.key===JSON.stringify(style) && Math.abs(last.x+last.width-r.x)<.001) {
+          last.width+=r.width;
+          last.text+=r.text;
+        } else runs.push({key:JSON.stringify(style),style,x:r.x,width:r.width,text:r.text});
+      }
+      const role=['header','footer'].includes(item.role)?'furniture':item.role;
+      text.push([page.index,role,l.text,px(l.baseline),runs.map(r=>[r.text,px(r.x),px(r.width),...r.style])]);
+    }
+  }
+  return {text,rules};
+}
 function run(id,markdown,config) {
   missing.clear();
   const t = performance.now();
   const result = p.buildDocument({markdown},config);
   const ms = performance.now() - t;
   const reference = project(result);
+  if (process.argv[2]==='--paint'||process.argv[2]==='--paint-measured') reference.paint=paint(result);
   if (process.argv[2]==='--interaction') reference.interaction=interactions(result,markdown);
   console.log(JSON.stringify({id,markdown,config,reference,missing:[...missing]}));
   console.error(JSON.stringify({id,ms,lines:reference.lines.length,pages:reference.pages.length,missing:[...missing]}));
