@@ -56,8 +56,13 @@ fn run(args: &Args, report: &mut Report) -> Result<()> {
         return output::pack(&book, args, report);
     }
     let start = Instant::now();
-    let engine = input::engine(args)?;
     let document = settings::apply(&book, args)?;
+    if matches!(args.command.as_str(), "brf" | "pef") {
+        let result = output::logical(&book, &document, args, report);
+        report.time("braille", start);
+        return result;
+    }
+    let engine = input::engine(args)?;
     let mut session = engine.session(document)?;
     report.time("fonts", start);
     report.describe(&book, args, &session)?;

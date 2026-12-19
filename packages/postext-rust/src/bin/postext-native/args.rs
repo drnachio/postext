@@ -11,6 +11,7 @@ postext-native COMMAND INPUT... [OPTIONS]
   image --page LABEL             Write one page (use '#1' for physical page 1)
   images [--pages SET]           Write pages to a folder
   html | epub | scorm            Publish a fixed or reflowable book
+  brf | pef                      Transcribe a logical edition without print layout
 
 Read a .postext file, a project directory, Markdown files or '-' for stdin.
 Use -o PATH or -o - for the publication on stdout. --json appends a report.
@@ -18,6 +19,8 @@ Use -o PATH or -o - for the publication on stdout. --json appends a report.
 --resources DIR  --fonts DIR  --font-dir DIR  --offline  --strict
 --fail-on KIND,...  --layout fixed|reflowable  --format png|jpeg|webp|svg
 --dpi N  --quality N  --pattern page-{n:03}  --scorm-version 1.2|2004
+--format brf|pef  --code ueb|es|fr  --grade 1|2  --cells N  --lines N
+--math-code nemeth|latex  --duplex  --date YYYY-MM-DD
 All work is offline. Unsupported options fail without invoking a host program.";
 
 #[derive(Default)]
@@ -65,13 +68,21 @@ fn option(command: &str, key: &str) -> Option<Kind> {
         ) => Some(Value),
         ("html" | "epub" | "scorm", "embed-fonts") => Some(Flag),
         ("scorm", "scorm-version" | "passing-score") => Some(Value),
+        (
+            "brf" | "pef",
+            "format" | "code" | "grade" | "cells" | "lines" | "math-code" | "title" | "author" | "date" | "language",
+        ) => Some(Value),
+        ("brf" | "pef", "duplex") => Some(Flag),
         _ => None,
     }
 }
 
 impl Args {
     pub fn parse(command: &str, args: &[String]) -> Result<Self> {
-        if !matches!(command, "info" | "check" | "pack" | "unpack" | "image" | "images" | "html" | "epub" | "scorm") {
+        if !matches!(
+            command,
+            "info" | "check" | "pack" | "unpack" | "image" | "images" | "html" | "epub" | "scorm" | "brf" | "pef"
+        ) {
             return Err(Failure::usage(format!("Unknown native command {command:?}. See --help.")));
         }
         let mut out = Self { command: command.into(), ..Self::default() };

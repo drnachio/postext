@@ -121,7 +121,7 @@
 
 pub use engine::{CancellationToken, Document, Edit, Engine, EngineOptions, Session, Snapshot};
 #[cfg(feature = "publication")]
-pub use engine::{ExportOptions, Format, Publication};
+pub use engine::{ExportOptions, Format, Manuscript, Metadata, Publication};
 /// In-process document, layout, editing, drawing and publication APIs.
 pub use postext_engine as engine;
 

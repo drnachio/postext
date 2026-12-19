@@ -57,7 +57,7 @@ a command as a fallback.
 
 | Feature | What it adds |
 | --- | --- |
-| `publication` (default) | Fixed and reflowable HTML and EPUB, SVG |
+| `publication` (default) | Fixed and reflowable HTML and EPUB, SVG, BRF and PEF |
 | `bundled-fonts` (default) | Nine EB Garamond and Open Sans faces with the distribution's SIL Open Font License notices |
 | `raster` | CPU image rendering, PNG, JPEG and WebP |
 | `course` | SCORM 1.2 and 2004 with the playback assets needed by the exported course |
@@ -100,7 +100,7 @@ and only discovers relative pictures below each Markdown file's directory.
 Use a project and a resource provider for other access policies.
 
 The initial commands are `info`, `check`, `pack`, `unpack`, `image`,
-`images`, `html`, `epub` and `scorm`. Single pages support SVG, PNG, JPEG
+`images`, `html`, `epub`, `scorm`, `brf` and `pef`. Single pages support SVG, PNG, JPEG
 and lossless WebP. HTML and EPUB default to fixed pages. SCORM defaults
 to reflowable 2004. See `--help` for options. The native command set is
 under development. It rejects unsupported flags with exit status 2. A
@@ -109,6 +109,14 @@ failed operation returns 1. A problem selected by `--strict` or
 prints the command report. When combined with `-o -`, the report follows
 the raw bytes, as required by the existing clients. Omit `--json` when
 piping an artifact directly to a file.
+
+The `brf` command also accepts `--format pef` or an output ending in
+`.pef`. Both braille formats use the logical source without print fonts
+or pagination. Select a code with `--code ueb|es|fr`, `--grade 1|2`,
+`--cells N`, `--lines N` and `--math-code nemeth|latex`. PEF accepts
+`--duplex` and uses `--date YYYY-MM-DD` only when supplied. This differs
+from the older CLI, which puts the current date in PEF. Check the report
+for transcriber warnings before distributing an edition.
 
 Use `Postext::with_binary(path)` or set `POSTEXT_BIN` to exercise this
 executable with the compatible command clients. Their default still

@@ -231,3 +231,60 @@ fn the_command_reports_accessibility_checks_in_the_original_files() {
             .any(|f| f["requested"]["weight"] == 600 && f["resolved"]["weight"] == 700 && f["expected"] == true)
     );
 }
+
+#[test]
+fn logical_braille_uses_no_print_fonts_or_ambient_clock() {
+    let tmp = tempdir().unwrap();
+    let dir = tmp.path();
+    let source = br"An equation $x^2+1$ and $\unknown{x}$.";
+    let args = ["brf", "-", "-o", "out.brf", "--offline", "--font-dir", "absent", "--name", "A & B", "--json"];
+    let result = json(run(dir, &args, source), 0);
+    assert!(result["timings"].get("fonts").is_none());
+    assert!(result["timings"].get("layout").is_none());
+    assert_eq!(result["warnings"][0]["kind"], "braille.mathFallback");
+    assert_eq!(result["outputs"][0]["kind"], "brf");
+    let bytes = fs::read(dir.join("out.brf")).unwrap();
+    assert!(bytes.ends_with(b"\r\n\x0c"));
+    assert_eq!(bytes.iter().filter(|&&b| b == 12).count() as u64, result["outputs"][0]["pages"]);
+    let report = json(
+        run(
+            dir,
+            &[
+                "brf",
+                "-",
+                "-o",
+                "out.pef",
+                "--json",
+                "--code",
+                "es",
+                "--grade",
+                "2",
+                "--cells",
+                "23",
+                "--lines",
+                "8",
+                "--duplex",
+                "--date",
+                "2026-03-01",
+                "--fail-on",
+                "braille.gradeUnavailable",
+            ],
+            source,
+        ),
+        3,
+    );
+    assert_eq!(report["braille"]["grade"], 1);
+    assert_eq!(report["outputs"][0]["kind"], "pef");
+    let xml = fs::read_to_string(dir.join("out.pef")).unwrap();
+    assert!(xml.contains(r#"<volume cols="23" rows="8" rowgap="0" duplex="true">"#));
+    assert!(xml.contains("<dc:date>2026-03-01</dc:date>"));
+    let pef = run(dir, &["pef", "-", "-o", "-"], b"Book");
+    assert!(pef.status.success());
+    assert!(!std::str::from_utf8(&pef.stdout).unwrap().contains("<dc:date>"));
+    assert_eq!(pef.stdout, run(dir, &["brf", "-", "-o", "-", "--format", "pef"], b"Book").stdout);
+    for (flag, value) in
+        [("--code", "en"), ("--grade", "3"), ("--format", "png"), ("--cells", "NaN"), ("--math-code", "other")]
+    {
+        json(run(dir, &["brf", "-", "--json", flag, value], source), 2);
+    }
+}

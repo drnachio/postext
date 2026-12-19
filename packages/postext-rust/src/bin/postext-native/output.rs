@@ -7,6 +7,7 @@ use postext::engine::{
     CancellationToken, ExportOptions, Format, Limits, Metadata, OpenOptions, Snapshot,
     publication::{
         Rasterizer,
+        braille::{Code, Grade, MathCode},
         course::{CourseLayout, ScormVersion},
     },
 };
@@ -157,6 +158,32 @@ fn settings(args: &Args) -> Result<ExportOptions> {
         quality: args.number("quality", 1, 100, 90)?,
         ..Default::default()
     };
+    if matches!(args.command.as_str(), "brf" | "pef") {
+        options.braille.code = match args.get("code") {
+            None => None,
+            Some("ueb") => Some(Code::Ueb),
+            Some("es") => Some(Code::Spanish),
+            Some("fr") => Some(Code::French),
+            _ => return Err(Failure::usage("--code takes ueb, es or fr")),
+        };
+        options.braille.grade = match args.get("grade") {
+            None => None,
+            Some("1") => Some(Grade::Uncontracted),
+            Some("2") => Some(Grade::Contracted),
+            _ => return Err(Failure::usage("--grade takes 1 or 2")),
+        };
+        options.braille.math_code = match args.get("math-code") {
+            None => None,
+            Some("nemeth") => Some(MathCode::Nemeth),
+            Some("latex") => Some(MathCode::Latex),
+            _ => return Err(Failure::usage("--math-code takes nemeth or latex")),
+        };
+        let dimension =
+            |k| args.get(k).map(|_| args.number(k, f64::MIN, f64::MAX, 0.).map(|n| n.round() as usize)).transpose();
+        options.braille.cells_per_line = dimension("cells")?;
+        options.braille.lines_per_page = dimension("lines")?;
+        options.braille.duplex = args.flag("duplex");
+    }
     if args.command == "scorm" {
         options.course.version = match args.get("scorm-version").unwrap_or("2004") {
             "1.2" => ScormVersion::V12,
@@ -171,6 +198,29 @@ fn settings(args: &Args) -> Result<ExportOptions> {
         }
     }
     Ok(options)
+}
+
+pub fn logical(book: &Book, doc: &postext::engine::Document, args: &Args, report: &mut Report) -> Result<()> {
+    let options = settings(args)?;
+    let pef = args.command == "pef" || args.get("out").is_some_and(|s| input::ext(Path::new(s)) == "pef");
+    let ext = args.get("format").unwrap_or(if pef { "pef" } else { "brf" });
+    if !matches!(ext, "brf" | "pef") {
+        return Err(Failure::usage("--format takes brf or pef"));
+    }
+    if ext == "brf" && options.braille.duplex {
+        return Err(Failure::usage("--duplex needs PEF output"));
+    }
+    let name = format!("{}.{ext}", book.base);
+    let path = Path::new(args.get("out").unwrap_or(&name));
+    let edition = doc.manuscript()?.braille(&options)?;
+    report.diagnostics(doc.diagnostics());
+    report.diagnostics(&edition.diagnostics);
+    let s = edition.settings;
+    report.data["book"] = json!({"name":doc.name(),"locale":doc.locale(),"chapters":doc.chapter_count()});
+    report.data["braille"] = json!({"code":s.code.key(),"grade":if s.grade==Grade::Contracted {2}else{1},
+        "cellsPerLine":s.cells_per_line,"linesPerPage":s.lines_per_page,"mathCode":if s.math_code==MathCode::Nemeth{"nemeth"}else{"latex"}});
+    let bytes = if ext == "brf" { edition.to_brf()? } else { edition.to_pef(&options)?.into_bytes() };
+    file(args, report, path, ext, &bytes, Some(edition.pages.len()))
 }
 
 pub fn publish(book: &Book, view: &Snapshot, args: &Args, report: &mut Report) -> Result<()> {
