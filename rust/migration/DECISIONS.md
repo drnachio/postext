@@ -688,3 +688,32 @@ and support direct indexing without an allocator or an ICU dependency.
 The [upstream license](../crates/engine/data/CLDR_LICENSE.txt) travels
 with the data. This is a bounded primary ordering for citations. Secondary
 and tertiary collation across all scripts remain open conformance work.
+
+## 031 — Preserve the original block addresses through CSL expansion
+
+The authored paragraph remains in the parsed chapter. Replacing a
+citation by formatted names, a number, a localized locator or a note
+must preserve the authored UTF-16 interval as well as neighboring text,
+including astral scalar values. Perform substitution on the attributed
+runs passed to the existing paragraph composer. Use the same edition
+for XML and for print, with explicit policy where those contracts differ.
+Retain unknown keys in the output and expose diagnostics.
+
+A single block may introduce several paragraphs or an automatic note
+and an entire list. Each generated paragraph has a separate ordinal
+within the revision, a purpose, a logical text and a source interval.
+All physical continuations share that data. Keep the owner available
+as `Fragment::block`. Treat the ordinal like a page or fragment index.
+It can change between revisions. Avoid renumbering authored blocks,
+making synthetic source edits or copying text back from drawing commands.
+Preserve the authored order, the generated position of the list and the
+placement of anchored notes as separate concerns.
+
+The [unexpanded baseline](citation-pages.mjs) exercises 20 documents
+through `layout-host.mjs --citation-pages`. The two hosts agreed on
+24 pages and 138 lines. The direct Rust build before this integration
+returned 24 pages and 58 lines, with differences in every document.
+An earlier test input incorrectly used `two-columns`. The host accepted
+it and Rust rejected it. The comparison uses the documented `double`
+selector for both and keeps invalid layout settings an explicit error
+in the native API.

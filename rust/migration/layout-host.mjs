@@ -132,7 +132,28 @@ function run(id,markdown,config) {
   console.log(JSON.stringify({id,markdown,config,reference,missing:[...missing]}));
   console.error(JSON.stringify({id,ms,lines:reference.lines.length,pages:result.pages.length,missing:[...missing]}));
 }
-if(process.argv[2]?.startsWith('--floats')){
+if(process.argv[2]?.startsWith('--citation-pages')){
+  const {cases}=await import('./citation-pages.mjs');
+  const c=await load('postext-citeproc');
+  p.registerCitationEngine(c.createCiteprocEngine({styles:c.STYLES,locales:c.LOCALES}));
+  for(const args of cases)run(...args);
+  if(process.argv[2].endsWith('-bench')){
+    for(const [id,markdown,config] of cases){
+      const samples=[];
+      let pages,lines;
+      for(let i=0;i<101;i++){
+        const start=performance.now();
+        const doc=p.buildDocument({markdown},config);
+        const ms=performance.now()-start;
+        pages=doc.pages.length;
+        lines=doc.blocks.reduce((n,b)=>n+b.lines.length,0);
+        samples.push(+ms.toFixed(6));
+      }
+      console.error(JSON.stringify({id,pages,lines,samples}));
+    }
+  }
+  p.registerCitationEngine(undefined);
+}else if(process.argv[2]?.startsWith('--floats')){
   const floats=await import('./floats.mjs');
   floats.run(p,process.argv[2]==='--floats-bench');
 } else if(process.argv[2]==='--boxes'){
