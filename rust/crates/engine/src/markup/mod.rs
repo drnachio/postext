@@ -25,7 +25,6 @@ use serde_json::Value;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-#[cfg(feature = "csl")]
 pub(crate) fn inline_affix(value: &str) -> Text {
     let mut out = text::Builder::new(value.len());
     inline::append(&mut out, &mut vec![], value, 0, &Options::new(&Value::Null));
