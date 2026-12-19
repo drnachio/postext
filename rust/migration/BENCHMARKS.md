@@ -381,3 +381,21 @@ Raw samples are summarized in [WASM](baseline/reader-bundle-wasm.json),
 runs [WASM](baseline/reader-wasm.json) and [addon](baseline/reader-native.json)
 reset numbering in each chapter. They emit three pages. Keep them
 separate from the bundle with the recto opening and its blank verso.
+
+## Exercises before native expansion
+
+`POSTEXT_ENGINE=wasm node rust/migration/exercises-host.mjs` and
+`POSTEXT_ENGINE=native node rust/migration/exercises-host.mjs` capture
+the [same 19 cases](baseline/exercises.json) from 1.149.1. Records,
+answer-key policy, digital settings and points matched in both hosts.
+After five warmups, 101 full builds rotating through the first four
+inputs, including exercise-data extraction, gave p50 / p95 / p99 of
+8.594 / 77.452 / 126.615 ms on the WASM host and
+8.400 / 77.926 / 89.561 ms on the addon host. Concurrent unrelated
+video work saturated the reference machine. These samples are retained
+for reproducibility and cannot support an isolated speedup claim.
+
+Use `POSTEXT_ENGINE=wasm node rust/migration/scorm-host.mjs /tmp/host-course`
+to capture the four packages and source exercise data without changing
+the timed runs. Without the folder argument the script reproduces the
+original 101-iteration SCORM workload.

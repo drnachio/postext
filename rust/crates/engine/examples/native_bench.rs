@@ -62,23 +62,15 @@ fn digest(view: &Snapshot, name: &str) -> io::Result<()> {
     output.flush()
 }
 
-fn material(n: usize) -> String {
-    (1..=n)
-        .map(|p| {
-            format!(
-                "Page {p}. The text of a short paragraph, measured from the supplied font.\n\nOne word changes here."
-            )
-        })
-        .collect::<Vec<_>>()
-        .join("\n\n:::pagebreak\n\n")
-}
+#[path = "support/material.rs"]
+mod sample;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<_> = std::env::args().collect();
     let pages = args[1].parse::<usize>()?;
     let iterations = args[2].parse::<usize>()?;
     assert!(pages >= 2 && iterations > 0);
-    let source = material(pages);
+    let source = sample::material(pages);
     let page = pages * 3 / 4;
     let at = source.match_indices("One word").nth(page).unwrap().0;
     let roman = std::fs::read("../packages/postext-cli/fonts/EBGaramond-400.ttf")?;

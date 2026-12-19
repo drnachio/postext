@@ -1,0 +1,2599 @@
+{
+  "hosts": [
+    {
+      "version": "1.149.1",
+      "backend": "wasm",
+      "node": "v24.22.1",
+      "measures": {
+        "unit": "ms",
+        "warmup": 5,
+        "n": 101,
+        "p50": 8.594291999999768,
+        "p95": 77.45191700000032,
+        "p99": 126.61491699999988
+      }
+    },
+    {
+      "version": "1.149.1",
+      "backend": "native",
+      "node": "v24.22.1",
+      "measures": {
+        "unit": "ms",
+        "warmup": 5,
+        "n": 101,
+        "p50": 8.400000000000091,
+        "p95": 77.92550000000028,
+        "p99": 89.560833
+      }
+    }
+  ],
+  "cases": [
+    {
+      "name": "choice",
+      "markdown": "# Nature\n\n:::exercise\nChoose.\n\n1. Which one flies?\n   - [ ] A dog\n   - [x] A bird\n2. Colours?\n   - [x] Red\n   - [x] Blue\n   - [ ] Dog\n:::",
+      "config": {
+        "layout": {
+          "layoutType": "single"
+        },
+        "exercises": {
+          "digital": {
+            "passingScore": 60
+          }
+        }
+      },
+      "exercises": [
+        {
+          "id": 1,
+          "ordinal": 0,
+          "number": "1",
+          "kind": "choice",
+          "style": "exercise",
+          "slots": [
+            {
+              "key": "q1",
+              "kind": "choice",
+              "options": 2,
+              "correct": [
+                2
+              ],
+              "multiple": false
+            },
+            {
+              "key": "q2",
+              "kind": "choice",
+              "options": 3,
+              "correct": [
+                1,
+                2
+              ],
+              "multiple": true
+            }
+          ],
+          "key": "1 b · 2 a, b",
+          "sourceStart": 10
+        }
+      ],
+      "exerciseDigital": {
+        "words": {
+          "exercise": "Exercise",
+          "trueFalse": [
+            "T",
+            "F"
+          ],
+          "check": "Check",
+          "showSolution": "Show solution",
+          "hideSolution": "Hide solution",
+          "reset": "Try again",
+          "correct": "Correct!",
+          "wrong": "Not quite",
+          "hint": "Hint",
+          "blank": "blank",
+          "score": "{right} of {total} right",
+          "checkLeft": "Check ({n} left)",
+          "noChecksLeft": "No checks left",
+          "resetLeft": "Try again ({n} left)"
+        },
+        "interactive": true,
+        "persist": true,
+        "check": "button",
+        "passingScore": 60,
+        "styles": {
+          "exercise": {
+            "correct": "#1e8e3e",
+            "wrong": "#c5221f",
+            "answer": "#d6246e",
+            "marker": "none",
+            "trueFalse": [
+              "T",
+              "F"
+            ],
+            "ink": "#295AA3"
+          }
+        }
+      },
+      "points": [
+        2
+      ],
+      "public": [
+        {
+          "id": 1,
+          "ordinal": 0,
+          "number": "1",
+          "kind": "choice",
+          "style": "exercise",
+          "slots": [
+            {
+              "key": "q1",
+              "kind": "choice",
+              "options": 2,
+              "correct": [
+                2
+              ],
+              "multiple": false
+            },
+            {
+              "key": "q2",
+              "kind": "choice",
+              "options": 3,
+              "correct": [
+                1,
+                2
+              ],
+              "multiple": true
+            }
+          ],
+          "key": "1 b · 2 a, b",
+          "sourceStart": 10
+        }
+      ]
+    },
+    {
+      "name": "single",
+      "markdown": "# Nature\n\n:::exercise\nTrue or false?\n\n- [x] Leaves are green.\n:::",
+      "config": {
+        "layout": {
+          "layoutType": "single"
+        },
+        "exercises": {
+          "digital": {
+            "passingScore": 60
+          }
+        }
+      },
+      "exercises": [
+        {
+          "id": 1,
+          "ordinal": 0,
+          "number": "1",
+          "kind": "choice",
+          "style": "exercise",
+          "slots": [
+            {
+              "key": "q1",
+              "kind": "choice",
+              "options": 1,
+              "correct": [
+                1
+              ],
+              "multiple": false
+            }
+          ],
+          "key": "a) Leaves are green.",
+          "sourceStart": 10
+        }
+      ],
+      "exerciseDigital": {
+        "words": {
+          "exercise": "Exercise",
+          "trueFalse": [
+            "T",
+            "F"
+          ],
+          "check": "Check",
+          "showSolution": "Show solution",
+          "hideSolution": "Hide solution",
+          "reset": "Try again",
+          "correct": "Correct!",
+          "wrong": "Not quite",
+          "hint": "Hint",
+          "blank": "blank",
+          "score": "{right} of {total} right",
+          "checkLeft": "Check ({n} left)",
+          "noChecksLeft": "No checks left",
+          "resetLeft": "Try again ({n} left)"
+        },
+        "interactive": true,
+        "persist": true,
+        "check": "button",
+        "passingScore": 60,
+        "styles": {
+          "exercise": {
+            "correct": "#1e8e3e",
+            "wrong": "#c5221f",
+            "answer": "#d6246e",
+            "marker": "none",
+            "trueFalse": [
+              "T",
+              "F"
+            ],
+            "ink": "#295AA3"
+          }
+        }
+      },
+      "points": [
+        1
+      ],
+      "public": [
+        {
+          "id": 1,
+          "ordinal": 0,
+          "number": "1",
+          "kind": "choice",
+          "style": "exercise",
+          "slots": [
+            {
+              "key": "q1",
+              "kind": "choice",
+              "options": 1,
+              "correct": [
+                1
+              ],
+              "multiple": false
+            }
+          ],
+          "key": "a) Leaves are green.",
+          "sourceStart": 10
+        }
+      ]
+    },
+    {
+      "name": "truefalse",
+      "markdown": "# Nature\n\n:::exercise {type=tf}\nTick.\n\n- [x] Fire is hot.\n- [ ] Snow is hot.\n:::",
+      "config": {
+        "layout": {
+          "layoutType": "single"
+        },
+        "exercises": {
+          "digital": {
+            "passingScore": 60
+          }
+        }
+      },
+      "exercises": [
+        {
+          "id": 1,
+          "ordinal": 0,
+          "number": "1",
+          "kind": "truefalse",
+          "style": "exercise",
+          "slots": [
+            {
+              "key": "tf1",
+              "kind": "truefalse",
+              "correct": [
+                1
+              ]
+            },
+            {
+              "key": "tf2",
+              "kind": "truefalse",
+              "correct": [
+                2
+              ]
+            }
+          ],
+          "key": "1 T · 2 F",
+          "sourceStart": 10
+        }
+      ],
+      "exerciseDigital": {
+        "words": {
+          "exercise": "Exercise",
+          "trueFalse": [
+            "T",
+            "F"
+          ],
+          "check": "Check",
+          "showSolution": "Show solution",
+          "hideSolution": "Hide solution",
+          "reset": "Try again",
+          "correct": "Correct!",
+          "wrong": "Not quite",
+          "hint": "Hint",
+          "blank": "blank",
+          "score": "{right} of {total} right",
+          "checkLeft": "Check ({n} left)",
+          "noChecksLeft": "No checks left",
+          "resetLeft": "Try again ({n} left)"
+        },
+        "interactive": true,
+        "persist": true,
+        "check": "button",
+        "passingScore": 60,
+        "styles": {
+          "exercise": {
+            "correct": "#1e8e3e",
+            "wrong": "#c5221f",
+            "answer": "#d6246e",
+            "marker": "none",
+            "trueFalse": [
+              "T",
+              "F"
+            ],
+            "ink": "#295AA3"
+          }
+        }
+      },
+      "points": [
+        2
+      ],
+      "public": [
+        {
+          "id": 1,
+          "ordinal": 0,
+          "number": "1",
+          "kind": "truefalse",
+          "style": "exercise",
+          "slots": [
+            {
+              "key": "tf1",
+              "kind": "truefalse",
+              "correct": [
+                1
+              ]
+            },
+            {
+              "key": "tf2",
+              "kind": "truefalse",
+              "correct": [
+                2
+              ]
+            }
+          ],
+          "key": "1 T · 2 F",
+          "sourceStart": 10
+        }
+      ]
+    },
+    {
+      "name": "gaps",
+      "markdown": "# Nature\n\n:::exercise {type=blanks #colors title=\"Color\"}\nComplete.\n\n1. Sky is [[blue|azure]].\n2. Leaves make [[food]].\n\n:::hint\nLight.\n:::\n\n:::solution\nFrom the sun.\n:::\n:::",
+      "config": {
+        "layout": {
+          "layoutType": "single"
+        },
+        "exercises": {
+          "digital": {
+            "passingScore": 60
+          }
+        }
+      },
+      "exercises": [
+        {
+          "id": 1,
+          "ordinal": 0,
+          "number": "1",
+          "kind": "gaps",
+          "style": "exercise",
+          "slots": [
+            {
+              "key": "g1",
+              "kind": "gap",
+              "accept": [
+                "blue",
+                "azure"
+              ]
+            },
+            {
+              "key": "g2",
+              "kind": "gap",
+              "accept": [
+                "food"
+              ]
+            }
+          ],
+          "key": "1 blue · 2 food",
+          "solution": [
+            "From the sun."
+          ],
+          "hints": [
+            "Light."
+          ],
+          "anchor": "colors",
+          "sourceStart": 10,
+          "anchorText": "Exercise 1",
+          "title": "Color"
+        }
+      ],
+      "exerciseDigital": {
+        "words": {
+          "exercise": "Exercise",
+          "trueFalse": [
+            "T",
+            "F"
+          ],
+          "check": "Check",
+          "showSolution": "Show solution",
+          "hideSolution": "Hide solution",
+          "reset": "Try again",
+          "correct": "Correct!",
+          "wrong": "Not quite",
+          "hint": "Hint",
+          "blank": "blank",
+          "score": "{right} of {total} right",
+          "checkLeft": "Check ({n} left)",
+          "noChecksLeft": "No checks left",
+          "resetLeft": "Try again ({n} left)"
+        },
+        "interactive": true,
+        "persist": true,
+        "check": "button",
+        "passingScore": 60,
+        "styles": {
+          "exercise": {
+            "correct": "#1e8e3e",
+            "wrong": "#c5221f",
+            "answer": "#d6246e",
+            "marker": "none",
+            "trueFalse": [
+              "T",
+              "F"
+            ],
+            "ink": "#295AA3"
+          }
+        }
+      },
+      "points": [
+        2
+      ],
+      "public": [
+        {
+          "id": 1,
+          "ordinal": 0,
+          "number": "1",
+          "kind": "gaps",
+          "style": "exercise",
+          "slots": [
+            {
+              "key": "g1",
+              "kind": "gap",
+              "accept": [
+                "blue",
+                "azure"
+              ]
+            },
+            {
+              "key": "g2",
+              "kind": "gap",
+              "accept": [
+                "food"
+              ]
+            }
+          ],
+          "key": "1 blue · 2 food",
+          "solution": [
+            "From the sun."
+          ],
+          "hints": [
+            "Light."
+          ],
+          "anchor": "colors",
+          "sourceStart": 10,
+          "anchorText": "Exercise 1",
+          "title": "Color"
+        }
+      ]
+    },
+    {
+      "name": "mark",
+      "markdown": "# Nature\n\n:::exercise {type=mark}\nCircle.\n\nA [[blue]] house with [[red]] windows.\n:::",
+      "config": {
+        "layout": {
+          "layoutType": "single"
+        },
+        "exercises": {
+          "digital": {
+            "passingScore": 60
+          }
+        }
+      },
+      "exercises": [
+        {
+          "id": 1,
+          "ordinal": 0,
+          "number": "1",
+          "kind": "mark",
+          "style": "exercise",
+          "slots": [
+            {
+              "key": "w1",
+              "kind": "mark",
+              "correct": []
+            },
+            {
+              "key": "w2",
+              "kind": "mark",
+              "correct": [
+                1
+              ]
+            },
+            {
+              "key": "w3",
+              "kind": "mark",
+              "correct": []
+            },
+            {
+              "key": "w4",
+              "kind": "mark",
+              "correct": []
+            },
+            {
+              "key": "w5",
+              "kind": "mark",
+              "correct": [
+                1
+              ]
+            },
+            {
+              "key": "w6",
+              "kind": "mark",
+              "correct": []
+            }
+          ],
+          "key": "1 blue · 2 red",
+          "sourceStart": 10
+        }
+      ],
+      "exerciseDigital": {
+        "words": {
+          "exercise": "Exercise",
+          "trueFalse": [
+            "T",
+            "F"
+          ],
+          "check": "Check",
+          "showSolution": "Show solution",
+          "hideSolution": "Hide solution",
+          "reset": "Try again",
+          "correct": "Correct!",
+          "wrong": "Not quite",
+          "hint": "Hint",
+          "blank": "blank",
+          "score": "{right} of {total} right",
+          "checkLeft": "Check ({n} left)",
+          "noChecksLeft": "No checks left",
+          "resetLeft": "Try again ({n} left)"
+        },
+        "interactive": true,
+        "persist": true,
+        "check": "button",
+        "passingScore": 60,
+        "styles": {
+          "exercise": {
+            "correct": "#1e8e3e",
+            "wrong": "#c5221f",
+            "answer": "#d6246e",
+            "marker": "none",
+            "trueFalse": [
+              "T",
+              "F"
+            ],
+            "ink": "#295AA3"
+          }
+        }
+      },
+      "points": [
+        2
+      ],
+      "public": [
+        {
+          "id": 1,
+          "ordinal": 0,
+          "number": "1",
+          "kind": "mark",
+          "style": "exercise",
+          "slots": [
+            {
+              "key": "w1",
+              "kind": "mark",
+              "correct": []
+            },
+            {
+              "key": "w2",
+              "kind": "mark",
+              "correct": [
+                1
+              ]
+            },
+            {
+              "key": "w3",
+              "kind": "mark",
+              "correct": []
+            },
+            {
+              "key": "w4",
+              "kind": "mark",
+              "correct": []
+            },
+            {
+              "key": "w5",
+              "kind": "mark",
+              "correct": [
+                1
+              ]
+            },
+            {
+              "key": "w6",
+              "kind": "mark",
+              "correct": []
+            }
+          ],
+          "key": "1 blue · 2 red",
+          "sourceStart": 10
+        }
+      ]
+    },
+    {
+      "name": "open",
+      "markdown": "# Nature\n\n:::exercise {type=open}\nWhat is a tree?\n\nDescribe it.\n\n:::solution\nA plant.\n:::\n:::",
+      "config": {
+        "layout": {
+          "layoutType": "single"
+        },
+        "exercises": {
+          "digital": {
+            "passingScore": 60
+          }
+        }
+      },
+      "exercises": [
+        {
+          "id": 1,
+          "ordinal": 0,
+          "number": "1",
+          "kind": "open",
+          "style": "exercise",
+          "slots": [
+            {
+              "key": "t1",
+              "kind": "text",
+              "accept": [
+                "A plant."
+              ],
+              "box": 1600000002,
+              "linePt": 16.2
+            }
+          ],
+          "key": "",
+          "solution": [
+            "A plant."
+          ],
+          "sourceStart": 10
+        }
+      ],
+      "exerciseDigital": {
+        "words": {
+          "exercise": "Exercise",
+          "trueFalse": [
+            "T",
+            "F"
+          ],
+          "check": "Check",
+          "showSolution": "Show solution",
+          "hideSolution": "Hide solution",
+          "reset": "Try again",
+          "correct": "Correct!",
+          "wrong": "Not quite",
+          "hint": "Hint",
+          "blank": "blank",
+          "score": "{right} of {total} right",
+          "checkLeft": "Check ({n} left)",
+          "noChecksLeft": "No checks left",
+          "resetLeft": "Try again ({n} left)"
+        },
+        "interactive": true,
+        "persist": true,
+        "check": "button",
+        "passingScore": 60,
+        "styles": {
+          "exercise": {
+            "correct": "#1e8e3e",
+            "wrong": "#c5221f",
+            "answer": "#d6246e",
+            "marker": "none",
+            "trueFalse": [
+              "T",
+              "F"
+            ],
+            "ink": "#295AA3"
+          }
+        }
+      },
+      "points": [
+        0
+      ],
+      "public": [
+        {
+          "id": 1,
+          "ordinal": 0,
+          "number": "1",
+          "kind": "open",
+          "style": "exercise",
+          "slots": [
+            {
+              "key": "t1",
+              "kind": "text",
+              "accept": [
+                "A plant."
+              ],
+              "box": 1600000002,
+              "linePt": 16.2
+            }
+          ],
+          "key": "",
+          "solution": [
+            "A plant."
+          ],
+          "sourceStart": 10
+        }
+      ]
+    },
+    {
+      "name": "match",
+      "markdown": "# Nature\n\n:::exercise\nMatch.\n\n- Day -> Sun\n- Night → Moon\n- Spring -> Rain\n:::",
+      "config": {
+        "layout": {
+          "layoutType": "single"
+        },
+        "exercises": {
+          "digital": {
+            "passingScore": 60
+          }
+        }
+      },
+      "exercises": [
+        {
+          "id": 1,
+          "ordinal": 0,
+          "number": "1",
+          "kind": "match",
+          "style": "exercise",
+          "slots": [
+            {
+              "key": "p1",
+              "kind": "pair",
+              "correct": [
+                3
+              ]
+            },
+            {
+              "key": "p2",
+              "kind": "pair",
+              "correct": [
+                1
+              ]
+            },
+            {
+              "key": "p3",
+              "kind": "pair",
+              "correct": [
+                2
+              ]
+            }
+          ],
+          "key": "Day – Sun · Night – Moon · Spring – Rain",
+          "sourceStart": 10,
+          "grids": [
+            {
+              "kind": "match",
+              "rows": 3,
+              "cols": 2,
+              "cellPt": 0,
+              "xPt": 180.3251968503937,
+              "yPt": 0,
+              "rowsPt": [
+                7.799999999999999,
+                23.4,
+                38.99999999999999
+              ],
+              "dotsPt": [
+                180.3251968503937,
+                216.52519685039368
+              ],
+              "box": 1600000001
+            }
+          ]
+        }
+      ],
+      "exerciseDigital": {
+        "words": {
+          "exercise": "Exercise",
+          "trueFalse": [
+            "T",
+            "F"
+          ],
+          "check": "Check",
+          "showSolution": "Show solution",
+          "hideSolution": "Hide solution",
+          "reset": "Try again",
+          "correct": "Correct!",
+          "wrong": "Not quite",
+          "hint": "Hint",
+          "blank": "blank",
+          "score": "{right} of {total} right",
+          "checkLeft": "Check ({n} left)",
+          "noChecksLeft": "No checks left",
+          "resetLeft": "Try again ({n} left)"
+        },
+        "interactive": true,
+        "persist": true,
+        "check": "button",
+        "passingScore": 60,
+        "styles": {
+          "exercise": {
+            "correct": "#1e8e3e",
+            "wrong": "#c5221f",
+            "answer": "#d6246e",
+            "marker": "none",
+            "trueFalse": [
+              "T",
+              "F"
+            ],
+            "ink": "#295AA3"
+          }
+        }
+      },
+      "points": [
+        3
+      ],
+      "public": [
+        {
+          "id": 1,
+          "ordinal": 0,
+          "number": "1",
+          "kind": "match",
+          "style": "exercise",
+          "slots": [
+            {
+              "key": "p1",
+              "kind": "pair",
+              "correct": [
+                3
+              ]
+            },
+            {
+              "key": "p2",
+              "kind": "pair",
+              "correct": [
+                1
+              ]
+            },
+            {
+              "key": "p3",
+              "kind": "pair",
+              "correct": [
+                2
+              ]
+            }
+          ],
+          "key": "Day – Sun · Night – Moon · Spring – Rain",
+          "sourceStart": 10,
+          "grids": [
+            {
+              "kind": "match",
+              "rows": 3,
+              "cols": 2,
+              "cellPt": 0,
+              "xPt": 180.3251968503937,
+              "yPt": 0,
+              "rowsPt": [
+                7.799999999999999,
+                23.4,
+                38.99999999999999
+              ],
+              "dotsPt": [
+                180.3251968503937,
+                216.52519685039368
+              ],
+              "box": 1600000001
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "order",
+      "markdown": "# Nature\n\n:::exercise {type=order}\nOrder.\n\n1. First\n2. Second\n3. Third\n:::",
+      "config": {
+        "layout": {
+          "layoutType": "single"
+        },
+        "exercises": {
+          "digital": {
+            "passingScore": 60
+          }
+        }
+      },
+      "exercises": [
+        {
+          "id": 1,
+          "ordinal": 0,
+          "number": "1",
+          "kind": "order",
+          "style": "exercise",
+          "slots": [
+            {
+              "key": "o1",
+              "kind": "rank",
+              "accept": [
+                "3"
+              ]
+            },
+            {
+              "key": "o2",
+              "kind": "rank",
+              "accept": [
+                "1"
+              ]
+            },
+            {
+              "key": "o3",
+              "kind": "rank",
+              "accept": [
+                "2"
+              ]
+            }
+          ],
+          "key": "3 · 1 · 2",
+          "sourceStart": 10
+        }
+      ],
+      "exerciseDigital": {
+        "words": {
+          "exercise": "Exercise",
+          "trueFalse": [
+            "T",
+            "F"
+          ],
+          "check": "Check",
+          "showSolution": "Show solution",
+          "hideSolution": "Hide solution",
+          "reset": "Try again",
+          "correct": "Correct!",
+          "wrong": "Not quite",
+          "hint": "Hint",
+          "blank": "blank",
+          "score": "{right} of {total} right",
+          "checkLeft": "Check ({n} left)",
+          "noChecksLeft": "No checks left",
+          "resetLeft": "Try again ({n} left)"
+        },
+        "interactive": true,
+        "persist": true,
+        "check": "button",
+        "passingScore": 60,
+        "styles": {
+          "exercise": {
+            "correct": "#1e8e3e",
+            "wrong": "#c5221f",
+            "answer": "#d6246e",
+            "marker": "none",
+            "trueFalse": [
+              "T",
+              "F"
+            ],
+            "ink": "#295AA3"
+          }
+        }
+      },
+      "points": [
+        3
+      ],
+      "public": [
+        {
+          "id": 1,
+          "ordinal": 0,
+          "number": "1",
+          "kind": "order",
+          "style": "exercise",
+          "slots": [
+            {
+              "key": "o1",
+              "kind": "rank",
+              "accept": [
+                "3"
+              ]
+            },
+            {
+              "key": "o2",
+              "kind": "rank",
+              "accept": [
+                "1"
+              ]
+            },
+            {
+              "key": "o3",
+              "kind": "rank",
+              "accept": [
+                "2"
+              ]
+            }
+          ],
+          "key": "3 · 1 · 2",
+          "sourceStart": 10
+        }
+      ]
+    },
+    {
+      "name": "scramble",
+      "markdown": "# Nature\n\n:::exercise {type=scramble}\nRead.\n\n- I / have / a cat\n- The sky is blue\n:::",
+      "config": {
+        "layout": {
+          "layoutType": "single"
+        },
+        "exercises": {
+          "digital": {
+            "passingScore": 60
+          }
+        }
+      },
+      "exercises": [
+        {
+          "id": 1,
+          "ordinal": 0,
+          "number": "1",
+          "kind": "scramble",
+          "style": "exercise",
+          "slots": [
+            {
+              "key": "sc1",
+              "kind": "text",
+              "accept": [
+                "I have a cat"
+              ],
+              "box": 1600000002,
+              "linePt": 16.2
+            },
+            {
+              "key": "sc2",
+              "kind": "text",
+              "accept": [
+                "The sky is blue"
+              ],
+              "box": 1600000004,
+              "linePt": 16.2
+            }
+          ],
+          "key": "1 I have a cat · 2 The sky is blue",
+          "sourceStart": 10
+        }
+      ],
+      "exerciseDigital": {
+        "words": {
+          "exercise": "Exercise",
+          "trueFalse": [
+            "T",
+            "F"
+          ],
+          "check": "Check",
+          "showSolution": "Show solution",
+          "hideSolution": "Hide solution",
+          "reset": "Try again",
+          "correct": "Correct!",
+          "wrong": "Not quite",
+          "hint": "Hint",
+          "blank": "blank",
+          "score": "{right} of {total} right",
+          "checkLeft": "Check ({n} left)",
+          "noChecksLeft": "No checks left",
+          "resetLeft": "Try again ({n} left)"
+        },
+        "interactive": true,
+        "persist": true,
+        "check": "button",
+        "passingScore": 60,
+        "styles": {
+          "exercise": {
+            "correct": "#1e8e3e",
+            "wrong": "#c5221f",
+            "answer": "#d6246e",
+            "marker": "none",
+            "trueFalse": [
+              "T",
+              "F"
+            ],
+            "ink": "#295AA3"
+          }
+        }
+      },
+      "points": [
+        2
+      ],
+      "public": [
+        {
+          "id": 1,
+          "ordinal": 0,
+          "number": "1",
+          "kind": "scramble",
+          "style": "exercise",
+          "slots": [
+            {
+              "key": "sc1",
+              "kind": "text",
+              "accept": [
+                "I have a cat"
+              ],
+              "box": 1600000002,
+              "linePt": 16.2
+            },
+            {
+              "key": "sc2",
+              "kind": "text",
+              "accept": [
+                "The sky is blue"
+              ],
+              "box": 1600000004,
+              "linePt": 16.2
+            }
+          ],
+          "key": "1 I have a cat · 2 The sky is blue",
+          "sourceStart": 10
+        }
+      ]
+    },
+    {
+      "name": "sort",
+      "markdown": "# Nature\n\n:::exercise {type=sort}\nGroup.\n\n- Red: apple, cherry\n- Yellow: banana, lemon\n:::",
+      "config": {
+        "layout": {
+          "layoutType": "single"
+        },
+        "exercises": {
+          "digital": {
+            "passingScore": 60
+          }
+        }
+      },
+      "exercises": [
+        {
+          "id": 1,
+          "ordinal": 0,
+          "number": "1",
+          "kind": "sort",
+          "style": "exercise",
+          "slots": [
+            {
+              "key": "c1",
+              "kind": "text",
+              "accept": [
+                "apple",
+                "cherry"
+              ],
+              "box": 1600000003,
+              "linePt": 16.2
+            },
+            {
+              "key": "c2",
+              "kind": "text",
+              "accept": [
+                "banana",
+                "lemon"
+              ],
+              "box": 1600000005,
+              "linePt": 16.2
+            },
+            {
+              "key": "s1",
+              "kind": "category",
+              "accept": [
+                "Red"
+              ]
+            },
+            {
+              "key": "s2",
+              "kind": "category",
+              "accept": [
+                "Red"
+              ]
+            },
+            {
+              "key": "s3",
+              "kind": "category",
+              "accept": [
+                "Yellow"
+              ]
+            },
+            {
+              "key": "s4",
+              "kind": "category",
+              "accept": [
+                "Yellow"
+              ]
+            }
+          ],
+          "key": "Red: apple, cherry · Yellow: banana, lemon",
+          "categories": [
+            "Red",
+            "Yellow"
+          ],
+          "sourceStart": 10
+        }
+      ],
+      "exerciseDigital": {
+        "words": {
+          "exercise": "Exercise",
+          "trueFalse": [
+            "T",
+            "F"
+          ],
+          "check": "Check",
+          "showSolution": "Show solution",
+          "hideSolution": "Hide solution",
+          "reset": "Try again",
+          "correct": "Correct!",
+          "wrong": "Not quite",
+          "hint": "Hint",
+          "blank": "blank",
+          "score": "{right} of {total} right",
+          "checkLeft": "Check ({n} left)",
+          "noChecksLeft": "No checks left",
+          "resetLeft": "Try again ({n} left)"
+        },
+        "interactive": true,
+        "persist": true,
+        "check": "button",
+        "passingScore": 60,
+        "styles": {
+          "exercise": {
+            "correct": "#1e8e3e",
+            "wrong": "#c5221f",
+            "answer": "#d6246e",
+            "marker": "none",
+            "trueFalse": [
+              "T",
+              "F"
+            ],
+            "ink": "#295AA3"
+          }
+        }
+      },
+      "points": [
+        4
+      ],
+      "public": [
+        {
+          "id": 1,
+          "ordinal": 0,
+          "number": "1",
+          "kind": "sort",
+          "style": "exercise",
+          "slots": [
+            {
+              "key": "c1",
+              "kind": "text",
+              "accept": [
+                "apple",
+                "cherry"
+              ],
+              "box": 1600000003,
+              "linePt": 16.2
+            },
+            {
+              "key": "c2",
+              "kind": "text",
+              "accept": [
+                "banana",
+                "lemon"
+              ],
+              "box": 1600000005,
+              "linePt": 16.2
+            },
+            {
+              "key": "s1",
+              "kind": "category",
+              "accept": [
+                "Red"
+              ]
+            },
+            {
+              "key": "s2",
+              "kind": "category",
+              "accept": [
+                "Red"
+              ]
+            },
+            {
+              "key": "s3",
+              "kind": "category",
+              "accept": [
+                "Yellow"
+              ]
+            },
+            {
+              "key": "s4",
+              "kind": "category",
+              "accept": [
+                "Yellow"
+              ]
+            }
+          ],
+          "key": "Red: apple, cherry · Yellow: banana, lemon",
+          "categories": [
+            "Red",
+            "Yellow"
+          ],
+          "sourceStart": 10
+        }
+      ]
+    },
+    {
+      "name": "arithmetic",
+      "markdown": "# Nature\n\n:::exercise {type=arithmetic}\nCalculate.\n\n- 12 + 15 =\n- 9 × 3\n:::",
+      "config": {
+        "layout": {
+          "layoutType": "single"
+        },
+        "exercises": {
+          "digital": {
+            "passingScore": 60
+          }
+        }
+      },
+      "exercises": [
+        {
+          "id": 1,
+          "ordinal": 0,
+          "number": "1",
+          "kind": "arithmetic",
+          "style": "exercise",
+          "slots": [
+            {
+              "key": "a1_0",
+              "kind": "cell",
+              "accept": [
+                "2"
+              ],
+              "cell": [
+                2,
+                2
+              ],
+              "box": 1600000001
+            },
+            {
+              "key": "a1_1",
+              "kind": "cell",
+              "accept": [
+                "7"
+              ],
+              "cell": [
+                2,
+                3
+              ],
+              "box": 1600000001
+            },
+            {
+              "key": "a2_0",
+              "kind": "cell",
+              "accept": [
+                "2"
+              ],
+              "cell": [
+                2,
+                7
+              ],
+              "box": 1600000001
+            },
+            {
+              "key": "a2_1",
+              "kind": "cell",
+              "accept": [
+                "7"
+              ],
+              "cell": [
+                2,
+                8
+              ],
+              "box": 1600000001
+            }
+          ],
+          "key": "12 + 15 = 27 · 9 × 3 = 27",
+          "sourceStart": 10,
+          "grids": [
+            {
+              "kind": "arithmetic",
+              "rows": 4,
+              "cols": 9,
+              "cellPt": 10.239999999999998,
+              "xPt": 0,
+              "yPt": 0,
+              "box": 1600000001
+            }
+          ]
+        }
+      ],
+      "exerciseDigital": {
+        "words": {
+          "exercise": "Exercise",
+          "trueFalse": [
+            "T",
+            "F"
+          ],
+          "check": "Check",
+          "showSolution": "Show solution",
+          "hideSolution": "Hide solution",
+          "reset": "Try again",
+          "correct": "Correct!",
+          "wrong": "Not quite",
+          "hint": "Hint",
+          "blank": "blank",
+          "score": "{right} of {total} right",
+          "checkLeft": "Check ({n} left)",
+          "noChecksLeft": "No checks left",
+          "resetLeft": "Try again ({n} left)"
+        },
+        "interactive": true,
+        "persist": true,
+        "check": "button",
+        "passingScore": 60,
+        "styles": {
+          "exercise": {
+            "correct": "#1e8e3e",
+            "wrong": "#c5221f",
+            "answer": "#d6246e",
+            "marker": "none",
+            "trueFalse": [
+              "T",
+              "F"
+            ],
+            "ink": "#295AA3"
+          }
+        }
+      },
+      "points": [
+        4
+      ],
+      "public": [
+        {
+          "id": 1,
+          "ordinal": 0,
+          "number": "1",
+          "kind": "arithmetic",
+          "style": "exercise",
+          "slots": [
+            {
+              "key": "a1_0",
+              "kind": "cell",
+              "accept": [
+                "2"
+              ],
+              "cell": [
+                2,
+                2
+              ],
+              "box": 1600000001
+            },
+            {
+              "key": "a1_1",
+              "kind": "cell",
+              "accept": [
+                "7"
+              ],
+              "cell": [
+                2,
+                3
+              ],
+              "box": 1600000001
+            },
+            {
+              "key": "a2_0",
+              "kind": "cell",
+              "accept": [
+                "2"
+              ],
+              "cell": [
+                2,
+                7
+              ],
+              "box": 1600000001
+            },
+            {
+              "key": "a2_1",
+              "kind": "cell",
+              "accept": [
+                "7"
+              ],
+              "cell": [
+                2,
+                8
+              ],
+              "box": 1600000001
+            }
+          ],
+          "key": "12 + 15 = 27 · 9 × 3 = 27",
+          "sourceStart": 10,
+          "grids": [
+            {
+              "kind": "arithmetic",
+              "rows": 4,
+              "cols": 9,
+              "cellPt": 10.239999999999998,
+              "xPt": 0,
+              "yPt": 0,
+              "box": 1600000001
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "wordsearch",
+      "markdown": "# Nature\n\n:::exercise {type=wordsearch}\nFind.\n\n- CAT\n- DOG\n- BIRD\n:::",
+      "config": {
+        "layout": {
+          "layoutType": "single"
+        },
+        "exercises": {
+          "digital": {
+            "passingScore": 60
+          }
+        }
+      },
+      "exercises": [
+        {
+          "id": 1,
+          "ordinal": 0,
+          "number": "1",
+          "kind": "wordsearch",
+          "style": "exercise",
+          "slots": [
+            {
+              "key": "w3",
+              "kind": "word",
+              "accept": [
+                "4,1-4,4",
+                "4,4-4,1"
+              ],
+              "box": 1600000001
+            },
+            {
+              "key": "w1",
+              "kind": "word",
+              "accept": [
+                "7,3-7,5",
+                "7,5-7,3"
+              ],
+              "box": 1600000001
+            },
+            {
+              "key": "w2",
+              "kind": "word",
+              "accept": [
+                "0,1-2,3",
+                "2,3-0,1"
+              ],
+              "box": 1600000001
+            }
+          ],
+          "key": "CAT · DOG · BIRD",
+          "sourceStart": 10,
+          "grids": [
+            {
+              "kind": "wordsearch",
+              "rows": 8,
+              "cols": 8,
+              "cellPt": 12.799999999999997,
+              "xPt": 0,
+              "yPt": 0,
+              "box": 1600000001
+            }
+          ]
+        }
+      ],
+      "exerciseDigital": {
+        "words": {
+          "exercise": "Exercise",
+          "trueFalse": [
+            "T",
+            "F"
+          ],
+          "check": "Check",
+          "showSolution": "Show solution",
+          "hideSolution": "Hide solution",
+          "reset": "Try again",
+          "correct": "Correct!",
+          "wrong": "Not quite",
+          "hint": "Hint",
+          "blank": "blank",
+          "score": "{right} of {total} right",
+          "checkLeft": "Check ({n} left)",
+          "noChecksLeft": "No checks left",
+          "resetLeft": "Try again ({n} left)"
+        },
+        "interactive": true,
+        "persist": true,
+        "check": "button",
+        "passingScore": 60,
+        "styles": {
+          "exercise": {
+            "correct": "#1e8e3e",
+            "wrong": "#c5221f",
+            "answer": "#d6246e",
+            "marker": "none",
+            "trueFalse": [
+              "T",
+              "F"
+            ],
+            "ink": "#295AA3"
+          }
+        }
+      },
+      "points": [
+        3
+      ],
+      "public": [
+        {
+          "id": 1,
+          "ordinal": 0,
+          "number": "1",
+          "kind": "wordsearch",
+          "style": "exercise",
+          "slots": [
+            {
+              "key": "w3",
+              "kind": "word",
+              "accept": [
+                "4,1-4,4",
+                "4,4-4,1"
+              ],
+              "box": 1600000001
+            },
+            {
+              "key": "w1",
+              "kind": "word",
+              "accept": [
+                "7,3-7,5",
+                "7,5-7,3"
+              ],
+              "box": 1600000001
+            },
+            {
+              "key": "w2",
+              "kind": "word",
+              "accept": [
+                "0,1-2,3",
+                "2,3-0,1"
+              ],
+              "box": 1600000001
+            }
+          ],
+          "key": "CAT · DOG · BIRD",
+          "sourceStart": 10,
+          "grids": [
+            {
+              "kind": "wordsearch",
+              "rows": 8,
+              "cols": 8,
+              "cellPt": 12.799999999999997,
+              "xPt": 0,
+              "yPt": 0,
+              "box": 1600000001
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "crossword",
+      "markdown": "# Nature\n\n:::exercise {type=crossword}\nFill.\n\n- CAT: A pet\n- RAT: A rodent\n- CAR: Transport\n:::",
+      "config": {
+        "layout": {
+          "layoutType": "single"
+        },
+        "exercises": {
+          "digital": {
+            "passingScore": 60
+          }
+        }
+      },
+      "exercises": [
+        {
+          "id": 1,
+          "ordinal": 0,
+          "number": "1",
+          "kind": "crossword",
+          "style": "exercise",
+          "slots": [
+            {
+              "key": "c0_0",
+              "kind": "cell",
+              "accept": [
+                "C"
+              ],
+              "cell": [
+                0,
+                0
+              ],
+              "box": 1600000001
+            },
+            {
+              "key": "c0_1",
+              "kind": "cell",
+              "accept": [
+                "A"
+              ],
+              "cell": [
+                0,
+                1
+              ],
+              "box": 1600000001
+            },
+            {
+              "key": "c0_2",
+              "kind": "cell",
+              "accept": [
+                "T"
+              ],
+              "cell": [
+                0,
+                2
+              ],
+              "box": 1600000001
+            },
+            {
+              "key": "c1_0",
+              "kind": "cell",
+              "accept": [
+                "A"
+              ],
+              "cell": [
+                1,
+                0
+              ],
+              "box": 1600000001
+            },
+            {
+              "key": "c2_0",
+              "kind": "cell",
+              "accept": [
+                "R"
+              ],
+              "cell": [
+                2,
+                0
+              ],
+              "box": 1600000001
+            },
+            {
+              "key": "c2_1",
+              "kind": "cell",
+              "accept": [
+                "A"
+              ],
+              "cell": [
+                2,
+                1
+              ],
+              "box": 1600000001
+            },
+            {
+              "key": "c2_2",
+              "kind": "cell",
+              "accept": [
+                "T"
+              ],
+              "cell": [
+                2,
+                2
+              ],
+              "box": 1600000001
+            }
+          ],
+          "key": "Across: 1 CAT, 2 RAT · Down: 1 CAR",
+          "sourceStart": 10,
+          "grids": [
+            {
+              "kind": "crossword",
+              "rows": 3,
+              "cols": 3,
+              "cellPt": 12.799999999999997,
+              "xPt": 0,
+              "yPt": 0,
+              "box": 1600000001
+            }
+          ]
+        }
+      ],
+      "exerciseDigital": {
+        "words": {
+          "exercise": "Exercise",
+          "trueFalse": [
+            "T",
+            "F"
+          ],
+          "check": "Check",
+          "showSolution": "Show solution",
+          "hideSolution": "Hide solution",
+          "reset": "Try again",
+          "correct": "Correct!",
+          "wrong": "Not quite",
+          "hint": "Hint",
+          "blank": "blank",
+          "score": "{right} of {total} right",
+          "checkLeft": "Check ({n} left)",
+          "noChecksLeft": "No checks left",
+          "resetLeft": "Try again ({n} left)"
+        },
+        "interactive": true,
+        "persist": true,
+        "check": "button",
+        "passingScore": 60,
+        "styles": {
+          "exercise": {
+            "correct": "#1e8e3e",
+            "wrong": "#c5221f",
+            "answer": "#d6246e",
+            "marker": "none",
+            "trueFalse": [
+              "T",
+              "F"
+            ],
+            "ink": "#295AA3"
+          }
+        }
+      },
+      "points": [
+        7
+      ],
+      "public": [
+        {
+          "id": 1,
+          "ordinal": 0,
+          "number": "1",
+          "kind": "crossword",
+          "style": "exercise",
+          "slots": [
+            {
+              "key": "c0_0",
+              "kind": "cell",
+              "accept": [
+                "C"
+              ],
+              "cell": [
+                0,
+                0
+              ],
+              "box": 1600000001
+            },
+            {
+              "key": "c0_1",
+              "kind": "cell",
+              "accept": [
+                "A"
+              ],
+              "cell": [
+                0,
+                1
+              ],
+              "box": 1600000001
+            },
+            {
+              "key": "c0_2",
+              "kind": "cell",
+              "accept": [
+                "T"
+              ],
+              "cell": [
+                0,
+                2
+              ],
+              "box": 1600000001
+            },
+            {
+              "key": "c1_0",
+              "kind": "cell",
+              "accept": [
+                "A"
+              ],
+              "cell": [
+                1,
+                0
+              ],
+              "box": 1600000001
+            },
+            {
+              "key": "c2_0",
+              "kind": "cell",
+              "accept": [
+                "R"
+              ],
+              "cell": [
+                2,
+                0
+              ],
+              "box": 1600000001
+            },
+            {
+              "key": "c2_1",
+              "kind": "cell",
+              "accept": [
+                "A"
+              ],
+              "cell": [
+                2,
+                1
+              ],
+              "box": 1600000001
+            },
+            {
+              "key": "c2_2",
+              "kind": "cell",
+              "accept": [
+                "T"
+              ],
+              "cell": [
+                2,
+                2
+              ],
+              "box": 1600000001
+            }
+          ],
+          "key": "Across: 1 CAT, 2 RAT · Down: 1 CAR",
+          "sourceStart": 10,
+          "grids": [
+            {
+              "kind": "crossword",
+              "rows": 3,
+              "cols": 3,
+              "cellPt": 12.799999999999997,
+              "xPt": 0,
+              "yPt": 0,
+              "box": 1600000001
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pairs",
+      "markdown": "# Nature\n\n:::exercise\nFind a [[tree]].\n:::\n\n:::exercise\nWhich?\n\n- [x] A\n- [ ] B\n:::",
+      "config": {
+        "layout": {
+          "layoutType": "single"
+        },
+        "exercises": {
+          "digital": {
+            "passingScore": 60
+          }
+        }
+      },
+      "exercises": [
+        {
+          "id": 1,
+          "ordinal": 0,
+          "number": "1",
+          "kind": "gaps",
+          "style": "exercise",
+          "slots": [
+            {
+              "key": "g1",
+              "kind": "gap",
+              "accept": [
+                "tree"
+              ]
+            }
+          ],
+          "key": "tree",
+          "sourceStart": 10
+        },
+        {
+          "id": 2,
+          "ordinal": 1,
+          "number": "2",
+          "kind": "choice",
+          "style": "exercise",
+          "slots": [
+            {
+              "key": "q1",
+              "kind": "choice",
+              "options": 2,
+              "correct": [
+                1
+              ],
+              "multiple": false
+            }
+          ],
+          "key": "a) A",
+          "sourceStart": 44
+        }
+      ],
+      "exerciseDigital": {
+        "words": {
+          "exercise": "Exercise",
+          "trueFalse": [
+            "T",
+            "F"
+          ],
+          "check": "Check",
+          "showSolution": "Show solution",
+          "hideSolution": "Hide solution",
+          "reset": "Try again",
+          "correct": "Correct!",
+          "wrong": "Not quite",
+          "hint": "Hint",
+          "blank": "blank",
+          "score": "{right} of {total} right",
+          "checkLeft": "Check ({n} left)",
+          "noChecksLeft": "No checks left",
+          "resetLeft": "Try again ({n} left)"
+        },
+        "interactive": true,
+        "persist": true,
+        "check": "button",
+        "passingScore": 60,
+        "styles": {
+          "exercise": {
+            "correct": "#1e8e3e",
+            "wrong": "#c5221f",
+            "answer": "#d6246e",
+            "marker": "none",
+            "trueFalse": [
+              "T",
+              "F"
+            ],
+            "ink": "#295AA3"
+          }
+        }
+      },
+      "points": [
+        1,
+        1
+      ],
+      "public": [
+        {
+          "id": 1,
+          "ordinal": 0,
+          "number": "1",
+          "kind": "gaps",
+          "style": "exercise",
+          "slots": [
+            {
+              "key": "g1",
+              "kind": "gap",
+              "accept": [
+                "tree"
+              ]
+            }
+          ],
+          "key": "tree",
+          "sourceStart": 10
+        },
+        {
+          "id": 2,
+          "ordinal": 1,
+          "number": "2",
+          "kind": "choice",
+          "style": "exercise",
+          "slots": [
+            {
+              "key": "q1",
+              "kind": "choice",
+              "options": 2,
+              "correct": [
+                1
+              ],
+              "multiple": false
+            }
+          ],
+          "key": "a) A",
+          "sourceStart": 44
+        }
+      ]
+    },
+    {
+      "name": "empty",
+      "markdown": "# Nature\n\n:::exercise\nWrite an essay.\n:::",
+      "config": {
+        "layout": {
+          "layoutType": "single"
+        },
+        "exercises": {
+          "digital": {
+            "passingScore": 60
+          }
+        }
+      },
+      "exercises": [
+        {
+          "id": 1,
+          "ordinal": 0,
+          "number": "1",
+          "kind": "open",
+          "style": "exercise",
+          "slots": [
+            {
+              "key": "t1",
+              "kind": "text",
+              "accept": [],
+              "box": 1600000001,
+              "linePt": 16.2
+            }
+          ],
+          "key": "",
+          "sourceStart": 10
+        }
+      ],
+      "exerciseDigital": {
+        "words": {
+          "exercise": "Exercise",
+          "trueFalse": [
+            "T",
+            "F"
+          ],
+          "check": "Check",
+          "showSolution": "Show solution",
+          "hideSolution": "Hide solution",
+          "reset": "Try again",
+          "correct": "Correct!",
+          "wrong": "Not quite",
+          "hint": "Hint",
+          "blank": "blank",
+          "score": "{right} of {total} right",
+          "checkLeft": "Check ({n} left)",
+          "noChecksLeft": "No checks left",
+          "resetLeft": "Try again ({n} left)"
+        },
+        "interactive": true,
+        "persist": true,
+        "check": "button",
+        "passingScore": 60,
+        "styles": {
+          "exercise": {
+            "correct": "#1e8e3e",
+            "wrong": "#c5221f",
+            "answer": "#d6246e",
+            "marker": "none",
+            "trueFalse": [
+              "T",
+              "F"
+            ],
+            "ink": "#295AA3"
+          }
+        }
+      },
+      "points": [
+        0
+      ],
+      "public": [
+        {
+          "id": 1,
+          "ordinal": 0,
+          "number": "1",
+          "kind": "open",
+          "style": "exercise",
+          "slots": [
+            {
+              "key": "t1",
+              "kind": "text",
+              "accept": [],
+              "box": 1600000001,
+              "linePt": 16.2
+            }
+          ],
+          "key": "",
+          "sourceStart": 10
+        }
+      ]
+    },
+    {
+      "name": "extras",
+      "markdown": "# Nature\n\n:::exercise {type=gaps #colors}\n1. [[blue|indigo]]\n2. [[nine|9]]\n:::",
+      "config": {
+        "layout": {
+          "layoutType": "single"
+        },
+        "exercises": {
+          "digital": {
+            "keys": "omit",
+            "maxChecks": 3,
+            "showSolution": "never"
+          }
+        }
+      },
+      "exercises": [
+        {
+          "id": 1,
+          "ordinal": 0,
+          "number": "1",
+          "kind": "gaps",
+          "style": "exercise",
+          "slots": [
+            {
+              "key": "g1",
+              "kind": "gap",
+              "accept": [
+                "blue",
+                "indigo"
+              ]
+            },
+            {
+              "key": "g2",
+              "kind": "gap",
+              "accept": [
+                "nine",
+                "9"
+              ]
+            }
+          ],
+          "key": "1 blue · 2 nine",
+          "anchor": "colors",
+          "sourceStart": 10,
+          "anchorText": "Exercise 1"
+        }
+      ],
+      "exerciseDigital": {
+        "words": {
+          "exercise": "Exercise",
+          "trueFalse": [
+            "T",
+            "F"
+          ],
+          "check": "Check",
+          "showSolution": "Show solution",
+          "hideSolution": "Hide solution",
+          "reset": "Try again",
+          "correct": "Correct!",
+          "wrong": "Not quite",
+          "hint": "Hint",
+          "blank": "blank",
+          "score": "{right} of {total} right",
+          "checkLeft": "Check ({n} left)",
+          "noChecksLeft": "No checks left",
+          "resetLeft": "Try again ({n} left)"
+        },
+        "interactive": true,
+        "persist": true,
+        "check": "button",
+        "keys": "omit",
+        "styles": {
+          "exercise": {
+            "correct": "#1e8e3e",
+            "wrong": "#c5221f",
+            "answer": "#d6246e",
+            "marker": "none",
+            "trueFalse": [
+              "T",
+              "F"
+            ],
+            "ink": "#295AA3",
+            "limits": {
+              "maxChecks": 3,
+              "reset": true,
+              "maxResets": 0,
+              "showSolution": "never"
+            }
+          }
+        }
+      },
+      "points": [
+        2
+      ],
+      "public": [
+        {
+          "id": 1,
+          "ordinal": 0,
+          "number": "1",
+          "kind": "gaps",
+          "style": "exercise",
+          "slots": [
+            {
+              "key": "g1",
+              "kind": "gap"
+            },
+            {
+              "key": "g2",
+              "kind": "gap"
+            }
+          ],
+          "key": "",
+          "anchor": "colors",
+          "anchorText": "Exercise 1",
+          "sourceStart": 10
+        }
+      ]
+    },
+    {
+      "name": "letters",
+      "markdown": "# Nature\n\n:::exercise {type=choice}\n- [x] Leaf\n- [ ] Root\n:::",
+      "config": {
+        "layout": {
+          "layoutType": "single"
+        },
+        "exercises": {
+          "edition": "teacher"
+        },
+        "locale": "es"
+      },
+      "exercises": [
+        {
+          "id": 1,
+          "ordinal": 0,
+          "number": "1",
+          "kind": "choice",
+          "style": "exercise",
+          "slots": [
+            {
+              "key": "q1",
+              "kind": "choice",
+              "options": 2,
+              "correct": [
+                1
+              ],
+              "multiple": false
+            }
+          ],
+          "key": "a) Leaf",
+          "sourceStart": 10
+        }
+      ],
+      "exerciseDigital": {
+        "words": {
+          "exercise": "Ejercicio",
+          "trueFalse": [
+            "V",
+            "F"
+          ],
+          "check": "Comprobar",
+          "showSolution": "Ver la solución",
+          "hideSolution": "Ocultar la solución",
+          "reset": "Volver a empezar",
+          "correct": "¡Correcto!",
+          "wrong": "Revisa la respuesta",
+          "hint": "Pista",
+          "blank": "hueco",
+          "score": "{right} de {total} bien",
+          "checkLeft": "Comprobar (quedan {n})",
+          "noChecksLeft": "Sin más comprobaciones",
+          "resetLeft": "Volver a empezar (quedan {n})"
+        },
+        "interactive": true,
+        "persist": true,
+        "check": "button",
+        "styles": {
+          "exercise": {
+            "correct": "#1e8e3e",
+            "wrong": "#c5221f",
+            "answer": "#d6246e",
+            "marker": "none",
+            "trueFalse": [
+              "V",
+              "F"
+            ],
+            "ink": "#295AA3"
+          }
+        }
+      },
+      "points": [
+        1
+      ],
+      "public": [
+        {
+          "id": 1,
+          "ordinal": 0,
+          "number": "1",
+          "kind": "choice",
+          "style": "exercise",
+          "slots": [
+            {
+              "key": "q1",
+              "kind": "choice",
+              "options": 2,
+              "correct": [
+                1
+              ],
+              "multiple": false
+            }
+          ],
+          "key": "a) Leaf",
+          "sourceStart": 10
+        }
+      ]
+    },
+    {
+      "name": "plain",
+      "markdown": "# Nature\n\n:::exercise {type=gaps}\n1. A [[cat]].\n2. A [[dog]].\n:::",
+      "config": {
+        "layout": {
+          "layoutType": "single"
+        },
+        "exercises": {
+          "digital": {
+            "interactive": false
+          }
+        }
+      },
+      "exercises": [
+        {
+          "id": 1,
+          "ordinal": 0,
+          "number": "1",
+          "kind": "gaps",
+          "style": "exercise",
+          "slots": [
+            {
+              "key": "g1",
+              "kind": "gap",
+              "accept": [
+                "cat"
+              ]
+            },
+            {
+              "key": "g2",
+              "kind": "gap",
+              "accept": [
+                "dog"
+              ]
+            }
+          ],
+          "key": "1 cat · 2 dog",
+          "sourceStart": 10
+        }
+      ],
+      "exerciseDigital": {
+        "words": {
+          "exercise": "Exercise",
+          "trueFalse": [
+            "T",
+            "F"
+          ],
+          "check": "Check",
+          "showSolution": "Show solution",
+          "hideSolution": "Hide solution",
+          "reset": "Try again",
+          "correct": "Correct!",
+          "wrong": "Not quite",
+          "hint": "Hint",
+          "blank": "blank",
+          "score": "{right} of {total} right",
+          "checkLeft": "Check ({n} left)",
+          "noChecksLeft": "No checks left",
+          "resetLeft": "Try again ({n} left)"
+        },
+        "interactive": false,
+        "persist": true,
+        "check": "button",
+        "styles": {
+          "exercise": {
+            "correct": "#1e8e3e",
+            "wrong": "#c5221f",
+            "answer": "#d6246e",
+            "marker": "none",
+            "trueFalse": [
+              "T",
+              "F"
+            ],
+            "ink": "#295AA3"
+          }
+        }
+      },
+      "points": [
+        2
+      ],
+      "public": null
+    },
+    {
+      "name": "choose-gap",
+      "markdown": "# Nature\n\n:::exercise {type=choice}\nSelect [[red|green|blue]] and [[one|two]].\n:::",
+      "config": {
+        "layout": {
+          "layoutType": "single"
+        },
+        "exercises": {
+          "digital": {
+            "passingScore": 60
+          }
+        }
+      },
+      "exercises": [
+        {
+          "id": 1,
+          "ordinal": 0,
+          "number": "1",
+          "kind": "choice",
+          "style": "exercise",
+          "slots": [
+            {
+              "key": "g1",
+              "kind": "gap",
+              "accept": [
+                "red",
+                "green",
+                "blue"
+              ]
+            },
+            {
+              "key": "g2",
+              "kind": "gap",
+              "accept": [
+                "one",
+                "two"
+              ]
+            }
+          ],
+          "key": "1 red · 2 one",
+          "sourceStart": 10
+        }
+      ],
+      "exerciseDigital": {
+        "words": {
+          "exercise": "Exercise",
+          "trueFalse": [
+            "T",
+            "F"
+          ],
+          "check": "Check",
+          "showSolution": "Show solution",
+          "hideSolution": "Hide solution",
+          "reset": "Try again",
+          "correct": "Correct!",
+          "wrong": "Not quite",
+          "hint": "Hint",
+          "blank": "blank",
+          "score": "{right} of {total} right",
+          "checkLeft": "Check ({n} left)",
+          "noChecksLeft": "No checks left",
+          "resetLeft": "Try again ({n} left)"
+        },
+        "interactive": true,
+        "persist": true,
+        "check": "button",
+        "passingScore": 60,
+        "styles": {
+          "exercise": {
+            "correct": "#1e8e3e",
+            "wrong": "#c5221f",
+            "answer": "#d6246e",
+            "marker": "none",
+            "trueFalse": [
+              "T",
+              "F"
+            ],
+            "ink": "#295AA3"
+          }
+        }
+      },
+      "points": [
+        2
+      ],
+      "public": [
+        {
+          "id": 1,
+          "ordinal": 0,
+          "number": "1",
+          "kind": "choice",
+          "style": "exercise",
+          "slots": [
+            {
+              "key": "g1",
+              "kind": "gap",
+              "accept": [
+                "red",
+                "green",
+                "blue"
+              ]
+            },
+            {
+              "key": "g2",
+              "kind": "gap",
+              "accept": [
+                "one",
+                "two"
+              ]
+            }
+          ],
+          "key": "1 red · 2 one",
+          "sourceStart": 10
+        }
+      ]
+    }
+  ]
+}

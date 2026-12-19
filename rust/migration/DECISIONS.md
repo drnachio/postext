@@ -409,3 +409,48 @@ Use native SVG geometry for fixed pages. Supply structured, linked
 reading content in the page document and exclude duplicate visual
 outlines from its accessibility tree. Keep the flowing writer independent
 of a reader's viewport or installed fonts.
+
+## 021 — Emit bounded archives one member at a time
+
+A long fixed EPUB can have more than ten thousand members. Holding
+every raw SVG and XHTML buffer until the final DEFLATE pass makes peak
+memory grow with both encoded and uncompressed book size. Give the
+existing pure Rust compression crate an incremental ZIP32 writer. Use
+the same headers, CRC implementation and compression routine as the
+batch API. Retain the output, name index and central directory only.
+Validate the final encoded budget including directory records on every
+push. A rejected entry leaves the writer usable. Check cancellation
+between members and keep incomplete archives private.
+
+First compare identical inputs, compression levels, timestamps, order,
+member names and final bytes. Any later change to compression policy
+must independently verify the decoded members. Keep the existing
+WASM batch interface and its byte contract.
+
+## 022 — Separate assessment records, placement and playback
+
+Resolve assessment fences from the same native parsed chapters as the
+book. Keep semantic questions, slot identity, answers, grading, source
+anchors, labels and shuffling independent of both page layout and the
+browser. Use the same seeded permutation as the released evaluator.
+A page adapter can locate a slot by block and span. Selection of course
+units uses chapter-local UTF-16 offsets including front matter. A
+reflowable unit owns only its selected blocks. A fixed unit includes
+the whole touched pages. Only the unit containing the exercise fence
+owns the score, even on a shared page.
+
+The Rust publisher writes content, packaging, navigation, sequencing,
+localized words and choice of answer policy. An LMS requires a browser
+adapter in the exported course. Package the existing player, stylesheet,
+exercise interaction script and ADL schema data as immutable content.
+Use `course-assets.mjs` during maintenance to compare these bytes with
+a course produced by the released package. They are never evaluated
+by Cargo, the compiler, the CLI or the native engine. JavaScript runs
+only in the learner's reader. A build without course publishing should
+not ship playback assets.
+
+Never infer consent to distribute hidden answers from the presence
+of keys in an author's file. A keyless course must strip worked solutions
+and per-slot accepted answers. Report unavailable local grading and keep
+the public submission structure. Do not expose the solution as the
+visible text of an unanswered blank.
