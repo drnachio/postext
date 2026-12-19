@@ -174,11 +174,14 @@ impl Floats {
         let mut locations = vec![None; self.regular];
         let mut chapter_start = BTreeMap::new();
         for s in &flow.slices {
-            let origin = previous.offset(s.page as u32, s.column as u32, s.wide);
-            let start = (s.page as u32, s.column as u32, s.y - origin);
+            let start = (s.page as u32, s.column as u32);
             locations[s.item].get_or_insert(start);
             chapter_start.entry(items[s.item].id.chapter).or_insert(start);
         }
+        // Notes own the bottom of their column. A later illustration
+        // reserves above them even when its citation preceded the note.
+        notes::reserve(plan, &self.notes, items, flow, previous, &mut space, job)?;
+        let mut note_slices = std::mem::take(&mut space.placed);
         for entry in &self.queue {
             job.cancel.check()?;
             let item = &items[entry.item];
@@ -188,7 +191,7 @@ impl Floats {
                 .flatten()
                 .filter(|_| items[entry.anchor].id.chapter == item.id.chapter)
                 .or_else(|| chapter_start.get(&item.id.chapter).copied());
-            let (mut page, mut column, y) = anchored.unwrap_or((0, 0, 0.0));
+            let (mut page, mut column) = anchored.unwrap_or((0, 0));
             let wide = item.style.span && cols > 1;
             if wide {
                 column = 0
@@ -205,11 +208,12 @@ impl Floats {
                 let range = if wide { 0..cols } else { column..column + 1 };
                 let head = range.clone().map(|c| space.slot(page, c).head).fold(0., f64::max);
                 let foot = range.clone().map(|c| space.slot(page, c).foot).fold(0., f64::max);
-                let top = entry.position == FloatPosition::Top
-                    || (entry.position == FloatPosition::Auto
-                        && !wide
-                        && (entry.before || !first || y < 0.01)
-                        && (depth + grid) <= height * fraction);
+                // An in-text citation is queued *after* its paragraph,
+                // even if that paragraph opens an empty page. Only an
+                // explicit opener or a fresh frame offers the head.
+                let top = (entry.before || !first)
+                    && (entry.position == FloatPosition::Top
+                        || entry.position == FloatPosition::Auto && !wide && (depth + grid) <= height * fraction);
                 let (at, band) = if top {
                     let need = ((depth + grid - 0.01) / grid).ceil() * grid;
                     (head, Band { head: head + need, foot })
@@ -245,7 +249,10 @@ impl Floats {
                 first = false;
             }
         }
-        notes::reserve(plan, &self.notes, items, flow, previous, &mut space, job)?;
+        if plan.styles.settings["layout"]["hugClosingFloats"] != false {
+            hug_closing(&mut space.placed, &flow.slices, items, cols, grid);
+        }
+        space.placed.append(&mut note_slices);
         let mut limits = space.notes.limits.clone();
         for (&frame, b) in &space.bands {
             let depth = (height - b.head - b.foot).max(0.);
@@ -289,5 +296,51 @@ impl Floats {
         body.space = space;
         body.slices.sort_by_key(|s| s.page);
         Ok(body)
+    }
+}
+
+/// Lift a closing stack as a unit. Its full reservation is retained so
+/// this final adjustment can never attract more text into the frame.
+fn hug_closing(floats: &mut [Slice], body: &[Slice], items: &[Item], cols: u32, grid: f64) {
+    if floats.is_empty() {
+        return;
+    }
+    let mut last = BTreeMap::<usize, (usize, f64)>::new();
+    for s in body {
+        let v = last.entry(items[s.item].id.chapter).or_insert((s.page, 0.));
+        if s.page > v.0 {
+            *v = (s.page, 0.);
+        }
+        if s.page == v.0 {
+            v.1 = v.1.max(s.y + s.depth);
+        }
+    }
+    let mut stacks = BTreeMap::<usize, Vec<usize>>::new();
+    for (i, s) in floats.iter().enumerate() {
+        let chapter = items[s.item].id.chapter;
+        if let Some((page, bottom)) = last.get(&chapter)
+            && *page == s.page
+            && s.y >= bottom - 0.5
+        {
+            stacks.entry(chapter).or_default().push(i);
+        }
+    }
+    for (chapter, indices) in stacks {
+        // A narrower float at the foot of a column can block the stack.
+        if indices.iter().any(|&i| cols > 1 && !floats[i].wide) {
+            continue;
+        }
+        let bottom = last[&chapter].1;
+        let mut y = ((bottom - 0.01) / grid).ceil() * grid + grid;
+        let available = indices.iter().map(|&i| floats[i].y + floats[i].depth).fold(0., f64::max);
+        let need = indices.iter().map(|&i| floats[i].depth + grid).sum::<f64>() - grid;
+        if y + need > available + 0.01 {
+            continue;
+        }
+        for i in indices {
+            let s = &mut floats[i];
+            s.y = y;
+            y += s.depth + grid;
+        }
     }
 }

@@ -221,3 +221,36 @@ fn auto_placement_is_stable_and_illustration_only_sections_keep_breaks() {
     assert_eq!(view.page(2).unwrap().lines().next().unwrap().1.text(), "Three.");
     assert!(!view.diagnostics().iter().any(|d| d.code == "float-convergence"));
 }
+
+#[test]
+fn closing_pictures_follow_their_citations_and_keep_notes_at_the_foot() {
+    let input = "See :ref{id=x0} and :ref{id=x1}.[^n]\n\nLast paragraph.\n\n[^n]: A note.";
+    let engine = engine();
+    let doc = illustrations(input, &[("auto", 20), ("bottom", 15)], true);
+    let view = engine.compose(&doc).unwrap();
+    let page = view.page(0).unwrap();
+    let grid = view.styles().body.text.leading;
+    let objects = page.floats().collect::<Vec<_>>();
+    assert_eq!(objects.len(), 2);
+    assert_eq!(objects[0].anchor.as_deref(), Some("x0"));
+    assert_eq!(objects[1].anchor.as_deref(), Some("x1"));
+    assert!((page.fragments[0].bounds.y - page.content.y).abs() < 0.01);
+    assert!((objects[0].bounds.y - page.content.y - 3. * grid).abs() < 0.01);
+    assert!((objects[1].bounds.y - objects[0].bounds.bottom() - grid).abs() < 0.01);
+    let note = page.notes().next().unwrap();
+    assert!(note.bounds.y > objects[1].bounds.bottom());
+    assert!((page.content.bottom() - note.bounds.bottom()).abs() < 0.01);
+    assert_eq!(view.content_notices().len(), 2);
+    assert_eq!(view.content_notices()[0].source.start.utf8, 0);
+}
+
+#[test]
+fn closing_float_compaction_does_not_change_intermediate_pages() {
+    let doc = illustrations("A :ref{id=x0}.\n\nMore.\n\n:::pagebreak\n\nLast.", &[("auto", 20)], true);
+    let view = engine().compose(&doc).unwrap();
+    let p = view.page(0).unwrap();
+    assert_eq!(view.page_count(), 2);
+    assert!(p.floats().next().unwrap().bounds.y > p.content.center().y);
+    assert!((p.fragments[0].bounds.y - p.content.y).abs() < 0.01);
+    assert!(view.page(1).unwrap().floats().next().is_none());
+}

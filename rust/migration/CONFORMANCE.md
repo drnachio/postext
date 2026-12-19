@@ -709,3 +709,18 @@ array. It provides no evidence for template reflow. Named equation and
 statement labels, all mixed-emphasis links, complete selections that
 depend on excluded chapters, complex backgrounds and variable weight
 interpolation still require separate evidence.
+
+### Citation timing and closing floats
+
+The 26-case `float_probe` now matches all 147 records with the same
+input files as the initial measurement. A reference at the start of
+a paragraph enters the queue after its line. Explicit openers can use
+the head of a frame. Column notes reserve the bottom before floated
+pictures. Closing stacks of full-width floats use the space beneath
+the grid-rounded end of the last text band unless the edition opts out.
+Intermediate pages and column-width pictures on multi-column pages keep
+their existing reservations. Other float policies, especially complex
+wrap contours and multi-page tables, are outside this comparison.
+The original 36-command comparison now differs only on the two callout
+layout digests. The Lantern, notes, interactive and paint comparisons
+still have no differences.
