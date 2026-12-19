@@ -1,7 +1,10 @@
 //! Adapter for the published layoutDigest.ts and scripts/vdtHash.ts
 //! interchange format. Hash the existing geometry. Never remeasure text.
 use crate::{Result, selection};
-use postext::engine::{Snapshot, vdt::Role};
+use postext::engine::{
+    Snapshot,
+    vdt::{LineRole, Role},
+};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::io::{BufWriter, Write};
@@ -43,8 +46,13 @@ pub fn layout(view: &Snapshot) -> Result<Value> {
             let page = view.page(reference.position - 1).unwrap();
             let mut text = Sha256::new();
             let mut physical = Sha256::new();
-            for f in page.fragments.iter().filter(|f| f.object.is_none() && !matches!(f.role, Role::Note(_))) {
-                let id = if f.first_line == 0 {
+            // The 1.x interchange stream lists inline resources as one
+            // empty line, notes under their definition ids, and markers
+            // separately from the line list. Floats live outside doc.blocks.
+            for f in page.fragments.iter().filter(|f| !f.floating || matches!(f.role, Role::Note(_))) {
+                let id = if let Role::Note(note) = &f.role {
+                    format!("fn-{note}")
+                } else if f.first_line == 0 {
                     continuation = 0;
                     ordinal += 1;
                     format!("block-{}", ordinal - 1)
@@ -52,12 +60,24 @@ pub fn layout(view: &Snapshot) -> Result<Value> {
                     continuation += 1;
                     format!("block-{}-cont-{continuation}", ordinal - 1)
                 };
-                let kind = view.block(f.block).map_or("paragraph", |b| b.kind.name());
+                let kind = if f.object.is_some() {
+                    "resource"
+                } else {
+                    view.block(f.block).map_or("paragraph", |b| b.kind.name())
+                };
                 let b = f.bounds;
                 let entry = format!("{} {},{},{},{}\n", f.column, r2(b.x), r2(b.y), r2(b.width), r2(b.height));
                 add(&format!("{id} {kind} {page_index}/{entry}"))?;
                 physical.update(format!("{kind} {entry}").as_bytes());
-                for line in f.lines.iter() {
+                if kind == "resource" {
+                    lines.update(format!("{page_index} 0 \n").as_bytes());
+                    text.update(b"|0\n");
+                    let entry = format!(" |{},{},{}|{}|0\n", r2(b.x), r2(b.y), r2(b.width), r2(b.y));
+                    add(&entry)?;
+                    physical.update(entry.as_bytes());
+                    continue;
+                }
+                for line in f.lines.iter().filter(|l| l.role != LineRole::Marker) {
                     let value = line.text();
                     let hyphen = u8::from(line.line.hyphenated);
                     lines.update(format!("{page_index} {hyphen} {value}\n").as_bytes());

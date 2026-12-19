@@ -77,10 +77,10 @@ fn run(args: &Args, report: &mut Report) -> Result<()> {
     if let Some(first) = first {
         report.data["timings"]["firstPage"] = first.into();
     }
-    report.layout(&view, &book, args);
+    report.layout(&view, &book, args)?;
     match args.command.as_str() {
         "info" => Ok(()),
-        "check" => report.check(&view, args),
+        "check" => report.check(&view, &book, args),
         _ => {
             let start = Instant::now();
             let result = output::publish(&book, &view, args, report);

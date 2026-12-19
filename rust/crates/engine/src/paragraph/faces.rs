@@ -11,6 +11,13 @@ pub(super) struct Faces {
     pub space: f64,
 }
 
+impl TextStyle {
+    /// Requested variant before installed faces or fallback scripts are chosen.
+    pub(super) fn variant(&self, slot: usize) -> (u16, bool) {
+        (if slot & 1 == 1 { self.bold_weight } else { self.weight }, slot & 2 != 0 || self.italic)
+    }
+}
+
 impl Faces {
     pub fn new(worker: &mut Typesetter, style: &TextStyle) -> Result<Self> {
         let first =
@@ -21,8 +28,7 @@ impl Faces {
         let mut specs = [FontSpec::new(&[], style.size, lang); 8];
         let mut substituted = false;
         for slot in 0..4 {
-            let weight = if slot & 1 == 1 { style.bold_weight } else { style.weight };
-            let slant = slot & 2 != 0 || style.italic;
+            let (weight, slant) = style.variant(slot);
             let mut n = 0;
             let mut push = |id: FontId| {
                 if n < MAX_FONT_STACK && !ids[slot][..n].contains(&id) {

@@ -1,0 +1,15 @@
+//! Editorial checks on the logical content and physical appearance of a
+//! retained revision. No export or second composition is needed.
+mod content;
+pub use content::{ContentChange, ContentNotice, FaceSubstitution};
+mod contrast;
+pub use contrast::{
+    AcceptedContrast, ContrastIssue, ContrastLevel, ContrastMedia, ContrastOptions, ContrastPair, ContrastProblem,
+    ContrastReport, Reversal, screen_contrast,
+};
+mod reading;
+mod refs;
+mod review;
+pub use reading::{Interruption, ReadingOrderIssue};
+pub use refs::{ReferenceIssue, ReferenceProblem};
+pub use review::{Review, ReviewOptions};

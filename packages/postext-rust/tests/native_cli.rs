@@ -193,3 +193,41 @@ fn extraction_and_discovered_pictures_refuse_links() {
     json(run(dir, &["pack", "story.md", "--json"], b""), 1);
     assert!(!dir.join("story.postext").exists());
 }
+
+#[test]
+fn the_command_reports_accessibility_checks_in_the_original_files() {
+    let tmp = tempdir().unwrap();
+    let dir = tmp.path();
+    let chapter = "# Book {#root}\n\n### Gap\n\nRead [Chapter 99](#root).";
+    fs::write(dir.join("story.md"), chapter).unwrap();
+    fs::write(
+        dir.join("style.json"),
+        serde_json::json!({
+            "headings":{"levels":[{"level":1,"numberingTemplate":"{1}"}]},
+            "bodyText":{"fontWeight":600,"color":{"model":"hex","hex":"#777777"}},
+            "header":{"elements":[]},"footer":{"elements":[]},
+            "contrast":{"mode":"screen"}
+        })
+        .to_string(),
+    )
+    .unwrap();
+    let report = json(run(dir, &["check", "story.md", "--config", "style.json", "--json", "--strict"], b""), 3);
+    assert_eq!(report["crossRefs"]["issues"], 1);
+    assert_eq!(report["readingOrder"]["issues"], 1);
+    assert_eq!(report["contrast"]["issues"], 1);
+    let warnings = report["warnings"].as_array().unwrap();
+    for (kind, at) in [
+        ("readingOrder.headingSkip", "story.md:3"),
+        ("crossRef.numberMismatch", "story.md:5"),
+        ("contrast.lowContrast", "story.md:5"),
+    ] {
+        let w = warnings.iter().find(|w| w["kind"] == kind).unwrap();
+        assert_eq!(w["at"], at);
+    }
+    let faces = report["fonts"]["fallbacks"].as_array().unwrap();
+    assert!(
+        faces
+            .iter()
+            .any(|f| f["requested"]["weight"] == 600 && f["resolved"]["weight"] == 700 && f["expected"] == true)
+    );
+}

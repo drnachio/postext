@@ -374,10 +374,14 @@ impl Ink {
                     Some(s) if s.marks.italic => font.italic_color,
                     _ => font.color,
                 };
+                let (weight, italic) = font.variant(p.slot);
                 let mut run = GlyphRun {
                     glyphs: run_start..glyphs.len(),
                     text: bytes.start + part.text.start..bytes.start + part.text.end,
                     font: part.font,
+                    weight,
+                    italic,
+                    script_size: p.slot >= 4,
                     size: ctx.faces.specs[p.slot].px,
                     color,
                     level: p.level,

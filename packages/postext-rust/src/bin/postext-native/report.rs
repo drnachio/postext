@@ -1,7 +1,9 @@
 //! The --json envelope is shared by Rust and Python command clients.
 //! Preserve the first field and the indentation of the trailer after -o -.
+mod quality;
 use crate::{Args, Result, input::Book, selection};
-use postext::engine::{CancellationToken, Chapter, Diagnostic, PreflightOptions, Session, Severity, Snapshot};
+use postext::engine::{CancellationToken, Chapter, Diagnostic, Session, Severity, Snapshot, quality::ReviewOptions};
+use quality::Sources;
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 use std::time::Instant;
@@ -118,7 +120,7 @@ impl Report {
         self.data["book"] = info;
         Ok(())
     }
-    pub fn layout(&mut self, view: &Snapshot, book: &Book, args: &Args) {
+    pub fn layout(&mut self, view: &Snapshot, book: &Book, args: &Args) -> Result<()> {
         self.data["pages"] = view.page_count().into();
         self.diagnostics(view.diagnostics());
         if args.command == "info" {
@@ -138,19 +140,21 @@ impl Report {
                 .map(|d| d.message.as_str())
                 .collect();
             self.data["fonts"] = json!({"fallbacks":fallbacks,"unexpected":fallbacks.len()});
+            self.fonts_and_content(view, book)?;
         }
+        Ok(())
     }
-    pub fn check(&mut self, view: &Snapshot, args: &Args) -> Result<()> {
+    pub fn check(&mut self, view: &Snapshot, book: &Book, args: &Args) -> Result<()> {
+        let mut places = Sources::new(view, book);
         let start = Instant::now();
         self.data["layout"] = crate::digest::layout(view)?;
         let print = view.styles().print();
-        if args.flag("preflight") || print.standard != "none" {
-            let transform = print.transform(view.document())?;
-            let report = view.preflight_with(
-                &PreflightOptions { transform: Some(&transform), ..Default::default() },
-                &CancellationToken::new(),
-                |_| {},
-            )?;
+        let review = view.review_with(
+            &ReviewOptions { preflight: args.flag("preflight"), ..Default::default() },
+            &CancellationToken::new(),
+        )?;
+        self.time("review", start);
+        if let Some(report) = &review.preflight {
             self.diagnostics(&report.diagnostics);
             for issue in &report.issues {
                 let severity = match issue.severity.as_str() {
@@ -166,19 +170,18 @@ impl Report {
                     fields.iter().map(|(k, v)| format!("{k} {}", display_value(v))).collect::<Vec<_>>().join(", ");
                 let label = view.page(issue.page).map(|p| p.label.as_ref());
                 let mut record = json!({"kind":format!("preflight.{}",issue.kind()),"severity":severity,"page":label,"message":text,"data":detail});
-                if let Some(position) = &issue.source
-                    && let Some(chapter) = view.document().chapter(position.chapter)
-                {
-                    let before = chapter.source.slice(0..position.start.utf8)?;
-                    record["at"] = format!("{}:{}", chapter.file, 1 + before.matches('\n').count()).into();
+                if let Some(source) = issue.source {
+                    record["at"] = places.at(source)?.into();
                 }
                 self.warn(record);
             }
             self.data["preflight"] =
                 json!({"standard":print.standard,"profile":print.profile,"issues":report.issues.len()});
-            self.time("preflight", start);
         }
-        Ok(())
+        // Ordinary flow has no template reflow events.
+        self.data["reflow"] = json!([]);
+        self.contrast(&review.contrast, &mut places)?;
+        self.reading(review, &mut places)
     }
     pub fn finish(&mut self, args: &Args) -> u8 {
         let strict = args.flag("strict");

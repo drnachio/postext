@@ -4,14 +4,14 @@ use super::{Document, Resource, Value, json};
 use crate::{Block, BlockKind};
 use std::borrow::Cow;
 
-fn decode(s: &str) -> Option<String> {
+pub(crate) fn decode_url(s: &str, component: bool) -> Option<String> {
     let b = s.as_bytes();
     let mut buffer = Vec::with_capacity(b.len());
     let mut i = 0;
     while i < b.len() {
         if b[i] == b'%' {
             let code = u8::from_str_radix(s.get(i + 1..i + 3)?, 16).ok()?;
-            if !b";/?:@&=+$,#".contains(&code) {
+            if component || !b";/?:@&=+$,#".contains(&code) {
                 buffer.push(code);
                 i += 3;
                 continue;
@@ -27,7 +27,7 @@ fn decode(s: &str) -> Option<String> {
 /// reference. This only forms a lookup key. It is not a trusted file path.
 pub fn picture_path(address: &str) -> String {
     let s = address.trim().split(['?', '#']).next().unwrap_or_default();
-    let decoded = decode(s);
+    let decoded = decode_url(s, false);
     let s = decoded.as_deref().unwrap_or(s);
     s.strip_prefix("./").unwrap_or(s).replace('\\', "/")
 }

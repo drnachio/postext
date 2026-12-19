@@ -8,6 +8,7 @@ pub(crate) use locale::label_key;
 mod manifest;
 mod migrate;
 mod pictures;
+pub(crate) use pictures::decode_url;
 pub use pictures::picture_path;
 mod revision;
 mod signals;

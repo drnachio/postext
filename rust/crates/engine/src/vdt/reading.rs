@@ -20,6 +20,11 @@ pub struct ReadingItem<'a> {
     pub text: Option<&'a Text>,
 }
 impl Snapshot {
+    /// Effective paragraph style used for measurement, including overlays.
+    /// Generated objects with their own layout need not have a paragraph.
+    pub fn paragraph_style(&self, id: BlockId) -> Option<&crate::ParagraphStyle> {
+        self.entry(id)?.measured.as_ref().map(|m| m.style.as_ref())
+    }
     /// Text used by the paragraph composer, including generated labels.
     /// No string allocation or reconstruction from physical lines.
     pub fn resolved_text(&self, id: BlockId) -> Option<&Text> {

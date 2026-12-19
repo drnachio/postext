@@ -686,3 +686,26 @@ destination index used for composition. Exact names take precedence
 over prefix aliases. A retained revision keeps its prior numbers and
 titles after an edit. `tests/references.rs` checks the new revision
 against a fresh composition and checks the old one independently.
+
+### Native quality review
+
+The native check adapter now consumes the same `Snapshot::review`
+result a Rust editor receives. At this checkpoint all 34 check counts,
+contrast reports, reading-order counts and cross-reference counts match
+`baseline/commands.json`, as do the warning arrays and font records for
+all 36 commands. The comparison includes 11 authored-reference warnings
+and four reading-order warnings with named source files, exact lines and
+the existing structured payload. The font tests distinguish requested
+weights 300 and 600 from physical faces 400 and 700. All 14 contrast
+cases pass, including a press-only ratio, low contrast on both media,
+reversed text and an accepted exception. The 1.x interchange adapter
+omits list marker runs from the text digest, represents an inline
+resource by its reserved box and includes footnote definitions.
+
+Four full layout digests remain distinct at this checkpoint, two with
+a callout and two with an automatic picture cited in the opening
+paragraph. The command fixture only tests ordinary flow for the reflow
+array. It provides no evidence for template reflow. Named equation and
+statement labels, all mixed-emphasis links, complete selections that
+depend on excluded chapters, complex backgrounds and variable weight
+interpolation still require separate evidence.

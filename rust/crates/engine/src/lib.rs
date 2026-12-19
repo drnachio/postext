@@ -20,6 +20,7 @@ pub mod preflight;
 mod project;
 #[cfg(feature = "publication")]
 pub mod publication;
+pub mod quality;
 mod runtime;
 mod sequence;
 pub mod shaping;

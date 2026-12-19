@@ -529,3 +529,46 @@ The exported player, localized words and validation schemas are pinned
 assets. Playback runs in a learner's browser or LMS. Packaging runs
 entirely in Rust. See [course validation](../../migration/CONFORMANCE.md#course-packages)
 for the scope of the comparison and remaining tests.
+
+### Review a retained edition
+
+```rust
+use postext_engine::{CancellationToken, Snapshot, quality::ReviewOptions};
+
+fn review(book: &Snapshot) -> postext_engine::Result<()> {
+    let stop = CancellationToken::new();
+    let review = book.review_with(&ReviewOptions::default(), &stop)?;
+    for issue in &review.references {
+        if let Some(target) = book.reference_target(&issue.id) {
+            let places = book.locations(target.block);
+            println!("{:?} links to {:?}", issue.source, places);
+        }
+    }
+    for issue in &review.contrast.issues {
+        println!("{:?} on page {}", issue.problem, issue.pair.page + 1);
+    }
+    for fallback in book.face_substitutions() {
+        let face = book.fonts().get(fallback.resolved).unwrap();
+        println!("{} requested, {} selected", fallback.weight, face.descriptor().weight);
+    }
+    Ok(())
+}
+```
+
+`review` combines the edition's preflight policy, contrast inventory,
+reference labels and reading-order checks. `content_notices` and
+`face_substitutions` are available separately to consumers that only
+request composition. For continuous editing, query just the needed
+check. Its cancellable form discards partial findings. Coordinates in
+`ContrastPair::rect` are physical page pixels. Source ranges carry
+original UTF-8 bytes and UTF-16 code units. Colors have full-precision
+ratios for testing. A color pair can be accepted by an authored rule,
+and remains in the report. Image backgrounds without an opaque overlay
+increment `unknown_backgrounds`. Include these areas in a visual proof.
+
+For screen-only documents the default review needs no ICC profile.
+For print choose the `press-profiles` feature or provide a project
+profile or an explicit `OutputTransform`. A missing required transform
+is a resource error. Reports describe the geometry and semantic content
+the current engine actually placed. They do not certify a PDF or EPUB
+against a standard. Use an independent validator on the exported file.
