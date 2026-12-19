@@ -2,6 +2,7 @@
 // The helper is private. Exercise the original source through Bun.
 import {createReadStream} from 'node:fs';
 import {createInterface} from 'node:readline';
+import {extractFrontmatter} from '../../packages/postext/src/parse/frontmatter';
 import {parseMarkdown} from '../../packages/postext/src/parse/index';
 import {resolveAllConfig} from '../../packages/postext/src/pipeline/config';
 import {numberStatements,resolveMathRefs} from '../../packages/postext/src/pipeline/text/statementNumbering';
@@ -78,7 +79,12 @@ for await(const line of createInterface({input:createReadStream(process.argv[2])
     rows.push({markdown,config});
   }
 }
-const data=rows.map(({markdown,config})=>({markdown,config,blocks:parseMarkdown(markdown),resolved:resolveAllConfig(config as PostextConfig)}));
+// The initial standalone-reader timing included front matter in the block
+// stream. Retain that control and also test actual chapter semantics.
+const chapter=process.argv.includes('--chapter');
+const data=rows.map(({markdown,config})=>({markdown,config,
+  blocks:parseMarkdown(chapter ? extractFrontmatter(markdown).content : markdown),
+  resolved:resolveAllConfig(config as PostextConfig)}));
 const samples=[];
 for(let i=0;i<101;i++){
   const start=performance.now();
@@ -97,4 +103,4 @@ for(let i=0;i<101;i++){
     console.log(JSON.stringify({config,markdown,targets:Object.fromEntries(targets),equations,callouts}));
   }
 }
-console.error(JSON.stringify({host:Bun.version,corpus:corpus.size,cases:rows.length,msPerPass:samples}));
+console.error(JSON.stringify({host:Bun.version,chapter,corpus:corpus.size,cases:rows.length,msPerPass:samples}));

@@ -891,3 +891,35 @@ were collected under the same high-load conditions.
 ```sh
 POSTEXT_ENGINE=wasm packages/postext-cli/node_modules/.bin/bun rust/migration/statements-host.ts "$projects" > "$out/stmt-host" 2> "$out/stmt-time"
 ```
+
+### Sequential repeat after the competing CPU workload ended
+
+The same Mac ran the original and Rust probes in series, UTC, with no
+other compiler or media work observed. No CPU affinity or exclusive system
+access. All distributions have 101 complete samples, including the first
+pass. Times are milliseconds. Use [the input commands above](#bibliography-input)
+and [the numbering commands](CONFORMANCE.md#statement-numbering) with
+`TZ=UTC`. Each row for references counts a full pass over 233 inputs.
+Statement rows include all 45 documents after chapter front matter removal.
+
+| [Raw distributions](baseline/citations-serial.json) | p50 | p95 | p99 |
+|---|---:|---:|---:|
+| BibTeX, TypeScript with WASM selected | 7.041 | 7.267 | 7.779 |
+| BibTeX, TypeScript with addon selected | 7.135 | 7.542 | 8.752 |
+| BibTeX, native Rust | 1.979 | 2.040 | 2.127 |
+| Statement pass, TypeScript under Bun | 0.353 | 0.834 | 2.358 |
+| Statement pass, native Rust | 0.322 | 0.332 | 0.356 |
+
+These are subsystem costs with parsing of bibliography inputs included,
+Markdown parsing outside the statement pass, and serialization excluded.
+They do not measure keystroke latency, a full book or a binding transfer.
+The two BibTeX host choices still run the same TypeScript function.
+
+[The new scholarly controls](baseline/scholarly-serial.json) cover the
+same 78 operations as the original run. The two hosts agree byte for byte
+under UTC. The article p50 for JATS is 0.910 / 0.997 ms (WASM / addon)
+and the book p50 for BITS is 1.094 / 1.157 ms. Across the time zones,
+all XML, warnings, references to companion files, file data and Crossref
+output match. The six old archives stamp the local hour (01 in Madrid,
+00 in UTC), with identical uncompressed entries. Keep the UTC files for a
+direct archive comparison. Native packaging uses fixed UTC fields.

@@ -136,7 +136,17 @@ impl Text {
 
     /// Resolve generated labels while retaining the authored ranges.
     pub(crate) fn expanded(&self, prefix: &str, changes: &std::collections::BTreeMap<usize, String>) -> Self {
-        if prefix.is_empty() && changes.is_empty() {
+        self.decorated(prefix, changes, None, "")
+    }
+
+    pub(crate) fn decorated(
+        &self,
+        prefix: &str,
+        changes: &std::collections::BTreeMap<usize, String>,
+        statement: Option<&crate::math::numbering::Statement>,
+        end_mark: &str,
+    ) -> Self {
+        if prefix.is_empty() && changes.is_empty() && statement.is_none() && end_mark.is_empty() {
             return self.clone();
         }
         let mut b = Builder::new(self.value.len() + prefix.len());
@@ -144,6 +154,18 @@ impl Text {
         if !prefix.is_empty() {
             b.push(prefix, 0, &Marks::default(), Inline::Text, &Attributes::new(), Some(0..0));
             projection.resize(prefix.encode_utf16().count(), 0);
+        }
+        if let Some(head) = statement {
+            let mut push = |s: &str, m: &Marks| {
+                b.push(s, 0, m, Inline::Text, &Attributes::new(), Some(0..0));
+                projection.resize(projection.len() + s.encode_utf16().count(), 0);
+            };
+            push(&head.head, &head.marks);
+            if !head.note.is_empty() {
+                push(&format!(" ({})", head.note), &Marks::default());
+            }
+            push(&head.suffix, &head.marks);
+            push(" ", &Marks::default());
         }
         let mut source = self.value.chars();
         let mut start = 0;
@@ -164,6 +186,12 @@ impl Text {
                 b.push(&self.value[from..start], at, &s.marks, s.role.clone(), &s.attrs, s.replacement.clone());
                 projection.extend(s.range.clone().map(|pos| self.original(pos).unwrap_or(at)));
             }
+        }
+        if !end_mark.is_empty() {
+            let end = self.original(self.units()).unwrap_or_default();
+            let mark = format!("\u{a0}{end_mark}");
+            b.push(&mark, end, &Marks::default(), Inline::Text, &Attributes::new(), Some(end..end));
+            projection.resize(projection.len() + mark.encode_utf16().count(), end);
         }
         let mut text = b.finish();
         text.set_map(projection.into_iter());

@@ -866,3 +866,30 @@ The parser caps expanded field and diagnostic bytes at 16 MiB per source,
 The data reader does not establish parity for the citation style processor,
 locator handling or locale-dependent bibliography formatting. Those remain
 separate gates.
+
+### Statement numbering
+
+```sh
+POSTEXT_ENGINE=wasm packages/postext-cli/node_modules/.bin/bun rust/migration/statements-host.ts "$projects" --chapter > "$out/stmt-chapter" 2> "$out/stmt-chapter-time"
+(cd rust && cargo build --locked --release -p postext-engine --example statement_probe)
+PATH="" rust/target/release/examples/statement_probe < "$out/stmt-chapter" > "$out/stmt-rust" 2> "$out/stmt-rust-time"
+python3 rust/migration/statements-diff.py "$out/stmt-chapter" "$out/stmt-rust" "$out/stmt-delta"
+```
+
+All 485 destinations, 308 display equations including original, tagged
+and resolved TeX, and 186 callout headings match across 45 documents.
+Without `--chapter` the original standalone probe tokenizes the YAML header
+as Markdown. Seven documents then disagree in **block ordinals only**,
+by 1, 10 or 11 blocks. Both variants are reproducible. The chapter variant
+uses `extractFrontmatter` as the original book pipeline does. Neither
+variant changes a reference file.
+
+Native tests also exercise proof labels and end marks through an edit,
+a forward cross-chapter reference, a heading excluded from numbering,
+a starting counter in Arabic digits, a repeated label on one formula,
+nested aligned rows and empty counter levels. An inserted equation must
+change the earlier printed reference and keep the old snapshot readable.
+This verifies labels and text projection. The print composer still exposes
+TeX in its specialized-content fallback until mathematical glyph placement
+is available. A callout that opens without prose uses the heading area for
+a run-in title. The legacy layout can insert a separate label paragraph.

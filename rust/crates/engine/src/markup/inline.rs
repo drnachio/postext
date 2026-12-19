@@ -387,7 +387,9 @@ impl Reader<'_, '_> {
             let n = t.len() - rest.len() + end + 1;
             let id = &rest[..end];
             let mut attrs = Attributes::new();
-            attrs.insert("style".into(), "number".into());
+            if !t.starts_with("\\eqref{") {
+                attrs.insert("style".into(), "number".into());
+            }
             self.object("\u{2063}", at..at + units(&t[..n]), Inline::Reference(id.into()), f, attrs);
             return Some(n);
         }

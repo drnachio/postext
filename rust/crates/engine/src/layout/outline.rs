@@ -1,5 +1,6 @@
 //! Counters and destinations are resolved in logical order before line
 //! measurement. Page labels are supplied by the previous pass.
+use crate::math::numbering::{self, Numbering};
 use crate::vdt::{ReferenceKind, ReferenceTarget, reference};
 use crate::{Block, BlockId, BlockKind, Diagnostic, Document, Inline, ParsedChapter, Styles, markup::Text};
 use serde_json::Value;
@@ -7,15 +8,6 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 pub(crate) use crate::format_numeral as number;
-fn fill(template: &str, counters: &[u32; 6], n: u32) -> String {
-    let mut result = template.replace("{n}", &n.to_string());
-    for (i, c) in counters.iter().enumerate() {
-        let x = (i + 1).to_string();
-        let value = c.to_string();
-        result = result.replace(&format!("{{{x}}}"), &value).replace(&format!("{{h{x}}}"), &value)
-    }
-    result
-}
 fn heading_anchor(title: &str) -> String {
     title
         .to_lowercase()
@@ -83,6 +75,7 @@ pub(super) type Labels = BTreeMap<BlockId, Arc<str>>;
 #[derive(Default)]
 pub(crate) struct Outline {
     pub targets: reference::Targets,
+    pub numbering: Numbering,
     defaults: Value,
     pub prefixes: BTreeMap<BlockId, String>,
     pub headings: Vec<(BlockId, u8, Arc<str>)>,
@@ -102,6 +95,7 @@ impl Outline {
         let mut resources: BTreeMap<String, u32> = BTreeMap::new();
         let mut next_note = 0;
         for (c, chapter) in chapters.iter().enumerate() {
+            out.numbering.advance(c, chapter, styles);
             let notes = &styles.settings["footnotes"];
             let continuous = matches!(notes["numbering"].as_str(), Some("document" | "book"));
             if !continuous {
@@ -136,9 +130,8 @@ impl Outline {
                 match &b.kind {
                     BlockKind::Heading(level) => {
                         let k = usize::from(level.saturating_sub(1)).min(5);
-                        counters[k] += 1;
-                        counters[k + 1..].fill(0);
-                        if k == 0 {
+                        let counted = numbering::advance_heading(&mut counters, *level, b, &styles.settings);
+                        if k == 0 && counted {
                             if !continuous {
                                 next_note = 0;
                             }
@@ -150,20 +143,21 @@ impl Outline {
                             })
                         }
                         let levels = &styles.settings["headings"]["levels"];
-                        if let Some(v) = levels.as_array().and_then(|a| a.iter().find(|v| v["level"] == *level))
-                            && let Some(s) = v["numberingTemplate"].as_str().filter(|s| !s.is_empty())
-                        {
-                            out.prefixes.insert(
-                                id,
-                                fill(s, &counters, counters[k]) + v["numberSeparator"].as_str().unwrap_or(" "),
-                            );
+                        let level_style = levels
+                            .as_array()
+                            .and_then(|a| a.iter().find(|v| v["level"] == *level))
+                            .unwrap_or(&Value::Null);
+                        let named = numbering::heading_style(b, &styles.settings).unwrap_or(&Value::Null);
+                        let prop = |key: &str| named[key].as_str().or_else(|| level_style[key].as_str());
+                        if counted && let Some(s) = prop("numberingTemplate").filter(|s| !s.is_empty()) {
+                            let digits = styles.settings["numerals"].as_str().unwrap_or("");
+                            let n = numbering::render(s, &counters, counters[k], "decimal", digits);
+                            out.prefixes.insert(id, n + prop("numberSeparator").unwrap_or(" "));
                         }
                         let title = b.text.value.clone();
-                        let number: Arc<str> = out
-                            .prefixes
-                            .get(&id)
-                            .map(|p| p.trim().into())
-                            .unwrap_or_else(|| if k == 0 { counters[0].to_string().into() } else { "".into() });
+                        let number: Arc<str> = out.prefixes.get(&id).map(|p| p.trim().into()).unwrap_or_else(|| {
+                            if counted && k == 0 { counters[0].to_string().into() } else { "".into() }
+                        });
                         let dest = ReferenceTarget {
                             block: id,
                             kind: ReferenceKind::Heading(*level),
@@ -232,6 +226,24 @@ impl Outline {
                 }
             }
         }
+        // Project the numbered destinations into the same index used for
+        // anchors, page references, editor navigation and preflight.
+        for (key, t) in out.numbering.targets() {
+            if out.targets.get(key).is_some_and(|prior| prior.block != t.block && prior.block < t.block) {
+                continue;
+            }
+            let title = out.numbering.statement(t.block).map_or("", |stmt| stmt.note.as_str());
+            out.targets.insert(
+                key.into(),
+                ReferenceTarget {
+                    block: t.block,
+                    kind: ReferenceKind::Anchor,
+                    number: t.number.as_str().into(),
+                    title: title.into(),
+                    label: t.label.as_str().into(),
+                },
+            );
+        }
         if refs
             && out
                 .targets
@@ -285,12 +297,9 @@ impl Outline {
         let count = counts.entry(group.to_owned()).or_default();
         *count += 1;
         let template = kind["numberingTemplate"].as_str().unwrap_or("{n}");
-        let mut label = fill(template, headings, *count);
-        if headings[0] == 0
-            && let Some(n) = label.strip_prefix("0.")
-        {
-            label = n.to_string()
-        }
+        let format = kind["counterFormat"].as_str().unwrap_or("decimal");
+        let label =
+            numbering::render(template, headings, *count, format, doc.config()["numerals"].as_str().unwrap_or(""));
         let full = kind["name"].as_str().unwrap_or(group);
         let short = kind["shortLabel"].as_str().unwrap_or(full);
         let name = kind["captionPrefix"].as_str().unwrap_or(full);
@@ -399,7 +408,7 @@ impl Outline {
                     changes.insert(i, label);
                 }
                 Inline::Math(tex) => {
-                    changes.insert(i, tex.to_string());
+                    changes.insert(i, self.numbering.resolve(tex));
                 }
                 Inline::Citation(c) => {
                     changes.insert(i, c.to_string());
@@ -407,7 +416,9 @@ impl Outline {
                 _ => (),
             }
         }
-        b.text.expanded(prefix, &changes)
+        let statement = self.numbering.run_ins.get(&id).and_then(|key| self.numbering.statement(*key));
+        let end = self.numbering.end_marks.get(&id).map_or("", String::as_str);
+        b.text.decorated(prefix, &changes, statement, end)
     }
     pub fn generated(&self, which: &str, labels: &Labels) -> String {
         let label = |id: &BlockId| labels.get(id).map_or("?", AsRef::as_ref);

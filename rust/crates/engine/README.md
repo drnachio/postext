@@ -660,3 +660,13 @@ references to them to `citations::References::from_chapters` for front
 matter, bibliography blocks and `nocite`. A duplicate key keeps its first
 definition. The collection exposes `items()`, `get(key)`, `nocite()` and
 `diagnostics()`. The readers work without the publication feature.
+
+### Numbered formulas and statements
+
+Use `math::numbering::Numbering::from_chapters` with parsed chapters and
+resolved styles. An existing counter state can continue with `advance`.
+Each named target carries its block, kind, bare number and display label.
+`tagged` returns changed TeX, `resolve` substitutes references and
+`unlabelled` prepares semantic math. None mutates authored Markdown.
+The print layout projects these destinations into `reference_target` and
+the page index. A number shared by several labels advances its series once.

@@ -365,7 +365,8 @@ pub(super) fn all(
                     continue;
                 }
                 BlockKind::Math(tex) => {
-                    generated = Some(tex.to_string());
+                    let tagged = plan.outline.numbering.tagged(id).unwrap_or(tex);
+                    generated = Some(plan.outline.numbering.resolve(tagged));
                     kind = LineRole::Generated;
                 }
                 _ => (),

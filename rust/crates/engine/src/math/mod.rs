@@ -2,6 +2,7 @@
 //! semantic publishers, assistive clients and the braille transcriber.
 //! No font, graphics service, macro interpreter or filesystem is required.
 mod chemistry;
+pub mod numbering;
 mod parser;
 mod symbols;
 mod tables;

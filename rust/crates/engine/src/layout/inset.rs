@@ -132,7 +132,8 @@ impl Scope {
         if !(inner.is_finite() && inner > 0.) {
             return Err(Error::Layout("callout has no inner measure".into()));
         }
-        let title = attr("title").or_else(|| cfg["title"].as_str()).unwrap_or("");
+        let numbered = plan.outline.numbering.statement(id).map(|s| if s.run_in { String::new() } else { s.title() });
+        let title = numbered.as_deref().or_else(|| attr("title")).or_else(|| cfg["title"].as_str()).unwrap_or("");
         let t = &cfg["titleStyle"];
         let mut ts = body.overlay(t, page)?;
         ts.first_indent = dim(&t["indent"], page.dpi, ts.text.size, 0.);
