@@ -870,3 +870,24 @@ on 1.149.1. Both kernels use the same TypeScript reader. Their 233 inputs,
 from real bibliography blocks. This run overlapped unrelated CPU-intensive
 work on the reference machine (one-minute load above 100). Keep it as a
 correctness control and repeat in isolation before comparing latency.
+
+The [native bibliography replay](baseline/bibtex-native-loaded.json) on
+the same busy machine took 4.375 / 27.986 / 34.291 ms at p50 / p95 / p99
+per pass. The original measurements took 120.423 / 192.929 / 213.831 ms
+and 149.120 / 267.815 / 308.079 ms with the WASM and addon kernels
+respectively. Load changed substantially between measurements. Do not
+infer a speedup or set a latency gate from these data.
+
+### Numbered statements and equation labels
+
+[The original source](statements-host.ts) runs under the CLI's pinned
+Bun 1.4.5 because the pure numbering pass is internal. It accepts the same
+chapter stream as the bibliography test. Timing excludes parsing and
+configuration resolution. It includes all 45 documents per sample, with
+seven distinct corpus chapters, 308 display formulas, 186 callouts and
+485 named targets. The [101 samples](baseline/statements-loaded.json)
+were collected under the same high-load conditions.
+
+```sh
+POSTEXT_ENGINE=wasm packages/postext-cli/node_modules/.bin/bun rust/migration/statements-host.ts "$projects" > "$out/stmt-host" 2> "$out/stmt-time"
+```
