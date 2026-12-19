@@ -1,9 +1,13 @@
 //! Document planning, measurement, flow, and bounded reference feedback.
+pub(crate) mod edit;
 mod flow;
 mod furniture;
 mod measure;
 mod objects;
 mod outline;
+mod reuse;
+pub(crate) use reuse::Measured;
+use reuse::Working;
 
 use crate::{
     BlockId, Diagnostic, Document, Error, Line, Offset, Page, Paragraph, ParagraphStyle, ParsedChapter, Result,
@@ -11,7 +15,7 @@ use crate::{
     runtime::Job,
     sequence::Sequence,
     style::PageBreak,
-    vdt::{ChapterIndex, LineRole, Location, Object, PlacedLine, Role},
+    vdt::{ChapterIndex, Entry, LineRole, Location, Object, PlacedLine, Role},
 };
 use outline::{Labels, Outline};
 use std::collections::BTreeMap;
@@ -82,33 +86,70 @@ struct Plan<'a> {
     max_pages: usize,
 }
 
-fn index(chapters: Vec<Arc<ParsedChapter>>, pages: &[Arc<Page>]) -> Sequence<Arc<ChapterIndex>> {
+fn index(chapters: Vec<Arc<ParsedChapter>>, pages: &[Arc<Page>], work: Working<'_>) -> Sequence<Arc<ChapterIndex>> {
     let mut locations: Vec<Vec<Vec<Location>>> = chapters.iter().map(|chapter| vec![vec![]; chapter.len()]).collect();
     for page in pages {
         for (i, f) in page.fragments.iter().enumerate() {
             locations[f.block.chapter][f.block.index].push(Location { page: page.index, fragment: i })
         }
     }
-    Sequence::from_items(chapters.into_iter().zip(locations).map(|(parsed, entries)| {
-        let locations = Sequence::from_items(entries.into_iter().map(|loc| (Arc::from(loc), Offset::ZERO)));
-        (Arc::new(ChapterIndex { parsed, locations }), Offset::ZERO)
-    }))
+    Sequence::from_items(chapters.into_iter().zip(locations).zip(work.measured).enumerate().map(
+        |(chapter, ((parsed, places), records))| {
+            let entries =
+                Sequence::from_items(places.into_iter().zip(records).enumerate().map(|(index, (loc, measured))| {
+                    let sensitive = work.sensitive.contains(&BlockId { chapter, index });
+                    (Arc::new(Entry { locations: loc.into(), measured, sensitive }), Offset::ZERO)
+                }));
+            (Arc::new(ChapterIndex { parsed, entries }), Offset::ZERO)
+        },
+    ))
 }
 
 pub(crate) fn compose(session: &mut Session, doc: &Document, job: &mut Job<'_>) -> Result<Snapshot> {
+    compose_reusing(session, doc, None, job)
+}
+
+struct Revision<'a> {
+    previous: &'a Snapshot,
+    changed: usize,
+    parsed: Option<Arc<ParsedChapter>>,
+    seed: Option<(BlockId, Arc<Measured>)>,
+}
+
+fn compose_reusing(
+    session: &mut Session,
+    doc: &Document,
+    revision: Option<Revision<'_>>,
+    job: &mut Job<'_>,
+) -> Result<Snapshot> {
     let mut stats = Statistics::default();
     let mut chapters = Vec::with_capacity(doc.chapter_count());
     let mut initial = doc.diagnostics().to_vec();
     initial.extend_from_slice(&session.initial);
     for c in 0..doc.chapter_count() {
         job.send(Stage::Parse, c, Some(doc.chapter_count()))?;
-        let chapter = session.parser.chapter(doc, c)?;
+        let chapter = if let Some(update) = &revision
+            && c != update.changed
+        {
+            update.previous.chapters.get(c).ok_or(Error::InvalidPosition)?.parsed.clone()
+        } else if let Some(parsed) = revision.as_ref().and_then(|u| u.parsed.clone()) {
+            stats.parsed_blocks += 1;
+            parsed
+        } else {
+            let chapter = session.parser.chapter(doc, c)?;
+            stats.parsed_blocks += chapter.len();
+            stats.parsed_chapters += 1;
+            Arc::new(chapter)
+        };
         initial.extend_from_slice(&chapter.diagnostics);
-        stats.parsed_blocks += chapter.len();
-        stats.parsed_chapters += 1;
-        chapters.push(Arc::new(chapter));
+        chapters.push(chapter);
     }
     job.send(Stage::Parse, chapters.len(), Some(chapters.len()))?;
+    let mut work = Working::new(&chapters, revision.as_ref().map(|r| r.previous));
+    if let Some((id, paragraph)) = revision.and_then(|r| r.seed) {
+        stats.measured += 1;
+        work.measured[id.chapter][id.index] = Some(paragraph);
+    }
     let outline = Outline::build(doc, &chapters, &session.styles);
     initial.extend_from_slice(&outline.diagnostics);
     let mut labels = Labels::new();
@@ -127,9 +168,9 @@ pub(crate) fn compose(session: &mut Session, doc: &Document, job: &mut Job<'_>) 
             strict: session.options.strict_fonts,
             max_pages: session.options.max_pages,
         };
-        let items = measure::all(&plan, &mut session.composer, &mut diagnostics, &mut stats, job)?;
+        let items = measure::all(&plan, &mut session.composer, &mut diagnostics, &mut stats, &mut work, job)?;
         job.send(Stage::Paginate, 0, Some(items.len()))?;
-        let pages = flow::paginate(&plan, &mut session.composer, items, &mut diagnostics, &mut stats, job)?;
+        let pages = flow::paginate(&plan, &mut session.composer, items, &mut diagnostics, &mut stats, &mut work, job)?;
         let mut next = BTreeMap::new();
         if outline.dependent {
             for page in &pages {
@@ -155,7 +196,18 @@ pub(crate) fn compose(session: &mut Session, doc: &Document, job: &mut Job<'_>) 
         return Err(Error::Limit("pages"));
     }
     stats.composed_pages = result.len();
-    let chapters = index(chapters, &result);
+    if let Some(previous) = work.previous {
+        for page in &mut result {
+            if let Some(old) = previous.pages.get(page.index)
+                && old == page
+            {
+                *page = old.clone();
+                stats.reused_pages += 1;
+                stats.composed_pages -= 1;
+            }
+        }
+    }
+    let chapters = index(chapters, &result, work);
     let pages = Sequence::from_items(result.into_iter().map(|page| (page, Offset::ZERO)));
     Ok(Snapshot {
         document: doc.clone(),

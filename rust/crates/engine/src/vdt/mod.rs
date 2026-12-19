@@ -25,6 +25,8 @@ pub struct Statistics {
     pub parsed_blocks: usize,
     /// Paragraph compositions, including retries for balance.
     pub measured: usize,
+    /// Measurements reused from an earlier pass or revision.
+    pub reused_paragraphs: usize,
     /// Number of completed passes.
     pub passes: usize,
     /// New pages assembled, excluding previously retained pages.
@@ -35,11 +37,20 @@ pub struct Statistics {
     pub converged: bool,
 }
 
+/// For one logical block. Preserve both directions of the source map
+/// together with the inputs that can be reused on the next revision.
+#[derive(Clone, Debug)]
+pub(crate) struct Entry {
+    pub locations: Arc<[Location]>,
+    pub measured: Option<Arc<crate::layout::Measured>>,
+    pub sensitive: bool,
+}
+
 /// Locations and structure of one chapter, with one entry per logical block.
 #[derive(Clone, Debug)]
 pub(crate) struct ChapterIndex {
     pub parsed: Arc<ParsedChapter>,
-    pub locations: Sequence<Arc<[Location]>>,
+    pub entries: Sequence<Arc<Entry>>,
 }
 
 /// A complete result. Clone to retain the geometry and resources of a
@@ -165,7 +176,10 @@ impl VisualDocument {
     }
     /// All physical placements of a block, including continuations.
     pub fn locations(&self, id: BlockId) -> &[Location] {
-        self.chapters.get(id.chapter).and_then(|c| c.locations.get(id.index)).map_or(&[], AsRef::as_ref)
+        self.entry(id).map_or(&[], |e| e.locations.as_ref())
+    }
+    pub(crate) fn entry(&self, id: BlockId) -> Option<&Entry> {
+        self.chapters.get(id.chapter)?.entries.get(id.index).map(AsRef::as_ref)
     }
     /// Borrow a placed fragment.
     pub fn fragment(&self, loc: Location) -> Option<&Fragment> {

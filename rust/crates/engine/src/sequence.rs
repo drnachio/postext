@@ -164,6 +164,10 @@ impl<T> Sequence<T> {
         }
     }
 
+    pub fn replace(&self, index: usize, item: T, extent: Offset) -> Self {
+        self.splice(index..index + 1, Self::from_items([(item, extent)]))
+    }
+
     pub fn splice(&self, range: Range<usize>, insert: Self) -> Self {
         debug_assert!(range.start <= range.end && range.end <= self.len());
         let (before, rest) = Node::split(self.0.clone(), range.start);

@@ -206,3 +206,38 @@ before publishing. A specialized block can still produce a diagnostic and
 a source representation. Full placement of notes, diagrams, equations,
 scores and some custom layouts is under development. The migration
 conformance report lists the exact fields and projects compared.
+
+## Edit a revision
+
+```rust
+use postext_engine::{Document, Edit, Engine, Result};
+
+fn edit(font: &[u8]) -> Result<()> {
+    let mut engine = Engine::new();
+    engine.register_font("EB Garamond", font)?;
+    let mut session = engine.session(Document::markdown("One word."))?;
+    let first = session.compose()?;
+    let change = Edit::new(&first, 0, 0..3, "Two");
+    let speculative = session.preview(change.clone())?;
+    let update = session.edit(change)?;
+    assert_eq!(first.revision(), 0);
+    assert_eq!(update.snapshot.revision(), 1);
+    println!("{:?} {:?}", speculative.is_some(), update.damage);
+    Ok(())
+}
+```
+
+Use `Edit::utf16` to validate and convert code-unit ranges. A preview is
+optional and never publishes an edit. A successful update returns the
+exact old and new ranges, damage on existing or new pages and a range of
+removed pages. The pages refer to block-relative source intervals. Resolve
+these using the new snapshot even when the page itself is unchanged.
+
+A local edit to an isolated paragraph can replace only the affected
+fragments, including continuations in other columns. A changed line count
+can also be confined to a single column between hard page boundaries
+when its paragraphs still fit. For changes affecting markup, balancing,
+diagnostics or other dependencies the engine can rerun publication flow.
+The latter reuses unchanged chapters, equivalent paragraph measurements
+and identical pages. It still visits the document flow. Inspect
+`Update::reflow` and `statistics()` to distinguish these paths.

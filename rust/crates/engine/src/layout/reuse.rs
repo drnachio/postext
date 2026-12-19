@@ -1,0 +1,64 @@
+//! Natural paragraphs remain valid independently of placement. The cache
+//! belongs to a session with frozen fonts, language data and settings.
+use crate::{
+    BlockId, Composer, Measures, Paragraph, ParagraphStyle, ParsedChapter, Result, Snapshot, Statistics, markup::Text,
+};
+use std::collections::BTreeSet;
+use std::sync::Arc;
+
+#[derive(Clone, Debug)]
+pub(crate) struct Measured {
+    pub text: Text,
+    pub length: usize,
+    pub style: Arc<ParagraphStyle>,
+    pub width: f64,
+    pub paragraph: Paragraph,
+}
+
+/// Scratch index while a job is still allowed to fail. Never mutate the
+/// measured entries retained by an older snapshot, even during balancing.
+pub(super) struct Working<'a> {
+    pub previous: Option<&'a Snapshot>,
+    pub measured: Vec<Vec<Option<Arc<Measured>>>>,
+    pub sensitive: BTreeSet<BlockId>,
+}
+impl<'a> Working<'a> {
+    pub fn new(chapters: &[Arc<ParsedChapter>], previous: Option<&'a Snapshot>) -> Self {
+        Self { previous, measured: chapters.iter().map(|c| vec![None; c.len()]).collect(), sensitive: BTreeSet::new() }
+    }
+
+    pub fn paragraph(
+        &mut self,
+        id: BlockId,
+        input: Input,
+        worker: &mut Composer,
+        stats: &mut Statistics,
+    ) -> Result<Paragraph> {
+        let Input { text, length, style, width } = input;
+        let slot = &mut self.measured[id.chapter][id.index];
+        let cached = slot.as_ref().or_else(|| self.previous?.entry(id)?.measured.as_ref());
+        let value = if let Some(record) = cached
+            && record.length == length
+            && record.width == width
+            && (Arc::ptr_eq(&record.style, &style) || record.style == style)
+            && record.text == text
+        {
+            stats.reused_paragraphs += 1;
+            record.clone()
+        } else {
+            let paragraph = worker.text(&text, length, &style, &Measures::uniform(&width))?;
+            stats.measured += 1;
+            Arc::new(Measured { text, length, style, width, paragraph })
+        };
+        let paragraph = value.paragraph.clone();
+        *slot = Some(value);
+        Ok(paragraph)
+    }
+}
+
+pub(super) struct Input {
+    pub text: Text,
+    pub length: usize,
+    pub style: Arc<ParagraphStyle>,
+    pub width: f64,
+}

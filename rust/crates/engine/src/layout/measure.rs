@@ -1,4 +1,4 @@
-use super::{Content, Control, Item, Plan, objects, outline::number};
+use super::{Content, Control, Item, Plan, Working, objects, outline::number, reuse::Input};
 use crate::{
     Alignment, Block, BlockId, BlockKind, Composer, Diagnostic, Error, Inline, Line, Measures, Paragraph,
     ParagraphStyle, Result, Stage, Statistics,
@@ -182,9 +182,11 @@ pub(super) fn all(
     worker: &mut Composer,
     diagnostics: &mut Vec<Diagnostic>,
     stats: &mut Statistics,
+    work: &mut Working<'_>,
     job: &mut Job<'_>,
 ) -> Result<Vec<Item>> {
-    let mut list = Vec::with_capacity(stats.parsed_blocks);
+    let total = plan.chapters.iter().map(|c| c.len()).sum();
+    let mut list = Vec::with_capacity(total);
     let page = &plan.styles.page;
     let frames = page.frames(0, plan.styles.body.rtl);
     let measure = frames.iter().map(|r| page.writing.measure(*r)).fold(f64::INFINITY, f64::min);
@@ -198,7 +200,7 @@ pub(super) fn all(
         for (index, b) in c.blocks().enumerate() {
             count += 1;
             if count % 32 == 1 {
-                job.send(Stage::Measure, count - 1, Some(stats.parsed_blocks))?
+                job.send(Stage::Measure, count - 1, Some(total))?
             } else {
                 job.cancel.check()?
             }
@@ -292,8 +294,7 @@ pub(super) fn all(
                 );
             }
             let length = if kind == LineRole::Body { b.length.utf16 } else { text.units() };
-            let paragraph = worker.text(&text, length, &style, &Measures::uniform(&width))?;
-            stats.measured += 1;
+            let paragraph = work.paragraph(id, Input { text, length, style: style.clone(), width }, worker, stats)?;
             if paragraph.lines.is_empty() {
                 continue;
             }

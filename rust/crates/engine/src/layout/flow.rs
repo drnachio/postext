@@ -1,6 +1,8 @@
 //! Placement through the existing pagination kernel. Read the solver's
 //! slices once, then retain only directly addressable physical fragments.
 mod balance;
+mod region;
+pub(super) use region::isolated_page;
 
 use super::{Content, Control, Item, Plan, furniture, objects, outline::number};
 use crate::{
@@ -29,6 +31,11 @@ struct Pagination {
     slices: Vec<Slice>,
     numbers: BTreeMap<usize, (i64, String)>,
 }
+struct Geometry<'a> {
+    styles: &'a crate::Styles,
+    max_pages: usize,
+}
+
 #[derive(Default)]
 struct Flow {
     cursor: FlowCursor,
@@ -59,7 +66,7 @@ impl Flow {
         self.top = 0.0;
     }
 
-    fn pack(&mut self, plan: &Plan<'_>, items: &[Item], grid: f64) {
+    fn pack(&mut self, plan: &Geometry<'_>, items: &[Item], grid: f64) {
         self.ints.clear();
         self.dimensions.clear();
         let body = &plan.styles.settings["bodyText"];
@@ -107,7 +114,7 @@ impl Flow {
 
     fn run(
         &mut self,
-        plan: &Plan<'_>,
+        plan: &Geometry<'_>,
         items: &[Item],
         offset: usize,
         config: FlowRunConfig,
@@ -207,7 +214,7 @@ impl Flow {
     }
 }
 
-fn placement(plan: &Plan<'_>, items: &[Item], job: &Job<'_>) -> Result<Pagination> {
+fn placement(plan: &Geometry<'_>, items: &[Item], job: &Job<'_>) -> Result<Pagination> {
     let page = &plan.styles.page;
     let frames = page.frames(0, plan.styles.body.rtl);
     let columns = if page.flow { frames.len() as u32 } else { 1 };
@@ -260,7 +267,7 @@ fn placement(plan: &Plan<'_>, items: &[Item], job: &Job<'_>) -> Result<Paginatio
     Ok(out)
 }
 
-fn fragment(plan: &Plan<'_>, item: &Item, slice: &Slice, frame: Rect) -> Fragment {
+fn fragment(plan: &Geometry<'_>, item: &Item, slice: &Slice, frame: Rect) -> Fragment {
     let writing = plan.styles.page.writing;
     let bounds = writing.physical(frame, 0.0, slice.y, writing.measure(frame), slice.depth);
     let mut lines = Vec::new();
@@ -309,14 +316,17 @@ pub(super) fn paginate(
     mut items: Vec<Item>,
     diagnostics: &mut Vec<Diagnostic>,
     stats: &mut Statistics,
+    work: &mut super::Working<'_>,
     job: &mut Job<'_>,
 ) -> Result<Vec<Arc<Page>>> {
     let style = &plan.styles.page;
-    let mut placed = placement(plan, &items, job)?;
+    let geometry = Geometry { styles: plan.styles, max_pages: plan.max_pages };
+    let mut placed = placement(&geometry, &items, job)?;
+    work.sensitive.clear();
     if plan.styles.settings["headings"]["balancing"]["enabled"] != false
-        && balance::loosen(plan, worker, &mut items, &placed, stats, job)?
+        && balance::loosen(plan, worker, &mut items, &placed, stats, &mut work.sensitive, job)?
     {
-        let alternative = placement(plan, &items, job)?;
+        let alternative = placement(&geometry, &items, job)?;
         placed = alternative;
     }
     let count = placed.slices.last().map_or(1, |s| s.page + 1);
@@ -347,7 +357,7 @@ pub(super) fn paginate(
                 heading = plan.chapters[item.id.chapter].block(item.id.index).unwrap().text.value.to_string();
             }
             let frame = if s.wide { content } else { frames[s.column] };
-            let piece = fragment(plan, item, s, frame);
+            let piece = fragment(&geometry, item, s, frame);
             if s.y + s.depth > style.writing.depth(frame) + FIT_EPS {
                 let mut d = Diagnostic::warning("frame-overflow", format!("block extends beyond frame {}", s.column));
                 d.page = Some(index);

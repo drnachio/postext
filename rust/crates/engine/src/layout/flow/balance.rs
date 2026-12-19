@@ -42,6 +42,7 @@ pub(super) fn loosen(
     items: &mut [Item],
     placed: &Pagination,
     stats: &mut Statistics,
+    sensitive: &mut BTreeSet<crate::BlockId>,
     job: &Job<'_>,
 ) -> Result<bool> {
     let settings = &plan.styles.settings["headings"]["balancing"];
@@ -103,6 +104,7 @@ pub(super) fn loosen(
         let mut budget = need;
         for i in candidates {
             let item = &mut items[i];
+            sensitive.insert(item.id);
             let b = plan.chapters[item.id.chapter].block(item.id.index).unwrap();
             let Content::Text { paragraph, .. } = &mut item.content else { continue };
             let text = plan.outline.text(item.id, b, plan.labels, &mut vec![]);

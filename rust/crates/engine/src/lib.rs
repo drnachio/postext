@@ -22,6 +22,7 @@ pub use error::{Diagnostic, Error, Result, Severity};
 pub use font::{FontDescriptor, FontFace, FontId, FontLibrary, FontMetrics};
 pub use geometry::{Point, Rect, Transform};
 pub use language::{Dictionary, Hyphenation, Languages};
+pub use layout::edit::{Damage, Edit, Preview, Reflow, Update};
 pub use markup::{Block, BlockId, BlockKind, Inline, ParsedChapter, Parser};
 pub use paragraph::{Composer, Glyph, GlyphRun, Line, Measures, Paragraph};
 pub use project::{

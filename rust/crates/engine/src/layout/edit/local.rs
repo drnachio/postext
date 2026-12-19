@@ -1,0 +1,218 @@
+use super::{Damage, Edit};
+use crate::{
+    Block, BlockId, BlockKind, Document, Error, Inline, Offset, ParsedChapter, PlacedLine, Position, Result, Session,
+    Snapshot, Source, Statistics,
+    layout::Measured,
+    runtime::Job,
+    vdt::{ChapterIndex, Entry, LineRole, Role},
+};
+use std::sync::Arc;
+
+pub(super) struct Change {
+    pub id: BlockId,
+    pub parsed: Arc<ParsedChapter>,
+    pub measured: Arc<Measured>,
+}
+
+fn independent(block: &Block) -> bool {
+    block.kind == BlockKind::Paragraph
+        && block.attrs.is_empty()
+        && block.language.is_none()
+        && block.direction.is_none()
+        && block.annotations.is_empty()
+        && block.footnote.is_none()
+        && !block.continues
+        && !block.verse
+        && block.model.is_none()
+        && block
+            .text
+            .spans
+            .iter()
+            .all(|s| matches!(s.role, Inline::Text | Inline::Code) && s.attrs.is_empty() && s.replacement.is_none())
+}
+
+fn isolated(s: &Source, at: usize, end: usize) -> bool {
+    let empty = |a, b| s.slice(a..b).is_ok_and(|v| matches!(v.as_ref(), "\n\n" | "\r\n\r\n"));
+    let left = at == 0 || (at >= 2 && empty(at - 2, at)) || (at >= 4 && empty(at - 4, at));
+    let right = end == s.len().utf8 || empty(end, end + 2) || empty(end, end + 4);
+    left && right
+}
+
+fn self_contained(raw: &str) -> bool {
+    !raw.is_empty()
+        && !raw.contains(['\n', '\r', '[', ']', '<', '>', '|'])
+        && !raw.contains("::")
+        && !raw.starts_with([' ', '\t', '#', '~', '$', '{', ':'])
+        && !raw.starts_with("---")
+        && !raw.ends_with([' ', '\t'])
+}
+
+pub(super) fn prepare(
+    session: &mut Session,
+    edit: &Edit<'_>,
+    old: &Snapshot,
+    doc: &Document,
+) -> Result<Option<Change>> {
+    let Some(id) = old.block_at(Position::new(edit.chapter, edit.bytes.start)) else { return Ok(None) };
+    let Some(record) = old.entry(id).and_then(|e| e.measured.as_ref()) else { return Ok(None) };
+    let chapter = old.chapter(id.chapter).ok_or(Error::InvalidPosition)?;
+    let Some(block) = chapter.block(id.index) else { return Ok(None) };
+    let range = chapter.range(id.index).ok_or(Error::InvalidPosition)?;
+    if edit.bytes.end > range.end.utf8
+        || !chapter.diagnostics.is_empty()
+        || !independent(block)
+        || record.text != block.text
+        || record.length != block.length.utf16
+    {
+        return Ok(None);
+    }
+    let source = &old.document().chapter(id.chapter).ok_or(Error::InvalidPosition)?.source;
+    if !isolated(source, range.start.utf8, range.end.utf8) || !self_contained(&source.slice(range.bytes())?) {
+        return Ok(None);
+    }
+    let next = &doc.chapter(id.chapter).ok_or(Error::InvalidPosition)?.source;
+    let end = range.end.utf8 - edit.bytes.len() + edit.text.len();
+    let raw = next.slice(range.start.utf8..end)?;
+    if !self_contained(&raw) {
+        return Ok(None);
+    }
+    let part = Source::new(raw.into_owned());
+    let parsed = session.parser.read(id.chapter, &part, doc.config())?;
+    if parsed.len() != 1 || !parsed.diagnostics.is_empty() || parsed.leading != Offset::ZERO {
+        return Ok(None);
+    }
+    let Some(new) = parsed.blocks.get(0) else { return Ok(None) };
+    if !independent(new) || new.length != part.len() {
+        return Ok(None);
+    }
+
+    let start = chapter.blocks.prefix(id.index);
+    let next = chapter.blocks.prefix(id.index + 1);
+    let Some(utf8) = next.utf8.checked_sub(start.utf8 + block.length.utf8) else { return Ok(None) };
+    let Some(utf16) = next.utf16.checked_sub(start.utf16 + block.length.utf16) else { return Ok(None) };
+    let extent = new.length + Offset { utf8, utf16 };
+    let blocks = chapter.blocks.replace(id.index, new.clone(), extent);
+    let parsed = Arc::new(ParsedChapter { blocks, ..chapter.clone() });
+    let paragraph = session.composer.paragraph(new, &record.style, record.width)?;
+    let measured = Arc::new(Measured {
+        length: new.length.utf16,
+        text: new.text.clone(),
+        paragraph,
+        width: record.width,
+        style: record.style.clone(),
+    });
+    Ok(Some(Change { id, parsed, measured }))
+}
+
+impl Change {
+    pub fn fits(&self, view: &Snapshot) -> bool {
+        self.safe(view)
+            && view
+                .entry(self.id)
+                .and_then(|e| e.measured.as_ref())
+                .is_some_and(|p| p.paragraph.lines.len() == self.measured.paragraph.lines.len())
+    }
+
+    pub fn safe(&self, view: &Snapshot) -> bool {
+        let Some(entry) = view.entry(self.id) else { return false };
+        let Some(record) = &entry.measured else { return false };
+        let p = &self.measured.paragraph;
+        if entry.sensitive
+            || entry.locations.is_empty()
+            || !view.statistics().converged
+            || p.lines.is_empty()
+            || p.substituted
+            || p.emergency
+            || p.lines.iter().any(|line| line.missing_glyphs() > 0)
+            || record.paragraph.substituted
+            || record.paragraph.emergency
+            || record.paragraph.lines.iter().any(|line| line.missing_glyphs() > 0)
+        {
+            return false;
+        }
+        let Some(range) = view.source(self.id) else { return false };
+        if view
+            .diagnostics()
+            .iter()
+            .any(|d| d.source.is_some_and(|s| s.chapter == self.id.chapter && s.end.utf8 >= range.start.utf8))
+        {
+            return false;
+        }
+        let mut next = 0;
+        for &place in entry.locations.iter() {
+            let Some(f) = view.fragment(place) else { return false };
+            if f.role != Role::Paragraph
+                || f.object.is_some()
+                || f.first_line != next
+                || f.lines.iter().any(|l| l.role != LineRole::Body)
+            {
+                return false;
+            }
+            next += f.lines.len();
+        }
+        next == record.paragraph.lines.len()
+    }
+
+    pub fn publish(
+        &self,
+        old: &Snapshot,
+        doc: &Document,
+        region: Option<crate::Page>,
+        job: &mut Job<'_>,
+    ) -> Result<(Snapshot, Vec<Damage>)> {
+        let id = self.id;
+        let chapter = old.chapters.get(id.chapter).ok_or(Error::InvalidPosition)?;
+        let entry = old.entry(id).ok_or(Error::InvalidPosition)?;
+        let stored = Arc::new(Entry { measured: Some(self.measured.clone()), ..entry.clone() });
+        let entries = chapter.entries.replace(id.index, stored, Offset::ZERO);
+        let index = Arc::new(ChapterIndex { parsed: self.parsed.clone(), entries });
+        let chapters = old.chapters.replace(id.chapter, index, Offset::ZERO);
+        let mut pages = old.pages.clone();
+        let mut damage = vec![];
+        let mut reused_paragraphs = 0;
+        if let Some(page) = region {
+            job.page(&page, Some(pages.len()))?;
+            damage.push(Damage { page: page.index, bounds: page.bounds, block: None });
+            reused_paragraphs = page.fragments.len().saturating_sub(1);
+            pages = pages.replace(page.index, Arc::new(page), Offset::ZERO);
+        } else {
+            let mut places = entry.locations.iter().peekable();
+            let mode = old.styles.page.writing;
+            while let Some(&loc) = places.peek().copied() {
+                job.cancel.check()?;
+                let mut page = old.page(loc.page).ok_or(Error::InvalidPosition)?.clone();
+                let fragments = Arc::make_mut(&mut page.fragments);
+                let mut bounds = fragments[loc.fragment].bounds;
+                while let Some(&placement) = places.next_if(|p| p.page == loc.page) {
+                    let f = &mut fragments[placement.fragment];
+                    let end = f.first_line + f.lines.len();
+                    let mut depth = 0.0;
+                    let mut lines = Vec::with_capacity(f.lines.len());
+                    for line in &self.measured.paragraph.lines[f.first_line..end] {
+                        let area = mode.physical(f.bounds, line.offset, depth, line.natural, line.height);
+                        lines.push(PlacedLine { bounds: area, line: line.clone(), role: LineRole::Body });
+                        depth += line.height;
+                    }
+                    bounds = bounds.union(f.transform.bounds(f.bounds));
+                    f.lines = lines.into();
+                }
+                job.page(&page, Some(pages.len()))?;
+                pages = pages.replace(loc.page, Arc::new(page), Offset::ZERO);
+                let margin = self.measured.style.text.size;
+                damage.push(Damage { page: loc.page, bounds: bounds.expand(margin), block: Some(id) });
+            }
+        }
+        let statistics = Statistics {
+            reused_paragraphs,
+            parsed_blocks: 1,
+            measured: 1,
+            passes: 1,
+            composed_pages: damage.len(),
+            reused_pages: old.page_count() - damage.len(),
+            converged: true,
+            ..Statistics::default()
+        };
+        let snapshot = Snapshot { document: doc.clone(), chapters, pages, statistics, ..old.clone() };
+        Ok((snapshot, damage))
+    }
+}

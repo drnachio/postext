@@ -1,0 +1,71 @@
+//! Prove that a changed line count is confined by two hard boundaries.
+//! Use the normal solver so that spacing, grid and keep rules stay identical.
+use super::{Content, FIT_EPS, Geometry, Item, LineRole, Page, PageBreak, Result, Role, fragment, placement};
+use crate::{BlockId, BlockKind, Snapshot, layout::Measured, runtime::Job};
+use std::sync::Arc;
+
+pub(crate) fn isolated_page(old: &Snapshot, id: BlockId, measured: &Measured, job: &Job<'_>) -> Result<Option<Page>> {
+    let &[loc] = old.locations(id) else { return Ok(None) };
+    let Some(page) = old.page(loc.page) else { return Ok(None) };
+    let [column] = page.columns.as_ref() else { return Ok(None) };
+    let Some(chapter) = old.chapter(id.chapter) else { return Ok(None) };
+    let hard =
+        |n| chapter.block(n).is_some_and(|b| matches!(&b.kind, BlockKind::Directive(name) if &**name=="pagebreak"));
+    let first = page.fragments[0].block.index;
+    let end = first + page.fragments.len();
+    let starts = if first == 0 { id.chapter == 0 } else { hard(first - 1) };
+    let ends = hard(end) || (end == chapter.len() && id.chapter + 1 == old.document().chapter_count());
+    if !starts || !ends || old.diagnostics().iter().any(|d| d.page == Some(loc.page)) {
+        return Ok(None);
+    }
+    let mut items = Vec::with_capacity(page.fragments.len());
+    for (i, f) in page.fragments.iter().enumerate() {
+        let target = BlockId { chapter: id.chapter, index: first + i };
+        if target != f.block
+            || f.role != Role::Paragraph
+            || f.object.is_some()
+            || f.first_line != 0
+            || !f.last
+            || old.locations(target).len() != 1
+            || f.lines.iter().any(|l| l.role != LineRole::Body)
+        {
+            return Ok(None);
+        }
+        let Some(entry) = old.entry(target) else { return Ok(None) };
+        let Some(record) = entry.measured.as_deref() else { return Ok(None) };
+        let record = if target == id { measured } else { record };
+        if entry.sensitive || record.style.span || record.style.break_before != PageBreak::Auto {
+            return Ok(None);
+        }
+        items.push(Item {
+            id: target,
+            role: Role::Paragraph,
+            anchor: f.anchor.clone(),
+            style: record.style.clone(),
+            content: Content::Text { paragraph: record.paragraph.clone(), kind: LineRole::Body, marker: None },
+        });
+    }
+    let plan = Geometry { styles: old.styles(), max_pages: usize::MAX };
+    let placement = placement(&plan, &items, job)?;
+    if placement.slices.len() != items.len() {
+        return Ok(None);
+    }
+    let mut used = 0.0_f64;
+    let mut fragments = Vec::with_capacity(items.len());
+    for (index, s) in placement.slices.iter().enumerate() {
+        if s.item != index
+            || s.page != 0
+            || s.column != 0
+            || s.lines != (0..items[index].lines())
+            || s.y + s.depth > plan.styles.page.writing.depth(column.bounds) + FIT_EPS
+        {
+            return Ok(None);
+        }
+        fragments.push(fragment(&plan, &items[index], s, column.bounds));
+        used = used.max(s.y + s.depth);
+    }
+    let mut page = page.clone();
+    Arc::make_mut(&mut page.columns)[0].used = used;
+    page.fragments = fragments.into();
+    Ok(Some(page))
+}

@@ -235,3 +235,24 @@ must retain that snapshot when caching them. No stability promise extends
 to memory layout, field addresses, internal tree shape or a serialized
 form of these structs. The existing JSON and PVDT contracts remain in force
 in the compatibility packages. A native codec requires its own parity gate.
+
+## 012 — Prove reuse using inputs and flow dependencies
+
+Each revision owns persistent chapter and page indexes. Retain the fully
+resolved text, explicit source length, style, measure and natural paragraph
+before any balancing attempt. These values are the cache key for text
+composition inside a session with frozen fonts and language resources.
+Compare them directly. A short hash alone cannot establish equivalence.
+The normal pagination pass records participation in balancing, including
+unsuccessful attempts, because a different word may make the same
+alternative fit.
+
+An edit specifies its base revision and exact UTF-8 endpoints. Validate
+both before parsing. A local replacement is eligible for the small update
+path only if the affected unit remains a self-contained paragraph without
+nonlocal markup. Reuse its resolved style and prove that the flow inputs
+are unchanged before replacing the affected fragments. Book-level work is
+required if those proofs fail. Keep the last published revision intact
+until the final cancellation checkpoint. A preview never commits. Report
+geometry invalidations independently from the source edit, since unchanged
+pages can move in the source coordinate system.
