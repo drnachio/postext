@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "book-from-chapters",
-  "sourceHash": "74b4f1a58f538a0bacfb13ab7d86f6c6122a5855641b0a6c32cc644a226a2866",
+  "sourceHash": "4ed52fe7543a9a4a1ddd8879bc7883b179cff73768bb4299002615d88f2e7eb8",
   "engine": {
-    "postext": "1.135.0",
-    "postextPdf": "1.135.0",
+    "postext": "1.149.0",
+    "postextPdf": "1.149.0",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-13T19:03:54.302Z",
+  "chrome": "159.0.8154.108",
+  "capturedAt": "2026-12-19T09:48:22.967Z",
   "variants": {
     "en": {
-      "hash8": "c9cfdd5e",
+      "hash8": "315c7933",
       "vdtHash": "e3bde0c95d3f25baabd3ee71431c3e80fe3f63d4",
       "timings": {
-        "importMs": 637,
-        "fontsMs": 131,
-        "buildMs": 106,
-        "totalMs": 1485,
+        "importMs": 305,
+        "fontsMs": 1159,
+        "buildMs": 99,
+        "totalMs": 2138,
         "builds": 1
       },
       "specimen": {
@@ -209,7 +209,7 @@
       },
       "sandbox": {
         "file": "book-from-chapters.postext",
-        "bytes": 54336,
+        "bytes": 55310,
         "folio": "0459f0ab",
         "chapters": [
           {
@@ -507,9 +507,9 @@
         },
         "findings": [
           {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -525,13 +525,13 @@
       }
     },
     "es": {
-      "hash8": "c2bf869a",
+      "hash8": "14937ce8",
       "vdtHash": "25f041a898f3fbe8fe40f20a2fd51e115c4a1d74",
       "timings": {
-        "importMs": 637,
-        "fontsMs": 125,
+        "importMs": 147,
+        "fontsMs": 878,
         "buildMs": 105,
-        "totalMs": 1470,
+        "totalMs": 1732,
         "builds": 1
       },
       "specimen": {
@@ -723,7 +723,7 @@
       },
       "sandbox": {
         "file": "book-from-chapters.postext",
-        "bytes": 54012,
+        "bytes": 54996,
         "folio": "0459f0ab",
         "chapters": [
           {
@@ -1021,9 +1021,9 @@
         },
         "findings": [
           {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",

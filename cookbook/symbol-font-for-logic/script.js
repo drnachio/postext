@@ -114,7 +114,7 @@ const config = {
     // the symbol font, the italic variables from Crimson Pro.
     { id: 'formula', fontSize: pt(12), lineHeight: pt(LEAD * 1.2), textAlign: 'center',
       firstLineIndent: pt(0), marginTop: pt(3.5), marginBottom: pt(3.5),
-      hyphenation: { enabled: false } },
+      hyphenation: false },
     { id: 'colophon', fontFamily: LABEL, fontSize: pt(7.5), lineHeight: pt(10),
       color: col('muted'), textAlign: 'left', firstLineIndent: pt(0), marginTop: pt(LEAD * 0.75) },
   ],

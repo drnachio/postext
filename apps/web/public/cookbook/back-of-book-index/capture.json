@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "back-of-book-index",
-  "sourceHash": "b172047756c0e051746d997900493de17434f548d77e96620dd94701b3e75212",
+  "sourceHash": "7a9a4a0622a2a90f7dfa20ffadaa739200603615456ca4526f7095965bdb4682",
   "engine": {
-    "postext": "1.137.0",
-    "postextPdf": "1.137.0",
+    "postext": "1.149.0",
+    "postextPdf": "1.149.0",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-14T16:53:41.312Z",
+  "chrome": "159.0.8154.108",
+  "capturedAt": "2026-12-19T09:48:22.917Z",
   "variants": {
     "en": {
-      "hash8": "c5c2aa4d",
+      "hash8": "5697d750",
       "vdtHash": "1c19ba23ec3a1b3272d742e336b4d62b724ac49f",
       "timings": {
-        "importMs": 1458,
-        "fontsMs": 197,
-        "buildMs": 62,
-        "totalMs": 2641,
+        "importMs": 326,
+        "fontsMs": 96,
+        "buildMs": 34,
+        "totalMs": 1279,
         "builds": 2
       },
       "specimen": {
@@ -198,7 +198,7 @@
       },
       "sandbox": {
         "file": "back-of-book-index.postext",
-        "bytes": 43066,
+        "bytes": 42736,
         "folio": "8dec2b23",
         "chapters": [
           {
@@ -541,6 +541,11 @@
             "detail": "the hero is 10.3 % colour, pictures or display type (aim for 25 %+)"
           },
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.58: pixels may differ"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -554,13 +559,13 @@
       }
     },
     "es": {
-      "hash8": "e1a54d32",
+      "hash8": "8a2d37e6",
       "vdtHash": "f715c65ab1eaafb0947269e9a8360c5d79e4de88",
       "timings": {
-        "importMs": 1457,
-        "fontsMs": 186,
-        "buildMs": 62,
-        "totalMs": 2645,
+        "importMs": 253,
+        "fontsMs": 175,
+        "buildMs": 37,
+        "totalMs": 1264,
         "builds": 2
       },
       "specimen": {
@@ -741,7 +746,7 @@
       },
       "sandbox": {
         "file": "back-of-book-index.postext",
-        "bytes": 43157,
+        "bytes": 42833,
         "folio": "8dec2b23",
         "chapters": [
           {
@@ -1082,6 +1087,11 @@
             "check": "C26",
             "severity": "warn",
             "detail": "the hero is 10.3 % colour, pictures or display type (aim for 25 %+)"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",

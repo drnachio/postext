@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "symbol-font-for-logic",
-  "sourceHash": "fb9bfee2dcb508cafa63c6be38989b0534437f279ade668eeb8b64055543f128",
+  "sourceHash": "eea1d7113496f054c02803fed9b9f35091a75b2f3fa3ebc870d5cdd56ea105ab",
   "engine": {
-    "postext": "1.138.5",
-    "postextPdf": "1.138.5",
+    "postext": "1.149.0",
+    "postextPdf": "1.149.0",
     "source": "npm"
   },
-  "chrome": "159.0.8154.60",
-  "capturedAt": "2026-12-16T09:32:49.621Z",
+  "chrome": "159.0.8154.108",
+  "capturedAt": "2026-12-19T09:48:23.749Z",
   "variants": {
     "en": {
-      "hash8": "254520af",
+      "hash8": "d17d5480",
       "vdtHash": "5b3c3fa8a7cb54836a45ff54ee224804ad0f6e15",
       "timings": {
-        "importMs": 561,
-        "fontsMs": 26,
-        "buildMs": 17,
-        "totalMs": 1536,
+        "importMs": 307,
+        "fontsMs": 27,
+        "buildMs": 13,
+        "totalMs": 1249,
         "builds": 2
       },
       "specimen": {
@@ -122,7 +122,7 @@
       },
       "sandbox": {
         "file": "symbol-font-for-logic.postext",
-        "bytes": 26947,
+        "bytes": 26859,
         "folio": "66a2cfd9",
         "chapters": [
           {
@@ -259,7 +259,6 @@
           "paragraphStyles[].fontFamily",
           "paragraphStyles[].fontSize",
           "paragraphStyles[].hyphenation",
-          "paragraphStyles[].hyphenation.enabled",
           "paragraphStyles[].id",
           "paragraphStyles[].lineHeight",
           "paragraphStyles[].marginBottom",
@@ -418,9 +417,9 @@
         },
         "findings": [
           {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.60: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -436,13 +435,13 @@
       }
     },
     "es": {
-      "hash8": "4192fadd",
+      "hash8": "c2f8dc15",
       "vdtHash": "baeae1f5c52097ef8cb595fbe106e73dfba1e1d6",
       "timings": {
-        "importMs": 567,
-        "fontsMs": 26,
-        "buildMs": 14,
-        "totalMs": 1538,
+        "importMs": 165,
+        "fontsMs": 28,
+        "buildMs": 12,
+        "totalMs": 1072,
         "builds": 2
       },
       "specimen": {
@@ -547,7 +546,7 @@
       },
       "sandbox": {
         "file": "symbol-font-for-logic.postext",
-        "bytes": 26809,
+        "bytes": 26720,
         "folio": "66a2cfd9",
         "chapters": [
           {
@@ -684,7 +683,6 @@
           "paragraphStyles[].fontFamily",
           "paragraphStyles[].fontSize",
           "paragraphStyles[].hyphenation",
-          "paragraphStyles[].hyphenation.enabled",
           "paragraphStyles[].id",
           "paragraphStyles[].lineHeight",
           "paragraphStyles[].marginBottom",
@@ -843,9 +841,9 @@
         },
         "findings": [
           {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.60: pixels may differ"
           },
           {
             "check": "sandbox",

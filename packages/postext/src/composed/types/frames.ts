@@ -11,6 +11,16 @@ import type { Dimension, ColorValue, PaintFill, ElementPlacement, CalloutPadding
  *  is anchored to, as in design slots). */
 export type FrameSize = Dimension | { percent: number } | 'auto' | 'fill';
 
+/** Where a group stands: design-slot placement whose width and height may
+ *  also be a percentage of the area (`{ percent: 95 }`, #2438), as a
+ *  frame's `width` and `height` may (`groupPlaceable` reads them). */
+export type FramePlacement = Omit<ElementPlacement, 'size'> & {
+  size?: Omit<NonNullable<ElementPlacement['size']>, 'width' | 'height'> & {
+    width?: NonNullable<ElementPlacement['size']>['width'] | { percent: number };
+    height?: NonNullable<ElementPlacement['size']>['height'] | { percent: number };
+  };
+};
+
 /** The cell or cells of the page grid a frame takes. */
 export interface FrameGridCell {
   /** 1-based column and row of the template grid. */
@@ -272,7 +282,7 @@ export interface FrameGroupConfig {
   gap?: Dimension;
   /** The group's own box. Neither this nor `grid`: the union of its
    *  frames' declared boxes. */
-  placement?: ElementPlacement;
+  placement?: FramePlacement;
   grid?: FrameGridCell;
   /** Where spare space goes. Default `'start'`. */
   align?: 'start' | 'center' | 'end' | 'space-between';

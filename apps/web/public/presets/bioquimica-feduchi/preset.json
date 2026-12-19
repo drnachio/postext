@@ -296,8 +296,7 @@
     "defaultPlacement": {
      "position": "here",
      "span": "column"
-    },
-    "caption": false
+    }
    }
   ],
   "page": {
@@ -812,10 +811,6 @@
    "bodyFontFamily": "DIN Pro",
    "bodyFontSize": {
     "value": 8,
-    "unit": "pt"
-   },
-   "bodyLineHeight": {
-    "value": 9,
     "unit": "pt"
    },
    "bodyColor": {
@@ -18538,13 +18533,6 @@
       "model": "hex",
       "paletteId": "text"
      },
-     "numberFontFamily": "DIN Pro",
-     "numberFontWeight": 400,
-     "numberColor": {
-      "hex": "#636466",
-      "model": "hex",
-      "paletteId": "heading-grey"
-     },
      "indent": {
       "value": 0,
       "unit": "mm"
@@ -18564,13 +18552,7 @@
     }
    }
   },
-  "pdfGeneration": {
-   "bleed": {
-    "value": 3,
-    "unit": "mm"
-   },
-   "cutLines": true
-  },
+  "pdfGeneration": {},
   "htmlViewer": {
    "overrides": {
     "headings": {

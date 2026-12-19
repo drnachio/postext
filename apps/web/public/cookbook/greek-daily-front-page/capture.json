@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "greek-daily-front-page",
-  "sourceHash": "5259df540fe4d178a0942e34358cd4ad6b69328a5816f4c08f9b6d7287bb0f03",
+  "sourceHash": "9d7ba7537414f17e7270f2511d2f6a904b7bc23cccf5986dd3bd4e5dcf993847",
   "engine": {
-    "postext": "1.139.1",
-    "postextPdf": "1.139.1",
+    "postext": "1.149.0",
+    "postextPdf": "1.149.0",
     "source": "npm"
   },
-  "chrome": "159.0.8154.60",
-  "capturedAt": "2026-12-16T19:30:03.406Z",
+  "chrome": "159.0.8154.108",
+  "capturedAt": "2026-12-19T09:50:11.101Z",
   "variants": {
     "en": {
-      "hash8": "03a87844",
+      "hash8": "1c42be3b",
       "vdtHash": "f74fcae3a627953176c5b61edfeb45c6e8a83b93",
       "timings": {
-        "importMs": 1148,
+        "importMs": 363,
         "fontsMs": 45,
-        "buildMs": 118,
-        "totalMs": 2220,
+        "buildMs": 94,
+        "totalMs": 1281,
         "builds": 1
       },
       "specimen": {
@@ -82,7 +82,7 @@
       },
       "sandbox": {
         "file": "greek-daily-front-page.postext",
-        "bytes": 247495,
+        "bytes": 247346,
         "folio": "be3f1771",
         "chapters": [
           {
@@ -153,7 +153,6 @@
           "captionStyle.color",
           "captionStyle.fontFamily",
           "captionStyle.fontSize",
-          "captionStyle.fontWeight",
           "captionStyle.gap",
           "captionStyle.note",
           "captionStyle.note.color",
@@ -230,7 +229,6 @@
           "paragraphStyles[].fontSize",
           "paragraphStyles[].fontWeight",
           "paragraphStyles[].hyphenation",
-          "paragraphStyles[].hyphenation.enabled",
           "paragraphStyles[].id",
           "paragraphStyles[].lineHeight",
           "paragraphStyles[].marginTop",
@@ -276,7 +274,7 @@
           "resourceTypes",
           "tableStyle"
         ],
-        "configLeaves": 411,
+        "configLeaves": 410,
         "designElements": 12,
         "directives": [
           ":::callout",
@@ -371,6 +369,11 @@
         },
         "findings": [
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.60: pixels may differ"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es, el"
@@ -384,13 +387,13 @@
       }
     },
     "es": {
-      "hash8": "3c906285",
+      "hash8": "5277ff95",
       "vdtHash": "aa192e6ab19296362d765365f95c7d1f7af06b27",
       "timings": {
-        "importMs": 1144,
-        "fontsMs": 50,
-        "buildMs": 123,
-        "totalMs": 2223,
+        "importMs": 353,
+        "fontsMs": 46,
+        "buildMs": 93,
+        "totalMs": 1200,
         "builds": 1
       },
       "specimen": {
@@ -455,7 +458,7 @@
       },
       "sandbox": {
         "file": "greek-daily-front-page.postext",
-        "bytes": 247506,
+        "bytes": 247351,
         "folio": "be3f1771",
         "chapters": [
           {
@@ -526,7 +529,6 @@
           "captionStyle.color",
           "captionStyle.fontFamily",
           "captionStyle.fontSize",
-          "captionStyle.fontWeight",
           "captionStyle.gap",
           "captionStyle.note",
           "captionStyle.note.color",
@@ -603,7 +605,6 @@
           "paragraphStyles[].fontSize",
           "paragraphStyles[].fontWeight",
           "paragraphStyles[].hyphenation",
-          "paragraphStyles[].hyphenation.enabled",
           "paragraphStyles[].id",
           "paragraphStyles[].lineHeight",
           "paragraphStyles[].marginTop",
@@ -649,7 +650,7 @@
           "resourceTypes",
           "tableStyle"
         ],
-        "configLeaves": 411,
+        "configLeaves": 410,
         "designElements": 12,
         "directives": [
           ":::callout",
@@ -744,6 +745,11 @@
         },
         "findings": [
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.60: pixels may differ"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: es, en, el"
@@ -757,13 +763,13 @@
       }
     },
     "el": {
-      "hash8": "2662c71d",
+      "hash8": "b8276095",
       "vdtHash": "4ec82a8319543ee0f26e505ef569470ae54b63b3",
       "timings": {
-        "importMs": 1128,
-        "fontsMs": 50,
-        "buildMs": 125,
-        "totalMs": 2211,
+        "importMs": 255,
+        "fontsMs": 40,
+        "buildMs": 93,
+        "totalMs": 1140,
         "builds": 1
       },
       "specimen": {
@@ -828,7 +834,7 @@
       },
       "sandbox": {
         "file": "greek-daily-front-page.postext",
-        "bytes": 247510,
+        "bytes": 247352,
         "folio": "be3f1771",
         "chapters": [
           {
@@ -899,7 +905,6 @@
           "captionStyle.color",
           "captionStyle.fontFamily",
           "captionStyle.fontSize",
-          "captionStyle.fontWeight",
           "captionStyle.gap",
           "captionStyle.note",
           "captionStyle.note.color",
@@ -976,7 +981,6 @@
           "paragraphStyles[].fontSize",
           "paragraphStyles[].fontWeight",
           "paragraphStyles[].hyphenation",
-          "paragraphStyles[].hyphenation.enabled",
           "paragraphStyles[].id",
           "paragraphStyles[].lineHeight",
           "paragraphStyles[].marginTop",
@@ -1022,7 +1026,7 @@
           "resourceTypes",
           "tableStyle"
         ],
-        "configLeaves": 411,
+        "configLeaves": 410,
         "designElements": 12,
         "directives": [
           ":::callout",
@@ -1116,6 +1120,11 @@
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.60: pixels may differ"
+          },
           {
             "check": "sandbox",
             "severity": "info",

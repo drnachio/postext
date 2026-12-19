@@ -62,7 +62,7 @@ const paragraphStyles = [
     color: col('paper'), textAlign: 'left', firstLineIndent: pt(0), marginTop: pt(0),
     marginBottom: pt(0) },
   { id: 'colophon', fontSize: pt(7.6), lineHeight: pt(10), color: col('paper'),
-    textAlign: 'left', firstLineIndent: pt(0), hyphenation: { enabled: false } },
+    textAlign: 'left', firstLineIndent: pt(0), hyphenation: false },
 ];
 // #endregion
 

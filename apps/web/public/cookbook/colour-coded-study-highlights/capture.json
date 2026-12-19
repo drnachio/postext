@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "colour-coded-study-highlights",
-  "sourceHash": "2309128701c979a1ed87f82f64de82ee64ee96c11125fddcd17758940dd27bfc",
+  "sourceHash": "968a7623177e2e83624cb1facc2daf57d67bc2a34a0d5c01e3f2f6f5b7354214",
   "engine": {
-    "postext": "1.138.4",
+    "postext": "1.149.0",
     "source": "npm"
   },
-  "chrome": "159.0.8154.60",
-  "capturedAt": "2026-12-16T06:52:34.843Z",
+  "chrome": "159.0.8154.108",
+  "capturedAt": "2026-12-19T09:48:23.079Z",
   "variants": {
     "en": {
-      "hash8": "9650146f",
+      "hash8": "3ff2cb2d",
       "vdtHash": "77b7420b813bf5e86172d6b4b16fb4d9b97794d4",
       "timings": {
-        "importMs": 584,
-        "fontsMs": 24,
-        "buildMs": 65,
-        "totalMs": 1371,
+        "importMs": 141,
+        "fontsMs": 16,
+        "buildMs": 61,
+        "totalMs": 949,
         "builds": 1
       },
       "specimen": {
@@ -37,7 +37,7 @@
           "Source Serif 4"
         ],
         "pages": 4,
-        "ownLines": 177
+        "ownLines": 176
       },
       "pages": [
         {
@@ -113,7 +113,7 @@
       },
       "sandbox": {
         "file": "colour-coded-study-highlights.postext",
-        "bytes": 243010,
+        "bytes": 242886,
         "folio": "4335096f",
         "chapters": [
           {
@@ -302,7 +302,7 @@
           "resourceTypes",
           "unorderedLists"
         ],
-        "configLeaves": 334,
+        "configLeaves": 332,
         "designElements": 13,
         "directives": [
           ":::callout",
@@ -376,6 +376,11 @@
         },
         "findings": [
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.60: pixels may differ"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -389,13 +394,13 @@
       }
     },
     "es": {
-      "hash8": "fa6b3d34",
+      "hash8": "3cc4ba18",
       "vdtHash": "05bbbd0f6ac77bca3429be6325396372a695c588",
       "timings": {
-        "importMs": 571,
-        "fontsMs": 27,
-        "buildMs": 67,
-        "totalMs": 1354,
+        "importMs": 204,
+        "fontsMs": 19,
+        "buildMs": 61,
+        "totalMs": 1016,
         "builds": 1
       },
       "specimen": {
@@ -416,7 +421,7 @@
           "Source Serif 4"
         ],
         "pages": 4,
-        "ownLines": 177
+        "ownLines": 176
       },
       "pages": [
         {
@@ -492,7 +497,7 @@
       },
       "sandbox": {
         "file": "colour-coded-study-highlights.postext",
-        "bytes": 243361,
+        "bytes": 243225,
         "folio": "4335096f",
         "chapters": [
           {
@@ -681,7 +686,7 @@
           "resourceTypes",
           "unorderedLists"
         ],
-        "configLeaves": 334,
+        "configLeaves": 332,
         "designElements": 13,
         "directives": [
           ":::callout",
@@ -754,6 +759,11 @@
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.60: pixels may differ"
+          },
           {
             "check": "sandbox",
             "severity": "info",

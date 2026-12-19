@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "greek-maths-textbook",
-  "sourceHash": "015968404815a0c7c9faef8e602da51c8e6cdda84b7e8a8af879b1489b9c1a97",
+  "sourceHash": "60c17c10c82097e411992106c00c145c481cd4a056db0cb6125f860ffad2146c",
   "engine": {
-    "postext": "1.139.1",
-    "postextPdf": "1.139.1",
+    "postext": "1.149.0",
+    "postextPdf": "1.149.0",
     "source": "npm"
   },
-  "chrome": "159.0.8154.60",
-  "capturedAt": "2026-12-16T19:16:12.861Z",
+  "chrome": "159.0.8154.108",
+  "capturedAt": "2026-12-19T09:50:11.146Z",
   "variants": {
     "en": {
-      "hash8": "2f0c6ec5",
+      "hash8": "7336a07b",
       "vdtHash": "ad2bed26fb272b75da36c919f0194c5d4768325a",
       "timings": {
-        "importMs": 2502,
-        "fontsMs": 299,
-        "buildMs": 157,
-        "totalMs": 4584,
+        "importMs": 259,
+        "fontsMs": 103,
+        "buildMs": 69,
+        "totalMs": 1205,
         "builds": 1
       },
       "specimen": {
@@ -105,7 +105,7 @@
       },
       "sandbox": {
         "file": "greek-maths-textbook.postext",
-        "bytes": 32611,
+        "bytes": 32461,
         "folio": "2433add1",
         "chapters": [
           {
@@ -178,7 +178,6 @@
           "captionStyle.color",
           "captionStyle.fontFamily",
           "captionStyle.fontSize",
-          "captionStyle.fontWeight",
           "captionStyle.gap",
           "captionStyle.labelColor",
           "captionStyle.note",
@@ -274,7 +273,6 @@
           "paragraphStyles[].fontSize",
           "paragraphStyles[].fontWeight",
           "paragraphStyles[].hyphenation",
-          "paragraphStyles[].hyphenation.enabled",
           "paragraphStyles[].id",
           "paragraphStyles[].lineHeight",
           "paragraphStyles[].marginTop",
@@ -327,7 +325,7 @@
           "resourceTypes",
           "tableStyle"
         ],
-        "configLeaves": 363,
+        "configLeaves": 362,
         "designElements": 10,
         "directives": [
           ":::callout",
@@ -425,9 +423,9 @@
         },
         "findings": [
           {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.60: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -443,13 +441,13 @@
       }
     },
     "es": {
-      "hash8": "d515bfac",
+      "hash8": "c0cd4368",
       "vdtHash": "7481bf809bb27d3758379f93568ef34d35673b43",
       "timings": {
-        "importMs": 2180,
-        "fontsMs": 558,
-        "buildMs": 157,
-        "totalMs": 4434,
+        "importMs": 124,
+        "fontsMs": 92,
+        "buildMs": 69,
+        "totalMs": 1020,
         "builds": 1
       },
       "specimen": {
@@ -537,7 +535,7 @@
       },
       "sandbox": {
         "file": "greek-maths-textbook.postext",
-        "bytes": 32617,
+        "bytes": 32467,
         "folio": "2433add1",
         "chapters": [
           {
@@ -610,7 +608,6 @@
           "captionStyle.color",
           "captionStyle.fontFamily",
           "captionStyle.fontSize",
-          "captionStyle.fontWeight",
           "captionStyle.gap",
           "captionStyle.labelColor",
           "captionStyle.note",
@@ -706,7 +703,6 @@
           "paragraphStyles[].fontSize",
           "paragraphStyles[].fontWeight",
           "paragraphStyles[].hyphenation",
-          "paragraphStyles[].hyphenation.enabled",
           "paragraphStyles[].id",
           "paragraphStyles[].lineHeight",
           "paragraphStyles[].marginTop",
@@ -759,7 +755,7 @@
           "resourceTypes",
           "tableStyle"
         ],
-        "configLeaves": 363,
+        "configLeaves": 362,
         "designElements": 10,
         "directives": [
           ":::callout",
@@ -857,9 +853,9 @@
         },
         "findings": [
           {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.60: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -875,13 +871,13 @@
       }
     },
     "el": {
-      "hash8": "5b935b37",
+      "hash8": "017ff05b",
       "vdtHash": "1e8ac8bc0660fad55a2ee4bb68342cf5dc87d6de",
       "timings": {
-        "importMs": 2188,
-        "fontsMs": 480,
-        "buildMs": 164,
-        "totalMs": 4125,
+        "importMs": 135,
+        "fontsMs": 125,
+        "buildMs": 70,
+        "totalMs": 1127,
         "builds": 1
       },
       "specimen": {
@@ -969,7 +965,7 @@
       },
       "sandbox": {
         "file": "greek-maths-textbook.postext",
-        "bytes": 32614,
+        "bytes": 32460,
         "folio": "2433add1",
         "chapters": [
           {
@@ -1042,7 +1038,6 @@
           "captionStyle.color",
           "captionStyle.fontFamily",
           "captionStyle.fontSize",
-          "captionStyle.fontWeight",
           "captionStyle.gap",
           "captionStyle.labelColor",
           "captionStyle.note",
@@ -1138,7 +1133,6 @@
           "paragraphStyles[].fontSize",
           "paragraphStyles[].fontWeight",
           "paragraphStyles[].hyphenation",
-          "paragraphStyles[].hyphenation.enabled",
           "paragraphStyles[].id",
           "paragraphStyles[].lineHeight",
           "paragraphStyles[].marginTop",
@@ -1191,7 +1185,7 @@
           "resourceTypes",
           "tableStyle"
         ],
-        "configLeaves": 363,
+        "configLeaves": 362,
         "designElements": 10,
         "directives": [
           ":::callout",
@@ -1289,9 +1283,9 @@
         },
         "findings": [
           {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.60: pixels may differ"
           },
           {
             "check": "sandbox",

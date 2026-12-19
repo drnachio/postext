@@ -4724,11 +4724,6 @@
             "unit": "pt"
           },
           "fontWeight": 700,
-          "textTransform": "uppercase",
-          "letterSpacing": {
-            "value": 1.5,
-            "unit": "pt"
-          },
           "color": {
             "hex": "#ffffff",
             "model": "hex",
@@ -4848,11 +4843,6 @@
             "unit": "pt"
           },
           "fontWeight": 700,
-          "textTransform": "uppercase",
-          "letterSpacing": {
-            "value": 1.5,
-            "unit": "pt"
-          },
           "color": {
             "hex": "#8f6408",
             "model": "hex",
@@ -14728,7 +14718,6 @@
             "name": "بطاقة مرجعية",
             "label": {
               "fontFamily": "IBM Plex Sans Arabic",
-              "textTransform": null,
               "letterSpacing": {
                 "value": 0,
                 "unit": "pt"
@@ -14755,7 +14744,6 @@
             },
             "label": {
               "fontFamily": "IBM Plex Sans Arabic",
-              "textTransform": null,
               "letterSpacing": {
                 "value": 0,
                 "unit": "pt"
@@ -18809,7 +18797,6 @@
             "name": "知识卡片",
             "label": {
               "fontFamily": "Noto Sans SC",
-              "textTransform": null,
               "letterSpacing": {
                 "value": 0,
                 "unit": "pt"
@@ -18832,7 +18819,6 @@
             },
             "label": {
               "fontFamily": "Noto Sans SC",
-              "textTransform": null,
               "letterSpacing": {
                 "value": 0,
                 "unit": "pt"
@@ -23307,7 +23293,6 @@
             "name": "シートカード",
             "label": {
               "fontFamily": "Noto Sans JP",
-              "textTransform": null,
               "letterSpacing": {
                 "value": 0,
                 "unit": "pt"
@@ -23330,7 +23315,6 @@
             },
             "label": {
               "fontFamily": "Noto Sans JP",
-              "textTransform": null,
               "letterSpacing": {
                 "value": 0,
                 "unit": "pt"

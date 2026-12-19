@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "novel-footnotes-column-foot",
-  "sourceHash": "00f2d1af980f8eb25611abcc740e5d8eff8c9f354185f905e1e738367d17b546",
+  "sourceHash": "754b154f7275b818533479d03895899c3c6c8a563bcc56cf43922b1c209d5e1b",
   "engine": {
-    "postext": "1.136.3",
-    "postextPdf": "1.136.3",
+    "postext": "1.149.0",
+    "postextPdf": "1.149.0",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-14T16:31:07.456Z",
+  "chrome": "159.0.8154.108",
+  "capturedAt": "2026-12-19T09:48:23.432Z",
   "variants": {
     "en": {
-      "hash8": "04c090a5",
+      "hash8": "2c2d1e5f",
       "vdtHash": "13184cd39fef5cef3d1f8897b2ad0aad46d470d6",
       "timings": {
-        "importMs": 775,
-        "fontsMs": 24,
-        "buildMs": 91,
-        "totalMs": 1656,
+        "importMs": 226,
+        "fontsMs": 28,
+        "buildMs": 67,
+        "totalMs": 1196,
         "builds": 1
       },
       "specimen": {
@@ -106,7 +106,7 @@
       },
       "sandbox": {
         "file": "novel-footnotes-column-foot.postext",
-        "bytes": 46439,
+        "bytes": 46276,
         "folio": "5dc5724f",
         "chapters": [
           {
@@ -326,9 +326,9 @@
         },
         "findings": [
           {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -344,13 +344,13 @@
       }
     },
     "es": {
-      "hash8": "ccb71f10",
+      "hash8": "81d64ee6",
       "vdtHash": "c2ea069b6b18b24094a580cc580c55ed57bcefc5",
       "timings": {
-        "importMs": 775,
-        "fontsMs": 24,
-        "buildMs": 101,
-        "totalMs": 1658,
+        "importMs": 143,
+        "fontsMs": 27,
+        "buildMs": 79,
+        "totalMs": 968,
         "builds": 1
       },
       "specimen": {
@@ -439,7 +439,7 @@
       },
       "sandbox": {
         "file": "novel-footnotes-column-foot.postext",
-        "bytes": 44933,
+        "bytes": 44777,
         "folio": "5dc5724f",
         "chapters": [
           {
@@ -659,9 +659,9 @@
         },
         "findings": [
           {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",

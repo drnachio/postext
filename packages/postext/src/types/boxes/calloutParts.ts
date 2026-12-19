@@ -375,8 +375,9 @@ export interface CalloutBodyStyleConfig {
   minWordSpacing?: number;
   /** Override `bodyText.maxWordSpacing` for justified paragraphs in the box (#2290). */
   maxWordSpacing?: number;
-  /** `'start'` is `'left'` (see {@link TextAlignKeyword}). */
-  textAlign?: 'left' | 'justify' | 'start';
+  /** `'start'` is `'left'` (see {@link TextAlignKeyword}); `'center'` and
+   *  `'right'` set the box's paragraphs so (#2438). */
+  textAlign?: 'left' | 'justify' | 'center' | 'right' | 'start';
   /** Hyphenate when justified — and, when `bodyText.hyphenation.ragged` is
    *  on, when ragged too. Defaults to the body hyphenation setting. */
   hyphenation?: boolean;

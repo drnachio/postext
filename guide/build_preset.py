@@ -464,6 +464,8 @@ def opener_footer():
 # ---------------------------------------------------------------------------
 def callout_styles():
     lbl = {"fontFamily": SANS, "fontSize": pt(7.4), "fontWeight": 700, "textTransform": "uppercase", "letterSpacing": pt(1.5)}
+    # A label tab has no case or tracking of its own (#2438): its face only.
+    tab = {k: v for k, v in lbl.items() if k not in ("textTransform", "letterSpacing")}
     sans_body = {
         "fontFamily": SANS, "fontSize": pt(8.3), "lineHeight": pt(12.2), "color": col("ink"), "boldColor": col("ink"),
         "textAlign": "left", "hyphenation": False, "paragraphSpacing": True, "firstLineIndent": mm(0),
@@ -596,7 +598,7 @@ def callout_styles():
             "backgroundEnabled": True, "background": col("panel"), "border": {"enabled": False}, "borderRadius": mm(1.4),
             "padding": {"top": mm(8.4), "right": mm(3.6), "bottom": mm(3.4), "left": mm(3.6)}, "icon": {"kind": "none"},
             "label": {
-                **lbl, "color": col("white"), "background": col("band"),
+                **tab, "color": col("white"), "background": col("band"),
                 "position": "top-left", "height": mm(5.2), "paddingX": mm(2.4), "inset": mm(3.6),
             },
             "body": {**sans_body, "fontFamily": TEXT, "fontSize": pt(8.3), "lineHeight": pt(11.8)},
@@ -606,7 +608,7 @@ def callout_styles():
             "backgroundEnabled": True, "background": col("tint"), "border": {"enabled": False}, "borderRadius": mm(1.2),
             "padding": {"top": mm(6.8), "right": mm(4), "bottom": mm(3.0), "left": mm(4)}, "icon": {"kind": "none"},
             "titleStyle": {**lbl, "color": col("band"), "gap": mm(1.4)},
-            "label": {**lbl, "color": col("band"), "background": col("tint"), "position": "top-left", "height": mm(4.8), "paddingX": mm(0), "inset": mm(4)},
+            "label": {**tab, "color": col("band"), "background": col("tint"), "position": "top-left", "height": mm(4.8), "paddingX": mm(0), "inset": mm(4)},
             "body": {**sans_body, "fontSize": pt(8.1), "lineHeight": pt(11.6)},
         },
     ]

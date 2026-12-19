@@ -90,7 +90,7 @@ const header = { elements: [
     { ...folio, align: 'left' }),
   head('verso-title', '{title}', 'even', 'top-left', MARGIN.outer + 8, { align: 'left' }),
   head('recto-title', '{chapterTitle}', 'odd', 'top-right', -(MARGIN.outer + 8),
-    { align: 'right', overflow: 'ellipsis' }),
+    { align: 'right', overflow: 'ellipsis-end' }),
   head('recto-folio', '{pageNumber}', 'odd', 'top-right', -MARGIN.outer,
     { ...folio, align: 'right' }),
 ] };

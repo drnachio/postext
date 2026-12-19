@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "homer-polytonic-facing-translation",
-  "sourceHash": "9d9ed0f188a8de66ce487e99dc2b031a8ee1b49ebe7c6cc729ded3a7d0c2f3ce",
+  "sourceHash": "2df3ddf020badb010768cf24b6f47315e8735e0338bd286ad05b18a130c738d7",
   "engine": {
-    "postext": "1.139.1",
-    "postextPdf": "1.139.1",
+    "postext": "1.149.0",
+    "postextPdf": "1.149.0",
     "source": "npm"
   },
-  "chrome": "159.0.8154.60",
-  "capturedAt": "2026-12-16T19:00:50.106Z",
+  "chrome": "159.0.8154.108",
+  "capturedAt": "2026-12-19T09:48:23.280Z",
   "variants": {
     "en": {
-      "hash8": "502d7859",
+      "hash8": "e80dd79e",
       "vdtHash": "16806584dc0d420da42c42355096143d84de7f6e",
       "timings": {
-        "importMs": 791,
-        "fontsMs": 25,
-        "buildMs": 48,
-        "totalMs": 1611,
+        "importMs": 433,
+        "fontsMs": 26,
+        "buildMs": 37,
+        "totalMs": 1246,
         "builds": 1
       },
       "specimen": {
@@ -144,7 +144,7 @@
       },
       "sandbox": {
         "file": "homer-polytonic-facing-translation.postext",
-        "bytes": 24851,
+        "bytes": 24739,
         "folio": "41128999",
         "chapters": [
           {
@@ -260,8 +260,6 @@
           "paragraphStyles[].fontSize",
           "paragraphStyles[].hangingIndent",
           "paragraphStyles[].hyphenation",
-          "paragraphStyles[].hyphenation.enabled",
-          "paragraphStyles[].hyphenation.locale",
           "paragraphStyles[].id",
           "paragraphStyles[].italicColor",
           "paragraphStyles[].lineHeight",
@@ -342,6 +340,11 @@
             "detail": "outside the latin subset: Ἡ U+1F29, ῦ U+1FE6, ἐ U+1F10, ῆ U+1FC6, ὐ U+1F50, ἀ U+1F00, Ἰ U+1F38, ὰ U+1F70, ὶ U+1F76, Ὀ U+1F48, ἔ U+1F14"
           },
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.60: pixels may differ"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es, el"
@@ -355,13 +358,13 @@
       }
     },
     "es": {
-      "hash8": "be319af0",
+      "hash8": "dcd5da4e",
       "vdtHash": "dd9137695e89513ed6e58da4ccd340297fd554d2",
       "timings": {
-        "importMs": 801,
-        "fontsMs": 26,
-        "buildMs": 51,
-        "totalMs": 1614,
+        "importMs": 483,
+        "fontsMs": 27,
+        "buildMs": 37,
+        "totalMs": 1437,
         "builds": 1
       },
       "specimen": {
@@ -488,7 +491,7 @@
       },
       "sandbox": {
         "file": "homer-polytonic-facing-translation.postext",
-        "bytes": 24852,
+        "bytes": 24751,
         "folio": "41128999",
         "chapters": [
           {
@@ -604,8 +607,6 @@
           "paragraphStyles[].fontSize",
           "paragraphStyles[].hangingIndent",
           "paragraphStyles[].hyphenation",
-          "paragraphStyles[].hyphenation.enabled",
-          "paragraphStyles[].hyphenation.locale",
           "paragraphStyles[].id",
           "paragraphStyles[].italicColor",
           "paragraphStyles[].lineHeight",
@@ -686,6 +687,11 @@
             "detail": "outside the latin subset: Ἡ U+1F29, ῦ U+1FE6, ἐ U+1F10, ῆ U+1FC6, ὐ U+1F50, ἀ U+1F00, Ἰ U+1F38, ὰ U+1F70, ὶ U+1F76, Ὀ U+1F48, ἔ U+1F14"
           },
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.60: pixels may differ"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: es, en, el"
@@ -699,13 +705,13 @@
       }
     },
     "el": {
-      "hash8": "36021f5c",
+      "hash8": "07edda23",
       "vdtHash": "a97a5eca50366a327a71c3dbb5620bed563f6168",
       "timings": {
-        "importMs": 817,
-        "fontsMs": 26,
-        "buildMs": 50,
-        "totalMs": 1616,
+        "importMs": 480,
+        "fontsMs": 28,
+        "buildMs": 39,
+        "totalMs": 1337,
         "builds": 1
       },
       "specimen": {
@@ -832,7 +838,7 @@
       },
       "sandbox": {
         "file": "homer-polytonic-facing-translation.postext",
-        "bytes": 24843,
+        "bytes": 24733,
         "folio": "41128999",
         "chapters": [
           {
@@ -948,8 +954,6 @@
           "paragraphStyles[].fontSize",
           "paragraphStyles[].hangingIndent",
           "paragraphStyles[].hyphenation",
-          "paragraphStyles[].hyphenation.enabled",
-          "paragraphStyles[].hyphenation.locale",
           "paragraphStyles[].id",
           "paragraphStyles[].italicColor",
           "paragraphStyles[].lineHeight",
@@ -1028,6 +1032,11 @@
             "check": "C25",
             "severity": "warn",
             "detail": "outside the latin subset: Ἡ U+1F29, ῦ U+1FE6, ἐ U+1F10, ῆ U+1FC6, ὐ U+1F50, ἀ U+1F00, Ἰ U+1F38, ὰ U+1F70, ὶ U+1F76, Ὀ U+1F48, ἔ U+1F14"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.60: pixels may differ"
           },
           {
             "check": "sandbox",

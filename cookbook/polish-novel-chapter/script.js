@@ -146,7 +146,7 @@ const paragraphStyles = [
     italicColor: col('muted'), firstLineIndent: pt(0) },
   { id: 'colophon', fontSize: pt(7.2), lineHeight: pt(10), color: col('muted'),
     italicColor: col('muted'), textAlign: 'center', firstLineIndent: pt(0),
-    marginTop: pt(LEAD), hyphenation: { enabled: false } },
+    marginTop: pt(LEAD), hyphenation: false },
 ];
 
 const config = {

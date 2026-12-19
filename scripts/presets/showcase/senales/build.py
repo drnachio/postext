@@ -352,7 +352,7 @@ def shared_config(photos: dict[str, dict]) -> dict:
         "footer": opener_footer(),
         "captionStyle": {"fontFamily": DISPLAY, "fontSize": pt(7.5), "color": col("ink"), "align": "left", "gap": mm(1.6), "labelBold": True, "labelColor": col("band"), "descriptionItalic": False, "note": {"fontSize": pt(6.3), "color": col("muted"), "italic": False, "gap": mm(0.6)}},
         "tableStyle": {
-            "bodyFontFamily": TEXT, "bodyFontSize": pt(8.5), "bodyLineHeight": pt(11.5), "bodyColor": col("ink"),
+            "bodyFontFamily": TEXT, "bodyFontSize": pt(8.5), "bodyColor": col("ink"),
             "headerFontFamily": DISPLAY, "headerFontSize": pt(8.5), "headerBold": True, "headerBackgroundEnabled": True, "headerBackground": col("band"), "headerColor": col("white"),
             "borderColor": col("rule"), "borderWidth": pt(0.5), "cellPadding": mm(1.8), "rules": "horizontal",
         },
@@ -362,7 +362,7 @@ def shared_config(photos: dict[str, dict]) -> dict:
         # The notes close the article, right under its reading list.
         "footnotes": {
             "placement": "chapterEnd", "chapterEndAlign": "text",
-            "fontFamily": TEXT, "fontSize": pt(6.8), "lineHeight": pt(9), "color": col("muted"), "textAlign": "left",
+            "fontSize": pt(6.8), "lineHeight": pt(9), "color": col("muted"), "textAlign": "left",
             "separator": {"enabled": True, "width": 0.25, "lineWidth": pt(0.5), "color": col("rule")},
         },
         "unorderedLists": {"bulletChar": "•", "color": col("band")},

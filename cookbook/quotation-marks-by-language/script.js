@@ -93,7 +93,7 @@ const config = {
   ] },
   paragraphStyles: [{ id: 'colophon', fontFamily: LABEL, fontSize: pt(7), lineHeight: pt(10),
     color: col('muted'), textAlign: 'left', firstLineIndent: pt(0), marginTop: pt(10),
-    hyphenation: { enabled: false } }],
+    hyphenation: false }],
   header: { elements: [] },
   footer: { elements: [text('folio', '{pageNumber}', LABEL, 8, at('page', 'bottom', 0, -8),
     { fontWeight: 700, color: col('muted'), align: 'center' })] },

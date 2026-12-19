@@ -151,7 +151,7 @@ export function frameFamily(templates: Templates, id: string, name: string): str
 }
 
 /** `#from` read as `#to` in an anchor. */
-const renameAnchor = <T extends { placement?: FrameConfig['placement'] }>(item: T, from: string, to: string): T =>
+const renameAnchor = <T extends { placement?: Pick<NonNullable<FrameConfig['placement']>, 'anchor'> }>(item: T, from: string, to: string): T =>
   item.placement?.anchor.to === `#${from}` ? { ...item, placement: { ...item.placement, anchor: { ...item.placement.anchor, to: `#${to}` } } } : item;
 
 /**

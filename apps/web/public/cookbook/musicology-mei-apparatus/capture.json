@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "musicology-mei-apparatus",
-  "sourceHash": "27d8c732dde6b47acf331068aa39dd1ac2669c1cd574d863aa01ca35060e9867",
+  "sourceHash": "396b3183f5e4c2fe2a6300a19536392100b0226ed230671d5eb016f93d925f5c",
   "engine": {
-    "postext": "1.138.3",
-    "postextPdf": "1.138.3",
+    "postext": "1.149.0",
+    "postextPdf": "1.149.0",
     "source": "npm"
   },
-  "chrome": "159.0.8154.60",
-  "capturedAt": "2026-12-16T02:58:29.863Z",
+  "chrome": "159.0.8154.108",
+  "capturedAt": "2026-12-19T09:48:23.370Z",
   "variants": {
     "en": {
-      "hash8": "fd497a75",
+      "hash8": "a6d91d1d",
       "vdtHash": "c1777e88036316ad6f749e68f8a4fc6b5e3a5580",
       "timings": {
-        "importMs": 1855,
-        "fontsMs": 807,
-        "buildMs": 189,
-        "totalMs": 3784,
+        "importMs": 551,
+        "fontsMs": 764,
+        "buildMs": 139,
+        "totalMs": 2721,
         "builds": 1
       },
       "specimen": {
@@ -131,7 +131,7 @@
       },
       "sandbox": {
         "file": "musicology-mei-apparatus.postext",
-        "bytes": 35129,
+        "bytes": 34830,
         "folio": "28263a13",
         "chapters": [
           {
@@ -383,6 +383,11 @@
         },
         "findings": [
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.60: pixels may differ"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -396,13 +401,13 @@
       }
     },
     "es": {
-      "hash8": "370019b0",
+      "hash8": "99f82e33",
       "vdtHash": "b9ef755f536d12e981ddaab758e9850a616498cc",
       "timings": {
-        "importMs": 1902,
-        "fontsMs": 1173,
-        "buildMs": 165,
-        "totalMs": 4056,
+        "importMs": 593,
+        "fontsMs": 1107,
+        "buildMs": 129,
+        "totalMs": 2743,
         "builds": 1
       },
       "specimen": {
@@ -516,7 +521,7 @@
       },
       "sandbox": {
         "file": "musicology-mei-apparatus.postext",
-        "bytes": 36399,
+        "bytes": 36105,
         "folio": "28263a13",
         "chapters": [
           {
@@ -791,6 +796,11 @@
             "check": "C35",
             "severity": "info",
             "detail": "1 paragraph set a line short with tracking (worst −5‰): p. 4 −5‰ “9 Ro, iv, 2. Los números de compás remiten a la …”"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.60: pixels may differ"
           },
           {
             "check": "sandbox",

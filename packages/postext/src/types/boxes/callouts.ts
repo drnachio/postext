@@ -397,7 +397,7 @@ export interface ResolvedCalloutStyleConfig {
     wordSpacing?: Dimension;
     minWordSpacing?: number;
     maxWordSpacing?: number;
-    textAlign: 'left' | 'justify';
+    textAlign: 'left' | 'justify' | 'center' | 'right';
     hyphenation: boolean;
     paragraphSpacing: boolean | Dimension;
     firstLineIndent: Dimension;

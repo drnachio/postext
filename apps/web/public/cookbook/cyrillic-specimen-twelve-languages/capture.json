@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "cyrillic-specimen-twelve-languages",
-  "sourceHash": "b71a8050e863679a7d034fb07b64fbea5d61855fc68e1178cccbe26fda274a56",
+  "sourceHash": "e7a7d9fa7a8a7e0ba58666eba3494c1cfe81b675d5ec510c972ab70114500207",
   "engine": {
-    "postext": "1.139.1",
-    "postextPdf": "1.139.1",
+    "postext": "1.149.0",
+    "postextPdf": "1.149.0",
     "source": "npm"
   },
-  "chrome": "159.0.8154.60",
-  "capturedAt": "2026-12-16T20:59:08.222Z",
+  "chrome": "159.0.8154.108",
+  "capturedAt": "2026-12-19T09:48:23.154Z",
   "variants": {
     "en": {
-      "hash8": "92fb2d29",
+      "hash8": "c9b79212",
       "vdtHash": "801e90f27c508e1dc56bfd526e248c815d2ab87e",
       "timings": {
-        "importMs": 1985,
-        "fontsMs": 48,
-        "buildMs": 210,
-        "totalMs": 3542,
+        "importMs": 179,
+        "fontsMs": 27,
+        "buildMs": 77,
+        "totalMs": 1036,
         "builds": 1
       },
       "specimen": {
@@ -119,7 +119,7 @@
       },
       "sandbox": {
         "file": "cyrillic-specimen-twelve-languages.postext",
-        "bytes": 29302,
+        "bytes": 29271,
         "folio": "61011ee0",
         "chapters": [
           {
@@ -245,8 +245,6 @@
           "paragraphStyles[].fontSize",
           "paragraphStyles[].fontWeight",
           "paragraphStyles[].hyphenation",
-          "paragraphStyles[].hyphenation.enabled",
-          "paragraphStyles[].hyphenation.locale",
           "paragraphStyles[].id",
           "paragraphStyles[].italicColor",
           "paragraphStyles[].lineHeight",
@@ -271,7 +269,7 @@
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 1141,
+        "configLeaves": 1139,
         "designElements": 68,
         "directives": [
           ":::columns",
@@ -359,12 +357,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.60, the committed capture used 159.0.8154.58: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.60: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -380,13 +373,13 @@
       }
     },
     "es": {
-      "hash8": "bd8ee295",
+      "hash8": "e49db062",
       "vdtHash": "74ad631ea05183cc939e173940a8d81d003821f6",
       "timings": {
-        "importMs": 1987,
-        "fontsMs": 51,
-        "buildMs": 234,
-        "totalMs": 3581,
+        "importMs": 163,
+        "fontsMs": 27,
+        "buildMs": 74,
+        "totalMs": 978,
         "builds": 1
       },
       "specimen": {
@@ -418,7 +411,7 @@
           "h": 1268,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 29530,
+          "bytes": 29532,
           "alt": "Página de apertura 1: Двенадцать кириллиц."
         },
         {
@@ -488,7 +481,7 @@
       },
       "sandbox": {
         "file": "cyrillic-specimen-twelve-languages.postext",
-        "bytes": 29307,
+        "bytes": 29292,
         "folio": "61011ee0",
         "chapters": [
           {
@@ -614,8 +607,6 @@
           "paragraphStyles[].fontSize",
           "paragraphStyles[].fontWeight",
           "paragraphStyles[].hyphenation",
-          "paragraphStyles[].hyphenation.enabled",
-          "paragraphStyles[].hyphenation.locale",
           "paragraphStyles[].id",
           "paragraphStyles[].italicColor",
           "paragraphStyles[].lineHeight",
@@ -640,7 +631,7 @@
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 1141,
+        "configLeaves": 1139,
         "designElements": 68,
         "directives": [
           ":::columns",
@@ -728,12 +719,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.60, the committed capture used 159.0.8154.58: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.60: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -749,13 +735,13 @@
       }
     },
     "ru": {
-      "hash8": "8693fd2c",
+      "hash8": "d3b0033c",
       "vdtHash": "ae075494463969675b09f3cba2bc30477512e048",
       "timings": {
-        "importMs": 1998,
-        "fontsMs": 60,
-        "buildMs": 193,
-        "totalMs": 3578,
+        "importMs": 175,
+        "fontsMs": 26,
+        "buildMs": 72,
+        "totalMs": 1121,
         "builds": 1
       },
       "specimen": {
@@ -857,7 +843,7 @@
       },
       "sandbox": {
         "file": "cyrillic-specimen-twelve-languages.postext",
-        "bytes": 29287,
+        "bytes": 29266,
         "folio": "61011ee0",
         "chapters": [
           {
@@ -983,8 +969,6 @@
           "paragraphStyles[].fontSize",
           "paragraphStyles[].fontWeight",
           "paragraphStyles[].hyphenation",
-          "paragraphStyles[].hyphenation.enabled",
-          "paragraphStyles[].hyphenation.locale",
           "paragraphStyles[].id",
           "paragraphStyles[].italicColor",
           "paragraphStyles[].lineHeight",
@@ -1009,7 +993,7 @@
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 1141,
+        "configLeaves": 1139,
         "designElements": 68,
         "directives": [
           ":::columns",
@@ -1097,12 +1081,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.60, the committed capture used 159.0.8154.58: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.60: pixels may differ"
           },
           {
             "check": "sandbox",

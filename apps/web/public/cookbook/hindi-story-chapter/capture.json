@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "hindi-story-chapter",
-  "sourceHash": "d253697fa3c2faee71bc147bdcef97f9e298b3b3f8982c3dfe24ce0748b4ebf7",
+  "sourceHash": "c12f4e2eef639fd36ccc7175a30d6cb35cf1013727d8a0732d863fd589d3b369",
   "engine": {
-    "postext": "1.139.10",
-    "postextPdf": "1.139.10",
+    "postext": "1.149.0",
+    "postextPdf": "1.149.0",
     "source": "npm"
   },
-  "chrome": "159.0.8154.60",
-  "capturedAt": "2026-12-17T10:31:11.981Z",
+  "chrome": "159.0.8154.108",
+  "capturedAt": "2026-12-19T09:48:23.236Z",
   "variants": {
     "en": {
-      "hash8": "bc412a00",
+      "hash8": "7d38bc7e",
       "vdtHash": "09be90ebeca3bccfa47f9e3cfd9842cbc972106c",
       "timings": {
-        "importMs": 306,
-        "fontsMs": 26,
-        "buildMs": 114,
-        "totalMs": 1251,
+        "importMs": 511,
+        "fontsMs": 27,
+        "buildMs": 97,
+        "totalMs": 1565,
         "builds": 1
       },
       "specimen": {
@@ -160,7 +160,7 @@
       },
       "sandbox": {
         "file": "hindi-story-chapter.postext",
-        "bytes": 42603,
+        "bytes": 42738,
         "folio": "53eebf83",
         "chapters": [
           {
@@ -275,7 +275,6 @@
           "paragraphStyles[].firstLineIndent",
           "paragraphStyles[].fontSize",
           "paragraphStyles[].hyphenation",
-          "paragraphStyles[].hyphenation.enabled",
           "paragraphStyles[].id",
           "paragraphStyles[].lineHeight",
           "paragraphStyles[].marginTop",
@@ -362,6 +361,11 @@
             "detail": "outside the latin subset: प U+092A, ् U+094D, र U+0930, े U+0947, म U+092E, च U+091A, ं U+0902, द U+0926, ब U+092C, ड U+0921, ़ U+093C, घ U+0918, क U+0915, ी U+0940, ट U+091F, ह U+0939, ा U+093E, न U+0928, व U+0935, श U+0936, स U+0938, २ U+0968, ४ U+096A, आ U+0906, ल U+0932, ि U+093F, ए U+090F, ो U+094B, य U+092F, ँ U+0901, ु U+0941, औ U+0914, भ U+092D, ज U+091C, झ U+091D, ू U+0942, ख U+0916, ग U+0917, ै U+0948, । U+0964"
           },
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.60: pixels may differ"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
@@ -375,13 +379,13 @@
       }
     },
     "es": {
-      "hash8": "061f0669",
+      "hash8": "5c3c3459",
       "vdtHash": "7d06e8156966d4ad03e88016a4d0447dd02f8912",
       "timings": {
-        "importMs": 302,
-        "fontsMs": 25,
-        "buildMs": 115,
-        "totalMs": 1244,
+        "importMs": 508,
+        "fontsMs": 27,
+        "buildMs": 100,
+        "totalMs": 1491,
         "builds": 1
       },
       "specimen": {
@@ -524,7 +528,7 @@
       },
       "sandbox": {
         "file": "hindi-story-chapter.postext",
-        "bytes": 42599,
+        "bytes": 42747,
         "folio": "53eebf83",
         "chapters": [
           {
@@ -639,7 +643,6 @@
           "paragraphStyles[].firstLineIndent",
           "paragraphStyles[].fontSize",
           "paragraphStyles[].hyphenation",
-          "paragraphStyles[].hyphenation.enabled",
           "paragraphStyles[].id",
           "paragraphStyles[].lineHeight",
           "paragraphStyles[].marginTop",
@@ -724,6 +727,11 @@
             "check": "C25",
             "severity": "warn",
             "detail": "outside the latin subset: प U+092A, ् U+094D, र U+0930, े U+0947, म U+092E, च U+091A, ं U+0902, द U+0926, ब U+092C, ड U+0921, ़ U+093C, घ U+0918, क U+0915, ी U+0940, ट U+091F, ह U+0939, ा U+093E, न U+0928, व U+0935, श U+0936, स U+0938, २ U+0968, ४ U+096A, आ U+0906, ल U+0932, ि U+093F, ए U+090F, ो U+094B, य U+092F, ँ U+0901, ु U+0941, औ U+0914, भ U+092D, ज U+091C, झ U+091D, ू U+0942, ख U+0916, ग U+0917, ै U+0948, । U+0964"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.60: pixels may differ"
           },
           {
             "check": "sandbox",

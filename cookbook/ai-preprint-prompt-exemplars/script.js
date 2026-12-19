@@ -44,7 +44,7 @@ const mark = (id) => ({ icon: { kind: 'resource', resourceId: id, size: mm(5.6),
   position: 'corner', cornerSide: 'right' } }); // badge on the top-right corner
 const promptBoxes = [
   { id: 'figure', span: 'page', backgroundEnabled: false, border: { enabled: false },
-    padding: mm(0), columnGap: mm(6), marginTop: ZERO, marginBottom: pt(LEAD),
+    padding: { top: ZERO, right: ZERO, bottom: ZERO, left: ZERO }, columnGap: mm(6), marginTop: ZERO, marginBottom: pt(LEAD),
     body: { fontFamily: SANS, fontSize: pt(8.4), lineHeight: pt(11.4), color: INK,
       boldColor: ACCENT, textAlign: 'left', paragraphSpacing: true,
       firstLineIndent: ZERO } },
@@ -165,7 +165,7 @@ const config = {
   orderedLists: { numberFormat: 'arabic', ...sans(9.6), color: ACCENT,
     marginTop: HALF, marginBottom: HALF },
   unorderedLists: { bulletChar: '–', color: ACCENT, marginTop: HALF, marginBottom: HALF },
-  footnotes: { fontFamily: SERIF, fontSize: pt(8.4), lineHeight: pt(11), color: INK },
+  footnotes: { fontSize: pt(8.4), lineHeight: pt(11), color: INK },
   tableStyle: { rules: 'horizontal', borderColor: col('rule'), borderWidth: pt(0.5),
     headerBackground: ACCENT, headerColor: col('paper'), headerBold: true,
     headerFontFamily: SANS, headerFontSize: pt(7.4), bodyFontFamily: SANS,

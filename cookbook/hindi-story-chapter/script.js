@@ -140,7 +140,7 @@ const paragraphStyles = [
   { id: 'note', fontSize: pt(9), lineHeight: pt(14), color: col('muted'), firstLineIndent: pt(0) },
   { id: 'colophon', fontSize: pt(7.5), lineHeight: pt(11), color: col('muted'),
     textAlign: 'center', firstLineIndent: pt(0), marginTop: pt(LEAD),
-    hyphenation: { enabled: false } },
+    hyphenation: false },
 ];
 
 const config = {

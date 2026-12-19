@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "photos-fill-short-columns",
-  "sourceHash": "66bfb01144f9fd9927ab905f99831eac7ad666b3910087d29aa6f6e883610111",
+  "sourceHash": "47ba5d8894ecd23188970caeefda29baec73a7642efee998b6d13a9ef55b4576",
   "engine": {
-    "postext": "1.137.6",
-    "postextPdf": "1.137.6",
+    "postext": "1.149.0",
+    "postextPdf": "1.149.0",
     "source": "npm"
   },
-  "chrome": "159.0.8154.59",
-  "capturedAt": "2026-12-15T06:50:17.075Z",
+  "chrome": "159.0.8154.108",
+  "capturedAt": "2026-12-19T09:48:23.521Z",
   "variants": {
     "en": {
-      "hash8": "66b8f322",
+      "hash8": "f7aede81",
       "vdtHash": "65241d9e8494f9e1a990ebb23c3132c646891d79",
       "timings": {
-        "importMs": 682,
-        "fontsMs": 83,
-        "buildMs": 76,
-        "totalMs": 1573,
+        "importMs": 291,
+        "fontsMs": 90,
+        "buildMs": 63,
+        "totalMs": 1289,
         "builds": 2
       },
       "specimen": {
@@ -132,7 +132,7 @@
       },
       "sandbox": {
         "file": "photos-fill-short-columns.postext",
-        "bytes": 1925340,
+        "bytes": 1925261,
         "folio": "111a3296",
         "keep": "last",
         "pages": 3,
@@ -349,6 +349,11 @@
         },
         "findings": [
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.59: pixels may differ"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "capture.sandbox keeps build 2 of 2: the bundle is that document alone"
@@ -367,13 +372,13 @@
       }
     },
     "es": {
-      "hash8": "917062ce",
+      "hash8": "867c3311",
       "vdtHash": "bd6f90e9ca16e2eac6f5c946686d2912788d5e2f",
       "timings": {
-        "importMs": 682,
-        "fontsMs": 111,
-        "buildMs": 77,
-        "totalMs": 1607,
+        "importMs": 268,
+        "fontsMs": 79,
+        "buildMs": 64,
+        "totalMs": 1334,
         "builds": 2
       },
       "specimen": {
@@ -488,7 +493,7 @@
       },
       "sandbox": {
         "file": "photos-fill-short-columns.postext",
-        "bytes": 1925071,
+        "bytes": 1925006,
         "folio": "111a3296",
         "keep": "last",
         "pages": 3,
@@ -704,6 +709,11 @@
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.59: pixels may differ"
+          },
           {
             "check": "sandbox",
             "severity": "info",

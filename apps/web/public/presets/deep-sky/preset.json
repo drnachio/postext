@@ -3154,10 +3154,6 @@
     "value": 11.05,
     "unit": "pt"
    },
-   "bodyLineHeight": {
-    "value": 14.3,
-    "unit": "pt"
-   },
    "bodyColor": {
     "hex": "#14181d",
     "model": "hex",

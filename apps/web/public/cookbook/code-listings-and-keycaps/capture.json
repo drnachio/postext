@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "code-listings-and-keycaps",
-  "sourceHash": "fd431f0b03b367c94df2b1351e2ea4e70dbe996b0af87d94ae7ac6b100c69186",
+  "sourceHash": "277a10dd2613b148ffa809893bd98424e334771215c547162e0c1295b0870d6b",
   "engine": {
-    "postext": "1.136.2",
+    "postext": "1.149.0",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-14T07:14:09.969Z",
+  "chrome": "159.0.8154.108",
+  "capturedAt": "2026-12-19T09:48:23.048Z",
   "variants": {
     "en": {
-      "hash8": "91602e8f",
+      "hash8": "1b4c269d",
       "vdtHash": "4491b138807290fe5a8ee229d41d98764ed46fd1",
       "timings": {
-        "importMs": 637,
-        "fontsMs": 1,
-        "buildMs": 59,
-        "totalMs": 1452,
+        "importMs": 228,
+        "fontsMs": 0,
+        "buildMs": 55,
+        "totalMs": 1839,
         "builds": 1
       },
       "specimen": {
@@ -100,7 +100,7 @@
       },
       "sandbox": {
         "file": "code-listings-and-keycaps.postext",
-        "bytes": 28350,
+        "bytes": 28363,
         "folio": "e7298095",
         "chapters": [
           {
@@ -404,6 +404,11 @@
         },
         "findings": [
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.58: pixels may differ"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "continuation carried as the bundle's start: pageIndexOffset, pageNumbering"
@@ -422,13 +427,13 @@
       }
     },
     "es": {
-      "hash8": "3ac14af4",
+      "hash8": "d36ad7d5",
       "vdtHash": "015e44a2238df53bbeeccfc7ee9cac95fc2acfab",
       "timings": {
-        "importMs": 638,
+        "importMs": 131,
         "fontsMs": 0,
-        "buildMs": 59,
-        "totalMs": 1452,
+        "buildMs": 54,
+        "totalMs": 953,
         "builds": 1
       },
       "specimen": {
@@ -512,7 +517,7 @@
       },
       "sandbox": {
         "file": "code-listings-and-keycaps.postext",
-        "bytes": 28501,
+        "bytes": 28520,
         "folio": "e7298095",
         "chapters": [
           {
@@ -815,6 +820,11 @@
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.58: pixels may differ"
+          },
           {
             "check": "sandbox",
             "severity": "info",
