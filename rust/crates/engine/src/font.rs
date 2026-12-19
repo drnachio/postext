@@ -254,7 +254,9 @@ impl FontLibrary {
         Ok(id)
     }
     pub(crate) fn extend_shared(&mut self, other: &Self) {
-        Arc::make_mut(&mut self.faces).extend(other.faces.iter().cloned());
+        if !other.faces.is_empty() {
+            Arc::make_mut(&mut self.faces).extend(other.faces.iter().cloned());
+        }
     }
 
     /// Borrow an instance by its handle.

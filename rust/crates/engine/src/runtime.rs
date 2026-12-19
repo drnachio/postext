@@ -169,7 +169,20 @@ impl Engine {
     }
     /// Start a session. Project fonts are scoped to this publication.
     pub fn session(&self, document: Document) -> Result<Session> {
-        let styles = Arc::new(Styles::for_document(&document)?);
+        self.session_with(document, &CancellationToken::new(), |_| {})
+    }
+    /// Resolve an edition and its private fonts with cooperative
+    /// cancellation. The callback never runs under a resource cache lock.
+    pub fn session_with(
+        &self,
+        document: Document,
+        cancel: &CancellationToken,
+        mut report: impl FnMut(Progress<'_>),
+    ) -> Result<Session> {
+        let mut job = Job { cancel, report: &mut report, pass: 0 };
+        let count = if self.options.project_fonts { document.fonts().len() } else { 0 };
+        job.send(Stage::Resources, 0, Some(count))?;
+        let styles = document.resolved_styles()?;
         if self.options.max_pages == 0
             || self.options.max_pages > u32::MAX as usize
             || !(1..=128).contains(&self.options.max_passes)
@@ -178,18 +191,31 @@ impl Engine {
         }
         let mut fonts = self.fonts.clone();
         let mut diagnostics = Vec::new();
-        if self.options.project_fonts && !document.fonts().is_empty() {
+        if count > 0 {
             // Publication faces shadow application faces with the same
             // descriptors. Never add private fonts to the application set.
-            fonts = FontLibrary::new();
-            for entry in document.fonts() {
-                let mut descriptor = FontDescriptor::new(entry.family.clone()).style(entry.weight, entry.italic);
-                descriptor.redistributable = entry.redistributable;
-                if let Err(e) = document.file(&entry.file).and_then(|bytes| fonts.register(descriptor, bytes)) {
-                    if self.options.strict_fonts {
-                        return Err(e);
+            let cache = document.cached_fonts();
+            if let Some(known) = cache.get() {
+                fonts = known.clone();
+                job.send(Stage::Resources, count, Some(count))?;
+            } else {
+                fonts = FontLibrary::new();
+                for (index, entry) in document.fonts().iter().enumerate() {
+                    job.cancel.check()?;
+                    let mut descriptor = FontDescriptor::new(entry.family.clone()).style(entry.weight, entry.italic);
+                    descriptor.redistributable = entry.redistributable;
+                    if let Err(e) = document.file(&entry.file).and_then(|bytes| fonts.register(descriptor, bytes)) {
+                        if self.options.strict_fonts {
+                            return Err(e);
+                        }
+                        diagnostics.push(Diagnostic::warning("font-resource", format!("{}: {e}", entry.file)));
                     }
-                    diagnostics.push(Diagnostic::warning("font-resource", format!("{}: {e}", entry.file)));
+                    job.send(Stage::Resources, index + 1, Some(count))?;
+                }
+                // Never cache partial results. A stricter session may need
+                // to reject the same resource or retry a transient failure.
+                if diagnostics.is_empty() {
+                    fonts = cache.get_or_init(|| fonts).clone();
                 }
             }
             fonts.extend_shared(&self.fonts);
@@ -215,16 +241,8 @@ impl Engine {
         cancel: &CancellationToken,
         mut report: impl FnMut(Progress<'_>),
     ) -> Result<Snapshot> {
-        cancel.check()?;
-        report(Progress {
-            stage: Stage::Resources,
-            pass: 0,
-            completed: 0,
-            total: Some(document.fonts().len()),
-            page: None,
-        });
-        cancel.check()?;
-        self.session(document.clone())?.compose_with(cancel, report)
+        let mut session = self.session_with(document.clone(), cancel, &mut report)?;
+        session.compose_ready(&mut Job { cancel, report: &mut report, pass: 0 })
     }
 }
 
@@ -264,9 +282,13 @@ impl Session {
         mut report: impl FnMut(Progress<'_>),
     ) -> Result<Snapshot> {
         let mut job = Job { cancel, report: &mut report, pass: 0 };
-        job.send(Stage::Resources, self.document.fonts().len(), Some(self.document.fonts().len()))?;
+        let count = if self.options.project_fonts { self.document.fonts().len() } else { 0 };
+        job.send(Stage::Resources, count, Some(count))?;
+        self.compose_ready(&mut job)
+    }
+    fn compose_ready(&mut self, job: &mut Job<'_>) -> Result<Snapshot> {
         let document = self.document.clone();
-        let result = layout::compose(self, &document, &mut job)?;
+        let result = layout::compose(self, &document, job)?;
         job.send(Stage::Complete, result.page_count(), Some(result.page_count()))?;
         self.current = Some(result.clone());
         Ok(result)

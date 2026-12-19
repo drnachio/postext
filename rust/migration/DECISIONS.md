@@ -333,3 +333,19 @@ Versioned shaping also affects geometry. Preserve legacy independent
 syllable widths for plain text when the migrated settings select the
 host model. Rich and OpenType runs retain their own shaping policy.
 The engine must never consult a browser to interpret that setting.
+
+## 017 — Scope caches to immutable inputs
+
+Keep resolved settings and successfully decoded project faces on the
+immutable edition. Revisions share them. Application fonts join the
+session after this step and never enter the edition cache. Neither a
+failure nor a permissive partial result may satisfy a later strict read.
+Resource callbacks, font decoding and cancellation callbacks run outside
+cache locks.
+
+A language collection and its clones share a bounded set of built-in
+compiled dictionaries. Each worker checks its own registrations first.
+Compile on a miss outside the shared lock and retain the instance that
+won the first insertion. There is no process-global list of custom
+dictionaries, private fonts or document settings. Sessions keep
+measurement buffers and shaped word caches exclusive to one job.

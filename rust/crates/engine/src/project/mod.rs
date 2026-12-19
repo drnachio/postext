@@ -17,7 +17,7 @@ use manifest::{array, extend};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Range;
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 /// Most recent editorial configuration understood by this reader.
 pub const CONFIG_VERSION: u64 = 29;
@@ -160,6 +160,8 @@ impl OpenOptions {
             limits: self.limits,
             diagnostics,
             synthetic: false,
+            styles: OnceLock::new(),
+            project_fonts: OnceLock::new(),
         };
         Ok(Document::assemble(meta, chapters))
     }
@@ -239,6 +241,8 @@ struct Project {
     limits: Limits,
     diagnostics: Vec<Diagnostic>,
     synthetic: bool,
+    styles: OnceLock<Arc<crate::Styles>>,
+    project_fonts: OnceLock<crate::FontLibrary>,
 }
 
 /// An immutable publication. Cloning and retaining an old revision share the
@@ -315,6 +319,8 @@ impl Document {
             diagnostics: vec![],
             limits,
             synthetic: true,
+            styles: OnceLock::new(),
+            project_fonts: OnceLock::new(),
         };
         Ok(Self::assemble(project, chapters))
     }
@@ -348,6 +354,19 @@ impl Document {
     /// Resolved settings including historical pins for the selected content.
     pub fn config(&self) -> &Value {
         &self.project.config
+    }
+    /// Resolve editorial settings once for this edition. Editing Markdown
+    /// shares the same settings. An independent edition owns its own cache.
+    pub fn resolved_styles(&self) -> Result<Arc<crate::Styles>> {
+        let slot = &self.project.styles;
+        if let Some(styles) = slot.get() {
+            return Ok(styles.clone());
+        }
+        let value = Arc::new(crate::Styles::for_document(self)?);
+        Ok(slot.get_or_init(|| value).clone())
+    }
+    pub(crate) fn cached_fonts(&self) -> &OnceLock<crate::FontLibrary> {
+        &self.project.project_fonts
     }
     /// Original editorial rule version. Zero identifies an unstamped project.
     pub fn config_version(&self) -> u64 {

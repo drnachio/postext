@@ -70,29 +70,43 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     for row in io::stdin().lock().lines() {
         let v: Value = serde_json::from_str(&row?)?;
         let source = v["markdown"].as_str().ok_or("missing Markdown")?;
-        let doc = Document::book(
-            "Untitled",
-            v["config"]["locale"].as_str().unwrap_or("en"),
-            vec![Chapter::new("x.md", "", source)],
-            v["config"].clone(),
-        )?;
+        let open = || {
+            Document::book(
+                "Untitled",
+                v["config"]["locale"].as_str().unwrap_or("en"),
+                vec![Chapter::new("x.md", "", source)],
+                v["config"].clone(),
+            )
+        };
+        let doc = open()?;
         let native = engine.compose(&doc)?;
         let result = project(&native);
         cases += 1;
         if bench {
             use std::{hint::black_box, time::Instant};
-            for _ in 0..5 {
-                black_box(engine.compose(black_box(&doc))?);
-            }
-            let mut us = Vec::with_capacity(101);
-            for _ in 0..101 {
-                let t = Instant::now();
-                let book = engine.compose(black_box(&doc))?;
-                us.push(t.elapsed().as_secs_f64() * 1000.);
-                black_box(book);
-            }
-            us.sort_by(f64::total_cmp);
-            eprintln!("{}", json!({"id":v["id"],"p50":us[50],"p95":us[95],"p99":us[99]}));
+            let time =
+                |compose: &mut dyn FnMut() -> postext_engine::Result<Snapshot>| -> postext_engine::Result<Value> {
+                    for _ in 0..5 {
+                        assert!(compose()?.pages().eq(native.pages()))
+                    }
+                    let mut ms = Vec::with_capacity(101);
+                    for _ in 0..101 {
+                        let t = Instant::now();
+                        let book = compose()?;
+                        ms.push(t.elapsed().as_secs_f64() * 1000.);
+                        black_box(book);
+                    }
+                    ms.sort_by(f64::total_cmp);
+                    Ok(json!({"p50":ms[50],"p95":ms[95],"p99":ms[99]}))
+                };
+            let new_document = time(&mut || engine.compose(&open()?))?;
+            let new_session = time(&mut || engine.compose(black_box(&doc)))?;
+            let mut retained = engine.session(doc.clone())?;
+            let retained_session = time(&mut || retained.compose())?;
+            eprintln!(
+                "{}",
+                json!({"id":v["id"],"newDocument":new_document,"newSession":new_session,"retained":retained_session})
+            );
         }
         for key in ["blocks", "columns", "lines", "areas"] {
             let expected = v["reference"][key].as_array().unwrap();

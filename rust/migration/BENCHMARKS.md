@@ -265,3 +265,29 @@ sample does not establish a general latency bound.
 | Renumber | 0.266 / 0.378 / 3.948 | 0.232 / 0.462 / 3.586 | 0.728 / 0.940 / 1.310 |
 | Long note | 0.219 / 0.303 / 0.426 | 0.214 / 0.290 / 0.315 | 0.720 / 0.845 / 0.926 |
 | Split paragraph | 0.281 / 0.421 / 0.563 | 0.275 / 0.372 / 0.494 | 0.810 / 1.170 / 1.572 |
+
+### Repeatability across session lifetimes
+
+The revised `--bench` reports three distinct operations. `newDocument`
+constructs another in-memory Markdown document from the same raw settings
+and composes it. `newSession` opens a session on the existing document.
+`retained` composes again in the existing session. Every mode parses and
+composes the complete source. These runs do not time the edit fast path.
+Warm-up checks compare complete pages against a clean result. The public
+host records are verified outside the timed interval.
+
+[Before sharing](results/notes/before.json) and
+[after sharing](results/notes/after.json) were recorded with identical
+bench code. All 209 projected records still match. Each value below is
+p50 / p95 / p99 in ms, with 101 measurements in the same process after
+five warm-ups. A retained session was already reusing its dictionaries.
+For very small inputs creating a document from scratch still costs more
+than the warm host call in some samples.
+
+| Operation | Before | After |
+| --- | --- | --- |
+| One note, new document | 0.706 / 1.368 / 1.754 | 0.331 / 0.500 / 0.615 |
+| One note, new session | 0.613 / 0.662 / 0.754 | 0.094 / 0.101 / 0.138 |
+| One note, retained | 0.021 / 0.022 / 0.022 | 0.024 / 0.024 / 0.024 |
+| Split paragraph, new session | 0.724 / 0.775 / 0.827 | 0.197 / 0.202 / 0.219 |
+| Split paragraph, retained | 0.120 / 0.121 / 0.124 | 0.120 / 0.123 / 0.127 |

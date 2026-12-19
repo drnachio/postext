@@ -348,3 +348,10 @@ reading order. Their source points to the Markdown definition. A
 continuation retains the same block identity across frames. A note
 anchored to a column is excluded from that column's main text depth.
 A chapter-end note participates in the body flow.
+
+Use `Document::resolved_styles` to borrow shared settings before
+composition and `Engine::session_with` for progress and cancellation
+during project font loading. Multiple sessions can compose independent
+revisions concurrently. They share immutable edition resources and the
+engine's built-in language data. A custom dictionary or application
+font remains scoped to its owner.

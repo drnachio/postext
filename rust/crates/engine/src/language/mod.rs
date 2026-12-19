@@ -13,7 +13,7 @@ use postext_compress::inflate_raw;
 use postext_hyphen::HyphenDict;
 use postext_wordseg::{WordSegDict, WorkBuf};
 use std::collections::BTreeMap;
-use std::sync::Arc;
+use std::sync::{Arc, RwLock};
 
 /// One compiled language with non-destructive, Unicode-aware word division.
 pub struct Dictionary {
@@ -172,12 +172,27 @@ fn positions(text: &str, indices: impl Iterator<Item = usize>) -> Vec<Offset> {
     result
 }
 
-/// Languages and segmentation data retained between compositions. Cloning
-/// a warmed collection shares the compiled, immutable dictionaries.
+type Tables<T> = Arc<RwLock<BTreeMap<String, Arc<T>>>>;
+
+// Compile outside the lock. A simultaneous first use can compute the
+// same trie twice, but both workers will retain the same immutable data.
+fn compiled<T>(tables: &Tables<T>, key: &str, load: impl FnOnce() -> Result<T>) -> Result<Arc<T>> {
+    if let Some(value) = tables.read().unwrap_or_else(|e| e.into_inner()).get(key) {
+        return Ok(value.clone());
+    }
+    let table = Arc::new(load()?);
+    Ok(tables.write().unwrap_or_else(|e| e.into_inner()).entry(key.to_owned()).or_insert(table).clone())
+}
+
+/// Languages and segmentation data retained between compositions. Clones
+/// share the fixed set of lazily compiled built-in dictionaries. A custom
+/// registration changes only the collection on which it is made.
 #[derive(Clone, Default)]
 pub struct Languages {
     hyphens: BTreeMap<String, Arc<Dictionary>>,
     lists: BTreeMap<&'static str, Arc<WordSegDict>>,
+    common: Tables<Dictionary>,
+    segments: Tables<WordSegDict>,
 }
 
 impl Languages {
@@ -207,7 +222,7 @@ impl Languages {
         if let Some(d) = self.hyphens.get(&tag) {
             return Ok(Some(d.clone()));
         }
-        let d = Arc::new(Dictionary::from_pack(&tag)?);
+        let d = compiled(&self.common, &tag, || Dictionary::from_pack(&tag))?;
         self.hyphens.insert(tag, d.clone());
         Ok(Some(d))
     }
@@ -238,10 +253,13 @@ impl Languages {
                 j += 1;
             }
             if let std::collections::btree_map::Entry::Vacant(slot) = self.lists.entry(name) {
-                let (alphabet, prefix, data, longest) =
-                    packed::list(name).ok_or_else(|| Error::Unsupported(name.to_owned()))?;
-                let alphabet: Vec<_> = utf8(alphabet)?.encode_utf16().collect();
-                slot.insert(Arc::new(WordSegDict::from_packed(&alphabet, prefix, &unpack(data)?, longest)));
+                let table = compiled(&self.segments, name, || {
+                    let (alphabet, prefix, data, longest) =
+                        packed::list(name).ok_or_else(|| Error::Unsupported(name.to_owned()))?;
+                    let alphabet: Vec<_> = utf8(alphabet)?.encode_utf16().collect();
+                    Ok(WordSegDict::from_packed(&alphabet, prefix, &unpack(data)?, longest))
+                })?;
+                slot.insert(table);
             }
             self.lists[name].segment(&input[i..j], &mut work, &mut breaks);
             offsets.extend(breaks.iter().map(|&k| i + k as usize));
