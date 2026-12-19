@@ -717,3 +717,45 @@ An earlier test input incorrectly used `two-columns`. The host accepted
 it and Rust rejected it. The comparison uses the documented `double`
 selector for both and keeps invalid layout settings an explicit error
 in the native API.
+
+## 032 — Separate PDF writing, document semantics and validation
+
+The input for PDF is the immutable snapshot. Borrow the reading order
+and source spans for tagging and destinations. Visit each page's paint
+commands for geometry. Retain the exact selected face, glyph, cluster and
+placement. Never pass an entire book through a JSON or SVG intermediary.
+Tags for logical content can span pages. Running furniture and non-content
+marks are artifacts. Preserve author-supplied language, reading order,
+accessible names, annotation targets, archive policy and print intent.
+
+Put the writer behind the optional `pdf` feature. Use the existing deflater,
+ICC catalog, color transforms and native decoders. Use
+[subsetter](https://docs.rs/subsetter/0.2.6/subsetter/) for the specialized
+task of rebuilding OpenType tables with compact glyph indices. Honor
+the embedding flags before calling it. Avoid adding a second layout
+engine or requiring a graphics device. Keep a bounded, single-pass PDF
+object sink with preallocated references, a cross-reference table, and
+per-page command buffers. This permits late emission of shared fonts,
+image streams and structure data without a second full copy of the file.
+The [pdf-writer](https://docs.rs/pdf-writer/) low-level API is an
+alternative if it removes enough of the sink to justify another buffer.
+[Krilla](https://github.com/LaurenzV/krilla) is useful for studying
+standards compliance. Its document, font and color abstractions overlap
+the existing engine and do not cover the whole print contract.
+
+Generate deterministic metadata from the supplied edition and UTC
+timestamp. Keep object identities private. Compare extracted text, geometry,
+links, metadata, attachments, tagging and raster appearance independently.
+Binary identity is expected between identical invocations of each writer.
+It is not a requirement between two PDF writers.
+
+Validate every declared A and UA flavour independently with
+[veraPDF](https://docs.verapdf.org/cli/validation/). Scope evidence to
+the validated files. For structure, follow the PDF Association guidance
+on [combined A and UA](https://pdfa.org/resource/conforming-to-both-pdf-a-and-pdf-ua-best-practice-guide/),
+[tag syntax](https://pdfa.org/wp-content/uploads/2019/06/TaggedPDFBestPracticeGuideSyntax.pdf)
+and [well-tagged PDF 2.0](https://pdfa.org/wp-content/uploads/2024/02/Well-Tagged-PDF-WTPDF-1.0.pdf).
+Machine checks do not determine the quality of alternative text, reading
+experience or press behavior. Keep the [RTL assistive technology review](https://github.com/drnachio/postext/issues/2417)
+open. Treat unsupported requests as typed failures or explicit findings.
+Keep validators and observation tools outside the runtime dependency tree.

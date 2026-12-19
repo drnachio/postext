@@ -994,3 +994,45 @@ nearest rank, same reference Mac and Node as the scholarly controls.
 Peak RSS of the whole Node processes was 543,504 and 543,440 KiB.
 Creation alone took 17.428 ms at p50 on the Chicago WASM host. Expose
 style reuse separately from the cost of processing edited references.
+
+### PDF controls before the native writer
+
+```sh
+# Use an empty output directory and built 1.149.1 workspace packages.
+for be in wasm native
+do
+  TZ=UTC POSTEXT_ENGINE="$be" node rust/migration/pdf-host.mjs "$out/pdf-$be" --bench > "$out/$be.json"
+done
+diff -qr "$out/pdf-wasm" "$out/pdf-native"
+python3 rust/migration/pdf-diff.py "$out/pdf-wasm" "$out/pdf-native"
+python3 rust/migration/pdf-validate.py "$out/pdf-wasm/cases.ndjson" "$out/pdf-wasm" /path/to/verapdf
+```
+
+[The fixture builder](pdf-host.mjs) exercises 17 repository conformance
+cases plus six controls. It pins the UTC timestamp and maps every family,
+weight and style to the same Lora Regular file. This isolates publication
+from platform font lookup. The resulting 23 one-page PDFs were byte
+identical across the two JS hosts. Poppler also agreed on all [observed
+fields](pdf-diff.py). veraPDF 1.28.2 passed all 29 explicit PDF/A and
+PDF/UA machine checks, including independent checks on combined claims.
+The PDF/X-4 case uses FOGRA39. A and UA checks do not validate X.
+
+The following observations were made on the reference M4 with concurrent
+video encodes and compiler jobs. The one-minute load average reached 70.
+These are **contention samples**, unsuitable for inferring backend speedup.
+The host composes once per case. After the first export the driver calls
+`renderToPdf` 101 times on the same book, checks the byte length and
+records wall time in ms. The two hosts were run serially. P50, p95 and
+p99 use nearest rank.
+
+| Claim | [WASM host](baseline/pdf-wasm-loaded.json) | [Addon host](baseline/pdf-native-loaded.json) | File bytes |
+|---|---:|---:|---:|
+| A-2u, UA-1, forms | 181.781 / 461.008 / 658.029 | 101.923 / 195.489 / 241.331 | 84,134 |
+| A-4f, UA-2, two attachments | 97.052 / 194.465 / 237.571 | 123.088 / 205.235 / 246.324 | 84,645 |
+| A-2b, UA-1, X-4 | 80.602 / 170.778 / 214.571 | 44.181 / 96.483 / 112.319 | 107,617 |
+| A-2u plain text | 60.675 / 143.506 / 176.652 | 19.879 / 60.525 / 89.728 | 12,960 |
+
+Peak RSS over all 23 cases was 453,664 and 418,176 KiB respectively.
+Both paths use the TypeScript PDF writer. An addon in this baseline only
+accelerates selected operations. The independent validator, Poppler and
+Python are test tools.
