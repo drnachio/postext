@@ -1278,3 +1278,26 @@ packages and standalone PDF from Markdown or a bundle. The native example
 ran with empty PATH and emitted 21,526 PDF bytes and 256,097 EPUB bytes
 after a local edit. The command compatibility suite still uses the
 matching legacy executable. No registry upload is needed for these checks.
+
+### Shared publication sessions with PDF
+
+Repeat the [five-runtime replay](#in-process-sessions-in-five-runtimes)
+with the PDF feature enabled. The native Node reference, standalone WASM
+in Node, C library through Python, Chromium and Web Worker agreed for
+51 sessions, 405 responses and 1,651,999 raw binary bytes per environment.
+The protocol asserts eight registration strokes, distinct trim and
+sheet areas, a grayscale PDF/A-2u and UA-1 publication, PDF 2.0 with
+A-4f and UA-2, a BITS companion identical to the standalone PDF, and
+the PDF member of a JATS MECA archive. Other controls include failure
+paths, persistent edits and Unicode positions. Validation of the
+document profiles is separate from header and byte comparisons.
+
+On macOS arm64 with Rust 1.99.0 the release module was 7,388,526 bytes,
+the N-API artifact was 7,523,888 bytes and the shared C library was
+7,102,288 bytes. These figures are for the standard session builds,
+including PDF and excluding the optional image codecs, embedded faces,
+variable font instancing, course runtime and press catalogue. They
+are distinct from the original kernel module distributed with the
+JavaScript API. WASM declared no imports. The standalone C11 example
+opened the Lantern with empty PATH and reported two pages, two spreads,
+one converged layout pass and no composition diagnostics.

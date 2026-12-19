@@ -20,6 +20,7 @@ pub(super) fn export(
     let mut package: Option<Package> = None;
     let mut name = None;
     let mut crossref = None;
+    let mut with_pdf = false;
     for (key, value) in v.as_object().ok_or_else(|| bad("scholarly"))? {
         let get = || value.as_str().ok_or_else(|| bad(key));
         match key.as_str() {
@@ -34,6 +35,7 @@ pub(super) fn export(
             "assetDir" => s.asset_dir = get()?.into(),
             "package" => package = Some(get()?.parse()?),
             "packageName" => name = Some(get()?),
+            "withPdf" => with_pdf = value.as_bool().ok_or_else(|| bad(key))?,
             "crossref" if format == Format::Jats => crossref = Some(value),
             _ => return Err(bad(key)),
         }
@@ -60,9 +62,14 @@ pub(super) fn export(
     } else {
         None
     };
+    let name = name.unwrap_or(if format == Format::Jats { "article" } else { "book" });
+    let pdf = if with_pdf {
+        Some(crate::commands::view(session)?.export_with(Format::Pdf, &options, token, |_| {})?)
+    } else {
+        None
+    };
     let archive = if let Some(mode) = package {
-        let name = name.unwrap_or(if format == Format::Jats { "article" } else { "book" });
-        Some(record.package(mode, name, None, limit, token)?)
+        Some(record.package(mode, name, pdf.as_ref().map(|p| p.bytes.as_slice()), limit, token)?)
     } else {
         None
     };
@@ -71,15 +78,21 @@ pub(super) fn export(
         result.bytes = zip;
         result.files.clear();
     }
+    if let Some(pdf) = pdf {
+        result.diagnostics.extend(pdf.diagnostics);
+        if package.is_none() {
+            result.files.push(Companion { name: format!("{name}.pdf"), mime: Format::Pdf.mime(), bytes: pdf.bytes });
+        }
+    }
     if let Some(file) = extra {
         if result.files.iter().any(|f| f.name == file.name) {
             return Err(Error::InvalidPath(file.name));
         }
-        let mut budget = limit.checked_sub(result.bytes.len()).ok_or(Error::Limit("publication bytes"))?;
-        for f in result.files.iter().chain(std::iter::once(&file)) {
-            budget = budget.checked_sub(f.bytes.len()).ok_or(Error::Limit("publication bytes"))?;
-        }
         result.files.push(file);
+    }
+    let mut budget = limit.checked_sub(result.bytes.len()).ok_or(Error::Limit("publication bytes"))?;
+    for f in &result.files {
+        budget = budget.checked_sub(f.bytes.len()).ok_or(Error::Limit("publication bytes"))?;
     }
     Ok(result)
 }

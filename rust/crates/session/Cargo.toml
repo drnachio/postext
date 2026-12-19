@@ -11,7 +11,9 @@ publish = false
 crate-type = ["cdylib", "rlib"]
 
 [features]
-default = ["ffi"]
+default = ["ffi", "pdf"]
+pdf = ["postext-engine/pdf"]
+pdf-variations = ["pdf", "postext-engine/pdf-variations"]
 ffi = []
 bundled-fonts = ["postext-engine/bundled-fonts"]
 press-profiles = ["postext-engine/press-profiles"]

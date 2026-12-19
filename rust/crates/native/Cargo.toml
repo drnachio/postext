@@ -12,8 +12,8 @@ crate-type = ["cdylib", "rlib"]
 
 [features]
 # Keep the existing kernel-only addon independent of the session artifact.
-session = ["dep:postext-session"]
-session-full = ["session","postext-session/raster","postext-session/course","postext-session/press-profiles","postext-session/bundled-fonts"]
+session = ["dep:postext-session","postext-session/pdf"]
+session-full = ["session","postext-session/pdf-variations","postext-session/raster","postext-session/course","postext-session/press-profiles","postext-session/bundled-fonts"]
 
 [dependencies]
 postext-session = { path = "../session", default-features = false, optional = true }

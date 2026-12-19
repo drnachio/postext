@@ -184,3 +184,22 @@ protocol accepts a revision guard on other document queries as well.
 The [cross-runtime suite](../../migration/session-diff.mjs) and
 [performance results](../../migration/BENCHMARKS.md) describe tested scope
 and outstanding compatibility gates.
+
+### Native PDF and combined delivery
+
+The default session and Node `session` include `pdf`. Use
+`--no-default-features --features ffi` for the smaller library without PDF.
+Use `pdf-variations` for instanced fonts and `raster` for images.
+`session-full` includes both. Check `capabilities.formats` at runtime.
+Open the project or supply face bytes, compose, then request
+`{"op":"export","format":"pdf","pdf":{"conformance":["pdfa-2u","pdfua-1"],"viewerActions":false}}`.
+The payload is the finished PDF. The `pdf` object can also specify
+`accessible`, `outlines`, `colorSpace`, `pageNegative` and a `profileFile`
+inside the document. For BITS or JATS, `scholarly.withPdf` requires a
+composed snapshot. It places that PDF inside the requested archive or
+returns it as a sidecar. Inspect `exportDiagnostics` after success.
+No binding evaluates a PDF action or looks up files in the OS.
+
+Page responses include `bounds`, `trim` and `bleed` in the same physical
+coordinate system, plus `cropMarks` as pairs of points. These additions
+leave the protocol 1 command header and all source position units intact.

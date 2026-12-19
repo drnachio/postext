@@ -35,7 +35,17 @@ const owl=data.example.indexOf('🦉');
 data.braille=String.raw`Read $x^2+1$ and $\unknown{x}$.`;
 data.article=fixture('packages/postext/src/jats/__fixtures__/article.md');
 const deposit={name:'Test',email:'test@example.org',registrant:'Example',timestamp:'20261201090000',resourceUrl:'https://example.org/article'};
+data.form='# Estimate\n\nTotal :chip[52.5]{style="field" field="row.price" format="currency"}.\n\nA [link](https://example.net).';
+const sheet={...config,page:{cutLines:{enabled:true,bleed:9,markOffset:6,markLength:12}},
+  chipStyles:[{id:'field',minWidth:{value:60,unit:'pt'}}]};
+const proof={conformance:['pdfa-2u','pdfua-1'],viewerActions:false,colorSpace:'grayscale'};
 const cases={
+  press:[font,header,[{op:'open',config:sheet},'form'],compose,first,
+    [{op:'export',format:'pdf',pdf:proof}],[{op:'exportDiagnostics'}],
+    [{op:'export',format:'pdf',pdf:{conformance:['pdfa-4f','pdfua-2']}}],
+    [{op:'export',format:'bits',pdf:proof,scholarly:{withPdf:true}}],[{op:'companions'}],
+    [{op:'companion',index:0}],[{op:'export',format:'jats',pdf:proof,scholarly:{withPdf:true,package:'meca'}}]],
+
   scholarly:[[{op:'open'},'book'],[{op:'export',format:'jats',scholarly:{version:'1.3',tagSet:'archiving',assetDir:'media'}}],
     [{op:'companions'}],[{op:'companion',index:0}],[{op:'exportDiagnostics'}],
     [{op:'export',format:'bits',scholarly:{version:'2.1',package:'zip',packageName:'book'}}],[{op:'companions'}],
@@ -78,6 +88,13 @@ for(const [id,markdown,settings] of citationPages){
 const suite={cases,inputs:Object.fromEntries(Object.entries(data).map(([k,v])=>[k,Buffer.from(v).toString('base64')]))};
 const reference=replay(addon,suite);
 const decode=item=>Buffer.from(item.base64,'base64');
+assert.equal(reference.press[4].cropMarks.length,8);
+assert.notDeepEqual(reference.press[4].bounds,reference.press[4].trim);
+assert.equal(decode(reference.press[5]).subarray(0,8).toString(),'%PDF-1.7');
+assert.equal(decode(reference.press[7]).subarray(0,8).toString(),'%PDF-2.0');
+assert.equal(reference.press[9][0].name,'book.pdf');
+assert.deepEqual(decode(reference.press[5]),decode(reference.press[10]));
+assert.ok(decode(reference.press[11]).includes('article.pdf'));
 assert.match(decode(reference.scholarly[1]).toString(),/dtd-version="1.3"/);
 assert.equal(reference.scholarly[2][0].name,'media/lantern.svg');
 assert.deepEqual(decode(reference.scholarly[3]),decode(reference.scholarly[9]));

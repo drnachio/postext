@@ -1,3 +1,5 @@
+#[cfg(feature = "pdf")]
+mod pdf;
 mod scholarly;
 use crate::commands::{bad, flag, integer, number, text, view};
 use postext_engine::{
@@ -6,6 +8,8 @@ use postext_engine::{
 use serde_json::Value;
 
 const FORMATS: &[(&str, Format)] = &[
+    #[cfg(feature = "pdf")]
+    ("pdf", Format::Pdf),
     ("html", Format::Html),
     ("html-flow", Format::HtmlReflowable),
     ("epub", Format::Epub),
@@ -90,6 +94,20 @@ pub fn export(session: &Session, req: &Value) -> Result<Publication> {
     let mut options = ExportOptions::default();
     if let Some(v) = req.get("metadata") {
         options.metadata = metadata(v)?;
+    }
+    if let Some(settings) = req.get("pdf") {
+        if *format != Format::Pdf && req["scholarly"]["withPdf"] != true {
+            return Err(bad("pdf format"));
+        }
+        #[cfg(feature = "pdf")]
+        {
+            options.pdf = pdf::decode(session, settings)?;
+        }
+        #[cfg(not(feature = "pdf"))]
+        {
+            let _ = settings;
+            return Err(Error::Unsupported("PDF publication".into()));
+        }
     }
     if let Some(v) = req.get("braille") {
         options.braille = braille_options(v)?;

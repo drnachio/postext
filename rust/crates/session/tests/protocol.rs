@@ -225,3 +225,38 @@ fn csl_policies_are_local_to_a_request() {
     );
     assert_eq!(call(&mut h, plain, b"").bytes, first.bytes);
 }
+
+#[test]
+#[cfg(feature = "pdf")]
+fn native_pdf_is_binary_has_no_external_resources_and_composes_with_delivery_archives() {
+    let mut h = Host::default();
+    let options = json!({"colorSpace":"grayscale","conformance":["pdfa-2u","pdfua-1"],"pageNegative":false,"viewerActions":false});
+    let pdf = json!({"op":"export","format":"pdf","pdf":options});
+    let caps = json(&mut h, json!({"op":"capabilities"}), &[]);
+    assert!(caps["formats"].as_array().unwrap().iter().any(|k| k == "pdf"));
+    assert!(!caps["manuscriptFormats"].as_array().unwrap().iter().any(|k| k == "pdf"));
+    json(&mut h, json!({"op":"font","family":"EB Garamond"}), ROMAN);
+    json(&mut h, json!({"op":"open","config":{"page":{"cutLines":true}}}), b"A small book.");
+    assert_eq!(call(&mut h, pdf.clone(), &[]).status, FAILURE);
+    json(&mut h, json!({"op":"compose"}), &[]);
+    let page = json(&mut h, json!({"op":"page","page":0}), &[]);
+    assert_ne!(page["bounds"], page["trim"]);
+    assert_eq!(page["cropMarks"].as_array().unwrap().len(), 8);
+    let first = call(&mut h, pdf.clone(), &[]);
+    assert_eq!(first.status, BINARY);
+    assert!(first.bytes.starts_with(b"%PDF-1.7"));
+    assert!(first.bytes.ends_with(b"%%EOF\n"));
+    let c = json!({"op":"export","format":"bits","pdf":options,"scholarly":{"withPdf":true}});
+    assert_eq!(call(&mut h, c, &[]).status, BINARY);
+    let files = json(&mut h, json!({"op":"companions"}), &[]);
+    assert_eq!(files[0]["name"], "book.pdf");
+    assert_eq!(call(&mut h, json!({"op":"companion","index":0}), &[]).bytes, first.bytes);
+    let c = json!({"op":"export","format":"jats","pdf":options,"scholarly":{"withPdf":true,"package":"meca"}});
+    let archive = call(&mut h, c, &[]);
+    assert!(archive.bytes.starts_with(b"PK") && archive.bytes.windows(11).any(|s| s == b"article.pdf"));
+    assert!(json(&mut h, json!({"op":"companions"}), &[]).as_array().unwrap().is_empty());
+    assert_eq!(call(&mut h, pdf, &[]).bytes, first.bytes);
+    for o in [json!({"colorSpace":"bad"}), json!({"script":true}), json!({"conformance":4}), json!({"outlines":1})] {
+        err(call(&mut h, json!({"op":"export","format":"pdf","pdf":o}), &[]), "configuration");
+    }
+}

@@ -19,7 +19,7 @@ export type Position = {chapter: number} & ({ utf8: number } | { utf16: number }
 export type SourceRange = { chapter: number; start: Offset; end: Offset };
 export type Affinity = 'upstream' | 'downstream';
 export type Writing = 'horizontal-tb' | 'vertical-rl' | 'vertical-lr';
-export type Format = 'html' | 'html-flow' | 'epub' | 'epub-fixed' | 'svg' | 'png' | 'jpeg' | 'webp' | 'scorm' | 'brf' | 'pef' | 'jats' | 'bits';
+export type Format = 'pdf' | 'html' | 'html-flow' | 'epub' | 'epub-fixed' | 'svg' | 'png' | 'jpeg' | 'webp' | 'scorm' | 'brf' | 'pef' | 'jats' | 'bits';
 export interface Capabilities {
   version: number;
   formats: Format[];
@@ -270,6 +270,17 @@ export interface Diagnostic {
   page: number | null;
 }
 export interface ExportOptions {
+  /** Optional in-process PDF support is listed by capabilities(). */
+  pdf?: {
+    conformance?: string[];
+    accessible?: boolean;
+    viewerActions?: boolean;
+    outlines?: boolean;
+    pageNegative?: boolean;
+    colorSpace?: 'rgb' | 'cmyk' | 'grayscale';
+    /** File in the opened project, never a path on the host. */
+    profileFile?: string;
+  };
   metadata?: {
     title?: string;
     subtitle?: string;
@@ -296,6 +307,8 @@ export interface ExportOptions {
     assetDir?: string;
     package?: 'zip' | 'pmc' | 'meca';
     packageName?: string;
+    /** Requires a composed revision. PDF becomes a companion or part of the archive. */
+    withPdf?: boolean;
     /** JATS only. Produces a separate local crossref.xml companion. */
     crossref?: {
       name: string;

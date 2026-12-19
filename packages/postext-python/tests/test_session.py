@@ -135,3 +135,23 @@ def test_scholarly_files_and_package_without_layout(library):
             assert b"content/example.xml" in package.read("manifest.xml")
         assert s.companions() == []
         assert any(d["code"] == "noArticleMetadata" for d in s.export_diagnostics())
+
+
+def test_pdf_and_meca_are_returned_as_bytes_from_the_same_snapshot(library):
+    with library.session() as s:
+        if "pdf" not in s.capabilities()["formats"]:
+            pytest.skip("This library was compiled without PDF")
+        s.register_font(FONT.read_bytes(), family="EB Garamond")
+        s.open("A leaf.", config={"page": {"cutLines": True}})
+        s.compose()
+        page = s.page(0)
+        assert page["trim"] != page["bleed"]
+        assert len(page["cropMarks"]) == 8
+        options = {"conformance": ["pdfa-2u", "pdfua-1"], "viewerActions": False}
+        expected = s.export("pdf", pdf=options)
+        assert expected.startswith(b"%PDF-1.7") and expected.endswith(b"%%EOF\n")
+        meca = s.export("jats", pdf=options, scholarly={"package": "meca", "withPdf": True})
+    with zipfile.ZipFile(io.BytesIO(meca)) as package:
+        assert package.testzip() is None
+        [pdf] = [n for n in package.namelist() if n.endswith(".pdf")]
+        assert package.read(pdf) == expected
