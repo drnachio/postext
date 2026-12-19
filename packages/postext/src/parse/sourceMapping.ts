@@ -1,5 +1,5 @@
 import type { InlineSpan } from './types.js';
-import { spaceBreakAt } from './spaceBreakAt.js';
+import { spaceBreakAt } from './blockParser/spaceBreakAt.js';
 import { MATH_PLACEHOLDER } from './inlineMath.js';
 import { GAP_PLACEHOLDER, gapCloseAt } from './exerciseGaps.js';
 import { BREAK_PLACEHOLDER, CHIP_PLACEHOLDER, FOOTNOTE_PLACEHOLDER, MARK_OPENER, REF_PLACEHOLDER, SMALLCAPS_OPENER, SWATCH_PLACEHOLDER, TAB_PLACEHOLDER, UNDERLINE_OPENER, extractInlineRefs, readMarkAt, readUnderlineAt } from './inlineFormatting.js';
