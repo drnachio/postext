@@ -334,3 +334,39 @@ The Rust tests also cover old snapshot retention when editing a
 definition, repeated citations and long continuations with page limits.
 These checks do not certify every combination of floating bands, text
 boxes, spread notes, East Asian side marks or split definitions.
+
+## ICC and image separation
+
+```sh
+for e in wasm native
+do
+  POSTEXT_ENGINE="$e" node rust/migration/color-host.mjs > "color-$e.ndjson"
+  POSTEXT_ENGINE="$e" node rust/migration/color-host.mjs --pixels > "pixels-$e.ndjson"
+done
+for test in color pixels
+do
+  cmp "$test-wasm.ndjson" "$test-native.ndjson"
+  cargo run --manifest-path rust/Cargo.toml --locked -p postext-engine \
+    --features press-profiles --example color_probe < "$test-wasm.ndjson" > "$test-diffs.ndjson"
+done
+```
+
+The check compares the exact catalog and compact sRGB bytes on disk with
+the 1.149.1 API. Only the explicit maintenance flag `--write-resources`
+creates those inputs. The 15 press profiles are used unchanged from
+[the existing CC0 catalog](../../packages/postext/icc/README.md).
+Hosts agree. The numeric probe checks 13,144 rows at 106 colors per
+option set across sRGB and 15 CMYK profiles, four intents, black point
+compensation and neutral preservation. It checks metadata exactly and
+the transforms at 1e-8 absolute error. The initial checker distinguished
+JSON integer 1 from float 1.0 in the sRGB white. Comparing their exact
+numeric values resolved the single representation mismatch without
+changing the reference. The peak transform error is 3.41e-13.
+
+A separate image probe compares 49,920 bytes across all 15 press profiles
+for retained and flattened alpha, CMYK and soft proofs. It also checks
+the old JavaScript and WASM pixel paths against each other. Every byte
+agrees. Rust tests include gray gamma, v4 curves, invalid offsets, every
+truncation of the compact RGB profile and 900 deterministic mutations.
+The distributed press profiles are v2 LUT16. Matrix and v4 unit tests
+are not a complete external ICC corpus or certification of a print job.

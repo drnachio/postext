@@ -349,3 +349,20 @@ Compile on a miss outside the shared lock and retain the instance that
 won the first insertion. There is no process-global list of custom
 dictionaries, private fonts or document settings. Sessions keep
 measurement buffers and shaped word caches exclusive to one job.
+
+## 018 — Share the print transform between checks and output
+
+An output profile belongs to a job. Resolve it from explicit ICC bytes
+or an optional catalog of the existing CC0 press profiles. Never consult
+an operating system profile, display device or external converter. Keep
+the profile bytes for PDF output intents. Validate each tag's extent
+before constructing a view into any curve or lookup table. Cache no
+profile solely by its short interchange checksum.
+
+Use the same rendering intent, neutral ramp, paper white and black point
+when checking ink coverage, separating vector colors and building image
+lookups. Use the existing colorlut kernel for image interpolation.
+Keep RGB to Lab conversions available without an installed catalog.
+A requested CMYK job with no usable transform must report the problem.
+An embedded profile alone does not establish a PDF/X or accessibility
+conformance claim.

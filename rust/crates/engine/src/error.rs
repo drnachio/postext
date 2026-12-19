@@ -66,6 +66,8 @@ pub enum Error {
     Limit(&'static str),
     /// File requested from the caller was unavailable.
     Resource(String),
+    /// An ICC header, tag or transform is invalid.
+    InvalidProfile(String),
     /// A face could not be decoded.
     InvalidFont(String),
     /// No font was supplied for the requested family.
@@ -91,6 +93,7 @@ impl fmt::Display for Error {
             Self::Configuration(s) => write!(f, "invalid setting: {s}"),
             Self::Limit(s) => write!(f, "limit exceeded: {s}"),
             Self::Resource(s) => write!(f, "resource unavailable: {s}"),
+            Self::InvalidProfile(s) => write!(f, "invalid ICC profile: {s}"),
             Self::InvalidFont(s) => write!(f, "invalid font: {s}"),
             Self::MissingFont(s) => write!(f, "missing font family: {s}"),
             Self::Layout(s) => write!(f, "layout failed: {s}"),

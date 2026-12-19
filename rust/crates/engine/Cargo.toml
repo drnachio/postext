@@ -9,6 +9,8 @@ publish = false
 
 [features]
 default = ["publication"]
+# Embed the CC0 press profile catalog for offline use.
+press-profiles = []
 publication = ["dep:base64"]
 raster = ["publication", "dep:resvg", "dep:image"]
 

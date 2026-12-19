@@ -291,3 +291,35 @@ than the warm host call in some samples.
 | One note, retained | 0.021 / 0.022 / 0.022 | 0.024 / 0.024 / 0.024 |
 | Split paragraph, new session | 0.724 / 0.775 / 0.827 | 0.197 / 0.202 / 0.219 |
 | Split paragraph, retained | 0.120 / 0.121 / 0.124 | 0.120 / 0.123 / 0.127 |
+
+## ICC transforms
+
+The release probe consumes the unchanged NDJSON stream documented in
+[Conformance](CONFORMANCE.md#icc-and-image-separation). Each timing is
+the p50, p95 and p99 wall time of 101 iterations after five warm-ups
+on the reference M4. The buffers already reside in memory. Parsing
+includes validation and initialization of the transforms. The other
+two columns of work reuse the transforms for 106 device values or 106
+sRGB separations with a paper proof. The Rust LUT stages retain views
+into the input instead of expanding sampled tables into doubles.
+
+```sh
+for e in wasm native
+do
+  POSTEXT_ENGINE="$e" node rust/migration/color-host.mjs --bench > "icc-host-$e.json"
+done
+cargo run --manifest-path rust/Cargo.toml --release --locked -p postext-engine \
+  --features press-profiles --example color_probe -- --bench < color-wasm.ndjson > icc-rust.json
+```
+
+| FOGRA39, milliseconds | 1.149.1 WASM host | 1.149.1 addon host | Rust |
+| --- | --- | --- | --- |
+| Read profile | 0.871 / 0.943 / 1.020 | 0.807 / 0.867 / 1.137 | 0.017 / 0.017 / 0.018 |
+| Device to XYZ | 0.047 / 0.064 / 0.109 | 0.047 / 0.064 / 0.105 | 0.010 / 0.011 / 0.014 |
+| Separate and proof | 0.075 / 0.116 / 0.155 | 0.076 / 0.122 / 0.179 | 0.031 / 0.034 / 0.037 |
+
+The two host choices still run the JavaScript profile policy. These
+are component timings, independent of file I/O and PDF generation.
+All profiles are in [host WASM](baseline/color-wasm.json),
+[host addon](baseline/color-native.json) and
+[native Rust](results/color/native.json).

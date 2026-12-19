@@ -355,3 +355,22 @@ during project font loading. Multiple sessions can compose independent
 revisions concurrently. They share immutable edition resources and the
 engine's built-in language data. A custom dictionary or application
 font remains scoped to its owner.
+
+## Color conversion
+
+Pass profile bytes to `color::IccProfile::parse`. The optional
+`press-profiles` feature also embeds the 15 existing CC0 press profiles.
+The catalog metadata and sRGB input profile are available without it.
+
+```rust
+use postext_engine::{Result, color::{IccProfile, OutputTransform, coverage}};
+
+fn ink_for_red(profile: &[u8]) -> Result<f64> {
+    let press = OutputTransform::new(IccProfile::parse(profile)?, Default::default())?;
+    Ok(coverage(press.from_rgb([1.0, 0.0, 0.0])))
+}
+```
+
+Reuse the transform for all colors in a job. For bulk RGBA conversion,
+create a `SeparationLut` or `ProofLut` and apply it to successive tiles.
+A separation can produce a separate alpha plane or flatten onto white.

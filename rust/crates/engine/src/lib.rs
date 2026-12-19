@@ -3,6 +3,7 @@
 #![forbid(unsafe_code)]
 #![deny(missing_docs)]
 
+pub mod color;
 mod error;
 pub mod font;
 pub mod geometry;
