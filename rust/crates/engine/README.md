@@ -124,3 +124,19 @@ See [the comparison protocol](../../migration/CONFORMANCE.md) for measured
 coverage. Raw BibTeX, notation, figure and comic payloads still require a
 specialized consumer. This parser does not execute front matter, recognize
 arbitrary YAML tags, fetch links or initiate a host fallback.
+
+### Fonts and languages
+
+`Typesetter` owns the shaping cache. Supply a `FontLibrary` and reuse the
+worker. One `ShapeOptions` describes a directional run. Glyph positions
+returned by `shape` use the face's design units, clusters use UTF-16.
+`FontFace::open` exposes the same variation coordinates to outline consumers.
+No face is installed or discovered implicitly.
+
+`Languages::dictionary` gives raw Liang break positions in both text units.
+For full token and passage rules use `Languages::hyphenate`, with explicit
+`Hyphenation` limits, protected names and optional per-language exceptions.
+`Languages::word_breaks` provides dictionary boundaries within Thai, Lao,
+Khmer and Myanmar. `Languages::line_breaks` adds Unicode line opportunities
+without splitting extended graphemes. [Language notices](data/LANGUAGE_NOTICES.txt)
+travel with the embedded data.

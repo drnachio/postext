@@ -89,3 +89,31 @@ blocks and 140,865 matching UTF-16 maps. The fields above had zero observed
 differences. The reference included no parser issues. The native tests also
 exercise 2,500 generated delimiter and Unicode sequences and check scalar
 alignment against the original input. No reference output was updated.
+
+## Fonts and language boundaries
+
+Compare the integer glyph IDs, clusters, offsets and advances from the
+original Node and WASM probes with a direct Rust call on the same EB Garamond
+bytes. Also exercise the Amiri subset, vertical CJK, a variable instance,
+shared backing, WOFF2 and malformed input in `tests/fonts.rs`.
+
+After generating the host project cases above, run from the repository root
+with `CASES` pointing to the host NDJSON file.
+
+```sh
+python3 rust/migration/language-data.py
+POSTEXT_ENGINE=wasm node rust/migration/language-host.mjs "$CASES" > language-wasm.ndjson
+POSTEXT_ENGINE=native node rust/migration/language-host.mjs "$CASES" > language-addon.ndjson
+cmp language-wasm.ndjson language-addon.ndjson
+cargo run --manifest-path rust/Cargo.toml --locked -p postext-engine --example language_probe < language-wasm.ndjson
+```
+
+With the same 1.149.1 corpus, both host backends produced SHA-256
+`b6e2b9f46299b94edc4ac85c95d32db9531358068e9c9ba0967ed3c288226a03`.
+All 102,922 token comparisons across the 54 advertised dictionaries and
+51 word-list comparisons matched direct Rust. 64,828 tokens changed under
+the active dictionary. Vocabulary comes from the existing regression tests
+and up to 10,000 distinct samples per book language. Tries and script
+coverage differ by dictionary. This gate covers the returned strings and
+UTF-16 segmentation offsets. It does not certify the choice of breaks,
+spacing, or rendered glyph positions inside a paragraph.

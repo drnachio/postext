@@ -131,3 +131,50 @@ UTF-8 in memory. Bound nesting and event count before building a metadata
 tree. Disallow file includes, executable front matter, explicit tags and alias
 expansion. This is a read path, independent of document layout and publication.
 Historical API compatibility still requires differential checks for edge syntax.
+
+## 008 — Resolve fonts per publication and share immutable bytes
+
+**Accepted.** A font face has a family, weight, style, collection index,
+variation coordinates and explicit distribution policy. Registration supplies
+the bytes. A project can provide its own faces through its read-only provider.
+Never scan the host operating system implicitly. A missing face is an error
+or a diagnosed substitution through an explicit fallback. Preserve document
+order when ranking equally suitable faces. Use identifiers local to a font
+set so one book cannot silently see another book's private fonts.
+
+Share decoded font bytes between the face, shaping handles and retained
+snapshots with Rust's reference-counted immutable slices. Keep shape plans,
+word caches and scratch buffers local to one worker. Never mutate the axes of
+an instance already referenced by a result. Create a separate font instance
+for each variation tuple. Use the existing WOFF2 decoder and the existing
+[ttf-parser face access](https://docs.rs/ttf-parser/0.25.1/ttf_parser/struct.Face.html)
+through the shaping crate. Record outline and embedding restrictions for
+publication. A successful shape conveys no redistribution rights.
+
+Expose the typographic primitives without a display dependency. Use the
+existing Rustybuzz, measurement, bidi, line-breaking and column-split kernels
+through Rust calls. Preserve the integer OpenType cluster and positioning
+results until conversion into page-local coordinates. Never require the
+legacy TypeScript recovery path for an oversized word or unsupported script.
+Any provisional line-breaking path has to identify its use and remain subject
+to the differential tests. Compare the supplied font, features, run direction,
+script and language before attributing a geometry difference to rounding.
+
+## 009 — Store the existing language data once per build target
+
+**Accepted.** Embed the same compressed dictionaries and original notices
+as the existing host. Strip the base64 envelope when preparing the Rust
+source package. Include a compact character bitmap for the historical
+case-insensitive BMP splitter. Compile on first use and share immutable
+tries across workers. Keep passage rules and exceptions in the document.
+Never switch a process-wide active language during composition.
+
+Use the existing Liang and word segmentation kernels. The selected
+Unicode properties and scripts already participate in shaping.
+Use Unicode normalization for matching exceptions without changing the
+source. Use [Unicode line breaking](https://docs.rs/unicode-linebreak/0.1.5/unicode_linebreak/fn.linebreaks.html)
+for additional break opportunities, constrained by extended graphemes,
+dictionary boundaries and the established specialized composition rules.
+Unicode data versions are pinned by the workspace lockfile. Treat an
+upgrade as a conformance change. Generating data requires Python only
+when maintaining the source assets. The library reads embedded bytes.

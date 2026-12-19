@@ -1,14 +1,14 @@
 //! OpenType text shaping, glyph metrics, outlines, and colour glyph painting
 //! over `rustybuzz` + `ttf-parser` (#2405).
 //!
-//! Owns a persistent registry of font faces (sharing one `Rc<[u8]>` byte buffer
+//! Owns a persistent registry of font faces (sharing one `Arc<[u8]>` byte buffer
 //! per font file across default and variable-font instances) with cached
 //! `ShapePlan`s and per-glyph ink extents, plus a reusable `UnicodeBuffer`.
 
 pub mod paint;
 
-use std::rc::Rc;
 use std::str::FromStr;
+use std::sync::Arc;
 
 use rustybuzz::ttf_parser::{GlyphId, Tag};
 pub use rustybuzz::{
@@ -68,7 +68,7 @@ struct PlanKey {
 }
 
 struct FaceEntry {
-    bytes: Rc<[u8]>,
+    bytes: Arc<[u8]>,
     face_index: u32,
     upem: u32,
 }
@@ -76,18 +76,18 @@ struct FaceEntry {
 struct FontEntry {
     // SAFETY: `face` borrows from `_bytes`. Rust drops struct fields in
     // declaration order, so `face` is ALWAYS dropped before `_bytes`.
-    // `_bytes` is an `Rc<[u8]>` whose heap buffer never moves.
+    // `_bytes` is an `Arc<[u8]>` whose heap buffer never moves.
     face: rustybuzz::Face<'static>,
     _face_id: u32,
     upem: u32,
     plans: Vec<(PlanKey, ShapePlan)>,
     extents: Vec<CachedExtent>,
-    _bytes: Rc<[u8]>,
+    _bytes: Arc<[u8]>,
 }
 
 impl FontEntry {
-    fn from_shared(face_id: u32, bytes: Rc<[u8]>, face_index: u32) -> Option<Self> {
-        // SAFETY: `bytes` lives on the heap behind `Rc<[u8]>` and is kept alive
+    fn from_shared(face_id: u32, bytes: Arc<[u8]>, face_index: u32) -> Option<Self> {
+        // SAFETY: `bytes` lives on the heap behind `Arc<[u8]>` and is kept alive
         // in `_bytes` (declared after `face`) for the entire lifetime of `face`.
         let static_slice: &'static [u8] = unsafe { core::slice::from_raw_parts(bytes.as_ptr(), bytes.len()) };
         let face = rustybuzz::Face::from_slice(static_slice, face_index)?;
@@ -188,11 +188,17 @@ impl ShaperRegistry {
     /// Registers a font face from owned bytes. Returns `face_id` (`>= 1`) or `0`
     /// if the bytes do not parse as a valid font at `face_index`.
     pub fn create_face(&mut self, bytes: Vec<u8>, face_index: u32) -> u32 {
+        self.create_face_shared(Arc::from(bytes), face_index)
+    }
+
+    /// Register immutable decoded data shared with snapshots and other workers.
+    /// No borrowed face can outlive the owning handle.
+    pub fn create_face_shared(&mut self, bytes: Arc<[u8]>, face_index: u32) -> u32 {
         let upem = match ttf_parser::Face::parse(&bytes, face_index) {
             Ok(f) => u32::from(f.units_per_em()),
             Err(_) => return 0,
         };
-        let entry = FaceEntry { bytes: Rc::from(bytes), face_index, upem };
+        let entry = FaceEntry { bytes, face_index, upem };
         if let Some(id) = self.free_faces.pop() {
             self.faces[(id - 1) as usize] = Some(entry);
             id
@@ -219,7 +225,7 @@ impl ShaperRegistry {
     pub fn create_font(&mut self, face_id: u32) -> u32 {
         let (bytes, face_index) =
             match face_id.checked_sub(1).and_then(|i| self.faces.get(i as usize)).and_then(|s| s.as_ref()) {
-                Some(f) => (Rc::clone(&f.bytes), f.face_index),
+                Some(f) => (Arc::clone(&f.bytes), f.face_index),
                 None => return 0,
             };
         let Some(entry) = FontEntry::from_shared(face_id, bytes, face_index) else {

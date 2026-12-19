@@ -1,0 +1,280 @@
+//! Font registration and identity in the native API.
+//!
+//! The application chooses the faces available to each engine. No font
+//! directory or network service is consulted implicitly. Font identifiers
+//! index a particular library and its derived snapshots.
+use crate::{Error, Result};
+use postext_shaping::ttf_parser::{Face, Permissions, Tag};
+use std::collections::BTreeMap;
+use std::sync::Arc;
+
+/// One face instance in a particular font library. Re-registering a face
+/// never mutates the bytes or axes attached to an existing identifier.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash)]
+pub struct FontId(pub(crate) u32);
+
+impl FontId {
+    /// Zero-based index in this snapshot's font library.
+    pub fn index(self) -> usize {
+        self.0 as usize
+    }
+}
+
+/// Application-defined name and OpenType settings for one face.
+#[derive(Clone, Debug, PartialEq)]
+pub struct FontDescriptor {
+    /// Family as referenced by editorial styles.
+    pub family: Arc<str>,
+    /// Weight on the usual 1 to 1000 scale.
+    pub weight: u16,
+    /// Whether this face is used for italic emphasis.
+    pub italic: bool,
+    /// Face within a collection. Use zero for ordinary OpenType files.
+    pub index: u32,
+    /// Variation coordinates. Keys are OpenType tags such as *b"wght".
+    pub axes: BTreeMap<[u8; 4], f32>,
+    /// Explicit permission to redistribute the original font file.
+    /// This does not override restrictions in the font itself.
+    pub redistributable: bool,
+}
+
+impl FontDescriptor {
+    /// The regular face of a named family, with no file redistribution.
+    pub fn new(family: impl Into<Arc<str>>) -> Self {
+        Self {
+            family: family.into(),
+            weight: 400,
+            italic: false,
+            index: 0,
+            axes: BTreeMap::new(),
+            redistributable: false,
+        }
+    }
+    /// Choose a weight and slant without modifying another registration.
+    pub fn style(mut self, weight: u16, italic: bool) -> Self {
+        self.weight = weight;
+        self.italic = italic;
+        self
+    }
+    /// Instance coordinate for a variable font.
+    pub fn axis(mut self, tag: [u8; 4], coordinate: f32) -> Self {
+        self.axes.insert(tag, coordinate);
+        self
+    }
+}
+
+impl From<&str> for FontDescriptor {
+    fn from(name: &str) -> Self {
+        Self::new(name)
+    }
+}
+
+impl From<String> for FontDescriptor {
+    fn from(name: String) -> Self {
+        Self::new(name)
+    }
+}
+
+/// Font metrics in design units. The descender is normally negative.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct FontMetrics {
+    /// Design units per em.
+    pub units_per_em: u16,
+    /// Distance from baseline to ascent.
+    pub ascender: i16,
+    /// Signed offset below the baseline.
+    pub descender: i16,
+    /// Recommended additional leading.
+    pub line_gap: i16,
+    /// Height of a lowercase x when the OS/2 table provides it.
+    pub x_height: Option<i16>,
+    /// Capital height, when present.
+    pub cap_height: Option<i16>,
+    /// Total number of glyphs.
+    pub glyphs: u16,
+}
+
+/// Embedding restrictions recorded in a font. These flags describe technical
+/// metadata. Applications still need permission for their intended use.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Embedding {
+    /// Outline embedding is permitted by the known flags.
+    pub outlines: bool,
+    /// The face may be subset when embedded.
+    pub subset: bool,
+    /// Editable embedding is permitted by the known flags.
+    pub editable: bool,
+}
+
+/// One validated face. Its original SFNT bytes remain available to renderers.
+#[derive(Clone)]
+pub struct FontFace {
+    descriptor: FontDescriptor,
+    bytes: Arc<[u8]>,
+    metrics: FontMetrics,
+    embedding: Embedding,
+    postscript: Option<Arc<str>>,
+}
+
+impl std::fmt::Debug for FontFace {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("FontFace")
+            .field("descriptor", &self.descriptor)
+            .field("metrics", &self.metrics)
+            .field("bytes", &self.bytes.len())
+            .field("embedding", &self.embedding)
+            .finish_non_exhaustive()
+    }
+}
+
+const MAX_FACE_BYTES: usize = 128 << 20;
+
+fn sfnt(input: Arc<[u8]>) -> Result<Arc<[u8]>> {
+    if input.len() > MAX_FACE_BYTES {
+        return Err(Error::Limit("font size"));
+    }
+    if !input.starts_with(b"wOF2") {
+        return Ok(input);
+    }
+    let size = input.get(16..20).ok_or_else(|| Error::InvalidFont("truncated WOFF2 header".into()))?;
+    if u32::from_be_bytes(size.try_into().unwrap()) as usize > MAX_FACE_BYTES {
+        return Err(Error::Limit("decoded font size"));
+    }
+    let data = wuff::decompress_woff2(&input).map_err(|_| Error::InvalidFont("invalid WOFF2".into()))?;
+    if data.len() > MAX_FACE_BYTES {
+        return Err(Error::Limit("decoded font size"));
+    }
+    Ok(data.into())
+}
+
+fn parse<'a>(descriptor: &FontDescriptor, bytes: &'a [u8]) -> Result<Face<'a>> {
+    let mut font =
+        Face::parse(bytes, descriptor.index).map_err(|_| Error::InvalidFont(descriptor.family.to_string()))?;
+    for (tag, value) in &descriptor.axes {
+        let axis = font.variation_axes().into_iter().find(|a| a.tag == Tag::from_bytes(tag));
+        if !value.is_finite()
+            || !axis.is_some_and(|a| (a.min_value..=a.max_value).contains(value))
+            || font.set_variation(Tag::from_bytes(tag), *value).is_none()
+        {
+            return Err(Error::InvalidFont(format!(
+                "{} has no such coordinate for {}",
+                descriptor.family,
+                String::from_utf8_lossy(tag)
+            )));
+        }
+    }
+    Ok(font)
+}
+
+impl FontFace {
+    fn decode(descriptor: FontDescriptor, bytes: Arc<[u8]>) -> Result<Self> {
+        if descriptor.family.trim().is_empty() || !(1..=1000).contains(&descriptor.weight) {
+            return Err(Error::InvalidFont("a family name and weight from 1 to 1000 are required".into()));
+        }
+        let bytes = sfnt(bytes)?;
+        let font = parse(&descriptor, &bytes)?;
+        let metrics = FontMetrics {
+            units_per_em: font.units_per_em(),
+            ascender: font.ascender(),
+            descender: font.descender(),
+            line_gap: font.line_gap(),
+            x_height: font.x_height(),
+            cap_height: font.capital_height(),
+            glyphs: font.number_of_glyphs(),
+        };
+        let outlines = font.is_outline_embedding_allowed() && font.permissions() != Some(Permissions::Restricted);
+        let embedding = Embedding {
+            outlines,
+            subset: outlines && font.is_subsetting_allowed(),
+            editable: outlines && matches!(font.permissions(), Some(Permissions::Editable | Permissions::Installable)),
+        };
+        let postscript = font
+            .names()
+            .into_iter()
+            .filter(|n| n.name_id == postext_shaping::ttf_parser::name_id::POST_SCRIPT_NAME)
+            .find_map(|n| n.to_string())
+            .map(Arc::from);
+        Ok(Self { descriptor, bytes, metrics, embedding, postscript })
+    }
+    /// Registered family, style, axes and distribution policy.
+    pub fn descriptor(&self) -> &FontDescriptor {
+        &self.descriptor
+    }
+    /// Decoded OpenType data, shared with the shaper.
+    pub fn bytes(&self) -> &Arc<[u8]> {
+        &self.bytes
+    }
+    /// PostScript name from the name table, when present.
+    pub fn postscript_name(&self) -> Option<&str> {
+        self.postscript.as_deref()
+    }
+    /// Intrinsic metrics in design units.
+    pub fn metrics(&self) -> FontMetrics {
+        self.metrics
+    }
+    /// Embedded OS/2 flags used by exporters and preflight.
+    pub fn embedding(&self) -> Embedding {
+        self.embedding
+    }
+    /// Test nominal coverage. Actual glyph substitution depends on shaping.
+    pub fn covers(&self, c: char) -> bool {
+        parse(&self.descriptor, &self.bytes).is_ok_and(|f| f.glyph_index(c).is_some())
+    }
+    /// Interpret this exact variation instance for a native renderer.
+    pub fn open(&self) -> Result<Face<'_>> {
+        parse(&self.descriptor, &self.bytes)
+    }
+}
+
+/// Immutable shared backing, copied on a change to the set of fonts.
+/// Registrations are ordered, independent of OS font configuration.
+#[derive(Clone, Default, Debug)]
+pub struct FontLibrary {
+    faces: Arc<Vec<FontFace>>,
+}
+
+impl FontLibrary {
+    /// An empty set, populated explicitly by the application and its projects.
+    pub fn new() -> Self {
+        Self::default()
+    }
+    /// Register SFNT, TTC or WOFF2 data. Byte-identical registrations with
+    /// the same descriptor share an identity. Errors leave the set unchanged.
+    pub fn register(&mut self, descriptor: impl Into<FontDescriptor>, input: impl Into<Arc<[u8]>>) -> Result<FontId> {
+        let descriptor = descriptor.into();
+        let data = input.into();
+        let face = FontFace::decode(descriptor, data)?;
+        if let Some((id, _)) = self.iter().find(|(_, f)| {
+            f.descriptor == face.descriptor && (Arc::ptr_eq(&f.bytes, &face.bytes) || f.bytes == face.bytes)
+        }) {
+            return Ok(id);
+        }
+        let id = FontId(u32::try_from(self.faces.len()).map_err(|_| Error::Limit("font count"))?);
+        Arc::make_mut(&mut self.faces).push(face);
+        Ok(id)
+    }
+    /// Borrow an instance by its handle.
+    pub fn get(&self, id: FontId) -> Option<&FontFace> {
+        self.faces.get(id.index())
+    }
+    /// Stable registration order.
+    pub fn iter(&self) -> impl ExactSizeIterator<Item = (FontId, &FontFace)> {
+        self.faces.iter().enumerate().map(|(i, f)| (FontId(i as u32), f))
+    }
+    /// Number of registered instances.
+    pub fn len(&self) -> usize {
+        self.faces.len()
+    }
+    /// Whether any instance is available.
+    pub fn is_empty(&self) -> bool {
+        self.faces.is_empty()
+    }
+    /// Match a named family. Prefer the requested slant, then the closest
+    /// weight. A tie is resolved by registration order.
+    pub fn select(&self, family: &str, weight: u16, italic: bool) -> Option<FontId> {
+        self.iter()
+            .filter(|(_, f)| f.descriptor.family.eq_ignore_ascii_case(family.trim().trim_matches(['\'', '"'])))
+            .min_by_key(|(_, f)| (f.descriptor.italic != italic, f.descriptor.weight.abs_diff(weight)))
+            .map(|(id, _)| id)
+    }
+}

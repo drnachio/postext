@@ -111,6 +111,7 @@ pub struct HyphenDict {
     values: Vec<u16>,
     /// O(1) first-step table for ASCII code units at the root node.
     root_ascii: [u32; ASCII_ROOT_LEN],
+    exceptions: std::collections::BTreeMap<Vec<u16>, Vec<u16>>,
 }
 
 fn split_pattern_units(units: &[u16], letters: &mut Vec<u16>, vals: &mut Vec<u16>) {
@@ -294,7 +295,7 @@ impl HyphenDict {
             cursor += len as u32;
         }
 
-        Self { nodes, edge_chars, edge_targets, values: pool.data, root_ascii }
+        Self { nodes, edge_chars, edge_targets, values: pool.data, root_ascii, exceptions: Default::default() }
     }
 
     #[inline]
@@ -334,6 +335,23 @@ impl HyphenDict {
         }
     }
 
+    /// Override a word with an ordered set of UTF-16 boundaries. An empty set
+    /// keeps the word whole. Exceptions also override dictionary minima.
+    pub fn set_exception(&mut self, lower: &str, breaks: &[u16]) -> bool {
+        let units: Vec<_> = lower.encode_utf16().collect();
+        if units.is_empty()
+            || units.len() > u16::MAX as usize
+            || breaks.windows(2).any(|p| p[0] >= p[1])
+            || breaks
+                .iter()
+                .any(|&i| i == 0 || i as usize >= units.len() || (0xdc00..=0xdfff).contains(&units[i as usize]))
+        {
+            return false;
+        }
+        self.exceptions.insert(units, breaks.to_vec());
+        true
+    }
+
     /// Computes UTF-16 break offsets for `padded` (`['_', lower..., '_']`),
     /// writing them into `breaks` and returning the break count.
     ///
@@ -350,8 +368,14 @@ impl HyphenDict {
     ) -> usize {
         breaks.clear();
         let word_len = padded.len();
-        if word_len <= 2 {
+        if word_len <= 2 || word_len - 2 > u16::MAX as usize {
             return 0;
+        }
+        if !self.exceptions.is_empty()
+            && let Some(answer) = self.exceptions.get(&padded[1..word_len - 1])
+        {
+            breaks.extend_from_slice(answer);
+            return answer.len();
         }
         let start_i = left_min.saturating_add(1).max(1);
         let end_i = word_len.saturating_sub(right_min).min(word_len - 1);
