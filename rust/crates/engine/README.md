@@ -241,3 +241,27 @@ diagnostics or other dependencies the engine can rerun publication flow.
 The latter reuses unchanged chapters, equivalent paragraph measurements
 and identical pages. It still visits the document flow. Inspect
 `Update::reflow` and `statistics()` to distinguish these paths.
+
+## Interact with a page
+
+```rust
+use postext_engine::{Motion, Point, Result, Selection, Snapshot};
+
+fn select_next(book: &Snapshot, page: usize, p: Point) -> Result<()> {
+    if let Some(first) = book.caret_at(page, p) {
+        let next = book.move_caret(first, Motion::Next)?.caret;
+        let range = Selection::new(first.position(), next.position());
+        for region in book.visible_highlights(&[range], page..page + 1)? {
+            println!("{:?}", region.bounds);
+        }
+    }
+    Ok(())
+}
+```
+
+Use `hit_test` to distinguish a table cell, image, marker or actual line.
+Use `nearest_caret` for drag operations that continue through a margin.
+`caret` resolves a source position and affinity to a physical line segment.
+`move_caret` accepts its previous result to retain the desired position on
+short intermediate lines. `highlights` and `visible_highlights` accept
+multiple directional selections across columns, pages or chapters.

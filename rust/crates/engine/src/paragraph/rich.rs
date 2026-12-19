@@ -106,6 +106,7 @@ pub(super) fn set(
                 && additions.is_empty()
                 && !input.spans.iter().any(|sp| sp.start as usize == at)
             {
+                last.cuts.push((last.units.len(), last.width));
                 last.units.end = end;
                 last.width += seg.width;
                 last.hyphen = hyphen;

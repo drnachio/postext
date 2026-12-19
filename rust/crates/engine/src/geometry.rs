@@ -156,6 +156,12 @@ impl Transform {
     /// Axis-aligned bounds of the transformed quadrilateral.
     pub fn bounds(self, r: Rect) -> Rect {
         let p = self.apply(r.origin());
+        // Preserve the exact stored extent when only the origin moves.
+        // Reconstructing it by subtracting large page coordinates can
+        // change its least significant bits, even for the identity.
+        if self.0[..4] == [1.0, 0.0, 0.0, 1.0] {
+            return Rect::new(p.x, p.y, r.width, r.height);
+        }
         [Point::new(r.right(), r.y), Point::new(r.x, r.bottom()), Point::new(r.right(), r.bottom())]
             .into_iter()
             .map(|p| self.apply(p))

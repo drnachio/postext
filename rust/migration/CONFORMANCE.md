@@ -184,3 +184,34 @@ an empty engine and exercise its embedded fonts, table, image, two chapters
 and named references. This is a functional check for Lantern. Its complete
 geometry, production color, specialized objects, and note placement still
 require independent comparisons.
+
+## Interactive geometry
+
+Use the same 22 layout inputs. The host writes the exact probe points as
+well as the rounded result coordinates. Rounding an input point at a
+column boundary can turn a miss into a hit.
+
+```sh
+POSTEXT_ENGINE=wasm node rust/migration/layout-host.mjs --interaction > interactions-wasm.ndjson
+POSTEXT_ENGINE=native node rust/migration/layout-host.mjs --interaction > interactions-addon.ndjson
+cmp interactions-wasm.ndjson interactions-addon.ndjson
+(cd rust && cargo run --locked -p postext-engine --example interaction_probe < ../interactions-wasm.ndjson)
+```
+
+The two 1.149.1 streams agree (SHA-256
+`1201ef0d3b179e8cce6f42a7fd66e19944b95da3890e659147f055306e9c9316`).
+The probe compares 2,070 caret segments, 2,070 point lookups including
+misses, two logical grapheme moves at each position and 346 whole-line
+selections. All 8,626 comparisons agree. The first run found 251
+differences. Changes included strict block hit testing, a separate
+nearest-text operation, space compression in overfull final lines,
+ligature and tracking positions, explicit breaks, invisible soft hyphens
+and the two sides of a column transition. Exact pointer coordinates were
+added to the input. Removing that extra input from the augmented stream
+reproduced the initial reference byte for byte.
+
+Separate Rust tests cover Arabic and Latin direction changes, vertical
+Chinese text, combining marks, cross-chapter and disjoint selections,
+line goals across pages, table cells and images. These are native
+invariants. Cross-host agreement on those additional cases, complex
+frames and all font combinations remains a separate requirement.

@@ -1,0 +1,193 @@
+use postext_engine::{
+    Affinity, Chapter, Document, Edit, Engine, Error, Motion, Point, Position, Selection, Snapshot, Target, WordStop,
+    WritingMode,
+};
+use serde_json::{Value, json};
+use unicode_segmentation::UnicodeSegmentation;
+const LATIN: &[u8] = include_bytes!("../../../../packages/postext-cli/fonts/EBGaramond-400.ttf");
+const ARABIC: &[u8] = include_bytes!("../../../../packages/postext-pdf/src/__tests__/fixtures/arabic/amiri-subset.ttf");
+const JAPANESE: &[u8] =
+    include_bytes!("../../../../packages/postext-pdf/src/__tests__/fixtures/cjk/noto-serif-jp-vertical.ttf");
+const BOOK: &[u8] = include_bytes!("../../../../docs/examples/open-bundle/lantern.postext");
+fn engine() -> Engine {
+    let mut e = Engine::new();
+    e.register_font("EB Garamond", LATIN).unwrap();
+    e.register_font("Amiri", ARABIC).unwrap();
+    e.register_font("Noto", JAPANESE).unwrap();
+    e
+}
+fn view(s: &str, lang: &str, style: Value) -> Snapshot {
+    let doc = Document::book("Test", lang, vec![Chapter::new("x.md", "Chapter", s)], style).unwrap();
+    engine().compose(&doc).unwrap()
+}
+fn pos(n: usize) -> Position {
+    Position::new(0, n)
+}
+#[test]
+fn round_trips_visible_graphemes_and_ligature_carets() {
+    let source = "office A\u{301} xé.";
+    let doc = view(source, "en", json!({}));
+    let start = doc.caret(pos(0), Affinity::Downstream).unwrap();
+    let carets = doc.carets(start.line).unwrap();
+    let mut expected = source.grapheme_indices(true).map(|(i, _)| i).collect::<Vec<_>>();
+    expected.push(source.len());
+    assert_eq!(carets.iter().map(|c| c.offset.utf8).collect::<Vec<_>>(), expected);
+    assert!(doc.line(start.line).unwrap().line.glyphs.iter().any(|g| g.cluster_end > g.cluster + 1));
+    for caret in carets {
+        let hit = doc.caret_at(0, caret.center()).unwrap();
+        assert_eq!(hit.position(), caret.position());
+        assert_eq!(caret.bounds(2.0).width, 2.0);
+        let back = doc.caret(caret.position(), caret.affinity).unwrap();
+        assert!(caret.center().distance_squared(back.center()) < 1e-8);
+    }
+    let accent = source.find('A').unwrap();
+    let caret = doc.caret(pos(accent), Affinity::Downstream).unwrap();
+    let next = doc.move_caret(caret, Motion::Next).unwrap();
+    assert_eq!(next.caret.offset.utf8, accent + "A\u{301}".len());
+    assert!(doc.caret(pos(accent + 2), Affinity::Downstream).is_none());
+    assert!(doc.caret_at(0, Point::new(f64::NAN, 0.0)).is_none());
+    assert!(doc.hit_test(0, Point::ZERO).is_none());
+    assert!(doc.caret_at(100, Point::ZERO).is_none());
+}
+
+#[test]
+fn logical_and_physical_order_differ_in_arabic() {
+    let source = "السلام AV السلام";
+    let view = view(source, "ar", json!({"bodyText":{"fontFamily":"Amiri"}}));
+    let first = view.caret(pos(0), Affinity::Downstream).unwrap();
+    assert!(first.rtl);
+    let next = view.move_caret(first, Motion::Left).unwrap().caret;
+    assert_eq!(next.offset.utf8, "ا".len());
+    assert!(next.start.x < first.start.x);
+    assert_eq!(view.move_caret(first, Motion::Next).unwrap().caret.position(), next.position());
+    let index = source.find("AV").unwrap();
+    let left = view.caret(pos(index), Affinity::Downstream).unwrap();
+    let right = view.caret(pos(index), Affinity::Upstream).unwrap();
+    assert!(!left.rtl && right.rtl);
+    assert!(left.start.x < right.start.x);
+    let after_a = view.move_caret(left, Motion::Right).unwrap().caret;
+    assert_eq!(after_a.offset.utf8, index + 1);
+    let hits = view.highlights(&[Selection::new(pos(0), pos(index + 1))]).unwrap();
+    assert!(hits.iter().any(|h| h.rtl));
+    assert!(hits.iter().any(|h| !h.rtl));
+}
+
+#[test]
+fn vertical_inline_movement_and_highlights_use_the_y_axis() {
+    let s = "紅樓夢好讀。";
+    let doc = view(s, "zh-TW", json!({"bodyText":{"fontFamily":"Noto"},"layout":{"writingMode":"vertical-rl"}}));
+    let first = doc.caret(pos(0), Affinity::Downstream).unwrap();
+    assert_eq!(first.writing, WritingMode::VerticalRl);
+    let after = doc.move_caret(first, Motion::Down).unwrap().caret;
+    assert_eq!(after.offset.utf8, "紅".len());
+    assert!(after.start.y > first.start.y);
+    assert_eq!(after.start.y, after.end.y);
+    assert_eq!(doc.caret_at(0, after.center()).unwrap().position(), after.position());
+    let hit = doc.highlights(&[Selection::new(after.position(), pos(0))]).unwrap();
+    assert_eq!(hit.len(), 1);
+    assert!((hit[0].bounds.height - (after.start.y - first.start.y)).abs() < 1e-6);
+    assert_eq!(hit[0].source.bytes(), 0.."紅".len());
+}
+
+#[test]
+fn navigation_preserves_the_goal_across_pages_and_short_lines() {
+    let s = "The title of this publication.\n\nX\n\n:::pagebreak\n\nThe title of this publication.";
+    let doc = view(s, "en", json!({"layout":{"layoutType":"single"}}));
+    let first = doc.caret(pos(9), Affinity::Downstream).unwrap();
+    let short = doc.move_caret(first, Motion::Down).unwrap();
+    assert!(short.goal.is_some());
+    let second = doc.move_caret(short, Motion::Down).unwrap();
+    assert_eq!(second.caret.line.location.page, 1);
+    assert_eq!(second.caret.offset.utf8, s.rfind("The title").unwrap() + 9);
+    assert_eq!(doc.move_caret(second, Motion::TextStart).unwrap().caret.offset.utf8, 0);
+    assert_eq!(doc.move_caret(first, Motion::TextEnd).unwrap().caret.offset.utf8, s.len());
+    let start = doc.move_caret(first, Motion::LineStart).unwrap();
+    assert_eq!(doc.move_caret(start, Motion::NextWord(WordStop::End)).unwrap().caret.offset.utf8, 3);
+    assert_eq!(doc.move_caret(start, Motion::NextWord(WordStop::Start)).unwrap().caret.offset.utf8, 4);
+    let hit = doc.hit_test(0, first.center()).unwrap();
+    assert!(matches!(hit.target, Target::Text(_)));
+    let mut session = engine().session(doc.document().clone()).unwrap();
+    session.compose().unwrap();
+    let next = session.edit(Edit::new(&doc, 0, 0..3, "Any")).unwrap();
+    assert_eq!(next.snapshot.move_caret(first, Motion::Next).unwrap_err(), Error::StaleRevision);
+}
+
+#[test]
+fn disjoint_selections_span_chapters_columns_and_page_windows() {
+    let doc = Document::book(
+        "Book",
+        "en",
+        vec![
+            Chapter::new("a.md", "A", "First.\n\n:::columnbreak\n\nSecond."),
+            Chapter::new("b.md", "B", ":::pagebreak\n\nLast part."),
+        ],
+        json!({}),
+    )
+    .unwrap();
+    let view = engine().compose(&doc).unwrap();
+    let end = Position::new(1, doc.chapter(1).unwrap().source.len().utf8);
+    let selection = [Selection::new(end, pos(2)), Selection::new(pos(0), pos(1))];
+    let full = view.highlights(&selection).unwrap();
+    assert_eq!(full.len(), 4);
+    assert_eq!(full[3].selection, 1);
+    assert_eq!(view.fragment(full[1].location).unwrap().column, 1);
+    assert_eq!(full[2].location.page, 1);
+    assert_eq!(view.visible_highlights(&selection, 1..2).unwrap(), full[2..3]);
+    assert!(view.highlights(&[Selection::new(end, end)]).unwrap().is_empty());
+    assert_eq!(
+        view.selected_source(selection[0], "|").unwrap(),
+        "rst.\n\n:::columnbreak\n\nSecond.|:::pagebreak\n\nLast part."
+    );
+    assert_eq!(view.highlights(&[Selection::new(pos(999), end)]).unwrap_err(), Error::InvalidPosition);
+}
+
+#[test]
+fn objects_and_cells_are_addressable_separately_from_captions() {
+    let e = Engine::new();
+    let doc = e.compose(&e.open(BOOK).unwrap()).unwrap();
+    for page in doc.pages() {
+        for table in page.tables() {
+            for c in table.cells.iter() {
+                let hit = doc.hit_test(page.index, c.bounds.center()).unwrap();
+                assert_eq!(hit.target, Target::Cell(c.row, c.column));
+                assert_eq!(hit.bounds, c.bounds);
+            }
+        }
+        for image in page.images() {
+            assert_eq!(doc.hit_test(page.index, image.bounds.center()).unwrap().target, Target::Image);
+        }
+    }
+}
+
+#[test]
+fn invisible_opportunities_are_logical_stops_without_an_extra_painted_cell() {
+    let source = "manu\u{ad}script";
+    let view = view(source, "en", json!({}));
+    let at = source.find('\u{ad}').unwrap();
+    let after = at + '\u{ad}'.len_utf8();
+    let a = view.caret(pos(at), Affinity::Downstream).unwrap();
+    let b = view.caret(pos(after), Affinity::Upstream).unwrap();
+    assert_eq!(a.center(), b.center());
+    assert_eq!(view.move_caret(a, Motion::Next).unwrap().caret.position(), b.position());
+    assert_eq!(view.move_caret(b, Motion::Previous).unwrap().caret.position(), a.position());
+    assert!(view.highlights(&[Selection::new(pos(at), pos(after))]).unwrap().is_empty());
+    assert_eq!(view.highlights(&[Selection::new(pos(0), pos(source.len()))]).unwrap().len(), 1);
+    assert_eq!(view.caret_at(0, b.center()).unwrap().position(), pos(at));
+    assert!(view.caret_at(0, Point::ZERO).is_none());
+    assert!(view.nearest_caret(0, Point::ZERO).is_some());
+}
+
+#[test]
+fn an_overwide_justified_last_line_shrinks_spaces_but_preserves_the_natural_measure() {
+    let source = "1 The text of a short paragraph, measured from the supplied font. A paragraph must find the right breaks and fit its column.";
+    let doc = view(source, "en", json!({}));
+    let page = doc.page(0).unwrap();
+    let (fragment, last) = page.lines().last().unwrap();
+    let column = &page.columns[fragment.column];
+    assert!(last.line.last);
+    assert!(last.line.natural > last.line.advance);
+    let measure = column.bounds.width;
+    assert!((last.line.advance - measure).abs() < 0.0001);
+    let end = doc.caret(pos(source.len()), Affinity::Upstream).unwrap();
+    assert!((end.start.x - column.bounds.right()).abs() < 0.0001, "{end:?} vs {column:?}");
+}

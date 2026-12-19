@@ -63,12 +63,38 @@ function project(result) {
     spacing:result.blocks.flatMap(b=>b.lines.map(l=>[l.justifiedSpaceRatio == null? null:Math.round(l.justifiedSpaceRatio*1e6),px(l.letterSpacingPx??0)])),
   };
 }
+function interactions(doc, markdown) {
+  const edges=[], ranges=[], points=[];
+  for (const b of doc.blocks) for (const l of b.lines) {
+    const a=l.sourceStart, z=l.sourceEnd;
+    if (a == null || z == null) throw new Error('an authored line lost its source');
+    const stops = new Set([a,a+1,a+Math.floor((z-a)*.25),a+Math.floor((z-a)/2),z-1,z]);
+    for (const offset of stops) {
+      if (offset<a || offset>z || /^[\uDC00-\uDFFF]/u.test(markdown.slice(offset))) continue;
+      const affinity=offset===z?'upstream':'downstream';
+      const edge=p.caretRect(doc,offset,{affinity});
+      let hit=null;
+      if (edge) {
+        const {from,to,pageIndex}=edge;
+        hit=p.caretAt(doc,pageIndex,(from.x+to.x)/2,(from.y+to.y)/2)?.offset??null;
+      }
+      points.push(edge&&[(edge.from.x+edge.to.x)/2,(edge.from.y+edge.to.y)/2]);
+      const moved=action=>p.moveCaret(doc,markdown,{offset,affinity},action).offset;
+      edges.push([offset,affinity,edge&&[edge.pageIndex,px(edge.from.x),px(edge.from.y),px(edge.to.x),px(edge.to.y)],
+        hit,moved('previous'),moved('next')]);
+    }
+    const rects=p.rangeRects(doc,{start:a,end:z});
+    ranges.push([a,z,rects.map(r=>[r.pageIndex,...box(r.rect)])]);
+  }
+  return {edges,ranges,points};
+}
 function run(id,markdown,config) {
   missing.clear();
   const t = performance.now();
   const result = p.buildDocument({markdown},config);
   const ms = performance.now() - t;
   const reference = project(result);
+  if (process.argv[2]==='--interaction') reference.interaction=interactions(result,markdown);
   console.log(JSON.stringify({id,markdown,config,reference,missing:[...missing]}));
   console.error(JSON.stringify({id,ms,lines:reference.lines.length,pages:reference.pages.length,missing:[...missing]}));
 }

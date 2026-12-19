@@ -1,0 +1,180 @@
+use super::{Affinity, Caret, LineId, Row};
+use crate::{
+    BlockId, Location, Point, Position, Rect, Snapshot, SourceRange,
+    vdt::{LineRole, Object},
+};
+
+/// The editorial element under the pointer. Generated content retains
+/// the address of its owner even when it has no editable character.
+#[derive(Clone, Copy, Debug, PartialEq)]
+#[non_exhaustive]
+pub enum Target {
+    /// Editable text.
+    Text(Caret),
+    /// An image or vector object.
+    Image,
+    /// Table cell at zero-based logical coordinates.
+    Cell(usize, usize),
+    /// A marker, generated caption, annotation or navigation line.
+    Auxiliary(LineRole),
+    /// A block with no more specific target at the point.
+    Fragment,
+}
+
+/// Exact object hit, with no snapping through whitespace.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Hit {
+    /// Local address of the hit object.
+    pub location: Location,
+    /// Source owner.
+    pub block: BlockId,
+    /// Element at the point.
+    pub target: Target,
+    /// Physical bounds of that element.
+    pub bounds: Rect,
+    /// Original source range of the element.
+    pub source: SourceRange,
+}
+
+fn finite(p: Point) -> bool {
+    p.x.is_finite() && p.y.is_finite()
+}
+
+impl Snapshot {
+    /// Find a character edge by its position in original Markdown. Inside
+    /// markup the nearest real character edge is used. At a wrap or bidi
+    /// boundary affinity selects the preceding or following visual run.
+    pub fn caret(&self, position: Position, side: Affinity) -> Option<Caret> {
+        let id = self.block_at(position)?;
+        let unit = self.offset(position).ok()?.utf16 - self.source(id)?.start.utf16;
+        let mut best = None;
+        let mut score = (usize::MAX, true);
+        for &location in self.locations(id) {
+            let fragment = self.fragment(location)?;
+            for (line, placed) in fragment.lines.iter().enumerate() {
+                if placed.role != LineRole::Body {
+                    continue;
+                }
+                let range = &placed.line.source;
+                let bound = range.start.saturating_sub(unit).max(unit.saturating_sub(range.end));
+                if bound > score.0 {
+                    continue;
+                }
+                let row = Row::new(self, LineId { location, line })?;
+                for edge in row.edges() {
+                    let key = (edge.unit.abs_diff(unit), edge.side != side);
+                    if key < score {
+                        score = key;
+                        best = Some((row, edge));
+                        if key == (0, false) {
+                            return row.caret(self, edge);
+                        }
+                    }
+                }
+            }
+        }
+        let (row, edge) = best?;
+        let mut result = row.caret(self, edge)?;
+        // A heading or list marker shares its first painted edge. Retain
+        // the requested source position so a move at file start is stable.
+        if unit < edge.unit && row.extreme(false).is_some_and(|s| s.unit == edge.unit) {
+            result.offset = self.offset(position).ok()?;
+        }
+        Some(result)
+    }
+
+    /// Closest editable edge inside a text block on this page. Page
+    /// margins and the gap between columns do not select a block.
+    pub fn caret_at(&self, page: usize, point: Point) -> Option<Caret> {
+        self.find_caret(page, point, true)
+    }
+    /// Snap to the closest editable line, including in an empty margin.
+    /// Empty and decorative pages return None.
+    pub fn nearest_caret(&self, page: usize, point: Point) -> Option<Caret> {
+        self.find_caret(page, point, false)
+    }
+
+    fn find_caret(&self, page: usize, point: Point, inside: bool) -> Option<Caret> {
+        if !finite(point) {
+            return None;
+        }
+        let mut best = None;
+        let mut distance = f64::INFINITY;
+        for (fragment, f) in self.page(page)?.fragments.iter().enumerate() {
+            if inside && !f.transform.inverse().is_some_and(|t| f.bounds.contains(t.apply(point))) {
+                continue;
+            }
+            let location = Location { page, fragment };
+            for (line, l) in f.lines.iter().enumerate() {
+                if l.role != LineRole::Body {
+                    continue;
+                }
+                let d = f.transform.bounds(l.advance_bounds()).distance_squared(point);
+                if d < distance {
+                    best = Some(LineId { location, line });
+                    distance = d
+                }
+            }
+        }
+        let row = Row::new(self, best?)?;
+        row.caret(self, row.nearest(row.axis(point)?)?)
+    }
+
+    /// Test the topmost object or line at a point in physical page pixels.
+    /// Use nearest_caret for nearest-text behavior in a margin or gutter.
+    pub fn hit_test(&self, page: usize, point: Point) -> Option<Hit> {
+        if !finite(point) {
+            return None;
+        }
+        for (fragment, f) in self.page(page)?.fragments.iter().enumerate().rev() {
+            let Some(inverse) = f.transform.inverse() else { continue };
+            let local = inverse.apply(point);
+            let location = Location { page, fragment };
+            let block = f.block;
+            let source = self.source(block)?;
+            let hit = |target, bounds| Hit { location, block, target, bounds: f.transform.bounds(bounds), source };
+            if let Some(object) = f.object.as_deref() {
+                match object {
+                    Object::Table(table) => {
+                        if let Some(cell) = table.cells.iter().find(|c| c.bounds.contains(local)) {
+                            return Some(hit(Target::Cell(cell.row, cell.column), cell.bounds));
+                        }
+                    }
+                    Object::Image(image) if image.bounds.contains(local) => {
+                        return Some(hit(Target::Image, image.bounds));
+                    }
+                    Object::Vector { bounds, .. } if bounds.contains(local) => {
+                        return Some(hit(Target::Image, *bounds));
+                    }
+                    _ => (),
+                }
+            }
+            for (line, placed) in f.lines.iter().enumerate().rev() {
+                let bounds = placed.advance_bounds();
+                if !bounds.contains(local) {
+                    continue;
+                }
+                let Some(row) = Row::new(self, LineId { location, line }) else {
+                    return Some(hit(Target::Auxiliary(placed.role), bounds));
+                };
+                let edge = row.nearest(row.axis(point)?)?;
+                let caret = row.caret(self, edge)?;
+                return Some(Hit { source: row.range(self)?, ..hit(Target::Text(caret), bounds) });
+            }
+            if f.bounds.contains(local) {
+                return Some(hit(Target::Fragment, f.bounds));
+            }
+        }
+        None
+    }
+
+    /// One edge for each distinct insertion location on a painted line,
+    /// in physical order. Opposing directions can give a byte two edges.
+    pub fn carets(&self, id: LineId) -> Option<Vec<Caret>> {
+        let row = Row::new(self, id)?;
+        let mut edges = row.edges();
+        edges.sort_by(|a, b| a.at.total_cmp(&b.at));
+        edges.dedup_by(|a, b| a.unit == b.unit && (a.at - b.at).abs() < 1e-8);
+        Some(edges.into_iter().filter_map(|edge| row.caret(self, edge)).collect())
+    }
+}

@@ -1,3 +1,4 @@
+mod edges;
 use super::faces::Faces;
 use super::input::Input;
 use super::{Glyph, GlyphRun, Line};
@@ -27,6 +28,7 @@ pub(super) struct Piece {
     pub ink: f64,
     pub scale: f64,
     pub extra_tracking: f64,
+    pub cuts: Vec<(usize, f64)>,
 }
 impl Piece {
     pub fn new(units: Range<usize>, slot: usize, level: u8, space: bool, width: f64) -> Self {
@@ -44,6 +46,7 @@ impl Piece {
             ink: 0.0,
             scale: 1.0,
             extra_tracking: 0.0,
+            cuts: vec![],
         }
     }
     fn direction(&self, vertical: bool) -> RunDirection {
@@ -232,13 +235,24 @@ impl Ink {
         }
         let mut order = vec![];
         postext_bidi::visual_order(&levels, 0, levels.len(), &mut order);
+        let mut letter_edges = Vec::new();
+        let hidden = &ctx.input.hidden;
+        let invisible = hidden
+            [hidden.partition_point(|&v| v < plain.start)..hidden.partition_point(|&v| v < plain.end)]
+            .iter()
+            .filter_map(|&i| ctx.text.original_range(i..i + 1))
+            .collect();
         let mut glyphs = Vec::with_capacity(n);
         let mut runs = Vec::with_capacity(spec.pieces.len());
         let mut pen = 0.0;
         let spaces = spec.pieces.iter().filter(|p| p.space).count();
-        let natural_spaces: f64 = spec.pieces.iter().filter(|p| p.space).map(|p| p.width).sum();
-        let add_space =
-            if spaces != 0 && spec.ratio.is_some() { (spec.width - spec.natural) / spaces as f64 } else { 0.0 };
+        let word_width: f64 = spec.pieces.iter().filter(|p| !p.space).map(|p| p.width).sum();
+        // Justified text can also compress spaces on an overfull final
+        // line. Preserve the natural box and the solver's reported ratio.
+        let justify = spec.ratio.is_some()
+            || (style.align == Alignment::Justify && spec.natural > spec.width && !word.contains('\t'));
+        let space_width =
+            if spaces > 0 && justify { Some(((spec.width - word_width) / spaces as f64).max(0.0)) } else { None };
         for id in order {
             let index = id as usize;
             let p = &spec.pieces[index];
@@ -249,11 +263,7 @@ impl Ink {
                 pieces.reverse()
             }
             let piece_start = pen;
-            let piece_width = if p.space && spec.ratio.is_some() && natural_spaces > 0.0 {
-                (p.width + add_space).max(0.0)
-            } else {
-                p.width
-            };
+            let piece_width = if p.space { space_width.unwrap_or(p.width) } else { p.width };
             if pieces.is_empty() {
                 pen += piece_width;
                 continue;
@@ -276,6 +286,23 @@ impl Ink {
                     if p.combined { shaped.iter().map(|g| f64::from(g.x_advance) * scale).sum::<f64>() } else { 0.0 };
                 let horizontal = if p.combined && unscaled > 0.0 { (piece_width / unscaled).min(1.0) } else { p.scale };
                 let length = paint.encode_utf16().count();
+                if !vertical
+                    && !p.space
+                    && count == 1
+                    && p.level.is_multiple_of(2)
+                    && inserted.is_empty()
+                    && paint.len() <= 256
+                    && p.scale == 1.0
+                    && (part.script == u32::from_be_bytes(*b"Latn") || part.script == 0)
+                    && (!p.cuts.is_empty() || tracking != 0.0 || shaped.len() != paint.chars().count())
+                {
+                    self.letters(
+                        worker,
+                        ctx,
+                        edges::Segment { piece: p, part: &part, text: &paint, x: piece_start, cluster: *unit },
+                        &mut letter_edges,
+                    )?;
+                }
                 let mut k = 0;
                 while k < shaped.len() {
                     let at = shaped[k].cluster as usize;
@@ -364,6 +391,7 @@ impl Ink {
                 });
             }
         }
+        letter_edges.sort_unstable_by_key(|e| e.0);
         let rtl = style.rtl && !vertical;
         let align = if spec.ratio.is_some() { Alignment::Start } else { style.align };
         let offset = style.inset + if rtl { 0.0 } else { spec.indent };
@@ -374,6 +402,8 @@ impl Ink {
             source,
             runs: runs.into(),
             glyphs: glyphs.into(),
+            letter_edges: letter_edges.into(),
+            invisible,
             writing: style.writing,
             rtl,
             offset,

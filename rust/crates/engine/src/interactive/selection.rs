@@ -1,0 +1,232 @@
+use super::{
+    LineId, Row,
+    cells::{self, Cell},
+};
+use crate::{BlockId, Error, Location, Position, Rect, Result, Snapshot, SourceRange};
+use std::ops::Range;
+
+/// Directional range of source text. Pass multiple selections to describe
+/// disjoint ranges. An empty selection has no highlight area.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Selection {
+    /// Fixed position.
+    pub anchor: Position,
+    /// Moving end.
+    pub focus: Position,
+}
+impl Selection {
+    /// A range extending in either direction, including across chapters.
+    pub const fn new(anchor: Position, focus: Position) -> Self {
+        Self { anchor, focus }
+    }
+    /// Ordered, half-open source coordinates.
+    pub fn ordered(self) -> Range<Position> {
+        self.anchor.min(self.focus)..self.anchor.max(self.focus)
+    }
+}
+impl From<SourceRange> for Selection {
+    fn from(value: SourceRange) -> Self {
+        Self::new(Position::new(value.chapter, value.start.utf8), Position::new(value.chapter, value.end.utf8))
+    }
+}
+
+/// One visually continuous highlight. A mixed-direction line can yield
+/// multiple regions for one logical selection.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Highlight {
+    /// Ordinal of the supplied selection or annotation.
+    pub selection: usize,
+    /// Logical block.
+    pub block: BlockId,
+    /// Page and fragment.
+    pub location: Location,
+    /// Index in the fragment, or None for a nontext object.
+    pub line: Option<usize>,
+    /// Actual selected source interval, including complete graphemes.
+    pub source: SourceRange,
+    /// Axis-aligned extent in page coordinates.
+    pub bounds: Rect,
+    /// Whether logical order runs back along the physical line.
+    pub rtl: bool,
+}
+
+struct Span {
+    start: Position,
+    end: Position,
+    number: usize,
+}
+
+impl Span {
+    fn resolve(view: &Snapshot, selection: Selection, number: usize) -> Result<Self> {
+        view.offset(selection.anchor)?;
+        view.offset(selection.focus)?;
+        let Range { start, end } = selection.ordered();
+        Ok(Self { start, end, number })
+    }
+    fn overlaps(&self, r: SourceRange) -> bool {
+        self.start != self.end
+            && self.start < Position::new(r.chapter, r.end.utf8)
+            && Position::new(r.chapter, r.start.utf8) < self.end
+    }
+    fn push(&self, view: &Snapshot, row: Row<'_>, item: &Cell, out: &mut Vec<Highlight>) {
+        let Some(source) = view.source_units(row.f.block, item.source.clone()) else { return };
+        let p = row.line.origin();
+        let height = row.line.line.height;
+        let width = item.right - item.left;
+        let bounds = if row.line.line.writing.vertical() {
+            Rect::new(p.x, p.y + item.left, height, width)
+        } else {
+            Rect::new(p.x + item.left, p.y, width, height)
+        };
+        out.push(Highlight {
+            selection: self.number,
+            block: row.f.block,
+            location: row.id.location,
+            line: Some(row.id.line),
+            source,
+            bounds: row.f.transform.bounds(bounds),
+            rtl: item.rtl,
+        })
+    }
+    fn fragment(&self, view: &Snapshot, loc: Location, out: &mut Vec<Highlight>) -> Result<()> {
+        let f = view.fragment(loc).ok_or(Error::InvalidPosition)?;
+        let r = view.source(f.block).ok_or(Error::InvalidPosition)?;
+        if !self.overlaps(r) {
+            return Ok(());
+        }
+        if f.object.is_some() {
+            out.push(Highlight {
+                selection: self.number,
+                block: f.block,
+                location: loc,
+                line: None,
+                source: r,
+                bounds: f.transform.bounds(f.bounds),
+                rtl: false,
+            });
+            return Ok(());
+        }
+        let start = if r.chapter == self.start.chapter {
+            view.offset(self.start)?.utf16.saturating_sub(r.start.utf16)
+        } else {
+            0
+        };
+        let end = if r.chapter == self.end.chapter {
+            view.offset(self.end)?.utf16.saturating_sub(r.start.utf16)
+        } else {
+            usize::MAX
+        };
+        for line in 0..f.lines.len() {
+            let Some(row) = Row::new(view, LineId { location: loc, line }) else { continue };
+            let content = &row.line.line;
+            if content.source.start >= end || content.source.end <= start {
+                continue;
+            }
+            let mut selected: Option<Cell> = None;
+            for cell in cells::cells(content) {
+                // A zero-width discretionary break can be selected in
+                // the source, but does not paint a separate highlight.
+                if cell.text.is_empty() && cell.left == cell.right {
+                    continue;
+                }
+                if cell.source.start >= end || cell.source.end <= start {
+                    if let Some(item) = selected.take() {
+                        self.push(view, row, &item, out)
+                    }
+                    continue;
+                }
+                if let Some(prev) = &mut selected
+                    && prev.rtl == cell.rtl
+                    && (prev.right - cell.left).abs() < 1e-6
+                {
+                    prev.right = cell.right;
+                    prev.source.start = prev.source.start.min(cell.source.start);
+                    prev.source.end = prev.source.end.max(cell.source.end);
+                } else if let Some(item) = selected.replace(cell) {
+                    self.push(view, row, &item, out)
+                }
+            }
+            if let Some(item) = selected {
+                self.push(view, row, &item, out)
+            }
+        }
+        Ok(())
+    }
+}
+
+impl Snapshot {
+    /// Resolve multiple logical ranges in source order. The lookup starts
+    /// at the first affected block, regardless of earlier book length.
+    pub fn highlights(&self, selections: &[Selection]) -> Result<Vec<Highlight>> {
+        let mut out = vec![];
+        for (number, &selection) in selections.iter().enumerate() {
+            let span = Span::resolve(self, selection, number)?;
+            if span.start == span.end {
+                continue;
+            }
+            for chapter in span.start.chapter..=span.end.chapter {
+                let c = self.chapter(chapter).ok_or(Error::InvalidPosition)?;
+                let start =
+                    if chapter == span.start.chapter { span.start.byte.saturating_sub(c.leading.utf8) } else { 0 };
+                let first = c.blocks.locate(|_, end| start < end.utf8).map_or(c.len(), |(i, _, _)| i);
+                for index in first..c.len() {
+                    let id = BlockId { chapter, index };
+                    let r = self.source(id).ok_or(Error::InvalidPosition)?;
+                    if Position::new(chapter, r.start.utf8) >= span.end {
+                        break;
+                    }
+                    for &loc in self.locations(id) {
+                        span.fragment(self, loc, &mut out)?;
+                    }
+                }
+            }
+        }
+        Ok(out)
+    }
+
+    /// Intersect annotations or selections with a visible page window.
+    /// No earlier pages are visited, even for a whole-book selection.
+    pub fn visible_highlights(&self, selections: &[Selection], pages: Range<usize>) -> Result<Vec<Highlight>> {
+        let mut out = vec![];
+        for (number, &selection) in selections.iter().enumerate() {
+            let span = Span::resolve(self, selection, number)?;
+            if span.start == span.end {
+                continue;
+            }
+            for page in self.window(pages.clone()) {
+                for fragment in 0..page.fragments.len() {
+                    span.fragment(self, Location { page: page.index, fragment }, &mut out)?;
+                }
+            }
+        }
+        Ok(out)
+    }
+
+    /// Obtain the original Markdown interval of an annotation attached to
+    /// this block. Hidden syntax can have an interval without painted text.
+    pub fn annotation_range(&self, id: BlockId, number: usize) -> Option<SourceRange> {
+        let span = self.chapter(id.chapter)?.annotation_units(id.index, number)?;
+        let src = &self.document().chapter(id.chapter)?.source;
+        Some(SourceRange {
+            chapter: id.chapter,
+            start: src.at_utf16(span.start).ok()?,
+            end: src.at_utf16(span.end).ok()?,
+        })
+    }
+
+    /// Raw text of a selection, joining chapters with the given separator.
+    pub fn selected_source(&self, selection: Selection, separator: &str) -> Result<String> {
+        let span = Span::resolve(self, selection, 0)?;
+        let mut output = String::new();
+        for index in span.start.chapter..=span.end.chapter {
+            let source = &self.document().chapter(index).ok_or(Error::InvalidPosition)?.source;
+            let a = if index == span.start.chapter { span.start.byte } else { 0 };
+            let b = if index == span.end.chapter { span.end.byte } else { source.len().utf8 };
+            if index > span.start.chapter {
+                output.push_str(separator)
+            }
+            output.push_str(&source.slice(a..b)?);
+        }
+        Ok(output)
+    }
+}

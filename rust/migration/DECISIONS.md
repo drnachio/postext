@@ -256,3 +256,22 @@ required if those proofs fail. Keep the last published revision intact
 until the final cancellation checkpoint. A preview never commits. Report
 geometry invalidations independently from the source edit, since unchanged
 pages can move in the source coordinate system.
+
+## 013 — Distinguish source, caret edges and painted ink
+
+Use Unicode grapheme boundaries for navigation. An insertion has an
+affinity and two physical endpoints. RTL reverses the association of the
+endpoints with logical character edges. Vertical progression swaps the
+inline and block axes. A transform is applied only after this mapping.
+
+Preserve each font's glyph substitutions and outlines across discretionary
+break opportunities inside a word. Keep the letter edges used by the
+interchange geometry as a separate sparse array, including the spacing
+budget at internal break opportunities. The compatibility calculation is
+bounded to Latin segments of at most 32 graphemes inside words of at most
+256 bytes. For longer segments the shaper positions remain authoritative.
+A ligature without explicit internal measurements shares its advance among
+complete graphemes. An authored soft hyphen can take a logical cursor step
+even when it has zero ink. Generated hyphens cannot introduce a new source
+offset. The hit test inside a block and optional snapping to the nearest
+text have separate entry points.

@@ -89,6 +89,11 @@ pub struct Line {
     pub runs: Arc<[GlyphRun]>,
     /// All positioned glyphs contiguous in paint order.
     pub glyphs: Arc<[Glyph]>,
+    /// Sparse (display UTF-16 boundary, inline distance) entries for
+    /// ligatures, tracking and unbroken discretionary segments.
+    pub letter_edges: Arc<[(u32, f64)]>,
+    /// Original block-local ranges of authored invisible break controls.
+    pub invisible: Arc<[Range<usize>]>,
     /// Writing axes.
     pub writing: WritingMode,
     /// Paragraph base direction.

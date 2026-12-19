@@ -14,6 +14,7 @@ pub(super) struct Input {
     pub spans: Vec<SpanIn>,
     pub breaks: Vec<Opportunity>,
     pub clusters: Vec<u32>,
+    pub hidden: Vec<usize>,
 }
 
 fn linguistic<'a>(lang: &mut Languages, word: &'a str, style: &ParagraphStyle) -> Result<Cow<'a, str>> {
@@ -37,6 +38,7 @@ impl Input {
         self.spans.clear();
         self.breaks.clear();
         self.clusters.clear();
+        self.hidden.clear();
         let mut original = offset;
         if raw.len() > 16 << 20 || text.units() > u32::MAX as usize {
             return Err(Error::Limit("paragraph length"));
@@ -65,6 +67,9 @@ impl Input {
                 }
                 let next = chars.peek().copied();
                 if matches!(c, '\u{ad}' | '\u{200b}') {
+                    if present {
+                        self.hidden.push(original);
+                    }
                     if previous.is_some_and(|p: char| !p.is_whitespace()) && next.is_some_and(|p| !p.is_whitespace()) {
                         self.add_break(c == '\u{200b}');
                     }

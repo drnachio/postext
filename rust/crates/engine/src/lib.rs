@@ -6,6 +6,7 @@
 mod error;
 pub mod font;
 pub mod geometry;
+pub mod interactive;
 pub mod language;
 mod layout;
 pub mod markup;
@@ -21,6 +22,7 @@ pub mod vdt;
 pub use error::{Diagnostic, Error, Result, Severity};
 pub use font::{FontDescriptor, FontFace, FontId, FontLibrary, FontMetrics};
 pub use geometry::{Point, Rect, Transform};
+pub use interactive::{Affinity, Caret, Highlight, Hit, LineId, Motion, Navigation, Selection, Target, WordStop};
 pub use language::{Dictionary, Hyphenation, Languages};
 pub use layout::edit::{Damage, Edit, Preview, Reflow, Update};
 pub use markup::{Block, BlockId, BlockKind, Inline, ParsedChapter, Parser};

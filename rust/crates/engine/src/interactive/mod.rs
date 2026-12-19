@@ -1,0 +1,139 @@
+//! UI-independent reading, hit testing, movement and highlights. Only
+//! geometry in the immutable snapshot is consulted. No font measurement,
+//! shaping or editor protocol is required for a query.
+mod cells;
+mod hit;
+mod motion;
+mod selection;
+
+use crate::vdt::LineRole;
+use crate::{
+    BlockId, Fragment, Location, Offset, PlacedLine, Point, Position, Rect, Snapshot, SourceRange, WritingMode,
+};
+pub use hit::{Hit, Target};
+pub use motion::{Motion, Navigation, WordStop};
+pub use selection::{Highlight, Selection};
+
+/// Which side of an insertion point owns the caret. At a line wrap or
+/// a direction change, the two sides can have different physical locations.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Affinity {
+    /// Edge of the logically preceding character.
+    Upstream,
+    /// Edge of the logically following character.
+    #[default]
+    Downstream,
+}
+
+/// A text line in a particular revision.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct LineId {
+    /// Page and fragment.
+    pub location: Location,
+    /// Index in the fragment, including any marker or caption.
+    pub line: usize,
+}
+
+/// Resolved insertion point on a composed line.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Caret {
+    /// Identifier of the owning revision.
+    pub revision: u64,
+    /// Original block.
+    pub block: BlockId,
+    /// Address of the painted line.
+    pub line: LineId,
+    /// Original chapter offsets at a valid scalar boundary.
+    pub offset: Offset,
+    /// Side of the insertion position.
+    pub affinity: Affinity,
+    /// First endpoint of the caret stroke on the physical page.
+    pub start: Point,
+    /// Other endpoint on the physical page.
+    pub end: Point,
+    /// Inline and block progression.
+    pub writing: WritingMode,
+    /// Direction of the run touching this edge.
+    pub rtl: bool,
+}
+impl Caret {
+    /// Original chapter and UTF-8 byte position.
+    pub fn position(&self) -> Position {
+        Position::new(self.block.chapter, self.offset.utf8)
+    }
+    /// Center of the caret segment in page pixels.
+    pub fn center(&self) -> Point {
+        Point::new((self.start.x + self.end.x) * 0.5, (self.start.y + self.end.y) * 0.5)
+    }
+    /// Physical bounds of a stroke with this thickness, centered on the insertion point.
+    pub fn bounds(&self, thickness: f64) -> Rect {
+        let w = if thickness.is_finite() { thickness.max(0.0) } else { 0.0 };
+        let dx = self.end.x - self.start.x;
+        let dy = self.end.y - self.start.y;
+        let n = dx.hypot(dy);
+        let x = if n > 0.0 { dy.abs() * w / n } else { w };
+        let y = if n > 0.0 { dx.abs() * w / n } else { w };
+        Rect::new(
+            self.start.x.min(self.end.x) - x * 0.5,
+            self.start.y.min(self.end.y) - y * 0.5,
+            dx.abs() + x,
+            dy.abs() + y,
+        )
+    }
+}
+
+#[derive(Clone, Copy)]
+struct Row<'a> {
+    id: LineId,
+    f: &'a Fragment,
+    line: &'a PlacedLine,
+}
+impl<'a> Row<'a> {
+    fn new(snapshot: &'a Snapshot, id: LineId) -> Option<Self> {
+        let f = snapshot.fragment(id.location)?;
+        let line = f.lines.get(id.line)?;
+        (line.role == LineRole::Body).then_some(Self { id, f, line })
+    }
+    fn axis(self, p: Point) -> Option<f64> {
+        let local = self.f.transform.inverse()?.apply(p) - self.line.origin();
+        Some(if self.line.line.writing.vertical() { local.y } else { local.x })
+    }
+    fn project(self, along: f64, across: f64) -> Point {
+        let delta =
+            if self.line.line.writing.vertical() { Point::new(across, along) } else { Point::new(along, across) };
+        self.f.transform.apply(self.line.origin() + delta)
+    }
+    fn caret(self, view: &Snapshot, edge: cells::Edge) -> Option<Caret> {
+        let id = self.f.block;
+        let start = view.source(id)?.start.utf16;
+        let doc = &view.document().chapter(id.chapter)?.source;
+        let offset = doc.at_utf16(start.checked_add(edge.unit)?).ok()?;
+        Some(Caret {
+            revision: view.revision(),
+            block: id,
+            line: self.id,
+            offset,
+            affinity: edge.side,
+            start: self.project(edge.at, 0.0),
+            end: self.project(edge.at, self.line.line.height),
+            writing: self.line.line.writing,
+            rtl: edge.rtl,
+        })
+    }
+    fn range(self, view: &Snapshot) -> Option<SourceRange> {
+        view.line_source(self.f, self.line)
+    }
+}
+
+impl Snapshot {
+    /// Borrow the painted line corresponding to an interaction result.
+    pub fn line(&self, id: LineId) -> Option<&PlacedLine> {
+        self.fragment(id.location)?.lines.get(id.line)
+    }
+
+    /// Convert a physical column and line to the original source.
+    pub fn line_range(&self, id: LineId) -> Option<SourceRange> {
+        let f = self.fragment(id.location)?;
+        self.line_source(f, f.lines.get(id.line)?)
+    }
+}
