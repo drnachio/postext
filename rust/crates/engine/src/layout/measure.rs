@@ -200,7 +200,14 @@ fn note(plan: &Plan<'_>, worker: &mut Composer, key: &Arc<str>, id: BlockId, wid
     } else {
         '\u{2002}'
     };
-    let text = b.text.note(n, gap, !inline);
+    #[cfg(feature = "csl")]
+    let generated = plan.outline.citation_pages.as_ref().and_then(|c| c.notes.get(&(id.chapter, key.clone()))).cloned();
+    #[cfg(not(feature = "csl"))]
+    let generated: Option<Arc<crate::vdt::Generated>> = None;
+    let resolved = generated
+        .as_ref()
+        .map_or_else(|| plan.outline.text(target, b, plan.labels, plan.exercises, &mut vec![]), |g| g.text.clone());
+    let text = resolved.note(n, gap, !inline);
     if let Some(dir) = b.attrs.get("dir") {
         Arc::make_mut(&mut style).rtl = dir == "rtl";
     }
@@ -213,7 +220,12 @@ fn note(plan: &Plan<'_>, worker: &mut Composer, key: &Arc<str>, id: BlockId, wid
         role: Role::Note(key.clone()),
         anchor: Some(key.clone()),
         style,
-        content: Content::Text { paragraph: p, kind: LineRole::Body, marker: None },
+        content: Content::Text {
+            paragraph: p,
+            kind: if generated.is_some() { LineRole::Generated } else { LineRole::Body },
+            marker: None,
+            generated,
+        },
     }))
 }
 
@@ -270,6 +282,8 @@ pub(super) fn all(
                 flush(&mut list, &mut notes);
             }
             let measure = scopes.last().map_or(measure, |(s, _)| s.frame.inner);
+            #[cfg(feature = "csl")]
+            super::cited::append_list(plan, id, true, &mut list, worker, measure, job.cancel)?;
             let exercise = plan.exercises.blocks.get(&id);
             if let Some(index) = exercise.and_then(|s| s.grid) {
                 let ex = plan.exercises.at(id).ok_or(Error::InvalidPosition)?;
@@ -328,6 +342,8 @@ pub(super) fn all(
                     names.pop();
                     continue;
                 }
+                #[cfg(feature = "csl")]
+                BlockKind::Directive(name) if matches!(name.as_ref(), "references" | "bibliography") => continue,
                 BlockKind::Directive(name) => {
                     if let Some(item) = control(plan, id, b, name) {
                         list.push(item);
@@ -408,7 +424,9 @@ pub(super) fn all(
                 plan.outline.text(id, b, plan.labels, plan.exercises, diagnostics)
             };
             if matches!(b.kind, BlockKind::Score(_) | BlockKind::Diagram(_) | BlockKind::Math(_))
-                || b.text.spans.iter().any(|s| matches!(s.role, Inline::Math(_) | Inline::Citation(_)))
+                || b.text.spans.iter().any(|s| {
+                    matches!(s.role, Inline::Math(_)) || !cfg!(feature = "csl") && matches!(s.role, Inline::Citation(_))
+                })
             {
                 diagnostics.push(
                     Diagnostic::warning("specialized-source", "specialized content is present as source text")
@@ -426,13 +444,13 @@ pub(super) fn all(
                 role: semantic,
                 style,
                 anchor: b.attrs.get("id").map(|s| s.as_str().into()),
-                content: Content::Text { paragraph, kind, marker },
+                content: Content::Text { paragraph, kind, marker, generated: None },
             });
             if let Some(slot) = exercise.and_then(|s| s.answer) {
                 let ex = plan.exercises.at(id).ok_or(Error::InvalidPosition)?;
                 list.push(super::activities::area(plan, worker, id, ex, &ex.slots[slot], measure, job.cancel)?);
             }
-            for span in b.text.spans.iter() {
+            for (i, span) in b.text.spans.iter().enumerate() {
                 match &span.role {
                     Inline::Reference(key) => {
                         if let Some(key) = plan.outline.resource_key(key)
@@ -443,8 +461,11 @@ pub(super) fn all(
                             list.extend(objects::build(plan, worker, id, key, resource.metadata(), measure)?);
                         }
                     }
-                    Inline::Footnote(key) if seen_notes.insert((chapter, key.clone())) => {
-                        if let Some(item) = note(plan, worker, key, id, measure)? {
+                    Inline::Footnote(_) | Inline::Citation(_) => {
+                        if let Some(key) = plan.outline.note_key(id, i, &span.role)
+                            && seen_notes.insert((chapter, key.clone()))
+                            && let Some(item) = note(plan, worker, key, id, measure)?
+                        {
                             notes.push(item)
                         }
                     }
@@ -454,6 +475,10 @@ pub(super) fn all(
         }
         while let Some((scope, _)) = scopes.pop() {
             scope.close(&mut list);
+        }
+        #[cfg(feature = "csl")]
+        if let Some(index) = c.len().checked_sub(1) {
+            super::cited::append_list(plan, BlockId { chapter, index }, false, &mut list, worker, measure, job.cancel)?;
         }
         flush(&mut list, &mut notes);
     }

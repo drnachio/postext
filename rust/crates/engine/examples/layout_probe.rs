@@ -19,7 +19,7 @@ fn project(doc: &Snapshot) -> Value {
                 page.index,
                 f.column,
                 doc.interchange_kind(f),
-                f.block.index,
+                doc.interchange_index(f),
                 px(b.x),
                 px(b.y),
                 px(b.width),

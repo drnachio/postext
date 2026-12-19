@@ -5,8 +5,8 @@ mod model;
 mod reading;
 pub(crate) mod reference;
 pub use model::{
-    Callout, Cell, Column, Decoration, DecorationSource, Fragment, Image, LineRole, Location, NoteArea, Object, Page,
-    PageRole, PlacedLine, Role, Spread, Table,
+    Callout, Cell, Column, Decoration, DecorationSource, Fragment, Generated, GeneratedKind, Image, LineRole, Location,
+    NoteArea, Object, Page, PageRole, PlacedLine, Role, Spread, Table,
 };
 pub use reading::ReadingItem;
 pub use reference::{ReferenceKind, ReferenceTarget};
@@ -56,6 +56,13 @@ pub(crate) struct ChapterIndex {
     pub entries: Sequence<Arc<Entry>>,
 }
 
+#[cfg(feature = "csl")]
+#[derive(Debug, Default)]
+pub(crate) struct LegacyOrder {
+    pub authored: std::collections::BTreeMap<BlockId, usize>,
+    pub lists: std::collections::BTreeMap<usize, usize>,
+}
+
 /// A complete result. Clone to retain the geometry and resources of a
 /// revision while a session continues editing. No serialization or external
 /// process is needed for traversal, text lookup or rendering.
@@ -68,6 +75,10 @@ pub struct VisualDocument {
     pub(crate) chapters: Sequence<Arc<ChapterIndex>>,
     pub(crate) pages: Sequence<Arc<Page>>,
     pub(crate) targets: Arc<reference::Targets>,
+    #[cfg(feature = "csl")]
+    pub(crate) legacy: Arc<LegacyOrder>,
+    #[cfg(feature = "csl")]
+    pub(crate) citations: Option<Arc<crate::citations::csl::Edition>>,
     pub(crate) diagnostics: Arc<[Diagnostic]>,
     pub(crate) statistics: Statistics,
 }
@@ -75,6 +86,13 @@ pub struct VisualDocument {
 pub type Snapshot = VisualDocument;
 
 impl VisualDocument {
+    /// Borrow the citation edition used by this composition if any
+    /// citation, bibliography or reference data was present.
+    #[cfg(feature = "csl")]
+    pub fn citations(&self) -> Option<&crate::citations::csl::Edition> {
+        self.citations.as_deref()
+    }
+
     /// Source publication retained by this result.
     pub fn document(&self) -> &Document {
         &self.document
@@ -166,8 +184,21 @@ impl VisualDocument {
         let end = source.at_utf16(range.start.utf16 + units.end).ok()?;
         Some(SourceRange { chapter: id.chapter, start, end })
     }
+    /// Resolve a fragment's own span in the original document. Generated
+    /// bibliography paragraphs map to insertion points, including when
+    /// several entries share an authored block.
+    pub fn fragment_source(&self, fragment: &Fragment) -> Option<SourceRange> {
+        if let Some(g) = &fragment.generated {
+            self.source_units(fragment.block, g.source.clone())
+        } else {
+            self.source(fragment.block)
+        }
+    }
     /// Resolve the source of the given placed text line.
     pub fn line_source(&self, fragment: &Fragment, line: &PlacedLine) -> Option<SourceRange> {
+        if fragment.generated.is_some() {
+            return self.fragment_source(fragment);
+        }
         match line.role {
             LineRole::Body => self.source_units(fragment.block, line.line.source.clone()),
             _ => self.source(fragment.block),

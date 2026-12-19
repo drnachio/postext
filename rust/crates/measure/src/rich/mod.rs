@@ -27,6 +27,8 @@ pub struct NativeBreaks<'a> {
     pub stacked: &'a [u32],
     /// Fixed mark-to-text gaps which must not justify or break.
     pub fixed: &'a [u32],
+    /// Marker-to-text tab, its right-alignment flag and the text stop.
+    pub label: Option<(u32, bool, f64)>,
 }
 
 /// A borrowed composition. All offsets are valid only until the measurer
@@ -349,6 +351,22 @@ impl RichParagraphMeasurer {
         // glyphs and owns its source, but only the wider advance contributes.
         if let Some(native) = breaks {
             let tokens = &mut self.tok_scratch.tokens;
+            // The label, en-space and optional leading space are kept as
+            // real text. Use their shaped advances to position the tab
+            // before passing widths to either line breaker.
+            if let Some((at, right, stop)) = native.label
+                && stop.is_finite()
+                && stop >= 0.0
+                && let Ok(gap) = tokens.binary_search_by_key(&at, |t| t.start)
+                && gap > usize::from(right)
+            {
+                let label: f64 = tokens[usize::from(right)..gap].iter().map(|t| t.width).sum();
+                if right {
+                    tokens[0].width = (stop - tokens[gap].width - label).max(0.0);
+                } else {
+                    tokens[gap].width = tokens[gap].width.max(stop - label);
+                }
+            }
             for &at in native.stacked {
                 let j = tokens.partition_point(|t| t.start < at);
                 if j > 0

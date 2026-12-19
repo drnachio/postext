@@ -1,5 +1,7 @@
 //! Native structured reading of Postext Markdown.
 mod callouts;
+#[cfg(feature = "csl")]
+mod cited;
 mod conditions;
 mod decode;
 mod extended;

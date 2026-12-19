@@ -69,6 +69,7 @@ pub(super) fn set(
         NativeBreaks {
             points: &input.breaks,
             fixed: &input.fixed,
+            label: input.label.map(|(at, right)| (at, right, p.indent)),
             stacked: &input.stacked,
             separate_pieces: p.text.host_shaping
                 && !p.rtl

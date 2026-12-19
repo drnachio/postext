@@ -203,7 +203,9 @@ impl<'a> Citations<'a> {
             let consecutive = previous.is_some_and(|prev| prev.checked_add(1) == Some(number));
             let join = ranges && consecutive && plain(cite) && prev_plain;
             previous = Some(number);
-            prev_plain = plain(cite);
+            // A prefix on the first number is retained before the range.
+            // Locators and suffixes still prevent a collapse.
+            prev_plain = plain(cite) || (ranges && pos == 0 && cite.locator.is_empty() && cite.suffix.is_empty());
             if join
                 && ids.get(pos + 1).is_some_and(|&j| {
                     self.works[j].number == number + 1

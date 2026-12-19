@@ -12,6 +12,7 @@ pub struct Edition {
     output: Output,
     numbered: bool,
     note: bool,
+    narrative: BTreeMap<usize, String>,
     address: BTreeMap<(BlockId, usize), usize>,
     entry: BTreeMap<String, usize>,
     sections: BTreeMap<usize, Vec<Entry>>,
@@ -126,6 +127,20 @@ impl Edition {
                 *value = numeric(&processor, cluster, &ctx, &output.numbers, marker);
             }
         }
+        let mut narrative = BTreeMap::new();
+        if processor.is_note() {
+            for (i, c) in ctx.clusters().iter().enumerate().filter(|(_, c)| c.narrative) {
+                let who = c
+                    .items
+                    .iter()
+                    .filter_map(|cite| data.get(&cite.id))
+                    .map(|r| narrative_name(&processor, r))
+                    .filter(|n| !n.is_empty())
+                    .collect::<Vec<_>>()
+                    .join("; ");
+                narrative.insert(i, who);
+            }
+        }
         let mut address = BTreeMap::new();
         let mut captions = BTreeMap::new();
         for (i, occurrence) in ctx.occurrences().iter().enumerate() {
@@ -142,12 +157,17 @@ impl Edition {
             output,
             numbered: processor.is_numeric(),
             note: processor.is_note(),
+            narrative,
             address,
             entry,
             sections,
             captions,
             title,
         })
+    }
+    /// Authors that precede an automatic note call in a narrative citation.
+    pub fn narrative(&self, ordinal: usize) -> &str {
+        self.narrative.get(&ordinal).map_or("", String::as_str)
     }
     /// Collected works and input positions.
     pub fn context(&self) -> &Context {
@@ -250,6 +270,19 @@ pub fn bibliography_title(tag: &str) -> &'static str {
     }
 }
 
+fn narrative_name(p: &Processor, record: &Value) -> String {
+    let mut name = names::narrative(p, record);
+    if !name.contains(east) {
+        let arabic = name.chars().any(|c| matches!(c,'\u{0600}'..='\u{06ff}'|'\u{0750}'..='\u{077f}'));
+        let and = format!(" {} ", p.term("and", "", false));
+        name = name.replace(&and, if arabic { " و" } else { " & " });
+        let term = p.term("et-al", "", false);
+        if !term.is_empty() {
+            name = name.replace(term, if arabic { "وآخرون" } else { "et al." });
+        }
+    }
+    name
+}
 fn locator_word(label: &str, arabic: bool) -> &'static str {
     let (en, ar) = match label {
         "page" => ("p.", "ص"),
@@ -308,15 +341,7 @@ fn numeric(p: &Processor, cluster: &Cluster, ctx: &Context, numbers: &BTreeMap<S
     if cluster.narrative {
         for cite in &known {
             if let Some(record) = ctx.references().get(&cite.id) {
-                let mut name = names::narrative(p, record);
-                if !name.contains(east) {
-                    let and = format!(" {} ", p.term("and", "", false));
-                    name = name.replace(&and, if arabic { " و" } else { " & " });
-                    if !arabic {
-                        name = name.replace(p.term("et-al", "", false), "et al.");
-                    }
-                }
-                out.append(Rich::text(name), "; ");
+                out.append(Rich::text(narrative_name(p, record)), "; ");
             }
         }
         if !out.is_empty() && !matches!(marker, "superscript" | "corner") {

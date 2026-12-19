@@ -42,7 +42,12 @@ pub(crate) fn isolated_page(old: &Snapshot, id: BlockId, measured: &Measured, jo
             role: Role::Paragraph,
             anchor: f.anchor.clone(),
             style: record.style.clone(),
-            content: Content::Text { paragraph: record.paragraph.clone(), kind: LineRole::Body, marker: None },
+            content: Content::Text {
+                paragraph: record.paragraph.clone(),
+                kind: LineRole::Body,
+                marker: None,
+                generated: None,
+            },
         });
     }
     let plan = Geometry { styles: old.styles(), max_pages: usize::MAX };

@@ -229,6 +229,33 @@ pub struct Callout {
     pub stripe: Option<(Rect, Color)>,
 }
 
+/// Purpose of one paragraph synthesized from authored content.
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum GeneratedKind {
+    /// Title of a bibliography.
+    BibliographyHeading,
+    /// Formatted entry with the original work identifier.
+    BibliographyEntry(Arc<str>),
+    /// A note created by the document's citation style.
+    CitationNote(Arc<str>),
+}
+
+/// Source-independent text attached to an existing block address. Several
+/// such paragraphs can belong to a directive or one citation-bearing block.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Generated {
+    /// Stable within the composed revision, including across page breaks.
+    pub ordinal: usize,
+    /// Semantic role and work or note identity.
+    pub kind: GeneratedKind,
+    /// Resolved text without a generated note number.
+    pub text: crate::markup::Text,
+    /// This paragraph logically precedes the source block.
+    pub before: bool,
+    /// UTF-16 interval relative to the owning block. A list has an insertion point.
+    pub source: std::ops::Range<usize>,
+}
 /// A contiguous part of a logical block placed in a single frame.
 /// Blocks can have multiple fragments, including on different pages.
 #[derive(Clone, Debug, PartialEq)]
@@ -239,6 +266,8 @@ pub struct Fragment {
     pub callout: Option<Arc<Callout>>,
     /// Resolved caption with its semantic label and description.
     pub caption: Option<Arc<crate::markup::Text>>,
+    /// Text of a generated paragraph sharing the source block's address.
+    pub generated: Option<Arc<Generated>>,
     /// Logical owner. Use the snapshot to resolve the current source extent.
     pub block: BlockId,
     /// Semantic role for reading order and accessible output.

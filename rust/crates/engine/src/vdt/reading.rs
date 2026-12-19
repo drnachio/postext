@@ -22,10 +22,28 @@ pub struct ReadingItem<'a> {
     pub text: Option<&'a Text>,
 }
 impl Snapshot {
+    /// Content ordinal for the 1.x exchange format after expanding lists.
+    /// The stable source address is always [Fragment::block].
+    pub fn interchange_index(&self, fragment: &Fragment) -> usize {
+        #[cfg(feature = "csl")]
+        {
+            if let Some(g) = &fragment.generated
+                && let Some(i) = self.legacy.lists.get(&g.ordinal)
+            {
+                return *i;
+            }
+            if let Some(i) = self.legacy.authored.get(&fragment.block) {
+                return *i;
+            }
+        }
+        fragment.block.index
+    }
     /// Block type in the 1.x interchange format. The native role remains
     /// available for clients that distinguish notes and generated content.
     pub fn interchange_kind(&self, fragment: &Fragment) -> &str {
-        if fragment.callout.is_some() {
+        if fragment.generated.is_some() {
+            "paragraph"
+        } else if fragment.callout.is_some() {
             "callout"
         } else if fragment.object.is_some() {
             "resource"
@@ -52,14 +70,25 @@ impl Snapshot {
             c.entries.iter().enumerate().flat_map(move |(index, entry)| {
                 let id = BlockId { chapter, index };
                 let block = c.parsed.block(index);
-                [false, true].into_iter().flat_map(move |objects| {
+                // Lists before the next heading, then the authored text,
+                // its anchored objects, lists at the end and generated notes.
+                (0..5).flat_map(move |part| {
                     entry.locations.iter().filter_map(move |&location| {
                         let first = self.fragment(location)?;
-                        if first.object.is_some() != objects || first.first_line != 0 {
+                        let rank = match first.generated.as_deref() {
+                            Some(g) if g.before => 0,
+                            Some(g) if matches!(g.kind, super::GeneratedKind::CitationNote(_)) => 4,
+                            Some(_) => 3,
+                            None if first.object.is_some() => 2,
+                            _ => 1,
+                        };
+                        if rank != part || first.first_line != 0 {
                             return None;
                         }
                         let block = block?;
-                        let text = if objects {
+                        let text = if let Some(g) = first.generated.as_deref() {
+                            Some(&g.text)
+                        } else if first.object.is_some() {
                             None
                         } else if let Some(frame) = &first.callout {
                             Some(frame.title.as_ref())

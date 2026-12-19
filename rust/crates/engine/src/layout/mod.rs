@@ -1,5 +1,7 @@
 //! Document planning, measurement, flow, and bounded reference feedback.
 mod activities;
+#[cfg(feature = "csl")]
+mod cited;
 pub(crate) mod edit;
 mod flow;
 mod furniture;
@@ -42,7 +44,12 @@ struct Display {
 
 #[derive(Clone)]
 enum Content {
-    Text { paragraph: Paragraph, kind: LineRole, marker: Option<Arc<Line>> },
+    Text {
+        paragraph: Paragraph,
+        kind: LineRole,
+        marker: Option<Arc<Line>>,
+        generated: Option<Arc<crate::vdt::Generated>>,
+    },
     Display(Display),
     Inset(Arc<inset::Frame>),
     Control(Control),
@@ -171,6 +178,8 @@ fn compose_reusing(
     }
     let exercises = Arc::new(crate::exercises::resolve(&chapters, &session.styles, doc.locale(), job.cancel)?);
     let mut outline = Outline::build(doc, &chapters, &session.styles);
+    #[cfg(feature = "csl")]
+    outline.prepare_citations(doc, &chapters, &session.styles, job.cancel)?;
     for ex in exercises.all() {
         if let Some(key) = &ex.anchor
             && let Some(index) = (ex.start.index + 1..ex.end).find(|&index| {
@@ -260,6 +269,10 @@ fn compose_reusing(
         chapters,
         pages,
         targets: Arc::new(outline.targets),
+        #[cfg(feature = "csl")]
+        legacy: outline.legacy,
+        #[cfg(feature = "csl")]
+        citations: outline.citations.into_inner(),
         diagnostics: diagnostics.into(),
         statistics: stats,
     })

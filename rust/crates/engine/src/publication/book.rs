@@ -26,6 +26,7 @@ pub(super) struct Book<'a> {
     pub titles: Vec<String>,
     blocks: BTreeMap<BlockId, usize>,
     objects: BTreeMap<&'a str, usize>,
+    generated: BTreeMap<usize, usize>,
     pictures: BTreeMap<Location, usize>,
     calls: BTreeMap<(usize, usize), usize>,
     notes: BTreeMap<(usize, &'a str), usize>,
@@ -36,6 +37,7 @@ impl<'a> Book<'a> {
         let mut items = vec![];
         let mut blocks = BTreeMap::new();
         let mut objects = BTreeMap::new();
+        let mut generated = BTreeMap::new();
         let mut pictures = BTreeMap::new();
         let mut calls = BTreeMap::new();
         let mut notes = BTreeMap::new();
@@ -50,6 +52,15 @@ impl<'a> Book<'a> {
                     objects.entry(key).or_insert(n);
                 }
                 format!("o{}", n + 1)
+            } else if let Some(g) = read.first.generated.as_ref() {
+                generated.insert(g.ordinal, n);
+                if let Some(key) = read.first.anchor.as_deref() {
+                    objects.entry(key).or_insert(n);
+                }
+                if let Role::Note(k) = &read.first.role {
+                    notes.insert((id.chapter, k.as_ref()), n);
+                }
+                format!("g{}", g.ordinal + 1)
             } else {
                 blocks.insert(id, n);
                 if let Role::Note(k) = &read.first.role {
@@ -60,6 +71,9 @@ impl<'a> Book<'a> {
             let has_calls = read.text.is_some_and(|t| t.spans.iter().any(|s| matches!(s.role, Inline::Footnote(_))));
             for &loc in view.locations(id) {
                 let Some(f) = view.fragment(loc) else { continue };
+                if f.generated.as_ref().map(|g| g.ordinal) != read.first.generated.as_ref().map(|g| g.ordinal) {
+                    continue;
+                }
                 if f.object.is_some() != read.first.object.is_some() || f.object.is_some() && loc != read.location {
                     continue;
                 }
@@ -123,13 +137,19 @@ impl<'a> Book<'a> {
                 }
             }
         }
-        Ok(Self { view, items, chapters, pages, titles, meta, blocks, objects, notes, pictures, calls })
+        Ok(Self { view, items, chapters, pages, titles, meta, blocks, objects, notes, pictures, calls, generated })
     }
     pub fn call_page(&self, item: usize, span: usize) -> usize {
         self.calls.get(&(item, span)).copied().unwrap_or_else(|| self.first_page(item))
     }
     pub fn locate(&self, f: &Fragment, location: Location) -> Option<usize> {
-        if f.object.is_some() { self.pictures.get(&location).copied() } else { self.blocks.get(&f.block).copied() }
+        if let Some(g) = &f.generated {
+            self.generated.get(&g.ordinal).copied()
+        } else if f.object.is_some() {
+            self.pictures.get(&location).copied()
+        } else {
+            self.blocks.get(&f.block).copied()
+        }
     }
     pub fn target(&self, key: &str) -> Option<usize> {
         let k = key.trim_start_matches('#');

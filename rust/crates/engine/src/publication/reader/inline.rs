@@ -64,6 +64,13 @@ impl Reader<'_> {
             }
             Inline::Link(url) if external(url) => Some(url.to_string()),
             Inline::Reference(key) => self.book.target(key).filter(|&p| self.included(p)).map(|p| self.link(p)),
+            Inline::Mark(_) => span.attrs.get("href").and_then(|url| {
+                if url.starts_with('#') {
+                    self.book.target(url).filter(|&p| self.included(p)).map(|p| self.link(p))
+                } else {
+                    external(url).then(|| url.to_owned())
+                }
+            }),
             Inline::Footnote(key) => {
                 note = true;
                 self.book.note(id.chapter, key).filter(|&p| self.included(p)).map(|p| self.link(p))

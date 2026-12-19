@@ -1046,3 +1046,38 @@ in all three figure modes, including the citation in the table caption,
 with no executable search path. The earlier comparison of PNG and TIFF
 image pixels still applies. The session command retains its numbered
 default and accepts `scholarly.citationStyle = "configured"`.
+
+### Placed citations and bibliography lists
+
+```sh
+for be in wasm native
+do
+  POSTEXT_ENGINE="$be" node rust/migration/layout-host.mjs --citation-pages > "$out/pages-$be"
+done
+cmp "$out/pages-wasm" "$out/pages-native"
+cargo run --manifest-path rust/Cargo.toml --locked -p postext-engine --example layout_probe < "$out/pages-wasm"
+cargo test --manifest-path rust/Cargo.toml --locked -p postext-engine --test citation_pages
+```
+
+The [20 input documents](citation-pages.mjs) now agree on all 24 pages and
+138 lines in the layout probe. Compare with [ADR 031](DECISIONS.md) before
+integration. The comparison covers generated and authored content ordinals,
+boxes, logical line text, positions and widths. The first implementation
+misplaced 77 lines due to bibliography spacing and collapsed 11 prefixed
+citation groups differently. Inter-entry spacing in em uses the body size.
+The final entry also contributes spacing. A prefix before the first number
+does not break a collapsible sequence. The native source address remains
+independent of the expanded ordinal in the 1.x exchange format.
+
+Six direct tests exercise source mapping after a surrogate pair, placement,
+reading order, mixed authored and generated notes, links, and replacement
+across revisions. The formatter and scholarly controls still agree on
+508 and 164 records respectively. These fixtures do not establish parity
+for all possible float collisions or Japanese split-line notes. The latter
+still require dedicated warichu geometry.
+
+The expanded session replay now covers 50 sessions including these 20
+placements. All 393 replies and 792,910 payload bytes were identical in
+the Node addon, standalone WASM, Python calling the shared library, Chromium
+and its Web Worker. The tests compare the native session protocol. The
+separate layout comparison above uses the original TypeScript host.

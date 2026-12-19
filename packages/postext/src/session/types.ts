@@ -155,6 +155,13 @@ export interface Table {
 }
 export interface Fragment {
   block: Block;
+  /** Generated paragraphs share the source owner and have their own ordinal per revision. */
+  generated?: {
+    ordinal: number;
+    kind: 'bibliographyHeading' | 'bibliographyEntry' | 'citationNote' | 'other';
+    key: string | null;
+    before: boolean;
+  };
   parent: number | null;
   kind: string;
   role: string;

@@ -2,7 +2,7 @@
 //! An earlier column may need to stay short when reserving a note
 //! moves its marker onto the next page.
 use super::{BTreeMap, Content, Geometry, Item, Pagination, Slice, Space};
-use crate::{BlockId, Error, Inline, Result, layout::Plan, runtime::Job, style::dim, vdt::Role};
+use crate::{BlockId, Error, Result, layout::Plan, runtime::Job, style::dim, vdt::Role};
 
 type Frame = (u32, u32);
 
@@ -45,8 +45,8 @@ pub(super) fn take(items: &mut Vec<Item>, plan: &Plan<'_>, extra: &mut Vec<Item>
     for item in items.iter() {
         passages(item, None, &mut |owner, _| {
             let b = plan.chapters[owner.chapter].block(owner.index).unwrap();
-            for span in b.text.spans.iter() {
-                if let Inline::Footnote(key) = &span.role {
+            for (i, span) in b.text.spans.iter().enumerate() {
+                if let Some(key) = plan.outline.note_key(owner, i, &span.role) {
                     offsets
                         .entry((owner.chapter, key.clone()))
                         .or_insert_with(|| (owner, b.text.original(span.range.start).unwrap_or(0)));

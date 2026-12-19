@@ -45,6 +45,9 @@ impl Snapshot {
     pub fn manuscript(&self) -> Manuscript<'_> {
         let chapters: Vec<_> = self.chapters.iter().map(|c| c.parsed.clone()).collect();
         let outline = Outline::build(self.document(), &chapters, self.styles());
+        if let Some(resolved) = &self.citations {
+            let _ = outline.citations.set(resolved.clone());
+        }
         Manuscript { document: self.document(), chapters, outline }
     }
 }
@@ -58,7 +61,7 @@ impl<'a> Manuscript<'a> {
     /// Like [Self::citations], respecting cancellation even on a cache hit.
     /// An error or cancellation never populates the cache.
     pub fn citations_with(&self, cancel: &CancellationToken) -> Result<&crate::citations::csl::Edition> {
-        self.outline.citations(self.document, &self.chapters, cancel)
+        self.outline.citations(self.document, &self.chapters, cancel).map(AsRef::as_ref)
     }
 
     /// Source edition borrowed by this manuscript.

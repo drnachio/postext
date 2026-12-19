@@ -131,7 +131,7 @@ impl Snapshot {
             let local = inverse.apply(point);
             let location = Location { page, fragment };
             let block = f.block;
-            let source = self.source(block)?;
+            let source = self.fragment_source(f)?;
             let hit = |target, bounds| Hit { location, block, target, bounds: f.transform.bounds(bounds), source };
             if let Some(object) = f.object.as_deref() {
                 match object {

@@ -68,6 +68,13 @@ for(const [id,markdown,settings] of boxes){
   cases[key]=[font,header,[{op:'open',config:settings},key],compose,first,[{op:'diagnostics'}],[{op:'review'}]];
   if(id==='split') cases[key].push([{op:'page',page:1,glyphs:true}]);
 }
+const {cases:citationPages}=await import('./citation-pages.mjs');
+for(const [id,markdown,settings] of citationPages){
+  const key='csl-'+id;
+  data[key]=markdown;
+  cases[key]=[font,header,[{op:'open',config:settings},key],compose,first,
+    [{op:'diagnostics'}],[{op:'review'}],[{op:'export',format:'html-flow'}]];
+}
 const suite={cases,inputs:Object.fromEntries(Object.entries(data).map(([k,v])=>[k,Buffer.from(v).toString('base64')]))};
 const reference=replay(addon,suite);
 const decode=item=>Buffer.from(item.base64,'base64');
@@ -81,6 +88,11 @@ assert.match(decode(reference.deposit[3]).toString(),/<timestamp>20261201090000<
 assert.equal(reference.braille[2][0].code,'braille.mathFallback');
 assert.equal(reference.braille[4][0].code,'braille.gradeUnavailable');
 assert.match(Buffer.from(reference.braille[3].base64,'base64').toString(),/<dc:identifier>id&amp;&lt;&gt;<\/dc:identifier>/);
+assert.match(decode(reference.citations[1]).toString(),/\(Viruega &amp; Moral, 2011\)<\/xref>/);
+assert.equal(reference.citations[4].failure,'configuration');
+assert.match(reference['csl-auto'][4].fragments[0].lines[0].text,/Cole, 2020/);
+assert.equal(reference['csl-auto'][4].fragments.filter(f=>f.generated?.kind==='bibliographyEntry').length,3);
+assert.equal(reference['csl-notes'][4].fragments.filter(f=>f.generated?.kind==='citationNote').length,4);
 assert.equal(reference.book[1].pages,2);
 assert.equal(reference.book[2].fragments[0].lines[0].text,'Chapter 1 Dusk');
 assert.equal(reference.edit[11].failure,'invalid-position');
@@ -89,7 +101,7 @@ assert.equal(reference.edit[14].failure,'stale-revision');
 assert.equal(reference.book[15].failure,'unsupported');
 for(const [group,items] of Object.entries(reference)){
   for(const [i,v] of items.entries()) {
-    if (v?.failure && !(group==='book'&&i===15 || group==='edit'&&[11,14].includes(i))) {
+    if (v?.failure && !(group==='book'&&i===15 || group==='edit'&&[11,14].includes(i) || group==='citations'&&i===4)) {
       throw Error(group+' reply '+i+' failed: '+JSON.stringify(v));
     }
   }

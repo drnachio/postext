@@ -785,3 +785,20 @@ preserves the original native library default. The native CLI selects
 `Configured` by default. In scholarly XML the title of the reference list
 comes from the article language or an explicit book heading. Use
 `Edition::title` for the separate page-layout bibliography title.
+
+### Citations in the composed book
+
+With `csl` enabled the snapshot and its manuscript share the resolved
+edition. Use `Snapshot::citations` to inspect it when present. Layout
+consumes the resolved spans directly, including names, links, note calls
+and scoped reference lists. A generated heading, entry or citation note
+has a `Fragment::generated` descriptor. Its `GeneratedKind` distinguishes
+these cases, and its ordinal identifies that expansion within the revision.
+Retain the source `BlockId` and source range for edits. An ordinal can
+change when an earlier list changes.
+
+Iterate `Snapshot::reading_order()` for text in logical order, including
+generated items. Use `Snapshot::fragment_source` and `Snapshot::line_source`
+for the original address. Generated text maps to its insertion or citation
+range. Use `Snapshot::interchange_index` only for comparison with the
+expanded 1.x content sequence.

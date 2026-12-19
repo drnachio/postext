@@ -15,6 +15,10 @@ pub(super) struct Builder {
 }
 
 impl Builder {
+    #[cfg(feature = "csl")]
+    pub(super) fn position(&self) -> usize {
+        self.units
+    }
     pub fn new(size: usize) -> Self {
         Self { value: String::with_capacity(size), ..Self::default() }
     }
@@ -136,7 +140,7 @@ impl Text {
 
     /// Resolve generated labels while retaining the authored ranges.
     pub(crate) fn expanded(&self, prefix: &str, changes: &std::collections::BTreeMap<usize, String>) -> Self {
-        self.decorated(prefix, changes, None, "")
+        self.decorated(prefix, changes, None, "", None)
     }
 
     pub(crate) fn decorated(
@@ -145,8 +149,14 @@ impl Text {
         changes: &std::collections::BTreeMap<usize, String>,
         statement: Option<&crate::math::numbering::Statement>,
         end_mark: &str,
+        substitutions: Option<&std::collections::BTreeMap<usize, Text>>,
     ) -> Self {
-        if prefix.is_empty() && changes.is_empty() && statement.is_none() && end_mark.is_empty() {
+        if prefix.is_empty()
+            && changes.is_empty()
+            && statement.is_none()
+            && end_mark.is_empty()
+            && substitutions.is_none()
+        {
             return self.clone();
         }
         let mut b = Builder::new(self.value.len() + prefix.len());
@@ -169,6 +179,7 @@ impl Text {
         }
         let mut source = self.value.chars();
         let mut start = 0;
+        let mut consume_full_stop = false;
         for (i, s) in self.spans.iter().enumerate() {
             let from = start;
             let mut used = 0;
@@ -177,14 +188,27 @@ impl Text {
                 start += c.len_utf8();
                 used += c.len_utf16();
             }
-            let at = self.original(s.range.start).unwrap_or_default();
-            if let Some(value) = changes.get(&i) {
+            let drop = usize::from(
+                consume_full_stop
+                    && self.value[from..start].starts_with('.')
+                    && !self.value[from..start].starts_with(".."),
+            );
+            consume_full_stop = false;
+            let at = self.original(s.range.start + drop).unwrap_or_default();
+            if let Some(repl) = substitutions.and_then(|m| m.get(&i)) {
+                let range = s.replacement.clone().or_else(|| self.original_range(s.range.clone()));
+                for (run, value) in repl.runs() {
+                    b.push(value, at, &run.marks, run.role.clone(), &run.attrs, range.clone());
+                }
+                projection.resize(projection.len() + repl.units(), at);
+                consume_full_stop = repl.value.ends_with('.');
+            } else if let Some(value) = changes.get(&i) {
                 let replacement = s.replacement.clone().or_else(|| self.original_range(s.range.clone()));
                 b.push(value, at, &s.marks, s.role.clone(), &s.attrs, replacement);
                 projection.resize(projection.len() + value.encode_utf16().count(), at);
             } else {
-                b.push(&self.value[from..start], at, &s.marks, s.role.clone(), &s.attrs, s.replacement.clone());
-                projection.extend(s.range.clone().map(|pos| self.original(pos).unwrap_or(at)));
+                b.push(&self.value[from + drop..start], at, &s.marks, s.role.clone(), &s.attrs, s.replacement.clone());
+                projection.extend((s.range.start + drop..s.range.end).map(|pos| self.original(pos).unwrap_or(at)));
             }
         }
         if !end_mark.is_empty() {

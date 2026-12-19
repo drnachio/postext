@@ -17,6 +17,7 @@ pub(super) struct Input {
     pub hidden: Vec<usize>,
     pub stacked: Vec<u32>,
     pub fixed: Vec<u32>,
+    pub label: Option<(u32, bool)>,
     scripts: Vec<(Range<usize>, f64)>,
 }
 
@@ -44,6 +45,7 @@ impl Input {
         self.hidden.clear();
         self.stacked.clear();
         self.fixed.clear();
+        self.label = None;
         self.scripts.clear();
         let mut original = offset;
         if raw.len() > 16 << 20 || text.units() > u32::MAX as usize {
@@ -144,6 +146,16 @@ impl Input {
                     Inline::Footnote(_) if !style.note_inline => -0.333,
                     Inline::Mark(name) if &**name == "sup" => -0.333,
                     Inline::Mark(name) if &**name == "sub" => 0.15,
+                    Inline::Mark(name) if &**name == "label-lead" => {
+                        self.fixed.push(start as u32);
+                        0.
+                    }
+                    Inline::Mark(name) if &**name == "label-gap" => {
+                        let right = matches!(text.spans.first().map(|s|&s.role),Some(Inline::Mark(name)) if name.as_ref()=="label-lead");
+                        self.label = Some((start as u32, right));
+                        self.fixed.push(start as u32);
+                        0.
+                    }
                     Inline::Mark(name) if &**name == "fixed-gap" => {
                         self.fixed.push(start as u32);
                         0.0

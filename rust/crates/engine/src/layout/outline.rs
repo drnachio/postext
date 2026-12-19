@@ -45,7 +45,7 @@ impl ResourceLabel {
         format!("{}{}{}", label, self.gap, self.number)
     }
 }
-fn note_label(n: usize, cfg: &Value) -> String {
+pub(super) fn note_label(n: usize, cfg: &Value) -> String {
     let format = cfg["numberFormat"].as_str().unwrap_or("decimal");
     let label = if matches!(format, "symbols" | "*") {
         let mut seq: Vec<_> = cfg["symbols"]
@@ -88,7 +88,13 @@ pub(crate) struct Outline {
     pub dependent: bool,
     pub diagnostics: Vec<Diagnostic>,
     #[cfg(feature = "csl")]
-    citations: std::sync::OnceLock<crate::citations::csl::Edition>,
+    pub(crate) citations: std::sync::OnceLock<Arc<crate::citations::csl::Edition>>,
+    #[cfg(feature = "csl")]
+    pub(super) legacy: Arc<crate::vdt::LegacyOrder>,
+    #[cfg(feature = "csl")]
+    pub(super) citation_pages: Option<Box<super::cited::Citations>>,
+    #[cfg(feature = "csl")]
+    pub(super) needs_citations: bool,
 }
 impl Outline {
     #[cfg(feature = "csl")]
@@ -97,14 +103,14 @@ impl Outline {
         doc: &Document,
         chapters: &[Arc<ParsedChapter>],
         cancel: &crate::CancellationToken,
-    ) -> crate::Result<&crate::citations::csl::Edition> {
+    ) -> crate::Result<&Arc<crate::citations::csl::Edition>> {
         cancel.check()?;
         if let Some(edition) = self.citations.get() {
             return Ok(edition);
         }
         let edition = crate::citations::csl::Edition::from_chapters(doc, chapters.iter().map(AsRef::as_ref), cancel)?;
         cancel.check()?;
-        Ok(self.citations.get_or_init(|| edition))
+        Ok(self.citations.get_or_init(|| Arc::new(edition)))
     }
     pub fn build(doc: &Document, chapters: &[Arc<ParsedChapter>], styles: &Styles) -> Self {
         let mut out = Self { defaults: styles.settings["crossRefs"].clone(), ..Default::default() };
@@ -212,8 +218,15 @@ impl Outline {
                         );
                     }
                     BlockKind::Directive(name)
-                        if matches!(name.as_ref(), "toc" | "index" | "references" | "terms" | "glossary") =>
+                        if matches!(
+                            name.as_ref(),
+                            "toc" | "index" | "references" | "bibliography" | "terms" | "glossary"
+                        ) =>
                     {
+                        #[cfg(feature = "csl")]
+                        if matches!(name.as_ref(), "references" | "bibliography") {
+                            out.needs_citations = true;
+                        }
                         out.dependent = true
                     }
                     _ => (),
@@ -241,6 +254,8 @@ impl Outline {
                                 out.dependent = true
                             }
                         }
+                        #[cfg(feature = "csl")]
+                        Inline::Citation(_) => out.needs_citations = true,
                         Inline::Footnote(key) => {
                             out.note_numbers.entry((c, key.clone())).or_insert_with(|| {
                                 next_note += 1;
@@ -392,6 +407,10 @@ impl Outline {
                 }
             }
         }
+        #[cfg(feature = "csl")]
+        if changed && let Some(pages) = self.citation_pages.as_mut() {
+            pages.refresh(&self.note_numbers);
+        }
         changed
     }
 
@@ -453,8 +472,17 @@ impl Outline {
         }
         let statement = self.numbering.run_ins.get(&id).and_then(|key| self.numbering.statement(*key));
         let end = self.numbering.end_marks.get(&id).map_or("", String::as_str);
-        b.text.decorated(prefix, &changes, statement, end)
+        #[cfg(feature = "csl")]
+        let replacements = self.citation_pages.as_ref().and_then(|c| c.changes.get(&id));
+        #[cfg(not(feature = "csl"))]
+        let replacements = None;
+        b.text.decorated(prefix, &changes, statement, end, replacements)
     }
+    #[cfg(not(feature = "csl"))]
+    pub(super) fn note_key<'a>(&'a self, _id: BlockId, _span: usize, role: &'a Inline) -> Option<&'a Arc<str>> {
+        if let Inline::Footnote(key) = role { Some(key) } else { None }
+    }
+
     pub fn generated(&self, which: &str, labels: &Labels) -> String {
         let label = |id: &BlockId| labels.get(id).map_or("?", AsRef::as_ref);
         match which {

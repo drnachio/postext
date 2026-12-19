@@ -145,7 +145,7 @@ pub(super) fn loosen(
             let item = &mut items[i];
             sensitive.insert(item.id);
             let b = plan.chapters[item.id.chapter].block(item.id.index).unwrap();
-            let Content::Text { paragraph, .. } = &mut item.content else { continue };
+            let Content::Text { paragraph, generated: None, .. } = &mut item.content else { continue };
             let text = plan.outline.text(item.id, b, plan.labels, plan.exercises, &mut vec![]);
             let width = mode.measure(frame);
             let mut measures = Measures::uniform(&width);

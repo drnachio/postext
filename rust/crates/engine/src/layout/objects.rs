@@ -300,6 +300,20 @@ pub(super) fn build(
             Marks { bold: settings["labelBold"] != false, italic: settings["labelItalic"] == true, ..Marks::default() },
             Marks { italic: settings["descriptionItalic"] == true, ..Marks::default() },
         );
+        #[cfg(feature = "csl")]
+        let full = if let Some(source) = plan.outline.citation_pages.as_ref().and_then(|v| v.captions.get(key)) {
+            source.cited_caption(
+                &prefix,
+                Marks {
+                    bold: settings["labelBold"] != false,
+                    italic: settings["labelItalic"] == true,
+                    ..Marks::default()
+                },
+                settings["descriptionItalic"] == true,
+            )
+        } else {
+            full
+        };
         let paragraph = worker.text(&full, full.units(), &c, &Measures::uniform(&width))?;
         depth += dim(&settings["gap"], page.dpi, c.text.size, 0.0);
         paragraph_lines(&paragraph, 0.0, depth, LineRole::Caption, &mut lines);

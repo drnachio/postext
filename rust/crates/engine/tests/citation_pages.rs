@@ -1,0 +1,145 @@
+#![cfg(feature = "csl")]
+use postext_engine::{
+    Chapter, Document, Edit, Engine, Inline, Snapshot,
+    vdt::{GeneratedKind, Role},
+};
+use serde_json::{Value, json};
+const BIB: &str = "\n\n:::references{format=bibtex}\n@book{a, author={Cole, Les}, title={A useful book}, year=2020, publisher={Example Press}}\n@book{b, author={García, Ana and Tan, Wei}, title={The second book}, year=2019, publisher={Publishing House}}\n:::\n";
+fn engine() -> Engine {
+    let mut e = Engine::new();
+    for data in [
+        &include_bytes!("../../../../packages/postext-cli/fonts/EBGaramond-400.ttf")[..],
+        &include_bytes!("../../../../packages/postext-cli/fonts/EBGaramond-400i.ttf")[..],
+        &include_bytes!("../../../../packages/postext-cli/fonts/EBGaramond-700.ttf")[..],
+    ] {
+        e.register_font("EB Garamond", data).unwrap();
+    }
+    e
+}
+fn document(source: &str, settings: Value) -> Document {
+    Document::book(
+        "Book",
+        "en",
+        vec![Chapter::new("source.md", "", source)],
+        json!({"citations":settings,"layout":{"layoutType":"single"},"bodyText":{"hyphenation":{"enabled":false}}}),
+    )
+    .unwrap()
+}
+fn compose(raw: &str, cfg: Value) -> Snapshot {
+    engine().compose(&document(&(raw.to_owned() + BIB), cfg)).unwrap()
+}
+fn text(v: &Snapshot) -> Vec<&str> {
+    v.reading_order().filter_map(|i| i.text.map(|t| t.value.as_ref())).collect()
+}
+#[test]
+fn an_expansion_after_a_surrogate_pair_maps_back_to_one_authored_range() {
+    let raw = "𝄞 Before [@a], after.";
+    let v = compose(raw, json!({}));
+    let order = text(&v);
+    assert_eq!(
+        order,
+        ["𝄞 Before (Cole, 2020), after.", "References", "Cole, L. (2020). A useful book. Example Press."]
+    );
+    let mut content = v.reading_order();
+    let first = content.next().unwrap();
+    let resolved = first.text.unwrap();
+    let citation = resolved.spans.iter().find(|r| matches!(&r.role,Inline::Link(link) if &**link=="#ref-a")).unwrap();
+    let src = resolved.original_range(citation.range.clone()).unwrap();
+    assert_eq!(&raw[v.source_units(first.id, src).unwrap().bytes()], "[@a]");
+    let rest = resolved.spans.last().unwrap();
+    let src = resolved.original_range(rest.range.clone()).unwrap();
+    assert_eq!(&raw[v.source_units(first.id, src).unwrap().bytes()], ", after.");
+    let title = content.next().unwrap();
+    let work = content.next().unwrap();
+    assert_eq!(title.id, work.id);
+    assert_eq!(v.anchor("ref-a"), Some(work.id));
+    let g = work.first.generated.as_ref().unwrap();
+    assert!(matches!(&g.kind,GeneratedKind::BibliographyEntry(id) if &**id=="a"));
+    assert_ne!(title.first.generated.as_ref().unwrap().ordinal, g.ordinal);
+    assert_eq!(v.line_source(work.first, &work.first.lines[0]).unwrap().bytes().len(), 0);
+    assert!(!v.diagnostics().iter().any(|d| matches!(d.code, "specialized-source" | "unsupported-directive")));
+}
+#[test]
+fn repeats_are_filtered_without_losing_their_original_keys() {
+    let raw = "Read [@b].\n\n:::bibliography{scope=new title=\"First list\"}\n:::\n\nThen [@a; @b].\n\n:::bibliography{scope=new title=\"Second list\"}\n:::";
+    let v = compose(raw, json!({"style":"ieee"}));
+    let t = text(&v);
+    assert_eq!(t.len(), 6);
+    assert_eq!(t[0], "Read [1].");
+    assert_eq!((t[1], t[4]), ("First list", "Second list"));
+    assert!(t[2].starts_with("[1]\u{2002}A. García"));
+    assert!(t[5].starts_with("[2]\u{2002}L. Cole"));
+    let v = compose("Read [@b] and [@a; @unknown].", json!({"bibliography":{"auto":false}}));
+    assert_eq!(text(&v).len(), 1);
+    assert!(text(&v)[0].contains("@unknown"));
+    assert!(v.diagnostics().iter().any(|d| d.code == "unknown-citation-key"));
+}
+#[test]
+fn inline_and_authored_note_calls_share_the_same_counter() {
+    let v = compose("Observe [^n] and [@a].\n\n[^n]: Read [@b].", json!({"style":"chicago-notes-bibliography"}));
+    let page = v.page(0).unwrap();
+    let notes = page.notes().collect::<Vec<_>>();
+    assert_eq!(notes.len(), 2);
+    assert_eq!(page.fragments[0].lines[0].text(), "Observe 1 and 2.");
+    assert!(notes[0].lines[0].text().starts_with("1\u{2002}Read Ana García"));
+    assert!(notes[1].lines[0].text().starts_with("2\u{2002}Les Cole"));
+    assert!(
+        v.reading_order().filter(|r| matches!(r.first.role, Role::Note(_))).all(|r| !r
+            .text
+            .unwrap()
+            .value
+            .contains("[@"))
+    );
+}
+#[test]
+fn editing_a_reference_invalidates_dependent_text_and_its_generated_list() {
+    let engine = engine();
+    let s = format!("Read [@a].\n\n:::pagebreak\n\nMore [@b].{BIB}");
+    let mut session = engine.session(document(&s, json!({}))).unwrap();
+    let v = session.compose().unwrap();
+    let i = s.find("Cole").unwrap();
+    let update = session.edit(Edit::new(&v, 0, i..i + 4, "Young")).unwrap();
+    let after = &update.snapshot;
+    assert!(text(&v)[0].contains("(Cole, 2020)"));
+    assert!(text(after)[0].contains("(Young, 2020)"));
+    assert!(after.pages().eq(engine.compose(after.document()).unwrap().pages()));
+    assert!(update.damage.iter().any(|d| d.page == 0));
+}
+
+#[test]
+#[cfg(feature = "publication")]
+fn generated_links_and_backlinks_survive_logical_export() {
+    let v = compose("One [@a], another [@a], then @b.", json!({"style":"chicago-notes-bibliography"}));
+    let source = v.manuscript();
+    assert!(std::ptr::eq(v.citations().unwrap(), source.citations().unwrap()));
+    let html = String::from_utf8(v.export(postext_engine::Format::HtmlReflowable).unwrap().bytes).unwrap();
+    assert!(!html.contains("[@"));
+    assert_eq!(html.matches("role=\"doc-noteref\"").count(), 3);
+    assert_eq!(html.matches("role=\"doc-footnote\"").count(), 3);
+    let mut ids = std::collections::BTreeSet::new();
+    for suffix in html.split(" id=\"").skip(1) {
+        let key = suffix.split('"').next().unwrap();
+        assert!(ids.insert(key), "duplicate {key}");
+    }
+    for suffix in html.split(" href=\"#").skip(1) {
+        let key = suffix.split('"').next().unwrap();
+        assert!(ids.contains(key), "unresolved {key}");
+    }
+}
+#[test]
+fn generated_note_calls_are_renumbered_with_their_areas() {
+    let e = engine();
+    let d = document(
+        &format!("First [@a].\n\n:::pagebreak\n\nSecond [@b].{BIB}"),
+        json!({"style":"chicago-notes-bibliography"}),
+    );
+    let mut cfg = d.config().clone();
+    cfg["footnotes"] = json!({"numbering":"page"});
+    let v = e.compose(&d.with_config(cfg).unwrap()).unwrap();
+    assert_eq!(v.page_count(), 2);
+    for p in v.pages() {
+        assert_eq!(p.notes().count(), 1);
+        assert!(p.notes().next().unwrap().lines[0].text().starts_with('1'));
+        assert!(p.fragments[0].lines[0].text().ends_with("1."));
+    }
+}

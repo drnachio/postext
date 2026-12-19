@@ -149,11 +149,21 @@ fn role(r: &Role) -> &str {
 }
 
 fn fragment(view: &Snapshot, f: &Fragment, glyphs: bool) -> Value {
-    let mut item = json!({"block":block(f.block),"source":view.source(f.block).map(source),
+    let mut item = json!({"block":block(f.block),"source":view.fragment_source(f).map(source),
         "kind":view.interchange_kind(f),"role":role(&f.role),"parent":f.parent,"bounds":rect(f.bounds),
         "column":f.column,"firstLine":f.first_line,"last":f.last,"floating":f.floating,"transform":f.transform.0,
         "language":f.language.as_ref(),"anchor":f.anchor.as_deref(),"object":f.object.as_deref().map(object),
         "lines":f.lines.iter().map(|l|line(view,Some(f),l,glyphs)).collect::<Vec<_>>()});
+    if let Some(g) = &f.generated {
+        use postext_engine::vdt::GeneratedKind;
+        let (kind, key) = match &g.kind {
+            GeneratedKind::BibliographyHeading => ("bibliographyHeading", None),
+            GeneratedKind::BibliographyEntry(id) => ("bibliographyEntry", Some(id.as_ref())),
+            GeneratedKind::CitationNote(id) => ("citationNote", Some(id.as_ref())),
+            _ => ("other", None),
+        };
+        item["generated"] = json!({"ordinal":g.ordinal,"kind":kind,"key":key,"before":g.before});
+    }
     match &f.role {
         Role::Heading(n) | Role::ListItem(n) => item["level"] = json!(n),
         Role::Note(key) => item["note"] = json!(key.as_ref()),

@@ -333,7 +333,7 @@ fn fragment(plan: &Geometry<'_>, item: &Item, slice: &Slice, frame: Rect) -> Fra
     let mut lines = Vec::new();
     let mut object = None;
     match &item.content {
-        Content::Text { paragraph, kind, marker } => {
+        Content::Text { paragraph, kind, marker, .. } => {
             if let Some(line) = marker
                 && slice.lines.start == 0
             {
@@ -361,6 +361,10 @@ fn fragment(plan: &Geometry<'_>, item: &Item, slice: &Slice, frame: Rect) -> Fra
     Fragment {
         parent: None,
         callout,
+        generated: match &item.content {
+            Content::Text { generated, .. } => generated.clone(),
+            _ => None,
+        },
         caption: match &item.content {
             Content::Display(d) => d.caption.clone(),
             _ => None,
