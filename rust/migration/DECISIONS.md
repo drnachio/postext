@@ -632,3 +632,37 @@ or transmits a document.
 Keep the reference citation processor's scope explicit. The repository's
 numbered fixture demonstrates first-citation order. Formatting arbitrary
 CSL styles is a separate capability that requires its own parity tests.
+
+## 030 — Interpret the existing CSL data in Rust
+
+Keep the style and locale sources under `packages/postext-citeproc/csl`.
+Preserve the attribution, licenses, and local extensions described in
+[the original notices](../../packages/postext-citeproc/THIRD_PARTY_LICENSES.md).
+Implement the [CSL vocabulary](https://docs.citationstyles.org/en/stable/specification.html)
+as bounded rules for structured text, retaining formatting, links and
+labels until encoding. Do not copy citeproc-js into the library. It remains
+the independent reference in the established JS package. Separate style
+parsing and immutable locale data from document-specific disambiguation,
+numbering, note context and bibliography sorting. Distinguish citation
+identifiers, visible text, rich output and source ranges.
+
+An isolated evaluation of [Hayagriva](https://github.com/typst/hayagriva)
+0.10.1 with defaults off and `csl-json` on parsed the APA article and many
+other cases. Citationberg 0.7.0 rejected the three shipped 2015 GB/T styles
+with multiple language layouts, affecting 69 of 508 control cases.
+The candidate dependency graph contained 51 new package names including
+the experiment binary. The direct driver also requires adaptation for
+Postext locators, rich affixes, narrative modes and HTML conventions.
+This is a compatibility finding about these inputs, not a general
+assessment of Hayagriva's CSL conformance. The archived
+[citeproc-rs](https://github.com/zotero/citeproc-rs) is another potential
+reference. Keep both out of the mandatory dependency graph. Reuse the
+workspace's XML reader, compressed data and CSL-JSON records.
+
+Offer the processor explicitly to Rust callers. Retain the numbered
+reference policy for callers that request it. Resolve configured styles
+in the native CLI. If a style cannot be honored, surface the limitation.
+No system font discovery, file resolution, network or host locale calls
+are allowed in the processor. Treat terms, rich input and attribute values
+as data, enforce size and recursion ceilings and reject external entities.
+Use the full differential matrix before retiring any existing adapter.

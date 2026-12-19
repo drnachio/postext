@@ -952,3 +952,45 @@ higher than the host (0.734 vs 0.441 and 0.350 ms). The timestamped ZIP
 bytes, XML and diagnostics agree throughout. These small fixtures use
 citation-order labels and original graphics. Measure real CSL styles and
 raster conversion separately.
+
+### CSL before the formatter migration
+
+The [control](csl-host.mjs) uses the same citeproc-js adapter in both
+1.149.1 host configurations. Build the public packages and run the
+following commands from the root with a fresh output directory.
+
+```sh
+for backend in wasm native
+do
+  POSTEXT_ENGINE="$backend" node rust/migration/csl-host.mjs \
+    "$out/csl-$backend" > "$out/csl-$backend-timing"
+done
+cmp "$out/csl-wasm" "$out/csl-native"
+```
+
+The [WASM host](baseline/csl-wasm.json) and
+[addon host](baseline/csl-native.json) agreed on 508 complete records,
+5,659 citations and 4,295 bibliography entries. Inputs include the
+article's BibTeX, the full 22 × 21 style and locale product, option
+overrides for each style, and one custom CSL XML document. The control
+includes both labelled and unlabelled bibliographies, explicit locators,
+suppress-author, note positions, unavailable keys, HTML affixes, uncited
+works, repeated authors and multilingual data.
+
+Each timed iteration constructs a processor, cites the clusters and
+requests the bibliography and numbering map. The six cases have 101
+observations each. Checks are outside the timed interval. Milliseconds,
+nearest rank, same reference Mac and Node as the scholarly controls.
+
+| Workload | WASM host p50/95/99 | Addon host p50/95/99 |
+| --- | --- | --- |
+| Research article, APA | 8.817/14.434/27.485 | 8.757/14.878/29.333 |
+| APA, Spanish | 14.794/18.661/35.970 | 14.563/17.798/34.482 |
+| IEEE, US English | 4.535/8.048/9.285 | 4.522/8.150/8.833 |
+| GB/T 7714 2015 numeric, Simplified Chinese | 6.020/9.779/11.385 | 6.064/9.867/11.946 |
+| SIST 02, Japanese | 3.364/6.804/7.883 | 3.326/6.499/6.538 |
+| Chicago notes, US English | 35.877/48.916/58.387 | 36.200/40.917/58.206 |
+
+Peak RSS of the whole Node processes was 543,504 and 543,440 KiB.
+Creation alone took 17.428 ms at p50 on the Chicago WASM host. Expose
+style reuse separately from the cost of processing edited references.
