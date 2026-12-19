@@ -34,8 +34,24 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let title = fm["title"].as_str().ok_or("missing title")?;
         let source = input["markdown"].as_str().ok_or("missing markdown")?;
         let now = Instant::now();
-        let doc = Document::book(title, "en-us", vec![Chapter::new("thesis.md", "", source)], input["config"].clone())?
-            .with_chapter_metadata(0, input["metadata"].clone())?;
+        let doc = if let Some(svg) = input["svg"].as_str() {
+            use postext_engine::{CONFIG_VERSION, OpenOptions};
+            use std::collections::BTreeMap;
+            let manifest = json!({"version":2,"id":"art","name":title,"locale":"en-us",
+                "configVersion":CONFIG_VERSION,"config":input["config"],
+                "chapters":[{"file":"thesis.md","title":""}],
+                "resources":[{"id":"map","kind":"svg","file":"resources/map.svg",
+                    "typeId":"figure","width":200,"height":100}]});
+            let files: BTreeMap<String, Arc<[u8]>> = BTreeMap::from([
+                ("preset.json".into(), Arc::from(manifest.to_string().into_bytes())),
+                ("thesis.md".into(), Arc::from(source.as_bytes())),
+                ("resources/map.svg".into(), Arc::from(svg.as_bytes())),
+            ]);
+            OpenOptions::default().from_provider(Arc::new(files))?
+        } else {
+            Document::book(title, "en-us", vec![Chapter::new("thesis.md", "", source)], input["config"].clone())?
+        }
+        .with_chapter_metadata(0, input["metadata"].clone())?;
         let view = engine.compose(&doc)?;
         let layout = now.elapsed().as_secs_f64() * 1000.;
         let mut options = ExportOptions::default();
@@ -81,7 +97,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         fs::write(out.join(format!("{id}.pdf")), &result.bytes)?;
         let mut stats = json!({"id":id,"pages":view.page_count(),"size":result.bytes.len(),"layout":layout,"publish":time,"warnings":result.diagnostics.iter().map(|d|d.code).collect::<Vec<_>>()});
         assert_eq!(result.bytes, call()?.bytes);
-        if bench && matches!(id.get(..2), Some("04" | "12" | "13" | "23" | "34" | "36" | "52" | "56" | "60" | "63")) {
+        if bench
+            && matches!(
+                id.get(..2),
+                Some("04" | "12" | "13" | "23" | "34" | "36" | "52" | "56" | "60" | "63" | "71" | "76" | "90")
+            )
+        {
             let mut times = vec![];
             for _ in 0..101 {
                 let start = Instant::now();

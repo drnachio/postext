@@ -1247,3 +1247,58 @@ changed bytes, adding nine bytes per page. Concurrent SDK and validation
 jobs ran during the repeat. Its case 04 took 6.3673/9.3878/11.9067 ms,
 with the same 90,227 bytes. Retain both samples to make the scheduling
 sensitivity explicit.
+
+### Vector artwork controls
+
+Measure the existing Markdown route before changing the PDF image
+writer. The [twenty controls](pdf-vector.mjs) cover 27 pages, including
+an eight-page repetition of the same 250-curve illustration. In each
+pair, use the same local TTF file, resource bytes, default body language,
+metadata, chapter text, date and PDF conformance request. The JS hosts
+use the installed publication entry points and the native probe opens a
+virtual project. All inputs are in the output directory. Set `out` to a
+fresh directory and `verapdf` to the validator executable.
+
+```sh
+for be in wasm native
+do
+  POSTEXT_ENGINE="$be" node rust/migration/pdf-host.mjs "$out/$be" --vector --bench > "$out/$be.json"
+done
+diff -rq "$out/wasm" "$out/native"
+python3 rust/migration/pdf-validate.py "$out/wasm/cases.ndjson" "$out/wasm" "$verapdf"
+cargo build --manifest-path rust/Cargo.toml --release --locked --all-features -p postext-engine --example pdf_probe
+env PATH='' "$PWD/rust/target/release/examples/pdf_probe" "$out/raster" --bench \
+  < "$out/wasm/cases.ndjson" > "$out/raster.json"
+python3 rust/migration/pdf-diff.py "$out/wasm" "$out/raster"
+python3 rust/migration/pdf-paint.py "$out/wasm" "$out/raster" --exact-pixels
+```
+
+Both JS hosts returned the same files byte for byte and registered no
+missing fonts. [39 validator checks](results/pdf/vector-host-validators.ndjson)
+passed. The host emitted `missingImage` for the gradient stroke and filter,
+and `pdfaTransparency` for the opaque target. The following wall times are
+from a heavily contended M4, with concurrent video encoding and compilation
+and one-minute system load above 150. Retain them as a record of the
+starting state. Do not compare them with runs under normal scheduling.
+
+| Plate | [WASM host](baseline/pdf-vector-wasm.json) p50/95/99 ms | [Addon host](baseline/pdf-vector-native.json) p50/95/99 ms | Host bytes |
+| --- | ---: | ---: | ---: |
+| 71, four shapes | 90.28/227.69/295.50 | 61.97/231.73/261.75 | 11,687 |
+| 76, eight placements | 170.98/295.00/368.19 | 158.51/308.26/386.13 | 22,409 |
+| 90, one placement | 157.49/278.02/297.11 | 145.05/263.88/342.74 | 17,871 |
+
+The [first native probe](baseline/pdf-vector-raster-debug.json) reported
+`pdfRasterizedSvg` in every document. Debug times are diagnostic only.
+All [27 painted pages differed](results/pdf/vector-raster-pixels.ndjson).
+[The structure comparison](results/pdf/vector-raster-structure.ndjson)
+found missing layout attributes on every figure and different extracted
+text and words for SVG text. Poppler also appended a NUL in its display
+of a literal ASCII Alt string. MuPDF read the expected alternative and
+the PDF string itself contained no trailing zero. Keep the two readers
+independent. After changing the writer, keep `raster` and repeat the same
+probe with a fresh `candidate` path. Compare the cropped illustrations
+at 288 dpi including all placements.
+
+```sh
+python3 rust/migration/pdf-vector.py "$out/wasm" "$out/raster" "$out/candidate" --require-reuse
+```

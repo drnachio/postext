@@ -801,3 +801,29 @@ exporter from shifting glyphs independently of the VDT. Screen gray and
 process output are distinct policies. A rendering override cannot alter
 the persisted project. Negative proofs invert artwork before marks. See
 [print controls](BENCHMARKS.md#physical-sheets-and-colour-controls).
+
+## 036 · Preserve vector artwork at the PDF boundary
+
+A figure belongs to the logical document at each occurrence. Its drawing
+payload can be shared. Resolve local bytes and fonts through the same
+snapshot as the CPU renderer. Normalize the drawing through the existing
+SVG parser. Keep supported paths, clipping, transparent groups and gradient
+paints in a PDF Form XObject with its own resources and a bounded view
+box. Put the placement transform and the figure's alternative on the page.
+This lets two placements reuse a drawing across sizes without losing
+separate semantic owners. Do not fetch a URL or discover system fonts.
+
+Approve the entire normalized subtree before emitting any PDF resources.
+A partially supported tree must never leave a partially rendered figure.
+When an effect needs sampling, use the CPU renderer under the existing
+pixel and cancellation limits and report the fallback. Opaque-only
+profiles cannot contain a soft mask. Preserve the existing strict error
+policy for those targets. Compare both the original host and the previous
+native raster route. A missing-image placeholder, omitted clip, or
+non-isolated overlap on a host is a finding, not an instruction to erase
+an illustration. Retain the discrepancy for review.
+
+Use [the artwork controls](pdf-vector.mjs) and compare at least one plate
+repeated across pages with the same plate printed only once. Count
+distinct objects and compare the painted region. Looking only for a PDF
+Form resource misses empty forms, incorrect transforms and inverted masks.

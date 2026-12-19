@@ -2,6 +2,7 @@
 // through the installed entry points. Use a single local font file, one
 // explicit date and the real offline shaping host for both engines.
 import assert from 'node:assert/strict';
+import {vectors} from './pdf-vector.mjs';
 import {production} from './pdf-print.mjs';
 import {extra} from './pdf-extra.mjs';
 import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
@@ -51,10 +52,11 @@ const modes=[
   ['3b',both],['ua1'],['ua2'],['',{}],['',no],['2u',{},'plain'],
 ];
 const cases=[],times=[];
+const vector=process.argv.includes('--vector');
 const printing=process.argv.includes('--print');
 const extended=process.argv.includes('--extended');
 const date='2026-12-12T10:00:00Z';
-for(const [i,[group,settings={},variant='',options]] of (printing?production:extended?extra:modes).entries()){
+for(const [i,[group,settings={},variant='',options]] of (vector?vectors:printing?production:extended?extra:modes).entries()){
   const flavours=group.split(' ').filter(Boolean);
   const conformance=flavours.map(f=>f.startsWith('ua')?'pdfua-'+f.slice(2):'pdfa-'+f);
   const config={...base,pdfGeneration:{...settings,conformance}};
@@ -64,21 +66,26 @@ for(const [i,[group,settings={},variant='',options]] of (printing?production:ext
   }
   if(variant==='press')config.print={standard:'pdfx4',outputProfile:'fogra39'};
   const meta=variant==='article'?article:metadata;
-  const raw=printing?'# Spring\n\nField guide to leaves. [Read](https://example.net).\n\n## Method\n\nA shaded leaf.':extended?variant:variant==='plain'?'First paragraph. Test of an office ligature, accents and punctuation.\n\nAnother line about the light in Málaga.':markdown;
-  const id=String(i+(printing?51:extended?31:1)).padStart(2,'0')+'-'+(group.replaceAll(' ','-')||'default');
+  const raw=vector?Array.from({length:variant.copies},(_,n)=>'![Plate '+(n+1)+'](map.svg)').join('\n\n:::pagebreak\n\n'):printing?'# Spring\n\nField guide to leaves. [Read](https://example.net).\n\n## Method\n\nA shaded leaf.':extended?variant:variant==='plain'?'First paragraph. Test of an office ligature, accents and punctuation.\n\nAnother line about the light in Málaga.':markdown;
+  const id=vector?(i+71)+'-'+variant.name:String(i+(printing?51:extended?31:1)).padStart(2,'0')+'-'+(group.replaceAll(' ','-')||'default');
   const spec={id,flavours,date,config,metadata:meta,markdown:raw,...(options?{options}:{})};
+  if(vector)spec.svg=variant.svg;
   const warnings=[];
   const opts={...options,fontProvider:async()=>font.slice(),date:new Date(date),onWarning:w=>warnings.push(w.kind),
     ...(config.print?{outputProfile:profile}:{}),archiveSources:{markdown:[{name:'thesis.md',text:raw}],config}};
+  const resources=vector?[{id:'map',kind:'svg',typeId:'figure',createdAt:0,updatedAt:0,
+    svg:{fileId:'map.svg',width:200,height:100}}]:undefined;
+  if(vector)opts.resourceBytes=id=>id==='map.svg'?new TextEncoder().encode(variant.svg):undefined;
   const t=performance.now();
-  const doc=p.buildDocument({markdown:raw,metadata:meta},config);
+  const doc=p.buildDocument({markdown:raw,metadata:meta,resources},config);
+  if(vector)assert.equal(doc.pages.length,variant.copies);
   const mid=performance.now();
   const bytes=await pdf.renderToPdf(doc,opts);
   const end=performance.now();
   write(id+'.pdf',bytes);
   cases.push(spec);
   const record={id,pages:doc.pages.length,size:bytes.length,warnings,layout:mid-t,publish:end-mid};
-  if(process.argv.includes('--bench')&&(printing?[1,5,9,12]:extended?[3,5]:[3,11,12,22]).includes(i)){
+  if(process.argv.includes('--bench')&&(vector?[0,5,19]:printing?[1,5,9,12]:extended?[3,5]:[3,11,12,22]).includes(i)){
     record.samples=[];
     for(let n=0;n<101;n++){
       const start=performance.now();
