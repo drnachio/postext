@@ -1,0 +1,56 @@
+//! Build-local parameters. A preview or chapter export cannot silently
+//! remove content from a project when the author saves their next edit.
+use super::{BTreeSet, Document, Error, OnceLock, Result, Sequence, Value};
+
+impl Document {
+    /// Validated relative paths in the complete project, in byte order.
+    /// Requires a provider that can enumerate its files. Does not read assets.
+    pub fn file_names(&self) -> Result<BTreeSet<String>> {
+        let mut paths = self.project.files.paths()?;
+        if self.project.synthetic {
+            paths.insert("preset.json".into());
+            paths.extend(self.chapters().chain(self.project.retained.iter()).map(|chapter| chapter.file.to_string()));
+        }
+        Ok(paths)
+    }
+
+    /// Build a revision using a replacement for the **resolved** settings.
+    /// Start from [Document::config] to retain version pins and localization.
+    /// The project manifest, resource and font declarations remain unchanged.
+    /// This override is temporary and is not included in [Document::to_bundle].
+    pub fn with_config(&self, config: Value) -> Result<Self> {
+        if !config.is_object() {
+            return Err(Error::Configuration("expected an object".into()));
+        }
+        if &config == self.config() {
+            return Ok(self.clone());
+        }
+        let mut project = (*self.project).clone();
+        project.config = config;
+        project.styles = OnceLock::new();
+        Ok(Self { project: project.into(), chapters: self.chapters.clone(), revision: self.revision + 1 })
+    }
+
+    /// Compose only the given zero-based chapters of this revision, in
+    /// the specified order. Each chapter may appear once. Source positions
+    /// in the new revision refer to this order. A save still preserves all
+    /// the chapters in their original order, including their latest edits.
+    pub fn select_chapters(&self, indices: &[usize]) -> Result<Self> {
+        let keep: BTreeSet<_> = indices.iter().copied().collect();
+        if indices.is_empty() || indices.len() != keep.len() || keep.last().is_some_and(|&i| i >= self.chapter_count())
+        {
+            return Err(Error::InvalidPosition);
+        }
+        if indices.iter().copied().eq(0..self.chapter_count()) {
+            return Ok(self.clone());
+        }
+        let mut project = (*self.project).clone();
+        let omitted = self.chapters().enumerate().filter(|(i, _)| !keep.contains(i)).map(|(_, c)| c);
+        project.retained = project.retained.iter().chain(omitted).cloned().collect();
+        let chapters = Sequence::from_items(indices.iter().map(|&i| {
+            let chapter = self.chapter(i).unwrap();
+            (chapter.clone(), chapter.source.len())
+        }));
+        Ok(Self { project: project.into(), chapters, revision: self.revision + 1 })
+    }
+}

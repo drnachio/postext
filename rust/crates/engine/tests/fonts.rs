@@ -106,3 +106,19 @@ fn malformed_fonts_and_variable_instances_are_isolated() {
     let _ = t.shape(heavy, "AVATAR", &ShapeOptions::default()).unwrap();
     assert_eq!(initial, t.shape(thin, "AVATAR", &ShapeOptions::default()).unwrap());
 }
+
+#[test]
+#[cfg(feature = "bundled-fonts")]
+fn register_faces_without_guessing_from_file_names() {
+    use postext_engine::{FontDescriptor, FontLibrary};
+    for (_, face) in FontLibrary::bundled().unwrap().iter() {
+        let read = FontDescriptor::inspect(face.bytes().clone(), 0).unwrap();
+        let expected = face.descriptor();
+        assert_eq!(read.family, expected.family);
+        assert_eq!(read.weight, expected.weight);
+        assert_eq!(read.italic, expected.italic);
+        assert!(!read.redistributable);
+        assert!(FontDescriptor::inspect(face.bytes().clone(), 1).is_err());
+    }
+    assert!(FontDescriptor::inspect(&b"bad"[..], 0).is_err());
+}

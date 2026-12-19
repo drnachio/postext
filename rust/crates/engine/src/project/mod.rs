@@ -6,6 +6,7 @@ mod layers;
 mod locale;
 mod manifest;
 mod migrate;
+mod revision;
 mod signals;
 
 use crate::sequence::Sequence;
@@ -148,6 +149,7 @@ impl OpenOptions {
             }
         }
         let meta = Project {
+            retained: Arc::default(),
             tag: edition.tag,
             meta: edition_meta,
             config,
@@ -231,7 +233,9 @@ impl Resource {
     }
 }
 
+#[derive(Clone)]
 struct Project {
+    retained: Arc<[Chapter]>,
     tag: String,
     meta: Value,
     config: Value,
@@ -310,6 +314,7 @@ impl Document {
         let limits = Limits::default();
         let provider: BTreeMap<String, Arc<[u8]>> = BTreeMap::new();
         let project = Project {
+            retained: Arc::default(),
             tag: locale.to_owned(),
             meta: json!({"name":name}),
             config,
@@ -458,18 +463,25 @@ impl Document {
     /// Deterministic ZIP with all project files and the current Markdown.
     /// Preserve the source manifest and untouched editions byte for byte.
     pub fn to_bundle(&self) -> Result<Vec<u8>> {
+        files::pack(&self.files()?, self.project.limits)
+    }
+
+    /// Materialize a save or unpack operation. Includes all locales, extra
+    /// attachments and current Markdown, even for chapters omitted from a build.
+    /// Use [Document::file] instead to fetch individual original assets lazily.
+    pub fn files(&self) -> Result<BTreeMap<String, Arc<[u8]>>> {
         let mut files = self.project.files.collect()?;
         if self.project.synthetic {
             files.insert("preset.json".into(), self.manifest().to_string().into_bytes().into());
         }
         let mut seen = BTreeSet::new();
-        for chapter in self.chapters() {
+        for chapter in self.chapters().chain(self.project.retained.iter()) {
             let bytes: Arc<[u8]> = chapter.source.text().as_bytes().into();
             if !seen.insert(chapter.file.as_ref()) && files.get(&*chapter.file) != Some(&bytes) {
                 return Err(Error::Archive(format!("conflicting edits to {}", chapter.file)));
             }
             files.insert(chapter.file.to_string(), bytes);
         }
-        files::pack(&files, self.project.limits)
+        Ok(files)
     }
 }

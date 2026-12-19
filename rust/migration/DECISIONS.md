@@ -490,3 +490,29 @@ A downstream crate must resolve the ordinary transitive registry crate.
 Compare actual shaping, geometry, edits and exported bytes in both builds.
 The current release stays on its existing public API until the checks
 pass. No new crate registration or publishing credentials are needed.
+
+## 024 — Ship an explicit native executable over the same SDK
+
+The existing command clients invoke a separately downloaded program. Changing
+that executable under them would make an unsupported option look like a
+successful publication. Keep the existing distribution and introduce
+`postext-native` under a Cargo feature. This binary must call the public
+in-process API, work with an empty PATH, and have no download or child
+process fallback. Reuse the version, command, status, outputs, pages,
+warnings and timings fields of the current JSON protocol. A request outside
+its implemented command and option set fails with a usage error. Do not
+substitute a different export, content policy, proof or accessibility claim.
+
+Paths, stdin, argument decoding, filesystem output and formatting the
+response belong to the executable. Parsing, edition resolution, selection,
+geometry, checks and encoders belong to the engine. A build may temporarily
+override the *resolved* configuration and chapter selection. These choices
+must neither rewrite the source manifest nor drop edits from an unselected
+chapter on save. Retain the immutable provider, validated file index,
+source buffers and font bytes. Each generated archive must have deterministic
+ordering and dates. Only explicit packing of loose inputs creates a new
+manifest. No implicit system font lookup and no network font service.
+
+Exercise both the source checkout and the packaged registry layout with
+the old command clients. Keep this entry point opt-in until the full CLI
+surface, validator outcomes and user-visible diagnostics have parity.

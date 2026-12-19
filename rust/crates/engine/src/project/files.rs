@@ -155,15 +155,23 @@ impl Files {
         Ok(bytes)
     }
 
-    pub fn collect(&self) -> Result<BTreeMap<String, Arc<[u8]>>> {
-        let mut all = BTreeMap::new();
-        for name in self.provider.paths()? {
+    pub fn paths(&self) -> Result<std::collections::BTreeSet<String>> {
+        let names = self.provider.paths()?;
+        if names.len() > self.limits.files {
+            return Err(Error::Limit("file count"));
+        }
+        let mut keys = std::collections::BTreeSet::new();
+        for name in names {
             let key = path(&name)?;
-            if all.insert(key.to_owned(), self.read(key)?).is_some() {
+            if !keys.insert(key.to_owned()) {
                 return Err(Error::Archive(format!("duplicate path {key}")));
             }
         }
-        Ok(all)
+        Ok(keys)
+    }
+
+    pub fn collect(&self) -> Result<BTreeMap<String, Arc<[u8]>>> {
+        self.paths()?.into_iter().map(|name| Ok((name.clone(), self.read(&name)?))).collect()
     }
 }
 

@@ -204,3 +204,43 @@ fn exact_float_parsing_and_design_only_projects() -> Result<()> {
     assert!(Document::book("X", "en", vec![Chapter::new("../bad", "", "")], json!({})).is_err());
     Ok(())
 }
+
+#[test]
+fn build_overrides_do_not_drop_omitted_edits_or_rewrite_the_edition() -> Result<()> {
+    for doc in [
+        Document::from_bundle(LANTERN)?,
+        Document::book(
+            "Short",
+            "en",
+            vec![Chapter::new("one.md", "One", "one"), Chapter::new("two.md", "Two", "two")],
+            json!({}),
+        )?,
+    ] {
+        let saved = doc.files()?;
+        let files = doc.file_names()?;
+        assert!(doc.select_chapters(&[]).is_err());
+        assert!(doc.select_chapters(&[0, 0]).is_err());
+        assert!(doc.select_chapters(&[2]).is_err());
+        assert!(doc.with_config(Value::Null).is_err());
+        let mut config = doc.config().clone();
+        config["buildTest"] = true.into();
+        let selected =
+            doc.replace(0, 0..0, "A")?.with_config(config)?.select_chapters(&[1, 0])?.select_chapters(&[0])?;
+        assert_eq!(selected.config()["buildTest"], true);
+        assert_eq!(selected.chapter_count(), 1);
+        assert_eq!(selected.chapter(0).unwrap().file, doc.chapter(1).unwrap().file);
+        assert_eq!(selected.file_names()?, files);
+        let reopened = Document::from_bundle(&selected.replace(0, 0..0, "B")?.to_bundle()?)?;
+        assert_eq!(reopened.chapter_count(), doc.chapter_count());
+        assert!(reopened.chapter(0).unwrap().source.text().starts_with('A'));
+        assert!(reopened.chapter(1).unwrap().source.text().starts_with('B'));
+        assert_eq!(reopened.manifest(), doc.manifest());
+        // Some historical rule pins depend on the presence of headings.
+        // Compare with the identical source edit without any build overrides.
+        let control = doc.replace(0, 0..0, "A")?.replace(1, 0..0, "B")?.to_bundle()?;
+        assert_eq!(reopened.to_bundle()?, control);
+        assert_eq!(reopened.config(), Document::from_bundle(&control)?.config());
+        assert_eq!(doc.files()?, saved);
+    }
+    Ok(())
+}

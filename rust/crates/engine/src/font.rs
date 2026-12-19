@@ -42,6 +42,27 @@ pub struct FontDescriptor {
 }
 
 impl FontDescriptor {
+    /// Read family, weight and slant from an OpenType, TrueType or WOFF2
+    /// face. The caller still controls registration and redistribution.
+    /// Prefer the typographic family to legacy style-linked family names.
+    pub fn inspect(input: impl Into<Arc<[u8]>>, index: u32) -> Result<Self> {
+        use postext_shaping::ttf_parser::name_id;
+        let bytes = sfnt(input.into())?;
+        let font = Face::parse(&bytes, index).map_err(|_| Error::InvalidFont("invalid face or index".into()))?;
+        let family = [name_id::TYPOGRAPHIC_FAMILY, name_id::FAMILY]
+            .into_iter()
+            .find_map(|id| {
+                font.names()
+                    .into_iter()
+                    .filter(|n| n.name_id == id)
+                    .filter_map(|n| n.to_string().filter(|s| !s.trim().is_empty()).map(|s| (n.language_id, s)))
+                    .min_by_key(|(language, _)| *language != 0x0409)
+                    .map(|(_, s)| s)
+            })
+            .ok_or_else(|| Error::InvalidFont("missing family name".into()))?;
+        Ok(Self { index, ..Self::new(family).style(font.weight().to_number(), font.is_italic() || font.is_oblique()) })
+    }
+
     /// The regular face of a named family, with no file redistribution.
     pub fn new(family: impl Into<Arc<str>>) -> Self {
         Self {
