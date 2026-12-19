@@ -732,7 +732,7 @@ Make sure that family is loaded before layout runs (see [Custom fonts](/en/docs/
 
 ## Markdown reading
 
-`markdown.compat` decides whether the engine reads GitHub Flavored Markdown besides Postext's own syntax (since postext 1.119), and `markdown.mathml` whether it reads MathML formulas (since postext 1.137). Both are book-wide settings, outside `bodyText`; in the Sandbox they are **Syntax** and **Read MathML** in Design › Typography › Markdown.
+`markdown.compat` decides whether the engine reads GitHub Flavored Markdown besides Postext's own syntax (since postext 1.119), and `markdown.mathml` whether it reads MathML formulas (since postext 1.137). These are book-wide settings, outside `bodyText`; in the Sandbox they are **Syntax** and **Read MathML** in Design › Typography › Markdown.
 
 <table>
   <thead>
@@ -756,6 +756,18 @@ Make sure that family is loaded before layout runs (see [Custom fonts](/en/docs/
       <td><code>true</code></td>
       <td>Reads a <code>&lt;math&gt;</code> element in the text as the formula it draws, from its TeX annotation when it has one (see <a href="/en/docs/document-format-inline#mathml-in-the-text">Document format › MathML in the text</a>). <code>false</code> prints its markup as text, as up to postext 1.136.</td>
     </tr>
+    <tr>
+      <td><code>trailingSpaceBreaks</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Under <code>'gfm'</code>, two or more spaces at the end of a line break the line there, as a <code>&#92;</code> at its end does (since postext 1.149). The spaces are not printed. <code>false</code> joins the line to the next with one space, as up to postext 1.148. A line that ends a paragraph, and a line inside a code fence, keep their spaces as they are.</td>
+    </tr>
+    <tr>
+      <td><code>figurePlacement</code></td>
+      <td><code>'here' | 'auto' | 'top' | 'bottom'</code></td>
+      <td><code>'here'</code></td>
+      <td>Where an image alone on its line and a diagram fence with no <code>placement</code> of their own go (since postext 1.149). A GitHub image with a title (<code>![alt](file.png "Caption")</code>) is already a numbered figure that floats like any resource; this setting moves the untitled ones too. <code>'here'</code> keeps them in the text where they are written; <code>'auto'</code>, <code>'top'</code> and <code>'bottom'</code> float them as <code>::ref</code> resources do (see <a href="/en/docs/document-format-resources#placement">Document format › Resources › Placement</a>).</td>
+    </tr>
   </tbody>
 </table>
 
@@ -764,7 +776,7 @@ Make sure that family is loaded before layout runs (see [Custom fonts](/en/docs/
 markdown: { compat: 'none' },
 ```
 
-Configurations stored under `configVersion` 22 or older are pinned to `markdown: { compat: 'none' }` when they are read (`pinLegacyMarkdown`), unless their chapters are known to hold none of these constructs, so no stored book changes its pages (see [Bundles written by postext 1.4 or earlier](/en/docs/configuration-bundles#bundles-written-by-postext-14-or-earlier)). Configurations stored under `configVersion` 26 or older are pinned to `markdown: { mathml: false }` the same way (`pinLegacyMathML`) when a chapter may hold `<math`, or when the chapters are not passed. A stored configuration keeps `markdown` only when `compat` is `'none'` or `mathml` is `false`. The command line sets it for one run with `--markdown gfm|none` (see [Command line](/en/docs/command-line#options-for-every-book)).
+Configurations stored under `configVersion` 22 or older are pinned to `markdown: { compat: 'none' }` when they are read (`pinLegacyMarkdown`), unless their chapters are known to hold none of these constructs, so no stored book changes its pages (see [Bundles written by postext 1.4 or earlier](/en/docs/configuration-bundles#bundles-written-by-postext-14-or-earlier)). Configurations stored under `configVersion` 26 or older are pinned to `markdown: { mathml: false }` the same way (`pinLegacyMathML`) when a chapter may hold `<math`, or when the chapters are not passed. Configurations stored under `configVersion` 28 or older are pinned to `markdown: { trailingSpaceBreaks: false }` (`pinLegacySpaceBreaks`) when a chapter may end a line with two spaces before another line of the same paragraph, or when the chapters are not passed. A stored configuration keeps `markdown` only when `compat` is `'none'`, `mathml` or `trailingSpaceBreaks` is `false`, or `figurePlacement` is not `'here'`. The command line sets it for one run with `--markdown gfm|none` (see [Command line](/en/docs/command-line#options-for-every-book)).
 ### Word spacing and given paragraph line breaks
 
 Since postext 1.140, two typographic precision controls are available across Canvas, HTML, EPUB and PDF:

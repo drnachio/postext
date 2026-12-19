@@ -2,8 +2,8 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://postext.dev/schemas/postext-config.schema.json",
   "title": "Postext configuration (PostextConfig)",
-  "description": "The whole design of a document. Every field is optional: what is left out\ntakes its default. Generated from the engine's TypeScript types for configVersion 28: a preset.json's \"config\", a --config file, a design's settings. Every field is optional; `postext config --effective` prints what each comes to with the defaults filled in.",
-  "x-postext-configVersion": 28,
+  "description": "The whole design of a document. Every field is optional: what is left out\ntakes its default. Generated from the engine's TypeScript types for configVersion 29: a preset.json's \"config\", a --config file, a design's settings. Every field is optional; `postext config --effective` prints what each comes to with the defaults filled in.",
+  "x-postext-configVersion": 29,
   "type": "object",
   "properties": {
     "$schema": {
@@ -4007,7 +4007,7 @@
           "type": "boolean"
         },
         "lineNumberColor": {
-          "description": "Default `#8a8a8a`.",
+          "description": "The ink of the line numbers, of the mark a wrapped line turns over\nwith (`wrapMarker`) and of unfilled callout numbers. Default\n`#666666`, which reads at WCAG AA (4.5:1) on white and on the default\n`background` (#2432); `#8a8a8a` up to postext 1.148, which books\nstored before then with code in their text are pinned to.",
           "$ref": "#/$defs/ColorValue"
         },
         "lineNumberGap": {
@@ -13286,6 +13286,19 @@
         "mathml": {
           "description": "Read MathML written in the text (#2105). Default `true`: a `<math>`\nelement (also `mml:math`) outside code is the formula it draws, as if\nwritten in TeX — inline as `$…$`, a `display=\"block\"` element alone\non its lines as a display formula, its `id` the formula's `\\label`.\nIts TeX annotation is used when it has one. `false` prints the markup\nas text, as up to postext 1.136; books stored before then whose text\nholds `<math` are pinned to it when they are read.",
           "type": "boolean"
+        },
+        "trailingSpaceBreaks": {
+          "description": "Under `compat: 'gfm'`: two or more spaces at the end of a line of a\nparagraph or a quotation end the line there (#2431), as a backslash\ndoes (CommonMark's hard line break). Default `true`. `false` joins\nthe next line with a space, as up to postext 1.148; books stored\nbefore then whose text has such a line are pinned to it when they\nare read. `bodyText.hardLineBreaks: false` turns these breaks off\nwith the backslash ones.",
+          "type": "boolean"
+        },
+        "figurePlacement": {
+          "description": "Where an image alone on its line without a title, and a diagram fence\nwithout a caption, are set (#2431). Both make an unnumbered picture\nwith no caption (an image with a title, a fence with a `caption`, is\na numbered figure and floats as figures do):\n- `'here'` (the default): where it stands in the text, as up to\n  postext 1.148; when it does not fit under the text before it, it\n  starts the next column and leaves the rest of this one empty;\n- `'auto'`: floated as a figure is, to the first place it fits, with\n  the text going on around it;\n- `'top'` / `'bottom'`: floated to the top or the foot of a column.\nA fence's own `placement` attribute wins.",
+          "enum": [
+            "auto",
+            "top",
+            "bottom",
+            "here"
+          ]
         }
       },
       "additionalProperties": false

@@ -5471,6 +5471,16 @@ export interface SandboxLabels {
   markdownCompatTooltip: string;
   markdownMathml: string;
   markdownMathmlTooltip: string;
+  starterArticle: string;
+  starterArticleDescription: string;
+  markdownSpaceBreaks: string;
+  markdownSpaceBreaksTooltip: string;
+  markdownFigurePlacement: string;
+  markdownFigurePlacementTooltip: string;
+  markdownFigurePlacementHere: string;
+  markdownFigurePlacementAuto: string;
+  markdownFigurePlacementTop: string;
+  markdownFigurePlacementBottom: string;
   citationsPreview: string;
   citationsPreviewLoading: string;
   citationsPreviewUnavailable: string;

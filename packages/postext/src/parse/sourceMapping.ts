@@ -1,4 +1,5 @@
 import type { InlineSpan } from './types.js';
+import { spaceBreakAt } from './blockParser/spaceBreakAt.js';
 import { MATH_PLACEHOLDER } from './inlineMath.js';
 import { GAP_PLACEHOLDER, gapCloseAt } from './exerciseGaps.js';
 import { BREAK_PLACEHOLDER, CHIP_PLACEHOLDER, FOOTNOTE_PLACEHOLDER, MARK_OPENER, REF_PLACEHOLDER, SMALLCAPS_OPENER, SWATCH_PLACEHOLDER, TAB_PLACEHOLDER, UNDERLINE_OPENER, extractInlineRefs, readMarkAt, readUnderlineAt } from './inlineFormatting.js';
@@ -298,13 +299,13 @@ export function computeSourceMap(
       continue;
     }
     if (ch === BREAK_PLACEHOLDER) {
-      // Forced break: the plain char stands for the `\\` pair in the source
-      // (a title, a snippet) — with the spaces and the one newline after it
-      // that the break swallowed, but not the next line's indentation — or
-      // for a backslash ending a line (a snippet).
+      // Forced break: the plain char stands for the `\\` pair (a title, a
+      // snippet) with the spaces and one newline the break swallowed, not the
+      // next line's indent; or a backslash or spaces ending a line.
       let typedAfter = 0;
       if (typed) while (plainText.charCodeAt(p + 1 + typedAfter) === 0x20) typedAfter++;
       const breakAt = (i: number): number => {
+        if (markdown[i] === ' ') return spaceBreakAt(markdown, i, blockSrcEnd); // #2431
         if (markdown[i] !== '\\') return 0;
         if (markdown[i + 1] === '\\') {
           let j = i + 2;

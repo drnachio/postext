@@ -732,7 +732,7 @@ bodyText: { fontFamily: "'EB Garamond', Georgia, serif" } // EB Garamond だけ�
 
 ## Markdownの読み取り
 
-`markdown.compat`は、Postext本来の記法に加えてGitHub Flavored Markdownを読み取るかどうかを決めます（postext 1.119以降）。`markdown.mathml`は、MathMLで書かれた数式を読み取るかどうかを決めます（postext 1.137以降）。どちらも`bodyText`の外にある、本全体の設定です。Sandboxでは、デザイン › 文字組み › Markdownの**記法**と**MathML を読む**がこれにあたります。
+`markdown.compat`は、Postext本来の記法に加えてGitHub Flavored Markdownを読み取るかどうかを決めます（postext 1.119以降）。`markdown.mathml`は、MathMLで書かれた数式を読み取るかどうかを決めます（postext 1.137以降）。いずれも`bodyText`の外にある、本全体の設定です。Sandboxでは、デザイン › 文字組み › Markdownの**記法**と**MathML を読む**がこれにあたります。
 
 <table>
   <thead>
@@ -756,6 +756,18 @@ bodyText: { fontFamily: "'EB Garamond', Georgia, serif" } // EB Garamond だけ�
       <td><code>true</code></td>
       <td>本文中の<code>&lt;math&gt;</code>要素を、それが表す数式として読み取ります。TeXの注釈（annotation）があれば、そこから読み取ります（<a href="/ja/docs/document-format-inline#本文中のmathml">文書形式 › 本文中のMathML</a>を参照）。<code>false</code>ではpostext 1.136までと同じく、マークアップが文字として印字されます。</td>
     </tr>
+    <tr>
+      <td><code>trailingSpaceBreaks</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td><code>'gfm'</code>では、行末に2つ以上の空白があると、行末の<code>&#92;</code>と同じようにそこで改行します（postext 1.149以降）。空白そのものは印字されません。<code>false</code>ではpostext 1.148までと同じく、その行を空白1つで次の行とつなぎます。段落の最後の行と、コードフェンス内の行の空白はそのまま残ります。</td>
+    </tr>
+    <tr>
+      <td><code>figurePlacement</code></td>
+      <td><code>'here' | 'auto' | 'top' | 'bottom'</code></td>
+      <td><code>'here'</code></td>
+      <td>単独行の画像と、自身の<code>placement</code>を持たない図表フェンスの置き場所を決めます（postext 1.149以降）。タイトル付きのGitHub画像（<code>![alt](file.png "Caption")</code>）はもともと番号付きの図で、ほかのリソースと同じようにフロートします。この設定は、タイトルのない画像も動かします。<code>'here'</code>では書かれた位置の本文中にとどめ、<code>'auto'</code>、<code>'top'</code>、<code>'bottom'</code>では<code>::ref</code>のリソースと同じようにフロートさせます（<a href="/ja/docs/document-format-resources#配置">文書形式 › 画像と表 › 配置</a>を参照）。</td>
+    </tr>
   </tbody>
 </table>
 
@@ -764,7 +776,7 @@ bodyText: { fontFamily: "'EB Garamond', Georgia, serif" } // EB Garamond だけ�
 markdown: { compat: 'none' },
 ```
 
-`configVersion` 22以前で保存された設定は、読み込み時に`markdown: { compat: 'none' }`に固定されます（`pinLegacyMarkdown`）。章にこれらの要素が含まれていないことがわかっている場合は固定されません。これにより、保存済みの本のページは変わりません（[postext 1.4以前で書き出したバンドル](/ja/docs/configuration-bundles#postext-14以前で書き出したバンドル)を参照）。`configVersion` 26以前で保存された設定も同じように、章に`<math`が含まれる可能性がある場合、または章が渡されない場合に`markdown: { mathml: false }`に固定されます（`pinLegacyMathML`）。保存される設定に`markdown`が残るのは、`compat`が`'none'`のとき、または`mathml`が`false`のときだけです。コマンドラインでは`--markdown gfm|none`でその実行に限り設定できます（[コマンドライン](/ja/docs/command-line#すべての本に共通するオプション)を参照）。
+`configVersion` 22以前で保存された設定は、読み込み時に`markdown: { compat: 'none' }`に固定されます（`pinLegacyMarkdown`）。章にこれらの要素が含まれていないことがわかっている場合は固定されません。これにより、保存済みの本のページは変わりません（[postext 1.4以前で書き出したバンドル](/ja/docs/configuration-bundles#postext-14以前で書き出したバンドル)を参照）。`configVersion` 26以前で保存された設定も同じように、章に`<math`が含まれる可能性がある場合、または章が渡されない場合に`markdown: { mathml: false }`に固定されます（`pinLegacyMathML`）。`configVersion` 28以前で保存された設定は、同じ段落の次の行の前で章が行を2つの空白で終える可能性がある場合、または章が渡されない場合に`markdown: { trailingSpaceBreaks: false }`に固定されます（`pinLegacySpaceBreaks`）。保存される設定に`markdown`が残るのは、`compat`が`'none'`のとき、`mathml`か`trailingSpaceBreaks`が`false`のとき、または`figurePlacement`が`'here'`以外のときだけです。コマンドラインでは`--markdown gfm|none`でその実行に限り設定できます（[コマンドライン](/ja/docs/command-line#すべての本に共通するオプション)を参照）。
 ### 語間調整と指定行折り返し
 
 postext 1.140 から、本文・段落スタイル・文字スタイル・見出し・囲み・フレーム外観で `wordSpacing` / `minWordSpacing` / `maxWordSpacing` を指定できます。また段落の `{breaks="..."}`（`lineBreakHash` / `stampGivenBreakHashes` 対応）により、PDF `/ActualText` と非選択ハイフンでコピー性を保ちながら元の行分割を再現できます。

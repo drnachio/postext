@@ -41,7 +41,7 @@ Run `pdf_extract.py roles` / `inventory.py` for `(font,size,colour)`.
 - **Furniture/openers**: `header,footer,advancedDesign,parts.design,parts.versoDesign,toc.parts.design` paint `elements[]` in order. Split `parity` (`odd/even`), `pages:"body"`, opener folios `pages:"opener"`, cap `size.maxWidth`, text top≈`baseline−0.8×size×lineHeight`. Openers: H1 `span:"page"`, `advancedDesign.minHeight`=top margin→first body line, `{titleText}`, `dropCap`. Line nums: `config.lineNumbers`. Screen: `htmlViewer.overrides` (arrays replace whole).
 - **Placement & object**: col float (`auto/column`), page-top (`top/page`), inline (`here`+`::resource`/`paragraph`), margin (`span:"side"`/`captionSide:true`), inside (`captionSide:"inside",width:0.5`), `columns:N`, mm width, wrap (`left|right|start|end|contour`), `rotate:"ccw"`, plate (`true|"trim"|"bleed"`), `shrink:"page"|"slot",minScale:0.7`, `citingPage:true`. `config.folio`: stock, grammage, `bulk=spineUm/leaves/grammage`, binding, cover (`"pages"|"case"`), spine image, `:::paper`.
 
-## 5. Spec Constants & Canonical Config (`configVersion: 28`)
+## 5. Spec Constants & Canonical Config (`configVersion: 29`)
 
 ```python
 # Trim 210x280mm (TrimBox; 7.4mm slug); Book p.1=PDF p.13; Flow 142pp. Body: 24.5/21/20/18mm mirror, 2x83mm, 6mm gutter, 56x11.5pt.

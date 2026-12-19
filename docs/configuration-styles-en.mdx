@@ -984,8 +984,8 @@ const config: PostextConfig = {
     <tr>
       <td><code>lineNumberColor</code></td>
       <td><code>ColorValue</code></td>
-      <td><code>#8a8a8a</code></td>
-      <td>Colour for gutter line numbers and wrap markers.</td>
+      <td><code>#666666</code></td>
+      <td>Colour for gutter line numbers and wrap markers. The default reads at 5.7:1 on white and 5.2:1 on the default code background, past the 4.5:1 that <code>contrast</code> checks text against (since postext 1.149; <code>#8a8a8a</code> before). Configurations stored under <code>configVersion</code> 28 or older keep <code>#8a8a8a</code> (<code>pinLegacyCodeInk</code>) when a chapter may hold a code fence.</td>
     </tr>
     <tr>
       <td><code>lineNumberGap</code></td>

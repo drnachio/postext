@@ -6,6 +6,7 @@
 import type { ContentBlock } from '../../parse/index.js';
 import type { GfmImageInfo } from '../../parse/gfm/types.js';
 import type { PostextContent, PostextConfig, Resource } from '../../types.js';
+import type { MarkdownFigurePlacement } from '../../types/structure/markdown.js';
 import { parseMarkdownMemo } from '../../parse/index.js';
 import { extractFrontmatter } from '../../parse/frontmatter.js';
 import { resolveAllConfig } from '../config.js';
@@ -56,9 +57,10 @@ export function imageResourceFor(src: string, resources: readonly Resource[]): R
 
 /** The resource an image alone on its line becomes, from the picture its
  *  address names: with a title, a numbered figure that floats as figures
- *  do, captioned with the title; without one, a picture set where it
- *  stands, unnumbered, with no caption. */
-function imageResource(info: GfmImageInfo, file: Resource): Resource {
+ *  do, captioned with the title; without one, an unnumbered picture with
+ *  no caption, set at `untitled` (`markdown.figurePlacement`, #2431: where
+ *  it stands by default). */
+function imageResource(info: GfmImageInfo, file: Resource, untitled: MarkdownFigurePlacement): Resource {
   const { caption: _caption, note: _note, placement: _placement, ...picture } = file;
   void _caption; void _note; void _placement;
   return {
@@ -66,12 +68,17 @@ function imageResource(info: GfmImageInfo, file: Resource): Resource {
     id: info.id,
     typeId: info.title ? 'figure' : UNNUMBERED_RESOURCE_TYPE_ID,
     ...(info.alt ? { altText: info.alt } : {}),
-    ...(info.title ? { caption: info.title } : { placement: { position: 'here' } }),
+    ...(info.title ? { caption: info.title } : { placement: { position: untitled } }),
     ...(info.href ? { link: info.href } : {}),
   };
 }
 
 const merged = new WeakMap<readonly ContentBlock[], WeakMap<readonly Resource[], Map<string, Resource[]>>>();
+
+/** Where the config sets an untitled image or diagram (#2431). */
+export function figurePlacementOf(resolved: { markdown?: { figurePlacement?: MarkdownFigurePlacement } }): MarkdownFigurePlacement {
+  return resolved.markdown?.figurePlacement ?? 'here';
+}
 const NO_RESOURCES: readonly Resource[] = [];
 
 /**
@@ -80,17 +87,19 @@ const NO_RESOURCES: readonly Resource[] = [];
  * and each image's whose address names a picture of `resources` (one that
  * names none makes nothing: `gfmImageUnresolved` reports it). A made
  * resource takes the place of one of the same id. `resources` itself when
- * the blocks make none.
+ * the blocks make none. `untitled`: where an image without a title and a
+ * diagram without a caption are set (`markdown.figurePlacement`, #2431).
  */
-export function withGfmResources(blocks: readonly ContentBlock[], resources: readonly Resource[] = NO_RESOURCES, diagramType = 'figure'): Resource[] {
+export function withGfmResources(blocks: readonly ContentBlock[], resources: readonly Resource[] = NO_RESOURCES, diagramType = 'figure', untitled: MarkdownFigurePlacement = 'here'): Resource[] {
   let byResources = merged.get(blocks);
-  const hit = byResources?.get(resources)?.get(diagramType);
+  const key = untitled === 'here' ? diagramType : `${diagramType}\u0001${untitled}`;
+  const hit = byResources?.get(resources)?.get(key);
   if (hit) return hit;
   const made = new Map<string, Resource>();
   for (const b of blocks) {
     // A diagram fence (#1958).
     if (b.diagram) {
-      if (!made.has(b.diagram.id)) made.set(b.diagram.id, diagramFenceResource(b.diagram, diagramType));
+      if (!made.has(b.diagram.id)) made.set(b.diagram.id, diagramFenceResource(b.diagram, diagramType, untitled));
       continue;
     }
     const g = b.gfm;
@@ -98,14 +107,14 @@ export function withGfmResources(blocks: readonly ContentBlock[], resources: rea
     if (g.construct === 'table') made.set(g.resource.id, g.resource);
     else if (g.construct === 'image') {
       const file = imageResourceFor(g.src, resources);
-      if (file) made.set(g.id, imageResource(g, file));
+      if (file) made.set(g.id, imageResource(g, file, untitled));
     }
   }
   const out = made.size === 0 ? resources as Resource[] : [...resources.filter((r) => !made.has(r.id)), ...made.values()];
   if (!byResources) merged.set(blocks, (byResources = new WeakMap()));
   let byType = byResources.get(resources);
   if (!byType) byResources.set(resources, (byType = new Map()));
-  byType.set(diagramType, out);
+  byType.set(key, out);
   return out;
 }
 
@@ -123,7 +132,7 @@ export function gfmContent(content: PostextContent, config?: PostextConfig): Pos
   if (hit) return hit;
   const resolved = resolveAllConfig(config);
   const blocks = parseMarkdownMemo(extractFrontmatter(content.markdown).content, codeParseOptions(resolved, content.editing, content.continuation?.glossary));
-  const resources = withGfmResources(blocks, content.resources, diagramsOf(resolved).resourceType);
+  const resources = withGfmResources(blocks, content.resources, diagramsOf(resolved).resourceType, figurePlacementOf(resolved));
   const out = resources === content.resources || (resources.length === 0 && !content.resources) ? content : { ...content, resources };
   contents.set(content, out);
   return out;

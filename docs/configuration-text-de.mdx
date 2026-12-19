@@ -731,7 +731,7 @@ Stellen Sie sicher, dass die gewählte Schriftfamilie vor dem Satz geladen ist (
 
 ## Wie Markdown gelesen wird
 
-`markdown.compat` bestimmt, ob die Engine neben der Syntax von Postext auch GitHub Flavored Markdown liest (seit postext 1.119), `markdown.mathml`, ob sie Formeln in MathML liest (seit postext 1.137). Beide Einstellungen gelten für das ganze Buch und stehen außerhalb von `bodyText`; in der Sandbox heißen sie **Syntax** und **MathML lesen** und stehen unter Gestaltung › Typografie › Markdown.
+`markdown.compat` bestimmt, ob die Engine neben der Syntax von Postext auch GitHub Flavored Markdown liest (seit postext 1.119), `markdown.mathml`, ob sie Formeln in MathML liest (seit postext 1.137). Diese Einstellungen gelten für das ganze Buch und stehen außerhalb von `bodyText`; in der Sandbox heißen sie **Syntax** und **MathML lesen** und stehen unter Gestaltung › Typografie › Markdown.
 
 <table>
   <thead>
@@ -755,6 +755,18 @@ Stellen Sie sicher, dass die gewählte Schriftfamilie vor dem Satz geladen ist (
       <td><code>true</code></td>
       <td>Liest ein <code>&lt;math&gt;</code>-Element im Text als die Formel, die es darstellt, und zwar aus seiner TeX-Annotation, wenn es eine hat (siehe <a href="/de/docs/document-format-inline#mathml-im-text">Dokumentformat › MathML im Text</a>). <code>false</code> gibt sein Markup als Text aus, wie bis postext 1.136.</td>
     </tr>
+    <tr>
+      <td><code>trailingSpaceBreaks</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Unter <code>'gfm'</code> brechen zwei oder mehr Leerzeichen am Zeilenende die Zeile an dieser Stelle um, wie ein <code>&#92;</code> am Zeilenende (seit postext 1.149). Die Leerzeichen werden nicht gedruckt. <code>false</code> verbindet die Zeile mit der nächsten durch ein Leerzeichen, wie bis postext 1.148. Die letzte Zeile eines Absatzes und Zeilen in einem Codeblock behalten ihre Leerzeichen unverändert.</td>
+    </tr>
+    <tr>
+      <td><code>figurePlacement</code></td>
+      <td><code>'here' | 'auto' | 'top' | 'bottom'</code></td>
+      <td><code>'here'</code></td>
+      <td>Wohin ein Bild allein in seiner Zeile und ein Diagrammblock ohne eigenes <code>placement</code> kommen (seit postext 1.149). Ein GitHub-Bild mit Titel (<code>![alt](file.png "Caption")</code>) ist bereits eine nummerierte Abbildung, die wie jede Ressource gleitet; diese Einstellung versetzt auch die ohne Titel. <code>'here'</code> lässt sie im Text, wo sie stehen; <code>'auto'</code>, <code>'top'</code> und <code>'bottom'</code> lassen sie gleiten wie <code>::ref</code>-Ressourcen (siehe <a href="/de/docs/document-format-resources#platzierung">Dokumentformat › Ressourcen › Platzierung</a>).</td>
+    </tr>
   </tbody>
 </table>
 
@@ -763,7 +775,7 @@ Stellen Sie sicher, dass die gewählte Schriftfamilie vor dem Satz geladen ist (
 markdown: { compat: 'none' },
 ```
 
-Konfigurationen, die unter `configVersion` 22 oder älter gespeichert wurden, erhalten beim Lesen `markdown: { compat: 'none' }` (`pinLegacyMarkdown`), es sei denn, ihre Kapitel enthalten nachweislich keines dieser Konstrukte; so ändert kein gespeichertes Buch seine Seiten (siehe [Pakete, die postext 1.4 oder früher geschrieben hat](/de/docs/configuration-bundles#pakete-die-postext-14-oder-früher-geschrieben-hat)). Konfigurationen, die unter `configVersion` 26 oder älter gespeichert wurden, erhalten auf dieselbe Weise `markdown: { mathml: false }` (`pinLegacyMathML`), wenn ein Kapitel `<math` enthalten kann oder die Kapitel nicht übergeben werden. Eine gespeicherte Konfiguration behält `markdown` nur, wenn `compat` den Wert `'none'` oder `mathml` den Wert `false` hat. Die Kommandozeile setzt ihn für einen Lauf mit `--markdown gfm|none` (siehe [Kommandozeile](/de/docs/command-line#optionen-für-jedes-buch)).
+Konfigurationen, die unter `configVersion` 22 oder älter gespeichert wurden, erhalten beim Lesen `markdown: { compat: 'none' }` (`pinLegacyMarkdown`), es sei denn, ihre Kapitel enthalten nachweislich keines dieser Konstrukte; so ändert kein gespeichertes Buch seine Seiten (siehe [Pakete, die postext 1.4 oder früher geschrieben hat](/de/docs/configuration-bundles#pakete-die-postext-14-oder-früher-geschrieben-hat)). Konfigurationen, die unter `configVersion` 26 oder älter gespeichert wurden, erhalten auf dieselbe Weise `markdown: { mathml: false }` (`pinLegacyMathML`), wenn ein Kapitel `<math` enthalten kann oder die Kapitel nicht übergeben werden. Konfigurationen, die unter `configVersion` 28 oder älter gespeichert wurden, erhalten `markdown: { trailingSpaceBreaks: false }` (`pinLegacySpaceBreaks`), wenn ein Kapitel eine Zeile vor einer weiteren Zeile desselben Absatzes mit zwei Leerzeichen beenden kann oder die Kapitel nicht übergeben werden. Eine gespeicherte Konfiguration behält `markdown` nur, wenn `compat` den Wert `'none'` hat, `mathml` oder `trailingSpaceBreaks` den Wert `false` hat oder `figurePlacement` nicht `'here'` ist. Die Kommandozeile setzt ihn für einen Lauf mit `--markdown gfm|none` (siehe [Kommandozeile](/de/docs/command-line#optionen-für-jedes-buch)).
 ### Wortabstand und vorgegebene Zeilenumbrüche
 
 Seit postext 1.140 steuern `wordSpacing`, `minWordSpacing` und `maxWordSpacing` den Wortabstand in Fließtext, Absatz-, Zeichen-, Überschriften- und Kastenstilen, während `{breaks="..."}` (mit `lineBreakHash` / `stampGivenBreakHashes`) exakte Zeilenumbrüche samt Silbentrennstrich bei sauber kopierbarem PDF (`/ActualText`) und HTML bewahrt.

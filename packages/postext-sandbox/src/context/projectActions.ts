@@ -2,7 +2,7 @@
 // stays readable. Everything here runs against the live state through the
 // `deps` accessors; the provider owns the refs and hands them in.
 
-import { applyDesign, clearMeasurementCache, type PostextConfig } from 'postext';
+import { applyDesign, clearMeasurementCache, starterPresetFor, withStarterPreset, type PostextConfig } from 'postext';
 import { isBundleManifest, pickBundleMeta } from 'postext/bundle';
 import { setCustomFonts } from '../controls/fonts/fontLoader.js';
 import { invalidateResourceImage } from '../controls/media/resourceImages.js';
@@ -127,12 +127,14 @@ export function createProjectActions(deps: ProjectActionDeps): ProjectActions {
 
   const copyName = (name: string): string => deps.labels().projectCopySuffix.replace('__name__', name);
 
-  const create: ProjectActions['create'] = ({ from, name, design }) =>
+  const create: ProjectActions['create'] = ({ from, name, design, starter }) =>
     run(async () => {
       const s = deps.getState();
       const id = generateProjectId();
       if (from === 'blank') {
-        const blank = createBlankBookConfig(s.locale);
+        const plain = createBlankBookConfig(s.locale);
+        const preset = starter ? starterPresetFor(starter) : undefined;
+        const blank = preset ? withStarterPreset(plain, preset) : plain;
         const content: ProjectContent = {
           ...singleChapterBook('', generateChapterId(), deps.labels().chapterUntitled.replace('__n__', '1')),
           config: withDefaultResourceTypes(design ? applyDesign(blank, design) : blank, s.locale),

@@ -117,7 +117,11 @@ export interface CodeStyleConfig {
   /** Number the lines of every listing. Default `false`; a fence sets its
    *  own with `lineNumbers` / `lineNumbers=false` and `start=N`. */
   lineNumbers?: boolean;
-  /** Default `#8a8a8a`. */
+  /** The ink of the line numbers, of the mark a wrapped line turns over
+   *  with (`wrapMarker`) and of unfilled callout numbers. Default
+   *  `#666666`, which reads at WCAG AA (4.5:1) on white and on the default
+   *  `background` (#2432); `#8a8a8a` up to postext 1.148, which books
+   *  stored before then with code in their text are pinned to. */
   lineNumberColor?: ColorValue;
   /** Room between the numbers and the code; `em` is the code's size.
    *  Default `1em`. */

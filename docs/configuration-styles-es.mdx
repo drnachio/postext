@@ -962,8 +962,8 @@ const config: PostextConfig = {
     <tr>
       <td><code>lineNumberColor</code></td>
       <td><code>ColorValue</code></td>
-      <td><code>#8a8a8a</code></td>
-      <td>Color de los números de línea y del <code>wrapMarker</code>.</td>
+      <td><code>#666666</code></td>
+      <td>Color de los números de línea y del <code>wrapMarker</code>. El valor por defecto da 5,7:1 sobre blanco y 5,2:1 sobre el fondo de código por defecto, por encima del 4,5:1 con que <code>contrast</code> comprueba el texto (desde postext 1.149; antes, <code>#8a8a8a</code>). Las configuraciones guardadas con <code>configVersion</code> 28 o anterior conservan <code>#8a8a8a</code> (<code>pinLegacyCodeInk</code>) si algún capítulo puede contener un bloque de código.</td>
     </tr>
     <tr>
       <td><code>lineNumberGap</code></td>

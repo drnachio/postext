@@ -2660,7 +2660,7 @@ def check_markdown(name: str, text: str, idx: int, ids: dict[str, set[str]], res
                     if not any(s[0] == "callout" for s in stack) and page is None \
                             and (not comic_ctx.get("flow_columns", True) or (engine is not None and engine < (1, 25, 0))):
                         rep.warn(where, ":::columns in the running text is ignored with layout.flowColumns off "
-                                        "(configVersion below 11 reads it so): set configVersion 28, or put the "
+                                        "(configVersion below 11 reads it so): set configVersion 29, or put the "
                                         "group in a :::callout")
                 elif fname == "paper":
                     if any(s[0] == "callout" for s in stack):

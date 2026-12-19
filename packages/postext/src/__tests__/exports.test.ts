@@ -1403,6 +1403,9 @@ describe("package exports", () => {
       "compositionConventionFor",
       "compositionConventionDesign",
       "followsCompositionConvention",
+      "STARTER_PRESETS",
+      "starterPresetFor",
+      "withStarterPreset",
     ]);
   });
 });

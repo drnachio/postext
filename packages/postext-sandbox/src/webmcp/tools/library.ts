@@ -2,7 +2,7 @@
 // and the files a book is exported to.
 
 import { isBundleManifest, pickBundleMeta } from 'postext/bundle';
-import { canonicalLocaleTag, type Design } from 'postext';
+import { canonicalLocaleTag, starterPresetFor, type Design } from 'postext';
 import type { DuplicateSource } from '../../context/SandboxContext.js';
 import { storeDesignFiles } from '../../designs/designActions.js';
 import { designHostOf } from '../../designs/designHost.js';
@@ -148,6 +148,7 @@ export function libraryTools(host: SandboxToolHost): WebMcpTool[] {
         name: { type: 'string', description: 'new_blank, copy_current, rename: the name.' },
         description: { type: 'string', description: 'rename: the description (empty clears it).' },
         design: { type: 'string', description: 'new_blank: the id of a design from the gallery (as sandbox_list_designs gives it: saved:<id>, builtin:<id> or sample:<id>) to apply to the new blank book.' },
+        starter: { type: 'string', enum: ['article'], description: 'new_blank: start the book from a starter preset, as the CLI\'s --preset does. article: one chapter (a paper, a white paper, an RFC, a spec), its running head the document\'s title, paragraphs flush, figures and diagrams floating on the page that cites them.' },
         file: fileParam('set_cover: the picture (PNG, JPEG, WebP, GIF or SVG): where to fetch it (url) or its bytes (base64).'),
       },
       required: ['action'],
@@ -158,6 +159,9 @@ export function libraryTools(host: SandboxToolHost): WebMcpTool[] {
       const name = (args.name as string | undefined)?.trim();
       if (args.design !== undefined && args.action !== 'new_blank') {
         throw new ToolError('"design" goes with action "new_blank".');
+      }
+      if (args.starter !== undefined && (args.action !== 'new_blank' || !starterPresetFor(String(args.starter)))) {
+        throw new ToolError('"starter" goes with action "new_blank" and is "article".');
       }
       switch (args.action) {
         case 'new_blank':
@@ -182,6 +186,7 @@ export function libraryTools(host: SandboxToolHost): WebMcpTool[] {
             from: args.action === 'new_blank' ? 'blank' : 'current',
             ...(name ? { name } : {}),
             ...(design ? { design } : {}),
+            ...(typeof args.starter === 'string' ? { starter: args.starter } : {}),
           });
           await sleep(50);
           const laidOut = await whenSettled(host, { signal });

@@ -8,6 +8,7 @@ import { nestListItem, indentColumn, listDepth } from '../listNesting.js';
 import { asciiDigits } from '../../numerals/arabicNumerals.js';
 import { typedEnd, typedLine } from '../editing.js';
 import { isBlankLine, openingSpaces, typedStart, trimLine, trimLineStart } from '../edges.js';
+import { endsInSpaceBreak } from './verse.js';
 
 /** What createListLines takes from around the loop. */
 export interface ListLinesDeps {
@@ -16,14 +17,16 @@ export interface ListLinesDeps {
   rawLines: string[];
   lineOffsets: number[];
   lineEndOffset: (k: number) => number;
-  breakingRun: (lines: readonly string[], srcStart: number, srcEnd: number, lineFeedAfter?: boolean, quoted?: boolean) => ReturnType<(raw: string, srcStart: number, srcEnd: number, hardBreaks?: boolean, report?: boolean, icons?: boolean) => { text: string; spans: ContentBlock["spans"]; sourceMap: number[]; }> & { literalBreaks?: ContentBlock["literalBreaks"]; };
+  breakingRun: (lines: readonly string[], srcStart: number, srcEnd: number, lineFeedAfter?: boolean, quoted?: boolean, spaced?: readonly boolean[]) => ReturnType<(raw: string, srcStart: number, srcEnd: number, hardBreaks?: boolean, report?: boolean, icons?: boolean) => { text: string; spans: ContentBlock["spans"]; sourceMap: number[]; }> & { literalBreaks?: ContentBlock["literalBreaks"]; };
   /** `ParseOptions.editing` (see `parse/editing.ts`). */
   editing?: boolean;
+  /** `ParseOptions.spaceBreaks` (#2431). */
+  spaceBreaks?: boolean;
 }
 
 export function createListLines(deps: ListLinesDeps) {
   const {
-    parse, blocks, rawLines, lineOffsets, lineEndOffset, breakingRun, editing
+    parse, blocks, rawLines, lineOffsets, lineEndOffset, breakingRun, editing, spaceBreaks
   } = deps;
   /** Reads a list item or a blockquote; `continue` once it is read. */
   const parseListOrQuote = (lineScan: LineScan): StepJump => {
@@ -120,6 +123,8 @@ export function createListLines(deps: ListLinesDeps) {
     // Blockquote — collect consecutive > lines
     if (trimmed.startsWith('>')) {
       const quoteLines: string[] = [];
+      // Which of them end in two spaces or more (#2431).
+      const spaced: boolean[] = [];
       const startIdx = parse.i;
       let lastIdx = parse.i;
       while (parse.i < rawLines.length) {
@@ -131,8 +136,10 @@ export function createListLines(deps: ListLinesDeps) {
         // So are the ones after the `> ` of a line a forced break opens (#1809).
         const opens = quoteLines.length === 0 || quoteLines[quoteLines.length - 1]!.endsWith('\\');
         const typed = editing ? (opens ? openingSpaces(typedLine(rawLines[parse.i]!).replace(/^>[ \t]?/, '')) : typedLine(rawLines[parse.i]!).replace(/^>[ \t]*/, '')) : undefined;
+        const pushed = quoteLines.length;
         if (typed === undefined) quoteLines.push(ql.replace(/^>[ \t\u3000]?/, ''));
         else if (typed !== '' || (quoteLines.length === 0 && !trimLineStart(rawLines[parse.i + 1] ?? '').startsWith('>'))) quoteLines.push(typed);
+        if (quoteLines.length > pushed) spaced.push(spaceBreaks === true && endsInSpaceBreak(rawLines[parse.i]!));
         lastIdx = parse.i;
         parse.i++;
       }
@@ -140,7 +147,7 @@ export function createListLines(deps: ListLinesDeps) {
       const srcEnd = lineEndOffset(lastIdx);
       // Lines join with a space, except between Chinese or Japanese
       // characters (#181) and at a forced line break (#620).
-      const mapping = breakingRun(quoteLines, srcStart, srcEnd, lastIdx + 1 < rawLines.length, true);
+      const mapping = breakingRun(quoteLines, srcStart, srcEnd, lastIdx + 1 < rawLines.length, true, spaceBreaks ? spaced : undefined);
       blocks.push({
         type: 'blockquote',
         text: mapping.text,

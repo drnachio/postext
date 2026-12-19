@@ -1,12 +1,12 @@
 # Postext Project Format, CLI & Programmatic API
 
-Postext **project**: book (or chapterless design bundle) as folder or `.postext` zip (**Postext 1.148.0**, `configVersion: 28`).
+Postext **project**: book (or chapterless design bundle) as folder or `.postext` zip (**Postext 1.149.0**, `configVersion: 29`).
 **Layout**: `preset.json` (from `build_preset.py`), `chapters/<lang>/NN-slug.md` (book order), `cover.md` (or `localized.<lang>.coverMarkdown`), `resources/` (`.svg/.png/.jpg/.jpeg/.webp/.gif`, `.pdf/.ai` masters, `.tif/.tiff/.psd` `printFile`, `.mp4/.webm/.ogv/.mov`+poster, `.abc/.musicxml/.mei/.krn`), `fonts/` (`.ttf/.otf/.woff2` single faces; `.woff/.ttc` unsupported), `thumbnail.jpg`, `fingerprint.json` (`{"fingerprint":"<sha1>"}`). Ignored: `layouts*.json` (never edit), `build_preset.py`, `source/`, `work/`, `resources.json`.
 
 ## 1. `preset.json` (Manifest v2) & `preset_kit.py`
 
 ```jsonc
-{"version":2,"configVersion":28,"id":"my-book","name":"My Book","description":"…",
+{"version":2,"configVersion":29,"id":"my-book","name":"My Book","description":"…",
  "locale":"es","locales":["es","en"],"openLocale":"es","default":false,"binding":"right",
  "thumbnail":"thumbnail.jpg","license":"CC BY 4.0","credits":"…","tags":["book"],"coverMarkdown":"cover.md",
  "design":{"parts":["page","text"]}, // ONLY in design bundles (chapters: []; §5)
@@ -16,7 +16,7 @@ Postext **project**: book (or chapterless design bundle) as folder or `.postext`
  "config":{/* PostextConfig — NEVER customFonts */},"resources":[],"fonts":[],"localized":{}}
 ```
 
-- **`configVersion` (`27`; older/missing gets `migrateConfig` pins)**: ≤20 1.4–1.57 compat pins (<21 replaces localized keys whole) · 21 field-merge `localized.<lang>.config` (`mergeConfigLayers`) · 22 HTML Knuth–Plass · 23 `markdown.compat:'gfm'` · 24 `mermaid` · 25 `dot/d2/plantuml` · 26 `boxFirstIndent` & `article.fpage` · 27 `<math>` (`markdown.mathml`).
+- **`configVersion` (`29`; older/missing gets `migrateConfig` pins)**: ≤20 1.4–1.57 compat pins (<21 replaces localized keys whole) · 21 field-merge `localized.<lang>.config` (`mergeConfigLayers`) · 22 HTML Knuth–Plass · 23 `markdown.compat:'gfm'` · 24 `mermaid` · 25 `dot/d2/plantuml` · 26 `boxFirstIndent` & `article.fpage` · 27 `<math>` (`markdown.mathml`) · 28 diagram strokes · 29 trailing-space breaks (`markdown.trailingSpaceBreaks`) & `codeStyle.lineNumberColor` #666666.
 - **Loader**: checks `version,id,name,chapters`, resource `id+typeId`, font `name+variants[{weight,file}]`, file existence (missing chapter/resource aborts; missing font→`fallback`; missing `pdfFile` drops master). Run `lint_project.py` for `kind/typeId/config`.
 - **Chapters & front matter**: array order = book order; `title` UI-only (H1); breaks via `headings.levels[0].breakBefore`/heading style. Only ch.1 YAML (`title,subtitle,author,publishDate`, BITS, journal `article`) feeds placeholders/XMP/EPUB/HTML/JATS/BITS; later YAML warns.
 - **Journal `article` YAML**: `type,journal{title,abbrev,issn{print,electronic},publisher,ids},volume,issue,fpage/elocation,lpage,doi,dates{received,revised,accepted,published},license,copyright,keywords,subjects,funding[],authors[{name,collab?,orcid,affiliations,corresponding,email,roles}]` (14 CRediT), `affiliations[{id,department,institution,city,country,ror}],translations{<lang>{title,abstract,keywords}}`. Placeholders: `{authors,affiliations,correspondence,doi,doiUrl,journal,journalAbbrev,volume,issue,pages,citation,received,accepted,published,license,keywords,articleType,translatedTitle.<lang>,translatedAbstract.<lang>,translatedKeywords.<lang>}`. Containers: `:::abstract,:::acknowledgments,:::data-availability,:::conflict,:::supplementary{href title}`. `numbering.scope:'auto'` numbers through article.
@@ -79,7 +79,7 @@ Design bundle (`postext design book/ -o house.postext`): `chapters:[]`, `design:
 
 Inputs: `book.postext`, folder, `.md`. Exits: `0` ok, `1` err, `2` usage, `3` check/diff/Word-edit/diagram fail, or `pdf|html|epub|build` under `--strict`/`--fail-on` (outputs still written). Hash prefix `--page '#1'` / `--pages '#1'` is required for article-numbered or custom-labelled (`::::page{label=…}`) pages.
 - **Global**: `--json --report-format json|github|sarif|gitlab|junit --report-file --path-prefix -q/--quiet --verbose --[no-]color -h/--help -v/--version`
-- **Book opts** (all 20 except `import-docx,import-idml,join,unpack`): `-l/--locale -c/--chapters -s/--set PATH=VAL --design --design-parts --composition TAG|auto --config --markdown gfm|none --variant --when AXIS=VAL --var NAME=VAL --hyphenation-exceptions [LANG=]FILE --resources --fonts --name --font-dir --offline --cache-dir --threads N|auto`
+- **Book opts** (all 20 except `import-docx,import-idml,join,unpack`): `-l/--locale -c/--chapters -s/--set PATH=VAL --preset article|whitepaper|paper|rfc|spec --design --design-parts --composition TAG|auto --config --markdown gfm|none --variant --when AXIS=VAL --var NAME=VAL --hyphenation-exceptions [LANG=]FILE --resources --fonts --name --font-dir --system-fonts --offline --cache-dir --threads N|auto`
 - **Groups**: *F* (Fail, 1.146): `--strict` (exit 3 on any warning) `--fail-on LIST` (diagram problems `syntaxError,typeUnsupported,hairline…` or `diagram.syntaxError`, or any warning kind `unknownResourceId,missingFont,contrast.lowContrast…`); *V* (Variants): `--all-variants --variants --out-pattern -j/--jobs`; *P* (PDF): `--accessible --color-space rgb|cmyk|grayscale --pdfx none|x1a|x4 --pdfa none|1b|1a|2b|2u|2a|3b|3u|3a|4|4f --pdfua none|1|2 --formula-mathml auto|associated|structure|none --validate --profile --die-line page|none --[no-]outlines --page-negative`; *H* (HTML): `--mode single|multi --assets embed|folder`; *E* (EPUB): `--layout fixed|reflowable --cover --optimize-images --max-image-side --image-quality 1-100 --convert-webp --marketplace com|co.uk|de|…`; *K* (Keys): `--exercise-keys embed|omit --answer-key`; *I* (Img): `-f/--format png|jpeg|webp --dpi --quality 1-100 --print-preview`.
 
 |Cmd|Own Options|

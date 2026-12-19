@@ -11,6 +11,7 @@ import { delimiterRow } from '../../parse/gfm/tables.js';
 import { linkDefinitionOf } from '../../parse/gfm/links.js';
 import { hasCJK } from '../../measure/cjk/cjk.js';
 import { hasMathMLInput } from '../../math/mathmlInput/pass.js';
+import { endsInSpaceBreak } from '../../parse/blockParser/verse.js';
 
 export function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -531,6 +532,25 @@ const ARTICLE_FPAGE_RE = /^[^\S\n]*fpage[^\S\n]*:/m;
 export function mayHaveArticleFirstPage(content: string | readonly string[] | undefined): boolean {
   if (content === undefined) return true;
   return typeof content === 'string' ? ARTICLE_FPAGE_RE.test(content) : content.some((text) => ARTICLE_FPAGE_RE.test(text));
+}
+
+/** Whether `markdown` has a line ending in two spaces or more after some
+ *  text with a line of text after it (#2431). */
+function markdownHasSpaceBreak(markdown: string): boolean {
+  const lines = markdown.split('\n');
+  for (let k = 0; k + 1 < lines.length; k++) {
+    let line = lines[k]!;
+    if (line.endsWith('\r')) line = line.slice(0, -1);
+    if (endsInSpaceBreak(line) && lines[k + 1]!.trim() !== '') return true;
+  }
+  return false;
+}
+
+/** Whether markdown may hold a line that breaks on its two ending spaces
+ *  since rules 29 (#2431). Unknown content may. */
+export function mayHaveSpaceBreaks(content: string | readonly string[] | undefined): boolean {
+  if (content === undefined) return true;
+  return typeof content === 'string' ? markdownHasSpaceBreak(content) : content.some(markdownHasSpaceBreak);
 }
 
 /** Whether markdown may hold a `<math>` element, which is read as a

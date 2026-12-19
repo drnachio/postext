@@ -735,7 +735,7 @@ Assicurati di caricare la famiglia prima di avviare l’impaginazione (vedi [Fon
 
 ## Lettura del Markdown
 
-`markdown.compat` stabilisce se il motore legge il GitHub Flavored Markdown oltre alla sintassi di Postext (da postext 1.119), e `markdown.mathml` se legge le formule scritte in MathML (da postext 1.137). Sono entrambe impostazioni di tutto il libro, fuori da `bodyText`; nel Sandbox si chiamano **Sintassi** e **Leggi MathML** e si trovano in Grafica › Tipografia › Markdown.
+`markdown.compat` stabilisce se il motore legge il GitHub Flavored Markdown oltre alla sintassi di Postext (da postext 1.119), e `markdown.mathml` se legge le formule scritte in MathML (da postext 1.137). Sono impostazioni di tutto il libro, fuori da `bodyText`; nel Sandbox si chiamano **Sintassi** e **Leggi MathML** e si trovano in Grafica › Tipografia › Markdown.
 
 <table>
   <thead>
@@ -759,6 +759,18 @@ Assicurati di caricare la famiglia prima di avviare l’impaginazione (vedi [Fon
       <td><code>true</code></td>
       <td>Legge un elemento <code>&lt;math&gt;</code> nel testo come la formula che disegna, partendo dalla sua annotazione TeX se ne ha una (vedi <a href="/it/docs/document-format-inline#mathml-nel-testo">Formato del documento › MathML nel testo</a>). <code>false</code> stampa il suo markup come testo, come fino a postext 1.136.</td>
     </tr>
+    <tr>
+      <td><code>trailingSpaceBreaks</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Con <code>'gfm'</code>, due o più spazi alla fine di una riga la interrompono in quel punto, come fa una <code>&#92;</code> alla fine (da postext 1.149). Gli spazi non si stampano. <code>false</code> unisce la riga alla successiva con un solo spazio, come fino a postext 1.148. La riga che chiude un paragrafo e le righe dentro un blocco di codice conservano i loro spazi così come sono.</td>
+    </tr>
+    <tr>
+      <td><code>figurePlacement</code></td>
+      <td><code>'here' | 'auto' | 'top' | 'bottom'</code></td>
+      <td><code>'here'</code></td>
+      <td>Dove vanno un’immagine da sola sulla sua riga e un blocco di diagramma senza un <code>placement</code> proprio (da postext 1.149). Un’immagine GitHub con titolo (<code>![alt](file.png "Caption")</code>) è già una figura numerata che flotta come qualsiasi risorsa; questa impostazione sposta anche quelle senza titolo. <code>'here'</code> le lascia nel testo, dove sono scritte; <code>'auto'</code>, <code>'top'</code> e <code>'bottom'</code> le fanno flottare come le risorse <code>::ref</code> (vedi <a href="/it/docs/document-format-resources#collocazione">Formato del documento › Risorse › Collocazione</a>).</td>
+    </tr>
   </tbody>
 </table>
 
@@ -767,7 +779,7 @@ Assicurati di caricare la famiglia prima di avviare l’impaginazione (vedi [Fon
 markdown: { compat: 'none' },
 ```
 
-Le configurazioni salvate con `configVersion` 22 o precedente ricevono `markdown: { compat: 'none' }` alla lettura (`pinLegacyMarkdown`), a meno che non si sappia che i loro capitoli non contengono nessuno di questi costrutti, così nessun libro salvato cambia le sue pagine (vedi [Pacchetti scritti da postext 1.4 o precedenti](/it/docs/configuration-bundles#pacchetti-scritti-da-postext-14-o-precedenti)). Le configurazioni salvate con `configVersion` 26 o precedente ricevono allo stesso modo `markdown: { mathml: false }` (`pinLegacyMathML`) quando un capitolo può contenere `<math`, o quando i capitoli non vengono passati. Una configurazione salvata conserva `markdown` solo quando `compat` vale `'none'` o `mathml` vale `false`. La riga di comando lo imposta per una sola esecuzione con `--markdown gfm|none` (vedi [Riga di comando](/it/docs/command-line#opzioni-per-ogni-libro)).
+Le configurazioni salvate con `configVersion` 22 o precedente ricevono `markdown: { compat: 'none' }` alla lettura (`pinLegacyMarkdown`), a meno che non si sappia che i loro capitoli non contengono nessuno di questi costrutti, così nessun libro salvato cambia le sue pagine (vedi [Pacchetti scritti da postext 1.4 o precedenti](/it/docs/configuration-bundles#pacchetti-scritti-da-postext-14-o-precedenti)). Le configurazioni salvate con `configVersion` 26 o precedente ricevono allo stesso modo `markdown: { mathml: false }` (`pinLegacyMathML`) quando un capitolo può contenere `<math`, o quando i capitoli non vengono passati. Le configurazioni salvate con `configVersion` 28 o precedente ricevono `markdown: { trailingSpaceBreaks: false }` (`pinLegacySpaceBreaks`) quando un capitolo può chiudere una riga con due spazi prima di un’altra riga dello stesso paragrafo, o quando i capitoli non vengono passati. Una configurazione salvata conserva `markdown` solo quando `compat` vale `'none'`, quando `mathml` o `trailingSpaceBreaks` vale `false`, o quando `figurePlacement` non vale `'here'`. La riga di comando lo imposta per una sola esecuzione con `--markdown gfm|none` (vedi [Riga di comando](/it/docs/command-line#opzioni-per-ogni-libro)).
 ### Spaziatura tra parole e interruzioni di riga fissate
 
 Da postext 1.140, `wordSpacing`, `minWordSpacing` e `maxWordSpacing` regolano lo spazio tra parole in corpo, stili, titoli, riquadri e caratteri, mentre `{breaks="..."}` (con `lineBreakHash` / `stampGivenBreakHashes`) preserva le interruzioni di riga esatte mantenendo integro il testo copiabile in PDF (`/ActualText`) e HTML.

@@ -26,9 +26,9 @@ postext pdf my-book --locale es -o /tmp/my-book.pdf                  # --pdfx x4
 postext info my-book --pages && postext diagram my-book --id fig:flow --json --check-only
 postext diff base/ my-book/ --images /tmp/diff --summary /tmp/diff.md --fail-on-change # +--all-variants
 ```
-Tweaks: `-s/--set PATH=VAL,--config,--font-dir,--offline,--threads auto`; `POSTEXT_LAYOUT_DUMP=<file>` diffs lines.
+Tweaks: `-s/--set PATH=VAL,--config,--font-dir,--system-fonts,--offline,--preset article,--threads auto`; `POSTEXT_LAYOUT_DUMP=<file>` diffs lines.
 **Composed gate**: `python3 scripts/composed_check.py check my-book --stress 1.3 --json-out work/check.json` (editions+HTML+`+30%`; `overlaps: 0`; intentional via `overlap:"allow"`/`composed-check.json`; `pack` refuses on fail).
-**`render.mjs` (Node)**: `mkdir -p ~/.cache/postext-tools && cd ~/.cache/postext-tools && npm init -y >/dev/null && npm i postext postext-pdf postext-citeproc @pdf-lib/fontkit @napi-rs/canvas`, then `node scripts/render.mjs my-book --lang es --jpeg /tmp/pages --pages 12-15` (or `--out /tmp/my-book.pdf --preflight`). `configVersion:28` clears 1.4 pins; no font fetch/`fonts[].fallback`; `--repo` adds `SANDBOX-WARN`.
+**`render.mjs` (Node)**: `mkdir -p ~/.cache/postext-tools && cd ~/.cache/postext-tools && npm init -y >/dev/null && npm i postext postext-pdf postext-citeproc @pdf-lib/fontkit @napi-rs/canvas`, then `node scripts/render.mjs my-book --lang es --jpeg /tmp/pages --pages 12-15` (or `--out /tmp/my-book.pdf --preflight`). `configVersion:29` clears 1.4 pins; no font fetch/`fonts[].fallback`; `--repo` adds `SANDBOX-WARN`.
 
 ## 3. Complete Warning & Preflight Code → Fix Table
 

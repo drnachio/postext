@@ -6,3 +6,5 @@ export { designMissingStyles } from './missingStyles.js';
 export type { MissingStyle, MissingStyleKind } from './missingStyles.js';
 export { COMPOSITION_CONVENTIONS, compositionConventionFor, compositionConventionDesign, followsCompositionConvention } from './conventions.js';
 export type { CompositionConvention } from './conventions.js';
+export { STARTER_PRESETS, starterPresetFor, withStarterPreset } from './starters.js';
+export type { StarterPreset } from './starters.js';

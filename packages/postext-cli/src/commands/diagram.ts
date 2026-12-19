@@ -10,6 +10,7 @@ import { collectConfigWarnings, dimensionToPx, formatWarning, readNudgeAttr, ren
 import { UsageError, type Options } from '../args';
 import type { CommandContext } from '../context';
 import { resolveFonts, type FontSet } from '../fonts';
+import { fontOptionsOf } from '../session';
 import { byteLength, writeOut } from '../io';
 import { Reporter, style } from '../log';
 import { canvasOf, diagramDigest, diagramPdf, diagramPicture, diagramSvg, type DiagramFileFormat, type DrawSettings } from '../diagram/draw';
@@ -104,11 +105,7 @@ function runOf(opts: Options, count: number): Run {
 async function drawAll(ctx: CommandContext, reporter: Reporter, fonts?: FontSet): Promise<{ entries: DiagramEntry[]; failed: boolean; fonts: FontSet }> {
   const { opts } = ctx;
   const { book, targets } = await reporter.time('read', () => diagramTargets(ctx.inputs, opts, reporter));
-  fonts ??= await reporter.time('fonts', () => resolveFonts(book, {
-    fontDirs: opts.list('font-dir'),
-    offline: opts.flag('offline') === true,
-    ...(opts.string('cache-dir') ? { cacheDir: opts.string('cache-dir')! } : {}),
-  }, reporter));
+  fonts ??= await reporter.time('fonts', () => resolveFonts(book, fontOptionsOf(opts), reporter));
   const run = runOf(opts, targets.length);
   const pad = opts.string('pad');
   const padLength = pad ? lengthOf(pad, 'pad') : undefined;

@@ -289,8 +289,11 @@ function reportDocWarnings(doc: VDTDocument, chapter: BookChapter, reporter: Rep
       // syllable (#1150), and a caption that prints its label alone (#1151):
       // a numbered plate may want no more.
       // So is a construct of GitHub-flavoured Markdown the build converted
-      // (#1950): what was written is what prints.
-      severity: w.kind === 'slotEmpty' || w.kind === 'anchorUnlabelled' || w.kind === 'wordDividedBySyllable' || w.kind === 'emptyCaption' || w.kind === 'gfmConverted' ? 'info' : 'warning',
+      // (#1950): what was written is what prints. And a listing whose long
+      // lines turned over (`codeStyle.overflow: 'wrap'`, the default,
+      // #2432): every character prints, marked; one shrunk or clipped
+      // stays a warning.
+      severity: w.kind === 'slotEmpty' || w.kind === 'anchorUnlabelled' || w.kind === 'wordDividedBySyllable' || w.kind === 'emptyCaption' || w.kind === 'gfmConverted' || (w.kind === 'codeOverflow' && w.mode === 'wrap') ? 'info' : 'warning',
       ...(w.kind === 'gfmConverted' ? { data: { construct: w.construct, ...(w.resourceId ? { resourceId: w.resourceId } : {}) } } : {}),
       // A resource set in the text that moved on (#1151): which, and the
       // room it left.

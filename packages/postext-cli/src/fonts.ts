@@ -6,7 +6,8 @@
 //
 //   1. the book's own font files (a family the book carries is never mixed
 //      with faces from anywhere else);
-//   2. the folders given with --font-dir;
+//   2. the folders given with --font-dir, then, with --system-fonts, those
+//      of the operating system and its user (fonts/systemFonts.ts);
 //   3. the faces compiled into the executable (EB Garamond, Open Sans);
 //   4. the download cache;
 //   5. Google Fonts, or Fontsource for a family Google Fonts does not have,
@@ -30,6 +31,7 @@ import type { Reporter, Warning } from './log';
 import { fontBytes, scanFontDir } from './fonts/fontFiles';
 import { defaultCacheDir, wantedVariants, type FamilyMeta, slug, familyMeta, matchedVariants, variantFile, variantKey, variableFile, recordAbsent, download, downloadVariable } from './fonts/fontsource';
 import { matchedFace, register, registerStandIns, registerFeatureFamily } from './fonts/skia';
+import { missingFontHint } from './fonts/systemFonts';
 
 export { matchedFace, measuredWeight, skiaFontShorthand, fileStyleFlags, restyleFace } from './fonts/skia';
 export { readFontMeta, fontBytes, scanFontDir } from './fonts/fontFiles';
@@ -53,6 +55,9 @@ export interface Face {
 export interface FontOptions {
   fontDirs: string[];
   offline: boolean;
+  /** The system font folders are among `fontDirs` (--system-fonts):
+   *  the missing-font warning then points to --font-dir alone. */
+  systemFonts?: boolean;
   cacheDir?: string;
 }
 
@@ -269,7 +274,7 @@ export async function resolveFonts(book: Book, options: FontOptions, reporter: R
     const warning: Warning = {
       kind: 'missingFont',
       severity: 'warning',
-      message: `font family "${family}" is not in the book${options.offline ? ' (offline)' : ' nor on Google Fonts or Fontsource'}; set in ${FALLBACK_FAMILY} instead (add it with --font-dir)`,
+      message: `font family "${family}" is not in the book${options.offline ? ' (offline)' : ' nor on Google Fonts or Fontsource'}; set in ${FALLBACK_FAMILY} instead (${missingFontHint(options.systemFonts === true)})`,
       data: { family, resolved: { family: FALLBACK_FAMILY, source: 'fallback' } },
     };
     missing.set(family.toLowerCase(), warning);

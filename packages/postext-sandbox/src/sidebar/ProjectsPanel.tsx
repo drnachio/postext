@@ -232,7 +232,7 @@ export function ProjectsPanel() {
               <MenuItem icon={<FileArchive size={13} />} onClick={() => idmlPackageRef.current?.click()}>{labels.idmlPackageImport}</MenuItem>
             </Menu>
             </span>
-            <NewBookWithDesign open={withDesign} onOpenChange={setWithDesign} anchor={newAnchor} onCreate={(design) => create({ from: 'blank', design })} />
+            <NewBookWithDesign open={withDesign} onOpenChange={setWithDesign} anchor={newAnchor} onCreate={(design) => create({ from: 'blank', design })} onCreateStarter={(starter) => create({ from: 'blank', starter })} />
                         {/* Each picker offers the files its item names (#1537). Chrome
                 on macOS matches them by extension, and its picker keeps an
                 All files entry: a file of another kind picked there is

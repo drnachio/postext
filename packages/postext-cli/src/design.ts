@@ -3,7 +3,7 @@
 // a book.
 
 import { readFileSync } from 'node:fs';
-import { COMPOSITION_CONVENTIONS, DESIGN_PARTS, applyDesign, compositionConventionDesign, compositionConventionFor, designFileIds, isDesignPart, type Design, type DesignPart } from 'postext';
+import { COMPOSITION_CONVENTIONS, DESIGN_PARTS, STARTER_PRESETS, starterPresetFor, withStarterPreset, applyDesign, compositionConventionDesign, compositionConventionFor, designFileIds, isDesignPart, type Design, type DesignPart } from 'postext';
 import { openDesignBundle } from 'postext/bundle';
 import { CliError, UsageError } from './args';
 import type { Book } from './input';
@@ -73,3 +73,15 @@ export function designFilesOf(book: Book, design: Design): Map<string, Uint8Arra
   }
   return files;
 }
+
+/** `--preset article` (#2432): a starter preset's settings under the
+ *  book's own, which win where they are set. */
+export function applyStarterPreset(book: Book, name: string): void {
+  const preset = starterPresetFor(name);
+  if (!preset) {
+    const known = STARTER_PRESETS.map((p) => [p.id, ...p.aliases].join('|')).join(', ');
+    throw new UsageError(`--preset: no preset "${name}" (there is ${known})`);
+  }
+  book.config = withStarterPreset(book.config, preset);
+}
+

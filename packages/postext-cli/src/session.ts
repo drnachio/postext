@@ -5,7 +5,8 @@ import { basename, extname, resolve } from 'node:path';
 import type { MeasurementCache } from 'postext';
 import { slugify } from 'postext/bundle';
 import type { CommandContext } from './context';
-import { resolveFonts, type FontSet } from './fonts';
+import { resolveFonts, type FontOptions, type FontSet } from './fonts';
+import { systemFontDirs } from './fonts/systemFonts';
 import { loadBook, type Book } from './input';
 import { withCommandOutput, withIdmlConditions } from './conditions';
 import { layOut, type Layout } from './layout';
@@ -17,6 +18,18 @@ export interface Session {
 
 /** The book a command reads: from its inputs, or the one a run of every
  *  variant read already (#1984). */
+/** Where the command line looks for the faces a book does not carry:
+ *  --font-dir, then the system's folders with --system-fonts (#2432). */
+export function fontOptionsOf(opts: CommandContext['opts']): FontOptions {
+  const systemFonts = opts.flag('system-fonts') === true;
+  return {
+    fontDirs: [...opts.list('font-dir'), ...(systemFonts ? systemFontDirs() : [])],
+    offline: opts.flag('offline') === true,
+    ...(systemFonts ? { systemFonts } : {}),
+    ...(opts.string('cache-dir') ? { cacheDir: opts.string('cache-dir')! } : {}),
+  };
+}
+
 export async function readBook(ctx: CommandContext): Promise<Book> {
   if (ctx.preloaded) return ctx.preloaded.book;
   return ctx.reporter.time('read', () => loadBook(ctx.inputs, ctx.opts, ctx.reporter));
@@ -26,11 +39,7 @@ export async function readBook(ctx: CommandContext): Promise<Book> {
 export async function bookFonts(ctx: CommandContext, book: Book): Promise<FontSet> {
   if (ctx.preloaded?.fonts) return ctx.preloaded.fonts;
   const { opts, reporter } = ctx;
-  const fonts = await reporter.time('fonts', () => resolveFonts(book, {
-    fontDirs: opts.list('font-dir'),
-    offline: opts.flag('offline') === true,
-    ...(opts.string('cache-dir') ? { cacheDir: opts.string('cache-dir')! } : {}),
-  }, reporter));
+  const fonts = await reporter.time('fonts', () => resolveFonts(book, fontOptionsOf(opts), reporter));
   if (ctx.preloaded) ctx.preloaded.fonts = fonts;
   return fonts;
 }

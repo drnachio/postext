@@ -236,6 +236,13 @@
  *   would fall under `diagrams.print.minStrokeWidth` as thick as that
  *   (`diagrams.print.thickenStrokes`), where up to 1.147 it kept the
  *   theme's ({@link pinLegacyDiagramStrokes}).
+ * - 29 (#2431, #2432): under GitHub-flavoured Markdown, two spaces or
+ *   more ending a line of a paragraph or a quotation break the line
+ *   (`markdown.trailingSpaceBreaks`), where up to 1.148 the next line was
+ *   joined with a space ({@link pinLegacySpaceBreaks}); and code line
+ *   numbers and wrap marks are inked `#666666`
+ *   (`codeStyle.lineNumberColor`), where up to 1.148 they were `#8a8a8a`
+ *   ({@link pinLegacyCodeInk}).
  * - 22 (#1400): the HTML viewer breaks its lines with Knuth–Plass
  *   (`htmlViewer.optimalLineBreaking: true`), where up to 1.67 the screen
  *   edition replaced `bodyText.optimalLineBreaking` with a line-by-line
@@ -277,9 +284,10 @@
  * one gets too); one stored as 26 was written by postext 1.134 to 1.136
  * and gets the version-27 pin (which every older one gets too); one stored
  * as 27 was written by postext 1.137 to 1.147 and gets the version-28 pin
- * (which every older one gets too).
+ * (which every older one gets too); one stored as 28 was written by postext
+ * 1.148 and gets the version-29 pins (which every older one gets too).
  */
-export const CONFIG_VERSION = 28;
+export const CONFIG_VERSION = 29;
 
 /** The rules that merge a partial heading break onto its level's. */
 export const HEADING_BREAK_RULES = 3;
@@ -423,3 +431,7 @@ export const MATHML_INPUT_RULES = 27;
 /** The rules that thicken the strokes of a diagram scaled down to its
  *  column (#2429). */
 export const DIAGRAM_STROKE_RULES = 28;
+/** The rules that read two spaces ending a line as a forced break, and ink
+ *  code line numbers at WCAG AA (#2431, #2432). */
+export const SPACE_BREAK_RULES = 29;
+export const CODE_INK_RULES = 29;

@@ -967,8 +967,8 @@ const config: PostextConfig = {
     <tr>
       <td><code>lineNumberColor</code></td>
       <td><code>ColorValue</code></td>
-      <td><code>#8a8a8a</code></td>
-      <td>Farbe für Zeilennummern und Umbruchzeichen.</td>
+      <td><code>#666666</code></td>
+      <td>Farbe für Zeilennummern und Umbruchzeichen. Der Standardwert erreicht auf Weiß ein Kontrastverhältnis von 5,7:1 und auf dem Standard-Codehintergrund 5,2:1, mehr als die 4,5:1, an denen <code>contrast</code> Text misst (seit postext 1.149; vorher <code>#8a8a8a</code>). Konfigurationen, die unter <code>configVersion</code> 28 oder älter gespeichert wurden, behalten <code>#8a8a8a</code> (<code>pinLegacyCodeInk</code>), wenn ein Kapitel einen Codeblock enthalten kann.</td>
     </tr>
     <tr>
       <td><code>lineNumberGap</code></td>

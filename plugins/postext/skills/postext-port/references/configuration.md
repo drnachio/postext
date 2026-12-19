@@ -1,4 +1,4 @@
-# Postext Config (`PostextConfig`, v1.148.0 / `configVersion: 28`)
+# Postext Config (`PostextConfig`, v1.149.0 / `configVersion: 29`)
 Schema, defaults, units & traps for `preset.json→config`. Unknown keys ignored (`scripts/lint_project.py`); write overrides only. Canonical machine-readable schema: `postext config --json-schema [--section <key>]` (hosted `https://postext.dev/schemas/postext-config.schema.json`, Draft 2020-12, `x-postext-configVersion`); resolved values: `postext config --effective <book> [--section <key>]`.
 **Notation**: `D`=Dimension, `C`=ColorValue, `PF`=PaintFill, `b`=boolean, `n`=number, `s`=string; optional unless `!`; `=v` default (`T`/`F`=true/false; primitive type omitted when inferred from default); `a,b:T` shared type/default; `A<B` extends `B`; bare lowercase/kebab union tokens=string literals (quotes for empty/punct/caps).
 **Order**: palette→bodyText(locale)→headings→lists→page→layout→tables/captions/diagrams→paragraphStyles→calloutStyles→chips/marks/chars→math→header/footer→parts→headingStyles→toc. **Grid pitch**=bodyText.fontSize×lineHeight (em) or abs lineHeight.
@@ -124,7 +124,7 @@ colonListRoom:item|line=item;hyphenateAcrossColumns:b|withinPage=T;paragraphCont
 ```
 QuotePairsConfig {primary!,secondary!:[s,s];spaceInside:none|thin|nbsp}
 TypographyConfig {quotes:keep|auto|QuotePairsConfig=keep} //auto=locale CLDR pairs (fr gets thin)
-MarkdownConfig {compat:gfm|none=none;mathml=F}
+MarkdownConfig {compat:gfm|none=gfm;mathml=T;trailingSpaceBreaks=T (gfm: 2+ end spaces break the line; v<=28 pinned F);figurePlacement:here|auto|top|bottom=here (untitled GFM images & caption-less diagram fences; titled images float anyway)}
 ```
 
 ## headings
@@ -222,7 +222,7 @@ InlineCodeStyleConfig {fontFamily:s;fontSize=0.9em;color:C;bold,italic:b;backgro
 CodeStyleConfig {
 blocks,snapToGrid,backgroundEnabled=T;indentedCode,lineNumbers,keepTogether,repeatTitle,continuesMarkerEnabled=F;fontFamily='Source Code Pro';fontSize=0.85em;fontWeight=400;boldFontWeight=700;lineHeight:D;color:C=body; //lineHeight=grid
 background=#f4f4f4;padding:CalloutPaddingConfig;border:CalloutBorderConfig;borderRadius=0pt;marginTop,marginBottom=0.75em;span:column|page=column;tabSize=4;overflow:wrap|shrink|clip=wrap; //padding 0.6em, border off
-wrapIndent,splitMinLines=2;wrapMarker='»';minFontScale=0.8;lineNumberColor=#8a8a8a;lineNumberGap=1em;highlightBackground=#fff4c2;continuesMarker:s;
+wrapIndent,splitMinLines=2;wrapMarker='»';minFontScale=0.8;lineNumberColor=#666666 (v<=28 pinned #8a8a8a);lineNumberGap=1em;highlightBackground=#fff4c2;continuesMarker:s;
 titleStyle:CalloutTitleStyleConfig;label:CalloutLabelConfig;highlight:builtin|none;tokens:Partial<Record<CodeTokenKind,CodeTokenStyle>>;inline:InlineCodeStyleConfig;callouts:CodeCalloutsConfig; //titleStyle: code 0.85×(0.9× layout), bold, gap 0.4×
 }
 ```

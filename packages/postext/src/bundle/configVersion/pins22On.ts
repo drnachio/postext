@@ -111,6 +111,34 @@ export function pinLegacyMathML<T extends Partial<PostextConfig>>(config: T): T 
  * diagram (`diagrams.enabled: false`), is returned as it is (the same
  * object).
  */
+/**
+ * A configuration written for postext 1.148 or earlier whose text may hold
+ * a line ending in two spaces with another after it (#2431):
+ * `markdown.trailingSpaceBreaks: false`, so those lines still join with a
+ * space. A configuration that names the setting already, or reads no
+ * GitHub-flavoured Markdown (`markdown.compat: 'none'`), is returned as
+ * it is (the same object).
+ */
+export function pinLegacySpaceBreaks<T extends Partial<PostextConfig>>(config: T): T {
+  const markdown: MarkdownConfig = isRecord(config.markdown) ? config.markdown : {};
+  if (markdown.trailingSpaceBreaks !== undefined || markdown.compat === 'none') return config;
+  return { ...config, markdown: { ...markdown, trailingSpaceBreaks: false } };
+}
+
+/**
+ * A configuration written for postext 1.148 or earlier whose text may hold
+ * code (#2432): `codeStyle.lineNumberColor: '#8a8a8a'`, the ink its line
+ * numbers and wrap marks were printed in. A configuration that names the
+ * colour already, or sets no listing (`codeStyle.blocks: false`), is
+ * returned as it is (the same object).
+ */
+export function pinLegacyCodeInk<T extends Partial<PostextConfig>>(config: T): T {
+  const codeStyle = isRecord(config.codeStyle) ? config.codeStyle : {};
+  // One that reads its fences as text (stored under 9) sets no listing.
+  if (codeStyle.lineNumberColor !== undefined || codeStyle.blocks === false) return config;
+  return { ...config, codeStyle: { ...codeStyle, lineNumberColor: { hex: '#8a8a8a', model: 'hex' } } };
+}
+
 export function pinLegacyDiagramStrokes<T extends Partial<PostextConfig>>(config: T): T {
   const diagrams: DiagramsConfig = isRecord(config.diagrams) ? config.diagrams : {};
   const print = isRecord(diagrams.print) ? diagrams.print : {};

@@ -125,7 +125,7 @@ from typing import Any
 # ```mermaid fences as diagrams; 25 (#1969) adds dot/graphviz, d2, plantuml/puml;
 # 26 (#2020/#2021) aligns box first-paragraph indent & article start page; 27
 # (#2105) reads `<math>` MathML elements as formulas.
-CONFIG_VERSION = 28
+CONFIG_VERSION = 29
 
 # The rules from which a localized config is an override merged field by
 # field (postext's LOCALE_LAYER_RULES).
@@ -994,7 +994,7 @@ def resources() -> list:
 def main() -> None:
     primary = LANGS[0]
     manifest = {{
-        "version": 2, "configVersion": 28, "id": ID, "name": NAME, "locale": primary, "locales": LANGS,
+        "version": 2, "configVersion": 29, "id": ID, "name": NAME, "locale": primary, "locales": LANGS,
         "view": {{"canvasScope": "book"}},
         "chapters": {{lang: chapters_from_dir(HERE, lang) for lang in LANGS}},
         "config": config(primary),

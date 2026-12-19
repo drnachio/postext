@@ -61,13 +61,14 @@ const ALIGNS = new Set(['left', 'center', 'right', 'start', 'end']);
  * of `resourceType` (or the fence's `type`) placed as that type places
  * its figures; without one, a drawing set where it stands, unnumbered.
  * `size=page` spans the page, `placement` and `align` and `width` set its
- * placement, `alt` its alt text, `theme` its look.
+ * placement, `alt` its alt text, `theme` its look. `untitled`: where a
+ * fence without a caption is set (`markdown.figurePlacement`, #2431).
  */
-export function diagramFenceResource(info: DiagramFenceInfo, resourceType: string): Resource {
+export function diagramFenceResource(info: DiagramFenceInfo, resourceType: string, untitled: ResourcePlacement['position'] = 'here'): Resource {
   const a = info.attrs;
   const caption = a.caption?.trim();
   const placement: ResourcePlacement = {};
-  if (!caption) placement.position = 'here';
+  if (!caption) placement.position = untitled;
   if (a.placement && POSITIONS.has(a.placement)) placement.position = a.placement as ResourcePlacement['position'];
   if (a.size === 'page' || a.span === 'page') placement.span = 'page';
   const width = readWidthAttr(a.width);

@@ -60,7 +60,7 @@ describe('diagram strokes under scaling (#2429)', () => {
 describe('pinLegacyDiagramStrokes (rules 28)', () => {
   const fence = '```mermaid\nflowchart LR\n  A --> B\n```\n';
   it('pins a configuration stored under 27 whose text holds a diagram', () => {
-    expect(CONFIG_VERSION).toBe(28);
+    expect(CONFIG_VERSION).toBe(29);
     const out = migrateConfig({ diagrams: { theme: 'ink' } } as PostextConfig, 27, { content: [fence] });
     expect(out.diagrams).toEqual({ theme: 'ink', print: { thickenStrokes: false } });
     expect(migrateConfig({} as PostextConfig, 27, { content: ['```dot\ndigraph { a -> b }\n```\n'] }).diagrams?.print?.thickenStrokes).toBe(false);

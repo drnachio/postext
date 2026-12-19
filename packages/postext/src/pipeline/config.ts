@@ -238,11 +238,10 @@ function resolveAllConfigUncached(givenConfig?: PostextConfig): ResolvedConfig {
     // Only a config that prints its links or styles them carries them: every
     // other one resolves (and hashes) as it did before #1302.
     ...(config?.links?.print === 'inline' || config?.links?.print === 'notes' || config?.links?.style ? { links: resolveLinksConfig(config.links) } : {}),
-    // Only a config that turns GitHub-flavoured Markdown (#1950) or MathML
-    // (#2105) off carries it.
-    ...(config?.markdown?.compat === 'none' || config?.markdown?.mathml === false
-      ? { markdown: { ...(config.markdown.compat === 'none' ? { compat: 'none' as const } : {}), ...(config.markdown.mathml === false ? { mathml: false as const } : {}) } }
-      : {}),
+    // Only a config that turns GitHub-flavoured Markdown (#1950), MathML
+    // (#2105) or trailing-space breaks (#2431) off, or floats its untitled
+    // figures (#2431), carries it.
+    ...withMarkdown(config?.markdown),
     ...(config?.diagrams || config?.diagramThemes?.length ? { diagrams: resolveDiagramsConfig(config.diagrams, config.diagramThemes) } : {}),
     ...(hasConditions(config?.conditions, config?.variables) ? { conditions: resolveConditionsConfig(config?.conditions, config?.variables, config?.locale) } : {}),
     ...(config?.glossary ? { glossary: resolveGlossaryConfig(config.glossary) } : {}),
@@ -542,4 +541,18 @@ function withFolio(folio: PostextConfig['folio'], sizePreset: Parameters<typeof 
 /** `{ typography }` when there is one to carry. */
 function withTypography(typography: ResolvedConfig['typography']): Pick<ResolvedConfig, 'typography'> {
   return typography ? { typography } : {};
+}
+
+/** `{ markdown }` when the config reads its Markdown otherwise than by
+ *  default (see `ResolvedConfig.markdown`). */
+function withMarkdown(markdown: PostextConfig['markdown']): Pick<ResolvedConfig, 'markdown'> {
+  if (!markdown) return {};
+  const place = markdown.figurePlacement;
+  const out: NonNullable<ResolvedConfig['markdown']> = {
+    ...(markdown.compat === 'none' ? { compat: 'none' as const } : {}),
+    ...(markdown.mathml === false ? { mathml: false as const } : {}),
+    ...(markdown.trailingSpaceBreaks === false ? { trailingSpaceBreaks: false as const } : {}),
+    ...(place === 'auto' || place === 'top' || place === 'bottom' ? { figurePlacement: place } : {}),
+  };
+  return Object.keys(out).length > 0 ? { markdown: out } : {};
 }
