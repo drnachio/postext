@@ -1,7 +1,7 @@
 use super::ink::{Context, Ink, LineSpec, Piece};
 use super::{Line, Widths};
 use crate::{Alignment, Error, Result, Typesetter};
-use postext_measure::rich::{RichParagraphMeasurer, RichParams, tokenize::is_breaking_space_u16};
+use postext_measure::rich::{NativeBreaks, RichParagraphMeasurer, RichParams, tokenize::is_breaking_space_u16};
 use std::sync::Arc;
 
 pub(super) fn set(
@@ -34,8 +34,8 @@ pub(super) fn set(
         base_rtl: p.rtl,
         arabic_numbers: p.text.language.starts_with("ar"),
         script_context_enabled: true,
-        has_measure_lang: !p.text.language.is_empty(),
-        own_pieces: !p.text.language.is_empty(),
+        has_measure_lang: !p.text.shaping_language().is_empty(),
+        own_pieces: !p.text.shaping_language().is_empty(),
         fallback_script: 0,
         slash_breaks: true,
         kashida_enabled: p.kashida.is_some() && !ragged,
@@ -66,7 +66,17 @@ pub(super) fn set(
         &input.units,
         &input.spans,
         &options,
-        &input.breaks,
+        NativeBreaks {
+            points: &input.breaks,
+            separate_pieces: p.text.host_shaping
+                && !p.rtl
+                && ctx.text.spans.len() == 1
+                && ctx
+                    .text
+                    .spans
+                    .first()
+                    .is_some_and(|s| s.marks == Default::default() && s.role == crate::Inline::Text),
+        },
     ) else {
         return Ok(None);
     };

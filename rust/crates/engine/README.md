@@ -332,3 +332,12 @@ Run from the Rust workspace with a bundle containing its own fonts.
 cargo run --locked -p postext-engine --features raster --example illustrate -- \
   ../docs/examples/open-bundle/lantern.postext /tmp/postext-pages
 ```
+
+## Frames and illustrations
+
+Use `Page::floats()` for objects outside the main flow. A column's
+`bounds` is its full frame. `flow_bounds` is the area available to
+text after reservations and balancing. `used` is the occupied depth
+in that area. Explicit inline objects stay in the main flow. A reference
+can point to both a text fragment and an illustration. Resolve all
+placements through `Snapshot::locations` when following a source block.

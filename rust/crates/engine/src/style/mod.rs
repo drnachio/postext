@@ -177,7 +177,26 @@ impl Styles {
         if !config.is_object() {
             return Err(Error::Configuration("expected editorial settings".into()));
         }
-        let full = merge_config(defaults(), config);
+        let mut full = merge_config(defaults(), config);
+        // Resource styles follow the resolved body until explicitly set.
+        for (target, key, source) in [
+            ("tableStyle", "bodyFontFamily", "fontFamily"),
+            ("tableStyle", "headerFontFamily", "fontFamily"),
+            ("tableStyle", "bodyFontSize", "fontSize"),
+            ("tableStyle", "headerFontSize", "fontSize"),
+            ("tableStyle", "bodyColor", "color"),
+            ("tableStyle", "headerColor", "color"),
+            ("captionStyle", "fontFamily", "fontFamily"),
+            ("captionStyle", "fontSize", "fontSize"),
+            ("captionStyle", "color", "color"),
+        ] {
+            if config[target][key].is_null() {
+                full[target][key] = full["bodyText"][source].clone();
+            }
+        }
+        if config["captionStyle"]["labelColor"].is_null() {
+            full["captionStyle"]["labelColor"] = full["captionStyle"]["color"].clone();
+        }
         let page = PageStyle::read(&full)?;
         let locale = string(&config["locale"], locale);
         let body = &full["bodyText"];

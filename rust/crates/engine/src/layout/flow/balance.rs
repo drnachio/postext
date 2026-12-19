@@ -7,6 +7,7 @@ pub(super) fn cap(
     config: FlowRunConfig,
     items: &[Item],
     solve: &impl Fn(f64, &mut FlowRunOutput) -> u32,
+    reserved: f64,
 ) -> Option<f64> {
     let grid = config.baseline_grid;
     let columns = config.cols_per_page as usize;
@@ -19,6 +20,28 @@ pub(super) fn cap(
     let mut hi = max;
     let mut selected = None;
     let mut probe = FlowRunOutput::default();
+    if reserved > 0.0 {
+        // Include asymmetric reservations in the first closing-band cut.
+        // A tighter trial is kept only when it holds all source slices.
+        let mut lines = (((occupied + reserved) / columns as f64 - 0.01) / grid).ceil() as usize;
+        let fits = |trial: usize, buf: &mut FlowRunOutput| {
+            let cap = trial as f64 * grid;
+            solve(cap, buf);
+            buf.cursor.page_index == initial.cursor.page_index
+                && buf.blocks_consumed as usize == items.len()
+                && buf.slices_f64.as_chunks::<SLICE_F64_STRIDE>().0.iter().all(|s| s[0] + s[3] <= cap + 0.01)
+        };
+        while lines <= max && !fits(lines, &mut probe) {
+            lines += 1
+        }
+        if lines > max {
+            return None;
+        }
+        if lo < lines && fits(lo, &mut probe) {
+            lines = lo;
+        }
+        return Some(lines as f64 * grid);
+    }
     while lo <= hi {
         let mid = lo + (hi - lo) / 2;
         let target = mid as f64 * grid;
@@ -71,6 +94,8 @@ pub(super) fn loosen(
         let from = start;
         start = end;
         if end == slices.len()
+            || matches!(&items[slices[end].item].content,Content::Display(d) if d.floating.is_some())
+            || matches!(&items[slices[end-1].item].content,Content::Display(d) if d.floating.is_some())
             || slices[end].item > slices[end - 1].item + 1
             || slices[end].wide
             || items[slices[end].item].style.break_before != crate::style::PageBreak::Auto

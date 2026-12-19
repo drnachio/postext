@@ -101,9 +101,12 @@ impl Cache {
                 if v["kind"] != "text" {
                     continue;
                 }
-                let title = plan.doc.metadata()["title"]
-                    .as_str()
-                    .unwrap_or_else(|| if plan.doc.name() == "Untitled" { "" } else { plan.doc.name() });
+                let title = plan
+                    .chapters
+                    .first()
+                    .and_then(|c| c.front.metadata["title"].as_str())
+                    .or_else(|| plan.doc.metadata()["title"].as_str())
+                    .unwrap_or_default();
                 let content = v["content"]
                     .as_str()
                     .unwrap_or_default()

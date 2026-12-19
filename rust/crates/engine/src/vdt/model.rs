@@ -195,6 +195,8 @@ pub struct Fragment {
     pub role: Role,
     /// Text frame index in reading order.
     pub column: usize,
+    /// True for an out-of-flow object reserved above or below the text.
+    pub floating: bool,
     /// Occupied rectangle in page coordinates, including trailing spacing.
     pub bounds: Rect,
     /// Lines in logical order.
@@ -240,7 +242,9 @@ pub struct Column {
     pub index: usize,
     /// Maximum area on this page.
     pub bounds: Rect,
-    /// Depth occupied by the main text.
+    /// Text area after reservations and final-column balancing.
+    pub flow_bounds: Rect,
+    /// Depth occupied by the main text, relative to the flow origin.
     pub used: f64,
     /// Indices in the owning page's fragment array.
     pub fragments: Arc<[usize]>,
@@ -284,6 +288,10 @@ pub struct Page {
 }
 
 impl Page {
+    /// Reserved figures and tables in placement order.
+    pub fn floats(&self) -> impl Iterator<Item = &Fragment> {
+        self.fragments.iter().filter(|f| f.floating)
+    }
     /// Traverse the text in logical order, alongside its source fragment.
     pub fn lines(&self) -> impl Iterator<Item = (&Fragment, &PlacedLine)> {
         self.fragments.iter().flat_map(|f| f.lines.iter().map(move |l| (f, l)))

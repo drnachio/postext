@@ -268,3 +268,41 @@ Visual inspection of the first bundle render caught incorrect chapter
 boundaries, reference abbreviations and float placement. These are
 book layout gates. Pixel identity between a tiled and single request
 does not prove agreement with the old host.
+
+## Multi-chapter layout and illustration slots
+
+Run from the repository root with the CLI workspace installed and its
+Postext build available. Keep reference output separate from the probe.
+
+```sh
+for kind in wasm native
+do
+  POSTEXT_ENGINE="$kind" packages/postext-cli/node_modules/.bin/bun \
+    rust/migration/book-host.ts docs/examples/open-bundle/lantern.postext > "lantern-$kind.ndjson"
+done
+cmp lantern-wasm.ndjson lantern-native.ndjson
+cargo run --manifest-path rust/Cargo.toml --locked -p postext-engine \
+  --example book_probe < lantern-wasm.ndjson > differences.ndjson
+```
+
+The two 1.149.1 host projections match. With the CLI's supplemental
+faces registered alongside the project fonts, Rust matches all 65
+records to 0.01 document pixels. These cover two pages, four text
+frames with used depths, nine body fragments, 35 lines with UTF-16
+ranges and baselines, two illustrations and captions, six table
+cells including their line boxes and five pieces of furniture. The
+first page occupies 15 and 3 grid lines and the second 9 and 10.
+An independent test uses only fonts inside the archive. It does not
+expect a missing supplemental folio face to paint identically.
+
+The initial projection had 52 differences and a single page. Splitting
+chapter flow, respecting resource type counters and dynamic styles,
+reserving column depths and fitting the closing band cleared all but
+four. A legacy plain word measured as two hyphenation pieces differed
+from whole-word shaping by 0.4375 px. Respecting the versioned shaping
+setting resolved those differences. Adding the four column records left
+the previous 61 reference records unchanged. Sparse-frame property tests
+cover 2,835 combinations of paragraph length and frame limits. Additional
+cases cover deferred, inline, top, bottom and isolated illustrations.
+Wider publication coverage, continuation pages, note bands, specialized
+artwork and production color remain separate gates.

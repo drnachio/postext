@@ -1,6 +1,7 @@
-use super::{Content, Display, Item, Plan};
+use super::{Content, Display, FloatPosition, Item, Plan};
 use crate::{
-    Alignment, BlockId, Color, Composer, Error, Paragraph, ParagraphStyle, Point, Rect, Result, WritingMode,
+    Alignment, BlockId, Color, Composer, Error, Measures, Paragraph, ParagraphStyle, Point, Rect, Result, WritingMode,
+    markup::{Marks, Text},
     style::dim,
     vdt::{Cell, Image, LineRole, Object, PlacedLine, Role, Table},
 };
@@ -25,7 +26,7 @@ fn value(v: &Value, default: f64) -> f64 {
 fn image(id: &str, spec: &Value, width: f64, height: f64) -> (Object, f64) {
     let w = value(&spec["width"], width);
     let h = value(&spec["height"], w * 0.65);
-    let mut dw = value(&spec["displayWidth"], w.min(width)).min(width);
+    let mut dw = value(&spec["displayWidth"], width).min(width);
     let mut dh = dw * h / w;
     if dh > height && dh > 0.0 {
         dw *= height / dh;
@@ -56,7 +57,8 @@ fn cell_style(base: &ParagraphStyle, settings: &Value, header: bool, dpi: f64) -
         p.text.family = f.into()
     }
     p.text.size = dim(field("FontSize"), dpi, p.text.size, p.text.size).max(0.1);
-    p.text.leading = dim(&settings["lineHeight"], dpi, p.text.size, p.text.size * 1.25).max(0.1);
+    p.text.leading =
+        dim(&settings["lineHeight"], dpi, p.text.size, p.text.size * base.text.leading / base.text.size).max(0.1);
     p.text.weight = if field("Bold") == true { 700 } else { 400 };
     p.text.italic = field("Italic") == true;
     p.text.color = Color::read(field("Color"), base.text.color);
@@ -206,7 +208,20 @@ pub(super) fn build(
     style.before = style.text.leading * 0.5;
     style.after = style.before;
     style.snap = true;
-    style.span = spec["placement"]["span"] == "page" || spec["span"] == "page";
+    let kind = plan.doc.config()["resourceTypes"].as_array().and_then(|a| a.iter().find(|t| t["id"] == spec["typeId"]));
+    let defaults = kind.map_or(&Value::Null, |t| &t["defaultPlacement"]);
+    let placement = |key: &str| spec["placement"].get(key).unwrap_or(&defaults[key]);
+    style.span = placement("span") == "page" || spec["span"] == "page";
+    let floating = if page.writing.vertical() {
+        None
+    } else {
+        match placement("position").as_str() {
+            Some("here" | "paragraph") => None,
+            Some("top") => Some(FloatPosition::Top),
+            Some("bottom") => Some(FloatPosition::Bottom),
+            _ => Some(FloatPosition::Auto),
+        }
+    };
     let width = if style.span { page.content_area(0).width } else { width };
     let mut lines = vec![];
     let is_table = spec["table"]["model"]["rows"].is_array();
@@ -225,14 +240,23 @@ pub(super) fn build(
             _ => Alignment::Start,
         };
         c.hyphenate = settings["hyphenation"] == true;
-        let label = plan.outline.resources.get(key).map_or("", String::as_str);
-        let full = if label.is_empty() { caption.to_owned() } else { format!("{label}. {caption}") };
-        let paragraph = worker.plain(&full, &c, width)?;
+        c.text.bold_color = Color::read(&settings["labelColor"], c.text.color);
+        c.text.italic_color = c.text.color;
+        let label = plan.outline.resources.get(key).map_or("", |s| s.caption.as_str());
+        let separator = settings["labelSeparator"].as_str().unwrap_or(". ");
+        let prefix = if label.is_empty() { String::new() } else { format!("{label}{separator}") };
+        let full = Text::labelled(
+            &prefix,
+            caption,
+            Marks { bold: settings["labelBold"] != false, italic: settings["labelItalic"] == true, ..Marks::default() },
+            Marks { italic: settings["descriptionItalic"] == true, ..Marks::default() },
+        );
+        let paragraph = worker.text(&full, full.units(), &c, &Measures::uniform(&width))?;
         depth += dim(&settings["gap"], page.dpi, c.text.size, 0.0);
         paragraph_lines(&paragraph, 0.0, depth, LineRole::Caption, &mut lines);
         depth += paragraph.depth;
     }
-    let display = Display { object: Some(Arc::new(object)), lines: lines.into(), depth: depth.max(0.01) };
+    let display = Display { floating, object: Some(Arc::new(object)), lines: lines.into(), depth: depth.max(0.01) };
     Ok(vec![Item {
         id,
         role: if is_table { Role::Table } else { Role::Figure },

@@ -194,6 +194,9 @@ pub(super) fn all(
     let mut seen_notes = BTreeSet::new();
     let mut count = 0;
     for (chapter, c) in plan.chapters.iter().enumerate() {
+        if chapter > 0 && !c.is_empty() {
+            list.push(Item::control(BlockId { chapter, index: 0 }, Control::Break(PageBreak::Page), plan.styles));
+        }
         let mut names: Vec<Option<&str>> = vec![];
         let mut lists = Lists::default();
         let mut notes = vec![];

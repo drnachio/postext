@@ -1,6 +1,7 @@
 //! Placement through the existing pagination kernel. Read the solver's
 //! slices once, then retain only directly addressable physical fragments.
 mod balance;
+mod floats;
 mod region;
 pub(super) use region::isolated_page;
 
@@ -25,11 +26,14 @@ struct Slice {
     y: f64,
     depth: f64,
     wide: bool,
+    floating: bool,
 }
 #[derive(Default)]
 struct Pagination {
     slices: Vec<Slice>,
     numbers: BTreeMap<usize, (i64, String)>,
+    caps: BTreeMap<usize, f64>,
+    space: floats::Space,
 }
 struct Geometry<'a> {
     styles: &'a crate::Styles,
@@ -118,9 +122,10 @@ impl Flow {
         items: &[Item],
         offset: usize,
         config: FlowRunConfig,
-        wide: bool,
+        space: &floats::Space,
         out: &mut Pagination,
     ) -> Result<usize> {
+        let wide = items[0].style.span && config.cols_per_page > 1;
         self.pack(plan, items, config.baseline_grid);
         let section = self.cursor.page_index;
         let mut cfg = config;
@@ -132,7 +137,7 @@ impl Flow {
                     .iter()
                     .rev()
                     .take_while(|s| s.page == section as usize)
-                    .map(|s| s.y + s.depth)
+                    .map(|s| s.y + s.depth - space.top(section, s.column as u32))
                     .fold(self.top, f64::max);
                 self.top = max;
                 begins = FlowCursor { page_index: section, ..FlowCursor::default() };
@@ -140,15 +145,16 @@ impl Flow {
             cfg.cols_per_page = 1;
         }
         // A spanning opener reserves only the top band of its own page.
-        cfg.col_height = (cfg.col_height - self.top).max(0.01);
+        let limits = space.limits(section, self.top, config, wide);
         let solve = |cap: f64, buf: &mut FlowRunOutput| {
-            paginate_flow_run(
+            paginate_in_frames(
                 items.len(),
                 &self.ints,
                 &self.dimensions,
                 FlowRunConfig { col_height: cap, ..cfg },
                 begins,
                 buf,
+                &limits,
             )
         };
         solve(cfg.col_height, &mut self.output);
@@ -163,12 +169,14 @@ impl Flow {
             && self.output.cursor.page_index == section
             && !items.is_empty()
         {
-            let target = balance::cap(&self.output, cfg, items, &solve);
+            let reserved = space.occupancy(section, cfg.cols_per_page);
+            let target = balance::cap(&self.output, cfg, items, &solve, reserved);
             if let Some(cap) = target {
                 solve(cap, &mut self.output);
+                out.caps.insert(section as usize, cap + self.top);
             }
         }
-        let mut consumed = self.output.blocks_consumed as usize;
+        let consumed = self.output.blocks_consumed as usize;
         let mut last_page = section as usize;
         for (loc, geo) in self
             .output
@@ -184,19 +192,14 @@ impl Flow {
             }
             let start = loc[4] as usize;
             let index = loc[0] as usize;
-            if p != section as usize && self.top > 0.0 && start == 0 && index > 0 {
-                consumed = index;
-                self.cursor = FlowCursor { page_index: p as u32, ..FlowCursor::default() };
-                self.top = 0.0;
-                return Ok(consumed);
-            }
             let top = if p == section as usize { self.top } else { 0.0 };
             out.slices.push(Slice {
                 item: offset + index,
                 page: p,
                 column: loc[3] as usize,
                 lines: start..loc[5] as usize,
-                y: top + geo[0],
+                y: top + geo[0] + space.offset(loc[2], loc[3], wide),
+                floating: false,
                 depth: geo[3],
                 wide,
             });
@@ -215,6 +218,10 @@ impl Flow {
 }
 
 fn placement(plan: &Geometry<'_>, items: &[Item], job: &Job<'_>) -> Result<Pagination> {
+    placement_with(plan, items, &floats::Space::default(), job)
+}
+
+fn placement_with(plan: &Geometry<'_>, items: &[Item], space: &floats::Space, job: &Job<'_>) -> Result<Pagination> {
     let page = &plan.styles.page;
     let frames = page.frames(0, plan.styles.body.rtl);
     let columns = if page.flow { frames.len() as u32 } else { 1 };
@@ -262,7 +269,7 @@ fn placement(plan: &Geometry<'_>, items: &[Item], job: &Job<'_>) -> Result<Pagin
         if flow.cursor.page_index as usize >= plan.max_pages {
             return Err(Error::Limit("pages"));
         }
-        i += flow.run(plan, &items[i..end], i, config, wide, &mut out)?;
+        i += flow.run(plan, &items[i..end], i, config, space, &mut out)?;
     }
     Ok(out)
 }
@@ -297,6 +304,7 @@ fn fragment(plan: &Geometry<'_>, item: &Item, slice: &Slice, frame: Rect) -> Fra
     }
     Fragment {
         block: item.id,
+        floating: slice.floating,
         role: item.role.clone(),
         column: slice.column,
         bounds,
@@ -321,13 +329,13 @@ pub(super) fn paginate(
 ) -> Result<Vec<Arc<Page>>> {
     let style = &plan.styles.page;
     let geometry = Geometry { styles: plan.styles, max_pages: plan.max_pages };
-    let mut placed = placement(&geometry, &items, job)?;
+    let floats = floats::Floats::collect(&mut items, &geometry);
+    let mut placed = floats.place(&geometry, &items, job, diagnostics)?;
     work.sensitive.clear();
     if plan.styles.settings["headings"]["balancing"]["enabled"] != false
         && balance::loosen(plan, worker, &mut items, &placed, stats, &mut work.sensitive, job)?
     {
-        let alternative = placement(&geometry, &items, job)?;
-        placed = alternative;
+        placed = floats.place(&geometry, &items, job, diagnostics)?;
     }
     let count = placed.slices.last().map_or(1, |s| s.page + 1);
     let mut pages = Vec::with_capacity(count);
@@ -364,7 +372,15 @@ pub(super) fn paginate(
                 d.source = plan.chapters[item.id.chapter].range(item.id.index);
                 diagnostics.push(d)
             }
-            used[s.column] = used[s.column].max(s.y + s.depth);
+            if !s.floating {
+                if s.wide {
+                    for occupied in &mut used {
+                        *occupied = occupied.max(s.y + s.depth);
+                    }
+                } else {
+                    used[s.column] = used[s.column].max(s.y + s.depth);
+                }
+            }
             ids[s.column].push(fragments.len());
             fragments.push(piece);
         }
@@ -373,7 +389,13 @@ pub(super) fn paginate(
             .zip(ids)
             .zip(used)
             .enumerate()
-            .map(|(index, ((bounds, fragments), used))| Column { index, bounds, fragments: fragments.into(), used })
+            .map(|(column, ((bounds, fragments), used))| {
+                let mode = style.writing;
+                let (top, available) = placed.space.area(index as u32, column as u32, mode.depth(bounds));
+                let depth = available.min(*placed.caps.get(&index).unwrap_or(&available));
+                let flow_bounds = mode.physical(bounds, 0., top, mode.measure(bounds), depth);
+                Column { index: column, bounds, flow_bounds, fragments: fragments.into(), used: (used - top).max(0.) }
+            })
             .collect();
         let role = if fragments.is_empty() && count > 1 { PageRole::Blank } else { PageRole::Body };
         let mut page = Page {

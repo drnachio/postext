@@ -487,7 +487,7 @@ pub fn tokenize_spans(
     spans: &[SpanIn],
     cfg: &TokenizeConfig<'_>,
     sc: &mut TokenizeScratch,
-    supplied: Option<&[super::Opportunity]>,
+    supplied: Option<super::NativeBreaks<'_>>,
 ) -> bool {
     sc.tokens.clear();
     sc.bps.clear();
@@ -658,7 +658,7 @@ pub fn tokenize_spans(
                     }
                 }
             }
-            if let Some(breaks) = supplied {
+            if let Some(breaks) = supplied.map(|s| s.points) {
                 let start = breaks.partition_point(|p| p.at as usize <= p_start);
                 for point in &breaks[start..] {
                     let k = point.at as usize;
@@ -744,7 +744,8 @@ pub fn tokenize_spans(
                 };
                 word_spacing * (gc as f64)
             };
-            let whole_w = base_w + track_w;
+            let mut whole_w = base_w + track_w;
+            let separate = supplied.is_some_and(|s| s.separate_pieces) && !joining && word_sc == SC_NONE;
 
             let bp_start = sc.bps.len() as u32;
             let mut hyphen_w = 0.0;
@@ -757,8 +758,10 @@ pub fn tokenize_spans(
                 }
                 hyphen_w = span_hyphen_w[font_idx] + cfg.letter_spacing_px;
 
+                let mut piece_start = 0;
+                let mut piece_total = 0.0;
                 for &(char_index, bare) in &sc.word_bps {
-                    let head = &part[..char_index as usize];
+                    let head = &part[piece_start..char_index as usize];
                     let head_base = if word_sc != SC_NONE {
                         let Some(w) =
                             measure_script_text_width(reg, cache, font, head, word_sc, word_rtl, &mut sc.mark_buf)
@@ -780,7 +783,11 @@ pub fn tokenize_spans(
                         };
                         word_spacing * (gc as f64)
                     };
-                    let width_before = head_base + head_tr;
+                    let width_before = piece_total + head_base + head_tr;
+                    if separate {
+                        piece_start = char_index as usize;
+                        piece_total = width_before;
+                    }
 
                     // `ownPieces` rest shift (#770) when shaping in document's own language.
                     let mut rest_shift = 0.0;
@@ -816,6 +823,19 @@ pub fn tokenize_spans(
                     }
 
                     sc.bps.push(BreakPoint { char_index, width_before, bare, rest_shift, has_rest_shift });
+                }
+                if separate {
+                    let tail = &part[piece_start..];
+                    let Some(m) = cache.measure(reg, font, tail, word_rtl, false) else {
+                        return false;
+                    };
+                    whole_w = piece_total + m.advance;
+                    if word_spacing != 0.0 {
+                        let Some(gc) = simple_grapheme_count(tail) else {
+                            return false;
+                        };
+                        whole_w += word_spacing * (gc as f64);
+                    }
                 }
             }
             let bp_count = (sc.bps.len() as u32 - bp_start) as u16;

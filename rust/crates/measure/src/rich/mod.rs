@@ -17,6 +17,14 @@ pub struct Opportunity {
     pub bare: bool,
 }
 
+/// Extra input from the native parser. Old projects can specify the
+/// independent syllable metrics of the historical plain-text path.
+#[derive(Clone, Copy, Debug)]
+pub struct NativeBreaks<'a> {
+    pub points: &'a [Opportunity],
+    pub separate_pieces: bool,
+}
+
 /// A borrowed composition. All offsets are valid only until the measurer
 /// is used again. The native entry point does not build the host ABI arrays.
 pub struct Measured<'a> {
@@ -246,7 +254,7 @@ impl RichParagraphMeasurer {
         plain_text: &[u16],
         spans: &[SpanIn],
         params: &RichParams<'_>,
-        breaks: &[Opportunity],
+        breaks: NativeBreaks<'_>,
     ) -> Option<Measured<'_>> {
         let n = self.measure_inner(reg, word_cache, plain_text, spans, params, Some(breaks));
         if n == 0 {
@@ -269,7 +277,7 @@ impl RichParagraphMeasurer {
         plain_text: &[u16],
         spans: &[SpanIn],
         params: &RichParams<'_>,
-        breaks: Option<&[Opportunity]>,
+        breaks: Option<NativeBreaks<'_>>,
     ) -> u32 {
         self.out_lines_u32.clear();
         self.out_lines_f64.clear();

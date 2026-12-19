@@ -15,7 +15,7 @@ impl Faces {
         let first =
             worker.fonts.iter().next().map(|(id, _)| id).ok_or_else(|| Error::MissingFont(style.family.to_string()))?;
         let mut ids = [[first; MAX_FONT_STACK]; 4];
-        let lang = worker.registry.intern_language(&style.language);
+        let lang = worker.registry.intern_language(style.shaping_language());
         let features = worker.intern_features(&style.features);
         let mut specs = [FontSpec::new(&[], style.size, lang); 4];
         let mut substituted = false;

@@ -1,0 +1,278 @@
+//! Sparse head and foot reservations. Floating objects and their texts
+//! are measured once. Passes move references to these measurements.
+use super::FlowRunConfig;
+use super::{FlowFrame, Geometry, Item, Pagination, Slice, placement_with};
+use crate::{
+    Diagnostic, Error, Result,
+    layout::{Content, FloatPosition},
+    runtime::Job,
+    vdt::LineRole,
+};
+use std::{borrow::Cow, collections::BTreeMap};
+
+#[derive(Default, Debug, Clone, Copy, PartialEq)]
+struct Band {
+    head: f64,
+    foot: f64,
+}
+#[derive(Default)]
+pub(super) struct Space {
+    bands: BTreeMap<(u32, u32), Band>,
+    frames: Vec<FlowFrame>,
+    placed: Vec<Slice>,
+}
+impl Space {
+    fn slot(&self, page: u32, column: u32) -> Band {
+        self.bands.get(&(page, column)).copied().unwrap_or_default()
+    }
+    pub fn top(&self, page: u32, column: u32) -> f64 {
+        self.slot(page, column).head
+    }
+    pub fn area(&self, page: u32, column: u32, depth: f64) -> (f64, f64) {
+        let b = self.slot(page, column);
+        (b.head, (depth - b.head - b.foot).max(0.))
+    }
+    fn shared(&self, page: u32) -> Band {
+        let mut band = Band::default();
+        for b in self.bands.range((page, 0)..=(page, u32::MAX)).map(|(_, b)| b) {
+            band.head = band.head.max(b.head);
+            band.foot = band.foot.max(b.foot);
+        }
+        band
+    }
+    pub fn offset(&self, page: u32, column: u32, wide: bool) -> f64 {
+        if wide { self.shared(page).head } else { self.top(page, column) }
+    }
+    // A spanning block must fit across every column. A previous spanning
+    // opener reduces capacity on just its page, never on following pages.
+    pub fn limits(&self, page: u32, top: f64, cfg: FlowRunConfig, wide: bool) -> Cow<'_, [FlowFrame]> {
+        if top == 0. && (!wide || self.frames.is_empty()) {
+            return Cow::Borrowed(&self.frames);
+        }
+        let mut frames = Vec::with_capacity(self.frames.len() + cfg.cols_per_page as usize);
+        for f in &self.frames {
+            if f.page == page {
+                continue;
+            }
+            if wide {
+                if frames.last().is_some_and(|p: &FlowFrame| p.page == f.page) {
+                    continue;
+                }
+                let band = self.shared(f.page);
+                frames.push(FlowFrame {
+                    page: f.page,
+                    column: 0,
+                    height: (cfg.col_height - band.head - band.foot).max(0.),
+                });
+            } else {
+                frames.push(*f);
+            }
+        }
+        for column in 0..if wide { 1 } else { cfg.cols_per_page } {
+            let band = if wide { self.shared(page) } else { self.slot(page, column) };
+            frames.push(FlowFrame { page, column, height: (cfg.col_height - band.head - band.foot - top).max(0.) });
+        }
+        frames.sort_unstable_by_key(|f| (f.page, f.column));
+        Cow::Owned(frames)
+    }
+    pub fn occupancy(&self, page: u32, columns: u32) -> f64 {
+        if self.bands.is_empty() {
+            return 0.;
+        }
+        let mut shared = f64::INFINITY;
+        let mut total = 0.;
+        for c in 0..columns {
+            let b = self.slot(page, c);
+            shared = shared.min(b.foot);
+            total += b.foot + b.head;
+        }
+        (total - shared * f64::from(columns)).max(0.)
+    }
+}
+
+struct Pending {
+    anchor: usize,
+    item: usize,
+    position: FloatPosition,
+    before: bool,
+}
+pub(super) struct Floats {
+    queue: Vec<Pending>,
+    regular: usize,
+}
+impl Floats {
+    pub fn collect(items: &mut Vec<Item>, plan: &Geometry<'_>) -> Self {
+        let mut queue = vec![];
+        let mut extra = vec![];
+        let mut regular = 0;
+        let mut previous = None;
+        let grid = plan.styles.body.text.leading;
+        let height = plan.styles.page.content_area(0).height;
+        // Never attach an all-illustration section to an unrelated page.
+        // Leave its first object in flow to give the remaining ones an anchor.
+        let candidate = |item: &Item| {
+            matches!(&item.content,Content::Display(d)
+            if d.floating.is_some() && d.depth+grid<height && !plan.styles.page.writing.vertical())
+        };
+        let mut isolated = std::collections::BTreeSet::new();
+        for group in items.split(|item| matches!(item.content, Content::Control(crate::layout::Control::Break(_)))) {
+            let mut visible = group.iter().filter(|item| item.lines() > 0);
+            if let Some(first) = visible.next()
+                && candidate(first)
+                && visible.all(candidate)
+            {
+                isolated.insert(first.id);
+            }
+        }
+        // Inline fallback also serves an isolated caption whose natural
+        // height exceeds a full frame. It must remain visible to preflight.
+        items.retain_mut(|item| {
+            if let Content::Display(d) = &item.content
+                && let Some(position) = d.floating
+                && candidate(item)
+                && !isolated.contains(&item.id)
+            {
+                let before = previous != Some(item.id.chapter);
+                let anchor = if before { regular } else { regular - 1 };
+                queue.push(Pending { anchor, item: extra.len(), position, before });
+                extra.push(item.clone());
+                return false;
+            }
+            previous = if item.lines() == 0 { None } else { Some(item.id.chapter) };
+            regular += 1;
+            true
+        });
+        for f in &mut queue {
+            f.item += regular;
+        }
+        items.extend(extra);
+        Self { queue, regular }
+    }
+
+    fn reserve(
+        &self,
+        plan: &Geometry<'_>,
+        items: &[Item],
+        flow: &Pagination,
+        previous: &Space,
+        job: &Job<'_>,
+    ) -> Result<Space> {
+        let mut space = Space::default();
+        let style = &plan.styles.page;
+        let grid = plan.styles.body.text.leading;
+        let frames = style.frames(0, plan.styles.body.rtl);
+        let height = style.writing.depth(frames[0]);
+        let cols = if style.flow { frames.len() as u32 } else { 1 };
+        let fraction = plan.styles.settings["layout"]["maxTopFraction"].as_f64().unwrap_or(0.7).clamp(0.0, 1.0);
+        let mut locations = vec![None; self.regular];
+        let mut chapter_start = BTreeMap::new();
+        for s in &flow.slices {
+            let origin = previous.offset(s.page as u32, s.column as u32, s.wide);
+            let start = (s.page as u32, s.column as u32, s.y - origin);
+            locations[s.item].get_or_insert(start);
+            chapter_start.entry(items[s.item].id.chapter).or_insert(start);
+        }
+        for entry in &self.queue {
+            job.cancel.check()?;
+            let item = &items[entry.item];
+            let anchored = locations
+                .get(entry.anchor)
+                .copied()
+                .flatten()
+                .filter(|_| items[entry.anchor].id.chapter == item.id.chapter)
+                .or_else(|| chapter_start.get(&item.id.chapter).copied());
+            let (mut page, mut column, y) = anchored.unwrap_or((0, 0, 0.0));
+            let wide = item.style.span && cols > 1;
+            if wide {
+                column = 0
+            }
+            let depth = item.height();
+            let Content::Display(d) = &item.content else { unreachable!() };
+            let baseline = d.lines.last().filter(|l| l.role == LineRole::Caption).map(|l| l.baseline());
+            let mut first = true;
+            loop {
+                job.cancel.check()?;
+                if page as usize >= plan.max_pages {
+                    return Err(Error::Limit("float pages"));
+                }
+                let range = if wide { 0..cols } else { column..column + 1 };
+                let head = range.clone().map(|c| space.slot(page, c).head).fold(0., f64::max);
+                let foot = range.clone().map(|c| space.slot(page, c).foot).fold(0., f64::max);
+                let top = entry.position == FloatPosition::Top
+                    || (entry.position == FloatPosition::Auto
+                        && !wide
+                        && (entry.before || !first || y < 0.01)
+                        && (depth + grid) <= height * fraction);
+                let (at, band) = if top {
+                    let need = ((depth + grid - 0.01) / grid).ceil() * grid;
+                    (head, Band { head: head + need, foot })
+                } else {
+                    let bottom = ((height - foot + 0.01) / grid).floor() * grid;
+                    let at = bottom - baseline.map_or(depth, |v| v + 0.2 * grid);
+                    (at, Band { head, foot: height - at + grid })
+                };
+                if (band.head + band.foot + grid <= height + 0.01)
+                    || (head + foot == 0.0 && at >= 0.0 && at + depth <= height + 0.01)
+                {
+                    for c in range {
+                        space.bands.insert((page, c), band);
+                    }
+                    space.placed.push(Slice {
+                        item: entry.item,
+                        page: page as usize,
+                        column: column as usize,
+                        lines: 0..1,
+                        y: at,
+                        depth,
+                        wide,
+                        floating: true,
+                    });
+                    break;
+                }
+                if !wide && column + 1 < cols {
+                    column += 1
+                } else {
+                    column = 0;
+                    page += 1
+                }
+                first = false;
+            }
+        }
+        for (&(page, column), b) in &space.bands {
+            space.frames.push(FlowFrame { page, column, height: (height - b.head - b.foot).max(0.) });
+        }
+        Ok(space)
+    }
+
+    pub fn place(
+        &self,
+        plan: &Geometry<'_>,
+        items: &[Item],
+        job: &Job<'_>,
+        diagnostics: &mut Vec<Diagnostic>,
+    ) -> Result<Pagination> {
+        let regular = &items[..self.regular];
+        let mut space = Space::default();
+        let mut body = placement_with(plan, regular, &space, job)?;
+        if self.queue.is_empty() {
+            return Ok(body);
+        }
+        let mut stable = false;
+        for _ in 0..8 {
+            let next = self.reserve(plan, items, &body, &space, job)?;
+            if next.bands == space.bands {
+                stable = true;
+                break;
+            }
+            body = placement_with(plan, regular, &next, job)?;
+            space = next;
+        }
+        if !stable {
+            diagnostics.push(Diagnostic::warning("float-convergence", "float anchors did not settle in eight passes"));
+        }
+        body.slices.append(&mut space.placed);
+        body.space = space;
+        body.slices.sort_by_key(|s| s.page);
+        Ok(body)
+    }
+}

@@ -311,3 +311,25 @@ extents before allocating pixel storage and never resolve an SVG's external
 path on the host. A publication that cannot honor a requested profile
 must surface a typed error. Validation programs are test dependencies
 and never run inside the engine.
+
+## 016 — Reserve page space in the existing flow solver
+
+Measured blocks, logical source identities and physical slices have
+different lifetimes. Keep one measurement of each object. An anchor
+pass computes a sparse sorted list of available depths by page and
+column. Feed that list to the existing widow, orphan and keep rules.
+A fully reserved frame may be skipped. An outsize indivisible block
+falls back to the existing forced-placement policy only in an ordinary
+frame. The old flat-buffer API passes an empty list.
+
+Re-evaluate anchor positions with a bounded pass count. Measure the
+anchor relative to the preceding reservation, so a top float does not
+displace itself to the bottom on the next pass. Preserve logical block
+identity and distinguish the maximum frame from the area available to
+text in the public VDT. When an illustration is the only content between
+breaks, leave a physical anchor in flow. Report non-convergence.
+
+Versioned shaping also affects geometry. Preserve legacy independent
+syllable widths for plain text when the migrated settings select the
+host model. Rich and OpenType runs retain their own shaping policy.
+The engine must never consult a browser to interpret that setting.

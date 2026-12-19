@@ -92,6 +92,9 @@ pub struct TextStyle {
     pub leading: f64,
     /// Typographic language.
     pub language: Arc<str>,
+    /// Use the pre-v14 host convention for shaping and plain word breaks.
+    /// The document language still determines hyphenation and semantics.
+    pub host_shaping: bool,
     /// Fill.
     pub color: Color,
     /// Fill for strong emphasis.
@@ -129,6 +132,10 @@ fn features(v: &Value) -> Arc<[([u8; 4], u32)]> {
 }
 
 impl TextStyle {
+    /// OpenType language override. The empty string selects the font default.
+    pub fn shaping_language(&self) -> &str {
+        if self.host_shaping { "" } else { &self.language }
+    }
     fn read(v: &Value, page: &PageStyle, locale: &str) -> Result<Self> {
         let dpi = page.dpi;
         let size = positive(&v["fontSize"], dpi, dpi * 8.0 / 72.0)?;
@@ -143,6 +150,7 @@ impl TextStyle {
             size,
             leading,
             language: string(&v["language"], locale).into(),
+            host_shaping: v["shapingLanguage"] == "host",
             color,
             bold_color: Color::read(&v["boldColor"], color),
             italic_color: Color::read(&v["italicColor"], color),

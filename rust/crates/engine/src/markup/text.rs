@@ -100,6 +100,13 @@ impl Text {
 }
 
 impl Text {
+    pub(crate) fn labelled(prefix: &str, text: &str, label: Marks, description: Marks) -> Self {
+        let mut b = Builder::new(prefix.len() + text.len());
+        b.push(prefix, 0, &label, Inline::Text, &Attributes::new(), None);
+        b.push(text, prefix.encode_utf16().count(), &description, Inline::Text, &Attributes::new(), None);
+        b.finish()
+    }
+
     /// Resolve generated labels while retaining the authored ranges.
     pub(crate) fn expanded(&self, prefix: &str, changes: &std::collections::BTreeMap<usize, String>) -> Self {
         if prefix.is_empty() && changes.is_empty() {

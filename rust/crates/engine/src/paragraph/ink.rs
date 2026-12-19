@@ -159,7 +159,7 @@ impl Ink {
         }
         let options = ShapeOptions {
             direction,
-            language: ctx.style.text.language.to_string(),
+            language: ctx.style.text.shaping_language().to_string(),
             features: ctx.style.text.features.to_vec(),
             script: (part.script != 0).then(|| part.script.to_be_bytes()),
         };

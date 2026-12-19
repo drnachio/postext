@@ -69,6 +69,34 @@ fn heading_anchor(title: &str) -> String {
         .collect::<Vec<_>>()
         .join("-")
 }
+pub(super) struct ResourceLabel {
+    pub caption: String,
+    full: String,
+    short: String,
+    number: String,
+    gap: String,
+}
+impl ResourceLabel {
+    fn reference(&self, attrs: &crate::markup::Attributes) -> String {
+        if let Some(text) = attrs.get("text").filter(|s| !s.is_empty()) {
+            return text.clone();
+        }
+        let label = match attrs.get("style").map(String::as_str) {
+            Some("number") => return self.number.clone(),
+            Some("full") => &self.full,
+            _ => &self.short,
+        };
+        let label = match attrs.get("case").map(String::as_str) {
+            Some("upper") => label.to_uppercase(),
+            Some("lower") => label.to_lowercase(),
+            _ => label.clone(),
+        };
+        if label.is_empty() {
+            return self.number.clone();
+        }
+        format!("{}{}{}", label, self.gap, self.number)
+    }
+}
 pub(super) type Labels = BTreeMap<BlockId, Arc<str>>;
 
 #[derive(Default)]
@@ -78,7 +106,7 @@ pub(super) struct Outline {
     pub headings: Vec<(BlockId, u8, Arc<str>)>,
     pub notes: BTreeMap<(usize, Arc<str>), BlockId>,
     pub note_numbers: BTreeMap<(usize, Arc<str>), usize>,
-    pub resources: BTreeMap<Arc<str>, String>,
+    pub resources: BTreeMap<Arc<str>, ResourceLabel>,
     pub explicit: BTreeSet<Arc<str>>,
     pub index: BTreeMap<Arc<str>, Vec<BlockId>>,
     pub dependent: bool,
@@ -123,7 +151,12 @@ impl Outline {
                         counters[k] += 1;
                         counters[k + 1..].fill(0);
                         if k == 0 {
-                            resources.clear()
+                            resources.retain(|group, _| {
+                                let kind = doc.config()["resourceTypes"]
+                                    .as_array()
+                                    .and_then(|a| a.iter().find(|t| t["id"] == *group));
+                                kind.is_some_and(|t| t["resetOn"].as_str().is_some_and(|v| v != "h1"))
+                            })
                         }
                         let levels = &styles.settings["headings"]["levels"];
                         if let Some(v) = levels.as_array().and_then(|a| a.iter().find(|v| v["level"] == *level))
@@ -204,9 +237,24 @@ impl Outline {
         {
             label = n.to_string()
         }
-        let name = kind["captionPrefix"].as_str().or_else(|| kind["name"].as_str()).unwrap_or(group);
-        let display = if group == "unnumbered" { String::new() } else { format!("{name}\u{a0}{label}") };
-        self.resources.insert(key.clone(), display);
+        let full = kind["name"].as_str().unwrap_or(group);
+        let short = kind["shortLabel"].as_str().unwrap_or(full);
+        let name = kind["captionPrefix"].as_str().unwrap_or(full);
+        let gap = kind["captionStyle"]["labelNumberGap"]
+            .as_str()
+            .or_else(|| doc.config()["captionStyle"]["labelNumberGap"].as_str())
+            .unwrap_or("\u{a0}");
+        let caption = if group == "unnumbered" {
+            String::new()
+        } else if name.is_empty() {
+            label.clone()
+        } else {
+            format!("{name}{gap}{label}")
+        };
+        self.resources.insert(
+            key.clone(),
+            ResourceLabel { caption, full: full.into(), short: short.into(), number: label, gap: gap.into() },
+        );
     }
 
     pub fn text(&self, id: BlockId, b: &Block, labels: &Labels, diagnostics: &mut Vec<Diagnostic>) -> Text {
@@ -219,7 +267,7 @@ impl Outline {
                     let label = if is_page(&span.attrs) {
                         target.map(|k| labels.get(k).map_or_else(|| "?".to_string(), ToString::to_string))
                     } else if let Some(s) = self.resources.get(key) {
-                        Some(s.clone())
+                        Some(s.reference(&span.attrs))
                     } else if let Some(k) = target {
                         self.prefixes
                             .get(k)

@@ -22,6 +22,26 @@ fn standalone_bundle_has_native_fonts_tables_images_and_named_references() {
     assert_eq!(document.chapter_count(), 2);
     let result = engine.compose(&document).unwrap();
     assert!(result.statistics().converged);
+    assert_eq!(result.page_count(), 2);
+    for (p, heading, grid_lines, occupied, caption) in [
+        (0, "Chapter 1 Dusk", 15., [15., 3.], "Figure\u{a0}1.1. The lantern by the door."),
+        (1, "Chapter 2 Night", 10., [9., 10.], "Table\u{a0}2.1. When the lantern was lit."),
+    ] {
+        let page = result.page(p).unwrap();
+        assert_eq!(page.lines().next().unwrap().1.text(), heading);
+        assert_eq!(page.floats().count(), 1);
+        let object = page.floats().next().unwrap();
+        assert_eq!(object.lines.last().unwrap().text(), caption);
+        assert_eq!(object.column, 0);
+        let grid = result.styles().body.text.leading;
+        assert!((grid - 65.625).abs() < 0.001);
+        assert_eq!(page.columns.len(), 2);
+        for col in page.columns.iter() {
+            assert!((col.flow_bounds.height - grid_lines * grid).abs() < 0.001);
+            assert!((col.used - occupied[col.index] * grid).abs() < 0.001);
+            assert!(!col.flow_bounds.intersects(object.bounds));
+        }
+    }
     assert_eq!(result.fonts().len(), 3);
     assert!(engine.fonts().is_empty());
     assert_eq!(result.pages().flat_map(Page::images).count(), 1);
@@ -141,4 +161,63 @@ fn switching_markers_keeps_adjacent_items_on_successive_baselines() {
         assert!((step - view.styles().body.text.leading).abs() < 1e-6);
     }
     assert!(fragments[4].bounds.y - fragments[3].bounds.y > view.styles().body.text.leading);
+}
+
+fn illustrations(source: &str, positions: &[(&str, u32)], single: bool) -> Document {
+    let resources = positions
+        .iter()
+        .enumerate()
+        .map(|(i, (pos, h))| {
+            json!({
+                "id":format!("x{i}"),"kind":"svg","typeId":"figure","file":"x.svg",
+                "width": 100,"height":h,"placement":{"position":pos}
+            })
+        })
+        .collect::<Vec<_>>();
+    let manifest = json!({"name":"Figures","version":1,"id":"figures","configVersion":29,
+        "locale":"en","markdown":"a.md","resources":resources,
+        "config":{"layout":{"layoutType":if single {"single"}else{"double"}}}});
+    let map = std::collections::BTreeMap::from([
+        ("preset.json".to_string(), Arc::<[u8]>::from(manifest.to_string().into_bytes())),
+        ("a.md".into(), source.as_bytes().into()),
+        ("x.svg".into(), b"<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'/>".as_slice().into()),
+    ]);
+    postext_engine::OpenOptions::default().from_provider(Arc::new(map)).unwrap()
+}
+
+#[test]
+fn top_bottom_inline_and_deferred_objects_do_not_collide() {
+    let source = "::resource{id=\"x0\"}\n\nText.\n\n::resource{id=\"x1\"}\n\n::resource{id=\"x2\"}\n\n::resource{id=\"x3\"}\n\nEnd.";
+    let engine = engine();
+    let doc = illustrations(source, &[("top", 90), ("bottom", 100), ("bottom", 150), ("here", 10)], false);
+    let view = engine.compose(&doc).unwrap();
+    let page = view.page(0).unwrap();
+    assert_eq!(page.floats().count(), 3);
+    assert_eq!(page.images().count(), 4);
+    let obj = |id: &str| page.fragments.iter().find(|f| f.anchor.as_deref() == Some(id)).unwrap();
+    assert_eq!(obj("x0").bounds.y, page.content.y);
+    assert!(obj("x1").bounds.y > page.content.center().y);
+    assert_eq!(obj("x2").column, 1);
+    assert!(!obj("x3").floating);
+    assert!(page.columns[0].flow_bounds.y > page.content.y);
+    for f in page.floats() {
+        for g in page.fragments.iter() {
+            assert!(std::ptr::eq(f, g) || !g.bounds.intersects(f.bounds), "{:?} and {:?}", f.bounds, g.bounds);
+        }
+    }
+    assert!(view.pages().eq(engine.compose(&doc).unwrap().pages()));
+    assert!(!view.diagnostics().iter().any(|d| d.code == "float-convergence"));
+}
+
+#[test]
+fn auto_placement_is_stable_and_illustration_only_sections_keep_breaks() {
+    let source = "::resource{id=\"x0\"}\n\nOne.\n\n:::pagebreak\n\n::resource{id=\"x1\"}\n\n:::pagebreak\n\nThree.";
+    let doc = illustrations(source, &[("auto", 20), ("bottom", 20)], true);
+    let view = engine().compose(&doc).unwrap();
+    assert_eq!(view.page_count(), 3);
+    let first = view.page(0).unwrap();
+    assert_eq!(first.floats().next().unwrap().bounds.y, first.content.y);
+    assert_eq!(&*view.page(1).unwrap().images().next().unwrap().id, "x1");
+    assert_eq!(view.page(2).unwrap().lines().next().unwrap().1.text(), "Three.");
+    assert!(!view.diagnostics().iter().any(|d| d.code == "float-convergence"));
 }

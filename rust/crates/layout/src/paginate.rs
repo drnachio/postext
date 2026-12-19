@@ -188,6 +188,30 @@ pub fn paginate_flow_run(
     initial: FlowCursor,
     out: &mut FlowRunOutput,
 ) -> u32 {
+    paginate_in_frames(block_count, blocks_u32, blocks_f64, cfg, initial, out, &[])
+}
+
+/// Usable height in a single frame, after reserving float or footnote space.
+/// Provide entries in ascending (page, column) order. A zero height skips
+/// the frame. Frames without an entry use the ordinary column height.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct FlowFrame {
+    pub page: u32,
+    pub column: u32,
+    pub height: f64,
+}
+
+/// The same line, widow, orphan and keep rules, with sparse frame-specific
+/// limits. Existing buffer callers use an empty slice without allocation.
+pub fn paginate_in_frames(
+    block_count: usize,
+    blocks_u32: &[u32],
+    blocks_f64: &[f64],
+    cfg: FlowRunConfig,
+    initial: FlowCursor,
+    out: &mut FlowRunOutput,
+    frames: &[FlowFrame],
+) -> u32 {
     out.slices_u32.clear();
     out.slices_f64.clear();
     let mut cursor = initial;
@@ -255,7 +279,10 @@ pub fn paginate_flow_run(
                 }
             }
 
-            let available = cfg.col_height - cursor.used_height;
+            let height = frames
+                .binary_search_by_key(&(cursor.page_index, cursor.col_index), |entry| (entry.page, entry.column))
+                .map_or(cfg.col_height, |i| frames[i].height.min(cfg.col_height).max(0.0));
+            let available = height - cursor.used_height;
             let effective_available = available - spacing_before;
             let total_remain_height = (remain_lines as f64) * line_height;
 
@@ -275,7 +302,7 @@ pub fn paginate_flow_run(
                     } else {
                         natural_bottom
                     };
-                    let remain_after = cfg.col_height - snapped_bottom;
+                    let remain_after = height - snapped_bottom;
                     let min_space_after =
                         (min_next_lines as f64) * cfg.body_line_height + (space_after_lines as f64) * cfg.baseline_grid;
 
@@ -444,6 +471,14 @@ pub fn paginate_flow_run(
                 continue;
             }
 
+            // A reserved frame may have too little room even for one line.
+            // A sparse list ends, so deferring cannot loop on a uniform cap.
+            if height < cfg.col_height - FIT_EPS {
+                advance_col(&mut cursor, cfg.cols_per_page);
+                run_trailing_headings = 0;
+                continue;
+            }
+
             // Force-place into empty column (unbreakable block taller than column).
             let y = cursor.used_height + spacing_before;
             let mut block_height = total_remain_height;
@@ -579,4 +614,75 @@ pub fn balance_column_height(item_heights: &[f64], num_cols: u32, baseline_grid:
         }
     }
     hi
+}
+
+#[cfg(test)]
+mod frame_tests {
+    use super::*;
+    #[test]
+    fn sparse_limits_never_lose_or_duplicate_lines() {
+        let cfg = FlowRunConfig { col_height: 80., baseline_grid: 10., body_line_height: 10., cols_per_page: 2 };
+        let mut out = FlowRunOutput::default();
+        for n in 1..=35 {
+            for a in 0..=8 {
+                for b in 0..=8 {
+                    let limits = [
+                        FlowFrame { page: 0, column: 0, height: f64::from(a) * 10. },
+                        FlowFrame { page: 0, column: 1, height: f64::from(b) * 10. },
+                        FlowFrame { page: 1, column: 0, height: 0. },
+                    ];
+                    paginate_in_frames(
+                        1,
+                        &[n, BLK_FLAG_CAN_SPLIT, 1, 1, 0, 0],
+                        &[10., 0., 0., 0., 0., 0.],
+                        cfg,
+                        FlowCursor::default(),
+                        &mut out,
+                        &limits,
+                    );
+                    assert_eq!(out.blocks_consumed, 1);
+                    let mut line = 0;
+                    for (s, d) in out
+                        .slices_u32
+                        .as_chunks::<SLICE_U32_STRIDE>()
+                        .0
+                        .iter()
+                        .zip(out.slices_f64.as_chunks::<SLICE_F64_STRIDE>().0.iter())
+                    {
+                        assert_eq!(s[4], line);
+                        assert!(s[5] > line);
+                        line = s[5];
+                        let max = limits
+                            .iter()
+                            .find(|f| f.page == s[2] && f.column == s[3])
+                            .map_or(cfg.col_height, |f| f.height);
+                        assert!(d[0] + d[3] <= max);
+                        assert_eq!(s[6] & SLICE_FLAG_FORCE_EMPTY_COL, 0);
+                    }
+                    assert_eq!(line, n);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn unbreakable_block_skips_insufficient_reservations_then_uses_ordinary_policy() {
+        let cfg = FlowRunConfig { col_height: 80., baseline_grid: 10., body_line_height: 10., cols_per_page: 2 };
+        let mut out = FlowRunOutput::default();
+        for height in [60., 90.] {
+            let limits = [FlowFrame { page: 0, column: 0, height: 0. }, FlowFrame { page: 0, column: 1, height: 50. }];
+            paginate_in_frames(
+                1,
+                &[1, 0, 1, 1, 0, 0],
+                &[height, 0., 0., 0., 0., 0.],
+                cfg,
+                FlowCursor::default(),
+                &mut out,
+                &limits,
+            );
+            assert_eq!(out.slices_u32.len(), SLICE_U32_STRIDE);
+            assert_eq!(&out.slices_u32[2..6], &[1, 0, 0, 1]);
+            assert_eq!(out.slices_u32[6] & SLICE_FLAG_FORCE_EMPTY_COL != 0, height > cfg.col_height);
+        }
+    }
 }

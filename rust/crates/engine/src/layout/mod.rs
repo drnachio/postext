@@ -21,8 +21,16 @@ use outline::{Labels, Outline};
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
+#[derive(Clone, Copy, Eq, PartialEq, Debug)]
+enum FloatPosition {
+    Auto,
+    Top,
+    Bottom,
+}
+
 #[derive(Clone)]
 struct Display {
+    floating: Option<FloatPosition>,
     object: Option<Arc<Object>>,
     lines: Arc<[PlacedLine]>,
     depth: f64,
