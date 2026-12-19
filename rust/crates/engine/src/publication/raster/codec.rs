@@ -123,6 +123,10 @@ impl Picture {
 /// Never let a URI in artwork become a filesystem lookup. Until a nested
 /// image provider is supplied, report embedded dependencies to the caller.
 pub(crate) fn parse_svg(view: &Snapshot, bytes: &[u8]) -> Result<usvg::Tree> {
+    read_svg(Some(view), bytes)
+}
+
+fn read_svg(view: Option<&Snapshot>, bytes: &[u8]) -> Result<usvg::Tree> {
     let text = std::str::from_utf8(bytes).map_err(codec)?;
     let denied = AtomicBool::new(false);
     let mut options = usvg::Options {
@@ -136,17 +140,99 @@ pub(crate) fn parse_svg(view: &Snapshot, bytes: &[u8]) -> Result<usvg::Tree> {
                 None
             }),
         },
-        font_family: view.styles().body.text.family.to_string(),
+        font_family: view.map_or_else(String::new, |v| v.styles().body.text.family.to_string()),
         ..Default::default()
     };
-    for (_, face) in view.fonts().iter() {
-        options.fontdb_mut().load_font_source(usvg::fontdb::Source::Binary(Arc::new(face.bytes().clone())));
+    if let Some(view) = view {
+        for (_, face) in view.fonts().iter() {
+            options.fontdb_mut().load_font_source(usvg::fontdb::Source::Binary(Arc::new(face.bytes().clone())));
+        }
+    } else {
+        let tree = roxmltree::Document::parse_with_options(
+            text,
+            roxmltree::ParsingOptions { nodes_limit: 1_000_000, ..Default::default() },
+        )
+        .map_err(codec)?;
+        if tree.descendants().any(|e| e.has_tag_name("text") || e.has_tag_name("foreignObject")) {
+            return Err(Error::Unsupported("source-only SVG conversion needs outlined text".into()));
+        }
     }
     let tree = usvg::Tree::from_str(text, &options).map_err(codec)?;
     if denied.load(Ordering::Relaxed) {
         return Err(Error::Unsupported("nested SVG image dependency".into()));
     }
     Ok(tree)
+}
+
+pub(crate) fn illustration(bytes: &[u8], svg: bool, dimensions: [Option<f64>; 2], limit: u64) -> Result<Bitmap> {
+    if !svg {
+        return decode(bytes, limit);
+    }
+    let tree = read_svg(None, bytes)?;
+    let size = tree.size();
+    // The scholarly CLI renders an SVG at 300 dpi over CSS pixel dimensions.
+    let dots = |specified: Option<f64>, intrinsic: f32| {
+        (specified.filter(|v| v.is_finite() && *v > 0.).unwrap_or(f64::from(intrinsic)) * 300. / 96.).round().max(1.)
+            as u32
+    };
+    let (width, height) = (dots(dimensions[0], size.width()), dots(dimensions[1], size.height()));
+    guard(width, height, limit)?;
+    let mut image = sk::Pixmap::new(width, height).ok_or(Error::Limit("raster pixels"))?;
+    let scale = sk::Transform::from_row(width as f32 / size.width(), 0., 0., height as f32 / size.height(), 0., 0.);
+    resvg::render(&tree, scale, &mut image.as_mut());
+    let mut rgba = image.take();
+    for [r, g, b, a] in rgba.as_chunks_mut::<4>().0 {
+        if *a == 0 || *a == 255 {
+            continue;
+        }
+        for val in [r, g, b] {
+            *val = ((u32::from(*val) * 255 + u32::from(*a) / 2) / u32::from(*a)).min(255) as u8;
+        }
+    }
+    Ok(Bitmap { x: 0, y: 0, width, height, rgba })
+}
+impl Bitmap {
+    /// Encode a baseline little-endian RGB TIFF with one uncompressed
+    /// strip. Flatten translucent pixels onto white at the specified DPI.
+    pub fn encode_tiff(&self, dpi: u32) -> Result<Vec<u8>> {
+        let expected = guard(self.width, self.height, u64::MAX)?;
+        if expected != self.rgba.len() || dpi == 0 {
+            return Err(Error::Export("invalid TIFF pixels or resolution".into()));
+        }
+        let bytes = u32::try_from(expected / 4 * 3).map_err(|_| Error::Limit("TIFF strip"))?;
+        let size = bytes.checked_add(180).ok_or(Error::Limit("classic TIFF offsets"))?;
+        let mut out = Vec::with_capacity(size as usize);
+        out.extend_from_slice(b"II\x2a\0\x08\0\0\0\x0c\0");
+        for (tag, kind, count, value) in [
+            (256u16, 4u16, 1u32, self.width),
+            (257, 4, 1, self.height),
+            (258, 3, 3, 158),
+            (259, 3, 1, 1),
+            (262, 3, 1, 2),
+            (273, 4, 1, 180),
+            (277, 3, 1, 3),
+            (278, 4, 1, self.height),
+            (279, 4, 1, bytes),
+            (282, 5, 1, 164),
+            (283, 5, 1, 172),
+            (296, 3, 1, 2),
+        ] {
+            out.extend(tag.to_le_bytes());
+            out.extend(kind.to_le_bytes());
+            out.extend(count.to_le_bytes());
+            out.extend(value.to_le_bytes());
+        }
+        out.extend(0u32.to_le_bytes());
+        for _ in 0..3 {
+            out.extend(8u16.to_le_bytes());
+        }
+        for _ in 0..2 {
+            out.extend(dpi.to_le_bytes());
+            out.extend(1u32.to_le_bytes());
+        }
+        out.extend(self.on_white());
+        Ok(out)
+    }
 }
 
 #[cfg(test)]

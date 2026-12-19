@@ -4,6 +4,7 @@
 mod book;
 pub mod braille;
 mod manuscript;
+pub mod scholarly;
 pub use manuscript::Manuscript;
 mod container;
 pub mod course;
@@ -37,6 +38,10 @@ pub enum Format {
     Brf,
     /// Portable Embosser Format with Unicode braille cells.
     Pef,
+    /// JATS journal article with companion assets.
+    Jats,
+    /// BITS book with a table of contents and back matter.
+    Bits,
     /// An LMS course package. Enable the course feature to write it.
     Scorm,
     /// Self-contained page with positioned glyph outlines.
@@ -53,7 +58,7 @@ impl Format {
     /// Whether this build can publish directly from a manuscript without
     /// selecting fonts or composing print pages.
     pub fn supports_manuscript(self) -> bool {
-        matches!(self, Self::Brf | Self::Pef)
+        matches!(self, Self::Brf | Self::Pef | Self::Jats | Self::Bits)
     }
 
     /// Media type of the primary output.
@@ -63,6 +68,7 @@ impl Format {
             Self::Epub | Self::EpubFixed => "application/epub+zip",
             Self::Brf => "application/x-brf",
             Self::Pef => "application/x-pef+xml",
+            Self::Jats | Self::Bits => "application/xml",
             Self::Scorm => "application/zip",
             Self::Svg => "image/svg+xml",
             Self::Png => "image/png",
@@ -79,6 +85,8 @@ pub struct ExportOptions {
     pub metadata: Metadata,
     /// Embosser settings. Unspecified fields inherit the project configuration.
     pub braille: braille::Options,
+    /// Interchange profiles for journal articles and books.
+    pub scholarly: scholarly::Options,
     /// Organization and scoring for SCORM packages.
     pub course: course::CourseOptions,
     /// Include approved, redistributable fonts in reflowable publications.
@@ -107,6 +115,7 @@ impl Default for ExportOptions {
         Self {
             metadata: Default::default(),
             braille: Default::default(),
+            scholarly: Default::default(),
             course: Default::default(),
             embed_fonts: true,
             cover: None,
@@ -179,7 +188,7 @@ impl Snapshot {
             Format::Html | Format::HtmlReflowable | Format::Epub | Format::EpubFixed => {
                 reader::export(self, format, options, &mut job, &mut output.diagnostics)?
             }
-            Format::Brf | Format::Pef => {
+            Format::Brf | Format::Pef | Format::Jats | Format::Bits => {
                 let logical = self.manuscript().publish(format, options, &mut job)?;
                 output.diagnostics = logical.diagnostics;
                 output.files = logical.files;

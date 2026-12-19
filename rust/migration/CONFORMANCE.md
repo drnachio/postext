@@ -893,3 +893,45 @@ This verifies labels and text projection. The print composer still exposes
 TeX in its specialized-content fallback until mathematical glyph placement
 is available. A callout that opens without prose uses the heading area for
 a run-in title. The legacy layout can insert a separate label paragraph.
+
+### Native JATS, BITS and delivery packages
+
+Run the [host control](scholarly-host.mjs) with `TZ=UTC` as above. From
+the repository root, use a fresh path for each output.
+
+```sh
+cargo build --manifest-path rust/Cargo.toml --release --locked \
+  -p postext-engine --example scholarly_probe
+env PATH="" rust/target/release/examples/scholarly_probe --timings \
+  < "$host" > "$native" 2> "$samples"
+python3 rust/migration/scholarly-diff.py "$host" "$native" "$differences"
+python3 rust/migration/scholarly-validate.py "$native" "$dtd_directory"
+```
+
+The Rust driver takes only the case selectors and export settings from
+the control. It reopens the original files from the repository. It does
+not import the reference XML, figures, archive members or warnings.
+The first comparison found chapter-prefixed article labels and missing
+links to glossary entries defined later. The shared outline now recognizes
+article scope, respecting explicit book settings and custom templates.
+The reader seeds definitions across the edition and retains the first
+use's chapter, even when a host reads chapters out of order. An edit that
+can change the glossary revisits dependent chapters.
+
+The final debug and release runs agreed with the two hosted controls on
+all 58 articles, 20 books, 71 warnings with paths, 78 image sidecars, six
+complete packages and one Crossref deposit. The same 77 of 78 documents
+passed the eight NLM grammars. Keep the known failure of case 77 above.
+The deposit passed `xmllint --nonet --noout --schema` with the official
+[5.3.1 XSD](https://www.crossref.org/schemas/crossref5.3.1.xsd) and its
+22 transitive schemas resolved locally. Two MathML import locations cause
+one redundant-import warning. No DOI request was sent.
+
+Scope limits remain. The fixture processor uses citation-order numbers.
+Full CSL rendering, other reference formats, exact locale-specific
+collation (the current index uses folded Unicode with numeric sorting),
+scientific notation outside the bounded TeX grammar and independent
+validation of additional manuscript profiles need separate evidence.
+Original companion files are compared exactly. TIFF and PNG conversion
+have structure, pixel, budget and fallback tests, not byte parity across
+arbitrary codecs. The original XML files remain unchanged.

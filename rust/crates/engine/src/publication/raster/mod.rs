@@ -1,4 +1,4 @@
-mod codec;
+pub(super) mod codec;
 mod draw;
 use super::{ExportOptions, media::Asset};
 use crate::{CancellationToken, Error, FontId, GlyphCache, Point, Rect, Result, Snapshot, Transform, vdt::Image};

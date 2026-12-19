@@ -670,3 +670,54 @@ Each named target carries its block, kind, bare number and display label.
 `unlabelled` prepares semantic math. None mutates authored Markdown.
 The print layout projects these destinations into `reference_target` and
 the page index. A number shared by several labels advances its series once.
+
+### Scholarly interchange
+
+The `publication` feature includes JATS Publishing, Archiving and Authoring
+1.3 and 1.4, BITS 2.1 and 2.2, and local Crossref 5.3.1 issue metadata.
+Start with a `Document` for a logical edition. A `Snapshot` exposes the
+same `manuscript()` without another parse. Neither the XML writers nor the
+structural checks require print fonts.
+
+```rust
+use postext_engine::{CancellationToken, Document, ExportOptions, Format};
+use postext_engine::publication::scholarly::{Package, Profile};
+
+fn deliver(book: &Document) -> postext_engine::Result<Vec<u8>> {
+    let source = book.manuscript()?;
+    let mut options = ExportOptions::default();
+    options.scholarly.profile = Profile::Pmc;
+    options.scholarly.asset_dir = "figures".into();
+    let result = source.scholarly(Format::Jats, &options)?;
+    for issue in &result.findings {
+        eprintln!("{} {:?} {}", issue.code, issue.path, issue.message);
+    }
+    result.package(Package::Meca, "paper", None, options.max_bytes,
+                   &CancellationToken::new())
+}
+```
+
+`Format::Bits` uses the same article body and asset writer. Each record
+owns the XML, ordered resource IDs and companion files, normalized metadata,
+references, abstract paragraphs and findings. An ordinary `export` returns
+the main bytes and `files`. Use `scholarly_with` for progress, cancellation
+and the richer record. Keep the companion paths relative to the XML.
+A ZIP preserves those paths, a PMC package flattens them and rewrites
+links, and MECA adds a manifest and a `content` directory. Pass optional
+PDF bytes as the third argument to `package`. Path collisions are errors.
+
+Use `scholarly::check(xml, profile)` for offline structural checks. Review
+warnings about incomplete metadata, absent graphics, unsupported formulas
+and unresolved references. These checks cover selected PMC and SciELO
+rules. They cannot certify DTD validity or acceptance by a publisher.
+For a local DOI deposit, pair each JATS record with its landing page URL
+and supply `scholarly::Deposit` to `scholarly::crossref_deposit`.
+The caller supplies the UTC timestamp. The writer never submits the result.
+
+Original figure bytes are the default. The optional `raster` feature enables
+PNG and RGB TIFF conversion for supported assets. A graphic that cannot be
+drawn retains its original data and reports `figureFormatKept`. Pixel and
+byte limits remain hard errors. Embedded country names in `data/regions.tsv`
+derive from ICU 78.3 and CLDR 48.0 for the supported locales. See the
+[Unicode license](data/UNICODE_LICENSE.txt) and the reproducible
+[region table check](../../migration/regions.mjs).

@@ -2,8 +2,8 @@
 //! share both the current parser and all counters with the print edition.
 use super::{ExportOptions, Format, Publication};
 use crate::{
-    CancellationToken, Document, Error, ParsedChapter, Parser, Progress, Result, Snapshot, Stage, Styles,
-    layout::Outline, runtime::Job,
+    CancellationToken, Document, Error, ParsedChapter, Parser, Progress, Result, Snapshot, Stage, layout::Outline,
+    runtime::Job,
 };
 use std::sync::Arc;
 
@@ -35,7 +35,7 @@ impl Document {
             chapters.push(Arc::new(parser.chapter(self, c)?));
             job.send(Stage::Parse, c + 1, Some(count))?;
         }
-        let outline = Outline::build(self, &chapters, &Styles::for_document(self)?);
+        let outline = Outline::build(self, &chapters, self.resolved_styles()?.as_ref());
         job.send(Stage::Complete, 1, Some(1))?;
         Ok(Manuscript { document: self, chapters, outline })
     }
@@ -83,6 +83,22 @@ impl<'a> Manuscript<'a> {
 
     pub(super) fn publish(&self, format: Format, options: &ExportOptions, job: &mut Job<'_>) -> Result<Publication> {
         match format {
+            Format::Jats | Format::Bits => {
+                let record = self.write_scholarly(format, options, job)?;
+                let diagnostics = record
+                    .findings
+                    .into_iter()
+                    .map(|finding| {
+                        let message = if let Some(path) = finding.path {
+                            format!("{} ({path})", finding.message)
+                        } else {
+                            finding.message
+                        };
+                        crate::Diagnostic::warning(finding.code, message)
+                    })
+                    .collect();
+                Ok(Publication { format, bytes: record.xml.into_bytes(), files: record.assets, diagnostics })
+            }
             Format::Brf | Format::Pef => {
                 let edition = self.braille_with(options, job)?;
                 let bytes = edition.encode(format, options)?;

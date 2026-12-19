@@ -923,3 +923,32 @@ all XML, warnings, references to companion files, file data and Crossref
 output match. The six old archives stamp the local hour (01 in Madrid,
 00 in UTC), with identical uncompressed entries. Keep the UTC files for a
 direct archive comparison. Native packaging uses fixed UTC fields.
+
+### Native scholarly delivery
+
+The [native samples](baseline/scholarly-rust.json) take the same input
+and selectors as the [serial control](baseline/scholarly-serial.json).
+See the [reproduction commands](CONFORMANCE.md#native-jats-bits-and-delivery-packages).
+Each observation starts with an open document, parses the manuscript,
+creates the record including checks and sidecars, then separately writes
+a MECA container. Timings exclude opening the input files and the probe's
+JSON/base64 transport. Times are milliseconds, measured serially on the
+reference M4 with 101 observations per row. Percentiles use nearest rank.
+
+| Fixture | Hosted WASM p50/95/99 | Hosted addon p50/95/99 | Cargo release p50/95/99 | Native MECA p50/95/99 |
+| --- | --- | --- | --- | --- |
+| Article JATS | 0.909/1.591/2.641 | 0.997/1.926/2.332 | 0.358/0.709/1.113 | 0.202/0.441/0.734 |
+| Book BITS | 1.094/1.428/1.808 | 1.157/1.926/2.576 | 0.244/0.280/0.312 | 0.131/0.141/0.153 |
+| Lantern JATS | 0.103/0.152/0.272 | 0.106/0.145/0.168 | 0.044/0.045/0.053 | 0.041/0.046/0.052 |
+| Lantern BITS | 0.144/0.238/0.348 | 0.145/0.182/0.234 | 0.049/0.053/0.060 | 0.043/0.044/0.054 |
+
+In an [initial run](baseline/scholarly-uncached.json) repeated style
+resolution made the small Lantern cases slower than either host (0.198
+and 0.205 ms median). Reusing the edition's existing resolved style cache
+removed that work. The native process including fixture I/O and transport
+reached 9,453,568 bytes maximum RSS and 6,848,896 bytes peak memory
+footprint, reported by `/usr/bin/time -l`. The article archive p99 remains
+higher than the host (0.734 vs 0.441 and 0.350 ms). The timestamped ZIP
+bytes, XML and diagnostics agree throughout. These small fixtures use
+citation-order labels and original graphics. Measure real CSL styles and
+raster conversion separately.

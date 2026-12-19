@@ -1,0 +1,240 @@
+use super::{
+    MathMode, Profile,
+    document::{Footnote, Writer},
+    metadata::s,
+    xml::{escape, group, node, tag, text},
+};
+use crate::{
+    Error, Inline, Parser, Result,
+    markup::{Attributes, Span, Text},
+    math::{Formula, numbering},
+    vdt::reference,
+};
+use std::sync::Arc;
+
+fn marked(span: &Span, value: &str) -> String {
+    let cleaned = value.replace(['\u{2028}', '\t'], " ").replace(['\u{fffc}', '\u{200b}'], "");
+    if cleaned.is_empty() {
+        return String::new();
+    }
+    let mut v = escape(&cleaned);
+    let mark = if let Inline::Mark(name) = &span.role { &**name } else { "" };
+    for (enabled, name) in [
+        (matches!(span.role, Inline::Code), "monospace"),
+        (matches!(mark, "sc" | "smallcaps"), "sc"),
+        (span.marks.strike, "strike"),
+        (span.marks.underline, "underline"),
+        (matches!(mark, "sup" | "sub"), mark),
+        (span.marks.italic, "italic"),
+        (span.marks.bold, "bold"),
+    ] {
+        if enabled {
+            v = node(name, v);
+        }
+    }
+    v
+}
+fn complete_tex(tex: &str, display: bool) -> String {
+    let body = if tex.starts_with("\\begin{") {
+        tex.to_owned()
+    } else if display {
+        format!("\\[{tex}\\]")
+    } else {
+        format!("\x24{tex}\x24")
+    };
+    format!(
+        "\\documentclass[12pt]{{minimal}}\n\\usepackage{{amsmath}}\n\\usepackage{{amssymb}}\n\\usepackage{{amsfonts}}\n\\begin{{document}}\n{body}\n\\end{{document}}"
+    )
+}
+impl Writer<'_> {
+    fn formula(&mut self, raw: &str, display: bool) -> String {
+        let tex = self.book.outline.numbering.unlabelled(raw);
+        self.formula_count += 1;
+        let n = self.formula_count;
+        let mode = if self.authoring { MathMode::MathMl } else { self.settings.math };
+        let source = if self.settings.profile == Profile::Pmc { complete_tex(&tex, display) } else { tex.clone() };
+        let tex_xml = tag("tex-math", &[("id", &self.ids.fresh(&format!("tex{n}")))], escape(&source));
+        if mode == MathMode::Tex {
+            return tex_xml;
+        }
+        let id = self.ids.fresh(&format!("mml{n}"));
+        let math = match Formula::parse(&tex, display) {
+            Ok(m) => m.prefixed_mathml().replacen(
+                " xmlns:mml=\"http://www.w3.org/1998/Math/MathML\"",
+                &format!(" id=\"{id}\""),
+                1,
+            ),
+            Err(err) => {
+                self.warn("mathTexOnly", format!("This formula was retained as TeX: {err}"), Some(&tex));
+                return if self.authoring { escape(&tex) } else { tex_xml };
+            }
+        };
+        if mode == MathMode::Both { node("alternatives", math + &tex_xml) } else { math }
+    }
+    pub fn display(&mut self, tex: &str) -> String {
+        let first = numbering::labels(tex).map(|(_, key)| key).find(|key| self.formulas.contains_key(*key));
+        let id = first
+            .map(|key| self.formulas[key].clone())
+            .unwrap_or_else(|| self.ids.fresh(&format!("disp{}", self.formula_count + 1)));
+        let label = first
+            .and_then(|key| self.book.outline.numbering.get(key))
+            .map_or_else(String::new, |t| text("label", &t.label));
+        tag("disp-formula", &[("id", &id)], label + &self.formula(tex, true))
+    }
+    fn footnote(&mut self, key: &Arc<str>) -> Result<String> {
+        let Some(&block) = self.book.outline.notes.get(&(self.chapter, key.clone())) else {
+            return Ok(escape(&format!("[^{key}]")));
+        };
+        let order = if let Some(&order) = self.note_keys.get(&block) {
+            order
+        } else {
+            let i = self.notes.len();
+            let id = self.ids.fresh(&format!("fn{}", i + 1));
+            self.note_keys.insert(block, i);
+            self.notes.push(Footnote {
+                id: id.clone(),
+                label: (i + 1 - self.note_base).to_string(),
+                content: String::new(),
+            });
+            let b = self.book.chapters[block.chapter].block(block.index).ok_or(Error::InvalidPosition)?;
+            let content = self.inline(&b.text)?;
+            if self.authoring {
+                return Ok(tag("fn", &[("id", &id)], node("p", content)));
+            }
+            self.notes[i].content = content;
+            i
+        };
+        let note = &self.notes[order];
+        Ok(tag("xref", &[("ref-type", "fn"), ("rid", &note.id)], text("sup", &note.label)))
+    }
+    pub fn note_elements(&self, first: usize) -> String {
+        let mut inner = String::new();
+        for n in &self.notes[first..] {
+            inner += &tag("fn", &[("id", &n.id)], text("label", &n.label) + &node("p", &n.content));
+        }
+        inner
+    }
+    pub fn footnotes(&self, first: usize) -> String {
+        group("fn-group", self.note_elements(first))
+    }
+    fn reference(&mut self, key: &str, attrs: &Attributes) -> String {
+        let authored = attrs.get("text").map(String::as_str);
+        let style = attrs.get("style").map_or("", String::as_str);
+        let bare = reference::unprefixed(key).unwrap_or(key);
+        if let Some(r) = self.book.document.resource(key).or_else(|| self.book.document.resource(bare)) {
+            let name = r.id();
+            if self.requested.insert(name.into()) {
+                self.pending.push(name.into());
+            }
+            let label = self
+                .book
+                .outline
+                .resources
+                .get(name)
+                .map_or_else(|| authored.unwrap_or(name).into(), |n| n.reference(attrs));
+            let ty = match s(&r.metadata()["kind"]) {
+                "table" => "table",
+                "bitmap" | "svg" | "diagram" | "score" | "video" => "fig",
+                _ => "other",
+            };
+            return tag("xref", &[("ref-type", ty), ("rid", &self.ids.assign("resource", name))], escape(&label));
+        }
+        let numbers = &self.book.outline.numbering;
+        if let Some(t) = numbers.get(key).or_else(|| numbers.get(bare)) {
+            let label = escape(authored.unwrap_or(if style == "number" { &t.number } else { &t.label }));
+            if let Some(id) = self.formulas.get(key).or_else(|| self.formulas.get(bare)) {
+                return tag("xref", &[("ref-type", "disp-formula"), ("rid", id)], label);
+            }
+            return label;
+        }
+        if let Some(t) =
+            self.heading_keys.get(key).or_else(|| self.heading_keys.get(bare)).and_then(|b| self.heads.get(b))
+        {
+            let label = authored.unwrap_or(if style == "title" || t.number.is_empty() { &t.title } else { &t.number });
+            return tag("xref", &[("ref-type", "sec"), ("rid", &t.xml_id)], escape(label));
+        }
+        if let Some(id) = self.anchors.get(key) {
+            return tag("xref", &[("rid", id)], escape(authored.unwrap_or(key)));
+        }
+        self.warn(
+            "refUnresolved",
+            format!("Nothing in the article has the id \"{key}\": the reference is written as text"),
+            Some(key),
+        );
+        escape(authored.unwrap_or(key))
+    }
+    fn cite(&mut self, raw: &str) -> String {
+        let mut keys = crate::citations::keys(raw);
+        if let Some(key) = keys.next()
+            && keys.next().is_none()
+            && !self.citations.contains(key)
+        {
+            let bare = reference::unprefixed(key).unwrap_or(key);
+            if [key, bare].iter().any(|k| {
+                self.book.document.resource(k).is_some()
+                    || self.heading_keys.contains_key(*k)
+                    || self.book.outline.numbering.get(k).is_some()
+            }) {
+                return self.reference(key, &Attributes::new());
+            }
+        }
+        self.citations.xref(raw, &mut self.ids)
+    }
+    fn link(&self, href: &str, value: String) -> String {
+        if href.is_empty() {
+            return value;
+        }
+        if let Some(key) = href.strip_prefix('#') {
+            let id = self
+                .anchors
+                .get(key)
+                .or_else(|| self.heading_keys.get(key).and_then(|b| self.heads.get(b)).map(|h| &h.xml_id))
+                .or_else(|| self.terms.get(key.strip_prefix("gls-")?).map(|pair| &pair.0));
+            if let Some(id) = id {
+                return tag("xref", &[("rid", id)], value);
+            }
+            return value;
+        }
+        tag("ext-link", &[("ext-link-type", "uri"), ("xlink:href", href)], value)
+    }
+    pub fn inline(&mut self, input: &Text) -> Result<String> {
+        if self.recursion >= 48 {
+            return Err(Error::Limit("scholarly inline depth"));
+        }
+        self.recursion += 1;
+        let mut out = String::new();
+        let mut href = "";
+        let mut run = String::new();
+        for (span, raw) in input.runs() {
+            self.guard(out.len() + run.len())?;
+            let next = if let Inline::Link(dest) = &span.role { dest.as_ref() } else { "" };
+            if next != href {
+                out += &self.link(href, std::mem::take(&mut run));
+                href = next;
+            }
+            run += &match &span.role {
+                Inline::Math(tex) => node("inline-formula", self.formula(tex, false)),
+                Inline::Reference(key) => self.reference(key, &span.attrs),
+                Inline::Footnote(key) => self.footnote(key)?,
+                Inline::Citation(raw) => self.cite(raw),
+                Inline::Object(_, alt) => escape(alt),
+                _ => marked(span, raw),
+            };
+        }
+        self.recursion -= 1;
+        out += &self.link(href, run);
+        self.guard(out.len())?;
+        Ok(out)
+    }
+    pub fn snippet(&mut self, raw: &str, sep: &str) -> Result<String> {
+        let mut out = String::new();
+        for l in raw.replace("\\\\", "\n").replace("\\\n", "\n").lines() {
+            let value = self.inline(&Parser::snippet(l.trim(), self.book.document.config()))?;
+            if !out.is_empty() && !value.is_empty() {
+                out += sep;
+            }
+            out += &value;
+        }
+        Ok(out)
+    }
+}
