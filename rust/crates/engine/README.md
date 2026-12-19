@@ -802,3 +802,17 @@ generated items. Use `Snapshot::fragment_source` and `Snapshot::line_source`
 for the original address. Generated text maps to its insertion or citation
 range. Use `Snapshot::interchange_index` only for comparison with the
 expanded 1.x content sequence.
+
+### Physical sheets
+
+Coordinates are in unscaled document pixels with the origin at the top
+left of the physical sheet. `page.bounds` includes registration space.
+`page.trim` is the finished size and `page.bleed` bounds the artwork.
+All three agree when cut lines are disabled. The text measure is fixed
+by the trim width and margins. Hit testing already includes the offset
+and needs no second translation. `Page::crop_marks()` traverses the
+eight corner marks followed by each cover fold's pair. Display lists
+separate `Owner::Bleed` clipping from `Owner::Registration` painting, so
+a press backend can use all plates without changing the configured screen
+appearance. The session page projection exposes `trim`, `bleed` and
+`cropMarks` on request.

@@ -1,5 +1,7 @@
 //! Resolve dimensions, type and page geometry once per publication.
 mod grid;
+mod marks;
+pub use marks::{CropMark, CutLines};
 mod page;
 pub use grid::CharacterGrid;
 mod paragraph;

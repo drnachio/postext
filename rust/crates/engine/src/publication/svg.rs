@@ -93,7 +93,7 @@ impl Writer<'_> {
         let s = &mut self.body;
         s.push_str("<g");
         match group.owner {
-            Owner::Decoration => s.push_str(" aria-hidden=\"true\""),
+            Owner::Decoration | Owner::Registration => s.push_str(" aria-hidden=\"true\""),
             Owner::Fragment(id, loc) => {
                 write!(
                     s,

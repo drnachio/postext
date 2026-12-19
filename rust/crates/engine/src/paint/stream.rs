@@ -188,7 +188,12 @@ impl Snapshot {
         group.clip = Some(visible);
         visit(Command::Push(group))?;
         let mut stream = Stream { view: self, visible, send: &mut visit };
-        stream.fill(p.bounds, p.background)?;
+        if p.cut_lines.is_some() {
+            let mut group = Group::new(Owner::Bleed);
+            group.clip = Some(p.bleed);
+            (stream.send)(Command::Push(group))?;
+        }
+        stream.fill(p.bleed, p.background)?;
         for d in p.decorations.iter().filter(|d| matches!(d, Decoration::Fill(..))) {
             stream.decoration(d)?;
         }
@@ -197,6 +202,14 @@ impl Snapshot {
         }
         for d in p.decorations.iter().filter(|d| !matches!(d, Decoration::Fill(..))) {
             stream.decoration(d)?;
+        }
+        if let Some(marks) = &p.cut_lines {
+            visit(Command::Pop)?;
+            visit(Command::Push(Group::new(Owner::Registration)))?;
+            for mark in p.crop_marks() {
+                visit(Command::Path(Path::Rule(mark.from, mark.to), Brush::Stroke(marks.color, marks.width)))?;
+            }
+            visit(Command::Pop)?;
         }
         visit(Command::Pop)
     }

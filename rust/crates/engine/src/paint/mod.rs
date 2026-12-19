@@ -30,6 +30,10 @@ pub enum Blend {
 pub enum Owner<'a> {
     /// Physical page index.
     Page(usize),
+    /// Clip to the artwork area of a sheet with cut lines enabled.
+    Bleed,
+    /// Crop and fold strokes. Use registration ink in a separation workflow.
+    Registration,
     /// A logical block and its painted fragment.
     Fragment(BlockId, Location),
     /// A text line. Running furniture has no source line address.

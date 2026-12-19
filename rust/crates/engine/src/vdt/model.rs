@@ -394,8 +394,14 @@ pub struct Page {
     pub label: Arc<str>,
     /// Page purpose.
     pub role: PageRole,
-    /// Full trim rectangle.
+    /// Full physical sheet. Its origin is the origin of page coordinates.
     pub bounds: Rect,
+    /// Finished page on this sheet.
+    pub trim: Rect,
+    /// Clipping boundary for artwork, including any bleed.
+    pub bleed: Rect,
+    /// Registration and folding settings, shared between pages.
+    pub cut_lines: Option<Arc<crate::CutLines>>,
     /// Usable content area between the margins.
     pub content: Rect,
     /// Background fill.
@@ -413,6 +419,10 @@ pub struct Page {
 }
 
 impl Page {
+    /// Crop and fold marks in drawing order, absent on a trimmed page.
+    pub fn crop_marks(&self) -> impl Iterator<Item = crate::CropMark> + '_ {
+        self.cut_lines.iter().flat_map(|m| m.segments(self.trim))
+    }
     /// Reserved figures and tables in placement order.
     pub fn floats(&self) -> impl Iterator<Item = &Fragment> {
         self.fragments.iter().filter(|f| f.floating && !matches!(f.role, Role::Note(_)))

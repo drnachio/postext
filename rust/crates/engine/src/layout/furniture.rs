@@ -70,9 +70,9 @@ impl Cache {
                 continue;
             }
             let container = if header {
-                Rect::new(area.x, 0.0, area.width, area.y)
+                Rect::new(area.x, page.trim.y, area.width, area.y - page.trim.y)
             } else {
-                Rect::new(area.x, area.bottom(), area.width, page.bounds.bottom() - area.bottom())
+                Rect::new(area.x, area.bottom(), area.width, page.trim.bottom() - area.bottom())
             };
             for (i, v) in section["elements"].as_array().into_iter().flatten().enumerate() {
                 if v["enabled"] == false

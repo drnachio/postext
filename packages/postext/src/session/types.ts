@@ -216,6 +216,10 @@ export interface Page {
   number: number;
   label: string;
   bounds: Rect;
+  /** Physical sheet coordinates, including cut line insets. */
+  trim: Rect;
+  bleed: Rect;
+  cropMarks: Array<readonly [Point, Point]>;
   content: Rect;
   background: Color;
   columns: Array<{ index:number; band:number; spanning:boolean; bounds:Rect; flow:Rect; used:number; fragments:number[] }>;

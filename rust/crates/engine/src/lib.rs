@@ -53,5 +53,7 @@ pub use runtime::{CancellationToken, Engine, EngineOptions, Progress, Session, S
 pub use serde_json::Value as Setting;
 pub use shaping::{RunDirection, ShapeOptions, ShapedGlyph, Typesetter};
 pub use source::{Offset, Position, Source, SourceRange};
-pub use style::{Alignment, CharacterGrid, Color, PageStyle, ParagraphStyle, Styles, TextStyle, WritingMode};
+pub use style::{
+    Alignment, CharacterGrid, Color, CropMark, CutLines, PageStyle, ParagraphStyle, Styles, TextStyle, WritingMode,
+};
 pub use vdt::{Column, Fragment, Location, Page, PlacedLine, ReadingItem, Snapshot, Statistics, VisualDocument};

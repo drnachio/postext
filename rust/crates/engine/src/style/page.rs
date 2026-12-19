@@ -24,6 +24,8 @@ pub struct PageStyle {
     pub width: f64,
     /// Trim height.
     pub height: f64,
+    /// Geometry of the untrimmed sheet when crop marks are enabled.
+    pub cut_lines: Option<std::sync::Arc<super::CutLines>>,
     /// Unmirrored page margins.
     pub margins: Insets,
     /// Exchange inside and outside margins on the verso.
@@ -95,6 +97,7 @@ impl PageStyle {
             dpi,
             width,
             height,
+            cut_lines: super::CutLines::read(&p["cutLines"], dpi)?,
             margins,
             mirror: flag(&m["mirror"], false),
             columns,
@@ -118,6 +121,7 @@ impl PageStyle {
         let area = self.content_area(0);
         if self.width <= 0.0
             || self.height <= 0.0
+            || !self.sheet().is_valid()
             || !area.is_valid()
             || area.height < 1.0
             || !(1..=64).contains(&self.columns)
@@ -130,15 +134,32 @@ impl PageStyle {
         }
         Ok(())
     }
-    /// Full trim rectangle.
+    /// Distance between the sheet edge and the trim.
+    pub fn trim_offset(&self) -> f64 {
+        self.cut_lines.as_ref().map_or(0., |m| m.inset())
+    }
+    /// Full physical page, including margins for registration marks.
+    pub fn sheet(&self) -> Rect {
+        let t = self.trim_offset() * 2.;
+        Rect::new(0., 0., self.width + t, self.height + t)
+    }
+    /// Full trim rectangle in sheet coordinates.
     pub fn trim(&self) -> Rect {
-        Rect::new(0.0, 0.0, self.width, self.height)
+        let t = self.trim_offset();
+        Rect::new(t, t, self.width, self.height)
+    }
+    /// Limits of printed artwork, including any bleed.
+    pub fn bleed(&self) -> Rect {
+        let b = self.cut_lines.as_ref().map_or(0., |m| m.bleed);
+        let t = self.trim_offset() - b;
+        Rect::new(t, t, self.width + b * 2., self.height + b * 2.)
     }
     /// Content area for a zero-based physical page.
     pub fn content_area(&self, page: usize) -> Rect {
         let m = self.margins;
         let x = if self.mirror && page % 2 == 1 { m.right } else { m.left };
-        Rect::new(x, m.top, self.width - m.left - m.right, self.height - m.top - m.bottom)
+        let t = self.trim_offset();
+        Rect::new(x + t, m.top + t, self.width - m.left - m.right, self.height - m.top - m.bottom)
     }
     /// Text frames in reading order. Vertical columns of lines can stack
     /// into multiple bands separated by horizontal gutters.

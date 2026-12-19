@@ -197,7 +197,9 @@ fn fragment(view: &Snapshot, f: &Fragment, glyphs: bool) -> Value {
 fn page(view: &Snapshot, n: usize, glyphs: bool) -> Result<Value> {
     let p = view.page(n).ok_or(Error::InvalidPosition)?;
     Ok(json!({"revision":view.revision(),"index":p.index,"number":p.number,"label":p.label.as_ref(),
-        "bounds":rect(p.bounds),"content":rect(p.content),"background":color(p.background),
+        "bounds":rect(p.bounds),"trim":rect(p.trim),"bleed":rect(p.bleed),
+        "cropMarks":p.crop_marks().map(|m|json!([point(m.from),point(m.to)])).collect::<Vec<_>>(),
+        "content":rect(p.content),"background":color(p.background),
         "columns":p.columns.iter().map(|c|json!({"index":c.index,"band":c.band,"spanning":c.spanning,
             "bounds":rect(c.bounds),"flow":rect(c.flow_bounds),"used":c.used,"fragments":c.fragments.as_ref()})).collect::<Vec<_>>(),
         "fragments":p.fragments.iter().map(|f|fragment(view,f,glyphs)).collect::<Vec<_>>(),
