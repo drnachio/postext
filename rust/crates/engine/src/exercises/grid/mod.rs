@@ -35,6 +35,8 @@ impl Grid {
             dots_pt: None,
             rtl: s.rtl(),
             cells: vec![String::new(); rows * columns],
+            width_pt: if kind == Kind::Match { s.width } else { columns as f64 * size },
+            unplaced: vec![],
         })
     }
 }
@@ -77,7 +79,14 @@ pub(super) fn make(
     }
     match ex.kind {
         Kind::Crossword => crossword::build(ex, &entries, s, over, area, cancel),
-        Kind::WordSearch => search::build(ex, &entries, start, s, area, cancel),
+        Kind::WordSearch => {
+            if start.attrs.contains_key("hidden") {
+                for e in &entries {
+                    over.entry(e.id).or_default().hidden = true;
+                }
+            }
+            search::build(ex, &entries, start, s, area, cancel)
+        }
         _ => unreachable!(),
     }
 }

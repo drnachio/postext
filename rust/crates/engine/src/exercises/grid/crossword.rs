@@ -188,6 +188,7 @@ pub(super) fn build(
         let change = over.entry(entry.id).or_default();
         if change.replacement.is_none() {
             change.hidden = true;
+            grid.unplaced.push(entry.name.clone());
         }
     }
     ex.key = key.join("\n");

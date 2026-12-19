@@ -146,3 +146,76 @@ fn cancellation_before_drawing_or_grading() {
         Err(Error::Cancelled)
     ));
 }
+
+#[test]
+fn every_grid_owns_visible_cells_and_addressable_controls() {
+    use postext_engine::exercises::Kind;
+    let engine = engine();
+    for row in cases() {
+        let name = row["name"].as_str().unwrap();
+        let v = engine.compose(&book(row["markdown"].as_str().unwrap(), row["config"].clone())).unwrap();
+        for ex in v.exercises().all() {
+            let fields = v.fields(ex.start).unwrap();
+            let tables: Vec<_> = v
+                .pages()
+                .flat_map(|p| p.tables())
+                .filter(|t| t.answer.as_ref().is_some_and(|s| s.exercise == ex.start))
+                .collect();
+            for g in &ex.grids {
+                let t = tables.iter().find(|t| t.answer.as_ref().unwrap().id == g.area).unwrap();
+                assert_eq!((t.rows, t.columns), (g.rows, g.columns), "{name}");
+                assert!(t.bounds.width > 0. && t.bounds.height > 0.);
+                assert_eq!(t.cells.len(), g.rows * g.columns);
+                for (i, c) in t.cells.iter().enumerate() {
+                    assert_eq!(c.content.as_ref(), g.cells[i], "{name}");
+                    assert!(t.bounds.contains(c.bounds.center()), "{name} {:?}", c.bounds);
+                }
+            }
+            for slot in &ex.slots {
+                if slot.kind == postext_engine::exercises::SlotKind::Category {
+                    continue;
+                }
+                let f = fields.iter().find(|f| f.slot.key == slot.key).unwrap_or_else(|| panic!("{name} {}", slot.key));
+                assert!(f.bounds.width > 0. && f.bounds.height > 0., "{name} {} {:?}", slot.key, f.bounds);
+                if matches!(ex.kind, Kind::Arithmetic | Kind::Crossword | Kind::Open | Kind::Scramble | Kind::Match) {
+                    let found = v.field_at(f.location.page, f.bounds.center()).unwrap();
+                    assert_eq!(found.slot.key, slot.key, "{name}");
+                }
+            }
+            if !tables.is_empty() {
+                assert!(
+                    v.display_list(0)
+                        .unwrap()
+                        .commands
+                        .iter()
+                        .any(|c| matches!(c, postext_engine::Command::Path(postext_engine::Path::Contours(_), _)))
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn answer_locations_follow_the_page_break_and_authored_anchor() {
+    let v = engine()
+        .compose(&book(
+            "Page one.\n\n:::pagebreak\n\n:::exercise {type=open #reply lines=4}\nWrite here.\n:::",
+            json!({}),
+        ))
+        .unwrap();
+    let ex = &v.exercises().all()[0];
+    let fields = v.fields(ex.start).unwrap();
+    assert_eq!(fields.len(), 1);
+    let f = &fields[0];
+    assert_eq!(f.location.page, 1);
+    assert_eq!(f.bounds.height, 4. * f.slot.line_pt.unwrap() * v.styles().page.dpi / 72.);
+    assert!(v.field_at(0, f.bounds.center()).is_none());
+    assert_eq!(v.field_at(1, f.bounds.center()).unwrap().key, "t1");
+    assert_eq!(ex.storage_key("c2"), "c2:reply");
+}
+
+#[test]
+fn reject_oversized_puzzles_before_allocating_the_board() {
+    let v = engine().compose(&book(":::exercise {type=wordsearch size=999999999}\nFind.\n\n- WORLD\n:::", json!({})));
+    assert!(matches!(v, Err(Error::Limit(_))));
+}

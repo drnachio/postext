@@ -79,6 +79,11 @@ pub(super) fn build(
         }
         n += 1;
     }
+    if ex.slots.len() != entries.len() {
+        let used: std::collections::BTreeSet<_> =
+            ex.slots.iter().filter_map(|s| s.places.first().map(|p| p.block)).collect();
+        grid.unplaced = entries.iter().filter(|e| !used.contains(&e.id)).map(|e| e.name.clone()).collect();
+    }
     for cell in &mut grid.cells {
         if cell.is_empty() {
             cell.clone_from(pool[random.index(pool.len())]);

@@ -3,6 +3,7 @@
 //!
 //! The authoring API retains answers. Use [AnswerPolicy::Omit] at a
 //! distribution boundary when the recipient must not receive the key.
+mod areas;
 mod build;
 mod grading;
 mod grid;
@@ -13,6 +14,7 @@ mod wire;
 use crate::{BlockId, ParsedChapter, Snapshot, SourceRange};
 use std::collections::BTreeMap;
 
+pub use areas::{AnswerBox, Field, Paper};
 pub(crate) use build::resolve;
 pub use grading::{Answer, Verdict, normalize};
 pub use settings::DigitalSettings;
@@ -109,6 +111,10 @@ pub struct Slot {
     pub line_pt: Option<f64>,
     /// The author asked for an unruled response area.
     pub bare: bool,
+    /// Number of response lines or square writing rows.
+    pub rows: usize,
+    /// Writing guide used in print and the native display list.
+    pub paper: Paper,
 }
 impl Slot {
     fn new(kind: SlotKind, key: String) -> Self {
@@ -124,6 +130,8 @@ impl Slot {
             cell: None,
             line_pt: None,
             bare: false,
+            rows: 0,
+            paper: Paper::Plain,
         }
     }
     fn place(&mut self, block: BlockId, span: Option<usize>, key: String, label: String) {
@@ -153,6 +161,10 @@ pub struct Grid {
     pub rtl: bool,
     /// Printable content in row-major order. Answer cells are empty.
     pub cells: Vec<String>,
+    /// Physical grid width in points, including the space between pairs.
+    pub width_pt: f64,
+    /// Words that the bounded generator could not place.
+    pub unplaced: Vec<String>,
 }
 
 /// One assessment, independent of its layout in physical pages.
@@ -239,6 +251,8 @@ pub(crate) struct BlockSettings {
     pub prefix: String,
     pub changes: BTreeMap<usize, String>,
     pub replacement: Option<String>,
+    pub grid: Option<usize>,
+    pub answer: Option<usize>,
 }
 impl Exercises {
     /// All exercises in document order.

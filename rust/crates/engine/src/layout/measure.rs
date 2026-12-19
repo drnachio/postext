@@ -250,6 +250,21 @@ pub(super) fn all(
                 flush(&mut list, &mut notes);
             }
             let exercise = plan.exercises.blocks.get(&id);
+            if let Some(index) = exercise.and_then(|s| s.grid) {
+                let ex = plan.exercises.at(id).ok_or(Error::InvalidPosition)?;
+                let grid = &ex.grids[index];
+                if !grid.unplaced.is_empty() {
+                    diagnostics.push(
+                        Diagnostic::warning(
+                            "unplaced-words",
+                            format!("{} words did not fit the exercise grid", grid.unplaced.len()),
+                        )
+                        .at(c.range(id.index).unwrap()),
+                    );
+                }
+                list.push(super::activities::grid(plan, worker, id, ex, grid, measure, job.cancel)?);
+                lists.active = None;
+            }
             if exercise.is_some_and(|s| s.hidden) {
                 continue;
             }
@@ -361,6 +376,10 @@ pub(super) fn all(
                 anchor: b.attrs.get("id").map(|s| s.as_str().into()),
                 content: Content::Text { paragraph, kind, marker },
             });
+            if let Some(slot) = exercise.and_then(|s| s.answer) {
+                let ex = plan.exercises.at(id).ok_or(Error::InvalidPosition)?;
+                list.push(super::activities::area(plan, worker, id, ex, &ex.slots[slot], measure, job.cancel)?);
+            }
             for span in b.text.spans.iter() {
                 match &span.role {
                     Inline::Reference(key) if !plan.outline.explicit.contains(key) && seen.insert(key.clone()) => {

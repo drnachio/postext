@@ -1,4 +1,5 @@
 //! Document planning, measurement, flow, and bounded reference feedback.
+mod activities;
 pub(crate) mod edit;
 mod flow;
 mod furniture;

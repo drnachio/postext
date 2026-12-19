@@ -11,7 +11,7 @@ use std::sync::Arc;
 fn text(v: &Value) -> &str {
     v.as_str().or_else(|| v["text"].as_str()).unwrap_or_default()
 }
-fn paragraph_lines(p: &Paragraph, left: f64, top: f64, role: LineRole, out: &mut Vec<PlacedLine>) {
+pub(super) fn paragraph_lines(p: &Paragraph, left: f64, top: f64, role: LineRole, out: &mut Vec<PlacedLine>) {
     let mut y = top;
     for line in p.lines.iter() {
         let bounds = Rect::new(left + line.offset, y, line.natural, line.height);
@@ -216,6 +216,7 @@ fn table(
     }
     let depth = *ys.last().unwrap();
     let table = Table {
+        answer: None,
         bounds: Rect::new(0.0, 0.0, width, depth),
         rows: rows.len(),
         columns: cols,

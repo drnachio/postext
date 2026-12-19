@@ -441,6 +441,16 @@ impl Exercise {
             Kind::Match | Kind::WordSearch | Kind::Crossword | Kind::Arithmetic => {
                 *area += 1;
                 grid::make(self, &lists, start, s, over, *area, cancel)?;
+                if let Some((id, _)) = lists.first()
+                    && !self.grids.is_empty()
+                {
+                    over.entry(*id).or_default().grid = Some(0);
+                    if matches!(self.kind, Kind::Match | Kind::Arithmetic) {
+                        for &(id, _) in &lists {
+                            over.entry(id).or_default().hidden = true;
+                        }
+                    }
+                }
                 keys = std::mem::take(&mut self.key).split('\n').filter(|v| !v.is_empty()).map(str::to_owned).collect();
             }
         }
@@ -692,6 +702,17 @@ impl Exercise {
             let mut slot = Slot::new(SlotKind::Text, format!("{name}{}", i + 1));
             slot.bare = bare;
             slot.line_pt = Some(spacing);
+            slot.paper = super::Paper::parse(if sort { "lines" } else { area_kind });
+            slot.rows = if open {
+                attr(start, "lines")
+                    .parse()
+                    .ok()
+                    .or_else(|| s.style["area"]["lines"].as_u64())
+                    .unwrap_or(3)
+                    .clamp(1, 1000) as usize
+            } else {
+                1
+            };
             if open {
                 if let Some(answer) = self.solution.get(i) {
                     slot.accept.push(answer.clone());
@@ -735,10 +756,15 @@ impl Exercise {
             }
             *area += 1;
             slot.area = Some(*area);
+            over.entry(id).or_default().answer = Some(self.slots.len());
             slot.place(id, None, slot.key.clone(), String::new());
             self.slots.push(slot);
         }
         if sort {
+            let rows = self.slots.iter().map(|s| s.accept.len()).max().unwrap_or(1).max(1);
+            for slot in &mut self.slots {
+                slot.rows = rows;
+            }
             let order = match s.style["bank"]["order"].as_str() {
                 Some("written") => (0..bank.len()).collect(),
                 Some("alpha") => {

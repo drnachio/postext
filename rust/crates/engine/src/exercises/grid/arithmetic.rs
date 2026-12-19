@@ -171,6 +171,7 @@ pub(super) fn build(
     }
     let mut grid = Grid::new(ex.kind, area, height, width, s)?;
     grid.cell_pt = cell;
+    grid.width_pt = cell * width as f64;
     for ((id, b), (top, left)) in items.into_iter().zip(offsets) {
         for (r, c, text, name) in b.cells {
             if c >= b.width || r >= b.height {

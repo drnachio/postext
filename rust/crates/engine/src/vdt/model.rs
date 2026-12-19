@@ -167,6 +167,8 @@ pub struct Cell {
 /// Geometry of a table, including grid and header associations.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Table {
+    /// Assessment area bound to this table, if it is an exercise sheet.
+    pub answer: Option<Arc<crate::exercises::AnswerBox>>,
     /// Physical border box.
     pub bounds: Rect,
     /// Number of logical rows.

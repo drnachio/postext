@@ -50,9 +50,25 @@ impl<'a> Stream<'a, '_> {
         }
         (self.send)(Command::Pop)
     }
-    fn table(&mut self, table: &Table) -> Result<()> {
+    fn table(&mut self, table: &'a Table) -> Result<()> {
         for cell in table.cells.iter() {
             self.fill(cell.bounds, cell.fill)?
+        }
+        if let Some(sheet) = &table.answer {
+            let mut group = Group::new(Owner::Decoration);
+            group.transform = Transform::translation(Point::new(table.bounds.x, table.bounds.y));
+            (self.send)(Command::Push(group))?;
+            if !sheet.rules.is_empty() {
+                (self.send)(Command::Path(
+                    Path::Contours(&sheet.rules),
+                    Brush::Stroke(table.stroke, table.stroke_width),
+                ))?;
+            }
+            if !sheet.dots.is_empty() {
+                (self.send)(Command::Path(Path::Contours(&sheet.dots), Brush::Fill(sheet.ink, Winding::NonZero)))?;
+            }
+            (self.send)(Command::Pop)?;
+            return Ok(());
         }
         if table.stroke_width > 0.0 && table.stroke.a != 0 {
             for cell in table.cells.iter() {

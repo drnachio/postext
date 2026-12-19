@@ -489,3 +489,17 @@ present when `cjk.grid.enabled` is true. It exposes the actual counts,
 requested counts that exceeded the available area and the physical
 rectangle of any individual character. The native page margins and
 gutter already incorporate the grid.
+
+Use `snapshot.fields(block_id)` to locate the controls of a single
+exercise in the current revision. A returned `Field` borrows the logical
+slot and carries its page, fragment and physical bounds. `field_at`
+performs the reverse query. Slot and option identifiers differ for
+multiple choice. A word-search field covers the board. A grid or writing
+area is also a native table whose `answer` identifies its owning exercise.
+The display list includes guides and text independently of the reader.
+
+Graded cell queries are exact for the stored grid. Binary marker and
+inline multiple-choice hit zones currently divide a shared marker or
+blank into equal portions. Repeated bank and category labels, nonstandard
+teacher layouts and mixed vertical exercises need further visual coverage.
+Resolve controls against the same snapshot used to draw the page.

@@ -104,7 +104,7 @@ impl DigitalSettings {
                 .into(),
         }
     }
-    pub(super) fn style(&self, key: Option<&String>) -> &Value {
+    pub(crate) fn style(&self, key: Option<&String>) -> &Value {
         self.styles.iter().find(|s| key.is_some_and(|k| s["id"] == *k)).unwrap_or(&self.styles[0])
     }
     pub(super) fn counters(&self) -> BTreeMap<&str, u8> {

@@ -505,3 +505,15 @@ from [39 counter series](baseline/numerals.json). The fixture skips
 large repeated-M Roman expansions. The native formatter bounds these at
 999,999 and falls back to decimal beyond that. Spelling out ordinals
 and cardinals as words is a separate capability.
+
+### Placed exercise controls
+
+The native integration suite composes the frozen activity set and checks
+that each printed board corresponds to the same logical row-major cells.
+It verifies the lookup round trip for crossword, arithmetic, matching,
+scramble and open-response controls and the move to a later page. It
+also requires generated drawing commands and rejects an oversized puzzle.
+The physical tests are native invariants. A separate per-pixel comparison
+of all drawing styles is still outstanding. Printing an individual board
+is limited to 100,000 cells. The semantic reader permits up to one million
+cells and bounds the crossword search separately.
