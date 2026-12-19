@@ -293,3 +293,21 @@ to the device, with its own lifetime and scale policy. Ink bounds, including
 overhangs, participate in dirty rectangles and culling. Text hit testing
 continues to use logical caret edges. No window toolkit, OS font service,
 GPU adapter or drawing surface is required.
+
+## 015 — Keep physical and semantic publication paths distinct
+
+Expose publication as an optional Rust module. Page outputs take the
+positions in the display list. Flowing outputs traverse logical blocks
+and annotations once, without reassembling paragraphs from line endings.
+They share metadata, resource resolution, escape rules and the existing
+Rust ZIP and deflate implementations. A snapshot is immutable during
+export. Inputs stay in memory and resources come from the document's
+provider. Do not select an external program when a capability is absent.
+
+Keep CPU rasterization behind a separate Cargo feature. Use the same
+design-space paths across output resolutions. Select a pure Rust vector
+backend and limited image codecs only in this feature. Reject impossible
+extents before allocating pixel storage and never resolve an SVG's external
+path on the host. A publication that cannot honor a requested profile
+must surface a typed error. Validation programs are test dependencies
+and never run inside the engine.

@@ -184,3 +184,50 @@ establish tail latency with new vocabulary, layout dependencies, a graphic
 backend, or concurrent jobs. Machine load varied during the original and
 native runs. This is a feasibility test, not a speedup factor or an
 end-to-end input latency estimate.
+
+## Publication baseline before the Rust writers
+
+The [command measurements](baseline/publication.json) start one Bun
+1.4.5 process per output on the same M4. They include startup, offline
+loading and writing from the checked-in two-chapter *The Lantern* project
+with its own WOFF2 fonts, figure and table. Each format ran seven times in
+rotation. Only medians are appropriate at this sample size. Per-command
+stage timings, main-file bytes, warning counts and process peak RSS are
+in the raw file. Sidecar files are excluded from output length.
+
+```sh
+python3 rust/migration/publication.py /tmp/postext-current-exports
+POSTEXT_ENGINE=wasm node rust/migration/scorm-host.mjs > /tmp/scorm-wasm.json
+POSTEXT_ENGINE=native node rust/migration/scorm-host.mjs > /tmp/scorm-addon.json
+```
+
+| Command output | Median elapsed ms |
+| --- | ---: |
+| Page 1 PNG, JPEG, WebP | 233.45 / 211.60 / 246.65 |
+| HTML | 211.13 |
+| PDF | 302.95 |
+| EPUB fixed, reflowable | 253.62 / 250.45 |
+| DOCX semantic, formatted, facsimile | 176.63 / 230.44 / 273.34 |
+| IDML | 225.59 |
+| JATS, BITS | 160.93 / 162.87 |
+| BRF, PEF | 163.76 / 162.58 |
+
+The original image command writes a PNG for an unrecognized extension
+including .svg. File signature checks prevent counting that as full-page
+SVG. The original book triggers a warning for IDML SVG compatibility,
+a missing alternative for the BITS illustration, and three JATS findings
+including missing journal metadata. Conformance measurements require
+separate books with the required metadata.
+
+SCORM has a library API. The [WASM host](baseline/scorm-wasm.json)
+and [addon host](baseline/scorm-native.json) used Node v24.22.1 and
+101 exports from retained documents with two exercise types. Each
+cell lists p50 / p95 / p99 in ms, using nearest rank. No CLI startup,
+layout or disk I/O is included.
+
+| SCORM | WASM host | Addon host |
+| --- | ---: | ---: |
+| 1.2 fixed | 2.269 / 2.475 / 4.058 | 2.041 / 2.241 / 2.849 |
+| 1.2 reflowable | 3.386 / 3.750 / 4.415 | 3.163 / 3.618 / 4.230 |
+| 2004 fixed | 2.637 / 2.842 / 2.905 | 2.349 / 2.627 / 3.610 |
+| 2004 reflowable | 3.768 / 4.219 / 5.207 | 3.464 / 3.893 / 4.212 |
