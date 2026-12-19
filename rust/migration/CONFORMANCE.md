@@ -842,3 +842,27 @@ rejection, long words and pathological indentation, grade fallback,
 front matter, literal XML escaping, unsupported TeX, 1,800 deterministic
 generated inputs, recursion and size limits, cancellation and equivalence
 between manuscript and snapshot exports.
+
+### Bibliography input
+
+Use [the 1.149.1 controls](BENCHMARKS.md#bibliography-input). The Rust
+reader consumes only the source column. The diff checks every field,
+ordered name list, warning message and UTF-16 position, retaining every
+unequal pair and failing on missing records.
+
+```sh
+(cd rust && cargo build --locked --release -p postext-engine --example bibtex_probe)
+PATH="" rust/target/release/examples/bibtex_probe < "$out/bib-wasm" > "$out/bib-rust" 2> "$out/bib-rust.json"
+python3 rust/migration/bibtex-diff.py "$out/bib-wasm" "$out/bib-rust" "$out/bib-delta"
+```
+
+All 233 inputs matched. They cover 542 works and four recovery diagnostics.
+A separate unit test confirms that the public reader eats the optional
+space after an escaped symbol. Cases include malformed input, nested
+braces, string concatenation, editorial suffixes, CJK names and accents.
+The parser caps expanded field and diagnostic bytes at 16 MiB per source,
+100,000 records and 4,096 diagnostics. The limits return typed failures.
+
+The data reader does not establish parity for the citation style processor,
+locator handling or locale-dependent bibliography formatting. Those remain
+separate gates.

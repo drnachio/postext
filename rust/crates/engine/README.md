@@ -650,3 +650,13 @@ back to the complete TeX source with `braille.mathFallback`. A second
 warning can identify omitted or substituted characters in literary text.
 The [differential results](../../migration/CONFORMANCE.md) distinguish
 tree inspection, expression transcription and the stricter book output.
+
+### Native bibliographic records
+
+`citations::parse_bibtex` reads a string into ordered CSL-JSON records
+and recovery diagnostics with UTF-16 positions. `citations::normalize`
+normalizes a single JSON or YAML record. Keep the parsed chapters and pass
+references to them to `citations::References::from_chapters` for front
+matter, bibliography blocks and `nocite`. A duplicate key keeps its first
+definition. The collection exposes `items()`, `get(key)`, `nocite()` and
+`diagnostics()`. The readers work without the publication feature.

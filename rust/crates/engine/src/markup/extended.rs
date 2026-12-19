@@ -271,7 +271,7 @@ impl Extra {
         };
         let mut item = at(lines, i, end, kind);
         if name == "references"
-            && (properties.get("format").is_some_and(|s| matches!(s.as_str(), "bibtex" | "biblatex" | "ris"))
+            && (properties.get("format").is_some_and(|s| matches!(s.as_str(), "bibtex" | "biblatex" | "bib" | "ris"))
                 || body.trim_start().starts_with('@'))
         {
             item.1.model =
