@@ -1,6 +1,8 @@
 //! Paragraph composition and preview. Native callers share the rich-text
 //! solver with WASM and retain geometric output in directly addressable Rust
 //! slices. A worker can set many paragraphs without reopening its fonts.
+mod chip;
+pub use chip::Chip;
 mod cjk;
 mod faces;
 mod general;
@@ -173,6 +175,7 @@ impl Composer {
         if !(0.01..=1e6).contains(&style.text.size) || !(0.01..=1e6).contains(&style.text.leading) {
             return Err(Error::Layout("invalid font size or line height".into()));
         }
+        let chips = self.chips(text, style)?;
         let faces = Faces::new(&mut self.worker, &style.text)?;
         let mut lines = vec![];
         let mut offset = 0;
@@ -181,6 +184,7 @@ impl Composer {
         for raw in text.value.split(['\n', '\u{2028}', '\u{2029}']) {
             let widths = Widths::new(style, measures, lines.len())?;
             self.input.prepare(&mut self.languages, text, raw, offset, style)?;
+            self.input.set_chips(&chips, faces.space);
             offset += raw.encode_utf16().count() + 1;
             let ctx = Context { faces: &faces, input: &self.input, style, text, length };
             if self.input.units.is_empty() {

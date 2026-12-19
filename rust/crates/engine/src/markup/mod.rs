@@ -117,7 +117,13 @@ impl Parser {
         }
         let text = source.text();
         let mut issues = Vec::new();
-        let front = front::read(chapter, &text, &mut issues);
+        let mut front = front::read(chapter, &text, &mut issues);
+        if let Some(fields) = book.and_then(|b| b.chapter_metadata(chapter)).and_then(Value::as_object) {
+            for (key, value) in fields {
+                front.metadata[key] = value.clone();
+                front.fields.remove(key);
+            }
+        }
         let body = &text[front.body.utf8..];
         let projected = rewrite::read(body, config, book.map(|d| (d, chapter)));
         let input = projected.text.as_ref();

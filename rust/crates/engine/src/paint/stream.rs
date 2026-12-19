@@ -23,6 +23,10 @@ impl<'a> Stream<'a, '_> {
         (self.send)(Command::Push(Group::new(Owner::Line(id, line))))?;
         let origin = line.origin();
         for run in line.line.runs.iter() {
+            if let Some(chip) = run.chip.as_deref() {
+                self.chip(chip, run, line, mapping)?;
+                continue;
+            }
             let face =
                 self.view.fonts().get(run.font).ok_or_else(|| Error::InvalidFont("unknown glyph run face".into()))?;
             let glyphs = &line.line.glyphs[run.glyphs.clone()];
@@ -47,6 +51,34 @@ impl<'a> Stream<'a, '_> {
                     (self.send)(Command::Path(across(run.size * delta), Brush::Stroke(run.color, width)))?;
                 }
             }
+        }
+        (self.send)(Command::Pop)
+    }
+    fn chip(
+        &mut self,
+        chip: &'a crate::Chip,
+        run: &'a crate::GlyphRun,
+        line: &'a PlacedLine,
+        mapping: Transform,
+    ) -> Result<()> {
+        let mut group = Group::new(Owner::Chip(chip, run));
+        group.transform = chip
+            .placement(run.start, line.line.baseline, line.line.writing.vertical())
+            .then(Transform::translation(line.origin()));
+        (self.send)(Command::Push(group))?;
+        let path = if chip.outline.is_empty() {
+            Path::Rect(chip.bounds().expand(-chip.border / 2.))
+        } else {
+            Path::Contours(&chip.outline)
+        };
+        if chip.background.a != 0 {
+            (self.send)(Command::Path(path, Brush::Fill(chip.background, Winding::NonZero)))?;
+        }
+        if chip.stroke.a != 0 && chip.border > 0. {
+            (self.send)(Command::Path(path, Brush::Stroke(chip.stroke, chip.border)))?;
+        }
+        if let Some(label) = &chip.label {
+            self.text(label, None, group.transform.then(mapping))?;
         }
         (self.send)(Command::Pop)
     }

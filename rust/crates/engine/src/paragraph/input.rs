@@ -18,6 +18,8 @@ pub(super) struct Input {
     pub stacked: Vec<u32>,
     pub fixed: Vec<u32>,
     pub label: Option<(u32, bool)>,
+    pub chips: Vec<(u32, std::sync::Arc<super::Chip>)>,
+    pub advances: Vec<(u32, f64)>,
     scripts: Vec<(Range<usize>, f64)>,
 }
 

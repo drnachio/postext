@@ -431,7 +431,22 @@ pub(super) fn paginate(
     let mut pages = Vec::with_capacity(count);
     let mut from = 0;
     let mut number_at = style.first_number;
-    let mut format = style.numbering.as_str();
+    // The first page of a journal article can continue a volume's folios.
+    // An authored start, the historical pin and page directives take precedence.
+    if number_at == 1
+        && plan.styles.settings["page"]["pageNumbering"]["fromArticle"] != false
+        && let Some(chapter) = plan.chapters.first()
+    {
+        let value = &chapter.front.metadata["article"]["fpage"];
+        let number = value.as_i64().or_else(|| {
+            let digits = value.as_str()?.trim();
+            digits.bytes().all(|b| b.is_ascii_digit()).then(|| digits.parse::<i64>().ok()).flatten()
+        });
+        if let Some(n) = number.filter(|n| (1..=9_007_199_254_740_991).contains(n)) {
+            number_at = n
+        }
+    }
+    let mut format: Arc<str> = style.numbering.as_str().into();
     let mut heading = String::new();
     let mut cache = furniture::Cache::default();
     job.send(Stage::Paginate, items.len(), Some(items.len()))?;
@@ -439,9 +454,9 @@ pub(super) fn paginate(
         job.cancel.check()?;
         if let Some((n, f)) = placed.numbers.get(&index) {
             number_at = *n;
-            format = f
+            format = f.as_str().into()
         }
-        let label = number(number_at, format);
+        let label = number(number_at, &format);
         let frames = style.frames(index, plan.styles.body.rtl);
         let mut fragments = vec![];
         let content = style.content_area(index);
@@ -470,6 +485,7 @@ pub(super) fn paginate(
             index,
             number: number_at,
             label: label.into(),
+            number_format: format.clone(),
             role,
             bounds: style.trim(),
             content,

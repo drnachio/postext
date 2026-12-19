@@ -36,6 +36,36 @@ impl Document {
         })
     }
 
+    /// Override selected top-level front matter fields for one chapter.
+    /// The mapping travels with the chapter across selections and edits.
+    /// Values supplied this way have no authored source range. As with
+    /// [Document::with_config], saving the project retains the original
+    /// chapter bytes. An empty object removes the override.
+    pub fn with_chapter_metadata(&self, index: usize, fields: Value) -> Result<Self> {
+        let file = &self.chapter(index).ok_or(Error::InvalidPosition)?.file;
+        let values =
+            fields.as_object().ok_or_else(|| Error::Configuration("chapter metadata must be a mapping".into()))?;
+        if self.project.overlays.get(file).map_or_else(|| values.is_empty(), |v| v.as_ref() == &fields) {
+            return Ok(self.clone());
+        }
+        let mut project = (*self.project).clone();
+        if values.is_empty() {
+            project.overlays.remove(file);
+        } else {
+            project.overlays.insert(file.clone(), fields.into());
+        }
+        Ok(Self {
+            project: project.into(),
+            chapters: self.chapters.clone(),
+            revision: self.revision + 1,
+            glossary: Default::default(),
+        })
+    }
+    /// Build-local overrides, independent of the chapter's Markdown.
+    pub fn chapter_metadata(&self, index: usize) -> Option<&Value> {
+        self.project.overlays.get(&self.chapter(index)?.file).map(|v| v.as_ref())
+    }
+
     /// Compose only the given zero-based chapters of this revision, in
     /// the specified order. Each chapter may appear once. Source positions
     /// in the new revision refer to this order. A save still preserves all

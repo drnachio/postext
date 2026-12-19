@@ -571,6 +571,36 @@ pub fn tokenize_spans(
             let (p_start, p_end, is_sp) = sc.parts[pi];
             let part = &text[p_start..p_end];
 
+            // A replacement token owns its width. Asking the selected
+            // face for the private-use placeholder would report .notdef
+            // and force even a simple Latin paragraph onto the fallback.
+            if let Some(native) = supplied
+                && let Ok(i) = native.objects.binary_search_by_key(&(p_start as u32), |(u, _)| *u)
+            {
+                let width = native.objects[i].1;
+                if part.len() != 1 || !width.is_finite() || width < 0. {
+                    return false;
+                }
+                sc.tokens.push(Token {
+                    start: p_start as u32,
+                    len: 1,
+                    bold: span.bold,
+                    italic: span.italic,
+                    font_slot: span.font_slot,
+                    is_space: false,
+                    width,
+                    hyphen_width: 0.,
+                    bp_start: 0,
+                    bp_count: 0,
+                    kashida: 0.,
+                    script_context: SC_NONE,
+                    script_rtl: false,
+                    own_pieces: false,
+                    own_spacing: 0.,
+                });
+                continue;
+            }
+
             if is_sp && !supplied.is_some_and(|n| n.fixed.binary_search(&(p_start as u32)).is_ok()) {
                 let mut w = if part.len() == 1 && part[0] == 0x20 && cfg.letter_spacing_px == 0.0 {
                     if span_space_w[font_idx] < 0.0 {

@@ -36,6 +36,9 @@ impl Glyph {
 /// The runs in a line are in physical paint order. The text is logical.
 #[derive(Clone, Debug, PartialEq)]
 pub struct GlyphRun {
+    /// An atomic inline box. Its glyph interval carries the replacement
+    /// cluster for editing. Render its label and border from this descriptor.
+    pub chip: Option<Arc<super::Chip>>,
     /// Indices into the line's glyph array.
     pub glyphs: Range<usize>,
     /// UTF-8 bytes within the logical line, including generated hyphens.
@@ -153,7 +156,16 @@ impl Line {
     }
     /// Glyph count requiring a missing-glyph marker.
     pub fn missing_glyphs(&self) -> usize {
-        self.glyphs.iter().filter(|g| g.id == 0).count()
+        self.runs
+            .iter()
+            .map(|r| {
+                if let Some(c) = &r.chip {
+                    c.label.as_ref().map_or(0, |l| l.line.missing_glyphs())
+                } else {
+                    self.glyphs[r.glyphs.clone()].iter().filter(|g| g.id == 0).count()
+                }
+            })
+            .sum()
     }
 }
 

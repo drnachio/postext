@@ -388,6 +388,8 @@ pub struct Page {
     pub index: usize,
     /// Logical page number, after numbering resets.
     pub number: i64,
+    /// Effective numbering format for this page, after any restart.
+    pub number_format: Arc<str>,
     /// Formatted folio.
     pub label: Arc<str>,
     /// Page purpose.

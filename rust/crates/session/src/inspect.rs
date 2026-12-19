@@ -90,6 +90,21 @@ fn line(view: &Snapshot, owner: Option<&Fragment>, placed: &PlacedLine, glyphs: 
             "scale":point(run.scale),"rotation":run.rotation,"advance":run.advance,"start":run.start,
             "underline":run.underline,"strike":run.strike,"ink":run.ink.map(rect)
         })).collect());
+        for (i, run) in l.runs.iter().enumerate() {
+            if let Some(chip) = &run.chip {
+                let map = chip
+                    .placement(run.start, l.baseline, l.writing.vertical())
+                    .then(postext_engine::Transform::translation(placed.origin()));
+                value["runs"][i]["chip"] = json!({
+                    "style":chip.style.as_ref(),"field":chip.field.as_deref(),"attributes":chip.attrs,
+                    "bounds":rect(map.bounds(chip.bounds())),"transform":map.0,
+                    "size":chip.size,"width":chip.width,"ascent":chip.ascent,"descent":chip.descent,
+                    "marginLeft":chip.left,"marginRight":chip.right,"paddingX":chip.padding,"borderWidth":chip.border,"borderRadius":chip.radius,
+                    "background":color(chip.background),"borderColor":color(chip.stroke),
+                    "label":chip.label.as_ref().map(|l|line(view,None,l,true))
+                });
+            }
+        }
         value["glyphs"] = Value::Array(
             l.glyphs
                 .iter()

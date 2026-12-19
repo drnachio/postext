@@ -99,7 +99,28 @@ export type Glyph = readonly [
   gid: number, cluster: number, endCluster: number, sourceStart: number, sourceEnd: number,
   x: number, y: number, advance: number, pen: number,
 ];
+/** Inline object. The label uses the chip's own coordinates. */
+export interface InlineBox {
+  style: string;
+  field: string | null;
+  attributes: Readonly<Record<string, string>>;
+  bounds: Rect;
+  transform: readonly [number, number, number, number, number, number];
+  size: number;
+  width: number;
+  ascent: number;
+  descent: number;
+  marginLeft: number;
+  marginRight: number;
+  paddingX: number;
+  borderWidth: number;
+  borderRadius: number;
+  background: Color;
+  borderColor: Color;
+  label: Line | null;
+}
 export interface Run {
+  chip?: InlineBox;
   glyphs: readonly [number, number];
   bytes: readonly [number, number];
   font: number;

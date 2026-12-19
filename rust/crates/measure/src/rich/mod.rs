@@ -27,6 +27,8 @@ pub struct NativeBreaks<'a> {
     pub stacked: &'a [u32],
     /// Fixed mark-to-text gaps which must not justify or break.
     pub fixed: &'a [u32],
+    /// Replacement units with a premeasured, indivisible inline advance.
+    pub objects: &'a [(u32, f64)],
     /// Marker-to-text tab, its right-alignment flag and the text stop.
     pub label: Option<(u32, bool, f64)>,
 }

@@ -154,6 +154,7 @@ impl OpenOptions {
         }
         let meta = Project {
             retained: Arc::default(),
+            overlays: BTreeMap::new(),
             tag: edition.tag,
             meta: edition_meta,
             config,
@@ -240,6 +241,7 @@ impl Resource {
 #[derive(Clone)]
 struct Project {
     retained: Arc<[Chapter]>,
+    overlays: BTreeMap<Arc<str>, Arc<Value>>,
     tag: String,
     meta: Value,
     config: Value,
@@ -321,6 +323,7 @@ impl Document {
         let provider: BTreeMap<String, Arc<[u8]>> = BTreeMap::new();
         let project = Project {
             retained: Arc::default(),
+            overlays: BTreeMap::new(),
             tag: locale.to_owned(),
             meta: json!({"name":name}),
             config,

@@ -175,6 +175,10 @@ pub struct ParagraphStyle {
     pub writing: WritingMode,
     /// Language-specific line breaking, grid and punctuation settings.
     pub cjk: Arc<Value>,
+    /// Design resolution used for unit conversion in inline objects.
+    pub dpi: f64,
+    /// Shared style catalog for inline boxes. An empty array keeps bare text.
+    pub chip_styles: Arc<Value>,
     /// Line alignment.
     pub align: Alignment,
     /// First line displacement.
@@ -296,6 +300,8 @@ impl ParagraphStyle {
             },
             writing: page.writing,
             cjk: Arc::new(Value::Null),
+            dpi: page.dpi,
+            chip_styles: Arc::new(Value::Null),
             align,
             first_indent: if hanging { 0.0 } else { indent },
             indent: if hanging { indent } else { 0.0 },

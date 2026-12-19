@@ -16,11 +16,16 @@ bundled-fonts = []
 # Interpret the existing CSL style and locale data without a host runtime.
 csl = ["dep:roxmltree"]
 publication = ["dep:base64", "dep:uuid", "csl"]
+# PDF object writer, tagged text and font subsetting. Raster and variable
+# font instantiation can be selected independently by a client.
+pdf = ["publication", "dep:subsetter"]
+pdf-variations = ["pdf", "subsetter/variable-fonts"]
 # Include immutable LMS playback code and the versioned SCORM schemas.
 course = ["publication"]
 raster = ["publication", "dep:resvg", "dep:image"]
 
 [dependencies]
+subsetter = { version = "0.2.6", default-features = false, optional = true }
 # Match deterministic EPUB identifiers. No v4, OS entropy or JS backend.
 uuid = { version = "1", default-features = false, features = ["v5"], optional = true }
 # Read CSL, scholarly interchange and SVG assets with entity resolution disabled.

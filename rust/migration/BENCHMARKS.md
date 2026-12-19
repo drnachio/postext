@@ -1053,3 +1053,66 @@ of the full host build, including the paragraph solver.
 | Three fields | 0.2995 / 0.9187 / 1.5209 | 0.2901 / 1.2009 / 1.5550 |
 | Nine fields | 0.3246 / 0.4835 / 1.6391 | 0.2993 / 0.5065 / 1.7242 |
 | Nine labels in prose | 0.3656 / 0.6145 / 2.2753 | 0.3430 / 0.4827 / 1.9366 |
+
+### Standalone CSL
+
+On the same machine, the [Rust samples](baseline/csl-rust.json) cover
+the same work as the two host controls above. Run after generating
+`csl-wasm`. The Rust probe also compares all 508 records outside the
+timed intervals. Results are milliseconds per processor construction,
+cluster processing and bibliography serialization, 101 samples each.
+
+```sh
+cargo build --manifest-path rust/Cargo.toml --locked --release -p postext-engine --example csl_probe
+env PATH='' rust/target/release/examples/csl_probe --timings < "$out/csl-wasm" \
+  > "$out/csl-differences" 2> "$out/csl-rust.json"
+```
+
+| Workload | Rust p50 | p95 | p99 |
+| --- | ---: | ---: | ---: |
+| Research article, APA | 0.0607 | 0.0681 | 0.0808 |
+| APA, Spanish | 0.2327 | 0.2469 | 0.2634 |
+| IEEE, US English | 0.0885 | 0.0922 | 0.0958 |
+| GB/T 7714 numeric, Chinese | 0.0860 | 0.0897 | 0.0937 |
+| SIST02, Japanese | 0.0703 | 0.0869 | 0.1541 |
+| Chicago notes, US English | 0.5017 | 0.5175 | 0.5590 |
+
+The standalone 1,912,912-byte release probe reached 18,055,168 bytes
+peak RSS on macOS (`/usr/bin/time -l`). The host runs use citeproc-js.
+This comparison concerns the measured catalog, citations and outputs.
+It cannot establish equivalence for arbitrary CSL extensions.
+
+### Inline labels and fields
+
+Generate both controls serially and leave other CPU jobs idle. Run
+from the repository root. See [the control](chip-host.mjs) and
+[the Rust probe](../crates/engine/examples/chip_probe.rs). The commands
+compare all thirteen documents even without `--bench`.
+
+```sh
+for be in wasm native
+do
+  POSTEXT_ENGINE="$be" node rust/migration/chip-host.mjs --bench \
+    > "$out/chips-$be" 2> "$out/chips-$be.json"
+done
+cmp "$out/chips-wasm" "$out/chips-native"
+cargo build --manifest-path rust/Cargo.toml --locked --release -p postext-engine --example chip_probe
+env PATH='' rust/target/release/examples/chip_probe --bench < "$out/chips-wasm" \
+  > "$out/chip-differences" 2> "$out/chips-rust.json"
+```
+
+Each case builds the document again with a registered Lora family.
+Times include composition. They exclude fixture loading and inspection.
+Same Mac, 101 samples, nearest-rank p50/p95/p99 in milliseconds.
+
+| Case | [WASM host](baseline/chips-wasm-serial.json) | [Addon host](baseline/chips-native-serial.json) | [Rust](baseline/chips-rust-serial.json) |
+| --- | --- | --- | --- |
+| fields | 0.2740/0.9062/1.2347 | 0.2678/0.9142/1.2431 | 0.2568/0.2804/0.2913 |
+| wrap | 0.3127/0.4525/1.5473 | 0.2946/0.4723/1.5384 | 0.2755/0.3417/0.3813 |
+| wrap2 | 0.3380/0.5349/2.0453 | 0.3253/0.4491/2.2212 | 0.3512/0.3957/0.4448 |
+
+The [first Rust implementation](baseline/chips-rust-initial.json)
+used 0.4404/0.4610/0.4916 ms for wrap2. Sharing shaped labels in
+one paragraph improved the median, which still trails both JS hosts.
+Peak RSS for the final native process was 9,224,192 bytes. These small
+paragraphs do not exercise changes of page flow or large form catalogs.

@@ -34,6 +34,9 @@ pub enum Owner<'a> {
     Fragment(BlockId, Location),
     /// A text line. Running furniture has no source line address.
     Line(Option<LineId>, &'a PlacedLine),
+    /// One inline box with its local origin at the top left. The nested
+    /// drawing commands paint its exact appearance.
+    Chip(&'a crate::Chip, &'a GlyphRun),
     /// Clip to the visible part of a cropped image.
     ImageCrop,
     /// Header, footer, rule or page ornament.

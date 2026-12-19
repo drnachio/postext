@@ -252,3 +252,35 @@ fn chapter_names_preserve_scripts_and_skip_fenced_headings() {
     assert_eq!(Chapter::slug("   Época nº 3…  第一回 👀"), "epoca-no-3-第一回");
     assert_eq!(Chapter::slug("✨ & 🚢"), "");
 }
+
+#[test]
+fn metadata_overlays_follow_the_source_without_changing_ranges_or_bundled_files() -> Result<()> {
+    let source = "---\ntitle: Printed\nauthor: Ana\n---\n# Notes\n";
+    let original = Document::book(
+        "Book",
+        "en",
+        vec![Chapter::new("one.md", "", source), Chapter::new("two.md", "", "Text")],
+        json!({}),
+    )?;
+    assert_eq!(original.with_chapter_metadata(2, json!({})).unwrap_err(), Error::InvalidPosition);
+    assert!(matches!(original.with_chapter_metadata(0, json!(4)), Err(Error::Configuration(_))));
+    let fields = json!({"title":"Online","article":{"fpage":181}});
+    let overlay = original.with_chapter_metadata(0, fields.clone())?;
+    assert_eq!(overlay.revision(), 1);
+    assert_eq!(overlay.with_chapter_metadata(0, fields.clone())?.revision(), 1);
+    let parsed = overlay.parse(0)?;
+    assert_eq!(parsed.front.metadata["title"], "Online");
+    assert_eq!(parsed.front.metadata["author"], "Ana");
+    assert!(parsed.front.fields.contains_key("author"));
+    assert!(!parsed.front.fields.contains_key("title"));
+    assert_eq!(parsed.range(0), original.parse(0)?.range(0));
+    assert_eq!(overlay.to_bundle()?, original.to_bundle()?);
+    let edited = overlay.select_chapters(&[1, 0])?.replace(1, source.len()..source.len(), "More")?;
+    assert_eq!(edited.chapter_metadata(0), None);
+    assert_eq!(edited.chapter_metadata(1), Some(&fields));
+    assert_eq!(edited.parse(1)?.front.metadata["article"]["fpage"], 181);
+    let cleared = edited.with_chapter_metadata(1, json!({}))?;
+    assert_eq!(cleared.parse(1)?.front.metadata["title"], "Printed");
+    assert_eq!(original.parse(0)?.front.metadata["title"], "Printed");
+    Ok(())
+}

@@ -246,6 +246,11 @@ impl Styles {
             }
         }
         main.cjk = Arc::new(cjk);
+        main.chip_styles = Arc::new(if config["chipStyles"].is_array() {
+            config["chipStyles"].clone()
+        } else {
+            serde_json::json!([{"id":"chip"}])
+        });
         if config["bodyText"]["hyphenation"]["locale"].is_null() {
             main.dictionary = Arc::from(locale);
         }

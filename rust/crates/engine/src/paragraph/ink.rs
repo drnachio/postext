@@ -49,6 +49,29 @@ impl Piece {
             cuts: vec![],
         }
     }
+    /// Potential discretionary breaks divide a measured word into boxes.
+    /// Rejoin those boxes for OpenType substitution on both solver paths.
+    /// Keep the measured cuts so selection retains each segment's extent.
+    pub(super) fn append(pieces: &mut Vec<Self>, piece: Self, input: &Input) {
+        if let Some(last) = pieces.last_mut()
+            && !last.space
+            && !piece.space
+            && last.slot == piece.slot
+            && last.level == piece.level
+            && last.rotation == piece.rotation
+            && last.units.end == piece.units.start
+            && last.kashida.is_empty()
+            && piece.kashida.is_empty()
+            && input.spans.binary_search_by_key(&(piece.units.start as u32), |s| s.start).is_err()
+        {
+            last.cuts.push((last.units.len(), last.width));
+            last.units.end = piece.units.end;
+            last.width += piece.width;
+            last.hyphen = piece.hyphen;
+        } else {
+            pieces.push(piece);
+        }
+    }
     fn direction(&self, vertical: bool) -> RunDirection {
         if vertical && self.rotation == 0 && !self.combined {
             RunDirection::TopToBottom
@@ -177,6 +200,11 @@ impl Ink {
     }
 
     pub fn measure(&mut self, worker: &mut Typesetter, ctx: &Context<'_>, piece: &Piece) -> Result<f64> {
+        if piece.units.len() == 1
+            && let Some(chip) = ctx.input.chip(piece.units.start)
+        {
+            return Ok(chip.advance());
+        }
         let raw = &ctx.input.units[piece.units.clone()];
         let mut text = String::from_utf16(raw).map_err(|_| Error::InvalidPosition)?;
         if piece.hyphen {
@@ -325,7 +353,19 @@ impl Ink {
                     for (g_index, g) in shaped[k..z].iter().enumerate() {
                         let mut width = advance(g, direction) * scale * horizontal;
                         if g_index + k + 1 == z {
-                            width += tracking;
+                            // The solver charges spacing per grapheme, not per
+                            // glyph. A single ligature can cover several advances.
+                            if tracking != 0. {
+                                let ends = &ctx.input.clusters;
+                                let count = if ends.is_empty() {
+                                    b.saturating_sub(a)
+                                } else {
+                                    let first = ends.partition_point(|&c| c as usize <= a);
+                                    let last = ends.partition_point(|&c| c as usize <= b);
+                                    last.saturating_sub(first)
+                                };
+                                width += tracking * count as f64;
+                            }
                         }
                         // Match the exact solver extent at the end of the run,
                         // including adjusted spaces and inserted glyphs.
@@ -369,13 +409,14 @@ impl Ink {
                 let font = &style.text;
                 let color = match span {
                     _ if p.space => font.color,
-                    Some(s) if matches!(s.role, Inline::Reference(_) | Inline::Link(_)) => font.reference_color,
+                    Some(s) if matches!(s.role, Inline::Reference(_)) => font.reference_color,
                     Some(s) if s.marks.bold => font.bold_color,
                     Some(s) if s.marks.italic => font.italic_color,
                     _ => font.color,
                 };
                 let (weight, italic) = font.variant(p.slot);
                 let mut run = GlyphRun {
+                    chip: ctx.input.chip(p.units.start).cloned(),
                     glyphs: run_start..glyphs.len(),
                     text: bytes.start + part.text.start..bytes.start + part.text.end,
                     font: part.font,
@@ -398,7 +439,9 @@ impl Ink {
                 };
                 let metrics =
                     worker.fonts().get(part.font).ok_or_else(|| Error::InvalidFont("glyph run face".into()))?.metrics();
-                if !p.space {
+                if let Some(chip) = &run.chip {
+                    run.ink = Some(chip.placement(run.start, baseline, vertical).bounds(chip.bounds()));
+                } else if !p.space {
                     let slot = worker.slot(part.font)?;
                     for glyph in &glyphs[run.glyphs.clone()] {
                         if let Some([x, y, w, h]) = worker.registry.glyph_extents(slot.font_id, glyph.id) {

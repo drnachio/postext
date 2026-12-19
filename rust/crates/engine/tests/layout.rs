@@ -254,3 +254,26 @@ fn closing_float_compaction_does_not_change_intermediate_pages() {
     assert!((p.fragments[0].bounds.y - p.content.y).abs() < 0.01);
     assert!(view.page(1).unwrap().floats().next().is_none());
 }
+
+#[test]
+fn journal_folios_retain_pins_and_the_effective_numbering_style() {
+    let engine = engine();
+    for (fpage, values, expected, label) in [
+        (json!(" 181 "), json!({}), 181, "181"),
+        (json!(9), json!({"format":"upper-roman"}), 9, "IX"),
+        (json!("181"), json!({"startAt":7}), 7, "7"),
+        (json!(181), json!({"fromArticle":false}), 1, "1"),
+        (json!("e6"), json!({}), 1, "1"),
+        (json!("9007199254740992"), json!({}), 1, "1"),
+        (json!(0), json!({}), 1, "1"),
+    ] {
+        let d = book("Body", json!({"page":{"pageNumbering":values}}))
+            .with_chapter_metadata(0, json!({"article":{"fpage":fpage}}))
+            .unwrap();
+        let v = engine.compose(&d).unwrap();
+        let p = v.page(0).unwrap();
+        assert_eq!(p.number, expected);
+        assert_eq!(&*p.label, label);
+        assert_eq!(&*p.number_format, values["format"].as_str().unwrap_or("decimal"));
+    }
+}

@@ -1081,3 +1081,32 @@ placements. All 393 replies and 792,910 payload bytes were identical in
 the Node addon, standalone WASM, Python calling the shared library, Chromium
 and its Web Worker. The tests compare the native session protocol. The
 separate layout comparison above uses the original TypeScript host.
+
+### Inline boxes, spacing and source-preserving metadata
+
+Before [ADR 033](DECISIONS.md), the native reader recognized the
+inline object syntax but produced 18 lines with no boxes. All thirteen
+documents differed. Both host backends produced 21 lines with 37 boxes.
+The [control](chip-host.mjs) and [probe](../crates/engine/examples/chip_probe.rs)
+now agree on each line's text, origin, width and baseline, plus each
+box's style, label, advance, outside width, ascent, descent, padding,
+border, radius and field name. Run the commands in [benchmarks](BENCHMARKS.md).
+The native [tests](../crates/engine/tests/chips.rs) also cover border
+curves, the full authored selection, blank fields, repeated labels and
+missing glyphs. An object survives in the session run projection. Its
+nested text uses real shaped glyphs in the drawing stream.
+
+A separate PDF probe exposed a 0.04 pt displacement after the fi ligature
+in *office*. Glyph advances now include spacing for each original grapheme
+in the cluster. Potential hyphenation breaks are rejoined before shaping
+on the general Unicode path as well. Test both composed and decomposed
+accented prefixes. Ordinary Markdown links inherit the text color.
+The reference color continues to apply to explicit references.
+
+`Document::with_chapter_metadata` carries build-local fields through
+edits and chapter selection by file identity. It leaves source bytes,
+body offsets and packed files intact. Replaced fields lose their original
+value ranges. An article's first folio follows its positive integral
+`article.fpage` when allowed by the pinned settings. The effective
+numbering format travels with each page. Regression tests cover first
+folio overrides, invalid inputs, Roman labels and a save after reordering.

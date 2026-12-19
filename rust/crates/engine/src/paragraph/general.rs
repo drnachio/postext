@@ -169,7 +169,14 @@ pub(super) fn set(
                     forced = true
                 }
             }
-            pieces.extend(tokens[start..z].iter().map(|t| t.piece.clone()));
+            for token in &tokens[start..z] {
+                let piece = token.piece.clone();
+                if ctx.input.breaks.binary_search_by_key(&(piece.units.start as u32), |b| b.at).is_ok() {
+                    Piece::append(&mut pieces, piece, ctx.input);
+                } else {
+                    pieces.push(piece);
+                }
+            }
             start = z;
             while pieces.last().is_some_and(|p| p.space) {
                 pieces.pop();

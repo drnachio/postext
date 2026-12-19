@@ -52,7 +52,7 @@ pub(super) fn set(
         runt_min_width: if p.runt.0 > 0.0 { p.runt.1 * space } else { 0.0 },
         runt_graded: p.runt.2,
         looseness: widths.looseness,
-        tracking_per_char: if ragged { 0.0 } else { p.justify_tracking },
+        tracking_per_char: if ragged || !input.chips.is_empty() { 0.0 } else { p.justify_tracking },
         ragged_stretch: if ragged { 3.0 * p.text.size } else { 0.0 },
         hyphenation_zone: p.zone,
         ladder_run: if p.ladder.1 > 0.0 { p.ladder.0 } else { 0 },
@@ -69,6 +69,7 @@ pub(super) fn set(
         NativeBreaks {
             points: &input.breaks,
             fixed: &input.fixed,
+            objects: &input.advances,
             label: input.label.map(|(at, right)| (at, right, p.indent)),
             stacked: &input.stacked,
             separate_pieces: p.text.host_shaping
@@ -107,28 +108,10 @@ pub(super) fn set(
             }
             let slot = if seg.is_space { 0 } else { seg.font_slot as usize };
             let level = seg.level | u8::from(seg.rtl);
-            // The solver represents every *possible* split with adjacent
-            // boxes. Rejoin unbroken parts before OpenType substitution.
-            if let Some(last) = pieces.last_mut()
-                && !last.space
-                && !seg.is_space
-                && last.slot == slot
-                && last.level == level
-                && last.units.end == at
-                && last.kashida.is_empty()
-                && additions.is_empty()
-                && !input.spans.iter().any(|sp| sp.start as usize == at)
-            {
-                last.cuts.push((last.units.len(), last.width));
-                last.units.end = end;
-                last.width += seg.width;
-                last.hyphen = hyphen;
-            } else {
-                let mut piece = Piece::new(at..end, slot, level, seg.is_space, seg.width);
-                piece.hyphen = hyphen;
-                piece.kashida = additions.to_vec();
-                pieces.push(piece);
-            }
+            let mut piece = Piece::new(at..end, slot, level, seg.is_space, seg.width);
+            piece.hyphen = hyphen;
+            piece.kashida = additions.to_vec();
+            Piece::append(&mut pieces, piece, input);
             at = end;
         }
         if pieces.is_empty() {

@@ -169,3 +169,27 @@ fn arbitrary_mixed_runs_keep_bounded_source_positions() {
         }
     }
 }
+
+#[test]
+fn tracking_moves_the_glyph_after_a_ligature_by_each_grapheme() {
+    let mut c = composer();
+    let mut style = Styles::resolve(&json!({}), "en").unwrap().body.as_ref().clone();
+    for word in ["office", "éoffice", "e\u{301}office"] {
+        style.text.tracking = 0.0;
+        let a = c.plain(word, &style, 1200.).unwrap();
+        style.text.tracking = -0.2;
+        let b = c.plain(word, &style, 1200.).unwrap();
+        let left = &a.lines[0].glyphs;
+        let right = &b.lines[0].glyphs;
+        assert_eq!(left.len(), right.len());
+        let index = left.iter().position(|g| g.cluster_end > g.cluster + 1 && g.cluster > 0).expect("ligature") + 1;
+        let x = &left[index];
+        let before = String::from_utf16(&word.encode_utf16().take(x.cluster as usize).collect::<Vec<_>>()).unwrap();
+        let expected = before.graphemes(true).count() as f64 * style.text.tracking;
+        assert!(
+            (right[index].pen - x.pen - expected).abs() < 1e-7,
+            "{word} {:?} != {expected}",
+            right[index].pen - x.pen
+        )
+    }
+}
