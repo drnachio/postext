@@ -472,8 +472,7 @@ function parseBlocksTs(markdown: string, options?: ParseOptions): { blocks: Cont
   const editing = options?.editing === true;
   // GitHub-flavoured Markdown (#1950): the text's link definitions.
   const gfmDefs = options?.gfm === true ? collectLinkDefinitions(markdown) : undefined;
-  // Two spaces ending a line break it (#2431).
-  const spaceBreaks = options?.gfm === true && options.spaceBreaks === true;
+  const spaceBreaks = options?.gfm === true && options.spaceBreaks === true; // two spaces ending a line break it (#2431)
   const blocks: ContentBlock[] = [];
   const issues: ParseIssue[] = [];
   const rawLines = markdown.split('\n');
