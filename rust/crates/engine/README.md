@@ -294,3 +294,41 @@ clipping, images, vector art and paths. Use `display_list` or
 borrowing its runs and keep the outline cache tied to its font collection.
 The consumer can discard offscreen pages and repaint only the rectangles
 reported by an edit. Device resolution never changes the line breaks.
+
+## Export a page
+
+The default `publication` feature includes the in-memory SVG writer.
+Use `default-features = false` for composition and direct access to
+geometry and drawing commands only. Enable `raster` for headless
+CPU rendering in PNG, JPEG or lossless WebP. This opts into resvg
+and its tiny-skia backend, with system font lookup and file mapping
+disabled, and the image crate with selected codecs. No operating
+system graphics API or JavaScript runtime is used.
+
+```rust
+use postext_engine::{CancellationToken, ExportOptions, Format, Result, Snapshot};
+
+fn page_svg(book: &Snapshot, page: usize) -> Result<Vec<u8>> {
+    let options = ExportOptions { page, ..Default::default() };
+    let token = CancellationToken::new();
+    let result = book.export_with(Format::Svg, &options, &token, |_| {})?;
+    Ok(result.bytes)
+}
+```
+
+SVG stores reusable glyph paths and contains its images as data URLs.
+The original page text labels the line groups. Glyph outlines are
+not selectable text. Use semantic formats when that is required.
+The raster API returns straight RGBA bytes via
+`publication::Rasterizer::render`. Keep the renderer across viewport
+changes for the same revision. An image region uses document units.
+Adjacent requests round their shared edge on the same global device
+grid. `Bitmap::x` and `y` specify the origin in pixels. The default
+backdrop is white. Choose `Color::CLEAR` to preserve transparent paper.
+
+Run from the Rust workspace with a bundle containing its own fonts.
+
+```sh
+cargo run --locked -p postext-engine --features raster --example illustrate -- \
+  ../docs/examples/open-bundle/lantern.postext /tmp/postext-pages
+```

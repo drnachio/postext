@@ -1,0 +1,152 @@
+use super::{Rasterizer, codec::Picture};
+use crate::{
+    Brush, Color, Command, Error, Group, Owner, Path, PathElement, Rect, Result, Transform, Winding, paint::Blend,
+    publication::media::Asset,
+};
+use resvg::tiny_skia as sk;
+
+pub(super) fn mapping(t: Transform) -> sk::Transform {
+    let [a, b, c, d, e, f] = t.0.map(|n| n as f32);
+    sk::Transform::from_row(a, b, c, d, e, f)
+}
+fn rect(r: Rect) -> Option<sk::Rect> {
+    sk::Rect::from_xywh(r.x as f32, r.y as f32, r.width as f32, r.height as f32)
+}
+pub(super) fn outline(segments: &[PathElement]) -> Option<sk::Path> {
+    let mut b = sk::PathBuilder::with_capacity(segments.len(), segments.len());
+    for &segment in segments {
+        match segment {
+            PathElement::Move(p) => b.move_to(p.x as f32, p.y as f32),
+            PathElement::Line(p) => b.line_to(p.x as f32, p.y as f32),
+            PathElement::Quad(p, q) => b.quad_to(p.x as f32, p.y as f32, q.x as f32, q.y as f32),
+            PathElement::Cubic(p, q, r) => {
+                b.cubic_to(p.x as f32, p.y as f32, q.x as f32, q.y as f32, r.x as f32, r.y as f32)
+            }
+            PathElement::Close => b.close(),
+        }
+    }
+    b.finish()
+}
+fn paint(c: Color) -> sk::Paint<'static> {
+    let mut paint = sk::Paint::default();
+    paint.set_color_rgba8(c.r, c.g, c.b, c.a);
+    paint
+}
+
+struct Layer {
+    parent: sk::Pixmap,
+    clip: Option<Rect>,
+    ink: sk::PixmapPaint,
+}
+pub(super) struct Surface {
+    pub pixels: sk::Pixmap,
+    map: Transform,
+    stack: Vec<(Transform, Option<Layer>)>,
+}
+impl Surface {
+    pub fn new(width: u32, height: u32, map: Transform) -> Result<Self> {
+        let pixels = sk::Pixmap::new(width, height).ok_or(Error::Limit("pixel dimensions"))?;
+        Ok(Self { pixels, map, stack: Vec::new() })
+    }
+    fn push(&mut self, group: Group<'_>) -> Result<()> {
+        // The root clip is the intersection already used for this tile.
+        let clip = if matches!(group.owner, Owner::Page(_)) { None } else { group.clip };
+        let layer = if clip.is_some() || group.opacity < 1.0 || group.blend != Blend::Normal {
+            let back = sk::Pixmap::new(self.pixels.width(), self.pixels.height()).ok_or(Error::Limit("layer"))?;
+            let blend_mode = match group.blend {
+                Blend::Normal => sk::BlendMode::SourceOver,
+                Blend::Multiply => sk::BlendMode::Multiply,
+                Blend::Screen => sk::BlendMode::Screen,
+                Blend::DestinationIn => sk::BlendMode::DestinationIn,
+            };
+            let ink = sk::PixmapPaint { opacity: group.opacity as f32, blend_mode, ..Default::default() };
+            Some(Layer { parent: std::mem::replace(&mut self.pixels, back), clip, ink })
+        } else {
+            None
+        };
+        self.stack.push((self.map, layer));
+        self.map = group.transform.then(self.map);
+        Ok(())
+    }
+    fn pop(&mut self) -> Result<()> {
+        let (map, layer) = self.stack.pop().ok_or_else(|| Error::Export("unbalanced drawing group".into()))?;
+        if let Some(layer) = layer {
+            let child = std::mem::replace(&mut self.pixels, layer.parent);
+            let mask = if let Some(c) = layer.clip {
+                let mut m = sk::Mask::new(child.width(), child.height()).ok_or(Error::Limit("clip"))?;
+                if let Some(r) = rect(c) {
+                    m.fill_path(&sk::PathBuilder::from_rect(r), sk::FillRule::Winding, true, mapping(self.map));
+                }
+                Some(m)
+            } else {
+                None
+            };
+            self.pixels.draw_pixmap(0, 0, child.as_ref(), &layer.ink, sk::Transform::identity(), mask.as_ref());
+        }
+        self.map = map;
+        Ok(())
+    }
+    fn shape(&mut self, path: Path<'_>, brush: Brush) {
+        let p = match path {
+            Path::Rect(r) => rect(r).map(sk::PathBuilder::from_rect),
+            Path::Rule(p, q) => {
+                let mut b = sk::PathBuilder::new();
+                b.move_to(p.x as f32, p.y as f32);
+                b.line_to(q.x as f32, q.y as f32);
+                b.finish()
+            }
+            Path::Contours(c) => outline(c),
+        };
+        let Some(p) = p else { return };
+        let t = mapping(self.map);
+        match brush {
+            Brush::Fill(c, winding) => {
+                let fill = match winding {
+                    Winding::NonZero => sk::FillRule::Winding,
+                    Winding::EvenOdd => sk::FillRule::EvenOdd,
+                };
+                self.pixels.fill_path(&p, &paint(c), fill, t, None);
+            }
+            Brush::Stroke(c, width) => {
+                let stroke = sk::Stroke { width: width as f32, ..Default::default() };
+                self.pixels.stroke_path(&p, &paint(c), &stroke, t, None);
+            }
+        }
+    }
+    fn picture(&mut self, picture: &Picture, r: Rect) {
+        let (w, h) = picture.size();
+        let placement = Transform::scale(r.width / w, r.height / h).then(Transform::translation(r.origin()));
+        let t = mapping(placement.then(self.map));
+        match picture {
+            Picture::Pixels(p) => {
+                let ink = sk::PixmapPaint { quality: sk::FilterQuality::Bicubic, ..Default::default() };
+                self.pixels.draw_pixmap(0, 0, p.as_ref(), &ink, t, None);
+            }
+            Picture::Vector(tree, _) => resvg::render(tree, t, &mut self.pixels.as_mut()),
+        }
+    }
+    pub fn visit(&mut self, renderer: &mut Rasterizer<'_>, op: Command<'_>, limit: u64) -> Result<()> {
+        match op {
+            Command::Push(g) => self.push(g)?,
+            Command::Pop => self.pop()?,
+            Command::Path(p, b) => self.shape(p, b),
+            Command::Glyphs(l) => {
+                let ink = paint(l.run.color);
+                for glyph in l.glyphs {
+                    if let Some(path) = renderer.path(l.run.font, glyph.id)? {
+                        self.pixels.fill_path(
+                            &path,
+                            &ink,
+                            sk::FillRule::Winding,
+                            mapping(l.placement(glyph).then(self.map)),
+                            None,
+                        );
+                    }
+                }
+            }
+            Command::Image(i) => self.picture(renderer.picture(i, limit)?.as_ref(), i.bounds),
+            Command::Vector(r, svg, _) => self.picture(&Picture::read(renderer.view, &Asset::svg(svg), limit)?, r),
+        }
+        Ok(())
+    }
+}

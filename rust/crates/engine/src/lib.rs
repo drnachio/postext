@@ -13,6 +13,8 @@ pub mod markup;
 pub mod paint;
 pub mod paragraph;
 mod project;
+#[cfg(feature = "publication")]
+pub mod publication;
 mod runtime;
 mod sequence;
 pub mod shaping;
@@ -32,6 +34,8 @@ pub use paragraph::{Composer, Glyph, GlyphRun, Line, Measures, Paragraph};
 pub use project::{
     CONFIG_VERSION, Chapter, Document, FontVariant, Limits, OpenOptions, Resource, ResourceProvider, merge_config,
 };
+#[cfg(feature = "publication")]
+pub use publication::{Companion, ExportOptions, Format, Publication};
 pub use runtime::{CancellationToken, Engine, EngineOptions, Progress, Session, Stage};
 pub use serde_json::Value as Setting;
 pub use shaping::{RunDirection, ShapeOptions, ShapedGlyph, Typesetter};

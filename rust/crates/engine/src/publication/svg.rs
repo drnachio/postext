@@ -1,0 +1,241 @@
+use super::{
+    ExportOptions,
+    media::Asset,
+    xml::{Number as N, Xml},
+};
+use crate::{
+    Brush, Color, Command, Error, FontId, GlyphCache, Group, Letters, Owner, Path, PathElement, Point, Rect, Result,
+    Snapshot, Transform, Winding, paint::Blend, runtime::Job,
+};
+use std::collections::BTreeMap;
+use std::fmt::{self, Write};
+
+struct XY(Point);
+impl fmt::Display for XY {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{} {}", N(self.0.x), N(self.0.y))
+    }
+}
+struct BoxAttrs(Rect);
+impl fmt::Display for BoxAttrs {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let r = self.0;
+        write!(f, r#"x="{}" y="{}" width="{}" height="{}""#, N(r.x), N(r.y), N(r.width), N(r.height))
+    }
+}
+struct Matrix(Transform);
+impl fmt::Display for Matrix {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let [a, b, c, d, e, g] = self.0.0.map(N);
+        write!(f, "matrix({a} {b} {c} {d} {e} {g})")
+    }
+}
+fn paint(s: &mut String, property: &str, color: Color) -> fmt::Result {
+    write!(s, r##" {property}="#{:02x}{:02x}{:02x}""##, color.r, color.g, color.b)?;
+    if color.a != 255 {
+        write!(s, r#" {property}-opacity="{}""#, N(f64::from(color.a) / 255.))?;
+    }
+    Ok(())
+}
+fn contours(s: &mut String, segments: &[PathElement]) -> fmt::Result {
+    for &segment in segments {
+        match segment {
+            PathElement::Move(p) => write!(s, "M{}", XY(p))?,
+            PathElement::Line(p) => write!(s, "L{}", XY(p))?,
+            PathElement::Quad(p, q) => write!(s, "Q{} {}", XY(p), XY(q))?,
+            PathElement::Cubic(p, q, r) => write!(s, "C{} {} {}", XY(p), XY(q), XY(r))?,
+            PathElement::Close => s.push('Z'),
+        }
+    }
+    Ok(())
+}
+fn path(s: &mut String, path: Path<'_>, brush: Brush) -> fmt::Result {
+    match path {
+        Path::Rect(r) => write!(s, "<rect {}", BoxAttrs(r))?,
+        Path::Rule(p, q) => write!(s, r#"<path d="M{}L{}""#, XY(p), XY(q))?,
+        Path::Contours(c) => {
+            s.push_str("<path d=\"");
+            contours(s, c)?;
+            s.push('"');
+        }
+    }
+    match brush {
+        Brush::Fill(c, winding) => {
+            paint(s, "fill", c)?;
+            if winding == Winding::EvenOdd {
+                s.push_str(" fill-rule=\"evenodd\"");
+            }
+        }
+        Brush::Stroke(c, width) => {
+            paint(s, "stroke", c)?;
+            write!(s, r#" fill="none" stroke-width="{}""#, N(width))?;
+        }
+    }
+    s.push_str("/>");
+    Ok(())
+}
+
+struct Writer<'a> {
+    view: &'a Snapshot,
+    cache: GlyphCache,
+    paths: BTreeMap<(FontId, u16), Option<usize>>,
+    clips: usize,
+    page: usize,
+    defs: String,
+    body: String,
+    max_bytes: usize,
+}
+impl Writer<'_> {
+    fn group(&mut self, group: Group<'_>) -> Result<()> {
+        let s = &mut self.body;
+        s.push_str("<g");
+        match group.owner {
+            Owner::Decoration => s.push_str(" aria-hidden=\"true\""),
+            Owner::Fragment(id, loc) => {
+                write!(
+                    s,
+                    r#" data-chapter="{}" data-block="{}" data-fragment="{}""#,
+                    id.chapter, id.index, loc.fragment
+                )?;
+                if let Some(fragment) = self.view.fragment(loc) {
+                    write!(s, r#" xml:lang="{}""#, Xml(&fragment.language))?;
+                }
+            }
+            Owner::Line(Some(_), l) => write!(s, r#" role="img" aria-label="{}""#, Xml(l.text()))?,
+            _ => (),
+        }
+        if group.transform != Transform::IDENTITY {
+            write!(s, r#" transform="{}""#, Matrix(group.transform))?;
+        }
+        if let Some(clip) = group.clip {
+            let id = self.clips;
+            self.clips += 1;
+            write!(self.defs, r#"<clipPath id="p{}c{id}"><rect {}/></clipPath>"#, self.page, BoxAttrs(clip))?;
+            write!(s, r#" clip-path="url(#p{}c{id})""#, self.page)?;
+        }
+        if group.opacity < 1.0 {
+            write!(s, r#" opacity="{}""#, N(group.opacity))?;
+        }
+        let mode = match group.blend {
+            Blend::Normal => "",
+            Blend::Multiply => "multiply",
+            Blend::Screen => "screen",
+            Blend::DestinationIn => return Err(Error::Unsupported("SVG destination-in group".into())),
+        };
+        if !mode.is_empty() {
+            write!(s, r#" style="isolation:isolate;mix-blend-mode:{mode}""#)?;
+        }
+        s.push('>');
+        Ok(())
+    }
+
+    fn letters(&mut self, letters: Letters<'_>) -> Result<()> {
+        if !letters.face.embedding().outlines {
+            return Err(Error::Export(format!(
+                "outline embedding restricted for {}",
+                letters.face.descriptor().family
+            )));
+        }
+        let font = letters.run.font;
+        self.body.push_str("<g");
+        paint(&mut self.body, "fill", letters.run.color)?;
+        self.body.push('>');
+        for glyph in letters.glyphs {
+            let key = (font, glyph.id);
+            let id = if let Some(&known) = self.paths.get(&key) {
+                known
+            } else {
+                let contour = self.cache.outline(font, glyph.id)?;
+                let id = if contour.is_empty() {
+                    None
+                } else {
+                    let i = self.paths.len();
+                    write!(self.defs, r#"<path id="p{}g{i}" d=""#, self.page)?;
+                    contours(&mut self.defs, &contour)?;
+                    self.defs.push_str("\"/>");
+                    Some(i)
+                };
+                self.paths.insert(key, id);
+                id
+            };
+            if let Some(id) = id {
+                write!(
+                    self.body,
+                    r##"<use xlink:href="#p{}g{id}" transform="{}"/>"##,
+                    self.page,
+                    Matrix(letters.placement(glyph))
+                )?;
+            }
+        }
+        self.body.push_str("</g>");
+        Ok(())
+    }
+
+    fn image(&mut self, rect: Rect, asset: Asset, alt: &str, decorative: bool) -> Result<()> {
+        let s = &mut self.body;
+        let length = asset.bytes.len().div_ceil(3).saturating_mul(4);
+        if length > self.max_bytes.saturating_sub(s.len()) {
+            return Err(Error::Limit("publication bytes"));
+        }
+        write!(s, r#"<image {} preserveAspectRatio="none""#, BoxAttrs(rect))?;
+        if decorative {
+            s.push_str(" aria-hidden=\"true\"");
+        } else {
+            write!(s, r#" role="img" aria-label="{}""#, Xml(alt))?;
+        }
+        s.push_str(" xlink:href=\"");
+        asset.append_url(s);
+        s.push_str("\"/>");
+        Ok(())
+    }
+    fn visit(&mut self, op: Command<'_>) -> Result<()> {
+        match op {
+            Command::Push(g) => self.group(g)?,
+            Command::Pop => self.body.push_str("</g>"),
+            Command::Path(contour, brush) => path(&mut self.body, contour, brush)?,
+            Command::Glyphs(letters) => self.letters(letters)?,
+            Command::Image(i) => self.image(i.bounds, Asset::read(self.view.document(), i)?, &i.alt, i.decorative)?,
+            Command::Vector(r, svg, alt) => self.image(r, Asset::svg(svg), alt, false)?,
+        }
+        if self.body.len().saturating_add(self.defs.len()) > self.max_bytes {
+            return Err(Error::Limit("publication bytes"));
+        }
+        Ok(())
+    }
+}
+
+pub(super) fn page(view: &Snapshot, options: &ExportOptions, job: &mut Job<'_>) -> Result<String> {
+    let area = options.area(view)?;
+    let mut w = Writer {
+        view,
+        cache: GlyphCache::new(view.fonts(), 0),
+        page: options.page,
+        clips: 0,
+        paths: BTreeMap::new(),
+        defs: String::new(),
+        body: String::new(),
+        max_bytes: options.max_bytes,
+    };
+    let doc = view.document();
+    let (width, height) = (N(area.width), N(area.height));
+    write!(
+        w.defs,
+        r#"<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="group" xml:lang="{}" width="{width}" height="{height}" viewBox="{} {} {width} {height}"><title>{} · {}</title><defs>"#,
+        Xml(doc.locale()),
+        N(area.x),
+        N(area.y),
+        Xml(doc.name()),
+        Xml(&view.page(options.page).ok_or(Error::InvalidPosition)?.label)
+    )?;
+    if options.paper.a != 0 {
+        path(&mut w.body, Path::Rect(area), Brush::Fill(options.paper, Winding::NonZero))?;
+    }
+    view.paint(options.page, Some(area), |op| {
+        job.cancel.check()?;
+        w.visit(op)
+    })?;
+    w.defs.push_str("</defs>");
+    w.defs.push_str(&w.body);
+    w.defs.push_str("</svg>");
+    Ok(w.defs)
+}

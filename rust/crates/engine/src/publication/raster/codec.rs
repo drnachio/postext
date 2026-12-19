@@ -1,0 +1,165 @@
+use super::super::{Format, media::Asset};
+use super::Bitmap;
+use crate::{Error, Result, Snapshot};
+use image::{
+    ExtendedColorType, ImageEncoder, ImageReader,
+    codecs::{jpeg::JpegEncoder, png::PngEncoder, webp::WebPEncoder},
+};
+use resvg::{tiny_skia as sk, usvg};
+use std::io::Cursor;
+use std::sync::{
+    Arc,
+    atomic::{AtomicBool, Ordering},
+};
+
+fn codec(e: impl std::fmt::Display) -> Error {
+    Error::Export(e.to_string())
+}
+pub(super) fn guard(width: u32, height: u32, limit: u64) -> Result<usize> {
+    let pixels = u64::from(width) * u64::from(height);
+    if pixels == 0 || pixels > limit || width > 1_048_576 || height > 1_048_576 || pixels > (isize::MAX as u64) / 4 {
+        return Err(Error::Limit("raster pixels"));
+    }
+    Ok((pixels * 4) as usize)
+}
+pub(crate) fn decode(bytes: &[u8], limit: u64) -> Result<Bitmap> {
+    let mut limits = image::Limits::default();
+    limits.max_image_width = Some(1_048_576);
+    limits.max_image_height = Some(1_048_576);
+    let read = || ImageReader::new(Cursor::new(bytes)).with_guessed_format().map_err(codec);
+    let (width, height) = read()?.into_dimensions().map_err(codec)?;
+    guard(width, height, limit)?;
+    let mut r = read()?;
+    r.limits(limits);
+    let data = r.decode().map_err(codec)?.into_rgba8();
+    if data.dimensions() != (width, height) {
+        return Err(Error::Export("image size changed during decoding".into()));
+    }
+    Ok(Bitmap { x: 0, y: 0, width, height, rgba: data.into_raw() })
+}
+impl Bitmap {
+    /// Encode straight-alpha pixels without consulting a host codec.
+    pub fn encode(&self, format: Format, quality: u8) -> Result<Vec<u8>> {
+        if self.rgba.len() != guard(self.width, self.height, u64::MAX)? {
+            return Err(Error::Export("invalid RGBA buffer length".into()));
+        }
+        let mut bytes = Vec::new();
+        match format {
+            Format::Png => {
+                PngEncoder::new(&mut bytes).write_image(&self.rgba, self.width, self.height, ExtendedColorType::Rgba8)
+            }
+            Format::WebP => WebPEncoder::new_lossless(&mut bytes).write_image(
+                &self.rgba,
+                self.width,
+                self.height,
+                ExtendedColorType::Rgba8,
+            ),
+            Format::Jpeg => {
+                if !(1..=100).contains(&quality) {
+                    return Err(Error::Configuration("JPEG quality must be in 1..=100".into()));
+                }
+                let rgb = self.on_white();
+                JpegEncoder::new_with_quality(&mut bytes, quality).write_image(
+                    &rgb,
+                    self.width,
+                    self.height,
+                    ExtendedColorType::Rgb8,
+                )
+            }
+            _ => return Err(Error::Unsupported("bitmap encoder".into())),
+        }
+        .map_err(codec)?;
+        Ok(bytes)
+    }
+    pub(crate) fn on_white(&self) -> Vec<u8> {
+        let mut rgb = Vec::with_capacity(self.rgba.len() / 4 * 3);
+        for &[r, g, b, a] in self.rgba.as_chunks::<4>().0 {
+            let alpha = u32::from(a);
+            for v in [r, g, b] {
+                rgb.push(((u32::from(v) * alpha + 255 * (255 - alpha) + 127) / 255) as u8);
+            }
+        }
+        rgb
+    }
+    fn pixmap(mut self) -> Result<sk::Pixmap> {
+        for [r, g, b, a] in self.rgba.as_chunks_mut::<4>().0 {
+            for val in [r, g, b] {
+                *val = ((u32::from(*val) * u32::from(*a) + 127) / 255) as u8;
+            }
+        }
+        sk::IntSize::from_wh(self.width, self.height)
+            .and_then(|size| sk::Pixmap::from_vec(self.rgba, size))
+            .ok_or(Error::Limit("image dimensions"))
+    }
+}
+
+pub(super) enum Picture {
+    Pixels(sk::Pixmap),
+    Vector(Box<usvg::Tree>, usize),
+}
+impl Picture {
+    pub fn read(view: &Snapshot, asset: &Asset, limit: u64) -> Result<Self> {
+        if asset.mime == "image/svg+xml" {
+            let tree = parse_svg(view, &asset.bytes)?;
+            Ok(Self::Vector(Box::new(tree), asset.bytes.len()))
+        } else {
+            Ok(Self::Pixels(decode(&asset.bytes, limit)?.pixmap()?))
+        }
+    }
+    pub fn size(&self) -> (f64, f64) {
+        match self {
+            Self::Pixels(p) => (p.width().into(), p.height().into()),
+            Self::Vector(tree, _) => (tree.size().width().into(), tree.size().height().into()),
+        }
+    }
+    pub fn charge(&self) -> usize {
+        match self {
+            Self::Pixels(b) => b.data().len(),
+            Self::Vector(_, size) => size.saturating_mul(16),
+        }
+    }
+}
+
+/// Never let a URI in artwork become a filesystem lookup. Until a nested
+/// image provider is supplied, report embedded dependencies to the caller.
+pub(crate) fn parse_svg(view: &Snapshot, bytes: &[u8]) -> Result<usvg::Tree> {
+    let text = std::str::from_utf8(bytes).map_err(codec)?;
+    let denied = AtomicBool::new(false);
+    let mut options = usvg::Options {
+        image_href_resolver: usvg::ImageHrefResolver {
+            resolve_string: Box::new(|_, _| {
+                denied.store(true, Ordering::Relaxed);
+                None
+            }),
+            resolve_data: Box::new(|_, _, _| {
+                denied.store(true, Ordering::Relaxed);
+                None
+            }),
+        },
+        font_family: view.styles().body.text.family.to_string(),
+        ..Default::default()
+    };
+    for (_, face) in view.fonts().iter() {
+        options.fontdb_mut().load_font_source(usvg::fontdb::Source::Binary(Arc::new(face.bytes().clone())));
+    }
+    let tree = usvg::Tree::from_str(text, &options).map_err(codec)?;
+    if denied.load(Ordering::Relaxed) {
+        return Err(Error::Unsupported("nested SVG image dependency".into()));
+    }
+    Ok(tree)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn embedded_media_cannot_implicitly_open_a_path() {
+        let mut engine = crate::Engine::new();
+        let data: &[u8] = include_bytes!("../../../../../../packages/postext-cli/fonts/EBGaramond-400.ttf");
+        engine.register_font("EB Garamond", data).unwrap();
+        let view = engine.compose(&crate::Document::markdown("Reader.")).unwrap();
+        let linked=br#"<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100"><image xlink:href="../linked.png" width="100" height="100"/></svg>"#;
+        assert!(matches!(parse_svg(&view, linked), Err(Error::Unsupported(_))));
+        assert!(decode(b"not an image", 100).is_err());
+    }
+}

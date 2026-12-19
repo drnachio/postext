@@ -7,7 +7,16 @@ license.workspace = true
 repository.workspace = true
 publish = false
 
+[features]
+default = ["publication"]
+publication = ["dep:base64"]
+raster = ["publication", "dep:resvg", "dep:image"]
+
 [dependencies]
+base64 = { version = "0.22.1", optional = true }
+# CPU only. No implicit font or image lookup, memory mapping or thread pool.
+resvg = { version = "0.47.0", default-features = false, features = ["text"], optional = true }
+image = { version = "0.25.10", default-features = false, features = ["jpeg", "png", "webp", "gif"], optional = true }
 postext-parse = { path = "../parse" }
 postext-shaping = { path = "../shaping" }
 postext-measure = { path = "../measure" }

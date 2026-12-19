@@ -1,0 +1,150 @@
+//! In-memory publication. Physical outputs visit the display list. Flowing
+//! outputs preserve the structure of the publication, independently of zoom
+//! level, page boundaries and font rasterization. No files are opened here.
+mod media;
+#[cfg(feature = "raster")]
+mod raster;
+mod svg;
+mod xml;
+
+use crate::{CancellationToken, Color, Diagnostic, Error, Progress, Rect, Result, Snapshot, Stage, runtime::Job};
+#[cfg(feature = "raster")]
+pub use raster::{Bitmap, Rasterizer};
+
+/// A publication format. A build without an optional encoder returns
+/// [Error::Unsupported] for that target.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum Format {
+    /// Self-contained page with positioned glyph outlines.
+    Svg,
+    /// Lossless RGBA page.
+    Png,
+    /// Opaque RGB page. Transparent areas are composited onto white.
+    Jpeg,
+    /// Lossless WebP page with alpha.
+    WebP,
+}
+
+impl Format {
+    /// Media type of the primary output.
+    pub fn mime(self) -> &'static str {
+        match self {
+            Self::Svg => "image/svg+xml",
+            Self::Png => "image/png",
+            Self::Jpeg => "image/jpeg",
+            Self::WebP => "image/webp",
+        }
+    }
+}
+
+/// Options local to a single export. The source and its layout stay unchanged.
+#[derive(Clone, Debug)]
+pub struct ExportOptions {
+    /// Zero-based physical page for single-page formats.
+    pub page: usize,
+    /// Optional visible area in document pixels for page formats.
+    pub region: Option<Rect>,
+    /// Backdrop under the page in SVG and raster targets. Set [Color::CLEAR]
+    /// to retain transparency where the page has no background of its own.
+    pub paper: Color,
+    /// Raster output resolution in dots per inch. Defaults to 150.
+    pub dpi: f64,
+    /// JPEG quality from 1 to 100.
+    pub quality: u8,
+    /// Limit on output or input pixels per decoded image.
+    pub max_pixels: u64,
+    /// Reject a publication exceeding this total number of encoded bytes.
+    pub max_bytes: usize,
+}
+
+impl Default for ExportOptions {
+    fn default() -> Self {
+        Self {
+            page: 0,
+            region: None,
+            paper: Color::WHITE,
+            dpi: 150.0,
+            quality: 90,
+            max_pixels: 64_000_000,
+            max_bytes: 512 * 1024 * 1024,
+        }
+    }
+}
+
+impl ExportOptions {
+    pub(super) fn area(&self, view: &Snapshot) -> Result<Rect> {
+        let page = view.page(self.page).ok_or(Error::InvalidPosition)?;
+        let region = self.region.unwrap_or(page.bounds);
+        if !region.is_valid() {
+            return Err(Error::Layout("invalid publication region".into()));
+        }
+        region.intersection(page.bounds).ok_or(Error::InvalidPosition)
+    }
+}
+
+/// An additional file, named relative to the main publication.
+#[derive(Debug)]
+pub struct Companion {
+    /// Name inside the publication directory.
+    pub name: String,
+    /// Media type.
+    pub mime: &'static str,
+    /// Complete file contents.
+    pub bytes: Vec<u8>,
+}
+
+/// A completed publication. No paths or temporary files are required.
+#[derive(Debug)]
+pub struct Publication {
+    /// Format of the main file.
+    pub format: Format,
+    /// Encoded main file, ready to write or transmit.
+    pub bytes: Vec<u8>,
+    /// Required external resources for multi-file targets.
+    pub files: Vec<Companion>,
+    /// Findings specific to the publication step. Composition diagnostics
+    /// are available separately from the retained snapshot.
+    pub diagnostics: Vec<Diagnostic>,
+}
+
+impl Snapshot {
+    /// Publish with the default settings.
+    pub fn export(&self, format: Format) -> Result<Publication> {
+        self.export_with(format, &ExportOptions::default(), &CancellationToken::new(), |_| {})
+    }
+
+    /// Publish one immutable revision with a cancellation token and progress.
+    /// No incomplete artifacts are returned after cancellation.
+    pub fn export_with(
+        &self,
+        format: Format,
+        options: &ExportOptions,
+        cancel: &CancellationToken,
+        mut report: impl FnMut(Progress<'_>),
+    ) -> Result<Publication> {
+        let mut job = Job { cancel, report: &mut report, pass: 1 };
+        let mut output = Publication { format, bytes: Vec::new(), files: Vec::new(), diagnostics: Vec::new() };
+        job.send(Stage::Export, 0, None)?;
+        output.bytes = match format {
+            Format::Svg => svg::page(self, options, &mut job)?.into_bytes(),
+            Format::Png | Format::Jpeg | Format::WebP => {
+                #[cfg(feature = "raster")]
+                {
+                    let mut renderer = Rasterizer::new(self);
+                    let bitmap = renderer.render(options, job.cancel)?;
+                    job.cancel.check()?;
+                    bitmap.encode(format, options.quality)?
+                }
+                #[cfg(not(feature = "raster"))]
+                return Err(Error::Unsupported("enable the raster feature to encode images".into()));
+            }
+        };
+        let mut remaining = options.max_bytes;
+        for data in std::iter::once(&output.bytes).chain(output.files.iter().map(|f| &f.bytes)) {
+            remaining = remaining.checked_sub(data.len()).ok_or(Error::Limit("publication bytes"))?;
+        }
+        job.send(Stage::Complete, 1, Some(1))?;
+        Ok(output)
+    }
+}

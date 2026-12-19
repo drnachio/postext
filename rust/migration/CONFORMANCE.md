@@ -247,3 +247,24 @@ rule endpoints, width and color. Positions use 0.01 px resolution. This
 does not establish pixel identity, every glyph position or all graphic
 objects. Native tests exercise borrowed pointers, group balance, bounded
 outlines, overhangs, clipping, cancellation and image deferral.
+
+## Physical image output
+
+`cargo test --locked -p postext-engine --all-features --test illustration`
+decodes the three output signatures with a Rust codec, checks lossless
+pixels against the RGBA buffer and compares each pixel of a partial
+render with the corresponding complete page. The suite uses *The
+Lantern* and a vertical CJK fixture at 54, 96 and 150 dpi. It exercises
+transparent and white paper, deterministic SVG paths, clipping, limits
+and cancellation. The CPU implementation uses fixed internal tiles and
+a three-pixel antialiasing margin. It rejects nested SVG image lookups
+instead of requesting files. The plain SVG output keeps embedded
+artwork in a data URL used as an image. The default page writer exposes
+outlines, not an editable font file. Color-font paint programs are
+available through the visitor. These writers currently use monochrome
+outlines. Bitmap-only glyphs need separate coverage.
+
+Visual inspection of the first bundle render caught incorrect chapter
+boundaries, reference abbreviations and float placement. These are
+book layout gates. Pixel identity between a tiled and single request
+does not prove agreement with the old host.
