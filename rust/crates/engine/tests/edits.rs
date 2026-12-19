@@ -211,3 +211,19 @@ fn successive_splices_match_the_clean_engine_including_gaps_and_markdown() {
         compare(&e, &view);
     }
 }
+
+#[test]
+fn an_unrelated_missing_glyph_retains_both_offsets_after_an_earlier_edit() {
+    let source = "One word here.\n\nA naïve example with 🦉.";
+    let engine = engine();
+    let mut session = engine.session(book(source)).unwrap();
+    let old = session.compose().unwrap();
+    let warning = old.diagnostics().iter().find(|d| d.code == "missing-glyphs").unwrap().source.unwrap();
+    let update = session.edit(Edit::new(&old, 0, 0..3, "Café")).unwrap();
+    assert_eq!(update.reflow, Reflow::Paragraph);
+    let after = update.snapshot.diagnostics().iter().find(|d| d.code == "missing-glyphs").unwrap().source.unwrap();
+    assert_eq!(after.start.utf8, warning.start.utf8 + 2);
+    assert_eq!(after.end.utf16, warning.end.utf16 + 1);
+    compare(&engine, &update.snapshot);
+    compare(&engine, &old);
+}

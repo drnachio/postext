@@ -153,11 +153,11 @@ impl Change {
             return false;
         }
         let Some(range) = view.source(self.id) else { return false };
-        if view
-            .diagnostics()
-            .iter()
-            .any(|d| d.source.is_some_and(|s| s.chapter == self.id.chapter && s.end.utf8 >= range.start.utf8))
-        {
+        if view.diagnostics().iter().any(|d| {
+            d.source.is_some_and(|s| {
+                s.chapter == self.id.chapter && s.end.utf8 >= range.start.utf8 && s.start.utf8 <= range.end.utf8
+            })
+        }) {
             return false;
         }
         let mut next = 0;
@@ -235,7 +235,31 @@ impl Change {
             converged: true,
             ..Statistics::default()
         };
-        let snapshot = Snapshot { document: doc.clone(), chapters, pages, statistics, ..old.clone() };
+        // Diagnostics belong to the immutable revision. A later paragraph
+        // with a missing glyph must not force a full layout on every key.
+        let mut diagnostics = old.diagnostics.clone();
+        let before = old.source(id).ok_or(Error::InvalidPosition)?.end;
+        let after = self.parsed.range(id.index).ok_or(Error::InvalidPosition)?.end;
+        if before != after
+            && diagnostics
+                .iter()
+                .any(|d| d.source.is_some_and(|s| s.chapter == id.chapter && s.start.utf8 > before.utf8))
+        {
+            let shift = |at: Offset| Offset {
+                utf8: after.utf8 + (at.utf8 - before.utf8),
+                utf16: after.utf16 + (at.utf16 - before.utf16),
+            };
+            for d in Arc::make_mut(&mut diagnostics) {
+                if let Some(s) = &mut d.source
+                    && s.chapter == id.chapter
+                    && s.start.utf8 > before.utf8
+                {
+                    s.start = shift(s.start);
+                    s.end = shift(s.end);
+                }
+            }
+        }
+        let snapshot = Snapshot { document: doc.clone(), chapters, pages, diagnostics, statistics, ..old.clone() };
         Ok((snapshot, damage))
     }
 }
