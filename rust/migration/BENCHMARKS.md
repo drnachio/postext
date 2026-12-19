@@ -511,3 +511,24 @@ shapes without depending on fonts installed in the player. This test
 excludes composition, DOM startup and an actual LMS. Reproduce with
 `cargo run --locked --release -p postext-engine --features course --example course_probe`
 from `rust/`, with no output path.
+
+### Rust client before in-process integration
+
+The [old client samples](baseline/sdk-host.json) time
+`client.html(bundle_bytes).bytes()` in an optimized 1.149.1 build
+with default features disabled. `POSTEXT_BIN` selects the release
+sources run by the CLI workspace's Bun 1.4.5 on this M4. The client
+has offline mode on. The 101 calls on the Lantern ZIP returned
+1,120,763 bytes each. Wall p50 / p95 / p99 was 227.867 / 411.961 /
+454.136 ms, including the process, temporary files, composition,
+font work and fixed HTML generation. A different Bun build or a
+compiled release executable can have a different startup cost. The
+measurement includes contention from local builds. Preserve these
+samples even when publishing a separate quiet run.
+
+To reproduce from the 1.149.1 checkout, put
+[the timing program](sdk-host.rs) in `packages/postext-rust/examples/`.
+Run `cargo run --release --no-default-features --example sdk-host -- /absolute/path/to/lantern.postext`
+in that package with an explicit matching `POSTEXT_BIN`. Running the old
+client with an empty cache and no executable fails before the first
+chapter can be typeset.

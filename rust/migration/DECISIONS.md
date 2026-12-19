@@ -454,3 +454,39 @@ of keys in an author's file. A keyless course must strip worked solutions
 and per-slot accepted answers. Report unavailable local grading and keep
 the public submission structure. Do not expose the solution as the
 visible text of an unanswered blank.
+
+## 023 — Distribute a direct SDK through the existing Cargo package
+
+Keep `postext-engine` as the canonical workspace library. Re-export it as
+`postext::engine` and make the main native types available at the crate
+root. Preserve the command builders, `Postext`, command errors and reports
+for existing clients. The native API cannot discover or download a
+command. Disable the optional `download` feature for a build without
+the HTTP client. Keep deployment choices explicit for fonts, press
+profiles and extra output formats.
+
+The existing registry identity and trusted publisher belong to the
+single `postext` package. Cargo cannot publish a graph of private local
+dependencies as one path dependency. Publishing the intermediate kernels
+would reserve a dozen new public package names and force separate releases.
+Use the normal path dependency while developing. For a registry release,
+stage a standalone source package in a fresh directory using the
+release-only `postext-package-sdk` tool. It collects the engine's reachable
+workspace crates using Cargo metadata and turns the internal crate roots
+into private modules. Only identifier paths in the source token stream
+may change. Comments, strings, licence files, module layout, external
+dependencies, feature gates and bundled resources must be preserved.
+No generated copy goes into source control. The release step builds the
+actual staged package, tests its API and inspects its contents before
+trusted publishing. Applications need only Cargo and Rust.
+
+Keep the regular package's published features usable independently of
+the repository. Test the developer checkout, standalone archive outside
+the checkout, the lowest supported Rust toolchain, native targets and
+an empty PATH at runtime. Reject mismatched paths, unknown dependency
+types and accidentally omitted assets in release tooling. The workspace
+uses a local `core_maths` patch for reproducible embedded WASM builds.
+A downstream crate must resolve the ordinary transitive registry crate.
+Compare actual shaping, geometry, edits and exported bytes in both builds.
+The current release stays on its existing public API until the checks
+pass. No new crate registration or publishing credentials are needed.
