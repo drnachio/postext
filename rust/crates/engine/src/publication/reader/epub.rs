@@ -11,7 +11,7 @@ const CONTAINER: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
 <rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles>
 </container>"#;
 impl Reader<'_> {
-    fn cover(&self) -> Result<Option<Asset>> {
+    pub(super) fn cover(&self) -> Result<Option<Asset>> {
         let bytes = if let Some(v) = &self.options.cover {
             v.clone()
         } else if let Some(path) = self.book.view.document().manifest()["thumbnail"].as_str().filter(|s| !s.is_empty())

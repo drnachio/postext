@@ -503,3 +503,27 @@ inline multiple-choice hit zones currently divide a shared marker or
 blank into equal portions. Repeated bank and category labels, nonstandard
 teacher layouts and mixed vertical exercises need further visual coverage.
 Resolve controls against the same snapshot used to draw the page.
+
+### Learning packages
+
+Enable `course` for the SCORM publisher. A normal in-memory export needs
+only `snapshot.export(Format::Scorm)?`. For version 1.2, fixed pages or
+a custom organization, build `ExportOptions` and set `course.version`,
+`course.layout`, `course.items` and optionally `course.passing_score`.
+The default uses SCORM 2004, one reflowable unit per chapter and the
+book's scoring policy. Percentages are in 0–100 units.
+
+`snapshot.course_outline()` borrows no GUI state. `Topic::unit` makes
+one launchable item. `Topic::select` takes the selected topic ids and
+keeps parent groups for partial selections. Ranges count UTF-16 from
+the beginning of the original chapter. A fixed lesson includes all of
+each touched page, including adjacent unselected content on that page.
+Use reflowable units when sharing a restricted selection. An exercise's
+opening fence determines which lesson owns its score. Each unit gets
+independent response storage. Use a distinct publication identifier
+when saved answers must not carry over to another edition.
+
+The exported player, localized words and validation schemas are pinned
+assets. Playback runs in a learner's browser or LMS. Packaging runs
+entirely in Rust. See [course validation](../../migration/CONFORMANCE.md#course-packages)
+for the scope of the comparison and remaining tests.

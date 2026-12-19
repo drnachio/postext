@@ -12,6 +12,11 @@ impl Container {
         let writer = ZipWriter::new(max_bytes).map_err(|_| Error::Limit("publication bytes"))?;
         Ok(Self { writer, names: BTreeSet::new() })
     }
+    #[cfg(feature = "course")]
+    pub fn fork(&self, max_bytes: usize) -> Result<Self> {
+        let writer = self.writer.fork(max_bytes).map_err(|_| Error::Limit("publication bytes"))?;
+        Ok(Self { writer, names: self.names.clone() })
+    }
     pub fn add(&mut self, path: &str, data: impl AsRef<[u8]>, level: u8) -> Result<()> {
         if path.len() > 65535
             || path.contains(['\0', '\\', ':'])

@@ -3,6 +3,7 @@
 //! level, page boundaries and font rasterization. No files are opened here.
 mod book;
 mod container;
+pub mod course;
 mod media;
 mod metadata;
 mod reader;
@@ -29,6 +30,8 @@ pub enum Format {
     Epub,
     /// Pre-paginated EPUB 3 with fixed page geometry.
     EpubFixed,
+    /// An LMS course package. Enable the course feature to write it.
+    Scorm,
     /// Self-contained page with positioned glyph outlines.
     Svg,
     /// Lossless RGBA page.
@@ -45,6 +48,7 @@ impl Format {
         match self {
             Self::Html | Self::HtmlReflowable => "text/html",
             Self::Epub | Self::EpubFixed => "application/epub+zip",
+            Self::Scorm => "application/zip",
             Self::Svg => "image/svg+xml",
             Self::Png => "image/png",
             Self::Jpeg => "image/jpeg",
@@ -58,6 +62,8 @@ impl Format {
 pub struct ExportOptions {
     /// Metadata overrides. Defaults come from the front matter and project.
     pub metadata: Metadata,
+    /// Organization and scoring for SCORM packages.
+    pub course: course::CourseOptions,
     /// Include approved, redistributable fonts in reflowable publications.
     pub embed_fonts: bool,
     /// Optional cover image bytes, overriding the project's thumbnail.
@@ -83,6 +89,7 @@ impl Default for ExportOptions {
     fn default() -> Self {
         Self {
             metadata: Default::default(),
+            course: Default::default(),
             embed_fonts: true,
             cover: None,
             page: 0,
@@ -153,6 +160,14 @@ impl Snapshot {
         output.bytes = match format {
             Format::Html | Format::HtmlReflowable | Format::Epub | Format::EpubFixed => {
                 reader::export(self, format, options, &mut job, &mut output.diagnostics)?
+            }
+            Format::Scorm => {
+                #[cfg(feature = "course")]
+                {
+                    reader::course::publish(self, options, &mut job, &mut output.diagnostics)?
+                }
+                #[cfg(not(feature = "course"))]
+                return Err(Error::Unsupported("enable the course feature to publish SCORM".into()));
             }
             Format::Svg => svg::page(self, options, &mut job)?.into_bytes(),
             Format::Png | Format::Jpeg | Format::WebP => {

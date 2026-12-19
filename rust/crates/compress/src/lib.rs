@@ -282,6 +282,22 @@ mod tests {
     }
 
     #[test]
+    fn zip_prefix_is_reusable_with_independent_byte_limits() {
+        let a = ZipEntryInput { name: b"a", data: b"first", level: 9, dos_date: 33, dos_time: 0 };
+        let b = ZipEntryInput { name: b"b", data: b"second", level: 0, ..a };
+        let mut prefix = ZipWriter::new(1024).unwrap();
+        prefix.push(&a).unwrap();
+        let size = prefix.encoded_len();
+        assert!(matches!(prefix.fork(size - 1), Err(CompressError::OutputLimitExceeded)));
+        let mut exact = prefix.fork(size).unwrap();
+        assert!(exact.push(&b).is_err());
+        let mut larger = prefix.fork(4096).unwrap();
+        larger.push(&b).unwrap();
+        assert_eq!(larger.finish(), zip(&[ZipEntryInput { ..a }, b]));
+        assert_eq!(prefix.finish(), exact.finish());
+    }
+
+    #[test]
     fn lazy_members_respect_their_own_budget_and_verify_crc() {
         let first = ZipEntryInput { name: b"a", data: b"abcd", level: 0, dos_date: 33, dos_time: 0 };
         let empty = ZipEntryInput { name: b"b", data: b"", level: 6, ..first };

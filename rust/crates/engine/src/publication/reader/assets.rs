@@ -45,6 +45,17 @@ impl Assets {
         diagnostics: &mut Vec<Diagnostic>,
         cancel: &crate::CancellationToken,
     ) -> Result<Self> {
+        Self::selected(book, epub, fixed, options, diagnostics, cancel, None)
+    }
+    pub fn selected(
+        book: &Book<'_>,
+        epub: bool,
+        fixed: bool,
+        options: &ExportOptions,
+        diagnostics: &mut Vec<Diagnostic>,
+        cancel: &crate::CancellationToken,
+        included: Option<&BTreeSet<usize>>,
+    ) -> Result<Self> {
         let mut files = vec![];
         let mut images = BTreeMap::new();
         let mut shared = BTreeMap::new();
@@ -52,6 +63,9 @@ impl Assets {
         let mut has_alt = true;
         for (i, item) in book.items.iter().enumerate() {
             cancel.check()?;
+            if included.is_some_and(|set| !set.contains(&i)) {
+                continue;
+            }
             let Some(obj) = item.read.first.object.as_deref() else { continue };
             let (key, asset, alt, decorative) = match obj {
                 Object::Image(img) => {

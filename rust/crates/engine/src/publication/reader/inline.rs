@@ -59,12 +59,14 @@ impl Reader<'_> {
         let id = self.book.items[i].read.id;
         let mut note = false;
         let target = match &span.role {
-            Inline::Link(url) if url.starts_with('#') => self.book.target(url).map(|p| self.link(p)),
+            Inline::Link(url) if url.starts_with('#') => {
+                self.book.target(url).filter(|&p| self.included(p)).map(|p| self.link(p))
+            }
             Inline::Link(url) if external(url) => Some(url.to_string()),
-            Inline::Reference(key) => self.book.target(key).map(|p| self.link(p)),
+            Inline::Reference(key) => self.book.target(key).filter(|&p| self.included(p)).map(|p| self.link(p)),
             Inline::Footnote(key) => {
                 note = true;
-                self.book.note(id.chapter, key).map(|p| self.link(p))
+                self.book.note(id.chapter, key).filter(|&p| self.included(p)).map(|p| self.link(p))
             }
             _ => None,
         };
@@ -105,6 +107,10 @@ impl Reader<'_> {
             {
                 self.page_mark(out, page)?;
                 marks.next();
+            }
+            #[cfg(feature = "course")]
+            if self.unit.is_some() && self.exercise_span(out, i, k, t, text)? {
+                continue;
             }
             let link = self.open_link(out, i, k, span, true)?;
             let note = link && matches!(span.role, Inline::Footnote(_));
@@ -147,6 +153,13 @@ impl Reader<'_> {
     pub(super) fn backlinks(&self, out: &mut String, i: usize) -> Result<()> {
         for b in &self.book.items[i].backlinks {
             let part = if self.fixed { self.book.call_page(b.item, b.span) } else { self.part(b.item) };
+            if !self.included(b.item) {
+                continue;
+            }
+            #[cfg(feature = "course")]
+            if self.fixed && self.unit.as_ref().is_some_and(|u| !u.pages.contains(&part)) {
+                continue;
+            }
             let target = self.href(part, &format!("ref-{}-{}", b.item, b.span));
             write!(out, " <a href=\"{target}\" role=\"doc-backlink\" aria-label=\"Back to text\">↩︎</a>")?
         }

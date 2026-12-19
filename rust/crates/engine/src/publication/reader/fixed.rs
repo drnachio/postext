@@ -10,8 +10,10 @@ use std::fmt::Write;
 
 impl Reader<'_> {
     pub(super) fn viewport(&self, p: &Page) -> (f64, f64) {
-        let scale = 96. / self.book.view.styles().page.dpi;
-        ((p.bounds.width * scale).round().max(1.), (p.bounds.height * scale).round().max(1.))
+        // Match the reading-system viewport. Its width is integral, and
+        // defines the scale applied to both axes before rounding the height.
+        let width = (96. * p.bounds.width / self.book.view.styles().page.dpi).round().max(1.);
+        (width, (p.bounds.height * (width / p.bounds.width)).round().max(1.))
     }
     fn line_copy(
         &self,
@@ -204,7 +206,12 @@ impl Reader<'_> {
             }
             writeln!(out, "</{tag}>")?
         }
-        out.push_str("</div></div>\n");
+        out.push_str("</div>");
+        #[cfg(feature = "course")]
+        if self.unit.is_some() {
+            self.fixed_controls(out, p)?
+        }
+        out.push_str("</div>\n");
         Ok(())
     }
     pub(super) fn svg(&self, n: usize, job: &mut Job<'_>, paths: &mut svg::Definitions) -> Result<String> {

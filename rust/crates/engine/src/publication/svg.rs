@@ -37,7 +37,7 @@ fn paint(s: &mut String, property: &str, color: Color) -> fmt::Result {
     }
     Ok(())
 }
-fn contours(s: &mut String, segments: &[PathElement]) -> fmt::Result {
+pub(super) fn contours(s: &mut String, segments: &[PathElement]) -> fmt::Result {
     for &segment in segments {
         match segment {
             PathElement::Move(p) => write!(s, "M{}", XY(p))?,

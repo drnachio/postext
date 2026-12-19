@@ -517,3 +517,50 @@ The physical tests are native invariants. A separate per-pixel comparison
 of all drawing styles is still outstanding. Printing an individual board
 is limited to 100,000 cells. The semantic reader permits up to one million
 cells and bounds the crossword search separately.
+
+### Course packages
+
+Build `postext`, `postext-epub` and `postext-scorm` and install the
+matching addon for the second host. The baseline uses 1.149.1.
+
+```sh
+out=$(mktemp -d)
+POSTEXT_ENGINE=wasm node rust/migration/scorm-host.mjs "$out/wasm"
+POSTEXT_ENGINE=native node rust/migration/scorm-host.mjs "$out/addon"
+node rust/migration/course-assets.mjs "$out/wasm/2004-reflowable.zip"
+(cd rust && cargo run --locked --release -p postext-engine --features course --example course_probe -- "$out/rust")
+python3 rust/migration/course-diff.py "$out/wasm" "$out/rust"
+python3 rust/migration/course-diff.py "$out/addon" "$out/rust"
+node rust/migration/course-player.mjs "$out/rust"
+```
+
+All four manifests validated via `xmllint --nonet`. The 1.2 schema
+`ims_xml.xsd` declares the XML namespace as a default namespace.
+libxml2 warns about the declaration and accepts the manifest. The XSD
+bytes are unchanged from both original hosts. The comparison resolves
+actual TOC anchors before comparing destination files and compares unit
+order, content inventory completeness, weights, mastery rules, launch
+data, response keys, grading records, control ids and player assets.
+The first comparison revealed a one-pixel difference in viewport height.
+The fixed reader now uses the rounded width to derive its scale on both
+axes, matching the original 643 × 908 viewport.
+
+The fixed second SCO prints page 3 where the two separate calls to
+`buildDocument` in the baseline each start at 1. The native example
+composes one book with a blank verso before the second chapter. The
+comparator requires those exact labels and reports the difference. Native
+fixed pages use SVG and logical HTML overlays. The original renders
+positioned text in XHTML. Font files, internal ids, CSS, ZIP order,
+timestamps and the underlying markup differ. See also the independent
+[reading-format checks](#reading-formats).
+
+The released player was run in a Node test double against all eight native
+launch pages. It ignored a foreign key and reported failure, success,
+suspend data, restoration and one finish for each simulated session.
+The package itself was never executed in the native engine. The Rust
+tests cover all 19 assessment sentinels in both layouts, shared pages,
+independent SVG glyph definitions, invalid UTF-16 ranges, grouping,
+script escaping, omitted answers, cancellation and repeated archive
+identity. A keyless unit intentionally has neither a grading target
+nor a score. A live accessibility and interoperability matrix with real
+LMS products, browser interaction and assistive technology is still open.

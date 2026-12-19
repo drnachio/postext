@@ -483,3 +483,31 @@ include the new size on realloc and exclude embedded fonts on setup.
 The samples do not cover drawn grids, interactive latency or LMS startup.
 Configuration materialization is a significant remaining source of
 allocations for short-lived sessions.
+
+### Native course publishing
+
+On the same M4 host, the [Rust samples](results/course/samples.json) and
+the two original [WASM](baseline/scorm-wasm.json) and [addon](baseline/scorm-native.json)
+samples cover 101 calls per variant. Each call exports the same two short
+chapters, with embedded text controls, one question apiece and a 60 percent
+passing score. Times are p50 / p95 / p99 in ms, nearest rank, with the
+first sample retained. The [validation notes](CONFORMANCE.md#course-packages)
+explain the independent-document versus book difference.
+
+| SCORM | TS with WASM kernels | TS with addon | In-process Rust | Rust bytes out | Median requests / requested bytes |
+| --- | --- | --- | --- | ---: | ---: |
+| 1.2 fixed | 2.269 / 2.475 / 4.058 | 2.041 / 2.241 / 2.849 | 1.892 / 2.236 / 2.814 | 52,760 | 1,392 / 4,277,919 |
+| 1.2 reflowable | 3.386 / 3.750 / 4.415 | 3.163 / 3.618 / 4.230 | 0.175 / 0.210 / 0.278 | 30,220 | 937 / 2,627,415 |
+| 2004 fixed | 2.637 / 2.842 / 2.905 | 2.349 / 2.627 / 3.610 | 1.905 / 2.146 / 2.626 | 60,689 | 1,404 / 4,207,675 |
+| 2004 reflowable | 3.769 / 4.219 / 5.207 | 3.464 / 3.893 / 4.212 | 0.182 / 0.209 / 0.253 | 38,150 | 950 / 2,656,013 |
+
+The Rust process reached 10,174,464 bytes maximum RSS. It caches up to four
+static ZIP prefixes, one per schema set and interactivity setting. The first
+fixed calls took 6.08 and 5.30 ms including compression of those assets.
+No user content enters the cache. Original fixed archives measured 31,962
+and 40,031 bytes respectively. Native archives include independent SVG
+outlines, which increase size in exchange for preserving the selected
+shapes without depending on fonts installed in the player. This test
+excludes composition, DOM startup and an actual LMS. Reproduce with
+`cargo run --locked --release -p postext-engine --features course --example course_probe`
+from `rust/`, with no output path.

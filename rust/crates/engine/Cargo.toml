@@ -12,6 +12,8 @@ default = ["publication"]
 # Embed the CC0 press profile catalog for offline use.
 press-profiles = []
 publication = ["dep:base64", "dep:uuid", "dep:roxmltree"]
+# Include immutable LMS playback code and the versioned SCORM schemas.
+course = ["publication"]
 raster = ["publication", "dep:resvg", "dep:image"]
 
 [dependencies]

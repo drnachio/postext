@@ -18,6 +18,8 @@ pub use areas::{AnswerBox, Field, Paper};
 pub(crate) use build::resolve;
 pub use grading::{Answer, Verdict, normalize};
 pub use settings::DigitalSettings;
+#[cfg(feature = "course")]
+pub(crate) use settings::words;
 
 macro_rules! names {
     ($name:ident, $doc:literal, $( $variant:ident => $text:literal, $description:literal; )*) => {

@@ -76,6 +76,20 @@ impl ZipWriter {
         Ok(Self { out: Vec::new(), cd: Vec::new(), count: 0, limit: max_bytes.min(u32::MAX as usize - 1) })
     }
 
+    /// Start another archive with the same encoded prefix. This reuses the
+    /// compression of immutable members without exposing raw offsets, CRCs
+    /// or unchecked payloads to callers. The new budget includes the prefix.
+    pub fn fork(&self, max_bytes: usize) -> Result<Self, CompressError> {
+        let mut copy = Self::new(max_bytes)?;
+        if self.encoded_len() > copy.limit {
+            return Err(CompressError::OutputLimitExceeded);
+        }
+        copy.out.clone_from(&self.out);
+        copy.cd.clone_from(&self.cd);
+        copy.count = self.count;
+        Ok(copy)
+    }
+
     /// Final byte length if the archive were finished now.
     pub fn encoded_len(&self) -> usize {
         self.out.len() + self.cd.len() + 22

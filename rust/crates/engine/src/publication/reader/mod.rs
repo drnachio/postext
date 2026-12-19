@@ -1,6 +1,8 @@
 //! Fixed and reflowable reading formats share destinations, text marks,
 //! publication metadata, assets and navigation.
 mod assets;
+#[cfg(feature = "course")]
+pub(super) mod course;
 mod epub;
 mod fixed;
 mod flow;
@@ -23,12 +25,28 @@ pub(super) struct Reader<'a> {
     assets: Assets,
     fixed: bool,
     epub: bool,
+    #[cfg(feature = "course")]
+    unit: Option<course::Unit>,
 }
 impl Reader<'_> {
     fn count(&self) -> usize {
         if self.fixed { self.book.view.page_count() } else { self.book.chapters.len() }
     }
+    fn included(&self, _item: usize) -> bool {
+        #[cfg(feature = "course")]
+        if let Some(unit) = &self.unit {
+            if self.fixed {
+                return unit.pages.contains(&self.book.first_page(_item));
+            }
+            return unit.included.contains(&_item);
+        }
+        true
+    }
     fn path(&self, n: usize) -> String {
+        #[cfg(feature = "course")]
+        if let Some(unit) = &self.unit {
+            return unit.path(n, self.fixed);
+        }
         if self.fixed { format!("pages/page-{:04}.xhtml", n + 1) } else { format!("text/chapter-{:03}.xhtml", n + 1) }
     }
     fn href(&self, to: usize, id: &str) -> String {
@@ -130,6 +148,14 @@ pub(super) fn export(
         return Err(Error::Export("EPUB needs at least one reading item".into()));
     }
     let assets = Assets::new(&book, epub, fixed, options, diagnostics, job.cancel)?;
-    let writer = Reader { book, options, assets, fixed, epub };
+    let writer = Reader {
+        book,
+        options,
+        assets,
+        fixed,
+        epub,
+        #[cfg(feature = "course")]
+        unit: None,
+    };
     if epub { writer.package(job) } else { writer.html(job) }
 }

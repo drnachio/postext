@@ -41,7 +41,7 @@ fn list(
     Ok(())
 }
 impl Reader<'_> {
-    fn table(&self, out: &mut String, i: usize, t: &Table) -> Result<()> {
+    pub(super) fn table(&self, out: &mut String, i: usize, t: &Table) -> Result<()> {
         let item = &self.book.items[i];
         write!(out, "<table id=\"{}\">", item.key)?;
         if let Some(c) = &item.read.first.caption {
@@ -97,6 +97,12 @@ impl Reader<'_> {
             self.page_mark(out, page)?
         }
         if let Object::Table(t) = obj {
+            #[cfg(feature = "course")]
+            if self.unit.is_some()
+                && let Some(a) = &t.answer
+            {
+                return self.exercise_table(out, i, t, a);
+            }
             return self.table(out, i, t);
         }
         let resource = &self.assets.files[self.assets.images[&i]];
@@ -173,12 +179,31 @@ impl Reader<'_> {
             Xml(&self.book.titles[n])
         )?;
         let mut stack = vec![];
+        #[cfg(feature = "course")]
+        let mut previous = None;
         for i in self.book.chapters[n].clone() {
+            if !self.included(i) {
+                continue;
+            }
             job.cancel.check()?;
             self.book.validate_size(out.len(), self.options)?;
             let item = &self.book.items[i];
             let f = item.read.first;
             let block = item.read.block;
+            #[cfg(feature = "course")]
+            if self.unit.is_some() {
+                let current = self.book.view.exercises().at(item.read.id);
+                if previous.map(|e: &crate::exercises::Exercise| e.id) != current.map(|e| e.id) {
+                    close(out, &mut stack, 0);
+                    if let Some(e) = previous {
+                        self.exercise_end(out, e)?
+                    }
+                    if let Some(e) = current {
+                        self.exercise_group(out, e, "")?
+                    }
+                    previous = current;
+                }
+            }
             let is_list = f.object.is_none() && matches!(f.role, Role::ListItem(_));
             if !is_list {
                 close(out, &mut stack, 0)
@@ -221,7 +246,11 @@ impl Reader<'_> {
                 write!(out, " role=\"math\" aria-label=\"{}\"", Xml(&t.value))?
             }
             out.push('>');
-            if let BlockKind::ListItem(ListKind::Task(done), ..) = block.kind {
+            #[cfg(feature = "course")]
+            let has_control = self.unit.is_some() && self.exercise_marker(out, item.read.id)?;
+            #[cfg(not(feature = "course"))]
+            let has_control = false;
+            if !has_control && let BlockKind::ListItem(ListKind::Task(done), ..) = block.kind {
                 if let Some(label) =
                     self.book.view.exercises().blocks.get(&item.read.id).and_then(|b| b.marker.as_deref())
                 {
@@ -242,6 +271,10 @@ impl Reader<'_> {
             }
         }
         close(out, &mut stack, 0);
+        #[cfg(feature = "course")]
+        if let Some(e) = previous {
+            self.exercise_end(out, e)?
+        }
         out.push_str("</section>\n");
         Ok(())
     }
