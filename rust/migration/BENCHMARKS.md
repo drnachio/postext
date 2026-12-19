@@ -433,3 +433,53 @@ a throughput guarantee. At 5000 fixed pages the observed peak fell by
 70.95 MiB (36%). Fixed pages still generate considerable temporary data
 during vector export. Flowing pages reuse a chapter file and benefit less
 from releasing individual members.
+
+### Repeat after background encoding finished
+
+The [same prior](results/reader/zip-repeat-before.json) and
+[streaming](results/reader/zip-repeat-after.json) release executables
+were run again without competing encoders. Sizes and CRC32 matched for
+all 24 sample pairs. Allocation counts and cumulative bytes matched the
+first run for each implementation. Resident memory varied substantially
+with the machine's memory pressure. At 5000 fixed pages the repeat
+observed 390.11 versus 160.38 MiB. The reduction in working set held in
+both runs. The fixed-page times show no meaningful speedup.
+
+| Mode | Pages | Prior median ms | New median ms | Prior peak MiB | New peak MiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Fixed | 100 | 84.91 | 92.01 | 13.31 | 10.02 |
+| Fixed | 500 | 439.64 | 444.17 | 44.41 | 24.02 |
+| Fixed | 1000 | 887.21 | 889.94 | 79.97 | 38.81 |
+| Fixed | 5000 | 4638.39 | 4640.49 | 390.11 | 160.38 |
+| Flow | 100 | 0.48 | 0.48 | 8.55 | 8.38 |
+| Flow | 500 | 1.70 | 1.73 | 15.88 | 15.81 |
+| Flow | 1000 | 2.99 | 3.06 | 25.14 | 25.19 |
+| Flow | 5000 | 15.10 | 14.92 | 102.78 | 103.03 |
+
+## Native assessments, counters and full style resolution
+
+Same machine after background encoding finished, against `0ae883309`.
+Reproduce with `exercises-host.mjs` and `numerals-host.mjs` for both
+values of `POSTEXT_ENGINE`, then run `cargo run --locked --release
+-p postext-engine --example assessment_bench` under `rust/`.
+Reference data for the grid comes from `grid-host.mjs` fed the chapter
+projection in [CONFORMANCE](CONFORMANCE.md). The reference host only
+computes the character grid. The native grid timing includes resolving
+all styles and merging the entire configuration, so these two timings
+cannot be compared. Settings are retained within a document session.
+
+[101 timed samples](results/assessment/timings.json) per row. Times are
+p50 / p95 / p99 in milliseconds. Assessment builds rotate through the
+first four sentinels, including authoring-to-reader projection. Series
+timings cover the complete 39-series matrix. Native allocation counts
+include the new size on realloc and exclude embedded fonts on setup.
+
+| Workload | TS with WASM kernels | TS with addon | In-process Rust | Rust p50 allocations | Requested bytes |
+| --- | --- | --- | --- | ---: | ---: |
+| Assessment | 0.567 / 0.964 / 2.072 | 0.572 / 0.963 / 1.998 | 0.266 / 0.308 / 0.333 | 8442 | 1103420 |
+| Numbers | 0.198 / 0.267 / 0.312 | 0.197 / 0.343 / 0.619 | 0.199 / 0.204 / 0.209 | 5094 | 106523 |
+| Resolve 127 complete configurations | — | — | 20.423 / 20.790 / 21.043 | 938570 | 87293426 |
+
+The samples do not cover drawn grids, interactive latency or LMS startup.
+Configuration materialization is a significant remaining source of
+allocations for short-lived sessions.
