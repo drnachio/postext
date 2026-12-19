@@ -69,3 +69,43 @@ text. Keep all runs and avoid reporting tail percentiles for four samples.
 input response from marginal percentiles for different stages. Compare warm fraction,
 recomposed blocks, allocation volume and output fidelity as well as time. For a late
 or failed operation, preserve the error and input rather than discarding an outlier.
+
+## Observations on 2026-12-19
+
+Measured at 1.149.1, with other development work on the same machine. Each pair
+agreed on the captured fingerprints, both before and after the edit. The two
+host rows include the same JavaScript orchestration. "Addon" means a native
+accelerator loaded in Node. The numbers are milliseconds.
+
+| Pages | Node accelerator | Full, one run | Edit p50 | Edit p95 | Edit p99 | Hit p50 | Peak KiB |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 100 | WASM | 92.69 | 17.20 | 39.80 | 51.26 | 0.354 | 458256 |
+| 100 | Addon | 114.09 | 23.79 | 64.12 | 101.22 | 0.382 | 400336 |
+| 500 | WASM | 457.37 | 127.83 | 454.96 | 602.80 | 12.28 | 575056 |
+| 500 | Addon | 218.54 | 155.13 | 446.82 | 519.01 | 12.39 | 539712 |
+| 1000 | WASM | 647.11 | 363.04 | 507.75 | 579.12 | 43.32 | 743200 |
+| 1000 | Addon | 499.23 | 350.83 | 489.70 | 536.63 | 36.67 | 690960 |
+| 5000 | WASM | 3585.38 | 3596.49 | 5671.10 | 6296.66 | 1606.76 | 3069488 |
+| 5000 | Addon | 1090.60 | 1536.82 | 1968.38 | 2918.96 | 642.02 | 3322896 |
+
+At every tested size the host's median edit exceeded the 16 ms hypothesis.
+At 5,000 pages even the first hit on a newly built result scales poorly. A
+standalone query benchmark should record that first hit separately from a
+repeated hit. Precomputing the index inside composition should also count in
+the edit measurement.
+
+| Offline CLI book | Pages | Cold WASM | Cold addon | Shared VDT hash |
+| --- | ---: | ---: | ---: | --- |
+| Don Quijote | 142 | 308.40 | 268.43 | 0ec32ef282b3b73c |
+| Paradise Lost | 402 | 781.28 | 736.17 | 766c54399437e9c8 |
+| OpenStax Física | 122 | 1292.45 | 1042.43 | b3e810e31327d7c4 |
+| Alf Layla | 2700 | 3738.34 | 3279.92 | dc803d2bdc18e61b |
+| Kokoro | 344 | 288.40 | 270.34 | 2533a356c5b074b9 |
+| Hongloumeng | 2030 | 429.60 | 401.73 | 6f3d012fcabee463 |
+
+At the boundary the median per-call glyph-vector round trip cost 5.483 µs
+with WASM and 4.081 µs with the addon. Opening The Lantern took 0.279 ms
+and 0.250 ms at the median. See [the raw observations](baseline/) for every
+sample, module startup, RSS, parse, PVDT encoding, export, preflight count
+and transfer size. The high spread and single cold samples preclude ranking
+the two accelerators on these results alone.
