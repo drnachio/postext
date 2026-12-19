@@ -185,6 +185,16 @@ impl Scan<'_> {
         }
         for f in page.fragments.iter() {
             cancel.check()?;
+            if let Some(frame) = &f.callout {
+                fills.areas.push((f.transform.bounds(f.bounds), Some(frame.background)));
+                if let Some((r, c)) = frame.stripe {
+                    fills.areas.push((f.transform.bounds(r), Some(c)));
+                }
+                for l in frame.header.iter() {
+                    let r = f.transform.bounds(l.advance_bounds());
+                    self.line(page.index, Some(f), l, r, fills.at(r.center()));
+                }
+            }
             let table = match f.object.as_deref() {
                 Some(Object::Table(t)) => Some(t),
                 Some(Object::Image(i)) => {

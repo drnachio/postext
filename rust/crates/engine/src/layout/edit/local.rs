@@ -31,11 +31,28 @@ fn independent(block: &Block) -> bool {
             .all(|s| matches!(s.role, Inline::Text | Inline::Code) && s.attrs.is_empty() && s.replacement.is_none())
 }
 
-fn isolated(s: &Source, at: usize, end: usize) -> bool {
+fn isolated(s: &Source, at: usize, end: usize, chapter: &ParsedChapter, index: usize) -> bool {
+    // An unchanged directive on its own line is also a hard boundary.
+    // Only the fence and its immediately adjacent newline are trusted.
+    let newline = |a, b| s.slice(a..b).is_ok_and(|v| matches!(v.as_ref(), "\n" | "\r\n"));
     let empty = |a, b| s.slice(a..b).is_ok_and(|v| matches!(v.as_ref(), "\n\n" | "\r\n\r\n"));
     let left = at == 0 || (at >= 2 && empty(at - 2, at)) || (at >= 4 && empty(at - 4, at));
     let right = end == s.len().utf8 || empty(end, end + 2) || empty(end, end + 4);
-    left && right
+    let opens = || {
+        index.checked_sub(1).is_some_and(|i| {
+            chapter
+                .block(i)
+                .is_some_and(|b| matches!(&b.kind,BlockKind::Begin(name) if super::super::inset::boxed(name)))
+                && chapter.range(i).is_some_and(|r| newline(r.end.utf8, at))
+        })
+    };
+    let closes = || {
+        chapter
+            .block(index + 1)
+            .is_some_and(|b| matches!(&b.kind,BlockKind::End(name) if super::super::inset::boxed(name)))
+            && chapter.range(index + 1).is_some_and(|r| newline(end, r.start.utf8))
+    };
+    (left || opens()) && (right || closes())
 }
 
 fn self_contained(raw: &str) -> bool {
@@ -70,7 +87,9 @@ pub(super) fn prepare(
         return Ok(None);
     }
     let source = &old.document().chapter(id.chapter).ok_or(Error::InvalidPosition)?.source;
-    if !isolated(source, range.start.utf8, range.end.utf8) || !self_contained(&source.slice(range.bytes())?) {
+    if !isolated(source, range.start.utf8, range.end.utf8, chapter, id.index)
+        || !self_contained(&source.slice(range.bytes())?)
+    {
         return Ok(None);
     }
     let next = &doc.chapter(id.chapter).ok_or(Error::InvalidPosition)?.source;

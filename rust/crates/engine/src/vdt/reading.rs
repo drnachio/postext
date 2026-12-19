@@ -9,6 +9,8 @@ pub struct ReadingItem<'a> {
     /// Address of the source block. An automatic float shares the
     /// address of the block that introduced it.
     pub id: BlockId,
+    /// Source address of the immediate enclosing frame, if any.
+    pub parent: Option<BlockId>,
     /// Original block, with authored attributes and inline annotations.
     pub block: &'a Block,
     /// First physical fragment of this logical object.
@@ -20,6 +22,18 @@ pub struct ReadingItem<'a> {
     pub text: Option<&'a Text>,
 }
 impl Snapshot {
+    /// Block type in the 1.x interchange format. The native role remains
+    /// available for clients that distinguish notes and generated content.
+    pub fn interchange_kind(&self, fragment: &Fragment) -> &str {
+        if fragment.callout.is_some() {
+            "callout"
+        } else if fragment.object.is_some() {
+            "resource"
+        } else {
+            self.block(fragment.block).map_or("paragraph", |b| b.kind.name())
+        }
+    }
+
     /// Effective paragraph style used for measurement, including overlays.
     /// Generated objects with their own layout need not have a paragraph.
     pub fn paragraph_style(&self, id: BlockId) -> Option<&crate::ParagraphStyle> {
@@ -45,9 +59,18 @@ impl Snapshot {
                             return None;
                         }
                         let block = block?;
-                        let text =
-                            if objects { None } else { Some(entry.measured.as_ref().map_or(&block.text, |v| &v.text)) };
-                        Some(ReadingItem { id, block, location, first, text })
+                        let text = if objects {
+                            None
+                        } else if let Some(frame) = &first.callout {
+                            Some(frame.title.as_ref())
+                        } else {
+                            Some(entry.measured.as_ref().map_or(&block.text, |v| &v.text))
+                        };
+                        let parent = first
+                            .parent
+                            .and_then(|fragment| self.fragment(Location { fragment, ..location }))
+                            .map(|f| f.block);
+                        Some(ReadingItem { id, parent, block, location, first, text })
                     })
                 })
             })

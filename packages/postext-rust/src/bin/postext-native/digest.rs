@@ -49,10 +49,18 @@ pub fn layout(view: &Snapshot) -> Result<Value> {
             // The 1.x interchange stream lists inline resources as one
             // empty line, notes under their definition ids, and markers
             // separately from the line list. Floats live outside doc.blocks.
-            for f in page.fragments.iter().filter(|f| !f.floating || matches!(f.role, Role::Note(_))) {
-                let id = if let Role::Note(note) = &f.role {
+            let mut frames = std::collections::BTreeMap::<usize, (String, usize)>::new();
+            for (index, f) in page.fragments.iter().enumerate() {
+                if f.floating && !matches!(f.role, Role::Note(_)) {
+                    continue;
+                }
+                let id = if let Some((parent, child)) = f.parent.and_then(|p| frames.get_mut(&p)) {
+                    let id = format!("{parent}-c{child}");
+                    *child += 1;
+                    id
+                } else if let Role::Note(note) = &f.role {
                     format!("fn-{note}")
-                } else if f.first_line == 0 {
+                } else if f.first_line == 0 || f.callout.is_some() {
                     continuation = 0;
                     ordinal += 1;
                     format!("block-{}", ordinal - 1)
@@ -60,11 +68,10 @@ pub fn layout(view: &Snapshot) -> Result<Value> {
                     continuation += 1;
                     format!("block-{}-cont-{continuation}", ordinal - 1)
                 };
-                let kind = if f.object.is_some() {
-                    "resource"
-                } else {
-                    view.block(f.block).map_or("paragraph", |b| b.kind.name())
-                };
+                if f.callout.is_some() {
+                    frames.insert(index, (id.clone(), 0));
+                }
+                let kind = view.interchange_kind(f);
                 let b = f.bounds;
                 let entry = format!("{} {},{},{},{}\n", f.column, r2(b.x), r2(b.y), r2(b.width), r2(b.height));
                 add(&format!("{id} {kind} {page_index}/{entry}"))?;

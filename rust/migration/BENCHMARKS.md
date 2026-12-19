@@ -633,3 +633,31 @@ pre-migration Rust run differed in all 23 callout documents (24 pages,
 96 lines) and in 36 groups of float, block and line coordinates across
 147 records. The projection deliberately distinguishes members of
 `doc.blocks` from image floats, including footnote blocks only once.
+### Native placement after the frame changes
+
+Use the same inputs as above. The release probes now check the expected
+projection and optionally measure the composition of a prepared document
+with the same registered faces. The five warm-ups precede 101 samples.
+Values below are the median across cases of the respective percentiles.
+The allocator counts all requests including reallocations. Project loading,
+font registration, projection and result destruction are outside the timer.
+
+| Corpus | Native p50 ms | p95 ms | p99 ms | Requests p50 | Requested bytes p50 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Callouts](results/placement/boxes.jsonl) | 0.100 | 0.107 | 0.112 | 1,511 | 592,095 |
+| [Floats](results/placement/floats.jsonl) | 0.083 | 0.095 | 0.098 | 846 | 566,811 |
+
+```sh
+(cd rust && cargo run --locked --release -p postext-engine --example float_probe -- --bench < "$work/floats-wasm")
+(cd rust && cargo run --locked --release -p postext-engine --example layout_probe -- --bench < "$work/boxes-wasm")
+python3 rust/migration/command-diff.py "$work/native-checks.json" --command "$native"
+python3 rust/migration/command-diff.py "$work/native-checks.json" --compare rust/migration/baseline/commands.json
+```
+
+The [native command results](results/commands/quality.json) now include
+all the quality fields, 36 cases and three launches each with an empty
+executable search path. The overall median was 5.494 ms versus 205.538
+ms for the original command. These are command wall times, including
+process launch. Hardware is unchanged but the native placement samples
+were taken after the video encoder finished. Repeat side by side under
+equivalent load for any release performance claim.

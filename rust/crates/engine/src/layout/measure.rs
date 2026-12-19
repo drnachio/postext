@@ -1,4 +1,4 @@
-use super::{Content, Control, Item, Plan, Working, objects, outline::number, reuse::Input};
+use super::{Content, Control, Item, Plan, Working, inset, objects, outline::number, reuse::Input};
 use crate::{
     Alignment, Block, BlockId, BlockKind, Composer, Diagnostic, Error, Inline, Line, Measures, Paragraph,
     ParagraphStyle, Result, Stage, Statistics,
@@ -59,6 +59,7 @@ struct Lists {
     widths: [f64; 9],
     active: Option<(bool, usize)>,
     previous_spacing: f64,
+    callout: Option<serde_json::Value>,
 }
 impl Lists {
     fn marker(
@@ -76,9 +77,27 @@ impl Lists {
         };
         let ordered = kind == ListKind::Ordered;
         let key = if ordered { "orderedLists" } else { "unorderedLists" };
-        let v = &plan.styles.settings[key];
+        let v = self.callout.as_ref().unwrap_or(&plan.styles.settings[key]);
         let depth = usize::from(level.saturating_sub(1)).min(8);
-        let settings = v["levels"].as_array().and_then(|levels| levels.get(depth)).unwrap_or(v);
+        let base = &plan.styles.settings[key];
+        let level = base["levels"].as_array().and_then(|levels| levels.get(depth)).unwrap_or(base);
+        let mut overrides = None;
+        if let Some(local) = &self.callout {
+            let mut cfg = level.clone();
+            for (name, attr) in [
+                ("bulletFontFamily", "fontFamily"),
+                ("bulletFontWeight", "fontWeight"),
+                ("bulletFontSize", "fontSize"),
+                ("bulletChar", "bulletChar"),
+                ("color", "color"),
+            ] {
+                if !local[name].is_null() && local[name] != base[attr] && (!ordered || name == "color") {
+                    cfg[attr] = local[name].clone();
+                }
+            }
+            overrides = Some(cfg);
+        }
+        let settings = overrides.as_ref().unwrap_or(level);
         let previous = self.active;
         let fresh = self.active.is_none_or(|(was, old)| was != ordered || depth > old);
         if fresh {
@@ -220,6 +239,7 @@ pub(super) fn all(
         }
         let mut names: Vec<Option<&str>> = vec![];
         let mut lists = Lists::default();
+        let mut scopes: Vec<(inset::Scope, Lists)> = Vec::new();
         let mut notes = vec![];
         let flush = |items: &mut Vec<Item>, notes: &mut Vec<Item>| {
             if plan.styles.settings["footnotes"]["placement"] == "chapterEnd" {
@@ -249,6 +269,7 @@ pub(super) fn all(
             {
                 flush(&mut list, &mut notes);
             }
+            let measure = scopes.last().map_or(measure, |(s, _)| s.frame.inner);
             let exercise = plan.exercises.blocks.get(&id);
             if let Some(index) = exercise.and_then(|s| s.grid) {
                 let ex = plan.exercises.at(id).ok_or(Error::InvalidPosition)?;
@@ -271,11 +292,34 @@ pub(super) fn all(
             if b.footnote.is_some() {
                 continue;
             }
-            let mut style = plan.styles.of(b);
+            let mut style = plan.styles.of_in(b, scopes.last().map_or(&plan.styles.body, |(s, _)| &s.body));
             let mut kind = LineRole::Body;
             let mut semantic = role(b);
             let mut generated = None;
             match &b.kind {
+                BlockKind::Begin(name) if inset::boxed(name) => {
+                    if scopes.len() >= 64 {
+                        return Err(Error::Limit("callout nesting"));
+                    }
+                    let width = if scopes.is_empty() {
+                        measure
+                    } else {
+                        measure.min(page.writing.measure(page.content_area(0)))
+                    };
+                    let scope = inset::Scope::open(plan, worker, b, id, width, list.len(), diagnostics)?;
+                    let inner = Lists { callout: Some(scope.lists.clone()), ..Lists::default() };
+                    scopes.push((scope, std::mem::replace(&mut lists, inner)));
+                    names.push(None);
+                    continue;
+                }
+                BlockKind::End(name) if inset::boxed(name) => {
+                    names.pop();
+                    if let Some((scope, outer)) = scopes.pop() {
+                        scope.close(&mut list);
+                        lists = outer;
+                    }
+                    continue;
+                }
                 BlockKind::Begin(_) => {
                     names.push(b.attrs.get("style").map(String::as_str));
                     continue;
@@ -353,6 +397,9 @@ pub(super) fn all(
                 lists.active = None;
                 None
             };
+            if !scopes.is_empty() && style.span {
+                Arc::make_mut(&mut style).span = false;
+            }
             let width = if style.span { page.writing.measure(page.content_area(0)) } else { measure };
             let text = if let Some(value) = generated {
                 Text::plain(&value, 0)
@@ -403,6 +450,9 @@ pub(super) fn all(
                     _ => (),
                 }
             }
+        }
+        while let Some((scope, _)) = scopes.pop() {
+            scope.close(&mut list);
         }
         flush(&mut list, &mut notes);
     }

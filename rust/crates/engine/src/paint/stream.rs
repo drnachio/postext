@@ -94,6 +94,18 @@ impl<'a> Stream<'a, '_> {
         let mut group = Group::new(Owner::Fragment(f.block, location));
         group.transform = f.transform;
         (self.send)(Command::Push(group))?;
+        if let Some(frame) = &f.callout {
+            self.fill(f.bounds, frame.background)?;
+            if let Some((area, color)) = frame.stripe {
+                self.fill(area, color)?;
+            }
+            if let Some((color, width)) = frame.border {
+                (self.send)(Command::Path(Path::Rect(f.bounds), Brush::Stroke(color, width)))?;
+            }
+            for line in frame.header.iter() {
+                self.text(line, None, f.transform)?;
+            }
+        }
         match f.object.as_deref() {
             Some(Object::Image(img)) => self.image(img)?,
             Some(Object::Table(table)) => self.table(table)?,

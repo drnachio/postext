@@ -34,6 +34,10 @@ impl Space {
         let b = self.slot(page, column);
         (b.head, (depth - b.head - b.foot).max(0.))
     }
+    pub fn available(&self, page: u32, column: u32, wide: bool, depth: f64) -> f64 {
+        let b = if wide { self.shared(page) } else { self.slot(page, column) };
+        (depth - b.head - b.foot).max(0.)
+    }
     fn shared(&self, page: u32) -> Band {
         let mut band = Band::default();
         for b in self.bands.range((page, 0)..=(page, u32::MAX)).map(|(_, b)| b) {

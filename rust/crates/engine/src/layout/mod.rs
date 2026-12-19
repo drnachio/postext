@@ -3,6 +3,7 @@ mod activities;
 pub(crate) mod edit;
 mod flow;
 mod furniture;
+mod inset;
 mod measure;
 mod objects;
 mod outline;
@@ -43,6 +44,7 @@ struct Display {
 enum Content {
     Text { paragraph: Paragraph, kind: LineRole, marker: Option<Arc<Line>> },
     Display(Display),
+    Inset(Arc<inset::Frame>),
     Control(Control),
 }
 #[derive(Clone)]
@@ -63,13 +65,14 @@ impl Item {
     fn lines(&self) -> usize {
         match &self.content {
             Content::Text { paragraph, .. } => paragraph.lines.len(),
-            Content::Display(_) => 1,
+            Content::Display(_) | Content::Inset(_) => 1,
             Content::Control(_) => 0,
         }
     }
     fn height(&self) -> f64 {
         match &self.content {
             Content::Display(d) => d.depth,
+            Content::Inset(frame) => frame.depth(0..frame.rows()),
             _ => self.style.text.leading,
         }
     }

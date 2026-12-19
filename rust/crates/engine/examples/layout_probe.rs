@@ -1,4 +1,6 @@
 //! Compare the complete native layout to the public engine's case stream.
+#[path = "support/composition.rs"]
+mod composition;
 mod support;
 use postext_engine::{Chapter, Document, Engine, Snapshot, vdt::LineRole};
 use serde_json::{Value, json};
@@ -16,7 +18,7 @@ fn project(doc: &Snapshot) -> Value {
             content.push(json!([
                 page.index,
                 f.column,
-                doc.block(f.block).unwrap().kind.name(),
+                doc.interchange_kind(f),
                 f.block.index,
                 px(b.x),
                 px(b.y),
@@ -83,6 +85,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         if bad {
             differences += 1
+        } else {
+            composition::measure(&engine, &doc, &v["id"])?;
         }
     }
     eprintln!("{docs} documents, {pages} pages, {lines} lines, {differences} differing documents");

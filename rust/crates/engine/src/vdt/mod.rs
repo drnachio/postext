@@ -5,8 +5,8 @@ mod model;
 mod reading;
 pub(crate) mod reference;
 pub use model::{
-    Cell, Column, Decoration, DecorationSource, Fragment, Image, LineRole, Location, NoteArea, Object, Page, PageRole,
-    PlacedLine, Role, Spread, Table,
+    Callout, Cell, Column, Decoration, DecorationSource, Fragment, Image, LineRole, Location, NoteArea, Object, Page,
+    PageRole, PlacedLine, Role, Spread, Table,
 };
 pub use reading::ReadingItem;
 pub use reference::{ReferenceKind, ReferenceTarget};

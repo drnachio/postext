@@ -71,6 +71,9 @@ impl<'a> Book<'a> {
                         }
                     }
                 }
+                if f.callout.is_some() && f.first_line != 0 {
+                    continue;
+                }
                 let at = f.lines.first().map_or(0, |l| l.line.plain.start);
                 first[loc.page].get_or_insert((n, at));
             }

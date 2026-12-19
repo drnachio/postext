@@ -195,6 +195,13 @@ impl Reader<'_> {
                     _ => (),
                 }
             }
+            if let Some(frame) = &f.callout
+                && f.first_line == 0
+            {
+                for header in frame.header.iter() {
+                    self.line_copy(out, i, p, header, &mut seen)?;
+                }
+            }
             for l in f.lines.iter() {
                 if matches!(l.role, LineRole::Cell(..)) {
                     continue;

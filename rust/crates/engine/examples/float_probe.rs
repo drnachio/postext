@@ -1,5 +1,7 @@
 //! Differential for citing versus explicit floats, including closing
 //! chapters, content geometry and the note that shares the final page.
+#[path = "support/composition.rs"]
+mod composition;
 mod support;
 use postext_engine::{
     CONFIG_VERSION, Engine, OpenOptions, Snapshot,
@@ -62,6 +64,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let view = engine.compose(&doc)?;
         let result = project(&view);
         docs += 1;
+        let before = diffs;
         for i in 0..view.page_count().max(v["reference"].as_array().unwrap().len()) {
             for field in ["blocks", "floats", "lines"] {
                 let reference = &v["reference"][i][field];
@@ -72,6 +75,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     println!("{}", json!({"id":v["id"],"index":i,"field":field,"expected":reference,"native":native}));
                 }
             }
+        }
+        if before == diffs {
+            composition::measure(&engine, &doc, &v["id"])?;
         }
     }
     eprintln!("{docs} documents, {records} records, {diffs} differences");

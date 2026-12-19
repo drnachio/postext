@@ -161,6 +161,11 @@ impl Snapshot {
                 let caret = row.caret(self, edge)?;
                 return Some(Hit { source: row.range(self)?, ..hit(Target::Text(caret), bounds) });
             }
+            if let Some(frame) = &f.callout
+                && let Some(l) = frame.header.iter().find(|l| l.advance_bounds().contains(local))
+            {
+                return Some(hit(Target::Auxiliary(l.role), l.advance_bounds()));
+            }
             if f.bounds.contains(local) {
                 return Some(hit(Target::Fragment, f.bounds));
             }

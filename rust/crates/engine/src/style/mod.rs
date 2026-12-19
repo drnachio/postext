@@ -299,6 +299,10 @@ impl Styles {
     /// Resolve the style of a semantic block, including local direction,
     /// script language and explicitly named paragraph styles.
     pub fn of(&self, b: &Block) -> Arc<ParagraphStyle> {
+        self.of_in(b, &self.body)
+    }
+
+    pub(crate) fn of_in(&self, b: &Block, body: &Arc<ParagraphStyle>) -> Arc<ParagraphStyle> {
         let base = if b.footnote.is_some() {
             &self.note
         } else if let Some(style) =
@@ -310,7 +314,7 @@ impl Styles {
                 BlockKind::Heading(n) => self.headings.get(n.saturating_sub(1) as usize).unwrap_or(&self.body),
                 BlockKind::Code(_) => &self.code,
                 BlockKind::Quote => &self.quote,
-                _ => &self.body,
+                _ => body,
             }
         };
         let mut result = Arc::clone(base);

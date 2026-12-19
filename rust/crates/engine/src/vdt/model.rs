@@ -21,6 +21,8 @@ pub enum Role {
     Figure,
     /// A table including its heading rows.
     Table,
+    /// An editorial frame containing source-addressable children.
+    Callout,
     /// A note with its original identifier.
     Note(Arc<str>),
     /// A mathematical expression.
@@ -204,10 +206,37 @@ pub enum Object {
     },
 }
 
+/// One physical portion of a boxed passage. Child indexes are local to
+/// the page containing this frame. A continuation has its own bounds
+/// and title lines, while all parts share the opener's source block.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Callout {
+    /// Resolved style identifier.
+    pub style: Arc<str>,
+    /// Inner body rectangle after padding and title furniture.
+    pub body: Rect,
+    /// All descendant fragments in paint order, excluding the frame itself.
+    pub children: Range<usize>,
+    /// Effective title before line breaking and continuation labels.
+    pub title: Arc<crate::markup::Text>,
+    /// Physical title lines on this particular portion.
+    pub header: Arc<[PlacedLine]>,
+    /// Background fill, possibly transparent.
+    pub background: Color,
+    /// Border paint and width, if enabled.
+    pub border: Option<(Color, f64)>,
+    /// Accent strip in physical coordinates and its paint.
+    pub stripe: Option<(Rect, Color)>,
+}
+
 /// A contiguous part of a logical block placed in a single frame.
 /// Blocks can have multiple fragments, including on different pages.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Fragment {
+    /// Index of the enclosing frame within this page, if any.
+    pub parent: Option<usize>,
+    /// Frame geometry and furniture for an inset passage.
+    pub callout: Option<Arc<Callout>>,
     /// Resolved caption with its semantic label and description.
     pub caption: Option<Arc<crate::markup::Text>>,
     /// Logical owner. Use the snapshot to resolve the current source extent.
@@ -240,7 +269,16 @@ impl Fragment {
     /// Physical bounds including glyph ink outside the block box.
     pub fn paint_bounds(&self) -> Rect {
         let with_lines = self.lines.iter().map(PlacedLine::paint_bounds).fold(self.bounds, Rect::union);
-        self.transform.bounds(with_lines)
+        let painted = self.callout.as_ref().map_or(with_lines, |frame| {
+            let outer = if let Some((_, w)) = frame.border {
+                let b = self.bounds;
+                Rect::new(b.x - w / 2., b.y - w / 2., b.width + w, b.height + w).union(with_lines)
+            } else {
+                with_lines
+            };
+            frame.header.iter().map(PlacedLine::paint_bounds).fold(outer, Rect::union)
+        });
+        self.transform.bounds(painted)
     }
 }
 
@@ -259,6 +297,10 @@ pub enum Decoration {
 /// A principal text frame. Columns are listed in reading order.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Column {
+    /// Reading-order band on this page. A spanning item closes its band.
+    pub band: usize,
+    /// True if this frame spans the full measure of the page's text area.
+    pub spanning: bool,
     /// Zero-based index within the page.
     pub index: usize,
     /// Maximum area on this page.

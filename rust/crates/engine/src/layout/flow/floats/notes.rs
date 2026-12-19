@@ -18,6 +18,24 @@ pub(super) struct Reservations {
     pub limits: BTreeMap<Frame, f64>,
 }
 
+// Associate each passage with the enclosing solver slice and the
+// source offset of its first line, including nested and split boxes.
+fn passages(item: &Item, rows: Option<std::ops::Range<usize>>, visit: &mut impl FnMut(BlockId, usize)) {
+    match &item.content {
+        Content::Inset(frame) => {
+            for (child, rows, ..) in frame.pieces(rows.unwrap_or(0..frame.rows())) {
+                passages(child, Some(rows), visit);
+            }
+        }
+        Content::Text { paragraph, .. } if !matches!(item.role, Role::Note(_)) => {
+            if let Some(line) = paragraph.lines.get(rows.map_or(0, |r| r.start)) {
+                visit(item.id, line.source.start);
+            }
+        }
+        _ => (),
+    }
+}
+
 pub(super) fn take(items: &mut Vec<Item>, plan: &Plan<'_>, extra: &mut Vec<Item>) -> Vec<Citation> {
     if plan.outline.notes.is_empty() || plan.styles.settings["footnotes"]["placement"] == "chapterEnd" {
         return Vec::new();
@@ -25,18 +43,16 @@ pub(super) fn take(items: &mut Vec<Item>, plan: &Plan<'_>, extra: &mut Vec<Item>
     let mut notes = Vec::new();
     let mut offsets = BTreeMap::new();
     for item in items.iter() {
-        if !matches!(item.content, Content::Text { .. }) || matches!(item.role, Role::Note(_)) {
-            continue;
-        }
-        let owner = item.id;
-        let b = plan.chapters[owner.chapter].block(owner.index).unwrap();
-        for span in b.text.spans.iter() {
-            if let Inline::Footnote(key) = &span.role {
-                offsets
-                    .entry((owner.chapter, key.clone()))
-                    .or_insert_with(|| (owner, b.text.original(span.range.start).unwrap_or(0)));
+        passages(item, None, &mut |owner, _| {
+            let b = plan.chapters[owner.chapter].block(owner.index).unwrap();
+            for span in b.text.spans.iter() {
+                if let Inline::Footnote(key) = &span.role {
+                    offsets
+                        .entry((owner.chapter, key.clone()))
+                        .or_insert_with(|| (owner, b.text.original(span.range.start).unwrap_or(0)));
+                }
             }
-        }
+        });
     }
     items.retain(|item| {
         let Role::Note(key) = &item.role else { return true };
@@ -79,13 +95,11 @@ pub(super) fn reserve(
     let frame = style.frames(0, plan.styles.body.rtl)[0];
     let capacity = style.writing.depth(frame);
     let count = if style.flow { style.columns as u32 } else { 1 };
-    let mut anchors = BTreeMap::<BlockId, Vec<&Slice>>::new();
+    let mut anchors = BTreeMap::<BlockId, Vec<(&Slice, usize)>>::new();
     let mut last_page = 0;
     for s in &flow.slices {
         let item = &items[s.item];
-        if matches!(item.content, Content::Text { .. }) {
-            anchors.entry(item.id).or_default().push(s);
-        }
+        passages(item, Some(s.lines.clone()), &mut |id, from| anchors.entry(id).or_default().push((s, from)));
         last_page = last_page.max(s.page as u32);
     }
     let mut stacks = BTreeMap::<Frame, Stack>::new();
@@ -95,14 +109,7 @@ pub(super) fn reserve(
         let Some(slices) = anchors.get(&note.owner) else {
             return Err(Error::Layout("a note lost its citing text during pagination".into()));
         };
-        let mut selected = slices[0];
-        for &piece in slices {
-            if let Content::Text { paragraph, .. } = &items[piece.item].content
-                && paragraph.lines[piece.lines.start].source.start <= note.offset
-            {
-                selected = piece
-            }
-        }
+        let selected = slices.iter().rev().find(|(_, from)| *from <= note.offset).unwrap_or(&slices[0]).0;
         let mut page = selected.page as u32;
         let mut column = selected.column as u32;
         if spread && page % 2 == 1 && page < last_page {

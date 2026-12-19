@@ -179,6 +179,7 @@ impl Reader<'_> {
             Xml(&self.book.titles[n])
         )?;
         let mut stack = vec![];
+        let mut frames = Vec::new();
         #[cfg(feature = "course")]
         let mut previous = None;
         for i in self.book.chapters[n].clone() {
@@ -190,6 +191,11 @@ impl Reader<'_> {
             let item = &self.book.items[i];
             let f = item.read.first;
             let block = item.read.block;
+            while frames.last().is_some_and(|id| Some(*id) != item.read.parent) {
+                close(out, &mut stack, 0);
+                frames.pop();
+                out.push_str("</aside>\n");
+            }
             #[cfg(feature = "course")]
             if self.unit.is_some() {
                 let current = self.book.view.exercises().at(item.read.id);
@@ -213,6 +219,20 @@ impl Reader<'_> {
                 continue;
             }
             let Some(t) = item.read.text else { continue };
+            if f.callout.is_some() {
+                write!(out, "<aside role=\"note\"")?;
+                self.attributes(out, i)?;
+                out.push('>');
+                if !t.value.is_empty() {
+                    out.push_str("<p><strong>");
+                }
+                self.inline(out, i, t, &item.breaks, true)?;
+                if !t.value.is_empty() {
+                    out.push_str("</strong></p>");
+                }
+                frames.push(item.read.id);
+                continue;
+            }
             let mut end = "";
             let tag = match f.role {
                 Role::Heading(level) => ["h1", "h2", "h3", "h4", "h5", "h6"][usize::from(level.clamp(1, 6)) - 1],
@@ -271,6 +291,9 @@ impl Reader<'_> {
             }
         }
         close(out, &mut stack, 0);
+        for _ in frames {
+            out.push_str("</aside>\n");
+        }
         #[cfg(feature = "course")]
         if let Some(e) = previous {
             self.exercise_end(out, e)?

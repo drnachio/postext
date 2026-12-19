@@ -572,3 +572,20 @@ profile or an explicit `OutputTransform`. A missing required transform
 is a resource error. Reports describe the geometry and semantic content
 the current engine actually placed. They do not certify a PDF or EPUB
 against a standard. Use an independent validator on the exported file.
+## Inspecting a framed passage
+
+A callout has a normal source address. Its `Fragment::callout` exposes
+the inner rectangle, title lines, accent strip, border and background.
+Index `page.fragments` with `frame.children.clone()` to visit its
+descendants. Direct children identify their enclosing fragment with
+`parent`. An item in `reading_order()` uses the parent's source address
+so a page break never duplicates the title or the paragraph. Hit testing
+identifies header furniture separately from editable child text.
+The physical frame excludes whitespace that a following paragraph
+needs to rejoin the baseline grid.
+
+The page column sequence keeps each band in reading order. An entry
+with `spanning` ends the current band. Text after it begins a new band.
+A page-spanning opener can leave zero-depth frames in the first band.
+Callers should use `fragment.column` and `column.fragments` instead
+of assuming a fixed number of frames per page.

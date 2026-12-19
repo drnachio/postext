@@ -1,8 +1,10 @@
 //! Placement through the existing pagination kernel. Read the solver's
 //! slices once, then retain only directly addressable physical fragments.
 mod balance;
+mod bands;
 mod floats;
 mod notes;
+mod panels;
 mod region;
 pub(super) use region::isolated_page;
 
@@ -92,7 +94,13 @@ impl Flow {
                 (next.is_some(), BLK_FLAG_HAS_NEXT),
                 (next_heading, BLK_FLAG_NEXT_IS_HEADING),
                 (plan.styles.settings["headings"]["keepWithNextSplit"] == "rules", BLK_FLAG_KEEP_WITH_NEXT_RULES),
-                (body["snapTopToGrid"] == true, BLK_FLAG_SNAP_TOP_TO_GRID),
+                (
+                    match &item.content {
+                        Content::Inset(frame) => frame.snap_top,
+                        _ => body["snapTopToGrid"] == true,
+                    },
+                    BLK_FLAG_SNAP_TOP_TO_GRID,
+                ),
             ] {
                 if on {
                     flags |= bit
@@ -154,8 +162,14 @@ impl Flow {
                     .take_while(|s| s.page == section as usize)
                     .map(|s| s.y + s.depth - space.top(section, s.column as u32))
                     .fold(self.top, f64::max);
-                self.top = max;
-                begins = FlowCursor { page_index: section, ..FlowCursor::default() };
+                self.top = 0.;
+                begins = FlowCursor {
+                    page_index: section,
+                    used_height: max,
+                    blocks_in_col: 1,
+                    pending_spacing: self.cursor.pending_spacing,
+                    ..FlowCursor::default()
+                };
             }
             cfg.cols_per_page = 1;
         }
@@ -212,7 +226,10 @@ impl Flow {
                 item: offset + index,
                 page: p,
                 column: loc[3] as usize,
-                lines: start..loc[5] as usize,
+                lines: match &items[index].content {
+                    Content::Inset(frame) => 0..frame.rows(),
+                    _ => start..loc[5] as usize,
+                },
                 y: top + geo[0] + space.offset(loc[2], loc[3], wide),
                 floating: false,
                 depth: geo[3],
@@ -271,8 +288,14 @@ fn placement_with(plan: &Geometry<'_>, items: &[Item], space: &floats::Space, jo
         }
         let wide = item.style.span && columns > 1;
         let mut end = i + 1;
+        if panels::can_split(item, config) {
+            flow.split_panel(plan, (item, i), config, space, &mut out, job)?;
+            i += 1;
+            continue;
+        }
         if !wide {
             while end < items.len()
+                && !panels::can_split(&items[end], config)
                 && end - i < 4096
                 && items[end].style.break_before == PageBreak::Auto
                 && !items[end].style.span
@@ -288,18 +311,25 @@ fn placement_with(plan: &Geometry<'_>, items: &[Item], space: &floats::Space, jo
         // run. It is not the end of a balanced band.
         flow.balance = page.balance
             && !items.get(end).is_some_and(|next| {
-                matches!(next.content, Content::Control(Control::Break(PageBreak::Column)))
+                panels::can_split(next, config)
+                    || matches!(next.content, Content::Control(Control::Break(PageBreak::Column)))
                     || next.style.break_before == PageBreak::Column
                     || end - i == 4096
             });
         i += flow.run(plan, &items[i..end], i, config, space, &mut out)?;
     }
+    panels::balance_tails(plan, items, &mut out, config);
     Ok(out)
 }
 
 fn fragment(plan: &Geometry<'_>, item: &Item, slice: &Slice, frame: Rect) -> Fragment {
     let writing = plan.styles.page.writing;
-    let bounds = writing.physical(frame, 0.0, slice.y, writing.measure(frame), slice.depth);
+    let (depth, count) = match &item.content {
+        Content::Inset(inset) => (inset.depth(slice.lines.clone()), inset.rows()),
+        _ => (slice.depth, item.lines()),
+    };
+    let bounds = writing.physical(frame, 0.0, slice.y, writing.measure(frame), depth);
+    let mut callout = None;
     let mut lines = Vec::new();
     let mut object = None;
     match &item.content {
@@ -323,9 +353,14 @@ fn fragment(plan: &Geometry<'_>, item: &Item, slice: &Slice, frame: Rect) -> Fra
                 .extend(d.lines.iter().map(|line| PlacedLine { bounds: line.bounds.translate(delta), ..line.clone() }));
             object = d.object.as_deref().map(|o| Arc::new(objects::translated(o, delta)));
         }
+        Content::Inset(frame) => {
+            callout = Some(Arc::new(frame.placed(writing, bounds, slice.lines.clone())));
+        }
         Content::Control(_) => unreachable!("no geometry for a control"),
     }
     Fragment {
+        parent: None,
+        callout,
         caption: match &item.content {
             Content::Display(d) => d.caption.clone(),
             _ => None,
@@ -338,11 +373,35 @@ fn fragment(plan: &Geometry<'_>, item: &Item, slice: &Slice, frame: Rect) -> Fra
         lines: lines.into(),
         object,
         first_line: slice.lines.start,
-        last: slice.lines.end == item.lines(),
+        last: slice.lines.end == count,
         transform: Transform::IDENTITY,
         language: item.style.text.language.clone(),
         anchor: item.anchor.clone(),
     }
+}
+
+fn append(
+    plan: &Geometry<'_>,
+    item: &Item,
+    s: &Slice,
+    piece: Fragment,
+    ids: &mut Vec<usize>,
+    fragments: &mut Vec<Fragment>,
+) {
+    let owner = fragments.len();
+    ids.push(owner);
+    fragments.push(piece);
+    let Content::Inset(inset) = &item.content else { return };
+    let body = fragments[owner].callout.as_ref().unwrap().body;
+    for (child, lines, y, depth) in inset.pieces(s.lines.clone()) {
+        let local = Slice { lines, y, depth, ..*s };
+        let mut f = fragment(plan, child, &local, body);
+        f.parent = Some(owner);
+        f.column = fragments[owner].column;
+        append(plan, child, &local, f, ids, fragments);
+    }
+    let end = fragments.len();
+    Arc::make_mut(fragments[owner].callout.as_mut().unwrap()).children = owner + 1..end;
 }
 
 pub(super) fn paginate(
@@ -381,9 +440,8 @@ pub(super) fn paginate(
         let label = number(number_at, format);
         let frames = style.frames(index, plan.styles.body.rtl);
         let mut fragments = vec![];
-        let mut ids = vec![Vec::new(); frames.len()];
-        let mut used = vec![0.0_f64; frames.len()];
         let content = style.content_area(index);
+        let mut bands = bands::Bands::new(&placed, index, content, style.writing, frames);
         while from < placed.slices.len() && placed.slices[from].page == index {
             let s = &placed.slices[from];
             from += 1;
@@ -391,7 +449,7 @@ pub(super) fn paginate(
             if matches!(item.role, Role::Heading(1)) {
                 heading = plan.chapters[item.id.chapter].block(item.id.index).unwrap().text.value.to_string();
             }
-            let frame = if s.wide { content } else { frames[s.column] };
+            let frame = bands.rect(s);
             let piece = fragment(&geometry, item, s, frame);
             if s.y + s.depth > style.writing.depth(frame) + FIT_EPS {
                 let mut d = Diagnostic::warning("frame-overflow", format!("block extends beyond frame {}", s.column));
@@ -399,31 +457,9 @@ pub(super) fn paginate(
                 d.source = plan.chapters[item.id.chapter].range(item.id.index);
                 diagnostics.push(d)
             }
-            if !s.floating {
-                if s.wide {
-                    for occupied in &mut used {
-                        *occupied = occupied.max(s.y + s.depth);
-                    }
-                } else {
-                    used[s.column] = used[s.column].max(s.y + s.depth);
-                }
-            }
-            ids[s.column].push(fragments.len());
-            fragments.push(piece);
+            bands.push(&geometry, item, s, piece, &mut fragments);
         }
-        let columns: Arc<[Column]> = frames
-            .into_iter()
-            .zip(ids)
-            .zip(used)
-            .enumerate()
-            .map(|(column, ((bounds, fragments), used))| {
-                let mode = style.writing;
-                let (top, available) = placed.space.area(index as u32, column as u32, mode.depth(bounds));
-                let depth = available.min(*placed.caps.get(&index).unwrap_or(&available));
-                let flow_bounds = mode.physical(bounds, 0., top, mode.measure(bounds), depth);
-                Column { index: column, bounds, flow_bounds, fragments: fragments.into(), used: (used - top).max(0.) }
-            })
-            .collect();
+        let columns = bands.finish();
         let areas = notes::finish(plan.styles, &columns, &mut fragments);
         let role = if fragments.is_empty() && count > 1 { PageRole::Blank } else { PageRole::Body };
         let mut page = Page {

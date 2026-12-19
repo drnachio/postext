@@ -724,3 +724,22 @@ wrap contours and multi-page tables, are outside this comparison.
 The original 36-command comparison now differs only on the two callout
 layout digests. The Lantern, notes, interactive and paint comparisons
 still have no differences.
+### Native callout frames and the command layout digest
+
+With the original `--boxes` inputs and their measured font files, the
+release and debug layout probes now agree with 1.149.1 on 23 documents,
+24 pages and 97 non-marker text lines. The initial Rust projection had
+96 lines. None of the references changed. The comparison covers text,
+UTF-16 extents, boxes, baseline, source index, column, justification,
+tracking, breaks and page labels. It does not compare the hosted title
+overlay itself. Native tests cover title painting, hit testing, nested
+source addresses, column band boundaries, continuation headers, footnote
+anchors, HTML accessibility and incremental edits versus fresh pagination.
+
+The command differential now matches all 36 reports, including the
+two remaining callout layout digests, against the same 108 reference
+runs. Its comparison excludes engine version and elapsed time. It covers
+the commands and scenarios in `command-diff.py`, not arbitrary 1.x input.
+Custom callout designs, corner icons, shape wrapping, embedded column
+fences, fixed and side placements, variable-width continuations and the
+full set of list overrides need additional differential fixtures.

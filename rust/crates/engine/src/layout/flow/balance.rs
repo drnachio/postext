@@ -20,6 +20,20 @@ pub(super) fn cap(
     let mut hi = max;
     let mut selected = None;
     let mut probe = FlowRunOutput::default();
+    let fits_depth = |buf: &FlowRunOutput, cap: f64| {
+        buf.slices_f64
+            .as_chunks::<SLICE_F64_STRIDE>()
+            .0
+            .iter()
+            .zip(buf.slices_u32.as_chunks::<{ super::SLICE_U32_STRIDE }>().0)
+            .all(|(s, entry)| {
+                let depth = match &items[entry[0] as usize].content {
+                    Content::Inset(_) => s[2],
+                    _ => s[3],
+                };
+                s[0] + depth <= cap + 0.01
+            })
+    };
     if reserved > 0.0 {
         // Include asymmetric reservations in the first closing-band cut.
         // A tighter trial is kept only when it holds all source slices.
@@ -29,7 +43,7 @@ pub(super) fn cap(
             solve(cap, buf);
             buf.cursor.page_index == initial.cursor.page_index
                 && buf.blocks_consumed as usize == items.len()
-                && buf.slices_f64.as_chunks::<SLICE_F64_STRIDE>().0.iter().all(|s| s[0] + s[3] <= cap + 0.01)
+                && fits_depth(buf, cap)
         };
         while lines <= max && !fits(lines, &mut probe) {
             lines += 1
@@ -48,7 +62,7 @@ pub(super) fn cap(
         solve(target, &mut probe);
         let fits = probe.cursor.page_index == initial.cursor.page_index
             && probe.blocks_consumed as usize == items.len()
-            && probe.slices_f64.as_chunks::<SLICE_F64_STRIDE>().0.iter().all(|s| s[0] + s[3] <= target + 0.01);
+            && fits_depth(&probe, target);
         if fits {
             selected = Some(target);
             hi = mid - 1;

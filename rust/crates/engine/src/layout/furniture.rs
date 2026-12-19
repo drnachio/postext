@@ -51,17 +51,15 @@ impl Cache {
             let thickness = dim(&rule["lineWidth"], dpi, styles.body.text.size, 1.0);
             let color = Color::read(&rule["color"], Color::BLACK);
             for pair in page.columns.windows(2) {
+                if pair[0].spanning || pair[1].spanning || pair[0].band != pair[1].band || !pair[0].bounds.is_valid() {
+                    continue;
+                }
                 let a = pair[0].bounds;
                 let b = pair[1].bounds;
                 let line = if styles.page.writing.vertical() {
-                    Rect::new(area.x, (a.bottom() + b.y - thickness) / 2.0, area.width, thickness)
+                    Rect::new(a.x, (a.bottom() + b.y - thickness) / 2.0, a.width, thickness)
                 } else {
-                    Rect::new(
-                        (a.right().min(b.right()) + a.x.max(b.x) - thickness) / 2.0,
-                        area.y,
-                        thickness,
-                        area.height,
-                    )
+                    Rect::new((a.right().min(b.right()) + a.x.max(b.x) - thickness) / 2.0, a.y, thickness, a.height)
                 };
                 out.push((Decoration::Fill(line, color), DecorationSource::ColumnRule))
             }
