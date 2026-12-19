@@ -1,0 +1,1564 @@
+{
+  "components": {
+    "packages/postext": {
+      "candidates": {
+        "canvas": [
+          "src/canvas-backend/annotations.ts:19",
+          "src/canvas-backend/blockRender/block.ts:28",
+          "src/canvas-backend/blockRender/lines.ts:27",
+          "src/canvas-backend/blockRender/linkPaint.ts:58",
+          "src/canvas-backend/blockRender/segments.ts:45",
+          "src/canvas-backend/cellText.ts:58",
+          "src/canvas-backend/chip.ts:25",
+          "src/canvas-backend/comic.ts:22",
+          "src/canvas-backend/composed.ts:33",
+          "src/canvas-backend/contextState.ts:4",
+          "src/canvas-backend/contextText.ts:62",
+          "src/canvas-backend/cut/through.ts:38",
+          "src/canvas-backend/decorations.ts:9",
+          "src/canvas-backend/deviceScale.ts:31",
+          "src/canvas-backend/finish/mask.ts:55",
+          "src/canvas-backend/finish/preview.ts:92",
+          "src/canvas-backend/headerFooter.ts:29",
+          "src/canvas-backend/index.ts:132",
+          "src/canvas-backend/lineQr.ts:10",
+          "src/canvas-backend/mirrorFrame.ts:68",
+          "src/canvas-backend/region/apart.ts:20",
+          "src/canvas-backend/region/moves.ts:59",
+          "src/canvas-backend/renderResourceBlock/block.ts:19",
+          "src/canvas-backend/renderResourceBlock/images.ts:153",
+          "src/canvas-backend/renderResourceBlock/overlays.ts:13",
+          "src/canvas-backend/renderResourceBlock/table.ts:26",
+          "src/canvas-backend/renderResourceBlock/text.ts:40",
+          "src/canvas-backend/runDirection.ts:25",
+          "src/canvas-backend/scoreRender.ts:12",
+          "src/canvas-backend/scriptText.ts:38",
+          "src/canvas-backend/segmentText.ts:20",
+          "src/canvas-backend/swatch.ts:18",
+          "src/canvas-backend/textDots.ts:14",
+          "src/canvas-backend/trackedText.ts:210",
+          "src/canvas-backend/verticalText/alternates.ts:95",
+          "src/canvas-backend/verticalText/painter.ts:48",
+          "src/canvas-backend/wordPieces.ts:55",
+          "src/canvas-backend/wordRuns.ts:52",
+          "src/checks/looseLines.ts:111",
+          "src/color/printPreviewPaint.ts:10",
+          "src/contour/index.ts:90",
+          "src/design/gradient.ts:127",
+          "src/dieCut/path2d.ts:2",
+          "src/fonts/faces.ts:383",
+          "src/geometry/measureLanguage.ts:57",
+          "src/geometry/textGeometry.ts:377",
+          "src/html-backend/render.ts:225",
+          "src/math/rasterCache.ts:6",
+          "src/measure/canvas/ink.ts:126",
+          "src/measure/canvas/state.ts:5",
+          "src/paint/textDots.ts:58",
+          "src/shaping/measuringCanvas.ts:4",
+          "src/word/formatted/formatted.test-helper.ts:18",
+          "src/worker/fontGenerations.ts:9",
+          "src/worker/layout.worker.ts:131"
+        ],
+        "dom": [
+          "src/bundle/adapters.ts:137",
+          "src/canvas-backend/finish/mask.ts:108",
+          "src/canvas-backend/index.ts:530",
+          "src/canvas-backend/region/moves.ts:57",
+          "src/canvas-backend/renderResourceBlock/images.ts:185",
+          "src/canvas-backend/verticalText/alternates.ts:34",
+          "src/exercises/runtime.ts:196",
+          "src/exercises/runtimeTypes.ts:6",
+          "src/fonts/faces.ts:27",
+          "src/fonts/fontSet.ts:146",
+          "src/fonts/glyphFallback.ts:69",
+          "src/fonts/prepare.ts:76",
+          "src/geometry/measureLanguage.ts:57",
+          "src/geometry/textGeometry.ts:383",
+          "src/html-backend/bookVariants.ts:76",
+          "src/html-backend/versionSwitch.ts:98",
+          "src/math/rasterCache.ts:45",
+          "src/math/speechWorkerEnv.ts:37",
+          "src/measure/canvas/ink.ts:126",
+          "src/measure/canvas/state.ts:101",
+          "src/paint/textDots.ts:67",
+          "src/pipeline/build/passTypes.ts:53",
+          "src/svg/fontRegistry.ts:4",
+          "src/vdt/contentWarnings/layout.ts:219",
+          "src/video/playback.ts:37",
+          "src/word/xml.ts:2",
+          "src/worker/layout.worker.ts:175",
+          "src/worker/protocol.ts:61"
+        ],
+        "host": [
+          "src/color/catalogue.ts:65",
+          "src/fonts/prepare.ts:396",
+          "src/jats/__fixtures__/article.ts:7",
+          "src/jats/__fixtures__/book.ts:7",
+          "src/math/speechRules.ts:44",
+          "src/shaping/fontInstance.ts:104",
+          "src/shaping/harfbuzzLoad.ts:17",
+          "src/word/semantic/plain/corpus.test-helper.ts:10"
+        ],
+        "unsafe": [
+          "src/checks/configWarnings/design.ts:345",
+          "src/parse/inlineFormatting/links.ts:23"
+        ],
+        "wasm": [
+          "src/color/wasmLut.ts:16",
+          "src/fonts/glyphFallbackWasm.ts:22",
+          "src/hyphenation/liang.ts:34",
+          "src/knuthPlass/wasm/abi.ts:17",
+          "src/knuthPlass/wasm/engine.ts:29",
+          "src/knuthPlass/wasm/nativeLoader.ts:187",
+          "src/marks/arabicMarksWasm.ts:18",
+          "src/measure/cjk/cjkComposeWasm.ts:19",
+          "src/measure/rich/measureWasm.ts:23",
+          "src/measure/rtl/wasmKashida.ts:12",
+          "src/measure/wordLists/wasm.ts:10",
+          "src/parse/wasm/abi.ts:10",
+          "src/parse/wasm/batch.ts:33",
+          "src/pipeline/build/wasmLayout.ts:15",
+          "src/shaping/fontInstance.ts:20",
+          "src/shaping/harfbuzz.ts:95",
+          "src/shaping/harfbuzzPaint.ts:50",
+          "src/shaping/woff2.ts:4",
+          "src/util/compress.ts:36",
+          "src/writing/bidi/wasm.ts:11"
+        ]
+      },
+      "manifest": {
+        "peerDependencies": {
+          "@xmldom/xmldom": "^0.9.12",
+          "react": ">=18",
+          "speech-rule-engine": "4.1.6",
+          "verovio": "^6.4.1",
+          "wicked-good-xpath": "1.3.0"
+        }
+      },
+      "modules": {
+        ".": {
+          "files": 7,
+          "lines": 1092
+        },
+        "ahead": {
+          "files": 9,
+          "lines": 2014
+        },
+        "annotate": {
+          "files": 5,
+          "lines": 945
+        },
+        "article": {
+          "files": 6,
+          "lines": 704
+        },
+        "braille": {
+          "files": 12,
+          "lines": 1326
+        },
+        "bundle": {
+          "files": 34,
+          "lines": 8030
+        },
+        "canvas-backend": {
+          "files": 44,
+          "lines": 7753
+        },
+        "checks": {
+          "files": 35,
+          "lines": 5218
+        },
+        "citations": {
+          "files": 7,
+          "lines": 1191
+        },
+        "code": {
+          "files": 1,
+          "lines": 441
+        },
+        "color": {
+          "files": 15,
+          "lines": 2780
+        },
+        "comics": {
+          "files": 39,
+          "lines": 9610
+        },
+        "composed": {
+          "files": 43,
+          "lines": 10433
+        },
+        "conditions": {
+          "files": 7,
+          "lines": 1147
+        },
+        "conformance": {
+          "files": 3,
+          "lines": 224
+        },
+        "contour": {
+          "files": 2,
+          "lines": 561
+        },
+        "defaults": {
+          "files": 84,
+          "lines": 13742
+        },
+        "design": {
+          "files": 28,
+          "lines": 7565
+        },
+        "designs": {
+          "files": 7,
+          "lines": 841
+        },
+        "diagrams": {
+          "files": 48,
+          "lines": 8459
+        },
+        "dieCut": {
+          "files": 7,
+          "lines": 699
+        },
+        "exercises": {
+          "files": 25,
+          "lines": 6708
+        },
+        "fonts": {
+          "files": 17,
+          "lines": 4680
+        },
+        "geometry": {
+          "files": 24,
+          "lines": 5104
+        },
+        "glossary": {
+          "files": 12,
+          "lines": 1590
+        },
+        "html-backend": {
+          "files": 26,
+          "lines": 6425
+        },
+        "hyphenation": {
+          "files": 64,
+          "lines": 5009
+        },
+        "jats": {
+          "files": 36,
+          "lines": 3516
+        },
+        "knuthPlass": {
+          "files": 18,
+          "generatedOrBinaryBytes": 702676,
+          "lines": 3502
+        },
+        "marks": {
+          "files": 16,
+          "lines": 2980
+        },
+        "math": {
+          "files": 26,
+          "generatedOrBinaryBytes": 751,
+          "lines": 3868
+        },
+        "measure": {
+          "files": 85,
+          "lines": 20663
+        },
+        "migrate": {
+          "files": 10,
+          "lines": 2047
+        },
+        "music": {
+          "files": 4,
+          "generatedOrBinaryBytes": 537,
+          "lines": 816
+        },
+        "numerals": {
+          "files": 16,
+          "lines": 2457
+        },
+        "paint": {
+          "files": 24,
+          "lines": 3870
+        },
+        "parse": {
+          "files": 73,
+          "lines": 14408
+        },
+        "pipeline": {
+          "files": 261,
+          "lines": 60273
+        },
+        "production": {
+          "files": 25,
+          "lines": 3935
+        },
+        "raster": {
+          "files": 5,
+          "lines": 625
+        },
+        "react": {
+          "files": 2,
+          "lines": 78
+        },
+        "review": {
+          "files": 17,
+          "lines": 3605
+        },
+        "schema": {
+          "files": 2,
+          "generatedOrBinaryBytes": 609320,
+          "lines": 204
+        },
+        "shaping": {
+          "files": 13,
+          "lines": 2678
+        },
+        "svg": {
+          "files": 8,
+          "lines": 1876
+        },
+        "table": {
+          "files": 4,
+          "lines": 728
+        },
+        "types": {
+          "files": 58,
+          "lines": 12702
+        },
+        "util": {
+          "files": 8,
+          "lines": 1064
+        },
+        "vdt": {
+          "files": 21,
+          "lines": 5869
+        },
+        "video": {
+          "files": 3,
+          "lines": 643
+        },
+        "word": {
+          "files": 187,
+          "lines": 30109
+        },
+        "worker": {
+          "files": 9,
+          "lines": 1663
+        },
+        "writer": {
+          "files": 1,
+          "lines": 27
+        },
+        "writing": {
+          "files": 9,
+          "lines": 1929
+        }
+      },
+      "testFiles": 1098
+    },
+    "packages/postext-citeproc": {
+      "candidates": {},
+      "manifest": {
+        "dependencies": {
+          "citeproc": "^2.5.0",
+          "fflate": "^0.8.4"
+        },
+        "peerDependencies": {
+          "postext": "workspace:~"
+        }
+      },
+      "modules": {
+        ".": {
+          "files": 5,
+          "generatedOrBinaryBytes": 922,
+          "lines": 484
+        }
+      },
+      "testFiles": 4
+    },
+    "packages/postext-cli": {
+      "candidates": {
+        "canvas": [
+          "src/commands/diff.ts:34",
+          "src/diagram/draw.ts:80",
+          "src/env.ts:2",
+          "src/fonts/skia.ts:81",
+          "src/outputs/cover.ts:50",
+          "src/outputs/epub.ts:101",
+          "src/outputs/images.ts:212",
+          "src/outputs/jats.ts:76",
+          "src/outputs/printCover.ts:92",
+          "src/svgImage.ts:35"
+        ],
+        "host": [
+          "src/assets.ts:7",
+          "src/ci/reportFormats.ts:15",
+          "src/commands/build.ts:5",
+          "src/commands/cover.ts:1",
+          "src/commands/design.ts:1",
+          "src/commands/diagram.ts:7",
+          "src/commands/diff.ts:6",
+          "src/commands/fonts.ts:6",
+          "src/commands/importDocx.ts:1",
+          "src/commands/importIdml.ts:5",
+          "src/commands/join.ts:1",
+          "src/commands/pack.ts:1",
+          "src/commands/unpack.ts:1",
+          "src/design.ts:5",
+          "src/diagram/draw.ts:6",
+          "src/diagram/targets.ts:6",
+          "src/env.ts:7",
+          "src/fonts.ts:25",
+          "src/fonts/fontFiles.ts:3",
+          "src/fonts/fontsource.ts:3",
+          "src/fonts/skia.ts:4",
+          "src/fonts/systemFonts.ts:10",
+          "src/hyphenation.ts:6",
+          "src/input.ts:7",
+          "src/io.ts:1",
+          "src/layoutDigest.ts:16",
+          "src/layoutPool.ts:10",
+          "src/main.ts:6",
+          "src/outputs/braille.ts:4",
+          "src/outputs/cover.ts:5",
+          "src/outputs/docx.ts:10",
+          "src/outputs/epub.ts:5",
+          "src/outputs/html.ts:9",
+          "src/outputs/idml.ts:5",
+          "src/outputs/images.ts:5",
+          "src/outputs/jats.ts:5",
+          "src/outputs/pdf.ts:4",
+          "src/outputs/printCover.ts:6",
+          "src/outputs/validate.ts:5",
+          "src/session.ts:4",
+          "src/svgImage.ts:35",
+          "src/variants/plan.ts:5",
+          "src/wordEdits.ts:7"
+        ]
+      },
+      "manifest": {},
+      "modules": {
+        ".": {
+          "files": 25,
+          "generatedOrBinaryBytes": 378,
+          "lines": 4029
+        },
+        "ci": {
+          "files": 4,
+          "lines": 467
+        },
+        "commands": {
+          "files": 26,
+          "lines": 1978
+        },
+        "diagram": {
+          "files": 3,
+          "lines": 396
+        },
+        "fonts": {
+          "files": 5,
+          "lines": 829
+        },
+        "outputs": {
+          "files": 11,
+          "lines": 1532
+        },
+        "variants": {
+          "files": 3,
+          "lines": 327
+        }
+      },
+      "testFiles": 35
+    },
+    "packages/postext-epub": {
+      "candidates": {
+        "canvas": [
+          "src/shared/images.ts:93",
+          "src/types.ts:239"
+        ],
+        "dom": [
+          "src/shared/xmlRead.ts:3",
+          "src/worker/serve.ts:38"
+        ]
+      },
+      "manifest": {
+        "dependencies": {
+          "fflate": "^0.8.4"
+        },
+        "peerDependencies": {
+          "postext": "workspace:~"
+        }
+      },
+      "modules": {
+        ".": {
+          "files": 2,
+          "lines": 481
+        },
+        "check": {
+          "files": 1,
+          "lines": 126
+        },
+        "fixed": {
+          "files": 4,
+          "lines": 835
+        },
+        "package": {
+          "files": 6,
+          "lines": 684
+        },
+        "reflowable": {
+          "files": 24,
+          "lines": 7214
+        },
+        "shared": {
+          "files": 10,
+          "lines": 1250
+        },
+        "worker": {
+          "files": 5,
+          "lines": 506
+        }
+      },
+      "testFiles": 50
+    },
+    "packages/postext-folio": {
+      "candidates": {
+        "canvas": [
+          "src/pageFlip.ts:25",
+          "src/pageFlip/materials.ts:459",
+          "src/pageFlipFlat.ts:80",
+          "src/postext.ts:75",
+          "src/postext/constants.ts:35",
+          "src/postext/painting.ts:19",
+          "src/postext/sharp.ts:13",
+          "src/postext/state.ts:11",
+          "src/postext/through.ts:86",
+          "src/postext/types.ts:33",
+          "src/videoAtlas.ts:101",
+          "src/viewer/constants.ts:58",
+          "src/viewer/layout.ts:186",
+          "src/viewer/state.ts:23"
+        ],
+        "dom": [
+          "src/pageFlip.ts:210",
+          "src/pageFlip/materials.ts:457",
+          "src/pageFlipFlat.ts:81",
+          "src/postext.ts:33",
+          "src/postext/pageLinks.ts:62",
+          "src/postext/pageVideos.ts:117",
+          "src/postext/painting.ts:51",
+          "src/postext/sharp.ts:48",
+          "src/postext/through.ts:79",
+          "src/styles.ts:259",
+          "src/videoAtlas.ts:143",
+          "src/viewer.ts:26",
+          "src/viewer/constants.ts:65",
+          "src/viewer/input.ts:76",
+          "src/viewer/layout.ts:79",
+          "src/viewer/lens.ts:109",
+          "src/viewer/pointer.ts:59",
+          "src/viewer/turning.ts:55",
+          "src/viewer/types.ts:196"
+        ],
+        "host": [
+          "src/deskTextures.ts:72"
+        ]
+      },
+      "manifest": {
+        "peerDependencies": {
+          "hls.js": ">=1.5.0",
+          "postext": "workspace:~",
+          "three": ">=0.160.0"
+        }
+      },
+      "modules": {
+        ".": {
+          "files": 15,
+          "lines": 5605
+        },
+        "pageFlip": {
+          "files": 8,
+          "lines": 2122
+        },
+        "pageFlipFlat": {
+          "files": 2,
+          "lines": 358
+        },
+        "postext": {
+          "files": 11,
+          "lines": 1385
+        },
+        "viewer": {
+          "files": 8,
+          "lines": 1325
+        }
+      },
+      "testFiles": 17
+    },
+    "packages/postext-idml": {
+      "candidates": {
+        "canvas": [
+          "src/testing/kit.test-helper.ts:14"
+        ],
+        "dom": [
+          "src/xml/read.ts:1"
+        ],
+        "host": [
+          "src/package/collection.test-helper.ts:5",
+          "src/read/fixture.test-helper.ts:8"
+        ]
+      },
+      "manifest": {
+        "dependencies": {
+          "fflate": "^0.8.4"
+        },
+        "peerDependencies": {
+          "postext": "workspace:~"
+        }
+      },
+      "modules": {
+        ".": {
+          "files": 1,
+          "lines": 15
+        },
+        "export": {
+          "files": 25,
+          "lines": 4886
+        },
+        "import": {
+          "files": 39,
+          "lines": 7013
+        },
+        "model": {
+          "files": 3,
+          "lines": 697
+        },
+        "package": {
+          "files": 6,
+          "lines": 671
+        },
+        "read": {
+          "files": 12,
+          "lines": 1766
+        },
+        "resolve": {
+          "files": 8,
+          "lines": 1730
+        },
+        "testing": {
+          "files": 1,
+          "lines": 38
+        },
+        "xml": {
+          "files": 2,
+          "lines": 277
+        }
+      },
+      "testFiles": 32
+    },
+    "packages/postext-pdf": {
+      "candidates": {
+        "canvas": [
+          "src/pdf-backend/blocks/renderResourceBlock/rasterize.ts:41",
+          "src/print/images.ts:45"
+        ],
+        "dom": [
+          "src/fontCache/fontFiles.ts:54",
+          "src/pdf-backend/blocks/renderResourceBlock/rasterize.ts:52"
+        ]
+      },
+      "manifest": {
+        "dependencies": {
+          "@pdf-lib/fontkit": "^1.1.1",
+          "fflate": "^0.8.4",
+          "jpeg-js": "^0.4.4",
+          "pdf-lib": "^1.17.1"
+        },
+        "peerDependencies": {
+          "postext": "workspace:~"
+        }
+      },
+      "modules": {
+        ".": {
+          "files": 15,
+          "generatedOrBinaryBytes": 167,
+          "lines": 3022
+        },
+        "archive": {
+          "files": 10,
+          "lines": 1541
+        },
+        "fontCache": {
+          "files": 4,
+          "lines": 556
+        },
+        "pdf-backend": {
+          "files": 70,
+          "lines": 17483
+        },
+        "print": {
+          "files": 13,
+          "lines": 3317
+        },
+        "worker": {
+          "files": 4,
+          "lines": 516
+        }
+      },
+      "testFiles": 209
+    },
+    "packages/postext-python": {
+      "candidates": {
+        "host": [
+          "src/postext/_binary.py:127",
+          "src/postext/_runner.py:64"
+        ]
+      },
+      "manifest": {
+        "dependencies": []
+      },
+      "modules": {
+        "postext": {
+          "files": 10,
+          "lines": 1808
+        }
+      },
+      "testFiles": 4
+    },
+    "packages/postext-rust": {
+      "candidates": {
+        "host": [
+          "src/binary.rs:294",
+          "src/client.rs:133"
+        ]
+      },
+      "manifest": {
+        "dependencies": {
+          "serde_json": "1",
+          "sha2": {
+            "optional": true,
+            "version": "0.11"
+          },
+          "tempfile": "3",
+          "ureq": {
+            "optional": true,
+            "version": "3"
+          }
+        },
+        "features": {
+          "default": [
+            "download"
+          ],
+          "download": [
+            "dep:ureq",
+            "dep:sha2"
+          ]
+        }
+      },
+      "modules": {
+        ".": {
+          "files": 8,
+          "lines": 2691
+        }
+      },
+      "testFiles": 2
+    },
+    "packages/postext-sandbox": {
+      "candidates": {
+        "canvas": [
+          "src/controls/fonts/fontLoader/loading.ts:350",
+          "src/controls/language/languageCanvasStub.ts:59",
+          "src/controls/media/svgTextIndex.ts:143",
+          "src/cover/CoverStage.tsx:20",
+          "src/cover/coverProof.ts:22",
+          "src/cover/paintCover.ts:11",
+          "src/covers/renderCover.ts:42",
+          "src/designs/designSamples.harness.ts:43",
+          "src/export/compileCover.ts:104",
+          "src/export/jats/rasterize.ts:35",
+          "src/frameStyles/stylePreview.ts:123",
+          "src/migrate/TextMigrationDialog.tsx:81",
+          "src/panels/resources/uploads/uploadFiles.ts:184",
+          "src/panels/resources/video/videoMedia.ts:42",
+          "src/sidebar/editors/TypeMetrics.tsx:23",
+          "src/sidebar/sections/callouts/FrameStylesSection/StylePreview.tsx:25",
+          "src/viewport/canvas/CanvasPreview/backdrop.ts:83",
+          "src/viewport/canvas/CanvasPreview/dom.ts:16",
+          "src/viewport/canvas/CanvasPreview/hooks/useDisplaySize.ts:21",
+          "src/viewport/canvas/CanvasPreview/hooks/usePagePaint.ts:37",
+          "src/viewport/canvas/CanvasPreview/index.tsx:141",
+          "src/viewport/canvas/CanvasPreview/pageDom.ts:35",
+          "src/viewport/canvas/CanvasPreview/through/onTheFly.ts:32",
+          "src/viewport/canvas/CanvasPreview/through/paintPages.ts:21",
+          "src/viewport/comics/artAlpha.ts:46",
+          "src/viewport/comics/comicEditing/surfaces.ts:29",
+          "src/viewport/composed/labelMarks.ts:140",
+          "src/viewport/folio/folioSupport.ts:12",
+          "src/viewport/folio/useFolioSelection.ts:152",
+          "src/webmcp/pageImage.ts:132",
+          "src/webmcp/tools/diagrams.ts:53",
+          "src/webmcp/tools/testHarness.ts:14"
+        ],
+        "dom": [
+          "src/PostextSandbox.tsx:150",
+          "src/context/SandboxContext.tsx:32",
+          "src/context/SandboxContext/presetOpening.ts:15",
+          "src/context/SandboxContext/presetWatch.ts:16",
+          "src/context/SandboxContext/workingSave.ts:139",
+          "src/controls/fonts/fontLoader.ts:26",
+          "src/controls/fonts/fontLoader/customFonts.ts:89",
+          "src/controls/fonts/fontLoader/loading.ts:83",
+          "src/controls/fonts/fontLoader/standIns.ts:120",
+          "src/controls/media/svgFontProvider.ts:14",
+          "src/controls/media/svgTextIndex.ts:9",
+          "src/cover/CoverStage.tsx:8",
+          "src/covers/renderCover.ts:49",
+          "src/covers/useAutoCover.ts:14",
+          "src/editing/EditModeSwitch.tsx:51",
+          "src/editions/frameJump.ts:17",
+          "src/editions/useBookEditions.ts:23",
+          "src/editions/useFrameJumpRunner.ts:147",
+          "src/editor/ChapterSwitcher.tsx:72",
+          "src/editor/completion/refCompletion.ts:203",
+          "src/env/window.ts:7",
+          "src/epub/cover.ts:29",
+          "src/epub/defaultLayout.ts:2",
+          "src/epub/viewer.ts:186",
+          "src/export/compileCover.ts:79",
+          "src/frameStyles/stylePreview.ts:12",
+          "src/headless/layOutBundle.ts:98",
+          "src/headless/page.ts:3",
+          "src/history/historyKeys.ts:13",
+          "src/hooks/useCompactLayout.ts:9",
+          "src/migrate/TextMigrationDialog.tsx:75",
+          "src/panels/resources/TableEditor/TableEditor.tsx:341",
+          "src/panels/resources/marks/CropEditor.tsx:131",
+          "src/panels/resources/marks/SafeAreaEditor/PictureMarksDialog.tsx:70",
+          "src/panels/resources/marks/SafeAreaEditor/PictureMarksDialog/markEdits.ts:26",
+          "src/panels/resources/marks/SafeAreaEditor/PictureMarksDialog/stagePointer.ts:38",
+          "src/panels/resources/marks/SafeAreaEditor/PictureMarksDialog/useMarksState.ts:84",
+          "src/panels/resources/marks/SafeAreaEditor/markHandles.tsx:48",
+          "src/panels/resources/print/printFiles.ts:79",
+          "src/panels/resources/svg/SvgSourceEditor.tsx:112",
+          "src/panels/resources/svg/SvgUploader.tsx:25",
+          "src/panels/resources/svg/svgIntrinsic.ts:44",
+          "src/panels/resources/svg/svgSymbols.ts:115",
+          "src/panels/resources/uploads/uploadFiles.ts:192",
+          "src/panels/resources/video/videoMedia.ts:61",
+          "src/perf/incremental.ts:12",
+          "src/perf/marks.ts:14",
+          "src/selection/SelectionBreadcrumb.tsx:27",
+          "src/selection/pickedOverlay.ts:92",
+          "src/sidebar/ActivityBar.tsx:85",
+          "src/sidebar/WarningsPanel.tsx:20",
+          "src/sidebar/chapters/ChapterList.tsx:57",
+          "src/sidebar/chapters/useRowDrag.ts:20",
+          "src/sidebar/editors/HeadingLadder.tsx:28",
+          "src/sidebar/editors/PageSpreadEditor.tsx:54",
+          "src/sidebar/editors/TypeMetrics.tsx:23",
+          "src/sidebar/sections/callouts/FrameStylesSection/StylePreview.tsx:6",
+          "src/sidebar/sections/text/mathReading/useSpeak.ts:7",
+          "src/sidebar/sections/writing/ArabicDefaultsField.tsx:147",
+          "src/sidebar/sections/writing/ChineseDefaultsField.tsx:155",
+          "src/sidebar/sections/writing/JapaneseDefaultsField.tsx:156",
+          "src/sidebar/settings/BalloonPreview.tsx:60",
+          "src/sidebar/settingsFocus.ts:25",
+          "src/sidebar/shell/SectionTabs.tsx:41",
+          "src/sidebar/shell/SettingsSearch.tsx:168",
+          "src/storage/persistence/files.ts:11",
+          "src/storage/persistence/storage.ts:5",
+          "src/storage/viewHash.ts:26",
+          "src/templates/showSection.ts:14",
+          "src/types/defaultLabels.ts:184",
+          "src/types/props.ts:68",
+          "src/ui/announcer.tsx:24",
+          "src/ui/largeTargets.tsx:4",
+          "src/ui/layout/panel-header.tsx:18",
+          "src/ui/layout/surface.ts:4",
+          "src/ui/overlays/popover.tsx:24",
+          "src/ui/overlays/portal.tsx:9",
+          "src/viewport/ViewportTabs.tsx:79",
+          "src/viewport/canvas/CanvasPreview/backdrop.ts:138",
+          "src/viewport/canvas/CanvasPreview/dieLines.ts:48",
+          "src/viewport/canvas/CanvasPreview/dom.ts:31",
+          "src/viewport/canvas/CanvasPreview/floatDragUi.ts:52",
+          "src/viewport/canvas/CanvasPreview/hooks/useDisplaySize.ts:152",
+          "src/viewport/canvas/CanvasPreview/hooks/useLayoutBuild.ts:87",
+          "src/viewport/canvas/CanvasPreview/hooks/usePagePaint.ts:140",
+          "src/viewport/canvas/CanvasPreview/index.tsx:32",
+          "src/viewport/canvas/CanvasPreview/interaction.ts:38",
+          "src/viewport/canvas/CanvasPreview/interaction/slotClick.ts:16",
+          "src/viewport/canvas/CanvasPreview/interaction/targets.ts:129",
+          "src/viewport/canvas/CanvasPreview/overlay.ts:25",
+          "src/viewport/canvas/CanvasPreview/pageDom.ts:31",
+          "src/viewport/canvas/CanvasPreview/through/onTheFly.ts:42",
+          "src/viewport/canvas/CanvasPreview/through/paintPages.ts:120",
+          "src/viewport/canvas/CanvasViewport.tsx:166",
+          "src/viewport/comics/artAlpha.ts:43",
+          "src/viewport/comics/comicEditing.ts:67",
+          "src/viewport/comics/comicEditing/edits.ts:146",
+          "src/viewport/comics/comicEditing/handleSync.ts:34",
+          "src/viewport/comics/comicEditing/handles.ts:15",
+          "src/viewport/comics/comicEditing/helpers.ts:71",
+          "src/viewport/comics/comicEditing/pointer.ts:54",
+          "src/viewport/comics/comicEditing/surfaces.ts:15",
+          "src/viewport/comics/comicEditing/tailPanelHandles.ts:33",
+          "src/viewport/comics/comicEditing/toolbar.ts:17",
+          "src/viewport/comics/comicEditing/types.ts:29",
+          "src/viewport/composed/EditionCompare.tsx:91",
+          "src/viewport/composed/designBadges.ts:86",
+          "src/viewport/composed/fitMarks.ts:139",
+          "src/viewport/composed/frameEditor.ts:60",
+          "src/viewport/composed/frameEditor/locate.ts:16",
+          "src/viewport/composed/frameEditor/paint.ts:19",
+          "src/viewport/composed/frameEditor/question.ts:11",
+          "src/viewport/composed/frameEditor/shared.ts:77",
+          "src/viewport/composed/frameEditor/state.ts:8",
+          "src/viewport/composed/frameOverlay.ts:100",
+          "src/viewport/composed/labelAnchorEditor.ts:231",
+          "src/viewport/composed/labelMarks.ts:109",
+          "src/viewport/composed/overlapMarks.ts:139",
+          "src/viewport/composed/reflowMarks.ts:97",
+          "src/viewport/diagrams/nodeDragUi.ts:52",
+          "src/viewport/epub/EpubReader.tsx:70",
+          "src/viewport/epub/EpubViewport.tsx:391",
+          "src/viewport/folio/FolioPreview.tsx:285",
+          "src/viewport/folio/FolioPreview/useFolioBuild.ts:59",
+          "src/viewport/folio/FolioViewport.tsx:42",
+          "src/viewport/folio/folioSupport.ts:4",
+          "src/viewport/folio/useFolioSelection.ts:289",
+          "src/viewport/html/HtmlPreview/baseline.ts:23",
+          "src/viewport/html/HtmlPreview/composedFit.ts:34",
+          "src/viewport/html/HtmlPreview/hooks/useOverlays.ts:138",
+          "src/viewport/html/HtmlPreview/hooks/useRelayout.ts:55",
+          "src/viewport/html/HtmlPreview/index.tsx:83",
+          "src/viewport/html/HtmlPreview/pageEdges.ts:7",
+          "src/viewport/html/HtmlPreview/videos.ts:16",
+          "src/viewport/jats/JatsRendered.tsx:42",
+          "src/viewport/pdf/PdfPreview.tsx:10",
+          "src/viewport/pdf/PdfViewport.tsx:432",
+          "src/viewport/useChapterHashSync.ts:180",
+          "src/viewport/useFloatingToolbarShell.ts:133",
+          "src/viewport/usePageHashSync.ts:139",
+          "src/viewport/usePageNavigator.ts:51",
+          "src/warnings/compute/document.ts:131",
+          "src/warnings/compute/layout.ts:19",
+          "src/webmcp/fileInput.ts:52",
+          "src/webmcp/pageImage.ts:64",
+          "src/webmcp/tools/diagrams.ts:50",
+          "src/webmcp/tools/view.ts:164",
+          "src/word/sandboxImport.ts:32",
+          "src/worker/measureMode.ts:14"
+        ],
+        "host": [
+          "src/context/hashBundle.ts:126",
+          "src/context/projectActions/copies.ts:54",
+          "src/controls/fonts/FontPicker.tsx:116",
+          "src/controls/fonts/fontLoader/requests.ts:106",
+          "src/designs/designSamples.harness.ts:17",
+          "src/designs/designSources.ts:76",
+          "src/epub/inputs.ts:134",
+          "src/headless/nodeGlobals.ts:7",
+          "src/panels/resources/video/videoMedia.ts:51",
+          "src/presets/builtin.ts:80",
+          "src/presets/remote.ts:37",
+          "src/print/printSetup.ts:68",
+          "src/viewport/pdf/pdfFontProvider.ts:43",
+          "src/webmcp/fileInput.ts:59"
+        ]
+      },
+      "manifest": {
+        "dependencies": {
+          "@base-ui/react": "^1.9.0",
+          "@codemirror/autocomplete": "^6.20.4",
+          "@codemirror/commands": "^6.11.2",
+          "@codemirror/lang-markdown": "^6.5.3",
+          "@codemirror/lang-xml": "^6.1.0",
+          "@codemirror/language": "^6.13.1",
+          "@codemirror/state": "^6.7.6",
+          "@codemirror/view": "^6.44.3",
+          "@lezer/highlight": "^1.2.5",
+          "@lezer/markdown": "^1.8.3",
+          "fflate": "^0.8.4",
+          "postext-citeproc": "workspace:*",
+          "postext-epub": "workspace:*",
+          "postext-folio": "workspace:*",
+          "postext-idml": "workspace:*",
+          "postext-pdf": "workspace:*",
+          "postext-scorm": "workspace:*"
+        },
+        "peerDependencies": {
+          "hls.js": ">=1.5.0",
+          "pdfjs-dist": ">=6.0.0",
+          "postext": "workspace:~",
+          "react": ">=18",
+          "react-dom": ">=18",
+          "three": ">=0.160.0"
+        }
+      },
+      "modules": {
+        ".": {
+          "files": 4,
+          "lines": 588
+        },
+        "article": {
+          "files": 7,
+          "lines": 965
+        },
+        "book": {
+          "files": 24,
+          "lines": 3073
+        },
+        "context": {
+          "files": 28,
+          "lines": 4755
+        },
+        "contrast": {
+          "files": 4,
+          "lines": 427
+        },
+        "controls": {
+          "files": 56,
+          "lines": 8505
+        },
+        "cover": {
+          "files": 45,
+          "lines": 3825
+        },
+        "covers": {
+          "files": 3,
+          "lines": 326
+        },
+        "designs": {
+          "files": 7,
+          "lines": 1101
+        },
+        "editing": {
+          "files": 3,
+          "lines": 259
+        },
+        "editions": {
+          "files": 13,
+          "lines": 1807
+        },
+        "editor": {
+          "files": 41,
+          "lines": 6342
+        },
+        "env": {
+          "files": 1,
+          "lines": 10
+        },
+        "epub": {
+          "files": 8,
+          "lines": 929
+        },
+        "export": {
+          "files": 20,
+          "lines": 2151
+        },
+        "frameStyles": {
+          "files": 10,
+          "lines": 404
+        },
+        "glossary": {
+          "files": 8,
+          "lines": 1079
+        },
+        "headless": {
+          "files": 4,
+          "lines": 279
+        },
+        "history": {
+          "files": 9,
+          "lines": 1134
+        },
+        "hooks": {
+          "files": 3,
+          "lines": 61
+        },
+        "i18n": {
+          "files": 13,
+          "lines": 183
+        },
+        "icons": {
+          "files": 4,
+          "lines": 266
+        },
+        "idml": {
+          "files": 7,
+          "lines": 1246
+        },
+        "labelStyles": {
+          "files": 3,
+          "lines": 180
+        },
+        "migrate": {
+          "files": 4,
+          "lines": 858
+        },
+        "panels": {
+          "files": 66,
+          "generatedOrBinaryBytes": 130,
+          "lines": 10083
+        },
+        "perf": {
+          "files": 2,
+          "lines": 218
+        },
+        "presets": {
+          "files": 20,
+          "lines": 2432
+        },
+        "print": {
+          "files": 10,
+          "lines": 1048
+        },
+        "selection": {
+          "files": 8,
+          "lines": 1448
+        },
+        "sidebar": {
+          "files": 286,
+          "generatedOrBinaryBytes": 7848,
+          "lines": 53423
+        },
+        "storage": {
+          "files": 17,
+          "lines": 2812
+        },
+        "templates": {
+          "files": 24,
+          "lines": 3772
+        },
+        "text": {
+          "files": 1,
+          "lines": 151
+        },
+        "types": {
+          "files": 4,
+          "lines": 16061
+        },
+        "ui": {
+          "files": 29,
+          "lines": 2202
+        },
+        "viewport": {
+          "files": 159,
+          "lines": 26696
+        },
+        "warnings": {
+          "files": 22,
+          "lines": 4507
+        },
+        "webmcp": {
+          "files": 61,
+          "lines": 13605
+        },
+        "word": {
+          "files": 7,
+          "lines": 1950
+        },
+        "worker": {
+          "files": 8,
+          "lines": 931
+        }
+      },
+      "testFiles": 409
+    },
+    "packages/postext-scorm": {
+      "candidates": {
+        "dom": [
+          "src/index.ts:24"
+        ]
+      },
+      "manifest": {
+        "dependencies": {
+          "fflate": "^0.8.4"
+        },
+        "peerDependencies": {
+          "postext": "workspace:~",
+          "postext-epub": "workspace:~"
+        }
+      },
+      "modules": {
+        ".": {
+          "files": 10,
+          "lines": 1380
+        }
+      },
+      "testFiles": 2
+    },
+    "packages/postext-viewer": {
+      "candidates": {
+        "canvas": [
+          "src/moves.ts:31",
+          "src/pages.ts:167",
+          "src/state.ts:11",
+          "src/types.ts:54"
+        ],
+        "dom": [
+          "src/edit/control.ts:20",
+          "src/edit/surface.ts:33",
+          "src/editor/editor.ts:37",
+          "src/input.ts:88",
+          "src/live.ts:25",
+          "src/mounts.ts:64",
+          "src/state.ts:8",
+          "src/types.ts:55",
+          "src/viewer.ts:26"
+        ]
+      },
+      "manifest": {
+        "peerDependencies": {
+          "postext": "workspace:~",
+          "react": ">=18.0.0"
+        }
+      },
+      "modules": {
+        ".": {
+          "files": 21,
+          "lines": 3906
+        },
+        "edit": {
+          "files": 5,
+          "lines": 906
+        },
+        "editor": {
+          "files": 5,
+          "lines": 740
+        },
+        "markdown": {
+          "files": 14,
+          "lines": 2101
+        }
+      },
+      "testFiles": 26
+    },
+    "rust/bench": {
+      "candidates": {},
+      "manifest": {
+        "dependencies": {
+          "postext-linebreak": {
+            "path": "../crates/linebreak"
+          },
+          "serde": {
+            "features": [
+              "derive"
+            ],
+            "version": "1"
+          },
+          "serde_json": {
+            "features": [
+              "float_roundtrip"
+            ],
+            "version": "1"
+          }
+        }
+      },
+      "modules": {
+        ".": {
+          "files": 2,
+          "lines": 204
+        }
+      }
+    },
+    "rust/crates/bidi": {
+      "candidates": {},
+      "manifest": {},
+      "modules": {
+        ".": {
+          "files": 2,
+          "lines": 2564
+        }
+      }
+    },
+    "rust/crates/colorlut": {
+      "candidates": {},
+      "manifest": {},
+      "modules": {
+        ".": {
+          "files": 1,
+          "lines": 463
+        }
+      }
+    },
+    "rust/crates/compress": {
+      "candidates": {},
+      "manifest": {},
+      "modules": {
+        ".": {
+          "files": 6,
+          "lines": 1735
+        }
+      }
+    },
+    "rust/crates/core_maths": {
+      "candidates": {},
+      "manifest": {},
+      "modules": {
+        ".": {
+          "files": 1,
+          "lines": 213
+        }
+      }
+    },
+    "rust/crates/hyphen": {
+      "candidates": {},
+      "manifest": {},
+      "modules": {
+        ".": {
+          "files": 1,
+          "lines": 545
+        }
+      }
+    },
+    "rust/crates/kashida": {
+      "candidates": {},
+      "manifest": {},
+      "modules": {
+        ".": {
+          "files": 3,
+          "lines": 1764
+        }
+      }
+    },
+    "rust/crates/layout": {
+      "candidates": {},
+      "manifest": {},
+      "modules": {
+        ".": {
+          "files": 4,
+          "lines": 1097
+        }
+      }
+    },
+    "rust/crates/linebreak": {
+      "candidates": {},
+      "manifest": {},
+      "modules": {
+        ".": {
+          "files": 14,
+          "lines": 2372
+        }
+      }
+    },
+    "rust/crates/measure": {
+      "candidates": {},
+      "manifest": {
+        "dependencies": {
+          "postext-bidi": {
+            "path": "../bidi"
+          },
+          "postext-hyphen": {
+            "path": "../hyphen"
+          },
+          "postext-kashida": {
+            "path": "../kashida"
+          },
+          "postext-linebreak": {
+            "path": "../linebreak"
+          },
+          "postext-shaping": {
+            "path": "../shaping"
+          },
+          "postext-wordseg": {
+            "path": "../wordseg"
+          }
+        }
+      },
+      "modules": {
+        ".": {
+          "files": 4,
+          "lines": 2182
+        },
+        "cjk": {
+          "files": 5,
+          "lines": 5223
+        },
+        "rich": {
+          "files": 4,
+          "lines": 3116
+        }
+      }
+    },
+    "rust/crates/native": {
+      "candidates": {
+        "host": [
+          "src/heap.rs:19"
+        ],
+        "unsafe": [
+          "src/heap.rs:117",
+          "src/napi_addon.rs:27",
+          "src/napi_parallel.rs:19",
+          "src/napi_sys.rs:37"
+        ],
+        "wasm": [
+          "src/heap.rs:6"
+        ]
+      },
+      "manifest": {
+        "dependencies": {
+          "postext-bidi": {
+            "path": "../bidi"
+          },
+          "postext-colorlut": {
+            "path": "../colorlut"
+          },
+          "postext-compress": {
+            "path": "../compress"
+          },
+          "postext-hyphen": {
+            "path": "../hyphen"
+          },
+          "postext-kashida": {
+            "path": "../kashida"
+          },
+          "postext-layout": {
+            "path": "../layout"
+          },
+          "postext-linebreak": {
+            "path": "../linebreak"
+          },
+          "postext-measure": {
+            "path": "../measure"
+          },
+          "postext-parse": {
+            "path": "../parse"
+          },
+          "postext-shaping": {
+            "path": "../shaping"
+          },
+          "postext-wordseg": {
+            "path": "../wordseg"
+          },
+          "rayon": "1.10",
+          "wuff": {
+            "default-features": false,
+            "features": [
+              "brotli"
+            ],
+            "version": "0.2.10"
+          }
+        }
+      },
+      "modules": {
+        ".": {
+          "files": 12,
+          "lines": 4509
+        }
+      }
+    },
+    "rust/crates/parse": {
+      "candidates": {},
+      "manifest": {},
+      "modules": {
+        ".": {
+          "files": 7,
+          "lines": 3680
+        }
+      }
+    },
+    "rust/crates/shaping": {
+      "candidates": {
+        "unsafe": [
+          "src/lib.rs:92"
+        ]
+      },
+      "manifest": {
+        "dependencies": {
+          "rustybuzz": "0.20.1"
+        }
+      },
+      "modules": {
+        ".": {
+          "files": 3,
+          "lines": 1619
+        }
+      }
+    },
+    "rust/crates/wasm": {
+      "candidates": {
+        "unsafe": [
+          "src/bidi.rs:46",
+          "src/colorlut.rs:39",
+          "src/compress.rs:45",
+          "src/hyphen.rs:33",
+          "src/kashida.rs:27",
+          "src/layout.rs:74",
+          "src/linebreak.rs:27",
+          "src/measure.rs:134",
+          "src/parse.rs:26",
+          "src/shaping.rs:64",
+          "src/woff2.rs:27",
+          "src/wordseg.rs:35"
+        ]
+      },
+      "manifest": {
+        "dependencies": {
+          "postext-bidi": {
+            "path": "../bidi"
+          },
+          "postext-colorlut": {
+            "path": "../colorlut"
+          },
+          "postext-compress": {
+            "path": "../compress"
+          },
+          "postext-hyphen": {
+            "path": "../hyphen"
+          },
+          "postext-kashida": {
+            "path": "../kashida"
+          },
+          "postext-layout": {
+            "path": "../layout"
+          },
+          "postext-linebreak": {
+            "path": "../linebreak"
+          },
+          "postext-measure": {
+            "path": "../measure"
+          },
+          "postext-parse": {
+            "path": "../parse"
+          },
+          "postext-shaping": {
+            "path": "../shaping"
+          },
+          "postext-wordseg": {
+            "path": "../wordseg"
+          },
+          "wuff": {
+            "default-features": false,
+            "features": [
+              "brotli"
+            ],
+            "version": "0.2.10"
+          }
+        }
+      },
+      "modules": {
+        ".": {
+          "files": 13,
+          "lines": 2833
+        }
+      }
+    },
+    "rust/crates/wordseg": {
+      "candidates": {},
+      "manifest": {},
+      "modules": {
+        ".": {
+          "files": 2,
+          "lines": 700
+        }
+      }
+    }
+  },
+  "revision": "658012a7a423353615d81f85bc2402f41813c4cf",
+  "trackedBundles": 602
+}

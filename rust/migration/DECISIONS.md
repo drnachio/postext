@@ -1,0 +1,119 @@
+# Native engine decisions
+
+Recorded before changing the implementation, 2026-12-19, [#2441](https://github.com/drnachio/postext/issues/2441).
+Status describes the design selected for implementation. Evidence for shipping a capability belongs
+in [the programme](README.md) and its individual issues.
+
+## 001 — Own the publication in the Cargo workspace
+
+**Accepted.** Add a host-independent engine above the existing parsing, shaping, measurement,
+pagination and compression crates. Keep the existing WASM and N-API dispatchers as boundary
+adapters. Neither is an engine dependency. Make a separate opt-in entry point available from
+the public SDK while its historical commands keep their documented behaviour. Name the native
+executable separately during coexistence to avoid shadowing the installed CLI.
+
+The operation graph is input bytes → validated document → resolved runs → measured paragraphs
+→ placed pages → immutable snapshot. The source and semantic model also feed reflowable
+publishers. A page writer walks the snapshot. An exporter cannot silently request a different
+composition path. A native error never triggers a process, system font lookup, network request
+or invented glyph width. Missing coverage, unsupported configuration and approximation are
+observable. Keep a strict path for production. The legacy package remains the reference for
+unverified inputs.
+
+The package manifests currently include private, unpublished path dependencies. Test a separate
+Cargo consumer and the actual packaged source in isolation before changing publication. Never
+register new public crate names, publish unversioned path dependencies, fetch source in a
+build script or require JS to compile the native library. Prefer a single distributable SDK
+with the same versioned source as the workspace over publishing internal buffer ABIs.
+Maintain the previous client and its minimum compiler contract separately from the native path.
+
+## 002 — Separate host policy from document state
+
+**Accepted.** An engine owns reusable face handles and caches. A document owns source,
+ordered chapters, an editable semantic representation, explicit configuration and resource
+identities. A provider resolves safe relative names to bytes with limits. No ambient working
+directory, browser globals, clock or implicit font download participates in layout. A folder
+adapter belongs at the edge. Version and migrate configuration independently of the ZIP
+manifest version. Preserve unconsumed metadata and original text on round trips.
+
+A session retains resolved settings, measured paragraphs and page continuation state. A result
+is an immutable snapshot, safe to retain across later edits. Cancellation only drops tentative
+work. Progress reports describe completed stages and pages and belong to the operation.
+Share immutable inputs across workers. The existing ShaperRegistry is local to one worker.
+Do not declare it Send or Sync by fiat. Speculate only on independent work. Join in source
+order and validate continuation before publishing. Any cache influencing output needs all
+its semantic inputs in the key, including font identity, axes, language, direction, break
+policy, width, reference state and resource dimensions.
+
+[Typst's World interface](https://docs.rs/typst/latest/typst/trait.World.html) provides a useful
+boundary for source and font ownership. [Rustybuzz's shaping example](https://github.com/harfbuzz/rustybuzz/blob/main/examples/shape.rs)
+illustrates why direction, language and features travel with text. Keep Postext's existing
+shaper, measurement arithmetic, word boundaries and line-breaking decisions as references.
+
+## 003 — Make positions and snapshots explicit
+
+**Accepted.** Own the typed tree in Rust. Borrow pages, frames, columns, blocks, lines,
+visual runs and glyph clusters directly. Keep separate logical order, paint order, bidi
+affinity and generated content. Map original, unnormalized UTF-8 bytes and UTF-16 code
+units by chapter. Use half-open ranges. Reject a cursor in the middle of a scalar or
+surrogate pair. A shaped cluster may cover several characters. Repeated hyphens, numbering,
+leader dots and kashidas need source anchors, never fabricated offsets. Annotation geometry
+uses the same sheet transform as hit testing.
+
+Distances are f64 physical pixels at the document DPI, top-left origin, x right and y down.
+Convert to PDF points or device pixels at the boundary. Clip and transform in paint order.
+Keep the PVDT v1 header, payload meanings, checksum and little-endian arrays stable.
+A Rust struct has no implicit wire or C layout. Use an explicitly versioned protocol for
+new capabilities. Never label an incomplete payload PVDT v1. Keep old decoding available
+and test both directions against the released JS codec.
+
+## 004 — Recompose from verified boundaries
+
+**Accepted.** Measure a changed paragraph independently when markup and entering state
+permit. Share the untouched pages and offset tables. Keep relative ranges in reusable
+data and translate them at the owning boundary. A candidate rejoin must match the next
+source identity, geometry, pending spacing, counters, floats, notes, cross-references,
+templates and incoming state. Otherwise continue through the affected suffix. A changed
+dependency may move the earliest dirty point before the edit. Conservatively fall back
+to a clean build for effects whose boundaries are unknown. Diff after a full rebuild
+is not evidence of incremental composition. Report work performed and compare with a
+fresh build. Preview is provisional and may refuse changes with global effects.
+
+[Zed's persistent sequences](https://zed.dev/blog/zed-decoded-rope-sumtree) informed
+the use of shared subtrees, prefix measures and cheap snapshots. Measure the cost of
+retained history as well as time to update. Prioritize a current visible edit before
+background pagination. Let the host schedule or cancel work without requiring an executor.
+
+## 005 — Treat rendering and publication as consumers
+
+**Accepted.** Resolve paint into page-local operations for positioned glyphs, paths,
+images, transforms, clips, opacity and compositing. A visitor can select a page and
+region and borrow geometry. Keep semantic reading order available independently.
+Invalidate affected bounds, including decoration and ink overhang. Cache glyph images
+by face, axes, glyph, transform and scale in the renderer. Zoom does not reflow.
+Virtualization needs a page index and stable damage information. A page cache should
+have a byte budget and be disposable without affecting output.
+
+[Darkline](https://github.com/anomalyco/darkline/blob/dev/README.md) exposes both a
+native reader and command-line operations with a CPU tile path.
+[Rune](https://github.com/anomalyco/rune/blob/dev/ARCHITECTURE.md) separates paint,
+presentation and GPU ownership. [Vello's headless example](https://github.com/linebender/vello/blob/main/examples/headless/src/main.rs)
+and [wgpu](https://github.com/gfx-rs/wgpu) are possible adapter designs. No device,
+windowing library, GPU dependency or event loop belongs in the layout crates.
+
+Use separate publication features where dependencies justify it. Visual export needs the
+original glyphs and fonts, logical text, tags and profiles. Reflowable export needs semantic
+source, reading order, resources, links and language. Derive both from the same document.
+A valid container or successful machine validator alone does not establish accessibility.
+Keep external validators as optional tests. Never declare a PDF conformance target until
+its full rules, font and color handling and tagged output have been checked.
+
+## 006 — Require evidence before switching a host
+
+**Accepted.** Ship the integration additively. Compare old host, new native and new WASM
+on identical source, resolved inputs and font bytes. Verify the actual backend. Compare
+lines, pages, cluster positions, source ranges, geometry, reading order, reference targets,
+warnings and preflight with first-difference reporting. Include invalid input, editing,
+multilingual, table, resource and long-book cases. Track unexplained differences as
+failures. Only remove the superseded host rule after its tests run against the shared
+implementation. No approval of a missing capability is implied by these decisions.

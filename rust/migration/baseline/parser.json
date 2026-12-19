@@ -1,0 +1,56 @@
+{
+  "bundles": {
+    "accepted": 46,
+    "chapter-fallback": 144,
+    "inline-fallback": 74
+  },
+  "cookbook": {
+    "accepted": 32,
+    "chapter-fallback": 1661,
+    "inline-fallback": 717
+  },
+  "presets/alf-layla": {
+    "accepted": 62,
+    "inline-fallback": 6
+  },
+  "presets/bioquimica-feduchi": {
+    "inline-fallback": 2
+  },
+  "presets/deep-sky": {
+    "accepted": 4,
+    "inline-fallback": 14
+  },
+  "presets/don-quijote": {
+    "accepted": 5,
+    "inline-fallback": 33
+  },
+  "presets/hongloumeng": {
+    "accepted": 16,
+    "inline-fallback": 305
+  },
+  "presets/kokoro": {
+    "accepted": 9,
+    "inline-fallback": 2
+  },
+  "presets/openstax-fisica": {
+    "accepted": 4,
+    "inline-fallback": 8
+  },
+  "presets/paradise-lost": {
+    "accepted": 3,
+    "inline-fallback": 14
+  },
+  "presets/pepper-carrot": {
+    "chapter-fallback": 12,
+    "inline-fallback": 24
+  },
+  "presets/pintura-espanola": {
+    "accepted": 6,
+    "chapter-fallback": 1,
+    "inline-fallback": 31
+  },
+  "presets/senales": {
+    "accepted": 8,
+    "inline-fallback": 20
+  }
+}
