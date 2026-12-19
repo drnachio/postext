@@ -25,7 +25,7 @@ fn heading_anchor(title: &str) -> String {
         .collect::<Vec<_>>()
         .join("-")
 }
-pub(super) struct ResourceLabel {
+pub(crate) struct ResourceLabel {
     pub caption: String,
     full: String,
     short: String,
@@ -33,7 +33,7 @@ pub(super) struct ResourceLabel {
     gap: String,
 }
 impl ResourceLabel {
-    fn reference(&self, attrs: &crate::markup::Attributes) -> String {
+    pub(crate) fn reference(&self, attrs: &crate::markup::Attributes) -> String {
         if let Some(text) = attrs.get("text").filter(|s| !s.is_empty()) {
             return text.clone();
         }
@@ -81,7 +81,7 @@ fn note_label(n: usize, cfg: &Value) -> String {
 pub(super) type Labels = BTreeMap<BlockId, Arc<str>>;
 
 #[derive(Default)]
-pub(super) struct Outline {
+pub(crate) struct Outline {
     pub targets: reference::Targets,
     defaults: Value,
     pub prefixes: BTreeMap<BlockId, String>,

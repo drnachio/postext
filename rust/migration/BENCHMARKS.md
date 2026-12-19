@@ -819,3 +819,33 @@ and the existing M4 host while unrelated video jobs and Rust builds were
 running. It records output identity and raw observations. Exclude these
 timings from performance comparisons. With this environment the original
 writer encoded the fixed UTC zip date as 01:00 local time.
+
+### Native embossed output and math projection
+
+The release probes take only standard input and run with an empty PATH.
+Use the working directories and control records from the two preceding
+braille and formula baseline sections. All three native book cases
+include parsing, translation and BRF encoding, then reuse the edition for
+PEF. The runner checks lengths and page counts before reporting timing.
+The differential script compares the actual contents in a separate run.
+
+```sh
+cd rust
+cargo build --locked --release -p postext-engine --example braille_probe --example math_probe
+PATH="" target/release/examples/braille_probe < "$work/wasm.ndjson" > "$work/brf-rust"
+python3 migration/braille-diff.py "$work/wasm.ndjson" "$work/brf-rust"
+python3 migration/braille-bench.py "$work/wasm.ndjson" target/release/examples/braille_probe
+PATH="" target/release/examples/math_probe < "$work/math-input" > "$work/math-rust"
+python3 migration/math-rust-report.py "$work/math-wasm" "$work/math-rust"
+python3 migration/math-diff.py "$work/math-wasm" "$work/math-rust" "$work/differences"
+```
+
+The [initial Rust run](results/braille/native-loaded.json) recorded 101
+samples per job under heavy simultaneous encoding load. The range from
+0.734 ms at p50 to 82.511 ms at p99 for the twelve passages shows why
+these timings are excluded from comparisons. The [formula ledger](results/braille/formulas-loaded.json)
+also records one measurement per expression on this shared machine.
+The first column measures parsing and MathML generation. The second
+measures direct transcription of the existing tree. The 1.x speech
+engine reprocesses TeX. Do not equate its work with a visit to a retained
+tree. See the [parity counts](CONFORMANCE.md) before comparing speed.

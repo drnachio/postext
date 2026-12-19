@@ -1,0 +1,103 @@
+//! Editorial structure before visual measurement. Logical exports can
+//! share both the current parser and all counters with the print edition.
+use super::{ExportOptions, Format, Publication};
+use crate::{
+    CancellationToken, Document, Error, ParsedChapter, Parser, Progress, Result, Snapshot, Stage, Styles,
+    layout::Outline, runtime::Job,
+};
+use std::sync::Arc;
+
+/// A selected edition with source blocks, structural metadata and resolved numbering.
+/// Any number of logical outputs can borrow the same instance, without fonts or a VDT.
+pub struct Manuscript<'a> {
+    pub(super) document: &'a Document,
+    pub(super) chapters: Vec<Arc<ParsedChapter>>,
+    pub(super) outline: Outline,
+}
+impl Document {
+    /// Parse the current edition without selecting fonts or composing print pages.
+    pub fn manuscript(&self) -> Result<Manuscript<'_>> {
+        self.manuscript_with(&CancellationToken::new(), |_| {})
+    }
+
+    /// Build a manuscript with cooperative cancellation and chapter progress.
+    pub fn manuscript_with(
+        &self,
+        cancel: &CancellationToken,
+        mut report: impl FnMut(Progress<'_>),
+    ) -> Result<Manuscript<'_>> {
+        let mut job = Job { cancel, report: &mut report, pass: 1 };
+        let count = self.chapter_count();
+        job.send(Stage::Parse, 0, Some(count))?;
+        let mut parser = Parser::new();
+        let mut chapters = Vec::with_capacity(count);
+        for c in 0..count {
+            chapters.push(Arc::new(parser.chapter(self, c)?));
+            job.send(Stage::Parse, c + 1, Some(count))?;
+        }
+        let outline = Outline::build(self, &chapters, &Styles::for_document(self)?);
+        job.send(Stage::Complete, 1, Some(1))?;
+        Ok(Manuscript { document: self, chapters, outline })
+    }
+}
+impl Snapshot {
+    /// Reuse the parsed chapters of this revision, without decoding Markdown again.
+    pub fn manuscript(&self) -> Manuscript<'_> {
+        let chapters: Vec<_> = self.chapters.iter().map(|c| c.parsed.clone()).collect();
+        let outline = Outline::build(self.document(), &chapters, self.styles());
+        Manuscript { document: self.document(), chapters, outline }
+    }
+}
+impl<'a> Manuscript<'a> {
+    /// Source edition borrowed by this manuscript.
+    pub fn document(&self) -> &'a Document {
+        self.document
+    }
+
+    /// Structured source with inline marks and original source positions.
+    pub fn chapter(&self, index: usize) -> Option<&ParsedChapter> {
+        self.chapters.get(index).map(AsRef::as_ref)
+    }
+
+    /// Publish a logical format with the edition's defaults.
+    pub fn export(&self, format: Format) -> Result<Publication> {
+        self.export_with(format, &ExportOptions::default(), &CancellationToken::new(), |_| {})
+    }
+
+    /// Publish with explicit settings, cancellation and progress. Physical
+    /// output formats need a composed snapshot and return an error here.
+    pub fn export_with(
+        &self,
+        format: Format,
+        options: &ExportOptions,
+        cancel: &CancellationToken,
+        mut report: impl FnMut(Progress<'_>),
+    ) -> Result<Publication> {
+        let mut job = Job { cancel, report: &mut report, pass: 1 };
+        job.send(Stage::Export, 0, None)?;
+        let output = self.publish(format, options, &mut job)?;
+        output.check_size(options.max_bytes)?;
+        job.send(Stage::Complete, 1, Some(1))?;
+        Ok(output)
+    }
+
+    pub(super) fn publish(&self, format: Format, options: &ExportOptions, job: &mut Job<'_>) -> Result<Publication> {
+        match format {
+            Format::Brf | Format::Pef => {
+                let edition = self.braille_with(options, job)?;
+                let bytes = edition.encode(format, options)?;
+                Ok(Publication { format, bytes, files: vec![], diagnostics: edition.diagnostics })
+            }
+            _ => Err(Error::Unsupported("this format requires a composed snapshot".into())),
+        }
+    }
+}
+impl Publication {
+    pub(super) fn check_size(&self, limit: usize) -> Result<()> {
+        let mut remaining = limit;
+        for data in std::iter::once(&self.bytes).chain(self.files.iter().map(|f| &f.bytes)) {
+            remaining = remaining.checked_sub(data.len()).ok_or(Error::Limit("publication bytes"))?;
+        }
+        Ok(())
+    }
+}

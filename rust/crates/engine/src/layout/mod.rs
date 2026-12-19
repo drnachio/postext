@@ -19,8 +19,8 @@ use crate::{
     style::PageBreak,
     vdt::{ChapterIndex, Entry, LineRole, Location, Object, PlacedLine, Role},
 };
-pub(crate) use outline::number;
-use outline::{Labels, Outline};
+use outline::Labels;
+pub(crate) use outline::{Outline, number};
 use std::collections::BTreeMap;
 use std::sync::Arc;
 

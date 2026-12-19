@@ -6,29 +6,7 @@ impl From<std::fmt::Error> for crate::Error {
     }
 }
 
-/// Text or a quoted attribute, independent of the XML-based output format.
-pub(super) struct Xml<'a>(pub &'a str);
-impl Display for Xml<'_> {
-    fn fmt(&self, f: &mut Formatter<'_>) -> Result {
-        let mut start = 0;
-        for (i, c) in self.0.char_indices() {
-            let code = match c {
-                '&' => "&amp;",
-                '<' => "&lt;",
-                '>' => "&gt;",
-                '"' => "&quot;",
-                '\'' => "&#39;",
-                '\u{9}' | '\u{a}' | '\u{d}' => continue,
-                '\0'..='\u{1f}' | '\u{fffe}' | '\u{ffff}' => "\u{fffd}",
-                _ => continue,
-            };
-            f.write_str(&self.0[start..i])?;
-            f.write_str(code)?;
-            start = i + c.len_utf8();
-        }
-        f.write_str(&self.0[start..])
-    }
-}
+pub(super) use crate::xml::Xml;
 
 /// Compact fixed-point coordinates with sufficient precision for design
 /// space to page transforms. Avoid scientific notation in interchange.

@@ -12,6 +12,7 @@ pub mod interactive;
 pub mod language;
 mod layout;
 pub mod markup;
+pub mod math;
 pub mod media;
 mod numerals;
 pub mod paint;
@@ -27,6 +28,7 @@ pub mod shaping;
 mod source;
 pub mod style;
 pub mod vdt;
+mod xml;
 
 pub use error::{Diagnostic, Error, Result, Severity};
 pub use font::{FontDescriptor, FontFace, FontId, FontLibrary, FontMetrics};
@@ -44,7 +46,7 @@ pub use project::{
     picture_path,
 };
 #[cfg(feature = "publication")]
-pub use publication::{Companion, ExportOptions, Format, Metadata, Publication};
+pub use publication::{Companion, ExportOptions, Format, Manuscript, Metadata, Publication};
 pub use runtime::{CancellationToken, Engine, EngineOptions, Progress, Session, Stage};
 pub use serde_json::Value as Setting;
 pub use shaping::{RunDirection, ShapeOptions, ShapedGlyph, Typesetter};

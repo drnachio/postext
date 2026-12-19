@@ -77,6 +77,14 @@ impl Parser {
         Self::default()
     }
 
+    /// Parse a caption, short title or table cell with the chapter's inline rules.
+    /// Source positions are relative to the beginning of the snippet.
+    pub fn snippet(raw: &str, config: &Value) -> Text {
+        let mut item = Block::new(BlockKind::Paragraph, Offset::default());
+        inline::read(&mut item, raw, 0, &Options::new(config));
+        item.text
+    }
+
     /// Parse one selected chapter, in the project's rule context.
     pub fn chapter(&mut self, book: &Document, index: usize) -> Result<ParsedChapter> {
         let chapter = book.chapter(index).ok_or(Error::InvalidPosition)?;

@@ -1,0 +1,432 @@
+use super::{
+    BLANK, Code, Grade,
+    cells::{Table, sign},
+};
+use crate::Diagnostic;
+use std::ops::Range;
+use unicode_normalization::UnicodeNormalization;
+use unicode_properties::{GeneralCategoryGroup, UnicodeGeneralCategory};
+
+/// A text run with its original emphasis, or pre-transcribed six-dot cells.
+#[derive(Clone, Copy, Debug)]
+pub enum Piece<'a> {
+    /// Prose with independent typeform indicators.
+    Text {
+        /// Text before literary translation.
+        value: &'a str,
+        /// Bold typeform.
+        bold: bool,
+        /// Italic typeform.
+        italic: bool,
+    },
+    /// A pre-transcribed expression. Valid cells and spaces are preserved.
+    Cells(&'a str),
+}
+impl<'a> From<&'a str> for Piece<'a> {
+    fn from(value: &'a str) -> Self {
+        Self::Text { value, bold: false, italic: false }
+    }
+}
+
+/// Unpaginated cells together with findings requiring attention.
+#[derive(Clone, Debug)]
+pub struct Translation {
+    /// Unicode six-dot braille, with blank cells between words.
+    pub cells: String,
+    /// Character substitutions or omissions and their counts.
+    pub diagnostics: Vec<Diagnostic>,
+}
+/// Translate a single run without Markdown interpretation.
+pub fn translate(text: &str, code: Code, grade: Grade) -> Translation {
+    translate_pieces(&[text.into()], code, grade)
+}
+/// Translate a sequence without losing word context at style boundaries.
+pub fn translate_pieces(pieces: &[Piece<'_>], code: Code, grade: Grade) -> Translation {
+    let mut t = Translator::new(code);
+    let mut source = Words::default();
+    for piece in pieces {
+        match *piece {
+            Piece::Text { value, bold, italic } => source.text(value, bold, italic),
+            Piece::Cells(value) => source.raw(value),
+        }
+    }
+    let cells = t.words(&mut source, grade);
+    let mut diagnostics = Vec::new();
+    if grade == Grade::Contracted && code != Code::Ueb {
+        diagnostics.push(Diagnostic::warning(
+            "braille.gradeUnavailable",
+            format!("Grade 2 is written for UEB only: the {} text is uncontracted (grade 1)", code.key()),
+        ));
+    }
+    t.report(&mut diagnostics);
+    Translation { cells, diagnostics }
+}
+
+#[derive(Default)]
+struct Tally {
+    counts: Vec<(char, usize)>,
+    more: bool,
+}
+impl Tally {
+    fn add(&mut self, c: char) {
+        if let Some((_, n)) = self.counts.iter_mut().find(|(seen, _)| *seen == c) {
+            *n += 1;
+        } else if self.counts.len() < 12 {
+            self.counts.push((c, 1))
+        } else {
+            self.more = true
+        }
+    }
+    fn report(self, issues: &mut Vec<Diagnostic>, code: &'static str, mut text: String) {
+        if self.counts.is_empty() {
+            return;
+        }
+        text.push_str(&self.counts.iter().map(|(c, n)| format!("\"{c}\" ×{n}")).collect::<Vec<_>>().join(", "));
+        if self.more {
+            text.push_str(", …")
+        }
+        issues.push(Diagnostic::warning(code, text))
+    }
+}
+
+const BOLD: u8 = 1;
+const ITALIC: u8 = 2;
+const RAW: u8 = 4;
+const LETTER: u8 = 8;
+#[derive(Clone, Copy, Default)]
+struct Unit {
+    ch: char,
+    flags: u8,
+    before: u8,
+    after: u8,
+}
+impl Unit {
+    fn raw(self) -> bool {
+        self.flags & RAW != 0
+    }
+    fn letter(self) -> bool {
+        self.flags & LETTER != 0
+    }
+    fn alphanumeric(self) -> bool {
+        self.letter() || self.ch.is_ascii_digit()
+    }
+    fn capital(self) -> bool {
+        self.letter() && self.ch.to_lowercase().next() != Some(self.ch)
+    }
+}
+#[derive(Default)]
+pub(super) struct Words {
+    units: Vec<Unit>,
+    words: Vec<Range<usize>>,
+    separated: bool,
+    emphasis: u8,
+}
+impl Words {
+    fn push(&mut self, ch: char, flags: u8) {
+        let n = self.units.len();
+        if self.separated || self.words.is_empty() {
+            self.words.push(n..n + 1);
+            self.separated = false;
+        } else if let Some(w) = self.words.last_mut() {
+            w.end += 1;
+        }
+        self.units.push(Unit { ch, flags, ..Unit::default() });
+    }
+    pub fn raw(&mut self, value: &str) {
+        for c in value.chars() {
+            match c {
+                ' ' => self.push(BLANK, RAW),
+                '\u{2800}'..='\u{283f}' => self.push(c, RAW),
+                _ => self.push(c, 0),
+            }
+        }
+    }
+    pub fn plain(&mut self, value: &str) {
+        self.text(value, false, false)
+    }
+    pub fn text(&mut self, value: &str, bold: bool, italic: bool) {
+        let flags = (u8::from(bold) * BOLD) | (u8::from(italic) * ITALIC);
+        self.emphasis |= flags;
+        for mut c in value.nfc() {
+            if matches!(c, '\u{ad}' | '\u{fffc}' | '\u{200b}'..='\u{200d}' | '\u{2060}' | '\u{feff}') {
+                continue;
+            }
+            if c.is_whitespace() && c != '\u{85}' {
+                self.separated = true;
+                continue;
+            }
+            if matches!(c, '‐' | '‑') {
+                c = '-'
+            }
+            let letter = if c.is_ascii() {
+                c.is_ascii_alphabetic()
+            } else {
+                c.general_category_group() == GeneralCategoryGroup::Letter
+            };
+            self.push(c, flags | if letter { LETTER } else { 0 })
+        }
+    }
+    fn marks(&mut self, flag: u8) {
+        if self.emphasis & flag == 0 {
+            return;
+        }
+        let mut spans = Vec::with_capacity(self.words.len());
+        for range in &self.words {
+            let mut first = None;
+            let mut last = 0;
+            let mut full = true;
+            let mut rest = false;
+            for k in range.clone() {
+                let u = self.units[k];
+                if !u.alphanumeric() {
+                    continue;
+                }
+                if u.flags & flag != 0 {
+                    first.get_or_insert(k);
+                    last = k;
+                    rest = false;
+                } else {
+                    full = false;
+                    rest = true;
+                }
+            }
+            spans.push((first, last, full && first.is_some(), rest));
+        }
+        let mut w = 0;
+        while w < spans.len() {
+            let (Some(first), _, full, _) = spans[w] else {
+                w += 1;
+                continue;
+            };
+            let mut end = w;
+            if full {
+                while end + 1 < spans.len() && spans[end + 1].2 {
+                    end += 1
+                }
+            }
+            if end - w >= 3 {
+                self.units[first].before |= flag << 2;
+                self.units[spans[end].1].after |= flag;
+            } else {
+                for &(start, last, _, rest) in &spans[w..=end] {
+                    if let Some(start) = start {
+                        self.units[start].before |= flag
+                    }
+                    if rest {
+                        self.units[last].after |= flag
+                    }
+                }
+            }
+            w = end + 1;
+        }
+    }
+}
+
+pub(super) struct Translator {
+    pub table: Table,
+    missing: Tally,
+    borrowed: Tally,
+    bare: Tally,
+}
+impl Translator {
+    pub fn new(code: Code) -> Self {
+        Self { table: code.table(), missing: Tally::default(), borrowed: Tally::default(), bare: Tally::default() }
+    }
+    pub fn report(self, issues: &mut Vec<Diagnostic>) {
+        let name = self.table.code.key();
+        self.missing.report(
+            issues,
+            "braille.untranslated",
+            format!("Characters with no braille in the {name} code were left out: "),
+        );
+        self.borrowed.report(
+            issues,
+            "braille.borrowedSign",
+            format!("Signs the {name} code lacks were written with their UEB sign: "),
+        );
+        self.bare.report(
+            issues,
+            "braille.accentDropped",
+            format!("Accented letters the {name} code has no cell for were written without the accent: "),
+        );
+    }
+    pub fn text(&mut self, s: &str, grade: Grade) -> String {
+        let mut input = Words::default();
+        input.plain(s);
+        self.words(&mut input, grade)
+    }
+    pub fn words(&mut self, input: &mut Words, grade: Grade) -> String {
+        if self.table.code == Code::Ueb {
+            input.marks(BOLD);
+            input.marks(ITALIC);
+        }
+        let mut result = String::with_capacity(input.units.len() * 3);
+        for span in &input.words {
+            let at = result.len();
+            if at > 0 {
+                result.push(BLANK)
+            }
+            let begin = result.len();
+            self.word(&input.units[span.clone()], grade, &mut result);
+            if result.len() == begin {
+                result.truncate(at)
+            }
+        }
+        result
+    }
+    fn emphasis(&self, flags: u8, ending: bool, out: &mut String) {
+        if flags == 0 {
+            return;
+        }
+        for (f, key) in [(BOLD, "bold"), (ITALIC, "italic")] {
+            let which = if flags & f != 0 {
+                if ending { "end" } else { "word" }
+            } else if flags & (f << 2) != 0 {
+                "passage"
+            } else {
+                continue;
+            };
+            if let Some(s) = self.table.data["emphasis"][key][which].as_str() {
+                out.push_str(s)
+            }
+        }
+    }
+    fn word(&mut self, word: &[Unit], grade: Grade, out: &mut String) {
+        let t = self.table;
+        let mut numeric = false;
+        let mut capitals = false;
+        let mut has_content = false;
+        let short = if grade == Grade::Contracted && t.code == Code::Ueb { contraction(word, t) } else { None };
+        let mut i = 0;
+        while i < word.len() {
+            let u = word[i];
+            let c = u.ch;
+            let next = word.get(i + 1);
+            self.emphasis(u.before, false, out);
+            if let Some((range, sign)) = &short
+                && range.start == i
+            {
+                out.push_str(sign);
+                i = range.end - 1;
+                has_content = true;
+            } else if u.raw() {
+                out.push(c);
+                numeric = false;
+                capitals = false;
+                has_content = true;
+            } else if c.is_ascii_digit() {
+                if !numeric {
+                    out.push_str(t.value("numberSign"))
+                }
+                numeric = true;
+                has_content = true;
+                out.push_str(t.digit(c));
+            } else if numeric
+                && next.is_some_and(|x| x.ch.is_ascii_digit())
+                && let Some(s) = t.number_punctuation(c)
+            {
+                out.push_str(s);
+            } else {
+                let was_numeric = std::mem::take(&mut numeric);
+                if u.letter() {
+                    let upper = u.capital();
+                    let lower = c.to_lowercase().next().unwrap_or(c);
+                    if was_numeric && !upper && t.value("digitLetters").contains(lower.nfd().next().unwrap_or(lower)) {
+                        out.push_str(t.value("letterAfterNumber"));
+                    }
+                    if upper && !capitals {
+                        if t.code == Code::Ueb && next.is_some_and(|x| x.capital()) {
+                            capitals = true;
+                            out.push_str(t.nested("capitalWord", "start"));
+                        } else {
+                            out.push_str(t.value("capital"));
+                        }
+                    } else if !upper && capitals {
+                        out.push_str(t.nested("capitalWord", "end"));
+                        capitals = false;
+                    }
+                    self.letter(c, lower, out);
+                    has_content = true;
+                } else if c == '\'' || c == '’' && i != 0 && word[i - 1].letter() {
+                    out.push_str(t.value("apostrophe"))
+                } else if matches!(c, '"' | '„') {
+                    out.push_str(t.value(if has_content { "quoteClose" } else { "quoteOpen" }))
+                } else if c == '-' {
+                    out.push_str(t.value("hyphen"))
+                } else if let Some(s) = t.punctuation(c) {
+                    out.push_str(s)
+                } else if let Some(s) = Code::Ueb.table().punctuation(c) {
+                    if c != '’' {
+                        self.borrowed.add(c)
+                    }
+                    out.push_str(s);
+                } else {
+                    self.missing.add(c)
+                }
+            }
+            self.emphasis(word[i].after, true, out);
+            i += 1;
+        }
+    }
+    fn letter(&mut self, c: char, lower: char, out: &mut String) {
+        let t = self.table;
+        if let Some(s) = t.letter(lower)
+            && c.to_lowercase().nth(1).is_none()
+        {
+            out.push_str(s);
+            return;
+        }
+        let mut decomposition = c.to_lowercase().nfd();
+        let Some(letter) = decomposition.next().and_then(|b| t.letter(b)) else {
+            self.missing.add(c);
+            return;
+        };
+        let before = out.len();
+        for accent in decomposition {
+            if let Some(a) = t.accent(accent) {
+                out.push_str(a)
+            } else {
+                out.truncate(before);
+                self.bare.add(c);
+                break;
+            }
+        }
+        out.push_str(letter)
+    }
+}
+fn contraction(word: &[Unit], t: Table) -> Option<(Range<usize>, String)> {
+    let mut start = 0;
+    let mut end = word.len();
+    while start < end && "\"“‘«„([{¿¡".contains(word[start].ch) {
+        start += 1
+    }
+    while end > start && "\"”’»)]},.;:!?…".contains(word[end - 1].ch) {
+        end -= 1
+    }
+    let units = &word[start..end];
+    if units.is_empty() || units.len() > 16 || units.iter().any(|u| !u.ch.is_ascii_alphabetic()) {
+        return None;
+    }
+    let mut lower = [0_u8; 16];
+    for (i, u) in units.iter().enumerate() {
+        lower[i] = u.ch.to_ascii_lowercase() as u8
+    }
+    let lower = std::str::from_utf8(&lower[..units.len()]).ok()?;
+    let caps = if units.iter().all(|u| u.ch.is_lowercase()) {
+        ""
+    } else if units.len() > 1 && units.iter().all(|u| u.ch.is_uppercase()) {
+        t.nested("capitalWord", "start")
+    } else if units[0].ch.is_uppercase() && units[1..].iter().all(|u| u.ch.is_lowercase()) {
+        t.value("capital")
+    } else {
+        return None;
+    };
+    let text = if let Some(sign) = sign(lower) {
+        format!("{caps}{sign}")
+    } else if units.len() == 1 && !"aio".contains(lower) {
+        format!("{}{caps}{}", t.nested("grade1", "symbol"), t.letter(lower.as_bytes()[0] as char)?)
+    } else {
+        return None;
+    };
+    Some((start..end, text))
+}

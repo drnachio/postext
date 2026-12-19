@@ -589,3 +589,64 @@ with `spanning` ends the current band. Text after it begins a new band.
 A page-spanning opener can leave zero-depth frames in the first band.
 Callers should use `fragment.column` and `column.fragments` instead
 of assuming a fixed number of frames per page.
+
+## Manuscripts, math and embossed editions
+
+A `Document` can be read logically before selecting any faces. With the
+`publication` feature, `document.manuscript()?` creates a borrowed edition
+with shared parsed chapters and an outline. `snapshot.manuscript()` reuses
+the immutable chapters of a composed revision. Chapter blocks retain their
+source positions. Use `manuscript_with` and `export_with` for progress and
+cooperative cancellation. `Format::supports_manuscript()` identifies the
+outputs that can be requested directly from this stage.
+
+```rust
+use postext_engine::{Document, ExportOptions, Result};
+use postext_engine::publication::braille::{Code, Grade};
+
+fn emboss(source: &str) -> Result<(Vec<u8>, String)> {
+    let document = Document::markdown(source);
+    let manuscript = document.manuscript()?;
+    let mut options = ExportOptions::default();
+    options.braille.code = Some(Code::Ueb);
+    options.braille.grade = Some(Grade::Contracted);
+    options.braille.cells_per_line = Some(32);
+    options.metadata.date = "2026-03-01".into();
+    let edition = manuscript.braille(&options)?;
+    for issue in &edition.diagnostics {
+        eprintln!("{} {}", issue.code, issue.message);
+    }
+    Ok((edition.to_brf()?, edition.to_pef(&options)?))
+}
+```
+
+For one output, `manuscript.export(Format::Brf)` or
+`manuscript.export(Format::Pef)` returns bytes and diagnostics. Date and
+identifier overrides are explicit. The encoders never read the clock.
+Embosser pages include a final number row. BRF uses CR LF and a final form
+feed per page. PEF preserves six-dot Unicode rows and duplex settings.
+Only the supported UEB standing-alone wordsigns are contracted. Spanish
+and French use uncontracted text. Requesting grade 2 in these codes issues
+a warning. Check the diagnostics and arrange transcriber review before
+distributing an accessible edition.
+
+The `math` module is also available without publication features.
+`Formula::parse(tex, display)` checks a bounded expression and returns a
+native, read-only presentation tree supporting individual child, text and
+attribute queries. `mathml()` and `prefixed_mathml()` retain the original
+source. `labels()` contains explicit equation tags. No global equation
+label registry is shared between documents. `unsupported()` identifies
+non-Core MathML elements. `Formula::inspect` can additionally preserve
+unrecognised commands as inert text. Surface `unknown_macros()` to the
+reader when using it. The grammar has no macro expansion, network, files,
+processes or host callbacks. It accepts at most 65,536 input bytes and a
+bounded amount of recursive work. It covers the observed corpus grammar,
+with no claim to full TeX or MathJax compatibility.
+
+`braille::nemeth(&formula)` emits cells for an expression without literary
+switches. The book writer adds UEB switches and caches repeated formulas
+for that edition. It uses strict parsing. An unsupported expression falls
+back to the complete TeX source with `braille.mathFallback`. A second
+warning can identify omitted or substituted characters in literary text.
+The [differential results](../../migration/CONFORMANCE.md) distinguish
+tree inspection, expression transcription and the stricter book output.

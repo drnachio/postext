@@ -2,6 +2,9 @@
 //! outputs preserve the structure of the publication, independently of zoom
 //! level, page boundaries and font rasterization. No files are opened here.
 mod book;
+pub mod braille;
+mod manuscript;
+pub use manuscript::Manuscript;
 mod container;
 pub mod course;
 mod media;
@@ -30,6 +33,10 @@ pub enum Format {
     Epub,
     /// Pre-paginated EPUB 3 with fixed page geometry.
     EpubFixed,
+    /// North American six-dot Braille ASCII with CRLF and page separators.
+    Brf,
+    /// Portable Embosser Format with Unicode braille cells.
+    Pef,
     /// An LMS course package. Enable the course feature to write it.
     Scorm,
     /// Self-contained page with positioned glyph outlines.
@@ -43,11 +50,19 @@ pub enum Format {
 }
 
 impl Format {
+    /// Whether this build can publish directly from a manuscript without
+    /// selecting fonts or composing print pages.
+    pub fn supports_manuscript(self) -> bool {
+        matches!(self, Self::Brf | Self::Pef)
+    }
+
     /// Media type of the primary output.
     pub fn mime(self) -> &'static str {
         match self {
             Self::Html | Self::HtmlReflowable => "text/html",
             Self::Epub | Self::EpubFixed => "application/epub+zip",
+            Self::Brf => "application/x-brf",
+            Self::Pef => "application/x-pef+xml",
             Self::Scorm => "application/zip",
             Self::Svg => "image/svg+xml",
             Self::Png => "image/png",
@@ -62,6 +77,8 @@ impl Format {
 pub struct ExportOptions {
     /// Metadata overrides. Defaults come from the front matter and project.
     pub metadata: Metadata,
+    /// Embosser settings. Unspecified fields inherit the project configuration.
+    pub braille: braille::Options,
     /// Organization and scoring for SCORM packages.
     pub course: course::CourseOptions,
     /// Include approved, redistributable fonts in reflowable publications.
@@ -89,6 +106,7 @@ impl Default for ExportOptions {
     fn default() -> Self {
         Self {
             metadata: Default::default(),
+            braille: Default::default(),
             course: Default::default(),
             embed_fonts: true,
             cover: None,
@@ -161,6 +179,12 @@ impl Snapshot {
             Format::Html | Format::HtmlReflowable | Format::Epub | Format::EpubFixed => {
                 reader::export(self, format, options, &mut job, &mut output.diagnostics)?
             }
+            Format::Brf | Format::Pef => {
+                let logical = self.manuscript().publish(format, options, &mut job)?;
+                output.diagnostics = logical.diagnostics;
+                output.files = logical.files;
+                logical.bytes
+            }
             Format::Scorm => {
                 #[cfg(feature = "course")]
                 {
@@ -182,10 +206,7 @@ impl Snapshot {
                 return Err(Error::Unsupported("enable the raster feature to encode images".into()));
             }
         };
-        let mut remaining = options.max_bytes;
-        for data in std::iter::once(&output.bytes).chain(output.files.iter().map(|f| &f.bytes)) {
-            remaining = remaining.checked_sub(data.len()).ok_or(Error::Limit("publication bytes"))?;
-        }
+        output.check_size(options.max_bytes)?;
         job.send(Stage::Complete, 1, Some(1))?;
         Ok(output)
     }

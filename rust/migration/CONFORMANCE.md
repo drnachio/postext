@@ -789,3 +789,53 @@ in `journal-meta` are absent from this book. Keep this failure visible.
 The reference validation command intentionally returns nonzero. The
 corresponding BITS book is valid. These are pre-migration observations,
 independent of native writer coverage.
+
+### Six-dot editions and native formulas
+
+The native Rust release probe matched both original hosts on all 3,240
+piece translations and all 125 book jobs. This compares code, effective
+grade and dimensions, title, language, warnings and every BRF and PEF byte.
+The public native CLI also reproduced both original Lantern files with
+an empty executable search path, including the 1,771 byte BRF and the
+6,987 byte PEF with the same date supplied explicitly. Unlike the Bun
+command, the native CLI omits the PEF date unless supplied.
+
+The [separate formula ledger](results/braille/formulas-loaded.json) records
+all 75 exceptions by one-based input position, SHA-256 of mode, newline
+and original TeX, occurrence count and failed fields. Run the
+[probes](BENCHMARKS.md) to obtain the complete old and new records.
+The comparison exits unsuccessfully while any difference remains.
+These observations cover the 3,479 chapters of the parser corpus.
+
+| Check | Unique expressions | Occurrences |
+| --- | ---: | ---: |
+| Parsed for inspection | 1,040 / 1,040 | 2,339 / 2,339 |
+| Exact MathML, labels, non-Core elements and unknown macros | 1,038 | 2,335 |
+| Exact Nemeth cells from that inspected tree | 997 | 2,273 |
+| Exact Nemeth with the book writer's strict eligibility rule | 965 | 2,165 |
+
+- Cases 257 and 258 use equation labels already seen in another language.
+  The original host reported duplicate labels. Running just those two
+  expressions in a fresh process for each original backend produced the
+  same two MathML strings as Rust. No native state crosses these calls.
+  The ordered reference remains unchanged.
+- The 32 inputs with unknown macros retain the commands as marked text
+  in inspection mode. The strict book writer instead transcribes the
+  entire original TeX as literary text and warns. The eight other
+  unsupported Nemeth cases (42, 46, 129, 380, 812–814 and 977) include
+  Cyrillic, a long reaction arrow, a product sign, a double vertical line
+  and a nested under-mark. Several of these signs disappeared in the
+  original output. A silent omission is unacceptable.
+- The remaining 33 differences include return-to-baseline indicators in
+  nested scripts, functions and fractions, numeric mode near punctuation,
+  placement of dots and under-marks, unit notation and whitespace in
+  matrices and mixed text. Their first differing cells are in the ledger.
+  They need transcriber review or a fix before the original implementation
+  can be retired. No exception has been approved. The book comparison
+  covers its own 55 inline and one display example only.
+
+The integration suite further checks all 64 cell patterns, eight-dot
+rejection, long words and pathological indentation, grade fallback,
+front matter, literal XML escaping, unsupported TeX, 1,800 deterministic
+generated inputs, recursion and size limits, cancellation and equivalence
+between manuscript and snapshot exports.
