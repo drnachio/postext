@@ -1301,3 +1301,41 @@ are distinct from the original kernel module distributed with the
 JavaScript API. WASM declared no imports. The standalone C11 example
 opened the Lantern with empty PATH and reported two pages, two spreads,
 one converged layout pass and no composition diagnostics.
+
+### Vector art in PDF
+
+Follow the [control run](BENCHMARKS.md#vector-artwork-controls) and
+preserve both directories. Repeat with the current probe and run the
+following checks. The strict pixel report intentionally fails on
+observable differences. Use the other three commands independently.
+
+```sh
+python3 rust/migration/pdf-diff.py "$out/wasm" "$out/candidate"
+python3 rust/migration/pdf-validate.py "$out/wasm/cases.ndjson" "$out/candidate" "$verapdf"
+python3 rust/migration/pdf-vector.py "$out/wasm" "$out/raster" "$out/candidate" --require-reuse --check-samples
+python3 rust/migration/pdf-paint.py "$out/wasm" "$out/candidate" --exact-pixels
+```
+
+* All 20 controls matched the structure reader. Figure tags include page
+  references, block placement, bounds and a Unicode alternative. The
+  text in 89 is selectable and matches the control reader's glyph
+  positions within the existing tolerance. [39 machine checks passed](results/pdf/vector-validators.ndjson).
+  The CLI's six Lantern variants also passed ten independent checks.
+* [Art crops at 288 dpi](results/pdf/vector-art.ndjson) were identical
+  for 12 pages, including all eight placements on 76. The eight pages
+  share one form and no image stream. Eighteen documents use vector
+  paths. A PDF/A-1 opacity group on 87 and a blur on 88 use the
+  whole-image CPU fallback. Strict opacity and resource limits can
+  reject a drawing instead. Text whose glyph order or font cannot be
+  mapped for extraction can be outlined with a diagnostic.
+* All [27 full pages](results/pdf/vector-pixels.ndjson) differ at least
+  at some pixels. Distinguish the existing text antialiasing and edge
+  differences from the larger paint differences in the art crops. On
+  77, opacity applies once to the composited group. On 80 and 81 the
+  normalized gradient is transformed with the bounding box. The host
+  emitted a missing image for 84 and 88. The Rust writer keeps both.
+  On the 23 specified interior samples, the largest channel error
+  against independent color calculations was 3/255 (limit 4).
+  These points cannot certify the entire surface. Keep
+  [#2454](https://github.com/drnachio/postext/issues/2454) open for
+  host behavior, alpha, gradients and unresolved pixel differences.

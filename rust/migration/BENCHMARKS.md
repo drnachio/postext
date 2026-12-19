@@ -1303,6 +1303,29 @@ at 288 dpi including all placements.
 python3 rust/migration/pdf-vector.py "$out/wasm" "$out/raster" "$out/candidate" --require-reuse
 ```
 
+#### Same-host repeat with native vector forms
+
+The [initial release build](baseline/pdf-vector-raster-release.json) also
+ran under contention. After encoding had stopped, run all four release
+paths in sequence on the same M4. Use the pre-change binary from
+`aa92cffeb` for `raster`, then build the current probe and rerun it in a
+fresh directory for `candidate`. The inputs and emitted files in each
+series were identical to the respective earlier runs. Each cell below
+shows 101 warm exports from the retained composition in milliseconds
+(p50/p95/p99), plus output bytes. CPU time for layout is separate.
+
+| Implementation | 71, four shapes | 76, eight placements | 90, one placement | Process peak KiB |
+| --- | ---: | ---: | ---: | ---: |
+| [Raster](baseline/pdf-vector-quiet-raster.json) | 2.112/2.247/2.323 · 18,255 | 30.431/31.865/32.449 · 153,382 | 30.115/30.696/30.755 · 147,409 | 12,448 |
+| [Native forms](baseline/pdf-vector-quiet-rust.json) | 0.133/0.176/0.227 · 11,371 | 1.673/1.841/2.119 · 26,391 | 1.337/1.462/1.514 · 19,750 | 12,432 |
+| [WASM host](baseline/pdf-vector-quiet-wasm.json) | 4.996/6.903/7.884 · 11,687 | 9.744/11.036/11.796 · 22,409 | 7.489/8.041/8.553 · 17,871 | 418,288 |
+| [Addon host](baseline/pdf-vector-quiet-native.json) | 5.031/6.406/7.619 · 11,687 | 9.759/10.800/12.104 · 22,409 | 7.405/8.224/13.925 · 17,871 | 411,968 |
+
+Peak RSS is the high-water mark over all 20 controls from macOS
+`/usr/bin/time -l` divided by 1,024. The Node processes include both
+the host and the publication libraries. The reduction in repeated art
+cost is specific to these paths. See [visual differences and exceptions](CONFORMANCE.md#vector-art-in-pdf).
+
 ### Word publication before the Rust writer
 
 Capture all three variants from the public 1.x API. The CLI's existing

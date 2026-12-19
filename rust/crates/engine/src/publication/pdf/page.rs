@@ -264,11 +264,13 @@ impl<'a> Output<'a> {
             }
             Command::Glyphs(r) => self.letters(p, r)?,
             Command::Image(image) => {
+                self.tags.place(p.state.tag, p.id, p.state.map.bounds(image.destination()), self.scale, p.height);
                 self.tags.begin(&mut p.data, p.state.tag, p.index, p.id)?;
                 self.image(&mut p.data, image)?;
                 p.end(self.target.tagged);
             }
             Command::Vector(bounds, svg, _) => {
+                self.tags.place(p.state.tag, p.id, p.state.map.bounds(bounds), self.scale, p.height);
                 self.tags.begin(&mut p.data, p.state.tag, p.index, p.id)?;
                 self.vector(&mut p.data, bounds, svg)?;
                 p.end(self.target.tagged);

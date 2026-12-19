@@ -863,8 +863,16 @@ under the strict policy. Use `viewer_actions = Some(false)` for a
 script-free interactive file. The `forms` API evaluates the same
 expressions in process.
 
-The current illustrated path decodes SVG on CPU and reports
-`pdfRasterizedSvg`. Advanced plate workflows, complex scripts inside
+With the `raster` feature, the PDF backend writes supported SVG drawings
+as reusable vector forms, including gradients, clipping, strokes and
+transparency where the target permits it. It embeds selectable SVG text
+when the registered glyphs and source order can be represented directly.
+Check `pdfOutlinedSvgText` for text converted to outlines. Filters and
+other unsupported effects use a bounded, whole-picture CPU render with
+`pdfRasterizedSvg`. Strict opaque profiles can reject transparency.
+No image or font is fetched from the host.
+
+Advanced plate workflows, complex scripts inside
 form fields, production preflight and human accessibility review need
 independent qualification. The [coverage log](../../migration/CONFORMANCE.md#rust-pdf-writer)
 lists actual files and validators. A validation tool is never started

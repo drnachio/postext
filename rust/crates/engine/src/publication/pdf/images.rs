@@ -6,9 +6,20 @@ use crate::{Error, Rect, Result, publication::media::Asset, vdt::Image};
 use std::{collections::BTreeMap, fmt::Write};
 use uuid::Uuid;
 
+#[derive(Clone, Copy)]
+struct Placement {
+    index: usize,
+    // Raster XObjects have a unit square and a bottom-left origin.
+    // Vector forms retain the top-left origin and units of the SVG.
+    vector: Option<(f64, f64)>,
+}
+struct Embedded {
+    id: Ref,
+    vector: Option<(f64, f64)>,
+}
 #[derive(Default)]
 pub(super) struct Images {
-    names: BTreeMap<(Uuid, u32, u32), usize>,
+    names: BTreeMap<(Uuid, u32, u32), Placement>,
     ids: Vec<Ref>,
 }
 impl Images {
@@ -36,40 +47,57 @@ impl Output<'_> {
         let svg = asset.mime == "image/svg+xml";
         let size = |n: f64| if svg { (n * self.scale * self.options.dpi / 72.).ceil().max(1.) as u32 } else { 0 };
         let key = (Uuid::new_v5(&Uuid::NAMESPACE_OID, &asset.bytes), size(r.width), size(r.height));
-        let index = if let Some(&id) = self.images.names.get(&key) {
-            id
+        let reusable = (key.0, 0, 0);
+        let placement = if let Some(&p) = self.images.names.get(&reusable).or_else(|| self.images.names.get(&key)) {
+            p
         } else {
-            let id = self.embed(&asset, svg, key.1, key.2)?;
-            let index = self.images.ids.len();
+            let Embedded { id, vector } = self.embed(&asset, svg, key.1, key.2)?;
+            let p = Placement { index: self.images.ids.len(), vector };
             self.images.ids.push(id);
-            self.images.names.insert(key, index);
-            index
+            self.images.names.insert(if vector.is_some() { reusable } else { key }, p);
+            p
         };
-        writeln!(out, "q {} 0 0 {} {} {} cm /I{index} Do Q", Num(r.width), Num(-r.height), Num(r.x), Num(r.bottom()))?;
+        let (w, h, y) = if let Some((w, h)) = placement.vector {
+            (r.width / w, r.height / h, r.y)
+        } else {
+            (r.width, -r.height, r.bottom())
+        };
+        writeln!(out, "q {} 0 0 {} {} {} cm /I{} Do Q", Num(w), Num(h), Num(r.x), Num(y), placement.index)?;
         Ok(())
     }
     #[cfg(not(feature = "raster"))]
-    fn embed(&mut self, _asset: &Asset, _svg: bool, _width: u32, _height: u32) -> Result<Ref> {
+    fn embed(&mut self, _asset: &Asset, _svg: bool, _width: u32, _height: u32) -> Result<Embedded> {
         Err(Error::Unsupported("enable raster to include images in PDF".into()))
     }
     #[cfg(feature = "raster")]
-    fn embed(&mut self, asset: &Asset, svg: bool, width: u32, height: u32) -> Result<Ref> {
+    fn embed(&mut self, asset: &Asset, svg: bool, width: u32, height: u32) -> Result<Embedded> {
         use crate::{Color, Diagnostic, publication::raster::codec};
-        let original;
         let (w, h, pixels) = if svg {
+            self.cancel.check()?;
+            let tree = codec::parse_svg(self.book.view, &asset.bytes)?;
+            let size = tree.size();
+            let Some(reason) = self.vector_fallback(tree.root(), 0)? else {
+                return Ok(Embedded {
+                    id: self.write_vector(&tree)?,
+                    vector: Some((size.width().into(), size.height().into())),
+                });
+            };
             if u64::from(width) * u64::from(height) > self.options.max_pixels {
                 return Err(Error::Limit("raster pixels"));
             }
-            let tree = codec::parse_svg(self.book.view, &asset.bytes)?;
-            let size = tree.size();
+            if reason == "opaque profile" {
+                self.log
+                    .push(Diagnostic::warning("pdfaTransparency", "flattened SVG transparency for an opaque target"));
+            }
             let mut canvas = resvg::tiny_skia::Pixmap::new(width, height).ok_or(Error::Limit("raster pixels"))?;
             let transform =
                 resvg::tiny_skia::Transform::from_scale(width as f32 / size.width(), height as f32 / size.height());
             resvg::render(&tree, transform, &mut canvas.as_mut());
-            original = canvas.take();
-            self.log
-                .push(Diagnostic::warning("pdfRasterizedSvg", format!("rendered SVG at {width} by {height} pixels")));
-            (width, height, original)
+            self.log.push(Diagnostic::warning(
+                "pdfRasterizedSvg",
+                format!("rendered SVG at {width} by {height} pixels ({reason})"),
+            ));
+            (width, height, canvas.take())
         } else {
             let bitmap = codec::decode(&asset.bytes, self.options.max_pixels)?;
             (bitmap.width, bitmap.height, bitmap.rgba)
@@ -111,6 +139,7 @@ impl Output<'_> {
             format!(" /SMask {id}")
         };
         let space = space.device();
-        self.file.stream(&format!("{fields} /ColorSpace /{space}{mask}"), &data, true)
+        let id = self.file.stream(&format!("{fields} /ColorSpace /{space}{mask}"), &data, true)?;
+        Ok(Embedded { id, vector: None })
     }
 }

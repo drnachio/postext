@@ -2,7 +2,7 @@
 //! assigned separately in each page's paint order. Entries in the reverse
 //! index point to their direct owner, including annotation objects.
 use super::{
-    file::{File, Ref, refs, string},
+    file::{File, Ref, refs, string, utf16},
     metadata::language,
     settings::Target,
 };
@@ -25,8 +25,15 @@ struct Node {
     children: Vec<Kid>,
     attrs: String,
 }
+struct Figure {
+    page: Ref,
+    rect: crate::Rect,
+    scale: f64,
+    height: f64,
+}
 #[derive(Default)]
 pub(super) struct Tags {
+    figures: BTreeMap<usize, Option<Figure>>,
     nodes: Vec<Node>,
     destinations: Vec<Ref>,
     items: Vec<Option<usize>>,
@@ -169,7 +176,7 @@ impl Tags {
                 if alt.trim().is_empty() {
                     log.push(Diagnostic::warning("pdfMissingAlt", format!("missing alternative for {}", item.key)))
                 } else {
-                    write!(t.nodes[node].attrs, " /Alt {}", string(alt))?
+                    write!(t.nodes[node].attrs, " /Alt <FEFF{}>", utf16(alt))?
                 }
             }
             if let Some(Object::Table(table)) = f.object.as_deref() {
@@ -239,6 +246,25 @@ impl Tags {
         self.links.insert((i, span), node);
         Some(node)
     }
+    /// Geometry is known at paint time, after all the enclosing frame
+    /// transforms. The figure's structure entry belongs to the occurrence,
+    /// even if the same form is painted on other pages.
+    pub fn place(&mut self, node: Option<usize>, page: Ref, rect: crate::Rect, scale: f64, height: f64) {
+        let Some(i) = node.filter(|&i| self.nodes[i].kind == "Figure") else { return };
+        self.figures
+            .entry(i)
+            .and_modify(|previous| {
+                if let Some(first) = previous {
+                    if first.page == page {
+                        first.rect = first.rect.union(rect)
+                    } else {
+                        // A single BBox cannot describe two physical pages.
+                        *previous = None
+                    }
+                }
+            })
+            .or_insert(Some(Figure { page, rect, scale, height }));
+    }
     pub fn begin(&mut self, out: &mut String, node: Option<usize>, page: usize, id: Ref) -> Result<()> {
         if let Some(n) = node {
             let mcid = self.content[page].len();
@@ -277,6 +303,10 @@ impl Tags {
             cancel.check()?;
             let parent = node.parent.map_or(root, |p| nodes[p]);
             let mut s = format!("<< /Type /StructElem /S /{} /P {parent}{}", node.kind, node.attrs);
+            if let Some(Some(f)) = self.figures.get(&i) {
+                let bounds = super::path::bounds(f.rect, f.scale, f.height);
+                write!(s, " /Pg {} /A << /O /Layout /BBox {bounds} /Placement /Block >>", f.page)?;
+            }
             if let Some((new, old)) = ns {
                 let space = if matches!(node.kind, "BlockQuote" | "Code") { old } else { new };
                 write!(s, " /NS {space}")?;

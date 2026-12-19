@@ -17,35 +17,37 @@ pub(super) fn path(s: &mut String, p: Path<'_>) -> Result<()> {
     match p {
         Path::Rect(r) => rect(s, r)?,
         Path::Rule(a, b) => writeln!(s, "{} {} m {} {} l", Num(a.x), Num(a.y), Num(b.x), Num(b.y))?,
-        Path::Contours(seq) => {
-            let mut last = Point::ZERO;
-            let mut start = last;
-            for step in seq {
-                match *step {
-                    PathElement::Move(p) => {
-                        writeln!(s, "{} {} m", Num(p.x), Num(p.y))?;
-                        start = p;
-                        last = p
-                    }
-                    PathElement::Line(p) => {
-                        writeln!(s, "{} {} l", Num(p.x), Num(p.y))?;
-                        last = p
-                    }
-                    PathElement::Quad(q, p) => {
-                        let a = Point::new((last.x + 2. * q.x) / 3., (last.y + 2. * q.y) / 3.);
-                        let b = Point::new((p.x + 2. * q.x) / 3., (p.y + 2. * q.y) / 3.);
-                        cubic(s, a, b, p)?;
-                        last = p
-                    }
-                    PathElement::Cubic(a, b, p) => {
-                        cubic(s, a, b, p)?;
-                        last = p
-                    }
-                    PathElement::Close => {
-                        s.push_str("h\n");
-                        last = start
-                    }
-                }
+        Path::Contours(seq) => contours(s, seq.iter().copied())?,
+    }
+    Ok(())
+}
+pub(super) fn contours(s: &mut String, seq: impl IntoIterator<Item = PathElement>) -> Result<()> {
+    let mut last = Point::ZERO;
+    let mut start = last;
+    for step in seq {
+        match step {
+            PathElement::Move(p) => {
+                writeln!(s, "{} {} m", Num(p.x), Num(p.y))?;
+                start = p;
+                last = p
+            }
+            PathElement::Line(p) => {
+                writeln!(s, "{} {} l", Num(p.x), Num(p.y))?;
+                last = p
+            }
+            PathElement::Quad(q, p) => {
+                let a = Point::new((last.x + 2. * q.x) / 3., (last.y + 2. * q.y) / 3.);
+                let b = Point::new((p.x + 2. * q.x) / 3., (p.y + 2. * q.y) / 3.);
+                cubic(s, a, b, p)?;
+                last = p
+            }
+            PathElement::Cubic(a, b, p) => {
+                cubic(s, a, b, p)?;
+                last = p
+            }
+            PathElement::Close => {
+                s.push_str("h\n");
+                last = start
             }
         }
     }

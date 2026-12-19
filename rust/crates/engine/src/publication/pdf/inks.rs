@@ -119,13 +119,19 @@ impl<'a> Inks<'a> {
     }
     pub fn set(&mut self, out: &mut String, color: Color, stroke: bool, large: bool) -> Result<()> {
         let color = self.flatten(color)?;
-        let over = self.press.is_some()
-            && (self.policy.overprints(color) || (self.policy.overprint_black && color.opaque() == Color::BLACK));
+        let over = self.overprint(color);
         if color.a != 255 || over {
             let n = self.alpha.len();
             let id = self.alpha.entry((color.a, over)).or_insert(n);
             writeln!(out, "/G{id} gs")?;
         }
+        self.paint(out, color, stroke, large)
+    }
+    pub(super) fn overprint(&self, color: Color) -> bool {
+        self.press.is_some()
+            && (self.policy.overprints(color) || (self.policy.overprint_black && color.opaque() == Color::BLACK))
+    }
+    pub(super) fn paint(&self, out: &mut String, color: Color, stroke: bool, large: bool) -> Result<()> {
         if let Some(t) = &self.press {
             if let Some(Separation::Spot(s)) = self.policy.authored(color) {
                 let id = self.spots[&s.name];

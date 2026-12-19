@@ -14,6 +14,8 @@ mod page;
 mod path;
 mod settings;
 mod tags;
+#[cfg(feature = "raster")]
+mod vector;
 
 use super::{ExportOptions, book::Book};
 use crate::{CancellationToken, Diagnostic, Error, Result, Snapshot, Stage, runtime::Job};

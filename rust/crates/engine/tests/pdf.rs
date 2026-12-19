@@ -200,8 +200,9 @@ fn bundled_illustration_uses_only_registered_media() {
         let pdf = inspect(&a.bytes);
         assert_eq!(pdf.matches("/Type /Page ").count(), v.page_count());
         assert!(pdf.contains("/Figure") && pdf.contains("/Alt "));
-        assert!(pdf.contains("/Subtype /Image"));
-        assert!(a.diagnostics.iter().any(|d| d.code == "pdfRasterizedSvg"));
+        assert!(pdf.contains("/Subtype /Form ") && !pdf.contains("/Subtype /Image"));
+        assert!(pdf.contains("/O /Layout /BBox [") && pdf.contains("/Placement /Block"));
+        assert!(!a.diagnostics.iter().any(|d| d.code == "pdfRasterizedSvg"));
     }
     #[cfg(not(feature = "raster"))]
     assert!(matches!(result, Err(Error::Unsupported(_))));
