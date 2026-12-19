@@ -109,7 +109,7 @@ impl Composer {
         let pad = length("paddingX", size * 0.3);
         let ascent = size * 0.8 + length("paddingTop", y) + border;
         let descent = size * 0.25 + length("paddingBottom", y) + border;
-        let field = span.attrs.get("field").filter(|s| !s.trim().is_empty()).map(|s| Arc::from(s.as_str()));
+        let field = span.attrs.get("field").map(|s| s.trim()).filter(|s| !s.is_empty()).map(Arc::from);
         let mut placed = None;
         let mut actual = 0.;
         let label = label.trim();

@@ -8,6 +8,7 @@ pub mod color;
 mod error;
 pub mod exercises;
 pub mod font;
+pub mod forms;
 pub mod geometry;
 pub mod interactive;
 pub mod language;

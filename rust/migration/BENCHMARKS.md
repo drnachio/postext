@@ -1163,3 +1163,17 @@ with resolved number styles and checks outside the timed interval.
 [WASM host](baseline/fields-wasm.json) 0.1546/0.2112/0.6648.
 [Addon host](baseline/fields-native.json) 0.1634/0.2596/0.6490.
 Both hosts use the same JavaScript format routine at this boundary.
+
+Native replay from the same directory with no JS executable on PATH
+
+```sh
+cargo build --manifest-path rust/Cargo.toml --release --locked -p postext-engine --example field_probe
+env PATH='' rust/target/release/examples/field_probe --bench < "$out/fields-wasm"
+```
+
+[Native Rust](baseline/fields-rust.json) matched all 932 records and
+took 0.0613/0.0620/0.0684 ms for the 910-value formatting loop
+(101 observations, same M4). Rust takes a typed number format. Parsing
+field expressions and comparing normalized values happen separately.
+These figures do not include glyph shaping, PDF generation, reader
+actions or loading the library.

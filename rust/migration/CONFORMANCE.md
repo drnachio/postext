@@ -1171,3 +1171,16 @@ Both updated hosts agree. The two adjacent targets in 39 now occupy
 missing URL remains visible when comparing to the frozen control.
 Check the new hit, RTL, HTML and PDF tests and the Rust interactive
 suite. The latter also verifies the punctuation's own source extent.
+
+### Interactive form values
+
+`field-host.mjs` obtains normalized field definitions from the public
+composition path and display strings from `formatFieldNumber`. The Rust
+`field_probe` parses the Markdown and compares the typed field, parsed
+calculation tree, distinct dependency order, flags, options and formatting.
+All 22 field definitions and all 910 display strings match both controls
+([replay instructions](BENCHMARKS.md)). The `forms` integration tests
+also exercise bounded nesting, unknown operators, nonfinite operands
+and negative rounding ties. Field evaluation takes a caller-provided
+lookup function. It never evaluates source as code. PDF viewer actions
+and appearance streams are separate publication checks.
