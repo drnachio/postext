@@ -1140,3 +1140,26 @@ documented in [conformance](CONFORMANCE.md).
 | --- | --- | --- |
 | 34 Calculated totals | 16.522/18.298/19.939 | 16.196/18.204/19.209 |
 | 36 Localized currency | 18.202/19.089/19.860 | 17.913/18.529/18.763 |
+
+### Form values before native calculation and number formatting
+
+From the repository root with built packages, use each actual host.
+The probe compares 910 number, language and separator combinations and
+the normalized field returned in 22 composed examples. Both produced
+identical records including malformed expressions, repeated names,
+nested calls, signed constants and field references.
+
+```sh
+for be in wasm native
+do
+  POSTEXT_ENGINE="$be" node rust/migration/field-host.mjs \
+    > "$out/fields-$be" 2> "$out/fields-$be.json"
+done
+cmp "$out/fields-wasm" "$out/fields-native"
+```
+
+Warm 101-sample p50/p95/p99 in milliseconds per 910 formatted values,
+with resolved number styles and checks outside the timed interval.
+[WASM host](baseline/fields-wasm.json) 0.1546/0.2112/0.6648.
+[Addon host](baseline/fields-native.json) 0.1634/0.2596/0.6490.
+Both hosts use the same JavaScript format routine at this boundary.

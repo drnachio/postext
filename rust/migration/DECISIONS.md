@@ -774,3 +774,16 @@ placeholder and its full authored range. Store the box, nested glyphs
 and field metadata in the native run. Emit the border and label through
 the shared painter. PDF adds a widget at that same location. No binding
 should measure a form or interpret its dimensions.
+
+## 034 — Parse form expressions in the engine
+
+A native editor, a print proof and a fillable PDF need the same field
+values and dependency lists. Read only the existing five-operation
+expression grammar, with explicit depth and size bounds. Expose a typed
+tree and an in-process numeric evaluator for Rust clients. Field names
+are data. Do not evaluate a script from the source. When interactive
+PDF permits viewer actions, serialize only these recognized operations
+and escape each literal. Archival profiles omit all actions or reject
+the request when strict. Keep editable full-font resources distinct from
+page subsets and honor the font embedding bits. Use the same positioned
+glyphs and widths for the visible appearance when the value is replaced.
