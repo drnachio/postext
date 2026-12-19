@@ -103,6 +103,26 @@ function verapdf(bytes: Uint8Array, flavour: string): string {
 }
 
 describe('PDF/A conformance (#1962)', () => {
+  it('retains the normal checkbox states and strips alternate appearances only for archives (#2452)', async () => {
+    const markdown = ':chip[ ]{style="field" field="accept" kind="checkbox" on="1" tooltip="Accept"}';
+    for (const [part, flavour] of [['pdfa-2u', '2u'], ['pdfa-4', '4'], [undefined, '']] as const) {
+      const conformance: PdfConformance[] = part ? [part] : [];
+      const doc = buildDocument({ markdown, metadata }, { ...base, pdfGeneration: { conformance } });
+      const bytes = await renderToPdf(doc, { fontProvider });
+      const pdf = await PDFDocument.load(bytes);
+      const widget = pdf.getPages()[0]!.node.lookup(PDFName.of('Annots'), PDFArray).lookup(0, PDFDict);
+      const ap = widget.lookup(PDFName.of('AP'), PDFDict);
+      const normal = ap.lookup(PDFName.of('N'), PDFDict);
+      expect(normal.has(PDFName.of('Off'))).toBe(true);
+      expect(normal.has(PDFName.of('1'))).toBe(true);
+      expect(ap.has(PDFName.of('D'))).toBe(!part);
+      if (part) {
+        expect(ap.has(PDFName.of('R'))).toBe(false);
+        if (hasVerapdf) expect(verapdf(bytes, flavour)).toContain('PASS');
+      }
+    }
+  });
+
   it('declares PDF/A-2u and PDF/UA-1 in one XMP packet, with an sRGB output intent', async () => {
     const { bytes, warnings } = await render(['pdfa-2u', 'pdfua-1']);
     expect(String.fromCharCode(...bytes.subarray(0, 8))).toBe('%PDF-1.7');

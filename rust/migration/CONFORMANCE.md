@@ -1139,3 +1139,14 @@ initially differs in word geometry for 10 of 14 cases, two plain text
 readbacks, two structure trees and one URL list. The original host drops
 the second destination in `[a](https://a.com)[b](https://b.com)`.
 Keep the controls unchanged and describe each fix and retained difference.
+
+### Existing PDF host correction (#2452)
+
+The new checkbox test failed first on the public host (a down
+appearance remained). Restricting the archival annotation dictionary
+to the normal appearance leaves both Off and the custom on state 1
+intact. The non-archival widget retains its down appearance. On rebuild,
+both hosts again agreed byte for byte with each other. Relative to the
+frozen 1.149.1 controls, only 32 and 37 changed. The 29 original and 16
+additional profile checks all passed on the updated output. With veraPDF
+enabled the package suite passed 1,020 tests with two skips.

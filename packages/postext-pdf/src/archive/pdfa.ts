@@ -129,7 +129,7 @@ function writeOutputIntent(pdfDoc: PDFDocument, printMode: PrintColorMode | unde
   if (!intents) pdfDoc.catalog.set(PDFName.of('OutputIntents'), list);
 }
 
-/** Every annotation printable and shown (PDF/A 6.3.2). */
+/** Keep annotations printable (6.3.2) with only their normal appearance (6.3.3). */
 function printAnnotations(pdfDoc: PDFDocument): number {
   let n = 0;
   for (const page of pdfDoc.getPages()) {
@@ -137,6 +137,11 @@ function printAnnotations(pdfDoc: PDFDocument): number {
     for (const ref of annots?.asArray() ?? []) {
       const annot = pdfDoc.context.lookup(ref);
       if (!(annot instanceof PDFDict)) continue;
+      // A checkbox's /N dictionary holds both its on and off states.
+      // Keep that entire dictionary while removing press and hover effects.
+      const appearance = annot.lookupMaybe(PDFName.of('AP'), PDFDict);
+      appearance?.delete(PDFName.of('D'));
+      appearance?.delete(PDFName.of('R'));
       const f = annot.lookupMaybe(PDFName.of('F'), PDFNumber)?.asNumber() ?? 0;
       // Print on; Invisible, Hidden, NoView and ToggleNoView off.
       const next = (f | 4) & ~(1 | 2 | 32 | 256);
