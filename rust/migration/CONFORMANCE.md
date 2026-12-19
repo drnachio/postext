@@ -775,3 +775,17 @@ Agreement here establishes consistency of the new clients. The independent
 cancellation and packaging for each target remain separate gates. The 1.x
 JavaScript main exports and Python command client continue to work without
 the additional artifacts.
+
+### Scholarly reference gates
+
+The two 1.149.1 host configurations produced identical records for all
+78 cases, including all XML, figures, warnings, deposits and ZIP bytes.
+The two default scholarly fixtures matched their committed originals.
+Both Lantern XML files matched the independently captured Bun CLI files.
+The eight official NLM grammars accepted 77 of the 78 outputs. Case 77
+is The Lantern written as a JATS Publishing 1.4 article. Its `front`
+contains only `article-meta`. The journal identifier and ISSN required
+in `journal-meta` are absent from this book. Keep this failure visible.
+The reference validation command intentionally returns nonzero. The
+corresponding BITS book is valid. These are pre-migration observations,
+independent of native writer coverage.

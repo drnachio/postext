@@ -596,3 +596,39 @@ must trigger a diagnostic and preserve the whole formula as TeX. Never
 silently drop a term, send a formula to a service or start a speech runtime.
 Keep the math parser independent of the output encoding for reuse in
 semantic and accessible publications. Limit formula depth and overall work.
+
+## 029 — Preserve scholarly metadata, article structure and delivery assets
+
+Resolve JATS articles and BITS books from the same parsed manuscript,
+counter plan, resource provider, equation tree and reference inventory.
+Use one XML identifier registry per publication. Preserve explicit IDs,
+deduplicate generated ones deterministically and resolve forward targets
+before writing inline references. Read the article's YAML and the book's
+front and back matter from the source. Never manufacture a journal, ISSN,
+DOI, author, alt text or legal statement to satisfy a grammar. Carry
+missing-field and reference findings alongside the result. Consumers
+must be able to reject a deficient manuscript before submission.
+
+Support the established [Publishing](https://jats.nlm.nih.gov/publishing/1.4/),
+[Archiving](https://jats.nlm.nih.gov/archiving/1.3/) and
+[Authoring](https://jats.nlm.nih.gov/articleauthoring/1.4/) branches of JATS,
+and the [BITS book extension](https://jats.nlm.nih.gov/extensions/bits/2.2/).
+Version, profile, formula and citation choices are request options.
+Serialize text separately from markup, preserve significant whitespace,
+and emit namespace-prefixed MathML from native nodes. Avoid parsing TeX
+through a browser. Keep native schema-independent checks separate from
+offline validation with the NLM DTDs. No external entities are resolved
+by the library.
+
+Return XML and companion files in memory. Package only completed,
+bounded, unambiguously named members using the shared ZIP writer.
+Use the same fixed UTC date on every platform, including systems that
+would convert a Date to a different DOS local time. Any supplied PDF is
+opaque. A [Crossref deposit](https://www.crossref.org/documentation/schema-library/markup-guide-metadata-segments/)
+is an XML artifact only. The caller supplies the registrant, resource
+URL, contact details and timestamp. The engine never registers a DOI
+or transmits a document.
+
+Keep the reference citation processor's scope explicit. The repository's
+numbered fixture demonstrates first-citation order. Formatting arbitrary
+CSL styles is a separate capability that requires its own parity tests.

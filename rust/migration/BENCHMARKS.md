@@ -785,3 +785,37 @@ for backend in wasm native; do
 done
 python3 rust/migration/math-report.py "$work/math-wasm" "$work/math-native"
 ```
+
+### Scholarly publication before migration
+
+[scholarly-host.mjs](scholarly-host.mjs) exercises the installed 1.149.1
+public JATS and BITS writers. It imports the same research article, book,
+numbered citation processor and resources as the package tests and opens
+The Lantern as a real bundle. It first compares the default XML with the
+checked-in fixtures. It captures 78 variants covering both versions of
+each vocabulary, the three tag sets, math and citation choices, PMC and
+SciELO profiles, companion assets, six archive results and one Crossref
+deposit. For each default article and book it times 101 serial publications
+and MECA encodings in memory. Opening the bundle and initializing the math
+engine are outside the timed operations.
+
+```sh
+# From the repository root, against a built copy of the reference package.
+work=$(mktemp -d)
+for backend in wasm native
+do
+  POSTEXT_ENGINE="$backend" node rust/migration/scholarly-host.mjs \
+    "$work/$backend" > "$work/$backend.json"
+done
+cmp "$work/wasm" "$work/native"
+python3 rust/migration/scholarly-validate.py "$work/wasm" "$dtd_directory"
+```
+
+Pass a directory containing unpacked NLM MathML3 DTDs for JATS 1.3 and
+1.4 and BITS DTDs 2.1 and 2.2. Validation uses `xmllint --nonet` with
+each local grammar and checks that every supplied image has a reference.
+The [first capture](baseline/scholarly-loaded.json) used Europe/Madrid
+and the existing M4 host while unrelated video jobs and Rust builds were
+running. It records output identity and raw observations. Exclude these
+timings from performance comparisons. With this environment the original
+writer encoded the fixed UTC zip date as 01:00 local time.
