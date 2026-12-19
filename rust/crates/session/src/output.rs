@@ -1,8 +1,7 @@
-use crate::{
-    Reply,
-    commands::{bad, flag, integer, number, text},
+use crate::commands::{bad, flag, integer, number, text, view};
+use postext_engine::{
+    CancellationToken, Error, ExportOptions, Format, Metadata, Publication, Rect, Result, Session, publication::braille,
 };
-use postext_engine::{CancellationToken, Companion, Error, ExportOptions, Format, Rect, Result, Snapshot};
 use serde_json::Value;
 
 const FORMATS: &[(&str, Format)] = &[
@@ -11,6 +10,8 @@ const FORMATS: &[(&str, Format)] = &[
     ("epub", Format::Epub),
     ("epub-fixed", Format::EpubFixed),
     ("svg", Format::Svg),
+    ("brf", Format::Brf),
+    ("pef", Format::Pef),
     #[cfg(feature = "course")]
     ("scorm", Format::Scorm),
     #[cfg(feature = "raster")]
@@ -25,11 +26,71 @@ pub fn formats() -> Vec<&'static str> {
     FORMATS.iter().map(|e| e.0).collect()
 }
 
-pub fn export(view: &Snapshot, req: &Value, companions: &mut Vec<Companion>) -> Result<Reply> {
+pub fn manuscript_formats() -> Vec<&'static str> {
+    FORMATS.iter().filter(|e| e.1.supports_manuscript()).map(|e| e.0).collect()
+}
+
+fn metadata(v: &Value) -> Result<Metadata> {
+    if !v.is_object() {
+        return Err(bad("metadata"));
+    }
+    let optional = |k| v.get(k).map_or(Ok(String::new()), |_| text(v, k).map(str::to_owned));
+    let list = |k: &str| -> Result<Vec<String>> {
+        let Some(value) = v.get(k) else { return Ok(vec![]) };
+        value
+            .as_array()
+            .ok_or_else(|| bad(k))?
+            .iter()
+            .map(|s| s.as_str().map(str::to_owned).ok_or_else(|| bad(k)))
+            .collect()
+    };
+    Ok(Metadata {
+        title: optional("title")?,
+        subtitle: optional("subtitle")?,
+        language: optional("language")?,
+        identifier: optional("identifier")?,
+        date: optional("date")?,
+        modified: optional("modified")?,
+        publisher: optional("publisher")?,
+        rights: optional("rights")?,
+        description: optional("description")?,
+        creators: list("creators")?,
+        subjects: list("subjects")?,
+    })
+}
+
+fn braille_options(v: &Value) -> Result<braille::Options> {
+    if !v.is_object() {
+        return Err(bad("braille"));
+    }
+    let settings = braille::Options::from_settings(v);
+    for (key, valid) in [
+        ("code", settings.code.is_some()),
+        ("grade", settings.grade.is_some()),
+        ("mathCode", settings.math_code.is_some()),
+        ("cellsPerLine", settings.cells_per_line.is_some()),
+        ("linesPerPage", settings.lines_per_page.is_some()),
+    ] {
+        if v.get(key).is_some() && !valid {
+            return Err(bad(key));
+        }
+    }
+    flag(v, "duplex", false)?;
+    flag(v, "omitImplicitTitle", false)?;
+    Ok(settings)
+}
+
+pub fn export(session: &Session, req: &Value) -> Result<Publication> {
     let name = text(req, "format")?;
     let (_, format) =
         FORMATS.iter().find(|f| f.0 == name).ok_or_else(|| Error::Unsupported(format!("export format {name}")))?;
     let mut options = ExportOptions::default();
+    if let Some(v) = req.get("metadata") {
+        options.metadata = metadata(v)?;
+    }
+    if let Some(v) = req.get("braille") {
+        options.braille = braille_options(v)?;
+    }
     options.page = integer(req, "page", 0)?;
     options.embed_fonts = flag(req, "embedFonts", options.embed_fonts)?;
     let quality = integer(req, "quality", options.quality as usize)?;
@@ -44,7 +105,9 @@ pub fn export(view: &Snapshot, req: &Value, companions: &mut Vec<Companion>) -> 
         options.region = Some(Rect::new(number(r, "x")?, number(r, "y")?, number(r, "width")?, number(r, "height")?));
     }
     options.max_bytes = integer(req, "maxBytes", options.max_bytes)?.min(super::MAX_OUTPUT);
-    let publication = view.export_with(*format, &options, &CancellationToken::new(), |_| {})?;
-    *companions = publication.files;
-    Ok(Reply::binary(publication.bytes))
+    let token = CancellationToken::new();
+    if format.supports_manuscript() && session.snapshot().is_none() {
+        return session.document().manuscript()?.export_with(*format, &options, &token, |_| {});
+    }
+    view(session)?.export_with(*format, &options, &token, |_| {})
 }

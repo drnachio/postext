@@ -19,10 +19,12 @@ export type Position = {chapter: number} & ({ utf8: number } | { utf16: number }
 export type SourceRange = { chapter: number; start: Offset; end: Offset };
 export type Affinity = 'upstream' | 'downstream';
 export type Writing = 'horizontal-tb' | 'vertical-rl' | 'vertical-lr';
-export type Format = 'html' | 'html-flow' | 'epub' | 'epub-fixed' | 'svg' | 'png' | 'jpeg' | 'webp' | 'scorm';
+export type Format = 'html' | 'html-flow' | 'epub' | 'epub-fixed' | 'svg' | 'png' | 'jpeg' | 'webp' | 'scorm' | 'brf' | 'pef';
 export interface Capabilities {
   version: number;
   formats: Format[];
+  /** These formats can be exported immediately after open(). */
+  manuscriptFormats?: Format[];
   maxHeader: number;
   maxInput: number;
   bundledFonts: boolean;
@@ -236,6 +238,28 @@ export interface Diagnostic {
   page: number | null;
 }
 export interface ExportOptions {
+  metadata?: {
+    title?: string;
+    subtitle?: string;
+    language?: string;
+    identifier?: string;
+    date?: string;
+    modified?: string;
+    publisher?: string;
+    rights?: string;
+    description?: string;
+    creators?: string[];
+    subjects?: string[];
+  };
+  braille?: {
+    code?: 'ueb' | 'fr' | 'es';
+    grade?: 1 | 2;
+    mathCode?: 'nemeth' | 'latex';
+    cellsPerLine?: number;
+    linesPerPage?: number;
+    duplex?: boolean;
+    omitImplicitTitle?: boolean;
+  };
   page?: number;
   region?: {x:number;y:number;width:number;height:number};
   dpi?: number;

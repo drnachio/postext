@@ -185,6 +185,8 @@ export class NativeSession {
       references:object[]; readingOrder:object[]}>('review');
   }
   /** Sidecars belong to the last successful export and expire on edit. */
+  /** Findings from the most recent successful export of this revision. */
+  exportDiagnostics() { return this.request<Diagnostic[]>('exportDiagnostics'); }
   companions() { return this.request<Companion[]>('companions'); }
   companion(index: number) { return this.request<Uint8Array>('companion', { index }); }
   export(format: Format, options: ExportOptions = {}) {

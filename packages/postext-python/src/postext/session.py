@@ -266,6 +266,10 @@ class Session:
         """Save the current document to a .postext archive in memory."""
         return self.request("bundle")
 
+    def export_diagnostics(self) -> list[Record]:
+        """Findings from the last successful export of this revision."""
+        return self.request("exportDiagnostics")
+
     def companions(self) -> list[Record]:
         """List sidecars retained by the last successful export until the next edit."""
         return self.request("companions")

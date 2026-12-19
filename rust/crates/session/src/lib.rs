@@ -10,7 +10,7 @@ mod inspect;
 mod interaction;
 mod output;
 
-use postext_engine::{Companion, Engine, Error, Session};
+use postext_engine::{Companion, Diagnostic, Engine, Error, Session};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 use std::sync::{
@@ -92,6 +92,7 @@ pub struct Host {
     files: BTreeMap<String, Arc<[u8]>>,
     file_bytes: usize,
     companions: Vec<Companion>,
+    export_diagnostics: Vec<Diagnostic>,
 }
 
 impl Host {

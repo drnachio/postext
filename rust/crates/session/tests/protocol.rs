@@ -135,3 +135,38 @@ fn handles_are_thread_local_single_use_and_never_reopen() {
     assert_ne!(b, a);
     assert_eq!(px_close(b), 1);
 }
+
+#[test]
+fn logical_publications_do_not_require_fonts_and_preserve_findings() {
+    let mut h = Host::default();
+    let info = json(&mut h, json!({"op":"capabilities"}), b"");
+    for name in ["brf", "pef"] {
+        assert!(info["manuscriptFormats"].as_array().unwrap().iter().any(|v| v == name));
+    }
+    let source = br"An equation $x^2+1$ and $\unknown{x}$.";
+    json(&mut h, json!({"op":"open","name":"A & B"}), source);
+    let diagnostics = json!({"op":"exportDiagnostics"});
+    assert_eq!(json(&mut h, diagnostics.clone(), b""), json!([]));
+    let binary = call(&mut h, json!({"op":"export","format":"brf"}), b"");
+    assert_eq!(binary.status, BINARY);
+    assert!(binary.bytes.ends_with(b"\r\n\x0c"));
+    let warnings = json(&mut h, diagnostics.clone(), b"");
+    assert_eq!(warnings[0]["code"], "braille.mathFallback");
+    for opts in [json!({"grade":3}), json!({"code":"en"}), json!({"duplex":42})] {
+        err(call(&mut h, json!({"op":"export","format":"pef","braille":opts}), b""), "configuration");
+    }
+    err(call(&mut h, json!({"op":"export","format":"svg"}), b""), "layout");
+    assert_eq!(json(&mut h, diagnostics.clone(), b""), warnings);
+    let record = call(
+        &mut h,
+        json!({"op":"export","format":"pef","metadata":{"title":"Café & Co","date":"2026-03-01"},
+        "braille":{"duplex":true,"mathCode":"latex","cellsPerLine":23}}),
+        b"",
+    );
+    assert_eq!(record.status, BINARY);
+    let xml = std::str::from_utf8(&record.bytes).unwrap();
+    assert!(xml.contains("<dc:title>Café &amp; Co</dc:title>"));
+    assert!(xml.contains("<dc:date>2026-03-01</dc:date>"));
+    assert!(xml.contains("duplex=\"true\"") && xml.contains("cols=\"23\""));
+    assert_eq!(json(&mut h, diagnostics, b""), json!([]));
+}

@@ -760,6 +760,9 @@ node rust/migration/session-diff.mjs "$wasm" "$addon" "$(command -v python3)" "$
 
 The first run on the reference Mac matched in all five environments across
 26 sessions, 205 replies and 690,336 raw result bytes per environment.
+With manuscript-only editions, 27 sessions, 211 replies and 692,489
+bytes per environment still match. This covers BRF and PEF before layout,
+metadata overrides, failed exports and retained publication diagnostics.
 The fixture set includes The Lantern, a virtual project, a multibyte edit,
 23 frame cases, geometry with positioned glyphs, carets and selections,
 stale edits, bad offsets, diagnostics and review, edited source and bundle,

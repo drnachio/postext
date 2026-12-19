@@ -51,7 +51,7 @@ pub fn summary(view: &Snapshot) -> Value {
         "reusedParagraphs":s.reused_paragraphs,"passes":s.passes,"composedPages":s.composed_pages,
         "reusedPages":s.reused_pages,"converged":s.converged}})
 }
-fn diagnostics(items: &[Diagnostic]) -> Value {
+pub(crate) fn diagnostics(items: &[Diagnostic]) -> Value {
     Value::Array(
         items
             .iter()

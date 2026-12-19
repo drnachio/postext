@@ -133,9 +133,11 @@ impl Host {
             return Err(bad("unexpected binary data"));
         }
         if op == "capabilities" {
-            return Ok(Reply::json(json!({"version":VERSION,"formats":output::formats(),
+            return Ok(Reply::json(
+                json!({"version":VERSION,"formats":output::formats(), "manuscriptFormats":output::manuscript_formats(),
                 "bundledFonts":cfg!(feature="bundled-fonts"),"pressProfiles":cfg!(feature="press-profiles"),
-                "maxInput":super::MAX_INPUT,"maxHeader":super::MAX_HEADER})));
+                "maxInput":super::MAX_INPUT,"maxHeader":super::MAX_HEADER}),
+            ));
         }
         if matches!(op, "font" | "file" | "open" | "bundledFonts") {
             if self.active.is_some() {
@@ -164,7 +166,8 @@ impl Host {
             "edit" | "preview" => {
                 let reply = interaction::edit(session, command, payload, op == "preview")?;
                 if op == "edit" {
-                    self.companions.clear()
+                    self.companions.clear();
+                    self.export_diagnostics.clear()
                 }
                 Ok(Reply::json(reply))
             }
@@ -175,7 +178,13 @@ impl Host {
                 Ok(Reply::binary(c.source.slice(start..end)?.into_owned().into_bytes()))
             }
             "bundle" => Ok(Reply::binary(session.document().to_bundle()?)),
-            "export" => output::export(view(session)?, command, &mut self.companions),
+            "export" => {
+                let publication = output::export(session, command)?;
+                self.companions = publication.files;
+                self.export_diagnostics = publication.diagnostics;
+                Ok(Reply::binary(publication.bytes))
+            }
+            "exportDiagnostics" => Ok(Reply::json(inspect::diagnostics(&self.export_diagnostics))),
             "companion" => self
                 .companions
                 .get(index(command, "index")?)

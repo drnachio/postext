@@ -32,7 +32,11 @@ const config={layout:{layoutType:'single'},bodyText:{hyphenation:{enabled:false}
 const first=[{op:'page',page:0,glyphs:true}];
 const edit={op:'edit',chapter:0,start:0,end:3,unit:'utf16',revision:0};
 const owl=data.example.indexOf('🦉');
+data.braille=String.raw`Read $x^2+1$ and $\unknown{x}$.`;
 const cases={
+  braille:[[{op:'open',name:'Salt & Water'},'braille'],[{op:'export',format:'brf'}],[{op:'exportDiagnostics'}],
+    [{op:'export',format:'pef',braille:{code:'fr',grade:2,duplex:true},metadata:{date:'2026-03-01',identifier:'id&<>'}}],
+    [{op:'exportDiagnostics'}],[{op:'companions'}]],
   book:[[{op:'open'},'book'],compose,first,[{op:'page',page:1,glyphs:true}],[{op:'fonts'}],
     [{op:'spread',spread:0}],[{op:'diagnostics'}],[{op:'preflight'}],[{op:'review'}],
     ...['html','html-flow','epub','epub-fixed','svg'].map(format=>[{op:'export',format}]),
@@ -55,6 +59,9 @@ for(const [id,markdown,settings] of boxes){
 }
 const suite={cases,inputs:Object.fromEntries(Object.entries(data).map(([k,v])=>[k,Buffer.from(v).toString('base64')]))};
 const reference=replay(addon,suite);
+assert.equal(reference.braille[2][0].code,'braille.mathFallback');
+assert.equal(reference.braille[4][0].code,'braille.gradeUnavailable');
+assert.match(Buffer.from(reference.braille[3].base64,'base64').toString(),/<dc:identifier>id&amp;&lt;&gt;<\/dc:identifier>/);
 assert.equal(reference.book[1].pages,2);
 assert.equal(reference.book[2].fragments[0].lines[0].text,'Chapter 1 Dusk');
 assert.equal(reference.edit[11].failure,'invalid-position');

@@ -152,7 +152,16 @@ source geometry, including visual reordering.
 | `preview`, `edit` | Supply `revision`, `chapter`, `unit`, `start`, `end` and raw UTF-8 replacement text. Preview may return null. An edit returns a new summary, affected rectangles, removed pages and source changes |
 | `source`, `bundle` | Fetch a chapter's original bytes, optionally sliced by byte `start` and `end`, or save the current book to memory |
 | `diagnostics`, `preflight`, `review` | Read layout findings, print suitability, contrast, reference and reading-order checks |
+| `exportDiagnostics` | Read publishing diagnostics for the last successful export of the current revision. A failed operation preserves them, a successful edit clears them |
 | `export`, `companions`, `companion` | Export a `format`, optionally restricting `page` and `region` for page formats. List sidecars by name, MIME type and size or read one by `index` until the next edit or successful export |
+
+Use `capabilities.manuscriptFormats` when available to discover exports
+that work immediately after opening the document. For example, request
+`{"op":"export","format":"pef","braille":{"code":"ueb","grade":2,"duplex":true},"metadata":{"date":"2026-03-01"}}`.
+The corresponding TypeScript and Python queries are
+`exportDiagnostics()` and `export_diagnostics()`. Always surface warnings
+about unavailable grades, unsupported symbols and formulas that require
+transcription. The BRF and PEF encoders receive explicit dates only.
 
 TypeScript edits default to UTF-16, Python edits to UTF-8. Both send explicit
 units. A failed edit leaves the previous snapshot available. For deferred
