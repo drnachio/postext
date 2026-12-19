@@ -302,7 +302,7 @@ mod tests {
         let first = ZipEntryInput { name: b"a", data: b"abcd", level: 0, dos_date: 33, dos_time: 0 };
         let empty = ZipEntryInput { name: b"b", data: b"", level: 6, ..first };
         let ok = zip(&[ZipEntryInput { ..first }, empty]);
-        assert_eq!(unzip(&ok, 4).unwrap()[1].data, []);
+        assert!(unzip(&ok, 4).unwrap()[1].data.is_empty());
         let extra = ZipEntryInput { name: b"c", data: &[b'x'; 2000], level: 6, ..first };
         let mut bytes = zip(&[first, extra]);
         // A bad declaration must not turn a zero remaining budget into unlimited inflation.

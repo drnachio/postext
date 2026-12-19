@@ -4,7 +4,8 @@ use super::*;
 use crate::paint::{OP_PUSH_CLIP_PATH, OP_SOLID, PATH_CLOSE, PATH_MOVE};
 
 fn fixture(rel: &str) -> Vec<u8> {
-    let base = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
+    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let base = if env!("CARGO_PKG_NAME") == "postext" { dir } else { dir.join("../../..") };
     std::fs::read(base.join(rel)).unwrap_or_else(|e| panic!("failed to read {rel}: {e}"))
 }
 

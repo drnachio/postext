@@ -564,3 +564,49 @@ script escaping, omitted answers, cancellation and repeated archive
 identity. A keyless unit intentionally has neither a grading target
 nor a score. A live accessibility and interoperability matrix with real
 LMS products, browser interaction and assistive technology is still open.
+
+### Standalone Rust SDK
+
+Use a fresh destination outside the checkout. The release step takes
+only workspace sources, registry dependencies, the SDK and the
+documented data files. Run the package verifier before any upload.
+
+```sh
+out=$(mktemp -d)
+export CARGO_TARGET_DIR="$out/target"
+cargo run --manifest-path rust/Cargo.toml --locked -p postext-package-sdk -- "$out/sdk"
+cargo package --manifest-path "$out/sdk/Cargo.toml"
+cargo test --manifest-path "$out/sdk/Cargo.toml" --all-features --all-targets
+cargo test --manifest-path "$out/sdk/Cargo.toml" --all-features --doc
+RUSTDOCFLAGS="-D warnings" cargo doc --manifest-path "$out/sdk/Cargo.toml" --no-deps --all-features
+python3 rust/migration/sdk-check.py "$out"/target/package/postext-*.crate --release --samples "$out/native.json"
+```
+
+The legacy command tests still need the matching executable. Set
+`POSTEXT_BIN` to select it explicitly. The Rust client check builds a
+new application outside the checkout against three paths. The first
+links the workspace engine with the local `core_maths` patch. The
+second uses the developer SDK with registry dependencies. The third
+extracts Cargo's actual archive and uses only that package and registry
+dependencies. All three applications run with empty PATH and missing
+home, temporary, cache and CLI paths. The verifier compares bytes and
+reports the first mismatch. SHA-256 is only a compact record of a run.
+Do not treat the diagnostic representation as a stable wire format.
+
+On the M4, [all three produced identical 6,442,528 bytes](results/sdk/comparison.txt)
+of data from the Lantern and a two-page exercise before and after a
+paragraph edit. This includes pages with shaped runs, glyph positions,
+source and selection maps, caret geometry, preflight, edit damage and
+nine native export modes. The registry consumer was 12,013,920 bytes
+including the optional faces, CPU renderer and course support. The
+archive was about 4.1 MiB compressed. These are local results. The
+four OS and architecture jobs and the post-publication registry test
+remain independent release gates.
+
+The staged archive includes the original tests and six small OpenType
+fixtures. The test helper locates the fixtures relative to the single
+registry package or the original workspace crate. The notices shipped
+with the archive include the [Unicode data licence](https://www.unicode.org/license.txt),
+[Roboto Flex](https://raw.githubusercontent.com/google/fonts/main/ofl/robotoflex/OFL.txt)
+and [Noto Color Emoji](https://raw.githubusercontent.com/google/fonts/main/ofl/notocoloremoji/OFL.txt)
+alongside the repository's existing font, ICC and language notices.

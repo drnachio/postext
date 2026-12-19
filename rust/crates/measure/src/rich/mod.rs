@@ -1315,7 +1315,8 @@ mod tests {
     use crate::word_measure::FaceSlot;
 
     fn load_font(reg: &mut ShaperRegistry, rel: &str, px: f64) -> FontSpec {
-        let base = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+        let base = if env!("CARGO_PKG_NAME") == "postext" { dir } else { dir.join("../../..") };
         let bytes = std::fs::read(base.join(rel)).unwrap_or_else(|e| panic!("read {rel}: {e}"));
         let face_id = reg.create_face(bytes, 0);
         assert_ne!(face_id, 0);

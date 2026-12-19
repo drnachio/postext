@@ -1,14 +1,11 @@
-# The Rust crate `postext` (#1595): typed functions over the self-contained
-# postext command line, as the Python package does (#1443). The engine is
-# TypeScript and needs a canvas, so the crate runs the executable of its own
-# version, downloaded from the GitHub Release on first use. Its version
-# follows the command line's: release.yml sets it with every release.
+# Develop against the canonical workspace. Use postext-package-sdk to
+# stage the self-contained registry package. release.yml owns its version.
 [package]
 name = "postext"
 version = "1.149.1"
 edition = "2024"
 rust-version = "1.88"
-description = "Typeset books from Rust with Postext: PDF, HTML, EPUB, page images, Word and InDesign from a .postext book or Markdown, through the self-contained postext command line."
+description = "In-process Markdown and .postext composition, editing, geometry and publication in Rust, with Postext command compatibility."
 license = "MIT"
 authors = ["Postext contributors"]
 homepage = "https://postext.dev/"
@@ -17,16 +14,22 @@ repository = "https://github.com/drnachio/postext"
 readme = "README.md"
 keywords = ["typesetting", "pdf", "epub", "markdown", "book"]
 categories = ["text-processing", "api-bindings"]
-include = ["src/**/*.rs", "tests/**/*.rs", "README.md", "LICENSE", "Cargo.toml"]
+include = ["src/**", "examples/**", "tests/**", "rust/crates/**", "packages/**", "README.md", "LICENSE", "Cargo.toml"]
 
 [features]
-default = ["download"]
+default = ["publication", "bundled-fonts", "download"]
+publication = ["postext-engine/publication"]
+raster = ["publication", "postext-engine/raster"]
+course = ["publication", "postext-engine/course"]
+press-profiles = ["postext-engine/press-profiles"]
+bundled-fonts = ["postext-engine/bundled-fonts"]
 # Download the executable from the GitHub Release on first use. Without it,
 # the crate runs POSTEXT_BIN or an executable already in the cache.
 download = ["dep:ureq", "dep:sha2"]
 
 [dependencies]
-serde_json = "1"
+postext-engine = { path = "../../rust/crates/engine", default-features = false }
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 tempfile = "3"
 sha2 = { version = "0.11", optional = true }
 ureq = { version = "3", optional = true }

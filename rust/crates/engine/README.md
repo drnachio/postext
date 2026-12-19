@@ -1,8 +1,10 @@
 # Postext in process
 
-The workspace crate `postext-engine` is the native entry point under development.
-It is additive to the released SDK. See the [migration gates](../../migration/README.md)
-before substituting it for a production host.
+The workspace crate `postext-engine` is the canonical native library.
+The [public SDK](../../../packages/postext-rust/README.md) exposes the same
+types under `postext::engine` and preserves the 1.x command builders.
+See the [migration gates](../../migration/README.md) before substituting
+it for a production host.
 
 ## Open a publication
 

@@ -465,6 +465,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "postext-package-sdk"
+version = "0.1.0"
+dependencies = [
+ "proc-macro2",
+ "serde_json",
+]
+
+[[package]]
 name = "postext-parse"
 version = "0.1.0"
 

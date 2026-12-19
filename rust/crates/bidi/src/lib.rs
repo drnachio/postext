@@ -1024,9 +1024,9 @@ mod tests {
     ];
 
     fn fixture_path(file: &str) -> PathBuf {
-        PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("../../../packages/postext/src/__tests__/fixtures/bidi")
-            .join(file)
+        let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+        let root = if env!("CARGO_PKG_NAME") == "postext" { dir } else { dir.join("../../..") };
+        root.join("packages/postext/src/__tests__/fixtures/bidi").join(file)
     }
 
     fn order_without(levels: &[u8], removed: &[bool]) -> Vec<usize> {

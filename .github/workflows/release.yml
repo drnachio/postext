@@ -57,7 +57,7 @@
 # 1. crates.io sets up trusted publishing only for a crate that exists, so
 #    the first version goes out by hand: with an API token from
 #    https://crates.io/settings/tokens (scope publish-new),
-#    `cargo login`, then `cd packages/postext-rust && cargo publish`.
+#    then publish the standalone SDK prepared by postext-package-sdk.
 # 2. On https://crates.io/crates/postext/settings add a trusted publisher:
 #    GitHub, owner drnachio, repository postext, workflow release.yml,
 #    environment crates-io. Then delete the token.
@@ -782,10 +782,8 @@ jobs:
           python -c "import postext; r = postext.pdf('book', out='book.pdf', offline=True); print(r.output); assert r.ok and r.output.pages == 1"
           head -c 5 book.pdf | grep -q '%PDF-'
 
-  # The Rust crate on crates.io (#1595): typed functions over the executable
-  # of its version, downloaded from the GitHub Release. Its tests run against
-  # that release first; trusted publishing (OIDC, see the header). Never
-  # fails the release.
+  # Publish a single Cargo package containing the native engine, private
+  # kernels and existing command client. Exercise it before requesting OIDC.
   crates:
     name: Publish on crates.io
     needs: [release, cli-release]
@@ -806,7 +804,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: v${{ needs.release.outputs.version }}
-          sparse-checkout: packages/postext-rust
+          sparse-checkout: |
+            packages/postext-rust
+            packages/postext-cli/fonts
+            packages/postext/icc
+            packages/postext/src/__tests__/fixtures/bidi
+            packages/postext-pdf/src/__tests__/fixtures
+            docs/examples/open-bundle
+            rust
       - run: rustup toolchain install stable --profile minimal && rustup default stable
       - id: published
         name: Already on crates.io?
@@ -816,11 +821,16 @@ jobs:
             echo "postext $VERSION is on crates.io already"
             echo "yes=true" >> "$GITHUB_OUTPUT"
           fi
-      - name: Test
+      - name: Stage and verify the standalone SDK
         if: steps.published.outputs.yes != 'true'
         env:
           POSTEXT_CACHE_DIR: ${{ runner.temp }}/postext-cache
-        run: cargo test --all-targets
+        run: |
+          cargo run --locked --manifest-path ../../rust/Cargo.toml -p postext-package-sdk -- "$RUNNER_TEMP/sdk"
+          cd "$RUNNER_TEMP/sdk"
+          cargo package
+          cargo test --all-features --all-targets
+          cargo test --all-features --doc
       - uses: rust-lang/crates-io-auth-action@v1
         if: steps.published.outputs.yes != 'true'
         id: auth
@@ -828,7 +838,7 @@ jobs:
         if: steps.published.outputs.yes != 'true'
         env:
           CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
-        run: cargo publish
+        run: cargo publish --locked --manifest-path "$RUNNER_TEMP/sdk/Cargo.toml"
 
   # `cargo add postext` and a PDF, from crates.io, on each system.
   crates-verify:
@@ -856,6 +866,12 @@ jobs:
           mkdir -p book && printf '# Hello\n\nFrom Rust.\n' > book/01.md
           cat > src/main.rs <<'RS'
           fn main() {
+              let engine = postext::Engine::with_bundled_fonts().expect("bundled fonts");
+              let source = postext::Document::markdown("A native paragraph.");
+              let view = engine.compose(&source).expect("native composition");
+              let epub = view.export(postext::Format::Epub).expect("native EPUB");
+              assert_eq!(view.page_count(), 1);
+              assert!(epub.bytes.starts_with(b"PK"));
               let r = postext::pdf("book").out("book.pdf").offline(true).run().expect("postext pdf");
               println!("{:?}", r.output());
               assert!(r.ok && r.output().and_then(|o| o.pages) == Some(1));

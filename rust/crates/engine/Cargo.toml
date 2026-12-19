@@ -11,6 +11,8 @@ publish = false
 default = ["publication"]
 # Embed the CC0 press profile catalog for offline use.
 press-profiles = []
+# Optional offline faces shared with the existing command line.
+bundled-fonts = []
 publication = ["dep:base64", "dep:uuid", "dep:roxmltree"]
 # Include immutable LMS playback code and the versioned SCORM schemas.
 course = ["publication"]

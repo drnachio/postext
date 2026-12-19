@@ -1,16 +1,19 @@
 name: Rust crate
 
-# The Rust crate (packages/postext-rust, #1595) on Linux, macOS and Windows:
-# its tests run the real executable of the crate's version, downloaded from
-# that GitHub Release (as `cargo add postext` users get it), so they need no
-# build of the command line. The engine's own Rust (rust/) is checked in
-# ci.yml's wasm job.
+# In-process SDK, standalone registry package and legacy command compatibility.
+# Only the command tests need the executable from the tagged release.
 
 on:
   pull_request:
     branches: [main, develop]
     paths:
       - packages/postext-rust/**
+      - packages/postext-cli/fonts/**
+      - packages/postext/icc/**
+      - packages/postext/src/__tests__/fixtures/bidi/**
+      - packages/postext-pdf/src/__tests__/fixtures/**
+      - docs/examples/open-bundle/**
+      - rust/**
       - .github/workflows/rust.yml
   workflow_dispatch:
 
@@ -40,7 +43,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: packages/postext-rust
+          sparse-checkout: |
+            packages/postext-rust
+            packages/postext-cli/fonts
+            packages/postext/icc
+            packages/postext/src/__tests__/fixtures/bidi
+            packages/postext-pdf/src/__tests__/fixtures
+            docs/examples/open-bundle
+            rust
       - run: rustup toolchain install stable --profile minimal --component clippy,rustfmt && rustup default stable
       - id: version
         shell: bash
@@ -52,6 +62,23 @@ jobs:
           key: postext-bin-${{ runner.os }}-${{ runner.arch }}-${{ steps.version.outputs.version }}
       - run: cargo test --all-targets
       - run: cargo test --doc
+      - run: cargo test --all-features --test native
+      - name: Run the in-memory example without a CLI
+        env:
+          POSTEXT_BIN: ${{ runner.temp }}/does-not-exist
+        run: cargo run --example native --no-default-features --features publication,bundled-fonts
+      - name: Verify the registry package and compare external consumers
+        if: matrix.os == 'ubuntu-latest'
+        env:
+          RUSTDOCFLAGS: -D warnings
+          CARGO_TARGET_DIR: ${{ runner.temp }}/sdk-target
+        run: |
+          cargo run --locked --manifest-path ../../rust/Cargo.toml -p postext-package-sdk -- "$RUNNER_TEMP/sdk"
+          cargo package --manifest-path "$RUNNER_TEMP/sdk/Cargo.toml"
+          cargo test --manifest-path "$RUNNER_TEMP/sdk/Cargo.toml" --all-features --all-targets
+          cargo test --manifest-path "$RUNNER_TEMP/sdk/Cargo.toml" --all-features --doc
+          cargo doc --manifest-path "$RUNNER_TEMP/sdk/Cargo.toml" --all-features --no-deps
+          python3 ../../rust/migration/sdk-check.py "$CARGO_TARGET_DIR"/package/postext-*.crate
       - name: Lint, format and docs
         if: matrix.os == 'ubuntu-latest'
         env:
@@ -72,10 +99,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: packages/postext-rust
+          sparse-checkout: |
+            packages/postext-rust
+            packages/postext-cli/fonts
+            packages/postext/icc
+            packages/postext/src/__tests__/fixtures/bidi
+            packages/postext-pdf/src/__tests__/fixtures
+            docs/examples/open-bundle
+            rust
       - shell: bash
         run: |
           MSRV=$(sed -n 's/^rust-version = "\(.*\)"/\1/p' Cargo.toml)
           rustup toolchain install "$MSRV" --profile minimal
-          cargo +"$MSRV" check --all-targets
+          cargo +"$MSRV" check --all-targets --all-features
           cargo +"$MSRV" check --no-default-features

@@ -1,0 +1,12 @@
+[package]
+name = "postext-package-sdk"
+description = "Stage the registry source package for the Postext Rust SDK"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+# Release tooling only. Token spans preserve comments, literals and source layout.
+proc-macro2 = { version = "1.0.107", features = ["span-locations"] }
+serde_json = "1"

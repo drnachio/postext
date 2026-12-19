@@ -3,6 +3,9 @@
 //! The application chooses the faces available to each engine. No font
 //! directory or network service is consulted implicitly. Font identifiers
 //! index a particular library and its derived snapshots.
+#[cfg(feature = "bundled-fonts")]
+mod bundled;
+
 use crate::{Error, Result};
 use postext_shaping::ttf_parser::{Face, Permissions, Tag};
 use std::collections::BTreeMap;

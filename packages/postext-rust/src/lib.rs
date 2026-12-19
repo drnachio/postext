@@ -1,7 +1,34 @@
-//! Typeset books from Rust with [Postext](https://postext.dev/): a
-//! print-ready PDF, HTML pages, an EPUB, page images, a Word document or an
-//! InDesign package from a `.postext` book, a book folder or loose Markdown
-//! files.
+//! Compose and edit books directly in Rust with [Postext](https://postext.dev/).
+//! The [engine] owns its fonts, documents, sessions and snapshots. No external
+//! executable, font service, JavaScript runtime or temporary files are used
+//! by these calls.
+//!
+//! ```
+//! # #[cfg(all(feature = "bundled-fonts", feature = "publication"))]
+//! # {
+//! use postext::{Engine, Edit, Format};
+//! let engine = Engine::with_bundled_fonts()?;
+//! let document = engine.open("A short story.".as_bytes())?;
+//! let mut session = engine.session(document)?;
+//! let first = session.compose()?;
+//! let update = session.edit(Edit::new(&first, 0, 2..7, "longer"))?;
+//! let view = &update.snapshot;
+//! assert_eq!(view.page_count(), 1);
+//! assert!(view.page(0).unwrap().bounds.width > 0.0);
+//! let epub = view.export(Format::Epub)?;
+//! assert!(epub.bytes.starts_with(b"PK"));
+//! # }
+//! # Ok::<_, postext::engine::Error>(())
+//! ```
+//!
+//! Use [Engine::new] and [Engine::register_font] for application-owned faces.
+//! [engine::Error] describes in-process errors. An unsupported operation never
+//! starts the command line implicitly.
+//!
+//! # Command compatibility
+//!
+//! Existing builders still provide the original command-line interface, including
+//! formats and options whose native coverage is in progress.
 //!
 //! ```no_run
 //! let report = postext::pdf("book.postext").out("book.pdf").set("page.dpi", 300).run()?;
@@ -14,7 +41,7 @@
 //! # Ok::<_, Box<dyn std::error::Error>>(())
 //! ```
 //!
-//! The crate drives the self-contained `postext` command line, the same
+//! The compatibility API drives the self-contained `postext` command line, the same
 //! executable as `brew install drnachio/postext/postext`, `npx postext-cli`
 //! or `pip install postext`: the layout is the Sandbox's, and the same book
 //! breaks into the same pages. The executable of your system (185 to 230 MB,
@@ -32,7 +59,7 @@
 //! # Commands
 //!
 //! Every command of the command line is a builder, made by a function of
-//! the same name ([`pdf`], [`html`], [`epub`], [`image`], [`images`],
+//! the same name ([`pdf`], [`html`], [`epub`], [`image()`], [`images`],
 //! [`docx`], [`idml`], [`pack`], [`unpack`], [`design`], [`info`],
 //! [`check`], [`build`], [`import_docx`], [`import_idml`], [`join`]). Its options are
 //! methods; [`Command::run`] runs it with `--json` and returns its report,
@@ -83,10 +110,20 @@
 //!
 //! # Features
 //!
-//! - `download` (default): download the executable on first use. Without
-//!   it, the crate runs `POSTEXT_BIN` or an executable already in the cache.
+//! - `bundled-fonts` enables nine offline faces from EB Garamond and Open Sans.
+//! - `publication` enables HTML, EPUB and SVG. Add `raster` for image files,
+//!   `course` for SCORM and `press-profiles` for the supplied CMYK profiles.
+//! - `download` allows the compatibility client to fetch its executable.
+//!
+//! The first two features and `download` are enabled by default.
 
 #![warn(missing_docs)]
+
+pub use engine::{CancellationToken, Document, Edit, Engine, EngineOptions, Session, Snapshot};
+#[cfg(feature = "publication")]
+pub use engine::{ExportOptions, Format, Publication};
+/// In-process document, layout, editing, drawing and publication APIs.
+pub use postext_engine as engine;
 
 mod args;
 mod binary;

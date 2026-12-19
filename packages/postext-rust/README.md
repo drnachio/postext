@@ -1,8 +1,82 @@
 # postext for Rust
 
-Typeset books from Rust with [Postext](https://postext.dev/): a print-ready
-PDF, HTML pages, an EPUB, page images, a Word document or an InDesign package
-from a `.postext` book, a book folder or loose Markdown files.
+Use the in-process SDK to compose Markdown and `.postext` projects,
+query page and glyph geometry, edit a revision or publish the result.
+The command builders remain available for existing applications.
+
+## Native integration
+
+For this checkout, use the public package as a path dependency. Adjust
+the path relative to the consumer's manifest. The registry release of
+the native API is pending. The published 1.149.1 client only has
+command builders.
+
+```toml
+[dependencies]
+postext = { path = "packages/postext-rust", default-features = false, features = ["publication", "bundled-fonts"] }
+```
+
+```rust
+use postext::{Edit, Engine, Format};
+use postext::engine::{Affinity, Position, Result};
+
+fn publish() -> Result<Vec<u8>> {
+    let engine = Engine::with_bundled_fonts()?;
+    let doc = engine.open("A calm sea.".as_bytes())?;
+    let mut session = engine.session(doc)?;
+    let first = session.compose()?;
+    let caret = first.caret(Position::new(0, 2), Affinity::Downstream);
+    assert!(caret.is_some());
+
+    let edit = Edit::new(&first, 0, 2..6, "blue");
+    let update = session.edit(edit)?;
+    let page = update.snapshot.page(0).unwrap();
+    assert!(page.bounds.width > 0.0);
+    Ok(update.snapshot.export(Format::Epub)?.bytes)
+}
+```
+
+Run the [complete in-memory example](examples/native.rs) with
+`cargo run --no-default-features --features publication,bundled-fonts --example native`
+from the SDK directory. It round-trips the project, receives provisional
+pages, previews an edit, asks for highlights, visits drawing commands,
+checks the new revision and publishes EPUB and SVG. No external program,
+font discovery, temporary directory or JavaScript runtime is needed.
+`Engine::new()` starts without application fonts. Register owned bytes
+or supply a project containing the required faces. Applications may use
+`engine::ResourceProvider` for storage outside the filesystem.
+
+Keep the engine alive to reuse faces and dictionaries. A `Session` owns
+one mutable composition. A `Snapshot` is immutable and safe to retain
+while another revision is in progress. Use zero-based pages and chapters,
+UTF-8 byte positions on scalar boundaries, or `Edit::utf16` for a UTF-16
+client. Use `edit_with` and `compose_with` to report progress and check a
+`CancellationToken`. A stale edit or cancellation leaves the earlier
+snapshot committed. Operations return `engine::Error`. They never invoke
+a command as a fallback.
+
+| Feature | What it adds |
+| --- | --- |
+| `publication` (default) | Fixed and reflowable HTML and EPUB, SVG |
+| `bundled-fonts` (default) | Nine EB Garamond and Open Sans faces with the distribution's SIL Open Font License notices |
+| `raster` | CPU image rendering, PNG, JPEG and WebP |
+| `course` | SCORM 1.2 and 2004 with the playback assets needed by the exported course |
+| `press-profiles` | Built-in CMYK profiles |
+| `download` (default) | Download support for the legacy builders only |
+
+The native types live in `postext::engine`. The top-level exports are
+shortcuts. The 1.x command API and its JSON interchange keep their
+existing contract. The native API is additive and under active
+conformance testing. Persist Markdown, project archives and documented
+interchange records. Rust memory layouts, compiler symbols, `Debug`
+output, font indices and page handles are local to the build or snapshot.
+Read the [native guide](https://github.com/drnachio/postext/blob/develop/rust/crates/engine/README.md)
+and [coverage notes](https://github.com/drnachio/postext/blob/develop/rust/migration/CONFORMANCE.md)
+before switching production jobs.
+
+## Command compatibility
+
+Install the released client with Cargo.
 
 ```bash
 cargo add postext
@@ -18,7 +92,7 @@ for warning in &report.warnings {
 let pdf: Vec<u8> = postext::pdf(std::fs::read("book.postext")?).bytes()?; // bytes in, bytes out
 ```
 
-The crate drives the self-contained `postext` command line, the same
+These builders drive the self-contained `postext` command line, the same
 executable as `brew install drnachio/postext/postext`, `npx postext-cli` or
 `pip install postext`: the layout is the Sandbox's, and the same book breaks
 into the same pages. The executable of your system (185 to 230 MB, too large

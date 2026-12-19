@@ -532,3 +532,27 @@ Run `cargo run --release --no-default-features --example sdk-host -- /absolute/p
 in that package with an explicit matching `POSTEXT_BIN`. Running the old
 client with an empty cache and no executable fails before the first
 chapter can be typeset.
+
+### Standalone SDK consumer
+
+The [new samples](results/sdk/native.json) are 101 calls on the
+same M4 and Lantern ZIP as the client baseline. A release binary
+built against the extracted Cargo package, with no executable or temp
+path available, clones the bytes, opens the project, composes it and
+exports fixed HTML. The engine is reused, the document and the
+composition session are new each time. The book provides its fonts.
+
+| Stage | p50 ms | p95 ms | p99 ms |
+| --- | ---: | ---: | ---: |
+| Input copy and open | 0.054 | 0.077 | 0.125 |
+| Session setup and composition | 2.632 | 3.228 | 4.632 |
+| Fixed HTML generation | 0.624 | 0.685 | 0.755 |
+| Total native | 3.307 | 4.004 | 5.424 |
+| Total 1.149.1 client with local CLI | 227.867 | 411.961 | 454.136 |
+
+The first native run took 6.026 ms. The two implementations emit
+different HTML. Native files are 198,815 bytes including SVG paths
+and a text overlay. The original viewer embeds additional code and
+fonts. Do not attribute the entire elapsed difference to the boundary
+or assume viewer-equivalent functionality. [Reproduction](CONFORMANCE.md#standalone-rust-sdk)
+includes the package check and independent consumer sources.
