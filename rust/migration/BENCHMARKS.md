@@ -757,3 +757,31 @@ for backend in wasm native; do
 done
 cmp "$work/wasm.ndjson" "$work/native.ndjson"
 ```
+
+### Formula conversion before native MathML and Nemeth
+
+[Reference measurements](baseline/math.json) cover 2,339 formula uses
+in the original chapter records. Each of the 1,040 distinct TeX and
+display-mode pairs is measured once, in descending frequency order.
+Both 1.149.1 hosts agreed on the complete output including diagnostics
+and labels. 1,038 returned braille. The figures below are a distribution
+across expressions of different complexity, including first use of the
+speech engine. They are separate from print shaping and math rasterization.
+
+| 1.149.1 host | Math initialization | MathML p50 / p95 / p99 | Nemeth on cached MathML p50 / p95 / p99 | Peak KiB |
+| --- | ---: | --- | --- | ---: |
+| WASM | 51.413 | 0.263 / 1.700 / 4.176 | 1.142 / 9.810 / 23.025 | 642,416 |
+| N-API | 43.983 | 0.218 / 1.612 / 3.552 | 1.008 / 8.825 / 19.850 | 633,680 |
+
+Use the [original parsing procedure](CONFORMANCE.md#project-and-language-selection)
+to produce `$work/parsed`. The comparison discards timing fields from the
+reference hash, preserving all other returned fields.
+
+```sh
+python3 rust/migration/math-cases.py < "$work/parsed" > "$work/math-input"
+for backend in wasm native; do
+  POSTEXT_ENGINE="$backend" node rust/migration/math-host.mjs < "$work/math-input" \
+    > "$work/math-$backend" 2> "$work/math-$backend-log"
+done
+python3 rust/migration/math-report.py "$work/math-wasm" "$work/math-native"
+```
