@@ -97,6 +97,8 @@ fn cell_style(base: &ParagraphStyle, settings: &Value, header: bool, dpi: f64) -
 }
 
 struct PreparedCell {
+    content: Arc<str>,
+    alignment: Alignment,
     row: usize,
     col: usize,
     colspan: usize,
@@ -175,6 +177,8 @@ fn table(
                 Color::CLEAR
             };
             prepared.push(PreparedCell {
+                content: content.into(),
+                alignment: style.align,
                 row: r,
                 col,
                 colspan,
@@ -198,6 +202,8 @@ fn table(
         let start = lines.len();
         paragraph_lines(&cell.paragraph, xs[c] + padding, ys[r] + padding, LineRole::Cell(r, c), lines);
         cells.push(Cell {
+            content: cell.content,
+            alignment: cell.alignment,
             row: r,
             column: c,
             row_span: cell.rowspan,
@@ -271,6 +277,7 @@ pub(super) fn build(
         style.before = style.text.leading;
         style.after = 0.;
     }
+    let mut resolved = None;
     let caption = text(&spec["caption"]);
     let label = plan.outline.resources.get(key).map_or("", |s| s.caption.as_str());
     if !caption.is_empty() || kind.is_some_and(|k| k["captionPrefix"].as_str().is_some_and(|s| !s.is_empty())) {
@@ -296,8 +303,15 @@ pub(super) fn build(
         depth += dim(&settings["gap"], page.dpi, c.text.size, 0.0);
         paragraph_lines(&paragraph, 0.0, depth, LineRole::Caption, &mut lines);
         depth += paragraph.depth;
+        resolved = Some(Arc::new(full));
     }
-    let display = Display { floating, object: Some(Arc::new(object)), lines: lines.into(), depth: depth.max(0.01) };
+    let display = Display {
+        caption: resolved,
+        floating,
+        object: Some(Arc::new(object)),
+        lines: lines.into(),
+        depth: depth.max(0.01),
+    };
     Ok(vec![Item {
         id,
         role: if is_table { Role::Table } else { Role::Figure },

@@ -1,0 +1,61 @@
+{
+  "version": "1.149.1",
+  "engine": "wasm",
+  "node": "v24.22.1",
+  "n": 101,
+  "warmup": 5,
+  "unit": "ms",
+  "chapters": [
+    "# First chapter\n\nA *word* and a **mark**. Café & tea. Read [this](https://example.org/a?q=1&x=2).\n\n> A quotation.\n\n- Red\n- Blue\n\nA note.[^a]\n\n[^a]: Its *source* is clear.",
+    "# Second chapter\n\n1. Open a file\n2. Read a line\n\n| Name | Value |\n| --- | ---: |\n| One | 12 |\n| Two | 23 |\n\n:::pagebreak\n\n## Finally\n\nA formula in words. The end."
+  ],
+  "config": {
+    "layout": {
+      "layoutType": "single"
+    },
+    "footer": {
+      "elements": []
+    },
+    "header": {
+      "elements": []
+    },
+    "bodyText": {
+      "hyphenation": {
+        "enabled": false
+      }
+    }
+  },
+  "metadata": {
+    "title": "Read & learn",
+    "creators": [
+      "A. Writer"
+    ],
+    "language": "en",
+    "identifier": "urn:uuid:3b9b8a2c-7f5e-4d43-9a3e-6a1f1f0c2b11",
+    "modified": "2026-01-01T00:00:00.000Z"
+  },
+  "pages": 3,
+  "measurements": [
+    {
+      "id": "book.html",
+      "bytes": 19316,
+      "p50": 0.18029099999998266,
+      "p95": 0.3122500000000059,
+      "p99": 1.0990830000000074
+    },
+    {
+      "id": "flow.epub",
+      "bytes": 6785,
+      "p50": 0.7273330000000442,
+      "p95": 1.055250000000001,
+      "p99": 1.1619999999999777
+    },
+    {
+      "id": "fixed.epub",
+      "bytes": 6904,
+      "p50": 1.0147080000000415,
+      "p95": 1.2527089999999816,
+      "p99": 1.3460419999999544
+    }
+  ]
+}

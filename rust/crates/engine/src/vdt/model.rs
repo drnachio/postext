@@ -142,6 +142,10 @@ impl Image {
 /// One logical cell of a placed table.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Cell {
+    /// Logical text before line breaking and discretionary hyphens.
+    pub content: Arc<str>,
+    /// Resolved text alignment in this cell.
+    pub alignment: crate::Alignment,
     /// Top row.
     pub row: usize,
     /// Leftmost column.
@@ -202,6 +206,8 @@ pub enum Object {
 /// Blocks can have multiple fragments, including on different pages.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Fragment {
+    /// Resolved caption with its semantic label and description.
+    pub caption: Option<Arc<crate::markup::Text>>,
     /// Logical owner. Use the snapshot to resolve the current source extent.
     pub block: BlockId,
     /// Semantic role for reading order and accessible output.

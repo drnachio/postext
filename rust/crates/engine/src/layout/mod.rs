@@ -30,6 +30,7 @@ enum FloatPosition {
 
 #[derive(Clone)]
 struct Display {
+    caption: Option<Arc<crate::markup::Text>>,
     floating: Option<FloatPosition>,
     object: Option<Arc<Object>>,
     lines: Arc<[PlacedLine]>,

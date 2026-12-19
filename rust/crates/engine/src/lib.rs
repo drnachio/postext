@@ -45,4 +45,4 @@ pub use serde_json::Value as Setting;
 pub use shaping::{RunDirection, ShapeOptions, ShapedGlyph, Typesetter};
 pub use source::{Offset, Position, Source, SourceRange};
 pub use style::{Alignment, Color, PageStyle, ParagraphStyle, Styles, TextStyle, WritingMode};
-pub use vdt::{Column, Fragment, Location, Page, PlacedLine, Snapshot, Statistics, VisualDocument};
+pub use vdt::{Column, Fragment, Location, Page, PlacedLine, ReadingItem, Snapshot, Statistics, VisualDocument};

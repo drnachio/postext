@@ -387,3 +387,25 @@ emphasis for interoperability. The public 1.x checker uses segment base
 colors and skips inherited column rules. Explicit painted-color and
 additional-rule checks can expose production problems it misses. Report
 such findings separately when comparing the existing public contract.
+
+## 020 — Expose logical reading order and deterministic publication metadata
+
+A reading item borrows resolved paragraphs before line breaking. Keep
+one logical item per paragraph across physical pages, plus the figures
+triggered by that paragraph. Preserve original cell text and attributed
+captions beside their placed lines. A semantic writer must never insert
+an automatic line-end hyphen into an author's original word.
+
+Use the existing ZIP writer with fixed timestamps and stable entry
+ordering. Produce an uncompressed EPUB mimetype first. Carry explicit
+metadata ahead of edition defaults. Use the same URL-namespace UUID v5
+algorithm as the public EPUB package for missing identifiers. The
+optional publication feature uses the pure Rust uuid crate with only
+v5 enabled. No clock, randomness, host process or web APIs are needed.
+Use a caller-supplied UTC modification stamp for a release build. A
+missing timestamp has a documented reproducible fallback.
+
+Use native SVG geometry for fixed pages. Supply structured, linked
+reading content in the page document and exclude duplicate visual
+outlines from its accessibility tree. Keep the flowing writer independent
+of a reader's viewport or installed fonts.

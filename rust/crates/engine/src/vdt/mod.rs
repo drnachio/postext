@@ -2,10 +2,12 @@
 //! a single immutable revision. Tree and page clones share their storage.
 //! Text positions refer to the unmodified Markdown of the owning chapter.
 mod model;
+mod reading;
 pub use model::{
     Cell, Column, Decoration, DecorationSource, Fragment, Image, LineRole, Location, NoteArea, Object, Page, PageRole,
     PlacedLine, Role, Spread, Table,
 };
+pub use reading::ReadingItem;
 
 use crate::sequence::Sequence;
 use crate::{

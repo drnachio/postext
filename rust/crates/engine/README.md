@@ -404,3 +404,13 @@ Use `image` and `svg_inks` to supply decoder metadata and names of
 placed inks, or disable file inspection with `read_files: false`.
 `report.images` includes the effective resolution for each placement
 even when the document disables preflight warnings.
+
+### Logical reading order
+
+`view.reading_order()` borrows the items in source order. Each item
+retains a block address and its first physical fragment. Repeated parts
+of a paragraph appear once. `item.text` exposes the resolved characters
+before line breaks. Iterate `text.runs()` for borrowed UTF-8 substrings
+beside their semantic spans and UTF-16 ranges. The fragment exposes a
+caption, and table cells retain text before wrapping. Explicit anchors
+and automatic illustrations can share the source of a paragraph.

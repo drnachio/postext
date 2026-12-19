@@ -161,6 +161,23 @@ impl Text {
     pub fn units(&self) -> usize {
         self.units
     }
+    /// Walk attributed logical substrings once, converting the internal
+    /// UTF-16 boundaries into borrowed UTF-8 slices without building a map.
+    pub fn runs(&self) -> impl Iterator<Item = (&Span, &str)> {
+        let mut chars = self.value.chars();
+        let mut byte = 0;
+        self.spans.iter().map(move |span| {
+            let first = byte;
+            let mut used = 0;
+            while used < span.range.len() {
+                let Some(c) = chars.next() else { break };
+                byte += c.len_utf8();
+                used += c.len_utf16();
+            }
+            (span, &self.value[first..byte])
+        })
+    }
+
     /// UTF-16 offset in the raw block for a code unit of display text.
     /// The end of the last character maps immediately after that character.
     pub fn original(&self, unit: usize) -> Option<usize> {

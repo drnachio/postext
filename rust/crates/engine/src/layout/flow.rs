@@ -324,6 +324,10 @@ fn fragment(plan: &Geometry<'_>, item: &Item, slice: &Slice, frame: Rect) -> Fra
         Content::Control(_) => unreachable!("no geometry for a control"),
     }
     Fragment {
+        caption: match &item.content {
+            Content::Display(d) => d.caption.clone(),
+            _ => None,
+        },
         block: item.id,
         floating: slice.floating,
         role: item.role.clone(),
