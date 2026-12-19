@@ -119,7 +119,10 @@
 
 #![warn(missing_docs)]
 
-pub use engine::{CancellationToken, Document, Edit, Engine, EngineOptions, Session, Snapshot};
+pub use engine::{
+    CancellationToken, Chapter, Document, Edit, Engine, EngineOptions, Error as EngineError, FontDescriptor, FontId,
+    FontLibrary, OpenOptions, Position, Progress, ResourceProvider, Session, Snapshot, Stage, VisualDocument,
+};
 #[cfg(feature = "publication")]
 pub use engine::{ExportOptions, Format, Manuscript, Metadata, Publication};
 /// In-process document, layout, editing, drawing and publication APIs.

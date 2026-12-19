@@ -14,7 +14,7 @@ use std::{
 fn choice<T: FromStr<Err = Error>>(args: &Args, name: &str) -> Result<Option<T>> {
     args.get(name).map(|s| s.parse().map_err(|e| Failure::usage(format!("--{name} {e}")))).transpose()
 }
-fn utc(seconds: u64) -> Result<String> {
+pub(super) fn utc(seconds: u64) -> Result<String> {
     if seconds > 253_402_300_799 {
         return Err(Failure::usage("UTC time outside 1970 to 9999"));
     }
@@ -118,7 +118,13 @@ fn targets<'a>(args: &Args, paths: impl Iterator<Item = &'a Path>) -> Result<()>
     }
     Ok(())
 }
-pub fn publish(book: &Book, doc: &Document, args: &Args, report: &mut Report) -> Result<()> {
+pub fn publish(
+    book: &Book,
+    doc: &Document,
+    view: Option<&postext::engine::Snapshot>,
+    args: &Args,
+    report: &mut Report,
+) -> Result<()> {
     let jats = args.command == "jats";
     let format = if jats { Format::Jats } else { Format::Bits };
     let pkg = choice::<Package>(args, "package")?;
@@ -159,9 +165,27 @@ pub fn publish(book: &Book, doc: &Document, args: &Args, report: &mut Report) ->
         }
         report.warn(d);
     }
+    let pdf = if let Some(view) = view {
+        super::pdf::configure(&mut options, args, doc.config())?;
+        let start = std::time::Instant::now();
+        let published = view.export_with(Format::Pdf, &options, &token, |_| {})?;
+        report.time("pdf", start);
+        report.diagnostics(&published.diagnostics);
+        Some(published.bytes)
+    } else {
+        None
+    };
+    let sidecar = if pkg.is_none() && out != Path::new("-") {
+        pdf.as_ref().map(|bytes| (parent(out).join(format!("{base}.pdf")), bytes))
+    } else {
+        None
+    };
     let mut assets = Vec::new();
     let (kind, bytes) = if let Some(mode) = pkg {
-        (format!("{}-{}", args.command, mode.key()), record.package(mode, base, None, options.max_bytes, &token)?)
+        (
+            format!("{}-{}", args.command, mode.key()),
+            record.package(mode, base, pdf.as_deref(), options.max_bytes, &token)?,
+        )
     } else {
         for f in &record.assets {
             assets.push((child(parent(out), &f.name)?, &f.bytes));
@@ -171,11 +195,15 @@ pub fn publish(book: &Book, doc: &Document, args: &Args, report: &mut Report) ->
     targets(
         args,
         std::iter::once(out)
+            .chain(sidecar.iter().map(|(p, _)| p.as_path()))
             .chain(assets.iter().map(|(p, _)| p.as_path()))
             .chain(crossref.iter().map(|(p, _)| p.as_path())),
     )?;
     for (p, data) in assets {
         super::write(&p, data)?;
+    }
+    if let Some((path, data)) = sidecar {
+        file(args, report, &path, "pdf", data, None)?;
     }
     file(args, report, out, &kind, &bytes, None)?;
     if let Some((path, xml)) = crossref {

@@ -37,6 +37,16 @@ fn main() -> postext::engine::Result<()> {
     })?;
     let highlights = view.visible_highlights(&[selection], 0..1)?;
     let preflight = view.preflight()?;
+    #[cfg(feature = "pdf")]
+    {
+        let mut options = postext::ExportOptions::default();
+        options.pdf.viewer_actions = Some(false);
+        options.pdf.conformance = Some(vec!["pdfa-2u".into(), "pdfua-1".into()]);
+        let pdf = view.export_with(Format::Pdf, &options, &cancel, |_| {})?;
+        assert!(pdf.bytes.starts_with(b"%PDF-1.7"));
+        assert!(pdf.bytes.ends_with(b"%%EOF\n"));
+        println!("{} PDF bytes, {} export findings", pdf.bytes.len(), pdf.diagnostics.len());
+    }
     let epub = view.export(Format::Epub)?;
     let svg = view.export(Format::Svg)?;
     assert!(epub.bytes.starts_with(b"PK") && svg.bytes.starts_with(b"<svg"));

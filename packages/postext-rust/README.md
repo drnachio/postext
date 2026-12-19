@@ -57,7 +57,11 @@ a command as a fallback.
 
 | Feature | What it adds |
 | --- | --- |
-| `publication` (default) | Fixed and reflowable HTML and EPUB, SVG, BRF and PEF |
+| `publication` (default) | Fixed and reflowable HTML and EPUB, SVG, BRF, PEF, JATS and BITS with citation support |
+| `csl` | Citation and bibliography processing without the publication writers |
+| `pdf` | In-memory PDF with embedded fonts, tagging, forms and archive profiles |
+| `pdf-variations` | PDF with variable font instancing |
+| `cli` | The in-process `postext-native` executable, including PDF, CPU image rendering, courses, fonts and press profiles |
 | `bundled-fonts` (default) | Nine EB Garamond and Open Sans faces with the distribution's SIL Open Font License notices |
 | `raster` | CPU image rendering, PNG, JPEG and WebP |
 | `course` | SCORM 1.2 and 2004 with the playback assets needed by the exported course |
@@ -100,7 +104,7 @@ and only discovers relative pictures below each Markdown file's directory.
 Use a project and a resource provider for other access policies.
 
 The initial commands are `info`, `check`, `pack`, `unpack`, `image`,
-`images`, `html`, `epub`, `scorm`, `jats`, `bits`, `brf` and `pef`. Single pages support SVG, PNG, JPEG
+`images`, `pdf`, `html`, `epub`, `scorm`, `jats`, `bits`, `brf` and `pef`. Single pages support SVG, PNG, JPEG
 and lossless WebP. HTML and EPUB default to fixed pages. SCORM defaults
 to reflowable 2004. See `--help` for options. The native command set is
 under development. It rejects unsupported flags with exit status 2. A
@@ -110,9 +114,23 @@ prints the command report. When combined with `-o -`, the report follows
 the raw bytes, as required by the existing clients. Omit `--json` when
 piping an artifact directly to a file.
 
+Use `postext-native pdf book.postext --pdfa 2u --pdfua 1 -o book.pdf`
+or supply press settings with `--pdfx x4 --profile fogra39`. The latter
+also accepts a local ICC file. Set `SOURCE_DATE_EPOCH` to supply a
+reproducible UTC modification time. The writer defaults to the Unix
+epoch. For in-process PDF, enable the SDK feature `pdf` and call
+`view.export(Format::Pdf)?`. Choose `pdf-variations` for instantiation
+of variable fonts, `raster` for illustrated pages and `press-profiles`
+to embed the profile catalog. The optional CLI enables all three.
+Use `--no-viewer-actions` to disable generated interactive field actions.
+See the [PDF coverage report](https://github.com/drnachio/postext/blob/develop/rust/migration/CONFORMANCE.md#rust-pdf-writer)
+for the scope of the independent validation.
+
 Use `postext-native jats article.md --resources figures -o paper.xml` or
 `postext-native bits book.postext --package zip -o book.zip` to publish
-from logical chapters. Loose XML has companion files relative to the XML,
+from logical chapters. Add `--with-pdf` to include a typeset copy in the
+package or beside an XML file. For a single stdout stream, choose a package
+to receive both documents. Loose XML has companion files relative to the XML,
 or to the current directory when piping the result. JATS also accepts
 `--package pmc` or `--package meca`. Use `--profile pmc` for the additional
 checks and PNG figure conversion. Use `--figures original` to retain the

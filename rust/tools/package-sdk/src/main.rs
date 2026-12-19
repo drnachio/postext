@@ -108,6 +108,9 @@ fn main() -> Result<()> {
         "packages/postext/icc",
         "packages/postext-cli/fonts",
         "packages/postext/src/__tests__/fixtures/bidi",
+        "packages/postext/src/jats/__fixtures__/resources",
+        "packages/postext/src/jats/__fixtures__/article.md",
+        "packages/postext/src/jats/__fixtures__/article.publishing.xml",
     ] {
         copy(&root.join(path), &dest.join(path), None)?
     }

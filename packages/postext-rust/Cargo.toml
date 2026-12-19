@@ -18,10 +18,13 @@ include = ["src/**", "examples/**", "tests/**", "rust/crates/**", "packages/**",
 
 [features]
 default = ["publication", "bundled-fonts", "download"]
+csl = ["postext-engine/csl"]
 publication = ["postext-engine/publication"]
+pdf = ["publication", "postext-engine/pdf"]
+pdf-variations = ["pdf", "postext-engine/pdf-variations"]
 raster = ["publication", "postext-engine/raster"]
 course = ["publication", "postext-engine/course"]
-cli = ["dep:sha2", "publication", "raster", "course", "press-profiles", "bundled-fonts"]
+cli = ["dep:sha2", "publication", "pdf-variations", "raster", "course", "press-profiles", "bundled-fonts"]
 press-profiles = ["postext-engine/press-profiles"]
 bundled-fonts = ["postext-engine/bundled-fonts"]
 # Download the executable from the GitHub Release on first use. Without it,

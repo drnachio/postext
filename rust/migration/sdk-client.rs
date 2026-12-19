@@ -20,6 +20,7 @@ fn inspect(w: &mut impl Write, view: &Snapshot) -> Result<(), Box<dyn std::error
         }
     }
     for format in [
+        Format::Pdf,
         Format::Svg,
         Format::Html,
         Format::HtmlReflowable,

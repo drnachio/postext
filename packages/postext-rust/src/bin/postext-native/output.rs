@@ -1,3 +1,4 @@
+pub mod pdf;
 pub mod scholarly;
 use crate::{
     Args, Failure, Report, Result,
@@ -225,7 +226,10 @@ pub fn logical(book: &Book, doc: &postext::engine::Document, args: &Args, report
 }
 
 pub fn publish(book: &Book, view: &Snapshot, args: &Args, report: &mut Report) -> Result<()> {
-    let options = settings(args)?;
+    let mut options = settings(args)?;
+    if args.command == "pdf" {
+        pdf::configure(&mut options, args, view.document().config())?;
+    }
     if matches!(args.command.as_str(), "image" | "images") {
         return images(book, view, args, report, options);
     }
@@ -236,6 +240,7 @@ pub fn publish(book: &Book, view: &Snapshot, args: &Args, report: &mut Report) -
         _ => return Err(Failure::usage("--layout takes fixed or reflowable")),
     };
     let (format, ext) = match args.command.as_str() {
+        "pdf" => (Format::Pdf, "pdf"),
         "html" => (if fixed { Format::Html } else { Format::HtmlReflowable }, "html"),
         "epub" => (if fixed { Format::EpubFixed } else { Format::Epub }, "epub"),
         "scorm" => (Format::Scorm, "zip"),

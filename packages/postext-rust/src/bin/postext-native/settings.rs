@@ -84,7 +84,8 @@ pub fn apply(book: &Book, args: &Args) -> Result<Document> {
     if let Some(chapters) = &book.chapters {
         doc = doc.select_chapters(chapters)?;
     }
-    if !["markdown", "config", "set", "variant", "when", "var"].iter().any(|k| args.get(k).is_some())
+    if !(args.command == "pdf" && (args.get("pdfx").is_some() || args.get("profile").is_some()))
+        && !["markdown", "config", "set", "variant", "when", "var"].iter().any(|k| args.get(k).is_some())
         && !doc.config()["conditions"].is_object()
     {
         return Ok(doc);
@@ -102,6 +103,9 @@ pub fn apply(book: &Book, args: &Args) -> Result<Document> {
     }
     for s in args.list("set") {
         assign(&mut config, s)?;
+    }
+    if args.command == "pdf" {
+        crate::output::pdf::apply(args, &mut config)?;
     }
     if args.get("var").is_some() {
         object(&mut config["variables"], "variables")?;

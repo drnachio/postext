@@ -293,7 +293,9 @@ fn logical_braille_uses_no_print_fonts_or_ambient_clock() {
 fn scholarly_article_uses_offline_resources_and_generates_a_local_deposit() {
     let dir = tempdir().unwrap();
     let d = dir.path();
-    let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("../postext/src/jats/__fixtures__");
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let project = if root.join("packages").is_dir() { root.join("packages") } else { root.join("..") };
+    let base = project.join("postext/src/jats/__fixtures__");
     let resources = base.join("resources");
     let input = base.join("article.md");
     let args = [
@@ -384,4 +386,70 @@ fn scholarly_commands_reject_bad_inputs_before_publishing() {
     assert!(xml.contains("dtd-version=\"2.1\""));
     assert!(xml.contains("<book-title>Test</book-title>"));
     assert!(xml.ends_with("</book>\n"));
+}
+
+#[test]
+fn offline_pdf_uses_the_same_command_trailer_and_respects_output_overrides() {
+    let tmp = tempdir().unwrap();
+    let dir = tmp.path();
+    let text = b"# Page\n\nA complete native PDF.";
+    fs::write(dir.join("story.md"), text).unwrap();
+    let api = client(dir);
+    let bytes = api.pdf("story.md").accessible(true).outlines(false).color_space("grayscale").bytes().unwrap();
+    assert!(bytes.starts_with(b"%PDF-1.7"));
+    assert!(bytes.ends_with(b"%%EOF\n"));
+    let s = String::from_utf8_lossy(&bytes);
+    assert!(s.contains("/StructTreeRoot"));
+    assert!(!s.contains("/Outlines"));
+    let args = ["pdf", "-", "--pdfa", "4f", "--pdfua", "pdfua-2", "--no-viewer-actions", "-o", "book.pdf", "--json"];
+    let result = json(run(dir, &args, text), 0);
+    assert_eq!(result["outputs"][0]["kind"], "pdf");
+    let a = fs::read(dir.join("book.pdf")).unwrap();
+    assert!(a.starts_with(b"%PDF-2.0"));
+    assert_eq!(result["outputs"][0]["bytes"], a.len());
+    json(run(dir, &args, text), 0);
+    assert_eq!(a, fs::read(dir.join("book.pdf")).unwrap());
+    let press = api.pdf("story.md").pdfx("x4").profile("fogra39").bytes().unwrap();
+    let body = String::from_utf8_lossy(&press);
+    assert!(body.contains("/GTS_PDFX"));
+    assert!(body.contains("/DestOutputProfile"));
+    for (flag, value) in [
+        ("--pdfa", "5"),
+        ("--pdfua", "9"),
+        ("--pdfx", "unknown"),
+        ("--color-space", "lab"),
+        ("--profile", "missing.icc"),
+    ] {
+        json(run(dir, &["pdf", "-", flag, value, "-o", "bad.pdf", "--json"], text), 2);
+        assert!(!dir.join("bad.pdf").exists());
+    }
+}
+
+#[test]
+fn delivery_packages_and_loose_manuscripts_include_an_in_process_pdf() {
+    let dir = tempdir().unwrap();
+    let d = dir.path();
+    let text = b"# Canopy\n\nA tree.";
+    for (cmd, package) in [("jats", "meca"), ("jats", "pmc"), ("bits", "zip")] {
+        let zip = format!("{package}.zip");
+        let args = [cmd, "-", "--package", package, "--with-pdf", "-o", &zip, "--json"];
+        let report = json(run(d, &args, text), 0);
+        assert!(report["timings"]["pdf"].is_number());
+        let bytes = fs::read(d.join(zip)).unwrap();
+        assert!(bytes.starts_with(b"PK\x03\x04"));
+        assert!(bytes.windows(4).any(|p| p == b".pdf"));
+    }
+    for cmd in ["jats", "bits"] {
+        let file = format!("{cmd}/paper.xml");
+        let args = [cmd, "-", "--with-pdf", "-o", &file, "--json"];
+        let report = json(run(d, &args, text), 0);
+        assert_eq!(report["outputs"][0]["kind"], "pdf");
+        assert_eq!(report["outputs"][1]["kind"], cmd);
+        assert!(fs::read_to_string(d.join(&file)).unwrap().contains("Canopy"));
+        let data = fs::read(d.join(cmd).join("paper.pdf")).unwrap();
+        assert!(data.starts_with(b"%PDF-"));
+        assert!(data.ends_with(b"%%EOF\n"));
+    }
+    json(run(d, &["jats", "-", "--with-pdf", "-o", "same.pdf", "--json"], text), 1);
+    assert!(!d.join("same.pdf").exists());
 }

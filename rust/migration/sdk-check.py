@@ -11,7 +11,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2]
 SAMPLE = ROOT / "docs/examples/open-bundle/lantern.postext"
 PROGRAM = Path(__file__).with_name("sdk-client.rs").read_text()
-FEATURES = ["publication", "bundled-fonts", "raster", "press-profiles", "course"]
+FEATURES = ["publication", "bundled-fonts", "raster", "press-profiles", "course", "pdf-variations"]
 
 
 def run(base, mode, dependency, target, args):

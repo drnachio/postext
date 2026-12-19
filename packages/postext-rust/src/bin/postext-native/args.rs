@@ -10,6 +10,7 @@ postext-native COMMAND INPUT... [OPTIONS]
   unpack [--force]               Extract an archive to a project directory
   image --page LABEL             Write one page (use '#1' for physical page 1)
   images [--pages SET]           Write pages to a folder
+  pdf                            Publish a tagged or press-ready PDF
   html | epub | scorm            Publish a fixed or reflowable book
   jats | bits                    Export XML, figure files or a delivery archive
   brf | pef                      Transcribe a logical edition without print layout
@@ -19,6 +20,9 @@ Use -o PATH or -o - for the publication on stdout. --json appends a report.
 --locale TAG  --config FILE  --set PATH=VALUE  --chapters 1,3-5
 --resources DIR  --fonts DIR  --font-dir DIR  --offline  --strict
 --fail-on KIND,...  --layout fixed|reflowable  --format png|jpeg|webp|svg
+--pdfa LEVEL|none  --pdfua 1|2|none  --pdfx x4|x1a|none  --profile NAME|FILE
+--color-space rgb|grayscale|cmyk  --no-accessible  --no-outlines  --page-negative
+--no-viewer-actions  --with-pdf (jats, bits)
 --dpi N  --quality N  --pattern page-{n:03}  --scorm-version 1.2|2004
 --format brf|pef  --code ueb|es|fr  --grade 1|2  --cells N  --lines N
 --math-code nemeth|latex  --duplex  --date YYYY-MM-DD
@@ -67,6 +71,13 @@ fn option(command: &str, key: &str) -> Option<Kind> {
     match (command, key) {
         (_, "set" | "chapters" | "markdown" | "when" | "var" | "variant" | "fail-on") => Some(Value),
         (_, "strict") | ("info", "pages") | ("check", "preflight") => Some(Flag),
+        (
+            "pdf",
+            "pdfa" | "pdfua" | "pdfx" | "profile" | "color-space" | "title" | "author" | "language" | "publisher"
+            | "description" | "date" | "rights",
+        ) => Some(Value),
+        ("pdf", "outlines" | "accessible" | "viewer-actions" | "page-negative") => Some(Flag),
+        ("jats" | "bits", "with-pdf") => Some(Flag),
         ("image", "page") | ("images", "pages" | "pattern") => Some(Value),
         ("image" | "images", "format" | "dpi" | "quality") => Some(Value),
         (
@@ -105,6 +116,7 @@ impl Args {
                 | "unpack"
                 | "image"
                 | "images"
+                | "pdf"
                 | "html"
                 | "epub"
                 | "scorm"

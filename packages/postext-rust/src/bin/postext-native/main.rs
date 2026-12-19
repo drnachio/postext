@@ -57,8 +57,8 @@ fn run(args: &Args, report: &mut Report) -> Result<()> {
     }
     let start = Instant::now();
     let document = settings::apply(&book, args)?;
-    if matches!(args.command.as_str(), "jats" | "bits") {
-        let result = output::scholarly::publish(&book, &document, args, report);
+    if matches!(args.command.as_str(), "jats" | "bits") && !args.flag("with-pdf") {
+        let result = output::scholarly::publish(&book, &document, None, args, report);
         report.time(&args.command, start);
         return result;
     }
@@ -90,6 +90,12 @@ fn run(args: &Args, report: &mut Report) -> Result<()> {
     report.layout(&view, &book, args)?;
     match args.command.as_str() {
         "info" => Ok(()),
+        "jats" | "bits" => {
+            let start = Instant::now();
+            let result = output::scholarly::publish(&book, view.document(), Some(&view), args, report);
+            report.time(&args.command, start);
+            result
+        }
         "check" => report.check(&view, &book, args),
         _ => {
             let start = Instant::now();

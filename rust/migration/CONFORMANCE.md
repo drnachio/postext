@@ -1257,3 +1257,24 @@ done
 "$verapdf" --flavour ua1 "$out/plain.pdf" "$out/1a.pdf" "$out/2u.pdf" "$out/3a.pdf"
 "$verapdf" --flavour ua2 "$out/ua2.pdf" "$out/4f.pdf"
 ```
+
+### Standalone SDK with PDF delivery
+
+Repeat the [Cargo archive test](#standalone-rust-sdk) with the PDF-enabled
+client. All three applications [returned 6,584,571 identical bytes](results/sdk/pdf-comparison.txt)
+on the M4. This covers ten export modes, including the first native PDF
+writer at 256d35f39. The local archive was 4,933,678 bytes. The archive
+consumer was 17,931,552 bytes with default features disabled and the
+publication, bundled fonts, raster, press profiles, course and PDF
+variable-font features enabled. The [101 samples](results/sdk/pdf-native.json)
+in this probe time the open, composition and HTML export of the Lantern
+under CPU contention. They do not measure PDF export.
+
+Cargo staged 367 files. All 153 test cases and five documentation examples
+passed with the independent crate, including the JATS comparison using
+the packaged article fixtures. Documentation built with warnings denied.
+The local CLI suite includes companion PDF bytes in editorial delivery
+packages and standalone PDF from Markdown or a bundle. The native example
+ran with empty PATH and emitted 21,526 PDF bytes and 256,097 EPUB bytes
+after a local edit. The command compatibility suite still uses the
+matching legacy executable. No registry upload is needed for these checks.
