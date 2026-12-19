@@ -132,11 +132,17 @@ function run(id,markdown,config) {
   console.log(JSON.stringify({id,markdown,config,reference,missing:[...missing]}));
   console.error(JSON.stringify({id,ms,lines:reference.lines.length,pages:result.pages.length,missing:[...missing]}));
 }
-if(process.argv[2]?.startsWith('--preflight')) {
+if(process.argv[2]?.startsWith('--floats')){
+  const floats=await import('./floats.mjs');
+  floats.run(p,process.argv[2]==='--floats-bench');
+} else if(process.argv[2]==='--boxes'){
+  const {cases}=await import('./containers.mjs');
+  for(const args of cases) run(...args);
+} else if(process.argv[2]?.startsWith('--preflight')) {
   const preflight=await import('./preflight.mjs');
   preflight.run(p,process.argv[2]==='--preflight-bench');
-} else if(process.argv[2]==='--notes-bench') {
-  const cases=notes.cases;
+} else if(process.argv[2]==='--notes-bench'||process.argv[2]==='--boxes-bench') {
+  const cases=process.argv[2]==='--notes-bench'?notes.cases:(await import('./containers.mjs')).cases;
   const n=101, quantile=(a,p)=>a[Math.ceil(a.length*p)-1];
   const measurements=[];
   for(const [id,markdown,config] of cases){

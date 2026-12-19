@@ -598,3 +598,38 @@ quality checks. The [first native run](results/commands/before-quality.json)
 matched the two inventory cases, including font selection. Overall medians
 were 205.538 ms and 11.307 ms. The latter initially omitted four check
 fields. Their work must be included in any parity-based comparison.
+
+### Callout and float baseline before placement changes
+
+Use 1.149.1 with the measured faces of the CLI, 5 warm-ups and 101
+compositions per case. The four `baseline/boxes-*.json` and
+`baseline/floats-*.json` records report p50, p95 and p99 by input.
+The median of the per-input medians was 0.385 ms for 23 callout
+examples on the WASM host and 0.422 ms on the Node addon host. For
+26 resource-placement cases the corresponding medians were 0.428
+and 0.214 ms. The reference Mac was also encoding video. This run
+documents the prior implementation. Repeat on a quiet machine before
+drawing performance conclusions. The addon still uses JS orchestration.
+
+```sh
+for backend in wasm native
+do
+  for group in boxes floats
+  do
+    POSTEXT_ENGINE="$backend" node rust/migration/layout-host.mjs "--$group" > "$work/$group-$backend"
+    POSTEXT_ENGINE="$backend" node rust/migration/layout-host.mjs "--$group-bench" > "$work/$group-$backend.json"
+  done
+done
+cmp "$work/boxes-native" "$work/boxes-wasm"
+cmp "$work/floats-native" "$work/floats-wasm"
+(cd rust && cargo run --locked -p postext-engine --example float_probe < "$work/floats-wasm")
+(cd rust && cargo run --locked -p postext-engine --example layout_probe < "$work/boxes-wasm")
+```
+
+Both original hosts emitted identical geometry. A first input draft
+used the unsupported layout name `two-columns`. Replacing it with the
+documented `double` preceded both official captures. The corresponding
+pre-migration Rust run differed in all 23 callout documents (24 pages,
+96 lines) and in 36 groups of float, block and line coordinates across
+147 records. The projection deliberately distinguishes members of
+`doc.blocks` from image floats, including footnote blocks only once.

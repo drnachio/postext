@@ -516,3 +516,27 @@ manifest. No implicit system font lookup and no network font service.
 Exercise both the source checkout and the packaged registry layout with
 the old command clients. Keep this entry point opt-in until the full CLI
 surface, validator outcomes and user-visible diagnostics have parity.
+
+## 025 — Keep editorial checks attached to the measured revision
+
+The public review API operates on a retained snapshot. A combined
+review shares one ICC transform between preflight and contrast. Pairs
+retain full precision until a protocol asks for a display value.
+Requested weight and slant remain properties of the glyph run even
+when a different physical font is selected. Unknown image backgrounds
+are counted separately. Content notices and readings use source
+positions, never display-string indices. The CLI only formats these
+records, resolves file names and applies exit policy.
+
+## 026 — Keep physical frames and logical child addresses
+
+Represent each placed callout as a frame with its own style and
+paintable furniture. Keep the inner fragments in the same page index
+as body text. The frame records a child range and the children retain
+their source block addresses. This lets caret geometry, accessible
+reading, invalidation and rendering all consult the placed result.
+Store the actual painted frame bounds separately from space reserved
+to return subsequent text to the baseline grid. A split frame retains
+one source identity across placements. Float reservation is settled
+before closing-page compaction so that lifting the last illustration
+cannot silently change an earlier line or the chapter's page count.
