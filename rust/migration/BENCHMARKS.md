@@ -661,3 +661,18 @@ ms for the original command. These are command wall times, including
 process launch. Hardware is unchanged but the native placement samples
 were taken after the video encoder finished. Repeat side by side under
 equivalent load for any release performance claim.
+### Python command boundary before the session binding
+
+The 1.149.1 Python command client exported The Lantern from memory
+to fixed HTML 101 times through the same explicit offline Bun executable
+as the original Cargo client. [Samples](baseline/python-host.json)
+include staging, process startup, the complete command and the returned
+1,120,763 bytes. They measure 245.609 / 305.089 / 356.128 ms for
+p50 / p95 / p99. The first call is included. This is separate from
+the [WASM](baseline/boundary-wasm.json) and
+[Node](baseline/boundary-native.json) kernel and opening benchmarks.
+
+```sh
+PYTHONPATH=packages/postext-python/src POSTEXT_BIN="$absolute_cli" \
+  python3 rust/migration/python-host.py > "$work/python-host.json"
+```

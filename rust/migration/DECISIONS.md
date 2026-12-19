@@ -540,3 +540,35 @@ to return subsequent text to the baseline grid. A split frame retains
 one source identity across placements. Float reservation is settled
 before closing-page compaction so that lifting the last illustration
 cannot silently change an earlier line or the chapter's page count.
+## 027 — Retain whole sessions behind an optional, versioned byte interface
+
+**Accepted.** Keep Rust callers on the typed SDK. Provide a separate
+`postext-session` build for C and Python and for WebAssembly, plus an
+opt-in adapter in the existing N-API module. All three expose protocol 1
+over the same Rust request handler and the existing composition session.
+An instance owns its engine, registered faces, document and latest VDT.
+Consumers open another instance to retain an independent book. Use
+per-thread handles, never pointer casts as handles. Closing an instance
+releases its retained state. Never reuse an expired identifier. Data
+pointers refer only to staging and response buffers. A caller must not
+retain such a pointer beyond the next mutating call. Only one operation
+may run on a handle at once.
+
+Use a small UTF-8 JSON command for names, options and scalar arguments.
+Pass projects, Markdown, resources, fonts and exports as separate raw
+bytes. Expose bounded queries, including individual pages, lines, hits,
+carets, selections and per-edit invalidation. Do not copy the VDT out
+during a compose or an edit. Revisions and source units belong to the
+protocol. Reject stale writes. Structured errors are values and do not
+initiate an implicit download or a fallback to a different engine.
+
+Keep the new TypeScript entry separate from the existing 1.x exports.
+Accept a supplied WebAssembly instance or its bytes, or a supplied
+addon, so hosts choose loading, caching and scheduling. Use the same
+entry in a worker. For the standard Python library, bind the C symbols
+through [ctypes](https://docs.python.org/3/library/ctypes.html) with
+explicit argument and return types. Keep process-based clients intact.
+Do not grow the embedded breaker's payload, introduce a native Node
+dependency for browsers or route Python through JavaScript. External
+validation covers the real shared library, Node addon and WebAssembly
+module. Simple compilation to a target is insufficient evidence.
