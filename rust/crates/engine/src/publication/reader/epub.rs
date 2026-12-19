@@ -134,7 +134,7 @@ impl Reader<'_> {
         Ok(opf)
     }
     pub(super) fn package(&self, job: &mut Job<'_>) -> Result<Vec<u8>> {
-        let mut zip = Container::new();
+        let mut zip = Container::new(self.options.max_bytes)?;
         zip.add("mimetype", &b"application/epub+zip"[..], 0)?;
         zip.add("META-INF/container.xml", CONTAINER.as_bytes(), 9)?;
         let cover = self.cover()?;
@@ -154,8 +154,9 @@ impl Reader<'_> {
             )?
         }
         for r in &self.assets.files {
+            job.cancel.check()?;
             let level = if r.asset.mime.starts_with("font/") || r.asset.mime == "image/svg+xml" { 6 } else { 0 };
-            zip.add(&format!("OEBPS/{}", r.path), r.asset.bytes.clone(), level)?
+            zip.add(&format!("OEBPS/{}", r.path), &r.asset.bytes, level)?
         }
         for i in 0..self.count() {
             job.cancel.check()?;

@@ -399,3 +399,37 @@ Use `POSTEXT_ENGINE=wasm node rust/migration/scorm-host.mjs /tmp/host-course`
 to capture the four packages and source exercise data without changing
 the timed runs. Without the folder argument the script reproduces the
 original 101-iteration SCORM workload.
+
+### EPUB working set across book sizes
+
+The release example at `bd4487920` assembled a list of the raw members
+before deflating. The next revision emits each member immediately and
+retains its central directory entry. Reproduce in `rust/` with
+`cargo build -p postext-engine --locked --release --example publication_bench`,
+then `python3 migration/measure-publication.py /tmp/new-samples.json`.
+The driver starts three independent processes per size and format with an
+empty PATH. It reads RSS at each barrier and the process high-water mark
+after completion. The allocation counts and total requested MiB cover
+export from an existing view, including the output. Peak RSS includes
+composition and the retained snapshot. The table shows medians except for
+peak RSS, which is the maximum. All 24 pairs have matching byte counts
+and CRC32. The executable grew from 3,935,792 to 3,935,888 bytes.
+
+| Mode | Pages | Prior ms | Calls | Total MiB | Peak MiB | New ms | Calls | Total MiB | Peak MiB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fixed | 100 | 905.74 | 27784 | 121.91 | 13.72 | 619.14 | 27364 | 118.76 | 10.44 |
+| Fixed | 500 | 7653.29 | 139516 | 604.22 | 40.52 | 4743.15 | 137494 | 587.93 | 22.97 |
+| Fixed | 1000 | 16813.70 | 279176 | 1204.63 | 58.06 | 10295.58 | 275153 | 1171.88 | 37.58 |
+| Fixed | 5000 | 74335.33 | 1408998 | 6039.96 | 196.47 | 68684.64 | 1388972 | 5870.51 | 125.52 |
+| Flow | 100 | 1.15 | 1490 | 2.58 | 8.81 | 1.14 | 1473 | 2.55 | 8.66 |
+| Flow | 500 | 9.02 | 6061 | 3.36 | 16.47 | 3.90 | 6044 | 3.22 | 16.34 |
+| Flow | 1000 | 7.32 | 11788 | 4.38 | 25.89 | 6.21 | 11771 | 4.09 | 25.97 |
+| Flow | 5000 | 219.63 | 57670 | 16.18 | 104.47 | 39.89 | 57653 | 14.72 | 102.92 |
+
+[Before](results/reader/zip-before.json) and [after](results/reader/zip-after.json)
+on the same Apple M4 with Rust 1.99.0. Concurrent video encoding caused
+considerable timing noise. Three samples do not establish p95, p99 or
+a throughput guarantee. At 5000 fixed pages the observed peak fell by
+70.95 MiB (36%). Fixed pages still generate considerable temporary data
+during vector export. Flowing pages reuse a chapter file and benefit less
+from releasing individual members.

@@ -42,18 +42,74 @@ fn read_u64(b: &[u8], at: usize) -> u64 {
 }
 
 /// Writes a standard PKZIP archive containing `entries` in order.
+/// Use [ZipWriter] for checked ZIP32 limits and incremental output.
 pub fn zip(entries: &[ZipEntryInput<'_>]) -> Vec<u8> {
-    let mut out = Vec::new();
-    let mut cd = Vec::new();
-
+    let mut w = ZipWriter { out: Vec::new(), cd: Vec::new(), count: 0, limit: usize::MAX };
     for entry in entries {
+        let compressed = compress(entry);
+        w.append(entry, compressed.as_deref());
+    }
+    w.finish()
+}
+
+fn compress(entry: &ZipEntryInput<'_>) -> Option<Vec<u8>> {
+    (entry.level != 0).then(|| deflate_raw(entry.data, entry.level))
+}
+
+/// Deterministic ZIP32 assembly without retaining uncompressed entries.
+/// All offsets and the exact encoded byte budget are checked before
+/// appending a member. No ZIP64 or data descriptors are emitted.
+pub struct ZipWriter {
+    out: Vec<u8>,
+    cd: Vec<u8>,
+    count: usize,
+    limit: usize,
+}
+
+impl ZipWriter {
+    /// Set a total output limit including the central directory and
+    /// the 22-byte end record. A zero limit rejects even an empty archive.
+    pub fn new(max_bytes: usize) -> Result<Self, CompressError> {
+        if max_bytes < 22 {
+            return Err(CompressError::OutputLimitExceeded);
+        }
+        Ok(Self { out: Vec::new(), cd: Vec::new(), count: 0, limit: max_bytes.min(u32::MAX as usize - 1) })
+    }
+
+    /// Final byte length if the archive were finished now.
+    pub fn encoded_len(&self) -> usize {
+        self.out.len() + self.cd.len() + 22
+    }
+    /// Compress and append a borrowed member. Failure leaves the previous
+    /// archive intact. Callers are responsible for path policy and duplicates.
+    pub fn push(&mut self, entry: &ZipEntryInput<'_>) -> Result<(), CompressError> {
+        if self.count >= usize::from(u16::MAX) - 1
+            || entry.name.len() > usize::from(u16::MAX)
+            || entry.data.len() >= u32::MAX as usize
+        {
+            return Err(CompressError::OutputLimitExceeded);
+        }
+        let remaining = self.limit - self.encoded_len();
+        let overhead = 76 + 2 * entry.name.len();
+        if remaining < overhead {
+            return Err(CompressError::OutputLimitExceeded);
+        }
+        let compressed = compress(entry);
+        if compressed.as_deref().unwrap_or(entry.data).len() > remaining - overhead {
+            return Err(CompressError::OutputLimitExceeded);
+        }
+        self.append(entry, compressed.as_deref());
+        Ok(())
+    }
+    fn append(&mut self, entry: &ZipEntryInput<'_>, compressed: Option<&[u8]>) {
+        let out = &mut self.out;
+        let cd = &mut self.cd;
+        let method: u16 = if compressed.is_some() { 8 } else { 0 };
+        let payload = compressed.unwrap_or(entry.data);
         let lfh_offset = out.len() as u32;
         let crc = crc32(entry.data);
         let uncomp_len = entry.data.len() as u32;
 
-        let (method, compressed_owned): (u16, Option<Vec<u8>>) =
-            if entry.level == 0 { (0, None) } else { (8, Some(deflate_raw(entry.data, entry.level))) };
-        let payload: &[u8] = compressed_owned.as_deref().unwrap_or(entry.data);
         let comp_len = payload.len() as u32;
         let name_len = entry.name.len() as u16;
 
@@ -91,24 +147,31 @@ pub fn zip(entries: &[ZipEntryInput<'_>]) -> Vec<u8> {
         cd.extend_from_slice(&0u32.to_le_bytes()); // external attrs
         cd.extend_from_slice(&lfh_offset.to_le_bytes());
         cd.extend_from_slice(entry.name);
+
+        self.count += 1;
     }
 
-    let cd_offset = out.len() as u32;
-    let cd_size = cd.len() as u32;
-    let count = entries.len() as u16;
-    out.extend_from_slice(&cd);
+    /// Append the directory to the completed members and return one archive.
+    pub fn finish(self) -> Vec<u8> {
+        let Self { mut out, cd, count, .. } = self;
+        let count = count as u16;
 
-    // End of Central Directory (22 bytes)
-    out.extend_from_slice(&SIG_EOCD.to_le_bytes());
-    out.extend_from_slice(&0u16.to_le_bytes()); // disk number
-    out.extend_from_slice(&0u16.to_le_bytes()); // cd start disk
-    out.extend_from_slice(&count.to_le_bytes());
-    out.extend_from_slice(&count.to_le_bytes());
-    out.extend_from_slice(&cd_size.to_le_bytes());
-    out.extend_from_slice(&cd_offset.to_le_bytes());
-    out.extend_from_slice(&0u16.to_le_bytes()); // comment len
+        let cd_offset = out.len() as u32;
+        let cd_size = cd.len() as u32;
+        out.extend_from_slice(&cd);
 
-    out
+        // End of Central Directory (22 bytes)
+        out.extend_from_slice(&SIG_EOCD.to_le_bytes());
+        out.extend_from_slice(&0u16.to_le_bytes()); // disk number
+        out.extend_from_slice(&0u16.to_le_bytes()); // cd start disk
+        out.extend_from_slice(&count.to_le_bytes());
+        out.extend_from_slice(&count.to_le_bytes());
+        out.extend_from_slice(&cd_size.to_le_bytes());
+        out.extend_from_slice(&cd_offset.to_le_bytes());
+        out.extend_from_slice(&0u16.to_le_bytes()); // comment len
+
+        out
+    }
 }
 
 /// Parses a ZIP64 extended information extra field (`0x0001`) if any 32-bit
@@ -316,4 +379,46 @@ pub fn zip_index(input: &[u8], max_output_bytes: usize) -> Result<Vec<ZipMember>
     }
 
     Ok(entries)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn incremental_zip_matches_batch_and_accounts_for_every_byte() {
+        let body = b"fractional widths and a footnote.\n".repeat(300);
+        let entries = [
+            ZipEntryInput { name: b"mimetype", data: b"application/epub+zip", level: 0, dos_time: 0, dos_date: 33 },
+            ZipEntryInput { name: b"OEBPS/page1.xhtml", data: &body, level: 6, dos_time: 0, dos_date: 33 },
+            ZipEntryInput { name: b"empty", data: b"", level: 9, dos_time: 0, dos_date: 33 },
+        ];
+        let bytes = zip(&entries);
+        let mut writer = ZipWriter::new(bytes.len()).unwrap();
+        assert_eq!(writer.encoded_len(), 22);
+        for (i, e) in entries.iter().enumerate() {
+            writer.push(e).unwrap();
+            assert_eq!(writer.encoded_len(), zip(&entries[..=i]).len());
+        }
+        assert_eq!(writer.push(&entries[0]), Err(CompressError::OutputLimitExceeded));
+        assert_eq!(writer.finish(), bytes);
+        let mut short = ZipWriter::new(bytes.len() - 1).unwrap();
+        short.push(&entries[0]).unwrap();
+        short.push(&entries[1]).unwrap();
+        assert_eq!(short.push(&entries[2]), Err(CompressError::OutputLimitExceeded));
+        assert_eq!(short.finish(), zip(&entries[..2]));
+    }
+    #[test]
+    fn zip32_limits_reject_without_mutating_previous_members() {
+        assert!(ZipWriter::new(21).is_err());
+        assert_eq!(ZipWriter::new(22).unwrap().finish(), zip(&[]));
+        let long = vec![b'a'; 65536];
+        let mut writer = ZipWriter::new(usize::MAX).unwrap();
+        let mut e = ZipEntryInput { name: &long, data: &[], level: 0, dos_time: 0, dos_date: 33 };
+        assert_eq!(writer.push(&e), Err(CompressError::OutputLimitExceeded));
+        assert_eq!(writer.encoded_len(), 22);
+        e.name = b"x";
+        writer.count = 65534;
+        assert_eq!(writer.push(&e), Err(CompressError::OutputLimitExceeded));
+        assert_eq!(writer.encoded_len(), 22);
+    }
 }
