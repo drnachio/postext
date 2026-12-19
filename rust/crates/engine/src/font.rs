@@ -277,9 +277,18 @@ impl FontLibrary {
         Arc::make_mut(&mut self.faces).push(face);
         Ok(id)
     }
-    pub(crate) fn extend_shared(&mut self, other: &Self) {
-        if !other.faces.is_empty() {
-            Arc::make_mut(&mut self.faces).extend(other.faces.iter().cloned());
+    /// Add all faces from families not yet registered. A book's family
+    /// stays together, even when an application font has a closer weight.
+    /// Faces share their decoded OpenType bytes with the original library.
+    pub fn add_fallbacks(&mut self, other: &Self) {
+        if self.is_empty() {
+            *self = other.clone();
+        } else if !other.is_empty() {
+            let present: std::collections::BTreeSet<_> =
+                self.iter().map(|(_, f)| f.descriptor.family.to_ascii_lowercase()).collect();
+            Arc::make_mut(&mut self.faces).extend(
+                other.faces.iter().filter(|f| !present.contains(&f.descriptor.family.to_ascii_lowercase())).cloned(),
+            );
         }
     }
 

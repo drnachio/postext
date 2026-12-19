@@ -74,6 +74,48 @@ Read the [native guide](https://github.com/drnachio/postext/blob/develop/rust/cr
 and [coverage notes](https://github.com/drnachio/postext/blob/develop/rust/migration/CONFORMANCE.md)
 before switching production jobs.
 
+## Native executable
+
+The optional `postext-native` binary uses the same public Rust API
+in process. From the repository root, build and run it without the
+download feature.
+
+```sh
+cargo build --manifest-path packages/postext-rust/Cargo.toml \
+  --release --no-default-features --features cli --bin postext-native
+native="$PWD/packages/postext-rust/target/release/postext-native"
+"$native" info docs/examples/open-bundle/lantern.postext --pages --json
+"$native" check docs/examples/open-bundle/lantern.postext --preflight
+printf '# A story\n\nIt was raining.\n' | "$native" epub - --layout reflowable -o story.epub
+```
+
+With a release containing this feature use
+`cargo install postext --no-default-features --features cli --bin postext-native`.
+The binary reads a project folder, ZIP, ordered Markdown sources or stdin.
+It runs offline, with the two bundled font families, project faces and
+explicit `--font-dir` directories. Use `--fonts` to include additional faces
+in a new book only when you have distribution rights. Use trusted, stable
+local directories. The command refuses symlinks inside unpacked projects,
+and only discovers relative pictures below each Markdown file's directory.
+Use a project and a resource provider for other access policies.
+
+The initial commands are `info`, `check`, `pack`, `unpack`, `image`,
+`images`, `html`, `epub` and `scorm`. Single pages support SVG, PNG, JPEG
+and lossless WebP. HTML and EPUB default to fixed pages. SCORM defaults
+to reflowable 2004. See `--help` for options. The native command set is
+under development. It rejects unsupported flags with exit status 2. A
+failed operation returns 1. A problem selected by `--strict` or
+`--fail-on` returns 3 and retains the output. For machine use, `--json`
+prints the command report. When combined with `-o -`, the report follows
+the raw bytes, as required by the existing clients. Omit `--json` when
+piping an artifact directly to a file.
+
+Use `Postext::with_binary(path)` or set `POSTEXT_BIN` to exercise this
+executable with the compatible command clients. Their default still
+selects the established CLI, which supports the wider command set.
+Native publication and quality coverage are recorded in the
+[conformance log](https://github.com/drnachio/postext/blob/develop/rust/migration/CONFORMANCE.md).
+
 ## Command compatibility
 
 Install the released client with Cargo.

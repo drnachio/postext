@@ -1,0 +1,137 @@
+//! Native command adapter. Keep composition and publication in the SDK.
+#![forbid(unsafe_code)]
+mod args;
+mod digest;
+mod input;
+mod loose;
+mod output;
+mod report;
+mod selection;
+mod settings;
+
+use args::Args;
+use postext::engine::{self, CancellationToken, Stage};
+use report::Report;
+use std::io::{self, Write};
+use std::process::ExitCode;
+use std::time::Instant;
+
+type Result<T> = std::result::Result<T, Failure>;
+struct Failure {
+    code: u8,
+    message: String,
+}
+impl Failure {
+    fn new(message: impl Into<String>) -> Self {
+        Self { code: 1, message: message.into() }
+    }
+    fn usage(message: impl Into<String>) -> Self {
+        Self { code: 2, message: message.into() }
+    }
+}
+impl From<io::Error> for Failure {
+    fn from(e: io::Error) -> Self {
+        Self::new(e.to_string())
+    }
+}
+impl From<engine::Error> for Failure {
+    fn from(e: engine::Error) -> Self {
+        Self::new(e.to_string())
+    }
+}
+impl From<serde_json::Error> for Failure {
+    fn from(e: serde_json::Error) -> Self {
+        Self::new(e.to_string())
+    }
+}
+
+fn run(args: &Args, report: &mut Report) -> Result<()> {
+    let start = Instant::now();
+    let book = input::open(args)?;
+    report.time("read", start);
+    if args.command == "unpack" {
+        return output::unpack(&book, args, report);
+    }
+    if args.command == "pack" {
+        return output::pack(&book, args, report);
+    }
+    let start = Instant::now();
+    let engine = input::engine(args)?;
+    let document = settings::apply(&book, args)?;
+    let mut session = engine.session(document)?;
+    report.time("fonts", start);
+    report.describe(&book, args, &session)?;
+    if args.command == "info" && !args.flag("pages") {
+        report.diagnostics(book.doc.diagnostics());
+        return Ok(());
+    }
+    let start = Instant::now();
+    let mut first = None;
+    let cancel = CancellationToken::new();
+    let view = session.compose_with(&cancel, |progress| {
+        if progress.stage == Stage::Page && first.is_none() {
+            first = Some(start.elapsed().as_secs_f64() * 1000.);
+        }
+    })?;
+    report.time("layout", start);
+    if let Some(first) = first {
+        report.data["timings"]["firstPage"] = first.into();
+    }
+    report.layout(&view, &book, args);
+    match args.command.as_str() {
+        "info" => Ok(()),
+        "check" => report.check(&view, args),
+        _ => {
+            let start = Instant::now();
+            let result = output::publish(&book, &view, args, report);
+            report.time(&args.command, start);
+            result
+        }
+    }
+}
+
+fn main() -> ExitCode {
+    let mut argv = Vec::new();
+    for arg in std::env::args_os().skip(1) {
+        let Ok(value) = arg.into_string() else {
+            eprintln!("error Arguments must be valid UTF-8");
+            return ExitCode::from(2);
+        };
+        argv.push(value);
+    }
+    let command = argv.first().map_or("--help", String::as_str);
+    if matches!(command, "-V" | "--version" | "version") {
+        let v = env!("CARGO_PKG_VERSION");
+        println!("postext {v} (engine {v}, native {}-{})", std::env::consts::OS, std::env::consts::ARCH);
+        return ExitCode::SUCCESS;
+    }
+    if matches!(command, "help" | "--help" | "-h") {
+        println!("{}", args::HELP);
+        return ExitCode::SUCCESS;
+    }
+    let start = Instant::now();
+    let mut report = Report::new(command);
+    let json = argv.iter().take_while(|s| *s != "--").any(|s| s == "--json");
+    let result = match Args::parse(command, &argv[1..]) {
+        Ok(args) if args.flag("help") => {
+            println!("{}", args::HELP);
+            return ExitCode::SUCCESS;
+        }
+        Ok(args) => run(&args, &mut report).map(|()| report.finish(&args)),
+        Err(failure) => Err(failure),
+    };
+    let code = result.unwrap_or_else(|failure| {
+        if !json {
+            eprintln!("error {}", failure.message);
+        }
+        report.data["error"] = failure.message.into();
+        failure.code
+    });
+    report.data["ok"] = (code == 0).into();
+    report.data["exitCode"] = code.into();
+    report.time("total", start);
+    if json && writeln!(io::stdout().lock(), "{:#}", report.data).is_err() {
+        return ExitCode::FAILURE;
+    }
+    ExitCode::from(code)
+}

@@ -1,0 +1,183 @@
+use crate::{Failure, Result};
+use std::collections::{BTreeMap, BTreeSet};
+
+pub const HELP: &str = "\
+postext-native COMMAND INPUT... [OPTIONS]
+
+  info [--pages]                 Print an inventory and optional page counts
+  check [--preflight]            Check a book and report editorial problems
+  pack [--no-auto-thumbnail]     Build a .postext archive
+  unpack [--force]               Extract an archive to a project directory
+  image --page LABEL             Write one page (use '#1' for physical page 1)
+  images [--pages SET]           Write pages to a folder
+  html | epub | scorm            Publish a fixed or reflowable book
+
+Read a .postext file, a project directory, Markdown files or '-' for stdin.
+Use -o PATH or -o - for the publication on stdout. --json appends a report.
+--locale TAG  --config FILE  --set PATH=VALUE  --chapters 1,3-5
+--resources DIR  --fonts DIR  --font-dir DIR  --offline  --strict
+--fail-on KIND,...  --layout fixed|reflowable  --format png|jpeg|webp|svg
+--dpi N  --quality N  --pattern page-{n:03}  --scorm-version 1.2|2004
+All work is offline. Unsupported options fail without invoking a host program.";
+
+#[derive(Default)]
+pub struct Args {
+    pub command: String,
+    pub inputs: Vec<String>,
+    values: BTreeMap<String, Vec<String>>,
+    pub fail_on: BTreeSet<String>,
+}
+
+enum Kind {
+    Flag,
+    Value,
+}
+
+fn option(command: &str, key: &str) -> Option<Kind> {
+    use Kind::*;
+    if matches!(key, "json" | "quiet" | "color" | "verbose" | "offline" | "help") {
+        return Some(Flag);
+    }
+    if key == "out" && !matches!(command, "info" | "check") {
+        return Some(Value);
+    }
+    if command == "unpack" {
+        return (key == "force").then_some(Flag);
+    }
+    if matches!(key, "config" | "locale" | "name" | "identifier" | "resources" | "fonts" | "font-dir") {
+        return Some(Value);
+    }
+    if command == "pack" {
+        return match key {
+            "id" | "description" | "thumbnail" => Some(Value),
+            "auto-thumbnail" => Some(Flag),
+            _ => None,
+        };
+    }
+    match (command, key) {
+        (_, "set" | "chapters" | "markdown" | "when" | "var" | "variant" | "fail-on") => Some(Value),
+        (_, "strict") | ("info", "pages") | ("check", "preflight") => Some(Flag),
+        ("image", "page") | ("images", "pages" | "pattern") => Some(Value),
+        ("image" | "images", "format" | "dpi" | "quality") => Some(Value),
+        (
+            "html" | "epub" | "scorm",
+            "layout" | "title" | "author" | "publisher" | "description" | "language" | "date" | "rights" | "cover",
+        ) => Some(Value),
+        ("html" | "epub" | "scorm", "embed-fonts") => Some(Flag),
+        ("scorm", "scorm-version" | "passing-score") => Some(Value),
+        _ => None,
+    }
+}
+
+impl Args {
+    pub fn parse(command: &str, args: &[String]) -> Result<Self> {
+        if !matches!(command, "info" | "check" | "pack" | "unpack" | "image" | "images" | "html" | "epub" | "scorm") {
+            return Err(Failure::usage(format!("Unknown native command {command:?}. See --help.")));
+        }
+        let mut out = Self { command: command.into(), ..Self::default() };
+        let mut rest = args.iter();
+        while let Some(arg) = rest.next() {
+            if arg == "--" {
+                out.inputs.extend(rest.cloned());
+                break;
+            }
+            if arg == "-" || !arg.starts_with('-') {
+                out.inputs.push(arg.clone());
+                continue;
+            }
+            let arg = match arg.as_str() {
+                "-o" => "out",
+                "-q" => "quiet",
+                "-v" => "verbose",
+                "-h" => "help",
+                key => key.strip_prefix("--").ok_or_else(|| Failure::usage(format!("Unknown option {key}")))?,
+            };
+            let (name, value) = arg.split_once('=').map_or((arg, None), |(n, v)| (n, Some(v)));
+            let key = name.strip_prefix("no-").unwrap_or(name);
+            let value = match option(command, key) {
+                Some(Kind::Flag) if value.is_none() => (key == name).to_string(),
+                Some(Kind::Value) if key == name => {
+                    let text = value.or_else(|| rest.next().map(String::as_str).filter(|v| !v.starts_with("--")));
+                    text.filter(|v| !v.is_empty())
+                        .ok_or_else(|| Failure::usage(format!("--{name} needs a value")))?
+                        .to_owned()
+                }
+                _ => return Err(Failure::usage(format!("Unsupported option --{name} for native {command}"))),
+            };
+            out.values.entry(key.to_owned()).or_default().push(value);
+        }
+        if out.flag("help") {
+            return Ok(out);
+        }
+        if out.inputs.is_empty()
+            || (out.inputs.len() != 1 && (command == "unpack" || out.inputs.iter().any(|v| v == "-")))
+        {
+            return Err(Failure::usage("Give a project, Markdown sources or a single stdin stream"));
+        }
+        if out.get("out") == Some("-") && matches!(command, "images" | "unpack") {
+            return Err(Failure::usage("This command needs an output directory"));
+        }
+        if out.get("offline") == Some("false") {
+            return Err(Failure::usage("The native executable only supports offline operation"));
+        }
+        if let Some(list) = out.get("fail-on") {
+            let names: BTreeSet<String> =
+                list.split(',').map(str::trim).filter(|s| !s.is_empty()).map(str::to_owned).collect();
+            if names.is_empty()
+                || names.iter().any(|s| {
+                    !s.as_bytes()[0].is_ascii_alphabetic()
+                        || s.chars().any(|c| !c.is_ascii_alphanumeric() && !".-_".contains(c))
+                })
+            {
+                return Err(Failure::usage("Expected a comma-separated list of problem names for --fail-on"));
+            }
+            out.fail_on = names;
+        }
+        Ok(out)
+    }
+    pub fn get(&self, key: &str) -> Option<&str> {
+        self.values.get(key)?.last().map(String::as_str)
+    }
+    pub fn flag(&self, key: &str) -> bool {
+        self.get(key) == Some("true")
+    }
+    pub fn list(&self, key: &str) -> impl Iterator<Item = &str> {
+        self.values.get(key).into_iter().flatten().map(String::as_str)
+    }
+    pub fn number<T: std::str::FromStr + PartialOrd + Copy + std::fmt::Display>(
+        &self,
+        key: &str,
+        min: T,
+        max: T,
+        default: T,
+    ) -> Result<T> {
+        let Some(value) = self.get(key) else { return Ok(default) };
+        value
+            .parse()
+            .ok()
+            .filter(|v| *v >= min && *v <= max)
+            .ok_or_else(|| Failure::usage(format!("--{key} must be between {min} and {max}")))
+    }
+}
+
+pub fn chapters(spec: &str, count: usize) -> Result<Vec<usize>> {
+    let bad = || Failure::usage(format!("Invalid chapter selection {spec:?} for {count} chapters"));
+    let mut selected = BTreeSet::new();
+    for part in spec.split(',').map(str::trim).filter(|s| !s.is_empty()) {
+        let (a, b) = part.split_once('-').map_or((part, None), |(a, b)| (a, Some(b)));
+        let start = a.parse::<usize>().ok().filter(|&v| (1..=count).contains(&v)).ok_or_else(bad)?;
+        let end = match b {
+            Some("") => count,
+            None => start,
+            Some(s) => s.parse::<usize>().map_err(|_| bad())?.min(count),
+        };
+        if end < start {
+            return Err(bad());
+        }
+        selected.extend(start - 1..end);
+    }
+    if selected.is_empty() {
+        return Err(bad());
+    }
+    Ok(selected.into_iter().collect())
+}

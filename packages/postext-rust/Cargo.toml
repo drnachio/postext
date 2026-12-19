@@ -21,6 +21,7 @@ default = ["publication", "bundled-fonts", "download"]
 publication = ["postext-engine/publication"]
 raster = ["publication", "postext-engine/raster"]
 course = ["publication", "postext-engine/course"]
+cli = ["dep:sha2", "publication", "raster", "course", "press-profiles", "bundled-fonts"]
 press-profiles = ["postext-engine/press-profiles"]
 bundled-fonts = ["postext-engine/bundled-fonts"]
 # Download the executable from the GitHub Release on first use. Without it,
@@ -39,3 +40,8 @@ all-features = true
 
 [dev-dependencies]
 sha2 = "0.11"
+
+[[bin]]
+name = "postext-native"
+path = "src/bin/postext-native/main.rs"
+required-features = ["cli"]

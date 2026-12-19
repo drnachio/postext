@@ -220,7 +220,7 @@ impl Engine {
                     fonts = cache.get_or_init(|| fonts).clone();
                 }
             }
-            fonts.extend_shared(&self.fonts);
+            fonts.add_fallbacks(&self.fonts);
         }
         Ok(Session {
             document,
@@ -263,6 +263,11 @@ impl Session {
     /// Source of the last committed revision.
     pub fn document(&self) -> &Document {
         &self.document
+    }
+    /// Effective faces in this session, including successfully decoded
+    /// project fonts, in the order used by its snapshots.
+    pub fn fonts(&self) -> &FontLibrary {
+        self.composer.fonts()
     }
     /// Frozen styles of this document.
     pub fn styles(&self) -> &Styles {

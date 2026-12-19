@@ -1,0 +1,265 @@
+use crate::{
+    Args, Failure, Report, Result,
+    input::{self, Book},
+    selection,
+};
+use postext::engine::{
+    CancellationToken, ExportOptions, Format, Limits, Metadata, OpenOptions, Snapshot,
+    publication::{
+        Rasterizer,
+        course::{CourseLayout, ScormVersion},
+    },
+};
+use serde_json::json;
+use std::collections::BTreeSet;
+use std::fs;
+use std::io::{self, Write};
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+use std::time::Instant;
+
+fn parent(path: &Path) -> &Path {
+    path.parent().filter(|p| !p.as_os_str().is_empty()).unwrap_or_else(|| Path::new("."))
+}
+
+// Never follow an output through a symlink. Persist only finished files.
+fn write(path: &Path, bytes: &[u8]) -> Result<()> {
+    if path == Path::new("-") {
+        io::stdout().lock().write_all(bytes)?;
+        return Ok(());
+    }
+    let dir = parent(path);
+    fs::create_dir_all(dir)?;
+    if let Ok(meta) = fs::symlink_metadata(path)
+        && !meta.is_file()
+    {
+        return Err(Failure::new(format!("Refusing to overwrite {}", path.display())));
+    }
+    let mut tmp = tempfile::Builder::new().prefix(".postext-").tempfile_in(dir)?;
+    tmp.write_all(bytes)?;
+    tmp.flush()?;
+    tmp.persist(path).map_err(|e| Failure::new(format!("Cannot write {} ({})", path.display(), e.error)))?;
+    Ok(())
+}
+
+fn file(args: &Args, report: &mut Report, path: &Path, kind: &str, bytes: &[u8], pages: Option<usize>) -> Result<()> {
+    if let Ok(target) = path.canonicalize()
+        && args.inputs.iter().any(|src| Path::new(src).canonicalize().ok().as_ref() == Some(&target))
+    {
+        return Err(Failure::new("Refusing to overwrite a source file"));
+    }
+    write(path, bytes)?;
+    let mut record = json!({"kind":kind,"path":path,"bytes":bytes.len()});
+    if let Some(count) = pages {
+        record["pages"] = count.into();
+    }
+    report.output(record);
+    Ok(())
+}
+
+fn child(root: &Path, relative: &str) -> Result<PathBuf> {
+    let mut path = root.to_path_buf();
+    for piece in relative.split('/') {
+        if matches!(piece, "" | "." | "..")
+            || piece.contains(['\\', ':', '\0'])
+            || piece.ends_with([' ', '.'])
+            || piece.chars().any(|c| c.is_control())
+        {
+            return Err(Failure::new(format!("Invalid extraction path {relative:?}")));
+        }
+        path.push(piece);
+        if fs::symlink_metadata(&path).is_ok_and(|meta| meta.is_symlink()) {
+            return Err(Failure::new(format!("Linked output {}", path.display())));
+        }
+    }
+    Ok(path)
+}
+
+pub fn unpack(book: &Book, args: &Args, report: &mut Report) -> Result<()> {
+    let dir = Path::new(args.get("out").unwrap_or(&book.base));
+    if fs::symlink_metadata(dir).is_ok_and(|meta| meta.is_symlink() || !meta.is_dir()) {
+        return Err(Failure::new(format!("Not a project directory {}", dir.display())));
+    }
+    if dir.exists() && fs::read_dir(dir)?.next().is_some() && !args.flag("force") {
+        return Err(Failure::new("Output directory is not empty. Use --force to replace files."));
+    }
+    let files = book.doc.files()?;
+    let mut names = BTreeSet::new();
+    for name in files.keys() {
+        child(dir, name)?;
+        if !names.insert(name.to_lowercase()) {
+            return Err(Failure::new(format!("Conflicting portable file name {name}")));
+        }
+    }
+    for (name, data) in &files {
+        let path = child(dir, name)?;
+        if !args.flag("force") && path.exists() {
+            return Err(Failure::new(format!("Duplicate file {name}")));
+        }
+        write(&path, data)?;
+    }
+    report.data["files"] = files.len().into();
+    report.output(json!({"kind":"folder","path":dir}));
+    Ok(())
+}
+
+fn thumbnail(book: &Book, args: &Args) -> Result<Vec<u8>> {
+    let view = input::engine(args)?.compose(&book.doc.select_chapters(&[0])?)?;
+    let first = view.page(0).ok_or_else(|| Failure::new("No first page"))?;
+    let dpi = 1024. * view.styles().page.dpi / first.bounds.width.max(first.bounds.height);
+    let options = ExportOptions { dpi, quality: 85, ..Default::default() };
+    Ok(view.export_with(Format::Jpeg, &options, &CancellationToken::new(), |_| {})?.bytes)
+}
+
+pub fn pack(book: &Book, args: &Args, report: &mut Report) -> Result<()> {
+    let mut doc = book.doc.clone();
+    if args.get("auto-thumbnail") != Some("false")
+        && doc.chapter_count() > 0
+        && !doc.manifest()["thumbnail"].as_str().is_some_and(|s| doc.file(s).is_ok())
+        && !doc.file_names()?.contains("thumbnail.jpg")
+    {
+        let start = Instant::now();
+        match thumbnail(book, args) {
+            Ok(cover) => {
+                let mut files = doc.files()?;
+                let mut manifest = doc.manifest().clone();
+                manifest["thumbnail"] = "thumbnail.jpg".into();
+                files.insert("thumbnail.jpg".into(), cover.into());
+                files.insert("preset.json".into(), serde_json::to_vec_pretty(&manifest)?.into());
+                doc = OpenOptions::default().from_provider(Arc::new(files))?;
+            }
+            Err(e) => report.warn(json!({"kind":"cover","message":e.message,"severity":"info"})),
+        }
+        report.time("cover", start);
+    }
+    let name = format!("{}.postext", book.base);
+    let path = Path::new(args.get("out").unwrap_or(&name));
+    file(args, report, path, "postext", &doc.to_bundle()?, None)
+}
+
+fn settings(args: &Args) -> Result<ExportOptions> {
+    let text = |k| args.get(k).unwrap_or_default().to_owned();
+    let mut options = ExportOptions {
+        metadata: Metadata {
+            title: text("title"),
+            identifier: text("identifier"),
+            creators: args.list("author").map(str::to_string).collect(),
+            language: text("language"),
+            date: text("date"),
+            publisher: text("publisher"),
+            rights: text("rights"),
+            description: text("description"),
+            ..Default::default()
+        },
+        cover: args.get("cover").map(|f| input::bytes(Path::new(f), Limits::default().file_bytes)).transpose()?,
+        embed_fonts: args.get("embed-fonts") != Some("false"),
+        dpi: args.number("dpi", 1., 2400., 150.)?,
+        quality: args.number("quality", 1, 100, 90)?,
+        ..Default::default()
+    };
+    if args.command == "scorm" {
+        options.course.version = match args.get("scorm-version").unwrap_or("2004") {
+            "1.2" => ScormVersion::V12,
+            "2004" => ScormVersion::V2004,
+            _ => return Err(Failure::usage("--scorm-version takes 1.2 or 2004")),
+        };
+        if args.get("passing-score").is_some() {
+            options.course.passing_score = Some(args.number("passing-score", 0., 100., 0.)?);
+        }
+        if args.get("layout") == Some("fixed") {
+            options.course.layout = CourseLayout::Fixed;
+        }
+    }
+    Ok(options)
+}
+
+pub fn publish(book: &Book, view: &Snapshot, args: &Args, report: &mut Report) -> Result<()> {
+    let options = settings(args)?;
+    if matches!(args.command.as_str(), "image" | "images") {
+        return images(book, view, args, report, options);
+    }
+    let fixed = match args.get("layout") {
+        Some("fixed") => true,
+        Some("reflowable") => false,
+        None => args.command != "scorm",
+        _ => return Err(Failure::usage("--layout takes fixed or reflowable")),
+    };
+    let (format, ext) = match args.command.as_str() {
+        "html" => (if fixed { Format::Html } else { Format::HtmlReflowable }, "html"),
+        "epub" => (if fixed { Format::EpubFixed } else { Format::Epub }, "epub"),
+        "scorm" => (Format::Scorm, "zip"),
+        _ => return Err(Failure::usage("Unsupported publication format")),
+    };
+    let name = format!("{}.{ext}", book.base);
+    let path = Path::new(args.get("out").unwrap_or(&name));
+    let publication = view.export_with(format, &options, &CancellationToken::new(), |_| {})?;
+    report.diagnostics(&publication.diagnostics);
+    if !publication.files.is_empty() && path == Path::new("-") {
+        return Err(Failure::usage("An export with sidecars needs an output filename"));
+    }
+    for sidecar in publication.files {
+        let dest = child(parent(path), &sidecar.name)?;
+        if dest == path {
+            return Err(Failure::new("Conflicting publication filenames"));
+        }
+        file(args, report, &dest, "asset", &sidecar.bytes, None)?;
+    }
+    file(args, report, path, &args.command, &publication.bytes, Some(view.page_count()))
+}
+
+fn images(book: &Book, view: &Snapshot, args: &Args, report: &mut Report, mut options: ExportOptions) -> Result<()> {
+    let single = args.command == "image";
+    let spec = if single {
+        Some(args.get("page").ok_or_else(|| Failure::usage("Choose a page with --page LABEL or --page '#1'"))?)
+    } else {
+        args.get("pages")
+    };
+    let mut pages = selection::select(view, spec)?;
+    if single {
+        if spec.is_some_and(|s| s.contains([',', '-'])) {
+            return Err(Failure::usage("Choose one page or use images --pages"));
+        }
+        pages.truncate(1);
+    }
+    let inferred =
+        args.get("out").filter(|p| single && *p != "-").map(|v| input::ext(Path::new(v))).unwrap_or_default();
+    let (format, extension) = match args.get("format").unwrap_or(&inferred).to_ascii_lowercase().as_str() {
+        "" | "png" => (Format::Png, "png"),
+        "svg" => (Format::Svg, "svg"),
+        "jpg" | "jpeg" => (Format::Jpeg, "jpg"),
+        "webp" => (Format::WebP, "webp"),
+        _ => return Err(Failure::usage("Choose png, jpeg, webp or svg")),
+    };
+    let dir = Path::new(args.get("out").unwrap_or("pages"));
+    let mut paths = Vec::new();
+    let mut seen = BTreeSet::new();
+    for page in &pages {
+        let path = if single {
+            let suffix = selection::file_name("p{label}", page, extension)?;
+            report.data["page"] = json!({"position":page.position,"chapter":page.chapter,"label":page.label});
+            args.get("out").map(PathBuf::from).unwrap_or_else(|| PathBuf::from(format!("{}-{suffix}", book.base)))
+        } else {
+            let name = selection::file_name(args.get("pattern").unwrap_or("page-{n:03}"), page, extension)?;
+            if !seen.insert(name.to_lowercase()) {
+                return Err(Failure::usage("Page pattern names the same file twice"));
+            }
+            child(dir, &name)?
+        };
+        paths.push(path);
+    }
+    let mut renderer = Rasterizer::new(view);
+    let cancel = CancellationToken::new();
+    for (page, path) in pages.into_iter().zip(paths) {
+        options.page = page.position - 1;
+        let bytes = if format == Format::Svg {
+            view.export_with(format, &options, &cancel, |_| {})?.bytes
+        } else {
+            renderer.render(&options, &cancel)?.encode(format, options.quality)?
+        };
+        if bytes.len() > options.max_bytes {
+            return Err(Failure::new("Image exceeds output budget"));
+        }
+        file(args, report, &path, "image", &bytes, None)?;
+    }
+    Ok(())
+}

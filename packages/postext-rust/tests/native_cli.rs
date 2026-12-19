@@ -1,0 +1,195 @@
+//! Public commands, including the same trailer contract as the legacy runner.
+#![cfg(feature = "cli")]
+
+use postext::{Document, Error, Postext};
+use serde_json::Value;
+use std::fs;
+use std::io::Write;
+use std::path::Path;
+use std::process::{Command, Output, Stdio};
+use tempfile::tempdir;
+
+const BIN: &str = env!("CARGO_BIN_EXE_postext-native");
+
+fn run(dir: &Path, args: &[&str], input: &[u8]) -> Output {
+    let mut child = Command::new(BIN)
+        .current_dir(dir)
+        .env_clear()
+        .env("PATH", "")
+        .args(args)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child.stdin.take().unwrap().write_all(input).unwrap();
+    child.wait_with_output().unwrap()
+}
+
+fn json(out: Output, code: i32) -> Value {
+    let report: Value = serde_json::from_slice(&out.stdout).unwrap_or_else(|_| panic!("missing report {out:?}"));
+    assert_eq!(out.status.code(), Some(code), "{report}");
+    assert_eq!(report["ok"], code == 0);
+    assert_eq!(report["exitCode"], code);
+    assert_eq!(report["engine"], "native");
+    assert!(report["timings"]["total"].is_number());
+    report
+}
+
+fn client(dir: &Path) -> Postext {
+    Postext::with_binary(BIN).cwd(dir).env("PATH", "").offline(true)
+}
+
+#[test]
+fn command_clients_read_the_binary_payload_and_json_trailer() {
+    let tmp = tempdir().unwrap();
+    let dir = tmp.path();
+    let api = client(dir);
+    fs::write(dir.join("story.md"), "# Once\n\nBefore the storm.\n").unwrap();
+    let packed = api.pack("story.md").auto_thumbnail(false).bytes().unwrap();
+    assert_eq!(Document::from_bundle(&packed).unwrap().name(), "story");
+    let report = api.info(packed.clone()).pages(true).run().unwrap();
+    assert_eq!(report.pages, Some(1));
+    assert_eq!(report.chapters[0].title, "Once");
+    assert_eq!(report.chapters[0].words, 5);
+    assert!(report.timings.contains_key("firstPage"));
+    let html = api.html(packed.clone()).bytes().unwrap();
+    assert!(html.starts_with(b"<!doctype html>") || html.starts_with(b"<!DOCTYPE html>"));
+    let epub = api.epub(packed.clone()).layout("reflowable").bytes().unwrap();
+    assert!(epub.starts_with(b"PK") && !epub.ends_with(b"}\n"));
+    let png = api.image(packed.clone(), "#1").dpi(20).bytes().unwrap();
+    assert!(png.starts_with(b"\x89PNG") && png.ends_with(b"IEND\xaeB\x60\x82"));
+    let strict = api.check(packed).strict(true).set("bodyText.fontFamily", "Unavailable").run().unwrap_err();
+    assert!(matches!(strict, Error::ProblemsFound(_)));
+    assert!(strict.report().unwrap().warnings.iter().any(|w| w.kind == "missingFont"));
+}
+
+#[test]
+fn pack_and_reopen_chapters_in_natural_order_with_local_artwork() {
+    let tmp = tempdir().unwrap();
+    let dir = tmp.path();
+    fs::create_dir(dir.join("chapters")).unwrap();
+    fs::write(dir.join("chapters/10.md"), "# Last\n\nThe end.").unwrap();
+    fs::write(dir.join("chapters/2.md"), "# Début\n\n![A circle](a%20b.svg)").unwrap();
+    fs::write(
+        dir.join("chapters/a b.svg"),
+        br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 20"><circle cx="10" cy="10" r="8"/></svg>"#,
+    )
+    .unwrap();
+    let cmd = ["pack", "chapters", "--locale=fr", "--identifier", "stable", "--name", "A tale", "-o", "-"];
+    let result = run(dir, &cmd, b"");
+    assert!(result.status.success(), "{:?}", result.stderr);
+    assert_eq!(result.stdout, run(dir, &cmd, b"").stdout);
+    let doc = Document::from_bundle(&result.stdout).unwrap();
+    assert_eq!(doc.locale(), "fr");
+    assert_eq!(doc.metadata()["identifier"], "stable");
+    assert_eq!(doc.chapter(0).unwrap().file.as_ref(), "chapters/01-debut.md");
+    assert_eq!(doc.chapter(1).unwrap().title.as_ref(), "Last");
+    assert_eq!(doc.picture("a%20b.svg").unwrap().metadata()["width"], 30.);
+    assert!(doc.file("thumbnail.jpg").unwrap().starts_with(b"\xff\xd8"));
+    json(run(dir, &["unpack", "-", "--json", "-o", "book"], &result.stdout), 0);
+    json(run(dir, &["unpack", "-", "--json", "-o", "book"], &result.stdout), 1);
+    fs::write(dir.join("book/report.md"), "not for publication").unwrap();
+    let repacked = run(dir, &["pack", "book", "-o", "-"], b"");
+    assert_eq!(repacked.stdout, result.stdout);
+    let info = json(run(dir, &["info", "book", "--chapters", "2-", "--pages", "--json"], b""), 0);
+    assert!(info["chapters"][0].get("pages").is_none());
+    assert_eq!(info["chapters"][1]["pages"], 1);
+    let check = json(run(dir, &["check", "-", "--preflight", "--json"], &result.stdout), 0);
+    assert!(check["preflight"]["issues"].is_number());
+    assert_eq!(check["layout"]["places"].as_str().unwrap().len(), 16);
+    assert_eq!(check["layout"]["pageDigests"].as_array().unwrap().len() as u64, check["pages"].as_u64().unwrap());
+}
+
+#[test]
+fn stdin_without_files_or_path_and_explicit_option_failures() {
+    let tmp = tempdir().unwrap();
+    let dir = tmp.path();
+    let text = b"# Hello\n\nA small document.";
+    let svg = run(dir, &["image", "-", "--page", "#1", "--format", "svg", "-o", "-"], text);
+    assert!(svg.status.success() && String::from_utf8(svg.stdout).unwrap().contains("<svg"));
+    let course = run(dir, &["scorm", "-", "--scorm-version", "1.2", "--layout", "fixed", "-o", "-"], text);
+    assert!(course.status.success() && course.stdout.starts_with(b"PK"));
+    assert!(fs::read_dir(dir).unwrap().next().is_none());
+    for tail in [
+        vec!["check", "-", "--chapters", "0"],
+        vec!["check", "-", "--set", "x.999999999.y=4"],
+        vec!["check", "-", "--set", "conditions=12", "--when", "lang=en"],
+        vec!["check", "-", "--variant", "missing"],
+        vec!["check", "-", "--not-a-real-flag"],
+        vec!["check", "-", "--fail-on", "!"],
+        vec!["image", "-", "--page", "#0"],
+        vec!["image", "-", "--page", "1", "--dpi", "NaN"],
+        vec!["image", "-", "--page", "1", "--format", "pdf"],
+        vec!["html", "-", "--layout", "unknown"],
+        vec!["unpack", "-", "--out", "-"],
+        vec!["images", "-", "--pattern", "{n:1000000000}"],
+    ] {
+        let mut args = tail;
+        args.push("--json");
+        let report = json(run(dir, &args, text), 2);
+        assert!(report["error"].is_string());
+    }
+    let missing = json(run(dir, &["info", "missing.md", "--json"], b""), 1);
+    assert!(missing["error"].as_str().unwrap().contains("missing.md"));
+    assert!(fs::read_dir(dir).unwrap().next().is_none());
+}
+
+#[test]
+fn writes_selected_images_and_preserves_input_on_a_policy_failure() {
+    let tmp = tempdir().unwrap();
+    let dir = tmp.path();
+    fs::write(dir.join("a.md"), "# First\n\nBefore").unwrap();
+    fs::write(dir.join("b.md"), "# Second\n\nAfter").unwrap();
+    let report = json(
+        run(
+            dir,
+            &[
+                "images",
+                "a.md",
+                "b.md",
+                "--pages",
+                "#1,#3-",
+                "--format",
+                "png",
+                "--dpi",
+                "20",
+                "--pattern",
+                "p-{n:03}-{chapter}",
+                "--json",
+            ],
+            b"",
+        ),
+        0,
+    );
+    assert_eq!(report["outputs"].as_array().unwrap().len(), 2);
+    assert!(dir.join("pages/p-001-1.png").is_file());
+    assert!(dir.join("pages/p-003-2.png").is_file());
+    let report = json(
+        run(dir, &["html", "a.md", "--set", "bodyText.fontFamily=Missing", "--fail-on", "missingFont", "--json"], b""),
+        3,
+    );
+    assert_eq!(report["failPolicy"]["passed"], false);
+    assert!(dir.join("a.html").is_file());
+    json(run(dir, &["html", "a.md", "--json", "-o", "a.md"], b""), 1);
+    assert_eq!(fs::read_to_string(dir.join("a.md")).unwrap(), "# First\n\nBefore");
+}
+
+#[cfg(unix)]
+#[test]
+fn extraction_and_discovered_pictures_refuse_links() {
+    use std::os::unix::fs::symlink;
+    let tmp = tempdir().unwrap();
+    let dir = tmp.path();
+    fs::create_dir(dir.join("target")).unwrap();
+    fs::create_dir(dir.join("sink")).unwrap();
+    symlink(dir.join("sink"), dir.join("target/chapters")).unwrap();
+    let bundle = run(dir, &["pack", "-", "--no-auto-thumbnail", "-o", "-"], b"Hello").stdout;
+    json(run(dir, &["unpack", "-", "--json", "--force", "-o", "target"], &bundle), 1);
+    assert!(fs::read_dir(dir.join("sink")).unwrap().next().is_none());
+    fs::write(dir.join("private"), "private").unwrap();
+    symlink(dir.join("private"), dir.join("danger.svg")).unwrap();
+    fs::write(dir.join("story.md"), "![secret](danger.svg)").unwrap();
+    json(run(dir, &["pack", "story.md", "--json"], b""), 1);
+    assert!(!dir.join("story.postext").exists());
+}

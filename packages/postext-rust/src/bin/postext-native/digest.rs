@@ -1,0 +1,84 @@
+//! Adapter for the published layoutDigest.ts and scripts/vdtHash.ts
+//! interchange format. Hash the existing geometry. Never remeasure text.
+use crate::{Result, selection};
+use postext::engine::{Snapshot, vdt::Role};
+use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
+use std::io::{BufWriter, Write};
+
+fn r2(value: f64) -> f64 {
+    let v = (value * 100. + 0.5).floor() / 100.;
+    if v == 0. { 0. } else { v }
+}
+fn digest(state: Sha256) -> String {
+    let high = u64::from_be_bytes(state.finalize()[..8].try_into().unwrap());
+    format!("{high:016x}")
+}
+
+pub fn layout(view: &Snapshot) -> Result<Value> {
+    let mut dump = std::env::var_os("POSTEXT_LAYOUT_DUMP")
+        .filter(|p| !p.is_empty())
+        .map(std::fs::File::create)
+        .transpose()?
+        .map(BufWriter::new);
+    let mut places = Sha256::new();
+    let mut lines = Sha256::new();
+    let mut add = |s: &str| -> Result<()> {
+        places.update(s.as_bytes());
+        if let Some(writer) = dump.as_mut() {
+            writer.write_all(s.as_bytes())?;
+        }
+        Ok(())
+    };
+    let pages = selection::pages(view);
+    let mut page_digests = Vec::with_capacity(pages.len());
+    let mut first = 0;
+    for z in 0..view.document().chapter_count() {
+        let n = pages[first..].iter().take_while(|p| p.chapter == z + 1).count();
+        add(&format!("doc {n}\n"))?;
+        lines.update(format!("doc {z} {n}\n").as_bytes());
+        let mut ordinal = 0;
+        let mut continuation = 0;
+        for (page_index, reference) in pages[first..first + n].iter().enumerate() {
+            let page = view.page(reference.position - 1).unwrap();
+            let mut text = Sha256::new();
+            let mut physical = Sha256::new();
+            for f in page.fragments.iter().filter(|f| f.object.is_none() && !matches!(f.role, Role::Note(_))) {
+                let id = if f.first_line == 0 {
+                    continuation = 0;
+                    ordinal += 1;
+                    format!("block-{}", ordinal - 1)
+                } else {
+                    continuation += 1;
+                    format!("block-{}-cont-{continuation}", ordinal - 1)
+                };
+                let kind = view.block(f.block).map_or("paragraph", |b| b.kind.name());
+                let b = f.bounds;
+                let entry = format!("{} {},{},{},{}\n", f.column, r2(b.x), r2(b.y), r2(b.width), r2(b.height));
+                add(&format!("{id} {kind} {page_index}/{entry}"))?;
+                physical.update(format!("{kind} {entry}").as_bytes());
+                for line in f.lines.iter() {
+                    let value = line.text();
+                    let hyphen = u8::from(line.line.hyphenated);
+                    lines.update(format!("{page_index} {hyphen} {value}\n").as_bytes());
+                    text.update(format!("{value}|{hyphen}\n").as_bytes());
+                    let b = line.bounds;
+                    let entry =
+                        format!(" {value}|{},{},{}|{}|{hyphen}\n", r2(b.x), r2(b.y), r2(b.width), r2(line.baseline()));
+                    add(&entry)?;
+                    physical.update(entry.as_bytes());
+                }
+            }
+            page_digests
+                .push(json!({"position":reference.position,"chapter":reference.chapter,"label":reference.label,
+                "text":digest(text),"places":digest(physical)}));
+        }
+        first += n;
+    }
+    if let Some(writer) = &mut dump {
+        writer.flush()?;
+    }
+    Ok(
+        json!({"pages":pages.len(),"measure":"harfbuzz","lines":digest(lines),"places":digest(places),"pageDigests":page_digests}),
+    )
+}

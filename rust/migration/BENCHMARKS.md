@@ -556,3 +556,45 @@ and a text overlay. The original viewer embeds additional code and
 fonts. Do not attribute the entire elapsed difference to the boundary
 or assume viewer-equivalent functionality. [Reproduction](CONFORMANCE.md#standalone-rust-sdk)
 includes the package check and independent consumer sources.
+
+### Standalone command with no host on PATH
+
+The [native command samples](results/commands/publication.json) are seven
+fresh process executions per format on the same M4 machine and two-page
+input as the [1.149.1 measurements](baseline/publication.json). Reproduce
+from the repository root with a fresh results directory.
+
+```sh
+cargo build --manifest-path packages/postext-rust/Cargo.toml --release \
+  --no-default-features --features cli --bin postext-native
+native="$PWD/packages/postext-rust/target/release/postext-native"
+python3 rust/migration/publication.py /tmp/native-cold --command "$native" \
+  --cases page.svg page.png page.jpeg page.webp book.html fixed.epub flow.epub
+```
+
+| Output | Bun wall p50 ms | Rust wall p50 ms | Bun peak p50 MiB | Rust peak p50 MiB | Rust bytes |
+|---|---:|---:|---:|---:|---:|
+| SVG | unavailable | 11.52 | unavailable | 14.31 | 101282 |
+| PNG | 233.45 | 20.14 | 127.05 | 21.98 | 175047 |
+| JPEG | 211.60 | 29.68 | 130.73 | 25.80 | 135921 |
+| WebP | 246.65 | 23.62 | 137.62 | 27.19 | 49968 |
+| HTML | 211.13 | 11.88 | 125.59 | 14.70 | 201431 |
+| Fixed EPUB | 253.62 | 18.26 | 148.73 | 14.89 | 56229 |
+| Reflowable EPUB | 250.45 | 16.71 | 142.69 | 14.55 | 65651 |
+
+The unstripped release executable occupied 14,232,416 bytes. These are
+cold process measurements with warm filesystem caches. The CLI
+implementations have different feature coverage, font packaging, raster
+codecs and viewer assets. For instance the original image command writes
+PNG for an SVG suffix. The results describe latency and memory for the
+specified commands only. With seven runs the tail is too noisy to use as
+a regression threshold. Full samples include read, first provisional page
+relative to layout start, layout, encoder and total command time. Compare
+again once viewer controls, font subsetting and all publication rules match.
+
+[Command reports](baseline/commands.json) record another 108 independent
+runs (36 inputs × 3) of the original CLI before porting its remaining
+quality checks. The [first native run](results/commands/before-quality.json)
+matched the two inventory cases, including font selection. Overall medians
+were 205.538 ms and 11.307 ms. The latter initially omitted four check
+fields. Their work must be included in any parity-based comparison.

@@ -122,3 +122,19 @@ fn register_faces_without_guessing_from_file_names() {
     }
     assert!(FontDescriptor::inspect(&b"bad"[..], 0).is_err());
 }
+
+#[test]
+#[cfg(feature = "bundled-fonts")]
+fn fallback_libraries_only_add_complete_missing_families() {
+    use postext_engine::{FontDescriptor, FontLibrary};
+    let defaults = FontLibrary::bundled().unwrap();
+    let mut app = FontLibrary::new();
+    let bytes = defaults.iter().next().unwrap().1.bytes().clone();
+    let primary = app.register(FontDescriptor::new("eb GARAmond").style(350, false), bytes).unwrap();
+    app.add_fallbacks(&defaults);
+    app.add_fallbacks(&defaults);
+    assert_eq!(app.len(), 6);
+    assert_eq!(app.select("EB Garamond", 700, true), Some(primary));
+    assert!(app.select("Open Sans", 700, true).is_some());
+    assert_eq!(defaults.len(), 9);
+}

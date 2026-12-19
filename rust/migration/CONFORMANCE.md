@@ -610,3 +610,47 @@ with the archive include the [Unicode data licence](https://www.unicode.org/lice
 [Roboto Flex](https://raw.githubusercontent.com/google/fonts/main/ofl/robotoflex/OFL.txt)
 and [Noto Color Emoji](https://raw.githubusercontent.com/google/fonts/main/ofl/notocoloremoji/OFL.txt)
 alongside the repository's existing font, ICC and language notices.
+
+### Native binary and report contract
+
+Build as in [the benchmarks](BENCHMARKS.md#standalone-command-with-no-host-on-path).
+The CLI uses no implicit JavaScript fallback. Its source and registry
+builds run five integration cases with empty PATH. They check binary stdout
+followed immediately by the JSON trailer, error codes, rejection of links
+on extraction, deterministic packing, natural input order, chapter subsets,
+automatic thumbnails, resource discovery, nested settings and duplicate
+image output paths. The original Rust and Python command tests for version,
+image, images, info, check and pack/unpack also pass against the executable.
+The other commands stay on the original distribution by default.
+
+```sh
+cargo test --manifest-path packages/postext-rust/Cargo.toml --no-default-features --features cli --test native_cli
+POSTEXT_BIN="$native" cargo test --manifest-path packages/postext-rust/Cargo.toml \
+  --no-default-features --features cli --test commands -- version image images info check pack_unpack --exact
+PYTHONPATH=packages/postext-python/src POSTEXT_BIN="$native" python3 -m pytest -q \
+  packages/postext-python/tests/test_commands.py -k 'test_version or test_image or test_info or test_check or test_pack_unpack'
+python3 rust/migration/command-diff.py /tmp/reference.json
+python3 rust/migration/command-diff.py /tmp/candidate.json --command "$native"
+python3 rust/migration/command-diff.py /tmp/candidate.json --compare /tmp/reference.json
+```
+
+Run the reference command with the built 1.149.1 JavaScript packages.
+Captures require a new path and fail if any repeated report changes. The
+comparator excludes backend name and timings and exits nonzero on any
+remaining field difference. The first run exposed 34 missing records
+each for contrast, cross-reference checks, reading order and composed-page
+reflow. Eight layout digests differed, 23 warning arrays, 21 check counts
+and two font substitution records. The Lantern's text and geometry hashes
+matched for the full book and both pages, including the continuation
+fragment in column two. The preflight diagnostic arrays, labels and
+three exit policies matched. Keep the original reference unchanged.
+
+Build-scoped chapter selection and configuration share all source buffers.
+A save with reordered and omitted chapters matches the byte stream of
+the corresponding complete edit. Legacy rule pins are recomputed from
+source only upon opening, as in the original reader. The GFM image
+resolver gives precedence to explicit resource IDs, then relative
+filenames, then stems. Occurrences of one image can have different captions
+and descriptions. Unresolved images are diagnosed and never loaded over
+a network. Application and embedded fallback families cannot displace
+a family explicitly supplied by the book.
