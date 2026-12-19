@@ -827,3 +827,33 @@ Use [the artwork controls](pdf-vector.mjs) and compare at least one plate
 repeated across pages with the same plate printed only once. Count
 distinct objects and compare the painted region. Looking only for a PDF
 Form resource misses empty forms, incorrect transforms and inverted masks.
+
+## 037 · Treat Word as an editable exchange format
+
+Retain the public names and the two underlying writers described by the
+[CLI](../../packages/postext-cli/src/outputs/docx.ts). `semantic` selects
+a neutral flow document and `formatted` selects the book design in a
+flow document. Both consume a manuscript, can resolve the start of a
+continued book and do not require page layout. `facsimile` needs placed
+pages. The corresponding historical values inside the version 1 map
+are `semantic` + `plain`, `semantic` + `book` and `formatted` with no
+design. The public format and the internal writer identifier must not
+be interchanged.
+
+Share one checked OPC container, relationship registry, styles, text
+escaping, font rights checks, field support and export map. Encode text
+addresses in UTF-16 for the existing importer. Use the native editor's
+source correspondence to keep Markdown syntax out of a replacement.
+Recognize generated text, book furniture, atoms, independent stories and
+fields. A reconstruction that guesses an ambiguous edit is unsafe.
+When matching fails, preserve the current manuscript and return an
+explicit finding. Validate the map, chapter and fragment identities,
+individual ranges and compressed input bounds before using an offset.
+
+A file that opens but cannot carry a change back to its source fails
+the exchange contract. Test both a no-op import and real edits, including
+an externally modified source, split runs and offsets after non-BMP text.
+Compare against the public TS reader and round-trip API, inspect XML and
+relationships independently, and open the results in an external office
+suite when available. External readers are test tools only. They are
+never invoked by the engine. A facsimile is not proof of semantic parity.

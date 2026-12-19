@@ -1,0 +1,117 @@
+"""Independent checks for controlled .docx test outputs, not a document reader.
+
+Pass a cases directory and optionally the candidate directory. Inspect
+all XML/relationship parts and the compressed Postext map, including the
+source snapshot. Never rewrite a reference package or an observed map.
+"""
+import base64
+from collections import Counter
+import json
+from pathlib import Path
+import posixpath
+import sys
+import xml.etree.ElementTree as ET
+import zipfile
+import zlib
+
+W = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
+R = '{http://schemas.openxmlformats.org/officeDocument/2006/relationships}'
+P = '{http://schemas.openxmlformats.org/package/2006/relationships}'
+MAP = '{https://postext.dev/ns/docx-map/1}postextExportMap'
+
+
+def inspect(path):
+    problems = []
+    with zipfile.ZipFile(path) as z:
+        names = set(z.namelist())
+        assert len(names) == len(z.namelist()) and not z.testzip(), path
+        xml = {p: ET.fromstring(z.read(p)) for p in names if p.endswith(('.xml', '.rels'))}
+        declarations = xml['[Content_Types].xml']
+        declared = {e.attrib['PartName'].lstrip('/') for e in declarations if 'PartName' in e.attrib}
+        defaults = {e.attrib['Extension'] for e in declarations if 'Extension' in e.attrib}
+        for name in sorted(declared - names):
+            problems.append(f'absent content part {name}')
+        for name in sorted(names - declared - {'[Content_Types].xml'}):
+            if name.split('.')[-1] not in defaults:
+                problems.append(f'missing type {name}')
+        relationships = {}
+        for file in sorted(k for k in xml if k.endswith('.rels')):
+            directory, tail = file.rsplit('_rels/', 1)
+            owner = directory + tail[:-5]
+            seen = set()
+            if owner and owner not in names:
+                problems.append(f'no relationship owner {owner}')
+            for link in xml[file].findall(P + 'Relationship'):
+                key = link.attrib['Id']
+                if key in seen:
+                    problems.append(f'duplicate relationship {file} {key}')
+                seen.add(key)
+                if link.get('TargetMode') == 'External':
+                    continue
+                target = posixpath.normpath(posixpath.join(directory, link.attrib['Target'])).lstrip('/')
+                if target not in names:
+                    problems.append(f'absent relationship target {file} {target}')
+            relationships[owner] = seen
+        for file in sorted(xml):
+            for element in xml[file].iter():
+                for key, value in element.attrib.items():
+                    if key.startswith(R) and value not in relationships.get(file, ()):
+                        problems.append(f'missing relationship {file} {value}')
+        maps = [e for e in xml.values() if e.tag == MAP]
+        if len(maps) != 1:
+            problems.append(f'{len(maps)} export maps')
+        mapping = json.loads(zlib.decompress(base64.b64decode(maps[0].text), -15)) if maps else {}
+        body = xml['word/document.xml']
+        counts = Counter(e.tag.split('}')[-1] for e in body.iter())
+        bookmarks = [e.get(W + 'name') for e in body.iter(W + 'bookmarkStart')]
+        if len(set(bookmarks)) != len(bookmarks):
+            problems.append('duplicate bookmark names')
+        styles = sorted(e.get(W + 'styleId') for e in xml['word/styles.xml'].iter(W + 'style'))
+        return dict(parts=sorted(names), bookmarks=bookmarks, styles=styles,
+                    text=[e.text for e in body.iter(W + 't')], counts=dict(sorted(counts.items())),
+                    map=mapping, problems=problems)
+
+
+def summary(key, value):
+    if key == 'map':
+        return dict(fields=list(value), fragments=len(value.get('fragments', [])))
+    return value
+
+
+def run(host, candidate):
+    differences = Counter()
+    cases = list(map(json.loads, (host / 'cases.ndjson').open()))
+    assert cases
+    for case in cases:
+        key = case['id']
+        source = host / (key + '.docx')
+        a = inspect(source)
+        if candidate is None:
+            m = a['map']
+            print(json.dumps(dict(id=key, parts=len(a['parts']), styles=len(a['styles']),
+                                  anchors=len(a['bookmarks']), fragments=len(m.get('fragments', [])),
+                                  problems=a['problems'])))
+            differences['invalid'] += bool(a['problems'])
+            continue
+        b = inspect(candidate / source.name)
+        for field in a:
+            if a[field] == b[field]:
+                continue
+            differences[field] += 1
+            r = dict(id=key, field=field, expected=summary(field, a[field]), native=summary(field, b[field]))
+            if field == 'map':
+                r['different'] = sorted(k for k in set(a[field]) | set(b[field]) if a[field].get(k) != b[field].get(k))
+                left, right = (v[field].get('fragments', []) for v in (a, b))
+                for i, (x, y) in enumerate(zip(left, right)):
+                    if x != y:
+                        r['first'] = dict(index=i, expected=x, native=y)
+                        break
+            print(json.dumps(r, ensure_ascii=False))
+        if b['problems']:
+            differences['invalid'] += 1
+    print(json.dumps(dict(cases=len(cases), differences=differences)), file=sys.stderr)
+    return int(any(differences.values()))
+
+
+if __name__ == '__main__':
+    sys.exit(run(Path(sys.argv[1]), Path(sys.argv[2]) if len(sys.argv) > 2 else None))

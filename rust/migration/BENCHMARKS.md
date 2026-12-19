@@ -1302,3 +1302,57 @@ at 288 dpi including all placements.
 ```sh
 python3 rust/migration/pdf-vector.py "$out/wasm" "$out/raster" "$out/candidate" --require-reuse
 ```
+
+### Word publication before the Rust writer
+
+Capture all three variants from the public 1.x API. The CLI's existing
+cold Lantern measurements include the installed font plan. This
+additional set does not request embedded fonts. The marked paragraph
+is measured over 101 iterations with explicit metadata, date, chapter id
+and export id. Each sample records writing, reading the DOCX model and
+applying it unchanged to the original chapters. The facsimile starts
+with composed pages. The other writers start with Markdown and settings.
+These first measurements were taken under the same concurrent video
+encoding load as the SVG controls and are unsuitable for speedup claims.
+
+| Host and variant | Write p50/95/99 ms | Read p50/95/99 ms | Apply p50/95/99 ms | Bytes |
+| --- | ---: | ---: | ---: | ---: |
+| [WASM](baseline/word-wasm.json), semantic | 16.459/74.193/138.587 | 1.054/21.350/47.497 | 1.970/41.798/91.592 | 8,009 |
+| WASM, formatted | 10.823/97.876/126.142 | 0.965/43.712/74.375 | 1.116/27.312/37.471 | 9,581 |
+| WASM, facsimile | 1.764/44.283/97.183 | 2.599/48.970/75.242 | 1.388/52.130/98.736 | 8,219 |
+| [Addon](baseline/word-native.json), semantic | 10.801/77.301/152.996 | 0.844/51.154/104.929 | 1.178/56.349/82.040 | 8,009 |
+| Addon, formatted | 15.141/72.271/106.416 | 0.847/30.150/48.831 | 0.940/38.890/58.705 | 9,581 |
+| Addon, facsimile | 2.398/39.811/67.178 | 1.256/43.825/110.343 | 1.240/44.709/64.230 | 8,219 |
+
+The processes peaked at 181,472 KiB and 194,768 KiB respectively.
+Both use TypeScript to prepare Word packages. The two hosts emitted
+identical bytes across [20 stories](word-cases.mjs), 60 packages,
+510,711 bytes, 136 imported top-level blocks and 169 export map
+fragments. The public importer applied no unsolicited changes. An initial
+dry run omitted math initialization and a code-family alias. Enabling
+both changed only the formula facsimile. The registered aliases all
+use Lora. No family went unmeasured, but a registered family does not
+guarantee coverage of every script. The facsimile formula fixture warns
+about an unavailable PNG alternate for an SVG. Keep this finding.
+
+```sh
+out=$(mktemp -d)
+for be in wasm native
+do
+  POSTEXT_ENGINE="$be" node rust/migration/word-host.mjs "$out/$be" --bench > "$out/$be.json"
+done
+diff -rq "$out/wasm" "$out/native"
+python3 rust/migration/word-package.py "$out/wasm" > "$out/parts.ndjson"
+mkdir "$out/office"
+profile=$(python3 -c 'from pathlib import Path; import sys; print(Path(sys.argv[1]).resolve().as_uri())' "$out/profile")
+soffice -env:UserInstallation="$profile" --headless --norestore --convert-to pdf --outdir "$out/office" "$out/wasm"/*.docx
+```
+
+An independent [package check](word-package.py) found no missing
+relationships or content types in [913 parts](results/word/parts.ndjson).
+It parsed every XML part and found one map per file. LibreOffice
+26.8.2.2 converted all 60 to nonempty PDFs. Fontconfig warned about its
+cache directory. This is an opening test. It does not assess page
+fidelity, validate the entire OOXML schema or demonstrate compatibility
+with a particular Microsoft Word version. Supply a second directory to
+`word-package.py` to compare a candidate with the same case names.
