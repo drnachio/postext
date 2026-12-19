@@ -1184,3 +1184,76 @@ also exercise bounded nesting, unknown operators, nonfinite operands
 and negative rounding ties. Field evaluation takes a caller-provided
 lookup function. It never evaluates source as code. PDF viewer actions
 and appearance streams are separate publication checks.
+
+### Rust PDF writer
+
+Build the [native probe](BENCHMARKS.md#native-pdf-writer) and use the
+same fresh host directories. Inputs are unchanged by this comparison.
+
+```sh
+python3 rust/migration/pdf-diff.py "$host" "$dest"
+python3 rust/migration/pdf-paint.py "$host" "$dest"
+python3 rust/migration/pdf-validate.py "$host/cases.ndjson" "$dest" "$verapdf"
+```
+
+The updated host pair agrees byte for byte. Debug and release native
+exports agree byte for byte. There are 23 standard, 14 extended and
+18 print controls, 57 pages altogether. All 55 documents match on the
+structural observations, including word boxes rounded to 0.001 pt, text,
+normalized tag trees, selected metadata, page labels, navigation,
+annotation rectangles, field values and attachment payloads. Object
+numbers, compression, font program internals, producer identifiers and
+stream syntax are implementation dependent. The originals with the
+pre-fix checkbox and link differences remain available through the
+commits recorded above. The two independent tools expose raw object
+IDs and exact pixels on request.
+
+| Controls | Successful veraPDF 1.28.2 checks | Changed RGB pixels at 144 dpi | Largest per-page RMSE on [0,1] |
+| --- | ---: | ---: | ---: |
+| Standard | [29](results/pdf/standard-validators.ndjson) | [35,140 of 11,040,000](results/pdf/standard-pixels.ndjson) | 0.000698 |
+| Extended | [16](results/pdf/extended-validators.ndjson) | [18,933 of 7,680,000](results/pdf/extended-pixels.ndjson) | 0.001557 |
+| Print | [10](results/pdf/print-validators.ndjson) | [18,258 of 9,319,217](results/pdf/print-pixels.ndjson) | 0.000467 |
+
+`--exact-pixels` still reports a difference on each page. The remaining
+maximum absolute channel difference is 15/255. The observed residuals
+are at glyph edges, thin rules, clipping and antialias boundaries. The
+native streams use document pixel space under a DPI transform, embedded
+subsets from a different subsetter and relative glyph positioning.
+Unrounded floating-point matrices and font subsets differ. Preserve
+the per-page observations. A low aggregate error cannot establish that
+a glyph or a fine line is correct. The checks exposed a clipped final
+line inside an AcroForm widget, joined table corners and a partially
+inverted last scanline. Fixes use a compound widget clip, separate
+butt-ended table rules and a points-based page ground and proof overlay.
+
+These are checks of specific PDF/A and PDF/UA files. They confer no
+blanket certification, particularly for PDF/X, colour separations,
+human reading order, alternate text quality, assistive technology or
+right-to-left speech ([#2417](https://github.com/drnachio/postext/issues/2417)).
+
+The two-page Lantern is a second, independent PDF test using actual
+bundled fonts, table and SVG. On the first run, all the explicitly named
+archive profiles passed but the PDF/A-1a file failed PDF/UA-1 clause
+7.18.3 because annotated pages omitted `/Tabs /S`. The writer emits this
+key on tagged PDF 1.4 pages too. The repeat passed
+[10 checks on six files](results/pdf/lantern-validators.ndjson) and the
+55 control checks above. Reproduce in a fresh directory, with `native`
+an absolute path to the Cargo CLI executable.
+
+```sh
+book=docs/examples/open-bundle/lantern.postext
+for part in 1a 2u 3a
+do
+  env PATH='' SOURCE_DATE_EPOCH=1770000000 "$native" pdf "$book" --pdfa "$part" --pdfua 1 -o "$out/$part.pdf"
+done
+env PATH='' SOURCE_DATE_EPOCH=1770000000 "$native" pdf "$book" -o "$out/plain.pdf"
+env PATH='' SOURCE_DATE_EPOCH=1770000000 "$native" pdf "$book" --pdfua 2 -o "$out/ua2.pdf"
+env PATH='' SOURCE_DATE_EPOCH=1770000000 "$native" pdf "$book" --pdfa 4f --pdfua 2 \
+  --set 'pdfGeneration.archive.attach=["source","config"]' -o "$out/4f.pdf"
+for part in 1a 2u 3a 4f
+do
+  "$verapdf" --flavour "$part" "$out/$part.pdf"
+done
+"$verapdf" --flavour ua1 "$out/plain.pdf" "$out/1a.pdf" "$out/2u.pdf" "$out/3a.pdf"
+"$verapdf" --flavour ua2 "$out/ua2.pdf" "$out/4f.pdf"
+```

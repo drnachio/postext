@@ -1,0 +1,264 @@
+#![cfg(feature = "publication")]
+
+#[cfg(feature = "pdf")]
+use postext_engine::{CancellationToken, ExportOptions, Stage};
+use postext_engine::{Chapter, Document, Engine, Error, Format, Snapshot};
+use serde_json::{Value, json};
+
+const ROMAN: &[u8] = include_bytes!("../../../../packages/postext-cli/fonts/EBGaramond-400.ttf");
+fn view(markdown: &str, config: Value) -> Snapshot {
+    let mut engine = Engine::new();
+    engine.register_font("EB Garamond", ROMAN).unwrap();
+    let doc =
+        Document::book("The (small) book & co.", "en", vec![Chapter::new("one.md", "", markdown)], config).unwrap();
+    engine.compose(&doc).unwrap()
+}
+
+#[test]
+#[cfg(not(feature = "pdf"))]
+fn a_reader_only_build_cannot_silently_substitute_a_different_format() {
+    assert!(matches!(view("Page.", json!({})).export(Format::Pdf), Err(Error::Unsupported(_))));
+}
+
+#[cfg(feature = "pdf")]
+fn inspect(bytes: &[u8]) -> String {
+    assert!(bytes.starts_with(b"%PDF-"));
+    assert!(bytes.ends_with(b"\n%%EOF\n"));
+    let footer = std::str::from_utf8(&bytes[bytes.len() - 32..]).unwrap();
+    let start: usize = footer.split("startxref\n").last().unwrap().lines().next().unwrap().parse().unwrap();
+    let mut table = std::str::from_utf8(&bytes[start..]).unwrap().lines();
+    assert_eq!(table.next(), Some("xref"));
+    let count: usize = table.next().unwrap().strip_prefix("0 ").unwrap().parse().unwrap();
+    assert_eq!(table.next(), Some("0000000000 65535 f "));
+    for i in 1..count {
+        let line = table.next().unwrap();
+        assert_eq!(line.len(), 19);
+        let at: usize = line.strip_suffix(" 00000 n ").unwrap().parse().unwrap();
+        assert!(bytes[at..].starts_with(format!("{i} 0 obj\n").as_bytes()), "xref to object {i}");
+    }
+    assert_eq!(table.next(), Some("trailer"));
+    String::from_utf8_lossy(bytes).into_owned()
+}
+
+#[test]
+#[cfg(feature = "pdf")]
+fn deterministic_seekable_book_with_live_text_links_and_outlines() {
+    let v = view(
+        "# First\n\nOffice [a](https://a.com)[b](https://b.com) and [unsafe](javascript:alert).\n\n:::pagebreak\n\n## Second\n\nLast.",
+        json!({}),
+    );
+    let a = v.export(Format::Pdf).unwrap();
+    assert_eq!(a.format.mime(), "application/pdf");
+    assert_eq!(a.bytes, v.export(Format::Pdf).unwrap().bytes);
+    assert!(a.files.is_empty());
+    let pdf = inspect(&a.bytes);
+    assert_eq!(pdf.matches("/Type /Page ").count(), v.page_count());
+    assert!(v.page_count() >= 2);
+    for marker in [
+        "%PDF-1.7",
+        "/StructTreeRoot",
+        "/ParentTree",
+        "/ToUnicode",
+        "/FontFile2",
+        "/Outlines",
+        "/Title (The \\(small\\) book & co.)",
+        "https://a.com",
+        "https://b.com",
+        "/DisplayDocTitle true",
+        "/Lang (en)",
+    ] {
+        assert!(pdf.contains(marker), "missing {marker}");
+    }
+    assert_eq!(pdf.matches("/Subtype /Link").count(), 2);
+    assert!(!pdf.contains("/URI (javascript:"));
+    assert!(!pdf.contains("/JavaScript"));
+}
+
+#[test]
+#[cfg(feature = "pdf")]
+fn archival_source_and_tables_are_explicit_and_versioned() {
+    let input = "## Notes\n\n| A | B |\n| --- | --- |\n| x | 22 |";
+    let v = view(input, json!({"pdfGeneration":{"archive":{"attach":["source","config","data"]}}}));
+    let mut options = ExportOptions::default();
+    options.pdf.conformance = Some(vec!["pdfa-4f".into(), "pdfua-2".into()]);
+    let a = v.export_with(Format::Pdf, &options, &CancellationToken::new(), |_| {}).unwrap();
+    let pdf = inspect(&a.bytes);
+    for marker in [
+        "%PDF-2.0",
+        "/EmbeddedFiles",
+        "/AFRelationship",
+        "one.md",
+        "postext.config.json",
+        ".csv",
+        "/GTS_PDFA1",
+        "/StructTreeRoot",
+        "pdfaid:part",
+        "pdfuaid:part",
+        "/SD [",
+    ] {
+        assert!(pdf.contains(marker), "missing {marker}");
+    }
+    assert!(!pdf.contains("/Info (The"));
+    options.pdf.conformance = Some(vec!["pdfa-2b".into()]);
+    options.pdf.accessible = Some(false);
+    let b = v.export_with(Format::Pdf, &options, &CancellationToken::new(), |_| {}).unwrap();
+    assert!(b.diagnostics.iter().any(|d| d.code == "pdfConformanceConflict"));
+    let pdf = inspect(&b.bytes);
+    assert!(!pdf.contains("/EmbeddedFiles"));
+    assert!(!pdf.contains("/StructTreeRoot"));
+}
+
+#[test]
+#[cfg(feature = "pdf")]
+fn conflicting_targets_and_unsupported_unembedded_fonts_are_errors() {
+    let v = view("Page.", json!({"pdfGeneration":{"archive":{"onConflict":"error"}}}));
+    let mut options = ExportOptions::default();
+    for requested in [vec!["pdfa-1b", "pdfua-2"], vec!["pdfa-1b", "pdfa-2u"], vec!["unknown"]] {
+        options.pdf.conformance = Some(requested.into_iter().map(str::to_string).collect());
+        assert!(matches!(
+            v.export_with(Format::Pdf, &options, &CancellationToken::new(), |_| {}),
+            Err(Error::Configuration(_))
+        ));
+    }
+    options.pdf.conformance = None;
+    options.embed_fonts = false;
+    assert!(matches!(
+        v.export_with(Format::Pdf, &options, &CancellationToken::new(), |_| {}),
+        Err(Error::Configuration(_))
+    ));
+}
+
+#[test]
+#[cfg(feature = "pdf")]
+fn appearance_streams_and_viewer_code_have_separate_policies() {
+    let v = view(
+        r#"Price :chip[12.25]{style="field" field="row.price" format="currency"}.
+
+:chip[ ]{style="field" field="total" calc="sum(row.price,2)"}.
+
+:chip[ ]{style="field" field="box" kind="checkbox" on="ok/yes" tooltip="Accept (terms)"}.
+
+Again :chip[12.25]{style="field" field="row.price" format="currency"}."#,
+        json!({}),
+    );
+    let no_actions = |o: &ExportOptions| {
+        let a = v.export_with(Format::Pdf, o, &CancellationToken::new(), |_| {}).unwrap();
+        let s = inspect(&a.bytes);
+        assert!(!s.contains("/JavaScript"));
+        assert!(!s.contains("/AA <<"));
+        assert!(s.contains("/AcroForm"));
+        assert_eq!(s.matches("/Subtype /Widget").count(), 4);
+        assert_eq!(s.matches("/T (price)").count(), 1);
+        assert!(s.contains("/T (row)"));
+        assert!(s.contains("/ok#2Fyes"));
+        assert!(s.contains("/TU (Accept \\(terms\\))"));
+        assert_eq!(s.matches("/AP << /N ").count(), 4);
+        assert!(!s.contains("/AP << /D "));
+    };
+    let s = inspect(&v.export(Format::Pdf).unwrap().bytes);
+    assert!(s.contains("/JavaScript"));
+    assert!(s.contains("/CO ["));
+    let mut options = ExportOptions::default();
+    options.pdf.viewer_actions = Some(false);
+    no_actions(&options);
+    options.pdf.conformance = Some(vec!["pdfa-2u".into()]);
+    options.pdf.viewer_actions = Some(true);
+    no_actions(&options);
+}
+
+#[test]
+#[cfg(feature = "pdf")]
+fn cancellation_and_byte_limit_do_not_publish_truncated_data() {
+    let v = view("A.\n\n:::pagebreak\n\nB.", json!({}));
+    let token = CancellationToken::new();
+    let result = v.export_with(Format::Pdf, &Default::default(), &token, |p| {
+        assert_ne!(p.stage, Stage::Complete);
+        if p.completed == 1 {
+            token.cancel();
+        }
+    });
+    assert!(matches!(result, Err(Error::Cancelled)));
+    let all = v.export(Format::Pdf).unwrap();
+    for max_bytes in [4, 100, all.bytes.len() - 1] {
+        let o = ExportOptions { max_bytes, ..Default::default() };
+        assert!(matches!(v.export_with(Format::Pdf, &o, &CancellationToken::new(), |_| {}), Err(Error::Limit(_))));
+    }
+    let o = ExportOptions { max_bytes: all.bytes.len(), ..Default::default() };
+    assert_eq!(all.bytes, v.export_with(Format::Pdf, &o, &CancellationToken::new(), |_| {}).unwrap().bytes);
+}
+
+#[test]
+#[cfg(feature = "pdf")]
+fn bundled_illustration_uses_only_registered_media() {
+    const BOOK: &[u8] = include_bytes!("../../../../docs/examples/open-bundle/lantern.postext");
+    let e = Engine::new();
+    let v = e.compose(&e.open(BOOK).unwrap()).unwrap();
+    let result = v.export(Format::Pdf);
+    #[cfg(feature = "raster")]
+    {
+        let a = result.unwrap();
+        let pdf = inspect(&a.bytes);
+        assert_eq!(pdf.matches("/Type /Page ").count(), v.page_count());
+        assert!(pdf.contains("/Figure") && pdf.contains("/Alt "));
+        assert!(pdf.contains("/Subtype /Image"));
+        assert!(a.diagnostics.iter().any(|d| d.code == "pdfRasterizedSvg"));
+    }
+    #[cfg(not(feature = "raster"))]
+    assert!(matches!(result, Err(Error::Unsupported(_))));
+}
+
+#[test]
+#[cfg(feature = "pdf")]
+fn registration_proof_and_press_target_obey_the_sheet_coordinates() {
+    let v = view(
+        "# Proof\n\nType.",
+        json!({"page":{"dpi":72,"width":300,"height":400,"cutLines":{"enabled":true,"bleed":9,"markOffset":6,"markLength":12}}}),
+    );
+    let mut options = ExportOptions::default();
+    options.pdf.outlines = Some(false);
+    options.pdf.page_negative = true;
+    options.pdf.color_space = Some(postext_engine::publication::pdf::ColorSpace::Grayscale);
+    let s = inspect(&v.export_with(Format::Pdf, &options, &CancellationToken::new(), |_| {}).unwrap().bytes);
+    for marker in [
+        "/MediaBox [0 0 354 454]",
+        "/TrimBox [27 27 327 427]",
+        "/BleedBox [18 18 336 436]",
+        "/Separation /All",
+        "/BM /Difference",
+        "/CS /DeviceGray",
+    ] {
+        assert!(s.contains(marker), "missing {marker}");
+    }
+    assert!(!s.contains("/Outlines"));
+    options.pdf.conformance = Some(vec!["pdfa-1b".into()]);
+    let a = v.export_with(Format::Pdf, &options, &CancellationToken::new(), |_| {}).unwrap();
+    assert!(a.diagnostics.iter().any(|d| d.code == "pageNegativeIgnored"));
+    let output = inspect(&a.bytes);
+    assert!(!output.contains("/Difference"));
+    assert!(output.contains("/Tabs /S"));
+    options.pdf.color_space = Some(postext_engine::publication::pdf::ColorSpace::Cmyk);
+    options.pdf.output_profile = Some(vec![0; 130].into());
+    assert!(v.export_with(Format::Pdf, &options, &CancellationToken::new(), |_| {}).is_err());
+}
+
+#[test]
+#[cfg(feature = "pdf")]
+fn variations_are_instantiated_or_refused_explicitly() {
+    use postext_engine::FontDescriptor;
+    let vf: &[u8] =
+        include_bytes!("../../../../packages/postext-pdf/src/__tests__/fixtures/variable/roboto-flex-subset.ttf");
+    let publish = |w| {
+        let mut e = Engine::new();
+        e.register_font(FontDescriptor::new("EB Garamond").axis(*b"wght", w), vf).unwrap();
+        let v = e.compose(&Document::markdown("AVATAR")).unwrap();
+        v.export(Format::Pdf)
+    };
+    #[cfg(feature = "pdf-variations")]
+    {
+        let light = publish(100.).unwrap();
+        assert_ne!(light.bytes, publish(900.).unwrap().bytes);
+        assert!(inspect(&light.bytes).contains("/FontFile2"));
+    }
+    #[cfg(not(feature = "pdf-variations"))]
+    assert!(matches!(publish(100.), Err(Error::Unsupported(_))));
+}

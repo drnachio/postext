@@ -1,0 +1,278 @@
+//! Map the shaped glyph ids to compact CIDs in first-paint order. Preserve
+//! the original Unicode cluster separately from the font's nominal cmap.
+use super::file::{File, Ref, name};
+use crate::{CancellationToken, Error, FontFace, FontId, Result};
+use postext_shaping::ttf_parser::{Face, GlyphId};
+use std::collections::{BTreeMap, btree_map::Entry};
+use std::fmt::Write;
+use subsetter::GlyphRemapper;
+
+#[derive(Default)]
+pub(super) struct Fonts<'a> {
+    text: BTreeMap<FontId, Font<'a>>,
+    aliases: BTreeMap<FontId, FontId>,
+    fields: BTreeMap<FontId, Font<'a>>,
+}
+
+fn equivalent(a: &FontFace, b: &FontFace) -> bool {
+    a.descriptor().index == b.descriptor().index
+        && a.descriptor().axes == b.descriptor().axes
+        && (std::sync::Arc::ptr_eq(a.bytes(), b.bytes()) || a.bytes() == b.bytes())
+}
+impl<'a> Fonts<'a> {
+    pub fn select(&mut self, file: &mut File, id: FontId, face: &'a FontFace) -> Result<&mut Font<'a>> {
+        let first = *self
+            .aliases
+            .entry(id)
+            .or_insert_with(|| self.text.iter().find(|(_, f)| equivalent(f.face, face)).map_or(id, |(&k, _)| k));
+        Ok(match self.text.entry(first) {
+            Entry::Occupied(o) => o.into_mut(),
+            Entry::Vacant(v) => {
+                if !face.embedding().outlines {
+                    return Err(Error::Export(format!("embedding forbidden by {}", face.descriptor().family)));
+                }
+                v.insert(Font {
+                    id: file.reserve(),
+                    face,
+                    sfnt: face.open()?,
+                    subset: face.embedding().subset,
+                    mapper: GlyphRemapper::new(),
+                    text: BTreeMap::new(),
+                })
+            }
+        })
+    }
+    /// Default appearance fonts stay separate from the page subsets. A
+    /// form filler must be able to type letters absent from the source.
+    pub fn field(
+        &mut self,
+        file: &mut File,
+        id: FontId,
+        face: &'a FontFace,
+        cancel: &CancellationToken,
+    ) -> Result<Option<FontId>> {
+        if let Some((&first, _)) = self.fields.iter().find(|(_, f)| equivalent(f.face, face)) {
+            return Ok(Some(first));
+        }
+        let rights = face.embedding();
+        if !rights.outlines
+            || !rights.editable
+            || face.bytes().starts_with(b"ttcf")
+            || !face.descriptor().axes.is_empty()
+        {
+            return Ok(None);
+        }
+        let sfnt = face.open()?;
+        if sfnt.tables().glyf.is_none() {
+            return Ok(None);
+        }
+        let mut font = Font {
+            id: file.reserve(),
+            face,
+            sfnt: sfnt.clone(),
+            subset: false,
+            mapper: GlyphRemapper::new(),
+            text: BTreeMap::new(),
+        };
+        // The entire cmap stays in the embedded SFNT. Give fill software
+        // a reverse Unicode map for BMP text as well. Use bounded point
+        // lookups, not iteration over ranges controlled by a font file.
+        for u in 32u16..=0xfffd {
+            if u.is_multiple_of(1024) {
+                cancel.check()?
+            }
+            if let Some(c) = char::from_u32(u32::from(u))
+                && !c.is_control()
+                && !(0xfdd0..=0xfdef).contains(&u)
+                && let Some(g) = sfnt.glyph_index(c)
+                && g.0 != 0
+            {
+                font.text.entry(g.0).or_insert_with(|| vec![u]);
+            }
+        }
+        self.fields.insert(id, font);
+        Ok(Some(id))
+    }
+    pub fn editable(&mut self, id: FontId) -> Result<&mut Font<'a>> {
+        self.fields.get_mut(&id).ok_or_else(|| Error::Export("unregistered form font".into()))
+    }
+    pub fn write(self, file: &mut File, old: bool, cancel: &CancellationToken) -> Result<Ref> {
+        let mut resources = String::from("<<");
+        for (alias, primary) in self.aliases {
+            write!(resources, " /F{} {}", alias.index(), self.text[&primary].id)?;
+        }
+        for (id, font) in self.text {
+            cancel.check()?;
+            font.write(file, id.index(), old)?;
+        }
+        for (id, font) in self.fields {
+            cancel.check()?;
+            write!(resources, " /E{} {}", id.index(), font.id)?;
+            font.write(file, id.index(), old)?;
+        }
+        resources.push_str(" >>");
+        file.add(&resources)
+    }
+}
+pub(super) struct Font<'a> {
+    pub id: Ref,
+    face: &'a FontFace,
+    sfnt: Face<'a>,
+    subset: bool,
+    mapper: GlyphRemapper,
+    text: BTreeMap<u16, Vec<u16>>,
+}
+fn tag(mut ordinal: usize) -> String {
+    let mut tag = String::with_capacity(7);
+    for _ in 0..6 {
+        tag.push((b'A' + (ordinal % 26) as u8) as char);
+        ordinal /= 26
+    }
+    tag.push('+');
+    tag
+}
+impl Font<'_> {
+    // The width array and TJ must use exactly the same rounding.
+    pub fn width(&self, gid: u16) -> f64 {
+        let v = self.sfnt.glyph_hor_advance(GlyphId(gid)).unwrap_or_default();
+        (f64::from(v) * 1000. / f64::from(self.sfnt.units_per_em())).round()
+    }
+    pub fn matches_mapping(&self, gid: u16, text: &[u16]) -> bool {
+        if text.is_empty() || text.len() > 256 {
+            return false;
+        }
+        let cid = if self.subset { self.mapper.get(gid) } else { Some(gid) };
+        cid.and_then(|k| self.text.get(&k)).is_none_or(|prior| prior == text)
+    }
+    /// TrueType fonts forbidding subsetting retain the original GIDs.
+    pub fn cid(&mut self, gid: u16, text: &[u16]) -> u16 {
+        let compact = self.mapper.remap(gid);
+        let cid = if self.subset { compact } else { gid };
+        if !text.is_empty() && text.len() <= 256 {
+            self.text.entry(cid).or_insert_with(|| text.to_vec());
+        }
+        cid
+    }
+    fn unicode(&self) -> Result<String> {
+        let mut s = String::from(
+            "/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n/CMapName /Adobe-Identity-UCS def\n/CMapType 2 def\n1 begincodespacerange\n<0000> <FFFF>\nendcodespacerange\n",
+        );
+        for (i, (cid, units)) in self.text.iter().enumerate() {
+            if i % 100 == 0 {
+                writeln!(s, "{} beginbfchar", (self.text.len() - i).min(100))?
+            }
+            write!(s, "<{cid:04X}> <")?;
+            for u in units {
+                write!(s, "{u:04X}")?
+            }
+            s.push_str(">\n");
+            if i % 100 == 99 || i + 1 == self.text.len() {
+                s.push_str("endbfchar\n")
+            }
+        }
+        s.push_str("endcmap\nCMapName currentdict /CMap defineresource pop\nend\nend\n");
+        Ok(s)
+    }
+    fn write(self, file: &mut File, ordinal: usize, old: bool) -> Result<()> {
+        let face = self.face;
+        let f = &self.sfnt;
+        let subset = self.subset;
+        let cff = f.tables().cff.is_some();
+        let data;
+        let bytes = if subset {
+            data = subset_face(face, &self.mapper)?;
+            data.as_slice()
+        } else {
+            if cff || face.bytes().starts_with(b"ttcf") || !face.descriptor().axes.is_empty() {
+                return Err(Error::Unsupported("full embedding for this font format".into()));
+            }
+            face.bytes().as_ref()
+        };
+        let base = face.postscript_name().unwrap_or(&face.descriptor().family);
+        let base = name(&format!("{}{base}", if subset { tag(ordinal) } else { String::new() }));
+        let scale = 1000. / f64::from(f.units_per_em());
+        let metric = |v: i16| (v as f64 * scale).round() as i32;
+        let bbox = f.global_bounding_box();
+        let mut flags = 4;
+        if f.is_monospaced() {
+            flags |= 1
+        }
+        if f.is_italic() {
+            flags |= 64
+        }
+        let mut widths = String::new();
+        let mut previous = None;
+        let glyphs: Box<dyn Iterator<Item = u16> + '_> =
+            if subset { Box::new(self.mapper.remapped_gids()) } else { Box::new(0..f.number_of_glyphs()) };
+        for gid in glyphs {
+            let cid = if subset { self.mapper.get(gid).unwrap() } else { gid };
+            if previous != Some(cid) {
+                if previous.is_some() {
+                    widths.push(']')
+                }
+                write!(widths, " {cid} [")?;
+            }
+            write!(widths, " {}", self.width(gid) as i32)?;
+            previous = cid.checked_add(1)
+        }
+        if previous.is_some() {
+            widths.push(']')
+        }
+        let (kind, embed, map) = if cff {
+            let raw = Face::parse(bytes, 0).map_err(|_| Error::InvalidFont("CFF subset".into()))?;
+            let cff = raw
+                .raw_face()
+                .table(postext_shaping::ttf_parser::Tag::from_bytes(b"CFF "))
+                .ok_or_else(|| Error::InvalidFont("missing CFF".into()))?;
+            let font = file.stream("/Subtype /CIDFontType0C", cff, true)?;
+            ("CIDFontType0", format!("/FontFile3 {font}"), "")
+        } else {
+            let font = file.stream(&format!("/Length1 {}", bytes.len()), bytes, true)?;
+            ("CIDFontType2", format!("/FontFile2 {font}"), " /CIDToGIDMap /Identity")
+        };
+        let mut descriptor = format!(
+            "<< /Type /FontDescriptor /FontName {base} /Flags {flags} /FontBBox [{} {} {} {}] /Ascent {} /Descent {} /CapHeight {} /ItalicAngle {} /StemV 80 {embed}",
+            metric(bbox.x_min),
+            metric(bbox.y_min),
+            metric(bbox.x_max),
+            metric(bbox.y_max),
+            metric(f.ascender()),
+            metric(f.descender()),
+            metric(f.capital_height().unwrap_or_else(|| f.ascender())),
+            f.italic_angle()
+        );
+        if old && subset {
+            let size = Face::parse(bytes, 0)
+                .map_err(|_| Error::InvalidFont("invalid subset".into()))?
+                .number_of_glyphs() as usize;
+            let mut used = vec![0xff; size.div_ceil(8)];
+            if !size.is_multiple_of(8)
+                && let Some(byte) = used.last_mut()
+            {
+                *byte <<= 8 - size % 8
+            }
+            write!(descriptor, " /CIDSet {}", file.stream("", &used, true)?)?;
+        }
+        descriptor.push_str(" >>");
+        let desc = file.add(&descriptor)?;
+        let unicode = file.stream("", self.unicode()?.as_bytes(), true)?;
+        let cid=file.add(&format!("<< /Type /Font /Subtype /{kind} /BaseFont {base} /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor {desc} /DW 1000 /W [{widths} ]{map} >>"))?;
+        let suffix = if cff { "-Identity-H" } else { "" };
+        file.write(self.id,&format!("<< /Type /Font /Subtype /Type0 /BaseFont {base}{suffix} /Encoding /Identity-H /DescendantFonts [{cid}] /ToUnicode {unicode} >>"))
+    }
+}
+fn subset_face(face: &FontFace, mapper: &GlyphRemapper) -> Result<Vec<u8>> {
+    let descriptor = face.descriptor();
+    let result = if !descriptor.axes.is_empty() || face.open()?.tables().cff2.is_some() {
+        #[cfg(not(feature = "pdf-variations"))]
+        return Err(Error::Unsupported("enable pdf-variations to instantiate this face".into()));
+        #[cfg(feature = "pdf-variations")]
+        {
+            let axes = descriptor.axes.iter().map(|(tag, v)| (subsetter::Tag::new(tag), *v)).collect::<Vec<_>>();
+            subsetter::subset_with_variations(face.bytes(), descriptor.index, &axes, mapper)
+        }
+    } else {
+        subsetter::subset(face.bytes(), descriptor.index, mapper)
+    };
+    result.map_err(|e| Error::InvalidFont(format!("subsetting {}: {e}", descriptor.family)))
+}

@@ -1,0 +1,354 @@
+//! Structure order comes from the logical book. Marked-content ids are
+//! assigned separately in each page's paint order. Entries in the reverse
+//! index point to their direct owner, including annotation objects.
+use super::{
+    file::{File, Ref, refs, string},
+    metadata::language,
+    settings::Target,
+};
+use crate::{
+    BlockId, BlockKind, CancellationToken, Diagnostic, Result,
+    markup::ListKind,
+    publication::book::Book,
+    vdt::{LineRole, Object, Role},
+};
+use std::{collections::BTreeMap, fmt::Write};
+
+enum Kid {
+    Element(usize),
+    Content(Ref, usize),
+    Object(Ref, Ref),
+}
+struct Node {
+    kind: &'static str,
+    parent: Option<usize>,
+    children: Vec<Kid>,
+    attrs: String,
+}
+#[derive(Default)]
+pub(super) struct Tags {
+    nodes: Vec<Node>,
+    destinations: Vec<Ref>,
+    items: Vec<Option<usize>>,
+    labels: BTreeMap<usize, usize>,
+    cells: BTreeMap<(usize, usize, usize), usize>,
+    captions: BTreeMap<usize, usize>,
+    links: BTreeMap<(usize, usize), usize>,
+    ids: BTreeMap<String, usize>,
+    content: Vec<Vec<usize>>,
+    objects: Vec<usize>,
+}
+impl Tags {
+    fn child(&mut self, parent: Option<usize>, kind: &'static str) -> usize {
+        let n = self.nodes.len();
+        self.nodes.push(Node { kind, parent, children: vec![], attrs: String::new() });
+        if let Some(p) = parent {
+            self.nodes[p].children.push(Kid::Element(n))
+        }
+        n
+    }
+    pub fn new(
+        file: &mut File,
+        book: &Book<'_>,
+        target: Target,
+        log: &mut Vec<Diagnostic>,
+        cancel: &CancellationToken,
+    ) -> Result<Self> {
+        let mut t = Self::default();
+        if !target.tagged {
+            return Ok(t);
+        }
+        let root = t.child(None, "Document");
+        let mut frames = BTreeMap::<BlockId, usize>::new();
+        let mut lists: Vec<(u8, usize, usize, bool)> = Vec::new();
+        let mut previous = None;
+        let mut level = 0;
+        let normalize = |s: &str| s.split_whitespace().collect::<Vec<_>>().join(" ").to_lowercase();
+        let mut title = (target.ua == 2).then(|| normalize(&book.meta.title));
+        for (i, item) in book.items.iter().enumerate() {
+            cancel.check()?;
+            let read = item.read;
+            let f = read.first;
+            let parent = read.parent.and_then(|id| frames.get(&id).copied()).unwrap_or(root);
+            if previous != Some((read.id.chapter, parent)) || !matches!(f.role, Role::ListItem(_)) {
+                lists.clear()
+            }
+            previous = Some((read.id.chapter, parent));
+            let kind = match &f.role {
+                Role::Heading(h) => {
+                    let h = (*h).clamp(1, 6);
+                    if h > level + 1 {
+                        log.push(Diagnostic::warning("pdfHeadingLevel", format!("heading level {h} follows {level}")));
+                    }
+                    let h = h.min(level + 1);
+                    level = h;
+                    if h == 1 && title.as_ref().is_some_and(|t| read.text.is_some_and(|s| normalize(&s.value) == *t)) {
+                        title = None;
+                        "Title"
+                    } else {
+                        ["H1", "H2", "H3", "H4", "H5", "H6"][usize::from(h) - 1]
+                    }
+                }
+                Role::ListItem(depth) => {
+                    let ordered = matches!(read.block.kind, BlockKind::ListItem(ListKind::Ordered, ..));
+                    while lists.last().is_some_and(|(d, _, _, o)| *d > *depth || (*d == *depth && *o != ordered)) {
+                        lists.pop();
+                    }
+                    let list = if let Some(&(_, l, _, _)) = lists.last().filter(|(d, ..)| d == depth) {
+                        l
+                    } else {
+                        let p = lists.last().map_or(parent, |(_, _, body, _)| *body);
+                        let list = t.child(Some(p), "L");
+                        let numbering = if ordered { "Decimal" } else { "Disc" };
+                        t.nodes[list].attrs = format!(" /A << /O /List /ListNumbering /{numbering} >>");
+                        lists.push((*depth, list, 0, ordered));
+                        list
+                    };
+                    let li = t.child(Some(list), "LI");
+                    if f.lines.iter().any(|l| l.role == LineRole::Marker) {
+                        let label = t.child(Some(li), "Lbl");
+                        t.labels.insert(i, label);
+                    }
+                    let body = t.child(Some(li), "LBody");
+                    lists.last_mut().unwrap().2 = body;
+                    t.items.push(Some(body));
+                    continue;
+                }
+                Role::Note(_) => {
+                    if target.ua == 2 {
+                        "FENote"
+                    } else {
+                        "Note"
+                    }
+                }
+                Role::Table => "Table",
+                Role::Figure | Role::Diagram | Role::Score => "Figure",
+                Role::Formula => "Formula",
+                Role::Quote => "BlockQuote",
+                Role::Code => "Code",
+                Role::Callout => "Div",
+                _ => "P",
+            };
+            let mut alt = match f.object.as_deref() {
+                Some(Object::Image(img)) if img.decorative => {
+                    t.items.push(None);
+                    continue;
+                }
+                Some(Object::Image(img)) => book.alternative(img),
+                Some(Object::Vector { alt, .. }) => alt.as_ref(),
+                _ => "",
+            };
+            let node = t.child(Some(parent), kind);
+            t.items.push(Some(node));
+            if f.callout.is_some() {
+                frames.insert(read.id, node);
+            }
+            if !f.language.is_empty() && !f.language.eq_ignore_ascii_case(&book.meta.language) {
+                write!(t.nodes[node].attrs, " /Lang {}", string(&language(&f.language)))?;
+            }
+            if matches!(kind, "Note" | "FENote") {
+                let label = if let Role::Note(key) = &f.role { key.as_ref() } else { item.key.as_str() };
+                let mut id = format!("note-{label}");
+                if t.ids.contains_key(&id) {
+                    id = format!("note-{}-{}", item.key, node)
+                }
+                write!(t.nodes[node].attrs, " /ID {}", string(&id))?;
+                t.ids.insert(id, node);
+                if kind == "FENote" {
+                    let placement = &book.view.document().config()["footnotes"]["placement"];
+                    let ty = if placement == "chapterEnd" || placement == "bookEnd" { "Endnote" } else { "Footnote" };
+                    write!(t.nodes[node].attrs, " /A << /O /FENote /NoteType /{ty} >>")?;
+                }
+            }
+            if matches!(kind, "Figure" | "Formula") {
+                if alt.is_empty()
+                    && let BlockKind::Math(tex) = &read.block.kind
+                {
+                    alt = tex
+                }
+                if alt.trim().is_empty() {
+                    log.push(Diagnostic::warning("pdfMissingAlt", format!("missing alternative for {}", item.key)))
+                } else {
+                    write!(t.nodes[node].attrs, " /Alt {}", string(alt))?
+                }
+            }
+            if let Some(Object::Table(table)) = f.object.as_deref() {
+                let mut row = None;
+                for c in table.cells.iter() {
+                    let r = match row {
+                        Some((num, id)) if num == c.row => id,
+                        _ => {
+                            let id = t.child(Some(node), "TR");
+                            row = Some((c.row, id));
+                            id
+                        }
+                    };
+                    let cell = t.child(Some(r), if c.header { "TH" } else { "TD" });
+                    if c.header || c.row_span > 1 || c.column_span > 1 {
+                        let a = &mut t.nodes[cell].attrs;
+                        a.push_str(" /A << /O /Table");
+                        if c.header {
+                            a.push_str(if c.row < table.header_rows { " /Scope /Column" } else { " /Scope /Row" })
+                        }
+                        if c.row_span > 1 {
+                            write!(a, " /RowSpan {}", c.row_span)?
+                        }
+                        if c.column_span > 1 {
+                            write!(a, " /ColSpan {}", c.column_span)?
+                        }
+                        a.push_str(" >>")
+                    }
+                    t.cells.insert((i, c.row, c.column), cell);
+                }
+            }
+        }
+        if target.ua == 2 {
+            t.destinations = (0..t.nodes.len()).map(|_| file.reserve()).collect()
+        }
+        t.content.resize_with(book.view.page_count(), Vec::new);
+        Ok(t)
+    }
+    pub fn destination(&self, item: usize) -> Option<Ref> {
+        self.destinations.get(self.item(item).unwrap_or(0)).copied()
+    }
+    pub fn item(&self, i: usize) -> Option<usize> {
+        self.items.get(i).copied().flatten()
+    }
+    pub fn line(&mut self, i: usize, role: LineRole) -> Option<usize> {
+        let node = self.item(i)?;
+        match role {
+            LineRole::Marker => self.labels.get(&i).copied().or(Some(node)),
+            LineRole::Cell(row, col) => self.cells.get(&(i, row, col)).copied(),
+            LineRole::Caption => {
+                if let Some(&child) = self.captions.get(&i) {
+                    return Some(child);
+                }
+                let child = self.child(Some(node), "Caption");
+                self.captions.insert(i, child);
+                Some(child)
+            }
+            _ => Some(node),
+        }
+    }
+    pub fn inline(&mut self, parent: Option<usize>, i: usize, span: usize, kind: &'static str) -> Option<usize> {
+        let parent = parent?;
+        if let Some(&node) = self.links.get(&(i, span)) {
+            return Some(node);
+        }
+        let node = self.child(Some(parent), kind);
+        self.links.insert((i, span), node);
+        Some(node)
+    }
+    pub fn begin(&mut self, out: &mut String, node: Option<usize>, page: usize, id: Ref) -> Result<()> {
+        if let Some(n) = node {
+            let mcid = self.content[page].len();
+            self.content[page].push(n);
+            self.nodes[n].children.push(Kid::Content(id, mcid));
+            writeln!(out, "/{} << /MCID {mcid} >> BDC", self.nodes[n].kind)?;
+        } else if !self.nodes.is_empty() {
+            out.push_str("/Artifact BMC\n")
+        }
+        Ok(())
+    }
+    pub fn object(&mut self, node: Option<usize>, page: Ref, object: Ref) -> String {
+        let Some(n) = node else { return String::new() };
+        let key = self.content.len() + self.objects.len();
+        self.objects.push(n);
+        self.nodes[n].children.push(Kid::Object(page, object));
+        format!(" /StructParent {key}")
+    }
+    pub fn write(self, file: &mut File, target: Target, cancel: &CancellationToken) -> Result<String> {
+        if self.nodes.is_empty() {
+            return Ok(String::new());
+        }
+        let root = file.reserve();
+        let mut nodes = self.destinations;
+        nodes.resize_with(self.nodes.len(), || file.reserve());
+        let mut options = String::new();
+        let ns = if target.ua == 2 {
+            let new = file.add("<< /Type /Namespace /NS (http://iso.org/pdf2/ssn) >>")?;
+            let old = file.add("<< /Type /Namespace /NS (http://iso.org/pdf/ssn) >>")?;
+            write!(options, " /Namespaces [{new} {old}]")?;
+            Some((new, old))
+        } else {
+            None
+        };
+        for (i, node) in self.nodes.into_iter().enumerate() {
+            cancel.check()?;
+            let parent = node.parent.map_or(root, |p| nodes[p]);
+            let mut s = format!("<< /Type /StructElem /S /{} /P {parent}{}", node.kind, node.attrs);
+            if let Some((new, old)) = ns {
+                let space = if matches!(node.kind, "BlockQuote" | "Code") { old } else { new };
+                write!(s, " /NS {space}")?;
+            }
+            if !node.children.is_empty() {
+                s.push_str(" /K [");
+                for kid in node.children {
+                    match kid {
+                        Kid::Element(n) => write!(s, " {}", nodes[n])?,
+                        Kid::Content(p, id) => write!(s, " << /Type /MCR /Pg {p} /MCID {id} >>")?,
+                        Kid::Object(p, id) => write!(s, " << /Type /OBJR /Pg {p} /Obj {id} >>")?,
+                    }
+                }
+                s.push_str(" ]");
+            }
+            s.push_str(" >>");
+            file.write(nodes[i], &s)?;
+        }
+        let mut numbers = Vec::with_capacity(self.content.len() + self.objects.len());
+        for content in self.content {
+            let parents = content.into_iter().map(|n| nodes[n]).collect::<Vec<_>>();
+            numbers.push(file.add(&refs(&parents))?);
+        }
+        numbers.extend(self.objects.into_iter().map(|n| nodes[n]));
+        let parent_tree = number_tree(file, &numbers)?;
+        if !self.ids.is_empty() {
+            let mut names = String::from("<< /Names [");
+            for (name, node) in self.ids {
+                write!(names, " {} {}", string(&name), nodes[node])?
+            }
+            names.push_str(" ] >>");
+            write!(options, " /IDTree {}", file.add(&names)?)?;
+        }
+        file.write(
+            root,
+            &format!(
+                "<< /Type /StructTreeRoot /K [{}] /ParentTree {parent_tree} /ParentTreeNextKey {}{options} >>",
+                nodes[0],
+                numbers.len()
+            ),
+        )?;
+        Ok(format!(" /StructTreeRoot {root} /MarkInfo << /Marked true >>"))
+    }
+}
+/// Keep the reverse index bounded on books with thousands of pages.
+fn number_tree(file: &mut File, entries: &[Ref]) -> Result<Ref> {
+    const WIDTH: usize = 64;
+    let mut level = Vec::new();
+    for (i, chunk) in entries.chunks(WIDTH).enumerate() {
+        let start = i * WIDTH;
+        let end = start + chunk.len() - 1;
+        let mut s = String::from("<< /Nums [");
+        for (j, id) in chunk.iter().enumerate() {
+            write!(s, " {} {id}", start + j)?
+        }
+        s.push_str(" ]");
+        if entries.len() > WIDTH {
+            write!(s, " /Limits [{start} {end}]")?
+        }
+        s.push_str(" >>");
+        level.push((start, end, file.add(&s)?));
+    }
+    while level.len() > 1 {
+        let mut next = Vec::new();
+        for group in level.chunks(WIDTH) {
+            let start = group[0].0;
+            let end = group[group.len() - 1].1;
+            let kids = refs(&group.iter().map(|g| g.2).collect::<Vec<_>>());
+            let limits = if level.len() > WIDTH { format!(" /Limits [{start} {end}]") } else { String::new() };
+            next.push((start, end, file.add(&format!("<< /Kids {kids}{limits} >>"))?))
+        }
+        level = next;
+    }
+    if let Some((_, _, id)) = level.pop() { Ok(id) } else { file.add("<< /Nums [] >>") }
+}

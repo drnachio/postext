@@ -1193,3 +1193,57 @@ blending and ten successful veraPDF checks. Times in milliseconds for
 | 56 PDF/X-1a | 14.396/15.440/16.592 | 14.167/16.070/21.395 |
 | 60 PDF/X-4, A-2b, UA-1, marks | 13.314/14.147/16.397 | 13.109/13.816/15.447 |
 | 63 Negative | 6.133/7.176/7.632 | 6.049/7.412/7.816 |
+
+### Native PDF writer
+
+Run from the root after producing the host controls. Use the same
+`cases.ndjson` across backends. Here `host` is a fresh standard, extended
+or print control directory and `dest` must not exist. The executable
+reads the local Lora and FOGRA39 fixtures. The API itself accepts bytes.
+
+```sh
+cargo build --manifest-path rust/Cargo.toml --release --locked \
+  -p postext-engine --all-features --example pdf_probe
+/usr/bin/time -l env PATH='' rust/target/release/examples/pdf_probe "$dest" --bench \
+  < "$host/cases.ndjson" > "$out/rust-times.json"
+```
+
+Wall ms per publication, nearest-rank p50/p95/p99, 101 samples after
+two exports. Same M4 and input definitions as the controls. Comparisons
+and output file writes sit outside the timed interval. The executable
+checks every output byte against the first export. The first layout and
+publication are separate samples. Each group uses a fresh process. Peak
+resident memory is the maximum reported by macOS time for the whole
+process divided by 1024. The JSON files include that observation in KiB.
+
+| Sample | Native Rust | Bytes | TypeScript with WASM p50 | TypeScript with addon p50 |
+| --- | --- | ---: | ---: | ---: |
+| 04 A-2u, UA-1, forms | 5.9410/6.1246/6.2845 | 90,227 | 16.854 | 16.567 |
+| 12 A-4f, UA-2 | 6.1747/6.7515/9.7483 | 91,168 | 16.756 | 16.567 |
+| 13 A-2b, UA-1, X-4 | 2.9832/3.5137/5.2967 | 110,375 | 14.135 | 13.661 |
+| 23 A-2u, plain | 0.1576/0.2287/0.2637 | 12,832 | 6.487 | 6.617 |
+| 34 Calculated totals | 5.9637/6.1244/6.1791 | 84,155 | 16.522 | 16.196 |
+| 36 Currency | 6.0254/6.2596/6.5016 | 84,584 | 18.202 | 17.913 |
+| 52 Gray | 0.1075/0.1182/0.1635 | 9,126 | 6.286 | 6.482 |
+| 56 X-1a | 2.9503/3.5295/3.8696 | 105,957 | 14.396 | 14.167 |
+| 60 X-4, A-2b, UA-1, marks | 2.8617/2.9921/3.0450 | 109,174 | 13.314 | 13.109 |
+| 63 Negative | 0.1095/0.1263/0.1892 | 9,347 | 6.133 | 6.049 |
+
+[Standard](baseline/pdf-rust-serial.json) peaked at 10,976 KiB,
+[extended](baseline/pdf-extended-rust.json) at 10,432 KiB and
+[print](baseline/pdf-print-rust.json) at 10,448 KiB. Standard host
+controls use the [WASM](baseline/pdf-wasm-serial.json) and
+[addon](baseline/pdf-native-serial.json) serial observations. Their
+processes also load the JS packages. These are small, mostly one-page
+reports. They measure neither long-book throughput nor editing latency.
+RSS may include different allocations and mappings on each path. The
+editable font and Unicode mapping increase file size on some controls.
+
+A second native run after adding the annotation tab order for tagged
+PDF 1.4 files is available for [standard](baseline/pdf-standard-rust-repeat.json),
+[extended](baseline/pdf-extended-rust-repeat.json) and
+[print](baseline/pdf-print-rust-repeat.json). Only 02, 56, 65 and 66
+changed bytes, adding nine bytes per page. Concurrent SDK and validation
+jobs ran during the repeat. Its case 04 took 6.3673/9.3878/11.9067 ms,
+with the same 90,227 bytes. Retain both samples to make the scheduling
+sensitivity explicit.

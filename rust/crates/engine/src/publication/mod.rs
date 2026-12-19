@@ -10,6 +10,8 @@ mod container;
 pub mod course;
 mod media;
 mod metadata;
+#[cfg(feature = "pdf")]
+pub mod pdf;
 mod reader;
 pub use metadata::Metadata;
 #[cfg(feature = "raster")]
@@ -26,6 +28,8 @@ pub use raster::{Bitmap, Rasterizer};
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[non_exhaustive]
 pub enum Format {
+    /// Portable Document Format. Enable the pdf feature for in-process writing.
+    Pdf,
     /// Self-contained HTML reader with fixed page geometry.
     Html,
     /// Semantic, reflowable single-file HTML.
@@ -64,6 +68,7 @@ impl Format {
     /// Media type of the primary output.
     pub fn mime(self) -> &'static str {
         match self {
+            Self::Pdf => "application/pdf",
             Self::Html | Self::HtmlReflowable => "text/html",
             Self::Epub | Self::EpubFixed => "application/epub+zip",
             Self::Brf => "application/x-brf",
@@ -83,6 +88,9 @@ impl Format {
 pub struct ExportOptions {
     /// Metadata overrides. Defaults come from the front matter and project.
     pub metadata: Metadata,
+    /// Optional per-export overrides for the PDF writer.
+    #[cfg(feature = "pdf")]
+    pub pdf: pdf::Options,
     /// Embosser settings. Unspecified fields inherit the project configuration.
     pub braille: braille::Options,
     /// Interchange profiles for journal articles and books.
@@ -114,6 +122,8 @@ impl Default for ExportOptions {
     fn default() -> Self {
         Self {
             metadata: Default::default(),
+            #[cfg(feature = "pdf")]
+            pdf: Default::default(),
             braille: Default::default(),
             scholarly: Default::default(),
             course: Default::default(),
@@ -193,6 +203,14 @@ impl Snapshot {
                 output.diagnostics = logical.diagnostics;
                 output.files = logical.files;
                 logical.bytes
+            }
+            Format::Pdf => {
+                #[cfg(feature = "pdf")]
+                {
+                    pdf::publish(self, options, &mut job, &mut output.diagnostics)?
+                }
+                #[cfg(not(feature = "pdf"))]
+                return Err(Error::Unsupported("enable the pdf feature to publish PDF".into()));
             }
             Format::Scorm => {
                 #[cfg(feature = "course")]

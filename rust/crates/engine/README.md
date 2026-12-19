@@ -816,3 +816,56 @@ separate `Owner::Bleed` clipping from `Owner::Registration` painting, so
 a press backend can use all plates without changing the configured screen
 appearance. The session page projection exposes `trim`, `bleed` and
 `cropMarks` on request.
+
+### Exporting PDF from a retained revision
+
+Enable `pdf` for in-memory PDF. Add `pdf-variations` when instantiating
+variable faces, `raster` for decoded media and `press-profiles` to use
+the built-in ICC catalog. Text-only PDF builds use neither the image
+stack nor a system graphics API. The example uses the standalone workspace
+crate. In the packaged SDK use `postext::engine` in place of `postext_engine`.
+
+```rust
+use postext_engine::{CancellationToken, ExportOptions, Format, Snapshot};
+
+fn publish(view: &Snapshot) -> postext_engine::Result<Vec<u8>> {
+    let cancel = CancellationToken::new();
+    let mut options = ExportOptions::default();
+    options.metadata.modified = "2026-12-12T10:00:00Z".into();
+    options.pdf.conformance = Some(vec!["pdfa-2u".into(), "pdfua-1".into()]);
+    options.pdf.viewer_actions = Some(false);
+    let publication = view.export_with(Format::Pdf, &options, &cancel, |_| {})?;
+    for finding in publication.diagnostics {
+        eprintln!("{} {}", finding.code, finding.message);
+    }
+    Ok(publication.bytes)
+}
+```
+
+`pdfGeneration` controls archival and tagging requests. Per-export
+overrides leave the snapshot untouched. An explicit empty conformance
+list removes requested profiles. Add `accessible: false` to disable
+optional tagging. `archive.onConflict = "error"` makes incompatible
+requests fail. Review all warnings before distributing a publication.
+Use `print.standard` for PDF/X-4 or PDF/X-1a, `print.outputProfile` for
+the press condition and `options.pdf.output_profile` to supply a matching
+CMYK ICC buffer. Keep the condition name consistent with the bytes.
+An embedded profile and a declared standard alone cannot establish
+suitability for a printer.
+
+All text uses registered project or caller faces. The writer emits CID
+widths, ToUnicode and positioned text from the shaped runs. Interactive
+fields may require an editable face. A restricted embedding license can
+block export or force a read-only appearance. PDF can optionally contain
+viewer actions for a fixed set of formatting and calculation operations.
+The writer never executes them. PDF/A suppresses them, or rejects them
+under the strict policy. Use `viewer_actions = Some(false)` for a
+script-free interactive file. The `forms` API evaluates the same
+expressions in process.
+
+The current illustrated path decodes SVG on CPU and reports
+`pdfRasterizedSvg`. Advanced plate workflows, complex scripts inside
+form fields, production preflight and human accessibility review need
+independent qualification. The [coverage log](../../migration/CONFORMANCE.md#rust-pdf-writer)
+lists actual files and validators. A validation tool is never started
+by the library.
