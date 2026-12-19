@@ -1,0 +1,91 @@
+//! The browser player uses this representation. Keep it at the boundary.
+use super::{AnswerPolicy, Exercise, Grid, Slot, SlotKind};
+use serde_json::{Value, json};
+impl Slot {
+    fn wire(&self, include: bool) -> Value {
+        let mut v = json!({"key":self.key,"kind":self.kind.name()});
+        if include {
+            if !self.correct.is_empty()
+                || matches!(self.kind, SlotKind::Choice | SlotKind::TrueFalse | SlotKind::Mark | SlotKind::Pair)
+            {
+                v["correct"] = json!(self.correct)
+            }
+            if !self.accept.is_empty()
+                || !matches!(self.kind, SlotKind::Choice | SlotKind::TrueFalse | SlotKind::Mark | SlotKind::Pair)
+            {
+                v["accept"] = json!(self.accept)
+            }
+        }
+        if self.kind == SlotKind::Choice {
+            v["options"] = json!(self.options);
+            v["multiple"] = json!(self.multiple);
+        }
+        if let Some(b) = self.area {
+            v["box"] = json!(b);
+        }
+        if let Some(n) = self.line_pt {
+            v["linePt"] = json!(n);
+        }
+        if let Some(cell) = self.cell {
+            v["cell"] = json!(cell);
+        }
+        if self.bare {
+            v["bare"] = json!(true);
+        }
+        v
+    }
+}
+impl Grid {
+    fn wire(&self) -> Value {
+        let mut v = json!({"kind":self.kind.name(),"box":self.area,"rows":self.rows,"cols":self.columns,
+            "cellPt":self.cell_pt,"xPt":self.origin_pt[0],"yPt":self.origin_pt[1]});
+        if self.rtl {
+            v["rtl"] = json!(true);
+        }
+        if !self.rows_pt.is_empty() {
+            v["rowsPt"] = json!(self.rows_pt);
+        }
+        if let Some(dots) = self.dots_pt {
+            v["dotsPt"] = json!(dots);
+        }
+        v
+    }
+}
+impl Exercise {
+    /// Export one record in the 1.x exercise runtime format. Pass the
+    /// fence's UTF-16 position in the chapter body for sourceStart.
+    pub fn interchange(&self, policy: AnswerPolicy, source_start: Option<usize>) -> Value {
+        let include = policy == AnswerPolicy::Include;
+        let mut slots: Vec<_> = self.slots.iter().map(|s| s.wire(include)).collect();
+        for &(slot, area) in &self.legacy_areas {
+            let mut item = slots[slot].clone();
+            item["box"] = json!(area);
+            slots.push(item);
+        }
+        let mut v = json!({"id":self.id,"ordinal":self.ordinal,"number":self.number,"kind":self.kind.name(),
+            "style":self.style,"slots":slots,"key":if include {&*self.key}else{""}});
+        if include && !self.solution.is_empty() {
+            v["solution"] = json!(self.solution);
+        }
+        if !self.hints.is_empty() {
+            v["hints"] = json!(self.hints);
+        }
+        for (k, val) in
+            [("anchor", &self.anchor), ("title", &self.title), ("anchorText", &self.anchor_text), ("mark", &self.mark)]
+        {
+            if let Some(s) = val {
+                v[k] = json!(s);
+            }
+        }
+        if !self.categories.is_empty() {
+            v["categories"] = json!(self.categories);
+        }
+        if !self.grids.is_empty() {
+            v["grids"] = Value::Array(self.grids.iter().map(Grid::wire).collect());
+        }
+        if let Some(n) = source_start {
+            v["sourceStart"] = json!(n);
+        }
+        v
+    }
+}

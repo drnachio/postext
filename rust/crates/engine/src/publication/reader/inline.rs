@@ -34,6 +34,7 @@ pub(super) fn marked(out: &mut String, s: &Span, text: &str, hard: bool) -> Resu
     match &s.role {
         Inline::Ruby(r, _) => write!(out, "<ruby>{}<rp>(</rp><rt>{}</rt><rp>)</rp></ruby>", Xml(text), Xml(r))?,
         Inline::Math(tex) => write!(out, "<span role=\"math\" aria-label=\"{}\">{}</span>", Xml(tex), Xml(text))?,
+        Inline::Object(k, _) if k.as_ref() == "gap" => write!(out, "{}", Xml(text))?,
         Inline::Object(_, alt) if !alt.is_empty() => write!(out, "{}", Xml(alt))?,
         _ if hard && text.contains('\n') => {
             for (i, piece) in text.split('\n').enumerate() {

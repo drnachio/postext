@@ -54,6 +54,9 @@ pub(super) fn prepare(
     doc: &Document,
 ) -> Result<Option<Change>> {
     let Some(id) = old.block_at(Position::new(edit.chapter, edit.bytes.start)) else { return Ok(None) };
+    if old.exercises().at(id).is_some() {
+        return Ok(None);
+    }
     let Some(record) = old.entry(id).and_then(|e| e.measured.as_ref()) else { return Ok(None) };
     let chapter = old.chapter(id.chapter).ok_or(Error::InvalidPosition)?;
     let Some(block) = chapter.block(id.index) else { return Ok(None) };

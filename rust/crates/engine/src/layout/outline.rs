@@ -5,52 +5,7 @@ use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
-pub(super) fn number(n: i64, format: &str) -> String {
-    match format {
-        "roman" | "lower-roman" | "roman-lower" | "roman-upper" | "upper-roman" | "Roman"
-            if (1..=3999).contains(&n) =>
-        {
-            let mut s = String::new();
-            let mut rest = n;
-            for (unit, letter) in [
-                (1000, "M"),
-                (900, "CM"),
-                (500, "D"),
-                (400, "CD"),
-                (100, "C"),
-                (90, "XC"),
-                (50, "L"),
-                (40, "XL"),
-                (10, "X"),
-                (9, "IX"),
-                (5, "V"),
-                (4, "IV"),
-                (1, "I"),
-            ] {
-                while rest >= unit {
-                    rest -= unit;
-                    s.push_str(letter)
-                }
-            }
-            if matches!(format, "roman-upper" | "upper-roman" | "Roman") { s } else { s.to_ascii_lowercase() }
-        }
-        "alpha" | "lower-alpha" | "upper-alpha" | "alpha-upper" | "alpha-lower" if n > 0 => {
-            let mut s = Vec::new();
-            let mut rest = n;
-            while rest > 0 {
-                rest -= 1;
-                s.push((b'a' + (rest % 26) as u8) as char);
-                rest /= 26;
-            }
-            let word: String = s.into_iter().rev().collect();
-            if format.contains("upper") { word.to_ascii_uppercase() } else { word }
-        }
-        "arabic-indic" | "arab" => {
-            n.to_string().chars().map(|c| c.to_digit(10).and_then(|d| char::from_u32(0x660 + d)).unwrap_or(c)).collect()
-        }
-        _ => n.to_string(),
-    }
-}
+pub(crate) use crate::format_numeral as number;
 fn fill(template: &str, counters: &[u32; 6], n: u32) -> String {
     let mut result = template.replace("{n}", &n.to_string());
     for (i, c) in counters.iter().enumerate() {
@@ -317,9 +272,24 @@ impl Outline {
         changed
     }
 
-    pub fn text(&self, id: BlockId, b: &Block, labels: &Labels, diagnostics: &mut Vec<Diagnostic>) -> Text {
-        let prefix = self.prefixes.get(&id).map_or("", String::as_str);
-        let mut changes = BTreeMap::new();
+    pub fn text(
+        &self,
+        id: BlockId,
+        b: &Block,
+        labels: &Labels,
+        exercises: &crate::exercises::Exercises,
+        diagnostics: &mut Vec<Diagnostic>,
+    ) -> Text {
+        let local = exercises.blocks.get(&id);
+        let prefix = local
+            .map(|v| v.prefix.as_str())
+            .filter(|p| !p.is_empty())
+            .or_else(|| self.prefixes.get(&id).map(String::as_str))
+            .unwrap_or("");
+        if let Some(replacement) = local.and_then(|v| v.replacement.as_ref()) {
+            return b.text.substitute(prefix, replacement);
+        }
+        let mut changes = local.map_or_else(BTreeMap::new, |v| v.changes.clone());
         for (i, span) in b.text.spans.iter().enumerate() {
             match &span.role {
                 Inline::Reference(key) => {
@@ -328,6 +298,15 @@ impl Outline {
                         target.map(|k| labels.get(k).map_or_else(|| "?".to_string(), ToString::to_string))
                     } else if let Some(s) = self.resources.get(key) {
                         Some(s.reference(&span.attrs))
+                    } else if let Some(ex) = target
+                        .and_then(|id| exercises.at(*id))
+                        .filter(|e| e.anchor.as_deref() == Some(key.trim_start_matches('#')))
+                    {
+                        match span.attrs.get("style").map(String::as_str) {
+                            Some("number") => Some(ex.number.clone()),
+                            Some("title") => ex.title.clone().or_else(|| ex.anchor_text.clone()),
+                            _ => ex.anchor_text.clone(),
+                        }
                     } else if let Some(k) = target {
                         self.prefixes
                             .get(k)

@@ -1,0 +1,266 @@
+//! Native assessment records. The engine can inspect and grade a document
+//! without a player, browser, or learning management system.
+//!
+//! The authoring API retains answers. Use [AnswerPolicy::Omit] at a
+//! distribution boundary when the recipient must not receive the key.
+mod build;
+mod grading;
+mod grid;
+mod random;
+mod settings;
+mod wire;
+
+use crate::{BlockId, ParsedChapter, Snapshot, SourceRange};
+use std::collections::BTreeMap;
+
+pub(crate) use build::resolve;
+pub use grading::{Answer, Verdict, normalize};
+pub use settings::DigitalSettings;
+
+macro_rules! names {
+    ($name:ident, $doc:literal, $( $variant:ident => $text:literal, $description:literal; )*) => {
+        #[doc=$doc]
+        #[derive(Clone,Copy,Debug,Eq,PartialEq)]
+        #[non_exhaustive]
+        pub enum $name {
+            $( #[doc=$description] $variant, )*
+        }
+        impl $name {
+            /// Name in the publication interchange format.
+            pub const fn name(self)->&'static str {
+                match self { $(Self::$variant=>$text,)* }
+            }
+        }
+    };
+}
+names! { Kind, "Authoring and grading model for an exercise.",
+    Choice=>"choice","Select one or more options.";
+    TrueFalse=>"truefalse","Decide whether each statement is true.";
+    Gaps=>"gaps","Complete missing words.";
+    Match=>"match","Connect pairs.";
+    Order=>"order","Assign a rank in an ordered sequence.";
+    Scramble=>"scramble","Reconstruct a sentence.";
+    Sort=>"sort","Assign items to categories.";
+    Mark=>"mark","Find relevant words in a text.";
+    Open=>"open","Write a free response, without automated grading.";
+    WordSearch=>"wordsearch","Locate words in a letter grid.";
+    Crossword=>"crossword","Complete interlocking words from clues.";
+    Arithmetic=>"arithmetic","Complete an arithmetic operation.";
+}
+names! { SlotKind, "How a single response is interpreted.",
+    Gap=>"gap","Text entered in a blank.";
+    Choice=>"choice","A set of one-based option numbers.";
+    TrueFalse=>"truefalse","A binary answer.";
+    Mark=>"mark","A marked word.";
+    Pair=>"pair","Index or label on the right side.";
+    Rank=>"rank","Position in the original sequence.";
+    Category=>"category","Category label in a sort activity.";
+    Text=>"text","Text area.";
+    Cell=>"cell","A grid cell.";
+    Word=>"word","Start and end cells in a word search.";
+}
+
+/// Whether a consumer is entitled to receive grading data.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum AnswerPolicy {
+    /// Include solutions and accepted responses for local grading.
+    Include,
+    /// Strip keys, solutions and correct answers. Capture responses only.
+    Omit,
+}
+
+/// A position on an assessment sheet. Text positions address the
+/// original parsed chapter, independent of the current page boundaries.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Place {
+    /// Source block.
+    pub block: BlockId,
+    /// Index into the block's spans, where applicable.
+    pub span: Option<usize>,
+    /// Runtime control name, e.g. q2o3 for question two, option three.
+    pub key: String,
+    /// Visible control label.
+    pub label: String,
+}
+
+/// A typed response within an exercise. Multiple physical controls can
+/// contribute to one graded slot.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Slot {
+    /// Stable key relative to this exercise.
+    pub key: String,
+    /// Answer interpretation.
+    pub kind: SlotKind,
+    /// One-based correct option positions, if applicable.
+    pub correct: Vec<usize>,
+    /// Accepted spellings, cell ranges or sample answers.
+    pub accept: Vec<String>,
+    /// Number of displayed options.
+    pub options: usize,
+    /// Allow a set of options rather than a single option.
+    pub multiple: bool,
+    /// Physical controls that provide this response.
+    pub places: Vec<Place>,
+    /// Identifier of a generated answer area or grid.
+    pub area: Option<usize>,
+    /// Row and column within the grid, zero based.
+    pub cell: Option<[usize; 2]>,
+    /// Line advance of a written answer, in points.
+    pub line_pt: Option<f64>,
+    /// The author asked for an unruled response area.
+    pub bare: bool,
+}
+impl Slot {
+    fn new(kind: SlotKind, key: String) -> Self {
+        Self {
+            kind,
+            key,
+            correct: vec![],
+            accept: vec![],
+            options: 0,
+            multiple: false,
+            places: vec![],
+            area: None,
+            cell: None,
+            line_pt: None,
+            bare: false,
+        }
+    }
+    fn place(&mut self, block: BlockId, span: Option<usize>, key: String, label: String) {
+        self.places.push(Place { block, span, key, label });
+    }
+}
+/// An authored or generated matrix in typographic points.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Grid {
+    /// Matching, word search, crossword or arithmetic.
+    pub kind: Kind,
+    /// Generated physical box.
+    pub area: usize,
+    /// Number of rows.
+    pub rows: usize,
+    /// Number of columns.
+    pub columns: usize,
+    /// Side of a square cell in points. Zero for variable-height pairs.
+    pub cell_pt: f64,
+    /// Horizontal and vertical inset in the box.
+    pub origin_pt: [f64; 2],
+    /// Row baselines for a matching grid.
+    pub rows_pt: Vec<f64>,
+    /// Horizontal centers of both sets of matching dots.
+    pub dots_pt: Option<[f64; 2]>,
+    /// A right-to-left grid.
+    pub rtl: bool,
+    /// Printable content in row-major order. Answer cells are empty.
+    pub cells: Vec<String>,
+}
+
+/// One assessment, independent of its layout in physical pages.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Exercise {
+    /// Opening fence.
+    pub start: BlockId,
+    /// One past the closing block.
+    pub end: usize,
+    /// Container number within the chapter.
+    pub id: usize,
+    /// Exercise index within the chapter, starting at zero.
+    pub ordinal: usize,
+    /// Formatted number.
+    pub number: String,
+    /// Type of activity.
+    pub kind: Kind,
+    /// Effective exercise style.
+    pub style: String,
+    /// Ordered set of responses.
+    pub slots: Vec<Slot>,
+    /// Concise solution text.
+    pub key: String,
+    /// Author-provided worked solution.
+    pub solution: Vec<String>,
+    /// Hints suitable for the student edition.
+    pub hints: Vec<String>,
+    /// Explicit cross-reference anchor.
+    pub anchor: Option<String>,
+    /// Printed reference.
+    pub anchor_text: Option<String>,
+    /// Authored title.
+    pub title: Option<String>,
+    /// Appearance of the selection in a marking exercise.
+    pub mark: Option<String>,
+    /// Names of buckets in a sort activity.
+    pub categories: Vec<String>,
+    /// Answer matrices and their geometry.
+    pub grids: Vec<Grid>,
+    /// Localized true and false labels.
+    pub truth: [String; 2],
+    // The 1.x player expects a second set of box identifiers for
+    // ungraded areas emitted again by a worked solution.
+    legacy_areas: Vec<(usize, usize)>,
+}
+impl Exercise {
+    /// Source interval, including the opening and closing directives.
+    pub fn source(&self, chapter: &ParsedChapter) -> Option<SourceRange> {
+        if self.start.chapter != chapter.number {
+            return None;
+        }
+        let first = chapter.range(self.start.index)?;
+        let last = chapter.range(self.end.checked_sub(1)?)?;
+        Some(SourceRange { end: last.end, ..first })
+    }
+    /// Maximum score. A distracting word is only counted when marked.
+    pub fn points(&self) -> usize {
+        self.slots
+            .iter()
+            .filter(|s| s.graded(self.kind) && (s.kind != SlotKind::Mark || s.correct.contains(&1)))
+            .count()
+    }
+    /// Exercise-local part of the answer storage key.
+    pub fn storage_key(&self, scope: &str) -> String {
+        match &self.anchor {
+            Some(a) => format!("{scope}:{a}"),
+            None => format!("{scope}:#{}.{}", self.ordinal, self.id),
+        }
+    }
+}
+
+/// Frozen assessment state for the lifetime of a composition.
+#[derive(Clone, Debug)]
+pub struct Exercises {
+    pub(crate) values: Vec<Exercise>,
+    pub(crate) blocks: BTreeMap<BlockId, BlockSettings>,
+    /// Effective student-facing policy.
+    pub digital: DigitalSettings,
+}
+#[derive(Clone, Debug, Default)]
+pub(crate) struct BlockSettings {
+    pub hidden: bool,
+    pub marker: Option<String>,
+    pub prefix: String,
+    pub changes: BTreeMap<usize, String>,
+    pub replacement: Option<String>,
+}
+impl Exercises {
+    /// All exercises in document order.
+    pub fn all(&self) -> &[Exercise] {
+        &self.values
+    }
+    /// Exercise records in one chapter.
+    pub fn chapter(&self, index: usize) -> &[Exercise] {
+        let from = self.values.partition_point(|e| e.start.chapter < index);
+        let to = self.values.partition_point(|e| e.start.chapter <= index);
+        &self.values[from..to]
+    }
+    /// Resolve a source block to its owning assessment.
+    pub fn at(&self, id: BlockId) -> Option<&Exercise> {
+        let chapter = self.chapter(id.chapter);
+        let past = chapter.partition_point(|e| e.start.index <= id.index);
+        chapter.get(past.checked_sub(1)?).filter(|e| id.index < e.end)
+    }
+}
+impl Snapshot {
+    /// Assessment records and control locations in logical order.
+    pub fn exercises(&self) -> &Exercises {
+        &self.exercises
+    }
+}

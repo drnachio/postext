@@ -466,3 +466,26 @@ outline embedding policy. A separate layer carries logical text, tables,
 page breaks, reading order, notes and hyperlinks. The HTML output does
 not include the interactive TypeScript viewer. See the [comparison and
 remaining gaps](../../migration/CONFORMANCE.md#reading-formats).
+
+### Assessment, numbering and the character grid
+
+`snapshot.exercises().chapter(0)` borrows the ordered assessment records.
+Use `exercises::Exercises::read` for a standalone parsed chapter without
+opening fonts. `Exercise::source` returns the complete original range.
+`Exercise::check` accepts a typed `Answer` and returns a `Verdict` without
+storing attempts. Open answers need human review. `Exercise::points`
+counts automatically graded answers. Grids store logical cells in row
+order and geometric measurements in points.
+
+These are authoring structures. They retain solutions and accepted
+spellings. At a publication boundary, call `Exercise::interchange` with
+the resolved `digital.answers` policy, or request `AnswerPolicy::Omit`
+explicitly. Omission suppresses answers, correctness arrays and worked
+solutions, even when a teacher edition was requested. Do not serve raw
+project sources or an author snapshot to a learner as a substitute.
+
+`format_numeral` implements the named counter series. `Styles::grid` is
+present when `cjk.grid.enabled` is true. It exposes the actual counts,
+requested counts that exceeded the available area and the physical
+rectangle of any individual character. The native page margins and
+gutter already incorporate the grid.

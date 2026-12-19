@@ -17,6 +17,7 @@ use crate::{
     style::PageBreak,
     vdt::{ChapterIndex, Entry, LineRole, Location, Object, PlacedLine, Role},
 };
+pub(crate) use outline::number;
 use outline::{Labels, Outline};
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -90,6 +91,7 @@ struct Plan<'a> {
     chapters: &'a [Arc<ParsedChapter>],
     styles: &'a Styles,
     outline: &'a Outline,
+    exercises: &'a crate::exercises::Exercises,
     labels: &'a Labels,
     strict: bool,
     max_pages: usize,
@@ -159,7 +161,19 @@ fn compose_reusing(
         stats.measured += 1;
         work.measured[id.chapter][id.index] = Some(paragraph);
     }
+    let exercises = Arc::new(crate::exercises::resolve(&chapters, &session.styles, doc.locale(), job.cancel)?);
     let mut outline = Outline::build(doc, &chapters, &session.styles);
+    for ex in exercises.all() {
+        if let Some(key) = &ex.anchor
+            && let Some(index) = (ex.start.index + 1..ex.end).find(|&index| {
+                let id = BlockId { index, ..ex.start };
+                !exercises.blocks.get(&id).is_some_and(|s| s.hidden)
+                    && chapters[id.chapter].block(index).is_some_and(|b| !b.text.value.is_empty())
+            })
+        {
+            outline.anchors.insert(key.as_str().into(), BlockId { index, ..ex.start });
+        }
+    }
     initial.extend_from_slice(&outline.diagnostics);
     let mut labels = Labels::new();
     let mut result = Vec::new();
@@ -173,6 +187,7 @@ fn compose_reusing(
             chapters: &chapters,
             styles: &session.styles,
             outline: &outline,
+            exercises: &exercises,
             labels: &labels,
             strict: session.options.strict_fonts,
             max_pages: session.options.max_pages,
@@ -221,6 +236,7 @@ fn compose_reusing(
     let pages = Sequence::from_items(result.into_iter().map(|page| (page, Offset::ZERO)));
     Ok(Snapshot {
         document: doc.clone(),
+        exercises,
         styles: session.styles.clone(),
         fonts: session.composer.fonts().clone(),
         chapters,

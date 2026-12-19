@@ -1,0 +1,1622 @@
+{
+  "af": {
+    "player": {
+      "previous": "Vorige",
+      "next": "Volgende",
+      "contents": "Inhoud",
+      "position": "{n} van {total}",
+      "content": "Inhoud"
+    },
+    "exercise": {
+      "exercise": "Oefening",
+      "trueFalse": [
+        "W",
+        "O"
+      ],
+      "check": "Kontroleer",
+      "showSolution": "Wys die oplossing",
+      "hideSolution": "Versteek die oplossing",
+      "reset": "Begin weer",
+      "correct": "Reg!",
+      "wrong": "Nie heeltemal nie",
+      "hint": "Wenk",
+      "blank": "oop spasie",
+      "score": "{right} uit {total} reg",
+      "checkLeft": "Kontroleer ({n} oor)",
+      "noChecksLeft": "Geen kontroles oor nie",
+      "resetLeft": "Begin weer ({n} oor)"
+    },
+    "across": "Dwars",
+    "down": "Af"
+  },
+  "ar": {
+    "player": {
+      "previous": "السابق",
+      "next": "التالي",
+      "contents": "المحتويات",
+      "position": "{n} من {total}",
+      "content": "المحتوى"
+    },
+    "exercise": {
+      "exercise": "تمرين",
+      "trueFalse": [
+        "صح",
+        "خطأ"
+      ],
+      "check": "تحقّق",
+      "showSolution": "اعرض الحل",
+      "hideSolution": "أخفِ الحل",
+      "reset": "أعد المحاولة",
+      "correct": "صحيح!",
+      "wrong": "ليس تمامًا",
+      "hint": "تلميح",
+      "blank": "فراغ",
+      "score": "{right} من {total}",
+      "checkLeft": "تحقّق (بقي {n})",
+      "noChecksLeft": "لم يبقَ تحقّق",
+      "resetLeft": "أعد المحاولة (بقي {n})"
+    },
+    "across": "أفقيًا",
+    "down": "عموديًا"
+  },
+  "be": {
+    "player": {
+      "previous": "Назад",
+      "next": "Далей",
+      "contents": "Змест",
+      "position": "{n} з {total}",
+      "content": "Матэрыял"
+    },
+    "exercise": {
+      "exercise": "Практыкаванне",
+      "trueFalse": [
+        "П",
+        "Н"
+      ],
+      "check": "Праверыць",
+      "showSolution": "Паказаць рашэнне",
+      "hideSolution": "Схаваць рашэнне",
+      "reset": "Пачаць спачатку",
+      "correct": "Правільна!",
+      "wrong": "Не зусім",
+      "hint": "Падказка",
+      "blank": "пропуск",
+      "score": "{right} з {total}",
+      "checkLeft": "Праверыць (засталося {n})",
+      "noChecksLeft": "Праверак не засталося",
+      "resetLeft": "Пачаць спачатку (засталося {n})"
+    },
+    "across": "Па гарызанталі",
+    "down": "Па вертыкалі"
+  },
+  "bg": {
+    "player": {
+      "previous": "Назад",
+      "next": "Напред",
+      "contents": "Съдържание",
+      "position": "{n} от {total}",
+      "content": "Материал"
+    },
+    "exercise": {
+      "exercise": "Упражнение",
+      "trueFalse": [
+        "В",
+        "Г"
+      ],
+      "check": "Провери",
+      "showSolution": "Покажи решението",
+      "hideSolution": "Скрий решението",
+      "reset": "Започни отново",
+      "correct": "Вярно!",
+      "wrong": "Не съвсем",
+      "hint": "Подсказка",
+      "blank": "празно място",
+      "score": "{right} от {total}",
+      "checkLeft": "Провери (остават {n})",
+      "noChecksLeft": "Няма повече проверки",
+      "resetLeft": "Започни отново (остават {n})"
+    },
+    "across": "Водоравно",
+    "down": "Отвесно"
+  },
+  "bn": {
+    "player": {
+      "previous": "আগের",
+      "next": "পরের",
+      "contents": "সূচিপত্র",
+      "position": "{total}-এর মধ্যে {n}",
+      "content": "বিষয়বস্তু"
+    },
+    "exercise": {
+      "exercise": "অনুশীলনী",
+      "trueFalse": [
+        "স",
+        "মি"
+      ],
+      "check": "যাচাই করুন",
+      "showSolution": "সমাধান দেখুন",
+      "hideSolution": "সমাধান লুকান",
+      "reset": "আবার চেষ্টা করুন",
+      "correct": "সঠিক!",
+      "wrong": "পুরোপুরি ঠিক নয়",
+      "hint": "সংকেত",
+      "blank": "শূন্যস্থান",
+      "score": "{total}-এর মধ্যে {right}",
+      "checkLeft": "যাচাই করুন ({n} বাকি)",
+      "noChecksLeft": "আর যাচাই বাকি নেই",
+      "resetLeft": "আবার চেষ্টা করুন ({n} বাকি)"
+    },
+    "across": "পাশাপাশি",
+    "down": "উপর-নিচ"
+  },
+  "ca": {
+    "player": {
+      "previous": "Anterior",
+      "next": "Següent",
+      "contents": "Índex",
+      "position": "{n} de {total}",
+      "content": "Contingut"
+    },
+    "exercise": {
+      "exercise": "Exercici",
+      "trueFalse": [
+        "V",
+        "F"
+      ],
+      "check": "Comprova",
+      "showSolution": "Mostra la solució",
+      "hideSolution": "Amaga la solució",
+      "reset": "Torna a començar",
+      "correct": "Correcte!",
+      "wrong": "Revisa la resposta",
+      "hint": "Pista",
+      "blank": "buit",
+      "score": "{right} de {total} bé",
+      "checkLeft": "Comprova (en queden {n})",
+      "noChecksLeft": "Sense més comprovacions",
+      "resetLeft": "Torna a començar (en queden {n})"
+    },
+    "across": "Horitzontals",
+    "down": "Verticals"
+  },
+  "cs": {
+    "player": {
+      "previous": "Zpět",
+      "next": "Další",
+      "contents": "Obsah",
+      "position": "{n} z {total}",
+      "content": "Obsah"
+    },
+    "exercise": {
+      "exercise": "Cvičení",
+      "trueFalse": [
+        "A",
+        "N"
+      ],
+      "check": "Zkontrolovat",
+      "showSolution": "Ukázat řešení",
+      "hideSolution": "Skrýt řešení",
+      "reset": "Začít znovu",
+      "correct": "Správně!",
+      "wrong": "Ne tak docela",
+      "hint": "Nápověda",
+      "blank": "mezera",
+      "score": "{right} z {total}",
+      "checkLeft": "Zkontrolovat (zbývá {n})",
+      "noChecksLeft": "Žádné další kontroly",
+      "resetLeft": "Začít znovu (zbývá {n})"
+    },
+    "across": "Vodorovně",
+    "down": "Svisle"
+  },
+  "cy": {
+    "player": {
+      "previous": "Blaenorol",
+      "next": "Nesaf",
+      "contents": "Cynnwys",
+      "position": "{n} o {total}",
+      "content": "Cynnwys"
+    },
+    "exercise": {
+      "exercise": "Ymarfer",
+      "trueFalse": [
+        "C",
+        "A"
+      ],
+      "check": "Gwirio",
+      "showSolution": "Dangos yr ateb",
+      "hideSolution": "Cuddio’r ateb",
+      "reset": "Dechrau eto",
+      "correct": "Cywir!",
+      "wrong": "Ddim yn hollol",
+      "hint": "Awgrym",
+      "blank": "bwlch",
+      "score": "{right} o {total} yn gywir",
+      "checkLeft": "Gwirio ({n} ar ôl)",
+      "noChecksLeft": "Dim gwiriadau ar ôl",
+      "resetLeft": "Dechrau eto ({n} ar ôl)"
+    },
+    "across": "Ar draws",
+    "down": "I lawr"
+  },
+  "da": {
+    "player": {
+      "previous": "Forrige",
+      "next": "Næste",
+      "contents": "Indhold",
+      "position": "{n} af {total}",
+      "content": "Indhold"
+    },
+    "exercise": {
+      "exercise": "Øvelse",
+      "trueFalse": [
+        "S",
+        "F"
+      ],
+      "check": "Tjek",
+      "showSolution": "Vis løsningen",
+      "hideSolution": "Skjul løsningen",
+      "reset": "Start forfra",
+      "correct": "Rigtigt!",
+      "wrong": "Ikke helt",
+      "hint": "Tip",
+      "blank": "hul",
+      "score": "{right} af {total} rigtige",
+      "checkLeft": "Tjek ({n} tilbage)",
+      "noChecksLeft": "Ingen tjek tilbage",
+      "resetLeft": "Start forfra ({n} tilbage)"
+    },
+    "across": "Vandret",
+    "down": "Lodret"
+  },
+  "de": {
+    "player": {
+      "previous": "Zurück",
+      "next": "Weiter",
+      "contents": "Inhalt",
+      "position": "{n} von {total}",
+      "content": "Inhalt"
+    },
+    "exercise": {
+      "exercise": "Übung",
+      "trueFalse": [
+        "R",
+        "F"
+      ],
+      "check": "Prüfen",
+      "showSolution": "Lösung zeigen",
+      "hideSolution": "Lösung ausblenden",
+      "reset": "Neu beginnen",
+      "correct": "Richtig!",
+      "wrong": "Noch nicht ganz",
+      "hint": "Tipp",
+      "blank": "Lücke",
+      "score": "{right} von {total} richtig",
+      "checkLeft": "Prüfen (noch {n})",
+      "noChecksLeft": "Keine Prüfung mehr",
+      "resetLeft": "Neu beginnen (noch {n})"
+    },
+    "across": "Waagerecht",
+    "down": "Senkrecht"
+  },
+  "el": {
+    "player": {
+      "previous": "Προηγούμενο",
+      "next": "Επόμενο",
+      "contents": "Περιεχόμενα",
+      "position": "{n} από {total}",
+      "content": "Περιεχόμενο"
+    },
+    "exercise": {
+      "exercise": "Άσκηση",
+      "trueFalse": [
+        "Σ",
+        "Λ"
+      ],
+      "check": "Έλεγχος",
+      "showSolution": "Εμφάνιση της λύσης",
+      "hideSolution": "Απόκρυψη της λύσης",
+      "reset": "Από την αρχή",
+      "correct": "Σωστά!",
+      "wrong": "Όχι ακριβώς",
+      "hint": "Υπόδειξη",
+      "blank": "κενό",
+      "score": "{right} από {total}",
+      "checkLeft": "Έλεγχος (απομένουν {n})",
+      "noChecksLeft": "Δεν απομένουν έλεγχοι",
+      "resetLeft": "Από την αρχή (απομένουν {n})"
+    },
+    "across": "Οριζόντια",
+    "down": "Κάθετα"
+  },
+  "en": {
+    "player": {
+      "previous": "Previous",
+      "next": "Next",
+      "contents": "Contents",
+      "position": "{n} of {total}",
+      "content": "Content"
+    },
+    "exercise": {
+      "exercise": "Exercise",
+      "trueFalse": [
+        "T",
+        "F"
+      ],
+      "check": "Check",
+      "showSolution": "Show solution",
+      "hideSolution": "Hide solution",
+      "reset": "Try again",
+      "correct": "Correct!",
+      "wrong": "Not quite",
+      "hint": "Hint",
+      "blank": "blank",
+      "score": "{right} of {total} right",
+      "checkLeft": "Check ({n} left)",
+      "noChecksLeft": "No checks left",
+      "resetLeft": "Try again ({n} left)"
+    },
+    "across": "Across",
+    "down": "Down"
+  },
+  "es": {
+    "player": {
+      "previous": "Anterior",
+      "next": "Siguiente",
+      "contents": "Índice",
+      "position": "{n} de {total}",
+      "content": "Contenido"
+    },
+    "exercise": {
+      "exercise": "Ejercicio",
+      "trueFalse": [
+        "V",
+        "F"
+      ],
+      "check": "Comprobar",
+      "showSolution": "Ver la solución",
+      "hideSolution": "Ocultar la solución",
+      "reset": "Volver a empezar",
+      "correct": "¡Correcto!",
+      "wrong": "Revisa la respuesta",
+      "hint": "Pista",
+      "blank": "hueco",
+      "score": "{right} de {total} bien",
+      "checkLeft": "Comprobar (quedan {n})",
+      "noChecksLeft": "Sin más comprobaciones",
+      "resetLeft": "Volver a empezar (quedan {n})"
+    },
+    "across": "Horizontales",
+    "down": "Verticales"
+  },
+  "et": {
+    "player": {
+      "previous": "Eelmine",
+      "next": "Järgmine",
+      "contents": "Sisukord",
+      "position": "{n}/{total}",
+      "content": "Sisu"
+    },
+    "exercise": {
+      "exercise": "Harjutus",
+      "trueFalse": [
+        "Õ",
+        "V"
+      ],
+      "check": "Kontrolli",
+      "showSolution": "Näita lahendust",
+      "hideSolution": "Peida lahendus",
+      "reset": "Alusta uuesti",
+      "correct": "Õige!",
+      "wrong": "Päris nii mitte",
+      "hint": "Vihje",
+      "blank": "lünk",
+      "score": "{right}/{total} õige",
+      "checkLeft": "Kontrolli ({n} alles)",
+      "noChecksLeft": "Kontrolle pole enam",
+      "resetLeft": "Alusta uuesti ({n} alles)"
+    },
+    "across": "Paremale",
+    "down": "Alla"
+  },
+  "eu": {
+    "player": {
+      "previous": "Aurrekoa",
+      "next": "Hurrengoa",
+      "contents": "Aurkibidea",
+      "position": "{n}/{total}",
+      "content": "Edukia"
+    },
+    "exercise": {
+      "exercise": "Ariketa",
+      "trueFalse": [
+        "E",
+        "F"
+      ],
+      "check": "Egiaztatu",
+      "showSolution": "Erakutsi ebazpena",
+      "hideSolution": "Ezkutatu ebazpena",
+      "reset": "Hasi berriro",
+      "correct": "Zuzena!",
+      "wrong": "Ez guztiz",
+      "hint": "Pista",
+      "blank": "hutsunea",
+      "score": "{right}/{total} zuzen",
+      "checkLeft": "Egiaztatu ({n} geratzen dira)",
+      "noChecksLeft": "Ez da egiaztapenik geratzen",
+      "resetLeft": "Hasi berriro ({n} geratzen dira)"
+    },
+    "across": "Horizontalean",
+    "down": "Bertikalean"
+  },
+  "fi": {
+    "player": {
+      "previous": "Edellinen",
+      "next": "Seuraava",
+      "contents": "Sisällys",
+      "position": "{n}/{total}",
+      "content": "Sisältö"
+    },
+    "exercise": {
+      "exercise": "Tehtävä",
+      "trueFalse": [
+        "O",
+        "V"
+      ],
+      "check": "Tarkista",
+      "showSolution": "Näytä ratkaisu",
+      "hideSolution": "Piilota ratkaisu",
+      "reset": "Aloita alusta",
+      "correct": "Oikein!",
+      "wrong": "Ei aivan",
+      "hint": "Vihje",
+      "blank": "aukko",
+      "score": "{right}/{total} oikein",
+      "checkLeft": "Tarkista ({n} jäljellä)",
+      "noChecksLeft": "Ei tarkistuksia jäljellä",
+      "resetLeft": "Aloita alusta ({n} jäljellä)"
+    },
+    "across": "Vaakaan",
+    "down": "Pystyyn"
+  },
+  "fr": {
+    "player": {
+      "previous": "Précédent",
+      "next": "Suivant",
+      "contents": "Sommaire",
+      "position": "{n} sur {total}",
+      "content": "Contenu"
+    },
+    "exercise": {
+      "exercise": "Exercice",
+      "trueFalse": [
+        "V",
+        "F"
+      ],
+      "check": "Vérifier",
+      "showSolution": "Voir la solution",
+      "hideSolution": "Masquer la solution",
+      "reset": "Recommencer",
+      "correct": "Bravo !",
+      "wrong": "Pas tout à fait",
+      "hint": "Indice",
+      "blank": "blanc",
+      "score": "{right} sur {total}",
+      "checkLeft": "Vérifier (encore {n})",
+      "noChecksLeft": "Plus de vérifications",
+      "resetLeft": "Recommencer (encore {n})"
+    },
+    "across": "Horizontalement",
+    "down": "Verticalement"
+  },
+  "ga": {
+    "player": {
+      "previous": "Roimhe seo",
+      "next": "Ar aghaidh",
+      "contents": "Clár ábhair",
+      "position": "{n} as {total}",
+      "content": "Ábhar"
+    },
+    "exercise": {
+      "exercise": "Cleachtadh",
+      "trueFalse": [
+        "F",
+        "B"
+      ],
+      "check": "Seiceáil",
+      "showSolution": "Taispeáin an freagra",
+      "hideSolution": "Folaigh an freagra",
+      "reset": "Tosaigh arís",
+      "correct": "Ceart!",
+      "wrong": "Ní go díreach",
+      "hint": "Leid",
+      "blank": "bearna",
+      "score": "{right} as {total} ceart",
+      "checkLeft": "Seiceáil ({n} fágtha)",
+      "noChecksLeft": "Níl seiceáil ar bith fágtha",
+      "resetLeft": "Tosaigh arís ({n} fágtha)"
+    },
+    "across": "Trasna",
+    "down": "Síos"
+  },
+  "gl": {
+    "player": {
+      "previous": "Anterior",
+      "next": "Seguinte",
+      "contents": "Índice",
+      "position": "{n} de {total}",
+      "content": "Contido"
+    },
+    "exercise": {
+      "exercise": "Exercicio",
+      "trueFalse": [
+        "V",
+        "F"
+      ],
+      "check": "Comprobar",
+      "showSolution": "Ver a solución",
+      "hideSolution": "Agochar a solución",
+      "reset": "Comezar de novo",
+      "correct": "Correcto!",
+      "wrong": "Non de todo",
+      "hint": "Pista",
+      "blank": "oco",
+      "score": "{right} de {total} ben",
+      "checkLeft": "Comprobar (quedan {n})",
+      "noChecksLeft": "Sen máis comprobacións",
+      "resetLeft": "Comezar de novo (quedan {n})"
+    },
+    "across": "Horizontais",
+    "down": "Verticais"
+  },
+  "gu": {
+    "player": {
+      "previous": "પાછળ",
+      "next": "આગળ",
+      "contents": "અનુક્રમ",
+      "position": "{total}માંથી {n}",
+      "content": "વિષયવસ્તુ"
+    },
+    "exercise": {
+      "exercise": "સ્વાધ્યાય",
+      "trueFalse": [
+        "સા",
+        "ખો"
+      ],
+      "check": "ચકાસો",
+      "showSolution": "ઉકેલ બતાવો",
+      "hideSolution": "ઉકેલ છુપાવો",
+      "reset": "ફરી પ્રયાસ કરો",
+      "correct": "સાચું!",
+      "wrong": "પૂરેપૂરું સાચું નથી",
+      "hint": "સંકેત",
+      "blank": "ખાલી જગ્યા",
+      "score": "{total}માંથી {right}",
+      "checkLeft": "ચકાસો ({n} બાકી)",
+      "noChecksLeft": "હવે ચકાસણી બાકી નથી",
+      "resetLeft": "ફરી પ્રયાસ કરો ({n} બાકી)"
+    },
+    "across": "આડું",
+    "down": "ઊભું"
+  },
+  "hi": {
+    "player": {
+      "previous": "पिछला",
+      "next": "अगला",
+      "contents": "विषय-सूची",
+      "position": "{total} में से {n}",
+      "content": "सामग्री"
+    },
+    "exercise": {
+      "exercise": "अभ्यास",
+      "trueFalse": [
+        "स",
+        "ग"
+      ],
+      "check": "जाँचें",
+      "showSolution": "हल दिखाएँ",
+      "hideSolution": "हल छिपाएँ",
+      "reset": "फिर से करें",
+      "correct": "सही!",
+      "wrong": "पूरी तरह सही नहीं",
+      "hint": "संकेत",
+      "blank": "रिक्त स्थान",
+      "score": "{total} में से {right}",
+      "checkLeft": "जाँचें ({n} शेष)",
+      "noChecksLeft": "कोई जाँच शेष नहीं",
+      "resetLeft": "फिर से करें ({n} शेष)"
+    },
+    "across": "बाएँ से दाएँ",
+    "down": "ऊपर से नीचे"
+  },
+  "hr": {
+    "player": {
+      "previous": "Prethodno",
+      "next": "Sljedeće",
+      "contents": "Sadržaj",
+      "position": "{n} od {total}",
+      "content": "Gradivo"
+    },
+    "exercise": {
+      "exercise": "Zadatak",
+      "trueFalse": [
+        "T",
+        "N"
+      ],
+      "check": "Provjeri",
+      "showSolution": "Prikaži rješenje",
+      "hideSolution": "Sakrij rješenje",
+      "reset": "Počni ispočetka",
+      "correct": "Točno!",
+      "wrong": "Ne baš",
+      "hint": "Savjet",
+      "blank": "praznina",
+      "score": "{right} od {total}",
+      "checkLeft": "Provjeri (preostalo {n})",
+      "noChecksLeft": "Nema više provjera",
+      "resetLeft": "Počni ispočetka (preostalo {n})"
+    },
+    "across": "Vodoravno",
+    "down": "Okomito"
+  },
+  "hu": {
+    "player": {
+      "previous": "Előző",
+      "next": "Következő",
+      "contents": "Tartalom",
+      "position": "{n}/{total}",
+      "content": "Tartalom"
+    },
+    "exercise": {
+      "exercise": "Feladat",
+      "trueFalse": [
+        "I",
+        "H"
+      ],
+      "check": "Ellenőrzés",
+      "showSolution": "Megoldás mutatása",
+      "hideSolution": "Megoldás elrejtése",
+      "reset": "Újrakezdés",
+      "correct": "Helyes!",
+      "wrong": "Nem egészen",
+      "hint": "Tipp",
+      "blank": "hézag",
+      "score": "{right}/{total} helyes",
+      "checkLeft": "Ellenőrzés (még {n})",
+      "noChecksLeft": "Nincs több ellenőrzés",
+      "resetLeft": "Újrakezdés (még {n})"
+    },
+    "across": "Vízszintes",
+    "down": "Függőleges"
+  },
+  "is": {
+    "player": {
+      "previous": "Fyrri",
+      "next": "Næsta",
+      "contents": "Efnisyfirlit",
+      "position": "{n} af {total}",
+      "content": "Efni"
+    },
+    "exercise": {
+      "exercise": "Æfing",
+      "trueFalse": [
+        "R",
+        "Ó"
+      ],
+      "check": "Athuga",
+      "showSolution": "Sýna lausn",
+      "hideSolution": "Fela lausn",
+      "reset": "Byrja aftur",
+      "correct": "Rétt!",
+      "wrong": "Ekki alveg",
+      "hint": "Vísbending",
+      "blank": "eyða",
+      "score": "{right} af {total} rétt",
+      "checkLeft": "Athuga ({n} eftir)",
+      "noChecksLeft": "Engar athuganir eftir",
+      "resetLeft": "Byrja aftur ({n} eftir)"
+    },
+    "across": "Lárétt",
+    "down": "Lóðrétt"
+  },
+  "it": {
+    "player": {
+      "previous": "Precedente",
+      "next": "Successivo",
+      "contents": "Indice",
+      "position": "{n} di {total}",
+      "content": "Contenuto"
+    },
+    "exercise": {
+      "exercise": "Esercizio",
+      "trueFalse": [
+        "V",
+        "F"
+      ],
+      "check": "Verifica",
+      "showSolution": "Mostra la soluzione",
+      "hideSolution": "Nascondi la soluzione",
+      "reset": "Ricomincia",
+      "correct": "Esatto!",
+      "wrong": "Non proprio",
+      "hint": "Suggerimento",
+      "blank": "spazio",
+      "score": "{right} su {total}",
+      "checkLeft": "Verifica (ancora {n})",
+      "noChecksLeft": "Nessuna verifica rimasta",
+      "resetLeft": "Ricomincia (ancora {n})"
+    },
+    "across": "Orizzontali",
+    "down": "Verticali"
+  },
+  "ja": {
+    "player": {
+      "previous": "前へ",
+      "next": "次へ",
+      "contents": "目次",
+      "position": "{n} / {total}",
+      "content": "本文"
+    },
+    "exercise": {
+      "exercise": "練習",
+      "trueFalse": [
+        "○",
+        "×"
+      ],
+      "check": "答え合わせ",
+      "showSolution": "解答を見る",
+      "hideSolution": "解答を隠す",
+      "reset": "やり直す",
+      "correct": "正解！",
+      "wrong": "もう一度",
+      "hint": "ヒント",
+      "blank": "空欄",
+      "score": "{total}問中{right}問正解",
+      "checkLeft": "答え合わせ（残り{n}回）",
+      "noChecksLeft": "答え合わせは終わりです",
+      "resetLeft": "やり直す（残り{n}回）"
+    },
+    "across": "ヨコのカギ",
+    "down": "タテのカギ"
+  },
+  "km": {
+    "player": {
+      "previous": "មុន",
+      "next": "បន្ទាប់",
+      "contents": "មាតិកា",
+      "position": "{n} លើ {total}",
+      "content": "ខ្លឹមសារ"
+    },
+    "exercise": {
+      "exercise": "លំហាត់",
+      "trueFalse": [
+        "ត",
+        "ខ"
+      ],
+      "check": "ពិនិត្យ",
+      "showSolution": "បង្ហាញចម្លើយ",
+      "hideSolution": "លាក់ចម្លើយ",
+      "reset": "សាកម្ដងទៀត",
+      "correct": "ត្រឹមត្រូវ!",
+      "wrong": "មិនទាន់ត្រឹមត្រូវទាំងស្រុង",
+      "hint": "តម្រុយ",
+      "blank": "ចន្លោះទទេ",
+      "score": "{right} លើ {total}",
+      "checkLeft": "ពិនិត្យ (នៅសល់ {n})",
+      "noChecksLeft": "អស់ការពិនិត្យហើយ",
+      "resetLeft": "សាកម្ដងទៀត (នៅសល់ {n})"
+    },
+    "across": "ផ្ដេក",
+    "down": "បញ្ឈរ"
+  },
+  "kn": {
+    "player": {
+      "previous": "ಹಿಂದಿನ",
+      "next": "ಮುಂದಿನ",
+      "contents": "ಪರಿವಿಡಿ",
+      "position": "{total}ರಲ್ಲಿ {n}",
+      "content": "ವಿಷಯ"
+    },
+    "exercise": {
+      "exercise": "ಅಭ್ಯಾಸ",
+      "trueFalse": [
+        "ಸ",
+        "ತ"
+      ],
+      "check": "ಪರಿಶೀಲಿಸಿ",
+      "showSolution": "ಉತ್ತರ ತೋರಿಸಿ",
+      "hideSolution": "ಉತ್ತರ ಮರೆಮಾಡಿ",
+      "reset": "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",
+      "correct": "ಸರಿ!",
+      "wrong": "ಪೂರ್ತಿ ಸರಿಯಲ್ಲ",
+      "hint": "ಸುಳಿವು",
+      "blank": "ಖಾಲಿ ಜಾಗ",
+      "score": "{total}ರಲ್ಲಿ {right}",
+      "checkLeft": "ಪರಿಶೀಲಿಸಿ ({n} ಉಳಿದಿವೆ)",
+      "noChecksLeft": "ಪರಿಶೀಲನೆಗಳು ಮುಗಿದಿವೆ",
+      "resetLeft": "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ ({n} ಉಳಿದಿವೆ)"
+    },
+    "across": "ಅಡ್ಡ",
+    "down": "ಉದ್ದ"
+  },
+  "ko": {
+    "player": {
+      "previous": "이전",
+      "next": "다음",
+      "contents": "목차",
+      "position": "{n} / {total}",
+      "content": "본문"
+    },
+    "exercise": {
+      "exercise": "연습 문제",
+      "trueFalse": [
+        "O",
+        "X"
+      ],
+      "check": "정답 확인",
+      "showSolution": "정답 보기",
+      "hideSolution": "정답 숨기기",
+      "reset": "다시 하기",
+      "correct": "정답입니다!",
+      "wrong": "다시 생각해 보세요",
+      "hint": "힌트",
+      "blank": "빈칸",
+      "score": "{total}문제 중 {right}문제 정답",
+      "checkLeft": "정답 확인 ({n}회 남음)",
+      "noChecksLeft": "정답 확인 횟수를 다 썼습니다",
+      "resetLeft": "다시 하기 ({n}회 남음)"
+    },
+    "across": "가로 열쇠",
+    "down": "세로 열쇠"
+  },
+  "la": {
+    "player": {
+      "previous": "Prior",
+      "next": "Sequens",
+      "contents": "Index",
+      "position": "{n} ex {total}",
+      "content": "Materia"
+    },
+    "exercise": {
+      "exercise": "Exercitatio",
+      "trueFalse": [
+        "V",
+        "F"
+      ],
+      "check": "Proba",
+      "showSolution": "Solutionem ostende",
+      "hideSolution": "Solutionem cela",
+      "reset": "Iterum incipe",
+      "correct": "Recte!",
+      "wrong": "Non omnino",
+      "hint": "Indicium",
+      "blank": "lacuna",
+      "score": "{right} ex {total} recte",
+      "checkLeft": "Proba (restant {n})",
+      "noChecksLeft": "Nullae probationes restant",
+      "resetLeft": "Iterum incipe (restant {n})"
+    },
+    "across": "Transversa",
+    "down": "Deorsum"
+  },
+  "lo": {
+    "player": {
+      "previous": "ກ່ອນໜ້າ",
+      "next": "ຖັດໄປ",
+      "contents": "ສາລະບານ",
+      "position": "{n} ຈາກ {total}",
+      "content": "ເນື້ອໃນ"
+    },
+    "exercise": {
+      "exercise": "ແບບຝຶກຫັດ",
+      "trueFalse": [
+        "ຖ",
+        "ຜ"
+      ],
+      "check": "ກວດຄຳຕອບ",
+      "showSolution": "ສະແດງຄຳຕອບ",
+      "hideSolution": "ເຊື່ອງຄຳຕອບ",
+      "reset": "ລອງໃໝ່",
+      "correct": "ຖືກຕ້ອງ!",
+      "wrong": "ຍັງບໍ່ຖືກທັງໝົດ",
+      "hint": "ຄຳແນະນຳ",
+      "blank": "ບ່ອນຫວ່າງ",
+      "score": "{right} ຈາກ {total}",
+      "checkLeft": "ກວດຄຳຕອບ (ເຫຼືອ {n} ເທື່ອ)",
+      "noChecksLeft": "ບໍ່ມີການກວດເຫຼືອແລ້ວ",
+      "resetLeft": "ລອງໃໝ່ (ເຫຼືອ {n} ເທື່ອ)"
+    },
+    "across": "ລວງນອນ",
+    "down": "ລວງຕັ້ງ"
+  },
+  "lt": {
+    "player": {
+      "previous": "Ankstesnis",
+      "next": "Kitas",
+      "contents": "Turinys",
+      "position": "{n} iš {total}",
+      "content": "Turinys"
+    },
+    "exercise": {
+      "exercise": "Pratimas",
+      "trueFalse": [
+        "T",
+        "N"
+      ],
+      "check": "Tikrinti",
+      "showSolution": "Rodyti sprendimą",
+      "hideSolution": "Slėpti sprendimą",
+      "reset": "Pradėti iš naujo",
+      "correct": "Teisingai!",
+      "wrong": "Ne visai",
+      "hint": "Užuomina",
+      "blank": "tarpas",
+      "score": "{right} iš {total}",
+      "checkLeft": "Tikrinti (liko {n})",
+      "noChecksLeft": "Tikrinimų nebeliko",
+      "resetLeft": "Pradėti iš naujo (liko {n})"
+    },
+    "across": "Horizontaliai",
+    "down": "Vertikaliai"
+  },
+  "lv": {
+    "player": {
+      "previous": "Iepriekšējais",
+      "next": "Nākamais",
+      "contents": "Saturs",
+      "position": "{n} no {total}",
+      "content": "Saturs"
+    },
+    "exercise": {
+      "exercise": "Uzdevums",
+      "trueFalse": [
+        "P",
+        "N"
+      ],
+      "check": "Pārbaudīt",
+      "showSolution": "Rādīt atrisinājumu",
+      "hideSolution": "Slēpt atrisinājumu",
+      "reset": "Sākt no jauna",
+      "correct": "Pareizi!",
+      "wrong": "Ne gluži",
+      "hint": "Padoms",
+      "blank": "tukšums",
+      "score": "{right} no {total}",
+      "checkLeft": "Pārbaudīt (atlikušas {n})",
+      "noChecksLeft": "Pārbaužu vairs nav",
+      "resetLeft": "Sākt no jauna (atlikušas {n})"
+    },
+    "across": "Horizontāli",
+    "down": "Vertikāli"
+  },
+  "mk": {
+    "player": {
+      "previous": "Претходно",
+      "next": "Следно",
+      "contents": "Содржина",
+      "position": "{n} од {total}",
+      "content": "Материјал"
+    },
+    "exercise": {
+      "exercise": "Вежба",
+      "trueFalse": [
+        "Т",
+        "Н"
+      ],
+      "check": "Провери",
+      "showSolution": "Прикажи го решението",
+      "hideSolution": "Скриј го решението",
+      "reset": "Почни одново",
+      "correct": "Точно!",
+      "wrong": "Не сосема",
+      "hint": "Помош",
+      "blank": "празнина",
+      "score": "{right} од {total}",
+      "checkLeft": "Провери (преостануваат {n})",
+      "noChecksLeft": "Нема повеќе проверки",
+      "resetLeft": "Почни одново (преостануваат {n})"
+    },
+    "across": "Водоравно",
+    "down": "Вертикално"
+  },
+  "ml": {
+    "player": {
+      "previous": "മുമ്പത്തേത്",
+      "next": "അടുത്തത്",
+      "contents": "ഉള്ളടക്കം",
+      "position": "{total}-ൽ {n}",
+      "content": "ഉള്ളടക്കം"
+    },
+    "exercise": {
+      "exercise": "അഭ്യാസം",
+      "trueFalse": [
+        "ശ",
+        "തെ"
+      ],
+      "check": "പരിശോധിക്കുക",
+      "showSolution": "ഉത്തരം കാണിക്കുക",
+      "hideSolution": "ഉത്തരം മറയ്ക്കുക",
+      "reset": "വീണ്ടും ശ്രമിക്കുക",
+      "correct": "ശരി!",
+      "wrong": "പൂർണമായും ശരിയല്ല",
+      "hint": "സൂചന",
+      "blank": "വിട്ടുപോയ ഭാഗം",
+      "score": "{total}-ൽ {right}",
+      "checkLeft": "പരിശോധിക്കുക ({n} ബാക്കി)",
+      "noChecksLeft": "പരിശോധനകൾ തീർന്നു",
+      "resetLeft": "വീണ്ടും ശ്രമിക്കുക ({n} ബാക്കി)"
+    },
+    "across": "വിലങ്ങനെ",
+    "down": "നെടുകെ"
+  },
+  "my": {
+    "player": {
+      "previous": "ယခင်",
+      "next": "နောက်တစ်ခု",
+      "contents": "မာတိကာ",
+      "position": "{total} အနက် {n}",
+      "content": "အကြောင်းအရာ"
+    },
+    "exercise": {
+      "exercise": "လေ့ကျင့်ခန်း",
+      "trueFalse": [
+        "မှန်",
+        "မှား"
+      ],
+      "check": "စစ်ဆေးရန်",
+      "showSolution": "အဖြေပြရန်",
+      "hideSolution": "အဖြေဖျောက်ရန်",
+      "reset": "ထပ်ကြိုးစားပါ",
+      "correct": "မှန်ပါသည်!",
+      "wrong": "အပြည့်အဝ မမှန်သေးပါ",
+      "hint": "အရိပ်အမြွက်",
+      "blank": "ကွက်လပ်",
+      "score": "{total} တွင် {right}",
+      "checkLeft": "စစ်ဆေးရန် ({n} ကြိမ် ကျန်)",
+      "noChecksLeft": "စစ်ဆေးခွင့် မကျန်တော့ပါ",
+      "resetLeft": "ထပ်ကြိုးစားပါ ({n} ကြိမ် ကျန်)"
+    },
+    "across": "အလျားလိုက်",
+    "down": "ဒေါင်လိုက်"
+  },
+  "nb": {
+    "player": {
+      "previous": "Forrige",
+      "next": "Neste",
+      "contents": "Innhold",
+      "position": "{n} av {total}",
+      "content": "Innhold"
+    },
+    "exercise": {
+      "exercise": "Oppgave",
+      "trueFalse": [
+        "R",
+        "G"
+      ],
+      "check": "Sjekk",
+      "showSolution": "Vis løsningen",
+      "hideSolution": "Skjul løsningen",
+      "reset": "Start på nytt",
+      "correct": "Riktig!",
+      "wrong": "Ikke helt",
+      "hint": "Hint",
+      "blank": "tomrom",
+      "score": "{right} av {total} riktige",
+      "checkLeft": "Sjekk ({n} igjen)",
+      "noChecksLeft": "Ingen sjekker igjen",
+      "resetLeft": "Start på nytt ({n} igjen)"
+    },
+    "across": "Vannrett",
+    "down": "Loddrett"
+  },
+  "nn": {
+    "player": {
+      "previous": "Førre",
+      "next": "Neste",
+      "contents": "Innhald",
+      "position": "{n} av {total}",
+      "content": "Innhald"
+    },
+    "exercise": {
+      "exercise": "Oppgåve",
+      "trueFalse": [
+        "R",
+        "G"
+      ],
+      "check": "Sjekk",
+      "showSolution": "Vis løysinga",
+      "hideSolution": "Gøym løysinga",
+      "reset": "Start på nytt",
+      "correct": "Rett!",
+      "wrong": "Ikkje heilt",
+      "hint": "Hint",
+      "blank": "tomrom",
+      "score": "{right} av {total} rette",
+      "checkLeft": "Sjekk ({n} att)",
+      "noChecksLeft": "Ingen sjekkar att",
+      "resetLeft": "Start på nytt ({n} att)"
+    },
+    "across": "Vassrett",
+    "down": "Loddrett"
+  },
+  "pa": {
+    "player": {
+      "previous": "ਪਿਛਲਾ",
+      "next": "ਅਗਲਾ",
+      "contents": "ਤਤਕਰਾ",
+      "position": "{total} ਵਿੱਚੋਂ {n}",
+      "content": "ਸਮੱਗਰੀ"
+    },
+    "exercise": {
+      "exercise": "ਅਭਿਆਸ",
+      "trueFalse": [
+        "ਸ",
+        "ਗ"
+      ],
+      "check": "ਜਾਂਚੋ",
+      "showSolution": "ਹੱਲ ਦਿਖਾਓ",
+      "hideSolution": "ਹੱਲ ਲੁਕਾਓ",
+      "reset": "ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ",
+      "correct": "ਸਹੀ!",
+      "wrong": "ਪੂਰੀ ਤਰ੍ਹਾਂ ਸਹੀ ਨਹੀਂ",
+      "hint": "ਸੰਕੇਤ",
+      "blank": "ਖਾਲੀ ਥਾਂ",
+      "score": "{total} ਵਿੱਚੋਂ {right}",
+      "checkLeft": "ਜਾਂਚੋ ({n} ਬਾਕੀ)",
+      "noChecksLeft": "ਕੋਈ ਜਾਂਚ ਬਾਕੀ ਨਹੀਂ",
+      "resetLeft": "ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ ({n} ਬਾਕੀ)"
+    },
+    "across": "ਖੱਬੇ ਤੋਂ ਸੱਜੇ",
+    "down": "ਉੱਪਰ ਤੋਂ ਹੇਠਾਂ"
+  },
+  "pl": {
+    "player": {
+      "previous": "Wstecz",
+      "next": "Dalej",
+      "contents": "Spis treści",
+      "position": "{n} z {total}",
+      "content": "Treść"
+    },
+    "exercise": {
+      "exercise": "Ćwiczenie",
+      "trueFalse": [
+        "P",
+        "F"
+      ],
+      "check": "Sprawdź",
+      "showSolution": "Pokaż rozwiązanie",
+      "hideSolution": "Ukryj rozwiązanie",
+      "reset": "Zacznij od nowa",
+      "correct": "Dobrze!",
+      "wrong": "Nie całkiem",
+      "hint": "Podpowiedź",
+      "blank": "luka",
+      "score": "{right} z {total}",
+      "checkLeft": "Sprawdź (zostało {n})",
+      "noChecksLeft": "Brak sprawdzeń",
+      "resetLeft": "Zacznij od nowa (zostało {n})"
+    },
+    "across": "Poziomo",
+    "down": "Pionowo"
+  },
+  "pt": {
+    "player": {
+      "previous": "Anterior",
+      "next": "Próximo",
+      "contents": "Sumário",
+      "position": "{n} de {total}",
+      "content": "Conteúdo"
+    },
+    "exercise": {
+      "exercise": "Exercício",
+      "trueFalse": [
+        "V",
+        "F"
+      ],
+      "check": "Verificar",
+      "showSolution": "Ver a resposta",
+      "hideSolution": "Ocultar a resposta",
+      "reset": "Recomeçar",
+      "correct": "Correto!",
+      "wrong": "Quase lá",
+      "hint": "Dica",
+      "blank": "lacuna",
+      "score": "{right} de {total} certas",
+      "checkLeft": "Verificar (restam {n})",
+      "noChecksLeft": "Sem mais verificações",
+      "resetLeft": "Recomeçar (restam {n})"
+    },
+    "across": "Horizontais",
+    "down": "Verticais"
+  },
+  "ro": {
+    "player": {
+      "previous": "Înapoi",
+      "next": "Înainte",
+      "contents": "Cuprins",
+      "position": "{n} din {total}",
+      "content": "Conținut"
+    },
+    "exercise": {
+      "exercise": "Exercițiu",
+      "trueFalse": [
+        "A",
+        "F"
+      ],
+      "check": "Verifică",
+      "showSolution": "Arată soluția",
+      "hideSolution": "Ascunde soluția",
+      "reset": "Ia-o de la capăt",
+      "correct": "Corect!",
+      "wrong": "Nu chiar",
+      "hint": "Indiciu",
+      "blank": "spațiu liber",
+      "score": "{right} din {total}",
+      "checkLeft": "Verifică (mai sunt {n})",
+      "noChecksLeft": "Nu mai sunt verificări",
+      "resetLeft": "Ia-o de la capăt (mai sunt {n})"
+    },
+    "across": "Orizontal",
+    "down": "Vertical"
+  },
+  "ru": {
+    "player": {
+      "previous": "Назад",
+      "next": "Далее",
+      "contents": "Содержание",
+      "position": "{n} из {total}",
+      "content": "Материал"
+    },
+    "exercise": {
+      "exercise": "Упражнение",
+      "trueFalse": [
+        "В",
+        "Н"
+      ],
+      "check": "Проверить",
+      "showSolution": "Показать решение",
+      "hideSolution": "Скрыть решение",
+      "reset": "Начать заново",
+      "correct": "Верно!",
+      "wrong": "Не совсем",
+      "hint": "Подсказка",
+      "blank": "пропуск",
+      "score": "{right} из {total}",
+      "checkLeft": "Проверить (осталось {n})",
+      "noChecksLeft": "Проверок не осталось",
+      "resetLeft": "Начать заново (осталось {n})"
+    },
+    "across": "По горизонтали",
+    "down": "По вертикали"
+  },
+  "sk": {
+    "player": {
+      "previous": "Späť",
+      "next": "Ďalej",
+      "contents": "Obsah",
+      "position": "{n} z {total}",
+      "content": "Obsah"
+    },
+    "exercise": {
+      "exercise": "Cvičenie",
+      "trueFalse": [
+        "P",
+        "N"
+      ],
+      "check": "Skontrolovať",
+      "showSolution": "Ukázať riešenie",
+      "hideSolution": "Skryť riešenie",
+      "reset": "Začať znova",
+      "correct": "Správne!",
+      "wrong": "Nie celkom",
+      "hint": "Nápoveda",
+      "blank": "medzera",
+      "score": "{right} z {total}",
+      "checkLeft": "Skontrolovať (zostáva {n})",
+      "noChecksLeft": "Žiadne ďalšie kontroly",
+      "resetLeft": "Začať znova (zostáva {n})"
+    },
+    "across": "Vodorovne",
+    "down": "Zvisle"
+  },
+  "sl": {
+    "player": {
+      "previous": "Prejšnje",
+      "next": "Naslednje",
+      "contents": "Kazalo",
+      "position": "{n} od {total}",
+      "content": "Vsebina"
+    },
+    "exercise": {
+      "exercise": "Vaja",
+      "trueFalse": [
+        "P",
+        "N"
+      ],
+      "check": "Preveri",
+      "showSolution": "Pokaži rešitev",
+      "hideSolution": "Skrij rešitev",
+      "reset": "Začni znova",
+      "correct": "Pravilno!",
+      "wrong": "Ne čisto",
+      "hint": "Namig",
+      "blank": "vrzel",
+      "score": "{right} od {total}",
+      "checkLeft": "Preveri (še {n})",
+      "noChecksLeft": "Ni več preverjanj",
+      "resetLeft": "Začni znova (še {n})"
+    },
+    "across": "Vodoravno",
+    "down": "Navpično"
+  },
+  "sr": {
+    "player": {
+      "previous": "Претходно",
+      "next": "Следеће",
+      "contents": "Садржај",
+      "position": "{n} од {total}",
+      "content": "Градиво"
+    },
+    "exercise": {
+      "exercise": "Вежба",
+      "trueFalse": [
+        "Т",
+        "Н"
+      ],
+      "check": "Провери",
+      "showSolution": "Прикажи решење",
+      "hideSolution": "Сакриј решење",
+      "reset": "Почни испочетка",
+      "correct": "Тачно!",
+      "wrong": "Није сасвим",
+      "hint": "Помоћ",
+      "blank": "празнина",
+      "score": "{right} од {total}",
+      "checkLeft": "Провери (преостало {n})",
+      "noChecksLeft": "Нема више провера",
+      "resetLeft": "Почни испочетка (преостало {n})"
+    },
+    "across": "Водоравно",
+    "down": "Усправно"
+  },
+  "sr-latn": {
+    "player": {
+      "previous": "Prethodno",
+      "next": "Sledeće",
+      "contents": "Sadržaj",
+      "position": "{n} od {total}",
+      "content": "Gradivo"
+    },
+    "exercise": {
+      "exercise": "Vežba",
+      "trueFalse": [
+        "T",
+        "N"
+      ],
+      "check": "Proveri",
+      "showSolution": "Prikaži rešenje",
+      "hideSolution": "Sakrij rešenje",
+      "reset": "Počni ponovo",
+      "correct": "Tačno!",
+      "wrong": "Ne baš",
+      "hint": "Savet",
+      "blank": "praznina",
+      "score": "{right} od {total}",
+      "checkLeft": "Proveri (preostalo {n})",
+      "noChecksLeft": "Nema više provera",
+      "resetLeft": "Počni ponovo (preostalo {n})"
+    },
+    "across": "Vodoravno",
+    "down": "Uspravno"
+  },
+  "sv": {
+    "player": {
+      "previous": "Föregående",
+      "next": "Nästa",
+      "contents": "Innehåll",
+      "position": "{n} av {total}",
+      "content": "Innehåll"
+    },
+    "exercise": {
+      "exercise": "Övning",
+      "trueFalse": [
+        "S",
+        "F"
+      ],
+      "check": "Kontrollera",
+      "showSolution": "Visa lösningen",
+      "hideSolution": "Dölj lösningen",
+      "reset": "Börja om",
+      "correct": "Rätt!",
+      "wrong": "Inte riktigt",
+      "hint": "Ledtråd",
+      "blank": "lucka",
+      "score": "{right} av {total} rätt",
+      "checkLeft": "Kontrollera ({n} kvar)",
+      "noChecksLeft": "Inga kontroller kvar",
+      "resetLeft": "Börja om ({n} kvar)"
+    },
+    "across": "Vågrätt",
+    "down": "Lodrätt"
+  },
+  "ta": {
+    "player": {
+      "previous": "முந்தையது",
+      "next": "அடுத்தது",
+      "contents": "பொருளடக்கம்",
+      "position": "{total}-இல் {n}",
+      "content": "உள்ளடக்கம்"
+    },
+    "exercise": {
+      "exercise": "பயிற்சி",
+      "trueFalse": [
+        "ச",
+        "த"
+      ],
+      "check": "சரிபார்",
+      "showSolution": "விடையைக் காட்டு",
+      "hideSolution": "விடையை மறை",
+      "reset": "மீண்டும் முயல்க",
+      "correct": "சரி!",
+      "wrong": "முழுமையாகச் சரியில்லை",
+      "hint": "குறிப்பு",
+      "blank": "கோடிட்ட இடம்",
+      "score": "{total}-இல் {right}",
+      "checkLeft": "சரிபார் ({n} மீதம்)",
+      "noChecksLeft": "சரிபார்ப்புகள் தீர்ந்தன",
+      "resetLeft": "மீண்டும் முயல்க ({n} மீதம்)"
+    },
+    "across": "குறுக்காக",
+    "down": "நெடுக்காக"
+  },
+  "te": {
+    "player": {
+      "previous": "మునుపటి",
+      "next": "తదుపరి",
+      "contents": "విషయసూచిక",
+      "position": "{total}లో {n}",
+      "content": "విషయం"
+    },
+    "exercise": {
+      "exercise": "అభ్యాసం",
+      "trueFalse": [
+        "ఒ",
+        "త"
+      ],
+      "check": "సరిచూడండి",
+      "showSolution": "సమాధానం చూపించు",
+      "hideSolution": "సమాధానం దాచు",
+      "reset": "మళ్లీ ప్రయత్నించండి",
+      "correct": "సరైనది!",
+      "wrong": "పూర్తిగా సరికాదు",
+      "hint": "సూచన",
+      "blank": "ఖాళీ",
+      "score": "{total}లో {right}",
+      "checkLeft": "సరిచూడండి ({n} మిగిలాయి)",
+      "noChecksLeft": "ఇంకా సరిచూసే అవకాశాలు లేవు",
+      "resetLeft": "మళ్లీ ప్రయత్నించండి ({n} మిగిలాయి)"
+    },
+    "across": "అడ్డం",
+    "down": "నిలువు"
+  },
+  "th": {
+    "player": {
+      "previous": "ก่อนหน้า",
+      "next": "ถัดไป",
+      "contents": "สารบัญ",
+      "position": "{n} จาก {total}",
+      "content": "เนื้อหา"
+    },
+    "exercise": {
+      "exercise": "แบบฝึกหัด",
+      "trueFalse": [
+        "ถ",
+        "ผ"
+      ],
+      "check": "ตรวจคำตอบ",
+      "showSolution": "แสดงเฉลย",
+      "hideSolution": "ซ่อนเฉลย",
+      "reset": "ลองอีกครั้ง",
+      "correct": "ถูกต้อง!",
+      "wrong": "ยังไม่ถูกทั้งหมด",
+      "hint": "คำใบ้",
+      "blank": "ช่องว่าง",
+      "score": "{right} จาก {total}",
+      "checkLeft": "ตรวจคำตอบ (เหลือ {n} ครั้ง)",
+      "noChecksLeft": "ไม่เหลือสิทธิ์ตรวจคำตอบแล้ว",
+      "resetLeft": "ลองอีกครั้ง (เหลือ {n} ครั้ง)"
+    },
+    "across": "แนวนอน",
+    "down": "แนวตั้ง"
+  },
+  "tr": {
+    "player": {
+      "previous": "Önceki",
+      "next": "Sonraki",
+      "contents": "İçindekiler",
+      "position": "{n}/{total}",
+      "content": "İçerik"
+    },
+    "exercise": {
+      "exercise": "Alıştırma",
+      "trueFalse": [
+        "D",
+        "Y"
+      ],
+      "check": "Denetle",
+      "showSolution": "Çözümü göster",
+      "hideSolution": "Çözümü gizle",
+      "reset": "Baştan başla",
+      "correct": "Doğru!",
+      "wrong": "Tam değil",
+      "hint": "İpucu",
+      "blank": "boşluk",
+      "score": "{total} sorudan {right} doğru",
+      "checkLeft": "Denetle ({n} kaldı)",
+      "noChecksLeft": "Denetim hakkı kalmadı",
+      "resetLeft": "Baştan başla ({n} kaldı)"
+    },
+    "across": "Soldan sağa",
+    "down": "Yukarıdan aşağıya"
+  },
+  "uk": {
+    "player": {
+      "previous": "Назад",
+      "next": "Далі",
+      "contents": "Зміст",
+      "position": "{n} з {total}",
+      "content": "Матеріал"
+    },
+    "exercise": {
+      "exercise": "Вправа",
+      "trueFalse": [
+        "П",
+        "Н"
+      ],
+      "check": "Перевірити",
+      "showSolution": "Показати розв’язок",
+      "hideSolution": "Сховати розв’язок",
+      "reset": "Почати знову",
+      "correct": "Правильно!",
+      "wrong": "Не зовсім",
+      "hint": "Підказка",
+      "blank": "пропуск",
+      "score": "{right} з {total}",
+      "checkLeft": "Перевірити (залишилося {n})",
+      "noChecksLeft": "Перевірок не залишилося",
+      "resetLeft": "Почати знову (залишилося {n})"
+    },
+    "across": "По горизонталі",
+    "down": "По вертикалі"
+  },
+  "zh": {
+    "player": {
+      "previous": "上一页",
+      "next": "下一页",
+      "contents": "目录",
+      "position": "{n} / {total}",
+      "content": "内容"
+    },
+    "exercise": {
+      "exercise": "练习",
+      "trueFalse": [
+        "√",
+        "×"
+      ],
+      "check": "检查",
+      "showSolution": "查看答案",
+      "hideSolution": "隐藏答案",
+      "reset": "重做",
+      "correct": "正确！",
+      "wrong": "再想想",
+      "hint": "提示",
+      "blank": "空",
+      "score": "答对 {right}/{total}",
+      "checkLeft": "检查（还剩 {n} 次）",
+      "noChecksLeft": "检查次数已用完",
+      "resetLeft": "重做（还剩 {n} 次）"
+    },
+    "across": "横向",
+    "down": "纵向"
+  }
+}

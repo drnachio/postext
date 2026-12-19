@@ -222,7 +222,13 @@ impl Reader<'_> {
             }
             out.push('>');
             if let BlockKind::ListItem(ListKind::Task(done), ..) = block.kind {
-                out.push_str(if done { "☑ " } else { "☐ " })
+                if let Some(label) =
+                    self.book.view.exercises().blocks.get(&item.read.id).and_then(|b| b.marker.as_deref())
+                {
+                    write!(out, "{} ", Xml(label))?
+                } else {
+                    out.push_str(if done { "☑ " } else { "☐ " })
+                }
             }
             if tag == "pre" {
                 out.push_str("<code>")

@@ -125,6 +125,15 @@ impl Text {
         text
     }
 
+    /// One generated prompt, still addressable through its complete source run.
+    pub(crate) fn substitute(&self, prefix: &str, text: &str) -> Self {
+        let mut b = Builder::new(text.len() + prefix.len());
+        b.push(prefix, 0, &Marks::default(), Inline::Text, &Attributes::new(), Some(0..0));
+        let source = self.original_range(0..self.units()).unwrap_or_default();
+        b.push(text, source.start, &Marks::default(), Inline::Text, &Attributes::new(), Some(source));
+        b.finish()
+    }
+
     /// Resolve generated labels while retaining the authored ranges.
     pub(crate) fn expanded(&self, prefix: &str, changes: &std::collections::BTreeMap<usize, String>) -> Self {
         if prefix.is_empty() && changes.is_empty() {

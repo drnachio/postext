@@ -5,6 +5,7 @@
 
 pub mod color;
 mod error;
+pub mod exercises;
 pub mod font;
 pub mod geometry;
 pub mod interactive;
@@ -12,6 +13,7 @@ pub mod language;
 mod layout;
 pub mod markup;
 pub mod media;
+mod numerals;
 pub mod paint;
 pub mod paragraph;
 pub mod preflight;
@@ -32,6 +34,7 @@ pub use interactive::{Affinity, Caret, Highlight, Hit, LineId, Motion, Navigatio
 pub use language::{Dictionary, Hyphenation, Languages};
 pub use layout::edit::{Damage, Edit, Preview, Reflow, Update};
 pub use markup::{Block, BlockId, BlockKind, Inline, ParsedChapter, Parser};
+pub use numerals::format_numeral;
 pub use paint::{Brush, Command, DisplayList, GlyphCache, Group, Letters, Owner, Path, PathElement, Winding};
 pub use paragraph::{Composer, Glyph, GlyphRun, Line, Measures, Paragraph};
 pub use preflight::{PreflightIssue, PreflightOptions, PreflightReport};
@@ -44,5 +47,5 @@ pub use runtime::{CancellationToken, Engine, EngineOptions, Progress, Session, S
 pub use serde_json::Value as Setting;
 pub use shaping::{RunDirection, ShapeOptions, ShapedGlyph, Typesetter};
 pub use source::{Offset, Position, Source, SourceRange};
-pub use style::{Alignment, Color, PageStyle, ParagraphStyle, Styles, TextStyle, WritingMode};
+pub use style::{Alignment, CharacterGrid, Color, PageStyle, ParagraphStyle, Styles, TextStyle, WritingMode};
 pub use vdt::{Column, Fragment, Location, Page, PlacedLine, ReadingItem, Snapshot, Statistics, VisualDocument};

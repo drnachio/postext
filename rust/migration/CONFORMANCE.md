@@ -456,3 +456,52 @@ its controls and host-specific actions stay in the integration layer.
 Neither parser parity nor an EPUBCheck pass alone implies full editorial
 or accessibility parity. Retain the current public exports until those
 gates are met.
+
+## Assessment records, chapter counters and character grids
+
+Use the project projection above as input. Each chapter starts with a
+fresh counter state in this comparison. The native book API can also
+carry counters between chapters. The standalone set covers aliases,
+teacher mode, key omission, a non-interactive edition and two exercises
+on one page.
+
+```sh
+python3 -c 'import json; [print(json.dumps(c)) for c in json.load(open("rust/migration/baseline/exercises.json"))["cases"]]' > "$out/sentinels"
+for backend in wasm native; do
+  POSTEXT_ENGINE="$backend" node rust/migration/exercises-corpus.mjs < "$out/reference" > "$out/chapters-$backend"
+  cat "$out/sentinels" "$out/chapters-$backend" > "$out/assessment-$backend"
+done
+(cd rust && cargo build --locked -p postext-engine --example exercises_probe)
+rust/target/debug/examples/exercises_probe < "$out/assessment-wasm" > "$out/assessment-rust"
+for backend in wasm native; do
+  python3 rust/migration/exercises-diff.py "$out/assessment-$backend" "$out/assessment-rust" -v
+done
+```
+
+The probe checks all object keys, array order, values, missing fields,
+points and digital projections. The absolute numeric tolerance is
+1e-6 including geometry in points. The initial comparison exposed 550
+record differences, including answer-box identifiers, palette defaults,
+the list separator in the Arabic author key, Chinese numerals and ruby,
+the inner width of callouts and character-grid geometry. The original
+player emits a second set of slots when generating the worked solution
+of an open question. Preserve these IDs at the interchange boundary.
+Native grading, source and control queries see one response per prompt.
+
+The [19 frozen cases](baseline/exercises.json) and 159 real chapters
+exercise 1,044 records across twelve activity types. The
+[comparison](results/assessment/records.json) tests semantic data and
+the grid descriptors. It does not demonstrate physical page layout,
+all authoring options or LMS playback. The host chapter probe registers
+the CLI's EB Garamond and Open Sans faces. Both hosts estimate unregistered
+faces at half an em per character. The independent assessment pass uses
+this estimate for the matching-row wrapping check. The page pass shapes
+printable content with the registered fonts.
+
+`tests/grid.rs` checks [127 grid projections](baseline/grid.json) for
+vertical and horizontal text, side columns, clamping, em gutters,
+margins and line pitch. `tests/numerals.rs` checks 2,566 original outputs
+from [39 counter series](baseline/numerals.json). The fixture skips
+large repeated-M Roman expansions. The native formatter bounds these at
+999,999 and falls back to decimal beyond that. Spelling out ordinals
+and cardinals as words is a separate capability.

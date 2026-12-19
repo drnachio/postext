@@ -66,6 +66,7 @@ impl Lists {
         worker: &mut Composer,
         plan: &Plan<'_>,
         b: &Block,
+        label_override: Option<&str>,
         style: &mut ParagraphStyle,
         ends: bool,
     ) -> Result<Option<Arc<Line>>> {
@@ -110,7 +111,7 @@ impl Lists {
         marker.align = Alignment::Left;
         marker.hyphenate = false;
         marker.runt.0 = 0.0;
-        let p = worker.plain(&label, &marker, page.width)?;
+        let p = worker.plain(label_override.unwrap_or(&label), &marker, page.width)?;
         let Some(line) = p.lines.first() else { return Ok(None) };
         let px = |name: &str| dim(&v[name], page.dpi, style.text.size, 0.0);
         self.widths[depth] = self.widths[depth].max(line.natural);
@@ -248,6 +249,10 @@ pub(super) fn all(
             {
                 flush(&mut list, &mut notes);
             }
+            let exercise = plan.exercises.blocks.get(&id);
+            if exercise.is_some_and(|s| s.hidden) {
+                continue;
+            }
             if b.footnote.is_some() {
                 continue;
             }
@@ -317,7 +322,14 @@ pub(super) fn all(
             }
             let ends = c.block(index + 1).is_none_or(|n| !matches!(n.kind, BlockKind::ListItem(..)));
             let marker = if matches!(b.kind, BlockKind::ListItem(..)) {
-                lists.marker(worker, plan, b, Arc::make_mut(&mut style), ends)?
+                lists.marker(
+                    worker,
+                    plan,
+                    b,
+                    exercise.and_then(|s| s.marker.as_deref()),
+                    Arc::make_mut(&mut style),
+                    ends,
+                )?
             } else {
                 lists.active = None;
                 None
@@ -326,7 +338,7 @@ pub(super) fn all(
             let text = if let Some(value) = generated {
                 Text::plain(&value, 0)
             } else {
-                plan.outline.text(id, b, plan.labels, diagnostics)
+                plan.outline.text(id, b, plan.labels, plan.exercises, diagnostics)
             };
             if matches!(b.kind, BlockKind::Score(_) | BlockKind::Diagram(_) | BlockKind::Math(_))
                 || b.text.spans.iter().any(|s| matches!(s.role, Inline::Math(_) | Inline::Citation(_)))

@@ -61,6 +61,7 @@ pub(crate) struct ChapterIndex {
 #[derive(Clone, Debug)]
 pub struct VisualDocument {
     pub(crate) document: Document,
+    pub(crate) exercises: Arc<crate::exercises::Exercises>,
     pub(crate) styles: Arc<Styles>,
     pub(crate) fonts: FontLibrary,
     pub(crate) chapters: Sequence<Arc<ChapterIndex>>,

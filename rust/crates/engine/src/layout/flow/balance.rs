@@ -132,7 +132,7 @@ pub(super) fn loosen(
             sensitive.insert(item.id);
             let b = plan.chapters[item.id.chapter].block(item.id.index).unwrap();
             let Content::Text { paragraph, .. } = &mut item.content else { continue };
-            let text = plan.outline.text(item.id, b, plan.labels, &mut vec![]);
+            let text = plan.outline.text(item.id, b, plan.labels, plan.exercises, &mut vec![]);
             let width = mode.measure(frame);
             let mut measures = Measures::uniform(&width);
             measures.looseness = 1;

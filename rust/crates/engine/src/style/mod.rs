@@ -1,5 +1,7 @@
 //! Resolve dimensions, type and page geometry once per publication.
+mod grid;
 mod page;
+pub use grid::CharacterGrid;
 mod paragraph;
 use crate::{Block, BlockKind, Document, Error, Rect, Result, merge_config};
 pub use page::{Insets, PageStyle};
@@ -151,6 +153,8 @@ pub fn defaults() -> &'static Value {
 pub struct Styles {
     /// Physical page and column geometry.
     pub page: PageStyle,
+    /// Effective character grid after fitting the page and its columns.
+    pub grid: Option<CharacterGrid>,
     /// Default body style.
     pub body: Arc<ParagraphStyle>,
     /// Heading styles in order from level one to six.
@@ -209,7 +213,7 @@ impl Styles {
         if config["captionStyle"]["labelColor"].is_null() {
             full["captionStyle"]["labelColor"] = full["captionStyle"]["color"].clone();
         }
-        let page = PageStyle::read(&full)?;
+        let mut page = PageStyle::read(&full)?;
         let locale = string(&config["locale"], locale);
         if config["footnotes"]["numbering"].is_null() {
             if full["footnotes"]["placement"] == "spread" {
@@ -220,6 +224,8 @@ impl Styles {
         }
         let body = &full["bodyText"];
         let mut main = ParagraphStyle::read(body, &page, locale)?;
+        let grid = CharacterGrid::resolve(&mut page, &main.text, &mut full)?;
+        let body = &full["bodyText"];
         main.note_inline = full["footnotes"]["markerPosition"] == "inline";
         let mut cjk = full["cjk"].clone();
         let lower = locale.to_ascii_lowercase();
@@ -278,6 +284,7 @@ impl Styles {
         }
         Ok(Self {
             page,
+            grid,
             body: Arc::new(main),
             headings,
             quote: Arc::new(quote),
