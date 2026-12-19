@@ -1,0 +1,274 @@
+/** The transport is identical for a supplied WASM instance and N-API add-on. */
+export interface SessionABI {
+  readonly memory: { readonly buffer: ArrayBuffer };
+  px_version(): number;
+  px_new(): number;
+  px_close(handle: number): number;
+  px_prepare(handle: number, size: number): number;
+  px_call(handle: number, headerBytes: number): number;
+  px_len(handle: number): number;
+  px_data(handle: number): number;
+}
+
+export type Point = readonly [x: number, y: number];
+export type Rect = readonly [x: number, y: number, width: number, height: number];
+export type Block = readonly [chapter: number, block: number];
+export type Color = readonly [red: number, green: number, blue: number, alpha: number];
+export type Offset = { utf8: number; utf16: number };
+export type Position = {chapter: number} & ({ utf8: number } | { utf16: number });
+export type SourceRange = { chapter: number; start: Offset; end: Offset };
+export type Affinity = 'upstream' | 'downstream';
+export type Writing = 'horizontal-tb' | 'vertical-rl' | 'vertical-lr';
+export type Format = 'html' | 'html-flow' | 'epub' | 'epub-fixed' | 'svg' | 'png' | 'jpeg' | 'webp' | 'scorm';
+export interface Capabilities {
+  version: number;
+  formats: Format[];
+  maxHeader: number;
+  maxInput: number;
+  bundledFonts: boolean;
+  pressProfiles: boolean;
+}
+export interface FontOptions {
+  family?: string;
+  weight?: number;
+  italic?: boolean;
+  index?: number;
+  axes?: Record<string, number>;
+  redistributable?: boolean;
+}
+export interface OpenOptions {
+  locale?: string;
+  config?: object;
+  strictFonts?: boolean;
+  projectFonts?: boolean;
+  maxPages?: number;
+  maxPasses?: number;
+}
+export interface DocumentInfo {
+  name: string;
+  locale: string;
+  chapters: number;
+  revision: number;
+  configVersion: number;
+  fonts: number;
+  dpi: number;
+}
+export interface Summary {
+  revision: number;
+  pages: number;
+  spreads: number;
+  diagnostics: number;
+  statistics: {
+    parsedBlocks: number;
+    parsedChapters: number;
+    measured: number;
+    reusedParagraphs: number;
+    passes: number;
+    composedPages: number;
+    reusedPages: number;
+    converged: boolean;
+  };
+}
+export interface Edit {
+  chapter: number;
+  start: number;
+  end: number;
+  /** Defaults to UTF-16, the indexing unit of JavaScript strings. */
+  unit?: 'utf16' | 'utf8';
+  /** Set this on delayed updates to reject edits prepared for an old revision. */
+  revision?: number;
+  text: string;
+}
+export interface Update extends Summary {
+  reflow: 'unchanged' | 'paragraph' | 'region' | 'publication';
+  before: SourceRange;
+  after: SourceRange;
+  damage: Array<{ page: number; bounds: Rect; block: Block | null }>;
+  removedPages: readonly [number, number];
+}
+export interface Preview {
+  revision: number;
+  block: Block;
+  preservesFlow: boolean;
+  depth: number;
+  lines: Array<{ text: string; offset: number; advance: number; height: number; baseline: number; rtl: boolean; hyphenated: boolean }>;
+}
+export type Glyph = readonly [
+  gid: number, cluster: number, endCluster: number, sourceStart: number, sourceEnd: number,
+  x: number, y: number, advance: number, pen: number,
+];
+export interface Run {
+  glyphs: readonly [number, number];
+  bytes: readonly [number, number];
+  font: number;
+  size: number;
+  weight: number;
+  italic: boolean;
+  color: Color;
+  level: number;
+  scale: Point;
+  rotation: number;
+  advance: number;
+  start: number;
+  underline: boolean;
+  strike: boolean;
+  ink: Rect | null;
+}
+export interface Line {
+  role: string;
+  text: string;
+  bounds: Rect;
+  source: SourceRange | null;
+  origin: Point;
+  advance: number;
+  baseline: number;
+  writing: Writing;
+  rtl: boolean;
+  hyphenated: boolean;
+  overfull: boolean;
+  spaceRatio: number | null;
+  tracking: number;
+  glyphCount: number;
+  glyphs?: Glyph[];
+  runs?: Run[];
+}
+export interface Image {
+  kind: 'image';
+  id: string;
+  bounds: Rect;
+  alt: string;
+  decorative: boolean;
+  file: string | null;
+  crop: Rect | null;
+  intrinsic: readonly [number, number] | null;
+}
+export interface Table {
+  kind: 'table';
+  bounds: Rect;
+  rows: number;
+  columns: number;
+  headerRows: number;
+  cells: Array<{row: number; column: number; rowSpan: number; columnSpan: number; bounds: Rect; text: string;
+    header: boolean; lines: readonly [number,number]; fill: Color}>;
+}
+export interface Fragment {
+  block: Block;
+  parent: number | null;
+  kind: string;
+  role: string;
+  level?: number;
+  note?: string;
+  bounds: Rect;
+  column: number;
+  source: SourceRange | null;
+  language: string;
+  anchor: string | null;
+  firstLine: number;
+  last: boolean;
+  floating: boolean;
+  transform: readonly [number,number,number,number,number,number];
+  lines: Line[];
+  object: Image | Table | {kind:'vector';bounds:Rect;alt:string} | null;
+  callout?: {
+    style: string;
+    body: Rect;
+    children: readonly [number,number];
+    title: string;
+    header: Line[];
+    background: Color;
+    border: readonly [Color,number] | null;
+    stripe: readonly [Rect,Color] | null;
+  };
+}
+export interface Page {
+  revision: number;
+  index: number;
+  number: number;
+  label: string;
+  bounds: Rect;
+  content: Rect;
+  background: Color;
+  columns: Array<{ index:number; band:number; spanning:boolean; bounds:Rect; flow:Rect; used:number; fragments:number[] }>;
+  fragments: Fragment[];
+  notes: Array<{ bounds:Rect; column:number; fragments:readonly [number,number] }>;
+  decorations: Array<Image | {kind:'fill';bounds:Rect;color:Color} | {kind:'text';line:Line}>;
+}
+export interface Caret {
+  revision: number;
+  block: Block;
+  page: number;
+  fragment: number;
+  line: number;
+  offset: Offset;
+  affinity: Affinity;
+  start: Point;
+  end: Point;
+  writing: Writing;
+  rtl: boolean;
+}
+export type Motion = 'left' | 'right' | 'up' | 'down' | 'next' | 'previous'
+  | 'wordStart' | 'wordEnd' | 'previousWordStart' | 'previousWordEnd'
+  | 'lineStart' | 'lineEnd' | 'lineBefore' | 'lineAfter' | 'blockStart' | 'blockEnd' | 'textStart' | 'textEnd';
+export interface Hit {
+  page: number;
+  fragment: number;
+  block: Block;
+  bounds: Rect;
+  source: SourceRange;
+  target: {kind:'text';caret:Caret} | {kind:'cell';row:number;column:number}
+    | {kind:'image' | 'fragment'} | {kind:'auxiliary';role:string};
+}
+export interface Highlight {
+  selection: number;
+  page: number;
+  fragment: number;
+  line: number | null;
+  block: Block;
+  source: SourceRange;
+  bounds: Rect;
+  rtl: boolean;
+}
+export interface Diagnostic {
+  code: string;
+  severity: 'info' | 'warning' | 'error';
+  message: string;
+  source: SourceRange | null;
+  page: number | null;
+}
+export interface ExportOptions {
+  page?: number;
+  region?: {x:number;y:number;width:number;height:number};
+  dpi?: number;
+  quality?: number;
+  maxBytes?: number;
+  embedFonts?: boolean;
+}
+
+export interface SourceBlock {
+  block: Block;
+  kind: string;
+  source: SourceRange | null;
+  text: string;
+  attrs: Record<string, string>;
+  locations: Array<readonly [page:number, fragment:number]>;
+}
+export interface ReferenceTarget {
+  block: Block;
+  title: string;
+  number: string;
+  label: string;
+}
+export interface SessionFont {
+  id: number;
+  family: string;
+  index: number;
+  weight: number;
+  italic: boolean;
+  postscript: string | null;
+  unitsPerEm: number;
+}
+export interface Companion {
+  name: string;
+  mime: string;
+  size: number;
+}

@@ -20,6 +20,29 @@ From a CDN, import it as a module — no build step:
 import { buildDocument, renderPage } from 'https://esm.sh/postext';
 ```
 
+## Retained sessions
+
+The opt-in `postext/session` entry lets an application load a session-enabled
+Rust module and keep the document in that module between edits. The module
+is supplied separately. See [building and embedding the session adapters](https://github.com/drnachio/postext/blob/develop/rust/crates/session/README.md)
+for Node, browsers, workers and the current migration limits.
+
+```ts
+import { SessionLibrary } from 'postext/session';
+
+async function firstPage(module: WebAssembly.Module, book: Uint8Array) {
+  const library = await SessionLibrary.fromWasm(module);
+  const session = library.session();
+  try {
+    session.open(book);
+    session.compose();
+    return session.page(0, true);
+  } finally {
+    session.close();
+  }
+}
+```
+
 ## Quick Example
 
 ```ts

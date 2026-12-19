@@ -19,7 +19,7 @@ for warning in report.warnings:
 pdf = postext.pdf_bytes(open("book.postext", "rb").read())   # bytes in, bytes out
 ```
 
-The package drives the self-contained `postext` command line, the same
+The command client drives the self-contained `postext` command line, the same
 executable as `brew install drnachio/postext/postext` or `npx postext-cli`:
 the layout is the Sandbox's, and the same book breaks into the same pages.
 The wheel is pure Python with no dependencies. The executable of your
@@ -42,6 +42,28 @@ release's `SHA256SUMS` and kept in the cache:
 
 `python -m postext pdf book.postext -o book.pdf` runs the command line
 itself.
+
+## In-process sessions
+
+`postext.session` uses an explicitly supplied Postext shared library. This
+opt-in API does not download binaries or invoke a command. Build the matching
+library using the [session guide](https://github.com/drnachio/postext/blob/develop/rust/crates/session/README.md).
+The wheel contains the Python adapter. The caller supplies the library, the
+book and any additional fonts. Check `session.capabilities()` for export support.
+
+```python
+from postext.session import Library
+
+def first_page(library_path, book_bytes):
+    with Library(library_path).session() as session:
+        session.open(book_bytes)
+        session.compose()
+        return session.page(0, glyphs=True), session.export("html")
+```
+
+Keep a session on the thread that opened it. Source offsets default to
+UTF-8 bytes for edits. Use `unit="utf16"` when exchanging code units with
+an editor. Pass the original revision on any delayed edit.
 
 ## Commands
 

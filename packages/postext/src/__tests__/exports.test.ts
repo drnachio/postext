@@ -1428,6 +1428,7 @@ describe("package subpath exports", () => {
       "./production",
       "./review",
       "./schema",
+      "./session",
       "./shaping",
       "./word",
       "./writer",
@@ -1438,6 +1439,10 @@ describe("package subpath exports", () => {
       "./package.json",
     ]);
     expect(manifest.exports["./idml"]).toBeUndefined();
+    expect(manifest.exports["./session"]).toEqual({
+      types: "./dist/session/index.d.ts",
+      default: "./dist/session/index.js",
+    });
     expect(manifest.exports["./writer"]).toEqual({
       types: "./dist/writer/index.d.ts",
       default: "./dist/writer/index.js",

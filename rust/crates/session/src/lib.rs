@@ -1,0 +1,117 @@
+//! Protocol 1. The session, document and geometry remain in Rust. Only
+//! the explicitly requested result crosses the foreign function boundary.
+//! Rust consumers should use postext-engine directly.
+#![deny(unsafe_code, missing_docs)]
+
+mod commands;
+#[cfg(feature = "ffi")]
+pub mod ffi;
+mod inspect;
+mod interaction;
+mod output;
+
+use postext_engine::{Companion, Engine, Error, Session};
+use serde_json::{Value, json};
+use std::collections::BTreeMap;
+use std::sync::{
+    Arc,
+    atomic::{AtomicU32, Ordering},
+};
+
+/// ABI and response schema version. Check before allocating a session.
+pub const VERSION: u32 = 1;
+/// Upper bound for an individual staged message, including any binary data.
+pub const MAX_INPUT: usize = 512 * 1024 * 1024;
+/// Upper bound for the control part of a message.
+pub const MAX_HEADER: usize = 16 * 1024 * 1024;
+/// Maximum data that can be copied to the host in one response.
+pub const MAX_OUTPUT: usize = MAX_INPUT;
+/// The payload contains a UTF-8 JSON result.
+pub const JSON: u32 = 0;
+/// The payload contains raw bytes, without framing or base64.
+pub const BINARY: u32 = 1;
+/// The payload is a UTF-8 object with stable code and diagnostic message.
+pub const FAILURE: u32 = 2;
+/// Expired, wrong-thread, or unprepared handle. No result can be read.
+pub const INVALID: u32 = 3;
+
+/// Allocate a process-local identifier without recycling closed IDs.
+/// Zero means exhaustion. Instances of a WASM module have separate stores.
+pub fn next_id() -> u32 {
+    static NEXT: AtomicU32 = AtomicU32::new(1);
+    NEXT.try_update(Ordering::Relaxed, Ordering::Relaxed, |n| n.checked_add(1)).unwrap_or(0)
+}
+
+/// Result of a single protocol request.
+#[derive(Debug)]
+pub struct Reply {
+    /// JSON, BINARY or FAILURE.
+    pub status: u32,
+    /// Owned response, suitable for moving directly to the host.
+    pub bytes: Vec<u8>,
+}
+impl Reply {
+    fn json(value: Value) -> Self {
+        Self { status: JSON, bytes: value.to_string().into_bytes() }
+    }
+    fn binary(bytes: Vec<u8>) -> Self {
+        Self { status: BINARY, bytes }
+    }
+    fn error(error: Error) -> Self {
+        let code = match error {
+            Error::Cancelled => "cancelled",
+            Error::InvalidPosition => "invalid-position",
+            Error::StaleRevision => "stale-revision",
+            Error::InvalidPath(_) => "invalid-path",
+            Error::Archive(_) => "archive",
+            Error::Manifest(_) => "manifest",
+            Error::Version(_) => "version",
+            Error::Configuration(_) => "configuration",
+            Error::Limit(_) => "limit",
+            Error::Resource(_) => "resource",
+            Error::InvalidProfile(_) => "invalid-profile",
+            Error::InvalidFont(_) => "invalid-font",
+            Error::MissingFont(_) => "missing-font",
+            Error::Layout(_) => "layout",
+            Error::Unsupported(_) => "unsupported",
+            Error::Export(_) => "export",
+            _ => "engine",
+        };
+        let mut reply = Self::json(json!({"code":code,"message":error.to_string()}));
+        reply.status = FAILURE;
+        reply
+    }
+}
+
+/// One isolated application, file provider and active composition.
+/// No callbacks, filesystem access or shared mutable document state.
+#[derive(Default)]
+pub struct Host {
+    engine: Engine,
+    active: Option<Session>,
+    files: BTreeMap<String, Arc<[u8]>>,
+    file_bytes: usize,
+    companions: Vec<Companion>,
+}
+
+impl Host {
+    /// Process a prepared input. The first header_bytes are a UTF-8
+    /// control object. The remainder is the raw payload of that operation.
+    pub fn call(&mut self, input: &[u8], header_bytes: usize) -> Reply {
+        if input.len() > MAX_INPUT || header_bytes > MAX_HEADER {
+            return Reply::error(Error::Limit("session input"));
+        }
+        let Some((header, payload)) = input.split_at_checked(header_bytes) else {
+            return Reply::error(Error::InvalidPosition);
+        };
+        let value: Value = match serde_json::from_slice(header) {
+            Ok(value) => value,
+            Err(e) => return Reply::error(Error::Configuration(format!("invalid command: {e}"))),
+        };
+        match self.dispatch(&value, payload) {
+            Ok(reply) if reply.bytes.len() <= MAX_OUTPUT => reply,
+            Ok(_) => Reply::error(Error::Limit("session output")),
+            Err(error) => Reply::error(error),
+        }
+    }
+}

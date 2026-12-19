@@ -247,8 +247,9 @@ macro_rules! count_args {
 }
 
 macro_rules! define_callbacks {
-    ($( $fn_name:ident ( $( $arg_idx:tt : $arg_ty:tt ),* ) -> $ret_ty:tt ; )*) => {
+    ($( $(#[$meta:meta])* $fn_name:ident ( $( $arg_idx:tt : $arg_ty:tt ),* ) -> $ret_ty:tt ; )*) => {
         $(
+            $(#[$meta])*
             #[allow(unused_variables, unused_mut)]
             unsafe extern "C" fn $fn_name(env: napi_env, info: napi_callback_info) -> napi_value {
                 const ARGC: usize = count_args!($($arg_ty),*);
@@ -264,6 +265,7 @@ macro_rules! define_callbacks {
         fn descriptors(eng_ptr: *mut c_void) -> Vec<napi_property_descriptor> {
             let mut list = vec![
                 $(
+                    $(#[$meta])*
                     napi_property_descriptor {
                         utf8name: concat!(stringify!($fn_name), "\0").as_ptr() as *const c_char,
                         name: ptr::null_mut(),
@@ -304,6 +306,14 @@ macro_rules! define_callbacks {
 }
 
 define_callbacks! {
+    // The full engine is an opt-in addon. No editorial operation lives here.
+    #[cfg(feature = "session")] px_version() -> u32;
+    #[cfg(feature = "session")] px_new() -> u32;
+    #[cfg(feature = "session")] px_close(0: u32) -> u32;
+    #[cfg(feature = "session")] px_prepare(0: u32, 1: u32) -> u32;
+    #[cfg(feature = "session")] px_call(0: u32, 1: u32) -> u32;
+    #[cfg(feature = "session")] px_len(0: u32) -> u32;
+    #[cfg(feature = "session")] px_data(0: u32) -> u32;
     // Line breaking
     lb_new() -> u32;
     lb_free(0: u32) -> ();

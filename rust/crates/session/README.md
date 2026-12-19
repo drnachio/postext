@@ -1,0 +1,164 @@
+# Postext sessions for C, Python, Node and WebAssembly
+
+Use [postext-engine](../engine/README.md) or the [Rust SDK](../../../packages/postext-rust/README.md)
+for borrowed native data, cancellation tokens, custom providers and progress.
+This crate translates a small set of commands for callers that cannot borrow Rust
+types. Each handle owns a document, its current composition and its caches. No
+layout rule lives in a binding. The session interface is opt-in during migration.
+The existing JavaScript exports, kernel WASM and Python command client are unchanged.
+
+## Build from this checkout
+
+From `rust/`, using the pinned toolchain and lockfile, build just the artifact
+you need. The C and WASM builds use the default `ffi` feature.
+
+```sh
+cargo build --locked --release -p postext-session --target wasm32-unknown-unknown
+cargo build --locked --release -p postext-native --features session
+cp target/release/libpostext_native.so /tmp/postext-session.node
+cargo build --locked --release -p postext-session
+```
+
+Linux produces `target/release/libpostext_session.so`. Use `.dylib` on macOS and
+`postext_session.dll` on Windows. The N-API binary has the same platform naming
+rules with `native` in place of `session`. Copy it to a file ending in `.node`.
+The WASM file is `target/wasm32-unknown-unknown/release/postext_session.wasm`.
+It imports nothing. Compile it once and instantiate it on each worker. A worker
+owns its own sessions and can pass copies of pages or binary results back to the UI.
+
+`raster` adds CPU image codecs, `course` adds SCORM, `bundled-fonts` embeds
+offline faces and `press-profiles` embeds the ICC catalog. `session-full` opts
+into these on the add-on. The default artifacts include no automatic font
+search. Use project faces from an archive or register font bytes explicitly.
+Query `capabilities` on the module you actually load. Shipping, version selection
+and trust of shared libraries belong to the embedding application.
+
+## TypeScript
+
+The independent `postext/session` entry accepts either an in-memory WASM
+module or a session-enabled N-API add-on. The caller chooses how to load it.
+
+```ts
+import { SessionLibrary } from 'postext/session';
+
+async function read(module: WebAssembly.Module, book: Uint8Array) {
+  const library = await SessionLibrary.fromWasm(module);
+  const session = library.session();
+  try {
+    session.open(book);
+    const {pages} = session.compose();
+    const first = session.page(0, true);
+    const html = session.export('html');
+    return {pages, first, html};
+  } finally {
+    session.close();
+  }
+}
+```
+
+For Node, use `new SessionLibrary(require('/absolute/path/postext-session.node'))`
+instead of the WASM constructor. For Markdown, call
+`session.registerFont(bytes, {family: 'EB Garamond'})` before `open`.
+Use `openProject` for virtual paths including `preset.json` and all resources.
+The [types](../../../packages/postext/src/session/types.ts) describe the public
+projections. `request` also exposes protocol operations without convenience methods.
+
+## Python
+
+Use `postext.session` with an explicit path. This optional adapter loads the
+library via the standard library's `ctypes`. It never invokes a command.
+
+```py
+from postext.session import Library
+
+def edit(path, roman):
+    library = Library(path)
+    with library.session() as session:
+        session.register_font(roman, family="EB Garamond")
+        session.open("One word here.", config={"layout": {"layoutType": "single"}})
+        initial = session.compose()
+        change = session.edit(0, 0, 3, "Two", revision=initial["revision"])
+        return change["damage"], session.line(0, 0, 0), session.export("epub")
+```
+
+A `SessionError` has a stable `code` and explanatory text. Always close
+on the creating thread using a context manager or `finally`.
+
+## C, ownership and protocol 1
+
+Use the [C header](include/postext.h) and [complete example](examples/session.c).
+Build the following from the repository root on Linux or macOS.
+
+```sh
+cc -std=c11 -Irust/crates/session/include rust/crates/session/examples/session.c \
+  -Lrust/target/release -lpostext_session -Wl,-rpath,"$PWD/rust/target/release" -o /tmp/read-postext
+PATH="" /tmp/read-postext docs/examples/open-bundle/lantern.postext
+```
+
+1. Require `px_version() == 1`. Call `px_new()` on the owning thread. Zero
+   signals failure. A nonzero handle is local to this library instance, thread
+   and, for Node, execution environment. Never pass a handle across them.
+2. Encode a UTF-8 JSON object such as `{"version":1,"op":"open"}`. Append
+   any binary payload with no separator, length prefix, encoding or terminator.
+   A control header may contain up to 16 MiB. Total input and output limits are
+   512 MiB each. Project, decoder and export budgets apply independently.
+3. Call `px_prepare(handle, total_bytes)`. Check for null, initialize all
+   requested bytes and stop using the input pointer before dispatch. The
+   library owns all allocations. No untrusted address or destructor crosses
+   into Rust.
+4. Call `px_call(handle, header_bytes)` exactly once per preparation.
+   Zero returns UTF-8 JSON, 1 returns binary data, 2 returns JSON with `code`
+   and `message`, and 3 means no active request. On 3, discard the response.
+   Codes are machine-readable. Messages are for diagnosis and may change.
+5. Borrow `px_len(handle)` bytes from `px_data(handle)` only until the next
+   prepare, dispatch or close on that handle. Length zero is valid, including
+   for an empty source slice. JS adapters use offsets and must reacquire
+   `memory.buffer` after a call that could grow it, even on another handle.
+   Both high-level adapters copy binary results so they survive later calls.
+6. Call `px_close(handle)` to release everything on the owning thread. It
+   returns 1 for a live handle. Further requests cannot revive that handle.
+
+Protocol 1 preserves operation names, required fields, units and status codes.
+Clients must ignore additive fields and discover optional formats at runtime.
+A breaking change requires a new protocol number. This interface is distinct
+from the PVDT archive and from the internal kernel ABI. Calls are synchronous
+and non-reentrant. Use a worker for long work. Revision guards prevent stale
+commits. They cannot interrupt a running call. The native Rust API exposes
+cooperative cancellation and progress while composing or exporting.
+
+### Requests
+
+All indexes start at zero. End positions are exclusive. A `position` contains
+`chapter` and either `utf8` (bytes) or `utf16` (code units), measured in the
+original chapter. An offset splitting a scalar is an error. When both forms are
+supplied they must agree. Coordinates are physical page pixels at the document
+DPI with an upper-left origin. Rectangles are `[x,y,width,height]`. A run's
+`bytes` indexes UTF-8 in the displayed line. A glyph's cluster indexes UTF-16
+in that line. Its source offsets are UTF-16 relative to the owning block.
+Glyph origins are relative to the line origin. Use `caret` and `select` for
+source geometry, including visual reordering.
+
+| Operation | Inputs and result |
+| --- | --- |
+| `capabilities` | Version, compiled formats, limits, font and profile features |
+| `font`, `bundledFonts` | Register a font payload and optional family, style, face index and axes. Load bundled faces first if enabled |
+| `file`, `open` | Stage a virtual file under `name`. Open once using `kind` of `project`, `bundle` or `markdown`. ZIP and Markdown payloads are detected automatically. Optional `locale` and `config` select the edition and base configuration |
+| `compose`, `summary` | Compose or inspect the retained revision. Return work counters, page and spread counts without walking the entire VDT |
+| `spread`, `page`, `fragment`, `line` | Supply the corresponding indexes and any enclosing page and fragment. Set `glyphs: true` for positioned glyphs and runs |
+| `block`, `target`, `fonts` | Resolve `chapter` and `block` to source and placements, a destination `key` to a target, or fetch face descriptors |
+| `hit`, `nearest` | Query `page`, `x`, `y` for an element or the closest text caret |
+| `offset`, `caret`, `carets`, `move` | Convert a position, get a caret with optional `affinity`, list a line's stops or navigate with `motion` and an optional goal |
+| `select`, `annotation` | Supply up to 4,096 `selections` with `anchor` and `focus`, or `chapter`, `block` and `annotation`. Use `fromPage` and `toPage` to restrict visible geometry |
+| `preview`, `edit` | Supply `revision`, `chapter`, `unit`, `start`, `end` and raw UTF-8 replacement text. Preview may return null. An edit returns a new summary, affected rectangles, removed pages and source changes |
+| `source`, `bundle` | Fetch a chapter's original bytes, optionally sliced by byte `start` and `end`, or save the current book to memory |
+| `diagnostics`, `preflight`, `review` | Read layout findings, print suitability, contrast, reference and reading-order checks |
+| `export`, `companions`, `companion` | Export a `format`, optionally restricting `page` and `region` for page formats. List sidecars by name, MIME type and size or read one by `index` until the next edit or successful export |
+
+TypeScript edits default to UTF-16, Python edits to UTF-8. Both send explicit
+units. A failed edit leaves the previous snapshot available. For deferred
+edits always send the revision used to prepare the edit. The lower-level
+protocol accepts a revision guard on other document queries as well.
+
+The [cross-runtime suite](../../migration/session-diff.mjs) and
+[performance results](../../migration/BENCHMARKS.md) describe tested scope
+and outstanding compatibility gates.

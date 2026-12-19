@@ -8,6 +8,11 @@ on:
     branches: [main, develop]
     paths:
       - packages/postext-rust/**
+      - packages/postext-python/src/postext/session.py
+      - packages/postext-python/tests/test_session.py
+      - packages/postext/src/session/**
+      - packages/postext/package.json
+      - packages/postext-viewer/package.json
       - packages/postext-cli/fonts/**
       - packages/postext/icc/**
       - packages/postext/src/__tests__/fixtures/bidi/**
@@ -114,3 +119,39 @@ jobs:
           rustup toolchain install "$MSRV" --profile minimal
           cargo +"$MSRV" check --all-targets --all-features
           cargo +"$MSRV" check --no-default-features
+
+  sessions:
+    name: Compare retained sessions across runtime boundaries
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - name: Build the TypeScript entry
+        run: pnpm --dir packages/postext build
+      - name: Check and build the in-process adapters
+        working-directory: rust
+        run: |
+          rustup target add wasm32-unknown-unknown
+          cargo test --locked -p postext-session --all-features
+          cargo test --locked -p postext-native --features session
+          cargo clippy --locked -p postext-session -p postext-native --all-features --all-targets -- -D warnings
+          cargo build --locked --release -p postext-session --target wasm32-unknown-unknown
+          cargo build --locked --release -p postext-native --features session
+          cp target/release/libpostext_native.so "$RUNNER_TEMP/postext-session.node"
+          cargo build --locked --release -p postext-session
+      - name: Embed the shared library without a command on PATH
+        run: |
+          cc -std=c11 -pedantic -Wall -Wextra -Werror -Irust/crates/session/include \
+            rust/crates/session/examples/session.c -Lrust/target/release -lpostext_session \
+            -Wl,-rpath,"$PWD/rust/target/release" -o "$RUNNER_TEMP/session-c"
+          PATH="" "$RUNNER_TEMP/session-c" docs/examples/open-bundle/lantern.postext
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/python" -m pip install pytest
+          PYTHONPATH=packages/postext-python/src POSTEXT_SESSION_LIBRARY="$PWD/rust/target/release/libpostext_session.so" \
+            "$RUNNER_TEMP/venv/bin/python" -m pytest -q packages/postext-python/tests/test_session.py
+      - name: Compare JSON fields and raw files in N-API, WASM, Python, Chrome and a module worker
+        run: |
+          CHROME="$(command -v google-chrome)" node rust/migration/session-diff.mjs \
+            rust/target/wasm32-unknown-unknown/release/postext_session.wasm \
+            "$RUNNER_TEMP/postext-session.node" "$(command -v python3)" \
+            rust/target/release/libpostext_session.so --browser

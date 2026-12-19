@@ -1,0 +1,275 @@
+"""Direct, in-process bindings to the Postext session library.
+
+Supply an explicit shared library. All source and publication bytes stay
+in memory. A session is local to the thread that opened it. Close it
+with a context manager before releasing the owning thread.
+"""
+
+from __future__ import annotations
+
+import ctypes as c
+import json
+import os
+import threading
+import weakref
+from typing import Any, Mapping, Optional, Union
+
+Path = Union[str, os.PathLike[str]]
+Record = dict[str, Any]
+PROTOCOL = 1
+_MAX_U32 = 0xFFFFFFFF
+
+
+class SessionError(Exception):
+    """A stable error code and a message returned by the library."""
+
+    def __init__(self, code: str, message: str) -> None:
+        super().__init__(message)
+        self.code = code
+
+
+class Library:
+    """Load a trusted postext_session library once and start independent sessions."""
+
+    def __init__(self, path: Path) -> None:
+        dll = c.CDLL(os.path.abspath(os.fspath(path)))
+        for name, count, result in (
+            ("px_version", 0, c.c_uint32),
+            ("px_new", 0, c.c_uint32),
+            ("px_prepare", 2, c.c_void_p),
+            ("px_call", 2, c.c_uint32),
+            ("px_data", 1, c.c_void_p),
+            ("px_len", 1, c.c_uint32),
+            ("px_close", 1, c.c_uint32),
+        ):
+            fn = getattr(dll, name)
+            fn.argtypes = [c.c_uint32] * count
+            fn.restype = result
+        if dll.px_version() != PROTOCOL:
+            raise SessionError("version", "incompatible Postext session library")
+        self._dll = dll
+
+    def session(self) -> Session:
+        """Create a session with no implicit fonts, downloads or input files."""
+        return Session(self)
+
+
+class Session:
+    """One document and its latest composed revision. Use as a context manager."""
+
+    def __init__(self, library: Union[Library, Path]) -> None:
+        self._library = library if isinstance(library, Library) else Library(library)
+        dll = self._library._dll
+        self._thread = threading.get_ident()
+        self._id = dll.px_new()
+        if not self._id:
+            raise SessionError("limit", "session handles exhausted")
+        self._release = weakref.finalize(self, dll.px_close, self._id)
+        self._revision = 0
+        self._busy = False
+
+    @property
+    def revision(self) -> int:
+        """The last committed revision. Previews never change it."""
+        return self._revision
+
+    def _check(self) -> None:
+        if not self._release.alive:
+            raise SessionError("closed", "Postext session is closed")
+        if threading.get_ident() != self._thread:
+            raise SessionError("thread", "use a separate session on this thread")
+        if self._busy:
+            raise SessionError("busy", "a session request is already in progress")
+
+    def __enter__(self) -> Session:
+        self._check()
+        return self
+
+    def __exit__(self, *_: Any) -> None:
+        self.close()
+
+    def close(self) -> None:
+        """Release retained pages, fonts, buffers and document resources."""
+        if self._release.alive:
+            self._check()
+            self._release()
+
+    def request(self, op: str, data: bytes = b"", **fields: Any) -> Any:
+        """Run a protocol 1 operation, returning a JSON value or independent bytes.
+
+        Operations use zero-based indexes, physical page pixels and explicit
+        UTF-8 byte or UTF-16 code-unit offsets. The session README describes
+        the geometry, inspection and publication commands.
+        """
+        self._check()
+        if not isinstance(data, bytes):
+            raise TypeError("session payload must be bytes")
+        header = json.dumps({**fields, "op": op, "version": PROTOCOL}, separators=(",", ":"), allow_nan=False).encode()
+        total = len(header) + len(data)
+        if total > _MAX_U32:
+            raise SessionError("limit", "message exceeds the protocol length")
+        dll = self._library._dll
+        self._busy = True
+        try:
+            ptr = dll.px_prepare(self._id, total)
+            if not ptr:
+                raise SessionError("limit", "session could not reserve an input buffer")
+            c.memmove(ptr, header, len(header))
+            if data:
+                c.memmove(ptr + len(header), data, len(data))
+            status = dll.px_call(self._id, len(header))
+            if status not in (0, 1, 2):
+                raise SessionError("invalid", "invalid Postext session or input buffer")
+            size = dll.px_len(self._id)
+            result = dll.px_data(self._id)
+            if size and not result:
+                raise SessionError("invalid", "missing Postext response buffer")
+            raw = c.string_at(result, size) if size else b""
+            if status == 1:
+                return raw
+            value = json.loads(raw)
+            if status == 2:
+                raise SessionError(value["code"], value["message"])
+            if op in ("open", "compose", "edit"):
+                self._revision = value["revision"]
+            return value
+        finally:
+            self._busy = False
+
+    def capabilities(self) -> Record:
+        """List the formats and assets compiled into the supplied library."""
+        return self.request("capabilities")
+
+    def register_font(self, data: bytes, **descriptor: Any) -> int:
+        """Register a font for this session before opening a document."""
+        return self.request("font", data, **descriptor)
+
+    def open(self, source: Union[str, bytes], **options: Any) -> Record:
+        """Open Markdown text or bytes of a .postext archive, without path resolution."""
+        return self.request("open", source.encode() if isinstance(source, str) else source, **options)
+
+    def open_project(self, files: Mapping[str, bytes], **options: Any) -> Record:
+        """Open a virtual project containing preset.json and its dependencies."""
+        for name, data in files.items():
+            self.request("file", data, name=name)
+        return self.request("open", kind="project", **options)
+
+    def compose(self) -> Record:
+        """Compose and retain a VDT. Return page count, revision and work statistics."""
+        return self.request("compose")
+
+    def page(self, index: int, *, glyphs: bool = False) -> Record:
+        """Return one page. Glyph runs and positions are opt-in."""
+        return self.request("page", page=index, glyphs=glyphs)
+
+    def hit(self, page: int, x: float, y: float) -> Optional[Record]:
+        """Test the topmost object or line at a physical page point."""
+        return self.request("hit", page=page, x=x, y=y)
+
+    def caret(self, chapter: int, offset: int, *, unit: str = "utf8", affinity: str = "downstream") -> Optional[Record]:
+        """Find the caret associated with a source offset in the original chapter."""
+        if unit not in ("utf8", "utf16"):
+            raise ValueError("specify utf8 or utf16")
+        return self.request("caret", chapter=chapter, affinity=affinity, **{unit: offset})
+
+    def edit(
+        self,
+        chapter: int,
+        start: int,
+        end: int,
+        replacement: str,
+        *,
+        unit: str = "utf8",
+        revision: Optional[int] = None,
+    ) -> Record:
+        """Replace an exclusive-ended byte or code-unit range in the given revision."""
+        return self.request(
+            "edit", replacement.encode(), chapter=chapter, start=start, end=end, unit=unit,
+            revision=self.revision if revision is None else revision,
+        )
+
+    def preview(
+        self,
+        chapter: int,
+        start: int,
+        end: int,
+        replacement: str,
+        *,
+        unit: str = "utf8",
+        revision: Optional[int] = None,
+    ) -> Optional[Record]:
+        """Measure an isolated edit without committing. Return None if wider context is needed."""
+        return self.request(
+            "preview", replacement.encode(), chapter=chapter, start=start, end=end, unit=unit,
+            revision=self.revision if revision is None else revision,
+        )
+
+    def export(self, format: str, **options: Any) -> bytes:
+        """Return the requested publication bytes from the current revision."""
+        return self.request("export", format=format, **options)
+
+    def diagnostics(self) -> list[Record]:
+        """Return source-addressed editorial findings."""
+        return self.request("diagnostics")
+
+    def preflight(self) -> Record:
+        """Run the native press checks on the latest composition."""
+        return self.request("preflight")
+
+    def review(self) -> Record:
+        """Inspect contrast, references and reading order."""
+        return self.request("review")
+
+    def summary(self) -> Record:
+        """Get revision, pagination and work counts without copying the tree."""
+        return self.request("summary")
+
+    def block(self, chapter: int, block: int) -> Record:
+        """Look up a logical block, its source and all of its page fragments."""
+        return self.request("block", chapter=chapter, block=block)
+
+    def fragment(self, page: int, fragment: int, *, glyphs: bool = False) -> Record:
+        """Read one placed fragment including its text lines and any object."""
+        return self.request("fragment", page=page, fragment=fragment, glyphs=glyphs)
+
+    def line(self, page: int, fragment: int, line: int, *, glyphs: bool = False) -> Record:
+        """Read one placed line and optionally its runs and glyph positions."""
+        return self.request("line", page=page, fragment=fragment, line=line, glyphs=glyphs)
+
+    def offset(self, chapter: int, offset: int, *, unit: str = "utf8") -> Record:
+        """Return UTF-8 bytes and UTF-16 code units at the same scalar boundary."""
+        if unit not in ("utf8", "utf16"):
+            raise ValueError("specify utf8 or utf16")
+        return self.request("offset", chapter=chapter, **{unit: offset})
+
+    def nearest(self, page: int, x: float, y: float) -> Optional[Record]:
+        """Get the closest text caret to a page point, including on surrounding whitespace."""
+        return self.request("nearest", page=page, x=x, y=y)
+
+    def select(
+        self, selections: list[Record], *, from_page: Optional[int] = None, to_page: Optional[int] = None,
+    ) -> list[Record]:
+        """Project anchor/focus pairs into a half-open range of visible pages."""
+        bounds = {}
+        if from_page is not None:
+            bounds["fromPage"] = from_page
+        if to_page is not None:
+            bounds["toPage"] = to_page
+        return self.request("select", selections=selections, **bounds)
+
+    def source(self, chapter: int, start: int = 0, end: Optional[int] = None) -> bytes:
+        """Read the UTF-8 bytes in a chapter or a byte range."""
+        bounds = {} if end is None else {"end": end}
+        return self.request("source", chapter=chapter, start=start, **bounds)
+
+    def bundle(self) -> bytes:
+        """Save the current document to a .postext archive in memory."""
+        return self.request("bundle")
+
+    def companions(self) -> list[Record]:
+        """List sidecars retained by the last successful export until the next edit."""
+        return self.request("companions")
+
+    def companion(self, index: int) -> bytes:
+        """Read one sidecar by its index in companions()."""
+        return self.request("companion", index=index)

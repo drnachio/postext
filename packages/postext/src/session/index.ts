@@ -1,0 +1,193 @@
+/** In-process Postext. This module has no imports from the 1.x build pipeline. */
+import type {
+  SessionABI, Capabilities, FontOptions, OpenOptions, DocumentInfo, Summary, Edit, Preview, Update, Line,
+  Companion, SourceBlock, ReferenceTarget, SessionFont, Fragment, Page, Position, Affinity, Caret, Motion, Offset, Highlight, Hit, Diagnostic, Format, ExportOptions,
+} from './types.js';
+export type * from './types.js';
+
+export const SESSION_PROTOCOL = 1;
+const encoder = new TextEncoder();
+const decoder = new TextDecoder('utf-8', { fatal: true });
+const empty = new Uint8Array();
+
+export class SessionError extends Error {
+  constructor(public readonly code: string, message: string) {
+    super(message);
+    this.name = 'SessionError';
+  }
+}
+
+function utf8(value: string) {
+  // Unicode mode consumes a valid surrogate pair as one scalar.
+  if (/[\uD800-\uDFFF]/u.test(value)) {
+    throw new SessionError('invalid-position', 'unpaired UTF-16 surrogate');
+  }
+  return encoder.encode(value);
+}
+
+function checkABI(value: unknown): asserts value is SessionABI {
+  const x = value as Partial<SessionABI> | undefined;
+  if (typeof x?.memory?.buffer?.byteLength !== 'number' ||
+      typeof x.px_version !== 'function' || typeof x.px_new !== 'function' ||
+      typeof x.px_close !== 'function' || typeof x.px_prepare !== 'function' ||
+      typeof x.px_call !== 'function' || typeof x.px_len !== 'function' ||
+      typeof x.px_data !== 'function' || x.px_version() !== SESSION_PROTOCOL) {
+    throw new SessionError('version', 'a Postext session ABI 1 module is required');
+  }
+}
+
+/** Reuse one instance per thread. Loading bytes, worker policy and URLs belong to the application. */
+export class SessionLibrary {
+  readonly #api: SessionABI;
+  /** Supply a native add-on or the exports of an instantiated session WASM module. */
+  constructor(exports: unknown) {
+    checkABI(exports);
+    this.#api = exports;
+  }
+
+  /** Compile bytes or instantiate a precompiled module, including in a Web Worker. */
+  static async fromWasm(source: BufferSource | WebAssembly.Module): Promise<SessionLibrary> {
+    const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(source);
+    return new SessionLibrary((await WebAssembly.instantiate(module)).exports);
+  }
+
+  /** A new session starts with no document and no implicit font lookup. */
+  session(): NativeSession {
+    return new NativeSession(this.#api);
+  }
+}
+
+/** One live document and its most recently committed layout. Call close() in a finally block. */
+export class NativeSession {
+  readonly #api: SessionABI;
+  #handle: number;
+  #revision = 0;
+  #busy = false;
+
+  constructor(exports: SessionABI) {
+    checkABI(exports);
+    this.#api = exports;
+    this.#handle = exports.px_new() >>> 0;
+    if (!this.#handle) throw new SessionError('limit', 'session handles exhausted');
+  }
+
+  get revision() { return this.#revision; }
+  get closed() { return this.#handle === 0; }
+
+  close() {
+    if (this.#busy) throw new SessionError('busy', 'a session request is in progress');
+    if (this.#handle) {
+      this.#api.px_close(this.#handle);
+      this.#handle = 0;
+    }
+  }
+
+  /** Execute a protocol extension. Binary results are copied before the borrowed buffer expires. */
+  request<T = unknown>(op: string, options: object = {}, payload: Uint8Array = empty): T {
+    if (this.closed) throw new SessionError('closed', 'Postext session is closed');
+    if (this.#busy) throw new SessionError('busy', 'a session request is in progress');
+    this.#busy = true;
+    try {
+      const header = encoder.encode(JSON.stringify({ ...options, op, version: SESSION_PROTOCOL }));
+      const api = this.#api;
+      const id = this.#handle;
+      // Growth may detach every existing view, including the source if the
+      // caller has explicitly staged it in the module's own memory.
+      const source = payload.buffer === api.memory.buffer ? new Uint8Array(payload) : payload;
+      const size = header.byteLength + source.byteLength;
+      if (size > 0xffffffff) throw new SessionError('limit', 'message exceeds the protocol length');
+      const start = api.px_prepare(id, size) >>> 0;
+      if (!start) throw new SessionError('limit', 'session could not reserve an input buffer');
+      const input = new Uint8Array(api.memory.buffer, start, size);
+      input.set(header);
+      input.set(source, header.length);
+      const status = api.px_call(id, header.length);
+      if (status !== 0 && status !== 1 && status !== 2) throw new SessionError('invalid', 'invalid session or request buffer');
+      const output = new Uint8Array(api.memory.buffer, api.px_data(id) >>> 0, api.px_len(id) >>> 0);
+      if (status === 1) return output.slice() as T;
+      const value = JSON.parse(decoder.decode(output));
+      if (status === 2) throw new SessionError(value.code, value.message);
+      if (op === 'compose' || op === 'edit' || op === 'open') this.#revision = value.revision;
+      return value as T;
+    } finally {
+      this.#busy = false;
+    }
+  }
+
+  capabilities() { return this.request<Capabilities>('capabilities'); }
+  registerFont(bytes: Uint8Array, face: FontOptions = {}) { return this.request<number>('font', face, bytes); }
+  /** Use only when the supplied module includes the bundled-fonts feature. */
+  bundledFonts() { return this.request<number>('bundledFonts'); }
+
+  open(input: string | Uint8Array, options: OpenOptions & {name?: string; kind?: 'markdown' | 'bundle'} = {}) {
+    return this.request<DocumentInfo>('open', options, typeof input === 'string' ? utf8(input) : input);
+  }
+
+  /** Virtual project with an explicit preset.json, chapters, fonts and other assets. */
+  openProject(files: Iterable<readonly [string, Uint8Array]>, options: OpenOptions = {}) {
+    for (const [name, data] of files) this.request('file', { name }, data);
+    return this.request<DocumentInfo>('open', { ...options, kind: 'project' });
+  }
+
+  compose() { return this.request<Summary>('compose'); }
+  summary() { return this.request<Summary>('summary'); }
+  fonts() { return this.request<SessionFont[]>('fonts'); }
+  spread(spread: number) {
+    return this.request<{left: number | null; right: number | null}>('spread', { spread });
+  }
+  block(chapter: number, block: number) { return this.request<SourceBlock>('block', { chapter, block }); }
+  target(key: string) { return this.request<ReferenceTarget | null>('target', { key }); }
+  page(page: number, glyphs = false) { return this.request<Page>('page', { page, glyphs }); }
+  fragment(page: number, fragment: number, glyphs = false) {
+    return this.request<Fragment>('fragment', { page, fragment, glyphs });
+  }
+  line(page: number, fragment: number, line: number, glyphs = false) {
+    return this.request<Line>('line', { page, fragment, line, glyphs });
+  }
+  carets(page: number, fragment: number, line: number) {
+    return this.request<Caret[]>('carets', { page, fragment, line });
+  }
+  annotation(chapter: number, block: number, annotation: number, fromPage?: number, toPage?: number) {
+    return this.request<Highlight[]>('annotation', { chapter, block, annotation, fromPage, toPage });
+  }
+  hit(page: number, x: number, y: number) { return this.request<Hit | null>('hit', { page, x, y }); }
+  nearest(page: number, x: number, y: number) { return this.request<Caret | null>('nearest', { page, x, y }); }
+  offset(position: Position) { return this.request<Offset>('offset', position); }
+  caret(position: Position, affinity: Affinity = 'downstream') {
+    return this.request<Caret | null>('caret', { ...position, affinity });
+  }
+  move(position: Position, motion: Motion, affinity: Affinity = 'downstream', goal?: number) {
+    return this.request<{caret: Caret; goal: number | null} | null>('move', { ...position, motion, affinity, goal });
+  }
+  select(selections: ReadonlyArray<{anchor: Position; focus: Position}>, fromPage?: number, toPage?: number) {
+    return this.request<Highlight[]>('select', { selections, fromPage, toPage });
+  }
+
+  /** Measure an isolated paragraph without modifying the current snapshot. */
+  preview({ text, unit = 'utf16', revision = this.revision, ...rest }: Edit) {
+    return this.request<Preview | null>('preview', { ...rest, unit, revision }, utf8(text));
+  }
+  /** Commit one replacement. Validation failures retain the previous revision. */
+  edit({ text, unit = 'utf16', revision = this.revision, ...rest }: Edit) {
+    return this.request<Update>('edit', { ...rest, unit, revision }, utf8(text));
+  }
+  /** Read original UTF-8 bytes from one chapter. Optional bounds use byte offsets. */
+  source(chapter: number, start?: number, end?: number) {
+    return this.request<Uint8Array>('source', { chapter, start, end });
+  }
+  bundle() { return this.request<Uint8Array>('bundle'); }
+  diagnostics() { return this.request<Diagnostic[]>('diagnostics'); }
+  preflight() {
+    return this.request<{critical:boolean; issues:object[]; images:object[]; diagnostics:Diagnostic[]}>('preflight');
+  }
+  review() {
+    return this.request<{revision:number; contrast:{enabled:boolean; unknown:number; issues:object[]};
+      references:object[]; readingOrder:object[]}>('review');
+  }
+  /** Sidecars belong to the last successful export and expire on edit. */
+  companions() { return this.request<Companion[]>('companions'); }
+  companion(index: number) { return this.request<Uint8Array>('companion', { index }); }
+  export(format: Format, options: ExportOptions = {}) {
+    return this.request<Uint8Array>('export', { ...options, format });
+  }
+}

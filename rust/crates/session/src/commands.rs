@@ -1,0 +1,193 @@
+//! Decode the small control object. Source, fonts and files are the
+//! unmodified bytes after that object. Never interpret a host path.
+use super::{Host, Reply, VERSION, inspect, interaction, output};
+use postext_engine::{Chapter, Document, Error, FontDescriptor, Limits, OpenOptions, Result, Session};
+use serde_json::{Value, json};
+use std::sync::Arc;
+
+pub(crate) fn bad(key: &str) -> Error {
+    Error::Configuration(format!("missing or invalid {key}"))
+}
+pub(crate) fn text<'a>(v: &'a Value, k: &str) -> Result<&'a str> {
+    v[k].as_str().ok_or_else(|| bad(k))
+}
+pub(crate) fn index(v: &Value, k: &str) -> Result<usize> {
+    v[k].as_u64().and_then(|n| u32::try_from(n).ok()).map(|n| n as usize).ok_or_else(|| bad(k))
+}
+pub(crate) fn integer(v: &Value, k: &str, otherwise: usize) -> Result<usize> {
+    if v.get(k).is_some() { index(v, k) } else { Ok(otherwise) }
+}
+pub(crate) fn flag(v: &Value, k: &str, otherwise: bool) -> Result<bool> {
+    v.get(k).map_or(Ok(otherwise), |x| x.as_bool().ok_or_else(|| bad(k)))
+}
+pub(crate) fn number(v: &Value, k: &str) -> Result<f64> {
+    v[k].as_f64().filter(|n| n.is_finite()).ok_or_else(|| bad(k))
+}
+pub(crate) fn utf8(data: &[u8]) -> Result<&str> {
+    std::str::from_utf8(data).map_err(|_| Error::Manifest("text must be UTF-8".into()))
+}
+pub(crate) fn view(session: &Session) -> Result<&postext_engine::Snapshot> {
+    session.snapshot().ok_or_else(|| Error::Layout("compose before querying a snapshot".into()))
+}
+impl Host {
+    fn font(&mut self, command: &Value, bytes: &[u8]) -> Result<Reply> {
+        let index = integer(command, "index", 0)? as u32;
+        let data: Arc<[u8]> = bytes.into();
+        let mut face = if let Some(family) = command["family"].as_str() {
+            let mut face = FontDescriptor::new(family);
+            face.index = index;
+            face
+        } else {
+            FontDescriptor::inspect(data.clone(), index)?
+        };
+        let weight = integer(command, "weight", usize::from(face.weight))?;
+        if !(1..=1000).contains(&weight) {
+            return Err(bad("weight"));
+        }
+        face.weight = weight as u16;
+        face.italic = flag(command, "italic", face.italic)?;
+        face.redistributable = flag(command, "redistributable", false)?;
+        if let Some(axes) = command.get("axes") {
+            for (tag, n) in axes.as_object().ok_or_else(|| bad("axes"))? {
+                let key = tag.as_bytes().try_into().map_err(|_| bad("axis name"))?;
+                let value = n.as_f64().ok_or_else(|| bad("axis coordinate"))? as f32;
+                if !value.is_finite() || !tag.is_ascii() {
+                    return Err(bad("font axis"));
+                }
+                face = face.axis(key, value);
+            }
+        }
+        let id = self.engine.register_font(face, data)?;
+        Ok(Reply::json(json!(id.index())))
+    }
+    fn file(&mut self, command: &Value, bytes: &[u8]) -> Result<Reply> {
+        let name = text(command, "name")?;
+        if name.split('/').any(|s| matches!(s, "" | "." | "..")) || name.contains(['\\', ':', '\0']) {
+            return Err(Error::InvalidPath(name.into()));
+        }
+        let limits = Limits::default();
+        let old = self.files.get(name);
+        let retained = self.file_bytes - old.map_or(0, |v| v.len());
+        if (old.is_none() && self.files.len() >= limits.files)
+            || bytes.len() > limits.file_bytes
+            || bytes.len() > limits.total_bytes.saturating_sub(retained)
+        {
+            return Err(Error::Limit("session files"));
+        }
+        self.file_bytes = retained + bytes.len();
+        self.files.insert(name.into(), bytes.into());
+        Ok(Reply::json(json!(self.files.len())))
+    }
+    fn open(&mut self, command: &Value, data: &[u8]) -> Result<Reply> {
+        let cfg = command.get("config");
+        if cfg.is_some_and(|c| !c.is_object()) {
+            return Err(bad("config"));
+        }
+        let options = OpenOptions {
+            locale: command.get("locale").map(|_| text(command, "locale").map(str::to_owned)).transpose()?,
+            base: cfg.cloned(),
+            ..OpenOptions::default()
+        };
+        let default_kind =
+            if data.starts_with(b"PK\x03\x04") || data.starts_with(b"PK\x05\x06") { "bundle" } else { "markdown" };
+        let kind = command["kind"].as_str().unwrap_or(default_kind);
+        if !self.files.is_empty() && kind != "project" {
+            return Err(Error::Manifest("staged files require project mode with preset.json".into()));
+        }
+        let document = match kind {
+            "bundle" => options.open(data.into())?,
+            "project" if data.is_empty() => options.from_provider(Arc::new(self.files.clone()))?,
+            "markdown" => Document::book(
+                command["name"].as_str().unwrap_or("Untitled"),
+                options.locale.as_deref().unwrap_or("en"),
+                vec![Chapter::new("document.md", "", utf8(data)?)],
+                cfg.cloned().unwrap_or_else(|| json!({})),
+            )?,
+            _ => return Err(bad("kind or project data")),
+        };
+        let mut engine = self.engine.clone();
+        let policy = engine.options_mut();
+        policy.max_pages = integer(command, "maxPages", policy.max_pages)?;
+        policy.max_passes = integer(command, "maxPasses", policy.max_passes)?;
+        policy.strict_fonts = flag(command, "strictFonts", policy.strict_fonts)?;
+        policy.project_fonts = flag(command, "projectFonts", policy.project_fonts)?;
+        let session = engine.session(document)?;
+        let book = session.document();
+        let info = json!({"name":book.name(),"locale":book.locale(),"chapters":book.chapter_count(),
+            "revision":book.revision(),"fonts":session.fonts().len(),"configVersion":book.config_version(),
+            "dpi":session.styles().page.dpi});
+        self.active = Some(session);
+        self.files.clear();
+        self.file_bytes = 0;
+        Ok(Reply::json(info))
+    }
+
+    pub(super) fn dispatch(&mut self, command: &Value, payload: &[u8]) -> Result<Reply> {
+        let op = text(command, "op")?;
+        if let Some(v) = command.get("version")
+            && v != VERSION
+        {
+            return Err(Error::Version("session protocol".into()));
+        }
+        if !payload.is_empty() && !matches!(op, "font" | "file" | "open" | "edit" | "preview") {
+            return Err(bad("unexpected binary data"));
+        }
+        if op == "capabilities" {
+            return Ok(Reply::json(json!({"version":VERSION,"formats":output::formats(),
+                "bundledFonts":cfg!(feature="bundled-fonts"),"pressProfiles":cfg!(feature="press-profiles"),
+                "maxInput":super::MAX_INPUT,"maxHeader":super::MAX_HEADER})));
+        }
+        if matches!(op, "font" | "file" | "open" | "bundledFonts") {
+            if self.active.is_some() {
+                return Err(bad("session already has a document"));
+            }
+            return match op {
+                "open" => self.open(command, payload),
+                "font" => self.font(command, payload),
+                "file" => self.file(command, payload),
+                #[cfg(feature = "bundled-fonts")]
+                "bundledFonts" if self.engine.fonts().is_empty() => {
+                    self.engine = postext_engine::Engine::with_bundled_fonts()?;
+                    Ok(Reply::json(json!(self.engine.fonts().len())))
+                }
+                _ => Err(Error::Unsupported("load bundled fonts before registering other faces".into())),
+            };
+        }
+        let session = self.active.as_mut().ok_or_else(|| bad("open a document first"))?;
+        if let Some(rev) = command.get("revision")
+            && rev.as_u64() != Some(session.document().revision())
+        {
+            return Err(Error::StaleRevision);
+        }
+        match op {
+            "compose" => Ok(Reply::json(inspect::summary(&session.compose()?))),
+            "edit" | "preview" => {
+                let reply = interaction::edit(session, command, payload, op == "preview")?;
+                if op == "edit" {
+                    self.companions.clear()
+                }
+                Ok(Reply::json(reply))
+            }
+            "source" => {
+                let c = session.document().chapter(index(command, "chapter")?).ok_or(Error::InvalidPosition)?;
+                let start = integer(command, "start", 0)?;
+                let end = integer(command, "end", c.source.len().utf8)?;
+                Ok(Reply::binary(c.source.slice(start..end)?.into_owned().into_bytes()))
+            }
+            "bundle" => Ok(Reply::binary(session.document().to_bundle()?)),
+            "export" => output::export(view(session)?, command, &mut self.companions),
+            "companion" => self
+                .companions
+                .get(index(command, "index")?)
+                .map(|f| Reply::binary(f.bytes.clone()))
+                .ok_or(Error::InvalidPosition),
+            "companions" => Ok(Reply::json(Value::Array(
+                self.companions.iter().map(|f| json!({"name":f.name,"mime":f.mime,"size":f.bytes.len()})).collect(),
+            ))),
+            "hit" | "caret" | "move" | "select" | "annotation" | "offset" | "nearest" | "carets" => {
+                Ok(Reply::json(interaction::query(view(session)?, op, command)?))
+            }
+            _ => Ok(Reply::json(inspect::query(view(session)?, op, command)?)),
+        }
+    }
+}

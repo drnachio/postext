@@ -1,0 +1,23 @@
+[package]
+name = "postext-session"
+description = "In-process Postext sessions for C, Python, WebAssembly and Node"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = ["ffi"]
+ffi = []
+bundled-fonts = ["postext-engine/bundled-fonts"]
+press-profiles = ["postext-engine/press-profiles"]
+raster = ["postext-engine/raster"]
+course = ["postext-engine/course"]
+
+[dependencies]
+postext-engine = { path = "../engine" }
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }

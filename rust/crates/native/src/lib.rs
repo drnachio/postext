@@ -8,6 +8,8 @@ pub(crate) mod napi_addon;
 pub(crate) mod napi_parallel;
 pub(crate) mod napi_sys;
 pub mod parallel;
+#[cfg(feature = "session")]
+mod sessions;
 pub mod sub_layout;
 pub mod sub_measure;
 pub mod sub_misc;

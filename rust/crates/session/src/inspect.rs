@@ -1,0 +1,249 @@
+//! Small, opt-in projections. A compose response never traverses the VDT.
+use super::commands::{flag, index, text};
+use postext_engine::{
+    BlockId, Color, Diagnostic, Error, Fragment, LineId, Location, Offset, PlacedLine, Point, Rect, Result, Severity,
+    Snapshot, SourceRange, WritingMode,
+    quality::{ContrastMedia, ContrastProblem, Interruption, ReadingOrderIssue, ReferenceProblem},
+    vdt::{Decoration, LineRole, Object, Role},
+};
+use serde_json::{Value, json};
+
+pub fn point(p: Point) -> Value {
+    json!([p.x, p.y])
+}
+pub fn rect(b: Rect) -> Value {
+    json!([b.x, b.y, b.width, b.height])
+}
+pub fn block(b: BlockId) -> Value {
+    json!([b.chapter, b.index])
+}
+pub fn offset(o: Offset) -> Value {
+    json!({"utf8":o.utf8,"utf16":o.utf16})
+}
+pub fn source(s: SourceRange) -> Value {
+    json!({"chapter":s.chapter,"start":offset(s.start),"end":offset(s.end)})
+}
+pub fn mode(w: WritingMode) -> &'static str {
+    match w {
+        WritingMode::VerticalRl => "vertical-rl",
+        WritingMode::VerticalLr => "vertical-lr",
+        _ => "horizontal-tb",
+    }
+}
+fn color(c: Color) -> Value {
+    json!([c.r, c.g, c.b, c.a])
+}
+pub fn location(v: &Value) -> Result<Location> {
+    Ok(Location { page: index(v, "page")?, fragment: index(v, "fragment")? })
+}
+pub fn address(v: &Value) -> Result<BlockId> {
+    Ok(BlockId { chapter: index(v, "chapter")?, index: index(v, "block")? })
+}
+pub fn line_id(v: &Value) -> Result<LineId> {
+    Ok(LineId { location: location(v)?, line: index(v, "line")? })
+}
+
+pub fn summary(view: &Snapshot) -> Value {
+    let s = view.statistics();
+    json!({"revision":view.revision(),"pages":view.page_count(),"spreads":view.spread_count(),
+        "diagnostics":view.diagnostics().len(),"statistics":{
+        "parsedChapters":s.parsed_chapters,"parsedBlocks":s.parsed_blocks,"measured":s.measured,
+        "reusedParagraphs":s.reused_paragraphs,"passes":s.passes,"composedPages":s.composed_pages,
+        "reusedPages":s.reused_pages,"converged":s.converged}})
+}
+fn diagnostics(items: &[Diagnostic]) -> Value {
+    Value::Array(
+        items
+            .iter()
+            .map(|d| {
+                json!({"code":d.code,
+        "severity":match d.severity{Severity::Info=>"info",Severity::Warning=>"warning",Severity::Error=>"error"},
+        "message":d.message,"source":d.source.map(source),"page":d.page})
+            })
+            .collect(),
+    )
+}
+pub fn line_role(role: LineRole) -> &'static str {
+    match role {
+        LineRole::Body => "body",
+        LineRole::Caption => "caption",
+        LineRole::Marker => "marker",
+        LineRole::Cell(..) => "cell",
+        LineRole::Generated => "generated",
+        LineRole::Annotation => "annotation",
+        _ => "other",
+    }
+}
+
+fn line(view: &Snapshot, owner: Option<&Fragment>, placed: &PlacedLine, glyphs: bool) -> Value {
+    let l = &placed.line;
+    let mut value = json!({"text":l.text.as_ref(),"role":line_role(placed.role),
+        "source":owner.and_then(|f|view.line_source(f,placed)).map(source),
+        "bounds":rect(placed.bounds),"origin":point(placed.origin()),"advance":l.advance,
+        "baseline":placed.baseline(),"writing":mode(l.writing),"rtl":l.rtl,
+        "hyphenated":l.hyphenated,"overfull":l.overfull,"spaceRatio":l.space_ratio,"tracking":l.tracking,
+        "glyphCount":l.glyphs.len()});
+    if glyphs {
+        value["runs"]=Value::Array(l.runs.iter().map(|run|json!({
+            "glyphs":[run.glyphs.start,run.glyphs.end],"bytes":[run.text.start,run.text.end],"font":run.font.index(),
+            "size":run.size,"weight":run.weight,"italic":run.italic,"color":color(run.color),"level":run.level,
+            "scale":point(run.scale),"rotation":run.rotation,"advance":run.advance,"start":run.start,
+            "underline":run.underline,"strike":run.strike,"ink":run.ink.map(rect)
+        })).collect());
+        value["glyphs"] = Value::Array(
+            l.glyphs
+                .iter()
+                .map(|g| {
+                    json!([
+                        g.id,
+                        g.cluster,
+                        g.cluster_end,
+                        g.source_start,
+                        g.source_end,
+                        g.origin.x,
+                        g.origin.y,
+                        g.advance,
+                        g.pen
+                    ])
+                })
+                .collect(),
+        );
+    }
+    value
+}
+fn image(i: &postext_engine::vdt::Image) -> Value {
+    json!({"kind":"image","id":i.id.as_ref(),"file":i.file.as_deref(),"alt":i.alt.as_ref(),
+        "decorative":i.decorative,"bounds":rect(i.bounds),"crop":i.crop.map(rect),"intrinsic":i.intrinsic})
+}
+fn object(o: &Object) -> Value {
+    match o {
+        Object::Image(i) => image(i),
+        Object::Vector { bounds, alt, .. } => json!({"kind":"vector","bounds":rect(*bounds),"alt":alt.as_ref()}),
+        Object::Table(t) => {
+            json!({"kind":"table","bounds":rect(t.bounds),"rows":t.rows,"columns":t.columns,"headerRows":t.header_rows,
+            "cells":t.cells.iter().map(|c|json!({"row":c.row,"column":c.column,"rowSpan":c.row_span,
+            "columnSpan":c.column_span,"bounds":rect(c.bounds),"text":c.content.as_ref(),"header":c.header,
+            "lines":[c.lines.start,c.lines.end],"fill":color(c.fill)})).collect::<Vec<_>>()})
+        }
+        _ => Value::Null,
+    }
+}
+fn role(r: &Role) -> &str {
+    match r {
+        Role::Paragraph => "paragraph",
+        Role::Heading(_) => "heading",
+        Role::ListItem(_) => "listItem",
+        Role::Quote => "quote",
+        Role::Code => "code",
+        Role::Figure => "figure",
+        Role::Table => "table",
+        Role::Note(_) => "note",
+        Role::Callout => "callout",
+        Role::Formula => "formula",
+        Role::Score => "score",
+        Role::Diagram => "diagram",
+        Role::Navigation => "navigation",
+        Role::Other(name) => name,
+        _ => "other",
+    }
+}
+
+fn fragment(view: &Snapshot, f: &Fragment, glyphs: bool) -> Value {
+    let mut item = json!({"block":block(f.block),"source":view.source(f.block).map(source),
+        "kind":view.interchange_kind(f),"role":role(&f.role),"parent":f.parent,"bounds":rect(f.bounds),
+        "column":f.column,"firstLine":f.first_line,"last":f.last,"floating":f.floating,"transform":f.transform.0,
+        "language":f.language.as_ref(),"anchor":f.anchor.as_deref(),"object":f.object.as_deref().map(object),
+        "lines":f.lines.iter().map(|l|line(view,Some(f),l,glyphs)).collect::<Vec<_>>()});
+    match &f.role {
+        Role::Heading(n) | Role::ListItem(n) => item["level"] = json!(n),
+        Role::Note(key) => item["note"] = json!(key.as_ref()),
+        _ => (),
+    }
+    if let Some(frame) = &f.callout {
+        item["callout"] = json!({"style":frame.style.as_ref(),"body":rect(frame.body),
+            "children":[frame.children.start,frame.children.end],"title":frame.title.value.as_ref(),
+            "header":frame.header.iter().map(|l|line(view,None,l,glyphs)).collect::<Vec<_>>(),
+            "background":color(frame.background),"border":frame.border.map(|(c,w)|(color(c),w)),
+            "stripe":frame.stripe.map(|(r,c)|(rect(r),color(c)))});
+    }
+    item
+}
+
+fn page(view: &Snapshot, n: usize, glyphs: bool) -> Result<Value> {
+    let p = view.page(n).ok_or(Error::InvalidPosition)?;
+    Ok(json!({"revision":view.revision(),"index":p.index,"number":p.number,"label":p.label.as_ref(),
+        "bounds":rect(p.bounds),"content":rect(p.content),"background":color(p.background),
+        "columns":p.columns.iter().map(|c|json!({"index":c.index,"band":c.band,"spanning":c.spanning,
+            "bounds":rect(c.bounds),"flow":rect(c.flow_bounds),"used":c.used,"fragments":c.fragments.as_ref()})).collect::<Vec<_>>(),
+        "fragments":p.fragments.iter().map(|f|fragment(view,f,glyphs)).collect::<Vec<_>>(),
+        "notes":p.note_areas.iter().map(|a|json!({"bounds":rect(a.bounds),"column":a.column,
+            "fragments":[a.fragments.start,a.fragments.end]})).collect::<Vec<_>>(),
+        "decorations":p.decorations.iter().map(|d| match d {
+            Decoration::Fill(b,c)=>json!({"kind":"fill","bounds":rect(*b),"color":color(*c)}),
+            Decoration::Text(l)=>json!({"kind":"text","line":line(view,None,l,glyphs)}),
+            Decoration::Image(i)=>image(i),_=>Value::Null,
+        }).collect::<Vec<_>>() }))
+}
+
+fn review(view: &Snapshot) -> Result<Value> {
+    let r = view.review()?;
+    Ok(json!({"revision":r.revision,
+        "contrast":{"enabled":r.contrast.enabled,"unknown":r.contrast.unknown_backgrounds,
+            "issues":r.contrast.issues.iter().map(|i|{
+                let p=&i.pair;
+                let problem=match i.problem {
+                    ContrastProblem::LowContrast{failing}=>json!({"kind":"low-contrast","media":match failing{
+                        ContrastMedia::Screen=>"screen",ContrastMedia::Print=>"print",ContrastMedia::Both=>"both"}}),
+                    ContrastProblem::ReversedText(r)=>json!({"kind":"reversed-text","small":r.small,"light":r.light,
+                        "italic":r.italic,"minimumPt":r.minimum_pt,"inks":r.inks})
+                };
+                json!({"problem":problem,"text":p.text,"page":p.page,"bounds":rect(p.rect),
+                    "source":p.source.map(source),"screen":p.screen,"print":p.print,"required":p.required})
+            }).collect::<Vec<_>>()},
+        "references":r.references.iter().map(|i|json!({"source":source(i.source),"id":i.id,
+            "kind":match i.kind{ReferenceProblem::NumberMismatch=>"number-mismatch",ReferenceProblem::TypeMismatch=>"type-mismatch"},"written":i.written,"expected":i.expected})).collect::<Vec<_>>(),
+        "readingOrder":r.reading_order.iter().map(|i|match i {
+            ReadingOrderIssue::HeadingSkip{source:s,from,to,text}=>json!({"kind":"heading-skip","source":source(*s),"from":from,"to":to,"text":text}),
+            ReadingOrderIssue::InterruptedParagraph{source:s,interruption,before,after}=>json!({"kind":"interrupted","source":source(*s),
+                "element":match interruption{Interruption::Box=>"box",Interruption::Figure=>"figure",Interruption::Table=>"table",Interruption::MarginNote=>"margin-note"},"before":before,"after":after})
+        }).collect::<Vec<_>>()}))
+}
+
+pub fn query(view: &Snapshot, op: &str, v: &Value) -> Result<Value> {
+    let glyphs = flag(v, "glyphs", false)?;
+    match op {
+        "summary"=>Ok(summary(view)),
+        "diagnostics"=>Ok(diagnostics(view.diagnostics())),
+        "review"=>review(view),
+        "preflight"=>{
+            let r=view.preflight()?;
+            Ok(json!({"critical":r.has_critical(),"issues":r.issues.iter().map(|i|i.to_value()).collect::<Vec<_>>(),
+                "images":r.images.iter().map(|i|i.to_value()).collect::<Vec<_>>(),"diagnostics":diagnostics(&r.diagnostics)}))
+        }
+        "page"=>page(view,index(v,"page")?,glyphs),
+        "fragment"=>Ok(fragment(view,view.fragment(location(v)?).ok_or(Error::InvalidPosition)?,glyphs)),
+        "line"=>{
+            let id=line_id(v)?;
+            Ok(line(view,view.fragment(id.location),view.line(id).ok_or(Error::InvalidPosition)?,glyphs))
+        }
+        "spread"=>{
+            let spread=view.spread(index(v,"spread")?).ok_or(Error::InvalidPosition)?;
+            Ok(json!({"left":spread.left.map(|p|p.index),"right":spread.right.map(|p|p.index)}))
+        }
+        "block"=>{
+            let id=address(v)?;
+            let b=view.block(id).ok_or(Error::InvalidPosition)?;
+            let t=view.resolved_text(id).unwrap_or(&b.text);
+            Ok(json!({"block":block(id),"kind":b.kind.name(),"source":view.source(id).map(source),
+                "text":t.value.as_ref(),"attrs":b.attrs,"locations":view.locations(id).iter().map(|l|[l.page,l.fragment]).collect::<Vec<_>>()}))
+        }
+        "target"=>Ok(view.reference_target(text(v,"key")?).map_or(Value::Null,|t|json!({"block":block(t.block),
+            "title":t.title.as_ref(),"number":t.number.as_ref(),"label":t.label.as_ref()}))),
+        "fonts"=>Ok(Value::Array(view.fonts().iter().map(|(id,face)| {
+            let d=face.descriptor();
+            json!({"id":id.index(),"family":d.family.as_ref(),"index":d.index,"weight":d.weight,"italic":d.italic,
+                "postscript":face.postscript_name(),"unitsPerEm":face.metrics().units_per_em})
+        }).collect())),
+        _=>Err(Error::Unsupported(format!("session operation {op}"))),
+    }
+}

@@ -133,6 +133,10 @@
       "types": "./dist/schema/index.d.ts",
       "default": "./dist/schema/index.js"
     },
+    "./session": {
+      "types": "./dist/session/index.d.ts",
+      "default": "./dist/session/index.js"
+    },
     "./shaping": {
       "types": "./dist/shaping/index.d.ts",
       "default": "./dist/shaping/index.js"

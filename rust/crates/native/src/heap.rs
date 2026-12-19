@@ -219,6 +219,14 @@ impl LinearHeap {
 
     /// Allocates an 8-byte-aligned block of `size` bytes.
     pub fn alloc(&mut self, size: u32) -> u32 {
+        self.try_alloc(size).expect("postext-native: failed to allocate linear heap buffer")
+    }
+
+    /// Fallible path for length-delimited requests crossing the session ABI.
+    pub(crate) fn try_alloc(&mut self, size: u32) -> Option<u32> {
+        if size > u32::MAX - 7 {
+            return None;
+        }
         let size = align8_u32(size.max(8));
         // Best-fit search in free list (typically tiny, < 32 entries).
         let mut best_idx: Option<usize> = None;
@@ -239,15 +247,15 @@ impl LinearHeap {
             } else {
                 self.free_list[idx] = FreeBlock { offset: blk.offset + size, size: blk.size - size };
             }
-            return blk.offset;
+            return Some(blk.offset);
         }
         let start = self.bump;
-        let end = start.checked_add(size).expect("postext-native: linear heap overflow (4 GiB)");
-        if (end as usize) > self.store.len() {
-            assert!(self.store.grow(end as usize), "postext-native: failed to grow linear heap");
+        let end = start.checked_add(size)?;
+        if end as usize > self.store.len() && !self.store.grow(end as usize) {
+            return None;
         }
         self.bump = end;
-        start
+        Some(start)
     }
 
     /// Returns a block to the free list and coalesces adjacent free ranges.

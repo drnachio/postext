@@ -1,0 +1,137 @@
+use postext_session::{BINARY, FAILURE, Host, JSON, Reply, VERSION};
+use serde_json::{Value, json};
+const BOOK: &[u8] = include_bytes!("../../../../docs/examples/open-bundle/lantern.postext");
+const ROMAN: &[u8] = include_bytes!("../../../../packages/postext-cli/fonts/EBGaramond-400.ttf");
+
+fn call(h: &mut Host, op: Value, raw: &[u8]) -> Reply {
+    let mut input = serde_json::to_vec(&op).unwrap();
+    let n = input.len();
+    input.extend_from_slice(raw);
+    h.call(&input, n)
+}
+fn json(h: &mut Host, cmd: Value, raw: &[u8]) -> Value {
+    let reply = call(h, cmd, raw);
+    let value: Value = serde_json::from_slice(&reply.bytes).unwrap();
+    assert_eq!(reply.status, JSON, "{value}");
+    value
+}
+fn err(reply: Reply, code: &str) {
+    assert_eq!(reply.status, FAILURE);
+    let value: Value = serde_json::from_slice(&reply.bytes).unwrap();
+    assert_eq!(value["code"], code, "{value}");
+}
+
+#[test]
+fn rejects_stale_edits_and_broken_offsets_without_invalidating_a_snapshot() {
+    let mut h = Host::default();
+    let src = "One word here.\n\nA naïve example with 🦉.";
+    json(&mut h, json!({"op":"font","family":"EB Garamond"}), ROMAN);
+    json(&mut h, json!({"op":"open","config":{"layout":{"layoutType":"single"}}}), src.as_bytes());
+    assert_eq!(json(&mut h, json!({"op":"compose"}), &[])["pages"], 1);
+    let at = src.find('🦉').unwrap();
+    let units = src[..at].encode_utf16().count();
+    let off = json(&mut h, json!({"op":"offset","chapter":0,"utf16":units}), &[]);
+    assert_eq!(off["utf8"], at);
+    let error =
+        call(&mut h, json!({"op":"edit","chapter":0,"start":units+1,"end":units+2,"unit":"utf16","revision":0}), b"!");
+    err(error, "invalid-position");
+    let mut edit = json!({"op":"preview","chapter":0,"start":0,"end":3,"unit":"utf16","revision":0});
+    assert_eq!(json(&mut h, edit.clone(), b"Two")["block"], json!([0, 0]));
+    assert_eq!(json(&mut h, json!({"op":"summary"}), &[])["revision"], 0);
+    edit["op"] = json!("edit");
+    let reply = json(&mut h, edit.clone(), b"Two");
+    assert_eq!(reply["revision"], 1);
+    assert_eq!(reply["damage"][0]["block"], json!([0, 0]));
+    assert!(reply.get("fragments").is_none());
+    err(call(&mut h, edit, b"Bad"), "stale-revision");
+    let source = call(&mut h, json!({"op":"source","chapter":0}), &[]);
+    assert_eq!(source.status, BINARY);
+    assert_eq!(source.bytes, src.replace("One", "Two").as_bytes());
+    let saved = call(&mut h, json!({"op":"bundle"}), &[]);
+    assert_eq!(saved.status, BINARY);
+    let doc = postext_engine::Document::from_bundle(&saved.bytes).unwrap();
+    assert_eq!(doc.chapter(0).unwrap().source.text(), src.replace("One", "Two"));
+}
+
+#[test]
+fn page_queries_and_publication_agree_with_the_direct_library() {
+    let mut h = Host::default();
+    let doc = json(&mut h, json!({"op":"open","kind":"bundle"}), BOOK);
+    assert_eq!(doc["chapters"], 2);
+    err(call(&mut h, json!({"op":"page","page":0}), &[]), "layout");
+    let meta = json(&mut h, json!({"op":"compose"}), &[]);
+    assert_eq!(meta["pages"], 2);
+    let page = json(&mut h, json!({"op":"page","page":0}), &[]);
+    assert!(page["fragments"][0]["lines"][0].get("glyphs").is_none());
+    let details = json(&mut h, json!({"op":"line","page":0,"fragment":0,"line":0,"glyphs":true}), &[]);
+    assert_eq!(details["text"], "Chapter 1 Dusk");
+    assert_eq!(details["glyphCount"], details["glyphs"].as_array().unwrap().len());
+    assert_eq!(json(&mut h, json!({"op":"fonts"}), &[]).as_array().unwrap().len(), 3);
+    for kind in ["diagnostics", "preflight", "review"] {
+        json(&mut h, json!({"op":kind}), &[]);
+    }
+    let engine = postext_engine::Engine::new();
+    let direct = engine.compose(&engine.open(BOOK).unwrap()).unwrap();
+    let bytes = call(&mut h, json!({"op":"export","format":"epub"}), &[]);
+    assert_eq!(bytes.status, BINARY);
+    assert_eq!(bytes.bytes, direct.export(postext_engine::Format::Epub).unwrap().bytes);
+    err(call(&mut h, json!({"op":"export","format":"unknown"}), &[]), "unsupported");
+    err(call(&mut h, json!({"op":"export","format":"svg","page":8}), &[]), "invalid-position");
+}
+
+#[test]
+fn virtual_files_and_error_recovery_are_local_to_a_channel() {
+    let mut h = Host::default();
+    let c = json(&mut h, json!({"op":"capabilities"}), &[]);
+    assert_eq!(c["version"], VERSION);
+    err(h.call(b"not-json", 8), "configuration");
+    err(h.call(b"{}", 300), "invalid-position");
+    err(call(&mut h, json!({"op":"open","version":2}), b"text"), "version");
+    err(call(&mut h, json!({"op":"file","name":"../root"}), b"bad"), "invalid-path");
+    json(&mut h, json!({"op":"file","name":"chapter.md"}), b"Ready.");
+    err(call(&mut h, json!({"op":"open","kind":"project"}), &[]), "resource");
+    json(
+        &mut h,
+        json!({"op":"file","name":"preset.json"}),
+        br#"{"version":2,"name":"X","id":"x","chapters":[{"file":"chapter.md","title":"Test"}]}"#,
+    );
+    json(&mut h, json!({"op":"font","family":"EB Garamond"}), ROMAN);
+    let doc = json(&mut h, json!({"op":"open","kind":"project"}), &[]);
+    assert_eq!(doc["chapters"], 1);
+    err(call(&mut h, json!({"op":"font"}), ROMAN), "configuration");
+    assert_eq!(json(&mut h, json!({"op":"compose"}), &[])["pages"], 1);
+    let caret = json(&mut h, json!({"op":"caret","chapter":0,"utf8":1}), &[]);
+    let hit = json(&mut h, json!({"op":"hit","page":0,"x":caret["start"][0],"y":caret["start"][1]}), &[]);
+    assert_eq!(hit["target"]["kind"], "text");
+    let selected = json(
+        &mut h,
+        json!({"op":"select","selections":[{"anchor":{"chapter":0,"utf8":1},"focus":{"chapter":0,"utf16":5}}]}),
+        &[],
+    );
+    assert_eq!(selected[0]["block"], json!([0, 0]));
+    let next = json(&mut h, json!({"op":"move","motion":"next","chapter":0,"utf8":1}), &[]);
+    assert_eq!(next["caret"]["offset"]["utf8"], 2);
+}
+
+#[cfg(feature = "ffi")]
+#[test]
+fn handles_are_thread_local_single_use_and_never_reopen() {
+    use postext_session::{INVALID, ffi::*};
+    assert_eq!(px_version(), VERSION);
+    let a = px_new();
+    assert_ne!(a, 0);
+    assert_eq!(px_call(a, 0), INVALID);
+    assert!(px_prepare(a, u32::MAX).is_null());
+    assert!(!px_prepare(a, 1).is_null());
+    assert_eq!(std::thread::spawn(move || px_close(a)).join().unwrap(), 0);
+    assert_eq!(px_call(a, 7), FAILURE);
+    assert!(px_len(a) > 0 && !px_data(a).is_null());
+    assert_eq!(px_call(a, 1), INVALID);
+    assert_eq!(px_len(a), 0);
+    assert!(px_data(a).is_null());
+    assert_eq!(px_close(a), 1);
+    assert!(px_prepare(a, 1).is_null());
+    let b = px_new();
+    assert_ne!(b, a);
+    assert_eq!(px_close(b), 1);
+}

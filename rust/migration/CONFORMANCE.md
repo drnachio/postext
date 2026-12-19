@@ -743,3 +743,35 @@ the commands and scenarios in `command-diff.py`, not arbitrary 1.x input.
 Custom callout designs, corner icons, shape wrapping, embedded column
 fences, fixed and side placements, variable-width continuations and the
 full set of list overrides need additional differential fixtures.
+
+### In-process sessions in five runtimes
+
+The [protocol replay](session-diff.mjs) compares the actual Node N-API
+module with direct WASM in Node, the shared library through the Python
+adapter, Chrome and a module Web Worker. It checks that WASM has no imports,
+compares every JSON value including floating-point coordinates with no
+tolerance, and compares every binary byte. The browser test intercepts all
+navigation in a fresh origin, with no server. Build the [artifacts](../crates/session/README.md)
+and the `postext` package before running the probe.
+
+```sh
+node rust/migration/session-diff.mjs "$wasm" "$addon" "$(command -v python3)" "$shared" --browser
+```
+
+The first run on the reference Mac matched in all five environments across
+26 sessions, 205 replies and 690,336 raw result bytes per environment.
+The fixture set includes The Lantern, a virtual project, a multibyte edit,
+23 frame cases, geometry with positioned glyphs, carets and selections,
+stale edits, bad offsets, diagnostics and review, edited source and bundle,
+both HTML and EPUB modes and SVG. Expected error codes, known text, page
+counts, independent handles, closed handles, aliased buffers, memory growth
+and reentrancy have separate assertions. The C executable also opens and
+composes the project with an empty PATH. The workflow in
+[../.github/workflows/rust.yml](../../.github/workflows/rust.yml) builds the
+adapters and exercises the same paths on Linux.
+
+Agreement here establishes consistency of the new clients. The independent
+1.149.1 comparisons, accessibility checks, optional feature sets, asynchronous
+cancellation and packaging for each target remain separate gates. The 1.x
+JavaScript main exports and Python command client continue to work without
+the additional artifacts.

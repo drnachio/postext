@@ -263,6 +263,8 @@ pub struct LayoutState {
 /// Complete per-JS-environment native engine instance.
 pub struct NativeEngine {
     pub heap: LinearHeap,
+    #[cfg(feature = "session")]
+    pub(crate) sessions: crate::sessions::Channels,
     pub lb: Vec<Option<LbCtx>>,
     pub bidi: BidiState,
     pub colorlut: ColorLutState,
@@ -296,6 +298,8 @@ impl NativeEngine {
 
         Self {
             heap,
+            #[cfg(feature = "session")]
+            sessions: Default::default(),
             lb: Vec::new(),
             bidi: BidiState {
                 text: LinearSlot::empty(),

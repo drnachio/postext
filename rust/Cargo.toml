@@ -6,7 +6,7 @@ members = [
     "crates/core_maths", "crates/linebreak", "crates/hyphen", "crates/wordseg",
     "crates/bidi", "crates/colorlut", "crates/kashida", "crates/compress",
     "crates/shaping", "crates/measure", "crates/parse", "crates/layout",
-    "crates/engine", "crates/wasm", "crates/native", "bench", "tools/package-sdk",
+    "crates/engine", "crates/session", "crates/wasm", "crates/native", "bench", "tools/package-sdk",
 ]
 
 [patch.crates-io]

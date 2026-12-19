@@ -458,6 +458,7 @@ dependencies = [
  "postext-linebreak",
  "postext-measure",
  "postext-parse",
+ "postext-session",
  "postext-shaping",
  "postext-wordseg",
  "rayon",
@@ -475,6 +476,14 @@ dependencies = [
 [[package]]
 name = "postext-parse"
 version = "0.1.0"
+
+[[package]]
+name = "postext-session"
+version = "0.1.0"
+dependencies = [
+ "postext-engine",
+ "serde_json",
+]
 
 [[package]]
 name = "postext-shaping"

@@ -1,0 +1,116 @@
+"""Exercise the actual shared library, without the command runner or a PATH."""
+
+import io
+import os
+import subprocess
+import threading
+import zipfile
+from pathlib import Path
+
+import pytest
+
+from postext.session import Library, SessionError
+
+ROOT = Path(__file__).resolve().parents[3]
+BOOK = ROOT / "docs/examples/open-bundle/lantern.postext"
+FONT = ROOT / "packages/postext-cli/fonts/EBGaramond-400.ttf"
+
+
+@pytest.fixture
+def library(monkeypatch):
+    path = os.environ.get("POSTEXT_SESSION_LIBRARY")
+    if not path:
+        pytest.skip("set POSTEXT_SESSION_LIBRARY to the compiled session library")
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("the native binding attempted to start a subprocess")
+
+    monkeypatch.setattr(subprocess, "Popen", unexpected)
+    monkeypatch.setenv("PATH", "")
+    return Library(path)
+
+
+def test_archive_query_and_export_are_independent_of_the_session(library):
+    with library.session() as s:
+        assert s.open(BOOK.read_bytes())["chapters"] == 2
+        assert s.compose()["pages"] == 2
+        assert s.diagnostics() == []
+        assert not s.preflight()["critical"]
+        assert "contrast" in s.review()
+        first = s.page(0, glyphs=True)["fragments"][0]["lines"][0]
+        assert first["text"] == "Chapter 1 Dusk"
+        assert len(first["glyphs"]) == first["glyphCount"] > 0
+        assert "glyphs" not in s.page(0)["fragments"][0]["lines"][0]
+        epub = s.export("epub")
+        assert "epub" in s.capabilities()["formats"]
+        assert s.export("svg", page=0).find(b"<svg") >= 0
+    s.close()
+    with pytest.raises(SessionError, match="closed"):
+        s.compose()
+    with zipfile.ZipFile(io.BytesIO(epub)) as package:
+        assert package.testzip() is None
+        assert package.read("mimetype") == b"application/epub+zip"
+
+
+def test_edit_preview_hit_and_stale_request(library):
+    with library.session() as s:
+        s.register_font(FONT.read_bytes(), family="EB Garamond")
+        s.open("One word here.\n\nA naïve example with 🦉.", config={"layout": {"layoutType": "single"}})
+        s.compose()
+        edge = s.caret(0, 1)
+        assert s.hit(0, *edge["start"])["target"]["kind"] == "text"
+        assert s.preview(0, 0, 3, "Café")["preservesFlow"]
+        assert s.revision == 0
+        update = s.edit(0, 0, 3, "Café")
+        assert update["reflow"] == "paragraph"
+        assert update["after"]["end"] == {"utf8": 5, "utf16": 4}
+        assert s.revision == 1
+        with pytest.raises(SessionError) as error:
+            s.edit(0, 0, 1, "x", revision=0)
+        assert error.value.code == "stale-revision"
+        assert s.request("source", chapter=0).startswith("Café".encode())
+        assert s.edit(0, 0, 4, "Two", unit="utf16")["revision"] == 2
+
+
+def test_virtual_project_and_worker_isolation(library):
+    with library.session() as main:
+        main.register_font(FONT.read_bytes(), family="EB Garamond")
+        files = {
+            "preset.json": b'{"version":2,"name":"X","id":"x","chapters":[{"file":"chapter.md","title":"Test"}]}',
+            "chapter.md": b"Small example.",
+        }
+        assert main.open_project(files)["name"] == "X"
+        results = []
+
+        def compose_in_worker():
+            try:
+                main.compose()
+            except SessionError as exc:
+                results.append(exc.code)
+            with library.session() as worker:
+                worker.open(BOOK.read_bytes())
+                results.append(worker.compose()["pages"])
+
+        thread = threading.Thread(target=compose_in_worker)
+        thread.start()
+        thread.join()
+        assert results == ["thread", 2]
+        assert main.compose()["pages"] == 1
+
+
+def test_retain_source_and_visual_fragments_across_calls(library):
+    with library.session() as s:
+        s.register_font(FONT.read_bytes(), family="EB Garamond")
+        s.open("Café run.", config={"layout": {"layoutType": "single"}})
+        assert s.compose() == s.summary()
+        assert s.source(0, 3, 5) == "é".encode()
+        assert s.offset(0, 4, unit="utf16") == {"utf8": 5, "utf16": 4}
+        assert s.block(0, 0)["locations"] == [[0, 0]]
+        line = s.fragment(0, 0, glyphs=True)["lines"][0]
+        assert s.line(0, 0, 0, glyphs=True) == line
+        assert s.nearest(0, *line["origin"])["page"] == 0
+        spans = [{"anchor": {"chapter": 0, "utf8": 0}, "focus": {"chapter": 0, "utf16": 4}}]
+        assert s.select(spans, from_page=0, to_page=1)[0]["source"]["end"]["utf8"] == 5
+        assert s.select(spans, to_page=0) == []
+        assert s.companions() == []
+        assert s.bundle().startswith(b"PK")

@@ -1,0 +1,132 @@
+// Compare in-process engines only. This is separate from tests against
+// the 1.x TypeScript coordinator and its published interchange formats.
+import {strict as assert} from 'node:assert';
+import {readFileSync} from 'node:fs';
+import {createRequire} from 'node:module';
+import {resolve} from 'node:path';
+import {pathToFileURL,fileURLToPath} from 'node:url';
+import {spawnSync} from 'node:child_process';
+import {replay} from './session-cases.mjs';
+import {cases as boxes} from './containers.mjs';
+
+const require=createRequire(new URL('../../packages/postext-cli/package.json',import.meta.url));
+const entry=pathToFileURL(require.resolve('postext/session'));
+const {SessionLibrary,SessionError}=await import(entry);
+const [wasmPath,addonPath,pythonPath,sharedPath,...flags]=process.argv.slice(2);
+if (!sharedPath) throw Error('Usage: session-diff.mjs module.wasm addon.node python3-path shared-library [--browser]');
+const wasm=readFileSync(wasmPath);
+const module=await WebAssembly.compile(wasm);
+assert.deepEqual(WebAssembly.Module.imports(module),[]);
+const addon=new SessionLibrary(require(resolve(addonPath)));
+const web=await SessionLibrary.fromWasm(module);
+const fixture=relative=>readFileSync(new URL('../../'+relative,import.meta.url));
+const book=fixture('docs/examples/open-bundle/lantern.postext');
+const face=fixture('packages/postext-cli/fonts/EBGaramond-400.ttf');
+const title=fixture('packages/postext-cli/fonts/OpenSans-700.ttf');
+const data={book,face,title,example:'One word here.\n\nA naïve example with 🦉.',word:'Café',bad:'!',
+  manifest:'{"version":2,"name":"X","id":"x","chapters":[{"file":"chapter.md","title":"Test"}]}'};
+const font=[{op:'font',family:'EB Garamond'},'face'];
+const header=[{op:'font',family:'Open Sans',weight:700},'title'];
+const compose=[{op:'compose'}];
+const config={layout:{layoutType:'single'},bodyText:{hyphenation:{enabled:false}}};
+const first=[{op:'page',page:0,glyphs:true}];
+const edit={op:'edit',chapter:0,start:0,end:3,unit:'utf16',revision:0};
+const owl=data.example.indexOf('🦉');
+const cases={
+  book:[[{op:'open'},'book'],compose,first,[{op:'page',page:1,glyphs:true}],[{op:'fonts'}],
+    [{op:'spread',spread:0}],[{op:'diagnostics'}],[{op:'preflight'}],[{op:'review'}],
+    ...['html','html-flow','epub','epub-fixed','svg'].map(format=>[{op:'export',format}]),
+    [{op:'export',format:'svg',page:1}],[{op:'export',format:'unknown'}]],
+  edit:[font,[{op:'open',config},'example'],compose,first,[{op:'offset',chapter:0,utf16:owl}],
+    [{op:'caret',chapter:0,utf8:1}],[{op:'carets',page:0,fragment:0,line:0}],
+    [{op:'hit',page:0,x:245,y:260}],[{op:'nearest',page:0,x:258,y:300}],
+    [{op:'move',chapter:0,utf8:2,motion:'next'}],
+    [{op:'select',selections:[{anchor:{chapter:0,utf8:1},focus:{chapter:0,utf16:18}}]}],
+    [{...edit,start:owl+1,end:owl+2},'bad'],[{...edit,op:'preview'},'word'],[edit,'word'],[edit,'bad'],
+    [{op:'summary'}],[{op:'diagnostics'}],[{op:'source',chapter:0}],[{op:'bundle'}],first],
+  project:[font,[{op:'file',name:'chapter.md'},'example'],[{op:'file',name:'preset.json'},'manifest'],
+    [{op:'open',kind:'project'}],compose,[{op:'block',chapter:0,block:0}],[{op:'page',page:0}]],
+};
+for(const [id,markdown,settings] of boxes){
+  const key='frame-'+id;
+  data[key]=markdown;
+  cases[key]=[font,header,[{op:'open',config:settings},key],compose,first,[{op:'diagnostics'}],[{op:'review'}]];
+  if(id==='split') cases[key].push([{op:'page',page:1,glyphs:true}]);
+}
+const suite={cases,inputs:Object.fromEntries(Object.entries(data).map(([k,v])=>[k,Buffer.from(v).toString('base64')]))};
+const reference=replay(addon,suite);
+assert.equal(reference.book[1].pages,2);
+assert.equal(reference.book[2].fragments[0].lines[0].text,'Chapter 1 Dusk');
+assert.equal(reference.edit[11].failure,'invalid-position');
+assert.equal(reference.edit[13].reflow,'paragraph');
+assert.equal(reference.edit[14].failure,'stale-revision');
+assert.equal(reference.book[15].failure,'unsupported');
+for(const [group,items] of Object.entries(reference)){
+  for(const [i,v] of items.entries()) {
+    if (v?.failure && !(group==='book'&&i===15 || group==='edit'&&[11,14].includes(i))) {
+      throw Error(group+' reply '+i+' failed: '+JSON.stringify(v));
+    }
+  }
+}
+
+function compare(name,candidate){
+  let requests=0,total=0;
+  assert.deepEqual(Object.keys(candidate),Object.keys(reference));
+  for (const [group,items] of Object.entries(reference)) {
+    const actual=candidate[group];
+    assert.equal(actual.length,items.length);
+    for(const [i,value] of items.entries()){
+      requests++;
+      if (value?.base64) {
+        const a=Buffer.from(value.base64,'base64'),b=Buffer.from(actual[i].base64,'base64');
+        total+=a.length;
+        assert.ok(a.equals(b),name+' '+group+' '+i+' raw response differs');
+      }else {
+        assert.deepEqual(actual[i],value,name+' '+group+' '+i+' protocol difference');
+      }
+    }
+  }
+  console.log(name, Object.keys(cases).length,'sessions,',requests,'replies,',total,'binary bytes, 0 differences');
+}
+compare('WASM',replay(web,suite));
+
+const script=fileURLToPath(new URL('./session-ffi.py',import.meta.url));
+const python=spawnSync(resolve(pythonPath),[script,resolve(sharedPath)],{
+  encoding:'utf8',env:{...process.env,PATH:''},input:JSON.stringify(suite),maxBuffer:128*1024*1024,
+});
+if(python.status!==0) throw Error(python.error?.message??python.stderr);
+compare('Python',JSON.parse(python.stdout));
+
+assert.throws(()=>new SessionLibrary({}),e=>e.code==='version');
+for(const library of [web,addon]){
+  const a=library.session(),b=library.session();
+  try{
+    a.open(book);b.registerFont(face,{family:'EB Garamond'});
+    b.open('One word here.',{config});
+    assert.equal(a.compose().pages,2);assert.equal(b.compose().pages,1);
+    assert.ok(a.fonts().length>0);
+    assert.ok(b.carets(0,0,0).length>0);
+    assert.equal(b.block(0,0).text,'One word here.');
+    assert.equal(b.target('absent'),null);
+    assert.throws(()=>b.request('summary',{get revision(){b.close();return 0;}}),e=>e.code==='busy');
+    assert.equal(b.request('summary',{op:'edit',version:999}).revision,0);
+    const old=a.export('epub');
+    assert.deepEqual(a.companions(),[]);
+    assert.equal(b.preview({chapter:0,start:0,end:3,text:'Two'}).preservesFlow,true);
+    assert.equal(b.edit({chapter:0,start:0,end:3,text:'Two'}).reflow,'paragraph');
+    assert.equal(b.revision,1);assert.equal(a.revision,0);
+    assert.equal(b.line(0,0,0).text,'Two word here.');
+    assert.throws(()=>b.edit({chapter:0,start:0,end:1,text:'!',revision:0}),e=>e.code==='stale-revision');
+    assert.throws(()=>b.edit({chapter:0,start:0,end:1,text:'\ud83e'}),e=>e.code==='invalid-position');
+    assert.equal(a.page(0).fragments[0].lines[0].glyphs,undefined);
+    assert.equal(a.fragment(0,0,true).lines[0].text,'Chapter 1 Dusk');
+    assert.ok(old.length && Buffer.from(old).equals(Buffer.from(reference.book[11].base64,'base64')));
+  }finally{a.close();b.close();}
+  assert.throws(()=>a.compose(),e=>e instanceof SessionError && e.code==='closed');
+}
+if(flags.includes('--browser')){
+  const {inBrowser}=await import('./session-browser.mjs');
+  const {chrome,worker}=await inBrowser(suite,wasm,entry);
+  compare('Chrome',chrome);
+  compare('Web Worker',worker);
+}

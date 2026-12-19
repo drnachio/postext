@@ -1,0 +1,61 @@
+import { describe, expect, it } from 'vitest';
+import { SessionError, SessionLibrary, SESSION_PROTOCOL } from '../session/index.js';
+import type { SessionABI } from '../session/index.js';
+
+// Simulate growth on BOTH prepare and dispatch. The integration suite uses
+// the actual artifacts and compares complete replies in five environments.
+function echo(): SessionABI {
+  const memory = new WebAssembly.Memory({ initial: 1 });
+  let size = 0;
+  let length = 0;
+  return {
+    memory,
+    px_version: () => SESSION_PROTOCOL,
+    px_new: () => 1,
+    px_prepare(_, bytes) {
+      size = bytes;
+      memory.grow(1);
+      return 8;
+    },
+    px_call(_, header) {
+      memory.grow(1);
+      const input = new Uint8Array(memory.buffer, 8, size);
+      const command = JSON.parse(new TextDecoder().decode(input.subarray(0, header)));
+      expect(command).toEqual({ op: 'echo', version: 1 });
+      input.copyWithin(0, header);
+      length = size - header;
+      return 1;
+    },
+    px_len: () => length,
+    px_data: () => 8,
+    px_close: () => 1,
+  };
+}
+
+describe('postext/session', () => {
+  it('requires an explicit module with the correct protocol', () => {
+    expect(() => new SessionLibrary(undefined)).toThrow(SessionError);
+    expect(() => new SessionLibrary({ ...echo(), px_version: () => 2 })).toThrow(/ABI 1/);
+  });
+  it('preserves aliased inputs on growth and copies replies before releasing memory', () => {
+    const api = echo();
+    const session = new SessionLibrary(api).session();
+    const source = new Uint8Array(api.memory.buffer, 16, 5);
+    source.set([0, 1, 128, 254, 255]);
+    const captured = session.request<Uint8Array>('echo', {op: 'edit', version: 5}, source);
+    expect(session.request('echo')).toEqual(new Uint8Array());
+    session.close();
+    session.close();
+    expect(captured).toEqual(new Uint8Array([0, 1, 128, 254, 255]));
+    expect(() => session.compose()).toThrow(/closed/);
+  });
+  it('rejects surrogate truncation and reentrant calls before they touch native memory', () => {
+    const session = new SessionLibrary(echo()).session();
+    try {
+      expect(() => session.open('bad\ud800')).toThrow(/UTF-16/);
+      expect(() => session.edit({chapter: 0, start: 0, end: 0, text: '\udfff'})).toThrow(/UTF-16/);
+      expect(() => session.request('echo', {get x() { session.close(); return 1; }})).toThrow(/in progress/);
+      expect(session.request('echo')).toEqual(new Uint8Array());
+    } finally { session.close(); }
+  });
+});

@@ -1,6 +1,6 @@
 # Native Postext programme
 
-[Tracker #2441](https://github.com/drnachio/postext/issues/2441) · [Initial audit](AUDIT.md) · [Decisions](DECISIONS.md) · [Measurements](BENCHMARKS.md)
+[Tracker #2441](https://github.com/drnachio/postext/issues/2441) · [Initial audit](AUDIT.md) · [Decisions](DECISIONS.md) · [Measurements](BENCHMARKS.md) · [Conformance](CONFORMANCE.md) · [Native SDK](../crates/engine/README.md) · [Session adapters](../crates/session/README.md)
 
 The goal is an in-process publication engine shared by native, WASM and language
 adapters. A phase exits when each listed task has regression and benchmark evidence,

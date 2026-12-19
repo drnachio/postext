@@ -676,3 +676,60 @@ the [WASM](baseline/boundary-wasm.json) and
 PYTHONPATH=packages/postext-python/src POSTEXT_BIN="$absolute_cli" \
   python3 rust/migration/python-host.py > "$work/python-host.json"
 ```
+
+### Retained sessions across the language boundary
+
+[Raw samples](results/session) use the reference M4 and Node 24.22.1, the
+same source, font digests, forced breaks, 101 alternating edits and both
+reference fingerprints. Build the [protocol 1 artifacts](../crates/session/README.md)
+and `pnpm --dir packages/postext build` first. Run each size in a fresh process.
+
+```sh
+mkdir "$work/sessions"
+for n in 100 500 1000 5000; do
+  for module in "$addon" "$wasm"; do
+    node rust/migration/session-bench.mjs "$module" "$n" > "$work/sessions/session-$n-${module##*.}.json"
+  done
+done
+PYTHONPATH=packages/postext-python/src python3 rust/migration/session-bench.py "$shared" > "$work/sessions/python.json"
+```
+
+| Binding | Pages | Init | Open | Full | Edit p50 / p95 / p99 | Preview p50 | Nearest caret p50 | Layout RSS MiB |
+| --- | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: |
+| N-API | 100 | 1.805 | 0.575 | 1.942 | 0.0145 / 0.0191 / 0.0291 | 0.0099 | 0.0050 | 59.1 |
+| WASM | 100 | 5.919 | 3.895 | 22.417 | 0.0378 / 0.0593 / 0.2412 | 0.0265 | 0.0122 | 118.3 |
+| N-API | 500 | 1.802 | 0.574 | 9.056 | 0.0146 / 0.0192 / 0.0235 | 0.0098 | 0.0047 | 66.5 |
+| WASM | 500 | 5.715 | 3.925 | 48.221 | 0.0240 / 0.0300 / 0.1584 | 0.0159 | 0.0076 | 140.0 |
+| N-API | 1,000 | 1.756 | 0.587 | 17.885 | 0.0148 / 0.0192 / 0.0252 | 0.0100 | 0.0048 | 75.8 |
+| WASM | 1,000 | 6.935 | 4.131 | 71.527 | 0.0250 / 0.0305 / 0.0491 | 0.0166 | 0.0080 | 141.6 |
+| N-API | 5,000 | 1.843 | 0.732 | 94.968 | 0.0156 / 0.0220 / 0.0683 | 0.0105 | 0.0048 | 153.8 |
+| WASM | 5,000 | 6.064 | 4.296 | 208.095 | 0.0249 / 0.0299 / 0.0374 | 0.0166 | 0.0076 | 199.2 |
+
+The input is in memory at init. Init includes adapter import, module loading,
+instantiation and font registration. Open includes the Rust session. Full builds
+and retains the VDT. Both are single observations. Edit includes encoding the
+replacement and decoding the damage response. Every edit parses and measures
+one block and reuses every other page. In the 1.149.1 comparison the caller
+supplies a new Markdown string and requests a complete JS document. The
+session API instead returns only a change summary. The check walks all pages
+outside edit timing before and after the loop. Each resulting digest must match
+both 1.149.1 backends. These timings do not predict frame rate, worker transport,
+complex changes or downstream redraw time.
+
+At 5,000 pages the median protocol summary round trip was 2.875 µs in N-API
+and 3.750 µs in WASM. The scalar version calls reached 0.125 µs and include
+timer overhead. The 5,491,968 byte add-on also includes the previous kernels.
+The WASM file was 5,140,860 bytes. The TypeScript module was 4,323 bytes.
+Process RSS after edits reached 162.3 and 204.5 MiB. Peak including exhaustive
+verification and an HTML export reached 295.8 and 376.9 MiB respectively.
+No allocation counts are inferred from RSS. See the Rust probe for allocation
+counts within the engine.
+
+[In-process Python](results/session/python.json) loaded a 5,070,192 byte
+library once in 0.728 ms. The same 101 Lantern inputs used in the Python
+command baseline went through a fresh session, open, compose, fixed HTML
+export, copy and close with an empty PATH. Median, p95 and p99 were 4.042,
+4.731 and 5.289 ms. The native HTML was 198,815 bytes. The command baseline
+includes process startup and emits a different 1,120,763 byte representation.
+See the reading-order and export differences in [conformance](CONFORMANCE.md)
+before interpreting the latency difference.
