@@ -734,7 +734,7 @@ bodyText: { fontFamily: "'EB Garamond', Georgia, serif" } // set in EB Garamond
 
 ## قراءة Markdown
 
-يحدّد `markdown.compat` هل يقرأ المحرّك GitHub Flavored Markdown إلى جانب صيغة Postext (منذ postext 1.119)، ويحدّد `markdown.mathml` هل يقرأ الصيغ الرياضية المكتوبة بلغة MathML (منذ postext 1.137). وكلاهما إعداد للكتاب كله، خارج `bodyText`؛ وهما في Sandbox الخياران **الصياغة** و**قراءة MathML** في التصميم › الطباعة › Markdown.
+يحدّد `markdown.compat` هل يقرأ المحرّك GitHub Flavored Markdown إلى جانب صيغة Postext (منذ postext 1.119)، ويحدّد `markdown.mathml` هل يقرأ الصيغ الرياضية المكتوبة بلغة MathML (منذ postext 1.137). وهذه إعدادات للكتاب كله، خارج `bodyText`؛ وهما في Sandbox الخياران **الصياغة** و**قراءة MathML** في التصميم › الطباعة › Markdown.
 
 <table>
   <thead>
@@ -758,6 +758,18 @@ bodyText: { fontFamily: "'EB Garamond', Georgia, serif" } // set in EB Garamond
       <td><code>true</code></td>
       <td>يقرأ عنصر <code>&lt;math&gt;</code> في النص صيغةً رياضية كما يرسمها، من نص TeX المرفق به إن وُجد (انظر <a href="/ar/docs/document-format-inline#mathml-داخل-النص">صيغة المستند › MathML داخل النص</a>). و<code>false</code> يطبع ترميزه نصًّا، كما كان حتى postext 1.136.</td>
     </tr>
+    <tr>
+      <td><code>trailingSpaceBreaks</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>مع <code>'gfm'</code> تكسر مسافتان أو أكثر في آخر السطر السطرَ عندها، كما تفعل <code>&#92;</code> في آخره (منذ postext 1.149). ولا تُطبع المسافات. و<code>false</code> يصل السطر بالذي يليه بمسافة واحدة، كما كان حتى postext 1.148. أما السطر الذي تنتهي به الفقرة، والسطر الواقع داخل كتلة شيفرة، فيحتفظان بمسافاتهما كما هي.</td>
+    </tr>
+    <tr>
+      <td><code>figurePlacement</code></td>
+      <td><code>'here' | 'auto' | 'top' | 'bottom'</code></td>
+      <td><code>'here'</code></td>
+      <td>أين تذهب الصورة الواقفة وحدها في سطرها وكتلة المخطط التي لا تحمل <code>placement</code> خاصًّا بها (منذ postext 1.149). فصورة GitHub ذات العنوان (<code>![alt](file.png "Caption")</code>) شكلٌ مرقّم يطفو كأي مورد، وهذا الإعداد يجعل الصور التي لا عنوان لها تطفو أيضًا. و<code>'here'</code> يبقيها في النص حيث كُتبت؛ و<code>'auto'</code> و<code>'top'</code> و<code>'bottom'</code> تجعلها تطفو كما تطفو موارد <code>::ref</code> (انظر <a href="/ar/docs/document-format-resources#الموضع">صيغة المستند › الموارد › الموضع</a>).</td>
+    </tr>
   </tbody>
 </table>
 
@@ -766,7 +778,7 @@ bodyText: { fontFamily: "'EB Garamond', Georgia, serif" } // set in EB Garamond
 markdown: { compat: 'none' },
 ```
 
-تُثبَّت الإعدادات المحفوظة تحت `configVersion` 22 أو ما قبله على `markdown: { compat: 'none' }` عند قراءتها (`pinLegacyMarkdown`)، ما لم يُعرف أن فصولها خالية من هذه البنى كلها، فلا يتغيّر أي كتاب محفوظ في صفحاته (انظر [الحزم التي كتبها postext 1.4 أو ما قبله](/ar/docs/configuration-bundles#الحزم-التي-كتبها-postext-14-أو-ما-قبله)). وتُثبَّت الإعدادات المحفوظة تحت `configVersion` 26 أو ما قبله بالطريقة نفسها على `markdown: { mathml: false }` (`pinLegacyMathML`) إذا أمكن أن يحوي أحد الفصول `<math`، أو إذا لم تُمرَّر الفصول. ولا تحتفظ الإعدادات المحفوظة بالمفتاح `markdown` إلا إذا كانت قيمة `compat` هي `'none'` أو قيمة `mathml` هي `false`. ويضبطه سطر الأوامر لتشغيل واحد عبر `--markdown gfm|none` (انظر [سطر الأوامر](/ar/docs/command-line#خيارات-لكل-كتاب)).
+تُثبَّت الإعدادات المحفوظة تحت `configVersion` 22 أو ما قبله على `markdown: { compat: 'none' }` عند قراءتها (`pinLegacyMarkdown`)، ما لم يُعرف أن فصولها خالية من هذه البنى كلها، فلا يتغيّر أي كتاب محفوظ في صفحاته (انظر [الحزم التي كتبها postext 1.4 أو ما قبله](/ar/docs/configuration-bundles#الحزم-التي-كتبها-postext-14-أو-ما-قبله)). وتُثبَّت الإعدادات المحفوظة تحت `configVersion` 26 أو ما قبله بالطريقة نفسها على `markdown: { mathml: false }` (`pinLegacyMathML`) إذا أمكن أن يحوي أحد الفصول `<math`، أو إذا لم تُمرَّر الفصول. وتُثبَّت الإعدادات المحفوظة تحت `configVersion` 28 أو ما قبله على `markdown: { trailingSpaceBreaks: false }` (`pinLegacySpaceBreaks`) إذا أمكن أن ينهي أحد الفصول سطرًا بمسافتين قبل سطر آخر من الفقرة نفسها، أو إذا لم تُمرَّر الفصول. ولا تحتفظ الإعدادات المحفوظة بالمفتاح `markdown` إلا إذا كانت قيمة `compat` هي `'none'`، أو كانت قيمة `mathml` أو `trailingSpaceBreaks` هي `false`، أو لم تكن قيمة `figurePlacement` هي `'here'`. ويضبطه سطر الأوامر لتشغيل واحد عبر `--markdown gfm|none` (انظر [سطر الأوامر](/ar/docs/command-line#خيارات-لكل-كتاب)).
 ### تباعد الكلمات وفواصل الأسطر المحددة
 
 منذ postext 1.140 يمكنك ضبط `wordSpacing` و`minWordSpacing` و`maxWordSpacing` في النص والأنماط والعناوين والإطارات، كما يحفظ `{breaks="..."}` (مع `lineBreakHash` و`stampGivenBreakHashes`) فواصل الأسطر الدقيقة دون كسر نسخ النص في PDF (`/ActualText`) وHTML.

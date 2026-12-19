@@ -977,8 +977,8 @@ const config: PostextConfig = {
     <tr>
       <td><code>lineNumberColor</code></td>
       <td><code>ColorValue</code></td>
-      <td><code>#8a8a8a</code></td>
-      <td>Цвет номеров строк и маркера переноса.</td>
+      <td><code>#666666</code></td>
+      <td>Цвет номеров строк и маркера переноса. Значение по умолчанию даёт контраст 5,7:1 на белом и 5,2:1 на фоне кода по умолчанию, выше порога 4,5:1, по которому <code>contrast</code> проверяет текст (начиная с postext 1.149; до того <code>#8a8a8a</code>). Конфигурации, сохранённые с <code>configVersion</code> 28 и старше, сохраняют <code>#8a8a8a</code> (<code>pinLegacyCodeInk</code>), если в какой-либо главе может быть блок кода.</td>
     </tr>
     <tr>
       <td><code>lineNumberGap</code></td>

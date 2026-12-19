@@ -48,7 +48,9 @@ export const DEFAULT_CODE_STYLE: Omit<ResolvedCodeStyleConfig, 'color' | 'tokens
   wrapMarker: '»',
   minFontScale: 0.8,
   lineNumbers: false,
-  lineNumberColor: { hex: '#8a8a8a', model: 'hex' },
+  // Readable on white and on the default background at WCAG AA (#2432):
+  // 5.74:1 and 5.21:1.
+  lineNumberColor: { hex: '#666666', model: 'hex' },
   lineNumberGap: { value: 1, unit: 'em' },
   highlightBackground: { hex: '#fff4c2', model: 'hex' },
   keepTogether: false,

@@ -8,6 +8,7 @@ import { typedEnd, typedLine, typedOnBlankLine } from '../editing.js';
 import { trimLine } from '../edges.js';
 import { parseAttrBlobStrict } from '../attrs.js';
 import { parseGivenBreaks, type GivenLineBreak } from '../../measure/breaks/givenBreaks.js';
+import { endsInSpaceBreak } from './verse.js';
 
 const TRAILING_ATTRS_RE = /(?:\s|^)\{([^{}]+)\}\s*$/;
 
@@ -19,7 +20,7 @@ export interface ParagraphLinesDeps {
   rawLines: string[];
   lineOffsets: number[];
   lineEndOffset: (k: number) => number;
-  breakingRun: (lines: readonly string[], srcStart: number, srcEnd: number, lineFeedAfter?: boolean) => ReturnType<(raw: string, srcStart: number, srcEnd: number, hardBreaks?: boolean, report?: boolean, icons?: boolean) => { text: string; spans: ContentBlock["spans"]; sourceMap: number[]; }> & { literalBreaks?: ContentBlock["literalBreaks"]; };
+  breakingRun: (lines: readonly string[], srcStart: number, srcEnd: number, lineFeedAfter?: boolean, quoted?: boolean, spaced?: readonly boolean[]) => ReturnType<(raw: string, srcStart: number, srcEnd: number, hardBreaks?: boolean, report?: boolean, icons?: boolean) => { text: string; spans: ContentBlock["spans"]; sourceMap: number[]; }> & { literalBreaks?: ContentBlock["literalBreaks"]; };
   isPageFenceLine: (pl: string) => boolean;
   hasClosingFence: (k: number) => boolean;
   /** `ParseOptions.editing` (see `parse/editing.ts`). */
@@ -28,12 +29,14 @@ export interface ParagraphLinesDeps {
    *  GitHub-flavoured Markdown that ends the paragraph (a thematic break,
    *  a pipe table). */
   gfmInterrupts?: (k: number) => boolean;
+  /** `ParseOptions.spaceBreaks` (#2431). */
+  spaceBreaks?: boolean;
 }
 
 export function createParagraphLines(deps: ParagraphLinesDeps) {
   const {
     parse, fences, blocks, rawLines, lineOffsets, lineEndOffset, breakingRun, isPageFenceLine,
-    hasClosingFence, editing, gfmInterrupts
+    hasClosingFence, editing, gfmInterrupts, spaceBreaks
   } = deps;
   /** Reads a paragraph. */
   const parseParagraph = (): void => {
@@ -42,6 +45,8 @@ export function createParagraphLines(deps: ParagraphLinesDeps) {
     // `:::` that fell through); after that, any fence line ends the run so a
     // directive or container fence glued under a paragraph is not swallowed.
     const paraLines: string[] = [];
+    // Which of them end in two spaces or more (#2431).
+    const spaced: boolean[] = [];
     const startIdx = parse.i;
     let lastIdx = parse.i;
     while (parse.i < rawLines.length) {
@@ -53,6 +58,7 @@ export function createParagraphLines(deps: ParagraphLinesDeps) {
         const spaces = editing && paraLines.length > 0 && paraLines[paraLines.length - 1]!.endsWith('\\') ? typedOnBlankLine(rawLine) : '';
         if (spaces !== '') {
           paraLines.push(spaces);
+          spaced.push(false);
           lastIdx = parse.i;
         }
         break;
@@ -82,6 +88,7 @@ export function createParagraphLines(deps: ParagraphLinesDeps) {
       // are the ones a line begins with after a forced break (#1809).
       const opens = paraLines.length === 0 ? !FOOTNOTE_DEF_RE.test(pl) : paraLines[paraLines.length - 1]!.endsWith('\\');
       paraLines.push(editing ? typedLine(rawLine, opens) : pl);
+      spaced.push(spaceBreaks === true && endsInSpaceBreak(rawLine));
       lastIdx = parse.i;
       parse.i++;
     }
@@ -114,6 +121,7 @@ export function createParagraphLines(deps: ParagraphLinesDeps) {
               const prefix = lastLine.slice(0, tm.index);
               if (prefix.trim() === '' && paraLines.length > 1) {
                 paraLines.pop();
+                spaced.pop();
                 lastIdx--;
                 srcEnd = lineEndOffset(lastIdx);
               } else {
@@ -124,7 +132,7 @@ export function createParagraphLines(deps: ParagraphLinesDeps) {
           }
         }
       }
-      const mapping = breakingRun(paraLines, srcStart, srcEnd, lastIdx + 1 < rawLines.length);
+      const mapping = breakingRun(paraLines, srcStart, srcEnd, lastIdx + 1 < rawLines.length, false, spaceBreaks ? spaced : undefined);
       blocks.push({
         type: 'paragraph',
         text: mapping.text,

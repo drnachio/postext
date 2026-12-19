@@ -6,7 +6,9 @@
 // links), or Postext's own alone, as books made before 1.119 read it.
 // What a thematic break prints is a body text setting (Body text ›
 // Section break). MathML written in the text (#2105): a `<math>` element
-// is the formula it draws, or its markup printed as text.
+// is the formula it draws, or its markup printed as text. Two spaces
+// ending a line break it, and untitled figures are set where they stand
+// or floated (#2431).
 
 import { memo } from 'react';
 import type { PostextConfig } from 'postext';
@@ -15,6 +17,7 @@ import { CollapsibleSection, SelectInput, ToggleSwitch } from '../../../controls
 
 type MarkdownConfig = NonNullable<PostextConfig['markdown']>;
 type MarkdownCompat = NonNullable<MarkdownConfig['compat']>;
+type FigurePlacement = NonNullable<MarkdownConfig['figurePlacement']>;
 
 export const MarkdownSection = memo(function MarkdownSection() {
   const dispatch = useSandboxDispatch();
@@ -22,6 +25,8 @@ export const MarkdownSection = memo(function MarkdownSection() {
   const raw = useSandboxSelector((s) => s.config.markdown);
   const compat: MarkdownCompat = raw?.compat === 'none' ? 'none' : 'gfm';
   const mathml = raw?.mathml !== false;
+  const spaceBreaks = raw?.trailingSpaceBreaks !== false;
+  const placement: FigurePlacement = raw?.figurePlacement ?? 'here';
 
   const write = (next: MarkdownConfig | undefined) => {
     const empty = !next || Object.keys(next).length === 0;
@@ -33,12 +38,15 @@ export const MarkdownSection = memo(function MarkdownSection() {
     delete next.compat;
     write(next);
   };
-  const resetMathml = () => {
+  const resetKey = (key: keyof MarkdownConfig) => {
     if (!raw) return;
     const next = { ...raw };
-    delete next.mathml;
+    delete next[key];
     write(next);
   };
+  const resetMathml = () => resetKey('mathml');
+  const resetSpaceBreaks = () => resetKey('trailingSpaceBreaks');
+  const resetPlacement = () => resetKey('figurePlacement');
 
   return (
     <CollapsibleSection
@@ -69,6 +77,29 @@ export const MarkdownSection = memo(function MarkdownSection() {
         tooltip={labels.markdownMathmlTooltip}
         isDefault={mathml}
         onReset={resetMathml}
+      />
+      <ToggleSwitch
+        label={labels.markdownSpaceBreaks}
+        checked={spaceBreaks}
+        onChange={(v) => (v ? resetSpaceBreaks() : write({ ...raw, trailingSpaceBreaks: false }))}
+        tooltip={labels.markdownSpaceBreaksTooltip}
+        isDefault={spaceBreaks}
+        onReset={resetSpaceBreaks}
+        disabled={compat === 'none'}
+      />
+      <SelectInput
+        label={labels.markdownFigurePlacement}
+        value={placement}
+        options={[
+          { value: 'here', label: labels.markdownFigurePlacementHere },
+          { value: 'auto', label: labels.markdownFigurePlacementAuto },
+          { value: 'top', label: labels.markdownFigurePlacementTop },
+          { value: 'bottom', label: labels.markdownFigurePlacementBottom },
+        ]}
+        onChange={(v) => (v === 'here' ? resetPlacement() : write({ ...raw, figurePlacement: v as FigurePlacement }))}
+        tooltip={labels.markdownFigurePlacementTooltip}
+        isDefault={placement === 'here'}
+        onReset={resetPlacement}
       />
     </CollapsibleSection>
   );

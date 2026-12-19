@@ -732,7 +732,7 @@ bodyText: { fontFamily: "'EB Garamond', Georgia, serif" } // наберётся 
 
 ## Чтение Markdown
 
-`markdown.compat` определяет, читает ли движок GitHub Flavored Markdown наряду с собственным синтаксисом Postext (начиная с postext 1.119), а `markdown.mathml` — читает ли он формулы, записанные в MathML (начиная с postext 1.137). Обе настройки относятся ко всей книге и лежат вне `bodyText`; в Sandbox это **Синтаксис** и **Читать MathML** в разделе Дизайн › Типографика › Markdown.
+`markdown.compat` определяет, читает ли движок GitHub Flavored Markdown наряду с собственным синтаксисом Postext (начиная с postext 1.119), а `markdown.mathml` — читает ли он формулы, записанные в MathML (начиная с postext 1.137). Эти настройки относятся ко всей книге и лежат вне `bodyText`; в Sandbox это **Синтаксис** и **Читать MathML** в разделе Дизайн › Типографика › Markdown.
 
 <table>
   <thead>
@@ -756,6 +756,18 @@ bodyText: { fontFamily: "'EB Garamond', Georgia, serif" } // наберётся 
       <td><code>true</code></td>
       <td>Читает элемент <code>&lt;math&gt;</code> в тексте как формулу, которую он изображает, — по его TeX-аннотации, если она есть (см. <a href="/ru/docs/document-format-inline#mathml-в-тексте">Формат документа › MathML в тексте</a>). <code>false</code> печатает его разметку как текст, как до postext 1.136 включительно.</td>
     </tr>
+    <tr>
+      <td><code>trailingSpaceBreaks</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>При <code>'gfm'</code> два и более пробела в конце строки разрывают строку в этом месте, как <code>&#92;</code> в её конце (начиная с postext 1.149). Сами пробелы не печатаются. <code>false</code> соединяет строку со следующей через один пробел, как до postext 1.148 включительно. Строка, которой заканчивается абзац, и строка внутри блока кода сохраняют свои пробелы как есть.</td>
+    </tr>
+    <tr>
+      <td><code>figurePlacement</code></td>
+      <td><code>'here' | 'auto' | 'top' | 'bottom'</code></td>
+      <td><code>'here'</code></td>
+      <td>Куда идут изображение, стоящее на строке одно, и блок диаграммы без собственного <code>placement</code> (начиная с postext 1.149). Изображение GitHub с заголовком (<code>![alt](file.png "Caption")</code>) уже является нумерованным рисунком и выносится, как любой ресурс; эта настройка выносит и изображения без заголовка. <code>'here'</code> оставляет их в тексте там, где они написаны; <code>'auto'</code>, <code>'top'</code> и <code>'bottom'</code> выносят их так же, как ресурсы <code>::ref</code> (см. <a href="/ru/docs/document-format-resources#размещение">Формат документа › Ресурсы › Размещение</a>).</td>
+    </tr>
   </tbody>
 </table>
 
@@ -764,7 +776,7 @@ bodyText: { fontFamily: "'EB Garamond', Georgia, serif" } // наберётся 
 markdown: { compat: 'none' },
 ```
 
-Конфигурации, сохранённые с `configVersion` 22 и старше, при чтении закрепляются на `markdown: { compat: 'none' }` (`pinLegacyMarkdown`), если только не известно, что в их главах нет ни одной из этих конструкций, — так ни одна сохранённая книга не меняет своих полос (см. [Пакеты, записанные postext 1.4 и старше](/ru/docs/configuration-bundles#пакеты-записанные-postext-14-и-старше)). Конфигурации, сохранённые с `configVersion` 26 и старше, так же закрепляются на `markdown: { mathml: false }` (`pinLegacyMathML`), если в какой-либо главе может встретиться `<math` или если главы не переданы. Сохранённая конфигурация хранит `markdown`, только если `compat` равно `'none'` или `mathml` равно `false`. Командная строка задаёт значение на один запуск через `--markdown gfm|none` (см. [Командная строка](/ru/docs/command-line#параметры-для-любой-книги)).
+Конфигурации, сохранённые с `configVersion` 22 и старше, при чтении закрепляются на `markdown: { compat: 'none' }` (`pinLegacyMarkdown`), если только не известно, что в их главах нет ни одной из этих конструкций, — так ни одна сохранённая книга не меняет своих полос (см. [Пакеты, записанные postext 1.4 и старше](/ru/docs/configuration-bundles#пакеты-записанные-postext-14-и-старше)). Конфигурации, сохранённые с `configVersion` 26 и старше, так же закрепляются на `markdown: { mathml: false }` (`pinLegacyMathML`), если в какой-либо главе может встретиться `<math` или если главы не переданы. Конфигурации, сохранённые с `configVersion` 28 и старше, закрепляются на `markdown: { trailingSpaceBreaks: false }` (`pinLegacySpaceBreaks`), если какая-либо глава может закончить строку двумя пробелами перед другой строкой того же абзаца или если главы не переданы. Сохранённая конфигурация хранит `markdown`, только если `compat` равно `'none'`, `mathml` или `trailingSpaceBreaks` равно `false` либо `figurePlacement` не равно `'here'`. Командная строка задаёт значение на один запуск через `--markdown gfm|none` (см. [Командная строка](/ru/docs/command-line#параметры-для-любой-книги)).
 ### Межсловный интервал и заданные переносы строк
 
 С postext 1.140 параметры `wordSpacing`, `minWordSpacing` и `maxWordSpacing` управляют межсловными пробелами в основном тексте, стилях, заголовках и врезках, а `{breaks="..."}` (с `lineBreakHash` / `stampGivenBreakHashes`) фиксирует точные переносы строк с сохранением целостности копируемого текста в PDF (`/ActualText`) и HTML.

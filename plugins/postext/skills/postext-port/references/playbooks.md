@@ -1,6 +1,6 @@
 # Playbooks: Porting Patterns Cookbook
 
-Case → Postext technique (**1.148.0**, `configVersion: 28`). Keep readable text in Markdown/resources, form in `config`; report real gaps rather than faking with text images or design-element text.
+Case → Postext technique (**1.149.0**, `configVersion: 29`). Keep readable text in Markdown/resources, form in `config`; report real gaps rather than faking with text images or design-element text.
 
 ## A. Book Structure
 
@@ -52,7 +52,7 @@ Case → Postext technique (**1.148.0**, `configVersion: 28`). Keep readable tex
 
 ## F. Languages & Scripts
 
-- **F1–F4. Multilingual**: one manifest (`configVersion: 28`); share layout in `config`, diff overrides via `preset_kit.diff_config_layers`, translate captions/tables/art in `localized.<lang>.resources[]`. Separate per-locale books: prefix resource ids (`es-…`, `en-…`). Keep locale decimals (`{,}` in LaTeX).
+- **F1–F4. Multilingual**: one manifest (`configVersion: 29`); share layout in `config`, diff overrides via `preset_kit.diff_config_layers`, translate captions/tables/art in `localized.<lang>.resources[]`. Separate per-locale books: prefix resource ids (`es-…`, `en-…`). Keep locale decimals (`{,}` in LaTeX).
 - **F5–F11. Scripts**: full rules in [config-scripts.md](config-scripts.md) §3–7. Essentials: Chinese (`zh-Hans-CN`/`zh-Hant-TW|HK`) `2em` indent, `cjk.grid`, `vertical-rl` + `page.binding:"auto"`; Japanese (`ja`) `1em` indent, `yomi="…"` on kanji `:index`, bunko/tankōbon grids, Aozora `styles.json`; Arabic (`ar`/`ar-EG`/`ar-MA`) no manual `direction`/`letterSpacing`, `labelSeparator:": "`, `1.9–2.1em` vocalised `:::verse`; `ko`/Cyrillic/Indic/SEA auto-configure from `locale`.
 
 ## G. Screen, EPUB & Comics

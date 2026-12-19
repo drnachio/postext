@@ -76,9 +76,11 @@ export interface ResolvedConfig {
   typography?: import('../types/text/typography.js').ResolvedTypographyConfig;
   /** How the Markdown is read (#1950); present only when GitHub-flavoured
    *  Markdown (`markdown.compat: 'none'`) or MathML (`markdown.mathml:
-   *  false`, #2105) is off, so a document that reads both, the default,
-   *  resolves as before. */
-  markdown?: { compat?: 'none'; mathml?: false };
+   *  false`, #2105) is off, trailing-space breaks are off
+   *  (`markdown.trailingSpaceBreaks: false`, #2431) or untitled figures
+   *  float (`markdown.figurePlacement`, #2431), so a document read the
+   *  default way resolves as before. */
+  markdown?: { compat?: 'none'; mathml?: false; trailingSpaceBreaks?: false; figurePlacement?: 'auto' | 'top' | 'bottom' };
   /** Diagrams as code (#1958); present only when the config sets
    *  `diagrams` or `diagramThemes`, so a config that does not resolves as
    *  before. Read it through `diagramsOf`. */

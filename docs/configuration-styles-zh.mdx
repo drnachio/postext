@@ -982,8 +982,8 @@ const config: PostextConfig = {
     <tr>
       <td><code>lineNumberColor</code></td>
       <td><code>ColorValue</code></td>
-      <td><code>#8a8a8a</code></td>
-      <td>行号及折行标记的颜色。</td>
+      <td><code>#666666</code></td>
+      <td>行号及折行标记的颜色。默认值在白底上的对比度为 5.7:1，在默认代码背景上为 5.2:1，高于 <code>contrast</code> 检查文字所用的 4.5:1（自 postext 1.149 起；此前为 <code>#8a8a8a</code>）。以 <code>configVersion</code> 28 或更早保存的配置，只要章节可能含有代码围栏，就保留 <code>#8a8a8a</code>（<code>pinLegacyCodeInk</code>）。</td>
     </tr>
     <tr>
       <td><code>lineNumberGap</code></td>

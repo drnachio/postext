@@ -44,7 +44,7 @@ export function codeParseOptions(resolved: ResolvedConfig, editing?: boolean, ca
   const inputs = resolved.diagrams && resolved.diagrams.inputs.length < 4 ? { diagramInputs: resolved.diagrams.inputs } : {};
   const plus = resolved.bodyText?.plusUnderline ? { plusUnderline: true } : {};
   // GitHub-flavoured Markdown is read unless the config turns it off (#1950).
-  const gfm = resolved.markdown?.compat === 'none' ? {} : { gfm: true };
+  const gfm = resolved.markdown?.compat === 'none' ? {} : resolved.markdown?.trailingSpaceBreaks === false ? { gfm: true } : { gfm: true, spaceBreaks: true };
   // MathML is read unless the config turns it off (#2105).
   const mathml = resolved.markdown?.mathml === false ? {} : { mathml: true };
   // Code callouts read in every listing (#2010), or without their comments.

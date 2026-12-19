@@ -745,7 +745,7 @@ Assegura't de carregar aquesta família abans de compondre (consulta [Fonts pers
 
 ## Lectura del Markdown
 
-`markdown.compat` decideix si el motor llegeix GitHub Flavored Markdown a més de la sintaxi pròpia de Postext (des de postext 1.119), i `markdown.mathml`, si llegeix les fórmules escrites en MathML (des de postext 1.137). Tots dos són ajustos de tot el llibre, fora de `bodyText`; al Sandbox són **Sintaxi** i **Llegir MathML**, a Disseny › Tipografia › Markdown.
+`markdown.compat` decideix si el motor llegeix GitHub Flavored Markdown a més de la sintaxi pròpia de Postext (des de postext 1.119), i `markdown.mathml`, si llegeix les fórmules escrites en MathML (des de postext 1.137). Són ajustos de tot el llibre, fora de `bodyText`; al Sandbox són **Sintaxi** i **Llegir MathML**, a Disseny › Tipografia › Markdown.
 
 <table>
   <thead>
@@ -769,6 +769,18 @@ Assegura't de carregar aquesta família abans de compondre (consulta [Fonts pers
       <td><code>true</code></td>
       <td>Llegeix un element <code>&lt;math&gt;</code> del text com la fórmula que dibuixa, a partir de la seva anotació TeX si en té (vegeu <a href="/ca/docs/document-format-inline#mathml-al-text">Format del document › MathML al text</a>). <code>false</code> imprimeix el marcatge com a text, com fins a postext 1.136.</td>
     </tr>
+    <tr>
+      <td><code>trailingSpaceBreaks</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Amb <code>'gfm'</code>, dos o més espais al final d'una línia la tallen allà, igual que una <code>&#92;</code> al final (des de postext 1.149). Els espais no s'imprimeixen. <code>false</code> uneix la línia a la següent amb un espai, com fins a postext 1.148. La línia que tanca un paràgraf i les línies d'un bloc de codi conserven els espais tal com són.</td>
+    </tr>
+    <tr>
+      <td><code>figurePlacement</code></td>
+      <td><code>'here' | 'auto' | 'top' | 'bottom'</code></td>
+      <td><code>'here'</code></td>
+      <td>On van una imatge sola en la seva línia i un bloc de diagrama que no tenen <code>placement</code> propi (des de postext 1.149). Una imatge de GitHub amb títol (<code>![alt](file.png "Caption")</code>) ja és una figura numerada que sura com qualsevol recurs; aquest ajust mou també les que no en tenen. <code>'here'</code> les deixa al text on són escrites; <code>'auto'</code>, <code>'top'</code> i <code>'bottom'</code> les fan surar com els recursos <code>::ref</code> (vegeu <a href="/ca/docs/document-format-resources#collocació">Format del document › Recursos › Col·locació</a>).</td>
+    </tr>
   </tbody>
 </table>
 
@@ -777,7 +789,7 @@ Assegura't de carregar aquesta família abans de compondre (consulta [Fonts pers
 markdown: { compat: 'none' },
 ```
 
-Les configuracions desades amb `configVersion` 22 o anterior es fixen a `markdown: { compat: 'none' }` quan es llegeixen (`pinLegacyMarkdown`), llevat que se sàpiga que els seus capítols no contenen cap d'aquestes construccions, de manera que cap llibre desat no canvia les pàgines (vegeu [Paquets escrits per postext 1.4 o anterior](/ca/docs/configuration-bundles#paquets-escrits-per-postext-14-o-anterior)). Les configuracions desades amb `configVersion` 26 o anterior es fixen de la mateixa manera a `markdown: { mathml: false }` (`pinLegacyMathML`) quan algun capítol pot contenir `<math`, o quan no es passen els capítols. Una configuració desada només conserva `markdown` quan `compat` val `'none'` o `mathml` val `false`. La línia d'ordres el fixa durant una execució amb `--markdown gfm|none` (vegeu [Línia d'ordres](/ca/docs/command-line#opcions-per-a-qualsevol-llibre)).
+Les configuracions desades amb `configVersion` 22 o anterior es fixen a `markdown: { compat: 'none' }` quan es llegeixen (`pinLegacyMarkdown`), llevat que se sàpiga que els seus capítols no contenen cap d'aquestes construccions, de manera que cap llibre desat no canvia les pàgines (vegeu [Paquets escrits per postext 1.4 o anterior](/ca/docs/configuration-bundles#paquets-escrits-per-postext-14-o-anterior)). Les configuracions desades amb `configVersion` 26 o anterior es fixen de la mateixa manera a `markdown: { mathml: false }` (`pinLegacyMathML`) quan algun capítol pot contenir `<math`, o quan no es passen els capítols. Les configuracions desades amb `configVersion` 28 o anterior es fixen a `markdown: { trailingSpaceBreaks: false }` (`pinLegacySpaceBreaks`) quan algun capítol pot acabar una línia amb dos espais abans d'una altra línia del mateix paràgraf, o quan no es passen els capítols. Una configuració desada només conserva `markdown` quan `compat` val `'none'`, `mathml` o `trailingSpaceBreaks` valen `false`, o `figurePlacement` no val `'here'`. La línia d'ordres el fixa durant una execució amb `--markdown gfm|none` (vegeu [Línia d'ordres](/ca/docs/command-line#opcions-per-a-qualsevol-llibre)).
 ### Espaiat entre paraules i salts de línia donats
 
 Des de postext 1.140, `wordSpacing`, `minWordSpacing` i `maxWordSpacing` permeten ajustar l’espai entre paraules en cos, estils, encapçalaments, recuadres i caràcters, i `{breaks="..."}` (amb `lineBreakHash` / `stampGivenBreakHashes`) conserva els talls de línia exactes d’un paràgraf preservant el text copiable en PDF (`/ActualText`) i HTML.

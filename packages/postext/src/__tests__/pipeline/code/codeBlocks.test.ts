@@ -696,14 +696,16 @@ describe('stored documents (CONFIG_VERSION 9)', () => {
   ].join('\n');
 
   it('pins the 1.22 reading of fences for a configuration with fences in its text', () => {
-    expect(CONFIG_VERSION).toBe(28);
+    expect(CONFIG_VERSION).toBe(29);
     expect(pinLegacyCodeBlocks({} as PostextConfig)).toEqual({ codeStyle: { blocks: false } });
     const own = { codeStyle: { blocks: true } };
     expect(pinLegacyCodeBlocks(own)).toBe(own);
     expect(migrateConfig({} as PostextConfig, 8, { content: LEGACY }).codeStyle).toEqual({ blocks: false });
     expect(migrateConfig({} as PostextConfig, 8, { content: 'no fences here' }).codeStyle).toBeUndefined();
     expect(migrateConfig({} as PostextConfig, 8).codeStyle).toEqual({ blocks: false });
-    expect(migrateConfig({} as PostextConfig, 9, { content: LEGACY }).codeStyle).toBeUndefined();
+    // One stored under 9 to 28 keeps the grey of its line numbers (#2432).
+    expect(migrateConfig({} as PostextConfig, 9, { content: LEGACY }).codeStyle).toEqual({ lineNumberColor: { hex: '#8a8a8a', model: 'hex' } });
+    expect(migrateConfig({} as PostextConfig, 29, { content: LEGACY }).codeStyle).toBeUndefined();
     expect(migrateBundleConfig({}, [{}], 8, { content: [LEGACY] }).codeStyle).toEqual({ blocks: false });
   });
 

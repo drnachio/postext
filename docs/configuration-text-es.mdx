@@ -745,7 +745,7 @@ Asegúrate de cargar esa familia antes de componer (consulta [Fuentes personaliz
 
 ## Lectura del Markdown
 
-`markdown.compat` decide si el motor lee GitHub Flavored Markdown además de la sintaxis propia de Postext (desde postext 1.119), y `markdown.mathml`, si lee las fórmulas escritas en MathML (desde postext 1.137). Los dos son ajustes de todo el libro, fuera de `bodyText`; en el Sandbox son **Sintaxis** y **Leer MathML**, en Diseño › Tipografía › Markdown.
+`markdown.compat` decide si el motor lee GitHub Flavored Markdown además de la sintaxis propia de Postext (desde postext 1.119), y `markdown.mathml`, si lee las fórmulas escritas en MathML (desde postext 1.137). Son ajustes de todo el libro, fuera de `bodyText`; en el Sandbox son **Sintaxis** y **Leer MathML**, en Diseño › Tipografía › Markdown.
 
 <table>
   <thead>
@@ -769,6 +769,18 @@ Asegúrate de cargar esa familia antes de componer (consulta [Fuentes personaliz
       <td><code>true</code></td>
       <td>Lee un elemento <code>&lt;math&gt;</code> del texto como la fórmula que dibuja, a partir de su anotación TeX si la tiene (véase <a href="/es/docs/document-format-inline#mathml-en-el-texto">Formato del documento › MathML en el texto</a>). <code>false</code> imprime su marcado como texto, como hasta postext 1.136.</td>
     </tr>
+    <tr>
+      <td><code>trailingSpaceBreaks</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Con <code>'gfm'</code>, dos o más espacios al final de una línea la cortan ahí, igual que una <code>&#92;</code> al final (desde postext 1.149). Los espacios no se imprimen. <code>false</code> une la línea a la siguiente con un espacio, como hasta postext 1.148. La línea que cierra un párrafo y las líneas de un bloque de código conservan sus espacios tal cual.</td>
+    </tr>
+    <tr>
+      <td><code>figurePlacement</code></td>
+      <td><code>'here' | 'auto' | 'top' | 'bottom'</code></td>
+      <td><code>'here'</code></td>
+      <td>Adónde van una imagen sola en su línea y un bloque de diagrama que no tienen <code>placement</code> propio (desde postext 1.149). Una imagen de GitHub con título (<code>![alt](file.png "Caption")</code>) ya es una figura numerada que flota como cualquier recurso; este ajuste mueve también las que no lo tienen. <code>'here'</code> las deja en el texto donde están escritas; <code>'auto'</code>, <code>'top'</code> y <code>'bottom'</code> las hacen flotar como los recursos <code>::ref</code> (véase <a href="/es/docs/document-format-resources#colocación">Formato del documento › Recursos › Colocación</a>).</td>
+    </tr>
   </tbody>
 </table>
 
@@ -777,7 +789,7 @@ Asegúrate de cargar esa familia antes de componer (consulta [Fuentes personaliz
 markdown: { compat: 'none' },
 ```
 
-Las configuraciones guardadas con `configVersion` 22 o anterior se fijan en `markdown: { compat: 'none' }` al leerse (`pinLegacyMarkdown`), salvo que se sepa que sus capítulos no contienen ninguna de estas construcciones, de modo que ningún libro guardado cambia sus páginas (véase [Paquetes escritos por postext 1.4 o anterior](/es/docs/configuration-bundles#paquetes-escritos-por-postext-14-o-anterior)). Las configuraciones guardadas con `configVersion` 26 o anterior se fijan del mismo modo en `markdown: { mathml: false }` (`pinLegacyMathML`) si algún capítulo puede contener `<math`, o si no se pasan los capítulos. Una configuración guardada solo conserva `markdown` cuando `compat` vale `'none'` o `mathml` vale `false`. La línea de comandos lo fija durante una ejecución con `--markdown gfm|none` (véase [Línea de comandos](/es/docs/command-line#opciones-para-cualquier-libro)).
+Las configuraciones guardadas con `configVersion` 22 o anterior se fijan en `markdown: { compat: 'none' }` al leerse (`pinLegacyMarkdown`), salvo que se sepa que sus capítulos no contienen ninguna de estas construcciones, de modo que ningún libro guardado cambia sus páginas (véase [Paquetes escritos por postext 1.4 o anterior](/es/docs/configuration-bundles#paquetes-escritos-por-postext-14-o-anterior)). Las configuraciones guardadas con `configVersion` 26 o anterior se fijan del mismo modo en `markdown: { mathml: false }` (`pinLegacyMathML`) si algún capítulo puede contener `<math`, o si no se pasan los capítulos. Las configuraciones guardadas con `configVersion` 28 o anterior se fijan en `markdown: { trailingSpaceBreaks: false }` (`pinLegacySpaceBreaks`) si algún capítulo puede terminar una línea con dos espacios antes de otra línea del mismo párrafo, o si no se pasan los capítulos. Una configuración guardada solo conserva `markdown` cuando `compat` vale `'none'`, `mathml` o `trailingSpaceBreaks` valen `false`, o `figurePlacement` no vale `'here'`. La línea de comandos lo fija durante una ejecución con `--markdown gfm|none` (véase [Línea de comandos](/es/docs/command-line#opciones-para-cualquier-libro)).
 ### Espaciado entre palabras y saltos de línea dados
 
 Desde postext 1.140, dispones de dos controles de precisión tipográfica en Canvas, HTML, EPUB y PDF:

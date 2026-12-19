@@ -409,13 +409,18 @@ export function stripConfigDefaults(config: PostextConfig): PostextConfig {
   else delete result.glossary;
   // The numbering scope (#2007): `'auto'` is the default.
   if (config.numbering && (config.numbering.scope === undefined || config.numbering.scope === 'auto') && Object.keys(config.numbering).every((k) => k === 'scope')) delete result.numbering;
-  // GitHub-flavoured Markdown (#1950) and MathML (#2105) are read by
-  // default: only `compat: 'none'` and `mathml: false` are kept.
-  if (config.markdown?.compat === 'none' || config.markdown?.mathml === false) {
-    result.markdown = { ...(config.markdown.compat === 'none' ? { compat: 'none' as const } : {}), ...(config.markdown.mathml === false ? { mathml: false } : {}) };
-  } else {
-    delete result.markdown;
-  }
+  // GitHub-flavoured Markdown (#1950), MathML (#2105) and trailing-space
+  // breaks (#2431) are read by default, untitled figures set where they
+  // stand: only what departs from that is kept.
+  const md = config.markdown;
+  const keptMarkdown = md ? {
+    ...(md.compat === 'none' ? { compat: 'none' as const } : {}),
+    ...(md.mathml === false ? { mathml: false } : {}),
+    ...(md.trailingSpaceBreaks === false ? { trailingSpaceBreaks: false } : {}),
+    ...(md.figurePlacement && md.figurePlacement !== 'here' ? { figurePlacement: md.figurePlacement } : {}),
+  } : {};
+  if (Object.keys(keptMarkdown).length > 0) result.markdown = keptMarkdown;
+  else delete result.markdown;
   const strippedCjk = stripCjkDefaults(config.cjk);
   if (strippedCjk) {
     result.cjk = strippedCjk;

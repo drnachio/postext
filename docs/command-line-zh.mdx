@@ -446,7 +446,7 @@ postext check chapters/ --strict --json
 
 `info` 列出整本书的章节清单（标题、字数、文件路径，加上 `--pages` 时附带页码范围）、资源列表以及每个字体族及其解析来源（图书自带、指定文件夹、内置可执行文件、下载缓存或后备字体）。如果 `preset.json` 中配置了 `start` 起始偏移（例如从第 58 页、第 4 章开始的节选本），`info` 会一并标出，且所有命令都会自动从该处起排。
 
-`check` 排版全书并运行与沙盒“检查”面板一致的完整诊断：未闭合的 Markdown、未知的资源/指令/样式、被迫强制处理的布局框、缺失字体、被截断或回退的配置；针对印刷配置图书（或加上 `--preflight`），还会执行印前检查（低分辨率图片、过细发丝线、多色叠印小字、超限总墨量、过于靠近裁切线的文字）。此外，它还会以 `contrast` 列出前景文字在底色上对比度不足的问题（每组颜色报告一次，同时给出屏幕对比度与印刷特性文件纸张上的对比度）。每条问题都会精确定位到章节文件、行号与页码。发现错误时退出码为 `3`，开启 `--strict` 时只要存在任何警告也返回 `3`。
+`check` 排版全书并运行与沙盒“检查”面板一致的完整诊断：未闭合的 Markdown、未知的资源/指令/样式、被迫强制处理的布局框、缺失字体、被截断或回退的配置；针对印刷配置图书（或加上 `--preflight`），还会执行印前检查（低分辨率图片、过细发丝线、多色叠印小字、超限总墨量、过于靠近裁切线的文字）。此外，它还会以 `contrast` 列出前景文字在底色上对比度不足的问题（每组颜色报告一次，同时给出屏幕对比度与印刷特性文件纸张上的对比度）。每条问题都会精确定位到章节文件、行号与页码。发现错误时退出码为 `3`，开启 `--strict` 时只要存在任何警告也返回 `3`。在框内折行的代码行（`codeStyle.overflow: 'wrap'` 下的 `codeOverflow`）作为信息而非警告报告，因为折行正是该设置所要求的；被缩小或截断的行仍是警告（自 postext 1.149 起）。
 
 `pdf`、`html`、`epub` 和 `build` 同样接受 `--strict`，以及带逗号分隔问题列表的 `--fail-on`：图表问题（`syntaxError`、`typeUnsupported`、`hairline`、`textTooSmall`……，也可写作 `diagram.syntaxError`）或任意警告类型（`unknownResourceId`、`missingFont`、`contrast.lowContrast`……）。输出照常写出，但运行以代码 `3` 结束，因此 CI 任务不会再发布图表未能绘制、只留下空框的 PDF：`postext pdf book/ -o book.pdf --fail-on syntaxError,typeUnsupported`。`check` 也接受 `--fail-on`（postext 1.146）。
 
@@ -506,6 +506,7 @@ postext diff base/ book/ --all-variants --images out/diff --summary out/diff.md
     <tr><td><code>--set PATH=VALUE</code></td><td>通过点号路径在本次运行中临时覆盖单项设置（如 <code>--set page.dpi=150</code>、<code>--set bodyText.fontFamily=Lora</code>、<code>--set headings.levels.0.italic=true</code>）。能解析为 JSON 的值（数字、布尔值、对象）按 JSON 解析，其余作字符串处理。可重复使用。</td></tr>
     <tr><td><code>--config FILE</code></td><td>为零散 Markdown 提供配置（或 <code>preset.json</code>），或在已有图书配置之上合并覆盖。</td></tr>
     <tr><td><code>--design FILE</code>, <code>--design-parts LIST</code></td><td>在 <code>--config</code> 与 <code>--set</code> 生效前，将设计文件（来自 <code>postext design</code> 或沙盒）或另一本书的 <code>.postext</code> 设计套用到当前书上。<code>--design-parts LIST</code> 可筛选仅套用指定分组。</td></tr>
+    <tr><td><code>--preset NAME</code></td><td>以一个内置预设作为图书的起点，位于图书自身设置之下、<code>--design</code> 之前。<code>article</code>（也可写作 <code>whitepaper</code>、<code>paper</code>、<code>rfc</code> 和 <code>spec</code>）设定一份只有一章的文档：每页以文档标题作书眉，段落顶格且段间留空，插图和图表浮动到引用它们的那一页（<code>markdown.figurePlacement: 'auto'</code>）。自 postext 1.149 起。</td></tr>
     <tr><td><code>--composition TAG</code></td><td>在 <code>--design</code> 之后套用指定语言的排版惯例规则（<code>es</code>、<code>en-US</code>、<code>en-GB</code>、<code>fr</code>、<code>de</code>，或 <code>auto</code> 取书的语言）。自 postext 1.80 起。</td></tr>
     <tr><td><code>--markdown gfm|none</code></td><td>覆盖书中设置的 <code>markdown.compat</code>：<code>gfm</code> 将 GitHub Flavored Markdown（管道表格、独占一行的图片、分隔线、引用式链接与自动链接）读作表格、图片、分节符和链接；<code>none</code> 沿用 postext 1.119 之前制作的书的读取方式（见<a href="/zh/docs/document-format#来自其他工具的-markdown">来自其他工具的 Markdown</a>）。自 postext 1.119 起。</td></tr>
     <tr><td><code>--variant NAME</code>, <code>--when AXIS=VALUE</code>, <code>--var NAME=VALUE</code></td><td>生成带条件内容的图书的某一个版本：<code>--variant</code> 将 <code>conditions.variants</code> 中的某个变体设为当前版本，每个 <code>--when</code> 在其基础上设定一个轴（包括 <code>--when output=html</code>），每个 <code>--var</code> 设定一个变量。每条命令都会把 <code>output</code> 轴设为自己输出的格式。与 <code>check</code> 搭配时，<code>--all-variants</code> 报告每个已声明变体的警告（参见<a href="/zh/docs/document-format-conditions">条件与变量</a>）。自 postext 1.122 起。在 <code>postext docx</code> 中，<code>--variant</code> 指 Word 变体：那里用 <code>--when</code> 选择版本。在 <code>pdf</code>、<code>html</code>、<code>epub</code>、<code>jats</code>、<code>bits</code>、<code>build</code> 和 <code>diff</code> 中，<code>--all-variants</code> 与 <code>--variants LIST</code> 一次构建或比较所有版本（自 postext 1.132 起）。</td></tr>
@@ -513,6 +514,7 @@ postext diff base/ book/ --all-variants --images out/diff --summary out/diff.md
     <tr><td><code>--hyphenation-exceptions [LANG=]FILE</code></td><td>仅在本次运行中将不拆分词表合并进图书词库，生效顺序位于 <code>--config</code> 之后、<code>--set</code> 之前。格式兼容沙盒导入（<a href="/zh/docs/configuration-language#不拆分的词">不拆分的词</a>）：纯文本词表、TeX 文件中的 <code>{'\\hyphenation{…}'}</code> 块或 JSON。纯文本词表归入 <code>LANG</code>（未指定语言时归入全局）；JSON 对象按语言键名映射词表，键 <code>"*"</code> 作用于所有语言。可重复使用。自 postext 1.81 起。</td></tr>
     <tr><td><code>--resources DIR</code>、<code>--fonts DIR</code>、<code>--name TEXT</code></td><td>为零散 Markdown 指定图片目录、本地字体目录与书名。</td></tr>
     <tr><td><code>--font-dir DIR</code></td><td>补充搜索书内未自带字体的本地目录。可重复使用。</td></tr>
+    <tr><td><code>--system-fonts</code></td><td>在 <code>--font-dir</code> 之后，也到系统及其用户安装字体的文件夹中查找字体（见<a href="#字体">字体</a>）。默认关闭，使同一次构建在每台机器上排出相同的页面。自 postext 1.149 起。</td></tr>
     <tr><td><code>--offline</code></td><td>禁用一切在线字体下载。</td></tr>
     <tr><td><code>--cache-dir DIR</code></td><td>自定义下载字体的本地缓存目录。</td></tr>
     <tr><td><code>--threads N|auto</code></td><td>使用 <code>N</code> 个工作线程并行排版各章（<code>auto</code> 依据书籍篇幅与核心数自动调配），产出页面与单线程完全一致。自 postext 1.89 起。</td></tr>
@@ -526,9 +528,10 @@ postext diff base/ book/ --all-variants --images out/diff --summary out/diff.md
 如果图书自带了字体（`.postext` 文件包内含或零散 Markdown 配合 `--fonts`），`postext` 将严格只使用这些自带字体。对于配置中指定而图书未携带的字体族，`postext` 按以下优先级依次查找：
 
 1. `--font-dir` 指定的本地目录；
-2. 嵌入可执行文件中的内置字体（引擎默认的 EB Garamond 与 Open Sans）；
-3. 本地下载缓存；
-4. [Google Fonts](https://fonts.google.com)（获取完整的静态 TrueType 文件），若 Google Fonts 未收录（如 Commit Mono、FiraGO）则从 [Fontsource](https://fontsource.org) 获取，并写入本地缓存，同一字体族只需下载一次。
+2. 开启 `--system-fonts` 时，用户与系统的字体文件夹：Windows 上先是 `%LOCALAPPDATA%\Microsoft\Windows\Fonts`（右键 › 安装会把字体放在这里），然后是 `C:\Windows\Fonts`；macOS 上是 `~/Library/Fonts`、`/Library/Fonts` 和 `/System/Library/Fonts`；Linux 上是 `~/.local/share/fonts`、`~/.fonts`、`/usr/local/share/fonts` 和 `/usr/share/fonts`；
+3. 嵌入可执行文件中的内置字体（引擎默认的 EB Garamond 与 Open Sans）；
+4. 本地下载缓存；
+5. [Google Fonts](https://fonts.google.com)（获取完整的静态 TrueType 文件），若 Google Fonts 未收录（如 Commit Mono、FiraGO）则从 [Fontsource](https://fontsource.org) 获取，并写入本地缓存，同一字体族只需下载一次。
 
 缺失的字重按标准的 CSS 字体匹配规则解析（500 以上优先匹配更重字重，400 以下优先匹配更轻字重——因此仅有 400 和 700 的字体族在请求 600 或 550 时会选用 700），缺失的斜体回退为正体。页面图像与 PDF 均直接以实有字面渲染，绝不合成伪粗体或伪斜体。
 
@@ -536,11 +539,11 @@ postext diff base/ book/ --all-variants --images out/diff --summary out/diff.md
 
 如果某段文本包含当前字体缺少的字符，系统会回退到其他字体绘制该字符。`postext check` 会扫描每个已加载字体的 `cmap` 表，按字体在全书范围内汇总报告一次 `glyphFallback` 警告；使用 `--json` 时，警告的 `data` 字段会列出缺失字符及其出现次数。
 
-在不读取系统字体的容器或 CI 运行器中，`postext check --json` 会在 `fonts.fallbacks` 中列出页面上每一个被替代的字面：所要求的字面（`requested`：字族、字重、样式）、实际排出它的字面（`resolved`：字族、字重、样式及文件来源），以及首次出现的位置（`at`、`page`）。其 `kind` 为 `missingFamily`、`faceNotLoaded` 或 `glyph`，或者是书本身有意如此、标为 `expected` 的情况：`faceSubstituted`（字族没有的字重或样式，由顶替它的字面排出）和 `bookFallback`（清单中的 `fallback`）。意外的情况同时也是带有相同 `data` 的警告（`missingFont`、`fontFallback`、`glyphFallback`、`glyphFallbackAt`），因此只要出现其中任何一个，`postext check --strict` 就以 `3` 退出；`fonts.unexpected` 是它们的数量。
+除非用 `--system-fonts` 要求，命令行不读取任何系统字体。在容器或 CI 运行器中，`postext check --json` 会在 `fonts.fallbacks` 中列出页面上每一个被替代的字面：所要求的字面（`requested`：字族、字重、样式）、实际排出它的字面（`resolved`：字族、字重、样式及文件来源），以及首次出现的位置（`at`、`page`）。其 `kind` 为 `missingFamily`、`faceNotLoaded` 或 `glyph`，或者是书本身有意如此、标为 `expected` 的情况：`faceSubstituted`（字族没有的字重或样式，由顶替它的字面排出）和 `bookFallback`（清单中的 `fallback`）。意外的情况同时也是带有相同 `data` 的警告（`missingFont`、`fontFallback`、`glyphFallback`、`glyphFallbackAt`），因此只要出现其中任何一个，`postext check --strict` 就以 `3` 退出；`fonts.unexpected` 是它们的数量。
 
 文字由 HarfBuzz 从字体文件测量，与沙盒和任何浏览器相同，因此同一本书在 macOS、Linux、Windows 和浏览器中都会在相同的位置断行。1.117 及以前的版本中，命令行用 Skia 测量，其宽度在不同操作系统之间略有差异；设置 `POSTEXT_MEASURE=skia` 即可恢复这种测量方式，对比两者的结果。
 
-下载缓存默认位于 `~/.cache/postext`（Windows 上为 `%LOCALAPPDATA%\postext\cache`），可通过环境变量 `POSTEXT_CACHE_DIR` 或 `--cache-dir` 更改；`--offline` 会禁止一切网络请求。若某个字体族在所有位置都找不到，`postext` 会以其原名借用 EB Garamond 进行排版（保持图像与 PDF 版面一致）并报出 `missingFont` 警告。随时运行 `postext info` 即可核实每个字体族的实际来源。
+下载缓存默认位于 `~/.cache/postext`（Windows 上为 `%LOCALAPPDATA%\postext\cache`），可通过环境变量 `POSTEXT_CACHE_DIR` 或 `--cache-dir` 更改；`--offline` 会禁止一切网络请求。若某个字体族在所有位置都找不到，`postext` 会以其原名借用 EB Garamond 进行排版（保持图像与 PDF 版面一致）并报出 `missingFont` 警告，警告中会提到 `--font-dir`，未使用 `--system-fonts` 时也会提到它（在 Windows 上还会提到右键 › 安装放置字体的文件夹）。随时运行 `postext info` 即可核实每个字体族的实际来源。
 
 若文件包未附带某款商业授权字体，可以在清单 `fonts` 项中为其指定一个度量相近的开放字体族作为 `fallback`（自 postext 1.42 起）。`postext` 按上述顺序查找该替代字体族，并将对应的字重与倾斜字面以原授权字体族名称嵌入排版与 PDF——不仅版面高度接近原设计，也不会触发 `missingFont` 警告。若文件包中只自带了部分字面（例如仅有正体），则仅缺失的倾斜字面从 `fallback` 中补齐。
 
@@ -645,5 +648,5 @@ pnpm --filter postext-cli build:bin --current
 
 - **HTML 布局模式**：`postext html` 导出的是按屏幕尺寸等比缩放的固定印刷版面；而沙盒的 HTML 预览标签页会根据浏览器窗口宽度动态重排正文。
 - **按章局部排版**（`--chapters`）：命令行仅渲染部分章节时，页码会从所选章节的第一页重新开始计算；沙盒则始终保持整本书的连续页码。
-- **字体来源完全隔离**：命令行只读取图书自带字体、`--font-dir` 目录、内置字体、Google Fonts 与 Fontsource，绝不读取操作系统本机安装的字体，以此确保同一本书在任何机器上排版结果完全一致。
+- **字体来源完全隔离**：命令行只读取图书自带字体、`--font-dir` 目录、内置字体、Google Fonts 与 Fontsource，除非指定 `--system-fonts`，否则不读取操作系统本机安装的字体，以此确保同一本书在任何机器上排版结果完全一致。
 - **成形语言差异**（`shapingLanguage`）：命令行与沙盒和浏览器一样，按书稿指定的语言进行塑形（`bodyText.shapingLanguage: 'document'`，自 postext 1.30 起为默认值），因此断行位置、PDF 和页面图像都与沙盒一致。1.137.1 及以前的版本中，绘制页面图像的 Skia 会忽略语言：若字体为某种语言备有专属字形（例如加泰罗尼亚语的 `l·l`、土耳其语的 `fi`，或英文书中混排中文字体的特定区域数字），图像会在按该语言字形测量的位置上绘制字体的默认字形。1.118 及以前的版本中，命令行对每本书都使用 `shapingLanguage: 'host'` 排版；设置 `POSTEXT_MEASURE=skia` 时，1.137.1 及以前也是如此。

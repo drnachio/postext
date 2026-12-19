@@ -163,6 +163,10 @@ export interface ParseOptions {
    *  thematic breaks section breaks, reference links and autolinks links.
    *  Default `false`: Postext Markdown alone. */
   gfm?: boolean;
+  /** Under `gfm`: two or more spaces ending a line of a paragraph or a
+   *  quotation are a forced line break (`markdown.trailingSpaceBreaks`,
+   *  #2431), as a backslash ending it is. */
+  spaceBreaks?: boolean;
   /** Read MathML (`markdown.mathml`, #2105): each `<math>` element
    *  outside code is rewritten as the TeX formula it draws before the text
    *  is read — `$…$`, or `$$…$$` for a `display="block"` element alone on

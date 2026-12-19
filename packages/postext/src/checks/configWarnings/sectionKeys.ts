@@ -41,7 +41,7 @@ const BODY_TEXT_KEYS = {
   emphasis: true, tashkil: true,
 } satisfies Record<keyof BodyTextConfig, true>;
 const MARKDOWN_KEYS = {
-  compat: true, mathml: true,
+  compat: true, mathml: true, trailingSpaceBreaks: true, figurePlacement: true,
 } satisfies Record<keyof MarkdownConfig, true>;
 const MATH_KEYS = {
   enabled: true, fontSizeScale: true, color: true, marginTop: true, marginBottom: true, indentAfterDisplay: true,

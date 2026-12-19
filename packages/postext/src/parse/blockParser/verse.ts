@@ -36,6 +36,27 @@ export interface VerseParsingDeps {
   /** Under `ParseOptions.gfm` (#1950): the text's link reference
    *  definitions. Reference links and autolinks are read as links. */
   linkDefs?: ReadonlyMap<string, LinkDefinition>;
+  /** `ParseOptions.spaceBreaks` (#2431): the lines {@link breakingRun} is
+   *  told end in two spaces or more end in a forced break. */
+  spaceBreaks?: boolean;
+}
+
+/** `line` without the spaces and tabs that end it. */
+function withoutEndSpaces(line: string): string {
+  let b = line.length;
+  while (b > 0 && (line.charCodeAt(b - 1) === 0x20 || line.charCodeAt(b - 1) === 0x09)) b--;
+  return line.slice(0, b);
+}
+
+/** Whether source line `rawLine` (its `\r` off) ends in two spaces or
+ *  more after some text: CommonMark's other hard line break (§6.7), when
+ *  a line follows it in the block (#2431). */
+export function endsInSpaceBreak(rawLine: string): boolean {
+  const n = rawLine.length;
+  if (n < 3 || rawLine.charCodeAt(n - 1) !== 0x20 || rawLine.charCodeAt(n - 2) !== 0x20) return false;
+  let k = n - 3;
+  while (k >= 0 && rawLine.charCodeAt(k) === 0x20) k--;
+  return k >= 0 && rawLine.charCodeAt(k) !== 0x09;
 }
 
 /** Whether `raw` ends in an odd run of three backslashes or more: its
@@ -105,7 +126,7 @@ function isPlainInlineRun(
 
 export function createVerseParsing(deps: VerseParsingDeps) {
   const {
-    markdown, issues, rawLines, lineOffsets, lineEndOffset, inExerciseText, parse, inline, editing, linkDefs
+    markdown, issues, rawLines, lineOffsets, lineEndOffset, inExerciseText, parse, inline, editing, linkDefs, spaceBreaks
   } = deps;
   // The definitions as part of the key of a kept reading: a reading made
   // before a definition changed is not taken again.
@@ -188,16 +209,23 @@ export function createVerseParsing(deps: VerseParsingDeps) {
    * the block has a break, `literalBreaks` is the reading postext 1.22
    * made of it (every line joined with a space, the backslashes printed).
    * `lineFeedAfter`: a line feed follows the block's last line. `quoted`:
-   * the lines are a quotation's.
+   * the lines are a quotation's. `spaced`: under `spaceBreaks` (#2431),
+   * which lines ended in two spaces or more in the source (see
+   * {@link endsInSpaceBreak}); such a line, when another follows it,
+   * breaks as one ending in a backslash does (the source map gives the
+   * break the place of those spaces).
    */
-  const breakingRun = (written: readonly string[], srcStart: number, srcEnd: number, lineFeedAfter = false, quoted = false): ReturnType<typeof inlineRun> & { literalBreaks?: ContentBlock['literalBreaks'] } => {
+  const breakingRun = (written: readonly string[], srcStart: number, srcEnd: number, lineFeedAfter = false, quoted = false, spaced?: readonly boolean[]): ReturnType<typeof inlineRun> & { literalBreaks?: ContentBlock['literalBreaks'] } => {
     // A backslash before the block marker a line begins with sets the
     // marker as text (#1795).
     const lines = markerEscapedLines(written);
     let raw = '';
+    let broke = false;
     lines.forEach((l, k) => {
-      if (k > 0) raw += lines[k - 1]!.endsWith('\\') ? '\n' : ' ';
-      raw += l;
+      if (k > 0) raw += broke ? '\n' : ' ';
+      const spaceBreak = spaceBreaks === true && spaced?.[k] === true && k < lines.length - 1 && !l.trimEnd().endsWith('\\');
+      raw += spaceBreak ? `${withoutEndSpaces(l)}\\` : l;
+      broke = spaceBreak || l.endsWith('\\');
     });
     // The editing layout (#1788): a backslash that ends the last line,
     // with a line feed after it in the source, is a forced break too.

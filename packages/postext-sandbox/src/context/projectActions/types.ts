@@ -50,7 +50,9 @@ export interface ProjectActions {
   activate: (id: string) => Promise<void>;
   /** A new book: a copy of the one on screen, or a blank one, with
    *  `design` applied to its settings (#1523; its files already stored). */
-  create: (opts: { from: 'current' | 'blank'; name?: string; design?: Design }) => Promise<string>;
+  /** `starter`: a starter preset's id (#2432, `STARTER_PRESETS`), its
+   *  settings under the blank book's. */
+  create: (opts: { from: 'current' | 'blank'; name?: string; design?: Design; starter?: string }) => Promise<string>;
   duplicate: (source: DuplicateSource) => Promise<string>;
   /** Rename a project; `description` replaces its description when given
    *  (blank clears it). On a book in several languages the title is the

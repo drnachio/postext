@@ -6,7 +6,7 @@
 import type { NativeParsedChapter } from '../../knuthPlass/wasm/engine.js';
 import type { ContentBlock, InlineSpan, ParseIssue, ParseOptions } from '../types.js';
 import { trimLine } from '../edges.js';
-import { createVerseParsing } from '../blockParser/verse.js';
+import { createVerseParsing, endsInSpaceBreak } from '../blockParser/verse.js';
 import type { ParseState } from '../blockParser/parseState.js';
 import { keptRunsCheck } from '../blockParser/keptRuns.js';
 import {
@@ -198,6 +198,8 @@ function decodeParsedArena(
 
   const inlineOpts = options?.plusUnderline ? { plusUnderline: true as const } : undefined;
   let breakingRun: ReturnType<typeof createVerseParsing>['breakingRun'] | undefined;
+  // Two spaces ending a line break it (#2431): the lines are read here.
+  const spaceBreaks = options?.gfm === true && options.spaceBreaks === true;
   const getBreakingRun = (): ReturnType<typeof createVerseParsing>['breakingRun'] => {
     if (!breakingRun) {
       const state = {} as ParseState;
@@ -212,6 +214,7 @@ function decodeParsedArena(
         inline: inlineOpts,
         editing: false,
         ...(options?.gfm === true ? { linkDefs: EMPTY_LINK_DEFS } : {}),
+        spaceBreaks,
       }).breakingRun;
     }
     return breakingRun;
@@ -253,17 +256,21 @@ function decodeParsedArena(
         };
       } else if ((flags & BFLAG_TS_INLINE) !== 0) {
         let paraLines: string[];
+        let spaced: boolean[] | undefined;
         if ((flags & BFLAG_MULTILINE) !== 0) {
           const raw = markdown.slice(srcStart, srcEnd).split('\n');
           paraLines = new Array<string>(raw.length);
+          if (spaceBreaks) spaced = new Array<boolean>(raw.length);
           for (let k = 0; k < raw.length; k++) {
             const r = raw[k]!;
-            paraLines[k] = trimLine(r.endsWith('\r') ? r.slice(0, -1) : r);
+            const line = r.endsWith('\r') ? r.slice(0, -1) : r;
+            paraLines[k] = trimLine(line);
+            if (spaced) spaced[k] = endsInSpaceBreak(line);
           }
         } else {
           paraLines = [markdown.slice(textA, textB)];
         }
-        const mapping = getBreakingRun()(paraLines, srcStart, srcEnd, (flags & BFLAG_LINE_FEED_AFTER) !== 0);
+        const mapping = getBreakingRun()(paraLines, srcStart, srcEnd, (flags & BFLAG_LINE_FEED_AFTER) !== 0, false, spaced);
         blocks[i] = {
           type: 'paragraph',
           text: mapping.text,
@@ -496,11 +503,14 @@ function decodeParsedArena(
     if (kind === BLK_BLOCKQUOTE) {
       const raw = markdown.slice(srcStart, srcEnd).split('\n');
       const quoteLines = new Array<string>(raw.length);
+      const spaced = spaceBreaks ? new Array<boolean>(raw.length) : undefined;
       for (let k = 0; k < raw.length; k++) {
         const r = raw[k]!;
-        quoteLines[k] = trimLine(r.endsWith('\r') ? r.slice(0, -1) : r).replace(/^>[ \t\u3000]?/, '');
+        const line = r.endsWith('\r') ? r.slice(0, -1) : r;
+        quoteLines[k] = trimLine(line).replace(/^>[ \t\u3000]?/, '');
+        if (spaced) spaced[k] = endsInSpaceBreak(line);
       }
-      const mapping = getBreakingRun()(quoteLines, srcStart, srcEnd, (flags & BFLAG_LINE_FEED_AFTER) !== 0, true);
+      const mapping = getBreakingRun()(quoteLines, srcStart, srcEnd, (flags & BFLAG_LINE_FEED_AFTER) !== 0, true, spaced);
       blocks[i] = {
         type: 'blockquote',
         text: mapping.text,

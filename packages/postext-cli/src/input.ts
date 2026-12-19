@@ -26,7 +26,7 @@ import {
   type CreateBundleInput,
 } from 'postext/bundle';
 import { CliError, UsageError, type Options } from './args';
-import { applyCompositionConvention, applyDesignFile, parseDesignParts } from './design';
+import { applyCompositionConvention, applyDesignFile, applyStarterPreset, parseDesignParts } from './design';
 import { applyExceptionFiles, parseExceptionsSpec } from './hyphenation';
 import { fontBytes, readFontMeta } from './fonts';
 import type { Reporter } from './log';
@@ -463,12 +463,15 @@ export async function loadBook(inputs: readonly string[], opts: Options, reporte
 }
 
 /** The options every book command reads over a book's own settings, in
- *  order: --design (and --design-parts), --composition, --markdown,
+ *  order: --preset (under them), --design (and --design-parts), --composition, --markdown,
  *  --config (when `applyConfig`: loose Markdown read it already),
  *  --hyphenation-exceptions, --set, then the version to build (--variant,
  *  --when, --var). */
 export async function applyBookOptions(book: Book, opts: Options, reporter: Reporter, applyConfig: boolean): Promise<void> {
   const warn = (message: string) => reporter.warn({ kind: 'bundle', severity: 'warning', message });
+  // A starter preset under the book's settings (#2432).
+  const preset = opts.string('preset');
+  if (preset !== undefined) applyStarterPreset(book, preset);
   // A design file over the book's settings (#1523), before --config and --set.
   const designPath = opts.string('design');
   const designParts = parseDesignParts(opts.string('design-parts'), 'design-parts');
@@ -484,7 +487,7 @@ export async function applyBookOptions(book: Book, opts: Options, reporter: Repo
   const markdown = opts.string('markdown');
   if (markdown !== undefined) {
     if (markdown !== 'gfm' && markdown !== 'none') throw new UsageError(`--markdown takes gfm or none, not "${markdown}"`);
-    book.config = { ...book.config, markdown: { compat: markdown } };
+    book.config = { ...book.config, markdown: { ...book.config.markdown, compat: markdown } };
   }
   // --config over a book's own settings (loose Markdown has it already).
   const configPath = opts.string('config');

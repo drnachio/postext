@@ -732,7 +732,7 @@ bodyText: { fontFamily: "'EB Garamond', Georgia, serif" } // set in EB Garamond
 
 ## Ανάγνωση του Markdown
 
-Το `markdown.compat` ορίζει αν η μηχανή διαβάζει GitHub Flavored Markdown πέρα από τη σύνταξη του Postext (από το postext 1.119) και το `markdown.mathml` αν διαβάζει τύπους γραμμένους σε MathML (από το postext 1.137). Και οι δύο είναι ρυθμίσεις για όλο το βιβλίο, έξω από το `bodyText`. Στο Sandbox είναι τα **Σύνταξη** και **Ανάγνωση MathML**, στο Σχεδίαση › Τυπογραφία › Markdown.
+Το `markdown.compat` ορίζει αν η μηχανή διαβάζει GitHub Flavored Markdown πέρα από τη σύνταξη του Postext (από το postext 1.119) και το `markdown.mathml` αν διαβάζει τύπους γραμμένους σε MathML (από το postext 1.137). Είναι ρυθμίσεις για όλο το βιβλίο, έξω από το `bodyText`. Στο Sandbox είναι τα **Σύνταξη** και **Ανάγνωση MathML**, στο Σχεδίαση › Τυπογραφία › Markdown.
 
 <table>
   <thead>
@@ -756,6 +756,18 @@ bodyText: { fontFamily: "'EB Garamond', Georgia, serif" } // set in EB Garamond
       <td><code>true</code></td>
       <td>Διαβάζει ένα στοιχείο <code>&lt;math&gt;</code> του κειμένου ως τον τύπο που σχεδιάζει, από την επισημείωση TeX του όταν έχει (βλ. <a href="/el/docs/document-format-inline#mathml-μέσα-στο-κείμενο">Μορφή εγγράφου › MathML μέσα στο κείμενο</a>). Το <code>false</code> τυπώνει τη σήμανσή του ως κείμενο, όπως έως το postext 1.136.</td>
     </tr>
+    <tr>
+      <td><code>trailingSpaceBreaks</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Με <code>'gfm'</code>, δύο ή περισσότερα κενά στο τέλος μιας γραμμής την αλλάζουν εκεί, όπως ένα <code>&#92;</code> στο τέλος της (από το postext 1.149). Τα κενά δεν τυπώνονται. Το <code>false</code> ενώνει τη γραμμή με την επόμενη με ένα κενό, όπως έως το postext 1.148. Η γραμμή που κλείνει παράγραφο και η γραμμή μέσα σε μπλοκ κώδικα κρατούν τα κενά τους όπως είναι.</td>
+    </tr>
+    <tr>
+      <td><code>figurePlacement</code></td>
+      <td><code>'here' | 'auto' | 'top' | 'bottom'</code></td>
+      <td><code>'here'</code></td>
+      <td>Πού πηγαίνουν μια εικόνα μόνη στη γραμμή της και ένα μπλοκ διαγράμματος χωρίς δικό τους <code>placement</code> (από το postext 1.149). Μια εικόνα GitHub με τίτλο (<code>![alt](file.png "Caption")</code>) είναι ήδη αριθμημένο σχήμα που μετακινείται όπως κάθε πόρος· η ρύθμιση αυτή μετακινεί και όσες δεν έχουν τίτλο. Το <code>'here'</code> τις κρατά στο κείμενο εκεί όπου γράφτηκαν· τα <code>'auto'</code>, <code>'top'</code> και <code>'bottom'</code> τις μετακινούν όπως οι πόροι <code>::ref</code> (βλ. <a href="/el/docs/document-format-resources#τοποθέτηση">Μορφή εγγράφου › Πόροι › Τοποθέτηση</a>).</td>
+    </tr>
   </tbody>
 </table>
 
@@ -764,7 +776,7 @@ bodyText: { fontFamily: "'EB Garamond', Georgia, serif" } // set in EB Garamond
 markdown: { compat: 'none' },
 ```
 
-Οι διαμορφώσεις που αποθηκεύτηκαν με `configVersion` 22 ή παλαιότερο κλειδώνονται σε `markdown: { compat: 'none' }` όταν διαβάζονται (`pinLegacyMarkdown`), εκτός αν είναι γνωστό ότι τα κεφάλαιά τους δεν περιέχουν καμία από αυτές τις δομές, ώστε κανένα αποθηκευμένο βιβλίο να μην αλλάξει σελίδες (βλ. [Πακέτα γραμμένα από το postext 1.4 ή παλαιότερο](/el/docs/configuration-bundles#πακέτα-γραμμένα-από-το-postext-14-ή-παλαιότερο)). Οι διαμορφώσεις που αποθηκεύτηκαν με `configVersion` 26 ή παλαιότερο κλειδώνονται με τον ίδιο τρόπο σε `markdown: { mathml: false }` (`pinLegacyMathML`) όταν κάποιο κεφάλαιο μπορεί να περιέχει `<math` ή όταν τα κεφάλαια δεν δίνονται. Μια αποθηκευμένη διαμόρφωση κρατά το `markdown` μόνο όταν το `compat` είναι `'none'` ή το `mathml` είναι `false`. Η γραμμή εντολών το ορίζει για μία εκτέλεση με `--markdown gfm|none` (βλ. [Γραμμή εντολών](/el/docs/command-line#επιλογές-για-κάθε-βιβλίο)).
+Οι διαμορφώσεις που αποθηκεύτηκαν με `configVersion` 22 ή παλαιότερο κλειδώνονται σε `markdown: { compat: 'none' }` όταν διαβάζονται (`pinLegacyMarkdown`), εκτός αν είναι γνωστό ότι τα κεφάλαιά τους δεν περιέχουν καμία από αυτές τις δομές, ώστε κανένα αποθηκευμένο βιβλίο να μην αλλάξει σελίδες (βλ. [Πακέτα γραμμένα από το postext 1.4 ή παλαιότερο](/el/docs/configuration-bundles#πακέτα-γραμμένα-από-το-postext-14-ή-παλαιότερο)). Οι διαμορφώσεις που αποθηκεύτηκαν με `configVersion` 26 ή παλαιότερο κλειδώνονται με τον ίδιο τρόπο σε `markdown: { mathml: false }` (`pinLegacyMathML`) όταν κάποιο κεφάλαιο μπορεί να περιέχει `<math` ή όταν τα κεφάλαια δεν δίνονται. Οι διαμορφώσεις που αποθηκεύτηκαν με `configVersion` 28 ή παλαιότερο κλειδώνονται σε `markdown: { trailingSpaceBreaks: false }` (`pinLegacySpaceBreaks`) όταν κάποιο κεφάλαιο μπορεί να τελειώνει μια γραμμή με δύο κενά πριν από άλλη γραμμή της ίδιας παραγράφου ή όταν τα κεφάλαια δεν δίνονται. Μια αποθηκευμένη διαμόρφωση κρατά το `markdown` μόνο όταν το `compat` είναι `'none'`, όταν το `mathml` ή το `trailingSpaceBreaks` είναι `false` ή όταν το `figurePlacement` δεν είναι `'here'`. Η γραμμή εντολών το ορίζει για μία εκτέλεση με `--markdown gfm|none` (βλ. [Γραμμή εντολών](/el/docs/command-line#επιλογές-για-κάθε-βιβλίο)).
 ### Διάστημα λέξεων και καθορισμένες αλλαγές γραμμής
 
 Από το postext 1.140, τα `wordSpacing`, `minWordSpacing` και `maxWordSpacing` ρυθμίζουν το διάστημα λέξεων σε κείμενο, στιλ, επικεφαλίδες και πλαίσια, ενώ το `{breaks="..."}` (με `lineBreakHash` / `stampGivenBreakHashes`) διατηρεί ακριβείς αλλαγές γραμμής με ακέραιη αντιγραφή κειμένου σε PDF (`/ActualText`) και HTML.

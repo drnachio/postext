@@ -219,8 +219,8 @@ function optionsKey(options: ParseOptions | undefined): string {
   const scores = options?.scores !== false, diagrams = options?.diagrams !== false; // #1958
   const plus = options?.plusUnderline === true;
   const editing = options?.editing === true;
-  const gfm = options?.gfm === true, mathml = options?.mathml === true, when = (options?.conditions?.key ?? '') + (options?.glossary?.key ?? '') + quotePairsKey(options?.quotes) + (options?.diagramInputs ? `[${options.diagramInputs.join(',')}]` : ''); // #1950, #1960, #1961, #1965, #1969
-  return fences && !indented && scores && diagrams && !plus && !editing && !gfm && !mathml && !when ? '' : `${fences ? 'f' : 'n'}${indented ? 'i' : ''}${scores ? '' : 'c'}${diagrams ? '' : 'd'}${plus ? 'u' : ''}${editing ? 'e' : ''}${gfm ? 'g' : ''}${mathml ? 'm' : ''}${when ? `w${when}` : ''}`;
+  const gfm = options?.gfm === true, spaces = gfm && options?.spaceBreaks === true, mathml = options?.mathml === true, when = (options?.conditions?.key ?? '') + (options?.glossary?.key ?? '') + quotePairsKey(options?.quotes) + (options?.diagramInputs ? `[${options.diagramInputs.join(',')}]` : ''); // #1950, #1960, #1961, #1965, #1969
+  return fences && !indented && scores && diagrams && !plus && !editing && !gfm && !mathml && !when ? '' : `${fences ? 'f' : 'n'}${indented ? 'i' : ''}${scores ? '' : 'c'}${diagrams ? '' : 'd'}${plus ? 'u' : ''}${editing ? 'e' : ''}${gfm ? 'g' : ''}${spaces ? 's' : ''}${mathml ? 'm' : ''}${when ? `w${when}` : ''}`;
 }
 
 function parseMemoLookup(markdown: string, options?: ParseOptions): { blocks: ContentBlock[]; issues: ParseIssue[] } {
@@ -472,6 +472,8 @@ function parseBlocksTs(markdown: string, options?: ParseOptions): { blocks: Cont
   const editing = options?.editing === true;
   // GitHub-flavoured Markdown (#1950): the text's link definitions.
   const gfmDefs = options?.gfm === true ? collectLinkDefinitions(markdown) : undefined;
+  // Two spaces ending a line break it (#2431).
+  const spaceBreaks = options?.gfm === true && options.spaceBreaks === true;
   const blocks: ContentBlock[] = [];
   const issues: ParseIssue[] = [];
   const rawLines = markdown.split('\n');
@@ -511,7 +513,7 @@ function parseBlocksTs(markdown: string, options?: ParseOptions): { blocks: Cont
   const {
     inlineRun, breakingRun, parseVerse, containerStack
   } = createVerseParsing({
-    markdown, issues, rawLines, lineOffsets, lineEndOffset, inExerciseText, parse, inline, editing, ...(gfmDefs ? { linkDefs: gfmDefs.defs } : {})
+    markdown, issues, rawLines, lineOffsets, lineEndOffset, inExerciseText, parse, inline, editing, ...(gfmDefs ? { linkDefs: gfmDefs.defs } : {}), spaceBreaks
   });
 
   const {
@@ -538,11 +540,11 @@ function parseBlocksTs(markdown: string, options?: ParseOptions): { blocks: Cont
   const { parseHeadingLine } = createHeadingLines({
     markdown, parse, blocks, issues, lineOffsets, lineEndOffset, scopeSlot, inline, editing
   });
-  const { parseListOrQuote } = createListLines({ parse, blocks, rawLines, lineOffsets, lineEndOffset, breakingRun, editing });
+  const { parseListOrQuote } = createListLines({ parse, blocks, rawLines, lineOffsets, lineEndOffset, breakingRun, editing, spaceBreaks });
   const gfmBlocks = gfmDefs ? createGfmBlocks({ parse, blocks, rawLines, lineOffsets, lineEndOffset, defs: gfmDefs }) : undefined;
   const { parseParagraph } = createParagraphLines({
     parse, fences, blocks, rawLines, lineOffsets, lineEndOffset, breakingRun, isPageFenceLine,
-    hasClosingFence, editing, ...(gfmBlocks ? { gfmInterrupts: gfmBlocks.gfmInterrupts } : {})
+    hasClosingFence, editing, ...(gfmBlocks ? { gfmInterrupts: gfmBlocks.gfmInterrupts } : {}), spaceBreaks
   });
 
   while (parse.i < rawLines.length) {

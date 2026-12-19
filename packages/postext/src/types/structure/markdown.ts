@@ -31,7 +31,31 @@ export interface MarkdownConfig {
    *  as text, as up to postext 1.136; books stored before then whose text
    *  holds `<math` are pinned to it when they are read. */
   mathml?: boolean;
+  /** Under `compat: 'gfm'`: two or more spaces at the end of a line of a
+   *  paragraph or a quotation end the line there (#2431), as a backslash
+   *  does (CommonMark's hard line break). Default `true`. `false` joins
+   *  the next line with a space, as up to postext 1.148; books stored
+   *  before then whose text has such a line are pinned to it when they
+   *  are read. `bodyText.hardLineBreaks: false` turns these breaks off
+   *  with the backslash ones. */
+  trailingSpaceBreaks?: boolean;
+  /** Where an image alone on its line without a title, and a diagram fence
+   *  without a caption, are set (#2431). Both make an unnumbered picture
+   *  with no caption (an image with a title, a fence with a `caption`, is
+   *  a numbered figure and floats as figures do):
+   *  - `'here'` (the default): where it stands in the text, as up to
+   *    postext 1.148; when it does not fit under the text before it, it
+   *    starts the next column and leaves the rest of this one empty;
+   *  - `'auto'`: floated as a figure is, to the first place it fits, with
+   *    the text going on around it;
+   *  - `'top'` / `'bottom'`: floated to the top or the foot of a column.
+   *  A fence's own `placement` attribute wins. */
+  figurePlacement?: MarkdownFigurePlacement;
 }
+
+/** Where an untitled image or uncaptioned diagram is set
+ *  (`markdown.figurePlacement`, #2431). */
+export type MarkdownFigurePlacement = 'here' | 'auto' | 'top' | 'bottom';
 
 /** What a thematic break (`---`, `***`, `___` alone on a line) prints
  *  when GitHub-flavoured Markdown is read (`markdown.compat: 'gfm'`):

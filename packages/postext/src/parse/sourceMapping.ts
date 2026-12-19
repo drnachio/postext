@@ -301,10 +301,18 @@ export function computeSourceMap(
       // Forced break: the plain char stands for the `\\` pair in the source
       // (a title, a snippet) — with the spaces and the one newline after it
       // that the break swallowed, but not the next line's indentation — or
-      // for a backslash ending a line (a snippet).
+      // for a backslash ending a line (a snippet), or for the spaces ending
+      // one (#2431).
       let typedAfter = 0;
       if (typed) while (plainText.charCodeAt(p + 1 + typedAfter) === 0x20) typedAfter++;
       const breakAt = (i: number): number => {
+        // Two spaces or more ending the line (#2431, `endsInSpaceBreak`).
+        if (markdown[i] === ' ' && markdown[i + 1] === ' ') {
+          let j = i + 2;
+          while (j < blockSrcEnd && markdown[j] === ' ') j++;
+          if (markdown[j] === '\r' && markdown[j + 1] === '\n') return j + 2 - i;
+          return markdown[j] === '\n' ? j + 1 - i : 0;
+        }
         if (markdown[i] !== '\\') return 0;
         if (markdown[i + 1] === '\\') {
           let j = i + 2;
