@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "bulaq-framed-page",
-  "sourceHash": "51123788f79fac92ac5335671e8c6be6575b56505f10c96bcd8e729335456605",
+  "sourceHash": "fe798f909b68bac32d5384e58a7d0777101f4310bd9afe40b28ff81faa364f56",
   "engine": {
-    "postext": "1.137.6",
-    "postextPdf": "1.137.6",
+    "postext": "1.149.0",
+    "postextPdf": "1.149.0",
     "source": "npm"
   },
-  "chrome": "159.0.8154.59",
-  "capturedAt": "2026-12-15T05:57:55.267Z",
+  "chrome": "159.0.8154.108",
+  "capturedAt": "2026-12-19T09:48:23.006Z",
   "variants": {
     "en": {
-      "hash8": "e9b4fc33",
+      "hash8": "a31f13b5",
       "vdtHash": "bd7687a926254dfd08116e90fb5c416f6d65b58c",
       "timings": {
-        "importMs": 598,
-        "fontsMs": 155,
-        "buildMs": 115,
-        "totalMs": 1485,
+        "importMs": 208,
+        "fontsMs": 662,
+        "buildMs": 106,
+        "totalMs": 1606,
         "builds": 1
       },
       "specimen": {
@@ -142,12 +142,12 @@
       },
       "pdf": {
         "file": "bulaq-framed-page.pdf",
-        "bytes": 112744,
+        "bytes": 113699,
         "pages": 6
       },
       "sandbox": {
         "file": "bulaq-framed-page.postext",
-        "bytes": 34681,
+        "bytes": 34639,
         "folio": "f0e8d544",
         "chapters": [
           {
@@ -289,8 +289,6 @@
           "paragraphStyles[].fontSize",
           "paragraphStyles[].fontWeight",
           "paragraphStyles[].hyphenation",
-          "paragraphStyles[].hyphenation.enabled",
-          "paragraphStyles[].hyphenation.locale",
           "paragraphStyles[].id",
           "paragraphStyles[].lineHeight",
           "paragraphStyles[].marginBottom",
@@ -311,7 +309,7 @@
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 429,
+        "configLeaves": 428,
         "designElements": 22,
         "directives": [
           ":::callout",
@@ -385,9 +383,9 @@
         },
         "findings": [
           {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.59: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -403,13 +401,13 @@
       }
     },
     "es": {
-      "hash8": "4addf2a6",
+      "hash8": "da66db55",
       "vdtHash": "ef61347826d570a49e5a29dc6dd8fa13fba0c5bd",
       "timings": {
-        "importMs": 599,
-        "fontsMs": 143,
-        "buildMs": 115,
-        "totalMs": 1487,
+        "importMs": 238,
+        "fontsMs": 96,
+        "buildMs": 103,
+        "totalMs": 1132,
         "builds": 1
       },
       "specimen": {
@@ -534,12 +532,12 @@
       },
       "pdf": {
         "file": "bulaq-framed-page.pdf",
-        "bytes": 113501,
+        "bytes": 114457,
         "pages": 6
       },
       "sandbox": {
         "file": "bulaq-framed-page.postext",
-        "bytes": 34678,
+        "bytes": 34641,
         "folio": "f0e8d544",
         "chapters": [
           {
@@ -681,8 +679,6 @@
           "paragraphStyles[].fontSize",
           "paragraphStyles[].fontWeight",
           "paragraphStyles[].hyphenation",
-          "paragraphStyles[].hyphenation.enabled",
-          "paragraphStyles[].hyphenation.locale",
           "paragraphStyles[].id",
           "paragraphStyles[].lineHeight",
           "paragraphStyles[].marginBottom",
@@ -703,7 +699,7 @@
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 429,
+        "configLeaves": 428,
         "designElements": 22,
         "directives": [
           ":::callout",
@@ -777,9 +773,9 @@
         },
         "findings": [
           {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.59: pixels may differ"
           },
           {
             "check": "sandbox",

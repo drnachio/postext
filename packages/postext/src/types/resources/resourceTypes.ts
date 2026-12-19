@@ -24,13 +24,22 @@ export interface PostextResource {
 
 /** How a counter renders for a given resource type. The East Asian and
  *  Arabic styles keep their CSS names (`simp-chinese-informal`,
- *  `circled-decimal`, `arabic-indic`…). */
+ *  `circled-decimal`, `arabic-indic`…). The ordered lists' spellings are
+ *  read too (`upper-roman`, `arabic`…), and `一` counts in the numerals of
+ *  the document's language, `壹` in the formal Chinese ones (#2438). */
 export type ResourceCounterFormat =
   | 'decimal'
   | 'roman-lower'
   | 'roman-upper'
   | 'alpha-lower'
   | 'alpha-upper'
+  | 'lower-roman'
+  | 'upper-roman'
+  | 'lower-alpha'
+  | 'upper-alpha'
+  | 'arabic'
+  | '一'
+  | '壹'
   | EastAsianNumeralStyle
   | ArabicNumeralStyle
   | CyrillicNumeralStyle;

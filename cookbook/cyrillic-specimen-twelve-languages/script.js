@@ -53,9 +53,9 @@ const bodyText = { // config.bodyText
 const passages = [ // config.paragraphStyles
   { id: 'article', firstLineIndent: pt(0), marginBottom: pt(LEAD / 2) },
   { id: 'line', fontSize: pt(11.2), lineHeight: pt(LEAD), textAlign: 'left',
-    italicColor: col('red'), hyphenation: { enabled: false }, marginBottom: pt(LEAD / 2) },
+    italicColor: col('red'), hyphenation: false, marginBottom: pt(LEAD / 2) },
   { id: 'abc', ...face(SANS, 8.4, 400, 'muted'), lineHeight: pt(11.4), textAlign: 'left',
-    hyphenation: { enabled: false } },
+    hyphenation: false },
 ];
 // #endregion
 
@@ -97,7 +97,7 @@ const tile = (ink, i) => {
   const letter = ink === 'cream' ? 'red' : ink === 'ochre' ? 'ink' : 'cream';
   return [{ kind: 'box', id: `tile-${i}`, style: { backgroundColor: col(ink) }, placement: place },
     text(`letter-${i}`, `{attr.l${i + 1}}`, face(SERIF, 108, 900, letter, { align: 'center',
-      verticalAlign: 'center', lineHeight: 1 }), place)];
+      verticalAlign: 'middle', lineHeight: 1 }), place)];
 };
 const cover = { id: 'cover', breakBefore: { enabled: true, parity: 'any' },
   header: { elements: [] }, footer: { elements: [] },
@@ -114,13 +114,13 @@ const cover = { id: 'cover', breakBefore: { enabled: true, parity: 'any' },
 const tabs = (...at) => at.map((x) => ({ position: mm(x), align: 'start' }));
 const formsStyles = [ // config.paragraphStyles
   { id: 'forms', fontSize: pt(29), lineHeight: pt(3 * LEAD), textAlign: 'left',
-    tabStops: tabs(26, 78), hyphenation: { enabled: false } },
+    tabStops: tabs(26, 78), hyphenation: false },
   { id: 'weights', fontSize: pt(15.5), lineHeight: pt(2 * LEAD), textAlign: 'left',
-    hyphenation: { enabled: false } },
+    hyphenation: false },
   { id: 'cuts', fontSize: pt(12), lineHeight: pt(1.5 * LEAD), textAlign: 'left',
-    tabStops: tabs(23.5), hyphenation: { enabled: false } },
+    tabStops: tabs(23.5), hyphenation: false },
   { id: 'colophon', ...face(SANS, 7.8, 400, 'muted'), lineHeight: pt(11), textAlign: 'left',
-    marginTop: pt(3 * LEAD), hyphenation: { locale: LANG, enabled: false } },
+    marginTop: pt(3 * LEAD), hyphenation: false },
 ];
 // #endregion
 

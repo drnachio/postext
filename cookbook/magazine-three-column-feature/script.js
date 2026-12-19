@@ -66,7 +66,7 @@ const pull = { id: 'pull', placement: 'top', columns: 2, backgroundEnabled: fals
     firstLineIndent: pt(0) } };
 const visit = { id: 'visit', placement: 'top', // one column, at the head of the next free one
   background: col('tint'), padding: { top: mm(4), right: mm(4), bottom: mm(4), left: mm(4) },
-  titleStyle: { ...label, fontWeight: 700, fontSize: pt(8.5), letterSpacing: pt(1.4),
+  titleStyle: { fontFamily: label.fontFamily, textTransform: label.textTransform, fontWeight: 700, fontSize: pt(8.5), letterSpacing: pt(1.4),
     color: col('sea'), gap: mm(2) },
   body: { fontFamily: 'Barlow Condensed', fontWeight: 500, fontSize: pt(9.6),
     lineHeight: pt(12.4), textAlign: 'left', hyphenation: false, boldColor: col('sea'),
@@ -191,7 +191,7 @@ const config = {
   calloutStyles: [pull, visit],
   chipStyles: [{ id: 'end', background: col('sea'), borderWidth: pt(0), borderRadius: pt(0),
     fontSize: em(0.6), paddingX: em(0.5), paddingY: em(0), gap: em(0.6) }], // a square
-  captionStyle: { fontFamily: 'Barlow Condensed', fontWeight: 500, fontSize: pt(8.6),
+  captionStyle: { fontFamily: 'Barlow Condensed', fontSize: pt(8.6),
     lineHeight: pt(10.6), color: col('ink'), gap: mm(2),
     note: { fontSize: pt(7), color: col('muted'), gap: mm(0.5) } },
   paragraphStyles: [{ id: 'colophon', fontFamily: 'Barlow Condensed', fontWeight: 500,

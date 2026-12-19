@@ -134,12 +134,12 @@ const config = {
   paragraphStyles: [
     { id: 'byline', ...sans(8.5, 400, 'muted'), firstLineIndent: pt(0), textAlign: 'left' }, lede,
     { id: 'imprint', ...sans(7.5, 400, 'muted'), lineHeight: pt(10), firstLineIndent: pt(0),
-      textAlign: 'left', marginTop: pt(LEAD * 0.5), hyphenation: { enabled: false } }],
+      textAlign: 'left', marginTop: pt(LEAD * 0.5), hyphenation: false }],
   tableStyle: { rules: 'horizontal', borderColor: col('rule'), borderWidth: pt(0.5),
     headerBackground: col('aegean'), headerColor: col('paper'), headerFontFamily: HEAD,
     headerFontSize: pt(8.5), bodyFontFamily: HEAD, bodyFontSize: pt(9), bodyColor: col('ink'),
     cellPadding: mm(1.2), figureStyle: 'tabular' },
-  captionStyle: { ...sans(8.5, 400), gap: mm(1.5),
+  captionStyle: { fontFamily: HEAD, fontSize: pt(8.5), color: col('ink'), gap: mm(1.5),
     note: { fontSize: pt(7.5), color: col('muted') } },
   header: { elements: [] }, footer: { elements: [] },
 };

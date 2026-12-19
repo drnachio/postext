@@ -301,7 +301,7 @@ const unionOf = (rs: readonly Rect[]): Rect | null => {
   return { x, y, width: Math.max(...rs.map((r) => r.x + r.width)) - x, height: Math.max(...rs.map((r) => r.y + r.height)) - y };
 };
 
-const targetOf = (p: ElementPlacement | undefined): string | undefined => {
+const targetOf = (p: Pick<ElementPlacement, 'anchor'> | undefined): string | undefined => {
   const to = p?.anchor?.to;
   return typeof to === 'string' && to.startsWith('#') && to.length > 1 ? to.slice(1) : undefined;
 };
@@ -483,7 +483,7 @@ export function planExtractModule(input: {
   const toGroup = (n: string): string | undefined => (inside.has(baseOf(n)) ? groupName : undefined);
   // What hung from a frame that moved hangs from the group's box, shifted
   // by as much as that frame's edge stood from the box's.
-  const shifted = <T extends { placement?: ElementPlacement }>(item: T): T => {
+  const shifted = <T extends { placement?: Pick<ElementPlacement, 'anchor' | 'offset'> }>(item: T): T => {
     const t = targetOf(item.placement);
     if (t === undefined || !inside.has(baseOf(t)) || !item.placement) return item;
     const from = unionOf(rectsOf(baseOf(t))) ?? box;

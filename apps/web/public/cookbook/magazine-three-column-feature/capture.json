@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "magazine-three-column-feature",
-  "sourceHash": "522eae77fbf063d064b24ff5c830eb6cf3827244c369197e5067fff20ff9980f",
+  "sourceHash": "f99c40e8198905351b0804f4a58c4233cd622bb347c62845cf0ac16575e78c08",
   "engine": {
-    "postext": "1.137.12",
+    "postext": "1.149.0",
     "source": "npm"
   },
-  "chrome": "159.0.8154.59",
-  "capturedAt": "2026-12-15T14:36:54.161Z",
+  "chrome": "159.0.8154.108",
+  "capturedAt": "2026-12-19T09:50:11.167Z",
   "variants": {
     "en": {
-      "hash8": "3ee3d3df",
+      "hash8": "ae270e78",
       "vdtHash": "e69ed2ad25397544178518d6a4a7d191dfd54ca7",
       "timings": {
-        "importMs": 407,
-        "fontsMs": 72,
-        "buildMs": 90,
-        "totalMs": 1295,
+        "importMs": 110,
+        "fontsMs": 87,
+        "buildMs": 79,
+        "totalMs": 989,
         "builds": 1
       },
       "specimen": {
@@ -138,7 +138,7 @@
       },
       "sandbox": {
         "file": "magazine-three-column-feature.postext",
-        "bytes": 1895106,
+        "bytes": 1895291,
         "folio": "579e6f1a",
         "chapters": [
           {
@@ -200,7 +200,6 @@
           "calloutStyles[].stripe.side",
           "calloutStyles[].stripe.width",
           "calloutStyles[].titleStyle",
-          "calloutStyles[].titleStyle.align",
           "calloutStyles[].titleStyle.color",
           "calloutStyles[].titleStyle.fontFamily",
           "calloutStyles[].titleStyle.fontSize",
@@ -214,7 +213,6 @@
           "captionStyle.color",
           "captionStyle.fontFamily",
           "captionStyle.fontSize",
-          "captionStyle.fontWeight",
           "captionStyle.gap",
           "captionStyle.lineHeight",
           "captionStyle.note",
@@ -345,7 +343,7 @@
           "paragraphStyles",
           "resourceTypes"
         ],
-        "configLeaves": 565,
+        "configLeaves": 562,
         "designElements": 21,
         "directives": [
           "::resource",
@@ -435,9 +433,9 @@
         },
         "findings": [
           {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.59: pixels may differ"
           },
           {
             "check": "sandbox",

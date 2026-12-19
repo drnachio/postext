@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "abai-kazakh-anthology",
-  "sourceHash": "b9ea3b127928ec8cdf6af3eff1a268a4f4489cf0eeac223fc5ddf37a44da9e0e",
+  "sourceHash": "e552e9915d74d78aef564aafcd996ef3954138dce2332d9cd63f5f6b904d0a86",
   "engine": {
-    "postext": "1.139.1",
-    "postextPdf": "1.139.1",
+    "postext": "1.149.0",
+    "postextPdf": "1.149.0",
     "source": "npm"
   },
-  "chrome": "159.0.8154.60",
-  "capturedAt": "2026-12-16T21:15:03.817Z",
+  "chrome": "159.0.8154.108",
+  "capturedAt": "2026-12-19T09:50:11.004Z",
   "variants": {
     "en": {
-      "hash8": "ca66f4fa",
+      "hash8": "a7c9b0c9",
       "vdtHash": "21f3066921c1dcc16e9ef9ae7ebbf043881823c4",
       "timings": {
-        "importMs": 893,
-        "fontsMs": 30,
-        "buildMs": 43,
-        "totalMs": 1913,
+        "importMs": 325,
+        "fontsMs": 32,
+        "buildMs": 33,
+        "totalMs": 1262,
         "builds": 1
       },
       "specimen": {
@@ -172,7 +172,7 @@
       },
       "sandbox": {
         "file": "abai-kazakh-anthology.postext",
-        "bytes": 27433,
+        "bytes": 27464,
         "folio": "eccd8238",
         "chapters": [
           {
@@ -232,7 +232,6 @@
           "footer.elements[].placement",
           "footnotes",
           "footnotes.color",
-          "footnotes.fontFamily",
           "footnotes.fontSize",
           "footnotes.lineHeight",
           "footnotes.separator",
@@ -295,8 +294,6 @@
           "paragraphStyles[].fontFamily",
           "paragraphStyles[].fontSize",
           "paragraphStyles[].hyphenation",
-          "paragraphStyles[].hyphenation.enabled",
-          "paragraphStyles[].hyphenation.locale",
           "paragraphStyles[].id",
           "paragraphStyles[].lineHeight",
           "paragraphStyles[].marginTop",
@@ -344,7 +341,7 @@
           "paragraphStyles",
           "toc"
         ],
-        "configLeaves": 510,
+        "configLeaves": 508,
         "designElements": 28,
         "directives": [
           ":::toc",
@@ -423,6 +420,11 @@
         },
         "findings": [
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.60: pixels may differ"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "bundle locale kk, the document's language: en names its resource types otherwise"
@@ -451,13 +453,13 @@
       }
     },
     "es": {
-      "hash8": "a8a30cda",
+      "hash8": "ee23b672",
       "vdtHash": "4913b1cf9215bfc4df7b37babb429c2e4f4cc05c",
       "timings": {
-        "importMs": 904,
-        "fontsMs": 31,
-        "buildMs": 43,
-        "totalMs": 1914,
+        "importMs": 325,
+        "fontsMs": 30,
+        "buildMs": 35,
+        "totalMs": 1248,
         "builds": 1
       },
       "specimen": {
@@ -612,7 +614,7 @@
       },
       "sandbox": {
         "file": "abai-kazakh-anthology.postext",
-        "bytes": 27467,
+        "bytes": 27500,
         "folio": "eccd8238",
         "chapters": [
           {
@@ -672,7 +674,6 @@
           "footer.elements[].placement",
           "footnotes",
           "footnotes.color",
-          "footnotes.fontFamily",
           "footnotes.fontSize",
           "footnotes.lineHeight",
           "footnotes.separator",
@@ -735,8 +736,6 @@
           "paragraphStyles[].fontFamily",
           "paragraphStyles[].fontSize",
           "paragraphStyles[].hyphenation",
-          "paragraphStyles[].hyphenation.enabled",
-          "paragraphStyles[].hyphenation.locale",
           "paragraphStyles[].id",
           "paragraphStyles[].lineHeight",
           "paragraphStyles[].marginTop",
@@ -784,7 +783,7 @@
           "paragraphStyles",
           "toc"
         ],
-        "configLeaves": 510,
+        "configLeaves": 508,
         "designElements": 28,
         "directives": [
           ":::toc",
@@ -863,6 +862,11 @@
         },
         "findings": [
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.60: pixels may differ"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "bundle locale kk, the document's language: es names its resource types otherwise"
@@ -891,13 +895,13 @@
       }
     },
     "ru": {
-      "hash8": "63b83435",
+      "hash8": "fae39bf3",
       "vdtHash": "e68b26e81f8f12ba2e6b1b324cb1b80f3e9c26f4",
       "timings": {
-        "importMs": 890,
-        "fontsMs": 30,
-        "buildMs": 47,
-        "totalMs": 1884,
+        "importMs": 328,
+        "fontsMs": 32,
+        "buildMs": 36,
+        "totalMs": 1283,
         "builds": 1
       },
       "specimen": {
@@ -1052,7 +1056,7 @@
       },
       "sandbox": {
         "file": "abai-kazakh-anthology.postext",
-        "bytes": 27558,
+        "bytes": 27591,
         "folio": "eccd8238",
         "chapters": [
           {
@@ -1112,7 +1116,6 @@
           "footer.elements[].placement",
           "footnotes",
           "footnotes.color",
-          "footnotes.fontFamily",
           "footnotes.fontSize",
           "footnotes.lineHeight",
           "footnotes.separator",
@@ -1175,8 +1178,6 @@
           "paragraphStyles[].fontFamily",
           "paragraphStyles[].fontSize",
           "paragraphStyles[].hyphenation",
-          "paragraphStyles[].hyphenation.enabled",
-          "paragraphStyles[].hyphenation.locale",
           "paragraphStyles[].id",
           "paragraphStyles[].lineHeight",
           "paragraphStyles[].marginTop",
@@ -1224,7 +1225,7 @@
           "paragraphStyles",
           "toc"
         ],
-        "configLeaves": 510,
+        "configLeaves": 508,
         "designElements": 28,
         "directives": [
           ":::toc",
@@ -1302,6 +1303,11 @@
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.60: pixels may differ"
+          },
           {
             "check": "sandbox",
             "severity": "info",

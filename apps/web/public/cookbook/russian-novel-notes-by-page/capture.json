@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "russian-novel-notes-by-page",
-  "sourceHash": "5f6b9862c4f9c8dfcc9a13cc79c3790720c591d9dd1e28b00fd82ef614097394",
+  "sourceHash": "a334cd1f96683f5d2e6469c6dc44f0b36b96733f08620100f12ff4150966d877",
   "engine": {
-    "postext": "1.139.1",
-    "postextPdf": "1.139.1",
+    "postext": "1.149.0",
+    "postextPdf": "1.149.0",
     "source": "npm"
   },
-  "chrome": "159.0.8154.60",
-  "capturedAt": "2026-12-16T19:54:31.288Z",
+  "chrome": "159.0.8154.108",
+  "capturedAt": "2026-12-19T09:48:23.676Z",
   "variants": {
     "en": {
-      "hash8": "8261ed8e",
+      "hash8": "831251b2",
       "vdtHash": "7ed8b7eb8c419c159a153b97b297da9ba043f945",
       "timings": {
-        "importMs": 883,
-        "fontsMs": 31,
-        "buildMs": 32,
-        "totalMs": 1917,
+        "importMs": 290,
+        "fontsMs": 29,
+        "buildMs": 24,
+        "totalMs": 1191,
         "builds": 1
       },
       "specimen": {
@@ -145,7 +145,7 @@
       },
       "sandbox": {
         "file": "russian-novel-notes-by-page.postext",
-        "bytes": 56694,
+        "bytes": 56433,
         "folio": "d85d72dd",
         "chapters": [
           {
@@ -279,8 +279,6 @@
           "paragraphStyles[].firstLineIndent",
           "paragraphStyles[].fontSize",
           "paragraphStyles[].hyphenation",
-          "paragraphStyles[].hyphenation.enabled",
-          "paragraphStyles[].hyphenation.locale",
           "paragraphStyles[].id",
           "paragraphStyles[].italicColor",
           "paragraphStyles[].lineHeight",
@@ -365,9 +363,9 @@
         },
         "findings": [
           {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.60: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -383,13 +381,13 @@
       }
     },
     "es": {
-      "hash8": "957661f4",
+      "hash8": "66e94cdf",
       "vdtHash": "1a75e0b0dfcc6fab113e6b93764049b7771a4a3f",
       "timings": {
-        "importMs": 859,
-        "fontsMs": 26,
-        "buildMs": 31,
-        "totalMs": 1899,
+        "importMs": 183,
+        "fontsMs": 28,
+        "buildMs": 26,
+        "totalMs": 1180,
         "builds": 1
       },
       "specimen": {
@@ -517,7 +515,7 @@
       },
       "sandbox": {
         "file": "russian-novel-notes-by-page.postext",
-        "bytes": 56696,
+        "bytes": 56440,
         "folio": "d85d72dd",
         "chapters": [
           {
@@ -651,8 +649,6 @@
           "paragraphStyles[].firstLineIndent",
           "paragraphStyles[].fontSize",
           "paragraphStyles[].hyphenation",
-          "paragraphStyles[].hyphenation.enabled",
-          "paragraphStyles[].hyphenation.locale",
           "paragraphStyles[].id",
           "paragraphStyles[].italicColor",
           "paragraphStyles[].lineHeight",
@@ -737,9 +733,9 @@
         },
         "findings": [
           {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.60: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -755,13 +751,13 @@
       }
     },
     "ru": {
-      "hash8": "6fd2ff55",
+      "hash8": "7520be4a",
       "vdtHash": "c68316d858283a467929ae16418d8576047ee955",
       "timings": {
-        "importMs": 871,
-        "fontsMs": 26,
-        "buildMs": 33,
-        "totalMs": 1902,
+        "importMs": 204,
+        "fontsMs": 27,
+        "buildMs": 24,
+        "totalMs": 1104,
         "builds": 1
       },
       "specimen": {
@@ -889,7 +885,7 @@
       },
       "sandbox": {
         "file": "russian-novel-notes-by-page.postext",
-        "bytes": 56677,
+        "bytes": 56425,
         "folio": "d85d72dd",
         "chapters": [
           {
@@ -1023,8 +1019,6 @@
           "paragraphStyles[].firstLineIndent",
           "paragraphStyles[].fontSize",
           "paragraphStyles[].hyphenation",
-          "paragraphStyles[].hyphenation.enabled",
-          "paragraphStyles[].hyphenation.locale",
           "paragraphStyles[].id",
           "paragraphStyles[].italicColor",
           "paragraphStyles[].lineHeight",
@@ -1109,9 +1103,9 @@
         },
         "findings": [
           {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.60: pixels may differ"
           },
           {
             "check": "sandbox",

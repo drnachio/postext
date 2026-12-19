@@ -67,7 +67,7 @@ const calloutStyles = [
 // #region opener: a navy band off the top of the page, the kicker and title on it
 const at = (to, edge, x = 0, y = 0) => ({ anchor: { to, edge }, offset: { x: mm(x), y: mm(y) } });
 const BAND = 62; // mm from the trim top to the foot of the band
-const opener = { enabled: true, minHeight: mm(BAND - 22 + 7), marginBottom: pt(0), slot: {
+const opener = { enabled: true, minHeight: mm(BAND - 22 + 7), slot: {
   elements: [
     { kind: 'box', id: 'band', style: { backgroundColor: col('band') },
       placement: { ...at('bleed', 'top-left'), size: { width: 'fill', height: mm(BAND + 3) } } },

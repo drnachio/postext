@@ -227,7 +227,9 @@ function normalizeRules(raw: unknown): FrameRulesConfig | undefined {
 
 export function normalizeGroup(entry: NamedEntry<FrameGroupConfig>, grid: Required<PageTemplateGrid> | undefined): ResolvedFrameGroup {
   const g = entry.value as FrameGroupConfig & Record<string, unknown>;
-  const placement = isRecord(g.placement) ? g.placement : undefined;
+  // A `{ percent }` width or height stays as written: `groupPlaceable`
+  // reads it as a frame's size (#2438).
+  const placement = isRecord(g.placement) ? g.placement as ResolvedFrameGroup['placement'] : undefined;
   const cell = normalizeCell(g.grid, grid);
   const kind = oneOf(FRAME_GROUP_KINDS, g.kind) ? g.kind : DEFAULT_FRAME_GROUP.kind;
   const gap = dim(g.gap) ?? DEFAULT_FRAME_GROUP.gap;

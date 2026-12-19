@@ -5013,10 +5013,6 @@
     "value": 8.5,
     "unit": "pt"
    },
-   "bodyLineHeight": {
-    "value": 11.5,
-    "unit": "pt"
-   },
    "bodyColor": {
     "hex": "#1c1f22",
     "model": "hex",
@@ -5070,7 +5066,6 @@
   "footnotes": {
    "placement": "chapterEnd",
    "chapterEndAlign": "text",
-   "fontFamily": "Open Sans",
    "fontSize": {
     "value": 6.8,
     "unit": "pt"

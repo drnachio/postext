@@ -152,7 +152,7 @@ const screen = {
     advancedDesign: screenOpener(), header: { elements: [] } }],
   calloutStyles: [
     { ...clinicalStyle, span: 'column', marginTop: pt(LEAD * 0.5) },
-    { ...colophonStyle, span: 'column', placement: 'inline', marginTop: pt(LEAD) },
+    { ...colophonStyle, span: 'column', placement: 'here', marginTop: pt(LEAD) },
   ],
   header: { elements: [] }, footer: { elements: [] },
 };

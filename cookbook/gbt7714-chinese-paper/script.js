@@ -75,7 +75,7 @@ const masthead = makeMasthead(AREA, BAND, 15.8, 17.5, 11, pt(8 * LEAD));
 // #region abstract: across both columns on a pale indigo panel with a left stripe
 // In 宋, not 楷: the one Kai on Fontsource is a Taiwan face (gotcha: cjk-face-region).
 const calloutStyles = [{ id: 'abstract', span: 'page',
-  backgroundEnabled: true, backgroundColor: col('tint'), border: { enabled: false },
+  backgroundEnabled: true, background: col('tint'), border: { enabled: false },
   stripe: { enabled: true, side: 'left', width: pt(2.5), color: col('indigo') },
   padding: { top: pt(6), bottom: pt(6), left: em(1.6), right: em(1.8) },
   marginTop: pt(0), marginBottom: pt(LEAD),

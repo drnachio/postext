@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "quotation-marks-by-language",
-  "sourceHash": "8ef5f9b9691b47a60abf2e792a7c85de8a5738434ad2f531938bf430d4322486",
+  "sourceHash": "2debd17b6234b4d0cadd8f1a0f9af9ee4d9ad035f8f48fa95b4935828a4906c0",
   "engine": {
-    "postext": "1.139.9",
-    "postextPdf": "1.139.9",
+    "postext": "1.149.0",
+    "postextPdf": "1.149.0",
     "source": "npm"
   },
-  "chrome": "159.0.8154.60",
-  "capturedAt": "2026-12-17T08:54:23.838Z",
+  "chrome": "159.0.8154.108",
+  "capturedAt": "2026-12-19T09:48:23.608Z",
   "variants": {
     "en": {
-      "hash8": "552dc20b",
+      "hash8": "ad08ccd2",
       "vdtHash": "e1b9343dbad26c676f085e8c73b349a1de8c3c9e",
       "timings": {
-        "importMs": 865,
-        "fontsMs": 177,
-        "buildMs": 63,
-        "totalMs": 1806,
+        "importMs": 249,
+        "fontsMs": 267,
+        "buildMs": 43,
+        "totalMs": 1213,
         "builds": 10
       },
       "specimen": {
@@ -118,7 +118,7 @@
       },
       "sandbox": {
         "file": "quotation-marks-by-language.postext",
-        "bytes": 11637,
+        "bytes": 11679,
         "folio": "3cfca8f5",
         "keep": "first",
         "pages": 1,
@@ -208,7 +208,6 @@
           "paragraphStyles[].fontFamily",
           "paragraphStyles[].fontSize",
           "paragraphStyles[].hyphenation",
-          "paragraphStyles[].hyphenation.enabled",
           "paragraphStyles[].id",
           "paragraphStyles[].lineHeight",
           "paragraphStyles[].marginTop",
@@ -289,6 +288,11 @@
         },
         "findings": [
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.60: pixels may differ"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "capture.sandbox keeps build 1 of 4: the bundle is that document alone"
@@ -307,13 +311,13 @@
       }
     },
     "es": {
-      "hash8": "9a2d7971",
+      "hash8": "2bc7ebf1",
       "vdtHash": "9237e2b0211e8730fbd9e361aea3c85b30f79d33",
       "timings": {
-        "importMs": 875,
-        "fontsMs": 188,
-        "buildMs": 58,
-        "totalMs": 1825,
+        "importMs": 293,
+        "fontsMs": 116,
+        "buildMs": 40,
+        "totalMs": 1157,
         "builds": 10
       },
       "specimen": {
@@ -414,7 +418,7 @@
       },
       "sandbox": {
         "file": "quotation-marks-by-language.postext",
-        "bytes": 11637,
+        "bytes": 11682,
         "folio": "3cfca8f5",
         "keep": "first",
         "pages": 1,
@@ -504,7 +508,6 @@
           "paragraphStyles[].fontFamily",
           "paragraphStyles[].fontSize",
           "paragraphStyles[].hyphenation",
-          "paragraphStyles[].hyphenation.enabled",
           "paragraphStyles[].id",
           "paragraphStyles[].lineHeight",
           "paragraphStyles[].marginTop",
@@ -585,9 +588,9 @@
         },
         "findings": [
           {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.60: pixels may differ"
           },
           {
             "check": "sandbox",

@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "monotonic-greek-novel",
-  "sourceHash": "79483d58d92c2236925741570c8d7e305afe80aa04f478ce7b045f553899db2d",
+  "sourceHash": "0fce0e760a8ddb677339e75db7aeb05728914297137886c4f9a324920f45dd46",
   "engine": {
-    "postext": "1.139.1",
-    "postextPdf": "1.139.1",
+    "postext": "1.149.0",
+    "postextPdf": "1.149.0",
     "source": "npm"
   },
-  "chrome": "159.0.8154.60",
-  "capturedAt": "2026-12-16T18:41:54.708Z",
+  "chrome": "159.0.8154.108",
+  "capturedAt": "2026-12-19T09:48:23.335Z",
   "variants": {
     "en": {
-      "hash8": "c0ea558c",
+      "hash8": "3676cc28",
       "vdtHash": "63899f665f32324d7099ab8b10d013847d9eaf08",
       "timings": {
-        "importMs": 779,
-        "fontsMs": 26,
-        "buildMs": 87,
-        "totalMs": 1690,
+        "importMs": 610,
+        "fontsMs": 27,
+        "buildMs": 74,
+        "totalMs": 1725,
         "builds": 1
       },
       "specimen": {
@@ -156,7 +156,7 @@
       },
       "sandbox": {
         "file": "monotonic-greek-novel.postext",
-        "bytes": 45158,
+        "bytes": 44989,
         "folio": "c7fbf968",
         "chapters": [
           {
@@ -280,8 +280,6 @@
           "paragraphStyles[].firstLineIndent",
           "paragraphStyles[].fontSize",
           "paragraphStyles[].hyphenation",
-          "paragraphStyles[].hyphenation.enabled",
-          "paragraphStyles[].hyphenation.locale",
           "paragraphStyles[].id",
           "paragraphStyles[].italicColor",
           "paragraphStyles[].lineHeight",
@@ -373,6 +371,11 @@
             "detail": "2 paragraphs set a line short with tracking (worst −10‰, the cap): p. 4 −10‰ “Όλο παίζοντας με το βέντουλο εφώναξε στην κρεβατ…”, p. 4 −5‰ “Από το γιαλό ανέβαιναν βιαστικά στο καντούνι τρε…”"
           },
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.60: pixels may differ"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es, el"
@@ -386,13 +389,13 @@
       }
     },
     "es": {
-      "hash8": "9c6a3d9c",
+      "hash8": "98102cbe",
       "vdtHash": "e9a52a9991e5ba1c551a757b76561d2ddc92ac96",
       "timings": {
-        "importMs": 813,
+        "importMs": 609,
         "fontsMs": 27,
-        "buildMs": 90,
-        "totalMs": 1708,
+        "buildMs": 80,
+        "totalMs": 1632,
         "builds": 1
       },
       "specimen": {
@@ -531,7 +534,7 @@
       },
       "sandbox": {
         "file": "monotonic-greek-novel.postext",
-        "bytes": 45166,
+        "bytes": 45006,
         "folio": "c7fbf968",
         "chapters": [
           {
@@ -655,8 +658,6 @@
           "paragraphStyles[].firstLineIndent",
           "paragraphStyles[].fontSize",
           "paragraphStyles[].hyphenation",
-          "paragraphStyles[].hyphenation.enabled",
-          "paragraphStyles[].hyphenation.locale",
           "paragraphStyles[].id",
           "paragraphStyles[].italicColor",
           "paragraphStyles[].lineHeight",
@@ -748,6 +749,11 @@
             "detail": "2 paragraphs set a line short with tracking (worst −10‰, the cap): p. 4 −10‰ “Όλο παίζοντας με το βέντουλο εφώναξε στην κρεβατ…”, p. 4 −5‰ “Από το γιαλό ανέβαιναν βιαστικά στο καντούνι τρε…”"
           },
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.60: pixels may differ"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: es, en, el"
@@ -761,13 +767,13 @@
       }
     },
     "el": {
-      "hash8": "111e5831",
+      "hash8": "04bcf4f3",
       "vdtHash": "eb825555fa4f76fb1d69ab438f7cbaa74042b4f6",
       "timings": {
-        "importMs": 808,
-        "fontsMs": 27,
-        "buildMs": 88,
-        "totalMs": 1710,
+        "importMs": 530,
+        "fontsMs": 25,
+        "buildMs": 70,
+        "totalMs": 1505,
         "builds": 1
       },
       "specimen": {
@@ -906,7 +912,7 @@
       },
       "sandbox": {
         "file": "monotonic-greek-novel.postext",
-        "bytes": 45170,
+        "bytes": 45001,
         "folio": "c7fbf968",
         "chapters": [
           {
@@ -1030,8 +1036,6 @@
           "paragraphStyles[].firstLineIndent",
           "paragraphStyles[].fontSize",
           "paragraphStyles[].hyphenation",
-          "paragraphStyles[].hyphenation.enabled",
-          "paragraphStyles[].hyphenation.locale",
           "paragraphStyles[].id",
           "paragraphStyles[].italicColor",
           "paragraphStyles[].lineHeight",
@@ -1123,9 +1127,9 @@
             "detail": "2 paragraphs set a line short with tracking (worst −10‰, the cap): p. 4 −10‰ “Όλο παίζοντας με το βέντουλο εφώναξε στην κρεβατ…”, p. 4 −5‰ “Από το γιαλό ανέβαιναν βιαστικά στο καντούνι τρε…”"
           },
           {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.60: pixels may differ"
           },
           {
             "check": "sandbox",

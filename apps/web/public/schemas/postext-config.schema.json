@@ -2019,10 +2019,12 @@
           "type": "number"
         },
         "textAlign": {
-          "description": "`'start'` is `'left'` (see {@link TextAlignKeyword }).",
+          "description": "`'start'` is `'left'` (see {@link TextAlignKeyword }); `'center'` and\n`'right'` set the box's paragraphs so (#2438).",
           "enum": [
             "left",
+            "right",
             "justify",
+            "center",
             "start"
           ]
         },
@@ -2593,6 +2595,10 @@
           "description": "How `{n}` is written. Default `'decimal'`.",
           "enum": [
             "decimal",
+            "lower-roman",
+            "upper-roman",
+            "lower-alpha",
+            "upper-alpha",
             "simp-chinese-informal",
             "trad-chinese-informal",
             "simp-chinese-formal",
@@ -2629,7 +2635,10 @@
             "roman-lower",
             "roman-upper",
             "alpha-lower",
-            "alpha-upper"
+            "alpha-upper",
+            "arabic",
+            "一",
+            "壹"
           ]
         },
         "placement": {
@@ -9060,6 +9069,10 @@
           "description": "How `{n}` is written. Default `'decimal'`.",
           "enum": [
             "decimal",
+            "lower-roman",
+            "upper-roman",
+            "lower-alpha",
+            "upper-alpha",
             "simp-chinese-informal",
             "trad-chinese-informal",
             "simp-chinese-formal",
@@ -9096,7 +9109,10 @@
             "roman-lower",
             "roman-upper",
             "alpha-lower",
-            "alpha-upper"
+            "alpha-upper",
+            "arabic",
+            "一",
+            "壹"
           ]
         },
         "format": {
@@ -9499,6 +9515,10 @@
           "description": "Numerals of `{n}`. Default `'decimal'`.",
           "enum": [
             "decimal",
+            "lower-roman",
+            "upper-roman",
+            "lower-alpha",
+            "upper-alpha",
             "simp-chinese-informal",
             "trad-chinese-informal",
             "simp-chinese-formal",
@@ -9535,7 +9555,10 @@
             "roman-lower",
             "roman-upper",
             "alpha-lower",
-            "alpha-upper"
+            "alpha-upper",
+            "arabic",
+            "一",
+            "壹"
           ]
         }
       },
@@ -9549,6 +9572,10 @@
           "description": "Default by language: `'alpha-lower'`, `'alpha-upper'` in Chinese,\n`'katakana'` in Japanese, `'abjad'` in Arabic.",
           "enum": [
             "decimal",
+            "lower-roman",
+            "upper-roman",
+            "lower-alpha",
+            "upper-alpha",
             "simp-chinese-informal",
             "trad-chinese-informal",
             "simp-chinese-formal",
@@ -9586,7 +9613,10 @@
             "roman-lower",
             "roman-upper",
             "alpha-lower",
-            "alpha-upper"
+            "alpha-upper",
+            "arabic",
+            "一",
+            "壹"
           ]
         },
         "prefix": {
@@ -10576,7 +10606,7 @@
         },
         "placement": {
           "description": "The group's own box. Neither this nor `grid`: the union of its\nframes' declared boxes.",
-          "$ref": "#/$defs/ElementPlacement"
+          "$ref": "#/$defs/FramePlacement"
         },
         "grid": {
           "$ref": "#/$defs/FrameGridCell"
@@ -10895,6 +10925,118 @@
         "fromMark": {
           "description": "Words at the head of the piece that goes on on another page, `{page}`\nbeing the number of the page it comes from (#917): \"Continued from\npage {page}\". The receiving frame's own, else the sending frame's.\nUnset: none.",
           "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "FramePlacement": {
+      "description": "Where a group stands: design-slot placement whose width and height may\nalso be a percentage of the area (`{ percent: 95 }`, #2438), as a\nframe's `width` and `height` may (`groupPlaceable` reads them).",
+      "type": "object",
+      "properties": {
+        "anchor": {
+          "$ref": "#/$defs/ElementAnchor"
+        },
+        "offset": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "$ref": "#/$defs/Dimension"
+            },
+            "y": {
+              "$ref": "#/$defs/Dimension"
+            }
+          },
+          "additionalProperties": false
+        },
+        "size": {
+          "type": "object",
+          "properties": {
+            "maxWidth": {
+              "description": "Cap for an `'auto'` width (text elements): the element still sizes to\nits content, so elements anchored to it stay attached, but never\ngrows past this — the text wraps or ellipsizes there. Lets a running\nhead reserve room for the label that hangs off it.",
+              "anyOf": [
+                {
+                  "enum": [
+                    "auto",
+                    "fill"
+                  ]
+                },
+                {
+                  "$ref": "#/$defs/Dimension"
+                },
+                {
+                  "$ref": "#/$defs/ElementSizeTo"
+                }
+              ]
+            },
+            "minHeight": {
+              "description": "Floor for a fixed height or one that runs to an edge (`{ to,\nedge }`): the element is never shorter than this (#1293). A band\nthat runs down to the foot of a text keeps the design's own height\nwhile the text is short. Ignored for an `'auto'` or `'fill'`\nheight.",
+              "anyOf": [
+                {
+                  "enum": [
+                    "auto",
+                    "fill"
+                  ]
+                },
+                {
+                  "$ref": "#/$defs/Dimension"
+                },
+                {
+                  "$ref": "#/$defs/ElementSizeTo"
+                }
+              ]
+            },
+            "width": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "auto",
+                    "fill"
+                  ]
+                },
+                {
+                  "$ref": "#/$defs/Dimension"
+                },
+                {
+                  "$ref": "#/$defs/ElementSizeTo"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "percent": {
+                      "type": "number"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "height": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "auto",
+                    "fill"
+                  ]
+                },
+                {
+                  "$ref": "#/$defs/Dimension"
+                },
+                {
+                  "$ref": "#/$defs/ElementSizeTo"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "percent": {
+                      "type": "number"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
         }
       },
       "additionalProperties": false
@@ -13734,6 +13876,7 @@
         "numberFormat": {
           "description": "Number style of this level (see `OrderedListsConfig.numberFormat`).",
           "enum": [
+            "decimal",
             "lower-roman",
             "upper-roman",
             "lower-alpha",
@@ -13840,6 +13983,7 @@
         "numberFormat": {
           "description": "Number style. Default `'arabic'`. The page and resource spellings of a\nformat are read too (`'decimal'`, `'roman-lower'`, `'i'`…, see\n`parseNumberFormat`) and resolve to the list spelling; an unknown\nvalue numbers in arabic and is reported by `collectConfigWarnings`.",
           "enum": [
+            "decimal",
             "lower-roman",
             "upper-roman",
             "lower-alpha",
@@ -15640,9 +15784,13 @@
       "additionalProperties": false
     },
     "ResourceCounterFormat": {
-      "description": "How a counter renders for a given resource type. The East Asian and\nArabic styles keep their CSS names (`simp-chinese-informal`,\n`circled-decimal`, `arabic-indic`…).",
+      "description": "How a counter renders for a given resource type. The East Asian and\nArabic styles keep their CSS names (`simp-chinese-informal`,\n`circled-decimal`, `arabic-indic`…). The ordered lists' spellings are\nread too (`upper-roman`, `arabic`…), and `一` counts in the numerals of\nthe document's language, `壹` in the formal Chinese ones (#2438).",
       "enum": [
         "decimal",
+        "lower-roman",
+        "upper-roman",
+        "lower-alpha",
+        "upper-alpha",
         "simp-chinese-informal",
         "trad-chinese-informal",
         "simp-chinese-formal",
@@ -15679,7 +15827,10 @@
         "roman-lower",
         "roman-upper",
         "alpha-lower",
-        "alpha-upper"
+        "alpha-upper",
+        "arabic",
+        "一",
+        "壹"
       ]
     },
     "ResourceCounterReset": {

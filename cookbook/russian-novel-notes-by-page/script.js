@@ -134,10 +134,10 @@ const headingStyles = [
 const paragraphStyles = [
   // The note is in the edition's language, hyphenated with that language's patterns.
   { id: 'note', fontSize: pt(9.5), lineHeight: pt(12.2), color: col('muted'),
-    italicColor: col('muted'), firstLineIndent: em(1.5), hyphenation: { locale: LANG } },
+    italicColor: col('muted'), firstLineIndent: em(1.5), hyphenation: true },
   { id: 'colophon', fontSize: pt(8), lineHeight: pt(10.5), color: col('muted'),
     italicColor: col('muted'), textAlign: 'center', firstLineIndent: pt(0),
-    marginTop: pt(LEAD), hyphenation: { enabled: false } },
+    marginTop: pt(LEAD), hyphenation: false },
 ];
 
 // Screen edition (htmlViewer.overrides): compact framed title, continuous flow, decimal notes.

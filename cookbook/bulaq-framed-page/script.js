@@ -144,7 +144,7 @@ const config = {
       lineHeight: pt(23), color: col('rubric'), marginTop: pt(4), marginBottom: pt(6) },
     { id: 'note', fontFamily: NASKH, fontSize: pt(9), lineHeight: pt(13), color: col('muted'),
       boldColor: col('ink'), textAlign: 'justify', firstLineIndent: pt(0), marginTop: pt(10),
-      hyphenation: { enabled: true, locale: LANG } },
+      hyphenation: true },
     { id: 'colophon', fontFamily: NASKH, fontSize: pt(7.5), lineHeight: pt(10),
       color: col('muted'), textAlign: 'left', firstLineIndent: pt(0), marginTop: pt(6) },
   ],

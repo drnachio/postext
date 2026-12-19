@@ -381,7 +381,7 @@ def shared_config() -> dict:
             "note": {"fontSize": tp(6.3), "color": col("muted"), "italic": False, "gap": mm(0.6)},
         },
         "tableStyle": {
-            "bodyFontFamily": SANS, "bodyFontSize": tp(8.5), "bodyLineHeight": tp(11), "bodyColor": col("ink"),
+            "bodyFontFamily": SANS, "bodyFontSize": tp(8.5), "bodyColor": col("ink"),
             "headerFontFamily": SANS, "headerFontSize": tp(8), "headerBold": True, "headerColor": col("white"), "headerBackgroundEnabled": True, "headerBackground": col("ink"),
             "borderColor": col("rule"), "borderWidth": pt(0.5), "cellPadding": mm(1.0), "rules": "horizontal",
         },

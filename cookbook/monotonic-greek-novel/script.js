@@ -150,10 +150,10 @@ const paragraphStyles = [
   // The note is in the edition's language, hyphenated with that language's patterns.
   { id: 'note', fontSize: pt(8.5), lineHeight: pt(LEAD * 0.85), color: col('muted'),
     italicColor: col('muted'), textAlign: 'left', firstLineIndent: pt(0),
-    hyphenation: { locale: LANG } },
+    hyphenation: true },
   { id: 'colophon', fontSize: pt(7), lineHeight: pt(10), color: col('muted'),
     italicColor: col('muted'), textAlign: 'center', firstLineIndent: pt(0),
-    marginTop: pt(LEAD), hyphenation: { enabled: false } },
+    marginTop: pt(LEAD), hyphenation: false },
 ];
 
 const config = {

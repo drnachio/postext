@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "ai-preprint-prompt-exemplars",
-  "sourceHash": "c80ff0b5a22553d3d64617a89ca719b7f463ea20ae5beec28f4fdedc44b7a0ce",
+  "sourceHash": "e5feb8b88a8640ee903d47e824fe916f05c0366c5a631bf97b061f25e3c65b5f",
   "engine": {
-    "postext": "1.137.12",
-    "postextPdf": "1.137.12",
+    "postext": "1.149.0",
+    "postextPdf": "1.149.0",
     "source": "npm"
   },
-  "chrome": "159.0.8154.59",
-  "capturedAt": "2026-12-15T15:10:11.420Z",
+  "chrome": "159.0.8154.108",
+  "capturedAt": "2026-12-19T09:50:11.027Z",
   "variants": {
     "en": {
-      "hash8": "3d182039",
-      "vdtHash": "5f69043e49c23c0cd2e0ec808a95b2b7bdf37bc9",
+      "hash8": "4e74f320",
+      "vdtHash": "1217429dd1055daa34d917a68bf11a18ebb30240",
       "timings": {
-        "importMs": 316,
-        "fontsMs": 64,
-        "buildMs": 222,
-        "totalMs": 1283,
+        "importMs": 360,
+        "fontsMs": 60,
+        "buildMs": 224,
+        "totalMs": 1477,
         "builds": 1
       },
       "specimen": {
@@ -51,7 +51,7 @@
           "h": 1294,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 98938,
+          "bytes": 99938,
           "alt": "Opening page 1: Chain-of-Thought Prompting Elicits Reasoning in Large Language Models."
         },
         {
@@ -153,18 +153,18 @@
       },
       "pdf": {
         "file": "ai-preprint-prompt-exemplars.pdf",
-        "bytes": 232689,
+        "bytes": 232688,
         "pages": 7
       },
       "sandbox": {
         "file": "ai-preprint-prompt-exemplars.postext",
-        "bytes": 152487,
+        "bytes": 153018,
         "folio": "055119a2",
         "chapters": [
           {
             "pages": 7,
-            "hash": "0a13370d1239c939",
-            "lines": "111f4d31822b33cd"
+            "hash": "aacc8813da10b5b1",
+            "lines": "98c5f38138d2e8ad"
           }
         ]
       },
@@ -305,7 +305,6 @@
           "footer.elements[].placement",
           "footnotes",
           "footnotes.color",
-          "footnotes.fontFamily",
           "footnotes.fontSize",
           "footnotes.lineHeight",
           "header",
@@ -446,7 +445,7 @@
           "tableStyle",
           "unorderedLists"
         ],
-        "configLeaves": 767,
+        "configLeaves": 772,
         "designElements": 17,
         "directives": [
           ":::callout",
@@ -568,6 +567,11 @@
             "check": "C20",
             "severity": "warn",
             "detail": "the edition's images weigh 1.36 MB (warning at 0.9 MB for 7 pages; capture.expect.imageMb states the figure of a book of paintings)"
+          },
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.59: pixels may differ"
           },
           {
             "check": "vdt",

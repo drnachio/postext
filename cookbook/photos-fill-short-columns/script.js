@@ -85,7 +85,7 @@ const opener = {
 const HEAD_Y = 12; // mm from the top edge
 const head = (id, content, parity, edge, x, extra) => text(id, content, LABEL, 7.6, 'muted',
   at('page', edge, x, HEAD_Y), { ...caps(7.6), fontWeight: 600, parity, pages: 'body',
-    overflow: 'ellipsis', ...extra });
+    overflow: 'ellipsis-end', ...extra });
 const folio = (id, parity, edge, x, extra) => text(id, '{pageNumber}', DISPLAY, 8.5, 'sea',
   at('page', edge, x, HEAD_Y), { fontWeight: 800, parity, pages: 'body', ...extra });
 const header = { elements: [

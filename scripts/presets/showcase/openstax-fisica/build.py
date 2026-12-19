@@ -346,7 +346,7 @@ def shared_config(chapters: dict[str, list[dict]], images: dict[str, dict]) -> d
         "footnotes": {"fontSize": pt(8.3), "lineHeight": pt(11), "textAlign": "left", "color": col("ink")},
         "captionStyle": {"fontFamily": SANS, "fontSize": pt(8.3), "color": col("ink"), "align": "left", "gap": mm(1.8), "labelBold": True, "labelColor": col("band"), "descriptionItalic": False, "note": {"fontSize": pt(6.8), "color": col("muted"), "italic": False, "gap": mm(0.6)}},
         "tableStyle": {
-            "bodyFontFamily": SANS, "bodyFontSize": pt(8.8), "bodyLineHeight": pt(11.8), "bodyColor": col("ink"),
+            "bodyFontFamily": SANS, "bodyFontSize": pt(8.8), "bodyColor": col("ink"),
             "headerFontFamily": SANS, "headerFontSize": pt(8.8), "headerBold": True, "headerBackgroundEnabled": True, "headerBackground": col("band"), "headerColor": col("white"),
             "borderColor": col("rule"), "borderWidth": pt(0.5), "cellPadding": mm(1.6), "rules": "horizontal",
         },

@@ -54,7 +54,7 @@ const bodyText = {
   hyphenation: { leftMin: 2, rightMin: 2 }, verse,
 };
 // The glosses are Kazakh, whatever the language of the word: жеме — сөгіс, кінә.
-const footnotes = { fontFamily: TEXT, fontSize: pt(8.8), lineHeight: pt(11.5),
+const footnotes = { fontSize: pt(8.8), lineHeight: pt(11.5),
   color: col('muted'), separator: { enabled: true, width: 0.2, lineWidth: pt(0.6),
     color: col('gold') } };
 // #endregion
@@ -198,7 +198,7 @@ const config = {
   headingStyles: [cover, runOn], htmlViewer: { overrides: screen },
   paragraphStyles: [{ id: 'colophon', fontFamily: SANS, fontSize: pt(8.2), lineHeight: pt(11),
     color: col('muted'), textAlign: 'left', firstLineIndent: pt(0), marginTop: pt(LEAD),
-    hyphenation: { locale: LANG, enabled: false } }],
+    hyphenation: false }],
 };
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────

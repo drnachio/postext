@@ -98,7 +98,7 @@ const resourceTypes = defaultResourceTypes(LOCALE).map((type) => {
   }
   return type.id === 'table' ? { ...type, captionStyle: { position: 'above' } } : type;
 });
-const captionStyle = { ...sans(9, 400, 'ink'), gap: mm(2.5), labelColor: col('teal'),
+const captionStyle = { fontFamily: SANS, fontSize: pt(9), color: col('ink'), gap: mm(2.5), labelColor: col('teal'),
   note: { fontFamily: SANS, fontSize: pt(7.8), color: col('muted') } };
 const tableStyle = { rules: 'horizontal', borderColor: col('rule'), borderWidth: pt(0.5),
   headerBackground: col('mist'), headerColor: col('teal'), headerFontFamily: SANS,
@@ -158,7 +158,7 @@ const config = {
   orderedLists: { fontFamily: SANS, fontWeight: 700, color: col('teal'), marginTop: pt(0) },
   paragraphStyles: [{ id: 'colophon', ...sans(7.5, 400, 'muted'), lineHeight: pt(10),
     textAlign: 'left', firstLineIndent: pt(0), marginTop: pt(LEAD),
-    hyphenation: { enabled: false } }],
+    hyphenation: false }],
 };
 
 // ─── 2 · Content ────────────────────────────────────────────────────────────

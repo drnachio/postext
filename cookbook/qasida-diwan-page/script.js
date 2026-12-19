@@ -146,7 +146,7 @@ const config = {
   paragraphStyles: [bayt,
     { id: 'note', fontFamily: NASKH, fontSize: pt(9.5), lineHeight: pt(14), color: col('muted'),
       boldColor: col('ink'), italicColor: col('muted'), textAlign: 'justify',
-      firstLineIndent: pt(0), marginTop: pt(LEAD), hyphenation: { enabled: true, locale: LANG } },
+      firstLineIndent: pt(0), marginTop: pt(LEAD), hyphenation: true },
     { id: 'colophon', fontFamily: NASKH, fontSize: pt(8), lineHeight: pt(11),
       color: col('muted'), textAlign: 'left', firstLineIndent: pt(0), marginTop: pt(7) },
   ],

@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "polish-novel-chapter",
-  "sourceHash": "ec800ed4c7c0c85658ad6626980b5ac81dd0318f56e8de239eebf9984afda60a",
+  "sourceHash": "657400ac709c28a980b3155fc454bdf464afb528b6520ee417a06305bf3a477a",
   "engine": {
-    "postext": "1.139.9",
-    "postextPdf": "1.139.9",
+    "postext": "1.149.0",
+    "postextPdf": "1.149.0",
     "source": "npm"
   },
-  "chrome": "159.0.8154.60",
-  "capturedAt": "2026-12-17T08:42:24.050Z",
+  "chrome": "159.0.8154.108",
+  "capturedAt": "2026-12-19T09:48:23.565Z",
   "variants": {
     "en": {
-      "hash8": "bbbf56d6",
+      "hash8": "36975054",
       "vdtHash": "efba3a64f52c0bbd6c882b80952499ff12ff35dc",
       "timings": {
-        "importMs": 877,
-        "fontsMs": 28,
-        "buildMs": 105,
-        "totalMs": 1898,
+        "importMs": 268,
+        "fontsMs": 31,
+        "buildMs": 74,
+        "totalMs": 1203,
         "builds": 1
       },
       "specimen": {
@@ -145,7 +145,7 @@
       },
       "sandbox": {
         "file": "polish-novel-chapter.postext",
-        "bytes": 40906,
+        "bytes": 40818,
         "folio": "38bba07e",
         "chapters": [
           {
@@ -273,7 +273,6 @@
           "paragraphStyles[].firstLineIndent",
           "paragraphStyles[].fontSize",
           "paragraphStyles[].hyphenation",
-          "paragraphStyles[].hyphenation.enabled",
           "paragraphStyles[].id",
           "paragraphStyles[].italicColor",
           "paragraphStyles[].lineHeight",
@@ -372,12 +371,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.60, the committed capture used 159.0.8154.58: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.60: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -393,13 +387,13 @@
       }
     },
     "es": {
-      "hash8": "36d075af",
+      "hash8": "4f81ffcc",
       "vdtHash": "ed90d88712f3ecc4e061c7cad48203fec5e30519",
       "timings": {
-        "importMs": 890,
-        "fontsMs": 31,
-        "buildMs": 110,
-        "totalMs": 1900,
+        "importMs": 289,
+        "fontsMs": 27,
+        "buildMs": 83,
+        "totalMs": 1232,
         "builds": 1
       },
       "specimen": {
@@ -527,7 +521,7 @@
       },
       "sandbox": {
         "file": "polish-novel-chapter.postext",
-        "bytes": 40908,
+        "bytes": 40822,
         "folio": "38bba07e",
         "chapters": [
           {
@@ -655,7 +649,6 @@
           "paragraphStyles[].firstLineIndent",
           "paragraphStyles[].fontSize",
           "paragraphStyles[].hyphenation",
-          "paragraphStyles[].hyphenation.enabled",
           "paragraphStyles[].id",
           "paragraphStyles[].italicColor",
           "paragraphStyles[].lineHeight",
@@ -754,12 +747,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.60, the committed capture used 159.0.8154.58: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.60: pixels may differ"
           },
           {
             "check": "sandbox",

@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "amendment-redline",
-  "sourceHash": "351b2ce575fa8ce9b996d879a9610e90a8cc1ce12311472e90d322ff43b75678",
+  "sourceHash": "8cb0a4c29982fd5d0879c15e696d1e458a9cbec6bed0fb0fce06970c47bcd1cf",
   "engine": {
-    "postext": "1.138.5",
-    "postextPdf": "1.138.5",
+    "postext": "1.149.0",
+    "postextPdf": "1.149.0",
     "source": "npm"
   },
-  "chrome": "159.0.8154.60",
-  "capturedAt": "2026-12-16T08:48:30.219Z",
+  "chrome": "159.0.8154.108",
+  "capturedAt": "2026-12-19T09:48:22.843Z",
   "variants": {
     "en": {
-      "hash8": "eabee243",
+      "hash8": "4cb0944c",
       "vdtHash": "c1d754c262f09233619129a0dd40cc93af8467e9",
       "timings": {
-        "importMs": 596,
-        "fontsMs": 25,
-        "buildMs": 74,
-        "totalMs": 1444,
+        "importMs": 784,
+        "fontsMs": 29,
+        "buildMs": 89,
+        "totalMs": 1962,
         "builds": 1
       },
       "specimen": {
@@ -130,7 +130,7 @@
       },
       "sandbox": {
         "file": "amendment-redline.postext",
-        "bytes": 23959,
+        "bytes": 23824,
         "folio": "8332f5d2",
         "chapters": [
           {
@@ -291,7 +291,7 @@
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 290,
+        "configLeaves": 289,
         "designElements": 9,
         "directives": [
           ":::callout",
@@ -368,9 +368,9 @@
         },
         "findings": [
           {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.60: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -386,13 +386,13 @@
       }
     },
     "es": {
-      "hash8": "e41ab78f",
+      "hash8": "2fe24a36",
       "vdtHash": "ee3acce98b00fab7085a9893c9fdaff48905daa4",
       "timings": {
-        "importMs": 595,
-        "fontsMs": 26,
-        "buildMs": 83,
-        "totalMs": 1429,
+        "importMs": 934,
+        "fontsMs": 35,
+        "buildMs": 92,
+        "totalMs": 1883,
         "builds": 1
       },
       "specimen": {
@@ -505,7 +505,7 @@
       },
       "sandbox": {
         "file": "amendment-redline.postext",
-        "bytes": 24051,
+        "bytes": 23923,
         "folio": "8332f5d2",
         "chapters": [
           {
@@ -666,7 +666,7 @@
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 290,
+        "configLeaves": 289,
         "designElements": 9,
         "directives": [
           ":::callout",
@@ -742,6 +742,11 @@
           "count": 0
         },
         "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.60: pixels may differ"
+          },
           {
             "check": "sandbox",
             "severity": "info",

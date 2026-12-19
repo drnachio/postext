@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "qasida-diwan-page",
-  "sourceHash": "2ded40e24b402fc153bc37bb374a497f2668dac077113bec84eb7aefa529ebd2",
+  "sourceHash": "f1cdb2b121bdd769e8df4a8e728625656378335f6807a64a5d86ce600cde868b",
   "engine": {
-    "postext": "1.137.5",
-    "postextPdf": "1.137.5",
+    "postext": "1.149.0",
+    "postextPdf": "1.149.0",
     "source": "npm"
   },
-  "chrome": "159.0.8154.59",
-  "capturedAt": "2026-12-15T05:05:01.557Z",
+  "chrome": "159.0.8154.108",
+  "capturedAt": "2026-12-19T09:48:23.587Z",
   "variants": {
     "en": {
-      "hash8": "42de377b",
+      "hash8": "f4ec60fc",
       "vdtHash": "12d76e38d5446cec7b04393e1400c8f8198182fe",
       "timings": {
-        "importMs": 634,
-        "fontsMs": 174,
-        "buildMs": 107,
-        "totalMs": 1536,
+        "importMs": 291,
+        "fontsMs": 224,
+        "buildMs": 99,
+        "totalMs": 1228,
         "builds": 1
       },
       "specimen": {
@@ -116,12 +116,12 @@
       },
       "pdf": {
         "file": "qasida-diwan-page.pdf",
-        "bytes": 77407,
+        "bytes": 78311,
         "pages": 4
       },
       "sandbox": {
         "file": "qasida-diwan-page.postext",
-        "bytes": 34754,
+        "bytes": 34697,
         "folio": "8921750a",
         "chapters": [
           {
@@ -237,8 +237,6 @@
           "paragraphStyles[].fontFamily",
           "paragraphStyles[].fontSize",
           "paragraphStyles[].hyphenation",
-          "paragraphStyles[].hyphenation.enabled",
-          "paragraphStyles[].hyphenation.locale",
           "paragraphStyles[].id",
           "paragraphStyles[].italicColor",
           "paragraphStyles[].lineHeight",
@@ -259,7 +257,7 @@
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 390,
+        "configLeaves": 389,
         "designElements": 25,
         "directives": [
           ":::verse",
@@ -335,7 +333,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.59: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -351,13 +349,13 @@
       }
     },
     "es": {
-      "hash8": "a2e5e5a5",
+      "hash8": "a3945839",
       "vdtHash": "efb1ca2d92d988457c99b2424d42cea0026bc94b",
       "timings": {
-        "importMs": 632,
-        "fontsMs": 179,
-        "buildMs": 107,
-        "totalMs": 1539,
+        "importMs": 174,
+        "fontsMs": 173,
+        "buildMs": 97,
+        "totalMs": 1066,
         "builds": 1
       },
       "specimen": {
@@ -456,12 +454,12 @@
       },
       "pdf": {
         "file": "qasida-diwan-page.pdf",
-        "bytes": 77591,
+        "bytes": 78503,
         "pages": 4
       },
       "sandbox": {
         "file": "qasida-diwan-page.postext",
-        "bytes": 34752,
+        "bytes": 34705,
         "folio": "8921750a",
         "chapters": [
           {
@@ -577,8 +575,6 @@
           "paragraphStyles[].fontFamily",
           "paragraphStyles[].fontSize",
           "paragraphStyles[].hyphenation",
-          "paragraphStyles[].hyphenation.enabled",
-          "paragraphStyles[].hyphenation.locale",
           "paragraphStyles[].id",
           "paragraphStyles[].italicColor",
           "paragraphStyles[].lineHeight",
@@ -599,7 +595,7 @@
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 390,
+        "configLeaves": 389,
         "designElements": 25,
         "directives": [
           ":::verse",
@@ -675,12 +671,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.59: pixels may differ"
           },
           {
             "check": "sandbox",

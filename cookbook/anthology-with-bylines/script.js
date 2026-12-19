@@ -146,7 +146,7 @@ const contentsOpener = { enabled: true, slot: { elements: [ // {title}, {subtitl
 const noteStyle = { id: 'note', placement: 'fixed', backgroundEnabled: false, // the page foot
   stripe: { enabled: true, side: 'top', width: pt(0.5), color: col('rule') },
   padding: { top: mm(3), right: pt(0), bottom: pt(0), left: pt(0) },
-  titleStyle: { ...label, fontSize: pt(7.5), letterSpacing: pt(1.5), color: col('heather') },
+  titleStyle: { fontFamily: label.fontFamily, fontWeight: label.fontWeight, textTransform: label.textTransform, fontSize: pt(7.5), letterSpacing: pt(1.5), color: col('heather') },
   body: { fontSize: pt(9), lineHeight: pt(12.5), firstLineIndent: pt(0) } };
 const inBox = (x, y) => at('container', 'top-left', x, y);
 const screenCover = { enabled: true, slot: { elements: cover.slot.elements.map((el) => (

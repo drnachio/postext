@@ -207,7 +207,7 @@ const sSlot = (h, elements) => ({ enabled: true, minHeight: mm(h), slot: { eleme
 const [, cK, cT, cR, cA] = cover.slot.elements, [, oN, , , oL] = opener.slot.elements;
 const screenOverrides = {
   ...bare,
-  calloutStyles: [{ ...colophon, placement: 'inline', marginTop: pt(LEAD * 1.5) }],
+  calloutStyles: [{ ...colophon, placement: 'here', marginTop: pt(LEAD * 1.5) }],
   headings: { levels: [{ level: 1, ...sFlat, marginTop: pt(LEAD * 2),
     advancedDesign: sSlot(44, [
       corner('cells', 'top-right', 'container', 64),

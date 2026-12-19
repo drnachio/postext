@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "nights-ordinal-headings",
-  "sourceHash": "e53c1e8ff0a27dc36783e52ebea0a73609e56b839f8014a38d35037370902868",
+  "sourceHash": "d4103d090ea4482f088fab287d5b4772c809f2db061d8c2d8f25e3207b862284",
   "engine": {
-    "postext": "1.137.5",
-    "postextPdf": "1.137.5",
+    "postext": "1.149.0",
+    "postextPdf": "1.149.0",
     "source": "npm"
   },
-  "chrome": "159.0.8154.59",
-  "capturedAt": "2026-12-15T05:29:21.608Z",
+  "chrome": "159.0.8154.108",
+  "capturedAt": "2026-12-19T09:48:23.398Z",
   "variants": {
     "en": {
-      "hash8": "91ae1a3d",
+      "hash8": "7b301065",
       "vdtHash": "4e1902107313e2a21b5e284af877873c04891977",
       "timings": {
-        "importMs": 682,
-        "fontsMs": 196,
-        "buildMs": 118,
-        "totalMs": 1649,
+        "importMs": 709,
+        "fontsMs": 194,
+        "buildMs": 103,
+        "totalMs": 2199,
         "builds": 1
       },
       "specimen": {
@@ -194,12 +194,12 @@
       },
       "pdf": {
         "file": "nights-ordinal-headings.pdf",
-        "bytes": 146748,
+        "bytes": 147283,
         "pages": 10
       },
       "sandbox": {
         "file": "nights-ordinal-headings.postext",
-        "bytes": 42290,
+        "bytes": 42356,
         "folio": "885c50c4",
         "chapters": [
           {
@@ -309,8 +309,6 @@
           "paragraphStyles[].fontFamily",
           "paragraphStyles[].fontSize",
           "paragraphStyles[].hyphenation",
-          "paragraphStyles[].hyphenation.enabled",
-          "paragraphStyles[].hyphenation.locale",
           "paragraphStyles[].id",
           "paragraphStyles[].italicColor",
           "paragraphStyles[].lineHeight",
@@ -330,7 +328,7 @@
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 452,
+        "configLeaves": 451,
         "designElements": 30,
         "directives": [
           ":::paragraphs"
@@ -405,12 +403,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.59: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -426,13 +419,13 @@
       }
     },
     "es": {
-      "hash8": "99edeba6",
+      "hash8": "dd0fe347",
       "vdtHash": "6048e63cd97207713e1c1fc7591b8ada9307d158",
       "timings": {
-        "importMs": 685,
-        "fontsMs": 193,
-        "buildMs": 122,
-        "totalMs": 1652,
+        "importMs": 193,
+        "fontsMs": 224,
+        "buildMs": 104,
+        "totalMs": 1127,
         "builds": 1
       },
       "specimen": {
@@ -609,12 +602,12 @@
       },
       "pdf": {
         "file": "nights-ordinal-headings.pdf",
-        "bytes": 147338,
+        "bytes": 147872,
         "pages": 10
       },
       "sandbox": {
         "file": "nights-ordinal-headings.postext",
-        "bytes": 42257,
+        "bytes": 42332,
         "folio": "885c50c4",
         "chapters": [
           {
@@ -724,8 +717,6 @@
           "paragraphStyles[].fontFamily",
           "paragraphStyles[].fontSize",
           "paragraphStyles[].hyphenation",
-          "paragraphStyles[].hyphenation.enabled",
-          "paragraphStyles[].hyphenation.locale",
           "paragraphStyles[].id",
           "paragraphStyles[].italicColor",
           "paragraphStyles[].lineHeight",
@@ -745,7 +736,7 @@
           "page",
           "paragraphStyles"
         ],
-        "configLeaves": 452,
+        "configLeaves": 451,
         "designElements": 30,
         "directives": [
           ":::paragraphs"
@@ -820,12 +811,7 @@
           {
             "check": "chrome",
             "severity": "warn",
-            "detail": "Chrome 159.0.8154.59, the committed capture used 159.0.8154.58: pixels may differ"
-          },
-          {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.59: pixels may differ"
           },
           {
             "check": "sandbox",

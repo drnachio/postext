@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "gbt7714-chinese-paper",
-  "sourceHash": "04bb9af47cfbdc40398b15f7b5c9ce82235165825a5eafd9f7b16d1fd10e0faa",
+  "sourceHash": "afe8017f811b269cf0627367e3b96f01f0ccc38946981848efd535baa7d664bb",
   "engine": {
-    "postext": "1.137.1",
-    "postextPdf": "1.137.1",
+    "postext": "1.149.0",
+    "postextPdf": "1.149.0",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-14T22:40:42.397Z",
+  "chrome": "159.0.8154.108",
+  "capturedAt": "2026-12-19T09:48:23.207Z",
   "variants": {
     "en": {
-      "hash8": "f15710d5",
+      "hash8": "9efd50db",
       "vdtHash": "6829fac520ccfd477b8c20b76fb7b32d09cd170a",
       "timings": {
-        "importMs": 603,
-        "fontsMs": 741,
-        "buildMs": 115,
-        "totalMs": 2052,
+        "importMs": 164,
+        "fontsMs": 811,
+        "buildMs": 123,
+        "totalMs": 1659,
         "builds": 1
       },
       "specimen": {
@@ -51,7 +51,7 @@
           "h": 1413,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 147908,
+          "bytes": 147866,
           "alt": "Opening page 41: 横排中文正文的行长与行距： 一项纸本与屏幕的对照 阅读实验."
         },
         {
@@ -90,12 +90,12 @@
       },
       "pdf": {
         "file": "gbt7714-chinese-paper.pdf",
-        "bytes": 162257,
+        "bytes": 162261,
         "pages": 2
       },
       "sandbox": {
         "file": "gbt7714-chinese-paper.postext",
-        "bytes": 26920,
+        "bytes": 27093,
         "folio": "1668ad62",
         "chapters": [
           {
@@ -130,7 +130,7 @@
           "bodyText.referenceColor",
           "bodyText.textAlign",
           "calloutStyles",
-          "calloutStyles[].backgroundColor",
+          "calloutStyles[].background",
           "calloutStyles[].backgroundEnabled",
           "calloutStyles[].body",
           "calloutStyles[].body.firstLineIndent",
@@ -362,9 +362,9 @@
         },
         "findings": [
           {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",
@@ -380,13 +380,13 @@
       }
     },
     "es": {
-      "hash8": "3e8c64c3",
+      "hash8": "cc336142",
       "vdtHash": "a9d0c87e65070502ecc7e163001cc3a29cbe9836",
       "timings": {
-        "importMs": 604,
-        "fontsMs": 730,
-        "buildMs": 116,
-        "totalMs": 2053,
+        "importMs": 187,
+        "fontsMs": 842,
+        "buildMs": 122,
+        "totalMs": 1762,
         "builds": 1
       },
       "specimen": {
@@ -420,7 +420,7 @@
           "h": 1413,
           "file": "p01.webp",
           "strip": "p01.s.webp",
-          "bytes": 147908,
+          "bytes": 147866,
           "alt": "Página de apertura 41: 横排中文正文的行长与行距： 一项纸本与屏幕的对照 阅读实验."
         },
         {
@@ -459,12 +459,12 @@
       },
       "pdf": {
         "file": "gbt7714-chinese-paper.pdf",
-        "bytes": 162330,
+        "bytes": 162335,
         "pages": 2
       },
       "sandbox": {
         "file": "gbt7714-chinese-paper.postext",
-        "bytes": 26918,
+        "bytes": 27094,
         "folio": "1668ad62",
         "chapters": [
           {
@@ -499,7 +499,7 @@
           "bodyText.referenceColor",
           "bodyText.textAlign",
           "calloutStyles",
-          "calloutStyles[].backgroundColor",
+          "calloutStyles[].background",
           "calloutStyles[].backgroundEnabled",
           "calloutStyles[].body",
           "calloutStyles[].body.firstLineIndent",
@@ -731,9 +731,9 @@
         },
         "findings": [
           {
-            "check": "vdt",
-            "severity": "info",
-            "detail": "the layout changed since the committed capture"
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.58: pixels may differ"
           },
           {
             "check": "sandbox",

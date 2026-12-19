@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "anthology-with-bylines",
-  "sourceHash": "e64595b9c6d88793f4726a2eaaca6e828ca599a74378ea922adc41d24ab58270",
+  "sourceHash": "7c60685d0668ef0f9ca26bc70973001d700dceace9aa27620302caab39c24720",
   "engine": {
-    "postext": "1.136.0",
+    "postext": "1.149.0",
     "source": "npm"
   },
-  "chrome": "159.0.8154.58",
-  "capturedAt": "2026-12-14T01:36:29.735Z",
+  "chrome": "159.0.8154.108",
+  "capturedAt": "2026-12-19T09:48:22.855Z",
   "variants": {
     "en": {
-      "hash8": "bcbb0c66",
+      "hash8": "5cf7d15b",
       "vdtHash": "0886100326c0fb6253d5f697bb29dd9d1cb81d71",
       "timings": {
-        "importMs": 308,
-        "fontsMs": 28,
-        "buildMs": 64,
-        "totalMs": 1031,
+        "importMs": 290,
+        "fontsMs": 26,
+        "buildMs": 66,
+        "totalMs": 1679,
         "builds": 1
       },
       "specimen": {
@@ -177,7 +177,7 @@
       },
       "sandbox": {
         "file": "anthology-with-bylines.postext",
-        "bytes": 244527,
+        "bytes": 244634,
         "folio": "6cdad6f3",
         "chapters": [
           {
@@ -225,7 +225,6 @@
           "calloutStyles[].stripe.side",
           "calloutStyles[].stripe.width",
           "calloutStyles[].titleStyle",
-          "calloutStyles[].titleStyle.align",
           "calloutStyles[].titleStyle.color",
           "calloutStyles[].titleStyle.fontFamily",
           "calloutStyles[].titleStyle.fontSize",
@@ -360,7 +359,7 @@
           "paragraphStyles",
           "toc"
         ],
-        "configLeaves": 544,
+        "configLeaves": 542,
         "designElements": 29,
         "directives": [
           ":::toc",
@@ -429,7 +428,13 @@
         "raggedLines": {
           "count": 0
         },
-        "findings": []
+        "findings": [
+          {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 159.0.8154.108, the committed capture used 159.0.8154.58: pixels may differ"
+          }
+        ]
       }
     }
   }

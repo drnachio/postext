@@ -117,6 +117,8 @@ export interface ResolvedUnorderedListsConfig {
 /** How the numbers of an ordered list are written. */
 export type OrderedListNumberFormat =
   | 'arabic'
+  /** The same as `'arabic'`, in the resource types' spelling (#2438). */
+  | 'decimal'
   | 'lower-alpha'
   | 'upper-alpha'
   | 'lower-roman'

@@ -56,7 +56,6 @@ const markStyles = [
 const opener = {
   enabled: true,
   minHeight: mm(122), // the floor of the opener: the key starts on the same line
-  marginBottom: pt(0),
   slot: {
     elements: [
       { kind: 'image', id: 'press', resourceId: 'press', fit: 'cover',
@@ -107,7 +106,7 @@ const footer = {
 // #endregion
 
 // Screen edition (htmlViewer.overrides): continuous flow, fitted opener, no heads or folios.
-const screenOpener = { enabled: true, marginBottom: pt(0), slot: { elements: [
+const screenOpener = { enabled: true, slot: { elements: [
   { kind: 'image', id: 'press', resourceId: 'press', fit: 'cover',
     placement: { anchor: { to: 'container', edge: 'top-left' },
       size: { width: 'fill', height: mm(78) } } },

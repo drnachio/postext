@@ -117,7 +117,7 @@ const folio = { fontWeight: 700, color: col('ember') };
 const NONE = { elements: [] };
 const screen = { // reflowing HTML: cheat sheet in the flow, no print folios, narrower code
   page: { margins: { top: mm(14), bottom: mm(14) } }, header: NONE, footer: NONE,
-  calloutStyles: [{ ...sheet, placement: 'inline' }, aside, colophon],
+  calloutStyles: [{ ...sheet, placement: 'here' }, aside, colophon],
   codeStyle: { fontSize: pt(7.8), lineHeight: pt(11.4),
     padding: { top: mm(3.5), right: mm(3.5), bottom: mm(3.5), left: mm(3.5) } },
 };
