@@ -1,0 +1,199 @@
+//! Citation Style Language processing over ordered CSL-JSON references.
+//!
+//! A processor is immutable. It can be shared across editions and threads.
+//! The mutable numbering, name disambiguation and note position state belongs
+//! to one call. Neither bibliographic data nor style XML can resolve a file.
+mod catalog;
+mod cluster;
+mod context;
+pub use context::{Context, Occurrence};
+mod date;
+mod evaluate;
+mod finish;
+mod locale;
+mod names;
+mod order;
+mod process;
+mod rich;
+use crate::{CancellationToken, Result};
+pub use catalog::{CLDR_LICENSE, locales, notices, pick_locale, styles};
+use catalog::{Locale, Node, Style};
+pub use rich::{Formatting, Rich, Run, Vertical};
+use serde_json::Value;
+use std::{collections::BTreeMap, sync::Arc};
+
+/// A reference in a citation cluster. Empty strings omit the corresponding
+/// element. The default locator label is a page.
+#[derive(Clone, Debug, Eq, PartialEq, Default)]
+pub struct Cite {
+    /// Identifier in the supplied CSL-JSON records.
+    pub id: String,
+    /// Page number, chapter number or another locator.
+    pub locator: String,
+    /// CSL locator label, e.g. page, chapter or section.
+    pub label: String,
+    /// Text before this reference, with optional simple emphasis.
+    pub prefix: String,
+    /// Text after this reference, with optional simple emphasis.
+    pub suffix: String,
+    /// Omit the author where it has already been named.
+    pub suppress_author: bool,
+}
+impl Cite {
+    /// A citation without a locator or surrounding wording.
+    pub fn new(id: impl Into<String>) -> Self {
+        Self { id: id.into(), ..Default::default() }
+    }
+    /// Rich text before the marker, including any Markdown emphasis.
+    pub fn prefix_runs(&self) -> Rich {
+        Rich::words(&self.prefix)
+    }
+    /// Rich text following the marker, including any Markdown emphasis.
+    pub fn suffix_runs(&self) -> Rich {
+        Rich::words(&self.suffix)
+    }
+    fn label(&self) -> &str {
+        if self.label.is_empty() { "page" } else { &self.label }
+    }
+}
+/// A group of citations at one location in the text.
+#[derive(Clone, Debug, Eq, PartialEq, Default)]
+pub struct Cluster {
+    /// References in source order.
+    pub items: Vec<Cite>,
+    /// Name the author in the running text.
+    pub narrative: bool,
+    /// Note position, one-based. Zero means no note number.
+    pub note_index: usize,
+}
+/// Options which change rendering, independently of locale and content.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Default)]
+pub struct Options {
+    /// Override the style's consecutive citation number policy.
+    pub collapse_ranges: Option<bool>,
+    /// Do not refer back to a note by its number.
+    pub unnumbered_notes: bool,
+}
+/// An entry in a formatted publication bibliography.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Entry {
+    /// Original reference identifier.
+    pub id: String,
+    /// First field when the style aligns labels separately.
+    pub label: Rich,
+    /// Formatted entry body.
+    pub body: Rich,
+    /// Whether this style explicitly opens a new block.
+    pub block: bool,
+}
+impl Entry {
+    /// Encode the formatted entry body for the existing CSL HTML API.
+    pub fn html(&self) -> String {
+        let text = self.body.html();
+        if self.block { format!("<div class=\"csl-block\">{text}</div>") } else { text }
+    }
+}
+/// Bibliography content and the style's paragraph layout instructions.
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct Bibliography {
+    /// Ordered, rendered works.
+    pub entries: Vec<Entry>,
+    /// Indent continuation lines.
+    pub hanging_indent: bool,
+    /// Align the entries on a separate first field.
+    pub label_column: bool,
+    /// Empty lines between successive entries.
+    pub entry_spacing: usize,
+}
+/// Formatted results for one edition's references.
+#[derive(Clone, Debug, Default)]
+pub struct Output {
+    /// One citation per input cluster, in the same order.
+    pub citations: Vec<Rich>,
+    /// The selected bibliography in style order.
+    pub bibliography: Bibliography,
+    /// Stable mapping from reference identifiers to this edition's sequence.
+    pub numbers: BTreeMap<String, usize>,
+    /// Unknown keys in order of first use.
+    pub unresolved: Vec<String>,
+    /// Zero-based clusters where a note referred to a missing first number.
+    /// HTML consumers receive the legacy CSL error marker in these clusters.
+    pub empty_forms: Vec<usize>,
+}
+
+/// A parsed style with reusable locale data. The bundled documents are
+/// decompressed lazily. Custom styles are retained only by their owners.
+#[derive(Clone)]
+pub struct Processor {
+    style: Arc<Style>,
+    locale: Arc<Locale>,
+    fallback: Arc<Locale>,
+    pub(crate) tag: &'static str,
+    options: Options,
+}
+impl Processor {
+    /// Compile a catalog identifier or a complete independent CSL XML style.
+    pub fn new(style: &str, locale: &str) -> Result<Self> {
+        let tag = pick_locale(locale);
+        Ok(Self {
+            style: Style::load(style)?,
+            locale: Locale::load(tag)?,
+            fallback: Locale::load("en-US")?,
+            tag,
+            options: Options::default(),
+        })
+    }
+    /// Configure an edition while sharing the same immutable style and locale.
+    pub fn with_options(mut self, options: Options) -> Self {
+        self.options = options;
+        self
+    }
+    /// Resolved locale identifier.
+    pub fn locale(&self) -> &'static str {
+        self.tag
+    }
+    /// Whether this style renders citations in notes.
+    pub fn is_note(&self) -> bool {
+        self.style.note
+    }
+    /// Whether this style uses numeric markers.
+    pub fn is_numeric(&self) -> bool {
+        self.style.numeric
+    }
+    /// Render citations and a bibliography. An explicit selection may
+    /// include uncited records and limits which entries are emitted.
+    pub fn process(&self, items: &[Value], clusters: &[Cluster], selection: Option<&[String]>) -> Result<Output> {
+        self.process_with(items, clusters, selection, &CancellationToken::new())
+    }
+    /// Format with cooperative cancellation between clusters and works.
+    pub fn process_with(
+        &self,
+        items: &[Value],
+        clusters: &[Cluster],
+        selection: Option<&[String]>,
+        cancel: &CancellationToken,
+    ) -> Result<Output> {
+        process::render(self, items, clusters, selection, cancel)
+    }
+}
+fn s(v: &Value) -> &str {
+    v.as_str().unwrap_or("").trim()
+}
+fn scalar(v: &Value) -> String {
+    if v.is_number() { v.to_string() } else { s(v).to_owned() }
+}
+fn list(v: &Value) -> &[Value] {
+    match v {
+        Value::Array(a) => a,
+        Value::Null => &[],
+        _ => std::slice::from_ref(v),
+    }
+}
+fn present(v: &Value) -> bool {
+    match v {
+        Value::Array(a) => !a.is_empty(),
+        Value::String(x) => !x.trim().is_empty(),
+        Value::Null | Value::Bool(false) => false,
+        _ => true,
+    }
+}

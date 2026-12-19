@@ -273,7 +273,10 @@ impl Reader<'_, '_> {
                     '[' => size = self.bracket(tail, at, f, depth),
                     ':' if before != Some(':') => size = self.mark(tail, at, f, depth),
                     '{' => size = self.ruby(tail, at, f),
-                    '@' if !before.is_some_and(|v| v.is_alphanumeric() || matches!(v, '_' | '\\')) => {
+                    '@' if !before.is_some_and(|v| {
+                        (v.is_alphanumeric() && !crate::citations::east(v)) || matches!(v, '_' | '\\' | '@' | ']' | '-')
+                    }) =>
+                    {
                         let token = tail
                             .split(|ch: char| !(ch.is_alphanumeric() || "@_.:-".contains(ch)))
                             .next()
@@ -288,13 +291,16 @@ impl Reader<'_, '_> {
                                 Attributes::new(),
                             );
                             size = Some(token.len());
-                        } else if token[1..].starts_with(|c: char| c.is_ascii_alphanumeric() || c == '_') {
-                            let mut end = token.len();
-                            if let Some(after) = tail[end..].strip_prefix(" [")
+                        } else if let Some(key) = crate::citations::key(&tail[1..]) {
+                            let mut end = key.len() + 1;
+                            let rest = &tail[end..];
+                            if let Some(after) =
+                                rest.strip_prefix(char::is_whitespace).unwrap_or(rest).strip_prefix('[')
                                 && let Some(n) = self.find(after, ']')
                                 && !after[..n].contains('@')
+                                && !after[n + 1..].starts_with(['(', '{', '['])
                             {
-                                end += n + 3;
+                                end += rest.len() - after.len() + n + 1;
                             }
                             let source = &tail[..end];
                             self.object(
@@ -448,7 +454,9 @@ impl Reader<'_, '_> {
             });
             self.scan(text, at + 1, f, depth + 1);
             return Some(n);
-        } else if text.contains('@') && text.split('@').skip(1).any(|s| s.starts_with(char::is_alphanumeric)) {
+        } else if text.contains('@')
+            && text.split(';').all(|part| crate::citations::cluster_item(part.trim()).is_some())
+        {
             let source = &t[..=end];
             self.object("\u{e1a9}", at..at + units(source), Inline::Citation(source.into()), f, Attributes::new());
         } else {

@@ -955,3 +955,54 @@ shared library, Chrome and module worker agree on all five paths,
 including figure files, a local deposit, MECA, ZIP, JATS Archiving 1.3,
 BITS 2.1, and BITS from composed pages. The replay starts with an empty
 WASM import set. These checks complement the legacy writer comparisons.
+
+### Native CSL and book extraction
+
+The [native probe](../crates/engine/examples/csl_probe.rs) runs over
+unmodified CSL-JSON and citations from the public adapter. A second mode
+accepts only relative Markdown paths, style XML or its identifier, locale
+and rendering options. This mode parses the sources itself. It receives
+no known keys, normalized items, formatted results or selected IDs.
+
+From the repository root, create the independent controls as described in
+[the CSL benchmark](BENCHMARKS.md#csl-before-the-formatter-migration), then
+use the same empty output directory and the following commands.
+
+```sh
+for backend in wasm native; do
+  POSTEXT_ENGINE="$backend" node rust/migration/csl-books.mjs "$out/books-$backend"
+done
+cmp "$out/books-wasm" "$out/books-native"
+cargo run --manifest-path rust/Cargo.toml --locked -p postext-engine --example csl_catalog
+cargo build --manifest-path rust/Cargo.toml -p postext-engine --locked --release --example csl_probe
+probe="$PWD/rust/target/release/examples/csl_probe"
+check=rust/migration/csl-compare.py
+env PATH="" "$probe" --timings <"$out/csl-wasm" >"$out/native" 2>"$out/timings"
+python3 "$check" compare "$out/csl-wasm" "$out/native"
+env PATH="" "$probe" <"$out/books-wasm" >"$out/formatted"
+python3 "$check" compare "$out/books-wasm" "$out/formatted"
+python3 "$check" sources "$out/books-wasm" | env PATH="" "$probe" --sources >"$out/parsed"
+python3 "$check" compare --markdown "$out/books-wasm" "$out/parsed"
+```
+
+The first native pass matched 4,785 of 5,659 markers and 2,143 of 4,295
+entries. The corrections include inherited group delimiters, sorting,
+substitution, locale forms, date punctuation, repeated notes and rich
+affixes. The current 508 controls agree on the entire result, including
+entry order and attributes, HTML and whitespace, numbers and terms.
+
+The additional [24 cookbook sources](csl-books.mjs) exercise 48 edition
+and style selections. They include individual chapters, author-date,
+numerical, note, warichu and custom styles. The controls retain the
+Markdown parts in marker order and use the English part where a translated
+part is absent. Graphics, separate resource captions and script-generated
+text outside these Markdown parts are excluded. The initial result was
+570/591 citations and 516/581 entries. All 48 now match from both input
+paths. The independent parse also matches 583 full records, all cluster
+fields including note positions and emphasized affixes, and selected IDs.
+
+These are differential tests over the bundled data and specified controls.
+The whole CSL test suite, general language collation, additional custom
+styles and full book integration remain separate gates. The processor
+retains a legacy no-printed-form marker when a repeated note has no first
+number. `Output::empty_forms` identifies those clusters to native consumers.

@@ -2,6 +2,8 @@
 //! extension fields, script-specific names and date ranges survive export.
 //! The reader never executes TeX or contacts a bibliographic service.
 mod bibtex;
+#[cfg(feature = "csl")]
+pub mod csl;
 mod item;
 mod latex;
 mod names;
@@ -119,6 +121,41 @@ fn id_char(c: char) -> bool {
 fn punctuation(c: char) -> bool {
     ":.#$%&-+?<>~/".contains(c)
 }
+pub(crate) fn east(c: char) -> bool {
+    use unicode_script::{Script, UnicodeScript};
+    matches!(c.script(), Script::Han | Script::Hangul | Script::Katakana | Script::Hiragana)
+}
+pub(crate) fn key(tail: &str) -> Option<&str> {
+    let first = tail.chars().next().filter(|c| id_char(*c))?;
+    let mixed = east(first);
+    let mut end = first.len_utf8();
+    let mut was_punct = false;
+    for (off, c) in tail.char_indices().skip(1) {
+        if id_char(c) && (mixed || !east(c)) {
+            end = off + c.len_utf8();
+            was_punct = false;
+        } else if punctuation(c) && !was_punct {
+            was_punct = true;
+        } else {
+            break;
+        }
+    }
+    Some(&tail[..end])
+}
+pub(crate) fn cluster_item(part: &str) -> Option<(&str, bool, &str, &str)> {
+    for (i, _) in part.match_indices('@') {
+        let prev = &part[..i];
+        let head = prev.strip_suffix('-').unwrap_or(prev);
+        if head.chars().next_back().is_some_and(|c| !(c.is_whitespace() || "[(".contains(c))) {
+            continue;
+        }
+        let rest = &part[i + 1..];
+        if let Some(id) = key(rest) {
+            return Some((head.trim(), head.len() != prev.len(), id, &rest[id.len()..]));
+        }
+    }
+    None
+}
 /// Extract citation keys from authored clusters or narrative citations.
 /// Keys containing Unicode letters and internal punctuation are preserved.
 pub fn keys(text: &str) -> impl Iterator<Item = &str> {
@@ -127,23 +164,7 @@ pub fn keys(text: &str) -> impl Iterator<Item = &str> {
         if head.chars().next_back().is_some_and(|c| !(c.is_whitespace() || "[(;".contains(c))) {
             return None;
         }
-        let tail = &text[i + 1..];
-        if !tail.starts_with(id_char) {
-            return None;
-        }
-        let mut end = 0;
-        let mut was_punct = false;
-        for (off, c) in tail.char_indices() {
-            if id_char(c) {
-                end = off + c.len_utf8();
-                was_punct = false;
-            } else if punctuation(c) && !was_punct {
-                was_punct = true;
-            } else {
-                break;
-            }
-        }
-        Some(&tail[..end])
+        key(&text[i + 1..])
     })
 }
 

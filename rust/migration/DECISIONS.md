@@ -666,3 +666,25 @@ No system font discovery, file resolution, network or host locale calls
 are allowed in the processor. Treat terms, rich input and attribute values
 as data, enforce size and recursion ceilings and reject external entities.
 Use the full differential matrix before retiring any existing adapter.
+
+### Data and execution boundary
+
+Keep the 22 independent styles and 21 locales byte-for-byte identical to
+the [existing package](../../packages/postext-citeproc/csl). Package them
+with their original notices in a deterministic ZIP. Only the directory is
+read on the first query. Cache individual immutable trees on first use and
+keep user-supplied styles local to their processors. Reject DTDs, cycles,
+unresolved macros, overly deep trees and excessive expansion. Each edition
+owns the ordering, name collisions, previous notes and number assignments.
+Use attributed runs for native consumers. The compatibility encoder escapes
+text and emits links only for explicit HTTP(S) addresses.
+
+Use primary weights derived from [Unicode CLDR 48 Chinese collation data](https://github.com/unicode-org/cldr/blob/release-48/common/collation/zh.xml).
+[The verifier](han.py) checks a pinned input digest and reconstructs two
+little-endian tables covering 26,711 pinyin weights and 27,584 stroke
+weights in the BMP unified ideographs and Extension A interval. Unlisted
+characters fall back to code point order. The tables total 110,592 bytes
+and support direct indexing without an allocator or an ICU dependency.
+The [upstream license](../crates/engine/data/CLDR_LICENSE.txt) travels
+with the data. This is a bounded primary ordering for citations. Secondary
+and tertiary collation across all scripts remain open conformance work.

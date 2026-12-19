@@ -721,3 +721,38 @@ byte limits remain hard errors. Embedded country names in `data/regions.tsv`
 derive from ICU 78.3 and CLDR 48.0 for the supported locales. See the
 [Unicode license](data/UNICODE_LICENSE.txt) and the reproducible
 [region table check](../../migration/regions.mjs).
+
+### Native citations
+
+The `csl` feature works on its own and is included by `publication`.
+The built-in catalog is local and lazy. Each `Processor` can be reused
+across documents. Each call computes a new edition's numbering, name
+disambiguation, note state and selection without modifying the source.
+
+```rust
+use postext_engine::{CancellationToken, Document, Result};
+use postext_engine::citations::csl::{Context, Processor};
+
+fn formatted(markdown: &str) -> Result<Vec<String>> {
+    let source = Document::markdown(markdown);
+    let chapter = source.parse(0)?;
+    let input = Context::from_chapters([&chapter])?;
+    let style = Processor::new("apa", "es-ES")?;
+    let out = input.format(&style, false, &CancellationToken::new())?;
+    for (address, marker) in input.occurrences().iter().zip(&out.citations) {
+        println!("{:?} {} {}", address.block, address.span, marker.plain());
+    }
+    Ok(out.bibliography.entries.iter().map(|e| e.body.plain()).collect())
+}
+```
+
+Use `Cluster::parse` with a single Pandoc citation or construct the items
+directly. `Processor::process` accepts borrowed CSL-JSON records, clusters
+and an optional bibliography selection. `Rich::runs` yields plain text,
+emphasis, superscripts and links for direct rendering. `Rich::html` and
+`Entry::html` are interchange helpers. Check `unresolved` and `empty_forms`
+before accepting an edition. The catalog is discoverable via `styles()`,
+`locales()` and `pick_locale()`. Pass an independent XML style in place of
+its identifier for custom formatting. See [coverage and limitations](../../migration/CONFORMANCE.md#native-csl-and-book-extraction).
+Ship `citations::csl::notices()?` and `citations::csl::CLDR_LICENSE` with
+redistributed copies of the associated data.
