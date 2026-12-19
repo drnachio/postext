@@ -114,3 +114,10 @@ describe('renderToPdf — Markdown links (EF-36)', () => {
     expect(uriAnnots(pdf)[0]!.uri).toBe('https://a.example/a%C3%B1o?q=(1)');
   });
 });
+
+it('retains both URI actions when links have no intervening space (#2453)', async () => {
+  const links = uriAnnots(await render('[a](https://a.com)[b](https://b.com).'));
+  expect(links.map((a) => [a.uri, a.contents])).toEqual([['https://a.com', 'a'], ['https://b.com', 'b.']]);
+  expect(links[0]!.rect[2]).toBeCloseTo(links[1]!.rect[0]!, 5);
+  expect(links[0]!.structParent).not.toBe(links[1]!.structParent);
+});

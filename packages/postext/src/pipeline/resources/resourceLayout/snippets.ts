@@ -265,7 +265,9 @@ export function measureSnippetLines(
         ? lines.map((line) => justifySnippetLine(line, maxWidthPx))
         : lines;
   const measure = (ps: InlineSpan[]): VDTLine[] =>
-    aligned(linkSegments(measureSnippet(ps, normal, bold, italic, boldItalic, maxWidthPx, lineHeightPx, options).lines, ps));
+    aligned(linkSegments(measureSnippet(ps, normal, bold, italic, boldItalic, maxWidthPx, lineHeightPx, options).lines, ps, {
+      fontString: normal, boldFontString: bold, italicFontString: italic, boldItalicFontString: boldItalic,
+    }));
   if (!spans.some((s) => !s.ref && !s.math && FORCED_BREAK_RE.test(s.text))) return measure(spans);
   const lines: VDTLine[] = [];
   for (const piece of splitCellParagraphs(spans, FORCED_BREAK_RE)) {

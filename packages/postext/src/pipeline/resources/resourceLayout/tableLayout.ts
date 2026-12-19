@@ -111,7 +111,7 @@ function measureCellContent(
       ps, set.fontString, set.boldFontString, set.italicFontString, set.boldItalicFontString,
       Math.max(1, w), set.lineHeightPx, tracking !== 0 ? { ...breaking, textAlign: 'left', letterSpacingPx: tracking } : { ...breaking, textAlign: 'left' },
     );
-    const linked = linkSegments(m.lines, ps);
+    const linked = linkSegments(m.lines, ps, set);
     return { ...m, lines: tracking !== 0 ? linked.map((line) => ({ ...line, letterSpacing: tracking })) : linked };
   };
   // Plain paragraphs follow the cell's horizontal alignment: the measurer

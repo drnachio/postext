@@ -119,7 +119,7 @@ export function measureIndexBlock(
       Math.max(1, columnWidth - indentPx), lineHeightPx,
       { textAlign: 'left', hyphenate: false, firstLineIndentPx: turnoverPx, hangingIndent: true, ...rules },
     );
-    const out = pageLinks(linkSegments(measured.lines, spans));
+    const out = pageLinks(linkSegments(measured.lines, spans, { fontString, boldFontString, italicFontString, boldItalicFontString }));
     for (const line of out) line.bbox.x += indentPx;
     // Where the entry starts, for renditions that set it as text of its
     // own (`VDTLine.indexLevel`).

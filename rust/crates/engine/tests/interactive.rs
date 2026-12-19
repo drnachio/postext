@@ -191,3 +191,21 @@ fn an_overwide_justified_last_line_shrinks_spaces_but_preserves_the_natural_meas
     let end = doc.caret(pos(source.len()), Affinity::Upstream).unwrap();
     assert!((end.start.x - column.bounds.right()).abs() < 0.0001, "{end:?} vs {column:?}");
 }
+
+#[test]
+fn glued_punctuation_and_adjacent_urls_keep_their_own_click_area_and_text() {
+    let v = view("[a](https://a.com)[b](https://b.com). Word [c](https://c.com), yes.", "en", json!({}));
+    let (f, l) = v.page(0).unwrap().lines().next().unwrap();
+    let t = v.resolved_text(f.block).unwrap();
+    let mut areas = Vec::new();
+    for run in l.line.runs.iter().filter(|r| !r.space) {
+        if let Some(i) = run.hyperlink_span() {
+            let postext_engine::Inline::Link(h) = &t.spans[i as usize].role else { panic!("not a link") };
+            areas.push((l.text()[run.text.clone()].to_owned(), h.as_ref()));
+        }
+    }
+    assert_eq!(areas, [("a".into(), "https://a.com"), ("b.".into(), "https://b.com"), ("c,".into(), "https://c.com")]);
+    let idx = l.text().find('.').unwrap();
+    let stop = l.line.glyphs.iter().find(|g| g.cluster as usize == idx).unwrap();
+    assert_eq!(stop.source_end, stop.source_start + 1);
+}

@@ -140,7 +140,7 @@ function isAtomic(seg: VDTLineSegment): boolean {
 
 /** The runs of a word set in several styles (`runs`) that fall in
  *  `[from, to)` of its text. */
-function sliceRuns(runs: NonNullable<VDTLineSegment['runs']>, from: number, to: number): VDTLineSegment['runs'] {
+export function sliceRuns(runs: NonNullable<VDTLineSegment['runs']>, from: number, to: number): VDTLineSegment['runs'] {
   const out: NonNullable<VDTLineSegment['runs']> = [];
   let at = 0;
   for (const run of runs) {

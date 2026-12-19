@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { buildDocument } from '../../../pipeline/index.js';
+import { linkTargetAtPixel } from '../../../geometry/hitTest.js';
 import { createMeasurementCache } from '../../../measure/index.js';
 import { renderToHtml } from '../../../html-backend/html-backend.js';
 import { linkStyleFor, resolveLinksConfig, stripLinksDefaults } from '../../../defaults/structure/links.js';
@@ -99,5 +100,38 @@ describe('links in the HTML backend (#1402)', () => {
     const only = build({ links: { style: { color: BLUE, underline: 'solid', outputs: ['scorm'] } } });
     expect(renderToHtml(only, { output: 'epub' })).not.toContain('#1a5fb4');
     expect(renderToHtml(only, { output: 'scorm' })).toContain('#1a5fb4');
+  });
+});
+
+describe('adjacent destinations in one word (#2453)', () => {
+  it('keeps both anchors and the same line advance, including trailing punctuation', () => {
+    const make = (markdown: string) => buildDocument({ markdown }, {}, createMeasurementCache());
+    const linked = make('[a](https://a.com)[bbb](https://b.com).');
+    const line = linkLines(linked)[0]!;
+    expect(line.segments?.map((s) => [s.text, s.href])).toEqual([
+      ['a', 'https://a.com'], ['bbb.', 'https://b.com'],
+    ]);
+    const plain = make('abbb.').blocks[0]!.lines[0]!;
+    expect(line.text).toBe(plain.text);
+    expect(line.segments!.reduce((sum, s) => sum + s.width, 0)).toBeCloseTo(plain.bbox.width, 7);
+    expect(renderToHtml(linked)).toContain('href="https://b.com"');
+    const y = line.bbox.y + line.bbox.height / 2;
+    const seam = line.bbox.x + line.segments![0]!.width;
+    expect(linkTargetAtPixel(linked, 0, seam - 1, y)).toEqual({ kind: 'url', href: 'https://a.com' });
+    expect(linkTargetAtPixel(linked, 0, seam + 1, y)).toEqual({ kind: 'url', href: 'https://b.com' });
+  });
+
+  it('preserves logical order and each visual index on a mixed-direction line', () => {
+    const linked = buildDocument({ markdown: 'Visit [אב](https://a.com)[גד](https://b.com) now.' }, {});
+    const line = linkLines(linked)[0]!;
+    expect(line.segments?.filter((s) => s.href).map((s) => s.href)).toEqual(['https://a.com', 'https://b.com']);
+    const order = line.order!;
+    expect(order.slice().sort((a, b) => a - b)).toEqual(line.segments!.map((_, i) => i));
+    expect(order.map((i) => line.segments![i]!.href).filter(Boolean)).toEqual(['https://b.com', 'https://a.com']);
+  });
+
+  it('keeps a glued full stop when the word has a single destination', () => {
+    const linked = buildDocument({ markdown:'See [a site](https://a.com).' }, {});
+    expect(linkLines(linked)[0]!.segments?.filter((s) => s.href).map((s) => s.text)).toEqual(['a', 'site.']);
   });
 });

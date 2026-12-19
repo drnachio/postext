@@ -71,6 +71,7 @@ pub struct GlyphRun {
     pub strike: bool,
     /// Span ordinal in the block before shaping, when present.
     pub span: Option<u32>,
+    pub(crate) link_span: Option<std::num::NonZeroU32>,
     /// Bounds of the visible glyph ink relative to the line's aligned
     /// origin. Whitespace can have advance without ink.
     pub ink: Option<Rect>,
@@ -81,6 +82,12 @@ pub struct GlyphRun {
 }
 
 impl GlyphRun {
+    /// Ordinal of the Markdown link responsible for the clickable area.
+    /// This can include punctuation attached to a word. Use [Self::span]
+    /// to recover the exact authored formatting independently.
+    pub fn hyperlink_span(&self) -> Option<u32> {
+        self.link_span.map(|n| n.get() - 1)
+    }
     /// Whether the run advances in reverse logical order.
     pub fn rtl(&self) -> bool {
         self.level & 1 != 0

@@ -1150,3 +1150,24 @@ both hosts again agreed byte for byte with each other. Relative to the
 frozen 1.149.1 controls, only 32 and 37 changed. The 29 original and 16
 additional profile checks all passed on the updated output. With veraPDF
 enabled the package suite passed 1,020 tests with two skips.
+
+### Adjacent link destinations (#2453)
+
+The original [segment contract](../../packages/postext/src/vdt/segments.ts)
+explicitly includes punctuation glued to a word. The missing second
+destination of `[a](https://a.com)[b](https://b.com)` was a separate
+defect in the host attribution pass. It kept only the first target.
+The compatibility path now partitions that measured segment at its
+second target and recomputes visual indices only for a split line.
+The native engine retains both `GlyphRun::span` for authorship and
+`GlyphRun::hyperlink_span` for activation. It measures the full word
+before applying any link boundary coinciding with a discretionary break.
+This removed a 0.032 pt difference at `before[word](https://example.org),`.
+
+Only extended case 39 changed relative to the preceding checkbox fix.
+Together the changes affect exactly three of the 37 original host PDFs.
+Both updated hosts agree. The two adjacent targets in 39 now occupy
+[36, 40.128] and [40.128, 44.784] pt on all three paths. The original
+missing URL remains visible when comparing to the frozen control.
+Check the new hit, RTL, HTML and PDF tests and the Rust interactive
+suite. The latter also verifies the punctuation's own source extent.

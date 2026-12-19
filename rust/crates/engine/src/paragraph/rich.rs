@@ -74,12 +74,11 @@ pub(super) fn set(
             stacked: &input.stacked,
             separate_pieces: p.text.host_shaping
                 && !p.rtl
-                && ctx.text.spans.len() == 1
-                && ctx
-                    .text
-                    .spans
-                    .first()
-                    .is_some_and(|s| s.marks == Default::default() && s.role == crate::Inline::Text),
+                && (ctx.text.spans.len() == 1
+                    || ctx.text.spans.iter().any(|s| matches!(s.role, crate::Inline::Link(_))))
+                && ctx.text.spans.iter().all(|s| {
+                    s.marks == Default::default() && matches!(s.role, crate::Inline::Text | crate::Inline::Link(_))
+                }),
         },
     ) else {
         return Ok(None);

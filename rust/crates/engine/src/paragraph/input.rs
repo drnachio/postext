@@ -14,6 +14,7 @@ pub(super) struct Input {
     pub spans: Vec<SpanIn>,
     pub breaks: Vec<Opportunity>,
     pub clusters: Vec<u32>,
+    pub link_edges: Vec<u32>,
     pub hidden: Vec<usize>,
     pub stacked: Vec<u32>,
     pub fixed: Vec<u32>,
@@ -44,6 +45,7 @@ impl Input {
         self.spans.clear();
         self.breaks.clear();
         self.clusters.clear();
+        self.link_edges.clear();
         self.hidden.clear();
         self.stacked.clear();
         self.fixed.clear();
@@ -132,6 +134,8 @@ impl Input {
         }
         self.breaks.retain(|p| p.at > 0 && (p.at as usize) < self.units.len());
         let mut next = 0;
+        let mut previous_span = None;
+        let mut linked = false;
         for span in text.spans.iter().skip(text.spans.partition_point(|s| s.range.end <= offset)) {
             if span.range.start >= original {
                 break;
@@ -143,7 +147,24 @@ impl Input {
             }
             if start < end {
                 let bold = span.marks.bold || matches!(span.role, Inline::Reference(_));
-                self.span(start..end, bold, span.marks.italic);
+                let link = matches!(span.role, Inline::Link(_));
+                if start == next
+                    && (!linked || !link)
+                    && previous_span.is_some_and(|prev| super::links::joined(prev, span))
+                    && let Some(s) = self.spans.last_mut()
+                {
+                    s.len += (end - start) as u32;
+                    linked |= link;
+                    // Kerning belongs to the whole word. Retain the link
+                    // boundary when it coincides with a measured segment.
+                    if self.breaks.binary_search_by_key(&(start as u32), |b| b.at).is_ok() {
+                        self.link_edges.push(start as u32);
+                    }
+                } else {
+                    self.span(start..end, bold, span.marks.italic);
+                    linked = link;
+                }
+                previous_span = Some(span);
                 let shift = match &span.role {
                     Inline::Footnote(_) if !style.note_inline => -0.333,
                     Inline::Mark(name) if &**name == "sup" => -0.333,

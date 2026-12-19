@@ -300,7 +300,7 @@ function measureContentBlockIn(
     });
     if (measured.lines.length === 0) return null;
     if (lineXShift > 0) for (const line of measured.lines) shiftLineX(line, lineXShift);
-    const linked = { ...measured, lines: linkSegments(measured.lines, contentBlock.spans) };
+    const linked = { ...measured, lines: linkSegments(measured.lines, contentBlock.spans, style) };
     const { prefixLen, absoluteSourceMap } = stampSourceRanges(linked, rawBlock, contentBlock, bodyOffset, ctx.source);
     // Spaces typed at a line's end hang (#1860); an empty line stands at its backslash (#1868).
     stampVerseLineEnds(linked.lines, contentBlock.text, rawBlock, bodyOffset, style.fontString, prefixLen);
@@ -325,7 +325,7 @@ function measureContentBlockIn(
     });
     if (measured.lines.length === 0) return null;
     if (lineXShift > 0) for (const line of measured.lines) shiftLineX(line, lineXShift);
-    const linked = { ...measured, lines: linkSegments(measured.lines, contentBlock.spans) };
+    const linked = { ...measured, lines: linkSegments(measured.lines, contentBlock.spans, style) };
     const { prefixLen, absoluteSourceMap } = stampSourceRanges(linked, rawBlock, contentBlock, bodyOffset, ctx.source);
     return { kind, contentBlock, measured: linked, prefixLen, absoluteSourceMap };
   }
@@ -496,7 +496,7 @@ function measureContentBlockIn(
 
   // Markdown links: the target rides on the segments of the linked words
   // (the layout itself never sees them).
-  measured = { ...measured, lines: linkSegments(measured.lines, contentBlock.spans) };
+  measured = { ...measured, lines: linkSegments(measured.lines, contentBlock.spans, style) };
 
   // Per-line source-range mapping using the block's plain→source map.
   // Accounts for heading numbering prefix which prepends chars with no source.

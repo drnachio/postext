@@ -8,6 +8,7 @@ mod faces;
 mod general;
 mod ink;
 mod input;
+mod links;
 mod model;
 mod rich;
 

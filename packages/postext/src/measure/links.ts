@@ -17,6 +17,7 @@ import type { GlossaryUseMark } from '../types/structure/glossary.js';
 import { writtenText } from './rtl/kashida.js';
 import { SOFT_HYPHEN } from './types.js';
 import { GEMINATE_DOT, endsInsideGeminate } from './geminate.js';
+import { adjacentLinks, linkOrder, type LinkFaces, type LinkStart } from './adjacentLinks.js';
 import { BREAKING_SPACE_RE } from './spaces.js';
 
 /** Whitespace between words: the measurers split words at breaking
@@ -116,14 +117,16 @@ function sourcesByChar(spans: readonly InlineSpan[]): string[] | null {
  * and the hyphen a break adds — and a
  * segment holding any linked character takes that link's `href` (a word
  * glued to the link text, like its closing full stop, is part of the link
- * area). Characters the layout added (`inserted`: the 《》 of
+ * area). A segment covering distinct destinations is split at the
+ * next target after line breaking, conserving the measured extent.
+ * Characters the layout added (`inserted`: the 《》 of
  * `cjk.bookTitleMark: 'brackets'`, which are spans, and a warichu note's
  * brackets, which the composer adds and no span holds) are no character of
  * the text: their spans and segments are passed over, and never linked.
  * Returns `lines` itself when nothing is linked, or when the segments
  * cannot be matched (the block then simply has no live links).
  */
-export function linkSegments(lines: VDTLine[], spans: readonly InlineSpan[]): VDTLine[] {
+export function linkSegments(lines: VDTLine[], spans: readonly InlineSpan[], faces?: LinkFaces): VDTLine[] {
   // Single pass over spans to detect any feature stamped here (#2342):
   // ~99% of blocks carry none and exit immediately without allocating.
   let hasInserted = false;
@@ -212,9 +215,11 @@ export function linkSegments(lines: VDTLine[], spans: readonly InlineSpan[]): VD
   /** Consume `chunk` from the text; its first link target, `null` when it
    *  does not match. Sets {@link chunkMark} to the chunk's highlight mark:
    *  the first one it holds, with the characters it covers when not all. */
+  let targets: LinkStart[] | undefined;
   const consume = (chunk: string): string | undefined | null => {
     while (p < text.length && WHITESPACE.test(text[p]!) && !WHITESPACE.test(chunk[0] ?? '')) p++;
     let href: string | undefined;
+    targets = undefined;
     chunkMark = undefined;
     chunkStrike = undefined;
     chunkUnder = undefined;
@@ -232,7 +237,14 @@ export function linkSegments(lines: VDTLine[], spans: readonly InlineSpan[]): VD
       const c = chunk[i]!;
       while (p < text.length && INVISIBLE.test(text[p]!) && text[p] !== c) p++;
       if (p < text.length && same(text[p]!, c)) {
-        href ??= hrefs[p];
+        const target = hrefs[p];
+        if (target !== undefined) {
+          if (href === undefined) href = target;
+          else if ((targets?.[targets.length - 1]?.href ?? href) !== target) {
+            targets ??= [{ at: 0, href }];
+            targets.push({ at: i, href: target });
+          }
+        }
         const g = glosses?.[p];
         if (g && (!chunkGloss || g.n === chunkGloss.n)) {
           if (!chunkGloss) {
@@ -323,10 +335,18 @@ export function linkSegments(lines: VDTLine[], spans: readonly InlineSpan[]): VD
         segments.push(seg);
         continue;
       }
-      segments.push({ ...seg, ...(href !== undefined ? { href } : {}), ...(mark ? { mark } : {}), ...(strike ? { strike } : {}), ...(underline ? { underline } : {}), ...(sourceText !== undefined ? { sourceText } : {}), ...(gloss ? { gloss } : {}) });
+      const tagged = { ...seg, ...(href !== undefined ? { href } : {}), ...(mark ? { mark } : {}), ...(strike ? { strike } : {}), ...(underline ? { underline } : {}), ...(sourceText !== undefined ? { sourceText } : {}), ...(gloss ? { gloss } : {}) };
+      if (targets && seg.kind === 'text') adjacentLinks(segments, tagged, targets, skip, faces);
+      else segments.push(tagged);
       lineChanged = true;
     }
-    out.push(lineChanged ? { ...line, segments } : line);
+    if (segments.length !== line.segments.length) {
+      const split = { ...line, segments };
+      const order = linkOrder(segments);
+      if (order) split.order = order;
+      else delete split.order;
+      out.push(split);
+    } else out.push(lineChanged ? { ...line, segments } : line);
     if (lineChanged) changed = true;
   }
   return changed ? out : lines;

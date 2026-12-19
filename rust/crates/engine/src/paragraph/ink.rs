@@ -62,6 +62,7 @@ impl Piece {
             && last.units.end == piece.units.start
             && last.kashida.is_empty()
             && piece.kashida.is_empty()
+            && input.link_edges.binary_search(&(piece.units.start as u32)).is_err()
             && input.spans.binary_search_by_key(&(piece.units.start as u32), |s| s.start).is_err()
         {
             last.cuts.push((last.units.len(), last.width));
@@ -433,6 +434,7 @@ impl Ink {
                     underline: span.is_some_and(|s| s.marks.underline),
                     strike: span.is_some_and(|s| s.marks.strike),
                     span: span.map(|_| i as u32),
+                    link_span: super::links::target(ctx.text, i, ctx.input.plain(p.units.clone()).end),
                     start: run_pen,
                     advance: pen - run_pen,
                     ink: None,
@@ -458,6 +460,9 @@ impl Ink {
                 }
                 runs.push(run);
             }
+        }
+        if runs.iter().any(|r| r.link_span.is_some()) {
+            super::links::resolve(&mut runs, ctx.text);
         }
         letter_edges.sort_unstable_by_key(|e| e.0);
         let rtl = style.rtl && !vertical;
