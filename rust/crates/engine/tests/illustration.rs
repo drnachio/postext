@@ -147,3 +147,54 @@ mod cpu {
         assert!(matches!(painter.render(&options, &t), Err(Error::Cancelled)));
     }
 }
+
+#[test]
+fn markdown_picture_matches_project_assets_and_keeps_each_occurrence() {
+    use postext_engine::{OpenOptions, media, picture_path, vdt::Object};
+    use std::{collections::BTreeMap, sync::Arc};
+    let svg = br#"<svg xmlns="http://www.w3.org/2000/svg" height="1in" viewBox="0 0 3 2"><circle cx="1" cy="1" r="1"/></svg>"#;
+    assert_eq!(media::svg_size(svg), Some((144., 96.)));
+    assert_eq!(media::svg_size(b"<svg viewBox='0 0 -1 1'/>"), None);
+    assert_eq!(picture_path("./a%20b%2Fc.svg#foo"), "a b%2Fc.svg");
+    assert_eq!(picture_path("a%2X.svg?v=3"), "a%2X.svg");
+    let manifest = json!({"name":"Pictures","id":"pics","version":2,"configVersion":postext_engine::CONFIG_VERSION,
+        "resources":[{"id":"map","kind":"svg","file":"resources/art/a b.svg","typeId":"figure",
+            "width":144,"height":96,"alt":"Original","caption":"Catalog","decorative":true}],
+        "chapters":[{"file":"p.md","title":"Test"}]});
+    let markdown = "![North](./art/a%20b.svg#x)\n\n![South](map.svg \"Plate\")\n\n![Missing](unrelated.svg)";
+    let files: BTreeMap<String, Arc<[u8]>> = BTreeMap::from([
+        ("preset.json".into(), Arc::from(manifest.to_string().into_bytes())),
+        ("p.md".into(), Arc::from(markdown.as_bytes())),
+        ("resources/art/a b.svg".into(), Arc::from(&svg[..])),
+    ]);
+    let book = OpenOptions::default().from_provider(Arc::new(files)).unwrap();
+    let parsed = book.parse(0).unwrap();
+    let a = book.block_resource(parsed.block(0).unwrap()).unwrap();
+    assert_eq!(a["alt"], "North");
+    assert_eq!(a["typeId"], "unnumbered");
+    assert!(a.get("caption").is_none());
+    let b = book.block_resource(parsed.block(1).unwrap()).unwrap();
+    assert_eq!(b["typeId"], "figure");
+    assert_eq!(b["caption"], "Plate");
+    assert_eq!(b["decorative"], false);
+    assert_eq!(book.resource("map").unwrap().metadata()["caption"], "Catalog");
+    let mut engine = Engine::new();
+    engine.register_font("EB Garamond", ROMAN).unwrap();
+    let view = engine.compose(&book).unwrap();
+    let images: Vec<_> = view
+        .reading_order()
+        .filter_map(|item| match item.first.object.as_deref()? {
+            Object::Image(img) => Some((img.alt.as_ref(), img.file.as_deref(), img.intrinsic)),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(
+        images,
+        [
+            ("North", Some("resources/art/a b.svg"), Some((144, 96))),
+            ("South", Some("resources/art/a b.svg"), Some((144, 96)))
+        ]
+    );
+    assert!(view.diagnostics().iter().any(|d| d.code == "gfm-image-unresolved"));
+    assert!(String::from_utf8(view.export(Format::HtmlReflowable).unwrap().bytes).unwrap().contains("South"));
+}

@@ -40,6 +40,7 @@ pub use paragraph::{Composer, Glyph, GlyphRun, Line, Measures, Paragraph};
 pub use preflight::{PreflightIssue, PreflightOptions, PreflightReport};
 pub use project::{
     CONFIG_VERSION, Chapter, Document, FontVariant, Limits, OpenOptions, Resource, ResourceProvider, merge_config,
+    picture_path,
 };
 #[cfg(feature = "publication")]
 pub use publication::{Companion, ExportOptions, Format, Metadata, Publication};

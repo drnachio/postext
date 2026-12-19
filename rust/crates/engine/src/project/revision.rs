@@ -1,6 +1,6 @@
 //! Build-local parameters. A preview or chapter export cannot silently
 //! remove content from a project when the author saves their next edit.
-use super::{BTreeSet, Document, Error, OnceLock, Result, Sequence, Value};
+use super::{BTreeSet, Chapter, Document, Error, OnceLock, Result, Sequence, Value};
 
 impl Document {
     /// Validated relative paths in the complete project, in byte order.
@@ -52,5 +52,56 @@ impl Document {
             (chapter.clone(), chapter.source.len())
         }));
         Ok(Self { project: project.into(), chapters, revision: self.revision + 1 })
+    }
+}
+
+impl Chapter {
+    /// Conventional project file identifier for a title, preserving letters
+    /// and numbers of all scripts. Returns an empty string for symbols alone.
+    pub fn slug(title: &str) -> String {
+        use unicode_normalization::UnicodeNormalization;
+        use unicode_properties::{GeneralCategoryGroup, UnicodeGeneralCategory};
+        let mut slug = String::new();
+        let mut gap = false;
+        for c in title
+            .nfkd()
+            .filter(|c| c.general_category_group() != GeneralCategoryGroup::Mark)
+            .collect::<String>()
+            .to_lowercase()
+            .chars()
+        {
+            if matches!(c.general_category_group(), GeneralCategoryGroup::Letter | GeneralCategoryGroup::Number) {
+                if gap && !slug.is_empty() {
+                    slug.push('-');
+                }
+                gap = false;
+                slug.push(c);
+            } else {
+                gap = true;
+            }
+        }
+        slug
+    }
+    /// The first level-one ATX heading outside a fenced code example, or
+    /// a numbered placeholder. The ordinal starts at one.
+    pub fn title_from(markdown: &str, ordinal: usize) -> String {
+        let mut fenced = false;
+        for line in markdown.lines() {
+            if line.trim_start().starts_with("```") || line.trim_start().starts_with("~~~") {
+                fenced = !fenced;
+            }
+            if fenced {
+                continue;
+            }
+            if let Some(title) = line.strip_prefix('#').filter(|s| s.starts_with(char::is_whitespace)) {
+                let title = title.trim().trim_end_matches('#').trim();
+                let title = title.strip_suffix('}').and_then(|s| s.rsplit_once('{')).map_or(title, |(t, _)| t);
+                let text = title.replace(['*', '_', '`', '\\'], "");
+                if !text.trim().is_empty() {
+                    return text.trim().to_owned();
+                }
+            }
+        }
+        format!("Chapter {ordinal}")
     }
 }

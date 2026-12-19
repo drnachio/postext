@@ -162,7 +162,7 @@ impl Outline {
                     BlockKind::Resource(key) => {
                         out.explicit.insert(key.clone());
                         out.anchors.insert(key.clone(), id);
-                        out.register_resource(key, doc, b.model.as_deref(), &mut resources, &counters);
+                        out.register_resource(key, doc, doc.block_resource(b).as_deref(), &mut resources, &counters);
                     }
                     BlockKind::Directive(name)
                         if matches!(name.as_ref(), "toc" | "index" | "references" | "terms" | "glossary") =>

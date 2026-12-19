@@ -6,6 +6,8 @@ mod layers;
 mod locale;
 mod manifest;
 mod migrate;
+mod pictures;
+pub use pictures::picture_path;
 mod revision;
 mod signals;
 

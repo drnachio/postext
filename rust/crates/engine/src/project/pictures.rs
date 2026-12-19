@@ -1,0 +1,95 @@
+//! Match Markdown addresses in the project catalog, independently of
+//! filesystem access and raster decoding.
+use super::{Document, Resource, Value, json};
+use crate::{Block, BlockKind};
+use std::borrow::Cow;
+
+fn decode(s: &str) -> Option<String> {
+    let b = s.as_bytes();
+    let mut buffer = Vec::with_capacity(b.len());
+    let mut i = 0;
+    while i < b.len() {
+        if b[i] == b'%' {
+            let code = u8::from_str_radix(s.get(i + 1..i + 3)?, 16).ok()?;
+            if !b";/?:@&=+$,#".contains(&code) {
+                buffer.push(code);
+                i += 3;
+                continue;
+            }
+        }
+        buffer.push(b[i]);
+        i += 1;
+    }
+    String::from_utf8(buffer).ok()
+}
+
+/// Resolve URL escaping and remove the query and fragment of an image
+/// reference. This only forms a lookup key. It is not a trusted file path.
+pub fn picture_path(address: &str) -> String {
+    let s = address.trim().split(['?', '#']).next().unwrap_or_default();
+    let decoded = decode(s);
+    let s = decoded.as_deref().unwrap_or(s);
+    s.strip_prefix("./").unwrap_or(s).replace('\\', "/")
+}
+impl Document {
+    /// Match an image by original address, normalized address, file or stem,
+    /// in that order. No resource data is opened.
+    pub fn picture(&self, address: &str) -> Option<&Resource> {
+        let path = picture_path(address);
+        if path.is_empty() {
+            return None;
+        }
+        let image =
+            |r: &Resource| matches!(r.metadata()["kind"].as_str(), Some("bitmap" | "svg")) && r.file().is_some();
+        let base = path.rsplit('/').next()?;
+        let stem = base.rsplit_once('.').filter(|(s, _)| !s.is_empty()).map_or(base, |(s, _)| s);
+        self.resources()
+            .iter()
+            .find(|r| image(r) && (r.id() == address || r.id() == path))
+            .or_else(|| {
+                self.resources().iter().find(|r| {
+                    image(r)
+                        && r.file().is_some_and(|s| {
+                            s.strip_suffix(&path).is_some_and(|head| head.is_empty() || head.ends_with('/'))
+                        })
+                })
+            })
+            .or_else(|| self.resource(stem).filter(|r| image(r)))
+    }
+
+    /// The effective resource for a block, including inline Markdown tables
+    /// and figures. A referenced image keeps its own alt text, placement and
+    /// caption independently of the catalog entry. The parsed block is never
+    /// mutated, so it remains reusable across editions.
+    pub fn block_resource<'a>(&'a self, block: &'a Block) -> Option<Cow<'a, Value>> {
+        let BlockKind::Resource(key) = &block.kind else { return None };
+        let Some(model) = block.model.as_deref() else {
+            return self.resource(key).map(|r| Cow::Borrowed(r.metadata()));
+        };
+        if model["kind"] != "image" {
+            return Some(Cow::Borrowed(model));
+        }
+        let picture = self.picture(model["file"].as_str()?)?;
+        let mut spec = picture.metadata().clone();
+        for field in ["caption", "note", "placement"] {
+            spec.as_object_mut()?.shift_remove(field);
+        }
+        spec["id"] = key.as_ref().into();
+        if let Some(alt) = model["alt"].as_str().filter(|s| !s.is_empty()) {
+            spec["alt"] = alt.into();
+            spec["decorative"] = false.into();
+        }
+        if let Some(link) = model.get("link") {
+            spec["link"] = link.clone();
+        }
+        if let Some(title) = model["title"].as_str().filter(|s| !s.is_empty()) {
+            spec["caption"] = title.into();
+            spec["typeId"] = "figure".into();
+        } else {
+            let position = self.config()["markdown"]["figurePlacement"].as_str().unwrap_or("here");
+            spec["placement"] = json!({"position":position});
+            spec["typeId"] = "unnumbered".into();
+        }
+        Some(Cow::Owned(spec))
+    }
+}

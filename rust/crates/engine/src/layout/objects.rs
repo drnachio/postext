@@ -67,7 +67,7 @@ fn image(id: &str, spec: &Value, width: f64, height: f64, dpi: f64, align: Optio
         file: spec["file"].as_str().or_else(|| media["fileId"].as_str()).map(Arc::from),
         svg: spec["svg"].as_str().map(Arc::from),
         bounds,
-        alt: text(&spec["alt"]).into(),
+        alt: text(spec.get("alt").unwrap_or(&spec["altText"])).into(),
         decorative: spec["decorative"] == true,
         crop,
         intrinsic: if media["width"].is_number() && media["height"].is_number() {

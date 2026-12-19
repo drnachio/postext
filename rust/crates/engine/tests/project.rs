@@ -244,3 +244,11 @@ fn build_overrides_do_not_drop_omitted_edits_or_rewrite_the_edition() -> Result<
     }
     Ok(())
 }
+
+#[test]
+fn chapter_names_preserve_scripts_and_skip_fenced_headings() {
+    assert_eq!(Chapter::title_from("~~~\n# Skip\n~~~\n# **Un título** {#intro} ##", 2), "Un título");
+    assert_eq!(Chapter::title_from("## Subheading", 2), "Chapter 2");
+    assert_eq!(Chapter::slug("   Época nº 3…  第一回 👀"), "epoca-no-3-第一回");
+    assert_eq!(Chapter::slug("✨ & 🚢"), "");
+}

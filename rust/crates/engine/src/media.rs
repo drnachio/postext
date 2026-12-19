@@ -132,3 +132,42 @@ impl ImageInfo {
         size
     }
 }
+
+/// Intrinsic SVG dimensions in CSS pixels. A missing dimension can be
+/// inferred from a positive viewBox. DTDs and external entities are disabled.
+#[cfg(feature = "publication")]
+pub fn svg_size(bytes: &[u8]) -> Option<(f64, f64)> {
+    let source = std::str::from_utf8(bytes).ok()?;
+    let doc = roxmltree::Document::parse_with_options(
+        source,
+        roxmltree::ParsingOptions { allow_dtd: false, nodes_limit: 250_000, ..Default::default() },
+    )
+    .ok()?;
+    let root = doc.root_element();
+    if root.tag_name().name() != "svg" {
+        return None;
+    }
+    let positive = |v: &str| v.parse::<f64>().ok().filter(|n| n.is_finite() && *n > 0.);
+    let length = |key| {
+        let raw = root.attribute(key)?.trim();
+        for (unit, factor) in
+            [("px", 1.), ("in", 96.), ("pt", 96. / 72.), ("pc", 16.), ("mm", 96. / 25.4), ("cm", 96. / 2.54)]
+        {
+            if let Some(n) = raw.strip_suffix(unit) {
+                return Some(positive(n.trim())? * factor);
+            }
+        }
+        positive(raw)
+    };
+    let view = root.attribute("viewBox").and_then(|s| {
+        let mut parts = s.split(|c: char| c == ',' || c.is_whitespace()).filter(|s| !s.is_empty()).skip(2);
+        Some((positive(parts.next()?)?, positive(parts.next()?)?))
+    });
+    let (w, h) = match (length("width"), length("height"), view) {
+        (Some(w), Some(h), _) => (w, h),
+        (Some(w), _, Some((x, y))) => (w, w * y / x),
+        (_, Some(h), Some((x, y))) => (h * x / y, h),
+        (_, _, v) => v?,
+    };
+    (w.is_finite() && h.is_finite() && w > 0. && h > 0.).then_some((w, h))
+}

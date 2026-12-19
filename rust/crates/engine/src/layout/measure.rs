@@ -304,14 +304,18 @@ pub(super) fn all(
                     semantic = Role::Navigation;
                 }
                 BlockKind::Resource(key) => {
-                    let spec = b.model.as_deref().or_else(|| plan.doc.resource(key).map(|r| r.metadata()));
-                    if let Some(v) = spec {
+                    let spec = plan.doc.block_resource(b);
+                    if let Some(v) = spec.as_deref() {
                         list.extend(objects::build(plan, worker, id, key, v, measure)?);
                         seen.insert(key.clone());
                     } else {
                         diagnostics.push(
-                            Diagnostic::warning("missing-resource", format!("no resource named {key}"))
-                                .at(c.range(index).unwrap()),
+                            if let Some(file) = b.model.as_ref().and_then(|v| v["file"].as_str()) {
+                                Diagnostic::warning("gfm-image-unresolved", format!("no picture matches {file}"))
+                            } else {
+                                Diagnostic::warning("missing-resource", format!("no resource named {key}"))
+                            }
+                            .at(c.range(index).unwrap()),
                         )
                     }
                     continue;
