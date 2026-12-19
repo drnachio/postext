@@ -1,0 +1,140 @@
+use super::{Reader, Xml};
+use crate::{Result, vdt::Role};
+use std::fmt::Write;
+
+pub(super) struct Target {
+    pub level: usize,
+    pub title: String,
+    pub href: String,
+}
+impl Reader<'_> {
+    pub(super) fn labels(&self) -> [&'static str; 4] {
+        match self.book.meta.language.split('-').next().unwrap_or_default() {
+            "es" => ["Índice", "Páginas", "Puntos de referencia", "Inicio"],
+            "fr" => ["Sommaire", "Pages", "Repères", "Début"],
+            "de" => ["Inhalt", "Seiten", "Orientierung", "Anfang"],
+            "it" => ["Indice", "Pagine", "Riferimenti", "Inizio"],
+            "pt" => ["Sumário", "Páginas", "Referências", "Início"],
+            "ar" => ["المحتويات", "الصفحات", "المعالم", "البداية"],
+            "ja" => ["目次", "ページ", "ランドマーク", "本文"],
+            "zh" => ["目录", "页码", "地标", "正文"],
+            "ko" => ["목차", "페이지", "랜드마크", "본문"],
+            "ru" => ["Содержание", "Страницы", "Ориентиры", "Начало"],
+            "nl" => ["Inhoud", "Pagina’s", "Oriëntatie", "Begin"],
+            _ => ["Contents", "Pages", "Landmarks", "Start of content"],
+        }
+    }
+    pub(super) fn toc(&self) -> Vec<Target> {
+        let mut out = vec![];
+        for (c, range) in self.book.chapters.iter().enumerate() {
+            let mut found = false;
+            let mut stack = vec![];
+            for i in range.clone() {
+                let item = &self.book.items[i];
+                let Role::Heading(level) = item.read.first.role else { continue };
+                let Some(t) = item.read.text else { continue };
+                if t.value.trim().is_empty() {
+                    continue;
+                }
+                while stack.last().is_some_and(|&n| n >= level) {
+                    stack.pop();
+                }
+                stack.push(level);
+                found = true;
+                out.push(Target {
+                    level: stack.len(),
+                    title: t.value.split_whitespace().collect::<Vec<_>>().join(" "),
+                    href: self.nav_link(self.part(i), &item.key),
+                });
+            }
+            if !found && !range.is_empty() {
+                let i = range.start;
+                out.push(Target {
+                    level: 1,
+                    title: self.book.titles[c].clone(),
+                    href: self.nav_link(self.part(i), &self.book.items[i].key),
+                })
+            }
+        }
+        out
+    }
+    pub(super) fn page_target(&self, n: usize) -> String {
+        self.nav_link(if self.fixed { n } else { self.book.pages[n] }, &format!("page-{}", n + 1))
+    }
+    pub(super) fn navigation(&self, out: &mut String) -> Result<()> {
+        let [title, pages, landmarks, start] = self.labels();
+        write!(out, "<nav{} id=\"toc\" role=\"doc-toc\"><h2>{title}</h2>", self.kind("toc"))?;
+        let mut depth = 0;
+        for t in self.toc() {
+            if t.level > depth {
+                out.push_str("<ol>")
+            } else {
+                for _ in t.level..depth {
+                    out.push_str("</li></ol>")
+                }
+                out.push_str("</li>")
+            }
+            write!(out, "<li><a href=\"{}\">{}</a>", t.href, Xml(&t.title))?;
+            depth = t.level;
+        }
+        for _ in 0..depth {
+            out.push_str("</li></ol>")
+        }
+        out.push_str("</nav>\n");
+        if self.epub {
+            write!(
+                out,
+                "<nav epub:type=\"landmarks\" hidden=\"hidden\"><h2>{landmarks}</h2><ol><li><a epub:type=\"bodymatter\" href=\"{}\">{start}</a></li></ol></nav>",
+                self.path(0)
+            )?;
+        }
+        if self.book.view.page_count() > 0 && !self.book.items.is_empty() {
+            write!(
+                out,
+                "<nav{} id=\"page-list\" hidden=\"hidden\" role=\"doc-pagelist\"><h2>{pages}</h2><ol>",
+                self.kind("page-list")
+            )?;
+            for p in self.book.view.pages() {
+                let label = if p.label.is_empty() { (p.index + 1).to_string() } else { p.label.to_string() };
+                write!(out, "<li><a href=\"{}\">{}</a></li>", self.page_target(p.index), Xml(&label))?
+            }
+            out.push_str("</ol></nav>\n")
+        }
+        Ok(())
+    }
+    pub(super) fn ncx(&self) -> Result<String> {
+        let entries = self.toc();
+        let levels = entries.iter().map(|t| t.level).max().unwrap_or(1);
+        let m = &self.book.meta;
+        let mut s = format!(
+            r#"<?xml version="1.0" encoding="UTF-8"?>
+<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1" xml:lang="{}"><head>
+<meta name="dtb:uid" content="{}"/><meta name="dtb:depth" content="{levels}"/>
+<meta name="dtb:totalPageCount" content="0"/><meta name="dtb:maxPageNumber" content="0"/></head>
+<docTitle><text>{}</text></docTitle><navMap>"#,
+            Xml(&m.language),
+            Xml(&m.identifier),
+            Xml(&m.title)
+        );
+        let mut depth = 0;
+        for (i, t) in entries.into_iter().enumerate() {
+            while depth >= t.level {
+                s.push_str("</navPoint>");
+                depth -= 1
+            }
+            let n = i + 1;
+            write!(
+                s,
+                r#"<navPoint id="n{n}" playOrder="{n}"><navLabel><text>{}</text></navLabel><content src="{}"/>"#,
+                Xml(&t.title),
+                t.href
+            )?;
+            depth = t.level;
+        }
+        for _ in 0..depth {
+            s.push_str("</navPoint>")
+        }
+        s.push_str("</navMap></ncx>");
+        Ok(s)
+    }
+}

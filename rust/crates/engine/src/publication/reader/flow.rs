@@ -1,0 +1,242 @@
+use super::{Reader, Xml};
+use crate::{
+    Alignment, BlockKind, Result,
+    markup::ListKind,
+    vdt::{Object, Role, Table},
+};
+use std::fmt::Write;
+
+fn close(out: &mut String, stack: &mut Vec<&'static str>, depth: usize) {
+    while stack.len() > depth {
+        let tag = stack.pop().unwrap();
+        out.push_str(if tag == "ol" { "</li></ol>" } else { "</li></ul>" });
+    }
+}
+fn list(
+    out: &mut String,
+    stack: &mut Vec<&'static str>,
+    kind: &ListKind,
+    level: u8,
+    number: Option<u32>,
+) -> Result<()> {
+    let tag = if matches!(kind, ListKind::Ordered) { "ol" } else { "ul" };
+    let wanted = usize::from(level.max(1)).min(stack.len() + 1);
+    close(out, stack, wanted);
+    if stack.len() == wanted && stack.last() != Some(&tag) {
+        close(out, stack, wanted - 1)
+    }
+    if stack.len() < wanted {
+        write!(out, "<{tag}")?;
+        if tag == "ol"
+            && let Some(n) = number
+            && n != 1
+        {
+            write!(out, " start=\"{n}\"")?
+        }
+        out.push('>');
+        stack.push(tag)
+    } else {
+        out.push_str("</li>")
+    }
+    Ok(())
+}
+impl Reader<'_> {
+    fn table(&self, out: &mut String, i: usize, t: &Table) -> Result<()> {
+        let item = &self.book.items[i];
+        write!(out, "<table id=\"{}\">", item.key)?;
+        if let Some(c) = &item.read.first.caption {
+            out.push_str("<caption>");
+            self.inline(out, i, c, &[], true)?;
+            out.push_str("</caption>")
+        }
+        let mut cells = t.cells.iter().peekable();
+        for row in 0..t.rows {
+            if row == 0 && t.header_rows > 0 && t.header_rows < t.rows {
+                out.push_str("<thead>")
+            }
+            if row == t.header_rows && row > 0 {
+                out.push_str("</thead>")
+            }
+            if row == t.header_rows || row == 0 && t.header_rows == t.rows {
+                out.push_str("<tbody>")
+            }
+            out.push_str("<tr>");
+            while let Some(&c) = cells.peek()
+                && c.row == row
+            {
+                cells.next();
+                let tag = if c.header { "th" } else { "td" };
+                write!(out, "<{tag}")?;
+                if c.header {
+                    let scope = if row < t.header_rows { "col" } else { "row" };
+                    write!(out, " scope=\"{scope}\"")?
+                }
+                if c.column_span > 1 {
+                    write!(out, " colspan=\"{}\"", c.column_span)?
+                }
+                if c.row_span > 1 {
+                    write!(out, " rowspan=\"{}\"", c.row_span)?
+                }
+                if c.alignment == Alignment::Right {
+                    out.push_str(" style=\"text-align:right\"")
+                }
+                if c.alignment == Alignment::Center {
+                    out.push_str(" style=\"text-align:center\"")
+                }
+                write!(out, ">{}</{tag}>", Xml(&c.content))?
+            }
+            out.push_str("</tr>\n");
+        }
+        out.push_str("</tbody></table>\n");
+        Ok(())
+    }
+    fn object(&self, out: &mut String, i: usize, obj: &Object) -> Result<()> {
+        let item = &self.book.items[i];
+        let f = item.read.first;
+        for &(_, page) in &item.breaks {
+            self.page_mark(out, page)?
+        }
+        if let Object::Table(t) = obj {
+            return self.table(out, i, t);
+        }
+        let resource = &self.assets.files[self.assets.images[&i]];
+        let (alt, decorative, crop) = match obj {
+            Object::Image(img) => (self.book.alternative(img), img.decorative, img.crop),
+            Object::Vector { alt, .. } => (alt.as_ref(), false, None),
+            _ => unreachable!(),
+        };
+        write!(out, "<figure id=\"{}\">", item.key)?;
+        if let Some(c) = crop {
+            let r = match obj {
+                Object::Image(img) => img.bounds,
+                _ => unreachable!(),
+            };
+            write!(
+                out,
+                "<div style=\"position:relative;overflow:hidden;padding-bottom:{}%\">",
+                super::N(100. * r.height / r.width)
+            )?;
+            write!(
+                out,
+                "<img style=\"position:absolute;max-width:none;width:{}%;left:{}%;top:{}%\" ",
+                super::N(100. / c.width),
+                super::N(-100. * c.x / c.width),
+                super::N(-100. * c.y / c.height)
+            )?;
+        } else {
+            out.push_str("<img ")
+        }
+        if decorative {
+            out.push_str("role=\"presentation\" ")
+        }
+        write!(out, "alt=\"{}\" src=\"", Xml(alt))?;
+        if self.epub {
+            write!(out, "../{}", resource.path)?
+        } else {
+            resource.asset.append_url(out)
+        }
+        out.push_str("\"/>");
+        if crop.is_some() {
+            out.push_str("</div>")
+        }
+        if let Some(c) = &f.caption {
+            out.push_str("<figcaption>");
+            self.inline(out, i, c, &[], true)?;
+            out.push_str("</figcaption>")
+        }
+        out.push_str("</figure>\n");
+        Ok(())
+    }
+    fn attributes(&self, out: &mut String, i: usize) -> Result<()> {
+        let item = &self.book.items[i];
+        write!(out, " id=\"{}\"", item.key)?;
+        let b = item.read.block;
+        if let Some(lang) = &b.language {
+            write!(out, " lang=\"{}\" xml:lang=\"{}\"", Xml(lang), Xml(lang))?
+        }
+        if let Some(dir) = b.direction.as_deref().filter(|s| matches!(*s, "rtl" | "ltr" | "auto")) {
+            write!(out, " dir=\"{dir}\"")?
+        }
+        if b.verse {
+            out.push_str(" class=\"verse\"")
+        } else if item.breaks.iter().any(|&(at, page)| at == 0 && page > 0) {
+            out.push_str(" class=\"page-break\"")
+        }
+        Ok(())
+    }
+    pub(super) fn chapter(&self, n: usize, out: &mut String, job: &mut crate::runtime::Job<'_>) -> Result<()> {
+        writeln!(
+            out,
+            "<section id=\"chapter-{}\" role=\"doc-chapter\"{} aria-label=\"{}\" class=\"chapter\">",
+            n + 1,
+            self.kind("chapter"),
+            Xml(&self.book.titles[n])
+        )?;
+        let mut stack = vec![];
+        for i in self.book.chapters[n].clone() {
+            job.cancel.check()?;
+            self.book.validate_size(out.len(), self.options)?;
+            let item = &self.book.items[i];
+            let f = item.read.first;
+            let block = item.read.block;
+            let is_list = f.object.is_none() && matches!(f.role, Role::ListItem(_));
+            if !is_list {
+                close(out, &mut stack, 0)
+            }
+            if let Some(o) = f.object.as_deref() {
+                self.object(out, i, o)?;
+                continue;
+            }
+            let Some(t) = item.read.text else { continue };
+            let mut end = "";
+            let tag = match f.role {
+                Role::Heading(level) => ["h1", "h2", "h3", "h4", "h5", "h6"][usize::from(level.clamp(1, 6)) - 1],
+                Role::Quote => {
+                    out.push_str("<blockquote>");
+                    end = "</blockquote>";
+                    "p"
+                }
+                Role::ListItem(_) if let BlockKind::ListItem(ref kind, level, number) = block.kind => {
+                    list(out, &mut stack, kind, level, number)?;
+                    "li"
+                }
+                Role::Code => "pre",
+                Role::Note(_) => {
+                    write!(out, "<aside role=\"doc-footnote\"{} class=\"footnote\"", self.kind("footnote"))?;
+                    write!(out, " id=\"{}\"><p>", item.key)?;
+                    if let Some(back) = item.backlinks.first() {
+                        write!(out, "<sup>{}</sup> ", Xml(back.label))?
+                    }
+                    self.inline(out, i, t, &item.breaks, true)?;
+                    self.backlinks(out, i)?;
+                    out.push_str("</p></aside>\n");
+                    continue;
+                }
+                Role::Navigation => "div",
+                _ => "p",
+            };
+            write!(out, "<{tag}")?;
+            self.attributes(out, i)?;
+            if matches!(f.role, Role::Formula) {
+                write!(out, " role=\"math\" aria-label=\"{}\"", Xml(&t.value))?
+            }
+            out.push('>');
+            if let BlockKind::ListItem(ListKind::Task(done), ..) = block.kind {
+                out.push_str(if done { "☑ " } else { "☐ " })
+            }
+            if tag == "pre" {
+                out.push_str("<code>")
+            }
+            self.inline(out, i, t, &item.breaks, tag != "pre")?;
+            if tag == "pre" {
+                out.push_str("</code>")
+            }
+            if !is_list {
+                writeln!(out, "</{tag}>{end}")?
+            }
+        }
+        close(out, &mut stack, 0);
+        out.push_str("</section>\n");
+        Ok(())
+    }
+}

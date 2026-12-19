@@ -1,0 +1,170 @@
+//! Borrow the native reading order once. All targets use the same
+//! destinations, cross-chapter labels and note backlinks.
+use super::{ExportOptions, Metadata};
+use crate::{
+    BlockId, CancellationToken, Error, Inline, ReadingItem, Result, Snapshot,
+    vdt::{Fragment, Location, Role},
+};
+use std::{collections::BTreeMap, ops::Range};
+pub(super) struct Item<'a> {
+    pub read: ReadingItem<'a>,
+    pub key: String,
+    pub breaks: Vec<(usize, usize)>,
+    pub backlinks: Vec<Back<'a>>,
+}
+pub(super) struct Back<'a> {
+    pub item: usize,
+    pub span: usize,
+    pub label: &'a str,
+}
+pub(super) struct Book<'a> {
+    pub view: &'a Snapshot,
+    pub meta: Metadata,
+    pub items: Vec<Item<'a>>,
+    pub chapters: Vec<Range<usize>>,
+    pub pages: Vec<usize>,
+    pub titles: Vec<String>,
+    blocks: BTreeMap<BlockId, usize>,
+    objects: BTreeMap<&'a str, usize>,
+    pictures: BTreeMap<Location, usize>,
+    calls: BTreeMap<(usize, usize), usize>,
+    notes: BTreeMap<(usize, &'a str), usize>,
+}
+impl<'a> Book<'a> {
+    pub fn new(view: &'a Snapshot, options: &ExportOptions, cancel: &CancellationToken) -> Result<Self> {
+        let meta = options.metadata.resolve(view)?;
+        let mut items = vec![];
+        let mut blocks = BTreeMap::new();
+        let mut objects = BTreeMap::new();
+        let mut pictures = BTreeMap::new();
+        let mut calls = BTreeMap::new();
+        let mut notes = BTreeMap::new();
+        let mut first = vec![None; view.page_count()];
+        for read in view.reading_order() {
+            cancel.check()?;
+            let n = items.len();
+            let id = read.id;
+            let name = if read.first.object.is_some() {
+                pictures.insert(read.location, n);
+                if let Some(key) = read.first.anchor.as_deref() {
+                    objects.entry(key).or_insert(n);
+                }
+                format!("o{}", n + 1)
+            } else {
+                blocks.insert(id, n);
+                if let Role::Note(k) = &read.first.role {
+                    notes.insert((id.chapter, k.as_ref()), n);
+                }
+                format!("c{}b{}", id.chapter + 1, id.index + 1)
+            };
+            let has_calls = read.text.is_some_and(|t| t.spans.iter().any(|s| matches!(s.role, Inline::Footnote(_))));
+            for &loc in view.locations(id) {
+                let Some(f) = view.fragment(loc) else { continue };
+                if f.object.is_some() != read.first.object.is_some() || f.object.is_some() && loc != read.location {
+                    continue;
+                }
+                if has_calls && let Some(t) = read.text {
+                    for j in f.lines.iter().flat_map(|l| l.line.runs.iter()).filter_map(|r| r.span) {
+                        let j = j as usize;
+                        if t.spans.get(j).is_some_and(|s| matches!(s.role, Inline::Footnote(_))) {
+                            calls.entry((n, j)).or_insert(loc.page);
+                        }
+                    }
+                }
+                let at = f.lines.first().map_or(0, |l| l.line.plain.start);
+                first[loc.page].get_or_insert((n, at));
+            }
+            items.push(Item { read, key: name, breaks: vec![], backlinks: vec![] });
+        }
+        let mut chapters = vec![];
+        let mut titles = vec![];
+        let mut start = 0;
+        for (c, chapter) in view.document().chapters().enumerate() {
+            let end = start + items[start..].partition_point(|i| i.read.id.chapter == c);
+            let name = items[start..end]
+                .iter()
+                .find(|i| matches!(i.read.first.role, Role::Heading(_)))
+                .and_then(|i| i.read.text)
+                .map(|t| t.value.as_ref())
+                .filter(|s| !s.trim().is_empty())
+                .or_else(|| (!chapter.title.trim().is_empty()).then_some(&*chapter.title))
+                .unwrap_or(&meta.title);
+            titles.push(name.split_whitespace().collect::<Vec<_>>().join(" "));
+            chapters.push(start..end);
+            start = end;
+        }
+        let mut pages = vec![0; first.len()];
+        let mut next = None;
+        for (page, f) in first.into_iter().enumerate().rev() {
+            if f.is_some() {
+                next = f
+            }
+            if let Some((n, at)) = next.or_else(|| (!items.is_empty()).then(|| (items.len() - 1, 0))) {
+                let item = &mut items[n];
+                item.breaks.push((at, page));
+                pages[page] = item.read.id.chapter;
+            }
+        }
+        for item in &mut items {
+            item.breaks.sort_unstable()
+        }
+        for i in 0..items.len() {
+            let read = items[i].read;
+            if let Some(t) = read.text {
+                for (span, (s, label)) in t.runs().enumerate() {
+                    if let Inline::Footnote(key) = &s.role
+                        && let Some(&target) = notes.get(&(read.id.chapter, key.as_ref()))
+                    {
+                        items[target].backlinks.push(Back { item: i, span, label })
+                    }
+                }
+            }
+        }
+        Ok(Self { view, items, chapters, pages, titles, meta, blocks, objects, notes, pictures, calls })
+    }
+    pub fn call_page(&self, item: usize, span: usize) -> usize {
+        self.calls.get(&(item, span)).copied().unwrap_or_else(|| self.first_page(item))
+    }
+    pub fn locate(&self, f: &Fragment, location: Location) -> Option<usize> {
+        if f.object.is_some() { self.pictures.get(&location).copied() } else { self.blocks.get(&f.block).copied() }
+    }
+    pub fn target(&self, key: &str) -> Option<usize> {
+        let k = key.trim_start_matches('#');
+        self.objects.get(k).copied().or_else(|| self.view.anchor(k).and_then(|id| self.blocks.get(&id).copied()))
+    }
+    pub fn note(&self, chapter: usize, key: &str) -> Option<usize> {
+        self.notes.get(&(chapter, key)).copied()
+    }
+    pub fn first_page(&self, item: usize) -> usize {
+        self.items[item].read.location.page
+    }
+    /// A generated figure number is never a substitute for an accessible description.
+    pub fn alternative<'b>(&'b self, img: &'b crate::vdt::Image) -> &'b str {
+        if img.decorative {
+            return "";
+        }
+        if !img.alt.trim().is_empty() {
+            return &img.alt;
+        }
+        let Some(resource) = self.view.document().resource(&img.id) else {
+            return "";
+        };
+        let c = &resource.metadata()["caption"];
+        c.as_str().or_else(|| c["text"].as_str()).unwrap_or_default().trim()
+    }
+    pub fn validate_size(&self, bytes: usize, options: &ExportOptions) -> Result<()> {
+        if bytes > options.max_bytes { Err(Error::Limit("publication bytes")) } else { Ok(()) }
+    }
+}
+/// Restrict active links to external communications and navigation.
+pub(super) fn external(s: &str) -> bool {
+    let Some((scheme, rest)) = s.split_once(':') else { return false };
+    if rest.is_empty() || s.bytes().any(|b| b.is_ascii_control() || b == b'\\') {
+        return false;
+    }
+    match scheme.to_ascii_lowercase().as_str() {
+        "http" | "https" => rest.starts_with("//") && rest.len() > 2,
+        "mailto" | "tel" => true,
+        _ => false,
+    }
+}

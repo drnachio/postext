@@ -75,10 +75,13 @@ fn path(s: &mut String, path: Path<'_>, brush: Brush) -> fmt::Result {
     Ok(())
 }
 
+// A document can reuse the first definition of a glyph across inline SVG pages.
+// Standalone SVG documents (including individual EPUB assets) get a fresh map.
+pub(super) type Definitions = BTreeMap<(FontId, u16), Option<(usize, usize)>>;
 struct Writer<'a> {
     view: &'a Snapshot,
     cache: GlyphCache,
-    paths: BTreeMap<(FontId, u16), Option<usize>>,
+    paths: &'a mut Definitions,
     clips: usize,
     page: usize,
     defs: String,
@@ -153,16 +156,16 @@ impl Writer<'_> {
                     write!(self.defs, r#"<path id="p{}g{i}" d=""#, self.page)?;
                     contours(&mut self.defs, &contour)?;
                     self.defs.push_str("\"/>");
-                    Some(i)
+                    Some((self.page, i))
                 };
                 self.paths.insert(key, id);
                 id
             };
-            if let Some(id) = id {
+            if let Some((page, id)) = id {
                 write!(
                     self.body,
                     r##"<use xlink:href="#p{}g{id}" transform="{}"/>"##,
-                    self.page,
+                    page,
                     Matrix(letters.placement(glyph))
                 )?;
             }
@@ -207,13 +210,21 @@ impl Writer<'_> {
 }
 
 pub(super) fn page(view: &Snapshot, options: &ExportOptions, job: &mut Job<'_>) -> Result<String> {
+    page_shared(view, options, job, &mut Definitions::new())
+}
+pub(super) fn page_shared(
+    view: &Snapshot,
+    options: &ExportOptions,
+    job: &mut Job<'_>,
+    paths: &mut Definitions,
+) -> Result<String> {
     let area = options.area(view)?;
     let mut w = Writer {
         view,
         cache: GlyphCache::new(view.fonts(), 0),
         page: options.page,
         clips: 0,
-        paths: BTreeMap::new(),
+        paths,
         defs: String::new(),
         body: String::new(),
         max_bytes: options.max_bytes,

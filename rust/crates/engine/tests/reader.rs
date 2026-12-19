@@ -1,0 +1,207 @@
+#![cfg(feature = "publication")]
+use postext_compress::unzip;
+use postext_engine::{
+    CancellationToken, Chapter, Document, Engine, Error, ExportOptions, Format, Metadata, Snapshot, Stage,
+};
+use serde_json::{Value, json};
+use std::collections::{BTreeMap, BTreeSet};
+
+const BOOK: &[u8] = include_bytes!("../../../../docs/examples/open-bundle/lantern.postext");
+const ROMAN: &[u8] = include_bytes!("../../../../packages/postext-cli/fonts/EBGaramond-400.ttf");
+const ALL: [Format; 4] = [Format::Html, Format::HtmlReflowable, Format::Epub, Format::EpubFixed];
+fn compose(content: &[&str], config: Value) -> Snapshot {
+    let mut engine = Engine::new();
+    engine.register_font("EB Garamond", ROMAN).unwrap();
+    let chapters = content.iter().enumerate().map(|(i, &s)| Chapter::new(format!("{i}.md"), "", s)).collect();
+    engine.compose(&Document::book("Test & <reader>", "en", chapters, config).unwrap()).unwrap()
+}
+fn sample() -> Snapshot {
+    compose(
+        &[
+            "# A book\n\nA *word* and **mark**. [Read](https://example.net/?a=1&b=2). [Skip](javascript:alert).\n\n- Red\n- Blue\n\nA note.[^a] Again.[^a]\n\n[^a]: Its *source* is clear.",
+            "# End\n\n1. Open a file\n2. Read a line\n\n| A | B |\n| --- | ---: |\n| x | 22 |\n\n:::pagebreak\n\n## Finally\n\nLast.",
+        ],
+        json!({"layout":{"layoutType":"single"}}),
+    )
+}
+fn archive(s: &Snapshot, fmt: Format) -> BTreeMap<String, Vec<u8>> {
+    let v = s.export(fmt).unwrap().bytes;
+    assert_eq!(&v[..4], b"PK\x03\x04");
+    assert_eq!(&v[8..10], &[0, 0]);
+    assert_eq!(&v[30..58], b"mimetypeapplication/epub+zip");
+    let entries = unzip(&v, 8_000_000).unwrap();
+    assert_eq!(entries[0].name, b"mimetype");
+    let len = entries.len();
+    let map: BTreeMap<_, _> = entries.into_iter().map(|m| (String::from_utf8(m.name).unwrap(), m.data)).collect();
+    assert_eq!(len, map.len());
+    map
+}
+fn xml(data: &[u8]) -> roxmltree::Document<'_> {
+    let s = std::str::from_utf8(data).unwrap();
+    roxmltree::Document::parse(s.split_once("<!DOCTYPE html>").map_or(s, |(_, body)| body)).unwrap()
+}
+// Resolve actual relative destinations, including note backlinks on a later
+// page than the first fragment, and require unique IDs within each file.
+fn graph(files: &BTreeMap<String, Vec<u8>>, page_count: usize) {
+    let mut ids = BTreeSet::new();
+    let mut targets = Vec::new();
+    let mut pages = 0;
+    for (name, data) in files {
+        if ![".xml", ".svg", ".xhtml", ".opf", ".ncx"].iter().any(|e| name.ends_with(e)) {
+            continue;
+        }
+        let d = xml(data);
+        for n in d.descendants().filter(|n| n.is_element()) {
+            if let Some(id) = n.attribute("id") {
+                assert!(ids.insert(format!("{name}#{id}")), "duplicate {name}#{id}");
+            }
+            if n.attribute("role") == Some("doc-pagebreak") {
+                pages += 1;
+            }
+            for a in n.attributes().filter(|a| matches!(a.name(), "href" | "src" | "full-path")) {
+                let val = a.value();
+                if val.contains(':') {
+                    continue;
+                }
+                let mut parts: Vec<_> = name.split('/').collect();
+                if a.name() == "full-path" {
+                    parts.clear();
+                } else if !val.starts_with('#') {
+                    parts.pop();
+                }
+                let (path, frag) = val.split_once('#').unwrap_or((val, ""));
+                for part in path.split('/') {
+                    match part {
+                        ".." => {
+                            assert!(parts.pop().is_some());
+                        }
+                        "" | "." => (),
+                        _ => parts.push(part),
+                    }
+                }
+                let path = parts.join("/");
+                assert!(files.contains_key(&path), "{name} -> {path}");
+                if !frag.is_empty() {
+                    targets.push(format!("{path}#{frag}"));
+                }
+            }
+        }
+    }
+    assert_eq!(pages, page_count);
+    for dest in targets {
+        assert!(ids.contains(&dest), "missing {dest}");
+    }
+}
+
+#[test]
+fn reproducible_without_script_and_host_font_redistribution() {
+    let s = sample();
+    assert_eq!(s.page_count(), 4);
+    for format in ALL {
+        let file = s.export(format).unwrap();
+        assert_eq!(file.format, format);
+        assert!(file.files.is_empty());
+        assert!(file.bytes == s.export(format).unwrap().bytes, "{format:?}");
+        if matches!(format, Format::Epub | Format::HtmlReflowable) {
+            assert!(file.diagnostics.iter().any(|d| d.code == "font-withheld"));
+        }
+        if matches!(format, Format::Html | Format::HtmlReflowable) {
+            let text = String::from_utf8(file.bytes).unwrap();
+            assert!(text.contains("Test &amp; &lt;reader&gt;"));
+            assert!(text.contains("https://example.net/?a=1&amp;b=2"));
+            assert!(!text.contains("javascript:") && !text.contains("<script") && !text.contains("data:font/"));
+            assert_eq!(text.matches("role=\"doc-noteref\"").count(), 2);
+            assert_eq!(text.matches("role=\"doc-backlink\"").count(), 2);
+            assert_eq!(text.matches("role=\"doc-pagebreak\"").count(), 4);
+            if format == Format::HtmlReflowable {
+                assert!(text.contains("Red</li><li ") && text.contains("Open a file</li><li "));
+                assert!(text.contains("<em>source</em>") && text.contains("<strong>mark</strong>"));
+                assert!(text.contains("<thead>") && text.contains("<th scope=\"col\""));
+            } else {
+                assert!(text.contains("class=\"copy\"") && text.contains("class=\"art\""));
+                let ids: Vec<_> = text.split(" id=\"").skip(1).map(|p| p.split('"').next().unwrap()).collect();
+                assert_eq!(ids.len(), ids.iter().collect::<BTreeSet<_>>().len());
+                assert_eq!(text.matches("<svg ").count(), 4);
+            }
+        }
+    }
+}
+#[test]
+fn both_epubs_have_traversable_navigation_and_parity_blanks() {
+    let s = sample();
+    for format in [Format::Epub, Format::EpubFixed] {
+        let map = archive(&s, format);
+        graph(&map, s.page_count());
+        assert!(map.keys().all(|n| !n.contains("/fonts/")));
+        let opf = std::str::from_utf8(&map["OEBPS/content.opf"]).unwrap();
+        assert!(opf.contains("1970-01-01T00:00:00Z"));
+        assert_eq!(opf.contains("pre-paginated"), format == Format::EpubFixed);
+        assert_eq!(opf.matches("<itemref ").count(), if format == Format::Epub { 2 } else { 4 });
+    }
+}
+#[test]
+fn split_call_points_back_to_its_physical_page() {
+    let source = format!("{}The last one.[^x]\n\n[^x]: See above.", "Another line of prose. ".repeat(42));
+    let s = compose(
+        &[&source],
+        json!({"page":{"width":{"value":8,"unit":"cm"},"height":{"value":10,"unit":"cm"}},"layout":{"layoutType":"single"}}),
+    );
+    assert!(s.page_count() > 1);
+    for format in [Format::Epub, Format::EpubFixed] {
+        let map = archive(&s, format);
+        graph(&map, s.page_count());
+        if format == Format::EpubFixed {
+            assert!(!std::str::from_utf8(&map["OEBPS/pages/page-0001.xhtml"]).unwrap().contains("doc-noteref"));
+            assert!(map.values().any(|raw| std::str::from_utf8(raw).is_ok_and(|s| s.contains("doc-backlink"))));
+        }
+    }
+}
+#[test]
+fn project_uses_stable_id_authorized_fonts_figures_and_cross_references() {
+    let e = Engine::new();
+    let s = e.compose(&e.open(BOOK).unwrap()).unwrap();
+    let map = archive(&s, Format::Epub);
+    graph(&map, s.page_count());
+    let opf = std::str::from_utf8(&map["OEBPS/content.opf"]).unwrap();
+    assert!(opf.contains("urn:uuid:9c1e61e8-5c17-50d5-b58d-581ee1bf42e0"));
+    assert!(opf.contains("alternativeText") && opf.contains("font/ttf"));
+    let first = std::str::from_utf8(&map["OEBPS/text/chapter-001.xhtml"]).unwrap();
+    assert!(first.contains("alt=\"The lantern by the door.\"") && first.contains("<figcaption>"));
+    assert!(!first.contains("resources/"));
+    let second = std::str::from_utf8(&map["OEBPS/text/chapter-002.xhtml"]).unwrap();
+    assert!(
+        second.contains("<table") && second.contains("Season") && second.contains("<strong>Tab.\u{a0}2.1</strong></a>")
+    );
+    graph(&archive(&s, Format::EpubFixed), s.page_count());
+}
+#[test]
+fn validate_publication_date_no_partial_results_or_unsafe_covers() {
+    let s = sample();
+    let mut metadata = Metadata {
+        modified: "2024-02-29T23:59:59Z".into(),
+        identifier: "978-1-234-56789-7".into(),
+        ..Default::default()
+    };
+    assert_eq!(metadata.resolve(&s).unwrap().identifier, "urn:isbn:9781234567897");
+    for invalid in ["2025-02-29T00:00:00Z", "2024-01-01T24:00:00Z", "z", "2026-03-31T12:52:11+01:00"] {
+        metadata.modified = invalid.to_owned();
+        assert!(matches!(metadata.resolve(&s), Err(Error::Configuration(_))));
+    }
+    let cover = ExportOptions { cover: Some(b"<svg><script/></svg>".as_slice().into()), ..Default::default() };
+    assert!(matches!(
+        s.export_with(Format::Epub, &cover, &CancellationToken::new(), |_| {}),
+        Err(Error::Unsupported(_))
+    ));
+    for format in ALL {
+        let token = CancellationToken::new();
+        let tiny = ExportOptions { max_bytes: 20, ..Default::default() };
+        assert!(matches!(s.export_with(format, &tiny, &token, |_| {}), Err(Error::Limit(_))));
+        let cancelled = s.export_with(format, &Default::default(), &token, |progress| {
+            assert_ne!(progress.stage, Stage::Complete);
+            if progress.completed == 1 {
+                token.cancel();
+            }
+        });
+        assert!(matches!(cancelled, Err(Error::Cancelled)));
+    }
+}

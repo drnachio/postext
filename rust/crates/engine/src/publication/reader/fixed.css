@@ -1,0 +1,12 @@
+html,body{padding:0;margin:0}
+.sheet{position:relative;overflow:hidden;isolation:isolate;break-after:page}
+.art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.copy,.copy *{margin:0;padding:0;border:0;color:transparent;background:transparent;line-height:1;letter-spacing:normal;font-weight:400;text-decoration:none}
+.copy{position:absolute;inset:0;overflow:hidden;white-space:pre}
+.copy .line{display:block;position:absolute;transform-origin:top left}
+.copy a:focus-visible{outline:2px solid #1665cc;outline-offset:2px}
+.copy ::selection{background:rgba(70,135,210,.35);color:transparent}
+@media print{.sheet{margin:0;box-shadow:none}}
+.art>svg{display:block;width:100%;height:100%}
+.copy figure,.copy table{margin:0;padding:0}
+.copy a{pointer-events:auto}

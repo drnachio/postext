@@ -414,3 +414,55 @@ before line breaks. Iterate `text.runs()` for borrowed UTF-8 substrings
 beside their semantic spans and UTF-16 ranges. The fragment exposes a
 caption, and table cells retain text before wrapping. Explicit anchors
 and automatic illustrations can share the source of a paragraph.
+
+### Static HTML and EPUB 3
+
+All four formats take a snapshot, including its language, fonts, original
+blocks, resolved references and physical page labels. The default
+`publication` feature is sufficient. There is no JavaScript step.
+
+```rust
+use postext_engine::{CancellationToken, ExportOptions, Format, Metadata, Result, Snapshot};
+
+fn distribute(view: &Snapshot, cancel: &CancellationToken) -> Result<Vec<u8>> {
+    let options = ExportOptions {
+        metadata: Metadata {
+            title: "Lighthouse log".into(),
+            creators: vec!["A. Writer".into()],
+            language: "en".into(),
+            modified: "2026-04-02T09:30:00Z".into(),
+            ..Default::default()
+        },
+        ..Default::default()
+    };
+    let book = view.export_with(Format::Epub, &options, cancel, |_| {})?;
+    for finding in book.diagnostics {
+        eprintln!("{}", finding.message);
+    }
+    Ok(book.bytes)
+}
+```
+
+| Format | Reading model |
+| --- | --- |
+| `Format::Epub` | Reflowable XHTML per chapter, embedded styles, navigation and NCX |
+| `Format::EpubFixed` | One XHTML viewport and SVG image per page, including parity blanks |
+| `Format::HtmlReflowable` | One responsive semantic document with inline resources |
+| `Format::Html` | One document with fixed SVG pages and a separate selectable reading layer |
+
+Supply an explicit UTC timestamp when publishing. An unset modification
+time becomes `1970-01-01T00:00:00Z` so replay never consults the clock.
+The identifier falls back to the same deterministic UUID v5 algorithm
+used by the EPUB package. The optional cover accepts encoded image bytes.
+
+The flowing formats use paragraph text before hyphenation. They include
+only used fonts marked redistributable with suitable embedding rights.
+Set `embed_fonts: false` to rely on the reader's fonts. Review
+`font-withheld` and `missing-alt` diagnostics. Generated numbers are never
+used as alternative descriptions. Standalone SVG assets must be static
+and self-contained. Active SVG, external references and DTDs can cause a
+structured error. Page artwork uses positioned glyph outlines and obeys
+outline embedding policy. A separate layer carries logical text, tables,
+page breaks, reading order, notes and hyperlinks. The HTML output does
+not include the interactive TypeScript viewer. See the [comparison and
+remaining gaps](../../migration/CONFORMANCE.md#reading-formats).

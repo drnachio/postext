@@ -11,10 +11,14 @@ publish = false
 default = ["publication"]
 # Embed the CC0 press profile catalog for offline use.
 press-profiles = []
-publication = ["dep:base64"]
+publication = ["dep:base64", "dep:uuid", "dep:roxmltree"]
 raster = ["publication", "dep:resvg", "dep:image"]
 
 [dependencies]
+# Match deterministic EPUB identifiers. No v4, OS entropy or JS backend.
+uuid = { version = "1", default-features = false, features = ["v5"], optional = true }
+# Read SVG assets before exposing them as standalone publication members.
+roxmltree = { version = "0.21.3", default-features = false, optional = true }
 base64 = { version = "0.22.1", optional = true }
 # CPU only. No implicit font or image lookup, memory mapping or thread pool.
 resvg = { version = "0.47.0", default-features = false, features = ["text"], optional = true }

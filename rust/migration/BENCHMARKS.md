@@ -346,3 +346,38 @@ ink table between checks. Both previous hosts execute JavaScript policy.
 These results exclude opening, composing, ICC loading and serialization.
 See [WASM host](baseline/preflight-wasm.json), [addon host](baseline/preflight-native.json)
 and [Rust](results/preflight/native.json).
+
+## Reading formats on retained pages
+
+Use the reference packages built at 1.149.1 with the same fonts and
+four-page bundle. Each row gives p50 / p95 / p99 in milliseconds for
+101 exports after five warmups. These are warm writer timings on the
+reference Mac above. They exclude loading, composition and disk I/O.
+Output sizes exclude fonts and a cover in this fixture.
+
+| Output | 1.x JS + WASM | 1.x JS + addon | Native Rust | 1.x / Rust bytes |
+| --- | ---: | ---: | ---: | ---: |
+| Fixed HTML | .181 / .425 / 1.116 | .181 / .310 / .815 | .385 / .447 / .617 | 19,514 / 85,412 |
+| Reflowable HTML | — | — | .0074 / .0075 / .0076 | — / 3,567 |
+| Reflowable EPUB | .716 / 1.031 / 1.114 | .721 / 1.168 / 1.360 | .099 / .108 / .153 | 6,845 / 4,227 |
+| Fixed EPUB | 1.010 / 1.311 / 1.413 | .948 / 1.212 / 1.380 | 3.668 / 4.051 / 4.326 | 7,430 / 45,897 |
+
+The fixed targets do different work. Rust emits vector glyph outlines
+and a second reading layer. The host writes styled spans. HTML shares
+path definitions across pages. Each EPUB image is self-contained.
+The speed and size cost of the fixed writer is a regression to track.
+The 1.x setup reports fallback measurements for generic CSS font
+probes. No CSS font probe occurs inside the timed Rust loop.
+
+```sh
+POSTEXT_ENGINE=wasm node rust/migration/reader-host.mjs /tmp/reader-js --bundle
+POSTEXT_ENGINE=native node rust/migration/reader-host.mjs /tmp/reader-addon --bundle
+(cd rust && cargo run --locked --release -p postext-engine --example reader_probe -- /tmp/reader-rust --bench)
+```
+
+Raw samples are summarized in [WASM](baseline/reader-bundle-wasm.json),
+[addon](baseline/reader-bundle-native.json) and
+[Rust](results/reader/native.json). The original separate-document
+runs [WASM](baseline/reader-wasm.json) and [addon](baseline/reader-native.json)
+reset numbering in each chapter. They emit three pages. Keep them
+separate from the bundle with the recto opening and its blank verso.

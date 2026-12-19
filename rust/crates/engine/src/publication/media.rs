@@ -61,3 +61,131 @@ pub(super) fn identify(bytes: &[u8]) -> Option<&'static str> {
         .starts_with(|c: char| c.is_ascii_whitespace() || c == '>' || c == '/')
         .then_some("image/svg+xml")
 }
+
+// An SVG used as the source of an HTML <img> is in an image context. A
+// file in an archive can also be opened as its own document. Permit only
+// local paint servers, local reuse and ordinary embedded bitmap images.
+impl Asset {
+    pub fn check_standalone(&self) -> Result<()> {
+        if self.mime != "image/svg+xml" {
+            return Ok(());
+        }
+        let text = std::str::from_utf8(&self.bytes).map_err(|_| Error::Export("SVG encoding".into()))?;
+        let options = roxmltree::ParsingOptions { allow_dtd: false, nodes_limit: 1_000_000, ..Default::default() };
+        let doc = roxmltree::Document::parse_with_options(text, options)
+            .map_err(|e| Error::Export(format!("invalid SVG: {e}")))?;
+        if doc.root_element().tag_name().name() != "svg" {
+            return Err(Error::Export("invalid SVG root".into()));
+        }
+        let unsupported = || Error::Unsupported("active or externally linked SVG".into());
+        for node in doc.descendants() {
+            if node.is_pi() {
+                return Err(unsupported());
+            }
+            if !node.is_element() {
+                continue;
+            }
+            let tag = node.tag_name().name().to_ascii_lowercase();
+            if tag.starts_with("animate")
+                || matches!(
+                    tag.as_str(),
+                    "script"
+                        | "foreignobject"
+                        | "set"
+                        | "discard"
+                        | "iframe"
+                        | "object"
+                        | "embed"
+                        | "link"
+                        | "audio"
+                        | "video"
+                        | "handler"
+                        | "listener"
+                )
+            {
+                return Err(unsupported());
+            }
+            if tag == "style" {
+                let content = node.children().filter(|n| n.is_text()).filter_map(|n| n.text()).collect::<String>();
+                if !local_css(&content) {
+                    return Err(unsupported());
+                }
+            }
+            for attr in node.attributes() {
+                let name = attr.name().to_ascii_lowercase();
+                let value = attr.value().trim();
+                if name.starts_with("on") || matches!(name.as_str(), "src" | "base") {
+                    return Err(unsupported());
+                }
+                if name == "href"
+                    && !value.starts_with('#')
+                    && !(tag == "image"
+                        && ["png", "jpeg", "webp", "gif"]
+                            .iter()
+                            .any(|kind| value.starts_with(&format!("data:image/{kind};base64,"))))
+                {
+                    return Err(unsupported());
+                }
+                if matches!(
+                    name.as_str(),
+                    "style"
+                        | "fill"
+                        | "stroke"
+                        | "filter"
+                        | "cursor"
+                        | "mask"
+                        | "clip-path"
+                        | "marker"
+                        | "marker-start"
+                        | "marker-mid"
+                        | "marker-end"
+                ) && !local_css(value)
+                {
+                    return Err(unsupported());
+                }
+            }
+        }
+        Ok(())
+    }
+}
+fn local_css(s: &str) -> bool {
+    if s.contains(['\\', '@']) || s.contains("/*") {
+        return false;
+    }
+    let lower = s.to_ascii_lowercase();
+    let mut css = lower.as_str();
+    while let Some((_, tail)) = css.split_once("url(") {
+        let Some((target, rest)) = tail.split_once(')') else {
+            return false;
+        };
+        if !target.trim().trim_matches(['\'', '"']).starts_with('#') {
+            return false;
+        }
+        css = rest
+    }
+    true
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn standalone_pictures_are_local_and_static() {
+        for body in [
+            "<rect onload='start()'/>",
+            "<script/>",
+            "<foreignObject/>",
+            "<set attributeName='href'/>",
+            "<use href='foreign.svg#x'/>",
+            "<image href='file:///not-an-asset'/>",
+            "<path fill='url(http://example.com)'/>",
+            "<style>g{stroke:url(&#104;ttps://example.com)}</style>",
+            "<style>@import 'other';</style>",
+        ] {
+            assert!(Asset::svg(&format!("<svg>{body}</svg>")).check_standalone().is_err(), "{body}");
+        }
+        Asset::svg("<svg><style>g{fill:url('#a')}</style><g id='a'/><use href='#a'/></svg>")
+            .check_standalone()
+            .unwrap();
+    }
+}

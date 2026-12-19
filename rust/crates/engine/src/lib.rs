@@ -39,7 +39,7 @@ pub use project::{
     CONFIG_VERSION, Chapter, Document, FontVariant, Limits, OpenOptions, Resource, ResourceProvider, merge_config,
 };
 #[cfg(feature = "publication")]
-pub use publication::{Companion, ExportOptions, Format, Publication};
+pub use publication::{Companion, ExportOptions, Format, Metadata, Publication};
 pub use runtime::{CancellationToken, Engine, EngineOptions, Progress, Session, Stage};
 pub use serde_json::Value as Setting;
 pub use shaping::{RunDirection, ShapeOptions, ShapedGlyph, Typesetter};

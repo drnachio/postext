@@ -1,0 +1,154 @@
+use super::super::book::external;
+use super::{Reader, Xml};
+use crate::{
+    Inline, Result,
+    markup::{Span, Text},
+};
+use std::fmt::Write;
+
+pub(super) fn marked(out: &mut String, s: &Span, text: &str, hard: bool) -> Result<()> {
+    let mut tags = vec![];
+    if s.marks.bold || matches!(s.role, Inline::Reference(_)) {
+        tags.push("strong")
+    }
+    if s.marks.italic {
+        tags.push("em")
+    }
+    if s.marks.underline {
+        tags.push("u")
+    }
+    if s.marks.strike {
+        tags.push("s")
+    }
+    match &s.role {
+        Inline::Code => tags.push("code"),
+        Inline::Mark(name) if name.as_ref() == "sup" => tags.push("sup"),
+        Inline::Mark(name) if name.as_ref() == "sub" => tags.push("sub"),
+        Inline::Mark(name) if name.as_ref() == "highlight" => tags.push("mark"),
+        Inline::Mark(name) if matches!(name.as_ref(), "rtl" | "ltr") => write!(out, "<bdi dir=\"{name}\">")?,
+        _ => (),
+    }
+    for t in &tags {
+        write!(out, "<{t}>")?
+    }
+    match &s.role {
+        Inline::Ruby(r, _) => write!(out, "<ruby>{}<rp>(</rp><rt>{}</rt><rp>)</rp></ruby>", Xml(text), Xml(r))?,
+        Inline::Math(tex) => write!(out, "<span role=\"math\" aria-label=\"{}\">{}</span>", Xml(tex), Xml(text))?,
+        Inline::Object(_, alt) if !alt.is_empty() => write!(out, "{}", Xml(alt))?,
+        _ if hard && text.contains('\n') => {
+            for (i, piece) in text.split('\n').enumerate() {
+                if i > 0 {
+                    out.push_str("<br/>")
+                }
+                write!(out, "{}", Xml(piece))?
+            }
+        }
+        _ => write!(out, "{}", Xml(text))?,
+    }
+    for t in tags.iter().rev() {
+        write!(out, "</{t}>")?
+    }
+    if matches!(&s.role,Inline::Mark(name) if matches!(name.as_ref(),"rtl"|"ltr")) {
+        out.push_str("</bdi>")
+    }
+    Ok(())
+}
+impl Reader<'_> {
+    pub(super) fn open_link(&self, out: &mut String, i: usize, k: usize, span: &Span, identify: bool) -> Result<bool> {
+        let id = self.book.items[i].read.id;
+        let mut note = false;
+        let target = match &span.role {
+            Inline::Link(url) if url.starts_with('#') => self.book.target(url).map(|p| self.link(p)),
+            Inline::Link(url) if external(url) => Some(url.to_string()),
+            Inline::Reference(key) => self.book.target(key).map(|p| self.link(p)),
+            Inline::Footnote(key) => {
+                note = true;
+                self.book.note(id.chapter, key).map(|p| self.link(p))
+            }
+            _ => None,
+        };
+        let Some(url) = target else { return Ok(false) };
+        write!(out, "<a href=\"{}\"", Xml(&url))?;
+        if note {
+            write!(out, " role=\"doc-noteref\"{}", self.kind("noteref"))?;
+            if identify {
+                write!(out, " id=\"ref-{i}-{k}\"")?
+            }
+        }
+        out.push('>');
+        Ok(true)
+    }
+    pub(super) fn page_mark(&self, out: &mut String, page: usize) -> Result<()> {
+        let label = self.book.view.page(page).map_or("", |p| &*p.label);
+        write!(
+            out,
+            "<span id=\"page-{}\" role=\"doc-pagebreak\"{} aria-label=\"{}\"></span>",
+            page + 1,
+            self.kind("pagebreak"),
+            Xml(label)
+        )?;
+        Ok(())
+    }
+    pub(super) fn inline(
+        &self,
+        out: &mut String,
+        i: usize,
+        t: &Text,
+        breaks: &[(usize, usize)],
+        hard: bool,
+    ) -> Result<()> {
+        let mut marks = breaks.iter().peekable();
+        for (k, (span, text)) in t.runs().enumerate() {
+            while let Some(&&(at, page)) = marks.peek()
+                && at <= span.range.start
+            {
+                self.page_mark(out, page)?;
+                marks.next();
+            }
+            let link = self.open_link(out, i, k, span, true)?;
+            let note = link && matches!(span.role, Inline::Footnote(_));
+            if note {
+                out.push_str("<sup>")
+            }
+            let mut start = 0;
+            let mut unit = span.range.start;
+            while let Some(&&(at, page)) = marks.peek()
+                && at < span.range.end
+            {
+                let mut end = start;
+                for c in text[start..].chars() {
+                    if unit >= at {
+                        break;
+                    }
+                    unit += c.len_utf16();
+                    end += c.len_utf8()
+                }
+                if end > start {
+                    marked(out, span, &text[start..end], hard)?
+                }
+                self.page_mark(out, page)?;
+                marks.next();
+                start = end
+            }
+            marked(out, span, &text[start..], hard)?;
+            if note {
+                out.push_str("</sup>")
+            }
+            if link {
+                out.push_str("</a>")
+            }
+        }
+        for &(_, page) in marks {
+            self.page_mark(out, page)?
+        }
+        Ok(())
+    }
+    pub(super) fn backlinks(&self, out: &mut String, i: usize) -> Result<()> {
+        for b in &self.book.items[i].backlinks {
+            let part = if self.fixed { self.book.call_page(b.item, b.span) } else { self.part(b.item) };
+            let target = self.href(part, &format!("ref-{}-{}", b.item, b.span));
+            write!(out, " <a href=\"{target}\" role=\"doc-backlink\" aria-label=\"Back to text\">↩︎</a>")?
+        }
+        Ok(())
+    }
+}

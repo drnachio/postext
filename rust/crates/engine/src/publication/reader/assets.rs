@@ -1,0 +1,183 @@
+use super::super::{ExportOptions, book::Book, media::Asset, xml::Number as N};
+use crate::{Diagnostic, Error, Result, WritingMode, vdt::Object};
+use std::collections::{BTreeMap, BTreeSet};
+use std::fmt::Write;
+use std::sync::Arc;
+pub(super) struct Resource {
+    pub path: String,
+    pub asset: Asset,
+}
+pub(super) struct Assets {
+    pub css: String,
+    pub files: Vec<Resource>,
+    pub images: BTreeMap<usize, usize>,
+    pub has_pictures: bool,
+    pub has_alt: bool,
+}
+fn family(s: &str) -> String {
+    // A quoted CSS string must not be able to close an HTML style tag.
+    let mut out = String::new();
+    for c in s.chars() {
+        if c.is_ascii_control() || matches!(c, '"' | '\'' | '\\' | '<' | '>' | '&') {
+            write!(out, "\\{:x} ", c as u32).unwrap()
+        } else {
+            out.push(c)
+        }
+    }
+    out
+}
+pub(super) fn suffix(mime: &str) -> Result<&'static str> {
+    match mime {
+        "image/png" => Ok("png"),
+        "image/jpeg" => Ok("jpg"),
+        "image/webp" => Ok("webp"),
+        "image/gif" => Ok("gif"),
+        "image/svg+xml" => Ok("svg"),
+        _ => Err(Error::Unsupported(format!("image type {mime}"))),
+    }
+}
+impl Assets {
+    pub fn new(
+        book: &Book<'_>,
+        epub: bool,
+        fixed: bool,
+        options: &ExportOptions,
+        diagnostics: &mut Vec<Diagnostic>,
+        cancel: &crate::CancellationToken,
+    ) -> Result<Self> {
+        let mut files = vec![];
+        let mut images = BTreeMap::new();
+        let mut shared = BTreeMap::new();
+        let mut has_pictures = false;
+        let mut has_alt = true;
+        for (i, item) in book.items.iter().enumerate() {
+            cancel.check()?;
+            let Some(obj) = item.read.first.object.as_deref() else { continue };
+            let (key, asset, alt, decorative) = match obj {
+                Object::Image(img) => {
+                    let key = img.file.as_deref().unwrap_or(&img.id);
+                    let alt = book.alternative(img);
+                    if !img.decorative && alt.is_empty() {
+                        diagnostics
+                            .push(Diagnostic::warning("missing-alt", format!("Image {} has no description", img.id)));
+                        has_alt = false;
+                    }
+                    has_pictures = true;
+                    if fixed {
+                        continue;
+                    }
+                    if let Some(&j) = shared.get(key) {
+                        images.insert(i, j);
+                        continue;
+                    }
+                    (key, Asset::read(book.view.document(), img)?, alt, img.decorative)
+                }
+                Object::Vector { svg, alt, .. } => {
+                    has_pictures = true;
+                    if alt.trim().is_empty() {
+                        has_alt = false;
+                        diagnostics.push(Diagnostic::warning(
+                            "missing-alt",
+                            format!("Figure {} has no description", item.key),
+                        ));
+                    }
+                    if fixed {
+                        continue;
+                    }
+                    (item.key.as_str(), Asset::svg(svg), alt.as_ref(), false)
+                }
+                Object::Table(_) => continue,
+            };
+            has_alt &= decorative || !alt.is_empty();
+            if asset.bytes.len() > options.max_bytes {
+                return Err(Error::Limit("publication bytes"));
+            }
+            if epub {
+                asset.check_standalone()?;
+            }
+            let j = files.len();
+            shared.insert(key, j);
+            images.insert(i, j);
+            let path = format!("images/figure-{}.{}", j + 1, suffix(asset.mime)?);
+            files.push(Resource { path, asset })
+        }
+        let styles = book.view.styles();
+        let mut css = String::new();
+        if fixed {
+            css.push_str(include_str!("fixed.css"))
+        } else {
+            if options.embed_fonts {
+                let mut used = BTreeSet::new();
+                for page in book.view.pages() {
+                    for f in page.fragments.iter() {
+                        for l in f.lines.iter() {
+                            used.extend(l.line.runs.iter().map(|r| r.font))
+                        }
+                    }
+                }
+                for id in used {
+                    cancel.check()?;
+                    let face = book.view.fonts().get(id).ok_or_else(|| Error::InvalidFont("reading output".into()))?;
+                    let desc = face.descriptor();
+                    if !desc.redistributable || !face.embedding().outlines || face.bytes().starts_with(b"ttcf") {
+                        diagnostics.push(Diagnostic::warning(
+                            "font-withheld",
+                            format!("{} {} omitted from publication", desc.family, desc.weight),
+                        ));
+                        continue;
+                    }
+                    let ext = if face.bytes().starts_with(b"OTTO") { "otf" } else { "ttf" };
+                    let asset = Asset {
+                        mime: if ext == "otf" { "font/otf" } else { "font/ttf" },
+                        bytes: Arc::clone(face.bytes()),
+                    };
+                    let path = format!("fonts/f{}.{}", id.index(), ext);
+                    write!(
+                        css,
+                        "@font-face{{font-family:\"{}\";font-weight:{};font-style:{};src:url(\"",
+                        family(&desc.family),
+                        desc.weight,
+                        if desc.italic { "italic" } else { "normal" }
+                    )?;
+                    if epub {
+                        write!(css, "../{path}")?;
+                        files.push(Resource { path, asset })
+                    } else {
+                        if asset.bytes.len() > options.max_bytes {
+                            return Err(Error::Limit("publication bytes"));
+                        }
+                        asset.append_url(&mut css)
+                    }
+                    css.push_str("\")}\n");
+                    book.validate_size(css.len(), options)?;
+                }
+            }
+            css.push_str(include_str!("flow.css"));
+            let body = &styles.body.text;
+            writeln!(
+                css,
+                "body{{font-family:\"{}\",serif;line-height:{}}}",
+                family(&body.family),
+                N(body.leading / body.size)
+            )?;
+            for (i, h) in styles.headings.iter().enumerate() {
+                writeln!(
+                    css,
+                    "h{}{{font-family:\"{}\",sans-serif;font-weight:{};font-size:{}em;color:{}}}",
+                    i + 1,
+                    family(&h.text.family),
+                    h.text.weight,
+                    N(h.text.size / body.size),
+                    h.text.color.hex()
+                )?;
+            }
+            let writing = match styles.page.writing {
+                WritingMode::Horizontal => "horizontal-tb",
+                WritingMode::VerticalRl => "vertical-rl",
+                WritingMode::VerticalLr => "vertical-lr",
+            };
+            writeln!(css, "html{{writing-mode:{writing}}}")?;
+        }
+        Ok(Self { css, files, images, has_pictures, has_alt })
+    }
+}

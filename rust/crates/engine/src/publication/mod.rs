@@ -1,7 +1,12 @@
 //! In-memory publication. Physical outputs visit the display list. Flowing
 //! outputs preserve the structure of the publication, independently of zoom
 //! level, page boundaries and font rasterization. No files are opened here.
+mod book;
+mod container;
 mod media;
+mod metadata;
+mod reader;
+pub use metadata::Metadata;
 #[cfg(feature = "raster")]
 mod raster;
 mod svg;
@@ -16,6 +21,14 @@ pub use raster::{Bitmap, Rasterizer};
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[non_exhaustive]
 pub enum Format {
+    /// Self-contained HTML reader with fixed page geometry.
+    Html,
+    /// Semantic, reflowable single-file HTML.
+    HtmlReflowable,
+    /// Reflowable EPUB 3 with navigation and reading order.
+    Epub,
+    /// Pre-paginated EPUB 3 with fixed page geometry.
+    EpubFixed,
     /// Self-contained page with positioned glyph outlines.
     Svg,
     /// Lossless RGBA page.
@@ -30,6 +43,8 @@ impl Format {
     /// Media type of the primary output.
     pub fn mime(self) -> &'static str {
         match self {
+            Self::Html | Self::HtmlReflowable => "text/html",
+            Self::Epub | Self::EpubFixed => "application/epub+zip",
             Self::Svg => "image/svg+xml",
             Self::Png => "image/png",
             Self::Jpeg => "image/jpeg",
@@ -41,6 +56,12 @@ impl Format {
 /// Options local to a single export. The source and its layout stay unchanged.
 #[derive(Clone, Debug)]
 pub struct ExportOptions {
+    /// Metadata overrides. Defaults come from the front matter and project.
+    pub metadata: Metadata,
+    /// Include approved, redistributable fonts in reflowable publications.
+    pub embed_fonts: bool,
+    /// Optional cover image bytes, overriding the project's thumbnail.
+    pub cover: Option<std::sync::Arc<[u8]>>,
     /// Zero-based physical page for single-page formats.
     pub page: usize,
     /// Optional visible area in document pixels for page formats.
@@ -61,6 +82,9 @@ pub struct ExportOptions {
 impl Default for ExportOptions {
     fn default() -> Self {
         Self {
+            metadata: Default::default(),
+            embed_fonts: true,
+            cover: None,
             page: 0,
             region: None,
             paper: Color::WHITE,
@@ -127,6 +151,9 @@ impl Snapshot {
         let mut output = Publication { format, bytes: Vec::new(), files: Vec::new(), diagnostics: Vec::new() };
         job.send(Stage::Export, 0, None)?;
         output.bytes = match format {
+            Format::Html | Format::HtmlReflowable | Format::Epub | Format::EpubFixed => {
+                reader::export(self, format, options, &mut job, &mut output.diagnostics)?
+            }
             Format::Svg => svg::page(self, options, &mut job)?.into_bytes(),
             Format::Png | Format::Jpeg | Format::WebP => {
                 #[cfg(feature = "raster")]

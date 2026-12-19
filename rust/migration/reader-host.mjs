@@ -23,7 +23,13 @@ const chapters=[
   '# First chapter\n\nA *word* and a **mark**. Café & tea. Read [this](https://example.org/a?q=1&x=2).\n\n> A quotation.\n\n- Red\n- Blue\n\nA note.[^a]\n\n[^a]: Its *source* is clear.',
   '# Second chapter\n\n1. Open a file\n2. Read a line\n\n| Name | Value |\n| --- | ---: |\n| One | 12 |\n| Two | 23 |\n\n:::pagebreak\n\n## Finally\n\nA formula in words. The end.'
 ];
-const docs=chapters.map(markdown=>p.buildDocument({markdown},config));
+// The original independent-document sample resets numbering. Also run
+// the actual multi-chapter front end so parity blanks are comparable.
+const bundle=process.argv.includes('--bundle');
+const docs=bundle?(await load('postext/bundle')).buildBundle({
+  chapters:chapters.map((markdown,i)=>({markdown,title:'Test',file:i+'.md'})),
+  config,resources:[]
+},{cache:p.createMeasurementCache()}):chapters.map(markdown=>p.buildDocument({markdown},config));
 const metadata={title:'Read & learn',creators:['A. Writer'],language:'en',identifier:'urn:uuid:3b9b8a2c-7f5e-4d43-9a3e-6a1f1f0c2b11',modified:new Date('2026-01-01T00:00:00Z')};
 const dest=process.argv[2];if(dest)mkdirSync(dest,{recursive:true});
 const measurements=[];

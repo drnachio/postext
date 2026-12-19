@@ -1,0 +1,135 @@
+//! Fixed and reflowable reading formats share destinations, text marks,
+//! publication metadata, assets and navigation.
+mod assets;
+mod epub;
+mod fixed;
+mod flow;
+mod inline;
+mod nav;
+
+use super::{
+    ExportOptions, Format,
+    book::Book,
+    svg,
+    xml::{Number as N, Xml},
+};
+use crate::{Diagnostic, Error, Result, Snapshot, Stage, runtime::Job, style::rtl};
+use assets::Assets;
+use std::fmt::Write;
+
+pub(super) struct Reader<'a> {
+    book: Book<'a>,
+    options: &'a ExportOptions,
+    assets: Assets,
+    fixed: bool,
+    epub: bool,
+}
+impl Reader<'_> {
+    fn count(&self) -> usize {
+        if self.fixed { self.book.view.page_count() } else { self.book.chapters.len() }
+    }
+    fn path(&self, n: usize) -> String {
+        if self.fixed { format!("pages/page-{:04}.xhtml", n + 1) } else { format!("text/chapter-{:03}.xhtml", n + 1) }
+    }
+    fn href(&self, to: usize, id: &str) -> String {
+        if self.epub {
+            let path = self.path(to);
+            format!("{}#{id}", path.rsplit('/').next().unwrap())
+        } else {
+            format!("#{id}")
+        }
+    }
+    fn part(&self, item: usize) -> usize {
+        if self.fixed { self.book.first_page(item) } else { self.book.items[item].read.id.chapter }
+    }
+    fn link(&self, item: usize) -> String {
+        self.href(self.part(item), &self.book.items[item].key)
+    }
+    fn nav_link(&self, part: usize, id: &str) -> String {
+        if self.epub { format!("{}#{id}", self.path(part)) } else { format!("#{id}") }
+    }
+    fn direction(&self) -> &'static str {
+        if rtl(&self.book.meta.language) { "rtl" } else { "ltr" }
+    }
+    fn kind(&self, name: &str) -> String {
+        if self.epub { format!(" epub:type=\"{name}\"") } else { String::new() }
+    }
+    fn root(&self, title: &str) -> String {
+        let lang = Xml(&self.book.meta.language);
+        let direction = self.direction();
+        let start = if self.epub {
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:epub=\"http://www.idpf.org/2007/ops\""
+        } else {
+            "<!doctype html>\n<html"
+        };
+        format!(
+            r#"{start} lang="{lang}" xml:lang="{lang}" dir="{direction}"><head><meta charset="utf-8"/><title>{}</title>"#,
+            Xml(title)
+        )
+    }
+    fn body(&self, n: usize, out: &mut String, job: &mut Job<'_>, paths: &mut svg::Definitions) -> Result<()> {
+        if self.fixed {
+            self.sheet(n, out, job, paths)?
+        } else {
+            self.chapter(n, out, job)?
+        }
+        self.book.validate_size(out.len(), self.options)
+    }
+    fn html(&self, job: &mut Job<'_>) -> Result<Vec<u8>> {
+        let m = &self.book.meta;
+        let mut s = self.root(&m.title);
+        s.push_str(r#"<meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="generator" content="Postext"/>"#);
+        for creator in &m.creators {
+            write!(s, "<meta name=\"author\" content=\"{}\"/>", Xml(creator))?
+        }
+        if !m.description.is_empty() {
+            write!(s, "<meta name=\"description\" content=\"{}\"/>", Xml(&m.description))?
+        }
+        write!(s, "<style>{}", self.assets.css)?;
+        if self.fixed {
+            s.push_str("body{background:#e8e8e8}main{display:grid;justify-items:center;row-gap:1.2em;margin:1.2em auto}.sheet{width:min(100%,var(--width));background:white;box-shadow:0 2px 6px #0002}details{max-width:44em;margin:auto;padding:1em;font:1rem/1.5 system-ui,sans-serif}@media print{body{background:white}details{display:none}main{display:block;margin:0}.sheet{width:100%;box-shadow:none}}")
+        }
+        s.push_str("</style></head><body>");
+        if self.fixed {
+            write!(s, "<details><summary>{}</summary>", Xml(&m.title))?
+        } else {
+            write!(s, "<header><h1>{}</h1>", Xml(&m.title))?;
+            if !m.subtitle.is_empty() {
+                write!(s, "<p>{}</p>", Xml(&m.subtitle))?
+            }
+            for c in &m.creators {
+                write!(s, "<p>{}</p>", Xml(c))?
+            }
+            s.push_str("</header>")
+        }
+        self.navigation(&mut s)?;
+        if self.fixed {
+            s.push_str("</details>")
+        }
+        s.push_str("<main>");
+        let mut paths = svg::Definitions::new();
+        for n in 0..self.count() {
+            self.body(n, &mut s, job, &mut paths)?;
+            job.send(Stage::Export, n + 1, Some(self.count()))?
+        }
+        s.push_str("</main></body></html>\n");
+        Ok(s.into_bytes())
+    }
+}
+pub(super) fn export(
+    view: &Snapshot,
+    format: Format,
+    options: &ExportOptions,
+    job: &mut Job<'_>,
+    diagnostics: &mut Vec<Diagnostic>,
+) -> Result<Vec<u8>> {
+    let fixed = matches!(format, Format::EpubFixed | Format::Html);
+    let epub = matches!(format, Format::Epub | Format::EpubFixed);
+    let book = Book::new(view, options, job.cancel)?;
+    if book.items.is_empty() && epub {
+        return Err(Error::Export("EPUB needs at least one reading item".into()));
+    }
+    let assets = Assets::new(&book, epub, fixed, options, diagnostics, job.cancel)?;
+    let writer = Reader { book, options, assets, fixed, epub };
+    if epub { writer.package(job) } else { writer.html(job) }
+}

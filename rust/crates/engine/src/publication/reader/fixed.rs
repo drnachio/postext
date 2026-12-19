@@ -1,0 +1,214 @@
+use super::super::{ExportOptions, svg};
+use super::{N, Reader, Xml, inline::marked};
+use crate::{
+    Page, PlacedLine, Result, WritingMode,
+    runtime::Job,
+    vdt::{LineRole, Object, Role},
+};
+use std::collections::BTreeSet;
+use std::fmt::Write;
+
+impl Reader<'_> {
+    pub(super) fn viewport(&self, p: &Page) -> (f64, f64) {
+        let scale = 96. / self.book.view.styles().page.dpi;
+        ((p.bounds.width * scale).round().max(1.), (p.bounds.height * scale).round().max(1.))
+    }
+    fn line_copy(
+        &self,
+        out: &mut String,
+        i: usize,
+        p: &Page,
+        line: &PlacedLine,
+        seen: &mut BTreeSet<(usize, usize)>,
+    ) -> Result<()> {
+        let l = &line.line;
+        let item = &self.book.items[i];
+        let r = line.advance_bounds();
+        let x = |n: f64| N(100. * n / p.bounds.width);
+        let y = |n: f64| N(100. * n / p.bounds.height);
+        let dir = if l.rtl { "rtl" } else { "ltr" };
+        let size = l.runs.first().map_or(l.height * 0.8, |r| r.size);
+        let em = if self.epub {
+            format!("{}px", N(self.viewport(p).0 * size / p.bounds.width))
+        } else {
+            format!("{}cqw", x(size))
+        };
+        write!(
+            out,
+            r#"<span class="line" dir="{dir}" style="left:{}%;top:{}%;width:{}%;height:{}%;font-size:{em};"#,
+            x(r.x),
+            y(r.y),
+            x(r.width),
+            y(r.height)
+        )?;
+        match l.writing {
+            WritingMode::VerticalRl => out.push_str("writing-mode:vertical-rl;"),
+            WritingMode::VerticalLr => out.push_str("writing-mode:vertical-lr;"),
+            _ => (),
+        }
+        out.push_str("\">");
+        let text = if line.role == LineRole::Caption { item.read.first.caption.as_deref() } else { item.read.text };
+        if let Some(t) = text
+            && line.role != LineRole::Marker
+            && !matches!(item.read.first.role, Role::Note(_))
+        {
+            let mut runs: Vec<_> = l.runs.iter().collect();
+            runs.sort_by_key(|r| r.text.start);
+            let mut start = 0;
+            let mut k = 0;
+            while k < runs.len() {
+                let a = runs[k];
+                k += 1;
+                let mut end = a.text.end;
+                while k < runs.len() && runs[k].span == a.span && end == runs[k].text.start {
+                    end = runs[k].text.end;
+                    k += 1
+                }
+                if end <= start {
+                    continue;
+                }
+                if a.text.start > start {
+                    write!(out, "{}", Xml(&l.text[start..a.text.start]))?
+                }
+                let value = &l.text[start.max(a.text.start)..end];
+                if let Some(j) = a.span.map(|x| x as usize)
+                    && let Some(span) = t.spans.get(j)
+                {
+                    let link = self.open_link(
+                        out,
+                        i,
+                        j,
+                        span,
+                        matches!(span.role, crate::Inline::Footnote(_))
+                            && p.index == self.book.call_page(i, j)
+                            && seen.insert((i, j)),
+                    )?;
+                    marked(out, span, value, false)?;
+                    if link {
+                        out.push_str("</a>")
+                    }
+                } else {
+                    write!(out, "{}", Xml(value))?
+                }
+                start = end;
+            }
+            write!(out, "{}", Xml(&l.text[start..]))?
+        } else {
+            write!(out, "{}", Xml(line.text()))?
+        }
+        out.push_str("</span>\n");
+        Ok(())
+    }
+    pub(super) fn sheet(
+        &self,
+        n: usize,
+        out: &mut String,
+        job: &mut Job<'_>,
+        paths: &mut svg::Definitions,
+    ) -> Result<()> {
+        let view = self.book.view;
+        let p = view.page(n).ok_or(crate::Error::InvalidPosition)?;
+        let (w, h) = self.viewport(p);
+        let style = if self.epub {
+            format!("width:{}px;height:{}px", N(w), N(h))
+        } else {
+            format!(
+                "--width:{}px;aspect-ratio:{}/{};container-type:inline-size",
+                N(w),
+                N(p.bounds.width),
+                N(p.bounds.height)
+            )
+        };
+        write!(out, r#"<div class="sheet" data-page-label="{}" style="{style}">"#, Xml(&p.label))?;
+        self.page_mark(out, n)?;
+        if self.epub {
+            write!(out, r#"<img class="art" alt="" aria-hidden="true" src="../art/page-{}.svg"/>"#, n + 1)?
+        } else {
+            let svg = self.svg(n, job, paths)?;
+            write!(out, r#"<div class="art" aria-hidden="true">{svg}</div>"#)?;
+        }
+        out.push_str("<div class=\"copy\">");
+        let mut seen = BTreeSet::new();
+        let mut fragments: Vec<_> = p
+            .fragments
+            .iter()
+            .enumerate()
+            .filter_map(|(fragment, f)| Some((self.book.locate(f, crate::vdt::Location { page: n, fragment })?, f)))
+            .collect();
+        fragments.sort_by_key(|&(i, f)| (i, f.first_line));
+        for (i, f) in fragments {
+            job.cancel.check()?;
+            let item = &self.book.items[i];
+            let tag = match f.role {
+                Role::Heading(level) => ["h1", "h2", "h3", "h4", "h5", "h6"][usize::from(level.clamp(1, 6)) - 1],
+                Role::Figure | Role::Table => "figure",
+                Role::Quote => "blockquote",
+                Role::Code => "pre",
+                Role::Note(_) => "aside",
+                _ => "p",
+            };
+            write!(out, "<{tag}")?;
+            if f.first_line == 0 {
+                write!(out, " id=\"{}\"", item.key)?
+            }
+            if matches!(f.role, Role::Note(_)) {
+                write!(out, " role=\"doc-footnote\"{}", self.kind("footnote"))?
+            }
+            if let Some(lang) = item.read.block.language.as_deref() {
+                write!(out, " lang=\"{}\" xml:lang=\"{}\"", Xml(lang), Xml(lang))?
+            }
+            out.push('>');
+            if let Some(obj) = f.object.as_deref() {
+                match obj {
+                    Object::Image(img) if !img.decorative => {
+                        write!(out, "<span role=\"img\" aria-label=\"{}\"></span>", Xml(self.book.alternative(img)))?
+                    }
+                    Object::Vector { alt, .. } => {
+                        write!(out, "<span role=\"img\" aria-label=\"{}\"></span>", Xml(alt))?
+                    }
+                    Object::Table(t) => {
+                        out.push_str("<table><tbody>");
+                        let mut cells = t.cells.iter().peekable();
+                        for row in 0..t.rows {
+                            out.push_str("<tr>");
+                            while let Some(&c) = cells.peek()
+                                && c.row == row
+                            {
+                                cells.next();
+                                let name = if c.header { "th" } else { "td" };
+                                write!(out, "<{name} colspan=\"{}\" rowspan=\"{}\"", c.column_span, c.row_span)?;
+                                if c.header {
+                                    out.push_str(" scope=\"col\"")
+                                }
+                                out.push('>');
+                                for l in &f.lines[c.lines.clone()] {
+                                    self.line_copy(out, i, p, l, &mut seen)?
+                                }
+                                write!(out, "</{name}>")?
+                            }
+                            out.push_str("</tr>");
+                        }
+                        out.push_str("</tbody></table>")
+                    }
+                    _ => (),
+                }
+            }
+            for l in f.lines.iter() {
+                if matches!(l.role, LineRole::Cell(..)) {
+                    continue;
+                }
+                self.line_copy(out, i, p, l, &mut seen)?;
+            }
+            if matches!(f.role, Role::Note(_)) && f.last {
+                self.backlinks(out, i)?
+            }
+            writeln!(out, "</{tag}>")?
+        }
+        out.push_str("</div></div>\n");
+        Ok(())
+    }
+    pub(super) fn svg(&self, n: usize, job: &mut Job<'_>, paths: &mut svg::Definitions) -> Result<String> {
+        let options = ExportOptions { page: n, region: None, ..self.options.clone() };
+        svg::page_shared(self.book.view, &options, job, paths)
+    }
+}

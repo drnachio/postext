@@ -403,3 +403,56 @@ notes, non-running master layers, comic art, table-cell media, text
 labels on figures, colliding swatches and multiple page sizes need their
 own production fixtures as those layout paths migrate. Preflight does
 not certify a PDF or replace accessibility validation.
+
+## Reading formats
+
+Generate the four-page samples using the commands in
+[BENCHMARKS.md](BENCHMARKS.md#reading-formats-on-retained-pages).
+The second input is the unmodified Lantern project used by
+`publication.py`. Both Rust editions validate with EPUBCheck 5.4.0
+in reflowable and fixed mode. No errors, warnings or notices were
+reported. The 1.x EPUB and HTML suites include 536 ordinary tests plus
+36 separate Java-backed conformance tests.
+
+```sh
+(cd rust && cargo run --locked --release -p postext-engine --example reader_probe -- /tmp/reader-lantern --lantern)
+python3 rust/migration/reader-diff.py /tmp/reader-js /tmp/reader-rust
+python3 rust/migration/reader-diff.py "$LANTERN_HOST" /tmp/reader-lantern
+for dir in /tmp/reader-rust /tmp/reader-lantern; do
+  for book in flow fixed; do epubcheck "$dir/$book.epub"; done
+done
+```
+
+The differential tool exits nonzero on any disagreement. It reads
+the OPF and spine, checks navigation, selected metadata and chapter
+semantics, and compares non-whitespace characters per fixed page
+including hyphens. The flowing comparison ignores presentational list
+markers and collapses whitespace in text. The Rust integration tests
+also resolve every emitted local link, image and fragment, verify unique
+IDs, and check note backlinks after a paragraph crosses a page boundary.
+
+| Input | Reflowable matching / total | Fixed matching / total | Raw discrepancies |
+| --- | ---: | ---: | --- |
+| Read & learn | 45 / 46 | 21 / 25 | [report](results/reader/read.diff.txt) |
+| The Lantern | 35 / 35 | 11 / 15 | [report](results/reader/lantern.diff.txt) |
+
+The nine reported records have four causes.
+
+* The authored external link stops before the period. Rust preserves
+  this range. The 1.x flowing output includes the period in its anchor.
+* The 1.x fixed landmark list calls the first page a cover. Both sample
+  first pages contain chapter content. Rust supplies only the start
+  landmark. This accounts for two positions per publication.
+* Fixed Rust notes include a return link. This changes the backlink
+  count and the text of the first page of Read & learn.
+* The fixed reading layer places each Lantern float after its referring
+  paragraph and omits running furniture. The host places floats and
+  furniture after body text on both pages. Painting remains in physical
+  order. The running text is present in the artwork.
+
+These results do not certify every reading system, assistive technology,
+specialized inline, script, font or resource type. The browser reader,
+its controls and host-specific actions stay in the integration layer.
+Neither parser parity nor an EPUBCheck pass alone implies full editorial
+or accessibility parity. Retain the current public exports until those
+gates are met.

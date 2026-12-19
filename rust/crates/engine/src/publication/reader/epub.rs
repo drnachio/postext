@@ -1,0 +1,181 @@
+use super::super::{
+    container::Container,
+    media::{Asset, identify},
+};
+use super::{N, Reader, Xml, assets::suffix};
+use crate::{Error, Result, Stage, runtime::Job};
+use std::fmt::Write;
+
+const CONTAINER: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
+<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
+<rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles>
+</container>"#;
+impl Reader<'_> {
+    fn cover(&self) -> Result<Option<Asset>> {
+        let bytes = if let Some(v) = &self.options.cover {
+            v.clone()
+        } else if let Some(path) = self.book.view.document().manifest()["thumbnail"].as_str().filter(|s| !s.is_empty())
+        {
+            self.book.view.document().file(path)?
+        } else {
+            return Ok(None);
+        };
+        let mime = identify(&bytes).ok_or_else(|| Error::Unsupported("EPUB cover image".into()))?;
+        let asset = Asset { mime, bytes };
+        asset.check_standalone()?;
+        Ok(Some(asset))
+    }
+    fn opf(&self, cover: Option<&Asset>) -> Result<String> {
+        let m = &self.book.meta;
+        let progression = if self.book.view.styles().page.right_binding { "rtl" } else { "ltr" };
+        let mut opf = format!(
+            r##"<?xml version="1.0" encoding="UTF-8"?>
+<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="book-id" xml:lang="{}" dir="{}">
+<metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
+<dc:identifier id="book-id">{}</dc:identifier>
+<dc:title id="title">{}</dc:title><meta refines="#title" property="title-type">main</meta>
+<dc:language>{}</dc:language><meta property="dcterms:modified">{}</meta>
+"##,
+            Xml(&m.language),
+            self.direction(),
+            Xml(&m.identifier),
+            Xml(&m.title),
+            Xml(&m.language),
+            m.modified
+        );
+        if !m.subtitle.is_empty() {
+            write!(
+                opf,
+                r##"<dc:title id="subtitle">{}</dc:title><meta refines="#subtitle" property="title-type">subtitle</meta>"##,
+                Xml(&m.subtitle)
+            )?
+        }
+        for (k, v) in [("creator", &m.creators), ("subject", &m.subjects)] {
+            for s in v {
+                writeln!(opf, "<dc:{k}>{}</dc:{k}>", Xml(s))?
+            }
+        }
+        for (k, s) in
+            [("description", &m.description), ("date", &m.date), ("publisher", &m.publisher), ("rights", &m.rights)]
+        {
+            if !s.is_empty() {
+                writeln!(opf, "<dc:{k}>{}</dc:{k}>", Xml(s))?
+            }
+        }
+        let mut prop = |k: &str, s: &str| writeln!(opf, "<meta property=\"{k}\">{}</meta>", Xml(s));
+        prop("schema:accessMode", "textual")?;
+        if self.fixed || self.assets.has_pictures {
+            prop("schema:accessMode", "visual")?
+        }
+        if self.assets.has_alt {
+            prop("schema:accessModeSufficient", "textual")?
+        }
+        for kind in
+            ["structuralNavigation", "tableOfContents", "readingOrder", "pageNavigation", "printPageNumbers", "ARIA"]
+        {
+            prop("schema:accessibilityFeature", kind)?
+        }
+        if self.assets.has_pictures && self.assets.has_alt {
+            prop("schema:accessibilityFeature", "alternativeText")?
+        }
+        if self.fixed {
+            prop("rendition:layout", "pre-paginated")?;
+            prop("rendition:orientation", "auto")?;
+            prop("rendition:spread", "auto")?;
+        } else {
+            prop("schema:accessibilityFeature", "displayTransformability")?
+        }
+        prop("schema:accessibilityHazard", "unknown")?;
+        prop(
+            "schema:accessibilitySummary",
+            if self.fixed {
+                "Fixed pages with a separate text layer, logical reading order and navigation by page and heading."
+            } else {
+                "Reflowable chapters with navigation by heading and print page."
+            },
+        )?;
+        if cover.is_some() {
+            opf.push_str("<meta name=\"cover\" content=\"cover-image\"/>")
+        }
+        opf.push_str(
+            r#"</metadata><manifest>
+<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
+<item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>
+<item id="style" href="styles/book.css" media-type="text/css"/>
+"#,
+        );
+        if let Some(img) = cover {
+            writeln!(
+                opf,
+                r#"<item id="cover-image" href="images/cover.{}" media-type="{}" properties="cover-image"/>"#,
+                suffix(img.mime)?,
+                img.mime
+            )?
+        }
+        for (i, r) in self.assets.files.iter().enumerate() {
+            writeln!(opf, r#"<item id="a{i}" href="{}" media-type="{}"/>"#, r.path, r.asset.mime)?
+        }
+        for i in 0..self.count() {
+            writeln!(opf, r#"<item id="s{i}" href="{}" media-type="application/xhtml+xml"/>"#, self.path(i))?;
+            if self.fixed {
+                writeln!(opf, r#"<item id="g{i}" href="art/page-{}.svg" media-type="image/svg+xml"/>"#, i + 1)?
+            }
+        }
+        writeln!(opf, "</manifest><spine toc=\"ncx\" page-progression-direction=\"{progression}\">")?;
+        for i in 0..self.count() {
+            if self.fixed {
+                let side = if i.is_multiple_of(2) == (progression == "ltr") { "right" } else { "left" };
+                writeln!(opf, "<itemref idref=\"s{i}\" properties=\"page-spread-{side}\"/>")?
+            } else {
+                writeln!(opf, "<itemref idref=\"s{i}\"/>")?
+            }
+        }
+        opf.push_str("</spine></package>\n");
+        Ok(opf)
+    }
+    pub(super) fn package(&self, job: &mut Job<'_>) -> Result<Vec<u8>> {
+        let mut zip = Container::new();
+        zip.add("mimetype", &b"application/epub+zip"[..], 0)?;
+        zip.add("META-INF/container.xml", CONTAINER.as_bytes(), 9)?;
+        let cover = self.cover()?;
+        zip.add("OEBPS/content.opf", self.opf(cover.as_ref())?.into_bytes(), 9)?;
+        let mut nav = self.root(&self.book.meta.title);
+        nav.push_str("</head><body>");
+        self.navigation(&mut nav)?;
+        nav.push_str("</body></html>");
+        zip.add("OEBPS/nav.xhtml", nav.into_bytes(), 9)?;
+        zip.add("OEBPS/toc.ncx", self.ncx()?.into_bytes(), 9)?;
+        zip.add("OEBPS/styles/book.css", self.assets.css.as_bytes(), 9)?;
+        if let Some(asset) = cover {
+            zip.add(
+                &format!("OEBPS/images/cover.{}", suffix(asset.mime)?),
+                asset.bytes,
+                if asset.mime == "image/svg+xml" { 6 } else { 0 },
+            )?
+        }
+        for r in &self.assets.files {
+            let level = if r.asset.mime.starts_with("font/") || r.asset.mime == "image/svg+xml" { 6 } else { 0 };
+            zip.add(&format!("OEBPS/{}", r.path), r.asset.bytes.clone(), level)?
+        }
+        for i in 0..self.count() {
+            job.cancel.check()?;
+            let mut s = if self.fixed {
+                let p = self.book.view.page(i).ok_or(Error::InvalidPosition)?;
+                let (w, h) = self.viewport(p);
+                let mut s = self.root(&format!("{} ({})", self.book.meta.title, p.label));
+                write!(s, r#"<meta name="viewport" content="width={}, height={}"/>"#, N(w), N(h))?;
+                let svg = self.svg(i, job, &mut Default::default())?;
+                zip.add(&format!("OEBPS/art/page-{}.svg", i + 1), svg.into_bytes(), 6)?;
+                s
+            } else {
+                self.root(&self.book.titles[i])
+            };
+            s.push_str(r#"<link rel="stylesheet" type="text/css" href="../styles/book.css"/></head><body>"#);
+            self.body(i, &mut s, job, &mut Default::default())?;
+            s.push_str("</body></html>\n");
+            zip.add(&format!("OEBPS/{}", self.path(i)), s.into_bytes(), 9)?;
+            job.send(Stage::Export, i + 1, Some(self.count()))?
+        }
+        zip.finish(job.cancel)
+    }
+}

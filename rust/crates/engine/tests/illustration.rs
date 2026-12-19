@@ -127,7 +127,7 @@ mod cpu {
         assert_eq!(painter.cache_bytes(), 0);
         assert_eq!(&reference.rgba[..4], &[255; 4]);
         let transparent =
-            painter.render(&ExportOptions { paper: postext_engine::Color::CLEAR, ..options }, &t).unwrap();
+            painter.render(&ExportOptions { paper: postext_engine::Color::CLEAR, ..options.clone() }, &t).unwrap();
         assert_eq!(transparent.rgba[3], 0);
         assert!(reference.rgba.as_chunks::<4>().0.contains(&[246, 196, 83, 255]));
         for format in [Format::Png, Format::Jpeg, Format::WebP] {
@@ -138,7 +138,7 @@ mod cpu {
                 assert!(picture.to_rgba8().as_raw() == &reference.rgba)
             }
         }
-        let tiny = ExportOptions { max_pixels: 3, ..options };
+        let tiny = ExportOptions { max_pixels: 3, ..options.clone() };
         assert!(matches!(painter.render(&tiny, &t), Err(Error::Limit(_))));
         for dpi in [0., -2., f64::INFINITY, f64::NAN, f64::MAX] {
             assert!(painter.render(&ExportOptions { dpi, ..Default::default() }, &t).is_err());
