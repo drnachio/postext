@@ -1110,3 +1110,32 @@ value ranges. An article's first folio follows its positive integral
 `article.fpage` when allowed by the pinned settings. The effective
 numbering format travels with each page. Regression tests cover first
 folio overrides, invalid inputs, Roman labels and a save after reordering.
+
+### Independent PDF comparison before switching hosts
+
+After the [archival controls](BENCHMARKS.md#pdf-controls-before-the-native-writer),
+run the two probes against separate directories (reference first).
+The first uses Poppler. The second uses PyMuPDF and NumPy as test tools.
+
+```sh
+python3 rust/migration/pdf-diff.py "$control" "$candidate"
+python3 rust/migration/pdf-paint.py "$control" "$candidate"
+```
+
+Poppler's structural dump prints indirect object numbers. Different
+writers allocate objects in a different order. The default assigns an
+ordinal at first use, retaining occurrence, sharing, order, nesting and
+cardinality. Pass `--object-ids` to retain the literal numbers as well.
+Words are compared on their original page to 0.001 pt. The second probe
+checks outlines, page labels, boxes, attachment bytes, fields, links and
+targets. It reports every non-identical 144 dpi RGB raster. Use
+`--exact-pixels` to make a one-channel, one-step difference fail the run.
+
+Keep the additional 1.149.1 host controls separate (`--extended`).
+On those files veraPDF 1.28.2 passed 14 of 16 checks. Both 32 (A-4)
+and 37 (A-2u) fail 6.3.3, test 2, on the checkbox's down appearance
+`/AP /D`. The first native writer passes all 16. Its Poppler comparison
+initially differs in word geometry for 10 of 14 cases, two plain text
+readbacks, two structure trees and one URL list. The original host drops
+the second destination in `[a](https://a.com)[b](https://b.com)`.
+Keep the controls unchanged and describe each fix and retained difference.

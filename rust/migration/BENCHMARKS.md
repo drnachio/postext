@@ -1116,3 +1116,27 @@ used 0.4404/0.4610/0.4916 ms for wrap2. Sharing shaped labels in
 one paragraph improved the median, which still trails both JS hosts.
 Peak RSS for the final native process was 9,224,192 bytes. These small
 paragraphs do not exercise changes of page flow or large form catalogs.
+
+### Quiet PDF controls and additional field cases
+
+As promised in the loaded run, repeat the same commands after the
+unrelated CPU jobs stop. No generated PDF changed. The 101-sample
+nearest-rank distribution in milliseconds now reads as follows.
+
+| Case | [WASM host](baseline/pdf-wasm-serial.json) | [Addon host](baseline/pdf-native-serial.json) |
+| --- | --- | --- |
+| 04 A-2u + UA-1 | 16.854/18.655/20.591 | 16.567/18.335/20.164 |
+| 12 A-4f + UA-2 | 16.756/17.652/19.367 | 16.567/17.380/18.512 |
+| 13 A-2b + UA-1 + X-4 | 14.135/15.443/20.481 | 13.661/14.835/16.018 |
+| 23 A-2u, plain text | 6.487/7.580/7.885 | 6.617/7.259/8.859 |
+
+Peak RSS was 466,896 and 547,840 KiB for the respective Node processes.
+The [fourteen extra cases](pdf-extra.mjs) use separate destinations.
+Run the same host command with `--extended --bench`. The two original
+hosts produced identical files, including the two invalid files
+documented in [conformance](CONFORMANCE.md).
+
+| Case | [WASM host](baseline/pdf-extended-wasm.json) | [Addon host](baseline/pdf-extended-native.json) |
+| --- | --- | --- |
+| 34 Calculated totals | 16.522/18.298/19.939 | 16.196/18.204/19.209 |
+| 36 Localized currency | 18.202/19.089/19.860 | 17.913/18.529/18.763 |
