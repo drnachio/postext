@@ -125,7 +125,7 @@ fn is_text(kind: &BlockKind) -> bool {
     matches!(kind, BlockKind::Heading(_) | BlockKind::Paragraph | BlockKind::Quote | BlockKind::ListItem(..))
 }
 mod anchors;
-mod glossary;
+pub(super) mod glossary;
 
 #[derive(Default)]
 struct Writer {
@@ -227,10 +227,10 @@ struct Frame {
     chain: Option<bool>,
 }
 
-pub(super) fn read<'a>(body: &'a str, config: &Value) -> Projection<'a> {
+pub(super) fn read<'a>(body: &'a str, config: &Value, context: Option<(&crate::Document, usize)>) -> Projection<'a> {
     let mut p = conditions(body, config);
-    if p.text.contains(":gls") || p.text.contains(":Gls") {
-        glossary::expand(&mut p, &config["glossary"]);
+    if glossary::has_uses(&p.text) {
+        glossary::expand(&mut p, &config["glossary"], context);
     }
     if p.text.contains(":index") || p.text.contains(":anchor{") || p.text.contains("]{#") {
         anchors::extract(&mut p, config["codeStyle"]["blocks"] != false);

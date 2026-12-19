@@ -77,6 +77,7 @@ pub(crate) struct Outline {
     pub targets: reference::Targets,
     pub numbering: Numbering,
     defaults: Value,
+    through_document: bool,
     pub prefixes: BTreeMap<BlockId, String>,
     pub headings: Vec<(BlockId, u8, Arc<str>)>,
     pub notes: BTreeMap<(usize, Arc<str>), BlockId>,
@@ -90,11 +91,17 @@ pub(crate) struct Outline {
 impl Outline {
     pub fn build(doc: &Document, chapters: &[Arc<ParsedChapter>], styles: &Styles) -> Self {
         let mut out = Self { defaults: styles.settings["crossRefs"].clone(), ..Default::default() };
+        let scope = doc.config()["numbering"]["scope"].as_str();
+        out.through_document = scope == Some("document");
         let mut refs = false;
         let mut counters = [0u32; 6];
         let mut resources: BTreeMap<String, u32> = BTreeMap::new();
         let mut next_note = 0;
         for (c, chapter) in chapters.iter().enumerate() {
+            let article = &chapter.front.metadata["article"];
+            if scope != Some("chapter") && !article.is_null() && article != false {
+                out.through_document = true;
+            }
             out.numbering.advance(c, chapter, styles);
             let notes = &styles.settings["footnotes"];
             let continuous = matches!(notes["numbering"].as_str(), Some("document" | "book"));
@@ -139,7 +146,9 @@ impl Outline {
                                 let kind = doc.config()["resourceTypes"]
                                     .as_array()
                                     .and_then(|a| a.iter().find(|t| t["id"] == *group));
-                                kind.is_some_and(|t| t["resetOn"].as_str().is_some_and(|v| v != "h1"))
+                                kind.is_some_and(|t| {
+                                    t["resetOn"].as_str().is_some_and(|v| v != "h1") || out.continuous_resource(t)
+                                })
                             })
                         }
                         let levels = &styles.settings["headings"]["levels"];
@@ -271,6 +280,14 @@ impl Outline {
         matches!(d.kind, ReferenceKind::Resource(_)).then_some(key)
     }
 
+    // Only the two built-in chapter formats follow the publication scope.
+    // An authored reset policy or a custom template takes precedence.
+    fn continuous_resource(&self, kind: &Value) -> bool {
+        self.through_document
+            && kind["resetOn"] == "h1"
+            && matches!(kind["numberingTemplate"].as_str(), Some("{h1}.{n}" | "{h1}-{n}"))
+    }
+
     fn register_resource(
         &mut self,
         id: BlockId,
@@ -296,7 +313,8 @@ impl Outline {
             .unwrap_or(&Value::Null);
         let count = counts.entry(group.to_owned()).or_default();
         *count += 1;
-        let template = kind["numberingTemplate"].as_str().unwrap_or("{n}");
+        let template =
+            if self.continuous_resource(kind) { "{n}" } else { kind["numberingTemplate"].as_str().unwrap_or("{n}") };
         let format = kind["counterFormat"].as_str().unwrap_or("decimal");
         let label =
             numbering::render(template, headings, *count, format, doc.config()["numerals"].as_str().unwrap_or(""));

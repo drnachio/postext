@@ -263,6 +263,7 @@ pub struct Document {
     project: Arc<Project>,
     chapters: Sequence<Chapter>,
     revision: u64,
+    pub(crate) glossary: Arc<OnceLock<crate::markup::BookGlossary>>,
 }
 
 impl std::fmt::Debug for Document {
@@ -285,6 +286,7 @@ impl Document {
                 (c, n)
             })),
             revision: 0,
+            glossary: Arc::default(),
         }
     }
 
@@ -462,7 +464,7 @@ impl Document {
         if chapters.extent().utf8 > self.project.limits.total_bytes {
             return Err(Error::Limit("chapter bytes"));
         }
-        Ok(Self { project: self.project.clone(), chapters, revision: self.revision + 1 })
+        Ok(Self { project: self.project.clone(), chapters, revision: self.revision + 1, glossary: Arc::default() })
     }
     /// Deterministic ZIP with all project files and the current Markdown.
     /// Preserve the source manifest and untouched editions byte for byte.

@@ -28,7 +28,12 @@ impl Document {
         let mut project = (*self.project).clone();
         project.config = config;
         project.styles = OnceLock::new();
-        Ok(Self { project: project.into(), chapters: self.chapters.clone(), revision: self.revision + 1 })
+        Ok(Self {
+            project: project.into(),
+            chapters: self.chapters.clone(),
+            revision: self.revision + 1,
+            glossary: Default::default(),
+        })
     }
 
     /// Compose only the given zero-based chapters of this revision, in
@@ -51,7 +56,7 @@ impl Document {
             let chapter = self.chapter(i).unwrap();
             (chapter.clone(), chapter.source.len())
         }));
-        Ok(Self { project: project.into(), chapters, revision: self.revision + 1 })
+        Ok(Self { project: project.into(), chapters, revision: self.revision + 1, glossary: Default::default() })
     }
 }
 

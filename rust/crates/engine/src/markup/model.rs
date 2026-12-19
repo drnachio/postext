@@ -314,6 +314,7 @@ pub struct ParsedChapter {
     /// Parser diagnostics.
     pub diagnostics: Arc<[Diagnostic]>,
     pub(crate) number: usize,
+    pub(crate) glossary_uses: bool,
     pub(crate) leading: Offset,
     pub(crate) blocks: Sequence<Arc<Block>>,
 }

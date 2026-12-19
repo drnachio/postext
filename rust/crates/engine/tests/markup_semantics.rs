@@ -70,3 +70,39 @@ fn active_variants_resolve_nested_conditions_without_a_scripting_runtime() {
         assert_eq!(&*p.block(0).unwrap().text.value, expected);
     }
 }
+
+#[test]
+fn book_glossary_supports_out_of_order_reads_and_dependency_updates() {
+    use postext_engine::{Chapter, Document, Edit, Engine};
+    let text = ":::terms\nav: {short: AV, long: audio visual}\n:::\n";
+    let doc = Document::book(
+        "Book",
+        "en",
+        vec![
+            Chapter::new("one.md", "One", "Use :gls{av}."),
+            Chapter::new("two.md", "Two", "Repeat :gls{av}."),
+            Chapter::new("three.md", "Glossary", text),
+        ],
+        json!({}),
+    )
+    .unwrap();
+    let line = |book: &Document, c| book.parse(c).unwrap().block(0).unwrap().text.value.clone();
+    assert_eq!(&*line(&doc, 1), "Repeat AV.");
+    assert_eq!(&*line(&doc, 0), "Use audio visual (AV).");
+    let mut config = doc.config().clone();
+    config["glossary"] = json!({"firstUse":{"scope":"chapter"}});
+    assert_eq!(&*line(&doc.with_config(config).unwrap(), 1), "Repeat audio visual (AV).");
+    let mut e = Engine::new();
+    e.register_font("EB Garamond", &include_bytes!("../../../../packages/postext-cli/fonts/EBGaramond-400.ttf")[..])
+        .unwrap();
+    let mut session = e.session(doc.clone()).unwrap();
+    let before = session.compose().unwrap();
+    let start = text.find("audio visual").unwrap();
+    let changed = session.edit(Edit::new(&before, 2, start..start + 12, "amplified voice")).unwrap().snapshot;
+    assert_eq!(&*changed.chapter(0).unwrap().block(0).unwrap().text.value, "Use amplified voice (AV).");
+    let next = session.edit(Edit::new(&changed, 0, 4..12, "this")).unwrap().snapshot;
+    assert_eq!(&*next.chapter(1).unwrap().block(0).unwrap().text.value, "Repeat amplified voice (AV).");
+    assert_eq!(next.chapter(1).unwrap().block(0).unwrap().text.value, line(session.document(), 1));
+    assert_eq!(&*before.chapter(0).unwrap().block(0).unwrap().text.value, "Use audio visual (AV).");
+    assert_eq!(&*line(&doc, 1), "Repeat AV.");
+}

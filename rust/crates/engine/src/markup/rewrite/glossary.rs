@@ -147,8 +147,60 @@ fn wording(u: &Use<'_>, e: &Value, first: bool, settings: &Value) -> String {
     if first && settings["firstUse"]["italic"] == true && kind == "term" { format!("*{words}*") } else { words }
 }
 
-pub(super) fn expand(p: &mut Projection<'_>, settings: &Value) {
-    let entries = entries(&p.text);
+/// One edition's lazy glossary. A single first-use chapter per entry is
+/// enough to answer out-of-order chapter requests without a prefix copy.
+#[derive(Default)]
+pub(crate) struct BookGlossary {
+    entries: Entries,
+    first: BTreeMap<String, usize>,
+}
+
+impl BookGlossary {
+    pub(super) fn collect(doc: &crate::Document) -> Self {
+        let mut book = Self::default();
+        for chapter in doc.chapters() {
+            let raw = chapter.source.text();
+            if raw.contains(":::terms") {
+                for (id, v) in entries(&raw) {
+                    book.entries.entry(id).or_insert(v);
+                }
+            }
+        }
+        let settings = &doc.config()["glossary"];
+        if !book.entries.is_empty() && settings["firstUse"]["scope"].as_str().unwrap_or("book") == "book" {
+            for (i, c) in doc.chapters().enumerate() {
+                let raw = c.source.text();
+                if !has_uses(&raw) {
+                    continue;
+                }
+                let fm = front::read(i, &raw, &mut vec![]);
+                let mut p = super::conditions(&raw[fm.body.utf8..], doc.config());
+                for id in expand_from(&mut p, settings, &book.entries, None) {
+                    book.first.entry(id).or_insert(i);
+                }
+            }
+        }
+        book
+    }
+}
+pub(crate) fn has_uses(raw: &str) -> bool {
+    raw.contains(":gls") || raw.contains(":Gls")
+}
+pub(super) fn expand(p: &mut Projection<'_>, settings: &Value, context: Option<(&crate::Document, usize)>) {
+    if let Some((doc, chapter)) = context.filter(|(doc, _)| doc.chapter_count() > 1) {
+        let book = doc.glossary.get_or_init(|| BookGlossary::collect(doc));
+        expand_from(p, settings, &book.entries, Some((&book.first, chapter)));
+    } else {
+        let own = entries(&p.text);
+        expand_from(p, settings, &own, None);
+    }
+}
+fn expand_from(
+    p: &mut Projection<'_>,
+    settings: &Value,
+    entries: &Entries,
+    before: Option<(&BTreeMap<String, usize>, usize)>,
+) -> BTreeSet<String> {
     let mut out = Writer::default();
     let mut seen = BTreeSet::new();
     let mut at = 0;
@@ -209,6 +261,7 @@ pub(super) fn expand(p: &mut Projection<'_>, settings: &Value) {
                 let first = !heading
                     && u.own.is_none()
                     && settings["firstUse"]["scope"] != "none"
+                    && !before.is_some_and(|(first, c)| first.get(u.id).is_some_and(|n| *n < c))
                     && seen.insert(u.id.to_owned());
                 let words = wording(&u, entry, first, settings);
                 let link = u.link.unwrap_or_else(|| match settings["link"].as_str() {
@@ -238,4 +291,5 @@ pub(super) fn expand(p: &mut Projection<'_>, settings: &Value) {
     if out.text != p.text {
         p.install(out);
     }
+    seen
 }

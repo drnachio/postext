@@ -145,8 +145,12 @@ fn compose_reusing(
         job.send(Stage::Parse, c, Some(doc.chapter_count()))?;
         let chapter = if let Some(update) = &revision
             && c != update.changed
+            && let Some(previous)=update.previous.chapters.get(c)
+            // Structural edits can change definitions or the first use of an
+            // acronym in a different chapter. Independent prose cannot.
+            && (update.parsed.is_some() || !previous.parsed.glossary_uses)
         {
-            update.previous.chapters.get(c).ok_or(Error::InvalidPosition)?.parsed.clone()
+            previous.parsed.clone()
         } else if let Some(parsed) = revision.as_ref().and_then(|u| u.parsed.clone()) {
             stats.parsed_blocks += 1;
             parsed

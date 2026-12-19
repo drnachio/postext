@@ -9,6 +9,7 @@ mod inline;
 mod model;
 mod quotes;
 mod rewrite;
+pub(crate) use rewrite::glossary::BookGlossary;
 mod text;
 
 use crate::sequence::Sequence;
@@ -88,11 +89,20 @@ impl Parser {
     /// Parse one selected chapter, in the project's rule context.
     pub fn chapter(&mut self, book: &Document, index: usize) -> Result<ParsedChapter> {
         let chapter = book.chapter(index).ok_or(Error::InvalidPosition)?;
-        self.read(index, &chapter.source, book.config())
+        self.read_with_book(index, &chapter.source, book.config(), Some(book))
     }
 
     /// Parse raw source with explicit editorial settings.
     pub fn read(&mut self, chapter: usize, source: &Source, config: &Value) -> Result<ParsedChapter> {
+        self.read_with_book(chapter, source, config, None)
+    }
+    fn read_with_book(
+        &mut self,
+        chapter: usize,
+        source: &Source,
+        config: &Value,
+        book: Option<&Document>,
+    ) -> Result<ParsedChapter> {
         if source.len().utf8 > u32::MAX as usize / 2 {
             return Err(Error::Limit("chapter size"));
         }
@@ -100,7 +110,7 @@ impl Parser {
         let mut issues = Vec::new();
         let front = front::read(chapter, &text, &mut issues);
         let body = &text[front.body.utf8..];
-        let projected = rewrite::read(body, config);
+        let projected = rewrite::read(body, config, book.map(|d| (d, chapter)));
         let input = projected.text.as_ref();
         let mut options = Options::new(config);
         let mut extra = extended::Extra::default();
@@ -171,6 +181,7 @@ impl Parser {
         }
         Ok(ParsedChapter {
             number: chapter,
+            glossary_uses: rewrite::glossary::has_uses(body),
             front,
             diagnostics: issues.into(),
             leading,

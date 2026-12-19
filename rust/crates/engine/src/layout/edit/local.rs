@@ -59,6 +59,8 @@ fn self_contained(raw: &str) -> bool {
     !raw.is_empty()
         && !raw.contains(['\n', '\r', '[', ']', '<', '>', '|'])
         && !raw.contains("::")
+        && !raw.contains(":gls")
+        && !raw.contains(":Gls")
         && !raw.starts_with([' ', '\t', '#', '~', '$', '{', ':'])
         && !raw.starts_with("---")
         && !raw.ends_with([' ', '\t'])
