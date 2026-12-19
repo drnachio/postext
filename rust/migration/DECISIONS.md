@@ -759,3 +759,18 @@ Machine checks do not determine the quality of alternative text, reading
 experience or press behavior. Keep the [RTL assistive technology review](https://github.com/drnachio/postext/issues/2417)
 open. Treat unsupported requests as typed failures or explicit findings.
 Keep validators and observation tools outside the runtime dependency tree.
+
+## 033 — Measure chips and form fields before line breaking
+
+The archival trial exposed a composition defect. The three entries in
+the Total line used three missing glyphs. Native layout returned 157.57
+document pixels for a line that occupies 854.67 with the original host.
+Widening the widgets during PDF generation would leave cursor positions,
+line breaks, selection and other renderers wrong.
+
+Resolve the authored style and measure the label in the paragraph engine.
+Supply an atomic advance to the same line breaker. Preserve the one-unit
+placeholder and its full authored range. Store the box, nested glyphs
+and field metadata in the native run. Emit the border and label through
+the shared painter. PDF adds a widget at that same location. No binding
+should measure a form or interpret its dimensions.

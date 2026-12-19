@@ -1036,3 +1036,20 @@ Peak RSS over all 23 cases was 453,664 and 418,176 KiB respectively.
 Both paths use the TypeScript PDF writer. An addon in this baseline only
 accelerates selected operations. The independent validator, Poppler and
 Python are test tools.
+
+### Atomic inline objects
+
+Run `POSTEXT_ENGINE=wasm node rust/migration/chip-host.mjs --bench` and
+repeat with `POSTEXT_ENGINE=native`. The 13 stdout records were identical
+across the two hosts, including 21 lines and 37 boxes. The pre-integration
+Rust engine had 18 lines, zero boxes and differences in all 13 documents.
+The [WASM control](baseline/chips-wasm.json) and [addon control](baseline/chips-native.json)
+record 101 warm end-to-end builds in ms per input on the reference M4
+with competing video encodes. The driver deliberately measures the cost
+of the full host build, including the paragraph solver.
+
+| Input | WASM host p50 / p95 / p99 | Addon host p50 / p95 / p99 |
+|---|---:|---:|
+| Three fields | 0.2995 / 0.9187 / 1.5209 | 0.2901 / 1.2009 / 1.5550 |
+| Nine fields | 0.3246 / 0.4835 / 1.6391 | 0.2993 / 0.5065 / 1.7242 |
+| Nine labels in prose | 0.3656 / 0.6145 / 2.2753 | 0.3430 / 0.4827 / 1.9366 |
