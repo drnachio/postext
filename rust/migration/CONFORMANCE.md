@@ -158,3 +158,29 @@ first paragraph. Both effects require layout context. Neither difference
 has been excluded from the comparison. Positioning of individual glyphs,
 script routing, emergency wrapping, frames and end-to-end pagination need
 separate assertions.
+
+## Composed publication
+
+The next gate feeds exactly the same stream to the entire native engine.
+
+```sh
+cd rust
+cargo run --locked -p postext-engine --example layout_probe < ../layout-wasm.ndjson > differences.ndjson
+```
+
+All 22 documents, 30 pages and 346 lines agree with both 1.149.1 hosts on
+the checked fields. These include the page size and label, fragment type,
+source block index, physical page, column and box, logical line text, source
+start and end in UTF-16, line box and baseline, discretionary hyphen, space
+ratio and tracking. The rounding rules are those of the paragraph gate.
+Marker glyphs and page furniture are excluded from the line stream on
+both sides. The isolated paragraph differences above are resolved in flow.
+
+The first run differed on the change from bullets to numbers. Resetting the
+counter had introduced an extra 50 document pixels of top margin. Adjacent
+items now use the gap of the shallower list. A focused regression test
+covers that transition. The tests also open the real Lantern bundle with
+an empty engine and exercise its embedded fonts, table, image, two chapters
+and named references. This is a functional check for Lantern. Its complete
+geometry, production color, specialized objects, and note placement still
+require independent comparisons.

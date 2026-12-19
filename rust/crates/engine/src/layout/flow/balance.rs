@@ -1,0 +1,147 @@
+use super::{Content, FlowRunConfig, FlowRunOutput, Item, Pagination, Plan, Role, SLICE_F64_STRIDE};
+use crate::{Composer, Measures, Result, Statistics, runtime::Job};
+use std::collections::BTreeSet;
+
+pub(super) fn cap(
+    initial: &FlowRunOutput,
+    config: FlowRunConfig,
+    items: &[Item],
+    solve: &impl Fn(f64, &mut FlowRunOutput) -> u32,
+) -> Option<f64> {
+    let grid = config.baseline_grid;
+    let columns = config.cols_per_page as usize;
+    let occupied = initial.slices_f64.as_chunks::<SLICE_F64_STRIDE>().0.iter().map(|d| d[3]).sum::<f64>();
+    let max = (config.col_height / grid).floor() as usize;
+    let mut lo = ((occupied / columns as f64 - 0.01) / grid).ceil().max(1.0) as usize;
+    if lo >= max || grid <= 0.0 {
+        return None;
+    }
+    let mut hi = max;
+    let mut selected = None;
+    let mut probe = FlowRunOutput::default();
+    while lo <= hi {
+        let mid = lo + (hi - lo) / 2;
+        let target = mid as f64 * grid;
+        solve(target, &mut probe);
+        let fits = probe.cursor.page_index == initial.cursor.page_index
+            && probe.blocks_consumed as usize == items.len()
+            && probe.slices_f64.as_chunks::<SLICE_F64_STRIDE>().0.iter().all(|s| s[0] + s[3] <= target + 0.01);
+        if fits {
+            selected = Some(target);
+            hi = mid - 1;
+        } else {
+            lo = mid + 1;
+        }
+    }
+    selected
+}
+
+pub(super) fn loosen(
+    plan: &Plan<'_>,
+    worker: &mut Composer,
+    items: &mut [Item],
+    placed: &Pagination,
+    stats: &mut Statistics,
+    job: &Job<'_>,
+) -> Result<bool> {
+    let settings = &plan.styles.settings["headings"]["balancing"];
+    if settings["looseParagraphs"] == false || !plan.styles.body.optimal {
+        return Ok(false);
+    }
+    let mut changed = false;
+    let frames = plan.styles.page.frames(0, plan.styles.body.rtl);
+    let mode = plan.styles.page.writing;
+    let grid = plan.styles.body.text.leading;
+    let max = if settings["trackParagraphs"] == false {
+        0.0
+    } else {
+        settings["maxTracking"].as_f64().unwrap_or(10.0).clamp(0.0, 100.0)
+    };
+    let slices = &placed.slices;
+    let mut start = 0;
+    let mut modified = BTreeSet::new();
+    while start < slices.len() {
+        let page = slices[start].page;
+        let col = slices[start].column;
+        let mut end = start + 1;
+        while end < slices.len() && slices[end].page == page && slices[end].column == col {
+            end += 1
+        }
+        let from = start;
+        start = end;
+        if end == slices.len()
+            || slices[end].item > slices[end - 1].item + 1
+            || slices[end].wide
+            || items[slices[end].item].style.break_before != crate::style::PageBreak::Auto
+        {
+            continue;
+        }
+        let used = slices[end - 1].y + slices[end - 1].depth;
+        let frame = frames[col];
+        let need = ((mode.depth(frame) - used + 0.01) / grid).floor() as usize;
+        if need == 0 || need > settings["maxLooseParagraphs"].as_u64().unwrap_or(2) as usize {
+            continue;
+        }
+        let mut candidates = slices[from..end]
+            .iter()
+            .filter_map(|s| {
+                let item = &items[s.item];
+                if s.lines.start != 0
+                    || s.lines.end != item.lines()
+                    || item.lines() < 2
+                    || item.role != Role::Paragraph
+                    || item.style.span
+                    || !item.style.optimal
+                    || modified.contains(&s.item)
+                {
+                    return None;
+                }
+                Some(s.item)
+            })
+            .collect::<Vec<_>>();
+        candidates.sort_by_key(|&i| std::cmp::Reverse(items[i].lines()));
+        let mut budget = need;
+        for i in candidates {
+            let item = &mut items[i];
+            let b = plan.chapters[item.id.chapter].block(item.id.index).unwrap();
+            let Content::Text { paragraph, .. } = &mut item.content else { continue };
+            let text = plan.outline.text(item.id, b, plan.labels, &mut vec![]);
+            let width = mode.measure(frame);
+            let mut measures = Measures::uniform(&width);
+            measures.looseness = 1;
+            let mut rung = 0.0;
+            loop {
+                job.cancel.check()?;
+                let mut style = item.style.as_ref().clone();
+                style.text.tracking += rung / 1000.0 * style.text.size;
+                let candidate = worker.text(&text, b.length.utf16, &style, &measures)?;
+                stats.measured += 1;
+                if candidate.lines.len() == paragraph.lines.len() + 1
+                    && !candidate.runt
+                    && candidate
+                        .lines
+                        .iter()
+                        .all(|l| !l.overfull && (l.last || l.space_ratio.is_none_or(|r| r <= style.max_space + 1e-9)))
+                {
+                    *paragraph = candidate;
+                    modified.insert(i);
+                    changed = true;
+                    budget -= 1;
+                    break;
+                }
+                if rung >= max || style.rtl {
+                    break;
+                }
+                rung = (rung + 5.0).min(max);
+            }
+            if budget == 0 {
+                break;
+            }
+        }
+        // Later columns need fresh space budgets after a change upstream.
+        if changed {
+            break;
+        }
+    }
+    Ok(changed)
+}

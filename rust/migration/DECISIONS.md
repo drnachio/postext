@@ -210,3 +210,28 @@ geometry under persistent indexes, with local offsets resolved on demand.
 A partial update must preserve the same output as an independent full
 composition. Reject stale edits and widen invalidation when the retained
 flow, style, references or parser context cannot be proven equivalent.
+
+## 011 — Keep the pagination boundary internal
+
+The existing pagination kernel takes contiguous numeric slices. Reuse its
+widow, orphan and keep decisions in process. A worker retains those buffers
+only for the duration of a run. Convert the result directly into immutable
+page fragments. Each fragment addresses an original block. The index in
+the opposite direction supports split paragraphs. Numbered references
+read labels from the preceding pass and terminate at equality or a
+diagnostic limit. A completed result is published atomically. Cancelling
+a pass leaves the prior revision available.
+
+A layout unit is one document pixel at the configured DPI. Absolute
+positions use the top-left origin of the physical page. A line box and its
+aligned glyph origin are distinct. Line text remains logical and runs are
+placed in physical order. The logical block index and the page index are
+persistent sequences. Sharing an immutable page across source revisions
+is safe because the page only retains block-relative text positions.
+
+The Rust API currently exposes immutable views and documented fields.
+Indexes, font handles and byte offsets belong to their snapshot. Consumers
+must retain that snapshot when caching them. No stability promise extends
+to memory layout, field addresses, internal tree shape or a serialized
+form of these structs. The existing JSON and PVDT contracts remain in force
+in the compatibility packages. A native codec requires its own parity gate.

@@ -1,0 +1,178 @@
+//! Native Visual Document Tree. All indexes are zero-based and belong to
+//! a single immutable revision. Tree and page clones share their storage.
+//! Text positions refer to the unmodified Markdown of the owning chapter.
+mod model;
+pub use model::{
+    Cell, Column, Decoration, Fragment, Image, LineRole, Location, Object, Page, PageRole, PlacedLine, Role, Spread,
+    Table,
+};
+
+use crate::sequence::Sequence;
+use crate::{
+    Block, BlockId, Diagnostic, Document, FontLibrary, Offset, ParsedChapter, Position, Result, SourceRange, Styles,
+};
+use std::collections::BTreeMap;
+use std::ops::Range;
+use std::sync::Arc;
+
+/// Work performed in the operation that produced a snapshot. These are
+/// counts, independent of the host clock and scheduling.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Statistics {
+    /// Complete chapter parses.
+    pub parsed_chapters: usize,
+    /// Blocks read or reparsed, including nonprinting instructions.
+    pub parsed_blocks: usize,
+    /// Paragraph compositions, including retries for balance.
+    pub measured: usize,
+    /// Number of completed passes.
+    pub passes: usize,
+    /// New pages assembled, excluding previously retained pages.
+    pub composed_pages: usize,
+    /// Pages shared from the previous revision.
+    pub reused_pages: usize,
+    /// The reference and pagination passes reached a fixed point.
+    pub converged: bool,
+}
+
+/// Locations and structure of one chapter, with one entry per logical block.
+#[derive(Clone, Debug)]
+pub(crate) struct ChapterIndex {
+    pub parsed: Arc<ParsedChapter>,
+    pub locations: Sequence<Arc<[Location]>>,
+}
+
+/// A complete result. Clone to retain the geometry and resources of a
+/// revision while a session continues editing. No serialization or external
+/// process is needed for traversal, text lookup or rendering.
+#[derive(Clone, Debug)]
+pub struct VisualDocument {
+    pub(crate) document: Document,
+    pub(crate) styles: Arc<Styles>,
+    pub(crate) fonts: FontLibrary,
+    pub(crate) chapters: Sequence<Arc<ChapterIndex>>,
+    pub(crate) pages: Sequence<Arc<Page>>,
+    pub(crate) anchors: Arc<BTreeMap<Arc<str>, BlockId>>,
+    pub(crate) diagnostics: Arc<[Diagnostic]>,
+    pub(crate) statistics: Statistics,
+}
+/// A stable view of one completed composition.
+pub type Snapshot = VisualDocument;
+
+impl VisualDocument {
+    /// Source publication retained by this result.
+    pub fn document(&self) -> &Document {
+        &self.document
+    }
+    /// Revision number within the owning session.
+    pub fn revision(&self) -> u64 {
+        self.document.revision()
+    }
+    /// Exact resolved styles used for composition.
+    pub fn styles(&self) -> &Styles {
+        &self.styles
+    }
+    /// Font instances referenced by physical glyph runs.
+    pub fn fonts(&self) -> &FontLibrary {
+        &self.fonts
+    }
+    /// Work counts for this result.
+    pub fn statistics(&self) -> Statistics {
+        self.statistics
+    }
+    /// Parser and layout findings in document order.
+    pub fn diagnostics(&self) -> &[Diagnostic] {
+        &self.diagnostics
+    }
+    /// Number of physical pages, including inserted blanks.
+    pub fn page_count(&self) -> usize {
+        self.pages.len()
+    }
+    /// Borrow a single page in logarithmic time.
+    pub fn page(&self, index: usize) -> Option<&Page> {
+        self.pages.get(index).map(AsRef::as_ref)
+    }
+    /// Retain one page independently from the rest of the tree.
+    pub fn retain_page(&self, index: usize) -> Option<Arc<Page>> {
+        self.pages.get(index).cloned()
+    }
+    /// All physical pages in publication order.
+    pub fn pages(&self) -> impl Iterator<Item = &Page> {
+        self.pages.iter().map(AsRef::as_ref)
+    }
+    /// Traverse a bounded page window without walking the earlier chapters.
+    pub fn window(&self, pages: Range<usize>) -> impl Iterator<Item = &Page> {
+        (pages.start..pages.end.min(self.pages.len())).filter_map(|i| self.page(i))
+    }
+    /// Number of unique facing-page groups.
+    pub fn spread_count(&self) -> usize {
+        if self.pages.len() == 0 { 0 } else { self.pages.len() / 2 + 1 }
+    }
+    /// A physical pair. Page zero stands alone on the opening side.
+    pub fn spread(&self, index: usize) -> Option<Spread<'_>> {
+        if index >= self.spread_count() {
+            return None;
+        }
+        let mut left = (index > 0).then(|| self.page(index * 2 - 1)).flatten();
+        let mut right = self.page(index * 2);
+        if self.styles.page.right_binding {
+            std::mem::swap(&mut left, &mut right)
+        }
+        Some(Spread { left, right })
+    }
+    /// The chapter's structural and source index.
+    pub fn chapter(&self, index: usize) -> Option<&ParsedChapter> {
+        Some(&self.chapters.get(index)?.parsed)
+    }
+    /// Borrow a logical block, including its semantic annotations.
+    pub fn block(&self, id: BlockId) -> Option<&Block> {
+        self.chapter(id.chapter)?.block(id.index)
+    }
+    /// Resolve a named destination.
+    pub fn anchor(&self, key: &str) -> Option<BlockId> {
+        self.anchors.get(key).copied()
+    }
+    /// All named destinations in deterministic lexical order.
+    pub fn anchors(&self) -> impl Iterator<Item = (&str, BlockId)> {
+        self.anchors.iter().map(|(key, &id)| (key.as_ref(), id))
+    }
+    /// Source extent of a logical block, in both coordinate systems.
+    pub fn source(&self, id: BlockId) -> Option<SourceRange> {
+        self.chapter(id.chapter)?.range(id.index)
+    }
+    /// Resolve a block-local UTF-16 interval to exact source coordinates.
+    pub fn source_units(&self, id: BlockId, units: Range<usize>) -> Option<SourceRange> {
+        let range = self.source(id)?;
+        if units.start > units.end || units.end > range.end.utf16 - range.start.utf16 {
+            return None;
+        }
+        let source = &self.document.chapter(id.chapter)?.source;
+        let start = source.at_utf16(range.start.utf16 + units.start).ok()?;
+        let end = source.at_utf16(range.start.utf16 + units.end).ok()?;
+        Some(SourceRange { chapter: id.chapter, start, end })
+    }
+    /// Resolve the source of the given placed text line.
+    pub fn line_source(&self, fragment: &Fragment, line: &PlacedLine) -> Option<SourceRange> {
+        match line.role {
+            LineRole::Body => self.source_units(fragment.block, line.line.source.clone()),
+            _ => self.source(fragment.block),
+        }
+    }
+    /// Address a block from an original UTF-8 byte position.
+    pub fn block_at(&self, at: Position) -> Option<BlockId> {
+        self.document.offset(at).ok()?;
+        Some(BlockId { chapter: at.chapter, index: self.chapter(at.chapter)?.block_at(at.byte)? })
+    }
+    /// All physical placements of a block, including continuations.
+    pub fn locations(&self, id: BlockId) -> &[Location] {
+        self.chapters.get(id.chapter).and_then(|c| c.locations.get(id.index)).map_or(&[], AsRef::as_ref)
+    }
+    /// Borrow a placed fragment.
+    pub fn fragment(&self, loc: Location) -> Option<&Fragment> {
+        self.page(loc.page)?.fragments.get(loc.fragment)
+    }
+    /// Convert a byte position to the two offsets supported by the editor.
+    pub fn offset(&self, position: Position) -> Result<Offset> {
+        self.document.offset(position)
+    }
+}

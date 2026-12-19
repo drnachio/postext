@@ -98,3 +98,42 @@ impl Text {
         self.jumps = jumps.into();
     }
 }
+
+impl Text {
+    /// Resolve generated labels while retaining the authored ranges.
+    pub(crate) fn expanded(&self, prefix: &str, changes: &std::collections::BTreeMap<usize, String>) -> Self {
+        if prefix.is_empty() && changes.is_empty() {
+            return self.clone();
+        }
+        let mut b = Builder::new(self.value.len() + prefix.len());
+        let mut projection = vec![];
+        if !prefix.is_empty() {
+            b.push(prefix, 0, &Marks::default(), Inline::Text, &Attributes::new(), Some(0..0));
+            projection.resize(prefix.encode_utf16().count(), 0);
+        }
+        let mut source = self.value.chars();
+        let mut start = 0;
+        for (i, s) in self.spans.iter().enumerate() {
+            let from = start;
+            let mut used = 0;
+            while used < s.range.len() {
+                let Some(c) = source.next() else { break };
+                start += c.len_utf8();
+                used += c.len_utf16();
+            }
+            let at = self.original(s.range.start).unwrap_or_default();
+            if let Some(value) = changes.get(&i) {
+                let replacement = s.replacement.clone().or_else(|| self.original_range(s.range.clone()));
+                b.push(value, at, &s.marks, s.role.clone(), &s.attrs, replacement);
+                projection.resize(projection.len() + value.encode_utf16().count(), at);
+            } else {
+                b.push(&self.value[from..start], at, &s.marks, s.role.clone(), &s.attrs, s.replacement.clone());
+                projection.extend(s.range.clone().map(|pos| self.original(pos).unwrap_or(at)));
+            }
+        }
+        let mut text = b.finish();
+        text.set_map(projection.into_iter());
+        text.expansions = self.expansions.clone();
+        text
+    }
+}

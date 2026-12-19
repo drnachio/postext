@@ -1,0 +1,328 @@
+use super::{Content, Control, Item, Plan, objects, outline::number};
+use crate::{
+    Alignment, Block, BlockId, BlockKind, Composer, Diagnostic, Error, Inline, Line, Measures, Paragraph,
+    ParagraphStyle, Result, Stage, Statistics,
+    markup::{ListKind, Text},
+    runtime::Job,
+    style::{PageBreak, dim},
+    vdt::{LineRole, Role},
+};
+use std::collections::BTreeSet;
+use std::sync::Arc;
+
+fn role(b: &Block) -> Role {
+    match &b.kind {
+        BlockKind::Heading(n) => Role::Heading(*n),
+        BlockKind::Quote => Role::Quote,
+        BlockKind::Code(_) => Role::Code,
+        BlockKind::Math(_) => Role::Formula,
+        BlockKind::Score(_) => Role::Score,
+        BlockKind::Diagram(_) => Role::Diagram,
+        BlockKind::ListItem(_, n, _) => Role::ListItem(*n),
+        _ => Role::Paragraph,
+    }
+}
+pub(super) fn check(
+    plan: &Plan<'_>,
+    id: BlockId,
+    p: &Paragraph,
+    style: &ParagraphStyle,
+    diagnostics: &mut Vec<Diagnostic>,
+) -> Result<()> {
+    let source = plan.chapters[id.chapter].range(id.index).ok_or(Error::InvalidPosition)?;
+    if p.substituted {
+        if plan.strict {
+            return Err(Error::MissingFont(style.text.family.to_string()));
+        }
+        diagnostics.push(
+            Diagnostic::warning("font-substitution", format!("using a registered fallback for {}", style.text.family))
+                .at(source),
+        );
+    }
+    let missing: usize = p.lines.iter().map(|l| l.missing_glyphs()).sum();
+    if missing > 0 {
+        if plan.strict {
+            return Err(Error::MissingFont(format!("{missing} missing glyphs in {}", style.text.family)));
+        }
+        diagnostics.push(Diagnostic::warning("missing-glyphs", format!("{missing} glyphs are missing")).at(source));
+    }
+    if p.emergency {
+        diagnostics
+            .push(Diagnostic::warning("emergency-break", "an overwide word required emergency wrapping").at(source))
+    }
+    Ok(())
+}
+
+#[derive(Default)]
+struct Lists {
+    counters: [u32; 9],
+    widths: [f64; 9],
+    active: Option<(bool, usize)>,
+    previous_spacing: f64,
+}
+impl Lists {
+    fn marker(
+        &mut self,
+        worker: &mut Composer,
+        plan: &Plan<'_>,
+        b: &Block,
+        style: &mut ParagraphStyle,
+        ends: bool,
+    ) -> Result<Option<Arc<Line>>> {
+        let BlockKind::ListItem(kind, level, explicit) = b.kind else {
+            self.active = None;
+            return Ok(None);
+        };
+        let ordered = kind == ListKind::Ordered;
+        let key = if ordered { "orderedLists" } else { "unorderedLists" };
+        let v = &plan.styles.settings[key];
+        let depth = usize::from(level.saturating_sub(1)).min(8);
+        let settings = v["levels"].as_array().and_then(|levels| levels.get(depth)).unwrap_or(v);
+        let previous = self.active;
+        let fresh = self.active.is_none_or(|(was, old)| was != ordered || depth > old);
+        if fresh {
+            self.counters[depth] = 0;
+            self.widths[depth] = 0.0;
+        }
+        self.active = Some((ordered, depth));
+        self.counters[depth] = explicit.unwrap_or_else(|| self.counters[depth].saturating_add(1));
+        let label = match kind {
+            ListKind::Ordered => format!(
+                "{}{}{}",
+                settings["prefix"].as_str().unwrap_or(""),
+                number(i64::from(self.counters[depth]), settings["numberFormat"].as_str().unwrap_or("decimal")),
+                settings["separator"].as_str().unwrap_or(".")
+            ),
+            ListKind::Task(done) => {
+                if done {
+                    "☑".into()
+                } else {
+                    "☐".into()
+                }
+            }
+            ListKind::Bullet => settings["bulletChar"].as_str().unwrap_or("•").to_owned(),
+        };
+        let page = &plan.styles.page;
+        let mut marker = style.overlay(settings, page)?;
+        marker.first_indent = 0.0;
+        marker.indent = 0.0;
+        marker.inset = 0.0;
+        marker.align = Alignment::Left;
+        marker.hyphenate = false;
+        marker.runt.0 = 0.0;
+        let p = worker.plain(&label, &marker, page.width)?;
+        let Some(line) = p.lines.first() else { return Ok(None) };
+        let px = |name: &str| dim(&v[name], page.dpi, style.text.size, 0.0);
+        self.widths[depth] = self.widths[depth].max(line.natural);
+        let offset = self.widths[..=depth].iter().sum::<f64>() + (px("indent") + px("gap")) * (depth + 1) as f64;
+        style.first_indent = offset;
+        style.indent = if v["hangingIndent"] != false { offset } else { 0.0 };
+        // A change of marker resets its counter, but adjacent items still share
+        // a single vertical list. The shallower item determines their gap.
+        let spacing = px("itemSpacing");
+        style.before = match previous {
+            None => px("marginTop"),
+            Some((_, old)) if depth < old => spacing,
+            Some(_) => self.previous_spacing,
+        };
+        self.previous_spacing = spacing;
+        style.after = if ends { px("marginBottom") } else { 0.0 };
+        style.snap = ends;
+        Ok(Some(line.clone()))
+    }
+}
+
+fn control(plan: &Plan<'_>, id: BlockId, b: &Block, name: &str) -> Option<Item> {
+    let attr = |key: &str| b.attrs.get(key).map(String::as_str);
+    let command = match name {
+        "pagebreak" => Control::Break(match attr("parity") {
+            Some("odd" | "recto" | "always-odd") => PageBreak::Odd,
+            Some("even" | "verso" | "always-even") => PageBreak::Even,
+            _ => PageBreak::Page,
+        }),
+        "columnbreak" => Control::Break(PageBreak::Column),
+        "numbering" => Control::Number {
+            start: attr("start").or_else(|| attr("startAt")).and_then(|s| s.parse().ok()).unwrap_or(1),
+            format: attr("format").unwrap_or("decimal").to_owned(),
+        },
+        "space" => Control::Skip(
+            attr("lines")
+                .and_then(|s| s.parse::<f64>().ok())
+                .filter(|n| n.is_finite())
+                .unwrap_or(1.0)
+                .clamp(0.0, 10000.0)
+                * plan.styles.body.text.leading,
+        ),
+        _ => return None,
+    };
+    Some(Item::control(id, command, plan.styles))
+}
+
+fn note(plan: &Plan<'_>, worker: &mut Composer, key: &Arc<str>, id: BlockId, width: f64) -> Result<Option<Item>> {
+    let Some(&target) = plan.outline.notes.get(&(id.chapter, key.clone())) else { return Ok(None) };
+    let b = plan.chapters[target.chapter].block(target.index).unwrap();
+    let n = plan.outline.note_numbers[&(id.chapter, key.clone())];
+    let style = plan.styles.note.clone();
+    let text = b.text.expanded(&format!("{n}. "), &Default::default());
+    let p = worker.text(&text, b.length.utf16, &style, &Measures::uniform(&width))?;
+    if p.lines.is_empty() {
+        return Ok(None);
+    }
+    Ok(Some(Item {
+        id: target,
+        role: Role::Note(key.clone()),
+        anchor: Some(key.clone()),
+        style,
+        content: Content::Text { paragraph: p, kind: LineRole::Body, marker: None },
+    }))
+}
+
+pub(super) fn all(
+    plan: &Plan<'_>,
+    worker: &mut Composer,
+    diagnostics: &mut Vec<Diagnostic>,
+    stats: &mut Statistics,
+    job: &mut Job<'_>,
+) -> Result<Vec<Item>> {
+    let mut list = Vec::with_capacity(stats.parsed_blocks);
+    let page = &plan.styles.page;
+    let frames = page.frames(0, plan.styles.body.rtl);
+    let measure = frames.iter().map(|r| page.writing.measure(*r)).fold(f64::INFINITY, f64::min);
+    let mut seen = BTreeSet::new();
+    let mut seen_notes = BTreeSet::new();
+    let mut count = 0;
+    for (chapter, c) in plan.chapters.iter().enumerate() {
+        let mut names: Vec<Option<&str>> = vec![];
+        let mut lists = Lists::default();
+        let mut notes = vec![];
+        for (index, b) in c.blocks().enumerate() {
+            count += 1;
+            if count % 32 == 1 {
+                job.send(Stage::Measure, count - 1, Some(stats.parsed_blocks))?
+            } else {
+                job.cancel.check()?
+            }
+            let id = BlockId { chapter, index };
+            if b.footnote.is_some() {
+                continue;
+            }
+            let mut style = plan.styles.of(b);
+            let mut kind = LineRole::Body;
+            let mut semantic = role(b);
+            let mut generated = None;
+            match &b.kind {
+                BlockKind::Begin(_) => {
+                    names.push(b.attrs.get("style").map(String::as_str));
+                    continue;
+                }
+                BlockKind::End(_) => {
+                    names.pop();
+                    continue;
+                }
+                BlockKind::Directive(name) => {
+                    if let Some(item) = control(plan, id, b, name) {
+                        list.push(item);
+                        continue;
+                    }
+                    let value = plan.outline.generated(name, plan.labels);
+                    if value.is_empty() {
+                        if !matches!(name.as_ref(), "toc" | "index") {
+                            diagnostics.push(
+                                Diagnostic::warning("unsupported-directive", format!("no native placement for {name}"))
+                                    .at(c.range(index).unwrap()),
+                            )
+                        }
+                        continue;
+                    }
+                    generated = Some(value);
+                    kind = LineRole::Generated;
+                    semantic = Role::Navigation;
+                }
+                BlockKind::Resource(key) => {
+                    let spec = b.model.as_deref().or_else(|| plan.doc.resource(key).map(|r| r.metadata()));
+                    if let Some(v) = spec {
+                        list.extend(objects::build(plan, worker, id, key, v, measure)?);
+                        seen.insert(key.clone());
+                    } else {
+                        diagnostics.push(
+                            Diagnostic::warning("missing-resource", format!("no resource named {key}"))
+                                .at(c.range(index).unwrap()),
+                        )
+                    }
+                    continue;
+                }
+                BlockKind::Math(tex) => {
+                    generated = Some(tex.to_string());
+                    kind = LineRole::Generated;
+                }
+                _ => (),
+            }
+            if let Some(local) = names.iter().rev().flatten().find_map(|s| plan.styles.named.get(*s)) {
+                style = local.clone()
+            }
+            if style.hidden {
+                continue;
+            }
+            if let BlockKind::Heading(_) = b.kind {
+            } else if index > 0
+                && c.block(index - 1).is_some_and(|prev| matches!(prev.kind, BlockKind::Heading(_)))
+                && plan.styles.settings["bodyText"]["indentAfterHeading"] == false
+            {
+                Arc::make_mut(&mut style).first_indent = 0.0;
+            }
+            let ends = c.block(index + 1).is_none_or(|n| !matches!(n.kind, BlockKind::ListItem(..)));
+            let marker = if matches!(b.kind, BlockKind::ListItem(..)) {
+                lists.marker(worker, plan, b, Arc::make_mut(&mut style), ends)?
+            } else {
+                lists.active = None;
+                None
+            };
+            let width = if style.span { page.writing.measure(page.content_area(0)) } else { measure };
+            let text = if let Some(value) = generated {
+                Text::plain(&value, 0)
+            } else {
+                plan.outline.text(id, b, plan.labels, diagnostics)
+            };
+            if matches!(b.kind, BlockKind::Score(_) | BlockKind::Diagram(_) | BlockKind::Math(_))
+                || b.text.spans.iter().any(|s| matches!(s.role, Inline::Math(_) | Inline::Citation(_)))
+            {
+                diagnostics.push(
+                    Diagnostic::warning("specialized-source", "specialized content is present as source text")
+                        .at(c.range(index).unwrap()),
+                );
+            }
+            let length = if kind == LineRole::Body { b.length.utf16 } else { text.units() };
+            let paragraph = worker.text(&text, length, &style, &Measures::uniform(&width))?;
+            stats.measured += 1;
+            if paragraph.lines.is_empty() {
+                continue;
+            }
+            check(plan, id, &paragraph, &style, diagnostics)?;
+            list.push(Item {
+                id,
+                role: semantic,
+                style,
+                anchor: b.attrs.get("id").map(|s| s.as_str().into()),
+                content: Content::Text { paragraph, kind, marker },
+            });
+            for span in b.text.spans.iter() {
+                match &span.role {
+                    Inline::Reference(key) if !plan.outline.explicit.contains(key) && seen.insert(key.clone()) => {
+                        if let Some(resource) = plan.doc.resource(key) {
+                            list.extend(objects::build(plan, worker, id, key, resource.metadata(), measure)?);
+                        }
+                    }
+                    Inline::Footnote(key) if seen_notes.insert((chapter, key.clone())) => {
+                        if let Some(item) = note(plan, worker, key, id, measure)? {
+                            notes.push(item)
+                        }
+                    }
+                    _ => (),
+                }
+            }
+        }
+        list.extend(notes);
+    }
+    job.send(Stage::Measure, count, Some(count))?;
+    Ok(list)
+}

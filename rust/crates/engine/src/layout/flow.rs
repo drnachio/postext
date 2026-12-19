@@ -1,0 +1,389 @@
+//! Placement through the existing pagination kernel. Read the solver's
+//! slices once, then retain only directly addressable physical fragments.
+mod balance;
+
+use super::{Content, Control, Item, Plan, furniture, objects, outline::number};
+use crate::{
+    Column, Composer, Diagnostic, Error, Fragment, Page, PlacedLine, Rect, Result, Stage, Statistics, Transform,
+    runtime::Job,
+    style::PageBreak,
+    vdt::{LineRole, PageRole, Role},
+};
+use postext_layout::paginate::*;
+use std::collections::BTreeMap;
+use std::ops::Range;
+use std::sync::Arc;
+
+#[derive(Clone, Debug)]
+struct Slice {
+    item: usize,
+    page: usize,
+    column: usize,
+    lines: Range<usize>,
+    y: f64,
+    depth: f64,
+    wide: bool,
+}
+#[derive(Default)]
+struct Pagination {
+    slices: Vec<Slice>,
+    numbers: BTreeMap<usize, (i64, String)>,
+}
+#[derive(Default)]
+struct Flow {
+    cursor: FlowCursor,
+    top: f64,
+    ints: Vec<u32>,
+    dimensions: Vec<f64>,
+    output: FlowRunOutput,
+}
+impl Flow {
+    fn page(&mut self, how: PageBreak, ncol: u32) {
+        let occupied = self.cursor.blocks_in_col != 0 || self.cursor.used_height > FIT_EPS || self.top != 0.0;
+        if how == PageBreak::Column && self.cursor.col_index + 1 < ncol {
+            self.cursor = FlowCursor {
+                page_index: self.cursor.page_index,
+                col_index: self.cursor.col_index + 1,
+                ..FlowCursor::default()
+            };
+            return;
+        }
+        let mut p = self.cursor.page_index;
+        if occupied || self.cursor.col_index != 0 || how == PageBreak::Column {
+            p += 1
+        }
+        if how == PageBreak::Odd && !p.is_multiple_of(2) || how == PageBreak::Even && p.is_multiple_of(2) {
+            p += 1
+        }
+        self.cursor = FlowCursor { page_index: p, ..FlowCursor::default() };
+        self.top = 0.0;
+    }
+
+    fn pack(&mut self, plan: &Plan<'_>, items: &[Item], grid: f64) {
+        self.ints.clear();
+        self.dimensions.clear();
+        let body = &plan.styles.settings["bodyText"];
+        for (i, item) in items.iter().enumerate() {
+            let style = &item.style;
+            let next = items.get(i + 1);
+            let mut flags = BLK_FLAG_COLLAPSE_TOP_MARGIN;
+            for (on, bit) in [
+                (item.splittable(), BLK_FLAG_CAN_SPLIT),
+                (style.orphans > 1, BLK_FLAG_AVOID_ORPHANS),
+                (style.widows > 1, BLK_FLAG_AVOID_WIDOWS),
+                (matches!(item.role, Role::Heading(_)), BLK_FLAG_IS_HEADING),
+                (style.keep_next, BLK_FLAG_KEEP_WITH_NEXT),
+                (style.snap, BLK_FLAG_SNAP_TO_GRID),
+                (next.is_some(), BLK_FLAG_HAS_NEXT),
+                (next.is_some_and(|n| matches!(n.role, Role::Heading(_))), BLK_FLAG_NEXT_IS_HEADING),
+                (plan.styles.settings["headings"]["keepWithNextSplit"] == "rules", BLK_FLAG_KEEP_WITH_NEXT_RULES),
+                (body["snapTopToGrid"] == true, BLK_FLAG_SNAP_TOP_TO_GRID),
+            ] {
+                if on {
+                    flags |= bit
+                }
+            }
+            let minimum = next.map_or(0, |n| n.lines().min(n.style.widows));
+            self.ints.extend_from_slice(&[
+                item.lines() as u32,
+                flags,
+                style.widows as u32,
+                style.orphans as u32,
+                minimum as u32,
+                0,
+            ]);
+            let height = item.height().max(0.01);
+            self.dimensions.extend_from_slice(&[
+                height,
+                style.before.max(0.0),
+                style.after.max(0.0),
+                body["widowPenalty"].as_f64().unwrap_or(1000.0),
+                body["orphanPenalty"].as_f64().unwrap_or(1000.0),
+                body["slackWeight"].as_f64().unwrap_or(10.0),
+            ]);
+            debug_assert!(grid.is_finite());
+        }
+    }
+
+    fn run(
+        &mut self,
+        plan: &Plan<'_>,
+        items: &[Item],
+        offset: usize,
+        config: FlowRunConfig,
+        wide: bool,
+        out: &mut Pagination,
+    ) -> Result<usize> {
+        self.pack(plan, items, config.baseline_grid);
+        let section = self.cursor.page_index;
+        let mut cfg = config;
+        let mut begins = self.cursor;
+        if wide {
+            if begins.col_index != 0 || begins.blocks_in_col != 0 {
+                let max = out
+                    .slices
+                    .iter()
+                    .rev()
+                    .take_while(|s| s.page == section as usize)
+                    .map(|s| s.y + s.depth)
+                    .fold(self.top, f64::max);
+                self.top = max;
+                begins = FlowCursor { page_index: section, ..FlowCursor::default() };
+            }
+            cfg.cols_per_page = 1;
+        }
+        // A spanning opener reserves only the top band of its own page.
+        cfg.col_height = (cfg.col_height - self.top).max(0.01);
+        let solve = |cap: f64, buf: &mut FlowRunOutput| {
+            paginate_flow_run(
+                items.len(),
+                &self.ints,
+                &self.dimensions,
+                FlowRunConfig { col_height: cap, ..cfg },
+                begins,
+                buf,
+            )
+        };
+        solve(cfg.col_height, &mut self.output);
+        if self.output.blocks_consumed == 0 {
+            return Err(Error::Layout("flow kernel could not advance".into()));
+        }
+        if !wide
+            && cfg.cols_per_page > 1
+            && plan.styles.page.balance
+            && begins.blocks_in_col == 0
+            && begins.col_index == 0
+            && self.output.cursor.page_index == section
+            && !items.is_empty()
+        {
+            let target = balance::cap(&self.output, cfg, items, &solve);
+            if let Some(cap) = target {
+                solve(cap, &mut self.output);
+            }
+        }
+        let mut consumed = self.output.blocks_consumed as usize;
+        let mut last_page = section as usize;
+        for (loc, geo) in self
+            .output
+            .slices_u32
+            .as_chunks::<SLICE_U32_STRIDE>()
+            .0
+            .iter()
+            .zip(self.output.slices_f64.as_chunks::<SLICE_F64_STRIDE>().0.iter())
+        {
+            let p = loc[2] as usize;
+            if p >= plan.max_pages {
+                return Err(Error::Limit("pages"));
+            }
+            let start = loc[4] as usize;
+            let index = loc[0] as usize;
+            if p != section as usize && self.top > 0.0 && start == 0 && index > 0 {
+                consumed = index;
+                self.cursor = FlowCursor { page_index: p as u32, ..FlowCursor::default() };
+                self.top = 0.0;
+                return Ok(consumed);
+            }
+            let top = if p == section as usize { self.top } else { 0.0 };
+            out.slices.push(Slice {
+                item: offset + index,
+                page: p,
+                column: loc[3] as usize,
+                lines: start..loc[5] as usize,
+                y: top + geo[0],
+                depth: geo[3],
+                wide,
+            });
+            last_page = p;
+        }
+        self.cursor = self.output.cursor;
+        if last_page != section as usize {
+            self.top = 0.0
+        }
+        if wide {
+            self.top += self.cursor.used_height;
+            self.cursor = FlowCursor { page_index: self.cursor.page_index, ..FlowCursor::default() };
+        }
+        Ok(consumed)
+    }
+}
+
+fn placement(plan: &Plan<'_>, items: &[Item], job: &Job<'_>) -> Result<Pagination> {
+    let page = &plan.styles.page;
+    let frames = page.frames(0, plan.styles.body.rtl);
+    let columns = if page.flow { frames.len() as u32 } else { 1 };
+    let grid = plan.styles.body.text.leading;
+    let config = FlowRunConfig {
+        col_height: page.writing.depth(frames[0]),
+        baseline_grid: grid,
+        body_line_height: grid,
+        cols_per_page: columns,
+    };
+    let mut out = Pagination::default();
+    let mut flow = Flow::default();
+    let mut i = 0;
+    while i < items.len() {
+        job.cancel.check()?;
+        let item = &items[i];
+        if let Content::Control(c) = &item.content {
+            match c {
+                Control::Break(how) => flow.page(*how, columns),
+                Control::Number { start, format } => {
+                    out.numbers.insert(flow.cursor.page_index as usize, (*start, format.clone()));
+                }
+                Control::Skip(amount) => {
+                    flow.cursor.used_height = (flow.cursor.used_height + amount).min(config.col_height);
+                }
+            }
+            i += 1;
+            continue;
+        }
+        if item.style.break_before != PageBreak::Auto {
+            flow.page(item.style.break_before, columns)
+        }
+        let wide = item.style.span && columns > 1;
+        let mut end = i + 1;
+        if !wide {
+            while end < items.len()
+                && end - i < 4096
+                && items[end].style.break_before == PageBreak::Auto
+                && !items[end].style.span
+                && items[end].lines() > 0
+            {
+                end += 1;
+            }
+        }
+        if flow.cursor.page_index as usize >= plan.max_pages {
+            return Err(Error::Limit("pages"));
+        }
+        i += flow.run(plan, &items[i..end], i, config, wide, &mut out)?;
+    }
+    Ok(out)
+}
+
+fn fragment(plan: &Plan<'_>, item: &Item, slice: &Slice, frame: Rect) -> Fragment {
+    let writing = plan.styles.page.writing;
+    let bounds = writing.physical(frame, 0.0, slice.y, writing.measure(frame), slice.depth);
+    let mut lines = Vec::new();
+    let mut object = None;
+    match &item.content {
+        Content::Text { paragraph, kind, marker } => {
+            if let Some(line) = marker
+                && slice.lines.start == 0
+            {
+                let area = writing.physical(bounds, 0.0, 0.0, line.natural, line.height);
+                lines.push(PlacedLine { bounds: area, line: line.clone(), role: LineRole::Marker });
+            }
+            let mut depth = 0.0;
+            for line in &paragraph.lines[slice.lines.clone()] {
+                let b = writing.physical(bounds, line.offset, depth, line.natural, line.height);
+                lines.push(PlacedLine { bounds: b, line: line.clone(), role: *kind });
+                depth += line.height;
+            }
+        }
+        Content::Display(d) => {
+            let delta = bounds.origin();
+            lines
+                .extend(d.lines.iter().map(|line| PlacedLine { bounds: line.bounds.translate(delta), ..line.clone() }));
+            object = d.object.as_deref().map(|o| Arc::new(objects::translated(o, delta)));
+        }
+        Content::Control(_) => unreachable!("no geometry for a control"),
+    }
+    Fragment {
+        block: item.id,
+        role: item.role.clone(),
+        column: slice.column,
+        bounds,
+        lines: lines.into(),
+        object,
+        first_line: slice.lines.start,
+        last: slice.lines.end == item.lines(),
+        transform: Transform::IDENTITY,
+        language: item.style.text.language.clone(),
+        anchor: item.anchor.clone(),
+    }
+}
+
+pub(super) fn paginate(
+    plan: &Plan<'_>,
+    worker: &mut Composer,
+    mut items: Vec<Item>,
+    diagnostics: &mut Vec<Diagnostic>,
+    stats: &mut Statistics,
+    job: &mut Job<'_>,
+) -> Result<Vec<Arc<Page>>> {
+    let style = &plan.styles.page;
+    let mut placed = placement(plan, &items, job)?;
+    if plan.styles.settings["headings"]["balancing"]["enabled"] != false
+        && balance::loosen(plan, worker, &mut items, &placed, stats, job)?
+    {
+        let alternative = placement(plan, &items, job)?;
+        placed = alternative;
+    }
+    let count = placed.slices.last().map_or(1, |s| s.page + 1);
+    let mut pages = Vec::with_capacity(count);
+    let mut from = 0;
+    let mut number_at = style.first_number;
+    let mut format = style.numbering.as_str();
+    let mut heading = String::new();
+    let mut cache = furniture::Cache::default();
+    job.send(Stage::Paginate, items.len(), Some(items.len()))?;
+    for index in 0..count {
+        job.cancel.check()?;
+        if let Some((n, f)) = placed.numbers.get(&index) {
+            number_at = *n;
+            format = f
+        }
+        let label = number(number_at, format);
+        let frames = style.frames(index, plan.styles.body.rtl);
+        let mut fragments = vec![];
+        let mut ids = vec![Vec::new(); frames.len()];
+        let mut used = vec![0.0_f64; frames.len()];
+        let content = style.content_area(index);
+        while from < placed.slices.len() && placed.slices[from].page == index {
+            let s = &placed.slices[from];
+            from += 1;
+            let item = &items[s.item];
+            if matches!(item.role, Role::Heading(1)) {
+                heading = plan.chapters[item.id.chapter].block(item.id.index).unwrap().text.value.to_string();
+            }
+            let frame = if s.wide { content } else { frames[s.column] };
+            let piece = fragment(plan, item, s, frame);
+            if s.y + s.depth > style.writing.depth(frame) + FIT_EPS {
+                let mut d = Diagnostic::warning("frame-overflow", format!("block extends beyond frame {}", s.column));
+                d.page = Some(index);
+                d.source = plan.chapters[item.id.chapter].range(item.id.index);
+                diagnostics.push(d)
+            }
+            used[s.column] = used[s.column].max(s.y + s.depth);
+            ids[s.column].push(fragments.len());
+            fragments.push(piece);
+        }
+        let columns = frames
+            .into_iter()
+            .zip(ids)
+            .zip(used)
+            .enumerate()
+            .map(|(index, ((bounds, fragments), used))| Column { index, bounds, fragments: fragments.into(), used })
+            .collect();
+        let role = if fragments.is_empty() && count > 1 { PageRole::Blank } else { PageRole::Body };
+        let mut page = Page {
+            index,
+            number: number_at,
+            label: label.into(),
+            role,
+            bounds: style.trim(),
+            content,
+            background: style.background,
+            columns,
+            fragments: fragments.into(),
+            decorations: Arc::default(),
+        };
+        if role != PageRole::Blank {
+            page.decorations = cache.compose(plan, worker, &page, &heading, count)?;
+        }
+        job.page(&page, Some(count))?;
+        pages.push(Arc::new(page));
+        number_at = number_at.saturating_add(1);
+    }
+    Ok(pages)
+}

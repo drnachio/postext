@@ -1,0 +1,310 @@
+use crate::{BlockId, Color, Line, Point, Rect, Transform};
+use std::ops::Range;
+use std::sync::Arc;
+
+/// Logical role in the publication. Reading order follows the source
+/// independently of a page's physical column order.
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum Role {
+    /// Running text.
+    Paragraph,
+    /// Heading level, from one to six.
+    Heading(u8),
+    /// Quotation.
+    Quote,
+    /// A semantic list item, plus nesting depth.
+    ListItem(u8),
+    /// Source code.
+    Code,
+    /// A figure or illustration.
+    Figure,
+    /// A table including its heading rows.
+    Table,
+    /// A note with its original identifier.
+    Note(Arc<str>),
+    /// A mathematical expression.
+    Formula,
+    /// A score.
+    Score,
+    /// A diagram.
+    Diagram,
+    /// A navigation aid such as a contents list or an index.
+    Navigation,
+    /// A publication-specific component.
+    Other(Arc<str>),
+}
+
+/// Source of the text in a placed line.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum LineRole {
+    /// Text from a paragraph.
+    Body,
+    /// Figure or table caption.
+    Caption,
+    /// List or note marker.
+    Marker,
+    /// A row and column in a table, both zero-based.
+    Cell(usize, usize),
+    /// An automatically generated label or index entry.
+    Generated,
+    /// An annotation displayed above or beside base text.
+    Annotation,
+}
+
+/// A reusable composed line at one particular physical page location.
+#[derive(Clone, Debug, PartialEq)]
+pub struct PlacedLine {
+    /// Location and natural advance before text alignment, in the existing
+    /// Postext box convention.
+    pub bounds: Rect,
+    /// Shaped line with positions relative to its aligned top-left.
+    pub line: Arc<Line>,
+    /// Source and purpose.
+    pub role: LineRole,
+}
+
+impl PlacedLine {
+    /// Physical origin for positioned glyphs, including text alignment.
+    pub fn origin(&self) -> Point {
+        let p = self.bounds.origin();
+        if self.line.writing.vertical() {
+            Point::new(p.x, p.y + self.line.alignment)
+        } else {
+            Point::new(p.x + self.line.alignment, p.y)
+        }
+    }
+    /// Bounds of the inline advance after alignment and justification.
+    pub fn advance_bounds(&self) -> Rect {
+        self.line.bounds().translate(self.origin())
+    }
+    /// Baseline y for horizontal lines or x for vertical lines.
+    pub fn baseline(&self) -> f64 {
+        if self.line.writing.vertical() {
+            self.bounds.x + self.line.baseline
+        } else {
+            self.bounds.y + self.line.baseline
+        }
+    }
+    /// Locate the origin of a shaped glyph in page coordinates.
+    pub fn glyph_origin(&self, index: usize) -> Option<Point> {
+        Some(self.origin() + self.line.glyphs.get(index)?.origin)
+    }
+    /// Logical text of this line.
+    pub fn text(&self) -> &str {
+        &self.line.text
+    }
+}
+
+/// An image placed on a physical page. Encoded bytes remain with the
+/// document's resource provider. Decoding can be deferred until drawing.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Image {
+    /// Stable identifier in the publication.
+    pub id: Arc<str>,
+    /// File key supplied to the resource resolver, if present.
+    pub file: Option<Arc<str>>,
+    /// Optional embedded vector source.
+    pub svg: Option<Arc<str>>,
+    /// Physical destination.
+    pub bounds: Rect,
+    /// Accessible description distinct from the caption.
+    pub alt: Arc<str>,
+    /// Whether a screen reader should skip this image.
+    pub decorative: bool,
+    /// Intrinsic pixel dimensions when supplied.
+    pub intrinsic: Option<(u32, u32)>,
+}
+
+/// One logical cell of a placed table.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Cell {
+    /// Top row.
+    pub row: usize,
+    /// Leftmost column.
+    pub column: usize,
+    /// Rows occupied, including the first.
+    pub row_span: usize,
+    /// Columns occupied, including the first.
+    pub column_span: usize,
+    /// Row or column header.
+    pub header: bool,
+    /// Cell border box in page coordinates.
+    pub bounds: Rect,
+    /// Background fill.
+    pub fill: Color,
+    /// Placed lines in the parent fragment belonging to this cell.
+    pub lines: Range<usize>,
+}
+
+/// Geometry of a table, including grid and header associations.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Table {
+    /// Physical border box.
+    pub bounds: Rect,
+    /// Number of logical rows.
+    pub rows: usize,
+    /// Number of columns.
+    pub columns: usize,
+    /// Number of initial header rows.
+    pub header_rows: usize,
+    /// Row-major cell order, with merged cells appearing once.
+    pub cells: Arc<[Cell]>,
+    /// Grid stroke color.
+    pub stroke: Color,
+    /// Grid stroke width.
+    pub stroke_width: f64,
+}
+
+/// Specialized content placed alongside text.
+#[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
+pub enum Object {
+    /// Deferred image.
+    Image(Image),
+    /// Native table.
+    Table(Table),
+    /// An embedded vector or diagram with an accessible text alternative.
+    Vector {
+        /// Physical border box.
+        bounds: Rect,
+        /// Preserved self-contained SVG.
+        svg: Arc<str>,
+        /// Equivalent verbal description.
+        alt: Arc<str>,
+    },
+}
+
+/// A contiguous part of a logical block placed in a single frame.
+/// Blocks can have multiple fragments, including on different pages.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Fragment {
+    /// Logical owner. Use the snapshot to resolve the current source extent.
+    pub block: BlockId,
+    /// Semantic role for reading order and accessible output.
+    pub role: Role,
+    /// Text frame index in reading order.
+    pub column: usize,
+    /// Occupied rectangle in page coordinates, including trailing spacing.
+    pub bounds: Rect,
+    /// Lines in logical order.
+    pub lines: Arc<[PlacedLine]>,
+    /// An optional nontext object.
+    pub object: Option<Arc<Object>>,
+    /// First source line within the original shaped block.
+    pub first_line: usize,
+    /// True if this includes the last line of the logical block.
+    pub last: bool,
+    /// Additional mapping of physical coordinates for this fragment.
+    pub transform: Transform,
+    /// ISO language tag for the content.
+    pub language: Arc<str>,
+    /// Resource or explicit anchor name if present.
+    pub anchor: Option<Arc<str>>,
+}
+
+/// A line or image independent of the main reading order.
+#[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
+pub enum Decoration {
+    /// Text in a running header or footer.
+    Text(PlacedLine),
+    /// Rule, column separator or solid area.
+    Fill(Rect, Color),
+    /// A decorative image.
+    Image(Image),
+}
+
+/// A principal text frame. Columns are listed in reading order.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Column {
+    /// Zero-based index within the page.
+    pub index: usize,
+    /// Maximum area on this page.
+    pub bounds: Rect,
+    /// Depth occupied by the main text.
+    pub used: f64,
+    /// Indices in the owning page's fragment array.
+    pub fragments: Arc<[usize]>,
+}
+
+/// Position of a page in the book.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PageRole {
+    /// Content page.
+    Body,
+    /// Blank page inserted for a parity constraint.
+    Blank,
+    /// Cover.
+    Cover,
+}
+
+/// An immutable page. Page and fragment coordinates use the physical
+/// document DPI and are independent of zoom, raster backend or viewport.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Page {
+    /// Zero-based physical index.
+    pub index: usize,
+    /// Logical page number, after numbering resets.
+    pub number: i64,
+    /// Formatted folio.
+    pub label: Arc<str>,
+    /// Page purpose.
+    pub role: PageRole,
+    /// Full trim rectangle.
+    pub bounds: Rect,
+    /// Usable content area between the margins.
+    pub content: Rect,
+    /// Background fill.
+    pub background: Color,
+    /// Principal frames.
+    pub columns: Arc<[Column]>,
+    /// Logical fragments on this page.
+    pub fragments: Arc<[Fragment]>,
+    /// Page furniture. These objects are excluded from normal text selection.
+    pub decorations: Arc<[Decoration]>,
+}
+
+impl Page {
+    /// Traverse the text in logical order, alongside its source fragment.
+    pub fn lines(&self) -> impl Iterator<Item = (&Fragment, &PlacedLine)> {
+        self.fragments.iter().flat_map(|f| f.lines.iter().map(move |l| (f, l)))
+    }
+    /// Query only fragments intersecting a rectangular viewport.
+    pub fn visible(&self, region: Rect) -> impl Iterator<Item = &Fragment> {
+        self.fragments.iter().filter(move |f| f.transform.bounds(f.bounds).intersects(region))
+    }
+    /// Placed images on this page.
+    pub fn images(&self) -> impl Iterator<Item = &Image> {
+        self.fragments.iter().filter_map(|f| match f.object.as_deref() {
+            Some(Object::Image(v)) => Some(v),
+            _ => None,
+        })
+    }
+    /// Placed tables on this page.
+    pub fn tables(&self) -> impl Iterator<Item = &Table> {
+        self.fragments.iter().filter_map(|f| match f.object.as_deref() {
+            Some(Object::Table(v)) => Some(v),
+            _ => None,
+        })
+    }
+}
+
+/// A pair of facing pages. The first page or last page can be unpaired.
+#[derive(Clone, Copy, Debug)]
+pub struct Spread<'a> {
+    /// Physical left page.
+    pub left: Option<&'a Page>,
+    /// Physical right page.
+    pub right: Option<&'a Page>,
+}
+
+/// A fragment's address inside one particular snapshot.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Location {
+    /// Page index.
+    pub page: usize,
+    /// Index in Page::fragments.
+    pub fragment: usize,
+}

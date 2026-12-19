@@ -253,6 +253,10 @@ impl FontLibrary {
         Arc::make_mut(&mut self.faces).push(face);
         Ok(id)
     }
+    pub(crate) fn extend_shared(&mut self, other: &Self) {
+        Arc::make_mut(&mut self.faces).extend(other.faces.iter().cloned());
+    }
+
     /// Borrow an instance by its handle.
     pub fn get(&self, id: FontId) -> Option<&FontFace> {
         self.faces.get(id.index())

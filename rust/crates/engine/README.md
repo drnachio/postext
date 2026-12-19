@@ -174,3 +174,35 @@ justification. Source offsets in paragraphs are relative to the parsed
 block and measured in UTF-16. Point lookup uses the original UTF-8 bytes.
 A missing primary family sets `substituted`. Check `Line::missing_glyphs`
 when supplying fonts for many scripts.
+
+## Compose and inspect a publication
+
+```rust
+use postext_engine::{Engine, Result};
+
+fn inspect(project: &[u8]) -> Result<()> {
+    let engine = Engine::new();
+    let book = engine.open(project)?;
+    let mut session = engine.session(book)?;
+    let snapshot = session.compose()?;
+    for page in snapshot.window(0..3) {
+        for (fragment, line) in page.lines() {
+            let source = snapshot.line_source(fragment, line);
+            println!("{} {:?} {:?} {}", page.label, source, line.bounds, line.text());
+        }
+    }
+    Ok(())
+}
+```
+
+This example uses the faces in the project. Register additional faces on
+the engine before creating the session for plain Markdown or a project
+with external fonts. Each session has its own composition caches. Its
+immutable snapshots can be retained on a render thread across edits.
+Use `compose_with` to receive pass and stage information and check a
+`CancellationToken`. Pages reported in the middle of a pass are provisional
+until the call succeeds. Inspect `statistics().converged` and `diagnostics()`
+before publishing. A specialized block can still produce a diagnostic and
+a source representation. Full placement of notes, diagrams, equations,
+scores and some custom layouts is under development. The migration
+conformance report lists the exact fields and projects compared.

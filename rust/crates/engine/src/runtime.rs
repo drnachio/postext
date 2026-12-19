@@ -1,0 +1,274 @@
+//! Persistent application resources, document sessions and job control.
+use crate::{
+    Composer, Diagnostic, Document, Error, FontDescriptor, FontId, FontLibrary, Languages, OpenOptions, Parser,
+    ResourceProvider, Result, Snapshot, Styles, layout, vdt::Page,
+};
+use std::sync::{
+    Arc,
+    atomic::{AtomicBool, Ordering},
+};
+
+/// A cooperative cancellation request that can be shared across threads.
+/// A cancelled token stays cancelled. Use a fresh token for a new job.
+#[derive(Clone, Debug, Default)]
+pub struct CancellationToken(Arc<AtomicBool>);
+impl CancellationToken {
+    /// A pending request.
+    pub fn new() -> Self {
+        Self::default()
+    }
+    /// Request termination at the next checkpoint.
+    pub fn cancel(&self) {
+        self.0.store(true, Ordering::Release)
+    }
+    /// Test the request without changing its state.
+    pub fn is_cancelled(&self) -> bool {
+        self.0.load(Ordering::Acquire)
+    }
+    pub(crate) fn check(&self) -> Result<()> {
+        if self.is_cancelled() { Err(Error::Cancelled) } else { Ok(()) }
+    }
+}
+
+/// A stage of an in-process job.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum Stage {
+    /// Resolving project resources.
+    Resources,
+    /// Parsing the selected chapters.
+    Parse,
+    /// Computing line decisions.
+    Measure,
+    /// Constructing pages.
+    Paginate,
+    /// A page of the current pass is available.
+    Page,
+    /// Resolving page-dependent text.
+    References,
+    /// Exporting a retained result.
+    Export,
+    /// Ready to commit. Cancellation here still preserves the old revision.
+    Complete,
+}
+
+/// An observation during a synchronous call. The page, when present, is
+/// borrowed for the callback and can be cloned for a provisional preview.
+/// A later pass may replace it before the operation commits.
+#[derive(Clone, Copy, Debug)]
+pub struct Progress<'a> {
+    /// Current unit of work.
+    pub stage: Stage,
+    /// Pass number, starting at one for page composition.
+    pub pass: usize,
+    /// Units finished in this stage.
+    pub completed: usize,
+    /// Total units, or None when not yet known.
+    pub total: Option<usize>,
+    /// Provisional page for a page event.
+    pub page: Option<&'a Page>,
+}
+
+pub(crate) struct Job<'a> {
+    pub cancel: &'a CancellationToken,
+    pub report: &'a mut dyn FnMut(Progress<'_>),
+    pub pass: usize,
+}
+impl Job<'_> {
+    pub fn send(&mut self, stage: Stage, completed: usize, total: Option<usize>) -> Result<()> {
+        self.cancel.check()?;
+        (self.report)(Progress { stage, completed, total, pass: self.pass, page: None });
+        self.cancel.check()
+    }
+    pub fn page(&mut self, page: &Page, total: Option<usize>) -> Result<()> {
+        self.cancel.check()?;
+        (self.report)(Progress {
+            stage: Stage::Page,
+            completed: page.index + 1,
+            total,
+            pass: self.pass,
+            page: Some(page),
+        });
+        self.cancel.check()
+    }
+}
+
+/// Work limits and resource policy for a session.
+#[derive(Clone, Debug)]
+pub struct EngineOptions {
+    /// Maximum number of physical pages per job.
+    pub max_pages: usize,
+    /// Maximum number of page-dependent layout passes.
+    pub max_passes: usize,
+    /// Fail when a required family or glyph is absent.
+    pub strict_fonts: bool,
+    /// Accept fonts declared inside the project.
+    pub project_fonts: bool,
+}
+impl Default for EngineOptions {
+    fn default() -> Self {
+        Self { max_pages: 100_000, max_passes: 8, strict_fonts: false, project_fonts: true }
+    }
+}
+
+/// Shared application state. Clones reuse immutable data. No runtime, OS
+/// font service, window or temporary directory is opened by this object.
+#[derive(Clone, Default)]
+pub struct Engine {
+    fonts: FontLibrary,
+    languages: Languages,
+    options: EngineOptions,
+}
+impl Engine {
+    /// An engine without implicit host resources.
+    pub fn new() -> Self {
+        Self::default()
+    }
+    /// Create an engine bound to an existing set of faces.
+    pub fn with_fonts(fonts: FontLibrary) -> Self {
+        Self { fonts, ..Self::new() }
+    }
+    /// Policies used for future sessions.
+    pub fn options(&self) -> &EngineOptions {
+        &self.options
+    }
+    /// Change the defaults for future sessions only.
+    pub fn options_mut(&mut self) -> &mut EngineOptions {
+        &mut self.options
+    }
+    /// Application-level faces available to new sessions.
+    pub fn fonts(&self) -> &FontLibrary {
+        &self.fonts
+    }
+    /// Add a reusable face.
+    pub fn register_font(
+        &mut self,
+        descriptor: impl Into<FontDescriptor>,
+        input: impl Into<Arc<[u8]>>,
+    ) -> Result<FontId> {
+        self.fonts.register(descriptor, input)
+    }
+    /// Attach dictionaries or load them ahead of time.
+    pub fn languages(&mut self) -> &mut Languages {
+        &mut self.languages
+    }
+    /// Open UTF-8 Markdown or a .postext archive directly from memory.
+    pub fn open(&self, bytes: impl Into<Arc<[u8]>>) -> Result<Document> {
+        let bytes = bytes.into();
+        if bytes.starts_with(b"PK\x03\x04") || bytes.starts_with(b"PK\x05\x06") {
+            OpenOptions::default().open(bytes)
+        } else {
+            Ok(Document::markdown(
+                std::str::from_utf8(&bytes).map_err(|_| Error::Manifest("Markdown must be UTF-8".into()))?,
+            ))
+        }
+    }
+    /// Read a project via the caller's virtual file provider.
+    pub fn open_project(&self, provider: Arc<dyn ResourceProvider>, options: &OpenOptions) -> Result<Document> {
+        options.from_provider(provider)
+    }
+    /// Start a session. Project fonts are scoped to this publication.
+    pub fn session(&self, document: Document) -> Result<Session> {
+        let styles = Arc::new(Styles::for_document(&document)?);
+        if self.options.max_pages == 0
+            || self.options.max_pages > u32::MAX as usize
+            || !(1..=128).contains(&self.options.max_passes)
+        {
+            return Err(Error::Configuration("invalid composition budgets".into()));
+        }
+        let mut fonts = self.fonts.clone();
+        let mut diagnostics = Vec::new();
+        if self.options.project_fonts && !document.fonts().is_empty() {
+            // Publication faces shadow application faces with the same
+            // descriptors. Never add private fonts to the application set.
+            fonts = FontLibrary::new();
+            for entry in document.fonts() {
+                let mut descriptor = FontDescriptor::new(entry.family.clone()).style(entry.weight, entry.italic);
+                descriptor.redistributable = entry.redistributable;
+                if let Err(e) = document.file(&entry.file).and_then(|bytes| fonts.register(descriptor, bytes)) {
+                    if self.options.strict_fonts {
+                        return Err(e);
+                    }
+                    diagnostics.push(Diagnostic::warning("font-resource", format!("{}: {e}", entry.file)));
+                }
+            }
+            fonts.extend_shared(&self.fonts);
+        }
+        Ok(Session {
+            document,
+            styles,
+            options: self.options.clone(),
+            initial: diagnostics.into(),
+            parser: Parser::new(),
+            composer: Composer::with_languages(fonts, self.languages.clone()),
+            current: None,
+        })
+    }
+    /// Compose one publication directly. Keep a session for interactive work.
+    pub fn compose(&self, document: &Document) -> Result<Snapshot> {
+        self.session(document.clone())?.compose()
+    }
+    /// Compose with cancellation and progress notifications.
+    pub fn compose_with(
+        &self,
+        document: &Document,
+        cancel: &CancellationToken,
+        mut report: impl FnMut(Progress<'_>),
+    ) -> Result<Snapshot> {
+        cancel.check()?;
+        report(Progress {
+            stage: Stage::Resources,
+            pass: 0,
+            completed: 0,
+            total: Some(document.fonts().len()),
+            page: None,
+        });
+        cancel.check()?;
+        self.session(document.clone())?.compose_with(cancel, report)
+    }
+}
+
+/// The mutable, exclusive work context of one editor or background job.
+/// Published snapshots never borrow buffers from a session.
+pub struct Session {
+    pub(crate) document: Document,
+    pub(crate) styles: Arc<Styles>,
+    pub(crate) options: EngineOptions,
+    pub(crate) initial: Arc<[Diagnostic]>,
+    pub(crate) parser: Parser,
+    pub(crate) composer: Composer,
+    pub(crate) current: Option<Snapshot>,
+}
+impl Session {
+    /// Source of the last committed revision.
+    pub fn document(&self) -> &Document {
+        &self.document
+    }
+    /// Frozen styles of this document.
+    pub fn styles(&self) -> &Styles {
+        &self.styles
+    }
+    /// Most recent committed result.
+    pub fn snapshot(&self) -> Option<&Snapshot> {
+        self.current.as_ref()
+    }
+    /// Compose all chapters synchronously.
+    pub fn compose(&mut self) -> Result<Snapshot> {
+        self.compose_with(&CancellationToken::new(), |_| {})
+    }
+    /// Recompute all chapters. The commit is atomic even when the caller
+    /// cancels inside the progress callback.
+    pub fn compose_with(
+        &mut self,
+        cancel: &CancellationToken,
+        mut report: impl FnMut(Progress<'_>),
+    ) -> Result<Snapshot> {
+        let mut job = Job { cancel, report: &mut report, pass: 0 };
+        job.send(Stage::Resources, self.document.fonts().len(), Some(self.document.fonts().len()))?;
+        let document = self.document.clone();
+        let result = layout::compose(self, &document, &mut job)?;
+        job.send(Stage::Complete, result.page_count(), Some(result.page_count()))?;
+        self.current = Some(result.clone());
+        Ok(result)
+    }
+}
