@@ -129,3 +129,58 @@ block construction. Both exclude JSONL output. These are descriptive readings
 only. A lower median and substantially higher tail warrant an interleaved
 comparison with identical boundaries on a quiet machine before attributing
 any change to the migration.
+
+## Native revision 66a8dfb21
+
+[Raw samples](results/66a8dfb21/) use the same machine, input generator,
+two faces, configuration, edit position, 101 replacements and reference
+projections as the original fixed workload. The standalone child runs with
+an empty PATH. It verifies clean recomposition after the last edit. The
+measurement driver hashes each line and requires both original host
+fingerprints at both points in time. A runtime or folder is never selected
+as a fallback. Run from the repository root with a new output directory.
+
+```sh
+(cd rust && cargo build --release --locked -p postext-engine --example native_bench)
+python3 rust/migration/measure-native.py /tmp/postext-native-results
+python3 rust/migration/report.py /tmp/postext-native-results
+```
+
+All times in this table are milliseconds. The first page time starts at
+composition and measures the first provisional page callback. Full includes
+the complete page tree, source index and immutable result. Assembly starts
+after flow decisions and ends at the completed snapshot. Each of these
+three durations is a single sample. The edit is a direct range replacement
+and returns a revision with damage. The old host accepts a new full source
+string. Independent preview and position-to-fragment lookups run after
+each timed edit. They are reported separately in the raw files. The latter
+lookup has a different contract from a point hit.
+
+| Pages | First page | Full | Assembly | Edit p50 | Edit p95 | Edit p99 | Reused pages |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 100 | 2.027 | 3.193 | 1.212 | 0.010917 | 0.013708 | 0.017125 | 99 |
+| 500 | 10.424 | 16.489 | 6.091 | 0.005208 | 0.006334 | 0.041583 | 499 |
+| 1,000 | 19.475 | 28.749 | 9.310 | 0.005583 | 0.005792 | 0.007792 | 999 |
+| 5,000 | 133.412 | 225.036 | 91.700 | 0.012083 | 0.013667 | 0.038792 | 4,999 |
+
+The standalone benchmark executable was 3,627,280 bytes. Only this
+benchmark installs an instrumented system allocator. It counts allocation
+requests and requested bytes including the new size on reallocation.
+It neither estimates live bytes nor accounts for the operating system's
+allocator overhead. The parent samples RSS with ps after layout and edits.
+Peak includes generation of a second snapshot for verification and is
+therefore measured over a wider interval than the host peak.
+
+| Pages | RSS after layout, bytes | Peak KiB | Full requests | Full requested bytes | Median edit requests | Median edit bytes |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 100 | 8372224 | 10448 | 17345 | 3977599 | 135 | 18613 |
+| 500 | 15204352 | 24144 | 85344 | 18793087 | 161 | 21780 |
+| 1,000 | 23855104 | 40896 | 170332 | 37345047 | 168 | 23261 |
+| 5,000 | 95404032 | 173328 | 849752 | 187945255 | 197 | 23521 |
+
+Each edit read and measured one paragraph. These measurements support the
+4 ms hypothesis for a very short repeating edit in isolation. They do not
+establish tail latency with new vocabulary, layout dependencies, a graphic
+backend, or concurrent jobs. Machine load varied during the original and
+native runs. This is a feasibility test, not a speedup factor or an
+end-to-end input latency estimate.
