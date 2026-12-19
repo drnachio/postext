@@ -1,0 +1,23 @@
+[package]
+name = "postext-engine"
+description = "In-process document composition, geometry and publication for Postext"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+postext-parse = { path = "../parse" }
+postext-shaping = { path = "../shaping" }
+postext-measure = { path = "../measure" }
+postext-bidi = { path = "../bidi" }
+postext-linebreak = { path = "../linebreak" }
+postext-layout = { path = "../layout" }
+postext-hyphen = { path = "../hyphen" }
+postext-wordseg = { path = "../wordseg" }
+postext-compress = { path = "../compress" }
+postext-colorlut = { path = "../colorlut" }
+wuff = { version = "0.2.10", default-features = false, features = ["brotli"] }
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+unicode-segmentation = "1.14"

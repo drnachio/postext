@@ -13,7 +13,7 @@ mod zip;
 pub use checksum::{adler32, crc32};
 pub use deflate::deflate_raw;
 pub use inflate::{inflate_raw, inflate_raw_with_consumed};
-pub use zip::{ZipEntryInput, ZipEntryOutput, unzip, zip};
+pub use zip::{ZipEntryInput, ZipEntryOutput, ZipMember, unzip, zip, zip_index};
 
 /// Errors returned by decompression and archive decoding routines.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -279,6 +279,27 @@ mod tests {
         let out = unzip(&archive, 0).unwrap();
         assert_eq!(out[0].data, b"hello world hello world hello world");
         assert_eq!(unzip(&archive, 10).err(), Some(CompressError::OutputLimitExceeded));
+    }
+
+    #[test]
+    fn lazy_members_respect_their_own_budget_and_verify_crc() {
+        let first = ZipEntryInput { name: b"a", data: b"abcd", level: 0, dos_date: 33, dos_time: 0 };
+        let empty = ZipEntryInput { name: b"b", data: b"", level: 6, ..first };
+        let ok = zip(&[ZipEntryInput { ..first }, empty]);
+        assert_eq!(unzip(&ok, 4).unwrap()[1].data, []);
+        let extra = ZipEntryInput { name: b"c", data: &[b'x'; 2000], level: 6, ..first };
+        let mut bytes = zip(&[first, extra]);
+        // A bad declaration must not turn a zero remaining budget into unlimited inflation.
+        let last = bytes.len() - 22 - 47;
+        bytes[last + 24..last + 28].fill(0);
+        let entries = zip_index(&bytes, 4).unwrap();
+        assert_eq!(entries[0].read(&bytes).unwrap(), b"abcd");
+        assert_eq!(entries[1].read(&bytes), Err(CompressError::OutputLimitExceeded));
+        assert_eq!(entries[0].read(&[]), Err(CompressError::InvalidZip));
+        bytes[31] ^= 1;
+        assert_eq!(entries[0].read(&bytes), Err(CompressError::ChecksumMismatch));
+        bytes[30] ^= 1;
+        assert_eq!(zip_index(&bytes, 4).unwrap_err(), CompressError::InvalidZip);
     }
 
     #[test]

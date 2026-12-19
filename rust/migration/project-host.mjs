@@ -1,0 +1,24 @@
+// Compare project opening independently of layout. The caller supplies file
+// names and locales. Output is temporary, never a new reference fixture.
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
+const require = createRequire(new URL('../../packages/postext-cli/package.json', import.meta.url));
+const {openBundleZip, readBundle, pickBundleMeta} = await import(pathToFileURL(require.resolve('postext/bundle')).href);
+const input = readFileSync(0,'utf8').trim().split('\n').map(line => JSON.parse(line));
+for (const {file, request} of input) {
+  const zip = file.endsWith('.postext') ? openBundleZip(readFileSync(file)) : {
+    manifest: JSON.parse(readFileSync(file, 'utf8')),
+    readFile: async key => new Uint8Array(readFileSync(join(dirname(file), key))),
+  };
+  const warnings = [];
+  const start = performance.now();
+  const book = await readBundle(zip.manifest, zip.readFile, {locale:request ?? undefined, onWarning:w => warnings.push(w)});
+  const elapsed = performance.now() - start;
+  const meta = pickBundleMeta(zip.manifest, book.locale);
+  const chapters = book.chapters.map(({title,file,markdown}) => ({title,file,markdown}));
+  const resourceIds = book.resources.map(r => r.id);
+  console.log(JSON.stringify({file, request, elapsed, locale:book.locale, name:meta.name, chapters,
+    config:book.config, resourceIds, warnings}));
+}

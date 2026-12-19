@@ -140,21 +140,21 @@ fn resolve_zip64_extra(
                 if cur + 8 > end {
                     return Err(CompressError::InvalidZip);
                 }
-                *uncomp_size = read_u64(extra, cur) as usize;
+                *uncomp_size = usize::try_from(read_u64(extra, cur)).map_err(|_| CompressError::InvalidZip)?;
                 cur += 8;
             }
             if need_comp {
                 if cur + 8 > end {
                     return Err(CompressError::InvalidZip);
                 }
-                *comp_size = read_u64(extra, cur) as usize;
+                *comp_size = usize::try_from(read_u64(extra, cur)).map_err(|_| CompressError::InvalidZip)?;
                 cur += 8;
             }
             if need_offset {
                 if cur + 8 > end {
                     return Err(CompressError::InvalidZip);
                 }
-                *local_offset = read_u64(extra, cur) as usize;
+                *local_offset = usize::try_from(read_u64(extra, cur)).map_err(|_| CompressError::InvalidZip)?;
             }
             return Ok(());
         }
@@ -168,6 +168,57 @@ fn resolve_zip64_extra(
 /// Validates CRC-32 on every entry. When `max_output_bytes > 0`, rejects archives
 /// whose total uncompressed payload exceeds `max_output_bytes`.
 pub fn unzip(input: &[u8], max_output_bytes: usize) -> Result<Vec<ZipEntryOutput>, CompressError> {
+    zip_index(input, max_output_bytes)?
+        .into_iter()
+        .map(|member| Ok(ZipEntryOutput { data: member.read(input)?, name: member.name }))
+        .collect()
+}
+
+/// A checked member location. Keep the original ZIP bytes to read it on demand.
+#[derive(Clone, Debug)]
+pub struct ZipMember {
+    name: Vec<u8>,
+    payload: std::ops::Range<usize>,
+    size: usize,
+    method: u16,
+    crc: u32,
+}
+
+impl ZipMember {
+    /// Central directory name, before any application-specific normalization.
+    pub fn name(&self) -> &[u8] {
+        &self.name
+    }
+
+    /// Declared uncompressed length. Verified against the decoded bytes on read.
+    pub fn size(&self) -> usize {
+        self.size
+    }
+
+    /// Decode from the same immutable archive used for [`zip_index`].
+    /// The entry cannot consume the budget belonging to other entries.
+    pub fn read(&self, input: &[u8]) -> Result<Vec<u8>, CompressError> {
+        let bytes = input.get(self.payload.clone()).ok_or(CompressError::InvalidZip)?;
+        let data = match self.method {
+            0 => bytes.to_vec(),
+            // Zero means no cap in inflate_raw. An empty stream must still
+            // decode with bounded space, even at the exact archive limit.
+            8 => inflate_raw(bytes, self.size.max(1))?,
+            _ => return Err(CompressError::UnsupportedMethod),
+        };
+        if data.len() != self.size {
+            return Err(CompressError::CorruptStream);
+        }
+        if crc32(&data) != self.crc {
+            return Err(CompressError::ChecksumMismatch);
+        }
+        Ok(data)
+    }
+}
+
+/// Check the central directory and total output budget without inflating
+/// every file. Zero disables the aggregate limit. CRCs are checked on read.
+pub fn zip_index(input: &[u8], max_output_bytes: usize) -> Result<Vec<ZipMember>, CompressError> {
     if input.len() < 22 {
         return Err(CompressError::InvalidZip);
     }
@@ -179,7 +230,7 @@ pub fn unzip(input: &[u8], max_output_bytes: usize) -> Result<Vec<ZipEntryOutput
     loop {
         if read_u32(input, scan) == SIG_EOCD {
             let comment_len = usize::from(read_u16(input, scan + 20));
-            if scan + 22 + comment_len == input.len() {
+            if input.len() - scan - 22 == comment_len {
                 eocd_pos = Some(scan);
                 break;
             }
@@ -205,7 +256,7 @@ pub fn unzip(input: &[u8], max_output_bytes: usize) -> Result<Vec<ZipEntryOutput
     let mut cd_pos = cd_offset;
 
     for _ in 0..total_entries {
-        if cd_pos + 46 > cd_end || read_u32(input, cd_pos) != SIG_CDH {
+        if cd_end - cd_pos < 46 || read_u32(input, cd_pos) != SIG_CDH {
             return Err(CompressError::InvalidZip);
         }
         let method = read_u16(input, cd_pos + 10);
@@ -242,43 +293,25 @@ pub fn unzip(input: &[u8], max_output_bytes: usize) -> Result<Vec<ZipEntryOutput
             .and_then(|v| v.checked_add(local_extra_len))
             .ok_or(CompressError::InvalidZip)?;
         let data_end = data_start.checked_add(comp_size).ok_or(CompressError::InvalidZip)?;
-        if data_end > input.len() {
+        if data_end > cd_offset
+            || read_u16(input, local_offset + 8) != method
+            || read_u16(input, local_offset + 6) & 1 != 0
+            || read_u16(input, cd_pos + 8) & 1 != 0
+            || input[local_offset + 30..local_offset + 30 + local_name_len] != name
+        {
             return Err(CompressError::InvalidZip);
         }
 
-        let remaining_cap = if max_output_bytes > 0 {
-            if total_out.saturating_add(uncomp_size) > max_output_bytes {
-                return Err(CompressError::OutputLimitExceeded);
-            }
-            max_output_bytes - total_out
-        } else {
-            0
-        };
-
-        let comp_slice = &input[data_start..data_end];
-        let data = match method {
-            0 => {
-                if comp_size != uncomp_size {
-                    return Err(CompressError::InvalidZip);
-                }
-                comp_slice.to_vec()
-            }
-            8 => {
-                let inflated = inflate_raw(comp_slice, remaining_cap)?;
-                if inflated.len() != uncomp_size {
-                    return Err(CompressError::CorruptStream);
-                }
-                inflated
-            }
+        match method {
+            0 if comp_size != uncomp_size => return Err(CompressError::InvalidZip),
+            0 | 8 => (),
             _ => return Err(CompressError::UnsupportedMethod),
-        };
-
-        if crc32(&data) != expected_crc {
-            return Err(CompressError::ChecksumMismatch);
         }
-
-        total_out = total_out.saturating_add(data.len());
-        entries.push(ZipEntryOutput { name, data });
+        total_out = total_out.checked_add(uncomp_size).ok_or(CompressError::OutputLimitExceeded)?;
+        if max_output_bytes > 0 && total_out > max_output_bytes {
+            return Err(CompressError::OutputLimitExceeded);
+        }
+        entries.push(ZipMember { name, payload: data_start..data_end, size: uncomp_size, method, crc: expected_crc });
         cd_pos = next_cd;
     }
 

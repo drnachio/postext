@@ -1,0 +1,206 @@
+use postext_compress::{ZipEntryInput, zip};
+use postext_engine::{Chapter, Document, Error, Limits, OpenOptions, Position, ResourceProvider, Result, merge_config};
+use serde_json::{Value, json};
+use std::collections::BTreeMap;
+use std::sync::{Arc, Mutex};
+
+const LANTERN: &[u8] = include_bytes!("../../../../docs/examples/open-bundle/lantern.postext");
+
+type Memory = BTreeMap<String, Arc<[u8]>>;
+
+fn files(manifest: Value, chapters: &[(&str, &str)]) -> Memory {
+    let mut map: Memory = chapters.iter().map(|(k, v)| (k.to_string(), v.as_bytes().into())).collect();
+    map.insert("preset.json".into(), manifest.to_string().into_bytes().into());
+    map
+}
+
+fn read(manifest: Value, source: &str) -> Result<Document> {
+    OpenOptions::default().from_provider(Arc::new(files(manifest, &[("a.md", source)])))
+}
+
+#[test]
+fn actual_book_is_lazy_and_round_trips_source_and_artwork() -> Result<()> {
+    let doc = Document::from_bundle(LANTERN)?;
+    assert_eq!(doc.name(), "The Lantern");
+    assert_eq!(doc.chapter_count(), 2);
+    assert_eq!(doc.fonts().len(), 3);
+    assert_eq!(doc.resources().len(), 2);
+    assert_eq!(doc.resource("hours").unwrap().metadata()["table"]["model"]["rows"][2][1]["content"], "21:30");
+    let file = doc.resource("lantern").unwrap().file().unwrap();
+    let svg = doc.file(file)?;
+    assert!(Arc::ptr_eq(&svg, &doc.file(file)?));
+    assert_eq!(doc.config_version(), 0);
+    assert_eq!(doc.config()["bodyText"]["shapingLanguage"], "host");
+    assert_eq!(doc.config()["crossRefs"]["breakLabels"], false);
+    let chapter = doc.chapter(1).unwrap();
+    let original = chapter.source.text();
+    let pos = original.find("Night").unwrap();
+    let changed = doc.replace(1, pos..pos + 5, "星空🌌")?;
+    assert_eq!(doc.revision(), 0);
+    assert_eq!(changed.revision(), 1);
+    assert!(doc.chapter(1).unwrap().source.text().contains("Night"));
+    assert_eq!(changed.chapter_start(1)?, doc.chapter_start(1)?);
+    let archive = changed.to_bundle()?;
+    assert_eq!(changed.to_bundle()?, archive);
+    let restored = Document::from_bundle(&archive)?;
+    assert_eq!(restored.file(file)?, svg);
+    assert_eq!(restored.file("preset.json")?, doc.file("preset.json")?);
+    assert_eq!(restored.chapter(1).unwrap().source.text(), original.replacen("Night", "星空🌌", 1));
+    assert_eq!(restored.file(&doc.fonts()[0].file)?, doc.file(&doc.fonts()[0].file)?);
+    Ok(())
+}
+
+#[test]
+fn edition_matches_script_before_region_and_preserves_unread_attachments() -> Result<()> {
+    let data = files(
+        json!({
+            "version":1,"id":"v1","name":"Book","locale":"en","configVersion":29,
+            "markdown":{"en":"en.md","zh-Hans":"cn.md","zh-Hant":"tw.md"},
+            "localized":{"zh-Hant":{"name":"燈","config":{"bodyText":{"italic":true}},
+            "resources":[{"id":"a","file":"tw.png"}]}},
+            "resources":[{"id":"a","typeId":"figure","file":"en.png","width":40,"pdfFile":"en.pdf"}],
+            "config":{"bodyText":{"fontSize":{"unit":"pt","value":12}}}
+        }),
+        &[("en.md", "English"), ("tw.md", "繁體"), ("cn.md", "简体"), ("unknown", "opaque")],
+    );
+    let opts = OpenOptions { locale: Some("zh_TW".into()), ..Default::default() };
+    let doc = opts.from_provider(Arc::new(data))?;
+    assert_eq!((doc.name(), doc.locale()), ("燈", "zh-Hant"));
+    assert_eq!(doc.chapter(0).unwrap().source.text(), "繁體");
+    assert_eq!(doc.config()["bodyText"]["fontSize"]["value"], 12);
+    assert_eq!(doc.config()["bodyText"]["italic"], true);
+    assert_eq!(doc.config()["resourceTypes"][0]["name"], "圖");
+    let localized = doc.resource("a").unwrap();
+    assert_eq!(localized.file(), Some("tw.png"));
+    assert!(localized.metadata().get("width").is_none());
+    assert!(localized.metadata().get("pdfFile").is_none());
+    let other = Document::from_bundle(&doc.to_bundle()?)?;
+    assert_eq!(other.chapter(0).unwrap().source.text(), "English");
+    assert_eq!(&*other.file("unknown")?, b"opaque");
+    Ok(())
+}
+
+#[test]
+fn layer_semantics_and_duplicate_resource_ids() -> Result<()> {
+    let general = json!({"levels":[{"level":1,"bold":true},{"level":2}], "paint":{"hex":"#fff","profile":"a"},
+        "weight":1, "customFonts":[{"name":"Book","weight":500}],"stack":["A","B"]});
+    let local = json!({"levels":[{"level":1,"color":"red"},{"level":2,"$remove":true},{"level":4}],
+        "paint":{"hex":"#000"},"weight":null,"customFonts":[{"name":"Book","weight":600}],"stack":["C"]});
+    let merged = merge_config(&general, &local);
+    assert_eq!(
+        merged,
+        json!({"levels":[{"level":1,"bold":true,"color":"red"},{"level":4}],
+        "paint":{"hex":"#000"},"customFonts":[{"name":"Book","weight":600}],"stack":["C"]})
+    );
+    let doc = read(
+        json!({"version":1,"name":"A","id":"a","markdown":"a.md","resources":[
+        {"id":"a","typeId":"table"},{"typeId":"table","id":"a"},{"id":"a","typeId":"figure"},{"id":"a-2","typeId":"table"}]}),
+        "",
+    )?;
+    assert_eq!(doc.diagnostics().len(), 2);
+    assert_eq!(doc.resource("a").unwrap().type_id(), "table");
+    assert_eq!(doc.resource("a-3").unwrap().type_id(), "figure");
+    Ok(())
+}
+
+#[test]
+fn versioning_and_source_offsets_are_independent() -> Result<()> {
+    let mut preset = json!({"version":1,"name":"A","id":"a","markdown":"a.md","configVersion":8,"config":{
+        "bodyText":{"bindCitations":true,"bindOperators":true,"operatorBreaks":"allow"},
+        "chapterStyles":[{"config":{"bodyText":{"bindOperators":true}}}]}});
+    let doc = read(preset.clone(), ":::verse\nب || ت\nق\n:::\n")?;
+    let body = &doc.config()["bodyText"];
+    assert_eq!(body["citationBreaks"], "avoid");
+    assert_eq!(body["operatorBreaks"], "allow");
+    assert_eq!(doc.config()["chapterStyles"][0]["config"]["bodyText"]["operatorBreaks"], "avoid");
+    assert!(body.get("verse").is_none());
+    assert_eq!(read(preset.clone(), ":::verse\nPlain poem\n:::")?.config()["bodyText"]["verse"]["layout"], "bayt");
+    preset["configVersion"] = 30.into();
+    assert!(matches!(read(preset, ""), Err(Error::Version(_))));
+    let text = "\u{feff}🌌\r\n";
+    let doc = Document::markdown(text);
+    assert_eq!(doc.offset(Position::new(0, 7))?.utf16, 3);
+    assert_eq!(doc.range(0, 3..7)?.utf16(), 1..3);
+    assert!(doc.range(0, 3..6).is_err());
+    assert_eq!(doc.replace(0, 4..5, "").unwrap_err(), Error::InvalidPosition);
+    assert_eq!(Document::from_bundle(&doc.to_bundle()?)?.chapter(0).unwrap().source.text(), text);
+    Ok(())
+}
+
+struct Spy {
+    files: Memory,
+    requests: Mutex<Vec<String>>,
+}
+impl ResourceProvider for Spy {
+    fn read(&self, path: &str) -> Result<Arc<[u8]>> {
+        self.requests.lock().unwrap().push(path.into());
+        self.files.read(path)
+    }
+}
+
+#[test]
+fn provider_is_lazy_bounded_and_never_asked_for_unsafe_paths() -> Result<()> {
+    let spy = Arc::new(Spy {
+        files: files(
+            json!({"version":1,"id":"a","name":"Book","markdown":{"en":"a.md","fr":"b.md"},
+        "resources":[{"id":"art","typeId":"figure","file":"data.bin"}]}),
+            &[("a.md", "hi"), ("data.bin", "binary")],
+        ),
+        requests: Mutex::default(),
+    });
+    let doc = OpenOptions::default().from_provider(spy.clone())?;
+    for path in
+        ["..", "a/../secret", "/tmp/x", "C:/secret", "https://example.test", "\\\\server", "././..", "a\0b", "a//b"]
+    {
+        assert!(matches!(doc.file(path), Err(Error::InvalidPath(_))));
+    }
+    assert_eq!(*spy.requests.lock().unwrap(), ["preset.json", "a.md"]);
+    assert_eq!(doc.file("data.bin")?, doc.file("./data.bin")?);
+    assert_eq!(spy.requests.lock().unwrap().len(), 3);
+    assert!(matches!(doc.to_bundle(), Err(Error::Unsupported(_))));
+    let opts = OpenOptions { limits: Limits { total_bytes: 1, ..Default::default() }, ..Default::default() };
+    assert!(matches!(opts.open(LANTERN.into()), Err(Error::Limit(_))));
+    assert!(matches!(opts.from_provider(spy), Err(Error::Limit(_))));
+    Ok(())
+}
+
+#[test]
+fn archive_aliases_are_rejected_and_wrapped_editions_open() {
+    fn archive(names: &[&str]) -> Vec<u8> {
+        zip(&names
+            .iter()
+            .map(|s| ZipEntryInput {
+                name: s.as_bytes(),
+                data: if s.ends_with("preset.json") {
+                    br#"{"version":1,"id":"a","name":"Book","markdown":"a.md"}"#
+                } else {
+                    b"hi"
+                },
+                level: 0,
+                dos_time: 0,
+                dos_date: 33,
+            })
+            .collect::<Vec<_>>())
+    }
+    for names in [
+        vec!["preset.json", "./preset.json"],
+        vec!["one/preset.json", "two/preset.json"],
+        vec!["preset.json", "../a.md"],
+        vec!["/preset.json"],
+    ] {
+        assert!(Document::from_bundle(&archive(&names)).is_err());
+    }
+    assert_eq!(Document::from_bundle(&archive(&["one/preset.json", "one/a.md"])).unwrap().name(), "Book");
+}
+
+#[test]
+fn exact_float_parsing_and_design_only_projects() -> Result<()> {
+    let data = br#"{"version":2,"name":"A","id":"1","chapters":[],"design":{"parts":["page"]},
+        "configVersion":29,"config":{"page":{"margin":21.638888888888886}}}"#;
+    let map = Memory::from([("preset.json".into(), data.as_slice().into())]);
+    let doc = OpenOptions::default().from_provider(Arc::new(map))?;
+    assert_eq!(doc.config()["page"]["margin"].as_f64(), Some(21.638888888888886));
+    assert_eq!(doc.chapter_count(), 0);
+    assert!(Document::book("X", "en", vec![Chapter::new("../bad", "", "")], json!({})).is_err());
+    Ok(())
+}

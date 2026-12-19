@@ -1,9 +1,13 @@
 # The Rust engine of postext (#779): a Cargo workspace beside the pnpm one.
-# Each crate does one thing and has no dependencies of its own; bindings
-# (WebAssembly, later a Node addon) are thin crates over them.
+# Keep host integration in the bindings. The engine is usable without either.
 [workspace]
 resolver = "3"
-members = ["crates/core_maths", "crates/linebreak", "crates/hyphen", "crates/wordseg", "crates/bidi", "crates/colorlut", "crates/kashida", "crates/compress", "crates/shaping", "crates/measure", "crates/parse", "crates/layout", "crates/wasm", "crates/native", "bench"]
+members = [
+    "crates/core_maths", "crates/linebreak", "crates/hyphen", "crates/wordseg",
+    "crates/bidi", "crates/colorlut", "crates/kashida", "crates/compress",
+    "crates/shaping", "crates/measure", "crates/parse", "crates/layout",
+    "crates/engine", "crates/wasm", "crates/native", "bench",
+]
 
 [patch.crates-io]
 core_maths = { path = "crates/core_maths" }

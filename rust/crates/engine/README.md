@@ -1,0 +1,84 @@
+# Postext in process
+
+The workspace crate `postext-engine` is the native entry point under development.
+It is additive to the released SDK. See the [migration gates](../../migration/README.md)
+before substituting it for a production host.
+
+## Open a publication
+
+Use a path dependency from the repository root. No npm installation, program on
+PATH, system font lookup or writable working directory is needed.
+
+```toml
+[dependencies]
+postext-engine = { path = "rust/crates/engine" }
+```
+
+```rust
+use postext_engine::{Document, OpenOptions, Result};
+use std::sync::Arc;
+
+fn revise(input: Arc<[u8]>) -> Result<Vec<u8>> {
+    let reader = OpenOptions { locale: Some("es".into()), ..Default::default() };
+    let book = reader.open(input)?;
+    let changed = book.replace(0, 0..0, "# Prólogo\n\n")?;
+    assert_eq!(book.revision(), 0);
+    changed.to_bundle()
+}
+
+fn draft() -> Document {
+    Document::markdown("## Introduction\n\nAn in-memory chapter.")
+}
+```
+
+A `Document` is an immutable revision. `Chapter` retains its file identity, title
+and `Source`. The two indexes count original UTF-8 bytes and UTF-16 code units.
+Offsets restart in each chapter. Both ends of a range are scalar boundaries and
+the end is exclusive. A BOM and CRLF remain in the source. Contents do not
+normalize on read or edit. The editable source and chapters are persistent
+balanced sequences. `Source::slice` can borrow a leaf. Calling `Source::text` on
+an edited chapter materializes just that chapter. Saving a full archive explicitly
+materializes the publication. `Document::file` reads original provider data.
+
+## Project rules and limits
+
+- Read a single Markdown source, multiple chapters, version 1 and version 2
+  manifests, empty design bundles and archives inside a single wrapper. Locale
+  selection scores the exact key, language and script, region, then manifest
+  language and declaration order. The small built-in matcher does not implement
+  every ICU likely-subtag alias. Unknown language labels fall back to English.
+- Keep the original manifest, selected edition metadata, writing and reading
+  configuration, chapter list, declared font variants, resource models, profiles
+  and unconsumed extensions. Resolve the settings over the reader base, then apply
+  locale overrides. From rule version 21, merge keyed lists and nested values.
+  Lengths and colors are atomic. Earlier versions replace top-level fields.
+  Content-sensitive compatibility pins run at open time. Stamps above 29 fail
+  with a typed error. Reopening an edited legacy archive recomputes these pins.
+- `OpenOptions::from_provider` accepts a caller's immutable `ResourceProvider` or
+  a `BTreeMap<String, Arc<[u8]>>`. All reads use relative names. Providers
+  should return bounded immutable buffers and enforce confinement. The optional
+  directory adapter expects an unchanging trusted tree. A read-only adapter can
+  omit file enumeration. Saving then fails explicitly to prevent lost attachments.
+- Default limits are 512 MiB input, 65,535 entries, 256 MiB per file, 1 GiB
+  total decoded data and 16 MiB for the manifest. The ZIP directory is checked
+  before any member is inflated. Members use their own declared bound with CRC
+  verification on access. Only the preset and selected chapters are needed for
+  opening. A missing or corrupt deferred asset is detected when it is requested.
+  Resources cache successful reads. Provider calls occur outside cache locks.
+- Saving uses a stable filename order and ZIP STORE with a fixed date. The result
+  includes every file under the selected root, including unselected editions.
+  Original compressed streams, wrapper folders, directory entries and ZIP metadata
+  are outside this contract. Absolute paths, traversal, backslashes, drive names,
+  multiple implicit roots and duplicate normalized entries are rejected. Two
+  chapter slots with conflicting edits to the same file cannot be saved together.
+- The declared resource id identifies the first occurrence. Copies are dropped,
+  conflicting declarations get new ids and both cases produce diagnostics. Per
+  edition artwork changes invalidate inherited dimensions and print originals.
+  Resource type, font recognition, binary availability and visual fidelity are
+  separate checks. Retaining configuration does not imply a compositor already
+  implements the setting.
+
+The bundled resource labels are data from Postext's existing multilingual
+tables. Compare `node rust/migration/resource-data.mjs` to
+[data/resource-types.json](data/resource-types.json) when labels change.
+That development check is independent of Cargo build and runtime.
