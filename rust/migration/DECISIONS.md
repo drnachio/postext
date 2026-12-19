@@ -787,3 +787,17 @@ and escape each literal. Archival profiles omit all actions or reject
 the request when strict. Keep editable full-font resources distinct from
 page subsets and honor the font embedding bits. Use the same positioned
 glyphs and widths for the visible appearance when the value is replaced.
+
+## 035 · Keep trim, bleed and registration geometry on the composed sheet
+
+Treat physical sheet coordinates as canonical for editing, page previews,
+links and production PDF. The authored size is the trim size. Cut lines
+expand the sheet around it without reducing the text measure. Expose both
+rectangles and the bleed box. Clip editorial painting to the bleed, then
+paint crop and fold marks in their own group. A screen backend can use
+the configured stroke. Press PDF uses the All separation. This retains
+one definition of the segments across backends and prevents a page
+exporter from shifting glyphs independently of the VDT. Screen gray and
+process output are distinct policies. A rendering override cannot alter
+the persisted project. Negative proofs invert artwork before marks. See
+[print controls](BENCHMARKS.md#physical-sheets-and-colour-controls).

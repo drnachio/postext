@@ -2,6 +2,7 @@
 // through the installed entry points. Use a single local font file, one
 // explicit date and the real offline shaping host for both engines.
 import assert from 'node:assert/strict';
+import {production} from './pdf-print.mjs';
 import {extra} from './pdf-extra.mjs';
 import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
 import {join,resolve} from 'node:path';
@@ -50,19 +51,24 @@ const modes=[
   ['3b',both],['ua1'],['ua2'],['',{}],['',no],['2u',{},'plain'],
 ];
 const cases=[],times=[];
+const printing=process.argv.includes('--print');
 const extended=process.argv.includes('--extended');
 const date='2026-12-12T10:00:00Z';
-for(const [i,[group,settings={},variant='']] of (extended?extra:modes).entries()){
+for(const [i,[group,settings={},variant='',options]] of (printing?production:extended?extra:modes).entries()){
   const flavours=group.split(' ').filter(Boolean);
   const conformance=flavours.map(f=>f.startsWith('ua')?'pdfua-'+f.slice(2):'pdfa-'+f);
   const config={...base,pdfGeneration:{...settings,conformance}};
+  if(printing){
+    Object.assign(config,variant);
+    config.page={...base.page,...variant.page};
+  }
   if(variant==='press')config.print={standard:'pdfx4',outputProfile:'fogra39'};
   const meta=variant==='article'?article:metadata;
-  const raw=extended?variant:variant==='plain'?'First paragraph. Test of an office ligature, accents and punctuation.\n\nAnother line about the light in Málaga.':markdown;
-  const id=String(i+(extended?31:1)).padStart(2,'0')+'-'+(group.replaceAll(' ','-')||'default');
-  const spec={id,flavours,date,config,metadata:meta,markdown:raw};
+  const raw=printing?'# Spring\n\nField guide to leaves. [Read](https://example.net).\n\n## Method\n\nA shaded leaf.':extended?variant:variant==='plain'?'First paragraph. Test of an office ligature, accents and punctuation.\n\nAnother line about the light in Málaga.':markdown;
+  const id=String(i+(printing?51:extended?31:1)).padStart(2,'0')+'-'+(group.replaceAll(' ','-')||'default');
+  const spec={id,flavours,date,config,metadata:meta,markdown:raw,...(options?{options}:{})};
   const warnings=[];
-  const opts={fontProvider:async()=>font.slice(),date:new Date(date),onWarning:w=>warnings.push(w.kind),
+  const opts={...options,fontProvider:async()=>font.slice(),date:new Date(date),onWarning:w=>warnings.push(w.kind),
     ...(config.print?{outputProfile:profile}:{}),archiveSources:{markdown:[{name:'thesis.md',text:raw}],config}};
   const t=performance.now();
   const doc=p.buildDocument({markdown:raw,metadata:meta},config);
@@ -72,7 +78,7 @@ for(const [i,[group,settings={},variant='']] of (extended?extra:modes).entries()
   write(id+'.pdf',bytes);
   cases.push(spec);
   const record={id,pages:doc.pages.length,size:bytes.length,warnings,layout:mid-t,publish:end-mid};
-  if(process.argv.includes('--bench')&&(extended?[3,5]:[3,11,12,22]).includes(i)){
+  if(process.argv.includes('--bench')&&(printing?[1,5,9,12]:extended?[3,5]:[3,11,12,22]).includes(i)){
     record.samples=[];
     for(let n=0;n<101;n++){
       const start=performance.now();

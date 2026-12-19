@@ -1177,3 +1177,19 @@ took 0.0613/0.0620/0.0684 ms for the 910-value formatting loop
 field expressions and comparing normalized values happen separately.
 These figures do not include glyph shaping, PDF generation, reader
 actions or loading the library.
+
+### Physical sheets and colour controls
+
+18 additional documents in [pdf-print.mjs](pdf-print.mjs), before native
+sheet expansion, gray, process and negative support. Reuse the PDF host
+command with `--print --bench` and fresh output directories. Both hosts
+produced byte-identical PDFs, the same two warnings for forbidden negative
+blending and ten successful veraPDF checks. Times in milliseconds for
+101 exports from an existing layout on the same M4, p50/p95/p99.
+
+| Control | [WASM host](baseline/pdf-print-wasm.json) | [Addon host](baseline/pdf-print-native.json) |
+| --- | --- | --- |
+| 52 Gray | 6.286/8.140/9.234 | 6.482/8.467/9.136 |
+| 56 PDF/X-1a | 14.396/15.440/16.592 | 14.167/16.070/21.395 |
+| 60 PDF/X-4, A-2b, UA-1, marks | 13.314/14.147/16.397 | 13.109/13.816/15.447 |
+| 63 Negative | 6.133/7.176/7.632 | 6.049/7.412/7.816 |
