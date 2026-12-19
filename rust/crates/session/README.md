@@ -165,7 +165,10 @@ transcription. The BRF and PEF encoders receive explicit dates only.
 
 The `jats` and `bits` formats work with a manuscript or snapshot. The
 optional `scholarly` object accepts `version`, `math`, `references`,
-`figureFormat` and `assetDir`. JATS also accepts `tagSet` and `profile`.
+`figureFormat`, `citationStyle` and `assetDir`. `citationStyle: "configured"`
+uses the edition's CSL style, citation locators and bibliography order.
+The default `"numbered"` preserves the initial session output.
+JATS also accepts `tagSet` and `profile`.
 Use `companions` and `companion` for figures alongside the XML. Set
 `package` to `zip`, `pmc` or `meca` and optionally `packageName` for
 a single archive instead. One JATS request can also include a

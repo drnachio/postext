@@ -1,0 +1,348 @@
+//! The document's own citation settings, applied once to a sequence of
+//! parsed chapters. Output paths borrow this representation.
+use super::{Cluster, Context, Entry, Options, Output, Processor, Rich, Vertical, names, s};
+use crate::{BlockId, CancellationToken, Document, Error, ParsedChapter, Result, citations::east};
+use serde_json::Value;
+use std::collections::{BTreeMap, BTreeSet};
+
+/// A document's citation markers, source addresses and bibliography.
+#[derive(Debug)]
+pub struct Edition {
+    context: Context,
+    output: Output,
+    numbered: bool,
+    note: bool,
+    address: BTreeMap<(BlockId, usize), usize>,
+    entry: BTreeMap<String, usize>,
+    sections: BTreeMap<usize, Vec<Entry>>,
+    pub(crate) captions: BTreeMap<(String, String, usize), usize>,
+    pub(crate) title: String,
+}
+impl Edition {
+    /// Resolve configuration, footnote ordering and references from the
+    /// selected chapters. The input chapters must belong to this edition.
+    pub fn from_chapters<'a>(
+        doc: &Document,
+        chapters: impl IntoIterator<Item = &'a ParsedChapter>,
+        cancel: &CancellationToken,
+    ) -> Result<Self> {
+        cancel.check()?;
+        let ctx = Context::for_document(doc, chapters)?;
+        Self::prepare(ctx, &doc.config()["citations"], doc.locale(), cancel)
+    }
+    /// Format a collected context with the project's citations object.
+    pub fn prepare(ctx: Context, config: &Value, language: &str, cancel: &CancellationToken) -> Result<Self> {
+        cancel.check()?;
+        let bib = &config["bibliography"];
+        let style = match s(&config["style"]) {
+            "" => "apa",
+            "custom" => config["customStyle"]
+                .as_str()
+                .filter(|v| !v.trim().is_empty())
+                .ok_or_else(|| Error::Configuration("missing custom citation style".into()))?,
+            other => other,
+        };
+        let locale = match s(&config["locale"]) {
+            "" if language.is_empty()
+                || language.eq_ignore_ascii_case("en")
+                || language.eq_ignore_ascii_case("en-us") =>
+            {
+                "en-US"
+            }
+            "" => language,
+            other => other,
+        };
+        let processor = Processor::new(style, locale)?.with_options(Options {
+            collapse_ranges: Some(config["collapseRanges"] != false),
+            unnumbered_notes: config["notes"] == "warichu",
+        });
+        let mut hidden = Vec::new();
+        let data = ctx.references();
+        let items = if bib["doi"] == "hide" {
+            hidden.extend(data.items().iter().cloned());
+            for v in &mut hidden {
+                if let Some(row) = v.as_object_mut() {
+                    row.remove("URL");
+                    row.remove("DOI");
+                }
+            }
+            hidden.as_slice()
+        } else {
+            data.items()
+        };
+        let ids = ctx.selection(bib["includeUncited"] == true);
+        let mut output = processor.process_with(items, ctx.clusters(), Some(&ids), cancel)?;
+        let marker = s(&config["marker"]);
+        let override_marker = processor.is_numeric() && !processor.is_note() && !matches!(marker, "" | "style");
+        let shape = |entries: &mut [Entry]| {
+            if bib["groupByLanguage"] == true && !processor.is_numeric() {
+                entries.sort_by_key(|e| {
+                    !data.get(&e.id).is_some_and(|item| {
+                        matches!(super::catalog::language(s(&item["language"])), "zh" | "ja" | "ko")
+                            || s(&item["title"]).contains(east)
+                    })
+                });
+            }
+            if bib["doi"] == "text" {
+                for e in entries {
+                    for run in &mut e.body.0 {
+                        run.href = None;
+                    }
+                }
+            }
+        };
+        shape(&mut output.bibliography.entries);
+        let mut sections = BTreeMap::new();
+        if config["numbering"] == "chapter" {
+            let mut grouped = BTreeMap::<usize, Vec<usize>>::new();
+            for (i, addr) in ctx.occurrences().iter().enumerate() {
+                grouped.entry(addr.section).or_default().push(i);
+            }
+            let mut all = vec![];
+            let mut seen = BTreeSet::new();
+            for (section, indices) in grouped {
+                cancel.check()?;
+                let group = indices.iter().map(|&i| ctx.clusters()[i].clone()).collect::<Vec<_>>();
+                let mut local = processor.process_with(items, &group, None, cancel)?;
+                for (&index, rendered) in indices.iter().zip(local.citations) {
+                    output.citations[index] = if override_marker {
+                        numeric(&processor, &ctx.clusters()[index], &ctx, &local.numbers, marker)
+                    } else {
+                        rendered
+                    };
+                }
+                shape(&mut local.bibliography.entries);
+                for e in &local.bibliography.entries {
+                    if seen.insert(e.id.clone()) {
+                        all.push(e.clone());
+                    }
+                }
+                sections.insert(section, local.bibliography.entries);
+            }
+            all.extend(output.bibliography.entries.into_iter().filter(|e| !seen.contains(&e.id)));
+            output.bibliography.entries = all;
+        } else if override_marker {
+            for (cluster, value) in ctx.clusters().iter().zip(&mut output.citations) {
+                *value = numeric(&processor, cluster, &ctx, &output.numbers, marker);
+            }
+        }
+        let mut address = BTreeMap::new();
+        let mut captions = BTreeMap::new();
+        for (i, occurrence) in ctx.occurrences().iter().enumerate() {
+            if let Some((id, part)) = &occurrence.caption {
+                captions.insert((id.to_string(), part.to_string(), occurrence.span), i);
+            } else {
+                address.insert((occurrence.block, occurrence.span), i);
+            }
+        }
+        let entry = output.bibliography.entries.iter().enumerate().map(|(i, e)| (e.id.clone(), i)).collect();
+        let title = bib["title"].as_str().unwrap_or_else(|| bibliography_title(language)).to_owned();
+        Ok(Self {
+            context: ctx,
+            output,
+            numbered: processor.is_numeric(),
+            note: processor.is_note(),
+            address,
+            entry,
+            sections,
+            captions,
+            title,
+        })
+    }
+    /// Collected works and input positions.
+    pub fn context(&self) -> &Context {
+        &self.context
+    }
+    /// Borrow the complete result in reading order.
+    pub fn output(&self) -> &Output {
+        &self.output
+    }
+    /// Whether this edition uses numbered citations.
+    pub fn numeric(&self) -> bool {
+        self.numbered
+    }
+    /// Whether a citation in body text creates a note.
+    pub fn notes(&self) -> bool {
+        self.note
+    }
+    /// Localized, possibly customized bibliography heading.
+    pub fn title(&self) -> &str {
+        &self.title
+    }
+    /// Look up the edition-local ordinal of a citation.
+    pub fn index(&self, block: BlockId, span: usize) -> Option<usize> {
+        self.address.get(&(block, span)).copied()
+    }
+    /// Bibliography entry for a known, listed work.
+    pub fn entry(&self, id: &str) -> Option<&Entry> {
+        self.output.bibliography.entries.get(*self.entry.get(id)?)
+    }
+    /// Entries numbered separately in a citation chapter, if enabled.
+    pub fn section(&self, number: usize) -> Option<&[Entry]> {
+        self.sections.get(&number).map(Vec::as_slice)
+    }
+    /// Look up the formatted text in the source block. Empty or unresolved
+    /// citations return None so the consumer can keep the author's spelling.
+    pub fn marker(&self, block: BlockId, span: usize) -> Option<&Rich> {
+        self.output.citations.get(self.index(block, span)?).filter(|v| !v.is_empty())
+    }
+    /// Retrieve a citation in a resource caption or note at its span ordinal.
+    pub fn caption(&self, resource: &str, part: &str, span: usize) -> Option<&Rich> {
+        let index = self.captions.get(&(resource.into(), part.into(), span))?;
+        self.output.citations.get(*index).filter(|v| !v.is_empty())
+    }
+}
+
+/// Bibliography title in a supported document language.
+pub fn bibliography_title(tag: &str) -> &'static str {
+    let tag = tag.to_lowercase();
+    match super::catalog::language(&tag) {
+        "es" => "Referencias",
+        "pt" => "Referências",
+        "fr" => "Références",
+        "de" => "Literatur",
+        "it" => "Bibliografia",
+        "ca" => "Referències",
+        "nl" => "Literatuur",
+        "zh" if super::pick_locale(&tag) == "zh-TW" => "參考文獻",
+        "zh" | "ja" => "参考文献",
+        "ko" => "참고 문헌",
+        "ar" => "المراجع",
+        "el" => "Βιβλιογραφία",
+        "sr" if tag.starts_with("sr-latn") || tag.starts_with("sr_latn") => "Literatura",
+        "ru" | "bg" | "sr" | "mk" => "Литература",
+        "uk" => "Література",
+        "be" => "Літаратура",
+        "kk" => "Әдебиет",
+        "ky" => "Адабият",
+        "tt" => "Әдәбият",
+        "ba" => "Әҙәбиәт",
+        "tg" => "Адабиёт",
+        "mn" => "Ном зүй",
+        "hi" => "संदर्भ ग्रंथ सूची",
+        "bn" => "গ্রন্থপঞ্জি",
+        "pa" => "ਪੁਸਤਕ ਸੂਚੀ",
+        "gu" => "સંદર્ભ ગ્રંથસૂચિ",
+        "ta" => "நூற்பட்டியல்",
+        "te" => "గ్రంథసూచి",
+        "kn" => "ಗ್ರಂಥಸೂಚಿ",
+        "ml" => "ഗ്രന്ഥസൂചി",
+        "th" => "บรรณานุกรม",
+        "lo" => "ບັນນານຸກົມ",
+        "km" => "គន្ថនិទ្ទេស",
+        "my" => "ကျမ်းကိုးစာရင်း",
+        "pl" | "eu" => "Bibliografia",
+        "cs" | "hr" | "sl" => "Literatura",
+        "sk" => "Literatúra",
+        "hu" => "Irodalom",
+        "sv" | "da" | "nb" | "nn" => "Litteratur",
+        "fi" => "Lähteet",
+        "is" => "Heimildir",
+        "et" => "Kirjandus",
+        "lt" | "lv" => "Literatūra",
+        "ro" | "af" => "Bibliografie",
+        "tr" => "Kaynakça",
+        "cy" => "Llyfryddiaeth",
+        "ga" => "Leabharliosta",
+        "gl" => "Bibliografía",
+        "la" => "Bibliographia",
+        _ => "References",
+    }
+}
+
+fn locator_word(label: &str, arabic: bool) -> &'static str {
+    let (en, ar) = match label {
+        "page" => ("p.", "ص"),
+        "chapter" => ("chap.", "فصل"),
+        "section" => ("§", "§"),
+        "figure" => ("fig.", "شكل"),
+        "volume" => ("vol.", "مج"),
+        "note" => ("n.", "ملاحظة"),
+        "line" => ("l.", "سطر"),
+        "paragraph" => ("¶", "¶"),
+        "column" => ("col.", "عمود"),
+        "verse" => ("v.", "بيت"),
+        _ => ("", ""),
+    };
+    if arabic { ar } else { en }
+}
+fn numeric(p: &Processor, cluster: &Cluster, ctx: &Context, numbers: &BTreeMap<String, usize>, marker: &str) -> Rich {
+    let mut out = Rich::default();
+    let known = cluster.items.iter().filter(|v| numbers.contains_key(&v.id)).collect::<Vec<_>>();
+    let Some(first) = known.first() else {
+        return out;
+    };
+    let arabic = p.tag == "ar";
+    let chinese = p.tag.starts_with("zh");
+    let comma = if arabic { "،" } else { "," };
+    let sep = if marker == "superscript" { comma.to_owned() } else { format!("{comma} ") };
+    let mut data = known.iter().map(|v| numbers[&v.id]).collect::<Vec<_>>();
+    data.sort_unstable();
+    data.dedup();
+    let mut parts = vec![];
+    let mut start = 0;
+    while start < data.len() {
+        let mut stop = start;
+        if p.options.collapse_ranges != Some(false) {
+            while stop + 1 < data.len() && data[stop + 1] == data[stop] + 1 {
+                stop += 1;
+            }
+        }
+        if stop - start >= 2 {
+            parts.push(format!("{}–{}", data[start], data[stop]));
+        } else {
+            parts.extend(data[start..=stop].iter().map(usize::to_string));
+        }
+        start = stop + 1;
+    }
+    let list = parts.join(&sep);
+    let mut loc = String::new();
+    if known.len() == 1 && !first.locator.is_empty() {
+        let word = if chinese && first.label() == "page" { "" } else { locator_word(first.label(), arabic) };
+        if !word.is_empty() {
+            loc += word;
+            loc.push('\u{a0}');
+        }
+        loc += &first.locator;
+    }
+    if cluster.narrative {
+        for cite in &known {
+            if let Some(record) = ctx.references().get(&cite.id) {
+                let mut name = names::narrative(p, record);
+                if !name.contains(east) {
+                    let and = format!(" {} ", p.term("and", "", false));
+                    name = name.replace(&and, if arabic { " و" } else { " & " });
+                    if !arabic {
+                        name = name.replace(p.term("et-al", "", false), "et al.");
+                    }
+                }
+                out.append(Rich::text(name), "; ");
+            }
+        }
+        if !out.is_empty() && !matches!(marker, "superscript" | "corner") {
+            out.literal("\u{a0}");
+        }
+    } else if !first.prefix.is_empty() {
+        out = first.prefix_runs();
+        if !out.last().is_some_and(|c| c.is_whitespace() || "([{".contains(c)) {
+            out.literal(" ");
+        }
+    }
+    match marker {
+        "superscript" => {
+            let mut up = Rich::text(if loc.is_empty() { list } else { format!("{list}({loc})") });
+            up.0[0].format.vertical = Vertical::Superscript;
+            out.push(up);
+        }
+        "corner" => out.literal(&format!("〔{list}〕{loc}")),
+        _ => {
+            let (left, right) = if marker == "parentheses" { ('(', ')') } else { ('[', ']') };
+            let more = if loc.is_empty() { String::new() } else { format!("{comma} {loc}") };
+            out.literal(&format!("{left}{list}{more}{right}"));
+        }
+    }
+    if let Some(last) = known.last() {
+        super::finish::suffix(last, &mut out);
+    }
+    out
+}

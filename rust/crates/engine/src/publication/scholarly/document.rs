@@ -50,7 +50,7 @@ pub(super) struct Writer<'a> {
     pub anchors: BTreeMap<String, String>,
     pub formulas: BTreeMap<String, String>,
     pub formula_count: usize,
-    pub citations: Citations,
+    pub citations: Citations<'a>,
     pub notes: Vec<Footnote>,
     pub note_keys: BTreeMap<BlockId, usize>,
     pub note_base: usize,
@@ -140,8 +140,13 @@ impl<'a> Writer<'a> {
         if !settings.asset_dir.is_empty() {
             super::validate_path(dir)?;
         }
-        let data = citations::References::from_chapters(book.chapters.iter().map(AsRef::as_ref))?;
-        for d in data.diagnostics() {
+        let citations = match settings.reference_style {
+            super::ReferenceStyle::Numbered => {
+                Citations::new(citations::References::from_chapters(book.chapters.iter().map(AsRef::as_ref))?)
+            }
+            super::ReferenceStyle::Configured => Citations::configured(book.citations_with(cancel)?),
+        };
+        for d in citations.data().diagnostics() {
             findings.push(Finding { code: d.code, message: d.message.clone(), path: None });
         }
         Ok(Self {
@@ -160,7 +165,7 @@ impl<'a> Writer<'a> {
             anchors: BTreeMap::new(),
             formulas: BTreeMap::new(),
             formula_count: 0,
-            citations: Citations::new(data),
+            citations,
             notes: vec![],
             note_keys: BTreeMap::new(),
             note_base: 0,

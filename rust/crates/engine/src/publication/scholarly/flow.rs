@@ -101,7 +101,7 @@ impl<'a> Writer<'a> {
         if let Some(id) = self.index.get(&i.id) {
             v += &tag("target", &[("id", id)], "");
         }
-        v += &self.inline(&i.b.text)?;
+        v += &self.inline(&i.b.text, super::references::Address::Text(i.id))?;
         Ok(if v.trim().is_empty() { String::new() } else { node("p", v) })
     }
     fn list(&mut self, items: &[Item<'_>], j: &mut usize, depth: usize) -> Result<String> {
@@ -137,7 +137,7 @@ impl<'a> Writer<'a> {
         Ok(out)
     }
     fn heading(&mut self, flow: &mut Flow, i: Item<'_>, level: u8, mode: Mode) -> Result<()> {
-        let title = self.inline(&i.b.text)?;
+        let title = self.inline(&i.b.text, super::references::Address::Text(i.id))?;
         if mode == Mode::Box || mode == Mode::Paragraphs {
             flow.add(&node("p", node("bold", title)));
             return Ok(());
@@ -183,7 +183,7 @@ impl<'a> Writer<'a> {
             self.chapter = i.id.chapter;
             j += 1;
             if self.title == Some(i.id) {
-                parts.title = self.inline(&i.b.text)?;
+                parts.title = self.inline(&i.b.text, super::references::Address::Text(i.id))?;
                 continue;
             }
             let pending = self.pending.len();
@@ -212,8 +212,11 @@ impl<'a> Writer<'a> {
                 BlockKind::Heading(level) => self.heading(&mut flow, i, *level, mode)?,
                 BlockKind::Paragraph if i.b.footnote.is_none() => {
                     if i.b.verse && !plain {
-                        let lines =
-                            self.inline(&i.b.text)?.split('\n').map(|l| node("verse-line", l)).collect::<String>();
+                        let lines = self
+                            .inline(&i.b.text, super::references::Address::Text(i.id))?
+                            .split('\n')
+                            .map(|l| node("verse-line", l))
+                            .collect::<String>();
                         flow.add(&node("verse-group", lines));
                     } else {
                         flow.add(&self.paragraph(i)?);

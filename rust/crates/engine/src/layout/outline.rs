@@ -87,8 +87,25 @@ pub(crate) struct Outline {
     pub index: BTreeMap<Arc<str>, Vec<BlockId>>,
     pub dependent: bool,
     pub diagnostics: Vec<Diagnostic>,
+    #[cfg(feature = "csl")]
+    citations: std::sync::OnceLock<crate::citations::csl::Edition>,
 }
 impl Outline {
+    #[cfg(feature = "csl")]
+    pub fn citations(
+        &self,
+        doc: &Document,
+        chapters: &[Arc<ParsedChapter>],
+        cancel: &crate::CancellationToken,
+    ) -> crate::Result<&crate::citations::csl::Edition> {
+        cancel.check()?;
+        if let Some(edition) = self.citations.get() {
+            return Ok(edition);
+        }
+        let edition = crate::citations::csl::Edition::from_chapters(doc, chapters.iter().map(AsRef::as_ref), cancel)?;
+        cancel.check()?;
+        Ok(self.citations.get_or_init(|| edition))
+    }
     pub fn build(doc: &Document, chapters: &[Arc<ParsedChapter>], styles: &Styles) -> Self {
         let mut out = Self { defaults: styles.settings["crossRefs"].clone(), ..Default::default() };
         let scope = doc.config()["numbering"]["scope"].as_str();

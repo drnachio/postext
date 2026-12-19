@@ -8,6 +8,8 @@ mod cluster;
 mod context;
 pub use context::{Context, Occurrence};
 mod date;
+mod edition;
+pub use edition::{Edition, bibliography_title};
 mod evaluate;
 mod finish;
 mod locale;

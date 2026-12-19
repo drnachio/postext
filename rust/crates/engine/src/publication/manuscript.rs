@@ -49,6 +49,18 @@ impl Snapshot {
     }
 }
 impl<'a> Manuscript<'a> {
+    /// Resolve citation positions, formatted runs and bibliography once for
+    /// this edition. The result is shared by subsequent exports.
+    pub fn citations(&self) -> Result<&crate::citations::csl::Edition> {
+        self.citations_with(&CancellationToken::new())
+    }
+
+    /// Like [Self::citations], respecting cancellation even on a cache hit.
+    /// An error or cancellation never populates the cache.
+    pub fn citations_with(&self, cancel: &CancellationToken) -> Result<&crate::citations::csl::Edition> {
+        self.outline.citations(self.document, &self.chapters, cancel)
+    }
+
     /// Source edition borrowed by this manuscript.
     pub fn document(&self) -> &'a Document {
         self.document

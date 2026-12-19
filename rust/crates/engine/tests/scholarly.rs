@@ -216,3 +216,50 @@ fn tiff_directory_and_alpha_are_physical_rgb() {
     img.rgba.pop();
     assert!(img.encode_tiff(300).is_err());
 }
+
+#[test]
+fn configured_publication_reuses_the_same_addressed_markers() {
+    let doc = fixture("article");
+    let source = doc.manuscript().unwrap();
+    let stopped = CancellationToken::new();
+    stopped.cancel();
+    assert!(matches!(source.citations_with(&stopped), Err(Error::Cancelled)));
+    let c = source.citations().unwrap();
+    assert_eq!(c.context().occurrences().len(), 3);
+    let at = &c.context().occurrences()[0];
+    assert_eq!(c.marker(at.block, at.span).unwrap().plain(), "(Obanor et\u{a0}al., 2008; Viruega & Moral, 2011)");
+    let a = c.context().occurrences().iter().find(|p| p.caption.is_some()).unwrap();
+    let (id, part) = a.caption.as_ref().unwrap();
+    assert_eq!(*part, "caption");
+    assert_eq!(c.caption(id, part, a.span).unwrap().plain(), "(Obanor et\u{a0}al., 2008)");
+    let mut opt = ExportOptions::default();
+    opt.scholarly.reference_style = ReferenceStyle::Configured;
+    let record = source.scholarly(Format::Jats, &opt).unwrap();
+    assert!(record.xml.contains("<italic>Plant Pathology</italic>, <italic>57</italic>(5), 860–868."));
+    assert!(record.xml.contains(r#"rid="viruega2011">(Viruega &amp; Moral, 2011)</xref>"#));
+    assert!(record.xml.contains(r#"xlink:href="https://doi.org/10.1111/j.1365-3059.2008.01834.x""#));
+    assert_eq!(record.references.len(), 2);
+    assert!(std::ptr::eq(c, source.citations().unwrap()));
+    assert!(matches!(source.citations_with(&stopped), Err(Error::Cancelled)));
+    assert_eq!(source.scholarly(Format::Jats, &ExportOptions::default()).unwrap().xml, ARTICLE);
+}
+#[test]
+fn citation_settings_do_not_mutate_structured_metadata() {
+    let doc = fixture("article");
+    let mut opt = ExportOptions::default();
+    opt.scholarly.reference_style = ReferenceStyle::Configured;
+    for policy in ["hide", "text", "link"] {
+        let d = doc
+            .with_config(json!({"citations":{"style":"apa","bibliography":{"title":"Further reading","doi":policy}}}))
+            .unwrap();
+        let m = d.manuscript().unwrap();
+        let e = m.citations().unwrap();
+        assert_eq!(e.title(), "Further reading");
+        let body = &e.entry("obanor2008").unwrap().body;
+        assert_eq!(body.plain().contains("doi.org"), policy != "hide");
+        assert_eq!(body.runs().iter().any(|r| r.href.is_some()), policy == "link");
+        let record = m.scholarly(Format::Jats, &opt).unwrap();
+        assert!(record.xml.contains("<title>References</title>"));
+        assert!(record.xml.contains(r#"<pub-id pub-id-type="doi">10.1111/j.1365-3059.2008.01834.x</pub-id>"#));
+    }
+}

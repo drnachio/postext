@@ -1,12 +1,17 @@
-//! Numbered citations and structured CSL fields. One entry per cited
-//! work, in first-use order, followed by any explicit nocite requests.
+//! One reference list for numbered and style-ordered CSL records.
 use super::{
     Finding, References,
     contrib::joined,
     metadata::{doi, first, list, s, scalar},
     xml::{Ids, escape, field, node, tag, text},
 };
-use crate::citations;
+use crate::{
+    BlockId,
+    citations::{
+        self,
+        csl::{Edition, Rich, Vertical},
+    },
+};
 use serde_json::Value;
 use std::collections::BTreeMap;
 
@@ -164,30 +169,94 @@ fn mixed(item: &Value, ty: &str, date: &[String; 3]) -> String {
     inner += ".";
     tag("mixed-citation", &[("publication-type", ty)], inner)
 }
-pub(super) struct Citations {
-    data: citations::References,
+fn rich(runs: &Rich) -> String {
+    let mut inner = String::new();
+    for r in runs.runs() {
+        let mut v = escape(&r.text);
+        if let Some(href) = &r.href {
+            v = tag("ext-link", &[("ext-link-type", "uri"), ("xlink:href", href)], v);
+        }
+        let f = r.format;
+        for (active, name) in [
+            (f.vertical == Vertical::Superscript, "sup"),
+            (f.vertical == Vertical::Subscript, "sub"),
+            (f.small_caps, "sc"),
+            (f.underline, "underline"),
+            (f.bold, "bold"),
+            (f.italic, "italic"),
+        ] {
+            if active {
+                v = node(name, v);
+            }
+        }
+        inner += &v;
+    }
+    inner
+}
+#[derive(Clone, Copy)]
+pub(super) enum Address<'a> {
+    Text(BlockId),
+    Resource(&'a str, &'static str),
+    Other,
+}
+enum Source<'a> {
+    Original(citations::References),
+    Edition(&'a Edition),
+}
+pub(super) struct Citations<'a> {
+    source: Source<'a>,
     numbers: BTreeMap<String, usize>,
     order: Vec<String>,
 }
-impl Citations {
+impl<'a> Citations<'a> {
     pub fn new(data: citations::References) -> Self {
-        Self { data, numbers: BTreeMap::new(), order: Vec::new() }
+        Self { source: Source::Original(data), numbers: BTreeMap::new(), order: Vec::new() }
+    }
+    pub fn configured(edition: &'a Edition) -> Self {
+        Self {
+            source: Source::Edition(edition),
+            numbers: edition.output().numbers.clone(),
+            order: edition.output().bibliography.entries.iter().map(|e| e.id.clone()).collect(),
+        }
+    }
+    pub fn data(&self) -> &citations::References {
+        match &self.source {
+            Source::Original(data) => data,
+            Source::Edition(e) => e.context().references(),
+        }
+    }
+    fn edition(&self) -> Option<&'a Edition> {
+        match &self.source {
+            Source::Edition(e) => Some(*e),
+            _ => None,
+        }
+    }
+    fn marker(&self, address: Address<'_>, span: usize) -> Option<&'a Rich> {
+        let edition = self.edition()?;
+        match address {
+            Address::Text(id) => edition.marker(id, span),
+            Address::Resource(key, part) => edition.caption(key, part, span),
+            Address::Other => None,
+        }
     }
     fn add(&mut self, key: &str) {
-        if !self.numbers.contains_key(key) && self.data.get(key).is_some() {
+        if !self.numbers.contains_key(key) && self.data().get(key).is_some() && self.edition().is_none() {
             self.order.push(key.to_owned());
             self.numbers.insert(key.to_owned(), self.order.len());
         }
     }
     pub fn scan(&mut self, raw: &str) {
+        if self.edition().is_some() {
+            return;
+        }
         for key in citations::keys(raw) {
             self.add(key);
         }
     }
     pub fn contains(&self, key: &str) -> bool {
-        self.data.get(key).is_some()
+        self.data().get(key).is_some()
     }
-    pub fn xref(&mut self, raw: &str, ids: &mut Ids) -> String {
+    pub fn xref(&mut self, raw: &str, ids: &mut Ids, address: Address<'_>, span: usize) -> String {
         let mut targets = Vec::new();
         let mut numbers = Vec::new();
         for key in citations::keys(raw) {
@@ -200,11 +269,18 @@ impl Citations {
         if targets.is_empty() {
             return escape(raw);
         }
-        tag("xref", &[("ref-type", "bibr"), ("rid", &targets.join(" "))], format!("[{}]", numbers.join(",")))
+        let label = self
+            .marker(address, span)
+            .map(|rich| escape(&rich.plain()))
+            .unwrap_or_else(|| format!("[{}]", numbers.join(",")));
+        tag("xref", &[("ref-type", "bibr"), ("rid", &targets.join(" "))], label)
     }
     pub fn finish(&mut self) {
-        if self.data.nocite().iter().any(|k| k == "*") {
-            for item in self.data.items() {
+        let Source::Original(data) = &self.source else {
+            return;
+        };
+        if data.nocite().iter().any(|k| k == "*") {
+            for item in data.items() {
                 let key = s(&item["id"]);
                 if !self.numbers.contains_key(key) {
                     self.order.push(key.into());
@@ -212,13 +288,13 @@ impl Citations {
                 }
             }
         } else {
-            for key in self.data.nocite().to_vec() {
+            for key in data.nocite().to_vec() {
                 self.add(&key);
             }
         }
     }
     pub fn works(&self) -> Vec<Value> {
-        self.order.iter().filter_map(|k| self.data.get(k)).cloned().collect()
+        self.order.iter().filter_map(|k| self.data().get(k)).cloned().collect()
     }
     pub fn xml(&self, ids: &mut Ids, lang: &str, mode: References, authoring: bool, out: &mut Vec<Finding>) -> String {
         if self.order.is_empty() {
@@ -235,7 +311,7 @@ impl Citations {
         };
         let mut inner = text("title", title);
         for key in &self.order {
-            let Some(work) = self.data.get(key) else {
+            let Some(work) = self.data().get(key) else {
                 continue;
             };
             let id = ids.assign("ref", key);
@@ -254,14 +330,24 @@ impl Citations {
             }
             let ty = kind(s(&work["type"]));
             let mut entry = String::new();
+            let formatted = self.edition().and_then(|e| e.entry(key));
             if !authoring {
-                entry += &text("label", &self.numbers[key].to_string());
+                let label = formatted.map_or_else(|| self.numbers[key].to_string(), |e| e.label.plain());
+                let label =
+                    label.strip_prefix('[').and_then(|t| t.strip_suffix(']')).unwrap_or(&label).trim_end_matches('.');
+                if !label.is_empty() {
+                    entry += &text("label", label);
+                }
             }
             if mode != References::Mixed {
                 entry += &element(work, ty, &d);
             }
             if mode != References::Element {
-                entry += &mixed(work, ty, &d);
+                entry += &if let Some(e) = formatted {
+                    tag("mixed-citation", &[("publication-type", ty)], rich(&e.body))
+                } else {
+                    mixed(work, ty, &d)
+                };
             }
             inner += &tag("ref", &[("id", &id)], entry);
         }

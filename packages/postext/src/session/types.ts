@@ -258,6 +258,8 @@ export interface ExportOptions {
     profile?: 'none' | 'pmc' | 'scielo';
     math?: 'mathml+tex' | 'mathml' | 'tex';
     references?: 'both' | 'element' | 'mixed';
+    /** Use the edition's CSL settings or first-citation numbering (wire default). */
+    citationStyle?: 'configured' | 'numbered';
     figureFormat?: 'original' | 'png' | 'tiff';
     assetDir?: string;
     package?: 'zip' | 'pmc' | 'meca';

@@ -313,6 +313,8 @@ fn scholarly_article_uses_offline_resources_and_generates_a_local_deposit() {
         "Example",
         "--timestamp",
         "20261201090000",
+        "--citation-style",
+        "numbered",
         "--json",
     ];
     let result = json(run(d, &args, b""), 0);
@@ -328,6 +330,26 @@ fn scholarly_article_uses_offline_resources_and_generates_a_local_deposit() {
     conflicting[7] = "print/paper.xml";
     json(run(d, &conflicting, b""), 1);
     assert_eq!(fs::read(d.join("print/paper.xml")).unwrap(), fs::read(base.join("article.publishing.xml")).unwrap());
+    json(
+        run(
+            d,
+            &[
+                "jats",
+                input.to_str().unwrap(),
+                "--resources",
+                resources.to_str().unwrap(),
+                "-o",
+                "print/formatted.xml",
+                "--json",
+            ],
+            b"",
+        ),
+        0,
+    );
+    let xml = fs::read_to_string(d.join("print/formatted.xml")).unwrap();
+    assert!(xml.contains(r#"rid="obanor2008 viruega2011">(Obanor et al., 2008; Viruega &amp; Moral, 2011)</xref>"#));
+    assert!(xml.contains("Spores per cubic metre by terrace and season <xref ref-type=\"bibr\" rid=\"obanor2008\">(Obanor et al., 2008)</xref>"));
+    assert!(xml.contains("<italic>Epidemiology of olive leaf spot</italic>. Example Agrarian Press."));
     assert_eq!(
         json(run(d, &["jats", "-", "--package", "meca", "-o", "paper.zip", "--json"], b"# Manuscript"), 0)["outputs"]
             [0]["kind"],
@@ -346,6 +368,7 @@ fn scholarly_commands_reject_bad_inputs_before_publishing() {
         ("jats", "--jats-version", "2.2", 2),
         ("jats", "--crossref", "deposit.xml", 2),
         ("jats", "--references", "invalid", 2),
+        ("jats", "--citation-style", "invalid", 2),
         ("jats", "--asset-dir", "../bad", 1),
     ] {
         json(run(d, &[command, "-", key, value, "-o", "test.xml", "--json"], b"# No journal"), code);

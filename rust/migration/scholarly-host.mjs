@@ -24,7 +24,14 @@ const files=new Map(opened.blobs.map(item=>[item.fileId,new Uint8Array(item.byte
 const lamp={chapters:opened.chapters.map(({markdown,file})=>({id:file,markdown})),
   config:opened.config,resources:opened.resources,lang:opened.config.locale??opened.locale,
   title:pickBundleMeta(zip.manifest,opened.locale).name,resourceBytes:id=>files.get(id)};
-p.registerCitationEngine(NUMBERED_ENGINE);
+const configured=process.argv.includes('--configured');
+let styleIds=[];
+if(configured){
+  const c=await load('postext-citeproc');
+  const engine=c.createCiteprocEngine({styles:c.STYLES,locales:c.LOCALES});
+  styleIds=engine.styles().map(v=>v.id);
+  p.registerCitationEngine(engine);
+}else p.registerCitationEngine(NUMBERED_ENGINE);
 const start=performance.now();
 await p.initMathEngine();
 const initMs=performance.now()-start;
@@ -35,11 +42,14 @@ let cases=0;
 const deposit={depositor:{name:'Alice Tester',email:'alice@example.org'},registrant:'Example Field Press',
   timestamp:'20261201090000',resourceUrl:'https://example.org/article'};
 async function sample(format,source,options,input,expect){
-  const record=()=>format==='jats'?j.jatsDocument({...input,jats:options}):j.bitsDocument({...input,bits:options});
+  const {citations,...settings}=options;
+  if(citations)input={...input,config:{...input.config,citations}};
+  const record=()=>format==='jats'?j.jatsDocument({...input,jats:settings}):j.bitsDocument({...input,bits:settings});
   const result=await record();
-  if(expect)assert.equal(result.xml,golden(expect),expect);
+  if(expect&&!configured)assert.equal(result.xml,golden(expect),expect);
   const assets=result.assets.map(({path,bytes,mediaType,resourceId})=>({path,mediaType,resourceId,bytes:encode(bytes)}));
-  const row={format,source,options,xml:result.xml,warnings:result.warnings,assets};
+  const recordOptions=configured?{...options,citationStyle:'configured'}:options;
+  const row={format,source,options:recordOptions,xml:result.xml,warnings:result.warnings,assets};
   if(expect){
     row.packages={};
     for (const kind of ['zip','pmc','meca'])row.packages[kind]=encode(j.jatsPackage(result,{name:'paper',kind}));
@@ -74,6 +84,21 @@ try {
       await sample('bits','book',{version,math,references,assetDir:'art'},book);
   await sample('jats','lantern',{},lamp);
   await sample('bits','lantern',{},lamp);
+  if(configured){
+    const matrices=[
+      ...styleIds.map(style=>({style})),
+      ...['style','parentheses','brackets','superscript','corner'].flatMap(marker=>
+        ['en-US','ar','zh-CN'].map(locale=>({style:'ieee',marker,locale}))),
+      ...['hide','text','link'].map(doi=>({style:'apa',bibliography:{doi,title:'Further reading'}})),
+      {style:'apa',numbering:'chapter'},
+      {style:'ieee',numbering:'chapter'},
+      {style:'apa',locale:'es-ES'},
+    ];
+    for(const citations of matrices){
+      await sample('jats','article',{citations},fixture);
+      await sample('bits','book',{citations},book);
+    }
+  }
 } finally {closeSync(output);p.registerCitationEngine(undefined);}
 console.log(JSON.stringify({version:p.POSTEXT_VERSION,backend,node:process.version,cases,initMs,
   columns:['publish','meca','xmlBytes','mecaBytes'],samples,peakKiB:process.resourceUsage().maxRSS}));

@@ -29,6 +29,7 @@ pub(super) fn export(
             "profile" if format == Format::Jats => s.profile = get()?.parse()?,
             "math" => s.math = get()?.parse()?,
             "references" => s.references = get()?.parse()?,
+            "citationStyle" => s.reference_style = get()?.parse()?,
             "figureFormat" => s.figure_format = get()?.parse()?,
             "assetDir" => s.asset_dir = get()?.into(),
             "package" => package = Some(get()?.parse()?),

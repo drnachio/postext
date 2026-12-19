@@ -23,6 +23,7 @@ Use -o PATH or -o - for the publication on stdout. --json appends a report.
 --format brf|pef  --code ueb|es|fr  --grade 1|2  --cells N  --lines N
 --math-code nemeth|latex  --duplex  --date YYYY-MM-DD
 --tag-set publishing|archiving|authoring  --jats-version 1.4|1.3  --bits-version 2.2|2.1
+--citation-style configured|numbered (default configured)
 --profile none|pmc|scielo  --math mathml+tex|mathml|tex  --references both|element|mixed
 --figures original|png|tiff  --asset-dir DIR  --package zip|pmc|meca
 --crossref FILE  --depositor-name NAME  --depositor-email ADDRESS  --registrant NAME
@@ -76,8 +77,8 @@ fn option(command: &str, key: &str) -> Option<Kind> {
         ("scorm", "scorm-version" | "passing-score") => Some(Value),
         (
             "jats" | "bits",
-            "math" | "references" | "figures" | "package" | "asset-dir" | "title" | "author" | "publisher" | "language"
-            | "date",
+            "math" | "citation-style" | "references" | "figures" | "package" | "asset-dir" | "title" | "author"
+            | "publisher" | "language" | "date",
         ) => Some(Value),
         ("bits", "bits-version") => Some(Value),
         (

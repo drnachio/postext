@@ -1006,3 +1006,43 @@ The whole CSL test suite, general language collation, additional custom
 styles and full book integration remain separate gates. The processor
 retains a legacy no-printed-form marker when a repeated note has no first
 number. `Output::empty_forms` identifies those clusters to native consumers.
+
+### CSL in JATS, BITS and the native CLI
+
+The default scholarly control still loads the numbered test processor
+and asserts the two original XML files. Run it again with `--configured`
+to use the installed citeproc-js package, passing each fresh path only once.
+
+```sh
+out=$(mktemp -d)
+for backend in wasm native; do
+  TZ=UTC POSTEXT_ENGINE="$backend" node rust/migration/scholarly-host.mjs \
+    "$out/$backend" --configured > "$out/$backend-times"
+done
+cmp "$out/wasm" "$out/native"
+cargo build --manifest-path rust/Cargo.toml --release --locked \
+  -p postext-engine --example scholarly_probe
+env PATH="" rust/target/release/examples/scholarly_probe --timings \
+  < "$out/wasm" > "$out/rust" 2> "$out/rust-times"
+python3 rust/migration/scholarly-diff.py "$out/wasm" "$out/rust" "$out/differences"
+python3 rust/migration/scholarly-validate.py "$out/rust" "$dtd_directory"
+```
+
+All 164 configured records matched across both controls and Rust, including
+101 articles, 63 books, 71 findings, 164 sidecars, six packages and the
+local Crossref deposit. This covers all 22 catalog styles on the article
+and book, five marker policies in three languages, chapter numbering,
+localized citations and all three DOI policies. In the first extended run,
+ten records had a spurious comma before Chinese 和 in a three-author list
+and three used the page-layout title in JATS. Removing every such comma
+regressed nine independent cases. The final rule respects an explicitly
+requested delimiter for a pair of Latin-script names. The original 508
+formatter and 48 book controls and the 78 numbered records still match.
+The DTD run accepts 163 records. The remaining one is still case 77,
+The Lantern without journal metadata. No metadata was synthesized.
+
+The standalone command now emits the same article XML as the existing CLI
+in all three figure modes, including the citation in the table caption,
+with no executable search path. The earlier comparison of PNG and TIFF
+image pixels still applies. The session command retains its numbered
+default and accepts `scholarly.citationStyle = "configured"`.

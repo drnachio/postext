@@ -189,12 +189,16 @@ impl<'a> Eval<'a> {
             };
             if i != 0 && i == show - 1 && !rest && !and.is_empty() && !self.sorting {
                 let inverted = matches!(opt("name-as-sort-order"), Some("all" | "first"));
-                let before = if and.starts_with(east) && out.last().is_some_and(east) {
-                    ""
+                // The localized CJK conjunction is self-delimiting. For a pair,
+                // an explicit serial delimiter still precedes it.
+                let before = if and.starts_with(east) {
+                    if opt("delimiter-precedes-last") == Some("always") && show == 2 && !out.last().is_some_and(east) {
+                        delim
+                    } else {
+                        ""
+                    }
                 } else if serial(opt("delimiter-precedes-last").unwrap_or(""), show, inverted) {
                     delim
-                } else if and.starts_with(east) {
-                    ""
                 } else {
                     " "
                 };

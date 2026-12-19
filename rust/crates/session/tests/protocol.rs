@@ -206,3 +206,22 @@ fn scholarly_formats_retain_sidecars_across_errors_until_next_publication() {
     let findings = json(&mut h, json!({"op":"exportDiagnostics"}), b"");
     assert!(findings.as_array().unwrap().iter().any(|f| f["code"] == "pmcRule"));
 }
+
+#[test]
+fn csl_policies_are_local_to_a_request() {
+    let mut h = Host::default();
+    let md = include_bytes!("../../../../packages/postext/src/jats/__fixtures__/article.md");
+    json(&mut h, json!({"op":"open"}), md);
+    let plain = json!({"op":"export","format":"jats"});
+    let first = call(&mut h, plain.clone(), b"");
+    assert_eq!(first.status, BINARY);
+    let x = call(&mut h, json!({"op":"export","format":"jats","scholarly":{"citationStyle":"configured"}}), b"");
+    assert_eq!(x.status, BINARY);
+    assert!(std::str::from_utf8(&x.bytes).unwrap().contains("(Viruega &amp; Moral, 2011)</xref>"));
+    assert_ne!(x.bytes, first.bytes);
+    err(
+        call(&mut h, json!({"op":"export","format":"bits","scholarly":{"citationStyle":"made-up"}}), b""),
+        "configuration",
+    );
+    assert_eq!(call(&mut h, plain, b"").bytes, first.bytes);
+}

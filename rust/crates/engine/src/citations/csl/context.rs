@@ -20,6 +20,8 @@ pub struct Occurrence {
     pub raw: Arc<str>,
     /// This citation occurs in the body of an existing authored note.
     pub in_note: bool,
+    /// Optional resource identifier and the field containing the citation.
+    pub caption: Option<(Arc<str>, &'static str)>,
 }
 /// Ordered citation inputs, available without composing or paginating a page.
 #[derive(Debug, Default)]
@@ -32,6 +34,21 @@ pub struct Context {
 impl Context {
     /// Extract references and put citations into reading order, in one edition.
     pub fn from_chapters<'a>(chapters: impl IntoIterator<Item = &'a ParsedChapter>) -> Result<Self> {
+        Self::collect(None, chapters)
+    }
+    /// Collect citations in resource captions and notes when each resource
+    /// is placed or first referenced, as well as the chapter body.
+    pub fn for_document<'a>(
+        doc: &crate::Document,
+        chapters: impl IntoIterator<Item = &'a ParsedChapter>,
+    ) -> Result<Self> {
+        Self::collect(Some(doc), chapters)
+    }
+    fn collect<'a>(
+        doc: Option<&crate::Document>,
+        chapters: impl IntoIterator<Item = &'a ParsedChapter>,
+    ) -> Result<Self> {
+        let mut anchored = BTreeSet::new();
         let chapters = chapters.into_iter().collect::<Vec<_>>();
         let data = References::from_chapters(chapters.iter().copied())?;
         let mut out = Self { data, ..Self::default() };
@@ -75,6 +92,7 @@ impl Context {
                         section,
                         raw: raw.clone(),
                         in_note: b.footnote.is_some(),
+                        caption: None,
                     };
                     if let Some(key) = &b.footnote {
                         delayed.push((key, addr, cluster));
@@ -83,6 +101,51 @@ impl Context {
                         cluster.note_index = note;
                         entries.push((addr, cluster));
                         occupied = true;
+                    }
+                }
+                if let Some(doc) = doc.filter(|d| b.footnote.is_none() && !d.resources().is_empty()) {
+                    let explicit = if let BlockKind::Resource(key) = &b.kind { Some(key) } else { None };
+                    let linked = b
+                        .text
+                        .spans
+                        .iter()
+                        .filter_map(|s| if let Inline::Reference(key) = &s.role { Some(key) } else { None });
+                    for id in explicit.into_iter().chain(linked) {
+                        let Some(resource) =
+                            doc.resource(id).or_else(|| doc.resource(crate::vdt::reference::unprefixed(id)?))
+                        else {
+                            continue;
+                        };
+                        if !anchored.insert(resource.id()) {
+                            continue;
+                        }
+                        for part in ["caption", "note"] {
+                            let Some(value) = resource.metadata()[part].as_str().filter(|v| v.contains('@')) else {
+                                continue;
+                            };
+                            let text = crate::Parser::snippet(value, doc.config());
+                            for (span, run) in text.spans.iter().enumerate() {
+                                let Inline::Citation(raw) = &run.role else {
+                                    continue;
+                                };
+                                let Some(mut cluster) = Cluster::parse(raw) else {
+                                    continue;
+                                };
+                                cluster.note_index = note;
+                                entries.push((
+                                    Occurrence {
+                                        block: BlockId { chapter: chapter.number, index },
+                                        span,
+                                        section,
+                                        raw: raw.clone(),
+                                        in_note: false,
+                                        caption: Some((resource.id().into(), part)),
+                                    },
+                                    cluster,
+                                ));
+                                occupied = true;
+                            }
+                        }
                     }
                 }
             }

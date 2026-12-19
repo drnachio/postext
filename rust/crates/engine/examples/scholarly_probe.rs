@@ -20,6 +20,13 @@ fn main() {
         let format = if row["format"] == "bits" { Format::Bits } else { Format::Jats };
         let doc = fixtures::fixture(source);
         let v = &row["options"];
+        let doc = if v["citations"].is_object() {
+            let mut cfg = doc.config().clone();
+            cfg["citations"] = v["citations"].clone();
+            doc.with_config(cfg).unwrap()
+        } else {
+            doc
+        };
         let opt = |k: &str| v[k].as_str().unwrap_or("");
         let options = ExportOptions {
             scholarly: Options {
@@ -34,6 +41,11 @@ fn main() {
                     "tex" => MathMode::Tex,
                     "mathml" => MathMode::MathMl,
                     _ => MathMode::Both,
+                },
+                reference_style: if opt("citationStyle") == "configured" {
+                    ReferenceStyle::Configured
+                } else {
+                    ReferenceStyle::Numbered
                 },
                 references: match opt("references") {
                     "mixed" => References::Mixed,
@@ -75,7 +87,7 @@ fn main() {
             .collect();
         let mut output = json!({"format":row["format"],"source":source,"options":v,"xml":record.xml,"warnings":warnings,"assets":assets});
         let package = |result: &Record, kind| result.package(kind, "paper", None, options.max_bytes, &token).unwrap();
-        if v == &json!({}) {
+        if v.as_object().unwrap().keys().all(|k| k == "citationStyle") {
             if source != "lantern" {
                 for (key, kind) in [("zip", Package::Zip), ("pmc", Package::Pmc), ("meca", Package::Meca)] {
                     output["packages"][key] = json!(STANDARD.encode(package(&record, kind)));

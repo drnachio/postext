@@ -1,6 +1,6 @@
 //! Text spellings shared by command lines, configuration and language
 //! adapters. The typed writer never infers a fallback for an unknown value.
-use super::{BitsVersion, FigureFormat, JatsVersion, MathMode, Package, Profile, References, TagSet};
+use super::{BitsVersion, FigureFormat, JatsVersion, MathMode, Package, Profile, ReferenceStyle, References, TagSet};
 use crate::{Error, Result};
 use std::str::FromStr;
 
@@ -26,6 +26,7 @@ choices!(JatsVersion,"1.4"=>V14,"1.3"=>V13);
 choices!(BitsVersion,"2.2"=>V22,"2.1"=>V21);
 choices!(Profile,"none"=>General,"pmc"=>Pmc,"scielo"=>Scielo);
 choices!(MathMode,"mathml+tex"=>Both,"mathml"=>MathMl,"tex"=>Tex);
+choices!(ReferenceStyle,"numbered"=>Numbered,"configured"=>Configured);
 choices!(References,"both"=>Both,"mixed"=>Mixed,"element"=>Element);
 choices!(FigureFormat,"original"=>Original,"tiff"=>Tiff,"png"=>Png);
 choices!(Package,"zip"=>Zip,"pmc"=>Pmc,"meca"=>Meca);

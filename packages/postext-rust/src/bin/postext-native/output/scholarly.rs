@@ -132,6 +132,7 @@ pub fn publish(book: &Book, doc: &Document, args: &Args, report: &mut Report) ->
     v.bits_version = choice(args, "bits-version")?.unwrap_or_default();
     v.profile = choice(args, "profile")?.unwrap_or_default();
     v.references = choice(args, "references")?.unwrap_or_default();
+    v.reference_style = choice(args, "citation-style")?.unwrap_or(scholarly::ReferenceStyle::Configured);
     v.math = choice(args, "math")?.unwrap_or_default();
     v.figure_format = choice(args, "figures")?.unwrap_or(if v.profile == Profile::Pmc {
         FigureFormat::Png

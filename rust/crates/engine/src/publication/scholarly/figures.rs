@@ -213,7 +213,8 @@ impl Writer<'_> {
         {
             v += &text("label", &label.caption.replace('\u{a0}', " "));
         }
-        let caption = self.snippet(&scalar(&r["caption"]), " ")?;
+        let caption =
+            self.snippet_at(&scalar(&r["caption"]), " ", super::references::Address::Resource(key, "caption"))?;
         if !caption.is_empty() {
             v += &node("caption", node("p", caption));
         }
@@ -222,7 +223,10 @@ impl Writer<'_> {
             v += &alt;
             v += &self.table(&r["table"]["model"])?;
             if let Some(note) = r["note"].as_str() {
-                v += &node("table-wrap-foot", node("p", self.snippet(note, "<break/>")?));
+                v += &node(
+                    "table-wrap-foot",
+                    node("p", self.snippet_at(note, "<break/>", super::references::Address::Resource(key, "note"))?),
+                );
             }
             return Ok(tag("table-wrap", &[("id", &id)], v));
         }
@@ -256,7 +260,7 @@ impl Writer<'_> {
         if !self.authoring
             && let Some(note) = r["note"].as_str()
         {
-            v += &node("attrib", self.snippet(note, "; ")?);
+            v += &node("attrib", self.snippet_at(note, "; ", super::references::Address::Resource(key, "note"))?);
         }
         Ok(tag("fig", &[("id", &id), ("fig-type", if kind == "video" { "video" } else { "" })], v))
     }

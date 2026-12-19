@@ -2,6 +2,7 @@ use super::{
     MathMode, Profile,
     document::{Footnote, Writer},
     metadata::s,
+    references::Address,
     xml::{escape, group, node, tag, text},
 };
 use crate::{
@@ -97,7 +98,7 @@ impl Writer<'_> {
                 content: String::new(),
             });
             let b = self.book.chapters[block.chapter].block(block.index).ok_or(Error::InvalidPosition)?;
-            let content = self.inline(&b.text)?;
+            let content = self.inline(&b.text, Address::Text(block))?;
             if self.authoring {
                 return Ok(tag("fn", &[("id", &id)], node("p", content)));
             }
@@ -163,7 +164,7 @@ impl Writer<'_> {
         );
         escape(authored.unwrap_or(key))
     }
-    fn cite(&mut self, raw: &str) -> String {
+    fn cite(&mut self, raw: &str, address: Address<'_>, span: usize) -> String {
         let mut keys = crate::citations::keys(raw);
         if let Some(key) = keys.next()
             && keys.next().is_none()
@@ -178,7 +179,7 @@ impl Writer<'_> {
                 return self.reference(key, &Attributes::new());
             }
         }
-        self.citations.xref(raw, &mut self.ids)
+        self.citations.xref(raw, &mut self.ids, address, span)
     }
     fn link(&self, href: &str, value: String) -> String {
         if href.is_empty() {
@@ -197,7 +198,7 @@ impl Writer<'_> {
         }
         tag("ext-link", &[("ext-link-type", "uri"), ("xlink:href", href)], value)
     }
-    pub fn inline(&mut self, input: &Text) -> Result<String> {
+    pub fn inline(&mut self, input: &Text, address: Address<'_>) -> Result<String> {
         if self.recursion >= 48 {
             return Err(Error::Limit("scholarly inline depth"));
         }
@@ -205,7 +206,7 @@ impl Writer<'_> {
         let mut out = String::new();
         let mut href = "";
         let mut run = String::new();
-        for (span, raw) in input.runs() {
+        for (i, (span, raw)) in input.runs().enumerate() {
             self.guard(out.len() + run.len())?;
             let next = if let Inline::Link(dest) = &span.role { dest.as_ref() } else { "" };
             if next != href {
@@ -216,7 +217,7 @@ impl Writer<'_> {
                 Inline::Math(tex) => node("inline-formula", self.formula(tex, false)),
                 Inline::Reference(key) => self.reference(key, &span.attrs),
                 Inline::Footnote(key) => self.footnote(key)?,
-                Inline::Citation(raw) => self.cite(raw),
+                Inline::Citation(raw) => self.cite(raw, address, i),
                 Inline::Object(_, alt) => escape(alt),
                 _ => marked(span, raw),
             };
@@ -227,9 +228,12 @@ impl Writer<'_> {
         Ok(out)
     }
     pub fn snippet(&mut self, raw: &str, sep: &str) -> Result<String> {
+        self.snippet_at(raw, sep, Address::Other)
+    }
+    pub fn snippet_at(&mut self, raw: &str, sep: &str, address: Address<'_>) -> Result<String> {
         let mut out = String::new();
         for l in raw.replace("\\\\", "\n").replace("\\\n", "\n").lines() {
-            let value = self.inline(&Parser::snippet(l.trim(), self.book.document.config()))?;
+            let value = self.inline(&Parser::snippet(l.trim(), self.book.document.config()), address)?;
             if !out.is_empty() && !value.is_empty() {
                 out += sep;
             }

@@ -94,6 +94,15 @@ pub enum MathMode {
     /// Provide MathML annotated with the TeX.
     MathMl,
 }
+/// The citation policy is independent of the selected XML representation.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Default)]
+pub enum ReferenceStyle {
+    /// Sequence in first-use order, preserving the original native wire contract.
+    #[default]
+    Numbered,
+    /// Apply the edition's CSL configuration, including a custom style.
+    Configured,
+}
 /// Structured and formatted bibliographic reference forms.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Default)]
 pub enum References {
@@ -141,6 +150,8 @@ pub struct Options {
     pub math: MathMode,
     /// Citation encoding.
     pub references: References,
+    /// Citation formatting and bibliography order.
+    pub reference_style: ReferenceStyle,
     /// Desired image encoding. Unsupported conversions retain the original
     /// and generate a diagnostic.
     pub figure_format: FigureFormat,

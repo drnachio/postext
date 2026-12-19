@@ -64,7 +64,7 @@ impl<'a> Writer<'a> {
                 h.xml_id.clone(),
                 h.title.clone(),
                 if p.front { String::new() } else { h.number.clone() },
-                self.inline(&i.b.text)?,
+                self.inline(&i.b.text, super::references::Address::Text(i.id))?,
             )
         } else {
             (self.ids.fresh("chapter"), String::new(), String::new(), String::new())

@@ -687,6 +687,8 @@ fn deliver(book: &Document) -> postext_engine::Result<Vec<u8>> {
     let source = book.manuscript()?;
     let mut options = ExportOptions::default();
     options.scholarly.profile = Profile::Pmc;
+    options.scholarly.reference_style =
+        postext_engine::publication::scholarly::ReferenceStyle::Configured;
     options.scholarly.asset_dir = "figures".into();
     let result = source.scholarly(Format::Jats, &options)?;
     for issue in &result.findings {
@@ -756,3 +758,30 @@ before accepting an edition. The catalog is discoverable via `styles()`,
 its identifier for custom formatting. See [coverage and limitations](../../migration/CONFORMANCE.md#native-csl-and-book-extraction).
 Ship `citations::csl::notices()?` and `citations::csl::CLDR_LICENSE` with
 redistributed copies of the associated data.
+
+With `publication`, use `document.manuscript()?.citations()?` to interpret
+the edition's own settings. Hold the manuscript while borrowing the result.
+
+```rust
+use postext_engine::{Document, Result};
+
+fn reference_text(doc: &Document, id: &str) -> Result<Option<String>> {
+    let source = doc.manuscript()?;
+    let citations = source.citations()?;
+    Ok(citations.entry(id).map(|entry| entry.body.plain()))
+}
+```
+
+`Edition::marker(block, span)` addresses an occurrence by the original
+source span. `Edition::caption(id, "caption", span)` also accepts `"note"`
+for the note of a resource. `Edition::section` exposes the local list
+when chapter numbering is active. The edition retains the normalized
+metadata if the presentation policy hides a DOI. Cancellation and errors
+never populate the manuscript cache.
+
+For JATS and BITS set `options.scholarly.reference_style` to
+`ReferenceStyle::Configured` to reuse that edition. `ReferenceStyle::Numbered`
+preserves the original native library default. The native CLI selects
+`Configured` by default. In scholarly XML the title of the reference list
+comes from the article language or an explicit book heading. Use
+`Edition::title` for the separate page-layout bibliography title.

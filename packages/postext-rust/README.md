@@ -120,8 +120,11 @@ original files. A separate `--crossref deposit.xml` requires the DOI in the
 article and the depositor and registrant flags in `--help`. The command
 writes the file locally. Choose `--timestamp YYYYMMDDhhmmss` or set
 `SOURCE_DATE_EPOCH` for a reproducible deposit. The CLI uses UTC now if
-both values are omitted. The current native writer uses numbered citations.
-The legacy CSL processor can produce different labels and bibliographies.
+both values are omitted. The command applies the edition's CSL citation
+settings by default, including citation markers in figure captions. Pass
+`--citation-style numbered` to request first-use numbering and plain
+bibliographic entries. `--references` independently selects element,
+mixed or both XML representations.
 
 The `brf` command also accepts `--format pef` or an output ending in
 `.pef`. Both braille formats use the logical source without print fonts

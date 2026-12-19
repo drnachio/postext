@@ -193,3 +193,51 @@ fn explicit_and_others_and_doi() {
     assert_eq!(html.matches("10.1038/s41586-021-03819-2").count(), 2);
     assert!(!html.contains("doi:"));
 }
+
+#[test]
+fn language_specific_name_delimiters_preserve_the_style_rule() {
+    let mut item = b("a", "Reading");
+    item["author"] = json!([{"family":"López","given":"María"},{"family":"Ruiz","given":"Eva"}]);
+    let cite = group("[@a]");
+    let entries = |style: &str, work: &Value| {
+        Processor::new(style, "zh-CN")
+            .unwrap()
+            .process(std::slice::from_ref(work), std::slice::from_ref(&cite), None)
+            .unwrap()
+            .bibliography
+            .entries[0]
+            .body
+            .plain()
+    };
+    assert!(entries("chicago-author-date", &item).contains(", 和"));
+    item["author"].as_array_mut().unwrap().push(json!({"family":"Tan","given":"Wei"}));
+    assert!(entries("ieee", &item).contains("Ruiz和W. Tan"));
+}
+#[test]
+fn edition_resolves_numbering_across_authored_sections() {
+    let source = Document::markdown(
+        "# First\n\n[@x; @y; @z]\n\n# Second\n\n[@y, p. 12] [@x].\n\n:::references{format=bibtex}\n@book{x, author={Chen, Chao},title={First},year=2018}\n@book{y, author={Cole, Les},title={Second},year=2019}\n@book{z, author={Garcia, María},title={Third},year=2020}\n:::\n",
+    );
+    let chapter = source.parse(0).unwrap();
+    let partial = || Context::from_chapters([&chapter]).unwrap();
+    let mut config = json!({"style":"ieee","marker":"parentheses","numbering":"chapter"});
+    let e = Edition::prepare(partial(), &config, "es-MX", &CancellationToken::new()).unwrap();
+    assert!(e.numeric());
+    assert_eq!(e.title(), "Referencias");
+    assert_eq!(e.section(0).unwrap().len(), 3);
+    assert_eq!(e.section(1).unwrap()[0].id, "y");
+    assert_eq!(e.output().citations[0].plain(), "(1–3)");
+    assert_eq!(e.output().citations[1].plain(), "(1, p.\u{a0}12)");
+    assert_eq!(e.output().citations[2].plain(), "(2)");
+    config["marker"] = json!("superscript");
+    config["collapseRanges"] = json!(false);
+    let e = Edition::prepare(partial(), &config, "en", &CancellationToken::new()).unwrap();
+    assert_eq!(e.output().citations[0].html(), "<sup>1,2,3</sup>");
+    assert_eq!(bibliography_title("sr-Latn-RS"), "Literatura");
+    assert_eq!(bibliography_title("zh-Hant-HK"), "參考文獻");
+    assert_eq!(bibliography_title("ml-IN"), "ഗ്രന്ഥസൂചി");
+    assert!(matches!(
+        Edition::prepare(partial(), &json!({"style":"custom"}), "en", &CancellationToken::new()),
+        Err(Error::Configuration(_))
+    ));
+}
