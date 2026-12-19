@@ -15,6 +15,9 @@ pub(super) struct Input {
     pub breaks: Vec<Opportunity>,
     pub clusters: Vec<u32>,
     pub hidden: Vec<usize>,
+    pub stacked: Vec<u32>,
+    pub fixed: Vec<u32>,
+    scripts: Vec<(Range<usize>, f64)>,
 }
 
 fn linguistic<'a>(lang: &mut Languages, word: &'a str, style: &ParagraphStyle) -> Result<Cow<'a, str>> {
@@ -39,6 +42,9 @@ impl Input {
         self.breaks.clear();
         self.clusters.clear();
         self.hidden.clear();
+        self.stacked.clear();
+        self.fixed.clear();
+        self.scripts.clear();
         let mut original = offset;
         if raw.len() > 16 << 20 || text.units() > u32::MAX as usize {
             return Err(Error::Limit("paragraph length"));
@@ -134,6 +140,29 @@ impl Input {
             if start < end {
                 let bold = span.marks.bold || matches!(span.role, Inline::Reference(_));
                 self.span(start..end, bold, span.marks.italic);
+                let shift = match &span.role {
+                    Inline::Footnote(_) if !style.note_inline => -0.333,
+                    Inline::Mark(name) if &**name == "sup" => -0.333,
+                    Inline::Mark(name) if &**name == "sub" => 0.15,
+                    Inline::Mark(name) if &**name == "fixed-gap" => {
+                        self.fixed.push(start as u32);
+                        0.0
+                    }
+                    _ => 0.0,
+                };
+                if shift != 0.0 {
+                    self.spans.last_mut().unwrap().font_slot += 4;
+                    let mut amount = shift;
+                    if let Some((prev, last)) = self.scripts.last_mut()
+                        && prev.end == start
+                        && *last * shift < 0.
+                        && self.stacked.last().copied() != Some(prev.start as u32)
+                    {
+                        self.stacked.push(start as u32);
+                        if amount > 0. { amount = 0.25 } else { *last = 0.25 }
+                    }
+                    self.scripts.push((start..end, amount));
+                }
             }
             next = end;
         }
@@ -143,6 +172,12 @@ impl Input {
         Ok(())
     }
 
+    pub fn shift(&self, at: usize) -> f64 {
+        self.scripts
+            .get(self.scripts.partition_point(|(range, _)| range.end <= at))
+            .filter(|(range, _)| range.contains(&at))
+            .map_or(0., |p| p.1)
+    }
     fn add_break(&mut self, bare: bool) {
         let at = self.units.len() as u32;
         if let Some(last) = self.breaks.last_mut()

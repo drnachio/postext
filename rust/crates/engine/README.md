@@ -341,3 +341,10 @@ text after reservations and balancing. `used` is the occupied depth
 in that area. Explicit inline objects stay in the main flow. A reference
 can point to both a text fragment and an illustration. Resolve all
 placements through `Snapshot::locations` when following a source block.
+
+A page's `note_areas` exposes the separator and the range of its
+definition fragments. `Page::notes` yields individual fragments in
+reading order. Their source points to the Markdown definition. A
+continuation retains the same block identity across frames. A note
+anchored to a column is excluded from that column's main text depth.
+A chapter-end note participates in the body flow.

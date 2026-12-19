@@ -194,6 +194,7 @@ pub(super) fn set(
                 return Ok(None);
             }
             let slot = usize::from(flags & CJK_SEG_FLAG_BOLD != 0) + 2 * usize::from(flags & CJK_SEG_FLAG_ITALIC != 0);
+            let slot = slot + if input.shift(at) != 0. { 4 } else { 0 };
             let mut piece = Piece::new(at..end, slot, 0, flags & CJK_SEG_FLAG_IS_SPACE != 0, f[0]);
             piece.rotation = u8::from(vertical && flags & CJK_SEG_FLAG_ORIENT_SIDEWAYS != 0);
             piece.combined = flags & CJK_SEG_FLAG_TCY != 0;

@@ -214,7 +214,7 @@ pub fn mark_kashida_capacity(
     max_length_px: f64,
 ) -> bool {
     let tatweel = [TATWEEL_U16];
-    let mut unit_cap = [-1.0_f64; 4];
+    let mut unit_cap = [-1.0_f64; 8];
 
     for t in tokens.iter_mut() {
         if t.is_space {
@@ -301,8 +301,8 @@ pub fn justify_lines_with_kashida(
     scratch: &mut KashidaLineScratch,
 ) -> bool {
     let tatweel = [TATWEEL_U16];
-    let mut cached_unit = [-1.0_f64; 4];
-    let mut cached_max = [0_u32; 4];
+    let mut cached_unit = [-1.0_f64; 8];
+    let mut cached_max = [0_u32; 8];
 
     for (li, line) in lines.iter_mut().enumerate() {
         if line.is_last_line || line.seg_count == 0 {

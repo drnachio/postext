@@ -23,6 +23,10 @@ pub struct Opportunity {
 pub struct NativeBreaks<'a> {
     pub points: &'a [Opportunity],
     pub separate_pieces: bool,
+    /// Start of the second adjacent script set over the first.
+    pub stacked: &'a [u32],
+    /// Fixed mark-to-text gaps which must not justify or break.
+    pub fixed: &'a [u32],
 }
 
 /// A borrowed composition. All offsets are valid only until the measurer
@@ -339,6 +343,26 @@ impl RichParagraphMeasurer {
 
         if self.tok_scratch.tokens.is_empty() {
             return u32::MAX;
+        }
+
+        // Two adjacent scripts share a pen. The first run still emits
+        // glyphs and owns its source, but only the wider advance contributes.
+        if let Some(native) = breaks {
+            let tokens = &mut self.tok_scratch.tokens;
+            for &at in native.stacked {
+                let j = tokens.partition_point(|t| t.start < at);
+                if j > 0
+                    && j < tokens.len()
+                    && tokens[j].start == at
+                    && tokens[j - 1].start + tokens[j - 1].len == at
+                    && (tokens[j - 1].font_slot & tokens[j].font_slot & 4) != 0
+                    && tokens[j - 1].bp_count == 0
+                    && tokens[j].bp_count == 0
+                {
+                    tokens[j].width = tokens[j].width.max(tokens[j - 1].width);
+                    tokens[j - 1].width = 0.0;
+                }
+            }
         }
 
         // 3. Greedy path OR Knuth–Plass optimal path.

@@ -231,3 +231,37 @@ layout or disk I/O is included.
 | 1.2 reflowable | 3.386 / 3.750 / 4.415 | 3.163 / 3.618 / 4.230 |
 | 2004 fixed | 2.637 / 2.842 / 2.905 | 2.349 / 2.627 / 3.610 |
 | 2004 reflowable | 3.768 / 4.219 / 5.207 | 3.464 / 3.893 / 4.212 |
+
+## Markers and note bands
+
+The 24 inputs include citations at explicit breaks, paragraph splits,
+a long note, numbering feedback, emphasis, scripts and separator styles.
+The host benchmark invokes `buildDocument` with pre-registered faces.
+The Rust test invokes `Engine::compose` with a pre-opened document.
+These both include Markdown parsing and full layout. The initial Rust
+version also rebuilds language tables and resolves styles in every new
+session. Neither includes creation of the application font library.
+There are five unrecorded warm-ups and 101 timed calls per case.
+These are warm-process measurements, not cold CLI or editor keystrokes.
+
+```sh
+for kind in wasm native
+do
+  POSTEXT_ENGINE="$kind" node rust/migration/layout-host.mjs --notes-bench > "times-$kind.json"
+done
+cargo build --manifest-path rust/Cargo.toml --release --locked -p postext-engine --example note_probe
+rust/target/release/examples/note_probe --bench < notes-wasm.ndjson 2> timings.log
+```
+
+All times in this table are p50 / p95 / p99 in milliseconds on the
+reference M4. Full series of case summaries in
+[host WASM](baseline/notes-wasm.json), [host addon](baseline/notes-native.json)
+and [initial Rust](results/notes/initial.json). A shorter tail in one
+sample does not establish a general latency bound.
+
+| Case | 1.149.1 WASM | 1.149.1 addon | Initial Rust |
+| --- | --- | --- | --- |
+| One note | 0.305 / 0.957 / 1.499 | 0.291 / 0.873 / 1.212 | 0.603 / 0.718 / 0.778 |
+| Renumber | 0.266 / 0.378 / 3.948 | 0.232 / 0.462 / 3.586 | 0.728 / 0.940 / 1.310 |
+| Long note | 0.219 / 0.303 / 0.426 | 0.214 / 0.290 / 0.315 | 0.720 / 0.845 / 0.926 |
+| Split paragraph | 0.281 / 0.421 / 0.563 | 0.275 / 0.372 / 0.494 | 0.810 / 1.170 / 1.572 |

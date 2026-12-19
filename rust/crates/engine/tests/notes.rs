@@ -1,0 +1,143 @@
+use postext_engine::{Chapter, Document, Edit, Engine, Error, Page, Snapshot, vdt::Role};
+use serde_json::{Value, json};
+const ROMAN: &[u8] = include_bytes!("../../../../packages/postext-cli/fonts/EBGaramond-400.ttf");
+fn engine() -> Engine {
+    let mut e = Engine::new();
+    e.register_font("EB Garamond", ROMAN).unwrap();
+    e
+}
+fn book(s: &str, config: Value) -> Document {
+    Document::book("Notes", "en", vec![Chapter::new("x.md", "Chapter", s)], config).unwrap()
+}
+fn compose(s: &str, notes: Value) -> Snapshot {
+    engine().compose(&book(s, json!({"footnotes":notes,"layout":{"layoutType":"single"}}))).unwrap()
+}
+fn near(a: f64, b: f64) {
+    assert!((a - b).abs() < 0.001, "{a} != {b}")
+}
+#[test]
+fn notes_are_reserved_once_and_keep_the_definition_source() {
+    let source = "A sentence.[^a] Cited again.[^a]\n\n[^a]: A short note.";
+    let v = compose(source, json!({}));
+    let p = v.page(0).unwrap();
+    assert_eq!(p.notes().count(), 1);
+    assert_eq!(p.floats().count(), 0);
+    let note = p.notes().next().unwrap();
+    assert_eq!(note.lines[0].text(), "1\u{2002}A short note.");
+    let r = v.line_source(note, &note.lines[0]).unwrap();
+    assert_eq!(&source[r.bytes()], "A short note.");
+    assert_eq!(p.note_areas.len(), 1);
+    let area = &p.note_areas[0];
+    assert_eq!(area.fragments, 1..2);
+    near(area.bounds.y, p.columns[0].flow_bounds.bottom());
+    near(area.bounds.bottom(), p.content.bottom());
+    near(area.bounds.height, 65.4166666667);
+    let rule = area.rule.unwrap().0;
+    near(rule.width, p.content.width * 0.3);
+    near(rule.height, 0.5 * v.styles().page.dpi / 72.);
+    near(p.columns[0].used, 50.);
+    assert_eq!(v.locations(note.block).len(), 1);
+    assert_eq!(v.fragment(v.locations(note.block)[0]), Some(note));
+}
+#[test]
+fn note_numbers_follow_their_actual_page_and_column() {
+    let s = "Before.[^a]\n\n:::columnbreak\n\nAfter.[^b]\n\n[^a]: A note.\n\n[^b]: A second note.";
+    for (numbering, expected) in [("column", "*"), ("page", "**"), ("document", "**")] {
+        let d = book(
+            s,
+            json!({"footnotes":{"numbering":numbering,"numberFormat":"symbols","symbols":["*"],"markerTemplate":"({n})"}}),
+        );
+        let result = engine().compose(&d).unwrap();
+        assert_eq!(result.page_count(), 1);
+        assert!(result.statistics().converged);
+        let page = result.page(0).unwrap();
+        assert_eq!(page.note_areas.len(), 2);
+        let first = page.notes().next().unwrap();
+        assert_eq!(first.column, 0);
+        let next = page.notes().nth(1).unwrap();
+        assert_eq!(next.column, 1);
+        assert_eq!(next.lines[0].text(), format!("({expected})\u{2002}A second note."));
+        assert_eq!(page.fragments[1].lines[0].text(), format!("After.({expected})"));
+        if numbering == "column" {
+            assert_eq!(result.statistics().passes, 2);
+        }
+    }
+}
+#[test]
+fn chapter_end_follows_text_or_aligns_last_line_to_foot() {
+    let s = "One note.[^a] Then another[^b].\n\n[^a]: A note.\n\n[^b]: Another small note.";
+    for (align, top) in [("foot", 2531.75853), ("text", 316.22047)] {
+        let v = compose(s, json!({"placement":"chapterEnd","chapterEndAlign":align}));
+        let page = v.page(0).unwrap();
+        let first = page.notes().next().unwrap();
+        assert!(!first.floating);
+        near(first.bounds.y, top);
+        near(page.columns[0].used, 150.);
+        let last = page.notes().last().unwrap();
+        if align == "foot" {
+            near(last.lines[0].bounds.bottom(), page.content.bottom());
+        }
+    }
+}
+#[test]
+fn sub_and_superscript_share_one_advance_and_keep_two_source_ranges() {
+    let s = "A term T~0~^2^ and one T^2^~0~.";
+    let v = compose(s, json!({}));
+    let line = &v.page(0).unwrap().fragments[0].lines[0].line;
+    near(line.natural, 282.7895);
+    let mut origin = vec![];
+    for run in line.runs.iter().filter(|r| r.size < v.styles().body.text.size) {
+        let g = line.glyphs[run.glyphs.start];
+        near(run.size, 0.583 * v.styles().body.text.size);
+        assert_eq!(&s[g.source()], &line.text[run.text.clone()]);
+        origin.push(g.origin);
+    }
+    assert_eq!(origin.len(), 4);
+    near(origin[0].x, origin[1].x);
+    near(origin[2].x, origin[3].x);
+    assert!(origin[0].y > origin[1].y && origin[2].y < origin[3].y);
+}
+#[test]
+fn long_notes_continue_without_losing_text_or_overlapping_body() {
+    let note = "The light it gave was small, but enough to find the step. ".repeat(48);
+    let s = format!("A sentence.[^a]\n\n[^a]: {note}");
+    let d = book(
+        &s,
+        json!({"page":{"height":{"value":8,"unit":"cm"},"width":{"value":10,"unit":"cm"}},"layout":{"layoutType":"single"},"bodyText":{"hyphenation":{"enabled":false}}}),
+    );
+    let mut engine = engine();
+    let v = engine.compose(&d).unwrap();
+    assert!(v.page_count() > 1);
+    let mut word_count = 0;
+    let mut expected = 0;
+    for page in v.pages() {
+        for n in page.notes() {
+            assert_eq!(n.first_line, expected);
+            expected += n.lines.len();
+            assert!(n.bounds.bottom() <= page.content.bottom() + 0.001);
+            for f in page.fragments.iter().filter(|f| !matches!(f.role, Role::Note(_))) {
+                assert!(!n.bounds.intersects(f.bounds));
+            }
+            word_count += n.lines.iter().map(|l| l.text().split_whitespace().count()).sum::<usize>();
+        }
+    }
+    assert_eq!(word_count, note.split_whitespace().count() + 1);
+    engine.options_mut().max_pages = 1;
+    assert!(matches!(engine.compose(&d), Err(Error::Limit(_))));
+}
+#[test]
+fn editing_a_definition_moves_the_note_and_preserves_old_pages() {
+    let s = "First.[^x]\n\n:::pagebreak\n\nAfter.\n\n[^x]: Small.";
+    let engine = engine();
+    let mut session = engine.session(book(s, json!({"layout":{"layoutType":"single"}}))).unwrap();
+    let v = session.compose().unwrap();
+    let first = v.page(0).unwrap().notes().next().unwrap().bounds.y;
+    let a = s.find("Small").unwrap();
+    let update = session.edit(Edit::new(&v, 0, a..a + 5, &"A longer note with many words. ".repeat(12))).unwrap();
+    let changed = &update.snapshot;
+    assert!(changed.page(0).unwrap().notes().next().unwrap().bounds.y < first);
+    near(v.page(0).unwrap().notes().next().unwrap().bounds.y, first);
+    assert_eq!(changed.pages().flat_map(Page::notes).count(), 1);
+    assert!(changed.pages().eq(engine.compose(changed.document()).unwrap().pages()));
+    assert!(update.damage.iter().any(|d| d.page == 0));
+}

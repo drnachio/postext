@@ -511,8 +511,8 @@ pub fn tokenize_spans(
             }
         }
     }
-    let mut span_space_w = [-1.0_f64; 4];
-    let mut span_hyphen_w = [-1.0_f64; 4];
+    let mut span_space_w = [-1.0_f64; 8];
+    let mut span_hyphen_w = [-1.0_f64; 8];
     let space_u16 = [0x0020_u16];
     let hyphen_u16 = [0x002D_u16];
 
@@ -522,7 +522,10 @@ pub fn tokenize_spans(
         if s_len == 0 {
             continue;
         }
-        if s_start > text.len() || s_len > text.len() - s_start || span.font_slot >= 4 {
+        if s_start > text.len()
+            || s_len > text.len() - s_start
+            || span.font_slot >= if supplied.is_some() { 8 } else { 4 }
+        {
             return false;
         }
         let s_end = s_start + s_len;
@@ -568,7 +571,7 @@ pub fn tokenize_spans(
             let (p_start, p_end, is_sp) = sc.parts[pi];
             let part = &text[p_start..p_end];
 
-            if is_sp {
+            if is_sp && !supplied.is_some_and(|n| n.fixed.binary_search(&(p_start as u32)).is_ok()) {
                 let mut w = if part.len() == 1 && part[0] == 0x20 && cfg.letter_spacing_px == 0.0 {
                     if span_space_w[font_idx] < 0.0 {
                         let Some(m) = cache.measure(reg, font, &space_u16, false, false) else {

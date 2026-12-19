@@ -1,5 +1,6 @@
 //! Sparse head and foot reservations. Floating objects and their texts
 //! are measured once. Passes move references to these measurements.
+mod notes;
 use super::FlowRunConfig;
 use super::{FlowFrame, Geometry, Item, Pagination, Slice, placement_with};
 use crate::{
@@ -20,6 +21,7 @@ pub(super) struct Space {
     bands: BTreeMap<(u32, u32), Band>,
     frames: Vec<FlowFrame>,
     placed: Vec<Slice>,
+    notes: notes::Reservations,
 }
 impl Space {
     fn slot(&self, page: u32, column: u32) -> Band {
@@ -98,12 +100,14 @@ struct Pending {
 }
 pub(super) struct Floats {
     queue: Vec<Pending>,
+    notes: Vec<notes::Citation>,
     regular: usize,
 }
 impl Floats {
-    pub fn collect(items: &mut Vec<Item>, plan: &Geometry<'_>) -> Self {
+    pub fn collect(items: &mut Vec<Item>, plan: &crate::layout::Plan<'_>) -> Self {
         let mut queue = vec![];
         let mut extra = vec![];
+        let mut notes = notes::take(items, plan, &mut extra);
         let mut regular = 0;
         let mut previous = None;
         let grid = plan.styles.body.text.leading;
@@ -142,11 +146,14 @@ impl Floats {
             regular += 1;
             true
         });
+        for n in &mut notes {
+            n.item += regular;
+        }
         for f in &mut queue {
             f.item += regular;
         }
         items.extend(extra);
-        Self { queue, regular }
+        Self { queue, regular, notes }
     }
 
     fn reserve(
@@ -238,9 +245,13 @@ impl Floats {
                 first = false;
             }
         }
-        for (&(page, column), b) in &space.bands {
-            space.frames.push(FlowFrame { page, column, height: (height - b.head - b.foot).max(0.) });
+        notes::reserve(plan, &self.notes, items, flow, previous, &mut space, job)?;
+        let mut limits = space.notes.limits.clone();
+        for (&frame, b) in &space.bands {
+            let depth = (height - b.head - b.foot).max(0.);
+            limits.entry(frame).and_modify(|h| *h = h.min(depth)).or_insert(depth);
         }
+        space.frames = limits.into_iter().map(|((page, column), height)| FlowFrame { page, column, height }).collect();
         Ok(space)
     }
 
@@ -254,13 +265,14 @@ impl Floats {
         let regular = &items[..self.regular];
         let mut space = Space::default();
         let mut body = placement_with(plan, regular, &space, job)?;
-        if self.queue.is_empty() {
+        if self.queue.is_empty() && self.notes.is_empty() {
             return Ok(body);
         }
         let mut stable = false;
         for _ in 0..8 {
             let next = self.reserve(plan, items, &body, &space, job)?;
-            if next.bands == space.bands {
+            if next.bands == space.bands && next.frames == space.frames {
+                space = next;
                 stable = true;
                 break;
             }
@@ -268,7 +280,10 @@ impl Floats {
             space = next;
         }
         if !stable {
-            diagnostics.push(Diagnostic::warning("float-convergence", "float anchors did not settle in eight passes"));
+            diagnostics.push(Diagnostic::warning(
+                "float-convergence",
+                "figure or note anchors did not settle in eight passes",
+            ));
         }
         body.slices.append(&mut space.placed);
         body.space = space;

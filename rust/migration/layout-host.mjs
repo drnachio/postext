@@ -1,5 +1,6 @@
 // Measure the public layout API with explicit font bytes. The engine is
 // independent of this maintenance tool and never runs it.
+import * as notes from './notes.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -125,15 +126,31 @@ function run(id,markdown,config) {
   const t = performance.now();
   const result = p.buildDocument({markdown},config);
   const ms = performance.now() - t;
-  const reference = project(result);
+  const reference = process.argv[2]==='--notes' ? notes.project(result) : project(result);
   if (process.argv[2]==='--paint'||process.argv[2]==='--paint-measured') reference.paint=paint(result);
   if (process.argv[2]==='--interaction') reference.interaction=interactions(result,markdown);
   console.log(JSON.stringify({id,markdown,config,reference,missing:[...missing]}));
-  console.error(JSON.stringify({id,ms,lines:reference.lines.length,pages:reference.pages.length,missing:[...missing]}));
+  console.error(JSON.stringify({id,ms,lines:reference.lines.length,pages:result.pages.length,missing:[...missing]}));
 }
-if (process.argv[2]==='--stdin') {
+if(process.argv[2]==='--notes-bench') {
+  const cases=notes.cases;
+  const n=101, quantile=(a,p)=>a[Math.ceil(a.length*p)-1];
+  const measurements=[];
+  for(const [id,markdown,config] of cases){
+    for(let i=0;i<5;i++) p.buildDocument({markdown},config);
+    let elapsed=[];
+    for(let i=0;i<n;i++){
+      const start=performance.now();
+      p.buildDocument({markdown},config);
+      elapsed.push(performance.now()-start);
+    }
+    elapsed.sort((a,b)=>a-b);
+    measurements.push({id,p50:quantile(elapsed,.5),p95:quantile(elapsed,.95),p99:quantile(elapsed,.99)});
+  }
+  console.log(JSON.stringify({version:p.POSTEXT_VERSION,engine:p.activeEngineKind(),node:process.version,n,unit:'ms',warmup:5,measurements},null,2));
+} else if (process.argv[2]==='--stdin') {
   for await (const line of createInterface({input:process.stdin})) {
     const {id,markdown,config}=JSON.parse(line);
     run(id,markdown,config);
   }
-} else for(const args of cases) run(...args);
+} else for(const args of (process.argv[2]==='--notes'?notes.cases:cases)) run(...args);

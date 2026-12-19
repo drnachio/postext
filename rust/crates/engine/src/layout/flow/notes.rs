@@ -1,0 +1,76 @@
+//! Expose the note area and its visible separator from the same geometry.
+use crate::{
+    Color, Column, Fragment, Point, Styles,
+    style::dim,
+    vdt::{NoteArea, Role},
+};
+use std::sync::Arc;
+pub(super) fn finish(styles: &Styles, columns: &[Column], fragments: &mut [Fragment]) -> Vec<NoteArea> {
+    let mut areas = Vec::new();
+    if !fragments.iter().any(|f| matches!(f.role, Role::Note(_))) {
+        return areas;
+    }
+    let cfg = &styles.settings["footnotes"];
+    let sep = &cfg["separator"];
+    let dpi = styles.page.dpi;
+    let mode = styles.page.writing;
+    let size = styles.body.text.size;
+    let above = dim(&cfg["spaceAbove"], dpi, size, 0.).max(0.);
+    let below = dim(&cfg["spaceBelowRule"], dpi, size, 0.).max(0.);
+    let thickness = if sep["enabled"] != false { dim(&sep["lineWidth"], dpi, size, 0.).max(0.) } else { 0. };
+    let fraction = sep["width"].as_f64().unwrap_or(0.3).clamp(0., 1.);
+    let color = Color::read(&sep["color"], styles.note.text.color);
+    let mut i = 0;
+    while i < fragments.len() {
+        let start = i;
+        let f = &fragments[i];
+        let column = f.column;
+        if !matches!(f.role, Role::Note(_)) {
+            i += 1;
+            continue;
+        }
+        let endnote = !f.floating;
+        while i < fragments.len() && fragments[i].column == column && matches!(fragments[i].role, Role::Note(_)) {
+            i += 1;
+        }
+        let frame = columns[column].bounds;
+        let group = &mut fragments[start..i];
+        let advance = mode.measure(frame);
+        let y = |f: &Fragment| match mode {
+            crate::WritingMode::VerticalRl => frame.right() - f.bounds.right(),
+            crate::WritingMode::VerticalLr => f.bounds.x - frame.x,
+            _ => f.bounds.y - frame.y,
+        };
+        let last = group.last().unwrap();
+        let bottom = y(last) + mode.depth(last.bounds);
+        let mut delta = 0.;
+        if endnote && cfg["chapterEndAlign"] != "text" {
+            let ink = y(last) + last.lines.iter().map(|l| mode.depth(l.bounds)).sum::<f64>();
+            delta = (mode.depth(columns[column].flow_bounds) - ink).max(0.);
+            let offset = match mode {
+                crate::WritingMode::VerticalRl => Point::new(-delta, 0.),
+                crate::WritingMode::VerticalLr => Point::new(delta, 0.),
+                _ => Point::new(0., delta),
+            };
+            for f in group.iter_mut() {
+                f.bounds = f.bounds.translate(offset);
+                for line in Arc::make_mut(&mut f.lines) {
+                    line.bounds = line.bounds.translate(offset);
+                }
+            }
+        }
+        let line_top = y(&group[0]) - below - thickness;
+        let top = line_top - if endnote { 0. } else { above };
+        let rule = (thickness > 0. && fraction > 0.)
+            .then(|| (mode.physical(frame, 0., line_top, advance * fraction, thickness), color));
+        if !endnote || rule.is_some() {
+            areas.push(NoteArea {
+                column,
+                fragments: start..i,
+                bounds: mode.physical(frame, 0., top, advance, bottom + delta - top),
+                rule,
+            });
+        }
+    }
+    areas
+}

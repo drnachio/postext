@@ -261,6 +261,19 @@ pub enum PageRole {
     Cover,
 }
 
+/// A stack of footnotes or endnotes in one frame.
+#[derive(Clone, Debug, PartialEq)]
+pub struct NoteArea {
+    /// Principal frame in reading order.
+    pub column: usize,
+    /// Full reserved band in page coordinates.
+    pub bounds: Rect,
+    /// Indices of the definitions in the page fragment array.
+    pub fragments: std::ops::Range<usize>,
+    /// Separator, as the same fill included in the page decorations.
+    pub rule: Option<(Rect, Color)>,
+}
+
 /// An immutable page. Page and fragment coordinates use the physical
 /// document DPI and are independent of zoom, raster backend or viewport.
 #[derive(Clone, Debug, PartialEq)]
@@ -283,6 +296,8 @@ pub struct Page {
     pub columns: Arc<[Column]>,
     /// Logical fragments on this page.
     pub fragments: Arc<[Fragment]>,
+    /// Note bands in reading order, including their separator geometry.
+    pub note_areas: Arc<[NoteArea]>,
     /// Page furniture. These objects are excluded from normal text selection.
     pub decorations: Arc<[Decoration]>,
 }
@@ -290,7 +305,11 @@ pub struct Page {
 impl Page {
     /// Reserved figures and tables in placement order.
     pub fn floats(&self) -> impl Iterator<Item = &Fragment> {
-        self.fragments.iter().filter(|f| f.floating)
+        self.fragments.iter().filter(|f| f.floating && !matches!(f.role, Role::Note(_)))
+    }
+    /// Notes in reading order. A long definition may continue in another frame.
+    pub fn notes(&self) -> impl Iterator<Item = &Fragment> {
+        self.fragments.iter().filter(|f| matches!(f.role, Role::Note(_)))
     }
     /// Traverse the text in logical order, alongside its source fragment.
     pub fn lines(&self) -> impl Iterator<Item = (&Fragment, &PlacedLine)> {

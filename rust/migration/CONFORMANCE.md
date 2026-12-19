@@ -306,3 +306,31 @@ cover 2,835 combinations of paragraph length and frame limits. Additional
 cases cover deferred, inline, top, bottom and isolated illustrations.
 Wider publication coverage, continuation pages, note bands, specialized
 artwork and production color remain separate gates.
+
+## Footnotes, endnotes and scripts
+
+```sh
+for kind in wasm native
+do
+  POSTEXT_ENGINE="$kind" node rust/migration/layout-host.mjs --notes > "notes-$kind.ndjson"
+done
+cmp notes-wasm.ndjson notes-native.ndjson
+cargo run --manifest-path rust/Cargo.toml --locked -p postext-engine \
+  --example note_probe < notes-wasm.ndjson > differences.ndjson
+```
+
+The two 1.149.1 host projections match. The first unreserved Rust
+layout differed in 170 of 209 physical records on the 24 inputs.
+Matching script metrics and number gaps left 145 differences.
+Following the citing line and resolving note numbers on the resulting
+pages left only the two columns at a forced column break. Suppressing
+the trailing balance cap at that break gives zero differences on these
+inputs. The probe checks note identities, physical blocks, lines, source
+ranges, baselines, column capacities, used depths and separator geometry.
+Both sides order records by physical page, column and position. Logical
+reading order needs a separate check in each accessible export.
+
+The Rust tests also cover old snapshot retention when editing a
+definition, repeated citations and long continuations with page limits.
+These checks do not certify every combination of floating bands, text
+boxes, spread notes, East Asian side marks or split definitions.

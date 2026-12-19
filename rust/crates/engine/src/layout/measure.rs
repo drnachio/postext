@@ -161,9 +161,29 @@ fn control(plan: &Plan<'_>, id: BlockId, b: &Block, name: &str) -> Option<Item> 
 fn note(plan: &Plan<'_>, worker: &mut Composer, key: &Arc<str>, id: BlockId, width: f64) -> Result<Option<Item>> {
     let Some(&target) = plan.outline.notes.get(&(id.chapter, key.clone())) else { return Ok(None) };
     let b = plan.chapters[target.chapter].block(target.index).unwrap();
-    let n = plan.outline.note_numbers[&(id.chapter, key.clone())];
-    let style = plan.styles.note.clone();
-    let text = b.text.expanded(&format!("{n}. "), &Default::default());
+    let n = &plan.outline.note_numbers[&(id.chapter, key.clone())];
+    let settings = &plan.styles.settings["footnotes"];
+    let mut style = plan.styles.note.clone();
+    let inline = settings["noteNumberPosition"].as_str().map_or_else(
+        || {
+            matches!(settings["markerPosition"].as_str(), Some("inline" | "side"))
+                || (style.writing.vertical() && settings["markerPosition"] == "right")
+        },
+        |pos| pos == "inline",
+    );
+    let gap = if settings["numberGap"] == "em" {
+        if b.text.value.chars().chain(n.chars()).any(|c| matches!(c,'\u{3040}'..='\u{9fff}'|'\u{ac00}'..='\u{d7a3}')) {
+            '\u{3000}'
+        } else {
+            '\u{2003}'
+        }
+    } else {
+        '\u{2002}'
+    };
+    let text = b.text.note(n, gap, !inline);
+    if let Some(dir) = b.attrs.get("dir") {
+        Arc::make_mut(&mut style).rtl = dir == "rtl";
+    }
     let p = worker.text(&text, b.length.utf16, &style, &Measures::uniform(&width))?;
     if p.lines.is_empty() {
         return Ok(None);
@@ -200,6 +220,22 @@ pub(super) fn all(
         let mut names: Vec<Option<&str>> = vec![];
         let mut lists = Lists::default();
         let mut notes = vec![];
+        let flush = |items: &mut Vec<Item>, notes: &mut Vec<Item>| {
+            if plan.styles.settings["footnotes"]["placement"] == "chapterEnd" {
+                let end = notes.len();
+                for (i, n) in notes.iter_mut().enumerate() {
+                    let style = Arc::make_mut(&mut n.style);
+                    style.snap = i + 1 == end;
+                    if i > 0 {
+                        style.before = 0.;
+                    }
+                    if style.snap {
+                        style.after = 0.;
+                    }
+                }
+            }
+            items.append(notes);
+        };
         for (index, b) in c.blocks().enumerate() {
             count += 1;
             if count % 32 == 1 {
@@ -208,6 +244,10 @@ pub(super) fn all(
                 job.cancel.check()?
             }
             let id = BlockId { chapter, index };
+            if matches!(b.kind, BlockKind::Heading(1)) && plan.styles.settings["footnotes"]["placement"] == "chapterEnd"
+            {
+                flush(&mut list, &mut notes);
+            }
             if b.footnote.is_some() {
                 continue;
             }
@@ -325,7 +365,7 @@ pub(super) fn all(
                 }
             }
         }
-        list.extend(notes);
+        flush(&mut list, &mut notes);
     }
     job.send(Stage::Measure, count, Some(count))?;
     Ok(list)

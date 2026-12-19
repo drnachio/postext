@@ -158,7 +158,7 @@ fn compose_reusing(
         stats.measured += 1;
         work.measured[id.chapter][id.index] = Some(paragraph);
     }
-    let outline = Outline::build(doc, &chapters, &session.styles);
+    let mut outline = Outline::build(doc, &chapters, &session.styles);
     initial.extend_from_slice(&outline.diagnostics);
     let mut labels = Labels::new();
     let mut result = Vec::new();
@@ -187,7 +187,8 @@ fn compose_reusing(
                 }
             }
         }
-        let done = labels == next;
+        let renumbered = outline.renumber(&pages, &session.styles);
+        let done = labels == next && !renumbered;
         result = pages;
         if done {
             stats.converged = true;

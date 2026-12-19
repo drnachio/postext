@@ -2,6 +2,7 @@
 //! slices once, then retain only directly addressable physical fragments.
 mod balance;
 mod floats;
+mod notes;
 mod region;
 pub(super) use region::isolated_page;
 
@@ -44,6 +45,7 @@ struct Geometry<'a> {
 struct Flow {
     cursor: FlowCursor,
     top: f64,
+    balance: bool,
     ints: Vec<u32>,
     dimensions: Vec<f64>,
     output: FlowRunOutput,
@@ -163,7 +165,7 @@ impl Flow {
         }
         if !wide
             && cfg.cols_per_page > 1
-            && plan.styles.page.balance
+            && self.balance
             && begins.blocks_in_col == 0
             && begins.col_index == 0
             && self.output.cursor.page_index == section
@@ -269,6 +271,14 @@ fn placement_with(plan: &Geometry<'_>, items: &[Item], space: &floats::Space, jo
         if flow.cursor.page_index as usize >= plan.max_pages {
             return Err(Error::Limit("pages"));
         }
+        // A manual column break fixes the starting column of the next
+        // run. It is not the end of a balanced band.
+        flow.balance = page.balance
+            && !items.get(end).is_some_and(|next| {
+                matches!(next.content, Content::Control(Control::Break(PageBreak::Column)))
+                    || next.style.break_before == PageBreak::Column
+                    || end - i == 4096
+            });
         i += flow.run(plan, &items[i..end], i, config, space, &mut out)?;
     }
     Ok(out)
@@ -329,7 +339,7 @@ pub(super) fn paginate(
 ) -> Result<Vec<Arc<Page>>> {
     let style = &plan.styles.page;
     let geometry = Geometry { styles: plan.styles, max_pages: plan.max_pages };
-    let floats = floats::Floats::collect(&mut items, &geometry);
+    let floats = floats::Floats::collect(&mut items, plan);
     let mut placed = floats.place(&geometry, &items, job, diagnostics)?;
     work.sensitive.clear();
     if plan.styles.settings["headings"]["balancing"]["enabled"] != false
@@ -384,7 +394,7 @@ pub(super) fn paginate(
             ids[s.column].push(fragments.len());
             fragments.push(piece);
         }
-        let columns = frames
+        let columns: Arc<[Column]> = frames
             .into_iter()
             .zip(ids)
             .zip(used)
@@ -397,6 +407,7 @@ pub(super) fn paginate(
                 Column { index: column, bounds, flow_bounds, fragments: fragments.into(), used: (used - top).max(0.) }
             })
             .collect();
+        let areas = notes::finish(plan.styles, &columns, &mut fragments);
         let role = if fragments.is_empty() && count > 1 { PageRole::Blank } else { PageRole::Body };
         let mut page = Page {
             index,
@@ -408,10 +419,20 @@ pub(super) fn paginate(
             background: style.background,
             columns,
             fragments: fragments.into(),
+            note_areas: areas.into(),
             decorations: Arc::default(),
         };
         // A parity blank has no body but still belongs to the master.
         page.decorations = cache.compose(plan, worker, &page, &heading, count)?;
+        if !page.note_areas.is_empty() {
+            let mut pieces = page.decorations.to_vec();
+            for area in page.note_areas.iter() {
+                if let Some((rect, color)) = area.rule {
+                    pieces.push(crate::vdt::Decoration::Fill(rect, color));
+                }
+            }
+            page.decorations = pieces.into();
+        }
         job.page(&page, Some(count))?;
         pages.push(Arc::new(page));
         number_at = number_at.saturating_add(1);

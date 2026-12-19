@@ -199,8 +199,16 @@ impl Styles {
         }
         let page = PageStyle::read(&full)?;
         let locale = string(&config["locale"], locale);
+        if config["footnotes"]["numbering"].is_null() {
+            if full["footnotes"]["placement"] == "spread" {
+                full["footnotes"]["numbering"] = "spread".into();
+            } else if full["footnotes"]["numberFormat"] == "symbols" && full["footnotes"]["placement"] == "column" {
+                full["footnotes"]["numbering"] = "page".into();
+            }
+        }
         let body = &full["bodyText"];
         let mut main = ParagraphStyle::read(body, &page, locale)?;
+        main.note_inline = full["footnotes"]["markerPosition"] == "inline";
         let mut cjk = full["cjk"].clone();
         let lower = locale.to_ascii_lowercase();
         if config["cjk"]["region"].is_null() {
@@ -234,6 +242,10 @@ impl Styles {
             headings.push(Arc::new(main.heading(n, &full, &page, config)?));
         }
         let mut note = main.overlay(&full["footnotes"], &page)?;
+        note.before = dim(&full["footnotes"]["spaceAbove"], page.dpi, main.text.size, 0.)
+            + dim(&full["footnotes"]["spaceBelowRule"], page.dpi, main.text.size, 0.);
+        note.after = dim(&full["footnotes"]["spaceBetween"], page.dpi, note.text.size, 0.);
+        note.snap = false;
         note.first_indent = dim(&full["footnotes"]["firstLineIndent"], page.dpi, note.text.size, 0.0);
         note.indent = dim(&full["footnotes"]["hangingIndent"], page.dpi, note.text.size, 0.0);
         let mut code = main.overlay(&full["codeStyle"], &page)?;

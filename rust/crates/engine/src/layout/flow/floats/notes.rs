@@ -1,0 +1,175 @@
+//! Anchor column notes to the slice containing their first citation.
+//! An earlier column may need to stay short when reserving a note
+//! moves its marker onto the next page.
+use super::{BTreeMap, Content, Geometry, Item, Pagination, Slice, Space};
+use crate::{BlockId, Error, Inline, Result, layout::Plan, runtime::Job, style::dim, vdt::Role};
+
+type Frame = (u32, u32);
+
+pub(super) struct Citation {
+    owner: BlockId,
+    offset: usize,
+    pub item: usize,
+}
+
+#[derive(Default)]
+pub(super) struct Reservations {
+    locations: BTreeMap<usize, Frame>,
+    pub limits: BTreeMap<Frame, f64>,
+}
+
+pub(super) fn take(items: &mut Vec<Item>, plan: &Plan<'_>, extra: &mut Vec<Item>) -> Vec<Citation> {
+    if plan.outline.notes.is_empty() || plan.styles.settings["footnotes"]["placement"] == "chapterEnd" {
+        return Vec::new();
+    }
+    let mut notes = Vec::new();
+    let mut offsets = BTreeMap::new();
+    for item in items.iter() {
+        if !matches!(item.content, Content::Text { .. }) || matches!(item.role, Role::Note(_)) {
+            continue;
+        }
+        let owner = item.id;
+        let b = plan.chapters[owner.chapter].block(owner.index).unwrap();
+        for span in b.text.spans.iter() {
+            if let Inline::Footnote(key) = &span.role {
+                offsets
+                    .entry((owner.chapter, key.clone()))
+                    .or_insert_with(|| (owner, b.text.original(span.range.start).unwrap_or(0)));
+            }
+        }
+    }
+    items.retain(|item| {
+        let Role::Note(key) = &item.role else { return true };
+        let k = (item.id.chapter, key.clone());
+        let Some(&(owner, offset)) = offsets.get(&k) else { return true };
+        notes.push(Citation { owner, offset, item: extra.len() });
+        extra.push(item.clone());
+        false
+    });
+    notes
+}
+
+struct Stack {
+    depth: f64,
+    parts: Vec<(usize, std::ops::Range<usize>, f64)>,
+}
+
+pub(super) fn reserve(
+    plan: &Geometry<'_>,
+    notes: &[Citation],
+    items: &[Item],
+    flow: &Pagination,
+    prior: &Space,
+    space: &mut Space,
+    job: &Job<'_>,
+) -> Result<()> {
+    if notes.is_empty() {
+        return Ok(());
+    }
+    let style = &plan.styles.page;
+    let settings = &plan.styles.settings["footnotes"];
+    let spread = settings["placement"] == "spread";
+    let size = plan.styles.body.text.size;
+    let head = plan.styles.note.before
+        + if settings["separator"]["enabled"] == false {
+            0.
+        } else {
+            dim(&settings["separator"]["lineWidth"], style.dpi, size, 0.).max(0.)
+        };
+    let frame = style.frames(0, plan.styles.body.rtl)[0];
+    let capacity = style.writing.depth(frame);
+    let count = if style.flow { style.columns as u32 } else { 1 };
+    let mut anchors = BTreeMap::<BlockId, Vec<&Slice>>::new();
+    let mut last_page = 0;
+    for s in &flow.slices {
+        let item = &items[s.item];
+        if matches!(item.content, Content::Text { .. }) {
+            anchors.entry(item.id).or_default().push(s);
+        }
+        last_page = last_page.max(s.page as u32);
+    }
+    let mut stacks = BTreeMap::<Frame, Stack>::new();
+    space.notes.limits.clone_from(&prior.notes.limits);
+    for note in notes {
+        job.cancel.check()?;
+        let Some(slices) = anchors.get(&note.owner) else {
+            return Err(Error::Layout("a note lost its citing text during pagination".into()));
+        };
+        let mut selected = slices[0];
+        for &piece in slices {
+            if let Content::Text { paragraph, .. } = &items[piece.item].content
+                && paragraph.lines[piece.lines.start].source.start <= note.offset
+            {
+                selected = piece
+            }
+        }
+        let mut page = selected.page as u32;
+        let mut column = selected.column as u32;
+        if spread && page % 2 == 1 && page < last_page {
+            page += 1;
+            column = 0;
+        }
+        let anchor = (page, column);
+        space.notes.locations.insert(note.item, anchor);
+        if let Some(&old) = prior.notes.locations.get(&note.item)
+            && old < anchor
+            && prior.bands.contains_key(&old)
+        {
+            let h = prior.area(old.0, old.1, capacity).1;
+            space.notes.limits.entry(old).and_modify(|v| *v = v.min(h)).or_insert(h);
+        }
+        let item = &items[note.item];
+        let leading = item.height();
+        let mut start = 0;
+        while start < item.lines() {
+            job.cancel.check()?;
+            if page as usize >= plan.max_pages {
+                return Err(Error::Limit("note pages"));
+            }
+            let frame = (page, column);
+            let band = space.slot(page, column);
+            let current = stacks.get(&frame);
+            let before = current.map_or(head, |s| s.depth + item.style.after.max(0.));
+            // Leave room for the citing line. A very long definition
+            // continues in the next frame and keeps its source ranges.
+            let keep = if frame == anchor { plan.styles.body.text.leading } else { 0. };
+            let free = capacity - band.head - band.foot - keep - before;
+            let fit = ((free + 0.01) / leading).floor().max(0.) as usize;
+            if fit == 0 && band.foot + band.head == 0. && current.is_none() && keep == 0. {
+                return Err(Error::Layout("note separator and one line exceed a full frame".into()));
+            }
+            if fit > 0 {
+                let end = start.saturating_add(fit).min(item.lines());
+                let stack = stacks.entry(frame).or_insert_with(|| Stack { depth: 0., parts: Vec::new() });
+                stack.parts.push((note.item, start..end, before));
+                stack.depth = before + (end - start) as f64 * leading;
+                start = end;
+            }
+            if column + 1 < count {
+                column += 1
+            } else {
+                column = 0;
+                page += 1;
+            }
+        }
+    }
+    for ((page, column), stack) in stacks {
+        let band = space.bands.entry((page, column)).or_default();
+        band.foot += stack.depth;
+        let top = capacity - band.foot;
+        for (item, lines, offset) in stack.parts {
+            let depth = items[item].height() * lines.len() as f64;
+            space.placed.push(Slice {
+                item,
+                page: page as usize,
+                column: column as usize,
+                lines,
+                y: top + offset,
+                depth,
+                wide: false,
+                floating: true,
+            });
+        }
+    }
+    Ok(())
+}

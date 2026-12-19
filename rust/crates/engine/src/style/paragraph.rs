@@ -169,6 +169,8 @@ pub struct ParagraphStyle {
     pub text: TextStyle,
     /// Direction of the paragraph embedding level.
     pub rtl: bool,
+    /// Place note references on the baseline at normal size.
+    pub note_inline: bool,
     /// Writing axes.
     pub writing: WritingMode,
     /// Language-specific line breaking, grid and punctuation settings.
@@ -286,6 +288,7 @@ impl ParagraphStyle {
             _ => 0.0,
         };
         Ok(Self {
+            note_inline: false,
             rtl: match v["direction"].as_str() {
                 Some("rtl") => true,
                 Some("ltr") => false,

@@ -24,7 +24,7 @@ impl Ink {
         let Segment { piece, part, text, x, cluster } = word;
         let mut start = 0;
         let mut before_width = 0.0;
-        let scale = ctx.scale(worker, part.font);
+        let scale = ctx.scale(worker, part.font, piece.slot);
         let mut width = |s: &str| -> Result<f64> {
             let shape = self.shape(worker, ctx, piece, part, s)?;
             Ok(shape.iter().map(|g| f64::from(g.x_advance) * scale).sum::<f64>())

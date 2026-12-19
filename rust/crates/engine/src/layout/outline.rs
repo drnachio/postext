@@ -97,6 +97,31 @@ impl ResourceLabel {
         format!("{}{}{}", label, self.gap, self.number)
     }
 }
+fn note_label(n: usize, cfg: &Value) -> String {
+    let format = cfg["numberFormat"].as_str().unwrap_or("decimal");
+    let label = if matches!(format, "symbols" | "*") {
+        let mut seq: Vec<_> = cfg["symbols"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+            .filter(|s| !s.is_empty())
+            .collect();
+        if seq.is_empty() {
+            seq.extend(["*", "†", "‡", "§", "‖", "¶"]);
+        }
+        let count = (n - 1) / seq.len() + 1;
+        let s = seq[(n - 1) % seq.len()];
+        if count.saturating_mul(s.len()) <= 1024 { s.repeat(count) } else { n.to_string() }
+    } else {
+        number(n as i64, format)
+    };
+    match cfg["markerTemplate"].as_str().filter(|v| !v.is_empty() && v.len() <= 1024) {
+        Some(t) => t.replace("{n}", &label),
+        None => label,
+    }
+}
+
 pub(super) type Labels = BTreeMap<BlockId, Arc<str>>;
 
 #[derive(Default)]
@@ -105,7 +130,7 @@ pub(super) struct Outline {
     pub prefixes: BTreeMap<BlockId, String>,
     pub headings: Vec<(BlockId, u8, Arc<str>)>,
     pub notes: BTreeMap<(usize, Arc<str>), BlockId>,
-    pub note_numbers: BTreeMap<(usize, Arc<str>), usize>,
+    pub note_numbers: BTreeMap<(usize, Arc<str>), String>,
     pub resources: BTreeMap<Arc<str>, ResourceLabel>,
     pub explicit: BTreeSet<Arc<str>>,
     pub index: BTreeMap<Arc<str>, Vec<BlockId>>,
@@ -119,7 +144,9 @@ impl Outline {
         let mut resources: BTreeMap<String, u32> = BTreeMap::new();
         let mut next_note = 0;
         for (c, chapter) in chapters.iter().enumerate() {
-            if styles.settings["footnotes"]["numbering"] != "book" {
+            let notes = &styles.settings["footnotes"];
+            let continuous = matches!(notes["numbering"].as_str(), Some("document" | "book"));
+            if !continuous {
                 next_note = 0
             }
             for (index, b) in chapter.blocks().enumerate() {
@@ -151,6 +178,9 @@ impl Outline {
                         counters[k] += 1;
                         counters[k + 1..].fill(0);
                         if k == 0 {
+                            if !continuous {
+                                next_note = 0;
+                            }
                             resources.retain(|group, _| {
                                 let kind = doc.config()["resourceTypes"]
                                     .as_array()
@@ -200,7 +230,7 @@ impl Outline {
                         Inline::Footnote(key) => {
                             out.note_numbers.entry((c, key.clone())).or_insert_with(|| {
                                 next_note += 1;
-                                next_note
+                                note_label(next_note, notes)
                             });
                         }
                         _ => (),
@@ -257,6 +287,36 @@ impl Outline {
         );
     }
 
+    pub fn renumber(&mut self, pages: &[Arc<crate::Page>], styles: &Styles) -> bool {
+        if self.note_numbers.is_empty() {
+            return false;
+        }
+        let settings = &styles.settings["footnotes"];
+        let Some(mode @ ("page" | "column" | "spread")) = settings["numbering"].as_str() else { return false };
+        let mut counts = BTreeMap::<(usize, usize), usize>::new();
+        let mut changed = false;
+        for page in pages {
+            for note in page.notes().filter(|f| f.first_line == 0) {
+                let crate::vdt::Role::Note(id) = &note.role else { continue };
+                let key = match mode {
+                    "spread" => (page.index.div_ceil(2), 0),
+                    "page" => (page.index, 0),
+                    _ => (page.index, note.column),
+                };
+                let n = counts.entry(key).or_default();
+                *n += 1;
+                if let Some(previous) = self.note_numbers.get_mut(&(note.block.chapter, id.clone())) {
+                    let value = note_label(*n, settings);
+                    if *previous != value {
+                        *previous = value;
+                        changed = true;
+                    }
+                }
+            }
+        }
+        changed
+    }
+
     pub fn text(&self, id: BlockId, b: &Block, labels: &Labels, diagnostics: &mut Vec<Diagnostic>) -> Text {
         let prefix = self.prefixes.get(&id).map_or("", String::as_str);
         let mut changes = BTreeMap::new();
@@ -286,7 +346,7 @@ impl Outline {
                 }
                 Inline::Footnote(key) => {
                     let k = (id.chapter, key.clone());
-                    let label = self.note_numbers.get(&k).map_or_else(|| "?".to_string(), ToString::to_string);
+                    let label = self.note_numbers.get(&k).cloned().unwrap_or_else(|| "?".to_string());
                     if !self.notes.contains_key(&k) {
                         diagnostics.push(Diagnostic::warning("unresolved-note", format!("undefined note {key}")))
                     }

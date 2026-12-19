@@ -114,7 +114,7 @@ fn parts(worker: &Typesetter, faces: &Faces, slot: usize, text: &str) -> Vec<Par
         && (faces.specs[slot].face_count == 1
             || text.chars().all(|c| worker.registry.has_glyph(faces.specs[slot].faces[0].font_id, c as u32)))
     {
-        return vec![Part { text: 0..text.len(), unit: 0, font: faces.ids[slot][0], script: script(text) }];
+        return vec![Part { text: 0..text.len(), unit: 0, font: faces.ids[slot & 3][0], script: script(text) }];
     }
     let mut unit = 0;
     for (i, g) in text.grapheme_indices(true) {
@@ -185,7 +185,7 @@ impl Ink {
         let mut total = 0.0;
         for part in parts(worker, ctx.faces, piece.slot, &text) {
             let run = self.shape(worker, ctx, piece, &part, &text[part.text.clone()])?;
-            let scale = ctx.scale(worker, part.font);
+            let scale = ctx.scale(worker, part.font, piece.slot);
             for g in run.iter() {
                 total += advance(g, piece.direction(ctx.style.writing.vertical())) * scale;
             }
@@ -275,7 +275,8 @@ impl Ink {
                 let shaped = self.shape(worker, ctx, p, &part, paint.as_ref())?;
                 let run_start = glyphs.len();
                 let run_pen = pen;
-                let scale = ctx.scale(worker, part.font);
+                let scale = ctx.scale(worker, part.font, p.slot);
+                let shift = p.shift + if p.slot >= 4 { ctx.input.shift(p.units.start) * style.text.size } else { 0. };
                 let direction = p.direction(vertical);
                 let tracking = if joining_script_in(&ctx.input.units[p.units.clone()]) {
                     0.0
@@ -339,11 +340,11 @@ impl Ink {
                                 piece_start + style.text.size * 0.85 + y,
                             )
                         } else if vertical && p.rotation == 0 {
-                            Point::new(baseline + x + p.shift, pen + y + p.ink)
+                            Point::new(baseline + x + shift, pen + y + p.ink)
                         } else if vertical {
                             Point::new(height * 0.2 - y, pen + x)
                         } else {
-                            Point::new(pen + x + p.ink, baseline + y + p.shift)
+                            Point::new(pen + x + p.ink, baseline + y + shift)
                         };
                         glyphs.push(Glyph {
                             id: g.id,
@@ -377,7 +378,7 @@ impl Ink {
                     glyphs: run_start..glyphs.len(),
                     text: bytes.start + part.text.start..bytes.start + part.text.end,
                     font: part.font,
-                    size: font.size,
+                    size: ctx.faces.specs[p.slot].px,
                     color,
                     level: p.level,
                     rotation: p.rotation,
@@ -474,7 +475,7 @@ pub(super) struct Context<'a> {
     pub length: usize,
 }
 impl Context<'_> {
-    fn scale(&self, worker: &Typesetter, id: FontId) -> f64 {
-        self.style.text.size / f64::from(worker.fonts.get(id).expect("a validated font").metrics().units_per_em)
+    fn scale(&self, worker: &Typesetter, id: FontId, slot: usize) -> f64 {
+        self.faces.specs[slot].px / f64::from(worker.fonts.get(id).expect("a validated font").metrics().units_per_em)
     }
 }

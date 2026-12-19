@@ -68,6 +68,8 @@ pub(super) fn set(
         &options,
         NativeBreaks {
             points: &input.breaks,
+            fixed: &input.fixed,
+            stacked: &input.stacked,
             separate_pieces: p.text.host_shaping
                 && !p.rtl
                 && ctx.text.spans.len() == 1

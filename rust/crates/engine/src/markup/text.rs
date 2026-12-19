@@ -107,6 +107,24 @@ impl Text {
         b.finish()
     }
 
+    pub(crate) fn note(&self, label: &str, gap: char, superscript: bool) -> Self {
+        let mut text = self.expanded(&format!("{label}{gap}"), &Default::default());
+        let n = label.encode_utf16().count();
+        let mut spans = text.spans.to_vec();
+        if n > 0 {
+            let mut first = spans[0].clone();
+            first.range = 0..n;
+            if superscript {
+                first.role = Inline::Mark("sup".into());
+            }
+            spans[0].range = n..n + 1;
+            spans[0].role = Inline::Mark("fixed-gap".into());
+            spans.insert(0, first);
+        }
+        text.spans = spans.into();
+        text
+    }
+
     /// Resolve generated labels while retaining the authored ranges.
     pub(crate) fn expanded(&self, prefix: &str, changes: &std::collections::BTreeMap<usize, String>) -> Self {
         if prefix.is_empty() && changes.is_empty() {
