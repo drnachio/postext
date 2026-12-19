@@ -178,3 +178,35 @@ dictionary boundaries and the established specialized composition rules.
 Unicode data versions are pinned by the workspace lockfile. Treat an
 upgrade as a conformance change. Generating data requires Python only
 when maintaining the source assets. The library reads embedded bytes.
+
+## 010 — Share paragraph decisions, keep geometry in the native object graph
+
+**Accepted.** Keep one solver for both entry points. The existing WASM
+entry continues to pack typed arrays. A native entry borrows the line and
+segment records directly. It accepts document-level break opportunities
+after language and author overrides. Never round measurements to pixel
+integers internally. Only the differential probe quantizes interchange
+geometry and records the units used.
+
+Resolve publication settings into typed Rust styles before measuring.
+Keep the public engine's versioned defaults in a checked data file during
+coexistence. The maintenance check compares the exact resolved defaults
+from the baseline host, and fails on drift. JSON settings remain accessible
+for extensions. No intermediate paragraph, glyph, page or book layout
+requires JSON. A rendering consumer sees a tree of immutable pages with
+ordered fragments, shared line content and local source positions. Page
+coordinates are physical document pixels at the specified DPI. A line
+retains both its natural advance and its final justified extent. Glyph
+origins include shaping offsets and are independent of device scale.
+
+A missing configured family can only fall back to a face explicitly
+registered by the application or project. Report substitutions and missing
+glyphs. A request without usable fonts fails before publication. Keep the
+earlier snapshot valid when layout, resource access or cancellation fails.
+
+The direct read API has an explicit revision boundary. A block ordinal,
+font ID or geometry result belongs to one snapshot. Share text and
+geometry under persistent indexes, with local offsets resolved on demand.
+A partial update must preserve the same output as an independent full
+composition. Reject stale edits and widen invalidation when the retained
+flow, style, references or parser context cannot be proven equivalent.

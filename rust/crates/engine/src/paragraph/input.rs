@@ -1,0 +1,165 @@
+use crate::{
+    Error, Languages, ParagraphStyle, Result,
+    markup::{Inline, Text},
+};
+use postext_measure::{SpanIn, rich::Opportunity};
+use std::borrow::Cow;
+use std::ops::Range;
+use unicode_segmentation::UnicodeSegmentation;
+
+#[derive(Default)]
+pub(super) struct Input {
+    pub units: Vec<u16>,
+    pub map: Vec<u32>,
+    pub spans: Vec<SpanIn>,
+    pub breaks: Vec<Opportunity>,
+    pub clusters: Vec<u32>,
+}
+
+fn linguistic<'a>(lang: &mut Languages, word: &'a str, style: &ParagraphStyle) -> Result<Cow<'a, str>> {
+    if !style.hyphenate || word.len() < style.rules.minimum.unwrap_or(4) || (!style.compounds && word.contains('-')) {
+        return Ok(Cow::Borrowed(word));
+    }
+    Ok(Cow::Owned(lang.hyphenate(word, &style.dictionary, &style.rules)?))
+}
+
+impl Input {
+    pub fn prepare(
+        &mut self,
+        lang: &mut Languages,
+        text: &Text,
+        raw: &str,
+        offset: usize,
+        style: &ParagraphStyle,
+    ) -> Result<()> {
+        self.units.clear();
+        self.map.clear();
+        self.spans.clear();
+        self.breaks.clear();
+        self.clusters.clear();
+        let mut original = offset;
+        if raw.len() > 16 << 20 || text.units() > u32::MAX as usize {
+            return Err(Error::Limit("paragraph length"));
+        }
+        self.units.reserve(raw.len());
+        self.map.reserve(raw.len() + 1);
+
+        // A local projection for soft hyphens, slash joints and inline
+        // substitutions. No spelling in the editable source is changed.
+        let mut previous = None;
+        let mut remaining = raw;
+        while !remaining.is_empty() {
+            let space = remaining.chars().next().unwrap().is_whitespace();
+            let n = remaining.find(|c: char| c.is_whitespace() != space).unwrap_or(remaining.len());
+            let token = &remaining[..n];
+            remaining = &remaining[n..];
+            let formatted = if space { Cow::Borrowed(token) } else { linguistic(lang, token, style)? };
+            let mut authored = token.chars().peekable();
+            let mut chars = formatted.chars().peekable();
+            let url = token.starts_with("https://") || token.starts_with("http://") || token.starts_with("www.");
+            let compound = token.contains('-');
+            while let Some(c) = chars.next() {
+                let present = authored.peek() == Some(&c);
+                if present {
+                    authored.next();
+                }
+                let next = chars.peek().copied();
+                if matches!(c, '\u{ad}' | '\u{200b}') {
+                    if previous.is_some_and(|p: char| !p.is_whitespace()) && next.is_some_and(|p| !p.is_whitespace()) {
+                        self.add_break(c == '\u{200b}');
+                    }
+                } else {
+                    if !present {
+                        return Err(Error::Layout("hyphenation changed the token".into()));
+                    }
+                    for (i, &unit) in c.encode_utf16(&mut [0; 2]).iter().enumerate() {
+                        self.units.push(unit);
+                        self.map.push((original + i) as u32);
+                    }
+                    if next.is_some()
+                        && (style.hard_hyphen
+                            && compound
+                            && c == '-'
+                            && previous.is_some_and(char::is_alphabetic)
+                            && next.is_some_and(char::is_alphabetic)
+                            || style.dashes && matches!(c, '—' | '–')
+                            || c == '/'
+                                && previous.is_some_and(char::is_alphanumeric)
+                                && next.is_some_and(char::is_alphanumeric)
+                            || url && "/.?&=#_".contains(c) && next != Some('/'))
+                    {
+                        self.add_break(true)
+                    }
+                    previous = Some(c);
+                }
+                if present {
+                    original += c.len_utf16()
+                }
+            }
+        }
+        self.map.push(original as u32);
+
+        if raw.chars().any(|c|matches!(c,'\u{e01}'..='\u{ecf}'|'\u{1000}'..='\u{109f}'|'\u{1780}'..='\u{17dd}'|'\u{a9e0}'..='\u{aa7f}')) {
+            for word in lang.word_breaks(raw)? {
+                let at=self.map.partition_point(|&v|(v as usize)<offset+word.utf16);
+                self.breaks.push(Opportunity{at:at as u32,bare:true});
+            }
+            self.breaks.sort_unstable_by_key(|p|(p.at,!p.bare));
+            self.breaks.dedup_by_key(|p|p.at);
+        }
+        if !raw.is_ascii() {
+            let mut at = offset;
+            for g in raw.graphemes(true) {
+                at += g.encode_utf16().count();
+                self.clusters.push(self.map.partition_point(|&v| (v as usize) < at) as u32);
+            }
+            self.breaks.retain(|p| self.clusters.binary_search(&p.at).is_ok());
+        }
+        self.breaks.retain(|p| p.at > 0 && (p.at as usize) < self.units.len());
+        let mut next = 0;
+        for span in text.spans.iter().skip(text.spans.partition_point(|s| s.range.end <= offset)) {
+            if span.range.start >= original {
+                break;
+            }
+            let start = self.map.partition_point(|&v| (v as usize) < span.range.start).min(self.units.len());
+            let end = self.map.partition_point(|&v| (v as usize) < span.range.end).min(self.units.len());
+            if start > next {
+                self.span(next..start, false, false)
+            }
+            if start < end {
+                let bold = span.marks.bold || matches!(span.role, Inline::Reference(_));
+                self.span(start..end, bold, span.marks.italic);
+            }
+            next = end;
+        }
+        if next < self.units.len() {
+            self.span(next..self.units.len(), false, false)
+        }
+        Ok(())
+    }
+
+    fn add_break(&mut self, bare: bool) {
+        let at = self.units.len() as u32;
+        if let Some(last) = self.breaks.last_mut()
+            && last.at == at
+        {
+            last.bare |= bare;
+            return;
+        }
+        self.breaks.push(Opportunity { at, bare });
+    }
+    fn span(&mut self, range: Range<usize>, bold: bool, italic: bool) {
+        self.spans.push(SpanIn {
+            start: range.start as u32,
+            len: range.len() as u32,
+            bold,
+            italic,
+            font_slot: u8::from(bold) + 2 * u8::from(italic),
+        })
+    }
+    pub fn plain(&self, range: Range<usize>) -> Range<usize> {
+        let start = self.map[range.start] as usize;
+        let end = if range.is_empty() { start } else { self.map[range.end - 1] as usize + 1 };
+        start..end
+    }
+}

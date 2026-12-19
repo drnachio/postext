@@ -1,0 +1,179 @@
+use crate::{Color, FontId, Point, Rect, WritingMode};
+use std::ops::Range;
+use std::sync::Arc;
+
+/// One positioned glyph. Origin and advance are measured in document
+/// pixels in the line's physical coordinate space. Consecutive glyphs in a
+/// cluster share the same source interval, including ligatures and marks.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Glyph {
+    /// Glyph index in the run's face, or zero for .notdef.
+    pub id: u16,
+    /// UTF-16 position in the logical displayed line.
+    pub cluster: u32,
+    /// Exclusive end in the logical displayed line.
+    pub cluster_end: u32,
+    /// Inclusive UTF-16 origin in the owning source block.
+    pub source_start: u32,
+    /// Exclusive UTF-16 end in the owning source block.
+    pub source_end: u32,
+    /// Actual drawing origin, including OpenType placement offsets.
+    pub origin: Point,
+    /// Pen position immediately before drawing this glyph, along the inline axis.
+    pub pen: f64,
+    /// Inline advance including applied spacing.
+    pub advance: f64,
+}
+
+impl Glyph {
+    /// UTF-16 source interval relative to the owning block.
+    pub fn source(&self) -> Range<usize> {
+        self.source_start as usize..self.source_end as usize
+    }
+}
+
+/// Consecutive glyphs with one face, direction, size, color and decoration.
+/// The runs in a line are in physical paint order. The text is logical.
+#[derive(Clone, Debug, PartialEq)]
+pub struct GlyphRun {
+    /// Indices into the line's glyph array.
+    pub glyphs: Range<usize>,
+    /// UTF-8 bytes within the logical line, including generated hyphens.
+    pub text: Range<usize>,
+    /// Selected face, including any variation coordinates.
+    pub font: FontId,
+    /// Em height in document pixels.
+    pub size: f64,
+    /// Display color.
+    pub color: Color,
+    /// Unicode bidirectional embedding level.
+    pub level: u8,
+    /// Rotation in clockwise quarter turns about each glyph origin.
+    pub rotation: u8,
+    /// Local outline scale used for compressed punctuation and upright digits.
+    pub scale: Point,
+    /// An upright horizontal group in a vertical line (tate-chu-yoko).
+    pub combined: bool,
+    /// Whether this is a word separator.
+    pub space: bool,
+    /// Underline the extent of this run.
+    pub underline: bool,
+    /// Strike through this run.
+    pub strike: bool,
+    /// Span ordinal in the block before shaping, when present.
+    pub span: Option<u32>,
+    /// Pen position along the line.
+    pub start: f64,
+    /// Final inline advance.
+    pub advance: f64,
+}
+
+impl GlyphRun {
+    /// Whether the run advances in reverse logical order.
+    pub fn rtl(&self) -> bool {
+        self.level & 1 != 0
+    }
+}
+
+/// Visible content of a line. Each retained line can be placed again in
+/// another frame without reshaping or rewriting its source coordinates.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Line {
+    /// Display string in logical order.
+    pub text: Arc<str>,
+    /// UTF-16 range in the original block, including delimiters at its edges.
+    pub source: Range<usize>,
+    /// UTF-16 range in the semantic display string before shaping.
+    pub plain: Range<usize>,
+    /// Physical order, with logical ranges for reading and selection.
+    pub runs: Arc<[GlyphRun]>,
+    /// All positioned glyphs contiguous in paint order.
+    pub glyphs: Arc<[Glyph]>,
+    /// Writing axes.
+    pub writing: WritingMode,
+    /// Paragraph base direction.
+    pub rtl: bool,
+    /// Displacement of the line box before applying text alignment.
+    pub offset: f64,
+    /// Additional physical offset from alignment, applied to all glyphs.
+    pub alignment: f64,
+    /// Measured advance before distributing extra word space.
+    pub natural: f64,
+    /// Final occupied inline extent.
+    pub advance: f64,
+    /// Physical space occupied in the block direction.
+    pub height: f64,
+    /// Baseline distance from the top or left edge of the line.
+    pub baseline: f64,
+    /// Effective ratio to the default word space.
+    pub space_ratio: Option<f64>,
+    /// Additional tracking used for justification.
+    pub tracking: f64,
+    /// Whether a discretionary or hard hyphen was selected.
+    pub hyphenated: bool,
+    /// A break at existing punctuation, without inserting a hyphen.
+    pub hard_hyphen: bool,
+    /// This is the end of the paragraph or of a forced line.
+    pub last: bool,
+    /// The line remains wider than the measure.
+    pub overfull: bool,
+}
+impl Line {
+    /// Advance bounds including final spacing.
+    pub fn bounds(&self) -> Rect {
+        if self.writing.vertical() {
+            Rect::new(0.0, 0.0, self.height, self.advance)
+        } else {
+            Rect::new(0.0, 0.0, self.advance, self.height)
+        }
+    }
+    /// Run text from the same immutable line.
+    pub fn run_text(&self, run: &GlyphRun) -> Option<&str> {
+        self.text.get(run.text.clone())
+    }
+    /// Slice of visual glyphs for this run.
+    pub fn run_glyphs(&self, run: &GlyphRun) -> Option<&[Glyph]> {
+        self.glyphs.get(run.glyphs.clone())
+    }
+    /// Glyph count requiring a missing-glyph marker.
+    pub fn missing_glyphs(&self) -> usize {
+        self.glyphs.iter().filter(|g| g.id == 0).count()
+    }
+}
+
+/// A composed paragraph before page placement.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Paragraph {
+    /// Lines in logical order.
+    pub lines: Arc<[Arc<Line>]>,
+    /// Required block extent without external margins.
+    pub depth: f64,
+    /// The primary family was unavailable.
+    pub substituted: bool,
+    /// Emergency wrapping was needed for an overwide or exceptional run.
+    pub emergency: bool,
+    /// The last line is shorter than the configured threshold.
+    pub runt: bool,
+    /// Tracking in thousandths of an em used to remove a short final line.
+    pub tightened: Option<f64>,
+}
+
+/// Available widths and optional line-specific indents. After the last
+/// specified line the final measure repeats. Widths include the indent.
+#[derive(Clone, Debug)]
+pub struct Measures<'a> {
+    /// Available inline extents.
+    pub widths: &'a [f64],
+    /// Leading displacement, or use paragraph style when empty.
+    pub indents: &'a [f64],
+    /// Zero-based line indices where a discretionary hyphen is undesirable.
+    pub avoid_hyphens: &'a [u32],
+    /// Requested difference from the natural line count.
+    pub looseness: i32,
+}
+impl<'a> Measures<'a> {
+    /// A rectangular frame of constant width.
+    pub fn uniform(width: &'a f64) -> Self {
+        Self { widths: std::slice::from_ref(width), indents: &[], avoid_hyphens: &[], looseness: 0 }
+    }
+}

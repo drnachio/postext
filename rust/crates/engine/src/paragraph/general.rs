@@ -1,0 +1,209 @@
+//! General Unicode path for clusters outside the word cache's verified
+//! repertoire and emergency breaks. Never divide the letters of a joining
+//! word or split a grapheme just to make a run fit.
+use super::ink::{Context, Ink, LineSpec, Piece};
+use super::{Line, Widths};
+use crate::{Alignment, Error, Languages, Result, Typesetter};
+use postext_measure::rich::tokenize::{is_breaking_space_u16, joining_script_in};
+use std::sync::Arc;
+use unicode_segmentation::UnicodeSegmentation;
+
+struct Unit {
+    piece: Piece,
+    end: Option<bool>,
+}
+fn units(worker: &mut Typesetter, lang: &mut Languages, ink: &mut Ink, ctx: &Context<'_>) -> Result<Vec<Unit>> {
+    let input = ctx.input;
+    let text = String::from_utf16(&input.units).map_err(|_| Error::InvalidPosition)?;
+    let mut breaks = lang.line_breaks(&text)?.into_iter().peekable();
+    let mut discretionary = input.breaks.iter().peekable();
+    let mut levels = vec![];
+    postext_bidi::resolve_paragraph(
+        &input.units,
+        i8::from(ctx.style.rtl),
+        &[],
+        ctx.style.text.language.starts_with("ar"),
+        &mut postext_bidi::WorkBuf::new(),
+        &mut vec![],
+        &mut levels,
+    );
+    let mut result: Vec<Unit> = vec![];
+    let mut a = 0;
+    for g in text.graphemes(true) {
+        let b = a + g.encode_utf16().count();
+        let slot = input.spans.partition_point(|s| (s.start + s.len) as usize <= a);
+        let font = input.spans.get(slot).map_or(0, |s| s.font_slot as usize);
+        let space = is_breaking_space_u16(input.units[a]);
+        let level = levels[a];
+        let rotation = u8::from(ctx.style.writing.vertical() && g.is_ascii() && !space);
+        let end = if let Some(bp) = discretionary.next_if(|p| p.at as usize == b) {
+            Some(!bp.bare)
+        } else if breaks.peek().is_some_and(|p| p.at.utf16 == b) {
+            Some(false)
+        } else {
+            None
+        };
+        while breaks.peek().is_some_and(|p| p.at.utf16 <= b) {
+            breaks.next();
+        }
+        while discretionary.peek().is_some_and(|p| p.at as usize <= b) {
+            discretionary.next();
+        }
+        if let Some(last) = result.last_mut()
+            && last.end.is_none()
+            && last.piece.slot == font
+            && last.piece.level == level
+            && last.piece.space == space
+            && last.piece.rotation == rotation
+            && input.spans.get(slot).is_some_and(|s| s.start as usize != a)
+        {
+            last.piece.units.end = b;
+            last.end = end;
+        } else {
+            let mut piece = Piece::new(a..b, font, level, space, 0.0);
+            piece.rotation = rotation;
+            result.push(Unit { piece, end });
+        }
+        a = b;
+    }
+    for u in &mut result {
+        u.piece.width = ink.measure(worker, ctx, &u.piece)?;
+    }
+    Ok(result)
+}
+
+/// Split a single overwide word at an extended grapheme boundary.
+fn emergency(
+    worker: &mut Typesetter,
+    ink: &mut Ink,
+    ctx: &Context<'_>,
+    piece: &Piece,
+    width: f64,
+) -> Result<Option<(Piece, Piece)>> {
+    let raw = &ctx.input.units[piece.units.clone()];
+    if joining_script_in(raw) || raw.contains(&0xa0) || raw.contains(&0x2060) {
+        return Ok(None);
+    }
+    let mut end = piece.units.start;
+    let mut sum = 0.0;
+    let text = String::from_utf16(raw).map_err(|_| Error::InvalidPosition)?;
+    for g in text.graphemes(true) {
+        let start = end;
+        let to = start + g.encode_utf16().count();
+        let mut part = piece.clone();
+        part.units = start..to;
+        sum += ink.measure(worker, ctx, &part)?;
+        if sum > width && end > piece.units.start {
+            break;
+        }
+        end = to;
+    }
+    if end == piece.units.end || end <= piece.units.start {
+        return Ok(None);
+    }
+    let mut first = piece.clone();
+    first.units.end = end;
+    first.width = ink.measure(worker, ctx, &first)?;
+    let mut rest = piece.clone();
+    rest.units.start = end;
+    rest.width = ink.measure(worker, ctx, &rest)?;
+    Ok(Some((first, rest)))
+}
+
+pub(super) fn set(
+    worker: &mut Typesetter,
+    lang: &mut Languages,
+    ink: &mut Ink,
+    ctx: &Context<'_>,
+    widths: &Widths<'_>,
+    lines: &mut Vec<Arc<Line>>,
+) -> Result<bool> {
+    let mut tokens = units(worker, lang, ink, ctx)?;
+    let mut start = 0;
+    let mut n = 0;
+    let mut forced = false;
+    let mut pieces = vec![];
+    while start < tokens.len() {
+        if tokens[start].piece.space {
+            start += 1;
+            continue;
+        }
+        let (width, indent) = widths.at(n);
+        let mut z = start;
+        let mut sum = 0.0;
+        let mut last = None;
+        while z < tokens.len() {
+            let item = &tokens[z];
+            if !item.piece.space && sum + item.piece.width > width + 1e-8 {
+                break;
+            }
+            sum += item.piece.width;
+            z += 1;
+            if let Some(hyphen) = item.end {
+                if hyphen {
+                    let mut with = item.piece.clone();
+                    with.hyphen = true;
+                    let added = ink.measure(worker, ctx, &with)? - item.piece.width;
+                    if sum + added > width {
+                        continue;
+                    }
+                }
+                last = Some((z, hyphen));
+            }
+        }
+        pieces.clear();
+        let mut hyphen = false;
+        if z == start
+            && let Some((head, rest)) = emergency(worker, ink, ctx, &tokens[start].piece, width)?
+        {
+            forced = true;
+            pieces.push(head);
+            tokens[start].piece = rest;
+        } else {
+            if z < tokens.len() {
+                if let Some((end, h)) = last {
+                    z = end;
+                    hyphen = h
+                } else {
+                    z = z.max(start + 1);
+                    forced = true
+                }
+            }
+            pieces.extend(tokens[start..z].iter().map(|t| t.piece.clone()));
+            start = z;
+            while pieces.last().is_some_and(|p| p.space) {
+                pieces.pop();
+            }
+            if hyphen && let Some(p) = pieces.last_mut() {
+                p.hyphen = true;
+                p.width = ink.measure(worker, ctx, p)?;
+            }
+        }
+        if pieces.is_empty() {
+            continue;
+        }
+        let natural = pieces.iter().map(|p| p.width).sum::<f64>();
+        let spaces = pieces.iter().filter(|p| p.space).count();
+        let is_last = start == tokens.len();
+        let ratio = if !is_last && ctx.style.align == Alignment::Justify && spaces != 0 {
+            let ink_width = pieces.iter().filter(|p| !p.space).map(|p| p.width).sum::<f64>();
+            Some((width - ink_width) / spaces as f64 / ctx.faces.space)
+        } else {
+            None
+        };
+        let spec = LineSpec {
+            pieces: &pieces,
+            width,
+            indent,
+            natural,
+            ratio,
+            tracking: 0.0,
+            hyphenated: hyphen,
+            hard: false,
+            last: is_last,
+        };
+        lines.push(ink.line(worker, ctx, spec)?);
+        n += 1;
+    }
+    Ok(forced)
+}

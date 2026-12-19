@@ -1,0 +1,167 @@
+use super::{Color, WritingMode, flag, number, pixels, string};
+use crate::{Error, Rect, Result};
+use serde_json::Value;
+
+/// Margins of the content area, in document pixels.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Insets {
+    /// Top margin.
+    pub top: f64,
+    /// Right margin.
+    pub right: f64,
+    /// Bottom margin.
+    pub bottom: f64,
+    /// Left margin.
+    pub left: f64,
+}
+
+/// Resolved page geometry and reading order.
+#[derive(Clone, Debug, PartialEq)]
+pub struct PageStyle {
+    /// Physical pixels per inch used for point and metric dimensions.
+    pub dpi: f64,
+    /// Trim width.
+    pub width: f64,
+    /// Trim height.
+    pub height: f64,
+    /// Unmirrored page margins.
+    pub margins: Insets,
+    /// Exchange inside and outside margins on the verso.
+    pub mirror: bool,
+    /// Number of principal text frames.
+    pub columns: usize,
+    /// Inter-column gap in pixels.
+    pub gutter: f64,
+    /// Optional side column fraction of the available space.
+    pub side: Option<f64>,
+    /// Place the side frame on the left.
+    pub side_left: bool,
+    /// Whether the side frame takes part in the main text flow.
+    pub side_text: bool,
+    /// Stack and advance directions.
+    pub writing: WritingMode,
+    /// Right binding. Physical spread positions follow this setting.
+    pub right_binding: bool,
+    /// Balance the final column band.
+    pub balance: bool,
+    /// Continue the text into later columns.
+    pub flow: bool,
+    /// Starting page number.
+    pub first_number: i64,
+    /// Numbering format, for example decimal or lower-roman.
+    pub numbering: String,
+    /// Page background.
+    pub background: Color,
+}
+
+impl PageStyle {
+    pub(super) fn read(config: &Value) -> Result<Self> {
+        let p = &config["page"];
+        let layout = &config["layout"];
+        let dpi = number(&p["dpi"], 300.0);
+        if !(1.0..=96_000.0).contains(&dpi) {
+            return Err(Error::Configuration("invalid page resolution".into()));
+        }
+        let dim = |v: &Value| pixels(v, dpi, dpi * 8.0 / 72.0);
+        let width = dim(&p["width"])?;
+        let height = dim(&p["height"])?;
+        let m = &p["margins"];
+        let margins = Insets {
+            top: dim(&m["top"])?,
+            right: dim(&m["right"])?,
+            bottom: dim(&m["bottom"])?,
+            left: dim(&m["left"])?,
+        };
+        let gutter = dim(&layout["gutterWidth"])?;
+        let mut side = None;
+        let columns = match string(&layout["layoutType"], "double") {
+            "single" => 1,
+            "double" => 2,
+            "multiple" => number(&layout["columnCount"], 3.0).round() as usize,
+            "oneAndHalf" => {
+                side = Some(number(&layout["sideColumnPercent"], 33.0) / 100.0);
+                2
+            }
+            name => return Err(Error::Configuration(format!("unknown page layout {name}"))),
+        };
+        let writing = match string(&layout["writingMode"], "horizontal-tb") {
+            "vertical-rl" => WritingMode::VerticalRl,
+            "vertical-lr" => WritingMode::VerticalLr,
+            "horizontal-tb" => WritingMode::Horizontal,
+            name => return Err(Error::Configuration(format!("unknown writing mode {name}"))),
+        };
+        let balance = &config["headings"]["balancing"];
+        let result = Self {
+            dpi,
+            width,
+            height,
+            margins,
+            mirror: flag(&m["mirror"], false),
+            columns,
+            gutter,
+            side,
+            side_left: layout["sideColumnSide"] == "left",
+            side_text: layout["sideColumnRole"] == "text",
+            writing,
+            right_binding: p["binding"] == "right",
+            balance: flag(&balance["enabled"], true) && flag(&balance["trailing"], true),
+            flow: flag(&layout["flowColumns"], true),
+            first_number: p["pageNumbering"]["startAt"].as_i64().unwrap_or(1),
+            numbering: string(&p["pageNumbering"]["format"], "decimal").to_owned(),
+            background: Color::read(&p["backgroundColor"], Color::CLEAR),
+        };
+        result.validate()?;
+        Ok(result)
+    }
+    /// Reject impossible, nonfinite or unbounded geometry.
+    pub fn validate(&self) -> Result<()> {
+        let area = self.content_area(0);
+        if self.width <= 0.0
+            || self.height <= 0.0
+            || !area.is_valid()
+            || area.height < 1.0
+            || !(1..=64).contains(&self.columns)
+            || !self.gutter.is_finite()
+            || self.gutter < 0.0
+            || self.side.is_some_and(|s| !(0.01..=0.99).contains(&s))
+            || self.frames(0, false).iter().any(|r| !r.is_valid() || r.width < 1.0 || r.height < 1.0)
+        {
+            return Err(Error::Configuration("page margins, columns and gutter leave no usable frame".into()));
+        }
+        Ok(())
+    }
+    /// Full trim rectangle.
+    pub fn trim(&self) -> Rect {
+        Rect::new(0.0, 0.0, self.width, self.height)
+    }
+    /// Content area for a zero-based physical page.
+    pub fn content_area(&self, page: usize) -> Rect {
+        let m = self.margins;
+        let x = if self.mirror && page % 2 == 1 { m.right } else { m.left };
+        Rect::new(x, m.top, self.width - m.left - m.right, self.height - m.top - m.bottom)
+    }
+    /// Text frames in reading order. Vertical columns of lines can stack
+    /// into multiple bands separated by horizontal gutters.
+    pub fn frames(&self, page: usize, rtl: bool) -> Vec<Rect> {
+        let r = self.content_area(page);
+        let n = self.columns.clamp(1, 64);
+        let width = self.writing.measure(r) - self.gutter * (n - 1) as f64;
+        let mut rects = Vec::with_capacity(n);
+        let mut x = 0.0;
+        for i in 0..n {
+            let side = (i == 0) == self.side_left;
+            let w = match self.side {
+                Some(frac) if n == 2 => width * (if side { frac } else { 1.0 - frac }),
+                _ => width / n as f64,
+            };
+            if self.side.is_none() || !side || self.side_text {
+                rects.push(self.writing.physical(r, x, 0.0, w, self.writing.depth(r)));
+            }
+            x += w + self.gutter;
+        }
+        if rtl && !self.writing.vertical() {
+            rects.reverse()
+        }
+        rects
+    }
+}

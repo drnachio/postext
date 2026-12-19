@@ -140,3 +140,37 @@ For full token and passage rules use `Languages::hyphenate`, with explicit
 Khmer and Myanmar. `Languages::line_breaks` adds Unicode line opportunities
 without splitting extended graphemes. [Language notices](data/LANGUAGE_NOTICES.txt)
 travel with the embedded data.
+
+### Standalone paragraph measurement
+
+```rust
+use postext_engine::{Composer, Document, FontLibrary, Result, Styles};
+
+fn measure(font: &[u8]) -> Result<()> {
+    let mut fonts = FontLibrary::new();
+    fonts.register("EB Garamond", font)?;
+    let document = Document::markdown("An *editable* paragraph.");
+    let styles = Styles::for_document(&document)?;
+    let chapter = document.parse(0)?;
+    let block = chapter.block(0).expect("one paragraph");
+    let mut worker = Composer::new(fonts);
+    let paragraph = worker.paragraph(block, &styles.of(block), 600.0)?;
+    for line in paragraph.lines.iter() {
+        for run in line.runs.iter() {
+            let face = worker.fonts().get(run.font).unwrap();
+            let glyphs = &line.glyphs[run.glyphs.clone()];
+            println!("{} glyphs in {}", glyphs.len(), face.descriptor().family);
+        }
+    }
+    Ok(())
+}
+```
+
+Pass a `Measures` value to `Composer::compose` when line widths vary
+along an obstacle. A paragraph's geometry uses the physical page axes and
+the document's DPI. Its `offset` is the unaligned line-box position.
+`alignment` adds the painting displacement. The pen positions include
+justification. Source offsets in paragraphs are relative to the parsed
+block and measured in UTF-16. Point lookup uses the original UTF-8 bytes.
+A missing primary family sets `substituted`. Check `Line::missing_glyphs`
+when supplying fonts for many scripts.

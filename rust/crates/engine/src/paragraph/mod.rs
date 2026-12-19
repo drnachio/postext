@@ -1,0 +1,204 @@
+//! Paragraph composition and preview. Native callers share the rich-text
+//! solver with WASM and retain geometric output in directly addressable Rust
+//! slices. A worker can set many paragraphs without reopening its fonts.
+mod cjk;
+mod faces;
+mod general;
+mod ink;
+mod input;
+mod model;
+mod rich;
+
+use crate::{Block, Error, FontLibrary, Languages, ParagraphStyle, Result, Typesetter, markup::Text};
+use faces::Faces;
+use ink::{Context, Ink};
+use input::Input;
+pub use model::{Glyph, GlyphRun, Line, Measures, Paragraph};
+use postext_measure::RichParagraphMeasurer;
+use std::sync::Arc;
+
+struct Widths<'a> {
+    sizes: Vec<f64>,
+    indents: Vec<f64>,
+    avoid: &'a [u32],
+    looseness: i32,
+}
+impl<'a> Widths<'a> {
+    fn new(style: &ParagraphStyle, measures: &Measures<'a>, start: usize) -> Result<Self> {
+        let count = measures.widths.len().max(measures.indents.len()).max(2).saturating_sub(start).max(1);
+        if measures.widths.is_empty() || count > 1_000_000 {
+            return Err(Error::Layout("a paragraph needs a finite set of widths".into()));
+        }
+        let mut sizes = Vec::with_capacity(count);
+        let mut indents = Vec::with_capacity(count);
+        for i in start..start + count {
+            let width = measures.widths[i.min(measures.widths.len() - 1)];
+            let indent = if measures.indents.is_empty() {
+                if i == 0 { style.first_indent } else { style.indent }
+            } else {
+                measures.indents[i.min(measures.indents.len() - 1)]
+            };
+            let size = width - indent - 2.0 * style.inset;
+            if !size.is_finite() || !indent.is_finite() || width <= 0.0 || width > 1e8 {
+                return Err(Error::Layout("invalid line measure".into()));
+            }
+            sizes.push(size.max(0.01));
+            indents.push(indent);
+        }
+        Ok(Self { sizes, indents, avoid: measures.avoid_hyphens, looseness: measures.looseness })
+    }
+    fn at(&self, index: usize) -> (f64, f64) {
+        let i = index.min(self.sizes.len() - 1);
+        (self.sizes[i], self.indents[i])
+    }
+}
+
+/// A reusable worker. Its caches are private to the worker and never
+/// determine line breaks. Font and dictionary data are shareable.
+pub struct Composer {
+    worker: Typesetter,
+    languages: Languages,
+    rich: RichParagraphMeasurer,
+    cjk: postext_measure::CjkComposer,
+    ink: Ink,
+    input: Input,
+}
+impl Composer {
+    /// Create a worker using the supplied font library.
+    pub fn new(fonts: FontLibrary) -> Self {
+        Self::with_languages(fonts, Languages::new())
+    }
+    /// Share a set of already compiled language dictionaries.
+    pub fn with_languages(fonts: FontLibrary, languages: Languages) -> Self {
+        Self {
+            worker: Typesetter::new(fonts),
+            languages,
+            rich: RichParagraphMeasurer::new(),
+            cjk: postext_measure::CjkComposer::new(),
+            ink: Ink::default(),
+            input: Input::default(),
+        }
+    }
+    /// Access direct shaping and font registration on this worker.
+    pub fn typesetter(&mut self) -> &mut Typesetter {
+        &mut self.worker
+    }
+    /// Fonts used in returned paragraphs.
+    pub fn fonts(&self) -> &FontLibrary {
+        self.worker.fonts()
+    }
+    /// Mutable access for attaching or preloading dictionaries.
+    pub fn languages(&mut self) -> &mut Languages {
+        &mut self.languages
+    }
+    /// Drop measurement and layout caches while retaining resources.
+    pub fn clear_cache(&mut self) {
+        self.worker.clear_cache();
+        self.ink = Ink::default();
+        self.input = Input::default();
+        self.rich = RichParagraphMeasurer::new();
+        self.cjk = postext_measure::CjkComposer::new();
+    }
+    /// Set a plain, in-memory paragraph without parsing Markdown.
+    pub fn plain(&mut self, text: &str, style: &ParagraphStyle, width: f64) -> Result<Paragraph> {
+        let input = Text::plain(text, 0);
+        self.text(&input, input.units(), style, &Measures::uniform(&width))
+    }
+    /// Measure a parsed block at one width.
+    pub fn paragraph(&mut self, b: &Block, style: &ParagraphStyle, width: f64) -> Result<Paragraph> {
+        self.compose(b, style, &Measures::uniform(&width))
+    }
+    /// Measure a parsed block with individually specified line widths.
+    pub fn compose(&mut self, b: &Block, style: &ParagraphStyle, measures: &Measures<'_>) -> Result<Paragraph> {
+        self.text(&b.text, b.length.utf16, style, measures)
+    }
+    pub(crate) fn text(
+        &mut self,
+        text: &Text,
+        length: usize,
+        style: &ParagraphStyle,
+        measures: &Measures<'_>,
+    ) -> Result<Paragraph> {
+        let natural = self.once(text, length, style, measures)?;
+        let Some(maximum) = style.tighten else { return Ok(natural) };
+        if !natural.runt
+            || measures.looseness != 0
+            || natural.lines.len() < 2
+            || text.value.contains(['\n', '\u{2028}', '\u{2029}'])
+        {
+            return Ok(natural);
+        }
+        let profile = |p: &Paragraph| {
+            let (mut widest, mut ragged) = (0.0_f64, 0);
+            for l in p.lines.iter().filter(|l| !l.last) {
+                if let Some(r) = l.space_ratio {
+                    if r > 3.0 { ragged += 1 } else { widest = widest.max(r) }
+                }
+            }
+            (widest, ragged)
+        };
+        let (widest, ragged) = profile(&natural);
+        let mut attempt = style.clone();
+        let mut rung = 0.0;
+        let mut m = measures.clone();
+        m.looseness = -1;
+        loop {
+            attempt.text.tracking = style.text.tracking - rung / 1000.0 * style.text.size;
+            let mut candidate = self.once(text, length, &attempt, &m)?;
+            if candidate.lines.len() + 1 == natural.lines.len() && !candidate.runt {
+                let (w, r) = profile(&candidate);
+                if r <= ragged && w <= style.max_space.max(widest) + 1e-9 {
+                    candidate.tightened = Some(rung);
+                    return Ok(candidate);
+                }
+            }
+            if rung >= maximum || style.rtl {
+                break;
+            }
+            rung = (rung + 5.0).min(maximum);
+        }
+        Ok(natural)
+    }
+
+    fn once(
+        &mut self,
+        text: &Text,
+        length: usize,
+        style: &ParagraphStyle,
+        measures: &Measures<'_>,
+    ) -> Result<Paragraph> {
+        if length > u32::MAX as usize || text.units() > u32::MAX as usize {
+            return Err(Error::Limit("paragraph units"));
+        }
+        if !(0.01..=1e6).contains(&style.text.size) || !(0.01..=1e6).contains(&style.text.leading) {
+            return Err(Error::Layout("invalid font size or line height".into()));
+        }
+        let faces = Faces::new(&mut self.worker, &style.text)?;
+        let mut lines = vec![];
+        let mut offset = 0;
+        let mut runt = false;
+        let mut emergency = false;
+        for raw in text.value.split(['\n', '\u{2028}', '\u{2029}']) {
+            let widths = Widths::new(style, measures, lines.len())?;
+            self.input.prepare(&mut self.languages, text, raw, offset, style)?;
+            offset += raw.encode_utf16().count() + 1;
+            let ctx = Context { faces: &faces, input: &self.input, style, text, length };
+            if self.input.units.is_empty() {
+                continue;
+            }
+            let result = if style.writing.vertical() || cjk::applies(raw, style) {
+                cjk::set(&mut self.worker, &mut self.cjk, &mut self.ink, &ctx, &widths, &mut lines)?
+            } else {
+                rich::set(&mut self.worker, &mut self.rich, &mut self.ink, &ctx, &widths, &mut lines)?
+            };
+            if let Some(short) = result {
+                runt = short
+            } else {
+                emergency |=
+                    general::set(&mut self.worker, &mut self.languages, &mut self.ink, &ctx, &widths, &mut lines)?;
+            }
+        }
+        let depth = lines.iter().map(|l: &Arc<Line>| l.height).sum();
+        Ok(Paragraph { lines: lines.into(), depth, substituted: faces.substituted, emergency, runt, tightened: None })
+    }
+}

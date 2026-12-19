@@ -9,6 +9,25 @@ pub mod bidi;
 pub mod kashida;
 pub mod tokenize;
 
+/// A discretionary opportunity in the UTF-16 input. Positions must be
+/// sorted. Bare breaks leave the source text untouched at the line end.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Opportunity {
+    pub at: u32,
+    pub bare: bool,
+}
+
+/// A borrowed composition. All offsets are valid only until the measurer
+/// is used again. The native entry point does not build the host ABI arrays.
+pub struct Measured<'a> {
+    pub lines: &'a [LineWork],
+    pub segments: &'a [SegWork],
+    pub text: &'a [u16],
+    pub order: &'a [u32],
+    pub kashida: &'a [u32],
+    pub runt: bool,
+}
+
 use postext_bidi::{WorkBuf as BidiWorkBuf, resolve_paragraph};
 use postext_hyphen::HyphenDict;
 use postext_linebreak::{Breaker, ItemKind, Items, KP_INFINITY, LoosenessMode, Options, adjust_line};
@@ -215,6 +234,43 @@ impl RichParagraphMeasurer {
         spans: &[SpanIn],
         params: &RichParams<'_>,
     ) -> u32 {
+        self.measure_inner(reg, word_cache, plain_text, spans, params, None)
+    }
+
+    /// Compose using explicit passage opportunities and return native records.
+    /// None requests a more general (e.g. emergency) setting of this paragraph.
+    pub fn measure_native(
+        &mut self,
+        reg: &mut ShaperRegistry,
+        word_cache: &mut WordMeasureCache,
+        plain_text: &[u16],
+        spans: &[SpanIn],
+        params: &RichParams<'_>,
+        breaks: &[Opportunity],
+    ) -> Option<Measured<'_>> {
+        let n = self.measure_inner(reg, word_cache, plain_text, spans, params, Some(breaks));
+        if n == 0 {
+            return None;
+        }
+        Some(Measured {
+            lines: if n == u32::MAX { &[] } else { &self.lines },
+            segments: if n == u32::MAX { &[] } else { &self.segs },
+            text: &self.out_text,
+            order: &self.out_order,
+            kashida: &self.out_kashida,
+            runt: self.out_last_line_runt,
+        })
+    }
+
+    fn measure_inner(
+        &mut self,
+        reg: &mut ShaperRegistry,
+        word_cache: &mut WordMeasureCache,
+        plain_text: &[u16],
+        spans: &[SpanIn],
+        params: &RichParams<'_>,
+        breaks: Option<&[Opportunity]>,
+    ) -> u32 {
         self.out_lines_u32.clear();
         self.out_lines_f64.clear();
         self.out_segs_u32.clear();
@@ -269,7 +325,7 @@ impl RichParagraphMeasurer {
             bidi_levels: if has_bidi { Some(&self.bidi_levels) } else { None },
             bidi_uniform,
         };
-        if !tokenize_spans(reg, word_cache, plain_text, spans, &tok_cfg, &mut self.tok_scratch) {
+        if !tokenize_spans(reg, word_cache, plain_text, spans, &tok_cfg, &mut self.tok_scratch, breaks) {
             return 0;
         }
 
@@ -400,7 +456,11 @@ impl RichParagraphMeasurer {
         }
 
         // 12. Serialize compact flat output buffers for JS.
-        self.serialize_outputs();
+        if breaks.is_none() {
+            self.serialize_outputs();
+        } else {
+            self.out_line_count = self.lines.len() as u32;
+        }
         self.out_line_count
     }
 

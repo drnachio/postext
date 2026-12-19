@@ -117,3 +117,44 @@ and up to 10,000 distinct samples per book language. Tries and script
 coverage differ by dictionary. This gate covers the returned strings and
 UTF-16 segmentation offsets. It does not certify the choice of breaks,
 spacing, or rendered glyph positions inside a paragraph.
+
+## Styles, paragraph decisions and geometry
+
+Use the reference at 1.149.1, the nine CLI font files and the same host
+case stream. Both reference engines must report no unmeasured fonts. Run
+from the repository root, with scratch files outside the source tree.
+
+```sh
+POSTEXT_ENGINE=wasm node rust/migration/layout-host.mjs --defaults
+POSTEXT_ENGINE=wasm node rust/migration/layout-host.mjs > layout-wasm.ndjson
+POSTEXT_ENGINE=native node rust/migration/layout-host.mjs > layout-addon.ndjson
+cmp layout-wasm.ndjson layout-addon.ndjson
+cd rust
+cargo run --locked -p postext-engine --example style_probe < "$CASES"
+cargo run --locked -p postext-engine --example paragraph_probe < ../layout-wasm.ndjson > paragraphs.ndjson
+python3 migration/paragraph-diff.py ../layout-wasm.ndjson paragraphs.ndjson > differences.ndjson
+```
+
+All 2,445 selected project editions produced valid page and text dimensions.
+This establishes that the settings can be read. Full-book geometry requires
+independent checks. The two host outputs for the 22 targeted layout cases
+were byte-identical (SHA-256
+`56ae454aeafd9467045029b856a4760c77a090fa7e98798bc02e08000979d1af`).
+
+The paragraph probe deliberately measures **before** flow. It compares with
+the completed host publication. It checks logical text, raw UTF-16 ranges,
+line origin relative to the column, natural advance, height, discretionary
+break and justified-space ratio. Geometry is rounded to 0.01 document
+pixels and ratios to one part per million. It prints every discrepancy and
+returns a nonzero status until all compared fields agree.
+
+The initial paragraph run differed on six inputs. Implementing the short
+last-line tracking ladder, separating text alignment from the natural line
+box and projecting an authored soft hyphen into the preceding source range
+left two differences on 91 paragraphs. The list marker contributes to
+four line offsets in the host. The 24-paragraph pagination fixture has
+145 host lines versus 144 isolated lines, with an additional line in the
+first paragraph. Both effects require layout context. Neither difference
+has been excluded from the comparison. Positioning of individual glyphs,
+script routing, emergency wrapping, frames and end-to-end pagination need
+separate assertions.

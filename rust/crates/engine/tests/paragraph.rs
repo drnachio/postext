@@ -1,0 +1,171 @@
+use postext_engine::{Composer, Document, Error, FontDescriptor, FontLibrary, Measures, Styles, WritingMode};
+use serde_json::json;
+use unicode_segmentation::UnicodeSegmentation;
+
+const LATIN: &[u8] = include_bytes!("../../../../packages/postext-cli/fonts/EBGaramond-400.ttf");
+const HEAVY: &[u8] = include_bytes!("../../../../packages/postext-cli/fonts/EBGaramond-700.ttf");
+const ARABIC: &[u8] = include_bytes!("../../../../packages/postext-pdf/src/__tests__/fixtures/arabic/amiri-subset.ttf");
+const JAPANESE: &[u8] =
+    include_bytes!("../../../../packages/postext-pdf/src/__tests__/fixtures/cjk/noto-serif-jp-vertical.ttf");
+fn composer() -> Composer {
+    let mut fonts = FontLibrary::new();
+    fonts.register("EB Garamond", LATIN).unwrap();
+    fonts.register(FontDescriptor::new("EB Garamond").style(700, false), HEAVY).unwrap();
+    fonts.register("Amiri", ARABIC).unwrap();
+    fonts.register("Noto", JAPANESE).unwrap();
+    Composer::new(fonts)
+}
+
+#[test]
+fn materializes_positions_and_preserves_ligatures() {
+    let mut c = composer();
+    let style = Styles::resolve(&json!({}), "en").unwrap();
+    let p = c.plain("Office, AV, fiction.", &style.body, 1600.0).unwrap();
+    assert_eq!(p.lines.len(), 1);
+    let line = &p.lines[0];
+    assert!(line.glyphs.iter().any(|g| g.cluster_end > g.cluster + 1));
+    assert_eq!(line.glyphs[0].pen, 0.0);
+    assert!((line.glyphs.iter().map(|g| g.advance).sum::<f64>() - line.advance).abs() < 1e-8);
+    assert!((line.baseline - 40.0).abs() < 1e-8);
+    assert_eq!(line.source, 0..20);
+    assert_eq!(line.missing_glyphs(), 0);
+    c.clear_cache();
+    assert_eq!(c.plain("Office, AV, fiction.", &style.body, 1600.0).unwrap(), p);
+}
+
+#[test]
+fn reference_paragraph_with_runt_adjustment_and_intraword_breaks() {
+    let mut c = composer();
+    let styles = Styles::resolve(&json!({}), "en").unwrap();
+    let text =
+        "Handwriting typography internationalization biographies necessarily demonstrates publication and monographs. "
+            .repeat(8);
+    let width = styles.page.frames(0, false)[0].width;
+    let p = c.plain(text.trim(), &styles.body, width).unwrap();
+    assert_eq!(p.lines.len(), 15);
+    assert_eq!(p.tightened, Some(10.0));
+    assert_eq!(p.lines[1].text.as_ref(), "necessarily demonstrates publication and monographs. Hand-");
+    assert_eq!(p.lines[1].source, 56..113);
+    assert_eq!(p.lines[2].source, 113..176);
+    assert!(p.lines[1].hyphenated);
+    assert!((p.lines[0].natural - 713.0666666666666).abs() < 1e-8);
+    assert!((p.lines[0].space_ratio.unwrap() - 2.021770962840169).abs() < 1e-8);
+    for line in p.lines.iter().filter(|l| !l.last) {
+        assert!((line.offset + line.advance - width).abs() < 1e-8);
+    }
+}
+
+#[test]
+fn source_intervals_survive_marks_and_explicit_breaks() {
+    let doc = Document::markdown("The **first** line.  \nSecond line.");
+    let parsed = doc.parse(0).unwrap();
+    let styles = Styles::for_document(&doc).unwrap();
+    let mut c = composer();
+    let p = c.paragraph(parsed.block(0).unwrap(), &styles.body, 1600.0).unwrap();
+    assert_eq!(p.lines.len(), 2);
+    assert_eq!(p.lines[0].source, 0..19);
+    assert_eq!(p.lines[1].source, 22..34);
+    let bold = p.lines[0].runs.iter().find(|r| r.font.index() == 1).unwrap();
+    assert_eq!(&p.lines[0].text[bold.text.clone()], "first");
+    assert_eq!(p.lines[0].glyphs[bold.glyphs.start].source_start, 6);
+    assert_eq!(p.lines[1].offset, 0.0);
+}
+
+#[test]
+fn arabic_fallback_and_mixed_reading_order() {
+    let styles = Styles::resolve(&json!({"bodyText":{"fontFamily":"Amiri"}}), "ar").unwrap();
+    let mut c = composer();
+    let p = c.plain("السلام AV السلام", &styles.body, 1600.0).unwrap();
+    let l = &p.lines[0];
+    assert!(l.rtl);
+    assert!(l.runs.first().unwrap().rtl());
+    assert!(l.runs.last().unwrap().rtl());
+    assert!(l.runs.iter().any(|r| !r.rtl()));
+    assert!(l.glyphs.first().unwrap().source_start > l.glyphs.last().unwrap().source_start);
+    assert_eq!(&*l.text, "السلام AV السلام");
+    let styles = Styles::resolve(&json!({}), "en").unwrap();
+    let p = c.plain("AV السلام", &styles.body, 1600.0).unwrap();
+    assert!(p.lines[0].runs.iter().any(|r| r.font.index() == 2));
+}
+
+#[test]
+fn vertical_kinsoku_and_upright_substitution() {
+    let styles=Styles::resolve(&json!({"bodyText":{"fontFamily":"Noto","fontSize":{"unit":"px","value":10},"firstLineIndent":{"unit":"px","value":0}},
+       "layout":{"writingMode":"vertical-rl"},"cjk":{"punctuationWidth":"fullwidth","trimLineStart":false,"compressAdjacent":false,"lineBreak":"gb"}}),"zh-TW").unwrap();
+    let mut c = composer();
+    let p = c.plain("紅樓夢好讀。", &styles.body, 50.0).unwrap();
+    assert_eq!(p.lines.len(), 2);
+    assert_eq!(&*p.lines[0].text, "紅樓夢好");
+    assert_eq!(&*p.lines[1].text, "讀。");
+    assert_eq!(p.lines[0].writing, WritingMode::VerticalRl);
+    assert!(p.lines[0].glyphs.last().unwrap().origin.y > p.lines[0].glyphs[0].origin.y);
+}
+
+#[test]
+fn variable_widths_fail_explicitly_and_respect_graphemes() {
+    let styles = Styles::resolve(&json!({"bodyText":{"hyphenation":{"enabled":false}}}), "en").unwrap();
+    let mut c = composer();
+    for width in [0.0, -1.0, f64::INFINITY, f64::NAN] {
+        assert!(matches!(c.plain("A", &styles.body, width), Err(Error::Layout(_))));
+    }
+    let mut empty = Composer::new(FontLibrary::new());
+    assert!(matches!(empty.plain("A", &styles.body, 100.0), Err(Error::MissingFont(_))));
+    let input = "A\u{301}👩🏿‍🚀A\u{301}👩🏿‍🚀AB";
+    let p = c.plain(input, &styles.body, 7.0).unwrap();
+    assert_eq!(p.lines.iter().map(|l| l.text.as_ref()).collect::<String>(), input);
+    assert!(p.lines.iter().all(|l| l.text.graphemes(true).count() == 1));
+    let doc = Document::markdown("The word again and again until it works.");
+    let b = doc.parse(0).unwrap();
+    let m = Measures { widths: &[160.0, 300.0], indents: &[0.0, 10.0], avoid_hyphens: &[0], looseness: 0 };
+    let p = c.compose(b.block(0).unwrap(), &styles.body, &m).unwrap();
+    assert!(p.lines.len() >= 2);
+    assert_eq!(p.lines[1].offset, 10.0);
+}
+
+#[test]
+fn arbitrary_mixed_runs_keep_bounded_source_positions() {
+    let mut c = composer();
+    let styles = Styles::resolve(&json!({}), "en").unwrap();
+    let pieces = [
+        "a",
+        "fi",
+        " ",
+        "\u{ad}",
+        "\u{200b}",
+        "é",
+        "a\u{301}",
+        "🌕",
+        "אב",
+        "。",
+        "हिन्दी",
+        "السلام",
+        "—",
+        "zzz-",
+        "ลอง",
+        "メ",
+        "1",
+        "漢",
+        "\u{200d}",
+    ];
+    let mut seed = 5329u32;
+    for _ in 0..400 {
+        let mut s = String::new();
+        for _ in 0..16 {
+            seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+            s.push_str(pieces[(seed >> 8) as usize % pieces.len()]);
+        }
+        let p = c.plain(&s, &styles.body, 20.0 + (seed % 500) as f64).unwrap_or_else(|e| panic!("{s:?} {e}"));
+        let len = s.encode_utf16().count();
+        for l in p.lines.iter() {
+            assert!(l.source.end <= len && l.source.start <= l.source.end, "{s:?}");
+            for r in l.runs.iter() {
+                assert!(l.run_text(r).is_some());
+                assert!(l.run_glyphs(r).is_some());
+            }
+            for g in l.glyphs.iter() {
+                assert!(g.origin.x.is_finite() && g.origin.y.is_finite() && g.advance.is_finite());
+                assert!(g.source_start <= g.source_end && g.source_end as usize <= len);
+            }
+        }
+    }
+}

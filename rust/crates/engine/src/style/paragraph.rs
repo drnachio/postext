@@ -1,0 +1,415 @@
+use super::{Color, PageStyle, WritingMode, array, dim, flag, number, pixels, rtl, string};
+use crate::{Error, Hyphenation, Result, merge_config};
+use serde_json::Value;
+use std::sync::Arc;
+
+/// Alignment in a line's available measure.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Alignment {
+    /// Physical left (top in vertical setting).
+    Left,
+    /// Physical right (bottom in vertical setting).
+    Right,
+    /// Logical inline start.
+    Start,
+    /// Logical inline end.
+    End,
+    /// Center the line.
+    Center,
+    /// Use the available measure except on the final line.
+    #[default]
+    Justify,
+}
+impl Alignment {
+    fn read(value: &Value) -> Self {
+        match value.as_str() {
+            Some("left") => Self::Left,
+            Some("right") => Self::Right,
+            Some("center") => Self::Center,
+            Some("start") => Self::Start,
+            Some("end") => Self::End,
+            _ => Self::Justify,
+        }
+    }
+    /// Leading displacement for remaining space in a physical frame.
+    pub fn offset(self, rtl: bool, remaining: f64) -> f64 {
+        match self {
+            Self::Right => remaining,
+            Self::Center => remaining * 0.5,
+            Self::Justify | Self::Start if rtl => remaining,
+            Self::End if !rtl => remaining,
+            _ => 0.0,
+        }
+    }
+}
+
+/// Requested starting page of a block.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum PageBreak {
+    /// Start at the current flow position.
+    #[default]
+    Auto,
+    /// Start in the next available frame.
+    Column,
+    /// Start on a fresh page.
+    Page,
+    /// Start on an odd physical page.
+    Odd,
+    /// Start on an even physical page.
+    Even,
+}
+impl PageBreak {
+    pub(crate) fn read(value: &Value) -> Self {
+        if value.is_null() || value == false || value["enabled"] == false {
+            return Self::Auto;
+        }
+        match value.as_str().or_else(|| value["parity"].as_str()) {
+            Some("odd" | "always-odd" | "recto") => Self::Odd,
+            Some("even" | "always-even" | "verso") => Self::Even,
+            Some("column") => Self::Column,
+            Some("auto" | "none") => Self::Auto,
+            _ => Self::Page,
+        }
+    }
+}
+
+/// Text properties in document pixels, shared by runs of one paragraph.
+#[derive(Clone, Debug, PartialEq)]
+pub struct TextStyle {
+    /// Primary font family.
+    pub family: Arc<str>,
+    /// Additional families ranked before generic coverage fallback.
+    pub fallback: Arc<[Arc<str>]>,
+    /// CSS/OpenType weight.
+    pub weight: u16,
+    /// Alternate weight used for strong emphasis.
+    pub bold_weight: u16,
+    /// Italic by default.
+    pub italic: bool,
+    /// Em size.
+    pub size: f64,
+    /// Distance between consecutive baselines.
+    pub leading: f64,
+    /// Typographic language.
+    pub language: Arc<str>,
+    /// Fill.
+    pub color: Color,
+    /// Fill for strong emphasis.
+    pub bold_color: Color,
+    /// Fill for italic emphasis.
+    pub italic_color: Color,
+    /// Fill for references.
+    pub reference_color: Color,
+    /// OpenType tags and feature values.
+    pub features: Arc<[([u8; 4], u32)]>,
+    /// Spacing applied between grapheme clusters, except in joining scripts.
+    pub tracking: f64,
+    /// Extra space applied to a word separator.
+    pub word_spacing: f64,
+}
+
+fn positive(v: &Value, dpi: f64, em: f64) -> Result<f64> {
+    let n = pixels(v, dpi, em)?;
+    if (0.01..=1e6).contains(&n) { Ok(n) } else { Err(Error::Configuration("text dimension out of range".into())) }
+}
+fn weight(v: &Value, default: u16) -> u16 {
+    v.as_u64().filter(|n| (1..=1000).contains(n)).map_or(default, |n| n as u16)
+}
+fn features(v: &Value) -> Arc<[([u8; 4], u32)]> {
+    let mut list = Vec::new();
+    if let Some(fields) = v.as_object() {
+        for (k, v) in fields {
+            if let Ok(tag) = k.as_bytes().try_into() {
+                let setting = v.as_u64().and_then(|n| n.try_into().ok()).unwrap_or(u32::from(v == true));
+                list.push((tag, setting));
+            }
+        }
+    }
+    list.into()
+}
+
+impl TextStyle {
+    fn read(v: &Value, page: &PageStyle, locale: &str) -> Result<Self> {
+        let dpi = page.dpi;
+        let size = positive(&v["fontSize"], dpi, dpi * 8.0 / 72.0)?;
+        let leading = positive(&v["lineHeight"], dpi, size)?;
+        let color = Color::read(&v["color"], Color::BLACK);
+        Ok(Self {
+            family: string(&v["fontFamily"], "EB Garamond").into(),
+            fallback: array(&v["fallbackFonts"]).iter().filter_map(Value::as_str).map(Arc::from).collect(),
+            weight: weight(&v["fontWeight"], 400),
+            bold_weight: weight(&v["boldFontWeight"], 700),
+            italic: v["italic"] == true,
+            size,
+            leading,
+            language: string(&v["language"], locale).into(),
+            color,
+            bold_color: Color::read(&v["boldColor"], color),
+            italic_color: Color::read(&v["italicColor"], color),
+            reference_color: Color::read(&v["referenceColor"], color),
+            features: features(&v["fontFeatures"]),
+            tracking: dim(&v["letterSpacing"], dpi, size, 0.0),
+            word_spacing: dim(&v["wordSpacing"], dpi, size, 0.0),
+        })
+    }
+}
+
+/// Rules specific to one paragraph. All distances are in document pixels.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ParagraphStyle {
+    /// Font and shaping properties.
+    pub text: TextStyle,
+    /// Direction of the paragraph embedding level.
+    pub rtl: bool,
+    /// Writing axes.
+    pub writing: WritingMode,
+    /// Language-specific line breaking, grid and punctuation settings.
+    pub cjk: Arc<Value>,
+    /// Line alignment.
+    pub align: Alignment,
+    /// First line displacement.
+    pub first_indent: f64,
+    /// Following line displacement.
+    pub indent: f64,
+    /// Per-side inset.
+    pub inset: f64,
+    /// Space before a block away from the top of a frame.
+    pub before: f64,
+    /// Space following a block.
+    pub after: f64,
+    /// Document grid snapping for total block height.
+    pub snap: bool,
+    /// Layout constraint for the start.
+    pub break_before: PageBreak,
+    /// Keep a block with its successor.
+    pub keep_next: bool,
+    /// Span the full available page width.
+    pub span: bool,
+    /// Hidden blocks retain semantic information.
+    pub hidden: bool,
+    /// Minimum lines left at the bottom of a frame.
+    pub orphans: usize,
+    /// Minimum lines carried to the top of a frame.
+    pub widows: usize,
+    /// Dictionary language.
+    pub dictionary: Arc<str>,
+    /// Enable dictionary hyphenation.
+    pub hyphenate: bool,
+    /// Whether a hyphenated compound admits further divisions.
+    pub compounds: bool,
+    /// Hyphenation exceptions and limits.
+    pub rules: Arc<Hyphenation>,
+    /// Give an authored hyphen a break opportunity.
+    pub hard_hyphen: bool,
+    /// Allow a break after a dash.
+    pub dashes: bool,
+    /// Prefer Knuth–Plass to greedy packing.
+    pub optimal: bool,
+    /// Smallest permitted space ratio.
+    pub min_space: f64,
+    /// Largest permitted space ratio.
+    pub max_space: f64,
+    /// Magnitude of additional justification tracking.
+    pub justify_tracking: f64,
+    /// Penalty and character threshold for a short final line.
+    pub runt: (f64, f64, bool),
+    /// Optional maximum tightening, in thousandths of an em.
+    pub tighten: Option<f64>,
+    /// Maximum run of consecutive hyphens and associated cost.
+    pub ladder: (u32, f64),
+    /// Cost of dividing the last word.
+    pub last_word_cost: f64,
+    /// Additional discretionary break penalty.
+    pub hyphen_cost: f64,
+    /// Ragged hyphenation zone.
+    pub zone: Option<f64>,
+    /// Kashida preset, count per word and maximum length in pixels.
+    pub kashida: Option<(u32, u32, f64)>,
+}
+
+fn read_rules(v: &Value) -> Hyphenation {
+    let mut rules = Hyphenation::default();
+    let limits = if v["limits"].is_object() { &v["limits"] } else { v };
+    let limit = |k: &str| limits[k].as_u64().and_then(|n| n.try_into().ok());
+    rules.minimum = limit("minWordLength");
+    rules.left = limit("leftMin");
+    rules.right = limit("rightMin");
+    rules.protect_capitals = v["capitalized"] == false;
+    for entry in array(&v["exceptions"]).iter().filter_map(Value::as_str) {
+        rules.exception(None, entry)
+    }
+    if let Some(entries) = v["exceptionsByLanguage"].as_object() {
+        for (lang, list) in entries {
+            for entry in array(list).iter().filter_map(Value::as_str) {
+                rules.exception(Some(lang), entry)
+            }
+        }
+    }
+    rules
+}
+
+impl ParagraphStyle {
+    pub(super) fn read(v: &Value, page: &PageStyle, locale: &str) -> Result<Self> {
+        let text = TextStyle::read(v, page, locale)?;
+        let px = |v: &Value| dim(v, page.dpi, text.size, 0.0);
+        let align = Alignment::read(&v["textAlign"]);
+        let indent = px(&v["firstLineIndent"]);
+        let hanging = v["hangingIndent"] == true;
+        let hyp = &v["hyphenation"];
+        let ragged = align != Alignment::Justify;
+        let hyphenate = hyp["enabled"] != false && (!ragged || hyp["ragged"] == true);
+        let kashida = if v["kashida"] == false || v["kashida"] == "never" || v["kashida"] == "off" || ragged {
+            None
+        } else {
+            let preset = match v["kashidaPatterns"].as_str() {
+                Some("simple") => 1,
+                Some("nastaliq") => 2,
+                _ => 0,
+            };
+            Some((
+                preset,
+                number(&v["kashidaPerWord"], 1.0).clamp(0.0, 64.0) as u32,
+                number(&v["kashidaMaxLength"], 1.0) * text.size,
+            ))
+        };
+        let rule = |key: &str, penalty: &str| match hyp[key].as_str() {
+            Some("avoid") => number(&hyp[penalty], 30000.0),
+            Some("never" | "forbid") => 1.0e12,
+            _ => 0.0,
+        };
+        Ok(Self {
+            rtl: match v["direction"].as_str() {
+                Some("rtl") => true,
+                Some("ltr") => false,
+                _ => rtl(locale),
+            },
+            writing: page.writing,
+            cjk: Arc::new(Value::Null),
+            align,
+            first_indent: if hanging { 0.0 } else { indent },
+            indent: if hanging { indent } else { 0.0 },
+            inset: 0.0,
+            before: px(&v["marginTop"]),
+            after: if v["paragraphSpacing"] == true { text.leading } else { px(&v["paragraphSpacing"]) },
+            snap: false,
+            break_before: PageBreak::read(&v["breakBefore"]),
+            keep_next: v["keepWithNext"] == true,
+            span: v["span"] == "page",
+            hidden: v["hidden"] == true,
+            orphans: if v["avoidOrphans"] == false {
+                1
+            } else {
+                number(&v["orphanMinLines"], 2.0).clamp(1.0, 1e4) as usize
+            },
+            widows: if v["avoidWidows"] == false {
+                1
+            } else {
+                number(&v["widowMinLines"], 2.0).clamp(1.0, 1e4) as usize
+            },
+            dictionary: string(&hyp["locale"], locale).into(),
+            hyphenate,
+            compounds: flag(&hyp["compounds"], true),
+            rules: Arc::new(read_rules(hyp)),
+            hard_hyphen: flag(&v["breakAfterHyphens"], true),
+            dashes: flag(&v["breakAfterDashes"], true),
+            optimal: flag(&v["optimalLineBreaking"], true) && (!ragged || flag(&v["optimalRagged"], true)),
+            min_space: number(&v["minWordSpacing"], 0.6).clamp(0.0, 1.0),
+            max_space: number(&v["maxWordSpacing"], 2.0).max(1.0),
+            justify_tracking: number(&v["maxJustifyTracking"], 0.0) * text.size / 1000.0,
+            tighten: flag(&v["tightenRunts"], true).then(|| number(&v["maxRuntTracking"], 10.0).clamp(0.0, 100.0)),
+            runt: (
+                if v["avoidRunts"] == false { 0.0 } else { number(&v["runtPenalty"], 1000.0) },
+                number(&v["runtMinCharacters"], 20.0),
+                flag(&v["gradedRuntPenalty"], false),
+            ),
+            ladder: (number(&hyp["maxConsecutive"], 1.0).clamp(1.0, 8.0) as u32, rule("ladders", "ladderPenalty")),
+            last_word_cost: rule("lastWord", "lastWordPenalty"),
+            hyphen_cost: number(&hyp["fewerHyphens"], 0.0),
+            zone: (ragged && hyphenate).then(|| px(&hyp["zone"])),
+            kashida,
+            text,
+        })
+    }
+
+    /// Apply a paragraph style or a local typographic override.
+    pub fn overlay(&self, v: &Value, page: &PageStyle) -> Result<Self> {
+        let mut p = self.clone();
+        let dpi = page.dpi;
+        let t = &mut p.text;
+        if let Some(f) = v["fontFamily"].as_str() {
+            t.family = f.into()
+        }
+        if v["fontSize"].is_object() || v["fontSize"].is_number() {
+            let size = positive(&v["fontSize"], dpi, t.size)?;
+            t.leading *= size / t.size;
+            t.size = size;
+        }
+        if v["lineHeight"].is_object() || v["lineHeight"].is_number() {
+            t.leading = positive(&v["lineHeight"], dpi, t.size)?
+        }
+        t.weight = weight(&v["fontWeight"], t.weight);
+        t.bold_weight = weight(&v["boldFontWeight"], t.bold_weight);
+        t.italic = flag(&v["italic"], t.italic);
+        t.color = Color::read(&v["color"], t.color);
+        t.tracking = dim(&v["letterSpacing"], dpi, t.size, t.tracking);
+        t.word_spacing = dim(&v["wordSpacing"], dpi, t.size, t.word_spacing);
+        if v["fontFeatures"].is_object() {
+            t.features = features(&v["fontFeatures"])
+        }
+        if v["textAlign"].is_string() {
+            p.align = Alignment::read(&v["textAlign"])
+        }
+        p.first_indent = dim(&v["firstLineIndent"], dpi, t.size, p.first_indent);
+        p.before = dim(&v["marginTop"], dpi, t.size, p.before);
+        p.after = dim(&v["marginBottom"], dpi, t.size, p.after);
+        if !v["breakBefore"].is_null() {
+            p.break_before = PageBreak::read(&v["breakBefore"])
+        }
+        p.keep_next = flag(&v["keepWithNext"], p.keep_next);
+        p.snap = flag(&v["snapToGrid"], p.snap);
+        p.hidden = flag(&v["hidden"], p.hidden);
+        if let Some(span) = v["span"].as_str() {
+            p.span = matches!(span, "page" | "all" | "full")
+        }
+        if let Some(b) = v["hyphenation"]["enabled"].as_bool() {
+            p.hyphenate = b
+        }
+        Ok(p)
+    }
+
+    pub(super) fn heading(&self, n: u64, full: &Value, page: &PageStyle, config: &Value) -> Result<Self> {
+        let base = &full["headings"];
+        let level =
+            |v: &Value| array(&v["levels"]).iter().find(|item| item["level"] == n).cloned().unwrap_or(Value::Null);
+        let mut resolved = merge_config(base, &level(base));
+        let own = &config["headings"];
+        let local = level(own);
+        for key in [
+            "fontFamily",
+            "color",
+            "fontWeight",
+            "textAlign",
+            "lineHeight",
+            "marginTop",
+            "marginBottom",
+            "snapToGrid",
+            "regainGrid",
+            "snapTopToGrid",
+        ] {
+            if !own[key].is_null() && local[key].is_null() {
+                resolved[key] = own[key].clone()
+            }
+        }
+        let mut p = self.overlay(&resolved, page)?;
+        p.first_indent = 0.0;
+        p.indent = 0.0;
+        p.orphans = 1;
+        p.widows = 1;
+        p.hyphenate = resolved["hyphenation"]["enabled"] == true;
+        p.runt.0 = 0.0;
+        p.text.italic_color = p.text.color;
+        p.text.bold_color = p.text.color;
+        p.text.bold_weight = p.text.weight.max(700);
+        Ok(p)
+    }
+}

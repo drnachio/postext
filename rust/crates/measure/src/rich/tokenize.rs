@@ -487,26 +487,30 @@ pub fn tokenize_spans(
     spans: &[SpanIn],
     cfg: &TokenizeConfig<'_>,
     sc: &mut TokenizeScratch,
+    supplied: Option<&[super::Opportunity]>,
 ) -> bool {
     sc.tokens.clear();
     sc.bps.clear();
 
-    // Quick reject characters handled exclusively on the TS path:
-    // soft hyphens (U+00AD), zero-width spaces (U+200B), Catalan middle dot (U+00B7),
-    // or non-ASCII characters above U+00FF when hyphenation is active (e.g. Greek/extended
-    // chars that might need Unicode lowercase outside Latin-1).
-    for &c in text {
-        if c == 0x00AD || c == 0x200B || c == 0x00B7 {
-            return false;
-        }
-        if cfg.should_hyphenate
-            && c > 0x00FF
-            && !matches!(c, 0x2013 | 0x2014 | 0x2018 | 0x2019 | 0x201C | 0x201D | 0x2026)
-        {
-            return false;
+    // The host entry has a smaller set of rules. Native callers have
+    // already projected breaks, language overrides and discretionary marks.
+    if supplied.is_none() {
+        // Quick reject characters handled exclusively on the TS path:
+        // soft hyphens (U+00AD), zero-width spaces (U+200B), Catalan middle dot (U+00B7),
+        // or non-ASCII characters above U+00FF when hyphenation is active (e.g. Greek/extended
+        // chars that might need Unicode lowercase outside Latin-1).
+        for &c in text {
+            if c == 0x00AD || c == 0x200B || c == 0x00B7 {
+                return false;
+            }
+            if cfg.should_hyphenate
+                && c > 0x00FF
+                && !matches!(c, 0x2013 | 0x2014 | 0x2018 | 0x2019 | 0x201C | 0x201D | 0x2026)
+            {
+                return false;
+            }
         }
     }
-
     let mut span_space_w = [-1.0_f64; 4];
     let mut span_hyphen_w = [-1.0_f64; 4];
     let space_u16 = [0x0020_u16];
@@ -518,7 +522,10 @@ pub fn tokenize_spans(
         if s_len == 0 {
             continue;
         }
-        let s_end = (s_start + s_len).min(text.len());
+        if s_start > text.len() || s_len > text.len() - s_start || span.font_slot >= 4 {
+            return false;
+        }
+        let s_end = s_start + s_len;
         let font_idx = usize::from(span.font_slot);
         let Some(font) = cfg.fonts.get(font_idx) else {
             return false;
@@ -607,10 +614,10 @@ pub fn tokenize_spans(
                 continue;
             }
 
-            if may_be_url_like(part) {
+            if supplied.is_none() && may_be_url_like(part) {
                 return false;
             }
-            if cfg.slash_breaks && part.contains(&(b'/' as u16)) {
+            if supplied.is_none() && cfg.slash_breaks && part.contains(&(b'/' as u16)) {
                 return false;
             }
 
@@ -644,14 +651,29 @@ pub fn tokenize_spans(
             // Collect break points (hard hyphens + TeX/Liang dictionary syllables).
             sc.word_bps.clear();
             let part_len = part.len();
-            if part_len >= 3 {
+            if supplied.is_none() && part_len >= 3 {
                 for k in 1..(part_len - 1) {
                     if part[k] == b'-' as u16 && is_letter_bmp(part[k - 1]) && is_letter_bmp(part[k + 1]) {
                         sc.word_bps.push(((k + 1) as u32, true));
                     }
                 }
             }
-            if cfg.should_hyphenate
+            if let Some(breaks) = supplied {
+                let start = breaks.partition_point(|p| p.at as usize <= p_start);
+                for point in &breaks[start..] {
+                    let k = point.at as usize;
+                    if k >= p_end {
+                        break;
+                    }
+                    if (0xdc00..=0xdfff).contains(&text[k]) {
+                        return false;
+                    }
+                    sc.word_bps.push(((k - p_start) as u32, point.bare));
+                }
+                if sc.word_bps.len() > u16::MAX as usize {
+                    return false;
+                }
+            } else if cfg.should_hyphenate
                 && !joining
                 && let Some(dict) = cfg.hyphen_dict
             {
@@ -697,7 +719,7 @@ pub fn tokenize_spans(
             }
 
             // If a word has `wordPieceScript` AND break points, bail to TS to avoid subtle piece script diffs.
-            if has_piece_script && !sc.word_bps.is_empty() {
+            if supplied.is_none() && has_piece_script && !sc.word_bps.is_empty() {
                 return false;
             }
 
@@ -765,7 +787,7 @@ pub fn tokenize_spans(
                     let mut has_rest_shift = false;
                     if cfg.own_pieces {
                         let tail = &part[char_index as usize..];
-                        if tail.len() > 32 {
+                        if supplied.is_none() && tail.len() > 32 {
                             return false;
                         }
                         let tail_base = if word_sc != SC_NONE {

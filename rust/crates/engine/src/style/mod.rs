@@ -1,0 +1,284 @@
+//! Resolve dimensions, type and page geometry once per publication.
+mod page;
+mod paragraph;
+use crate::{Block, BlockKind, Document, Error, Rect, Result, merge_config};
+pub use page::{Insets, PageStyle};
+pub use paragraph::{Alignment, PageBreak, ParagraphStyle, TextStyle};
+use serde_json::Value;
+use std::collections::BTreeMap;
+use std::sync::{Arc, OnceLock};
+
+/// Direction of the block and inline axes.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum WritingMode {
+    /// Lines run horizontally and stack from top to bottom.
+    #[default]
+    Horizontal,
+    /// Lines run vertically and stack from right to left.
+    VerticalRl,
+    /// Lines run vertically and stack from left to right.
+    VerticalLr,
+}
+
+impl WritingMode {
+    /// Whether the inline axis is vertical.
+    pub fn vertical(self) -> bool {
+        self != Self::Horizontal
+    }
+    /// Space along the line.
+    pub fn measure(self, r: Rect) -> f64 {
+        if self.vertical() { r.height } else { r.width }
+    }
+    /// Space available for stacking lines.
+    pub fn depth(self, r: Rect) -> f64 {
+        if self.vertical() { r.width } else { r.height }
+    }
+    /// Map an inline start, block start, advance and thickness into a frame.
+    pub fn physical(self, r: Rect, inline: f64, block: f64, advance: f64, depth: f64) -> Rect {
+        match self {
+            Self::Horizontal => Rect::new(r.x + inline, r.y + block, advance, depth),
+            Self::VerticalRl => Rect::new(r.right() - block - depth, r.y + inline, depth, advance),
+            Self::VerticalLr => Rect::new(r.x + block, r.y + inline, depth, advance),
+        }
+    }
+}
+
+/// A resolved display color. The source settings retain the original color
+/// space, palette, ink and profile for print consumers.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct Color {
+    /// Red.
+    pub r: u8,
+    /// Green.
+    pub g: u8,
+    /// Blue.
+    pub b: u8,
+    /// Opacity, 255 is opaque.
+    pub a: u8,
+}
+impl Color {
+    /// Opaque black.
+    pub const BLACK: Self = Self::rgb(0, 0, 0);
+    /// Opaque white.
+    pub const WHITE: Self = Self::rgb(255, 255, 255);
+    /// Transparent black.
+    pub const CLEAR: Self = Self { r: 0, g: 0, b: 0, a: 0 };
+    /// Opaque sRGB display value.
+    pub const fn rgb(r: u8, g: u8, b: u8) -> Self {
+        Self { r, g, b, a: 255 }
+    }
+    /// Parse a #RGB, #RGBA, #RRGGBB or #RRGGBBAA color.
+    pub fn from_hex(text: &str) -> Option<Self> {
+        let s = text.trim();
+        if s == "transparent" {
+            return Some(Self::CLEAR);
+        }
+        let s = s.strip_prefix('#')?;
+        if !s.is_ascii() {
+            return None;
+        }
+        let mut v = [255; 4];
+        let stride = match s.len() {
+            3 | 4 => 1,
+            6 | 8 => 2,
+            _ => return None,
+        };
+        for (i, p) in s.as_bytes().chunks_exact(stride).enumerate() {
+            let n = u8::from_str_radix(std::str::from_utf8(p).ok()?, 16).ok()?;
+            v[i] = if stride == 1 { n * 17 } else { n };
+        }
+        Some(Self { r: v[0], g: v[1], b: v[2], a: v[3] })
+    }
+    pub(crate) fn read(value: &Value, fallback: Self) -> Self {
+        value.as_str().or_else(|| value["hex"].as_str()).and_then(Self::from_hex).unwrap_or(fallback)
+    }
+}
+
+/// Convert a Postext dimension to document pixels. Numeric values are
+/// already in pixels. Relative units use the supplied resolved em size.
+pub fn pixels(dimension: &Value, dpi: f64, em: f64) -> Result<f64> {
+    let n = dimension
+        .as_f64()
+        .or_else(|| dimension["value"].as_f64())
+        .ok_or_else(|| Error::Configuration("dimension needs a number".into()))?;
+    let result = match dimension["unit"].as_str().unwrap_or("px") {
+        "px" => n,
+        "pt" => n / 72.0 * dpi,
+        "in" => n * dpi,
+        "cm" => n / 2.54 * dpi,
+        "mm" => n / 25.4 * dpi,
+        "em" | "rem" => n * em,
+        unit => return Err(Error::Configuration(format!("unknown dimension unit {unit}"))),
+    };
+    if result.is_finite() && result.abs() <= 1.0e8 { Ok(result) } else { Err(Error::Limit("dimension")) }
+}
+pub(crate) fn dim(v: &Value, dpi: f64, em: f64, otherwise: f64) -> f64 {
+    if v.is_null() || v.is_boolean() { otherwise } else { pixels(v, dpi, em).unwrap_or(otherwise) }
+}
+fn number(v: &Value, default: f64) -> f64 {
+    v.as_f64().filter(|n| n.is_finite() && n.abs() < 1e8).unwrap_or(default)
+}
+fn flag(v: &Value, default: bool) -> bool {
+    v.as_bool().unwrap_or(default)
+}
+fn string<'a>(v: &'a Value, default: &'a str) -> &'a str {
+    v.as_str().filter(|s| !s.trim().is_empty()).unwrap_or(default)
+}
+fn array(v: &Value) -> &[Value] {
+    v.as_array().map(Vec::as_slice).unwrap_or(&[])
+}
+pub(crate) fn rtl(locale: &str) -> bool {
+    let normalized = locale.to_ascii_lowercase();
+    let mut parts = normalized.split(['-', '_']);
+    let tag = parts.next().unwrap_or_default();
+    if let Some(script) = parts.find(|s| s.len() == 4) {
+        return matches!(script, "arab" | "hebr" | "syrc" | "thaa" | "nkoo" | "adlm" | "rohg" | "samr" | "mand");
+    }
+    matches!(tag, "ar" | "fa" | "he" | "iw" | "ur" | "ps" | "syr" | "dv" | "yi" | "ckb" | "sd" | "ug" | "ks" | "nqo")
+}
+
+/// Versioned editorial defaults used by native readers and the migration
+/// differential. The returned settings are immutable.
+pub fn defaults() -> &'static Value {
+    static DATA: OnceLock<Value> = OnceLock::new();
+    DATA.get_or_init(|| {
+        serde_json::from_str(include_str!("../../data/defaults.json")).expect("embedded layout defaults")
+    })
+}
+
+/// Resolved configuration shared by the pages of a publication.
+#[derive(Debug, Clone)]
+pub struct Styles {
+    /// Physical page and column geometry.
+    pub page: PageStyle,
+    /// Default body style.
+    pub body: Arc<ParagraphStyle>,
+    /// Heading styles in order from level one to six.
+    pub headings: Vec<Arc<ParagraphStyle>>,
+    /// Default quotation style.
+    pub quote: Arc<ParagraphStyle>,
+    /// Default footnote style.
+    pub note: Arc<ParagraphStyle>,
+    /// Default verbatim style.
+    pub code: Arc<ParagraphStyle>,
+    /// Registered paragraph styles, keyed by their name.
+    pub named: BTreeMap<String, Arc<ParagraphStyle>>,
+    /// Resolved settings including specialized sections and extensions.
+    pub settings: Arc<Value>,
+}
+
+impl Styles {
+    /// Resolve a project without measuring or opening fonts.
+    pub fn for_document(doc: &Document) -> Result<Self> {
+        Self::resolve(doc.config(), doc.locale())
+    }
+    /// Resolve raw editorial settings and a default content language.
+    pub fn resolve(config: &Value, locale: &str) -> Result<Self> {
+        if !config.is_object() {
+            return Err(Error::Configuration("expected editorial settings".into()));
+        }
+        let full = merge_config(defaults(), config);
+        let page = PageStyle::read(&full)?;
+        let locale = string(&config["locale"], locale);
+        let body = &full["bodyText"];
+        let mut main = ParagraphStyle::read(body, &page, locale)?;
+        let mut cjk = full["cjk"].clone();
+        let lower = locale.to_ascii_lowercase();
+        if config["cjk"]["region"].is_null() {
+            if lower.starts_with("ja") {
+                cjk["region"] = "japan".into();
+                if config["cjk"]["lineBreak"].is_null() {
+                    cjk["lineBreak"] = "ja-strict".into()
+                }
+                if config["cjk"]["punctuationWidth"].is_null() {
+                    cjk["punctuationWidth"] = "fullwidth".into()
+                }
+            } else if lower.contains("-hk") {
+                cjk["region"] = "hong-kong".into()
+            } else if lower.contains("hant") || lower.contains("-tw") {
+                cjk["region"] = "taiwan".into()
+            }
+        }
+        main.cjk = Arc::new(cjk);
+        if config["bodyText"]["hyphenation"]["locale"].is_null() {
+            main.dictionary = Arc::from(locale);
+        }
+        let mut quote = main.clone();
+        let q = &body["blockquote"];
+        quote.text.italic = flag(&q["italic"], true);
+        quote.text.color = Color::read(&q["color"], main.text.color);
+        quote.inset = dim(&q["indent"], page.dpi, main.text.size, 0.0);
+        let mut headings = Vec::with_capacity(6);
+        for n in 1..=6 {
+            headings.push(Arc::new(main.heading(n, &full, &page, config)?));
+        }
+        let mut note = main.overlay(&full["footnotes"], &page)?;
+        note.first_indent = dim(&full["footnotes"]["firstLineIndent"], page.dpi, note.text.size, 0.0);
+        note.indent = dim(&full["footnotes"]["hangingIndent"], page.dpi, note.text.size, 0.0);
+        let mut code = main.overlay(&full["codeStyle"], &page)?;
+        code.first_indent = 0.0;
+        code.align = Alignment::Left;
+        code.hyphenate = false;
+        code.optimal = false;
+        let mut named = BTreeMap::new();
+        for style in array(&full["paragraphStyles"]) {
+            let key = string(&style["id"], string(&style["name"], ""));
+            if !key.is_empty() {
+                let mut p = main.overlay(style, &page)?;
+                if style["bodyText"].is_object() {
+                    p = p.overlay(&style["bodyText"], &page)?
+                }
+                named.insert(key.to_owned(), Arc::new(p));
+            }
+        }
+        Ok(Self {
+            page,
+            body: Arc::new(main),
+            headings,
+            quote: Arc::new(quote),
+            note: Arc::new(note),
+            code: Arc::new(code),
+            named,
+            settings: Arc::new(full),
+        })
+    }
+    /// Resolve the style of a semantic block, including local direction,
+    /// script language and explicitly named paragraph styles.
+    pub fn of(&self, b: &Block) -> Arc<ParagraphStyle> {
+        let base = if b.footnote.is_some() {
+            &self.note
+        } else if let Some(style) =
+            b.attrs.get("style").or_else(|| b.attrs.get("class")).and_then(|k| self.named.get(k))
+        {
+            style
+        } else {
+            match b.kind {
+                BlockKind::Heading(n) => self.headings.get(n.saturating_sub(1) as usize).unwrap_or(&self.body),
+                BlockKind::Code(_) => &self.code,
+                BlockKind::Quote => &self.quote,
+                _ => &self.body,
+            }
+        };
+        let mut result = Arc::clone(base);
+        if let Some(lang) = &b.language
+            && lang != &base.text.language
+        {
+            let s = Arc::make_mut(&mut result);
+            s.text.language = lang.clone();
+            s.dictionary = lang.clone();
+            s.rtl = rtl(lang);
+        }
+        if let Some(dir) = &b.direction {
+            Arc::make_mut(&mut result).rtl = dir.as_ref() == "rtl"
+        }
+        if b.continues || b.verse || matches!(b.kind, BlockKind::ListItem(..)) {
+            let p = Arc::make_mut(&mut result);
+            p.first_indent = 0.0;
+            if b.verse {
+                p.align = Alignment::Start;
+                p.hyphenate = false
+            }
+        }
+        result
+    }
+}

@@ -1,0 +1,430 @@
+use super::faces::Faces;
+use super::input::Input;
+use super::{Glyph, GlyphRun, Line};
+use crate::{
+    Alignment, Error, FontId, ParagraphStyle, Point, Result, RunDirection, ShapeOptions, ShapedGlyph, Typesetter,
+    markup::{Inline, Text},
+};
+use postext_measure::rich::tokenize::joining_script_in;
+use std::collections::BTreeMap;
+use std::ops::Range;
+use std::sync::Arc;
+use unicode_script::{Script, UnicodeScript};
+use unicode_segmentation::UnicodeSegmentation;
+
+#[derive(Clone, Debug)]
+pub(super) struct Piece {
+    pub units: Range<usize>,
+    pub slot: usize,
+    pub level: u8,
+    pub space: bool,
+    pub width: f64,
+    pub hyphen: bool,
+    pub kashida: Vec<u32>,
+    pub rotation: u8,
+    pub combined: bool,
+    pub shift: f64,
+    pub ink: f64,
+    pub scale: f64,
+    pub extra_tracking: f64,
+}
+impl Piece {
+    pub fn new(units: Range<usize>, slot: usize, level: u8, space: bool, width: f64) -> Self {
+        Self {
+            units,
+            slot,
+            level,
+            space,
+            width,
+            hyphen: false,
+            kashida: vec![],
+            rotation: 0,
+            combined: false,
+            shift: 0.0,
+            ink: 0.0,
+            scale: 1.0,
+            extra_tracking: 0.0,
+        }
+    }
+    fn direction(&self, vertical: bool) -> RunDirection {
+        if vertical && self.rotation == 0 && !self.combined {
+            RunDirection::TopToBottom
+        } else if self.level & 1 != 0 {
+            RunDirection::RightToLeft
+        } else {
+            RunDirection::LeftToRight
+        }
+    }
+}
+
+/// One call describes the output of either the rich, CJK or general solver.
+pub(super) struct LineSpec<'a> {
+    pub pieces: &'a [Piece],
+    pub width: f64,
+    pub indent: f64,
+    pub natural: f64,
+    pub ratio: Option<f64>,
+    pub tracking: f64,
+    pub hyphenated: bool,
+    pub hard: bool,
+    pub last: bool,
+}
+
+#[derive(Clone, Copy, Debug, Ord, PartialOrd, Eq, PartialEq)]
+struct Key {
+    font: FontId,
+    lang: u32,
+    feature: u32,
+    direction: u8,
+    script: u32,
+}
+
+#[derive(Default)]
+pub(super) struct Ink {
+    // Limit both count and word length. Repeated words share immutable
+    // design-unit glyphs across different sizes and revisions.
+    words: BTreeMap<Key, BTreeMap<String, Arc<[ShapedGlyph]>>>,
+    count: usize,
+    scratch: Vec<ShapedGlyph>,
+}
+
+struct Part {
+    text: Range<usize>,
+    unit: usize,
+    font: FontId,
+    script: u32,
+}
+
+fn script(s: &str) -> u32 {
+    if s.is_ascii() {
+        return if s.bytes().any(|b| b.is_ascii_alphabetic()) { u32::from_be_bytes(*b"Latn") } else { 0 };
+    }
+    s.chars()
+        .map(|c| c.script())
+        .find(|s| !matches!(s, Script::Common | Script::Inherited | Script::Unknown))
+        .map_or(0, |s| s.as_iso15924_tag())
+}
+
+fn parts(worker: &Typesetter, faces: &Faces, slot: usize, text: &str) -> Vec<Part> {
+    let mut result: Vec<Part> = vec![];
+    if text.is_ascii()
+        && (faces.specs[slot].face_count == 1
+            || text.chars().all(|c| worker.registry.has_glyph(faces.specs[slot].faces[0].font_id, c as u32)))
+    {
+        return vec![Part { text: 0..text.len(), unit: 0, font: faces.ids[slot][0], script: script(text) }];
+    }
+    let mut unit = 0;
+    for (i, g) in text.grapheme_indices(true) {
+        let font = faces.choose(worker, slot, g);
+        let tag = script(g);
+        if let Some(last) = result.last_mut()
+            && last.font == font
+            && (tag == 0 || last.script == 0 || last.script == tag)
+        {
+            last.text.end = i + g.len();
+            if tag != 0 {
+                last.script = tag
+            }
+        } else {
+            result.push(Part { text: i..i + g.len(), unit, font, script: tag });
+        }
+        unit += g.encode_utf16().count();
+    }
+    result
+}
+
+impl Ink {
+    fn shape(
+        &mut self,
+        worker: &mut Typesetter,
+        ctx: &Context<'_>,
+        piece: &Piece,
+        part: &Part,
+        s: &str,
+    ) -> Result<Arc<[ShapedGlyph]>> {
+        let spec = &ctx.faces.specs[piece.slot];
+        let direction = piece.direction(ctx.style.writing.vertical());
+        let key = Key {
+            font: part.font,
+            lang: spec.lang_id,
+            feature: spec.faces[0].feat_id,
+            direction: direction as u8,
+            script: part.script,
+        };
+        if let Some(g) = self.words.get(&key).and_then(|words| words.get(s)) {
+            return Ok(g.clone());
+        }
+        let options = ShapeOptions {
+            direction,
+            language: ctx.style.text.language.to_string(),
+            features: ctx.style.text.features.to_vec(),
+            script: (part.script != 0).then(|| part.script.to_be_bytes()),
+        };
+        worker.shape_into(part.font, s, &options, &mut self.scratch)?;
+        let glyphs: Arc<[ShapedGlyph]> = Arc::from(&self.scratch[..]);
+        if self.count >= 32_768 {
+            self.words.clear();
+            self.count = 0;
+        }
+        if s.len() <= 256 && glyphs.len() <= 128 {
+            self.words.entry(key).or_default().insert(s.to_owned(), glyphs.clone());
+            self.count += 1;
+        }
+        Ok(glyphs)
+    }
+
+    pub fn measure(&mut self, worker: &mut Typesetter, ctx: &Context<'_>, piece: &Piece) -> Result<f64> {
+        let raw = &ctx.input.units[piece.units.clone()];
+        let mut text = String::from_utf16(raw).map_err(|_| Error::InvalidPosition)?;
+        if piece.hyphen {
+            text.push('-')
+        }
+        let mut total = 0.0;
+        for part in parts(worker, ctx.faces, piece.slot, &text) {
+            let run = self.shape(worker, ctx, piece, &part, &text[part.text.clone()])?;
+            let scale = ctx.scale(worker, part.font);
+            for g in run.iter() {
+                total += advance(g, piece.direction(ctx.style.writing.vertical())) * scale;
+            }
+        }
+        if ctx.style.text.tracking != 0.0 && !joining_script_in(raw) {
+            total += text.graphemes(true).count() as f64 * ctx.style.text.tracking;
+        }
+        if piece.space {
+            total += ctx.style.text.word_spacing
+        }
+        Ok(total.max(0.0))
+    }
+
+    pub fn line(&mut self, worker: &mut Typesetter, ctx: &Context<'_>, spec: LineSpec<'_>) -> Result<Arc<Line>> {
+        let style = ctx.style;
+        let vertical = style.writing.vertical();
+        let height = style.text.leading;
+        let baseline = height * if vertical { 0.5 } else { 0.8 };
+        let first = spec.pieces.first().ok_or_else(|| Error::Layout("empty line".into()))?;
+        let end = spec.pieces.last().unwrap().units.end;
+        let mut plain = ctx.input.plain(first.units.start..end);
+        if spec.hyphenated && ctx.input.map[end] as usize > plain.end {
+            plain.end = ctx.input.map[end] as usize;
+        }
+        let mut source = ctx.text.original_range(plain.clone()).ok_or(Error::InvalidPosition)?;
+        if plain.start == 0 {
+            source.start = 0
+        }
+        if plain.end == ctx.text.units() {
+            source.end = ctx.length
+        }
+        let mut word = String::with_capacity(end - first.units.start + 1);
+        let mut offsets = Vec::with_capacity(spec.pieces.len());
+        let mut levels = Vec::with_capacity(spec.pieces.len());
+        let mut n = 0;
+        for p in spec.pieces {
+            levels.push(p.level);
+            let start = word.len();
+            for c in char::decode_utf16(ctx.input.units[p.units.clone()].iter().copied()) {
+                word.push(c.map_err(|_| Error::InvalidPosition)?);
+            }
+            if p.hyphen {
+                word.push('-')
+            }
+            offsets.push((start..word.len(), n));
+            n += p.units.len() + usize::from(p.hyphen);
+        }
+        let mut order = vec![];
+        postext_bidi::visual_order(&levels, 0, levels.len(), &mut order);
+        let mut glyphs = Vec::with_capacity(n);
+        let mut runs = Vec::with_capacity(spec.pieces.len());
+        let mut pen = 0.0;
+        let spaces = spec.pieces.iter().filter(|p| p.space).count();
+        let natural_spaces: f64 = spec.pieces.iter().filter(|p| p.space).map(|p| p.width).sum();
+        let add_space =
+            if spaces != 0 && spec.ratio.is_some() { (spec.width - spec.natural) / spaces as f64 } else { 0.0 };
+        for id in order {
+            let index = id as usize;
+            let p = &spec.pieces[index];
+            let (bytes, unit) = &offsets[index];
+            let logical = &word[bytes.clone()];
+            let mut pieces = parts(worker, ctx.faces, p.slot, logical);
+            if p.level & 1 == 1 {
+                pieces.reverse()
+            }
+            let piece_start = pen;
+            let piece_width = if p.space && spec.ratio.is_some() && natural_spaces > 0.0 {
+                (p.width + add_space).max(0.0)
+            } else {
+                p.width
+            };
+            if pieces.is_empty() {
+                pen += piece_width;
+                continue;
+            }
+            let count = pieces.len();
+            for (j, part) in pieces.into_iter().enumerate() {
+                let logical_part = &logical[part.text.clone()];
+                let (paint, inserted) = elongate(logical_part, part.unit, &p.kashida);
+                let shaped = self.shape(worker, ctx, p, &part, paint.as_ref())?;
+                let run_start = glyphs.len();
+                let run_pen = pen;
+                let scale = ctx.scale(worker, part.font);
+                let direction = p.direction(vertical);
+                let tracking = if joining_script_in(&ctx.input.units[p.units.clone()]) {
+                    0.0
+                } else {
+                    style.text.tracking + spec.tracking + p.extra_tracking
+                };
+                let unscaled =
+                    if p.combined { shaped.iter().map(|g| f64::from(g.x_advance) * scale).sum::<f64>() } else { 0.0 };
+                let horizontal = if p.combined && unscaled > 0.0 { (piece_width / unscaled).min(1.0) } else { p.scale };
+                let length = paint.encode_utf16().count();
+                let mut k = 0;
+                while k < shaped.len() {
+                    let at = shaped[k].cluster as usize;
+                    let mut z = k + 1;
+                    while z < shaped.len() && shaped[z].cluster as usize == at {
+                        z += 1
+                    }
+                    let until = if matches!(direction, RunDirection::RightToLeft | RunDirection::BottomToTop) {
+                        if k > 0 { shaped[k - 1].cluster as usize } else { length }
+                    } else {
+                        shaped.get(z).map_or(length, |next| next.cluster as usize)
+                    };
+                    let from = part.unit + at - inserted.partition_point(|&i| i < at);
+                    let to = part.unit + until - inserted.partition_point(|&i| i < until);
+                    let a = p.units.start + from.min(p.units.len());
+                    let b = p.units.start + to.min(p.units.len());
+                    let range = ctx.input.plain(a..b.max(a));
+                    let original = ctx.text.original_range(range).ok_or(Error::InvalidPosition)?;
+                    for (g_index, g) in shaped[k..z].iter().enumerate() {
+                        let mut width = advance(g, direction) * scale * horizontal;
+                        if g_index + k + 1 == z {
+                            width += tracking;
+                        }
+                        // Match the exact solver extent at the end of the run,
+                        // including adjusted spaces and inserted glyphs.
+                        if j + 1 == count && k + g_index + 1 == shaped.len() {
+                            width = piece_start + piece_width - pen
+                        }
+                        let x = f64::from(g.x_offset) * scale;
+                        let y = -f64::from(g.y_offset) * scale;
+                        let origin = if p.combined {
+                            Point::new(
+                                baseline - unscaled * horizontal / 2.0 + pen - piece_start + x,
+                                piece_start + style.text.size * 0.85 + y,
+                            )
+                        } else if vertical && p.rotation == 0 {
+                            Point::new(baseline + x + p.shift, pen + y + p.ink)
+                        } else if vertical {
+                            Point::new(height * 0.2 - y, pen + x)
+                        } else {
+                            Point::new(pen + x + p.ink, baseline + y + p.shift)
+                        };
+                        glyphs.push(Glyph {
+                            id: g.id,
+                            cluster: (unit + from) as u32,
+                            cluster_end: (unit + to) as u32,
+                            source_start: original.start as u32,
+                            source_end: original.end as u32,
+                            origin,
+                            pen,
+                            advance: width,
+                        });
+                        pen += width;
+                    }
+                    k = z;
+                }
+                if j + 1 == count {
+                    pen = piece_start + piece_width
+                }
+                let at = ctx.input.map[p.units.start] as usize;
+                let i = ctx.text.spans.partition_point(|s| s.range.end <= at);
+                let span = ctx.text.spans.get(i).filter(|s| s.range.contains(&at));
+                let font = &style.text;
+                let color = match span {
+                    Some(s) if matches!(s.role, Inline::Reference(_) | Inline::Link(_)) => font.reference_color,
+                    Some(s) if s.marks.bold => font.bold_color,
+                    Some(s) if s.marks.italic => font.italic_color,
+                    _ => font.color,
+                };
+                runs.push(GlyphRun {
+                    glyphs: run_start..glyphs.len(),
+                    text: bytes.start + part.text.start..bytes.start + part.text.end,
+                    font: part.font,
+                    size: font.size,
+                    color,
+                    level: p.level,
+                    rotation: p.rotation,
+                    combined: p.combined,
+                    scale: Point::new(horizontal, 1.0),
+                    space: p.space,
+                    underline: span.is_some_and(|s| s.marks.underline),
+                    strike: span.is_some_and(|s| s.marks.strike),
+                    span: span.map(|_| i as u32),
+                    start: run_pen,
+                    advance: pen - run_pen,
+                });
+            }
+        }
+        let rtl = style.rtl && !vertical;
+        let align = if spec.ratio.is_some() { Alignment::Start } else { style.align };
+        let offset = style.inset + if rtl { 0.0 } else { spec.indent };
+        let alignment = align.offset(rtl, spec.width - pen);
+        Ok(Arc::new(Line {
+            text: word.into(),
+            plain,
+            source,
+            runs: runs.into(),
+            glyphs: glyphs.into(),
+            writing: style.writing,
+            rtl,
+            offset,
+            alignment,
+            natural: spec.natural,
+            advance: pen,
+            height,
+            baseline,
+            space_ratio: spec.ratio,
+            tracking: spec.tracking,
+            hyphenated: spec.hyphenated,
+            hard_hyphen: spec.hard,
+            last: spec.last,
+            overfull: pen > spec.width + 0.5,
+        }))
+    }
+}
+
+fn advance(g: &ShapedGlyph, direction: RunDirection) -> f64 {
+    match direction {
+        RunDirection::TopToBottom | RunDirection::BottomToTop => -f64::from(g.y_advance),
+        _ => f64::from(g.x_advance),
+    }
+}
+fn elongate<'a>(s: &'a str, offset: usize, indices: &[u32]) -> (std::borrow::Cow<'a, str>, Vec<usize>) {
+    if indices.is_empty() {
+        return (s.into(), vec![]);
+    }
+    let mut units: Vec<_> = s.encode_utf16().collect();
+    let mut inserted = vec![];
+    for (k, &index) in indices.iter().enumerate() {
+        let start = offset + k - inserted.len();
+        if let Some(i) = (index as usize).checked_sub(start)
+            && i <= units.len()
+        {
+            units.insert(i, 0x640);
+            inserted.push(i);
+        }
+    }
+    (String::from_utf16_lossy(&units).into(), inserted)
+}
+
+pub(super) struct Context<'a> {
+    pub faces: &'a Faces,
+    pub input: &'a Input,
+    pub style: &'a ParagraphStyle,
+    pub text: &'a Text,
+    pub length: usize,
+}
+impl Context<'_> {
+    fn scale(&self, worker: &Typesetter, id: FontId) -> f64 {
+        self.style.text.size / f64::from(worker.fonts.get(id).expect("a validated font").metrics().units_per_em)
+    }
+}
