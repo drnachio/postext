@@ -849,3 +849,24 @@ The first column measures parsing and MathML generation. The second
 measures direct transcription of the existing tree. The 1.x speech
 engine reprocesses TeX. Do not equate its work with a visit to a retained
 tree. See the [parity counts](CONFORMANCE.md) before comparing speed.
+
+### Bibliography input
+
+Use the complete NDJSON output of [project-host.mjs](project-host.mjs),
+before removing chapter Markdown. The reader also visits the two scholarly
+fixtures and a matrix of BibTeX entry kinds, names, string concatenation,
+dates, escapes and malformed data.
+
+```sh
+for be in wasm native; do
+  POSTEXT_ENGINE="$be" node rust/migration/bibtex-host.mjs "$projects" > "$out/bib-$be" 2> "$out/bib-$be.json"
+done
+cmp "$out/bib-wasm" "$out/bib-native"
+```
+
+[Pre-port controls](baseline/bibtex-loaded.json) include 101 passes each
+on 1.149.1. Both kernels use the same TypeScript reader. Their 233 inputs,
+542 CSL records and four diagnostics match exactly. Twenty-six inputs came
+from real bibliography blocks. This run overlapped unrelated CPU-intensive
+work on the reference machine (one-minute load above 100). Keep it as a
+correctness control and repeat in isolation before comparing latency.
