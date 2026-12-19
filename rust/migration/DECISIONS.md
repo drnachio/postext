@@ -572,3 +572,27 @@ Do not grow the embedded breaker's payload, introduce a native Node
 dependency for browsers or route Python through JavaScript. External
 validation covers the real shared library, Node addon and WebAssembly
 module. Simple compilation to a target is insufficient evidence.
+
+## 028 — Give logical publication its own entry point
+
+A book encoded for an embosser has its own pages and line widths. An
+article, an accessible reading edition and an editable manuscript can
+also require the source structure before a single font is supplied.
+Provide a borrowed logical manuscript over the existing parsed chapters,
+source map and publication outline. Build it directly from the document or
+reuse the chapters of a retained snapshot. Never infer paragraph order,
+markers, words, notes or table headers by extracting text from painted
+glyphs. Keep layout-dependent outputs on the snapshot.
+
+Start with BRF and [PEF 1.0](https://braillespecs.github.io/pef/pef-specification.html).
+Resolve code and grade once and lay out six-dot cells once, then encode
+either format. Keep dates explicit for deterministic archives. Preserve the
+1.x text tables, warning categories and supported subset of contractions.
+Use the [ICEB rules](https://iceb.org/publications/ueb/) and the
+[BANA Nemeth code](https://www.brailleauthority.org/sites/default/files/2025-01/Nemeth_2022-2.pdf)
+as references when testing. Matching 1.x is distinct from certification
+or review by a qualified transcriber. An unsupported mathematical construct
+must trigger a diagnostic and preserve the whole formula as TeX. Never
+silently drop a term, send a formula to a service or start a speech runtime.
+Keep the math parser independent of the output encoding for reuse in
+semantic and accessible publications. Limit formula depth and overall work.

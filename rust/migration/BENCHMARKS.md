@@ -733,3 +733,27 @@ export, copy and close with an empty PATH. Median, p95 and p99 were 4.042,
 includes process startup and emits a different 1,120,763 byte representation.
 See the reading-order and export differences in [conformance](CONFORMANCE.md)
 before interpreting the latency difference.
+
+### Braille before native translation
+
+[WASM](baseline/braille-wasm.json) and [N-API](baseline/braille-native.json)
+measure the original 1.149.1 public `postext/braille` writer. Both coordinate
+translation and pagination in TypeScript. The installed MathJax and speech
+engines were available in the reference host. All 3,365 records, including
+125 editions with BRF, PEF, metadata and warnings, were identical between
+the two hosts. Fixtures prime the modules before the 101 time samples.
+Times include parsing preloaded chapters, numbering, translation, pagination
+and BRF encoding. PEF from those cells is timed separately.
+
+| Workload | WASM host p50 / p95 / p99 | N-API host p50 / p95 / p99 | Bytes BRF / PEF | Pages |
+| --- | --- | --- | --- | ---: |
+| The Lantern | 0.424 / 0.837 / 1.604 | 0.405 / 0.577 / 0.750 | 1,771 / 6,986 | 3 |
+| Grade 2 samples | 0.700 / 1.343 / 1.440 | 0.746 / 1.345 / 1.971 | 2,258 / 9,233 | 5 |
+| One inline formula | 0.831 / 1.338 / 5.025 | 0.813 / 1.605 / 3.213 | 119 / 1,199 | 1 |
+
+```sh
+for backend in wasm native; do
+  POSTEXT_ENGINE="$backend" node rust/migration/braille-host.mjs "$work/$backend.ndjson" > "$work/$backend.json"
+done
+cmp "$work/wasm.ndjson" "$work/native.ndjson"
+```
