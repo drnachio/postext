@@ -163,6 +163,16 @@ The corresponding TypeScript and Python queries are
 about unavailable grades, unsupported symbols and formulas that require
 transcription. The BRF and PEF encoders receive explicit dates only.
 
+The `jats` and `bits` formats work with a manuscript or snapshot. The
+optional `scholarly` object accepts `version`, `math`, `references`,
+`figureFormat` and `assetDir`. JATS also accepts `tagSet` and `profile`.
+Use `companions` and `companion` for figures alongside the XML. Set
+`package` to `zip`, `pmc` or `meca` and optionally `packageName` for
+a single archive instead. One JATS request can also include a
+`scholarly.crossref` object with `name`, `email`, `registrant`, `timestamp`,
+`resourceUrl` and optional `batchId`. This yields a local `crossref.xml`
+companion even when the main output is a package. No data leaves the process.
+
 TypeScript edits default to UTF-16, Python edits to UTF-8. Both send explicit
 units. A failed edit leaves the previous snapshot available. For deferred
 edits always send the revision used to prepare the edit. The lower-level

@@ -14,6 +14,7 @@ mod inline;
 mod metadata;
 mod package;
 mod references;
+mod settings;
 mod xml;
 use crate::{CancellationToken, Companion, Error, Format, Result};
 pub use checks::check;
@@ -53,10 +54,7 @@ pub enum JatsVersion {
 impl JatsVersion {
     /// Literal dtd-version value.
     pub fn version(self) -> &'static str {
-        match self {
-            Self::V14 => "1.4",
-            Self::V13 => "1.3",
-        }
+        self.key()
     }
 }
 /// Book interchange grammar.
@@ -71,10 +69,7 @@ pub enum BitsVersion {
 impl BitsVersion {
     /// Literal dtd-version value.
     pub fn version(self) -> &'static str {
-        match self {
-            Self::V22 => "2.2",
-            Self::V21 => "2.1",
-        }
+        self.key()
     }
 }
 /// Additional profile-specific editorial conventions.
@@ -197,6 +192,27 @@ pub struct Record {
     pub abstract_text: Vec<String>,
 }
 impl Record {
+    /// Move the original XML and sidecars into the general publication API.
+    /// The structured record retains more information than the flattened findings.
+    pub fn into_publication(self) -> crate::Publication {
+        let diagnostics = self
+            .findings
+            .into_iter()
+            .map(|finding| {
+                let message = if let Some(path) = finding.path {
+                    format!("{} ({path})", finding.message)
+                } else {
+                    finding.message
+                };
+                let mut issue = crate::Diagnostic::warning(finding.code, message);
+                if finding.code == "xmlInvalid" {
+                    issue.severity = crate::Severity::Error;
+                }
+                issue
+            })
+            .collect();
+        crate::Publication { format: self.format, bytes: self.xml.into_bytes(), files: self.assets, diagnostics }
+    }
     /// Produce one deterministic delivery package. A supplied PDF is
     /// included verbatim. No temporary files are created.
     pub fn package(

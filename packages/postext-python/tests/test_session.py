@@ -114,3 +114,24 @@ def test_retain_source_and_visual_fragments_across_calls(library):
         assert s.select(spans, to_page=0) == []
         assert s.companions() == []
         assert s.bundle().startswith(b"PK")
+
+
+def test_scholarly_files_and_package_without_layout(library):
+    with library.session() as s:
+        s.open(BOOK.read_bytes())
+        assert "bits" in s.capabilities()["manuscriptFormats"]
+        xml = s.export("bits", scholarly={"assetDir": "media"})
+        assert b'xlink:href="media/lantern.svg"' in xml
+        info = s.companions()
+        assert info[0]["name"] == "media/lantern.svg"
+        svg = s.companion(0)
+        assert info[0]["size"] == len(svg)
+        with pytest.raises(SessionError):
+            s.export("jats", scholarly={"profile": "unsupported"})
+        assert s.companion(0) == svg
+        data = s.export("jats", scholarly={"package": "meca", "packageName": "example"})
+        with zipfile.ZipFile(io.BytesIO(data)) as package:
+            assert package.read("content/lantern.svg") == svg
+            assert b"content/example.xml" in package.read("manifest.xml")
+        assert s.companions() == []
+        assert any(d["code"] == "noArticleMetadata" for d in s.export_diagnostics())

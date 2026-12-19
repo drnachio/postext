@@ -61,6 +61,13 @@ def first_page(library_path, book_bytes):
         return session.page(0, glyphs=True), session.export("html")
 ```
 
+Call `session.capabilities()["manuscriptFormats"]` to discover outputs
+available before composition. For example, `session.export("bits",
+scholarly={"package": "zip"})` returns the complete archive. For XML,
+omit `package`, then read `session.companions()` and fetch each file with
+`session.companion(index)`. Check `session.export_diagnostics()` before
+accepting the result. These calls use the loaded library in the same process.
+
 Keep a session on the thread that opened it. Source offsets default to
 UTF-8 bytes for edits. Use `unit="utf16"` when exchanging code units with
 an editor. Pass the original revision on any delayed edit.

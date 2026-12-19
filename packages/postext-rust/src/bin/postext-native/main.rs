@@ -57,6 +57,11 @@ fn run(args: &Args, report: &mut Report) -> Result<()> {
     }
     let start = Instant::now();
     let document = settings::apply(&book, args)?;
+    if matches!(args.command.as_str(), "jats" | "bits") {
+        let result = output::scholarly::publish(&book, &document, args, report);
+        report.time(&args.command, start);
+        return result;
+    }
     if matches!(args.command.as_str(), "brf" | "pef") {
         let result = output::logical(&book, &document, args, report);
         report.time("braille", start);

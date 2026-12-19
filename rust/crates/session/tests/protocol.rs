@@ -170,3 +170,39 @@ fn logical_publications_do_not_require_fonts_and_preserve_findings() {
     assert!(xml.contains("duplex=\"true\"") && xml.contains("cols=\"23\""));
     assert_eq!(json(&mut h, diagnostics, b""), json!([]));
 }
+
+#[test]
+fn scholarly_formats_retain_sidecars_across_errors_until_next_publication() {
+    let mut h = Host::default();
+    json(&mut h, json!({"op":"open"}), BOOK);
+    let list = json!({"op":"companions"});
+    let asset = json!({"op":"companion","index":0});
+    let xml =
+        call(&mut h, json!({"op":"export","format":"bits","scholarly":{"version":"2.1","assetDir":"media"}}), b"");
+    assert_eq!(xml.status, BINARY);
+    assert!(std::str::from_utf8(&xml.bytes).unwrap().contains("dtd-version=\"2.1\""));
+    assert_eq!(json(&mut h, list.clone(), b"")[0]["name"], "media/lantern.svg");
+    let graphic = call(&mut h, asset.clone(), b"");
+    assert_eq!(graphic.status, BINARY);
+    assert!(std::str::from_utf8(&graphic.bytes).unwrap().contains("<svg"));
+    for settings in [
+        json!({"version":"1.4"}),
+        json!({"tagSet":"authoring"}),
+        json!({"packageName":"article"}),
+        json!({"unknown":true}),
+        json!({"math":42}),
+    ] {
+        err(call(&mut h, json!({"op":"export","format":"bits","scholarly":settings}), b""), "configuration");
+    }
+    assert_eq!(call(&mut h, asset, b"").bytes, graphic.bytes);
+    let zip = call(
+        &mut h,
+        json!({"op":"export","format":"jats","scholarly":{"package":"pmc","profile":"pmc","packageName":"paper"}}),
+        b"",
+    );
+    assert_eq!(zip.status, BINARY);
+    assert!(zip.bytes.starts_with(b"PK\x03\x04"));
+    assert_eq!(json(&mut h, list, b""), json!([]));
+    let findings = json(&mut h, json!({"op":"exportDiagnostics"}), b"");
+    assert!(findings.as_array().unwrap().iter().any(|f| f["code"] == "pmcRule"));
+}

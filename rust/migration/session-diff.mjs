@@ -33,7 +33,15 @@ const first=[{op:'page',page:0,glyphs:true}];
 const edit={op:'edit',chapter:0,start:0,end:3,unit:'utf16',revision:0};
 const owl=data.example.indexOf('🦉');
 data.braille=String.raw`Read $x^2+1$ and $\unknown{x}$.`;
+data.article=fixture('packages/postext/src/jats/__fixtures__/article.md');
+const deposit={name:'Test',email:'test@example.org',registrant:'Example',timestamp:'20261201090000',resourceUrl:'https://example.org/article'};
 const cases={
+  scholarly:[[{op:'open'},'book'],[{op:'export',format:'jats',scholarly:{version:'1.3',tagSet:'archiving',assetDir:'media'}}],
+    [{op:'companions'}],[{op:'companion',index:0}],[{op:'exportDiagnostics'}],
+    [{op:'export',format:'bits',scholarly:{version:'2.1',package:'zip',packageName:'book'}}],[{op:'companions'}],
+    compose,[{op:'export',format:'bits'}],[{op:'companion',index:0}],[{op:'exportDiagnostics'}]],
+  deposit:[[{op:'open'},'article'],[{op:'export',format:'jats',scholarly:{package:'meca',crossref:deposit}}],
+    [{op:'companions'}],[{op:'companion',index:0}],[{op:'exportDiagnostics'}]],
   braille:[[{op:'open',name:'Salt & Water'},'braille'],[{op:'export',format:'brf'}],[{op:'exportDiagnostics'}],
     [{op:'export',format:'pef',braille:{code:'fr',grade:2,duplex:true},metadata:{date:'2026-03-01',identifier:'id&<>'}}],
     [{op:'exportDiagnostics'}],[{op:'companions'}]],
@@ -59,6 +67,14 @@ for(const [id,markdown,settings] of boxes){
 }
 const suite={cases,inputs:Object.fromEntries(Object.entries(data).map(([k,v])=>[k,Buffer.from(v).toString('base64')]))};
 const reference=replay(addon,suite);
+const decode=item=>Buffer.from(item.base64,'base64');
+assert.match(decode(reference.scholarly[1]).toString(),/dtd-version="1.3"/);
+assert.equal(reference.scholarly[2][0].name,'media/lantern.svg');
+assert.deepEqual(decode(reference.scholarly[3]),decode(reference.scholarly[9]));
+assert.deepEqual(reference.scholarly[6],[]);
+assert.equal(decode(reference.scholarly[5]).subarray(0,2).toString(),'PK');
+assert.equal(reference.deposit[2][0].name,'crossref.xml');
+assert.match(decode(reference.deposit[3]).toString(),/<timestamp>20261201090000<\/timestamp>/);
 assert.equal(reference.braille[2][0].code,'braille.mathFallback');
 assert.equal(reference.braille[4][0].code,'braille.gradeUnavailable');
 assert.match(Buffer.from(reference.braille[3].base64,'base64').toString(),/<dc:identifier>id&amp;&lt;&gt;<\/dc:identifier>/);

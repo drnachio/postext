@@ -1,3 +1,4 @@
+mod scholarly;
 use crate::commands::{bad, flag, integer, number, text, view};
 use postext_engine::{
     CancellationToken, Error, ExportOptions, Format, Metadata, Publication, Rect, Result, Session, publication::braille,
@@ -12,6 +13,8 @@ const FORMATS: &[(&str, Format)] = &[
     ("svg", Format::Svg),
     ("brf", Format::Brf),
     ("pef", Format::Pef),
+    ("jats", Format::Jats),
+    ("bits", Format::Bits),
     #[cfg(feature = "course")]
     ("scorm", Format::Scorm),
     #[cfg(feature = "raster")]
@@ -106,6 +109,9 @@ pub fn export(session: &Session, req: &Value) -> Result<Publication> {
     }
     options.max_bytes = integer(req, "maxBytes", options.max_bytes)?.min(super::MAX_OUTPUT);
     let token = CancellationToken::new();
+    if let Some(s) = req.get("scholarly") {
+        return scholarly::export(session, *format, options, s, &token);
+    }
     if format.supports_manuscript() && session.snapshot().is_none() {
         return session.document().manuscript()?.export_with(*format, &options, &token, |_| {});
     }

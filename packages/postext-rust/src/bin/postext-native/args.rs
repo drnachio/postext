@@ -11,6 +11,7 @@ postext-native COMMAND INPUT... [OPTIONS]
   image --page LABEL             Write one page (use '#1' for physical page 1)
   images [--pages SET]           Write pages to a folder
   html | epub | scorm            Publish a fixed or reflowable book
+  jats | bits                    Export XML, figure files or a delivery archive
   brf | pef                      Transcribe a logical edition without print layout
 
 Read a .postext file, a project directory, Markdown files or '-' for stdin.
@@ -21,6 +22,11 @@ Use -o PATH or -o - for the publication on stdout. --json appends a report.
 --dpi N  --quality N  --pattern page-{n:03}  --scorm-version 1.2|2004
 --format brf|pef  --code ueb|es|fr  --grade 1|2  --cells N  --lines N
 --math-code nemeth|latex  --duplex  --date YYYY-MM-DD
+--tag-set publishing|archiving|authoring  --jats-version 1.4|1.3  --bits-version 2.2|2.1
+--profile none|pmc|scielo  --math mathml+tex|mathml|tex  --references both|element|mixed
+--figures original|png|tiff  --asset-dir DIR  --package zip|pmc|meca
+--crossref FILE  --depositor-name NAME  --depositor-email ADDRESS  --registrant NAME
+--resource-url URL  --timestamp YYYYMMDDhhmmss
 All work is offline. Unsupported options fail without invoking a host program.";
 
 #[derive(Default)]
@@ -69,6 +75,17 @@ fn option(command: &str, key: &str) -> Option<Kind> {
         ("html" | "epub" | "scorm", "embed-fonts") => Some(Flag),
         ("scorm", "scorm-version" | "passing-score") => Some(Value),
         (
+            "jats" | "bits",
+            "math" | "references" | "figures" | "package" | "asset-dir" | "title" | "author" | "publisher" | "language"
+            | "date",
+        ) => Some(Value),
+        ("bits", "bits-version") => Some(Value),
+        (
+            "jats",
+            "tag-set" | "jats-version" | "profile" | "crossref" | "depositor-name" | "depositor-email" | "registrant"
+            | "resource-url" | "timestamp",
+        ) => Some(Value),
+        (
             "brf" | "pef",
             "format" | "code" | "grade" | "cells" | "lines" | "math-code" | "title" | "author" | "date" | "language",
         ) => Some(Value),
@@ -81,7 +98,19 @@ impl Args {
     pub fn parse(command: &str, args: &[String]) -> Result<Self> {
         if !matches!(
             command,
-            "info" | "check" | "pack" | "unpack" | "image" | "images" | "html" | "epub" | "scorm" | "brf" | "pef"
+            "info"
+                | "check"
+                | "pack"
+                | "unpack"
+                | "image"
+                | "images"
+                | "html"
+                | "epub"
+                | "scorm"
+                | "brf"
+                | "pef"
+                | "jats"
+                | "bits"
         ) {
             return Err(Failure::usage(format!("Unknown native command {command:?}. See --help.")));
         }

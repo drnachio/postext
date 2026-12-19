@@ -103,7 +103,8 @@ impl Writer<'_> {
         let mut converted = None;
         let mut final_ext = ext.as_str();
         if let Some(want) = wanted.filter(|w| *w != ext) {
-            let dimensions = ["width", "height"].map(|k| art[k].as_f64().or_else(|| spec["svg"][k].as_f64()));
+            let dimensions = ["width", "height"]
+                .map(|k| art[k].as_f64().or_else(|| spec["svg"][k].as_f64()).or_else(|| spec[k].as_f64()));
             converted = self.convert_graphic(&raw, ext == "svg", dimensions, want)?;
             if converted.is_some() {
                 final_ext = want;

@@ -85,19 +85,7 @@ impl<'a> Manuscript<'a> {
         match format {
             Format::Jats | Format::Bits => {
                 let record = self.write_scholarly(format, options, job)?;
-                let diagnostics = record
-                    .findings
-                    .into_iter()
-                    .map(|finding| {
-                        let message = if let Some(path) = finding.path {
-                            format!("{} ({path})", finding.message)
-                        } else {
-                            finding.message
-                        };
-                        crate::Diagnostic::warning(finding.code, message)
-                    })
-                    .collect();
-                Ok(Publication { format, bytes: record.xml.into_bytes(), files: record.assets, diagnostics })
+                Ok(record.into_publication())
             }
             Format::Brf | Format::Pef => {
                 let edition = self.braille_with(options, job)?;

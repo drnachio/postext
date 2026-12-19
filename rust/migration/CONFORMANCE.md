@@ -935,3 +935,23 @@ validation of additional manuscript profiles need separate evidence.
 Original companion files are compared exactly. TIFF and PNG conversion
 have structure, pixel, budget and fallback tests, not byte parity across
 arbitrary codecs. The original XML files remain unchanged.
+
+### Native scholarly commands and adapters
+
+The direct SDK command tests use an empty environment and PATH. The
+Lantern JATS and BITS files and both loose SVGs matched the 1.149.1 CLI.
+The article from the CLI with the fixture resource directory differed
+from its citeproc-js control in seven XML lines. Three in-text citation
+strings, two extra labels and two mixed citations reflect the numbered
+fixture processor. The other lines matched. A requested PNG and TIFF of
+the original 200 × 100 CSS pixel SVG were 625 × 313 pixels in both
+implementations. ImageMagick normalized RMSE was 0.00405239 and 0.00280618
+respectively. The original SVG was identical. Do not equate conversion
+by resvg with exact raster parity with the host Canvas renderer.
+
+The protocol replay now covers 29 sessions, 227 replies and 710,562 raw
+result bytes per implementation. The addon, standalone WASM, Python
+shared library, Chrome and module worker agree on all five paths,
+including figure files, a local deposit, MECA, ZIP, JATS Archiving 1.3,
+BITS 2.1, and BITS from composed pages. The replay starts with an empty
+WASM import set. These checks complement the legacy writer comparisons.

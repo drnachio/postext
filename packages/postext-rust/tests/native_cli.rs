@@ -288,3 +288,77 @@ fn logical_braille_uses_no_print_fonts_or_ambient_clock() {
         json(run(dir, &["brf", "-", "--json", flag, value], source), 2);
     }
 }
+
+#[test]
+fn scholarly_article_uses_offline_resources_and_generates_a_local_deposit() {
+    let dir = tempdir().unwrap();
+    let d = dir.path();
+    let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("../postext/src/jats/__fixtures__");
+    let resources = base.join("resources");
+    let input = base.join("article.md");
+    let args = [
+        "jats",
+        input.to_str().unwrap(),
+        "--resources",
+        resources.to_str().unwrap(),
+        "--out",
+        "print/paper.xml",
+        "--crossref",
+        "print/deposit.xml",
+        "--depositor-name",
+        "Test",
+        "--depositor-email",
+        "test@example.org",
+        "--registrant",
+        "Example",
+        "--timestamp",
+        "20261201090000",
+        "--json",
+    ];
+    let result = json(run(d, &args, b""), 0);
+    assert_eq!(result["outputs"][1]["kind"], "crossref");
+    assert!(result["timings"]["layout"].is_null());
+    assert_eq!(fs::read(d.join("print/paper.xml")).unwrap(), fs::read(base.join("article.publishing.xml")).unwrap());
+    assert_eq!(fs::read(d.join("print/fig-sensors.svg")).unwrap(), fs::read(resources.join("sensors.svg")).unwrap());
+    let deposit = fs::read(d.join("print/deposit.xml")).unwrap();
+    assert!(std::str::from_utf8(&deposit).unwrap().contains("<timestamp>20261201090000</timestamp>"));
+    json(run(d, &args, b""), 0);
+    assert_eq!(deposit, fs::read(d.join("print/deposit.xml")).unwrap());
+    let mut conflicting = args;
+    conflicting[7] = "print/paper.xml";
+    json(run(d, &conflicting, b""), 1);
+    assert_eq!(fs::read(d.join("print/paper.xml")).unwrap(), fs::read(base.join("article.publishing.xml")).unwrap());
+    assert_eq!(
+        json(run(d, &["jats", "-", "--package", "meca", "-o", "paper.zip", "--json"], b"# Manuscript"), 0)["outputs"]
+            [0]["kind"],
+        "jats-meca"
+    );
+    assert!(fs::read(d.join("paper.zip")).unwrap().starts_with(b"PK\x03\x04"));
+}
+
+#[test]
+fn scholarly_commands_reject_bad_inputs_before_publishing() {
+    let dir = tempdir().unwrap();
+    let d = dir.path();
+    for (command, key, value, code) in [
+        ("bits", "--package", "pmc", 2),
+        ("bits", "--bits-version", "1.4", 2),
+        ("jats", "--jats-version", "2.2", 2),
+        ("jats", "--crossref", "deposit.xml", 2),
+        ("jats", "--references", "invalid", 2),
+        ("jats", "--asset-dir", "../bad", 1),
+    ] {
+        json(run(d, &[command, "-", key, value, "-o", "test.xml", "--json"], b"# No journal"), code);
+        assert!(!d.join("test.xml").exists());
+    }
+    let out = run(
+        d,
+        &["bits", "-", "--bits-version", "2.1", "--math", "tex", "-o", "-"],
+        b"---\ntitle: Test\n---\n# Chapter\n\nHello.",
+    );
+    assert!(out.status.success());
+    let xml = std::str::from_utf8(&out.stdout).unwrap();
+    assert!(xml.contains("dtd-version=\"2.1\""));
+    assert!(xml.contains("<book-title>Test</book-title>"));
+    assert!(xml.ends_with("</book>\n"));
+}

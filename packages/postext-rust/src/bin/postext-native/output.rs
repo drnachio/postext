@@ -1,3 +1,4 @@
+pub mod scholarly;
 use crate::{
     Args, Failure, Report, Result,
     input::{self, Book},

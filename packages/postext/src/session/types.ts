@@ -19,7 +19,7 @@ export type Position = {chapter: number} & ({ utf8: number } | { utf16: number }
 export type SourceRange = { chapter: number; start: Offset; end: Offset };
 export type Affinity = 'upstream' | 'downstream';
 export type Writing = 'horizontal-tb' | 'vertical-rl' | 'vertical-lr';
-export type Format = 'html' | 'html-flow' | 'epub' | 'epub-fixed' | 'svg' | 'png' | 'jpeg' | 'webp' | 'scorm' | 'brf' | 'pef';
+export type Format = 'html' | 'html-flow' | 'epub' | 'epub-fixed' | 'svg' | 'png' | 'jpeg' | 'webp' | 'scorm' | 'brf' | 'pef' | 'jats' | 'bits';
 export interface Capabilities {
   version: number;
   formats: Format[];
@@ -250,6 +250,27 @@ export interface ExportOptions {
     description?: string;
     creators?: string[];
     subjects?: string[];
+  };
+  /** JATS and BITS interchange options. A package returns binary ZIP data. */
+  scholarly?: {
+    version?: '1.3' | '1.4' | '2.1' | '2.2';
+    tagSet?: 'publishing' | 'archiving' | 'authoring';
+    profile?: 'none' | 'pmc' | 'scielo';
+    math?: 'mathml+tex' | 'mathml' | 'tex';
+    references?: 'both' | 'element' | 'mixed';
+    figureFormat?: 'original' | 'png' | 'tiff';
+    assetDir?: string;
+    package?: 'zip' | 'pmc' | 'meca';
+    packageName?: string;
+    /** JATS only. Produces a separate local crossref.xml companion. */
+    crossref?: {
+      name: string;
+      email: string;
+      registrant: string;
+      timestamp: string;
+      resourceUrl: string;
+      batchId?: string;
+    };
   };
   braille?: {
     code?: 'ueb' | 'fr' | 'es';

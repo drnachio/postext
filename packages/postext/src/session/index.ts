@@ -184,9 +184,9 @@ export class NativeSession {
     return this.request<{revision:number; contrast:{enabled:boolean; unknown:number; issues:object[]};
       references:object[]; readingOrder:object[]}>('review');
   }
-  /** Sidecars belong to the last successful export and expire on edit. */
   /** Findings from the most recent successful export of this revision. */
   exportDiagnostics() { return this.request<Diagnostic[]>('exportDiagnostics'); }
+  /** Sidecars belong to the last successful export and expire on edit. */
   companions() { return this.request<Companion[]>('companions'); }
   companion(index: number) { return this.request<Uint8Array>('companion', { index }); }
   export(format: Format, options: ExportOptions = {}) {

@@ -100,7 +100,7 @@ and only discovers relative pictures below each Markdown file's directory.
 Use a project and a resource provider for other access policies.
 
 The initial commands are `info`, `check`, `pack`, `unpack`, `image`,
-`images`, `html`, `epub`, `scorm`, `brf` and `pef`. Single pages support SVG, PNG, JPEG
+`images`, `html`, `epub`, `scorm`, `jats`, `bits`, `brf` and `pef`. Single pages support SVG, PNG, JPEG
 and lossless WebP. HTML and EPUB default to fixed pages. SCORM defaults
 to reflowable 2004. See `--help` for options. The native command set is
 under development. It rejects unsupported flags with exit status 2. A
@@ -109,6 +109,19 @@ failed operation returns 1. A problem selected by `--strict` or
 prints the command report. When combined with `-o -`, the report follows
 the raw bytes, as required by the existing clients. Omit `--json` when
 piping an artifact directly to a file.
+
+Use `postext-native jats article.md --resources figures -o paper.xml` or
+`postext-native bits book.postext --package zip -o book.zip` to publish
+from logical chapters. Loose XML has companion files relative to the XML,
+or to the current directory when piping the result. JATS also accepts
+`--package pmc` or `--package meca`. Use `--profile pmc` for the additional
+checks and PNG figure conversion. Use `--figures original` to retain the
+original files. A separate `--crossref deposit.xml` requires the DOI in the
+article and the depositor and registrant flags in `--help`. The command
+writes the file locally. Choose `--timestamp YYYYMMDDhhmmss` or set
+`SOURCE_DATE_EPOCH` for a reproducible deposit. The CLI uses UTC now if
+both values are omitted. The current native writer uses numbered citations.
+The legacy CSL processor can produce different labels and bibliographies.
 
 The `brf` command also accepts `--format pef` or an output ending in
 `.pef`. Both braille formats use the logical source without print fonts
