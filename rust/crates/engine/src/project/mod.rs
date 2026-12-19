@@ -4,6 +4,7 @@ mod directory;
 mod files;
 mod layers;
 mod locale;
+pub(crate) use locale::label_key;
 mod manifest;
 mod migrate;
 mod pictures;

@@ -1,5 +1,6 @@
 //! Counters and destinations are resolved in logical order before line
 //! measurement. Page labels are supplied by the previous pass.
+use crate::vdt::{ReferenceKind, ReferenceTarget, reference};
 use crate::{Block, BlockId, BlockKind, Diagnostic, Document, Inline, ParsedChapter, Styles, markup::Text};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
@@ -81,7 +82,8 @@ pub(super) type Labels = BTreeMap<BlockId, Arc<str>>;
 
 #[derive(Default)]
 pub(super) struct Outline {
-    pub anchors: BTreeMap<Arc<str>, BlockId>,
+    pub targets: reference::Targets,
+    defaults: Value,
     pub prefixes: BTreeMap<BlockId, String>,
     pub headings: Vec<(BlockId, u8, Arc<str>)>,
     pub notes: BTreeMap<(usize, Arc<str>), BlockId>,
@@ -94,7 +96,8 @@ pub(super) struct Outline {
 }
 impl Outline {
     pub fn build(doc: &Document, chapters: &[Arc<ParsedChapter>], styles: &Styles) -> Self {
-        let mut out = Self::default();
+        let mut out = Self { defaults: styles.settings["crossRefs"].clone(), ..Default::default() };
+        let mut refs = false;
         let mut counters = [0u32; 6];
         let mut resources: BTreeMap<String, u32> = BTreeMap::new();
         let mut next_note = 0;
@@ -106,13 +109,16 @@ impl Outline {
             }
             for (index, b) in chapter.blocks().enumerate() {
                 let id = BlockId { chapter: c, index };
-                if let Some(key) = b.attrs.get("id").filter(|s| !s.is_empty())
-                    && out.anchors.insert(key.as_str().into(), id).is_some()
-                {
-                    out.diagnostics.push(
-                        Diagnostic::warning("duplicate-anchor", format!("duplicate anchor {key}"))
-                            .at(chapter.range(index).unwrap()),
-                    );
+                let explicit = b.attrs.get("id").filter(|s| !s.is_empty());
+                if let Some(key) = explicit {
+                    if out.targets.contains_key(key.as_str()) {
+                        out.diagnostics.push(
+                            Diagnostic::warning("duplicate-anchor", format!("duplicate anchor {key}"))
+                                .at(chapter.range(index).unwrap()),
+                        );
+                    } else if !matches!(b.kind, BlockKind::Heading(_) | BlockKind::Resource(_)) {
+                        out.insert_anchor(key, id, b.attrs.get("title").map_or("", String::as_str));
+                    }
                 }
                 if let Some(key) = &b.footnote {
                     out.notes.insert((c, key.clone()), id);
@@ -121,7 +127,7 @@ impl Outline {
                     match a.name.as_ref() {
                         "anchor" => {
                             let key = a.attrs.get("id").map_or(a.label.as_ref(), String::as_str);
-                            out.anchors.insert(key.into(), id);
+                            out.insert_anchor(key, id, a.attrs.get("title").map_or(&a.label, String::as_str));
                         }
                         "index" => out.index.entry(a.label.clone()).or_default().push(id),
                         _ => (),
@@ -153,16 +159,37 @@ impl Outline {
                             );
                         }
                         let title = b.text.value.clone();
+                        let number: Arc<str> = out
+                            .prefixes
+                            .get(&id)
+                            .map(|p| p.trim().into())
+                            .unwrap_or_else(|| if k == 0 { counters[0].to_string().into() } else { "".into() });
+                        let dest = ReferenceTarget {
+                            block: id,
+                            kind: ReferenceKind::Heading(*level),
+                            label: number.clone(),
+                            number,
+                            title: title.clone(),
+                        };
+                        if let Some(key) = explicit {
+                            out.targets.entry(key.as_str().into()).or_insert_with(|| dest.clone());
+                        }
                         let key = heading_anchor(&title);
                         if !key.is_empty() {
-                            out.anchors.entry(key.into()).or_insert(id);
+                            out.targets.entry(key.into()).or_insert(dest);
                         }
                         out.headings.push((id, *level, title));
                     }
                     BlockKind::Resource(key) => {
                         out.explicit.insert(key.clone());
-                        out.anchors.insert(key.clone(), id);
-                        out.register_resource(key, doc, doc.block_resource(b).as_deref(), &mut resources, &counters);
+                        out.register_resource(
+                            id,
+                            key,
+                            doc,
+                            doc.block_resource(b).as_deref(),
+                            &mut resources,
+                            &counters,
+                        );
                     }
                     BlockKind::Directive(name)
                         if matches!(name.as_ref(), "toc" | "index" | "references" | "terms" | "glossary") =>
@@ -174,11 +201,23 @@ impl Outline {
                 for span in b.text.spans.iter() {
                     match &span.role {
                         Inline::Reference(key) => {
-                            if doc.resource(key).is_some() {
-                                out.anchors.entry(key.clone()).or_insert(id);
-                                out.register_resource(key, doc, None, &mut resources, &counters);
+                            refs = true;
+                            let raw = key.trim_start_matches('#');
+                            if let Some(resource) =
+                                doc.resource(raw).or_else(|| doc.resource(reference::unprefixed(raw)?))
+                            {
+                                let resolved =
+                                    if resource.id() == key.as_ref() { key.clone() } else { resource.id().into() };
+                                out.register_resource(
+                                    id,
+                                    &resolved,
+                                    doc,
+                                    Some(resource.metadata()),
+                                    &mut resources,
+                                    &counters,
+                                );
                             }
-                            if is_page(&span.attrs) {
+                            if reference::page_style(&span.attrs, &out.defaults) {
                                 out.dependent = true
                             }
                         }
@@ -193,11 +232,36 @@ impl Outline {
                 }
             }
         }
+        if refs
+            && out
+                .targets
+                .values()
+                .any(|d| d.title.is_empty() && d.kind == ReferenceKind::Anchor && d.number.is_empty())
+        {
+            out.dependent = true;
+        }
         out
+    }
+
+    fn insert_anchor(&mut self, key: &str, block: BlockId, title: &str) {
+        self.targets.entry(key.into()).or_insert_with(|| ReferenceTarget {
+            block,
+            kind: ReferenceKind::Anchor,
+            title: title.into(),
+            number: "".into(),
+            label: "".into(),
+        });
+    }
+    pub(super) fn resource_key(&self, key: &str) -> Option<&Arc<str>> {
+        let key = key.trim_start_matches('#');
+        let (key, d) =
+            self.targets.get_key_value(key).or_else(|| self.targets.get_key_value(reference::unprefixed(key)?))?;
+        matches!(d.kind, ReferenceKind::Resource(_)).then_some(key)
     }
 
     fn register_resource(
         &mut self,
+        id: BlockId,
         key: &Arc<str>,
         doc: &Document,
         model: Option<&Value>,
@@ -205,6 +269,11 @@ impl Outline {
         headings: &[u32; 6],
     ) {
         if self.resources.contains_key(key) {
+            if self.explicit.contains(key)
+                && let Some(dest) = self.targets.get_mut(key)
+            {
+                dest.block = id;
+            }
             return;
         }
         let Some(resource) = model.or_else(|| doc.resource(key).map(|r| r.metadata())) else { return };
@@ -236,6 +305,16 @@ impl Outline {
         } else {
             format!("{name}{gap}{label}")
         };
+        self.targets.insert(
+            key.clone(),
+            ReferenceTarget {
+                block: id,
+                kind: ReferenceKind::Resource(group.into()),
+                title: super::objects::text(&resource["caption"]).into(),
+                number: if group == "unnumbered" { "".into() } else { label.as_str().into() },
+                label: caption.replace('\u{a0}', " ").into(),
+            },
+        );
         self.resources.insert(
             key.clone(),
             ResourceLabel { caption, full: full.into(), short: short.into(), number: label, gap: gap.into() },
@@ -293,29 +372,17 @@ impl Outline {
         for (i, span) in b.text.spans.iter().enumerate() {
             match &span.role {
                 Inline::Reference(key) => {
-                    let target = self.anchors.get(key.as_ref().trim_start_matches('#'));
-                    let label = if is_page(&span.attrs) {
-                        target.map(|k| labels.get(k).map_or_else(|| "?".to_string(), ToString::to_string))
-                    } else if let Some(s) = self.resources.get(key) {
-                        Some(s.reference(&span.attrs))
-                    } else if let Some(ex) = target
-                        .and_then(|id| exercises.at(*id))
-                        .filter(|e| e.anchor.as_deref() == Some(key.trim_start_matches('#')))
-                    {
-                        match span.attrs.get("style").map(String::as_str) {
-                            Some("number") => Some(ex.number.clone()),
-                            Some("title") => ex.title.clone().or_else(|| ex.anchor_text.clone()),
-                            _ => ex.anchor_text.clone(),
+                    let dest = reference::find(&self.targets, key);
+                    let label = dest.map(|dest| {
+                        if matches!(dest.kind, ReferenceKind::Resource(_))
+                            && !reference::page_style(&span.attrs, &self.defaults)
+                            && let Some(s) = reference::find(&self.resources, key)
+                        {
+                            return s.reference(&span.attrs);
                         }
-                    } else if let Some(k) = target {
-                        self.prefixes
-                            .get(k)
-                            .map(|s| s.trim().to_owned())
-                            .or_else(|| self.headings.iter().find(|(t, _, _)| t == k).map(|h| h.2.to_string()))
-                            .or_else(|| Some(key.to_string()))
-                    } else {
-                        None
-                    };
+                        let folio = labels.get(&dest.block).map(AsRef::as_ref);
+                        dest.render(&span.attrs, &self.defaults, folio)
+                    });
                     let value = label.unwrap_or_else(|| {
                         diagnostics
                             .push(Diagnostic::warning("unresolved-reference", format!("unresolved reference {key}")));
@@ -372,8 +439,4 @@ impl Outline {
             _ => String::new(),
         }
     }
-}
-
-fn is_page(attrs: &crate::markup::Attributes) -> bool {
-    ["kind", "type", "show", "format", "style", "mode"].iter().any(|key| attrs.get(*key).is_some_and(|s| s == "page"))
 }

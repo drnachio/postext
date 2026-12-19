@@ -8,7 +8,7 @@ use crate::{
 use serde_json::Value;
 use std::sync::Arc;
 
-fn text(v: &Value) -> &str {
+pub(super) fn text(v: &Value) -> &str {
     v.as_str().or_else(|| v["text"].as_str()).unwrap_or_default()
 }
 pub(super) fn paragraph_lines(p: &Paragraph, left: f64, top: f64, role: LineRole, out: &mut Vec<PlacedLine>) {

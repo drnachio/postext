@@ -654,3 +654,35 @@ filenames, then stems. Occurrences of one image can have different captions
 and descriptions. Unresolved images are diagnosed and never loaded over
 a network. Application and embedded fallback families cannot displace
 a family explicitly supplied by the book.
+
+### Named destinations and reference labels
+
+`references.mjs` verifies the 62 checked-in locale templates and writes
+31 **inputs** for the measured layout harness. The original WASM and
+Node bindings agreed on 40 pages and 114 lines with no missing faces.
+The first native run differed on all 31 documents. A printed heading
+prefix was being used as an entire label, page numbers lost their
+localized text, Pandoc prefixes could miss targets and the first heading
+of a group snapped to the baseline grid too early. After correcting
+resolution and the flow flags the same probe reported zero differences
+in page, block and line records, including geometry and source ranges.
+The test covers 16 locales, authored templates, unnumbered headings,
+case, title and number overrides, forward references and page feedback.
+It does not cover equation or statement numbering.
+
+```sh
+POSTEXT_ENGINE=wasm node rust/migration/references.mjs > "$work/refs"
+for backend in wasm native
+do
+  POSTEXT_ENGINE="$backend" node rust/migration/layout-host.mjs --stdin \
+    < "$work/refs" > "$work/refs-$backend"
+done
+cmp "$work/refs-wasm" "$work/refs-native"
+(cd rust && cargo run --locked -p postext-engine --example layout_probe < "$work/refs-wasm")
+```
+
+`Snapshot::reference_target` and `reference_targets` borrow the same
+destination index used for composition. Exact names take precedence
+over prefix aliases. A retained revision keeps its prior numbers and
+titles after an edit. `tests/references.rs` checks the new revision
+against a fresh composition and checks the old one independently.

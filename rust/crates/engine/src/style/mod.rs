@@ -187,6 +187,7 @@ impl Styles {
             return Err(Error::Configuration("expected editorial settings".into()));
         }
         let mut full = merge_config(defaults(), config);
+        crate::vdt::reference::resolve(&mut full, config, locale);
         // Edition overlays are keyed. Once the edition is resolved the
         // supplied master replaces the factory list, including an empty one.
         for section in ["header", "footer"] {

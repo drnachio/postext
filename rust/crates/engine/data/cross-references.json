@@ -1,0 +1,312 @@
+{
+  "af": {
+    "chapter": "hoofstuk {n}",
+    "section": "afdeling {n}",
+    "page": "bl. {n}"
+  },
+  "ar": {
+    "chapter": "الفصل {n}",
+    "section": "القسم {n}",
+    "page": "ص {n}"
+  },
+  "ba": {
+    "chapter": "{n}-се бүлек",
+    "section": "{n}-се бүлексә",
+    "page": "{n}-се бит"
+  },
+  "be": {
+    "chapter": "раздзел {n}",
+    "section": "параграф {n}",
+    "page": "с. {n}"
+  },
+  "bg": {
+    "chapter": "глава {n}",
+    "section": "раздел {n}",
+    "page": "с. {n}"
+  },
+  "bn": {
+    "chapter": "অধ্যায় {n}",
+    "section": "অংশ {n}",
+    "page": "পৃ. {n}"
+  },
+  "ca": {
+    "chapter": "capítol {n}",
+    "section": "secció {n}",
+    "page": "p. {n}"
+  },
+  "cs": {
+    "chapter": "kapitola {n}",
+    "section": "oddíl {n}",
+    "page": "s. {n}"
+  },
+  "cy": {
+    "chapter": "pennod {n}",
+    "section": "adran {n}",
+    "page": "t. {n}"
+  },
+  "da": {
+    "chapter": "kapitel {n}",
+    "section": "afsnit {n}",
+    "page": "s. {n}"
+  },
+  "de": {
+    "chapter": "Kapitel {n}",
+    "section": "Abschnitt {n}",
+    "page": "S. {n}"
+  },
+  "el": {
+    "chapter": "κεφάλαιο {n}",
+    "section": "ενότητα {n}",
+    "page": "σ. {n}"
+  },
+  "en": {
+    "chapter": "chapter {n}",
+    "section": "section {n}",
+    "page": "p. {n}"
+  },
+  "es": {
+    "chapter": "capítulo {n}",
+    "section": "sección {n}",
+    "page": "pág. {n}"
+  },
+  "et": {
+    "chapter": "{n}. peatükk",
+    "section": "{n}. jaotis",
+    "page": "lk {n}"
+  },
+  "eu": {
+    "chapter": "{n}. kapitulua",
+    "section": "{n}. atala",
+    "page": "{n}. or."
+  },
+  "fi": {
+    "chapter": "luku {n}",
+    "section": "kohta {n}",
+    "page": "s. {n}"
+  },
+  "fr": {
+    "chapter": "chapitre {n}",
+    "section": "section {n}",
+    "page": "p. {n}"
+  },
+  "ga": {
+    "chapter": "caibidil {n}",
+    "section": "alt {n}",
+    "page": "lch. {n}"
+  },
+  "gl": {
+    "chapter": "capítulo {n}",
+    "section": "sección {n}",
+    "page": "páx. {n}"
+  },
+  "gu": {
+    "chapter": "પ્રકરણ {n}",
+    "section": "વિભાગ {n}",
+    "page": "પૃ. {n}"
+  },
+  "hi": {
+    "chapter": "अध्याय {n}",
+    "section": "खंड {n}",
+    "page": "पृ. {n}"
+  },
+  "hr": {
+    "chapter": "poglavlje {n}",
+    "section": "odjeljak {n}",
+    "page": "str. {n}"
+  },
+  "hu": {
+    "chapter": "{n}. fejezet",
+    "section": "{n}. szakasz",
+    "page": "{n}. oldal"
+  },
+  "is": {
+    "chapter": "kafli {n}",
+    "section": "hluti {n}",
+    "page": "bls. {n}"
+  },
+  "it": {
+    "chapter": "capitolo {n}",
+    "section": "sezione {n}",
+    "page": "p. {n}"
+  },
+  "ja": {
+    "chapter": "第{n}章",
+    "section": "{n}節",
+    "page": "{n}ページ"
+  },
+  "kk": {
+    "chapter": "{n}-тарау",
+    "section": "{n}-бөлім",
+    "page": "{n}-бет"
+  },
+  "km": {
+    "chapter": "ជំពូកទី {n}",
+    "section": "ផ្នែកទី {n}",
+    "page": "ទំព័រ {n}"
+  },
+  "kn": {
+    "chapter": "ಅಧ್ಯಾಯ {n}",
+    "section": "ವಿಭಾಗ {n}",
+    "page": "ಪುಟ {n}"
+  },
+  "ko": {
+    "chapter": "제{n}장",
+    "section": "{n}절",
+    "page": "{n}쪽"
+  },
+  "ky": {
+    "chapter": "{n}-бап",
+    "section": "{n}-бөлүм",
+    "page": "{n}-бет"
+  },
+  "la": {
+    "chapter": "caput {n}",
+    "section": "sectio {n}",
+    "page": "p. {n}"
+  },
+  "lo": {
+    "chapter": "ບົດທີ {n}",
+    "section": "ພາກ {n}",
+    "page": "ໜ້າ {n}"
+  },
+  "lt": {
+    "chapter": "{n} skyrius",
+    "section": "{n} poskyris",
+    "page": "p. {n}"
+  },
+  "lv": {
+    "chapter": "{n}. nodaļa",
+    "section": "{n}. sadaļa",
+    "page": "{n}. lpp."
+  },
+  "mk": {
+    "chapter": "поглавје {n}",
+    "section": "дел {n}",
+    "page": "стр. {n}"
+  },
+  "ml": {
+    "chapter": "അധ്യായം {n}",
+    "section": "ഭാഗം {n}",
+    "page": "പേജ് {n}"
+  },
+  "mn": {
+    "chapter": "{n}-р бүлэг",
+    "section": "{n}-р хэсэг",
+    "page": "{n}-р хуудас"
+  },
+  "my": {
+    "chapter": "အခန်း {n}",
+    "section": "အပိုင်း {n}",
+    "page": "စာမျက်နှာ {n}"
+  },
+  "nb": {
+    "chapter": "kapittel {n}",
+    "section": "avsnitt {n}",
+    "page": "s. {n}"
+  },
+  "nl": {
+    "chapter": "hoofdstuk {n}",
+    "section": "paragraaf {n}",
+    "page": "p. {n}"
+  },
+  "nn": {
+    "chapter": "kapittel {n}",
+    "section": "avsnitt {n}",
+    "page": "s. {n}"
+  },
+  "pa": {
+    "chapter": "ਅਧਿਆਇ {n}",
+    "section": "ਭਾਗ {n}",
+    "page": "ਪੰਨਾ {n}"
+  },
+  "pl": {
+    "chapter": "rozdział {n}",
+    "section": "podrozdział {n}",
+    "page": "s. {n}"
+  },
+  "pt": {
+    "chapter": "capítulo {n}",
+    "section": "seção {n}",
+    "page": "p. {n}"
+  },
+  "ro": {
+    "chapter": "capitolul {n}",
+    "section": "secțiunea {n}",
+    "page": "p. {n}"
+  },
+  "ru": {
+    "chapter": "глава {n}",
+    "section": "раздел {n}",
+    "page": "с. {n}"
+  },
+  "sk": {
+    "chapter": "kapitola {n}",
+    "section": "oddiel {n}",
+    "page": "s. {n}"
+  },
+  "sl": {
+    "chapter": "poglavje {n}",
+    "section": "razdelek {n}",
+    "page": "str. {n}"
+  },
+  "sr": {
+    "chapter": "поглавље {n}",
+    "section": "одељак {n}",
+    "page": "стр. {n}"
+  },
+  "sr-latn": {
+    "chapter": "poglavlje {n}",
+    "section": "odeljak {n}",
+    "page": "str. {n}"
+  },
+  "sv": {
+    "chapter": "kapitel {n}",
+    "section": "avsnitt {n}",
+    "page": "s. {n}"
+  },
+  "ta": {
+    "chapter": "அத்தியாயம் {n}",
+    "section": "பிரிவு {n}",
+    "page": "பக். {n}"
+  },
+  "te": {
+    "chapter": "అధ్యాయం {n}",
+    "section": "విభాగం {n}",
+    "page": "పుట {n}"
+  },
+  "tg": {
+    "chapter": "боби {n}",
+    "section": "фасли {n}",
+    "page": "с. {n}"
+  },
+  "th": {
+    "chapter": "บทที่ {n}",
+    "section": "หัวข้อ {n}",
+    "page": "หน้า {n}"
+  },
+  "tr": {
+    "chapter": "bölüm {n}",
+    "section": "kısım {n}",
+    "page": "s. {n}"
+  },
+  "tt": {
+    "chapter": "{n}-нче бүлек",
+    "section": "{n}-нче бүлекчә",
+    "page": "{n}-нче бит"
+  },
+  "uk": {
+    "chapter": "розділ {n}",
+    "section": "підрозділ {n}",
+    "page": "с. {n}"
+  },
+  "zh-hans": {
+    "chapter": "第{n}章",
+    "section": "第{n}节",
+    "page": "第{n}页"
+  },
+  "zh-hant": {
+    "chapter": "第{n}章",
+    "section": "第{n}節",
+    "page": "第{n}頁"
+  }
+}

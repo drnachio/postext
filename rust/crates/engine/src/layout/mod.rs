@@ -172,7 +172,17 @@ fn compose_reusing(
                     && chapters[id.chapter].block(index).is_some_and(|b| !b.text.value.is_empty())
             })
         {
-            outline.anchors.insert(key.as_str().into(), BlockId { index, ..ex.start });
+            let block = BlockId { index, ..ex.start };
+            outline.targets.insert(
+                key.as_str().into(),
+                crate::vdt::ReferenceTarget {
+                    block,
+                    kind: crate::vdt::ReferenceKind::Anchor,
+                    number: ex.number.as_str().into(),
+                    title: ex.title.as_deref().unwrap_or("").into(),
+                    label: ex.anchor_text.as_deref().unwrap_or(&ex.number).into(),
+                },
+            );
         }
     }
     initial.extend_from_slice(&outline.diagnostics);
@@ -242,7 +252,7 @@ fn compose_reusing(
         fonts: session.composer.fonts().clone(),
         chapters,
         pages,
-        anchors: Arc::new(outline.anchors),
+        targets: Arc::new(outline.targets),
         diagnostics: diagnostics.into(),
         statistics: stats,
     })

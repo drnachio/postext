@@ -79,6 +79,8 @@ impl Flow {
         for (i, item) in items.iter().enumerate() {
             let style = &item.style;
             let next = items.get(i + 1);
+            let next_heading = next.is_some_and(|n| matches!(n.role, Role::Heading(_)));
+            let heading_run = next_heading && matches!(item.role, Role::Heading(_));
             let mut flags = BLK_FLAG_COLLAPSE_TOP_MARGIN;
             for (on, bit) in [
                 (item.splittable(), BLK_FLAG_CAN_SPLIT),
@@ -86,9 +88,9 @@ impl Flow {
                 (style.widows > 1, BLK_FLAG_AVOID_WIDOWS),
                 (matches!(item.role, Role::Heading(_)), BLK_FLAG_IS_HEADING),
                 (style.keep_next, BLK_FLAG_KEEP_WITH_NEXT),
-                (style.snap, BLK_FLAG_SNAP_TO_GRID),
+                (style.snap && !heading_run, BLK_FLAG_SNAP_TO_GRID),
                 (next.is_some(), BLK_FLAG_HAS_NEXT),
-                (next.is_some_and(|n| matches!(n.role, Role::Heading(_))), BLK_FLAG_NEXT_IS_HEADING),
+                (next_heading, BLK_FLAG_NEXT_IS_HEADING),
                 (plan.styles.settings["headings"]["keepWithNextSplit"] == "rules", BLK_FLAG_KEEP_WITH_NEXT_RULES),
                 (body["snapTopToGrid"] == true, BLK_FLAG_SNAP_TOP_TO_GRID),
             ] {

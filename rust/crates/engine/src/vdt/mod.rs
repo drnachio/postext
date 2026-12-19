@@ -3,17 +3,18 @@
 //! Text positions refer to the unmodified Markdown of the owning chapter.
 mod model;
 mod reading;
+pub(crate) mod reference;
 pub use model::{
     Cell, Column, Decoration, DecorationSource, Fragment, Image, LineRole, Location, NoteArea, Object, Page, PageRole,
     PlacedLine, Role, Spread, Table,
 };
 pub use reading::ReadingItem;
+pub use reference::{ReferenceKind, ReferenceTarget};
 
 use crate::sequence::Sequence;
 use crate::{
     Block, BlockId, Diagnostic, Document, FontLibrary, Offset, ParsedChapter, Position, Result, SourceRange, Styles,
 };
-use std::collections::BTreeMap;
 use std::ops::Range;
 use std::sync::Arc;
 
@@ -66,7 +67,7 @@ pub struct VisualDocument {
     pub(crate) fonts: FontLibrary,
     pub(crate) chapters: Sequence<Arc<ChapterIndex>>,
     pub(crate) pages: Sequence<Arc<Page>>,
-    pub(crate) anchors: Arc<BTreeMap<Arc<str>, BlockId>>,
+    pub(crate) targets: Arc<reference::Targets>,
     pub(crate) diagnostics: Arc<[Diagnostic]>,
     pub(crate) statistics: Statistics,
 }
@@ -144,11 +145,11 @@ impl VisualDocument {
     }
     /// Resolve a named destination.
     pub fn anchor(&self, key: &str) -> Option<BlockId> {
-        self.anchors.get(key).copied()
+        self.reference_target(key).map(|d| d.block)
     }
     /// All named destinations in deterministic lexical order.
     pub fn anchors(&self) -> impl Iterator<Item = (&str, BlockId)> {
-        self.anchors.iter().map(|(key, &id)| (key.as_ref(), id))
+        self.reference_targets().map(|(key, d)| (key, d.block))
     }
     /// Source extent of a logical block, in both coordinate systems.
     pub fn source(&self, id: BlockId) -> Option<SourceRange> {

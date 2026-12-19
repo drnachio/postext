@@ -386,8 +386,12 @@ pub(super) fn all(
             }
             for span in b.text.spans.iter() {
                 match &span.role {
-                    Inline::Reference(key) if !plan.outline.explicit.contains(key) && seen.insert(key.clone()) => {
-                        if let Some(resource) = plan.doc.resource(key) {
+                    Inline::Reference(key) => {
+                        if let Some(key) = plan.outline.resource_key(key)
+                            && !plan.outline.explicit.contains(key)
+                            && seen.insert(key.clone())
+                            && let Some(resource) = plan.doc.resource(key)
+                        {
                             list.extend(objects::build(plan, worker, id, key, resource.metadata(), measure)?);
                         }
                     }

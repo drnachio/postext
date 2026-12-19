@@ -138,7 +138,7 @@ pub(super) fn edition<'a>(manifest: &'a Value, request: Option<&str>) -> Edition
     Edition { tag: tag.to_owned(), config_tag: config_tag.to_owned(), chapters, wording }
 }
 
-pub(super) fn label_key(locale: &str) -> String {
+pub(crate) fn label_key(locale: &str) -> String {
     let tag = normalized(locale);
     let p = parts(&tag);
     match (p.language, p.script) {
