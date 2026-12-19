@@ -1,0 +1,249 @@
+use super::{Check, Level, Limits, PreflightIssue, Scan};
+use crate::{
+    CancellationToken, Color, Page, PlacedLine, Rect, Result, SourceRange,
+    vdt::{Decoration, DecorationSource, LineRole, Object, Role},
+};
+use std::collections::HashSet;
+fn excerpt(s: &str) -> String {
+    let s = s.trim();
+    let mut remaining = 40;
+    s.chars()
+        .take_while(|c| {
+            remaining -= c.len_utf16() as i32;
+            remaining >= 0
+        })
+        .collect()
+}
+fn gaps(trim: Rect, r: Rect) -> [(f64, &'static str); 4] {
+    [
+        (r.y - trim.y, "top"),
+        (trim.right() - r.right(), "right"),
+        (trim.bottom() - r.bottom(), "bottom"),
+        (r.x - trim.x, "left"),
+    ]
+}
+fn closest(trim: Rect, r: Rect) -> (f64, &'static str) {
+    gaps(trim, r).into_iter().min_by(|a, b| a.0.total_cmp(&b.0)).unwrap()
+}
+struct Margin<'a> {
+    element: &'static str,
+    part: &'static str,
+    rect: Rect,
+    source: Option<SourceRange>,
+    text: Option<&'a str>,
+    id: Option<&'a str>,
+}
+struct State<'a> {
+    page: &'a Page,
+    number: usize,
+    limits: Limits,
+    small: HashSet<(Color, u64)>,
+    office: Vec<(f64, Margin<'a>, &'static str)>,
+}
+impl<'a> State<'a> {
+    fn margin(&mut self, hit: Margin<'a>) {
+        let t = self.page.bounds;
+        if self.limits.office <= 0. || !t.intersects(hit.rect) {
+            return;
+        }
+        let (d, edge) = closest(t, hit.rect);
+        if d >= self.limits.office - 1e-6 {
+            return;
+        }
+        if let Some(old) = self.office.iter_mut().find(|(_, m, _)| hit.element == m.element && hit.part == m.part) {
+            if d < old.0 {
+                *old = (d, hit, edge)
+            }
+        } else {
+            self.office.push((d, hit, edge))
+        }
+    }
+    fn finish(self, out: &mut Vec<PreflightIssue>) {
+        for (d, hit, edge) in self.office {
+            let decorative = matches!(hit.element, "header" | "footer") && matches!(hit.part, "image" | "box" | "path");
+            let check = Check::OfficeMargin {
+                element: hit.element,
+                part: hit.part,
+                edge,
+                distance: self.limits.mm(d.max(0.)),
+                minimum: self.limits.mm(self.limits.office),
+                text: hit.text.map(excerpt),
+                id: hit.id.map(str::to_owned),
+            };
+            out.push(
+                PreflightIssue::new(check, if decorative { Level::Info } else { Level::Warning }, self.number)
+                    .at(Some(hit.rect), hit.source),
+            )
+        }
+    }
+}
+impl Scan<'_> {
+    fn text(&mut self, s: &mut State<'_>, l: &PlacedLine, source: Option<SourceRange>, absolute: bool, design: bool) {
+        let r = absolute.then_some(l.bounds);
+        for run in l.line.runs.iter() {
+            let part = if design { l.text() } else { &l.text()[run.text.clone()] };
+            if run.space || part.trim().is_empty() {
+                continue;
+            }
+            // The 1.x preflight sees the segment's base color. Display
+            // list emphasis may override it later during painting.
+            let c = if self.options.painted_colors { run.color } else { l.line.base_color }.opaque();
+            let count = if self.cmyk || run.size < self.limits.small - 1e-6 { self.color(c, s.page, r) } else { 0 };
+            if run.size < self.limits.small - 1e-6 && count > 1 && (design || s.small.insert((c, run.size.to_bits()))) {
+                let check = Check::SmallProcessText {
+                    size: self.limits.pt(run.size, 10.),
+                    inks: count,
+                    color: c,
+                    text: excerpt(part),
+                };
+                self.report.issues.push(PreflightIssue::new(check, Level::Warning, s.number).at(r, source))
+            }
+            if design {
+                break;
+            }
+        }
+    }
+    fn near(&mut self, s: &State<'_>, r: Rect) {
+        let l = self.limits;
+        if l.snap <= 0. {
+            return;
+        }
+        let edges = gaps(s.page.bounds, r);
+        for i in [3, 0, 1, 2] {
+            let (d, edge) = edges[i];
+            if d > l.dpi * 0.1 / 25.4 && d < l.snap {
+                self.report.issues.push(
+                    PreflightIssue::new(Check::NearTrim { gap: l.mm(d), edge }, Level::Warning, s.number)
+                        .at(Some(r), None),
+                );
+                return;
+            }
+        }
+    }
+    fn rule(&mut self, s: &State<'_>, width: f64, color: Color, r: Rect) {
+        if width <= 0. || color.a == 0 {
+            return;
+        }
+        if width < self.limits.rule - 1e-6 {
+            let check = Check::ThinRule {
+                width: self.limits.pt(width, 100.),
+                minimum: self.limits.pt(self.limits.rule, 100.),
+                color,
+            };
+            self.report.issues.push(PreflightIssue::new(check, Level::Warning, s.number).at(Some(r), None))
+        }
+        if self.cmyk {
+            self.color(color, s.page, Some(r));
+        }
+    }
+    pub(super) fn page(&mut self, p: &Page, cancel: &CancellationToken) -> Result<()> {
+        let limits = self.limits;
+        let mut s = State {
+            page: p,
+            number: p.index + self.options.page_offset,
+            limits,
+            small: HashSet::new(),
+            office: vec![],
+        };
+        for f in p.fragments.iter().filter(|f| !f.floating).chain(p.floats()) {
+            cancel.check()?;
+            if matches!(f.role, Role::Note(_)) && !self.options.all_rules {
+                continue;
+            }
+            let source = self.view.source(f.block);
+            let mut worst: Option<(f64, &PlacedLine)> = None;
+            for l in f.lines.iter() {
+                if matches!(l.role, LineRole::Cell(..) | LineRole::Marker | LineRole::Annotation)
+                    || l.text().trim().is_empty()
+                {
+                    continue;
+                }
+                let absolute = l.role != LineRole::Caption;
+                self.text(&mut s, l, source, absolute, false);
+                if absolute && f.object.is_none() {
+                    let (d, _) = closest(p.bounds, l.bounds);
+                    if d < limits.safe - 1e-6 && d > -limits.safe && worst.is_none_or(|(old, _)| d < old) {
+                        worst = Some((d, l))
+                    }
+                    s.margin(Margin {
+                        element: "text",
+                        part: "text",
+                        rect: l.bounds,
+                        source,
+                        text: Some(l.text()),
+                        id: None,
+                    });
+                }
+            }
+            if let Some((d, l)) = worst {
+                let check = Check::SafeZone {
+                    distance: limits.mm(d.max(0.)),
+                    minimum: limits.mm(limits.safe),
+                    text: excerpt(l.text()),
+                };
+                self.report
+                    .issues
+                    .push(PreflightIssue::new(check, Level::Warning, s.number).at(Some(l.bounds), source));
+            }
+            if let Some(o) = f.object.as_deref() {
+                let (part, id) = match o {
+                    Object::Image(img) => {
+                        self.image(p, img, source)?;
+                        if img.svg.is_none() && !img.file.as_deref().is_some_and(|f| f.ends_with(".svg")) {
+                            self.near(&s, img.bounds)
+                        }
+                        ("image", Some(img.id.as_ref()))
+                    }
+                    Object::Table(t) => {
+                        self.rule(&s, t.stroke_width, t.stroke, t.bounds);
+                        ("table", f.anchor.as_deref())
+                    }
+                    Object::Vector { .. } => ("image", f.anchor.as_deref()),
+                };
+                s.margin(Margin { element: "figure", part, rect: f.bounds, source, text: None, id });
+            }
+        }
+        let mut columns = false;
+        for (item, origin) in p.decorations.iter().zip(p.decoration_sources.iter()) {
+            let (element, id) = match origin {
+                DecorationSource::Header(id) => ("header", id.as_deref()),
+                DecorationSource::Footer(id) => ("footer", id.as_deref()),
+                DecorationSource::ColumnRule | DecorationSource::NoteRule => {
+                    let column = *origin == DecorationSource::ColumnRule;
+                    if self.options.all_rules
+                        && (!columns || !column)
+                        && let Decoration::Fill(r, c) = item
+                    {
+                        self.rule(&s, r.width.min(r.height), *c, if column { p.content } else { *r });
+                        columns |= column;
+                    }
+                    continue;
+                }
+            };
+            let (part, rect, text) = match item {
+                Decoration::Text(l) => {
+                    if l.text().trim().is_empty() {
+                        continue;
+                    }
+                    self.text(&mut s, l, None, true, true);
+                    ("text", l.bounds, Some(l.text()))
+                }
+                Decoration::Fill(r, c) => {
+                    if c.a == 0 {
+                        continue;
+                    }
+                    self.rule(&s, r.width.min(r.height), *c, *r);
+                    ("rule", *r, None)
+                }
+                Decoration::Image(img) => {
+                    self.image(p, img, None)?;
+                    self.near(&s, img.bounds);
+                    ("image", img.bounds, None)
+                }
+            };
+            s.margin(Margin { element, part, rect, text, id, source: None });
+        }
+        s.finish(&mut self.office);
+        Ok(())
+    }
+}

@@ -220,7 +220,10 @@ impl Resource {
     }
     /// Optional associated project file.
     pub fn file(&self) -> Option<&str> {
-        self.spec["file"].as_str()
+        self.spec["file"]
+            .as_str()
+            .or_else(|| self.spec["bitmap"]["fileId"].as_str())
+            .or_else(|| self.spec["svg"]["fileId"].as_str())
     }
     /// Full declaration, including unknown extensions, models and accessibility data.
     pub fn metadata(&self) -> &Value {

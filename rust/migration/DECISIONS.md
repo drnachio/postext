@@ -366,3 +366,24 @@ Keep RGB to Lab conversions available without an installed catalog.
 A requested CMYK job with no usable transform must report the problem.
 An embedded profile alone does not establish a PDF/X or accessibility
 conformance claim.
+
+## 019 — Inspect retained geometry with a shared press policy
+
+Resolve the edition's colorants once per retained style sheet. Preserve
+authored CMYK and named spot channels before considering an ICC transform.
+For jobs with a limited set of plates, search the same single and paired
+plate combinations in the same order as the published implementation.
+Reject a projection above 64 colorants to bound the quadratic search.
+The selected and fallback mixes are available to output backends.
+
+Keep placement resolution separate from the file's pixel dimensions.
+A single image can appear with multiple destinations or crops. Read
+headers once per file per check, keep source identity per placement and
+allow a consumer's decoder to provide metadata instead. An unreadable
+file produces a diagnostic even if its declared dimensions are available.
+
+Retain the origin of page furniture and the paragraph color before
+emphasis for interoperability. The public 1.x checker uses segment base
+colors and skips inherited column rules. Explicit painted-color and
+additional-rule checks can expose production problems it misses. Report
+such findings separately when comparing the existing public contract.

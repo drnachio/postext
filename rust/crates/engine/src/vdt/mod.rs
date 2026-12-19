@@ -3,8 +3,8 @@
 //! Text positions refer to the unmodified Markdown of the owning chapter.
 mod model;
 pub use model::{
-    Cell, Column, Decoration, Fragment, Image, LineRole, Location, NoteArea, Object, Page, PageRole, PlacedLine, Role,
-    Spread, Table,
+    Cell, Column, Decoration, DecorationSource, Fragment, Image, LineRole, Location, NoteArea, Object, Page, PageRole,
+    PlacedLine, Role, Spread, Table,
 };
 
 use crate::sequence::Sequence;

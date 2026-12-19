@@ -122,8 +122,21 @@ pub struct Image {
     pub alt: Arc<str>,
     /// Whether a screen reader should skip this image.
     pub decorative: bool,
+    /// Visible fractional source rectangle after the author's crop.
+    pub crop: Option<Rect>,
     /// Intrinsic pixel dimensions when supplied.
     pub intrinsic: Option<(u32, u32)>,
+}
+
+impl Image {
+    /// Destination of the full uncropped image. A display-list clip limits
+    /// painting to the visible bounds when a crop is present.
+    pub fn destination(&self) -> Rect {
+        let Some(c) = self.crop else { return self.bounds };
+        let w = self.bounds.width / c.width;
+        let h = self.bounds.height / c.height;
+        Rect::new(self.bounds.x - c.x * w, self.bounds.y - c.y * h, w, h)
+    }
 }
 
 /// One logical cell of a placed table.
@@ -274,6 +287,20 @@ pub struct NoteArea {
     pub rule: Option<(Rect, Color)>,
 }
 
+/// Provenance of an item of furniture, independent of its position.
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum DecorationSource {
+    /// Header and optional design element identifier.
+    Header(Option<Arc<str>>),
+    /// Footer and optional design element identifier.
+    Footer(Option<Arc<str>>),
+    /// Separator between consecutive columns.
+    ColumnRule,
+    /// Separator above the note area.
+    NoteRule,
+}
+
 /// An immutable page. Page and fragment coordinates use the physical
 /// document DPI and are independent of zoom, raster backend or viewport.
 #[derive(Clone, Debug, PartialEq)]
@@ -300,6 +327,8 @@ pub struct Page {
     pub note_areas: Arc<[NoteArea]>,
     /// Page furniture. These objects are excluded from normal text selection.
     pub decorations: Arc<[Decoration]>,
+    /// One source for every decoration, in the same order.
+    pub decoration_sources: Arc<[DecorationSource]>,
 }
 
 impl Page {

@@ -132,7 +132,10 @@ function run(id,markdown,config) {
   console.log(JSON.stringify({id,markdown,config,reference,missing:[...missing]}));
   console.error(JSON.stringify({id,ms,lines:reference.lines.length,pages:result.pages.length,missing:[...missing]}));
 }
-if(process.argv[2]==='--notes-bench') {
+if(process.argv[2]?.startsWith('--preflight')) {
+  const preflight=await import('./preflight.mjs');
+  preflight.run(p,process.argv[2]==='--preflight-bench');
+} else if(process.argv[2]==='--notes-bench') {
   const cases=notes.cases;
   const n=101, quantile=(a,p)=>a[Math.ceil(a.length*p)-1];
   const measurements=[];

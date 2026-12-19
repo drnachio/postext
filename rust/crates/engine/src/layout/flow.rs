@@ -106,9 +106,20 @@ impl Flow {
                 0,
             ]);
             let height = item.height().max(0.01);
+            // The grid absorbs part of the gap below an inline resource.
+            // Carry the rest to the next item so it collapses at a column
+            // break and with the next item's own top margin.
+            let owed = if i > 0
+                && matches!(&items[i-1].content,Content::Display(d) if d.floating.is_none())
+                && plan.styles.settings["layout"]["inlineResourceGap"] != "above"
+            {
+                grid
+            } else {
+                0.
+            };
             self.dimensions.extend_from_slice(&[
                 height,
-                style.before.max(0.0),
+                style.before.max(owed),
                 style.after.max(0.0),
                 body["widowPenalty"].as_f64().unwrap_or(1000.0),
                 body["orphanPenalty"].as_f64().unwrap_or(1000.0),
@@ -421,18 +432,18 @@ pub(super) fn paginate(
             fragments: fragments.into(),
             note_areas: areas.into(),
             decorations: Arc::default(),
+            decoration_sources: Arc::default(),
         };
         // A parity blank has no body but still belongs to the master.
-        page.decorations = cache.compose(plan, worker, &page, &heading, count)?;
-        if !page.note_areas.is_empty() {
-            let mut pieces = page.decorations.to_vec();
-            for area in page.note_areas.iter() {
-                if let Some((rect, color)) = area.rule {
-                    pieces.push(crate::vdt::Decoration::Fill(rect, color));
-                }
+        let mut pieces = cache.compose(plan, worker, &page, &heading, count)?;
+        for area in page.note_areas.iter() {
+            if let Some((rect, color)) = area.rule {
+                pieces.push((crate::vdt::Decoration::Fill(rect, color), crate::vdt::DecorationSource::NoteRule));
             }
-            page.decorations = pieces.into();
         }
+        let (items, sources): (Vec<_>, Vec<_>) = pieces.into_iter().unzip();
+        page.decorations = items.into();
+        page.decoration_sources = sources.into();
         job.page(&page, Some(count))?;
         pages.push(Arc::new(page));
         number_at = number_at.saturating_add(1);

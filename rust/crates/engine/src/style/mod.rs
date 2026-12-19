@@ -165,9 +165,14 @@ pub struct Styles {
     pub named: BTreeMap<String, Arc<ParagraphStyle>>,
     /// Resolved settings including specialized sections and extensions.
     pub settings: Arc<Value>,
+    print: OnceLock<crate::color::PrintPolicy>,
 }
 
 impl Styles {
+    /// Resolve output inks and ICC policy at most once per style sheet.
+    pub fn print(&self) -> &crate::color::PrintPolicy {
+        self.print.get_or_init(|| crate::color::PrintPolicy::resolve(&self.settings, self.page.dpi))
+    }
     /// Resolve a project without measuring or opening fonts.
     pub fn for_document(doc: &Document) -> Result<Self> {
         Self::resolve(doc.config(), doc.locale())
@@ -178,6 +183,13 @@ impl Styles {
             return Err(Error::Configuration("expected editorial settings".into()));
         }
         let mut full = merge_config(defaults(), config);
+        // Edition overlays are keyed. Once the edition is resolved the
+        // supplied master replaces the factory list, including an empty one.
+        for section in ["header", "footer"] {
+            if config[section]["elements"].is_array() {
+                full[section]["elements"] = config[section]["elements"].clone()
+            }
+        }
         // Resource styles follow the resolved body until explicitly set.
         for (target, key, source) in [
             ("tableStyle", "bodyFontFamily", "fontFamily"),
@@ -273,6 +285,7 @@ impl Styles {
             code: Arc::new(code),
             named,
             settings: Arc::new(full),
+            print: OnceLock::new(),
         })
     }
     /// Resolve the style of a semantic block, including local direction,

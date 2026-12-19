@@ -61,6 +61,16 @@ impl<'a> Stream<'a, '_> {
         }
         Ok(())
     }
+    fn image(&mut self, img: &'a crate::vdt::Image) -> Result<()> {
+        if img.crop.is_none() {
+            return (self.send)(Command::Image(img));
+        }
+        let mut group = Group::new(Owner::ImageCrop);
+        group.clip = Some(img.bounds);
+        (self.send)(Command::Push(group))?;
+        (self.send)(Command::Image(img))?;
+        (self.send)(Command::Pop)
+    }
     fn fragment(&mut self, f: &'a Fragment, location: Location) -> Result<()> {
         if !self.visible.intersects(f.paint_bounds()) {
             return Ok(());
@@ -69,7 +79,7 @@ impl<'a> Stream<'a, '_> {
         group.transform = f.transform;
         (self.send)(Command::Push(group))?;
         match f.object.as_deref() {
-            Some(Object::Image(img)) => (self.send)(Command::Image(img))?,
+            Some(Object::Image(img)) => self.image(img)?,
             Some(Object::Table(table)) => self.table(table)?,
             Some(Object::Vector { bounds, svg, alt }) => (self.send)(Command::Vector(*bounds, svg, alt))?,
             None => (),
@@ -92,7 +102,7 @@ impl<'a> Stream<'a, '_> {
         match item {
             Decoration::Fill(rect, color) => self.fill(*rect, *color)?,
             Decoration::Text(l) => self.text(l, None, Transform::IDENTITY)?,
-            Decoration::Image(img) => (self.send)(Command::Image(img))?,
+            Decoration::Image(img) => self.image(img)?,
         }
         (self.send)(Command::Pop)
     }

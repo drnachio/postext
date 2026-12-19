@@ -3,6 +3,11 @@
 //! named as such. Profiles and geometry are independent of any output API.
 mod catalog;
 mod icc;
+mod inks;
+mod plates;
+pub(crate) use inks::key as ink_key;
+pub use inks::{PrintPolicy, Separation, Spot, ink_name_problem, printable_ink_name};
+pub use plates::{Mix, Plate, Plates};
 mod lookup;
 mod pixel;
 mod transform;

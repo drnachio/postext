@@ -323,3 +323,26 @@ are component timings, independent of file I/O and PDF generation.
 All profiles are in [host WASM](baseline/color-wasm.json),
 [host addon](baseline/color-native.json) and
 [native Rust](results/color/native.json).
+
+## Preflight on retained pages
+
+Run the preflight differential in [CONFORMANCE](CONFORMANCE.md) first.
+Use `--preflight-bench` in place of `--preflight` in both Node calls.
+Run `target/release/examples/preflight_probe --bench < /tmp/press-wasm`
+from this workspace. The same M4 host, five warmups, 101 observations,
+p50 / p95 / p99 below in **microseconds**. Raw files use milliseconds.
+
+| Check | 1.149.1 WASM host | 1.149.1 addon host | Rust |
+| --- | --- | --- | --- |
+| Simple page | 62.67 / 108.13 / 304.54 | 55.92 / 106.04 / 136.33 | 0.63 / 0.67 / 2.75 |
+| Two placements, five findings | 77.67 / 92.00 / 98.63 | 78.71 / 88.79 / 99.75 | 0.88 / 0.92 / 0.96 |
+| FOGRA39, restricted plates | 275.04 / 359.83 / 422.00 | 266.42 / 406.29 / 481.58 | 80.17 / 90.17 / 90.42 |
+| 100 pages, 102 findings | 271.21 / 730.42 / 802.96 | 273.04 / 360.17 / 483.04 | 38.21 / 40.29 / 40.38 |
+
+All three runs reuse existing page geometry and any supplied transform.
+File dimensions are supplied by the same in-memory callback. The native
+call also returns measured placements. The Rust style sheet retains the
+ink table between checks. Both previous hosts execute JavaScript policy.
+These results exclude opening, composing, ICC loading and serialization.
+See [WASM host](baseline/preflight-wasm.json), [addon host](baseline/preflight-native.json)
+and [Rust](results/preflight/native.json).

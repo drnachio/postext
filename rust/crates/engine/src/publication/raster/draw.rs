@@ -144,7 +144,7 @@ impl Surface {
                     }
                 }
             }
-            Command::Image(i) => self.picture(renderer.picture(i, limit)?.as_ref(), i.bounds),
+            Command::Image(i) => self.picture(renderer.picture(i, limit)?.as_ref(), i.destination()),
             Command::Vector(r, svg, _) => self.picture(&Picture::read(renderer.view, &Asset::svg(svg), limit)?, r),
         }
         Ok(())

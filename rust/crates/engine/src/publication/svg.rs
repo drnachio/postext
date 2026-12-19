@@ -194,7 +194,9 @@ impl Writer<'_> {
             Command::Pop => self.body.push_str("</g>"),
             Command::Path(contour, brush) => path(&mut self.body, contour, brush)?,
             Command::Glyphs(letters) => self.letters(letters)?,
-            Command::Image(i) => self.image(i.bounds, Asset::read(self.view.document(), i)?, &i.alt, i.decorative)?,
+            Command::Image(i) => {
+                self.image(i.destination(), Asset::read(self.view.document(), i)?, &i.alt, i.decorative)?
+            }
             Command::Vector(r, svg, alt) => self.image(r, Asset::svg(svg), alt, false)?,
         }
         if self.body.len().saturating_add(self.defs.len()) > self.max_bytes {

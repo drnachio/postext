@@ -418,6 +418,7 @@ impl Ink {
         let offset = style.inset + if rtl { 0.0 } else { spec.indent };
         let alignment = align.offset(rtl, spec.width - pen);
         Ok(Arc::new(Line {
+            base_color: style.text.color,
             text: word.into(),
             plain,
             source,

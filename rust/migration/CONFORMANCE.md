@@ -370,3 +370,36 @@ agrees. Rust tests include gray gamma, v4 curves, invalid offsets, every
 truncation of the compact RGB profile and 900 deterministic mutations.
 The distributed press profiles are v2 LUT16. Matrix and v4 unit tests
 are not a complete external ICC corpus or certification of a print job.
+
+## Preflight and press policy
+
+From the repository root with the 1.149.1 host packages built:
+
+```sh
+POSTEXT_ENGINE=wasm node rust/migration/layout-host.mjs --preflight > /tmp/press-wasm
+POSTEXT_ENGINE=native node rust/migration/layout-host.mjs --preflight > /tmp/press-addon
+cmp /tmp/press-wasm /tmp/press-addon
+cd rust
+cargo run --locked --release -p postext-engine --example preflight_probe < /tmp/press-wasm
+cargo test --locked -p postext-engine --all-features --test preflight
+```
+
+All 39 host projections matched byte for byte. The Rust probe compares
+each ordered finding and image placement, including source, rectangle,
+measurements and severity. It rounds numeric fields to five decimals on
+both sides. Initially 427 comparisons failed including cascades after
+extra entries. Fixes included respecting explicitly empty furniture,
+distinguishing pre-paint and actual emphasis colors, distinguishing
+column continuation from unbounded flow, preserving a half-percent
+threshold at floating point precision and restoring automatic figure
+labels and inline spacing. The same references then passed all 195
+records, including 102 findings on the 100-page case.
+
+Additional native tests cover truncated image headers, reassembly of
+JPEG ICC chunks, file and callback metadata, clipped placements, white
+overprint, extra rule checks, cancellation and non-ASCII offsets.
+This is a gate for the tested page types. Die cuts, folds, relief, margin
+notes, non-running master layers, comic art, table-cell media, text
+labels on figures, colliding swatches and multiple page sizes need their
+own production fixtures as those layout paths migrate. Preflight does
+not certify a PDF or replace accessibility validation.

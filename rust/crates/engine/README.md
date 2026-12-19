@@ -374,3 +374,33 @@ fn ink_for_red(profile: &[u8]) -> Result<f64> {
 Reuse the transform for all colors in a job. For bulk RGBA conversion,
 create a `SeparationLut` or `ProofLut` and apply it to successive tiles.
 A separation can produce a separate alpha plane or flatten onto white.
+
+### Inspect a print job
+
+```rust
+use postext_engine::{CancellationToken, PreflightOptions, Result, Snapshot};
+use postext_engine::color::OutputTransform;
+
+fn check(book: &Snapshot, press: &OutputTransform) -> Result<bool> {
+    let options = PreflightOptions {
+        transform: Some(press), cmyk: Some(true),
+        all_rules: true, painted_colors: true,
+        ..Default::default()
+    };
+    let report = book.preflight_with(&options, &CancellationToken::new(), |_| {})?;
+    for issue in &report.issues {
+        eprintln!("page {} {} {:?}", issue.page + 1, issue.kind(), issue.check);
+    }
+    Ok(!report.has_critical() && report.diagnostics.is_empty())
+}
+```
+
+`book.preflight()?` uses the project's settings and 1.x rule scope.
+Use `book.styles().print().transform(book.document())?` to load a custom
+profile or an optional embedded press profile. A caller may also supply
+its own transform. Without one, profile-dependent coverage and gamut
+checks are unavailable. Inspect diagnostics for unresolved files.
+Use `image` and `svg_inks` to supply decoder metadata and names of
+placed inks, or disable file inspection with `read_files: false`.
+`report.images` includes the effective resolution for each placement
+even when the document disables preflight warnings.

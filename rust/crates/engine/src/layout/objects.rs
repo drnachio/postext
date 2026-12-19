@@ -23,24 +23,54 @@ fn value(v: &Value, default: f64) -> f64 {
     v.as_f64().filter(|n| n.is_finite() && *n > 0.0 && *n <= 1e7).unwrap_or(default)
 }
 
-fn image(id: &str, spec: &Value, width: f64, height: f64) -> (Object, f64) {
-    let w = value(&spec["width"], width);
-    let h = value(&spec["height"], w * 0.65);
-    let mut dw = value(&spec["displayWidth"], width).min(width);
-    let mut dh = dw * h / w;
+fn crop_rect(spec: &Value) -> Option<Rect> {
+    let x = spec["x"].as_f64()?;
+    let y = spec["y"].as_f64()?;
+    let right = (x + spec["width"].as_f64()?).clamp(0., 1.);
+    let bottom = (y + spec["height"].as_f64()?).clamp(0., 1.);
+    let x = x.clamp(0., 1.);
+    let y = y.clamp(0., 1.);
+    let w = right - x;
+    let h = bottom - y;
+    (w >= 0.02 && h >= 0.02 && (w < 1. - 1e-6 || h < 1. - 1e-6)).then(|| Rect::new(x, y, w, h))
+}
+fn image(id: &str, spec: &Value, width: f64, height: f64, dpi: f64, align: Option<&str>) -> (Object, f64) {
+    let bitmap = spec["bitmap"].is_object();
+    let media = if bitmap {
+        &spec["bitmap"]
+    } else if spec["svg"].is_object() {
+        &spec["svg"]
+    } else {
+        spec
+    };
+    let crop = crop_rect(&spec["crop"]);
+    let w = value(&media["width"], width);
+    let h = value(&media["height"], w * if spec["svg"].is_object() { 0.75 } else { 0.65 });
+    let sw = w * crop.map_or(1., |r| r.width);
+    let sh = h * crop.map_or(1., |r| r.height);
+    let normal = if bitmap { sw * dpi / value(&media["resolution"], dpi) } else { width };
+    let mut dw = value(&spec["displayWidth"], normal).min(width);
+    let mut dh = dw * sh / sw;
     if dh > height && dh > 0.0 {
         dw *= height / dh;
         dh = height
     }
-    let bounds = Rect::new((width - dw) * 0.5, 0.0, dw, dh);
+    let factor = match align {
+        Some("right" | "end") => 1.,
+        Some("center") => 0.5,
+        None if !bitmap => 0.5,
+        _ => 0.,
+    };
+    let bounds = Rect::new((width - dw) * factor, 0.0, dw, dh);
     let img = Image {
         id: id.into(),
-        file: spec["file"].as_str().map(Arc::from),
+        file: spec["file"].as_str().or_else(|| media["fileId"].as_str()).map(Arc::from),
         svg: spec["svg"].as_str().map(Arc::from),
         bounds,
         alt: text(&spec["alt"]).into(),
         decorative: spec["decorative"] == true,
-        intrinsic: if spec["width"].is_number() && spec["height"].is_number() {
+        crop,
+        intrinsic: if media["width"].is_number() && media["height"].is_number() {
             Some((w.round() as u32, h.round() as u32))
         } else {
             None
@@ -228,10 +258,22 @@ pub(super) fn build(
     let (object, mut depth) = if is_table {
         table(plan, worker, &style, spec, width, &mut lines)?
     } else {
-        image(key, spec, width, (page.content_area(0).height - style.text.leading * 2.0).max(1.0))
+        image(
+            key,
+            spec,
+            width,
+            (page.content_area(0).height - style.text.leading * 2.0).max(1.0),
+            page.dpi,
+            placement("align").as_str(),
+        )
     };
+    if floating.is_none() {
+        style.before = style.text.leading;
+        style.after = 0.;
+    }
     let caption = text(&spec["caption"]);
-    if !caption.is_empty() {
+    let label = plan.outline.resources.get(key).map_or("", |s| s.caption.as_str());
+    if !caption.is_empty() || kind.is_some_and(|k| k["captionPrefix"].as_str().is_some_and(|s| !s.is_empty())) {
         let settings = &plan.styles.settings["captionStyle"];
         let mut c = style.overlay(settings, page)?;
         c.align = match settings["align"].as_str() {
@@ -242,11 +284,10 @@ pub(super) fn build(
         c.hyphenate = settings["hyphenation"] == true;
         c.text.bold_color = Color::read(&settings["labelColor"], c.text.color);
         c.text.italic_color = c.text.color;
-        let label = plan.outline.resources.get(key).map_or("", |s| s.caption.as_str());
         let separator = settings["labelSeparator"].as_str().unwrap_or(". ");
         let prefix = if label.is_empty() { String::new() } else { format!("{label}{separator}") };
         let full = Text::labelled(
-            &prefix,
+            if caption.is_empty() { prefix.trim_end() } else { &prefix },
             caption,
             Marks { bold: settings["labelBold"] != false, italic: settings["labelItalic"] == true, ..Marks::default() },
             Marks { italic: settings["descriptionItalic"] == true, ..Marks::default() },

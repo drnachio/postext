@@ -46,6 +46,8 @@ pub enum Stage {
     Page,
     /// Resolving page-dependent text.
     References,
+    /// Checking a physical page for production problems.
+    Preflight,
     /// Exporting a retained result.
     Export,
     /// Ready to commit. Cancellation here still preserves the old revision.

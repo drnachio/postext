@@ -34,6 +34,8 @@ pub enum Owner<'a> {
     Fragment(BlockId, Location),
     /// A text line. Running furniture has no source line address.
     Line(Option<LineId>, &'a PlacedLine),
+    /// Clip to the visible part of a cropped image.
+    ImageCrop,
     /// Header, footer, rule or page ornament.
     Decoration,
 }

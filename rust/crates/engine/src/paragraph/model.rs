@@ -82,6 +82,8 @@ impl GlyphRun {
 /// another frame without reshaping or rewriting its source coordinates.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Line {
+    /// Color of the enclosing paragraph before emphasis paint overrides.
+    pub base_color: Color,
     /// Display string in logical order.
     pub text: Arc<str>,
     /// UTF-16 range in the original block, including delimiters at its edges.

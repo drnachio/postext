@@ -4,7 +4,7 @@ use super::Plan;
 use crate::{
     Alignment, Color, Composer, Line, Page, Rect, Result, WritingMode,
     style::dim,
-    vdt::{Decoration, LineRole, PlacedLine},
+    vdt::{Decoration, DecorationSource, LineRole, PlacedLine},
 };
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -39,7 +39,7 @@ impl Cache {
         page: &Page,
         heading: &str,
         total: usize,
-    ) -> Result<Arc<[Decoration]>> {
+    ) -> Result<Vec<(Decoration, DecorationSource)>> {
         let mut out = vec![];
         let styles = plan.styles;
         let dpi = styles.page.dpi;
@@ -63,7 +63,7 @@ impl Cache {
                         area.height,
                     )
                 };
-                out.push(Decoration::Fill(line, color))
+                out.push((Decoration::Fill(line, color), DecorationSource::ColumnRule))
             }
         }
         for header in [true, false] {
@@ -84,6 +84,8 @@ impl Cache {
                 {
                     continue;
                 }
+                let id = v["id"].as_str().map(Arc::from);
+                let source = if header { DecorationSource::Header(id) } else { DecorationSource::Footer(id) };
                 let p = &v["placement"];
                 let edge = p["anchor"]["edge"].as_str().unwrap_or("center");
                 let px = |v: &serde_json::Value| dim(v, dpi, styles.body.text.size, 0.0);
@@ -94,7 +96,7 @@ impl Cache {
                     let h = px(&v["thickness"]);
                     let b = anchor(container, edge, w, h, dx, dy);
                     if b.is_valid() {
-                        out.push(Decoration::Fill(b, Color::read(&v["color"], Color::BLACK)))
+                        out.push((Decoration::Fill(b, Color::read(&v["color"], Color::BLACK)), source))
                     }
                     continue;
                 }
@@ -140,9 +142,9 @@ impl Cache {
                     line
                 };
                 let bounds = anchor(container, edge, line.natural, line.height, dx, dy);
-                out.push(Decoration::Text(PlacedLine { bounds, line, role: LineRole::Generated }));
+                out.push((Decoration::Text(PlacedLine { bounds, line, role: LineRole::Generated }), source));
             }
         }
-        Ok(out.into())
+        Ok(out)
     }
 }
