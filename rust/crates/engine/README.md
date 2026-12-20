@@ -470,6 +470,35 @@ and scales with it. Padding stays in physical units. A continuation
 can leave an empty sender with a successor. Inspect the links before
 assuming that zero fragments means an empty manuscript.
 
+The default [continuation policy](src/runtime.rs) allows 16 generations
+after the authored sheet. A spread advances a story once. A parity
+blank advances no story. The last receiver fits what remains, keeps
+the unread lines or module rows visible in the tree and suppresses a
+further outgoing link. Query `ComposedPage::overflowing_frames()`
+for the frames that warrant a warning. A clipped module track can
+contain several zero-height boxes and report only its last cut.
+
+A `frameContinuationLimit` diagnostic identifies overset in a
+final receiver. A sibling that simply runs out of space reports
+`frame-overflow`. Both carry the physical page and the story span
+when available. A repeated design retains the original column count
+and gap. Use the actual frame rectangles to locate the resulting lines.
+
+For deliberate stress runs you can request a longer chain. This is
+a layout change. Keep the publication policy when comparing with the
+1.x hosts. Both choices respect the hard physical budget. Exceeding it
+returns `Error::Limit("pages")` and leaves any published revision intact.
+
+```rust
+use postext_engine::{ContinuationPolicy, Engine};
+
+let mut engine = Engine::new();
+assert_eq!(engine.continuation_policy(), ContinuationPolicy::Publication);
+engine.options_mut().max_pages = 5000;
+engine.set_continuation_policy(ContinuationPolicy::UntilPageLimit);
+// The next session captures both values.
+```
+
 Long monotone stories use a bounded prefix for each continuation.
 The lower bound on row height includes the shortest line in the
 story. The prefix retains additional lines for a legal child split.

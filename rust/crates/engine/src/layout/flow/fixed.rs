@@ -22,6 +22,35 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 pub(in crate::layout) use trials::Trials;
 
+// The physical owner is known only after flow has inserted parity
+// blanks and resolved facing sheets. Reuse the public frame extent,
+// including its original chapter when a story has jumped across files.
+pub(in crate::layout) fn check_overflows(
+    pages: &[Arc<crate::Page>],
+    doc: &crate::Document,
+    chapters: &[Arc<crate::ParsedChapter>],
+    limit: usize,
+    out: &mut Vec<Diagnostic>,
+) {
+    for page in pages {
+        let Some(sheet) = &page.composed else { continue };
+        for &k in &sheet.overflows {
+            let frame = &sheet.frames[k];
+            let receiving = frame.continued_from.is_some() || (sheet.modules.is_some() && frame.fence.is_some());
+            let code =
+                if sheet.continuation == limit && receiving { "frameContinuationLimit" } else { "frame-overflow" };
+            let mut message = format!("{} exceeds its frame by {:.3} px", frame.name, frame.overflow);
+            if code == "frameContinuationLimit" {
+                message.push_str(&format!(" after {limit} continuations"));
+            }
+            let mut warning = Diagnostic::warning(code, message);
+            warning.page = Some(page.index);
+            warning.source = sheet.frame_span(k, &page.fragments, doc, |id| chapters.get(id.chapter)?.range(id.index));
+            out.push(warning);
+        }
+    }
+}
+
 pub(in crate::layout) struct Prepared {
     source: PageSource,
     modules: Option<Arc<crate::vdt::ModuleDirectory>>,
@@ -118,6 +147,7 @@ impl Prepared {
         template: &crate::composed::Template,
         at: usize,
         heads: impl Iterator<Item = &'a str>,
+        carried: impl Fn(usize) -> Option<(usize, f64)>,
     ) -> Result<(PageStyle, Vec<Format>)> {
         let page = design::page_style(styles, template);
         page.validate()?;
@@ -140,15 +170,31 @@ impl Prepared {
             .iter()
             .zip(boxes)
             .zip(linked)
-            .map(|((f, r), linked)| Format::read(styles, f, r, linked))
+            .enumerate()
+            .map(|(k, ((f, r), linked))| {
+                let mut format = Format::read(styles, f, r, linked)?;
+                // Standalone frame columns belong to the story wrapper.
+                // A continued story retains the original count and gap.
+                if let Some((count, gap)) = carried(k) {
+                    format.count = count;
+                    format.gap = gap;
+                    format.measure = format.body.writing.measure(format.column(r, 0)).max(1.);
+                }
+                Ok(format)
+            })
             .collect::<Result<Vec<_>>>()?;
         Ok((page, formats))
     }
     fn new(plan: &Plan<'_>, chapter: usize, source: PageSource, mut assignment: PagePlan) -> Result<Self> {
         let first = BlockId { chapter, index: source.blocks.start };
         let at = Self::variant(plan, first, &source, &mut assignment)?;
-        let (page, formats) =
-            Self::design(plan.styles, &assignment.template, at, assignment.stories.iter().map(|s| s.head.as_str()))?;
+        let (page, formats) = Self::design(
+            plan.styles,
+            &assignment.template,
+            at,
+            assignment.stories.iter().map(|s| s.head.as_str()),
+            |_| None,
+        )?;
         let mut owners = vec![None; source.blocks.len()];
         for (i, story) in assignment.stories.iter().enumerate() {
             for &k in &story.indices {

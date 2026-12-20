@@ -308,3 +308,73 @@ fn greedy_exchange_separators_never_move_ink_or_the_next_source_position() {
         );
     }
 }
+
+#[test]
+fn generation_sixteen_runs_fit_and_keeps_the_unread_tail_across_revisions() {
+    use postext_engine::ContinuationPolicy;
+    let (book, text) = doc(&story("body", &rows("Oak", 51)), json!([{"id":"p","frames":[send("body","next-page")]}]));
+    let mut e = engine();
+    assert_eq!(e.continuation_policy(), ContinuationPolicy::Publication);
+    let mut work = e.session(book).unwrap();
+    // Changing the engine after creating the session must not change its policy.
+    e.set_continuation_policy(ContinuationPolicy::UntilPageLimit);
+    let original = work.compose().unwrap();
+    assert_eq!(original.page_count(), 17);
+    assert!(original.diagnostics().is_empty());
+    let pos = text.find("Oak 51").unwrap() + "Oak 51".len();
+    let extra = "  \nOak 52";
+    let edit = Edit::new(&original, 0, pos..pos, extra);
+    let token = CancellationToken::new();
+    let attempt = work.edit_with(edit.clone(), &token, |p| {
+        if p.page.is_some_and(|page| page.index == 16) {
+            token.cancel();
+        }
+    });
+    assert!(matches!(attempt, Err(Error::Cancelled)));
+    assert_eq!(work.snapshot().unwrap().revision(), original.revision());
+    let changed = work.edit(edit).unwrap();
+    let v = &changed.snapshot;
+    assert!(changed.damage.iter().any(|d| d.page == 16));
+    assert_eq!(v.page_count(), 17);
+    let last = at(v, 16, "body");
+    assert_eq!(last.scale, 0.9);
+    assert!(last.overflow > 0.5);
+    assert!(last.continues_to.is_none());
+    assert_eq!(v.page(16).unwrap().lines().count(), 4);
+    assert_eq!(v.page(16).unwrap().lines().last().unwrap().1.text(), "Oak 52");
+    let [warning] = v.diagnostics() else { panic!("{:?}", v.diagnostics()) };
+    assert_eq!(warning.code, "frameContinuationLimit");
+    assert_eq!(warning.page, Some(16));
+    assert_eq!(warning.source, v.frame_source(16, "body"));
+    let fresh = engine().compose(v.document()).unwrap();
+    assert!(fresh.pages().eq(v.pages()));
+    assert_eq!(fresh.diagnostics(), v.diagnostics());
+    assert_eq!(e.compose(v.document()).unwrap().page_count(), 18);
+    e.options_mut().max_pages = 17;
+    assert!(matches!(e.compose(v.document()), Err(Error::Limit("pages"))));
+    e.set_continuation_policy(ContinuationPolicy::Publication);
+    assert!(e.compose(v.document()).unwrap().pages().eq(v.pages()));
+    e.options_mut().max_pages = 16;
+    assert!(matches!(e.compose(v.document()), Err(Error::Limit("pages"))));
+    let back = work.edit(Edit::new(v, 0, pos..pos + extra.len(), "")).unwrap().snapshot;
+    assert!(back.pages().eq(original.pages()));
+    assert!(back.diagnostics().is_empty());
+    assert_eq!(v.diagnostics().len(), 1);
+}
+
+#[test]
+fn the_column_wrapper_follows_the_original_story_into_a_new_design() {
+    for (opening, receiving, expected) in [(1, 3, 17), (2, 1, 13), (2, 3, 13), (3, 2, 9)] {
+        let mut a = send("body", "template:q");
+        a["columns"] = json!(opening);
+        a["columnGap"] = px(24);
+        let mut b = send("leaf", "template:q");
+        b["columns"] = json!(receiving);
+        let (book, _) = doc(&story("body", &rows("Oak", 78)), json!([{"id":"p","frames":[a]},{"id":"q","frames":[b]}]));
+        let v = engine().compose(&book).unwrap();
+        assert_eq!(v.page_count(), expected);
+        assert!(v.pages().all(|p| p.columns.len() == opening));
+        assert_eq!(v.pages().map(|p| p.lines().count()).sum::<usize>(), 78);
+        assert_eq!(v.diagnostics().iter().any(|d| d.code == "frameContinuationLimit"), opening == 1);
+    }
+}

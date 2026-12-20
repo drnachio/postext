@@ -1,5 +1,5 @@
 //! Public sheet geometry and Unicode source locations for reusable modules.
-use postext_engine::{Chapter, Document, Edit, Engine, Rect, Session, Snapshot, merge_config};
+use postext_engine::{Chapter, ContinuationPolicy, Document, Edit, Engine, Rect, Session, Snapshot, merge_config};
 use serde_json::{Value, json};
 
 const FACE: &[u8] = include_bytes!("../../../../packages/postext-cli/fonts/EBGaramond-400.ttf");
@@ -24,7 +24,11 @@ fn source(items: &[(&str, &str)]) -> String {
 }
 
 fn session(text: &str, track: Value, nested: Vec<Value>, defs: Vec<Value>) -> Session {
+    configured(text, track, nested, defs, ContinuationPolicy::Publication)
+}
+fn configured(text: &str, track: Value, nested: Vec<Value>, defs: Vec<Value>, policy: ContinuationPolicy) -> Session {
     let mut e = Engine::new();
+    e.set_continuation_policy(policy);
     e.register_font("EB Garamond", FACE).unwrap();
     let mut groups = vec![merge_config(
         &json!({"name":"track","modules":true,"gap":px(18),
@@ -128,16 +132,36 @@ fn weighted_rows_use_each_declared_width_exactly_once() {
 fn an_unplaced_row_shares_its_source_until_the_turn_that_places_it() {
     let items = vec![("a", "One."); 32];
     let input = source(&items);
-    let mut work = session(
-        &input,
-        json!({
-            "placement":{"size":{"width":px(410),"height":px(21)}},
-            "overflow":{"continueIn":"next-page"}
-        }),
-        vec![],
-        vec![module("a", json!({}))],
-    );
-    let v = work.compose().unwrap();
+    let make = |policy| {
+        configured(
+            &input,
+            json!({
+                "placement":{"size":{"width":px(410),"height":px(21)}},
+                "overflow":{"continueIn":"next-page"}
+            }),
+            vec![],
+            vec![module("a", json!({}))],
+            policy,
+        )
+    };
+    let limited = make(ContinuationPolicy::Publication).compose().unwrap();
+    assert_eq!(limited.page_count(), 17);
+    let end = limited.page(16).unwrap().composed.as_ref().unwrap();
+    assert_eq!(end.pending_module_count(), 0);
+    assert_eq!(end.placed_modules().len(), 16);
+    assert_eq!(end.frames.len(), 16);
+    assert_eq!(end.overflowing_frames().map(|f| f.name.as_ref()).collect::<Vec<_>>(), ["a[17].body", "a[32].body"]);
+    let findings = limited.diagnostics();
+    assert_eq!(findings.len(), 18);
+    for (i, d) in findings.iter().enumerate() {
+        let page = i.min(16);
+        let key = format!("a[{}].body", if i == 17 { 32 } else { i + 1 });
+        assert_eq!(d.page, Some(page));
+        assert_eq!(d.code, if i < 16 { "frame-overflow" } else { "frameContinuationLimit" });
+        assert_eq!(d.source, limited.frame_source(page, &key));
+        assert_eq!(&input[d.source.unwrap().bytes()], "One.");
+    }
+    let v = make(ContinuationPolicy::UntilPageLimit).compose().unwrap();
     assert_eq!(v.page_count(), items.len());
     let last = "a[32]";
     let pending = v.page(0).unwrap().composed.as_ref().unwrap().module(last).unwrap();

@@ -55,6 +55,7 @@ impl Solver<'_> {
             }
             for &k in &step.frames {
                 self.short.remove(&k);
+                self.clipped.remove(&k);
                 if let Some(rect) = self.placed[k].take() {
                     reach = reach.max(rect.bottom());
                     if !held(&design.frames()[k]) {
@@ -90,6 +91,7 @@ impl Solver<'_> {
                 if let Some(foot) = placement.cut
                     && r.bottom() > foot + 0.5
                 {
+                    self.clipped.insert(k, instance.root);
                     r.y = r.y.min(foot);
                     r.height = (foot - r.y).max(0.);
                 }
@@ -118,6 +120,7 @@ impl Solver<'_> {
             self.modules[id] = None;
             for k in instances[id].frames() {
                 self.placed[k] = None;
+                self.clipped.remove(&k);
                 self.short.remove(&k);
             }
         }
@@ -158,7 +161,8 @@ impl Solver<'_> {
             .map(|(i, _)| i)
             .collect::<Vec<_>>();
         let mut plan = Rows::new(areas, design, root, &ids, bounds);
-        let can_move = !design.spread()
+        let can_move = !self.sizing.final_module_turn
+            && !design.spread()
             && self.sizing.turn.is_none()
             && !self.sizing.heights.is_empty()
             && design.groups()[root]["overflow"]["continueIn"] == "next-page";

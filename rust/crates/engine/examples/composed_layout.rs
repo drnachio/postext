@@ -448,13 +448,18 @@ fn main() -> Result<()> {
             }
         }
     }
-    let engine = Engine::with_fonts(fonts);
+    let mut engine = Engine::with_fonts(fonts);
+    if std::env::args().any(|a| a == "--until-page-limit") {
+        engine.set_continuation_policy(postext_engine::ContinuationPolicy::UntilPageLimit);
+    }
     let objects = std::env::args().any(|a| a == "--objects");
     let notes = std::env::args().any(|a| a == "--notes");
     let jumps = std::env::args().any(|a| a == "--jumps");
     let measure = std::env::args().any(|a| a == "--time");
     let count = if std::env::args().any(|a| a == "--smoke") { 2 } else { 101 };
     if let Some(number) = std::env::args().skip_while(|a| a != "--series").nth(1) {
+        // Keep the long-chain workload independent of the publication ceiling.
+        engine.set_continuation_policy(postext_engine::ContinuationPolicy::UntilPageLimit);
         let size = number.parse::<usize>().unwrap();
         assert!((2..=5000).contains(&size));
         let mut text = String::new();

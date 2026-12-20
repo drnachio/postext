@@ -137,7 +137,8 @@ fn balancing_an_edit_preserves_the_prior_revision() {
 fn a_long_story_can_be_cancelled_then_edited_again_from_the_same_snapshot() {
     use postext_engine::{CancellationToken, Error};
 
-    let engine = engine();
+    let mut engine = engine();
+    engine.set_continuation_policy(postext_engine::ContinuationPolicy::UntilPageLimit);
     for body in [rows(600), rows(600).replace("  \n", "\n\n")] {
         let design = json!({"height":px(162),"overflow":{"continueIn":"next-page","mark":false}});
         let mut session = engine.session(book(&body, design, true, (2, 2))).unwrap();

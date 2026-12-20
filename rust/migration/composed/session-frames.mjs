@@ -3,6 +3,7 @@
 import {strict as assert} from 'node:assert';
 import {cases as placements} from './modular.mjs';
 import {cases as folios} from './pagemarks.mjs';
+import {cases as terminals} from './terminal.mjs';
 
 const near=(x,y,name)=>assert.ok(Math.abs(x-y)<1e-6,name+' '+x+' vs '+y);
 function checkModule(actual,expected,markdown,name){
@@ -63,6 +64,44 @@ function checkMarks(page,[label,expected],name){
   }
 }
 
+function terminalCases(cases,data,fixture,checks){
+  const controls=fixture('rust/migration/baseline/composed/session-terminal.ndjson')
+    .toString('utf8').trim().split('\n').map(line=>JSON.parse(line));
+  const inputs=new Map(terminals().map(row=>[row.key,row]));
+  assert.equal(controls.length,59);
+  for(const {key,count,last,warnings} of controls){
+    const name='terminal-'+key;
+    const {config,markdown}=inputs.get(key);
+    data[name]=Buffer.from(markdown);
+    cases[name]=[[{op:'font',family:'EB Garamond'},'face'],
+      [{op:'font',family:'EB Garamond',italic:true},'frameItalic'],
+      [{op:'open',config,locale:'en'},name],[{op:'compose'}],
+      [{op:'page',page:count-1,glyphs:key==='columns'}],[{op:'diagnostics'}]];
+    checks.push(reference=>{
+      const records=reference[name];
+      for(const row of records)assert.ok(!row?.failure,name+' '+row?.message);
+      assert.equal(records[3].pages,count,name);
+      const frames=records[4].composed?.frames??[];
+      assert.equal(frames.length,last.length,name);
+      for(const [i,[slot,id,scale,overset]] of last.entries()){
+        const frame=frames[i];
+        assert.equal(frame.name,slot,name);
+        assert.equal(frame.id,id,name);
+        near(frame.scale,scale,name);
+        near(frame.overflow,overset,name);
+        assert.equal(frame.continuesTo??null,null,name);
+      }
+      const findings=records[5].filter(d=>['frame-overflow','frameContinuationLimit'].includes(d.code));
+      assert.deepEqual(findings.map(d=>[d.code,d.page,d.source?.start.utf16??null,d.source?.end.utf16??null]),warnings,name);
+      for(const {source} of findings){
+        if(!source)continue;
+        const {start,end}=source;
+        assert.equal(Buffer.from(markdown).subarray(start.utf8,end.utf8).toString('utf8'),markdown.slice(start.utf16,end.utf16),name);
+      }
+    });
+  }
+}
+
 export function frameCases(cases,data,fixture){
   const controls=fixture('rust/migration/baseline/composed/session-frames.ndjson')
     .toString('utf8').trim().split('\n').map(line=>JSON.parse(line));
@@ -70,6 +109,7 @@ export function frameCases(cases,data,fixture){
   assert.equal(controls.length,112);
   data.frameItalic=fixture('packages/postext-cli/fonts/EBGaramond-400i.ttf');
   const checks=[];
+  terminalCases(cases,data,fixture,checks);
   for(const {suite,key,pages} of controls){
     const name=suite+'-'+key;
     assert.ok(!Object.hasOwn(cases,name),name);

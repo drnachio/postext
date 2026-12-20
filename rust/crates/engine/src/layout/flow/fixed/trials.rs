@@ -249,7 +249,8 @@ impl Trials<'_, '_> {
             }
             let r = boxes.rects[k];
             let capacity = mode.depth(format.column(r, 0));
-            let deferred = format.count > 1
+            let deferred = sizing.turn.is_none()
+                && format.count > 1
                 && f["overflow"]["continueIn"] == "next-page"
                 && !story.is_empty()
                 && super::fit::columns::deferred(story, format, capacity);

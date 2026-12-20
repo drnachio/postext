@@ -9,7 +9,8 @@ use serde_json::{Value, json};
 use std::io;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let engine = Engine::with_fonts(support::fonts()?);
+    let mut engine = Engine::with_fonts(support::fonts()?);
+    engine.set_continuation_policy(postext_engine::ContinuationPolicy::UntilPageLimit);
     let req: Value = serde_json::from_reader(io::stdin().lock())?;
     let manifest = json!({"id":"composed","name":"Composed","version":2,"locale":"en","configVersion":CONFIG_VERSION,
         "chapters":[{"file":"sample.md","title":"Sample"}],"config":req["config"],"resources":req["resources"]});

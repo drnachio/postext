@@ -261,8 +261,16 @@ pub struct ComposedPage {
     pub reading_order: Arc<[usize]>,
     pub(crate) names: BTreeMap<Arc<str>, usize>,
     pub(crate) limits: BTreeMap<usize, [BlockId; 2]>,
+    pub(crate) overflows: Box<[usize]>,
 }
 impl ComposedPage {
+    /// Frames with a reportable overset, in design order. Consecutive
+    /// clipped cells in the same track share one warning on the last cut.
+    /// A facing copy always leaves the warning to the physical owner.
+    pub fn overflowing_frames(&self) -> impl ExactSizeIterator<Item = &ComposedFrame> {
+        self.overflows.iter().map(|&i| &self.frames[i])
+    }
+
     /// Marker reservations on one frame, in paint order. An unknown
     /// frame index or a facing copy has no reservations. The corresponding
     /// final glyphs and baselines are in [ComposedFrame::marks].
@@ -525,15 +533,33 @@ impl VisualDocument {
     /// disjoint selections, visit the individual [Self::fragment_source]
     /// or [Self::line_source] ranges of [Page::frame_content].
     pub fn frame_source(&self, index: usize, name: &str) -> Option<SourceRange> {
-        let (page, frame, _) = self.frame_owner(index, name)?;
+        let (page, _, _) = self.frame_owner(index, name)?;
         let sheet = page.composed.as_ref()?;
-        let ordinal = *sheet.names.get(name)?;
-        let content = page.fragments.get(frame.fragments.clone())?;
-        let mut spans = content.iter().filter_map(|f| self.fragment_source(f));
-        let Some(mut span) = spans.next() else { return self.source(frame.fence?) };
-        if let Some([first, last]) = sheet.limits.get(&ordinal) {
-            span.start = span.start.min(self.source(*first)?.start);
-            span.end = span.end.max(self.source(*last)?.end);
+        sheet.frame_span(*sheet.names.get(name)?, &page.fragments, &self.document, |id| self.source(id))
+    }
+}
+
+impl ComposedPage {
+    pub(crate) fn frame_span(
+        &self,
+        ordinal: usize,
+        fragments: &[Fragment],
+        doc: &crate::Document,
+        source: impl Fn(BlockId) -> Option<SourceRange>,
+    ) -> Option<SourceRange> {
+        let frame = self.frames.get(ordinal)?;
+        let content = fragments.get(frame.fragments.clone())?;
+        let mut spans = content.iter().filter_map(|f| {
+            let r = source(f.block)?;
+            match &f.generated {
+                Some(g) => r.units(doc, g.source.clone()),
+                None => Some(r),
+            }
+        });
+        let Some(mut span) = spans.next() else { return source(frame.fence?) };
+        if let Some([first, last]) = self.limits.get(&ordinal) {
+            span.start = span.start.min(source(*first)?.start);
+            span.end = span.end.max(source(*last)?.end);
         }
         for r in spans {
             if r.chapter == span.chapter {

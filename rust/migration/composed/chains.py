@@ -73,7 +73,7 @@ def main():
     if args.macos_time:
         cmd = ["/usr/bin/time", "-lp", *cmd]
     if not args.heap:
-        cmd.append("--jumps")
+        cmd.extend(["--jumps", "--until-page-limit"])
     if not args.full and not args.heap:
         cmd.append("--smoke")
     for n in args.pages:

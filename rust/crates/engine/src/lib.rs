@@ -58,7 +58,7 @@ pub use project::{
 };
 #[cfg(feature = "publication")]
 pub use publication::{Companion, ExportOptions, Format, Manuscript, Metadata, Publication};
-pub use runtime::{CancellationToken, Engine, EngineOptions, Progress, Session, Stage};
+pub use runtime::{CancellationToken, ContinuationPolicy, Engine, EngineOptions, Progress, Session, Stage};
 pub use serde_json::Value as Setting;
 pub use shaping::{RunDirection, ShapeOptions, ShapedGlyph, Typesetter};
 pub use source::{Offset, Position, Source, SourceRange};

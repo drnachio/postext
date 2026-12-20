@@ -155,9 +155,9 @@ impl Galley {
     }
 }
 
-pub(super) fn height(story: &[Item], format: &Format) -> f64 {
+pub(super) fn height(story: &[Item], format: &Format, from: Cursor) -> f64 {
     let end = Cursor { item: story.len(), line: 0 };
-    let stack = range(story, Cursor::default(), end);
+    let stack = range(story, from, end);
     Galley::new(story, &stack, format, false).balanced(format.count, &mut Vec::with_capacity(format.count))
 }
 

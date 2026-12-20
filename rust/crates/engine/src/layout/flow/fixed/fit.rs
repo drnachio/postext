@@ -158,7 +158,7 @@ pub(super) fn excess(story: &[Item], format: &super::Format, capacity: f64) -> f
     if format.count == 1 {
         return (natural(story) - capacity).max(0.);
     }
-    (columns::height(story, format) - capacity).max(0.)
+    (columns::height(story, format, Cursor::default()) - capacity).max(0.)
 }
 fn id(source: &Prepared, k: usize, continuation: usize) -> Arc<str> {
     let name = source.plan.template.frames()[k]["name"].as_str().unwrap_or_default();
@@ -267,6 +267,7 @@ fn collect(
             }
         }
         let arrived = leaf;
+        let last = trials.as_deref().map_or(usize::MAX, |t| t.plan.max_continuations);
         if leaf >= geometry.max_pages {
             return Err(Error::Limit("pages"));
         }
@@ -297,7 +298,10 @@ fn collect(
                 }
                 let f = &design.frames()[k];
                 let end = p + 1 == chain.len();
-                let next_page = end && !input.formats[k].deferred && (origin.is_some() || off_page(&input.source, f));
+                let next_page = end
+                    && leaf < last
+                    && !input.formats[k].deferred
+                    && (origin.is_some() || off_page(&input.source, f));
                 let mut seat = None;
                 let format = &input.formats[k];
                 let mode = format.body.writing;
@@ -383,10 +387,6 @@ fn collect(
                 if leaf == 0 {
                     content.overflow = content.overflow.max(placement.missing(k));
                 }
-                if content.overflow > EPS {
-                    let message = format!("{} exceeds its frame by {:.3} px", meta.head, content.overflow);
-                    diagnostics.push(Diagnostic::warning("frame-overflow", message).at(input.source.fence.range));
-                }
                 if start != at {
                     if let Some((old_page, old_frame)) = prev {
                         let previous: &mut BoxContent = &mut leaves[old_page][old_frame];
@@ -440,11 +440,6 @@ fn collect(
         let slot = &mut leaves[0][k];
         if slot.story.is_none() {
             slot.overflow = amount;
-            let name = design.frames()[k]["name"].as_str().unwrap_or_default();
-            diagnostics.push(
-                Diagnostic::warning("frame-overflow", format!("{name} exceeds its frame by {amount:.3} px"))
-                    .at(input.source.fence.range),
-            );
         }
     }
     Ok(leaves)
@@ -546,6 +541,15 @@ impl SheetBuilder<'_> {
         let mut names = BTreeMap::new();
         let mut limits = BTreeMap::new();
         let mut furniture = super::marks::Furniture::default();
+        let mut overflows = Vec::new();
+        // Keep only the last overflowing cut in each track. Resolve
+        // before splitting the spread, so only one half can report it.
+        let mut last_cut = BTreeMap::new();
+        for (&k, &group) in &self.placement.clipped {
+            if boxes[k].overflow > 0.5 && !self.placement.skip(k) {
+                last_cut.insert(group, k);
+            }
+        }
         let chapter = input.chapter;
         for (k, f) in design.frames().iter().enumerate() {
             if self.placement.skip(k) {
@@ -663,6 +667,12 @@ impl SheetBuilder<'_> {
             {
                 limits.insert(frames.len(), span);
             }
+            if facing.is_none()
+                && content.overflow > 0.5
+                && self.placement.clipped.get(&k).is_none_or(|group| last_cut.get(group) == Some(&k))
+            {
+                overflows.push(frames.len());
+            }
             names.insert(name.clone(), frames.len());
             frames.push(ComposedFrame {
                 id: content.address.clone().unwrap_or_else(|| id(input, k, self.continuation)),
@@ -719,6 +729,7 @@ impl SheetBuilder<'_> {
             reading_order: reading.into(),
             names,
             limits,
+            overflows: overflows.into(),
         };
         Sheet {
             pending: furniture.pending.into(),
@@ -740,9 +751,9 @@ pub(super) fn place(
     super::panels::prepare(input, geometry.styles, false, trials, job)?;
     let mut sizing = measurements(input, stories);
     trials.intrinsic(input, stories, &mut sizing, job)?;
-    sizing.turn = continued::Turn::first(input, geometry.styles);
+    sizing.turn = continued::Turn::first(input, geometry.styles, trials.plan.max_continuations != usize::MAX);
     if sizing.turn.is_some() {
-        return continued::paginate(input, geometry, stories, diagnostics, job, trials, sizing);
+        return continued::paginate(input, geometry, stories, job, trials, sizing);
     }
     let mut pages = vec![];
     loop {
@@ -769,6 +780,7 @@ pub(super) fn place(
             return Err(Error::Layout("a module row made no progress".into()));
         }
         sizing.first_module = next;
+        sizing.final_module_turn = pages.len() >= trials.plan.max_continuations;
     }
     Ok(Set { spread: false, pages })
 }
@@ -777,7 +789,7 @@ pub(super) fn height(story: &[Item], style: &super::Format, scale: f64) -> f64 {
     tail_height(story, style, Cursor::default(), scale)
 }
 pub(super) fn tail_height(story: &[Item], style: &super::Format, from: Cursor, scale: f64) -> f64 {
-    let depth = if style.count > 1 { columns::height(story, style) } else { remaining(story, from) };
+    let depth = if style.count > 1 { columns::height(story, style, from) } else { remaining(story, from) };
     depth * scale + padding(style)
 }
 pub(super) fn padding(style: &super::Format) -> f64 {

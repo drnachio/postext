@@ -6229,3 +6229,42 @@ across 101 observations. Requests and bytes are direct medians.
 | cards-32 | 55.7415/62.0296/69.4400 | 55.9462/60.1254/61.4354 | 1.2865/1.2997/1.3615 | 18932 / 2988226 |
 
 The different page counts preclude a speedup claim on this baseline.
+
+### The final receiver and the physical budget
+
+[Paired samples](results/composed/terminal) compare the probe in
+`95b8077a6` with the first change implementing [ADR 111](DECISIONS.md#111--apply-the-continuation-ceiling-to-the-receiving-generation).
+Both original hosts reproduced the pinned outputs. The direct pass
+went from 22/59 to 59/59 with the number of differing fields falling
+from 731 to zero. Read the stored measurements or make a fresh run
+using the original pair of host input directories and two release
+binaries built without default features.
+
+```sh
+cd rust/migration
+python3 -B composed/paired.py terminal results/composed/terminal
+python3 -B composed/paired.py terminal "$out/new-turns" \
+  --hosts "$inputs" --before "$old" --after "$new"
+python3 -B composed/session-records.py --terminal "$out/new-turns" "$out/session-terminal.ndjson"
+cmp "$out/session-terminal.ndjson" baseline/composed/session-terminal.ndjson
+```
+
+| Case | 1.x WASM | 1.x Node addon | Rust before | Rust after | Requests / bytes before → after |
+|---|---|---|---|---|---|
+| single-74 | 8.0444/10.1098/13.1743 | 8.0352/9.3472/9.6743 | 0.2440/0.2483/0.2502 | 0.2879/0.3174/0.3837 | 3572 / 561678 → 3868 / 634692 |
+| to-marked-83 | 8.3673/9.3274/9.5769 | 8.7425/9.7280/10.1993 | 0.4118/0.4645/0.5168 | 0.4138/0.4292/0.4665 | 5425 / 1010949 → 5431 / 1015435 |
+| cards-32 | 61.9576/72.9018/97.5833 | 63.1664/68.7360/113.6548 | 1.3337/1.5535/3.9067 | 1.2499/1.3302/1.4178 | 18932 / 2988226 → 16524 / 2701748 |
+
+The 74-line case now pays for fitting and reporting a terminal
+overset. Its median rose by 0.0439 ms and the requested volume rose
+by 73,014 bytes. Reusing the single-slot design avoided 209 requests
+and 138,480 bytes compared with rebuilding a fresh target every turn
+in the first working candidate. The switched template already fitted
+the last receiver. The 32-card case now generates 15 fewer pages.
+
+The long-chain driver `chains.py` explicitly selects
+`--until-page-limit`. The heap and series probes set the same
+engine policy themselves. The unchanged `chains.ndjson` and
+`stack-chains.ndjson` inputs and placement digests verify both
+paragraphs and hard breaks at all four sizes. All 16 checks passed
+with an empty `PATH`. Use the default policy for every 1.x comparison.

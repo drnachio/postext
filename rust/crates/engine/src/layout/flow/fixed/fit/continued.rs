@@ -9,12 +9,8 @@ use super::super::{
 use super::Mark;
 use super::unread::Unread;
 use super::{BoxContent, Cursor, Geometry, Item, Job, Prepared, Set, SheetBuilder, columns, empty, id};
-use crate::{Diagnostic, Error, Result};
+use crate::{Error, Result};
 use std::collections::{BTreeMap, BTreeSet};
-
-// The last receiver keeps the remaining story and runs the normal
-// fitting and overflow checks. A spread counts as one transfer.
-const MAX_CONTINUATIONS: usize = 16;
 
 #[derive(Default)]
 struct Run {
@@ -28,6 +24,7 @@ struct Run {
 #[derive(Default)]
 pub(in crate::layout::flow::fixed) struct Turn {
     generation: usize,
+    terminal: bool,
     runs: BTreeMap<usize, Run>,
     routes: Option<BTreeMap<usize, templates::Route>>,
     pub hidden: BTreeSet<usize>,
@@ -35,12 +32,21 @@ pub(in crate::layout::flow::fixed) struct Turn {
 }
 
 impl Turn {
-    pub fn first(input: &Prepared, styles: &crate::Styles) -> Option<Box<Self>> {
-        if let Some(turn) = templates::first(input, styles) {
+    pub fn first(input: &Prepared, styles: &crate::Styles, repeat: bool) -> Option<Box<Self>> {
+        let design = &input.plan.template;
+        // An unchanged single slot can reuse the same measured ladder
+        // as a stack. Spreads, side patches and title panels need the
+        // receiving design and its own reservations on every turn.
+        let steady = design.frames().len() == 1
+            && design.groups().is_empty()
+            && !design.spread()
+            && input.formats[0].count == 1
+            && input.formats[0].panel.is_none()
+            && !styles.templates().has_variants(design.id());
+        if let Some(turn) = templates::first(input, styles, repeat && !steady) {
             return Some(turn);
         }
-        let design = &input.plan.template;
-        if design.groups().is_empty() || !input.received.is_empty() || design.spread() {
+        if (!steady && design.groups().is_empty()) || !input.received.is_empty() || design.spread() {
             return None;
         }
         let mut active = false;
@@ -55,7 +61,7 @@ impl Turn {
                         .group
                         .is_some_and(|g| design.groups()[g]["kind"] == "stack" && design.groups()[g]["modules"] != true)
             });
-            if !stack {
+            if !steady && !stack {
                 return None;
             }
             active = true;
@@ -251,13 +257,12 @@ pub(super) fn paginate(
     input: &mut Prepared,
     geometry: &Geometry<'_>,
     stories: &mut [Vec<Item>],
-    diagnostics: &mut Vec<Diagnostic>,
     job: &Job<'_>,
     trials: &mut Trials<'_, '_>,
     mut sizing: Sizing,
 ) -> Result<Set> {
     if sizing.turn.as_ref().is_some_and(|t| t.routed()) {
-        return templates::paginate(input, geometry, stories, diagnostics, job, trials, sizing);
+        return templates::paginate(input, geometry, stories, job, trials, sizing);
     }
     let mut pages = vec![];
     let design = input.plan.template.clone();
@@ -271,7 +276,11 @@ pub(super) fn paginate(
         trials.adjust(input, stories, &mut sizing, &mut layout, job)?;
         let turn = sizing.turn.take().unwrap();
         let generation = turn.generation;
-        let mut next = Turn { generation: generation + 1, ..Default::default() };
+        let mut next = Turn {
+            generation: generation + 1,
+            terminal: generation + 1 >= trials.plan.max_continuations,
+            ..Default::default()
+        };
         if !design.settings()["overflowTemplate"].is_string() {
             next.hidden.extend(0..design.frames().len());
         }
@@ -322,7 +331,7 @@ pub(super) fn paginate(
                     }
                 }
             }
-            check_overflow(input, &layout, k, slot, diagnostics);
+            check_overflow(input, &layout, k, slot);
         }
         let sheet = SheetBuilder { input, geometry, placement: &layout, stories, continuation: generation, half: None };
         pages.push(sheet.build(&content));
@@ -337,20 +346,8 @@ pub(super) fn paginate(
     Ok(Set { spread: false, pages })
 }
 
-fn check_overflow(
-    input: &Prepared,
-    layout: &Boxes,
-    k: usize,
-    slot: &mut BoxContent,
-    diagnostics: &mut Vec<Diagnostic>,
-) {
-    let design = &input.plan.template;
+fn check_overflow(input: &Prepared, layout: &Boxes, k: usize, slot: &mut BoxContent) {
     let format = &input.formats[k];
     let capacity = room(format, layout, k);
     slot.overflow = ((slot.used() - capacity) * format.scale).max(layout.missing(k));
-    if slot.overflow > super::EPS {
-        let name = design.frames()[k]["name"].as_str().unwrap_or_default();
-        let message = format!("{name} exceeds its frame by {:.3} px", slot.overflow);
-        diagnostics.push(Diagnostic::warning("frame-overflow", message).at(input.source.fence.range));
-    }
 }

@@ -58,6 +58,16 @@ pub struct SourceRange {
 }
 
 impl SourceRange {
+    pub(crate) fn units(self, document: &crate::Document, units: Range<usize>) -> Option<Self> {
+        if units.start > units.end || units.end > self.end.utf16 - self.start.utf16 {
+            return None;
+        }
+        let source = &document.chapter(self.chapter)?.source;
+        let start = source.at_utf16(self.start.utf16 + units.start).ok()?;
+        let end = source.at_utf16(self.start.utf16 + units.end).ok()?;
+        Some(Self { chapter: self.chapter, start, end })
+    }
+
     /// The original UTF-8 byte range.
     pub fn bytes(self) -> Range<usize> {
         self.start.utf8..self.end.utf8

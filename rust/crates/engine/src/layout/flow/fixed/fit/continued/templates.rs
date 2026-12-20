@@ -7,7 +7,7 @@ use super::{
     empty, room,
 };
 use crate::{
-    Diagnostic, Error, Result, Styles,
+    Error, Result, Styles,
     composed::{Side, Template},
 };
 use std::{collections::VecDeque, sync::Arc};
@@ -63,10 +63,11 @@ impl Turn {
         self.routes.as_ref().and_then(|routes| routes.get(&k)).is_some_and(|r| r.chain.len() > 1)
     }
     pub(in crate::layout::flow::fixed) fn can_send(&self, input: &Prepared, k: usize) -> bool {
-        self.routes.as_ref().map_or_else(
-            || super::super::off_page(&input.source, &input.plan.template.frames()[k]),
-            |routes| routes.get(&k).is_some_and(|r| r.target.is_some()),
-        )
+        !self.terminal
+            && self.routes.as_ref().map_or_else(
+                || super::super::off_page(&input.source, &input.plan.template.frames()[k]),
+                |routes| routes.get(&k).is_some_and(|r| r.target.is_some()),
+            )
     }
     pub(super) fn collapses(&self, input: &Prepared, k: usize) -> bool {
         self.routes.as_ref().map_or_else(
@@ -76,7 +77,7 @@ impl Turn {
     }
 }
 
-pub(super) fn first(input: &Prepared, styles: &Styles) -> Option<Box<Turn>> {
+pub(super) fn first(input: &Prepared, styles: &Styles, repeat: bool) -> Option<Box<Turn>> {
     let design = &input.plan.template;
     if !input.received.is_empty() {
         return None;
@@ -87,8 +88,9 @@ pub(super) fn first(input: &Prepared, styles: &Styles) -> Option<Box<Turn>> {
         if rule.starts_with("page:") || input.source.jump(rule).is_some() {
             return None;
         }
-        switched |=
-            rule.starts_with("template:") || (rule == "next-page" && design.settings()["overflowTemplate"].is_string());
+        switched |= rule.starts_with("template:")
+            || (rule == "next-page"
+                && (design.settings()["overflowTemplate"].is_string() || repeat && design.groups().is_empty()));
     }
     if !switched {
         return None;
@@ -117,6 +119,7 @@ struct Transfer {
     target: Target,
     mark: Option<Arc<str>>,
     width: f64,
+    columns: (usize, f64),
     style_slot: Option<usize>,
     trailing: Vec<Arc<str>>,
 }
@@ -186,7 +189,9 @@ fn receive(
     }
     let assigned = assign(&design, queue)?;
     (input.page, input.formats) =
-        Prepared::design(styles, &design, input.at, assigned.keys().map(|&k| name(&design, k)))?;
+        Prepared::design(styles, &design, input.at, assigned.keys().map(|&k| name(&design, k)), |i| {
+            assigned.get(&i).map(|req| req.columns)
+        })?;
     input.plan.template = design.clone();
     super::super::super::panels::prepare(input, styles, true, trials, job)?;
     let mut heights = vec![0.; design.frames().len()];
@@ -195,7 +200,7 @@ fn receive(
         job.cancel.check()?;
         let chain = design.chain(name(&design, k));
         let tail = *chain.last().ok_or(Error::InvalidPosition)?;
-        let target = if generation >= super::MAX_CONTINUATIONS {
+        let target = if generation >= trials.plan.max_continuations {
             None
         } else {
             Target::resolve(&design, tail, Some(&req.target), styles)
@@ -320,6 +325,7 @@ impl PageFit<'_> {
                     target: route.target.clone().ok_or(Error::InvalidPosition)?,
                     mark: design.frames()[k]["overflow"]["fromMark"].as_str().map(Arc::from),
                     width,
+                    columns: (format.count, format.gap),
                     style_slot,
                     trailing: run.trailing.iter().map(|&n| name(design, n).into()).collect(),
                 });
@@ -338,7 +344,6 @@ pub(super) fn paginate(
     input: &mut Prepared,
     geometry: &Geometry<'_>,
     stories: &mut [Vec<Item>],
-    diagnostics: &mut Vec<Diagnostic>,
     job: &Job<'_>,
     trials: &mut Trials<'_, '_>,
     mut sizing: Sizing,
@@ -365,7 +370,7 @@ pub(super) fn paginate(
             fit.layout_story(run, route, &turn, story, trials, job)?;
         }
         for (k, slot) in fit.content.iter_mut().enumerate() {
-            super::check_overflow(input, &layout, k, slot, diagnostics);
+            super::check_overflow(input, &layout, k, slot);
         }
         let pair = input.plan.template.spread();
         spread |= pair;

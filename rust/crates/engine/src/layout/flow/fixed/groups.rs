@@ -20,6 +20,7 @@ pub(super) struct Sizing {
     pub heights: Vec<f64>,
     pub widths: BTreeMap<usize, f64>,
     pub first_module: usize,
+    pub final_module_turn: bool,
     pub turn: Option<Box<super::fit::continued::Turn>>,
     pub grown: BTreeMap<usize, f64>,
     pub redistribute: std::collections::BTreeSet<usize>,
@@ -41,6 +42,7 @@ impl Sizing {
 pub(super) struct Boxes {
     pub rects: Vec<Rect>,
     pub short: BTreeMap<usize, f64>,
+    pub clipped: BTreeMap<usize, usize>,
     pub modules: Vec<Option<Rect>>,
     pub first: usize,
     pub next: Option<usize>,
@@ -188,6 +190,7 @@ pub(super) fn solve(areas: Areas, design: &Template, sizing: &Sizing, fit: impl 
         sizing,
         fit: &fit,
         short: BTreeMap::new(),
+        clipped: BTreeMap::new(),
         pins: Vec::new(),
         placed: vec![None; design.frames().len()],
         groups: BTreeMap::new(),
@@ -216,6 +219,7 @@ pub(super) fn solve(areas: Areas, design: &Template, sizing: &Sizing, fit: impl 
         omitted,
         rects: solver.placed.into_iter().map(Option::unwrap_or_default).collect(),
         short: solver.short,
+        clipped: solver.clipped,
         modules: solver.modules,
     }
 }
@@ -225,6 +229,7 @@ struct Solver<'a> {
     sizing: &'a Sizing,
     fit: &'a dyn Fn(&Value, &mut Rect),
     short: BTreeMap<usize, f64>,
+    clipped: BTreeMap<usize, usize>,
     pins: Vec<Rect>,
     placed: Vec<Option<Rect>>,
     groups: BTreeMap<&'a str, Rect>,
@@ -291,14 +296,16 @@ impl Solver<'_> {
             }
             placed[i] = Some(original);
         }
-        let Some(g) = group else { return };
+        let (Some(g), Some(group_id)) = (group, step.group) else { return };
         let first = members.iter().find(|&&i| design.frames()[i]["pin"] != true).or_else(|| members.first());
         let Some(first) = first.and_then(|&i| placed[i]) else { return };
         let r = own.unwrap_or_else(|| {
             Rect::new(first.x, first.y, (areas.area.right() - first.x).max(0.), (areas.area.bottom() - first.y).max(0.))
         });
         if g["kind"] == "grid" {
-            grid::Grid { design, areas, sizing }.solve(g, members, r, placed);
+            grid::Grid { design, areas, sizing }.solve(g, members, r, placed, |i| {
+                self.clipped.insert(i, group_id);
+            });
         } else if g["kind"] == "row" {
             row(areas, design, g, members, r, placed, pins);
         } else if let Some(group) = step.group {

@@ -137,6 +137,7 @@ struct Plan<'a> {
     positions: &'a BTreeMap<BlockId, usize>,
     strict: bool,
     max_pages: usize,
+    max_continuations: usize,
 }
 
 fn index(
@@ -268,6 +269,7 @@ fn compose_reusing(
             positions: &positions,
             strict: session.options.strict_fonts,
             max_pages: session.options.max_pages,
+            max_continuations: session.continuations.limit(),
         };
         work.sheets.clear();
         let items = measure::all(&plan, &mut session.composer, &mut diagnostics, &mut stats, &mut work, job)?;
@@ -334,6 +336,7 @@ fn compose_reusing(
     let sheets = Arc::new(std::mem::take(&mut work.sheets));
     let restarts: Arc<[usize]> = std::mem::take(&mut work.restarts).into();
     if result.iter().any(|page| page.composed.is_some()) {
+        flow::fixed::check_overflows(&result, doc, &chapters, session.continuations.limit(), &mut diagnostics);
         folios::check(&result, &restarts, doc, &chapters, &mut diagnostics);
     }
     let diagnostics = crate::vdt::Findings::new(diagnostics, &chapters);

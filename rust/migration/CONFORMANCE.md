@@ -4495,3 +4495,51 @@ The longer 32-card trial exposed a separate 1.x difference at the
 continuation ceiling, tracked in [#2491](https://github.com/drnachio/postext/issues/2491).
 See the [page-call samples](BENCHMARKS.md#projecting-assigned-modules-and-continuation-reservations)
 for the cost of the new fields.
+
+### Terminal continuation checks (#2491)
+
+[59 controls](BENCHMARKS.md#terminal-turns-and-warning-locations-2491)
+now match the two original hosts on all checked fields, covering
+1,100 physical pages and 1,051 frames. The 177 ordinary overflows and
+37 terminal overflows agree on code category, physical page and the
+start and end of the source interval, including null spans. For the
+Rust diagnostic API, `frame-overflow` corresponds to `frameOverflow`
+and `frameContinuationLimit` uses the exchange spelling. The probe
+checks frame identity, scale and overflow in pixels separately. It
+does not compare the warning's suggested fixes, localised text,
+tried steps or the complete set of 1.x preflight fields.
+
+- In a repeat after 51 hard lines, adding one line leaves the page
+  count at 17 and produces a warning on the last page. Removing it
+  restores the original pages and diagnostics. Cancelling delivery
+  during the last page leaves the old revision readable. A hard
+  budget of 16 physical pages fails before the publication ceiling.
+- On the last sheet of 32 short modules, 16 instances remain. The
+  first reports ordinary excess height in the space it received.
+  The last reports the shared cut. Both warnings are terminal.
+  With no gap, the zero-height cells start at the foot and each
+  reports an individual overflow on the authored sheet.
+- Changing a receiving template leaves the initial column wrapper
+  intact. A 78-line body starting in two columns needs 13 pages,
+  including when the receiver declares one or three. The native
+  tests check [changed designs](../crates/engine/tests/fixed_templates.rs),
+  [remaining modules](../crates/engine/tests/fixed_modules.rs)
+  and [long stress sessions](../crates/engine/tests/fixed_columns.rs).
+
+The earlier 61-chapter comparisons still have 25, 42 and 33 fully
+matching projections across the three font registrations. The
+[session extract](baseline/composed/session-terminal.ndjson) adds
+the final frame name, ID, scale, overflow, diagnostic categories,
+source intervals and page numbers to the existing session checks.
+The [extraction procedure](BENCHMARKS.md#the-final-receiver-and-the-physical-budget)
+validates both host digests before writing a separate file.
+
+The IDML-enabled release replay now includes 652 sessions, 5,967
+replies and 3,615,719 binary output bytes on each host. The Node addon,
+standalone WASM, Python through the shared library, Chromium and Web
+Worker agree. The 59 additional cases exercise the last page and
+diagnostic records, including UTF-8 and UTF-16 slices through the same
+source. The full frame subset accounts for 171 sessions and 1,389
+queries. Both original hosts also pass 163 tests across 11 module,
+grid, jump and continuation suites. The Rust workspace passed 726
+tests, the full-feature engine passed 595 and 52 guide examples ran.

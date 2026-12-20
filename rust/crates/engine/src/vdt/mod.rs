@@ -190,14 +190,7 @@ impl VisualDocument {
     }
     /// Resolve a block-local UTF-16 interval to exact source coordinates.
     pub fn source_units(&self, id: BlockId, units: Range<usize>) -> Option<SourceRange> {
-        let range = self.source(id)?;
-        if units.start > units.end || units.end > range.end.utf16 - range.start.utf16 {
-            return None;
-        }
-        let source = &self.document.chapter(id.chapter)?.source;
-        let start = source.at_utf16(range.start.utf16 + units.start).ok()?;
-        let end = source.at_utf16(range.start.utf16 + units.end).ok()?;
-        Some(SourceRange { chapter: id.chapter, start, end })
+        self.source(id)?.units(&self.document, units)
     }
     /// Resolve a fragment's own span in the original document. Generated
     /// bibliography paragraphs map to insertion points, including when

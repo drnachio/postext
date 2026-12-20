@@ -74,7 +74,14 @@ impl Grid<'_> {
         reach
     }
 
-    pub fn solve(&self, g: &Value, members: &[usize], bounds: Rect, placed: &mut [Option<Rect>]) {
+    pub fn solve(
+        &self,
+        g: &Value,
+        members: &[usize],
+        bounds: Rect,
+        placed: &mut [Option<Rect>],
+        mut clip: impl FnMut(usize),
+    ) {
         let columns = (g["columns"].as_f64().unwrap_or(1.) as usize).max(1);
         let gap = self.px(&g["gap"], 0.);
         let dx = self.px(&g["columnGap"], gap);
@@ -120,6 +127,9 @@ impl Grid<'_> {
                     let foot = bounds.bottom();
                     for &k in cell {
                         if let Some(r) = &mut placed[k] {
+                            if r.bottom() > foot + 0.5 {
+                                clip(k);
+                            }
                             let end = r.bottom().min(foot);
                             r.y = r.y.min(foot);
                             r.height = (end - r.y).max(0.);

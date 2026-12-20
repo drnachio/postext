@@ -115,6 +115,30 @@ impl Default for EngineOptions {
     }
 }
 
+/// How a fixed-layout story may create additional receiving sheets.
+///
+/// A generation may contain several receivers or a two-page spread.
+/// [EngineOptions::max_pages] always bounds the total physical output.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum ContinuationPolicy {
+    /// Apply the publication rule shared with the 1.x coordinator.
+    /// After 16 transfers a receiver fits the unread tail locally
+    /// and reports any remaining overflow.
+    #[default]
+    Publication,
+    /// Continue until every story fits or the physical budget is reached.
+    /// Intended for long-chain measurements. This changes pagination.
+    UntilPageLimit,
+}
+impl ContinuationPolicy {
+    pub(crate) fn limit(self) -> usize {
+        match self {
+            Self::Publication => 16,
+            Self::UntilPageLimit => usize::MAX,
+        }
+    }
+}
+
 /// Shared application state. Clones reuse immutable data. No runtime, OS
 /// font service, window or temporary directory is opened by this object.
 #[derive(Clone, Default)]
@@ -122,6 +146,7 @@ pub struct Engine {
     fonts: FontLibrary,
     languages: Languages,
     options: EngineOptions,
+    continuations: ContinuationPolicy,
 }
 impl Engine {
     /// An engine without implicit host resources.
@@ -139,6 +164,14 @@ impl Engine {
     /// Change the defaults for future sessions only.
     pub fn options_mut(&mut self) -> &mut EngineOptions {
         &mut self.options
+    }
+    /// Continuation policy for future sessions.
+    pub fn continuation_policy(&self) -> ContinuationPolicy {
+        self.continuations
+    }
+    /// Choose a policy for new sessions. Existing sessions keep their own policy.
+    pub fn set_continuation_policy(&mut self, policy: ContinuationPolicy) {
+        self.continuations = policy;
     }
     /// Application-level faces available to new sessions.
     pub fn fonts(&self) -> &FontLibrary {
@@ -208,6 +241,7 @@ impl Engine {
             document,
             styles,
             options: self.options.clone(),
+            continuations: self.continuations,
             initial: diagnostics.into(),
             parser: Parser::new(),
             composer: Composer::with_languages(fonts, self.languages.clone()),
@@ -236,6 +270,7 @@ pub struct Session {
     pub(crate) document: Document,
     pub(crate) styles: Arc<Styles>,
     pub(crate) options: EngineOptions,
+    pub(crate) continuations: ContinuationPolicy,
     pub(crate) initial: Arc<[Diagnostic]>,
     pub(crate) parser: Parser,
     pub(crate) composer: Composer,
