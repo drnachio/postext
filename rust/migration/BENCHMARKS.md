@@ -7587,3 +7587,22 @@ absolute element splits the text node. The [trace](results/initial-browser.ndjso
 keeps the count and maximum at each scale. The check rejects a change
 to any other character or line, a larger displacement, a lost link
 or any change to the PNG. The original book still exposes `iverside`.
+
+### Original in-process timings for ADR 128 (#2509)
+
+The release build from `7e6a50ba4` of the engine, measured via
+the driver from `39c5d0585` with an empty executable search path,
+reproduces the [original reader results](baseline/initial-book-rust-check.json)
+exactly. The [101-call groups](baseline/initial-book-rust.json)
+on this M4 overlapped video work and the debug test build. The
+allocator counts requests and cumulative requested bytes during
+one export. Repeated outputs of the same kind always agreed.
+
+| Output | p50/p95/p99 (ms) | Allocations | Requested bytes | File bytes |
+|---|---|---:|---:|---:|
+| Fixed HTML | 0.4260/0.9464/2.4259 | 394 | 1563576 | 143504 |
+| Reflowable HTML | 0.0172/0.0175/0.0175 | 85 | 19415 | 3561 |
+| EPUB flow | 0.0744/0.1906/0.2014 | 338 | 500845 | 3583 |
+| EPUB fixed | 3.9951/5.2723/6.7426 | 854 | 2039545 | 31502 |
+| PDF/UA-1 | 0.9213/2.2351/5.1220 | 765 | 2443858 | 21423 |
+| PDF/UA-2 | 0.7624/1.5755/1.9296 | 769 | 2440092 | 20700 |
