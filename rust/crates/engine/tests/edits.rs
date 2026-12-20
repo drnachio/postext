@@ -385,3 +385,49 @@ fn an_inline_equation_can_begin_a_paragraph_without_accepting_display_fences() {
     assert_eq!(update.reflow, Reflow::Publication);
     compare(&e, &update.snapshot);
 }
+
+#[test]
+fn individual_and_bulk_findings_resolve_from_interleaved_revisions_in_two_chapters() {
+    let e = engine();
+    let mut parts = ["West.\n\n🦉.\n\nEast.\n\n🐝.".to_owned(), "One.\n\n🐞.\n\nTwo.\n\n🦉.".to_owned()];
+    let doc = Document::book(
+        "Test",
+        "en",
+        vec![Chapter::new("x.md", "A", parts[0].clone()), Chapter::new("y.md", "B", parts[1].clone())],
+        json!({}),
+    )
+    .unwrap();
+    let mut session = e.session(doc).unwrap();
+    let mut view = session.compose().unwrap();
+    let mut old = vec![view.clone()];
+    assert!(view.diagnostic_count() >= 4);
+    for (chapter, a, b) in [
+        (0, "West", "Ouest"),
+        (1, "Two", "Deux"),
+        (0, "East", "Été"),
+        (0, "Ouest", "A"),
+        (1, "One", "Six"),
+        (0, "Été", "East"),
+        (1, "Six", "I"),
+    ] {
+        let part = &mut parts[chapter];
+        let at = part.find(a).unwrap();
+        let range = at..at + a.len();
+        let changed = session.edit(Edit::new(&view, chapter, range.clone(), b)).unwrap();
+        part.replace_range(range, b);
+        assert_eq!(changed.reflow, Reflow::Paragraph);
+        view = changed.snapshot;
+        let clean = e.compose(view.document()).unwrap();
+        assert_eq!(view.diagnostic_count(), clean.diagnostics().len());
+        for i in (0..=view.diagnostic_count()).rev() {
+            assert_eq!(view.diagnostic(i).as_ref(), clean.diagnostics().get(i));
+        }
+        old.push(view.clone());
+    }
+    for revision in old.into_iter().rev() {
+        compare(&e, &revision);
+        for (i, d) in revision.diagnostics().iter().enumerate() {
+            assert_eq!(revision.diagnostic(i).as_ref(), Some(d));
+        }
+    }
+}

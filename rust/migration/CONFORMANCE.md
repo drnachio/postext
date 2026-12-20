@@ -3384,3 +3384,22 @@ can change the number of frames created by continuation. There are
 still differences with exactly the same face bytes. Examples include
 the collection of notes on fixed pages, variant continuation designs,
 the mapping of named styles and rotated or crossing spread content.
+
+### Retained sheets and diagnostic positions
+
+The retained-sheet changes reproduce both complete native layout captures
+from 9d170474c byte for byte, including the 61 original and 61 explicitly
+font-bound cases. The previous host differences remain visible. The
+[long edit series](BENCHMARKS.md#isolated-frame-edits-in-a-long-textbook-2446-2474)
+checks both directions against full native layout. Tests exercise successive
+edits to two anchored stories, scale fallback, rotated RTL and vertical
+damage, cancellation at the provisional page, overlapping findings and
+one-by-one and bulk lookups across old and new multichapter revisions.
+The range test enumerates every valid byte interval in short chapters with
+leading whitespace, CRLF, accents, supplementary characters and headings.
+
+```sh
+cd rust
+cargo test --locked -p postext-engine --no-default-features \
+  --lib --test edits --test fixed_pages --test composed
+```

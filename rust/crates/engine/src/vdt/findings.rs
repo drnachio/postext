@@ -1,0 +1,199 @@
+//! Findings remain in publication order. Only an edit wholly outside a
+//! finding may keep it, so one block prefix describes the displacement
+//! of both endpoints in every subsequent revision with the same topology.
+use crate::{BlockId, Diagnostic, Offset, ParsedChapter, SourceRange};
+use std::sync::{Arc, OnceLock};
+
+#[derive(Debug, Default)]
+struct Anchor {
+    index: usize,
+    original: Offset,
+}
+
+#[derive(Debug)]
+struct Index {
+    original: Vec<Diagnostic>,
+    anchors: Vec<Anchor>,
+    // Sorted by first covered block. The second value is the greatest
+    // exclusive end through this point in the chapter, including overlaps.
+    protected: Vec<(BlockId, usize)>,
+    pages: Vec<usize>,
+}
+
+#[derive(Clone, Debug)]
+pub(crate) struct Findings {
+    index: Arc<Index>,
+    resolved: Option<Arc<OnceLock<Vec<Diagnostic>>>>,
+}
+
+impl Findings {
+    pub(crate) fn new(original: Vec<Diagnostic>, chapters: &[Arc<ParsedChapter>]) -> Self {
+        let mut protected = vec![];
+        let mut pages = vec![];
+        let mut anchors = Vec::with_capacity(original.len());
+        for d in &original {
+            if let Some(page) = d.page {
+                pages.push(page);
+            }
+            let mut anchor = Anchor::default();
+            if let Some(s) = d.source
+                && let Some(chapter) = chapters.get(s.chapter)
+            {
+                anchor = index_span(chapter, s, &mut protected);
+            }
+            anchors.push(anchor);
+        }
+        protected.sort_unstable();
+        let mut prev = None;
+        let mut max = 0;
+        for (start, end) in &mut protected {
+            if prev != Some(start.chapter) {
+                prev = Some(start.chapter);
+                max = 0;
+            }
+            max = max.max(*end);
+            *end = max;
+        }
+        pages.sort_unstable();
+        pages.dedup();
+        Self { index: Arc::new(Index { original, anchors, protected, pages }), resolved: None }
+    }
+
+    pub(crate) fn covers(&self, id: BlockId) -> bool {
+        let ranges = &self.index.protected;
+        let n = ranges.partition_point(|(start, _)| *start <= id);
+        n > 0 && ranges[n - 1].0.chapter == id.chapter && ranges[n - 1].1 > id.index
+    }
+
+    pub(crate) fn on_page(&self, page: usize) -> bool {
+        self.index.pages.binary_search(&page).is_ok()
+    }
+
+    pub(crate) fn shifted(&self) -> Self {
+        if self.index.original.is_empty() {
+            return self.clone();
+        }
+        Self { index: self.index.clone(), resolved: Some(Arc::new(OnceLock::new())) }
+    }
+}
+
+// Include both boundaries in the exclusion test. In the gap between
+// blocks, anchor at the next block (possibly the end of the sequence).
+// This moves a warning in the gap even if the previous block changed.
+fn index_span(parsed: &ParsedChapter, s: SourceRange, protected: &mut Vec<(BlockId, usize)>) -> Anchor {
+    let base = parsed.leading.utf8;
+    let blocks = &parsed.blocks;
+    let mut index = parsed.len();
+    let mut original = blocks.extent();
+    if let Some((i, start, block)) = blocks.locate(|_, end| base + end.utf8 >= s.start.utf8) {
+        index = i;
+        original = start;
+        if base + start.utf8 + block.length.utf8 < s.start.utf8 {
+            index += 1;
+            original = blocks.prefix(index);
+        }
+    }
+    if index < parsed.len() && base + original.utf8 <= s.end.utf8 {
+        let end = blocks.locate(|_, end| base + end.utf8 > s.end.utf8).map_or(parsed.len(), |(i, _, _)| i + 1);
+        protected.push((BlockId { chapter: s.chapter, index }, end));
+    }
+    Anchor { index, original }
+}
+
+impl super::VisualDocument {
+    fn resolve_finding(&self, i: usize, mut d: Diagnostic) -> Diagnostic {
+        if let Some(s) = &mut d.source
+            && let Some(parsed) = self.chapter(s.chapter)
+        {
+            let at = &self.diagnostics.index.anchors[i];
+            let now = parsed.blocks.prefix(at.index);
+            let shift = |n: usize, old: usize, new: usize| {
+                if new >= old { n + (new - old) } else { n - (old - new) }
+            };
+            for p in [&mut s.start, &mut s.end] {
+                p.utf8 = shift(p.utf8, at.original.utf8, now.utf8);
+                p.utf16 = shift(p.utf16, at.original.utf16, now.utf16);
+            }
+        }
+        d
+    }
+
+    /// Number of findings without resolving any edited source positions.
+    pub fn diagnostic_count(&self) -> usize {
+        self.diagnostics.index.original.len()
+    }
+
+    /// Copy one finding in publication order with its current source
+    /// position. Does not materialize other findings after an edit.
+    pub fn diagnostic(&self, index: usize) -> Option<Diagnostic> {
+        let f = &self.diagnostics;
+        let original = f.index.original.get(index)?;
+        match f.resolved.as_deref() {
+            None => Some(original.clone()),
+            Some(cell) => Some(match cell.get() {
+                Some(all) => all[index].clone(),
+                None => self.resolve_finding(index, original.clone()),
+            }),
+        }
+    }
+
+    /// Parser and layout findings in document order. After a local edit
+    /// that changes source lengths, the first lookup resolves and caches
+    /// all positions. For a virtualized list see [Self::diagnostic].
+    pub fn diagnostics(&self) -> &[Diagnostic] {
+        let f = &self.diagnostics;
+        let Some(cell) = f.resolved.as_deref() else { return &f.index.original };
+        cell.get_or_init(|| {
+            f.index.original.iter().cloned().enumerate().map(|(i, d)| self.resolve_finding(i, d)).collect()
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::Document;
+
+    #[test]
+    fn protected_intervals_cover_exactly_the_touching_blocks() {
+        for text in ["", "\r\n\r\nEast.\r\n\r\nOué.\r\n\r\n🪶.\r\n", "A\n\nB\n\nC\n\nD", "# Heading\n\nNew.\n\nEnd."]
+        {
+            let doc = Document::markdown(text);
+            let parsed = Arc::new(doc.parse(0).unwrap());
+            for a in 0..=text.len() {
+                for b in a..=text.len() {
+                    let Ok(range) = doc.range(0, a..b) else { continue };
+                    let at = Diagnostic::warning("test", "check").at(range);
+                    let findings = Findings::new(vec![at], std::slice::from_ref(&parsed));
+                    for i in 0..parsed.len() {
+                        let block = parsed.range(i).unwrap();
+                        let overlaps = block.start.utf8 <= b && block.end.utf8 >= a;
+                        assert_eq!(
+                            findings.covers(BlockId { chapter: 0, index: i }),
+                            overlaps,
+                            "{text:?} {range:?} {block:?}"
+                        );
+                        assert!(!findings.covers(BlockId { chapter: 1, index: i }));
+                        if !overlaps {
+                            assert_eq!(findings.index.anchors[0].index > i, block.end.utf8 < a);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn shorter_nested_findings_cannot_hide_a_longer_span() {
+        let doc = Document::markdown("A\n\nB\n\nC\n\nD\n\nE");
+        let chapter = Arc::new(doc.parse(0).unwrap());
+        let mut findings = Vec::new();
+        for r in [3..4, 0..10, 6..7] {
+            findings.push(Diagnostic::warning("test", "check").at(doc.range(0, r).unwrap()));
+        }
+        let findings = Findings::new(findings, &[chapter]);
+        for i in 0..5 {
+            assert_eq!(findings.covers(BlockId { chapter: 0, index: i }), i != 4);
+        }
+    }
+}

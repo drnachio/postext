@@ -178,10 +178,16 @@ fn series(engine: &Engine, req: &Value, pages: usize, rounds: usize) -> Result<V
         assert_eq!(reply.trim(), "ok");
     }
     let layout = json!({"milliseconds":rec.samples,"allocations":rec.requests,"bytes":rec.bytes,"first":provisional});
+    let findings = current.diagnostic_count();
     let mut cases = Vec::new();
-    for (name, changed) in
-        [("local", "La moneda"), ("growth", "El dinero, que tanto cuesta ganar con el trabajo de cada día,")]
-    {
+    for (name, changed) in [
+        ("local", "La moneda"),
+        ("growth", "El dinero, que tanto cuesta ganar con el trabajo de cada día,"),
+        (
+            "reflow",
+            "El dinero, que tanto cuesta ganar con el trabajo de cada día y que nos permite compartir los gastos de la casa,",
+        ),
+    ] {
         let mut time = timings::Recorder::default();
         let mut work = vec![];
         for i in 0..rounds + 5 {
@@ -189,11 +195,20 @@ fn series(engine: &Engine, req: &Value, pages: usize, rounds: usize) -> Result<V
                 time = timings::Recorder::default()
             }
             let (before, after) = if i % 2 == 0 { (word, changed) } else { (changed, word) };
+            let count = |view: &Snapshot| {
+                view.page(index).unwrap().frame_content("dinero").unwrap().iter().map(|f| f.lines.len()).sum::<usize>()
+            };
+            let previous = count(&current);
             let edit = Edit::new(&current, 0, offset..offset + before.len(), after);
             let update = time.time("edit", || session.edit(edit))?;
             assert_eq!(update.damage.len(), 1);
             assert_eq!(update.damage[0].page, index);
             current = update.snapshot;
+            assert_eq!(current.diagnostic_count(), findings);
+            let one = time.time("one", || current.diagnostic(findings / 2));
+            let all = time.time("all", || current.diagnostics());
+            assert_eq!(one.as_ref(), all.get(findings / 2));
+            assert_eq!(count(&current) != previous, name == "reflow", "unexpected line count in {name}");
             let stats = current.statistics();
             if i >= 5 {
                 work.push(json!([
@@ -218,9 +233,11 @@ fn series(engine: &Engine, req: &Value, pages: usize, rounds: usize) -> Result<V
             }
         }
         cases.push(json!({"case":name,"timings":time.samples["edit"],"allocations":time.requests["edit"],
-                         "bytes":time.bytes["edit"],"work":work}));
+                         "bytes":time.bytes["edit"],"work":work,
+                         "one":time.samples["one"],"all":time.samples["all"],"allBytes":time.bytes["all"],
+                         "allAllocations":time.requests["all"]}));
     }
-    Ok(json!({"pages":pages,"page":index,"sourceBytes":text.len(),"initial":layout,"edits":cases}))
+    Ok(json!({"pages":pages,"page":index,"sourceBytes":text.len(),"initial":layout,"edits":cases,"findings":findings}))
 }
 fn main() -> Result<()> {
     let mut fonts = support::fonts()?;

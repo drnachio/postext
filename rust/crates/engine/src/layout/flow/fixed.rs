@@ -5,6 +5,7 @@ mod design;
 mod fit;
 mod groups;
 mod panels;
+mod retained;
 mod trials;
 use super::{Content, Control, Geometry, Item, Job, Plan};
 use crate::{
@@ -13,6 +14,7 @@ use crate::{
     vdt::ComposedPage,
 };
 use design::Format;
+pub(crate) use retained::SheetPlan;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 pub(in crate::layout) use trials::Trials;
@@ -114,6 +116,9 @@ impl Prepared {
         }
         let geometry = Geometry { styles: plan.styles, max_pages: plan.max_pages };
         let sheets = fit::place(&mut self, &geometry, &mut stories, diagnostics, job, &mut trials)?;
+        if loose.is_empty() && retained::eligible(&self, &stories, &sheets, trials.work) {
+            trials.work.sheets.insert(start, Box::new(SheetPlan::new(self, stories)));
+        }
         list.push(Item::control(start, Control::Sheets(Arc::new(sheets)), plan.styles));
         list.append(&mut loose);
         Ok(())

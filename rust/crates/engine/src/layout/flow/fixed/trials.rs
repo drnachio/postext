@@ -5,11 +5,11 @@ use crate::{Alignment, Composer, Measures, Paragraph, Rect, Result, Statistics, 
 use serde_json::Value;
 
 pub(in crate::layout) struct Trials<'a, 'b> {
-    pub work: &'a Working<'b>,
+    pub work: &'a mut Working<'b>,
     pub worker: &'a mut Composer,
     pub stats: &'a mut Statistics,
 }
-fn divides(story: &[Item]) -> bool {
+pub(super) fn divides(story: &[Item]) -> bool {
     story.iter().any(|item| {
         matches!(&item.content,Content::Text{paragraph,..}
         if paragraph.lines.iter().any(|line|line.hyphenated && !line.text.trim().contains(char::is_whitespace)))

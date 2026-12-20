@@ -7,8 +7,11 @@ use std::sync::Arc;
 pub(crate) fn isolated_page(old: &Snapshot, id: BlockId, measured: &Measured, job: &Job<'_>) -> Result<Option<Page>> {
     let &[loc] = old.locations(id) else { return Ok(None) };
     let Some(page) = old.page(loc.page) else { return Ok(None) };
-    if page.composed.is_some() {
-        return Ok(None);
+    if let Some(sheet) = &page.composed {
+        return match old.sheets.get(&sheet.first) {
+            Some(plan) => plan.repeat(old, page, id, measured, job),
+            None => Ok(None),
+        };
     }
     let [column] = page.columns.as_ref() else { return Ok(None) };
     let Some(chapter) = old.chapter(id.chapter) else { return Ok(None) };
@@ -18,7 +21,7 @@ pub(crate) fn isolated_page(old: &Snapshot, id: BlockId, measured: &Measured, jo
     let end = first + page.fragments.len();
     let starts = if first == 0 { id.chapter == 0 } else { hard(first - 1) };
     let ends = hard(end) || (end == chapter.len() && id.chapter + 1 == old.document().chapter_count());
-    if !starts || !ends || old.diagnostics().iter().any(|d| d.page == Some(loc.page)) {
+    if !starts || !ends || old.diagnostics.on_page(loc.page) {
         return Ok(None);
     }
     let mut items = Vec::with_capacity(page.fragments.len());

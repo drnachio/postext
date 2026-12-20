@@ -12,6 +12,7 @@ mod measure;
 mod objects;
 mod outline;
 mod reuse;
+pub(crate) use flow::fixed::SheetPlan;
 pub(crate) use reuse::Measured;
 use reuse::Working;
 
@@ -240,6 +241,7 @@ fn compose_reusing(
             strict: session.options.strict_fonts,
             max_pages: session.options.max_pages,
         };
+        work.sheets.clear();
         let items = measure::all(&plan, &mut session.composer, &mut diagnostics, &mut stats, &mut work, job)?;
         job.send(Stage::Paginate, 0, Some(items.len()))?;
         let pages = flow::paginate(&plan, &mut session.composer, items, &mut diagnostics, &mut stats, &mut work, job)?;
@@ -291,6 +293,8 @@ fn compose_reusing(
             }
         }
     }
+    let sheets = Arc::new(std::mem::take(&mut work.sheets));
+    let diagnostics = crate::vdt::Findings::new(diagnostics, &chapters);
     let chapters = index(doc, chapters, &result, work);
     let pages = Sequence::from_items(result.into_iter().map(|page| (page, Offset::ZERO)));
     Ok(Snapshot {
@@ -300,12 +304,13 @@ fn compose_reusing(
         fonts: session.composer.fonts().clone(),
         chapters,
         pages,
+        sheets,
         targets: Arc::new(outline.targets),
         #[cfg(feature = "csl")]
         legacy: outline.legacy,
         #[cfg(feature = "csl")]
         citations: outline.citations.into_inner(),
-        diagnostics: diagnostics.into(),
+        diagnostics,
         statistics: stats,
     })
 }

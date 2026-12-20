@@ -4040,3 +4040,67 @@ registration, rasterization, file I/O and JSON reporting are outside
 timing. Every edit retained 19 sheets, reparsed 460 blocks, measured
 61 paragraphs including label text and reused 239. The low latency
 for this example conceals work proportional to the document length.
+
+### Isolated frame edits in a long textbook (#2446, #2474)
+
+Use the same control and binary as above. The
+[pre-retention series](baseline/composed/edits.ndjson) was built from
+957a836b3. The [incremental results](results/composed/edits.ndjson)
+include a third case that changes the line count. Keep the two
+historical samples separate from a new measurement.
+
+```sh
+python3 -B rust/migration/composed/sheet-series.py "$out/wasm" \
+  "$bin/composed_layout" "$out/sheet-edits.ndjson"
+python3 -B rust/migration/composed/check-series.py
+python3 -B rust/migration/composed/check-series.py --after "$out/sheet-edits.ndjson"
+```
+
+One process per size, no executable search path, M4, 32 GiB,
+macOS 27.2.1, Rust 1.99.0. The repeated Spanish school page has eight
+frames, three image placements and a varying topic number. Reusing the
+three image IDs produces three duplicate-anchor diagnostics per extra
+sheet. One chapter, 8,643,892 bytes at 5,000 pages. Each case alternates
+a replacement in the middle page with its inverse. Each has five
+warm-ups then 101 measured edits. The harness asserts the page count,
+line count change or preservation, one changed page and convergence.
+It compares the first and last direction against full composition,
+including page contents, findings and frame sources at the start,
+edit site and end. Times exclude those checks and the separate queries.
+The long initial layouts are single observations. Timing conditions
+vary on this shared machine.
+
+| Pages | Same length before, p50 / p95 / p99 ms | Same length after | +53 bytes after | Change line count after |
+| ---: | ---: | ---: | ---: | ---: |
+| 100 | 14.0497 / 15.1375 / 15.4378 | .0358 / .0362 / .0383 | .0483 / .0559 / .0592 | .0584 / .0903 / .0910 |
+| 500 | 72.6658 / 79.7318 / 95.6588 | .0326 / .0374 / .0430 | .0398 / .0595 / .0658 | .0587 / .0915 / .0988 |
+| 1,000 | 137.5974 / 142.3568 / 147.2175 | .0358 / .0369 / .0418 | .0524 / .0671 / .1057 | .0601 / .0929 / .1103 |
+| 5,000 | 689.7659 / 720.7166 / 794.6239 | .0343 / .0373 / .0391 | .0621 / .0955 / .1281 | .0855 / .1079 / .1305 |
+
+At 5,000 pages, the 53-byte change started at 695.1046 / 747.0046 /
+770.8116 ms. Work dropped from 115,000 parsed blocks and 15,001
+measurements to one of each. The same-length case dropped from
+5,655,372 allocation requests for 929,592,582 bytes to 491 requests
+for 66,291 bytes at the median. Growth used 494 requests for 66,451
+bytes. A change of line count reused eleven other measurements
+and reran the sheet solver, with 707 requests for 105,509 bytes.
+All other sheets retained their page objects. The [20-page
+repeat](results/composed/local.json) used .067833 / .102583 / .219875 ms
+and 378 requests for 60,812 bytes on the edit from the previous section.
+
+| Pages | Resident before / after MiB | Peak before / after MiB | First page after, ms | Full layout after, ms | Resolve all after growth, p50 / p95 / p99 ms |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 100 | 37.30 / 38.05 | 63.59 / 64.53 | 49.30 | 50.23 | .0085 / .0088 / .0095 |
+| 500 | 145.95 / 148.94 | 273.25 / 275.64 | 235.72 | 240.84 | .0624 / .0662 / .0717 |
+| 1,000 | 274.25 / 287.97 | 540.22 / 557.78 | 470.30 | 480.34 | .1627 / .1885 / .2696 |
+| 5,000 | 1,354.33 / 1,390.73 | 2,638.91 / 2,779.64 | 2,328.54 | 2,383.71 | 1.0150 / 1.2082 / 1.6361 |
+
+RSS is sampled with `ps` after layout, before edits. Peak from `wait4`
+includes a second complete document for verification. The probe grew
+from 5,892,448 to 5,914,384 bytes. Resolving all 14,997 findings for a
+changed length costs another 2,094,581 requested bytes at the median.
+Reading only the middle finding beforehand took .000167 / .000333 /
+.000500 ms, near the resolution of the clock. The unchanged-length
+case reuses the list. The measurements support sub-4 ms edits under the
+specific independence proof. They leave the initial wait for a page,
+cross-frame reflow and full publication invalidation as separate problems.

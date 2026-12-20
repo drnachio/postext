@@ -533,6 +533,23 @@ The latter reuses unchanged chapters, equivalent paragraph measurements
 and identical pages. It still visits the document flow. Inspect
 `Update::reflow` and `statistics()` to distinguish these paths.
 
+Independent template pages can retain their story assignment, styles and
+object dimensions. A change that preserves line heights can update only
+the affected text. A changed line count can instead reposition anchors
+and frames on that page with the same fitting algorithm. A spread,
+overflow, scale change, continuation, emergency break or a changed
+dependency may require publication flow. Damage for a text change
+includes both the old and new ink in physical page coordinates, after
+vertical layout and frame rotation. Discard provisional geometry after
+cancellation.
+
+For an editor's problems panel, read `diagnostic_count()` on the new
+snapshot and call `diagnostic(i)` for the visible rows. Source spans
+follow the block sequence in this revision in both units. The first
+request for `diagnostics()` after the source length changes can allocate
+and resolve the whole list. Subsequent requests borrow the same slice.
+Retained snapshots keep their own positions.
+
 ## Interact with a page
 
 ```rust

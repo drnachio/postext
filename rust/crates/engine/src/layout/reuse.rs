@@ -21,10 +21,16 @@ pub(super) struct Working<'a> {
     pub previous: Option<&'a Snapshot>,
     pub measured: Vec<Vec<Option<Arc<Measured>>>>,
     pub sensitive: BTreeSet<BlockId>,
+    pub sheets: std::collections::BTreeMap<BlockId, Box<super::SheetPlan>>,
 }
 impl<'a> Working<'a> {
     pub fn new(chapters: &[Arc<ParsedChapter>], previous: Option<&'a Snapshot>) -> Self {
-        Self { previous, measured: chapters.iter().map(|c| vec![None; c.len()]).collect(), sensitive: BTreeSet::new() }
+        Self {
+            previous,
+            sheets: Default::default(),
+            measured: chapters.iter().map(|c| vec![None; c.len()]).collect(),
+            sensitive: BTreeSet::new(),
+        }
     }
 
     pub fn paragraph(

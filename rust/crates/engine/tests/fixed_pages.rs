@@ -133,6 +133,8 @@ fn same_width_edit_retains_other_sheets_and_matches_a_fresh_book() {
     assert_eq!(words(changed.snapshot.page(1).unwrap()), ["Westward."]);
     assert_eq!(changed.damage.iter().map(|d| d.page).collect::<Vec<_>>(), [1]);
     assert_eq!(changed.snapshot.statistics().reused_pages, 2);
+    assert_eq!(changed.reflow, postext_engine::Reflow::Paragraph);
+    assert_eq!(changed.snapshot.statistics().parsed_blocks, 1);
     assert_eq!(changed.snapshot.frame_source(2, "body").unwrap().start.utf8, text.find("South").unwrap() + 4);
 }
 
@@ -272,4 +274,114 @@ fn named_heading_tab_and_body_use_independent_metrics() {
     assert!(
         view.display_list(0).unwrap().commands.iter().any(|c| matches!(c,Command::Glyphs(run) if run.text=="Coins"))
     );
+}
+
+#[test]
+fn interleaved_edits_reposition_anchors_without_reverting_an_earlier_story() {
+    use postext_engine::Reflow;
+    let mut text="::::page{template=p}\nFirst.\n::::\n::::page{template=p}\nEast.\n\n:::frame{slot=side}\nWest.\n:::\n::::\n::::page{template=p note=\"A🪶\"}\nLast.\n::::".to_string();
+    let mut main = body();
+    main["height"] = "auto".into();
+    let mut other = frame("side");
+    other["placement"] = json!({"anchor":{"to":"#body","edge":"below"},"offset":{"y":{"value":15,"unit":"px"}}});
+    let mut worker = session(&text, json!([main, other]));
+    let mut current = worker.compose().unwrap();
+    let old = current.clone();
+    for (from, to, kind) in [
+        ("West.", "Café.", Reflow::Paragraph),
+        ("East.", SENTENCE, Reflow::Region),
+        ("Café.", "North.", Reflow::Paragraph),
+        (SENTENCE, "A.", Reflow::Region),
+        ("North.", "École.", Reflow::Paragraph),
+    ] {
+        let at = text.find(from).unwrap();
+        let range = at..at + from.len();
+        let edit = Edit::new(&current, 0, range.clone(), to);
+        let preview = worker.preview(edit.clone()).unwrap().unwrap();
+        assert_eq!(preview.preserves_flow, kind == Reflow::Paragraph);
+        let changed = worker.edit(edit).unwrap();
+        text.replace_range(range, to);
+        assert_eq!(changed.reflow, kind);
+        assert_eq!(changed.damage.len(), 1);
+        assert_eq!(changed.damage[0].page, 1);
+        current = changed.snapshot;
+        let fresh = engine().compose(current.document()).unwrap();
+        assert!(fresh.pages().eq(current.pages()));
+        assert_eq!(current.statistics().parsed_blocks, 1);
+        assert_eq!(current.statistics().measured, 1);
+        assert_eq!(current.statistics().reused_pages, 2);
+        for i in 0..3 {
+            assert_eq!(current.page_source(i), fresh.page_source(i));
+            assert_eq!(current.frame_source(i, "side"), fresh.frame_source(i, "side"));
+        }
+        assert_eq!(&text[current.page_attribute(2, "note").unwrap().bytes()], "A🪶");
+        assert_eq!(current.page_attribute(2, "note"), fresh.page_attribute(2, "note"));
+    }
+    assert_eq!(words(old.page(1).unwrap()), ["East.", "West."]);
+    assert_eq!(words(current.page(1).unwrap()), ["A.", "École."]);
+}
+
+#[test]
+fn growth_that_triggers_fitting_falls_back_to_the_publication() {
+    use postext_engine::Reflow;
+    let text = "::::page{template=p}\nEast.\n::::";
+    let at = text.find("East").unwrap();
+    let mut f = body();
+    f["height"]["value"] = 80.into();
+    let mut s = session(text, json!([f]));
+    let view = s.compose().unwrap();
+    let update = s.edit(Edit::new(&view, 0, at..at + 5, &SENTENCE.repeat(3))).unwrap();
+    assert_eq!(update.reflow, Reflow::Publication);
+    let next = update.snapshot;
+    assert!(next.pages().eq(engine().compose(next.document()).unwrap().pages()));
+    assert!(first(&next).composed.as_ref().unwrap().frames[0].scale < 1.);
+    assert!(next.diagnostics().iter().any(|d| d.code == "frame-overflow"));
+}
+
+#[test]
+fn rotated_damage_covers_both_ink_extents_in_each_writing_mode() {
+    use postext_engine::Reflow;
+    for mode in ["vertical-lr", "vertical-rl", "horizontal-tb"] {
+        let text = "::::page{template=p}\r\nOne.\r\n::::";
+        let mut frame = body();
+        frame["rotate"] = 32.into();
+        frame["writingMode"] = mode.into();
+        frame["direction"] = "rtl".into();
+        let mut s = session(text, json!([frame]));
+        let initial = s.compose().unwrap();
+        let at = text.find("One").unwrap();
+        let update = s.edit(Edit::new(&initial, 0, at..at + 3, "Deux")).unwrap();
+        assert_eq!(update.reflow, Reflow::Paragraph, "{mode}");
+        let next = update.snapshot;
+        assert!(next.pages().eq(engine().compose(next.document()).unwrap().pages()), "{mode}");
+        assert_eq!(update.damage.len(), 1);
+        for snap in [&initial, &next] {
+            let b = first(snap).fragments[0].paint_bounds();
+            let dirty = update.damage[0].bounds;
+            assert!(dirty.contains(b.origin()) && dirty.contains(Point::new(b.right(), b.bottom())));
+        }
+    }
+}
+
+#[test]
+fn a_cancelled_sheet_replay_cannot_publish_new_offsets_or_geometry() {
+    use postext_engine::{CancellationToken, Error, Reflow};
+    let text = "::::page{template=p}\nOne.\n::::";
+    let at = text.find("One").unwrap();
+    let mut s = session(text, json!([body()]));
+    let view = s.compose().unwrap();
+    let cancel = CancellationToken::new();
+    let edit = Edit::new(&view, 0, at..at + 4, SENTENCE);
+    let result = s.edit_with(edit.clone(), &cancel, |event| {
+        if event.page.is_some() {
+            cancel.cancel();
+        }
+    });
+    assert!(matches!(result, Err(Error::Cancelled)));
+    let old = s.snapshot().unwrap();
+    assert_eq!(old.revision(), view.revision());
+    assert_eq!(first(old), first(&view));
+    let change = s.edit(edit).unwrap();
+    assert_eq!(change.reflow, Reflow::Region);
+    assert!(change.snapshot.pages().eq(engine().compose(change.snapshot.document()).unwrap().pages()));
 }

@@ -1816,3 +1816,23 @@ Otherwise let the publication driver determine the affected pages.
 Keep the existing cancellation and publication boundary in both paths.
 Report the extra retained memory as well as work avoided. Recheck
 both directions of each edit against a fresh build at each book size.
+
+## 075 · Resolve diagnostic positions against the queried revision
+
+The first isolated-sheet run reduced paragraph work to one block,
+yet growing that block in the 5,000 page sample still allocated
+2,161,000 bytes in 15,491 requests at the median. Repeated image identifiers
+produced duplicate-anchor findings at absolute source positions. Editing a few bytes copied
+unrelated diagnostic strings and advanced every later offset.
+
+Index affected source intervals and page membership once on a full
+layout. Preserve diagnostic order and keep one anchor relative to the
+block sequence per original finding. A local change cannot intersect
+a protected interval. The prefix of that anchor in the current revision
+therefore supplies the entire displacement, independently for UTF-8
+and UTF-16. Changing an intersecting block still requires a normal pass.
+
+Keep the borrowed slice API. Materialize its shifted copy once per
+revision on demand. Support looking up one finding without collecting
+the others. Measure both the edit and the cost of requesting all findings.
+Retain neither a parent chain of revisions nor an edit history.

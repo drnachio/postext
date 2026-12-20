@@ -8,7 +8,7 @@ use std::collections::BTreeMap;
 use std::ops::Range;
 use std::sync::Arc;
 
-const EPS: f64 = 0.01;
+pub(super) const EPS: f64 = 0.01;
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 struct Cursor {
     item: usize,
@@ -165,7 +165,7 @@ fn collect(
     rects: &[Rect],
     diagnostics: &mut Vec<Diagnostic>,
     job: &Job<'_>,
-    trials: &mut super::Trials<'_, '_>,
+    mut trials: Option<&mut super::Trials<'_, '_>>,
 ) -> Result<Vec<Vec<BoxContent>>> {
     let design = &input.plan.template;
     let mut leaves = vec![empty(rects.len())];
@@ -202,7 +202,13 @@ fn collect(
                     let last = column + 1 == format.count;
                     let force = end && !next_page && last;
                     let top = if leaf > 0 && start == first && column == 0 {
-                        trials.mark(geometry.styles, format, f, true, input.at + leaf)?
+                        trials.as_deref_mut().ok_or(Error::InvalidPosition)?.mark(
+                            geometry.styles,
+                            format,
+                            f,
+                            true,
+                            input.at + leaf,
+                        )?
                     } else {
                         None
                     };
@@ -213,7 +219,13 @@ fn collect(
                     if next_page
                         && last
                         && at.item < story.len()
-                        && let Some(mark) = trials.mark(geometry.styles, format, f, false, input.at + leaf + 2)?
+                        && let Some(mark) = trials.as_deref_mut().ok_or(Error::InvalidPosition)?.mark(
+                            geometry.styles,
+                            format,
+                            f,
+                            false,
+                            input.at + leaf + 2,
+                        )?
                     {
                         if laid.used + inset + mark.depth > space + EPS {
                             at = before;
@@ -441,6 +453,11 @@ pub(super) fn place(
     trials: &mut super::Trials<'_, '_>,
 ) -> Result<Set> {
     super::panels::prepare(input, geometry.styles, trials, job)?;
+    let rects = rectangles(input, geometry, stories);
+    trials.adjust(input, stories, &rects, job)?;
+    assemble(input, geometry, stories, diagnostics, job, &rects, Some(trials))
+}
+pub(super) fn rectangles(input: &Prepared, geometry: &Geometry<'_>, stories: &[Vec<Item>]) -> Vec<Rect> {
     let template = &input.plan.template;
     let mut heights = vec![0.; template.frames().len()];
     for (s, story) in stories.iter().enumerate() {
@@ -450,10 +467,20 @@ pub(super) fn place(
         }
     }
     let areas = design::areas(&input.page, template, input.at, geometry.styles.body.text.size);
-    let rects = groups::solve(areas, template, &heights);
-    let spread = template.spread();
-    trials.adjust(input, stories, &rects, job)?;
-    let leaves = collect(input, geometry, stories, &rects, diagnostics, job, trials)?;
+    groups::solve(areas, template, &heights)
+}
+
+pub(super) fn assemble(
+    input: &Prepared,
+    geometry: &Geometry<'_>,
+    stories: &[Vec<Item>],
+    diagnostics: &mut Vec<Diagnostic>,
+    job: &Job<'_>,
+    rects: &[Rect],
+    trials: Option<&mut super::Trials<'_, '_>>,
+) -> Result<Set> {
+    let spread = input.plan.template.spread();
+    let leaves = collect(input, geometry, stories, rects, diagnostics, job, trials)?;
     let mut pages = vec![];
     for (continuation, boxes) in leaves.iter().enumerate() {
         for n in 0..if spread { 2 } else { 1 } {
@@ -461,8 +488,7 @@ pub(super) fn place(
             if pages.len() >= geometry.max_pages {
                 return Err(Error::Limit("pages"));
             }
-            let sheet =
-                SheetBuilder { input, geometry, stories, rects: &rects, continuation, half: spread.then_some(n) };
+            let sheet = SheetBuilder { input, geometry, stories, rects, continuation, half: spread.then_some(n) };
             pages.push(sheet.build(boxes));
         }
     }

@@ -3,7 +3,9 @@
 //! Text positions refer to the unmodified Markdown of the owning chapter
 //! or the local resource field identified by [LineRole].
 mod composed;
+mod findings;
 pub use composed::{ComposedFrame, ComposedPage, FramePanel, FrameSurface};
+pub(crate) use findings::Findings;
 mod model;
 mod reading;
 pub(crate) mod reference;
@@ -16,9 +18,7 @@ pub use reading::ReadingItem;
 pub use reference::{ReferenceKind, ReferenceTarget};
 
 use crate::sequence::Sequence;
-use crate::{
-    Block, BlockId, Diagnostic, Document, FontLibrary, Offset, ParsedChapter, Position, Result, SourceRange, Styles,
-};
+use crate::{Block, BlockId, Document, FontLibrary, Offset, ParsedChapter, Position, Result, SourceRange, Styles};
 use std::ops::Range;
 use std::sync::Arc;
 
@@ -80,12 +80,13 @@ pub struct VisualDocument {
     pub(crate) fonts: FontLibrary,
     pub(crate) chapters: Sequence<Arc<ChapterIndex>>,
     pub(crate) pages: Sequence<Arc<Page>>,
+    pub(crate) sheets: Arc<std::collections::BTreeMap<BlockId, Box<crate::layout::SheetPlan>>>,
     pub(crate) targets: Arc<reference::Targets>,
     #[cfg(feature = "csl")]
     pub(crate) legacy: Arc<LegacyOrder>,
     #[cfg(feature = "csl")]
     pub(crate) citations: Option<Arc<crate::citations::csl::Edition>>,
-    pub(crate) diagnostics: Arc<[Diagnostic]>,
+    pub(crate) diagnostics: Findings,
     pub(crate) statistics: Statistics,
 }
 /// A stable view of one completed composition.
@@ -118,10 +119,6 @@ impl VisualDocument {
     /// Work counts for this result.
     pub fn statistics(&self) -> Statistics {
         self.statistics
-    }
-    /// Parser and layout findings in document order.
-    pub fn diagnostics(&self) -> &[Diagnostic] {
-        &self.diagnostics
     }
     /// Number of physical pages, including inserted blanks.
     pub fn page_count(&self) -> usize {

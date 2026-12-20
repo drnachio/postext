@@ -50,18 +50,15 @@ fn isolated(s: &Source, at: usize, end: usize, chapter: &ParsedChapter, index: u
     let empty = |a, b| s.slice(a..b).is_ok_and(|v| matches!(v.as_ref(), "\n\n" | "\r\n\r\n"));
     let left = at == 0 || (at >= 2 && empty(at - 2, at)) || (at >= 4 && empty(at - 4, at));
     let right = end == s.len().utf8 || empty(end, end + 2) || empty(end, end + 4);
+    let fixed_boundary = |name: &str| matches!(name, "frame" | "composedPage") || super::super::inset::boxed(name);
     let opens = || {
         index.checked_sub(1).is_some_and(|i| {
-            chapter
-                .block(i)
-                .is_some_and(|b| matches!(&b.kind,BlockKind::Begin(name) if super::super::inset::boxed(name)))
+            chapter.block(i).is_some_and(|b| matches!(&b.kind,BlockKind::Begin(name) if fixed_boundary(name)))
                 && chapter.range(i).is_some_and(|r| newline(r.end.utf8, at))
         })
     };
     let closes = || {
-        chapter
-            .block(index + 1)
-            .is_some_and(|b| matches!(&b.kind,BlockKind::End(name) if super::super::inset::boxed(name)))
+        chapter.block(index + 1).is_some_and(|b| matches!(&b.kind,BlockKind::End(name) if fixed_boundary(name)))
             && chapter.range(index + 1).is_some_and(|r| newline(end, r.start.utf8))
     };
     (left || opens()) && (right || closes())
@@ -176,17 +173,15 @@ impl Change {
         {
             return false;
         }
-        let Some(range) = view.source(self.id) else { return false };
-        if view.diagnostics().iter().any(|d| {
-            d.source.is_some_and(|s| {
-                s.chapter == self.id.chapter && s.end.utf8 >= range.start.utf8 && s.start.utf8 <= range.end.utf8
-            })
-        }) {
+        if view.diagnostics.covers(self.id) {
             return false;
         }
         let mut next = 0;
         for &place in entry.locations.iter() {
-            if view.page(place.page).is_some_and(|p| p.composed.is_some()) {
+            if let Some(sheet) = view.page(place.page).and_then(|p| p.composed.as_ref())
+                && (!view.sheets.contains_key(&sheet.first)
+                    || p.lines.iter().any(|line| line.hyphenated && !line.text.trim().contains(char::is_whitespace)))
+            {
                 return false;
             }
             let Some(f) = view.fragment(place) else { return false };
@@ -222,16 +217,22 @@ impl Change {
         if let Some(page) = region {
             job.page(&page, Some(pages.len()))?;
             damage.push(Damage { page: page.index, bounds: page.bounds, block: None });
-            reused_paragraphs = page.fragments.len().saturating_sub(1);
+            reused_paragraphs = page
+                .fragments
+                .iter()
+                .filter(|f| {
+                    f.block != id && f.first_line == 0 && old.entry(f.block).is_some_and(|e| e.measured.is_some())
+                })
+                .count();
             pages = pages.replace(page.index, Arc::new(page), Offset::ZERO);
         } else {
             let mut places = entry.locations.iter().peekable();
-            let mode = old.styles.page.writing;
+            let mode = self.measured.style.writing;
             while let Some(&loc) = places.peek().copied() {
                 job.cancel.check()?;
                 let mut page = old.page(loc.page).ok_or(Error::InvalidPosition)?.clone();
                 let fragments = Arc::make_mut(&mut page.fragments);
-                let mut bounds = fragments[loc.fragment].bounds;
+                let mut bounds = fragments[loc.fragment].paint_bounds();
                 while let Some(&placement) = places.next_if(|p| p.page == loc.page) {
                     let f = &mut fragments[placement.fragment];
                     let end = f.first_line + f.lines.len();
@@ -262,30 +263,9 @@ impl Change {
             converged: true,
             ..Statistics::default()
         };
-        // Diagnostics belong to the immutable revision. A later paragraph
-        // with a missing glyph must not force a full layout on every key.
-        let mut diagnostics = old.diagnostics.clone();
         let before = old.source(id).ok_or(Error::InvalidPosition)?.end;
         let after = self.parsed.range(id.index).ok_or(Error::InvalidPosition)?.end;
-        if before != after
-            && diagnostics
-                .iter()
-                .any(|d| d.source.is_some_and(|s| s.chapter == id.chapter && s.start.utf8 > before.utf8))
-        {
-            let shift = |at: Offset| Offset {
-                utf8: after.utf8 + (at.utf8 - before.utf8),
-                utf16: after.utf16 + (at.utf16 - before.utf16),
-            };
-            for d in Arc::make_mut(&mut diagnostics) {
-                if let Some(s) = &mut d.source
-                    && s.chapter == id.chapter
-                    && s.start.utf8 > before.utf8
-                {
-                    s.start = shift(s.start);
-                    s.end = shift(s.end);
-                }
-            }
-        }
+        let diagnostics = if before == after { old.diagnostics.clone() } else { old.diagnostics.shifted() };
         let snapshot = Snapshot { document: doc.clone(), chapters, pages, diagnostics, statistics, ..old.clone() };
         Ok((snapshot, damage))
     }
