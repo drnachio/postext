@@ -2987,3 +2987,33 @@ coordinates and scaled widths, the visible target position and the
 source on the current revision. Measure both full page reply sizes
 and the bounded cost of the new lookup. Keep visual publication tests
 separate. No host should recalculate a title break.
+
+## 125 · Shape the opening of a paragraph without rewriting the source
+
+**Accepted for #2504, #2444 and #2445.** The opening letter and a
+possible hanging quotation mark belong to the same source paragraph.
+Keep an immutable copy of the complete attributed text in the natural
+measurement. Give the opening glyphs their own shaped lines with
+explicit roles, ink and caret stops. The following lines retain their
+original display and manuscript ranges. A prefix, a combining
+sequence, a link, a surrogate pair and a collapsed space are separate
+tests. Never manufacture a new Markdown paragraph for a capital.
+
+Resolve eligibility from the innermost paragraph group, its first
+running paragraph, then the effective heading and frame assignment.
+Keep an explicit opt-out. Exclude ordinary callouts, verse, notes and
+a cut through a joining pair. Use the existing Unicode joining table.
+Retain the legacy vertical warning. The ratio for automatic size
+comes from shaped ink in the selected fonts. Measure the lead words
+again if the first line determines their count. Decide whether to
+reserve, shrink or omit a short initial before line distribution.
+
+The sink changes the first measures. The rise reserves space above
+the text. Preserve both when fitting the same story into a new width.
+Only its opening fragment paints the letter. Keep actual page and
+frame geometry separately from the legacy exchange fields. A narrow
+continuation can issue a warning even when the opening lines fit
+somewhere on the page. A changed initial must invalidate dependent
+breaks, ink and source positions. Verify every timed edit against a
+separate full build. A deferred preview is counted separately from
+a preview with usable geometry.

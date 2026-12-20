@@ -7248,3 +7248,51 @@ reply bytes as above. Totals vary with the printed fractions.
 The reader-enabled WASM module grows from 12,236,160 to 12,243,376
 bytes. The Node addon grows from 11,814,992 to 11,832,160 bytes.
 The macOS shared library grows from 11,392,464 to 11,393,136 bytes.
+
+## Paragraph initials before migration (#2504)
+
+The [90 controls](composed/initials.mjs) include 77 printed initials
+and 32 findings. Their original WASM and native addon inputs and
+outputs agree byte for byte. There are no configuration warnings.
+At `c5a50f9fd` all 90 documents open and converge. Six match the
+full comparison. There are 1,745 field differences, including
+absent initial metadata and associated body lines. The probe
+checks source, word, hanging punctuation, sink, baseline, first
+fragment and frame layout independently. Both frame and ordinary
+flow cases are included. Keep the [digests](baseline/composed/initials.sha256)
+unchanged.
+
+Use the capture commands for [labelled frames](#labelled-frames-on-the-block-axis-before-the-change-2503)
+with `initials` in place of `ribbons`, a new destination directory
+`$initials` and the checked-in probe. The following A/B measurements
+were made on the Apple M4 with 32 GiB. Values are p50/p95/p99 in ms
+over 101 builds after five warm-ups. See [1.x WASM](baseline/composed/initials-wasm.ndjson),
+[1.x addon](baseline/composed/initials-native.ndjson) and [Rust](baseline/composed/initials-rust.ndjson).
+The two hosts perform the original layout work. The native engine
+here has no initial and performs fewer operations.
+
+| Input | 1.x WASM | 1.x Node native | Rust before | Allocations | Bytes |
+|---|---|---|---|---:|---:|
+| Three-line initial | 0.3495/0.8665/1.1125 | 0.3689/0.9482/1.2399 | 0.2305/0.3268/0.4093 | 965 | 265877 |
+| Small caps on first line | 0.3114/0.4569/1.6420 | 0.3150/0.3944/0.5202 | 0.1443/0.1543/0.1545 | 965 | 265877 |
+| Wider receiver | 0.3516/0.5152/0.7279 | 0.3292/0.4266/0.5181 | 0.1219/0.1264/0.1443 | 979 | 266452 |
+
+The [edit probe](../crates/engine/examples/support/opening.rs)
+alternates H and W, then sky and horizon on a fresh handle. It
+compares every edited page and diagnostic with an independent clean
+build outside the timer. The [full sample](baseline/composed/opening-edits.ndjson)
+includes preview attempts and retained work counters. No preview
+was available on these inputs. The table shows the time to commit
+and median requested counts and sizes.
+
+```sh
+PATH='' "$probe" --aliases rust/migration/composed/bound-families.json \
+  --opening-edits < "$initials/wasm/inputs.ndjson" > "$out/opening-edits.ndjson"
+```
+
+| Input | Initial edit | Requests / bytes | Body edit | Requests / bytes |
+|---|---|---:|---|---:|
+| Three-line initial | 0.0769/0.0830/0.1691 | 404 / 101073 | 0.0571/0.0583/0.0858 | 404 / 101311 |
+| First line | 0.0459/0.0510/0.0513 | 404 / 101073 | 0.0422/0.0462/0.0487 | 404 / 101311 |
+| Wider receiver | 0.0413/0.0447/0.0448 | 418 / 101648 | 0.0416/0.0473/0.0506 | 418 / 101886 |
+| Ordinary flow | 0.0271/0.0327/0.0408 | 237 / 77372 | 0.0267/0.0270/0.0273 | 237 / 77504 |

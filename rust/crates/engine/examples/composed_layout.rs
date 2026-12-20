@@ -11,6 +11,8 @@ mod named;
 mod notes;
 #[path = "support/objects.rs"]
 mod objects;
+#[path = "support/opening.rs"]
+mod opening;
 mod support;
 #[path = "support/timings.rs"]
 mod timings;
@@ -472,6 +474,7 @@ fn main() -> Result<()> {
     let notes = std::env::args().any(|a| a == "--notes");
     let jumps = std::env::args().any(|a| a == "--jumps");
     let measure = std::env::args().any(|a| a == "--time");
+    let openings = std::env::args().any(|a| a == "--opening-edits");
     let count = if std::env::args().any(|a| a == "--smoke") { 2 } else { 101 };
     if let Some(number) = std::env::args().skip_while(|a| a != "--series").nth(1) {
         // Keep the long-chain workload independent of the publication ceiling.
@@ -494,6 +497,12 @@ fn main() -> Result<()> {
     }
     for line in io::stdin().lock().lines() {
         let req: Value = serde_json::from_str(&line.unwrap()).unwrap();
+        if openings {
+            if matches!(req["key"].as_str(), Some("default" | "lead" | "linked-change" | "flow-default")) {
+                println!("{}", opening::edits(&engine, &req, count)?);
+            }
+            continue;
+        }
         if notes || jumps {
             println!("{}", projection_case(&engine, &req, count, jumps, named_faces)?);
             continue;
