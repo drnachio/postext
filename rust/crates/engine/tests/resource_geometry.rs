@@ -469,3 +469,21 @@ fn an_empty_opening_sheet_for_a_plate_is_not_a_parity_blank() -> Result<()> {
     assert_eq!(v.page(1).unwrap().tables().count(), 1);
     Ok(())
 }
+
+#[test]
+fn a_float_waits_for_the_first_available_sheet_after_a_template() -> Result<()> {
+    let view = resource_view(
+        &format!("First.\n\n{SOURCE}\n\n::::page{{template=p}}\nA reserved sheet.\n::::"),
+        json!({"kind":"table","typeId":"table","id":"hours","caption":"Hours",
+            "placement":{"rotate":"cw"},"table":{"model":{"rows":[[{"content":"One"}],[{"content":"Two"}]]}}}),
+        json!({"layout":{"layoutType":"single"},"pageTemplates":[{"id":"p","frames":[{"name":"story","flow":true}]}]}),
+    )?;
+    assert_eq!(view.page_count(), 3);
+    let reserved = view.page(1).unwrap();
+    assert!(reserved.composed.is_some());
+    assert_eq!(reserved.lines().count(), 1);
+    let plate = ids(&view, LineRole::Cell(1, 0))[0];
+    assert_eq!(plate.location.page, 2);
+    assert!(view.fragment(plate.location).unwrap().floating);
+    Ok(())
+}

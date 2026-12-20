@@ -7,6 +7,9 @@ use std::sync::Arc;
 pub(crate) fn isolated_page(old: &Snapshot, id: BlockId, measured: &Measured, job: &Job<'_>) -> Result<Option<Page>> {
     let &[loc] = old.locations(id) else { return Ok(None) };
     let Some(page) = old.page(loc.page) else { return Ok(None) };
+    if page.composed.is_some() {
+        return Ok(None);
+    }
     let [column] = page.columns.as_ref() else { return Ok(None) };
     let Some(chapter) = old.chapter(id.chapter) else { return Ok(None) };
     let hard =

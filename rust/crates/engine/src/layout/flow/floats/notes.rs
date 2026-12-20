@@ -133,6 +133,11 @@ pub(super) fn reserve(
             if page as usize >= plan.max_pages {
                 return Err(Error::Limit("note pages"));
             }
+            if flow.fixed.contains_key(&(page as usize)) {
+                page += 1;
+                column = 0;
+                continue;
+            }
             let frame = (page, column);
             let band = space.slot(page, column);
             let current = stacks.get(&frame);

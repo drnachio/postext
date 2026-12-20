@@ -184,7 +184,9 @@ pub(super) fn set(
             let seg = &out.segs_u32[3 * index..];
             let f = &out.segs_f64[5 * index..];
             let flags = seg[2];
-            if flags & CJK_SEG_FLAG_AUTOSPACE != 0 {
+            // The kernel uses the same flag for inserted gaps and for
+            // authored aki spaces. Only inserted gaps are source-less.
+            if flags & CJK_SEG_FLAG_AUTOSPACE != 0 && seg[1] == 0 {
                 let piece = Piece::new(at..at, 0, 0, true, f[0]);
                 pieces.push(piece);
                 continue;

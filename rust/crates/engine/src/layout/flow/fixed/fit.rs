@@ -1,0 +1,470 @@
+//! Thread measured story pieces through physical frame columns.
+//! Keep the original fragment and line objects addressable throughout.
+use super::super::{Slice, append, fragment};
+use super::{ComposedPage, Content, Control, Geometry, Item, Job, Prepared, Set, Sheet, design, groups};
+use crate::{BlockId, Column, Diagnostic, Error, Point, Rect, Result, Transform};
+use crate::{ComposedFrame, Paragraph, PlacedLine, vdt::LineRole};
+use std::collections::BTreeMap;
+use std::ops::Range;
+use std::sync::Arc;
+
+const EPS: f64 = 0.01;
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+struct Cursor {
+    item: usize,
+    line: usize,
+}
+struct Piece {
+    item: usize,
+    lines: Range<usize>,
+    y: f64,
+    height: f64,
+}
+#[derive(Default)]
+struct Contents {
+    pieces: Vec<Piece>,
+    used: f64,
+    marks: Vec<(f64, Paragraph)>,
+}
+#[derive(Default)]
+struct BoxContent {
+    story: Option<usize>,
+    columns: Vec<Contents>,
+    from: Option<Arc<str>>,
+    to: Option<Arc<str>>,
+    overflow: f64,
+}
+fn depth(item: &Item, range: Range<usize>) -> f64 {
+    match &item.content {
+        Content::Inset(f) => f.depth(range),
+        Content::Text { paragraph, .. } => paragraph.lines[range].iter().map(|l| l.height).sum(),
+        Content::Display(d) => d.depth,
+        _ => 0.,
+    }
+}
+fn count(item: &Item) -> usize {
+    match &item.content {
+        Content::Inset(f) => f.rows(),
+        _ => item.lines(),
+    }
+}
+fn natural(story: &[Item]) -> f64 {
+    let mut total = 0.;
+    let mut after = 0.;
+    for item in story {
+        if let Content::Control(Control::Skip(px)) = item.content {
+            total += px;
+            continue;
+        }
+        if count(item) == 0 {
+            continue;
+        }
+        if total > 0. {
+            total += after + item.style.before
+        }
+        total += depth(item, 0..count(item));
+        after = item.style.after;
+    }
+    total
+}
+
+fn fill(story: &[Item], at: &mut Cursor, limit: f64, force: bool) -> Contents {
+    let mut out = Contents::default();
+    let mut after = 0.;
+    while let Some(item) = story.get(at.item) {
+        if let Content::Control(control) = &item.content {
+            at.item += 1;
+            match control {
+                Control::Break(_) if !force => break,
+                Control::Skip(d) => out.used += d,
+                _ => (),
+            }
+            continue;
+        }
+        let end = count(item);
+        if at.line == end {
+            at.item += 1;
+            at.line = 0;
+            continue;
+        }
+        let gap = if out.pieces.is_empty() { 0. } else { after + item.style.before };
+        let y = out.used + gap;
+        let available = limit - y;
+        let full = depth(item, at.line..end);
+        let mut stop = end;
+        let mut height = full;
+        if !force && full > available + EPS {
+            if !item.splittable() {
+                break;
+            }
+            let mut used = 0.;
+            stop = at.line;
+            while stop < end {
+                let next = used + depth(item, stop..stop + 1);
+                if next > available + EPS {
+                    break;
+                }
+                used = next;
+                stop += 1;
+            }
+            if stop < end {
+                stop = stop.min(end.saturating_sub(item.style.widows.max(1)));
+                if stop < at.line + item.style.orphans.max(1) {
+                    break;
+                }
+            }
+            height = depth(item, at.line..stop);
+        }
+        out.pieces.push(Piece { item: at.item, lines: at.line..stop, y, height });
+        out.used = y + height;
+        if stop < end {
+            at.line = stop;
+            break;
+        }
+        at.item += 1;
+        at.line = 0;
+        after = item.style.after;
+    }
+    out
+}
+
+pub(super) fn excess(story: &[Item], format: &super::Format, capacity: f64) -> f64 {
+    if format.count == 1 {
+        return (natural(story) - capacity).max(0.);
+    }
+    let mut at = Cursor::default();
+    for _ in 1..format.count {
+        fill(story, &mut at, capacity, false);
+    }
+    (fill(story, &mut at, capacity, true).used - capacity).max(0.)
+}
+fn id(source: &Prepared, k: usize, continuation: usize) -> Arc<str> {
+    let name = source.plan.template.frames()[k]["name"].as_str().unwrap_or_default();
+    let n = source.source.index;
+    if continuation == 0 { format!("cp{n}:{name}").into() } else { format!("cp{n}:{name}~{continuation}").into() }
+}
+fn turn(r: Rect, angle: f64) -> Transform {
+    if angle == 0. {
+        return Transform::IDENTITY;
+    }
+    let c = r.center();
+    let (sin, cos) = angle.to_radians().sin_cos();
+    Transform::translation(Point::new(-c.x, -c.y))
+        .then(Transform([cos, sin, -sin, cos, 0., 0.]))
+        .then(Transform::translation(c))
+}
+
+fn empty(n: usize) -> Vec<BoxContent> {
+    (0..n).map(|_| BoxContent::default()).collect()
+}
+
+fn collect(
+    input: &Prepared,
+    geometry: &Geometry<'_>,
+    stories: &[Vec<Item>],
+    rects: &[Rect],
+    diagnostics: &mut Vec<Diagnostic>,
+    job: &Job<'_>,
+    trials: &mut super::Trials<'_, '_>,
+) -> Result<Vec<Vec<BoxContent>>> {
+    let design = &input.plan.template;
+    let mut leaves = vec![empty(rects.len())];
+    for (s, story) in stories.iter().enumerate() {
+        let meta = &input.plan.stories[s];
+        let chain = design.chain(&meta.head);
+        if chain.is_empty() {
+            continue;
+        }
+        let mut at = Cursor::default();
+        let mut leaf = 0;
+        let mut prev = None::<(usize, usize)>;
+        loop {
+            job.cancel.check()?;
+            let first = at;
+            for (p, &k) in chain.iter().enumerate() {
+                if at.item >= story.len() && p > 0 {
+                    break;
+                }
+                let f = &design.frames()[k];
+                let end = p + 1 == chain.len();
+                let next_page = end && f["overflow"]["continueIn"] == "next-page";
+                let format = &input.formats[k];
+                let mode = format.body.writing;
+                let capacity = mode.depth(format.column(rects[k], 0));
+                let mut limit = capacity;
+                if format.count > 1 {
+                    let grid = format.body.text.leading.max(1.);
+                    limit = capacity.min((natural(story) / format.count as f64 / grid - 1e-8).ceil() * grid);
+                }
+                let mut content = BoxContent { story: Some(s), ..BoxContent::default() };
+                let start = at;
+                for column in 0..format.count {
+                    let last = column + 1 == format.count;
+                    let force = end && !next_page && last;
+                    let top = if leaf > 0 && start == first && column == 0 {
+                        trials.mark(geometry.styles, format, f, true, input.at + leaf)?
+                    } else {
+                        None
+                    };
+                    let inset = top.as_ref().map_or(0., |p| p.depth);
+                    let before = at;
+                    let space = if last { capacity } else { limit };
+                    let mut laid = fill(story, &mut at, space - inset, force);
+                    if next_page
+                        && last
+                        && at.item < story.len()
+                        && let Some(mark) = trials.mark(geometry.styles, format, f, false, input.at + leaf + 2)?
+                    {
+                        if laid.used + inset + mark.depth > space + EPS {
+                            at = before;
+                            laid = fill(story, &mut at, space - inset - mark.depth, false);
+                        }
+                        if !laid.pieces.is_empty() {
+                            let y = inset + laid.used;
+                            laid.used += mark.depth;
+                            laid.marks.push((y, mark));
+                        }
+                    }
+                    if !laid.pieces.is_empty()
+                        && let Some(mark) = top
+                    {
+                        for part in &mut laid.pieces {
+                            part.y += inset
+                        }
+                        laid.used += inset;
+                        laid.marks.insert(0, (0., mark));
+                    }
+                    content.overflow = content.overflow.max((laid.used - capacity) * format.scale);
+                    content.columns.push(laid);
+                }
+                if next_page && first == at && at.item < story.len() {
+                    // A non-splittable item larger than every slot must
+                    // make progress and remain visible to preflight.
+                    let last = content.columns.last_mut().unwrap();
+                    *last = fill(story, &mut at, capacity, true);
+                    content.overflow = content.overflow.max((last.used - capacity) * format.scale);
+                }
+                if content.overflow > EPS {
+                    let message = format!("{} exceeds its frame by {:.3} px", meta.head, content.overflow);
+                    diagnostics.push(Diagnostic::warning("frame-overflow", message).at(input.source.fence.range));
+                }
+                if start != at {
+                    if let Some((old_page, old_frame)) = prev {
+                        let previous: &mut BoxContent = &mut leaves[old_page][old_frame];
+                        previous.to = Some(id(input, k, leaf));
+                        content.from = Some(id(input, old_frame, old_page));
+                    }
+                    prev = Some((leaf, k));
+                }
+                leaves[leaf][k] = content;
+            }
+            if at.item >= story.len() {
+                break;
+            }
+            if at == first {
+                return Err(Error::Layout("a composed story made no progress".into()));
+            }
+            if leaves.len() >= geometry.max_pages {
+                return Err(Error::Limit("pages"));
+            }
+            leaf += 1;
+            if leaf == leaves.len() {
+                leaves.push(empty(rects.len()))
+            }
+        }
+    }
+    Ok(leaves)
+}
+
+struct SheetBuilder<'a> {
+    input: &'a Prepared,
+    geometry: &'a Geometry<'a>,
+    rects: &'a [Rect],
+    stories: &'a [Vec<Item>],
+    continuation: usize,
+    half: Option<usize>,
+}
+impl SheetBuilder<'_> {
+    fn build(&self, boxes: &[BoxContent]) -> Sheet {
+        let input = self.input;
+        let design = &input.plan.template;
+        let source = &input.source;
+        let mut frames = vec![];
+        let mut fragments = vec![];
+        let mut columns = vec![];
+        let mut order = vec![];
+        let mut names = BTreeMap::new();
+        let chapter = input.chapter;
+        for (k, f) in design.frames().iter().enumerate() {
+            let content = &boxes[k];
+            let mut r = self.rects[k];
+            if let Some(half) = self.half {
+                let right = r.center().x >= input.page.width;
+                if right != (half == 1) {
+                    continue;
+                }
+                if right {
+                    r.x -= input.page.width;
+                }
+            }
+            let start = fragments.len();
+            let from = columns.len();
+            let format = &input.formats[k];
+            let angle = f["rotate"].as_f64().unwrap_or_default();
+            let transform = turn(r, angle);
+            let scale = format.scale;
+            let content_transform =
+                Transform([scale, 0., 0., scale, (1. - scale) * r.x, (1. - scale) * r.y]).then(transform);
+            let mut marks = vec![];
+            let mode = format.body.writing;
+            for n in 0..format.count {
+                let index = columns.len();
+                let bounds = format.column(r, n);
+                let mut ids = Vec::new();
+                let mut used = 0.;
+                if let Some(story) = content.story
+                    && let Some(data) = content.columns.get(n)
+                {
+                    used = data.used;
+                    let space = (mode.depth(bounds) - used).max(0.);
+                    let shift = match f["verticalAlign"].as_str() {
+                        Some("middle") => space / 2.,
+                        Some("bottom") => space,
+                        _ => 0.,
+                    };
+                    let gap = if f["verticalAlign"] == "justify" && data.pieces.len() > 1 {
+                        space / (data.pieces.len() - 1) as f64
+                    } else {
+                        0.
+                    };
+                    for (d, mark) in &data.marks {
+                        let mut y = *d + shift;
+                        for line in mark.lines.iter() {
+                            let area = mode.physical(bounds, line.offset, y, line.natural, line.height);
+                            marks.push(PlacedLine { bounds: area, line: line.clone(), role: LineRole::Generated });
+                            y += line.height;
+                        }
+                    }
+                    for (piece_number, part) in data.pieces.iter().enumerate() {
+                        let item = &self.stories[story][part.item];
+                        let slice = Slice {
+                            item: part.item,
+                            page: input.at,
+                            column: index,
+                            lines: part.lines.clone(),
+                            y: part.y + shift + gap * piece_number as f64,
+                            depth: part.height,
+                            wide: false,
+                            floating: false,
+                        };
+                        let placement = fragment(self.geometry, item, &slice, bounds);
+                        append(self.geometry, item, &slice, placement, &mut ids, &mut fragments);
+                    }
+                }
+                columns.push(Column {
+                    band: frames.len(),
+                    spanning: false,
+                    index,
+                    bounds,
+                    flow_bounds: bounds,
+                    used,
+                    fragments: ids.into(),
+                });
+            }
+            for fragment in &mut fragments[start..] {
+                fragment.transform = fragment.transform.then(content_transform);
+            }
+            let story = content.story.map(|s| &input.plan.stories[s]);
+            let fence = story.and_then(|s| s.fence).map(|index| BlockId { chapter, index });
+            let key =
+                fragments[start..].iter().map(|f| f.block.index).min().or(fence.map(|b| b.index)).unwrap_or(usize::MAX);
+            order.push((key, frames.len()));
+            let name: Arc<str> = f["name"].as_str().unwrap_or_default().into();
+            names.insert(name.clone(), frames.len());
+            frames.push(ComposedFrame {
+                id: id(input, k, self.continuation),
+                name,
+                config_path: f["configPath"].as_str().unwrap_or_default().into(),
+                style: design::nonempty(&f["style"]).map(Arc::from),
+                rect: r,
+                fence,
+                rotate: angle,
+                writing: mode,
+                transform,
+                layer: f["layer"].as_f64().unwrap_or(1.),
+                scale,
+                panel: format.panel.as_ref().map(|p| p.place(r, self.continuation)),
+                content_transform,
+                marks: marks.into(),
+                overflow: content.overflow,
+                continued_from: content.from.clone(),
+                continues_to: content.to.clone(),
+                columns: from..columns.len(),
+                fragments: start..fragments.len(),
+            });
+        }
+        let mut paint = (0..frames.len()).collect::<Vec<_>>();
+        paint.sort_by(|&a, &b| frames[a].layer.total_cmp(&frames[b].layer));
+        order.sort_unstable();
+        let reading = order.into_iter().map(|(_, i)| i).collect::<Vec<_>>();
+        let base = source.fence.range.start.utf16;
+        let sources = source
+            .fence
+            .sources
+            .iter()
+            .map(|(key, r)| (key.clone(), r.start.utf16 - base..r.end.utf16 - base))
+            .collect();
+        let info = ComposedPage {
+            template: design.id().into(),
+            config_path: design.path().into(),
+            index: source.index,
+            first: BlockId { chapter, index: source.blocks.start },
+            last: BlockId { chapter, index: source.blocks.end - 1 },
+            attrs: source.fence.attrs.clone().into(),
+            sources: Arc::new(sources),
+            continuation: self.continuation,
+            half: self.half,
+            frames: frames.into(),
+            paint_order: paint.into(),
+            reading_order: reading.into(),
+            names,
+        };
+        Sheet { style: input.page.clone(), info: info.into(), columns: columns.into(), fragments: fragments.into() }
+    }
+}
+pub(super) fn place(
+    input: &mut Prepared,
+    geometry: &Geometry<'_>,
+    stories: &mut [Vec<Item>],
+    diagnostics: &mut Vec<Diagnostic>,
+    job: &Job<'_>,
+    trials: &mut super::Trials<'_, '_>,
+) -> Result<Set> {
+    super::panels::prepare(input, geometry.styles, trials, job)?;
+    let template = &input.plan.template;
+    let mut heights = vec![0.; template.frames().len()];
+    for (s, story) in stories.iter().enumerate() {
+        if let Some(k) = template.frame_index(&input.plan.stories[s].head) {
+            let style = &input.formats[k];
+            heights[k] = natural(story) / style.count as f64 + style.padding.top + style.padding.bottom;
+        }
+    }
+    let areas = design::areas(&input.page, template, input.at, geometry.styles.body.text.size);
+    let rects = groups::solve(areas, template, &heights);
+    let spread = template.spread();
+    trials.adjust(input, stories, &rects, job)?;
+    let leaves = collect(input, geometry, stories, &rects, diagnostics, job, trials)?;
+    let mut pages = vec![];
+    for (continuation, boxes) in leaves.iter().enumerate() {
+        for n in 0..if spread { 2 } else { 1 } {
+            job.cancel.check()?;
+            if pages.len() >= geometry.max_pages {
+                return Err(Error::Limit("pages"));
+            }
+            let sheet =
+                SheetBuilder { input, geometry, stories, rects: &rects, continuation, half: spread.then_some(n) };
+            pages.push(sheet.build(boxes));
+        }
+    }
+    Ok(Set { spread, pages })
+}

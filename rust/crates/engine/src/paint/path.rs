@@ -90,6 +90,30 @@ pub struct GlyphCache {
     bytes: usize,
     limit: usize,
 }
+pub(crate) fn rounded(box_: crate::Rect, radius: f64, border: f64) -> Arc<[crate::PathElement]> {
+    use crate::{PathElement::*, Point};
+    let x = border * 0.5;
+    let r = (radius - x).max(0.);
+    if r == 0. {
+        return Arc::default();
+    }
+    let w = box_.width - x;
+    let h = box_.height - x;
+    let a = r * (1. - 0.5522847498307936);
+    let p = |x, y| Point::new(x + box_.x, y + box_.y);
+    Arc::from([
+        Move(p(x + r, x)),
+        Line(p(w - r, x)),
+        Cubic(p(w - a, x), p(w, x + a), p(w, x + r)),
+        Line(p(w, h - r)),
+        Cubic(p(w, h - a), p(w - a, h), p(w - r, h)),
+        Line(p(x + r, h)),
+        Cubic(p(x + a, h), p(x, h - a), p(x, h - r)),
+        Line(p(x, x + r)),
+        Cubic(p(x, x + a), p(x + a, x), p(x + r, x)),
+        Close,
+    ])
+}
 fn cost(path: &[PathElement]) -> usize {
     // Include a fixed charge for empty paths and the two index entries.
     std::mem::size_of_val(path).saturating_add(96)

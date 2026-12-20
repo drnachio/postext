@@ -27,8 +27,50 @@ fn view(doc: &Snapshot) -> Value {
                     json!([l.line.text.as_ref(), range.start, range.end, rect(l.bounds)])
                 })
                 .collect::<Vec<_>>();
-            json!({"index":p.index,"pageLabel":p.label.as_ref(),"width":p.bounds.width,"height":p.bounds.height,
-            "contentArea":rect(p.content),"lines":text,"frames":[]})
+            let mut out=json!({"index":p.index,"pageLabel":p.label.as_ref(),"width":p.bounds.width,"height":p.bounds.height,
+            "contentArea":rect(p.content),"lines":text,"frames":[]});
+            let Some(sheet)=&p.composed else {return out};
+            let span=doc.page_source(p.index).unwrap();
+            out["template"]=sheet.template.as_ref().into();
+            out["role"]="composed".into();
+            out["fenceIndex"]=sheet.index.into();
+            out["configPath"]=sheet.config_path.as_ref().into();
+            out["attrs"]=json!(sheet.attrs.as_ref());
+            out["sourceStart"]=span.start.utf16.into();
+            out["sourceEnd"]=span.end.utf16.into();
+            let mut sources=json!({});
+            for key in sheet.attrs.keys(){
+                if let Some(r)=doc.page_attribute(p.index,key){
+                    sources[key]=json!({"sourceStart":r.start.utf16,"sourceEnd":r.end.utf16});
+                }
+            }
+            out["attrSources"]=sources;
+            let ids=|indices:&[usize]|json!(indices.iter().map(|&i|sheet.frames[i].id.as_ref()).collect::<Vec<_>>());
+            out["paint"]=ids(&sheet.paint_order);
+            out["read"]=ids(&sheet.reading_order);
+            out["frames"]=Value::Array(sheet.frames.iter().map(|frame|{
+                let (axes,rotate)=frame.exchange_axes(doc.styles().page.writing);
+                let mut lines=vec![];
+                for f in &p.fragments[frame.fragments.clone()]{
+                    // Exchange uses a placeholder line for the physical image
+                    // and stores list markers outside the paragraph's line array.
+                    if let Some(postext_engine::vdt::Object::Image(img))=f.object.as_deref(){
+                        let b=axes.bounds(img.bounds);
+                        lines.push(json!(["",null,null,rect(b),b.y,false]));
+                    }
+                    for l in f.lines.iter().filter(|l|l.role!=postext_engine::vdt::LineRole::Marker){
+                        let range=doc.line_source(f,l).map(|r|r.utf16()).unwrap_or_default();
+                        let b=axes.bounds(l.bounds);
+                        lines.push(json!([l.line.text.as_ref(),range.start,range.end,rect(b),b.y+l.exchange_baseline(doc.fonts()),l.line.hyphenated]));
+                    }
+                }
+                let span=doc.frame_source(p.index,&frame.name);
+                json!({"name":frame.name.as_ref(),"id":frame.id.as_ref(),"rect":rect(axes.bounds(frame.rect)),"configPath":frame.config_path.as_ref(),
+                    "rotate":rotate,"layer":frame.layer,"scale":frame.scale,"overflowPx":frame.overflow,"styleId":frame.style.as_deref(),
+                    "continuedFrom":frame.continued_from.as_deref(),"continuesTo":frame.continues_to.as_deref(),
+                    "sourceStart":span.map(|s|s.start.utf16),"sourceEnd":span.map(|s|s.end.utf16),"lines":lines})
+            }).collect());
+            out
         })
         .collect::<Vec<_>>();
     let diagnostics = doc.diagnostics().iter().map(|d| d.code).collect::<Vec<_>>();
@@ -94,7 +136,21 @@ fn bench(engine: &Engine, req: &Value, rounds: usize) -> Result<Value> {
     )
 }
 fn main() -> Result<()> {
-    let engine = Engine::with_fonts(support::fonts()?);
+    let mut fonts = support::fonts()?;
+    // Separate diagnostic run for the very same inputs, binding every
+    // requested family to a real, explicitly chosen set of font files.
+    if let Some(path) = std::env::args().skip_while(|a| a != "--aliases").nth(1) {
+        let names: Vec<String> = serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
+        let base = fonts.clone();
+        for name in names {
+            for (_, face) in base.iter().filter(|(_, f)| f.descriptor().family.as_ref() == "EB Garamond") {
+                let mut descriptor = face.descriptor().clone();
+                descriptor.family = name.as_str().into();
+                fonts.register(descriptor, face.bytes().clone())?;
+            }
+        }
+    }
+    let engine = Engine::with_fonts(fonts);
     let measure = std::env::args().any(|a| a == "--time");
     let count = if std::env::args().any(|a| a == "--smoke") { 2 } else { 101 };
     for line in io::stdin().lock().lines() {

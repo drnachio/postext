@@ -118,7 +118,7 @@ impl Snapshot {
         }
         let mut best = None;
         let mut distance = f64::INFINITY;
-        for (fragment, f) in self.page(page)?.fragments.iter().enumerate() {
+        for (fragment, f) in self.page(page)?.painted_fragments().rev() {
             if inside && !f.transform.inverse().is_some_and(|t| f.bounds.contains(t.apply(point))) {
                 continue;
             }
@@ -144,7 +144,7 @@ impl Snapshot {
         if !finite(point) {
             return None;
         }
-        for (fragment, f) in self.page(page)?.fragments.iter().enumerate().rev() {
+        for (fragment, f) in self.page(page)?.painted_fragments().rev() {
             let Some(inverse) = f.transform.inverse() else { continue };
             let local = inverse.apply(point);
             let location = Location { page, fragment };

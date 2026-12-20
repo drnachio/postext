@@ -331,6 +331,65 @@ The list of stories follows the first occurrence of their content or
 empty styled fence. `PagePlan::loose` preserves any remaining content.
 The plan contains no measured lines or final page positions.
 
+### Read final frame geometry in a native snapshot
+
+The paginator reserves template sheets in the same page stream as
+flowing text. A `Page` with `composed` set can contain empty frames and
+can own one half of a spread. Keep the snapshot while reading its
+slices. No interchange payload is produced.
+
+```rust
+use postext_engine::{Engine, Point, Result};
+
+fn inspect_frames(project: &[u8], index: usize, pt: Point) -> Result<()> {
+    let engine = Engine::new();
+    let snapshot = engine.compose(&engine.open(project)?)?;
+    let Some(page) = snapshot.page(index) else { return Ok(()) };
+    let Some(sheet) = &page.composed else { return Ok(()) };
+    for frame in sheet.reading() {
+        let span = snapshot.frame_source(index, &frame.name);
+        println!("{} {:?} {:?}", frame.id, frame.bounds(), span);
+        for fragment in page.frame_content(&frame.name).unwrap_or_default() {
+            for line in fragment.lines.iter() {
+                let area = fragment.transform.bounds(line.bounds);
+                let source = snapshot.line_source(fragment, line);
+                println!("{area:?} {source:?}");
+            }
+        }
+    }
+    if let Some(top) = page.frame_at(pt) {
+        println!("{} {:?}", top.name, snapshot.hit_test(index, pt));
+    }
+    Ok(())
+}
+```
+
+The stable address for a query is the snapshot, physical page and
+frame name. Generated IDs are local to the chapter and can change
+after source reordering. Resolve offsets on the snapshot where the
+selection was made. `page_source` includes the fence and
+`page_attribute` returns the span of a specific authored value.
+Frame ranges index the page's columns and fragments. Read
+`reading_fragments` for text and `painted_fragments` for stacking.
+A topmost empty frame can receive a frame hit without a text caret.
+
+The frame rectangle and its rotation describe the outer box.
+`content_transform` also applies the fit scale. A fragment's transform
+already includes both, so apply it once. Vertical forms have physical
+axes in memory. Use `exchange_axes` and `PlacedLine::exchange_baseline`
+to present them in logical 1.x coordinates. Continuation labels are
+separate from authored text. Frame backgrounds, borders, tabs and
+titles are available on `panel` and emitted by the display list.
+
+This is an incremental port. A fit trial operates on an independent
+text story and retains the original size in the paragraph cache.
+Multi-width threads, continuation to a different design, nested
+groups, page artwork and full production paint are still under
+differential testing. The engine can keep and report overflowing
+content. Register the actual faces and check font substitutions
+before comparing two publications. For strict font checks set
+`EngineOptions::strict_fonts` before creating the session.
+
 ## Compose and inspect a publication
 
 ```rust

@@ -270,6 +270,16 @@ impl Catalog {
     pub fn issues(&self) -> &[Issue] {
         &self.issues
     }
+    pub(crate) fn has_variants(&self, id: &str) -> bool {
+        let Some(mut index) = self.ids.get(id).copied().filter(|&i| !self.entries[i].cyclic) else { return false };
+        loop {
+            if self.settings["pageTemplates"][index]["variants"].is_object() {
+                return true;
+            }
+            let Some(next) = self.entries[index].parent else { return false };
+            index = next;
+        }
+    }
     /// Declared templates, in source order. Skips shadowed definitions.
     pub fn ids(&self) -> impl Iterator<Item = &str> {
         array(&self.settings["pageTemplates"]).iter().enumerate().filter_map(|(i, t)| {

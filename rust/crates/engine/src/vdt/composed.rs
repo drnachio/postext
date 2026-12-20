@@ -1,0 +1,207 @@
+//! Placed pages refer to the same physical fragments and original
+//! blocks as ordinary flow. Offsets are resolved through the snapshot,
+//! so a retained page can survive edits before the owning fence.
+use super::{Fragment, Page, PlacedLine, VisualDocument};
+use crate::{BlockId, Point, Rect, SourceRange, Transform, markup::Attributes};
+use std::collections::BTreeMap;
+use std::ops::Range;
+use std::sync::Arc;
+
+/// A filled or stroked surface in unrotated page coordinates.
+#[derive(Clone, Debug, PartialEq)]
+pub struct FrameSurface {
+    /// Physical bounds before the frame rotation.
+    pub bounds: Rect,
+    /// Optional rounded outline. An empty path denotes a rectangle.
+    pub outline: Arc<[crate::PathElement]>,
+    /// Base paint including opacity.
+    pub fill: crate::Color,
+    /// Optional outline ink and width.
+    pub border: Option<(crate::Color, f64)>,
+}
+/// Resolved frame furniture. It has a separate transform from fitted text.
+#[derive(Clone, Debug, PartialEq)]
+pub struct FramePanel {
+    /// Background, outline, stripe and tab, in stacking order.
+    pub surfaces: Arc<[FrameSurface]>,
+    /// Tab wording, with its own face and position.
+    pub label: Option<PlacedLine>,
+    /// Title lines, before the first block in this frame.
+    pub title: Arc<[PlacedLine]>,
+}
+
+/// One frame on a composed sheet. A continuation has its own identity.
+/// Geometry uses document pixels at the page resolution, before zoom.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ComposedFrame {
+    /// Identifier local to this chapter, including any continuation suffix.
+    pub id: Arc<str>,
+    /// Effective name, including any module prefix or repeated grid index.
+    pub name: Arc<str>,
+    /// JSON pointer of the design declaration in the original configuration.
+    pub config_path: Arc<str>,
+    /// Frame appearance, if any.
+    pub style: Option<Arc<str>>,
+    /// Opening source marker for a story delivered by a frame fence.
+    pub fence: Option<BlockId>,
+    /// Frame in page coordinates before rotation.
+    pub rect: Rect,
+    /// Actual physical axes used for text and hit testing.
+    pub writing: crate::WritingMode,
+    /// Clockwise rotation in degrees.
+    pub rotate: f64,
+    /// Mapping from unturned page coordinates to the final page.
+    pub transform: Transform,
+    /// Drawing layer. Ties are settled by the page paint order.
+    pub layer: f64,
+    /// Applied text fitting factor, one at the authored size.
+    pub scale: f64,
+    /// Unscaled tab, title and shape geometry.
+    pub panel: Option<Arc<FramePanel>>,
+    /// Mapping for line and column geometry, including fitting and rotation.
+    pub content_transform: Transform,
+    /// Repeated continuation furniture. Excluded from the source and reading order.
+    pub marks: Arc<[PlacedLine]>,
+    /// Unaccommodated depth in document pixels.
+    pub overflow: f64,
+    /// Previous frame in a threaded story, if content crossed the boundary.
+    pub continued_from: Option<Arc<str>>,
+    /// Next frame receiving actual content.
+    pub continues_to: Option<Arc<str>>,
+    /// Indices in [Page::columns], in logical order.
+    pub columns: Range<usize>,
+    /// Indices in [Page::fragments], including any nested content.
+    pub fragments: Range<usize>,
+}
+impl ComposedFrame {
+    /// Map physical, unrotated line coordinates to the logical box
+    /// used by the 1.x exchange VDT on a page with the supplied axes.
+    /// The second result is the rotation of the exchange frame. Native
+    /// renderers already have physical axes and use the fragments directly.
+    pub fn exchange_axes(&self, page: crate::WritingMode) -> (Transform, f64) {
+        if self.writing.vertical() == page.vertical() {
+            return (Transform::IDENTITY, self.rotate);
+        }
+        let c = self.rect.center();
+        let sign = if self.writing.vertical() { 1. } else { -1. };
+        let map = Transform([0., -sign, sign, 0., c.x - sign * c.y, c.y + sign * c.x]);
+        (map, self.rotate + sign * 90.)
+    }
+    /// Page-aligned bounding box, including rotation.
+    pub fn bounds(&self) -> Rect {
+        self.transform.bounds(self.rect)
+    }
+    /// Test the frame itself, excluding empty corners of its rotated bounds.
+    pub fn contains(&self, point: Point) -> bool {
+        self.rect.width > 0.
+            && self.rect.height > 0.
+            && self.transform.inverse().is_some_and(|t| self.rect.contains(t.apply(point)))
+    }
+}
+
+/// A physical page composed from a template. A spread shares one
+/// authored fence between its two facing pages.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ComposedPage {
+    /// Effective design identifier.
+    pub template: Arc<str>,
+    /// JSON pointer to the design.
+    pub config_path: Arc<str>,
+    /// Zero-based ordinal of the page fence within its chapter.
+    pub index: usize,
+    /// Opening page marker.
+    pub first: BlockId,
+    /// Closing page marker, including a recovered one.
+    pub last: BlockId,
+    /// Authored page attributes, including label and other custom values.
+    pub attrs: Arc<Attributes>,
+    /// UTF-16 ranges relative to the opener's start.
+    pub(crate) sources: Arc<BTreeMap<String, Range<usize>>>,
+    /// Zero for the initial page, then one per continuation sheet.
+    pub continuation: usize,
+    /// Facing half of a spread, zero for left and one for right.
+    pub half: Option<usize>,
+    /// Frames in layout order. Empty frames remain queryable.
+    pub frames: Arc<[ComposedFrame]>,
+    /// Indices into [Self::frames] from back to front.
+    pub paint_order: Arc<[usize]>,
+    /// Indices into [Self::frames] ordered by logical story position.
+    pub reading_order: Arc<[usize]>,
+    pub(crate) names: BTreeMap<Arc<str>, usize>,
+}
+impl ComposedPage {
+    /// Find a placed frame by its effective name without rescanning the sheet.
+    pub fn frame(&self, name: &str) -> Option<&ComposedFrame> {
+        self.frames.get(*self.names.get(name)?)
+    }
+    /// Frames containing this point, frontmost first. Includes empty boxes.
+    pub fn frames_at(&self, point: Point) -> impl Iterator<Item = &ComposedFrame> {
+        self.paint_order.iter().rev().filter_map(|&i| self.frames.get(i)).filter(move |f| f.contains(point))
+    }
+    /// Frames in logical order, independently of stacking.
+    pub fn reading(&self) -> impl Iterator<Item = &ComposedFrame> {
+        self.reading_order.iter().filter_map(|&i| self.frames.get(i))
+    }
+}
+impl Page {
+    fn ordered(&self, paint: bool) -> impl DoubleEndedIterator<Item = (usize, &Fragment)> {
+        let flowing = self.composed.is_none().then_some(0..self.fragments.len()).into_iter().flatten();
+        let fixed = self.composed.iter().flat_map(move |sheet| {
+            let order = if paint { &sheet.paint_order } else { &sheet.reading_order };
+            order.iter().flat_map(|&i| sheet.frames[i].fragments.clone())
+        });
+        flowing.chain(fixed).filter_map(|i| self.fragments.get(i).map(|f| (i, f)))
+    }
+    /// Physical stacking order with the original fragment indices.
+    pub fn painted_fragments(&self) -> impl DoubleEndedIterator<Item = (usize, &Fragment)> {
+        self.ordered(true)
+    }
+    /// Logical order of stories and their columns, retaining fragment indices.
+    pub fn reading_fragments(&self) -> impl DoubleEndedIterator<Item = (usize, &Fragment)> {
+        self.ordered(false)
+    }
+    /// Topmost composed frame covering a point, even when it has no text.
+    pub fn frame_at(&self, point: Point) -> Option<&ComposedFrame> {
+        self.composed.as_ref()?.frames_at(point).next()
+    }
+    /// Named frame containing this page-local fragment index.
+    pub fn frame_of(&self, index: usize) -> Option<&ComposedFrame> {
+        let sheet = self.composed.as_ref()?;
+        sheet.frames.iter().find(|frame| frame.fragments.contains(&index))
+    }
+    /// Fragments within a named frame, in reading order.
+    pub fn frame_content(&self, name: &str) -> Option<&[Fragment]> {
+        let frame = self.composed.as_ref()?.frame(name)?;
+        self.fragments.get(frame.fragments.clone())
+    }
+}
+impl VisualDocument {
+    /// Full original source of a composed page, including its fences.
+    pub fn page_source(&self, index: usize) -> Option<SourceRange> {
+        let page = self.page(index)?.composed.as_ref()?;
+        let first = self.source(page.first)?;
+        Some(SourceRange { end: self.source(page.last)?.end, ..first })
+    }
+    /// Original source span of a page attribute, excluding quotes.
+    pub fn page_attribute(&self, index: usize, key: &str) -> Option<SourceRange> {
+        let page = self.page(index)?.composed.as_ref()?;
+        self.source_units(page.first, page.sources.get(key)?.clone())
+    }
+    /// Covering interval of the original blocks in a named frame. For
+    /// disjoint selections, visit the individual [Self::fragment_source]
+    /// or [Self::line_source] ranges of [Page::frame_content].
+    pub fn frame_source(&self, index: usize, name: &str) -> Option<SourceRange> {
+        let page = self.page(index)?;
+        let frame = page.composed.as_ref()?.frame(name)?;
+        let content = page.fragments.get(frame.fragments.clone())?;
+        let mut spans = content.iter().filter_map(|f| self.fragment_source(f));
+        let Some(mut span) = spans.next() else { return self.source(frame.fence?) };
+        for r in spans {
+            if r.chapter == span.chapter {
+                span.start = span.start.min(r.start);
+                span.end = span.end.max(r.end);
+            }
+        }
+        Some(span)
+    }
+}

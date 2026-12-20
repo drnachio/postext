@@ -2,6 +2,8 @@
 //! a single immutable revision. Tree and page clones share their storage.
 //! Text positions refer to the unmodified Markdown of the owning chapter
 //! or the local resource field identified by [LineRole].
+mod composed;
+pub use composed::{ComposedFrame, ComposedPage, FramePanel, FrameSurface};
 mod model;
 mod reading;
 pub(crate) mod reference;

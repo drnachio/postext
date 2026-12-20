@@ -1,0 +1,275 @@
+//! Public in-process layout, without a DOM, a host callback or a rasterizer.
+use postext_engine::{Chapter, Document, Edit, Engine, Page, Point, Rect, Session, Snapshot, Target};
+use serde_json::{Value, json};
+const FONT: &[u8] = include_bytes!("../../../../packages/postext-cli/fonts/EBGaramond-400.ttf");
+fn engine() -> Engine {
+    let mut engine = Engine::new();
+    engine.register_font("EB Garamond", FONT).unwrap();
+    engine
+}
+fn book(text: &str, designs: Value) -> Document {
+    Document::book(
+        "Atlas",
+        "en",
+        vec![Chapter::new("x.md", "Demo", text)],
+        json!({
+            "pageTemplates":designs,"layout":{"layoutType":"single"},"bodyText":{"hyphenation":{"enabled":false}}
+        }),
+    )
+    .unwrap()
+}
+fn session(text: &str, frames: Value) -> Session {
+    engine().session(book(text, json!([{"id":"p","frames":frames}]))).unwrap()
+}
+fn frame(name: &str) -> Value {
+    json!({"name":name,"width":{"value":480,"unit":"px"},"height":{"value":240,"unit":"px"}})
+}
+fn body() -> Value {
+    let mut f = frame("body");
+    f["flow"] = true.into();
+    f
+}
+fn prepared() -> Value {
+    let mut other = frame("side");
+    other["placement"] = json!({"anchor":{"to":"#body","edge":"right-of"},"offset":{"x":{"value":30,"unit":"px"}}});
+    json!([body(), other])
+}
+fn words(p: &Page) -> Vec<&str> {
+    p.lines().map(|(_, l)| l.line.text.as_ref()).collect()
+}
+fn first(view: &Snapshot) -> &Page {
+    view.page(0).unwrap()
+}
+
+#[test]
+fn a_named_sheet_between_flowing_pages_keeps_dual_source_coordinates() {
+    let text =
+        "Before.\n\n::::page{template=p title=\"Á🪶\"}\n:::frame{slot=side}\nRight.\n:::\n\nLeft.\n::::\n\nAfter.";
+    let mut worker = session(text, prepared());
+    let view = worker.compose().unwrap();
+    assert_eq!(view.page_count(), 3);
+    assert_eq!(words(first(&view)), ["Before."]);
+    let p = view.page(1).unwrap();
+    assert_eq!(p.number, 2);
+    assert_eq!(words(p), ["Right.", "Left."]);
+    assert_eq!(words(view.page(2).unwrap()), ["After."]);
+    let page = p.composed.as_ref().unwrap();
+    assert_eq!(page.index, 0);
+    assert_eq!(&*page.template, "p");
+    let l = page.frame("body").unwrap();
+    let r = page.frame("side").unwrap();
+    assert_eq!(l.rect, Rect::new(p.content.x, p.content.y, 480., 240.));
+    assert_eq!(r.rect.x, l.rect.right() + 30.);
+    assert_eq!(p.frame_of(r.fragments.start).unwrap(), r);
+    assert_eq!(p.frame_at(r.rect.center()), Some(r));
+    assert_eq!(&text[view.frame_source(1, "side").unwrap().bytes()], "Right.");
+    assert_eq!(&text[view.frame_source(1, "body").unwrap().bytes()], "Left.");
+    let title = view.page_attribute(1, "title").unwrap();
+    assert_eq!(&text[title.bytes()], "Á🪶");
+    assert_eq!(title.utf16().len(), 3);
+    assert_eq!(
+        &text[view.page_source(1).unwrap().bytes()],
+        text.split_once("\n\n").unwrap().1.split("\n\nAfter.").next().unwrap()
+    );
+    assert_eq!(page.reading().map(|f| &*f.id).collect::<Vec<_>>(), ["cp0:side", "cp0:body"]);
+    assert_eq!(page.paint_order.as_ref(), [0, 1]);
+    let line = &p.frame_content("side").unwrap()[0].lines[0];
+    let hit = view.hit_test(1, line.bounds.center()).unwrap();
+    assert_eq!(hit.block, p.frame_content("side").unwrap()[0].block);
+    assert!(matches!(hit.target, Target::Text(_)));
+}
+
+#[test]
+fn empty_spread_reserves_facing_pages_and_honors_the_physical_limit() {
+    let text = "::::page{template=p spread}\n::::";
+    let doc = book(text, json!([{"id":"p","spread":true,"frames":[body()]}]));
+    let mut engine = engine();
+    let view = engine.compose(&doc).unwrap();
+    assert_eq!(view.page_count(), 3);
+    assert!(first(&view).composed.is_none());
+    for half in 0..2 {
+        let p = view.page(half + 1).unwrap();
+        assert_eq!(p.composed.as_ref().unwrap().half, Some(half));
+        assert!(p.fragments.is_empty());
+        assert_eq!(view.page_source(half + 1).unwrap().bytes(), 0..text.len());
+    }
+    engine.options_mut().max_pages = 2;
+    assert!(matches!(engine.compose(&doc), Err(postext_engine::Error::Limit("pages"))));
+}
+
+#[test]
+fn rotation_and_stacking_are_shared_by_drawing_and_hit_tests() {
+    let mut top = body();
+    top["rotate"] = 30.into();
+    top["layer"] = 5.into();
+    let text = "::::page{template=p}\n:::frame{slot=side}\nUnder.\n:::\n\nOver.\n::::";
+    let view = session(text, json!([top, frame("side")])).compose().unwrap();
+    let p = first(&view);
+    let r = p.composed.as_ref().unwrap().frame("body").unwrap();
+    let center = r.rect.center();
+    assert!(r.contains(center));
+    assert!(!r.contains(r.bounds().origin()));
+    assert_eq!(p.frame_at(center).unwrap(), r);
+    let above = p.frame_content("body").unwrap().first().unwrap();
+    let point = above.transform.apply(above.lines[0].bounds.center());
+    let hit = view.hit_test(0, point).unwrap();
+    assert_eq!(hit.block, above.block);
+    assert_eq!(view.caret_at(0, point).unwrap().position().chapter, 0);
+    assert_eq!(p.painted_fragments().next_back().unwrap().1.block, above.block);
+    assert!(p.frame_at(Point::new(-1., 0.)).is_none());
+}
+
+#[test]
+fn same_width_edit_retains_other_sheets_and_matches_a_fresh_book() {
+    let text =
+        "::::page{template=p}\nNorth.\n::::\n::::page{template=p}\nEast.\n::::\n::::page{template=p}\nSouth.\n::::";
+    let mut worker = session(text, json!([body()]));
+    let before = worker.compose().unwrap();
+    let at = text.find("East").unwrap();
+    let changed = worker.edit(Edit::new(&before, 0, at..at + 4, "Westward")).unwrap();
+    let fresh = engine().compose(changed.snapshot.document()).unwrap();
+    assert!(fresh.pages().eq(changed.snapshot.pages()));
+    assert_eq!(words(before.page(1).unwrap()), ["East."]);
+    assert_eq!(words(changed.snapshot.page(1).unwrap()), ["Westward."]);
+    assert_eq!(changed.damage.iter().map(|d| d.page).collect::<Vec<_>>(), [1]);
+    assert_eq!(changed.snapshot.statistics().reused_pages, 2);
+    assert_eq!(changed.snapshot.frame_source(2, "body").unwrap().start.utf8, text.find("South").unwrap() + 4);
+}
+
+#[test]
+fn repeated_template_declarations_use_the_first_design() {
+    let doc = book(
+        "::::page{template=p}\nText.\n::::",
+        json!([
+            {"id":"p","frames":[body()]},{"id":"p","frames":[]}
+        ]),
+    );
+    let view = engine().compose(&doc).unwrap();
+    assert_eq!(view.page_count(), 1);
+    assert_eq!(words(first(&view)), ["Text."]);
+    assert!(view.styles().templates().issues().iter().any(|issue| issue.kind == "templateDuplicate"));
+}
+
+const SENTENCE: &str = "How does a map show the world? The coast meets the sea.";
+#[test]
+fn the_last_scale_is_kept_on_overflow_and_geometry_follows_the_ink() {
+    let text = format!("::::page{{template=p}}\n{}\n::::", SENTENCE.repeat(3));
+    let mut f = body();
+    f["height"]["value"] = 175.into();
+    let mut s = session(&text, json!([f]));
+    let view = s.compose().unwrap();
+    let page = first(&view);
+    let frame = page.composed.as_ref().unwrap().frame("body").unwrap();
+    assert_eq!(frame.scale, 0.9);
+    assert!((frame.overflow - 50.).abs() < 1e-6);
+    assert_eq!(words(page)[0], "How does a map show the world? The");
+    let frag = &page.fragments[frame.fragments.start];
+    assert_eq!(frag.transform, frame.content_transform);
+    assert_eq!(frame.bounds(), frame.rect);
+    let line = &frag.lines[2];
+    let point = frag.transform.apply(line.bounds.center());
+    assert_eq!(view.hit_test(0, point).unwrap().block, frag.block);
+    assert!((frag.transform.bounds(line.bounds).height - 45.).abs() < 1e-6);
+    assert!(view.diagnostics().iter().any(|d| d.code == "frame-overflow"));
+    f["fit"] = json!({"shrinkText":false});
+    let view = session(&text, json!([f])).compose().unwrap();
+    let frame = first(&view).composed.as_ref().unwrap().frame("body").unwrap();
+    assert_eq!(frame.scale, 1.);
+    assert!((frame.overflow - 75.).abs() < 1e-6);
+}
+
+#[test]
+fn continuation_marks_reserve_room_only_when_the_story_moves_on() {
+    let text = format!("::::page{{template=p}}\n{}\n::::", format!("{SENTENCE}\n\n").repeat(4));
+    let mut f = body();
+    f["overflow"] = json!({"continueIn":"next-page"});
+    let view = session(&text, json!([f])).compose().unwrap();
+    assert_eq!(view.page_count(), 3);
+    for (i, n) in [2, 2, 4].into_iter().enumerate() {
+        let page = view.page(i).unwrap();
+        let sheet = page.composed.as_ref().unwrap();
+        let frame = sheet.frame("body").unwrap();
+        assert_eq!(words(page).len(), n);
+        assert_eq!(sheet.continuation, i);
+        assert_eq!(frame.scale, 1.);
+        assert_eq!(frame.marks.len(), usize::from(i < 2));
+        if i < 2 {
+            assert_eq!(frame.marks[0].line.text.as_ref(), "Continued");
+            assert!(frame.marks[0].bounds.bottom() <= frame.rect.bottom());
+            let next = view.page(i + 1).unwrap().composed.as_ref().unwrap().frame("body").unwrap();
+            assert_eq!(frame.continues_to.as_ref(), Some(&next.id));
+            assert_eq!(next.continued_from.as_ref(), Some(&frame.id));
+        }
+    }
+    f["overflow"]["mark"] = false.into();
+    let view = session(&text, json!([f])).compose().unwrap();
+    assert_eq!(view.page_count(), 2);
+    assert_eq!(words(first(&view)).len(), 4);
+    assert!(first(&view).composed.as_ref().unwrap().frame("body").unwrap().marks.is_empty());
+}
+
+#[test]
+fn vertical_inline_space_has_a_source_and_exchange_axes_preserve_the_turn() {
+    use postext_engine::WritingMode;
+    let text = "::::page{template=p}\n横書きの原稿 ABC。\n::::";
+    let mut f = body();
+    f["writingMode"] = "vertical-rl".into();
+    let view = session(text, json!([f])).compose().unwrap();
+    let p = first(&view);
+    let frame = p.composed.as_ref().unwrap().frame("body").unwrap();
+    assert_eq!(frame.writing, WritingMode::VerticalRl);
+    let (to_logical, turn) = frame.exchange_axes(WritingMode::Horizontal);
+    let r = to_logical.bounds(frame.rect);
+    assert_eq!(turn, 90.);
+    assert_eq!(r.width, 240.);
+    assert_eq!(r.height, 480.);
+    assert_eq!(words(p), ["横書きの原", "稿 ABC。"]);
+    let (fragment, last) = p.lines().last().unwrap();
+    assert_eq!(&text[view.line_source(fragment, last).unwrap().bytes()], "稿 ABC。");
+    assert!(last.bounds.height > last.bounds.width);
+    assert!((to_logical.bounds(last.bounds).height - 50.).abs() < 1e-6);
+    assert!((last.exchange_baseline(view.fonts()) - 37.66666666666666).abs() < 1e-6);
+    let hit = view.hit_test(0, last.bounds.center()).unwrap();
+    assert_eq!(hit.block, fragment.block);
+}
+
+#[test]
+fn named_heading_tab_and_body_use_independent_metrics() {
+    use postext_engine::{Color, Command};
+    let text = "::::page{template=p}\n# Title {style=cover}\n\n:::frame{slot=side label=Coins}\nMoney.\n:::\n::::";
+    let doc = Document::book(
+        "Atlas",
+        "en",
+        vec![Chapter::new("x.md", "Demo", text)],
+        json!({
+            "pageTemplates":[{"id":"p","frames":[
+                {"name":"body","takes":"h1","width":{"value":900,"unit":"px"}},
+                {"name":"side","style":"card","placement":{"anchor":{"to":"#body","edge":"below"}}}
+            ]}],
+            "headingStyles":[{"id":"cover","lineHeight":{"value":95,"unit":"px"},"fontSize":{"value":70,"unit":"px"}}],
+            "calloutStyles":[{"id":"card","background":{"hex":"#efdc19"},"borderRadius":{"value":9,"unit":"px"},
+                "padding":{"top":{"value":12,"unit":"px"}},
+                "label":{"position":"top-left","height":{"value":46,"unit":"px"},"offset":{"value":46,"unit":"px"}},
+                "body":{"fontSize":{"value":16,"unit":"px"},"lineHeight":{"value":25,"unit":"px"}}
+            }]
+        }),
+    )
+    .unwrap();
+    let view = engine().compose(&doc).unwrap();
+    let p = first(&view);
+    let sheet = p.composed.as_ref().unwrap();
+    assert_eq!(p.frame_content("body").unwrap()[0].lines[0].line.height, 95.);
+    let side = sheet.frame("side").unwrap();
+    let panel = side.panel.as_ref().unwrap();
+    assert_eq!(panel.label.as_ref().unwrap().line.text.as_ref(), "Coins");
+    let card = &panel.surfaces[0];
+    assert_eq!(card.fill, Color::from_hex("#efdc19").unwrap());
+    assert!(!card.outline.is_empty());
+    assert_eq!(card.bounds.y, side.rect.y + 46.);
+    let line = &p.frame_content("side").unwrap()[0].lines[0];
+    assert_eq!(line.bounds.y, side.rect.y + 58.);
+    assert_eq!(line.line.height, 25.);
+    assert!(
+        view.display_list(0).unwrap().commands.iter().any(|c| matches!(c,Command::Glyphs(run) if run.text=="Coins"))
+    );
+}

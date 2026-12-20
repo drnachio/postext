@@ -186,6 +186,9 @@ impl Change {
         }
         let mut next = 0;
         for &place in entry.locations.iter() {
+            if view.page(place.page).is_some_and(|p| p.composed.is_some()) {
+                return false;
+            }
             let Some(f) = view.fragment(place) else { return false };
             if f.role != Role::Paragraph
                 || f.object.is_some()

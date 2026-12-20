@@ -2,6 +2,7 @@
 //! slices once, then retain only directly addressable physical fragments.
 mod balance;
 mod bands;
+pub(super) mod fixed;
 mod floats;
 mod notes;
 mod panels;
@@ -37,6 +38,7 @@ struct Pagination {
     numbers: BTreeMap<usize, (i64, String)>,
     caps: BTreeMap<usize, f64>,
     parity_blanks: Vec<usize>,
+    fixed: BTreeMap<usize, (usize, usize)>,
     space: floats::Space,
 }
 struct Geometry<'a> {
@@ -305,6 +307,18 @@ fn placement_with(plan: &Geometry<'_>, items: &[Item], space: &floats::Space, jo
         if let Content::Control(c) = &item.content {
             match c {
                 Control::Break(how) => flow.page(*how, columns, &mut out),
+                Control::Sheets(set) => {
+                    flow.page(if set.spread { PageBreak::Even } else { PageBreak::Page }, columns, &mut out);
+                    let start = flow.cursor.page_index as usize;
+                    let end = start
+                        .checked_add(set.pages.len())
+                        .filter(|&n| n <= plan.max_pages && n <= u32::MAX as usize)
+                        .ok_or(Error::Limit("pages"))?;
+                    for (n, p) in (start..end).enumerate() {
+                        out.fixed.insert(p, (i, n));
+                    }
+                    flow.cursor = FlowCursor { page_index: end as u32, ..FlowCursor::default() };
+                }
                 Control::Number { start, format } => {
                     out.numbers.insert(flow.cursor.page_index as usize, (*start, format.clone()));
                 }
@@ -355,7 +369,8 @@ fn placement_with(plan: &Geometry<'_>, items: &[Item], space: &floats::Space, jo
 }
 
 fn fragment(plan: &Geometry<'_>, item: &Item, slice: &Slice, frame: Rect) -> Fragment {
-    let writing = plan.styles.page.writing;
+    let writing =
+        if matches!(item.content, Content::Text { .. }) { item.style.writing } else { plan.styles.page.writing };
     let (depth, count) = match &item.content {
         Content::Inset(inset) => (inset.depth(slice.lines.clone()), inset.rows()),
         _ => (slice.depth, item.lines()),
@@ -517,7 +532,8 @@ pub(super) fn paginate(
     {
         placed = floats.place(&geometry, &items, job, diagnostics)?;
     }
-    let count = placed.slices.last().map_or(1, |s| s.page + 1);
+    let count =
+        placed.slices.last().map_or(1, |s| s.page + 1).max(placed.fixed.last_key_value().map_or(0, |(&k, _)| k + 1));
     let mut pages = Vec::with_capacity(count);
     let mut from = 0;
     let mut number_at = style.first_number;
@@ -547,6 +563,11 @@ pub(super) fn paginate(
             format = f.as_str().into()
         }
         let label = number(number_at, &format);
+        let sheet = placed.fixed.get(&index).and_then(|&(i, n)| {
+            let Content::Control(Control::Sheets(set)) = &items[i].content else { return None };
+            set.pages.get(n)
+        });
+        let style = sheet.map_or(style, |s| &s.style);
         let frames = style.frames(index, plan.styles.body.rtl);
         let mut fragments = vec![];
         let content = style.content_area(index);
@@ -591,8 +612,17 @@ pub(super) fn paginate(
             }
             bands.push(&geometry, item, s, piece, &mut fragments);
         }
-        let columns = bands.finish();
+        let mut columns = bands.finish();
         let areas = notes::finish(plan.styles, &columns, &mut fragments);
+        if let Some(leaf) = sheet {
+            if !fragments.is_empty() {
+                return Err(Error::Layout("float overlaps a reserved template sheet".into()));
+            }
+            columns = leaf.columns.clone();
+            for f in leaf.fragments.iter().filter(|f| matches!(f.role, Role::Heading(1))) {
+                heading = plan.chapters[f.block.chapter].block(f.block.index).unwrap().text.value.to_string();
+            }
+        }
         // An empty opening page preceding a plate is still a body
         // page. Only a parity break inserts a blank into the book.
         let role = if fragments.is_empty() && placed.parity_blanks.binary_search(&index).is_ok() {
@@ -606,6 +636,7 @@ pub(super) fn paginate(
             label: label.into(),
             number_format: format.clone(),
             role,
+            composed: sheet.map(|leaf| leaf.info.clone()),
             bounds: style.sheet(),
             trim: style.trim(),
             bleed: style.bleed(),
@@ -613,7 +644,7 @@ pub(super) fn paginate(
             content,
             background: style.background,
             columns,
-            fragments: fragments.into(),
+            fragments: sheet.map_or_else(|| fragments.into(), |s| s.fragments.clone()),
             note_areas: areas.into(),
             decorations: Arc::default(),
             decoration_sources: Arc::default(),

@@ -3981,3 +3981,62 @@ These use the existing TypeScript fallback when the arena declines a
 chapter. The three parser p95 / p99 pairs in the same order are .229542 /
 1.250666, .355667 / 1.133167 and .392334 / .749542 with WASM and .126833 /
 .868333, .189625 / .234291 and .262209 / .505791 with N-API.
+
+### Native story indexing and live placement (#2474)
+
+Use the original inputs and reference traces from the
+[conformance recipe](CONFORMANCE.md#native-source-binding-diagnostics-and-story-chains).
+From the repository root, build `composed_source` and `composed_layout`
+with the release profile, locked dependencies and no default features
+of `postext-engine`. Supply a new output file for every measurement.
+
+```sh
+bin=rust/target/release/examples
+python3 -B rust/migration/composed/source-bench.py "$out/wasm" \
+  "$fences/wasm.ndjson" "$stories/wasm.ndjson" "$bin/composed_source" \
+  "$out/source-samples.ndjson"
+python3 -B rust/migration/composed/placed-bench.py "$out/wasm" \
+  "$bin/composed_layout" "$out/placed-samples.json"
+```
+
+[Native measurements](results/composed/source.ndjson) and the existing
+[WASM](baseline/composed/stories-wasm.ndjson) and
+[Node add-on](baseline/composed/stories-native.ndjson) controls
+on the reference M4. Plan means ordering the stories and assigning
+slots after parsing. The two hosts use the TypeScript controller.
+
+| Story planning | WASM host p50, ms | Node host p50, ms | Rust p50 / p95 / p99, ms | Rust requests / bytes, median |
+| --- | ---: | ---: | ---: | ---: |
+| Spanish textbook | .033875 | .030500 | .007083 / .007334 / .007833 | 161 / 22,991 |
+| First fixed IDML | .021542 | .023958 | .004875 / .005125 / .006125 | 129 / 23,760 |
+| Organization chart | .124584 | .140792 | .204500 / .229959 / .257834 | 8,621 / 888,321 |
+| Paired cells | .019000 | .021375 | .014875 / .015458 / .032834 | 637 / 79,862 |
+
+The chart spends more time in Rust. Repeated expansion and copying of
+module settings are candidates for removal. Its untimed identity checks
+remain part of the benchmark.
+
+The [first complete placement measurement](results/composed/placed.json)
+is a baseline for editing a real template. It uses 20 Spanish textbook
+pages and 440 VDT lines with a 53-byte change inside the tenth page.
+The program verifies that the final revision agrees with a separate
+composition. Measured on Apple M4, 32 GiB, macOS 27.2.1, Rust 1.99.0,
+five warm-ups and 101 samples. Percentiles use nearest ranks. The
+allocator counts successful requests, including reallocations. Timings
+are local observations on a shared machine, with build jobs active.
+The original unplaced Rust probe produced only 17 ordinary pages and
+cannot serve as a like-for-like latency reference.
+
+| Stage | p50 / p95 / p99, ms | Requests | Requested bytes |
+| --- | ---: | ---: | ---: |
+| Adopt in memory | .075833 / .084584 / .087000 | 2,417 | 217,904 |
+| First page callback | 10.996875 / 11.532792 / 11.973125 | within build | within build |
+| Session plus complete layout | 11.207916 / 11.788833 / 12.231250 | 86,476 | 15,251,898 |
+| Edit | 2.877250 / 3.171542 / 3.286875 | 22,990 | 3,785,824 |
+| Hit | .006791 / .009000 / .009833 | 3 | 7,936 |
+
+The hit uses the physical center of the tenth content area. Initial font
+registration, rasterization, file I/O and JSON reporting are outside
+timing. Every edit retained 19 sheets, reparsed 460 blocks, measured
+61 paragraphs including label text and reused 239. The low latency
+for this example conceals work proportional to the document length.

@@ -3314,3 +3314,73 @@ creation and excludes file reading, adoption, registration and output
 serialization. `first` measures time to the first provisional page
 callback. `hit` queries the center of the tenth page's content area.
 This differs from the original host's frame-center source query.
+
+### Placed frame regression set
+
+Run the placement comparison above without a selector to see the
+full report and fail on any difference. Add `--placed` to require
+the 23 focused cases and both school pages, including every check
+on all 52 frames. The selection is by position in a hash-verified
+input file. A missing case, a different trace, an error opening the
+document or a lost convergence bit fails the test. Save each run
+under a fresh name. The old controls have not been regenerated.
+
+In the first live run with panels, 61 inputs opened and converged,
+25 projections matched and 51 page counts agreed. There were 222
+physical pages and 821 frames. Among the original 859 frame
+addresses, 752 IDs, 248 rectangles, 449 line-text arrays and 106
+arrays of line rectangles matched. Each field compares a complete
+array and an absent frame counts against it. These figures are a
+migration checkpoint. They are insufficient to claim page parity.
+
+In native memory a picture has an image object. The exchange adapter
+derives its placeholder line from the actual image bounds. The VDT
+retains marker lines for list bullets and paints them. The 1.x
+paragraph lines field omits those markers. The adapter also applies
+the vertical frame's inverse quarter turn and a face-dependent
+alphabetic baseline when exporting logical lines. Tests separately
+assert native coordinates, hit testing, rotation and a real authored
+space next to ideographs. `node rust/migration/composed/markers.mjs`
+checks the 63 localized continuation entries against the installed
+compatibility package.
+
+Of the remaining 36 cases, 35 recorded unregistered families on the
+original measuring canvas. That implementation estimates advance as
+one half em per scalar. The Rust engine chooses an installed fallback
+and emits a substitution diagnostic. It retains actual shaped
+positions and the strict-font option. Missing fonts do not explain
+all of the differences. To isolate the effects of measurement,
+perform an additional run using exactly the same requests. Register
+the four EB Garamond faces as explicitly selected substitutes for
+the [30 unregistered families](composed/bound-families.json). This
+leaves the two originally registered families intact. It does not
+supply absent script coverage, confer equivalence to the requested
+faces or replace the original fidelity test.
+
+```sh
+bound=$(mktemp -d)
+for k in wasm native; do
+  POSTEXT_ENGINE="$k" POSTEXT_THREADS=1 node rust/migration/composed/bound.mjs \
+    "$out/$k" "$bound/$k"
+done
+cmp "$bound/wasm/expected.ndjson" "$bound/native/expected.ndjson"
+python3 -B rust/migration/composed/layout.py "$out/wasm" "$probe" \
+  --bound "$bound/wasm" --capture "$bound/rust.ndjson" \
+  --report "$bound/differences.json"
+```
+
+Both original hosts reported zero unregistered families in this
+second experiment. Their inputs, aliases, font file digests,
+missing-family logs and page traces agree. The comparison checks the
+[separate trace pins](baseline/composed/bound.sha256) before using
+the diagnostic run. A complete report is written even when the
+comparison fails. Keep the two sets of results separate.
+
+With those explicit substitutions the first native placement matched
+25 complete projections, 55 page counts, 785 of 846 IDs, 325
+rectangles, 583 line-text arrays and 276 arrays of line rectangles.
+The original hosts produced 225 pages in that run. Different faces
+can change the number of frames created by continuation. There are
+still differences with exactly the same face bytes. Examples include
+the collection of notes on fixed pages, variant continuation designs,
+the mapping of named styles and rotated or crossing spread content.

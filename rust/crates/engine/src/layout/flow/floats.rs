@@ -144,7 +144,12 @@ impl Floats {
             d.floating.is_some() && (d.depth + grid < height || cross_flow(item))
         };
         let mut isolated = std::collections::BTreeSet::new();
-        for group in items.split(|item| matches!(item.content, Content::Control(crate::layout::Control::Break(_)))) {
+        for group in items.split(|item| {
+            matches!(
+                item.content,
+                Content::Control(crate::layout::Control::Break(_) | crate::layout::Control::Sheets(_))
+            )
+        }) {
             let mut visible = group.iter().filter(|item| item.lines() > 0);
             if let Some(first) = visible.next()
                 && candidate(first)
@@ -251,7 +256,7 @@ impl Floats {
                     if page as usize >= plan.max_pages {
                         return Err(Error::Limit("float pages"));
                     }
-                    if space.shared(page) == Band::default() {
+                    if !flow.fixed.contains_key(&(page as usize)) && space.shared(page) == Band::default() {
                         break;
                     }
                     page += 1;
@@ -322,6 +327,12 @@ impl Floats {
                 job.cancel.check()?;
                 if page as usize >= plan.max_pages {
                     return Err(Error::Limit("float pages"));
+                }
+                if flow.fixed.contains_key(&(page as usize)) {
+                    page += 1;
+                    column = 0;
+                    first = false;
+                    continue;
                 }
                 let range = column..column + across;
                 let head = range.clone().map(|c| space.slot(page, c).head).fold(0., f64::max);

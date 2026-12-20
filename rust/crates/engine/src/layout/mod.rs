@@ -63,6 +63,7 @@ enum Content {
 }
 #[derive(Clone)]
 enum Control {
+    Sheets(Arc<flow::fixed::Set>),
     Break(PageBreak),
     Number { start: i64, format: String },
     Skip(f64),
@@ -114,6 +115,7 @@ struct Plan<'a> {
     outline: &'a Outline,
     exercises: &'a crate::exercises::Exercises,
     labels: &'a Labels,
+    positions: &'a BTreeMap<BlockId, usize>,
     strict: bool,
     max_pages: usize,
 }
@@ -220,6 +222,7 @@ fn compose_reusing(
     }
     initial.extend_from_slice(&outline.diagnostics);
     let mut labels = Labels::new();
+    let mut positions = BTreeMap::new();
     let mut result = Vec::new();
     let mut diagnostics = Vec::new();
     for pass in 1..=session.options.max_passes {
@@ -233,6 +236,7 @@ fn compose_reusing(
             outline: &outline,
             exercises: &exercises,
             labels: &labels,
+            positions: &positions,
             strict: session.options.strict_fonts,
             max_pages: session.options.max_pages,
         };
@@ -248,7 +252,18 @@ fn compose_reusing(
             }
         }
         let renumbered = outline.renumber(&pages, &session.styles);
-        let done = labels == next && !renumbered;
+        // Recto/verso patches and mirrored margins depend on the
+        // physical sheet after preceding text and earlier continuations.
+        let mut shifted = false;
+        for page in &pages {
+            if let Some(sheet) = page.composed.as_ref().filter(|s| s.continuation == 0 && s.half != Some(1)) {
+                let predicted = positions.insert(sheet.first, page.index).unwrap_or(sheet.index);
+                shifted |= sheet.half.is_none()
+                    && predicted % 2 != page.index % 2
+                    && (session.styles.page.mirror || session.styles.templates().has_variants(&sheet.template));
+            }
+        }
+        let done = labels == next && !renumbered && !shifted;
         result = pages;
         if done {
             stats.converged = true;

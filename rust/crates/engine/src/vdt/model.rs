@@ -70,6 +70,20 @@ pub struct PlacedLine {
 }
 
 impl PlacedLine {
+    /// Alphabetic baseline offset in the logical 1.x exchange VDT.
+    /// Vertical native glyph positions already refer to the central axis.
+    pub fn exchange_baseline(&self, fonts: &crate::FontLibrary) -> f64 {
+        let l = &self.line;
+        if l.writing.vertical()
+            && let Some(run) = l.runs.first()
+        {
+            let center = fonts
+                .get(run.font)
+                .map_or(crate::FontFace::DEFAULT_CENTRAL_BASELINE, crate::FontFace::central_baseline);
+            return l.baseline + center * run.size;
+        }
+        l.baseline
+    }
     /// Physical origin for positioned glyphs, including text alignment.
     pub fn origin(&self) -> Point {
         let p = self.bounds.origin();
@@ -476,6 +490,8 @@ pub struct Page {
     pub label: Arc<str>,
     /// Page purpose.
     pub role: PageRole,
+    /// Placed template, if this is a fixed page or part of a spread.
+    pub composed: Option<Arc<super::ComposedPage>>,
     /// Full physical sheet. Its origin is the origin of page coordinates.
     pub bounds: Rect,
     /// Finished page on this sheet.
@@ -515,7 +531,7 @@ impl Page {
     }
     /// Traverse the text in logical order, alongside its source fragment.
     pub fn lines(&self) -> impl Iterator<Item = (&Fragment, &PlacedLine)> {
-        self.fragments.iter().flat_map(|f| f.lines.iter().map(move |l| (f, l)))
+        self.reading_fragments().flat_map(|(_, f)| f.lines.iter().map(move |l| (f, l)))
     }
     /// Query only fragments intersecting a rectangular viewport.
     pub fn visible(&self, region: Rect) -> impl Iterator<Item = &Fragment> {

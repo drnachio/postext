@@ -71,30 +71,6 @@ impl Chip {
     }
 }
 
-fn rounded(width: f64, height: f64, radius: f64, border: f64) -> Arc<[crate::PathElement]> {
-    use crate::{PathElement::*, Point};
-    let x = border * 0.5;
-    let r = (radius - x).max(0.);
-    if r == 0. {
-        return Arc::default();
-    }
-    let w = width - x;
-    let h = height - x;
-    let a = r * (1. - 0.5522847498307936);
-    let p = Point::new;
-    Arc::from([
-        Move(p(x + r, x)),
-        Line(p(w - r, x)),
-        Cubic(p(w - a, x), p(w, x + a), p(w, x + r)),
-        Line(p(w, h - r)),
-        Cubic(p(w, h - a), p(w - a, h), p(w - r, h)),
-        Line(p(x + r, h)),
-        Cubic(p(x + a, h), p(x, h - a), p(x, h - r)),
-        Line(p(x, x + r)),
-        Cubic(p(x, x + a), p(x + a, x), p(x + r, x)),
-        Close,
-    ])
-}
 impl Composer {
     fn chip(&mut self, span: &Span, label: &str, style: &ParagraphStyle) -> Result<Chip> {
         let id = span.attrs.get("style").map_or("", String::as_str);
@@ -157,7 +133,7 @@ impl Composer {
         }
         let radius = length("borderRadius", 0.3 * size).min((ascent + descent).min(width) * 0.5);
         Ok(Chip {
-            outline: rounded(width, ascent + descent, radius, border),
+            outline: crate::paint::rounded(crate::Rect::new(0., 0., width, ascent + descent), radius, border),
             style: v["id"].as_str().unwrap_or("").into(),
             field,
             attrs: span.attrs.clone(),

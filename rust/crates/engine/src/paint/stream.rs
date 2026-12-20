@@ -180,6 +180,29 @@ impl<'a> Stream<'a, '_> {
         (self.send)(Command::Image(img))?;
         (self.send)(Command::Pop)
     }
+    fn panel(&mut self, frame: &'a crate::ComposedFrame) -> Result<()> {
+        let Some(panel) = &frame.panel else { return Ok(()) };
+        let mut group = Group::new(Owner::Decoration);
+        group.transform = frame.transform;
+        (self.send)(Command::Push(group))?;
+        for surface in panel.surfaces.iter() {
+            let color = surface.fill;
+            let path =
+                if surface.outline.is_empty() { Path::Rect(surface.bounds) } else { Path::Contours(&surface.outline) };
+            if color.a != 0 {
+                (self.send)(Command::Path(path, Brush::Fill(color, Winding::NonZero)))?
+            }
+            if let Some((ink, width)) = surface.border
+                && width > 0.
+            {
+                (self.send)(Command::Path(path, Brush::Stroke(ink, width)))?;
+            }
+        }
+        for line in panel.label.iter().chain(panel.title.iter()) {
+            self.text(line, None, frame.transform)?;
+        }
+        (self.send)(Command::Pop)
+    }
     fn fragment(&mut self, f: &'a Fragment, location: Location) -> Result<()> {
         if !self.visible.intersects(f.paint_bounds()) {
             return Ok(());
@@ -261,8 +284,27 @@ impl Snapshot {
         for d in p.decorations.iter().filter(|d| matches!(d, Decoration::Fill(..))) {
             stream.decoration(d)?;
         }
-        for (fragment, f) in p.fragments.iter().enumerate() {
-            stream.fragment(f, Location { page, fragment })?;
+        if let Some(sheet) = &p.composed {
+            for &index in sheet.paint_order.iter() {
+                let frame = &sheet.frames[index];
+                stream.panel(frame)?;
+                for fragment in frame.fragments.clone() {
+                    stream.fragment(&p.fragments[fragment], Location { page, fragment })?;
+                }
+                if !frame.marks.is_empty() {
+                    let mut group = Group::new(Owner::Decoration);
+                    group.transform = frame.content_transform;
+                    (stream.send)(Command::Push(group))?;
+                    for line in frame.marks.iter() {
+                        stream.text(line, None, frame.content_transform)?
+                    }
+                    (stream.send)(Command::Pop)?;
+                }
+            }
+        } else {
+            for (fragment, f) in p.fragments.iter().enumerate() {
+                stream.fragment(f, Location { page, fragment })?;
+            }
         }
         for d in p.decorations.iter().filter(|d| !matches!(d, Decoration::Fill(..))) {
             stream.decoration(d)?;

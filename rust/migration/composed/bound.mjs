@@ -1,0 +1,51 @@
+// A second, explicitly substituted-font control. Preserve the original
+// inputs byte for byte and never replace a missing-family trace in place.
+import { readFileSync, mkdirSync, writeFileSync, appendFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
+import { strict as assert } from 'node:assert';
+import { createHash } from 'node:crypto';
+import { projectLayout } from './layout-view.mjs';
+
+const root = new URL('../../../',import.meta.url);
+const resolve = createRequire(new URL('packages/postext-idml/package.json',root)).resolve;
+const load = name => import(pathToFileURL(resolve(name)).href);
+const hash = data => createHash('sha256').update(data).digest('hex');
+const p = await load('postext');
+const shaping = await load('postext/shaping');
+assert.equal(p.activeEngineKind(),process.env.POSTEXT_ENGINE);
+const [dir,out] = process.argv.slice(2);
+const src = readFileSync(join(dir,'inputs.ndjson'));
+const pinned = readFileSync(new URL('../baseline/composed/traces.sha256',import.meta.url),'utf8');
+assert.equal(hash(src),pinned.split('\n').find(row => row.endsWith(' inputs.ndjson')).split(' ')[0]);
+
+const missing = new Set();
+const families = JSON.parse(readFileSync(new URL('bound-families.json',import.meta.url)));
+const faces = {};
+await shaping.measureWithFontFiles({onUnmeasuredFont: font=>missing.add(font)});
+for (const [prefix,labels] of [['EBGaramond',['EB Garamond',...families]],['OpenSans',['Open Sans']]]) {
+  for (const suffix of ['400','400i','700','700i',...(prefix==='OpenSans'?['600']:[])]) {
+    const file = prefix+'-'+suffix+'.ttf';
+    const data = readFileSync(new URL('packages/postext-cli/fonts/'+file,root));
+    faces[file] = {sha256:hash(data),labels};
+    for (const label of labels) {
+      shaping.noteMeasuredFace(label,parseInt(suffix),suffix.endsWith('i')?'italic':'normal',data);
+    }
+  }
+}
+mkdirSync(out);
+const assets = name => join(out,name);
+writeFileSync(assets('aliases.json'),JSON.stringify(faces)+'\n');
+const absent = {};
+for (const line of src.toString().split('\n')) {
+  if (!line) continue;
+  const {key,config,markdown,resources} = JSON.parse(line);
+  missing.clear();
+  const doc = p.buildDocument({markdown,resources},config);
+  const layout = projectLayout(p,doc);
+  absent[key] = [...missing].sort();
+  appendFileSync(assets('expected.ndjson'),JSON.stringify({key,layout})+'\n');
+}
+writeFileSync(assets('missing.json'),JSON.stringify(absent)+'\n');
+console.log(p.activeEngineKind(),Object.keys(absent).length,'cases,',Object.values(absent).filter(v=>v.length).length,'with unregistered faces');

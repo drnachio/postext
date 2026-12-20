@@ -165,6 +165,8 @@ pub struct Styles {
     pub code: Arc<ParagraphStyle>,
     /// Registered paragraph styles, keyed by their name.
     pub named: BTreeMap<String, Arc<ParagraphStyle>>,
+    /// Named heading overrides by base heading level, separate from paragraph styles.
+    pub named_headings: BTreeMap<String, Vec<Arc<ParagraphStyle>>>,
     /// Resolved settings including specialized sections and extensions.
     pub settings: Arc<Value>,
     print: OnceLock<crate::color::PrintPolicy>,
@@ -197,6 +199,11 @@ impl Styles {
             if config[section]["elements"].is_array() {
                 full[section]["elements"] = config[section]["elements"].clone()
             }
+        }
+        // Edition overlays have already been applied. Preserve duplicate
+        // template IDs for first-declaration resolution and diagnostics.
+        if config["pageTemplates"].is_array() {
+            full["pageTemplates"] = config["pageTemplates"].clone();
         }
         // Part openers inherit this edition's margins and body style.
         // Factory values are examples for the default page size only.
@@ -294,6 +301,22 @@ impl Styles {
         for n in 1..=6 {
             headings.push(Arc::new(main.heading(n, &full, &page, config)?));
         }
+        let mut named_headings = BTreeMap::new();
+        for v in array(&full["headingStyles"]) {
+            let Some(name) = v["id"].as_str().filter(|s| !s.is_empty()) else { continue };
+            let mut levels = Vec::with_capacity(headings.len());
+            for base in &headings {
+                let mut style = base.overlay(v, &page)?;
+                if v["lineHeight"].is_null() {
+                    style.text.leading = base.text.leading;
+                }
+                style.text.bold_weight = style.text.weight.max(700);
+                style.text.italic_color = style.text.color;
+                style.text.bold_color = style.text.color;
+                levels.push(Arc::new(style));
+            }
+            named_headings.entry(name.to_string()).or_insert(levels);
+        }
         let mut note = main.overlay(&full["footnotes"], &page)?;
         note.before = dim(&full["footnotes"]["spaceAbove"], page.dpi, main.text.size, 0.)
             + dim(&full["footnotes"]["spaceBelowRule"], page.dpi, main.text.size, 0.);
@@ -318,6 +341,7 @@ impl Styles {
             grid,
             body: Arc::new(main),
             headings,
+            named_headings,
             quote: Arc::new(quote),
             note: Arc::new(note),
             code: Arc::new(code),
@@ -336,6 +360,14 @@ impl Styles {
     pub(crate) fn of_in(&self, b: &Block, body: &Arc<ParagraphStyle>) -> Arc<ParagraphStyle> {
         let base = if b.footnote.is_some() {
             &self.note
+        } else if let BlockKind::Heading(n) = b.kind
+            && let Some(h) = b
+                .attrs
+                .get("style")
+                .and_then(|k| self.named_headings.get(k))
+                .and_then(|v| v.get(n.saturating_sub(1) as usize))
+        {
+            h
         } else if let Some(style) =
             b.attrs.get("style").or_else(|| b.attrs.get("class")).and_then(|k| self.named.get(k))
         {

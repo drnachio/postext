@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import subprocess
 from compare import difference
-from verify import verify, traces
+from verify import BASE, digest, verify, traces
 
 
 def lines(frame):
@@ -19,16 +19,29 @@ def main():
     parser.add_argument("out", type=Path)
     parser.add_argument("binary", type=Path)
     parser.add_argument("--capture", type=Path)
+    parser.add_argument("--bound", type=Path, help="additional host trace with explicit font substitutions")
+    parser.add_argument("--placed", action="store_true", help="require the first 25 placements in the pinned input order")
     parser.add_argument("--read", action="store_true", help="read a captured trace as the second argument")
     parser.add_argument("--report", type=Path)
     parser.add_argument("--require", action="append", default=[], help="require a specific case key")
     opt = parser.parse_args()
     verify(opt.out, opt.out.name)
-    reference = list(map(json.loads, traces(opt.out / "expected.ndjson")))
+    target = opt.out
+    command = [opt.binary]
+    if opt.bound:
+        target = opt.bound
+        for line in (BASE / "bound.sha256").read_text().splitlines():
+            expected, file = line.split()
+            assert digest((target / file).read_bytes()) == expected, file
+        command.extend(["--aliases", Path(__file__).with_name("bound-families.json")])
+    reference = list(map(json.loads, traces(target / "expected.ndjson")))
+    if opt.placed:
+        assert len(reference) == 61 and reference[24]["key"] == "school-en"
+        opt.require.extend(row["key"] for row in reference[:25])
     if opt.read:
         data = opt.binary.read_bytes()
     else:
-        data = subprocess.check_output([opt.binary], input=(opt.out / "inputs.ndjson").read_bytes())
+        data = subprocess.check_output(command, input=(opt.out / "inputs.ndjson").read_bytes())
     if opt.capture:
         with opt.capture.open("xb") as file:
             file.write(data)

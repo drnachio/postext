@@ -228,3 +228,23 @@ impl Catalog {
         Ok(Some(PagePlan { template, stories, loose: data.loose }))
     }
 }
+
+impl Template {
+    /// Index of the named frame in [Self::frames].
+    pub fn frame_index(&self, name: &str) -> Option<usize> {
+        self.frames.get(name).copied()
+    }
+}
+impl Catalog {
+    /// Apply a physical side and expand both modules and repeated
+    /// frames. Story ownership is established independently by [Self::plan].
+    pub fn for_page(&self, page: &PageSource, side: Side) -> Result<Option<Arc<Template>>> {
+        let Some(t) =
+            self.expand(page.fence.template(), side, &page.uses().collect::<Vec<_>>())?.filter(|t| !t.module())
+        else {
+            return Ok(None);
+        };
+        let repeats = Repeats::read(page, &t)?;
+        Ok(Some(repeats.expand(&t, Limits::default().file_bytes)?))
+    }
+}

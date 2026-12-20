@@ -290,6 +290,8 @@ pub(super) fn all(
         if chapter > 0 && !c.is_empty() {
             list.push(Item::control(BlockId { chapter, index: 0 }, Control::Break(PageBreak::Page), plan.styles));
         }
+        let mut fixed = super::flow::fixed::prepare(plan, chapter, diagnostics, job)?;
+        let mut active = None::<super::flow::fixed::Prepared>;
         let mut names: Vec<Option<&str>> = vec![];
         let mut lists = Lists::default();
         let mut scopes: Vec<(inset::Scope, Lists)> = Vec::new();
@@ -318,6 +320,26 @@ pub(super) fn all(
                 job.cancel.check()?
             }
             let id = BlockId { chapter, index };
+            if let Some(mut page) = fixed.remove(&index) {
+                if scopes.is_empty() {
+                    page.start = list.len();
+                    active = Some(page);
+                    lists.active = None;
+                    continue;
+                }
+                diagnostics.push(
+                    Diagnostic::warning("page-in-callout", "nested page content stays inside the box")
+                        .at(c.range(index).unwrap()),
+                );
+            }
+            if active.as_ref().is_some_and(|p| p.closes(index)) {
+                let trials = super::flow::fixed::Trials { work, worker, stats };
+                active.take().unwrap().finish(plan, &mut list, diagnostics, job, trials)?;
+                lists.active = None;
+                continue;
+            }
+            let frame = active.as_ref().and_then(|p| p.format(index));
+            let measure = frame.map_or(measure, |f| f.measure);
             if matches!(b.kind, BlockKind::Heading(1)) && plan.styles.settings["footnotes"]["placement"] == "chapterEnd"
             {
                 flush(&mut list, &mut notes);
@@ -347,7 +369,8 @@ pub(super) fn all(
             if b.footnote.is_some() {
                 continue;
             }
-            let mut style = plan.styles.of_in(b, scopes.last().map_or(&plan.styles.body, |(s, _)| &s.body));
+            let body = frame.map_or(&plan.styles.body, |f| &f.body);
+            let mut style = plan.styles.of_in(b, scopes.last().map_or(body, |(s, _)| &s.body));
             let mut kind = LineRole::Body;
             let mut semantic = role(b);
             let mut generated = None;
@@ -470,7 +493,18 @@ pub(super) fn all(
                 lists.active = None;
                 None
             };
-            if !scopes.is_empty() && style.span {
+            if let Some(frame) = frame {
+                if let Some(rtl) = frame.direction
+                    && b.direction.is_none()
+                    && style.rtl != rtl
+                {
+                    Arc::make_mut(&mut style).rtl = rtl;
+                }
+                if style.writing != frame.body.writing {
+                    Arc::make_mut(&mut style).writing = frame.body.writing;
+                }
+            }
+            if (frame.is_some() || !scopes.is_empty()) && style.span {
                 Arc::make_mut(&mut style).span = false;
             }
             let listing = if matches!(b.kind, BlockKind::Code(_)) {
