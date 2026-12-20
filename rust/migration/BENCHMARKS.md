@@ -7633,3 +7633,28 @@ with verification is 802,471,936 bytes before and 720,224,256 bytes
 after. The measured edits support the sub-4 ms hypothesis for a
 short, independent frame on this hardware. A flowing receiver or
 a change of sink needs its own evidence.
+
+## Publishing a detached initial in Rust (#2509)
+
+The [before](baseline/initial-book-rust-quiet.json) and
+[after](results/initial-book-rust-quiet.json) binaries repeat the
+[original example](#reading-words-with-detached-letters-before-publication-changes-2509-2510)
+on the M4 after video encoding. One-minute load was 4.32 and 3.43.
+The three times per cell are p50/p95/p99 in milliseconds, 101
+exports per output after five warmups. Each group consumes a
+previously composed book. Allocation and output columns always
+list the original first.
+
+| Output | Original | With initial | Allocations | Requested bytes | File bytes |
+|---|---|---|---:|---:|---:|
+| Fixed HTML | .3851/.4030/.4056 | .3790/.4098/.4135 | 394 → 397 | 1563576 → 1563704 | 143504 → 143637 |
+| Reflowable HTML | .0070/.0089/.0100 | .0105/.0106/.0107 | 85 → 112 | 19415 → 25023 | 3561 → 5161 |
+| EPUB flow | .0664/.0731/.0751 | .0803/.0827/.0860 | 338 → 366 | 500845 → 510663 | 3583 → 3901 |
+| EPUB fixed | 2.3005/2.3320/2.3850 | 2.2430/2.3131/2.3739 | 854 → 858 | 2039545 → 2049068 | 31502 → 31540 |
+| PDF/UA-1 | .5604/.5818/.6648 | .5903/.6463/.7121 | 765 → 996 | 2443858 → 3351834 | 21423 → 23974 |
+| PDF/UA-2 | .5460/.5575/.5628 | .6020/.6125/.6178 | 769 → 1000 | 2440092 → 3348004 | 20700 → 23340 |
+
+The PDFs include two additional sparse ToUnicode streams pointing
+to the existing CIDFont. The 907,976 extra requested bytes per
+PDF/UA-1 export warrant a longer test of scratch space reuse
+([#2511](https://github.com/drnachio/postext/issues/2511)).

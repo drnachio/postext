@@ -5127,3 +5127,47 @@ once. Both the old and new ink lie inside the returned damage. The
 pages and diagnostics on every forward and reverse edit. Where the
 preview promises local replacement it also checks the opening and
 all placed body lines against the preview.
+
+## Reading detached initials in publications (#2509)
+
+Build the same example at `7e6a50ba4` and `93fef690e` with the
+[original commands](BENCHMARKS.md#reading-words-with-detached-letters-before-publication-changes-2509-2510).
+Preserve each output directory and adjacent JSON. From `rust` run
+
+```sh
+python3 -B migration/initial-check.py "$out/rust" --before "$original/rust" --native
+node migration/initial-browser.mjs --flow "$out/rust"
+```
+
+The [checked-in result](results/initial-book-rust-check.json)
+compares all ten manuscript paragraphs, including the two without
+initials, in both PDF profiles, both HTML editions and both EPUBs.
+The direct Cargo example runs with an empty `PATH`. The following
+independent consumers are used only during verification.
+
+- **PDF**. Poppler raw text and PyMuPDF each recover 10/10 paragraphs,
+  up from 3/10 each. Both profiles have eight replacement spans reachable
+  from the structure root. Seven belong to a paragraph. The eighth,
+  `Riverside`, belongs to one link with two unchanged rectangles.
+  Every page matches the earlier pixels at both 72 and 144 dpi.
+  veraPDF passes UA-1 and A-2u for the first file, UA-2 and A-4
+  for the second. The 1.x PDFs still score 3/10 in MuPDF.
+- **Fixed editions**. The two inline SVGs and the two SVGs packed
+  into the fixed EPUB match byte for byte. All seven split words
+  are repaired in both selectable layers.
+- **Reflowable editions**. Both contain eight styled openings and
+  preserve all ten paragraphs. Chrome accepts the `initial-letter`
+  property yet the first attempt rendered 0/8 enlarged spans at
+  320 px. With a single floated range, [both 320 and 720 px](results/initial-book-flow.ndjson)
+  show 8/8 at the declared size inside their own paragraph, with
+  the raised initial above the first body line. Both EPUBs pass
+  EPUBCheck 5.4.0 with zero warnings.
+
+Both debug and release generate identical bytes. On the separate
+four-page contents book the six outputs match the older writer
+exactly. All 12 PDF rectangles, 12 page targets, six PDF/UA-2
+heading links and 12 EPUB targets still match. The [reader](../crates/engine/tests/reader.rs)
+and [PDF tests](../crates/engine/tests/pdf.rs) also cover combining
+marks, ideographs, non-breaking spaces, partial links, conflicting
+CID readings, cancellation and builds without PDF. A native screen
+reader review and complex-script publication checks remain open.

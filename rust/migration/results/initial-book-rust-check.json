@@ -1,0 +1,214 @@
+{
+  "pages": 2,
+  "initials": [
+    [
+      0,
+      "Half",
+      3,
+      "",
+      "H",
+      3,
+      3
+    ],
+    [
+      0,
+      "“Meet",
+      3,
+      "“",
+      "M",
+      3,
+      3
+    ],
+    [
+      0,
+      "A",
+      0,
+      "",
+      "A",
+      3,
+      1
+    ],
+    [
+      0,
+      "Álvaro",
+      5,
+      "",
+      "Á",
+      3,
+      3
+    ],
+    [
+      0,
+      "«Inside",
+      6,
+      "",
+      "I",
+      2,
+      2
+    ],
+    [
+      0,
+      "Riverside",
+      8,
+      "",
+      "R",
+      3,
+      3
+    ],
+    [
+      0,
+      "Clouds",
+      4,
+      "",
+      "Cl",
+      2,
+      2
+    ],
+    [
+      1,
+      "Walking",
+      6,
+      "",
+      "W",
+      3,
+      3
+    ]
+  ],
+  "ua1-book.html": {
+    "complete": true,
+    "missing": [],
+    "link": "Riverside",
+    "initials": 0
+  },
+  "ua1-book.pdf": {
+    "poppler": {
+      "complete": true,
+      "missing": []
+    },
+    "mupdf": {
+      "complete": true,
+      "missing": []
+    },
+    "span": [
+      [
+        "Half",
+        "/P",
+        2
+      ],
+      [
+        "“Meet",
+        "/P",
+        3
+      ],
+      [
+        "A ",
+        "/P",
+        1
+      ],
+      [
+        "Álvaro",
+        "/P",
+        2
+      ],
+      [
+        "«Inside",
+        "/P",
+        2
+      ],
+      [
+        "Riverside",
+        "/Link",
+        2
+      ],
+      [
+        "Clouds",
+        "/P",
+        2
+      ],
+      [
+        "Walking",
+        "/P",
+        2
+      ]
+    ],
+    "annotations": 2,
+    "paint": []
+  },
+  "ua1-fixed.epub": {
+    "complete": true,
+    "missing": [],
+    "link": "Riverside",
+    "initials": 0
+  },
+  "ua1-flow.epub": {
+    "complete": true,
+    "missing": [],
+    "link": "Riverside",
+    "initials": 8
+  },
+  "ua1-flow.html": {
+    "complete": true,
+    "missing": [],
+    "link": "Riverside",
+    "initials": 8
+  },
+  "ua2-book.pdf": {
+    "poppler": {
+      "complete": true,
+      "missing": []
+    },
+    "mupdf": {
+      "complete": true,
+      "missing": []
+    },
+    "span": [
+      [
+        "Half",
+        "/P",
+        2
+      ],
+      [
+        "“Meet",
+        "/P",
+        3
+      ],
+      [
+        "A ",
+        "/P",
+        1
+      ],
+      [
+        "Álvaro",
+        "/P",
+        2
+      ],
+      [
+        "«Inside",
+        "/P",
+        2
+      ],
+      [
+        "Riverside",
+        "/Link",
+        2
+      ],
+      [
+        "Clouds",
+        "/P",
+        2
+      ],
+      [
+        "Walking",
+        "/P",
+        2
+      ]
+    ],
+    "annotations": 2,
+    "paint": []
+  },
+  "same_art": {
+    "html": 2,
+    "fixed": 2,
+    "rectangles": 4
+  }
+}
