@@ -5635,3 +5635,65 @@ repeat and 6.33 / 15.71 / 30.08 under load. Its previous median was
 5.04. Wrapping and rotating a mixed paragraph also take more work.
 These timings cover short paragraphs in an existing process. Run the
 chapter edit benchmarks separately to account for propagation.
+
+### Folios before native digit resolution
+
+[The 1.x capture](composed/folios.mjs) records the VDT, footer text,
+restart boundaries and selected configuration and identity warnings.
+It covers 187 documents and 297 pages. [The direct probe](../crates/engine/examples/folios.rs)
+reads those exact inputs. The original VDT had no resolved id, explicit
+label marker or restart list. The original rows record those absences.
+The two hosts agree before timing is considered. The comparison pins a
+digest of every input and output field except timings, including all
+the pages of the long books.
+
+```sh
+out=$(mktemp -d)
+(cd rust && cargo build --locked --release --no-default-features -p postext-engine --example folios)
+for size in short 100 500 1000 5000; do
+  set --
+  if [ "$size" != short ]; then set -- --size "$size"; fi
+  for be in wasm native; do
+    POSTEXT_ENGINE="$be" POSTEXT_THREADS=1 /usr/bin/time -lp node rust/migration/composed/folios.mjs --measure "$@" > "$out/$be-$size"
+  done
+  /usr/bin/time -lp env PATH="" rust/target/release/examples/folios --measure < "$out/wasm-$size" > "$out/rust-$size"
+  python3 -B rust/migration/composed/folios.py "$out/rust-$size" --wasm "$out/wasm-$size" --native "$out/native-$size" --report "$out/diff-$size"
+done
+```
+
+On systems without Darwin time use the local equivalent or omit it.
+For a quick offline replay of the initial gap use
+`python3 -B rust/migration/composed/folios.py rust/migration/baseline/composed/folios-before.ndjson`.
+This must exit 1. All 297 footers are wrong. There are also 197
+different labels, 192 different style names, 38 wrong counter values,
+50 missing ids and 44 missing literal markers. Seven restart lists,
+11 configuration warnings and two sets of page warnings differ.
+The longer books have 291, 1,451, 2,901 and 14,501 differences.
+
+Apple M4, five warmups then 101 builds in one process. Times are
+p50 / p95 / p99 in ms, except for paragraph edits in µs. A 1.x build
+uses `buildDocument`. Each Rust build opens new in-memory Markdown
+with the same configuration. A separate retained session alternates
+one word on the middle page. Comparison and output are outside the
+timers. The books have a five-page Roman introduction and a decimal
+restart every 100 pages. The supplied EB Garamond permits this test
+of **strings**. This control cannot establish Arabic glyph coverage.
+Versions without totals do less useful work in the footer.
+
+| Input | 1.x WASM | 1.x Node native | Rust build | Rust edit µs |
+| --- | ---: | ---: | ---: | ---: |
+| Arabic | 0.280 / 0.867 / 1.255 | 0.260 / 0.396 / 1.499 | 0.205 / 0.217 / 0.285 | — |
+| Section | 0.316 / 0.512 / 0.662 | 0.289 / 0.393 / 0.875 | 0.248 / 0.250 / 0.251 | — |
+| Literals | 1.034 / 1.436 / 4.359 | 1.065 / 1.478 / 3.646 | 0.323 / 0.333 / 0.355 | — |
+| 100 | 1.74 / 3.93 / 4.33 | 1.64 / 3.45 / 4.74 | 1.000 / 1.091 / 1.262 | 6.12 / 13.21 / 21.75 |
+| 500 | 5.98 / 9.36 / 10.11 | 6.14 / 10.37 / 12.89 | 2.082 / 2.160 / 2.183 | 7.50 / 12.46 / 19.12 |
+| 1,000 | 11.48 / 18.75 / 23.63 | 11.06 / 18.69 / 21.77 | 3.643 / 6.409 / 8.338 | 13.62 / 57.67 / 66.04 |
+| 5,000 | 53.54 / 81.24 / 94.54 | 52.47 / 84.71 / 93.73 | 14.755 / 14.977 / 15.193 | 17.38 / 26.67 / 31.54 |
+
+The [native samples](baseline/composed/folios-before-timings.json)
+include allocation requests, bytes and process peak RSS. At 5,000
+pages the initial build median is 358,551 requests for 51,040,212
+bytes, the edit median is 196 requests for 24,517 bytes and the probe
+peaks at 65.09 MiB. [Host digests and series](baseline/composed/folios.json)
+are separate from [WASM](baseline/composed/folios-wasm.ndjson) and
+[Node](baseline/composed/folios-native.ndjson) short traces.

@@ -2415,3 +2415,32 @@ screen. Reuse whole measured segments whenever possible. A split
 must preserve total advance and a combining sequence's font. Ordinary
 CJK text should need no extra bidi scratch. Check both the content
 streams and the behavior of independent text extractors.
+
+## 103 · Separate the folio sequence from the printed page identity
+
+Resolve the digit system from the document setting and language tag
+once. Keep its three choices independent of direction and font coverage.
+A named series or case-sensitive token has its own spelling. Localize
+decimal counters and padded decimal text. Never translate digits in
+authored prose. Use only checked-in language data and the shared native
+integer formatter.
+
+A page has several independent coordinates. The physical index controls
+placement, parity and damage. A logical counter can reset. A format can
+change without resetting the counter. A directive after visible content
+waits until the next occupied page. A parity blank still consumes a
+number. The last valid pending instruction wins. Preserve an omitted
+format or start from the running sequence. The first-article rule and
+the document version pin stay in force.
+
+A composed page can name its opening sheet and override what is printed.
+An empty string suppresses that label. A canonical decimal or Roman
+literal also supplies the visible value and kind on that sheet. The
+second side of a spread can advance that literal. Continuations and
+subsequent fences still use the underlying sequence. Expose identity,
+explicit labels and restart boundaries directly on the native view.
+Use the same resolved labels for references, running text, VDT export
+and PDF navigation. Fields with a final total require a known count
+before streaming a finished page. Preserve the native `{pageCount}`
+spelling as an alias. Page and source identity must survive an edit
+even when the rendered label is unchanged.
