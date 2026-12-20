@@ -1,0 +1,178 @@
+//! Only the SDK may turn Word bookmarks into edits. Output paths come
+//! from the locally opened book, never from the returned XML or its map.
+mod save;
+use super::diff;
+use crate::{
+    Args, Failure, Report, Result,
+    input::{self, Book},
+};
+use postext::engine::publication::word::{ChangeKind, ChangeStatus, Revision, WordDocument, WordVariant};
+use serde_json::{Value, json};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    io::{self, Write},
+    time::Instant,
+};
+
+struct Locations<'a> {
+    lines: BTreeMap<&'a str, (&'a str, Vec<usize>)>,
+}
+impl<'a> Locations<'a> {
+    fn new(book: &'a Book, r: &Revision) -> Self {
+        let mut lines = BTreeSet::new();
+        for name in r.changes.iter().map(|e| &e.chapter).chain(r.comments.iter().map(|c| &c.chapter)) {
+            lines.insert(name.as_str());
+        }
+        let lines = book
+            .doc
+            .chapters()
+            .enumerate()
+            .filter(|(_, c)| lines.contains(c.file.as_ref()))
+            .map(|(i, c)| {
+                let path = book.sources.get(i).map_or(c.file.as_ref(), String::as_str);
+                let ends =
+                    c.source.text().encode_utf16().enumerate().filter_map(|(i, u)| (u == 10).then_some(i)).collect();
+                (c.file.as_ref(), (path, ends))
+            })
+            .collect();
+        Self { lines }
+    }
+    fn at(&self, id: &str, offset: usize) -> String {
+        self.lines.get(id).map_or_else(
+            || id.to_owned(),
+            |(path, ends)| format!("{path}:{}", ends.partition_point(|&i| i < offset) + 1),
+        )
+    }
+}
+
+fn describe(book: &Book, result: &Revision, report: &mut Report, quiet: bool) {
+    let (variant, writer) = match result.variant {
+        WordVariant::Semantic => ("semantic", "semantic"),
+        WordVariant::Formatted => ("formatted", "semantic"),
+        WordVariant::Facsimile => ("facsimile", "formatted"),
+    };
+    report.data["variant"] = variant.into();
+    report.data["writer"] = writer.into();
+    report.data["exportId"] = json!(result.export_id);
+    report.diagnostics(&result.diagnostics);
+    let locations = Locations::new(book, result);
+    let mut counts = [0usize; 3];
+    let edits=result.changes.iter().map(|e|{
+        let kind=match e.kind{ChangeKind::Text=>"text",ChangeKind::Tracked=>"tracked",ChangeKind::Format=>"format",ChangeKind::Paragraph=>"paragraph"};
+        let (index,status)=match e.status{ChangeStatus::Applied=>(0,"applied"),ChangeStatus::Conflict=>(1,"conflict"),ChangeStatus::Rejected=>(2,"rejected")};
+        counts[index]+=1;
+        let at=locations.at(&e.chapter,e.start.utf16);
+        let mut v=json!({"at":at,"chapter":e.chapter,"kind":kind,"status":status,"start":e.start.utf16,"end":e.end.utf16,"before":e.before,"after":e.after});
+        if let Some(reason)=e.reason{v["reason"]=reason.into();}
+        if !quiet{
+            let reason=e.reason.map_or_else(String::new,|s|format!(" ({s})"));
+            eprintln!("{status} {at} {kind}  {:?} → {:?}{reason}",e.before,e.after);
+        }
+        v
+    }).collect();
+    report.data["edits"] = Value::Array(edits);
+    report.data["comments"] = Value::Array(
+        result
+            .comments
+            .iter()
+            .map(|c| {
+                let at = locations.at(&c.chapter, c.start.utf16);
+                let mut v = json!({"at":at,"chapter":c.chapter,"start":c.start.utf16,"end":c.end.utf16,"text":c.text});
+                if let Some(author) = &c.author {
+                    v["author"] = author.as_str().into();
+                }
+                if !quiet {
+                    eprintln!("Comment {at}  {:?}  {:?}", c.author.as_deref().unwrap_or(""), c.text);
+                }
+                v
+            })
+            .collect(),
+    );
+    let [accepted, conflicts, rejected] = counts;
+    report.unresolved_edits = conflicts + rejected != 0
+        || result
+            .diagnostics
+            .iter()
+            .any(|d| matches!(d.code, "docxLostBookmarks" | "docxResourceReview" | "docxGeneratedReview"));
+    if !quiet {
+        eprintln!(
+            "{variant} — {accepted} applied, {conflicts} in conflict, {rejected} rejected, {} comments",
+            result.comments.len()
+        );
+    }
+}
+
+struct Update {
+    name: String,
+    before: String,
+    after: String,
+}
+fn updates(book: &Book, result: &Revision) -> Result<Vec<Update>> {
+    let modified: BTreeSet<_> =
+        result.changes.iter().filter(|e| e.status == ChangeStatus::Applied).map(|e| e.chapter.as_str()).collect();
+    let after = &result.document;
+    let mut changes = Vec::new();
+    let mut seen = BTreeMap::new();
+    for (i, (a, b)) in book.doc.chapters().zip(after.chapters()).enumerate() {
+        let name = book.sources.get(i).map_or(a.file.as_ref(), String::as_str);
+        if a.file != b.file || seen.insert(name, i).is_some() {
+            return Err(Failure::new(format!("Ambiguous review target {name:?}")));
+        }
+        if !modified.contains(a.file.as_ref()) {
+            continue;
+        }
+        let before = a.source.text();
+        let next = b.source.text();
+        if before != next {
+            let raw = book.doc.file(&a.file)?;
+            let bom = if raw.starts_with(b"\xef\xbb\xbf") { "\u{feff}" } else { "" };
+            if &raw[bom.len()..] != before.as_bytes() {
+                return Err(Failure::new("Inconsistent source for Word review"));
+            }
+            changes.push(Update {
+                name: name.to_owned(),
+                before: format!("{bom}{before}"),
+                after: format!("{bom}{next}"),
+            });
+        }
+    }
+    Ok(changes)
+}
+
+pub(super) fn apply(word: &WordDocument, args: &Args, report: &mut Report) -> Result<()> {
+    let start = Instant::now();
+    if word.export_id().is_none() {
+        return Err(Failure::new(
+            "This file has no usable Postext export map. To convert a Word document, omit the original book.",
+        ));
+    }
+    let mut project = args.clone();
+    project.command = "docx".into();
+    project.inputs.remove(0);
+    let (book, archive) = input::open_original(&project)?;
+    report.time("book", start);
+    let start = Instant::now();
+    let result = word.apply(&book.doc)?;
+    let changes = updates(&book, &result)?;
+    let quiet = args.flag("quiet") || args.flag("json");
+    describe(&book, &result, report, quiet);
+    report.data["files"] = Value::Array(changes.iter().map(|change| json!(change.name)).collect());
+    report.time("edits", start);
+    if args.flag("dry-run") {
+        let mut text = String::new();
+        for item in &changes {
+            diff::append(&mut text, &item.name, &item.before, &item.after);
+        }
+        if args.flag("json") {
+            report.data["diff"] = text.into();
+        } else {
+            io::stdout().lock().write_all(text.as_bytes())?;
+        }
+        if !quiet {
+            eprintln!("Dry run — {} file(s) would change", changes.len());
+        }
+    } else if !changes.is_empty() {
+        save::write(&project.inputs[0], &book, archive, &changes, report)?;
+    }
+    Ok(())
+}

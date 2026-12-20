@@ -10,10 +10,12 @@ use std::time::Instant;
 
 pub struct Report {
     pub data: Value,
+    pub unresolved_edits: bool,
 }
 impl Report {
     pub fn new(command: &str) -> Self {
         Self {
+            unresolved_edits: false,
             data: json!({"ok":true,"command":command,"version":env!("CARGO_PKG_VERSION"),"engine":"native","outputs":[],"warnings":[],"timings":{}}),
         }
     }
@@ -203,7 +205,7 @@ impl Report {
                 eprintln!("{level} {kind}  {}", w["message"].as_str().unwrap_or(""));
             }
         }
-        let passed = failed == 0 && (args.command != "check" || errors == 0);
+        let passed = failed == 0 && !self.unresolved_edits && (args.command != "check" || errors == 0);
         if args.command == "check" {
             self.data["check"] = json!({"errors":errors,"warnings":warnings,"passed":passed});
             if !quiet {

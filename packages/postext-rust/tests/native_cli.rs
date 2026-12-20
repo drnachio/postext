@@ -490,3 +490,88 @@ fn word_designs_are_binary_exports_and_only_facsimiles_paginate() {
     json(run(dir, &["docx", "story.md", "--no-embed-fonts", "-o", "story.md", "--json"], &[]), 1);
     assert_eq!(fs::read_to_string(dir.join("story.md")).unwrap(), "# Once\n\nBefore the storm.\n");
 }
+
+#[test]
+fn word_import_creates_an_editable_project_offline_and_accepts_command_clients() {
+    let dir = tempdir().unwrap();
+    let d = dir.path();
+    let api = client(d);
+    let source = "# First\n\nA whole page.\n\n# Second\n\nAnother page.\n";
+    fs::write(d.join("story.md"), source).unwrap();
+    api.docx("story.md").variant("semantic").out("story.docx").run().unwrap();
+    let r = api.import_docx("story.docx").out("converted").run().unwrap();
+    assert_eq!(r.chapters, Some(2));
+    assert!(r.quality.unwrap()["paragraphs"].as_u64().unwrap() >= 4);
+    let converted = postext::engine::OpenOptions::default().from_directory(d.join("converted")).unwrap();
+    assert_eq!(converted.chapter_count(), 2);
+    assert!(converted.chapter(1).unwrap().source.text().contains("Another page."));
+    let r = json(
+        run(
+            d,
+            &[
+                "import-docx",
+                "story.docx",
+                "--name",
+                "Été",
+                "--locale",
+                "fr",
+                "--no-split",
+                "--no-auto-thumbnail",
+                "-o",
+                "summer.postext",
+                "--json",
+            ],
+            &[],
+        ),
+        0,
+    );
+    assert_eq!(r["chapters"], 1);
+    let data = fs::read(d.join("summer.postext")).unwrap();
+    let project = Document::from_bundle(&data).unwrap();
+    assert_eq!(project.chapter_count(), 1);
+    assert_eq!(project.manifest()["locale"], "fr");
+    assert_eq!(project.manifest()["id"], "ete");
+    assert!(project.manifest().get("thumbnail").is_none());
+    let generated = json(run(d, &["import-docx", "story.docx", "-o", "pictured.postext", "--json"], &[]), 0);
+    assert!(generated["timings"]["cover"].is_number());
+    let project = Document::from_bundle(&fs::read(d.join("pictured.postext")).unwrap()).unwrap();
+    assert!(project.file("thumbnail.jpg").unwrap().starts_with(b"\xff\xd8"));
+    let dry =
+        api.import_docx(fs::read(d.join("story.docx")).unwrap()).into_book("story.md").dry_run(true).run().unwrap();
+    assert!(dry.ok && dry.export_id.is_some() && dry.edits.is_empty());
+    assert_eq!(dry.diff.as_deref(), Some(""));
+    assert_eq!(fs::read_to_string(d.join("story.md")).unwrap(), source);
+}
+#[test]
+fn word_review_requires_a_usable_map_and_never_treats_the_book_as_an_output_folder() {
+    let dir = tempdir().unwrap();
+    let d = dir.path();
+    fs::write(d.join("story.md"), "One\n").unwrap();
+    json(
+        run(
+            d,
+            &["docx", "story.md", "--variant", "semantic", "--no-include-source", "-o", "public.docx", "--json"],
+            &[],
+        ),
+        0,
+    );
+    for (args, status) in [
+        (vec!["public.docx", "story.md", "--dry-run"], 1),
+        (vec!["public.docx", "story.md"], 1),
+        (vec!["public.docx", "--dry-run"], 2),
+        (vec!["public.docx", "story.md", "-o", "book"], 2),
+        (vec!["public.docx", "story.md", "--force"], 2),
+        (vec!["public.docx", "--template", "bad.json", "-o", "book"], 1),
+    ] {
+        let mut argv = vec!["import-docx", "--json"];
+        argv.extend(args);
+        let report = json(run(d, &argv, &[]), status);
+        assert!(report["outputs"].as_array().unwrap().is_empty());
+        assert!(!d.join("book").exists());
+    }
+    assert_eq!(fs::read_to_string(d.join("story.md")).unwrap(), "One\n");
+    let bytes = fs::read(d.join("public.docx")).unwrap();
+    let out = run(d, &["import-docx", "-", "--no-auto-thumbnail", "-o", "-"], &bytes);
+    assert!(out.status.success());
+    assert_eq!(Document::from_bundle(&out.stdout).unwrap().chapter_count(), 1);
+}

@@ -201,7 +201,7 @@ impl Converter<'_> {
                 }
                 Item::Equation(tex, _) => runs.raw(&format!("${tex}$")),
                 Item::Picture(index) => out.images.push(*index),
-                Item::Box(_) => {}
+                Item::Box(_) | Item::Hidden(..) => {}
             }
         }
         let text = finish(runs);

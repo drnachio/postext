@@ -27,7 +27,7 @@ fn parent(path: &Path) -> &Path {
 }
 
 // Never follow an output through a symlink. Persist only finished files.
-fn write(path: &Path, bytes: &[u8]) -> Result<()> {
+pub(crate) fn write(path: &Path, bytes: &[u8]) -> Result<()> {
     if path == Path::new("-") {
         io::stdout().lock().write_all(bytes)?;
         return Ok(());
@@ -64,7 +64,7 @@ fn file(args: &Args, report: &mut Report, path: &Path, kind: &str, bytes: &[u8],
     Ok(())
 }
 
-fn child(root: &Path, relative: &str) -> Result<PathBuf> {
+pub(crate) fn child(root: &Path, relative: &str) -> Result<PathBuf> {
     let mut path = root.to_path_buf();
     for piece in relative.split('/') {
         if matches!(piece, "" | "." | "..")

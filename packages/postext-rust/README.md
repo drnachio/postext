@@ -104,7 +104,7 @@ and only discovers relative pictures below each Markdown file's directory.
 Use a project and a resource provider for other access policies.
 
 The initial commands are `info`, `check`, `pack`, `unpack`, `image`,
-`images`, `pdf`, `html`, `epub`, `scorm`, `jats`, `bits`, `docx`, `brf` and `pef`. Single pages support SVG, PNG, JPEG
+`images`, `pdf`, `html`, `epub`, `scorm`, `jats`, `bits`, `docx`, `import-docx`, `brf` and `pef`. Single pages support SVG, PNG, JPEG
 and lossless WebP. HTML and EPUB default to fixed pages. SCORM defaults
 to reflowable 2004. See `--help` for options. The native command set is
 under development. It rejects unsupported flags with exit status 2. A
@@ -125,6 +125,21 @@ to omit font binaries. Semantic files never embed them. The other
 designs use permitted static TrueType faces available to the session.
 See the [in-memory Word API](../../rust/crates/engine/README.md#select-word-fonts-in-memory)
 for the two permission checks.
+
+Use `postext-native import-docx manuscript.docx -o book.postext --report`
+to create a project from its visible content. A directory output
+creates individual files. Use `--no-split` for one chapter,
+`--template` for a version 1 mapping, `--config` for editorial settings
+and `--no-auto-thumbnail` to skip composition of the first page.
+
+For a returned review, name its original project as the second input.
+Start with `postext-native import-docx returned.docx book.postext --dry-run`.
+Review the unified diff and any conflicts. Omit `--dry-run` to write the
+accepted edits in place. The command stages replacements beside their
+originals and rechecks file contents before renaming. Each rename is
+atomic. Separate chapter files do not form one filesystem transaction.
+Exit 3 indicates unresolved edits and may accompany other accepted
+changes. A missing or unreadable review map fails closed.
 
 Use `postext-native pdf book.postext --pdfa 2u --pdfua 1 -o book.pdf`
 or supply press settings with `--pdfx x4 --profile fogra39`. The latter

@@ -190,7 +190,36 @@ fn archive_aliases_are_rejected_and_wrapped_editions_open() {
     ] {
         assert!(Document::from_bundle(&archive(&names)).is_err());
     }
-    assert_eq!(Document::from_bundle(&archive(&["one/preset.json", "one/a.md"])).unwrap().name(), "Book");
+    let original: Arc<[u8]> = archive(&["one/preset.json", "one/a.md", "one/extra.png", "other.md"]).into();
+    assert_eq!(Document::from_bundle(&original).unwrap().name(), "Book");
+    let opts = OpenOptions::default();
+    let rewritten = opts
+        .replace_bundle_files(
+            original.clone(),
+            &Memory::from([("a.md".into(), b"\xef\xbb\xbfHello\r\n".as_slice().into())]),
+        )
+        .unwrap();
+    let raw: Memory = postext_compress::zip_index(&rewritten, 1024)
+        .unwrap()
+        .into_iter()
+        .map(|entry| (std::str::from_utf8(entry.name()).unwrap().to_string(), entry.read(&rewritten).unwrap().into()))
+        .collect();
+    assert_eq!(raw.len(), 4);
+    assert_eq!(&*raw["other.md"], b"hi");
+    assert_eq!(&*raw["one/extra.png"], b"hi");
+    assert_eq!(&*raw["one/a.md"], b"\xef\xbb\xbfHello\r\n");
+    assert_eq!(Document::from_bundle(&rewritten).unwrap().chapter(0).unwrap().source.text(), "\u{feff}Hello\r\n");
+    for key in ["./a.md", "one/a.md", "../other.md", "other.md", "extra.md", ""] {
+        assert!(
+            opts.replace_bundle_files(original.clone(), &Memory::from([(key.into(), Arc::from([]))])).is_err(),
+            "{key}"
+        );
+    }
+    let small = OpenOptions { limits: Limits { total_bytes: 128, ..Default::default() }, ..opts };
+    assert!(matches!(
+        small.replace_bundle_files(original, &Memory::from([("a.md".into(), vec![1; 128].into())])),
+        Err(Error::Limit(_))
+    ));
 }
 
 #[test]

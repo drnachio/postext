@@ -151,8 +151,11 @@ impl<'a> Targets<'a> {
         }
     }
     pub fn role(&self, p: &Paragraph) -> Role {
-        let mut chain = self.doc.chain(&p.style).peekable();
-        let name = chain.peek().map_or(&p.style, |s| &s.name);
+        self.style_role(&p.style)
+    }
+    pub fn style_role(&self, style_id: &str) -> Role {
+        let mut chain = self.doc.chain(style_id).peekable();
+        let name = chain.peek().map_or(style_id, |s| &s.name);
         if let Some(v) = self.paragraphs.get(&key(name)) {
             return paragraph(v);
         }
@@ -186,12 +189,12 @@ impl<'a> Targets<'a> {
             if let Some(id) = self.headings.get(&k) {
                 let level = self
                     .doc
-                    .chain(&p.style)
+                    .chain(style_id)
                     .find_map(|s| match builtin(&s.name, true) {
                         Some(Role::Heading(l, _)) => Some(l),
                         _ => None,
                     })
-                    .or_else(|| self.doc.chain(&p.style).find_map(|s| s.outline))
+                    .or_else(|| self.doc.chain(style_id).find_map(|s| s.outline))
                     .unwrap_or(1);
                 return Role::Heading(level, id.clone());
             }

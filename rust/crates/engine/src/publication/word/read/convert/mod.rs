@@ -92,11 +92,7 @@ struct Converter<'a> {
     remaining: usize,
 }
 pub(super) fn run(doc: &WordDocument, options: &ImportOptions, cancel: &CancellationToken) -> Result<Import> {
-    let template = options.template.as_ref().or(doc.template.as_ref()).unwrap_or(&Value::Null);
-    if !template.is_null() && template["version"] != 1 {
-        return Err(super::invalid("expected a version 1 style template"));
-    }
-    let rules = Targets::new(doc, template, &options.config);
+    let rules = doc.targets(options)?;
     let explicit_chapters = doc.blocks.iter().any(|b| matches!(b,Block::Text(p) if rules.role(p)==Role::Chapter));
     let out = Import {
         title: doc.title.clone(),

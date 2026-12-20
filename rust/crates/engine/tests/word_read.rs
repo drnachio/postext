@@ -137,6 +137,15 @@ fn picture_references_are_relative_internal_and_shared_until_export() {
     assert!(Arc::ptr_eq(&p[0].bytes, &p[1].bytes));
     assert_eq!(p[1].id, "lampara-antigua-3");
     assert_eq!(p[0].dimensions(), Some((100, 50)));
+    let project = imported.clone().into_project("Lámparas 🔦", "es", json!({})).unwrap();
+    assert_eq!(project.manifest()["id"], "lamparas");
+    let meta = project.resource("lampara-antigua-2").unwrap().metadata();
+    assert_eq!(meta["file"], "resources/lampara-antigua-2.svg");
+    assert_eq!(meta["altText"], "Lámpara antigua");
+    assert_eq!(meta["width"], 100.);
+    assert_eq!(meta["height"], 50.);
+    assert!(meta.get("createdAt").is_none());
+    assert_eq!(&*project.file("resources/lampara-antigua-3.svg").unwrap(), art);
     let book = imported.into_document("es", json!({})).unwrap();
     let item = book.resource("lampara-antigua-2").unwrap();
     assert_eq!(item.metadata()["alt"], "Lámpara antigua");
@@ -256,4 +265,150 @@ fn batch_limits_apply_to_whole_parts_and_to_indivisible_children() {
     ] {
         assert!(open(package(malformed.as_bytes(), "", &[])).is_err());
     }
+}
+
+#[test]
+fn inspection_counts_the_body_separately_and_does_not_export_hidden_text() {
+    use postext_engine::publication::word::inspection::QualityVerdict;
+    let doc = WordDocument::open(plain(
+        r#"
+      <d:p><d:pPr><d:jc d:val="center"/></d:pPr>
+        <d:r><d:rPr><d:b/></d:rPr><d:t>Unstyled title</d:t></d:r></d:p>
+      <d:p><d:r><d:t>1.  Item</d:t><d:br/><d:t>line</d:t></d:r>
+        <d:r><d:rPr><d:vanish/></d:rPr><d:t>private</d:t></d:r></d:p>
+      <d:p><d:commentRangeStart d:id="0"/><d:del><d:r><d:delText>Before</d:delText></d:r></d:del>
+        <d:ins><d:r><d:t>After</d:t></d:r></d:ins><d:commentRangeEnd d:id="0"/></d:p>
+      <d:p/><d:p><d:pPr><d:pageBreakBefore/></d:pPr></d:p>
+      <d:tbl><d:tr><d:tc><d:p><d:r><d:rPr><d:rStyle d:val="Emphasis"/></d:rPr>
+        <d:t>Cell</d:t></d:r></d:p></d:tc></d:tr></d:tbl>"#,
+    ))
+    .unwrap();
+    let a = doc.inspect(&single()).unwrap();
+    assert_eq!(a.report.verdict, QualityVerdict::Plain);
+    assert_eq!((a.report.paragraphs, a.report.styled, a.report.tables), (3, 0, 1));
+    assert_eq!(a.report.character_styles[0].name, "Emphasis");
+    assert_eq!(a.report.character_styles[0].sample, "Cell");
+    let found = a.report.findings.iter().map(|f| (f.id, f.count)).collect::<Vec<_>>();
+    assert_eq!(
+        found,
+        [
+            ("allNormal", 3),
+            ("manualHeadings", 1),
+            ("directFormatting", 1),
+            ("typedNumbering", 1),
+            ("trackedChanges", 2),
+            ("emptyParagraphs", 1),
+            ("lineBreaks", 1),
+            ("spacing", 1),
+            ("hiddenText", 1),
+            ("comments", 1)
+        ]
+    );
+    let imported = doc.import(&single()).unwrap();
+    let text = imported.chapters[0].source.text();
+    assert!(text.contains("After") && !text.contains("private") && !text.contains("Before"));
+    let token = CancellationToken::new();
+    token.cancel();
+    assert!(matches!(doc.inspect_with(&single(), &token), Err(Error::Cancelled)));
+}
+
+#[test]
+fn tracking_never_replaces_authored_spacing_and_obeys_the_mapped_destination() {
+    let old: &[u8] = include_bytes!("../../../../packages/postext/src/word/__fixtures__/old-tracking.docx");
+    let doc = WordDocument::open(old).unwrap();
+    let before = doc.inspect(&single()).unwrap();
+    assert_eq!(before.tracking.applied.iter().map(|s| s.em).collect::<Vec<_>>(), [0.02, -0.0312]);
+    assert_eq!(
+        before.tracking.skipped.iter().map(|s| s.style.as_str()).collect::<Vec<_>>(),
+        ["Portada", "Firma", "Título"]
+    );
+    let options = ImportOptions {
+        config: json!({"headings":{"levels":[{"level":2, "letterSpacing":{"unit":"pt","value":2}}]},
+            "paragraphStyles":[{"id":"firma"},{"id":"titulo"}],"headingStyles":[{"id":"portada"}]}),
+        ..single()
+    };
+    let result = doc.inspect(&options).unwrap();
+    let v = result.tracking.to_value();
+    assert_eq!(v["config"]["headings"]["levels"][0], options.config["headings"]["levels"][0]);
+    assert_eq!(v["config"]["headings"]["levels"][1]["letterSpacing"], json!({"unit":"em","value":0.02}));
+    assert_eq!(v["config"]["headingStyles"][0]["letterSpacing"]["value"], 0.1);
+    assert!(v["config"]["paragraphStyles"][0]["letterSpacing"]["value"].is_number());
+    assert_eq!(v["config"]["paragraphStyles"][1]["letterSpacing"]["value"], 0.015);
+    assert_eq!(result.tracking.skipped.len(), 1);
+    assert_eq!(result.tracking.skipped[0].style, "heading 2");
+    assert_eq!(doc.inspect(&single()).unwrap(), before);
+}
+
+#[test]
+fn inherited_tracking_uses_paragraph_frequency_and_a_bounded_style_chain() {
+    let styles = format!(
+        r#"<d:styles {NS}>
+    <d:docDefaults><d:rPrDefault><d:rPr><d:sz d:val="20"/></d:rPr></d:rPrDefault></d:docDefaults>
+    <d:style d:styleId="p" d:type="paragraph"><d:name d:val="Parent"/><d:rPr><d:spacing d:val="8"/></d:rPr></d:style>
+    <d:style d:styleId="a" d:type="paragraph"><d:name d:val="First"/><d:rPr><d:spacing d:val="1"/></d:rPr></d:style>
+    <d:style d:styleId="b" d:type="paragraph"><d:name d:val="Later"/><d:basedOn d:val="p"/></d:style>
+    <d:style d:styleId="c" d:type="paragraph"><d:name d:val="Cycle"/><d:basedOn d:val="c"/></d:style></d:styles>"#
+    );
+    let body = ["a", "b", "b", "c"]
+        .map(|id| format!(r#"<d:p><d:pPr><d:pStyle d:val="{id}"/></d:pPr><d:r><d:t>Word</d:t></d:r></d:p>"#))
+        .join("");
+    let doc = WordDocument::open(package(
+        story(&body).as_bytes(),
+        &format!(r#"<Relationship Id="sty" Type="{REL}/styles" Target="styles.xml"/>"#),
+        &[("book/styles.xml", styles.as_bytes())],
+    ))
+    .unwrap();
+    let dest = json!({"kind":"calloutTitle","type":"note"});
+    let options = ImportOptions {
+        template: Some(json!({"version":1,"paragraphs":{"First":dest,"Later":dest,"Cycle":dest}})),
+        config: json!({"calloutStyles":[{"id":"note"}]}),
+        ..single()
+    };
+    let tracking = doc.inspect(&options).unwrap().tracking;
+    assert_eq!(tracking.applied.len(), 1);
+    assert_eq!(tracking.applied[0].style, "Later");
+    assert_eq!(tracking.config["calloutStyles"][0]["titleStyle"]["letterSpacing"]["value"], 0.04);
+}
+
+#[test]
+fn named_projects_use_literal_unique_slugs_and_heading_numbers() {
+    use postext_engine::Chapter;
+    let doc = WordDocument::open(plain(&para("A"))).unwrap();
+    let mut import = doc.import(&single()).unwrap();
+    let book = import.clone().into_project("🪶", "fr", json!({"page":{"columns":2}})).unwrap();
+    assert_eq!(book.manifest()["id"], "bundle");
+    assert_eq!(&*book.chapter(0).unwrap().file, "chapters/00-untitled.md");
+    import.chapters = [
+        ("🕯️", "Before"),
+        ("L'Été", "Text"),
+        ("L'Été-2", "Text"),
+        ("L'été", "Text"),
+        ("L'Été", "Text"),
+        ("序", "前言"),
+        ("β", " # Start {startAt=٣}\n\n# Second\n"),
+        ("🌎", "# World"),
+    ]
+    .into_iter()
+    .map(|(title, md)| Chapter::new("../file", title, md))
+    .collect();
+    let token = CancellationToken::new();
+    token.cancel();
+    assert!(matches!(import.clone().into_project_with("Book", "fr", json!({}), &token), Err(Error::Cancelled)));
+    let book = import.into_project("Book", "fr", json!({})).unwrap();
+    let files = book.chapters().map(|c| c.file.as_ref()).collect::<Vec<_>>();
+    assert_eq!(
+        files,
+        [
+            "chapters/00-chapter.md",
+            "chapters/00-l-ete.md",
+            "chapters/00-l-ete-2.md",
+            "chapters/00-l-ete-3.md",
+            "chapters/00-l-ete-4.md",
+            "chapters/00-序.md",
+            "chapters/03-β.md",
+            "chapters/05-chapter.md"
+        ]
+    );
+    let archive = book.to_bundle().unwrap();
+    assert_eq!(Document::from_bundle(&archive).unwrap().manifest(), book.manifest());
 }

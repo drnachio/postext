@@ -2,9 +2,25 @@
 use super::{Flags, Node, Style, WordDocument, attr, child, enabled, val, w};
 use std::collections::BTreeMap;
 
+fn manual(n: Node<'_, '_>) -> bool {
+    n.children().filter(Node::is_element).any(|c| {
+        if c.tag_name().namespace() != Some(super::WORD) {
+            return false;
+        }
+        match c.tag_name().name() {
+            "rFonts" => {
+                attr(c, "ascii").is_some() || (attr(c, "asciiTheme").is_none() && attr(c, "hAnsiTheme").is_none())
+            }
+            "u" => attr(c, "val") != Some("none"),
+            "sz" | "color" | "highlight" | "caps" | "shd" | "spacing" | "strike" => true,
+            _ => false,
+        }
+    })
+}
 pub(super) fn flags(n: Node<'_, '_>) -> Flags {
     Flags {
         bold: enabled(n, "b"),
+        manual: manual(n),
         italic: enabled(n, "i"),
         small_caps: enabled(n, "smallCaps"),
         strike: enabled(n, "strike") || enabled(n, "dstrike"),
@@ -58,16 +74,33 @@ pub(super) fn tabs(n: Node<'_, '_>) -> Vec<String> {
     }
     at.into_values().collect()
 }
+fn metric(n: Node<'_, '_>, key: &str) -> Option<i32> {
+    let v = val(n, key)?;
+    let digits = v.strip_prefix('-').unwrap_or(v);
+    if digits.len() > 6 || !digits.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    v.parse().ok()
+}
+
 pub(super) fn styles(doc: &mut WordDocument, root: Node<'_, '_>) {
+    doc.default_size = child(root, "docDefaults")
+        .and_then(|d| child(d, "rPrDefault"))
+        .and_then(|d| child(d, "rPr"))
+        .and_then(|r| metric(r, "sz"));
     for s in root.children().filter(|s| w(*s, "style")) {
         let Some(id) = attr(s, "styleId") else {
             continue;
         };
         let mut style = Style {
             name: val(s, "name").unwrap_or(id).to_owned(),
+            paragraph: attr(s, "type") == Some("paragraph"),
             base: val(s, "basedOn").unwrap_or_default().to_owned(),
             ..Default::default()
         };
+        if style.paragraph && matches!(attr(s, "default"), Some("1" | "true" | "on")) {
+            doc.default_style = id.to_owned();
+        }
         if let Some(p) = child(s, "pPr") {
             style.outline = val(p, "outlineLvl").and_then(|s| s.parse::<u8>().ok()).filter(|&v| v < 6).map(|v| v + 1);
             style.list = list(p);
@@ -75,6 +108,8 @@ pub(super) fn styles(doc: &mut WordDocument, root: Node<'_, '_>) {
         }
         if let Some(r) = child(s, "rPr") {
             style.flags = flags(r);
+            style.spacing = metric(r, "spacing");
+            style.size = metric(r, "sz");
         }
         doc.styles.insert(id.into(), style);
     }

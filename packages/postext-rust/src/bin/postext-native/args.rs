@@ -13,6 +13,7 @@ postext-native COMMAND INPUT... [OPTIONS]
   pdf                            Publish a tagged or press-ready PDF
   html | epub | scorm            Publish a fixed or reflowable book
   docx                           Export an editable Word document
+  import-docx FILE [BOOK]        Convert Word, or apply a returned review to its book
   jats | bits                    Export XML, figure files or a delivery archive
   brf | pef                      Transcribe a logical edition without print layout
 
@@ -29,6 +30,7 @@ Use -o PATH or -o - for the publication on stdout. --json appends a report.
 --math-code nemeth|latex  --duplex  --date YYYY-MM-DD
 --tag-set publishing|archiving|authoring  --jats-version 1.4|1.3  --bits-version 2.2|2.1
 --variant semantic|formatted|facsimile (docx)  --no-embed-fonts  --no-include-source
+--template FILE  --report  --no-split  --no-auto-thumbnail  --dry-run (review)
 --citation-style configured|numbered (default configured)
 --profile none|pmc|scielo  --math mathml+tex|mathml|tex  --references both|element|mixed
 --figures original|png|tiff  --asset-dir DIR  --package zip|pmc|meca
@@ -36,7 +38,7 @@ Use -o PATH or -o - for the publication on stdout. --json appends a report.
 --resource-url URL  --timestamp YYYYMMDDhhmmss
 All work is offline. Unsupported options fail without invoking a host program.";
 
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct Args {
     pub command: String,
     pub inputs: Vec<String>,
@@ -56,6 +58,13 @@ fn option(command: &str, key: &str) -> Option<Kind> {
     }
     if key == "out" && !matches!(command, "info" | "check") {
         return Some(Value);
+    }
+    if command == "import-docx" {
+        return match key {
+            "template" | "config" | "locale" | "name" | "font-dir" | "resources" => Some(Value),
+            "report" | "split" | "auto-thumbnail" | "dry-run" | "force" => Some(Flag),
+            _ => None,
+        };
     }
     if command == "unpack" {
         return (key == "force").then_some(Flag);
@@ -126,6 +135,7 @@ impl Args {
                 | "brf"
                 | "pef"
                 | "docx"
+                | "import-docx"
                 | "jats"
                 | "bits"
         ) {
@@ -165,6 +175,22 @@ impl Args {
         }
         if out.flag("help") {
             return Ok(out);
+        }
+        if command == "import-docx" {
+            if !(1..=2).contains(&out.inputs.len()) {
+                return Err(Failure::usage("Give a Word file and optionally the original book"));
+            }
+            if out.inputs.len() == 2
+                && (out.get("out").is_some()
+                    || ["template", "name", "split", "auto-thumbnail", "force"].iter().any(|k| out.get(k).is_some()))
+            {
+                return Err(Failure::usage(
+                    "Name the original book to apply edits in place. Conversion options only apply to new projects.",
+                ));
+            }
+            if out.inputs.len() == 1 && (out.flag("dry-run") || out.get("resources").is_some()) {
+                return Err(Failure::usage("--dry-run and --resources require the original book"));
+            }
         }
         if out.inputs.is_empty()
             || (out.inputs.len() != 1 && (command == "unpack" || out.inputs.iter().any(|v| v == "-")))

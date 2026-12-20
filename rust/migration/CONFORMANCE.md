@@ -1913,3 +1913,51 @@ both a located and an aggregate fallback warning for the lantern
 character, whereas Rust reports a single missing-glyph finding with
 the source span. A passing render does not imply matching diagnostics,
 equivalence in all other Word clients or full review parity.
+
+## Named Word imports and returned reviews
+
+The [inspection and conversion protocol](BENCHMARKS.md#native-word-inspection-and-conversion)
+uses real Word documents and both existing hosts. Each of the 11
+quality and tracking projections matched. For all 11 conversions the
+manifest values, exact non-manifest file contents, ordered findings,
+tracking, chapter count and warnings matched. ZIP compression differs.
+These cases disable the optional cover. The native CLI test checks that
+the default cover is a readable JPEG separately.
+
+Use a new directory per run. Generate DOCX with both writers and edit
+only visible Word runs, keeping source snapshots and bookmarks intact.
+Run each return through the existing command on both hosts and the native
+command. The script creates disposable copies of the original project for
+every case. It compares the dry run, the actual save and a second dry run.
+
+```sh
+rev=$(mktemp -d)
+tool=rust/migration/word-revise.py
+python3 "$tool" generate "$legacy" wasm "$rev/wasm-input"
+python3 "$tool" generate "$rust_cli" rust "$rev/rust-input"
+for origin in wasm rust; do
+  for host in wasm native rust; do
+    exe=$legacy
+    if [ "$host" = rust ]; then exe=$rust_cli; fi
+    python3 "$tool" record "$exe" "$host" "$rev/$origin-input" "$rev/$origin-$host"
+  done
+  for host in native rust; do
+    python3 "$tool" compare "$rev/$origin-wasm" "$rev/$origin-$host"
+  done
+done
+```
+
+48 returns per host, 24 per writer, three designs. The 1.x hosts agree.
+Initially all six returns on a chapter with a byte-order mark differed
+by one code unit in both reported offsets. The Word CLI now consumes
+the mark for comparison and restores it on save, matching the public
+command. The native source API continues to index the original text
+exactly. All 48 command cases now match, including diffs, chapter bytes,
+edit status and location, book, variant and writer identities. A change
+that overlaps an author's edit is reported with status 3 while a separate
+compatible change still lands. A second dry run preserves the files.
+Enclosed book paths, unused translations and binary attachments survive.
+
+These controls cover Markdown review with a valid map. They do not prove
+reconstruction after loss of the map, review of every resource field,
+or real application behavior in all versions of Word or Google Docs.

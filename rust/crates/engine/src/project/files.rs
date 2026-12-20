@@ -96,23 +96,62 @@ impl Archive {
         let member = self.entries.get(path).ok_or_else(|| Error::Resource(path.to_owned()))?;
         Ok((self.bytes.clone(), member.clone()))
     }
+    fn project_prefix(&self) -> Result<&str> {
+        if self.entries.contains_key("preset.json") {
+            return Ok("");
+        }
+        let mut candidates = self.entries.keys().filter(|name| {
+            name.ends_with("/preset.json") && !name.split('/').any(|p| p.starts_with('.') || p == "__MACOSX")
+        });
+        let wrapper = candidates.next().ok_or_else(|| Error::Manifest("missing preset.json".into()))?;
+        if candidates.next().is_some() {
+            return Err(Error::Archive("multiple enclosed projects".into()));
+        }
+        Ok(&wrapper[..wrapper.len() - "preset.json".len()])
+    }
+
     pub fn open(bytes: Arc<[u8]>, limits: Limits) -> Result<Self> {
-        let Self { bytes, mut entries } = Self::container(bytes, limits)?;
-        if !entries.contains_key("preset.json") {
-            let mut candidates = entries.keys().filter(|name| {
-                name.ends_with("/preset.json") && !name.split('/').any(|p| p.starts_with('.') || p == "__MACOSX")
-            });
-            let wrapper = candidates.next().ok_or_else(|| Error::Manifest("missing preset.json".into()))?;
-            if candidates.next().is_some() {
-                return Err(Error::Archive("multiple enclosed projects".into()));
-            }
-            let prefix = wrapper[..wrapper.len() - "preset.json".len()].to_owned();
-            entries = entries
+        let mut archive = Self::container(bytes, limits)?;
+        let prefix = archive.project_prefix()?.to_owned();
+        if !prefix.is_empty() {
+            archive.entries = archive
+                .entries
                 .into_iter()
                 .filter_map(|(name, entry)| Some((name.strip_prefix(&prefix)?.to_owned(), entry)))
                 .collect();
         }
-        Ok(Self { bytes, entries })
+        Ok(archive)
+    }
+}
+
+impl super::OpenOptions {
+    /// Replace existing project files in an in-memory archive. The keys
+    /// are exact, project-relative paths. Keep the enclosing directory,
+    /// other editions and unrelated file contents. As for
+    /// [Document::to_bundle](super::Document::to_bundle), compression,
+    /// timestamps and explicit directory records are not retained.
+    ///
+    /// This is a storage operation. Only use updates derived from the
+    /// same input revision. It does not merge or interpret their contents.
+    pub fn replace_bundle_files(&self, bytes: Arc<[u8]>, updates: &BTreeMap<String, Arc<[u8]>>) -> Result<Vec<u8>> {
+        let archive = Archive::container(bytes, self.limits)?;
+        let prefix = archive.project_prefix()?;
+        for key in updates.keys() {
+            if path(key)? != key || !archive.entries.contains_key(&format!("{prefix}{key}")) {
+                return Err(Error::InvalidPath(key.clone()));
+            }
+        }
+        let mut files = BTreeMap::new();
+        let mut remaining = self.limits.total_bytes;
+        for key in archive.entries.keys() {
+            let item = match key.strip_prefix(prefix).and_then(|name| updates.get(name)) {
+                Some(data) => data.clone(),
+                None => archive.read(key)?,
+            };
+            remaining = remaining.checked_sub(item.len()).ok_or(Error::Limit("project size"))?;
+            files.insert(key.clone(), item);
+        }
+        pack(&files, self.limits)
     }
 }
 

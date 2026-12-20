@@ -15,6 +15,7 @@ mod media;
 mod numbering;
 mod package;
 mod read;
+pub use read::inspection;
 pub use read::{
     Change, ChangeKind, ChangeStatus, ChapterMode, Comment, Import, ImportOptions, Picture, ReadOptions, Revision,
     Table, WordDocument, WordVariant,

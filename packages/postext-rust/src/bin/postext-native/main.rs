@@ -2,6 +2,7 @@
 #![forbid(unsafe_code)]
 mod args;
 mod digest;
+mod import_word;
 mod input;
 mod loose;
 mod output;
@@ -46,6 +47,9 @@ impl From<serde_json::Error> for Failure {
 }
 
 fn run(args: &Args, report: &mut Report) -> Result<()> {
+    if args.command == "import-docx" {
+        return import_word::run(args, report);
+    }
     let start = Instant::now();
     let book = input::open(args)?;
     report.time("read", start);

@@ -1974,3 +1974,98 @@ rendering on the first inspection run caused interference at the
 tail (old-tracking, WASM host, 0.0085 / 0.0171 / 6.1641 ms). Keep
 those samples separate from unloaded host comparisons. Both 1.x hosts
 execute the inspection rules in TypeScript.
+
+### Native Word inspection and conversion
+
+Run the previous protocol with all 11 inputs. Retain the reference files.
+Build the native inspection probe and CLI in release mode. The former
+accepts one complete JSON object per line, checks both reports and
+times only inspection. The latter checks all 11 reports and archives.
+
+```sh
+(cd rust && cargo build --locked --release --all-features -p postext-engine --example word_inspection)
+env PATH='' rust/target/release/examples/word_inspection "$base/inputs" --bench \
+  < "$base/wasm.ndjson" > "$base/rust.times"
+python3 rust/migration/word-convert.py record "$rust_cli" rust "$base/inputs" "$base/rust" \
+  --samples 101 --case lantern --case old-book --case old-tracking
+python3 rust/migration/word-convert.py compare "$base/wasm" "$base/rust"
+```
+
+Wall p50 / p95 / p99 in milliseconds with a new process every time.
+All three cases used 101 samples per host without thumbnail generation.
+These measurements include loading the CLI. Keep them separate from a
+warm document in an editor.
+
+| Host and raw samples | Illustrated Lantern | Old book | Tracked styles |
+| --- | ---: | ---: | ---: |
+| [1.x WASM](baseline/word-convert-wasm.json) | 137.790 / 141.437 / 143.151 | 133.224 / 140.020 / 160.444 | 133.928 / 137.549 / 141.048 |
+| [1.x Node addon](baseline/word-convert-native.json) | 116.466 / 120.073 / 122.980 | 110.392 / 113.933 / 114.812 | 110.537 / 112.394 / 114.677 |
+| [Native Rust](baseline/word-convert-rust.json) | 3.440 / 4.555 / 5.456 | 2.973 / 3.235 / 3.383 | 3.047 / 3.235 / 3.470 |
+
+Warm inspection p50 / p95 / p99 in **microseconds** after five warmups.
+The native code returns typed results. The comparator checks their JSON
+projection outside the timer. The two legacy hosts run the same JS rules.
+
+| Host | Illustrated Lantern | Old book | Tracked styles |
+| --- | ---: | ---: | ---: |
+| [1.x WASM](baseline/word-inspection-wasm.ndjson) | 27.458 / 41.625 / 53.750 | 5.500 / 9.709 / 16.959 | 8.042 / 11.458 / 22.791 |
+| [1.x Node addon](baseline/word-inspection-native.ndjson) | 27.500 / 44.708 / 205.125 | 5.375 / 8.667 / 10.666 | 8.542 / 11.959 / 15.167 |
+| [Native Rust](baseline/word-inspection-rust.ndjson) | 12.583 / 14.791 / 17.250 | 4.375 / 4.500 / 9.000 | 8.791 / 8.917 / 9.125 |
+
+Inspection of the three parsed stories requested 8,701, 3,787 and
+8,097 cumulative bytes at the median (101, 51 and 120 allocations).
+The tracking control's native median is slightly higher than either
+legacy median. Differences below a microsecond in isolation are not
+evidence of an application-level regression or improvement.
+
+### Closing column controls
+
+Reuse the [closing column corpus](CONFORMANCE.md#closing-column-balance-and-explicit-column-counts).
+Compare the same four controls whose output was already correct before
+the change. Five warmups and 101 samples per input. The public hosts
+include JS orchestration and the native probe reads the same full
+configuration and supplied faces. See `layout_probe` for the timed
+boundary. All four hosts agreed on the four pages and 78 lines.
+
+```sh
+grep -E '"id":"(2-plain-12|2-pair-12|3-pair-widow-23-3|4-inside-widow-23-3)"' \
+  "$out/wasm" > "$out/bench"
+for h in wasm native; do
+  POSTEXT_ENGINE="$h" node rust/migration/layout-host.mjs --stdin-bench < "$out/bench"
+done
+env PATH='' rust/target/release/examples/layout_probe --bench < "$out/bench"
+```
+
+Wall p50 / p95 / p99 in milliseconds.
+
+| Case | 1.x WASM | 1.x Node addon | Native Rust |
+| --- | ---: | ---: | ---: |
+| Two columns, plain | 0.518 / 1.283 / 2.007 | 0.495 / 1.219 / 1.849 | 0.089 / 0.093 / 0.096 |
+| Two columns, paired | 0.569 / 0.779 / 2.054 | 0.526 / 0.754 / 1.901 | 0.103 / 0.105 / 0.109 |
+| Three, paired with widows | 0.566 / 0.823 / 2.074 | 0.584 / 0.783 / 3.344 | 0.108 / 0.114 / 0.138 |
+| Four, interior heading with widows | 0.564 / 1.045 / 3.666 | 0.526 / 0.653 / 0.891 | 0.122 / 0.128 / 0.129 |
+
+The prior release probe used a different word cache. Its first two
+controls requested 635,603 and 659,846 bytes, versus 166,355 and
+190,630 in this run. Do not attribute those savings to column balancing.
+
+### Repeating the face and word cache comparison
+
+Repeat [the allocation experiment](#sharing-prepared-faces-and-growing-the-word-cache)
+without concurrent encoding. Four trials per build (ABBA twice), each
+with five warmups and 101 samples. The table shows the median of the four
+p50 / p95 / p99 measurements in microseconds, not pooled quantiles.
+
+| Work | Original | Shared tables and growable cache |
+| --- | ---: | ---: |
+| First composition, short row | 164.520 / 168.938 / 223.938 | 45.229 / 47.126 / 59.812 |
+| First composition, prose | 177.125 / 196.479 / 353.250 | 56.541 / 59.145 / 75.459 |
+| First composition, mixed | 803.208 / 843.042 / 972.687 | 692.625 / 1,211.729 / 1,319.791 |
+| Mixed, local edit | 11.583 / 14.229 / 16.833 | 11.750 / 26.749 / 31.354 |
+| One distinct word | 4.375 / 4.583 / 5.292 | 1.375 / 1.458 / 2.250 |
+| 5,000 distinct words | 9,495.354 / 9,771.625 / 9,815.479 | 9,505.125 / 10,586.751 / 13,454.230 |
+
+The largest benefit is for a fresh small session. Tail latency increased
+for mixed and high-vocabulary controls. Keep the allocation and metric
+checks as independent signals and retain these slower cases in future
+cache experiments.

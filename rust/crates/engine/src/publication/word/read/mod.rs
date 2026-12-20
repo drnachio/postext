@@ -4,6 +4,7 @@ mod contents;
 mod convert;
 mod equations;
 mod inline;
+pub mod inspection;
 mod opc;
 mod props;
 mod review;
@@ -143,6 +144,9 @@ pub struct Import {
 #[derive(Clone, Default, Debug)]
 struct Style {
     name: String,
+    paragraph: bool,
+    spacing: Option<i32>,
+    size: Option<i32>,
     base: String,
     outline: Option<u8>,
     list: Option<(String, usize)>,
@@ -152,6 +156,7 @@ struct Style {
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 struct Flags {
     bold: bool,
+    manual: bool,
     italic: bool,
     small_caps: bool,
     script: String,
@@ -164,6 +169,8 @@ struct Flags {
 #[derive(Clone, Debug)]
 enum Item {
     Text(String, Flags),
+    // Kept distinct so no visible or review path can emit the run.
+    Hidden(String, Flags),
     Tab,
     Break,
     Page,
@@ -175,6 +182,7 @@ enum Item {
 #[derive(Default, Clone, Debug)]
 struct Paragraph {
     page_before: bool,
+    manual: bool,
     style: String,
     list: Option<(String, usize)>,
     items: Vec<Item>,
@@ -245,6 +253,10 @@ pub struct WordDocument {
     blocks: Vec<Block>,
     notes: Index<Vec<Block>>,
     styles: Index<Style>,
+    default_style: String,
+    default_size: Option<i32>,
+    revisions: usize,
+    comment_count: usize,
     numbering: Numbering,
     pictures: Vec<Picture>,
     template: Option<Value>,
@@ -289,6 +301,13 @@ impl WordDocument {
     /// Structural findings reported while opening the package.
     pub fn diagnostics(&self) -> &[Diagnostic] {
         &self.diagnostics
+    }
+    fn targets<'a>(&'a self, options: &'a ImportOptions) -> Result<targets::Targets<'a>> {
+        let template = options.template.as_ref().or(self.template.as_ref()).unwrap_or(&Value::Null);
+        if !template.is_null() && template["version"] != 1 {
+            return Err(invalid("expected a version 1 style template"));
+        }
+        Ok(targets::Targets::new(self, template, &options.config))
     }
     /// Convert visible text under the requested style and chapter policy.
     pub fn import(&self, options: &ImportOptions) -> Result<Import> {

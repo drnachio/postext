@@ -181,6 +181,7 @@ impl Reader<'_, '_> {
                 let mut p = Paragraph::default();
                 if let Some(pr) = child(n, "pPr") {
                     p.page_before = enabled(pr, "pageBreakBefore");
+                    p.manual = ["jc", "ind", "spacing"].iter().any(|k| child(pr, k).is_some());
                     p.style = val(pr, "pStyle").unwrap_or_default().into();
                     p.list = props::list(pr);
                     p.tabs = props::tabs(pr);
@@ -257,11 +258,15 @@ impl Reader<'_, '_> {
         for n in parent.children().filter(Node::is_element) {
             if w(n, "r") {
                 let p = child(n, "rPr");
-                if p.is_some_and(|pr| enabled(pr, "vanish")) {
-                    continue;
-                }
                 let mut flags = p.map(props::flags).unwrap_or_default();
                 flags.href.clone_from(&f.href);
+                if p.is_some_and(|pr| enabled(pr, "vanish")) {
+                    let text: String = n.children().filter(|v| w(*v, "t")).filter_map(|v| v.text()).collect();
+                    if !text.is_empty() {
+                        items.push(Item::Hidden(text, flags));
+                    }
+                    continue;
+                }
                 self.inline(n, items, &flags, depth + 1)?;
             } else if w(n, "hyperlink") {
                 let mut flags = f.clone();
@@ -342,8 +347,10 @@ impl Reader<'_, '_> {
                     self.inline(part, items, f, depth + 1)?;
                 }
             } else if w(n, "commentRangeStart") || w(n, "commentRangeEnd") {
+                self.out.comment_count += usize::from(w(n, "commentRangeStart"));
                 self.out.review.comment(n);
             } else if w(n, "ins") || w(n, "moveTo") || w(n, "del") || w(n, "moveFrom") {
+                self.out.revisions += 1;
                 let before = self.out.review.current();
                 if w(n, "ins") || w(n, "moveTo") {
                     self.inline(n, items, f, depth + 1)?;

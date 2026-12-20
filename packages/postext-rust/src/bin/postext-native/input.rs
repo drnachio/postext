@@ -127,6 +127,11 @@ pub fn engine(args: &Args) -> Result<Engine> {
 }
 
 pub fn open(args: &Args) -> Result<Book> {
+    Ok(open_original(args)?.0)
+}
+
+/// Retain the exact source archive for an optimistic in-place review.
+pub fn open_original(args: &Args) -> Result<(Book, Option<Arc<[u8]>>)> {
     let options = OpenOptions { locale: args.get("locale").map(str::to_string), ..OpenOptions::default() };
     let pack = args.command == "pack";
     let unpack = args.command == "unpack";
@@ -150,7 +155,8 @@ pub fn open(args: &Args) -> Result<Book> {
     if (archive || folder) && ["resources", "fonts", "name", "id", "thumbnail"].iter().any(|k| args.get(k).is_some()) {
         return Err(Failure::usage("Specify loose inputs to override the source manifest or add files"));
     }
-    let (kind, doc) = if archive {
+    let original = if archive { cached.clone() } else { None };
+    let (kind, mut doc) = if archive {
         ("bundle", options.open(cached.unwrap())?)
     } else if folder {
         if pack {
@@ -169,6 +175,15 @@ pub fn open(args: &Args) -> Result<Book> {
     } else {
         ("markdown", loose::build(args, &options, cached, &mut sources)?)
     };
+    // The Word command measures offsets after consuming a UTF-8 BOM.
+    // Keep the original file bytes available for save and dry-run diffs.
+    if args.command == "docx" {
+        for i in 0..doc.chapter_count() {
+            if doc.chapter(i).is_some_and(|c| c.source.slice(0..3).is_ok_and(|s| s == "\u{feff}")) {
+                doc = doc.replace(i, 0..3, "")?;
+            }
+        }
+    }
     if doc.chapter_count() == 0 && !pack && !unpack {
         return Err(Failure::new("The book has no chapters"));
     }
@@ -179,5 +194,5 @@ pub fn open(args: &Args) -> Result<Book> {
     };
     let base = if base.is_empty() || matches!(base.as_str(), "." | "..") { "book".into() } else { base };
     let chapters = args.get("chapters").map(|s| args::chapters(s, doc.chapter_count())).transpose()?;
-    Ok(Book { doc, kind, base, chapters, sources })
+    Ok((Book { doc, kind, base, chapters, sources }, original))
 }

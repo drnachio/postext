@@ -1,0 +1,11 @@
+{"id":"chapters","n":101,"unit":"ms","p50":0.0037500000000000003,"p95":0.007125,"p99":0.009415999999999999,"allocationsP50":40,"allocatedBytesP50":3702}
+{"id":"lantern","n":101,"unit":"ms","p50":0.012583,"p95":0.014791,"p99":0.017249999999999998,"allocationsP50":101,"allocatedBytesP50":8701}
+{"id":"old-book","n":101,"unit":"ms","p50":0.0043749999999999995,"p95":0.0045000000000000005,"p99":0.009000000000000001,"allocationsP50":51,"allocatedBytesP50":3787}
+{"id":"old-breaks","n":101,"unit":"ms","p50":0.007083,"p95":0.00725,"p99":0.011708,"allocationsP50":70,"allocatedBytesP50":6070}
+{"id":"old-code","n":101,"unit":"ms","p50":0.007,"p95":0.007125,"p99":0.007125,"allocationsP50":63,"allocatedBytesP50":5121}
+{"id":"old-frontmatter","n":101,"unit":"ms","p50":0.008167,"p95":0.008457999999999999,"p99":0.008542000000000001,"allocationsP50":71,"allocatedBytesP50":5087}
+{"id":"old-groups","n":101,"unit":"ms","p50":0.003625,"p95":0.0037500000000000003,"p99":0.003916,"allocationsP50":43,"allocatedBytesP50":3628}
+{"id":"old-lantern","n":101,"unit":"ms","p50":0.018958,"p95":0.019167,"p99":0.025292000000000002,"allocationsP50":183,"allocatedBytesP50":8782}
+{"id":"old-poem","n":101,"unit":"ms","p50":0.007083,"p95":0.00725,"p99":0.007375,"allocationsP50":70,"allocatedBytesP50":5439}
+{"id":"old-tabs","n":101,"unit":"ms","p50":0.0035,"p95":0.003584,"p99":0.003625,"allocationsP50":54,"allocatedBytesP50":5441}
+{"id":"old-tracking","n":101,"unit":"ms","p50":0.008791,"p95":0.008917,"p99":0.009125,"allocationsP50":120,"allocatedBytesP50":8097}

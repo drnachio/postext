@@ -1091,14 +1091,30 @@ fn open_word(bytes: &[u8]) -> Result<Document> {
     let config = json!({"paragraphStyles":[{"id":"signature","name":"Signature"}]});
     let settings = ImportOptions {
         chapters: ChapterMode::Split,
-        config: config.clone(),
+        config,
         ..ImportOptions::default()
     };
+    let inspection = source.inspect(&settings)?;
+    for item in &inspection.report.findings {
+        eprintln!("{} ×{}", item.id, item.count);
+    }
     let imported = source.import(&settings)?;
     // Inspect diagnostics, skipped_pictures and dropped_heading_notes here.
-    imported.into_document("en", config)
+    imported.into_project("The watch", "en", inspection.tracking.config)
 }
 ```
+
+Use `inspect_with` for cancellable analysis and inspect `tracking.applied`
+and `tracking.skipped` for the source style, destination and spacing in
+em. An authored setting wins. The report counts use of paragraph and
+character styles, pictures, tables and notes and includes bounded
+examples. It can be requested without converting the document.
+
+`into_project` gives the project a name, normalizes paths according to
+the bundle naming rules and records bitmap density when known. Use
+`into_project_with` for cancellation. To retain generated part names
+and the incoming title instead, use `into_document("en", config)`.
+The project stays in memory. Call `to_bundle()` only at an export boundary.
 
 An explicit version 1 template takes precedence over an embedded one.
 Without either, import infers roles from named styles, inheritance and
@@ -1146,6 +1162,12 @@ comments refer to the current input before this batch. Conflicts and
 rejected edits use the embedded export-time chapter. Each boundary
 contains UTF-8 bytes and UTF-16 units. Use the same input to interpret
 every range in the batch.
+
+When saving a review, `OpenOptions::replace_bundle_files` takes the
+original archive and a map of existing relative names to their updated
+bytes. It keeps enclosing directories and attachments. A regular
+`Document::to_bundle` writes a standalone project at the ZIP root.
+Check for changes to the original before replacing the stored file.
 
 The original and returned files can live entirely in memory. A version
 1 map and its embedded snapshots are required for `apply`. Chapter
