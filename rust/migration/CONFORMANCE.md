@@ -4805,3 +4805,24 @@ and a moved folio on the same handle. Rust and Python also
 resolve non-ASCII heading offsets and confirm that glyph details
 remain optional. The Python suite has 47 passing tests with
 external command execution blocked during in-process calls.
+
+## Linked fitting and an exhaustive replay (#2498)
+
+Use the [linked case driver](composed/linked-proof.mjs) and the
+[build instructions](BENCHMARKS.md#alternating-measures-before-bounded-fitting-2498).
+Run the driver against both the release Node adapter and the WASM
+artifact. Both match the exhaustive collector on 327 documents,
+1,429 pages and 11,562 lines. The digest includes the input, all
+glyph-bearing pages, continuation addresses, source spans, warnings
+and convergence. Compare each document independently. Measurement
+counts and timing have a [separate report](BENCHMARKS.md#linked-fitting-with-a-bounded-prefix-2498).
+
+The Rust placement test compares both cursors, each column's
+constituent line ranges, offsets, heights and used extent after a
+width change increases or decreases line count and leading. It
+also verifies exhaustive treatment of negative margins. The
+[public integration tests](../crates/engine/tests/linked_frames.rs)
+check the default ceiling, repeated measures beside changing ones,
+a long split child, a late edit, cancellation, old snapshots and
+a fresh composition. Keep the 1.x tests as an independent measure
+of editorial fidelity.
