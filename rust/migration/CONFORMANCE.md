@@ -1542,3 +1542,42 @@ oversized child or exhausted aggregate node budget fails the operation.
 [Review tests](../crates/engine/tests/word_review.rs) keep fields and
 bookmarks open across batches. A field still open at the end of a
 story blocks a mapped revision, even if the visible text can be read.
+
+### Code listing controls before native placement
+
+The 24 cases in [listings.mjs](./listings.mjs) exercise default and
+custom listing styles, indentation, gaps, tab stops, Unicode clusters,
+CRLF, empty rows, adjacent boxes, a 73-row split across three pages,
+titles, borders, a gutter and wrap, clip and shrink policies. The harness
+registers the checked-in JetBrains Mono regular and bold files as the
+Source Code Pro family on both sides. That is a test alias, never a
+change to a user's font registration. All cases report empty missing
+face lists from the current host.
+
+```sh
+out=$(mktemp -d)
+for be in wasm native; do
+  POSTEXT_ENGINE="$be" node rust/migration/layout-host.mjs --listings \
+    > "$out/$be" 2> "$out/$be.log"
+done
+cmp "$out/wasm" "$out/native"
+(cd rust && cargo build --locked --release -p postext-engine --example layout_probe)
+env PATH='' "$PWD/rust/target/release/examples/layout_probe" --listings \
+  < "$out/wasm" > "$out/differences"
+```
+
+On 1.149.1 the two host streams compare byte for byte. The 26,062-byte
+stream has SHA-256 `56177a0edc529bb8849e8d35b838a8568490c085c67fdde599a9d19a4c3ffcd6`.
+It contains 27 pages, 64 frame or block records and 149 lines. The
+initial direct engine diverged on every document, with 144 line records,
+57 block records and 6 spacing records different. It painted only 145
+lines. These are counts of divergent array positions, including any
+shift following a missing entry. The existing matcher checks source
+intervals, content and frame ordinals, rectangles, baseline, hyphen
+flags, tracking and justification ratios. It does not check syntax
+highlighting, painted continuation marks or line-number glyphs.
+
+Use `--listings-bench` on the host and `--listings --bench` on the
+native probe to measure 101 compositions after five warmups. Native
+timings are printed only for documents passing the projection. Keep
+the host measurement files separate from the JSON controls.

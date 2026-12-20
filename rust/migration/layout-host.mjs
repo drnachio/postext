@@ -132,7 +132,10 @@ function run(id,markdown,config) {
   console.log(JSON.stringify({id,markdown,config,reference,missing:[...missing]}));
   console.error(JSON.stringify({id,ms,lines:reference.lines.length,pages:result.pages.length,missing:[...missing]}));
 }
-if(process.argv[2]?.startsWith('--citation-pages')){
+if(process.argv[2]?.startsWith('--listings')){
+  const {listings}=await import('./listings.mjs');
+  listings(p,shaping,run,process.argv[2].endsWith('-bench'));
+}else if(process.argv[2]?.startsWith('--citation-pages')){
   const {cases}=await import('./citation-pages.mjs');
   const c=await load('postext-citeproc');
   p.registerCitationEngine(c.createCiteprocEngine({styles:c.STYLES,locales:c.LOCALES}));

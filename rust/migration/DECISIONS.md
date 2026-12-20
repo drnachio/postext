@@ -926,3 +926,35 @@ data. Retain the single-tree path for small parts and UTF-16 inputs.
 Check both paths against the same bytes and count nodes across all
 batches, excluding only repeated wrapper nodes. Time the original
 in-memory operation separately from disk reads and fixture construction.
+
+## 040 · Keep one source block for a listing and share the placement machinery
+
+**Accepted.** The 1.x interchange expands a listing to an opening frame,
+the code block and a closing directive. Only the first two have visual
+geometry. Forcing this expansion on the native source tree would assign
+three identities to one Markdown range, invalidate following block ids
+and make a line-number click ambiguous.
+
+Keep the authored `BlockId` and the parser's original line ranges. Build
+a breakable inset with the existing callout paginator. Give the outer
+frame and inner lines the same stable owner and distinguish them by
+visual role. Preserve the expanded ordinal for consumers of the 1.x
+interchange. Resolve the inset once per listing and propagate the
+effective face, line pitch, tab stops, body width and gutters to its
+measurer. Make physical lines carry logical source ranges even across a
+split or wrapped line. Generated numbers, continuation signs and titles
+must not take any source characters away from the code. Keep unprinted
+text in the source and expose overflow explicitly.
+
+This is a composition rule shared by every output, including Word review
+boxes. Exporters should consume resolved geometry. A separate path in
+one writer that reconstructs the listing from Markdown would leave
+other readers, hit testing and incremental composition inconsistent.
+Reuse existing font bytes and shaping. No mandatory syntax-highlighting
+runtime, renderer or system font is part of this decision.
+
+Gate the change on the independent `--listings` differential. Compare
+the declared fields separately from additional tests for visual adornments,
+selection and review. A passing page and line projection does not prove
+token color or editing equivalence. Retain the original controls when a
+defect is traced to the host.

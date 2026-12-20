@@ -52,7 +52,19 @@ fn project(doc: &Snapshot) -> Value {
     json!({"pages":pages,"lines":lines,"content":content,"spacing":spacing})
 }
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let engine = Engine::with_fonts(support::fonts()?);
+    let mut engine = Engine::with_fonts(support::fonts()?);
+    if std::env::args().skip(1).any(|s| s == "--listings") {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../apps/web/public/fonts");
+        for (suffix, weight) in [("Regular", 400), ("Bold", 700)] {
+            let bytes = std::fs::read(path.join(format!("JetBrainsMono-{suffix}.ttf")))?;
+            for italic in [false, true] {
+                engine.register_font(
+                    postext_engine::FontDescriptor::new("Source Code Pro").style(weight, italic),
+                    bytes.clone(),
+                )?;
+            }
+        }
+    }
     let (mut docs, mut pages, mut lines, mut differences) = (0, 0, 0, 0);
     for line in io::stdin().lock().lines() {
         let v: Value = serde_json::from_str(&line?)?;
