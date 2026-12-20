@@ -546,6 +546,7 @@ impl Ink {
         Ok(Arc::new(Line {
             listing: None,
             plain_fallback: false,
+            resumed_wrap: false,
             task: None,
             base_color: style.text.color,
             text: word.into(),

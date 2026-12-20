@@ -453,3 +453,45 @@ fn leaving_a_mask_restores_the_next_paragraph_and_keeps_old_edits_queryable() {
     check(&after, &plain.replacen("farmers", "farmers from Lima", 1));
     check(&old, &plain);
 }
+
+#[test]
+fn a_continued_paragraph_respects_the_mask_at_its_first_unread_word() {
+    let e = engine();
+    for width in [500, 410, 590] {
+        for rtl in [false, true] {
+            let make = |push| {
+                let mut fs = frames();
+                fs[0]["height"] = px(126);
+                fs[0]["next"] = json!("tail");
+                fs[1]["placement"] = place(705, 80);
+                fs[1]["exclude"] = if push { json!("push") } else { json!("none") };
+                fs.push(json!({"name":"tail","width":px(width),"height":px(1270),"placement":place(705,80)}));
+                book(fs, None, rtl)
+            };
+            let (src, doc) = make(true);
+            let mut session = e.session(doc).unwrap();
+            let old = session.compose().unwrap();
+            assert_eq!(body(&old).lines.len(), 3);
+            let free = e.compose(&make(false).1).unwrap();
+            assert_eq!(body(&free).lines, body(&old).lines);
+            let page = old.page(0).unwrap();
+            let tail = &page.frame_content("tail").unwrap()[0];
+            assert_eq!(tail.first_line, 3);
+            assert!(tail.lines.len() >= 2);
+            for (i, l) in tail.lines.iter().enumerate() {
+                let b = l.advance_bounds();
+                if rtl {
+                    assert!(b.right() <= 1830. - 705. - if i < 4 { 134. } else { 0. } + 0.01, "{b:?}");
+                } else {
+                    assert_eq!(b.x, if i < 4 { 839. } else { 705. });
+                }
+            }
+            check(&old, TEXT);
+            let start = src.find("tomatoes").unwrap();
+            let snapshot = session.edit(Edit::new(&old, 0, start..start + 8, "carrots and onions")).unwrap().snapshot;
+            assert!(snapshot.pages().eq(e.compose(snapshot.document()).unwrap().pages()));
+            check(&old, TEXT);
+            check(&snapshot, &TEXT.replace("tomatoes", "carrots and onions"));
+        }
+    }
+}

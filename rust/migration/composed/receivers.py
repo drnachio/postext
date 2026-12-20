@@ -5,6 +5,7 @@ projections from the checked-in streams, verified against the existing
 hashes, so the two sides of the comparison survive a repair of both hosts.
 """
 import json
+from math import cos, radians, sin
 from argparse import ArgumentParser
 from pathlib import Path
 import re
@@ -12,9 +13,10 @@ import zlib
 
 from verify import BASE, digest, traces
 
-RECEIVERS = {"b", "c"}
-STORY = RECEIVERS | {"body", "rest"}
-CONTACTS = {"threadwrap": (18, 42, 51), "splitwrap": (63, 207, 267)}
+STORY = {"body", "b", "c", "rest"}
+# A collapsed slot can still have an explicit clearance. A rotated
+# push frame reserves its axis-aligned envelope, as on the page.
+CONTACTS = {"threadwrap": (37, 43, 78), "splitwrap": (63, 207, 287)}
 
 
 def lines(frame):
@@ -30,6 +32,16 @@ def intersects(l, rect, gap):
     return True
 
 
+def envelope(mask):
+    rect = mask["rect"]
+    angle = radians(mask.get("rotate", 0))
+    c, s = abs(cos(angle)), abs(sin(angle))
+    w, h = rect["width"], rect["height"]
+    width, height = c * w + s * h, s * w + c * h
+    return {"x": rect["x"] + (w - width) / 2, "y": rect["y"] + (h - height) / 2,
+            "width": width, "height": height}
+
+
 def contacts(layout, config):
     gap = config["layout"]["wrap"]["gap"]["value"]
     templates = {t["id"]: t["frames"] for t in config["pageTemplates"]}
@@ -37,13 +49,13 @@ def contacts(layout, config):
     for p, page in enumerate(layout["pages"]):
         frames = page["frames"]
         masks = {f["name"] for f in templates[page["template"]]
-                 if f.get("exclude") == "push" and not f.get("rotate")}
+                 if f.get("exclude") == "push"}
         for mask in frames:
-            rect = mask["rect"]
-            if mask["name"] not in masks or rect["height"] <= 0:
+            rect = envelope(mask)
+            if mask["name"] not in masks:
                 continue
             for frame in frames:
-                if frame["name"] in RECEIVERS:
+                if frame["name"] in STORY:
                     for i, line in enumerate(lines(frame)):
                         if intersects(line[3], rect, gap):
                             hits.append((p, frame["name"], i, mask["name"], intersects(line[3], rect, 0)))
@@ -69,7 +81,15 @@ def check_text(row, doc):
         text = text[1:] + src[stop+4:].split("\n::::")[0]
     story = [l for p in row["layout"]["pages"] for f in p["frames"]
              if f["name"] in STORY for l in lines(f)]
-    words = lambda text: re.findall(r"\S+", text)
+    def words(value):
+        return re.findall(r"\S+", value)
+
+    for line, a, b, *_ in story:
+        # Only BMP text occurs in these two fixture families. The direct
+        # SDK tests cover a non-BMP source and the actual offset mapping.
+        source = re.sub(r"\(https://example\.org\)|[\[\]*]", "", src[a:b])
+        if words(line) != words(source):
+            raise ValueError(f"{row['key']} bad source interval {a}..{b}")
     if words(text) != [word for line in story for word in words(line[0])]:
         raise ValueError(f"{row['key']} lost, repeated or changed a word")
     if any(a[2] > b[1] for a, b in zip(story, story[1:])):
@@ -97,6 +117,20 @@ def compare(name, host, clean=False):
             check_text(now, doc)
         if prior != current:
             changed.append(k)
+        if clean:
+            if bool(old) != (prior != current):
+                raise ValueError(f"{k} changed outside the original contact set or was left uncorrected")
+            if old:
+                # Any whole page before the first contact is immutable.
+                for i in range(old[0][0]):
+                    if prev["layout"]["pages"][i] != now["layout"]["pages"][i]:
+                        raise ValueError(f"{k} changed earlier page {i}")
+                def sender(row):
+                    return next(f for f in row["layout"]["pages"][0]["frames"] if f["name"] == "body")
+                if sender(prev) != sender(now):
+                    raise ValueError(f"{k} revised its printed prefix")
+                if any(w["kind"] == "frameCovered" for w in now["layout"]["warnings"]):
+                    raise ValueError(f"{k} still reports covered text")
         new = contacts(now["layout"], doc["config"])
         if new:
             hits[k] = new
@@ -108,6 +142,16 @@ def compare(name, host, clean=False):
     if clean and hits:
         key = next(iter(hits))
         raise ValueError(f"{key} still intersects {hits[key]}")
+    # Explicitly reviewed projections, including the text of the few
+    # ragged-line notices that change after the new cuts. The hashes
+    # above continue to authenticate the entire pre-repair archives.
+    if clean:
+        reviewed = {
+            "splitwrap": "5b727c52106292950f569306e835cb06e4c5020247cd14a40bc6af3302f7b77f",
+            "threadwrap": "4ef0a108055cee9046feb60f20d5824e4682d1cdd6316b5c8c907597c7e0bd0f",
+        }
+        if digest((host / "expected.ndjson").read_bytes()) != reviewed[name]:
+            raise ValueError(f"{name} differs from the reviewed receiver repair")
     return hits, changed
 
 

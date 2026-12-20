@@ -5224,3 +5224,47 @@ start at (606, 52). This affects a paragraph continued from inside
 a child. [#2514](https://github.com/drnachio/postext/issues/2514)
 tracks that error and its separate acceptance criteria. The 108
 matches describe the recorded behavior before that repair.
+
+## Resuming inside a paragraph beside an obstacle (#2514)
+
+Run `bound.mjs` on both existing hosts with `--threadwrap` and
+`--splitwrap`. Pass the corresponding mode and `--corrected-receivers`
+to `layout.py`. The [independent verifier](composed/receivers.py)
+checks both original streams against their immutable hashes,
+inspects masks and clearances in page coordinates, compares text
+to the source of every affected line and checks each changed key.
+It rejects changes to a previously clear case, the first sender and
+any whole pages before the first intersection. Reviewed output
+digests include warnings. Leaving off the correction flag continues
+to require the original output.
+
+The original rectangle checks counted 42 and 207 direct line
+intersections in 18 and 63 stories. Extending the test to rotated
+bounding boxes adds one. Include the clearance around a collapsed
+slot and there are 78 and 287 clearance violations in total over 37
+and 63 stories. A zero-height slot with no clearance occupies no
+space. One with a 12 px gap reserves that space even if its quotation
+appears only on the first sheet.
+
+Both hosts now change exactly those 100 stories. No violations
+remain. The original host reports lose 75 `frameCovered` warnings.
+Three `raggedLine` warnings disappear and five appear as lines
+break differently. All other warnings in these cases survive.
+The Rust projection matches 108/108 and 72/72. Replaying the
+previous native binary against the repaired hosts matches 71/108
+and 9/72. The [third comparison](composed/exclusions.mjs) needs
+`--exclusions --corrected-exclusions --corrected-receivers`.
+In `right-tail` two lines now begin at x=765 rather than 626.
+The verifier restores their eight changed fields and the three
+earlier #2501 corrections in memory and checks the original hash.
+The single existing `vertical-lr` discrepancy stays visible.
+
+The [Rust tests](../crates/engine/tests/exclusions.rs) read each
+fragment and caret after varying the width and direction, compare
+an edit with fresh composition and read the earlier snapshot again.
+The [host tests](../../packages/postext/src/__tests__/composed/reflow/pushedThread.test.ts)
+failed six times before the repair. Each backend now passes 2,421
+tests including the editing and print paths. The #2495, #2504 and
+#2502 obstacle controls reproduce the same bytes. The independent
+327-story unmasked proof has no different pages or diagnostics.
+The 61-chapter results stay unchanged.

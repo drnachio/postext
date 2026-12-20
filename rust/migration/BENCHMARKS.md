@@ -7919,3 +7919,31 @@ by median allocation requests and cumulative requested bytes.
 | end-hard | .6960/.9267/1.1810 | .6690/.7810/.9241 | .3544/.3868/.4458 | 1834 | 431521 |
 | repeat-three | 3.8925/5.8601/6.5730 | 3.5161/4.9327/5.7171 | .5880/1.0111/2.7140 | 3587 | 1158771 |
 | template-marks | 2.0059/2.9111/3.8904 | 1.9352/2.6651/5.0390 | .4366/.4983/.8275 | 2361 | 711689 |
+
+## Exclusion at an interior paragraph cut (#2514)
+
+[Split paragraphs](results/composed/split-receiver/splitwrap) and
+[mixed handoffs](results/composed/split-receiver/threadwrap) include
+each sample. Pass either subdirectory and its suite name to `paired.py`
+as for #2513. The four split cases require new line breaks. The last
+two are controls. Node 24, Apple M4, load 6.02 to 5.94, five warmups
+then 101 trials. Both current host columns include the 1.x document
+builder. Native columns measure only composition, before and after the
+correction, on an already opened document. p50/p95/p99 in ms, followed
+by medians for allocations. The before timings include incorrect output.
+
+| Case | 1.x WASM | 1.x addon | Native before | Native after | Requests | Cumulative bytes |
+|---|---|---|---|---|---|---|
+| end-plain | .6619/1.0657/1.8379 | .6650/1.3362/1.7932 | .3504/.3659/.4219 | .4200/.4338/.5425 | 1806 → 2236 | 493275 → 729076 |
+| end-hard | .4429/.5358/.6500 | .6675/.7512/.8274 | .3536/.3593/.3833 | .4130/.4428/.4853 | 1834 → 2292 | 431521 → 621409 |
+| repeat-three | 8.0899/9.5392/12.2198 | 7.0206/9.9570/13.0126 | .5845/.6352/.6841 | .7852/.8179/.8778 | 3587 → 5017 | 1158771 → 1622038 |
+| template-marks | 2.7900/3.9333/4.6885 | 2.6682/3.5339/5.3563 | .4337/.4431/.4630 | .4994/.5144/.5401 | 2361 → 2857 | 711689 → 977550 |
+| end-second | .6971/1.2370/1.7535 | .6895/1.2498/1.6806 | .3779/.4363/.5916 | .3748/.4153/.4756 | 2059 → 2059 | 543463 → 543463 |
+| template-border | 2.0390/3.1507/3.3329 | 2.0282/3.0862/4.7318 | .4662/.4762/.4990 | .4688/.4819/.5144 | 2717 → 2717 | 808758 → 808758 |
+
+The repeated triple has the largest additional cost. Each new
+receiver may probe its own setting before it knows which word starts
+the suffix. 1.x can also probe a forced cut a second time before
+applying the mask. Keep an unmasked control and the complete word
+check when eliminating redundant work. A build timing here does
+not measure local edit latency.

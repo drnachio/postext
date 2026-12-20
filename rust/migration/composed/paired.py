@@ -12,12 +12,16 @@ from pathlib import Path
 import subprocess
 import sys
 from layout import TIMED, verify_corrected_cut, verify_corrected_initials, verify_corrected_sinks
+from receivers import compare as check_receivers
 from verify import BASE, digest, traces
 
 HERE = Path(__file__).resolve().parent
 SUITES = ("modular", "cards", "cells", "foldflow", "pagemarks", "terminal", "refit", "inherit",
-          "sideways", "contents", "links", "pictures", "obstructed", "ribbons", "ribbonfit", "initials", "sinks", "symbols", "threadwrap")
+          "sideways", "contents", "links", "pictures", "obstructed", "ribbons", "ribbonfit", "initials", "sinks", "symbols",
+          "threadwrap", "splitwrap")
 REPAIRS = {
+    "threadwrap": ("--corrected-receivers", lambda target, _: check_receivers("threadwrap", target, True)),
+    "splitwrap": ("--corrected-receivers", lambda target, _: check_receivers("splitwrap", target, True)),
     "links": ("--corrected-cut", verify_corrected_cut),
     "initials": ("--corrected-initials", verify_corrected_initials),
     "sinks": ("--corrected-sinks", verify_corrected_sinks),

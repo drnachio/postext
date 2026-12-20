@@ -195,8 +195,8 @@ def verify_corrected_initials(target, expected):
     print("Verified the single letter and unique column initial against the original pin.")
 
 
-def verify_corrected_exclusions(target, expected):
-    """Undo just the three restored line records. Keep the #2500 digest immutable."""
+def verify_corrected_exclusions(target, expected, receivers=False):
+    """Undo the declared repairs. Keep the #2500 digest immutable."""
     path = target / "expected.ndjson"
     data = path.read_bytes()
     restored = {
@@ -204,9 +204,21 @@ def verify_corrected_exclusions(target, expected):
         "narrow-tail": ("Without it, tomatoes and", 131, 155, 206, 206),
         "repeated": ("lettuces would not grow in summer. A", 156, 192, 72, 248),
     }
+    pending = receivers
     for raw in traces(path):
         row = json.loads(raw)
         key = row["key"]
+        if pending and key == "right-tail":
+            pending = False
+            a, b = row["layout"]["pages"][0]["frames"][1]["content"][1]["lines"]
+            if ([a[0], a[2], a[3]["x"], a[3]["width"]] != ["single canal can carry water", 221, 765, 327.744]
+                    or [b[0], b[1], b[3]["x"], b[3]["width"]] != ["for many kilometres.", 222, 765, 250.656]):
+                raise ValueError("the receiving frame failed to clear the picture in #2514")
+            a[0], a[2], a[3]["x"], a[3]["width"] = "single canal can carry water for many", 230, 626, 443.74399999999997
+            b[0], b[1], b[3]["x"], b[3]["width"] = "kilometres.", 231, 626, 134.656
+            data = data.replace(raw, json.dumps(row, ensure_ascii=False, separators=(",", ":")).encode())
+            print("Verified both lines received beside the right-tail mask.")
+            continue
         if key not in restored:
             continue
         text, start, end, x, y = restored.pop(key)
@@ -225,8 +237,8 @@ def verify_corrected_exclusions(target, expected):
         if data.count(raw) != 1:
             raise ValueError(f"{key} repeated in reference")
         data = data.replace(raw, before)
-    if restored or digest(data) != expected:
-        raise ValueError("changes outside the three restored lines and their enclosing bounds in #2501")
+    if pending or restored or digest(data) != expected:
+        raise ValueError("changes outside the declared #2501 and #2514 lines and their enclosing bounds")
     print("Verified three restored lines against the unmodified exclusion pin.")
 
 
@@ -238,6 +250,7 @@ def main():
     parser.add_argument("--declared-fonts", action="store_true", help="limit the Rust candidate to the document's declared font cascade")
     parser.add_argument("--corrected-sinks", action="store_true", help="require the eleven #2506 corrections in --sinks")
     parser.add_argument("--corrected-initials", action="store_true", help="require the two #2505 repairs in --initials")
+    parser.add_argument("--corrected-receivers", action="store_true", help="check the overlap correction in #2514")
     parser.add_argument("--corrected-exclusions", action="store_true", help="require the three restored #2501 lines in --exclusions")
     parser.add_argument("--corrected-cut", action="store_true", help="require the exact #2496 cut correction in --links")
     parser.add_argument("--corrected-source", action="store_true", help="require the exact #2480 source correction in --greedy")
@@ -302,6 +315,8 @@ def main():
         parser.error("--corrected-sinks needs --sinks")
     if opt.corrected_initials and not opt.initials:
         parser.error("--corrected-initials needs --initials")
+    if opt.corrected_receivers and not (opt.threadwrap or opt.splitwrap or opt.corrected_exclusions):
+        parser.error("--corrected-receivers needs --threadwrap, --splitwrap or --corrected-exclusions")
     if opt.corrected_exclusions and not opt.exclusions:
         parser.error("--corrected-exclusions needs --exclusions")
     if opt.corrected_cut and not opt.links:
@@ -324,12 +339,15 @@ def main():
         pinned = (suite or ("named" if opt.named else "bound")) + ".sha256"
         for line in (BASE / pinned).read_text().splitlines():
             expected, file = line.split()
-            if opt.corrected_sinks and file == "expected.ndjson":
+            if opt.corrected_receivers and not opt.exclusions and file == "expected.ndjson":
+                from receivers import compare as check_receivers
+                check_receivers(suite, target, True)
+            elif opt.corrected_sinks and file == "expected.ndjson":
                 verify_corrected_sinks(target, expected)
             elif opt.corrected_initials and file == "expected.ndjson":
                 verify_corrected_initials(target, expected)
             elif opt.corrected_exclusions and file == "expected.ndjson":
-                verify_corrected_exclusions(target, expected)
+                verify_corrected_exclusions(target, expected, opt.corrected_receivers)
             elif opt.corrected_cut and file == "expected.ndjson":
                 verify_corrected_cut(target, expected)
             elif opt.corrected_source and file == "expected.ndjson":

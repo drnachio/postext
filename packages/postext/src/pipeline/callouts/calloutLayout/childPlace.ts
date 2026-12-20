@@ -163,8 +163,13 @@ export function createChildPlace(deps: ChildPlaceDeps) {
     const resumeFrom = lineCut ? lineCut.resumeFrom : isFirstRealOf(k) && (input.lineFrom ?? 0) > 0 ? input.resumeFrom : undefined;
     const resumeTo = lineCut ? lineCut.resumeTo : isLastRealOf(k) && input.lineTo !== undefined ? input.resumeTo : undefined;
     let fromAt = resumeFrom !== undefined ? lineStartingAt(measured.lines, prefixLen, resumeFrom, lineCut ? lineCut.from : input.lineFrom) : -1;
-    if (resumeFrom !== undefined && fromAt < 0) {
-      // No line starts there: set the paragraph again with one that does.
+    // A previous exclusion can also change the number of lines before
+    // the cut. In that case a replay of the width history would still
+    // use the sender's measure for the start of the next slot (#2514).
+    const oldMeasure = !lineCut && input.lineWidths?.some((h) => Math.abs(h.width - input.width) > 0.5)
+      && fromAt !== input.lineFrom;
+    if (resumeFrom !== undefined && (fromAt < 0 || oldMeasure)) {
+      // Enforce the start of the suffix at the new measure.
       const again = measureContentBlock(raw, blockIdx, width, derivedCtx, { styleOverride, breakAt: resumeFrom + prefixLen });
       if (again) {
         measuredBlock = again;
@@ -207,16 +212,36 @@ export function createChildPlace(deps: ChildPlaceDeps) {
     }
     st.cursorY += spacing;
     // A frame's text runs round the frames that push it (#855): set again
-    // with its lines short beside them. A child the range opens inside
-    // keeps the lines it was counted with.
+    // with its lines short beside them. A continuation has a new
+    // available measure starting at its first unread word (#2514).
     const opensInside = lineCut ? lineCut.from > 0 : isFirstRealOf(k) && (input.lineFrom ?? 0) > 0;
     // A drop cap (#623) in a composed page's frame (#922): on the piece
     // that holds the paragraph's first line, its rise kept clear above.
     const cap = measuredBlock.dropCap && !opensInside ? measuredBlock.dropCap : undefined;
     if (cap && cap.rise > 0.5) st.cursorY += cap.rise;
-    if (exclusions.length > 0 && !opensInside && !(vdtType === 'resource' && resourceBlock) && !(vdtType === 'mathDisplay' && mathDisplayRender) && vdtType !== 'score') {
+    if (exclusions.length > 0 && !(vdtType === 'resource' && resourceBlock) && !(vdtType === 'mathDisplay' && mathDisplayRender) && vdtType !== 'score') {
       const lineInsets = exclusionInsets(exclusions, x, width, st.cursorY, kind.style.lineHeightPx);
-      if (lineInsets.length > 0) {
+      if (lineInsets.length > 0 && opensInside && resumeFrom !== undefined) {
+        // Count the prefix at this width with the source cut fixed. It
+        // can take a different number of lines here. Its ink belongs to
+        // the sender, so only the suffix sees these exclusions.
+        const breakAt = resumeFrom + prefixLen;
+        const probe = measureContentBlock(raw, blockIdx, width, derivedCtx, { styleOverride, breakAt, looseness: 0 });
+        const start = probe ? lineAfterForcedCut(probe.measured.lines, probe.prefixLen, resumeFrom) : -1;
+        if (start > 0) {
+          const shifted = lineInsets.map((s) => ({
+            ...s, fromLine: s.fromLine + start, ...(s.toLine === undefined ? {} : { toLine: s.toLine + start }),
+          }));
+          const again = measureContentBlock(raw, blockIdx, width, derivedCtx, { styleOverride, breakAt, lineInsets: shifted, looseness: 0 });
+          if (again && lineAfterForcedCut(again.measured.lines, again.prefixLen, resumeFrom) === start) {
+            ({ measured, prefixLen, absoluteSourceMap, letterSpacingPx, runtTracking } = again);
+            fromAt = start;
+            // A trace containing the synthetic split cannot be replayed
+            // against the original uncut text in the next frame.
+            kept = undefined;
+          }
+        }
+      } else if (lineInsets.length > 0 && !opensInside) {
         const again = measureContentBlock(raw, blockIdx, width, derivedCtx, { styleOverride, lineInsets });
         if (again) ({ measured, prefixLen, absoluteSourceMap, letterSpacingPx, runtTracking } = again);
         if (again?.measured.breaks) kept = { breaks: again.measured.breaks, insets: lineInsets };

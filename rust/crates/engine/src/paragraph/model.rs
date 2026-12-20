@@ -184,6 +184,7 @@ impl Line {
             last: true,
             overfull: false,
             plain_fallback: false,
+            resumed_wrap: false,
         }
     }
 }
@@ -248,6 +249,10 @@ pub struct Line {
     /// A plain greedy fallback consumed separators in the exchange text.
     /// Native glyphs and source ranges exclude those separators.
     pub plain_fallback: bool,
+    /// This line belongs to a suffix rebroken from a source cut beside
+    /// an exclusion. The exchange text ends at the visible word even if
+    /// the paragraph originally used the plain greedy breaker.
+    pub resumed_wrap: bool,
 }
 impl Line {
     /// Advance bounds including final spacing.

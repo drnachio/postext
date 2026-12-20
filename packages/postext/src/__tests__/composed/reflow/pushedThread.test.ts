@@ -127,3 +127,44 @@ describe('the end of a fragment beside an exclusion (#2501)', () => {
     }
   }
 });
+
+describe('the first line received beside a pushing frame (#2514)', () => {
+  const px = (value: number) => ({ value, unit: 'px' as const });
+  const at = (x: number) => ({ anchor: { to: 'container' as const, edge: 'top-left' as const }, offset: { x: px(x), y: px(0) } });
+  const tokens = Array.from({ length: 60 }, (_, i) => 't' + String(i).padStart(3, '0'));
+  for (const width of [140, 175, 120]) {
+    for (const edit of [false, true]) {
+      it(`starts at the source cut in the ${width}px receiver (editing ${edit})`, () => {
+        for (const forced of [false, true]) {
+          const text = tokens.slice(0, 18).join(' ') + (forced ? '  \n' : ' ') + tokens.slice(18).join(' ');
+          const markdown = '::::page{template=t}\n' + text + '\n::::';
+          const template: PageTemplate = { id: 't', area: 'trim', frames: [
+            { name: 'a', flow: true, width: px(140), height: px(63), next: 'b', placement: at(0) },
+            { name: 'b', width: px(width), height: px(700), placement: at(200) },
+            { name: 'mask', layer: 2, exclude: 'push', width: px(32), height: px(39), placement: at(200) },
+          ] };
+          const doc = buildDocument({ markdown, editing: edit }, {
+            ...PAGE, pageTemplates: [template], layout: { wrap: { gap: px(3) } },
+            bodyText: { ...PAGE.bodyText, fontSize: px(16), lineHeight: px(21), firstLineIndent: px(0),
+              snapToGrid: false, textAlign: 'left', optimalLineBreaking: false },
+          } as PostextConfig, createMeasurementCache());
+          const pieces = doc.blocks.filter((b) => b.type === 'paragraph' && b.lines.length > 0);
+          expect(pieces).toHaveLength(2);
+          expect(laid(doc).words).toEqual(tokens);
+          expect(pieces[0]!.lines).toHaveLength(3);
+          const tail = pieces[1]!.lines;
+          expect(tail[0]!.sourceStart).toBe(markdown.indexOf('t012'));
+          expect(tail.slice(0, 3).map((l) => l.bbox.x)).toEqual([235, 235, 200]);
+          for (const l of tail) {
+            expect(l.bbox.x + l.bbox.width).toBeLessThanOrEqual(200 + width + .01);
+            for (const w of l.text.trim().split(/\s+/)) {
+              const offset = markdown.indexOf(w);
+              expect(l.sourceStart!).toBeLessThanOrEqual(offset);
+              expect(l.sourceEnd!).toBeGreaterThan(offset);
+            }
+          }
+        }
+      });
+    }
+  }
+});

@@ -160,6 +160,8 @@ export function exclusionInsets(
   if (!(lineHeight > 0)) return steps;
   const right = x + width;
   for (const ex of exclusions) {
+    // A collapsed placeholder with no clearance has no area (#2514).
+    if (!(ex.width > 0 && ex.height > 0)) continue;
     const exRight = ex.x + ex.width;
     if (exRight <= x + 0.01 || ex.x >= right - 0.01) continue;
     const bottom = ex.y + ex.height;

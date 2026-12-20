@@ -522,6 +522,9 @@ pub(super) fn tail(
     use std::{num::NonZeroU32, sync::Arc};
     let first = paragraph.lines.get(cut).ok_or(Error::InvalidPosition)?;
     let start = first.plain.start;
+    // The 1.x exchange always uses word spans after a forced text cut
+    // beside a mask, even after the story resumes in an open measure.
+    let resumed_wrap = first.resumed_wrap || !measures.indents.is_empty();
     let (tail, drop_spans) = record.text.remainder(start)?;
     let mut style = base.clone();
     // The leading lines are already placed. A runt in the
@@ -535,6 +538,7 @@ pub(super) fn tail(
         if n == 0 {
             line.source.start = first.source.start;
         }
+        line.resumed_wrap = resumed_wrap;
         line.plain = line.plain.start + start..line.plain.end + start;
         if drop_spans != 0 && line.runs.iter().any(|r| r.link_span.is_some()) {
             for run in Arc::make_mut(&mut line.runs) {
