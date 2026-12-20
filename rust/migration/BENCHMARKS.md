@@ -5154,3 +5154,27 @@ sizes. The optional route map adds 32 bytes per stack turn even
 where the template repeats. At 5,000 sheets the stack controls now
 request 283,828,000 and 188,285,176 bytes. These values measure
 cumulative requests over a composition.
+
+### Supplementary words across two measures (#2479)
+
+Follow the [capitals recipe](#capitals-in-composed-paragraphs-2444-2474)
+with `scalars` in place of `caps`. Both 1.x paths agree over
+[84 cases](baseline/composed/scalars.sha256), 259 pages. These include
+an alphabetic control, music, mathematical and emoji scalars, adjacent
+letters, joining and modifier sequences, flags, mixed directions,
+tracking, alignment and a sweep over destination widths. At `5b035be61`
+native Rust matches 33 complete projections, all page counts and
+146 of 259 break arrays. The 301 open checks include 113 break
+sequences and 93 sets each of source and ink ranges.
+
+| Word | [1.x WASM](baseline/composed/scalars-wasm.ndjson) | [1.x Node native](baseline/composed/scalars-native.ndjson) | [Rust before](baseline/composed/scalars-rust.ndjson) | Median requests / bytes |
+| --- | ---: | ---: | ---: | ---: |
+| ASCII | 1.5356 / 3.1831 / 3.3428 | 1.5700 / 2.5644 / 2.9934 | .2505 / .2572 / .2930 | 1,808 / 635,557 |
+| Owl | 1.4200 / 4.6207 / 14.1467 | 1.2350 / 3.4191 / 8.7075 | .3069 / .3131 / .3190 | 2,498 / 833,592 |
+| Family sequence | 1.3047 / 2.1529 / 5.9278 | 1.1233 / 1.6560 / 3.5131 | .3123 / .3171 / .3266 | 2,504 / 834,852 |
+
+p50 / p95 / p99 in ms, five warmups then 101 samples. Some host
+samples overlap compilation. Only the ASCII control matches initially.
+The pinned faces do not cover every code point. A complete line
+projection here would establish placement including missing-glyph
+metrics. Test fallback to a covering face separately.

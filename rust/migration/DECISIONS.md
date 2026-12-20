@@ -2190,3 +2190,22 @@ ID on an empty bystander and the receiving frame. Preserve the wire
 projection. Native code must distinguish them by page and frame
 index or by the name on the page. Links and selections need a test
 of the receiving content, independent of the string comparison.
+
+## 092 · Preserve a word's native advance when the fast cache declines it
+
+The original word cache verifies a subset of BMP runs for its
+1.x callers. It declines an isolated supplementary character. In
+a native paragraph this can move every word onto a simpler line
+builder, including a paragraph continuing into a different measure.
+
+Keep the existing host contract and the fast common case. Supply
+the paragraph breaker with an optional ordered slice of native
+advances. Each advance covers a complete token in UTF-16, with its
+extended grapheme count. Obtain it from the same registered faces,
+features, fallback and shaper used for glyph placement. Keep the
+original text and spans. Validate boundaries at tokenization. A break
+opportunity inside the token, an incompatible direction boundary or
+an unrepresentable measurement leaves the general path available.
+A width change may move the remaining words. It must preserve every
+line already placed and its tracking. Keep the comparison of source
+and geometry separate from the presence of a glyph in a test face.

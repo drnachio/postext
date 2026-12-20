@@ -32,6 +32,7 @@ def main():
     group.add_argument("--stacks", action="store_true", help="check available height and fixed box overflow in stacks")
     group.add_argument("--stackflow", action="store_true", help="check the continuation of stacked stories and attached answer spaces")
     group.add_argument("--templateflow", action="store_true", help="check receivers on explicit and default overflow templates")
+    group.add_argument("--scalars", action="store_true", help="check supplementary words and cluster boundaries between unequal measures")
     group.add_argument("--axes", action="store_true", help="use mirrored and vertical frame controls")
     group.add_argument("--figures", action="store_true", help="use chapter wording and figure style controls")
     parser.add_argument("--measure", action="store_true", help="time selected authored cases")
@@ -46,9 +47,9 @@ def main():
         parser.error("--only cannot select a subset of a benchmark or acceptance suite")
     if opt.authored and not opt.jumps:
         parser.error("--authored needs --jumps")
-    suite = next((name for name in ("swatch", "insets", "spreads", "groupbox", "stacks", "stackflow", "templateflow", "caps", "columns", "figures", "axes", "spacing", "jumps") if getattr(opt, name)), None)
-    if opt.measure and suite not in ("swatch", "insets", "spreads", "groupbox", "stacks", "stackflow", "templateflow", "caps", "columns", "jumps", "spacing", "figures"):
-        parser.error("--measure needs --swatch, --insets, --spreads, --groupbox, --stacks, --stackflow, --templateflow, --caps, --columns, --jumps, --figures or --spacing")
+    suite = next((name for name in ("swatch", "insets", "spreads", "groupbox", "stacks", "stackflow", "templateflow", "scalars", "caps", "columns", "figures", "axes", "spacing", "jumps") if getattr(opt, name)), None)
+    if opt.measure and suite not in ("swatch", "insets", "spreads", "groupbox", "stacks", "stackflow", "templateflow", "scalars", "caps", "columns", "jumps", "spacing", "figures"):
+        parser.error("--measure needs --swatch, --insets, --spreads, --groupbox, --stacks, --stackflow, --templateflow, --scalars, --caps, --columns, --jumps, --figures or --spacing")
     if not suite:
         verify(opt.out, opt.out.name)
     target = opt.out
@@ -81,6 +82,7 @@ def main():
         "stacks": ("fits", "two-donors", "minimum-all"),
         "stackflow": ("answer-32", "next-22", "middle-18"),
         "templateflow": ("explicit-14", "narrow", "answer-long"),
+        "scalars": ("ascii", "owl", "family"),
         "caps": ("inline", "marks", "wrap"),
         "columns": ("odd-lines", "keep-heading", "prose-heading"),
     }
