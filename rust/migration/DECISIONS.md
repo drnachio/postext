@@ -2633,3 +2633,21 @@ on an engine and carry it into each new session. Never infer that
 choice from a large input, a host runtime or a benchmark filename
 inside the layout code. Keep the 1.x expectations and the earlier
 long-series measurements unchanged.
+
+## 112 · Separate grid membership from trial geometry
+
+**Accepted for #2492, #2489 and #2446.** A repeat ordinal identifies
+the authored occurrence. A physical cell is needed when at least
+one story survives in that occurrence. Keep empty pieces available
+to source inspection, checking and repeat limits. Preserve a cell
+for a styled empty story and preserve the original numbers of later
+cells. Use the same rule for modules and ordinary grids.
+
+Resolve stable group membership and placement order with the immutable
+expanded design. Use the actual member list when a turn hides slots.
+Only an independent grid with fixed bounds and all its local dependencies
+accounted for may dispense with provisional placements. Keep the
+general solver for external anchors and unresolved dependencies.
+No measured rectangle, width, row height, clipping decision or fit
+result may leak from one candidate to another. A trial must still
+propagate changes from text size to the rest of the sheet.

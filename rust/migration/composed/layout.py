@@ -30,6 +30,7 @@ TIMED = {
     "foldflow": ("right-19", "narrow", "magazine"),
     "pagemarks": ("left-numbered", "long", "named"),
     "terminal": ("single-74", "to-marked-83", "cards-32"),
+    "refit": ("sparse-original", "sparse-triple", "dense-first"),
     "caps": ("inline", "marks", "wrap"),
     "columns": ("odd-lines", "keep-heading", "prose-heading"),
 }
@@ -98,6 +99,7 @@ def main():
     group.add_argument("--foldflow", action="store_true", help="continue stories from an opening spread onto another template")
     group.add_argument("--pagemarks", action="store_true", help="compare printed continuation labels and measured lines")
     group.add_argument("--terminal", action="store_true", help="check the final transfer, residual frames and continuation warnings")
+    group.add_argument("--refit", action="store_true", help="check repeated grid fitting across differently sized instances")
     group.add_argument("--axes", action="store_true", help="use mirrored and vertical frame controls")
     group.add_argument("--figures", action="store_true", help="use chapter wording and figure style controls")
     parser.add_argument("--measure", action="store_true", help="time selected authored cases")
@@ -248,7 +250,7 @@ def main():
                 continue
             for key in ["role", "attrs", "attrSources", "configPath", "sourceStart", "sourceEnd", "paint", "read"]:
                 compare("page." + key, at, page.get(key), got.get(key))
-            if opt.modular or opt.terminal:
+            if opt.modular or opt.terminal or opt.refit:
                 modules = page.get("modules", [])
                 placed = got.get("modules", [])
                 compare("modules", at, [m["name"] for m in modules], [m["name"] for m in placed])

@@ -6268,3 +6268,41 @@ engine policy themselves. The unchanged `chains.ndjson` and
 `stack-chains.ndjson` inputs and placement digests verify both
 paragraphs and hard breaks at all four sizes. All 16 checks passed
 with an empty `PATH`. Use the default policy for every 1.x comparison.
+
+## Trial grid placement inside a module (#2492)
+
+The [refit controls](composed/refit.mjs) exercise galleries with
+different captions in two successive instances. Each of the 23
+layouts uses both separate and nested frame fences. Vary the column
+count, track height, alignment and member order. Keep clipping,
+source spans, frame order, row positions, scale, line breaks and
+all 92 module bounds in the comparison. Run `paired.py refit` as for
+[terminal receivers](#the-final-receiver-and-the-physical-budget).
+
+The [original captures](baseline/composed/refit.sha256) agree on 46
+pages and 1,412 frames. Direct Rust at `4d3392eae` returns 1,416
+frames and matches 45/46 cases. There are 60 differing fields on
+`sparse-empty`. Empty unstyled captions at occurrences 4 and 10
+produce neither a story nor a pair of physical frames in 1.x.
+The other occurrences retain their authored numbers. A nested
+caption can be empty while its own photo still has a story.
+
+A two-second macOS sample at 1 ms intervals on the M4 covered 1,478
+stacks in the direct release example. 1,442 included `Engine::compose`.
+498 passed through the fit ladder into `design::boxes` and 126 through
+a width trial. The input was the `nested` row from `cells` with the
+timing key `short`, repeated 39 times with `--jumps` and the built-in
+face registrations. The sampling harness runs outside the engine.
+These observations locate work. They do not measure throughput.
+
+Opening is excluded from the direct measurements. The two original
+hosts include parsing. The following 101-sample baseline ran alongside
+other compilation and rendering work. Time in ms, p50/p95/p99, with
+median requested allocations and bytes. Use fresh paired measurements
+for timing comparisons.
+
+| Case | [WASM](baseline/composed/refit-wasm.ndjson) | [Node addon](baseline/composed/refit-native.ndjson) | [Direct](baseline/composed/refit-rust.ndjson) | Requests / bytes |
+|---|---|---|---|---|
+| Sparse original | 2.2191/3.9984/4.5840 | 1.3412/2.8574/3.2886 | 1.8400/5.9478/9.0221 | 11088 / 1916912 |
+| Sparse triple | 0.7730/2.4850/3.1490 | 0.9762/2.0507/3.4984 | 3.1434/6.4119/9.5285 | 11157 / 1689972 |
+| Dense first | 0.6949/1.7159/4.0221 | 0.9711/2.1825/3.7467 | 0.6971/1.6707/2.3245 | 8157 / 1397018 |
