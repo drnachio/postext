@@ -138,13 +138,11 @@ fn bench(engine: &Engine, req: &Value, rounds: usize) -> Result<Value> {
 // This path measures edits independently of the cold build sample.
 // Keep only one previous snapshot. Check both kinds of change against
 // separate complete publications outside the timed sections.
-fn series(engine: &Engine, req: &Value, pages: usize, rounds: usize) -> Result<Value> {
-    use std::time::Instant;
+fn textbook(req: &Value, pages: usize) -> (String, usize, usize) {
     let sample = req["markdown"].as_str().unwrap();
     let mut text = String::new();
     let mut offset = 0;
     let index = pages / 2 - 1;
-    let word = "El dinero";
     for i in 0..pages {
         let part = sample.replacen("Retos del planeta", &format!("Tema {}", i + 1), 1);
         if i > 0 {
@@ -155,6 +153,78 @@ fn series(engine: &Engine, req: &Value, pages: usize, rounds: usize) -> Result<V
         }
         text.push_str(&part);
     }
+    (text, index, offset)
+}
+
+// Time the complete pass and the actual delivery of individual pages.
+// Keep a single composed page alive across the commit as a consistency check.
+fn progression(engine: &Engine, req: &Value, pages: usize, rounds: usize) -> Result<Value> {
+    use postext_engine::Stage;
+    use std::time::Instant;
+    let (text, _, _) = textbook(req, pages);
+    let mut time = timings::Recorder::default();
+    let mut samples = Vec::new();
+    for i in 0..rounds + 5 {
+        if i == 5 {
+            time = timings::Recorder::default();
+        }
+        let doc = time.time("open", || open(req, &text))?;
+        let mut session = time.time("session", || engine.session(doc))?;
+        let mut parse = None;
+        let mut measure = None;
+        let mut paginate = None;
+        let mut shown = None;
+        let mut delivered = 0;
+        let mut unknown_total = 0;
+        let mut marks = [0.; 4];
+        let current = time.time("compose", || {
+            let start = Instant::now();
+            let elapsed = || (start.elapsed().as_secs_f64() * 1e9).round() / 1e6;
+            session.compose_with(&CancellationToken::new(), |event| {
+                match event.stage {
+                    Stage::Parse if event.total == Some(event.completed) => parse = Some(elapsed()),
+                    Stage::Measure if measure.is_none() => measure = Some(elapsed()),
+                    Stage::Paginate if paginate.is_none() => paginate = Some(elapsed()),
+                    _ => (),
+                }
+                if let Some(page) = event.page {
+                    assert_eq!(page.index, delivered);
+                    assert_eq!(event.pass, 1);
+                    delivered += 1;
+                    if let Some(n) = event.total {
+                        assert_eq!(n, pages)
+                    } else {
+                        unknown_total += 1;
+                    }
+                    for (n, at) in [1, 10.min(pages), pages / 2, pages].into_iter().enumerate() {
+                        if delivered == at {
+                            marks[n] = elapsed()
+                        }
+                    }
+                    if shown.is_none() {
+                        shown = Some(page.clone())
+                    }
+                }
+            })
+        })?;
+        assert_eq!(current.page_count(), pages);
+        assert!(current.statistics().converged);
+        assert_eq!(delivered, pages);
+        assert_eq!(shown.as_ref(), current.page(0));
+        assert!(current.pages().all(|p| p.composed.as_ref().is_some_and(|s| s.frames.len() == 8)));
+        if i >= 5 {
+            samples.push(json!({"parse":parse.unwrap(),"measure":measure.unwrap(),"paginate":paginate.unwrap(),
+                "first":marks[0],"tenth":marks[1],"middle":marks[2],"last":marks[3],"unbounded":unknown_total}));
+        }
+    }
+    Ok(json!({"pages":pages,"sourceBytes":text.len(),"events":samples,"timings":time.samples,
+         "allocations":time.requests,"bytes":time.bytes}))
+}
+
+fn series(engine: &Engine, req: &Value, pages: usize, rounds: usize) -> Result<Value> {
+    use std::time::Instant;
+    let (text, index, offset) = textbook(req, pages);
+    let word = "El dinero";
     let mut rec = timings::Recorder::default();
     let doc = rec.time("open", || open(req, &text))?;
     let mut session = rec.time("session", || engine.session(doc))?;
@@ -264,7 +334,8 @@ fn main() -> Result<()> {
         io::stdin().read_line(&mut text).unwrap();
         let req = serde_json::from_str(&text).unwrap();
         let rounds = if count == 2 { 3 } else { count };
-        println!("{}", series(&engine, &req, size, rounds)?);
+        let scenario = if std::env::args().any(|a| a == "--progress") { progression } else { series };
+        println!("{}", scenario(&engine, &req, size, rounds)?);
         return Ok(());
     }
     for line in io::stdin().lock().lines() {

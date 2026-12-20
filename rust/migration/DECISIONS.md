@@ -1836,3 +1836,26 @@ Keep the borrowed slice API. Materialize its shifted copy once per
 revision on demand. Support looking up one finding without collecting
 the others. Measure both the edit and the cost of requesting all findings.
 Retain neither a parent chain of revisions nor an edit history.
+
+## 076 · Publish independent physical pages while measuring the chapter
+
+On the 5,000-sheet book in 9a6b905aa the first callback consumed
+2,328.541 out of 2,383.710 ms. All page plans and stories entered a
+chapter-sized batch before the application could show one page.
+
+Keep a single publication outline and parse each chapter once. Read
+the page source at its opener and finish each independent design before
+starting its successor. Preserve warnings in their original order.
+A forward jump reserves a frame on the first later page bearing the
+target ID. Record pending requests in encounter order and consume each
+request once. The bulk slot checker must use the same rules.
+
+Stream the contiguous prefix of physically determined sheets through
+the ordinary page callback with an unknown total. Use the same page
+construction, numbering, running head and decoration logic for early
+and deferred delivery. Stop before a dependency on later content or an
+unknown total. Keep the final page index and send each page at most once
+per pass. The callback remains provisional, cancellation leaves the
+previous revision intact and a later reference pass can replace pages.
+Measure first, tenth, middle, last and commit time. A separately built
+fragment preview cannot count as delivery of the composed book.
