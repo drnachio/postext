@@ -1685,3 +1685,27 @@ Four paired repeats (ABBA twice, 101 samples after five warmups each)
 reproduce the allocation medians and signatures. Concurrent video
 encoding introduced scheduler stalls in both builds, so do not use
 those wall clock samples to claim an interactive latency improvement.
+
+### Shared listing scanner
+
+Build `cargo build --locked --release -p postext-engine --example token_probe`
+from `rust`. Feed a saved control from [the host generator](code-tokens.mjs)
+to `target/release/examples/token_probe --bench` with an empty `PATH`.
+Run the public host command above on the rebuilt packages. All three
+use the first sample in each of the same nine grammars, repeated 16
+times per grammar, 617 rows per trial, five warmups and 101 samples.
+
+| Timed operation | p50 ms | p95 ms | p99 ms |
+| --- | ---: | ---: | ---: |
+| Rust, 5,698 tokens into a retained vector | 0.196 | 0.207 | 0.271 |
+| Public `highlightCode`, embedded WASM | 0.328 | 0.802 | 1.446 |
+| Public `highlightCode`, Node addon | 0.309 | 0.692 | 0.714 |
+
+The two host measurements also transfer the source and build the
+public arrays of rows, strings and classifications. The native sample
+measures scanning alone. All correctness comparisons run outside the
+timer. These are exploratory runs under shared load, including video
+encoding. Recheck on an idle machine before using the difference from
+the TypeScript baseline as a performance budget. The embedded WASM
+grew from 1,284,295 to 1,308,910 bytes, or 533,954 to 543,933 deflated.
+The darwin-arm64 addon grew from 2,114,912 to 2,148,656 bytes.

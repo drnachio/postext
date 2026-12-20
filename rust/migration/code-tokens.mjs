@@ -23,13 +23,16 @@ function random(n){
   seed=(Math.imul(seed,1664525)+1013904223)>>>0;
   return seed % n;
 }
-const fragments=['a','b','r','X','if','true','def','set','foo','👋','猫','é','é',' ','  ','\t','\n','\n\n','2','0','4_5','#','@','!','*','/','-','+','~','%','|','^','?','<','>','&',':','$','[',']','(',')','{','}','`','"',"'",'=','_',',',';','.', '\\'];
+const extended=process.argv.includes('--extended');
+const count=extended?768:process.argv.includes('--stress')?1500:48;
+const fragments=extended?[' ', '\xa0','\u0085','\u2028', '\u2029', '\uFEFF', 'Foo','a','0x0','1.2','123n','0b1','32#','=>','**','//','12.5_x','12.5nF','1e3nX','0.4e2','--','--X:','\\','\\\n','@:h','...','\\\\','\\\u2028','->','\r','::','','-']:['a'];
+fragments.push('b','r','X','if','true','def','set','foo','👋','猫','é','é',' ','  ','\t','\n','\n\n','2','0','4_5','#','@','!','*','/','-','+','~','%','|','^','?','<','>','&',':','$','[',']','(',')','{','}','`','"',"'",'=','_',',',';','.', '\\');
 const cases=[];
 for(const [aliases,sample] of samples){
   for(const lang of aliases.split(' '))cases.push([lang,sample]);
   const lang=aliases.split(' ')[0];
   for(const code of ['', '\n\n','\t\t\t','🚀\nαβ\n','unfinished /**','  \n   ',sample.repeat(3)])cases.push([lang,code]);
-  for(let i=0;i<48;i++)cases.push([lang,Array.from({length:12+random(93)},()=>fragments[random(fragments.length)]).join('')]);
+  for(let i=0;i<count;i++)cases.push([lang,Array.from({length:12+random(93)},()=>fragments[random(fragments.length)]).join('')]);
 }
 for(const [i,[language,code]] of cases.entries()){
   const builtin=p.builtinCodeLanguage(language);

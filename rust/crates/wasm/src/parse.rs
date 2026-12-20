@@ -2,17 +2,23 @@
 
 use std::cell::UnsafeCell;
 
-use postext_parse::{ChapterArena, ChapterParser};
+use postext_parse::{ChapterArena, ChapterParser, code::TokenBuffer};
 
 struct ParseState {
     utf8_in: Vec<u8>,
     parser: ChapterParser,
+    tokens: TokenBuffer,
     arena: ChapterArena,
 }
 
 impl ParseState {
     fn new() -> Self {
-        Self { utf8_in: Vec::new(), parser: ChapterParser::new(), arena: ChapterArena::new() }
+        Self {
+            utf8_in: Vec::new(),
+            parser: ChapterParser::new(),
+            tokens: TokenBuffer::default(),
+            arena: ChapterArena::new(),
+        }
     }
 }
 
@@ -39,6 +45,14 @@ pub extern "C" fn prs_stage_utf8(byte_len: usize) -> *mut u8 {
         }
         s.utf8_in.as_mut_ptr()
     })
+}
+
+/// Classify a staged language name followed by listing text. Returns a
+/// pointer to [count, end_utf16, kind, ...] or null for unsupported input.
+/// The buffer is borrowed until the next call to this function.
+#[unsafe(no_mangle)]
+pub extern "C" fn prs_code_tokens(name_len: usize, byte_len: usize) -> *const u32 {
+    with_parse(|s| s.tokens.classify(&s.utf8_in, name_len, byte_len).map_or(std::ptr::null(), |v| v.as_ptr()))
 }
 
 /// Parses the staged UTF-8 chapter (`byte_len` bytes) with `options_flags`.

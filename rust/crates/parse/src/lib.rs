@@ -7,6 +7,7 @@
 pub mod arena;
 pub mod attrs;
 pub mod blocks;
+pub mod code;
 pub mod edges;
 pub mod inline;
 pub mod utf16;

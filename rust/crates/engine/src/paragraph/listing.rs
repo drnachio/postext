@@ -1,6 +1,7 @@
 //! Source listings use the shared shaper and a distinct line breaker.
 //! Newlines, indentation, unexpanded tabs and blank rows are addressable.
 //! Neither decoration nor wrapping may write to the source string.
+mod syntax;
 use super::{
     Composer, Context, Faces, Input, Line, ListingLine, Paragraph,
     ink::{LineSpec, Piece},
@@ -8,6 +9,7 @@ use super::{
 use crate::{Block, CancellationToken, Color, Error, ParagraphStyle, Result, Styles, style::dim};
 use serde_json::Value;
 use std::{ops::Range, sync::Arc};
+use syntax::Syntax;
 use unicode_segmentation::UnicodeSegmentation;
 
 pub(crate) struct Options<'a> {
@@ -17,6 +19,7 @@ pub(crate) struct Options<'a> {
 }
 
 struct Policy<'a> {
+    syntax: &'a Syntax,
     numbered: bool,
     first: i64,
     gap: f64,
@@ -71,7 +74,13 @@ fn label(worker: &mut Composer, text: &str, style: &ParagraphStyle) -> Result<Op
     Ok(worker.plain(text, style, 1e8)?.lines.first().cloned())
 }
 impl<'a> Policy<'a> {
-    fn new(worker: &mut Composer, options: &Options<'a>, ctx: &Context<'_>, width: f64) -> Result<Self> {
+    fn new(
+        worker: &mut Composer,
+        options: &Options<'a>,
+        ctx: &Context<'_>,
+        width: f64,
+        syntax: &'a Syntax,
+    ) -> Result<Self> {
         let cfg = &options.styles.settings["codeStyle"];
         let attrs = &options.block.attrs;
         let start = attrs.get("start").and_then(|v| v.trim().parse::<i64>().ok());
@@ -106,6 +115,7 @@ impl<'a> Policy<'a> {
             Arc::make_mut(line).offset = gutter;
         }
         Ok(Self {
+            syntax,
             first,
             numbered,
             gutter,
@@ -129,45 +139,57 @@ impl<'a> Policy<'a> {
 }
 
 struct Row {
+    byte: usize,
     pieces: Vec<Piece>,
     width: f64,
     range: Range<usize>,
 }
 impl Row {
-    fn new(worker: &mut Composer, ctx: &Context<'_>, policy: &Policy<'_>, raw: &str, start: usize) -> Result<Self> {
+    fn new(
+        worker: &mut Composer,
+        ctx: &Context<'_>,
+        policy: &Policy<'_>,
+        raw: &str,
+        start: usize,
+        byte: usize,
+    ) -> Result<Self> {
         let mut pieces = Vec::new();
         let mut width = 0.;
         let mut at = start;
         let mut col = 0;
-        for (i, s) in raw.split('\t').enumerate() {
-            if i > 0 {
-                let cells = policy.tabs - col % policy.tabs;
-                let w = cells as f64 * ctx.faces.space;
-                pieces.push(Piece::new(at..at + 1, 0, 0, true, w));
-                width += w;
-                at += 1;
-                col += cells;
+        let tabs = raw.contains('\t');
+        for (text, slot) in policy.syntax.spans(raw, byte) {
+            for (i, s) in text.split('\t').enumerate() {
+                if i > 0 {
+                    let cells = policy.tabs - col % policy.tabs;
+                    let w = cells as f64 * ctx.faces.space;
+                    pieces.push(Piece::new(at..at + 1, 0, 0, true, w));
+                    width += w;
+                    at += 1;
+                    col += cells;
+                }
+                if s.is_empty() {
+                    continue;
+                }
+                if tabs {
+                    col += s.graphemes(true).map(|g| 1 + usize::from(wide(g))).sum::<usize>();
+                }
+                let end = at + s.encode_utf16().count();
+                let mut piece = Piece::new(at..end, slot, 0, false, 0.);
+                piece.width = worker.ink.measure(&mut worker.worker, ctx, &piece)?;
+                width += piece.width;
+                pieces.push(piece);
+                at = end;
             }
-            if s.is_empty() {
-                continue;
-            }
-            if raw.len() > s.len() {
-                col += s.graphemes(true).map(|g| 1 + usize::from(wide(g))).sum::<usize>();
-            }
-            let end = at + s.encode_utf16().count();
-            let mut piece = Piece::new(at..end, 0, 0, false, 0.);
-            piece.width = worker.ink.measure(&mut worker.worker, ctx, &piece)?;
-            width += piece.width;
-            pieces.push(piece);
-            at = end;
         }
         if pieces.is_empty() {
             pieces.push(Piece::new(at..at, 0, 0, false, 0.));
         }
-        Ok(Self { pieces, width, range: start..at })
+        Ok(Self { pieces, width, range: start..at, byte })
     }
 }
 struct Cell {
+    byte: usize,
     at: usize,
     width: f64,
     space: bool,
@@ -224,6 +246,7 @@ impl Setter<'_> {
         let i = policy.highlights.partition_point(|r| r.end <= row + 1);
         let highlight = policy.highlights.get(i).filter(|r| r.contains(&(row + 1))).map(|_| policy.color);
         let current = Arc::make_mut(&mut line);
+        policy.syntax.paint(current, run.byte)?;
         current.source = self.ctx.text.original_range(run.range).ok_or(Error::InvalidPosition)?;
         current.listing =
             Some(Arc::new(ListingLine { row, continued, wrapped, number, clipped, highlight, label: marker }));
@@ -234,24 +257,33 @@ impl Setter<'_> {
         let mut at = run.range.start;
         let mut tabs = run.pieces.iter().filter(|p| p.space);
         let mut cells = Vec::new();
-        for (i, g) in raw.graphemes(true).enumerate() {
-            if i % 1024 == 0 {
-                self.policy.cancel.check()?;
+        let mut byte = run.byte;
+        for (span, slot) in self.policy.syntax.spans(raw, run.byte) {
+            for g in span.graphemes(true) {
+                if cells.len() % 1024 == 0 {
+                    self.policy.cancel.check()?;
+                }
+                let end = at + g.encode_utf16().count();
+                let width = if g == "\t" {
+                    tabs.next().ok_or(Error::InvalidPosition)?.width
+                } else {
+                    self.worker.ink.measure(
+                        &mut self.worker.worker,
+                        &self.ctx,
+                        &Piece::new(at..end, slot, 0, false, 0.),
+                    )?
+                };
+                let space = g.contains(char::is_whitespace);
+                cells.push(Cell {
+                    byte,
+                    at,
+                    width,
+                    space,
+                    after: space || g.contains(|c: char| ",;.:)]}>/\\-=+*|&!?".contains(c)),
+                });
+                at = end;
+                byte += g.len();
             }
-            let end = at + g.encode_utf16().count();
-            let width = if g == "\t" {
-                tabs.next().ok_or(Error::InvalidPosition)?.width
-            } else {
-                self.worker.ink.measure(&mut self.worker.worker, &self.ctx, &Piece::new(at..end, 0, 0, false, 0.))?
-            };
-            let space = g.contains(char::is_whitespace);
-            cells.push(Cell {
-                at,
-                width,
-                space,
-                after: space || g.contains(|c: char| ",;.:)]}>/\\-=+*|&!?".contains(c)),
-            });
-            at = end;
         }
         let mut a = 0;
         while a < cells.len() {
@@ -296,7 +328,13 @@ impl Setter<'_> {
             if pieces.is_empty() {
                 pieces.push(Piece::new(range.clone(), 0, 0, false, 0.));
             }
-            self.push(row, Row { pieces, width: natural, range }, a > 0, more && !self.policy.clip, clipped)?;
+            self.push(
+                row,
+                Row { pieces, width: natural, range, byte: cells[a].byte },
+                a > 0,
+                more && !self.policy.clip,
+                clipped,
+            )?;
             if self.policy.clip {
                 break;
             }
@@ -315,18 +353,21 @@ impl Composer {
         let mut input = Input::default();
         input.units.extend(text.value.encode_utf16());
         input.map.extend(0..=text.units() as u32);
+        let syntax = Syntax::new(options.block, &options.styles.settings["codeStyle"], style.text.color);
         let mut face = style.clone();
         let mut scaled = false;
         loop {
             let faces = Faces::new(&mut self.worker, &face.text)?;
             let ctx = Context { input: &input, text, style: &face, length: options.block.length.utf16, faces: &faces };
-            let policy = Policy::new(self, options, &ctx, width)?;
+            let policy = Policy::new(self, options, &ctx, width, &syntax)?;
             if policy.scale < 1. && !scaled {
                 let mut at = 0;
+                let mut byte = 0;
                 let mut widest = 0_f64;
                 for raw in text.value.split('\n') {
                     options.cancel.check()?;
-                    let row = Row::new(self, &ctx, &policy, raw, at)?;
+                    let row = Row::new(self, &ctx, &policy, raw, at, byte)?;
+                    byte += raw.len() + 1;
                     widest = widest.max(row.width);
                     at = row.range.end + 1;
                 }
@@ -339,9 +380,11 @@ impl Composer {
             }
             let mut setter = Setter { worker: self, ctx, policy, output: vec![] };
             let mut at = 0;
+            let mut byte = 0;
             for (row, raw) in text.value.split('\n').enumerate() {
                 options.cancel.check()?;
-                let run = Row::new(setter.worker, &setter.ctx, &setter.policy, raw, at)?;
+                let run = Row::new(setter.worker, &setter.ctx, &setter.policy, raw, at, byte)?;
+                byte += raw.len() + 1;
                 at = run.range.end + 1;
                 if run.width <= setter.policy.measure + 0.01 {
                     setter.push(row, run, false, false, None)?;

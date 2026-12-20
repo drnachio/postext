@@ -169,3 +169,83 @@ fn a_listing_has_one_semantic_anchor_and_no_gutter_in_readable_text() {
         assert!(html.contains("An example"));
     }
 }
+
+#[test]
+fn syntax_styles_survive_wrapping_tabs_and_edits_without_changing_text() {
+    let source = "```js\nconst a = 1;\n/* a\tb\nstill a very long comment that wraps */\n```";
+    let doc = book(
+        source,
+        json!({"codeStyle":{
+            "color":{"hex":"#112233","model":"hex"},
+            "tokens":{"keyword":{"bold":true,"color":{"hex":"#bb1177","model":"hex"}}}
+        }}),
+    );
+    let e = engine();
+    let mut session = e.session(doc).unwrap();
+    let v = session.compose().unwrap();
+    let lines = &code(&v).lines;
+    let first = &lines[0].line;
+    assert_eq!(first.run_text(&first.runs[0]), Some("const"));
+    assert_eq!(first.runs[0].color, Color::rgb(187, 17, 119));
+    assert_eq!(first.runs[0].weight, 700);
+    let mut found_tab = false;
+    let mut wraps = 0;
+    for placed in &lines[1..] {
+        if placed.role == LineRole::Marker {
+            assert_eq!(placed.text(), "»");
+            continue;
+        }
+        let line = &placed.line;
+        let meta = line.listing.as_ref().unwrap();
+        wraps += usize::from(meta.continued);
+        if meta.continued {
+            let first = line.runs.iter().find(|r| !r.text.is_empty()).unwrap();
+            assert!(first.start > 0., "the generated marker needs its own indentation");
+        }
+        for r in line.runs.iter() {
+            let s = line.run_text(r).unwrap();
+            if s.is_empty() {
+                assert!(r.glyphs.is_empty());
+            } else if s == "\t" {
+                found_tab = true;
+                assert!(!r.italic);
+                assert_eq!(r.color, Color::rgb(17, 34, 51));
+            } else {
+                assert!(r.italic, "{s:?}");
+                assert_eq!(r.color, Color::rgb(122, 127, 135));
+            }
+        }
+        let range = v.line_source(code(&v), placed).unwrap();
+        assert_eq!(&source[range.bytes()], placed.text());
+    }
+    assert!(found_tab && wraps > 0);
+    let edit = Edit::new(&v, 0, 3..5, "text");
+    let changed = session.edit(edit).unwrap().snapshot;
+    let current = &code(&changed).lines[0].line;
+    assert_eq!(current.runs.len(), 1);
+    assert_eq!(current.runs[0].weight, 400);
+    assert_eq!(current.runs[0].color, Color::rgb(17, 34, 51));
+    assert_eq!(current.text, first.text);
+    let cold = e.compose(changed.document()).unwrap();
+    assert_eq!(code(&changed), code(&cold));
+    assert_eq!(first.runs[0].weight, 700);
+}
+
+#[test]
+fn unrecognized_and_disabled_fences_have_the_same_unstyled_runs() {
+    let e = engine();
+    let src = "```js\nlet s = \"🐚\";\n```";
+    let plain = e.compose(&book(&src.replace("js", "text"), json!({}))).unwrap();
+    let disabled = e.compose(&book(src, json!({"codeStyle":{"highlight":"none"}}))).unwrap();
+    let a = &code(&plain).lines[0].line;
+    let b = &code(&disabled).lines[0].line;
+    assert_eq!(a.text, b.text);
+    assert_eq!(a.runs, b.runs);
+    let styled = e.compose(&book(src, json!({}))).unwrap();
+    let line = &code(&styled).lines[0].line;
+    assert_eq!(line.text, b.text);
+    assert!(line.runs.len() > b.runs.len());
+    assert_eq!(line.runs[0].color, Color::rgb(139, 44, 143));
+    let range = styled.line_source(code(&styled), &code(&styled).lines[0]).unwrap();
+    assert_eq!(&src[range.bytes()], line.text.as_ref());
+}

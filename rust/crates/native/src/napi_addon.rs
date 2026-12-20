@@ -467,6 +467,7 @@ define_callbacks! {
     // Parser
     prs_stage_utf8(0: usize) -> u32;
     prs_parse_chapter(0: usize, 1: u32) -> u32;
+    prs_code_tokens(0: usize, 1: usize) -> u32;
     prs_out_blocks_ptr() -> u32;
     prs_out_spans_ptr() -> u32;
     prs_out_meta_ptr() -> u32;

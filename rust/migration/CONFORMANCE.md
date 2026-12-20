@@ -1635,3 +1635,27 @@ in 18 documents. No page, line, spacing or frame projection differs.
 The unregistered language and explicitly disabled highlighting match.
 The test includes all nine grammars, token overrides, tabs, multi-line
 strings, comments, labels, shrinking, clipping and wrapped lines.
+
+### Native token and style parity
+
+Capture separate streams using `code-tokens.mjs` with no switch,
+`--stress` and `--extended` under both hosts. Check the engine kind
+and compare bytes with the corrected TypeScript controls from before
+the port, retaining the two explicit corrections in #2460 above. Use
+[the Rust probe](../crates/engine/examples/token_probe.rs) on the same
+streams to check both typed UTF-8 slices and staged UTF-16 boundaries.
+
+| Stream | Cases | Highlighted | Bytes | SHA-256 |
+| --- | ---: | ---: | ---: | --- |
+| Default | 595 | 537 | 270,898 | `a5c7907f684bcd1c2d7bd28469e55d14e06d24d845b19987b4823b905841ddfe` |
+| Stress | 15,115 | 13,605 | 6,396,738 | `11388e8806286cecaf01606d335080a70be01dcb53b5327c93cb8b5560b69116` |
+| Extended | 7,795 | 7,017 | 4,086,123 | `cb88e86fb4428bcc77c3670058094e31d63443fa19beb27eca7447a5cfef3d6d` |
+
+All six public streams match and all three inputs pass both paths in
+the Rust probe. The suites overlap. The original 20 ink documents now
+have zero differences across all 241 projected segments, including the
+advance between a generated continuation marker and the first visible
+glyph. Both rebuilt hosts reproduce the original ink stream byte for
+byte. The public API still honors registered highlighters and supports
+an older addon or an unavailable synchronous instance. A name inherited
+from JavaScript's object prototype is not a built-in language.

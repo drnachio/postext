@@ -4,6 +4,7 @@
 #![deny(missing_docs)]
 
 pub mod citations;
+pub use postext_parse::code;
 pub mod color;
 mod error;
 pub mod exercises;

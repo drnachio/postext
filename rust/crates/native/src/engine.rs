@@ -11,7 +11,7 @@ use postext_measure::{
     AmLineIn, AmSegIn, ArabicMarksBatch, CjkComposer, CjkDashMetrics, CjkSpanIn, FontSpec, GlyphFallbackScanner,
     RichParagraphMeasurer, SpanIn, WordMeasureCache,
 };
-use postext_parse::{ChapterArena, ChapterParser, arena::META_LEN};
+use postext_parse::{ChapterArena, ChapterParser, arena::META_LEN, code::TokenBuffer};
 use postext_shaping::{OutlineOutput, PaintOutput, ShaperRegistry};
 use postext_wordseg::{WordSegDict, WorkBuf as WordSegWorkBuf};
 
@@ -220,6 +220,8 @@ pub struct MeasureState {
 pub struct ParseState {
     pub utf8_in: LinearSlot,
     pub parser: ChapterParser,
+    pub tokens: TokenBuffer,
+    pub token_words: LinearSlot,
     pub arena: ChapterArena,
     pub blocks: LinearSlot,
     pub spans: LinearSlot,
@@ -444,6 +446,8 @@ impl NativeEngine {
             parse: ParseState {
                 utf8_in: LinearSlot::empty(),
                 parser: ChapterParser::new(),
+                tokens: TokenBuffer::default(),
+                token_words: LinearSlot::empty(),
                 arena: ChapterArena::new(),
                 blocks: LinearSlot::empty(),
                 spans: LinearSlot::empty(),

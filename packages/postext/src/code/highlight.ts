@@ -2,14 +2,15 @@
 // languages listings are most often written in, and the hook a host plugs
 // its own highlighter into (Shiki, Prism, highlight.js…).
 //
-// The built-in tokenizer is a scanner of ordered regular-expression rules
-// per language, run over the whole listing (so a comment or a string may
+// The Rust scanner and its synchronous fallback work per language,
+// over the whole listing (so a comment or a string may
 // span lines) and cut at the line feeds afterwards. It names a token's kind
 // (`CodeTokenKind`), never its colour: `codeStyle.tokens` colours the kinds.
 // It aims at the common constructs of each language, not at full grammars;
 // a language it does not know is set plain.
 
 import type { CodeTokenKind } from '../types.js';
+import { rustCodeTokens } from './rustTokens.js';
 
 /** One run of a listing's line as a highlighter gives it: its text, the
  *  kind of token it is (unset: plain) or a colour of its own (a CSS hex,
@@ -59,7 +60,7 @@ const ALIASES: Readonly<Record<string, string>> = {
 
 /** Whether the built-in tokenizer reads `lang`. */
 export function builtinCodeLanguage(lang: string | undefined): boolean {
-  return lang !== undefined && ALIASES[lang.toLowerCase()] !== undefined;
+  return lang !== undefined && typeof ALIASES[lang.toLowerCase()] === 'string';
 }
 
 /**
@@ -71,7 +72,7 @@ export function builtinCodeLanguage(lang: string | undefined): boolean {
  */
 export function highlightCode(code: string, lang: string | undefined, builtin: boolean): CodeToken[][] | undefined {
   const key = (lang ?? '').toLowerCase();
-  const lines = code.split('\n');
+  let lines: string[] | undefined;
   for (const fn of [key ? highlighters.get(key) : undefined, highlighters.get('*')]) {
     if (!fn) continue;
     let out: CodeToken[][] | undefined;
@@ -80,11 +81,14 @@ export function highlightCode(code: string, lang: string | undefined, builtin: b
     } catch {
       out = undefined;
     }
-    if (out && out.length === lines.length && out.every((runs, i) => runs.map((r) => r.text).join('') === lines[i])) return out;
+    if (!out) continue;
+    const source = lines ??= code.split('\n');
+    if (out.length === source.length && out.every((runs, i) => runs.map((r) => r.text).join('') === source[i])) return out;
   }
   if (!builtin) return undefined;
   const language = ALIASES[key];
-  return language ? splitLines(tokenize(code, language)) : undefined;
+  if (typeof language !== 'string') return undefined;
+  return rustCodeTokens(code, language) ?? splitLines(tokenize(code, language));
 }
 
 /** Cut a listing's tokens at its line feeds. */

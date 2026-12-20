@@ -9,6 +9,14 @@ impl NativeEngine {
         self.parse.utf8_in.ensure(&mut self.heap, byte_len)
     }
 
+    pub fn prs_code_tokens(&mut self, name_len: usize, byte_len: usize) -> u32 {
+        let bytes = self.parse.utf8_in.as_slice::<u8>(&self.heap);
+        let Some(words) = self.parse.tokens.classify(bytes, name_len, byte_len) else {
+            return 0;
+        };
+        self.parse.token_words.write_slice(&mut self.heap, words)
+    }
+
     pub fn prs_parse_chapter(&mut self, byte_len: usize, options_flags: u32) -> u32 {
         let ok = {
             let bytes = self.parse.utf8_in.as_slice::<u8>(&self.heap);

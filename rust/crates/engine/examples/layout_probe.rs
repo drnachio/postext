@@ -21,7 +21,8 @@ fn listing_ink(doc: &Snapshot) -> Value {
                     let label = &previous.line;
                     row.push(json!([
                         label.text.as_ref(),
-                        px(l.runs.first().map_or(0., |r| r.start)),
+                        // The generated indentation itself has no text.
+                        px(l.runs.iter().find(|r| !r.text.is_empty()).map_or(0., |r| r.start)),
                         400,
                         false,
                         label.base_color.hex()
