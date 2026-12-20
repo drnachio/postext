@@ -1078,6 +1078,87 @@ fn is_unicode_letter_u16(c: u16) -> bool {
     char::from_u32(u32::from(c)).is_some_and(|ch| ch.is_alphabetic())
 }
 
+/// Short ASCII numbers eligible for upright setting in a vertical run.
+/// Returns the start in UTF-16 and the number of digits. Dotted and
+/// comma-separated groups, identifiers and longer runs stay together.
+/// The line breaker needs candidates even if both neighbours are Latin.
+pub fn upright_digit_candidates(slice: &[u16], limit: u8) -> impl Iterator<Item = (usize, u8)> + '_ {
+    let n = slice.len();
+    let mut at = if limit == 0 { n } else { 0 };
+    std::iter::from_fn(move || {
+        while at < n {
+            if !is_ascii_digit_u16(slice[at]) {
+                at += 1;
+                continue;
+            }
+            let start = at;
+            while at < n && is_ascii_digit_u16(slice[at]) {
+                at += 1;
+            }
+            let len = at - start;
+            if len > usize::from(limit) {
+                continue;
+            }
+            let before = start.checked_sub(1).map(|i| slice[i]);
+            let after = slice.get(at).copied();
+            let grouped = (matches!(before, Some(0x2E | 0x2C)) && start >= 2 && is_ascii_digit_u16(slice[start - 2]))
+                || (matches!(after, Some(0x2E | 0x2C)) && at + 1 < n && is_ascii_digit_u16(slice[at + 1]));
+            if !before.is_some_and(is_ascii_letter_u16) && !after.is_some_and(is_ascii_letter_u16) && !grouped {
+                return Some((start, len as u8));
+            }
+        }
+        None
+    })
+}
+
+// A space, punctuation or a neighbouring number does not decide the
+// direction. The first upright cell or sideways letter does.
+fn latin_neighbour(c: u16) -> Option<bool> {
+    if is_skipped_neighbour_u16(c)
+        || is_ascii_digit_u16(c)
+        || matches!(c, 0x2013 | 0x2014 | 0x2018 | 0x2019 | 0x201C | 0x201D)
+    {
+        None
+    } else if is_vertical_cell(u32::from(c)) {
+        Some(false)
+    } else {
+        is_unicode_letter_u16(c).then_some(true)
+    }
+}
+
+/// Candidate numbers except those surrounded by sideways letters.
+/// Classify each side once across a sequence such as “pages 3, 5 and 7”.
+/// Each cursor is monotone, including on long runs of spaced digits.
+pub fn upright_digit_runs(slice: &[u16], limit: u8) -> impl Iterator<Item = (usize, u8)> + '_ {
+    let mut left = 0;
+    let mut right = 0;
+    let mut left_latin = false;
+    let mut right_latin = false;
+    upright_digit_candidates(slice, limit).filter(move |&(start, len)| {
+        for &c in &slice[left..start] {
+            if let Some(value) = latin_neighbour(c) {
+                left_latin = value;
+            }
+        }
+        left = start + usize::from(len);
+        if !left_latin {
+            return true;
+        }
+        if right < left {
+            right = left;
+            right_latin = false;
+            while right < slice.len() {
+                if let Some(value) = latin_neighbour(slice[right]) {
+                    right_latin = value;
+                    break;
+                }
+                right += 1;
+            }
+        }
+        !right_latin
+    })
+}
+
 /// Computes exact `verticalTextWidth`, `verticalTrackCount`, and `numberCellEdges`
 /// for a BMP Western run `slice` in vertical mode.
 #[allow(clippy::too_many_arguments)]
@@ -1110,75 +1191,8 @@ pub fn measure_vertical_western_run(
         &mut tcy_vec[..n]
     };
 
-    let mut has_digit_cand = false;
-    if upright_digits > 0 {
-        let mut i = 0;
-        while i < n {
-            if !is_ascii_digit_u16(slice[i]) {
-                i += 1;
-                continue;
-            }
-            let mut j = i;
-            while j + 1 < n && is_ascii_digit_u16(slice[j + 1]) {
-                j += 1;
-            }
-            let len = j - i + 1;
-            let before = if i > 0 { Some(slice[i - 1]) } else { None };
-            let after = if j + 1 < n { Some(slice[j + 1]) } else { None };
-            let grouped = (matches!(before, Some(0x2E | 0x2C)) && i >= 2 && is_ascii_digit_u16(slice[i - 2]))
-                || (matches!(after, Some(0x2E | 0x2C)) && j + 2 < n && is_ascii_digit_u16(slice[j + 2]));
-            if len <= usize::from(upright_digits)
-                && !before.is_some_and(is_ascii_letter_u16)
-                && !after.is_some_and(is_ascii_letter_u16)
-                && !grouped
-            {
-                tcy_slice[i] = len as u8;
-                has_digit_cand = true;
-            }
-            i = j + 1;
-        }
-    }
-
-    if has_digit_cand {
-        // Apply `latinReader` to exclude digit runs between two Latin words.
-        let mut says = Vec::with_capacity(n);
-        for &c in slice {
-            let s: i8 = if is_skipped_neighbour_u16(c)
-                || is_ascii_digit_u16(c)
-                || matches!(c, 0x2013 | 0x2014 | 0x2018 | 0x2019 | 0x201C | 0x201D)
-            {
-                -1
-            } else if is_vertical_cell(u32::from(c)) {
-                0
-            } else if is_unicode_letter_u16(c) {
-                1
-            } else {
-                -1
-            };
-            says.push(s);
-        }
-        let mut left = vec![false; n];
-        let mut right = vec![false; n];
-        let mut reach = false;
-        for i in 0..n {
-            if says[i] != -1 {
-                reach = says[i] == 1;
-            }
-            left[i] = reach;
-        }
-        reach = false;
-        for i in (0..n).rev() {
-            if says[i] != -1 {
-                reach = says[i] == 1;
-            }
-            right[i] = reach;
-        }
-        for i in 0..n {
-            let d = usize::from(tcy_slice[i]);
-            if d > 0 && i > 0 && i + d < n && left[i - 1] && right[i + d] {
-                tcy_slice[i] = 0;
-            }
-        }
+    for (start, len) in upright_digit_runs(slice, upright_digits) {
+        tcy_slice[start] = len;
     }
 
     let mut width = 0.0_f64;
