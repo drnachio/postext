@@ -1008,3 +1008,35 @@ when an older addon or no synchronous WASM instance is available. The
 native document engine never calls a host highlighter. Test the frozen
 public token stream independently of line geometry, including unknown
 languages, merged runs, aliases, empty rows and Unicode.
+
+## 043 · Share picture parts and keep editorial captions editable in Word
+
+Use the document's own resolver for both Word flows and fixed pages.
+Identify each supported bitmap from its bytes before choosing an OPC
+extension and content type. Keep JPEG, PNG and GIF bytes without a
+decode/encode cycle. The package owns the image relationships and
+deduplicates byte-identical parts. Media IDs count the relationships,
+while the review fingerprint counts resolved picture resources. Those
+numbers differ for two uses of one file and for an SVG with a fallback.
+
+Keep one DrawingML picture writer. A flow paragraph uses an inline
+picture with the semantic design's width policy. The facsimile places
+a floating anchor using the VDT rectangle, z-order and fractional crop.
+Preserve the accessible description independently of visible text.
+Omission of a missing or unsupported image must remain observable and
+must not discard a caption or silently introduce an external target.
+
+Use the same standalone SVG validation, bounded rasterizer and document
+font policy as the other publishers. With the optional raster feature,
+keep the vector and provide a PNG for older readers. Keep the 300 dpi
+flow and 600 dpi fixed-page policies distinct. Honor the operation's
+pixel and archive limits. Document any degradation when a fallback
+cannot be made. No network resolution, platform fonts, host graphics
+callbacks or Office process are prerequisites for export.
+
+Keep a generated figure number outside the editable caption range.
+Preserve the resource target, Markdown spelling, UTF-16 offsets and
+formatting in the version 1 review map, even across a line break.
+Distinguish a generated label without body text from an authored caption.
+Verify both package contents and the legacy importer's interpretation.
+An unchanged chapter alone cannot detect a missing image.

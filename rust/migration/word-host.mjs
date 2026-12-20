@@ -26,17 +26,18 @@ const config={locale:'en-us',layout:{layoutType:'single'},
   page:{width:pt(300),height:pt(400),margins:{top:pt(24),bottom:pt(24),left:pt(24),right:pt(24)}}};
 const metadata={title:'Samples',author:'R. Solar',date:'2026-12-12T10:00:00Z'};
 const records=[],times=[];
-for(const {id,chapters} of stories){
+const media=process.argv.includes('--media')?await import('./word-images.mjs'):null;
+for(const {id,chapters,resources,files} of media?.mediaStories??stories){
   const before=performance.now();
-  const docs=chapters.map(({markdown})=>p.buildDocument({markdown},config));
+  const docs=chapters.map(({markdown})=>p.buildDocument({markdown,resources},config));
   const layout=performance.now()-before;
   for(const variant of variants){
     const warnings=[];
     const name=id+'-'+variant;
-    const source={chapters,...metadata,exportId:'word-proof-'+name};
+    const source={chapters,resources,...metadata,exportId:'word-proof-'+name};
     const run=onWarning=>variant==='facsimile'
-      ? word.facsimileDocx({...source,docs,onWarning})
-      : word.semanticDocx({...source,config:docs[0].config,design:variant==='semantic'?'plain':'book',onWarning});
+      ? word.facsimileDocx({...source,...media?.mediaOptions,docs,onWarning})
+      : word.semanticDocx({...source,...media?.mediaOptions,config:docs[0].config,design:variant==='semantic'?'plain':'book',onWarning});
     const start=performance.now();
     const bytes=await run(w=>warnings.push(w));
     const publish=performance.now()-start;
@@ -48,13 +49,13 @@ for(const {id,chapters} of stories){
     assert.ok(word.isExportedDocx(bytes),name+' missing map');
     const edits=word.applyDocxEdits(bytes,{chapters});
     const back=performance.now()-read-open;
-    const result={id:name,variant,config,...source};
+    const result={id:name,variant,config,...source,files};
     records.push(result);
     write(name+'.json',JSON.stringify({model,edits,warnings})+'\n');
     const stat={id:name,bytes:bytes.length,publish,open,back,pages:docs.reduce((n,d)=>n+d.pages.length,0),
       layout:variant==='facsimile'?layout:null,blocks:model.blocks.length,warnings:warnings.map(w=>w.code),
       editCount:edits.edits.length,unchanged:!edits.changed&&edits.chapters.every((c,i)=>c.markdown===chapters[i].markdown)};
-    if(id==='marks'&&process.argv.includes('--bench')){
+    if((id==='marks'||id==='pic-png')&&process.argv.includes('--bench')){
       stat.samples=[];
       for(let i=0;i<101;i++){
         const at=performance.now();

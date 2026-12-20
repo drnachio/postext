@@ -1709,3 +1709,44 @@ encoding. Recheck on an idle machine before using the difference from
 the TypeScript baseline as a performance budget. The embedded WASM
 grew from 1,284,295 to 1,308,910 bytes, or 533,954 to 543,933 deflated.
 The darwin-arm64 addon grew from 2,114,912 to 2,148,656 bytes.
+
+### Word pictures before embedding them in native exports
+
+Run `POSTEXT_ENGINE=wasm node rust/migration/word-host.mjs <new-dir> --media --bench`
+and repeat under `native` with a separate directory. Both use the public
+1.x TypeScript writer, the same font file, the repository's two bitmap
+fixtures and an in-memory SVG with an explicitly supplied renderer.
+No system font discovery. Capture each package before running the native
+writer. The timing arrays are [WASM](baseline/word-images-wasm.json) and
+[Node addon](baseline/word-images-native.json), from a repeat after the
+concurrent encoder finished. Both repeats matched the first capture byte
+for byte. The whole host peaked at 274,320 and 236,528 KiB respectively.
+
+Each triplet is p50 / p95 / p99 in ms, using sorted indices 50, 95, 99
+of 101 trials after the first export, read and unchanged review. The PNG
+case is one page. Publication excludes initial composition. Every timed
+export also has to match its untimed counterpart outside the timer.
+
+| Host and design | Publish | Open | Apply |
+| --- | --- | --- | --- |
+| WASM plain | 1.370 / 2.975 / 3.537 | .425 / 1.067 / 1.394 | .455 / 1.203 / 1.305 |
+| WASM book | 1.140 / 1.370 / 1.626 | .394 / .532 / .613 | .417 / .549 / .593 |
+| WASM fixed | .596 / .826 / .945 | .470 / .643 / .772 | .468 / .608 / .716 |
+| Addon plain | 1.123 / 1.634 / 1.794 | .344 / .499 / .545 | .373 / .589 / .731 |
+| Addon book | 1.035 / 1.226 / 1.298 | .363 / .464 / .571 | .378 / .479 / .527 |
+| Addon fixed | .519 / .741 / .898 | .440 / .558 / .612 | .431 / .557 / .650 |
+
+Nine cases cover PNG, JPEG, SVG, a crop, two resources sharing a file,
+three different files, formatted caption text, a missing file and invalid
+bytes. The two hosts agreed on the 27 input records (43,479 bytes,
+SHA-256 `4b77b45297823f195b5e437ff834012b64a1ffaaadf52db183b786fd2fca10dd`)
+and all 27 packages (310,850 bytes). Before embedding pictures the Rust
+writers returned the original text through all 27 legacy reviews, but
+all 27 block lists, 18 style projections and 23 media lists differed.
+
+The captured host included the terminal note fix in #2458 and preceded
+the signature fix in #2461. Two flow cases accepted three arbitrary
+bytes as PNG. In a separate comparison against `31c516003`, only these
+two packages lost the invalid media part and changed the main document,
+its relationships and the media fingerprint. All 27 inputs, other parts
+and unchanged review results are stable. Retain the original controls.
