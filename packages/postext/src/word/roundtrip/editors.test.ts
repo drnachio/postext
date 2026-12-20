@@ -34,6 +34,23 @@ function retype(e: Exported, was: string, now: string): (xml: string) => string 
 const NOTES = 'Texto[^a] fin.\n\n[^a]: Nota primera.\n\nOtro[^b] más.\n\n[^b]: Nota segunda.\n';
 
 describe('a file an editor saved again', () => {
+  it('keeps an authored soft hyphen saved as a Word element and applies a nearby correction', async () => {
+    const md = 'La niña vio un 🦉. A **soft\u00adhyphen** here.\n';
+    const e = await exportDocx(md);
+    const save = (after: string) => edited(e, {
+      'word/document.xml': (xml) => {
+        expect(xml).toContain('soft\u00adhyphen');
+        return xml.replace('soft\u00adhyphen', 'soft</w:t><w:softHyphen/><w:t>' + after);
+      },
+    });
+    const untouched = back(save('hyphen'), md);
+    expect(untouched.edits).toEqual([]);
+    expect(untouched.chapters[0]!.markdown).toBe(md);
+    const revised = back(save('break'), md);
+    expect(revised.chapters[0]!.markdown).toBe(md.replace('hyphen', 'break'));
+    expect(revised.edits).toMatchObject([{ before: 'hyphen', after: 'break', status: 'applied' }]);
+  });
+
   it('reads the bookmarks LibreOffice renames in footnotes', async () => {
     const e = await exportDocx(NOTES);
     const bytes = edited(e, { 'word/footnotes.xml': (x) => x.replace(/w:name="(_ptx_[0-9a-z]+)"/g, 'w:name="$1_Copy_1"') });

@@ -229,6 +229,10 @@ function walkRun(s: WalkState, r: XmlElement, ctx: RunCtx): void {
       case 'cr':
         emit(s, '\n', flags, ctx);
         break;
+      // Editors can resave an authored U+00AD as this empty element.
+      case 'softHyphen':
+        emit(s, '\u00ad', flags, ctx);
+        break;
       case 'noBreakHyphen':
         emit(s, '‑', flags, ctx);
         break;
@@ -290,7 +294,7 @@ function walkRun(s: WalkState, r: XmlElement, ctx: RunCtx): void {
         if (base) for (const br of children(base)) if (localName(br.name) === 'r') walkRun(s, br, ctx);
         break;
       }
-      // softHyphen, delText, lastRenderedPageBreak, footnoteRef, rPr …
+      // delText, lastRenderedPageBreak, footnoteRef, rPr …
       default:
         break;
     }
