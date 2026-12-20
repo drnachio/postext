@@ -187,12 +187,16 @@ pub struct ParagraphStyle {
     pub first_indent: f64,
     /// Following line displacement.
     pub indent: f64,
-    /// Per-side inset.
+    /// Inline start inset. Used on both sides when no end inset is set.
     pub inset: f64,
+    /// Independent inline end inset, e.g. for an asymmetric quotation.
+    pub end_inset: Option<f64>,
     /// Space before a block away from the top of a frame.
     pub before: f64,
     /// Space following a block.
     pub after: f64,
+    /// Space between paragraphs inside the same named container.
+    pub between: f64,
     /// Document grid snapping for total block height.
     pub snap: bool,
     /// Layout constraint for the start.
@@ -309,6 +313,8 @@ impl ParagraphStyle {
             first_indent: if hanging { 0.0 } else { indent },
             indent: if hanging { indent } else { 0.0 },
             inset: 0.0,
+            end_inset: None,
+            between: 0.,
             before: px(&v["marginTop"]),
             after: if v["paragraphSpacing"] == true { text.leading } else { px(&v["paragraphSpacing"]) },
             snap: false,

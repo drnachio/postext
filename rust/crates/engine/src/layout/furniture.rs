@@ -182,6 +182,7 @@ impl Cache {
                     style.first_indent = 0.0;
                     style.indent = 0.0;
                     style.inset = 0.0;
+                    style.end_inset = None;
                     style.text.leading = style.text.size * v["lineHeight"].as_f64().unwrap_or(1.2).clamp(0.1, 10.0);
                     style.writing = WritingMode::Horizontal;
                     style.hyphenate = false;

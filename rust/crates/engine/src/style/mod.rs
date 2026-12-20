@@ -296,7 +296,14 @@ impl Styles {
         quote.text.color = Color::read(&q["color"], main.text.color);
         quote.text.bold_color = Color::read(&q["boldColor"], quote.text.color);
         quote.text.italic_color = Color::read(&q["italicColor"], quote.text.color);
-        quote.inset = dim(&q["indent"], page.dpi, main.text.size, 0.0);
+        quote.inset = dim(&q["indent"], page.dpi, main.text.size, 0.0).max(0.);
+        quote.end_inset = Some(0.);
+        quote.before = 0.;
+        quote.after = 0.;
+        if !q["firstLineIndent"].is_null() {
+            let first = dim(&q["firstLineIndent"], page.dpi, main.text.size, 0.);
+            if body["hangingIndent"] == true { quote.indent = first } else { quote.first_indent = first }
+        }
         let mut headings = Vec::with_capacity(6);
         for n in 1..=6 {
             headings.push(Arc::new(main.heading(n, &full, &page, config)?));
@@ -332,6 +339,18 @@ impl Styles {
                 let mut p = main.overlay(style, &page)?;
                 if style["bodyText"].is_object() {
                     p = p.overlay(&style["bodyText"], &page)?
+                }
+                let px = |name: &str| dim(&style[name], page.dpi, p.text.size, 0.).max(0.);
+                p.inset = px("indent");
+                p.end_inset = Some(px("endIndent"));
+                p.between = px("spaceBetween");
+                p.after = p.after.max(p.between);
+                let hang = px("hangingIndent");
+                if hang > 0. {
+                    p.indent = hang;
+                    if style["firstLineIndent"].is_null() {
+                        p.first_indent = 0.;
+                    }
                 }
                 named.insert(key.to_owned(), Arc::new(p));
             }

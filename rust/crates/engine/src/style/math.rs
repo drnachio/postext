@@ -48,6 +48,7 @@ impl ParagraphStyle {
         p.align = Alignment::Center;
         p.hyphenate = false;
         p.inset = 0.;
+        p.end_inset = None;
         p.first_indent = 0.;
         p.indent = 0.;
         p.before = dim(&v["marginTop"], p.dpi, size, size * 0.8);

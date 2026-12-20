@@ -44,7 +44,7 @@ impl<'a> Widths<'a> {
             } else {
                 measures.indents[i.min(measures.indents.len() - 1)]
             };
-            let size = width - indent - 2.0 * style.inset;
+            let size = width - indent - style.inset - style.end_inset.unwrap_or(style.inset);
             if !size.is_finite() || !indent.is_finite() || width <= 0.0 || width > 1e8 {
                 return Err(Error::Layout("invalid line measure".into()));
             }

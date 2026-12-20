@@ -259,3 +259,50 @@ fn a_literal_backslash_in_code_is_a_printed_character() {
     assert_eq!(text.original(6), Some(7));
     assert_eq!(text.original(13), Some(md.rfind('$').unwrap()));
 }
+
+#[test]
+fn quotation_insets_reserve_only_the_requested_side_and_zero_overrides_body() {
+    let source = postext_engine::Source::new("> A keeper trims the wick before dusk.");
+    let mut composer = composer();
+    for hanging in [false, true] {
+        let config = json!({"bodyText":{"firstLineIndent":{"value":31,"unit":"px"},
+            "hangingIndent":hanging,"blockquote":{"italic":false,
+                "indent":{"value":75,"unit":"px"},"firstLineIndent":{"value":0,"unit":"px"}}}});
+        let styles = Styles::resolve(&config, "en").unwrap();
+        let parsed = postext_engine::Parser::new().read(0, &source, &config).unwrap();
+        let b = parsed.block(0).unwrap();
+        let q = styles.of(b);
+        assert_eq!((q.first_indent, q.indent), (0., 0.));
+        let p = composer.paragraph(b, &q, 440.).unwrap();
+        let mut plain = (*q).clone();
+        plain.inset = 0.;
+        let same = composer.paragraph(b, &plain, 365.).unwrap();
+        assert_eq!(p.lines.len(), same.lines.len());
+        for (one, two) in p.lines.iter().zip(same.lines.iter()) {
+            assert_eq!(one.text, two.text);
+            assert_eq!(one.offset, two.offset + 75.);
+        }
+    }
+}
+
+#[test]
+fn end_inset_shortens_the_measure_without_moving_the_start() {
+    let settings = json!({"paragraphStyles":[{"id":"asymmetric","indent":{"value":23,"unit":"px"},
+        "endIndent":{"value":41,"unit":"px"},"hangingIndent":{"value":53,"unit":"px"},
+        "firstLineIndent":{"value":19,"unit":"px"}}]});
+    let styles = Styles::resolve(&settings, "en").unwrap();
+    let style = &styles.named["asymmetric"];
+    let mut c = composer();
+    let text = "One two three four five six seven eight nine ten";
+    let p = c.plain(text, style, 362.).unwrap();
+    let mut plain = (**style).clone();
+    plain.inset = 0.;
+    plain.end_inset = None;
+    let no_edges = c.plain(text, &plain, 298.).unwrap();
+    assert!(p.lines.len() >= 2);
+    assert_eq!(p.lines.len(), no_edges.lines.len());
+    for (i, line) in p.lines.iter().enumerate() {
+        assert_eq!(line.offset, if i == 0 { 42. } else { 76. });
+        assert_eq!(line.text, no_edges.lines[i].text);
+    }
+}

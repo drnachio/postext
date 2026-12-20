@@ -52,6 +52,11 @@ fn count(item: &Item) -> usize {
         _ => item.lines(),
     }
 }
+// Share the pending space between neighboring blocks in both the
+// fit probe and final placement. Negative pulls survive a zero margin.
+fn spacing(after: f64, before: f64) -> f64 {
+    if after < 0. && before <= 0. { after } else { after.max(before) }
+}
 fn natural(story: &[Item]) -> f64 {
     let mut total = 0.;
     let mut after = 0.;
@@ -64,7 +69,7 @@ fn natural(story: &[Item]) -> f64 {
             continue;
         }
         if total > 0. {
-            total += after + item.style.before
+            total += spacing(after, item.style.before)
         }
         total += depth(item, 0..count(item));
         after = item.style.after;
@@ -91,7 +96,7 @@ fn fill(story: &[Item], at: &mut Cursor, limit: f64, force: bool, child_min: usi
             at.line = 0;
             continue;
         }
-        let gap = if out.pieces.is_empty() { 0. } else { after + item.style.before };
+        let gap = if out.pieces.is_empty() { 0. } else { spacing(after, item.style.before) };
         let y = out.used + gap;
         let available = limit - y;
         let full = depth(item, at.line..end);

@@ -45,6 +45,7 @@ impl Sheet {
         style.first_indent = 0.;
         style.indent = 0.;
         style.inset = 0.;
+        style.end_inset = None;
         style.hyphenate = false;
         style.align = Alignment::Center;
         style.runt.0 = 0.;

@@ -25,6 +25,7 @@ pub(super) fn face(main: &ParagraphStyle, v: &Value, page: &PageStyle) -> Result
     code.first_indent = 0.;
     code.indent = 0.;
     code.inset = 0.;
+    code.end_inset = None;
     code.before = 0.;
     code.after = 0.;
     code.align = Alignment::Left;

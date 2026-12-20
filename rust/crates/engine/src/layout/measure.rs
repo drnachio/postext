@@ -146,6 +146,7 @@ impl Lists {
         marker.first_indent = 0.0;
         marker.indent = 0.0;
         marker.inset = 0.0;
+        marker.end_inset = None;
         marker.align = Alignment::Left;
         marker.hyphenate = false;
         marker.runt.0 = 0.0;
@@ -471,7 +472,22 @@ pub(super) fn all(
                 _ => (),
             }
             if let Some(local) = names.iter().rev().flatten().find_map(|s| plan.styles.named.get(*s)) {
-                style = local.clone()
+                style = local.clone();
+                if matches!(b.kind, BlockKind::Paragraph) {
+                    // Inside a named passage the outer margins belong only
+                    // to the boundaries. Adjacent children use spaceBetween.
+                    if index > 0
+                        && c.block(index - 1).is_some_and(|prev| matches!(prev.kind, BlockKind::Paragraph))
+                        && style.before != 0.
+                    {
+                        Arc::make_mut(&mut style).before = 0.;
+                    }
+                    if c.block(index + 1).is_some_and(|next| matches!(next.kind, BlockKind::Paragraph))
+                        && style.after != style.between
+                    {
+                        Arc::make_mut(&mut style).after = local.between;
+                    }
+                }
             }
             if style.hidden {
                 continue;

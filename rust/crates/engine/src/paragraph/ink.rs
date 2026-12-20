@@ -483,7 +483,7 @@ impl Ink {
         letter_edges.sort_unstable_by_key(|e| e.0);
         let rtl = style.rtl && !vertical;
         let align = if spec.ratio.is_some() { Alignment::Start } else { style.align };
-        let offset = style.inset + if rtl { 0.0 } else { spec.indent };
+        let offset = if rtl { style.end_inset.unwrap_or(style.inset) } else { style.inset + spec.indent };
         let alignment = align.offset(rtl, spec.width - pen);
         Ok(Arc::new(Line {
             listing: None,
