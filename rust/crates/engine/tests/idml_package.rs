@@ -495,3 +495,151 @@ fn shared_read_budget_includes_repeated_xml_and_optional_metadata() {
     assert_eq!(err.code, Code::TooLarge);
     assert_eq!(err.part.as_deref(), Some("META-INF/metadata.xml"));
 }
+
+#[test]
+fn lookup_composes_group_transforms_and_preserves_page_and_spread_coordinates() {
+    use postext_engine::publication::idml::{
+        Document,
+        geometry::{Bounds, Path, PathPoint},
+        spreads::{Graphic, Item, Page, Spread, TextFrame},
+    };
+    use postext_engine::{Point, Transform};
+    let path = |w, h| Path {
+        open: false,
+        points: [(0., 0.), (0., h), (w, h), (w, 0.)]
+            .map(|(x, y)| {
+                let p = Point::new(x, y);
+                PathPoint { anchor: p, left: p, right: p }
+            })
+            .to_vec(),
+    };
+    let mut doc = Document::default();
+    let mut spread = Spread { id: "s".into(), ..Default::default() };
+    spread.pages.push(Page {
+        id: "left".into(),
+        bounds: Bounds::from_edges([0., 0., 100., 100.]),
+        ..Default::default()
+    });
+    spread.pages.push(Page {
+        id: "right".into(),
+        index: 1,
+        bounds: Bounds::from_edges([5., 10., 105., 110.]),
+        transform: Transform::translation(Point::new(90., -5.)),
+        ..Default::default()
+    });
+    let child = Item {
+        id: "frame".into(),
+        paths: vec![path(50., 30.)],
+        transform: Transform::translation(Point::new(15., 10.)),
+        text_frame: Some(Box::new(TextFrame { columns: 2, gutter: 4., inset: [1., 2., 3., 4.], ..Default::default() })),
+        graphic: Some(Box::new(Graphic { bounds: Bounds::from_edges([0., 0., 60., 100.]), ..Default::default() })),
+        ..Default::default()
+    };
+    spread.items.push(Item {
+        id: "group".into(),
+        children: vec![child],
+        transform: Transform::translation(Point::new(100., 5.)),
+        ..Default::default()
+    });
+    spread.items.push(Item {
+        id: "off".into(),
+        paths: vec![path(20., 20.)],
+        transform: Transform::translation(Point::new(300., 0.)),
+        ..Default::default()
+    });
+    spread.items.push(Item { id: "line".into(), paths: vec![path(0., 10.)], ..Default::default() });
+    spread.items.push(Item { id: "off".into(), ..Default::default() });
+    doc.layout.spreads.push(spread);
+    let index = doc.item_index();
+    assert_eq!(index.iter().len(), 4);
+    let located = index.get("frame").unwrap();
+    assert_eq!(located.parents[0].id, "group");
+    let g = located.geometry().unwrap();
+    assert_eq!(g.page.unwrap().id, "right");
+    assert_eq!(g.page_index, 1);
+    assert_eq!(g.spread_box, Bounds::from_edges([15., 115., 45., 165.]));
+    assert_eq!(g.bounds, Bounds::from_edges([15., 15., 45., 65.]));
+    assert_eq!(g.bounds, index.geometry("group").unwrap().bounds);
+    assert_eq!(located.item.text_box(Some(&g)).unwrap().bounds, Bounds::from_edges([16., 17., 42., 61.]));
+    let mut cols = located.item.text_columns();
+    assert_eq!(cols.next().unwrap().width, 20.);
+    assert_eq!(cols.next().unwrap().left, 24.);
+    let crop = located.item.graphic_crop().unwrap();
+    assert_eq!((crop.width, crop.height), (0.5, 0.5));
+    assert!(index.geometry("off").unwrap().pasteboard);
+    assert!(index.locate(&doc.layout.spreads[0].items[3]).is_none());
+    assert_eq!(index.geometry("line").unwrap().page.unwrap().id, "left");
+}
+
+#[test]
+fn master_chains_apply_transforms_overrides_visibility_and_cycle_guards() {
+    use postext_engine::publication::idml::{
+        Document,
+        geometry::{Path, PathPoint},
+        spreads::{Item, Page, Side, Spread},
+    };
+    use postext_engine::{Point, Transform};
+    let translate = |dx| Transform::translation(Point::new(dx, 0.));
+    let page = |id: &str, parent: &str| {
+        let mut p = Page {
+            id: id.into(),
+            side: Side::Right,
+            applied_master: Some(parent.into()),
+            master_page_transform: translate(3.),
+            ..Default::default()
+        };
+        p.bounds.right = 100.;
+        p.bounds.bottom = 100.;
+        p
+    };
+    let shape = |id: &str| Item {
+        id: id.into(),
+        paths: vec![Path {
+            open: false,
+            points: [(10., 10.), (10., 30.), (30., 30.), (30., 10.)]
+                .map(|(x, y)| {
+                    let p = Point::new(x, y);
+                    PathPoint { anchor: p, left: p, right: p }
+                })
+                .to_vec(),
+        }],
+        ..Default::default()
+    };
+    let mut doc = Document::default();
+    doc.layout.spreads.push(Spread {
+        id: "regular".into(),
+        pages: vec![page("P", "A")],
+        show_master_items: true,
+        ..Default::default()
+    });
+    for (id, parent) in [("A", "B"), ("B", "A")] {
+        doc.layout.master_spreads.push(Spread {
+            id: id.into(),
+            master: true,
+            pages: vec![page(id, parent)],
+            show_master_items: true,
+            items: vec![shape(id)],
+            ..Default::default()
+        });
+    }
+    let painted = |doc: &Document| {
+        doc.item_index()
+            .master_items(&doc.layout.spreads[0].pages[0])
+            .iter()
+            .map(|m| (m.item.id.clone(), m.depth, m.bounds.left))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(painted(&doc), vec![("B".into(), 1, 16.), ("A".into(), 0, 13.)]);
+    doc.layout.master_spreads[0].show_master_items = false;
+    assert_eq!(painted(&doc), vec![("A".into(), 0, 13.)]);
+    doc.layout.master_spreads[0].show_master_items = true;
+    doc.layout.spreads[0].pages[0].override_list.push("A".into());
+    assert_eq!(painted(&doc), vec![("B".into(), 1, 16.)]);
+    let mut replace = shape("replacement");
+    replace.overrides = Some("B".into());
+    doc.layout.spreads[0].items.push(replace);
+    assert!(painted(&doc).is_empty());
+    doc.layout.spreads[0].items.clear();
+    doc.layout.spreads[0].show_master_items = false;
+    assert!(painted(&doc).is_empty());
+}

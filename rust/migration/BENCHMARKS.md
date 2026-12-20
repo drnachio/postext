@@ -3294,3 +3294,16 @@ Peak includes serialization for checking. Node process peaks across all
 19 models were 825,504 and 938,176 KiB respectively, including retained
 earlier values and the JS runtime. Differences in process lifetimes
 preclude a direct memory savings estimate.
+
+### IDML measurements under concurrent rendering
+
+A sequential repeat of the eight-file controls coincided with a
+substantial increase in machine load. The one-minute load average was
+17.57 before the [WASM host](baseline/idml/read-busy-wasm.json), 153.06
+before [Rust](baseline/idml/read-busy-rust.json), 139.53 before the
+[N-API host](baseline/idml/read-busy-native.json) and 85.61 at the end.
+Sum-by-index read p50 / p95 / p99 in that order was 272.614 / 549.718 /
+730.007 ms, 283.078 / 544.834 / 600.108 ms and 213.560 / 464.797 /
+589.058 ms. The two sets of 96 host projections and the checked native
+fields remained unchanged. Retain the timing series as evidence of
+interference. They are unsuitable for a performance threshold.

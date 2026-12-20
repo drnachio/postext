@@ -65,7 +65,7 @@ def compare(want, got, path):
         yield f"{path} expected {repr(want)[:95]}, got {repr(got)[:95]}"
 
 
-def verify(control, name, dest):
+def verify(control, name, dest, master_control=None):
     def expected(section):
         return read(control / f"{name}.{section}.json")
 
@@ -86,6 +86,14 @@ def verify(control, name, dest):
     yield from compare(model["warnings"], got("warnings"), f"{name}.warnings")
     yield from compare(model, got("model"), f"{name}.model")
     yield from compare([s["text"] for s in expected("formats")], got("text"), f"{name}.text")
+    if master_control is not None:
+        source = master_control / f"{name}.master.json"
+        for k in ("native", "wasm"):
+            master = read(BASELINE / f"master-{k}.json")["fixtures"][name]
+            if digest(source) != master["master"]["sha256"]:
+                raise ValueError(f"{name} master control changed")
+        yield from compare(read(source), got("master"), f"{name}.master")
+    yield from compare(expected("geometry"), got("geometry"), f"{name}.geometry")
     yield from compare(expected("styles"), got("styles"), f"{name}.styles")
 
 
@@ -93,6 +101,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("control", type=Path, help="directory written by host.mjs")
     parser.add_argument("output", type=Path, help="new directory for Rust results")
+    parser.add_argument("--master-control", type=Path, help="directory written by master.mjs")
     parser.add_argument("--program", type=Path, default=PROGRAM)
     parser.add_argument("--iterations", type=int, default=101)
     args = parser.parse_args()
@@ -119,7 +128,7 @@ def main():
         dest = out / name
         results[name] = run(program, src, dest, args.iterations)
         count = 0
-        for message in verify(args.control, name, dest):
+        for message in verify(args.control, name, dest, args.master_control):
             if count < 6:
                 print(message, file=sys.stderr)
             count += 1

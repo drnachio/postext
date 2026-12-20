@@ -1,7 +1,11 @@
 //! Authoring geometry in typographic points. The y axis points down.
 //! Transforms map inner frames to outer frames in document order.
+mod locate;
+mod masters;
 use super::xml::Element;
 use crate::{Point, Transform};
+pub use locate::*;
+pub use masters::MasterItem;
 use serde::Serialize;
 /// Original edges. Preserve the authored right and bottom coordinates without rounding through a width and height.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Default)]

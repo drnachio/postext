@@ -9,7 +9,7 @@ mod driver {
     use postext_engine::{
         CancellationToken,
         publication::idml::{
-            Document, Limits, Package,
+            self, Document, Limits, Package,
             resources::{StyleKind, StyleResolver, Styles},
         },
     };
@@ -18,6 +18,79 @@ mod driver {
     use std::io::{self, Write};
     use std::path::PathBuf;
 
+    #[derive(serde::Serialize)]
+    struct Geometry<'a> {
+        key: &'a str,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        spread: Option<&'a str>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        page: Option<&'a str>,
+        #[serde(flatten)]
+        location: Option<idml::geometry::ItemGeometry<'a>>,
+        parents: Vec<&'a str>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        text: Option<idml::geometry::TextBox>,
+        columns: Vec<idml::geometry::Column>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        crop: Option<idml::geometry::GraphicCrop>,
+    }
+    fn geometry<'a>(items: &idml::geometry::ItemIndex<'a>) -> Vec<Geometry<'a>> {
+        items
+            .iter()
+            .map(|(key, at)| {
+                let location = at.geometry();
+                let text = at.item.text_box(location.as_ref());
+                let columns = at.item.text_columns();
+                assert!(columns.len() < 100_000, "unexpected control column count");
+                Geometry {
+                    key,
+                    spread: location.as_ref().map(|g| g.spread.id.as_str()),
+                    page: location.as_ref().and_then(|g| g.page).map(|p| p.id.as_str()),
+                    location,
+                    parents: at.parents.iter().map(|p| p.id.as_str()).collect(),
+                    text,
+                    columns: columns.collect(),
+                    crop: at.item.graphic_crop(),
+                }
+            })
+            .collect()
+    }
+    #[derive(serde::Serialize)]
+    #[serde(rename_all = "camelCase")]
+    struct Placed<'a> {
+        item: &'a str,
+        master: &'a str,
+        master_page: &'a str,
+        to_page: postext_engine::Transform,
+        #[serde(rename = "box")]
+        bounds: idml::geometry::Bounds,
+        depth: usize,
+    }
+    #[derive(serde::Serialize)]
+    struct Master<'a> {
+        page: &'a str,
+        items: Vec<Placed<'a>>,
+    }
+    fn masters<'a>(doc: &'a Document, index: &idml::geometry::ItemIndex<'a>) -> Vec<Master<'a>> {
+        doc.layout
+            .pages()
+            .map(|p| Master {
+                page: &p.id,
+                items: index
+                    .master_items(p)
+                    .into_iter()
+                    .map(|m| Placed {
+                        item: &m.item.id,
+                        master: &m.master.id,
+                        master_page: &m.master_page.id,
+                        to_page: m.to_page,
+                        bounds: m.bounds,
+                        depth: m.depth,
+                    })
+                    .collect(),
+            })
+            .collect()
+    }
     fn families() -> [(&'static str, StyleKind); 5] {
         use StyleKind::*;
         [("paragraph", Paragraph), ("character", Character), ("object", Object), ("table", Table), ("cell", Cell)]
@@ -99,6 +172,17 @@ mod driver {
         io::stdout().flush()?;
         io::stdin().read_line(&mut String::new())?;
         if !model_only {
+            let items = rec.time("index", || doc.item_index());
+            let mut inherited = Vec::new();
+            for _ in 0..reps {
+                inherited = rec.time("master", || masters(&doc, &items));
+            }
+            std::fs::write(out.join("master.json"), serde_json::to_vec(&inherited)?)?;
+            let mut placed = Vec::new();
+            for _ in 0..reps {
+                placed = rec.time("geometry", || geometry(&items));
+            }
+            std::fs::write(out.join("geometry.json"), serde_json::to_vec(&placed)?)?;
             let text: Vec<_> = doc.stories.values().map(|s| s.plain_text()).collect();
             std::fs::write(out.join("text.json"), serde_json::to_vec(&text)?)?;
         }

@@ -2708,3 +2708,24 @@ before a separate remaining-byte counter was introduced. Optional XMP
 diagnostics cannot turn cancellation or resource exhaustion into success.
 The 1.x group descent stops after depth 64. Rust keeps the same prefix.
 No source fixture or expected projection was changed.
+
+### IDML item and master resolution
+
+`Document::item_index` visits regular spreads, then masters, and indexes
+group and interactive state children. Geometry checks across all 77
+indexed objects match both 1.x controls exactly, including nested
+transform chains, selected page, outline handles, insets, columns and
+crop fractions. Master controls independently verify 29 inherited
+objects across all 32 pages. A separate two-master cycle tests stacking
+order, transforms, page and replacement overrides and inheritance
+stopping at a hidden master. Placement tests include objects on the
+pasteboard, hairlines on a page boundary and duplicate identifiers.
+
+Generate the extra projection with `POSTEXT_ENGINE=wasm POSTEXT_THREADS=1
+node rust/migration/idml/master.mjs "$controls/masters"`, and repeat
+with `native` in a separate directory. Add the option
+`--master-control "$controls/masters"` to the eight-file Python command.
+The comparator checks its digest against the
+[WASM](baseline/idml/master-wasm.json) and
+[add-on](baseline/idml/master-native.json) runs before using it.
+The original 12 host projections are unchanged.
