@@ -24,6 +24,12 @@ pub(super) fn cap(
     let mut probe = FlowRunOutput::default();
     let fits_depth = |buf: &FlowRunOutput, cap: f64| {
         let slices = buf.slices_u32.as_chunks::<{ super::SLICE_U32_STRIDE }>().0;
+        // A shorter closing band must not evict the opening text from
+        // its column. Otherwise every following float moves with that
+        // text and alternating reservations can undo each other.
+        if slices.first().map(|s| s[3]) != initial.slices_u32.get(3).copied() {
+            return false;
+        }
         // A cap can force the first heading of an otherwise empty
         // column to stay there. Reject the cut if text follows it in
         // another column. An explicit break starts a new flow run.
@@ -51,8 +57,8 @@ pub(super) fn cap(
                 s[0] + depth <= cap + 0.01
             })
     };
-    if reserved == 0. && items.iter().any(|i| matches!(i.role, Role::Heading(_))) {
-        // Heading keeps make fit non-monotone. As in the trailing-band
+    if reserved == 0. && items.iter().any(|i| matches!(i.role, Role::Heading(_) | Role::Table | Role::Figure)) {
+        // Heading keeps and unsplit objects make fit non-monotone. As in the trailing-band
         // coordinator, retry at most three grid rows below the mean.
         // Leave the original flow intact when no legal cut is found.
         for lines in lo..=max.min(lo.saturating_add(3)) {

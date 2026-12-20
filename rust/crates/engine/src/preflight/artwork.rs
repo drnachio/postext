@@ -3,7 +3,13 @@ use crate::{Diagnostic, Error, Page, Result, SourceRange, color::ColorSpace, med
 use serde_json::Value;
 
 impl Scan<'_> {
-    pub(super) fn image(&mut self, p: &Page, img: &Image, source: Option<SourceRange>) -> Result<()> {
+    pub(super) fn image(
+        &mut self,
+        p: &Page,
+        img: &Image,
+        transform: crate::Transform,
+        source: Option<SourceRange>,
+    ) -> Result<()> {
         let id = &*img.id;
         let spec = self.view.document().resource(id).map(|r| r.metadata()).unwrap_or(&Value::Null);
         let Some(file) = img.file.as_deref() else { return Ok(()) };
@@ -14,7 +20,12 @@ impl Scan<'_> {
             return Ok(());
         }
         let page = p.index + self.options.page_offset;
-        let r = img.bounds;
+        // Media metadata describes the unturned pixel axes. A quarter
+        // turn exchanges the page extents, never the source resolution.
+        let r = transform.bounds(img.bounds);
+        let [a, b, c, d, _, _] = transform.0;
+        let width = img.bounds.width * a.hypot(b);
+        let height = img.bounds.height * c.hypot(d);
         let issue = |check, level| PreflightIssue::new(check, level, page).at(Some(r), source).media(file, id);
         if !self.images.contains_key(file) {
             let mut found = self.options.image.and_then(|get| get(file));
@@ -51,11 +62,11 @@ impl Scan<'_> {
             ))
         }
         if let Some((w, h)) = actual.or(declared)
-            && r.width > 0.
-            && r.height > 0.
+            && width > 0.
+            && height > 0.
         {
-            let x = w as f64 * img.crop.map_or(1., |r| r.width) / (r.width / l.dpi);
-            let y = h as f64 * img.crop.map_or(1., |r| r.height) / (r.height / l.dpi);
+            let x = w as f64 * img.crop.map_or(1., |r| r.width) / (width / l.dpi);
+            let y = h as f64 * img.crop.map_or(1., |r| r.height) / (height / l.dpi);
             let ppi = x.min(y);
             self.report.images.push(PlacedImage {
                 file: file.to_owned(),

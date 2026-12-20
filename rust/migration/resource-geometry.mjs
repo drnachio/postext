@@ -20,7 +20,7 @@ const pt=value=>({value,unit:'pt'});
 const defaults={locale:'en-us',layout:{layoutType:'single'},
   page:{width:pt(300),height:pt(400),margins:{top:pt(24),bottom:pt(24),left:pt(24),right:pt(24)}}};
 const placement=process.argv.includes('--placement');
-const stories=placement?(await import('./placement-stories.mjs')).placements:[...mediaStoriesForTables,...cellStories,...ruleStories];
+const stories=placement?(await import('./placement-stories.mjs'))[process.argv.includes('--turns')?'turns':'placements']:[...mediaStoriesForTables,...cellStories,...ruleStories];
 const g=await load('postext/geometry');
 const bench=process.argv.includes('--bench');
 const timeCompose=process.argv.includes('--compose');
@@ -72,7 +72,7 @@ for(const {id,chapters,resources,config:settings} of stories){
           if(target)hits++;
           const caret=g.caretAt(doc,page.index,px,py);
           if(caret)carets++;
-          placed.push({text:row.text,bounds:box(pageBox),baseline:placement?physical(b.x,row.baseline):round(row.baseline),hit:target?.text??null,chapterCaret:caret?.offset??null});
+          placed.push({text:row.text,bounds:box(pageBox),baseline:placement?physical(b.x,row.baseline):round(row.baseline),hit:target?.text??null,generated:target?.captionLabel===true,chapterCaret:caret?.offset??null});
           points.push({r,page:page.index,px,py,x,y,rows});
           lines++;
         }

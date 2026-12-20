@@ -117,9 +117,7 @@ fn run(view: &Snapshot, case: &str, bench: bool, placement: bool) -> Result<()> 
         for (fragment, f) in page_data.fragments.iter().enumerate() {
             if placement {
                 for l in f.lines.iter().filter(|l| l.role == LineRole::Body) {
-                    body.push(
-                        json!({"page":page,"text":l.text(),"bounds":rect(f.transform.bounds(l.advance_bounds()))}),
-                    );
+                    body.push(json!({"page":page,"text":l.text(),"bounds":rect(f.transform.bounds(l.bounds))}));
                 }
             }
             let Some(name) = f.anchor.as_deref() else { continue };
@@ -179,7 +177,8 @@ fn run(view: &Snapshot, case: &str, bench: bool, placement: bool) -> Result<()> 
                     "baseline":baseline,"source":[l.line.source.start,l.line.source.end],
                     "authored":raw,"stops":stops,"fieldCaret":center,
                     "ownerHit":hit.is_some_and(|h|h.location==id.location),
-                    "chapterCaret":view.caret_at(page,p).map(|c|c.offset.utf16)}));
+                    "textStroke":view.caret_at(page,p).map(|c|c.offset.utf16),
+                    "chapterCaret":view.chapter_position_at(page,p).map(|pos|view.offset(pos).unwrap().utf16)}));
             }
         }
     }

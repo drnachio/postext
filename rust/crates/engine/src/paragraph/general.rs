@@ -157,6 +157,7 @@ pub(super) fn set(
     ctx: &Context<'_>,
     widths: &Widths<'_>,
     lines: &mut Vec<Arc<Line>>,
+    split_words: bool,
 ) -> Result<bool> {
     let mut tokens = units(worker, lang, ink, ctx)?;
     let mut start = 0;
@@ -194,6 +195,7 @@ pub(super) fn set(
         pieces.clear();
         let mut hyphen = false;
         if z == start
+            && split_words
             && let Some((head, rest)) = emergency(worker, lang, ink, ctx, &tokens[start].piece, width)?
         {
             forced = true;

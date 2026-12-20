@@ -37,6 +37,7 @@ enum FloatPosition {
 
 #[derive(Clone)]
 struct Display {
+    frame: Option<objects::Frame>,
     caption: Option<Arc<crate::markup::Text>>,
     resource_note: Option<Arc<crate::markup::Text>>,
     floating: Option<FloatPosition>,

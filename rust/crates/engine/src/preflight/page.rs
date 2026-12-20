@@ -188,28 +188,28 @@ impl Scan<'_> {
             if let Some(o) = f.object.as_deref() {
                 let (part, id) = match o {
                     Object::Image(img) => {
-                        self.image(p, img, source)?;
+                        self.image(p, img, f.transform, source)?;
                         if img.svg.is_none() && !img.file.as_deref().is_some_and(|f| f.ends_with(".svg")) {
-                            self.near(&s, img.bounds)
+                            self.near(&s, f.transform.bounds(img.bounds))
                         }
                         ("image", Some(img.id.as_ref()))
                     }
                     Object::Table(t) => {
                         if let crate::vdt::TableRules::Booktabs(rules) = &t.rules {
                             for &rule in rules.iter() {
-                                self.rule(&s, rule.height, t.stroke, rule);
+                                self.rule(&s, rule.height, t.stroke, f.transform.bounds(rule));
                             }
                         } else {
-                            self.rule(&s, t.stroke_width, t.stroke, t.bounds);
+                            self.rule(&s, t.stroke_width, t.stroke, f.transform.bounds(t.bounds));
                         }
                         for image in t.cells.iter().filter_map(|cell| cell.image.as_deref()) {
-                            self.image(p, image, source)?;
+                            self.image(p, image, f.transform, source)?;
                         }
                         ("table", f.anchor.as_deref())
                     }
                     Object::Vector { .. } => ("image", f.anchor.as_deref()),
                 };
-                s.margin(Margin { element: "figure", part, rect: f.bounds, source, text: None, id });
+                s.margin(Margin { element: "figure", part, rect: f.page_bounds(), source, text: None, id });
             }
         }
         let mut columns = false;
@@ -245,7 +245,7 @@ impl Scan<'_> {
                     ("rule", *r, None)
                 }
                 Decoration::Image(img) => {
-                    self.image(p, img, None)?;
+                    self.image(p, img, crate::Transform::IDENTITY, None)?;
                     self.near(&s, img.bounds);
                     ("image", img.bounds, None)
                 }

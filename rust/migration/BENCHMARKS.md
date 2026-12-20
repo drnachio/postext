@@ -2247,3 +2247,26 @@ cases and native allocation counters in the linked files.
 Use these numbers to track regressions under the same workload. The
 1.x builds share process caches while each Rust call starts an independent
 composition. Tests of persistent sessions have their own protocol.
+
+### Placed resource frames after sizing and turns
+
+Repeated the [same five cases](#placed-resource-frames-before-sizing-and-turns)
+with both release executables in A B B A order without rebuilding the
+inputs. [All 20 rows](baseline/placement-frames.ndjson) include call and
+byte counts. Values below are microseconds per complete composition,
+p50 / p95 / p99, in execution order. Each cell represents 101 samples.
+
+| Case | Before | Frames | Frames | Before |
+| --- | ---: | ---: | ---: | ---: |
+| Full inline table | 449 / 807 / 899 | 457 / 584 / 965 | 468 / 700 / 862 | 461 / 823 / 864 |
+| Clockwise table | 440 / 724 / 887 | 492 / 843 / 909 | 521 / 784 / 992 | 446 / 634 / 862 |
+| Two columns, counterclockwise | 448 / 810 / 897 | 500 / 672 / 991 | 510 / 872 / 963 | 457 / 798 / 915 |
+| Centered 40% table | 366 / 563 / 735 | 383 / 650 / 696 | 380 / 687 / 875 | 370 / 401 / 637 |
+| Upright figure in vertical text | 229 / 376 / 534 | 249 / 281 / 386 | 244 / 467 / 578 | 229 / 435 / 510 |
+
+The inline controls keep the same allocation counts. A turned table
+now reserves a sheet, increasing allocation calls from 833 to 886 in
+one column. The vertical figure adds 176 calls and 142,428 allocated
+bytes. The baseline misplaced those objects. Keep this cost visible
+when optimizing the solver. These are small standalone projects and
+do not establish a bound on book pagination or editing latency.

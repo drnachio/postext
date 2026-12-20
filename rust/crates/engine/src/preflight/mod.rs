@@ -162,8 +162,8 @@ impl Snapshot {
                     ));
                 }
             } else {
-                for img in p.images() {
-                    scan.image(p, img, None)?
+                for (transform, img) in p.image_placements() {
+                    scan.image(p, img, transform, None)?
                 }
             }
             job.send(Stage::Preflight, i + 1, Some(count))?;

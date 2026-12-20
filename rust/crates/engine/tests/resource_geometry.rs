@@ -98,6 +98,8 @@ fn label_link_offsets_and_graphemes_are_local_to_their_fields() -> Result<()> {
     assert!(view.hit_test(location.page, over_label).is_some());
     assert!(view.resource_caret_at(location.page, over_label).is_none());
     assert!(view.carets(id).is_none());
+    assert_eq!(view.chapter_position_at(location.page, at.center()).unwrap().byte, 0);
+    assert!(view.caret_at(location.page, at.center()).is_none());
     assert_eq!(view.line_range(id).unwrap().bytes(), 0..SOURCE.len());
     let red = view.resource_highlights(location, Field::Caption, 5..8)?;
     assert_eq!(red.len(), 1);
@@ -239,5 +241,117 @@ fn objects_in_vertical_flow_keep_their_own_upright_text_axes() -> Result<()> {
     let hit = view.resource_caret_at(id.location.page, regions[0].bounds.center()).unwrap();
     assert_eq!(hit.line, id);
     assert!((regions[0].bounds.width - (next.start.x - start.start.x)).abs() < 1e-6);
+    Ok(())
+}
+
+fn resource_view(input: &str, resource: Value, config: Value) -> Result<Snapshot> {
+    resources_view(input, &[resource], config)
+}
+
+fn resources_view(input: &str, resources: &[Value], config: Value) -> Result<Snapshot> {
+    let spec = json!({"name":"Test","id":"test","version":2,"locale":"en-us","configVersion":postext_engine::CONFIG_VERSION,
+        "chapters":[{"file":"sample.md","title":"Test"}],"resources":resources});
+    let mut files = BTreeMap::<String, Arc<[u8]>>::new();
+    files.insert("preset.json".into(), serde_json::to_vec(&spec).unwrap().into());
+    files.insert("sample.md".into(), input.as_bytes().into());
+    let doc = OpenOptions::default().from_provider(Arc::new(files))?.with_config(config)?;
+    engine().compose(&doc)
+}
+
+#[test]
+fn turns_have_one_page_transform_shared_by_carets_hits_and_paint() -> Result<()> {
+    use postext_engine::{Command, Owner, Transform, vdt::Object};
+    for turn in ["cw", "ccw"] {
+        let view = resource_view(
+            &format!("First.\n\n{SOURCE}\n\nLast."),
+            json!({
+            "kind":"table","typeId":"table","id":"hours","caption":"Try *again*.",
+            "placement":{"rotate":turn},"table":{"model":{"rows":[[{"content":"One"}],[{"content":"Two"}]]}}}),
+            json!({"layout":{"layoutType":"double"}}),
+        )?;
+        assert_eq!(view.page_count(), 2);
+        let id = ids(&view, LineRole::Cell(1, 0))[0];
+        let f = view.fragment(id.location).unwrap();
+        assert_eq!(id.location.page, 1);
+        assert!(f.floating);
+        let Object::Table(t) = f.object.as_deref().unwrap() else { panic!() };
+        let p = center(&view, id);
+        assert_ne!(f.transform, Transform::IDENTITY);
+        let hit = view.hit_test(1, p).unwrap();
+        assert_eq!(hit.target, Target::Cell(1, 0));
+        assert_eq!(hit.bounds, f.transform.bounds(t.grid_cell(1, 0).unwrap().bounds));
+        let c = view.resource_caret_at(1, p).unwrap();
+        assert_eq!(c.line, id);
+        assert_eq!(c.start.y, c.end.y);
+        assert_eq!(c.start.x > c.end.x, turn == "cw");
+        assert!(view.chapter_position_at(1, p).is_none());
+        let marks = view.resource_highlights(id.location, c.target.field, 0..3)?;
+        assert_eq!(marks[0].bounds, f.transform.bounds(view.line(id).unwrap().advance_bounds()));
+        let mut group = false;
+        let mut text = false;
+        view.display_region(1, marks[0].bounds)?.replay(|cmd| -> Result<()> {
+            match cmd {
+                Command::Push(g) if matches!(g.owner,Owner::Fragment(_,pos) if pos==id.location) => {
+                    assert_eq!(g.transform, f.transform);
+                    group = true;
+                }
+                Command::Glyphs(g) if g.text == "Two" => text = true,
+                _ => (),
+            }
+            Ok(())
+        })?;
+        assert!(group && text);
+    }
+    Ok(())
+}
+
+#[test]
+fn preflight_uses_physical_image_bounds_and_unturned_density() -> Result<()> {
+    let view = resource_view(
+        SOURCE,
+        json!({
+        "kind":"bitmap","typeId":"figure","id":"hours","caption":"Photograph.",
+        "placement":{"rotate":"cw"},
+        "bitmap":{"fileId":"sample.png","width":120,"height":60,"resolution":150,"format":"png"}}),
+        json!({"layout":{"layoutType":"single"}}),
+    )?;
+    let id = ids(&view, LineRole::Caption)[0];
+    let f = view.fragment(id.location).unwrap();
+    let img = view.page(id.location.page).unwrap().images().next().unwrap();
+    let report = view.preflight()?;
+    assert_eq!(report.images.len(), 1);
+    let sample = &report.images[0];
+    assert_eq!(sample.bounds, f.transform.bounds(img.bounds));
+    assert!((sample.ppi - 150.).abs() < 1e-6);
+    for issue in &report.issues {
+        if issue.kind() == "lowImageResolution" {
+            assert_eq!(issue.rect, Some(sample.bounds));
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn consecutive_plates_share_an_anchor_but_keep_their_own_sheets() -> Result<()> {
+    let count = 128;
+    let mut plates = Vec::new();
+    let mut input = String::from("First.\n\n");
+    for i in 0..count {
+        input.push_str(&format!("::resource{{id=\"map-{i}\"}}\n\n"));
+        plates.push(json!({
+            "kind":"table","typeId":"table","id":format!("map-{i}"),"caption":"Map.",
+            "placement":{"rotate":"cw"},"table":{"model":{"rows":[[{"content":"One"}]]}}
+        }));
+    }
+    // A second reference to a named float doesn't place a second copy.
+    input.push_str("::resource{id=\"map-0\"}\n\nLast.");
+    let view = resources_view(&input, &plates, json!({"layout":{"layoutType":"double"}}))?;
+    assert_eq!(view.page_count(), count + 1);
+    let lines = ids(&view, LineRole::Cell(0, 0));
+    assert_eq!(lines.len(), count);
+    for (i, id) in lines.iter().enumerate() {
+        assert_eq!(id.location.page, i + 1);
+        assert!(view.fragment(id.location).unwrap().floating);
+    }
     Ok(())
 }

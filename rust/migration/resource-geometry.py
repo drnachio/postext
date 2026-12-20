@@ -36,7 +36,7 @@ def rows(record):
 def main(left, right):
     host, rust = cases(left), cases(right)
     different, mismatches = set(), []
-    count = field_hits = stops = 0
+    count = field_hits = generated_hits = stops = 0
 
     def warn(kind, a=None, b=None):
         different.add(story)
@@ -69,7 +69,15 @@ def main(left, right):
                 warn("center", u["hit"], v["ownerHit"])
             if "stops" in v:
                 raw = u["value"].encode("utf-8")
-                if v["fieldCaret"] in v["stops"]:
+                if u.get("generated"):
+                    # 1.x segment metadata owns this decision. A label
+                    # must remain hittable without becoming editable.
+                    generated_hits += 1
+                    if v["fieldCaret"] is not None:
+                        warn("generatedFieldCaret", None, v["fieldCaret"])
+                    if u["hit"] == u["text"] and (v["stops"] or v["authored"] is not None):
+                        warn("generatedSource", None, v["authored"])
+                elif v["fieldCaret"] in v["stops"]:
                     field_hits += 1
                 else:
                     warn("fieldCaret", u["hit"], v["fieldCaret"])
@@ -88,7 +96,7 @@ def main(left, right):
                     if v["authored"] != measured:
                         warn("source", measured, v["authored"])
     print(json.dumps(dict(stories=len(host), lines=count, differentStories=len(different),
-                          fieldHits=field_hits, stops=stops, differences=len(mismatches))))
+                          fieldHits=field_hits, generatedHits=generated_hits, stops=stops, differences=len(mismatches))))
     for row in mismatches:
         print(json.dumps(row, ensure_ascii=False))
     if not count or mismatches:

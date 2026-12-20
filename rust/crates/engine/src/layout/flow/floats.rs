@@ -1,8 +1,8 @@
 //! Sparse head and foot reservations. Floating objects and their texts
 //! are measured once. Passes move references to these measurements.
 mod notes;
-use super::FlowRunConfig;
 use super::{FlowFrame, Geometry, Item, Pagination, Slice, placement_with};
+use super::{FlowRunConfig, objects::Frame};
 use crate::{
     Diagnostic, Error, Result,
     layout::{Content, FloatPosition},
@@ -115,18 +115,23 @@ impl Floats {
         let mut regular = 0;
         let mut previous = None;
         let grid = plan.styles.body.text.leading;
-        let height = plan.styles.page.content_area(0).height;
-        // Never attach an all-illustration section to an unrelated page.
-        // Leave its first object in flow to give the remaining ones an anchor.
+        let height = plan.styles.page.writing.depth(plan.styles.page.content_area(0));
+        // Ordinary floats in an all-illustration section need an in-flow
+        // anchor. Cross-flow objects have their own sheet placement rules.
+        let cross_flow = |item: &Item| {
+            let Content::Display(d) = &item.content else { return false };
+            matches!(d.frame, Some(Frame::Turn { .. } | Frame::Upright { .. }))
+        };
         let candidate = |item: &Item| {
-            matches!(&item.content,Content::Display(d)
-            if d.floating.is_some() && d.depth+grid<height && !plan.styles.page.writing.vertical())
+            let Content::Display(d) = &item.content else { return false };
+            d.floating.is_some() && (d.depth + grid < height || cross_flow(item))
         };
         let mut isolated = std::collections::BTreeSet::new();
         for group in items.split(|item| matches!(item.content, Content::Control(crate::layout::Control::Break(_)))) {
             let mut visible = group.iter().filter(|item| item.lines() > 0);
             if let Some(first) = visible.next()
                 && candidate(first)
+                && !cross_flow(first)
                 && visible.all(candidate)
             {
                 isolated.insert(first.id);
@@ -186,7 +191,8 @@ impl Floats {
         // reserves above them even when its citation preceded the note.
         notes::reserve(plan, &self.notes, items, flow, previous, &mut space, job)?;
         let mut note_slices = std::mem::take(&mut space.placed);
-        for entry in &self.queue {
+        let mut occupied = 0..0;
+        for (index, entry) in self.queue.iter().enumerate() {
             job.cancel.check()?;
             let item = &items[entry.item];
             let anchored = locations
@@ -202,12 +208,62 @@ impl Floats {
             }
             let depth = item.height();
             let Content::Display(d) = &item.content else { unreachable!() };
+            let turned = matches!(d.frame, Some(Frame::Turn { .. }));
+            let upright = matches!(d.frame, Some(Frame::Upright { .. }));
+            // A turned float occupies a sheet after its anchor. An upright
+            // object in vertical text can use an empty current column.
+            if turned || (upright && depth + grid * 2. > height + 0.01) {
+                if turned || !entry.before {
+                    page += 1;
+                } else if let Some(old) = previous.placed.get(index).filter(|s| s.item == entry.item) {
+                    // The reservation itself can have moved the following
+                    // paragraph. Keep the opening float in its original slot.
+                    page = page.min(old.page as u32);
+                }
+                // Skip a consecutive run of unavailable sheets. Multiple
+                // plates can share one anchor in an illustrated book.
+                if occupied.contains(&page) {
+                    page = occupied.end;
+                } else if page != occupied.end {
+                    occupied.start = page;
+                }
+                loop {
+                    job.cancel.check()?;
+                    if page as usize >= plan.max_pages {
+                        return Err(Error::Limit("float pages"));
+                    }
+                    if space.shared(page) == Band::default() {
+                        break;
+                    }
+                    page += 1;
+                }
+                occupied.end = page + 1;
+                for c in 0..cols {
+                    space.bands.insert((page, c), Band { head: height, foot: 0. });
+                }
+                let y = if upright && entry.position == FloatPosition::Bottom { (height - depth).max(0.) } else { 0. };
+                space.placed.push(Slice {
+                    item: entry.item,
+                    page: page as usize,
+                    column: 0,
+                    lines: 0..1,
+                    y,
+                    depth,
+                    wide: cols > 1,
+                    floating: true,
+                });
+                continue;
+            }
             let baseline = d
                 .lines
                 .last()
-                .filter(|l| matches!(l.role, LineRole::Caption | LineRole::ResourceNote))
+                .filter(|l| !upright && matches!(l.role, LineRole::Caption | LineRole::ResourceNote))
                 .map(|l| l.baseline());
             let mut first = true;
+            if !entry.before && entry.position == FloatPosition::Top && !wide && column + 1 < cols {
+                column += 1;
+                first = false;
+            }
             loop {
                 job.cancel.check()?;
                 if page as usize >= plan.max_pages {
@@ -257,7 +313,7 @@ impl Floats {
                 first = false;
             }
         }
-        if plan.styles.settings["layout"]["hugClosingFloats"] != false {
+        if !style.writing.vertical() && plan.styles.settings["layout"]["hugClosingFloats"] != false {
             hug_closing(&mut space.placed, &flow.slices, items, cols, grid);
         }
         space.placed.append(&mut note_slices);

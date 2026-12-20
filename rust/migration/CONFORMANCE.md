@@ -2012,3 +2012,33 @@ cell failed before preserving the source index independently of the
 grid index. The test edits the next visible cell in both a dense and a
 compact row and composes again. Physical placement of vertical and
 turned objects is a separate differential check.
+
+### Physical resource placement and source hits
+
+Run the [placement baseline](BENCHMARKS.md#placed-resource-frames-before-sizing-and-turns)
+both with `--placement` and with `--placement --turns`. Omit
+`--compose` for the second corpus. The 1.x geometry probe composes each
+story, maps the resource through its local frame and the page flow,
+then asks the public chapter and segment lookup APIs about the physical
+line center. The raw advance of a line is distinct from its justified
+body width. Generated labels come from the reference segment metadata.
+They cannot acquire a source caret from the text of the next line.
+
+Both legacy backends agree on 120 placements and 72 additional turns.
+The latter cover a resource alone, before, after or between paragraphs,
+after a forced break and before text that continues to another sheet.
+Before the frame change all 72 differed. After it there are zero reported
+differences in both corpora. The probes check page count, neighboring
+body lines, diagnostics, frames, 1,284 resource lines, baselines, chapter
+hits and field targets. Rust also checks 9,822 visual stops for valid
+source ranges, 1,230 editable center hits and 54 generated label hits.
+These field checks extend the public 1.x geometry contract.
+
+The earlier 43-story resource suite has one remaining difference on 274
+lines, the advance of the inline equation in `tbl-markup`. Rechecked
+the 129 closing-column cases and 216 additional variations without
+differences on their 3,083 lines. Native tests include both turn
+directions, a clipped display replay, a 150 dpi bitmap with a physical
+preflight rectangle and 128 named plates sharing one anchor. Repeated
+references to one floating plate do not schedule it again. No reference
+output was regenerated to accept a change of position.

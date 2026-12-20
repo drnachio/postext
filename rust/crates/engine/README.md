@@ -406,6 +406,27 @@ Use `image` and `svg_inks` to supply decoder metadata and names of
 placed inks, or disable file inspection with `read_files: false`.
 `report.images` includes the effective resolution for each placement
 even when the document disables preflight warnings.
+For each `(transform, image)` in `page.image_placements()`, use
+`transform.bounds(image.bounds)` to draw the inspection outline on
+the physical sheet. A quarter turn exchanges the dimensions of that
+outline and preserves the print resolution along both image axes.
+
+### Positioned resources
+
+The flow slot, the object's local layout box and its visible rectangle
+can all differ. For a narrowed or turned table use `fragment.page_bounds()`
+for the frame and `fragment.transform.bounds(cell.bounds)` for a cell.
+The same transform applies to its text and images. A rotated float
+can occupy a separate sheet. An upright illustration in vertical text
+keeps its own horizontal lines. The display list already applies the
+transform to the group. Applying it again would turn the object twice.
+
+Use `view.chapter_position_at(page, point)` for a position in the
+chapter. An inline resource points to the start of its reference.
+Floating objects have no such insertion point at the hit location.
+To edit a caption, cell or note use `view.resource_caret_at(page, point)`
+instead. It returns an offset in that resource field. The generated
+number of a caption can be visible without providing an insertion point.
 
 ### Logical reading order
 

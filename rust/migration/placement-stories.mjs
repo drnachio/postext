@@ -30,3 +30,22 @@ for (const kind of ['note','figure-note']){
   }
 }
 export const placements=cases;
+
+export const turns=[];
+for(const kind of ['note','figure-note']){
+  const story=cellStories.find(v=>v.id==='tbl-'+kind);
+  for(const [where,lead,tail] of [
+    ['alone','',''],['first','','End.'],['last','Start.',''],['among','Start.','End.'],
+    ['other','Start.\n\n:::pagebreak','End.'],['full','Start.','End.\n\n'+('More words. '.repeat(130))],
+  ]){
+    for(const mode of ['cw','ccw','vertical-rl']){
+      for(const position of ['auto','bottom']){
+        const id=[kind,where,mode,position].join('-');
+        const vertical=mode==='vertical-rl';
+        turns.push({...story,id,resources:story.resources.map(r=>({...r,placement:{position,...(!vertical?{rotate:mode}:{})}})),
+          config:{layout:{layoutType:'single',...(vertical?{writingMode:mode}:{})}},
+          chapters:story.chapters.map(c=>({...c,markdown:[lead,c.markdown,tail].filter(Boolean).join('\n\n')}))});
+      }
+    }
+  }
+}

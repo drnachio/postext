@@ -116,6 +116,22 @@ impl Composer {
     pub fn compose(&mut self, b: &Block, style: &ParagraphStyle, measures: &Measures<'_>) -> Result<Paragraph> {
         self.text(&b.text, b.length.utf16, style, measures)
     }
+    /// A short resource legend without hyphenation breaks at word and
+    /// style boundaries. A long word can overhang the narrow picture.
+    pub(crate) fn legend(
+        &mut self,
+        text: &Text,
+        length: usize,
+        style: &ParagraphStyle,
+        width: f64,
+    ) -> Result<Paragraph> {
+        let measures = Measures::uniform(&width);
+        if style.hyphenate {
+            self.text(text, length, style, &measures)
+        } else {
+            self.once(text, length, style, &measures, false)
+        }
+    }
     pub(crate) fn text(
         &mut self,
         text: &Text,
@@ -123,7 +139,7 @@ impl Composer {
         style: &ParagraphStyle,
         measures: &Measures<'_>,
     ) -> Result<Paragraph> {
-        let natural = self.once(text, length, style, measures)?;
+        let natural = self.once(text, length, style, measures, true)?;
         let Some(maximum) = style.tighten else { return Ok(natural) };
         if !natural.runt
             || measures.looseness != 0
@@ -148,7 +164,7 @@ impl Composer {
         m.looseness = -1;
         loop {
             attempt.text.tracking = style.text.tracking - rung / 1000.0 * style.text.size;
-            let mut candidate = self.once(text, length, &attempt, &m)?;
+            let mut candidate = self.once(text, length, &attempt, &m, true)?;
             if candidate.lines.len() + 1 == natural.lines.len() && !candidate.runt {
                 let (w, r) = profile(&candidate);
                 if r <= ragged && w <= style.max_space.max(widest) + 1e-9 {
@@ -170,6 +186,7 @@ impl Composer {
         length: usize,
         style: &ParagraphStyle,
         measures: &Measures<'_>,
+        split_words: bool,
     ) -> Result<Paragraph> {
         if length > u32::MAX as usize || text.units() > u32::MAX as usize {
             return Err(Error::Limit("paragraph units"));
@@ -200,8 +217,15 @@ impl Composer {
             if let Some(short) = result {
                 runt = short
             } else {
-                emergency |=
-                    general::set(&mut self.worker, &mut self.languages, &mut self.ink, &ctx, &widths, &mut lines)?;
+                emergency |= general::set(
+                    &mut self.worker,
+                    &mut self.languages,
+                    &mut self.ink,
+                    &ctx,
+                    &widths,
+                    &mut lines,
+                    split_words,
+                )?;
             }
         }
         let depth = lines.iter().map(|l: &Arc<Line>| l.height).sum();

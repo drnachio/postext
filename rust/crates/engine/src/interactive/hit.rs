@@ -88,6 +88,24 @@ impl Snapshot {
     pub fn caret_at(&self, page: usize, point: Point) -> Option<Caret> {
         self.find_caret(page, point, true)
     }
+    /// Resolve a click to a Markdown source position, including the
+    /// start of an inline resource reference. This matches the chapter
+    /// lookup used by the 1.x editor. Floating objects have no in-flow
+    /// insertion point. Use resource_caret_at to edit the painted field
+    /// itself and caret_at for a physical stroke in chapter text.
+    pub fn chapter_position_at(&self, page: usize, point: Point) -> Option<Position> {
+        if let Some(caret) = self.caret_at(page, point) {
+            return Some(caret.position());
+        }
+        let hit = self.hit_test(page, point)?;
+        let f = self.fragment(hit.location)?;
+        if f.floating || !f.bounds.contains(f.transform.inverse()?.apply(point)) {
+            return None;
+        }
+        let res = self.document().resource(f.anchor.as_deref()?)?;
+        matches!(res.placement(self.document(), "position").as_str(), Some("here" | "paragraph"))
+            .then(|| Position::new(hit.block.chapter, hit.source.start.utf8))
+    }
     /// Snap to the closest editable line, including in an empty margin.
     /// Empty and decorative pages return None.
     pub fn nearest_caret(&self, page: usize, point: Point) -> Option<Caret> {

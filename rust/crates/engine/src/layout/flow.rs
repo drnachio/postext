@@ -184,6 +184,17 @@ impl Flow {
         // A spanning opener reserves only the top band of its own page.
         let limits = space.limits(section, self.top, config, wide);
         let solve = |cap: f64, buf: &mut FlowRunOutput| {
+            // A trial closing band is measured from the top of each
+            // column. A top float spends part of that trial height.
+            let mut probe = std::borrow::Cow::Borrowed(limits.as_ref());
+            if !wide
+                && cap < cfg.col_height
+                && limits.iter().any(|f| f.page == section && space.top(f.page, f.column) > 0.)
+            {
+                for f in probe.to_mut().iter_mut().filter(|f| f.page == section) {
+                    f.height = f.height.min((cap - space.top(f.page, f.column)).max(0.));
+                }
+            }
             paginate_in_frames(
                 items.len(),
                 &self.ints,
@@ -191,7 +202,7 @@ impl Flow {
                 FlowRunConfig { col_height: cap, ..cfg },
                 begins,
                 buf,
-                &limits,
+                &probe,
             )
         };
         solve(cfg.col_height, &mut self.output);
@@ -336,7 +347,8 @@ fn fragment(plan: &Geometry<'_>, item: &Item, slice: &Slice, frame: Rect) -> Fra
         Content::Inset(inset) => (inset.depth(slice.lines.clone()), inset.rows()),
         _ => (slice.depth, item.lines()),
     };
-    let bounds = writing.physical(frame, 0.0, slice.y, writing.measure(frame), depth);
+    let mut bounds = writing.physical(frame, 0.0, slice.y, writing.measure(frame), depth);
+    let mut transform = Transform::IDENTITY;
     let mut callout = None;
     let mut lines = Vec::new();
     let mut object = None;
@@ -365,6 +377,33 @@ fn fragment(plan: &Geometry<'_>, item: &Item, slice: &Slice, frame: Rect) -> Fra
             }
         }
         Content::Display(d) => {
+            match d.frame {
+                Some(objects::Frame::Narrow { offset, width }) => {
+                    bounds.x += offset;
+                    bounds.width = width;
+                }
+                Some(objects::Frame::Upright { offset, width, height, .. }) => {
+                    if writing == crate::WritingMode::VerticalRl {
+                        bounds.x = bounds.right() - width;
+                    }
+                    bounds.y += offset;
+                    bounds.width = width;
+                    bounds.height = height;
+                }
+                Some(objects::Frame::Turn { clockwise, width, height }) => {
+                    let page = &plan.styles.page;
+                    let right = page.mirror && ((slice.page % 2 == 1) != page.right_binding);
+                    let x = if right { bounds.right() - height } else { bounds.x };
+                    let y = bounds.y;
+                    transform = if clockwise {
+                        Transform([0., 1., -1., 0., x + height, y])
+                    } else {
+                        Transform([0., -1., 1., 0., x, y + width])
+                    };
+                    bounds = Rect::new(0., 0., width, height);
+                }
+                None => (),
+            }
             let delta = bounds.origin();
             lines
                 .extend(d.lines.iter().map(|line| PlacedLine { bounds: line.bounds.translate(delta), ..line.clone() }));
@@ -399,7 +438,7 @@ fn fragment(plan: &Geometry<'_>, item: &Item, slice: &Slice, frame: Rect) -> Fra
         object,
         first_line: slice.lines.start,
         last: slice.lines.end == count,
-        transform: Transform::IDENTITY,
+        transform,
         language: item.style.text.language.clone(),
         anchor: item.anchor.clone(),
     }
@@ -508,6 +547,29 @@ pub(super) fn paginate(
             }
             let frame = bands.rect(s);
             let piece = fragment(&geometry, item, s, frame);
+            if let Content::Display(d) = &item.content
+                && let Some(objects::Frame::Upright { ignored, .. }) = d.frame
+            {
+                let code = if ignored {
+                    Some(("rotateIgnoredVertical", "an upright resource in vertical flow cannot turn again"))
+                } else if d.floating.is_none()
+                    && s.page > 0
+                    && s.item > 0
+                    && items[s.item - 1].lines() != 0
+                    && s.y < FIT_EPS
+                    && fragments.is_empty()
+                {
+                    Some(("resourceMoved", "the inline resource moved to a fresh frame"))
+                } else {
+                    None
+                };
+                if let Some((code, message)) = code {
+                    let mut finding = Diagnostic::warning(code, message);
+                    finding.source = plan.chapters[item.id.chapter].range(item.id.index);
+                    finding.page = Some(index);
+                    diagnostics.push(finding);
+                }
+            }
             if s.y + s.depth > style.writing.depth(frame) + FIT_EPS {
                 let mut d = Diagnostic::warning("frame-overflow", format!("block extends beyond frame {}", s.column));
                 d.page = Some(index);

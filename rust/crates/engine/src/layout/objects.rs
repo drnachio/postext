@@ -1,6 +1,6 @@
 use super::{Content, Display, FloatPosition, Item, Plan};
 use crate::{
-    Alignment, BlockId, Color, Composer, Measures, Paragraph, Point, Rect, Result, WritingMode,
+    Alignment, BlockId, Color, Composer, Paragraph, Point, Rect, Result, WritingMode,
     markup::Marks,
     style::dim,
     vdt::{Cell, Image, LineRole, Object, PlacedLine, Role, Table},
@@ -93,6 +93,52 @@ fn image(
 mod table;
 use table::table;
 
+/// Physical frame inside the wider flow slot. The image within it
+/// may be smaller again. Apply this translation only when placing it.
+#[derive(Clone, Copy)]
+pub(super) enum Frame {
+    Narrow {
+        offset: f64,
+        width: f64,
+    },
+    /// Image and text remain horizontal in a vertical flow.
+    Upright {
+        offset: f64,
+        width: f64,
+        height: f64,
+        ignored: bool,
+    },
+    /// An actual quarter-turn on a horizontal sheet.
+    Turn {
+        clockwise: bool,
+        width: f64,
+        height: f64,
+    },
+}
+impl Frame {
+    fn narrow(slot: f64, requested: &Value, dpi: f64, align: Option<&str>, floating: bool) -> Option<Self> {
+        let width = if let Some(share) = requested.as_f64().filter(|n| *n > 0. && *n < 1.) {
+            slot * share
+        } else if matches!(requested["unit"].as_str(), Some("mm" | "cm" | "in" | "pt")) {
+            let px = dim(requested, dpi, 1., slot);
+            if px <= 0. || px >= slot * (1. - 1e-9) {
+                return None;
+            }
+            // The inline path resolves a minimum one percent share.
+            // A floating length remains physical until slot placement.
+            if floating { px } else { px.max(slot * 0.01) }
+        } else {
+            return None;
+        };
+        let fraction = match align {
+            Some("right" | "end") => 1.,
+            Some("center") => 0.5,
+            _ => 0.,
+        };
+        Some(Self::Narrow { width, offset: (slot - width) * fraction })
+    }
+}
+
 pub(super) fn inline(plan: &Plan<'_>, key: &str, spec: &Value) -> bool {
     let Some(resource) = plan.doc.resource(key) else { return true };
     let position = spec["placement"].get("position").unwrap_or_else(|| resource.placement(plan.doc, "position"));
@@ -126,31 +172,55 @@ pub(super) fn build(
     let defaults = kind.map_or(&Value::Null, |t| &t["defaultPlacement"]);
     let placement = |key: &str| spec["placement"].get(key).unwrap_or(&defaults[key]);
     style.span = placement("span") == "page" || spec["span"] == "page";
-    let floating = if page.writing.vertical() {
-        None
-    } else {
-        match placement("position").as_str() {
-            Some("here" | "paragraph") => None,
-            Some("top") => Some(FloatPosition::Top),
-            Some("bottom") => Some(FloatPosition::Bottom),
-            _ => Some(FloatPosition::Auto),
-        }
+    let floating = match placement("position").as_str() {
+        Some("here" | "paragraph") => None,
+        Some("top") => Some(FloatPosition::Top),
+        Some("bottom") => Some(FloatPosition::Bottom),
+        _ => Some(FloatPosition::Auto),
     };
-    let width = if style.span { page.content_area(0).width } else { width };
+    let turn = match placement("rotate").as_str() {
+        Some("cw") if floating.is_some() => Some(true),
+        Some("ccw") if floating.is_some() => Some(false),
+        _ => None,
+    };
+    let vertical = page.writing.vertical();
+    let across = vertical || turn.is_some();
+    let area = page.content_area(0);
+    if !vertical && turn.is_some() {
+        style.span = true;
+    }
+    let slot = if style.span { page.writing.measure(area) } else { width };
+    let mut frame = Frame::narrow(slot, placement("width"), page.dpi, placement("align").as_str(), floating.is_some());
+    let (offset, slot_width) = match frame {
+        Some(Frame::Narrow { offset, width }) => (offset, width),
+        _ => (0., slot),
+    };
+    let grid = plan.styles.body.text.leading;
+    // The local frame's width takes up flow depth on a turned sheet.
+    // Keep the normal float gap and use a whole number of grid lines.
+    let mut width =
+        if across { (((page.writing.depth(area) + 0.01) / grid).floor() * grid - grid).max(1.) } else { slot_width };
     let mut lines = vec![];
     let is_table = spec["table"]["model"]["rows"].is_array();
     let (object, mut depth) = if is_table {
         table(plan, worker, &style, spec, width, &mut lines)?
     } else {
-        let (img, h) = image(
-            key,
-            spec,
-            width,
-            (page.content_area(0).height - style.text.leading * 2.0).max(1.0),
-            page.dpi,
-            placement("align").as_str(),
-            true,
-        );
+        let max_height = if across { slot_width.max(1.) } else { (area.height - style.text.leading * 2.).max(1.) };
+        let align = if across { Some("left") } else { placement("align").as_str() };
+        if across
+            && !vertical
+            && placement("width").is_object()
+            && matches!(placement("width")["unit"].as_str(), Some("mm" | "cm" | "in" | "pt"))
+        {
+            let limit = dim(placement("width"), page.dpi, 1., width);
+            if limit > 0. {
+                width = width.min(limit);
+            }
+        }
+        let (img, h) = image(key, spec, width, max_height, page.dpi, align, true);
+        if across {
+            width = width.min(img.bounds.width.max(1.));
+        }
         (Object::Image(img), h)
     };
     if floating.is_none() {
@@ -183,7 +253,7 @@ pub(super) fn build(
             Marks { bold: settings["labelBold"] != false, italic: settings["labelItalic"] == true, ..Marks::default() },
             settings["descriptionItalic"] == true,
         );
-        let paragraph = worker.text(&full, full.units(), &c, &Measures::uniform(&width))?;
+        let paragraph = worker.legend(&full, caption.encode_utf16().count(), &c, width)?;
         depth += dim(&settings["gap"], page.dpi, c.text.size, 0.0);
         paragraph_lines(&paragraph, 0.0, depth, LineRole::Caption, &mut lines);
         depth += paragraph.depth;
@@ -213,7 +283,7 @@ pub(super) fn build(
         #[cfg(not(feature = "csl"))]
         let resolved: Option<&crate::markup::Text> = None;
         let source = resolved.cloned().unwrap_or_else(|| crate::Parser::snippet(note, plan.doc.config()));
-        let paragraph = worker.text(&source, note.encode_utf16().count(), &c, &Measures::uniform(&width))?;
+        let paragraph = worker.legend(&source, note.encode_utf16().count(), &c, width)?;
         if !paragraph.lines.is_empty() {
             depth += dim(&settings["gap"], page.dpi, c.text.size, 0.0);
             paragraph_lines(&paragraph, 0., depth, LineRole::ResourceNote, &mut lines);
@@ -221,7 +291,15 @@ pub(super) fn build(
         }
         Some(Arc::new(source))
     };
+    if vertical {
+        frame = Some(Frame::Upright { offset, width, height: depth, ignored: turn.is_some() });
+        depth = width;
+    } else if let Some(clockwise) = turn {
+        frame = Some(Frame::Turn { clockwise, width, height: depth });
+        depth = width;
+    }
     let display = Display {
+        frame,
         caption: resolved,
         resource_note,
         floating,
