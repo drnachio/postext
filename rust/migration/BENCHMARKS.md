@@ -3307,3 +3307,22 @@ Sum-by-index read p50 / p95 / p99 in that order was 272.614 / 549.718 /
 589.058 ms. The two sets of 96 host projections and the checked native
 fields remained unchanged. Retain the timing series as evidence of
 interference. They are unsuitable for a performance threshold.
+
+### Isolating the IDML writer
+
+Before writing the native producer, both 1.x backends projected the
+same nine frozen PVDT publications into 33,038 display items across
+6,606 pages. The [add-on](baseline/idml/display-native.json) and
+[WASM](baseline/idml/display-wasm.json) manifests agree byte for byte
+on the nine writer inputs, 62,497,227 bytes in all. These counts refer
+to each publication once. The existing 19 writer jobs reuse the five
+short publications with two additional policies each.
+
+To regenerate into a new directory, run `POSTEXT_ENGINE=wasm
+POSTEXT_THREADS=1 node rust/migration/idml/display.mjs "$frames"
+"$displays"` with the compact controls and repeat with `native` in
+a separate directory. Keep both out of the checkout. The adapter verifies
+both PVDT source digests and derives the display items and furniture
+boundary without grouping text, assigning masters or choosing styles.
+Time the writer after deserializing this test input. Include projection
+in an end-to-end benchmark from a native snapshot.

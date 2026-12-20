@@ -1531,3 +1531,28 @@ outside the layout pipeline. Round trips in either direction must test
 story content, style inheritance, placement, reading order, authoring
 features and import findings as well as file integrity. A successful
 parse does not certify a lossless conversion.
+
+## 064 · Separate page projection from the IDML package writer
+
+Write editable IDML from the physical layout. Treat the decision to
+keep line breaks, the grouping into threads or frames, page pairing,
+and the inclusion of sidecar files as export policy. Preserve the
+original layout and never ask an external compositor to paginate it
+again. Collect style choices separately from emitting ranges. Assign
+object keys in document order and use the same XML and ZIP writer for
+all entry points. Keep the IDML reader independent. The producer must
+not call the reader to construct its output.
+
+The adapter from a native snapshot can borrow page data and resources
+in process. For differential tests a second adapter can replay the
+display items of the frozen 1.x PVDT inputs. The latter isolates writer
+differences from upstream changes in pagination, shaping or display
+list construction. It cannot certify native layout parity. Keep trace
+JSON, timers and reference decoding outside the production path.
+
+Use the existing checked ZIP32 container with the IDML media type
+first and stored, a fixed timestamp and deterministic member order.
+Compare every expanded member and the independent interpretation of
+the result. Measure whole archives too, but do not require a particular
+DEFLATE implementation. Preserve the original controls and report any
+packing, member, markup, resource or warning differences separately.
