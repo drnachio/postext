@@ -4598,3 +4598,22 @@ at p95 / p99, 382 requests for 64,535 bytes). Mixed marks measure
 The new segmentation increases request counts, and the wrapped tail
 is sensitive to concurrent test load. There is no interactive book
 latency claim from these samples.
+
+### Inline swatches (#2444, #2474)
+
+Use the [capitals recipe](#capitals-in-composed-paragraphs-2444-2474)
+with `swatch` in place of `caps`. The 30 controls include authored
+and missing palette keys, shape dimensions, continuations, adjacency
+to links, script routing and wrapping. The 1.x WASM and native addon
+return identical [inputs and projections](baseline/composed/swatch.sha256).
+Only one projection matches the Rust probe at `371a23e1a`. Values
+in ms are p50 / p95 / p99 across 101 timed compositions.
+
+| Control | [1.x WASM](baseline/composed/swatch-wasm.ndjson) | [1.x Node native](baseline/composed/swatch-native.ndjson) | [Rust before](baseline/composed/swatch-rust.ndjson) | Requests / bytes p50 |
+| --- | ---: | ---: | ---: | ---: |
+| Attached | .356 / .600 / 1.368 | .359 / .669 / 1.469 | .0277 / .0296 / .0299 | 381 / 112,569 |
+| Rounded | .307 / .474 / 2.018 | .305 / .399 / 1.453 | .0244 / .0271 / .0577 | 404 / 102,184 |
+| Wrapped | .340 / 1.073 / 1.362 | .328 / .432 / 1.587 | .0605 / .0626 / .0645 | 588 / 175,434 |
+
+The Rust run has zero advance for these objects and fewer lines in
+the wrapped case. Compare costs only with that limitation in view.

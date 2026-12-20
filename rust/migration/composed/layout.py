@@ -25,6 +25,7 @@ def main():
     group.add_argument("--spacing", action="store_true", help="use list, quotation and spacing controls")
     group.add_argument("--columns", action="store_true", help="use named-frame column controls")
     group.add_argument("--caps", action="store_true", help="use small capitals, emphasis and case transforms")
+    group.add_argument("--swatch", action="store_true", help="use inline swatch and placeholder controls")
     group.add_argument("--axes", action="store_true", help="use mirrored and vertical frame controls")
     group.add_argument("--figures", action="store_true", help="use chapter wording and figure style controls")
     parser.add_argument("--measure", action="store_true", help="time selected authored cases")
@@ -39,9 +40,9 @@ def main():
         parser.error("--only cannot select a subset of a benchmark or acceptance suite")
     if opt.authored and not opt.jumps:
         parser.error("--authored needs --jumps")
-    suite = next((name for name in ("caps", "columns", "figures", "axes", "spacing", "jumps") if getattr(opt, name)), None)
-    if opt.measure and suite not in ("caps", "columns", "jumps", "spacing", "figures"):
-        parser.error("--measure needs --caps, --columns, --jumps, --figures or --spacing")
+    suite = next((name for name in ("swatch", "caps", "columns", "figures", "axes", "spacing", "jumps") if getattr(opt, name)), None)
+    if opt.measure and suite not in ("swatch", "caps", "columns", "jumps", "spacing", "figures"):
+        parser.error("--measure needs --swatch, --caps, --columns, --jumps, --figures or --spacing")
     if not suite:
         verify(opt.out, opt.out.name)
     target = opt.out
@@ -63,19 +64,28 @@ def main():
         assert len(reference) == 61 and reference[24]["key"] == "school-en"
         opt.require.extend(row["key"] for row in reference[:25])
     reference, source = select_cases(reference, opt.out / "inputs.ndjson", opt.only)
+    cases = {
+        "jumps": ("short", "later", "split", "double", "idml-book-flow-0"),
+        "spacing": ("quote", "numbered-across-ten", "collapsed-larger"),
+        "figures": ("catalog", "figure-lines", "mixed-language"),
+        "swatch": ("attached", "round", "wrap"),
+        "caps": ("inline", "marks", "wrap"),
+        "columns": ("odd-lines", "keep-heading", "prose-heading"),
+    }
     if opt.read:
         data = opt.binary.read_bytes()
     else:
         if opt.measure and not opt.jumps:
             # The original release probe uses the case key solely to
             # select timing slots. Keep every input to open() unchanged.
-            cases = {
-                "spacing": ("quote", "numbered-across-ten", "collapsed-larger"),
-                "figures": ("catalog", "figure-lines", "mixed-language"),
-                "caps": ("inline", "marks", "wrap"),
-                "columns": ("odd-lines", "keep-heading", "prose-heading"),
-            }
             slots = dict(zip(cases[suite], ("short", "split", "double"), strict=True))
+            # A control can itself have a probe timing key ("short"
+            # exercises a short hex swatch). Escape the key in transit.
+            for k in ("short", "later", "split", "double", "idml-book-flow-0"):
+                if any(row["key"] == k for row in reference) and k not in slots:
+                    alias = "untimed-" + k
+                    assert not any(row["key"] == alias for row in reference)
+                    slots[k] = alias
             source = b"".join(row.replace(json.dumps(key).encode(), json.dumps(slots[key]).encode(), 1) + b"\n"
                               if (key := json.loads(row)["key"]) in slots else row + b"\n"
                               for row in traces(opt.out / "inputs.ndjson"))
@@ -99,8 +109,7 @@ def main():
         name = ref["key"]
         assert name == candidate["key"]
         seen.add(name)
-        if opt.measure and name in {"short", "later", "split", "double", "idml-book-flow-0",
-                                    "quote", "numbered-across-ten", "collapsed-larger"}:
+        if opt.measure and name in cases[suite]:
             for field in ("times", "allocations", "bytes"):
                 samples = sorted(candidate[field]["compose"])
                 assert len(samples) == 101

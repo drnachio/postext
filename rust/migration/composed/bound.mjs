@@ -52,6 +52,9 @@ if (process.argv.includes('--objects')) {
 } else if (process.argv.includes('--caps')) {
   const { run } = await import('./caps.mjs');
   run(p,src,assets);
+} else if (process.argv.includes('--swatch')) {
+  const { run } = await import('./swatch.mjs');
+  run(p,src,assets);
 } else if (process.argv.includes('--spacing')) {
   const { run } = await import('./spacing.mjs');
   run(p,src,assets);

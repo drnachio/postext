@@ -2011,3 +2011,18 @@ both sizes. Additional native font slots carry the same emphasis
 and script bits as the ordinary slots. Existing binding callers keep
 their existing slot limits and inputs. A UTF-16 position never changes
 because a capital occupies a different number of UTF-8 bytes.
+
+## 083 · Reuse an atomic inline box for measured color samples
+
+A valid inline swatch contributes one replacement unit, the full
+directive's source interval and a square plus a trailing gap in the
+line's writing direction. Keep attributes available to native readers.
+Resolve against the paragraph font size, document DPI and named colors
+before line breaking. A missing palette entry still has geometry and an
+outline. A missing or empty color attribute leaves literal source text.
+
+Use the existing label box and vector paint path for the shape.
+Distinguish a sample from a text field explicitly. A box can carry
+ink with no glyphs. It must not add caret stops inside the directive
+or expose a font's missing-glyph outline. Picture icons and alternative
+text need their own resource and semantic handling.
