@@ -4745,3 +4745,34 @@ local anchors, grid cells, row growth, spreads and writing axes.
 Five warmups and 101 observations. Wall times are p50 / p95 / p99
 in ms. Video encoding and compilation ran concurrently on the host.
 Preserve the raw samples for attribution. Avoid speed comparisons.
+
+### Querying a single template page from a binding (#2450, #2474)
+
+Use the [spread inputs](#facing-page-content-2445-2447-2474).
+Run a persistent protocol 1 host with one EB Garamond face. After
+opening and composing, send a prebuilt `page` request for each half
+with and without glyphs. The clock covers Rust request decoding,
+projection and response encoding. It excludes consumer parsing,
+transport, layout and validation. Compare every response byte for
+byte with the first reply. Discard five warmups. The [12 initial
+series](baseline/composed/frame-query.ndjson) retain all 101 samples
+in ms. The table gives selected p50 / p95 / p99 values in µs.
+
+```sh
+(cd rust && cargo build --locked --release -p postext-session \
+  --no-default-features --example frame_query)
+PATH="" rust/target/release/examples/frame_query < "$out/spreads-wasm/inputs.ndjson"
+```
+
+| Control | Page | Glyphs | Reply bytes | Query µs |
+| --- | ---: | --- | ---: | ---: |
+| Centered | 1 | No | 1,126 | 25.46 / 32.67 / 50.17 |
+| Centered | 1 | Yes | 4,597 | 44.75 / 99.38 / 211.29 |
+| Centered | 2 | Yes | 272 | 2.29 / 2.38 / 2.38 |
+| Other frames | 1 | Yes | 6,663 | 69.75 / 173.58 / 245.62 |
+| Other frames | 2 | Yes | 2,490 | 24.58 / 28.58 / 69.50 |
+
+In the initial host all twelve responses omit the template and frame
+addresses. The 272-byte response has no local fragments and no way
+to find the facing content. The capture ran with concurrent builds
+and video encoding. Compare reply sizes independently of elapsed time.
