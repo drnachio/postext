@@ -1,7 +1,9 @@
 //! Adobe InDesign Markup Language interchange. A [Package] borrows a
 //! ZIP in memory and opens individual parts on demand. No package name,
 //! URI, font or link triggers access to the filesystem or network.
+pub mod design;
 mod package;
+pub mod resources;
 pub mod xml;
 use crate::CancellationToken;
 pub use package::{MIMETYPE, Package};
@@ -97,4 +99,27 @@ pub type Result<T> = std::result::Result<T, Error>;
 
 fn checkpoint(cancel: &CancellationToken) -> Result<()> {
     if cancel.is_cancelled() { Err(Error::new(Code::Cancelled, "IDML operation cancelled")) } else { Ok(()) }
+}
+/// A recoverable issue while reading an IDML package.
+#[derive(Clone, Debug, PartialEq, Serialize, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct Warning {
+    /// Machine-readable reason, stable across translations.
+    pub code: String,
+    /// Operator-facing explanation.
+    pub message: String,
+    /// Member containing the problem.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub part: Option<String>,
+}
+
+impl Warning {
+    fn duplicate(kind: &str, key: &str, part: &str) -> Self {
+        let name = key.chars().take(80).collect::<String>();
+        Self {
+            code: "duplicateId".into(),
+            message: format!("{kind} {name} is written twice; the first one is kept"),
+            part: Some(part.into()),
+        }
+    }
 }

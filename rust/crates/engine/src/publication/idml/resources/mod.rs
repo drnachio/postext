@@ -1,0 +1,140 @@
+//! Document preferences, graphic resources and authoring styles.
+mod graphic;
+mod model;
+mod preferences;
+mod styles;
+use super::{
+    Package, Result, Warning,
+    design::Parts,
+    xml::{Budget, Element},
+};
+pub use model::*;
+use std::collections::BTreeMap;
+
+impl Properties {
+    /// Capture direct values without following style references.
+    pub fn from_element(el: &Element) -> Self {
+        let properties = el
+            .child("Properties")
+            .into_iter()
+            .flat_map(Element::elements)
+            .map(|p| (p.local().to_owned(), p.clone()))
+            .collect();
+        Self { attrs: el.attrs.clone(), properties }
+    }
+    /// Overlay direct attributes and properties, preserving the original values.
+    pub fn merged(&self, over: &Self) -> Self {
+        let mut out = self.clone();
+        out.overlay(over, |_| true);
+        out
+    }
+    fn overlay(&mut self, values: &Self, keep: impl Fn(&str) -> bool) {
+        for (k, v) in &values.attrs {
+            if keep(k) {
+                self.attrs.insert(k.clone(), v.clone());
+            }
+        }
+        for (k, v) in &values.properties {
+            if keep(k) {
+                self.properties.insert(k.clone(), v.clone());
+            }
+        }
+    }
+}
+
+fn fonts(root: &Element) -> Vec<Font> {
+    let mut faces = Vec::new();
+    for family in root.named("FontFamily") {
+        for f in family.named("Font") {
+            let read = |k| f.attr(k).filter(|v| !v.is_empty()).map(String::from);
+            faces.push(Font {
+                family: f.attr("FontFamily").or_else(|| family.attr("Name")).unwrap_or("").into(),
+                style: f.string("FontStyleName"),
+                post_script_name: read("PostScriptName"),
+                full_name: read("FullName"),
+                font_type: read("FontType"),
+                status: read("Status"),
+            });
+        }
+    }
+    faces
+}
+
+impl Resources {
+    pub(super) fn read(
+        pkg: &Package<'_>,
+        parts: &Parts,
+        warnings: &mut Vec<Warning>,
+        budget: &mut Budget<'_>,
+    ) -> Result<Self> {
+        let mut resources = Self::default();
+        for (kind, path) in [
+            ("Graphic", &parts.graphic),
+            ("Fonts", &parts.fonts),
+            ("Styles", &parts.styles),
+            ("Preferences", &parts.preferences),
+        ] {
+            let Some(name) = path else {
+                warnings.push(Warning {
+                    code: "missingResource".into(),
+                    message: format!("The document names no {kind} part; defaults are used"),
+                    part: None,
+                });
+                continue;
+            };
+            let Some(part) = budget.part(pkg, name)? else {
+                let location: String = name.chars().take(120).collect();
+                warnings.push(Warning {
+                    code: "missingResource".into(),
+                    message: format!(
+                        "{location} is named by the document and is not in the package; defaults are used"
+                    ),
+                    part: Some(location),
+                });
+                continue;
+            };
+            match kind {
+                "Graphic" => resources.graphics(&part.root, warnings, name),
+                "Fonts" => resources.fonts = fonts(&part.root),
+                "Styles" => resources.styles = Styles::read(&part.root, warnings, name),
+                _ => resources.preferences = Preferences::read(&part.root),
+            }
+        }
+        Ok(resources)
+    }
+}
+
+/// A reusable style resolver, separate from the authored records. Dropping
+/// this view releases the memoized property sets.
+pub struct StyleResolver<'a> {
+    styles: &'a Styles,
+    cache: BTreeMap<(StyleKind, usize), Properties>,
+    empty: Properties,
+}
+impl<'a> StyleResolver<'a> {
+    /// Begin a view borrowing a stylesheet. Editing the stylesheet requires
+    /// dropping this view so stale property sets cannot be reused.
+    pub fn new(styles: &'a Styles) -> Self {
+        Self { styles, cache: BTreeMap::new(), empty: Properties::default() }
+    }
+    /// Compute or borrow the inherited formatting for one style. A missing
+    /// reference contributes no formatting.
+    pub fn computed(&mut self, kind: StyleKind, id: &str) -> &Properties {
+        let Some(at) = self.styles.family(kind).get_index_of(id) else { return &self.empty };
+        self.cache.entry((kind, at)).or_insert_with(|| self.styles.compute(kind, id))
+    }
+}
+impl Package<'_> {
+    /// Read the four resource parts identified by a design map, keeping
+    /// recoverable missing-part and duplicate-ID warnings in source order.
+    pub fn resources(
+        &self,
+        parts: &Parts,
+        limits: super::Limits,
+        cancel: &crate::CancellationToken,
+    ) -> Result<(Resources, Vec<Warning>)> {
+        let mut warnings = Vec::new();
+        let data = Resources::read(self, parts, &mut warnings, &mut Budget::new(limits, cancel))?;
+        Ok((data, warnings))
+    }
+}

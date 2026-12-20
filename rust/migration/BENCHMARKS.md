@@ -3204,3 +3204,29 @@ are sensitive to host load. Module startup measured 91.736 / 102.389 /
 1,142,912 KiB in column order. Peak includes control generation. JS
 allocation counts and volumes are unavailable. These are measurements
 of the TypeScript exporter under two kernel configurations.
+
+### Native IDML directory, design map and resources
+
+Build with `cd rust && cargo build --release --locked -p postext-engine --example idml_probe`.
+From the repository root pass one fresh control directory from the host
+reader run above to `python3 rust/migration/idml/measure.py "$controls/wasm" "$controls/rust"`.
+[Raw readings before optimizing ownership](baseline/idml/design-rust.json)
+use the same M4, 101 samples and sum-by-index method as the read controls.
+Each archive has a separate process with an empty PATH. File I/O, output
+projections and verification are outside the timers. The two resource
+calls take a retained package. Style queries borrow computed properties
+and build the chains and paths on demand with a cache initially empty.
+
+| Eight files | p50 / p95 / p99 ms | Median allocation requests | Median requested bytes |
+| --- | --- | ---: | ---: |
+| ZIP index and MIME type | 0.0187 / 0.0324 / 0.0534 | 382 | 33,130 |
+| Design map | 2.0210 / 2.5000 / 3.1052 | 33,845 | 3,567,092 |
+| Graphic, fonts, styles, preferences | 7.5868 / 9.1147 / 15.8070 | 138,808 | 14,864,307 |
+| Resolve all named styles | 0.0197 / 0.0321 / 0.0419 | 665 | 37,560 |
+
+The measurement binary occupied 831,312 bytes. Largest resident
+sample with the styles retained was 6,733,824 bytes and peak including
+output was 8,768 KiB. Allocation counters measure requests, including
+reallocations. They do not measure live memory. These phases exclude
+spread and story parsing. Compare only the style query against its
+corresponding 1.x operation at this stage.

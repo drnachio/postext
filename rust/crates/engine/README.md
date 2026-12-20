@@ -1578,3 +1578,41 @@ text is a source field with no placement. Hits on merged cells return
 the top-left grid coordinate. Use `Cell::source_column` to distinguish
 a visible column from its index in a compact source row. The range and
 caret APIs already resolve that difference.
+
+### Inspect an InDesign package in memory
+
+The `publication` feature includes a borrowed ZIP directory. Pass bytes
+from the application's own storage. File names refer to members of this
+package only. No font or artwork is loaded from a local path or URL.
+The design map and resources can be inspected without parsing stories.
+
+```rust
+use postext_engine::{CancellationToken, publication::idml::{
+    self, Package, Limits, resources::{StyleKind, StyleResolver},
+}};
+
+fn point_sizes(data: &[u8], cancel: &CancellationToken)
+    -> idml::Result<Vec<(String, Option<String>)>>
+{
+    let limits = Limits::default();
+    let pkg = Package::open_with(data, limits, cancel)?;
+    let design = pkg.design_map(limits, cancel)?;
+    let (resources, warnings) = pkg.resources(&design.parts, limits, cancel)?;
+    for warning in warnings {
+        eprintln!("{} {}", warning.code, warning.message);
+    }
+    let kind = StyleKind::Paragraph;
+    let mut resolver = StyleResolver::new(&resources.styles);
+    Ok(resources.styles.family(kind).iter().map(|(key, style)| {
+        let props = resolver.computed(kind, key);
+        (style.path(), props.attrs.get("PointSize").cloned())
+    }).collect())
+}
+```
+
+`StyleResolver` borrows the definitions and caches only requested,
+existing entries. The original property elements remain available for
+authoring. A cycle terminates before revisiting a style. Missing resources
+produce warnings, and malformed, cancelled or over-budget reads return
+a typed error. Separate calls have independent XML budgets. The ZIP
+byte and member limits are checked at open time.

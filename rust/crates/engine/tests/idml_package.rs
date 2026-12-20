@@ -163,3 +163,88 @@ fn interrupted_content_is_readable_and_pathological_parts_are_bounded() {
     let nested = format!("{}x{}", "<A>".repeat(256), "</A>".repeat(256));
     assert_eq!(parse(&nested, Limits::default()).unwrap().root.text(), "x");
 }
+
+#[test]
+fn design_map_preserves_source_order_and_rejects_escaping_parts() {
+    use postext_engine::publication::idml::design::language_tag;
+    let cancel = CancellationToken::new();
+    let limits = Limits::default();
+    let pkg = Package::open(HOST).unwrap();
+    let design = pkg.design_map(limits, &cancel).unwrap();
+    assert_eq!(design.languages.len(), 61);
+    assert_eq!(design.parts.stories.len(), 18);
+    assert_eq!(language_tag("Language/$ID/English%3a%20UK").as_deref(), Some("en-GB"));
+    assert_eq!(language_tag("pt_BR_2009").as_deref(), Some("pt-BR"));
+    assert_eq!(language_tag("Spanish: Unlisted").as_deref(), Some("es"));
+    assert_eq!(language_tag("new_dictionary"), None);
+    let (resources, warnings) = pkg.resources(&design.parts, limits, &cancel).unwrap();
+    assert!(warnings.is_empty());
+    assert!(!resources.fonts.is_empty());
+    assert!(!resources.swatches.is_empty());
+    assert_eq!(pkg.design_map(Limits { max_nodes: 2, ..limits }, &cancel).unwrap_err().code, Code::TooLarge);
+    let bytes = stored(&[("designmap.xml", br#"<Document><idPkg:Story src="../hidden.xml"/></Document>"#)]);
+    assert_eq!(Package::open(&bytes).unwrap().design_map(limits, &cancel).unwrap_err().code, Code::UnsafePath);
+    let bytes = stored(&[("designmap.xml", br#"<Document><idPkg:Graphic src="absent.xml"/></Document>"#)]);
+    let pkg = Package::open(&bytes).unwrap();
+    let design = pkg.design_map(limits, &cancel).unwrap();
+    let (_, warnings) = pkg.resources(&design.parts, limits, &cancel).unwrap();
+    assert_eq!(warnings.len(), 4);
+    assert_eq!(warnings[0].part.as_deref(), Some("absent.xml"));
+    assert!(warnings.iter().all(|w| w.code == "missingResource"));
+}
+
+#[test]
+fn inherited_values_from_named_groups_survive_cycles_and_duplicate_ids() {
+    use postext_engine::publication::idml::resources::{ColorModel, ColorSpace, Paint, StyleKind, StyleResolver};
+    let graphic = br#"<Graphic>
+        <Color Self="ink" Space="CMYK" ColorValue="0 50 0 0" Model="Spot"/>
+        <Gradient Self="g" Type="Radial"><GradientStop StopColor="ink" Location="37"/></Gradient>
+        </Graphic>"#;
+    let styles = br#"<Styles><RootParagraphStyleGroup>
+        <ParagraphStyle Self="a" Name="A" FontStyle="Bold" PointSize="8">
+           <Properties><BasedOn type="object">ParagraphStyle/B</BasedOn></Properties>
+        </ParagraphStyle>
+        <ParagraphStyle Self="ParagraphStyle/B" Name="B" PointSize="9">
+           <Properties><BasedOn type="object">a</BasedOn></Properties>
+        </ParagraphStyle>
+        <ParagraphStyle Self="a" Name="discard" PointSize="18"/>
+        <ParagraphStyleGroup Name="Body">
+          <ParagraphStyle Self="ParagraphStyle/Body%3aSmall" Name="Body:Small" PointSize="7"/>
+        </ParagraphStyleGroup>
+        <ParagraphStyle Self="c" Name="Notes">
+           <Properties><BasedOn type="string">Body:Small</BasedOn></Properties>
+        </ParagraphStyle>
+        </RootParagraphStyleGroup></Styles>"#;
+    let design=br#"<Document><idPkg:Styles src="s"/><idPkg:Graphic src="g"/><idPkg:Fonts src="f"/><idPkg:Preferences src="p"/></Document>"#;
+    let bytes = stored(&[
+        ("designmap.xml", design),
+        ("s", styles),
+        ("g", graphic),
+        ("f", b"<Fonts/>"),
+        ("p", b"<Preferences/>"),
+    ]);
+    let pkg = Package::open(&bytes).unwrap();
+    let cancel = CancellationToken::new();
+    let limits = Limits::default();
+    let design = pkg.design_map(limits, &cancel).unwrap();
+    let (res, warnings) = pkg.resources(&design.parts, limits, &cancel).unwrap();
+    assert_eq!(warnings.len(), 1);
+    assert_eq!(warnings[0].code, "duplicateId");
+    let Paint::Color(ink) = &res.swatches["ink"].paint else { panic!() };
+    assert_eq!(ink.model, ColorModel::Spot);
+    assert_eq!(ink.space, ColorSpace::Cmyk);
+    assert_eq!(ink.value, [0., 50., 0., 0.]);
+    let Paint::Gradient(g) = &res.swatches["g"].paint else { panic!() };
+    assert_eq!(g.stops[0].location, 37.);
+    assert_eq!(g.stops[0].midpoint, 50.);
+    let p = StyleKind::Paragraph;
+    assert_eq!(res.styles.by_path(p, &["Body", "Small"]).unwrap().path(), "Body/Small");
+    let mut resolver = StyleResolver::new(&res.styles);
+    assert_eq!(res.styles.chain(p, "a").len(), 2);
+    assert_eq!(resolver.computed(p, "a").attrs["PointSize"], "8");
+    assert_eq!(resolver.computed(p, "ParagraphStyle/B").attrs["PointSize"], "9");
+    assert_eq!(resolver.computed(p, "ParagraphStyle/B").attrs["FontStyle"], "Bold");
+    assert_eq!(resolver.computed(p, "c").attrs["PointSize"], "7");
+    assert!(!resolver.computed(p, "c").properties.contains_key("BasedOn"));
+    assert!(resolver.computed(p, "missing").attrs.is_empty());
+}

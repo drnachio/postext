@@ -2646,3 +2646,23 @@ warnings. Arabic reflow (`text.rtl`) requires the story direction to
 be set in InDesign. Vertical reflow (`text.vertical.kinsoku`) delegates
 kinsoku and mojikumi choices to the InDesign user. Reopening through
 the same library cannot demonstrate fidelity in Adobe InDesign.
+
+### IDML resources and style inheritance
+
+[The native comparison](idml/measure.py) checks the source bytes and all
+96 host projection digests against both existing manifests before using
+the projections. On the eight Adobe controls, every member name, byte
+count and SHA-256 matches (159 members). The complete design map before
+story-local destinations, all four resource parts, warning lists and
+the 126 style paths, inheritance chains and computed property sets have
+zero differences. Ordered maps are compared as sequences of pairs.
+Attribute order in object notation is immaterial. Values, types and
+numeric coordinates are checked without a tolerance. Later operations
+must compare the full document including the story destinations.
+
+`node rust/migration/idml/languages.mjs` checks the 74 dictionary names
+in the checked-in table against the existing language mapping. Unit
+cases also cover escaped language IDs, unknown dictionaries, missing
+resources, path rejection, the aggregate node limit, group names,
+escaped parents, duplicate IDs, cycles, spot colors and gradient stops.
+The maintenance driver does not run in Cargo builds.
