@@ -4,6 +4,13 @@
 //! life of that style sheet. Resolution requires neither fonts nor a
 //! compositor. The paths in each design point into the unmodified input.
 //! Unknown IDs and cyclic designs resolve to `None`.
+mod bindings;
+pub use bindings::{Fence, FrameSource, ModuleSource, ModuleUse, NameError, PageSource, Piece, Scope, Slot};
+mod repeat;
+mod slots;
+mod stories;
+pub use slots::{ModuleError, SlotProblem, SlotWarning};
+pub use stories::{PagePlan, Story};
 mod boxes;
 mod order;
 pub use boxes::{Areas, FrameBuffer, FrameRect};

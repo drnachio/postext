@@ -3235,3 +3235,41 @@ The [WASM](baseline/composed/stories-wasm.ndjson) and
 runs, including gathering pages and resolving designs. The results
 include the host's synthetic boxes. Font handling, paragraph composition,
 output projection and file I/O are outside the timed interval.
+
+### Native source binding, diagnostics and story chains
+
+Use the raw controls above. Compare each entry point separately,
+including the three recovery diagnostics in each projection.
+
+```sh
+(cd rust && cargo build --locked --release --no-default-features \
+  -p postext-engine --example composed_source)
+probe=rust/target/release/examples/composed_source
+python3 -B rust/migration/composed/source.py "$out/wasm" \
+  "$out/wasm-fences.ndjson" "$probe"
+python3 -B rust/migration/composed/source.py "$out/wasm" \
+  "$out/wasm-fences.ndjson" "$probe" --stories "$out/wasm-stories-trace.ndjson"
+python3 -B rust/migration/composed/source-bench.py "$out/wasm" \
+  "$out/wasm-fences.ndjson" "$out/wasm-stories-trace.ndjson" "$probe" "$out/plan.ndjson"
+```
+
+Both 82-document projections agree, including all 173 page scopes,
+all 60 slot findings, exact block identities and attribute spans. Two
+heading attributes originally fell outside the visible heading text.
+The reader now checks the remainder of the authored line, bounded by
+the next block. A cyclic design remains a declared name for slot
+checking, even though no layout can use it.
+
+The extended 92-document comparison agrees for all 181 admitted
+page plans, 779 story assignments, 42 repeated designs, 68 warnings
+and one look suggestion. Controls include the original source index
+of each block, drop cap attribution, chains, empty styled frames,
+unassigned content and all changed design properties. This comparison
+precedes line breaking, geometric fitting and pagination.
+
+The native timings separate configured chapter parsing (including
+metadata), gathering indices, checking slots and planning stories.
+The latter includes a second gather and expansion of repeated designs.
+The host wraps content in new blocks. Rust returns direct indices and
+keeps the catalog across calls. The benchmark checks input hashes and
+reported counts before writing 101 samples of each operation.

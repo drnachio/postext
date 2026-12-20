@@ -159,7 +159,13 @@ pub(super) fn resolve(catalog: &Catalog, index: usize, side: Side) -> Template {
     let source = array(&catalog.settings["pageTemplates"]);
     let mut chain = Vec::new();
     let mut at = Some(index);
+    // Content validation may need the declarations in a broken
+    // inheritance chain. Layout never admits a cyclic template.
+    let mut visited = catalog.entries[index].cyclic.then(BTreeSet::new);
     while let Some(i) = at {
+        if visited.as_mut().is_some_and(|seen| !seen.insert(i)) {
+            break;
+        }
         chain.push(i);
         at = catalog.entries[i].parent;
     }

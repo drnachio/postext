@@ -37,6 +37,7 @@ type Links = BTreeMap<String, String>;
 struct Options<'a> {
     flags: u32,
     space_breaks: bool,
+    fragment: bool,
     exercise: usize,
     config: &'a Value,
     links: Links,
@@ -64,7 +65,7 @@ impl<'a> Options<'a> {
             flags |= OPT_PLUS_UNDERLINE;
         }
         let space_breaks = flags & OPT_GFM != 0 && config["markdown"]["trailingSpaceBreaks"] != false;
-        Self { flags, space_breaks, config, links: Links::new(), exercise: 0 }
+        Self { flags, space_breaks, fragment: false, config, links: Links::new(), exercise: 0 }
     }
 
     fn has(&self, flag: u32) -> bool {
@@ -125,6 +126,18 @@ impl Parser {
     pub fn read(&mut self, chapter: usize, source: &Source, config: &Value) -> Result<ParsedChapter> {
         self.read_with_book(chapter, source, Options::new(config), None)
     }
+    /// Read a standalone Markdown fragment, including any leading
+    /// thematic breaks. Like the unconfigured host parser, this keeps
+    /// front matter in the block stream and disables GFM extensions.
+    /// Use [`Self::read`] for a configured chapter.
+    pub fn fragment(&mut self, chapter: usize, source: &Source) -> Result<ParsedChapter> {
+        let mut options = Options::new(&Value::Null);
+        options.flags &= !OPT_GFM;
+        options.space_breaks = false;
+        options.fragment = true;
+        self.read_with_book(chapter, source, options, None)
+    }
+
     // Flowing manuscripts keep the authored pipe syntax as paragraphs.
     // Retain normal inline parsing and both source coordinates, without
     // turning the same text back into a synthetic project resource.
@@ -149,7 +162,7 @@ impl Parser {
         }
         let text = source.text();
         let mut issues = Vec::new();
-        let mut front = front::read(chapter, &text, &mut issues);
+        let mut front = front::read(chapter, if options.fragment { "" } else { &text }, &mut issues);
         if let Some(fields) = book.and_then(|b| b.chapter_metadata(chapter)).and_then(Value::as_object) {
             for (key, value) in fields {
                 front.metadata[key] = value.clone();

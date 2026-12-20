@@ -285,6 +285,52 @@ natural height callback to `rectangles_with`, or reuse `FrameBuffer`
 when displaying many previews. These positions precede fitting, group
 motion, continuation and rotation. Read the placed VDT for final output.
 
+### Inspect source assignments before composing a page
+
+A source assignment has the same lifetime as the chapter revision it
+describes. It owns indices, so reading a story works without serializing
+the chapter. Module instances, repeated cells and linked frames are
+resolved before laying out text. A paragraph in a different frame still
+has its original block identity.
+
+```rust
+use postext_engine::{Parser, Setting, Source, composed::Catalog};
+# fn main() -> postext_engine::Result<()> {
+let design: Setting = serde_json::from_str(r#"{
+  "pageTemplates":[{"id":"start","frames":[
+    {"name":"title","takes":"h1"},{"name":"body","flow":true}
+  ]}]
+}"#).unwrap();
+let catalog = Catalog::new(design.into());
+let markdown = Source::new("::::page{template=start}\n# Oak\n\nA single tree.\n::::");
+let chapter = Parser::new().read(0, &markdown, &Setting::Null)?;
+let pages = chapter.composed_pages(&markdown)?;
+assert!(catalog.check_slots(&pages)?.is_empty());
+let page = &pages[0];
+assert_eq!(&*markdown.slice(page.fence.at("template").bytes())?, "start");
+let plan = catalog.plan(&chapter, page)?.unwrap();
+assert_eq!(plan.stories[0].head, "title");
+assert_eq!(plan.stories[1].cap_heading, Some(1));
+let first = plan.stories[1].indices[0];
+assert_eq!(&*chapter.block(first).unwrap().text.value, "A single tree.");
+# Ok(()) }
+```
+
+Pass the original source, including any front matter, to
+`composed_pages`. Every diagnostic provides both UTF-8 bytes and
+UTF-16 units. Use `Parser::fragment` for standalone Markdown without
+front matter extraction. Check `Catalog::check_looks` separately for
+unknown appearance names. Pass an entire chapter to `check_slots`
+so forward jumps can reserve empty frames on later pages.
+
+`Catalog::plan` returns `None` for an unknown or unusable template.
+Its content remains in ordinary flow. `plan_with_limit` puts a ceiling
+on materialized settings for repeated grids and modules. `Story::indices`
+orders each chain by frame, then by source position within the frame.
+The list of stories follows the first occurrence of their content or
+empty styled fence. `PagePlan::loose` preserves any remaining content.
+The plan contains no measured lines or final page positions.
+
 ## Compose and inspect a publication
 
 ```rust

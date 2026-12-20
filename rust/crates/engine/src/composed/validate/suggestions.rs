@@ -37,7 +37,7 @@ fn distance(a: &[u16], b: &[u16], max: usize) -> usize {
     prev[b.len() + 3 - a.len()].min(too_far)
 }
 impl Issue {
-    pub(super) fn suggest(mut self, known: impl IntoIterator<Item = impl AsRef<str>>) -> Self {
+    pub(in crate::composed) fn suggest(mut self, known: impl IntoIterator<Item = impl AsRef<str>>) -> Self {
         let max = if self.value.encode_utf16().count() >= 8 { 2 } else { 1 };
         let lower = self.value.to_lowercase().encode_utf16().collect::<Vec<_>>();
         let mut closest = max + 1;

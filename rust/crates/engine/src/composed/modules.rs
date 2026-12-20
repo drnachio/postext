@@ -137,7 +137,7 @@ impl Scope<'_> {
 
 // Count materialized settings before copying them. The budget limits
 // amplification by many uses of the same (potentially large) definition.
-fn weight(data: &Value) -> usize {
+pub(super) fn weight(data: &Value) -> usize {
     let mut todo = vec![data];
     let mut total = 0usize;
     while let Some(v) = todo.pop() {

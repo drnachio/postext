@@ -151,3 +151,137 @@ fn a_new_page_recovers_unclosed_scopes_without_borrowing_later_text() {
     assert_eq!(&text[parsed.range(7).unwrap().bytes()], "::::");
     assert_eq!(&*parsed.block(8).unwrap().text.value, "Next.");
 }
+
+fn parse_pages(text: &str) -> (postext_engine::ParsedChapter, Vec<postext_engine::composed::PageSource>) {
+    let source = postext_engine::Source::new(text);
+    let parsed = postext_engine::Parser::new().read(3, &source, &Value::Null).unwrap();
+    let pages = parsed.composed_pages(&source).unwrap();
+    (parsed, pages)
+}
+
+#[test]
+fn two_offset_systems_cover_spaced_and_trailing_values() {
+    use postext_engine::{Offset, Parser, Source};
+    let text = "---\r\ntitle: 世界\r\n---\r\n  ::::page {#myPage template=\"a\" spread=false proof title=\"🖐\"}\r\n# 🦆 {slot=\" first \"}\r\n::::";
+    let (chapter, pages) = parse_pages(text);
+    let p = &pages[0];
+    assert_eq!(p.index, 0);
+    assert!(!p.unclosed && !p.spread);
+    assert_eq!(p.blocks, 0..3);
+    for (name, expected) in [("id", "myPage"), ("title", "🖐"), ("proof", "proof"), ("template", "a")] {
+        let r = p.fence.at(name);
+        assert_eq!(r.chapter, 3);
+        assert_eq!(&text[r.bytes()], expected);
+        assert_eq!(Offset::len_of(&text[..r.end.utf8]), r.end);
+    }
+    let slot = &p.slots["first"];
+    assert_eq!(slot.indices, [1]);
+    assert!(slot.source.start.utf8 > chapter.range(1).unwrap().end.utf8);
+    assert_eq!(&text[slot.source.bytes()], " first ");
+    assert_eq!(Offset::len_of(&text[..slot.source.start.utf8]), slot.source.start);
+    let source = Source::new(text);
+    let raw = Parser::new().fragment(3, &source).unwrap();
+    assert_eq!(raw.front.body, Offset::ZERO);
+    let plain = raw.composed_pages(&source).unwrap();
+    assert_eq!(plain[0].range, p.range);
+    assert!(plain[0].blocks.start > p.blocks.start);
+}
+
+#[test]
+fn first_heading_and_local_order_survive_chain_assignment() {
+    let c = catalog(
+        json!([{"id":"p","frames":[{"name":"first","next":"second","flow":true},{"name":"second"},{"name":"title","takes":"h1"}]}]),
+    );
+    let text =
+        "::::page{template=p}\n:::frame{slot=second}\nB\n:::\n# Title\n\nA\n\n:::frame{slot=first}\nNext\n:::\n::::";
+    let (chapter, pages) = parse_pages(text);
+    let p = &pages[0];
+    assert_eq!(p.taken("h1"), [4]);
+    assert_eq!(p.taken("h2"), &[] as &[usize]);
+    assert_eq!(c.check_slots(&pages).unwrap(), []);
+    let plan = c.plan(&chapter, p).unwrap().unwrap();
+    assert_eq!(plan.template.chain("first"), [0, 1]);
+    assert_eq!(plan.stories[0].head, "first");
+    assert_eq!(plan.stories[0].indices, [5, 7, 2]);
+    assert_eq!(plan.stories[0].cap_heading, Some(4));
+    assert_eq!(plan.stories[1].indices, [4]);
+    assert!(plan.loose.is_empty());
+}
+
+#[test]
+fn diagnosed_names_own_distinct_scoped_blocks_and_source_ranges() {
+    use postext_engine::composed::{NameError, SlotProblem};
+    let config = json!({"frameLooks":[{"id":"Panel"}],"pageTemplates":[
+        {"id":"p","groups":[{"name":"all","modules":true}]},
+        {"id":"i","role":"module","frames":[{"name":"body","flow":true},{"name":"side","optional":true}]}
+    ]});
+    let c = Catalog::new(config.into());
+    let text = "::::page{template=p}\n:::module{template=i name=x}\nOne.\n:::\n:::module{template=i name=x}\n:::module{template=i}\n:::frame{slot=side look=Pane}\nTwo.\n:::\n:::\n:::\n::::";
+    let (chapter, pages) = parse_pages(text);
+    let p = &pages[0];
+    assert_eq!(p.nested.len(), 1);
+    assert_eq!(p.slots["i[2].side"].indices, [7]);
+    let warnings = c.check_slots(&pages).unwrap();
+    assert!(matches!(warnings[0].problem, SlotProblem::ModuleNameRejected { reason: NameError::Taken, .. }));
+    assert_eq!(&text[warnings[0].range.bytes()], "x");
+    assert!(matches!(warnings[1].problem, SlotProblem::ModuleNested { .. }));
+    let looks = c.check_looks(&pages);
+    assert_eq!(&text[looks[0].range.bytes()], "Pane");
+    assert!(
+        matches!(&looks[0].problem,SlotProblem::LookUnknown{suggestion:Some(s),frame,..} if s=="Panel" && frame=="i[2].side")
+    );
+    let plan = c.plan(&chapter, p).unwrap().unwrap();
+    assert_eq!(plan.stories[0].head, "x.body");
+    assert_eq!(plan.stories[1].head, "i[2].side");
+}
+
+#[test]
+fn nested_cells_retarget_only_local_anchors_and_fall_back_after_max() {
+    let c = catalog(json!([{"id":"p","frames":[
+        {"name":"q","next":"answer","growWith":["answer"]},
+        {"name":"answer","placement":{"anchor":{"to":"#q"}}},
+        {"name":"left","flow":true,"placement":{"anchor":{"to":"#q"}}}],
+        "groups":[{"kind":"grid","name":"cards","columns":2,"repeat":{"frames":["q","answer"],"max":1}}]}]));
+    let text = "::::page{template=p}\n:::frame{slot=q}\nQ.\n:::frame{slot=answer}\nA.\n:::\nEnd.\n:::\n:::frame{slot=q}\nNext.\n:::\n::::";
+    let (chapter, pages) = parse_pages(text);
+    let p = &pages[0];
+    assert!(matches!(c.plan_with_limit(&chapter, p, 1), Err(Error::Limit("page grid expansion"))));
+    let plan = c.plan(&chapter, p).unwrap().unwrap();
+    let placed = &plan.template;
+    assert_eq!(placed.frame("q[1]").unwrap()["next"], "answer[1]");
+    assert_eq!(placed.frame("q[1]").unwrap()["growWith"][0], "answer[1]");
+    assert_eq!(placed.frame("answer[1]").unwrap()["placement"]["anchor"]["to"], "#q[1]");
+    assert_eq!(placed.frame("left").unwrap()["placement"]["anchor"]["to"], "#cards");
+    assert_eq!(plan.stories[0].indices, [2, 6, 4]);
+    assert_eq!(plan.stories[1].indices, [9]);
+    assert_eq!(c.check_slots(&pages).unwrap()[0].kind(), "repeatOverflow");
+    assert!(c.resolve("p", Side::Base).unwrap().frame("q").is_some());
+}
+
+#[test]
+fn only_later_receiving_frames_are_reserved() {
+    let c = catalog(json!([
+        {"id":"p","frames":[{"name":"a","flow":true},{"name":"b"}]},
+        {"id":"sender","frames":[{"name":"a","flow":true,"overflow":{"continueIn":"page:{attr.destination}#b"}}]}
+    ]));
+    let text = "::::page{template=p id=target}\nBefore.\n::::\n::::page{template=sender destination=target}\nStory.\n::::\n::::page{template=p id=target}\nAfter.\n::::";
+    let (_, pages) = parse_pages(text);
+    let w = c.check_slots(&pages).unwrap();
+    assert_eq!(w.len(), 1);
+    assert_eq!((w[0].index, w[0].kind()), (0, "slotEmpty"));
+    assert_eq!(pages[1].jump("page:{attr.destination}#b"), Some(("target".into(), Some("b".into()))));
+    assert_eq!(pages[1].jump("page:{attr.missing}#b"), None);
+    assert_eq!(pages[1].jump("template:p"), None);
+}
+
+#[test]
+fn unresolved_cycles_remain_declared_but_never_place_content() {
+    let c = catalog(json!([{"id":"p","extends":"q"},{"id":"q","extends":"p"}]));
+    let (chapter, pages) = parse_pages("::::page{template=p}\nOne.\n::::\n::::page{template=missing}\nTwo.\n::::");
+    let w = c.check_slots(&pages).unwrap();
+    assert_eq!(w.len(), 1);
+    assert_eq!((w[0].index, w[0].kind()), (1, "templateUnknown"));
+    for p in &pages {
+        assert!(c.plan(&chapter, p).unwrap().is_none())
+    }
+}
