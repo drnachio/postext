@@ -37,15 +37,20 @@ for (const [prefix,labels] of [['EBGaramond',['EB Garamond',...families]],['Open
 mkdirSync(out);
 const assets = name => join(out,name);
 writeFileSync(assets('aliases.json'),JSON.stringify(faces)+'\n');
-const absent = {};
-for (const line of src.toString().split('\n')) {
-  if (!line) continue;
-  const {key,config,markdown,resources} = JSON.parse(line);
-  missing.clear();
-  const doc = p.buildDocument({markdown,resources},config);
-  const layout = projectLayout(p,doc);
-  absent[key] = [...missing].sort();
-  appendFileSync(assets('expected.ndjson'),JSON.stringify({key,layout})+'\n');
+if (process.argv.includes('--notes')) {
+  const { run } = await import('./sheet-notes.mjs');
+  run(p,src,assets);
+} else {
+  const absent = {};
+  for (const line of src.toString().split('\n')) {
+    if (!line) continue;
+    const {key,config,markdown,resources} = JSON.parse(line);
+    missing.clear();
+    const doc = p.buildDocument({markdown,resources},config);
+    const layout = projectLayout(p,doc);
+    absent[key] = [...missing].sort();
+    appendFileSync(assets('expected.ndjson'),JSON.stringify({key,layout})+'\n');
+  }
+  writeFileSync(assets('missing.json'),JSON.stringify(absent)+'\n');
+  console.log(p.activeEngineKind(),Object.keys(absent).length,'cases,',Object.values(absent).filter(v=>v.length).length,'with unregistered faces');
 }
-writeFileSync(assets('missing.json'),JSON.stringify(absent)+'\n');
-console.log(p.activeEngineKind(),Object.keys(absent).length,'cases,',Object.values(absent).filter(v=>v.length).length,'with unregistered faces');

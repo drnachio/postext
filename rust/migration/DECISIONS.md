@@ -1859,3 +1859,28 @@ per pass. The callback remains provisional, cancellation leaves the
 previous revision intact and a later reference pass can replace pages.
 Measure first, tenth, middle, last and commit time. A separately built
 fragment preview cannot count as delivery of the composed book.
+
+## 077 · Keep a composed page's footnote band outside its named frames
+
+The first 17-case comparison of generated sheets and converted books
+matched all note and page fields on one chapter-end case. A note in
+a named frame had been measured at the frame's width and treated as
+unattached when the paginator received the sheet as a control item.
+The 1.x placement creates one receiving column at the page measure.
+Notes use that column even when the marker is in a narrow named frame.
+
+Use actual placed line spans to find the physical sheet carrying the
+first note call. Share the existing reservation solver and separator
+logic between ordinary text and composed pages. Preserve the frame's
+explicit rectangle and reading and paint orders. Store the sheet-level
+note column after the named columns and the definitions after the frame
+fragments, with normal logical block IDs, location indexes and source
+coordinates. In the 1.x comparison the sheet's note column is column
+zero. Native VDT clients use the actual index on the note area.
+
+A note-dependent sheet must wait for reservation before delivery.
+Keep chapter-end placement separate, retain the first citation rule
+and never discard text that does not fit. Recheck multi-pass numbering,
+selection, painting, source lookup, and the original ordinary note
+suite. Compare changes to the first full layout with the 1.x outputs
+without regenerating any expected result from the candidate engine.

@@ -1,4 +1,6 @@
 //! Page placement and edit probe. JSON appears only at the process boundary.
+#[path = "support/note_projection.rs"]
+mod notes;
 mod support;
 #[path = "support/timings.rs"]
 mod timings;
@@ -309,6 +311,40 @@ fn series(engine: &Engine, req: &Value, pages: usize, rounds: usize) -> Result<V
     }
     Ok(json!({"pages":pages,"page":index,"sourceBytes":text.len(),"initial":layout,"edits":cases,"findings":findings}))
 }
+fn note_case(engine: &Engine, req: &Value, rounds: usize) -> Result<Value> {
+    use support::px;
+    let input = open(req, req["markdown"].as_str().unwrap())?;
+    let doc = engine.compose(&input)?;
+    let mut time = timings::Recorder::default();
+    let key = req["key"].as_str().unwrap();
+    if matches!(key, "simple" | "running" | "idml-links-notes-0" | "idml-reference-0") {
+        for i in 0..rounds + 5 {
+            if i == 5 {
+                time = timings::Recorder::default()
+            }
+            let next = time.time("compose", || engine.compose(&input))?;
+            assert_eq!(doc.page_count(), next.page_count());
+            if i == 0 || i == rounds + 4 {
+                assert!(doc.pages().eq(next.pages()));
+            }
+        }
+    }
+    let mut out = notes::project(&doc);
+    out.as_object_mut().unwrap().remove("columns");
+    for name in ["lines", "blocks"] {
+        out[name].as_array_mut().unwrap().retain(|v| v[2] != "");
+    }
+    out["pages"] = Value::Array(
+        doc.pages()
+            .map(|p| {
+                let c = p.content;
+                json!([p.index, p.composed.is_some(), px(c.x), px(c.y), px(c.width), px(c.height)])
+            })
+            .collect(),
+    );
+    Ok(json!({"key":key,"notes":out,"times":time.samples,"bytes":time.bytes,"allocations":time.requests}))
+}
+
 fn main() -> Result<()> {
     let mut fonts = support::fonts()?;
     // Separate diagnostic run for the very same inputs, binding every
@@ -325,6 +361,7 @@ fn main() -> Result<()> {
         }
     }
     let engine = Engine::with_fonts(fonts);
+    let notes = std::env::args().any(|a| a == "--notes");
     let measure = std::env::args().any(|a| a == "--time");
     let count = if std::env::args().any(|a| a == "--smoke") { 2 } else { 101 };
     if let Some(number) = std::env::args().skip_while(|a| a != "--series").nth(1) {
@@ -340,6 +377,10 @@ fn main() -> Result<()> {
     }
     for line in io::stdin().lock().lines() {
         let req: Value = serde_json::from_str(&line.unwrap()).unwrap();
+        if notes {
+            println!("{}", note_case(&engine, &req, count)?);
+            continue;
+        }
         if measure {
             if req["key"] == "school-es" {
                 println!("{}", bench(&engine, &req, count)?)

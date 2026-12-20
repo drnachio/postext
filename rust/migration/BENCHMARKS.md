@@ -4104,3 +4104,38 @@ Reading only the middle finding beforehand took .000167 / .000333 /
 case reuses the list. The measurements support sub-4 ms edits under the
 specific independence proof. They leave the initial wait for a page,
 cross-frame reflow and full publication invalidation as separate problems.
+
+### Baseline for notes cited inside template pages (#2474)
+
+Use the original inputs and aliases in the [placement checks](CONFORMANCE.md).
+Run the following commands at the repository root with the locked release
+build of `composed_layout` without default features. The two host runs
+use the original controller. They independently verify the backend.
+The script pins the input, faces and physical projection of the 17 cases.
+
+```sh
+for be in wasm native
+do
+  POSTEXT_ENGINE="$be" POSTEXT_THREADS=1 node rust/migration/composed/bound.mjs \
+    "$out/$be" "$out/notes-$be" --notes
+done
+cmp "$out/notes-wasm/expected.ndjson" "$out/notes-native/expected.ndjson"
+python3 -B rust/migration/composed/sheet-notes.py "$out/notes-wasm" \
+  rust/target/release/examples/composed_layout "$out/notes-rust.ndjson"
+```
+
+Measured on M4, five warm-ups and 101 samples. Times in ms, nearest-rank
+p50 / p95 / p99. The [WASM host](baseline/composed/notes-wasm.ndjson) and
+[Node add-on host](baseline/composed/notes-native.ndjson) build a document
+from in-memory Markdown, config and resource metadata. The
+[native control](baseline/composed/notes-rust.ndjson) creates a session
+and composes an adopted document, including the independent template
+stream. It had incorrect note positioning and cannot establish equivalent
+rendering performance. The controls include concurrent background builds.
+
+| Input | WASM host | Node add-on host | Native control |
+| --- | ---: | ---: | ---: |
+| Simple | 1.1015 / 3.8094 / 5.8807 | .4858 / 1.6024 / 1.9555 | .7602 / .8446 / .8503 |
+| Mixed flow | 1.8627 / 8.5028 / 15.4281 | .5839 / 1.2094 / 2.2359 | 2.2525 / 2.9177 / 3.3753 |
+| IDML reference | 70.4383 / 111.5168 / 117.0692 | 39.8795 / 59.8940 / 64.0979 | 39.0360 / 46.6019 / 56.2700 |
+| IDML links | 3.2355 / 4.9128 / 6.3588 | 3.9880 / 7.6058 / 11.3870 | 9.4633 / 9.9940 / 10.5436 |
