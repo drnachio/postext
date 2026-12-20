@@ -8,6 +8,31 @@ from compare import difference
 from verify import BASE, digest, select_cases, verify, traces
 
 
+TIMED = {
+    "jumps": ("short", "later", "split", "double", "idml-book-flow-0"),
+    "spacing": ("quote", "numbered-across-ten", "collapsed-larger"),
+    "figures": ("catalog", "figure-lines", "mixed-language"),
+    "swatch": ("attached", "round", "wrap"),
+    "insets": ("plain", "two-styles", "cut"),
+    "spreads": ("center", "cards", "shrink"),
+    "groupbox": ("placed", "cell", "cell-first"),
+    "stacks": ("fits", "two-donors", "minimum-all"),
+    "stackflow": ("answer-32", "next-22", "middle-18"),
+    "templateflow": ("explicit-14", "narrow", "answer-long"),
+    "scalars": ("ascii", "owl", "family"),
+    "greedy": ("plain", "double", "bold"),
+    "framelists": ("shared", "own-bullets", "across"),
+    "tasks": ("drawn", "character", "continuation"),
+    "listflow": ("numbers-tight", "bullets-narrow", "tab-same"),
+    "modular": ("grow", "nested", "turn-grid"),
+    "cells": ("below", "three", "nested"),
+    "cards": ("below", "three", "nested"),
+    "foldflow": ("right-19", "narrow", "magazine"),
+    "caps": ("inline", "marks", "wrap"),
+    "columns": ("odd-lines", "keep-heading", "prose-heading"),
+}
+
+
 def lines(frame):
     if "lines" in frame:
         return frame["lines"]
@@ -89,9 +114,9 @@ def main():
         parser.error("--corrected-source needs --greedy")
     if opt.authored and not opt.jumps:
         parser.error("--authored needs --jumps")
-    suite = next((name for name in ("swatch", "insets", "spreads", "groupbox", "stacks", "stackflow", "templateflow", "scalars", "greedy", "framelists", "tasks", "listflow", "modular", "cells", "cards", "foldflow", "caps", "columns", "figures", "axes", "spacing", "jumps") if getattr(opt, name)), None)
-    if opt.measure and not opt.named and suite not in ("swatch", "insets", "spreads", "groupbox", "stacks", "stackflow", "templateflow", "scalars", "greedy", "framelists", "tasks", "listflow", "modular", "cells", "cards", "foldflow", "caps", "columns", "jumps", "spacing", "figures"):
-        parser.error("--measure needs --swatch, --insets, --spreads, --groupbox, --stacks, --stackflow, --templateflow, --scalars, --greedy, --framelists, --tasks, --listflow, --modular, --cells, --cards, --foldflow, --caps, --columns, --jumps, --figures or --spacing")
+    suite = next((name for name in (*TIMED, "axes") if getattr(opt, name)), None)
+    if opt.measure and not (opt.named or suite in TIMED):
+        parser.error("--measure needs --named or a timed control (" + ", ".join(TIMED) + ")")
     if not suite:
         verify(opt.out, opt.out.name)
     target = opt.out
@@ -124,29 +149,7 @@ def main():
         assert len(reference) == 61 and reference[24]["key"] == "school-en"
         opt.require.extend(row["key"] for row in reference[:25])
     reference, source = select_cases(reference, opt.out / "inputs.ndjson", opt.only)
-    cases = {
-        "jumps": ("short", "later", "split", "double", "idml-book-flow-0"),
-        "spacing": ("quote", "numbered-across-ten", "collapsed-larger"),
-        "figures": ("catalog", "figure-lines", "mixed-language"),
-        "swatch": ("attached", "round", "wrap"),
-        "insets": ("plain", "two-styles", "cut"),
-        "spreads": ("center", "cards", "shrink"),
-        "groupbox": ("placed", "cell", "cell-first"),
-        "stacks": ("fits", "two-donors", "minimum-all"),
-        "stackflow": ("answer-32", "next-22", "middle-18"),
-        "templateflow": ("explicit-14", "narrow", "answer-long"),
-        "scalars": ("ascii", "owl", "family"),
-        "greedy": ("plain", "double", "bold"),
-        "framelists": ("shared", "own-bullets", "across"),
-        "tasks": ("drawn", "character", "continuation"),
-        "listflow": ("numbers-tight", "bullets-narrow", "tab-same"),
-        "modular": ("grow", "nested", "turn-grid"),
-        "cells": ("below", "three", "nested"),
-        "cards": ("below", "three", "nested"),
-        "foldflow": ("right-19", "narrow", "magazine"),
-        "caps": ("inline", "marks", "wrap"),
-        "columns": ("odd-lines", "keep-heading", "prose-heading"),
-    }
+    cases = TIMED.copy()
     if opt.named:
         suite = "named"
         cases[suite] = json.loads(profile)["timed"]

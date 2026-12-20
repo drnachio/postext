@@ -4367,3 +4367,24 @@ from 48, with 32 differing observations. Neither font profile loses
 a passing document. The paired controls also leave the earlier 25
 named jumps, 20 spacing cases, 50 template transfers and the two
 known vertical spread differences unchanged.
+## Retained sessions with counters and chapter breaks
+
+The [session checks](session-diff.mjs) with `--idml-import --browser`
+now include [188 additional controls](composed/counter-cases.mjs).
+The native Node addon, standalone WASM, Python using the C ABI,
+Chromium and Web Worker agreed on 481 sessions, 4,578 replies
+and 3,615,719 binary bytes. The counter and separator checks compare
+the expected contents and numbering of the pages against the pinned
+original first. This is separate from the direct grid replay.
+
+At `2dd80f479` the locally built release module was 12,029,032 bytes,
+the Node addon 11,629,440 and the macOS ARM64 shared library 11,206,944.
+The workspace ran 716 tests. A separate engine build with every
+feature enabled ran 586 tests. All 50 SDK guide examples passed.
+Clippy, Rustdoc and wasm32 checks passed in both configurations.
+The 433 IDML mark inputs passed separately. The independent 22-document
+layout and geometry replays retained all 346 lines, 2,070 edges and
+hits and 346 selections on each original backend. The 55 PDF
+structures and all 55 veraPDF checks still pass. These are local
+results. Reader behavior, target-platform CI and production paint
+checks remain separate.

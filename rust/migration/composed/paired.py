@@ -1,0 +1,115 @@
+"""Capture sequential 1.x WASM, 1.x Node native and direct Rust frame builds.
+
+Keep each release's reference files read-only. A missing page is a failure
+even if composing that shorter document takes less time. Recheck recorded
+samples without running an engine by omitting the binaries and host inputs.
+"""
+from argparse import ArgumentParser
+import json
+import math
+import os
+from pathlib import Path
+import subprocess
+import sys
+from layout import TIMED
+from verify import BASE, digest, traces
+
+HERE = Path(__file__).resolve().parent
+SUITES = ("modular", "cards", "cells", "foldflow")
+
+
+def read(path):
+    return [json.loads(row) for row in traces(path)]
+
+
+def samples(row, field="ms"):
+    values = row[field] if field == "ms" else row[field]["compose"]
+    if len(values) != 101 or not all(type(v) in (float, int) and math.isfinite(v) and v >= 0 for v in values):
+        raise ValueError(f"{row['key']} has invalid {field} measurements")
+    if field in ("allocations", "bytes") and any(type(v) is not int for v in values):
+        raise ValueError(f"{row['key']} has noninteger {field}")
+    ordered = sorted(values)
+    return tuple(ordered[i] for i in (50, 95, 99))
+
+
+def write(rows, path):
+    with path.open("x", encoding="utf-8") as file:
+        for row in rows:
+            print(json.dumps(row, separators=(",", ":"), allow_nan=False), file=file)
+
+
+def measure(name, directory, args):
+    for backend in ("wasm", "native"):
+        dst = directory / backend
+        with (directory / (backend + ".log")).open("xb") as log:
+            subprocess.run(
+                ["node", HERE / "bound.mjs", args.hosts / backend, dst, "--" + name],
+                env=dict(os.environ, POSTEXT_ENGINE=backend, POSTEXT_THREADS="1"),
+                stdout=log, check=True,
+            )
+        # Both inputs and results must match the pinned original. Never
+        # promote an experiment's output to a new reference.
+        for line in (BASE / (name + ".sha256")).read_text().splitlines():
+            expected, file = line.split()
+            if digest((dst / file).read_bytes()) != expected:
+                raise ValueError(f"{backend} {file} differs from {name}.sha256")
+        write(read(dst / "times.ndjson"), directory / (backend + ".ndjson"))
+    for tag, binary in (("before", args.before), ("after", args.after)):
+        full = directory / (tag + "-layout.ndjson")
+        diff = directory / (tag + "-report.json")
+        with (directory / (tag + ".log")).open("xb") as log:
+            proc = subprocess.run([
+                sys.executable, "-B", HERE / "layout.py", directory / "wasm", binary.resolve(),
+                "--" + name, "--measure", "--capture", full, "--report", diff,
+            ], stdout=log)
+        if proc.returncode not in (0, 1) or not diff.exists():
+            raise ValueError(f"{tag} failed before generating a comparison")
+        report = json.loads(diff.read_bytes())
+        if proc.returncode != int(bool(report["differences"])):
+            raise ValueError(f"{tag} exit status disagrees with reported differences")
+        total = len(read(directory / "wasm/inputs.ndjson"))
+        print(tag, len(report["matched"]), "/", total, "matching,", len(report["differences"]), "differences")
+        if tag == "after" and (len(report["matched"]) != total or proc.returncode):
+            raise ValueError(f"{name} candidate failed. Inspect {diff}")
+        rows = [r for r in read(full) if r["times"]]
+        for row in rows:
+            del row["layout"]
+        write(rows, directory / (tag + ".ndjson"))
+
+
+def check(name, directory):
+    paths = [directory / (tag + ".ndjson") for tag in ("wasm", "native", "before", "after")]
+    rows = [read(path) for path in paths]
+    for path, data in zip(paths, rows, strict=True):
+        if tuple(r["key"] for r in data) != TIMED[name]:
+            raise ValueError(f"unrecognized cases or order in {path}")
+    table = []
+    for a, b, old, new in zip(*rows, strict=True):
+        times = (samples(a), samples(b), samples(old, "times"), samples(new, "times"))
+        table.append((a["key"], *("/".join(f"{n:.4f}" for n in group) for group in times),
+                      *(f"{samples(r, 'allocations')[0]}/{samples(r, 'bytes')[0]}" for r in (old, new))))
+    print(name, "ms p50/p95/p99 and median requests/bytes")
+    print("case  WASM  Node  before  after  allocations before  allocations after")
+    for row in table:
+        print(*row)
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("suite", choices=SUITES)
+    parser.add_argument("directory", type=Path, help="new destination or saved sample directory")
+    parser.add_argument("--hosts", type=Path, help="original wasm and native input directories")
+    parser.add_argument("--before", type=Path, help="older composed_layout release example")
+    parser.add_argument("--after", type=Path, help="candidate composed_layout release example")
+    args = parser.parse_args()
+    binaries = (args.before, args.after, args.hosts)
+    if any(binaries):
+        if not all(binaries):
+            parser.error("--hosts, --before and --after must be used together")
+        args.directory.mkdir(parents=True)
+        measure(args.suite, args.directory, args)
+    check(args.suite, args.directory)
+
+
+if __name__ == "__main__":
+    main()

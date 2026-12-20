@@ -5997,3 +5997,81 @@ median allocation requests/bytes in the native build.
 | 19 lines on the right | 15.187/197.034/254.183 | 19.503/171.782/226.807 | 0.097/4.210/16.569 | 1391/236186 |
 | Narrow receiver | 22.175/224.218/261.952 | 7.583/147.569/202.690 | 0.185/10.619/91.692 | 1462/538105 |
 | Linked magazine | 8.650/213.680/263.438 | 6.962/149.640/221.228 | 0.137/4.005/16.888 | 1216/423227 |
+## Two-host replay and two Rust revisions (#2446, #2488, #2489)
+
+[paired.py](composed/paired.py) runs four builds in sequence. It
+checks both original captures against all three pinned digests, runs
+the earlier and candidate binaries without a program search path and
+retains separate reports. It accepts known differences in the earlier
+release. A candidate missing even one field cannot pass. Read the
+individual reports before comparing costs. Each host builds from
+Markdown and config. Direct Rust times `Engine::compose` after opening
+the input. The original host's timer includes parsing. Neither timer
+includes the differential projection. Use the two native runs for
+the cost of a new feature with the same API boundary.
+
+From the repository root, `src` holds the original `wasm` and
+`native` input directories. Save each release's `composed_layout`
+executable separately. Use the [earlier recipe](#overflow-to-a-different-design-2477)
+to build them. For the set below, `before` is `110742ce0` for modules
+and `4736c4274` for the two grid suites. `after` is `2dd80f479`.
+
+```sh
+python3 -B rust/migration/composed/paired.py modular "$out/modular" \
+  --hosts "$src" --before "$before" --after "$after"
+for k in modular cells cards
+do
+  python3 -B rust/migration/composed/paired.py "$k" "rust/migration/results/composed/$k"
+done
+```
+
+The second command checks the recorded timing slots and prints
+percentiles and allocation medians offline. It rejects missing,
+reordered, truncated, negative and nonfinite samples. For full
+verification use the first command for each suite in a fresh directory.
+
+The M4 run below followed the heavy background workload. Other local
+processes were still active. The one-minute load average fell from
+11.64 to 11.03. Each row has five warmups and 101 measured builds.
+Times are ms p50/p95/p99. The last column counts requests and total
+requested bytes in the direct composition after the change.
+
+| Control | Original WASM | Original Node addon | Rust before | Rust after | Requests/bytes |
+|---|---|---|---|---|---|
+| [Growing module](results/composed/modular/) | 0.386/0.516/1.296 | 0.388/0.443/1.194 | 0.078/0.081/0.082 | 0.080/0.084/0.085 | 1505/237648 |
+| Nested modules | 0.506/0.766/2.443 | 0.440/0.493/1.676 | 0.141/0.162/0.220 | 0.221/0.227/0.228 | 3567/599726 |
+| Module row turns | 3.126/4.158/5.639 | 2.815/3.728/4.527 | 0.178/0.180/0.181 | 0.179/0.182/0.183 | 3493/534584 |
+| [Separate slot below](results/composed/cells/) | 0.541/1.206/1.414 | 0.584/1.283/2.819 | 0.201/0.206/0.211 | 0.295/0.304/0.313 | 4244/802609 |
+| Three separate slots | 0.621/0.760/2.109 | 0.566/0.656/1.667 | 0.308/0.312/0.314 | 0.456/0.463/0.465 | 7003/1177049 |
+| Separate slots inside modules | 0.740/0.914/2.649 | 0.708/0.848/2.640 | 0.337/0.358/0.402 | 1.340/2.830/3.858 | 11079/1914278 |
+| [Paired caption](results/composed/cards/) | 0.550/1.204/1.523 | 0.568/1.294/2.056 | 0.163/0.174/0.213 | 0.301/0.392/0.484 | 3493/687535 |
+| Three paired slots | 0.565/0.856/2.076 | 0.563/0.763/1.709 | 0.206/0.221/0.275 | 0.342/0.386/0.442 | 4568/828132 |
+| Pairs inside modules | 0.705/0.786/0.876 | 0.733/0.905/1.106 | 0.297/0.823/2.704 | 0.560/0.588/0.685 | 8047/1359355 |
+
+The candidate matched all 139 documents. The three earlier
+comparisons recorded 1,495, 1,573 and 1,193 differences respectively.
+The largest increase is the sparse gallery inside modules. Its
+2,863 additional allocation requests and repeated trials warrant
+profiling under #2446. The candidate now wraps the captions and
+remeasures the row when a member changes scale.
+
+### Chapter changes after the background load subsided
+
+The [same release](results/composed/chapter-breaks-rust.ndjson)
+as the [contended sample](#chapter-separators-and-local-changes)
+still passes all 104 projections. The command finished in 2.33 s
+with a peak RSS of 24,920,064 bytes. The sample includes both edit
+directions and fresh-composition checks. No damage counts or median
+request counts changed for forward edits.
+
+| 299-page book | ms p50/p95/p99 | Requests/bytes |
+|---|---|---|
+| Fresh composition | 4.8685/7.3248/9.8595 | 44218/13022317 |
+| Retained composition | 2.7016/3.6208/5.0035 | 31547/11607224 |
+| Word | 0.0044/0.0046/0.0053 | 128/16746 |
+| Chapter name | 1.7006/1.8273/1.8560 | 24403/4061049 |
+| Remove a break | 1.9603/2.0689/2.1600 | 27266/7718144 |
+| Restore the break | 1.9671/2.0498/2.1427 | 27426/7744320 |
+
+The final three operations still use a publication pass. Their
+latencies cannot be extrapolated to a 5,000-page book.
