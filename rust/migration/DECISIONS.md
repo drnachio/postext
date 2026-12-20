@@ -3129,3 +3129,28 @@ that glyph. In a separate in-memory copy, both extractors returned
   path for a cluster using multiple glyphs or an overlong mapping.
   Verify both extractors independently. Re-run archived validators
   and pixel comparisons before considering the publication path ready.
+
+## 130 · Reuse compression buffers across independent PDF streams
+
+**Accepted for #2511, #2448 and #2446.** A marked opening exposed
+two extra small CMaps, each paying the price of a complete DEFLATE
+workspace. Each page, image, font and metadata stream may also need
+a compressor. The PDF object writer exclusively owns a single file
+until it can return a complete immutable publication.
+
+Give that writer a lazily allocated zlib encoder from the existing
+compression crate. The ZIP writer already resets the match heads,
+token count and links between independent entries. Reuse that
+algorithm. Reset the bit buffer and the output length at every
+stream. Start a fresh zlib header, checksum and DEFLATE history,
+including stored and empty members. Consume the encoded slice
+before the next call. Keep the public one-shot functions and
+the existing bytes for every input and level. The PDF writer
+continues to choose the smaller of plain and compressed streams.
+
+No thread-local pools, retained book data or new dependencies.
+The encoder drops with the file, including error and cancellation
+paths. Compare every byte, decode streams in isolation, record
+per-export allocation totals and include peak RSS for the wider
+workload. An improvement in cumulative allocations need not
+reduce resident memory.
