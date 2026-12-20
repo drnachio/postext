@@ -2889,3 +2889,43 @@ Every unsupported combination stays in the differential report.
 The canonical measurement and geometry belong in the engine.
 Neither the visual adapter nor the exporter should move words
 after the paragraph is composed.
+
+## 121 · Fit image pixels independently of lettering
+
+**Accepted for #2502, #2500 and #2444.** Use the image rectangle the
+resource builder resolved, including its intrinsic pixel dimensions,
+density, orientation, alignment and fractional crop. A smaller picture
+has the same source, crop and accessible description. Scale the visible
+body about the selected alignment edge. Translate any following
+caption, note or caption background by the depth saved. A legend
+above the picture stays put. The physical letter sizes, glyph runs and
+line metrics stay valid at every trial. This is a separate operation
+from the transform used to fit a text frame.
+
+Evaluate the largest successful 2.5 percentage point step, including
+the declared minimum even when it falls between steps. Keep the
+minimum and report real overset if no step fits. Use the existing
+0.5 px tolerance. A frame allowed to continue may defer shrinking.
+Preserve the unmodified measurement for future sessions. Rebuild the
+occupied strips of the reduced picture before placing its neighbours.
+Keep the reference lines and physical body destinations as separate
+checks. A successful fit says nothing about text lost at a cut.
+
+## 122 · Respect the complete paragraph at a forced break
+
+**Accepted for #2479 and #2500.** Text before an authored break may
+end on a short line by design. Only the final segment pays the runt
+penalty. Track the number of lines used by earlier segments when
+indexing a variable measure, moving an indent or testing a hyphen
+avoidance request. A candidate for a shorter ending must use the
+same tracking throughout the paragraph and respect the other
+segments, including their explicit breaks and styled runs.
+
+There is also a fallback distinction in the existing exchange format.
+The plain greedy walker can consume a word separator without drawing
+it. Carry that fact from the actual line breaker, including emergency
+fallback from optimal breaking. Never extend the native glyph slice,
+selection or source span just to transmit the exchange string. A
+formatted word may need a visible emergency hyphen. Prefer a legal
+boundary and preserve entire grapheme clusters, joining script runs,
+nonbreaking text and the document's hyphenation exceptions.

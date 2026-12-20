@@ -29,13 +29,14 @@ def main():
     parser.add_argument("--strict", action="store_true")
     parser.add_argument("--only", action="append", default=[], help="run one verified case key (repeatable)")
     derived = parser.add_mutually_exclusive_group()
+    derived.add_argument("--pictures", action="store_true", help="check the picture fit ladder in authored frames")
     derived.add_argument("--axes", action="store_true", help="use mirrored and vertical frame controls")
     derived.add_argument("--figures", action="store_true", help="use figure controls derived from the verified host")
     args = parser.parse_args()
     if args.only and args.strict:
         parser.error("--strict always checks the complete corpus")
     verify(args.out, args.out.name)
-    suite = "figures" if args.figures else "axes" if args.axes else "objects"
+    suite = "pictures" if args.pictures else "figures" if args.figures else "axes" if args.axes else "objects"
     for pin in (BASE / (suite + ".sha256")).read_text().splitlines():
         checksum, name = pin.split()
         assert digest((args.objects / name).read_bytes()) == checksum, name

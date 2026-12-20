@@ -6967,3 +6967,78 @@ allocation counts and cumulative requested bytes during composition.
 The last two Rust measurements omit the wrapping work. Compare
 them with the correctly placed results only after checking the
 breaks, source ranges, line geometry and frame heights.
+
+## Picture fitting and forced segments before their native fixes
+
+The first rectangle and silhouette implementation (2f1930e37) for #2500 passes
+72 of 76 controls with the three restored host lines (#2501).
+Two distinct defects are visible once those insets are in place.
+For #2502, [56 image cases](composed/pictures.mjs) compare the
+[frame and the inner resource independently](baseline/composed/pictures.sha256).
+They cover a step between rungs, declared scaling limits, a disabled
+ladder, growth, undersized boxes, 0.5 px boundaries, alignment, a
+turned frame, padded captions, mixed stories, notes, crops, a small
+bitmap and overlapping text. The `default` control uses the fixture's
+default minimum of 0.3. The shipping default of 0.8 requires an
+independent check. For #2479 and #2500, [72 controls](composed/obstructed.mjs)
+vary authored forced breaks, the minimum available width, inline
+styles, direction of adjustment, alignment, indent, tracking cap,
+word length and emergency breaks. The two 1.x paths gave the
+[same digests](baseline/composed/obstructed.sha256).
+
+Use the established corpus `$out` and a release `composed_layout`
+executable `$probe`. Use a fresh directory for each experiment.
+The comparison exits 1 when layouts diverge. Inspect all three
+reports before interpreting timings.
+
+```sh
+fit=$(mktemp -d)
+for name in pictures obstructed
+do
+  mkdir "$fit/$name"
+  for host in wasm native
+  do
+    POSTEXT_ENGINE="$host" POSTEXT_THREADS=1 node rust/migration/composed/bound.mjs \
+      "$out/$host" "$fit/$name/$host" --"$name"
+    pin="$PWD/rust/migration/baseline/composed/$name.sha256"
+    (cd "$fit/$name/$host" && shasum -a 256 -c "$pin")
+  done
+  python3 -B rust/migration/composed/layout.py "$fit/$name/wasm" "$probe" \
+    --"$name" --measure --capture "$fit/$name/native-layout" --report "$fit/$name/layout.json"
+done
+python3 -B rust/migration/composed/objects.py "$out/wasm" "$fit/pictures/wasm" "$probe" \
+  --pictures --capture "$fit/pictures/native-objects" --report "$fit/pictures/objects.json" --strict
+```
+
+At this checkpoint 8/56 picture layouts match (289 field
+differences), and 9/56 inner resource projections match (151
+differences). All 61 individual caption and note strings agree.
+Their physical baselines agree only 9 times. The request to fit a
+picture must include its fixed lettering. Without the final
+adjustment 30/72 forced and emergency cases match (123 differences).
+
+These first **loaded-machine** measurements preserve the cost before
+each change. M4, five warm-ups then 101 builds per row. Wall time
+in ms at p50/p95/p99. The one-minute system load was around 100 for
+the picture hosts, 47 for the text hosts and 28 for native Rust.
+Parallel video encoding and compilation distorted latency, especially
+the upper percentiles. Use these samples for reproduction and the
+allocation baseline. Do not infer a speedup from them. The native
+columns exclude opening. The last two columns count allocation
+requests and requested bytes during composition, using medians.
+
+| Case | 1.x WASM | 1.x Node native | Rust before | Allocations | Bytes |
+|---|---|---|---|---:|---:|
+| Tall | 2.0764/36.4042/67.0298 | 1.9732/28.5415/64.8554 | 0.4743/1.8264/3.3927 | 1260 | 432040 |
+| Short contour | 1.1315/23.7930/34.5182 | 1.3748/37.4651/41.2754 | 0.2543/5.5516/18.3362 | 1267 | 432730 |
+| Inline | 1.3140/51.1530/80.7119 | 1.4601/41.2973/71.4233 | 0.2208/7.0130/15.6744 | 1383 | 536445 |
+| Styled forced break | 1.3265/19.9397/45.4894 | 1.3490/17.9969/33.1151 | 0.4783/2.5380/5.1042 | 1313 | 400214 |
+| Tightening disabled | 0.5207/21.2098/37.2353 | 1.1298/17.9275/26.8606 | 0.2763/4.0248/8.9774 | 1313 | 400214 |
+| Full obstacle | 1.0993/13.5085/45.1802 | 1.0537/10.8813/46.5075 | 0.2072/8.4575/25.2250 | 1306 | 404745 |
+
+Original [picture WASM](baseline/composed/pictures-wasm.ndjson),
+[addon](baseline/composed/pictures-native.ndjson) and
+[Rust](baseline/composed/pictures-rust.ndjson) runs.
+Original [forced line WASM](baseline/composed/obstructed-wasm.ndjson),
+[addon](baseline/composed/obstructed-native.ndjson) and
+[Rust](baseline/composed/obstructed-rust.ndjson) runs.
