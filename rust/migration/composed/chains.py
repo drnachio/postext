@@ -2,6 +2,7 @@
 from argparse import ArgumentParser
 import json
 from pathlib import Path
+import re
 import subprocess
 from verify import BASE, digest, traces
 
@@ -46,6 +47,8 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("controls", type=Path)
     parser.add_argument("binary", type=Path)
+    parser.add_argument("--macos-time", action="store_true", help="include /usr/bin/time -lp process peaks in bytes")
+    parser.add_argument("--heap", action="store_true", help="use chain_heap to measure one native composition")
     parser.add_argument("--full", action="store_true", help="101 timed passes per case instead of two")
     parser.add_argument("--compare", type=Path, help="earlier run whose layout must match exactly")
     parser.add_argument("--pages", nargs="+", type=int, default=[100, 500, 1000, 5000])
@@ -54,15 +57,36 @@ def main():
     old = {}
     if args.compare:
         old = {(r["size"], r["kind"]): r for r in map(json.loads, traces(args.compare))}
-    cmd = [args.binary.resolve(), "--jumps"]
-    if not args.full:
+    cmd = [args.binary.resolve()]
+    if args.heap and args.full:
+        parser.error("--heap accepts only one composition per process")
+    if args.macos_time:
+        cmd = ["/usr/bin/time", "-lp", *cmd]
+    if not args.heap:
+        cmd.append("--jumps")
+    if not args.full and not args.heap:
         cmd.append("--smoke")
     for n in args.pages:
         for kind in ["paragraphs", "lines"]:
             request = story(base, n, kind)
             raw = json.dumps(request, separators=(",", ":")).encode() + b"\n"
-            output = subprocess.run(cmd, input=raw, stdout=subprocess.PIPE, check=True, env={"PATH": ""})
+            output = subprocess.run(cmd, input=raw, capture_output=True, env={"PATH": ""})
+            if output.returncode:
+                raise RuntimeError(output.stderr.decode(errors="replace"))
             row = json.loads(output.stdout)
+            peaks = {}
+            if args.macos_time:
+                for key, label in [("maxRSS", "maximum resident set size"), ("peakFootprint", "peak memory footprint")]:
+                    found = re.findall(r"(\d+) +" + label, output.stderr.decode())
+                    assert len(found) == 1, (key, found)
+                    peaks[key] = int(found[0])
+            if args.heap:
+                assert row["pages"] == n and row["lines"] == n * 6
+                assert row["peak"] >= row["held"] > 0
+                if args.compare:
+                    assert old[n, kind]["input"] == digest(raw)
+                print(json.dumps(dict(size=n, kind=kind, input=digest(raw), **row, **peaks), separators=(",", ":")), flush=True)
+                continue
             layout = row.pop("layout")
             validate(layout, request["markdown"], n)
             fingerprint = digest(json.dumps(layout, separators=(",", ":"), sort_keys=True).encode())
@@ -74,7 +98,7 @@ def main():
             for key in ["times", "allocations", "bytes"]:
                 result[key] = row[key]["compose"]
                 assert len(result[key]) == (101 if args.full else 2)
-            print(json.dumps(result, separators=(",", ":")), flush=True)
+            print(json.dumps(dict(result, **peaks), separators=(",", ":")), flush=True)
 
 
 if __name__ == "__main__":

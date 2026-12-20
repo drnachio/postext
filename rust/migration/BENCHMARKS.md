@@ -4887,3 +4887,83 @@ Times are p50 / p95 / p99 in ms, five warmups and 101 observations
 under concurrent build and benchmark work. The two-donor layout
 is incorrect in this native build. Preserve these samples to measure
 the cost of resolving it.
+
+### Long multicolumn stories, full samples and residency (#2446, #2475)
+
+Run the [same hashed cases](#one-long-story-in-a-multicolumn-frame-2475)
+with `--full`. Each line in [before](results/composed/chains-full-before.ndjson)
+and [after](results/composed/chains-full-after.ndjson) retains the input
+and placement hashes, 101 samples after five discarded warmups,
+request counts and volumes. On macOS `--macos-time` invokes
+`/usr/bin/time -lp` around each separate probe and adds peak RSS and
+peak memory footprint in bytes. The engine is called with an empty
+`PATH`. Times are p50 / p95 / p99 in ms. A concurrent build ran on
+the same host during part of the test.
+
+| Sheets | Body | 4e6e8f79a | a29ac1052 |
+| ---: | --- | ---: | ---: |
+| 100 | Paragraphs | 3.46 / 5.51 / 11.68 | 2.80 / 2.91 / 2.92 |
+| 100 | Hard breaks | 2.38 / 2.52 / 3.02 | 2.02 / 2.07 / 2.09 |
+| 500 | Paragraphs | 26.34 / 26.71 / 26.92 | 15.71 / 16.02 / 16.09 |
+| 500 | Hard breaks | 18.09 / 18.80 / 18.95 | 11.69 / 12.00 / 12.06 |
+| 1,000 | Paragraphs | 74.53 / 90.00 / 113.65 | 31.83 / 32.08 / 32.27 |
+| 1,000 | Hard breaks | 50.06 / 50.74 / 51.20 | 24.70 / 25.69 / 28.19 |
+| 5,000 | Paragraphs | 1,164.12 / 1,384.02 / 1,459.42 | 175.75 / 207.67 / 241.95 |
+| 5,000 | Hard breaks | 770.30 / 783.38 / 859.32 | 140.52 / 169.75 / 180.58 |
+| 5,000 | Paragraphs, reversed order | 1,134.40 / 1,264.04 / 1,437.45 | 191.43 / 342.49 / 599.63 |
+| 5,000 | Hard breaks, reversed order | 756.16 / 787.99 / 816.48 | 137.92 / 165.99 / 185.52 |
+
+Each replay validated every line, source interval, coordinate and
+link, then matched the original placement digest. The complete
+driver holds a reference snapshot throughout and allocates a JSON
+view for verification afterwards. With 5,000 pages of paragraphs
+its peak RSS was 754,106,368 → 764,985,344 bytes in the first
+pair and 561,496,064 → 684,785,664 in the reversed pair. Keep this
+increase visible when sizing the differential runner.
+
+#### One fresh composition
+
+Build the [heap probe](../crates/engine/examples/chain_heap.rs) with
+the same [observer](../crates/engine/examples/support/live.rs) in
+each revision. The probes above predate these two files. Supply
+both files from this change when reproducing those builds. Start
+a new process per input. Run the following three times, reversing
+revision order for the middle pass.
+
+```sh
+(cd rust && cargo build --locked --release --no-default-features \
+  -p postext-engine --example chain_heap)
+python3 -B rust/migration/composed/chains.py "$out/columns-wasm" \
+  rust/target/release/examples/chain_heap --heap --macos-time \
+  --compare rust/migration/baseline/composed/chains.ndjson
+```
+
+The observer subtracts the starting live byte count with the
+document open and fonts registered. It records the high-water mark
+and the bytes still live immediately after `compose`. The next
+checks walk the native pages, text and links without building a
+second copy of the layout. After dropping the result, the difference
+from the starting count is 841,783 bytes in every run with the engine
+and document still alive. The counters observe Rust allocation
+requests and successful changes in allocation size. Allocator
+metadata, alignment and page residency are separate. The RSS columns
+are medians over three whole fresh processes in bytes.
+
+| Sheets | Body | Live after compose | High water | [RSS before](results/composed/chains-heap-before.ndjson) | [RSS after](results/composed/chains-heap-after.ndjson) |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 100 | Paragraphs | 2,668,089 | 3,327,467 | 12,206,080 | 12,288,000 |
+| 100 | Hard breaks | 2,021,897 | 2,421,036 | 11,010,048 | 11,010,048 |
+| 500 | Paragraphs | 10,122,105 | 12,554,795 | 23,412,736 | 23,166,976 |
+| 500 | Hard breaks | 6,873,913 | 8,075,964 | 17,956,864 | 17,842,176 |
+| 1,000 | Paragraphs | 19,476,365 | 24,313,451 | 38,207,488 | 37,568,512 |
+| 1,000 | Hard breaks | 12,972,173 | 15,346,300 | 26,886,144 | 26,755,072 |
+| 5,000 | Paragraphs | 95,429,709 | 116,426,131 | 159,023,104 | 156,762,112 |
+| 5,000 | Hard breaks | 62,897,517 | 75,013,060 | 95,977,472 | 96,206,848 |
+
+All three high-water and retained counts agree exactly across both
+revisions for each input. A shorter column scan cuts total allocator
+traffic and elapsed time. The high-water values show no reduction
+for these inputs. The two 5,000-page median process peaks change by
+less than 1.5% in either direction. Three runs cannot resolve small
+RSS differences reliably. These synthetic single-story cases do
+not establish latency or memory limits for an illustrated book.
