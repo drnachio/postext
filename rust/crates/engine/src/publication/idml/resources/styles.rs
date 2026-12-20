@@ -52,13 +52,7 @@ fn nested(el: &Element) -> Option<Vec<NestedStyle>> {
 }
 
 impl Style {
-    fn read(el: &Element, kind: StyleKind, groups: &[String]) -> Self {
-        let mut props = Properties::from_element(el);
-        if kind == StyleKind::Object
-            && let Some(frame) = el.child("TextFramePreference")
-        {
-            props.properties.insert("TextFramePreference".into(), frame.clone());
-        }
+    fn read(el: Element, kind: StyleKind, groups: &[String]) -> Self {
         let id = el.string("Self");
         let full = el.plain("Name");
         let root = (full.starts_with("[No ") || full.starts_with("[None]")) && id.contains("/$ID/");
@@ -84,8 +78,8 @@ impl Style {
             groups: groups.to_vec(),
             root,
             based_on,
-            props,
-            nested: if kind == StyleKind::Paragraph { nested(el) } else { None },
+            nested: if kind == StyleKind::Paragraph { nested(&el) } else { None },
+            props: Properties::from_owned(el, kind == StyleKind::Object),
         }
     }
     fn join(&self, separator: &str) -> String {
@@ -189,9 +183,9 @@ impl Styles {
         result
     }
 
-    pub(super) fn read(root: &Element, warnings: &mut Vec<Warning>, part: &str) -> Self {
+    pub(super) fn read(root: Element, warnings: &mut Vec<Warning>, part: &str) -> Self {
         let mut styles = Self::default();
-        for child in root.elements().filter(|x| group(x.local())) {
+        for child in root.into_elements().filter(|x| group(x.local())) {
             styles.walk(child, &mut Vec::new(), warnings, part);
         }
         for map in
@@ -201,8 +195,8 @@ impl Styles {
         }
         styles
     }
-    fn walk(&mut self, parent: &Element, groups: &mut Vec<String>, warnings: &mut Vec<Warning>, part: &str) {
-        for child in parent.elements() {
+    fn walk(&mut self, parent: Element, groups: &mut Vec<String>, warnings: &mut Vec<Warning>, part: &str) {
+        for child in parent.into_elements() {
             let tag = child.local();
             if let Some(kind) = kind(tag) {
                 let Some(key) = child.attr("Self").filter(|s| !s.is_empty()) else { continue };

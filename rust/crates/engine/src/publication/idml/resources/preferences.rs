@@ -44,12 +44,8 @@ impl Default for Preferences {
     }
 }
 impl Preferences {
-    pub(super) fn read(root: &Element) -> Self {
+    pub(super) fn read(root: Element) -> Self {
         let mut p = Self::default();
-        let mut all = IndexMap::new();
-        for el in root.elements() {
-            all.entry(el.local().to_owned()).or_insert_with(|| Properties::from_element(el));
-        }
         if let Some(d) = root.child("DocumentPreference") {
             let v = |name| d.number(name).unwrap_or(0.0);
             p.page_width = d.number("PageWidth").unwrap_or(p.page_width);
@@ -82,6 +78,10 @@ impl Preferences {
             grid.shown = g.boolean("BaselineGridShown") == Some(true);
         }
         p.margins = root.child("MarginPreference").map(|m| Margins::read(Some(m)));
+        let mut all = IndexMap::new();
+        for el in root.into_elements() {
+            all.entry(el.local().to_owned()).or_insert_with(|| Properties::from_owned(el, false));
+        }
         p.all = Some(all);
         p
     }

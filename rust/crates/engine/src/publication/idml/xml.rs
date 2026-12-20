@@ -66,6 +66,10 @@ impl Element {
             _ => None,
         })
     }
+    // Transfer large attributes and properties to the editable model.
+    pub(super) fn into_elements(self) -> impl Iterator<Item = Self> {
+        self.children.into_iter().filter_map(|n| if let Node::Element(el) = n { Some(*el) } else { None })
+    }
     /// First direct element with this local name.
     pub fn child(&self, key: &str) -> Option<&Self> {
         self.elements().find(|x| x.local() == key)
@@ -89,6 +93,11 @@ impl Element {
     }
     /// Concatenate text in order, ignoring processing instructions.
     pub fn text(&self) -> String {
+        match self.children.as_slice() {
+            [] => return String::new(),
+            [Node::Text(s)] => return s.clone(),
+            _ => {}
+        }
         let mut out = String::new();
         let mut stack = vec![self.children.iter()];
         while let Some(it) = stack.last_mut() {

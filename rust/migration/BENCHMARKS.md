@@ -3230,3 +3230,16 @@ output was 8,768 KiB. Allocation counters measure requests, including
 reallocations. They do not measure live memory. These phases exclude
 spread and story parsing. Compare only the style query against its
 corresponding 1.x operation at this stage.
+
+### Transferring IDML properties to the model
+
+[Same probe after moving the XML values](baseline/idml/design-moved-rust.json).
+No control changed. Styles and preferences now take ownership of their
+attribute maps and property subtrees. Plain text leaves no longer
+allocate a traversal stack. On the same eight documents, the resource
+phase took 6.6567 / 7.4815 / 8.4520 ms at p50 / p95 / p99. Its median
+fell 12.26% and it requested 94,755 allocations (−31.74%) totaling
+12,307,960 bytes (−17.20%). Largest retained sample 6,340,608 bytes,
+peak 8,368 KiB, binary 830,944 bytes. Times describe this run. The
+request counts measure the direct effect of removing copies. Directory,
+design, resources and all computed style fields still matched exactly.

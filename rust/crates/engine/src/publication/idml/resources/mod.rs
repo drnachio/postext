@@ -8,6 +8,7 @@ use super::{
     design::Parts,
     xml::{Budget, Element},
 };
+use indexmap::IndexMap;
 pub use model::*;
 use std::collections::BTreeMap;
 
@@ -21,6 +22,28 @@ impl Properties {
             .map(|p| (p.local().to_owned(), p.clone()))
             .collect();
         Self { attrs: el.attrs.clone(), properties }
+    }
+    fn from_owned(mut el: Element, include_frame: bool) -> Self {
+        let attrs = std::mem::take(&mut el.attrs);
+        let mut group = None;
+        let mut frame = None;
+        for child in el.into_elements() {
+            match child.local() {
+                "Properties" if group.is_none() => group = Some(child),
+                "TextFramePreference" if include_frame && frame.is_none() => frame = Some(child),
+                _ => {}
+            }
+        }
+        let mut properties = IndexMap::new();
+        if let Some(group) = group {
+            for p in group.into_elements() {
+                properties.insert(p.local().to_owned(), p);
+            }
+        }
+        if let Some(frame) = frame {
+            properties.insert("TextFramePreference".into(), frame);
+        }
+        Self { attrs, properties }
     }
     /// Overlay direct attributes and properties, preserving the original values.
     pub fn merged(&self, over: &Self) -> Self {
@@ -96,8 +119,8 @@ impl Resources {
             match kind {
                 "Graphic" => resources.graphics(&part.root, warnings, name),
                 "Fonts" => resources.fonts = fonts(&part.root),
-                "Styles" => resources.styles = Styles::read(&part.root, warnings, name),
-                _ => resources.preferences = Preferences::read(&part.root),
+                "Styles" => resources.styles = Styles::read(part.root, warnings, name),
+                _ => resources.preferences = Preferences::read(part.root),
             }
         }
         Ok(resources)
