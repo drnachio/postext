@@ -2,10 +2,13 @@
 //! ZIP in memory and opens individual parts on demand. No package name,
 //! URI, font or link triggers access to the filesystem or network.
 pub mod design;
+mod document;
+pub use document::Document;
 pub mod geometry;
 mod package;
 pub mod resources;
 pub mod spreads;
+pub mod story;
 pub mod xml;
 use crate::CancellationToken;
 pub use package::{MIMETYPE, Package};
@@ -17,7 +20,8 @@ use std::fmt;
 pub struct Limits {
     /// Maximum size of the original ZIP.
     pub max_archive_bytes: usize,
-    /// Maximum total declared expanded size.
+    /// Maximum declared expanded size and cumulative bytes read in one
+    /// operation, including repeated references to the same part.
     pub max_total_bytes: usize,
     /// Maximum expanded bytes in one member.
     pub max_part_bytes: usize,

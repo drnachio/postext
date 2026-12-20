@@ -28,7 +28,8 @@ raster = ["publication", "dep:resvg", "dep:image"]
 # IDML keeps both insertion order and lookup by InDesign Self. These
 # versions already occur in the workspace lockfile. No new XML runtime.
 indexmap = { version = "2", optional = true, features = ["serde"] }
-serde = { version = "1", optional = true, features = ["derive"] }
+# Style ranges and joined endnotes share immutable source values.
+serde = { version = "1", optional = true, features = ["derive", "rc"] }
 # Identify complete XML subtrees in large Word returns. No filesystem,
 # asynchronous runtime, encoding tables or serialization support.
 quick-xml = { version = "0.42.0", default-features = false, optional = true }

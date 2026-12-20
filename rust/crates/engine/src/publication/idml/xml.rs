@@ -181,10 +181,11 @@ pub(super) struct Budget<'a> {
     pub limits: Limits,
     pub cancel: &'a CancellationToken,
     nodes: usize,
+    pub remaining: usize,
 }
 impl<'a> Budget<'a> {
     pub fn new(limits: Limits, cancel: &'a CancellationToken) -> Self {
-        Self { limits, cancel, nodes: limits.max_nodes }
+        Self { limits, cancel, nodes: limits.max_nodes, remaining: limits.max_total_bytes }
     }
     fn charge(&mut self) -> Result<()> {
         self.nodes = self.nodes.checked_sub(1).ok_or_else(|| Error::new(Code::TooLarge, "XML node budget exceeded"))?;
@@ -201,7 +202,9 @@ impl<'a> Budget<'a> {
         Ok(element)
     }
     pub fn part(&mut self, pkg: &Package<'_>, name: &str) -> Result<Option<Part>> {
-        let Some(text) = pkg.text_with(name, self.cancel)? else { return Ok(None) };
+        let Some(text) = pkg.text_limited(name, self.cancel, self.limits.max_part_bytes, &mut self.remaining)? else {
+            return Ok(None);
+        };
         self.parse(&text).map(Some).map_err(|e| e.at(name))
     }
     fn parse(&mut self, text: &str) -> Result<Part> {

@@ -2684,3 +2684,27 @@ effects, an interactive state, custom alt text, inline unpadded image
 bytes, escaped links, non-orthogonal handles, reflections, page sides,
 missing and duplicate parts. A link name is display metadata. No URI
 is dereferenced during these checks.
+
+### In-memory IDML authoring document
+
+The owned `idml::Document` returns the full authoring tree, including
+the four destinations from stories, XMP title and author, XML properties,
+thread metadata, nonliteral characters, hidden ranges, change tracking,
+table spans, anchored shapes and nested notes. The eight Adobe archives
+agree field for field with both host projections, including every
+inline and the separate plain-text projection across 47 stories and 232
+top-level paragraphs. The [reopen driver](idml/reopen.py) also compares
+both complete models of each of the 19 ZIPs written by 1.x. All 19
+matched the Rust reader. This separates package fidelity from later
+interpretation of the stored content.
+
+`cargo test --locked -p postext-engine --test idml_package` includes a
+truncated text property, 180 nested footnotes, a 120-level group chain,
+note range reuse with local overrides, inserted and hidden conditional
+links, unknown ACE deduplication, nested tables, merged and graphic cells,
+and cancellation. It checks aggregate XML and decompression budgets,
+including aliases of a repeated part. The latter was a failing case
+before a separate remaining-byte counter was introduced. Optional XMP
+diagnostics cannot turn cancellation or resource exhaustion into success.
+The 1.x group descent stops after depth 64. Rust keeps the same prefix.
+No source fixture or expected projection was changed.

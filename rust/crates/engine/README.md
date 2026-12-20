@@ -1616,3 +1616,47 @@ authoring. A cycle terminates before revisiting a style. Missing resources
 produce warnings, and malformed, cancelled or over-budget reads return
 a typed error. Separate calls have independent XML budgets. The ZIP
 byte and member limits are checked at open time.
+
+### Read a complete editable IDML model
+
+A document owns its contents. Retain the package separately only when
+the application needs access to its original XML. Named resources,
+source-order stories, tables and pages are directly queryable.
+
+```rust
+use postext_engine::publication::idml::{self, Document, story::Inline};
+
+fn inspect(data: &[u8]) -> idml::Result<()> {
+    let doc = Document::read(data)?;
+    for page in doc.layout.pages() {
+        println!("{}  {} × {} pt", page.name, page.bounds.width(), page.bounds.height());
+    }
+    for story in doc.stories.values() {
+        println!("{}  {}", story.id, story.plain_text());
+        for p in &story.paragraphs {
+            for run in &p.runs {
+                for object in &run.content {
+                    if let Inline::Table { table } = object {
+                        if let Some(cell) = table.cell_at(0, 0) {
+                            println!("First cell spans {} columns", cell.col_span);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    for warning in doc.warnings {
+        eprintln!("{} {}", warning.code, warning.message);
+    }
+    Ok(())
+}
+```
+
+`Document::read_with` accepts a cancellation token and limits shared
+across the read. The model preserves original formatting alongside
+typed values. Character and paragraph ranges share their immutable
+properties. Endnotes without local text share the matched range in
+the endnote story. Use the structured inlines to read notes, variables,
+links, nonliteral characters, embedded objects and sparse table cells.
+The plain-text projection intentionally omits those objects. Ordinary
+pages have zero-based indexes, master pages have index −1.

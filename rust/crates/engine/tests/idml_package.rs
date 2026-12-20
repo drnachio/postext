@@ -341,3 +341,157 @@ fn authoring_geometry_respects_flattened_transforms_and_separate_handles() {
     assert!(rectangle(std::slice::from_ref(&path)).is_none());
     assert_eq!(path_extent(&[path], m), Some(b.transformed(m)));
 }
+
+fn stories_fixture(body: &[u8], notes: &[u8]) -> Vec<u8> {
+    let map = br#"<Document><idPkg:Story src="body.xml"/><idPkg:Story src="notes.xml"/></Document>"#;
+    let xmp = br#"<meta><dc:title><rdf:Alt><rdf:li> Title </rdf:li><rdf:li>other</rdf:li></rdf:Alt></dc:title>
+    <dc:creator><rdf:Seq><rdf:li>Writer</rdf:li></rdf:Seq></dc:creator></meta>"#;
+    stored(&[
+        ("designmap.xml", map),
+        ("body.xml", body),
+        ("notes.xml", notes),
+        ("META-INF/metadata.xml", xmp),
+        ("Links/a.png", &[0, 255, 1]),
+    ])
+}
+
+#[test]
+fn restores_ranges_after_notes_conditions_changes_and_tables() {
+    use postext_engine::publication::idml::{
+        Document,
+        story::{Change, Direction, Inline, Orientation, RowBand, Special, plain_text},
+    };
+    use std::sync::Arc;
+    let notes = br#"<Story Self="N" IsEndnoteStory="true">
+        <EndnoteRange SourceEndnote="i"><Content>One</Content><Br/><Content>Two</Content></EndnoteRange></Story>"#;
+    let body=br#"<idPkg:Story><Story Self="S" TrackChanges="true"><StoryPreference StoryDirection="RightToLeftDirection" StoryOrientation="Vertical"/>
+        <ParagraphStyleRange AppliedParagraphStyle="body">
+          <CharacterStyleRange AppliedCharacterStyle="em" AppliedConditions="n A%20B" ParagraphBreakType="NextColumn">
+            <Content>a<?ACE 8?>b&#x2028;c&#xad;&#x2011;&#x200b;</Content><Br/>
+            <Content>c<?ACE 101?><?ACE 101?></Content>
+            <HiddenText><Change ChangeType="InsertedText"><XMLElement MarkupTag="XMLTag/date">
+              <CrossReferenceSource Self="src" AppliedFormat="format"><Content>ref</Content></CrossReferenceSource>
+            </XMLElement></Change></HiddenText>
+            <ParagraphDestination Self="p" Name="target"/><Endnote Self="i"/><Endnote Self="i"/>
+            <Endnote Self="i"><Content>local</Content></Endnote>
+            <Table Self="t" HeaderRowCount="1" FooterRowCount="1">
+              <Column SingleColumnWidth="96"/><Row/><Row/><Row/>
+              <Cell Name="0:0" RowSpan="2"><Content>cell</Content><Table Self="inner"><Cell Name="invalid"><Content>d</Content></Cell></Table></Cell>
+              <Cell Name="0:2" CellType="GraphicTypeCell"><Rectangle Self="photo"/></Cell>
+            </Table><Content>after</Content>
+          </CharacterStyleRange>
+        </ParagraphStyleRange>
+    </Story></idPkg:Story>"#;
+    let doc = Document::read(&stories_fixture(body, notes)).unwrap();
+    assert_eq!(doc.title.as_deref(), Some("Title"));
+    assert_eq!(doc.author.as_deref(), Some("Writer"));
+    assert_eq!(doc.files["Links/a.png"], [0, 255, 1]);
+    assert_eq!(doc.warnings.iter().filter(|w| w.code == "unknownSpecialCharacter").count(), 1);
+    assert_eq!(doc.design.destinations["p"].story.as_deref(), Some("S"));
+    let s = &doc.stories["S"];
+    assert_eq!(s.direction, Direction::Rtl);
+    assert_eq!(s.orientation, Orientation::Vertical);
+    assert_eq!(s.plain_text(), "a\tb\nc\u{2011}\ncrefafter");
+    assert_eq!(s.paragraphs[0].break_after.as_deref(), Some("NextColumn"));
+    let r = &s.paragraphs[1].runs;
+    assert!(Arc::ptr_eq(&s.paragraphs[0].props, &s.paragraphs[1].props));
+    assert!(Arc::ptr_eq(&s.paragraphs[0].runs[0].props, &r[0].props));
+    assert!(matches!(&r[0].content[1],Inline::Special{character:Special::Unknown,code:Some(v)}if v=="101"));
+    assert_eq!(r[1].link_source.as_deref(), Some("src"));
+    assert_eq!(r[1].change, Some(Change::Inserted));
+    assert_eq!(r[1].tags, ["date"]);
+    assert_eq!(r[1].conditions, ["A B"]);
+    assert_eq!(r[1].hidden, Some(true));
+    assert_eq!(r[2].hidden, None);
+    let [
+        Inline::Destination { .. },
+        Inline::Endnote { paragraphs: a, .. },
+        Inline::Endnote { paragraphs: b, .. },
+        Inline::Endnote { paragraphs: c, .. },
+        Inline::Table { table },
+        Inline::Text { .. },
+    ] = r[2].content.as_slice()
+    else {
+        panic!()
+    };
+    assert!(Arc::ptr_eq(a, b));
+    assert_eq!(plain_text(a), "One\nTwo");
+    assert_eq!(plain_text(c), "local");
+    assert_eq!(table.body_rows, 1);
+    assert_eq!(table.row_band(0), RowBand::Header);
+    assert_eq!(table.row_band(1), RowBand::Body);
+    assert_eq!(table.row_band(2), RowBand::Footer);
+    assert_eq!(table.cell_at(0, 2).unwrap().items[0].id, "photo");
+    let merged = table.cell_at(0, 1).unwrap();
+    assert_eq!(merged.row, 0);
+    assert_eq!(plain_text(&merged.paragraphs), "cell");
+    let Inline::Table { table: inner } = &merged.paragraphs[0].runs[0].content[1] else { panic!() };
+    assert_eq!(plain_text(&inner.cell_at(0, 0).unwrap().paragraphs), "d");
+}
+
+#[test]
+fn handles_deep_note_input_incomplete_content_and_shared_document_limits() {
+    use postext_engine::publication::idml::{Document, story::Inline};
+    let mut body = String::from("<Story Self='s'>");
+    body.push_str(&"<Footnote>".repeat(180));
+    body.push_str("<Content>inner</Content>");
+    body.push_str(&"</Footnote>".repeat(180));
+    body.push_str("<Content>visible");
+    let input = stories_fixture(body.as_bytes(), b"<empty/>");
+    let doc = Document::read(&input).unwrap();
+    assert_eq!(doc.stories["s"].plain_text(), "visible");
+    let mut para = &doc.stories["s"].paragraphs;
+    for _ in 0..180 {
+        let Inline::Footnote { paragraphs } = &para[0].runs[0].content[0] else { panic!() };
+        para = paragraphs;
+    }
+    assert!(matches!(&para[0].runs[0].content[0],Inline::Text{text} if text=="inner"));
+    assert!(doc.warnings.iter().any(|w| w.code == "emptyPart"));
+    let cancel = CancellationToken::new();
+    let limits = Limits { max_nodes: 190, ..Limits::default() };
+    let pkg = Package::open(&input).unwrap();
+    assert!(pkg.xml("body.xml", limits, &cancel).is_ok());
+    assert_eq!(pkg.document(limits, &cancel).unwrap_err().code, Code::TooLarge);
+    cancel.cancel();
+    assert_eq!(Document::read_with(&input, Limits::default(), &cancel).unwrap_err().code, Code::Cancelled);
+}
+#[test]
+fn deeply_grouped_spread_is_bounded() {
+    use postext_engine::publication::idml::Document;
+    let mut source = String::from("<Spread Self='s'>");
+    source.push_str(&"<Group>".repeat(120));
+    source.push_str("<Rectangle/>");
+    source.push_str(&"</Group>".repeat(120));
+    source.push_str("</Spread>");
+    let input =
+        stored(&[("designmap.xml", br#"<Document><idPkg:Spread src="s"/></Document>"#), ("s", source.as_bytes())]);
+    let doc = Document::read(&input).unwrap();
+    let mut count = 0;
+    let mut items = &doc.layout.spreads[0].items;
+    while let Some(item) = items.first() {
+        count += 1;
+        items = &item.children;
+    }
+    assert_eq!(count, 66);
+}
+
+#[test]
+fn shared_read_budget_includes_repeated_xml_and_optional_metadata() {
+    use postext_engine::publication::idml::Document;
+    let design = br#"<Document><idPkg:Story src="s.xml"/><idPkg:Story src="./s.xml"/></Document>"#;
+    let story = br#"<Story Self="s"><Content>One</Content></Story>"#;
+    let data = stored(&[("designmap.xml", design), ("s.xml", story)]);
+    let limits = Limits { max_total_bytes: design.len() + story.len(), ..Limits::default() };
+    let cancel = CancellationToken::new();
+    let pkg = Package::open_with(&data, limits, &cancel).unwrap();
+    assert_eq!(pkg.document(limits, &cancel).unwrap_err().code, Code::TooLarge);
+    let read = Document::read(&data).unwrap();
+    assert_eq!(read.stories.len(), 1);
+    assert_eq!(read.warnings.last().unwrap().code, "duplicateId");
+    let metadata = br#"<meta><title><li>Data</li></title></meta>"#;
+    let data = stored(&[("designmap.xml", MAP), ("META-INF/metadata.xml", metadata)]);
+    let limits = Limits { max_nodes: 4, ..Limits::default() };
+    let err = Document::read_with(&data, limits, &cancel).unwrap_err();
+    assert_eq!(err.code, Code::TooLarge);
+    assert_eq!(err.part.as_deref(), Some("META-INF/metadata.xml"));
+}

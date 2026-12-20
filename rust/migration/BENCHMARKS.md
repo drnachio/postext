@@ -3243,3 +3243,54 @@ fell 12.26% and it requested 94,755 allocations (−31.74%) totaling
 peak 8,368 KiB, binary 830,944 bytes. Times describe this run. The
 request counts measure the direct effect of removing copies. Directory,
 design, resources and all computed style fields still matched exactly.
+
+### Owned IDML model
+
+The [first complete read](baseline/idml/model-first-rust.json) added
+`Document::read_with` on the original input bytes to the eight-case
+probe. The sum-by-index p50 / p95 / p99 was 21.8721 / 25.6975 /
+27.2819 ms, with 192,833 allocation requests and 25,306,208 requested
+bytes at p50. Largest RSS at the resident marker was 9,928,704 bytes,
+peak 9,936 KiB, binary 1,133,680 bytes. The process also visits the
+partial entry points before timing a fresh full read. Cargo runs the
+probe as a separate executable only during development. Applications
+call the library in process.
+
+### Reopening 1.x IDML jobs
+
+The following measures reading from bytes, with no VDT composition,
+writing, conversion to Markdown, export or JSON timing. Use the
+directories written by `publish.mjs`. The Node scripts check all three
+frozen writer manifests. Rust runs once per file with an empty PATH,
+while each Node process visits all 19 cases. Output validation checks
+every field against the two digest-verified control sets.
+
+```sh
+models=$(mktemp -d)
+for backend in wasm native; do
+  POSTEXT_ENGINE=$backend POSTEXT_THREADS=1 node --max-old-space-size=8192 \
+    rust/migration/idml/reopen.mjs "$controls/$backend" "$models/$backend" \
+    > "$models/reopen-$backend.json"
+done
+diff -qr "$models/wasm" "$models/native"
+python3 -B rust/migration/idml/reopen.py "$controls/wasm" "$models/wasm" "$models/rust" \
+  > "$models/reopen-rust.json"
+```
+
+Initial sample of 11 observations including the first. Each pair is
+median / maximum milliseconds. The machine was shared with unrelated
+rendering tasks, so retain these observations as a check of scale.
+The sample is too small to estimate p99. For 101 observations add
+`--long` to both Node commands and `--iterations 101` to Python.
+
+| Pages | [TS + WASM](baseline/idml/reopen-wasm.json) | [TS + N-API](baseline/idml/reopen-native.json) | [Rust](baseline/idml/reopen-rust.json) | Rust p50 requests / bytes | Rust peak KiB |
+| ---: | --- | --- | --- | --- | ---: |
+| 100 | 18.638 / 37.538 | 9.184 / 13.450 | 7.775 / 11.431 | 59,037 / 8,535,921 | 10,224 |
+| 500 | 45.088 / 69.444 | 40.958 / 66.768 | 36.997 / 43.725 | 284,465 / 40,934,099 | 33,568 |
+| 1,000 | 77.141 / 91.538 | 89.546 / 102.167 | 69.132 / 92.373 | 566,229 / 81,407,156 | 63,488 |
+| 5,000 | 398.094 / 503.011 | 449.530 / 541.799 | 327.057 / 397.104 | 2,820,260 / 402,949,079 | 342,528 |
+
+Peak includes serialization for checking. Node process peaks across all
+19 models were 825,504 and 938,176 KiB respectively, including retained
+earlier values and the JS runtime. Differences in process lifetimes
+preclude a direct memory savings estimate.

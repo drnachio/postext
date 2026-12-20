@@ -27,8 +27,8 @@ def digest(path):
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 
-def run(binary, src, dest, n):
-    with subprocess.Popen([binary, src, dest, str(n)], env={"PATH": ""}, stdin=subprocess.PIPE,
+def run(binary, src, dest, n, flags=()):
+    with subprocess.Popen([binary, src, dest, str(n), *flags], env={"PATH": ""}, stdin=subprocess.PIPE,
                           stdout=subprocess.PIPE) as proc:
         if proc.stdout.readline() != b"@resident\n":
             raise RuntimeError(f"probe failed on {src}")
@@ -84,6 +84,8 @@ def verify(control, name, dest):
     yield from compare({k: model[k] for k in RESOURCES}, got("resources"), f"{name}.resources")
     yield from compare({k: model[k] for k in ("masterSpreads", "spreads")}, got("spreads"), f"{name}.spreads")
     yield from compare(model["warnings"], got("warnings"), f"{name}.warnings")
+    yield from compare(model, got("model"), f"{name}.model")
+    yield from compare([s["text"] for s in expected("formats")], got("text"), f"{name}.text")
     yield from compare(expected("styles"), got("styles"), f"{name}.styles")
 
 

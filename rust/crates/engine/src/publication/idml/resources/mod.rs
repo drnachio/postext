@@ -23,6 +23,19 @@ impl Properties {
             .collect();
         Self { attrs: el.attrs.clone(), properties }
     }
+    pub(in super::super) fn take_range(el: &mut Element) -> Self {
+        let attrs = std::mem::take(&mut el.attrs);
+        let mut properties = IndexMap::new();
+        if let Some(i) =
+            el.children.iter().position(|v| matches!(v,super::xml::Node::Element(e) if e.local()=="Properties"))
+            && let super::xml::Node::Element(group) = el.children.remove(i)
+        {
+            for child in group.into_elements() {
+                properties.insert(child.local().to_owned(), child);
+            }
+        }
+        Self { attrs, properties }
+    }
     pub(in super::super) fn from_owned(mut el: Element, include_frame: bool) -> Self {
         let attrs = std::mem::take(&mut el.attrs);
         let mut group = None;

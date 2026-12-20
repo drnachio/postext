@@ -113,9 +113,23 @@ impl<'a> Package<'a> {
     }
     /// Read and verify a single member with cancellation between chunks.
     pub fn bytes_with(&self, name: &str, cancel: &CancellationToken) -> Result<Option<Vec<u8>>> {
+        let mut left = usize::MAX;
+        self.bytes_limited(name, cancel, usize::MAX, &mut left)
+    }
+    pub(super) fn bytes_limited(
+        &self,
+        name: &str,
+        cancel: &CancellationToken,
+        max_part: usize,
+        left: &mut usize,
+    ) -> Result<Option<Vec<u8>>> {
         checkpoint(cancel)?;
         let key = path(name).ok_or_else(|| Error::new(Code::UnsafePath, "path leaves the package").at(name))?;
         let Some(member) = self.entries.get(&key) else { return Ok(None) };
+        if member.size() > max_part || member.size() > *left {
+            return Err(Error::new(Code::TooLarge, "expanded bytes exceed read budget").at(&key));
+        }
+        *left -= member.size();
         let malformed = || Error::new(Code::Malformed, "invalid compressed data or checksum").at(&key);
         let mut reader = member.reader(self.bytes).map_err(|_| malformed())?;
         let mut data = Vec::new();
@@ -138,7 +152,17 @@ impl<'a> Package<'a> {
         self.text_with(name, &CancellationToken::new())
     }
     pub(super) fn text_with(&self, name: &str, cancel: &CancellationToken) -> Result<Option<String>> {
-        self.bytes_with(name, cancel)?
+        let mut left = usize::MAX;
+        self.text_limited(name, cancel, usize::MAX, &mut left)
+    }
+    pub(super) fn text_limited(
+        &self,
+        name: &str,
+        cancel: &CancellationToken,
+        max_part: usize,
+        left: &mut usize,
+    ) -> Result<Option<String>> {
+        self.bytes_limited(name, cancel, max_part, left)?
             .map(|b| {
                 let mut s = String::from_utf8(b).map_err(|_| Error::new(Code::Malformed, "invalid UTF-8").at(name))?;
                 if s.starts_with('\u{feff}') {
