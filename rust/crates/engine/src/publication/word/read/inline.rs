@@ -1,18 +1,14 @@
 //! Inline conversion keeps formatting runs separate from structural
 //! delimiters until the complete paragraph can be inspected.
+pub(super) use super::super::super::literal::guard;
+use super::super::super::literal::{bracketed, escape_between, url, word};
 use super::Flags;
-use unicode_script::{Script, UnicodeScript};
 #[derive(Default)]
 pub(super) struct Runs(Vec<Run>);
 struct Run {
     text: String,
     flags: Flags,
     raw: bool,
-}
-fn word(c: char) -> bool {
-    c == '_'
-        || (c.is_alphanumeric()
-            && !matches!(c.script(), Script::Han | Script::Hiragana | Script::Katakana | Script::Hangul))
 }
 fn plain(r: &Run) -> bool {
     !r.raw && r.flags.href.is_empty() && r.flags.script.is_empty() && r.flags.style.is_empty()
@@ -131,76 +127,8 @@ impl Runs {
         trimmed.into()
     }
 }
-pub(super) fn guard(text: &str) -> String {
-    let rest = text.trim_start_matches(|c: char| c.is_ascii_digit() || matches!(c,'٠'..='٩'|'۰'..='۹'));
-    let level = text.bytes().take_while(|b| *b == b'#').count();
-    let trap = rest.len() < text.len()
-        && rest.strip_prefix(['.', ')']).is_some_and(|t| t.starts_with(char::is_whitespace))
-        || (1..=6).contains(&level) && text[level..].starts_with(char::is_whitespace)
-        || text.strip_prefix(['-', '+', '*']).is_some_and(|s| s.starts_with(char::is_whitespace))
-        || [">", ":::", "::resource", "$$"].iter().any(|s| text.starts_with(s))
-        || text.starts_with("[^") && text.contains("]:");
-    if trap { format!("\u{2060}{text}") } else { text.into() }
-}
 pub(in super::super) fn escape(text: &str) -> String {
-    let mut out = String::new();
-    let mut last = None;
-    let mut chars = text.char_indices().peekable();
-    while let Some((i, c)) = chars.next() {
-        let next = chars.peek().map(|(_, c)| *c);
-        if matches!(c, '*' | '^' | '~' | '$' | '\x60')
-            || c == '_' && !(last.is_some_and(word) && next.is_some_and(word))
-        {
-            out.push('\\');
-        }
-        out.push(c);
-        if c == ']' && next == Some('(')
-            || c == ':'
-                && !matches!(last, Some('\\' | ':'))
-                && next.is_some_and(|v| v.is_ascii_lowercase())
-                && text[i + 1..]
-                    .trim_start_matches(|c: char| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
-                    .starts_with(['[', '{'])
-        {
-            out.push('\u{2060}');
-        }
-        last = Some(c);
-    }
-    out
-}
-fn url(href: &str) -> String {
-    let mut depth = 0_i64;
-    let ok = href.chars().all(|c| {
-        depth += match c {
-            '(' => 1,
-            ')' => -1,
-            _ => 0,
-        };
-        depth >= 0
-    }) && depth == 0;
-    let mut out = String::new();
-    for c in href.trim().chars() {
-        if c.is_whitespace() {
-            out.push_str("%20");
-        } else if matches!(c, '$' | '\\' | '<' | '>') || !ok && matches!(c, '(' | ')') {
-            out.push_str(&format!("%{:02X}", c as u32));
-        } else {
-            out.push(c);
-        }
-    }
-    out
-}
-fn bracketed(s: &str) -> String {
-    let mut out = String::new();
-    let mut escaped = false;
-    for c in s.chars() {
-        if c == ']' && !escaped {
-            out.push('\\');
-        }
-        out.push(c);
-        escaped = c == '\\' && !escaped;
-    }
-    out
+    escape_between(text, None, None)
 }
 fn key(f: &Flags, depth: u8) -> &str {
     match depth {

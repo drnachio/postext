@@ -2,6 +2,8 @@
 //! publication. Inspect [Plan] before deciding whether to preserve the
 //! page designs or to reflow the stories.
 mod editions;
+mod escape;
+pub use escape::{escape_story, guard_block_start};
 mod looks;
 mod palette;
 mod plan;
