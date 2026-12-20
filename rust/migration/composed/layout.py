@@ -23,7 +23,8 @@ def main():
     group.add_argument("--bound", type=Path, help="additional host trace with explicit font substitutions")
     group.add_argument("--jumps", action="store_true", help="use named-page controls with explicit fonts")
     group.add_argument("--spacing", action="store_true", help="use list, quotation and spacing controls")
-    parser.add_argument("--measure", action="store_true", help="time selected jump or spacing cases")
+    group.add_argument("--figures", action="store_true", help="use chapter wording and figure style controls")
+    parser.add_argument("--measure", action="store_true", help="time selected authored cases")
     parser.add_argument("--authored", action="store_true", help="require all 23 authored jump controls")
     parser.add_argument("--placed", action="store_true", help="require the first 25 placements in the pinned input order")
     parser.add_argument("--read", action="store_true", help="read a captured trace as the second argument")
@@ -35,15 +36,16 @@ def main():
         parser.error("--only cannot select a subset of a benchmark or acceptance suite")
     if opt.authored and not opt.jumps:
         parser.error("--authored needs --jumps")
-    if opt.measure and not (opt.jumps or opt.spacing):
-        parser.error("--measure needs --jumps or --spacing")
-    if not (opt.jumps or opt.spacing):
+    if opt.measure and not (opt.jumps or opt.spacing or opt.figures):
+        parser.error("--measure needs --jumps, --figures or --spacing")
+    if not (opt.jumps or opt.spacing or opt.figures):
         verify(opt.out, opt.out.name)
     target = opt.out
     command = [opt.binary]
-    if opt.bound or opt.jumps or opt.spacing:
+    if opt.bound or opt.jumps or opt.spacing or opt.figures:
         target = opt.bound or opt.out
-        pinned = "spacing.sha256" if opt.spacing else "jumps.sha256" if opt.jumps else "bound.sha256"
+        suite = "figures" if opt.figures else "spacing" if opt.spacing else "jumps" if opt.jumps else "bound"
+        pinned = suite + ".sha256"
         for line in (BASE / pinned).read_text().splitlines():
             expected, file = line.split()
             assert digest((target / file).read_bytes()) == expected, file
@@ -61,15 +63,16 @@ def main():
     if opt.read:
         data = opt.binary.read_bytes()
     else:
-        if opt.measure and opt.spacing:
+        if opt.measure and (opt.spacing or opt.figures):
             # The original release probe uses the case key solely to
             # select timing slots. Keep every input to open() unchanged.
-            slots = {"quote":"short", "numbered-across-ten":"split", "collapsed-larger":"double"}
+            slots = ({"quote":"short", "numbered-across-ten":"split", "collapsed-larger":"double"} if opt.spacing
+                     else {"catalog":"short", "figure-lines":"split", "mixed-language":"double"})
             source = b"".join(row.replace(json.dumps(key).encode(), json.dumps(slots[key]).encode(), 1) + b"\n"
                               if (key := json.loads(row)["key"]) in slots else row + b"\n"
                               for row in traces(opt.out / "inputs.ndjson"))
         data = subprocess.check_output(command, input=source, env={"PATH": ""})
-        if opt.measure and opt.spacing:
+        if opt.measure and (opt.spacing or opt.figures):
             names = {name: key for key, name in slots.items()}
             rows = []
             for row in map(json.loads, data.split(b"\n")[:-1]):

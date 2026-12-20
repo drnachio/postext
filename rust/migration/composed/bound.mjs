@@ -40,6 +40,9 @@ writeFileSync(assets('aliases.json'),JSON.stringify(faces)+'\n');
 if (process.argv.includes('--objects')) {
   const { run } = await import('./objects.mjs');
   run(p,src,assets);
+} else if (process.argv.includes('--figures')) {
+  const { run } = await import('./figures.mjs');
+  run(p,src,assets);
 } else if (process.argv.includes('--spacing')) {
   const { run } = await import('./spacing.mjs');
   run(p,src,assets);

@@ -28,15 +28,19 @@ def main():
     parser.add_argument("--require", action="append", default=[])
     parser.add_argument("--strict", action="store_true")
     parser.add_argument("--only", action="append", default=[], help="run one verified case key (repeatable)")
+    parser.add_argument("--figures", action="store_true", help="use figure controls derived from the verified host")
     args = parser.parse_args()
     if args.only and args.strict:
         parser.error("--strict always checks the complete corpus")
     verify(args.out, args.out.name)
-    for pin in (BASE / "objects.sha256").read_text().splitlines():
+    suite = "figures" if args.figures else "objects"
+    for pin in (BASE / (suite + ".sha256")).read_text().splitlines():
         checksum, name = pin.split()
         assert digest((args.objects / name).read_bytes()) == checksum, name
-    reference = list(map(json.loads, traces(args.objects / "expected.ndjson")))
-    reference, source = select_cases(reference, args.out / "inputs.ndjson", args.only)
+    name = "fields.ndjson" if args.figures else "expected.ndjson"
+    reference = list(map(json.loads, traces(args.objects / name)))
+    entry = args.objects if args.figures else args.out
+    reference, source = select_cases(reference, entry / "inputs.ndjson", args.only)
     if args.read:
         data = args.binary.read_bytes()
     else:

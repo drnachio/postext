@@ -4404,3 +4404,67 @@ use fresh pairs to study throughput. Requested bytes include reallocations.
 | Quotation | 4.686 / 81.288 / 101.938 | 2.042 / 62.793 / 98.982 | .933 / 36.855 / 89.574 | 523 / 147,766 |
 | 75 px and 30 px | 7.740 / 70.759 / 107.235 | 1.868 / 81.688 / 125.807 | 1.876 / 67.782 / 82.201 | 446 / 127,954 |
 | Numbers 8 through 11 | 3.683 / 65.377 / 91.649 | 1.788 / 82.704 / 114.194 | 33.053 / 130.802 / 165.935 | 664 / 141,658 |
+
+### Repeating the placement measurements after contention (#2446, #2474)
+
+Same M4, binaries and commands. The four unrelated video encoders had
+finished. [New linked runs](results/composed/linked-repeat.ndjson)
+retain all eight samples for first and full layout (one per size and
+density) and 101 samples per query after five warm-ups. For 5,000 pages
+and one jump the first page took 25.52 ms, full layout 134.32 ms.
+For 4,999 jumps those values were 88.50 and 240.88 ms. The two
+indexed lookups still allocated nothing.
+
+| Links in 5,000 pages | Scan p50 / p95 / p99 µs | Index p50 / p95 / p99 µs |
+| ---: | ---: | ---: |
+| 1 | 33.375 / 34.458 / 34.792 | .125 / .167 / .167 |
+| 4,999 | 33.542 / 34.125 / 34.416 | .166 / .167 / .208 |
+
+The [first post-change spacing run](results/composed/spacing-rust.ndjson)
+has different load from its control. A fresh paired run follows, with
+unchanged trace hashes. Times are ms p50 / p95 / p99 over 101 warm
+calls. Rust composes an open project, the 1.x JS controller builds from
+the source request. In this small list the Rust path remains slower in
+wall time even though requests fell from 664 to 641 (141,658 to
+123,958 requested bytes) and all the compared geometry now agrees.
+
+| Control | [1.x WASM](baseline/composed/spacing-repeat-wasm.ndjson) | [1.x Node native](baseline/composed/spacing-repeat-native.ndjson) | [bc77a05a9](baseline/composed/spacing-repeat-rust.ndjson) | [177663c4f](results/composed/spacing-repeat-rust.ndjson) |
+| --- | ---: | ---: | ---: | ---: |
+| Quotation | .363 / .867 / 1.289 | .365 / .968 / 1.399 | .377 / .393 / .402 | .374 / .384 / .386 |
+| Collapsed margins | .347 / .465 / 1.452 | .349 / .451 / 1.369 | .706 / .733 / .757 | .699 / .725 / .732 |
+| Numbers 8 through 11 | .338 / .549 / 1.653 | .345 / .578 / .651 | 2.613 / 3.242 / 4.620 | 2.748 / 3.856 / 5.814 |
+
+### Figure words, labels and notes (#2474)
+
+Use the original output directory from the placement controls and a
+release build of `composed_layout` as above. The figure suite checks
+the placeholder and the independent field model in two invocations.
+A failed comparison exits with status 1. The optional `--only KEY`
+selects a case after validating the entire input and reference.
+Acceptance runs and benchmarks must include the complete input.
+
+```sh
+for be in wasm native; do
+  POSTEXT_ENGINE="$be" POSTEXT_THREADS=1 node rust/migration/composed/bound.mjs \
+    "$out/$be" "$out/figures-$be" --figures
+done
+for file in inputs.ndjson expected.ndjson fields.ndjson aliases.json; do
+  cmp "$out/figures-wasm/$file" "$out/figures-native/$file"
+done
+python3 -B rust/migration/composed/layout.py "$out/figures-wasm" "$bin" \
+  --figures --measure --report "$out/figure-gaps.json"
+python3 -B rust/migration/composed/objects.py "$out/wasm" "$out/figures-wasm" \
+  "$bin" --figures --strict --report "$out/field-gaps.json"
+```
+
+Both 1.x hosts agree on the [four pinned files](baseline/composed/figures.sha256).
+The pre-wording release runner agrees on 0/23 frame projections and
+2/23 inner records. Its very short times on figure fences reflect work
+it skipped, including setting the actual caption. Do not compare them
+as equivalent throughput. Same warm-up and sampling rules, ms.
+
+| Control | [1.x WASM](baseline/composed/figures-wasm.ndjson) | [1.x Node native](baseline/composed/figures-native.ndjson) | [Rust before](baseline/composed/figures-rust.ndjson) | Rust requests / bytes p50 |
+| --- | ---: | ---: | ---: | ---: |
+| Catalog only | .391 / 1.008 / 1.583 | .397 / 1.091 / 1.909 | .694 / .741 / .754 | 489 / 207,905 |
+| Figure fields | .343 / .422 / 1.714 | .351 / .540 / 1.921 | .010 / .011 / .011 | 272 / 41,491 |
+| Mixed language | .347 / .516 / 2.982 | .355 / .514 / .641 | .010 / .011 / .011 | 278 / 43,079 |

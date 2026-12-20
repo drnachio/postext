@@ -3529,3 +3529,31 @@ differences in the position of whole tables contribute to the remaining
 382 comparisons. The probe pairs occurrences by resource ID and field
 name, checks order separately and reports unmatched items even when a
 resource has no text.
+
+### Chapter-local artwork text and frame exchange (177663c4f)
+
+[ADR 080](DECISIONS.md#080--resolve-a-figures-wording-in-the-source-chapter)
+separates the exchange placeholder from the actual resource line, cell
+and image geometry. The [paired controls](BENCHMARKS.md#figure-words-labels-and-notes-2474)
+exercise both arrays. The probe visits caption, note and cell arrays in
+exchange field order, independently of native paint and logical order.
+
+With the explicit font assignments, 27/61 frame projections now match,
+including the 15-page imported book and the links and notes import.
+The named-page controls match 24/25 including all 23 authored jumps.
+The original-font run remains at 25/61. There are 3,010 open frame
+comparisons with the substitutions and 4,444 without. In the first
+run, three counts by case and check kind increased (one source start,
+one line array and one range array). Do not use the aggregate count
+as a monotonic gate.
+
+The independent resource probe now pairs all 112 expected field lines,
+106 with the same text and 45 with the same box. 51/59 cell rectangles
+and 54/170 artwork or table rectangles match. 116 excess lines in six
+captions of the vertical Japanese and Chinese books bring the open
+inner comparisons to 401. Their narrow frames currently take a
+one-pixel image dimension. The old runner omitted the captions.
+Across the additional 23 figure controls, Rust now matches four
+complete frame projections and four inner records. The remaining
+differences include derived note sizes, type-level caption styles,
+above-image placement and isolated labels.

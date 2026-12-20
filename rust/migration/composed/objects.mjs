@@ -2,7 +2,7 @@
 // line. Capture cells even when empty, including merged cells.
 import { appendFileSync } from 'node:fs';
 
-function geometry(p, page, frame, block) {
+export function geometry(p, page, frame, block) {
   const r = block.resourceBlock;
   const inner = b => r.rotation ? b : {...b,x:b.x+block.bbox.x,y:b.y+block.bbox.y};
   const pageBox = b => p.flowRectToPage(page,p.resourceBlockRectToPage(r,b));
