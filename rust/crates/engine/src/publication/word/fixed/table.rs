@@ -6,7 +6,7 @@ use super::{
     twips,
 };
 use crate::{
-    BlockKind, Color, Fragment, Rect,
+    Color, Fragment, PlacedLine, Rect,
     markup::Text,
     vdt::{Cell, Table, TableRules},
 };
@@ -104,6 +104,43 @@ fn shading(table: &Table) -> Vec<(Color, Rect)> {
     out
 }
 
+// Word permits a distinct first-line indent, followed by one indent
+// shared by all later lines. A new pitch or another change of start
+// position requires a new paragraph, not a third forced line break.
+// Derive pitch from rounded baseline positions to avoid cumulative drift.
+fn groups(lines: &[PlacedLine], dpi: f64, mut emit: impl FnMut(usize, usize, i64) -> Result<()>) -> Result<()> {
+    let first = &lines[0];
+    let mut height = lines
+        .get(1)
+        .map(|l| twips(l.baseline() - first.baseline(), dpi))
+        .filter(|n| (20..=31680).contains(n))
+        .unwrap_or_else(|| twips(first.line.height, dpi).clamp(20, 31680));
+    let mut base = first.baseline();
+    let mut top = -0.8 * height as f64;
+    let mut from = 0;
+    for (i, line) in lines.iter().enumerate().skip(1) {
+        top += height as f64;
+        let mut h = ((twips(line.baseline() - base, dpi) as f64 - top) * 1.25).round() as i64;
+        let reset = !(20..=31680).contains(&h) || line.baseline() <= lines[i - 1].baseline();
+        if reset {
+            h = h.clamp(20, 31680);
+            base = line.baseline();
+            top = -0.8 * h as f64;
+        }
+        let edge = |l: &PlacedLine| if l.line.rtl { l.advance_bounds().right() } else { l.origin().x };
+        if reset
+            || h != height
+            || line.line.rtl != lines[from].line.rtl
+            || (i > from + 1 && (edge(line) - edge(&lines[from + 1])).abs() >= 0.05)
+        {
+            emit(from, i, height)?;
+            from = i;
+        }
+        height = h;
+    }
+    emit(from, lines.len(), height)
+}
+
 impl PageWriter<'_, '_> {
     fn cell(&mut self, xml: &mut String, f: &Fragment, c: &Cell) -> Result<()> {
         let lines = &f.lines[c.lines.clone()];
@@ -121,25 +158,51 @@ impl PageWriter<'_, '_> {
         };
         let size = first.line.runs.first().map_or(first.line.height, |r| r.size);
         let ctx = Content { text: Some(text), offset: 0, note_prefix: 0, size, role: "cell" };
-        let (body, log) = self.lines(lines, &ctx)?;
-        let (open, close) = if let Some(id) = f.anchor.as_deref().or_else(|| match &self.view.block(f.block)?.kind {
-            BlockKind::Resource(key) => Some(key.as_ref()),
-            _ => None,
-        }) && let Some(column) = c.source_column
-            && let Some(res) = self.view.document().resource(id)
+        let mut log = super::super::map::Fragment::default();
+        let mut open_at = 0;
+        groups(lines, self.dpi, |from, to, pitch| {
+            let head = &lines[from];
+            let rtl = head.line.rtl;
+            let indent = |l: &PlacedLine| {
+                if rtl { c.bounds.right() - l.advance_bounds().right() } else { l.origin().x - c.bounds.x }
+            };
+            let start = indent(head);
+            let rest = indent(&lines[(from + 1).min(to - 1)]);
+            let gap = if from == 0 {
+                twips(head.baseline() - c.bounds.y - 0.8 * pitch as f64 * self.dpi / 1440., self.dpi).max(0)
+            } else {
+                xml.push_str("</w:p>");
+                0
+            };
+            let offsets = [twips(rest, self.dpi), 0, twips(start - rest, self.dpi)];
+            xml.push_str(&paragraph("Cell", pitch, rtl, "left", offsets, gap)?);
+            if from == 0 {
+                open_at = xml.len();
+            }
+            for (i, l) in lines[from..to].iter().enumerate() {
+                if i != 0 {
+                    xml.push_str("<w:r><w:br/></w:r>");
+                }
+                if from + i != 0 {
+                    log.unit(None);
+                    log.text.push('\n');
+                }
+                self.line(xml, &mut log, l, &ctx)?;
+            }
+            Ok(())
+        })?;
+        let (open, close) = if let Some(column) = c.source_column
+            && let Some(id) = self.review_resource(f)?
         {
-            self.writer.review.resource(self.view.document(), res)?;
             let block = format!("r{id}:cell:{}:{column}", c.row);
-            let target = json!({"kind":"resource","resourceId":id,"field":"cell","row":c.row,"col":column});
+            let target = json!({"kind":"resource","resourceId":id.as_ref(),"field":"cell","row":c.row,"col":column});
             self.bookmark(log, block, self.chapter_base + f.block.chapter, "cell", Some(target))?
         } else {
             Default::default()
         };
-        let indent = twips(first.origin().x - c.bounds.x, self.dpi).max(0);
-        let gap = twips(first.bounds.y - c.bounds.y, self.dpi).max(0);
-        let pitch = twips(first.line.height, self.dpi).clamp(20, 31680);
-        xml.push_str(&paragraph("Cell", pitch, first.line.rtl, "left", [indent, 0, 0], gap)?);
-        write!(xml, "{open}{body}{close}</w:p>")?;
+        // All paragraphs are one field in the review map.
+        xml.insert_str(open_at, &open);
+        write!(xml, "{close}</w:p>")?;
         Ok(())
     }
 

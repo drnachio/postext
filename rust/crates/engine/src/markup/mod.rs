@@ -90,7 +90,7 @@ impl Parser {
     /// Source positions are relative to the beginning of the snippet.
     pub fn snippet(raw: &str, config: &Value) -> Text {
         let mut item = Block::new(BlockKind::Paragraph, Offset::default());
-        inline::read(&mut item, raw, 0, &Options::new(config));
+        inline::read_snippet(&mut item, raw, &Options::new(config));
         item.text
     }
 
@@ -118,20 +118,32 @@ impl Parser {
     /// Parse one selected chapter, in the project's rule context.
     pub fn chapter(&mut self, book: &Document, index: usize) -> Result<ParsedChapter> {
         let chapter = book.chapter(index).ok_or(Error::InvalidPosition)?;
-        self.read_with_book(index, &chapter.source, book.config(), Some(book))
+        self.read_with_book(index, &chapter.source, Options::new(book.config()), Some(book))
     }
 
     /// Parse raw source with explicit editorial settings.
     pub fn read(&mut self, chapter: usize, source: &Source, config: &Value) -> Result<ParsedChapter> {
-        self.read_with_book(chapter, source, config, None)
+        self.read_with_book(chapter, source, Options::new(config), None)
     }
+    // Flowing manuscripts keep the authored pipe syntax as paragraphs.
+    // Retain normal inline parsing and both source coordinates, without
+    // turning the same text back into a synthetic project resource.
+    #[cfg(feature = "publication")]
+    pub(crate) fn prose(&mut self, chapter: usize, source: &Source, config: &Value) -> Result<ParsedChapter> {
+        let mut options = Options::new(config);
+        options.flags &= !OPT_GFM;
+        options.space_breaks = false;
+        self.read_with_book(chapter, source, options, None)
+    }
+
     fn read_with_book(
         &mut self,
         chapter: usize,
         source: &Source,
-        config: &Value,
+        mut options: Options<'_>,
         book: Option<&Document>,
     ) -> Result<ParsedChapter> {
+        let config = options.config;
         if source.len().utf8 > u32::MAX as usize / 2 {
             return Err(Error::Limit("chapter size"));
         }
@@ -147,7 +159,6 @@ impl Parser {
         let body = &text[front.body.utf8..];
         let projected = rewrite::read(body, config, book.map(|d| (d, chapter)));
         let input = projected.text.as_ref();
-        let mut options = Options::new(config);
         let mut extra = extended::Extra::default();
         let extended = input.contains("::bank")
             || input.contains("::section")

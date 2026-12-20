@@ -666,3 +666,37 @@ fn full_width_word_sections_coalesce_and_restore_the_chapter_columns() {
         assert!(!WordDocument::open(result.bytes).unwrap().apply(&doc).unwrap().changed());
     }
 }
+
+#[test]
+fn literal_tables_keep_authored_prose_and_synthetic_review_handles() {
+    for newline in ["\n", "\r\n"] {
+        let input = "Lead 🌐.\n\nTable: *At home* {#hours}\n\n| Time | Place |\n| :--- | ---: |\n| 8 | **Home** |\n| 10 | Street |\n\nClose.".replace('\n',newline);
+        let doc = Document::markdown(input.clone());
+        let pages = compose(&doc);
+        for design in DESIGNS {
+            let result = pages.export(design).unwrap();
+            let package = Package::new(&result.bytes);
+            let map = package.map();
+            let list = map["fragments"].as_array().unwrap();
+            assert!(map["snapshot"].get("resources").is_none());
+            if design == Format::DocxFacsimile {
+                let cells = list.iter().filter(|v| v["target"]["field"] == "cell").collect::<Vec<_>>();
+                assert_eq!(cells.len(), 6);
+                assert_eq!(cells[3]["target"]["resourceId"], "hours");
+                assert_eq!(cells[3]["text"], "Home");
+                assert!(
+                    list.iter().any(|v| v["target"]["field"] == "caption"
+                        && v["text"].as_str().is_some_and(|s| s.ends_with("At home")))
+                );
+            } else {
+                assert_eq!(list.len(), 4);
+                assert_eq!(list[1]["text"], "Table: At home {#hours}");
+                assert!(list[2]["text"].as_str().unwrap().contains("| 8 | Home |"));
+                assert!(list[2]["formats"].as_array().unwrap().iter().any(|v| v["flags"] == "b"));
+                let at = input.find("| Time").unwrap();
+                assert_eq!(list[2]["range"][0], input[..at].encode_utf16().count());
+            }
+            assert!(!WordDocument::open(result.bytes).unwrap().apply(&doc).unwrap().changed());
+        }
+    }
+}

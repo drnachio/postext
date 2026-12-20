@@ -217,12 +217,10 @@ impl PageWriter<'_, '_> {
             let map_role = if role == "heading" { format!("heading{level}") } else { role.to_owned() };
             self.bookmark(log, block, chapter, &map_role, None)?
         } else if let Some(f) = caption
-            && let Some(key) = f.anchor.as_deref()
-            && let Some(resource) = self.view.document().resource(key)
             && log.extent().is_some()
+            && let Some(key) = self.review_resource(f)?
         {
-            self.writer.review.resource(self.view.document(), resource)?;
-            let target = serde_json::json!({"kind":"resource","resourceId":key,"field":role});
+            let target = serde_json::json!({"kind":"resource","resourceId":key.as_ref(),"field":role});
             self.bookmark(log, format!("r{key}:{role}"), f.block.chapter + self.chapter_base, role, Some(target))?
         } else {
             Default::default()

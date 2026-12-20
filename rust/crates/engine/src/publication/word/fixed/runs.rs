@@ -71,6 +71,7 @@ struct Face<'a> {
     run: &'a GlyphRun,
     span: Option<&'a Span>,
     preceding: Option<&'a GlyphRun>,
+    caption: bool,
     base: f64,
     adjustment: Adjustment,
 }
@@ -91,7 +92,8 @@ impl PageWriter<'_, '_> {
         let family = self.view.fonts().get(face.font).map_or("Times New Roman", |font| &font.descriptor().family);
         let (sz, original) = fit::size(face.size, self.dpi);
         let scale = f.adjustment.scale.unwrap_or(original);
-        let literal = !r.space || f.span.is_some_and(|s| s.replacement.as_ref().is_some_and(|r| r.is_empty()));
+        let literal =
+            !r.space || f.caption || f.span.is_some_and(|s| s.replacement.as_ref().is_some_and(|r| r.is_empty()));
         let bold = literal
             && f.span.is_some_and(|s| s.marks.bold || matches!(s.role, Inline::Reference(_)) && r.weight >= 600);
         let italic = literal && f.span.is_some_and(|s| s.marks.italic);
@@ -193,7 +195,8 @@ impl PageWriter<'_, '_> {
                 if ctx.role != "caption" || !r.space {
                     return None;
                 }
-                ctx.text?.spans.first().filter(|s| s.range.contains(&index))
+                let spans = &ctx.text?.spans;
+                spans.get(spans.partition_point(|s| s.range.end <= index)).filter(|s| s.range.contains(&index))
             });
             let href = r.hyperlink_span().and_then(|k| match &ctx.text?.spans.get(k as usize)?.role {
                 Inline::Link(uri) => Some(uri.as_ref()),
@@ -269,6 +272,7 @@ impl PageWriter<'_, '_> {
                             run: face,
                             span: None,
                             preceding: None,
+                            caption: false,
                             base: chip.size,
                             adjustment: Adjustment { spacing: extra, ..Default::default() },
                         })?;
@@ -290,7 +294,14 @@ impl PageWriter<'_, '_> {
             let gap = sorted.get(i + 1).filter(|next| r.rtl() == l.rtl && next.rtl() == l.rtl).map_or(0., |next| {
                 if l.rtl { r.start - next.start - next.advance } else { next.start - r.start - r.advance }
             });
-            let f = Face { run: r, span, preceding: previous, base: ctx.size, adjustment: Adjustment::default() };
+            let f = Face {
+                run: r,
+                span,
+                preceding: previous,
+                caption: ctx.role == "caption",
+                base: ctx.size,
+                adjustment: Adjustment::default(),
+            };
             let written = f.written();
             let face = self.view.fonts().get(written.font).and_then(|face| {
                 self.writer.fonts.select(&face.descriptor().family, written.weight, written.italic).source

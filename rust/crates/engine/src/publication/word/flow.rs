@@ -107,6 +107,11 @@ impl Writer<'_> {
                 }
                 let id = BlockId { chapter: c, index };
                 let r = chapter.range(index).unwrap();
+                if b.is_markdown_table() {
+                    self.band(&mut s, false)?;
+                    self.literal_table(&mut s, id, r, anchors.get(&id))?;
+                    continue;
+                }
                 if let BlockKind::Resource(key) = &b.kind
                     && let Some(resource) = source.document.resource(key)
                     && {
@@ -174,6 +179,29 @@ impl Writer<'_> {
         self.review.wrap(&mut self.notes, &runs, f, s.origin(r, "footnote", true))?;
         self.notes.push_str("</w:p></w:footnote>");
         Ok(Some(number))
+    }
+
+    fn literal_table(
+        &mut self,
+        s: &mut Story<'_>,
+        id: BlockId,
+        range: SourceRange,
+        anchor: Option<&String>,
+    ) -> Result<()> {
+        let doc = s.source.document;
+        let raw = doc.chapter(id.chapter).unwrap().source.slice(range.start.utf8..range.end.utf8)?;
+        let text = crate::Source::new(raw.into_owned());
+        let parsed = crate::Parser::new().prose(id.chapter, &text, doc.config())?;
+        self.warnings.push(
+            Diagnostic::warning("docxPipeTable", "kept the pipe table as editable source for Word review").at(range),
+        );
+        for (i, b) in parsed.blocks().enumerate() {
+            s.cancel.check()?;
+            let sub = parsed.range(i).unwrap();
+            let at = SourceRange { chapter: id.chapter, start: range.start + sub.start, end: range.start + sub.end };
+            self.paragraph(s, id, b, at, if i == 0 { anchor } else { None })?;
+        }
+        Ok(())
     }
 
     fn paragraph(
@@ -252,14 +280,6 @@ impl Writer<'_> {
             BlockKind::Code(language) => {
                 role = format!("code:{language}");
                 style = "PostextCode".into();
-            }
-            BlockKind::Resource(key) if key.starts_with("gfm-table-") => {
-                let raw = s.source.document.chapter(id.chapter).unwrap().source.slice(r.start.utf8..r.end.utf8)?;
-                replacement = Some(Text::plain(&raw.replace(['\r', '\n'], " "), 0));
-                self.warnings.push(
-                    Diagnostic::warning("docxPipeTable", "kept the pipe table as editable source for Word review")
-                        .at(r),
-                );
             }
             _ => {
                 let raw = s.source.document.chapter(id.chapter).unwrap().source.slice(r.start.utf8..r.end.utf8)?;

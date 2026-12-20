@@ -2187,3 +2187,26 @@ face's central axis. Flowing Word output groups adjacent wide objects
 in a continuous section, restores the chapter measure, and balances
 trailing columns only at chapter boundaries. The plain design stays
 single-column.
+
+### Literal tables in Word
+
+The [pipe controls](BENCHMARKS.md#literal-markdown-tables-before-review-projection)
+exercise both named and generated table IDs. The native writers went
+from 23/39 differing packages to zero. The two readers independently
+reapplied all 39 unchanged. LibreOffice 26.8.2.2 now yields 39 matching
+pages in the 144 dpi text and exact pixel comparison. Different indents
+after a first and continuation line can require a second paragraph in
+one cell. These paragraphs retain one review bookmark. The original
+216 general, picture and named table cases now have only the two known
+formula differences. The extra `docxPipeTable` warning in flowing
+outputs still identifies literal source, independently of OOXML.
+
+A table column ignores hyperlink destinations when measuring its visible
+label. A body break written with two backslashes needs a following
+separator. Title and snippet breaks may directly precede text. The
+first attempted body rule changed 25 titles in 21 chapters. Keeping
+that distinction restores agreement on all 140,865 records and source
+maps across 3,479 chapters. Tests cover CRLF, LF, a preceding surrogate
+pair, formatting, caption IDs, generated fields and turns. As in ADR
+055, a synthetic table has no writable project resource in the package.
+A review of a changed synthetic field is reported for inspection.

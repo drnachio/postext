@@ -289,6 +289,12 @@ pub struct Block {
 }
 
 impl Block {
+    #[cfg(feature = "publication")]
+    pub(crate) fn is_markdown_table(&self) -> bool {
+        matches!(self.kind, BlockKind::Resource(_))
+            && self.model.as_ref().is_some_and(|m| m["table"]["model"]["rows"].is_array())
+    }
+
     pub(super) fn new(kind: BlockKind, length: Offset) -> Self {
         Self {
             kind,

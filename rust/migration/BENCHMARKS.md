@@ -2421,3 +2421,36 @@ differences with LibreOffice 26.8.2.2 at 144 dpi. Preserve these inputs.
 Each measurement uses 101 calls with the layout already built. The
 machine was under load and the native result lacks cell bookmarks.
 The columns do not establish an equivalent-work speedup.
+
+### Placement under lighter load
+
+[Two more ABBA rounds](baseline/placement-paired.json) use the same
+two column binaries, stored as `frames2` and `widecol` in order of
+revision, and the same two Word binaries as the projection check.
+The later one-minute load average was 5.53. Use the same CLI and
+profiles as above. For Word, pass just the two timed facsimile inputs
+in fixture order. Each trial starts a fresh process. Four trials of
+101 calls give 404 publish samples per build per case. These pooled
+samples use nearest-rank percentiles. The column probe retains one
+set of percentiles per trial, so its summary uses the median of the
+four trial medians.
+
+| Facsimile | Before p50 / p95 / p99 ms | Projected p50 / p95 / p99 ms |
+| --- | ---: | ---: |
+| Counterclockwise table | 0.435 / 0.500 / 0.590 | 0.443 / 0.536 / 0.664 |
+| Clockwise image | 0.366 / 0.413 / 0.470 | 0.353 / 0.398 / 0.471 |
+
+Column timings in µs for the five stories in [the earlier order](#adjacent-column-reservations)
+were 433.4, 415.4, 376.5, 481.4, 203.1 before and 409.0, 382.5,
+378.9, 488.2, 212.8 after. The allocation counts and volumes in the
+original comparison are unchanged in these repeats. Avoid extrapolating
+whole-book or interactive latency from these static controls.
+
+### Literal Markdown tables after review projection
+
+The [same controls](#literal-markdown-tables-before-review-projection)
+now include six cell bookmarks in the standalone facsimile.
+[Native results](baseline/word-pipe-after.json) are 8,699 bytes and
+0.380 / 0.464 / 0.498 ms for p50 / p95 / p99 publication. The 305
+extra bytes are in a compressed package with review information. These
+measurements have no claim to a speedup over the incomplete output.

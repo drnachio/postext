@@ -156,3 +156,24 @@ fn generated_markup_always_returns_scalar_aligned_block_bounds() {
         }
     }
 }
+
+#[test]
+fn consecutive_backslashes_depend_on_their_text_context() {
+    let source = Source::new("# North\\\\Sea\n\nNorth\\\\Sea\n\nNorth\\\\ Sea");
+    let parsed = Parser::new().read(0, &source, &json!({})).unwrap();
+    assert_eq!(&*parsed.block(0).unwrap().text.value, "North\u{2028}Sea");
+    assert_eq!(&*parsed.block(1).unwrap().text.value, r"North\\Sea");
+    assert_eq!(&*parsed.block(2).unwrap().text.value, "North\u{2028}Sea");
+    assert_eq!(&*Parser::snippet(r"North\\Sea", &json!({})).value, "North\u{2028}Sea");
+    assert_eq!(&*Parser::cell(r"North\\Sea", &json!({})).value, "North\u{2028}Sea");
+}
+
+#[test]
+fn pipe_weights_ignore_destinations_but_preserve_the_labels_and_links() {
+    let source =
+        Source::new("| Time | Place |\n| :--- | ---: |\n| 8 | Home |\n| 10 | [Work](https://example.org/hours) |");
+    let p = Parser::new().read(0, &source, &json!({})).unwrap();
+    let m = &p.block(0).unwrap().model.as_ref().unwrap()["table"]["model"];
+    assert_eq!(m["columnWidths"], json!([9., 10.]));
+    assert_eq!(m["rows"][2][1]["content"], "[Work](https://example.org/hours)");
+}

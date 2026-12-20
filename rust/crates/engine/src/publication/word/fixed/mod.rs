@@ -195,6 +195,31 @@ impl PageWriter<'_, '_> {
         }
         Ok(())
     }
+    // A table lowered from Markdown has stable facsimile handles
+    // even though its model is absent from the resource catalog.
+    // Never invent a writable project snapshot for those handles.
+    fn review_resource(&mut self, f: &Fragment) -> Result<Option<std::sync::Arc<str>>> {
+        let block = self.view.block(f.block);
+        if let Some(b) = block
+            && b.is_markdown_table()
+            && let crate::BlockKind::Resource(id) = &b.kind
+        {
+            return Ok(Some(id.clone()));
+        }
+        let key = f.anchor.as_ref().or_else(|| match &block?.kind {
+            crate::BlockKind::Resource(id) => Some(id),
+            _ => None,
+        });
+        if let Some(id) = key
+            && let Some(resource) = self.view.document().resource(id)
+        {
+            self.writer.review.resource(self.view.document(), resource)?;
+            Ok(Some(id.clone()))
+        } else {
+            Ok(None)
+        }
+    }
+
     fn decoration(&mut self, d: &Decoration, role: &str) -> Result<()> {
         match d {
             Decoration::Fill(r, c) => self.rule(*r, *c)?,

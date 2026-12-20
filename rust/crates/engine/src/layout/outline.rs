@@ -359,7 +359,10 @@ impl Outline {
         }
         let Some(resource) = model.or_else(|| doc.resource(key).map(|r| r.metadata())) else { return };
         let group = resource["typeId"].as_str().unwrap_or("figure");
-        let kind = if doc.resource(key).is_some() || doc.config().get("resourceTypes").is_some() {
+        let kind = if doc.resource(key).is_some()
+            || doc.config().get("resourceTypes").is_some()
+            || group == "table" && resource["table"].is_object()
+        {
             doc.resource_type(group).unwrap_or(&Value::Null)
         } else {
             &Value::Null

@@ -29,6 +29,15 @@ fn east(c: char) -> bool {
 }
 
 pub(super) fn read(item: &mut Block, raw: &str, offset: usize, opts: &Options<'_>) {
+    let title = matches!(item.kind, BlockKind::Heading(_));
+    read_lines(item, raw, offset, opts, title)
+}
+
+pub(super) fn read_snippet(item: &mut Block, raw: &str, opts: &Options<'_>) {
+    read_lines(item, raw, 0, opts, true)
+}
+
+fn read_lines(item: &mut Block, raw: &str, offset: usize, opts: &Options<'_>, snippet: bool) {
     let quote = matches!(item.kind, BlockKind::Quote);
     let mut builder = Builder::new(raw.len());
     let mut annotations = vec![];
@@ -65,7 +74,7 @@ pub(super) fn read(item: &mut Block, raw: &str, offset: usize, opts: &Options<'_
             item.attrs.insert("breaks".to_owned(), value);
             t = words.trim_end();
         }
-        append(&mut builder, &mut annotations, t, begin, opts);
+        append_line(&mut builder, &mut annotations, t, begin, opts, snippet);
         previous = Some((break_at.unwrap_or(begin + units(t)), hard, t.trim_end_matches(['*', '_']).ends_with(east)));
         start += units(source);
     }
@@ -74,7 +83,19 @@ pub(super) fn read(item: &mut Block, raw: &str, offset: usize, opts: &Options<'_
 }
 
 pub(super) fn append(out: &mut Builder, annotations: &mut Vec<Annotation>, raw: &str, at: usize, opts: &Options<'_>) {
-    let mut reader = Reader { out, annotations, opts, fuel: raw.len().saturating_mul(48).saturating_add(1024) };
+    append_line(out, annotations, raw, at, opts, true);
+}
+
+fn append_line(
+    out: &mut Builder,
+    annotations: &mut Vec<Annotation>,
+    raw: &str,
+    at: usize,
+    opts: &Options<'_>,
+    snippet: bool,
+) {
+    let mut reader =
+        Reader { out, annotations, opts, snippet, fuel: raw.len().saturating_mul(48).saturating_add(1024) };
     reader.scan(raw, at, &Format::default(), 0);
 }
 
@@ -82,6 +103,8 @@ struct Reader<'a, 'b> {
     out: &'a mut Builder,
     annotations: &'a mut Vec<Annotation>,
     opts: &'a Options<'b>,
+    // Titles and resource fields permit a break immediately before a word.
+    snippet: bool,
     fuel: usize,
 }
 
@@ -391,6 +414,7 @@ impl Reader<'_, '_> {
 
     fn backslash(&mut self, t: &str, at: usize, f: &Format, leading: bool) -> Option<usize> {
         if let Some(rest) = t.strip_prefix("\\\\")
+            && (self.snippet || rest.starts_with([' ', '\t']))
             && self.opts.config["bodyText"]["hardLineBreaks"] != false
         {
             self.emit("\u{2028}", at, f);

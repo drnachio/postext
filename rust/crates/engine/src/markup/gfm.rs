@@ -92,10 +92,39 @@ fn cells(text: &str) -> Option<Vec<String>> {
     Some(parts)
 }
 
+// A link contributes its label to the intrinsic column weight. Keep
+// the destination in the authored cell, but do not reserve its length
+// on the page. Consume each bracketed region at most once.
+fn visible(line: &str) -> String {
+    let mut out = String::with_capacity(line.len());
+    let mut rest = line;
+    while let Some(open) = rest.find('[') {
+        let label = &rest[open + 1..];
+        let Some((words, after)) = label.split_once(']') else { break };
+        let Some(target) = after.strip_prefix('(') else {
+            out.push_str(&rest[..rest.len() - after.len()]);
+            rest = after;
+            continue;
+        };
+        let Some((_, suffix)) = target.split_once(')') else { break };
+        let before = &rest[..open];
+        out.push_str(before.strip_suffix('!').unwrap_or(before));
+        out.push_str(words);
+        rest = suffix;
+    }
+    out.push_str(rest);
+    let mut remaining = out.chars().count();
+    out.retain(|c| {
+        remaining -= 1;
+        !matches!(c, '*' | '_' | '\x60' | '~') && (c != '\\' || remaining == 0)
+    });
+    out
+}
+
 fn weight(cells: impl Iterator<Item = String>) -> f64 {
     let (mut longest, mut word) = (0, 0);
     for line in cells {
-        let visible = line.replace(['*', '_', '\x60', '~', '\\'], "");
+        let visible = visible(&line);
         for part in visible.split('\n') {
             longest = longest.max(part.trim().chars().count());
             for token in part.split_whitespace() {
