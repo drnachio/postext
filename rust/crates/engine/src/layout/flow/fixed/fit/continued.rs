@@ -17,6 +17,7 @@ struct Run {
     story: usize,
     start: Cursor,
     unread: Option<Unread>,
+    measured: Option<super::linked::Window>,
     top: Option<Mark>,
     bottom: Option<Mark>,
     trailing: Vec<usize>,
@@ -138,8 +139,10 @@ impl Cut<'_> {
         let mut at = run.start;
         let mut content = BoxContent { story: Some(run.story), ..Default::default() };
         let top = run.top.as_ref().map_or(0., |p| p.paragraph.depth);
-        let window =
-            columns::Story::with_floor(self.story, run.unread.filter(|_| self.format.scale == 1.).map(|u| u.floor));
+        let window = run.measured.as_ref().map_or_else(
+            || columns::Story::with_floor(self.story, run.unread.filter(|_| self.format.scale == 1.).map(|u| u.floor)),
+            |window| window.story(self.story),
+        );
         content.place(window, &mut at, self.format, room - top, !allow, self.settings);
         let mut bottom = None;
         if allow

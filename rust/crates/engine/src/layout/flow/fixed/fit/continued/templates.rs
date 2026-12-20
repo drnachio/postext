@@ -1,7 +1,7 @@
 //! Carry an unread story to the design chosen by its sender. A route
 //! carries the cut and an address. The receiving sheet contributes the
 //! measure, fit options and rectangles, including unoccupied slots.
-use super::super::identifier;
+use super::super::{identifier, linked::Window};
 use super::{
     BTreeMap, BoxContent, Boxes, Cut, Geometry, Item, Job, Prepared, Run, Set, SheetBuilder, Sizing, Trials, Turn,
     empty, room,
@@ -49,6 +49,22 @@ pub(super) struct Route {
     from: Option<Arc<str>>,
     target: Option<Target>,
 }
+// A repeated fixed route needs no natural height to place the
+// receiving frame. The guarded fast path can therefore defer its
+// suffix until the slot and the available depth are both known.
+fn fixed_route(input: &Prepared, chain: &[usize], styles: &Styles) -> bool {
+    let design = &input.plan.template;
+    let base = &input.formats[chain[0]];
+    chain.len() > 1
+        && design.groups().is_empty()
+        && !design.spread()
+        && !styles.templates().has_variants(design.id())
+        && chain.iter().all(|&k| {
+            let frame = &design.frames()[k];
+            frame["height"] != "auto" && frame["width"] != "auto" && input.formats[k].style_slot == base.style_slot
+        })
+}
+
 fn name(design: &Template, k: usize) -> &str {
     design.frames()[k]["name"].as_str().unwrap_or_default()
 }
@@ -218,7 +234,16 @@ fn receive(
         let story = &mut stories[run.story];
         let same_width = (req.width - format.measure).abs() <= 1e-8;
         let receiver = (req.style_slot != format.style_slot).then_some(format);
-        if !same_width || receiver.is_some() {
+        if run.measured.is_some()
+            && (receiver.is_some() || !fixed_route(input, &chain, styles))
+            && let Some(mut pending) = run.measured.take()
+        {
+            // Complete the sender's pending measure before falling back to
+            // an assigned receiver with a different context.
+            pending
+                .ensure(story, run.start, req.width, None, |items, from| trials.reflow(items, from, req.width, job))?;
+        }
+        if run.measured.is_none() && (!same_width || receiver.is_some()) {
             trials.remeasure(story, run.start, format.measure, receiver, same_width, job)?;
             run.unread = None;
         }
@@ -227,11 +252,13 @@ fn receive(
         if format.count != 1 {
             run.unread = None;
         }
-        heights[k] = inset
-            + run.unread.map_or_else(
-                || super::super::tail_height(story, format, run.start, 1.),
-                |u| u.depth + super::super::padding(format),
-            );
+        if run.measured.is_none() {
+            heights[k] = inset
+                + run.unread.map_or_else(
+                    || super::super::tail_height(story, format, run.start, 1.),
+                    |u| u.depth + super::super::padding(format),
+                );
+        }
         turn.runs.insert(k, run);
         routes.insert(k, Route { chain, slot: req.slot, from: Some(req.from), target });
     }
@@ -270,6 +297,19 @@ impl PageFit<'_> {
         let mut width = input.formats[head].measure;
         let mut style_slot = input.formats[head].style_slot;
         let linked = route.chain.len() > 1;
+        if linked
+            && run.measured.is_none()
+            && route
+                .target
+                .as_ref()
+                .is_some_and(|t| t.template.as_ref() == design.id() && t.rule.as_ref() == "next-page")
+            && route.chain.iter().any(|&k| (width - input.formats[k].measure).abs() > 1e-8)
+            && fixed_route(input, &route.chain, styles)
+        {
+            // Receiving slots may inherit the preceding column count.
+            run.measured = Some(Window::new(story, width, true, true));
+            run.unread = None;
+        }
         for (i, &k) in route.chain.iter().enumerate() {
             job.cancel.check()?;
             let last = i + 1 == route.chain.len();
@@ -287,17 +327,23 @@ impl PageFit<'_> {
             let format = &input.formats[k];
             let same_width = (format.measure - width).abs() <= 1e-8;
             let receiver = (style_slot != format.style_slot).then_some(format);
-            if !same_width || receiver.is_some() {
+            let send = last && route.target.is_some() && (linked || leaving);
+            let capacity = room(format, self.layout, k);
+            if let Some(window) = &mut run.measured {
+                let slot = (!last || send).then_some((format, capacity));
+                window.ensure(story, run.start, format.measure, slot, |items, from| {
+                    trials.reflow(items, from, format.measure, job)
+                })?;
+                width = format.measure;
+            } else if !same_width || receiver.is_some() {
                 trials.remeasure(story, run.start, format.measure, receiver, same_width, job)?;
                 style_slot = format.style_slot;
                 run.unread = None;
                 width = format.measure;
             }
-            let send = last && route.target.is_some() && (linked || leaving);
             if linked && send {
                 run.bottom = trials.mark(styles, format, &design.frames()[k], false, input.at + 2, None)?;
             }
-            let capacity = room(format, self.layout, k);
             let cut = Cut { format, story, settings: &styles.settings };
             let (mut slot, mut at) = if whole && send {
                 (BoxContent { story: Some(run.story), ..Default::default() }, run.start)
@@ -305,7 +351,12 @@ impl PageFit<'_> {
                 cut.place(&run, capacity, !last || send, if send { run.bottom.as_ref() } else { None })
             };
             if send && generation > 0 && at == first && at.item < story.len() {
-                (slot, at) = cut.place(&run, capacity, false, None);
+                if let Some(window) = &mut run.measured {
+                    window.ensure(story, run.start, format.measure, None, |items, from| {
+                        trials.reflow(items, from, format.measure, job)
+                    })?;
+                }
+                (slot, at) = Cut { format, story, settings: &styles.settings }.place(&run, capacity, false, None);
             }
             if i == 0 && generation > 0 {
                 slot.address = Some(id.clone());
@@ -316,7 +367,13 @@ impl PageFit<'_> {
                 slot.transfer = true;
                 let unread = run.unread.filter(|_| format.scale == 1. && !linked).map(|u| u.advance(story, &slot));
                 self.outgoing.push_back(Transfer {
-                    run: Run { story: run.story, start: at, unread, ..Default::default() },
+                    run: Run {
+                        story: run.story,
+                        start: at,
+                        unread,
+                        measured: run.measured.take(),
+                        ..Default::default()
+                    },
                     head: name(design, head).into(),
                     sender: name(design, k).into(),
                     from: id.clone(),

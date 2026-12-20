@@ -22,7 +22,7 @@ impl<'a> Story<'a> {
         Self { items, floor }
     }
 
-    fn minimum(items: &[Item]) -> Option<f64> {
+    pub(super) fn minimum(items: &[Item]) -> Option<f64> {
         let mut least = f64::INFINITY;
         for item in items {
             if item.style.before < 0. || item.style.after < 0. {
@@ -47,11 +47,14 @@ impl<'a> Story<'a> {
     pub(super) fn with_floor(items: &'a [Item], floor: Option<f64>) -> Self {
         Self { items, floor }
     }
+    pub(super) fn row_limit(format: &Format, room: f64, floor: f64) -> usize {
+        let rows = ((room.max(0.) + EPS) / floor).ceil() as usize;
+        rows.saturating_add(1).saturating_mul(format.count).saturating_add(format.child_min)
+    }
     pub(super) fn limit(self, start: Cursor, format: &Format, room: f64, force: bool) -> Cursor {
         let end = Cursor { item: self.items.len(), line: 0 };
         let Some(floor) = self.floor.filter(|_| !force) else { return end };
-        let rows = ((room.max(0.) + EPS) / floor).ceil() as usize;
-        let mut left = rows.saturating_add(1).saturating_mul(format.count).saturating_add(format.child_min);
+        let mut left = Self::row_limit(format, room, floor);
         for (i, item) in self.items.iter().enumerate().skip(start.item) {
             let from = if i == start.item { start.line } else { 0 };
             let n = item.lines().saturating_sub(from);
@@ -288,6 +291,82 @@ mod tests {
             rules.split_columns = false;
             assert_eq!(divide(short, Cursor::default(), &rules, 42., false), Vec::<Cursor>::new());
         }
+    }
+
+    #[test]
+    fn remeasured_windows_match_exhaustive_cuts_when_lines_grow_shrink_or_change_height() {
+        use super::super::{BoxContent, linked::Window};
+        let settings = json!({"headings":{"keepWithNext":true}});
+        let (short, mut f) = story(&[1; 71]);
+        let (mut tall, _) = story(&(0..71).map(|i| 2 + i % 4).collect::<Vec<_>>());
+        for (i, item) in tall.iter_mut().enumerate() {
+            item.role = short[i].role.clone();
+            let Content::Text { paragraph, .. } = &mut item.content else { unreachable!() };
+            for line in Arc::make_mut(&mut paragraph.lines) {
+                Arc::make_mut(line).height = [7., 13., 19., 41.][i % 4];
+            }
+            paragraph.depth = paragraph.lines.iter().map(|l| l.height).sum();
+        }
+        for (before, after) in [(&short, &tall), (&tall, &short)] {
+            for n in [1, 2, 4] {
+                f.count = n;
+                for min in [1, 3, 5] {
+                    f.min_lines = min;
+                    f.child_min = min.min(2);
+                    for capacity in [19., 42. - EPS, 81., 159.5, 245., 511.] {
+                        let mut local = before.clone();
+                        let mut window = Window::new(&local, 500., n > 1, true);
+                        let mut at = Cursor::default();
+                        for _ in 0..15 {
+                            window
+                                .ensure(&mut local, at, 250., Some((&f, capacity)), |items, from| {
+                                    let end = items.len();
+                                    items[from.item..].clone_from_slice(&after[from.item..end]);
+                                    Ok(())
+                                })
+                                .unwrap();
+                            let start = at;
+                            let mut other = start;
+                            let mut full = BoxContent::default();
+                            let mut part = BoxContent::default();
+                            full.place(Story::new(after, false), &mut other, &f, capacity, false, &settings);
+                            part.place(window.story(&local), &mut at, &f, capacity, false, &settings);
+                            assert_eq!(
+                                (at, part.used()),
+                                (other, full.used()),
+                                "n={n} min={min} cap={capacity} start={start:?}"
+                            );
+                            let cuts = |b: &BoxContent| {
+                                b.columns
+                                    .iter()
+                                    .map(|c| {
+                                        c.pieces
+                                            .iter()
+                                            .map(|p| (p.item, p.lines.clone(), p.y, p.height))
+                                            .collect::<Vec<_>>()
+                                    })
+                                    .collect::<Vec<_>>()
+                            };
+                            assert_eq!(cuts(&part), cuts(&full));
+                            if at == start || at.item == after.len() {
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        let mut pending = short;
+        Arc::make_mut(&mut pending[50].style).before = -2.;
+        let mut window = Window::new(&pending, 500., true, true);
+        let mut touched = 0;
+        window
+            .ensure(&mut pending, Cursor::default(), 250., Some((&f, 20.)), |items, from| {
+                touched += items.len() - from.item;
+                Ok(())
+            })
+            .unwrap();
+        assert_eq!(touched, pending.len());
     }
 
     #[test]

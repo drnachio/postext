@@ -291,9 +291,14 @@ fn collect(
             }
         }
         let mut search = linked::Search::default();
-        let mut width = input.formats[chain[0]].measure;
+        let width = input.formats[chain[0]].measure;
         let multi = chain.iter().any(|&k| input.formats[k].count > 1);
-        let mut floor = columns::Story::new(story, multi).floor;
+        // A named delivery transfers a whole suffix with a single
+        // declared width. Keep that contract outside local continuations.
+        let bounded = origin.is_none()
+            && chain.iter().any(|&k| (width - input.formats[k].measure).abs() > 1e-8)
+            && chain.last().is_some_and(|&k| design.frames()[k]["overflow"]["continueIn"] == "next-page");
+        let mut measured = linked::Window::new(story, width, multi, bounded);
         'story: loop {
             job.cancel.check()?;
             let first = at;
@@ -320,15 +325,13 @@ fn collect(
                 let scale = search.scale().unwrap_or(format.scale);
                 let col = format.column_at(rects[k], 0, scale);
                 let measure = if search.scale().is_some() { mode.measure(col).max(1.) } else { format.measure };
-                if (width - measure).abs() > 1e-8 {
-                    // The preceding slots keep their issued pieces. Only
-                    // the cursor and unread suffix enter the new measure.
-                    trials.as_deref_mut().ok_or(Error::InvalidPosition)?.reflow(story, at, measure, job)?;
-                    width = measure;
-                    floor = columns::Story::new(story, multi).floor;
-                }
-                let window = columns::Story::with_floor(story, floor);
                 let capacity = mode.depth(col);
+                let force = end && !next_page;
+                let slot = (bounded && !force).then_some((format, capacity));
+                measured.ensure(story, at, measure, slot, |items, from| {
+                    trials.as_deref_mut().ok_or(Error::InvalidPosition)?.reflow(items, from, measure, job)
+                })?;
+                let window = measured.story(story);
                 let mut content = BoxContent { story: Some(s), linked_scale: search.scale(), ..BoxContent::default() };
                 let came = origin.filter(|_| leaf == arrived && p == 0);
                 if let Some(c) = came {
@@ -336,7 +339,6 @@ fn collect(
                     content.from_chapter = (c.chapter != input.chapter).then_some(c.chapter);
                 }
                 let start = at;
-                let force = end && !next_page;
                 let settings = &geometry.styles.settings;
                 let top = if (came.is_some() || leaf > 0) && start == first {
                     trials.as_deref_mut().ok_or(Error::InvalidPosition)?.mark(
@@ -404,7 +406,10 @@ fn collect(
                 if next_page && seat.is_none() && first == at && at.item < story.len() {
                     // A non-splittable item larger than every slot must
                     // make progress and remain visible to preflight.
-                    content.place(window, &mut at, format, capacity, true, settings);
+                    measured.ensure(story, at, measure, None, |items, from| {
+                        trials.as_deref_mut().ok_or(Error::InvalidPosition)?.reflow(items, from, measure, job)
+                    })?;
+                    content.place(measured.story(story), &mut at, format, capacity, true, settings);
                 }
                 content.overflow = (content.used() - capacity).max(0.) * scale;
                 if leaf == 0 {
@@ -425,7 +430,7 @@ fn collect(
                     prev = None;
                     // Rewind the whole chain. The preceding trial may
                     // have the same last width as the new opening frame.
-                    width = 0.;
+                    measured.rewind();
                     continue 'story;
                 }
                 if start != at {

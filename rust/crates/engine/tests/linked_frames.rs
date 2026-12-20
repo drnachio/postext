@@ -149,3 +149,59 @@ fn repeated_turns_cancel_and_then_recover_after_a_real_edit() {
     assert_story(&old, &text);
     assert_story(&updated, &text.replacen("river", "café on the opposite bank", 1));
 }
+
+fn rows(pages: usize) -> String {
+    (0..4 * pages).map(|i| format!("Row {i}")).collect::<Vec<_>>().join("\n\n")
+}
+
+#[test]
+fn alternating_measures_bound_work_without_moving_the_publication_ceiling() {
+    use postext_engine::ContinuationPolicy;
+    let mut e = engine();
+    for (n, actual) in [(20, 17), (96, 96)] {
+        if actual == n {
+            e.set_continuation_policy(ContinuationPolicy::UntilPageLimit);
+        }
+        let text = rows(n);
+        let mut session = e.session(book(&text, &[510, 280], 84, 84, true, "left")).unwrap();
+        let initial = session.compose().unwrap();
+        assert_eq!(initial.page_count(), actual);
+        assert!(initial.statistics().measured <= 12 * n);
+        assert_story(&initial, &text);
+        let mut raw = story(&text);
+        let mut v = initial.clone();
+        for row in [2 * n, 2 * n + 2, 4 * n - 1] {
+            let from = raw.find(&format!("Row {row}\n")).unwrap();
+            let update = session.edit(Edit::new(&v, 0, from..from + 3, "Bay")).unwrap();
+            assert_eq!(update.damage.len(), 1);
+            raw.replace_range(from..from + 3, "Bay");
+            v = update.snapshot;
+            assert_eq!(v.page_count(), actual);
+            assert!(v.statistics().measured <= 12 * n);
+            let fresh = e.compose(v.document()).unwrap();
+            assert!(v.pages().eq(fresh.pages()));
+            assert_eq!(v.diagnostics(), fresh.diagnostics());
+        }
+        assert_story(&initial, &text);
+        assert_story(
+            &v,
+            raw.strip_prefix("::::page{template=p}\n:::frame{slot=slot0}\n")
+                .unwrap()
+                .strip_suffix("\n:::\n::::")
+                .unwrap(),
+        );
+    }
+}
+
+#[test]
+fn equal_neighbours_and_alternating_measures_preserve_a_split_child_and_its_source() {
+    use postext_engine::ContinuationPolicy;
+    let mut e = engine();
+    e.set_continuation_policy(ContinuationPolicy::UntilPageLimit);
+    let text = (1..=16).map(|i| format!("Row {i}\n\n{}", passage())).collect::<Vec<_>>().join("\n\n");
+    for widths in [[280, 510, 510], [510, 280, 510], [280, 280, 510], [510, 280, 408]] {
+        let v = e.compose(&book(&text, &widths, 126, 168, true, "left")).unwrap();
+        assert!(v.page_count() > 5);
+        assert_story(&v, &text);
+    }
+}

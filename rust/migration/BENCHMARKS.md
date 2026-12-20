@@ -6818,3 +6818,32 @@ In the last sample only one page changes. The edit remeasures
 Both the number of measurements and the cumulative allocation
 volume grow quadratically. The equal-measure edit already avoids
 repeated shaping but still walks the publication.
+
+## Linked fitting with a bounded prefix (#2498)
+
+Repeat the preceding cost driver with `--full`. The [candidate
+samples](baseline/composed/linked-window.ndjson) use 101 independent
+processes per row on the M4 with one-minute loads from 4.20 to 4.47.
+Times are p50/p95/p99 in ms. Page counts, font bytes, validation
+and RSS scope are unchanged.
+
+| Pages | Widths | Layout | Edit | Edit measurements | Requested edit bytes | Peak RSS |
+|---:|---|---|---|---:|---:|---:|
+| 17 | alternate, capped | 0.7822/0.8510/0.9115 | 0.3339/0.3659/0.4421 | 95 | 781562 | 8667136 |
+| 100 | equal | 1.9679/2.0302/2.1252 | 0.5381/0.5731/0.6424 | 1 | 1546882 | 11091968 |
+| 100 | alternate | 2.6485/2.7439/2.9056 | 1.2550/1.3476/1.4460 | 498 | 2957972 | 11616256 |
+| 500 | equal | 9.5987/9.9079/10.1934 | 2.6556/2.9536/3.0262 | 1 | 7608692 | 21905408 |
+| 500 | alternate | 13.0621/13.4047/13.9253 | 6.4091/6.6742/8.6142 | 2498 | 14899032 | 24559616 |
+| 1000 | equal | 19.5256/20.0065/20.2438 | 5.3693/5.5938/5.6680 | 1 | 15375281 | 36044800 |
+| 1000 | alternate | 26.5095/29.3193/33.5561 | 13.1192/13.8464/15.2210 | 4998 | 30120621 | 41385984 |
+| 5000 | equal | 101.6637/106.2454/111.5832 | 29.8526/31.3370/35.8323 | 1 | 87537435 | 150716416 |
+| 5000 | alternate | 135.9880/151.1633/158.2455 | 68.1325/74.9660/79.0623 | 24998 | 163435275 | 180191232 |
+
+With two different measures and N extended pages, the measured
+paragraph count for the edit fell from 2N² + 1 to 5N − 2. This
+workload still traverses the publication for a one-page change.
+Equal widths have unchanged allocation counts and slightly higher
+observed medians. Keep that control. A single baseline sample at
+5,000 pages cannot support a claim about a tail percentile or
+a small timing difference. The upper end misses all three proposed
+interactive thresholds despite the reduction in shaping.
