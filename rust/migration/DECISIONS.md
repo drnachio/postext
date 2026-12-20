@@ -894,3 +894,35 @@ map. Such a recovery must be explicit, auditable and tested against the
 old writer. Do not equate blind replacement by converted Markdown with
 a successful merge. Preserve the existing importers while support for
 specific revision types, resources and host rewrites is incomplete.
+
+## 039 · Bound decompression and XML tree lifetimes independently
+
+**Accepted.** The Arabic Alf Layla facsimile in [#2457](https://github.com/drnachio/postext/issues/2457)
+has a 366,689,544-byte main story in 16,957,284 compressed bytes. It
+exceeds the ordinary 256 MiB entry budget. The main story is a sequence
+of Word body children. Building one tree for the entire part makes
+memory depend on the sum of their XML, attributes and text nodes.
+
+Keep the ordinary budgets. Larger jobs have to supply larger explicit
+entry and node allowances. Offer sequential ZIP entry decoding in the
+existing Rust codec, retaining the 32 KiB history specified by DEFLATE.
+Do not return a document until the decoded length and CRC have been
+checked at the end. Commit neither an incomplete review nor a partial
+import on an error, a size limit or cancellation.
+
+Use an XML pull reader for record boundaries and the existing namespace
+aware parser for validation and interpretation of complete subtrees.
+The small pure Rust `quick-xml` dependency is limited to publication,
+with no default features. Its byte search dependency is already present.
+It avoids a handwritten XML tokenizer or a second Word decoder.
+Keep document, review, field and relationship state across batches.
+Treat a single oversized body child separately from the total story
+budget. Do not silently relax the limits on fonts, images, custom maps,
+note expansion, nesting or archive entries.
+
+Bounded scratch space does not imply constant total memory. The caller
+owns the compressed input. The output owns the visible story and review
+data. Retain the single-tree path for small parts and UTF-16 inputs.
+Check both paths against the same bytes and count nodes across all
+batches, excluding only repeated wrapper nodes. Time the original
+in-memory operation separately from disk reads and fixture construction.
