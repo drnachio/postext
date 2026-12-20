@@ -259,3 +259,92 @@ fn flow_media_types_follow_actual_bytes_and_report_mismatched_declarations() {
         }
     }
 }
+
+#[test]
+fn the_lantern_keeps_floats_numbers_and_addressable_cells_in_all_designs() {
+    let source = include_bytes!("../../../../docs/examples/open-bundle/lantern.postext");
+    let doc = Document::from_bundle(source).unwrap();
+    let pages = compose(&doc);
+    for design in DESIGNS {
+        let options = ExportOptions { embed_fonts: false, ..Default::default() };
+        let result = pages.export_with(design, &options, &CancellationToken::new(), |_| {}).unwrap();
+        assert!(!result.diagnostics.iter().any(|d| d.code == "docxLink"));
+        let p = Package::new(&result.bytes);
+        let map = p.map();
+        let fragments = map["fragments"].as_array().unwrap();
+        if cfg!(feature = "raster") || design == Format::DocxFacsimile {
+            assert_eq!(p.pictures(), 2);
+        } else {
+            assert_eq!(p.pictures(), 0);
+            assert!(result.diagnostics.iter().any(|d| d.code == "svgWithoutFallback"));
+        }
+        assert!(p.story().contains("<w:tbl>"));
+        assert_eq!(fragments.iter().filter(|f| f["role"] == "cell").count(), 6);
+        let hour = fragments.iter().find(|f| f["text"] == "21:30").unwrap();
+        assert_eq!(hour["target"], json!({"kind":"resource","resourceId":"hours","field":"cell","row":2,"col":1}));
+        assert_eq!(map["snapshot"]["resources"]["hours"]["table"]["model"]["headerRowCount"], 1);
+        assert_eq!(map["snapshot"]["resources"]["lantern"]["caption"], "The lantern by the door.");
+        if design != Format::DocxFacsimile {
+            assert_eq!(fragments.iter().filter(|f| f["role"] == "number").count(), 2);
+            assert_eq!(fragments[0]["text"], "Chapter 1 ");
+            assert_eq!(fragments[0]["target"]["kind"], "generated");
+            assert!(p.story().contains("<w:tblHeader/>"));
+        }
+        let review = WordDocument::open(result.bytes).unwrap().apply(&doc).unwrap();
+        assert!(!review.changed());
+    }
+}
+
+fn table_project(markdown: &str, table: Value) -> Document {
+    let mut files = BTreeMap::<String, Arc<[u8]>>::new();
+    let preset = json!({"id":"data","version":2,"name":"Data","locale":"en-us",
+        "configVersion":CONFIG_VERSION,"config":{"layout":{"layoutType":"single"}},
+        "chapters":[{"file":"sample.md","title":"Sample"}],"resources":[table]});
+    files.insert("preset.json".into(), serde_json::to_vec(&preset).unwrap().into());
+    files.insert("sample.md".into(), markdown.as_bytes().into());
+    OpenOptions::default().from_provider(Arc::new(files)).unwrap()
+}
+
+#[test]
+fn explicit_and_cited_tables_respect_spans_and_placement() {
+    let table = json!({"id":"hours","kind":"table","typeId":"table","caption":"Hours",
+    "table":{"model":{"headerRowCount":1,"rows":[
+        [{"content":"Days","colSpan":2},{"content":"","hiddenBy":{"row":0,"col":0}},{"content":"Lit"}],
+        [{"content":"Winter","rowSpan":2},{"content":"Fri"},{"content":"5"}],
+        [{"content":"","hiddenBy":{"row":1,"col":0}},{"content":"Sat"},{"content":"6"}]
+    ]}}});
+    let cite = "See :ref{id=\"hours\"}.";
+    let block = "::resource{id=\"hours\"}";
+    for (markdown, position, flow_count, page_count) in [
+        (format!("{cite}\n\n{cite}"), "bottom", 1, 1),
+        (format!("{cite}\n\n{block}"), "bottom", 1, 1),
+        (format!("{block}\n\n{block}"), "bottom", 2, 1),
+        (cite.into(), "here", 0, 0),
+        (format!("{block}\n\n{block}"), "here", 2, 2),
+        ("No reference.".into(), "bottom", 0, 0),
+    ] {
+        let mut resource = table.clone();
+        resource["placement"] = json!({"position":position});
+        let doc = table_project(&markdown, resource);
+        let view = compose(&doc);
+        assert_eq!(view.pages().flat_map(|p| p.tables()).count(), page_count);
+        for table in view.pages().flat_map(|p| p.tables()) {
+            assert_eq!((table.rows, table.columns, table.cells.len()), (3, 3, 7));
+            assert_eq!(&*table.cells[1].content, "Lit");
+            assert_eq!(&*table.cells[6].content, "6");
+            assert_eq!(table.cells[6].column, 2);
+        }
+        for design in DESIGNS {
+            let expected = if design == Format::DocxFacsimile { page_count } else { flow_count };
+            let published = view.export(design).unwrap();
+            let pkg = Package::new(&published.bytes);
+            assert_eq!(pkg.story().matches("<w:tbl>").count(), expected, "{design:?} {markdown}");
+            assert_eq!(pkg.story().matches("<w:gridSpan ").count(), expected);
+            assert_eq!(pkg.story().matches("<w:vMerge/>").count(), expected);
+            assert_eq!(
+                pkg.map()["fragments"].as_array().unwrap().iter().filter(|f| f["role"] == "cell").count(),
+                7 * expected
+            );
+        }
+    }
+}

@@ -917,6 +917,13 @@ service.
 
 The writer preserves hyperlinks, formatting, numbering, headings,
 chapter sections, running text, footnotes and supported Office Math.
+An implicit float follows its first citation. An explicit placement
+elsewhere in the edition takes precedence. A resource set to `here`
+requires an explicit block. The two logical designs export table
+resources as native Word tables, including repeated header rows,
+merged cells, captions, notes and resource-local cell targets.
+The cells in a physical table are also available directly through
+`Page::tables`. Hidden span placeholders do not create extra columns.
 Inspect `Publication::diagnostics` before delivery. The current flow
 writer retains pipe tables as editable Markdown, matching the original
 source review convention. Complex resources and unsupported constructs

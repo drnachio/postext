@@ -148,9 +148,10 @@ impl Writer<'_> {
         let mut f = Fragment::default();
         let mut xml = String::new();
         let base = range.start.utf16;
-        let body = s.source.chapters[id.chapter]
-            .block(id.index)
-            .is_some_and(|b| matches!(b.kind, crate::BlockKind::Paragraph));
+        let body = !s.in_resource
+            && s.source.chapters[id.chapter]
+                .block(id.index)
+                .is_some_and(|b| matches!(b.kind, crate::BlockKind::Paragraph | crate::BlockKind::Resource(_)));
         for (i, (span, raw)) in text.runs().enumerate() {
             if i % 256 == 0 {
                 s.cancel.check()?;
@@ -182,6 +183,11 @@ impl Writer<'_> {
                         );
                         format!("[{key}]")
                     });
+                    if let Some(resource) =
+                        s.source.outline.resource_key(key).and_then(|k| s.source.document.resource(k))
+                    {
+                        self.review.resource(resource)?;
+                    }
                     // Ask the shared resolver for the page position. Only
                     // a slot that varies with the folio becomes a field.
                     let name = key.trim_start_matches('#');
@@ -194,7 +200,9 @@ impl Writer<'_> {
                         label = known;
                     }
                     anchor = format!("#{name}");
-                    href = Some(anchor.as_str());
+                    if self.anchors.contains_key(name) || s.source.outline.resource_key(key).is_none() {
+                        href = Some(anchor.as_str());
+                    }
                     visible = &label;
                     atom = Some("ref");
                     style = "PostextReference";

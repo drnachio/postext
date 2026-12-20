@@ -1,6 +1,7 @@
 //! Native flowing stories, with independently numbered sections, bookmarks
 //! and a separate footnote part. No page composition is required.
 mod figures;
+mod tables;
 use super::{
     Diagnostic, Job, Manuscript, Result, Stage, Writer,
     map::{Fragment, Origin},
@@ -18,6 +19,7 @@ pub(super) struct Story<'a> {
     chapter: usize,
     counter: usize,
     last_list: Option<bool>,
+    pub(super) in_resource: bool,
     heading: bool,
 }
 impl Story<'_> {
@@ -56,7 +58,9 @@ impl Writer<'_> {
             self.anchors.insert(chapter.file.to_string(), name.clone());
             chapter_names.push(name);
             for (index, b) in source.chapters[c].blocks().enumerate() {
-                if let Some(key) = b.attrs.get("id").filter(|v| !v.is_empty()) {
+                if !matches!(b.kind, BlockKind::Resource(_))
+                    && let Some(key) = b.attrs.get("id").filter(|v| !v.is_empty())
+                {
                     let name = self.reserve(key);
                     self.anchors.entry(key.clone()).or_insert_with(|| name.clone());
                     anchors.insert(BlockId { chapter: c, index }, name);
@@ -64,11 +68,20 @@ impl Writer<'_> {
             }
         }
         let mut breaks = 0;
+        let mut placed = std::collections::BTreeSet::new();
         for (c, chapter) in source.chapters.iter().enumerate() {
             job.send(Stage::Export, c, Some(source.chapters.len()))?;
             self.review.chapter();
             self.review.anchor(&chapter_names[c], &mut self.body)?;
-            let mut s = Story { source, cancel: job.cancel, chapter: c, counter: 0, last_list: None, heading: false };
+            let mut s = Story {
+                source,
+                cancel: job.cancel,
+                chapter: c,
+                counter: 0,
+                last_list: None,
+                heading: false,
+                in_resource: false,
+            };
             let mut title = None;
             for (index, b) in chapter.blocks().enumerate() {
                 if index % 128 == 0 {
@@ -94,6 +107,14 @@ impl Writer<'_> {
                     title = Some(b.text.value.as_ref());
                 }
                 self.paragraph(&mut s, id, b, r, anchors.get(&id))?;
+                for span in b.text.spans.iter() {
+                    if let crate::Inline::Reference(key) = &span.role
+                        && let Some((key, resource)) = source.outline.cited_float(source.document, key)
+                        && placed.insert(key.clone())
+                    {
+                        self.figure(&mut s, id, resource, false)?;
+                    }
+                }
             }
             self.section(
                 title,
@@ -208,10 +229,13 @@ impl Writer<'_> {
             BlockKind::Resource(key)
                 if s.source.document.resource(key).is_some_and(|r| {
                     let d = r.metadata();
-                    d["bitmap"].is_object() || !d["svg"].is_null() || d["video"]["poster"].is_object()
+                    d["bitmap"].is_object()
+                        || !d["svg"].is_null()
+                        || d["video"]["poster"].is_object()
+                        || d["table"]["model"]["rows"].is_array()
                 }) =>
             {
-                return self.figure(s, id, s.source.document.resource(key).unwrap());
+                return self.figure(s, id, s.source.document.resource(key).unwrap(), true);
             }
             BlockKind::Resource(key) if key.starts_with("gfm-table-") => {
                 let raw = s.source.document.chapter(id.chapter).unwrap().source.slice(r.start.utf8..r.end.utf8)?;
@@ -244,6 +268,24 @@ impl Writer<'_> {
         if let Some(name) = anchor {
             self.review.anchor(name, &mut self.body)?;
         }
+        if s.heading
+            && let Some(prefix) = s.source.outline.prefixes.get(&id).filter(|s| !s.is_empty())
+        {
+            let mut marker = String::new();
+            super::inline::text_run(&mut marker, prefix, "")?;
+            let mut log = Fragment::default();
+            log.text = prefix.clone();
+            for _ in prefix.encode_utf16() {
+                log.unit(None);
+            }
+            let origin = s.origin(
+                SourceRange { chapter: id.chapter, start: Default::default(), end: Default::default() },
+                "number",
+                false,
+            );
+            let (open, close) = self.review.delimit(log, origin, Some(serde_json::json!({"kind":"generated"})))?;
+            write!(self.body, "{open}{marker}{close}")?;
+        }
         self.review.wrap(&mut self.body, &runs, f, s.origin(r, &role, false))?;
         self.body.push_str("</w:p>");
         Ok(())
@@ -261,7 +303,9 @@ impl Writer<'_> {
             self.body.push_str(r#"<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/><w:ind w:firstLine="0"/><w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr>"#);
         }
         self.body.push_str("<w:sectPr>");
-        let opener = chapter == 0 && title.is_some();
+        let opener = chapter == 0
+            && title.is_some()
+            && self.styles.headings.first().is_some_and(|h| h.span || h.break_before != crate::style::PageBreak::Auto);
         let mut start = String::new();
         if notes {
             let conf = &self.styles.settings["footnotes"];

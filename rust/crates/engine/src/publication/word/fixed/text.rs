@@ -158,7 +158,18 @@ impl PageWriter<'_, '_> {
             0
         };
         let ctx = Content { text, offset, note_prefix, size: base, role };
-        let (runs, log) = self.lines(lines, &ctx)?;
+        let (mut runs, mut log) = self.lines(lines, &ctx)?;
+        // A justified paragraph continued on the next page or column must
+        // stay justified to the end of this text box. Word regards the last
+        // line as ragged otherwise. The break is generated, not editable.
+        if mapped.is_some_and(|f| !f.last)
+            && style.is_some_and(|s| s.align == Alignment::Justify)
+            && lines.last().is_some_and(|l| !l.line.last)
+        {
+            runs.push_str("<w:r><w:br/></w:r>");
+            log.unit(None);
+            log.text.push('\n');
+        }
         let (open, close) = if let Some(f) = mapped {
             let chapter = f.block.chapter + self.chapter_base;
             let block = if let Role::Note(key) = &f.role {

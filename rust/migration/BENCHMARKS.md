@@ -1802,3 +1802,59 @@ process observations from `timings`, not latency estimates.
 
 The 1.x writer includes creation timestamps and identifiers. Verify
 the logical package, review and page contents separately from size.
+
+### Implicit figures and Word tables
+
+Run `word-host.mjs OUTPUT --tables --bench` with `POSTEXT_ENGINE` set
+to `wasm` and `native` separately. The fifteen stories include implicit
+and repeated references, a figure that requires an explicit block,
+mixed scripts, merged and ragged cells and a Markdown pipe table. Both
+hosts agreed on 45 packages under `word-package.py`. In the native
+pre-change probe 13/15 semantic, 13/15 formatted and 8/15 fixed
+packages differed. All 45 could still return unchanged Markdown.
+For the Lantern ZIP only the fixed output contained its two picture
+parts, table and generated chapter numbers in the initial Rust CLI.
+
+The following p50 / p95 / p99 are writer milliseconds over 101 samples
+of `tbl-body` (three rows, two cells per row, caption and surrounding
+prose), after a repeatability check. Parsing and applying the review
+are timed separately. The Node addon here accelerates the 1.x writer.
+
+| Design | 1.x WASM | 1.x addon | Bytes |
+| --- | ---: | ---: | ---: |
+| Semantic | 1.314 / 1.941 / 2.652 | 1.207 / 1.777 / 1.965 | 8,885 |
+| Formatted | 1.198 / 1.409 / 1.486 | 1.149 / 1.376 / 2.204 | 9,819 |
+| Facsimile | 0.834 / 1.155 / 1.267 | 0.732 / 1.048 / 1.157 | 9,104 |
+
+The first release Rust table writer recorded the following times in
+the same control with `word_probe --bench` and an empty executable
+search path. Each repetition checks output stability. Initial parse,
+composition, execution through the CLI and import are outside the writer
+sample. The rows are not a benchmark of full table pagination. The
+raw [WASM](baseline/word-tables-wasm.json), [Node](baseline/word-tables-native.json)
+and [Rust](baseline/word-tables-rust.json) samples also include read and
+apply times. The development machine was shared during the runs.
+
+| Design | Rust p50 / p95 / p99 ms | Bytes |
+| --- | ---: | ---: |
+| Semantic | 0.549 / 0.719 / 0.984 | 8,820 |
+| Formatted | 0.592 / 0.692 / 0.785 | 9,717 |
+| Facsimile | 0.414 / 0.495 / 0.532 | 9,173 |
+
+### Resource text inside placed tables and figure notes
+
+`word-host.mjs OUTPUT --cells` selects ten additional stories with
+strong/emphasis, links, literal code, captions and notes, row rules,
+different scripts, alignment, an inline cell image and a 2D span.
+Thirty packages agreed across the two 1.x accelerators, including table
+grid and cell properties. In the first release candidate the two flow
+designs matched the structural checks, but eight fixed pages differed.
+The external page comparison found nine different pages, five with
+different text. Re-importing all thirty still recovered the chapters.
+
+Before changing the VDT the small `tbl-note-facsimile` measured the
+following single observations in milliseconds (layout / export).
+WASM 2.73 / 1.24, Node addon 2.43 / 1.97, Rust 0.59 / 0.50.
+The Rust output omitted the note and is not a speed comparison.
+For `tbl-markup-facsimile`, both original hosts wrote 10,972 bytes
+versus 9,304 in Rust, missing mathematical media and inline formatting.

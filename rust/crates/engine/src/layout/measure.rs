@@ -388,8 +388,11 @@ pub(super) fn all(
                 BlockKind::Resource(key) => {
                     let spec = plan.doc.block_resource(b);
                     if let Some(v) = spec.as_deref() {
-                        list.extend(objects::build(plan, worker, id, key, v, measure)?);
-                        seen.insert(key.clone());
+                        // A named floating resource is scheduled once.
+                        // Repeated inline placements are independent.
+                        if seen.insert(key.clone()) || objects::inline(plan, key, v) {
+                            list.extend(objects::build(plan, worker, id, key, v, measure)?);
+                        }
                     } else {
                         diagnostics.push(
                             if let Some(file) = b.model.as_ref().and_then(|v| v["file"].as_str()) {
@@ -506,10 +509,8 @@ pub(super) fn all(
             for (i, span) in b.text.spans.iter().enumerate() {
                 match &span.role {
                     Inline::Reference(key) => {
-                        if let Some(key) = plan.outline.resource_key(key)
-                            && !plan.outline.explicit.contains(key)
+                        if let Some((key, resource)) = plan.outline.cited_float(plan.doc, key)
                             && seen.insert(key.clone())
-                            && let Some(resource) = plan.doc.resource(key)
                         {
                             list.extend(objects::build(plan, worker, id, key, resource.metadata(), measure)?);
                         }

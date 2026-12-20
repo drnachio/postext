@@ -22,12 +22,16 @@ for(const family of ['Lora','EB Garamond','Open Sans','Source Code Pro','Courier
   for(const weight of [400,600,700])for(const style of ['normal','italic'])
     shaping.noteMeasuredFace(family,weight,style,font);
 const pt=value=>({value,unit:'pt'});
-const config={locale:'en-us',layout:{layoutType:'single'},
+const defaults={locale:'en-us',layout:{layoutType:'single'},
   page:{width:pt(300),height:pt(400),margins:{top:pt(24),bottom:pt(24),left:pt(24),right:pt(24)}}};
 const metadata={title:'Samples',author:'R. Solar',date:'2026-12-12T10:00:00Z'};
 const records=[],times=[];
-const media=process.argv.includes('--media')?await import('./word-images.mjs'):null;
-for(const {id,chapters,resources,files} of media?.mediaStories??stories){
+const rich=process.argv.includes('--cells');
+const tables=(rich||process.argv.includes('--tables'))?await import('./word-tables.mjs'):null;
+const media=tables??(process.argv.includes('--media')?await import('./word-images.mjs'):null);
+const inputs=rich?tables.cellStories:tables?.mediaStoriesForTables??media?.mediaStories??stories;
+for(const {id,chapters,resources,files,config:options} of inputs){
+  const config={...defaults,...options};
   const before=performance.now();
   const docs=chapters.map(({markdown})=>p.buildDocument({markdown,resources},config));
   const layout=performance.now()-before;
@@ -55,7 +59,7 @@ for(const {id,chapters,resources,files} of media?.mediaStories??stories){
     const stat={id:name,bytes:bytes.length,publish,open,back,pages:docs.reduce((n,d)=>n+d.pages.length,0),
       layout:variant==='facsimile'?layout:null,blocks:model.blocks.length,warnings:warnings.map(w=>w.code),
       editCount:edits.edits.length,unchanged:!edits.changed&&edits.chapters.every((c,i)=>c.markdown===chapters[i].markdown)};
-    if((id==='marks'||id==='pic-png')&&process.argv.includes('--bench')){
+    if((id==='marks'||id==='pic-png'||id==='tbl-body')&&process.argv.includes('--bench')){
       stat.samples=[];
       for(let i=0;i<101;i++){
         const at=performance.now();

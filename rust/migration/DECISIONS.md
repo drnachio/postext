@@ -1063,3 +1063,40 @@ the command boundary. Choose the manuscript or the composed snapshot
 at that boundary, then call the same Rust writer as the SDK. Permission
 to use a face for shaping is separate from permission to redistribute
 it in a file. Never silently bypass an embedding restriction.
+
+## 045 · Share resource placement and preserve editable cells in Word
+
+The absence of a layout in a flow document does not mean the absence
+of floats. Reuse the logical outline for counters, explicit resource
+identities, cross-reference lookup and heading prefixes. A reference
+places the resource after its first containing block if it is not shown
+explicitly elsewhere in the edition and its resolved position permits
+floating. A resource placed `here` requires a block. Share that guard
+with composition. Emit independent generated fragments for chapter
+numbers, preserving the original Markdown as the only editable heading.
+
+Use real Word tables in the two reflowable designs, with repeating
+headers, merged coordinates, column widths, styles, captions and the
+original resource in the review snapshot. Cell offsets refer to their
+own authored text. Use the existing inline writer for marks, links and
+formulas. Fixed pages still take their geometry from the VDT. Locate a
+floating table through the fragment's resource identity, as the containing
+paragraph can be its citation rather than a table block. Keep Markdown
+pipe tables editable as source in the two logical designs as in 1.x.
+
+## 046 · Retain source text at its owning resource
+
+Cells, captions and the note below a resource have independent source
+coordinate systems. Do not assign their offsets to the calling paragraph.
+Parse the resource's Markdown once for layout. Carry its resolved runs
+in the VDT when they provide information beyond plain text. Separate
+the resource note from caption numbering, chapter footnotes and page
+furniture. A logical reader exposes the two separately, while page
+renderers consume the placed lines and existing font handles.
+
+Use the same cell model for rendering, editing and accessible export.
+A grid placeholder covered by a span never owns text. The original
+resource metadata remains available to a reviewer. Keep native controls
+for table boundaries, reading order, feature combinations and mutation
+of a proposed revision. Check the Word package, source map and visible
+page separately. A difference in one is not evidence about the others.

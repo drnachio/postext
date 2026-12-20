@@ -137,7 +137,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         fs::write(out.join(format!("{id}.docx")), &bytes)?;
         let mut stat = json!({"id":id,"bytes":bytes.len(),"layout":layout,"publish":publish,"warnings":result.diagnostics.iter().map(|d|d.code).collect::<Vec<_>>()});
         assert_eq!(write()?.bytes, bytes);
-        if bench && (id.starts_with("marks-") || id.starts_with("pic-png-")) {
+        if bench && (id.starts_with("marks-") || id.starts_with("pic-png-") || id.starts_with("tbl-body-")) {
             let mut samples = vec![];
             for _ in 0..101 {
                 let now = Instant::now();

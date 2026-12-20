@@ -226,6 +226,12 @@ impl Resource {
     pub fn type_id(&self) -> &str {
         self.spec["typeId"].as_str().unwrap_or("")
     }
+    pub(crate) fn placement<'a>(&'a self, doc: &'a Document, field: &str) -> &'a Value {
+        self.spec["placement"]
+            .get(field)
+            .or_else(|| doc.resource_type(self.type_id())?["defaultPlacement"].get(field))
+            .unwrap_or(&Value::Null)
+    }
     /// Optional associated project file.
     pub fn file(&self) -> Option<&str> {
         self.spec["file"]

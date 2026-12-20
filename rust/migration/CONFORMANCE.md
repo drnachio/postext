@@ -1683,6 +1683,15 @@ completed and recorded all books with zero content problems. The single
 under shared load. Its timing failure is separate from the comparisons
 below. No missing or failed recording is counted as a pass.
 
+Re-ran the unchanged formatted showcase test with one Vitest worker
+and `WORD_CORPUS_ONLY` set to each of the 11 showcase folder prefixes,
+splitting `hongloumeng/chapters/` by `en`, `zh-Hans` and `zh-Hant`.
+All 13 groups passed within the original limit, covering the same 30
+editions. The first Arabic retry also timed out during contention.
+Its isolated rerun took 647.74 seconds and reported 68 chapters,
+45 word edits, 23 chapters without an editable prose paragraph and
+zero problems. These retries did not replace the original recordings.
+
 The first native replay returned the exact final chapter texts but
 missed three change ranges in the two Chinese editions of Hongloumeng.
 A word crossed two text boxes. Expected versus initial UTF-16 ranges
@@ -1766,3 +1775,25 @@ and 1,691,560 binary bytes per host. The fixture uses registered,
 nonredistributable faces. Independent Python ZIP reads also checked the
 actual absence of custom properties and review parts. This does not test
 whether a particular Office application will honor an embedded face.
+
+### Implicit figures and editable table cells
+
+For the additional controls run the [Word host](word-host.mjs) with
+`--tables` instead of `--media`, pipe its `cases.ndjson` into the same
+Rust probe and run the [package](word-package.py), [legacy reader](word-read.mjs)
+and [rendered page](word-paint.py) checks without changing the controls.
+The initial 42 outputs stayed identical after adding the automatic
+picture control for the three designs. The WASM and N-API accelerators
+agreed on all 45 outputs.
+
+The first native table implementation matched 30/30 logical outputs
+and 14/15 positioned outputs in the package checks. It restored the
+Lantern table, picture, chapter numbers and source targets. The
+independent 1.x reader returned all 45 chapters unchanged. LibreOffice
+26.8.2.2 rendered the same page counts and sizes, 44/45 with identical
+text and pixels. A split solid background over three fractional widths
+had the same pixels but an extra vector rectangle. Merging at the
+existing coordinate tolerance also removed the structural difference.
+`tbl-markup-facsimile` exposed missing inline formatting, a formula
+and a note in the native page model. None of these are differences
+in the original source text, which is why the reader alone is insufficient.

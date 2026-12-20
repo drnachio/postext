@@ -6,7 +6,7 @@ use crate::{BlockId, Document, Offset, Parser, Rect, Resource, SourceRange, Styl
 use serde_json::{Value, json};
 use std::fmt::Write;
 
-fn range(chapter: usize, raw: &str) -> SourceRange {
+pub(super) fn range(chapter: usize, raw: &str) -> SourceRange {
     SourceRange { chapter, start: Offset::default(), end: Offset::len_of(raw) }
 }
 struct Slot {
@@ -17,8 +17,7 @@ struct Slot {
 impl Slot {
     fn new(doc: &Document, res: &Resource, styles: &Styles, plain: bool) -> Self {
         let spec = res.metadata();
-        let kind = doc.resource_type(res.type_id()).unwrap_or(&Value::Null);
-        let placement = |key: &str| spec["placement"].get(key).unwrap_or(&kind["defaultPlacement"][key]);
+        let placement = |key: &str| res.placement(doc, key);
         let page = &styles.page;
         let dpi = page.dpi;
         let page_width = page.content_area(0).width;
@@ -176,16 +175,10 @@ impl Writer<'_> {
     }
     fn inline_picture(&mut self, doc: &Document, res: &Resource, above: bool) -> Result<()> {
         let slot = Slot::new(doc, res, &self.styles, self.plain);
-        let image = &slot.image;
-        let dpi = self.styles.page.dpi;
-        let Some(pic) = self.picture(doc, None, image, dpi, None)? else { return Ok(()) };
-        self.picture_ids.insert(res.id().into());
-        self.drawing += 1;
-        let i = self.drawing;
-        let name = Xml(res.id());
-        let alt = if image.decorative { "" } else { &image.alt };
-        let emu = |x: f64| (x * 914400. / dpi).round().max(1.) as i64;
-        let (w, h) = (emu(image.bounds.width), emu(image.bounds.height));
+        let run = self.picture_run(doc, res, &slot.image, None)?;
+        if run.is_empty() {
+            return Ok(());
+        }
         let gap = self.figure_gap();
         let xml = &mut self.body;
         xml.push_str(r#"<w:p><w:pPr><w:pStyle w:val="PostextFigure"/><w:keepNext/>"#);
@@ -195,18 +188,49 @@ impl Writer<'_> {
         if let Some(align) = slot.align {
             write!(xml, r#"<w:jc w:val="{align}"/>"#)?;
         }
-        write!(
-            xml,
-            r#"</w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="{w}" cy="{h}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:docPr id="{i}" name="{name}" descr="{}"/><wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic>"#,
-            Xml(alt)
-        )?;
-        pic.graphic(xml, i, res.id(), None, (w, h), None)?;
-        xml.push_str("</a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>");
+        write!(xml, "</w:pPr>{run}</w:p>")?;
         Ok(())
     }
+    pub(super) fn cell_picture(&mut self, doc: &Document, cell: &Value, width: f64) -> Result<String> {
+        let Some(key) = cell["image"]["resourceId"].as_str() else { return Ok(String::new()) };
+        let Some(res) = doc.resource(key).filter(|r| matches!(r.metadata()["kind"].as_str(), Some("bitmap" | "svg")))
+        else {
+            self.warnings.push(crate::Diagnostic::warning("missing-resource", format!("missing table image {key}")));
+            return Ok(String::new());
+        };
+        let fraction = cell["image"]["width"].as_f64().filter(|w| *w > 0.).unwrap_or(1.).min(1.);
+        let slot = Slot::new(doc, res, &self.styles, self.plain);
+        self.review.resource(res)?;
+        self.picture_run(doc, res, &slot.image, Some((width * fraction).max(1.)))
+    }
+    fn picture_run(&mut self, doc: &Document, res: &Resource, image: &Image, max: Option<f64>) -> Result<String> {
+        let dpi = self.styles.page.dpi;
+        let Some(pic) = self.picture(doc, None, image, dpi, None)? else { return Ok(String::new()) };
+        self.picture_ids.insert(res.id().into());
+        self.drawing += 1;
+        let i = self.drawing;
+        let name = Xml(res.id());
+        let alt = if image.decorative { "" } else { &image.alt };
+        let scale = max.map_or(1., |width| {
+            let ratio = width / image.bounds.width;
+            if res.metadata()["kind"] == "svg" { ratio } else { ratio.min(1.) }
+        });
+        let emu = |x: f64| (x * scale * 914400. / dpi).round().max(1.) as i64;
+        let (w, h) = (emu(image.bounds.width), emu(image.bounds.height));
+        let mut xml = String::new();
+        write!(
+            xml,
+            r#"<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="{w}" cy="{h}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:docPr id="{i}" name="{name}" descr="{}"/><wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic>"#,
+            Xml(alt)
+        )?;
+        pic.graphic(&mut xml, i, res.id(), None, (w, h), None)?;
+        xml.push_str("</a:graphicData></a:graphic></wp:inline></w:drawing></w:r>");
+        Ok(xml)
+    }
 
-    pub(super) fn figure(&mut self, s: &mut Story<'_>, id: BlockId, res: &Resource) -> Result<()> {
-        s.heading = false;
+    pub(super) fn figure(&mut self, s: &mut Story<'_>, id: BlockId, res: &Resource, explicit: bool) -> Result<()> {
+        let heading = std::mem::take(&mut s.heading);
+        s.in_resource = true;
         self.review.resource(res)?;
         self.figures += 1;
         let doc = s.source.document;
@@ -228,7 +252,11 @@ impl Writer<'_> {
         if above {
             self.caption_paragraph(s, id, res, "caption", settings, above)?;
         }
-        self.inline_picture(doc, res, above)?;
+        if res.metadata()["table"]["model"]["rows"].is_array() {
+            self.flow_table(s, id, res, above)?;
+        } else {
+            self.inline_picture(doc, res, above)?;
+        }
         if !above {
             self.caption_paragraph(s, id, res, "caption", settings, above)?;
         }
@@ -236,9 +264,15 @@ impl Writer<'_> {
         if self.body.len() == start {
             self.body.push_str("<w:p/>");
         }
+        self.body.push_str("</w:sdtContent></w:sdt>");
+        s.in_resource = false;
+        s.heading = heading;
+        if !explicit || id.index + 1 >= s.source.chapters[id.chapter].len() {
+            return Ok(());
+        }
         write!(
             self.body,
-            r#"</w:sdtContent></w:sdt><w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="{gap}" w:lineRule="exact"/><w:ind w:firstLine="0"/><w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr></w:pPr></w:p>"#
+            r#"<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="{gap}" w:lineRule="exact"/><w:ind w:firstLine="0"/><w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr></w:pPr></w:p>"#
         )?;
         Ok(())
     }

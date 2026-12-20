@@ -123,7 +123,13 @@ fn table(
     let cols = rows
         .iter()
         .filter_map(Value::as_array)
-        .map(|row| row.iter().map(|cell| cell["colSpan"].as_u64().unwrap_or(1).clamp(1, 1024) as usize).sum::<usize>())
+        .map(|row| {
+            row.iter()
+                .filter(|cell| cell["hiddenBy"].is_null())
+                .map(|cell| cell["colSpan"].as_u64().unwrap_or(1).clamp(1, 1024) as usize)
+                .sum::<usize>()
+                .max(row.len())
+        })
         .max()
         .unwrap_or(0);
     if cols == 0 || cols > 1024 || rows.len().saturating_mul(cols) > 1_000_000 {
@@ -144,7 +150,12 @@ fn table(
     let mut prepared = Vec::new();
     for (r, row) in rows.iter().enumerate() {
         let mut col = 0;
-        for cell in row.as_array().into_iter().flatten() {
+        // Dense source rows include a hiddenBy placeholder for every
+        // covered position. Occupied grid slots already account for them.
+        let row = row.as_array().map(Vec::as_slice).unwrap_or_default();
+        let mut visible = row.iter().filter(|cell| cell["hiddenBy"].is_null());
+        while col < cols {
+            let cell = visible.next().unwrap_or(&Value::Null);
             while col < cols && occupied[col] > r {
                 col += 1
             }
@@ -154,7 +165,7 @@ fn table(
             let colspan = cell["colSpan"].as_u64().unwrap_or(1).clamp(1, (cols - col) as u64) as usize;
             let rowspan = cell["rowSpan"].as_u64().unwrap_or(1).clamp(1, (rows.len() - r) as u64) as usize;
             occupied[col..col + colspan].fill(r + rowspan);
-            let header = cell["isHeader"] == true || r < header_rows;
+            let header = cell["isHeader"].as_bool().unwrap_or(r < header_rows);
             let mut style = if header { bold.clone() } else { normal.clone() };
             style.align = match cell["align"].as_str() {
                 Some("center") => Alignment::Center,
@@ -226,6 +237,12 @@ fn table(
         stroke_width: dim(&settings["borderWidth"], dpi, normal.text.size, 0.5 * dpi / 72.0),
     };
     Ok((Object::Table(table), depth))
+}
+
+pub(super) fn inline(plan: &Plan<'_>, key: &str, spec: &Value) -> bool {
+    let Some(resource) = plan.doc.resource(key) else { return true };
+    let position = spec["placement"].get("position").unwrap_or_else(|| resource.placement(plan.doc, "position"));
+    matches!(position.as_str(), Some("here" | "paragraph"))
 }
 
 pub(super) fn build(

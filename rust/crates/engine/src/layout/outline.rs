@@ -305,7 +305,27 @@ impl Outline {
             label: "".into(),
         });
     }
-    pub(super) fn resource_key(&self, key: &str) -> Option<&Arc<str>> {
+    // A reference can place a float once, but it never replaces a
+    // declared placement block or invents a position for "here".
+    pub(crate) fn cited_float<'a>(
+        &'a self,
+        doc: &'a Document,
+        key: &str,
+    ) -> Option<(&'a Arc<str>, &'a crate::Resource)> {
+        if key.starts_with('#') {
+            return None;
+        }
+        let key = self.resource_key(key)?;
+        if self.explicit.contains(key) {
+            return None;
+        }
+        let resource = doc.resource(key)?;
+        if resource.placement(doc, "position") == "here" {
+            return None;
+        }
+        Some((key, resource))
+    }
+    pub(crate) fn resource_key(&self, key: &str) -> Option<&Arc<str>> {
         let key = key.trim_start_matches('#');
         let (key, d) =
             self.targets.get_key_value(key).or_else(|| self.targets.get_key_value(reference::unprefixed(key)?))?;

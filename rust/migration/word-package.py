@@ -38,6 +38,25 @@ def drawings(body):
     return order
 
 
+def tables(body):
+    """Check actual grid widths, merges, cell margins, rules and repeated headers."""
+    def props(node):
+        if node is None:
+            return []
+        return [(e.tag.removeprefix(W), sorted((k.removeprefix(W), v) for k, v in e.attrib.items()))
+                for e in node.iter()]
+
+    result = []
+    for table in body.iter(W + 'tbl'):
+        rows = []
+        for row in table.findall(W + 'tr'):
+            rows.append(dict(style=props(row.find(W + 'trPr')),
+                             cells=[props(c.find(W + 'tcPr')) for c in row.findall(W + 'tc')]))
+        result.append(dict(style=props(table.find(W + 'tblPr')),
+                           grid=props(table.find(W + 'tblGrid')), rows=rows))
+    return result
+
+
 def inspect(path):
     problems = []
     with zipfile.ZipFile(path) as z:
@@ -88,7 +107,7 @@ def inspect(path):
         properties = {p.get('name'): ''.join(p.itertext()) for p in xml['docProps/custom.xml']}
         return dict(parts=sorted(names), bookmarks=bookmarks, styles=styles, properties=properties,
                     text=[e.text for e in body.iter(W + 't')], counts=dict(sorted(counts.items())),
-                    map=mapping, drawings=drawings(body), problems=problems)
+                    map=mapping, drawings=drawings(body), tables=tables(body), problems=problems)
 
 
 def summary(key, value):

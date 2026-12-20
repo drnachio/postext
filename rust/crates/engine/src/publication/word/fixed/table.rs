@@ -56,15 +56,21 @@ impl PageWriter<'_, '_> {
     fn cell(&mut self, xml: &mut String, f: &Fragment, c: &Cell) -> Result<()> {
         let lines = &f.lines[c.lines.clone()];
         let Some(first) = lines.first() else {
-            xml.push_str("<w:p/>");
+            super::anchor(xml, 20, "")?;
+            xml.push_str("</w:p>");
             return Ok(());
         };
         let text = Text::plain(&c.content, 0);
         let size = first.line.runs.first().map_or(first.line.height, |r| r.size);
         let ctx = Content { text: Some(&text), offset: 0, note_prefix: 0, size, role: "cell" };
         let (body, log) = self.lines(lines, &ctx)?;
-        let (open, close) = if let Some(BlockKind::Resource(key)) = self.view.block(f.block).map(|b| &b.kind) {
-            let id = key.as_ref();
+        let (open, close) = if let Some(id) = f.anchor.as_deref().or_else(|| match &self.view.block(f.block)?.kind {
+            BlockKind::Resource(key) => Some(key.as_ref()),
+            _ => None,
+        }) {
+            if let Some(res) = self.view.document().resource(id) {
+                self.writer.review.resource(res)?;
+            }
             let block = format!("r{id}:cell:{}:{}", c.row, c.column);
             let target = json!({"kind":"resource","resourceId":id,"field":"cell","row":c.row,"col":c.column});
             self.bookmark(log, block, self.chapter_base + f.block.chapter, "cell", Some(target))?
@@ -107,7 +113,7 @@ impl PageWriter<'_, '_> {
                 if let Some((r, fill)) = bands.last_mut()
                     && *fill == c.fill
                     && (r.right() - c.bounds.x).abs() < 1e-6
-                    && r.height == c.bounds.height
+                    && (r.height - c.bounds.height).abs() < 1e-6
                 {
                     *r = r.union(c.bounds);
                 } else {
@@ -164,7 +170,8 @@ impl PageWriter<'_, '_> {
                 if c.row == r {
                     self.cell(&mut xml, f, c)?;
                 } else {
-                    xml.push_str("<w:p/>");
+                    super::anchor(&mut xml, 20, "")?;
+                    xml.push_str("</w:p>");
                 }
                 xml.push_str("</w:tc>");
             }

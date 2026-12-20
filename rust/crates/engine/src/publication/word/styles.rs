@@ -130,13 +130,12 @@ impl Writer<'_> {
             let level = i + 1;
             let h = base.headings.get(i).unwrap_or(&base.body);
             let mut p = "<w:keepNext/><w:keepLines/>".to_owned();
-            if i == 0
-                || !plain
-                    && matches!(
-                        h.break_before,
-                        crate::style::PageBreak::Page | crate::style::PageBreak::Odd | crate::style::PageBreak::Even
-                    )
-            {
+            let breaking = (i == 0 || !plain)
+                && matches!(
+                    h.break_before,
+                    crate::style::PageBreak::Page | crate::style::PageBreak::Odd | crate::style::PageBreak::Even
+                );
+            if breaking {
                 p.push_str("<w:pageBreakBefore/>");
             }
             p.push_str("<w:suppressAutoHyphens/>");
@@ -145,15 +144,15 @@ impl Writer<'_> {
                     p,
                     r#"<w:spacing w:before="{}" w:after="120"/>{no_indent}<w:jc w:val="left"/>"#,
                     match i {
-                        0 => 0,
-                        1 => 360,
+                        0 if breaking => 0,
+                        0 | 1 => 360,
                         _ => 240,
                     }
                 )?;
                 format!("<w:b/><w:bCs/>{off}{}", size(n))
             } else {
                 let mut hp = h.as_ref().clone();
-                if i == 0 {
+                if breaking {
                     hp.before = 0.;
                 }
                 p.push_str(&props(&hp));
@@ -348,6 +347,9 @@ impl Writer<'_> {
                     _ => String::new(),
                 },
             )?;
+        }
+        for style in self.table_styles.values() {
+            s.push_str(style);
         }
         for id in &self.extra {
             let item =
