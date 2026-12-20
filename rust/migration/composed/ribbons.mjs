@@ -14,7 +14,7 @@ const headings={fontFamily:'EB Garamond',fontSize:px(27),fontWeight:400,lineHeig
 const base={id:'reed',padding:{left:px(38),right:px(23),top:px(14),bottom:px(21)},background:ink('#a3ced6'),
   body:{fontSize:px(30),lineHeight:px(42),fontFamily:'EB Garamond',firstLineIndent:px(0),textAlign:'left',
     hyphenation:{enabled:false}}};
-function box(key,mode,options={}) {
+export function box(key,mode,options={}) {
   const {tab='Lake',text=passage,title='',label={},heading={},frame={},stripe,stack=false,local,rtl=false,
     inline=false,locale='en',pad={},size=536}=options;
   const config={locale,direction:rtl?'rtl':'ltr',layout:{layoutType:'single',writingMode:mode},
@@ -70,7 +70,7 @@ export function cases(){
   return examples;
 }
 
-function attach(layout,doc){
+export function attach(layout,doc){
   const blocks=new Map(doc.blocks.map(b=>[b.id,b]));
   for(const page of layout.pages)for(const frame of page.frames) {
     const card=blocks.get(frame.id);

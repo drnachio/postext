@@ -39,6 +39,7 @@ TIMED = {
     "pictures": ("tall", "contour", "inline"),
     "obstructed": ("rich", "rich-disabled", "optimal-0-83"),
     "ribbons": ("h-both", "v-both", "v-stack"),
+    "ribbonfit": ("h-fit-167", "v-multi", "r-fit-187"),
     "caps": ("inline", "marks", "wrap"),
     "columns": ("odd-lines", "keep-heading", "prose-heading"),
 }
@@ -173,6 +174,7 @@ def main():
     group.add_argument("--pictures", action="store_true", help="separate picture fitting, captions and overset")
     group.add_argument("--obstructed", action="store_true", help="forced lines and emergency word breaks at partial measures")
     group.add_argument("--ribbons", action="store_true", help="compare frame tabs, titles and body insets")
+    group.add_argument("--ribbonfit", action="store_true", help="compare fitted titles, body and tab placement and initial punctuation")
     group.add_argument("--axes", action="store_true", help="use mirrored and vertical frame controls")
     group.add_argument("--figures", action="store_true", help="use chapter wording and figure style controls")
     parser.add_argument("--measure", action="store_true", help="time selected authored cases")
@@ -226,7 +228,7 @@ def main():
             command.extend(["--aliases", Path(__file__).with_name("bound-families.json")])
         if opt.contents:
             command.append("--contents")
-        if opt.ribbons:
+        if opt.ribbons or opt.ribbonfit:
             command.append("--ribbons")
         if opt.framelists or opt.tasks or opt.listflow:
             command.append("--markers")
@@ -366,7 +368,7 @@ def main():
                 for key in ["id", "rect", "layer", "rotate", "scale", "overflowPx", "configPath", "styleId",
                             "sourceStart", "sourceEnd", "continuedFrom", "continuesTo"]:
                     compare("frame." + key, path, frame.get(key), raw.get(key))
-                if opt.ribbons:
+                if opt.ribbons or opt.ribbonfit:
                     want = frame["furniture"]
                     have = raw.get("furniture", {})
                     compare("panel.tab", path, want["tab"], have.get("tab"))

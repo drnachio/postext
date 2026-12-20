@@ -7132,3 +7132,27 @@ done
 The strict replay checks all 56 and 72 layout projections. Run the
 [separate image body and text comparison](#picture-fitting-and-forced-segments-before-their-native-fixes)
 too. See [coverage and limitations](CONFORMANCE.md#picture-destinations-and-story-exclusions-2500-2502-2479).
+
+### Fitted headings, lists and mirrored starts
+
+The [companion inputs](composed/ribbonfit.mjs) add 111 controls
+with [independent pins](baseline/composed/ribbonfit.sha256). Repeat
+the commands above in new directories using `--ribbonfit`. On the
+original release probe 23/111 projections match with 751 field
+differences. The two hosts give identical projections. Examples
+include one to three title lines, ten fixed heights near the
+0.5 px limit, growing and rotated slots, mirrored sides and local
+direction overrides. In Japanese, a bracket after a vertical list
+marker must leave the marker's width and gap intact.
+
+These measurements use the same M4 after encoding ended, 101
+samples each. [WASM](baseline/composed/ribbonfit-wasm.ndjson) and
+[addon](baseline/composed/ribbonfit-native.ndjson) include the
+1.x build. [Rust](baseline/composed/ribbonfit-rust.ndjson) reports
+composition, p50/p95/p99 in ms, median requests and requested bytes.
+
+| Case | 1.x WASM | 1.x Node native | Rust before | Allocations | Bytes |
+|---|---|---|---:|---:|
+| Horizontal 167 px | 0.3930/0.9244/1.4781 | 0.3948/0.9371/1.5084 | 0.0922/0.0986/0.1000 | 839 | 214129 |
+| Multiple vertical lines | 0.3865/0.4527/0.6033 | 0.3498/0.3901/0.4105 | 0.1596/0.1673/0.1678 | 1203 | 338826 |
+| Mirrored 187 px | 0.3500/0.6708/1.9227 | 0.3255/0.4065/1.7065 | 0.1331/0.1404/0.1416 | 1117 | 379611 |
