@@ -39,7 +39,7 @@ impl Builder {
         if self.units == 0 {
             self.first = at;
         } else if at != self.next {
-            self.jumps.push(Jump { display: self.units as u32, original: at as u32 });
+            self.jumps.push(Jump { display: self.units as u32, original: at as u32, escaped: false });
         }
         self.value.push_str(text);
         if replacement.is_none()
@@ -95,11 +95,47 @@ impl Text {
             if display == 0 {
                 self.first = original;
             } else if original != next {
-                jumps.push(Jump { display: display as u32, original: original as u32 });
+                jumps.push(Jump { display: display as u32, original: original as u32, escaped: false });
             }
             next = original + 1;
         }
         self.jumps = jumps.into();
+    }
+
+    // A literal backslash in code occupies its own display position.
+    // Only gaps in the source map can hide a backslash (EF-178). Walk
+    // the source once for all jumps, after resolving quotes and rewrites.
+    pub(super) fn mark_escapes(&mut self, raw: &str) {
+        if self.jumps.is_empty() || !raw.contains('\\') {
+            return;
+        }
+        let mut offsets = raw.encode_utf16().enumerate().peekable();
+        let mut previous = 0;
+        let mut display = 0;
+        let mut original = self.first;
+        for jump in std::sync::Arc::make_mut(&mut self.jumps) {
+            let at = jump.original as usize;
+            if at > original + (jump.display as usize - display) {
+                while let Some((_, c)) = offsets.next_if(|(i, _)| *i < at) {
+                    previous = c
+                }
+                jump.escaped = previous == b'\\' as u16
+                    && offsets.peek().is_some_and(|&(i, c)| i == at && c <= 127 && (c as u8).is_ascii_punctuation());
+            }
+            display = jump.display as usize;
+            original = at;
+        }
+    }
+
+    fn carry_escapes(&mut self, from: &Self) {
+        if !from.jumps.iter().any(|j| j.escaped) {
+            return;
+        }
+        let mut escapes = from.jumps.iter().filter(|j| j.escaped).map(|j| j.original).peekable();
+        for jump in std::sync::Arc::make_mut(&mut self.jumps) {
+            while escapes.next_if(|&n| n < jump.original).is_some() {}
+            jump.escaped = escapes.next_if_eq(&jump.original).is_some();
+        }
     }
 }
 
@@ -150,6 +186,7 @@ impl Text {
         }
         let mut text = b.finish();
         text.set_map(map.into_iter());
+        text.carry_escapes(self);
         text.expansions = self.expansions.clone();
         text
     }
@@ -278,6 +315,7 @@ impl Text {
         }
         let mut text = b.finish();
         text.set_map(projection.into_iter());
+        text.carry_escapes(self);
         text.expansions = self.expansions.clone();
         text
     }

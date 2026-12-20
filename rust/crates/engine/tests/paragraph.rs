@@ -217,3 +217,45 @@ fn emergency_breaks_consult_the_dictionary_without_enabling_ordinary_hyphenation
     assert!(normal.lines.iter().all(|l| !l.hyphenated));
     assert_eq!(&*normal.lines.last().unwrap().text, text);
 }
+
+#[test]
+fn an_escaped_opener_belongs_to_the_wrapped_line_but_the_glyph_keeps_its_offset() {
+    let mut c = composer();
+    for punctuation in ['$', '*', '_', '~', '^', '\x60'] {
+        let md = format!("Price 🐟 paid \\{punctuation}40 per trip and \\{punctuation}50 to return.");
+        let doc = Document::markdown(md.clone());
+        let parsed = doc.parse(0).unwrap();
+        let style = Styles::for_document(&doc).unwrap().body;
+        let block = parsed.block(0).unwrap();
+        let units: Vec<_> = md.encode_utf16().collect();
+        let mut count = 0;
+        for width in (160..=600).step_by(17) {
+            let p = c.paragraph(block, &style, width as f64).unwrap();
+            for pair in p.lines.windows(2) {
+                let line = &pair[1];
+                if !line.text.starts_with(punctuation) {
+                    continue;
+                }
+                let at = line.source.start;
+                assert_eq!(&units[at..at + 2], &[92, punctuation as u16]);
+                assert_eq!(block.text.original(line.plain.start), Some(at + 1));
+                assert_eq!(line.glyphs[0].source_start as usize, at + 1);
+                assert!(units[pair[0].source.end..at].iter().all(|&n| n == 32));
+                count += 1;
+            }
+        }
+        assert!(count > 0, "{md}");
+    }
+}
+
+#[test]
+fn a_literal_backslash_in_code_is_a_printed_character() {
+    let md = "Pay \x60a\\$b\x60 and \\$9.";
+    let doc = Document::markdown(md);
+    let parsed = doc.parse(0).unwrap();
+    let text = &parsed.block(0).unwrap().text;
+    assert_eq!(text.value.as_ref(), "Pay a\\$b and $9.");
+    assert_eq!(text.original(5), Some(6));
+    assert_eq!(text.original(6), Some(7));
+    assert_eq!(text.original(13), Some(md.rfind('$').unwrap()));
+}

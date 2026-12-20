@@ -92,6 +92,7 @@ impl Parser {
     pub fn snippet(raw: &str, config: &Value) -> Text {
         let mut item = Block::new(BlockKind::Paragraph, Offset::default());
         inline::read_snippet(&mut item, raw, &Options::new(config));
+        item.text.mark_escapes(raw);
         item.text
     }
 
@@ -113,7 +114,9 @@ impl Parser {
                 start += row.len() - line.len();
             }
         }
-        builder.finish()
+        let mut text = builder.finish();
+        text.mark_escapes(raw);
+        text
     }
 
     /// Parse one selected chapter, in the project's rule context.
@@ -231,10 +234,14 @@ impl Parser {
         let leading = blocks.first().map_or(source.len(), |entry| entry.0);
         let mut iter = blocks.into_iter().peekable();
         let mut parts = Vec::with_capacity(iter.len());
-        while let Some((at, b)) = iter.next() {
+        while let Some((at, mut b)) = iter.next() {
             let end = iter.peek().map_or(source.len(), |entry| entry.0);
             if end.utf8 < at.utf8 || end.utf16 < at.utf16 {
                 return Err(Error::InvalidPosition);
+            }
+            if !b.text.jumps.is_empty() {
+                let raw = text.get(at.utf8..at.utf8 + b.length.utf8).ok_or(Error::InvalidPosition)?;
+                b.text.mark_escapes(raw);
             }
             parts.push((Arc::new(b), delta(at, end)));
         }

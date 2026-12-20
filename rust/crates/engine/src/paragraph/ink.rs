@@ -247,9 +247,13 @@ impl Ink {
         let mut source = ctx.text.original_range(plain.clone()).ok_or(Error::InvalidPosition)?;
         if plain.start == 0 {
             source.start = 0
+        } else if let Some(at) = ctx.text.escape_at(plain.start) {
+            source.start = source.start.min(at);
         }
         if plain.end == ctx.text.units() {
             source.end = ctx.length
+        } else if let Some(at) = ctx.text.escape_at(plain.end) {
+            source.end = source.end.max(at).min(ctx.length);
         }
         let mut word = String::with_capacity(end - first.units.start + 1);
         let mut offsets = Vec::with_capacity(spec.pieces.len());

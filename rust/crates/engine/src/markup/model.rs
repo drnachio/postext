@@ -141,6 +141,9 @@ pub struct Span {
 pub(super) struct Jump {
     pub display: u32,
     pub original: u32,
+    // At a line boundary this punctuation owns a preceding backslash.
+    // The per-character source map still points at the printed character.
+    pub escaped: bool,
 }
 
 /// Text and its relationship to the original source.
@@ -220,6 +223,12 @@ impl Text {
     fn expansion(&self, unit: usize) -> Option<&Range<usize>> {
         let i = self.expansions.partition_point(|r| r.end <= unit);
         self.expansions.get(i).filter(|r| r.contains(&unit))
+    }
+
+    pub(crate) fn escape_at(&self, unit: usize) -> Option<usize> {
+        let i = self.jumps.binary_search_by_key(&u32::try_from(unit).ok()?, |j| j.display).ok()?;
+        let jump = self.jumps[i];
+        jump.escaped.then(|| jump.original as usize - 1)
     }
 
     pub(crate) fn plain(value: &str, first: usize) -> Self {

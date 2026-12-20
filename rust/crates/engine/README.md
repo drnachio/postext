@@ -473,6 +473,14 @@ a source representation. Full placement of notes, diagrams, equations,
 scores and some custom layouts is under development. The migration
 conformance report lists the exact fields and projects compared.
 
+For a line starting with an escaped punctuation mark, `line_source`
+includes the unprinted backslash. In `pay \$9`, the display index of
+the dollar sign is 4. `Text::original(4)` and the glyph refer to position
+5 in the block. A wrapped line starting at that sign covers the source
+from position 4. Both figures are UTF-16 offsets. Use `SourceRange::bytes`
+to slice UTF-8. A literal backslash in a code span has its own character
+position.
+
 ### Receive pages during composition
 
 The first page can arrive while later paragraphs are still being measured.
