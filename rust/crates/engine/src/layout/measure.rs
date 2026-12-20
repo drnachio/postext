@@ -72,7 +72,7 @@ pub(super) fn check(
     Ok(())
 }
 
-mod lists;
+pub(super) mod lists;
 use lists::Lists;
 
 fn control(plan: &Plan<'_>, id: BlockId, b: &Block, name: &str) -> Option<Item> {
@@ -299,8 +299,7 @@ pub(super) fn all(
                         measure.min(page.writing.measure(page.content_area(0)))
                     };
                     let scope = inset::Scope::open(plan, worker, b, id, width, list.len(), diagnostics)?;
-                    let inner = Lists::callout(scope.lists.clone());
-                    scopes.push((scope, std::mem::replace(&mut lists, inner)));
+                    scopes.push((scope, std::mem::take(&mut lists)));
                     names.push(None);
                     continue;
                 }
@@ -416,19 +415,6 @@ pub(super) fn all(
                 Arc::make_mut(&mut style).keep_next = true;
             }
 
-            let marker = if matches!(b.kind, BlockKind::ListItem(..)) {
-                lists.marker(
-                    worker,
-                    plan,
-                    id,
-                    exercise.and_then(|s| s.marker.as_deref()),
-                    Arc::make_mut(&mut style),
-                    job,
-                )?
-            } else {
-                lists.active = None;
-                None
-            };
             if let Some(frame) = frame {
                 if let Some(rtl) = frame.direction
                     && b.direction.is_none()
@@ -440,6 +426,26 @@ pub(super) fn all(
                     Arc::make_mut(&mut style).writing = frame.body.writing;
                 }
             }
+            let marker = if matches!(b.kind, BlockKind::ListItem(..)) {
+                lists.marker(
+                    worker,
+                    plan,
+                    id,
+                    lists::Options {
+                        label: exercise.and_then(|s| s.marker.as_deref()),
+                        previous: None,
+                        local: scopes
+                            .last()
+                            .map(|(scope, _)| &scope.lists)
+                            .or_else(|| frame.and_then(|f| f.lists(plan.styles))),
+                    },
+                    Arc::make_mut(&mut style),
+                    job,
+                )?
+            } else {
+                lists.active = None;
+                None
+            };
             if (frame.is_some() || !scopes.is_empty()) && style.span {
                 Arc::make_mut(&mut style).span = false;
             }
@@ -494,6 +500,7 @@ pub(super) fn all(
             if paragraph.lines.is_empty() {
                 continue;
             }
+            let marker = marker.map(|m| m.place(&paragraph, worker));
             check(plan, id, &paragraph, &style, diagnostics)?;
             list.push(Item {
                 id,

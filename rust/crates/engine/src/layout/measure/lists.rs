@@ -2,7 +2,7 @@
 //! measurements only for the current run at each depth, except when the
 //! edition explicitly requests a common width for the entire level.
 use super::{BlockId, BlockKind, Composer, Job, ParagraphStyle, Plan, Result};
-use crate::{Alignment, Line, format_numeral, markup::ListKind, style::dim};
+use crate::{Line, format_numeral, markup::ListKind, style::dim};
 use serde_json::Value;
 use std::collections::VecDeque;
 use std::sync::Arc;
@@ -79,28 +79,140 @@ impl Measurement<'_, '_> {
     }
 }
 
+pub(in crate::layout) struct Options<'a> {
+    pub label: Option<&'a str>,
+    pub previous: Option<&'a crate::layout::ListMarker>,
+    pub local: Option<&'a Value>,
+}
+
+// Keep overrides borrowed. A frame's list settings can apply to thousands
+// of items, including levels with distinct faces and colours.
+struct Settings<'a> {
+    base: &'a Value,
+    common: &'a Value,
+    local: &'a Value,
+    ordered: bool,
+}
+impl<'a> Settings<'a> {
+    fn new(plan: &'a Plan<'_>, ordered: bool, local: Option<&'a Value>) -> Self {
+        let global = &plan.styles.settings;
+        let base = &global[if ordered { "orderedLists" } else { "unorderedLists" }];
+        let common = if local.is_some() { &global["unorderedLists"] } else { base };
+        Self { base, common, local: local.unwrap_or(&Value::Null), ordered }
+    }
+
+    fn level(&self, depth: usize) -> &'a Value {
+        self.base["levels"].get(depth.min(4)).unwrap_or(self.base)
+    }
+
+    fn dimension(&self, name: &str) -> &Value {
+        let parent = match name {
+            "indent" | "gap" | "itemSpacing" => self.common,
+            _ => self.base,
+        };
+        self.local.get(name).filter(|v| !v.is_null()).unwrap_or(&parent[name])
+    }
+
+    fn bullet(&self, level: &'a Value) -> &'a str {
+        let authored = &self.local["bulletChar"];
+        let value =
+            if !authored.is_null() && authored != &self.base["bulletChar"] { authored } else { &level["bulletChar"] };
+        value.as_str().unwrap_or("•")
+    }
+
+    fn face(&self, level: &Value, body: &ParagraphStyle, plan: &Plan<'_>) -> Result<ParagraphStyle> {
+        let bullet = if self.ordered { &Value::Null } else { self.local };
+        let mut face = body.list_face(level, bullet, &plan.styles.page, &plan.styles.body)?;
+        let color = &self.local["color"];
+        if !color.is_null() && (self.ordered || color["hex"] != self.base["color"]["hex"]) {
+            face.text.color = crate::Color::read(color, face.text.color);
+        }
+        Ok(face)
+    }
+}
+
 #[derive(Default)]
-pub(super) struct Lists {
+pub(in crate::layout) struct Lists {
     numbers: [Track; 9],
     counters: [u32; 9],
     widths: [f64; 9],
-    pub(super) active: Option<(bool, usize)>,
+    bullets: [Option<f64>; 5],
+    pub(in crate::layout) active: Option<(bool, usize)>,
     previous_spacing: f64,
-    callout: Option<serde_json::Value>,
 }
-impl Lists {
-    pub(super) fn callout(config: Value) -> Self {
-        Self { callout: Some(config), ..Self::default() }
+
+impl crate::layout::ListMarker {
+    pub(in crate::layout) fn place(mut self, body: &crate::Paragraph, worker: &Composer) -> Arc<Self> {
+        if let Some(first) = body.lines.first() {
+            self.shift += first.exchange_baseline(worker.fonts());
+        }
+        Arc::new(self)
     }
-    pub(super) fn marker(
+}
+
+impl Lists {
+    fn indent(
+        &mut self,
+        settings: &Settings<'_>,
+        depth: usize,
+        style: &ParagraphStyle,
+        plan: &Plan<'_>,
+        worker: &mut Composer,
+        gap: f64,
+    ) -> Result<f64> {
+        let px = |v| dim(v, plan.styles.page.dpi, style.text.size, 0.);
+        let mut offset = 0.;
+        // The parent of an unordered level uses the bullet cascade even
+        // when the actual preceding item happens to be numbered.
+        for i in (0..=depth.min(4)).rev() {
+            let level = settings.level(i);
+            if !level["indent"].is_null() {
+                return Ok(offset + px(&level["indent"]));
+            }
+            if i == 0 {
+                break;
+            }
+            let parent = settings.level(i - 1);
+            let width = if settings.ordered && self.widths[i - 1] > 0. {
+                self.widths[i - 1]
+            } else if !settings.ordered
+                && let Some(width) = self.bullets[i - 1]
+            {
+                width
+            } else {
+                let body = if settings.ordered { &plan.styles.body } else { style };
+                let face = settings.face(parent, body, plan)?;
+                let sample;
+                let text = if settings.ordered {
+                    sample = format!(
+                        "{}99{}",
+                        parent["prefix"].as_str().unwrap_or(""),
+                        parent["separator"].as_str().unwrap_or(".")
+                    );
+                    &sample
+                } else {
+                    settings.bullet(parent)
+                };
+                let width = worker.plain(text, &face, plan.styles.page.width)?.lines.first().map_or(0., |l| l.natural);
+                if !settings.ordered {
+                    self.bullets[i - 1] = Some(width);
+                }
+                width
+            };
+            offset += width + gap;
+        }
+        Ok(offset + px(settings.dimension("indent")))
+    }
+
+    pub(in crate::layout) fn marker(
         &mut self,
         worker: &mut Composer,
         plan: &Plan<'_>,
         id: BlockId,
-        label_override: Option<&str>,
+        options: Options<'_>,
         style: &mut ParagraphStyle,
         job: &Job<'_>,
-    ) -> Result<Option<Arc<Line>>> {
+    ) -> Result<Option<crate::layout::ListMarker>> {
         let chapter = &plan.chapters[id.chapter];
         let b = chapter.block(id.index).ok_or(crate::Error::InvalidPosition)?;
         let ends = chapter.block(id.index + 1).is_none_or(|n| !matches!(n.kind, BlockKind::ListItem(..)));
@@ -109,84 +221,106 @@ impl Lists {
             return Ok(None);
         };
         let ordered = kind == ListKind::Ordered;
-        let key = if ordered { "orderedLists" } else { "unorderedLists" };
-        let v = self.callout.as_ref().unwrap_or(&plan.styles.settings[key]);
         let depth = usize::from(level.saturating_sub(1)).min(8);
-        let base = &plan.styles.settings[key];
-        let options = base["levels"].as_array().and_then(|levels| levels.get(depth.min(4))).unwrap_or(base);
-        let mut overrides = None;
-        if let Some(local) = &self.callout {
-            let mut cfg = options.clone();
-            for (name, attr) in [
-                ("bulletFontFamily", "fontFamily"),
-                ("bulletFontWeight", "fontWeight"),
-                ("bulletFontSize", "fontSize"),
-                ("bulletChar", "bulletChar"),
-                ("color", "color"),
-            ] {
-                if !local[name].is_null() && local[name] != base[attr] && (!ordered || name == "color") {
-                    cfg[attr] = local[name].clone();
-                }
-            }
-            overrides = Some(cfg);
-        }
-        let settings = overrides.as_ref().unwrap_or(options);
+        let settings = Settings::new(plan, ordered, options.local);
+        let base = settings.base;
+        let level_style = settings.level(depth);
         let previous = self.active;
-        let fresh = self.active.is_none_or(|(was, old)| was != ordered || depth > old);
-        if fresh {
+        if previous.is_none() {
+            self.widths.fill(0.);
+            self.bullets.fill(None);
+        }
+        if previous.is_none_or(|(was, old)| was != ordered || depth > old) {
             self.counters[depth] = 0;
-            self.widths[depth] = 0.0;
+            self.widths[depth] = 0.;
         }
         self.active = Some((ordered, depth));
         self.counters[depth] = explicit.unwrap_or_else(|| self.counters[depth].saturating_add(1));
         let page = &plan.styles.page;
-        let mut marker = style.overlay(settings, page)?;
-        marker.first_indent = 0.0;
-        marker.indent = 0.0;
-        marker.inset = 0.0;
-        marker.end_inset = None;
-        marker.align = Alignment::Left;
-        marker.hyphenate = false;
-        marker.runt.0 = 0.0;
-        let mut measure = Measurement { worker, plan, style: &marker, settings, cancel: job.cancel };
+        let marker = settings.face(level_style, style, plan)?;
+        // Run columns use the document measure, even when the box paints
+        // its numbers at a different body-relative size.
+        let previous_number = options.previous.filter(|_| ordered && options.label.is_none());
+        let metric = (ordered
+            && previous_number.is_none()
+            && options.label.is_none()
+            && style.text.size != plan.styles.body.text.size)
+            .then(|| settings.face(level_style, &plan.styles.body, plan))
+            .transpose()?;
+        let mut measure = Measurement {
+            worker,
+            plan,
+            style: metric.as_ref().unwrap_or(&marker),
+            settings: level_style,
+            cancel: job.cancel,
+        };
         let track = &mut self.numbers[depth];
         let mode = base["numberWidth"].as_str().unwrap_or("run");
-        let line = if let Some(custom) = label_override {
+        let line = if let Some(number) = previous_number {
+            measure.shape(&number.line.text)?
+        } else if let Some(custom) = options.label {
             measure.shape(custom)?
         } else {
             match kind {
                 ListKind::Ordered => measure.ordered(track, id, level, self.counters[depth], mode)?,
-                ListKind::Task(done) => measure.shape(if done { "☑" } else { "☐" })?,
-                ListKind::Bullet => measure.shape(settings["bulletChar"].as_str().unwrap_or("•"))?,
+                ListKind::Task(done) => {
+                    let key = if done { "taskCheckedChar" } else { "taskCheckboxChar" };
+                    measure.shape(base[key].as_str().unwrap_or(if done { "☑" } else { "☐" }))?
+                }
+                ListKind::Bullet => measure.shape(settings.bullet(level_style))?,
             }
         };
         let Some(line) = line else { return Ok(None) };
-        let px = |name: &str| dim(&v[name], page.dpi, style.text.size, 0.0);
-        let width = if ordered && label_override.is_none() && mode != "item" { track.widest } else { line.natural };
-        self.widths[depth] = width;
-        let offset = self.widths[..depth].iter().sum::<f64>() + width + (px("indent") + px("gap")) * (depth + 1) as f64;
+        let em = style.text.size;
+        let px = |v| dim(v, page.dpi, em, 0.0);
+        let width = if let Some(number) = previous_number {
+            number.column
+        } else if ordered && options.label.is_none() && mode != "item" {
+            track.widest
+        } else {
+            line.natural
+        };
+        if ordered {
+            self.widths[depth] = width;
+        } else if kind == ListKind::Bullet && options.label.is_none() {
+            self.bullets[depth.min(4)] = Some(width);
+        }
+        let align = if let Some(number) = previous_number {
+            number.align
+        } else if ordered && base["numberAlign"] != "start" {
+            (width - line.natural).max(0.)
+        } else {
+            0.
+        };
+        let mut placed = if metric.is_some() {
+            measure.style = &marker;
+            let Some(label) = measure.shape(&line.text)? else { return Ok(None) };
+            label
+        } else {
+            line
+        };
+        let gap = px(settings.dimension("gap"));
+        let indent = self.indent(&settings, depth, style, plan, worker, gap)?;
+        let offset = indent + width + gap;
         style.first_indent = offset;
-        style.indent = if v["hangingIndent"] != false { offset } else { 0.0 };
+        style.indent = if base["hangingIndent"] != false { offset } else { 0.0 };
         // A change of marker resets its counter, but adjacent items still share
         // a single vertical list. The shallower item determines their gap.
-        let spacing = px("itemSpacing");
+        let spacing = px(settings.dimension("itemSpacing"));
         style.before = match previous {
-            None => px("marginTop"),
+            None => px(settings.dimension("marginTop")),
             Some((_, old)) if depth < old => spacing,
             Some(_) => self.previous_spacing,
         };
         self.previous_spacing = spacing;
-        style.after = if ends { px("marginBottom") } else { 0.0 };
+        style.after = if ends { px(settings.dimension("marginBottom")) } else { 0.0 };
         style.snap = ends;
-        // The text starts one gap after the widest marker in the track.
-        // Retain the individual marker's position, including parent tracks
-        // and right alignment of narrower list numbers.
-        let marker_start =
-            offset - px("gap") - if ordered && base["numberAlign"] == "start" { width } else { line.natural };
-        let mut placed = line;
+        let marker_start = indent + align;
         if marker_start.abs() > 1e-8 {
             Arc::make_mut(&mut placed).offset = marker_start;
         }
-        Ok(Some(placed))
+        let shift = px(&level_style["verticalOffset"]) + 0.3 * (marker.text.size - em)
+            - placed.exchange_baseline(worker.fonts());
+        Ok(Some(crate::layout::ListMarker { line: placed, shift, column: width, align }))
     }
 }

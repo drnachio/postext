@@ -24,7 +24,7 @@ enum Member {
         role: crate::vdt::Role,
         anchor: Option<Arc<str>>,
         style: Arc<crate::ParagraphStyle>,
-        marker: Option<Arc<crate::Line>>,
+        marker: Option<Arc<crate::layout::ListMarker>>,
     },
 }
 

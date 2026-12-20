@@ -133,6 +133,9 @@ pub(in crate::layout) struct Format {
     pub(super) deferred: bool,
     pub scale: f64,
     pub body: Arc<ParagraphStyle>,
+    // Preserve the difference between a bare frame and an authored
+    // style whose list overrides are all inherited.
+    pub(super) style_slot: Option<usize>,
     pub measure: f64,
     pub max_depth: Option<f64>,
     pub(super) padding: Insets,
@@ -141,9 +144,14 @@ pub(in crate::layout) struct Format {
     pub direction: Option<bool>,
 }
 impl Format {
+    pub fn lists<'a>(&self, styles: &'a Styles) -> Option<&'a Value> {
+        self.style_slot.map(|i| &styles.settings["calloutStyles"][i]["lists"])
+    }
+
     pub fn read(styles: &Styles, f: &Value, width: Rect, linked: bool) -> Result<Self> {
-        let base = nonempty(&f["style"])
-            .and_then(|id| styles.settings["calloutStyles"].as_array()?.iter().find(|s| s["id"] == id));
+        let style_slot = nonempty(&f["style"])
+            .and_then(|id| styles.settings["calloutStyles"].as_array()?.iter().position(|s| s["id"] == id));
+        let base = style_slot.map(|i| &styles.settings["calloutStyles"][i]);
         let page = &styles.page;
         let mut body = styles.body.clone();
         let direction = match f["direction"].as_str() {
@@ -206,6 +214,7 @@ impl Format {
         };
         let mut format = Self {
             panel: None,
+            style_slot,
             min_lines,
             child_min,
             keep_heading: styles.settings["headings"]["keepWithNext"] != false,

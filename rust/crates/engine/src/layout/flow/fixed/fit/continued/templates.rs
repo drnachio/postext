@@ -116,6 +116,7 @@ struct Transfer {
     target: Target,
     mark: Option<Arc<str>>,
     width: f64,
+    style_slot: Option<usize>,
     trailing: Vec<Arc<str>>,
 }
 
@@ -179,7 +180,7 @@ fn receive(
     (input.page, input.formats) =
         Prepared::design(styles, &design, input.at, assigned.keys().map(|&k| name(&design, k)))?;
     input.plan.template = design.clone();
-    super::super::super::panels::prepare(input, styles, trials, job)?;
+    super::super::super::panels::prepare(input, styles, true, trials, job)?;
     let mut heights = vec![0.; design.frames().len()];
     let mut routes = BTreeMap::new();
     for (k, req) in assigned {
@@ -198,8 +199,10 @@ fn receive(
         let mut run = req.run;
         let format = &input.formats[k];
         let story = &mut stories[run.story];
-        if (req.width - format.measure).abs() > 1e-8 {
-            trials.reflow(story, run.start, format.measure, job)?;
+        let same_width = (req.width - format.measure).abs() <= 1e-8;
+        let receiver = (req.style_slot != format.style_slot).then_some(format);
+        if !same_width || receiver.is_some() {
+            trials.remeasure(story, run.start, format.measure, receiver, same_width, job)?;
             run.unread = None;
         }
         run.top = trials.mark(styles, format, &design.frames()[k], true, req.page + 1, req.mark.as_deref())?;
@@ -249,6 +252,7 @@ impl PageFit<'_> {
         let mut from = route.from;
         let mut previous = None;
         let mut width = input.formats[head].measure;
+        let mut style_slot = input.formats[head].style_slot;
         let linked = route.chain.len() > 1;
         for (i, &k) in route.chain.iter().enumerate() {
             job.cancel.check()?;
@@ -265,8 +269,11 @@ impl PageFit<'_> {
                 self.ids.insert(k, id.clone());
             }
             let format = &input.formats[k];
-            if (format.measure - width).abs() > 1e-8 {
-                trials.reflow(story, run.start, format.measure, job)?;
+            let same_width = (format.measure - width).abs() <= 1e-8;
+            let receiver = (style_slot != format.style_slot).then_some(format);
+            if !same_width || receiver.is_some() {
+                trials.remeasure(story, run.start, format.measure, receiver, same_width, job)?;
+                style_slot = format.style_slot;
                 run.unread = None;
                 width = format.measure;
             }
@@ -298,6 +305,7 @@ impl PageFit<'_> {
                     target: route.target.clone().ok_or(Error::InvalidPosition)?,
                     mark: design.frames()[k]["overflow"]["fromMark"].as_str().map(Arc::from),
                     width,
+                    style_slot,
                     trailing: run.trailing.iter().map(|&n| name(design, n).into()).collect(),
                 });
             }

@@ -203,7 +203,7 @@ impl BoxContent {
             let end = input.limit(*at, format, room, force);
             let mut laid = fill(story, at, end, room, force, format.child_min);
             if !force {
-                laid.guard(story, from, at, format.min_lines, settings);
+                laid.guard(story, from, at, format, settings);
             }
             self.columns.clear();
             self.columns.push(laid);
@@ -682,7 +682,7 @@ pub(super) fn place(
     job: &Job<'_>,
     trials: &mut super::Trials<'_, '_>,
 ) -> Result<Set> {
-    super::panels::prepare(input, geometry.styles, trials, job)?;
+    super::panels::prepare(input, geometry.styles, false, trials, job)?;
     let mut sizing = measurements(input, stories);
     sizing.turn = continued::Turn::first(input, geometry.styles);
     if sizing.turn.is_some() {

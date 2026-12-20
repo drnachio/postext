@@ -327,13 +327,56 @@ impl Trials<'_, '_> {
         width: f64,
         job: &Job<'_>,
     ) -> Result<()> {
-        use crate::Error;
+        self.remeasure(items, cursor, width, None, false, job)
+    }
+
+    pub(super) fn remeasure(
+        &mut self,
+        items: &mut [Item],
+        cursor: super::fit::Cursor,
+        width: f64,
+        receiver: Option<&Format>,
+        same_width: bool,
+        job: &Job<'_>,
+    ) -> Result<()> {
+        use crate::layout::measure::lists::{Lists, Options};
+        use crate::{Error, vdt::Role};
         use std::{num::NonZeroU32, sync::Arc};
+        let mut lists = Lists::default();
         for (i, item) in items.iter_mut().enumerate().skip(cursor.item) {
             job.cancel.check()?;
-            let Content::Text { paragraph, .. } = &mut item.content else { continue };
+            let list = matches!(item.role, Role::ListItem(_));
+            if !list {
+                lists.active = None;
+                if same_width {
+                    continue;
+                }
+            }
+            let Content::Text { paragraph, marker, .. } = &mut item.content else { continue };
             let Some(record) = self.work.measured[item.id.chapter][item.id.index].as_deref() else { continue };
             let cut = if i == cursor.item { cursor.line } else { 0 };
+            // Only a new list context needs new labels. Reuse the original
+            // number column even when the remaining portion has fewer digits.
+            let mut placed = None;
+            if list && let Some(frame) = receiver {
+                let b = self.plan.chapters[item.id.chapter].block(item.id.index).ok_or(Error::InvalidPosition)?;
+                let mut style = self.plan.styles.of_in(b, &frame.body);
+                let mut_style = Arc::make_mut(&mut style);
+                mut_style.span = false;
+                mut_style.writing = frame.body.writing;
+                if let Some(dir) = frame.direction
+                    && b.direction.is_none()
+                {
+                    mut_style.rtl = dir;
+                }
+                let options = Options {
+                    label: self.plan.exercises.blocks.get(&item.id).and_then(|ex| ex.marker.as_deref()),
+                    previous: marker.as_deref(),
+                    local: frame.lists(self.plan.styles),
+                };
+                placed = lists.marker(self.worker, self.plan, item.id, options, mut_style, job)?;
+                item.style = style;
+            }
             if cut == 0 {
                 *paragraph = if (record.width - width).abs() < 1e-8 && *record.style == *item.style {
                     record.paragraph.clone()
@@ -341,6 +384,9 @@ impl Trials<'_, '_> {
                     self.stats.measured += 1;
                     self.worker.text(&record.text, record.length, &item.style, &Measures::uniform(&width))?
                 };
+                if list && receiver.is_some() {
+                    *marker = placed.map(|label| label.place(paragraph, self.worker));
+                }
                 continue;
             }
             let first = paragraph.lines.get(cut).ok_or(Error::InvalidPosition)?;

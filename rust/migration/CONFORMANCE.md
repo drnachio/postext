@@ -3936,3 +3936,48 @@ and 1,494. The separate object checks stay at 48 and 44. Both long
 column and stack replays retain all eight short-run digests each.
 Two previously recorded vertical-lr spread cases remain open. The
 prepared-word result alone does not close these discrepancies.
+
+### List markers, runs and receiving frames (#2478)
+
+The native measurement at this step uses the document's number
+column, the box's own list settings and the correct level-specific
+indent for each item. It keeps adjacent items in one vertical run
+across a change of kind. The receiver can use a different number
+face, bullet, gap, indent, body size or spacing. A name reused on
+the receiving template does not by itself repeat a label or title.
+A cut after one item may be forbidden even though a legal cut
+exists two lines earlier inside the item. The native cutter now
+tries that alternative before removing the entire item. The
+heading and both minimum-line checks still apply.
+
+The [45 framed lists](BENCHMARKS.md#markers-in-styled-stories-2478-2481)
+move from 15 complete comparisons to 44. The four remaining fields
+belong to the drawn task control. Both explicit character policies
+now match inside and outside frames. The [receiving template
+set](BENCHMARKS.md#list-styles-on-a-receiving-template-2478) moves
+from 2 to 36 complete comparisons on 73 pages, including renamed
+frames, tabs joined to the frame, interrupted list items, the
+number column across 9 to 10 and a change of body size.
+The `markers` integration tests also check the public panel, the
+absence of duplicate labels and a legal internal cut when leaving
+one entire item would be forbidden.
+
+With the controlled aliases the 61-document corpus advances from
+31 complete comparisons to 39. There are 1,438 open comparisons,
+down 56 with no new failures. All three activity workbook editions
+(English, French and Spanish), both labelled atlases (English and
+Spanish) and three timeline editions (English, Japanese and
+Spanish) now match. The separate object comparisons remain at 48
+complete with 44 open. All 346 flow lines still match, as do the
+82 source and 92 story controls on their selected fields.
+
+Keep the primary registrations as well. They retain 25 complete
+comparisons but move from 3,389 to 3,392 open. The primary host
+estimated missing glyph advances and Rust measured substitute faces.
+After the changes the English workbook's `pasos` sender places 15
+lines against 13, and the Spanish receiver places 3 against 5.
+Two hyphen array lengths and two source limits now differ, while
+one timeline baseline resolves. The other fields in these frames
+already had failures. The third profile in #2482 will check the
+actual named faces independently. No registration has been changed
+in either existing profile.

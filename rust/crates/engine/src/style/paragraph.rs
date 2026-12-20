@@ -377,6 +377,32 @@ impl ParagraphStyle {
         })
     }
 
+    // A marker level inherits its em from the body of this box. A local
+    // bullet size replaces the level size instead of scaling it twice.
+    pub(crate) fn list_face(&self, level: &Value, bullet: &Value, page: &PageStyle, document: &Self) -> Result<Self> {
+        let mut marker = self.overlay(level, page)?;
+        let t = &mut marker.text;
+        if !bullet["bulletFontSize"].is_null() {
+            t.size = positive(&bullet["bulletFontSize"], page.dpi, self.text.size)?;
+            t.leading = self.text.leading * t.size / self.text.size;
+            if t.family == document.text.family {
+                t.family = self.text.family.clone();
+            }
+        }
+        if let Some(name) = bullet["bulletFontFamily"].as_str() {
+            t.family = name.into();
+        }
+        t.weight = weight(&bullet["bulletFontWeight"], t.weight);
+        marker.first_indent = 0.;
+        marker.indent = 0.;
+        marker.inset = 0.;
+        marker.end_inset = None;
+        marker.align = Alignment::Left;
+        marker.hyphenate = false;
+        marker.runt.0 = 0.;
+        Ok(marker)
+    }
+
     /// Apply a paragraph style or a local typographic override.
     pub fn overlay(&self, v: &Value, page: &PageStyle) -> Result<Self> {
         let mut p = self.clone();

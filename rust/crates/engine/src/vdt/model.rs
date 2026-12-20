@@ -69,11 +69,9 @@ pub struct PlacedLine {
     pub role: LineRole,
 }
 
-impl PlacedLine {
-    /// Alphabetic baseline offset in the logical 1.x exchange VDT.
-    /// Vertical native glyph positions already refer to the central axis.
-    pub fn exchange_baseline(&self, fonts: &crate::FontLibrary) -> f64 {
-        let l = &self.line;
+impl Line {
+    pub(crate) fn exchange_baseline(&self, fonts: &crate::FontLibrary) -> f64 {
+        let l = self;
         if l.writing.vertical()
             && let Some(run) = l.runs.first()
         {
@@ -83,6 +81,14 @@ impl PlacedLine {
             return l.baseline + center * run.size;
         }
         l.baseline
+    }
+}
+
+impl PlacedLine {
+    /// Alphabetic baseline offset in the logical 1.x exchange VDT.
+    /// Vertical native glyph positions already refer to the central axis.
+    pub fn exchange_baseline(&self, fonts: &crate::FontLibrary) -> f64 {
+        self.line.exchange_baseline(fonts)
     }
     /// Unjustified logical box of a line in a 1.x exchange frame.
     /// On a mirrored page the advance starts at the right edge.

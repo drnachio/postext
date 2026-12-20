@@ -52,11 +52,21 @@ struct Display {
 }
 
 #[derive(Clone)]
+struct ListMarker {
+    line: Arc<Line>,
+    // Number metrics are established for the whole run before splitting.
+    column: f64,
+    align: f64,
+    // Block-axis displacement relative to the item's first line.
+    shift: f64,
+}
+
+#[derive(Clone)]
 enum Content {
     Text {
         paragraph: Paragraph,
         kind: LineRole,
-        marker: Option<Arc<Line>>,
+        marker: Option<Arc<ListMarker>>,
         generated: Option<Arc<crate::vdt::Generated>>,
     },
     Display(Display),

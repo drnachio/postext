@@ -36,7 +36,15 @@ fn allowed(story: &[Item], start: usize, last: usize, settings: &Value) -> bool 
 }
 
 impl Contents {
-    pub(super) fn guard(&mut self, story: &[Item], start: Cursor, at: &mut Cursor, min: usize, settings: &Value) {
+    pub(super) fn guard(
+        &mut self,
+        story: &[Item],
+        start: Cursor,
+        at: &mut Cursor,
+        format: &super::super::Format,
+        settings: &Value,
+    ) {
+        let min = format.min_lines;
         if at.item >= story.len() {
             return;
         }
@@ -52,6 +60,25 @@ impl Contents {
                 && holds(right, min, between)
             {
                 return;
+            }
+            // A legal cut can fall inside the last complete child even
+            // when the boundary immediately after it would orphan an item.
+            // Re-test the two whole-frame minima with that shorter piece.
+            if between && story[last.item].splittable() {
+                let later = story[last.item + 1..]
+                    .iter()
+                    .take(min)
+                    .map(|it| if object(it) { 1 } else { count(it) })
+                    .fold(0usize, usize::saturating_add);
+                let leave = format.child_min.max(min.saturating_sub(later));
+                if last.lines.len() >= leave + format.child_min {
+                    let piece = self.pieces.last_mut().unwrap();
+                    piece.lines.end -= leave;
+                    piece.height = super::depth(&story[piece.item], piece.lines.clone());
+                    self.used = piece.y + piece.height;
+                    *at = Cursor { item: piece.item, line: piece.lines.end };
+                    continue;
+                }
             }
             *at = Cursor { item: last.item, line: last.lines.start };
             self.pieces.pop();

@@ -66,7 +66,7 @@ pub(super) struct Frame {
     monotone: bool,
 }
 
-fn configuration(plan: &Plan<'_>, style: &str) -> Value {
+fn configuration(plan: &Plan<'_>, style: &str) -> (Value, Value) {
     let base = &defaults()["calloutStyles"][0];
     let choice =
         plan.styles.settings["calloutStyles"].as_array().and_then(|list| list.iter().find(|s| s["id"] == style));
@@ -74,7 +74,9 @@ fn configuration(plan: &Plan<'_>, style: &str) -> Value {
     if resolved["body"].is_object() && choice.is_none_or(|v| v["body"]["paragraphSpacing"].is_null()) {
         resolved["body"]["paragraphSpacing"] = Value::Null;
     }
-    resolved
+    // List inheritance uses the document's lists. The factory note's
+    // concrete values would erase whether a field was supplied.
+    (resolved, choice.map_or(Value::Null, |v| v["lists"].clone()))
 }
 
 impl Scope {
@@ -89,8 +91,8 @@ impl Scope {
     ) -> Result<Self> {
         let attr = |k: &str| b.attrs.get(k).map(String::as_str);
         let listing = matches!(b.kind, crate::BlockKind::Code(_));
-        let cfg = if listing {
-            crate::style::listing::frame(plan.styles)
+        let (cfg, lists) = if listing {
+            (crate::style::listing::frame(plan.styles), Value::Null)
         } else {
             configuration(plan, attr("type").or_else(|| attr("style")).unwrap_or("note"))
         };
@@ -181,7 +183,7 @@ impl Scope {
             body: Arc::new(body),
             style: Arc::new(style),
             anchor: attr("id").map(Into::into),
-            lists: cfg["lists"].clone(),
+            lists,
             frame: Frame {
                 end: id.index,
                 style: cfg["id"].as_str().unwrap_or("note").into(),

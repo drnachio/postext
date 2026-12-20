@@ -387,15 +387,16 @@ fn fragment(plan: &Geometry<'_>, item: &Item, slice: &Slice, frame: Rect) -> Fra
     let mut object = None;
     match &item.content {
         Content::Text { paragraph, kind, marker, .. } => {
-            if let Some(line) = marker
+            if let Some(marker) = marker
                 && slice.lines.start == 0
             {
+                let line = &marker.line;
                 let start = if item.style.rtl && !writing.vertical() {
                     bounds.width - line.offset - line.natural
                 } else {
                     line.offset
                 };
-                let area = writing.physical(bounds, start, 0.0, line.natural, line.height);
+                let area = writing.physical(bounds, start, marker.shift, line.natural, line.height);
                 lines.push(PlacedLine { bounds: area, line: line.clone(), role: LineRole::Marker });
             }
             let mut depth = 0.0;

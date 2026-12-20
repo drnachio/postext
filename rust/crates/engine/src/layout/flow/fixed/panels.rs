@@ -72,18 +72,30 @@ fn heading(styles: &Styles, cfg: &Value, format: &Format) -> Result<crate::Parag
     style.hyphenate = false;
     Ok(style)
 }
-pub(super) fn prepare(input: &mut Prepared, styles: &Styles, trials: &mut Trials<'_, '_>, job: &Job<'_>) -> Result<()> {
+pub(super) fn prepare(
+    input: &mut Prepared,
+    styles: &Styles,
+    continuation: bool,
+    trials: &mut Trials<'_, '_>,
+    job: &Job<'_>,
+) -> Result<()> {
     for (k, frame) in input.plan.template.frames().iter().enumerate() {
         job.cancel.check()?;
         let format = &mut input.formats[k];
         let name = frame["name"].as_str().unwrap_or_default();
-        let fence = input
-            .plan
-            .stories
-            .iter()
-            .find(|s| s.head == name)
-            .and_then(|s| s.fence)
-            .and_then(|index| input.source.frames.iter().find(|f| f.block == index));
+        // A receiving template can reuse a frame name. Its decoration
+        // must not reserve space for the original fence's tab or title.
+        let fence = if continuation {
+            None
+        } else {
+            input
+                .plan
+                .stories
+                .iter()
+                .find(|s| s.head == name)
+                .and_then(|s| s.fence)
+                .and_then(|index| input.source.frames.iter().find(|f| f.block == index))
+        };
         let attr = |key: &str| fence.and_then(|f| f.fence.attrs.get(key)).map(String::as_str);
         let source = cfg(styles, frame);
         if source.is_none() && attr("title").is_none() {
@@ -159,7 +171,9 @@ pub(super) fn prepare(input: &mut Prepared, styles: &Styles, trials: &mut Trials
         let ts = &cfg["titleStyle"];
         let title_x = format.padding.left + px(&ts["indent"], 0.);
         let mut title = vec![];
-        if let Some(text) = attr("title").or_else(|| cfg["title"].as_str()).filter(|s| !s.trim().is_empty()) {
+        if !continuation
+            && let Some(text) = attr("title").or_else(|| cfg["title"].as_str()).filter(|s| !s.trim().is_empty())
+        {
             let text = if ts["textTransform"] == "uppercase" { text.to_uppercase() } else { text.to_string() };
             let style = heading(styles, ts, format)?;
             trials.stats.measured += 1;

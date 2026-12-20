@@ -5297,3 +5297,31 @@ and the median Rust allocation requests and bytes.
 | Numbered | 3.8047 / 32.8767 / 74.4483 | 4.5497 / 34.1172 / 59.0643 | .3673 / .9260 / 1.4359 | 1,262 / 373,829 |
 | Narrow | 4.0827 / 47.7807 / 66.5056 | 2.8779 / 17.3816 / 69.6065 | .3834 / 16.9015 / 28.8649 | 1,380 / 427,607 |
 | Repeated name | 3.0289 / 7.6144 / 15.2230 | 2.1669 / 10.4768 / 23.5160 | .4314 / 20.0802 / 33.8334 | 1,356 / 392,840 |
+
+### Reapplying list measurements at a transfer (#2478)
+
+The [paired Rust runs](results/composed/markers-framed.ndjson)
+repeat all nine timing controls above. Compare `77a46dcc4` (before)
+to the implementation with marker and receiver measurements, before
+the drawing change in #2481 (after). Run before, after, after, before
+for each suite. Five warmups and 101 samples for each case in each
+process. Reversing the order repeats the allocation counts, bytes
+and field reports. Wall times vary with background activity. The rows
+below give p50 / p95 / p99 in ms in the first pair and the reverse
+medians. Keep the reverse samples in the linked file as well.
+
+| Case | Before | After | Reverse p50 before / after | After requests / bytes |
+| --- | ---: | ---: | ---: | ---: |
+| Shared spacing | .0508 / .0537 / .0811 | .0495 / .1258 / .1793 | .1225 / .0509 | 560 / 151,317 |
+| Local marker | .0467 / .0502 / .0870 | .0464 / .0478 / .0618 | .0470 / .0464 | 558 / 151,823 |
+| Continued | .1395 / .2671 / .3571 | .1393 / .3506 / .4198 | .1614 / .1402 | 1,274 / 377,430 |
+| Changed number spacing | .1434 / .3845 / .4659 | .1793 / .4819 / .5403 | .1474 / .1837 | 1,506 / 437,044 |
+| Narrow bullets | .1516 / .3802 / .4017 | .3948 / .5270 / .8568 | .1553 / .1769 | 1,465 / 435,190 |
+| Opening label | .3739 / .5219 / .6758 | .1505 / .4169 / .7361 | .1552 / .1523 | 1,341 / 391,423 |
+
+The changed number spacing now requires 244 additional allocations
+and 63,215 additional requested bytes. This case previously used
+the wrong indents, gaps and baselines. Reusing the measurements of
+the remaining items when geometry permits is an optimization
+opportunity. A repeated label saves 15 allocations by skipping the
+opening decoration. No speedup is inferred from individual tails.
