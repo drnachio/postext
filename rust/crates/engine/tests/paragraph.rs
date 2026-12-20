@@ -193,3 +193,27 @@ fn tracking_moves_the_glyph_after_a_ligature_by_each_grapheme() {
         )
     }
 }
+
+#[test]
+fn emergency_breaks_consult_the_dictionary_without_enabling_ordinary_hyphenation() {
+    let mut c = composer();
+    let mut style = (*Styles::resolve(&json!({}), "en-us").unwrap().body).clone();
+    style.hyphenate = false;
+    style.first_indent = 0.;
+    style.indent = 0.;
+    style.tighten = None;
+    std::sync::Arc::make_mut(&mut style.rules).exception(None, "type-setting");
+    let text = "typesetting";
+    let size = |c: &mut Composer, s: &str| c.plain(s, &style, 2000.).unwrap().lines[0].advance;
+    let width = size(&mut c, "typeset");
+    let result = c.plain(text, &style, width).unwrap();
+    assert!(result.emergency);
+    assert_eq!(&*result.lines[0].text, "type-");
+    assert!(result.lines[0].hyphenated);
+    assert_eq!(result.lines[0].source, 0..4);
+    assert_eq!(result.lines[1].source.start, 4);
+    let measure = size(&mut c, text) + 1.;
+    let normal = c.plain("An old typesetting", &style, measure).unwrap();
+    assert!(normal.lines.iter().all(|l| !l.hyphenated));
+    assert_eq!(&*normal.lines.last().unwrap().text, text);
+}

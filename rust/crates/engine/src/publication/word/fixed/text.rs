@@ -143,10 +143,11 @@ impl PageWriter<'_, '_> {
             rect.height = rect.height.max((y - top).min(depth * 2.));
         }
         let base = style.map_or(self.view.styles().body.text.size, |p| p.text.size);
-        let mapped =
-            f.filter(|f| !matches!(role, "marker" | "label" | "callout" | "cell" | "caption") && f.generated.is_none());
-        let caption = f.filter(|_| role == "caption");
-        let text = caption.and_then(|f| f.caption.as_deref()).or_else(|| {
+        let mapped = f.filter(|f| {
+            !matches!(role, "marker" | "label" | "callout" | "cell" | "caption" | "note") && f.generated.is_none()
+        });
+        let caption = f.filter(|_| matches!(role, "caption" | "note"));
+        let text = caption.and_then(|f| f.resource_text(first.role)).or_else(|| {
             mapped.and_then(|f| self.view.resolved_text(f.block).or_else(|| self.view.block(f.block).map(|b| &b.text)))
         });
         let offset = mapped.and_then(|f| self.view.source(f.block)).map_or(0, |r| r.start.utf16);
@@ -185,8 +186,8 @@ impl PageWriter<'_, '_> {
             && log.extent().is_some()
         {
             self.writer.review.resource(resource)?;
-            let target = serde_json::json!({"kind":"resource","resourceId":key,"field":"caption"});
-            self.bookmark(log, format!("r{key}:caption"), f.block.chapter + self.chapter_base, "caption", Some(target))?
+            let target = serde_json::json!({"kind":"resource","resourceId":key,"field":role});
+            self.bookmark(log, format!("r{key}:{role}"), f.block.chapter + self.chapter_base, role, Some(target))?
         } else {
             Default::default()
         };

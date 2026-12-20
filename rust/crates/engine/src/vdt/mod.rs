@@ -1,12 +1,13 @@
 //! Native Visual Document Tree. All indexes are zero-based and belong to
 //! a single immutable revision. Tree and page clones share their storage.
-//! Text positions refer to the unmodified Markdown of the owning chapter.
+//! Text positions refer to the unmodified Markdown of the owning chapter
+//! or the local resource field identified by [LineRole].
 mod model;
 mod reading;
 pub(crate) mod reference;
 pub use model::{
     Callout, Cell, Column, Decoration, DecorationSource, Fragment, Generated, GeneratedKind, Image, LineRole, Location,
-    NoteArea, Object, Page, PageRole, PlacedLine, Role, Spread, Table,
+    NoteArea, Object, Page, PageRole, PlacedLine, Role, Spread, Table, TableRules,
 };
 pub use reading::ReadingItem;
 pub use reference::{ReferenceKind, ReferenceTarget};

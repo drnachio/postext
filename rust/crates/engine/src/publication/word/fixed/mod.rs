@@ -184,13 +184,16 @@ impl PageWriter<'_, '_> {
         Ok(())
     }
     fn image(&mut self, img: &Image) -> Result<()> {
+        self.placed_image(img, false)
+    }
+    fn placed_image(&mut self, img: &Image, in_table: bool) -> Result<()> {
         let Some(picture) =
             self.writer.picture(self.view.document(), Some(self.view), img, self.dpi, Some(self.page.index))?
         else {
             return Ok(());
         };
         let alt = if img.decorative { "" } else { &img.alt };
-        let dims = self.start_anchor("picture", img.bounds, alt, false)?;
+        let dims = self.start_anchor("picture", img.bounds, alt, in_table)?;
         picture.graphic(
             &mut self.writer.body,
             *self.drawing,
@@ -236,6 +239,7 @@ impl PageWriter<'_, '_> {
             let role = match first.role {
                 LineRole::Marker => "marker",
                 LineRole::Caption => "caption",
+                LineRole::ResourceNote => "note",
                 LineRole::Cell(_, _) => continue,
                 LineRole::Annotation => "label",
                 _ => match f.role {
@@ -251,7 +255,7 @@ impl PageWriter<'_, '_> {
             let bounds = if role == "marker" {
                 let size = first.line.runs.first().map_or(first.line.height, |r| r.size);
                 Rect { width: 0.55 * size * first.text().encode_utf16().count() as f64, ..first.bounds }
-            } else if role == "caption" {
+            } else if matches!(role, "caption" | "note") {
                 group.iter().fold(first.bounds, |r, l| r.union(l.bounds))
             } else {
                 f.bounds

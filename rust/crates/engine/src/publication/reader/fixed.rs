@@ -49,7 +49,7 @@ impl Reader<'_> {
             _ => (),
         }
         out.push_str("\">");
-        let text = if line.role == LineRole::Caption { item.read.first.caption.as_deref() } else { item.read.text };
+        let text = item.read.line_text(line.role);
         if let Some(t) = text
             && line.role != LineRole::Marker
             && !matches!(item.read.first.role, Role::Note(_))
@@ -182,9 +182,18 @@ impl Reader<'_> {
                                 let name = if c.header { "th" } else { "td" };
                                 write!(out, "<{name} colspan=\"{}\" rowspan=\"{}\"", c.column_span, c.row_span)?;
                                 if c.header {
-                                    out.push_str(" scope=\"col\"")
+                                    out.push_str(if row < t.header_rows { " scope=\"col\"" } else { " scope=\"row\"" })
                                 }
                                 out.push('>');
+                                if let Some(img) = c.image.as_deref()
+                                    && !img.decorative
+                                {
+                                    write!(
+                                        out,
+                                        r#"<span role="img" aria-label="{}"></span>"#,
+                                        Xml(self.book.alternative(img))
+                                    )?;
+                                }
                                 for l in &f.lines[c.lines.clone()] {
                                     self.line_copy(out, i, p, l, &mut seen)?
                                 }

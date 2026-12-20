@@ -348,3 +348,155 @@ fn explicit_and_cited_tables_respect_spans_and_placement() {
         }
     }
 }
+
+#[test]
+fn resource_fields_keep_their_own_rich_text_maps_and_links() {
+    use postext_engine::vdt::{LineRole, Role};
+    let doc = table_project(
+        r#"::resource{id="hours"}"#,
+        json!({
+            "id":"hours","kind":"table","typeId":"table","caption":"[Hours](https://caption.example)",
+            "note":"Data from **2026**.",
+            "table":{"model":{"headerRowCount":1,"rows":[
+                [{"content":"Site"},{"content":"Time"}],
+                [{"content":"A **bold** word"},{"content":"[Link](https://cell.example)"}],
+                [{"content":"Plain"},{"content":"[Home](https://home.example)"}]
+            ]}}
+        }),
+    );
+    let view = compose(&doc);
+    let read = view.reading_order().find(|r| matches!(r.first.role, Role::Table)).unwrap();
+    let f = read.first;
+    let note = read.line_text(LineRole::ResourceNote).unwrap();
+    assert_eq!(&*note.value, "Data from 2026.");
+    assert_eq!(note.original_range(10..14), Some(12..16));
+    let line = f.lines.last().unwrap();
+    assert_eq!(line.role, LineRole::ResourceNote);
+    assert_eq!(line.text(), "Data from 2026.");
+    let cell = read.line_text(LineRole::Cell(1, 0)).unwrap();
+    assert_eq!(&*cell.value, "A bold word");
+    assert_eq!(cell.original_range(2..6), Some(4..8));
+    assert!(cell.spans.iter().any(|s| s.marks.bold));
+    assert!(read.line_text(LineRole::Cell(0, 0)).is_none());
+    assert!(f.resource_text(LineRole::Cell(88, 0)).is_none());
+    for design in DESIGNS {
+        let pkg = Package::new(&view.export(design).unwrap().bytes);
+        let map = pkg.map();
+        let fragment = |text: &str| map["fragments"].as_array().unwrap().iter().find(|v| v["text"] == text).unwrap();
+        let note = fragment("Data from 2026.");
+        assert_eq!(note["target"], json!({"kind":"resource","resourceId":"hours","field":"note"}));
+        assert_eq!(note["m"], json!([0, 10, 12, 4, 18, 1]));
+        let link = fragment("Link");
+        assert_eq!(link["formats"][0]["href"], "https://cell.example");
+        assert_eq!(link["m"], json!([1, 4]));
+        let expected = if design == Format::DocxFacsimile {
+            json!([1, 5])
+        } else {
+            json!([0, "[Link](https://cell.example)".len()])
+        };
+        assert_eq!(link["range"], expected);
+    }
+    for format in [Format::Html, Format::HtmlReflowable] {
+        let html = String::from_utf8(view.export(format).unwrap().bytes).unwrap();
+        for link in ["cell", "caption", "home"] {
+            assert_eq!(html.matches(&format!(r#"href="https://{link}.example""#)).count(), 1, "{format:?} {link}");
+        }
+        assert!(html.contains("<strong>2026</strong>"), "{format:?}");
+        assert!(!html.contains("**bold**"));
+    }
+    #[cfg(feature = "pdf")]
+    {
+        let pdf = view.export(Format::Pdf).unwrap();
+        let raw = String::from_utf8_lossy(&pdf.bytes);
+        assert_eq!(raw.matches("/Subtype /Link").count(), 3);
+    }
+}
+
+#[test]
+fn one_cell_image_survives_placement_paint_and_accessible_publication() {
+    use postext_engine::{
+        Command, Owner,
+        vdt::{LineRole, TableRules},
+    };
+    let mut files = BTreeMap::<String, Arc<[u8]>>::new();
+    let table = json!({"id":"hours","kind":"table","typeId":"table","caption":"Hours",
+    "table":{"styleId":"academic","model":{"headerRowCount":1,"rows":[
+        [{"content":"Site"},{"content":"Photo"}],
+        [{"content":"End","verticalAlign":"bottom"},{"content":"Blue\nshape","align":"right","image":{"resourceId":"spot","width":0.5}}],
+        [{"content":"Next"},{"content":"No picture","image":{"resourceId":"absent"}}]
+    ]}}});
+    let image = json!({"id":"spot","kind":"bitmap","typeId":"figure","altText":"A red & blue dot",
+        "bitmap":{"width":20,"height":10,"fileId":"spot.png","format":"png"},
+        "crop":{"x":0.5,"y":0,"width":0.5,"height":1}});
+    let preset = json!({"id":"data","version":2,"name":"Data","locale":"en-us","configVersion":CONFIG_VERSION,
+        "config":{"layout":{"layoutType":"single"},"tableStyles":[{"id":"academic","rules":"booktabs",
+            "bodyAlternateBackgroundEnabled":true, "bodyAlternateBackground":{"hex":"#e2f8ee","model":"hex"}}]},
+        "chapters":[{"file":"sample.md","title":"Sample"}],"resources":[table,image]});
+    files.insert("preset.json".into(), serde_json::to_vec(&preset).unwrap().into());
+    files.insert("sample.md".into(), br#"::resource{id="hours"}"#.as_slice().into());
+    files.insert("spot.png".into(), PNG.into());
+    let doc = OpenOptions::default().from_provider(Arc::new(files)).unwrap();
+    let view = compose(&doc);
+    let page = view.pages().find(|p| p.tables().next().is_some()).unwrap();
+    let table = page.tables().next().unwrap();
+    let TableRules::Booktabs(rules) = &table.rules else { panic!("missing rules") };
+    assert_eq!(rules.len(), 3);
+    assert_eq!(rules[0].center().y, table.bounds.y);
+    assert_eq!(rules[2].center().y, table.bounds.bottom());
+    assert!(rules[1].height < rules[0].height);
+    let cell = &table.cells[3];
+    let img = cell.image.as_ref().unwrap();
+    assert_eq!(img.bounds.width, img.bounds.height);
+    assert!(cell.bounds.contains(img.bounds.center()));
+    assert_eq!(cell.lines.len(), 2);
+    assert_eq!(&*cell.content, "Blue\nshape");
+    let other = &table.cells[5];
+    assert!(other.image.is_none());
+    assert_eq!(other.fill, postext_engine::Color::rgb(226, 248, 238));
+    let f = page.fragments.iter().find(|f| f.anchor.as_deref() == Some("hours")).unwrap();
+    let first = &f.lines[cell.lines.start];
+    assert_eq!(first.role, LineRole::Cell(1, 1));
+    assert!(first.bounds.y > img.bounds.bottom());
+    assert_eq!(f.lines[table.cells[2].lines.start].bounds.y, f.lines[cell.lines.end - 1].bounds.y);
+    let mut owners = 0;
+    let mut seen = 0;
+    view.display_list(page.index)
+        .unwrap()
+        .replay(|op| -> Result<(), ()> {
+            match op {
+                Command::Push(g) if matches!(g.owner, Owner::CellImage(1, 1)) => owners += 1,
+                Command::Image(i) if i.id.as_ref() == "spot" => {
+                    assert_eq!(i.bounds, img.bounds);
+                    seen += 1;
+                }
+                _ => (),
+            }
+            Ok(())
+        })
+        .unwrap();
+    assert_eq!((owners, seen), (1, 1));
+    let word = Package::new(&view.export(Format::DocxFacsimile).unwrap().bytes);
+    assert_eq!(word.pictures(), 1);
+    assert!(word.story().contains(r#"<a:srcRect l="50000""#));
+    assert!(word.story().contains(r#"descr="A red &amp; blue dot""#));
+    let map = word.map();
+    let cells = map["fragments"].as_array().unwrap();
+    let blue = cells.iter().find(|v| v["target"]["row"] == 1 && v["target"]["col"] == 1).unwrap();
+    assert_eq!(blue["text"], "Blue\nshape");
+    assert_eq!(blue["m"], json!([0, 4, -1, 1, 5, 5]));
+    for format in [Format::Html, Format::HtmlReflowable] {
+        let html = String::from_utf8(view.export(format).unwrap().bytes).unwrap();
+        assert!(html.contains("A red &amp; blue dot"), "{format:?}");
+    }
+    let epub = Package::new(&view.export(Format::Epub).unwrap().bytes);
+    assert_eq!(epub.0.values().filter(|b| b.as_slice() == PNG).count(), 1);
+    #[cfg(all(feature = "pdf", not(feature = "raster")))]
+    assert!(matches!(view.export(Format::Pdf),Err(Error::Unsupported(msg)) if msg.contains("raster")));
+    #[cfg(all(feature = "pdf", feature = "raster"))]
+    {
+        let pdf = view.export(Format::Pdf).unwrap();
+        let raw = String::from_utf8_lossy(&pdf.bytes);
+        assert!(raw.contains("/S /Figure"));
+        assert!(raw.contains("/Alt <FEFF"));
+    }
+}

@@ -202,7 +202,11 @@ impl Floats {
             }
             let depth = item.height();
             let Content::Display(d) = &item.content else { unreachable!() };
-            let baseline = d.lines.last().filter(|l| l.role == LineRole::Caption).map(|l| l.baseline());
+            let baseline = d
+                .lines
+                .last()
+                .filter(|l| matches!(l.role, LineRole::Caption | LineRole::ResourceNote))
+                .map(|l| l.baseline());
             let mut first = true;
             loop {
                 job.cancel.check()?;

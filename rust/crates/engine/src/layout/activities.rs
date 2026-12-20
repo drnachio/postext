@@ -121,6 +121,8 @@ impl Sheet {
         }
         self.cells.push(Cell {
             content: text.into(),
+            rich_text: None,
+            image: None,
             alignment: self.style.align,
             row,
             column,
@@ -149,6 +151,7 @@ impl Sheet {
             columns: self.cols,
             header_rows: 0,
             cells: self.cells.into(),
+            rules: crate::vdt::TableRules::None,
             stroke: self.stroke,
             stroke_width: self.weight,
         };
@@ -159,6 +162,7 @@ impl Sheet {
             style: Arc::new(self.style),
             content: Content::Display(Display {
                 caption: None,
+                resource_note: None,
                 floating: None,
                 object: Some(Arc::new(Object::Table(t))),
                 lines: self.lines.into(),

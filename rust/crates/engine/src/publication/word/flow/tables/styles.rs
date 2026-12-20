@@ -19,7 +19,7 @@ impl Writer<'_> {
         let named = key.and_then(|id| settings["tableStyles"].as_array()?.iter().find(|s| s["id"] == id));
         let base = &settings["tableStyle"];
         let spec = named.map_or_else(|| base.clone(), |n| crate::merge_config(base, n));
-        let id = named.and(key).filter(|_| !self.plain).unwrap_or("");
+        let id = named.and(key).unwrap_or("");
         let suffix = if id.is_empty() {
             "Default".to_owned()
         } else {
@@ -30,7 +30,7 @@ impl Writer<'_> {
         let ids = [format!("PostextTableBody{suffix}"), format!("PostextTableHeader{suffix}")];
         let dpi = self.styles.page.dpi;
         let body = &self.styles.body.text;
-        let ratio = if self.plain { 1.2 } else { body.leading / body.size };
+        let ratio = if self.plain { 1.15 } else { body.leading / body.size };
         let px = ["bodyFontSize", "headerFontSize"]
             .map(|key| if self.plain { 10. * dpi / 72. } else { dim(&spec[key], dpi, body.size, body.size).max(0.1) });
         let pitch = px.map(|v| twips(v * ratio, dpi).max(1));

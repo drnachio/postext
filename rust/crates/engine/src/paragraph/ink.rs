@@ -491,6 +491,7 @@ impl Ink {
             height,
             baseline,
             space_ratio: spec.ratio,
+            letter_spacing: style.text.tracking,
             tracking: spec.tracking,
             hyphenated: spec.hyphenated,
             hard_hyphen: spec.hard,

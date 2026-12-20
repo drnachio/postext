@@ -170,16 +170,19 @@ impl<'a> Output<'a> {
                     p.state.tag = p.state.item.and_then(|i| self.tags.line(i, line.role))
                 }
             }
+            Owner::CellImage(row, column) => {
+                p.state.tag = p.state.item.and_then(|i| self.tags.cell_image(i, row, column));
+            }
             Owner::Decoration => {
                 p.state.item = None;
                 p.state.tag = None;
             }
             Owner::Chip(chip, run) => {
                 p.state.nested = true;
-                if let (Some(field), Some(i), Some(span)) = (chip.field.as_ref(), p.state.item, run.span)
+                if let (Some(field), Some(_), Some(span)) = (chip.field.as_ref(), p.state.item, run.span)
                     && self.target.press.is_none()
                 {
-                    let node = self.tags.inline(p.state.tag, i, span as usize, "Form");
+                    let node = self.tags.inline(p.state.tag, span as usize, "Form");
                     let area = p.state.map.bounds(chip.bounds());
                     let rect = path::bounds(area, self.scale, p.height);
                     let widget = self.field(field, chip, run, rect, node, p.id)?;
@@ -278,9 +281,9 @@ impl<'a> Output<'a> {
         }
         Ok(())
     }
-    fn link(&self, i: usize, k: usize) -> Option<String> {
+    fn link(&self, i: usize, role: crate::vdt::LineRole, k: usize) -> Option<String> {
         let read = self.book.items[i].read;
-        let span = read.text?.spans.get(k)?;
+        let span = read.line_text(role)?.spans.get(k)?;
         let url = |href: &str| {
             if href.starts_with('#') {
                 self.book.target(href).map(|p| self.destination(p))
@@ -320,10 +323,10 @@ impl<'a> Output<'a> {
         let mut node = p.state.tag;
         if !p.state.nested
             && let (Some(i), Some(k)) = (p.state.item, r.run.hyperlink_span().or(r.run.span))
-            && let Some(target) = self.link(i, k as usize)
+            && let Some(target) = self.link(i, line.role, k as usize)
         {
             let span = k as usize;
-            node = self.tags.inline(node, i, span, "Link");
+            node = self.tags.inline(node, span, "Link");
             let start = r.run.start;
             let rect = if line.line.writing.vertical() {
                 Rect::new(r.origin.x, r.origin.y + start, line.line.height, r.run.advance)

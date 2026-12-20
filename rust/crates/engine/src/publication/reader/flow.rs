@@ -1,4 +1,4 @@
-use super::{Reader, Xml};
+use super::{Reader, Xml, assets::Picture};
 use crate::{
     Alignment, BlockKind, Result,
     markup::ListKind,
@@ -83,11 +83,43 @@ impl Reader<'_> {
                 if c.alignment == Alignment::Center {
                     out.push_str(" style=\"text-align:center\"")
                 }
-                write!(out, ">{}</{tag}>", Xml(&c.content))?
+                out.push('>');
+                if let Some(img) = c.image.as_deref() {
+                    let ratio = img.bounds.width / c.bounds.width.max(1.);
+                    let margin = (img.bounds.x - c.bounds.x).max(0.) / c.bounds.width.max(1.);
+                    write!(
+                        out,
+                        r#"<div style="width:{}%;margin-left:{}%">"#,
+                        super::N(100. * ratio),
+                        super::N(100. * margin)
+                    )?;
+                    self.picture(
+                        out,
+                        Picture::Cell(i, c.row, c.column),
+                        self.book.alternative(img),
+                        img.decorative,
+                        img.crop.map(|r| (r, img.bounds)),
+                    )?;
+                    out.push_str("</div>");
+                }
+                if let Some(rich) = &c.rich_text {
+                    self.inline(out, i, rich, &[], true)?;
+                } else {
+                    write!(out, "{}", Xml(&c.content))?;
+                }
+                write!(out, "</{tag}>")?
             }
             out.push_str("</tr>\n");
         }
         out.push_str("</tbody></table>\n");
+        self.resource_note(out, i)
+    }
+    fn resource_note(&self, out: &mut String, i: usize) -> Result<()> {
+        if let Some(note) = &self.book.items[i].read.first.resource_note {
+            out.push_str("<p class=\"resource-note\">");
+            self.inline(out, i, note, &[], true)?;
+            out.push_str("</p>\n");
+        }
         Ok(())
     }
     fn object(&self, out: &mut String, i: usize, obj: &Object) -> Result<()> {
@@ -105,18 +137,34 @@ impl Reader<'_> {
             }
             return self.table(out, i, t);
         }
-        let resource = &self.assets.files[self.assets.images[&i]];
         let (alt, decorative, crop) = match obj {
-            Object::Image(img) => (self.book.alternative(img), img.decorative, img.crop),
+            Object::Image(img) => (self.book.alternative(img), img.decorative, img.crop.map(|r| (r, img.bounds))),
             Object::Vector { alt, .. } => (alt.as_ref(), false, None),
             _ => unreachable!(),
         };
         write!(out, "<figure id=\"{}\">", item.key)?;
-        if let Some(c) = crop {
-            let r = match obj {
-                Object::Image(img) => img.bounds,
-                _ => unreachable!(),
-            };
+        self.picture(out, Picture::Block(i), alt, decorative, crop)?;
+        if f.caption.is_some() || f.resource_note.is_some() {
+            out.push_str("<figcaption>");
+            if let Some(c) = &f.caption {
+                self.inline(out, i, c, &[], true)?;
+            }
+            self.resource_note(out, i)?;
+            out.push_str("</figcaption>")
+        }
+        out.push_str("</figure>\n");
+        Ok(())
+    }
+    fn picture(
+        &self,
+        out: &mut String,
+        slot: Picture,
+        alt: &str,
+        decorative: bool,
+        crop: Option<(crate::Rect, crate::Rect)>,
+    ) -> Result<()> {
+        let resource = &self.assets.files[self.assets.images[&slot]];
+        if let Some((c, r)) = crop {
             write!(
                 out,
                 "<div style=\"position:relative;overflow:hidden;padding-bottom:{}%\">",
@@ -145,12 +193,6 @@ impl Reader<'_> {
         if crop.is_some() {
             out.push_str("</div>")
         }
-        if let Some(c) = &f.caption {
-            out.push_str("<figcaption>");
-            self.inline(out, i, c, &[], true)?;
-            out.push_str("</figcaption>")
-        }
-        out.push_str("</figure>\n");
         Ok(())
     }
     fn attributes(&self, out: &mut String, i: usize) -> Result<()> {

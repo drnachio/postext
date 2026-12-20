@@ -39,7 +39,9 @@ pub(super) struct Tags {
     items: Vec<Option<usize>>,
     labels: BTreeMap<usize, usize>,
     cells: BTreeMap<(usize, usize, usize), usize>,
+    cell_images: BTreeMap<(usize, usize, usize), usize>,
     captions: BTreeMap<usize, usize>,
+    resource_notes: BTreeMap<usize, usize>,
     links: BTreeMap<(usize, usize), usize>,
     ids: BTreeMap<String, usize>,
     content: Vec<Vec<usize>>,
@@ -147,6 +149,12 @@ impl Tags {
             };
             let node = t.child(Some(parent), kind);
             t.items.push(Some(node));
+            if f.resource_note.is_some() {
+                // A resource note follows the entire table or figure. It
+                // is neither a row nor a numbered chapter footnote.
+                let note = t.child(Some(parent), "P");
+                t.resource_notes.insert(i, note);
+            }
             if f.callout.is_some() {
                 frames.insert(read.id, node);
             }
@@ -205,6 +213,21 @@ impl Tags {
                         }
                         a.push_str(" >>")
                     }
+                    if let Some(img) = c.image.as_deref()
+                        && !img.decorative
+                    {
+                        let figure = t.child(Some(cell), "Figure");
+                        let alt = book.alternative(img);
+                        if alt.trim().is_empty() {
+                            log.push(Diagnostic::warning(
+                                "pdfMissingAlt",
+                                format!("missing alternative for {}", img.id),
+                            ));
+                        } else {
+                            write!(t.nodes[figure].attrs, " /Alt <FEFF{}>", utf16(alt))?;
+                        }
+                        t.cell_images.insert((i, c.row, c.column), figure);
+                    }
                     t.cells.insert((i, c.row, c.column), cell);
                 }
             }
@@ -221,12 +244,16 @@ impl Tags {
     pub fn item(&self, i: usize) -> Option<usize> {
         self.items.get(i).copied().flatten()
     }
+    pub fn cell_image(&self, i: usize, row: usize, column: usize) -> Option<usize> {
+        self.cell_images.get(&(i, row, column)).copied()
+    }
     pub fn line(&mut self, i: usize, role: LineRole) -> Option<usize> {
         let node = self.item(i)?;
         match role {
             // The generated gutter of a code block is an artifact.
             LineRole::Marker => self.labels.get(&i).copied(),
             LineRole::Cell(row, col) => self.cells.get(&(i, row, col)).copied(),
+            LineRole::ResourceNote => self.resource_notes.get(&i).copied(),
             LineRole::Caption => {
                 if let Some(&child) = self.captions.get(&i) {
                     return Some(child);
@@ -238,13 +265,13 @@ impl Tags {
             _ => Some(node),
         }
     }
-    pub fn inline(&mut self, parent: Option<usize>, i: usize, span: usize, kind: &'static str) -> Option<usize> {
+    pub fn inline(&mut self, parent: Option<usize>, span: usize, kind: &'static str) -> Option<usize> {
         let parent = parent?;
-        if let Some(&node) = self.links.get(&(i, span)) {
+        if let Some(&node) = self.links.get(&(parent, span)) {
             return Some(node);
         }
         let node = self.child(Some(parent), kind);
-        self.links.insert((i, span), node);
+        self.links.insert((parent, span), node);
         Some(node)
     }
     /// Geometry is known at paint time, after all the enclosing frame

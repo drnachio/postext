@@ -158,7 +158,7 @@ impl Scan<'_> {
                 {
                     continue;
                 }
-                let absolute = l.role != LineRole::Caption;
+                let absolute = !matches!(l.role, LineRole::Caption | LineRole::ResourceNote);
                 self.text(&mut s, l, source, absolute, false);
                 if absolute && f.object.is_none() {
                     let (d, _) = closest(p.bounds, l.bounds);
@@ -195,7 +195,16 @@ impl Scan<'_> {
                         ("image", Some(img.id.as_ref()))
                     }
                     Object::Table(t) => {
-                        self.rule(&s, t.stroke_width, t.stroke, t.bounds);
+                        if let crate::vdt::TableRules::Booktabs(rules) = &t.rules {
+                            for &rule in rules.iter() {
+                                self.rule(&s, rule.height, t.stroke, rule);
+                            }
+                        } else {
+                            self.rule(&s, t.stroke_width, t.stroke, t.bounds);
+                        }
+                        for image in t.cells.iter().filter_map(|cell| cell.image.as_deref()) {
+                            self.image(p, image, source)?;
+                        }
                         ("table", f.anchor.as_deref())
                     }
                     Object::Vector { .. } => ("image", f.anchor.as_deref()),

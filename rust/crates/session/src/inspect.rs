@@ -67,6 +67,7 @@ pub fn line_role(role: LineRole) -> &'static str {
     match role {
         LineRole::Body => "body",
         LineRole::Caption => "caption",
+        LineRole::ResourceNote => "resourceNote",
         LineRole::Marker => "marker",
         LineRole::Cell(..) => "cell",
         LineRole::Generated => "generated",

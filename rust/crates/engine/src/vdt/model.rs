@@ -45,6 +45,8 @@ pub enum LineRole {
     Body,
     /// Figure or table caption.
     Caption,
+    /// Closing note of a figure or table, separate from a chapter footnote.
+    ResourceNote,
     /// List or note marker.
     Marker,
     /// A row and column in a table, both zero-based.
@@ -146,6 +148,11 @@ impl Image {
 pub struct Cell {
     /// Logical text before line breaking and discretionary hyphens.
     pub content: Arc<str>,
+    /// Attributed value and source mapping when a cell contains markup.
+    /// Plain cells have an identity mapping and use [Self::content] directly.
+    pub rich_text: Option<Arc<crate::markup::Text>>,
+    /// Picture above the text, already aligned and positioned in page coordinates.
+    pub image: Option<Arc<Image>>,
     /// Resolved text alignment in this cell.
     pub alignment: crate::Alignment,
     /// Top row.
@@ -166,6 +173,32 @@ pub struct Cell {
     pub lines: Range<usize>,
 }
 
+/// Which edges to paint. Booktabs strokes can have different widths.
+#[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
+pub enum TableRules {
+    /// No painted borders.
+    None,
+    /// Stroke the outline of each primary cell.
+    Grid,
+    /// Top and bottom edges of each primary cell.
+    Horizontal,
+    /// Stroke only the table's outer frame.
+    Outer,
+    /// Ink rectangles for the top, span, header, group and bottom rules.
+    /// These are in page coordinates, in paint order.
+    Booktabs(Arc<[Rect]>),
+}
+
+impl TableRules {
+    pub(crate) fn translated(&self, delta: crate::Point) -> Self {
+        match self {
+            Self::Booktabs(rules) => Self::Booktabs(rules.iter().map(|r| r.translate(delta)).collect()),
+            _ => self.clone(),
+        }
+    }
+}
+
 /// Geometry of a table, including grid and header associations.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Table {
@@ -181,9 +214,11 @@ pub struct Table {
     pub header_rows: usize,
     /// Row-major cell order, with merged cells appearing once.
     pub cells: Arc<[Cell]>,
+    /// Pattern of visible rules, independent of the cell fills.
+    pub rules: TableRules,
     /// Grid stroke color.
     pub stroke: Color,
-    /// Grid stroke width.
+    /// Grid stroke width, or the largest configured booktabs stroke.
     pub stroke_width: f64,
 }
 
@@ -268,6 +303,8 @@ pub struct Fragment {
     pub callout: Option<Arc<Callout>>,
     /// Resolved caption with its semantic label and description.
     pub caption: Option<Arc<crate::markup::Text>>,
+    /// Text below a resource, with offsets relative to the authored note.
+    pub resource_note: Option<Arc<crate::markup::Text>>,
     /// Text of a generated paragraph sharing the source block's address.
     pub generated: Option<Arc<Generated>>,
     /// Logical owner. Use the snapshot to resolve the current source extent.
@@ -297,6 +334,22 @@ pub struct Fragment {
 }
 
 impl Fragment {
+    /// Inline source of a caption, note or rich table cell. The first
+    /// code unit is local to that resource field, never to the paragraph
+    /// that introduced the object. Plain cells use [Cell::content].
+    pub fn resource_text(&self, role: LineRole) -> Option<&crate::markup::Text> {
+        match role {
+            LineRole::Caption => self.caption.as_deref(),
+            LineRole::ResourceNote => self.resource_note.as_deref(),
+            LineRole::Cell(row, column) => {
+                let Object::Table(table) = self.object.as_deref()? else { return None };
+                let index = table.cells.binary_search_by_key(&(row, column), |c| (c.row, c.column)).ok()?;
+                table.cells[index].rich_text.as_deref()
+            }
+            _ => None,
+        }
+    }
+
     /// Physical bounds including glyph ink outside the block box.
     pub fn paint_bounds(&self) -> Rect {
         let with_lines = self.lines.iter().map(PlacedLine::paint_bounds).fold(self.bounds, Rect::union);

@@ -7,10 +7,15 @@ pub(super) struct Resource {
     pub path: String,
     pub asset: Asset,
 }
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub(super) enum Picture {
+    Block(usize),
+    Cell(usize, usize, usize),
+}
 pub(super) struct Assets {
     pub css: String,
     pub files: Vec<Resource>,
-    pub images: BTreeMap<usize, usize>,
+    pub images: BTreeMap<Picture, usize>,
     pub has_pictures: bool,
     pub has_alt: bool,
 }
@@ -67,53 +72,66 @@ impl Assets {
                 continue;
             }
             let Some(obj) = item.read.first.object.as_deref() else { continue };
-            let (key, asset, alt, decorative) = match obj {
-                Object::Image(img) => {
+            let mut add = |slot: Picture, picture: Option<&crate::vdt::Image>| -> Result<()> {
+                cancel.check()?;
+                has_pictures = true;
+                let (key, asset) = if let Some(img) = picture {
                     let key = img.file.as_deref().unwrap_or(&img.id);
-                    let alt = book.alternative(img);
-                    if !img.decorative && alt.is_empty() {
+                    if !img.decorative && book.alternative(img).trim().is_empty() {
                         diagnostics
                             .push(Diagnostic::warning("missing-alt", format!("Image {} has no description", img.id)));
                         has_alt = false;
                     }
-                    has_pictures = true;
                     if fixed {
-                        continue;
+                        return Ok(());
                     }
                     if let Some(&j) = shared.get(key) {
-                        images.insert(i, j);
-                        continue;
+                        images.insert(slot, j);
+                        return Ok(());
                     }
-                    (key, Asset::read(book.view.document(), img)?, alt, img.decorative)
-                }
-                Object::Vector { svg, alt, .. } => {
-                    has_pictures = true;
+                    (key, Asset::read(book.view.document(), img)?)
+                } else if let Object::Vector { svg, alt, .. } = obj {
                     if alt.trim().is_empty() {
-                        has_alt = false;
                         diagnostics.push(Diagnostic::warning(
                             "missing-alt",
                             format!("Figure {} has no description", item.key),
                         ));
+                        has_alt = false;
                     }
                     if fixed {
-                        continue;
+                        return Ok(());
                     }
-                    (item.key.as_str(), Asset::svg(svg), alt.as_ref(), false)
+                    (item.key.as_str(), Asset::svg(svg))
+                } else {
+                    return Err(Error::InvalidPosition);
+                };
+                if asset.bytes.len() > options.max_bytes {
+                    return Err(Error::Limit("publication bytes"));
                 }
-                Object::Table(_) => continue,
+                if epub {
+                    asset.check_standalone()?;
+                }
+                let j = files.len();
+                // Generated vector labels and document file keys are separate namespaces.
+                if picture.is_some() {
+                    shared.insert(key.to_owned(), j);
+                }
+                images.insert(slot, j);
+                let path = format!("images/figure-{}.{}", j + 1, suffix(asset.mime)?);
+                files.push(Resource { path, asset });
+                Ok(())
             };
-            has_alt &= decorative || !alt.is_empty();
-            if asset.bytes.len() > options.max_bytes {
-                return Err(Error::Limit("publication bytes"));
+            match obj {
+                Object::Image(img) => add(Picture::Block(i), Some(img))?,
+                Object::Vector { .. } => add(Picture::Block(i), None)?,
+                Object::Table(t) => {
+                    for cell in t.cells.iter() {
+                        if let Some(img) = cell.image.as_deref() {
+                            add(Picture::Cell(i, cell.row, cell.column), Some(img))?;
+                        }
+                    }
+                }
             }
-            if epub {
-                asset.check_standalone()?;
-            }
-            let j = files.len();
-            shared.insert(key, j);
-            images.insert(i, j);
-            let path = format!("images/figure-{}.{}", j + 1, suffix(asset.mime)?);
-            files.push(Resource { path, asset })
         }
         let styles = book.view.styles();
         let mut css = String::new();

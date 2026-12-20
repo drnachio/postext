@@ -41,6 +41,8 @@ pub enum Owner<'a> {
     /// One inline box with its local origin at the top left. The nested
     /// drawing commands paint its exact appearance.
     Chip(&'a crate::Chip, &'a GlyphRun),
+    /// An image owned by a primary cell at zero-based row and column.
+    CellImage(usize, usize),
     /// Clip to the visible part of a cropped image.
     ImageCrop,
     /// Header, footer, rule or page ornament.

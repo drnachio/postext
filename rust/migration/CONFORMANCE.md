@@ -1797,3 +1797,32 @@ existing coordinate tolerance also removed the structural difference.
 `tbl-markup-facsimile` exposed missing inline formatting, a formula
 and a note in the native page model. None of these are differences
 in the original source text, which is why the reader alone is insufficient.
+
+### Named tables, resource text and pictures in cells
+
+Repeat the [package and independent page comparisons](#fixed-word-pages-and-pictures)
+with `--cells` and `--rules` in place of `--media`, using new output
+directories for each group. Run `word-pictures.py` on the two directories
+from `--rules`. Check warning lists separately. They are intentionally
+strict and the current native warning delta is described below.
+
+With 1.149.1 controls and the new placement code, all 30 resource-text
+files and all 54 table-style files match the checked OOXML properties,
+bookmarks, drawing positions, cell grid and source map. LibreOffice
+26.8.2.2 rendered the same 84 pages, text and pixels at 144 dpi. The
+1.x reviewer returned all 84 sources unchanged. The six SVG fallback
+PNGs have different compressed bytes. The independent Pillow check
+compared 2,736,250 decoded RGBA pixels and all 12 original media parts
+exactly. The legacy reader's six binary differences stay visible.
+
+The logical Rust writers additionally report `missing-resource` for a
+cell naming an absent image. Both produce the same editable text as
+1.x in that cell. On the original 45 cases the native logical writers
+also report `docxPipeTable` for literal pipe-table markup. Keep these
+warning differences separate from the page comparison. Inline markup,
+links and the closing note now agree on the mixed fixed table. Its
+mathematical representation still differs from the original anchored
+illustration, which also reports `svg-raster-failed` in the 1.x writer.
+These checks do not certify every mathematical expression, table
+fragmentation across pages, mirrored tables or visual rendering by
+every Word client.

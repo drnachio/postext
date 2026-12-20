@@ -1,7 +1,7 @@
 use super::{Brush, Command, DisplayList, Group, Letters, Owner, Path, Winding};
 use crate::{
     Color, Error, LineId, Location, PlacedLine, Point, Rect, Result, Snapshot, Transform,
-    vdt::{Decoration, Fragment, Object, Table},
+    vdt::{Decoration, Fragment, Object, Table, TableRules},
 };
 
 struct Stream<'a, 'b> {
@@ -103,8 +103,37 @@ impl<'a> Stream<'a, '_> {
             return Ok(());
         }
         if table.stroke_width > 0.0 && table.stroke.a != 0 {
-            for cell in table.cells.iter() {
-                (self.send)(Command::Path(Path::Rect(cell.bounds), Brush::Stroke(table.stroke, table.stroke_width)))?;
+            let width = table.stroke_width;
+            let pen = Brush::Stroke(table.stroke, width);
+            match &table.rules {
+                TableRules::Grid => {
+                    for cell in table.cells.iter() {
+                        (self.send)(Command::Path(Path::Rect(cell.bounds), pen))?;
+                    }
+                }
+                TableRules::Outer => (self.send)(Command::Path(Path::Rect(table.bounds), pen))?,
+                TableRules::Horizontal => {
+                    for cell in table.cells.iter() {
+                        let r = cell.bounds;
+                        self.fill(Rect::new(r.x, r.y - width / 2., r.width, width), table.stroke)?;
+                        if cell.row + cell.row_span == table.rows {
+                            self.fill(Rect::new(r.x, r.bottom() - width / 2., r.width, width), table.stroke)?;
+                        }
+                    }
+                }
+                TableRules::Booktabs(rules) => {
+                    for &rule in rules.iter() {
+                        self.fill(rule, table.stroke)?;
+                    }
+                }
+                TableRules::None => (),
+            }
+        }
+        for cell in table.cells.iter() {
+            if let Some(img) = cell.image.as_deref() {
+                (self.send)(Command::Push(Group::new(Owner::CellImage(cell.row, cell.column))))?;
+                self.image(img)?;
+                (self.send)(Command::Pop)?;
             }
         }
         Ok(())

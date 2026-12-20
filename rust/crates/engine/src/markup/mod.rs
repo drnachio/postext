@@ -94,6 +94,27 @@ impl Parser {
         item.text
     }
 
+    /// Parse a table cell. Each authored newline is an unconditional
+    /// line break. Preserve whitespace and UTF-16 offsets, including
+    /// indentation on list items and the second unit of CRLF.
+    pub fn cell(raw: &str, config: &Value) -> Text {
+        let options = Options::new(config);
+        let mut builder = text::Builder::new(raw.len());
+        let mut start = 0;
+        let mut annotations = Vec::new();
+        for row in raw.split_inclusive('\n') {
+            let line = row.strip_suffix('\n').unwrap_or(row);
+            let line = line.strip_suffix('\r').unwrap_or(line);
+            inline::append(&mut builder, &mut annotations, line, start, &options);
+            start += line.encode_utf16().count();
+            if row.len() > line.len() {
+                builder.plain("\n", start);
+                start += row.len() - line.len();
+            }
+        }
+        builder.finish()
+    }
+
     /// Parse one selected chapter, in the project's rule context.
     pub fn chapter(&mut self, book: &Document, index: usize) -> Result<ParsedChapter> {
         let chapter = book.chapter(index).ok_or(Error::InvalidPosition)?;

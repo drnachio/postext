@@ -21,6 +21,19 @@ pub struct ReadingItem<'a> {
     /// their authored content. Images and tables expose a caption instead.
     pub text: Option<&'a Text>,
 }
+impl<'a> ReadingItem<'a> {
+    /// Resolve a line against its own text run index. Plain cells and
+    /// markers carry no inline markup, even when a caption has links.
+    pub fn line_text(self, role: super::LineRole) -> Option<&'a Text> {
+        use super::LineRole;
+        match role {
+            LineRole::Cell(..) | LineRole::Caption | LineRole::ResourceNote => self.first.resource_text(role),
+            LineRole::Marker => None,
+            _ => self.text,
+        }
+    }
+}
+
 impl Snapshot {
     /// Content ordinal for the 1.x exchange format after expanding lists.
     /// The stable source address is always [Fragment::block].

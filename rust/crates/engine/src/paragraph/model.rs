@@ -154,6 +154,8 @@ pub struct Line {
     pub baseline: f64,
     /// Effective ratio to the default word space.
     pub space_ratio: Option<f64>,
+    /// Tracking in the base text style, before justification.
+    pub letter_spacing: f64,
     /// Additional tracking used for justification.
     pub tracking: f64,
     /// Whether a discretionary or hard hyphen was selected.

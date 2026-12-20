@@ -23,6 +23,7 @@ pub(super) struct Citations {
     pub changes: BTreeMap<BlockId, Replacements>,
     pub notes: BTreeMap<Key, Arc<Generated>>,
     pub captions: BTreeMap<Arc<str>, Text>,
+    pub resource_notes: BTreeMap<Arc<str>, Text>,
     pub calls: BTreeMap<(BlockId, usize), Arc<str>>,
     lists: BTreeMap<(BlockId, bool), Vec<Arc<Generated>>>,
     label_width: usize,
@@ -254,19 +255,21 @@ impl Outline {
             }
         }
         for r in doc.resources() {
-            let Some(caption) = r.metadata()["caption"].as_str().filter(|s| s.contains('@')) else { continue };
-            let text = crate::Parser::snippet(caption, doc.config());
-            let mut replace = Replacements::new();
-            for (i, s) in text.spans.iter().enumerate() {
-                if let Inline::Citation(_) = &s.role
-                    && let Some(&index) = data.captions.get(&(r.id().into(), "caption".into(), i))
-                    && let Some(entry) = Citations::replacement(data, index, s, links, false)
-                {
-                    replace.insert(i, entry);
+            for (field, snippets) in [("caption", &mut output.captions), ("note", &mut output.resource_notes)] {
+                let Some(caption) = r.metadata()[field].as_str().filter(|s| s.contains('@')) else { continue };
+                let text = crate::Parser::snippet(caption, doc.config());
+                let mut replace = Replacements::new();
+                for (i, s) in text.spans.iter().enumerate() {
+                    if let Inline::Citation(_) = &s.role
+                        && let Some(&index) = data.captions.get(&(r.id().into(), field.into(), i))
+                        && let Some(entry) = Citations::replacement(data, index, s, links, false)
+                    {
+                        replace.insert(i, entry);
+                    }
                 }
-            }
-            if !replace.is_empty() {
-                output.captions.insert(r.id().into(), text.decorated("", &BTreeMap::new(), None, "", Some(&replace)));
+                if !replace.is_empty() {
+                    snippets.insert(r.id().into(), text.decorated("", &BTreeMap::new(), None, "", Some(&replace)));
+                }
             }
         }
         let mut next = 0;

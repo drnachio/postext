@@ -1100,3 +1100,19 @@ resource metadata remains available to a reviewer. Keep native controls
 for table boundaries, reading order, feature combinations and mutation
 of a proposed revision. Check the Word package, source map and visible
 page separately. A difference in one is not evidence about the others.
+
+## 047 · Place table content and rules once
+
+Keep cell-local UTF-16 offsets through hard breaks. Preserve each image,
+its crop, intrinsic dimensions, alternative text and placement in the
+cell instead of synthesizing a chapter-level illustration. Resolve
+column and row spans before distributing extra height to the last row
+of a deficient span. A cell's image and lines move as a unit.
+
+Keep grid, horizontal and outside edges parametric. Store booktabs
+rules at their final page coordinates, including trim, stroke thickness
+and group boundaries. Reuse those decisions in the display list,
+preflight and fixed-page output. Keep semantic table rows and cells
+in reading order, independent of decorative rules and background bands.
+A Word review target identifies the resource and its row and column,
+not an index in a serialized or painted table.

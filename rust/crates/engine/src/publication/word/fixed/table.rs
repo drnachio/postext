@@ -6,12 +6,12 @@ use super::{
     twips,
 };
 use crate::{
-    BlockKind, Fragment,
+    BlockKind, Color, Fragment, Rect,
     markup::Text,
-    vdt::{Cell, Table},
+    vdt::{Cell, Table, TableRules},
 };
 use serde_json::json;
-use std::fmt::Write;
+use std::{collections::BTreeMap, fmt::Write};
 
 const MARGINS: &str = r#"<w:top w:w="0" w:type="dxa"/><w:left w:w="0" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/>"#;
 
@@ -33,12 +33,20 @@ fn grid(mut boundaries: Vec<f64>, dpi: f64) -> Vec<i64> {
     boundaries.into_iter().map(|n| twips(n, dpi)).collect()
 }
 
-fn borders(xml: &mut String, t: &Table, dpi: f64) -> Result<()> {
+fn borders(xml: &mut String, t: &Table, cell: &Cell, row: usize, dpi: f64) -> Result<()> {
     let c = t.stroke;
     let size = (t.stroke_width * 576. / dpi).round().clamp(2., 96.) as i64;
     xml.push_str("<w:tcBorders>");
-    for side in ["top", "left", "bottom", "right"] {
-        if c.a == 0 || t.stroke_width <= 0. {
+    let edges = match t.rules {
+        TableRules::Grid => [true; 4],
+        TableRules::Horizontal => [true, false, true, false],
+        TableRules::Outer => {
+            [row == 0, cell.column == 0, row + 1 == t.rows, cell.column + cell.column_span == t.columns]
+        }
+        TableRules::None | TableRules::Booktabs(_) => [false; 4],
+    };
+    for (side, stroke) in ["top", "left", "bottom", "right"].into_iter().zip(edges) {
+        if !stroke || c.a == 0 || t.stroke_width <= 0. {
             write!(xml, r#"<w:{side} w:val="nil"/>"#)?;
         } else {
             write!(
@@ -52,6 +60,49 @@ fn borders(xml: &mut String, t: &Table, dpi: f64) -> Result<()> {
     Ok(())
 }
 
+// Horizontal runs followed by adjacent rows with the same column interval.
+// Keep first occurrence order, including for non-contiguous equal fills.
+fn shading(table: &Table) -> Vec<(Color, Rect)> {
+    let mut index = BTreeMap::new();
+    let mut groups = Vec::<(Color, Vec<&Cell>)>::new();
+    for cell in table.cells.iter().filter(|c| c.fill.a > 0) {
+        let c = cell.fill;
+        let slot = *index.entry([c.r, c.g, c.b, c.a]).or_insert_with(|| {
+            let i = groups.len();
+            groups.push((c, vec![]));
+            i
+        });
+        groups[slot].1.push(cell);
+    }
+    let mut out = Vec::<(Color, Rect)>::new();
+    for (fill, cells) in groups {
+        if cells.len() < 2 {
+            continue;
+        }
+        let mut above = BTreeMap::<(usize, usize), usize>::new();
+        let mut cells = cells.into_iter().peekable();
+        while let Some(c) = cells.next() {
+            let mut r = c.bounds;
+            let mut end = c.column + c.column_span;
+            while let Some(next) =
+                cells.next_if(|item| item.row == c.row && item.column == end && item.row_span == c.row_span)
+            {
+                end += next.column_span;
+                r = r.union(next.bounds);
+            }
+            if let Some(&j) = above.get(&(c.column, end))
+                && (out[j].1.bottom() - r.y).abs() < 1e-6
+            {
+                out[j].1 = out[j].1.union(r);
+            } else {
+                above.insert((c.column, end), out.len());
+                out.push((fill, r));
+            }
+        }
+    }
+    out
+}
+
 impl PageWriter<'_, '_> {
     fn cell(&mut self, xml: &mut String, f: &Fragment, c: &Cell) -> Result<()> {
         let lines = &f.lines[c.lines.clone()];
@@ -60,9 +111,15 @@ impl PageWriter<'_, '_> {
             xml.push_str("</w:p>");
             return Ok(());
         };
-        let text = Text::plain(&c.content, 0);
+        let plain;
+        let text = if let Some(rich) = c.rich_text.as_deref() {
+            rich
+        } else {
+            plain = Text::plain(&c.content, 0);
+            &plain
+        };
         let size = first.line.runs.first().map_or(first.line.height, |r| r.size);
-        let ctx = Content { text: Some(&text), offset: 0, note_prefix: 0, size, role: "cell" };
+        let ctx = Content { text: Some(text), offset: 0, note_prefix: 0, size, role: "cell" };
         let (body, log) = self.lines(lines, &ctx)?;
         let (open, close) = if let Some(id) = f.anchor.as_deref().or_else(|| match &self.view.block(f.block)?.kind {
             BlockKind::Resource(key) => Some(key.as_ref()),
@@ -105,27 +162,18 @@ impl PageWriter<'_, '_> {
                 row.push(c);
             }
         }
-        // Keep a continuous fill behind adjacent header cells. Individual
-        // Word cell shadings alone can expose seams at fractional scales.
-        for row in &rows {
-            let mut bands = Vec::<(crate::Rect, crate::Color)>::new();
-            for c in row.iter().filter(|c| c.fill.a > 0 && c.row_span == 1) {
-                if let Some((r, fill)) = bands.last_mut()
-                    && *fill == c.fill
-                    && (r.right() - c.bounds.x).abs() < 1e-6
-                    && (r.height - c.bounds.height).abs() < 1e-6
-                {
-                    *r = r.union(c.bounds);
-                } else {
-                    bands.push((c.bounds, c.fill));
-                }
+        let inset = if matches!(t.rules, TableRules::Booktabs(_)) { 1. } else { t.stroke_width.max(1.) };
+        for (fill, r) in shading(t) {
+            let inner = if r.width <= 2. * inset || r.height <= 2. * inset { r } else { r.expand(-inset) };
+            self.shape(inner, 0., super::Shape::Panel(fill))?;
+        }
+        if let TableRules::Booktabs(rules) = &t.rules {
+            for &rule in rules.iter() {
+                self.rule(rule, t.stroke)?;
             }
-            for (r, fill) in bands {
-                let inside = r.expand(-t.stroke_width);
-                if inside.width > 0. && inside.height > 0. {
-                    self.shape(inside, 0., super::Shape::Panel(fill))?;
-                }
-            }
+        }
+        for img in t.cells.iter().filter_map(|c| c.image.as_deref()) {
+            self.placed_image(img, true)?;
         }
         let xs = grid(xs, self.dpi);
         let ys = grid(ys, self.dpi);
@@ -157,7 +205,7 @@ impl PageWriter<'_, '_> {
                 if c.row_span > 1 {
                     xml.push_str(if c.row == r { r#"<w:vMerge w:val="restart"/>"# } else { "<w:vMerge/>" });
                 }
-                borders(&mut xml, t, self.dpi)?;
+                borders(&mut xml, t, c, r, self.dpi)?;
                 let fill = c.fill;
                 if fill.a > 0 {
                     write!(

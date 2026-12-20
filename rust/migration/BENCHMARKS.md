@@ -1858,3 +1858,40 @@ WASM 2.73 / 1.24, Node addon 2.43 / 1.97, Rust 0.59 / 0.50.
 The Rust output omitted the note and is not a speed comparison.
 For `tbl-markup-facsimile`, both original hosts wrote 10,972 bytes
 versus 9,304 in Rust, missing mathematical media and inline formatting.
+
+### Selective table rules, cell stacks and named styles
+
+`word-host.mjs OUTPUT --rules` covers 54 additional files in three
+designs. The 1.x hosts agree across all 54 structural comparisons.
+Before placing selective borders, preserving in-cell hard breaks and
+resolving in-cell images, the native development build differed on 22
+packages. The same 54 files opened in LibreOffice with 19 page
+differences at 144 dpi. All revisited source chapters were unchanged.
+Single observations below give layout / publication in ms to identify
+the control runs, with no speed inference across profiles.
+
+| Facsimile | 1.x WASM | 1.x N-API | Rust debug | 1.x / Rust bytes |
+|---|---:|---:|---:|---:|
+| Group and span rules | 2.204 / 1.201 | 1.807 / 1.105 | 23.88 / 3.973 | 9361 / 9342 |
+| Three lines | 1.241 / 1.052 | 1.547 / 1.359 | 15.325 / 3.285 | 8998 / 9032 |
+| Cell SVG | 1.100 / 1.504 | 1.245 / 1.402 | 12.229 / 3.125 | 10448 / 8944 |
+
+For a release comparison use `--rules --bench` with the 1.x host
+and `--bench` with the release Rust probe, as for the table measurements
+above. Each record times the writer, excluding layout and the subsequent
+read and apply. These are p50 / p95 / p99 in milliseconds from 101
+observations after a determinism check. The original 1.x control files
+were read again to check all 54 release outputs before reporting the
+four fixed-layout timings.
+
+| Facsimile | [1.x WASM](baseline/word-rules-wasm.json) | [1.x Node addon](baseline/word-rules-native.json) | [Rust](baseline/word-rules-rust.json) |
+| --- | ---: | ---: | ---: |
+| Group and span rules | 0.839 / 1.004 / 1.077 | 0.798 / 0.988 / 1.063 | 0.476 / 0.495 / 0.514 |
+| Three lines | 0.608 / 0.805 / 0.845 | 0.550 / 0.695 / 0.813 | 0.390 / 0.412 / 0.427 |
+| Partial-width SVG | 0.887 / 1.101 / 1.182 | 0.864 / 1.114 / 1.432 | 0.641 / 0.682 / 0.753 |
+| Full-width SVG | 4.600 / 4.837 / 4.935 | 4.550 / 4.780 / 4.838 | 2.844 / 2.975 / 3.117 |
+
+The full-width SVG writes a 1000 × 500 fallback. Its earlier Rust
+release wrote 8,956 bytes without that drawing. The new one writes
+14,023, compared to 14,658 with the 1.x encoder. See the [independent
+pixel and warning checks](CONFORMANCE.md#named-tables-resource-text-and-pictures-in-cells).

@@ -207,7 +207,7 @@ impl PageWriter<'_, '_> {
                     log.position(at, kind, range.clone());
                 }
             }
-            let mut spacing = twips(l.tracking, self.dpi);
+            let mut spacing = twips(l.letter_spacing + l.tracking, self.dpi);
             if r.space && l.space_ratio.is_some() {
                 spacing -= 2;
             }

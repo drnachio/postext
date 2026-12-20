@@ -75,6 +75,7 @@ fn units(worker: &mut Typesetter, lang: &mut Languages, ink: &mut Ink, ctx: &Con
 /// Split a single overwide word at an extended grapheme boundary.
 fn emergency(
     worker: &mut Typesetter,
+    lang: &mut Languages,
     ink: &mut Ink,
     ctx: &Context<'_>,
     piece: &Piece,
@@ -87,6 +88,25 @@ fn emergency(
     let mut end = piece.units.start;
     let mut sum = 0.0;
     let text = String::from_utf16(raw).map_err(|_| Error::InvalidPosition)?;
+    // Even in ragged text with normal hyphenation disabled, prefer
+    // a dictionary point over a cut between arbitrary graphemes.
+    let mut candidates = Vec::new();
+    if !ctx.style.hyphenate && text.chars().any(char::is_alphabetic) {
+        let divided = lang.hyphenate(&text, &ctx.style.dictionary, &ctx.style.rules)?;
+        let mut at = piece.units.start;
+        for c in divided.chars() {
+            if matches!(c, '\u{ad}' | '\u{200b}') {
+                if at > piece.units.start
+                    && at < piece.units.end
+                    && (ctx.input.clusters.is_empty() || ctx.input.clusters.binary_search(&(at as u32)).is_ok())
+                {
+                    candidates.push((at, c == '\u{ad}'));
+                }
+            } else {
+                at += c.len_utf16();
+            }
+        }
+    }
     for g in text.graphemes(true) {
         let start = end;
         let to = start + g.encode_utf16().count();
@@ -101,9 +121,29 @@ fn emergency(
     if end == piece.units.end || end <= piece.units.start {
         return Ok(None);
     }
-    let mut first = piece.clone();
-    first.units.end = end;
-    first.width = ink.measure(worker, ctx, &first)?;
+    let mut first = None;
+    for (boundary, mark) in candidates.into_iter().rev() {
+        if boundary > end {
+            continue;
+        }
+        let mut trial = piece.clone();
+        trial.units.end = boundary;
+        trial.hyphen = mark;
+        trial.width = ink.measure(worker, ctx, &trial)?;
+        if trial.width <= width {
+            first = Some(trial);
+            end = boundary;
+            break;
+        }
+    }
+    let first = if let Some(head) = first {
+        head
+    } else {
+        let mut head = piece.clone();
+        head.units.end = end;
+        head.width = ink.measure(worker, ctx, &head)?;
+        head
+    };
     let mut rest = piece.clone();
     rest.units.start = end;
     rest.width = ink.measure(worker, ctx, &rest)?;
@@ -154,9 +194,10 @@ pub(super) fn set(
         pieces.clear();
         let mut hyphen = false;
         if z == start
-            && let Some((head, rest)) = emergency(worker, ink, ctx, &tokens[start].piece, width)?
+            && let Some((head, rest)) = emergency(worker, lang, ink, ctx, &tokens[start].piece, width)?
         {
             forced = true;
+            hyphen = head.hyphen;
             pieces.push(head);
             tokens[start].piece = rest;
         } else {

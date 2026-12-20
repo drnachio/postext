@@ -119,7 +119,12 @@ impl Writer<'_> {
         let body_size = if plain { 22 } else { (base.body.text.size * 144. / dpi).round() as i64 };
         let small = (body_size as f64 * 0.85).round() as i64;
         let off = r#"<w:i w:val="0"/><w:iCs w:val="0"/>"#;
-        let normal = if plain { fonts("Arial") + &size(22) } else { text_style(&base.body.text, dpi) };
+        let normal = if plain {
+            // Leave East Asian type to the host's script fallback in a neutral manuscript.
+            r#"<w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>"#.to_string() + &size(22)
+        } else {
+            text_style(&base.body.text, dpi)
+        };
         let body = if plain {
             r#"<w:spacing w:before="0" w:after="120" w:line="276" w:lineRule="auto"/><w:ind w:firstLine="0"/><w:jc w:val="left"/>"#.into()
         } else {

@@ -50,3 +50,37 @@ export const cellStories=[
       [{content:'',hiddenBy:{row:0,col:0}},{content:'',hiddenBy:{row:0,col:0}},'B'],
       ['1','2','3']])]),
 ];
+
+const decorated=(id,tableStyle,resource=a)=>make(id,explicit,[resource],{tableStyle});
+const blue={hex:'#245ABF',model:'hex'};
+const pt=value=>({value,unit:'pt'});
+const wide=table([[{content:'Season',colSpan:2},{content:'',hiddenBy:{row:0,col:0}},'Lit'],
+  ['Site','Season','Hours'],['Paris','Winter','5'],
+  [{content:'Next',colSpan:3},{content:'',hiddenBy:{row:3,col:0}},{content:'',hiddenBy:{row:3,col:0}}],
+  ['London','Summer','7']]);
+wide.table.model.headerRowCount=2;
+const chart=mediaStories.find(s=>s.id==='pic-svg');
+const figure=(id,source,align,width,attrs={})=>{
+  const resource=source.resources[0];
+  const model=table([['Site','Picture'],[{content:'Data',verticalAlign:'bottom'},
+      {content:'Map',align,image:{resourceId:resource.id,width}}]]);
+  return {...make(id,explicit,[model,{...resource,...attrs}]),files:source.files};
+};
+const special=structuredClone(a);
+special.table.styleId='scientific';
+export const ruleStories=[
+  ...['none','grid','horizontal','outer','booktabs'].map(rules=>decorated('rules-'+rules,{rules,borderColor:blue})),
+  decorated('disabled',{borders:false,bodyBackgroundEnabled:true,bodyBackground:blue}),
+  decorated('group',{rules:'booktabs',groupRules:true},wide),
+  decorated('hair',{rules:'booktabs',heavyRuleWidth:pt(0),lightRuleWidth:pt(.05),spanRules:'full'},wide),
+  decorated('row-spans',{rules:'horizontal'},wide),
+  decorated('cell-color',{headerBackgroundEnabled:false},table([['City','Day'],[{content:'Name',background:blue},'Fri']])),
+  decorated('tall',{},table([['One','Two','Three'],[{content:'Center',verticalAlign:'middle'},'Top\nSecond\nThird',{content:'End',verticalAlign:'bottom'}]])),
+  decorated('weighted',{headerLetterSpacing:pt(.35),headerItalic:true,bodyColor:blue,headerColor:blue}),
+  make('named',explicit,[special],{tableStyles:[{id:'scientific',name:'Lab',rules:'outer',headerColor:blue,cellPadding:pt(6)}]}),
+  figure('image-right',picture,'right',.2),
+  figure('image-crop',picture,'center',.8,{crop:{x:.5,y:0,width:.5,height:1}}),
+  figure('image-svg',chart,'center',.25),
+  figure('image-svg-fill',chart,'right',1),
+  make('image-missing',explicit,[table([['A','B'],[{content:'Body',image:{resourceId:'missing'}},'Empty']])]),
+];

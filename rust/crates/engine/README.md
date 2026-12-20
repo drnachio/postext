@@ -417,6 +417,53 @@ beside their semantic spans and UTF-16 ranges. The fragment exposes a
 caption, and table cells retain text before wrapping. Explicit anchors
 and automatic illustrations can share the source of a paragraph.
 
+### Placed resource text and table geometry
+
+A figure, a table and its citation can share a chapter address. A
+caption, resource note or cell has its own UTF-16 coordinate system.
+Use `ReadingItem::line_text` to obtain the matching semantic spans
+for a placed line. `Cell::content` holds the logical string. A plain
+cell needs no separate map. A rich cell shares its attributed value
+and maps marks, links and replacement objects to the authored field.
+The generated prefix of a caption has no editable source length.
+
+```rust
+use postext_engine::{Snapshot, vdt::{LineRole, TableRules}};
+
+fn table_content(view: &Snapshot) {
+    for page in view.pages() {
+        for table in page.tables() {
+            if let TableRules::Booktabs(strokes) = &table.rules {
+                for stroke in strokes.iter() {
+                    assert!(stroke.height > 0.0);
+                }
+            }
+            for cell in table.cells.iter() {
+                if let Some(image) = &cell.image {
+                    println!("{} {:?}", image.id, image.bounds);
+                }
+            }
+        }
+    }
+    for item in view.reading_order() {
+        for line in item.first.lines.iter() {
+            if let LineRole::Cell(row, column) = line.role {
+                if let Some(text) = item.line_text(line.role) {
+                    let source = text.original_range(line.line.plain.clone());
+                    println!("{row} {column} {source:?}");
+                }
+            }
+        }
+    }
+}
+```
+
+The page-space image box is already aligned and cropped. The display
+list identifies its owning cell with `Owner::CellImage`. The table's
+primary cells appear once in row order, including cells spanning
+several rows or columns. `LineRole::ResourceNote` follows a caption
+or the object itself, independent of footnote numbering.
+
 ### Static HTML and EPUB 3
 
 All four formats take a snapshot, including its language, fonts, original

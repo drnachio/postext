@@ -374,6 +374,10 @@ fn fragment(plan: &Geometry<'_>, item: &Item, slice: &Slice, frame: Rect) -> Fra
             Content::Text { generated, .. } => generated.clone(),
             _ => None,
         },
+        resource_note: match &item.content {
+            Content::Display(d) => d.resource_note.clone(),
+            _ => None,
+        },
         caption: match &item.content {
             Content::Display(d) => d.caption.clone(),
             _ => None,

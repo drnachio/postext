@@ -122,10 +122,10 @@ impl Writer<'_> {
                 } else {
                     self.cell_picture(doc, cell, width * cell_width as f64 / 5000. - 2. * style.padding)?
                 };
-                let tall = raw.contains('$') || !picture.is_empty();
+                let tall = raw.contains('$') || (!continuing && cell["image"].is_object());
                 let mut runs = String::new();
                 if !raw.is_empty() {
-                    let text = Parser::snippet(raw, doc.config());
+                    let text = Parser::cell(raw, doc.config());
                     let extent = range(s.chapter, raw);
                     s.in_resource = false;
                     let (content, log) = self.runs(s, id, extent, &text, false)?;

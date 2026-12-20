@@ -244,6 +244,18 @@ impl Styles {
                 full[target][key] = full["bodyText"][source].clone();
             }
         }
+        if full["tableStyles"].as_array().is_some_and(|s| !s.is_empty()) {
+            let base = full["tableStyle"].clone();
+            for entry in full["tableStyles"].as_array_mut().unwrap() {
+                let mut resolved = merge_config(&base, entry);
+                if let Some(id) = entry["id"].as_str()
+                    && entry["name"].is_null()
+                {
+                    resolved["name"] = id.into();
+                }
+                *entry = resolved;
+            }
+        }
         if config["captionStyle"]["labelColor"].is_null() {
             full["captionStyle"]["labelColor"] = full["captionStyle"]["color"].clone();
         }
