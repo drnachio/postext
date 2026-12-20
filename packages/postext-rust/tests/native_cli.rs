@@ -648,3 +648,81 @@ fn idml_bytes_files_and_named_companions_are_available_without_a_runtime() {
     );
     assert_eq!(fs::read(dir.join(sidecar)).unwrap(), png);
 }
+
+#[test]
+fn idml_import_accepts_command_clients_and_reopens_a_native_book() {
+    let temp = tempdir().unwrap();
+    let dir = temp.path();
+    let api = client(dir);
+    fs::write(dir.join("story.md"), "# Under the moon\n\nAbove a quiet bay.").unwrap();
+    let bytes = api.idml("story.md").lines("reflow").bytes().unwrap();
+    let report = api
+        .import_idml(bytes.clone())
+        .out("book.postext")
+        .layout("flow")
+        .name("The tide")
+        .locale("en")
+        .auto_thumbnail(false)
+        .quality_report(true)
+        .run()
+        .unwrap();
+    assert_eq!(report.layout.as_deref(), Some("flow"));
+    assert!(report.reason.is_some());
+    assert!(report.quality.as_ref().unwrap()["counts"]["paragraphs"].as_u64().unwrap() >= 2);
+    assert_eq!(report.chapters, Some(1));
+    assert!(report.package.is_none());
+    let saved = fs::read(dir.join("book.postext")).unwrap();
+    let project = Document::from_bundle(&saved).unwrap();
+    assert_eq!(project.name(), "The tide");
+    assert!(project.chapters().any(|c| c.source.text().contains("quiet bay")));
+    let rec = json(run(dir, &["import-idml", "-", "--json", "--layout", "pages", "-o", "editable"], &bytes), 0);
+    assert_eq!(rec["outputs"][0]["kind"], "folder");
+    assert_eq!(rec["layout"], "pages");
+    assert!(dir.join("editable/preset.json").is_file());
+    let name = dir.join("editable/new.md");
+    fs::write(&name, "Existing edit").unwrap();
+    json(run(dir, &["import-idml", "-", "--json", "-o", "editable"], &bytes), 1);
+    assert_eq!(fs::read_to_string(name).unwrap(), "Existing edit");
+    let typed = json(run(dir, &["import-idml", "-", "--json", "-o", "cover.postext"], &bytes), 0);
+    assert_eq!(typed["outputs"][0]["kind"], "postext");
+    let cover = Document::from_bundle(&fs::read(dir.join("cover.postext")).unwrap()).unwrap();
+    let icon = cover.file(cover.manifest()["thumbnail"].as_str().unwrap()).unwrap();
+    assert!(icon.starts_with(&[0xff, 0xd8]));
+    for pair in [
+        ["--layout", "other"],
+        ["--conditions", "bad"],
+        ["--changes", "drop"],
+        ["--document", "absent.idml"],
+        ["-o", "-"],
+    ] {
+        let rec = json(run(dir, &["import-idml", "-", "--json", pair[0], pair[1]], &bytes), 2);
+        assert!(rec["outputs"].as_array().unwrap().is_empty());
+    }
+    json(run(dir, &["import-idml", "-", "--json", "-o", "broken.postext"], b"bad"), 1);
+    assert!(!dir.join("broken.postext").exists());
+}
+
+#[test]
+fn importing_stdin_has_no_implicit_picture_root() {
+    let temp = tempdir().unwrap();
+    let dir = temp.path();
+    let png = include_bytes!("../../postext/src/__tests__/raster/fixtures/src.png");
+    fs::write(dir.join("spot.png"), png).unwrap();
+    fs::write(dir.join("image.md"), "## Blue\n\n![A picture](spot.png)").unwrap();
+    json(run(dir, &["idml", "image.md", "--images", "link", "--json"], &[]), 0);
+    let bytes = fs::read(dir.join("image.idml")).unwrap();
+    let bare = json(run(dir, &["import-idml", "-", "--json", "-o", "without"], &bytes), 0);
+    assert_eq!(bare["missingLinks"][0]["name"], "spot.png");
+    let linked = json(run(dir, &["import-idml", "-", "--links", "Links", "--json", "-o", "with"], &bytes), 0);
+    assert!(linked["missingLinks"].as_array().unwrap().is_empty());
+    assert_eq!(fs::read(dir.join("with/resources/spot.png")).unwrap(), png);
+    #[cfg(unix)]
+    {
+        let folder = dir.join("alias");
+        fs::create_dir(&folder).unwrap();
+        std::os::unix::fs::symlink(dir.join("spot.png"), folder.join("spot.png")).unwrap();
+        let err = json(run(dir, &["import-idml", "-", "--links", "alias", "--json", "-o", "denied"], &bytes), 1);
+        assert!(err["error"].as_str().unwrap().contains("symlink"));
+        assert!(!dir.join("denied").exists());
+    }
+}

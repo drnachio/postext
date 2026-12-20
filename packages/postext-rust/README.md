@@ -104,7 +104,8 @@ and only discovers relative pictures below each Markdown file's directory.
 Use a project and a resource provider for other access policies.
 
 The initial commands are `info`, `check`, `pack`, `unpack`, `image`,
-`images`, `pdf`, `html`, `epub`, `scorm`, `jats`, `bits`, `docx`, `import-docx`, `idml`, `brf` and `pef`. Single pages support SVG, PNG, JPEG
+`images`, `pdf`, `html`, `epub`, `scorm`, `jats`, `bits`, `docx`, `import-docx`, `idml`,
+`import-idml`, `brf` and `pef`. Single pages support SVG, PNG, JPEG
 and lossless WebP. HTML and EPUB default to fixed pages. SCORM defaults
 to reflowable 2004. See `--help` for options. The native command set is
 under development. It rejects unsupported flags with exit status 2. A
@@ -124,6 +125,33 @@ with `--images link` or redistributable font companions with `--fonts`.
 Use `--font-dir` to supply additional faces for composition. The native
 command currently accepts `--conditions active`. Documents that need
 all variants in one IDML must still use the existing 1.x workflow.
+
+Use `postext-native import-idml book.idml -o book.postext --report` to
+create an editable project. Give a directory instead of a .postext path
+to get loose chapters, the preset and companion files. Existing folders
+with content require `--force`. Disable the optional JPEG cover with
+`--no-auto-thumbnail`. For a delivery with several IDML documents, give
+the exact path within the ZIP, for example
+`--document "Book Folder/Book.idml"`. The command lists choices on
+ambiguous input. Native INDD files require conversion by the author.
+
+Use `--layout auto|pages|flow`, `--conditions when|visible|all`,
+`--changes accept|reject`, `--no-masters`, `--hidden`, `--pasteboard`
+and `--non-printing` to choose how to convert the material. The JSON
+report includes the selected layout and reason, losses, approximations,
+required fonts, missing links and details of a selected delivery.
+A successful save can still contain losses. Review the report before
+publication.
+
+Supply a picture directory with `--links`. Embedded assets take priority.
+External links check that directory, then the delivery, then the input
+directory and its Links child. Only local regular files with simple
+image names are eligible. Use `-` for stdin to disable automatic adjacent
+lookup. Use trusted, unchanging input directories. The command never
+opens a URI. For deliveries, `--font-dir` can supply matching faces
+ahead of packaged fonts. For a bare document it supplies faces for
+rendering the preview. The library's `publication::idml` module also
+accepts application-provided buffers directly, without local paths.
 
 Use `postext-native docx book.postext --variant formatted -o book.docx` for
 an editable book. `semantic` uses neutral styles. `facsimile` first

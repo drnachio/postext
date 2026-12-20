@@ -258,3 +258,68 @@ impl Context<'_> {
         Ok(families)
     }
 }
+
+/// Limit a host font inventory to families declared by the document.
+/// A collection is passed on intact if any single member matches.
+pub(super) fn matching_catalogue(
+    doc: &Document,
+    input: &[FontFile],
+    limits: Limits,
+    cancel: &CancellationToken,
+) -> Result<Vec<FontFile>> {
+    if input.is_empty() {
+        return Ok(Vec::new());
+    }
+    let names: HashSet<_> = doc.resources.fonts.iter().map(|f| norm(&f.family)).filter(|n| !n.is_empty()).collect();
+    let matches = |face: &fonts::Face| {
+        [face.family.as_deref(), face.legacy_family.as_deref()]
+            .into_iter()
+            .flatten()
+            .any(|name| names.contains(&norm(name)))
+    };
+    let mut budget = limits.max_total_bytes;
+    let mut parts = limits.max_parts;
+    let mut selected = Vec::new();
+    for file in input {
+        checkpoint(cancel)?;
+        let collection = FontCollection::parse(&file.bytes).ok();
+        parts = parts
+            .checked_sub(collection.as_ref().map_or(1, FontCollection::len))
+            .ok_or_else(|| Error::new(Code::TooManyParts, "too many supplied font faces"))?;
+        if file.bytes.len() > limits.max_part_bytes {
+            return Err(Error::new(Code::TooLarge, "a supplied font exceeds the file budget"));
+        }
+        budget = budget
+            .checked_sub(file.bytes.len())
+            .ok_or_else(|| Error::new(Code::TooLarge, "font catalogue exceeds budget"))?;
+        let keep = if let Some(collection) = collection {
+            let mut found = false;
+            for i in 0..collection.len() {
+                checkpoint(cancel)?;
+                if let Ok(bytes) = collection.face_with_limit(i, budget.min(limits.max_part_bytes)) {
+                    budget -= bytes.len();
+                    if let Candidate::Face(face) = fonts::inspect("", &bytes)
+                        && matches(&face)
+                    {
+                        found = true;
+                        break;
+                    }
+                }
+            }
+            found
+        } else {
+            match fonts::inspect(&file.name, &file.bytes) {
+                Candidate::Face(face) if face.format == Format::Woff2 => {
+                    let key = norm(stem(&file.name));
+                    names.iter().any(|family| key.starts_with(family))
+                }
+                Candidate::Face(face) => matches(&face),
+                _ => false,
+            }
+        };
+        if keep {
+            selected.push(file.clone())
+        }
+    }
+    Ok(selected)
+}

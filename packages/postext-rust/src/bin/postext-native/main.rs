@@ -2,6 +2,7 @@
 #![forbid(unsafe_code)]
 mod args;
 mod digest;
+mod import_idml;
 mod import_word;
 mod input;
 mod loose;
@@ -47,6 +48,9 @@ impl From<serde_json::Error> for Failure {
 }
 
 fn run(args: &Args, report: &mut Report) -> Result<()> {
+    if args.command == "import-idml" {
+        return import_idml::run(args, report);
+    }
     if args.command == "import-docx" {
         return import_word::run(args, report);
     }

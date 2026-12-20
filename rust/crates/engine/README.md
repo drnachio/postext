@@ -1966,3 +1966,12 @@ adoption. A placeholder already recorded by the importer is an actual
 payload. Use `Document::to_bundle` to obtain a portable `.postext`, or
 pass the document directly to `Engine::compose` with the required faces
 registered. Install fonts only when their distribution terms permit it.
+
+`Archive::import_document_with` accepts `import::Companions` and
+returns a `PackageImport`. Supply a preferred picture and font
+catalogue and an optional fallback picture resolver. Embedded content
+wins, then the preferred resolver, package entries and the fallback.
+`package_links` lists names read from the delivery in first-use order.
+The importer checks preferred font family names and collection faces
+against declared families. Pass `Assets` to `Document::import_with`
+when supplying an already selected inventory for a bare document.

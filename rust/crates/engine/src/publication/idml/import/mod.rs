@@ -6,6 +6,8 @@ mod escape;
 pub use escape::{escape_story, guard_block_start};
 mod context;
 mod convert;
+mod delivery;
+pub use delivery::{Companions, PackageImport};
 mod design;
 mod finishes;
 mod flow;

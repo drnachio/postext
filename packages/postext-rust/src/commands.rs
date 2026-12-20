@@ -369,7 +369,7 @@ options!(ImportIdml {
     pasteboard: switch "pasteboard";
     /// Read non-printing objects too.
     non_printing: switch "non-printing";
-    /// `visible` (default) or `all`.
+    /// Preserve conditions with `when` (default), or select `visible` or `all`.
     conditions: text "conditions";
     /// Tracked changes: `accept` (default) or `reject`.
     changes: text "changes";

@@ -931,3 +931,63 @@ fn delivery_ties_are_stable_and_ignored_entries_count_toward_admission() {
     let ambiguous = stored(&[("a/x", b"a"), ("a/./x", b"b")]);
     assert_eq!(Archive::open(&ambiguous).err().unwrap().code, Code::Malformed);
 }
+
+#[test]
+fn companion_lookup_prefers_named_files_before_the_delivery_and_limits_callbacks() {
+    use postext_engine::publication::idml::{
+        Archive,
+        import::{Assets, Companions, Options},
+    };
+    use std::{cell::RefCell, sync::Arc};
+    const BOOK: &[u8] = include_bytes!("../../../../packages/postext-idml/src/__fixtures__/corpus/book-flow.idml");
+    const LAMP: &[u8] = include_bytes!("../../../../packages/postext-idml/corpus/pictures/lamp.png");
+    const SEA: &[u8] = include_bytes!("../../../../packages/postext-idml/corpus/pictures/sea.png");
+    let bytes = stored(&[("Shop/book.idml", BOOK), ("Shop/Links/sea.png", SEA)]);
+    let delivery = Archive::open(&bytes).unwrap();
+    let calls = RefCell::new(Vec::new());
+    let last = |name: &str, _: &str| {
+        calls.borrow_mut().push(name.to_owned());
+        Ok(Some(Arc::<[u8]>::from(LAMP)))
+    };
+    let token = CancellationToken::new();
+    let import = |supplied| {
+        delivery.import_document_with("Shop/book.idml", &Options::default(), Limits::default(), supplied, &token)
+    };
+    let fallback = Companions { fallback_links: Some(&last), ..Default::default() };
+    let selected = import(fallback).unwrap();
+    assert_eq!(selected.package_links, ["sea.png"]);
+    assert_eq!(*calls.borrow(), ["lamp.png"]);
+    assert_eq!(&*selected.book.files["resources/sea.png"], SEA);
+    let source = |name: &str, _: &str| Ok((name == "sea.png").then(|| Arc::<[u8]>::from(LAMP)));
+    let chosen = import(Companions { preferred: Assets { links: Some(&source), fonts: &[] }, ..fallback }).unwrap();
+    assert!(chosen.package_links.is_empty());
+    assert_eq!(&*chosen.book.files["resources/sea.png"], LAMP);
+    assert_eq!(*calls.borrow(), ["lamp.png", "lamp.png"]);
+    let stop = |_: &str, _: &str| {
+        token.cancel();
+        Ok(None)
+    };
+    let err = import(Companions { preferred: Assets { links: Some(&stop), fonts: &[] }, ..fallback }).unwrap_err();
+    assert_eq!(err.code, Code::Cancelled);
+    assert_eq!(calls.borrow().len(), 2);
+}
+
+#[test]
+fn delivery_font_catalogues_obey_part_and_total_limits() {
+    use postext_engine::publication::idml::{
+        Archive,
+        import::{Assets, Companions, FontFile, Options},
+    };
+    let bytes = stored(&[("Book.idml", HOST)]);
+    let delivery = Archive::open(&bytes).unwrap();
+    let mut limits = Limits { max_part_bytes: 1 << 20, ..Default::default() };
+    let token = CancellationToken::new();
+    let file = FontFile { name: "face.ttf".into(), bytes: vec![0; limits.max_part_bytes + 1].into() };
+    let supplied = [file];
+    let overlays = Companions { preferred: Assets { links: None, fonts: &supplied }, ..Default::default() };
+    let run = |limits| delivery.import_document_with("Book.idml", &Options::default(), limits, overlays, &token);
+    assert_eq!(run(limits).unwrap_err().code, Code::TooLarge);
+    limits.max_total_bytes = limits.max_part_bytes;
+    limits.max_part_bytes += 1;
+    assert_eq!(run(limits).unwrap_err().code, Code::TooLarge);
+}

@@ -1,8 +1,8 @@
 //! Adopt the layout result and close metadata, references and diagnostics.
-use super::super::{Archive, Limits, format::Alignment};
+use super::super::format::Alignment;
 use super::{setup::format_name, style::pt, *};
 use Severity::*;
-use std::{cmp::Reverse, collections::HashSet, sync::Arc};
+use std::{cmp::Reverse, collections::HashSet};
 
 fn title<'a>(doc: &'a Document, opt: &'a Options) -> &'a str {
     if let Some(value) = opt.name.as_deref().or(doc.title.as_deref()) {
@@ -251,29 +251,5 @@ impl Document {
     /// Plan and convert with caller-supplied assets and cancellation.
     pub fn import_with(&self, options: &Options, assets: Assets<'_>, cancel: &CancellationToken) -> Result<Book> {
         self.plan_import_with(options, cancel)?.convert(assets, cancel)
-    }
-}
-impl Archive<'_> {
-    /// Convert one named document and its companion assets. A bare IDML
-    /// uses the empty member name. Limits apply to the selected IDML.
-    pub fn import_document(
-        &self,
-        member: &str,
-        options: &Options,
-        limits: Limits,
-        cancel: &CancellationToken,
-    ) -> Result<Book> {
-        let doc = Document::read_with(&self.document_with(member, cancel)?, limits, cancel)?;
-        let mut fonts = Vec::new();
-        for name in self.fonts() {
-            if let Some(data) = self.bytes_with(name, cancel)? {
-                fonts.push(FontFile { name: name.clone(), bytes: Arc::from(data.as_ref()) })
-            }
-        }
-        let links = |name: &str, uri: &str| -> Result<Option<Arc<[u8]>>> {
-            let Some(path) = self.resolve_link(name, Some(uri), Some(member)) else { return Ok(None) };
-            Ok(self.bytes_with(path, cancel)?.map(|b| Arc::from(b.as_ref())))
-        };
-        doc.import_with(options, Assets { links: Some(&links), fonts: &fonts }, cancel)
     }
 }

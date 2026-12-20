@@ -3020,3 +3020,26 @@ compression and JSON representation can differ. The six-chapter
 flow test also compares native SVG bytes before and after storage,
 using a fixed test font. It does not establish layout equality with
 InDesign or the 1.x composer.
+
+### IDML command and package companions
+
+The [command comparison](BENCHMARKS.md#the-native-import-idml-command)
+checks the structured conversion report, selection errors and every
+expanded member. All 19 cases agree with both 1.x controls. The 13
+successful outputs have 3,546 manifest numbers that serialize with a
+decimal fraction of zero in Rust. Numeric values are identical. The
+six error records agree even at the normalized JSON byte level.
+Host timings, the native engine marker and a checked folder file count
+are adapter data. Test ZIP bytes differ as described above. Automatic
+covers are disabled for cross-host comparisons. The native CLI suite
+also checks the default JPEG cover, command-client import, stdin
+isolation, unsafe picture links on Unix and refusal to overwrite an
+existing project folder. Cover pixels still depend on layout fidelity.
+
+The controlled single-document delivery in `idml/command.py` declares
+Amiri and includes two pictures. An explicit picture override changes
+one payload. The report retains only the other package picture. A
+matching font in a supplied subdirectory wins over the packaged face,
+including its path. Member-selection errors list choices. The bundled
+executable runs the existing Rust SDK's `idml_and_import_idml` test.
+Both original Bun package suites still pass with 28 assertions.

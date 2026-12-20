@@ -14,6 +14,7 @@ postext-native COMMAND INPUT... [OPTIONS]
   html | epub | scorm            Publish a fixed or reflowable book
   docx                           Export an editable Word document
   idml                           Export editable InDesign pages and stories
+  import-idml FILE               Convert an InDesign document or a bundled delivery
   import-docx FILE [BOOK]        Convert Word, or apply a returned review to its book
   jats | bits                    Export XML, figure files or a delivery archive
   brf | pef                      Transcribe a logical edition without print layout
@@ -33,6 +34,9 @@ Use -o PATH or -o - for the publication on stdout. --json appends a report.
 --variant semantic|formatted|facsimile (docx)  --no-embed-fonts  --no-include-source
 --images embed|link  --lines keep|reflow  --text thread|frames (idml)
 --spreads single|facing  --fonts (collect redistributable IDML faces)
+--document PATH  --links DIR  --layout auto|pages|flow (import-idml)
+--conditions when|all|visible  --changes accept|reject  --hidden
+--non-printing  --pasteboard  --no-masters  --force (project folder)
 --template FILE  --report  --no-split  --no-auto-thumbnail  --dry-run (review)
 --citation-style configured|numbered (default configured)
 --profile none|pmc|scielo  --math mathml+tex|mathml|tex  --references both|element|mixed
@@ -61,6 +65,13 @@ fn option(command: &str, key: &str) -> Option<Kind> {
     }
     if key == "out" && !matches!(command, "info" | "check") {
         return Some(Value);
+    }
+    if command == "import-idml" {
+        return match key {
+            "document" | "layout" | "conditions" | "changes" | "links" | "font-dir" | "locale" | "name" => Some(Value),
+            "report" | "hidden" | "pasteboard" | "non-printing" | "masters" | "auto-thumbnail" | "force" => Some(Flag),
+            _ => None,
+        };
     }
     if command == "import-docx" {
         return match key {
@@ -143,6 +154,7 @@ impl Args {
                 | "pef"
                 | "docx"
                 | "idml"
+                | "import-idml"
                 | "import-docx"
                 | "jats"
                 | "bits"
@@ -183,6 +195,14 @@ impl Args {
         }
         if out.flag("help") {
             return Ok(out);
+        }
+        if command == "import-idml" {
+            if out.inputs.len() != 1 {
+                return Err(Failure::usage("Give one .idml file, or one zipped InDesign package, to import"));
+            }
+            if out.get("out") == Some("-") {
+                return Err(Failure::usage("A book is a folder or a .postext file: give -o a path"));
+            }
         }
         if command == "import-docx" {
             if !(1..=2).contains(&out.inputs.len()) {

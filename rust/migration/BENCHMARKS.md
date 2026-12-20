@@ -3776,3 +3776,29 @@ picture with different bytes.
 | Reference | 165.616 / 178.305 / 196.479 | 149.258 / 163.243 / 179.771 |
 | Delivery, first member | 192.400 / 199.716 / 217.090 | 172.795 / 186.014 / 206.465 |
 | Delivery, second member | 170.949 / 185.865 / 224.191 | 150.779 / 161.095 / 180.647 |
+
+### The native import-idml command
+
+Run the previous controls, then supply a release executable.
+The harness gives the child an empty PATH and a fresh home directory
+under the run folder. It compares all 19 records to the original
+projection hashes for both hosts before counting the run as successful.
+
+```sh
+cargo build --manifest-path packages/postext-rust/Cargo.toml --release \
+    --locked --no-default-features --features cli --bin postext-native
+native="$PWD/packages/postext-rust/target/release/postext-native"
+python3 -B rust/migration/idml/command.py "$folder" "$cmd/rust" \
+    --reference "$cmd/wasm" --program "$native" --iterations 101 > "$cmd/rust.json"
+```
+
+| Input | [Native p50 / p95 / p99, ms](baseline/idml/command-rust.json) |
+| --- | ---: |
+| Reference | 8.481 / 9.488 / 9.950 |
+| Delivery, first member | 12.243 / 12.957 / 13.087 |
+| Delivery, second member | 9.399 / 9.820 / 9.850 |
+
+The local executable is 23,985,008 bytes, including its fonts, rasterizer
+and publication backends. Cold startup, host loading and ZIP policy
+contribute to the difference from Bun. The command timing cannot be
+used to estimate a local edit.
