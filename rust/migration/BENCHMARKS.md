@@ -2876,3 +2876,28 @@ the new scenario. At 5,000 pages the peak including verification was
 The four-millisecond hypothesis holds on this input. The test does
 not measure model updates in an editor, drawing, renumbering,
 typesetting a large matrix or extensive reflow.
+
+### Session object projection
+
+[Pre-change N-API](baseline/objects-node.json) and
+[WASM](baseline/objects-wasm.json) from commit `37b485eab`, protocol 1.
+Run `node rust/migration/session-objects.mjs "$module" --baseline`
+with the release add-on and WASM module. Supply the program in this
+revision and an engine from before the projection change. The same
+M4 and Node 24.22.1 were used for 101 queries per operation after one
+composition. Some host benchmarks ran concurrently. Encoded sizes
+are UTF-8 bytes after decoding a response and serializing its value
+again with `JSON.stringify`. Exclude that serialization, hashing and
+assertions from the measured round trip. Timing units here are µs.
+
+| Projection | JSON bytes | N-API p50 / p95 / p99 | WASM p50 / p95 / p99 |
+| --- | ---: | --- | --- |
+| Summary | 199 | 2.833 / 7.209 / 17.834 | 5.583 / 11.958 / 24.583 |
+| Page | 6,966 | 89.500 / 109.875 / 218.750 | 134.209 / 193.791 / 740.917 |
+| Page with glyphs | 12,906 | 161.500 / 202.292 / 258.167 | 222.417 / 284.208 / 370.125 |
+| One line with glyphs | 2,591 | 20.708 / 23.833 / 37.125 | 28.416 / 32.375 / 110.959 |
+
+Both backends returned identical hashes. The detailed projection
+exposed neither of the two equations, none of the six source column
+indexes, no table rule pattern and no letter spacing. That is a
+coverage baseline, not a reference for the fields to add.

@@ -1415,3 +1415,23 @@ include TeX and formula metrics in the host fingerprints. A rejected
 preview is a failed eligibility test, never a fast successful preview.
 Keep the pre-change samples separate so that selecting the full
 publication path again fails the regular benchmark.
+
+## 060 · Query formula semantics independently of page projection
+
+**Accepted.** In protocol 1 a reader asking for runs could see the
+replacement character, yet could neither name the formula nor position
+its retained drawing. Table projection omitted source columns, cell
+images, alignment and the rule pattern. Version 1 allows additive
+properties and new operations. Do not change the glyph tuple or make
+a larger payload mandatory for summaries or edits.
+
+Project the equation's resolved TeX, labels, diagnostics, baseline
+metrics and view-box transform on the run only when the caller
+requests glyphs. Expose semantic MathML on a targeted request by
+page, fragment, line and run, subject to the same revision guard.
+Do not parse TeX in an adapter or eagerly copy all presentation trees.
+Preserve the original source through block-relative glyph intervals.
+When a cell spans multiple positions, keep its original column index
+separate from its logical grid coordinates. Return the native rule
+rectangles in paint order. Keep platform-specific drawing outside
+the session interface.

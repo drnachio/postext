@@ -15,13 +15,26 @@ def report(folder):
     seen = defaultdict(dict)
     for path in sorted(folder.glob("*.json")):
         row = json.loads(path.read_text())
-        if "backend" not in row:
+        if not isinstance(row, dict) or "backend" not in row:
             continue
         backend = row["backend"]
-        case = (row["preset"] if "preset" in row else
-                "boundary" if "bundleBytes" in row else str(row["pages"]))
+        if path.name.startswith("objects-"):
+            case = "objects"
+        elif "preset" in row:
+            case = row["preset"]
+        elif "bundleBytes" in row:
+            case = "boundary"
+        elif "fingerprint" in row or path.name.startswith(("engine-", "host-")):
+            case = f"{row.get('scenario', 'text')} {row['pages']}"
+        else:
+            # The baseline also contains publication, CSL and CLI profiles
+            # with their own schemas and reporting tools.
+            continue
         print(f"{path.name}: {case} {backend}")
-        for key in ["hash", "pages", "fontSHA256", "sourceBytes", "fingerprint", "editedHash", "glyphs", "issues"]:
+        keys = ["hash", "pages", "fontSHA256", "sourceBytes", "fingerprint", "editedHash", "glyphs", "issues"]
+        if case == "objects":
+            keys.extend(["coverage", "hashes", "bytes"])
+        for key in keys:
             if key in row and row[key] != seen[case].setdefault(key, row[key]):
                 raise ValueError(f"{path.name}: {key} differs for {case}")
         for name, xs in row.get("samples", {}).items():
