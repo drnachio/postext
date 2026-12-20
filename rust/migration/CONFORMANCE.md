@@ -3191,3 +3191,12 @@ A paragraph could swallow the closing fence. A second page could nest
 inside an unclosed one. The native chapter scan took 33.100 ms for
 the whole stream in one unoptimized run. This diagnostic observation
 is unsuitable for a performance ratio.
+
+The extended Rust scanner now treats a matching long fence as a
+paragraph boundary. Opening another page closes each intervening scope
+with an empty source range at the new opener and preserves one issue
+per recovered container. The chapter projection agrees for all 2,986
+block kinds, names and ranges. Rebuilding the embedded module and the
+Node binding preserves the original 82 raw traces byte for byte. The
+parser and composed page Vitest suites pass all 1,284 assertions
+registered as tests. This gate covers boundaries only.

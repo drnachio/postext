@@ -111,6 +111,25 @@ mod tests {
     }
 
     #[test]
+    fn only_a_matching_composed_fence_interrupts_the_current_paragraph() {
+        let md = ":::::page{template=\"one\"}\r\n😀\r\n::::\r\nInside.\r\n:::::\r\nAfter.\r\n:::::\r\nEnd.";
+        let mut parser = ChapterParser::new();
+        let mut arena = ChapterArena::new();
+        assert!(!parser.parse(md, OPT_FENCES, &mut arena));
+        assert!(parser.parse_extended(md, OPT_FENCES, &mut arena, |lines, i| {
+            let raw = lines[i].slice(md);
+            (blocks::is_page_fence(raw) || raw == ":::::").then_some(i + 1)
+        }));
+        let rows = arena.blocks_u32.as_chunks::<BLOCK_STRIDE>().0;
+        assert_eq!(
+            rows.iter().map(|b| b[0]).collect::<Vec<_>>(),
+            [BLK_EXTENSION, BLK_PARAGRAPH, BLK_EXTENSION, BLK_PARAGRAPH]
+        );
+        assert_eq!(rows[1][3], md.split("\r\n:::::\r\nAfter").next().unwrap().encode_utf16().count() as u32);
+        assert_eq!(rows[3][3], md.encode_utf16().count() as u32);
+    }
+
+    #[test]
     fn handles_astral_characters_utf16_offsets_exactly() {
         let md = "# 😀 Title\n\n😀 plain text\n";
         let mut parser = ChapterParser::new();

@@ -214,14 +214,31 @@ impl Extra {
             return None;
         }
         let name = rest.trim_start().split(['{', ' ', '\t']).next()?;
+        if colons >= 4 {
+            let opening = postext_parse::blocks::is_page_fence(t);
+            let page = self.stack.iter().rposition(|(_, n, ..)| *n >= 4);
+            let closing = rest.is_empty() && page.is_some_and(|p| self.stack[p].1 == colons);
+            if !opening && !closing {
+                return None;
+            }
+            // A new page closes the current page and all intervening
+            // scopes at the start of its fence. The zero-length marker
+            // distinguishes recovery from an explicitly authored close.
+            if let Some(page) = page {
+                let until = page + usize::from(closing);
+                let here = Offset { utf8: lines[i].byte_start as usize, utf16: lines[i].u16_start as usize };
+                while self.stack.len() > until {
+                    let (name, _, a, b) = self.stack.pop().unwrap();
+                    self.issues.push(("unclosedContainer", a, b));
+                    self.save(i, i + 1, (here, Block::new(BlockKind::End(name), Offset::ZERO)));
+                }
+            }
+        }
         if rest.is_empty() {
             if self.stack.last().is_some_and(|(_, n, ..)| *n == colons) {
                 let (name, ..) = self.stack.pop().unwrap();
                 return self.save(i, i + 1, at(lines, i, i + 1, BlockKind::End(name)));
             }
-            return None;
-        }
-        if colons > 3 && name != "page" {
             return None;
         }
         if colons > 3 || native_container_name_id(name).is_some() || is_fallback_container_name(name) {

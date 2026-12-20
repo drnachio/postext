@@ -111,6 +111,10 @@ impl ChapterParser {
 
         let mut i = 0usize;
         let mut next_container_id = 1u32;
+        // A bare run of four or more colons interrupts a paragraph
+        // only when it closes the active composed page. The handler
+        // owns the individual opening and closing markers.
+        let mut page_colons = 0usize;
         let mut last_display_end: isize = -2;
         let mut interrupting_display_at: isize = -1;
         let mut last_block_is_list = false;
@@ -130,6 +134,13 @@ impl ChapterParser {
             if EXTENDED && let Some(end) = read(&self.lines, i) {
                 if end <= i || end > line_count {
                     return false;
+                }
+                if trimmed.starts_with("::::") {
+                    if is_page_fence(trimmed) {
+                        page_colons = trimmed.bytes().take_while(|&b| b == b':').count();
+                    } else if trimmed.len() == page_colons && is_long_close(trimmed) {
+                        page_colons = 0;
+                    }
                 }
                 arena.push_block(
                     crate::arena::BLK_EXTENSION,
@@ -702,7 +713,10 @@ impl ChapterParser {
                     break;
                 }
                 if i > start_idx {
-                    if is_fence_line(pl) || is_page_fence(pl) {
+                    if is_fence_line(pl)
+                        || is_page_fence(pl)
+                        || (EXTENDED && page_colons == pl.len() && is_long_close(pl))
+                    {
                         break;
                     }
                     if fences && is_code_fence_open(raw_l) {
@@ -1331,7 +1345,7 @@ fn is_long_close(trimmed: &str) -> bool {
 }
 
 /// `PAGE_FENCE_RE`: `^(:{4,})\s*page(?:\s*\{([^}]*)\})?\s*$`
-fn is_page_fence(trimmed: &str) -> bool {
+pub fn is_page_fence(trimmed: &str) -> bool {
     let colons = trimmed.bytes().take_while(|&b| b == b':').count();
     if colons < 4 {
         return false;

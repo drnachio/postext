@@ -134,3 +134,20 @@ fn unknown_fields_and_missing_anchor_styles_keep_editor_context() {
     assert_eq!(issues[2].suggestion.as_deref(), Some("body"));
     assert_eq!(c.label_styles()[0]["minScale"], 1.0);
 }
+
+#[test]
+fn a_new_page_recovers_unclosed_scopes_without_borrowing_later_text() {
+    use postext_engine::{BlockKind, Document};
+    let text = "::::page{template=\"a\"}\n:::frame{slot=\"caption\"}\n🪶\n::::page{template=\"b\"}\nA.\n::::\n\nNext.";
+    let d = Document::markdown(text);
+    let parsed = d.parse(0).unwrap();
+    let at = text.rfind("::::page").unwrap();
+    assert_eq!(parsed.diagnostics.len(), 2);
+    for (i, key) in [(3, "frame"), (4, "composedPage")] {
+        assert_eq!(parsed.block(i).unwrap().kind, BlockKind::End(key.into()));
+        assert_eq!(parsed.range(i).unwrap().bytes(), at..at);
+    }
+    assert_eq!(&*parsed.block(6).unwrap().text.value, "A.");
+    assert_eq!(&text[parsed.range(7).unwrap().bytes()], "::::");
+    assert_eq!(&*parsed.block(8).unwrap().text.value, "Next.");
+}
