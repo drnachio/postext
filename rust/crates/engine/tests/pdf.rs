@@ -290,3 +290,36 @@ fn task_stencils_share_an_embedded_mapping_and_one_tag_per_label() {
     assert_eq!(pdf.matches("/S /Lbl ").count(), 3);
     assert!(!pdf.contains("/Subtype /Type3 "));
 }
+
+#[test]
+#[cfg(feature = "pdf")]
+fn reader_navigation_retains_literal_and_localized_page_labels() {
+    let sheet = |attrs: &str| format!("::::page{{template=p {attrs}}}\n:::frame{{slot=body}}\nText.\n:::\n::::");
+    let text = [
+        sheet(""),
+        sheet("label=\"\""),
+        sheet("label=\"3\""),
+        sheet("label=\"IV\""),
+        sheet("label=\"Page (one)\""),
+        sheet(""),
+    ]
+    .join("\n\n");
+    for locale in ["ar", "fa", "en"] {
+        let v = view(
+            &text,
+            json!({"locale":locale,"layout":{"layoutType":"single"},
+            "pageTemplates":[{"id":"p","frames":[{"name":"body","width":{"value":480,"unit":"px"},"height":{"value":220,"unit":"px"}}]}],
+            "header":{"elements":[]},"footer":{"elements":[]}}),
+        );
+        let pdf = inspect(&v.export(Format::Pdf).unwrap().bytes);
+        let labels = pdf.split_once("/PageLabels << /Nums [").unwrap().1.split_once(']').unwrap().0;
+        assert!(labels.contains(r"1 << /P () >> 2 << /P (3) >> 3 << /P (IV) >> 4 << /P (Page \(one\)) >>"), "{labels}");
+        let (first, last) = match locale {
+            "ar" => ("/P <FEFF0661>", "/P <FEFF0666>"),
+            "fa" => ("/P <FEFF06F1>", "/P <FEFF06F6>"),
+            _ => ("/S /D", "/S /D /St 6"),
+        };
+        assert!(labels.starts_with(&format!("0 << {first} >>")), "{labels}");
+        assert!(labels.ends_with(&format!("5 << {last} >> ")), "{labels}");
+    }
+}

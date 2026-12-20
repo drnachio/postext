@@ -30,6 +30,7 @@ pub(super) struct Working<'a> {
     pub measured: Vec<Vec<Option<Arc<Measured>>>>,
     pub sensitive: BTreeSet<BlockId>,
     pub pages: Option<super::flow::Pages>,
+    pub restarts: Vec<usize>,
     pub sheets: std::collections::BTreeMap<BlockId, Box<super::SheetPlan>>,
 }
 impl<'a> Working<'a> {
@@ -37,6 +38,7 @@ impl<'a> Working<'a> {
         Self {
             previous,
             pages: None,
+            restarts: Vec::new(),
             sheets: Default::default(),
             measured: chapters.iter().map(|c| vec![None; c.len()]).collect(),
             sensitive: BTreeSet::new(),

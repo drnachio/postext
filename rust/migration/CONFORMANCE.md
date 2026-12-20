@@ -4194,3 +4194,52 @@ the code points in visual order. Keep the logical string in the PDF.
 Reader and assistive-technology checks remain open in
 [#2417](https://github.com/drnachio/postext/issues/2417) and
 [#2454](https://github.com/drnachio/postext/issues/2454).
+
+### Folio and page identity
+
+[ADR 103](DECISIONS.md#103--separate-the-folio-sequence-from-the-printed-page-identity)
+separates the logical sequence from printed identity. See the [replay
+commands](BENCHMARKS.md#folios-before-native-digit-resolution). The
+two host captures agree on the inputs, the requested outputs and
+the issues selected by [the capture](composed/folios.mjs). Both
+the debug and release native builds match all 187 short cases and
+all 6,600 pages of the four long books. The offline result is
+reproducible without a JS installation.
+
+```sh
+python3 -B rust/migration/composed/folios.py rust/migration/results/composed/folios.ndjson
+```
+
+The comparison checks physical order, logical values, style names,
+printed labels, literal flags, ids, footer text, restart boundaries,
+two configuration issue codes and three identity warnings with page
+and UTF-16 ranges. Independent Rust tests exercise a changed label,
+a changed starting directive, unchanged source elsewhere, old
+snapshots, reuse after a restart and an anchor inside a named frame.
+The test for streaming holds back the first sheet that needs a total,
+including when the first header is hidden. In PDF, an explicitly empty
+or numeric label uses a literal prefix. A following ordinary decimal
+range resumes its own counter. Arabic and Persian prefixes are encoded
+as UTF-16BE.
+
+The primary, aliased and named runs improve by the same 13 labels,
+nine on the Arabic children's book and four on the Arabic atlas.
+The remaining layout differences are 3,379, 1,425 and 1,818
+respectively. Complete matches are still 25, 39 and 30 of 61. The
+named run retains zero missing glyphs. The object comparison retains
+48 matches with 44 open differences and the spread comparison still
+has two open cases. No reference document was rewritten.
+
+The engine accepts integral page counters. The native `start` spelling
+remains available as an alias for `startAt`. A standalone Rust view
+counts the current publication. It cannot infer the page count of an
+independently composed volume that the caller did not provide.
+Generated counters beyond page numbers have separate checks under
+[#2486](https://github.com/drnachio/postext/issues/2486).
+
+With these controls included, the [protocol replay](session-diff.mjs)
+matches 293 sessions, 1,906 replies and 3,615,719 binary bytes across
+Node native, WASM, Python, Chromium and Web Worker. It checks every
+short case against the 1.x control before comparing the hosts. All
+55 PDF controls still pass structural comparison and veraPDF. The
+mixed-script PDF is byte-identical to the previous reader sample.

@@ -201,6 +201,8 @@ fn fragment(view: &Snapshot, f: &Fragment, glyphs: bool) -> Value {
 fn page(view: &Snapshot, n: usize, glyphs: bool) -> Result<Value> {
     let p = view.page(n).ok_or(Error::InvalidPosition)?;
     let mut result = json!({"revision":view.revision(),"index":p.index,"number":p.number,"label":p.label.as_ref(),
+        "numberFormat":p.number_format.as_ref(),"explicitPageLabel":p.has_explicit_label(),
+        "numberingRestart":view.page_number_restarts().binary_search(&n).is_ok(),
         "bounds":rect(p.bounds),"trim":rect(p.trim),"bleed":rect(p.bleed),
         "cropMarks":p.crop_marks().map(|m|json!([point(m.from),point(m.to)])).collect::<Vec<_>>(),
         "content":rect(p.content),"background":color(p.background),
@@ -214,6 +216,9 @@ fn page(view: &Snapshot, n: usize, glyphs: bool) -> Result<Value> {
             Decoration::Text(l)=>json!({"kind":"text","line":line(view,None,l,glyphs)}),
             Decoration::Image(i)=>image(i),_=>Value::Null,
         }).collect::<Vec<_>>() });
+    if let Some(id) = p.stable_id() {
+        result["id"] = id.into();
+    }
     if let Some(sheet) = &p.composed {
         result["composed"] = composed::project(view, p, sheet, glyphs)?;
     }

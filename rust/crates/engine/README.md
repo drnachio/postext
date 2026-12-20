@@ -603,6 +603,50 @@ from position 4. Both figures are UTF-16 offsets. Use `SourceRange::bytes`
 to slice UTF-8. A literal backslash in a code span has its own character
 position.
 
+### Read a folio
+
+Choose `page.index` for placement, `page.number` for the logical
+value and `page.label` for display. An empty label is intentional.
+`page.number_format` is the effective series, including the language's
+digits. A visible label can be independent of the sequence used for
+the following page.
+
+```rust
+use postext_engine::{DigitSystem, Snapshot, parse_number_format};
+
+fn folios(view: &Snapshot) {
+    for page in view.pages() {
+        let id = page.stable_id();
+        let restart = view.page_number_restarts().binary_search(&page.index).is_ok();
+        println!("{} {:?} {} {}", page.index, id, page.label, restart);
+    }
+}
+
+let digits = DigitSystem::resolve(None, "ur-IN");
+assert_eq!(digits.format(7, "decimal-02"), "۰۷");
+assert_eq!(digits.format(7, "upper-roman"), "VII");
+assert_eq!(parse_number_format("一", "ja-JP"), Some("japanese-informal"));
+```
+
+`Styles::numerals` is the resolved digit choice. Set `numerals` to
+`latn`, `arab` or `arabext` to override it. Otherwise a supported
+Unicode `nu` extension takes precedence over the language and region.
+An unrecognized page series defaults to decimal with a diagnostic.
+Padded decimal is available for counters. Page settings accept the
+formats returned by `parse_number_format`.
+
+A `:::numbering{format=lower-roman}` change preserves the current
+counter. A `:::numbering{startAt=6}` change preserves the current
+format. A pending change skips blank parity pages. An explicit
+`::::page` label can suppress the folio, supply a literal, or specify
+a canonical decimal or Roman value on a spread. Check
+`page.has_explicit_label()` to tell it apart from generated text.
+Only the opening sheet owns the authored id. For a warning with
+a source, use the snapshot that produced it to locate the attribute.
+Headers and footers accept `{pageNumber}`, `{totalPages}` and
+`{bookTotalPages}`. Totals refer to the current native publication.
+`{pageCount}` remains an alias in native sessions.
+
 ### Receive pages during composition
 
 The first page can arrive while later paragraphs are still being measured.

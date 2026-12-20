@@ -83,6 +83,7 @@ pub struct VisualDocument {
     pub(crate) fonts: FontLibrary,
     pub(crate) chapters: Sequence<Arc<ChapterIndex>>,
     pub(crate) pages: Sequence<Arc<Page>>,
+    pub(crate) restarts: Arc<[usize]>,
     pub(crate) sheets: Arc<std::collections::BTreeMap<BlockId, Box<crate::layout::SheetPlan>>>,
     pub(crate) targets: Arc<reference::Targets>,
     #[cfg(feature = "csl")]
@@ -96,6 +97,11 @@ pub struct VisualDocument {
 pub type Snapshot = VisualDocument;
 
 impl VisualDocument {
+    /// Physical indices where an authored directive restarted numbering.
+    /// A format change on its own does not restart the counter.
+    pub fn page_number_restarts(&self) -> &[usize] {
+        &self.restarts
+    }
     /// Borrow the citation edition used by this composition if any
     /// citation, bibliography or reference data was present.
     #[cfg(feature = "csl")]

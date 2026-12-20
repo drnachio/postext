@@ -15,8 +15,14 @@ fn folio(page: &Page) -> Value {
             footer.push_str(l.text());
         }
     }
-    // The initial VDT has no resolved page id or literal marker.
-    json!([page.number, page.number_format.as_ref(), page.label.as_ref(), null, false, footer])
+    json!([
+        page.number,
+        page.number_format.as_ref(),
+        page.label.as_ref(),
+        page.stable_id(),
+        page.has_explicit_label(),
+        footer
+    ])
 }
 fn view(doc: &Snapshot) -> Value {
     let pages: Vec<_> = doc.pages().map(folio).collect();
@@ -32,7 +38,7 @@ fn view(doc: &Snapshot) -> Value {
             _ => {}
         }
     }
-    json!({"pages":pages,"restarts":[],"configWarnings":config,"warnings":issues})
+    json!({"pages":pages,"restarts":doc.page_number_restarts(),"configWarnings":config,"warnings":issues})
 }
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let timed = std::env::args().any(|a| a == "--measure");

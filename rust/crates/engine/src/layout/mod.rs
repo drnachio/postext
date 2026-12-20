@@ -4,6 +4,7 @@ mod activities;
 mod cited;
 pub(crate) mod edit;
 mod flow;
+mod folios;
 pub(crate) mod furniture;
 #[cfg(feature = "publication")]
 pub(crate) use furniture::running_text;
@@ -73,11 +74,17 @@ enum Content {
     Inset(Arc<inset::Frame>),
     Control(Control),
 }
+#[derive(Clone, Copy, Debug)]
+struct Numbering {
+    start: Option<i64>,
+    format: Option<&'static str>,
+}
+
 #[derive(Clone)]
 enum Control {
     Sheets(Arc<flow::fixed::Set>),
     Break(PageBreak),
-    Number { start: i64, format: String },
+    Number(Numbering),
     Skip(f64),
 }
 #[derive(Clone)]
@@ -188,6 +195,7 @@ fn compose_reusing(
     let mut initial = doc.diagnostics().to_vec();
     initial.extend_from_slice(&session.initial);
     crate::style::PageStyle::column_warnings(doc.config(), &mut initial);
+    folios::settings(doc, &session.styles, &mut initial);
     for c in 0..doc.chapter_count() {
         job.send(Stage::Parse, c, Some(doc.chapter_count()))?;
         let chapter = if let Some(update) = &revision
@@ -324,6 +332,10 @@ fn compose_reusing(
         }
     }
     let sheets = Arc::new(std::mem::take(&mut work.sheets));
+    let restarts: Arc<[usize]> = std::mem::take(&mut work.restarts).into();
+    if result.iter().any(|page| page.composed.is_some()) {
+        folios::check(&result, &restarts, doc, &chapters, &mut diagnostics);
+    }
     let diagnostics = crate::vdt::Findings::new(diagnostics, &chapters);
     let chapters = index(doc, chapters, &result, work);
     let pages = Sequence::from_items(result.into_iter().map(|page| (page, Offset::ZERO)));
@@ -334,6 +346,7 @@ fn compose_reusing(
         fonts: session.composer.fonts().clone(),
         chapters,
         pages,
+        restarts,
         sheets,
         targets: Arc::new(outline.targets),
         #[cfg(feature = "csl")]

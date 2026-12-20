@@ -157,6 +157,10 @@ pub fn defaults() -> &'static Value {
 pub struct Styles {
     /// Physical page and column geometry.
     pub page: PageStyle,
+    /// Language tag used to resolve document-wide numbering and text defaults.
+    pub locale: Arc<str>,
+    /// Effective digits for generated decimal text.
+    pub numerals: crate::DigitSystem,
     /// Effective character grid after fitting the page and its columns.
     pub grid: Option<CharacterGrid>,
     /// Default body style.
@@ -280,7 +284,19 @@ impl Styles {
         }
         caption::resolve(&mut full["captionStyle"], &config["captionStyle"])?;
         let locale = regional::resolve(&mut full, config, locale)?;
+        let numerals = crate::DigitSystem::resolve(config["numerals"].as_str(), locale);
+        if numerals == crate::DigitSystem::Latin {
+            full.as_object_mut().unwrap().shift_remove("numerals");
+        } else {
+            full["numerals"] = numerals.name().into();
+        }
         let mut page = PageStyle::read(&full)?;
+        page.numbering = crate::parse_number_format(&page.numbering, locale).unwrap_or("decimal").to_owned();
+        if let Some(settings) =
+            full.get_mut("page").and_then(|p| p.get_mut("pageNumbering")).and_then(Value::as_object_mut)
+        {
+            settings.insert("format".into(), page.numbering.as_str().into());
+        }
         if config["footnotes"]["numbering"].is_null() {
             if full["footnotes"]["placement"] == "spread" {
                 full["footnotes"]["numbering"] = "spread".into();
@@ -380,6 +396,8 @@ impl Styles {
         }
         Ok(Self {
             page,
+            locale: locale.into(),
+            numerals,
             grid,
             body: Arc::new(main),
             headings,

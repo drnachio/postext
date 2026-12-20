@@ -84,10 +84,11 @@ fn control(plan: &Plan<'_>, id: BlockId, b: &Block, name: &str) -> Option<Item> 
             _ => PageBreak::Page,
         }),
         "columnbreak" => Control::Break(PageBreak::Column),
-        "numbering" => Control::Number {
-            start: attr("start").or_else(|| attr("startAt")).and_then(|s| s.parse().ok()).unwrap_or(1),
-            format: attr("format").unwrap_or("decimal").to_owned(),
-        },
+        "numbering" => Control::Number(super::Numbering::read(
+            attr("startAt").or_else(|| attr("start")),
+            attr("format"),
+            &plan.styles.locale,
+        )),
         "space" => Control::Skip(
             attr("lines")
                 .and_then(|s| s.parse::<f64>().ok())

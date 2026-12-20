@@ -44,7 +44,7 @@ pub use interactive::{
 pub use language::{Dictionary, Hyphenation, Languages};
 pub use layout::edit::{Damage, Edit, Preview, Reflow, Update};
 pub use markup::{Block, BlockId, BlockKind, Inline, ParsedChapter, Parser};
-pub use numerals::format_numeral;
+pub use numerals::{DigitSystem, format_numeral, parse_number_format};
 pub use paint::{
     Brush, Command, DisplayList, EquationInk, GlyphCache, Group, Letters, Owner, Path, PathElement, Winding,
 };

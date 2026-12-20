@@ -382,6 +382,14 @@ export interface Page {
   index: number;
   number: number;
   label: string;
+  /** Resolved folio series. Older session binaries omit these details. */
+  numberFormat?: string;
+  /** Stable authored id on the opening sheet only. */
+  id?: string;
+  /** True also for an explicitly blank label. */
+  explicitPageLabel?: boolean;
+  /** A numbering directive supplied a new starting value on this sheet. */
+  numberingRestart?: boolean;
   bounds: Rect;
   /** Physical sheet coordinates, including cut line insets. */
   trim: Rect;

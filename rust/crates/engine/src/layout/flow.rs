@@ -11,7 +11,7 @@ pub(super) use pages::Pages;
 mod region;
 pub(super) use region::isolated_page;
 
-use super::{Content, Control, Item, Plan, furniture, objects, outline::number};
+use super::{Content, Control, Item, Numbering, Plan, furniture, objects};
 use crate::{
     Column, Composer, Diagnostic, Error, Fragment, Page, PlacedLine, Rect, Result, Stage, Statistics, Transform,
     runtime::Job,
@@ -37,7 +37,7 @@ struct Slice {
 #[derive(Default)]
 struct Pagination {
     slices: Vec<Slice>,
-    numbers: BTreeMap<usize, (i64, String)>,
+    numbers: BTreeMap<usize, Numbering>,
     caps: BTreeMap<usize, f64>,
     parity_blanks: Vec<usize>,
     fixed: BTreeMap<usize, (usize, usize)>,
@@ -321,8 +321,14 @@ fn placement_with(plan: &Geometry<'_>, items: &[Item], space: &floats::Space, jo
                     }
                     flow.cursor = FlowCursor { page_index: end as u32, ..FlowCursor::default() };
                 }
-                Control::Number { start, format } => {
-                    out.numbers.insert(flow.cursor.page_index as usize, (*start, format.clone()));
+                Control::Number(change) => {
+                    if change.start.is_none() && change.format.is_none() {
+                        i += 1;
+                        continue;
+                    }
+                    let page = flow.cursor.page_index as usize;
+                    let occupied = out.slices.last().is_some_and(|s| s.page == page);
+                    out.numbers.insert(page + usize::from(occupied), *change);
                 }
                 Control::Skip(amount) => {
                     flow.cursor.used_height = (flow.cursor.used_height + amount).min(config.col_height);
@@ -555,13 +561,25 @@ pub(super) fn paginate(
         return Err(Error::Layout("invalidated template prefix".into()));
     }
     pages.ready.reserve(count - first);
+    work.restarts.clear();
+    let mut changes = placed.numbers.iter().peekable();
+    let mut pending = None;
     let mut from = 0;
     job.send(Stage::Paginate, items.len(), Some(items.len()))?;
     for index in first..count {
         job.cancel.check()?;
-        if let Some((n, f)) = placed.numbers.get(&index) {
-            pages.number_at = *n;
-            pages.format = f.as_str().into()
+        while let Some((_, change)) = changes.next_if(|(at, _)| **at <= index) {
+            pending = Some(change);
+        }
+        // A pending directive applies to the first occupied sheet.
+        // Blank parity pages still advance the previous counter.
+        if (placed.fixed.contains_key(&index) || placed.slices.get(from).is_some_and(|s| s.page == index))
+            && let Some(change) = pending.take()
+        {
+            pages.change(change, plan.styles.numerals);
+            if change.start.is_some() {
+                work.restarts.push(index)
+            }
         }
         if let Some(&(i, n)) = placed.fixed.get(&index) {
             let Content::Control(Control::Sheets(set)) = &items[i].content else { return Err(Error::InvalidPosition) };

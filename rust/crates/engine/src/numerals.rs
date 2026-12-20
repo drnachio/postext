@@ -1,6 +1,9 @@
 //! Counter series used by pages, headings, lists, resources and exercises.
 //! All algorithms operate on Unicode scalars and are independent of OS locale.
 
+mod policy;
+pub use policy::{DigitSystem, parse_number_format};
+
 /// Format an integer using a named Postext counter series. Unknown series
 /// fall back to decimal. A missing counter renders as an empty string except
 /// in scripts with a dedicated zero. Roman numerals beyond 999,999 use

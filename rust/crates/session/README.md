@@ -270,6 +270,17 @@ The [cross-runtime suite](../../migration/session-diff.mjs) and
 [performance results](../../migration/BENCHMARKS.md) describe tested scope
 and outstanding compatibility gates.
 
+### Folios and page ids
+
+Use `index` for a physical address, `number` for the logical value and
+`label` for the printed string. An empty label is valid. The optional
+`numberFormat` records the effective series. A directive with a new
+starting value sets `numberingRestart` on the first occupied sheet.
+A composed opening sheet can have an authored `id`. A literal label
+sets `explicitPageLabel`, even when it happens to equal the running
+number. Clients reading older protocol 1 modules can use `label` and
+leave these extra fields unspecified.
+
 ### Composed sheets and views
 
 On a composed sheet the `page` response includes `composed`. Read

@@ -440,20 +440,22 @@ fn template_prefix_delivers_complete_pages_once_before_the_rest_of_the_book() {
 #[test]
 fn a_running_total_defers_delivery_from_the_first_dependent_page() {
     use postext_engine::CancellationToken;
-    for hide in [true, false] {
-        let doc = streamed_fixture("{pageNumber} / {pageCount}", hide);
-        let mut totals = vec![];
-        let view = engine()
-            .compose_with(&doc, &CancellationToken::new(), |event| {
-                if event.page.is_some() {
-                    totals.push(event.total);
-                }
-            })
-            .unwrap();
-        assert_eq!(totals, [(!hide).then_some(3), Some(3), Some(3)]);
-        assert_eq!(header(first(&view)), if hide { "" } else { "1 / 3" });
-        assert_eq!(header(view.page(1).unwrap()), "2 / 3");
-        assert_eq!(header(view.page(2).unwrap()), "3 / 3");
+    for field in ["pageCount", "totalPages", "bookTotalPages"] {
+        for hide in [true, false] {
+            let doc = streamed_fixture(&format!("{{pageNumber}} / {{{field}}}"), hide);
+            let mut totals = vec![];
+            let view = engine()
+                .compose_with(&doc, &CancellationToken::new(), |event| {
+                    if event.page.is_some() {
+                        totals.push(event.total);
+                    }
+                })
+                .unwrap();
+            assert_eq!(totals, [(!hide).then_some(3), Some(3), Some(3)]);
+            assert_eq!(header(first(&view)), if hide { "" } else { "1 / 3" });
+            assert_eq!(header(view.page(1).unwrap()), "2 / 3");
+            assert_eq!(header(view.page(2).unwrap()), "3 / 3");
+        }
     }
 }
 

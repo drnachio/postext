@@ -8,7 +8,7 @@ use crate::{Page, Result, math::numbering::heading_style, vdt::Role};
 use std::fmt::Write;
 
 fn code(p: &Page) -> Option<&'static str> {
-    if p.number <= 0 || p.number > i64::from(i32::MAX) {
+    if p.has_explicit_label() || p.number <= 0 || p.number > i64::from(i32::MAX) {
         return None;
     }
     match &*p.number_format {

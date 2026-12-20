@@ -24,7 +24,7 @@ pub(crate) fn running_text(
         if let Some((before, field)) = part.rsplit_once('{')
             && let Some(value) = match field {
                 "pageNumber}" => Some(page),
-                "pageCount}" => Some(total),
+                "pageCount}" | "totalPages}" | "bookTotalPages}" => Some(total),
                 "title}" => Some(title),
                 "chapterTitle}" | "h1}" => Some(chapter),
                 "author}" => Some(author),
@@ -43,6 +43,7 @@ pub(crate) fn running_text(
 #[derive(Default)]
 pub(super) struct Cache {
     lines: BTreeMap<(bool, usize, String), Arc<Line>>,
+    total: Option<(usize, String)>,
 }
 fn anchor(container: Rect, edge: &str, width: f64, height: f64, dx: f64, dy: f64) -> Rect {
     let x = if edge.contains("left") {
@@ -107,6 +108,12 @@ pub(crate) fn slots<'a>(styles: &'a crate::Styles, page: &Page, header: bool) ->
 }
 
 impl Cache {
+    fn total(&mut self, digits: crate::DigitSystem, count: usize) -> &str {
+        if self.total.as_ref().is_none_or(|(n, _)| *n != count) {
+            self.total = Some((count, digits.format(count as i64, "decimal")));
+        }
+        &self.total.as_ref().unwrap().1
+    }
     pub fn compose(
         &mut self,
         plan: &Plan<'_>,
@@ -165,7 +172,7 @@ impl Cache {
                 let content = running_text(
                     v["content"].as_str().unwrap_or_default(),
                     &page.label,
-                    &total.to_string(),
+                    self.total(styles.numerals, total),
                     title,
                     heading,
                     plan.doc.metadata()["author"].as_str().unwrap_or_default(),

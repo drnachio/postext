@@ -3,7 +3,7 @@
 //! application so pagination never builds or delivers it a second time.
 use super::{
     Column, Composer, Content, Control, Error, Fragment, Item, Job, Page, PageRole, Plan, Result, Role, fixed::Sheet,
-    furniture, number,
+    furniture,
 };
 use crate::PageStyle;
 use std::sync::Arc;
@@ -13,6 +13,7 @@ pub(in crate::layout) struct Pages {
     pub(super) heading: String,
     pub(super) number_at: i64,
     pub(super) format: Arc<str>,
+    is_decimal: bool,
     cache: furniture::Cache,
 }
 
@@ -40,8 +41,19 @@ impl Pages {
             ready: vec![],
             heading: String::new(),
             number_at,
-            format: style.numbering.as_str().into(),
+            format: plan.styles.numerals.style(&style.numbering).into(),
+            is_decimal: style.numbering == "decimal",
             cache: furniture::Cache::default(),
+        }
+    }
+
+    pub(super) fn change(&mut self, change: &super::Numbering, digits: crate::DigitSystem) {
+        if let Some(start) = change.start {
+            self.number_at = start
+        }
+        if let Some(series) = change.format {
+            self.format = digits.style(series).into();
+            self.is_decimal = series == "decimal";
         }
     }
 
@@ -71,7 +83,10 @@ impl Pages {
         if [true, false].into_iter().any(|header| {
             furniture::slots(plan.styles, &page, header).any(|s| {
                 let v = s.definition;
-                v["kind"] == "text" && v["content"].as_str().is_some_and(|s| s.contains("{pageCount}"))
+                v["kind"] == "text"
+                    && v["content"].as_str().is_some_and(|s| {
+                        ["{pageCount}", "{totalPages}", "{bookTotalPages}"].iter().any(|field| s.contains(field))
+                    })
             })
         }) {
             return Ok(());
@@ -83,7 +98,11 @@ impl Pages {
         Page {
             index,
             number: self.number_at,
-            label: number(self.number_at, &self.format).into(),
+            label: if self.is_decimal && self.number_at == 0 {
+                "".into()
+            } else {
+                crate::format_numeral(self.number_at, &self.format).into()
+            },
             number_format: self.format.clone(),
             role: PageRole::Body,
             composed: None,
@@ -104,6 +123,7 @@ impl Pages {
     pub(super) fn sheet(&self, leaf: &Sheet) -> Page {
         let mut page = self.build(&leaf.style, leaf.columns.clone(), leaf.fragments.clone());
         page.composed = Some(leaf.info.clone());
+        page.stamp_label();
         page
     }
 

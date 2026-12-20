@@ -196,10 +196,30 @@ for (const {key,text,base,mode} of directions){
   cases[name]=[font,[{op:'font',family:'Arabic'},'arabicFace'],[{op:'font',family:'Hebrew'},'hebrewFace'],
     [{op:'font',family:'Japanese'},'japaneseFace'],[{op:'open',config:settings},name],compose,first];
 }
+const folios=fixture('rust/migration/baseline/composed/folios-wasm.ndjson').toString('utf8').trim().split('\n').map(JSON.parse);
+for (const {key,markdown,config:settings,pages} of folios){
+  const name='folio-'+key;
+  data[name]=markdown;
+  cases[name]=[font,[{op:'open',config:settings},name],compose,
+    ...pages.map((_,page)=>[{op:'page',page}]),[{op:'diagnostics'}]];
+}
 const admission=flags.includes('--idml-import')?await import('./idml/session-cases.mjs'):null;
 admission?.addImports(data,cases,font,header);
 const suite={cases,inputs:Object.fromEntries(Object.entries(data).map(([k,v])=>[k,Buffer.from(v).toString('base64')]))};
 const reference=replay(addon,suite);
+for (const {key,pages,restarts,configWarnings,warnings} of folios){
+  const records=reference['folio-'+key];
+  assert.equal(records[2].pages,pages.length,key);
+  const seen=records.slice(3,-1).map(p=>[p.number,p.numberFormat,p.label,p.id??null,p.explicitPageLabel,
+    p.decorations.filter(d=>d.kind==='text').map(d=>d.line.text).join('')]);
+  assert.deepEqual(seen,pages,key);
+  assert.deepEqual(records.slice(3,-1).filter(p=>p.numberingRestart).map(p=>p.index),restarts,key);
+  const diag=records.at(-1);
+  const configNames=['unknownNumerals','unknownNumberFormat'];
+  const pageNames=['duplicatePageId','duplicatePageLabel','pageLabelOutOfSequence'];
+  assert.deepEqual(diag.filter(d=>configNames.includes(d.code)).map(d=>d.code),configWarnings,key);
+  assert.deepEqual(diag.filter(d=>pageNames.includes(d.code)).map(d=>[d.code,d.page,d.source?.start.utf16??null,d.source?.end.utf16??null]),warnings,key);
+}
 const taskLines=value=>value.fragments.flatMap(f=>f.lines).filter(l=>l.role==='marker');
 const initial=taskLines(reference.tasks[3]);
 assert.deepEqual(initial.map(l=>[l.text,l.glyphCount,l.taskBox.checked]),[['☐',0,false],['☑',0,true]]);

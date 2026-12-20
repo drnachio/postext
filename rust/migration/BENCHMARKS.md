@@ -5697,3 +5697,30 @@ bytes, the edit median is 196 requests for 24,517 bytes and the probe
 peaks at 65.09 MiB. [Host digests and series](baseline/composed/folios.json)
 are separate from [WASM](baseline/composed/folios-wasm.ndjson) and
 [Node](baseline/composed/folios-native.ndjson) short traces.
+
+### Folios with resolved labels and totals
+
+Run the [same commands](#folios-before-native-digit-resolution).
+[Direct results](results/composed/folios.ndjson) and [raw timings](results/composed/folios-timings.json)
+include both a first build series and a paired repeat. Both measure
+101 operations after five warmups. The paired run alternates the
+order of the two executables between sizes. Builds are in ms, edits
+in µs. Each cell gives p50 / p95 / p99. All edits took the paragraph
+path. Both binaries use the same test and the same caller font.
+
+| Pages | Paired previous build | Paired current build | Previous edit | Current edit |
+| ---: | ---: | ---: | ---: | ---: |
+| 100 | 0.960 / 0.980 / 1.038 | 1.342 / 1.440 / 1.500 | 5.54 / 6.83 / 9.50 | 5.62 / 6.21 / 7.33 |
+| 500 | 1.956 / 1.979 / 2.003 | 2.373 / 2.431 / 2.452 | 6.33 / 7.92 / 11.08 | 6.33 / 7.62 / 10.42 |
+| 1,000 | 3.240 / 3.368 / 3.379 | 3.758 / 3.802 / 3.813 | 6.88 / 10.42 / 15.25 | 6.79 / 9.17 / 16.42 |
+| 5,000 | 13.871 / 13.998 / 14.056 | 14.718 / 14.967 / 15.150 | 14.54 / 21.29 / 28.12 | 19.75 / 25.92 / 39.75 |
+
+The extra work for correct footers is measurable. In the first series
+the new 5,000-page build took 14.645 / 14.774 / 14.809 ms and the edit
+12.92 / 19.42 / 24.04 µs. The paired run cost 0.847 ms more at p50.
+Neither edit distribution establishes a speedup. The median full build
+uses 358,499 requests for 50,618,835 bytes and the edit still uses
+196 for 24,517 bytes. The paired process peaked at 65.08 MiB. The
+test preserves the line count, section structure and physical pages.
+For an edit to a restart or to a printed label use the separate
+[correctness tests](../crates/engine/tests/folios.rs).
