@@ -35,6 +35,7 @@ TIMED = {
     "contents": ("frame-basic", "frame-wrapped", "frame-parts"),
     "links": ("same-prose", "narrow-prose", "triple-repeat"),
     "sideways": ("vertical-optimal-words", "narrow-optimal-accent", "vertical-justify-year"),
+    "exclusions": ("control", "masks", "picture-triangle"),
     "caps": ("inline", "marks", "wrap"),
     "columns": ("odd-lines", "keep-heading", "prose-heading"),
 }
@@ -129,6 +130,7 @@ def main():
     group.add_argument("--contents", action="store_true", help="measure native contents and page references in named frames and body flow")
     group.add_argument("--links", action="store_true", help="compare linked slots with equal, wider and narrower measures")
     group.add_argument("--sideways", action="store_true", help="compare word and cell setting of vertical paragraphs")
+    group.add_argument("--exclusions", action="store_true", help="measure line boxes and source ranges around pushing frames")
     group.add_argument("--axes", action="store_true", help="use mirrored and vertical frame controls")
     group.add_argument("--figures", action="store_true", help="use chapter wording and figure style controls")
     parser.add_argument("--measure", action="store_true", help="time selected authored cases")

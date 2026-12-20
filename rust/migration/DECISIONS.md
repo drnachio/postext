@@ -2850,3 +2850,42 @@ including an edit that adds UTF-8 bytes, an edit that changes the
 number of lines at a different width, and a second edit after a
 real reflow. Preserve both directions of all source mappings and
 the ability to query older snapshots.
+
+## 120 · Give line composition the occupied bands on its sheet
+
+**Accepted for #2500, #2474 and #2444.** The original template
+order can place a picture after the frame it pushes, for example
+when the picture is anchored to its top right. A declaration
+order, an anchor order and an order of reading serve different
+purposes. Compute occupied areas from a placement pass. Refit
+the receiving stories with those areas in page flow coordinates.
+Keep the actual text and the obstacle independent in the VDT.
+
+Use the existing variable measures of the native paragraph
+composer. On a given row, keep the wider side of an internal
+obstacle and add the insets contributed by overlapping shapes.
+Respect the page's writing and mirror transforms, the text
+frame's inner origin, collapsed spacing, indent, leading and
+scale. A receiver set across the page's line direction uses its
+own box. A turned obstacle contributes its bounding box. Keep
+the host's 0.01 px edge tolerance, including on the last row.
+Do not allocate a row vector for an unbounded page extent. Cap
+work by the amount of actual text the active paragraph can set.
+Separate a fixed frame rectangle, which contributes even if
+empty, from an optional picture silhouette. An unknown silhouette
+falls back to the rectangle with a diagnostic when applicable.
+
+Retain the rectangular head measurement as a reusable input.
+A placed line affected by a band cannot substitute for that
+measurement. A transfer can change the bands even when the new
+box has the same width. Preserve the issued prefix and re-break
+only from the actual source cursor of the first unread word.
+Check cut positions before and after a turn. Invalidate retained
+sheet proofs if they cannot account for changes to an exclusion.
+Include retries for shrink, a changed natural height, a missing
+picture shape and cancellation in regression coverage.
+
+Every unsupported combination stays in the differential report.
+The canonical measurement and geometry belong in the engine.
+Neither the visual adapter nor the exporter should move words
+after the paragraph is composed.

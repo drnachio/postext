@@ -6919,3 +6919,51 @@ a changed break, a cascading reference, split content, a callout
 with a marker, or the costs of rendering and bindings. The
 overflow case still takes the publication path. The default ceiling
 stays at 16 continuations.
+
+## Frame exclusions before native line insets (#2500)
+
+From the repository root use the original composed corpus directory
+`$out` and release `composed_layout` executable `$probe`, following
+the [frame comparison](CONFORMANCE.md#placed-frame-regression-set).
+
+```sh
+mask=$(mktemp -d)
+for host in wasm native
+do
+  POSTEXT_ENGINE="$host" POSTEXT_THREADS=1 node rust/migration/composed/bound.mjs \
+    "$out/$host" "$mask/$host" --exclusions
+  (cd "$mask/$host" && shasum -a 256 inputs.ndjson expected.ndjson aliases.json)
+done
+cmp "$mask/wasm/expected.ndjson" "$mask/native/expected.ndjson"
+python3 -B rust/migration/composed/layout.py "$mask/wasm" "$probe" \
+  --exclusions --measure --capture "$mask/before" --report "$mask/issues-before"
+```
+
+The [76 controls](composed/exclusions.mjs) cover anchored boxes,
+repeated grids, indents, style changes, both page axes, turns,
+a receiving frame, multiple overlapping obstacles, a full-width
+band, fractional row edges and SVGs with and without silhouettes.
+Both host paths have the [same digests](baseline/composed/exclusions.sha256).
+On `0dc04abcf` only 9 of 76 complete projections match, with
+356 differences. Line breaks match on 122 of 197 frames. On a
+left obstacle 134 px across, four rows still start at 72 px
+in Rust. The host moves them to 206 px. Registered font bytes
+agree. The mask changes the paragraph from six lines to seven.
+
+After five warmups, 101 builds on an M4, in ms at p50/p95/p99.
+One-minute loads were around 8.0 for the hosts and 7.0 for Rust.
+[WASM](baseline/composed/exclusions-wasm.ndjson) and
+[Node native](baseline/composed/exclusions-native.ndjson) include
+the existing host builder. [Rust](baseline/composed/exclusions-rust.ndjson)
+measures direct layout separately from opening, including median
+allocation counts and cumulative requested bytes during composition.
+
+| Input | Host with WASM | Host with addon | Native Rust | Allocations | Bytes |
+|---|---|---|---|---:|---:|
+| Unobstructed | 0.3653/0.5061/1.3862 | 0.3679/0.5098/1.2799 | 0.1319/0.1375/0.1498 | 925 | 229067 |
+| Three boxes | 0.3304/0.4347/1.3140 | 0.3415/0.5115/1.3479 | 0.1333/0.1397/0.1763 | 957 | 233170 |
+| Triangular picture | 0.3977/0.6049/1.8303 | 0.3857/0.5843/1.8333 | 0.1455/0.1490/0.1509 | 1071 | 303466 |
+
+The last two Rust measurements omit the wrapping work. Compare
+them with the correctly placed results only after checking the
+breaks, source ranges, line geometry and frame heights.

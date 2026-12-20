@@ -121,6 +121,9 @@ if (process.argv.includes('--objects')) {
 } else if (process.argv.includes('--sideways')) {
   const { run } = await import('./sideways.mjs');
   run(p,src,assets);
+} else if (process.argv.includes('--exclusions')) {
+  const { run } = await import('./exclusions.mjs');
+  run(p,src,assets);
 } else if (process.argv.includes('--spacing')) {
   const { run } = await import('./spacing.mjs');
   run(p,src,assets);
