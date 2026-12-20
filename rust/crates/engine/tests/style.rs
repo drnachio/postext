@@ -82,3 +82,55 @@ fn part_openers_inherit_edition_fields_until_explicitly_overridden() {
     assert_eq!(p["bodyStyle"]["fontFamily"], "Lora");
     assert_eq!(p["bodyStyle"]["textAlign"], "right");
 }
+
+#[test]
+fn language_direction_spine_and_reading_order_are_distinct() {
+    for locale in ["az-IR", "pa_PK", "he", "und-Syrc", "ff-Adlm", "en-Khar", "nqo"] {
+        let s = Styles::resolve(&json!({}), locale).unwrap();
+        assert!(s.body.rtl && s.page.right_binding, "{locale}");
+        assert_eq!(s.settings["direction"], "rtl");
+    }
+    for locale in ["az-Latn-IR", "ar-Latn", "sd-IN", "ar-Latn-x-arab", "my", "en"] {
+        let s = Styles::resolve(&json!({}), locale).unwrap();
+        assert!(!s.body.rtl && !s.page.right_binding, "{locale}");
+    }
+    for (locale, config, body, spine) in [
+        ("en", json!({"direction":"rtl","page":{"binding":"left"}}), true, false),
+        ("ar", json!({"direction":"ltr"}), false, false),
+        ("ja", json!({"comics":{}}), false, true),
+        ("zh-TW", json!({"comics":{"readingDirection":"ltr","artDirection":"rtl"}}), false, false),
+        ("zh-Hans-TW", json!({"comics":{}}), false, false),
+        ("zh-GB", json!({"comics":{}}), false, true),
+        ("ja", json!({"layout":{"writingMode":"vertical-rl"}}), false, true),
+    ] {
+        let s = Styles::resolve(&config, locale).unwrap();
+        assert_eq!((s.body.rtl, s.page.right_binding), (body, spine), "{locale} {config}");
+        assert_eq!(s.settings["page"]["binding"], if spine { "right" } else { "left" });
+    }
+}
+
+#[test]
+fn cjk_grid_break_rules_preserve_deliberate_overrides() {
+    let grid = json!({"cjk":{"grid":{"enabled":true}}});
+    for (locale, region, orphans) in
+        [("ja", "japan", 1), ("zh-Hans-TW", "taiwan", 2), ("zh-MO", "hongkong", 2), ("zh-Hant-CN", "mainland", 2)]
+    {
+        let s = Styles::resolve(&grid, locale).unwrap();
+        assert!(!s.page.balance);
+        assert_eq!((s.body.widows, s.body.orphans), (1, orphans));
+        assert_eq!(s.body.cjk["region"], region);
+        assert_eq!(&*s.body.cjk, &s.settings["cjk"]);
+    }
+    let s = Styles::resolve(
+        &json!({"cjk":{"region":"japan","grid":{"enabled":true},"ruby":{"align":"start"}},
+        "layout":{"writingMode":"vertical-rl"},"headings":{"balancing":{"enabled":true}},
+        "bodyText":{"avoidWidows":true,"avoidOrphans":true}}),
+        "en",
+    )
+    .unwrap();
+    assert!(s.page.balance);
+    assert_eq!((s.body.widows, s.body.orphans), (2, 2));
+    assert_eq!(s.body.cjk["lineBreak"], "ja-very-strict");
+    assert_eq!(s.body.cjk["ruby"]["overhang"], "kana");
+    assert_eq!(s.body.cjk["ruby"]["align"], "start");
+}

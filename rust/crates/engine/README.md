@@ -49,6 +49,19 @@ materializes the publication. `Document::file` reads original provider data.
   selection scores the exact key, language and script, region, then manifest
   language and declaration order. The small built-in matcher does not implement
   every ICU likely-subtag alias. Unknown language labels fall back to English.
+- `language::right_to_left(locale)` infers the base direction from
+  the script. Use `styles.body.rtl` for the effective paragraph default
+  and `styles.page.right_binding` for the spine. The two can differ
+  in vertical books, comics and publications with an explicit binding.
+  `view.spread(index)` already accounts for the spine. The
+  [pinned script data](../../migration/CONFORMANCE.md#locale-spine-and-regional-rules)
+  works without a system locale database. Include the
+  [Unicode license](data/CLDR_LICENSE.txt) in redistributions.
+- A region override controls CJK punctuation and ruby defaults.
+  Language still determines the default emphasis and Korean word breaks.
+  Vertical right-to-left pages and character grids disable automatic column
+  balancing by default. A grid relaxes widow prevention, and in the
+  Japanese region also orphan prevention. Explicit settings take priority.
 - Keep the original manifest, selected edition metadata, writing and reading
   configuration, chapter list, declared font variants, resource models, profiles
   and unconsumed extensions. Resolve the settings over the reader base, then apply

@@ -2,6 +2,7 @@
 mod grid;
 pub(crate) mod listing;
 mod marks;
+mod regional;
 pub use marks::{CropMark, CutLines};
 mod page;
 pub use grid::CharacterGrid;
@@ -132,15 +133,7 @@ fn string<'a>(v: &'a Value, default: &'a str) -> &'a str {
 fn array(v: &Value) -> &[Value] {
     v.as_array().map(Vec::as_slice).unwrap_or(&[])
 }
-pub(crate) fn rtl(locale: &str) -> bool {
-    let normalized = locale.to_ascii_lowercase();
-    let mut parts = normalized.split(['-', '_']);
-    let tag = parts.next().unwrap_or_default();
-    if let Some(script) = parts.find(|s| s.len() == 4) {
-        return matches!(script, "arab" | "hebr" | "syrc" | "thaa" | "nkoo" | "adlm" | "rohg" | "samr" | "mand");
-    }
-    matches!(tag, "ar" | "fa" | "he" | "iw" | "ur" | "ps" | "syr" | "dv" | "yi" | "ckb" | "sd" | "ug" | "ks" | "nqo")
-}
+pub(crate) use crate::language::right_to_left as rtl;
 
 /// Versioned editorial defaults used by native readers and the migration
 /// differential. The returned settings are immutable.
@@ -259,8 +252,8 @@ impl Styles {
         if config["captionStyle"]["labelColor"].is_null() {
             full["captionStyle"]["labelColor"] = full["captionStyle"]["color"].clone();
         }
+        let locale = regional::resolve(&mut full, config, locale)?;
         let mut page = PageStyle::read(&full)?;
-        let locale = string(&config["locale"], locale);
         if config["footnotes"]["numbering"].is_null() {
             if full["footnotes"]["placement"] == "spread" {
                 full["footnotes"]["numbering"] = "spread".into();
@@ -269,28 +262,11 @@ impl Styles {
             }
         }
         let body = &full["bodyText"];
-        let mut main = ParagraphStyle::read(body, &page, locale)?;
+        let mut main = ParagraphStyle::read(body, &page, locale, full["direction"] == "rtl")?;
         let grid = CharacterGrid::resolve(&mut page, &main.text, &mut full)?;
         let body = &full["bodyText"];
         main.note_inline = full["footnotes"]["markerPosition"] == "inline";
-        let mut cjk = full["cjk"].clone();
-        let lower = locale.to_ascii_lowercase();
-        if config["cjk"]["region"].is_null() {
-            if lower.starts_with("ja") {
-                cjk["region"] = "japan".into();
-                if config["cjk"]["lineBreak"].is_null() {
-                    cjk["lineBreak"] = "ja-strict".into()
-                }
-                if config["cjk"]["punctuationWidth"].is_null() {
-                    cjk["punctuationWidth"] = "fullwidth".into()
-                }
-            } else if lower.contains("-hk") {
-                cjk["region"] = "hong-kong".into()
-            } else if lower.contains("hant") || lower.contains("-tw") {
-                cjk["region"] = "taiwan".into()
-            }
-        }
-        main.cjk = Arc::new(cjk);
+        main.cjk = Arc::new(full["cjk"].clone());
         main.chip_styles = Arc::new(if config["chipStyles"].is_array() {
             config["chipStyles"].clone()
         } else {

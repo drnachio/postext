@@ -351,3 +351,26 @@ fn multiple_columns_are_bounded_and_report_only_explicit_overrides() {
         }
     }
 }
+
+#[test]
+fn automatic_binding_positions_the_first_page_and_its_following_spread() {
+    let e = engine();
+    let source = "One.\n\n:::pagebreak\n\nTwo.\n\n:::pagebreak\n\nThree.";
+    for (config, first_on_left) in [
+        (json!({"direction":"rtl"}), true),
+        (json!({"layout":{"writingMode":"vertical-rl"}}), true),
+        (json!({"locale":"zh-HK","comics":{}}), true),
+        (json!({"locale":"ja","comics":{},"page":{"binding":"left"}}), false),
+        (json!({"locale":"ar-Latn"}), false),
+    ] {
+        let doc = book(source, config.clone());
+        let view = e.compose(&doc).unwrap();
+        assert_eq!(view.page_count(), 3);
+        let first = view.spread(0).unwrap();
+        let other = view.spread(1).unwrap();
+        assert_eq!(first.left.is_some(), first_on_left, "{config}");
+        assert_eq!(first.right.is_some(), !first_on_left);
+        let pair = (other.left.unwrap().index, other.right.unwrap().index);
+        assert_eq!(pair, if first_on_left { (2, 1) } else { (1, 2) });
+    }
+}

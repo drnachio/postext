@@ -1,2 +1,5 @@
 # Generated Cookbook captures (images, PDFs): hide them from diffs
 apps/web/public/cookbook/** -diff
+
+# Byte-addressable records in the pinned CLDR script catalog
+rust/crates/engine/data/scripts.txt text eol=lf

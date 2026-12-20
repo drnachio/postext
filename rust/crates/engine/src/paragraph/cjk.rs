@@ -97,7 +97,7 @@ pub(super) fn set(
     let region = match v["region"].as_str() {
         Some("japan" | "ja") => CjkRegion::Japan,
         Some("taiwan") => CjkRegion::Taiwan,
-        Some("hong-kong" | "hongKong") => CjkRegion::HongKong,
+        Some("hongkong" | "hong-kong" | "hongKong") => CjkRegion::HongKong,
         _ => CjkRegion::Mainland,
     };
     let level = match v["lineBreak"].as_str() {
@@ -134,7 +134,7 @@ pub(super) fn set(
             Some("flush") => CjkParaStartBracket::Flush,
             _ => CjkParaStartBracket::None,
         },
-        keep_all: v["keepAll"] == true,
+        keep_all: v["wordBreak"] == "keep-all" || v["keepAll"] == true,
         title_min_chars: v["titleMinChars"].as_u64().unwrap_or(2).min(1000) as usize,
         enclosed_as_cjk: v["enclosedAsCjk"] != false,
         latin_spacing_edge_western: v["latinSpacingEdge"] == "western",

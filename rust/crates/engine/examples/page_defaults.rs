@@ -5,14 +5,20 @@ use std::io::{self, BufRead};
 use std::time::Instant;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let inputs = io::stdin()
-        .lock()
-        .lines()
-        .map(|line| -> Result<Value, Box<dyn std::error::Error>> { Ok(serde_json::from_str(&line?)?) })
-        .collect::<Result<Vec<_>, _>>()?;
+    let mut inputs = Vec::<Value>::new();
+    for line in io::stdin().lock().lines() {
+        inputs.push(serde_json::from_str(&line?)?);
+    }
     assert!(!inputs.is_empty());
     let mut different = 0;
     for v in &inputs {
+        if let Some(rtl) = v["rtl"].as_bool() {
+            if postext_engine::language::right_to_left(v["id"].as_str().unwrap()) != rtl {
+                different += 1;
+                println!("{v}");
+            }
+            continue;
+        }
         let s = Styles::resolve(&v["config"], "en")?;
         let mut cjk = s.settings["cjk"].clone();
         cjk.as_object_mut().unwrap().remove("grid");

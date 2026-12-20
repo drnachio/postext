@@ -1,4 +1,4 @@
-use super::{Color, PageStyle, WritingMode, array, dim, flag, number, pixels, rtl, string};
+use super::{Color, PageStyle, WritingMode, array, dim, flag, number, pixels, string};
 use crate::{Error, Hyphenation, Result, merge_config};
 use serde_json::Value;
 use std::sync::Arc;
@@ -263,7 +263,7 @@ fn read_rules(v: &Value) -> Hyphenation {
 }
 
 impl ParagraphStyle {
-    pub(super) fn read(v: &Value, page: &PageStyle, locale: &str) -> Result<Self> {
+    pub(super) fn read(v: &Value, page: &PageStyle, locale: &str, base_rtl: bool) -> Result<Self> {
         let text = TextStyle::read(v, page, locale)?;
         let px = |v: &Value| dim(v, page.dpi, text.size, 0.0);
         let align = Alignment::read(&v["textAlign"]);
@@ -296,7 +296,7 @@ impl ParagraphStyle {
             rtl: match v["direction"].as_str() {
                 Some("rtl") => true,
                 Some("ltr") => false,
-                _ => rtl(locale),
+                _ => base_rtl,
             },
             writing: page.writing,
             cjk: Arc::new(Value::Null),

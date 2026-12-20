@@ -3,8 +3,10 @@
 mod breaks;
 mod rules;
 mod syllables;
+pub(crate) mod tag;
 pub use breaks::{Break, BreakKind};
 pub use rules::Hyphenation;
+pub use tag::right_to_left;
 mod packed {
     include!("../../data/languages.rs");
 }

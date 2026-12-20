@@ -1,0 +1,68 @@
+{
+  "japan": {
+    "region": "japan",
+    "lineBreak": "ja-very-strict",
+    "punctuationWidth": "fullwidth",
+    "hangingPunctuation": "allow",
+    "spaceAfterQuestion": true,
+    "paragraphStartBracket": "half",
+    "latinSpacingEdge": "western",
+    "emphasis": "dots",
+    "emphasisMark": {
+      "style": "sesame",
+      "fill": "auto",
+      "position": "over"
+    },
+    "bookTitleBrackets": [
+      {
+        "open": "『",
+        "close": "』"
+      },
+      {
+        "open": "「",
+        "close": "」"
+      }
+    ],
+    "ruby": {
+      "fontSize": {
+        "value": 0.5,
+        "unit": "em"
+      },
+      "position": "auto",
+      "overhang": "kana",
+      "align": "jis"
+    },
+    "warichu": {
+      "fontSize": {
+        "value": 0.5,
+        "unit": "em"
+      },
+      "open": "（",
+      "close": "）",
+      "minChars": 2
+    }
+  },
+  "taiwan": {
+    "region": "taiwan",
+    "lineBreak": "basic",
+    "punctuationWidth": "fullwidth",
+    "compressAdjacent": false,
+    "trimLineStart": false,
+    "emphasis": "dots",
+    "bookTitleMark": "wavy"
+  },
+  "hongkong": {
+    "region": "hongkong",
+    "lineBreak": "basic",
+    "punctuationWidth": "fullwidth",
+    "emphasis": "dots",
+    "bookTitleMark": "wavy"
+  },
+  "korea": {
+    "lineBreak": "basic",
+    "punctuationWidth": "fullwidth",
+    "compressAdjacent": false,
+    "trimLineStart": false,
+    "wordBreak": "keep-all"
+  }
+}

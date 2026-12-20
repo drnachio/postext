@@ -2042,3 +2042,54 @@ directions, a clipped display replay, a 150 dpi bitmap with a physical
 preflight rectangle and 128 named plates sharing one anchor. Repeated
 references to one floating plate do not schedule it again. No reference
 output was regenerated to accept a change of position.
+
+### Locale, spine and regional rules
+
+Run the [page defaults probe](BENCHMARKS.md#spine-and-break-defaults-before-regional-resolution).
+Both 1.x engines and native Rust agree in all 174 cases. The native
+checks read the effective flags from the typed page and paragraph
+styles. Compare the CJK section separately, excluding the calculated
+grid dimensions. The language can determine emphasis independently
+of the region used for punctuation. An explicit script can select a
+different direction from the default for its language. A comic's
+reading order can change its binding without reordering body text.
+
+The [script catalog check](script-data.mjs) needs Node with ICU 78.3
+and CLDR 48.0, plus the same public package build as the controls.
+[UTS #35](https://unicode.org/reports/tr35/#Likely_Subtags) describes
+likely subtags. The pinned source files below supply candidate keys.
+The generator reads the script for each key from ICU. It includes a
+regional exception when that script differs from the language alone.
+The [Unicode license](../crates/engine/data/CLDR_LICENSE.txt) travels
+with the catalog. No generator runs in Cargo or in an application.
+
+```sh
+out=$(mktemp -d)
+base=https://raw.githubusercontent.com/unicode-org/cldr-json/48.0.0/cldr-json/cldr-core/supplemental
+for name in aliases likelySubtags; do
+  curl -fsSL "$base/$name.json" -o "$out/$name.json"
+done
+(cd "$out" && shasum -a 256 -c - <<'HASHES'
+38345946ad457213fb39e9645ab50f36b61681bf674b2eef2979a3b58d04afc8  likelySubtags.json
+b7011c866f27502ed6f160ca83f2a83fa42bce9fdc2176e60e2c6630961d877c  aliases.json
+HASHES
+)
+for host in wasm native; do
+  POSTEXT_ENGINE=$host node rust/migration/script-data.mjs "$out" --probe > "$out/$host"
+done
+cmp "$out/wasm" "$out/native"
+env PATH='' rust/target/release/examples/page_defaults < "$out/wasm"
+```
+
+The 1,364 sorted fixed-width records occupy 13,640 bytes. The oracle
+covers 8,015 language and region combinations plus 175 explicit scripts.
+It exercises direction without assuming that every distinct script has
+a distinct direction. Native tests also exercise script overrides,
+private use subtags, vertical binding and paired page placement.
+
+Reran the 613-project differential after sharing the matcher. The same
+2,445 editions and 3,479 chapters pass with zero reported differences
+and all selected styles resolve. In the 360 Word controls, the 40
+configuration digest differences disappear. The other comparison
+records are unchanged. This check isolates the effect of configuration
+from the following drawing and section changes.

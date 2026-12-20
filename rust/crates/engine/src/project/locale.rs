@@ -2,61 +2,7 @@
 //! order for equal scores. Never take wording from a different script.
 use serde_json::Value;
 
-fn normalized(tag: &str) -> String {
-    tag.trim().replace('_', "-").to_ascii_lowercase()
-}
-
-struct Parts<'a> {
-    language: &'a str,
-    script: &'a str,
-    region: &'a str,
-    explicit: bool,
-}
-
-fn parts(tag: &str) -> Parts<'_> {
-    let mut tags = tag.split('-');
-    let language = tags.next().unwrap_or("");
-    let mut script = "";
-    let mut region = "";
-    for sub in tags {
-        match sub.len() {
-            1 => break,
-            4 if sub.bytes().all(|c| c.is_ascii_alphabetic()) => script = sub,
-            2 => region = sub,
-            3 if sub.bytes().all(|c| c.is_ascii_digit()) => region = sub,
-            _ => (),
-        }
-    }
-    if script.is_empty() {
-        script = match (language, region) {
-            ("zh", "tw" | "hk" | "mo") => "hant",
-            ("zh", _) => "hans",
-            ("sr", "me") => "latn",
-            ("mn", "cn") => "mong",
-            ("sr" | "mn" | "ru" | "bg" | "uk" | "be", _) => "cyrl",
-            ("uz", "af") | ("pa", "pk") | ("az", "ir") | ("ku", "iq" | "ir") => "arab",
-            ("pa", _) => "guru",
-            ("sd", "in") => "deva",
-            ("ks" | "sd" | "ar" | "fa" | "ur", _) => "arab",
-            _ => "latn",
-        };
-    }
-    let explicit = !region.is_empty();
-    if !explicit {
-        region = match (language, script) {
-            ("zh", "hant") => "tw",
-            ("zh", _) => "cn",
-            ("pt", _) => "br",
-            ("en", _) => "us",
-            ("es", _) => "es",
-            ("fr", _) => "fr",
-            ("de", _) => "de",
-            ("sr", _) => "rs",
-            _ => "",
-        };
-    }
-    Parts { language, script, region, explicit }
-}
+use crate::language::tag::{normalized, parts};
 
 fn score(key: &str, requested: &str) -> u8 {
     let (a, b) = (normalized(key), normalized(requested));
