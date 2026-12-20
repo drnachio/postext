@@ -110,6 +110,39 @@ def inspect(root, before):
     return out
 
 
+def same_art(root, before):
+    def html_art(directory):
+        text = (directory / "ua1-book.html").read_bytes()
+        return re.findall(rb"<svg\b.*?</svg>", text, flags=re.DOTALL)
+
+    def epub_art(directory):
+        with zipfile.ZipFile(directory / "ua1-fixed.epub") as z:
+            return {k: z.read(k) for k in z.namelist() if k.endswith(".svg")}
+
+    def links(directory, file):
+        with fitz.open(directory / file) as doc:
+            return [[page.number, list(entry["from"]), entry.get("uri")]
+                    for page in doc for entry in page.get_links()]
+
+    assert len(html_art(root)) == len(epub_art(root)) == 2
+    assert html_art(root) == html_art(before)
+    assert epub_art(root) == epub_art(before)
+    for name in ("ua1-book.pdf", "ua2-book.pdf"):
+        assert len(links(root, name)) == 2
+        assert links(root, name) == links(before, name)
+    return dict(html=2, fixed=2, rectangles=4)
+
+
+def native_reading(data):
+    for name in ("ua1-book.pdf", "ua2-book.pdf"):
+        record = data[name]
+        assert record["mupdf"]["complete"] and record["paint"] == [], record
+        assert record["annotations"] == 2
+        for word, owner, mcids in record["span"]:
+            assert owner == ("Link" if word == "Riverside" else "P"), record
+            assert mcids >= (1 if word == "A " else 2), record
+
+
 def require(result):
     expected = ["Half", "“Meet", "A ", "Álvaro", "«Inside", "Riverside", "Clouds", "Walking"]
     assert [r[1] for r in result["initials"]] == [w.rstrip() for w in expected]
@@ -131,8 +164,15 @@ if __name__ == "__main__":
     parser.add_argument("dir", type=Path)
     parser.add_argument("--before", type=Path, help="same writer and fonts before changing text ownership")
     parser.add_argument("--check", action="store_true", help="require the manuscript, links and marked word")
+    parser.add_argument("--native", action="store_true", help="require both PDF readers, link ownership and identical art")
     args = parser.parse_args()
+    if args.native and not args.before:
+        parser.error("--native needs --before")
     data = inspect(args.dir, args.before)
+    if args.native:
+        data["same_art"] = same_art(args.dir, args.before)
     print(json.dumps(data, ensure_ascii=False, indent=2))
-    if args.check:
+    if args.check or args.native:
         require(data)
+    if args.native:
+        native_reading(data)

@@ -3102,3 +3102,30 @@ exactly once to a reader.
   Keep both original traces if the two implementations disagree
   with the source in different ways. A screen-reader check remains
   an independent gate.
+
+## 129 · Preserve the Unicode reading of an initial in PDF
+
+**Accepted for #2509 and #2448.** A marked word in the structure tree
+and a correct ToUnicode map solve two different reading problems. On
+the first page of the original report, replacing `alf` with `Half` in
+the marked content while suppressing the physical H works in Poppler.
+MuPDF retains `alf`. Replacing the complete word on just the first
+body glyph can lose the prefix again when the last character matches
+that glyph. In a separate in-memory copy, both extractors returned
+`Half` when the first body cluster also mapped to `Ha`.
+
+- Keep both physical runs and the source mapping intact. For tagged
+  books, associate the detached pieces and the body portion of the
+  word with a single logical replacement under their semantic parent.
+  Leave the independent link rectangles in the annotation tree.
+- On the first body cluster after any retained quote, insert the
+  removed graphemes and their actual separator into its Unicode
+  reading. Reuse the descendant font, widths, CID and glyph outline.
+  Assign a sparse ToUnicode map to that occurrence. A conflicting
+  reading of an existing CID takes the next available map. Use the
+  same map for other CIDs and repeated identical readings.
+- Keep the regular CID mapping for all other occurrences, including
+  the next letter in the same word. Preserve the existing replacement
+  path for a cluster using multiple glyphs or an overlong mapping.
+  Verify both extractors independently. Re-run archived validators
+  and pixel comparisons before considering the publication path ready.
