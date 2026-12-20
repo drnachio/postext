@@ -2606,3 +2606,28 @@ to comparison fails. Conversion from bytes and from the retained model
 must agree without mutating that model. The pre-change package passes
 all 401 tests in 31 files. The [source corpus](../../packages/postext-idml/corpus/README.md)
 describes the InDesign generation procedure.
+
+### Native IDML package and XML admission
+
+In `rust/`, run `cargo test --locked -p postext-engine --test idml_package`.
+The initial six integration tests open all eight registered files,
+verify the CRC and length of all 159 members, read every XML part and
+check the expanded total against the original controls. Additional cases
+include a re-zipped package without a media type, byte-order marks,
+absolute references, aliased paths, an INDD signature, truncation,
+cancellation, damaged picture bytes after a readable design map, raw
+text and ACE instructions, CDATA, literal unknown entities, an incomplete
+story, one million opening angle brackets and 10,000 nested elements.
+
+The native reader checks individual payloads on demand. The TypeScript
+reader inflates the XML together when it reads the media type. Neither
+package-open measurement should be mistaken for a full parse. The
+native input has an independent byte budget, counts directory entries
+toward the member limit, rejects duplicate normalized names and reports
+an error for an explicit unsafe lookup. The 1.x directory keeps the last
+matching name and reports a missing result for an invalid direct lookup.
+Both ignore entries outside the package during enumeration. The native
+reader checks UTF-8 rather than inserting replacement characters. It
+does not follow a reference outside the ZIP. Keep these admission
+differences visible when evaluating compatibility. No exception to the
+publication gate is implied.

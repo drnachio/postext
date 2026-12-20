@@ -1129,6 +1129,38 @@ independent qualification. The [coverage log](../../migration/CONFORMANCE.md#rus
 lists actual files and validators. A validation tool is never started
 by the library.
 
+### Inspect an InDesign Markup package
+
+With `publication`, an in-memory ZIP can be inspected one part at a
+time. The directory validates the declared sizes up front. Reading a
+member checks its expanded length and CRC through the end. A new
+cancellation token can stop the next chunk or XML scan.
+
+```rust
+use postext_engine::{CancellationToken, publication::idml::{Error, Limits, Package}};
+
+fn inspect_idml(input: &[u8], cancel: &CancellationToken) -> Result<(), Error> {
+    let limits = Limits { max_part_bytes: 32 << 20, ..Limits::default() };
+    let package = Package::open_with(input, limits, cancel)?;
+    if let Some(part) = package.xml("designmap.xml", limits, cancel)? {
+        for entry in part.root.named("Story") {
+            if let Some(name) = entry.attr("src") {
+                println!("{name} present={}", package.contains(name));
+            }
+        }
+    }
+    Ok(())
+}
+```
+
+A missing part returns `None`. Check `Error::code` and `Error::part`
+for malformed data or a path that would escape the archive. This step
+does not fetch linked files. The XML tree retains namespace prefixes,
+processing instructions inside story content, and the original order
+of children. It recovers a readable prefix of interrupted text and
+leaves undeclared references literal. External entities are never
+expanded.
+
 ### Send a manuscript for editing in Word
 
 The `publication` feature includes both flowing DOCX writers. They borrow

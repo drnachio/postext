@@ -3,6 +3,7 @@
 //! level, page boundaries and font rasterization. No files are opened here.
 mod book;
 pub mod braille;
+pub mod idml;
 mod manuscript;
 pub mod scholarly;
 pub mod word;
