@@ -1,6 +1,8 @@
 //! Page placement and edit probe. JSON appears only at the process boundary.
 #[path = "support/linked.rs"]
 mod linked;
+#[path = "support/list_projection.rs"]
+mod lists;
 #[path = "support/note_projection.rs"]
 mod notes;
 #[path = "support/objects.rs"]
@@ -23,7 +25,7 @@ fn rect(r: Rect) -> Value {
     json!({"x":r.x,"y":r.y,"width":r.width,"height":r.height})
 }
 fn view(doc: &Snapshot) -> Value {
-    let pages = doc
+    let mut pages = doc
         .pages()
         .map(|p| {
             let text = p
@@ -97,6 +99,9 @@ fn view(doc: &Snapshot) -> Value {
             out
         })
         .collect::<Vec<_>>();
+    if std::env::args().any(|a| a == "--markers") {
+        lists::attach(doc, &mut pages);
+    }
     let diagnostics = doc.diagnostics().iter().map(|d| d.code).collect::<Vec<_>>();
     json!({"pages":pages,"diagnostics":diagnostics,"converged":doc.statistics().converged})
 }

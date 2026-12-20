@@ -60,6 +60,8 @@ def main():
     group.add_argument("--templateflow", action="store_true", help="check receivers on explicit and default overflow templates")
     group.add_argument("--scalars", action="store_true", help="check supplementary words and cluster boundaries between unequal measures")
     group.add_argument("--greedy", action="store_true", help="compare verbatim wrap separators and the original source ranges")
+    group.add_argument("--framelists", action="store_true", help="check local list styles and the placement of markers in each frame")
+    group.add_argument("--tasks", action="store_true", help="check authored and drawn task markers inside and outside named frames")
     group.add_argument("--axes", action="store_true", help="use mirrored and vertical frame controls")
     group.add_argument("--figures", action="store_true", help="use chapter wording and figure style controls")
     parser.add_argument("--measure", action="store_true", help="time selected authored cases")
@@ -76,9 +78,9 @@ def main():
         parser.error("--corrected-source needs --greedy")
     if opt.authored and not opt.jumps:
         parser.error("--authored needs --jumps")
-    suite = next((name for name in ("swatch", "insets", "spreads", "groupbox", "stacks", "stackflow", "templateflow", "scalars", "greedy", "caps", "columns", "figures", "axes", "spacing", "jumps") if getattr(opt, name)), None)
-    if opt.measure and suite not in ("swatch", "insets", "spreads", "groupbox", "stacks", "stackflow", "templateflow", "scalars", "greedy", "caps", "columns", "jumps", "spacing", "figures"):
-        parser.error("--measure needs --swatch, --insets, --spreads, --groupbox, --stacks, --stackflow, --templateflow, --scalars, --greedy, --caps, --columns, --jumps, --figures or --spacing")
+    suite = next((name for name in ("swatch", "insets", "spreads", "groupbox", "stacks", "stackflow", "templateflow", "scalars", "greedy", "framelists", "tasks", "caps", "columns", "figures", "axes", "spacing", "jumps") if getattr(opt, name)), None)
+    if opt.measure and suite not in ("swatch", "insets", "spreads", "groupbox", "stacks", "stackflow", "templateflow", "scalars", "greedy", "framelists", "tasks", "caps", "columns", "jumps", "spacing", "figures"):
+        parser.error("--measure needs --swatch, --insets, --spreads, --groupbox, --stacks, --stackflow, --templateflow, --scalars, --greedy, --framelists, --tasks, --caps, --columns, --jumps, --figures or --spacing")
     if not suite:
         verify(opt.out, opt.out.name)
     target = opt.out
@@ -93,6 +95,8 @@ def main():
             else:
                 assert digest((target / file).read_bytes()) == expected, file
         command.extend(["--aliases", Path(__file__).with_name("bound-families.json")])
+        if opt.framelists or opt.tasks:
+            command.append("--markers")
         if opt.measure:
             command.append("--jumps")
     reference = list(map(json.loads, traces(target / "expected.ndjson")))
@@ -116,6 +120,8 @@ def main():
         "templateflow": ("explicit-14", "narrow", "answer-long"),
         "scalars": ("ascii", "owl", "family"),
         "greedy": ("plain", "double", "bold"),
+        "framelists": ("shared", "own-bullets", "across"),
+        "tasks": ("drawn", "character", "continuation"),
         "caps": ("inline", "marks", "wrap"),
         "columns": ("odd-lines", "keep-heading", "prose-heading"),
     }
@@ -173,6 +179,10 @@ def main():
                 failed.append([name, check, where + p, left, right])
                 counts["miss." + check] += 1
 
+        def compare_markers(where, left, right):
+            for i, key in enumerate(("text", "left", "center", "color", "size", "depth", "box")):
+                compare("marker." + key, where, [m[i] for m in left], [m[i] for m in right])
+
         pages = actual.get("pages", [])
         compare("open", "", None, actual.get("error"))
         compare("converged", "", True, actual.get("converged"))
@@ -189,6 +199,11 @@ def main():
             compare("names", at, [f["name"] for f in page.get("frames", [])],
                     [f["name"] for f in got.get("frames", [])])
             if "template" not in page:
+                if opt.tasks:
+                    compare_markers(at, page["markers"], got.get("markers", []))
+                    for column, key in enumerate(("breaks", "start", "end", "ink", "baseline")):
+                        compare("body." + key, at, [l[column] for l in page["body"]],
+                                [l[column] for l in got.get("body", [])])
                 continue
             for key in ["role", "attrs", "attrSources", "configPath", "sourceStart", "sourceEnd", "paint", "read"]:
                 compare("page." + key, at, page.get(key), got.get(key))
@@ -204,6 +219,8 @@ def main():
                     compare("frame." + key, path, frame.get(key), raw.get(key))
                 if opt.spreads:
                     compare("frame.replica", path, frame.get("replica"), raw.get("replica"))
+                if opt.tasks or opt.framelists:
+                    compare_markers(path, frame["markers"], raw.get("markers", []))
                 a = lines(frame)
                 b = lines(raw) if raw else []
                 for key, project in [("breaks", lambda x: x[0]), ("ranges", lambda x: x[1:3]),

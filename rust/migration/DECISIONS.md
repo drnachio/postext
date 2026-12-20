@@ -2244,3 +2244,41 @@ verify the four corrected source ranges against the manuscript and
 the enclosing paragraph end, then recover the exact historical digest
 by reversing just those field changes in memory. Geometry, line text,
 page assignments, diagnostics and the other 30 records stay pinned.
+
+## 095 · Keep list settings within their measurement scope
+
+A frame without a selected style preserves the independent numbered
+and bulleted lists in the document. An authored box style, even one
+that omits `lists`, creates a shared inset, marker gap and item
+spacing for both kinds. Its defaults come from the unordered list.
+Keep the document's own list margins and hanging behavior per kind
+unless the box supplies a margin. An explicit color can affect
+numbers even when it equals the document's bullet color. Preserve
+distinct per-level bullets and colors when the box merely repeats
+their general value. A nested callout has its own measurement scope.
+
+Compute the first marker offset from the requested indent. An
+explicit level indent is absolute. Deeper derived positions add
+the preceding level's marker column and gap once, in the same kind
+of list. A nested bullet below a numbered item still uses the bullet
+cascade. Keep counters, widths and style state local. Retain the
+position and face of a label already measured. A continued fragment
+of one item has no second label. Re-evaluate the distance between
+remaining items when the receiving box supplies different spacing.
+Measure the body and label as independent queries, including the
+latter's center, size, color, depth and text in exchange axes.
+
+## 096 · Draw standard task markers in physical page coordinates
+
+A drawn task square is a marker with a checked state, an accessible
+character, an outline and a known advance. Follow #765 and reserve
+0.6 em of the resolved marker size. Inset the outline by half its
+stroke and use the registered weight for the stroke ratio, with a
+minimum of 0.05 of the side. The tick remains upright on a mirrored
+or vertical page. Reuse the native path stream and the existing
+line owner so region selection, transforms and accessible labels
+use the same source. Avoid looking up U+2610 or U+2611 in a system
+font. A custom character for either individual state and an explicit
+`taskBox: "character"` continue to use normal shaping and fallback.
+Keep each box out of the body's glyphs and editing stops. Validate
+the square, tick, label and body start independently.

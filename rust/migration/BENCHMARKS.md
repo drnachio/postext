@@ -5233,3 +5233,45 @@ The final guarded build repeated all nine controls. Their median
 request counts and byte totals agree with the table in all nine
 cases. The machine was concurrently encoding video during the repeat.
 Its tail latencies cannot establish a change from the first run.
+
+### Markers in styled stories (#2478, #2481)
+
+Use the [capitals recipe](#capitals-in-composed-paragraphs-2444-2474)
+twice with `framelists` and `tasks` instead of `caps`. The two
+[frame](baseline/composed/framelists.sha256) and
+[task](baseline/composed/tasks.sha256) manifests pin the respective
+inputs, face aliases and expected projections. The original host and
+its Node native-kernel mode agree byte for byte. Use the Rust probe
+with `--markers` (selected by the comparator) and the engine from
+`cab0e9cc7`. The command should fail until the missing comparisons
+are resolved. Leave the existing cases and their measurements intact.
+
+The first control exercises 45 stories on 49 pages with 161 labels
+in all. It compares list spacing, nesting, level inheritance, marker
+alignment, vertical offsets, margins, columns and continuation between
+two frame styles. Rust matches 15 complete projections. Of the 147
+open comparisons, 28 involve line ink, 27 marker centers, 24
+baselines and 19 marker positions along the inline axis. The task
+control adds 28 cases on 29 pages including ordinary document flow.
+There are 109 labels of which 66 use the drawn form. Rust matches
+two projections with 111 comparisons open across the remaining 26.
+A custom glyph can differ from a drawn square in width even with
+the same accessible text. Compare body lines and labels separately.
+
+Five warmups and 101 samples per case. Columns give p50 / p95 / p99
+in ms. Concurrent video encoding on the reference machine affected
+all three runs. These are records of loaded-machine behavior. Use
+the allocation counts for comparison and repeat wall times under
+controlled load before drawing performance conclusions.
+
+| Frame | [1.x WASM](baseline/composed/framelists-wasm.ndjson) | [1.x Node native](baseline/composed/framelists-native.ndjson) | [Rust before](baseline/composed/framelists-rust.ndjson) | Requests / bytes p50 |
+| --- | ---: | ---: | ---: | ---: |
+| Shared spacing | 5.4046 / 42.4550 / 84.2810 | 1.4802 / 51.7977 / 92.2862 | .1235 / .2720 / .4877 | 557 / 151,109 |
+| Local marker | 1.2072 / 38.9132 / 66.7295 | 1.6899 / 42.0529 / 70.2650 | .0464 / .8587 / 7.9606 | 541 / 150,537 |
+| Continuation | 16.1839 / 61.1262 / 75.6751 | 12.1301 / 70.2190 / 103.4875 | .3542 / 23.9697 / 31.0071 | 1,263 / 373,974 |
+
+| Task | [1.x WASM](baseline/composed/tasks-wasm.ndjson) | [1.x Node native](baseline/composed/tasks-native.ndjson) | [Rust before](baseline/composed/tasks-rust.ndjson) | Requests / bytes p50 |
+| --- | ---: | ---: | ---: | ---: |
+| Drawn | 1.2582 / 51.0449 / 70.1402 | 1.3196 / 46.7896 / 107.4183 | .1433 / .1986 / .4162 | 498 / 131,494 |
+| Character | .6432 / 33.8890 / 70.1163 | .8281 / 57.3583 / 81.1937 | .0590 / .2301 / 5.7669 | 498 / 131,494 |
+| Continuation | 7.9069 / 69.9593 / 105.6112 | 5.1722 / 92.6306 / 123.7965 | .2103 / 8.3296 / 37.0515 | 781 / 216,759 |
