@@ -1277,3 +1277,22 @@ Keep original resource IDs and review targets across all three designs.
 Test the XML, edit map, independent reader and final page renders
 separately. A matched count or text string cannot certify where a
 picture appears or whether the receiving editor can change a cell.
+
+## 054 · Share script inference and apply regional defaults before placement
+
+Edition matching, body direction, the binding edge and initial
+line-breaking policies must agree about the document locale. Resolve
+explicit script subtags before inferring a likely script. Keep the
+regional exceptions and script data in the Rust distribution. Pin the
+CLDR edition and its license with a reproducible extraction check.
+The embedded table can omit the common Latin default. Do not query
+the operating system, a host ICU installation or the browser at run
+time. This subset answers script and layout questions only.
+
+Keep the writing mode, direction of text, comic reading direction and
+binding as separate decisions. An explicit spine edge wins. A language
+or grid can select a default and must not erase a deliberate override.
+Expose the resolved choices in the same native settings consumed by
+the page solver and exporters. Preserve the authored settings in the
+document. Public page construction, physical spread tests and Word
+review digests check different aspects of the result.

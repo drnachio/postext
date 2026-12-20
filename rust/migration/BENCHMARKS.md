@@ -2309,3 +2309,30 @@ digest differs. Another 36 have different drawing anchors or rotation,
 including eight with misplaced table content. The other eight use the
 wrong section or table width in a multi-column flowing story. Treat
 the baseline as incomplete work.
+
+### Spine and break defaults before regional resolution
+
+The 40 divergent Word configuration digests led to an independent
+comparison at the style boundary. The 174 controls cover direction
+and script tags, vertical text, explicit overrides, comic reading
+order, four CJK regions, Korean defaults and grid pagination.
+
+```sh
+out=$(mktemp -d)
+for host in wasm native; do
+  POSTEXT_ENGINE=$host node rust/migration/page-defaults.mjs > "$out/$host"
+done
+cmp "$out/wasm" "$out/native"
+(cd rust && cargo build --locked --release -p postext-engine --example page_defaults)
+env PATH='' rust/target/release/examples/page_defaults --bench < "$out/wasm" > "$out/diff" 2> "$out/times"
+```
+
+The reference hosts agree. Before regional resolution, 157 configurations
+differ. The overlapping counts are 94 spine edges, 84 sets of CJK
+rules, 46 balancing flags, 30 body directions, 12 widow controls and
+seven orphan controls. Compare the effective flags and CJK settings
+without the computed dimensions of a grid. The [release baseline](baseline/page-defaults-before.json)
+is 27.695 / 28.612 / 29.116 ms per batch of 174 complete style
+resolutions, p50 / p95 / p99, 101 samples after five warmups. Excludes
+reading records, comparisons and article pagination. The reference
+probe builds an empty document to obtain its resolved settings.
