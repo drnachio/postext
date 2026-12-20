@@ -374,3 +374,47 @@ fn automatic_binding_positions_the_first_page_and_its_following_spread() {
         assert_eq!(pair, if first_on_left { (2, 1) } else { (1, 2) });
     }
 }
+
+#[test]
+fn the_widest_ordered_marker_can_occur_after_the_first_item() {
+    let source = "8. Eight\n9. Nine\n10. Ten\n11. Eleven\n\nChange.\n\n1. One\n2. Two";
+    for policy in ["run", "level", "item"] {
+        let view = engine()
+            .compose(&book(
+                source,
+                json!({"layout":{"layoutType":"single"},
+            "orderedLists":{"numberWidth":policy,"fontWeight":400}}),
+            ))
+            .unwrap();
+        let f = &view.page(0).unwrap().fragments;
+        let x = |i: usize| f[i].lines[1].bounds.x;
+        let edge = |i: usize| f[i].lines[0].bounds.right();
+        assert_eq!(f[2].lines[0].text(), "10.");
+        if policy == "item" {
+            assert!(x(0) < x(2));
+        } else {
+            for i in 1..4 {
+                assert!((x(0) - x(i)).abs() < 1e-8);
+                assert!((edge(0) - edge(i)).abs() < 1e-8);
+            }
+            if policy == "level" { assert!((x(5) - x(0)).abs() < 1e-8) } else { assert!(x(5) < x(0)) }
+        }
+    }
+}
+
+#[test]
+fn ordered_runs_keep_their_parent_level_and_use_level_specific_overrides() {
+    let source = "1. First\n  1. Sub\n  2. Next\n4. Fourth\n\nAgain.\n\n0. Zero";
+    let view=engine().compose(&book(source,json!({"layout":{"layoutType":"single"},
+        "orderedLists":{"fontWeight":400,"numberFormat":"upper-roman","prefix":"(","separator":")","numberAlign":"start",
+            "levels":[{"level":2,"numberFormat":"lower-alpha","prefix":"","separator":"."}]}}))).unwrap();
+    let f = &view.page(0).unwrap().fragments;
+    assert_eq!(f[0].lines[0].text(), "(I)");
+    assert_eq!(f[1].lines[0].text(), "a.");
+    assert_eq!(f[2].lines[0].text(), "b.");
+    assert_eq!(f[3].lines[0].text(), "(IV)");
+    assert_eq!(f[5].lines[0].text(), "(0)");
+    assert_eq!(f[0].lines[0].bounds.x, f[3].lines[0].bounds.x);
+    assert_eq!(f[0].lines[1].bounds.x, f[3].lines[1].bounds.x);
+    assert!(f[1].lines[1].bounds.x > f[0].lines[1].bounds.x);
+}

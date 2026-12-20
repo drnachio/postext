@@ -1,6 +1,7 @@
 //! Resolve dimensions, type and page geometry once per publication.
 mod grid;
 pub(crate) mod listing;
+mod lists;
 mod marks;
 mod math;
 pub use math::MathStyle;
@@ -275,6 +276,7 @@ impl Styles {
                 full["footnotes"]["numbering"] = "page".into();
             }
         }
+        lists::resolve(&mut full, config);
         let body = &full["bodyText"];
         let mut main = ParagraphStyle::read(body, &page, locale, full["direction"] == "rtl")?;
         let grid = CharacterGrid::resolve(&mut page, &main.text, &mut full)?;

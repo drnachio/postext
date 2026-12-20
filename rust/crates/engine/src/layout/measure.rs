@@ -1,10 +1,10 @@
-use super::{Content, Control, Item, Plan, Working, inset, objects, outline::number, reuse::Input};
+use super::{Content, Control, Item, Plan, Working, inset, objects, reuse::Input};
 use crate::{
-    Alignment, Block, BlockId, BlockKind, Composer, Diagnostic, Error, Inline, Line, Measures, Paragraph,
-    ParagraphStyle, Result, Stage, Statistics,
-    markup::{ListKind, Text},
+    Block, BlockId, BlockKind, Composer, Diagnostic, Error, Inline, Measures, Paragraph, ParagraphStyle, Result, Stage,
+    Statistics,
+    markup::Text,
     runtime::Job,
-    style::{PageBreak, dim},
+    style::PageBreak,
     vdt::{LineRole, Role},
 };
 use std::collections::BTreeSet;
@@ -72,113 +72,8 @@ pub(super) fn check(
     Ok(())
 }
 
-#[derive(Default)]
-struct Lists {
-    counters: [u32; 9],
-    widths: [f64; 9],
-    active: Option<(bool, usize)>,
-    previous_spacing: f64,
-    callout: Option<serde_json::Value>,
-}
-impl Lists {
-    fn marker(
-        &mut self,
-        worker: &mut Composer,
-        plan: &Plan<'_>,
-        b: &Block,
-        label_override: Option<&str>,
-        style: &mut ParagraphStyle,
-        ends: bool,
-    ) -> Result<Option<Arc<Line>>> {
-        let BlockKind::ListItem(kind, level, explicit) = b.kind else {
-            self.active = None;
-            return Ok(None);
-        };
-        let ordered = kind == ListKind::Ordered;
-        let key = if ordered { "orderedLists" } else { "unorderedLists" };
-        let v = self.callout.as_ref().unwrap_or(&plan.styles.settings[key]);
-        let depth = usize::from(level.saturating_sub(1)).min(8);
-        let base = &plan.styles.settings[key];
-        let level = base["levels"].as_array().and_then(|levels| levels.get(depth)).unwrap_or(base);
-        let mut overrides = None;
-        if let Some(local) = &self.callout {
-            let mut cfg = level.clone();
-            for (name, attr) in [
-                ("bulletFontFamily", "fontFamily"),
-                ("bulletFontWeight", "fontWeight"),
-                ("bulletFontSize", "fontSize"),
-                ("bulletChar", "bulletChar"),
-                ("color", "color"),
-            ] {
-                if !local[name].is_null() && local[name] != base[attr] && (!ordered || name == "color") {
-                    cfg[attr] = local[name].clone();
-                }
-            }
-            overrides = Some(cfg);
-        }
-        let settings = overrides.as_ref().unwrap_or(level);
-        let previous = self.active;
-        let fresh = self.active.is_none_or(|(was, old)| was != ordered || depth > old);
-        if fresh {
-            self.counters[depth] = 0;
-            self.widths[depth] = 0.0;
-        }
-        self.active = Some((ordered, depth));
-        self.counters[depth] = explicit.unwrap_or_else(|| self.counters[depth].saturating_add(1));
-        let label = match kind {
-            ListKind::Ordered => format!(
-                "{}{}{}",
-                settings["prefix"].as_str().unwrap_or(""),
-                number(i64::from(self.counters[depth]), settings["numberFormat"].as_str().unwrap_or("decimal")),
-                settings["separator"].as_str().unwrap_or(".")
-            ),
-            ListKind::Task(done) => {
-                if done {
-                    "☑".into()
-                } else {
-                    "☐".into()
-                }
-            }
-            ListKind::Bullet => settings["bulletChar"].as_str().unwrap_or("•").to_owned(),
-        };
-        let page = &plan.styles.page;
-        let mut marker = style.overlay(settings, page)?;
-        marker.first_indent = 0.0;
-        marker.indent = 0.0;
-        marker.inset = 0.0;
-        marker.end_inset = None;
-        marker.align = Alignment::Left;
-        marker.hyphenate = false;
-        marker.runt.0 = 0.0;
-        let p = worker.plain(label_override.unwrap_or(&label), &marker, page.width)?;
-        let Some(line) = p.lines.first() else { return Ok(None) };
-        let px = |name: &str| dim(&v[name], page.dpi, style.text.size, 0.0);
-        self.widths[depth] = self.widths[depth].max(line.natural);
-        let offset = self.widths[..=depth].iter().sum::<f64>() + (px("indent") + px("gap")) * (depth + 1) as f64;
-        style.first_indent = offset;
-        style.indent = if v["hangingIndent"] != false { offset } else { 0.0 };
-        // A change of marker resets its counter, but adjacent items still share
-        // a single vertical list. The shallower item determines their gap.
-        let spacing = px("itemSpacing");
-        style.before = match previous {
-            None => px("marginTop"),
-            Some((_, old)) if depth < old => spacing,
-            Some(_) => self.previous_spacing,
-        };
-        self.previous_spacing = spacing;
-        style.after = if ends { px("marginBottom") } else { 0.0 };
-        style.snap = ends;
-        // The text starts one gap after the widest marker in the track.
-        // Retain the individual marker's position, including parent tracks
-        // and right alignment of narrower list numbers.
-        let mut placed = line.clone();
-        let marker_start = offset - px("gap") - line.natural;
-        if marker_start.abs() > 1e-8 {
-            Arc::make_mut(&mut placed).offset = marker_start;
-        }
-        Ok(Some(placed))
-    }
-}
+mod lists;
+use lists::Lists;
 
 fn control(plan: &Plan<'_>, id: BlockId, b: &Block, name: &str) -> Option<Item> {
     let attr = |key: &str| b.attrs.get(key).map(String::as_str);
@@ -403,7 +298,7 @@ pub(super) fn all(
                         measure.min(page.writing.measure(page.content_area(0)))
                     };
                     let scope = inset::Scope::open(plan, worker, b, id, width, list.len(), diagnostics)?;
-                    let inner = Lists { callout: Some(scope.lists.clone()), ..Lists::default() };
+                    let inner = Lists::callout(scope.lists.clone());
                     scopes.push((scope, std::mem::replace(&mut lists, inner)));
                     names.push(None);
                     continue;
@@ -512,15 +407,15 @@ pub(super) fn all(
             {
                 Arc::make_mut(&mut style).keep_next = true;
             }
-            let ends = c.block(index + 1).is_none_or(|n| !matches!(n.kind, BlockKind::ListItem(..)));
+
             let marker = if matches!(b.kind, BlockKind::ListItem(..)) {
                 lists.marker(
                     worker,
                     plan,
-                    b,
+                    id,
                     exercise.and_then(|s| s.marker.as_deref()),
                     Arc::make_mut(&mut style),
-                    ends,
+                    job,
                 )?
             } else {
                 lists.active = None;

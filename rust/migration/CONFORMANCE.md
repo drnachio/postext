@@ -3497,3 +3497,35 @@ a styled paragraph with a supplementary character, and the retained
 bounds of an untouched styled frame when its neighbor grows. They read
 both the old revision and a fresh rebuild. The destination keeps the
 originating chapter even if both chapters use the same local frame ID.
+
+### Named frame typography
+
+Run the [twenty spacing controls](BENCHMARKS.md#named-frame-typography-and-inner-resource-placement-2474)
+with `--spacing`. All twenty now pass the frame comparison, including
+the text, line advances, baselines, frame geometry and both source
+endpoints. The release control at bc77a05a9 matched two. Correcting source
+edges, quotation measures and collapsed margins raised that count to
+fifteen. The remaining five needed an ordered marker column measured at
+the proper weight and size before the first item.
+
+The native tests also check the distinction between a run and a shared
+level, per-item sizing, start alignment, a nested list with a different
+number format, and the zero case. Geometry comparison in these twenty
+examples covers the text following the marker. Individual marker glyphs
+and independently styled separator runs need separate checks.
+
+### Resource contents inside frames
+
+Both 1.x traces agree on the [object probe](composed/objects.py) for all
+61 inputs. The first independent Rust measurement, before changing the
+exchange line representation, matched 36 complete cases, including all
+three resources, twelve cells and fourteen field lines of the lighthouse
+book. All 170 resource IDs occur in the right order in the right frame.
+155 are on the expected page, 29 have matching body boxes. All 59 cell
+addresses, spans and header flags agree, 12 cell boxes match. 54 of 112
+expected lines are present with matching text. Fourteen agree on box
+and baseline. Missing captions in the multilingual children's book and
+differences in the position of whole tables contribute to the remaining
+382 comparisons. The probe pairs occurrences by resource ID and field
+name, checks order separately and reports unmatched items even when a
+resource has no text.
