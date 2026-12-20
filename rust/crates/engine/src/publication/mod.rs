@@ -213,10 +213,40 @@ impl Snapshot {
         format: Format,
         options: &ExportOptions,
         cancel: &CancellationToken,
+        report: impl FnMut(Progress<'_>),
+    ) -> Result<Publication> {
+        self.export_buffered(format, options, cancel, report, Vec::new())
+    }
+
+    /// Write a complete PDF into caller-owned storage and return publication findings.
+    ///
+    /// The previous contents are discarded. Errors and cancellation leave the
+    /// output empty, including cancellation in the final progress callback.
+    /// Successful calls can reuse the allocation across snapshots. Capacity
+    /// never overrides [`ExportOptions::max_bytes`].
+    #[cfg(feature = "pdf")]
+    pub fn export_pdf_into(
+        &self,
+        output: &mut Vec<u8>,
+        options: &ExportOptions,
+        cancel: &CancellationToken,
+        report: impl FnMut(Progress<'_>),
+    ) -> Result<Vec<Diagnostic>> {
+        let publication = self.export_buffered(Format::Pdf, options, cancel, report, std::mem::take(output))?;
+        *output = publication.bytes;
+        Ok(publication.diagnostics)
+    }
+
+    fn export_buffered(
+        &self,
+        format: Format,
+        options: &ExportOptions,
+        cancel: &CancellationToken,
         mut report: impl FnMut(Progress<'_>),
+        buffer: Vec<u8>,
     ) -> Result<Publication> {
         let mut job = Job { cancel, report: &mut report, pass: 1 };
-        let mut output = Publication { format, bytes: Vec::new(), files: Vec::new(), diagnostics: Vec::new() };
+        let mut output = Publication { format, bytes: buffer, files: Vec::new(), diagnostics: Vec::new() };
         job.send(Stage::Export, 0, None)?;
         output.bytes = match format {
             Format::Html | Format::HtmlReflowable | Format::Epub | Format::EpubFixed => {
@@ -242,7 +272,7 @@ impl Snapshot {
             Format::Pdf => {
                 #[cfg(feature = "pdf")]
                 {
-                    pdf::publish(self, options, &mut job, &mut output.diagnostics)?
+                    pdf::publish(self, options, &mut job, &mut output.diagnostics, output.bytes)?
                 }
                 #[cfg(not(feature = "pdf"))]
                 return Err(Error::Unsupported("enable the pdf feature to publish PDF".into()));

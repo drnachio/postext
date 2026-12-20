@@ -92,6 +92,7 @@ pub(super) fn publish(
     options: &ExportOptions,
     job: &mut Job<'_>,
     log: &mut Vec<Diagnostic>,
+    buffer: Vec<u8>,
 ) -> Result<Vec<u8>> {
     if !options.embed_fonts {
         return Err(Error::Configuration("PDF requires embedded fonts".into()));
@@ -101,7 +102,7 @@ pub(super) fn publish(
     }
     let book = Book::new(view, options, job.cancel)?;
     let target = Target::resolve(view.document().config(), &options.pdf, view.styles().print(), log)?;
-    let mut file = File::new(target.version(), options.max_bytes)?;
+    let mut file = File::new(target.version(), options.max_bytes, buffer)?;
     let root = file.reserve();
     let tree = file.reserve();
     let resources = file.reserve();

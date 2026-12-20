@@ -415,3 +415,78 @@ fn replacement_text_cannot_extend_a_hyperlink_beyond_the_authored_span() {
     assert_eq!(actual("A "), 1);
     assert_eq!(data.matches("/S /Link ").count(), 2);
 }
+
+#[test]
+#[cfg(feature = "pdf")]
+fn caller_owned_storage_obeys_limits_and_final_cancellation() {
+    let v = view("First page.\n\n:::pagebreak\n\nLast page.", json!({}));
+    let short = view("A.", json!({}));
+    let original = v.export(Format::Pdf).unwrap();
+    let mut buffer = vec![b'X'; original.bytes.len() * 2];
+    let capacity = buffer.capacity();
+    let allocation = buffer.as_ptr();
+    for doc in [&v, &short, &v] {
+        let expected = doc.export(Format::Pdf).unwrap();
+        let mut stages = Vec::new();
+        let options = ExportOptions { max_bytes: expected.bytes.len(), ..Default::default() };
+        let log =
+            doc.export_pdf_into(&mut buffer, &options, &CancellationToken::new(), |p| stages.push(p.stage)).unwrap();
+        assert_eq!(stages.first(), Some(&Stage::Export));
+        assert_eq!(stages.last(), Some(&Stage::Complete));
+        assert_eq!(log, expected.diagnostics);
+        assert_eq!(buffer, expected.bytes);
+        assert_eq!(buffer.capacity(), capacity);
+        assert_eq!(buffer.as_ptr(), allocation);
+        inspect(&buffer);
+    }
+    for max_bytes in [0, 16, original.bytes.len() - 1] {
+        buffer.resize(capacity, b'X');
+        let options = ExportOptions { max_bytes, ..Default::default() };
+        assert!(matches!(
+            v.export_pdf_into(&mut buffer, &options, &CancellationToken::new(), |_| {}),
+            Err(Error::Limit(_))
+        ));
+        assert!(buffer.is_empty());
+    }
+    for when in [None, Some(Stage::Export), Some(Stage::Complete)] {
+        buffer.extend_from_slice(b"old");
+        let token = CancellationToken::new();
+        if when.is_none() {
+            token.cancel();
+        }
+        let result = v.export_pdf_into(&mut buffer, &Default::default(), &token, |p| {
+            if Some(p.stage) == when && p.completed == 1 {
+                token.cancel();
+            }
+        });
+        assert!(matches!(result, Err(Error::Cancelled)));
+        assert!(buffer.is_empty());
+    }
+    buffer.extend_from_slice(b"old");
+    let bad = ExportOptions { embed_fonts: false, ..Default::default() };
+    assert!(matches!(
+        v.export_pdf_into(&mut buffer, &bad, &CancellationToken::new(), |_| {}),
+        Err(Error::Configuration(_))
+    ));
+    assert!(buffer.is_empty());
+    v.export_pdf_into(&mut buffer, &Default::default(), &CancellationToken::new(), |_| {}).unwrap();
+    assert_eq!(original.bytes, buffer);
+}
+
+#[test]
+#[cfg(feature = "pdf")]
+fn simultaneous_proofs_share_a_revision_and_own_their_buffers() {
+    let v = view("Page one.\n\n:::pagebreak\n\nPage two.", json!({}));
+    let expected = v.export(Format::Pdf).unwrap();
+    std::thread::scope(|scope| {
+        for _ in 0..3 {
+            scope.spawn(|| {
+                let mut out = Vec::new();
+                for _ in 0..3 {
+                    v.export_pdf_into(&mut out, &Default::default(), &CancellationToken::new(), |_| {}).unwrap();
+                    assert_eq!(out, expected.bytes);
+                }
+            });
+        }
+    });
+}

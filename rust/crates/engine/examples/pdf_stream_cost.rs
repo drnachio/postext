@@ -19,6 +19,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let count = args.next().ok_or("pass the page count")?.parse::<usize>()?;
     let rounds = args.next().as_deref().unwrap_or("101").parse::<usize>()?;
     assert!((1..=5000).contains(&count) && (1..=1001).contains(&rounds));
+    let reuse = args.any(|arg| arg == "--reuse");
+    let mut buffer = Vec::new();
     let warmup = if rounds > 5 { 5 } else { 1 };
     let (view, options, compose) = stations::book(count)?;
     let mut codes = std::collections::BTreeMap::new();
@@ -44,19 +46,36 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let token = CancellationToken::new();
     let export = || view.export_with(Format::Pdf, &options, &token, |_| {});
     let reference = export()?;
+    let publish = |out: &mut Vec<u8>| {
+        if reuse {
+            view.export_pdf_into(out, &options, &token, |_| {})
+        } else {
+            let publication = export()?;
+            *out = publication.bytes;
+            Ok(publication.diagnostics)
+        }
+    };
     for _ in 1..warmup {
-        assert!(export()?.bytes == reference.bytes);
+        let diagnostics = publish(&mut buffer)?;
+        assert!(buffer == reference.bytes);
+        assert_eq!(diagnostics.len(), reference.diagnostics.len());
+        if !reuse {
+            buffer = Vec::new();
+        }
     }
     let mut timer = timings::Recorder::default();
     for _ in 0..rounds {
-        let pdf = timer.time("export", export)?;
-        assert!(pdf.bytes == reference.bytes);
-        assert_eq!(pdf.diagnostics.len(), reference.diagnostics.len());
+        let diagnostics = timer.time("export", || publish(&mut buffer))?;
+        assert!(buffer == reference.bytes);
+        assert_eq!(diagnostics.len(), reference.diagnostics.len());
+        if !reuse {
+            buffer = Vec::new();
+        }
     }
     Files::new().create_new(true).write(true).open(output)?.write_all(&reference.bytes)?;
     println!(
         "{}",
-        json!({"pages":count,"warmup":warmup,"n":rounds,"pagesWithInitial":placed,
+        json!({"reuse":reuse,"pages":count,"warmup":warmup,"n":rounds,"pagesWithInitial":placed,
         "sheetWidthHundredths":support::px(view.page(0).unwrap().bounds.width),"pictures":pictures,"tables":tables,
         "composeMs":compose,"bytes":reference.bytes.len(),"issues":codes,
         "exportIssues":reference.diagnostics.len(),"ms":timer.samples["export"],"calls":timer.requests["export"],

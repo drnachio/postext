@@ -7827,3 +7827,40 @@ The full page grew by 280 bytes and the edit preview by 350 bytes
 when the predicted letter was added. Page medians rose on both
 hosts. The targeted call never projects glyphs. It returns line
 indices so a consumer can fetch the desired line separately.
+
+## Repeated proofs with caller-owned PDF storage (#2512)
+
+On the M4, use `--reuse` with both `pdf_stream_live` and
+`pdf_stream_cost` in the [same commands](#live-memory-before-pdf-output-reuse-2512).
+Both writers use the same Rust encoder. The first export owns its own
+file for comparison. Every subsequent export receives the same vector.
+All output bytes match `87f357fdf`. The 16 PDF API tests also cover
+simultaneous jobs, replacing a longer file with a shorter one, enforcing
+limits below capacity and cancellation even after the last page.
+
+| Pages | [p50/p95/p99 ms](results/pdf-buffer.ndjson) | Requests | Requested bytes | Peak RSS bytes, timed |
+|---:|---|---:|---:|---:|
+| 100 | 9.3830/10.1416/10.3170 | 13848 | 5830088 | 17055744 |
+| 500 | 45.1472/45.8471/46.6883 | 64331 | 24527299 | 39469056 |
+| 1000 | 89.4037/90.4667/92.6840 | 127394 | 47946930 | 65159168 |
+| 5000 | 443.1234/463.1485/472.8388 | 631894 | 236137408 | 274530304 |
+
+Five warmups, 101 observed exports, load 3.76–2.53. At 5,000
+pages this removes 18 allocation requests and 39,368,490 requested
+bytes compared with [fresh storage](#independent-pdf-streams-with-writer-owned-storage-2511).
+Median time increased from 441.9495 to 443.1234 ms and p99 from
+457.1820 to 472.8388 ms. This option addresses memory pressure.
+
+| Pages | Output capacity | Peak live | [Peak RSS, two](results/pdf-live-1.ndjson) | [Peak RSS, 106](results/pdf-live-101.ndjson) |
+|---:|---:|---:|---:|---:|
+| 100 | 307456 | 8213670 | 16809984 | 17137664 |
+| 500 | 2459648 | 27371382 | 39190528 | 39567360 |
+| 1000 | 4921344 | 50905064 | 64913408 | 64913408 |
+| 5000 | 19685376 | 230802132 | 268599296 | 271106048 |
+
+The independent live counter finds an increase of one output capacity
+on the first refill and no growth on the next 104 exports per size.
+In the long 5,000-page run the caller keeps 19,685,376 bytes between
+requests. Peak live bytes increased by 1,602,534. Peak RSS fell from
+1,135,591,424 to 271,106,048 bytes. Treat these residency figures as a
+result for this process and allocator. See [SDK usage](../crates/engine/README.md#exporting-pdf-from-a-retained-revision).

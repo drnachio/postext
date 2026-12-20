@@ -19,6 +19,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let count = args.next().ok_or("pass the page count")?.parse::<usize>()?;
     let rounds = args.next().as_deref().unwrap_or("101").parse::<usize>()?;
     assert!((1..=5000).contains(&count) && (1..=1001).contains(&rounds));
+    let reuse = args.any(|arg| arg == "--reuse");
+    let mut buffer = Vec::new();
     let warmup = if rounds > 5 { 5 } else { 1 };
     let mut samples = Vec::with_capacity(warmup + rounds - 1);
     let (view, options, compose) = stations::book(count)?;
@@ -32,12 +34,21 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     assert!(reference.diagnostics.is_empty());
     for _ in 1..warmup + rounds {
         let start = live::reset();
-        let out = export()?;
+        let diagnostics = if reuse {
+            view.export_pdf_into(&mut buffer, &options, &token, |_| {})?
+        } else {
+            let out = export()?;
+            buffer = out.bytes;
+            out.diagnostics
+        };
         let peak = live::peak();
         let held = live::current();
-        assert!(reference.bytes == out.bytes && out.diagnostics.is_empty());
-        let capacity = out.bytes.capacity();
-        drop(out);
+        assert!(reference.bytes == buffer && diagnostics.is_empty());
+        let capacity = buffer.capacity();
+        drop(diagnostics);
+        if !reuse {
+            buffer = Vec::new();
+        }
         let end = live::current();
         samples.push([start, peak, held, end, capacity as u64]);
     }
@@ -45,10 +56,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let len = reference.bytes.len();
     let cap = reference.bytes.capacity();
     drop(reference);
+    drop(buffer);
     let end = live::current();
     println!(
         "{}",
-        json!({"pages":count,"warmup":warmup,"n":rounds,"composeMs":compose,
+        json!({"reuse":reuse,"pages":count,"warmup":warmup,"n":rounds,"composeMs":compose,
         "sheetWidthHundredths":support::px(view.page(0).unwrap().bounds.width),
         "bytes":len,"capacity":cap,"book":book,"first":first,"end":end,"live":samples})
     );

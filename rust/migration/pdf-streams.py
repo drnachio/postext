@@ -37,9 +37,11 @@ def inspect(path, count):
     return compressed
 
 
-def run(program, root, count, rounds, before):
+def run(program, root, count, rounds, before, reuse):
     path = root / f"stations-{count}.pdf"
     args = [program.resolve(), path, str(count), str(rounds)]
+    if reuse:
+        args.append("--reuse")
     load = os.getloadavg()[0]
     with subprocess.Popen(args, stdout=subprocess.PIPE, env={"PATH": ""}) as proc:
         result = proc.stdout.read()
@@ -54,11 +56,16 @@ def run(program, root, count, rounds, before):
         raise ValueError(f"{path.name} changed bytes")
     assert record["pages"] == count and record["n"] == rounds
     assert record["bytes"] == path.stat().st_size
+    assert record.get("reuse", False) == reuse
     if "live" in record:
         assert len(record["live"]) == rounds + record["warmup"] - 1
         for start, peak, held, end, capacity in record["live"]:
             assert peak >= held >= capacity >= record["bytes"]
-            assert start <= peak and held - end >= capacity
+            assert start <= peak
+            if reuse:
+                assert held == end
+            else:
+                assert held - end >= capacity
     else:
         assert record["pagesWithInitial"] == count
         assert record["tables"] == (count + 3) // 4 and record["pictures"] == count // 4
@@ -90,6 +97,7 @@ def main():
     parser.add_argument("out", type=Path)
     parser.add_argument("--program", type=Path)
     parser.add_argument("--before", type=Path)
+    parser.add_argument("--reuse", action="store_true", help="reuse a single vector for all measured exports")
     parser.add_argument("--rounds", default=101, type=int)
     parser.add_argument("--pages", nargs="+", type=int, default=[100, 500, 1000, 5000])
     args = parser.parse_args()
@@ -100,7 +108,7 @@ def main():
     args.out.mkdir()
     with (args.out / "times.ndjson").open("x") as output:
         for n in args.pages:
-            record = run(args.program, args.out, n, args.rounds, args.before)
+            record = run(args.program, args.out, n, args.rounds, args.before, args.reuse)
             print(json.dumps(record, separators=(",", ":"), allow_nan=False), file=output, flush=True)
             report(record)
 

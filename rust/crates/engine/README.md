@@ -1963,6 +1963,31 @@ overrides leave the snapshot untouched. An explicit empty conformance
 list removes requested profiles. Add `accessible: false` to disable
 optional tagging. `archive.onConflict = "error"` makes incompatible
 requests fail. Review all warnings before distributing a publication.
+For a series of proofs, give each publishing worker a reusable output
+vector. Finish reading its bytes before starting the next export.
+The method clears the old bytes, enforces the same output limit and
+returns publication findings. On failure or cancellation the vector
+is empty. An application that needs to keep the previous PDF should
+use separate storage for that file.
+
+```rust
+use postext_engine::{CancellationToken, Document, Engine, ExportOptions, Result};
+
+fn main() -> Result<()> {
+    let engine = Engine::with_bundled_fonts()?;
+    let token = CancellationToken::new();
+    let options = ExportOptions::default();
+    let mut buffer = Vec::new();
+    for title in ["Spring", "Summer"] {
+        let view = engine.compose(&Document::markdown(format!("# {title}\n\nField notes.")))?;
+        let findings = view.export_pdf_into(&mut buffer, &options, &token, |_| {})?;
+        assert!(buffer.starts_with(b"%PDF-"));
+        println!("{} bytes, {} findings", buffer.len(), findings.len());
+    }
+    Ok(())
+}
+```
+
 Use `print.standard` for PDF/X-4 or PDF/X-1a, `print.outputProfile` for
 the press condition and `options.pdf.output_profile` to supply a matching
 CMYK ICC buffer. Keep the condition name consistent with the bytes.

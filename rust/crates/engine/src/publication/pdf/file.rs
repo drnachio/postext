@@ -20,8 +20,9 @@ pub(super) struct File {
     limit: usize,
 }
 impl File {
-    pub fn new(version: &str, limit: usize) -> Result<Self> {
-        let mut file = Self { data: Vec::new(), encoder: ZlibEncoder::default(), positions: vec![0], limit };
+    pub fn new(version: &str, limit: usize, mut data: Vec<u8>) -> Result<Self> {
+        data.clear();
+        let mut file = Self { data, encoder: ZlibEncoder::default(), positions: vec![0], limit };
         file.push(format!("%PDF-{version}\n").as_bytes())?;
         file.push(b"%\xC4\xE5\xF2\xE5\n")?;
         Ok(file)
@@ -160,7 +161,7 @@ mod tests {
         let input = b"Station Three ".repeat(5000);
         let noise: Vec<u8> = (0..=255).collect();
         let packed = postext_compress::zlib(&input, 6);
-        let mut file = File::new("1.7", 1_000_000).unwrap();
+        let mut file = File::new("1.7", 1_000_000, Vec::new()).unwrap();
         for (data, compress, expected) in [
             (input.as_slice(), true, packed.as_slice()),
             (b"", true, b"".as_slice()),
@@ -176,17 +177,17 @@ mod tests {
             let bytes = object.strip_prefix(header.as_bytes()).unwrap().strip_suffix(b"\nendstream\nendobj\n").unwrap();
             assert_eq!(bytes, expected);
         }
-        let mut file = File::new("1.7", 96).unwrap();
+        let mut file = File::new("1.7", 96, Vec::new()).unwrap();
         assert_eq!(file.stream("", &input, true), Err(Error::Limit("publication bytes")));
     }
 
     #[test]
     fn forward_references_and_size_limits_are_checked() {
-        let mut file = File::new("1.7", 1024).unwrap();
+        let mut file = File::new("1.7", 1024, Vec::new()).unwrap();
         let first = file.reserve();
         let last = file.add(&format!("[{first}]")).unwrap();
         assert!(file.finish(last, None).is_err());
-        let mut file = File::new("1.7", 48).unwrap();
+        let mut file = File::new("1.7", 48, Vec::new()).unwrap();
         let root = file.add("<<>>").unwrap();
         assert!(file.write(root, "<<>>").is_err());
         assert_eq!(file.finish(root, None), Err(Error::Limit("publication bytes")));

@@ -3203,7 +3203,7 @@ matching projection can still overlap artwork.
 
 ## 133 · Let the caller reuse PDF output storage
 
-**Accepted for an experiment on #2512 and #2448.** The 5,000-page
+**Accepted for #2512 and #2448.** The 5,000-page
 probe releases every repeated allocation after each result but
 process residency still grows across requests. A consumer publishing
 successive proofs can offer a vector whose previous contents are no
@@ -3218,4 +3218,4 @@ leave the caller's vector empty. Reuse is an optimization, with no
 capacity guarantee. Check both the logical byte limit and the final
 progress callback, even when the caller provides a large allocation.
 Measure live and resident memory on short and sustained jobs, output
-bytes, allocations and latency before adopting the new method.
+bytes, allocations and latency before adopting the new method. The [measured implementation](BENCHMARKS.md#repeated-proofs-with-caller-owned-pdf-storage-2512) is available as `Snapshot::export_pdf_into` with the `pdf` feature.
