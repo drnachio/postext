@@ -372,6 +372,44 @@ describe('drop caps in a composed page’s frames (#922)', () => {
   });
   const page = (body: string) => `::::page{template="feature"}\n\n# One\n\n${body}\n\n::::`;
 
+  it.each([
+    ['A', 'A', 1], ['A\u0301', 'A\u0301', 1], ['[A](https://example.org)', 'A', 1],
+    ['«A', '«A', 1], ['1897', '1897', 4], ['**I**', 'I', 1],
+  ] as const)('keeps %s when there would be no line for the initial (#2505)', (markup, visible, characters) => {
+    const source = '# One\n\n' + markup;
+    const doc = build(source, withCap({ lines: 3, characters }));
+    const p = first(doc);
+    expect(p?.lines.map(l => l.text).join('')).toBe(visible);
+    expect(p.dropCap).toBeUndefined();
+    expect(p.sourceStart).toBe(source.indexOf(markup, 7));
+    expect(p.sourceEnd).toBe(source.length);
+    expect(capWarnings(doc)).toMatchObject([{ reason: 'shortParagraph', handling: 'skip', text: visible }]);
+    if (markup.startsWith('[')) expect(renderToHtml(doc)).toContain('https://example.org');
+  });
+
+  it.each([2, 3])('keeps the initial on its own first line across %i columns (#2505)', (columns) => {
+    const source = page(':::paragraphs{style="abre"}\n«' + TEXT + ' ' + TEXT + '\n:::');
+    const doc = build(source, cfg({
+      paragraphStyles: [{ id: 'abre', dropCap: { lines: 2, punctuation: 'hang' } }],
+      pageTemplates: [{ id: 'feature', frames: [
+        { name: 'title', takes: 'h1' },
+        { name: 'text', flow: true, columns, columnGap: pt(8) },
+      ] }],
+    }));
+    const parts = paragraphs(doc);
+    expect(parts.length).toBe(columns);
+    expect(parts.filter(b => b.dropCap)).toHaveLength(1);
+    const head = parts[0]!;
+    expect(head.dropCap?.text).toBe('L');
+    expect(head.dropCap!.x).toBeCloseTo(head.bbox.x, 6);
+    expect(head.dropCap!.hang!.x).toBeCloseTo(head.bbox.x - head.dropCap!.hang!.width, 6);
+    expect(head.dropCap!.baselineY).toBeCloseTo(head.lines[1]!.baseline, 6);
+    expect(head.dropCap!.hang!.baselineY).toBeCloseTo(head.lines[0]!.baseline, 6);
+    expect(head.sourceStart).toBe(source.indexOf('«L'));
+    expect(parts.at(-1)!.sourceEnd).toBe(source.lastIndexOf(TEXT) + TEXT.length);
+    expect(capWarnings(doc)).toEqual([]);
+  });
+
   it('a :::paragraphs{dropcap} group in the flow frame opens with its initial, beside the lines it sinks', () => {
     const doc = build(page(`:::paragraphs{style="abre" dropcap}\n${TEXT}\n\n${SECOND}\n:::`), cfg());
     const frame = doc.pages.find((p) => p.composed)!.composed!.frames.find((f) => f.name === 'texto')!;

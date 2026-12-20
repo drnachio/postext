@@ -282,7 +282,7 @@ export interface PreparedDropCap {
 }
 
 /** Why a paragraph meant to open with a drop cap does not. */
-export type DropCapSkip = 'joiningScript' | 'noLetter';
+export type DropCapSkip = 'joiningScript' | 'noLetter' | 'emptyBody';
 
 /** A span the initial may be taken from: text as written. */
 function plainSpan(s: InlineSpan): boolean {
@@ -420,6 +420,9 @@ export function prepareDropCap(
     removeEnd++;
     spaceAfter = true;
   }
+  // With no remaining line, nothing would own the initial (#2505).
+  // Keep the entire attributed word in the paragraph, including links.
+  if (removeEnd === text.length) return 'emptyBody';
   const capText = text.slice(letterStart, head);
   // The whole first word, for a tagged PDF's /ActualText.
   const cjk = hasCJK(capText);

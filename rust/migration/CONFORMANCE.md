@@ -4992,3 +4992,23 @@ the glyph and cluster arrays of a scaled line with its full-size
 counterpart, and check a title supplied by the design with no authored
 source. All 21 protocol, 6 adapter and 48 Python tests pass. The
 session guide documents [revision-checked hit tests](../crates/session/README.md#hit-test-a-label-or-a-title).
+
+### Original drop cap defects in 1.x (#2505)
+
+At `57070680d`, `no-next` lost its only letter. Without a first
+body line no block owned that initial. `columns` gave both column
+fragments the same mutable initial. Moving the continuation moved
+the first letter too and issued a warning about the wrong lines.
+The original [hashes](baseline/composed/initials.sha256) stay
+unchanged. Build `packages/postext`, repeat the `initials`
+collector in two new output directories and pass
+`--initials --corrected-initials` to the comparator. This option
+requires the restored A and its three source hits, one deliberately
+skipped initial, the single H at x = 0 and no spurious split.
+It reverses only those repairs in memory and requires an exact
+digest match for the original 90 host outputs. It never writes
+a reference or changes a native candidate.
+
+All eight new cases failed before the change. The 79 test files
+for initials, callouts, composed reflow, columns and spliced
+warnings now pass on both 1.x backends, 798 tests each.

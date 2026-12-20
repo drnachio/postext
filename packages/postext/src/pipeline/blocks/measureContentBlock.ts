@@ -235,7 +235,8 @@ function measureContentBlockIn(
       noted(ctx.dropCapNotes)?.set(blockIdx, { reason: 'verticalText' });
     } else {
       const prep = prepareDropCap(contentBlock, settings, style, resolved, opts?.dropCap?.leadInWords);
-      if (typeof prep === 'string') noted(ctx.dropCapNotes)?.set(blockIdx, { reason: prep });
+      if (prep === 'emptyBody') noted(ctx.dropCapNotes)?.set(blockIdx, { reason: 'shortParagraph', handling: 'skip' });
+      else if (typeof prep === 'string') noted(ctx.dropCapNotes)?.set(blockIdx, { reason: prep });
       else {
         dropCap = prep;
         contentBlock = prep.block;

@@ -98,6 +98,55 @@ def verify_corrected_cut(target, expected):
     print("Verified the removed forced break and six displaced lines against the unmodified linked-frame pin.")
 
 
+def verify_corrected_initials(target, expected):
+    """Check both repairs in #2505 and recover the original host bytes in memory."""
+    path = target / "expected.ndjson"
+    data = path.read_bytes()
+    pending = {"columns", "no-next"}
+    for raw in traces(path):
+        row = json.loads(raw)
+        key = row["key"]
+        if key not in pending:
+            continue
+        pending.remove(key)
+        layout = row["layout"]
+        page = layout["pages"][0]
+        frame = page["frames"][0]
+        body = frame["content"]
+        if key == "no-next":
+            note = {"kind": "dropCap", "reason": "shortParagraph", "handling": "skip", "text": "A",
+                    "sourceStart": 68, "sourceEnd": 69, "pageIndex": 0}
+            restored = {"id": "cp0:body-c0", "type": "paragraph", "start": 68, "end": 69,
+                        "box": {"x": 0, "y": 0, "width": 524, "height": 42},
+                        "lines": [["A", 68, 69, {"x": 0, "y": 0, "width": 21.452, "height": 42}, 33.6, False]]}
+            hits = [[level, restored["id"] + suffix, {"kind": "markdown", "start": 68, "end": 69}]
+                    for level, suffix in (("text", "@0"), ("line", ":l0"), ("block", ""))]
+            if (layout["warnings"] != [note] or layout["initialNotes"] != [["shortParagraph", "skip", None, 0, 68, 69]]
+                    or body[1:] != [restored] or frame["rect"] != restored["box"] or body[0]["box"] != restored["box"]
+                    or frame["center"][:3] != hits):
+                raise ValueError("the single letter, its bounds, source or warning changed")
+            del frame["center"][:3]
+            body.pop()
+            frame["rect"]["height"] = body[0]["box"]["height"] = 0
+            layout["initialNotes"] = layout["warnings"] = []
+        else:
+            if (layout["warnings"] or layout["initialNotes"] or len(page["initials"]) != 1
+                    or page["initials"][0]["x"] != 0):
+                raise ValueError("the second column still claims the initial")
+            cap = page["initials"][0]
+            cap["x"] = 534
+            second = [line[:5] for line in body[-1]["lines"]]
+            page["initials"].append({**cap, "first": second})
+            layout["warnings"] = [{"kind": "dropCap", "reason": "split", "text": "H" + second[0][0],
+                                   "sourceStart": 68, "sourceEnd": 251, "pageIndex": 0}]
+            layout["initialNotes"] = [["split", None, None, 0, 68, 251]]
+        before = json.dumps(row, ensure_ascii=False, separators=(",", ":")).encode()
+        data = data.replace(raw, before, 1)
+    if pending or digest(data) != expected:
+        raise ValueError("changes outside the single-letter paragraph and duplicate initial in #2505")
+    print("Verified the single letter and unique column initial against the original pin.")
+
+
 def verify_corrected_exclusions(target, expected):
     """Undo just the three restored line records. Keep the #2500 digest immutable."""
     path = target / "expected.ndjson"
@@ -138,6 +187,7 @@ def main():
     parser.add_argument("out", type=Path)
     parser.add_argument("binary", type=Path)
     parser.add_argument("--capture", type=Path)
+    parser.add_argument("--corrected-initials", action="store_true", help="require the two #2505 repairs in --initials")
     parser.add_argument("--corrected-exclusions", action="store_true", help="require the three restored #2501 lines in --exclusions")
     parser.add_argument("--corrected-cut", action="store_true", help="require the exact #2496 cut correction in --links")
     parser.add_argument("--corrected-source", action="store_true", help="require the exact #2480 source correction in --greedy")
@@ -195,6 +245,8 @@ def main():
         parser.error("--face-dir needs --named")
     if opt.only and (opt.measure or opt.placed or opt.authored):
         parser.error("--only cannot select a subset of a benchmark or acceptance suite")
+    if opt.corrected_initials and not opt.initials:
+        parser.error("--corrected-initials needs --initials")
     if opt.corrected_exclusions and not opt.exclusions:
         parser.error("--corrected-exclusions needs --exclusions")
     if opt.corrected_cut and not opt.links:
@@ -215,7 +267,9 @@ def main():
         pinned = (suite or ("named" if opt.named else "bound")) + ".sha256"
         for line in (BASE / pinned).read_text().splitlines():
             expected, file = line.split()
-            if opt.corrected_exclusions and file == "expected.ndjson":
+            if opt.corrected_initials and file == "expected.ndjson":
+                verify_corrected_initials(target, expected)
+            elif opt.corrected_exclusions and file == "expected.ndjson":
                 verify_corrected_exclusions(target, expected)
             elif opt.corrected_cut and file == "expected.ndjson":
                 verify_corrected_cut(target, expected)

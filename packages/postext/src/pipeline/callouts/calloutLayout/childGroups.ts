@@ -143,6 +143,9 @@ export function createChildGroups(deps: ChildGroupsDeps) {
   const tailOf = (blk: VDTBlock, l: number): VDTBlock => {
     const lh = blk.lines[0]?.bbox.height ?? 0;
     const tail: VDTBlock = { ...blk, id: input.nextChildId(), lines: resetLinePositions(blk.lines.slice(l), lh) };
+    // Only the opening column owns the initial. A second offset of
+    // this shared object would also move the original letter (#2505).
+    delete tail.dropCap;
     delete tail.bulletText; delete tail.bulletFontString; delete tail.bulletColor; delete tail.bulletBox; delete tail.bulletChip;
     delete tail.bulletOffsetX; delete tail.bulletY; delete tail.bulletBaselineY;
     delete tail.separatorText; delete tail.separatorFontString; delete tail.separatorColor; delete tail.separatorX;
