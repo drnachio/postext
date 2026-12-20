@@ -5325,3 +5325,38 @@ the wrong indents, gaps and baselines. Reusing the measurements of
 the remaining items when geometry permits is an optimization
 opportunity. A repeated label saves 15 allocations by skipping the
 opening decoration. No speedup is inferred from individual tails.
+
+### Repeat without video encoding (#2478, #2479, #2481)
+
+The [two 1.x paths](results/composed/markers-host-quiet.ndjson)
+repeated 109 controls with byte-identical input, expected placement
+and font manifest. The [native pairs](results/composed/markers-framed-quiet.ndjson)
+use the same before / after / after / before order as above.
+The encoding workload had stopped, and these comparisons ran
+serially with no concurrent build. p50 / p95 / p99 in ms, 101
+samples after five warmups. The table shows the first order.
+The 1.x paths include host orchestration. The Rust probe measures
+composition separately from loading and projecting the result.
+The last three rows still predate the change to drawing task boxes.
+
+| Case | 1.x WASM | 1.x Node native | Rust before | Rust at `351390d96` |
+| --- | ---: | ---: | ---: | ---: |
+| Shared spacing | .3692 / .4831 / 1.1394 | .3852 / .5762 / 1.3101 | .0483 / .0492 / .0516 | .0505 / .0597 / .0607 |
+| Local marker | .2920 / .3479 / .9563 | .3352 / .4494 / 1.7256 | .0443 / .0452 / .0473 | .0471 / .0546 / .0582 |
+| Continued | .9762 / 1.9219 / 2.7676 | 1.1761 / 3.1967 / 5.3493 | .1315 / .1367 / .1460 | .1401 / .1598 / .1952 |
+| Changed number spacing | 1.1488 / 1.9310 / 2.1939 | 1.0080 / 1.6405 / 2.1277 | .1450 / .1550 / .1579 | .1719 / .1757 / .1790 |
+| Narrow bullets | .9428 / 1.5718 / 2.0402 | .9134 / 1.2599 / 2.1206 | .1547 / .1599 / .1648 | .1604 / .1625 / .1683 |
+| Opening label | .8918 / 1.0972 / 2.5145 | .9133 / 1.1473 / 2.6763 | .1565 / .1610 / .1633 | .1460 / .1488 / .1537 |
+| Default tasks | .3337 / 1.1419 / 2.0410 | .3684 / 1.3837 / 1.9900 | .0587 / .0601 / .0620 | .0584 / .0611 / .0627 |
+| Character tasks | .2400 / .6974 / 2.6507 | .2193 / .3451 / 1.1495 | .0585 / .0590 / .0594 | .0579 / .0582 / .0584 |
+| Continued task | .7827 / 1.3247 / 2.2993 | .7758 / 1.0542 / 2.3069 | .0889 / .0900 / .0907 | .0866 / .0875 / .0888 |
+
+In reverse order the change of number spacing takes .1430 / .1459 /
+.1515 ms before and .1693 / .1747 / .1781 ms after. This confirms
+the extra work in both orders. The [final guarded word
+measurements](results/composed/words-guarded-quiet.ndjson) at
+`77a46dcc4` also repeat the allocation counts for all nine word,
+wrap and transfer controls. The owl takes .2610 / .2732 / .2749 ms,
+the family .2586 / .2733 / .2812 ms and the narrow receiver
+.2432 / .2471 / .2493 ms. The original source discrepancy in the
+historical wrap control remains visible.
