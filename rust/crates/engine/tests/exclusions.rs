@@ -1,0 +1,195 @@
+//! Exclusions remain independent of text source, caret and graphic operations.
+use postext_engine::{
+    CONFIG_VERSION, CancellationToken, Chapter, Document, Edit, Engine, Error, OpenOptions, Selection, Snapshot,
+    paint::Command,
+};
+use serde_json::{Value, json};
+
+const TEXT: &str = "In the middle course, farmers open small canals so the river water runs between the rows. Without it, tomatoes and lettuces would not grow in summer. A single canal can carry water for many kilometres.";
+fn px(n: usize) -> Value {
+    json!({"unit":"px","value":n})
+}
+fn place(x: usize, y: usize) -> Value {
+    json!({"anchor":{"to":"container","edge":"top-left"},"offset":{"x":px(x),"y":px(y)}})
+}
+fn engine() -> Engine {
+    let mut e = Engine::new();
+    for family in ["EB Garamond", "Lora", "Open Sans"] {
+        e.register_font(family, include_bytes!("../../../../packages/postext-cli/fonts/EBGaramond-400.ttf").as_slice())
+            .unwrap();
+    }
+    e
+}
+fn frames() -> Vec<Value> {
+    vec![
+        json!({"name":"body","width":px(500),"height":px(1430),"placement":place(72,80)}),
+        json!({"name":"mask","width":px(134),"height":px(161),"placement":place(72,80),"exclude":"push","layer":2}),
+    ]
+}
+fn book(frames: Vec<Value>, picture: Option<Value>, rtl: bool) -> (String, Document) {
+    let config = json!({
+        "page":{"width":px(1830),"height":px(1820)},
+        "layout":{"layoutType":"single","wrap":{"gap":px(0)}},
+        "direction":if rtl {"rtl"}else{"ltr"},
+        "header":{"elements":[]},"footer":{"elements":[]},
+        "bodyText":{"fontFamily":"EB Garamond","fontSize":px(32),"lineHeight":px(42),"firstLineIndent":px(0),
+            "textAlign":"left","snapToGrid":false,"hyphenation":{"enabled":false}},
+        "pageTemplates":[{"id":"p","area":"trim","frames":frames}]
+    });
+    let last = if picture.is_some() { "\n\n::resource{id=pic slot=mask}" } else { "" };
+    let text = format!("::::page{{template=p}}\n:::frame{{slot=body}}\n{TEXT}\n:::{last}\n::::");
+    let manifest = json!({"id":"water","name":"Water","version":2,"locale":"en","configVersion":CONFIG_VERSION,
+        "chapters":[{"file":"sample.md","title":"Sample"}],"config":config,"resources":picture.into_iter().collect::<Vec<_>>()});
+    let doc = OpenOptions::default()
+        .from_parts(manifest, vec![Chapter::new("sample.md", "Sample", text.as_str())], Default::default())
+        .unwrap();
+    (text, doc)
+}
+fn body(s: &Snapshot) -> &postext_engine::Fragment {
+    &s.page(0).unwrap().frame_content("body").unwrap()[0]
+}
+fn check(v: &Snapshot, text: &str) {
+    let mut parts = vec![];
+    for page in v.pages() {
+        for name in ["body", "tail"] {
+            for f in page.frame_content(name).unwrap_or_default() {
+                for l in f.lines.iter() {
+                    let r = v.line_source(f, l).unwrap();
+                    let selection = Selection::from(r);
+                    assert_eq!(v.selected_source(selection, "").unwrap(), l.text());
+                    assert!(v.highlights(&[selection]).unwrap().iter().any(|h| h.location.page == page.index));
+                    let hit = v.hit_test(page.index, f.transform.apply(l.advance_bounds().center())).unwrap();
+                    assert_eq!(hit.block, f.block);
+                    parts.push(l.text());
+                }
+            }
+        }
+    }
+    assert_eq!(parts.join(" "), text);
+}
+
+#[test]
+fn the_first_and_last_affected_lines_survive_an_edit_and_cancellation() {
+    let (src, doc) = book(frames(), None, false);
+    let e = engine();
+    let mut session = e.session(doc).unwrap();
+    let old = session.compose().unwrap();
+    let lines = &body(&old).lines;
+    assert_eq!(lines[0].text(), "In the middle course, farmers");
+    assert_eq!(lines[3].bounds.x, 206.);
+    assert_eq!(lines[4].bounds.x, 72.);
+    check(&old, TEXT);
+    let i = src.find("farmers").unwrap();
+    let edit = Edit::new(&old, 0, i..i + 7, "farmers from the café");
+    let token = CancellationToken::new();
+    assert!(matches!(session.edit_with(edit.clone(), &token, |_| token.cancel()), Err(Error::Cancelled)));
+    assert_eq!(session.snapshot().unwrap().revision(), old.revision());
+    let new = session.edit(edit.clone()).unwrap().snapshot;
+    assert_eq!(session.edit(edit).unwrap_err(), Error::StaleRevision);
+    let fresh = e.compose(new.document()).unwrap();
+    assert!(new.pages().eq(fresh.pages()));
+    assert_eq!(new.diagnostics(), fresh.diagnostics());
+    check(&old, TEXT);
+    check(&new, &TEXT.replace("farmers", "farmers from the café"));
+}
+
+#[test]
+fn preserve_the_last_line_before_a_threaded_or_repeated_cut() {
+    let e = engine();
+    for receiver in [0, 370, 500] {
+        let mut f = frames();
+        f[0]["height"] = px(168);
+        if receiver != 0 {
+            f[0]["next"] = json!("tail");
+            f.push(json!({"name":"tail","width":px(receiver),"height":px(1380),"placement":place(705,80)}));
+        } else {
+            f[0]["overflow"] = json!({"continueIn":"next-page","mark":false});
+        }
+        let (_, doc) = book(f, None, false);
+        let v = e.compose(&doc).unwrap();
+        assert_eq!(body(&v).lines.last().unwrap().text(), "Without it, tomatoes and");
+        check(&v, TEXT);
+    }
+}
+
+#[test]
+fn overlapping_insets_accumulate_and_late_boxes_keep_the_first_line() {
+    let mut f = frames();
+    f.push(json!({"name":"side","width":px(78),"height":px(221),"placement":place(494,80),"exclude":"push","layer":2}));
+    let (_, doc) = book(f, None, false);
+    let v = engine().compose(&doc).unwrap();
+    let lines = &body(&v).lines;
+    assert_eq!(lines[0].bounds.x, 206.);
+    assert_eq!(lines[0].line.measure, 288.);
+    assert_eq!(lines[4].line.measure, 422.);
+    assert_eq!(lines[6].line.measure, 500.);
+    check(&v, TEXT);
+}
+
+#[test]
+fn visual_text_stays_on_the_free_side_of_a_mirrored_page() {
+    let e = engine();
+    for x in [72, 438] {
+        let mut f = frames();
+        f[1]["placement"] = place(x, 80);
+        let (_, doc) = book(f, None, true);
+        let v = e.compose(&doc).unwrap();
+        let mask = v.page(0).unwrap().composed.as_ref().unwrap().frame("mask").unwrap().rect;
+        for l in &body(&v).lines[..4] {
+            assert!(!mask.intersects(l.advance_bounds()));
+            assert_eq!(l.line.measure, 366.);
+        }
+        check(&v, TEXT);
+    }
+}
+
+fn graphic(points: Value) -> Value {
+    json!({"id":"pic","typeId":"figure","kind":"svg","caption":"","altText":"River",
+        "svg":{"fileId":"image.svg","width":400,"height":400},"placement":{"position":"here"},"contour":{"points":points}})
+}
+fn picture_frames() -> Vec<Value> {
+    let mut f = frames();
+    f[1]["width"] = px(194);
+    f[1].as_object_mut().unwrap().remove("height");
+    f[1]["wrap"] = json!("contour");
+    f
+}
+#[test]
+fn declared_shape_clears_the_picture_and_the_full_caption_band() {
+    let image = graphic(json!([{"x":0.5,"y":0},{"x":1,"y":0.5},{"x":0.5,"y":1},{"x":0,"y":0.5}]));
+    let (_, doc) = book(picture_frames(), Some(image), false);
+    let v = engine().compose(&doc).unwrap();
+    let lines = &body(&v).lines;
+    for (l, x) in lines.iter().zip([211.4472, 253.1184, 266., 237.2104, 266.]) {
+        assert!((l.bounds.x - x).abs() < 1e-6);
+    }
+    assert!(v.diagnostics().iter().all(|d| d.code != "textWrap"));
+    assert_eq!(
+        v.display_list(0).unwrap().commands.iter().filter(|c| matches!(c,Command::Image(i) if &*i.id=="pic")).count(),
+        1
+    );
+}
+
+#[test]
+fn use_only_a_trace_of_the_current_bitmap_at_the_requested_threshold() {
+    let mut img = graphic(Value::Null);
+    img["kind"] = json!("bitmap");
+    img.as_object_mut().unwrap().remove("svg");
+    img["bitmap"] = json!({"fileId":"image.png","format":"png","width":400,"height":400,"resolution":200});
+    img["contour"] = json!({"traced":{"fileId":"image.png","rows":2,"threshold":0.5,"spans":[0.,0.25,0.,1.]}});
+    let e = engine();
+    let v = e.compose(&book(picture_frames(), Some(img.clone()), false).1).unwrap();
+    assert_eq!(body(&v).lines[0].bounds.x, 120.5);
+    assert_eq!(body(&v).lines[2].bounds.x, 266.);
+    for (key, value) in [("fileId", json!("old.png")), ("threshold", json!(0.7)), ("rows", json!(1))] {
+        let mut changed = img.clone();
+        changed["contour"]["traced"][key] = value;
+        let v = e.compose(&book(picture_frames(), Some(changed), false).1).unwrap();
+        assert_eq!(body(&v).lines[0].bounds.x, 266.);
+        let missing: Vec<_> = v.diagnostics().iter().filter(|d| d.code == "textWrap").collect();
+        assert_eq!(missing.len(), 1);
+        assert!(missing[0].message.contains("noContour"));
+        assert!(missing[0].source.is_some());
+        assert_eq!(missing[0].page, Some(0));
+    }
+}

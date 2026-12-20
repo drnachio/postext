@@ -47,7 +47,7 @@ struct BoxContent {
     to_chapter: Option<usize>,
     overflow: f64,
 }
-fn depth(item: &Item, range: Range<usize>) -> f64 {
+pub(super) fn depth(item: &Item, range: Range<usize>) -> f64 {
     match &item.content {
         Content::Inset(f) => f.depth(range),
         Content::Text { paragraph, .. } => paragraph.lines[range].iter().map(|l| l.height).sum(),
@@ -55,7 +55,7 @@ fn depth(item: &Item, range: Range<usize>) -> f64 {
         _ => 0.,
     }
 }
-fn count(item: &Item) -> usize {
+pub(super) fn count(item: &Item) -> usize {
     match &item.content {
         Content::Inset(f) => f.rows(),
         _ => item.lines(),
@@ -63,7 +63,7 @@ fn count(item: &Item) -> usize {
 }
 // Share the pending space between neighboring blocks in both the
 // fit probe and final placement. Negative pulls survive a zero margin.
-fn spacing(after: f64, before: f64) -> f64 {
+pub(super) fn spacing(after: f64, before: f64) -> f64 {
     if after < 0. && before <= 0. { after } else { after.max(before) }
 }
 fn natural(story: &[Item]) -> f64 {
@@ -173,7 +173,7 @@ pub(super) fn off_page(source: &crate::composed::PageSource, f: &serde_json::Val
     let rule = f["overflow"]["continueIn"].as_str().unwrap_or_default();
     rule == "next-page" || rule.starts_with("page:") || source.jump(rule).is_some()
 }
-fn turn(r: Rect, angle: f64) -> Transform {
+pub(super) fn turn(r: Rect, angle: f64) -> Transform {
     if angle == 0. {
         return Transform::IDENTITY;
     }
@@ -735,6 +735,7 @@ impl SheetBuilder<'_> {
                 facing,
                 fence,
                 rotate: angle,
+                contour_wrap: f["exclude"] == "push" && f["wrap"] == "contour" && angle == 0. && !mode.vertical(),
                 writing: mode,
                 transform,
                 layer: f["layer"].as_f64().unwrap_or(1.),

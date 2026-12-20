@@ -99,6 +99,7 @@ impl Issue {
 pub struct Template {
     data: Value,
     frame_order: OnceLock<Vec<usize>>,
+    pushes: OnceLock<Box<[usize]>>,
     ranks: OnceLock<Vec<usize>>,
     order: OnceLock<Vec<Step>>,
     instances: OnceLock<Vec<Instance>>,
@@ -123,6 +124,7 @@ impl Template {
             data,
             issues,
             frame_order: OnceLock::new(),
+            pushes: OnceLock::new(),
             ranks: OnceLock::new(),
             order: OnceLock::new(),
             instances: OnceLock::new(),
@@ -153,6 +155,11 @@ impl Template {
     /// Whether this is a reusable module within a page.
     pub fn module(&self) -> bool {
         self.data["role"] == "module"
+    }
+    pub(crate) fn pushes(&self) -> &[usize] {
+        self.pushes.get_or_init(|| {
+            self.frames().iter().enumerate().filter_map(|(i, f)| (f["exclude"] == "push").then_some(i)).collect()
+        })
     }
     /// Frame definitions in template order. The position is an index
     /// into this design, independent of z-order and reading order.

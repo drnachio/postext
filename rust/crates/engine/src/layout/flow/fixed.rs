@@ -2,6 +2,7 @@
 //! as flowing content. A frame's measure is known before shaping. The
 //! paginator reserves all sheets a story needs, including empty spreads.
 mod design;
+mod exclusions;
 mod fit;
 mod groups;
 mod marks;
@@ -34,6 +35,22 @@ pub(in crate::layout) fn check_overflows(
 ) {
     for page in pages {
         let Some(sheet) = &page.composed else { continue };
+        for frame in sheet.frames.iter().filter(|f| f.contour_wrap) {
+            for part in &page.fragments[frame.fragments.clone()] {
+                if let Some(crate::vdt::Object::Image(img)) = part.object.as_deref()
+                    && let Some(resource) = doc.resource(&img.id)
+                    && !exclusions::contour::known(resource.metadata())
+                {
+                    let mut issue = Diagnostic::warning(
+                        "textWrap",
+                        format!("noContour for image {} in frame {}", img.id, frame.name),
+                    );
+                    issue.page = Some(page.index);
+                    issue.source = chapters.get(part.block.chapter).and_then(|c| c.range(part.block.index));
+                    out.push(issue);
+                }
+            }
+        }
         for &k in &sheet.overflows {
             let frame = &sheet.frames[k];
             let receiving = frame.continued_from.is_some() || (sheet.modules.is_some() && frame.fence.is_some());
@@ -60,6 +77,7 @@ pub(in crate::layout) struct Prepared {
     at: usize,
     formats: Vec<Format>,
     owners: Vec<Option<usize>>,
+    obstacles: Vec<exclusions::Obstacle>,
     received: BTreeMap<usize, routes::Origin>,
     pub start: usize,
 }
@@ -211,6 +229,7 @@ impl Prepared {
             at,
             formats,
             owners,
+            obstacles: vec![],
             received: BTreeMap::new(),
             start: 0,
         })
@@ -254,7 +273,7 @@ impl Prepared {
         let geometry = Geometry { styles: plan.styles, max_pages: plan.max_pages };
         let sheets = fit::place(&mut self, &geometry, &mut stories, diagnostics, job, &mut trials)?;
         trials.dispatch(&mut stories, &mut self.plan.stories);
-        if loose.is_empty() {
+        if loose.is_empty() && self.plan.template.pushes().is_empty() && self.obstacles.is_empty() {
             if retained::eligible(&self, &stories, &sheets, trials.work) {
                 let plan = retained::Isolated::new(self, stories);
                 trials.work.sheets.insert(start, SheetPlan::Isolated(Box::new(plan)));

@@ -73,6 +73,9 @@ pub struct ComposedFrame {
     pub transform: Transform,
     /// Drawing layer. Ties are settled by the page paint order.
     pub layer: f64,
+    /// A pushing frame requests wrapping around its pictures. A missing
+    /// silhouette is reported in the snapshot's diagnostics.
+    pub contour_wrap: bool,
     /// Applied text fitting factor, one at the authored size.
     pub scale: f64,
     /// Unscaled tab, title and shape geometry.

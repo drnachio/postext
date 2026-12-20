@@ -78,6 +78,11 @@ impl Turn {
         }
         Some(Box::new(turn))
     }
+    pub(in crate::layout::flow::fixed) fn clear_extent(&mut self, k: usize) {
+        if let Some(run) = self.runs.get_mut(&k) {
+            run.unread = None;
+        }
+    }
     pub fn has_story(&self, k: usize) -> bool {
         self.runs.contains_key(&k)
     }

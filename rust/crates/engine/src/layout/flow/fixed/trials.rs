@@ -176,6 +176,7 @@ impl Trials<'_, '_> {
         boxes: &mut super::groups::Boxes,
         job: &Job<'_>,
     ) -> Result<()> {
+        self.exclusions(input, stories, sizing, boxes, job)?;
         let template = &input.plan.template;
         let em = self.plan.styles.body.text.size;
         let dpi = input.page.dpi;
@@ -318,13 +319,16 @@ impl Trials<'_, '_> {
                         || !sizing.redistribute.is_empty());
             loop {
                 let scale = candidates[index];
-                let candidate = if start == super::fit::Cursor::default() {
+                let mut candidate = if start == super::fit::Cursor::default() {
                     self.try_width(story, measure(scale), job)?
                 } else {
                     let mut next = story.to_vec();
                     self.reflow(&mut next, start, measure(scale), job)?;
                     next
                 };
+                if let Some(band) = input.band(k, r, scale) {
+                    self.wrap(&band, &mut candidate, start, top, job)?;
+                }
                 budget -= 1;
                 // Scaling changes both the measured story and how far
                 // siblings may move. Re-solve only when this can matter.
@@ -447,7 +451,7 @@ impl Trials<'_, '_> {
     ) -> Result<()> {
         use crate::layout::measure::lists::{Lists, Options};
         use crate::{Error, vdt::Role};
-        use std::{num::NonZeroU32, sync::Arc};
+        use std::sync::Arc;
         let mut lists = Lists::default();
         for (i, item) in items.iter_mut().enumerate().skip(cursor.item) {
             job.cancel.check()?;
@@ -499,36 +503,52 @@ impl Trials<'_, '_> {
                 }
                 continue;
             }
-            let first = paragraph.lines.get(cut).ok_or(Error::InvalidPosition)?;
-            let start = first.plain.start;
-            let (tail, drop_spans) = record.text.remainder(start)?;
-            let mut style = (*item.style).clone();
-            // The leading lines are already placed. A runt in the
-            // suffix cannot change their tracking or their first indent.
-            style.first_indent = style.indent;
-            style.tighten = None;
-            let mut rest = self.worker.text(&tail, record.length, &style, &Measures::uniform(&width))?;
+            tail(self.worker, record, &item.style, paragraph, cut, &Measures::uniform(&width))?;
             self.stats.measured += 1;
-            let mut lines = paragraph.lines[..cut].to_vec();
-            for (n, next) in Arc::make_mut(&mut rest.lines).iter_mut().enumerate() {
-                let line = Arc::make_mut(next);
-                if n == 0 {
-                    line.source.start = first.source.start;
-                }
-                line.plain = line.plain.start + start..line.plain.end + start;
-                if drop_spans != 0 && line.runs.iter().any(|r| r.link_span.is_some()) {
-                    for run in Arc::make_mut(&mut line.runs) {
-                        if let Some(span) = run.link_span {
-                            run.link_span = span.get().checked_add(drop_spans as u32).and_then(NonZeroU32::new);
-                        }
-                    }
-                }
-                lines.push(next.clone());
-            }
-            rest.depth = lines.iter().map(|l| l.height).sum();
-            rest.lines = lines.into();
-            *paragraph = rest;
         }
         Ok(())
     }
+}
+
+// Preserve every line and cluster that has already been issued. A new
+// measure can be rectangular or vary by line beside an obstacle.
+pub(super) fn tail(
+    worker: &mut Composer,
+    record: &crate::layout::Measured,
+    base: &crate::ParagraphStyle,
+    paragraph: &mut crate::Paragraph,
+    cut: usize,
+    measures: &Measures<'_>,
+) -> Result<()> {
+    use crate::Error;
+    use std::{num::NonZeroU32, sync::Arc};
+    let first = paragraph.lines.get(cut).ok_or(Error::InvalidPosition)?;
+    let start = first.plain.start;
+    let (tail, drop_spans) = record.text.remainder(start)?;
+    let mut style = base.clone();
+    // The leading lines are already placed. A runt in the
+    // suffix cannot change their tracking or their first indent.
+    style.first_indent = style.indent;
+    style.tighten = None;
+    let mut rest = worker.text(&tail, record.length, &style, measures)?;
+    let mut lines = paragraph.lines[..cut].to_vec();
+    for (n, next) in Arc::make_mut(&mut rest.lines).iter_mut().enumerate() {
+        let line = Arc::make_mut(next);
+        if n == 0 {
+            line.source.start = first.source.start;
+        }
+        line.plain = line.plain.start + start..line.plain.end + start;
+        if drop_spans != 0 && line.runs.iter().any(|r| r.link_span.is_some()) {
+            for run in Arc::make_mut(&mut line.runs) {
+                if let Some(span) = run.link_span {
+                    run.link_span = span.get().checked_add(drop_spans as u32).and_then(NonZeroU32::new);
+                }
+            }
+        }
+        lines.push(next.clone());
+    }
+    rest.depth = lines.iter().map(|l| l.height).sum();
+    rest.lines = lines.into();
+    *paragraph = rest;
+    Ok(())
 }

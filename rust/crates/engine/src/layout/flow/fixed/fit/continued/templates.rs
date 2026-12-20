@@ -56,6 +56,7 @@ fn fixed_route(input: &Prepared, chain: &[usize], styles: &Styles) -> bool {
     let design = &input.plan.template;
     let base = &input.formats[chain[0]];
     chain.len() > 1
+        && design.pushes().is_empty()
         && design.groups().is_empty()
         && !design.spread()
         && !styles.templates().has_variants(design.id())
