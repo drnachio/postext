@@ -7541,3 +7541,49 @@ publication pass for the other 404. See [the proof](CONFORMANCE.md#retaining-an-
 The short lead edit has a .0693 ms p50 and 46.0523 ms p99 in
 this load regime. Keep the application scheduler and cancellation
 in the interactive test matrix.
+
+### Copying the first word on both 1.x hosts (#2510)
+
+The first version of each fixture and its host-specific measurements
+stay in `baseline`. Use the same command with `--check` on the new
+output. Compare `ua1-book.pdf` and `ua2-book.pdf` with the respective
+original using `cmp`. The files are byte identical in this run.
+
+The [updated WASM](results/initial-book-wasm.json) and
+[addon](results/initial-book-native.json) observations have the same
+two pages, 33 lines and eight initials. Both hosts produce the same
+five files. The [manuscript check](results/initial-book-host-check.json)
+finds all ten paragraphs in fixed HTML and in both EPUBs, with one
+complete `Riverside` link and a separator in `A small`. EPUBCheck 5.4.0
+accepts both books without warnings. The two PDF read paths keep
+their previous scores, ten paragraphs in Poppler and three in MuPDF.
+
+| Export | WASM p50/p95/p99 (ms) | Addon p50/p95/p99 (ms) | Bytes |
+|---|---|---|---:|
+| Fixed HTML | 10.4809/96.9712/158.8447 | 9.1148/68.9080/95.3336 | 49587 |
+| EPUB flow | 6.1409/72.0590/105.3808 | 3.7888/29.4227/68.3649 | 6224 |
+| EPUB fixed | 35.8650/123.6838/182.7171 | 14.9782/66.2575/87.8230 | 8159 |
+| PDF/UA-1 | 186.0426/290.3253/366.4060 | 124.9063/242.2270/250.9423 | 16652 |
+| PDF/UA-2 | 180.8023/276.4700/314.0430 | 60.2270/136.3706/152.4066 | 15767 |
+
+These 101-sample groups ran on the same busy M4 as the original.
+The two byte-identical PDFs illustrate the timing variance. Make
+no speed comparison between these runs.
+
+To repeat the [browser check](initial-browser.mjs), preserve the
+two original directories from `39c5d0585`. Build both JS packages
+before each capture. Set `CHROME` to a local Chrome executable if
+it is outside the platform's default location.
+
+```sh
+node migration/initial-browser.mjs "$original/wasm" "$out/wasm" "$out/native"
+```
+
+At both 1× and 2×, all four new full-page screenshots are identical
+to their original at that scale. Of 966 visible character rectangles,
+961 match exactly. In `«Inside` the browser rounds the offsets or
+widths of the five letters `nside` by up to 1/64 CSS px after the new
+absolute element splits the text node. The [trace](results/initial-browser.ndjson)
+keeps the count and maximum at each scale. The check rejects a change
+to any other character or line, a larger displacement, a lost link
+or any change to the PNG. The original book still exposes `iverside`.

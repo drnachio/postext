@@ -941,6 +941,22 @@ describe('reflowable rendition: drop caps (#623)', () => {
     expect(css).toContain('.pt-has-dropcap {');
   });
 
+  it.each(['A small child', '«Inside the cover', '«“Inside the cover', 'Álvaro starts here'])('preserves %s as running text (#2510)', async (text) => {
+    const cfg = { ...baseConfig, headings: { levels: [{ level: 1, dropCap: { lines: 3, punctuation: 'text' as const } }] } };
+    const { pub, files, all } = await render([layOut(`# One\n\n${text} ${para}`, cfg)]);
+    expectSound(pub, files);
+    expect(all).toContain('pt-dropcap-3-3');
+    expect(all.replace(/<[^>]*>/g, '')).toContain(text);
+  });
+
+  it.each(['[Long](https://example.org/river)', '[L](https://example.org/river)ong'])('retains the complete link in %s (#2510)', async (word) => {
+    const { pub, files, all } = await render([layOut(`# One\n\n${word} before ${para}`, config)]);
+    expectSound(pub, files);
+    const text = [...all.matchAll(/<a [^>]*href="https:\/\/example\.org\/river"[^>]*>(.*?)<\/a>/gs)]
+      .map(m => m[1]!.replace(/<[^>]*>/g, '')).join('');
+    expect(text).toBe(word.slice(1, word.indexOf(']')));
+  });
+
   it('writes no drop cap rules for a book without drop caps', async () => {
     const { pub } = await render([layOut(para, baseConfig)]);
     expect(pub.items.find((i) => i.href === 'styles/book.css')!.data as string).not.toContain('pt-dropcap');

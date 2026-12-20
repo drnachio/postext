@@ -277,6 +277,8 @@ export interface PreparedDropCap {
   plainEnd: number;
   word: string;
   wordRest: number;
+  spaceAfter?: string;
+  href?: string;
   hang?: { text: string; fontString: string; width: number };
   settings: DropCapSettings;
 }
@@ -423,6 +425,17 @@ export function prepareDropCap(
   // With no remaining line, nothing would own the initial (#2505).
   // Keep the entire attributed word in the paragraph, including links.
   if (removeEnd === text.length) return 'emptyBody';
+  // Link offsets are local to the original span. Cutting a one-letter
+  // link out of the paragraph leaves no segment to carry its target.
+  let at = 0;
+  let href: string | undefined;
+  for (const span of block.spans) {
+    if (at + span.text.length > pLen) {
+      href = span.links?.find(l => l.href && at + l.start <= pLen && at + l.end >= head)?.href;
+      break;
+    }
+    at += span.text.length;
+  }
   const capText = text.slice(letterStart, head);
   // The whole first word, for a tagged PDF's /ActualText.
   const cjk = hasCJK(capText);
@@ -496,6 +509,8 @@ export function prepareDropCap(
     plainEnd: head,
     word,
     wordRest,
+    ...(spaceAfter ? { spaceAfter: text.slice(head, removeEnd) } : {}),
+    ...(href ? { href } : {}),
     ...(hang ? { hang } : {}),
     settings,
   };
@@ -538,5 +553,7 @@ export interface MeasuredDropCap {
   sourceEnd?: number;
   word: string;
   wordRest: number;
+  spaceAfter?: string;
+  href?: string;
   hang?: { text: string; fontString: string; x: number; width: number };
 }

@@ -81,6 +81,10 @@ export interface VDTDropCap {
   /** How many characters of the first line's text finish that word (the
    *  "e" of "Se"); 0 when the initial is a word of its own. */
   wordRest: number;
+  /** A separated initial word consumed a space in its first indent. */
+  spaceAfter?: string;
+  /** Authored link covering the initial, even when it ends before the body. */
+  href?: string;
   /** An opening mark hung before the initial at text size
    *  (`punctuation: 'hang'`), on the first line's baseline. */
   hang?: { text: string; fontString: string; x: number; baselineY: number; width: number };

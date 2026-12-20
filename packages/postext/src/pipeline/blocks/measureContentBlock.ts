@@ -544,6 +544,8 @@ function measureContentBlockIn(
         : {}),
       word: dropCap.word,
       wordRest: dropCap.wordRest,
+      ...(dropCap.spaceAfter ? { spaceAfter: dropCap.spaceAfter } : {}),
+      ...(dropCap.href ? { href: dropCap.href } : {}),
       ...(dropCap.hang ? { hang: { ...dropCap.hang, x: opposite ? capX + width : capX - dropCap.hang.width } } : {}),
     };
     return {

@@ -367,6 +367,8 @@ export function createChildPlace(deps: ChildPlaceDeps) {
         plainEnd: cap.plainEnd,
         word: cap.word,
         wordRest: cap.wordRest,
+        ...(cap.spaceAfter ? { spaceAfter: cap.spaceAfter } : {}),
+        ...(cap.href ? { href: cap.href } : {}),
         ...(cap.hang ? { hang: { text: cap.hang.text, fontString: cap.hang.fontString, x: blk.bbox.x + cap.hang.x, baselineY: capLine.baseline, width: cap.hang.width } } : {}),
       };
       if (cap.sourceStart !== undefined && (blk.sourceStart === undefined || cap.sourceStart < blk.sourceStart)) blk.sourceStart = cap.sourceStart;

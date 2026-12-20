@@ -5,7 +5,7 @@
 // (which goes) or one the text carries (which stays), and with nothing
 // between Chinese, Japanese or Thai characters, which break without spaces.
 
-import type { CjkRegion, MathRender, VDTLine, VDTLineSegment, VDTRuby, VDTSwatch } from 'postext';
+import type { CjkRegion, MathRender, VDTDropCap, VDTLine, VDTLineSegment, VDTRuby, VDTSwatch } from 'postext';
 import { graphemesOf, hasSwatchShape, verticalRuns } from 'postext';
 import { inlineMathXhtml } from './mathAccess.js';
 import type { Format, InlineItem, LinkTarget } from './model.js';
@@ -70,6 +70,37 @@ export function xmlAttr(text: string): string {
   return escapeAttr(stripInvalidXmlChars(text));
 }
 
+function authoredLink(href: string): LinkTarget {
+  if (href.startsWith('#') && href.length > 1) {
+    let id = href.slice(1);
+    try { id = decodeURIComponent(id); } catch { /* Keep it as written. */ }
+    return id.startsWith('ref-') ? { kind: 'cite', id } : id.startsWith('gls-') ? { kind: 'gloss', id } : { kind: 'anchor', id };
+  }
+  return { kind: 'url', href };
+}
+
+/** Return the detached letter to the paragraph at its logical offset.
+ *  Page markers and anchors take no space. An opening quote left on
+ *  the body line keeps its own formatting before the styled letter. */
+export function insertInitial(items: InlineItem[], cap: VDTDropCap, xhtml: string): void {
+  let left = cap.plainStart;
+  let i = 0;
+  for (; i < items.length; i++) {
+    const item = items[i]!;
+    if (item.t === 'page' || item.t === 'anchor') continue;
+    if (left === 0 || item.t !== 'text') break;
+    if (item.text.length > left) {
+      items.splice(i, 1, { ...item, text: item.text.slice(0, left) }, { ...item, text: item.text.slice(left) });
+      i++;
+      break;
+    }
+    left -= item.text.length;
+  }
+  const span: InlineItem = { t: 'raw', xhtml, ...(cap.href ? { link: authoredLink(cap.href) } : {}) };
+  items.splice(i, 0, span);
+  if (cap.spaceAfter) items.splice(i + 1, 0, { t: 'text', text: cap.spaceAfter, fmt: {} });
+}
+
 /** The link a segment carries: a `:ref` to a resource or an anchor, a
  *  Markdown link (`#id` being an anchor of the book), a footnote marker,
  *  an index page number. */
@@ -77,14 +108,7 @@ function linkOf(seg: VDTLineSegment, ctx: InlineContext): LinkTarget | undefined
   if (seg.refResourceId !== undefined) {
     return seg.refAnchor ? { kind: 'anchor', id: seg.refResourceId } : { kind: 'resource', id: seg.refResourceId };
   }
-  if (seg.href !== undefined) {
-    if (seg.href.startsWith('#') && seg.href.length > 1) {
-      let id = seg.href.slice(1);
-      try { id = decodeURIComponent(id); } catch { /* Keep it as written. */ }
-      return id.startsWith('ref-') ? { kind: 'cite', id } : id.startsWith('gls-') ? { kind: 'gloss', id } : { kind: 'anchor', id };
-    }
-    return { kind: 'url', href: seg.href };
-  }
+  if (seg.href !== undefined) return authoredLink(seg.href);
   if (seg.footnoteId !== undefined) return { kind: 'note', doc: ctx.doc, id: seg.footnoteId, first: ctx.noteRef(seg.footnoteId) };
   if (seg.pageLink !== undefined) return { kind: 'page', bookIndex: seg.pageLink };
   return undefined;

@@ -60,6 +60,8 @@ export function createBlockLines(deps: BlockLinesDeps) {
           plainEnd: cap.plainEnd,
           word: cap.word,
           wordRest: cap.wordRest,
+          ...(cap.spaceAfter ? { spaceAfter: cap.spaceAfter } : {}),
+          ...(cap.href ? { href: cap.href } : {}),
           ...(cap.hang ? { hang: { text: cap.hang.text, fontString: cap.hang.fontString, x: blk.bbox.x + cap.hang.x, baselineY: capLine.baseline, width: cap.hang.width } } : {}),
         };
         // The block's source range starts at the initial.

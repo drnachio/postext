@@ -81,7 +81,7 @@ export function pageElementId(bookIndex: number): string {
 
 /** A link inside the document (`#sec-intro`, a citation's `#ref-key`)
  *  goes to the anchor of that id (#264, #269); any other link as written. */
-function internalHref(href: string): string {
+export function internalHref(href: string): string {
   return href.startsWith('#') && href.length > 1 && !href.startsWith('#pt-') ? `#${encodeURIComponent(anchorElementId(decodeURIComponent(href.slice(1))))}` : href;
 }
 

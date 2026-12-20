@@ -358,9 +358,8 @@ export function renderLine(
   rootLang?: string,
   /** The block's line after this one (see {@link lineEndText}). */
   next?: VDTLine,
-  /** Markup set at the start of the line's box, before its text (a drop
-   *  cap, #623). */
-  lead = '',
+  /** Detached letter on the first line (#623). */
+  lead?: VDTDropCap,
   /** Where the line's inline pictures come from (#1249). */
   paint?: HtmlPaint,
 ): string {
@@ -384,7 +383,7 @@ export function renderLine(
     strikethroughDecl +
     trackingDecl +
     (lineCjkDecl(line) ? cjkTextDecl(tracking !== 0) : '') +
-    `">${lineHighlightsHtml(line)}${lead}${renderSegments(line, block, targets, rootDir, rootLang, lineEndText(line, next), paint)}</div>`
+    `">${lineHighlightsHtml(line)}${renderSegments(line, block, targets, rootDir, rootLang, lineEndText(line, next), paint, lead)}</div>`
   );
 }
 
@@ -397,14 +396,14 @@ export function renderLine(
  * with nothing between, so a copy and a screen reader read the first word
  * whole.
  */
-export function dropCapHtml(cap: VDTDropCap, line: VDTLine, lineFont: string, tracking = 0): string {
+export function dropCapHtml(cap: VDTDropCap, line: VDTLine, lineFont: string, tracking = 0, parentX = 0, parentY = 0): string {
   // The cap is measured and painted on the canvas with no tracking; set
   // inside the box of a tracked line it would inherit the line's
   // (#770: `Se` at 86.25 px on a line tracked 0.25 px, 95.39 px measured,
   // 95.91 px in the box).
   const untracked = tracking !== 0 ? 'letter-spacing:normal;' : '';
   const run = (text: string, font: string, x: number, baselineY: number, width: number, cls: string): string =>
-    `<span class="${cls}" style="position:absolute;left:${(x - line.bbox.x).toFixed(3)}px;top:${(baselineY - line.baseline).toFixed(3)}px;` +
+    `<span class="${cls}" style="position:absolute;left:${(x - line.bbox.x - parentX).toFixed(3)}px;top:${(baselineY - line.baseline - parentY).toFixed(3)}px;` +
     `width:${width.toFixed(3)}px;height:${line.bbox.height}px;font:${lineFont};color:${cap.color};white-space:pre;` + untracked +
     (hasCJK(text) ? CJK_TEXT_DECL : '') +
     `"><span style="font:${quoteFontString(font)};line-height:0;">${esc(text)}</span></span>`;

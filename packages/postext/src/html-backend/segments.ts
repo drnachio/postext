@@ -1,17 +1,45 @@
 // The segments of a horizontal line, word by word or as the CJK composer
 // set them (#1276: split out of html-backend.ts).
-import { type VDTLine, type VDTBlock, lineTextAlign, type VDTLineSegment } from '../vdt.js';
+import { type VDTDropCap, type VDTLine, type VDTBlock, lineTextAlign, type VDTLineSegment } from '../vdt.js';
 import { lineTrailingTracking, lineInkExtent } from '../paint/lineInk.js';
 import { hasCJK } from '../measure/cjk/cjk.js';
 import { joiningScriptIn } from '../measure/rtl/joining.js';
 import { cellsOf } from '../paint/wordPieces.js';
 import { sideMarkerHtml, lineMarksHtml, warichuHtml, rubyHtml, kuntenHtml } from './htmlAnnotations.js';
-import { leaderHtml, renderSwatchSegment, renderChip } from './lines.js';
+import { dropCapHtml, leaderHtml, renderSwatchSegment, renderChip } from './lines.js';
 import { type HtmlPaint, ownShaping } from './render.js';
-import { lineEndHtml, glossLinkRuns, wordSegmentsOf, pickSegmentColor, renderWordTextSegment, segmentHref, copyTextHtml, renderMathSegmentSvg, scoreSegmentSvg, renderRefRuns, refLinks, refKey, renderTextSegment, rubyRuns, struckHtml, anchorElementId } from './segmentText.js';
-import { type TextDirection, dirAttr, pickSegmentFont, quoteFontString, ligaturesDecl, segmentBox, lineCjkDecl, segmentCjk, PLAIN_BOX } from './styles.js';
+import { internalHref, linkRuns, lineEndHtml, glossLinkRuns, wordSegmentsOf, pickSegmentColor, renderWordTextSegment, segmentHref, copyTextHtml, renderMathSegmentSvg, scoreSegmentSvg, renderRefRuns, refLinks, refKey, renderTextSegment, rubyRuns, struckHtml, anchorElementId } from './segmentText.js';
+import { type SegmentBox, type TextDirection, dirAttr, pickSegmentFont, quoteFontString, ligaturesDecl, segmentBox, lineCjkDecl, segmentCjk, PLAIN_BOX } from './styles.js';
 import { wordsHtml, esc } from './textRuns.js';
 import { lineLinkUnderlinesHtml } from './linkPaint.js';
+
+
+// A mark left on the first body line precedes the detached letter in
+// logical order. Insert the absolute box at that offset, keeping its
+// page coordinates even when the containing word starts inside the line.
+function initialRuns(cap: VDTDropCap, line: VDTLine, block: VDTBlock) {
+  let remaining = cap.plainStart;
+  const font = quoteFontString(block.fontString);
+  const tracking = (block.letterSpacing ?? 0) + (line.letterSpacing ?? 0);
+  const href = cap.href ? internalHref(cap.href) : undefined;
+  const start = (links: ReturnType<typeof linkRuns>) => {
+    if (remaining > 0) return '';
+    remaining = -1;
+    const mark = links.at(href) + dropCapHtml(cap, line, font, tracking);
+    return cap.spaceAfter ? mark + links.end() + copyTextHtml(cap.spaceAfter, cap.x + cap.width - line.bbox.x) : mark;
+  };
+  const inside = (text: string, x: number, y: number, box: SegmentBox, linked?: string): SegmentBox => {
+    if (remaining <= 0) return box;
+    const at = remaining;
+    remaining -= text.length;
+    if (remaining > 0) return box;
+    const links = linkRuns();
+    const mark = (linked ? '' : links.at(href)) + dropCapHtml(cap, line, font, tracking, x, y) + links.end();
+    const gap = cap.spaceAfter ? copyTextHtml(cap.spaceAfter, cap.x + cap.width - line.bbox.x - x) : '';
+    return { ...box, html: wordsHtml(text.slice(0, at), box.tracked) + mark + gap + wordsHtml(text.slice(at), box.tracked) };
+  };
+  return { start, inside };
+}
 
 /** Index of the trailing break-added hyphen segment on a hyphenated line, or
  *  `-1` when the hyphen is literal (`hardHyphen`) or absent (#2285). */
@@ -46,8 +74,10 @@ export function renderSegments(
   end = '',
   /** Where the line's inline pictures come from (#1249). */
   paint?: HtmlPaint,
+  cap?: VDTDropCap,
 ): string {
-  if (line.cjkComposed) return renderComposedSegments(line, block, targets, rootDir, end, paint);
+  const opening = cap ? initialRuns(cap, line, block) : undefined;
+  if (line.cjkComposed) return renderComposedSegments(line, block, targets, rootDir, end, paint, opening);
   // The tracking after the last glyph is advance, not ink: centring and
   // right alignment leave it out (EF-153), as the canvas does.
   const tracking = (block.letterSpacing ?? 0) + (line.letterSpacing ?? 0);
@@ -69,7 +99,9 @@ export function renderSegments(
         : 0);
     const plainDir = dirAttr(block.direction ?? rootDir, rootDir);
     const wsDecl = block.wordSpacing ? `word-spacing:${block.wordSpacing.toFixed(3)}px;` : '';
-    return `<span${plainDir} style="position:absolute;left:${plainLeft.toFixed(3)}px;top:0;white-space:pre;${wsDecl}">${wordsHtml(line.text)}</span>` + lineEndHtml(end, plainLeft + plainWidth);
+    const links = linkRuns();
+    const prefix = opening ? opening.start(links) + links.end() : '';
+    return prefix + `<span${plainDir} style="position:absolute;left:${plainLeft.toFixed(3)}px;top:0;white-space:pre;${wsDecl}">${opening?.inside(line.text, plainLeft, 0, PLAIN_BOX).html ?? wordsHtml(line.text)}</span>` + lineEndHtml(end, plainLeft + plainWidth);
   }
 
   // Match canvas justification: stretch inter-word spaces to fill effective width.
@@ -101,7 +133,9 @@ export function renderSegments(
   const leadingGap = origin + (useJustify ? 0 : align === 'center' ? slack / 2 : align === 'right' ? slack : 0);
 
   const parts: string[] = [];
-  const links = glossLinkRuns();
+  const anchors = linkRuns();
+  if (opening) parts.push(opening.start(anchors));
+  const links = glossLinkRuns(anchors);
   let x = leadingGap;
   // The pieces of a word the layout measured whole are one box (#770).
   const set = wordSegmentsOf(line, tracking, (seg) => pickSegmentFont(seg, block));
@@ -121,6 +155,7 @@ export function renderSegments(
     const colorDecl = color !== block.color ? `color:${color};` : '';
     const top = seg.baselineShift ? `${seg.baselineShift.toFixed(3)}px` : '0';
     let box = segmentBox(seg, rootDir, rootLang, segTracking, font, color, (probe) => ({ font: quoteFontString(pickSegmentFont(probe, block)), color: pickSegmentColor(probe, block) }));
+    if (opening) box = opening.inside(seg.text, at, seg.baselineShift ?? 0, box, seg.href);
     // Break-added discretionary hyphen (#2285): painted, hidden from selection/copy
     // so search and clipboard read the broken word whole.
     if (isAddedHyphen && !box.html && seg.text.length > 1) {
@@ -222,7 +257,7 @@ export function orderedOffsets(segs: readonly VDTLineSegment[], order: readonly 
 /** {@link renderSegments} for a line of the CJK composer: hung marks and
  *  Han–Latin spaces kept out of the justification, each segment with its
  *  own tracking, ink offset and scale, warichu notes and ruby readings. */
-function renderComposedSegments(line: VDTLine, block: VDTBlock, targets?: ReadonlySet<string>, rootDir: TextDirection = 'ltr', end = '', paint?: HtmlPaint): string {
+function renderComposedSegments(line: VDTLine, block: VDTBlock, targets?: ReadonlySet<string>, rootDir: TextDirection = 'ltr', end = '', paint?: HtmlPaint, opening?: ReturnType<typeof initialRuns>): string {
   // The tracking after the last glyph is advance, not ink: centring and
   // right alignment leave it out (EF-153), as the canvas does.
   const lineTracking = (block.letterSpacing ?? 0) + (line.letterSpacing ?? 0);
@@ -238,7 +273,9 @@ function renderComposedSegments(line: VDTLine, block: VDTBlock, targets?: Readon
       : block.textAlign === 'center'
         ? Math.max(0, (plainRoom - plainWidth) / 2)
         : 0;
-    return `<span style="position:absolute;left:${plainLeft.toFixed(3)}px;top:0;white-space:pre;">${wordsHtml(line.text)}</span>` + lineEndHtml(end, plainLeft + plainWidth);
+    const links = linkRuns();
+    const prefix = opening ? opening.start(links) + links.end() : '';
+    return prefix + `<span style="position:absolute;left:${plainLeft.toFixed(3)}px;top:0;white-space:pre;">${opening?.inside(line.text, plainLeft, 0, PLAIN_BOX).html ?? wordsHtml(line.text)}</span>` + lineEndHtml(end, plainLeft + plainWidth);
   }
 
   // Match canvas justification: stretch inter-word spaces to fill effective width.
@@ -273,7 +310,9 @@ function renderComposedSegments(line: VDTLine, block: VDTBlock, targets?: Readon
   const leadingGap = block.textAlign === 'center' ? slack / 2 : block.textAlign === 'right' ? slack : 0;
 
   const parts: string[] = [];
-  const links = glossLinkRuns();
+  const anchors = linkRuns();
+  if (opening) parts.push(opening.start(anchors));
+  const links = glossLinkRuns(anchors);
   let x = leadingGap;
   const segs = line.segments;
   const lineDecl = lineCjkDecl(line);
@@ -291,7 +330,8 @@ function renderComposedSegments(line: VDTLine, block: VDTBlock, targets?: Readon
     const segTracking = lineTracking + (seg.tracking ?? 0);
     const tracked = ownShaping && segTracking !== 0 && !cellsOf(seg.text) && !joiningScriptIn(seg.text)
       ? { font, tracking: segTracking, ...(seg.lang !== undefined ? { lang: seg.lang } : {}) } : undefined;
-    return struckHtml(seg, renderTextSegment(inLink ? { ...seg, refResourceId: undefined } : seg, at, top, fontDecl, colorDecl, color, lineTracking, segmentCjk(seg, lineDecl), dir || tracked ? { attrs: dir, decl: '', ...(tracked ? { tracked } : {}) } : PLAIN_BOX));
+    const box = dir || tracked ? { attrs: dir, decl: '', ...(tracked ? { tracked } : {}) } : PLAIN_BOX;
+    return struckHtml(seg, renderTextSegment(inLink ? { ...seg, refResourceId: undefined } : seg, at, top, fontDecl, colorDecl, color, lineTracking, segmentCjk(seg, lineDecl), opening?.inside(seg.text, at + (seg.inkOffset ?? 0), seg.baselineShift ?? 0, box, seg.href) ?? box));
   };
   // The `<ruby>` open across the bases of one annotation (#428).
   const ruby = rubyRuns();

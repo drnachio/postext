@@ -605,6 +605,28 @@ describe('the paragraph’s text stays whole (#623)', () => {
 });
 
 describe('outputs (#623)', () => {
+  it.each([
+    ['A small child', 'A small child'],
+    ['A\u00a0small child', 'A\u00a0small child'],
+    ['«Inside the cover', '«Inside the cover'],
+    ['«“Inside the cover', '«“Inside the cover'],
+    ['Álvaro starts here', 'Álvaro starts here'],
+    ['天地玄黄宇宙洪荒日月盈昃辰宿列张', '天地'],
+  ])('keeps the first word of %s in reading order (#2510)', (input, expected) => {
+    const doc = build(`# One\n\n${input} ${TEXT}`, withCap({ lines: 2, punctuation: 'text' }));
+    expect(first(doc).dropCap).toBeDefined();
+    const html = renderToHtml(doc);
+    expect(html.replace(/<[^>]*>/g, '')).toContain(expected);
+  });
+
+  it.each(['[Long](https://example.org/river)', '[L](https://example.org/river)ong'])('keeps a linked initial in %s (#2510)', (word) => {
+    const doc = build(`# One\n\n${word} before ${TEXT}`, withCap({ lines: 2 }));
+    const html = renderToHtml(doc);
+    const link = [...html.matchAll(/<a [^>]*href="https:\/\/example\.org\/river"[^>]*>(.*?)<\/a>/gs)]
+      .map(m => m[1]!.replace(/<[^>]*>/g, '')).join('');
+    expect(link).toBe(word.slice(1, word.indexOf(']')));
+  });
+
   it('HTML: the initial and the rest of its word are adjacent in the first line’s box, with no whitespace', () => {
     const html = renderToHtml(build(`# One\n\n${TEXT}`, withCap({ lines: 3 })));
     expect(html).toMatch(/<span class="pt-dropcap"[^>]*><span[^>]*>L<\/span><\/span><span[^>]*>(?:<span[^>]*>)?ong</);

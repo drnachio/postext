@@ -29,7 +29,7 @@ import { MARGIN_GLOSS_PREFIX, marginGlossAnchor, recordMarginGlossAnchors, type 
 import { figureLabelsOverlay } from './labels.js';
 import { calloutHead } from './calloutHead.js';
 import { CSS_PX_PER_PT, drawnBoxSvg } from './exercises.js';
-import { appendLine, appendLines, fontPx, idOf, mathSvg, plainText, xmlText, type InlineContext, type TextSink } from './inline.js';
+import { appendLine, appendLines, fontPx, idOf, insertInitial, mathSvg, plainText, xmlText, type InlineContext, type TextSink } from './inline.js';
 import { echoes, letters } from './echoes.js';
 import { cellImageOf, cropOf, diagramLinksOf, figurePlacement, plainCaption, typeCaption } from './figures.js';
 import { applyDirectiveClasses, capFamily, enclosingCalloutStyle, headingDesignNodes, isSpreadContinuation, leadingCallout, markPreviousInGroup, paragraphStyleOf, type LastParaEntry } from './headingMeta.js';
@@ -925,9 +925,8 @@ class DocWalker {
     this.lastPara.set(state, { node, style: paraStyle, contentIndex: block.contentIndex, pageIndex: block.pageIndex, bottom: block.bbox.y + block.bbox.height });
     const top = this.topOf(state, node);
     const sink = this.newSink(key, node.inl, top);
-    // A drop cap (#623): the initial (and a mark hung before it) in a span
-    // of its own right before the first line's text, so the word reads
-    // whole; CSS sets it as an initial letter.
+    this.appendBlockLines(sink, block, block.lines, this.takePages());
+    // Rejoin a detached letter with the text in reading order (#623, #2510).
     const cap = block.dropCap;
     if (cap) {
       const shape = `${cap.lines}-${cap.sink}`;
@@ -940,9 +939,8 @@ class DocWalker {
         ...(font?.[1] ? ['font-style:italic'] : []),
         `color:${cap.color}`,
       ];
-      node.inl.push({ t: 'raw', xhtml: `<span class="pt-dropcap pt-dropcap-${shape}" style="${decls.join(';')}">${xmlText((cap.hang?.text ?? '') + cap.text)}</span>` });
+      insertInitial(node.inl, cap, `<span class="pt-dropcap pt-dropcap-${shape}" style="${decls.join(';')}">${xmlText((cap.hang?.text ?? '') + cap.text)}</span>`);
     }
-    this.appendBlockLines(sink, block, block.lines, this.takePages());
     this.record(block, top);
     if (!this.floating && block.bibEntry !== undefined && !this.book.bibliography && node.id) this.book.bibliography = { file: this.file!, id: node.id };
   }
