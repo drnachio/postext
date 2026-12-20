@@ -31,6 +31,33 @@ pub struct ZipReader<'a> {
 }
 
 impl ZipMember {
+    /// Materialize a verified member with cancellation between decode
+    /// batches. Returning false from `keep_going` drops all provisional
+    /// data and returns `Ok(None)`. The output holds its own DEFLATE
+    /// history, so a second sliding buffer and final copy are unnecessary.
+    pub fn read_while(
+        &self,
+        archive: &[u8],
+        mut keep_going: impl FnMut() -> bool,
+    ) -> Result<Option<Vec<u8>>, CompressError> {
+        if !keep_going() {
+            return Ok(None);
+        }
+        let mut reader = self.reader(archive)?;
+        // A declared size can be corrupt. Cap speculative reservation even
+        // after the central directory has passed its expansion budget.
+        reader.window.try_reserve_exact(self.size.min(1 << 20)).map_err(|_| CompressError::OutputLimitExceeded)?;
+        loop {
+            reader.pump(true)?;
+            if !keep_going() {
+                return Ok(None);
+            }
+            if reader.done {
+                return Ok(Some(reader.window));
+            }
+        }
+    }
+
     /// Stream this member from the same immutable archive used for
     /// [`zip_index`](crate::zip_index). A DEFLATE window retains only
     /// the last 32 KiB and one bounded batch of decoded bytes.
@@ -57,11 +84,13 @@ impl ZipMember {
 }
 
 impl ZipReader<'_> {
-    fn pump(&mut self) -> Result<(), CompressError> {
-        let keep = self.window.len().min(HISTORY);
-        let from = self.window.len() - keep;
-        self.window.copy_within(from.., 0);
-        self.window.truncate(keep);
+    fn pump(&mut self, retain_all: bool) -> Result<(), CompressError> {
+        if !retain_all && self.window.len() > HISTORY {
+            let from = self.window.len() - HISTORY;
+            self.window.copy_within(from.., 0);
+            self.window.truncate(HISTORY);
+        }
+        let keep = self.window.len();
         self.cursor = keep;
         self.done = match &mut self.input {
             Input::Stored(rest) => {
@@ -72,7 +101,7 @@ impl ZipReader<'_> {
             }
             Input::Compressed(decoder) => {
                 let limit = self.size - self.emitted + keep;
-                decoder.pump::<true>(&mut self.window, limit, keep + CHUNK)?
+                decoder.pump::<true>(&mut self.window, limit, keep.saturating_add(CHUNK))?
             }
         };
         let batch = &self.window[keep..];
@@ -94,7 +123,7 @@ impl ZipReader<'_> {
             return Err(e);
         }
         if !self.done && self.cursor == self.window.len() {
-            self.pump().inspect_err(|&e| self.failed = Some(e))?;
+            self.pump(false).inspect_err(|&e| self.failed = Some(e))?;
         }
         Ok(())
     }
@@ -160,6 +189,18 @@ mod tests {
         sample.extend("Draft — résumé 世 🐈\n".repeat(21517).as_bytes());
         for level in [0, 1, 6, 9] {
             let (bytes, entry) = encoded(&sample, level);
+            assert_eq!(entry.read_while(&bytes, || true).unwrap().as_deref(), Some(sample.as_slice()));
+            let mut turns = 0;
+            assert_eq!(
+                entry
+                    .read_while(&bytes, || {
+                        turns += 1;
+                        turns < 3
+                    })
+                    .unwrap(),
+                None
+            );
+            assert_eq!(turns, 3);
             let mut reader = entry.reader(&bytes).unwrap();
             let mut actual = vec![];
             let mut buf = [0; 257];
@@ -189,6 +230,8 @@ mod tests {
                 let mut all = vec![];
                 stream.read_to_end(&mut all).unwrap();
                 assert_eq!(all, entry.read(&archive).unwrap());
+                assert_eq!(entry.read_while(&archive, || true).unwrap().unwrap(), raw);
+                assert_eq!(entry.read_while(&archive, || false).unwrap(), None);
                 assert_eq!(all, raw);
                 stream.finish().unwrap();
             }
@@ -201,6 +244,7 @@ mod tests {
         let (data, mut entry) = encoded(&sample, 6);
         entry.crc ^= 1;
         let mut reader = entry.reader(&data).unwrap();
+        assert_eq!(entry.read_while(&data, || true), Err(CompressError::ChecksumMismatch));
         let mut head = [0; 9];
         reader.read_exact(&mut head).unwrap();
         assert_eq!(head, [42; 9]);
@@ -214,9 +258,11 @@ mod tests {
 
         entry.crc ^= 1;
         entry.size += 1;
+        assert_eq!(entry.read_while(&data, || true), Err(CompressError::CorruptStream));
         assert_eq!(entry.reader(&data).unwrap().finish(), Err(CompressError::CorruptStream));
         for n in [0, 1, CHUNK - 1, CHUNK, CHUNK + 1, sample.len() - 1] {
             entry.size = n;
+            assert_eq!(entry.read_while(&data, || true), Err(CompressError::OutputLimitExceeded));
             let mut reader = entry.reader(&data).unwrap();
             let mut all = vec![];
             assert!(reader.read_to_end(&mut all).is_err());

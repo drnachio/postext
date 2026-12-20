@@ -2841,3 +2841,19 @@ boundary (−1712) before creating output. The script passed a syntax
 check. There is no passing desktop result for that run. Reopening in
 the two library readers and comparing all XML members remains a
 separate test of interchange.
+
+### Checked materialization and streaming (#2473)
+
+The checksum recurrence is tested against its original byte-by-byte
+reader at every split of lengths 0 to 96, across 16 starting offsets,
+then across irregular chunks spanning several 64 KiB windows.
+`ZipMember::read_while` checks cancellation before opening and after
+each decode batch. A cancellation discards the output. It reuses the
+streaming checks but retains all verified bytes for consumers needing a
+complete member. The sequential Word reader keeps a bounded window.
+Test stored and compressed members at window boundaries, maximum-distance
+history, stale lengths, truncation, corrupt tails and early termination.
+After the change, all eight model controls, including inherited master
+geometry, still match both 1.x backends. These checks complement the
+delivery differential, the exact WASM ABI manifest and the standard
+compression tests.

@@ -3576,3 +3576,16 @@ reads in 3.385 / 5.370 / 6.959 ms. The high tail prompted a
 [second run](baseline/idml/archive-after-crc-2.json) at 3.458 / 3.590 /
 3.679 ms. Both passed the full delivery differential. This change has
 no effect on the 206 allocation requests or 3,189,601 requested bytes.
+
+### Retain one output buffer per read (#2473)
+
+With the same inputs, [the final delivery probe](baseline/idml/archive-after-buffer.json)
+uses the verified decoder's output as its owned byte vector. CRC,
+length checks and cancellation remain active. Fresh open plus six reads
+takes 3.597 / 3.671 / 3.793 ms. Median allocation calls fall from 206
+to 141 and requested bytes from 3,189,601 to 866,981 (−72.8%).
+Peak memory is 5,888 KiB and the executable weighs 748,240 bytes.
+This stage reduces memory traffic. Its median is a little slower than
+the CRC-only variant, and 18.4% below the original native median.
+The comparison covers one delivery and cannot predict whole-book
+conversion times or relative performance for other compression ratios.

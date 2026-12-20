@@ -1,7 +1,6 @@
 use super::{CancellationToken, Code, Error, Limits, Result, checkpoint};
 use indexmap::IndexMap;
 use postext_compress::{CompressError, ZipMember, zip_index};
-use std::io::BufRead;
 
 /// MIME type used in the first, uncompressed IDML member.
 pub const MIMETYPE: &str = "application/vnd.adobe.indesign-idml-package";
@@ -131,21 +130,9 @@ impl<'a> Package<'a> {
         }
         *left -= member.size();
         let malformed = || Error::new(Code::Malformed, "invalid compressed data or checksum").at(&key);
-        let mut reader = member.reader(self.bytes).map_err(|_| malformed())?;
-        let mut data = Vec::new();
-        loop {
-            checkpoint(cancel)?;
-            let buf = reader.fill_buf().map_err(|_| malformed())?;
-            if buf.is_empty() {
-                break;
-            }
-            let n = buf.len();
-            data.try_reserve(n).map_err(|_| Error::new(Code::TooLarge, "cannot allocate member").at(&key))?;
-            data.extend_from_slice(buf);
-            reader.consume(n);
-        }
-        reader.finish().map_err(|_| malformed())?;
-        Ok(Some(data))
+        // read_while only returns None when our callback requests cancellation.
+        let data = member.read_while(self.bytes, || !cancel.is_cancelled()).map_err(|_| malformed())?;
+        data.map(Some).ok_or_else(|| Error::new(Code::Cancelled, "IDML operation cancelled"))
     }
     /// Read a UTF-8 part, removing an initial byte order mark.
     pub fn text(&self, name: &str) -> Result<Option<String>> {
