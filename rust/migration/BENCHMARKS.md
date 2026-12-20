@@ -2400,3 +2400,24 @@ times from 101 iterations after composing the two-sheet input.
 These medians exceed the earlier incomplete projection by 0.017 and
 0.009 ms. The runs were not paired and the machine was busy encoding
 other content. Do not treat either delta as an isolated effect.
+
+### Literal Markdown tables before review projection
+
+Repeat [the Word controls](#word-publication-before-placement-projection)
+with `--pipe --bench`. Thirteen stories cover a table on its own,
+neighbors, captions and explicit IDs, alignment, short rows, rich
+content, escapes, links, line breaks, repetition, wrapping and Unicode.
+Both legacy hosts agree on all 39 packages. Native c8b779d73 differs
+in 23 packages, including all 13 facsimiles. The original 39 renders
+have equal page counts and sizes, eight text differences and 15 pixel
+differences with LibreOffice 26.8.2.2 at 144 dpi. Preserve these inputs.
+
+| Publisher, standalone facsimile | Bytes | p50 / p95 / p99 ms |
+| --- | ---: | ---: |
+| [1.x WASM](baseline/word-pipe-wasm.json) | 8633 | 1.427 / 4.779 / 6.571 |
+| [1.x Node addon](baseline/word-pipe-native.json) | 8633 | 1.530 / 10.721 / 15.860 |
+| [Native before](baseline/word-pipe-before.json) | 8394 | 0.336 / 0.405 / 0.492 |
+
+Each measurement uses 101 calls with the layout already built. The
+machine was under load and the native result lacks cell bookmarks.
+The columns do not establish an equivalent-work speedup.

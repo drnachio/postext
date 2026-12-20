@@ -1296,3 +1296,26 @@ Expose the resolved choices in the same native settings consumed by
 the page solver and exporters. Preserve the authored settings in the
 document. Public page construction, physical spread tests and Word
 review digests check different aspects of the result.
+
+## 055 · Distinguish a Markdown table from a project resource in Word
+
+The input owns the editable address. A table written in the chapter
+has a generated resource model for layout. Its presence does not put
+that resource in the project catalog. Named Markdown tables also have
+this distinction. Determine the origin from the parsed block and
+document, not from a string prefix in the ID.
+
+For flowing Word designs, keep the literal source paragraphs and use
+the existing Markdown parser with table lowering disabled for that
+bounded slice. Keep its emphasis, links, source offsets and separate
+caption paragraphs. Avoid parsing the surrounding chapter again. For
+facsimile output, give displayed cells and the caption their 1.x review
+handles. Only real catalog entries become writable resource snapshots.
+If a changed synthetic field lacks a writable snapshot, retain the
+existing diagnostic. Inferring a replacement for Markdown syntax from
+the painted text could destroy escapes or change the grid.
+
+Keep the unchanged return path and test both readers separately from
+structure and page rendering. A later structured Markdown table edit
+API will need source ranges for individual cells, line breaks and
+escapes, plus explicit conflict handling for repeated tables.

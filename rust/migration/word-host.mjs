@@ -28,11 +28,12 @@ const metadata={title:'Samples',author:'R. Solar',date:'2026-12-12T10:00:00Z'};
 const records=[],times=[];
 const physical=['placement','turns','spans'].find(flag=>process.argv.includes('--'+flag));
 const placements=physical?(await import('./placement-stories.mjs'))[physical==='placement'?'placements':physical]:null;
+const pipe=process.argv.includes('--pipe');
 const rules=process.argv.includes('--rules');
 const rich=process.argv.includes('--cells');
-const tables=(placements||rich||rules||process.argv.includes('--tables'))?await import('./word-tables.mjs'):null;
+const tables=(placements||pipe||rich||rules||process.argv.includes('--tables'))?await import('./word-tables.mjs'):null;
 const media=tables??(process.argv.includes('--media')?await import('./word-images.mjs'):null);
-const inputs=placements??(rules?tables.ruleStories:rich?tables.cellStories:tables?.mediaStoriesForTables??media?.mediaStories??stories);
+const inputs=placements??(pipe?tables.pipeStories:rules?tables.ruleStories:rich?tables.cellStories:tables?.mediaStoriesForTables??media?.mediaStories??stories);
 for(const {id,chapters,resources,files,config:options} of inputs){
   const config={...defaults,...options};
   const before=performance.now();
@@ -62,7 +63,7 @@ for(const {id,chapters,resources,files,config:options} of inputs){
     const stat={id:name,bytes:bytes.length,publish,open,back,pages:docs.reduce((n,d)=>n+d.pages.length,0),
       layout:variant==='facsimile'?layout:null,blocks:model.blocks.length,warnings:warnings.map(w=>w.code),
       editCount:edits.edits.length,unchanged:!edits.changed&&edits.chapters.every((c,i)=>c.markdown===chapters[i].markdown)};
-    if(['marks','pic-png','tbl-body','tbl-group','tbl-tall','tbl-image-svg','tbl-image-svg-fill','note-body-auto-ccw','figure-note-body-auto-cw'].includes(id)&&process.argv.includes('--bench')){
+    if(['marks','pic-png','tbl-body','tbl-body-pipe','tbl-group','tbl-tall','tbl-image-svg','tbl-image-svg-fill','note-body-auto-ccw','figure-note-body-auto-cw'].includes(id)&&process.argv.includes('--bench')){
       stat.samples=[];
       for(let i=0;i<101;i++){
         const at=performance.now();

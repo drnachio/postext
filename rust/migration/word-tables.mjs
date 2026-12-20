@@ -84,3 +84,22 @@ export const ruleStories=[
   figure('image-svg-fill',chart,'right',1),
   make('image-missing',explicit,[table([['A','B'],[{content:'Body',image:{resourceId:'missing'}},'Empty']])]),
 ];
+
+// Literal pipe tables are synthesized while parsing each chapter. There
+// is no writable project resource in any of these input snapshots.
+const pipe='| Time | Place |\n| :--- | ---: |\n| 8 | Home |\n| 10 | Street |';
+export const pipeStories=[
+  make('body-pipe',pipe,[]),
+  make('pipe-aligned','Open.\n\n'+pipe+'\n\nClose.',[]),
+  make('pipe-caption','Table: *At home* {#hours}\n\n'+pipe,[]),
+  make('pipe-below',pipe+'\n\nTable: Hours by place.',[]),
+  make('pipe-plain','Time | Place\n--- | ---\n8 | Home\n9 | Work',[]),
+  make('pipe-rich',pipe.replace('Home','**Home**').replace('Street','*Here*'),[]),
+  make('pipe-escape',pipe.replace('Home','A\\|B').replace('Street','X\\\\Z'),[]),
+  make('pipe-link',pipe.replace('Street','[Work](https://example.org/hours)'),[]),
+  make('pipe-lines',pipe.replace('Home','A<br>B'),[]),
+  make('pipe-short',pipe.replace(' | Home |',' |'),[]),
+  make('pipe-repeat',pipe+'\n\nMiddle.\n\n'+pipe,[]),
+  make('pipe-wrap',pipe.replace('Home','A long note for the early morning. '.repeat(3)),[]),
+  make('pipe-unicode',pipe.replace('Home','café').replace('Street','coo\u0308perate'),[]),
+];
