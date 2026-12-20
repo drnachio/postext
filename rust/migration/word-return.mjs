@@ -49,7 +49,7 @@ for(const {id,file,chapters} of items){
       exportId:result.exportId,chapters:result.chapters,edits:result.edits,comments:result.comments,changed:result.changed}:null};
   metadata.push(record);
   const stat={id,bytes:bytes.length,read:b-a,single:c-b,split:d-c,apply:result?e-d:null};
-  if(['marks-semantic','marks-formatted','marks-facsimile','edit-01-marks-formatted','postext-old-lantern'].includes(id)){
+  if(['marks-semantic','marks-formatted','marks-facsimile','edit-01-marks-formatted','postext-old-lantern','eq-integral-formatted','eq-repeat-semantic','eq-matrix-formatted'].includes(id)){
     stat.samples=[];
     for(let i=0;i<101;i++){
       const t=performance.now(),w=read(),t1=performance.now(),fresh=convert(w,'single'),t2=performance.now();

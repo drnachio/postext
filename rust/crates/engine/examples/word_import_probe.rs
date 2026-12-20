@@ -120,6 +120,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     | "marks-facsimile"
                     | "edit-01-marks-formatted"
                     | "postext-old-lantern"
+                    | "eq-integral-formatted"
+                    | "eq-repeat-semantic"
+                    | "eq-matrix-formatted"
             )
         {
             let mut samples = Vec::new();

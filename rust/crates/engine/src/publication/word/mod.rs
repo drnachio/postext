@@ -29,6 +29,20 @@ use crate::{
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
+/// Typeset one TeX expression as an editable Office Math fragment.
+///
+/// The receiving WordprocessingML story declares the standard `m` and
+/// `w` prefixes. Inline output is one `m:oMath`. Displays place that element
+/// inside `m:oMathPara`. Size is in half-points, from 2 through 3276.
+/// On failure keep the original source for review. This operation does not
+/// load a font, open a document, resolve references or start a process.
+pub fn tex_to_omml(tex: &str, display: bool, half_points: u16) -> Result<String> {
+    if !(2..=3276).contains(&half_points) {
+        return Err(Error::Configuration("Office Math size outside 2..=3276 half-points".into()));
+    }
+    math::equation(tex, display, i64::from(half_points)).map(|(xml, _)| xml)
+}
+
 /// Policy for a Word export. All inputs are local to the operation.
 #[derive(Clone, Debug)]
 pub struct Options {

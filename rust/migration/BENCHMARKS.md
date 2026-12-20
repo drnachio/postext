@@ -2667,3 +2667,70 @@ PATH="" rust/target/release/examples/word_probe "$work/word-eq-rust" --bench \
 python3 rust/migration/word-package.py "$work/word-eq-wasm" "$work/word-eq-native"
 python3 rust/migration/word-package.py "$work/word-eq-wasm" "$work/word-eq-rust"
 ```
+
+### Standalone Office Math baseline (ADR 058)
+
+Before extending the editable writer, call the public 1.x converter and
+the existing Rust converter without measuring a page or writing a ZIP.
+Inputs are ordinary TeX and the display flag. Use 22 half-points for
+both. Compare XML trees including whitespace, properties and slot order.
+Count literal XML matches separately. The public 1.x call returns null
+when it cannot express the source. Keep these records in the denominator
+and measure the additional display-tag API separately at the package level.
+
+| Input | Records | 1.x conversions | Rust exact before | XML differences before |
+|---|---:|---:|---:|---:|
+| Book expressions | 1,040 | 992 | 476 | 564 |
+| Structural controls | 429 | 420 | 132 | 297 |
+| Tagged rows | 6 | 0 | 0 | 6 |
+
+The WASM and addon hosts agree on every record. The original Rust
+probe is 638,672 bytes. During simultaneous video encoding its release
+p50/p95/p99 was .007708 / .053834 / .126333 ms per book expression.
+The overloaded host tails exceeded 100 ms. Treat these numbers only as
+a record of the initial run. Repeat all timings together without the
+competing jobs before making any claim about speed.
+
+```sh
+# Use math-input from the formula baseline.
+node rust/migration/math-structures.mjs > "$work/structures"
+cp rust/migration/math-rows.ndjson "$work/rows"
+cargo build --manifest-path rust/Cargo.toml --release --locked -p postext-engine \
+  --features publication --example word_math
+for cases in math-input structures rows
+do
+  for backend in wasm native
+  do
+    POSTEXT_ENGINE="$backend" node rust/migration/word-math.mjs \
+      < "$work/$cases" > "$work/omml-$cases-$backend"
+  done
+  PATH="" rust/target/release/examples/word_math < "$work/$cases" > "$work/omml-$cases-rust"
+  python3 rust/migration/word-math-diff.py "$work/omml-$cases-wasm" "$work/omml-$cases-native"
+  python3 rust/migration/word-math-diff.py "$work/omml-$cases-wasm" "$work/omml-$cases-rust"
+done
+```
+
+The return path uses the 72 corrected scientific packages
+(`--equations --raster`), 60 general packages (`--raster`)
+and 14 pre-existing writer and Sandbox fixtures. The two 1.x readers
+agree on all 146 records. Native import before ADR 058 reads all 146
+and preserves the mapped review results, but differs in 20 fields.
+Both the single and split projections of ten files lose a sum or
+integral, change the brace and missing right delimiter of cases, or
+expose layout tabs and a number as body text. The five stories are
+`eq-sum`, `eq-integral`, `eq-cases`, `eq-label` and `eq-colour`
+in both editable styles.
+
+```sh
+POSTEXT_ENGINE=wasm node rust/migration/word-host.mjs "$work/general-with-png" \
+  --raster > "$work/general-with-png.json"
+POSTEXT_ENGINE=wasm node rust/migration/word-return.mjs \
+  "$work/word-eq-wasm" "$work/general-with-png" "$work/return-eq" > "$work/return-eq.json"
+cargo build --manifest-path rust/Cargo.toml --release --locked -p postext-engine \
+  --features publication --example word_import_probe
+python3 rust/migration/word-return-diff.py "$work/return-eq" > "$work/eq-ids"
+PATH="" rust/target/release/examples/word_import_probe "$work/return-eq" --bench \
+  < "$work/eq-ids" > "$work/eq-reads"
+python3 rust/migration/word-return-diff.py "$work/return-eq" "$work/eq-reads" \
+  --timings "$work/eq-reads.json"
+```

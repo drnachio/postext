@@ -1373,3 +1373,21 @@ Never report that the absence of an edit to a missing picture proves
 that the drawing exists. Do not lose an expression because an optional
 preview is unavailable. Test simple, repeated, tagged, adjacent,
 styled, disabled and unsupported TeX, including text outside TeX fonts.
+
+## 058 · Share the formula tree with editable Office Math
+
+The facsimile and the manuscript need different representations.
+Do not infer editable structures from SVG, or generate Office Math
+by translating strings of markup. Work directly from the same
+bounded presentation nodes and operator properties used for drawing.
+Preserve operator arguments, delimiter groups, alignments, script
+levels, spacing and typeforms. Keep the 1.x review fingerprint and
+its rules for ignoring purely visual Word properties. A changed
+operator is a semantic edit. A different font alone is not.
+
+Expose standalone TeX-to-OMML conversion in the optional publication
+module and compare its full output on the scientific corpus. A single
+numbered display can use a separate number and a live Word bookmark
+in a manuscript. Keep unrepresentable source visible with a diagnostic.
+Never silently drop a second tag, replace a missing equation with a
+blank run or use an unbounded recursive scan of operator arguments.
