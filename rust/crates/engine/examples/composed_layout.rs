@@ -58,11 +58,11 @@ fn view(doc: &Snapshot) -> Value {
                 let (axes,rotate)=frame.exchange_axes(doc.styles().page.writing);
                 let mut lines=vec![];
                 for f in &p.fragments[frame.fragments.clone()]{
-                    // Exchange uses a placeholder line for the physical image
-                    // and stores list markers outside the paragraph's line array.
-                    if let Some(postext_engine::vdt::Object::Image(img))=f.object.as_deref(){
-                        let b=axes.bounds(img.bounds);
+                    // Preserve native lines at page level. Inner resource
+                    // geometry has its own independent --objects trace.
+                    if let Some(b)=f.exchange_resource_line(axes,p.columns[f.column].flow_bounds){
                         lines.push(json!(["",null,null,rect(b),b.y,false]));
+                        continue;
                     }
                     for l in f.lines.iter().filter(|l|l.role!=postext_engine::vdt::LineRole::Marker){
                         let range=doc.line_source(f,l).map(|r|r.utf16()).unwrap_or_default();

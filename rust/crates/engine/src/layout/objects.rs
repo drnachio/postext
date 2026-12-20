@@ -152,6 +152,7 @@ pub(super) fn build(
     key: &Arc<str>,
     spec: &Value,
     width: f64,
+    frame_leading: Option<f64>,
 ) -> Result<Vec<Item>> {
     let entry = crate::project::media_entry(spec, plan.doc);
     let spec = entry.as_ref();
@@ -223,7 +224,13 @@ pub(super) fn build(
         }
         (Object::Image(img), h)
     };
-    if floating.is_none() {
+    if let Some(leading) = frame_leading {
+        // A composed frame is a box. Its own leading governs both
+        // margins, which collapse at the first and last child.
+        let layout = &plan.styles.settings["layout"];
+        style.before = if layout["inlineResourceGapInBoxes"] == false { 0. } else { leading };
+        style.after = if layout["inlineResourceGap"] == "above" { 0. } else { style.before };
+    } else if floating.is_none() {
         style.before = style.text.leading;
         style.after = 0.;
     }

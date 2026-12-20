@@ -69,10 +69,13 @@ impl Span {
             && Position::new(r.chapter, r.start.utf8) < self.end
     }
     fn push(&self, view: &Snapshot, row: Row<'_>, item: &Cell, out: &mut Vec<Highlight>) {
-        let Some(source) = view.source_units(row.f.block, item.source.clone()) else { return };
+        let Some(source) = view.source_units(row.owner, row.base + item.source.start..row.base + item.source.end)
+        else {
+            return;
+        };
         out.push(Highlight {
             selection: self.number,
-            block: row.f.block,
+            block: row.owner,
             location: row.id.location,
             line: Some(row.id.line),
             source,
@@ -80,10 +83,42 @@ impl Span {
             rtl: item.rtl,
         })
     }
-    fn fragment(&self, view: &Snapshot, loc: Location, out: &mut Vec<Highlight>) -> Result<()> {
+    fn fragment(
+        &self,
+        view: &Snapshot,
+        loc: Location,
+        source_id: Option<BlockId>,
+        out: &mut Vec<Highlight>,
+    ) -> Result<()> {
         let f = view.fragment(loc).ok_or(Error::InvalidPosition)?;
         let r = view.source(f.block).ok_or(Error::InvalidPosition)?;
-        if !self.overlaps(r) {
+        if f.object.is_some() {
+            // A selection wholly inside an authored legend addresses
+            // the text in each placement. Selecting the entire fence
+            // still selects the complete graphic.
+            for field in [crate::ResourceField::Caption, crate::ResourceField::Note] {
+                let Some((owner, word)) = view.figure_word(f, field) else { continue };
+                let Some(range) = view.source_units(owner, word.source.clone()) else { continue };
+                if self.start < Position::new(range.chapter, range.start.utf8)
+                    || self.end > Position::new(range.chapter, range.end.utf8)
+                {
+                    continue;
+                }
+                if source_id.is_some_and(|id| id != owner) || !word.verbatim {
+                    return Ok(());
+                }
+                let start = view.offset(self.start)?.utf16 - range.start.utf16;
+                let end = view.offset(self.end)?.utf16 - range.start.utf16;
+                for line in 0..f.lines.len() {
+                    let Some(row) = Row::new(view, LineId { location: loc, line }) else { continue };
+                    if row.base == word.source.start && row.owner == owner {
+                        row.selection(start..end, |item| self.push(view, row, item, out));
+                    }
+                }
+                return Ok(());
+            }
+        }
+        if !self.overlaps(r) || source_id.is_some_and(|id| id != f.block) {
             return Ok(());
         }
         if f.object.is_some() {
@@ -141,8 +176,8 @@ impl Snapshot {
                     if Position::new(chapter, r.start.utf8) >= span.end {
                         break;
                     }
-                    for &loc in self.locations(id) {
-                        span.fragment(self, loc, &mut out)?;
+                    for loc in self.text_locations(id) {
+                        span.fragment(self, loc, Some(id), &mut out)?;
                     }
                 }
             }
@@ -161,7 +196,7 @@ impl Snapshot {
             }
             for page in self.window(pages.clone()) {
                 for fragment in 0..page.fragments.len() {
-                    span.fragment(self, Location { page: page.index, fragment }, &mut out)?;
+                    span.fragment(self, Location { page: page.index, fragment }, None, &mut out)?;
                 }
             }
         }

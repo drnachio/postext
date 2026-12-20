@@ -283,6 +283,8 @@ pub struct Block {
     pub length: Offset,
     /// Content of a table, definition list, notation or other rich block.
     pub model: Option<Arc<Value>>,
+    /// Source and effective wording of a catalog figure, if overridden.
+    pub figure: Option<Arc<super::Figure>>,
     /// Index entries and independent anchors.
     pub annotations: Arc<[Annotation]>,
     /// Language of the block, including inherited scopes.
@@ -311,6 +313,7 @@ impl Block {
             attrs: Attributes::new(),
             text: Text::plain("", 0),
             model: None,
+            figure: None,
             annotations: Arc::default(),
             language: None,
             direction: None,
@@ -330,6 +333,7 @@ pub struct ParsedChapter {
     pub diagnostics: Arc<[Diagnostic]>,
     pub(crate) number: usize,
     pub(crate) glossary_uses: bool,
+    pub(crate) figures: super::figure::Index,
     pub(crate) leading: Offset,
     pub(crate) blocks: Sequence<Arc<Block>>,
 }

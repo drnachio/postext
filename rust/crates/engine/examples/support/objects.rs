@@ -35,7 +35,7 @@ pub(super) fn project(doc: &Snapshot) -> Value {
                     _ => f.bounds,
                 };
                 let mut fields = vec![];
-                for l in f.lines.iter() {
+                for l in f.exchange_resource_lines() {
                     let name = match l.role {
                         LineRole::Caption => "caption".to_string(),
                         LineRole::ResourceNote => "note".to_string(),

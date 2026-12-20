@@ -281,7 +281,7 @@ impl Extra {
         let body = (i + 1..close).map(|k| lines[k].slice(src)).collect::<Vec<_>>().join("\n");
         let kind = if name == "figure" {
             BlockKind::Resource(
-                properties.get("resource").or_else(|| properties.get("ref")).map_or("", String::as_str).into(),
+                properties.get("resource").or_else(|| properties.get("ref")).map_or("", String::as_str).trim().into(),
             )
         } else {
             BlockKind::Directive(name.into())
@@ -303,6 +303,9 @@ impl Extra {
             }
         } else {
             item.1.model = Some(json!({"kind":name,"source":body}).into());
+        }
+        if name == "figure" {
+            item.1.figure = super::figure::read(src, &lines[i..close], &properties);
         }
         item.1.attrs = properties;
         self.save(i, end, item)

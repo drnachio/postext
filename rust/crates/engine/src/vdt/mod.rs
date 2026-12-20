@@ -200,6 +200,44 @@ impl VisualDocument {
             self.source(fragment.block)
         }
     }
+    /// Locate the Markdown field supplying a placed figure's caption,
+    /// note or alternative. Inherited catalog fields have their own
+    /// [crate::ResourceTarget] instead. The owner may be an earlier fence.
+    pub fn figure_source(&self, fragment: &Fragment, field: crate::ResourceField) -> Option<SourceRange> {
+        let (owner, word) = self.figure_word(fragment, field)?;
+        self.source_units(owner, word.source.clone())
+    }
+    pub(crate) fn figure_word(
+        &self,
+        fragment: &Fragment,
+        field: crate::ResourceField,
+    ) -> Option<(BlockId, &crate::markup::FigureWord)> {
+        let words = self.chapter(fragment.block.chapter)?.figure_words(fragment.anchor.as_deref()?)?;
+        Some((words.owner, words.word(field)?))
+    }
+    pub(crate) fn figure_line(
+        &self,
+        fragment: &Fragment,
+        role: LineRole,
+    ) -> Option<(BlockId, &crate::markup::FigureWord)> {
+        let field = match role {
+            LineRole::Caption => crate::ResourceField::Caption,
+            LineRole::ResourceNote => crate::ResourceField::Note,
+            _ => return None,
+        };
+        self.figure_word(fragment, field)
+    }
+    pub(crate) fn text_locations(&self, id: BlockId) -> impl Iterator<Item = Location> + '_ {
+        let repeats = self.chapter(id.chapter).map_or(&[][..], |c| c.figure_repeats(id));
+        let cut = repeats.partition_point(|other| other.index < id.index);
+        repeats[..cut]
+            .iter()
+            .copied()
+            .chain(std::iter::once(id))
+            .chain(repeats[cut..].iter().copied())
+            .flat_map(|other| self.locations(other))
+            .copied()
+    }
     /// Resolve the source of the given placed text line.
     pub fn line_source(&self, fragment: &Fragment, line: &PlacedLine) -> Option<SourceRange> {
         if fragment.generated.is_some() {
@@ -207,6 +245,16 @@ impl VisualDocument {
         }
         match line.role {
             LineRole::Body => self.source_units(fragment.block, line.line.source.clone()),
+            role @ (LineRole::Caption | LineRole::ResourceNote) => {
+                let Some((id, word)) = self.figure_line(fragment, role) else { return self.source(fragment.block) };
+                let start = word.source.start;
+                let local = &line.line.source;
+                if local.end > word.source.len() || !word.verbatim {
+                    self.source_units(id, word.source.clone())
+                } else {
+                    self.source_units(id, start + local.start..start + local.end)
+                }
+            }
             _ => self.source(fragment.block),
         }
     }

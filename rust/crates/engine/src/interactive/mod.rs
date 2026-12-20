@@ -88,15 +88,27 @@ struct Row<'a> {
     id: LineId,
     f: &'a Fragment,
     line: &'a PlacedLine,
+    owner: BlockId,
+    base: usize,
 }
 impl<'a> Row<'a> {
     fn new(snapshot: &'a Snapshot, id: LineId) -> Option<Self> {
-        let row = Self::placed(snapshot, id)?;
-        (row.line.role == LineRole::Body).then_some(row)
+        let mut row = Self::placed(snapshot, id)?;
+        if row.line.role != LineRole::Body {
+            let (owner, word) = snapshot.figure_line(row.f, row.line.role)?;
+            // Generated prefixes have no editable clusters. A projected
+            // expression can be selected as a unit via figure_source.
+            if !word.verbatim || !row.line.line.glyphs.iter().any(|g| !g.source().is_empty()) {
+                return None;
+            }
+            row.owner = owner;
+            row.base = word.source.start;
+        }
+        Some(row)
     }
     fn placed(snapshot: &'a Snapshot, id: LineId) -> Option<Self> {
         let f = snapshot.fragment(id.location)?;
-        Some(Self { id, f, line: f.lines.get(id.line)? })
+        Some(Self { id, f, line: f.lines.get(id.line)?, owner: f.block, base: 0 })
     }
     fn axis(self, p: Point) -> Option<f64> {
         let local = self.f.transform.inverse()?.apply(p) - self.line.origin();
@@ -108,8 +120,8 @@ impl<'a> Row<'a> {
         self.f.transform.apply(self.line.origin() + delta)
     }
     fn caret(self, view: &Snapshot, edge: cells::Edge) -> Option<Caret> {
-        let id = self.f.block;
-        let start = view.source(id)?.start.utf16;
+        let id = self.owner;
+        let start = view.source(id)?.start.utf16 + self.base;
         let doc = &view.document().chapter(id.chapter)?.source;
         let offset = doc.at_utf16(start.checked_add(edge.unit)?).ok()?;
         Some(Caret {

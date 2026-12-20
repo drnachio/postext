@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import subprocess
 from compare import difference
-from verify import BASE, digest, traces, verify
+from verify import BASE, digest, select_cases, traces, verify
 
 
 def occurrences(seq, key):
@@ -27,17 +27,21 @@ def main():
     parser.add_argument("--report", type=Path)
     parser.add_argument("--require", action="append", default=[])
     parser.add_argument("--strict", action="store_true")
+    parser.add_argument("--only", action="append", default=[], help="run one verified case key (repeatable)")
     args = parser.parse_args()
+    if args.only and args.strict:
+        parser.error("--strict always checks the complete corpus")
     verify(args.out, args.out.name)
     for pin in (BASE / "objects.sha256").read_text().splitlines():
         checksum, name = pin.split()
         assert digest((args.objects / name).read_bytes()) == checksum, name
-    reference = map(json.loads, traces(args.objects / "expected.ndjson"))
+    reference = list(map(json.loads, traces(args.objects / "expected.ndjson")))
+    reference, source = select_cases(reference, args.out / "inputs.ndjson", args.only)
     if args.read:
         data = args.binary.read_bytes()
     else:
         command = [args.binary, "--objects", "--aliases", Path(__file__).with_name("bound-families.json")]
-        data = subprocess.check_output(command, input=(args.out / "inputs.ndjson").read_bytes(), env={"PATH": ""})
+        data = subprocess.check_output(command, input=source, env={"PATH": ""})
     if args.capture:
         with args.capture.open("xb") as file:
             file.write(data)

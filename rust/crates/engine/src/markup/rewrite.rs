@@ -71,6 +71,9 @@ impl Projection<'_> {
             let block_end = block.length.utf16;
             let end = self.original(from + block_end);
             let original = |n: usize| self.original(from + n).saturating_sub(base);
+            if let Some(figure) = &mut block.figure {
+                super::figure::restore(figure, original);
+            }
             *start = source.at_utf16(front.utf16 + base)?;
             block.length = delta(*start, source.at_utf16(front.utf16 + end)?);
             let first = expansions.partition_point(|r| r.start < base);

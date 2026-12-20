@@ -140,7 +140,7 @@ impl Snapshot {
     pub fn resource_target(&self, id: LineId) -> Option<ResourceTarget> {
         let row = Row::placed(self, id)?;
         let field = field(row.f, row.line.role)?;
-        if !placement(row.f, field)?.contains(&id.line) {
+        if self.figure_word(row.f, field).is_some() || !placement(row.f, field)?.contains(&id.line) {
             return None;
         }
         let target = ResourceTarget::new(row.f.anchor.clone()?, field);
@@ -205,6 +205,9 @@ impl Snapshot {
         side: Affinity,
     ) -> Option<ResourceCaret> {
         let f = self.fragment(location)?;
+        if self.figure_word(f, field_name).is_some() {
+            return None;
+        }
         let target = ResourceTarget::new(f.anchor.clone()?, field_name);
         let unit = target.at_byte(self.document(), byte).ok()?.utf16;
         let mut best = None;
@@ -245,6 +248,9 @@ impl Snapshot {
             Target::Auxiliary(role) => field(f, role)?,
             _ => return None,
         };
+        if self.figure_word(f, name).is_some() {
+            return None;
+        }
         let target = ResourceTarget::new(f.anchor.clone()?, name);
         let local = f.transform.inverse()?.apply(point);
         for line in placement(f, name)?.rev() {
@@ -273,6 +279,9 @@ impl Snapshot {
         bytes: Range<usize>,
     ) -> Result<Vec<ResourceHighlight>> {
         let f = self.fragment(location).ok_or(Error::InvalidPosition)?;
+        if self.figure_word(f, field_name).is_some() {
+            return Err(Error::InvalidPosition);
+        }
         let target = ResourceTarget::new(f.anchor.clone().ok_or(Error::InvalidPosition)?, field_name);
         let units = self.resource_units(&target, bytes)?;
         let mut out = vec![];
@@ -293,7 +302,10 @@ impl Snapshot {
         if !units.is_empty() {
             for page in self.window(pages) {
                 for (fragment, f) in page.fragments.iter().enumerate() {
-                    if f.anchor.as_ref() == Some(&target.id) && placement(f, target.field).is_some() {
+                    if f.anchor.as_ref() == Some(&target.id)
+                        && self.figure_word(f, target.field).is_none()
+                        && placement(f, target.field).is_some()
+                    {
                         self.highlight_field(Location { page: page.index, fragment }, target, units.clone(), &mut out)?;
                     }
                 }

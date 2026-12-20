@@ -13,6 +13,23 @@ def traces(path):
             yield line
 
 
+def select_cases(reference, inputs, only):
+    """Filter verified traces in place order, including all requested keys."""
+    if not only:
+        return reference, inputs.read_bytes()
+    keys = set(only)
+    out, source = [], []
+    for ref, row in zip(reference, traces(inputs), strict=True):
+        assert json.loads(row)["key"] == ref["key"]
+        if ref["key"] in keys:
+            out.append(ref)
+            source.append(row)
+    if {r["key"] for r in out} != keys:
+        raise ValueError(f"Unknown control(s) {sorted(keys - {r['key'] for r in out})}")
+    print("Selected", len(out), "of", len(reference), "controls")
+    return out, b"".join(row + b"\n" for row in source)
+
+
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 

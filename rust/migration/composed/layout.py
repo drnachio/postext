@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import subprocess
 from compare import difference
-from verify import BASE, digest, verify, traces
+from verify import BASE, digest, select_cases, verify, traces
 
 
 def lines(frame):
@@ -29,7 +29,10 @@ def main():
     parser.add_argument("--read", action="store_true", help="read a captured trace as the second argument")
     parser.add_argument("--report", type=Path)
     parser.add_argument("--require", action="append", default=[], help="require a specific case key")
+    parser.add_argument("--only", action="append", default=[], help="run one verified case key (repeatable)")
     opt = parser.parse_args()
+    if opt.only and (opt.measure or opt.placed or opt.authored):
+        parser.error("--only cannot select a subset of a benchmark or acceptance suite")
     if opt.authored and not opt.jumps:
         parser.error("--authored needs --jumps")
     if opt.measure and not (opt.jumps or opt.spacing):
@@ -54,10 +57,10 @@ def main():
     if opt.placed:
         assert len(reference) == 61 and reference[24]["key"] == "school-en"
         opt.require.extend(row["key"] for row in reference[:25])
+    reference, source = select_cases(reference, opt.out / "inputs.ndjson", opt.only)
     if opt.read:
         data = opt.binary.read_bytes()
     else:
-        source = (opt.out / "inputs.ndjson").read_bytes()
         if opt.measure and opt.spacing:
             # The original release probe uses the case key solely to
             # select timing slots. Keep every input to open() unchanged.

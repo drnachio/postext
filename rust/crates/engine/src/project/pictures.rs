@@ -1,7 +1,7 @@
 //! Match Markdown addresses in the project catalog, independently of
 //! filesystem access and raster decoding.
 use super::{Document, Resource, Value, json};
-use crate::{Block, BlockKind};
+use crate::{Block, BlockKind, markup::FigureWords};
 use std::borrow::Cow;
 
 pub(crate) fn decode_url(s: &str, component: bool) -> Option<String> {
@@ -30,6 +30,31 @@ pub fn picture_path(address: &str) -> String {
     let decoded = decode_url(s, false);
     let s = decoded.as_deref().unwrap_or(s);
     s.strip_prefix("./").unwrap_or(s).replace('\\', "/")
+}
+impl Resource {
+    /// Apply one chapter's wording to the selected catalog entry. Omitted
+    /// words inherit the edition value, including any short caption.
+    pub fn with_figure_words(&self, words: Option<&FigureWords>) -> Cow<'_, Value> {
+        let Some(words) = words else { return Cow::Borrowed(self.metadata()) };
+        let mut spec = self.metadata().clone();
+        if let Some(word) = &words.alt {
+            spec["altText"] = word.text.as_ref().into();
+            // The GFM adapter also understands the older alt spelling.
+            if spec.get("alt").is_some() {
+                spec["alt"] = spec["altText"].clone();
+            }
+        }
+        if let Some(word) = &words.caption {
+            spec["caption"] = word.text.as_ref().into();
+            if let Some(short) = &word.short {
+                spec["listCaption"] = short.as_ref().into();
+            }
+        }
+        if let Some(word) = &words.note {
+            spec["note"] = word.text.as_ref().into();
+        }
+        Cow::Owned(spec)
+    }
 }
 impl Document {
     /// Match an image by original address, normalized address, file or stem,
@@ -63,8 +88,9 @@ impl Document {
     /// mutated, so it remains reusable across editions.
     pub fn block_resource<'a>(&'a self, block: &'a Block) -> Option<Cow<'a, Value>> {
         let BlockKind::Resource(key) = &block.kind else { return None };
-        let Some(model) = block.model.as_deref() else {
-            return self.resource(key).map(|r| Cow::Borrowed(r.metadata()));
+        let Some(model) = block.model.as_deref().filter(|m| m["kind"] != "figure") else {
+            let words = block.figure.as_ref().and_then(|f| f.displayed.as_deref());
+            return self.resource(key).map(|r| r.with_figure_words(words));
         };
         if model["kind"] != "image" {
             return Some(Cow::Borrowed(model));

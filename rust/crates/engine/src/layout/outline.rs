@@ -255,7 +255,7 @@ impl Outline {
                                     id,
                                     &resolved,
                                     doc,
-                                    Some(resource.metadata()),
+                                    Some(&resource.with_figure_words(chapter.figure_words(resource.id()))),
                                     &mut resources,
                                     &counters,
                                 );

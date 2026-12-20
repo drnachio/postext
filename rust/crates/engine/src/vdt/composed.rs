@@ -77,6 +77,35 @@ pub struct ComposedFrame {
     /// Indices in [Page::fragments], including any nested content.
     pub fragments: Range<usize>,
 }
+impl Fragment {
+    /// Inner text in the field order of the 1.x resource record.
+    /// The separate caption and note arrays precede cell text in the
+    /// record even when the ink of the table sits above the caption.
+    /// This does not change rendering order or the page's reading order.
+    pub fn exchange_resource_lines(&self) -> impl Iterator<Item = &PlacedLine> {
+        use super::LineRole;
+        let lines = &self.lines;
+        lines
+            .iter()
+            .filter(|l| l.role == LineRole::Caption)
+            .chain(lines.iter().filter(|l| l.role == LineRole::ResourceNote))
+            .chain(lines.iter().filter(|l| matches!(l.role, LineRole::Cell(..))))
+    }
+    /// Logical placeholder of a frame resource in the 1.x exchange VDT.
+    /// Pass the transform returned by [ComposedFrame::exchange_axes]
+    /// and the containing column's untransformed flow rectangle.
+    /// The line includes captions and notes. Native readers can still
+    /// address each line, table cell and inner image separately.
+    pub fn exchange_resource_line(&self, axes: Transform, column: Rect) -> Option<Rect> {
+        let body = axes.bounds(match self.object.as_deref()? {
+            super::Object::Image(image) => image.bounds,
+            super::Object::Table(table) => table.bounds,
+            super::Object::Vector { bounds, .. } => *bounds,
+        });
+        let flow = axes.bounds(self.bounds);
+        Some(Rect::new(axes.bounds(column).x, flow.y, body.width, flow.height))
+    }
+}
 impl ComposedFrame {
     /// Map physical, unrotated line coordinates to the logical box
     /// used by the 1.x exchange VDT on a page with the supplied axes.

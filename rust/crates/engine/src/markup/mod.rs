@@ -5,6 +5,7 @@ mod cited;
 mod conditions;
 mod decode;
 mod extended;
+mod figure;
 mod front;
 mod gfm;
 mod inline;
@@ -16,6 +17,7 @@ mod text;
 
 use crate::sequence::Sequence;
 use crate::{Diagnostic, Document, Error, Offset, Result, Source, SourceRange};
+pub use figure::{Figure, FigureWord, FigureWords};
 pub use front::FrontMatter;
 pub use model::{
     Annotation, Attributes, Block, BlockId, BlockKind, Inline, ListKind, Marks, ParsedChapter, Span, Text,
@@ -231,6 +233,8 @@ impl Parser {
                 *at = front.body + *at;
             }
         }
+        let figures =
+            if input.contains(":::figure") { figure::bind(&mut blocks, chapter, source, &mut issues)? } else { None };
         let leading = blocks.first().map_or(source.len(), |entry| entry.0);
         let mut iter = blocks.into_iter().peekable();
         let mut parts = Vec::with_capacity(iter.len());
@@ -248,6 +252,7 @@ impl Parser {
         Ok(ParsedChapter {
             number: chapter,
             glossary_uses: rewrite::glossary::has_uses(body),
+            figures,
             front,
             diagnostics: issues.into(),
             leading,

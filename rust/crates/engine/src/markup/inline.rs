@@ -110,7 +110,7 @@ struct Reader<'a, 'b> {
 
 /// Find the end of one bracketed expression, respecting quoted delimiters,
 /// escapes and nested link text. Work is charged to the current source line.
-fn close(s: &str, open: char, end: char, fuel: &mut usize) -> Option<usize> {
+pub(super) fn close(s: &str, open: char, end: char, fuel: &mut usize) -> Option<usize> {
     if !s.starts_with(open) {
         return None;
     }

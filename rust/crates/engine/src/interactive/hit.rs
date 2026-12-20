@@ -49,20 +49,28 @@ impl Snapshot {
         let unit = self.offset(position).ok()?.utf16 - self.source(id)?.start.utf16;
         let mut best = None;
         let mut score = (usize::MAX, true);
-        for &location in self.locations(id) {
+        for location in self.text_locations(id) {
             let fragment = self.fragment(location)?;
             for (line, placed) in fragment.lines.iter().enumerate() {
-                if placed.role != LineRole::Body {
+                let Some(row) = Row::new(self, LineId { location, line }) else { continue };
+                if row.owner != id {
+                    continue;
+                }
+                if placed.role != LineRole::Body
+                    && !self
+                        .figure_line(fragment, placed.role)
+                        .is_some_and(|(_, w)| (w.source.start..=w.source.end).contains(&unit))
+                {
                     continue;
                 }
                 let range = &placed.line.source;
-                let bound = range.start.saturating_sub(unit).max(unit.saturating_sub(range.end));
+                let bound =
+                    (row.base + range.start).saturating_sub(unit).max(unit.saturating_sub(row.base + range.end));
                 if bound > score.0 {
                     continue;
                 }
-                let row = Row::new(self, LineId { location, line })?;
                 for edge in row.edges() {
-                    let key = (edge.unit.abs_diff(unit), edge.side != side);
+                    let key = ((row.base + edge.unit).abs_diff(unit), edge.side != side);
                     if key < score {
                         score = key;
                         best = Some((row, edge));
@@ -77,7 +85,7 @@ impl Snapshot {
         let mut result = row.caret(self, edge)?;
         // A heading or list marker shares its first painted edge. Retain
         // the requested source position so a move at file start is stable.
-        if unit < edge.unit && row.extreme(false).is_some_and(|s| s.unit == edge.unit) {
+        if row.base == 0 && unit < edge.unit && row.extreme(false).is_some_and(|s| s.unit == edge.unit) {
             result.offset = self.offset(position).ok()?;
         }
         Some(result)
@@ -124,7 +132,10 @@ impl Snapshot {
             }
             let location = Location { page, fragment };
             for (line, l) in f.lines.iter().enumerate() {
-                if l.role != LineRole::Body {
+                if l.role != LineRole::Body
+                    && (Row::new(self, LineId { location, line }).is_none()
+                        || (inside && !l.advance_bounds().contains(f.transform.inverse()?.apply(point))))
+                {
                     continue;
                 }
                 let d = f.transform.bounds(l.advance_bounds()).distance_squared(point);
@@ -177,7 +188,7 @@ impl Snapshot {
                 };
                 let edge = row.nearest(row.axis(point)?)?;
                 let caret = row.caret(self, edge)?;
-                return Some(Hit { source: row.range(self)?, ..hit(Target::Text(caret), bounds) });
+                return Some(Hit { block: row.owner, source: row.range(self)?, ..hit(Target::Text(caret), bounds) });
             }
             if let Some(frame) = &f.callout
                 && let Some(l) = frame.header.iter().find(|l| l.advance_bounds().contains(local))

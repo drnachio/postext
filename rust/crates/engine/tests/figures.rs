@@ -1,0 +1,163 @@
+use postext_engine::{
+    BlockKind, CONFIG_VERSION, Chapter, Document, Engine, OpenOptions, ResourceField, Result, vdt::LineRole,
+};
+use serde_json::json;
+use std::sync::Arc;
+
+const LATIN: &[u8] = include_bytes!("../../../../packages/postext-cli/fonts/EBGaramond-400.ttf");
+
+fn engine() -> Engine {
+    let mut e = Engine::new();
+    for family in ["EB Garamond", "Lora", "Open Sans"] {
+        e.register_font(family, LATIN).unwrap();
+    }
+    e
+}
+fn book(sources: &[&str]) -> Result<Document> {
+    let chapters = sources.iter().enumerate().map(|(i, s)| Chapter::new(format!("{i}.md"), "", *s)).collect::<Vec<_>>();
+    let manifest = json!({"id":"test","name":"Test","version":2,"locale":"en","configVersion":CONFIG_VERSION,
+        "chapters":chapters.iter().map(|c|json!({"file":c.file.as_ref(),"title":""})).collect::<Vec<_>>(),
+        "resources":[{"id":"map","kind":"bitmap","typeId":"figure","altText":"Original alt","caption":"Catalog",
+            "note":"Credit","listCaption":"Short","placement":{"position":"here"},
+            "anchors":[{"id":"sea","x":0.2,"y":0.5}],"bitmap":{"fileId":"map.png","width":120,"height":60,
+            "resolution":150,"format":"png"}}]});
+    OpenOptions::default().from_parts(manifest, chapters, Default::default())
+}
+
+#[test]
+fn words_follow_source_order_and_never_erase_the_shared_picture() -> Result<()> {
+    let a = r#"::resource{id="map"}
+
+:::figure{resource=" map " caption="ignored" listCaption="fallback" alt="Mapa 🧭"}
+::caption[old]
+::caption[**River** [a\]b]]{short="River"}
+:::label{at="sea"}
+::alt[not the figure]
+:::
+::note[]
+:::
+
+:::figure{resource="map" note="late note" caption="Second"}
+:::
+"#
+    .replace('\n', "\r\n");
+    let b = ":::figure{resource=\"map\" alt=\"\" caption=\"Second\" listCaption=\"S\"}\n:::\n";
+    let doc = book(&[&a, b])?;
+    let chapter = doc.parse(0)?;
+    assert_eq!(chapter.len(), 3);
+    let shown = chapter.figure_words("map").unwrap();
+    assert_eq!(shown.owner.index, 1);
+    let first = chapter.block(1).unwrap().figure.as_ref().unwrap();
+    let later = chapter.block(2).unwrap().figure.as_ref().unwrap();
+    assert!(Arc::ptr_eq(first.authored.as_ref().unwrap(), later.displayed.as_ref().unwrap()));
+    assert_eq!(later.authored.as_ref().unwrap().caption.as_ref().unwrap().text.as_ref(), "Second");
+    for field in [ResourceField::Alt, ResourceField::Caption, ResourceField::Note] {
+        let w = shown.word(field).unwrap();
+        let start = chapter.range(1).unwrap().start.utf16;
+        let s = &doc.chapter(0).unwrap().source;
+        let offset = |n| s.at_utf16(start + n).unwrap().utf8;
+        assert_eq!(&a[offset(w.source.start)..offset(w.source.end)], w.text.as_ref());
+    }
+    for block in chapter.blocks() {
+        let r = doc.block_resource(block).unwrap();
+        assert_eq!(r["caption"], r#"**River** [a\]b]"#);
+        assert_eq!(r["altText"], "Mapa 🧭");
+        assert_eq!(r["note"], "");
+        assert_eq!(r["listCaption"], "River");
+        assert_eq!(r["bitmap"]["width"], 120);
+        assert_eq!(r["anchors"][0]["id"], "sea");
+    }
+    assert_eq!(chapter.diagnostics.len(), 1);
+    let conflict = &chapter.diagnostics[0];
+    assert_eq!(conflict.code, "figureWordsShared");
+    assert!(conflict.message.contains("caption, note"));
+    let at = conflict.source.unwrap();
+    assert_eq!(&a[at.start.utf8..at.end.utf8], "late note");
+    let ch2 = doc.parse(1)?;
+    let alternate = doc.block_resource(ch2.block(0).unwrap()).unwrap();
+    assert_eq!(alternate["caption"], "Second");
+    assert_eq!(alternate["listCaption"], "S");
+    assert_eq!(alternate["note"], "Credit");
+    assert_eq!(alternate["altText"], "");
+    assert_eq!(doc.resource("map").unwrap().metadata()["caption"], "Catalog");
+    Ok(())
+}
+
+#[test]
+fn one_group_wins_even_when_the_later_figure_adds_a_field() -> Result<()> {
+    let md = r#":::figure{resource="map"}
+:::
+:::figure{resource="map"}
+::alt[Mapa]
+:::
+:::figure{resource="map" alt="Mapa"}
+:::
+:::figure{resource="map"}
+::caption[No]
+:::
+:::figure{resource="missing"}
+::caption[Missing]
+:::
+"#;
+    let doc = book(&[md])?;
+    let ch = doc.parse(0)?;
+    assert_eq!(ch.diagnostics.len(), 1);
+    assert_eq!(ch.figure_words("map").unwrap().owner.index, 1);
+    assert_eq!(doc.block_resource(ch.block(3).unwrap()).unwrap()["caption"], "Catalog");
+    assert!(matches!(ch.block(4).unwrap().kind, BlockKind::Resource(_)));
+    assert!(doc.block_resource(ch.block(4).unwrap()).is_none());
+    let view = engine().compose(&doc)?;
+    assert!(view.diagnostics().iter().any(|d| d.code == "missing-resource"));
+    assert!(view.diagnostics().iter().any(|d| d.code == "figureWordsShared"));
+    assert_eq!(view.page(0).unwrap().images().next().unwrap().alt.as_ref(), "Mapa");
+    assert!(
+        view.pages().flat_map(|p| p.lines()).any(|(_, l)| l.role == LineRole::Caption && l.text().contains("Catalog"))
+    );
+    Ok(())
+}
+
+#[test]
+fn markdown_legends_use_chapter_carets_in_every_occurrence() -> Result<()> {
+    use postext_engine::{Affinity, Edit, Motion, Position, ResourceTarget, Selection, Target};
+    let text = "::resource{id=\"map\"}\n\n:::figure{resource=\"map\" alt=\"Río\"}\n::caption[The **river** bends.]\n::note[An editor.]\n:::\n";
+    let doc = book(&[text])?;
+    let e = engine();
+    let mut session = e.session(doc)?;
+    let v = session.compose()?;
+    let at = text.find("river").unwrap();
+    let start = Position::new(0, at);
+    let caret = v.caret(start, Affinity::Downstream).unwrap();
+    assert_eq!(caret.position(), start);
+    assert_eq!(caret.block.index, 1);
+    assert_eq!(v.move_caret(caret, Motion::Next)?.caret.position().byte, at + 1);
+    let selected = Selection::new(start, Position::new(0, at + 5));
+    let regions = v.highlights(&[selected])?;
+    assert_eq!(regions.len(), 2, "{regions:?}");
+    assert_eq!(regions, v.visible_highlights(&[selected], 0..v.page_count())?);
+    let target = ResourceTarget::new("map", ResourceField::Caption);
+    assert!(v.visible_resource_highlights(&target, 0..3, 0..v.page_count())?.is_empty());
+    for r in &regions {
+        let p = r.bounds.center();
+        let hit = v.hit_test(r.location.page, p).unwrap();
+        let Target::Text(c) = hit.target else { panic!("{hit:?}") };
+        assert_eq!(hit.block, caret.block);
+        assert!(hit.source.start.utf8 <= at && at + 5 <= hit.source.end.utf8);
+        assert!((at..=at + 5).contains(&c.position().byte));
+        assert_eq!(v.chapter_position_at(r.location.page, p), Some(c.position()));
+        assert!(v.resource_target(c.line).is_none());
+        assert!(v.resource_caret_at(r.location.page, p).is_none());
+        assert!(v.resource_caret(r.location, ResourceField::Caption, 0, Affinity::Downstream).is_none());
+        let f = v.fragment(r.location).unwrap();
+        let alt = v.figure_source(f, ResourceField::Alt).unwrap();
+        assert_eq!(&text[alt.start.utf8..alt.end.utf8], "Río");
+    }
+    let note = text.find("editor").unwrap();
+    let p = Position::new(0, note);
+    assert_eq!(v.caret(p, Affinity::Downstream).unwrap().position(), p);
+    let new = session.edit(Edit::new(&v, 0, at..at + 5, "water"))?.snapshot;
+    assert!(new.pages().eq(e.compose(new.document())?.pages()));
+    assert_eq!(new.pages().flat_map(|p| p.lines()).filter(|(_, l)| l.text().contains("water")).count(), 2);
+    assert_eq!(new.document().resource("map").unwrap().text(ResourceField::Caption), Some("Catalog"));
+    assert_eq!(v.pages().flat_map(|p| p.lines()).filter(|(_, l)| l.text().contains("river")).count(), 2);
+    Ok(())
+}

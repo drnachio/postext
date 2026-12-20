@@ -119,8 +119,9 @@ impl Context {
                         if !anchored.insert(resource.id()) {
                             continue;
                         }
+                        let entry = resource.with_figure_words(chapter.figure_words(resource.id()));
                         for part in ["caption", "note"] {
-                            let Some(value) = resource.metadata()[part].as_str().filter(|v| v.contains('@')) else {
+                            let Some(value) = entry[part].as_str().filter(|v| v.contains('@')) else {
                                 continue;
                             };
                             let text = crate::Parser::snippet(value, doc.config());

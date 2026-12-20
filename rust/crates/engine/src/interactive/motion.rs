@@ -106,9 +106,11 @@ impl Snapshot {
         if caret.revision != self.revision() {
             return Err(Error::StaleRevision);
         }
-        let row = Row::new(self, caret.line).filter(|r| r.f.block == caret.block).ok_or(Error::InvalidPosition)?;
+        let row = Row::new(self, caret.line).filter(|r| r.owner == caret.block).ok_or(Error::InvalidPosition)?;
         let base = self.source(caret.block).ok_or(Error::InvalidPosition)?;
-        let Some(unit) = caret.offset.utf16.checked_sub(base.start.utf16) else { return Err(Error::InvalidPosition) };
+        let Some(unit) = caret.offset.utf16.checked_sub(base.start.utf16 + row.base) else {
+            return Err(Error::InvalidPosition);
+        };
         if caret.offset.utf16 > base.end.utf16 || self.offset(caret.position())? != caret.offset {
             return Err(Error::InvalidPosition);
         }
@@ -123,7 +125,7 @@ impl Snapshot {
                 let end = motion == Motion::BlockEnd;
                 let mut current = row;
                 while let Some(next) = self.walk_rows(Some(current.id), end) {
-                    if next.f.block != row.f.block {
+                    if next.owner != row.owner {
                         break;
                     }
                     current = next;
@@ -169,7 +171,8 @@ impl Snapshot {
         forward: bool,
         word: Option<WordStop>,
     ) -> Option<(Row<'a>, Edge)> {
-        let origin = row.f.block;
+        let origin = row.owner;
+        let base = row.base;
         let place = row.id.location;
         let mut first = true;
         loop {
@@ -178,7 +181,7 @@ impl Snapshot {
             } else {
                 cells::cells(&row.line.line).iter().map(|c| if forward { c.last() } else { c.first() }).collect()
             };
-            if row.f.block == origin {
+            if row.owner == origin && row.base == base {
                 if !first
                     && word.is_none()
                     && let Some(mut edge) = row.extreme(!forward)
@@ -187,7 +190,7 @@ impl Snapshot {
                 {
                     if forward && edge.unit - unit > 1 {
                         let source = &self.document().chapter(origin.chapter)?.source;
-                        let start = self.source(origin)?.start.utf16;
+                        let start = self.source(origin)?.start.utf16 + base;
                         let a = source.at_utf16(start + unit).ok()?;
                         let z = source.at_utf16(start + edge.unit).ok()?;
                         if source.slice(a.utf8..z.utf8).ok()?.starts_with("  \n") {

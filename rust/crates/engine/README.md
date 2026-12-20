@@ -823,9 +823,26 @@ transform to the group. Applying it again would turn the object twice.
 Use `view.chapter_position_at(page, point)` for a position in the
 chapter. An inline resource points to the start of its reference.
 Floating objects have no such insertion point at the hit location.
-To edit a caption, cell or note use `view.resource_caret_at(page, point)`
-instead. It returns an offset in that resource field. The generated
-number of a caption can be visible without providing an insertion point.
+For a caption, cell or note written in the catalog, use
+`view.resource_caret_at(page, point)`. It returns an offset in the
+resource field. A generated number can be visible without providing
+an insertion point.
+
+A `:::figure` can supply words in Markdown. Inspect
+`chapter.figure_words("map")` for the first group in the chapter or
+`block.figure` for both the authored and the displayed words. The
+first group wins as a whole, even when it omits a field. Omission
+inherits the catalog value. An explicit empty string clears the field.
+`document.block_resource(block)` applies these words without changing
+the manifest, the image or its anchors.
+
+Use `view.figure_source(fragment, ResourceField::Caption)` to locate
+the supplying Markdown. A verbatim field uses ordinary chapter carets,
+hits and selections, including in other placements of the same words.
+An expression expanded during parsing exposes its source as a unit.
+The catalog caret APIs exclude overridden fields so a click cannot
+accidentally edit another edition's caption. Edit the supplying range
+with `Session::edit`. The new snapshot resolves all affected placements.
 
 ### Logical reading order
 
