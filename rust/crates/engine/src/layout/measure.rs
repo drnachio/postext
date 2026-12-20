@@ -298,6 +298,7 @@ pub(super) fn all(
     let measure = frames.iter().map(|r| page.writing.measure(*r)).fold(f64::INFINITY, f64::min);
     let mut seen = BTreeSet::new();
     let mut seen_notes = BTreeSet::new();
+    let mut routes = super::flow::fixed::Routes::default();
     let mut count = 0;
     for (chapter, c) in plan.chapters.iter().enumerate() {
         if chapter > 0 && !c.is_empty() {
@@ -346,9 +347,9 @@ pub(super) fn all(
                 );
             }
             if active.as_ref().is_some_and(|p| p.closes(index)) {
-                let trials = super::flow::fixed::Trials { work, worker, stats };
+                let trials = super::flow::fixed::Trials::new(plan, &mut routes, work, worker, stats);
                 active.take().unwrap().finish(plan, &mut list, diagnostics, job, trials)?;
-                if notes.is_empty() {
+                if notes.is_empty() && routes.streaming() {
                     pages.offer(plan, worker, &list, job)?;
                 }
                 lists.active = None;
@@ -628,6 +629,7 @@ pub(super) fn all(
         }
         flush(&mut list, &mut notes);
     }
+    routes.finish(&mut list)?;
     work.pages = Some(pages);
     job.send(Stage::Measure, count, Some(count))?;
     Ok(list)

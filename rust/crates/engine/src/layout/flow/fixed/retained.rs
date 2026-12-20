@@ -48,6 +48,7 @@ impl fmt::Debug for SheetPlan {
 }
 pub(super) fn eligible(input: &Prepared, stories: &[Vec<Item>], sheets: &Set, work: &Working<'_>) -> bool {
     if sheets.spread
+        || !input.received.is_empty()
         || sheets.pages.len() != 1
         || input.source.unclosed
         || sheets.pages[0]
@@ -55,12 +56,7 @@ pub(super) fn eligible(input: &Prepared, stories: &[Vec<Item>], sheets: &Set, wo
             .frames
             .iter()
             .any(|f| f.scale != 1. || f.overflow > fit::EPS || f.continues_to.is_some())
-        || input
-            .plan
-            .template
-            .frames()
-            .iter()
-            .any(|f| f["overflow"]["continueIn"] == "next-page" || f["width"] == "auto")
+        || input.plan.template.frames().iter().any(|f| fit::off_page(&input.source, f) || f["width"] == "auto")
     {
         return false;
     }

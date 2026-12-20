@@ -5,9 +5,23 @@ use crate::{Alignment, Composer, Measures, Paragraph, Rect, Result, Statistics, 
 use serde_json::Value;
 
 pub(in crate::layout) struct Trials<'a, 'b> {
+    pub(super) plan: &'a super::Plan<'a>,
+    pub(super) routes: &'a mut super::Routes,
+    pub(super) outgoing: Vec<super::routes::Delivery>,
     pub work: &'a mut Working<'b>,
     pub worker: &'a mut Composer,
     pub stats: &'a mut Statistics,
+}
+impl<'a, 'b> Trials<'a, 'b> {
+    pub(in crate::layout) fn new(
+        plan: &'a super::Plan<'a>,
+        routes: &'a mut super::Routes,
+        work: &'a mut Working<'b>,
+        worker: &'a mut Composer,
+        stats: &'a mut Statistics,
+    ) -> Self {
+        Self { plan, routes, outgoing: vec![], work, worker, stats }
+    }
 }
 pub(super) fn divides(story: &[Item]) -> bool {
     story.iter().any(|item| {
@@ -54,6 +68,9 @@ impl Trials<'_, '_> {
         let template = &input.plan.template;
         let mut budget = 95;
         for (i, story) in stories.iter_mut().enumerate() {
+            if input.received.contains_key(&i) {
+                continue;
+            }
             let chain = template.chain(&input.plan.stories[i].head);
             // A linked chain has one scale for its entire run. A single
             // receiver must never shrink its own part in isolation.
@@ -71,7 +88,7 @@ impl Trials<'_, '_> {
             let mode = format.body.writing;
             let col = format.column(rects[k], 0);
             let measure = mode.measure(col).max(1.);
-            let can_continue = f["overflow"]["continueIn"] == "next-page";
+            let can_continue = super::fit::off_page(&input.source, f);
             let capacity = mode.depth(col);
             let short = super::fit::excess(story, format, capacity) > 0.5;
             let whole = !short && divides(story);
@@ -123,6 +140,7 @@ impl Trials<'_, '_> {
         frame: &Value,
         incoming: bool,
         page: usize,
+        inherited: Option<&str>,
     ) -> Result<Option<Paragraph>> {
         let tag = &format.body.text.language;
         let key =
@@ -132,11 +150,12 @@ impl Trials<'_, '_> {
             .and_then(|list| list.iter().find(|it| it["id"] == frame["style"]));
         let style = style.unwrap_or(&Value::Null);
         let value = &frame["overflow"][if incoming { "fromMark" } else { "mark" }];
-        if value == false || (incoming && !value.is_string()) {
+        if value == false || (incoming && !value.is_string() && inherited.is_none()) {
             return Ok(None);
         }
         let text = value
             .as_str()
+            .or(inherited)
             .or_else(|| style["continuesMarker"].as_str())
             .unwrap_or_else(|| {
                 include_str!("../../../../data/continuations.tsv")
@@ -163,5 +182,63 @@ impl Trials<'_, '_> {
         };
         self.stats.measured += 1;
         self.worker.plain(&text.replace("{page}", &page.to_string()), &opts, format.measure).map(Some)
+    }
+}
+
+impl Trials<'_, '_> {
+    // Same-measure stories cost no new shaping. At a different width
+    // only the remaining text changes. Prefix lines keep their numbers
+    // and source and glyph objects in every previously emitted page.
+    pub(super) fn reflow(
+        &mut self,
+        items: &mut [Item],
+        cursor: super::fit::Cursor,
+        width: f64,
+        job: &Job<'_>,
+    ) -> Result<()> {
+        use crate::Error;
+        use std::{num::NonZeroU32, sync::Arc};
+        for (i, item) in items.iter_mut().enumerate().skip(cursor.item) {
+            job.cancel.check()?;
+            let Content::Text { paragraph, .. } = &mut item.content else { continue };
+            let Some(record) = self.work.measured[item.id.chapter][item.id.index].as_deref() else { continue };
+            let cut = if i == cursor.item { cursor.line } else { 0 };
+            if cut == 0 {
+                *paragraph = if (record.width - width).abs() < 1e-8 && *record.style == *item.style {
+                    record.paragraph.clone()
+                } else {
+                    self.stats.measured += 1;
+                    self.worker.text(&record.text, record.length, &item.style, &Measures::uniform(&width))?
+                };
+                continue;
+            }
+            let first = paragraph.lines.get(cut).ok_or(Error::InvalidPosition)?;
+            let start = first.plain.start;
+            let (tail, drop_spans) = record.text.remainder(start)?;
+            let mut style = (*item.style).clone();
+            style.first_indent = 0.;
+            let mut rest = self.worker.text(&tail, record.length, &style, &Measures::uniform(&width))?;
+            self.stats.measured += 1;
+            let mut lines = paragraph.lines[..cut].to_vec();
+            for (n, next) in Arc::make_mut(&mut rest.lines).iter_mut().enumerate() {
+                let line = Arc::make_mut(next);
+                if n == 0 {
+                    line.source.start = first.source.start;
+                }
+                line.plain = line.plain.start + start..line.plain.end + start;
+                if drop_spans != 0 && line.runs.iter().any(|r| r.link_span.is_some()) {
+                    for run in Arc::make_mut(&mut line.runs) {
+                        if let Some(span) = run.link_span {
+                            run.link_span = span.get().checked_add(drop_spans as u32).and_then(NonZeroU32::new);
+                        }
+                    }
+                }
+                lines.push(next.clone());
+            }
+            rest.depth = lines.iter().map(|l| l.height).sum();
+            rest.lines = lines.into();
+            *paragraph = rest;
+        }
+        Ok(())
     }
 }

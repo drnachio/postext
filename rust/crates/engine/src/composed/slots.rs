@@ -200,6 +200,18 @@ fn check_looks(page: &PageSource, known: &[&str], out: &mut Vec<SlotWarning>) {
     }
 }
 
+pub(crate) fn jump_priority(name: &str, goal: Option<&str>, head: &str, sender: &str) -> u8 {
+    if goal == Some(name) {
+        0
+    } else if name == head {
+        1
+    } else if name == sender {
+        2
+    } else {
+        3
+    }
+}
+
 // A jump is consumed by the first subsequent page with this ID,
 // including when its design is absent. Hold only the pending requests.
 struct Jump<'a> {
@@ -232,17 +244,7 @@ impl<'a> SlotChecks<'a> {
                     }
                     Some(n)
                 });
-                let choice = available.min_by_key(|&n| {
-                    if goal.as_deref() == Some(n) {
-                        0
-                    } else if n == head {
-                        1
-                    } else if n == name {
-                        2
-                    } else {
-                        3
-                    }
-                });
+                let choice = available.min_by_key(|&n| jump_priority(n, goal.as_deref(), head, name));
                 if let Some(n) = choice {
                     reserved.insert(n);
                 }

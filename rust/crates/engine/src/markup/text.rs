@@ -282,3 +282,38 @@ impl Text {
         text
     }
 }
+
+impl Text {
+    // Drop a consumed display prefix without changing the manuscript
+    // offsets of the suffix. Return its span origin for link lookup.
+    pub(crate) fn remainder(&self, start: usize) -> crate::Result<(Self, usize)> {
+        let byte = crate::source::byte_of(&self.value, start).ok_or(crate::Error::InvalidPosition)?;
+        let first = self.original(start).ok_or(crate::Error::InvalidPosition)?;
+        let skip = self.spans.partition_point(|s| s.range.end <= start);
+        let spans = self.spans[skip..]
+            .iter()
+            .cloned()
+            .map(|mut span| {
+                span.range = span.range.start.saturating_sub(start)..span.range.end - start;
+                span
+            })
+            .collect();
+        let jumps = self
+            .jumps
+            .iter()
+            .filter(|j| j.display as usize > start)
+            .map(|&j| Jump { display: j.display - start as u32, ..j })
+            .collect();
+        Ok((
+            Self {
+                value: self.value[byte..].into(),
+                units: self.units - start,
+                first,
+                jumps,
+                expansions: self.expansions.clone(),
+                spans,
+            },
+            skip,
+        ))
+    }
+}

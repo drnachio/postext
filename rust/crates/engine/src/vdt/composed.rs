@@ -66,8 +66,12 @@ pub struct ComposedFrame {
     pub overflow: f64,
     /// Previous frame in a threaded story, if content crossed the boundary.
     pub continued_from: Option<Arc<str>>,
+    /// Chapter of a predecessor outside the receiving frame's chapter.
+    pub continued_from_chapter: Option<usize>,
     /// Next frame receiving actual content.
     pub continues_to: Option<Arc<str>>,
+    /// Chapter of a successor outside the sending frame's chapter.
+    pub continues_to_chapter: Option<usize>,
     /// Indices in [Page::columns], in logical order.
     pub columns: Range<usize>,
     /// Indices in [Page::fragments], including any nested content.

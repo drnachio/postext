@@ -23,13 +23,14 @@ def main():
     group.add_argument("--bound", type=Path, help="additional host trace with explicit font substitutions")
     group.add_argument("--jumps", action="store_true", help="use named-page controls with explicit fonts")
     parser.add_argument("--measure", action="store_true", help="time the five selected jump cases")
+    parser.add_argument("--authored", action="store_true", help="require all 23 authored jump controls")
     parser.add_argument("--placed", action="store_true", help="require the first 25 placements in the pinned input order")
     parser.add_argument("--read", action="store_true", help="read a captured trace as the second argument")
     parser.add_argument("--report", type=Path)
     parser.add_argument("--require", action="append", default=[], help="require a specific case key")
     opt = parser.parse_args()
-    if opt.measure and not opt.jumps:
-        parser.error("--measure needs --jumps")
+    if (opt.measure or opt.authored) and not opt.jumps:
+        parser.error("--measure and --authored need --jumps")
     if not opt.jumps:
         verify(opt.out, opt.out.name)
     target = opt.out
@@ -44,6 +45,9 @@ def main():
         if opt.measure:
             command.append("--jumps")
     reference = list(map(json.loads, traces(target / "expected.ndjson")))
+    if opt.authored:
+        assert len(reference) == 25 and [r["key"] for r in reference[-2:]] == ["idml-reference-0", "idml-book-flow-0"]
+        opt.require.extend(row["key"] for row in reference[:23])
     if opt.placed:
         assert len(reference) == 61 and reference[24]["key"] == "school-en"
         opt.require.extend(row["key"] for row in reference[:25])

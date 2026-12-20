@@ -64,6 +64,8 @@ impl Insets {
 
 pub(in crate::layout) struct Format {
     pub(super) panel: Option<super::panels::Panel>,
+    pub(super) min_lines: usize,
+    pub(super) child_min: usize,
     pub scale: f64,
     pub body: Arc<ParagraphStyle>,
     pub measure: f64,
@@ -127,8 +129,14 @@ impl Format {
                 _ => padding.left += w,
             }
         }
+        let min_lines = base.and_then(|v| v["splitMinLines"].as_u64()).unwrap_or(2).clamp(1, 1_000_000) as usize;
+        let child_min = (styles.settings["layout"]["boxChildSplitMinLines"].as_u64().unwrap_or(2).clamp(1, 1_000_000)
+            as usize)
+            .min(min_lines);
         let mut format = Self {
             panel: None,
+            min_lines,
+            child_min,
             scale: 1.,
             measure: 0.,
             padding,

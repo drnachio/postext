@@ -376,6 +376,24 @@ Frame ranges index the page's columns and fragments. Read
 `reading_fragments` for text and `painted_fragments` for stacking.
 A topmost empty frame can receive a frame hit without a text caret.
 
+To send the rest of a story to a later page fence, set a frame's
+`overflow.continueIn` to `page:appendix#body`, or to
+`page:{attr.dest}#body` and supply `dest=appendix` on the sending
+page. A receiver can be in another chapter. A local target takes
+precedence. A missing or earlier target keeps the content on additional
+sheets and reports `continueTargetMissing`. An occupied destination
+keeps its own story. A free named frame, the chain head, the sending
+frame name or the next available frame can receive the rest. If none
+is free, a continuation follows that page.
+
+Frame IDs are chapter-local. Combine `continues_to` with
+`continues_to_chapter` and `continued_from` with
+`continued_from_chapter`. An absent chapter means the current page's
+chapter. The logical source of carried text can differ from either endpoint.
+Use `fragment.block.chapter`, `line_source` and `locations` when editing
+such text. A linked edit can trigger publication layout again. Untouched
+paragraphs still participate in the measurement cache.
+
 A template sheet's footnotes are set at the page measure, even when the
 call is in a narrow or continued frame. Inspect `page.note_areas`. Each
 area points to its own page-level column and to a range of fragments

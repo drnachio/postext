@@ -4271,3 +4271,19 @@ were performing different layout work. Other project jobs were running.
 | One long paragraph | 3.9857 / 6.7669 / 11.0735 | 3.8742 / 8.3656 / 13.9138 | 5.5613 / 8.3410 / 9.0343 | 4,173 | 2,076,554 |
 | Competing stories | 1.5325 / 1.8800 / 2.9085 | 2.2631 / 6.5709 / 9.6701 | 13.3828 / 17.7698 / 22.6378 | 1,527 | 301,255 |
 | Lighthouse book | 84.7698 / 111.4380 / 144.5421 | 90.6672 / 127.9163 / 173.7839 | 56.0744 / 67.5441 / 73.5467 | 58,529 | 8,345,256 |
+
+The [first routed run](results/composed/jumps-rust.ndjson) uses the
+same requests and sample counts. The native examples assert that
+repeated layouts reproduce the same sheets. The guard checks the
+empty search path, font aliases and pinned host output. See the
+[layout comparison](CONFORMANCE.md#named-story-continuations) for the
+two remaining IDML mismatches. The measurements below include changes
+to both the work and scheduling. They do not prove a general speedup.
+
+| Case | Native p50 / p95 / p99, ms | Requests | Bytes |
+| --- | ---: | ---: | ---: |
+| No overflow | .3683 / .4056 / .4958 | 487 | 151,196 |
+| Intervening page | 3.1271 / 3.3293 / 3.4635 | 1,176 | 256,342 |
+| One long paragraph | 2.3936 / 2.7136 / 2.9955 | 2,793 | 1,709,275 |
+| Competing stories | 5.4802 / 5.6390 / 5.7342 | 1,320 | 275,043 |
+| Lighthouse book | 54.7957 / 57.1762 / 60.7533 | 59,378 | 8,402,947 |

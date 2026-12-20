@@ -8,7 +8,7 @@ mod bindings;
 pub use bindings::{Fence, FrameSource, ModuleSource, ModuleUse, NameError, PageSource, Piece, Scope, Slot};
 mod repeat;
 mod slots;
-pub(crate) use slots::SlotChecks;
+pub(crate) use slots::{SlotChecks, jump_priority};
 mod stories;
 pub use slots::{ModuleError, SlotProblem, SlotWarning};
 pub use stories::{PagePlan, Story};

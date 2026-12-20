@@ -1,0 +1,228 @@
+//! Named page flow through the public in-memory API.
+use postext_engine::{CancellationToken, Chapter, ComposedFrame, Document, Edit, Engine, Error, Selection, Snapshot};
+use serde_json::{Value, json};
+
+fn engine() -> Engine {
+    let mut e = Engine::new();
+    e.register_font(
+        "EB Garamond",
+        include_bytes!("../../../../packages/postext-cli/fonts/EBGaramond-400.ttf").as_slice(),
+    )
+    .unwrap();
+    e
+}
+fn frame(name: &str, width: u32, height: u32) -> Value {
+    json!({"name":name,"width":{"value":width,"unit":"px"},"height":{"value":height,"unit":"px"}})
+}
+fn config(rule: &str, width: u32) -> Value {
+    let mut start = frame("body", 300, 132);
+    start["overflow"] = json!({"continueIn":rule,"mark":false});
+    json!({
+        "pageTemplates":[
+          {"id":"start","frames":[start]},
+          {"id":"middle","frames":[frame("aside",370,300)]},
+          {"id":"end","frames":[frame("body",width,600)]}
+        ],
+        "layout":{"layoutType":"single"},
+        "header":{"elements":[]},"footer":{"elements":[]},
+        "bodyText":{"hyphenation":{"enabled":false}}
+    })
+}
+fn book(sources: &[&str], settings: Value) -> Document {
+    let chapters =
+        sources.iter().enumerate().map(|(i, &s)| Chapter::new(format!("{i}.md"), format!("Article {i}"), s)).collect();
+    Document::book("Magazine", "en", chapters, settings).unwrap()
+}
+fn page(template: &str, id: &str, name: &str, text: &str) -> String {
+    let content = if text.is_empty() { String::new() } else { format!(":::frame{{slot={name}}}\n{text}\n:::\n") };
+    format!("::::page{{template={template} id={id} dest=b}}\n{content}::::")
+}
+fn origin(text: &str) -> String {
+    page("start", "a", "body", text)
+}
+fn target(text: &str) -> String {
+    page("end", "b", "body", text)
+}
+fn numbered(n: usize) -> String {
+    (1..=n).map(|i| format!("Story {i}.")).collect::<Vec<_>>().join("\n\n")
+}
+fn path(v: &Snapshot, p: usize, name: &str) -> Vec<String> {
+    v.page(p)
+        .unwrap()
+        .frame_content(name)
+        .unwrap()
+        .iter()
+        .flat_map(|f| f.lines.iter())
+        .map(|l| l.text().to_string())
+        .collect()
+}
+fn body(v: &Snapshot, p: usize) -> &ComposedFrame {
+    v.page(p).unwrap().composed.as_ref().unwrap().frame("body").unwrap()
+}
+#[test]
+fn the_story_skips_an_intervening_sheet_and_preserves_every_original_block() {
+    let first = origin(&numbered(8));
+    let middle = page("middle", "m", "aside", "Interlude");
+    let source = [first, middle, target("")].join("\n\n");
+    let doc = book(&[&source], config("page:{attr.dest}#body", 300));
+    let v = engine().compose(&doc).unwrap();
+    assert_eq!(v.page_count(), 3);
+    assert_eq!(path(&v, 0, "body"), ["Story 1.", "Story 2."]);
+    assert_eq!(path(&v, 1, "aside"), ["Interlude"]);
+    assert_eq!(path(&v, 2, "body").last().unwrap(), "Story 8.");
+    assert_eq!(body(&v, 0).continues_to.as_ref(), Some(&body(&v, 2).id));
+    assert_eq!(body(&v, 2).continued_from.as_ref(), Some(&body(&v, 0).id));
+    assert_eq!(body(&v, 0).continues_to_chapter, None);
+    let span = v.frame_source(2, "body").unwrap();
+    assert!(source[span.bytes()].starts_with("Story 3."));
+    let f = &v.page(2).unwrap().frame_content("body").unwrap()[0];
+    assert_eq!(v.locations(f.block)[0].page, 2);
+    assert_eq!(v.caret_at(2, f.lines[0].bounds.center()).unwrap().block, f.block);
+    assert!(v.highlights(&[Selection::from(span)]).unwrap().iter().all(|h| h.location.page == 2));
+}
+
+#[test]
+fn a_full_destination_keeps_its_own_text_and_appends_the_remainder() {
+    let source = [origin(&numbered(8)), target("Independent.")].join("\n\n");
+    let v = engine().compose(&book(&[&source], config("page:b", 300))).unwrap();
+    assert_eq!(v.page_count(), 3);
+    assert_eq!(path(&v, 1, "body"), ["Independent."]);
+    assert_eq!(path(&v, 2, "body").len(), 6);
+    assert_eq!(body(&v, 2).id.as_ref(), "cp1:body~1");
+    assert_eq!(body(&v, 0).continues_to.as_ref(), Some(&body(&v, 2).id));
+    assert!(body(&v, 1).continued_from.is_none());
+}
+
+#[test]
+fn a_missing_or_earlier_target_makes_bounded_progress_and_keeps_all_text() {
+    let source = [origin(&numbered(8)), target("")].join("\n\n");
+    for id in ["a", "nowhere"] {
+        let v = engine().compose(&book(&[&source], config(&format!("page:{id}"), 300))).unwrap();
+        assert_eq!(v.page_count(), 5);
+        assert_eq!((0..4).flat_map(|p| path(&v, p, "body")).collect::<Vec<_>>().join("\n\n"), numbered(8));
+        assert_eq!(v.diagnostics().iter().filter(|d| d.code == "continueTargetMissing").count(), 3);
+        assert!(path(&v, 4, "body").is_empty());
+    }
+}
+
+#[test]
+fn an_empty_sender_moves_the_entire_story_including_its_source() {
+    let source = [origin(&numbered(8)), target("")].join("\n\n");
+    let mut settings = config("page:b", 300);
+    settings["pageTemplates"][0]["frames"][0]["overflow"]["mark"] = true.into();
+    let v = engine().compose(&book(&[&source], settings)).unwrap();
+    assert_eq!(body(&v, 0).rect.height, 0.);
+    assert!(v.frame_source(0, "body").is_none());
+    assert!(body(&v, 0).marks.is_empty());
+    assert_eq!(path(&v, 1, "body").len(), 8);
+    assert_eq!(body(&v, 1).continued_from.as_ref(), Some(&body(&v, 0).id));
+}
+
+#[test]
+fn a_cross_chapter_jump_keeps_the_originating_chapter_even_for_identical_frame_ids() {
+    let start = origin(&numbered(8));
+    let end = target("");
+    let v = engine().compose(&book(&[&start, &end], config("page:b", 300))).unwrap();
+    assert_eq!(v.page_count(), 2);
+    assert_eq!(body(&v, 0).id, body(&v, 1).id);
+    assert_eq!(body(&v, 0).continues_to_chapter, Some(1));
+    assert_eq!(body(&v, 1).continued_from_chapter, Some(0));
+    assert_eq!(v.page_source(1).unwrap().chapter, 1);
+    let span = v.frame_source(1, "body").unwrap();
+    assert_eq!(span.chapter, 0);
+    assert!(start[span.bytes()].starts_with("Story 3."));
+}
+
+#[test]
+fn a_width_change_preserves_block_local_addresses_and_line_ordinals() {
+    let sentence = "A boat comes back when the wind drops and the tide turns. ";
+    let s = [origin(&sentence.repeat(6)), target("")].join("\n\n");
+    for (width, count) in [(190, 4), (300, 3), (530, 2)] {
+        let v = engine().compose(&book(&[&s], config("page:b", width))).unwrap();
+        assert_eq!(v.page_count(), count);
+        let id = v.page(0).unwrap().fragments[0].block;
+        let mut line = 0;
+        let mut end = 0;
+        assert_eq!(v.locations(id).len(), count);
+        for p in v.pages() {
+            let f = &p.fragments[0];
+            assert_eq!(id, f.block);
+            assert_eq!(line, f.first_line);
+            assert_eq!(f.last, p.index + 1 == count);
+            for row in f.lines.iter() {
+                let span = v.line_source(f, row).unwrap();
+                assert_eq!(s[span.bytes()].trim_end(), row.text());
+                assert!(span.start.utf8 >= end);
+                end = span.end.utf8;
+                line += 1;
+            }
+        }
+        assert_eq!(end, s.find(sentence).unwrap() + sentence.len() * 6);
+    }
+}
+
+#[test]
+fn an_edit_in_carried_text_changes_its_receiver_and_cancellation_rolls_back() {
+    let source = [origin(&numbered(8)), target("")].join("\n\n");
+    let e = engine();
+    let mut s = e.session(book(&[&source], config("page:b", 300))).unwrap();
+    let first = s.compose().unwrap();
+    let from = source.find("Story 5.").unwrap();
+    let edit = Edit::new(&first, 0, from..from + 8, "Fifth.");
+    let token = CancellationToken::new();
+    let trial = s.edit_with(edit.clone(), &token, |ev| {
+        if ev.page.is_some() {
+            token.cancel();
+        }
+    });
+    assert!(matches!(trial, Err(Error::Cancelled)));
+    assert_eq!(s.snapshot().unwrap().revision(), first.revision());
+    let latest = s.edit(edit).unwrap();
+    let full = e.compose(latest.snapshot.document()).unwrap();
+    assert!(latest.snapshot.pages().eq(full.pages()));
+    assert_eq!(path(&first, 1, "body")[2], "Story 5.");
+    assert_eq!(path(&latest.snapshot, 1, "body")[2], "Fifth.");
+    assert!(latest.damage.iter().any(|d| d.page == 1));
+}
+
+#[test]
+fn the_receivers_own_extra_pages_cannot_overwrite_a_waiting_story() {
+    let source = [origin(&numbered(8)), target(&numbered(16).replace("Story", "Own"))].join("\n\n");
+    let mut settings = config("page:b", 300);
+    settings["pageTemplates"][2]["frames"][0]["overflow"] = json!({"continueIn":"next-page","mark":false});
+    let v = engine().compose(&book(&[&source], settings)).unwrap();
+    assert_eq!(v.page_count(), 4);
+    assert_eq!(body(&v, 0).continues_to.as_ref(), Some(&body(&v, 3).id));
+    assert_eq!(body(&v, 1).continues_to.as_ref(), Some(&body(&v, 2).id));
+    assert_eq!(body(&v, 3).continued_from.as_ref(), Some(&body(&v, 0).id));
+    assert!(path(&v, 2, "body").last().unwrap().ends_with("16."));
+    assert_eq!(path(&v, 3, "body")[0], "Story 3.");
+}
+
+#[test]
+fn reflow_at_a_smaller_measure_keeps_link_indices_and_supplementary_offsets() {
+    let linked = "An *opening* paragraph with an introductory explanation and a long [linked phrase that continues through several lines after a change of measure](https://example.org) and a later **note** with a 🪶 quill.";
+    let s = [origin(linked), target("")].join("\n\n");
+    let v = engine().compose(&book(&[&s], config("page:b", 230))).unwrap();
+    let mut matched = 0;
+    let mut seen = false;
+    for page in v.pages() {
+        for (f, l) in page.lines() {
+            let span = v.line_source(f, l).unwrap();
+            assert_eq!(span.start.utf16, s[..span.start.utf8].encode_utf16().count());
+            assert_eq!(span.end.utf16, s[..span.end.utf8].encode_utf16().count());
+            seen |= l.text().contains("quill");
+            if page.index > 0 {
+                let b = v.chapter(f.block.chapter).unwrap().block(f.block.index).unwrap();
+                for run in l.line.runs.iter() {
+                    if let Some(i) = run.hyperlink_span() {
+                        let link = &b.text.spans[i as usize];
+                        assert!(matches!(link.role, postext_engine::Inline::Link(_)));
+                        matched += 1;
+                    }
+                }
+            }
+        }
+    }
+    assert!(matched > 0 && seen);
+}

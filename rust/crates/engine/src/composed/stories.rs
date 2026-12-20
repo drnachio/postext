@@ -47,6 +47,11 @@ impl Template {
         }
         result
     }
+    // A named destination can point inside a chain. A later story must
+    // not start at its predecessor and overwrite the same continuation.
+    pub(crate) fn containing_chain(&self, name: &str) -> Vec<usize> {
+        self.chain(self.heads().get(name).copied().unwrap_or(name))
+    }
     // Compute the first predecessor once per frame. Cache each prefix
     // encountered on the way back to avoid quadratic walks in long chains.
     fn heads(&self) -> BTreeMap<&str, &str> {

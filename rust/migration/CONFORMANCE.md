@@ -3440,3 +3440,43 @@ The complete placement comparison now has 52/61 matching page counts
 on the original inputs and 58/61 with explicit aliases. The existing
 25 full matches in each run are unchanged. The earlier ordinary
 footnote probe still agrees on 209 records in 24 documents.
+
+### Named story continuations
+
+Use the [named destination controls](BENCHMARKS.md#named-destinations-on-authored-sheets-2474)
+at bc18a0b2b. Run the following from the root with a release build of
+the example. Remove `--authored` to gate all 25 cases including IDML.
+The report always includes the mismatches outside the acceptance set.
+
+```sh
+python3 -B rust/migration/composed/layout.py "$out/jumps-wasm" \
+  rust/target/release/examples/composed_layout --jumps --authored \
+  --report "$out/destinations.json"
+(cd rust && cargo test --locked --no-default-features \
+  -p postext-engine --test fixed_pages --test fixed_jumps)
+```
+
+All 23 authored inputs now match on the compared fields. Across all
+25, 88 physical pages and 95 frames, the page counts, predecessor and
+successor IDs, and missing-target warning counts agree. Mismatching
+checks fell from 1,151 to 36. The separate 61-document runs kept the
+previous 25 full matches in each font configuration. Total failed checks
+fell from 4,663 to 4,626 with the original registrations and from 3,394
+to 3,297 with substitutions. No per-document count for an individual
+check increased in either run.
+
+- The lighthouse book now has the same ten links, moves its heading to
+  the next page, and repeats all three calls, notes and rules on pages
+  4, 7 and 10 (zero-based). The independent note probe agrees on 15/17.
+  The two copies of the guide still differ in their first content area.
+- IDML reference and the lighthouse book still differ in resource and
+  table lines, style and control ranges, and some text positions. The
+  1.x frame projection uses a single line for a placed table or picture
+  with its caption. The native trace currently includes the text inside
+  the table and the separate picture caption.
+- Native tests exercise carried source addresses, chapter-local frame
+  IDs, links and surrogate pairs under remeasurement, a full receiver
+  with its own continuations, edits in the carried text, cancellation
+  and a fresh rebuild. Page text, positions and ranges are compared in
+  the host set. The reflow event log and every warning field are outside
+  this particular assertion.

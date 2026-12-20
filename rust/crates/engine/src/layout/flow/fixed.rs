@@ -6,6 +6,7 @@ mod fit;
 mod groups;
 mod panels;
 mod retained;
+mod routes;
 mod trials;
 use super::{Content, Control, Geometry, Item, Job, Plan};
 use crate::{
@@ -15,6 +16,7 @@ use crate::{
 };
 use design::Format;
 pub(crate) use retained::SheetPlan;
+pub(in crate::layout) use routes::Routes;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 pub(in crate::layout) use trials::Trials;
@@ -27,6 +29,7 @@ pub(in crate::layout) struct Prepared {
     at: usize,
     formats: Vec<Format>,
     owners: Vec<Option<usize>>,
+    received: BTreeMap<usize, routes::Origin>,
     pub start: usize,
 }
 
@@ -54,16 +57,20 @@ impl Prepared {
         let key = &self.plan.stories[*story].head;
         self.formats.get(self.plan.template.frame_index(key)?)
     }
-    fn new(plan: &Plan<'_>, chapter: usize, source: PageSource, mut assignment: PagePlan) -> Result<Self> {
-        let first = BlockId { chapter, index: source.blocks.start };
+    fn variant(plan: &Plan<'_>, first: BlockId, source: &PageSource, assignment: &mut PagePlan) -> Result<usize> {
         let at = plan.positions.get(&first).copied().unwrap_or(source.index);
         let catalog = plan.styles.templates();
         if !assignment.template.spread() && catalog.has_variants(source.fence.template()) {
             let side = if at.is_multiple_of(2) { Side::Recto } else { Side::Verso };
-            if let Some(template) = catalog.for_page(&source, side)? {
+            if let Some(template) = catalog.for_page(source, side)? {
                 assignment.template = template;
             }
         }
+        Ok(at)
+    }
+    fn new(plan: &Plan<'_>, chapter: usize, source: PageSource, mut assignment: PagePlan) -> Result<Self> {
+        let first = BlockId { chapter, index: source.blocks.start };
+        let at = Self::variant(plan, first, &source, &mut assignment)?;
         let page = design::page_style(plan.styles, &assignment.template);
         page.validate()?;
         let areas = design::areas(&page, &assignment.template, at, plan.styles.body.text.size);
@@ -81,7 +88,7 @@ impl Prepared {
                 owners[k - source.blocks.start] = Some(i);
             }
         }
-        Ok(Self { source, plan: assignment, chapter, page, at, formats, owners, start: 0 })
+        Ok(Self { source, plan: assignment, chapter, page, at, formats, owners, received: BTreeMap::new(), start: 0 })
     }
 
     pub fn finish(
@@ -118,8 +125,10 @@ impl Prepared {
                 }
             }
         }
+        trials.receive(start, &mut self, &mut stories, job)?;
         let geometry = Geometry { styles: plan.styles, max_pages: plan.max_pages };
         let sheets = fit::place(&mut self, &geometry, &mut stories, diagnostics, job, &mut trials)?;
+        trials.dispatch(&mut stories);
         if loose.is_empty() && retained::eligible(&self, &stories, &sheets, trials.work) {
             trials.work.sheets.insert(start, Box::new(SheetPlan::new(self, stories)));
         }
