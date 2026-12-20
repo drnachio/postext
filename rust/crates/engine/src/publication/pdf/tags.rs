@@ -41,6 +41,7 @@ pub(super) struct Tags {
     cells: BTreeMap<(usize, usize, usize), usize>,
     cell_images: BTreeMap<(usize, usize, usize), usize>,
     captions: BTreeMap<usize, usize>,
+    openings: BTreeMap<(usize, usize), usize>,
     resource_notes: BTreeMap<usize, usize>,
     links: BTreeMap<(usize, usize), usize>,
     ids: BTreeMap<String, usize>,
@@ -311,6 +312,21 @@ impl Tags {
         let node = self.child(Some(parent), "Formula");
         write!(self.nodes[node].attrs, " /Alt <FEFF{}>", utf16(formula.tex()))?;
         Ok(Some(node))
+    }
+    /// One replacement per contiguous reading, possibly spanning several
+    /// runs or lines. Record the end in block-local source units.
+    pub fn opening(&mut self, parent: Option<usize>, item: usize, end: usize, word: &str, separator: &str) {
+        let Some(node) = self.actual(parent, word, separator) else { return };
+        self.openings.insert((item, end), node);
+    }
+    pub fn actual(&mut self, parent: Option<usize>, word: &str, separator: &str) -> Option<usize> {
+        let node = self.child(Some(parent?), "Span");
+        let text = if separator.is_empty() { string(word) } else { string(&format!("{word}{separator}")) };
+        self.nodes[node].attrs = format!(" /ActualText {text}");
+        Some(node)
+    }
+    pub fn word_owner(&self, item: usize, unit: u32) -> Option<usize> {
+        self.openings.range((item, unit as usize + 1)..=(item, usize::MAX)).next().map(|(_, n)| *n)
     }
     pub fn inline(&mut self, parent: Option<usize>, span: usize, kind: &'static str) -> Option<usize> {
         let parent = parent?;

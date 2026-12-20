@@ -1,0 +1,252 @@
+//! An initial has two addresses. The first is the glyph's ink location,
+//! including its link rectangle. The second is the logical code unit
+//! after any punctuation left on the first body line. Both readings use
+//! the original shaped glyphs, even in a PDF without a structure tree.
+use super::super::{
+    Output,
+    file::{Num, Ref, string},
+};
+use super::{Link, Page};
+use crate::{Error, Letters, PlacedLine, Rect, Result, source::byte_of, vdt::LineRole};
+use std::fmt::Write;
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+struct Part {
+    // Belongs to the original first word, including its hanging mark.
+    owner: Option<usize>,
+    // These glyphs cover the point from which the initial was removed.
+    restore: bool,
+}
+
+#[derive(Default)]
+enum Reading<'a> {
+    #[default]
+    Original,
+    Detached,
+    Sole(&'a str),
+    Restored(&'a str),
+}
+
+// Only the first run after a detached initial usually needs a split.
+// Keep clusters atomic even if a glyph is a ligature or combining mark.
+fn slice<'a>(r: Letters<'a>, line: &'a PlacedLine, at: usize, n: usize) -> Result<Letters<'a>> {
+    if at == 0 && n == r.glyphs.len() {
+        return Ok(r);
+    }
+    let glyphs = &r.glyphs[at..at + n];
+    let (a, b) = glyphs.iter().fold((u32::MAX, 0), |(a, b), g| (a.min(g.cluster), b.max(g.cluster_end)));
+    let (start, end) = (
+        byte_of(line.text(), a as usize).ok_or(Error::InvalidPosition)?,
+        byte_of(line.text(), b as usize).ok_or(Error::InvalidPosition)?,
+    );
+    let text = &line.text()[start..end];
+    Ok(Letters { glyphs, text, ..r })
+}
+
+impl<'a> Output<'a> {
+    pub(super) fn letters(&mut self, p: &mut Page<'a>, r: Letters<'a>) -> Result<()> {
+        if p.state.widget || r.glyphs.is_empty() {
+            return Ok(());
+        }
+        let line = p.state.line.ok_or_else(|| Error::Export("glyphs outside a line".into()))?;
+        let mut node = p.state.tag;
+        if !p.state.nested
+            && let (Some(i), Some(k)) = (p.state.item, r.run.hyperlink_span().or(r.run.span))
+            && let Some(target) = self.link(i, line.role, k as usize)
+        {
+            let span = k as usize;
+            node = self.tags.inline(node, span, "Link");
+            let start = r.run.start;
+            let rect = if line.line.writing.vertical() {
+                Rect::new(r.origin.x, r.origin.y + start, line.line.height, r.run.advance)
+            } else {
+                Rect::new(r.origin.x + start, r.origin.y, r.run.advance, line.line.height)
+            };
+            let rect = p.state.map.bounds(rect);
+            if let Some(last) = p.links.last_mut().filter(|l| l.row == p.row && l.item == i && l.span == span) {
+                last.rect = last.rect.union(rect);
+                last.text.push_str(r.text)
+            } else {
+                p.links.push(Link { node, span, item: i, rect, target, text: r.text.to_string(), row: p.row })
+            }
+        }
+
+        if !p.state.nested
+            && line.role.is_text()
+            && let Some(i) = p.state.item
+            && let Some(cap) = self.book.items[i].read.initial()
+        {
+            return self.opening(p, node, r, i, line, cap);
+        }
+        self.marked(p, node, r, Reading::Original)
+    }
+    fn opening(
+        &mut self,
+        p: &mut Page<'a>,
+        parent: Option<usize>,
+        r: Letters<'a>,
+        i: usize,
+        line: &'a PlacedLine,
+        cap: &'a crate::Initial,
+    ) -> Result<()> {
+        let read = self.book.items[i].read;
+        let standalone = cap.word_rest == 0 && !read.initial_separator().is_empty();
+        if matches!(line.role, LineRole::Initial | LineRole::Hanging) {
+            let owner = self.tags.word_owner(i, r.glyphs[0].source_start).or(parent);
+            // A whole word followed by a consumed separator is read
+            // here. Moving it onto the next word would repeat it for
+            // readers that honour both the Span and the next ToUnicode.
+            if standalone && line.role == LineRole::Initial && r.run.text.start == 0 {
+                let value = format!("{}{}", cap.word, read.initial_separator());
+                return self.marked(p, owner, r, Reading::Sole(&value));
+            }
+            return self.marked(p, owner, r, Reading::Detached);
+        }
+        let first = read.first.lines.iter().find(|l| l.role == LineRole::Body).is_some_and(|l| std::ptr::eq(l, line));
+        if standalone || (!first && line.line.plain.start >= cap.word_rest + cap.exchange_plain.len()) {
+            return self.marked(p, parent, r, Reading::Original);
+        }
+        let offset = cap.exchange_plain.start;
+        let at_unit = if offset != 0 && cap.word_rest == offset { offset - 1 } else { offset };
+        let kind = |tags: &super::super::tags::Tags, g: &crate::Glyph| Part {
+            owner: tags.word_owner(i, g.source_start),
+            restore: first && (g.cluster as usize..g.cluster_end as usize).contains(&at_unit),
+        };
+        let mut at = 0;
+        while at < r.glyphs.len() {
+            let part = kind(&self.tags, &r.glyphs[at]);
+            let n = r.glyphs[at..].iter().take_while(|g| kind(&self.tags, g) == part).count();
+            let fragment = slice(r, line, at, n)?;
+            let node = part.owner.or(parent);
+            if part.restore {
+                // In a script without a word separator the next
+                // cluster can carry the initial for flat extraction.
+                // Its own tagged reading must still omit the initial.
+                let node = if part.owner.is_none() { self.tags.actual(parent, fragment.text, "") } else { node };
+                let separator = read.initial_separator();
+                let b = |s: &str, u| byte_of(s, u).ok_or(Error::InvalidPosition);
+                let a = b(&cap.word, offset)?;
+                let z = b(&cap.word, cap.exchange_plain.end)?;
+                let j = b(fragment.text, offset - fragment.glyphs[0].cluster as usize)?;
+                let reading = format!("{}{}{}{}", &fragment.text[..j], &cap.word[a..z], separator, &fragment.text[j..]);
+                self.marked(p, node, fragment, Reading::Restored(&reading))?;
+            } else {
+                self.marked(p, node, fragment, Reading::Original)?;
+            }
+            at += n;
+        }
+        Ok(())
+    }
+    fn marked(&mut self, p: &mut Page<'a>, node: Option<usize>, r: Letters<'a>, reading: Reading<'_>) -> Result<()> {
+        if p.open_tag != Some(node) {
+            p.close_text(self.target.tagged);
+            self.tags.begin(&mut p.data, node, p.index, p.id)?;
+            p.open_tag = Some(node);
+        }
+        self.paint_reading(&mut p.data, &p.units, r, reading)?;
+        Ok(())
+    }
+}
+
+impl<'a> Output<'a> {
+    /// Share the positioned text path between page content and the
+    /// replaceable appearance of an editable form widget.
+    pub(in crate::publication::pdf) fn paint_glyphs(
+        &mut self,
+        data: &mut String,
+        units: &[u16],
+        r: Letters<'_>,
+    ) -> Result<Ref> {
+        self.paint_reading(data, units, r, Reading::Original)
+    }
+    fn paint_reading(&mut self, data: &mut String, units: &[u16], r: Letters<'_>, reading: Reading<'_>) -> Result<Ref> {
+        let face = self.book.view.fonts().get(r.run.font).ok_or_else(|| Error::InvalidFont("PDF run face".into()))?;
+        let font = self.fonts.select(&mut self.file, r.run.font, face)?;
+        let text = |g: &crate::Glyph| {
+            units
+                .get(g.cluster as usize..g.cluster_end as usize)
+                .ok_or_else(|| Error::Export("invalid glyph cluster in PDF".into()))
+        };
+        let mut replacement = !matches!(&reading, Reading::Original)
+            || r.run.rtl()
+            || r.glyphs.windows(2).any(|g| g[0].cluster == g[1].cluster);
+        let start = data.len();
+        data.push_str("q\n");
+        self.inks.set(data, r.run.color, false, false)?;
+        let mut slot = None;
+        if let Reading::Restored(logical) = &reading {
+            // Some readers match the suffix against the glyph's normal
+            // Unicode and discard the restored prefix in ActualText.
+            // Expose the same reading in the glyph's own ToUnicode.
+            let value = logical.encode_utf16().collect::<Vec<_>>();
+            if value.len() <= 256 && r.glyphs.len() == 1 {
+                let first = &r.glyphs[0];
+                slot = Some(font.reading(&mut self.file, first.id, text(first)?, &value));
+            }
+        }
+        if let Some(slot) = slot {
+            writeln!(data, "BT /I{}_{slot} {} Tf", r.run.font.index(), Num(r.run.size))?;
+        } else {
+            writeln!(data, "BT /F{} {} Tf", r.run.font.index(), Num(r.run.size))?;
+        }
+        // A reading supplied by a CMap needs no second copy. Restoring
+        // text by ActualText alone must happen after Tf, otherwise
+        // consumers can infer a line break from the previous font size.
+        let text_start = data.len();
+        let em = f64::from(r.face.metrics().units_per_em);
+        // Keep the VDT positions authoritative. Relative PDF offsets can
+        // encode horizontal spacing, including kerning and justification.
+        // Leave raised marks and rotations on independent text matrices.
+        let mut glyphs = r.glyphs;
+        while let Some(first) = glyphs.first() {
+            let [a, b, c, d, x, y] = r.placement(first).0;
+            let [a, b, c, d] = [a, b, c, d].map(|v| Num(v * em / r.run.size));
+            write!(data, "{a} {b} {c} {d} {} {} Tm ", Num(x), Num(y))?;
+            let n = if r.run.rotation == 0 && a.0 > 0. {
+                glyphs.iter().take_while(|g| g.origin.y == first.origin.y).count()
+            } else {
+                1
+            };
+            let (row, rest) = glyphs.split_at(n);
+            glyphs = rest;
+            data.push_str(if n > 1 { "[<" } else { "<" });
+            for (i, glyph) in row.iter().enumerate() {
+                let logical = text(glyph)?;
+                replacement |= !font.matches_mapping(glyph.id, logical);
+                let cid = font.cid(glyph.id, logical);
+                write!(data, "{cid:04X}")?;
+                if let Some(next) = row.get(i + 1) {
+                    let actual = (next.origin.x - glyph.origin.x) * 1000. / (a.0 * r.run.size);
+                    let adjustment = font.width(glyph.id) - actual;
+                    if adjustment.abs() > 0.000000005 {
+                        write!(data, "> {} <", Num(adjustment))?;
+                    }
+                }
+            }
+            data.push_str(if n > 1 { ">] TJ\n" } else { "> Tj\n" });
+        }
+        // The same GID may represent several source sequences (for
+        // example a compatibility ligature and the letters it encodes).
+        // Supply actual text only where the font's ToUnicode is ambiguous.
+        let inner = matches!(reading, Reading::Restored(_) | Reading::Sole(_));
+        if replacement && slot.is_none() {
+            let logical = match reading {
+                Reading::Detached => "<FEFF>".to_owned(),
+                Reading::Restored(text) | Reading::Sole(text) => string(text),
+                Reading::Original => string(r.text),
+            };
+            data.insert_str(
+                if inner { text_start } else { start },
+                &format!("/Span << /ActualText {logical} >> BDC\n"),
+            );
+            if inner {
+                data.push_str("EMC\n");
+            }
+        }
+        data.push_str("ET\nQ\n");
+        if replacement && !inner {
+            data.push_str("EMC\n")
+        }
+        Ok(font.id)
+    }
+}

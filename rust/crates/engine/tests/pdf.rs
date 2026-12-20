@@ -347,3 +347,71 @@ fn toc_rows_own_one_physical_link_and_one_logical_target() {
         assert_eq!(pdf.matches("/Contents (A bridge ").count(), 1);
     }
 }
+
+#[test]
+#[cfg(feature = "pdf")]
+fn marked_openings_name_whole_words_and_preserve_both_parts_of_a_link() {
+    let config = json!({"layout":{"layoutType":"single"},
+        "paragraphStyles":[{"id":"start","dropCap":{"lines":2,"each":true,"punctuation":"text"}}],
+        "pdfGeneration":{"conformance":["pdfa-2u","pdfua-1"]}});
+    let doc = view(
+        ":::paragraphs{style=start}\n[Riverside](https://example.org/river) station is near the bridge.\n\nA small child waits there.\n\n«Inside the station is a model train.»\n\nB\n:::",
+        config,
+    );
+    let bytes = doc.export(Format::Pdf).unwrap().bytes;
+    assert_eq!(bytes, doc.export(Format::Pdf).unwrap().bytes);
+    let data = inspect(&bytes);
+    let spans =
+        data.lines().filter(|line| line.contains("/S /Span ") && line.contains("/ActualText ")).collect::<Vec<_>>();
+    assert_eq!(spans.len(), 3);
+    for word in ["(Riverside)", "(A )", "<FEFF00AB0049006E0073006900640065>"] {
+        let hit = spans.iter().find(|line| line.contains(&format!("/ActualText {word}"))).expect("a marked first word");
+        assert!(hit.contains("/MCID"));
+    }
+    assert_eq!(data.matches("/Subtype /Link").count(), 2);
+    assert_eq!(data.matches("/S /Link ").count(), 1);
+    assert_eq!(data.matches("/URI (https://example.org/river)").count(), 2);
+}
+#[test]
+#[cfg(feature = "pdf")]
+fn conflicting_initials_can_share_every_embedded_outline() {
+    // All four restored words use the same second glyph. The second
+    // occurrence of each prefix must reuse the corresponding mapping.
+    let doc = view(
+        ":::paragraphs{style=start}\nBall comes first.\n\nHall comes next.\n\nBall again.\n\nHall again.\n:::",
+        json!({
+            "paragraphStyles":[{"id":"start","dropCap":{"lines":2,"each":true}}],
+            "pdfGeneration":{"conformance":["pdfa-2u","pdfua-1"]}
+        }),
+    );
+    let bytes = doc.export(Format::Pdf).unwrap().bytes;
+    let data = inspect(&bytes);
+    assert_eq!(data.matches("/ActualText (Ball)").count(), 2);
+    assert_eq!(data.matches("/ActualText (Hall)").count(), 2);
+    assert_eq!(data.matches("/Subtype /Type0 ").count(), 3);
+    assert_eq!(data.matches("/Subtype /CIDFontType2 ").count(), 1);
+    assert_eq!(data.matches("/FontFile2 ").count(), 1);
+}
+
+#[test]
+#[cfg(feature = "pdf")]
+fn replacement_text_cannot_extend_a_hyperlink_beyond_the_authored_span() {
+    let doc = view(
+        ":::paragraphs{style=start}\n[River](https://example.net/)side is near a bridge.\n\nTrain[side](https://example.net/) is another name.\n\nA red train arrived.\n:::",
+        json!({
+            "paragraphStyles":[{"id":"start","dropCap":{"lines":2,"each":true}}],
+            "pdfGeneration":{"conformance":["pdfa-2u","pdfua-1"]}
+        }),
+    );
+    let bytes = doc.export(Format::Pdf).unwrap().bytes;
+    let data = inspect(&bytes);
+    let structure = data.lines().filter(|s| s.contains("/Type /StructElem ")).collect::<Vec<_>>();
+    let actual = |word: &str| structure.iter().filter(|s| s.contains(&format!("/ActualText ({word})"))).count();
+    assert_eq!(actual("River"), 1);
+    assert_eq!(actual("Train"), 1);
+    assert_eq!(actual("side"), 2);
+    assert_eq!(actual("Riverside"), 0);
+    assert_eq!(actual("Trainside"), 0);
+    assert_eq!(actual("A "), 1);
+    assert_eq!(data.matches("/S /Link ").count(), 2);
+}

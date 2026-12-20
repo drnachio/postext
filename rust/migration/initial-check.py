@@ -139,7 +139,7 @@ def native_reading(data):
         assert record["mupdf"]["complete"] and record["paint"] == [], record
         assert record["annotations"] == 2
         for word, owner, mcids in record["span"]:
-            assert owner == ("Link" if word == "Riverside" else "P"), record
+            assert owner == ("/Link" if word == "Riverside" else "/P"), record
             assert mcids >= (1 if word == "A " else 2), record
 
 

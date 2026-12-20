@@ -276,6 +276,26 @@ diagnostic at the affected page and source. See the [API tests](tests/initials.r
 for links, combining marks, positions outside the column, cancellation
 and a fresh comparison after replacement.
 
+A publication reader can call `ReadingItem::initial()` and
+`ReadingItem::initial_separator()` on the item in logical order.
+`Initial::word` includes the authored quote. A stand-alone letter
+can also consume whitespace in its first indent. The separator
+method returns that exact string, including a non-breaking space.
+Use the original `ReadingItem::text` for the whole paragraph.
+
+- Fixed HTML and EPUB carry the placed SVG plus selectable text.
+  The selection layer emits a quote left in the body before the
+  detached letter. Each part keeps its own physical location.
+- Reflowable editions use the original inline spans and a float.
+  The float's relative size and lift survive a reader's change of
+  text size. Line breaks and exact baselines depend on that reader.
+- The optional `pdf` feature reuses the embedded font program. A
+  tagged first word has replacement text under its logical owner.
+  A partial link splits the replacement at the link boundary. A
+  physical initial can have a separate clickable rectangle.
+  Validate the output in the intended reading system. Automated
+  text extraction and PDF profile checks cover different behavior.
+
 ### Capitalization and language features
 
 `ParagraphStyle::small_caps` and inline small caps draw a one-unit

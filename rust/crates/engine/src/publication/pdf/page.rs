@@ -1,10 +1,12 @@
+mod letters;
+mod opening;
 use super::{
     Output,
     file::{Num, Ref, refs, string},
     path,
 };
 use crate::{
-    Brush, Command, Error, Group, Inline, Letters, Owner, PlacedLine, Rect, Result, Transform, Winding,
+    Brush, Command, Error, Group, Inline, Owner, PlacedLine, Rect, Result, Transform, Winding,
     publication::book::external,
 };
 use std::fmt::Write;
@@ -160,6 +162,11 @@ impl<'a> Output<'a> {
                 let f = self.book.view.fragment(location).ok_or(Error::InvalidPosition)?;
                 p.state.item = self.book.locate(f, location);
                 p.state.tag = p.state.item.and_then(|i| self.tags.item(i));
+                if let (Some(i), Some(root), Some(cap)) =
+                    (p.state.item, p.state.tag, f.opening.as_deref().and_then(|o| o.initial.as_ref()))
+                {
+                    self.plan_opening(i, root, cap)?;
+                }
                 if self.target.press.is_none()
                     && let Some(i) = p.state.item
                     && let Some(target) = self.book.contents_target(i)
@@ -400,101 +407,5 @@ impl<'a> Output<'a> {
         } else {
             format!(" /Dest [{} {dest}]", self.pages[page])
         }
-    }
-    fn letters(&mut self, p: &mut Page<'a>, r: Letters<'a>) -> Result<()> {
-        if p.state.widget || r.glyphs.is_empty() {
-            return Ok(());
-        }
-        let line = p.state.line.ok_or_else(|| Error::Export("glyphs outside a line".into()))?;
-        let mut node = p.state.tag;
-        if !p.state.nested
-            && let (Some(i), Some(k)) = (p.state.item, r.run.hyperlink_span().or(r.run.span))
-            && let Some(target) = self.link(i, line.role, k as usize)
-        {
-            let span = k as usize;
-            node = self.tags.inline(node, span, "Link");
-            let start = r.run.start;
-            let rect = if line.line.writing.vertical() {
-                Rect::new(r.origin.x, r.origin.y + start, line.line.height, r.run.advance)
-            } else {
-                Rect::new(r.origin.x + start, r.origin.y, r.run.advance, line.line.height)
-            };
-            let rect = p.state.map.bounds(rect);
-            if let Some(last) = p.links.last_mut().filter(|l| l.row == p.row && l.item == i && l.span == span) {
-                last.rect = last.rect.union(rect);
-                last.text.push_str(r.text)
-            } else {
-                p.links.push(Link { node, span, item: i, rect, target, text: r.text.to_string(), row: p.row })
-            }
-        }
-        if p.open_tag != Some(node) {
-            p.close_text(self.target.tagged);
-            self.tags.begin(&mut p.data, node, p.index, p.id)?;
-            p.open_tag = Some(node);
-        }
-        self.paint_glyphs(&mut p.data, &p.units, r)?;
-        Ok(())
-    }
-}
-
-impl<'a> Output<'a> {
-    /// Share the positioned text path between page content and the
-    /// replaceable appearance of an editable form widget.
-    pub(super) fn paint_glyphs(&mut self, data: &mut String, units: &[u16], r: Letters<'_>) -> Result<Ref> {
-        let face = self.book.view.fonts().get(r.run.font).ok_or_else(|| Error::InvalidFont("PDF run face".into()))?;
-        let font = self.fonts.select(&mut self.file, r.run.font, face)?;
-        let text = |g: &crate::Glyph| {
-            units
-                .get(g.cluster as usize..g.cluster_end as usize)
-                .ok_or_else(|| Error::Export("invalid glyph cluster in PDF".into()))
-        };
-        let mut replacement = r.run.rtl() || r.glyphs.windows(2).any(|g| g[0].cluster == g[1].cluster);
-        let start = data.len();
-        data.push_str("q\n");
-        self.inks.set(data, r.run.color, false, false)?;
-        writeln!(data, "BT /F{} {} Tf", r.run.font.index(), Num(r.run.size))?;
-        let em = f64::from(r.face.metrics().units_per_em);
-        // Keep the VDT positions authoritative. Relative PDF offsets can
-        // encode horizontal spacing, including kerning and justification.
-        // Leave raised marks and rotations on independent text matrices.
-        let mut glyphs = r.glyphs;
-        while let Some(first) = glyphs.first() {
-            let [a, b, c, d, x, y] = r.placement(first).0;
-            let [a, b, c, d] = [a, b, c, d].map(|v| Num(v * em / r.run.size));
-            write!(data, "{a} {b} {c} {d} {} {} Tm ", Num(x), Num(y))?;
-            let n = if r.run.rotation == 0 && a.0 > 0. {
-                glyphs.iter().take_while(|g| g.origin.y == first.origin.y).count()
-            } else {
-                1
-            };
-            let (row, rest) = glyphs.split_at(n);
-            glyphs = rest;
-            data.push_str(if n > 1 { "[<" } else { "<" });
-            for (i, glyph) in row.iter().enumerate() {
-                let logical = text(glyph)?;
-                replacement |= !font.matches_mapping(glyph.id, logical);
-                let cid = font.cid(glyph.id, logical);
-                write!(data, "{cid:04X}")?;
-                if let Some(next) = row.get(i + 1) {
-                    let actual = (next.origin.x - glyph.origin.x) * 1000. / (a.0 * r.run.size);
-                    let adjustment = font.width(glyph.id) - actual;
-                    if adjustment.abs() > 0.000000005 {
-                        write!(data, "> {} <", Num(adjustment))?;
-                    }
-                }
-            }
-            data.push_str(if n > 1 { ">] TJ\n" } else { "> Tj\n" });
-        }
-        // The same GID may represent several source sequences (for
-        // example a compatibility ligature and the letters it encodes).
-        // Supply actual text only where the font's ToUnicode is ambiguous.
-        if replacement {
-            data.insert_str(start, &format!("/Span << /ActualText {} >> BDC\n", string(r.text)));
-        }
-        data.push_str("ET\nQ\n");
-        if replacement {
-            data.push_str("EMC\n")
-        }
-        Ok(font.id)
     }
 }

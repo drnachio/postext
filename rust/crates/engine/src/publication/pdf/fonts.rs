@@ -39,6 +39,7 @@ impl<'a> Fonts<'a> {
                     subset: face.embedding().subset,
                     mapper: GlyphRemapper::new(),
                     text: BTreeMap::new(),
+                    readings: Readings::default(),
                 })
             }
         })
@@ -74,6 +75,7 @@ impl<'a> Fonts<'a> {
             subset: false,
             mapper: GlyphRemapper::new(),
             text: BTreeMap::new(),
+            readings: Readings::default(),
         };
         // The entire cmap stays in the embedded SFNT. Give fill software
         // a reverse Unicode map for BMP text as well. Use bounded point
@@ -106,7 +108,11 @@ impl<'a> Fonts<'a> {
     pub fn write(self, file: &mut File, old: bool, cancel: &CancellationToken) -> Result<Ref> {
         let mut resources = String::from("<<");
         for (alias, primary) in self.aliases {
-            write!(resources, " /F{} {}", alias.index(), self.text[&primary].id)?;
+            let font = &self.text[&primary];
+            write!(resources, " /F{} {}", alias.index(), font.id)?;
+            for (slot, (reference, _)) in font.readings.maps.iter().enumerate() {
+                write!(resources, " /I{}_{slot} {reference}", alias.index())?;
+            }
         }
         for (id, font) in self.text {
             cancel.check()?;
@@ -129,6 +135,31 @@ impl<'a> Fonts<'a> {
         file.add(&resources)
     }
 }
+/// One page font can use the same embedded CIDFont with several logical
+/// readings of a CID. No extra font program, widths or outlines are embedded.
+/// The nth conflicting reading of each CID goes into the nth sparse CMap.
+#[derive(Default)]
+struct Readings {
+    slots: BTreeMap<u16, BTreeMap<Vec<u16>, usize>>,
+    maps: Vec<(Ref, BTreeMap<u16, Vec<u16>>)>,
+}
+
+impl Readings {
+    fn register(&mut self, file: &mut File, cid: u16, text: &[u16]) -> usize {
+        let options = self.slots.entry(cid).or_default();
+        if let Some(&slot) = options.get(text) {
+            return slot;
+        }
+        let slot = options.len();
+        if slot == self.maps.len() {
+            self.maps.push((file.reserve(), BTreeMap::new()));
+        }
+        options.insert(text.to_vec(), slot);
+        self.maps[slot].1.insert(cid, text.to_vec());
+        slot
+    }
+}
+
 pub(super) struct Font<'a> {
     pub id: Ref,
     face: &'a FontFace,
@@ -136,6 +167,7 @@ pub(super) struct Font<'a> {
     subset: bool,
     mapper: GlyphRemapper,
     text: BTreeMap<u16, Vec<u16>>,
+    readings: Readings,
 }
 fn tag(mut ordinal: usize) -> String {
     let mut tag = String::with_capacity(7);
@@ -168,20 +200,25 @@ impl Font<'_> {
         }
         cid
     }
-    fn unicode(&self) -> Result<String> {
+    /// Give a single cluster another logical reading on this occurrence.
+    pub fn reading(&mut self, file: &mut File, gid: u16, normal: &[u16], logical: &[u16]) -> usize {
+        let cid = self.cid(gid, normal);
+        self.readings.register(file, cid, logical)
+    }
+    fn unicode(mapping: &BTreeMap<u16, Vec<u16>>) -> Result<String> {
         let mut s = String::from(
             "/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n/CMapName /Adobe-Identity-UCS def\n/CMapType 2 def\n1 begincodespacerange\n<0000> <FFFF>\nendcodespacerange\n",
         );
-        for (i, (cid, units)) in self.text.iter().enumerate() {
+        for (i, (cid, units)) in mapping.iter().enumerate() {
             if i % 100 == 0 {
-                writeln!(s, "{} beginbfchar", (self.text.len() - i).min(100))?
+                writeln!(s, "{} beginbfchar", (mapping.len() - i).min(100))?
             }
             write!(s, "<{cid:04X}> <")?;
             for u in units {
                 write!(s, "{u:04X}")?
             }
             s.push_str(">\n");
-            if i % 100 == 99 || i + 1 == self.text.len() {
+            if i % 100 == 99 || i + 1 == mapping.len() {
                 s.push_str("endbfchar\n")
             }
         }
@@ -270,10 +307,18 @@ impl Font<'_> {
         }
         descriptor.push_str(" >>");
         let desc = file.add(&descriptor)?;
-        let unicode = file.stream("", self.unicode()?.as_bytes(), true)?;
+        let unicode = file.stream("", Self::unicode(&self.text)?.as_bytes(), true)?;
         let cid=file.add(&format!("<< /Type /Font /Subtype /{kind} /BaseFont {base} /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor {desc} /DW 1000 /W [{widths} ]{map} >>"))?;
         let suffix = if cff { "-Identity-H" } else { "" };
-        file.write(self.id,&format!("<< /Type /Font /Subtype /Type0 /BaseFont {base}{suffix} /Encoding /Identity-H /DescendantFonts [{cid}] /ToUnicode {unicode} >>"))
+        let write_font = |file: &mut File, id: Ref, map: Ref| {
+            file.write(id,&format!("<< /Type /Font /Subtype /Type0 /BaseFont {base}{suffix} /Encoding /Identity-H /DescendantFonts [{cid}] /ToUnicode {map} >>"))
+        };
+        write_font(file, self.id, unicode)?;
+        for (reference, map) in &self.readings.maps {
+            let reading = file.stream("", Self::unicode(map)?.as_bytes(), true)?;
+            write_font(file, *reference, reading)?;
+        }
+        Ok(())
     }
 }
 fn subset_face(face: &FontFace, mapper: &GlyphRemapper) -> Result<Vec<u8>> {
