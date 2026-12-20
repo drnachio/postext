@@ -4826,3 +4826,31 @@ check the default ceiling, repeated measures beside changing ones,
 a long split child, a late edit, cancellation, old snapshots and
 a fresh composition. Keep the 1.x tests as an independent measure
 of editorial fidelity.
+
+## Editing a linked story across hosts (#2499)
+
+Run the [session replay](session-diff.mjs) with `--idml-import`
+and `--browser`. The [linked edit cases](composed/session-linked.mjs)
+pair 15 active revisions and the same 15 sources opened fresh.
+Compare every page with glyphs, UTF-8 caret, UTF-16 edit ranges,
+preview, invalidation, convergence counts and diagnostics. Only
+the handle-local revision number is removed for comparisons
+against the fresh page and caret. All emitted fields are compared
+when replaying the same requests across runtimes.
+
+The 10 local cases cover equal, growing and shrinking measures,
+a third width, centering, rotation, RTL, both vertical page axes
+and vertical frames. The five publication cases cover the default
+limit with overset, continuation marks, a break at a different
+width, a changed line count and an unavailable glyph. Each local
+edit replaces one page. The three-width case counts five paragraph
+measurements. The public Rust tests also compare consecutive edits
+on one handle, including recovery from a forced overflow.
+
+With `0dc04abcf`, Node native, WASM, Python, Chromium and Web Worker
+agree on 849 sessions, 7,421 replies and 3,615,772 bytes of binary
+results. Release WASM and the Node addon also match all 327 pinned
+page projections with 1,429 pages and 11,562 lines. The C executable
+runs with an empty PATH. All 47 Python tests pass. Workspace,
+all-feature and guide runs pass 757, 621 and 53 tests respectively.
+See [costs by slot](BENCHMARKS.md#retained-edits-in-both-linked-frames-2499).
