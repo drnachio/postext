@@ -1,0 +1,276 @@
+//! Apply a mapped Word review to an immutable project. The primary key is
+//! the chapter file id, independent of order. Neither a Word style nor a
+//! visible paragraph number is a source address.
+mod diff;
+mod equation;
+mod fragment;
+mod marks;
+mod merge;
+
+use super::{CancellationToken, Diagnostic, Document, Index, Record, Result, Value, WordDocument, invalid, map};
+use crate::Offset;
+use std::collections::BTreeSet;
+use std::ops::Range;
+
+/// The Word edition declared by a verified Postext export map.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WordVariant {
+    /// Neutral, editable manuscript.
+    Semantic,
+    /// Editable manuscript using the book design.
+    Formatted,
+    /// Page-anchored text frames.
+    Facsimile,
+}
+/// Kind of contribution in a returned Word file.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ChangeKind {
+    /// Visible text or an editable equation.
+    Text,
+    /// Inline marks.
+    Format,
+    /// Paragraph boundary.
+    Paragraph,
+    /// A tracked insertion or deletion in the accepted view.
+    Tracked,
+}
+/// Disposition of a proposed source change.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ChangeStatus {
+    /// Applied in the returned revision.
+    Applied,
+    /// Competes with another edit, or no longer has a matching target.
+    Conflict,
+    /// Protected or unverified content. The original source is retained.
+    Rejected,
+}
+/// An individual contribution. Applied coordinates refer to the current
+/// input document before applying this batch. Conflicts and rejections use
+/// coordinates from the export-time snapshot.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Change {
+    /// Stable filename, even if the chapter is no longer present.
+    pub chapter: String,
+    /// Inclusive UTF-8 and UTF-16 boundary.
+    pub start: Offset,
+    /// Exclusive UTF-8 and UTF-16 boundary.
+    pub end: Offset,
+    /// Previous Markdown, or visible text for a protected generated label.
+    pub before: String,
+    /// Proposed replacement.
+    pub after: String,
+    /// Source of the contribution.
+    pub kind: ChangeKind,
+    /// Whether the contribution is included in the returned book.
+    pub status: ChangeStatus,
+    /// Machine-readable explanation for unresolved changes.
+    pub reason: Option<&'static str>,
+}
+/// A review annotation placed on the supplied book before applying edits.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Comment {
+    /// Chapter filename.
+    pub chapter: String,
+    /// Inclusive boundary.
+    pub start: Offset,
+    /// Exclusive boundary.
+    pub end: Offset,
+    /// Reviewer attribution, when included in the package.
+    pub author: Option<String>,
+    /// Visible annotation text.
+    pub text: String,
+}
+/// A proposed book and the disposition of its edits. Discarding a
+/// revision leaves the current document intact.
+#[derive(Clone)]
+pub struct Revision {
+    /// Project with the accepted changes, sharing all unaffected chapters.
+    pub document: Document,
+    /// Edition the reviewer received.
+    pub variant: WordVariant,
+    /// Export-time identifier. This is a label, not a signature.
+    pub export_id: String,
+    /// Individual changes, including rejected edits and conflicts.
+    pub changes: Vec<Change>,
+    /// Historical code listings recovered from matching whole-line
+    /// offsets when the writer recorded a pre-expansion range.
+    pub recovered_code_ranges: usize,
+    /// Annotations that could be placed on the input source.
+    pub comments: Vec<Comment>,
+    /// Findings including unsupported and unanchored material.
+    pub diagnostics: Vec<Diagnostic>,
+}
+impl Revision {
+    /// True if at least one change was applied.
+    pub fn changed(&self) -> bool {
+        self.changes.iter().any(|e| e.status == ChangeStatus::Applied)
+    }
+}
+impl WordDocument {
+    /// Compare the embedded version 1 review map with this document and
+    /// return a proposed revision. No filesystem operation occurs.
+    pub fn apply(&self, current: &Document) -> Result<Revision> {
+        self.apply_with(current, &CancellationToken::new())
+    }
+    /// Apply a mapped review with cooperative cancellation. A missing map,
+    /// malformed source address or inconsistent anchor is an error. Read
+    /// the returned outcomes before adopting the proposed document.
+    pub fn apply_with(&self, current: &Document, cancel: &CancellationToken) -> Result<Revision> {
+        cancel.check()?;
+        let source = self.review.source.as_ref().ok_or_else(|| invalid("missing Postext export map"))?;
+        if self.review.damaged {
+            return Err(invalid("ambiguous or incomplete review bookmarks"));
+        }
+        let variant = match (source["variant"].as_str(), source["design"].as_str()) {
+            (Some("semantic"), Some("book")) => WordVariant::Formatted,
+            (Some("semantic"), Some("plain") | None) => WordVariant::Semantic,
+            (Some("formatted"), _) => WordVariant::Facsimile,
+            _ => return Err(invalid("unknown Word design")),
+        };
+        let mut result = Revision {
+            document: current.clone(),
+            variant,
+            export_id: string(&source["exportId"])?.into(),
+            changes: vec![],
+            recovered_code_ranges: 0,
+            comments: vec![],
+            diagnostics: self.diagnostics.clone(),
+        };
+        if self.review.unmapped != 0 {
+            result.diagnostics.push(Diagnostic::warning(
+                "docxUnmapped",
+                format!("{} unanchored paragraphs were left out", self.review.unmapped),
+            ));
+        }
+        let mut bases = chapters(source)?;
+        let mut ids = BTreeSet::new();
+        let mut missing = 0;
+        // LibreOffice may rename the only bookmark in a note. A copy
+        // made by the reviewer uses the same suffix. Never substitute
+        // one for a surviving original, or choose between two copies.
+        let mut renamed = std::collections::BTreeMap::new();
+        for (name, record) in &self.review.records {
+            if let Some((id, n)) = name.rsplit_once("_Copy_")
+                && !n.is_empty()
+                && n.bytes().all(|b| b.is_ascii_digit())
+                && !self.review.records.contains_key(id)
+            {
+                renamed.entry(id).and_modify(|v| *v = None).or_insert(Some(record));
+            }
+        }
+        let mut matched = 0;
+        for f in array(&source["fragments"])? {
+            cancel.check()?;
+            let id = string(&f["id"])?;
+            if id.is_empty() || id.len() > 40 || !ids.insert(id) {
+                return Err(invalid("invalid or duplicate fragment id"));
+            }
+            let Some(record) =
+                self.review.records.get(id).or_else(|| renamed.get(id).copied().flatten()).filter(|r| r.complete)
+            else {
+                missing += 1;
+                continue;
+            };
+            matched += 1;
+            match f["target"]["kind"].as_str() {
+                Some("markdown") => {
+                    let index = number(&f["target"]["chapter"])?;
+                    let ch = bases.get_mut(index).ok_or_else(|| invalid("unknown review chapter"))?;
+                    ch.fragments.push((f, record));
+                }
+                Some("generated") => {
+                    if !fragment::unchanged(string(&f["text"])?, &record.text, variant == WordVariant::Facsimile) {
+                        result.diagnostics.push(Diagnostic::warning(
+                            "docxGeneratedReview",
+                            format!("Ignored changed generated label in fragment {id}"),
+                        ));
+                    }
+                }
+                Some("resource") => {
+                    if !fragment::unchanged(string(&f["text"])?, &record.text, variant == WordVariant::Facsimile) {
+                        result.diagnostics.push(Diagnostic::warning(
+                            "docxResourceReview",
+                            format!("Resource edit in fragment {id} needs manual review"),
+                        ));
+                    }
+                }
+                _ => return Err(invalid("unknown review target")),
+            }
+        }
+        if missing > 0 {
+            result.diagnostics.push(Diagnostic::warning(
+                "docxLostBookmarks",
+                format!("{missing} missing source bookmarks. Unanchored source was preserved"),
+            ));
+        }
+        if self.review.records.len() > matched {
+            result
+                .diagnostics
+                .push(Diagnostic::warning("docxExtraBookmarks", "Ignored source bookmarks absent from the export map"));
+        }
+        let current_ids: Index<_> = current.chapters().enumerate().map(|(i, c)| (c.file.to_string(), i)).collect();
+        for chapter in bases {
+            cancel.check()?;
+            let index = current_ids.get(chapter.id).copied();
+            let plans = fragment::plan(&chapter, variant, cancel, &mut result.diagnostics)?;
+            result.recovered_code_ranges += plans.recovered;
+            merge::place(current, index, &chapter, plans, &self.review, &mut result, cancel)?;
+        }
+        if result.comments.len() < self.review.comments.len() {
+            result
+                .diagnostics
+                .push(Diagnostic::warning("docxCommentRange", "Some comments could not be placed safely"));
+        }
+        cancel.check()?;
+        Ok(result)
+    }
+}
+struct Base<'a> {
+    id: &'a str,
+    text: &'a str,
+    fragments: Vec<(&'a Value, &'a Record)>,
+}
+fn chapters(map: &Value) -> Result<Vec<Base<'_>>> {
+    let meta = array(&map["chapters"])?;
+    let source = array(&map["snapshot"]["chapters"])?;
+    if meta.len() != source.len() || meta.is_empty() {
+        return Err(invalid("missing review chapter snapshots"));
+    }
+    let mut ids = BTreeSet::new();
+    let mut out = Vec::with_capacity(meta.len());
+    for (spec, data) in meta.iter().zip(source) {
+        let id = string(&spec["id"])?;
+        let text = string(&data["markdown"])?;
+        if id.is_empty() || !ids.insert(id) || id != string(&data["id"])? || map::hash(text) != string(&spec["hash"])? {
+            return Err(invalid("inconsistent chapter snapshot"));
+        }
+        out.push(Base { id, text, fragments: vec![] });
+    }
+    Ok(out)
+}
+fn array(v: &Value) -> Result<&[Value]> {
+    v.as_array().map(Vec::as_slice).ok_or_else(|| invalid("expected review array"))
+}
+fn number(v: &Value) -> Result<usize> {
+    v.as_u64().and_then(|n| usize::try_from(n).ok()).ok_or_else(|| invalid("invalid source offset"))
+}
+fn string(v: &Value) -> Result<&str> {
+    v.as_str().ok_or_else(|| invalid("expected review string"))
+}
+fn utf16(v: &[u16]) -> Result<String> {
+    String::from_utf16(v).map_err(|_| invalid("split UTF-16 scalar"))
+}
+
+#[derive(Default)]
+struct Plans {
+    recovered: usize,
+    original: Vec<u16>,
+    edits: Vec<Edit>,
+    comments: Vec<(String, Range<usize>)>,
+}
+struct Edit {
+    at: Range<usize>,
+    text: String,
+    kind: ChangeKind,
+    reject: Option<(&'static str, String)>,
+}

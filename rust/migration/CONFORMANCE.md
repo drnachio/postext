@@ -1448,3 +1448,64 @@ insertions, deletions, split runs, line and paragraph breaks, formatting,
 a changed equation, math properties alone, an edit to a generated
 reference, a tracked replacement and a comment after a local insertion.
 The fixtures retain the original compressed source and map.
+
+### Native Word revisions
+
+The [reader probe](#native-word-import) compares revisions by default.
+The `--visible-only` flag on the Python comparator isolates the original
+conversion measurement. Repeat the command with `controls="$out/review-wasm"`
+for the [extended inputs](#word-review-controls). The probe receives
+case identifiers and the current chapter texts. Only the comparator
+knows the expected changes, final book, comments and dispositions.
+
+All 102 mapped returns in the first group and the additional 48 match.
+They contain 84 change records, comprising 68 ordinary replacements,
+six formatting changes, two paragraph edits, two tracked edits, four
+conflicts and two protected labels. The two comment ranges also match.
+The 14 older templates in each group exercise visible import only.
+Repeating the operations on 40 native editable packages gave 130 exact
+returns, including their 90 edited copies.
+
+A separate LibreOffice 26.8.2.2 save of those 40 native exports in a
+fresh profile produced zero mapped edits and zero review diagnostics.
+Both readers agree on the visible result of each save. Four links
+gained a trailing slash and two list sequences restarted in the visible
+conversion compared to the initial packages. The original source
+remained identical. [#2455](https://github.com/drnachio/postext/issues/2455)
+tracks the explicit soft hyphen element. One unique renamed bookmark
+may replace a missing original in a note. Surviving originals take
+precedence over copies. The tests cover damaged and ambiguous anchors,
+invalid offsets, field caches and boundaries inside surrogate pairs.
+
+An independent whole-book comparison can capture packages during the
+existing slow integration test. Use a fresh directory with several GiB
+of free space. It contains complete manuscript text and must be treated
+as private. Each JSON record is created only after all Word edits of
+the corresponding book have passed the original round trip.
+
+```sh
+corpus=$(mktemp -d)
+(cd packages/postext && WORD_CORPUS=1 WORD_CORPUS_RECORD="$corpus" \
+  pnpm exec vitest run src/word/integration/corpus.test.ts)
+cargo build --manifest-path rust/Cargo.toml --release --locked \
+  -p postext-engine --example word_corpus
+PATH=/nonexistent rust/target/release/examples/word_corpus "$corpus" semantic \
+  > "$out/semantic-returns.ndjson"
+```
+
+For the editable writer this yielded 664 books and 1,586 returns.
+Every operation matched the original editor records. The probe also
+checks source independently by applying the recorded word replacement
+to the original chapter and comparing all chapters. The 12 guide
+editions contain 768 historical offsets, each independently identified
+by its own contiguous source address. Regenerating them after
+[#2456](https://github.com/drnachio/postext/issues/2456) removed every
+recovery and preserved all 115 results. The old packages were kept.
+
+The first 634 page-positioned books (1,108 returns) also matched. The
+raw map calls this variant `formatted`. Its labels can have repeated
+paint addresses and its layout can change paragraph alignment at a
+line boundary. Unverified painted characters are protected. Native
+format reconstruction in this variant, arbitrary resource edits,
+missing-map recovery, moved sections and all third-party Word
+transformations remain outside this equivalence claim.

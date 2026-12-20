@@ -1476,3 +1476,30 @@ the whole test process, not an isolated cost per file.
 These are short controls. Do not extrapolate to whole books. A first
 run before sharing the preflight image header reader gave 0.166 ms at
 the median for the styled file.
+
+### Native Word revisions
+
+The [probe](CONFORMANCE.md#native-word-revisions) measures opening
+the package again and applying its embedded review to a resident
+document. Each observation excludes disk and fixture construction.
+The earlier read-only probe did not include this operation. These
+are milliseconds at p50/95/99 over 101 runs on the same M4. The
+[raw observations](baseline/word-review-rust.json) retain the separate
+read and conversion costs. The native run overlapped the long corpus
+recording. Do not interpret small differences in tail latency as a
+binding cost. Its process peak was 7,408 KiB.
+
+| Input | Rust read and apply |
+| --- | ---: |
+| Semantic marks | 0.1145/0.1535/0.2042 |
+| Book marks | 0.1250/0.1375/0.2723 |
+| Facsimile marks | 0.1622/0.2006/0.2656 |
+| Edited book marks | 0.1271/0.1381/0.1732 |
+
+For the edited input the two [earlier host medians](#word-reading-before-native-import)
+were 0.345 and 0.327 ms. These are small review packets. The corpus
+replay measures read and apply individually per file in microseconds.
+Its first full semantic run processed 1,586 returns in 45.87 seconds
+including test I/O and checks with a 599,195,648-byte process peak.
+Those returns have different sizes and content. They are not repeated
+measurements of one workload.

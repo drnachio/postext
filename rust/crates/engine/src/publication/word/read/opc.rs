@@ -209,6 +209,30 @@ impl<'a> Parts<'a> {
                 Ok(())
             })?;
         }
+        if out.review.source.is_some()
+            && let Some(path) = part(&links, "comments")
+        {
+            self.xml(&path, |_, doc| {
+                for n in doc.root_element().children().filter(|n| super::w(*n, "comment")) {
+                    let Some(id) = super::attr(n, "id") else {
+                        continue;
+                    };
+                    let author = super::attr(n, "author").map(str::to_owned);
+                    let text = n
+                        .children()
+                        .filter(|p| super::w(*p, "p"))
+                        .map(|p| {
+                            p.descendants().filter(|t| super::w(*t, "t")).filter_map(|t| t.text()).collect::<String>()
+                        })
+                        .collect::<Vec<_>>()
+                        .join("\n");
+                    if out.review.comments.insert(id.into(), (author, text)).is_some() {
+                        return Err(invalid("duplicate comment id"));
+                    }
+                }
+                Ok(())
+            })?;
+        }
         self.xml(&main, |this, doc| story::main(this, &links, &mut out, doc.root_element()))?;
         for kind in ["footnotes", "endnotes"] {
             if let Some(path) = part(&links, kind) {

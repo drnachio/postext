@@ -968,3 +968,46 @@ fetched. The project keeps internally referenced picture bytes in
 memory and does not install fonts from an input package. Register
 trusted fonts on the engine before composing. See the [integration
 tests](tests/word_read.rs) for assets, tables, cancellation and limits.
+
+### Review a Word return against an existing project
+
+```rust
+use postext_engine::{CancellationToken, Document, Result};
+use postext_engine::publication::word::{ChangeStatus, Revision, WordDocument};
+
+fn review(current: &Document, returned: &[u8], cancel: &CancellationToken)
+    -> Result<Revision>
+{
+    let doc = WordDocument::open_with(returned, &Default::default(), cancel)?;
+    let revision = doc.apply_with(current, cancel)?;
+    for change in &revision.changes {
+        if change.status != ChangeStatus::Applied {
+            eprintln!("{} {:?} {:?}", change.chapter, change.start, change.reason);
+        }
+    }
+    Ok(revision)
+}
+```
+
+`revision.document` is a new persistent document. Inspect the changes,
+comments and diagnostics before adopting it. A conflict in one chapter
+does not discard independent accepted changes. Applied ranges and
+comments refer to the current input before this batch. Conflicts and
+rejected edits use the embedded export-time chapter. Each boundary
+contains UTF-8 bytes and UTF-16 units. Use the same input to interpret
+every range in the batch.
+
+The original and returned files can live entirely in memory. A version
+1 map and its embedded snapshots are required for `apply`. Chapter
+filenames survive reordering. Text changed since export must match at a
+translated position or the return is reported as a conflict. An export
+id and source digest help detect mismatches but do not authenticate the
+reviewer. Authenticate untrusted returns separately in the application.
+
+The writer leaves page labels to Word via live `PAGEREF` fields. Their
+cached numbers do not replace references in the manuscript. A native
+review can recover an older listing range when its recorded addresses
+identify one complete, identical line of the embedded source. Inspect
+`recovered_code_ranges` for the number of such repairs. See the [review
+tests](tests/word_review.rs) and [coverage](../../migration/CONFORMANCE.md#native-word-revisions)
+for supported operations and omissions.

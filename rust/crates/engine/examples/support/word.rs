@@ -1,0 +1,45 @@
+//! Project ingestion and the legacy edit projection shared by the probes.
+use postext_engine::{
+    Chapter, Document,
+    publication::word::{ChangeKind, ChangeStatus, Revision},
+};
+use serde_json::{Value, json};
+pub fn edits(r: &Revision) -> Vec<Value> {
+    r.changes
+        .iter()
+        .map(|e| {
+            let kind = match e.kind {
+                ChangeKind::Text => "text",
+                ChangeKind::Tracked => "tracked",
+                ChangeKind::Format => "format",
+                ChangeKind::Paragraph => "paragraph",
+            };
+            let status = match e.status {
+                ChangeStatus::Applied => "applied",
+                ChangeStatus::Conflict => "conflict",
+                ChangeStatus::Rejected => "rejected",
+            };
+            let mut item = json!({
+                "start":e.start.utf16, "end":e.end.utf16,
+                "before":e.before, "after":e.after,
+                "kind":kind, "status":status, "chapter":e.chapter
+            });
+            if let Some(reason) = e.reason {
+                item["reason"] = reason.into();
+            }
+            item
+        })
+        .collect()
+}
+
+pub fn project(rows: &[Value]) -> Result<Document, Box<dyn std::error::Error>> {
+    let mut chapters = vec![];
+    for c in rows {
+        chapters.push(Chapter::new(
+            c["id"].as_str().ok_or("chapter id")?,
+            c["title"].as_str().unwrap_or(""),
+            c["markdown"].as_str().ok_or("source")?,
+        ));
+    }
+    Ok(Document::book("Review", "en", chapters, json!({}))?)
+}

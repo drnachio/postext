@@ -12,6 +12,26 @@ const WP: &str = "http://schemas.openxmlformats.org/drawingml/2006/wordprocessin
 const MC: &str = "http://schemas.openxmlformats.org/markup-compatibility/2006";
 
 impl Review {
+    fn current(&self) -> Option<(String, usize)> {
+        let id = self.active.values().next()?;
+        Some((id.clone(), self.records.get(id)?.units))
+    }
+    fn comment(&mut self, n: Node<'_, '_>) {
+        let Some(id) = attr(n, "id") else {
+            return;
+        };
+        let Some((name, index)) = self.current() else {
+            return;
+        };
+        if w(n, "commentRangeStart") {
+            self.comment_at.insert(id.into(), (name, index));
+        } else if let Some((start_id, start)) = self.comment_at.remove(id)
+            && name == start_id
+            && let Some(rec) = self.records.get_mut(&name)
+        {
+            rec.comments.push((id.into(), start, index));
+        }
+    }
     fn boundary(&mut self, n: Node<'_, '_>) {
         let Some(id) = attr(n, "id") else {
             return;
@@ -32,7 +52,45 @@ impl Review {
             r.complete = true;
         }
     }
+    fn field(&mut self, kind: &str) -> Result<()> {
+        match kind {
+            "begin" => {
+                if self.fields.len() >= 96 {
+                    return Err(Error::Limit("Word field nesting"));
+                }
+                self.fields.push(super::Field::default());
+            }
+            "separate" => {
+                if let Some(f) = self.fields.last_mut()
+                    && !f.reading_result
+                {
+                    f.reading_result = true;
+                    let page = f.kind().eq_ignore_ascii_case("PAGEREF");
+                    f.skip = ["XE", "INDEX", "TOC"].iter().any(|k| f.kind().eq_ignore_ascii_case(k));
+                    if page {
+                        self.append("\u{fffc}", None, None);
+                        if let Some(f) = self.fields.last_mut() {
+                            f.skip = true;
+                        }
+                    }
+                }
+            }
+            "end" => {
+                if let Some(f) = self.fields.pop()
+                    && !f.reading_result
+                    && f.kind().eq_ignore_ascii_case("PAGEREF")
+                {
+                    self.append("\u{fffc}", None, None);
+                }
+            }
+            _ => {}
+        }
+        Ok(())
+    }
     fn append(&mut self, text: &str, flags: Option<&Flags>, eq: Option<(String, String)>) {
+        if self.fields.iter().any(|f| !f.reading_result || f.skip) {
+            return;
+        }
         let Some(id) = self.active.values().next() else {
             return;
         };
@@ -57,6 +115,7 @@ impl Review {
         }
     }
     fn close(&mut self) {
+        self.fields.clear();
         if !self.active.is_empty() {
             self.damaged = true;
             self.active.clear();
@@ -126,7 +185,20 @@ impl Reader<'_, '_> {
                     p.list = props::list(pr);
                     p.tabs = props::tabs(pr);
                 }
+                let anchored = !self.out.review.active.is_empty();
+                let before = self.out.review.records.len();
+                if anchored {
+                    self.out.review.append("\u{2029}", None, None);
+                }
                 self.inline(n, &mut p.items, &Flags::default(), depth + 1)?;
+                if self.out.review.source.is_some()
+                    && !anchored
+                    && before == self.out.review.records.len()
+                    && depth == 0
+                    && p.items.iter().any(|r| matches!(r,Item::Text(t,_) if !t.trim().is_empty()))
+                {
+                    self.out.review.unmapped += 1;
+                }
                 out.push(Block::Text(p));
             } else if w(n, "tbl") {
                 let mut rows = vec![];
@@ -209,7 +281,27 @@ impl Reader<'_, '_> {
                 self.inline(n, items, &flags, depth + 1)?;
             } else if w(n, "t") {
                 self.text(items, f, n.text().unwrap_or_default());
-            } else if w(n, "tab") {
+            } else if w(n, "fldChar") {
+                self.out.review.field(attr(n, "fldCharType").unwrap_or_default())?;
+            } else if w(n, "instrText") {
+                if let Some(field) = self.out.review.fields.last_mut() {
+                    field.code.push_str(n.text().unwrap_or_default());
+                }
+            } else if w(n, "fldSimple") {
+                self.out.review.field("begin")?;
+                if let Some(field) = self.out.review.fields.last_mut() {
+                    field.code.push_str(attr(n, "instr").unwrap_or_default());
+                }
+                self.out.review.field("separate")?;
+                self.inline(n, items, f, depth + 1)?;
+                self.out.review.field("end")?;
+            } else if w(n, "sym") {
+                if let Some(symbol) =
+                    attr(n, "char").and_then(|v| u32::from_str_radix(v, 16).ok()).and_then(char::from_u32)
+                {
+                    self.text(items, f, symbol.encode_utf8(&mut [0; 4]));
+                }
+            } else if w(n, "tab") || w(n, "ptab") {
                 self.out.review.append("\t", Some(f), None);
                 items.push(Item::Tab);
             } else if w(n, "noBreakHyphen") {
@@ -249,21 +341,23 @@ impl Reader<'_, '_> {
                 {
                     self.inline(part, items, f, depth + 1)?;
                 }
-            } else if [
-                "ins",
-                "moveTo",
-                "sdt",
-                "sdtContent",
-                "fldSimple",
-                "smartTag",
-                "customXml",
-                "ruby",
-                "rubyBase",
-                "dir",
-                "bdo",
-            ]
-            .iter()
-            .any(|k| w(n, k))
+            } else if w(n, "commentRangeStart") || w(n, "commentRangeEnd") {
+                self.out.review.comment(n);
+            } else if w(n, "ins") || w(n, "moveTo") || w(n, "del") || w(n, "moveFrom") {
+                let before = self.out.review.current();
+                if w(n, "ins") || w(n, "moveTo") {
+                    self.inline(n, items, f, depth + 1)?;
+                }
+                if let Some((name, start)) = before
+                    && let Some((id, end)) = self.out.review.current()
+                    && name == id
+                    && let Some(record) = self.out.review.records.get_mut(&name)
+                {
+                    record.tracked.push((start, end));
+                }
+            } else if ["sdt", "sdtContent", "smartTag", "customXml", "ruby", "rubyBase", "dir", "bdo"]
+                .iter()
+                .any(|k| w(n, k))
             {
                 self.inline(n, items, f, depth + 1)?;
             }

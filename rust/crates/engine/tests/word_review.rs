@@ -1,0 +1,294 @@
+#![cfg(feature = "publication")]
+use base64::{Engine as _, engine::general_purpose::STANDARD};
+use postext_compress::{ZipEntryInput, deflate_raw, inflate_raw, unzip, zip};
+use postext_engine::{
+    CancellationToken, Chapter, Document, Error, Format, Offset,
+    publication::word::{ChangeKind, ChangeStatus, ImportOptions, WordDocument, WordVariant},
+};
+use serde_json::{Value, json};
+const ORIGINAL: &str = "# Dusk\n\nA 🦉 **small** light in *the* garden. [Visit](https://example.net).";
+fn book(source: &str) -> Document {
+    Document::book(
+        "Notebook",
+        "en",
+        vec![Chapter::new("one.md", "First", source), Chapter::new("two.md", "Last", "Other pages.")],
+        json!({}),
+    )
+    .unwrap()
+}
+fn text(book: &Document) -> String {
+    book.chapter(0).unwrap().source.text().into_owned()
+}
+fn export(source: &Document) -> Vec<u8> {
+    source.manuscript().unwrap().export(Format::DocxSemantic).unwrap().bytes
+}
+fn modify(bytes: &[u8], name: &str, f: impl FnOnce(&str) -> String) -> Vec<u8> {
+    let mut entries = unzip(bytes, 16 << 20).unwrap();
+    let data = &mut entries.iter_mut().find(|e| e.name == name.as_bytes()).unwrap().data;
+    let changed = f(std::str::from_utf8(data).unwrap());
+    assert!(changed.as_bytes() != data, "unmodified test part {name}");
+    *data = changed.into_bytes();
+    zip(&entries
+        .iter()
+        .map(|e| ZipEntryInput { name: &e.name, data: &e.data, level: 0, dos_time: 0, dos_date: 0 })
+        .collect::<Vec<_>>())
+}
+fn visible(bytes: &[u8], f: impl FnOnce(&str) -> String) -> WordDocument {
+    WordDocument::open(modify(bytes, "word/document.xml", f)).unwrap()
+}
+fn alter(bytes: &[u8], f: impl FnOnce(&mut Value)) -> Vec<u8> {
+    modify(bytes, "customXml/item1.xml", |xml| {
+        let doc = roxmltree::Document::parse(xml).unwrap();
+        let data = doc.root_element().text().unwrap();
+        let raw = inflate_raw(&STANDARD.decode(data).unwrap(), 1 << 20).unwrap();
+        let mut map: Value = serde_json::from_slice(&raw).unwrap();
+        f(&mut map);
+        xml.replace(data, &STANDARD.encode(deflate_raw(&serde_json::to_vec(&map).unwrap(), 6)))
+    })
+}
+
+#[test]
+fn source_preserving_edits_include_paired_coordinates_and_reapply_cleanly() {
+    let original = book(ORIGINAL);
+    let bytes = export(&original);
+    let doc = visible(&bytes, |xml| xml.replace(">small<", ">silver<").replace(">Visit<", ">Explore<"));
+    let prefix = "Preface 🦊.\n\n";
+    let local = original.replace(0, 0..0, prefix).unwrap();
+    let revision = doc.apply(&local).unwrap();
+    assert!(revision.changed());
+    assert!(revision.diagnostics.is_empty());
+    assert_eq!(revision.variant, WordVariant::Semantic);
+    assert_eq!(revision.changes.len(), 2);
+    let first = &revision.changes[0];
+    assert_eq!(first.status, ChangeStatus::Applied);
+    assert_eq!(first.kind, ChangeKind::Text);
+    assert_eq!(first.start, Offset::len_of("Preface 🦊.\n\n# Dusk\n\nA 🦉 **"));
+    assert_eq!(first.end, first.start + Offset::len_of("small"));
+    assert_eq!(&*local.chapter(0).unwrap().source.slice(first.start.utf8..first.end.utf8).unwrap(), "small");
+    let ours = format!("{prefix}{ORIGINAL}");
+    assert_eq!(text(&revision.document), ours.replace("small", "silver").replace("Visit", "Explore"));
+    assert_eq!(text(&original), ORIGINAL);
+    assert_eq!(text(&local), ours);
+    let again = doc.apply(&revision.document).unwrap();
+    assert!(!again.changed());
+    assert!(again.changes.is_empty());
+}
+#[test]
+fn revisions_preserve_competing_edits_and_bind_by_file_not_order() {
+    let original = book(ORIGINAL);
+    let doc = visible(&export(&original), |xml| xml.replace("small", "bright").replace("Other pages.", "Final pages."));
+    let local = Document::book(
+        "New",
+        "fr",
+        vec![
+            Chapter::new("two.md", "Second", "Other pages."),
+            Chapter::new("one.md", "Moved", ORIGINAL.replace("small", "dim")),
+        ],
+        json!({}),
+    )
+    .unwrap();
+    let rev = doc.apply(&local).unwrap();
+    assert_eq!(rev.changes[0].reason, Some("changed-since-export"));
+    assert_eq!(rev.changes[0].status, ChangeStatus::Conflict);
+    assert_eq!(text(&rev.document), "Final pages.");
+    assert_eq!(rev.document.chapter(1).unwrap().source.text(), ORIGINAL.replace("small", "dim"));
+    let missing = Document::book("New", "fr", vec![Chapter::new("one.md", "First", ORIGINAL)], json!({})).unwrap();
+    let rev = doc.apply(&missing).unwrap();
+    assert_eq!(rev.changes[1].reason, Some("target-missing"));
+    assert_eq!(rev.document.chapter_count(), 1);
+    assert!(text(&rev.document).contains("**bright**"));
+}
+#[test]
+fn tracked_runs_and_mark_boundaries_remain_distinct() {
+    let original = book("One word.\n\nAgain.");
+    let doc = visible(&export(&original), |xml| {
+        xml.replace(r#"<w:r><w:t xml:space="preserve">One word.</w:t></w:r>"#,
+        r#"<w:del w:id="11"><w:r><w:delText>One</w:delText></w:r></w:del><w:ins w:id="12"><w:r><w:t>Two</w:t></w:r></w:ins><w:r><w:t> word.</w:t></w:r>"#)
+        .replace(r#"<w:r><w:t xml:space="preserve">Again.</w:t></w:r>"#,r#"<w:r><w:rPr><w:i/></w:rPr><w:t>Again</w:t></w:r><w:r><w:t>.</w:t></w:r>"#)
+    });
+    let rev = doc.apply(&original).unwrap();
+    assert_eq!(rev.changes.iter().map(|c| c.kind).collect::<Vec<_>>(), [ChangeKind::Tracked, ChangeKind::Format]);
+    assert_eq!(text(&rev.document), "Two word.\n\n*Again*.");
+}
+#[test]
+fn generated_cross_reference_and_missing_anchor_do_not_overwrite_source() {
+    let original = book("# Start {#start}\n\nRead [again](#start) or see :ref{id=\"start\"}.");
+    let bytes = export(&original);
+    let doc = visible(&bytes, |xml| xml.replace("chapter\u{a0}1", "chapter\u{a0}7"));
+    let rev = doc.apply(&original).unwrap();
+    assert_eq!(rev.changes[0].status, ChangeStatus::Rejected);
+    assert_eq!(rev.changes[0].reason, Some("generated"));
+    assert!(!rev.changed());
+    assert_eq!(text(&rev.document), text(&original));
+    let lost = visible(&bytes, |xml| xml.replace("_ptx_0", "_no_0"));
+    let rev = lost.apply(&original).unwrap();
+    assert!(!rev.changed());
+    assert!(rev.diagnostics.iter().any(|d| d.code == "docxLostBookmarks"));
+}
+#[test]
+fn malformed_review_map_is_never_an_edit_instruction() {
+    let original = book("🦉 Secret.");
+    let bytes = export(&original);
+    let corruptions: [fn(&mut Value); 7] = [
+        |v| v["chapters"][0]["hash"] = json!("0"),
+        |v| v["fragments"][0]["range"] = json!([1, 4]),
+        |v| v["fragments"][0]["m"] = json!([0, 18446744073709551615u64]),
+        |v| v["fragments"][0]["m"] = json!([0, 1, 1]),
+        |v| v["fragments"][0]["target"]["chapter"] = json!(99),
+        |v| v["fragments"][0]["text"] = json!("🦉 Hidden."),
+        |v| v["fragments"][1]["id"] = json!("0"),
+    ];
+    for f in corruptions {
+        let damaged = WordDocument::open(alter(&bytes, f)).unwrap();
+        assert!(damaged.apply(&original).is_err());
+    }
+    let partial = visible(&bytes, |xml| xml.replace(r#"<w:bookmarkEnd w:id="2"/>"#, ""));
+    assert!(partial.apply(&original).is_err());
+    assert_eq!(text(&original), "🦉 Secret.");
+}
+#[test]
+fn equation_properties_keep_source_and_real_changes_return_tex() {
+    let source = book("At $x^2 + 1$.\n\nText.");
+    let bytes = export(&source);
+    let props =
+        visible(&bytes, |s| s.replace("<m:sSup><m:e><m:r>", "<m:sSup><m:e><m:r><m:rPr><m:sty m:val=\"i\"/></m:rPr>"));
+    assert!(!props.apply(&source).unwrap().changed());
+    let edit = visible(&bytes, |s| s.replace(">2</m:t>", ">3</m:t>"));
+    let rev = edit.apply(&source).unwrap();
+    assert_eq!(text(&rev.document), "At $x^{3}+1$.\n\nText.");
+    let cancel = CancellationToken::new();
+    cancel.cancel();
+    assert!(matches!(edit.apply_with(&source, &cancel), Err(Error::Cancelled)));
+}
+#[test]
+fn plain_import_cannot_be_substituted_for_a_review() {
+    let old: &[u8] = include_bytes!("../../../../packages/postext/src/word/__fixtures__/old-lantern.docx");
+    let doc = WordDocument::open(old).unwrap();
+    assert!(doc.import(&ImportOptions::default()).is_ok());
+    assert!(doc.apply(&book(ORIGINAL)).is_err());
+}
+
+#[test]
+fn explicit_word_soft_hyphen_and_renamed_note_survive_editor_saves() {
+    let original = book("An **authored\u{ad}hyphen**.[^a]\n\n[^a]: A footnote.");
+    let bytes = export(&original);
+    let saved = modify(&bytes, "word/document.xml", |s| s.replace('\u{ad}', "</w:t><w:softHyphen/><w:t>"));
+    let note = modify(&saved, "word/footnotes.xml", |s| s.replace("_ptx_0\"", "_ptx_0_Copy_1\""));
+    let result = WordDocument::open(&note[..]).unwrap().apply(&original).unwrap();
+    assert!(result.changes.is_empty());
+    assert!(result.diagnostics.is_empty());
+    let corrected = modify(&note, "word/footnotes.xml", |s| s.replace("A footnote.", "A revised footnote."));
+    let doc = visible(&corrected, |s| s.replace(">hyphen<", ">break<"));
+    let result = doc.apply(&original).unwrap();
+    assert_eq!(text(&result.document), "An **authored\u{ad}break**.[^a]\n\n[^a]: A revised footnote.");
+    assert_eq!(result.changes.len(), 2);
+}
+#[test]
+fn copied_bookmarks_cannot_override_a_surviving_original() {
+    let source = book("The first.");
+    let bytes = export(&source);
+    let fake = r#"<w:p><w:bookmarkStart w:id="9001" w:name="_ptx_0_Copy_1"/><w:r><w:t>Unexpected copy.</w:t></w:r><w:bookmarkEnd w:id="9001"/></w:p>"#;
+    let copy = visible(&bytes, |xml| xml.replace("<w:sectPr>", &format!("{fake}<w:sectPr>")));
+    let rev = copy.apply(&source).unwrap();
+    assert!(!rev.changed());
+    assert_eq!(text(&rev.document), "The first.");
+    assert!(rev.diagnostics.iter().any(|d| d.code == "docxExtraBookmarks"));
+}
+
+#[test]
+fn older_listings_require_one_exact_complete_line_to_recover_offsets() {
+    let source = "Introduction paragraph.\n\n```rust\nlet value = 2;\n```";
+    let original = book(source);
+    let bytes = export(&original);
+    let old = alter(&bytes, |v| {
+        let code = &mut v["fragments"][1];
+        assert_eq!(code["role"], "code:rust");
+        assert_eq!(code["text"], "let value = 2;");
+        code["range"] = json!([8, 22]);
+    });
+    let inc = visible(&old, |s| s.replace("let value = 2;", "let value = 3;"));
+    let rev = inc.apply(&original).unwrap();
+    assert_eq!(rev.recovered_code_ranges, 1);
+    assert_eq!(rev.changes.len(), 1);
+    assert_eq!(text(&rev.document), source.replace("2;", "3;"));
+    let wrong = alter(&old, |v| v["fragments"][1]["role"] = json!("body"));
+    assert!(WordDocument::open(wrong).unwrap().apply(&original).is_err());
+    let partial = alter(&old, |v| v["fragments"][1]["range"] = json!([8, 21]));
+    assert!(WordDocument::open(partial).unwrap().apply(&original).is_err());
+    let moved = alter(&old, |v| v["fragments"][1]["m"][0] = json!(10));
+    assert!(WordDocument::open(moved).unwrap().apply(&original).is_err());
+}
+
+#[test]
+fn facsimile_repeated_paint_addresses_never_replace_a_source_character() {
+    let original = book("See [citation] after.");
+    let bytes = export(&original);
+    let painted = alter(&bytes, |v| {
+        v["variant"] = json!("formatted");
+        let frag = &mut v["fragments"][0];
+        frag["text"] = json!("See [1] after.");
+        frag["m"] = json!([0, 5, 4, 1, 4, 1, 14, 7]);
+    });
+    let painted =
+        modify(&painted, "customXml/item1.xml", |s| s.replace("variant=\"semantic\"", "variant=\"formatted\""));
+    let doc = visible(&painted, |s| s.replace("See [citation] after.", "See [2] later."));
+    let rev = doc.apply(&original).unwrap();
+    assert_eq!(rev.variant, WordVariant::Facsimile);
+    assert_eq!(text(&rev.document), "See [citation] later.");
+    assert_eq!(rev.changes.len(), 2);
+    assert_eq!(rev.changes.iter().filter(|v| v.status == ChangeStatus::Rejected).count(), 1);
+    let bad = alter(&painted, |v| v["fragments"][0]["m"][0] = json!(999));
+    assert!(WordDocument::open(bad).unwrap().apply(&original).is_err());
+}
+
+#[test]
+fn dynamic_page_fields_follow_word_layout_without_proposing_page_numbers() {
+    let source = book(
+        "# Start {#start}\n\nRead :ref{id=\"start\" style=pageNumber} and :ref{id=\"start\" style=page}. See :ref{id=\"start\" text=\"Why?\"}.",
+    );
+    let bytes = export(&source);
+    let initial = WordDocument::open(&bytes[..]).unwrap().apply(&source).unwrap();
+    assert!(initial.changes.is_empty());
+    let saved = visible(&bytes, |xml| {
+        assert_eq!(xml.matches(" PAGEREF start \\h ").count(), 2, "{xml}");
+        assert_eq!(xml.matches(r#"w:fldCharType="begin" w:dirty="true""#).count(), 2);
+        assert!(xml.contains("p.\u{a0}</w:t>"));
+        assert!(xml.contains(">Why?</w:t>"));
+        xml.replace(
+            r#"w:fldCharType="separate"/></w:r>"#,
+            r#"w:fldCharType="separate"/></w:r><w:r><w:t>xxxiv</w:t></w:r>"#,
+        )
+    });
+    let updated = saved.apply(&source).unwrap();
+    assert!(updated.changes.is_empty(), "{:?}", updated.changes);
+    assert_eq!(text(&updated.document), text(&source));
+}
+
+#[test]
+fn facsimile_alignment_breaks_do_not_swallow_edits_or_real_paragraphs() {
+    let source = book("One street after.");
+    let bytes = export(&source);
+    let painted = alter(&bytes, |v| {
+        v["variant"] = json!("formatted");
+        let frag = &mut v["fragments"][0];
+        frag["text"] = json!("One\nstreet after.");
+        frag["m"] = json!([0, 3, -1, 1, 4, 13]);
+    });
+    let painted =
+        modify(&painted, "customXml/item1.xml", |s| s.replace("variant=\"semantic\"", "variant=\"formatted\""));
+    let revise = |new: &str| {
+        let doc = visible(&painted, |s| s.replace("One street after.", new));
+        doc.apply(&source).unwrap()
+    };
+    let a = revise("One</w:t></w:r></w:p><w:p><w:r><w:t>street after.");
+    assert!(a.changes.is_empty());
+    let b = revise("One</w:t></w:r></w:p><w:p><w:r><w:t>avenue after.");
+    assert_eq!(text(&b.document), "One avenue after.");
+    assert_eq!(b.changes.len(), 1);
+    assert_eq!(b.changes[0].before, "street");
+    let c = revise("One street</w:t></w:r></w:p><w:p><w:r><w:t> after.");
+    assert_eq!(c.changes.iter().filter(|v| v.kind == ChangeKind::Paragraph).count(), 1);
+    assert_eq!(text(&c.document), "One street\n\n after.");
+    let d = revise("Onestreet after.");
+    assert_eq!(text(&d.document), "Onestreet after.");
+}

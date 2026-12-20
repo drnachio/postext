@@ -2,9 +2,14 @@
 //! identifiers and, for review, the original chapters. Expected text and
 //! expected changes are deliberately not passed to either operation.
 #[cfg(feature = "publication")]
+#[path = "support/word.rs"]
+mod shared;
+#[cfg(feature = "publication")]
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    use postext_engine::publication::word::{ChapterMode, Import, ImportOptions, WordDocument};
+    use postext_engine::Document;
+    use postext_engine::publication::word::{ChapterMode, Import, ImportOptions, Revision, WordDocument, WordVariant};
     use serde_json::{Value, json};
+    use shared::{edits, project};
     use std::{
         env, fs,
         io::{self, BufRead},
@@ -12,6 +17,35 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         sync::Arc,
         time::Instant,
     };
+    fn review(r: &Revision) -> Value {
+        let (variant, writer, design) = match r.variant {
+            WordVariant::Semantic => ("semantic", "semantic", Some("plain")),
+            WordVariant::Formatted => ("formatted", "semantic", Some("book")),
+            WordVariant::Facsimile => ("facsimile", "formatted", None),
+        };
+        let chapters = r
+            .document
+            .chapters()
+            .map(|c| json!({"id":&*c.file,"title":&*c.title,"markdown":c.source.text()}))
+            .collect::<Vec<_>>();
+        let edits = edits(r);
+        let comments = r
+            .comments
+            .iter()
+            .map(|c| {
+                let mut item = json!({"start":c.start.utf16,"end":c.end.utf16,"chapter":c.chapter,"text":c.text});
+                if let Some(author) = &c.author {
+                    item["author"] = author.as_str().into();
+                }
+                item
+            })
+            .collect::<Vec<_>>();
+        let mut value = json!({"variant":variant,"writer":writer,"exportId":r.export_id,"chapters":chapters,"edits":edits,"comments":comments,"changed":r.changed()});
+        if let Some(d) = design {
+            value["design"] = d.into();
+        }
+        value
+    }
     let root = PathBuf::from(env::args_os().nth(1).ok_or("missing input directory")?);
     let bench = env::args().any(|s| s == "--bench");
     let single = ImportOptions { chapters: ChapterMode::Single, ..Default::default() };
@@ -27,6 +61,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         let bytes: Arc<[u8]> = fs::read(root.join(format!("{id}.docx")))?.into();
         let read = || WordDocument::open(bytes.clone());
+        let original = input["chapters"].as_array().map(|r| project(r)).transpose()?;
+        let merge = |source: &Document| read()?.apply(source);
         let a = Instant::now();
         let doc = match read() {
             Ok(doc) => doc,
@@ -40,6 +76,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let c = Instant::now();
         let split = doc.import(&ImportOptions::default())?;
         let d = Instant::now();
+        let outcome = original.as_ref().map(merge).transpose();
+        let e = Instant::now();
         let pictures = one
             .pictures
             .iter()
@@ -56,6 +94,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             "single":chapters(&one),"split":chapters(&split),"pictures":pictures,"tables":tables,
             "skipped":one.skipped_pictures,"headingNotes":one.dropped_heading_notes});
         let mut times = json!({"id":id,"bytes":bytes.len(),"read":ms(a,b),"single":ms(b,c),"split":ms(c,d)});
+        match outcome {
+            Ok(Some(result)) => {
+                times["apply"] = ms(d, e).into();
+                row["result"] = review(&result);
+                row["diagnostics"] = json!(result.diagnostics.iter().map(|d| d.code).collect::<Vec<_>>());
+            }
+            Err(err) => row["reviewError"] = err.to_string().into(),
+            Ok(None) => {}
+        }
         if bench
             && matches!(
                 id,
@@ -73,7 +120,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 let t1 = Instant::now();
                 let fresh = doc.import(&single)?;
                 let t2 = Instant::now();
-                let sample = vec![ms(t, t1), ms(t1, t2)];
+                let mut sample = vec![ms(t, t1), ms(t1, t2)];
+                if let Some(source) = &original {
+                    let applied = merge(source)?;
+                    sample.push(ms(t2, Instant::now()));
+                    assert_eq!(review(&applied), row["result"]);
+                }
                 assert_eq!(chapters(&fresh), row["single"].as_array().unwrap().as_slice());
                 samples.push(sample);
             }

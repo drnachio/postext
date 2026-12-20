@@ -26,6 +26,17 @@ pub(super) fn text_run(xml: &mut String, text: &str, props: &str) -> Result<()> 
     }
     Ok(())
 }
+// Word decides the final page. Emit one field per page reference,
+// retaining the localized words on either side as ordinary styled runs.
+fn page_field(xml: &mut String, bookmark: &str, props: &str) -> Result<()> {
+    let run = format!("<w:r><w:rPr>{props}</w:rPr>");
+    write!(
+        xml,
+        r#"{run}<w:fldChar w:fldCharType="begin" w:dirty="true"/></w:r>{run}<w:instrText xml:space="preserve"> PAGEREF {} \h </w:instrText></w:r>{run}<w:fldChar w:fldCharType="separate"/></w:r>{run}<w:fldChar w:fldCharType="end"/></w:r>"#,
+        Xml(bookmark)
+    )?;
+    Ok(())
+}
 fn properties(span: &Span, style: &str, plain: bool, base: &crate::TextStyle) -> (String, String) {
     let mut r = String::new();
     let mut flags = String::new();
@@ -152,7 +163,8 @@ impl Writer<'_> {
             let mut style = "";
             let mut href = None;
             let mut atom = None;
-            let label;
+            let mut page = None;
+            let mut label;
             let mut visible = raw;
             let reference = matches!(span.role, Inline::Reference(_));
             let anchor;
@@ -170,7 +182,18 @@ impl Writer<'_> {
                         );
                         format!("[{key}]")
                     });
-                    anchor = format!("#{}", key.trim_start_matches('#'));
+                    // Ask the shared resolver for the page position. Only
+                    // a slot that varies with the folio becomes a field.
+                    let name = key.trim_start_matches('#');
+                    if label.contains('?')
+                        && let Some(target) = self.anchors.get(name)
+                        && let Some(known) = s.source.outline.reference_text(key, &span.attrs, |_| Some("\u{fffc}"))
+                        && let Some(at) = label.bytes().zip(known.bytes()).position(|(a, b)| a != b)
+                    {
+                        page = Some((at, target.clone()));
+                        label = known;
+                    }
+                    anchor = format!("#{name}");
                     href = Some(anchor.as_str());
                     visible = &label;
                     atom = Some("ref");
@@ -254,7 +277,14 @@ impl Writer<'_> {
                 text_run(&mut xml, reading, "")?;
                 xml.push_str("</w:rt><w:rubyBase>");
             }
-            text_run(&mut xml, &f.text[from..], &props)?;
+            if let Some((at, target)) = page {
+                let (head, rest) = visible.split_at(at);
+                text_run(&mut xml, head, &props)?;
+                page_field(&mut xml, &target, &props)?;
+                text_run(&mut xml, &rest['\u{fffc}'.len_utf8()..], &props)?;
+            } else {
+                text_run(&mut xml, &f.text[from..], &props)?;
+            }
             if matches!(span.role, Inline::Ruby(..)) {
                 xml.push_str("</w:rubyBase></w:ruby></w:r>");
             }

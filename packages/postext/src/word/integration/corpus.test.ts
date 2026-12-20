@@ -22,6 +22,7 @@ import { initTexToOmml } from '../ommlWrite/index.js';
 import { applyDocxEdits } from '../roundtrip/index.js';
 import type { WordChapterInput } from '../semantic/types.js';
 import { DATE } from './integration.test-helper.js';
+import { recordWordBook } from './record.test-helper.js';
 import { typeOver, wordText } from './wordEdit.test-helper.js';
 
 // @ts-expect-error -- a Node built-in: the package compiles without @types/node.
@@ -255,6 +256,9 @@ async function check(book: CorpusBook, tally: Tally, writer: Writer): Promise<st
   } catch (e) {
     return [`${book.name}: export threw ${String(e)}`];
   }
+  const record = env.WORD_CORPUS_RECORD
+    ? recordWordBook(env.WORD_CORPUS_RECORD, writer === semanticWriter ? 'semantic' : 'formatted', book.name, chapters, bytes)
+    : undefined;
   const plain = applyDocxEdits(bytes, { chapters });
   for (const e of plain.edits) out.push(`${book.name} (no edit): ${e.status} ${e.kind} ${JSON.stringify(e.before)} → ${JSON.stringify(e.after)}${e.chapter ? ` in ${e.chapter}` : ''}`);
   // Chapters the untouched file already fails on, and the edits it already
@@ -288,6 +292,7 @@ async function check(book: CorpusBook, tally: Tally, writer: Writer): Promise<st
       continue;
     }
     const r = applyDocxEdits(edited, { chapters });
+    record?.add(i, edit, edited, r);
     const want = chapters.map((c, j) => (j === i ? c.markdown.slice(0, edit.at) + edit.by + c.markdown.slice(edit.at + edit.word.length) : c.markdown));
     const got = r.chapters.map((c) => c.markdown);
     const fresh = r.edits.filter((e) => !known.has(`${e.chapter}\u0000${e.before}\u0000${e.after}`));
@@ -298,6 +303,7 @@ async function check(book: CorpusBook, tally: Tally, writer: Writer): Promise<st
       out.push(`${book.name} ${ch.id}: ${JSON.stringify(edit.word)} → ${JSON.stringify(edit.by)} gave edits ${JSON.stringify(fresh.map((e) => `${e.status}:${e.before}→${e.after}`))}${where}`);
     }
   }
+  if (!out.length) record?.finish();
   return out;
 }
 

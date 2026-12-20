@@ -5,6 +5,8 @@ mod equations;
 mod inline;
 mod opc;
 mod props;
+mod review;
+pub use review::{Change, ChangeKind, ChangeStatus, Comment, Revision, WordVariant};
 mod story;
 mod targets;
 
@@ -197,13 +199,30 @@ struct Record {
     equations: BTreeMap<usize, (String, String)>,
     runs: Vec<(usize, usize, Flags)>,
     complete: bool,
+    tracked: Vec<(usize, usize)>,
+    comments: Vec<(String, usize, usize)>,
+}
+#[derive(Debug, Default)]
+struct Field {
+    code: String,
+    reading_result: bool,
+    skip: bool,
+}
+impl Field {
+    fn kind(&self) -> &str {
+        self.code.trim_start().split(|c: char| !c.is_ascii_alphabetic()).next().unwrap_or_default()
+    }
 }
 #[derive(Debug, Default)]
 struct Review {
+    fields: Vec<Field>,
     source: Option<Value>,
     records: Index<Record>,
     active: Index<String>,
     damaged: bool,
+    comment_at: Index<(String, usize)>,
+    comments: Index<(Option<String>, String)>,
+    unmapped: usize,
 }
 
 /// An owned, parsed Word file. No temporary file or network location is

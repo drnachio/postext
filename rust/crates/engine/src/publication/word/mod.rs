@@ -12,7 +12,10 @@ mod math;
 mod numbering;
 mod package;
 mod read;
-pub use read::{ChapterMode, Import, ImportOptions, Picture, ReadOptions, Table, WordDocument};
+pub use read::{
+    Change, ChangeKind, ChangeStatus, ChapterMode, Comment, Import, ImportOptions, Picture, ReadOptions, Revision,
+    Table, WordDocument, WordVariant,
+};
 mod styles;
 use super::{ExportOptions, Format, Manuscript, Metadata, Publication};
 use crate::{Diagnostic, Error, Result, Stage, Styles, runtime::Job, xml::Xml};

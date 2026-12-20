@@ -1,0 +1,427 @@
+//! Validate each bounded run map before using it. Source restrictions
+//! travel with visible text so protected labels cannot become free text.
+use super::super::inline;
+use super::{
+    Base, CancellationToken, ChangeKind, Diagnostic, Edit, Plans, Record, Result, Value, WordVariant, array,
+    diff::{self, Hunk},
+    invalid, marks, number, string, utf16,
+};
+use std::ops::Range;
+const GENERATED: u32 = u32::MAX;
+const OBJECT: u16 = 0xfffc;
+
+// A box may start a new Word paragraph at a line alignment
+// change. This pair represents the same painted break. An added
+// paragraph without a matching source break remains a real edit.
+pub(super) fn unchanged(written: &str, returned: &str, fixed: bool) -> bool {
+    if written == returned {
+        return true;
+    }
+    if !fixed || !returned.contains('\u{2029}') {
+        return false;
+    }
+    written.chars().eq(returned.chars().map(|c| if c == '\u{2029}' { '\n' } else { c }))
+}
+struct Atom<'a> {
+    visible: Range<usize>,
+    source: Range<usize>,
+    kind: &'a str,
+    fingerprint: Option<&'a str>,
+}
+pub(super) struct View<'a> {
+    pub raw: &'a Value,
+    pub original: &'a [u16],
+    pub rec: &'a Record,
+    pub before: Vec<u16>,
+    updated: Option<Vec<u16>>,
+    location: Vec<u32>,
+    range: Range<usize>,
+    atoms: Vec<Atom<'a>>,
+    pub code: bool,
+    recovered: bool,
+}
+fn valid(text: &[u16], range: Range<usize>) -> Result<Range<usize>> {
+    if range.start > range.end || !diff::boundary(text, range.start) || !diff::boundary(text, range.end) {
+        return Err(invalid("invalid review range"));
+    }
+    Ok(range)
+}
+impl<'a> View<'a> {
+    fn new(raw: &'a Value, rec: &'a Record, original: &'a [u16], fixed: bool) -> Result<Self> {
+        let before: Vec<u16> = string(&raw["text"])?.encode_utf16().collect();
+        let updated = (!unchanged(string(&raw["text"])?, &rec.text, fixed)).then(|| rec.text.encode_utf16().collect());
+        let pair = array(&raw["range"])?;
+        if pair.len() != 2 {
+            return Err(invalid("review range needs two offsets"));
+        }
+        let mut range = valid(original, number(&pair[0])?..number(&pair[1])?)?;
+        let mapping = array(&raw["m"])?;
+        let code = raw["role"].as_str().is_some_and(|s| s == "code" || s.starts_with("code:"));
+        let mut recovered = false;
+        // Older titled listings used the intermediate line offset after
+        // stripping index marks (#2456). Trust a single later run only
+        // when it spans precisely the authored line in the verified
+        // snapshot. Do not search the source for matching text.
+        if code
+            && let [first, count] = mapping
+            && let Some(n) = first.as_u64().and_then(|v| usize::try_from(v).ok())
+            && n > range.start
+            && number(count)? == before.len()
+            && range.len() == before.len()
+            && let Some(end) = n.checked_add(before.len())
+            && original.get(n..end) == Some(&before)
+            && original.get(n - 1) == Some(&10)
+            && matches!(original.get(end), None | Some(10 | 13))
+            && !before.iter().any(|&u| matches!(u, 10 | 13))
+        {
+            range = n..end;
+            recovered = true;
+        }
+        if !mapping.len().is_multiple_of(2) {
+            return Err(invalid("incomplete review run"));
+        }
+        let mut location = Vec::with_capacity(before.len());
+        for pair in mapping.as_chunks::<2>().0 {
+            let len = number(&pair[1])?;
+            if len == 0 || len > before.len() - location.len() {
+                return Err(invalid("review run exceeds visible text"));
+            }
+            if pair[0] == -1 {
+                location.resize(location.len() + len, GENERATED);
+            } else {
+                let start = number(&pair[0])?;
+                if !range.contains(&start) || len > range.end - start || start + len >= GENERATED as usize {
+                    return Err(invalid("review run escapes source range"));
+                }
+                location.extend((start..start + len).map(|pos| pos as u32));
+            }
+        }
+        if location.len() != before.len() {
+            return Err(invalid("incomplete visible text map"));
+        }
+        let mut atoms = vec![];
+        if !raw["atoms"].is_null() {
+            let entries = array(&raw["atoms"])?;
+            for (i, a) in entries.iter().enumerate() {
+                let at = number(&a["at"])?;
+                let spans = valid(original, number(&a["start"])?..number(&a["end"])?)?;
+                let limit = entries.get(i + 1).map(|v| number(&v["at"])).transpose()?.unwrap_or(before.len());
+                if !range.contains(&spans.start)
+                    || spans.end > range.end
+                    || spans.is_empty()
+                    || at >= limit
+                    || limit > before.len()
+                {
+                    return Err(invalid("invalid review atom"));
+                }
+                let mut end = at + 1;
+                while end < limit && (location[end] == GENERATED || spans.contains(&(location[end] as usize))) {
+                    end += 1;
+                }
+                atoms.push(Atom {
+                    visible: valid(&before, at..end)?,
+                    source: spans,
+                    kind: string(&a["kind"])?,
+                    fingerprint: a["hash"].as_str(),
+                });
+            }
+        }
+        let mut view = Self { raw, original, rec, before, updated, location, range, atoms, code, recovered };
+        view.check_units(fixed)?;
+        if fixed && (view.updated.is_some() || !rec.comments.is_empty()) {
+            view.restore_spaces();
+        }
+        Ok(view)
+    }
+    pub(super) fn after(&self) -> &[u16] {
+        self.updated.as_deref().unwrap_or(&self.before)
+    }
+    fn check_units(&mut self, fixed: bool) -> Result<()> {
+        // The facsimile writer stores paint offsets. A citation may
+        // repeat a single source position for a whole label, a math
+        // drawing points to its opening delimiter, and a box can be
+        // reordered. Keep only individually verified addresses. No
+        // search or offset interpolation for painted substitutions.
+        let mut last = None;
+        for i in 0..self.location.len() {
+            let v = self.location[i];
+            if v == GENERATED || self.atom(i).is_some() {
+                continue;
+            }
+            let n = v as usize;
+            if let Some((old, pos)) = last {
+                if !fixed && n <= old {
+                    return Err(invalid("non-monotone source offsets"));
+                }
+                if fixed && n == old {
+                    self.location[pos] = GENERATED;
+                    self.location[i] = GENERATED;
+                    continue;
+                }
+            }
+            last = Some((n, i));
+            let a = self.original[n];
+            let b = self.before[i];
+            if a != b
+                && !(matches!(a, 9 | 10 | 13 | 32 | 0xa0 | 0x2028 | 0x202f)
+                    && matches!(b, 9 | 10 | 32 | 0xa0 | 0x2028 | 0x202f))
+            {
+                if fixed {
+                    self.location[i] = GENERATED;
+                    continue;
+                }
+                return Err(invalid(format!(
+                    "visible character disagrees with source in fragment {} at {n}",
+                    self.raw["id"]
+                )));
+            }
+        }
+        Ok(())
+    }
+    fn restore_spaces(&mut self) {
+        // A missing space can only be recovered between two adjacent
+        // addresses that leave exactly one whitespace unit in the source.
+        let mut left = None;
+        let mut gap = None;
+        for i in 0..self.before.len() {
+            let pair =
+                self.atom(i).map(|a| (a.source.start, a.source.end)).or_else(|| self.source(i).map(|p| (p, p + 1)));
+            if let Some((start, end)) = pair {
+                if let (Some(pos), Some(line)) = (left, gap)
+                    && start == pos + 1
+                    && matches!(self.original.get(pos), Some(9 | 10 | 13 | 32 | 0xa0 | 0x2028 | 0x202f))
+                {
+                    self.location[line] = pos as u32;
+                }
+                left = Some(end);
+                gap = None;
+            } else if self.before[i] == 10 {
+                gap = Some(i);
+            }
+        }
+    }
+    fn trim_breaks(&self, mut h: Hunk) -> Option<Hunk> {
+        let same = |i: usize, j: usize| {
+            self.before[i] == 10
+                && match self.after()[j] {
+                    0x2029 => true,
+                    32 => self.source(i).is_some(),
+                    _ => false,
+                }
+        };
+        while h.a < h.end && h.b < h.to && same(h.a, h.b) {
+            h.a += 1;
+            h.b += 1;
+        }
+        while h.a < h.end && h.b < h.to && same(h.end - 1, h.to - 1) {
+            h.end -= 1;
+            h.to -= 1;
+        }
+        (h.a != h.end || h.b != h.to).then_some(h)
+    }
+    fn atom(&self, i: usize) -> Option<&Atom<'a>> {
+        let n = self.atoms.partition_point(|a| a.visible.end <= i);
+        self.atoms.get(n).filter(|a| a.visible.contains(&i))
+    }
+    pub(super) fn source(&self, i: usize) -> Option<usize> {
+        let n = *self.location.get(i)?;
+        (n != GENERATED && self.atom(i).is_none()).then_some(n as usize)
+    }
+    pub(super) fn span(&self, r: Range<usize>) -> Option<Range<usize>> {
+        let start = self.source(r.start)?;
+        if r.is_empty() {
+            return Some(start..start);
+        }
+        if !r.clone().enumerate().all(|(i, j)| self.source(j) == Some(start + i)) {
+            return None;
+        }
+        Some(start..start + r.len())
+    }
+    fn insertion(&self, h: Hunk) -> usize {
+        let left =
+            (0..h.a).rev().find_map(|i| self.atom(i).map(|a| a.source.end).or_else(|| self.source(i).map(|v| v + 1)));
+        let right =
+            (h.end..self.before.len()).find_map(|i| self.atom(i).map(|a| a.source.start).or_else(|| self.source(i)));
+        match (left, right) {
+            (Some(l), Some(r)) if l != r && self.atom(h.a).is_some() => r,
+            (Some(l), _) => l,
+            (None, Some(r)) => r,
+            (None, None) => self.range.start,
+        }
+    }
+    fn words(&self) -> Vec<Range<usize>> {
+        let mut words = vec![];
+        let mut pos = 0;
+        let mut open = None;
+        let mut prev = None;
+        for c in self.raw["text"].as_str().unwrap_or_default().chars() {
+            let source = self.source(pos);
+            let is_word = diff::word(c) && source.is_some();
+            if (!is_word || prev != source)
+                && let Some(start) = open.take()
+            {
+                words.push(start..pos);
+            }
+            if is_word && open.is_none() {
+                open = Some(pos);
+            }
+            prev = source.map(|s| s + c.len_utf16());
+            pos += c.len_utf16();
+        }
+        if let Some(start) = open {
+            words.push(start..pos);
+        }
+        words
+    }
+    fn widened(&self, changes: &[Hunk]) -> Vec<Hunk> {
+        if changes.is_empty() {
+            return vec![];
+        }
+        let words = self.words();
+        let mut clusters: Vec<(usize, usize, Hunk, Hunk)> = Vec::new();
+        for &h in changes {
+            let (mut s, mut e) = (h.a, h.end);
+            let first = words.partition_point(|r| r.end <= h.a);
+            for w in words[first..].iter().take_while(|r| r.start < h.end) {
+                if h.touches(w.start, w.end) {
+                    s = s.min(w.start);
+                    e = e.max(w.end);
+                }
+            }
+            if let Some(g) = clusters.last_mut()
+                && s <= g.1
+            {
+                g.1 = g.1.max(e);
+                g.3 = h;
+            } else {
+                clusters.push((s, e, h, h));
+            }
+        }
+        clusters
+            .into_iter()
+            .map(|(a, end, left, right)| Hunk { a, end, b: left.b - (left.a - a), to: right.to + (end - right.end) })
+            .collect()
+    }
+    fn equations(&self, raw: &[Hunk], out: &mut Plans) -> Result<()> {
+        for atom in self.atoms.iter().filter(|a| a.kind == "math" && self.before[a.visible.start] == OBJECT) {
+            if raw.iter().any(|h| h.touches(atom.visible.start, atom.visible.end)) {
+                continue;
+            }
+            let at = diff::through(raw, atom.visible.start);
+            if let Some((tex, fingerprint)) = self.rec.equations.get(&at) {
+                if atom.fingerprint == Some(fingerprint.as_str()) {
+                    continue;
+                }
+                let source = utf16(&self.original[atom.source.clone()])?;
+                if let Some(edit) = super::equation::contribution(atom.source.clone(), &source, tex) {
+                    out.edits.push(edit);
+                }
+            }
+        }
+        Ok(())
+    }
+    fn edit(&self, h: Hunk) -> Result<Edit> {
+        let from = h.a..h.end;
+        let old = utf16(&self.before[from.clone()])?;
+        let text = utf16(&self.after()[h.b..h.to])?;
+        let tracked = self.rec.tracked.iter().any(|&(s, e)| s < h.to && e > h.b || (s == e && s >= h.b && s <= h.to));
+        let kind = if tracked {
+            ChangeKind::Tracked
+        } else if text.contains('\u{2029}') || old.contains('\u{2029}') {
+            ChangeKind::Paragraph
+        } else {
+            ChangeKind::Text
+        };
+        let reject = |reason: &'static str, pos: usize| Edit {
+            at: pos..pos,
+            text: text.clone(),
+            kind,
+            reject: Some((reason, old.clone())),
+        };
+        let mut at = if from.is_empty() {
+            let pos = self.insertion(h);
+            if h.a != 0 && self.source(h.a - 1).is_none() && self.source(h.a).is_none() && h.a < self.before.len() {
+                return Ok(reject("generated", pos));
+            }
+            pos..pos
+        } else if let Some(r) = self.span(from.clone()) {
+            r
+        } else if let Some(a) = self.atom(h.a) {
+            if from == a.visible && text.is_empty() {
+                a.source.clone()
+            } else {
+                return Ok(reject("generated", a.source.end));
+            }
+        } else {
+            return Ok(reject("non-contiguous", self.insertion(h)));
+        };
+        valid(self.original, at.clone())?;
+        if self.after()[h.b..h.to].contains(&OBJECT) {
+            return Ok(reject("unmapped-object", at.start));
+        }
+        if text.is_empty() && !at.is_empty() && !self.code {
+            at = marks::enclosing(self.original, at);
+        }
+        let text = if self.code {
+            text.replace('\u{2029}', "\n")
+        } else {
+            inline::escape(&text).replace('\n', "\\\n").replace('\u{2029}', "\n\n")
+        };
+        Ok(Edit { at, text, kind, reject: None })
+    }
+    fn comments(&self, raw: &[Hunk], out: &mut Plans) {
+        if self.rec.comments.is_empty() {
+            return;
+        }
+        let reverse: Vec<_> = raw.iter().copied().map(Hunk::reverse).collect();
+        for (id, a, b) in &self.rec.comments {
+            let start = diff::through(&reverse, *a);
+            let end = diff::through(&reverse, *b);
+            if let Some(from) = self.source(start)
+                && let Some(last) = end.checked_sub(1).and_then(|p| self.source(p))
+                && from <= last
+            {
+                out.comments.push((id.clone(), from..last + 1));
+            }
+        }
+    }
+}
+pub(super) fn plan(
+    base: &Base<'_>,
+    variant: WordVariant,
+    cancel: &CancellationToken,
+    diagnostics: &mut Vec<Diagnostic>,
+) -> Result<Plans> {
+    let original = base.text.encode_utf16().collect::<Vec<_>>();
+    let mut plans = Plans::default();
+    for &(f, rec) in &base.fragments {
+        cancel.check()?;
+        let v = View::new(f, rec, &original, variant == WordVariant::Facsimile)?;
+        plans.recovered += usize::from(v.recovered);
+        let changes = if let Some(updated) = &v.updated {
+            let seq = diff::difference(&v.before, updated, cancel)?;
+            if variant == WordVariant::Facsimile {
+                seq.into_iter().filter_map(|h| v.trim_breaks(h)).collect()
+            } else {
+                seq
+            }
+        } else {
+            vec![]
+        };
+        let edits = v.widened(&changes);
+        for h in &edits {
+            let edit = v.edit(*h)?;
+            if edit.reject.is_some() || !edit.at.is_empty() || !edit.text.is_empty() {
+                plans.edits.push(edit);
+            }
+        }
+        v.equations(&changes, &mut plans)?;
+        v.comments(&changes, &mut plans);
+        if variant != WordVariant::Facsimile && !v.code {
+            marks::plan(&v, &changes, &edits, &mut plans, diagnostics)?;
+        }
+    }
+    plans.edits.sort_by_key(|e| (e.at.start, e.at.end));
+    plans.original = original;
+    Ok(plans)
+}

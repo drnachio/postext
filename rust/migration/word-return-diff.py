@@ -19,10 +19,12 @@ def inputs(cases):
         print(json.dumps({k: row[k] for k in ("id", "chapters") if k in row}, ensure_ascii=False))
 
 
-def compare(expected, actual, output):
+def compare(expected, actual, output, visible_only):
     fields = ("title", "author", "blocks", "single", "split", "pictures", "tables", "skipped", "headingNotes")
+    if not visible_only:
+        fields += ("result",)
     errors = 0
-    counts = dict(packages=0, blocks=0, chapters=0, pictures=0, tables=0)
+    counts = dict(packages=0, blocks=0, chapters=0, pictures=0, tables=0, reviews=0, changes=0, comments=0)
     times = []
     for old, new in zip(expected, rows(actual), strict=True):
         if old["id"] != new["id"]:
@@ -35,6 +37,10 @@ def compare(expected, actual, output):
             if old.get(key) != new.get(key):
                 errors += 1
                 print(old["id"], key, repr(old.get(key))[:400], "vs", repr(new.get(key))[:400], file=sys.stderr)
+        if not visible_only and new.get("result") is not None:
+            counts["reviews"] += 1
+            counts["changes"] += len(new["result"]["edits"])
+            counts["comments"] += len(new["result"]["comments"])
         counts["packages"] += 1
         counts["blocks"] += new["blocks"]
         counts["chapters"] += len(new["split"])
@@ -61,9 +67,10 @@ if __name__ == "__main__":
     parser.add_argument("controls", type=Path)
     parser.add_argument("actual", nargs="?", type=Path)
     parser.add_argument("--timings", type=Path)
+    parser.add_argument("--visible-only", action="store_true", help="run the pre-review reader comparison")
     args = parser.parse_args()
     cases = rows(args.controls / "cases.ndjson")
     if args.actual:
-        compare(cases, args.actual, args.timings)
+        compare(cases, args.actual, args.timings, args.visible_only)
     else:
         inputs(cases)
