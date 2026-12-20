@@ -148,7 +148,15 @@ impl Lists {
         self.previous_spacing = spacing;
         style.after = if ends { px("marginBottom") } else { 0.0 };
         style.snap = ends;
-        Ok(Some(line.clone()))
+        // The text starts one gap after the widest marker in the track.
+        // Retain the individual marker's position, including parent tracks
+        // and right alignment of narrower list numbers.
+        let mut placed = line.clone();
+        let marker_start = offset - px("gap") - line.natural;
+        if marker_start.abs() > 1e-8 {
+            Arc::make_mut(&mut placed).offset = marker_start;
+        }
+        Ok(Some(placed))
     }
 }
 
@@ -178,7 +186,15 @@ fn control(plan: &Plan<'_>, id: BlockId, b: &Block, name: &str) -> Option<Item> 
     Some(Item::control(id, command, plan.styles))
 }
 
-fn note(plan: &Plan<'_>, worker: &mut Composer, key: &Arc<str>, id: BlockId, width: f64) -> Result<Option<Item>> {
+fn note(
+    plan: &Plan<'_>,
+    worker: &mut Composer,
+    key: &Arc<str>,
+    id: BlockId,
+    width: f64,
+    work: &mut Working<'_>,
+    stats: &mut Statistics,
+) -> Result<Option<Item>> {
     let Some(&target) = plan.outline.notes.get(&(id.chapter, key.clone())) else { return Ok(None) };
     let b = plan.chapters[target.chapter].block(target.index).unwrap();
     let n = &plan.outline.note_numbers[&(id.chapter, key.clone())];
@@ -211,7 +227,13 @@ fn note(plan: &Plan<'_>, worker: &mut Composer, key: &Arc<str>, id: BlockId, wid
     if let Some(dir) = b.attrs.get("dir") {
         Arc::make_mut(&mut style).rtl = dir == "rtl";
     }
-    let p = worker.text(&text, b.length.utf16, &style, &Measures::uniform(&width))?;
+    // Generated notes can share the citing paragraph's BlockId. Only
+    // authored definitions own an independent measurement cache slot.
+    let p = if generated.is_none() && b.footnote.is_some() {
+        work.paragraph(target, Input { text, length: b.length.utf16, style: style.clone(), width }, worker, stats)?
+    } else {
+        worker.text(&text, b.length.utf16, &style, &Measures::uniform(&width))?
+    };
     if p.lines.is_empty() {
         return Ok(None);
     }
@@ -464,7 +486,7 @@ pub(super) fn all(
                     Inline::Footnote(_) | Inline::Citation(_) => {
                         if let Some(key) = plan.outline.note_key(id, i, &span.role)
                             && seen_notes.insert((chapter, key.clone()))
-                            && let Some(item) = note(plan, worker, key, id, measure)?
+                            && let Some(item) = note(plan, worker, key, id, measure, work, stats)?
                         {
                             notes.push(item)
                         }

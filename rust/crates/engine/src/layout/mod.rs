@@ -4,7 +4,7 @@ mod activities;
 mod cited;
 pub(crate) mod edit;
 mod flow;
-mod furniture;
+pub(crate) mod furniture;
 #[cfg(feature = "publication")]
 pub(crate) use furniture::running_text;
 mod inset;

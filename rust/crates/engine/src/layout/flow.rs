@@ -337,7 +337,12 @@ fn fragment(plan: &Geometry<'_>, item: &Item, slice: &Slice, frame: Rect) -> Fra
             if let Some(line) = marker
                 && slice.lines.start == 0
             {
-                let area = writing.physical(bounds, 0.0, 0.0, line.natural, line.height);
+                let start = if item.style.rtl && !writing.vertical() {
+                    bounds.width - line.offset - line.natural
+                } else {
+                    line.offset
+                };
+                let area = writing.physical(bounds, start, 0.0, line.natural, line.height);
                 lines.push(PlacedLine { bounds: area, line: line.clone(), role: LineRole::Marker });
             }
             let mut depth = 0.0;

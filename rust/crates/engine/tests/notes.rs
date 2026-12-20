@@ -24,6 +24,11 @@ fn notes_are_reserved_once_and_keep_the_definition_source() {
     assert_eq!(p.floats().count(), 0);
     let note = p.notes().next().unwrap();
     assert_eq!(note.lines[0].text(), "1\u{2002}A short note.");
+    let shown = v.resolved_text(note.block).expect("the note keeps the text that was measured");
+    assert_eq!(shown.value.as_ref(), note.lines[0].text());
+    assert_eq!(shown.original(2), Some(0));
+    assert_eq!(shown.original(6), Some(4));
+    assert!(v.paragraph_style(note.block).is_some());
     let r = v.line_source(note, &note.lines[0]).unwrap();
     assert_eq!(&source[r.bytes()], "A short note.");
     assert_eq!(p.note_areas.len(), 1);

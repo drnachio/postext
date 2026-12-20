@@ -163,6 +163,23 @@ fn switching_markers_keeps_adjacent_items_on_successive_baselines() {
     assert!(fragments[4].bounds.y - fragments[3].bounds.y > view.styles().body.text.leading);
 }
 
+#[test]
+fn nested_markers_and_numbers_keep_their_own_track() {
+    let source = "- Parent\n  - Child\n- Sibling\n\n3. Three\n4. Four";
+    let view = engine().compose(&book(source, json!({"layout":{"layoutType":"single"}}))).unwrap();
+    let fragments = &view.page(0).unwrap().fragments;
+    assert_eq!(fragments.len(), 5);
+    let marker = |i: usize| fragments[i].lines[0].bounds;
+    let body = |i: usize| fragments[i].lines[1].bounds;
+    assert!((marker(1).x - body(0).x).abs() < 1e-6);
+    assert!((marker(2).x - marker(0).x).abs() < 1e-6);
+    for f in fragments.iter() {
+        assert_eq!(f.lines[0].role, postext_engine::vdt::LineRole::Marker);
+        assert!(f.lines[0].bounds.right() < f.lines[1].bounds.x);
+    }
+    assert!(((body(3).x - marker(3).right()) - (body(4).x - marker(4).right())).abs() < 1e-6);
+}
+
 fn illustrations(source: &str, positions: &[(&str, u32)], single: bool) -> Document {
     let resources = positions
         .iter()

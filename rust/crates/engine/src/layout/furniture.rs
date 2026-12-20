@@ -62,6 +62,50 @@ fn anchor(container: Rect, edge: &str, width: f64, height: f64, dx: f64, dy: f64
     Rect::new(x + dx, y + dy, width, height)
 }
 
+/// Enabled running matter in design order, including empty text fields.
+/// Readers paint only occupied elements. A page-faithful editor can also
+/// retain a blank title or running head for later editing.
+pub(crate) struct Slot<'a> {
+    pub definition: &'a serde_json::Value,
+    pub source: DecorationSource,
+    pub ordinal: usize,
+    container: Rect,
+    x: f64,
+    y: f64,
+}
+impl Slot<'_> {
+    pub fn bounds(&self, width: f64, height: f64) -> Rect {
+        let edge = self.definition["placement"]["anchor"]["edge"].as_str().unwrap_or("center");
+        anchor(self.container, edge, width, height, self.x, self.y)
+    }
+}
+pub(crate) fn slots<'a>(styles: &'a crate::Styles, page: &Page, header: bool) -> impl Iterator<Item = Slot<'a>> {
+    let area = page.content;
+    let section = &styles.settings[if header { "header" } else { "footer" }];
+    let odd = page.index.is_multiple_of(2);
+    let first = page.index == 0;
+    let container = if header {
+        Rect::new(area.x, page.trim.y, area.width, area.y - page.trim.y)
+    } else {
+        Rect::new(area.x, area.bottom(), area.width, page.trim.bottom() - area.bottom())
+    };
+    section["elements"].as_array().into_iter().flatten().enumerate().filter_map(move |(ordinal, v)| {
+        if section["enabled"] == false
+            || v["enabled"] == false
+            || v["parity"] == "odd" && !odd
+            || v["parity"] == "even" && odd
+            || v["hideOnFirstPage"] == true && first
+        {
+            return None;
+        }
+        let id = v["id"].as_str().map(Arc::from);
+        let source = if header { DecorationSource::Header(id) } else { DecorationSource::Footer(id) };
+        let offset = &v["placement"]["offset"];
+        let px = |v: &serde_json::Value| dim(v, styles.page.dpi, styles.body.text.size, 0.);
+        Some(Slot { definition: v, source, ordinal, container, x: px(&offset["x"]), y: px(&offset["y"]) })
+    })
+}
+
 impl Cache {
     pub fn compose(
         &mut self,
@@ -74,7 +118,6 @@ impl Cache {
         let mut out = vec![];
         let styles = plan.styles;
         let dpi = styles.page.dpi;
-        let odd = page.index.is_multiple_of(2);
         let area = page.content;
         let settings = &styles.settings;
         let rule = &settings["layout"]["columnRule"];
@@ -96,36 +139,17 @@ impl Cache {
             }
         }
         for header in [true, false] {
-            let section = &settings[if header { "header" } else { "footer" }];
-            if section["enabled"] == false {
-                continue;
-            }
-            let container = if header {
-                Rect::new(area.x, page.trim.y, area.width, area.y - page.trim.y)
-            } else {
-                Rect::new(area.x, area.bottom(), area.width, page.trim.bottom() - area.bottom())
-            };
-            for (i, v) in section["elements"].as_array().into_iter().flatten().enumerate() {
-                if v["enabled"] == false
-                    || v["parity"] == "odd" && !odd
-                    || v["parity"] == "even" && odd
-                    || v["hideOnFirstPage"] == true && page.index == 0
-                {
-                    continue;
-                }
-                let id = v["id"].as_str().map(Arc::from);
-                let source = if header { DecorationSource::Header(id) } else { DecorationSource::Footer(id) };
+            for slot in slots(styles, page, header) {
+                let v = slot.definition;
+                let i = slot.ordinal;
                 let p = &v["placement"];
-                let edge = p["anchor"]["edge"].as_str().unwrap_or("center");
-                let px = |v: &serde_json::Value| dim(v, dpi, styles.body.text.size, 0.0);
-                let dx = px(&p["offset"]["x"]);
-                let dy = px(&p["offset"]["y"]);
+                let px = |v: &serde_json::Value| dim(v, dpi, styles.body.text.size, 0.);
                 if v["kind"] == "rule" {
                     let w = if p["size"]["width"] == "fill" { area.width } else { px(&p["size"]["width"]) };
                     let h = px(&v["thickness"]);
-                    let b = anchor(container, edge, w, h, dx, dy);
+                    let b = slot.bounds(w, h);
                     if b.is_valid() {
-                        out.push((Decoration::Fill(b, Color::read(&v["color"], Color::BLACK)), source))
+                        out.push((Decoration::Fill(b, Color::read(&v["color"], Color::BLACK)), slot.source))
                     }
                     continue;
                 }
@@ -162,15 +186,15 @@ impl Cache {
                     style.writing = WritingMode::Horizontal;
                     style.hyphenate = false;
                     style.runt.0 = 0.0;
-                    let p = worker.plain(&key.2, &style, container.width)?;
+                    let p = worker.plain(&key.2, &style, slot.container.width)?;
                     let Some(line) = p.lines.first().cloned() else { continue };
                     if self.lines.len() < 2048 {
                         self.lines.insert(key, line.clone());
                     }
                     line
                 };
-                let bounds = anchor(container, edge, line.natural, line.height, dx, dy);
-                out.push((Decoration::Text(PlacedLine { bounds, line, role: LineRole::Generated }), source));
+                let bounds = slot.bounds(line.natural, line.height);
+                out.push((Decoration::Text(PlacedLine { bounds, line, role: LineRole::Generated }), slot.source));
             }
         }
         Ok(out)
