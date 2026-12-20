@@ -4624,3 +4624,19 @@ With [native color boxes](results/composed/swatch-rust.ndjson) all
 .0635 ms (422 / 76,093) and wrapped .0594 / .0694 / .0996 ms
 (630 / 176,529). The extra requests include retained vector geometry.
 These local composition measurements exclude rasterization.
+
+### Named paragraphs inside callouts (#2444, #2474)
+
+Use the [capitals recipe](#capitals-in-composed-paragraphs-2444-2474)
+with `insets` in place of `caps`. Both 1.x paths agree on
+[34 controls](baseline/composed/insets.sha256) across 47 pages.
+The Rust release probe at `2d43992a3` matches 12 cases. Differences
+include ignored spacing inherited by the box and incomplete fence
+ranges at a frame cut. Times are p50 / p95 / p99 in ms, 101 samples
+after five warmups.
+
+| Control | [1.x WASM](baseline/composed/insets-wasm.ndjson) | [1.x Node native](baseline/composed/insets-native.ndjson) | [Rust before](baseline/composed/insets-rust.ndjson) | Requests / bytes p50 |
+| --- | ---: | ---: | ---: | ---: |
+| Plain | .411 / .942 / 1.657 | .411 / 1.173 / 2.187 | .0457 / .0538 / .1392 | 980 / 171,545 |
+| Two styles | .370 / .520 / 1.558 | .362 / .517 / 1.326 | .0470 / .0599 / .1340 | 1,040 / 183,067 |
+| Continuation | 1.014 / 1.885 / 2.483 | .900 / 1.316 / 2.382 | .0741 / .1105 / .1550 | 1,381 / 238,803 |

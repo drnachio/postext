@@ -26,6 +26,7 @@ def main():
     group.add_argument("--columns", action="store_true", help="use named-frame column controls")
     group.add_argument("--caps", action="store_true", help="use small capitals, emphasis and case transforms")
     group.add_argument("--swatch", action="store_true", help="use inline swatch and placeholder controls")
+    group.add_argument("--insets", action="store_true", help="use named paragraphs and cuts beside insets")
     group.add_argument("--axes", action="store_true", help="use mirrored and vertical frame controls")
     group.add_argument("--figures", action="store_true", help="use chapter wording and figure style controls")
     parser.add_argument("--measure", action="store_true", help="time selected authored cases")
@@ -40,9 +41,9 @@ def main():
         parser.error("--only cannot select a subset of a benchmark or acceptance suite")
     if opt.authored and not opt.jumps:
         parser.error("--authored needs --jumps")
-    suite = next((name for name in ("swatch", "caps", "columns", "figures", "axes", "spacing", "jumps") if getattr(opt, name)), None)
-    if opt.measure and suite not in ("swatch", "caps", "columns", "jumps", "spacing", "figures"):
-        parser.error("--measure needs --swatch, --caps, --columns, --jumps, --figures or --spacing")
+    suite = next((name for name in ("swatch", "insets", "caps", "columns", "figures", "axes", "spacing", "jumps") if getattr(opt, name)), None)
+    if opt.measure and suite not in ("swatch", "insets", "caps", "columns", "jumps", "spacing", "figures"):
+        parser.error("--measure needs --swatch, --insets, --caps, --columns, --jumps, --figures or --spacing")
     if not suite:
         verify(opt.out, opt.out.name)
     target = opt.out
@@ -69,6 +70,7 @@ def main():
         "spacing": ("quote", "numbered-across-ten", "collapsed-larger"),
         "figures": ("catalog", "figure-lines", "mixed-language"),
         "swatch": ("attached", "round", "wrap"),
+        "insets": ("plain", "two-styles", "cut"),
         "caps": ("inline", "marks", "wrap"),
         "columns": ("odd-lines", "keep-heading", "prose-heading"),
     }

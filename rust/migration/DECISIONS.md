@@ -2026,3 +2026,18 @@ Distinguish a sample from a text field explicitly. A box can carry
 ink with no glyphs. It must not add caret stops inside the directive
 or expose a font's missing-glyph outline. Picture icons and alternative
 text need their own resource and semantic handling.
+
+## 084 · Preserve closed scopes across frame boundaries
+
+Keep a completed inset's terminating block with the measured item.
+At a cut, include the closing fence on the final slice and start
+the following frame after that fence. The first child of the inset
+cannot also be the start of the next story segment. Preserve each
+child's original source interval for line and caret queries.
+
+Resolve box spacing against the surrounding settings and the box
+font size. A paragraph container's internal spacing belongs between
+its children. At its closing edge respect the container spacing
+policy, including the minimum set by the current body when margins
+collapse. Keep this policy in native layout, shared by insets,
+authored sheets and running matter.
