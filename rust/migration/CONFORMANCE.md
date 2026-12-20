@@ -3200,3 +3200,38 @@ block kinds, names and ranges. Rebuilding the embedded module and the
 Node binding preserves the original 82 raw traces byte for byte. The
 parser and composed page Vitest suites pass all 1,284 assertions
 registered as tests. This gate covers boundaries only.
+
+### Story assignment before native frame layout
+
+The hosts agree on [an independent trace](baseline/composed/stories.sha256)
+from 92 inputs. It captures 181 admitted pages, 779 story heads,
+42 repeated designs after expansion, 68 slot warnings and one look
+suggestion. Ten extra inputs stress paired grids, module-local repeats,
+forward and backward links, empty styles, out-of-order text, missing
+frames, a listing and an astral heading. Retain the original indices
+through the host's synthetic story boxes to compare logical order
+separately from painting. Generate the private host modules in an empty
+temporary directory without modifying the distributed package.
+
+```sh
+temp=$(mktemp -d)
+ln -s "$PWD/packages/postext/node_modules" "$temp/node_modules"
+printf '%s\n' '{"type":"module"}' > "$temp/package.json"
+pnpm --dir packages/postext exec tsc -p tsconfig.build.json \
+  --outDir "$temp/js" --declaration false --incremental false
+for k in wasm native; do
+  for mode in trace bench; do
+    POSTEXT_ENGINE="$k" POSTEXT_THREADS=1 node rust/migration/composed/stories.mjs \
+      "$out/$k" "$out/$k-fences.ndjson" "$temp/js" "--$mode" \
+      > "$out/$k-stories-$mode.ndjson"
+  done
+done
+cmp "$out/wasm-stories-trace.ndjson" "$out/native-stories-trace.ndjson"
+```
+
+The [WASM](baseline/composed/stories-wasm.ndjson) and
+[Node](baseline/composed/stories-native.ndjson) controls time
+`wrapComposedPages` on the same parsed blocks after five discarded
+runs, including gathering pages and resolving designs. The results
+include the host's synthetic boxes. Font handling, paragraph composition,
+output projection and file I/O are outside the timed interval.
