@@ -13,6 +13,14 @@ pub(crate) struct Measured {
     pub style: Arc<ParagraphStyle>,
     pub width: f64,
     pub paragraph: Paragraph,
+    pub plain_greedy: bool,
+}
+
+impl Measured {
+    pub(crate) fn new(text: Text, length: usize, style: Arc<ParagraphStyle>, width: f64, paragraph: Paragraph) -> Self {
+        let plain_greedy = crate::paragraph::plain_greedy(&text, &style);
+        Self { text, length, style, width, paragraph, plain_greedy }
+    }
 }
 
 /// Scratch index while a job is still allowed to fail. Never mutate the
@@ -73,7 +81,7 @@ impl<'a> Working<'a> {
                 worker.text(&text, length, &style, &Measures::uniform(&width))?
             };
             stats.measured += 1;
-            Arc::new(Measured { text, length, style, width, paragraph })
+            Arc::new(Measured::new(text, length, style, width, paragraph))
         };
         let paragraph = value.paragraph.clone();
         *slot = Some(value);

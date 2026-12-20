@@ -238,6 +238,49 @@ impl VisualDocument {
             .flat_map(|other| self.locations(other))
             .copied()
     }
+    /// String carried in a 1.x exchange line. A plain greedy wrap can
+    /// consume one collapsed separator. It has no glyph or caret stop
+    /// and is outside [Self::line_source]. [PlacedLine::text] borrows
+    /// the visible content for native applications.
+    pub fn exchange_line_text<'a>(&self, fragment: &Fragment, placed: &'a PlacedLine) -> std::borrow::Cow<'a, str> {
+        let line = &placed.line;
+        let mut out = std::borrow::Cow::Borrowed(line.text.as_ref());
+        if placed.role == LineRole::Body
+            && fragment.generated.is_none()
+            && let Some(measured) = self.entry(fragment.block).and_then(|e| e.measured.as_ref())
+            && measured.plain_greedy
+        {
+            if line.text.contains('\t') {
+                out = std::borrow::Cow::Owned(line.text.replace('\t', " "));
+            }
+            if !line.last
+                && !line.hyphenated
+                && line.plain.end < measured.text.units()
+                && let Some(end) = self.line_source(fragment, placed).map(|s| s.end.utf8)
+                && let Some(chapter) = self.document.chapter(fragment.block.chapter)
+            {
+                let separator = |at: usize| {
+                    chapter
+                        .source
+                        .slice(at..at.saturating_add(1))
+                        .is_ok_and(|s| matches!(s.as_ref(), " " | "\t" | "\n"))
+                };
+                if separator(end)
+                    || (chapter.source.slice(end..end.saturating_add(3)).is_ok_and(|s| s == "\u{200b}")
+                        && separator(end + 3))
+                {
+                    if let std::borrow::Cow::Borrowed(text) = out {
+                        let mut copy = String::with_capacity(text.len() + 1);
+                        copy.push_str(text);
+                        out = std::borrow::Cow::Owned(copy);
+                    }
+                    out.to_mut().push(' ');
+                }
+            }
+        }
+        out
+    }
+
     /// Resolve the source of the given placed text line.
     pub fn line_source(&self, fragment: &Fragment, line: &PlacedLine) -> Option<SourceRange> {
         if fragment.generated.is_some() {

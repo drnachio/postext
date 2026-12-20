@@ -2,6 +2,7 @@ use super::ink::{Context, Ink, LineSpec, Piece};
 use super::{Line, Widths};
 use crate::{Alignment, Error, Result, Typesetter};
 use postext_measure::rich::{NativeBreaks, RichParagraphMeasurer, RichParams, tokenize::is_breaking_space_u16};
+use postext_measure::rich::{NativeParagraph, WordAdvance};
 use std::sync::Arc;
 
 pub(super) fn set(
@@ -60,28 +61,52 @@ pub(super) fn set(
         last_word_demerits: p.last_word_cost,
         extra_hyphen_penalty: p.hyphen_cost,
     };
-    let Some(measured) = rich.measure_native(
+    let breaks = NativeBreaks {
+        points: &input.breaks,
+        fixed: &input.fixed,
+        objects: &input.advances,
+        label: input.label.map(|(at, right)| (at, right, p.indent)),
+        stacked: &input.stacked,
+        separate_pieces: p.text.host_shaping
+            && !p.rtl
+            && (ctx.text.spans.len() == 1 || ctx.text.spans.iter().any(|s| matches!(s.role, crate::Inline::Link(_))))
+            && ctx.text.spans.iter().all(|s| {
+                s.marks == Default::default() && matches!(s.role, crate::Inline::Text | crate::Inline::Link(_))
+            }),
+    };
+    let native = NativeParagraph {
+        breaks,
+        words: &[],
+        retain_spaces: options.greedy
+            && input.units.iter().any(|&u| u >= 0x1680 && is_breaking_space_u16(u))
+            && super::plain_greedy(ctx.text, p),
+    };
+    let measured = match rich.measure_prepared(
         &mut worker.registry,
         &mut worker.words,
         &input.units,
         &input.spans,
         &options,
-        NativeBreaks {
-            points: &input.breaks,
-            fixed: &input.fixed,
-            objects: &input.advances,
-            label: input.label.map(|(at, right)| (at, right, p.indent)),
-            stacked: &input.stacked,
-            separate_pieces: p.text.host_shaping
-                && !p.rtl
-                && (ctx.text.spans.len() == 1
-                    || ctx.text.spans.iter().any(|s| matches!(s.role, crate::Inline::Link(_))))
-                && ctx.text.spans.iter().all(|s| {
-                    s.marks == Default::default() && matches!(s.role, crate::Inline::Text | crate::Inline::Link(_))
-                }),
-        },
-    ) else {
-        return Ok(None);
+        native,
+    ) {
+        Some(m) => m,
+        None => {
+            let words = exceptional_words(worker, ink, ctx, &options)?;
+            if words.is_empty() {
+                return Ok(None);
+            }
+            let Some(m) = rich.measure_prepared(
+                &mut worker.registry,
+                &mut worker.words,
+                &input.units,
+                &input.spans,
+                &options,
+                NativeParagraph { words: &words, ..native },
+            ) else {
+                return Ok(None);
+            };
+            m
+        }
     };
     let mut at = 0;
     let mut pieces: Vec<Piece> = Vec::new();
@@ -135,4 +160,62 @@ pub(super) fn set(
         )?);
     }
     Ok(Some(measured.runt))
+}
+
+// This path runs only after a normal measurement declined the paragraph.
+// Keep all ordinary words in the shared cache. Measure exceptional tokens
+// with the same face selection, cluster shaping and tracking as final ink.
+fn exceptional_words(
+    worker: &mut Typesetter,
+    ink: &mut Ink,
+    ctx: &Context<'_>,
+    opts: &RichParams<'_>,
+) -> Result<Vec<WordAdvance>> {
+    use postext_measure::rich::tokenize::{joining_script_in, needs_bidi_u16, simple_grapheme_count};
+    use unicode_segmentation::UnicodeSegmentation;
+    let input = ctx.input;
+    let mut result = vec![];
+    for span in &input.spans {
+        let mut start = span.start as usize;
+        let end = start + span.len as usize;
+        let slot = usize::from(span.font_slot);
+        let face = &ctx.faces.specs[slot];
+        while start < end {
+            if is_breaking_space_u16(input.units[start]) {
+                start += 1;
+                continue;
+            }
+            let a = start;
+            while start < end && !is_breaking_space_u16(input.units[start]) {
+                start += 1;
+            }
+            let raw = &input.units[a..start];
+            if raw.iter().all(|u| *u < 128) || joining_script_in(raw) || needs_bidi_u16(raw) {
+                continue;
+            }
+            if input.advances.binary_search_by_key(&(a as u32), |v| v.0).is_ok() {
+                continue;
+            }
+            let point = input.breaks.partition_point(|p| p.at as usize <= a);
+            if input.breaks.get(point).is_some_and(|p| (p.at as usize) < start) {
+                continue;
+            }
+            let tracking = opts.tracking_per_char > 0. || opts.letter_spacing_px != 0.;
+            if (!tracking || simple_grapheme_count(raw).is_some())
+                && worker.words.measure(&mut worker.registry, face, raw, false, false).is_some()
+            {
+                continue;
+            }
+            let text = String::from_utf16(raw).map_err(|_| Error::InvalidPosition)?;
+            let piece = Piece::new(a..start, slot, 0, false, 0.);
+            let width = ink.measure(worker, ctx, &piece)?;
+            result.push(WordAdvance {
+                start: a as u32,
+                len: raw.len() as u32,
+                width,
+                graphemes: text.graphemes(true).count() as u32,
+            });
+        }
+    }
+    Ok(result)
 }

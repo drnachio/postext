@@ -3894,3 +3894,45 @@ against the manuscript and verifies every other byte by reconstructing
 the old digest in memory. It neither modifies a capture nor suppresses
 a host-to-Rust comparison. Omit the flag for an original host capture
 from `11c1826aa`. It must still report a difference at `/pages/0/body/4/0`.
+
+### Native paragraph advances and wire text (#2479)
+
+A paragraph containing a supplementary scalar can now use the same
+Rust paragraph breaker as its neighbours. The caller first tries the
+word cache. Only a declined run needs the exceptional token scan.
+A prepared word has the actual width of the registered face chain,
+a UTF-16 interval and the number of extended graphemes. A prepared
+token cannot override an internal break or a space. Unpaired units,
+duplicate or out-of-order tokens, bad spans and invalid numeric widths
+are rejected. The existing typed-array entry point still declines its
+unverified input. These advances are local to the composition.
+
+The 84 [scalar controls](BENCHMARKS.md#supplementary-words-across-two-measures-2479)
+now match across 259 pages, up from 33 complete cases. All 50
+[template transfers](#sending-a-story-to-another-template-2477) now
+match, including the narrower receiver with a supplementary word.
+The [31 wrap controls](#source-offsets-after-an-invisible-opportunity-2480)
+match the corrected hosts. On the unchanged historical controls
+only the identified `discretionary` source range still differs.
+The comparator always checks the exchange text verbatim.
+
+`fixed_templates` locks the three lines already placed before the
+measure changes. It exercises a selection across pages, rejects a
+UTF-16 edit halfway through a scalar, replaces a whole word with
+a joined sequence, compares incremental and fresh layouts and checks
+the old snapshot. `fonts` uses a real covering color face for U+1F4DA
+alongside a primary face without the glyph. The source intervals of
+isolated, embedded and adjacent fallback glyphs have the original
+two units each. This complements the missing-glyph controls in the
+differential. No claim is made for arbitrary joining-script words
+with internal discretionary marks or every font chain.
+
+Replaying the guarded build against both rebuilt 1.x paths matches
+all 346 lines of the 22-document flow check, the 82 source documents
+and the 92 story controls on the fields above. The original 61 books
+and imports stay at 25 complete comparisons and 3,389 open checks
+with their recorded registrations. The controlled aliases stay at 31
+and 1,494. The separate object checks stay at 48 and 44. Both long
+column and stack replays retain all eight short-run digests each.
+Two previously recorded vertical-lr spread cases remain open. The
+prepared-word result alone does not close these discrepancies.

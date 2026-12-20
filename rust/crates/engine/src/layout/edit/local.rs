@@ -135,13 +135,8 @@ pub(super) fn prepare(
     let extent = new.length + Offset { utf8, utf16 };
     let blocks = chapter.blocks.replace(id.index, new.clone(), extent);
     let parsed = Arc::new(ParsedChapter { blocks, ..chapter.clone() });
-    let measured = Arc::new(Measured {
-        length: new.length.utf16,
-        text: new.text.clone(),
-        paragraph,
-        width: record.width,
-        style: record.style.clone(),
-    });
+    let measured =
+        Arc::new(Measured::new(new.text.clone(), new.length.utf16, record.style.clone(), record.width, paragraph));
     Ok(Some(Change { id, parsed, measured }))
 }
 

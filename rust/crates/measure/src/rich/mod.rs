@@ -33,6 +33,36 @@ pub struct NativeBreaks<'a> {
     pub label: Option<(u32, bool, f64)>,
 }
 
+/// Advance of one already shaped, indivisible word in a native paragraph.
+/// The interval is in UTF-16 units of the input, before any break.
+#[derive(Clone, Copy, Debug)]
+pub struct WordAdvance {
+    pub start: u32,
+    pub len: u32,
+    /// Includes the tracking of the original word, in layout pixels.
+    pub width: f64,
+    /// Extended grapheme count, for additional justification tracking.
+    pub graphemes: u32,
+}
+
+/// Extra native word advances in increasing start order. A word must
+/// coincide with a whole token after style and direction boundaries.
+#[derive(Clone, Copy, Debug)]
+pub struct NativeParagraph<'a> {
+    pub breaks: NativeBreaks<'a>,
+    pub words: &'a [WordAdvance],
+    /// Count a breakable character space (e.g. U+2003) as part of the
+    /// preceding word when packing a plain greedy line.
+    pub retain_spaces: bool,
+}
+
+impl<'a> NativeParagraph<'a> {
+    fn word(self, start: u32) -> Option<&'a WordAdvance> {
+        let i = self.words.binary_search_by_key(&start, |w| w.start).ok()?;
+        Some(&self.words[i])
+    }
+}
+
 /// A borrowed composition. All offsets are valid only until the measurer
 /// is used again. The native entry point does not build the host ABI arrays.
 pub struct Measured<'a> {
@@ -54,7 +84,7 @@ use bidi::{BidiLineScratch, apply_line_directions};
 use kashida::{KashidaLineScratch, KashidaPointCache, justify_lines_with_kashida, mark_kashida_capacity};
 use tokenize::{
     SC_NONE, SpanIn, Token, TokenizeConfig, TokenizeScratch, joining_script_in, measure_script_text_width,
-    needs_bidi_u16, simple_grapheme_count, tokenize_spans,
+    needs_bidi_u16, simple_grapheme_count, tokenize_prepared,
 };
 
 const SAME_RATIO: f64 = 1e-9;
@@ -264,7 +294,28 @@ impl RichParagraphMeasurer {
         params: &RichParams<'_>,
         breaks: NativeBreaks<'_>,
     ) -> Option<Measured<'_>> {
-        let n = self.measure_inner(reg, word_cache, plain_text, spans, params, Some(breaks));
+        self.measure_prepared(
+            reg,
+            word_cache,
+            plain_text,
+            spans,
+            params,
+            NativeParagraph { breaks, words: &[], retain_spaces: false },
+        )
+    }
+
+    /// Use the same breaker and reconstruction for words shaped outside
+    /// the cache's verified domain. No text is replaced by placeholders.
+    pub fn measure_prepared(
+        &mut self,
+        reg: &mut ShaperRegistry,
+        word_cache: &mut WordMeasureCache,
+        plain_text: &[u16],
+        spans: &[SpanIn],
+        params: &RichParams<'_>,
+        native: NativeParagraph<'_>,
+    ) -> Option<Measured<'_>> {
+        let n = self.measure_inner(reg, word_cache, plain_text, spans, params, Some(native));
         if n == 0 {
             return None;
         }
@@ -285,8 +336,9 @@ impl RichParagraphMeasurer {
         plain_text: &[u16],
         spans: &[SpanIn],
         params: &RichParams<'_>,
-        breaks: Option<NativeBreaks<'_>>,
+        native: Option<NativeParagraph<'_>>,
     ) -> u32 {
+        let breaks = native.map(|n| n.breaks);
         self.out_lines_u32.clear();
         self.out_lines_f64.clear();
         self.out_segs_u32.clear();
@@ -341,7 +393,7 @@ impl RichParagraphMeasurer {
             bidi_levels: if has_bidi { Some(&self.bidi_levels) } else { None },
             bidi_uniform,
         };
-        if !tokenize_spans(reg, word_cache, plain_text, spans, &tok_cfg, &mut self.tok_scratch, breaks) {
+        if !tokenize_prepared(reg, word_cache, plain_text, spans, &tok_cfg, &mut self.tok_scratch, native) {
             return 0;
         }
 
@@ -391,7 +443,7 @@ impl RichParagraphMeasurer {
         let mut single_line = false;
 
         if params.greedy {
-            if !self.layout_greedy(plain_text, params) {
+            if !self.layout_greedy(plain_text, params, native.is_some_and(|p| p.retain_spaces)) {
                 return 0;
             }
         } else {
@@ -417,7 +469,7 @@ impl RichParagraphMeasurer {
                 }
 
                 // 5. Build Knuth–Plass Items directly in Rust.
-                if !self.build_kp_items(plain_text, params) {
+                if !self.build_kp_items(plain_text, params, native) {
                     return 0;
                 }
 
@@ -516,7 +568,10 @@ impl RichParagraphMeasurer {
         self.out_line_count
     }
 
-    fn layout_greedy(&mut self, plain_text: &[u16], params: &RichParams<'_>) -> bool {
+    fn layout_greedy(&mut self, plain_text: &[u16], params: &RichParams<'_>, retain_spaces: bool) -> bool {
+        let authored = |start: u32, len: u32| {
+            retain_spaces && tokenize::is_character_space_run(&plain_text[start as usize..(start + len) as usize])
+        };
         let tokens = &self.tok_scratch.tokens;
         let n = tokens.len();
         let mut tok_idx = 0usize;
@@ -538,7 +593,12 @@ impl RichParagraphMeasurer {
 
             while tok_idx < n {
                 let tok = tokens[tok_idx];
-                if line_width + tok.width <= line_max_width {
+                let suffix = if retain_spaces && !tok.is_space {
+                    tokens.get(tok_idx + 1).filter(|s| s.is_space && authored(s.start, s.len)).map_or(0., |s| s.width)
+                } else {
+                    0.
+                };
+                if line_width + tok.width + suffix <= line_max_width {
                     self.segs.push(SegWork {
                         is_space: tok.is_space,
                         bold: if tok.is_space { false } else { tok.bold },
@@ -608,7 +668,9 @@ impl RichParagraphMeasurer {
             if self.segs.len() == seg_start {
                 break;
             }
-            while self.segs.len() > seg_start && self.segs[self.segs.len() - 1].is_space {
+            while self.segs.len() > seg_start
+                && self.segs.last().is_some_and(|s| s.is_space && !authored(s.text_start, s.text_len))
+            {
                 self.segs.pop();
             }
 
@@ -790,7 +852,12 @@ impl RichParagraphMeasurer {
         true
     }
 
-    fn build_kp_items(&mut self, plain_text: &[u16], params: &RichParams<'_>) -> bool {
+    fn build_kp_items(
+        &mut self,
+        plain_text: &[u16],
+        params: &RichParams<'_>,
+        native: Option<NativeParagraph<'_>>,
+    ) -> bool {
         self.kp_items.clear();
         self.kp_meta.clear();
 
@@ -897,7 +964,9 @@ impl RichParagraphMeasurer {
                 let chars = if atomic || !need_chars {
                     0.0
                 } else {
-                    let Some(gc) = simple_grapheme_count(word) else {
+                    let Some(gc) =
+                        simple_grapheme_count(word).or_else(|| native?.word(t.start).map(|w| w.graphemes as usize))
+                    else {
                         return false;
                     };
                     gc as f64
@@ -1401,6 +1470,54 @@ mod tests {
         assert_eq!(r2, Some(1.25));
         assert!(l2.is_some());
         assert!((l2.unwrap() - 1.375).abs() < 1e-12);
+    }
+
+    #[test]
+    fn native_words_are_whole_scalar_runs_with_trusted_metrics_only_for_this_call() {
+        let mut reg = ShaperRegistry::new();
+        let fonts = [load_font(&mut reg, "packages/postext-cli/fonts/EBGaramond-400.ttf", 16.)];
+        let mut cache = WordMeasureCache::new();
+        let mut m = RichParagraphMeasurer::new();
+        let text: Vec<u16> = "📚 a📚".encode_utf16().collect();
+        let spans = [SpanIn { start: 0, len: text.len() as u32, bold: false, italic: false, font_slot: 0 }];
+        let params = base_params(&fonts, &[300.], &[0.], 4.);
+        let breaks =
+            NativeBreaks { points: &[], fixed: &[], stacked: &[], objects: &[], label: None, separate_pieces: false };
+        let a = WordAdvance { start: 0, len: 2, width: 18., graphemes: 1 };
+        let b = WordAdvance { start: 3, len: 3, width: 29., graphemes: 2 };
+        assert_eq!(m.measure(&mut reg, &mut cache, &text, &spans, &params), 0);
+        let mut run = |text: &[u16], words: &[WordAdvance], breaks: NativeBreaks<'_>| {
+            let native = NativeParagraph { breaks, words, retain_spaces: false };
+            m.measure_prepared(&mut reg, &mut cache, text, &spans, &params, native).map(|r| {
+                r.segments
+                    .iter()
+                    .filter(|s| !s.is_space)
+                    .map(|s| (s.text_start, s.text_len, s.width))
+                    .collect::<Vec<_>>()
+            })
+        };
+        let valid = Some(vec![(0, 2, 18.), (3, 3, 29.)]);
+        assert_eq!(run(&text, &[a, b], breaks), valid);
+        for bad in [
+            WordAdvance { start: 1, ..a },
+            WordAdvance { len: 1, ..a },
+            WordAdvance { len: 3, ..a },
+            WordAdvance { width: f64::NAN, ..a },
+            WordAdvance { width: -1., ..a },
+            WordAdvance { graphemes: 0, ..a },
+            WordAdvance { graphemes: 2, ..a },
+        ] {
+            assert!(run(&text, &[bad, b], breaks).is_none());
+        }
+        let mut unpaired = text.clone();
+        unpaired[4] = 0x0062;
+        assert!(run(&unpaired, &[a, b], breaks).is_none());
+        assert!(run(&text, &[b, a], breaks).is_none());
+        assert!(run(&text, &[a, a, b], breaks).is_none());
+        assert!(run(&text, &[a, b], NativeBreaks { points: &[Opportunity { at: 4, bare: true }], ..breaks }).is_none());
+        assert_eq!(run(&text, &[a, b], breaks), valid);
+        // The host entry point must still decline, even with a warm cache.
+        assert_eq!(m.measure(&mut reg, &mut cache, &text, &spans, &params), 0);
     }
 
     #[test]

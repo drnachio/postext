@@ -501,6 +501,22 @@ Explicitly positioned frames keep their geometry. Review them for
 collisions with the note band, especially when importing layouts with
 different fonts. Chapter-end notes remain in document flow.
 
+For editing, get the ink text from `PlacedLine::text()` and the
+source interval from `snapshot.line_source(fragment, placed)`.
+A native word can contain a supplementary character or a cluster of
+several scalars. A UTF-16 position inside a surrogate pair is invalid.
+Use `Edit::utf16` to validate both ends before applying an edit, and
+`snapshot.caret` to find an insertion edge. The font chain still
+determines which glyphs draw. Register a covering fallback even
+when a document happens to wrap the same way with a missing glyph.
+
+For a 1.x line record use `snapshot.exchange_line_text(fragment, placed)`.
+It borrows the string where possible. A plain greedy line can include a
+consumed ASCII space in this representation. That space contributes no
+advance or caret stop. A character space with width, such as U+2003, can
+belong to the ink and the source. Keep the line's explicit range instead
+of inferring it from the exchange string or trimming the string.
+
 The frame rectangle and its rotation describe the outer box.
 `content_transform` also applies the fit scale. A fragment's transform
 already includes both, so apply it once. Vertical forms have physical

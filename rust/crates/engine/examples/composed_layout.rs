@@ -30,7 +30,7 @@ fn view(doc: &Snapshot) -> Value {
                 .lines()
                 .map(|(f, l)| {
                     let range = doc.line_source(f, l).map(|r| r.utf16()).unwrap_or_default();
-                    json!([l.line.text.as_ref(), range.start, range.end, rect(l.bounds)])
+                    json!([doc.exchange_line_text(f,l), range.start, range.end, rect(l.bounds)])
                 })
                 .collect::<Vec<_>>();
             let mut out=json!({"index":p.index,"pageLabel":p.label.as_ref(),"width":p.bounds.width,"height":p.bounds.height,
@@ -72,7 +72,7 @@ fn view(doc: &Snapshot) -> Value {
                     for l in f.lines.iter().filter(|l|l.role!=postext_engine::vdt::LineRole::Marker){
                         let range=doc.line_source(f,l).map(|r|r.utf16()).unwrap_or_default();
                         let b=l.exchange_bounds(axes);
-                        lines.push(json!([l.line.text.as_ref(),range.start,range.end,rect(b),b.y+l.exchange_baseline(doc.fonts()),l.line.hyphenated]));
+                        lines.push(json!([doc.exchange_line_text(f,l),range.start,range.end,rect(b),b.y+l.exchange_baseline(doc.fonts()),l.line.hyphenated]));
                     }
                 }
                 let span=doc.exchange_frame_source(p.index,&frame.name);
@@ -87,7 +87,7 @@ fn view(doc: &Snapshot) -> Value {
                         for l in f.lines.iter().filter(|l|l.role!=postext_engine::vdt::LineRole::Marker){
                             let range=doc.line_source(f,l).unwrap();
                             let b=l.exchange_bounds(translation.then(axes));
-                            replica.push(json!([l.line.text.as_ref(),range.start.utf16,range.end.utf16,rect(b),b.y+l.exchange_baseline(doc.fonts())]));
+                            replica.push(json!([doc.exchange_line_text(f,l),range.start.utf16,range.end.utf16,rect(b),b.y+l.exchange_baseline(doc.fonts())]));
                         }
                     }
                     value["replica"]=replica.into();

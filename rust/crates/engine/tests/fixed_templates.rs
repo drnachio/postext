@@ -219,3 +219,92 @@ fn cancelled_transfer_preserves_the_snapshot_and_retry_agrees_with_a_fresh_job()
 fn words_in(v: &Snapshot) -> String {
     v.pages().flat_map(|p| p.lines()).map(|(_, l)| l.text()).collect::<Vec<_>>().join("  \n")
 }
+
+#[test]
+fn scalar_boundaries_survive_reflow_across_templates_and_utf16_edits() {
+    let body = concat!(
+        "Wildflowers bloom as spring approaches softly. They grow along the edge of the road. ",
+        "Bees visit the 🦉 Café flowers and stop on the blue ones. "
+    )
+    .repeat(4);
+    let (book, text) = doc(
+        &story("body", body.trim_end()),
+        json!([
+            {"id":"p","frames":[send("body","template:q")]},
+            {"id":"q","frames":[frame("body",434,262)]}
+        ]),
+    );
+    let mut session = engine().session(book).unwrap();
+    let v = session.compose().unwrap();
+    let first = v.page(0).unwrap().lines().map(|(_, l)| l.text()).collect::<Vec<_>>();
+    assert_eq!(
+        first,
+        [
+            "Wildflowers bloom as spring approaches softly.",
+            "They grow along the edge of the road. Bees visit",
+            "the 🦉 Café flowers and stop on the blue ones."
+        ]
+    );
+    assert_eq!(v.page(1).unwrap().lines().nth(3).unwrap().1.text(), "🦉 Café flowers and stop on the blue");
+    for (f, l) in v.pages().flat_map(|p| p.lines()) {
+        let source = v.line_source(f, l).unwrap();
+        assert_eq!(&text[source.bytes()], l.text());
+        assert_eq!(source.utf16().len(), l.text().encode_utf16().count());
+    }
+    let mut birds = text.match_indices('🦉').map(|(i, _)| i);
+    let from = Position::new(0, birds.next().unwrap());
+    let to = Position::new(0, birds.next().unwrap());
+    let carets = [from, to].map(|p| v.caret(p, postext_engine::Affinity::Downstream).unwrap());
+    for (caret, pos) in carets.iter().zip([from, to]) {
+        assert_eq!(caret.position(), pos);
+        assert_eq!(caret.offset.utf16, text[..pos.byte].encode_utf16().count());
+    }
+    assert_eq!(carets.map(|c| c.line.location.page), [0, 1]);
+    let selected = v.highlights(&[Selection::new(from, to)]).unwrap();
+    assert!(selected.len() >= 4);
+    let u = text[..to.byte].encode_utf16().count();
+    assert!(matches!(Edit::utf16(&v, 0, u..u + 1, ""), Err(Error::InvalidPosition)));
+    let updated = session.edit(Edit::utf16(&v, 0, u..u + 2, "👩‍🔬").unwrap()).unwrap().snapshot;
+    let fresh = engine().compose(updated.document()).unwrap();
+    assert!(updated.pages().eq(fresh.pages()));
+    assert_eq!(updated.page(0).unwrap().lines().map(|(_, l)| l.text()).collect::<Vec<_>>(), first);
+    assert_eq!(words_in(&updated).matches("👩‍🔬").count(), 1);
+    assert_eq!(words_in(&v).matches('🦉').count(), 4);
+}
+
+#[test]
+fn greedy_exchange_separators_never_move_ink_or_the_next_source_position() {
+    let body = ["Blackbirds sing at dawn under the apple\u{200b} trees. Their calls wake the town."; 3].join(" ");
+    let text = format!("::::page{{template=p}}\n{}\n::::", story("body", &body));
+    let book = Document::book(
+        "Atlas",
+        "en",
+        vec![Chapter::new("x.md", "", text.clone())],
+        json!({
+            "page":{"width":px(1300),"height":px(2120)},"layout":{"layoutType":"single"},
+            "header":{"elements":[]},"footer":{"elements":[]},
+            "bodyText":{"fontFamily":"EB Garamond","fontSize":px(32),"lineHeight":px(42),
+              "firstLineIndent":px(0),"textAlign":"left","optimalLineBreaking":false,"hyphenation":{"enabled":false}},
+            "pageTemplates":[{"id":"p","area":"trim","frames":[frame("body",370,1800)]}]
+        }),
+    )
+    .unwrap();
+    let v = engine().compose(&book).unwrap();
+    let lines = v.page(0).unwrap().lines().collect::<Vec<_>>();
+    assert_eq!(lines.len(), 8);
+    let (f, wrapped) = lines[3];
+    assert_eq!(wrapped.text(), "sing at dawn under the apple");
+    assert_eq!(v.exchange_line_text(f, wrapped), "sing at dawn under the apple ");
+    assert_eq!(v.line_source(f, wrapped).unwrap().utf16(), 127..155);
+    assert_eq!(v.line_source(lines[4].0, lines[4].1).unwrap().utf16(), 157..184);
+    assert_eq!(v.line_source(lines[7].0, lines[7].1).unwrap().utf16().end, 265);
+    for (f, l) in lines {
+        let source = v.line_source(f, l).unwrap();
+        assert_eq!(text[source.bytes()].replace('\u{200b}', ""), l.text());
+        assert_eq!(v.exchange_line_text(f, l).trim_end(), l.text());
+        assert_eq!(
+            v.caret(Position::new(0, source.start.utf8), postext_engine::Affinity::Downstream).unwrap().offset,
+            source.start
+        );
+    }
+}

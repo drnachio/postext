@@ -25,6 +25,27 @@ pub use model::{Glyph, GlyphRun, Line, ListingLine, Measures, Paragraph};
 use postext_measure::RichParagraphMeasurer;
 use std::sync::Arc;
 
+// The 1.x plain greedy path keeps the consumed word separator
+// in the exchange string. Formatted and bidirectional runs take
+// the rich path. Inspect the paragraph once when caching a record.
+pub(crate) fn plain_greedy(text: &Text, style: &ParagraphStyle) -> bool {
+    use postext_bidi::{AL, FSI, R, RLE, RLI, RLO, class_code};
+    !style.optimal
+        && !style.rtl
+        && !style.writing.vertical()
+        && style.text.word_spacing == 0.
+        && text.spans.iter().all(|s| {
+            s.marks == Default::default()
+                && (matches!(s.role, crate::Inline::Text | crate::Inline::Link(_))
+                    || matches!(&s.role,crate::Inline::Mark(n)if &**n=="tab"))
+        })
+        && !text.value.chars().any(|c| {
+            matches!(c, '\n' | '\u{00ad}' | '\u{2028}' | '\u{2029}' | '\u{2007}')
+                || (!c.is_ascii() && matches!(class_code(c as u32), R | AL | RLE | RLO | RLI | FSI))
+        })
+        && !cjk::applies(&text.value, style)
+}
+
 struct Widths<'a> {
     sizes: Vec<f64>,
     indents: Vec<f64>,

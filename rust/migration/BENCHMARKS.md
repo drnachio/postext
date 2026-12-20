@@ -5198,3 +5198,38 @@ not extend a line's source or ink.
 
 Times are p50 / p95 / p99 full composition in ms after five warmups
 and 101 samples. Only the bold control matches before the change.
+
+### Keeping optimal breaks for supplementary words (#2479)
+
+The first measurements with prepared advances use the same release
+probe and corpus as the three preceding controls, five warmups and
+101 full compositions. The three links preserve the individual
+samples. This run preceded the final guard against malformed scalar
+intervals and the replacement of the per-token binary search with
+an ordered cursor. Compare a final build separately. The host samples
+remain at their original pins.
+
+| Control | p50 / p95 / p99 ms | Median requests | Requested bytes |
+| --- | ---: | ---: | ---: |
+| [ASCII](results/composed/scalars-prepared-rust.ndjson) | .2525 / .2994 / .3462 | 1,808 | 635,565 |
+| Owl | .2612 / .2954 / .3587 | 1,847 | 651,750 |
+| Family sequence | .2654 / .3002 / .3189 | 1,858 | 640,904 |
+| [14 lines](results/composed/templateflow-prepared-rust.ndjson) | .0928 / .0950 / .0981 | 1,167 | 261,960 |
+| Narrower receiver | .2404 / .2464 / .2473 | 1,642 | 624,016 |
+| Stack and answer | .1392 / .1419 / .1424 | 1,565 | 306,887 |
+| [Plain](results/composed/greedy-prepared-rust.ndjson) | .0720 / .0760 / .0791 | 587 | 219,420 |
+| Double space | .0770 / .0803 / .1141 | 595 | 221,991 |
+| Bold word | .0793 / .0815 / .1171 | 617 | 253,110 |
+
+The owl and family cases previously requested 833,592 and 834,852
+bytes and missed the projected lines. Compare request counts and
+absolute costs, since they now perform different work. The ASCII
+control keeps its request count and adds eight bytes for the cached
+wrap policy in one measurement record. The exchange text accessor
+is outside the measured operation. The two corrected cases do not
+establish a speedup for every script.
+
+The final guarded build repeated all nine controls. Their median
+request counts and byte totals agree with the table in all nine
+cases. The machine was concurrently encoding video during the repeat.
+Its tail latencies cannot establish a change from the first run.

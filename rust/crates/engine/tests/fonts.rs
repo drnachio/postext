@@ -243,3 +243,46 @@ fn repeated_fallback_names_leave_room_for_the_last_distinct_script() {
     style.text.family = "Missing".into();
     assert!(worker.plain("A 日本語", &style, 1000.).unwrap().substituted);
 }
+
+#[test]
+fn supplementary_words_keep_the_registered_fallback_and_scalar_clusters() {
+    use postext_engine::{Composer, Styles};
+    let mut fonts = FontLibrary::new();
+    let first = fonts.register("Latin", LATIN).unwrap();
+    let second = fonts
+        .register(
+            "Books",
+            &include_bytes!(
+                "../../../../packages/postext-pdf/src/__tests__/fixtures/color/noto-emoji-colrv1-subset.ttf"
+            )[..],
+        )
+        .unwrap();
+    assert!(!fonts.get(first).unwrap().covers('📚'));
+    assert!(fonts.get(second).unwrap().covers('📚'));
+    let mut style = (*Styles::for_document(&Document::markdown("text")).unwrap().body).clone();
+    style.text.family = "Latin".into();
+    style.text.fallback = [Arc::from("Books")].into();
+    let mut worker = Composer::new(fonts);
+    for text in ["A 📚 guide", "A guide📚book", "A 📚📚 book"] {
+        let p = worker.plain(text, &style, 1000.).unwrap();
+        assert_eq!(p.lines.len(), 1);
+        let line = &p.lines[0];
+        assert_eq!(line.text.as_ref(), text);
+        assert_eq!(line.missing_glyphs(), 0);
+        let marks = line
+            .runs
+            .iter()
+            .filter(|r| r.font == second)
+            .flat_map(|r| line.run_glyphs(r).unwrap())
+            .map(|g| g.source_start..g.source_end)
+            .collect::<Vec<_>>();
+        let expected = text
+            .match_indices('📚')
+            .map(|(i, _)| {
+                let at = text[..i].encode_utf16().count() as u32;
+                at..at + 2
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(marks, expected);
+    }
+}

@@ -493,6 +493,28 @@ pub fn tokenize_spans(
     sc: &mut TokenizeScratch,
     supplied: Option<super::NativeBreaks<'_>>,
 ) -> bool {
+    tokenize_prepared(
+        reg,
+        cache,
+        text,
+        spans,
+        cfg,
+        sc,
+        supplied.map(|breaks| super::NativeParagraph { breaks, words: &[], retain_spaces: false }),
+    )
+}
+
+pub(super) fn tokenize_prepared(
+    reg: &mut ShaperRegistry,
+    cache: &mut WordMeasureCache,
+    text: &[u16],
+    spans: &[SpanIn],
+    cfg: &TokenizeConfig<'_>,
+    sc: &mut TokenizeScratch,
+    native: Option<super::NativeParagraph<'_>>,
+) -> bool {
+    let supplied = native.map(|n| n.breaks);
+    let mut consumed = 0;
     sc.tokens.clear();
     sc.bps.clear();
 
@@ -761,7 +783,31 @@ pub fn tokenize_spans(
             }
 
             // Measure whole word width.
-            let base_w = if word_sc != SC_NONE {
+            let prepared = native.and_then(|n| n.words.get(consumed)).filter(|w| w.start as usize == p_start);
+            let base_w = if let Some(word) = prepared {
+                if !sc.word_bps.is_empty()
+                    || word.len as usize != part.len()
+                    || word.graphemes == 0
+                    || word.graphemes > word.len
+                    || !word.width.is_finite()
+                    || word.width < 0.
+                    || is_sp
+                {
+                    return false;
+                }
+                let mut scalars = 0;
+                for cp in char::decode_utf16(part.iter().copied()) {
+                    if cp.is_err() {
+                        return false;
+                    }
+                    scalars += 1;
+                }
+                if word.graphemes > scalars {
+                    return false;
+                }
+                consumed += 1;
+                word.width
+            } else if word_sc != SC_NONE {
                 let Some(w) = measure_script_text_width(reg, cache, font, part, word_sc, word_rtl, &mut sc.mark_buf)
                 else {
                     return false;
@@ -773,7 +819,7 @@ pub fn tokenize_spans(
                 };
                 m.advance
             };
-            let track_w = if word_spacing == 0.0 {
+            let track_w = if word_spacing == 0.0 || prepared.is_some() {
                 0.0
             } else {
                 let Some(gc) = simple_grapheme_count(part) else {
@@ -922,6 +968,9 @@ pub fn tokenize_spans(
         }
     }
 
+    if native.is_some_and(|n| consumed != n.words.len()) {
+        return false;
+    }
     // Character-space runs at paragraph edges stay as text (#1805).
     if let Some(first) = sc.tokens.first_mut()
         && first.is_space
