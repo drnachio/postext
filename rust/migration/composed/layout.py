@@ -24,6 +24,7 @@ def main():
     group.add_argument("--jumps", action="store_true", help="use named-page controls with explicit fonts")
     group.add_argument("--spacing", action="store_true", help="use list, quotation and spacing controls")
     group.add_argument("--columns", action="store_true", help="use named-frame column controls")
+    group.add_argument("--caps", action="store_true", help="use small capitals, emphasis and case transforms")
     group.add_argument("--axes", action="store_true", help="use mirrored and vertical frame controls")
     group.add_argument("--figures", action="store_true", help="use chapter wording and figure style controls")
     parser.add_argument("--measure", action="store_true", help="time selected authored cases")
@@ -38,9 +39,9 @@ def main():
         parser.error("--only cannot select a subset of a benchmark or acceptance suite")
     if opt.authored and not opt.jumps:
         parser.error("--authored needs --jumps")
-    suite = next((name for name in ("columns", "figures", "axes", "spacing", "jumps") if getattr(opt, name)), None)
-    if opt.measure and suite not in ("columns", "jumps", "spacing", "figures"):
-        parser.error("--measure needs --columns, --jumps, --figures or --spacing")
+    suite = next((name for name in ("caps", "columns", "figures", "axes", "spacing", "jumps") if getattr(opt, name)), None)
+    if opt.measure and suite not in ("caps", "columns", "jumps", "spacing", "figures"):
+        parser.error("--measure needs --caps, --columns, --jumps, --figures or --spacing")
     if not suite:
         verify(opt.out, opt.out.name)
     target = opt.out
@@ -71,6 +72,7 @@ def main():
             cases = {
                 "spacing": ("quote", "numbered-across-ten", "collapsed-larger"),
                 "figures": ("catalog", "figure-lines", "mixed-language"),
+                "caps": ("inline", "marks", "wrap"),
                 "columns": ("odd-lines", "keep-heading", "prose-heading"),
             }
             slots = dict(zip(cases[suite], ("short", "split", "double"), strict=True))

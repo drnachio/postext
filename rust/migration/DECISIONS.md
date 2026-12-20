@@ -1992,3 +1992,22 @@ markup positions and page damage in one physical space in the native
 VDT. Check physical image and field bounds separately from the flow
 line arrays. A matching placeholder on its own cannot establish which
 way a picture or a line is turned.
+
+## 082 · Measure synthetic capitals without replacing manuscript text
+
+Status — accepted for native paragraph composition (#2444, #2474).
+
+Preserve the 1.x contract of `measure/rich/tokens.ts` and
+`pipeline/blocks/buildBlockKind.ts`. Keep original words for
+hyphenation, selection and editing. Paint one-unit capitals at 70%
+of the current face size for small caps. Retain the full size of
+existing capitals, punctuation and units whose uppercase expansion
+needs more space. The paragraph uppercase transform separately
+applies the existing Greek accent policy. This is a deterministic
+synthesis rule even when the font contains an OpenType `smcp` feature.
+
+Use the same measurement and shaping machinery for both cases and
+both sizes. Additional native font slots carry the same emphasis
+and script bits as the ordinary slots. Existing binding callers keep
+their existing slot limits and inputs. A UTF-16 position never changes
+because a capital occupies a different number of UTF-8 bytes.

@@ -49,6 +49,9 @@ if (process.argv.includes('--objects')) {
 } else if (process.argv.includes('--columns')) {
   const { run } = await import('./columns.mjs');
   run(p,src,assets);
+} else if (process.argv.includes('--caps')) {
+  const { run } = await import('./caps.mjs');
+  run(p,src,assets);
 } else if (process.argv.includes('--spacing')) {
   const { run } = await import('./spacing.mjs');
   run(p,src,assets);

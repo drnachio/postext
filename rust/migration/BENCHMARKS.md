@@ -4561,3 +4561,31 @@ There is no new cache or synchronization. The 80 focused layout
 values agree before and after. The full 61-document native captures
 compare byte for byte under both font policies and in the inner
 geometry trace, including the still-open differences from 1.x.
+
+### Capitals in composed paragraphs (#2444, #2474)
+
+Use the same pinned aliases. Primary inputs and both host projections
+are checked against [three hashes](baseline/composed/caps.sha256).
+
+```sh
+for be in wasm native; do
+  POSTEXT_ENGINE="$be" POSTEXT_THREADS=1 node rust/migration/composed/bound.mjs \
+    "$out/$be" "$out/caps-$be" --caps
+done
+for file in inputs.ndjson expected.ndjson aliases.json; do
+  cmp "$out/caps-wasm/$file" "$out/caps-native/$file"
+done
+python3 -B rust/migration/composed/layout.py "$out/caps-wasm" "$bin" \
+  --caps --measure --report "$out/caps-gaps.json"
+```
+
+At `13890c138` the existing Rust probe matches only 3 of 30 controls.
+It measures the original letters without a capital transformation,
+so this comparison includes unequal work. Same five warmups, 101
+samples, p50 / p95 / p99 in ms.
+
+| Control | [1.x WASM](baseline/composed/caps-wasm.ndjson) | [1.x Node native](baseline/composed/caps-native.ndjson) | [Rust before](baseline/composed/caps-rust.ndjson) | Requests / bytes p50 |
+| --- | ---: | ---: | ---: | ---: |
+| Inline | .481 / 1.311 / 2.346 | .379 / 1.282 / 2.188 | .026 / .030 / .053 | 365 / 94,664 |
+| Mixed marks | .453 / 1.091 / 2.903 | .342 / 1.016 / 2.301 | .057 / .060 / .072 | 503 / 195,751 |
+| Wrapped | .424 / 1.340 / 4.037 | .365 / .881 / 1.249 | .076 / .080 / .093 | 594 / 165,759 |
