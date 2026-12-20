@@ -64,6 +64,13 @@ describe('conditional Markdown', () => {
     expect(texts(md, undefined)).toEqual(['Intro.', 'Try it yourself.', 'Call 900 123 456 for Lantern, €24.']);
   });
 
+  it('keeps code line pointers in the original chapter after edition selection', () => {
+    const source = md + '\n\n```js\nlet row = 1;\ndraw(row);\n```\n';
+    const blocks = parseMarkdown(source, { conditions: ctxOf({ audience: 'teacher' }) });
+    const listing = blocks.find((b) => b.type === 'code')!;
+    expect(listing.code!.lineStarts).toEqual([source.indexOf('let row'), source.indexOf('draw(row)')]);
+  });
+
   it('maps every source offset back to the Markdown as written', () => {
     const blocks = parseMarkdown(md, { conditions: ctxOf({ audience: 'teacher' }) });
     const tip = blocks[1]!;

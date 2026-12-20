@@ -124,6 +124,15 @@ describe('semantic docx: text', () => {
     expect(md.slice(display.atoms![0]!.start, display.atoms![0]!.end)).toBe('$$\n\\frac{a}{b}\n$$');
   });
 
+  it('maps titled listing ranges past an earlier index mark', async () => {
+    const md = 'Start :index[here] 🦉.\n\n```js {title="Line"}\nreturn true;\nnext();\n```\n';
+    const e = await exportDocx(md);
+    for (const text of ['return true;', 'next();']) {
+      const start = md.indexOf(text);
+      expect(e.frag(text).range).toEqual([start, start + text.length]);
+    }
+  });
+
   it('writes code listings in the code style, one fragment each', async () => {
     const md = '```js\nlet a = 1;\n\tb();\n```\n';
     const e = await exportDocx(md);

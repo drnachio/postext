@@ -113,6 +113,14 @@ describe('CRLF sources (#1785)', () => {
 });
 
 describe('index marks keep container attribute sources (#1785)', () => {
+  it.each(['\n', '\r\n'])('remaps every code line after inline marks with %j endings', (sep) => {
+    const md = ['Start :index[here] 🦉.', '', '```js {title="Line"}', 'return true;', '', 'next();', '```'].join(sep);
+    const block = parseMarkdownWithIssues(md).blocks.find((b) => b.type === 'code')!;
+    const start = md.indexOf('return true;');
+    expect(block.code!.lineStarts).toEqual([start, start + 'return true;'.length + sep.length, md.indexOf('next();')]);
+    expect(block.code!.lineStarts[0]).toBe(block.sourceMap[0]);
+  });
+
   it('maps a container attribute back past an earlier :index mark', () => {
     const md = 'A :index[mark] here.\n\n:::paragraphs{style="verse"}\nA line\n:::\n';
     const start = parseMarkdownWithIssues(md).blocks.find((b) => b.type === 'containerStart')!;

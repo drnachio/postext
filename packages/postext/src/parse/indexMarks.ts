@@ -374,6 +374,9 @@ export function remapParseOffsets(
     b.sourceStart = opens ? toOriginal(b.sourceStart - 1) + 1 : toOriginal(b.sourceStart);
     b.sourceEnd = toOriginal(b.sourceEnd);
     for (let i = 0; i < b.sourceMap.length; i++) b.sourceMap[i] = toOriginal(b.sourceMap[i]!);
+    // Listing ranges, callout anchors and empty lines use these offsets
+    // independently of the per-character map.
+    if (b.code) b.code = { ...b.code, lineStarts: b.code.lineStarts.map(toOriginal) };
     if (b.attrSources) {
       for (const r of Object.values(b.attrSources)) {
         r.start = toOriginal(r.start);
