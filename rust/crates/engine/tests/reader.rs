@@ -256,3 +256,47 @@ fn task_labels_keep_their_state_in_fixed_and_reflowable_content() {
     assert!(!doc.contains("<svg") && !doc.contains("line-through"));
     assert!(!xml(&book["OEBPS/content.opf"]).descendants().any(|n| n.attribute("properties") == Some("svg")));
 }
+
+#[test]
+fn two_lists_keep_their_own_ids_and_link_to_the_same_heads_across_chapters() {
+    let v = compose(
+        &[
+            ":::toc{levels=\"1,2\"}\n\n:::pagebreak\n\n:::toc{levels=\"1\"}",
+            "# The *first* trip\n\n## A bridge\n\n:::pagebreak\n\n# Dusk",
+        ],
+        json!({"layout":{"layoutType":"single"},"toc":{"levels":[{"level":1},{"level":2}]}}),
+    );
+    let expected = ["c2b1", "c2b2", "c2b4", "c2b1", "c2b4"];
+    for fmt in [Format::Epub, Format::EpubFixed] {
+        let files = archive(&v, fmt);
+        graph(&files, v.page_count());
+        let mut found = vec![];
+        for (path, bytes) in &files {
+            if !path.ends_with(".xhtml") || path.ends_with("nav.xhtml") {
+                continue;
+            }
+            let d = xml(bytes);
+            for link in d.descendants().filter(|n| n.attribute("class") == Some("pt-toc-link")) {
+                assert!(link.has_tag_name("a"));
+                assert!(!link.ancestors().skip(1).any(|n| n.has_tag_name("a")));
+                assert!(!link.descendants().any(|n| n.is_text() && n.text().unwrap().contains("...")));
+                found.push(link.attribute("href").unwrap().split_once('#').unwrap().1.to_string());
+            }
+        }
+        assert_eq!(found, expected);
+    }
+    for fmt in [Format::Html, Format::HtmlReflowable] {
+        let data = String::from_utf8(v.export(fmt).unwrap().bytes).unwrap();
+        let body = data.split_once("<main>").unwrap().1;
+        let found = body
+            .split(r##"class="pt-toc-link" href="#"##)
+            .skip(1)
+            .map(|s| s.split_once('"').unwrap().0)
+            .collect::<Vec<_>>();
+        assert_eq!(found, expected);
+        if matches!(fmt, Format::HtmlReflowable) {
+            assert_eq!(body.matches(r#"<nav role="doc-toc">"#).count(), 2);
+            assert!(body.contains("The <em>first</em> trip"));
+        }
+    }
+}

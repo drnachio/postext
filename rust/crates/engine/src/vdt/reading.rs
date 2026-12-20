@@ -80,6 +80,7 @@ impl Snapshot {
         #[cfg(feature = "csl")]
         {
             if let Some(g) = &fragment.generated
+                && fragment.contents_entry().is_none()
                 && let Some(i) = self.legacy.lists.get(&g.ordinal)
             {
                 return *i;

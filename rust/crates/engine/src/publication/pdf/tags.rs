@@ -71,6 +71,8 @@ impl Tags {
         let mut frames = BTreeMap::<BlockId, usize>::new();
         let mut lists: Vec<(u8, usize, usize, bool)> = Vec::new();
         let mut previous = None;
+        let mut contents = None;
+        let mut targets = Vec::new();
         let mut level = 0;
         let normalize = |s: &str| s.split_whitespace().collect::<Vec<_>>().join(" ").to_lowercase();
         let mut title = (target.ua == 2).then(|| normalize(&book.meta.title));
@@ -83,6 +85,31 @@ impl Tags {
                 lists.clear()
             }
             previous = Some((read.id.chapter, parent));
+            if f.contents_entry().is_some() {
+                let list = match contents {
+                    Some((owner, container, n)) if owner == read.id && parent == container => n,
+                    _ => {
+                        let n = t.child(Some(parent), "TOC");
+                        contents = Some((read.id, parent, n));
+                        n
+                    }
+                };
+                let row = t.child(Some(list), "TOCI");
+                if f.lines.iter().any(|l| l.role == LineRole::Marker) {
+                    let label = t.child(Some(row), "Lbl");
+                    t.labels.insert(i, label);
+                }
+                let reference = t.child(Some(row), "Reference");
+                let node = if let Some(dest) = book.contents_target(i).filter(|_| target.press.is_none()) {
+                    targets.push((row, dest));
+                    t.child(Some(reference), "Link")
+                } else {
+                    reference
+                };
+                t.items.push(Some(node));
+                continue;
+            }
+            contents = None;
             let kind = match &f.role {
                 Role::Heading(h) => {
                     let h = (*h).clamp(1, 6);
@@ -237,7 +264,12 @@ impl Tags {
             }
         }
         if target.ua == 2 {
-            t.destinations = (0..t.nodes.len()).map(|_| file.reserve()).collect()
+            t.destinations = (0..t.nodes.len()).map(|_| file.reserve()).collect();
+            for (row, item) in targets {
+                if let Some(dest) = t.destination(item) {
+                    write!(t.nodes[row].attrs, " /Ref [{dest}]")?;
+                }
+            }
         }
         t.content.resize_with(book.view.page_count(), Vec::new);
         Ok(t)
@@ -351,7 +383,8 @@ impl Tags {
                 write!(s, " /Pg {} /A << /O /Layout /BBox {bounds} /Placement /Block >>", f.page)?;
             }
             if let Some((new, old)) = ns {
-                let space = if matches!(node.kind, "BlockQuote" | "Code") { old } else { new };
+                let space =
+                    if matches!(node.kind, "BlockQuote" | "Code" | "TOC" | "TOCI" | "Reference") { old } else { new };
                 write!(s, " /NS {space}")?;
             }
             if !node.children.is_empty() {

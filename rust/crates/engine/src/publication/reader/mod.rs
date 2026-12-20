@@ -60,6 +60,15 @@ impl Reader<'_> {
     fn part(&self, item: usize) -> usize {
         if self.fixed { self.book.first_page(item) } else { self.book.items[item].read.id.chapter }
     }
+    // Generated titles retain emphasis but cannot contain authored
+    // anchors. Keep one link around all the fragments on this page.
+    fn contents_link(&self, out: &mut String, i: usize) -> Result<bool> {
+        let Some(target) = self.book.contents_target(i).filter(|&t| self.included(t)) else {
+            return Ok(false);
+        };
+        write!(out, r#"<a class="pt-toc-link" href="{}">"#, Xml(&self.link(target)))?;
+        Ok(true)
+    }
     fn link(&self, item: usize) -> String {
         self.href(self.part(item), &self.book.items[item].key)
     }

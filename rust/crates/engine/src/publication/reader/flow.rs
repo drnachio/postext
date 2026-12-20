@@ -253,6 +253,7 @@ impl Reader<'_> {
         )?;
         let mut stack = vec![];
         let mut frames = Vec::new();
+        let mut contents = None;
         #[cfg(feature = "course")]
         let mut previous = None;
         for i in self.book.chapters[n].clone() {
@@ -264,6 +265,11 @@ impl Reader<'_> {
             let item = &self.book.items[i];
             let f = item.read.first;
             let block = item.read.block;
+            let directive = f.contents_entry().map(|_| item.read.id);
+            if contents.is_some() && directive != contents {
+                out.push_str("</ol></nav>\n");
+                contents = None;
+            }
             while frames.last().is_some_and(|id| Some(*id) != item.read.parent) {
                 close(out, &mut stack, 0);
                 frames.pop();
@@ -292,6 +298,25 @@ impl Reader<'_> {
                 continue;
             }
             let Some(t) = item.read.text else { continue };
+            if let Some(entry) = f.contents_entry() {
+                if contents.is_none() {
+                    out.push_str(r#"<nav role="doc-toc"><ol style="list-style:none">"#);
+                    contents = directive;
+                }
+                out.push_str("<li");
+                self.attributes(out, i)?;
+                out.push('>');
+                if !entry.number.is_empty() {
+                    write!(out, r#"<span class="pt-lbl">{}</span> "#, Xml(&entry.number))?;
+                }
+                let linked = self.contents_link(out, i)?;
+                self.inline(out, i, t, &item.breaks, true)?;
+                if linked {
+                    out.push_str("</a>");
+                }
+                out.push_str("</li>\n");
+                continue;
+            }
             if f.callout.is_some() {
                 write!(out, "<aside role=\"note\"")?;
                 self.attributes(out, i)?;
@@ -395,6 +420,9 @@ impl Reader<'_> {
             if !is_list {
                 writeln!(out, "</{tag}>{end}")?
             }
+        }
+        if contents.is_some() {
+            out.push_str("</ol></nav>\n");
         }
         close(out, &mut stack, 0);
         for _ in frames {

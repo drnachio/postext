@@ -6683,3 +6683,29 @@ from those of the original host.
 | EPUB fixed | 1.1227/1.3790/1.5315 | 1.0927/1.2901/1.3783 | 2.5123/2.6385/2.8105 | 1223 / 2020100 |
 | A-2u and UA-1 | 8.7343/10.4513/12.9948 | 8.7093/10.6110/11.8317 | 0.3010/0.3162/0.3312 | 976 / 3152078 |
 | A-4 and UA-2 | 8.5313/9.4510/9.8387 | 8.6184/9.7796/10.4375 | 0.3114/0.3237/0.4507 | 986 / 3150252 |
+
+## Navigation on the repeated contents book (#2494)
+
+Use the [previous commands](#two-contents-lists-before-publication-links-2494).
+The release example runs with an empty executable search path.
+[These samples](results/contents-book-rust.json) retain the
+five warmups and 101 equal outputs per format. The native
+implementation now delivers six working links in each edition.
+It creates a separate group for each directive. Time in ms and
+allocation requests include the returned bytes.
+
+| Format | p50/p95/p99 | Requests | Allocated bytes | File bytes |
+|---|---|---:|---:|---:|
+| HTML book | 0.3145/0.3198/0.3605 | 469 | 1030019 | 93347 |
+| HTML reflow | 0.0081/0.0082/0.0082 | 125 | 21084 | 3784 |
+| EPUB reflow | 0.0793/0.0815/0.0819 | 411 | 506972 | 3732 |
+| EPUB fixed | 2.7230/2.9310/2.9780 | 1241 | 2021322 | 38852 |
+| A-2u and UA-1 | 0.3275/0.4347/0.5537 | 1136 | 3211186 | 22453 |
+| A-4 and UA-2 | 0.3203/0.3453/0.3814 | 1152 | 3209724 | 22655 |
+
+The fixed EPUB has the highest cost and is slower than the
+two original hosts in this control. The added links cost 160
+more allocation requests in the UA-1 document and 166 in UA-2.
+The median UA-1 duration rises by 0.0265 ms in these runs.
+Timing includes neither opening nor page layout. See
+[the file comparisons](CONFORMANCE.md#two-contents-directives-in-one-publication-2494).

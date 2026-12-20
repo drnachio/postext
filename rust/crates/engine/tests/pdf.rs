@@ -323,3 +323,27 @@ fn reader_navigation_retains_literal_and_localized_page_labels() {
         assert!(labels.ends_with(&format!("5 << {last} >> ")), "{labels}");
     }
 }
+
+#[test]
+#[cfg(feature = "pdf")]
+fn toc_rows_own_one_physical_link_and_one_logical_target() {
+    let src = ":::toc{levels=\"1,2\"}\n\n:::pagebreak\n\n:::toc{levels=\"1\"}\n\n:::pagebreak\n\n# Dawn\n\n## A bridge\n\n:::pagebreak\n\n# Dusk";
+    for (profile, modern) in [(json!(["pdfa-2u", "pdfua-1"]), false), (json!(["pdfa-4", "pdfua-2"]), true)] {
+        let v = view(
+            src,
+            json!({"layout":{"layoutType":"single"},"toc":{"levels":[{"level":1},{"level":2}]},
+            "pdfGeneration":{"conformance":profile}}),
+        );
+        let pdf = inspect(&v.export(Format::Pdf).unwrap().bytes);
+        assert_eq!(pdf.matches("/S /TOC ").count(), 2);
+        for key in ["/S /TOCI ", "/S /Reference ", "/S /Link ", "/Subtype /Link ", "/Type /OBJR "] {
+            assert_eq!(pdf.matches(key).count(), 5, "{key}");
+        }
+        assert_eq!(pdf.matches("/Ref [").count(), if modern { 5 } else { 0 });
+        if modern {
+            assert!(pdf.matches("/SD [").count() >= 5);
+        }
+        assert_eq!(pdf.matches("/Contents (Dawn ").count(), 2);
+        assert_eq!(pdf.matches("/Contents (A bridge ").count(), 1);
+    }
+}

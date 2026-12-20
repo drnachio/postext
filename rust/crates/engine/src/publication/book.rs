@@ -26,7 +26,9 @@ pub(super) struct Book<'a> {
     pub titles: Vec<String>,
     blocks: BTreeMap<BlockId, usize>,
     objects: BTreeMap<&'a str, usize>,
-    generated: BTreeMap<usize, usize>,
+    // The ordinal belongs to one generating directive. A bibliography
+    // and a contents list can also share the same source address.
+    generated: BTreeMap<(BlockId, bool, usize), usize>,
     pictures: BTreeMap<Location, usize>,
     calls: BTreeMap<(usize, usize), usize>,
     notes: BTreeMap<(usize, &'a str), usize>,
@@ -53,14 +55,19 @@ impl<'a> Book<'a> {
                 }
                 format!("o{}", n + 1)
             } else if let Some(g) = read.first.generated.as_ref() {
-                generated.insert(g.ordinal, n);
+                let contents = read.first.contents_entry().is_some();
+                generated.insert((id, contents, g.ordinal), n);
                 if let Some(key) = read.first.anchor.as_deref() {
                     objects.entry(key).or_insert(n);
                 }
                 if let Role::Note(k) = &read.first.role {
                     notes.insert((id.chapter, k.as_ref()), n);
                 }
-                format!("g{}", g.ordinal + 1)
+                if contents {
+                    format!("toc{}b{}e{}", id.chapter + 1, id.index + 1, g.ordinal + 1)
+                } else {
+                    format!("g{}", g.ordinal + 1)
+                }
             } else {
                 blocks.insert(id, n);
                 if let Role::Note(k) = &read.first.role {
@@ -69,9 +76,18 @@ impl<'a> Book<'a> {
                 format!("c{}b{}", id.chapter + 1, id.index + 1)
             };
             let has_calls = read.text.is_some_and(|t| t.spans.iter().any(|s| matches!(s.role, Inline::Footnote(_))));
-            for &loc in view.locations(id) {
+            // Large lists share a block. Looking up the entire list for
+            // every single-fragment row would make export quadratic.
+            let places = if read.first.generated.is_some() && read.first.last {
+                std::slice::from_ref(&read.location)
+            } else {
+                view.locations(id)
+            };
+            for &loc in places {
                 let Some(f) = view.fragment(loc) else { continue };
-                if f.generated.as_ref().map(|g| g.ordinal) != read.first.generated.as_ref().map(|g| g.ordinal) {
+                if f.generated.as_ref().map(|g| g.ordinal) != read.first.generated.as_ref().map(|g| g.ordinal)
+                    || f.contents_entry().is_some() != read.first.contents_entry().is_some()
+                {
                     continue;
                 }
                 if f.object.is_some() != read.first.object.is_some() || f.object.is_some() && loc != read.location {
@@ -148,12 +164,16 @@ impl<'a> Book<'a> {
     }
     pub fn locate(&self, f: &Fragment, location: Location) -> Option<usize> {
         if let Some(g) = &f.generated {
-            self.generated.get(&g.ordinal).copied()
+            self.generated.get(&(f.block, f.contents_entry().is_some(), g.ordinal)).copied()
         } else if f.object.is_some() {
             self.pictures.get(&location).copied()
         } else {
             self.blocks.get(&f.block).copied()
         }
+    }
+    pub fn contents_target(&self, i: usize) -> Option<usize> {
+        let loc = self.view.contents_destination(self.items[i].read.first)?;
+        self.locate(self.view.fragment(loc)?, loc).filter(|&t| t != i)
     }
     pub fn target(&self, key: &str) -> Option<usize> {
         let k = key.trim_start_matches('#');

@@ -213,11 +213,15 @@ impl Reader<'_> {
                     self.line_copy(out, i, p, header, &mut seen)?;
                 }
             }
+            let linked = f.contents_entry().is_some() && self.contents_link(out, i)?;
             for l in f.lines.iter() {
                 if matches!(l.role, LineRole::Cell(..)) || (f.role == Role::Code && l.role == LineRole::Marker) {
                     continue;
                 }
                 self.line_copy(out, i, p, l, &mut seen)?;
+            }
+            if linked {
+                out.push_str("</a>");
             }
             if matches!(f.role, Role::Note(_)) && f.last {
                 self.backlinks(out, i)?

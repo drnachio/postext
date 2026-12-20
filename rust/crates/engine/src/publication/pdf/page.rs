@@ -160,6 +160,25 @@ impl<'a> Output<'a> {
                 let f = self.book.view.fragment(location).ok_or(Error::InvalidPosition)?;
                 p.state.item = self.book.locate(f, location);
                 p.state.tag = p.state.item.and_then(|i| self.tags.item(i));
+                if self.target.press.is_none()
+                    && let Some(i) = p.state.item
+                    && let Some(target) = self.book.contents_target(i)
+                {
+                    // One rectangle for this physical occurrence, including
+                    // its marker, wrapped title, leader, folio and subtitle.
+                    // A continuation reuses the logical Link.
+                    let read = self.book.items[i].read;
+                    let text = read.text.map_or("", |t| &*t.value).split_whitespace().collect::<Vec<_>>().join(" ");
+                    p.links.push(Link {
+                        node: p.state.tag,
+                        span: usize::MAX,
+                        item: i,
+                        rect: p.state.map.bounds(f.bounds),
+                        target: self.destination(target),
+                        text,
+                        row: p.row,
+                    });
+                }
             }
             Owner::Line(_, line) => {
                 p.row += 1;

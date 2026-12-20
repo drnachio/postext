@@ -4738,3 +4738,51 @@ the explicit font aliases, 42 matches become 43, differences fall
 from 486 to 391, 822/846 frame boxes and 795/846 line-break
 comparisons agree. The mixed CJK and RTL chapter now matches in
 that run. The two profiles must be reported separately.
+
+### Two contents directives in one publication (#2494)
+
+Use the [publication commands](BENCHMARKS.md#two-contents-lists-before-publication-links-2494).
+With PyMuPDF installed for the external test, run the following
+from `rust` in the same shell.
+
+```sh
+python3 -B migration/contents-check.py "$out/wasm" "$out/native" "$out/rust"
+cargo test --locked -p postext-engine --all-features --test reader --test pdf
+for profile in ua1 ua2 2u 4
+do
+  case "$profile" in ua1|2u) file=ua1 ;; *) file=ua2 ;; esac
+  verapdf --format text --flavour "$profile" "$out/rust/$file-book.pdf"
+done
+for format in fixed flow
+do
+  java -jar "$EPUBCHECK_JAR" "$out/rust/ua1-$format.epub"
+done
+```
+
+Both original hosts agree on five payloads. In the first Rust
+capture, both PDF editions pass all four applicable
+machine checks together, despite the missing links. EPUBCheck
+reports duplicate IDs `g1` and `g2` in the reflowable book. The
+fixed version has the first two rows out of order in its text
+layer.
+
+The new files pass all four PDF checks and EPUBCheck 5.4.0
+on both editions with no errors or warnings. The independent
+decoder checks all twelve PDF annotation rectangles and page
+targets, twelve EPUB links and six structure destinations in
+the PDF/UA-2 file. A Link owns both the marked text and the
+annotation. The repeated dots do not appear in text extraction.
+The public Rust tests follow links across chapter boundaries
+in both HTML and both EPUB outputs.
+
+A reference to a heading lands at that heading's coordinates.
+The 1.x PDF host lands at the page top and uses the first heading
+on the page for a structure destination. The native result
+disambiguates the two targets on each page. The first and second
+contents directives have distinct groups, even with no other
+semantic content between them. The 1.x fixed EPUB links to a
+page anchor. Native HTML and EPUB use unique heading IDs and
+native HTML also exposes the row links. These differences are
+intentional and remain visible in the decoder and fixture.
+This check does not evaluate assistive technology or visual
+identity of the entire page.
