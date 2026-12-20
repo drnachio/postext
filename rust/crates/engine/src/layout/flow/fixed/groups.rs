@@ -164,26 +164,6 @@ fn row(
     }
 }
 
-fn cells(g: &Value, design: &Template, members: &[usize]) -> Vec<Vec<usize>> {
-    if let Some(items) = g["items"].as_array() {
-        let by_name =
-            members.iter().filter_map(|&i| Some((design.frames()[i]["name"].as_str()?, i))).collect::<BTreeMap<_, _>>();
-        items
-            .iter()
-            .map(|item| {
-                item["frames"]
-                    .as_array()
-                    .into_iter()
-                    .flatten()
-                    .filter_map(|n| by_name.get(n.as_str()?).copied())
-                    .collect::<Vec<_>>()
-            })
-            .filter(|cell| !cell.is_empty())
-            .collect()
-    } else {
-        members.iter().map(|&i| vec![i]).collect()
-    }
-}
 pub(super) fn solve(areas: Areas, design: &Template, sizing: &Sizing, fit: impl Fn(&Value, &mut Rect)) -> Boxes {
     let mut solver = Solver {
         design,
@@ -260,50 +240,64 @@ impl Solver<'_> {
             active = members.iter().copied().filter(|&i| !sizing.hidden(i)).collect::<Vec<_>>();
             members = &active;
         }
-        let lead = step
-            .frames
-            .first()
-            .copied()
-            .filter(|&k| sizing.hidden(k))
-            .map(|k| &design.frames()[k])
-            .filter(|f| f["placement"].is_object());
-        for &i in &step.frames {
-            let frame = &design.frames()[i];
-            let collapsed = sizing.hidden(i);
-            let anchor = lead.filter(|_| members.first() == Some(&i) && !declared(frame)).unwrap_or(frame);
-            let to = anchor["placement"]["anchor"]["to"].as_str().and_then(|s| s.strip_prefix('#'));
-            let reference = to.and_then(|n| groups.get(n)).copied().or_else(|| design.reference(areas, placed, anchor));
-            // An unpositioned child inherits its group's containing area.
-            // Explicit anchors and grid references retain the sheet axes.
-            let ctx = if simple && !collapsed && !declared(anchor) {
-                Areas { area: own.unwrap_or(areas.area), ..areas }
-            } else {
-                areas
-            };
-            let mut original = ctx.member(
-                frame,
-                &design.settings()["grid"],
-                reference,
-                Some(&mut |room| sizing.width(i, room)),
-                |_| sizing.height(i),
-                (&anchor["placement"], collapsed),
-            );
-            if group.is_none() || simple {
-                fit(frame, &mut original);
+        let order = step.group.filter(|&k| design.groups()[k]["kind"] == "grid").map(|k| design.grid_order(k, members));
+        // A self-contained, declared grid reads none of the provisional
+        // frame boxes. External anchors, implicit areas and hidden cells
+        // still need those boxes before the first row is measured.
+        let direct =
+            own.is_some() && members.len() == step.frames.len() && order.as_deref().is_some_and(|o| o.independent);
+        if !direct {
+            let lead = step
+                .frames
+                .first()
+                .copied()
+                .filter(|&k| sizing.hidden(k))
+                .map(|k| &design.frames()[k])
+                .filter(|f| f["placement"].is_object());
+            for &i in &step.frames {
+                let frame = &design.frames()[i];
+                let collapsed = sizing.hidden(i);
+                let anchor = lead.filter(|_| members.first() == Some(&i) && !declared(frame)).unwrap_or(frame);
+                let to = anchor["placement"]["anchor"]["to"].as_str().and_then(|s| s.strip_prefix('#'));
+                let reference =
+                    to.and_then(|n| groups.get(n)).copied().or_else(|| design.reference(areas, placed, anchor));
+                // An unpositioned child inherits its group's containing area.
+                // Explicit anchors and grid references retain the sheet axes.
+                let ctx = if simple && !collapsed && !declared(anchor) {
+                    Areas { area: own.unwrap_or(areas.area), ..areas }
+                } else {
+                    areas
+                };
+                let mut original = ctx.member(
+                    frame,
+                    &design.settings()["grid"],
+                    reference,
+                    Some(&mut |room| sizing.width(i, room)),
+                    |_| sizing.height(i),
+                    (&anchor["placement"], collapsed),
+                );
+                if group.is_none() || simple {
+                    fit(frame, &mut original);
+                }
+                if !collapsed && frame["pin"] == true {
+                    pins.push(original);
+                }
+                placed[i] = Some(original);
             }
-            if !collapsed && frame["pin"] == true {
-                pins.push(original);
-            }
-            placed[i] = Some(original);
         }
         let (Some(g), Some(group_id)) = (group, step.group) else { return };
-        let first = members.iter().find(|&&i| design.frames()[i]["pin"] != true).or_else(|| members.first());
-        let Some(first) = first.and_then(|&i| placed[i]) else { return };
-        let r = own.unwrap_or_else(|| {
+        let r = if let Some(bounds) = own {
+            if members.is_empty() {
+                return;
+            }
+            bounds
+        } else {
+            let first = members.iter().find(|&&i| design.frames()[i]["pin"] != true).or_else(|| members.first());
+            let Some(first) = first.and_then(|&i| placed[i]) else { return };
             Rect::new(first.x, first.y, (areas.area.right() - first.x).max(0.), (areas.area.bottom() - first.y).max(0.))
-        });
-        if g["kind"] == "grid" {
-            grid::Grid { design, areas, sizing }.solve(g, members, r, placed, |i| {
+        };
+        if let Some(order) = order {
+            grid::Grid { design, areas, sizing }.solve(g, &order, r, placed, |i| {
                 self.clipped.insert(i, group_id);
             });
         } else if g["kind"] == "row" {

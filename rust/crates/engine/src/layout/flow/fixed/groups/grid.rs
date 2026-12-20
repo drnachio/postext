@@ -1,9 +1,9 @@
 //! Resolve one occurrence at a time. Its main rectangle defines the
 //! column, including when a later member points to an earlier one.
-use super::{Sizing, cells};
+use super::Sizing;
 use crate::{
     Point, Rect,
-    composed::{Areas, Template},
+    composed::{Areas, GridAnchor, GridMember, GridOrder, Template},
     style::dim,
 };
 use serde_json::Value;
@@ -34,38 +34,39 @@ impl Grid<'_> {
         natural.min(self.px(&frame["maxHeight"], f64::INFINITY)).max(self.px(&frame["minHeight"], 0.))
     }
 
-    fn lay(&self, cell: &[usize], main: Rect, placed: &mut [Option<Rect>]) -> Reach {
+    fn lay(&self, cell: &[GridMember], main: Rect, placed: &mut [Option<Rect>]) -> Reach {
         let design = self.design;
         let grid = &design.settings()["grid"];
         let mut reach = Reach { above: 0., below: main.height };
-        placed[cell[0]] = Some(main);
+        placed[cell[0].index] = Some(main);
         if cell.len() == 1 {
             return reach;
         }
         let column = Areas { area: Rect { x: main.x, width: main.width, ..self.areas.area }, ..self.areas };
         let mut translation = None;
-        for &idx in &cell[1..] {
+        for member in &cell[1..] {
+            let idx = member.index;
             let frame = &design.frames()[idx];
-            let to = frame["placement"]["anchor"]["to"]
-                .as_str()
-                .and_then(|n| n.strip_prefix('#'))
-                .filter(|_| !frame["grid"].is_object());
-            let local = to.and_then(|n| design.frame_index(n)).is_some_and(|k| cell.contains(&k));
+            let local = matches!(member.anchor, GridAnchor::Local(_));
             let context = if local { column } else { self.areas };
-            let target = design.reference(context, placed, frame);
+            let target = match member.anchor {
+                GridAnchor::Local(k) => placed[k].or_else(|| design.reference(context, placed, frame)),
+                GridAnchor::External => design.reference(context, placed, frame),
+                GridAnchor::Relative => None,
+            };
             let mut r = context.place(frame, grid, target, Some(&mut |room| self.sizing.width(idx, room)), |_| {
                 self.sizing.height(idx)
             });
-            if to.is_none() {
+            if member.anchor == GridAnchor::Relative {
                 let delta = translation.get_or_insert_with(|| {
-                    let primary = &design.frames()[cell[0]];
+                    let primary = &design.frames()[cell[0].index];
                     let original =
                         self.areas.place(primary, grid, design.reference(self.areas, placed, primary), None, |_| 0.);
                     Point::new(main.x - original.x, main.y - original.y)
                 });
                 r = r.translate(*delta);
             }
-            if local || to.is_none() {
+            if member.anchor != GridAnchor::External {
                 reach.above = reach.above.max(main.y - r.y);
                 reach.below = reach.below.max(r.bottom() - main.y);
             }
@@ -77,7 +78,7 @@ impl Grid<'_> {
     pub fn solve(
         &self,
         g: &Value,
-        members: &[usize],
+        order: &GridOrder,
         bounds: Rect,
         placed: &mut [Option<Rect>],
         mut clip: impl FnMut(usize),
@@ -88,29 +89,25 @@ impl Grid<'_> {
         let dy = self.px(&g["rowGap"], gap);
         let width = ((bounds.width - (columns - 1) as f64 * dx) / columns as f64).max(1.);
         let mut y = bounds.y;
-        let mut sets = cells(g, self.design, members);
-        let mut measured = Vec::with_capacity(sets.len().min(columns));
-        for row in sets.chunks_mut(columns) {
+        let mut measured = Vec::with_capacity(order.cells.len().min(columns));
+        for row in order.cells.chunks(columns) {
             measured.clear();
             let (mut above, mut below) = (0f64, 0f64);
-            for (i, cell) in row.iter_mut().enumerate() {
-                if cell.len() > 2 {
-                    // References can point at later declarations. Keep
-                    // the main member first for the column calculation.
-                    cell[1..].sort_by_key(|&k| self.design.placement_rank(k));
-                }
+            for (i, range) in row.iter().enumerate() {
+                let cell = &order.members[range.clone()];
                 let x = bounds.x + i as f64 * (width + dx);
-                let main = Rect::new(x, 0., width, self.height(cell[0]));
+                let main = Rect::new(x, 0., width, self.height(cell[0].index));
                 let reach = self.lay(cell, main, placed);
                 above = above.max(reach.above);
                 below = below.max(reach.below);
                 measured.push((main, reach.below));
             }
             let fits = y + above + below <= bounds.bottom() + 0.5;
-            for (cell, &(mut main, reach)) in row.iter().zip(&measured) {
+            for (range, &(mut main, reach)) in row.iter().zip(&measured) {
+                let cell = &order.members[range.clone()];
                 main.y = y + above;
                 let spare = below - reach;
-                let first = &self.design.frames()[cell[0]];
+                let first = &self.design.frames()[cell[0].index];
                 if spare > 0.01 {
                     match g["rowAlign"].as_str() {
                         Some("end") => main.y += spare,
@@ -125,7 +122,8 @@ impl Grid<'_> {
                 self.lay(cell, main, placed);
                 if !fits {
                     let foot = bounds.bottom();
-                    for &k in cell {
+                    for member in cell {
+                        let k = member.index;
                         if let Some(r) = &mut placed[k] {
                             if r.bottom() > foot + 0.5 {
                                 clip(k);

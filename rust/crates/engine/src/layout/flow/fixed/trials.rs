@@ -181,6 +181,10 @@ impl Trials<'_, '_> {
         let routed = sizing.turn.as_ref().is_some_and(|t| t.routed());
         let order = stack_order(input);
         let responsive = template.groups().iter().any(|g| g["kind"] == "grid" || g["modules"] == true);
+        // A whole-module turn uses the natural height even for a
+        // fixed box. Its transfer decision can change when text shrinks.
+        let moving_rows = responsive
+            && template.groups().iter().any(|g| g["modules"] == true && g["overflow"]["continueIn"] == "next-page");
         let count = if routed { template.frames().len() } else { order.as_ref().map_or(stories.len(), Vec::len) };
         for n in 0..count {
             let (index, group) = order.as_ref().map_or((Some(n), None), |o| o[n]);
@@ -299,6 +303,15 @@ impl Trials<'_, '_> {
             let mut best = None;
             let mut index = hi;
             let base = sizing.heights[k];
+            // Only automatic heights feed grid placement. Stack
+            // redistribution and whole-row transfer have additional
+            // dependencies on natural content height.
+            let refit = group.is_some()
+                || responsive
+                    && (f["height"] == "auto"
+                        || moving_rows
+                        || sizing.grown.contains_key(&k)
+                        || !sizing.redistribute.is_empty());
             loop {
                 let scale = candidates[index];
                 let candidate = if start == super::fit::Cursor::default() {
@@ -313,7 +326,7 @@ impl Trials<'_, '_> {
                 // siblings may move. Re-solve only when this can matter.
                 let height = super::fit::tail_height(&candidate, format, start, scale) + top;
                 sizing.heights[k] = height;
-                let next = (group.is_some() || responsive).then(|| sizing.resolve(input, em));
+                let next = (refit && height != base).then(|| sizing.resolve(input, em));
                 let bounds = next.as_ref().unwrap_or(boxes);
                 let fits = bounds.missing(k) <= 0.5
                     && height - padding - mode.depth(format.column_at(bounds.rects[k], 0, scale)) * scale <= 0.5

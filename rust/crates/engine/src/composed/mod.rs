@@ -13,6 +13,8 @@ mod stories;
 pub use slots::{ModuleError, SlotProblem, SlotWarning};
 pub use stories::{PagePlan, Story};
 mod boxes;
+mod grid;
+pub(crate) use grid::{GridAnchor, GridMember, GridOrder};
 mod order;
 pub use boxes::{Areas, FrameBuffer, FrameRect};
 pub(crate) use order::Instance;
@@ -99,6 +101,7 @@ pub struct Template {
     ranks: OnceLock<Vec<usize>>,
     order: OnceLock<Vec<Step>>,
     instances: OnceLock<Vec<Instance>>,
+    grids: OnceLock<Box<[OnceLock<Box<GridOrder>>]>>,
     frames: BTreeMap<String, usize>,
     groups: BTreeMap<String, usize>,
     issues: Vec<Issue>,
@@ -122,6 +125,7 @@ impl Template {
             ranks: OnceLock::new(),
             order: OnceLock::new(),
             instances: OnceLock::new(),
+            grids: OnceLock::new(),
         }
     }
     /// Stable design ID in the source book.
