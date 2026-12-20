@@ -68,6 +68,7 @@ def main():
     group.add_argument("--modular", action="store_true", help="use repeated and nested module controls")
     group.add_argument("--cells", action="store_true", help="use repeated grid caption and anchor controls")
     group.add_argument("--cards", action="store_true", help="use repeated grids with nested captions")
+    group.add_argument("--foldflow", action="store_true", help="continue stories from an opening spread onto another template")
     group.add_argument("--axes", action="store_true", help="use mirrored and vertical frame controls")
     group.add_argument("--figures", action="store_true", help="use chapter wording and figure style controls")
     parser.add_argument("--measure", action="store_true", help="time selected authored cases")
@@ -88,9 +89,9 @@ def main():
         parser.error("--corrected-source needs --greedy")
     if opt.authored and not opt.jumps:
         parser.error("--authored needs --jumps")
-    suite = next((name for name in ("swatch", "insets", "spreads", "groupbox", "stacks", "stackflow", "templateflow", "scalars", "greedy", "framelists", "tasks", "listflow", "modular", "cells", "cards", "caps", "columns", "figures", "axes", "spacing", "jumps") if getattr(opt, name)), None)
-    if opt.measure and not opt.named and suite not in ("swatch", "insets", "spreads", "groupbox", "stacks", "stackflow", "templateflow", "scalars", "greedy", "framelists", "tasks", "listflow", "modular", "cells", "cards", "caps", "columns", "jumps", "spacing", "figures"):
-        parser.error("--measure needs --swatch, --insets, --spreads, --groupbox, --stacks, --stackflow, --templateflow, --scalars, --greedy, --framelists, --tasks, --listflow, --modular, --cells, --cards, --caps, --columns, --jumps, --figures or --spacing")
+    suite = next((name for name in ("swatch", "insets", "spreads", "groupbox", "stacks", "stackflow", "templateflow", "scalars", "greedy", "framelists", "tasks", "listflow", "modular", "cells", "cards", "foldflow", "caps", "columns", "figures", "axes", "spacing", "jumps") if getattr(opt, name)), None)
+    if opt.measure and not opt.named and suite not in ("swatch", "insets", "spreads", "groupbox", "stacks", "stackflow", "templateflow", "scalars", "greedy", "framelists", "tasks", "listflow", "modular", "cells", "cards", "foldflow", "caps", "columns", "jumps", "spacing", "figures"):
+        parser.error("--measure needs --swatch, --insets, --spreads, --groupbox, --stacks, --stackflow, --templateflow, --scalars, --greedy, --framelists, --tasks, --listflow, --modular, --cells, --cards, --foldflow, --caps, --columns, --jumps, --figures or --spacing")
     if not suite:
         verify(opt.out, opt.out.name)
     target = opt.out
@@ -142,6 +143,7 @@ def main():
         "modular": ("grow", "nested", "turn-grid"),
         "cells": ("below", "three", "nested"),
         "cards": ("below", "three", "nested"),
+        "foldflow": ("right-19", "narrow", "magazine"),
         "caps": ("inline", "marks", "wrap"),
         "columns": ("odd-lines", "keep-heading", "prose-heading"),
     }

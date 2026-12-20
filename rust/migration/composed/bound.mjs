@@ -97,6 +97,9 @@ if (process.argv.includes('--objects')) {
 } else if (process.argv.includes('--cards')) {
   const { run } = await import('./cards.mjs');
   run(p,src,assets);
+} else if (process.argv.includes('--foldflow')) {
+  const { run } = await import('./foldflow.mjs');
+  run(p,src,assets);
 } else if (process.argv.includes('--spacing')) {
   const { run } = await import('./spacing.mjs');
   run(p,src,assets);

@@ -2542,3 +2542,29 @@ Keep the existing repeated-piece and UTF-16 mapping. A nested caption
 and a separate piece with the same slot name have different owners.
 The [two independent controls](BENCHMARKS.md#repeated-grid-anchors-2489)
 exercise both cases.
+## 108 · Lay out a continuation once per design and emit its physical sides
+
+**Accepted for the native implementation.** The
+[52 controls](BENCHMARKS.md#continuations-across-a-fold-2477) include
+turns both from and to a spread. The routing guard currently rejects
+both. Extending the same-sheet fallback to duplicate a sender can
+repeat a story or change the positions and text width of its receiver.
+
+Reuse the template transfer queue and its unread cut, even across a
+change in the number of physical pages. Plan one logical receiver
+per request. Keep the receiver's story identity in its content before
+splitting the sheet. Use the existing spread clip to expose each side.
+Only the owner contributes readable fragments and sends the next
+transfer. A facing copy is for painting.
+
+Reserve a verso for every new spread in the ordinary pagination
+stream. This can add a parity blank in the middle of a sequence.
+The inserted page has no template, source, story or editable content.
+Use physical page offsets to select side variants and enforce page
+limits. Continuation IDs count transfers. They skip both parity blanks
+and extra physical views of one design. A no-progress turn keeps the
+overflow visible, even when the next target would be another spread.
+
+Keep named chapter jumps and whole-module transfers as distinct
+policies. Do not select a receiver by an index into a filtered view
+of the design. Some sides own no frames at all.

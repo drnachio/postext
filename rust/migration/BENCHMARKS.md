@@ -5972,3 +5972,28 @@ p50/p95/p99 and median allocation requests/bytes.
 | Nested below | [4.064/110.300/147.625](baseline/composed/cards-wasm.ndjson) | [4.640/79.492/145.358](baseline/composed/cards-native.ndjson) | [0.165/0.891/2.158](baseline/composed/cards-rust.ndjson) | 2766/537218 |
 | Nested three | 2.537/137.169/192.779 | 2.043/73.777/143.404 | 0.379/25.465/100.833 | 3833/677152 |
 | Nested in modules | 3.383/107.669/182.877 | 2.111/64.304/163.302 | 0.367/29.164/105.720 | 6634/1082644 |
+## Continuations across a fold (#2477)
+
+Repeat the [two-host template experiment](#overflow-to-a-different-design-2477)
+with `foldflow`. The [pinned suite](baseline/composed/foldflow.sha256)
+contains 52 controls, including linked columns on the same side or
+opposite sides, labels and source marks, changed line widths, binding,
+colliding requests, and alternating single pages and facing pairs.
+The final ten exercise mixed designs, page numbers and a turn from
+a single-page sender. The original hosts agree on 321 physical pages.
+
+The release example at `4736c4274` generated 166 pages and matched
+six projections. The local module and grid changes yield the same
+5,092 differences. A missing page also affects every field compared
+inside that page. Treat the six passing documents as the starting
+point. A fast run missing half the pages is incomplete work.
+
+**Contended M4** with a load average over 300. Five warmups followed
+by 101 builds in each timing slot. Units are ms p50/p95/p99 and
+median allocation requests/bytes in the native build.
+
+| Case | [Original WASM](baseline/composed/foldflow-wasm.ndjson) | [Original addon](baseline/composed/foldflow-native.ndjson) | [Rust before](baseline/composed/foldflow-rust.ndjson) | Requests/bytes |
+|---|---|---|---|---|
+| 19 lines on the right | 15.187/197.034/254.183 | 19.503/171.782/226.807 | 0.097/4.210/16.569 | 1391/236186 |
+| Narrow receiver | 22.175/224.218/261.952 | 7.583/147.569/202.690 | 0.185/10.619/91.692 | 1462/538105 |
+| Linked magazine | 8.650/213.680/263.438 | 6.962/149.640/221.228 | 0.137/4.005/16.888 | 1216/423227 |
