@@ -2784,3 +2784,33 @@ and links. Compare at least one pair of repeated destinations
 with two different heading levels on the same page. A validator
 can accept a document with every link missing. Keep its result
 separate from the six expected navigations in the control.
+
+## 118 · Reflow the rows that can affect a linked frame
+
+**Accepted for #2498, #2495 and #2446.** A measurement can be
+valid for a prefix of the unread story. The measure and the first
+item still awaiting measurement describe that prefix. An equal
+receiver can extend it. A different width invalidates it from
+the current cursor onward. Keep the consumed lines of a split
+paragraph at their original positions.
+
+For a stack with nonnegative gaps and a positive lower bound on
+line depth, a frame has finite capacity in rows. Use the same
+bound as the column balancer with extra lookahead for a legal
+cut. A control consumes no rows. A change to the minimum depth
+can only increase the work window. Verify enough *newly measured*
+rows before placing content. A balancing probe and the final cut
+must see all the pieces that either can inspect. A continuation
+mark reduces the available space. Use the capacity before marks
+as a safe upper bound.
+
+Keep exhaustive measurement for an unbounded or non-monotone
+stack, a forced remainder and a handoff which transfers the
+unread story to another template or authored page. Preserve
+ordinary publication stops, cancellation and ownership of the
+already placed prefix. Limit changes in this decision to the
+same-template collector. Compare all public page responses with
+glyphs and diagnostics against the previous exhaustive collector
+in addition to the earlier 1.x controls. Store costs separately
+from page equality. A single very long paragraph can still have
+a costly internal suffix.

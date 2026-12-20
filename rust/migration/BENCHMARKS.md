@@ -6759,3 +6759,62 @@ The entry adds 280 bytes in the selected row. The page carries
 The native Rust API borrows the entry and destination directly.
 Host applications can query a fragment independently and avoid
 the larger page response during pointer movement.
+
+## Alternating measures before bounded fitting (#2498)
+
+From `rust` run these commands against the engine in `af27fea63`.
+Use the release example and the session-enabled addon and WASM
+builds from the [contents test](#contents-queries-before-exposing-destinations-2494).
+
+```sh
+out=$(mktemp -d)
+cargo build --locked --release --no-default-features -p postext-engine --example linked_cost
+python3 -B migration/composed/linked-cost.py "$out/cost.ndjson"
+node migration/composed/linked-proof.mjs "$addon" "$out/node.ndjson"
+node migration/composed/linked-proof.mjs "$wasm" "$out/wasm.ndjson"
+```
+
+The [projection](baseline/composed/linked-proof.ndjson) hashes
+the inputs and every page reply with glyphs, convergence and
+diagnostics. Use `--baseline` only with the exhaustive binary in
+an empty directory. These are native-to-native controls. The 1.x
+comparison is an independent test. Exercise 327 documents including
+the earlier 135 inputs, repeated widths, differing widths, short
+columns, split items, rich text, forced breaks, lists, boxes,
+continuation notices, RTL runs and vertical pages.
+
+The [cost driver](composed/linked-cost.py) starts each sample
+with an empty PATH. Four independent lines per page fill two
+84 px frames at 42 px leading. The frame widths are 510 and
+either 510 or 280 px. A three-byte word at the middle of the
+story changes without moving a line. Each child checks both
+revisions, all row strings and source lengths, physical links
+and the damage count. The first case deliberately reaches the
+publication ceiling at 17 pages. All other runs explicitly
+enable `UntilPageLimit`. Production policy stays fixed.
+
+[Initial release measurements](baseline/composed/linked-cost.ndjson)
+on the M4 had one-minute loads from 4.09 to 2.83. Times are ms
+for fresh layout and a committed edit. For 101 independent
+processes report p50/p95/p99. The remaining rows give the middle
+observation with the sample count shown. Peak RSS covers all
+stages including verification, in bytes. Requested bytes include
+reallocations over the course of the edit.
+
+| Pages | Widths | Samples | Layout | Edit | Edit measurements | Requested edit bytes | Peak RSS |
+|---:|---|---:|---|---|---:|---:|---:|
+| 17 | alternate, capped | 101 | 1.5264/1.5947/1.6185 | 1.1321/1.1992/1.2448 | 783 | 2660271 | 8568832 |
+| 100 | equal | 101 | 1.8559/1.9013/1.9153 | 0.5031/0.5361/0.5881 | 1 | 1546882 | 10911744 |
+| 100 | alternate | 101 | 25.0464/25.8687/26.3952 | 22.8091/23.6231/23.8148 | 20001 | 58784276 | 11730944 |
+| 500 | equal | 7 | 9.3014 | 2.4815 | 1 | 7608692 | 21692416 |
+| 500 | alternate | 7 | 592.1483 | 585.0806 | 500001 | 1484341086 | 25706496 |
+| 1000 | equal | 5 | 18.6256 | 4.9937 | 1 | 15375281 | 35487744 |
+| 1000 | alternate | 5 | 2339.7647 | 2335.1125 | 2000001 | 5965107675 | 43745280 |
+| 5000 | equal | 1 | 96.8738 | 27.8139 | 1 | 87537435 | 149372928 |
+| 5000 | alternate | 1 | 59332.3377 | 57336.7517 | 50000001 | 153710769829 | 182272000 |
+
+In the last sample only one page changes. The edit remeasures
+50 million otherwise untouched paragraphs over successive turns.
+Both the number of measurements and the cumulative allocation
+volume grow quadratically. The equal-measure edit already avoids
+repeated shaping but still walks the publication.
