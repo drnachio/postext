@@ -6095,3 +6095,24 @@ additional pages costs 518 extra requests and 123,295 requested bytes.
 The magazine sample is a short control with two sender columns and a
 two-column receiver. See [the real editions](CONFORMANCE.md#moving-between-facing-pairs-and-single-pages-2477)
 for remaining editorial differences.
+## Printed continuation folios (#2490)
+
+Run the [template comparison](#overflow-to-a-different-design-2477)
+with `pagemarks`. The [61 pinned documents](baseline/composed/pagemarks.sha256)
+compare marker strings, aligned x, y, advance and baseline in addition
+to frame identities, body breaks, labels, transfers and overflow.
+Original hosts agree on 278 physical pages and 348 marker lines in a
+population of 237 frames. The release library at `8933892d0` passes
+2/61, with 340 marker lines. Of 670 differing fields, 552 concern
+marks, including 168 text-array differences. Seven documents also
+differ on pagination, numbering or body layout.
+
+M4. Five warmups and 101 builds in ms p50/p95/p99 per host. Native
+counts are median allocation requests and requested bytes.
+The old Rust path does less work on named and numbered destinations.
+
+| Control | [Original WASM](baseline/composed/pagemarks-wasm.ndjson) | [Original addon](baseline/composed/pagemarks-native.ndjson) | [Rust before](baseline/composed/pagemarks-rust.ndjson) | Requests/bytes |
+|---|---|---|---|---|
+| Sender on verso | 1.0342/2.0971/3.7113 | 0.8767/1.6299/2.7183 | 0.0942/0.0990/0.0999 | 1287/315378 |
+| Long continuation | 9.2538/13.1480/15.5121 | 9.1943/11.1189/12.4754 | 0.4147/0.4236/0.4293 | 5196/1048140 |
+| Named jump | 0.7312/0.9100/1.1950 | 0.7552/0.8565/0.9625 | 0.0873/0.0884/0.0906 | 1362/325966 |

@@ -102,6 +102,12 @@ fn view(doc: &Snapshot) -> Value {
                     "rotate":rotate,"layer":frame.layer,"scale":frame.scale,"overflowPx":frame.overflow,"styleId":frame.style.as_deref(),
                     "continuedFrom":frame.continued_from.as_deref(),"continuesTo":frame.continues_to.as_deref(),
                     "sourceStart":span.map(|s|s.start.utf16),"sourceEnd":span.map(|s|s.end.utf16),"lines":lines});
+                if !frame.marks.is_empty(){
+                    value["marks"]=Value::Array(frame.marks.iter().map(|line|{
+                        let b=axes.bounds(line.advance_bounds());
+                        json!([line.text(),b.x,b.y,b.width,b.y+line.exchange_baseline(doc.fonts())])
+                    }).collect());
+                }
                 if frame.facing.is_some(){
                     let (owner,original,translation)=doc.frame_owner(p.index,&frame.name).unwrap();
                     let mut replica=vec![];

@@ -2568,3 +2568,25 @@ overflow visible, even when the next target would be another spread.
 Keep named chapter jumps and whole-module transfers as distinct
 policies. Do not select a receiver by an index into a filtered view
 of the design. Some sides own no frames at all.
+## 109 · Resolve continuation marks using the final printed folio
+
+**Accepted for #2490.** The text on a continuation is generated art.
+It has no text range in the originating paragraph. The marker reserves
+a line box when the frame is cut. At that time the physical page guess
+need not be the printed number. A link can skip pages, cross a gutter
+or end at an unnumbered sheet.
+
+Keep the pattern, measurement style and provisional line range private
+to the layout operation. Look up the opposite end by chapter and frame
+identity, using the owner of the flow on a spread. Resolve all copies
+of `{page}` to the displayed label, including an explicit empty one.
+Recompute the marker's painted lines and alignment in the reserved
+area when necessary. Do not feed the final string back into the cut.
+The existing hosts keep the original body break even when the new
+label changes the number of marker lines.
+
+Publish resolved geometry before delivering the page. A progressive
+consumer must never receive a guessed number as a final page. Keep
+the VDT independent of the measurement context and avoid a second
+composition of the story. Ordinary paragraphs, frames without marks
+and fixed strings do not need a folio lookup.

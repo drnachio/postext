@@ -28,6 +28,7 @@ TIMED = {
     "cells": ("below", "three", "nested"),
     "cards": ("below", "three", "nested"),
     "foldflow": ("right-19", "narrow", "magazine"),
+    "pagemarks": ("left-numbered", "long", "named"),
     "caps": ("inline", "marks", "wrap"),
     "columns": ("odd-lines", "keep-heading", "prose-heading"),
 }
@@ -94,6 +95,7 @@ def main():
     group.add_argument("--cells", action="store_true", help="use repeated grid caption and anchor controls")
     group.add_argument("--cards", action="store_true", help="use repeated grids with nested captions")
     group.add_argument("--foldflow", action="store_true", help="continue stories from an opening spread onto another template")
+    group.add_argument("--pagemarks", action="store_true", help="compare printed continuation labels and measured lines")
     group.add_argument("--axes", action="store_true", help="use mirrored and vertical frame controls")
     group.add_argument("--figures", action="store_true", help="use chapter wording and figure style controls")
     parser.add_argument("--measure", action="store_true", help="time selected authored cases")
@@ -258,6 +260,10 @@ def main():
                 for key in ["id", "rect", "layer", "rotate", "scale", "overflowPx", "configPath", "styleId",
                             "sourceStart", "sourceEnd", "continuedFrom", "continuesTo"]:
                     compare("frame." + key, path, frame.get(key), raw.get(key))
+                if opt.pagemarks:
+                    for col, field in enumerate(("text", "x", "y", "width", "baseline")):
+                        compare("mark." + field, path,
+                                [m[col] for m in frame["marks"]], [m[col] for m in raw.get("marks", [])])
                 if opt.spreads:
                     compare("frame.replica", path, frame.get("replica"), raw.get("replica"))
                 if opt.tasks or opt.framelists or opt.listflow:
