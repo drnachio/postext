@@ -1,0 +1,5 @@
+{"id":"note-body-here-up","unit":"us","n":101,"p50":418.5,"p95":438.459,"p99":502.292,"pages":1,"allocationsP50":805,"allocatedBytesP50":212359}
+{"id":"note-body-auto-cw","unit":"us","n":101,"p50":424.41700000000003,"p95":438.75,"p99":448.875,"pages":1,"allocationsP50":833,"allocatedBytesP50":216563}
+{"id":"note-columns-top-ccw","unit":"us","n":101,"p50":422.25,"p95":440.209,"p99":467.75,"pages":1,"allocationsP50":845,"allocatedBytesP50":217835}
+{"id":"note-here-center-0.4","unit":"us","n":101,"p50":347.83299999999997,"p95":366.958,"p99":395.666,"pages":1,"allocationsP50":670,"allocatedBytesP50":201253}
+{"id":"figure-note-vertical-auto-up","unit":"us","n":101,"p50":212.709,"p95":221.042,"p99":235.166,"pages":1,"allocationsP50":648,"allocatedBytesP50":202633}

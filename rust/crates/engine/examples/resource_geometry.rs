@@ -3,7 +3,10 @@
 //! serialization and layout. Never infer a field offset from a chapter.
 #[path = "support/allocations.rs"]
 mod allocations;
-use postext_engine::{Engine, FontDescriptor, LineId, Location, OpenOptions, Point, Rect, Snapshot, vdt::LineRole};
+use postext_engine::{
+    Document, Engine, FontDescriptor, LineId, Location, OpenOptions, Point, Rect, Snapshot,
+    vdt::{LineRole, Object},
+};
 use serde_json::{Value, json};
 use std::{
     collections::BTreeMap,
@@ -17,7 +20,7 @@ use std::{
 
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
-fn compose(engine: &Engine, input: &Value) -> Result<Snapshot> {
+fn open(input: &Value) -> Result<Document> {
     let mut entries = BTreeMap::<String, Arc<[u8]>>::new();
     let mut chapters = vec![];
     for chapter in input["chapters"].as_array().unwrap() {
@@ -29,7 +32,7 @@ fn compose(engine: &Engine, input: &Value) -> Result<Snapshot> {
         "config":input["config"],"chapters":chapters,"resources":input["resources"]});
     entries.insert("preset.json".into(), serde_json::to_vec(&spec)?.into());
     let doc = OpenOptions::default().from_provider(Arc::new(entries))?.with_config(input["config"].clone())?;
-    Ok(engine.compose(&doc)?)
+    Ok(doc)
 }
 
 fn sample<T>(points: &[(LineId, Point)], query: impl Fn(LineId, Point) -> T) -> Value {
@@ -67,14 +70,70 @@ fn rect(r: Rect) -> [f64; 4] {
     [r.x, r.y, r.width, r.height].map(round)
 }
 
-fn run(view: &Snapshot, case: &str, bench: bool) -> Result<()> {
+fn composition(engine: &Engine, doc: &Document, case: &str) -> Result<()> {
+    if !matches!(
+        case,
+        "note-body-here-up"
+            | "note-body-auto-cw"
+            | "figure-note-vertical-auto-up"
+            | "note-columns-top-ccw"
+            | "note-here-center-0.4"
+    ) {
+        return Ok(());
+    }
+    let mut time = vec![];
+    let mut counts = vec![];
+    let mut sizes = vec![];
+    let mut pages = 0;
+    for i in 0..106 {
+        let a = allocations::totals();
+        let start = Instant::now();
+        let view = engine.compose(doc)?;
+        let elapsed = start.elapsed().as_secs_f64() * 1e6;
+        let b = allocations::totals();
+        pages += view.page_count();
+        if i >= 5 {
+            time.push(elapsed);
+            counts.push(b.0 - a.0);
+            sizes.push(b.1 - a.1);
+        }
+    }
+    time.sort_by(f64::total_cmp);
+    counts.sort_unstable();
+    sizes.sort_unstable();
+    println!(
+        "{}",
+        json!({"id":case,"unit":"us","n":101,"p50":time[50],"p95":time[95],"p99":time[99],"pages":pages/106,"allocationsP50":counts[50],"allocatedBytesP50":sizes[50]})
+    );
+    Ok(())
+}
+
+fn run(view: &Snapshot, case: &str, bench: bool, placement: bool) -> Result<()> {
+    let mut body = vec![];
+    let mut frames = vec![];
     let mut points = vec![];
     let mut fields = vec![];
     for (page, page_data) in view.pages().enumerate() {
         for (fragment, f) in page_data.fragments.iter().enumerate() {
+            if placement {
+                for l in f.lines.iter().filter(|l| l.role == LineRole::Body) {
+                    body.push(
+                        json!({"page":page,"text":l.text(),"bounds":rect(f.transform.bounds(l.advance_bounds()))}),
+                    );
+                }
+            }
             let Some(name) = f.anchor.as_deref() else { continue };
             if view.document().resource(name).is_none() {
                 continue;
+            }
+            if placement {
+                let b = match f.object.as_deref() {
+                    Some(Object::Image(i)) => i.bounds,
+                    Some(Object::Vector { bounds, .. }) => *bounds,
+                    Some(Object::Table(t)) => t.bounds,
+                    _ => f.bounds,
+                };
+                frames.push(json!({"id":name,"page":page,"body":rect(f.transform.bounds(b))}));
             }
             for (line, l) in f.lines.iter().enumerate() {
                 let field = match l.role {
@@ -114,8 +173,10 @@ fn run(view: &Snapshot, case: &str, bench: bool) -> Result<()> {
                     [c.offset.utf8, c.offset.utf16]
                 });
                 let raw = view.resource_range(id).map(|r| [r.start.utf8, r.end.utf8]);
+                let base = f.transform.apply(Point::new(l.origin().x, l.origin().y + l.line.baseline));
+                let baseline = if placement { json!([round(base.x), round(base.y)]) } else { json!(round(base.y)) };
                 fields.push(json!({"id":name,"page":page,"field":field,"text":l.text(),"bounds":rect(bounds),
-                    "baseline":round(l.origin().y+l.line.baseline),"source":[l.line.source.start,l.line.source.end],
+                    "baseline":baseline,"source":[l.line.source.start,l.line.source.end],
                     "authored":raw,"stops":stops,"fieldCaret":center,
                     "ownerHit":hit.is_some_and(|h|h.location==id.location),
                     "chapterCaret":view.caret_at(page,p).map(|c|c.offset.utf16)}));
@@ -123,7 +184,13 @@ fn run(view: &Snapshot, case: &str, bench: bool) -> Result<()> {
         }
     }
     if !bench {
-        println!("{}", json!({"id":case,"fields":fields}));
+        let mut report = json!({"id":case,"fields":fields});
+        if placement {
+            let warnings: Vec<_> = view.diagnostics().iter().map(|d| d.code).collect();
+            report["layout"] = json!({"pages":view.page_count(),"body":body,"warnings":warnings});
+            report["frames"] = frames.into();
+        }
+        println!("{report}");
     } else if matches!(case, "tbl-body" | "tbl-markup" | "tbl-matrix" | "tbl-group" | "tbl-tall") && !points.is_empty()
     {
         let hit = sample(&points, |id, p| view.hit_test(id.location.page, p));
@@ -150,10 +217,17 @@ fn main() -> Result<()> {
         }
     }
     let bench = env::args().any(|a| a == "--bench");
+    let timed = env::args().any(|a| a == "--compose");
     for line in io::stdin().lock().lines() {
         let input: Value = serde_json::from_str(&line?)?;
-        let view = compose(&engine, &input)?;
-        run(&view, input["id"].as_str().ok_or("missing id")?, bench)?;
+        let doc = open(&input)?;
+        let case = input["id"].as_str().ok_or("missing id")?;
+        if timed {
+            composition(&engine, &doc, case)?;
+        } else {
+            let view = engine.compose(&doc)?;
+            run(&view, case, bench, input.get("layout").is_some())?;
+        }
     }
     Ok(())
 }

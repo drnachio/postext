@@ -47,6 +47,14 @@ def main(left, right):
         if story not in host or story not in rust:
             warn("story", story in host, story in rust)
             continue
+        if "layout" in host[story]:
+            wanted, got = host[story]["layout"], rust[story]["layout"]
+            for key in ("pages", "body", "warnings"):
+                if wanted[key] != got[key]:
+                    warn(key, wanted[key], got[key])
+            frames = [dict(id=r["id"], page=r["page"], body=r["frame"]["body"]) for r in host[story]["items"]]
+            if frames != rust[story]["frames"]:
+                warn("frames", frames, rust[story]["frames"])
         a, b = rows(host[story]), rows(rust[story])
         for target in sorted(a.keys() | b.keys()):
             if target not in a or target not in b:

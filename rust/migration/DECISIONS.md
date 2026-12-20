@@ -1232,3 +1232,28 @@ new queries. Compare physical lines even when source APIs differ. Measure
 owner or segment hit tests independently of caret construction. For new
 operations without an older equivalent use independent boundary, geometry,
 round trip, Unicode and edit tests. Publish remaining differences.
+
+## 052 · Resolve the resource frame before breaking its text
+
+A placement has three distinct geometries. The flow reserves a band in
+its column or page. The unturned resource gets a width within that slot
+and lays out its cells, image, caption and note at that measure. The
+sheet receives the result with a translation or quarter turn. Preserve
+the authored widths, use physical units at the document DPI and keep
+alignment of the resource separate from alignment of text inside it.
+Do not rotate glyphs one at a time or scale lines to fill a new frame.
+
+Page coordinates in the native API refer to the displayed sheet. Use
+the fragment transform for a turned frame. Its inverse is the only
+transformation needed for resource hits. The 1.x interchange format
+uses a flow frame that is itself rotated in a vertical book. Compose
+both transforms for comparisons and consumers. A resource in vertical
+text stands upright even when its local frame is counter-rotated
+relative to that flow. An authored extra turn ignored by 1.x needs a
+diagnostic. Keep the requested placement in the project for round trips.
+
+Test real line widths, table and image bounds, post-transform baselines,
+source offsets, caret hits, pagination, neighboring text and warnings.
+Walking the display list or exporting the sheet must respect the same
+geometry. Preserve the differences between a chapter hit, a field hit
+and a hit on a floating object.

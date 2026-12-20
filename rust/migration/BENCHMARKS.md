@@ -2197,3 +2197,53 @@ Initial unpaired runs [before](baseline/resource-post.ndjson) and
 0.399 to 0.733 µs for all stops on the same line. The paired measurements
 support a smaller allocation footprint. They do not establish an
 improvement to tail latency.
+
+### Placed resource frames before sizing and turns
+
+Extend the [line probe](#placed-resource-text-before-field-carets) with
+two resources, inline and floating positions, one and two columns, a
+vertical flow, both quarter turns, fractional and metric widths, and
+five alignments. Map a point through resourceBlockToPage and then
+flowToPage. A body rectangle is relative to the block origin unless
+there is an explicit resource frame. The baseline uses both physical
+coordinates of the start of the line. Compare the body text before
+and after the object independently of the object.
+
+```sh
+frames=$(mktemp -d)
+for host in wasm native; do
+  POSTEXT_ENGINE=$host node rust/migration/resource-geometry.mjs --placement > "$frames/$host"
+  POSTEXT_ENGINE=$host node rust/migration/resource-geometry.mjs --placement --compose > "$frames/$host-times"
+done
+cmp "$frames/wasm" "$frames/native"
+(cd rust && cargo build --locked --release --all-features -p postext-engine --example resource_geometry)
+reader=rust/target/release/examples/resource_geometry
+env PATH='' "$reader" < "$frames/wasm" > "$frames/rust"
+env PATH='' "$reader" --compose < "$frames/wasm" > "$frames/rust-times"
+python3 rust/migration/resource-geometry.py "$frames/wasm" "$frames/rust"
+```
+
+Before ADR 052 the reference hosts agree on all 120 documents and 708
+resource lines. Rust differs in 96 documents. In 73 there is at least
+one physical layout difference. In 23 more only the chapter caret
+differs. Compare the 600 lines with counterparts and report the 108
+unmatched lines separately. Among the 600, 322 advance boxes and 322
+baseline points differ. Frame, page, warning, body, text and chapter
+results overlap. The initial Rust run cannot represent the cost of a
+complete turned or vertical layout.
+
+Five warmups and 101 compositions on each of five documents per host.
+Each iteration starts at buildDocument or Engine::compose with loaded
+source and fonts. Exclude font registration, project opening, transport
+and queries. Microseconds, p50 / p95 / p99, with raw samples for other
+cases and native allocation counters in the linked files.
+
+| Engine | Full inline table | Centered 40% table |
+| --- | ---: | ---: |
+| [1.x WASM](baseline/placement-wasm.ndjson) | 431 / 1,121 / 1,863 | 181 / 223 / 398 |
+| [1.x Node addon](baseline/placement-native.ndjson) | 425 / 1,105 / 2,618 | 184 / 245 / 530 |
+| [Native baseline](baseline/placement-baseline.ndjson) | 419 / 438 / 502 | 348 / 367 / 396 |
+
+Use these numbers to track regressions under the same workload. The
+1.x builds share process caches while each Rust call starts an independent
+composition. Tests of persistent sessions have their own protocol.
