@@ -1,5 +1,6 @@
 """Replay live 1.x tests and authored book controls without replacing a reference."""
 import argparse
+import base64
 import collections
 import hashlib
 import json
@@ -32,6 +33,16 @@ def checked(path, expected):
     if digest(path) != expected:
         raise ValueError(f"{path} differs from its control")
     return str(path.resolve())
+
+
+def mark_controls(folder):
+    with (folder / "marks.ndjson").open("rb") as f:
+        rows = sorted(set(f))
+    fingerprint = hashlib.sha256(b"".join(rows)).hexdigest()
+    pin = read(BASELINE / "marks.json")
+    if len(rows) != pin["calls"] or fingerprint != pin["sha256"]:
+        raise ValueError(f"{folder} has changed inline runs")
+    return rows
 
 
 def traces(left, right):
@@ -119,6 +130,10 @@ def main():
     parser.add_argument("--match", default="")
     args = parser.parse_args()
     args.out.mkdir()
+    marks = mark_controls(args.wasm)
+    if marks != mark_controls(args.native):
+        raise ValueError("the hosts differ on inline runs")
+    (args.out / "marks.ndjson").write_bytes(b"".join(marks))
     controls = list(traces(args.wasm, args.native))
     controls.extend(authored(args.documents, args.delivery))
     records = {key: (source, ref) for key, source, ref in controls if args.match in key}
@@ -139,6 +154,8 @@ def main():
     for line in output.stdout.splitlines():
         key, value = json.loads(line)
         _, expected = records.pop(key)
+        if args.stage == "book" and "files" in value:
+            value["files"] = [[k, raw_asset(base64.b64decode(v, validate=True))] for k, v in value["files"]]
         got = (fields(args.stage, value, plan_only=True)
                if args.stage in ("plan", "setup", "styles") and "error" not in value else value)
         problems = list(compare(fields(args.stage, expected), got, key))

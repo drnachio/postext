@@ -2,72 +2,12 @@
 //! All keys are generated locally. A relationship never supplies a path
 //! for writing a chapter or for opening a local file.
 use super::{Arc, Document, Error, Import, Index, Picture, Result, Value};
+use crate::publication::names::{Ids, chapter_paths, slug};
 use crate::{
-    BlockKind, CONFIG_VERSION, CancellationToken, Chapter, OpenOptions, Parser,
-    math::numbering::advance_heading,
+    CONFIG_VERSION, CancellationToken, OpenOptions,
     media::{ImageInfo, svg_size},
 };
 use serde_json::json;
-use std::collections::btree_map::Entry;
-
-// Remember the first unused suffix for each literal stem. Imported file
-// names (unlike Word resource IDs) treat "title-2" as its own stem.
-fn unique(base: String, taken: &mut Index<usize>) -> String {
-    let mut i = match taken.entry(base.clone()) {
-        Entry::Vacant(slot) => {
-            slot.insert(2);
-            return base;
-        }
-        Entry::Occupied(slot) => *slot.get(),
-    };
-    loop {
-        let candidate = format!("{base}-{i}");
-        i += 1;
-        if let Entry::Vacant(slot) = taken.entry(candidate.clone()) {
-            slot.insert(2);
-            taken.insert(base, i);
-            return candidate;
-        }
-    }
-}
-
-fn slug(name: &str, fallback: &str) -> String {
-    let key = Chapter::slug(name);
-    if key.is_empty() { fallback.to_owned() } else { key }
-}
-
-// Chapter file numbers follow the first numbered H1 in each chapter.
-// Unnumbered front matter inherits zero, later unnumbered sections keep
-// the last file number. Count all H1s when advancing to the next chapter.
-fn chapter_paths(chapters: &mut [Chapter], config: &Value, cancel: &CancellationToken) -> Result<()> {
-    let mut parser = Parser::new();
-    let mut counters = [0; 6];
-    let mut number = 0_u32;
-    let mut file_numbers = Vec::with_capacity(chapters.len());
-    let mut digits = chapters.len().to_string().len().max(2);
-    for (i, c) in chapters.iter().enumerate() {
-        cancel.check()?;
-        let parsed = parser.read(i, &c.source, config)?;
-        let mut first = true;
-        for block in parsed.blocks() {
-            if let BlockKind::Heading(1) = block.kind
-                && advance_heading(&mut counters, 1, block, config)
-                && first
-            {
-                number = counters[0];
-                first = false;
-            }
-        }
-        digits = digits.max(number.to_string().len());
-        file_numbers.push(number);
-    }
-    let mut taken = Index::new();
-    for (chapter, n) in chapters.iter_mut().zip(file_numbers) {
-        let key = unique(format!("{n:0digits$}-{}", slug(&chapter.title, "chapter")), &mut taken);
-        chapter.file = format!("chapters/{key}.md").into();
-    }
-    Ok(())
-}
 
 impl Import {
     /// Build a project in memory including the original picture bytes
@@ -117,7 +57,7 @@ impl Import {
             chapter_paths(&mut self.chapters, &config, cancel)?;
         }
         let mut files = Index::<Arc<[u8]>>::new();
-        let mut taken = Index::new();
+        let mut taken = Ids::default();
         let mut chapters = Vec::with_capacity(self.chapters.len());
         for c in &self.chapters {
             cancel.check()?;
@@ -128,7 +68,7 @@ impl Import {
             cancel.check()?;
             let ext = extension(&picture.path);
             let name = if named.is_some() {
-                let key = unique(slug(&picture.id, "resource"), &mut taken);
+                let key = taken.take(&slug(&picture.id, "resource"));
                 let suffix = if ext == "jpeg" { "jpg" } else { ext };
                 format!("resources/{key}.{suffix}")
             } else {

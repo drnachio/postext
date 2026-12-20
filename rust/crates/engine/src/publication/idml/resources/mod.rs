@@ -1,5 +1,6 @@
 //! Document preferences, graphic resources and authoring styles.
 mod graphic;
+pub(super) use graphic::label_pairs;
 mod model;
 mod preferences;
 mod preview;

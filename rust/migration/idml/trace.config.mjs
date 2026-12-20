@@ -1,4 +1,4 @@
-// Optional test-only instrument. Transform only the two source modules
+// Optional test-only instrument. Transform only the source modules
 // in the Vitest graph and fail on an unrecognized entry point. Production
 // sources, distributed packages and the original tests remain untouched.
 import {fileURLToPath} from 'node:url';
@@ -14,6 +14,11 @@ function replace(source,pattern,replacement){
 export default {
   root,
   plugins:[{name:'capture-idml-operations',enforce:'pre',transform(code,id){
+    if(id===root+'src/import/marks.ts'){
+      code=replace(code,"return render(segs, 0, { out: '', brackets: 0 });",
+        "return observeMarks(input,render(segs, 0, { out: '', brackets: 0 }));");
+      return {code:'import {observeMarks} from '+JSON.stringify(recording)+';\n'+code,map:null};
+    }
     if(id===root+'src/read/index.ts'){
       code=replace(code,'  return doc;','  return rememberSource(doc,input);');
       return {code:'import {rememberSource} from '+JSON.stringify(recording)+';\n'+code,map:null};

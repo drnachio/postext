@@ -2,11 +2,14 @@
 //! conversion requests. Only this test driver knows the filesystem.
 #[cfg(feature = "publication")]
 mod driver {
+    use base64::{Engine as _, engine::general_purpose::STANDARD};
+    use postext_engine::CancellationToken;
     use postext_engine::publication::idml::{
-        Archive, Document,
-        import::{Conditions, Layout, Options},
+        Archive, Document, Limits,
+        import::{Assets, Book, Conditions, FontFile, Layout, Options},
     };
     use serde_json::{Value, json};
+    use std::{collections::HashMap, sync::Arc};
     use std::{error::Error, fs, io};
 
     fn policy(p: &Value) -> Options {
@@ -32,14 +35,46 @@ mod driver {
         }
     }
 
+    fn resources(bytes: &[u8], opt: &Options, req: &Value) -> Result<Book, Box<dyn Error>> {
+        let cancel = CancellationToken::new();
+        if let Some(path) = req["member"].as_str() {
+            return Ok(Archive::open(bytes)?.import_document(path, opt, Limits::default(), &cancel)?);
+        }
+        let doc = Document::read(bytes)?;
+        let mut files = HashMap::new();
+        let mut fonts = Vec::new();
+        for row in req["links"].as_array().into_iter().flatten() {
+            let name = row[0].as_str().ok_or("missing link name")?;
+            let uri = row[1].as_str().ok_or("missing uri")?;
+            let data = fs::read(row[2].as_str().ok_or("missing link bytes")?)?;
+            files.insert((name, uri), Arc::<[u8]>::from(data));
+        }
+        for row in req["fonts"].as_array().into_iter().flatten() {
+            let name = row[0].as_str().ok_or("missing font name")?.to_owned();
+            let bytes = Arc::from(fs::read(row[1].as_str().ok_or("missing font bytes")?)?);
+            fonts.push(FontFile { name, bytes });
+        }
+        let lookup = |name: &str, uri: &str| Ok(files.get(&(name, uri)).or_else(|| files.get(&(name, ""))).cloned());
+        let assets = Assets { links: Some(&lookup), fonts: &fonts };
+        Ok(doc.import_with(opt, assets, &cancel)?)
+    }
+
     fn convert(stage: &str, req: &Value) -> Result<Value, Box<dyn Error>> {
         let bytes = fs::read(req["path"].as_str().ok_or("missing path")?)?;
+        let opt = policy(&req["policy"]);
+        if stage == "book" {
+            let mut book = resources(&bytes, &opt, req)?;
+            let files = std::mem::take(&mut book.files);
+            let mut result = serde_json::to_value(book)?;
+            result["files"] =
+                Value::Array(files.into_iter().map(|(k, data)| json!([k, STANDARD.encode(data)])).collect());
+            return Ok(result);
+        }
         let doc = if let Some(member) = req["member"].as_str() {
             Document::read(&Archive::open(&bytes)?.document(member)?)?
         } else {
             Document::read(&bytes)?
         };
-        let opt = policy(&req["policy"]);
         match stage {
             "styles" => {
                 let plan = doc.plan_import(&opt)?;

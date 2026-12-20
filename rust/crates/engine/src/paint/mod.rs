@@ -3,7 +3,9 @@
 //! rectangle. All positions are document pixels until the final transform.
 mod equation;
 pub use equation::{EquationInk, EquationPart};
+mod data;
 mod path;
+pub use data::{PathError, parse_path_data};
 mod stream;
 
 use crate::{BlockId, FontFace, Glyph, GlyphRun, LineId, Location, PlacedLine, Point, Rect, Transform, vdt::Image};

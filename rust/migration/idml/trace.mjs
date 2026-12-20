@@ -3,7 +3,7 @@
 // written here are hashes under an explicit test output directory.
 import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
-import {existsSync,readFileSync,writeFileSync} from 'node:fs';
+import {appendFileSync,existsSync,readFileSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 const require=createRequire(new URL('../../../packages/postext-idml/package.json',import.meta.url));
@@ -26,6 +26,10 @@ function payload(data){
   if(!existsSync(target))writeFileSync(target,data,{flag:'wx'});
   return digest;
 }
+export function observeMarks(input,output){
+  appendFileSync(join(root,'marks.ndjson'),encode([input,output])+'\n');
+  return output;
+}
 export function rememberSource(doc,input){
   const bytes=new Uint8Array(input);
   const key=hash(encode(unzipSync(bytes)));
@@ -45,6 +49,8 @@ export function observe(doc,opts){
     return value;
   }}:opts;
   return {options,finish(value){
+    // Preserve original output blobs so the bundle writer can run separately.
+    for(const bytes of value.files.values())payload(bytes);
     const instance={source:source.key,policy,fonts,links};
     const key=hash(encode(instance));
     const file=join(root,key+'.json');

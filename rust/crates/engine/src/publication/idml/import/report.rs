@@ -61,6 +61,25 @@ impl Reporter {
             }
         }
     }
+    pub fn finish(self, styles: Vec<super::StyleMapping>, mut counts: super::Counts) -> super::Report {
+        let mut findings: Vec<_> = self.by_id.into_values().collect();
+        findings.sort_by_cached_key(|f| (f.severity, f.id.to_ascii_lowercase()));
+        for f in &findings {
+            match f.severity {
+                Severity::Info => counts.info += 1,
+                Severity::Warning => counts.warnings += 1,
+                Severity::Loss => counts.losses += 1,
+            }
+        }
+        let verdict = if counts.losses > 0 {
+            super::Verdict::Lossy
+        } else if counts.warnings > 0 {
+            super::Verdict::Approximate
+        } else {
+            super::Verdict::Faithful
+        };
+        super::Report { findings, styles, counts, verdict }
+    }
     pub fn sorted(&self) -> Vec<&Finding> {
         let mut rows: Vec<_> = self.by_id.values().collect();
         rows.sort_by_cached_key(|f| (f.severity, f.id.to_ascii_lowercase()));

@@ -109,7 +109,20 @@ fn include(entry: &OrderedStory<'_>, opt: &Options, rep: &mut Reporter) -> bool 
     if f.master || f.endnotes || !has_content(entry.story) {
         return false;
     }
-    let skip = if f.unplaced {
+    let skip = exclusion(f, opt);
+    if skip.is_some() || f.text_path {
+        let text = flat(&entry.story.plain_text());
+        let sample = Some(prefix(&text, 60));
+        if let Some((id, message)) = skip {
+            rep.add(id, Severity::Info, message, sample);
+            return false;
+        }
+        rep.add("textOnPath", Severity::Loss, "Text set on a path is set as straight text", sample);
+    }
+    true
+}
+pub(super) fn exclusion(f: StoryFlags, opt: &Options) -> Option<(&'static str, &'static str)> {
+    if f.unplaced {
         Some(("unplacedStories", "A story no frame holds (text left over in the document) is left out"))
     } else if f.hidden_layer && !opt.hidden_layers {
         Some(("hiddenLayers", r#"Text on hidden layers is left out (hiddenLayers: "include" keeps it)"#))
@@ -121,17 +134,7 @@ fn include(entry: &OrderedStory<'_>, opt: &Options, rep: &mut Reporter) -> bool 
         Some(("pasteboard", r#"Objects on the pasteboard are left out (pasteboard: "include" keeps their text)"#))
     } else {
         None
-    };
-    if skip.is_some() || f.text_path {
-        let text = flat(&entry.story.plain_text());
-        let sample = Some(prefix(&text, 60));
-        if let Some((id, message)) = skip {
-            rep.add(id, Severity::Info, message, sample);
-            return false;
-        }
-        rep.add("textOnPath", Severity::Loss, "Text set on a path is set as straight text", sample);
     }
-    true
 }
 
 pub(super) fn widths(m: &Margins, area: f64) -> impl Iterator<Item = f64> + '_ {

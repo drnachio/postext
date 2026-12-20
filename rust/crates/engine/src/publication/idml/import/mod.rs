@@ -4,12 +4,30 @@
 mod editions;
 mod escape;
 pub use escape::{escape_story, guard_block_start};
+mod context;
+mod convert;
+mod design;
+mod finishes;
+mod flow;
+mod fonts;
+mod frames;
+mod inline;
 mod looks;
+mod marks;
+mod model;
+mod pages;
+mod references;
+use context::Context;
+pub use model::*;
+mod blocks;
+mod objects;
 mod palette;
+mod pictures;
 mod plan;
 mod report;
 mod setup;
 mod style;
+mod tables;
 mod threads;
 use super::{
     CancellationToken, Document, Result, checkpoint,

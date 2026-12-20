@@ -4,8 +4,10 @@
 mod book;
 pub mod braille;
 pub mod idml;
+pub mod ink;
 mod literal;
 mod manuscript;
+mod names;
 pub mod scholarly;
 pub mod word;
 pub use manuscript::Manuscript;

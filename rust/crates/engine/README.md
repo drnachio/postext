@@ -1883,3 +1883,57 @@ the differences the style pass has detected, such as a rule or shading
 the target cannot carry. A layout can introduce further styles from
 page artwork. Palette values distinguish process channels, spot ink
 alternates, tints and display previews.
+
+### Convert an InDesign publication in memory
+
+`Document::import` converts an already read authoring model. Use
+`Document::import_with` or `Plan::convert` to supply fonts, resolve
+links and stop a job. A successful import may have a lossy verdict.
+Check the findings and missing links before adopting the book.
+
+```rust
+use postext_engine::{CancellationToken, publication::idml::{
+    self, Document, import::{Assets, Book, FontFile, Options},
+}};
+use std::{collections::BTreeMap, sync::Arc};
+
+fn convert(
+    data: &[u8],
+    pictures: &BTreeMap<String, Arc<[u8]>>,
+    fonts: &[FontFile],
+    cancel: &CancellationToken,
+) -> idml::Result<Book> {
+    let source = Document::read_with(data, idml::Limits::default(), cancel)?;
+    let plan = source.plan_import_with(&Options::default(), cancel)?;
+    let lookup = |name: &str, _uri: &str| Ok(pictures.get(name).cloned());
+    let book = plan.convert(Assets { links: Some(&lookup), fonts }, cancel)?;
+    for item in &book.report.findings {
+        println!("{:?} × {}  {}", item.severity, item.count, item.message);
+    }
+    Ok(book)
+}
+```
+
+The resolver receives untrusted names and URIs. The example uses an
+explicit catalogue. No URI is opened. Embedded data and matching files
+inside the document precede the callback. Return `Ok(None)` for a
+missing picture. The result then includes a placeholder, a missing-link
+record and a loss finding. `Code::MissingPart` adds a host warning.
+Other errors propagate to the caller. A package with several documents
+can use `Archive::import_document(member, options, limits, cancel)`
+to resolve the selected document's companions in memory.
+
+The book owns editable chapters, resource definitions, font usage,
+configuration and an ordered file inventory. Shared bytes outlive the
+resolver and the plan. Fixed pages use templates with named slots and
+explicit overflow targets. Reflow can keep standalone title pages and
+opener designs. It estimates story boundaries and line-relative anchor
+positions where the interchange data lacks composed lines. Inspect the
+report for estimates, unsupported artwork, fonts and other losses.
+
+`publication::ink::Finish` distinguishes parsing a recorded label from
+inferring a likely treatment by name. Confirm guesses with the printer.
+A die line contributes holes and outlines separately from printed
+artwork. `paint::parse_path_data` converts SVG path data into absolute
+`PathElement` contours, including cubic segments for arcs. It does not
+load an SVG image, perform network I/O or require a graphics backend.

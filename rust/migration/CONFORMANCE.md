@@ -2943,3 +2943,43 @@ array here. The paragraph gate reports designs without a source text
 mapping separately. The complete result must include that design.
 Full palette order and placement-related findings are also part of
 the complete result. No pinned request or answer has been changed.
+
+### Complete in-memory IDML conversion (#2471)
+
+Run the reader controls above with `--stage book` and a fresh output
+directory. This time compare the complete result, including the opener
+design, every chapter, ordered resources, font usage, missing links,
+configuration and the full report. No layout fields are suppressed.
+Only the replay program encodes binary payloads for transport. The
+comparator decodes each one and checks its length and SHA-256 digest.
+The Rust program runs with an empty `PATH`.
+
+```sh
+python3 -B rust/migration/idml/replay.py "$traces/wasm" "$traces/native" \
+    "$controls/wasm" "$folder" "$traces/book" --stage book
+python3 -B rust/migration/idml/ink-words.py
+export POSTEXT_IDML_MARKS="$traces/book/marks.ndjson"
+(cd rust && cargo test --locked -p postext-engine --lib \
+    publication::idml::import::marks -- --include-ignored)
+```
+
+The initial conversion matched **168 of 168** cases with zero differing
+fields. A second check compared the complete parsed results directly
+with the native-host captures. Across requests, 90 flowed and 78 kept
+the source pages. They cover 423 input pages, 581 stories, 102,797
+paragraphs, 5,902,228 reported characters, 258 output chapters, 172
+resource definitions, 115 binary files and 170 templates. The 1,300
+matching findings include 186 loss records. Repeated inputs under
+different policies contribute to these totals. Matching a reported
+loss demonstrates 1.x compatibility and leaves the original limitation
+in place.
+
+The mark trace has 102,342 calls per host and 433 distinct input and
+output pairs. The replay verifies the pinned set before the Rust test
+checks every output, including nested emphasis, changes of style in
+a word, ruby, links, escaping and forced breaks. The ink vocabulary
+check compares the shipped finite terms against the 1.x sources.
+Integration tests also exercise a resolver rejection, cancellation
+during asset retrieval, immutable repeated imports, shared picture
+buffers, Arabic text, internal destinations and template continuations.
+These controls stop before bundle creation or subsequent pagination.

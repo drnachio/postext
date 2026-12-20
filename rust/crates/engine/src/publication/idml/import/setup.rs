@@ -231,3 +231,10 @@ impl<'d> Plan<'d> {
         Setup { main_master, body_pages, config, reporter, editions }
     }
 }
+
+pub(super) fn directive(rep: &mut Reporter, s: &Section) -> String {
+    let format = numbering(rep, s);
+    let start =
+        if s.continue_numbering { String::new() } else { format!(" startAt={}", s.page_number_start.unwrap_or(1.)) };
+    format!(":::numbering{{format=\"{format}\"{start}}}")
+}

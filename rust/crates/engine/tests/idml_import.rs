@@ -198,3 +198,95 @@ fn assigned_roles_count_anchored_content_and_preserve_local_changes() {
     cancel.cancel();
     assert_eq!(plan.styles(&cancel).unwrap_err().code, Code::Cancelled);
 }
+
+#[test]
+fn import_edits_stories_without_flattening_frames_or_losing_anchors() {
+    let doc = fixture("reference");
+    let book = doc.import(&Options::default()).unwrap();
+    let counts = &book.report.counts;
+    assert_eq!((counts.pages, counts.stories, counts.paragraphs, counts.characters), (4, 10, 31, 2390));
+    assert_eq!((counts.footnotes, counts.hyperlinks, counts.index_marks, counts.templates), (1, 6, 2, 4));
+    assert_eq!((book.chapters.len(), book.resources.len(), book.files.len()), (2, 5, 4));
+    assert_eq!(book.chapters[0].title, "Chapter One");
+    assert!(book.chapters[0].markdown.contains("::::page{template=\"page-1\" id=\"p1\" to_t1=\"p2\"}"));
+    let first = &book.config["pageTemplates"][0]["frames"][0];
+    assert_eq!(first["columns"], 2);
+    assert_eq!(first["overflow"]["continueIn"], "page:{attr.to_t1}#t1");
+    assert_eq!(first["placement"]["offset"]["y"]["value"].as_f64(), Some(49.));
+    let review = doc.import(&review()).unwrap();
+    assert_eq!(review.report.counts.stories, 14);
+    assert_eq!(doc.import(&Options::default()).unwrap(), book);
+
+    let notes = fixture("links-notes").import(&Options::default()).unwrap();
+    assert_eq!(notes.report.counts.footnotes, 2);
+    assert_eq!(notes.report.counts.hyperlinks, 6);
+    let text = &notes.chapters[0].markdown;
+    for marker in ["[jump to the target](#target)", ":anchor{#target}", "[go to page two](#page-2)", ":anchor{#page-2}"]
+    {
+        assert!(text.contains(marker), "missing {marker}");
+    }
+    let bidi = fixture("cjk-rtl").import(&Options::default()).unwrap();
+    assert!(bidi.chapters[0].markdown.contains("灯台守の物語"));
+    assert_eq!(bidi.chapters[0].title, "حارس المنارة");
+    assert_eq!(bidi.config["pageTemplates"][1]["frames"][0]["direction"], "rtl");
+}
+#[test]
+fn reflow_keeps_the_edition_and_borrows_supplied_image_buffers() {
+    use postext_engine::publication::idml::import::Assets;
+    use std::sync::Arc;
+    let doc = fixture("book-flow");
+    let opt = review();
+    let plan = doc.plan_import(&opt).unwrap();
+    let bytes = |name: &str| {
+        Arc::<[u8]>::from(
+            std::fs::read(
+                std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                    .join("../../../packages/postext-idml/corpus/pictures")
+                    .join(name),
+            )
+            .unwrap(),
+        )
+    };
+    let sea = bytes("sea.png");
+    let lamp = bytes("lamp.png");
+    let resolve = |name: &str, _: &str| {
+        Ok(match name {
+            "sea.png" => Some(sea.clone()),
+            "lamp.png" => Some(lamp.clone()),
+            _ => None,
+        })
+    };
+    let book = plan.convert(Assets { links: Some(&resolve), fonts: &[] }, &CancellationToken::new()).unwrap();
+    assert_eq!(
+        book.chapters.iter().map(|c| c.title.as_str()).collect::<Vec<_>>(),
+        ["The Lighthouse Keeper", "Preface", "The Tower", "The Storm", "The Morning", "Index"]
+    );
+    assert_eq!(book.config["footer"]["elements"][0]["content"], "{pageNumber}");
+    assert!(book.chapters.last().unwrap().markdown.contains(":::index"));
+    assert!(book.missing_links.is_empty());
+    assert!(Arc::ptr_eq(&book.files["resources/lamp.png"], &lamp));
+    assert!(Arc::ptr_eq(&book.files["resources/sea.png"], &sea));
+    let missing = plan.convert(Assets::default(), &CancellationToken::new()).unwrap();
+    assert_eq!(missing.missing_links.len(), 2);
+    assert!(missing.files.contains_key("resources/missing-lamp.svg"));
+}
+#[test]
+fn resource_failure_and_mid_import_cancellation_are_not_missing_links() {
+    use postext_engine::publication::idml::{Error, import::Assets};
+    let doc = fixture("anchored");
+    let plan = doc.plan_import(&Options::default()).unwrap();
+    let stop = CancellationToken::new();
+    let cancel = |_: &str, _: &str| {
+        stop.cancel();
+        Ok(None)
+    };
+    let error = plan.convert(Assets { links: Some(&cancel), fonts: &[] }, &stop).unwrap_err();
+    assert_eq!(error.code, Code::Cancelled);
+    let reject = |_: &str, uri: &str| {
+        Err(Error { code: Code::UnsafePath, message: "Outside library".into(), part: Some(uri.to_owned()) })
+    };
+    let error = plan.convert(Assets { links: Some(&reject), fonts: &[] }, &CancellationToken::new()).unwrap_err();
+    assert_eq!(error.code, Code::UnsafePath);
+    assert!(error.part.is_some());
+    assert_eq!(plan.convert(Assets::default(), &CancellationToken::new()).unwrap().report.counts.tables, 1);
+}

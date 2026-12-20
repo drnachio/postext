@@ -26,28 +26,7 @@ pub(super) fn slug(s: &str, fallback: &str, edition: bool) -> String {
     if raw.is_empty() { fallback.to_owned() } else { raw.to_owned() }
 }
 
-#[derive(Default, Debug)]
-pub(super) struct Ids(HashMap<String, usize>);
-impl Ids {
-    pub fn take(&mut self, base: &str) -> String {
-        let mut next = match self.0.get(base) {
-            None => {
-                self.0.insert(base.into(), 2);
-                return base.into();
-            }
-            Some(&n) => n,
-        };
-        loop {
-            let value = format!("{base}-{next}");
-            next += 1;
-            if !self.0.contains_key(&value) {
-                self.0.insert(base.into(), next);
-                self.0.insert(value.clone(), 2);
-                return value;
-            }
-        }
-    }
-}
+pub(super) use crate::publication::names::Ids;
 
 #[derive(Debug)]
 enum Term {

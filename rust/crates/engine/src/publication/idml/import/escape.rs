@@ -82,6 +82,13 @@ pub fn guard_block_start(line: &str) -> String {
     }
 }
 
+pub(super) fn attribute(text: &str) -> (String, bool) {
+    let flat = super::flat(&clean(text));
+    let value = flat.replace('"', "”").replace(['{', '}'], "");
+    let changed = value != flat;
+    (value, changed)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

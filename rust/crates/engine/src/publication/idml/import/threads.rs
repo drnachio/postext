@@ -12,7 +12,7 @@ use std::{
     sync::Arc,
 };
 const BREAK: Inline = Inline::Special { character: Special::ForcedLineBreak, code: None };
-fn label(item: &Item) -> Option<(bool, &[u8])> {
+pub(super) fn label(item: &Item) -> Option<(bool, &[u8])> {
     let p = item
         .props
         .properties
