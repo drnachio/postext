@@ -5099,3 +5099,31 @@ field differences fell from 2,800 to 2,796 and 189 to 179
 respectively. The named-face profile matches 40/61, with 132
 registrations and zero missing glyphs. The fallback change alone
 caused no regression on either of the first two profiles.
+
+## Retaining an edited initial (#2508)
+
+An unchanged `:::paragraphs` fence can isolate a replacement just
+like a frame fence. The preview includes the new detached lines
+and first-line shape. It leaves the old snapshot intact. A preview
+with `preserves_flow == false` describes the natural paragraph,
+before wider placement decisions. The following cases still require
+a document pass.
+
+- The original or new opening has a warning. A missing letter, a
+  strict font error or a change to the required depth must take the
+  normal diagnostics path.
+- A receiver uses another measure, a sheet has a placement dependency,
+  or the actual line on the page differs from the measured line.
+- A split, keep or other pagination constraint invalidates the proof.
+
+The [tests](../crates/engine/tests/initials.rs) cover adding and
+removing a hanging mark, a first-line lead, changing the width of
+a letter, recovery after a missing glyph and strict rejection. The
+multi-page test cancels at the first page callback, then commits the
+same revision, checks every caret at the start of every line against
+a fresh composition and rejects the stale request. The initial occurs
+once. Both the old and new ink lie inside the returned damage. The
+[driver](../crates/engine/examples/support/opening.rs) verifies all
+pages and diagnostics on every forward and reverse edit. Where the
+preview promises local replacement it also checks the opening and
+all placed body lines against the preview.

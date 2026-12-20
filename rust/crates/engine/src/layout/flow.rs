@@ -490,6 +490,31 @@ fn placement_with(plan: &Geometry<'_>, items: &[Item], space: &floats::Space, jo
     Ok(out)
 }
 
+// Cuts and first_line refer to body rows. Other shaped lines belong
+// to their row but never consume a row in the pagination kernel.
+pub(super) fn place_text(
+    lines: &mut Vec<PlacedLine>,
+    paragraph: &crate::Paragraph,
+    style: &crate::ParagraphStyle,
+    range: Range<usize>,
+    bounds: Rect,
+    kind: LineRole,
+) -> Option<Arc<crate::Opening>> {
+    let writing = style.writing;
+    let opening = super::opening::place(lines, paragraph, style, range.clone(), bounds);
+    let mut depth = 0.;
+    for line in &paragraph.lines[range] {
+        if let Some(label) = line.listing.as_ref().and_then(|s| s.label.as_ref()) {
+            let b = writing.physical(bounds, label.offset, depth, label.natural, label.height);
+            lines.push(PlacedLine { bounds: b, line: label.clone(), role: LineRole::Marker });
+        }
+        let b = writing.physical(bounds, line.offset, depth, line.natural, line.height);
+        lines.push(PlacedLine { bounds: b, line: line.clone(), role: kind });
+        depth += line.height;
+    }
+    opening
+}
+
 fn fragment(plan: &Geometry<'_>, item: &Item, slice: &Slice, frame: Rect) -> Fragment {
     let writing = if matches!(item.content, Content::Text { .. }) || matches!(item.role, Role::Figure | Role::Table) {
         item.style.writing
@@ -520,17 +545,7 @@ fn fragment(plan: &Geometry<'_>, item: &Item, slice: &Slice, frame: Rect) -> Fra
                 let area = writing.physical(bounds, start, marker.shift, line.natural, line.height);
                 lines.push(PlacedLine { bounds: area, line: line.clone(), role: LineRole::Marker });
             }
-            opening = super::opening::place(&mut lines, paragraph, &item.style, slice.lines.clone(), bounds);
-            let mut depth = 0.;
-            for line in &paragraph.lines[slice.lines.clone()] {
-                if let Some(label) = line.listing.as_ref().and_then(|s| s.label.as_ref()) {
-                    let b = writing.physical(bounds, label.offset, depth, label.natural, label.height);
-                    lines.push(PlacedLine { bounds: b, line: label.clone(), role: LineRole::Marker });
-                }
-                let b = writing.physical(bounds, line.offset, depth, line.natural, line.height);
-                lines.push(PlacedLine { bounds: b, line: line.clone(), role: *kind });
-                depth += line.height;
-            }
+            opening = place_text(&mut lines, paragraph, &item.style, slice.lines.clone(), bounds, *kind);
         }
         Content::Display(d) => {
             match d.frame {

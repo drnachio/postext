@@ -26,6 +26,13 @@ impl Measured {
     ) -> Result<Paragraph> {
         super::opening::set(worker, &self.text, self.length, style, measures, self.opening.as_deref())
     }
+    pub(super) fn with_opening(mut self, opening: Option<Arc<super::opening::Rule>>) -> Self {
+        if self.paragraph.initial().is_some() && opening.as_ref().is_some_and(|cap| cap.has_small_caps()) {
+            self.plain_greedy = false;
+        }
+        self.opening = opening;
+        self
+    }
     pub(crate) fn new(text: Text, length: usize, style: Arc<ParagraphStyle>, width: f64, paragraph: Paragraph) -> Self {
         let plain_greedy = crate::paragraph::plain_greedy(&text, &style);
         Self { text, length, style, width, paragraph, plain_greedy, opening: None }
@@ -94,12 +101,7 @@ impl<'a> Working<'a> {
                 super::opening::set(worker, &text, length, &style, &Measures::uniform(&width), opening.as_deref())?
             };
             stats.measured += 1;
-            let mut measured = Measured::new(text, length, style, width, paragraph);
-            if measured.paragraph.initial().is_some() && opening.as_ref().is_some_and(|cap| cap.has_small_caps()) {
-                measured.plain_greedy = false;
-            }
-            measured.opening = opening;
-            Arc::new(measured)
+            Arc::new(Measured::new(text, length, style, width, paragraph).with_opening(opening))
         };
         let paragraph = value.paragraph.clone();
         *slot = Some(value);

@@ -1,7 +1,7 @@
 use super::{Damage, Edit};
 use crate::{
-    Block, BlockId, BlockKind, Document, Error, Inline, Offset, Paragraph, ParsedChapter, PlacedLine, Position, Result,
-    Session, Snapshot, Source, Statistics,
+    Block, BlockId, BlockKind, Document, Error, Inline, Offset, Paragraph, ParsedChapter, Position, Result, Session,
+    Snapshot, Source, Statistics,
     layout::{Measured, SheetPlan, measure::check_equations, outline::needs_math_lookup},
     runtime::Job,
     vdt::{ChapterIndex, Entry, LineRole, Role},
@@ -53,7 +53,8 @@ fn isolated(s: &Source, at: usize, end: usize, chapter: &ParsedChapter, index: u
     let empty = |a, b| s.slice(a..b).is_ok_and(|v| matches!(v.as_ref(), "\n\n" | "\r\n\r\n"));
     let left = at == 0 || (at >= 2 && empty(at - 2, at)) || (at >= 4 && empty(at - 4, at));
     let right = end == s.len().utf8 || empty(end, end + 2) || empty(end, end + 4);
-    let fixed_boundary = |name: &str| matches!(name, "frame" | "composedPage") || super::super::inset::boxed(name);
+    let fixed_boundary =
+        |name: &str| matches!(name, "frame" | "composedPage" | "paragraphs") || super::super::inset::boxed(name);
     let opens = || {
         index.checked_sub(1).is_some_and(|i| {
             chapter.block(i).is_some_and(|b| matches!(&b.kind,BlockKind::Begin(name) if fixed_boundary(name)))
@@ -97,7 +98,6 @@ pub(super) fn prepare(
     if edit.bytes.end > range.end.utf8
         || !chapter.diagnostics.is_empty()
         || !independent(block, record.style.math.enabled)
-        || record.opening.is_some()
         || record.text != block.text
         || record.length != block.length.utf16
     {
@@ -125,7 +125,14 @@ pub(super) fn prepare(
         return Ok(None);
     }
 
-    let paragraph = session.composer.paragraph(new, &record.style, record.width)?;
+    let paragraph = super::super::opening::set(
+        &mut session.composer,
+        &new.text,
+        new.length.utf16,
+        &record.style,
+        &crate::Measures::uniform(&record.width),
+        record.opening.as_deref(),
+    )?;
     if new.text.value.contains('\u{fffc}') {
         let mut warned = false;
         check_equations(&paragraph, |_| warned = true);
@@ -140,10 +147,14 @@ pub(super) fn prepare(
     let extent = new.length + Offset { utf8, utf16 };
     let blocks = chapter.blocks.replace(id.index, new.clone(), extent);
     let parsed = Arc::new(ParsedChapter { blocks, ..chapter.clone() });
-    let measured =
-        Arc::new(Measured::new(new.text.clone(), new.length.utf16, record.style.clone(), record.width, paragraph));
+    let measured = Arc::new(
+        Measured::new(new.text.clone(), new.length.utf16, record.style.clone(), record.width, paragraph)
+            .with_opening(record.opening.clone()),
+    );
     let mut candidate = Change { id, parsed, measured, measurements: 1, placed: None, linked: false };
-    candidate.check_link(old, record, &mut session.composer, cancel)?;
+    if record.opening.is_none() {
+        candidate.check_link(old, record, &mut session.composer, cancel)?;
+    }
     Ok(Some(candidate))
 }
 
@@ -157,6 +168,27 @@ fn stable_row(old: &Paragraph, new: &Paragraph) -> bool {
         && a.height == b.height
         && a.baseline == b.baseline
         && old.depth == new.depth
+}
+
+fn admissible(p: &Paragraph) -> bool {
+    !p.substituted
+        && !p.emergency
+        && p.missing_glyphs() == 0
+        && p.opening
+            .as_ref()
+            .is_none_or(|o| o.notice.is_none() && o.initial.as_ref().is_some_and(|i| i.unavailable_family.is_none()))
+}
+
+fn same_reservation(a: &Paragraph, b: &Paragraph) -> bool {
+    match (a.initial(), b.initial()) {
+        (None, None) => true,
+        (Some(a), Some(b)) => a.rise == b.rise && a.sink == b.sink && a.reserve == b.reserve,
+        _ => false,
+    }
+}
+
+fn body_rows(f: &crate::Fragment) -> usize {
+    if f.opening.is_none() { f.lines.len() } else { f.lines.iter().filter(|l| l.role == LineRole::Body).count() }
 }
 
 impl Change {
@@ -232,12 +264,9 @@ impl Change {
             || entry.locations.is_empty()
             || !view.statistics().converged
             || p.lines.is_empty()
-            || p.substituted
-            || p.emergency
-            || p.lines.iter().any(|line| line.missing_glyphs() > 0)
-            || record.paragraph.substituted
-            || record.paragraph.emergency
-            || record.paragraph.lines.iter().any(|line| line.missing_glyphs() > 0)
+            || !admissible(p)
+            || !admissible(&record.paragraph)
+            || !same_reservation(p, &record.paragraph)
         {
             return false;
         }
@@ -259,11 +288,25 @@ impl Change {
             if f.role != Role::Paragraph
                 || f.object.is_some()
                 || f.first_line != next
-                || f.lines.iter().any(|l| l.role != LineRole::Body)
+                || f.lines.iter().any(|l| !l.role.is_text())
             {
                 return false;
             }
-            next += f.lines.len();
+            // A remeasured strip, a split opening or a different initial
+            // cannot be repositioned using the natural paragraph's cuts.
+            if let Some(expected) = &record.paragraph.opening {
+                if next == 0 && !f.opening.as_ref().is_some_and(|o| Arc::ptr_eq(o, expected)) {
+                    return false;
+                }
+                for l in f.lines.iter().filter(|l| l.role == LineRole::Body) {
+                    if !record.paragraph.lines.get(next).is_some_and(|b| Arc::ptr_eq(b, &l.line)) {
+                        return false;
+                    }
+                    next += 1;
+                }
+            } else {
+                next += f.lines.len();
+            }
         }
         next == record.paragraph.lines.len()
     }
@@ -303,7 +346,6 @@ impl Change {
             pages = pages.replace(page.index, Arc::new(page), Offset::ZERO);
         } else {
             let mut places = entry.locations.iter().peekable();
-            let mode = self.measured.style.writing;
             while let Some(&loc) = places.peek().copied() {
                 job.cancel.check()?;
                 let mut page = old.page(loc.page).ok_or(Error::InvalidPosition)?.clone();
@@ -311,15 +353,17 @@ impl Change {
                 let mut bounds = fragments[loc.fragment].paint_bounds();
                 while let Some(&placement) = places.next_if(|p| p.page == loc.page) {
                     let f = &mut fragments[placement.fragment];
-                    let end = f.first_line + f.lines.len();
-                    let mut depth = 0.0;
+                    let end = f.first_line + body_rows(f);
                     let mut lines = Vec::with_capacity(f.lines.len());
-                    for line in &self.visible().lines[f.first_line..end] {
-                        let area = mode.physical(f.bounds, line.offset, depth, line.natural, line.height);
-                        lines.push(PlacedLine { bounds: area, line: line.clone(), role: LineRole::Body });
-                        depth += line.height;
-                    }
                     bounds = bounds.union(f.paint_bounds());
+                    f.opening = super::super::flow::place_text(
+                        &mut lines,
+                        self.visible(),
+                        &self.measured.style,
+                        f.first_line..end,
+                        f.bounds,
+                        LineRole::Body,
+                    );
                     f.lines = lines.into();
                     bounds = bounds.union(f.paint_bounds());
                 }

@@ -188,3 +188,127 @@ fn reserved_space_and_declined_initials_survive_edits_and_cancellation() {
     assert_eq!(opening(&after).lines[0].text(), "W");
     assert_eq!(head.lines[0].text(), "D");
 }
+
+#[test]
+fn preview_and_replace_an_opening_without_counting_it_as_a_body_line() {
+    let e = engine();
+    for config in
+        [json!({}), json!({"punctuation":"hang","leadIn":{"words":3}}), json!({"sink":2,"leadIn":{"words":"line"}})]
+    {
+        let doc = story(STORY, config, 740);
+        let mut session = e.session(doc).unwrap();
+        let original = session.compose().unwrap();
+        let mut view = original.clone();
+        let at = view.source(opening(&view).block).unwrap().start.utf8;
+        for (old, new) in [("H", "“H"), ("“H", "“W"), ("“W", "H"), ("sky", "day"), ("day", "sky")] {
+            let from = at + if matches!(old, "sky" | "day") { STORY.find("sky").unwrap() } else { 0 };
+            let edit = Edit::new(&view, 0, from..from + old.len(), new);
+            let preview = session.preview(edit.clone()).unwrap().expect("eligible opening");
+            assert!(preview.paragraph.initial().is_some());
+            assert_eq!(session.snapshot().unwrap().revision(), view.revision());
+            let update = session.edit(edit).unwrap();
+            let after = update.snapshot;
+            let fresh = e.compose(after.document()).unwrap();
+            assert!(after.pages().eq(fresh.pages()), "{old} -> {new}");
+            assert_eq!(after.diagnostics(), fresh.diagnostics());
+            let fragment = opening(&after);
+            assert_eq!(fragment.opening, preview.paragraph.opening);
+            assert!(
+                fragment
+                    .lines
+                    .iter()
+                    .filter(|l| l.role == LineRole::Body)
+                    .map(|l| &l.line)
+                    .eq(preview.paragraph.lines.iter())
+            );
+            assert_eq!(preview.preserves_flow, update.reflow == postext_engine::Reflow::Paragraph);
+            if old == "sky" || old == "day" {
+                assert!(preview.preserves_flow, "{old} -> {new}");
+            }
+            if preview.preserves_flow {
+                assert_eq!(update.damage[0].block, Some(fragment.block));
+                let damage = update.damage[0].bounds;
+                for dirty in [opening(&view).paint_bounds(), fragment.paint_bounds()] {
+                    assert!(
+                        dirty.x >= damage.x
+                            && dirty.right() <= damage.right()
+                            && dirty.y >= damage.y
+                            && dirty.bottom() <= damage.bottom()
+                    );
+                }
+            }
+            view = after;
+        }
+        assert!(original.pages().eq(view.pages()));
+    }
+}
+
+#[test]
+fn a_new_warning_disables_local_commit_and_survives_the_next_edit() {
+    let e = engine();
+    let mut session = e.session(story(STORY, json!({}), 800)).unwrap();
+    let view = session.compose().unwrap();
+    let at = view.source(opening(&view).block).unwrap().start.utf8;
+    for (from, to) in [(STORY, "B"), ("B", STORY), ("H", "\u{10ffff}"), ("\u{10ffff}", "H")] {
+        let view = session.snapshot().unwrap().clone();
+        let edit = Edit::new(&view, 0, at..at + from.len(), to);
+        let preview = session.preview(edit.clone()).unwrap().unwrap();
+        assert!(!preview.preserves_flow);
+        let update = session.edit(edit).unwrap();
+        assert_eq!(update.reflow, postext_engine::Reflow::Publication);
+        let fresh = e.compose(update.snapshot.document()).unwrap();
+        assert!(update.snapshot.pages().eq(fresh.pages()));
+        assert_eq!(update.snapshot.diagnostics(), fresh.diagnostics());
+        if to == "B" || to == "\u{10ffff}" {
+            assert!(!fresh.diagnostics().is_empty());
+        }
+    }
+}
+
+#[test]
+fn the_initial_is_placed_once_across_page_cuts_and_a_cancelled_replacement() {
+    let mut e = engine();
+    e.options_mut().strict_fonts = true;
+    let mut session = e.session(story(&STORY.repeat(3), json!({"punctuation":"hang","lines":2}), 175)).unwrap();
+    let original = session.compose().unwrap();
+    assert!(original.page_count() > 1);
+    let at = original.source(opening(&original).block).unwrap().start.utf8;
+    let edit = Edit::new(&original, 0, at..at + 1, "“H");
+    let preview = session.preview(edit.clone()).unwrap().unwrap();
+    assert!(preview.preserves_flow);
+    assert_eq!(&*preview.paragraph.initial().unwrap().hanging.as_ref().unwrap().text, "“");
+    let cancel = CancellationToken::new();
+    let mut progress = 0;
+    let failed = session.edit_with(edit.clone(), &cancel, |event| {
+        if event.page.is_some() {
+            progress += 1;
+            cancel.cancel();
+        }
+    });
+    assert!(matches!(failed, Err(Error::Cancelled)));
+    assert_eq!(progress, 1);
+    assert_eq!(session.snapshot().unwrap().revision(), original.revision());
+    let committed = session.edit(edit.clone()).unwrap();
+    assert_eq!(committed.reflow, postext_engine::Reflow::Paragraph);
+    let new = committed.snapshot;
+    assert_eq!(cap_lines(&new), 1);
+    assert_eq!(committed.damage.len(), new.page_count());
+    let fresh = e.compose(new.document()).unwrap();
+    assert!(new.pages().eq(fresh.pages()));
+    assert_eq!(new.diagnostics(), fresh.diagnostics());
+    for place in new.locations(opening(&new).block) {
+        let f = new.fragment(*place).unwrap();
+        for l in f.lines.iter() {
+            let span = new.line_source(f, l).unwrap();
+            let p = Position::new(0, span.start.utf8);
+            assert_eq!(new.caret(p, Affinity::Downstream), fresh.caret(p, Affinity::Downstream));
+        }
+    }
+    assert!(matches!(session.edit(edit), Err(Error::StaleRevision)));
+    let missing = Edit::new(&new, 0, at..at + "“H".len(), "\u{20000}");
+    let preview = session.preview(missing.clone()).unwrap().unwrap();
+    assert!(preview.paragraph.missing_glyphs() > 0 && !preview.preserves_flow);
+    assert!(matches!(session.edit(missing), Err(Error::MissingFont(_))));
+    assert_eq!(session.snapshot().unwrap().revision(), new.revision());
+    assert_eq!(opening(&original).lines[0].text(), "H");
+}

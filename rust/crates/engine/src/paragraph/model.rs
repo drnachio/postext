@@ -395,6 +395,14 @@ pub struct Paragraph {
 }
 
 impl Paragraph {
+    /// Number of missing glyphs across the body and any detached opening text.
+    pub fn missing_glyphs(&self) -> usize {
+        self.lines
+            .iter()
+            .chain(self.initial().into_iter().flat_map(|i| i.hanging.iter().chain(std::iter::once(&i.letter))))
+            .map(|l| l.missing_glyphs())
+            .sum()
+    }
     /// Letter beside the first lines, if the setting was admitted.
     pub fn initial(&self) -> Option<&Initial> {
         self.opening.as_deref()?.initial.as_ref()

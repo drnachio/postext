@@ -76,12 +76,7 @@ pub(super) fn check(
         );
     }
     check_equations(p, |d| diagnostics.push(d.at(source)));
-    let missing: usize = p
-        .lines
-        .iter()
-        .chain(p.initial().into_iter().flat_map(|i| i.hanging.iter().chain(std::iter::once(&i.letter))))
-        .map(|l| l.missing_glyphs())
-        .sum();
+    let missing = p.missing_glyphs();
     if missing > 0 {
         if plan.strict {
             return Err(Error::MissingFont(format!("{missing} missing glyphs in {}", style.text.family)));

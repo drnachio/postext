@@ -15,6 +15,8 @@ pub(super) fn edits(engine: &Engine, req: &Value, samples: usize) -> Result<Valu
         let mut view = session.compose()?;
         let mut time = Recorder::default();
         let mut previewed = 0;
+        let mut preserved = 0;
+        let mut local = 0;
         let mut work = vec![];
         for i in 0..samples + 5 {
             if i == 5 {
@@ -28,15 +30,38 @@ pub(super) fn edits(engine: &Engine, req: &Value, samples: usize) -> Result<Valu
             let after = update.snapshot;
             assert!(after.pages().eq(expected.pages()), "stale page at {} {i}", req["key"]);
             assert_eq!(after.diagnostics(), expected.diagnostics());
+            let stable = preview.as_ref().is_some_and(|p| p.preserves_flow);
+            let accepted = update.reflow == postext_engine::Reflow::Paragraph;
+            assert_eq!(stable, accepted, "inconsistent preview at {} {i}", req["key"]);
+            if let Some(prediction) = &preview {
+                assert!(prediction.paragraph.initial().is_some());
+                if accepted {
+                    let mut placed = after
+                        .pages()
+                        .flat_map(|p| p.fragments.iter())
+                        .filter(|f| f.block == prediction.block)
+                        .peekable();
+                    assert_eq!(placed.peek().unwrap().opening, prediction.paragraph.opening);
+                    assert!(
+                        placed
+                            .flat_map(|f| f.lines.iter())
+                            .filter(|l| l.role == postext_engine::vdt::LineRole::Body)
+                            .map(|l| &l.line)
+                            .eq(prediction.paragraph.lines.iter())
+                    );
+                }
+            }
             if i >= 5 {
                 previewed += usize::from(preview.is_some());
+                preserved += usize::from(stable);
+                local += usize::from(accepted);
                 let stats = after.statistics();
                 work.push([stats.measured, stats.composed_pages, stats.reused_pages, update.damage.len()]);
             }
             view = after;
         }
         replies.push(json!({"from":old,"to":new,"times":time.samples,"bytes":time.bytes,
-            "allocations":time.requests,"previews":previewed,"work":work}));
+            "allocations":time.requests,"previews":previewed,"preserved":preserved,"local":local,"work":work}));
     }
     Ok(json!({"key":req["key"],"edits":replies}))
 }
