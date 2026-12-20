@@ -4287,3 +4287,42 @@ to both the work and scheduling. They do not prove a general speedup.
 | One long paragraph | 2.3936 / 2.7136 / 2.9955 | 2,793 | 1,709,275 |
 | Competing stories | 5.4802 / 5.6390 / 5.7342 | 1,320 | 275,043 |
 | Lighthouse book | 54.7957 / 57.1762 / 60.7533 | 59,378 | 8,402,947 |
+
+### Looking up a physical continuation in a long book (#2445, #2446)
+
+Run the [named controls](#named-destinations-on-authored-sheets-2474)
+to obtain the verified attribute rule and reference fonts. The
+[pre-index run](baseline/composed/linked.ndjson) generates two kinds
+of chapter. A single jump from the first to the last sheet passes
+intervening authored content in the sparse case. In the dense case a
+single story goes through every sheet in order. Each sheet contains
+exactly two lines. The probe checks every frame name, link, receiving
+ID, line and page number during a complete in-process layout. Only the
+lookup is repeated. The opaque target ID is for the last sheet. A
+consumer searching the complete page stream by ID was the fallback
+being measured. A consumer that happens to know the page number can
+already look up the page by index.
+
+```sh
+python3 -B rust/migration/composed/linked.py "$out/jumps-wasm" \
+  rust/target/release/examples/composed_layout "$out/addresses.ndjson"
+```
+
+The same shared M4, five warm-up lookups, 101 samples. Wall ms,
+nearest-rank p50 / p95 / p99. First page and total composition are single
+observations with concurrent builds. They include the work of resolving
+multiple jumps but exclude input construction and opening. The scan had
+two allocation requests (96 bytes) at 100 pages and three (224 bytes)
+at every larger size for the traversal stack. No data are exchanged with
+a language host within the query.
+
+| Pages | Links | First / full, ms | Composition requests | Composition bytes | Lookup, ms |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 100 | 1 | 2.61 / 6.43 | 42,742 | 6,321,854 | .000416 / .000458 / .000459 |
+| 100 | 99 | 5.72 / 7.24 | 36,364 | 4,925,633 | .000417 / .001250 / .009292 |
+| 500 | 1 | 5.06 / 25.47 | 164,207 | 25,611,307 | .007708 / .007917 / .016750 |
+| 500 | 499 | 17.13 / 24.90 | 131,701 | 18,477,441 | .002417 / .002542 / .002625 |
+| 1,000 | 1 | 13.27 / 54.51 | 316,039 | 49,397,552 | .015583 / .026291 / .067625 |
+| 1,000 | 999 | 46.13 / 87.50 | 250,874 | 35,430,715 | .015291 / .016834 / .078417 |
+| 5,000 | 1 | 52.90 / 405.62 | 1,530,648 | 242,355,585 | .070709 / 1.860833 / 4.363750 |
+| 5,000 | 4,999 | 204.53 / 596.72 | 1,204,159 | 179,001,707 | .034083 / .379916 / 6.862000 |

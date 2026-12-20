@@ -1917,3 +1917,28 @@ Keep the previous revision and the natural paragraph cache immutable.
   updates with a clean build and check cancellation before broadening
   reuse. Keep the original synthetic and imported controls pinned,
   including the missing, occupied and ambiguous destination cases.
+
+## 079 · Address physical continuations without scanning a book
+
+Frame names are local to a template and generated IDs are local to a
+chapter. An ID alone can identify the wrong endpoint in a multichapter
+book. A single block can also appear on several pages, and an empty
+sender can have no fragment at all. The block location index cannot
+replace a physical frame index.
+
+Keep one immutable index of linked frame IDs per chapter of the final
+revision. Use the existing page traversal that indexes placed fragments.
+Do not allocate entries for unlinked frames or an empty map for every
+ordinary chapter. Store the physical page and the frame ordinal, sharing
+the frame's ID. Use the chapter of the receiving sheet even when the
+text belongs to an earlier chapter. Resolve both directions against
+the queried snapshot. A local edit that preserves frame identities and
+page indices can share the entire map. Rebuild it on publication layout.
+Never keep a snapshot alive via its own index.
+
+Measure a forward jump across the whole book separately from a story
+with one receiver per sheet. Verify all IDs in both directions. Report
+the old public fallback of a linear search by opaque ID independently
+from any adjacent-page shortcut, including the cost of the new index
+in full composition. A call to retrieve an existing endpoint should
+require no allocation, source scan, or interchange encoding.

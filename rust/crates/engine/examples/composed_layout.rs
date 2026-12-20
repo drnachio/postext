@@ -1,4 +1,6 @@
 //! Page placement and edit probe. JSON appears only at the process boundary.
+#[path = "support/linked.rs"]
+mod linked;
 #[path = "support/note_projection.rs"]
 mod notes;
 mod support;
@@ -382,7 +384,13 @@ fn main() -> Result<()> {
         io::stdin().read_line(&mut text).unwrap();
         let req = serde_json::from_str(&text).unwrap();
         let rounds = if count == 2 { 3 } else { count };
-        let scenario = if std::env::args().any(|a| a == "--progress") { progression } else { series };
+        let scenario = if std::env::args().any(|a| a == "--progress") {
+            progression
+        } else if std::env::args().any(|a| a == "--linked") {
+            linked::bench
+        } else {
+            series
+        };
         println!("{}", scenario(&engine, &req, size, rounds)?);
         return Ok(());
     }
