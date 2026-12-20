@@ -53,9 +53,12 @@ pub(crate) struct Entry {
     pub sensitive: bool,
 }
 
+pub(crate) type FrameIndex = std::collections::BTreeMap<Arc<str>, (usize, usize)>;
+
 /// Locations and structure of one chapter, with one entry per logical block.
 #[derive(Clone, Debug)]
 pub(crate) struct ChapterIndex {
+    pub frames: Option<Arc<FrameIndex>>,
     pub parsed: Arc<ParsedChapter>,
     pub entries: Sequence<Arc<Entry>>,
     // Authored indexes with a synthetic opening and closing directive.

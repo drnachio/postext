@@ -75,6 +75,10 @@ pub fn bench(engine: &Engine, req: &Value, pages: usize, rounds: usize) -> Resul
             let g = view.page(dest).unwrap().composed.as_ref().unwrap().frame("body").unwrap();
             assert_eq!(g.id.as_ref(), next);
             assert_eq!(g.continued_from.as_ref(), Some(&f.id));
+            let (after, b) = view.frame_successor(number, "body").unwrap();
+            let (before, a) = view.frame_predecessor(dest, "body").unwrap();
+            assert!(std::ptr::eq(before, p) && std::ptr::eq(after, view.page(dest).unwrap()));
+            assert!(std::ptr::eq(a, f) && std::ptr::eq(b, g));
             links += 1;
         }
     }
@@ -89,6 +93,10 @@ pub fn bench(engine: &Engine, req: &Value, pages: usize, rounds: usize) -> Resul
         }
         let lookup = reads.time("scan", || by_id(black_box(&view), 0, black_box(id)));
         assert_eq!(lookup, Some(pages - 1));
+        let pair =
+            reads.time("index", || black_box(&view).frame_successor(black_box(target), black_box("body"))).unwrap();
+        assert_eq!(pair.0.index, pages - 1);
+        assert_eq!(pair.1.id.as_ref(), id);
     }
     Ok(
         json!({"pages":pages,"dense":dense,"links":links,"sourceBytes":text.len(),"first":first.unwrap(),"last":last.unwrap(),

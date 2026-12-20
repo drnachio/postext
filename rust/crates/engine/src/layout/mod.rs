@@ -128,7 +128,15 @@ fn index(
     work: Working<'_>,
 ) -> Sequence<Arc<ChapterIndex>> {
     let mut locations: Vec<Vec<Vec<Location>>> = chapters.iter().map(|chapter| vec![vec![]; chapter.len()]).collect();
+    let mut links = BTreeMap::<usize, crate::vdt::FrameIndex>::new();
     for page in pages {
+        if let Some(sheet) = &page.composed {
+            for (i, frame) in sheet.frames.iter().enumerate() {
+                if frame.continued_from.is_some() || frame.continues_to.is_some() {
+                    links.entry(sheet.first.chapter).or_default().insert(frame.id.clone(), (page.index, i));
+                }
+            }
+        }
         for (i, f) in page.fragments.iter().enumerate() {
             locations[f.block.chapter][f.block.index].push(Location { page: page.index, fragment: i })
         }
@@ -141,7 +149,8 @@ fn index(
                     (Arc::new(Entry { locations: loc.into(), measured, sensitive }), Offset::ZERO)
                 }));
             let wrapped = parsed.exchange_blocks(doc).filter_map(|(i, _, wrapped)| wrapped.then_some(i)).collect();
-            (Arc::new(ChapterIndex { parsed, entries, wrapped }), Offset::ZERO)
+            let frames = links.remove(&chapter).map(Arc::new);
+            (Arc::new(ChapterIndex { parsed, entries, wrapped, frames }), Offset::ZERO)
         },
     ))
 }

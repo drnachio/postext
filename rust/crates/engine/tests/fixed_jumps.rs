@@ -73,6 +73,11 @@ fn the_story_skips_an_intervening_sheet_and_preserves_every_original_block() {
     assert_eq!(body(&v, 0).continues_to.as_ref(), Some(&body(&v, 2).id));
     assert_eq!(body(&v, 2).continued_from.as_ref(), Some(&body(&v, 0).id));
     assert_eq!(body(&v, 0).continues_to_chapter, None);
+    assert_eq!(v.frame_successor(0, "body").unwrap().0.index, 2);
+    assert_eq!(v.frame_predecessor(2, "body").unwrap().0.index, 0);
+    assert!(v.frame_successor(1, "aside").is_none());
+    assert!(v.frame_successor(0, "missing").is_none());
+    assert!(v.frame_predecessor(0, "body").is_none());
     let span = v.frame_source(2, "body").unwrap();
     assert!(source[span.bytes()].starts_with("Story 3."));
     let f = &v.page(2).unwrap().frame_content("body").unwrap()[0];
@@ -113,6 +118,7 @@ fn an_empty_sender_moves_the_entire_story_including_its_source() {
     let v = engine().compose(&book(&[&source], settings)).unwrap();
     assert_eq!(body(&v, 0).rect.height, 0.);
     assert!(v.frame_source(0, "body").is_none());
+    assert_eq!(v.frame_predecessor(1, "body").unwrap().0.index, 0);
     assert!(body(&v, 0).marks.is_empty());
     assert_eq!(path(&v, 1, "body").len(), 8);
     assert_eq!(body(&v, 1).continued_from.as_ref(), Some(&body(&v, 0).id));
@@ -127,6 +133,11 @@ fn a_cross_chapter_jump_keeps_the_originating_chapter_even_for_identical_frame_i
     assert_eq!(body(&v, 0).id, body(&v, 1).id);
     assert_eq!(body(&v, 0).continues_to_chapter, Some(1));
     assert_eq!(body(&v, 1).continued_from_chapter, Some(0));
+    let (page, receiver) = v.frame_successor(0, "body").unwrap();
+    assert!(std::ptr::eq(receiver, body(&v, 1)));
+    let (previous, sender) = v.frame_predecessor(page.index, "body").unwrap();
+    assert_eq!(previous.index, 0);
+    assert!(std::ptr::eq(sender, body(&v, 0)));
     assert_eq!(v.page_source(1).unwrap().chapter, 1);
     let span = v.frame_source(1, "body").unwrap();
     assert_eq!(span.chapter, 0);
@@ -193,6 +204,8 @@ fn the_receivers_own_extra_pages_cannot_overwrite_a_waiting_story() {
     let v = engine().compose(&book(&[&source], settings)).unwrap();
     assert_eq!(v.page_count(), 4);
     assert_eq!(body(&v, 0).continues_to.as_ref(), Some(&body(&v, 3).id));
+    assert_eq!(v.frame_successor(0, "body").unwrap().0.index, 3);
+    assert_eq!(v.frame_predecessor(3, "body").unwrap().0.index, 0);
     assert_eq!(body(&v, 1).continues_to.as_ref(), Some(&body(&v, 2).id));
     assert_eq!(body(&v, 3).continued_from.as_ref(), Some(&body(&v, 0).id));
     assert!(path(&v, 2, "body").last().unwrap().ends_with("16."));
@@ -225,4 +238,23 @@ fn reflow_at_a_smaller_measure_keeps_link_indices_and_supplementary_offsets() {
         }
     }
     assert!(matched > 0 && seen);
+}
+
+#[test]
+fn isolated_edits_preserve_link_addresses_in_each_snapshot() {
+    let source = [origin(&numbered(8)), page("middle", "m", "aside", "Middle."), target("")].join("\n\n");
+    let e = engine();
+    let mut session = e.session(book(&[&source], config("page:b", 300))).unwrap();
+    let before = session.compose().unwrap();
+    let at = source.find("Middle.").unwrap();
+    let update = session.edit(Edit::new(&before, 0, at..at + 7, "Here.")).unwrap();
+    assert_eq!(update.reflow, postext_engine::Reflow::Paragraph);
+    for v in [&before, &update.snapshot] {
+        let (p, b) = v.frame_successor(0, "body").unwrap();
+        assert!(std::ptr::eq(p, v.page(2).unwrap()) && std::ptr::eq(b, body(v, 2)));
+        let (q, a) = v.frame_predecessor(p.index, &b.name).unwrap();
+        assert!(std::ptr::eq(q, v.page(0).unwrap()) && std::ptr::eq(a, body(v, 0)));
+    }
+    assert_eq!(path(&before, 1, "aside"), ["Middle."]);
+    assert_eq!(path(&update.snapshot, 1, "aside"), ["Here."]);
 }

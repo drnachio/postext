@@ -4326,3 +4326,32 @@ a language host within the query.
 | 1,000 | 999 | 46.13 / 87.50 | 250,874 | 35,430,715 | .015291 / .016834 / .078417 |
 | 5,000 | 1 | 52.90 / 405.62 | 1,530,648 | 242,355,585 | .070709 / 1.860833 / 4.363750 |
 | 5,000 | 4,999 | 204.53 / 596.72 | 1,204,159 | 179,001,707 | .034083 / .379916 / 6.862000 |
+
+### Indexed navigation of frame links (#2445, #2446)
+
+The same command now checks that following a link returns the very same
+page and frame as the scan. [All samples](results/composed/linked.ndjson)
+include the scan on the same snapshot. The indexed lookup makes **zero**
+allocation requests at all eight sizes and densities. On 5,000 pages the
+extra *composition* requests over [the original measurement](baseline/composed/linked.ndjson)
+are 3 for one jump (+784 requested bytes) and 769 for a fully linked
+story (+292,656 bytes). These are cumulative heap requests, not RSS.
+
+Shared M4 under substantial unrelated video encoding load. The single
+first and full wall times record that load and cannot establish the effect
+on composition throughput. Both query columns are p50 / p95 / p99 µs,
+five warmups then 101 individual calls. The fastest values are around one
+clock tick. Scheduling also affects the long tails, especially the scans.
+The public operation checks the source frame, resolves the physical
+chapter, looks up the linked ID and returns references into the snapshot.
+
+| Pages | Links | First / full ms (n=1) | Scan µs | Index µs |
+| ---: | ---: | ---: | ---: | ---: |
+| 100 | 1 | 4.14 / 17.56 | 1.125 / 1.208 / 1.250 | .083 / .084 / .125 |
+| 100 | 99 | 5.19 / 6.31 | .416 / .458 / .459 | .042 / .042 / .042 |
+| 500 | 1 | 7.64 / 175.11 | 2.459 / 3.125 / 11.708 | .042 / .125 / .292 |
+| 500 | 499 | 63.76 / 81.09 | 7.292 / 7.583 / 9.333 | .250 / .250 / .292 |
+| 1,000 | 1 | 14.67 / 918.72 | 5.542 / 20.458 / 3,903.708 | .084 / .167 / 2.750 |
+| 1,000 | 999 | 698.20 / 915.08 | 16.250 / 80.709 / 308.459 | .250 / .917 / 398.625 |
+| 5,000 | 1 | 233.10 / 4,600.84 | 34.958 / 30,182.542 / 90,227.208 | .125 / 2.709 / 3.167 |
+| 5,000 | 4,999 | 1,778.11 / 7,895.53 | 52.583 / 36,636.500 / 76,292.333 | .208 / 5.584 / 10.458 |

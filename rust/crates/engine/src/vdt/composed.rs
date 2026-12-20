@@ -184,6 +184,28 @@ impl Page {
     }
 }
 impl VisualDocument {
+    fn linked_frame(&self, chapter: usize, id: &str) -> Option<(&Page, &ComposedFrame)> {
+        let &(index, k) = self.chapters.get(chapter)?.frames.as_ref()?.get(id)?;
+        let page = self.page(index)?;
+        let frame = page.composed.as_ref()?.frames.get(k)?;
+        Some((page, frame))
+    }
+    /// Resolve the next frame and its physical page, including across chapters.
+    /// The input is a physical page index and a name local to that page.
+    /// Borrows both results from this revision without scanning intervening pages.
+    pub fn frame_successor(&self, index: usize, name: &str) -> Option<(&Page, &ComposedFrame)> {
+        let page = self.page(index)?.composed.as_ref()?;
+        let from = page.frame(name)?;
+        self.linked_frame(from.continues_to_chapter.unwrap_or(page.first.chapter), from.continues_to.as_deref()?)
+    }
+    /// Resolve the previous frame of a placed story. The predecessor
+    /// can be on the same page or in an earlier chapter. Even an empty
+    /// frame that forwarded a whole story has a physical address.
+    pub fn frame_predecessor(&self, index: usize, name: &str) -> Option<(&Page, &ComposedFrame)> {
+        let page = self.page(index)?.composed.as_ref()?;
+        let to = page.frame(name)?;
+        self.linked_frame(to.continued_from_chapter.unwrap_or(page.first.chapter), to.continued_from.as_deref()?)
+    }
     /// Full original source of a composed page, including its fences.
     pub fn page_source(&self, index: usize) -> Option<SourceRange> {
         let page = self.page(index)?.composed.as_ref()?;

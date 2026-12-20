@@ -394,6 +394,24 @@ Use `fragment.block.chapter`, `line_source` and `locations` when editing
 such text. A linked edit can trigger publication layout again. Untouched
 paragraphs still participate in the measurement cache.
 
+Use the snapshot's index to follow a story through nearby frames or a
+jump across a chapter boundary. Both directions borrow the final page
+and frame, including an empty sender with no text fragments. Neither
+call walks the intervening pages or allocates a return buffer.
+
+```rust
+use postext_engine::Snapshot;
+
+fn inspect_link(view: &Snapshot, page: usize, name: &str) {
+    if let Some((next, frame)) = view.frame_successor(page, name) {
+        let text = next.frame_content(&frame.name).unwrap();
+        let (previous, sender) = view.frame_predecessor(next.index, &frame.name).unwrap();
+        assert_eq!((previous.index, sender.name.as_ref()), (page, name));
+        println!("Page {} receives {} fragments", next.label, text.len());
+    }
+}
+```
+
 A template sheet's footnotes are set at the page measure, even when the
 call is in a narrow or continued frame. Inspect `page.note_areas`. Each
 area points to its own page-level column and to a range of fragments
