@@ -1467,3 +1467,31 @@ Require cross-reading and byte-for-byte reconstruction of independent
 host frames. A binary round trip does not demonstrate equivalent
 layout. Prove layout separately with full pagination, glyph and
 semantic comparisons.
+
+## 062 · Retain a validated archive outside the active editing revision
+
+**Accepted.** An application can show a saved PVDT while the source
+changes. A page request should cross the binding once with two numbers.
+Keep at most one independently replaceable archive per session and
+let the caller release it without closing the editing session.
+Opening returns a session-local, monotonically increasing token.
+Reject requests referring to an older token, including close. A failed
+replacement must preserve the previous archive, pending project
+files, fonts, exports and composition revision. Closing the session
+releases both objects.
+
+The in-process Rust caller can use a borrowed frame or move an owned
+byte buffer into an archive. Store offsets in the owned directory to
+avoid self-references and pointers into movable host buffers. Both
+views share the same validation, decoder, budgets and index. In the
+session ABI the staged input is writable by the host and will be reused.
+Copy it once when opening. Send individual values in the existing PVDT
+v1 encoding to preserve undefined, byte data, nonfinite floats and
+ordered keys. A page value still has indexes into its original archive.
+A value frame alone is not a full document. Rebuild a requested full
+document through the codec, including its checksum.
+
+Use optional capability discovery for this additive ABI 1 extension.
+Keep small header statistics as JSON. Never route archive data through
+a JSON or base64 model. Benchmark raw admission separately from a
+successful open, random access and a full reconstruction.

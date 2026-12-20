@@ -3038,3 +3038,19 @@ Changes to the object shape or string count can grow the buffers again.
 For provenance the [first experimental reader](results/compact/first-rust.json)
 was measured before introducing reusable storage. Use the paired runs
 of the current executable above for reproducible comparisons.
+
+### PVDT before retained session access
+
+The ABI 1 modules from da47cf779 cannot accept a compact archive. The
+[WASM](baseline/session-compact-wasm.json) and
+[Node](baseline/session-compact-native.json) controls contain 101
+observations per input. Run `node rust/migration/compact-bindings.mjs
+MODULE FRAMES --baseline` with either pre-extension module and the
+original nine PVDT files. The harness asserts that the capability is
+absent, stages each entire file and checks for a configuration error.
+This measures staging, dispatch and a small error response only. On
+the reference M4 the 5,000-page case took 0.409 / 0.513 / 0.629 ms
+for WASM and 0.273 / 0.392 / 1.251 ms for Node at p50 / p95 / p99.
+A capabilities call in the same process took 3.917 / 5.459 / 10.167
+and 3.166 / 3.334 / 3.833 µs respectively. Do not subtract these
+samples from end-to-end timings or label them successful archive reads.
