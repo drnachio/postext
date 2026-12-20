@@ -3200,3 +3200,22 @@ receiver opens inside a child. Pin these cases separately from a new
 paragraph beginning beside a mask. Measure source continuity and
 actual intersection before changing that rule across engines. A
 matching projection can still overlap artwork.
+
+## 133 · Let the caller reuse PDF output storage
+
+**Accepted for an experiment on #2512 and #2448.** The 5,000-page
+probe releases every repeated allocation after each result but
+process residency still grows across requests. A consumer publishing
+successive proofs can offer a vector whose previous contents are no
+longer needed. Keep this explicit. A snapshot never retains or
+synchronizes mutable output, and independent consumers may publish
+the same book simultaneously.
+
+Use one PDF writer for fresh and supplied storage. Clear the output
+before starting. Return only complete bytes, with diagnostics on
+success. All cancellations, invalid settings and exceeded limits
+leave the caller's vector empty. Reuse is an optimization, with no
+capacity guarantee. Check both the logical byte limit and the final
+progress callback, even when the caller provides a large allocation.
+Measure live and resident memory on short and sustained jobs, output
+bytes, allocations and latency before adopting the new method.

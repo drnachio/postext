@@ -52,11 +52,18 @@ def run(program, root, count, rounds, before):
     record["peakRSS"] = usage.ru_maxrss * (1 if sys.platform == "darwin" else 1024)
     if before and not filecmp.cmp(before / path.name, path, shallow=False):
         raise ValueError(f"{path.name} changed bytes")
-    assert record["pages"] == count == record["pagesWithInitial"]
-    assert record["tables"] == (count + 3) // 4 and record["pictures"] == count // 4
+    assert record["pages"] == count and record["n"] == rounds
     assert record["bytes"] == path.stat().st_size
-    assert not record["issues"] and not record["exportIssues"]
-    assert all(len(record[k]) == rounds for k in ("ms", "calls", "allocated"))
+    if "live" in record:
+        assert len(record["live"]) == rounds + record["warmup"] - 1
+        for start, peak, held, end, capacity in record["live"]:
+            assert peak >= held >= capacity >= record["bytes"]
+            assert start <= peak and held - end >= capacity
+    else:
+        assert record["pagesWithInitial"] == count
+        assert record["tables"] == (count + 3) // 4 and record["pictures"] == count // 4
+        assert not record["issues"] and not record["exportIssues"]
+        assert all(len(record[k]) == rounds for k in ("ms", "calls", "allocated"))
     record["streams"] = inspect(path, count)
     record["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
     return record
@@ -67,6 +74,12 @@ def quantile(values, p):
 
 
 def report(row):
+    if "live" in row:
+        samples = row["live"]
+        print(row["pages"], row["n"], row["bytes"], row["capacity"], row["book"], row["first"],
+              max(s[1] for s in samples), max(s[3] - s[0] for s in samples), row["end"] - row["book"],
+              row["peakRSS"], row["load"], flush=True)
+        return
     times = "/".join(format(quantile(row["ms"], p), ".4f") for p in (50, 95, 99))
     print(row["pages"], times, *(quantile(row[k], 50) for k in ("calls", "allocated")),
           row["peakRSS"], row["streams"], row["bytes"], row["load"], flush=True)

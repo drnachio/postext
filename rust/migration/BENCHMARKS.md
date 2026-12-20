@@ -7767,3 +7767,42 @@ cumulative requested bytes. The raw series preserve each run.
 | end-three-both | 1.1845/4.7855/7.3143 | .7690/1.5868/3.0720 | .4804/.5487/.6018 | 2902 | 809815 |
 | repeat-marks | 7.3262/14.9452/20.7563 | 6.0537/12.1245/14.7298 | .5783/.7860/1.2363 | 3094 | 829600 |
 | template-border | 2.3183/4.5131/5.1744 | 2.5872/4.4433/6.7332 | .4533/.7574/.8541 | 2507 | 727784 |
+
+## Live memory before PDF output reuse (#2512)
+
+The mixed [station books](#independent-pdf-streams-before-workspace-reuse-2511)
+have a separate live-heap probe. Keep the two recorders independent.
+They share the same book, faces, release settings and original PDF
+bytes. Run in `rust/`, using `--before ../old` from the original run.
+
+```sh
+cargo build --offline --locked --release -p postext-engine \
+  --no-default-features --features pdf,raster --example pdf_stream_live
+for n in 1 101; do
+  python3 migration/pdf-streams.py "../live-$n" --before ../old --rounds "$n" \
+    --program target/release/examples/pdf_stream_live
+done
+```
+
+Apple M4, 32 GiB, empty PATH. [Two exports](baseline/pdf-live-1.ndjson)
+and [106 exports](baseline/pdf-live-101.ndjson) run as separate
+processes per size. Each process holds its first export for byte
+comparisons. The longer run includes four more warmups. Each sample
+lists live requested bytes before another export, its high water mark,
+live bytes with the result, live bytes after dropping it and output
+capacity. The system RSS measurement is independent. All values below
+are bytes. Live columns refer to the longer run.
+
+| Pages | Book | Peak live | Output capacity | Peak RSS, two | Peak RSS, 106 |
+|---:|---:|---:|---:|---:|---:|
+| 100 | 6838008 | 8213646 | 307456 | 17383424 | 18317312 |
+| 500 | 20834394 | 26990044 | 2459648 | 40304640 | 41533440 |
+| 1000 | 38328680 | 50204186 | 4921344 | 66387968 | 67518464 |
+| 5000 | 178754270 | 229199598 | 19685376 | 275562496 | 1135591424 |
+
+After each repeat the live count returns to its starting value.
+After dropping the reference, about 17 KB of first-use allocations
+remain above the pre-export level across all sizes. The 5,000-page
+RSS jump warrants testing explicit reuse of output storage. The
+counters alone cannot attribute the difference to a particular
+allocator or platform policy.
