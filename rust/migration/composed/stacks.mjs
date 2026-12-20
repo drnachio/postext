@@ -6,7 +6,7 @@ const px=value=>({value,unit:'px'});
 const fixed=(height,options={})=>({height:px(height),...options});
 const box=(n,style={},name='')=>({n,style,name});
 const rows=(tag,n)=>Array.from({length:n},(_,i)=>tag+(i+1)).join('  \n');
-function control(key,height,items,group={}){
+export function control(key,height,items,group={}){
   const frames=[],stories=[];
   for(const [i,{style,n,name}] of items.entries()){
     const id=name||String.fromCharCode(97+i);

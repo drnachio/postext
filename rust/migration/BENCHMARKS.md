@@ -4985,3 +4985,25 @@ the unsatisfied heights on the first and last members.
 The three medians differ from the original measurements by under
 .004 ms. All eight long column controls still match both the original
 projection digest and the allocation figures in `a29ac1052`.
+
+### Stacks on continuation sheets (#2444, #2474)
+
+Use the [capitals recipe](#capitals-in-composed-paragraphs-2444-2474)
+with `stackflow` in place of `caps`. The [pinned projections](baseline/composed/stackflow.sha256)
+cover 48 cases and 130 pages. Both 1.x captures agree. Native Rust
+at `15f6df3b0` matches 10 complete cases, 31 page counts and 192 of
+297 line break arrays. The 1,317 open comparisons include wrong
+membership and geometry, breaks and marks on later sheets. The
+controls retain short cases and probe empty trailing frames, pins,
+occupied siblings, multiple senders, explicit height limits, marks,
+alignment, inherited placement and a template that retains all slots.
+
+| Control | [1.x WASM](baseline/composed/stackflow-wasm.ndjson) | [1.x Node native](baseline/composed/stackflow-native.ndjson) | [Rust before](baseline/composed/stackflow-rust.ndjson) | Requests / bytes p50 |
+| --- | ---: | ---: | ---: | ---: |
+| 32 lines and an answer | 2.4567 / 6.1138 / 10.8344 | 2.2594 / 3.2633 / 3.6739 | .1092 / .1123 / .1463 | 1,368 / 215,471 |
+| 22 lines after a lead | 1.4093 / 2.3915 / 3.0936 | 1.2903 / 1.9950 / 2.2723 | .0855 / .0874 / .0906 | 1,120 / 189,123 |
+| 18 lines between siblings | 2.2054 / 3.2309 / 3.8559 | 1.9642 / 2.4065 / 2.9276 | .0863 / .0877 / .0892 | 1,222 / 209,295 |
+
+p50 / p95 / p99 in ms, five warmups and 101 samples. Compilation
+overlapped the 1.x measurements. All three native layouts selected
+for timing have known differences at this revision.

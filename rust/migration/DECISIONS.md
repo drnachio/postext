@@ -2115,3 +2115,29 @@ must fall back to the full solver if a new shortage can affect a
 sibling. Verify source, frame links, sizes, overflow, line breaks
 and baselines together. A local fit does not prove that the next
 page received the right story.
+
+## 089 · Continue a stack with a page-specific set of members
+
+The area a frame occupies on the opening sheet cannot stand in for
+the areas available on all later sheets. Keep the resolved template,
+frame indices and source story immutable. Represent a continuation
+by a cursor into the measured story, an active receiver, links and
+the slots that travel with it. Resolve its area again in page flow.
+On a reused template omit inactive members from the group and keep
+their template addresses on the page. A different overflow template
+has its own membership and receiver selection.
+
+A stack member continuing off the page yields before its siblings.
+When a story travels with empty answer space, test the cut with the
+empty members removed. Keep them on the current page if removing
+them would absorb the entire story, then test again. Stop at a pinned
+or occupied sibling. If the current sheet cannot take one legal piece,
+send the whole story once. A repeated failure must terminate with
+an explicit finding. Neither alignment nor a continuation mark may
+discard source text. Preserve one text owner for each painted line.
+
+Keep the bounded multicolumn algorithm for independent frames.
+Prefer reusing measured immutable text and page-local placements to
+cloning a chapter or replaying an entire book. Each new sheet is a
+cancellation boundary. Check the original source after cancellation
+and all fragments and links after retry.

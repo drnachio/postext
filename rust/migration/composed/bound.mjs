@@ -67,6 +67,9 @@ if (process.argv.includes('--objects')) {
 } else if (process.argv.includes('--stacks')) {
   const { run } = await import('./stacks.mjs');
   run(p,src,assets);
+} else if (process.argv.includes('--stackflow')) {
+  const { run } = await import('./stackflow.mjs');
+  run(p,src,assets);
 } else if (process.argv.includes('--spacing')) {
   const { run } = await import('./spacing.mjs');
   run(p,src,assets);
