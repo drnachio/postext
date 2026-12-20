@@ -7325,3 +7325,30 @@ and [Node native](baseline/composed/sinks-native.ndjson).
 | 126 px, three lines | 0.4473/0.7086/1.5538 | 0.4151/0.5375/1.3074 | 0.1400/0.1576/0.1594 | 1147 | 320164 |
 | 211 px, two raised | 0.3182/0.3748/1.4955 | 0.3025/0.3654/1.5393 | 0.1597/0.1730/0.1763 | 1281 | 375163 |
 | 420 px, small caps | 0.4355/0.6464/1.6005 | 0.3869/0.5314/2.0807 | 0.1404/0.1560/0.1631 | 1090 | 312425 |
+
+## Font coverage at a paragraph opening before policy selection (#2507)
+
+The [56 controls](composed/symbols.mjs) keep EB Garamond and
+Open Sans available under the same labels as the [opening controls](#paragraph-initials-before-migration-2504).
+Seven settings cover each of eight inputs. These include vowel
+points, mixed Hebrew and Latin, a joining pair, Cyrillic, Greek
+and a leading number parsed as a list. The [original hashes](baseline/composed/symbols.sha256)
+match for the two 1.x hosts. No configuration warnings occur.
+The first native implementation with opening letters matches
+46/56. Nine differences by document involve Hebrew letters missing
+from the declared face. One concerns the family used for the text
+of a numbered item within a named paragraph group.
+
+Use the `initials` commands with `symbols` and a fresh destination.
+On the Apple M4 with 32 GiB these samples use 101 full builds
+after five warm-ups. Values are p50/p95/p99 in ms. The host
+and native samples below were captured separately during other
+work. They establish the budget of the earlier implementation.
+The auto row also has different actual output. See [WASM](baseline/composed/symbols-wasm.ndjson),
+[Node native](baseline/composed/symbols-native.ndjson) and [Rust](baseline/composed/symbols-rust.ndjson).
+
+| Input | 1.x WASM | 1.x Node native | Rust before | Allocations | Bytes |
+|---|---|---|---|---:|---:|
+| Hebrew in EB Garamond alone | 0.6828/1.3983/1.6044 | 0.6702/1.4407/4.1718 | 0.1110/0.3346/0.3718 | 1025 | 405327 |
+| Hebrew with Open Sans symbols | 0.6184/0.9958/2.7846 | 0.5912/1.7580/2.3643 | 0.1116/0.3285/0.3822 | 1025 | 405327 |
+| Mixed with Open Sans symbols | 0.6106/1.6843/2.6760 | 0.5974/1.4698/2.4826 | 0.1160/0.2843/0.3320 | 1018 | 357973 |

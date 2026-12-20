@@ -3017,3 +3017,30 @@ somewhere on the page. A changed initial must invalidate dependent
 breaks, ink and source positions. Verify every timed edit against a
 separate full build. A deferred preview is counted separately from
 a preview with usable geometry.
+
+## 126 · Distinguish published font choices from incidental coverage
+
+**Accepted for #2507, #2504 and #2444.** A document can name a
+`symbolFont`. It belongs in the cascade immediately after the
+authored family and explicit fallbacks. An application can register
+faces for many documents. It may expect a missing character in
+one document to use a face available for another, or require
+strict adherence to the declared lists. Keep the two behaviors
+explicit and testable.
+
+Keep generic registered coverage as the default. Offer a declared
+mode for reproducible proofs and comparisons with the font-file
+stack in 1.x. A missing character in this mode keeps the first
+selected face's missing glyph and the existing diagnostic. If
+strict coverage is also required, fail instead of printing it.
+When no requested face is available in declared mode, fail
+explicitly. Do not query host fonts. The first valid requested
+family may cover a missing primary in a permissive proof, with
+a substitution diagnostic. Preserve the choice in the immutable
+font library of a session, including libraries with project fonts.
+Never let another document's symbol family leak through a cache.
+
+Use the same order for compact stacks, extended stacks, initials,
+word measurement, final glyph runs and painting. Never trade real
+coverage for a lower difference count in the default engine.
+Keep old and corrected measurements distinct from policy changes.

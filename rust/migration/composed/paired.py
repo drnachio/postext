@@ -11,12 +11,17 @@ import os
 from pathlib import Path
 import subprocess
 import sys
-from layout import TIMED, verify_corrected_cut
+from layout import TIMED, verify_corrected_cut, verify_corrected_initials, verify_corrected_sinks
 from verify import BASE, digest, traces
 
 HERE = Path(__file__).resolve().parent
 SUITES = ("modular", "cards", "cells", "foldflow", "pagemarks", "terminal", "refit", "inherit",
-          "sideways", "contents", "links", "pictures", "obstructed", "ribbons", "ribbonfit", "initials")
+          "sideways", "contents", "links", "pictures", "obstructed", "ribbons", "ribbonfit", "initials", "sinks", "symbols")
+REPAIRS = {
+    "links": ("--corrected-cut", verify_corrected_cut),
+    "initials": ("--corrected-initials", verify_corrected_initials),
+    "sinks": ("--corrected-sinks", verify_corrected_sinks),
+}
 
 
 def read(path):
@@ -52,9 +57,9 @@ def measure(name, directory, args):
         # promote an experiment's output to a new reference.
         for line in (BASE / (name + ".sha256")).read_text().splitlines():
             expected, file = line.split()
-            if name == "links" and file == "expected.ndjson":
-                # The #2496 replay must reverse exactly to the original bytes.
-                verify_corrected_cut(dst, expected)
+            if name in REPAIRS and file == "expected.ndjson":
+                # Each repair must reverse exactly to the original bytes.
+                REPAIRS[name][1](dst, expected)
             elif digest((dst / file).read_bytes()) != expected:
                 raise ValueError(f"{backend} {file} differs from {name}.sha256")
         write(read(dst / "times.ndjson"), directory / (backend + ".ndjson"))
@@ -65,7 +70,7 @@ def measure(name, directory, args):
             proc = subprocess.run([
                 sys.executable, "-B", HERE / "layout.py", directory / "wasm", binary.resolve(),
                 "--" + name, "--measure", "--capture", full, "--report", diff,
-                *(["--corrected-cut"] if name == "links" else []),
+                *([REPAIRS[name][0]] if name in REPAIRS else []),
             ], stdout=log)
         if proc.returncode not in (0, 1) or not diff.exists():
             raise ValueError(f"{tag} failed before generating a comparison")

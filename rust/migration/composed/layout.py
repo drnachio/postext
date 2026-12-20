@@ -42,6 +42,7 @@ TIMED = {
     "ribbonfit": ("h-fit-167", "v-multi", "r-fit-187"),
     "initials": ("default", "lead", "linked-change"),
     "sinks": ("opening-126", "raised-211", "lead-420"),
+    "symbols": ("he-auto", "he-explicit", "mixed-explicit"),
     "caps": ("inline", "marks", "wrap"),
     "columns": ("odd-lines", "keep-heading", "prose-heading"),
 }
@@ -275,6 +276,7 @@ def main():
     group.add_argument("--ribbonfit", action="store_true", help="compare fitted titles, body and tab placement and initial punctuation")
     group.add_argument("--initials", action="store_true", help="compare raised and sunk initials, their lead-ins and original source")
     group.add_argument("--sinks", action="store_true", help="check paragraph openings across ordinary page boundaries")
+    group.add_argument("--symbols", action="store_true", help="compare named symbol families with implicit coverage")
     group.add_argument("--axes", action="store_true", help="use mirrored and vertical frame controls")
     group.add_argument("--figures", action="store_true", help="use chapter wording and figure style controls")
     parser.add_argument("--measure", action="store_true", help="time selected authored cases")
@@ -334,7 +336,7 @@ def main():
             command.append("--named")
         else:
             command.extend(["--aliases", Path(__file__).with_name("bound-families.json")])
-        if opt.initials or opt.sinks:
+        if opt.initials or opt.sinks or opt.symbols:
             command.append("--initials")
         if opt.contents:
             command.append("--contents")
@@ -430,7 +432,7 @@ def main():
             missing = "continueTargetMissing"
             compare("jump.missing", "", sum(1 for w in expected["warnings"] if w["kind"] == missing),
                     actual.get("diagnostics", []).count(missing))
-        if opt.initials or opt.sinks:
+        if opt.initials or opt.sinks or opt.symbols:
             compare("initial.notes", "", expected["initialNotes"], actual.get("initialNotes", []))
         compare("length", "", len(expected["pages"]), len(pages))
         for i, page in enumerate(expected["pages"]):
@@ -440,7 +442,7 @@ def main():
                 compare(key, at, page.get(key), got.get(key))
             compare("names", at, [f["name"] for f in page.get("frames", [])],
                     [f["name"] for f in got.get("frames", [])])
-            if opt.initials or opt.sinks:
+            if opt.initials or opt.sinks or opt.symbols:
                 caps = page["initials"]
                 placed = got.get("initials", [])
                 compare("initial.count", at, len(caps), len(placed))
