@@ -5113,3 +5113,25 @@ and the hard-break peak stays the same. Every run retains 854,969
 bytes above baseline after dropping the snapshot with the engine
 and input still alive. The driver RSS increase is not a measure of
 memory retained per snapshot.
+
+### Overflow to a different design (#2477)
+
+Use the [capitals recipe](#capitals-in-composed-paragraphs-2444-2474)
+with `templateflow` in place of `caps`. Both 1.x paths agree on
+the [50 controls](baseline/composed/templateflow.sha256). They span
+172 physical pages and 225 frames including inactive slots. At
+`e485e3abd` native Rust matches four projections and eight page
+counts, with 4,038 open comparisons. The controls include explicit,
+default, inherited and missing targets, a change of side or measure,
+alternative frames and competing senders, stack reservations, marks
+and local chains on either side of the transfer.
+
+| Control | [1.x WASM](baseline/composed/templateflow-wasm.ndjson) | [1.x Node native](baseline/composed/templateflow-native.ndjson) | [Rust before](baseline/composed/templateflow-rust.ndjson) | Median requests / bytes |
+| --- | ---: | ---: | ---: | ---: |
+| 14 lines | 1.9264 / 4.4662 / 9.8699 | 1.4766 / 2.9212 / 3.2780 | .0707 / .0787 / .0917 | 958 / 189,951 |
+| Narrower receiver | 1.4096 / 3.7564 / 4.8649 | 1.1089 / 2.3126 / 2.7371 | .2328 / .2628 / .3011 | 1,416 / 592,588 |
+| Stack and answer | 2.0741 / 4.9766 / 5.3773 | 1.8729 / 3.4791 / 3.9309 | .1320 / .1429 / .1658 | 1,591 / 280,027 |
+
+p50 / p95 / p99 in ms, 101 samples after five warmups. Other
+verification jobs shared the machine. All three native controls
+have incorrect placement here. These are costs before correction.

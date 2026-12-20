@@ -2161,3 +2161,32 @@ if a pull, an unproved dimension, a control or a change of measure
 invalidates these assumptions. Do not quantize a document to admit
 it to an optimization. Compare the full native placement against
 the unmodified baseline, including the final reserved answer space.
+
+## 091 · Carry a source cursor across template boundaries
+
+The activity books in #2477 send an unfinished activity into a
+second design with its own notes slot. Preserve one ordered set of
+measured stories per source fence. A sender passes a story index,
+a cursor, the width used to measure the suffix, an optional mark and
+an address. A physical page resolves its own template, parity, size,
+frames and fit trials. Shaping a different measure can replace the
+unread lines only. Previously built pages own their placed lines.
+Discard all tentative results on cancellation.
+
+Keep the distinctions in #859, #912 and #919. Process one generation
+at a time in declaration order. Group requests for the same design
+and collapse policy, queue conflicts for another sheet and prefer a
+chain head, then flow, then sender name, then an unused slot. A
+receiver inherits the rule that sent the text unless its own chain
+tail supplies one. A collapsed repeat can carry attached empty slots.
+An explicit template retains its own slots, even when it has the
+same name as the opener. Never advance an already added page that
+cannot take a legal piece of the story. Expose its overflow.
+
+The frame name and configuration path address the destination. The
+interchange ID of a receiving frame uses the original sending slot
+and the generation. The 1.x fixture `prefer-flow` even has the same
+ID on an empty bystander and the receiving frame. Preserve the wire
+projection. Native code must distinguish them by page and frame
+index or by the name on the page. Links and selections need a test
+of the receiving content, independent of the string comparison.
