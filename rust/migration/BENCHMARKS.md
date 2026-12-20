@@ -5383,3 +5383,56 @@ In reverse order the default task case takes .0568 / .0623 /
 contain three tasks and one ordinary bullet, or one long task
 in a continuation. These measurements do not estimate the cost
 of editing a book, rendering pixels or creating a PDF.
+
+### Caller-provided families on the original hosts (#2482)
+
+Retain [the previous two comparisons](CONFORMANCE.md#list-markers-runs-and-receiving-frames-2478).
+Use [this manifest](composed/named-faces.json) for a third one.
+Supply the directory containing the listed per-family subdirectories
+as `FONTS`. The `cli` entries come from the checkout. The other
+123 files must be provided separately. The [capture](composed/named.mjs)
+checks every length and digest before importing Postext. Removing
+Andika 400 normal or changing a single byte with the length intact
+both failed before creating an output directory. No font files,
+private paths, or system registrations are part of the trace.
+
+```sh
+# ORIGINAL contains the original wasm and native composed trace directories.
+pins="$PWD/rust/migration/baseline/composed/named.sha256"
+out=$(mktemp -d)
+for be in wasm native
+do
+  POSTEXT_ENGINE="$be" POSTEXT_THREADS=1 node rust/migration/composed/named.mjs "$ORIGINAL/$be" "$FONTS" "$out/$be" || exit 1
+  (cd "$out/$be" && shasum -a 256 -c "$pins") || exit 1
+done
+```
+
+Both 1.x paths and a separate WASM capture agree byte for byte
+on the four [pinned files](baseline/composed/named.sha256). All 61 original inputs retain their
+existing hashes. The 132 registrations cover 27 families and
+134,673,488 bytes. All five unregistered families (Arial, Geeza
+Pro, Georgia, Hiragino Mincho ProN and Minion Pro) are visible in
+the [request inventory](baseline/composed/named-requests.ndjson).
+Nine IDML cases reach the host width estimate.
+
+For 66,490 text runs containing 188,467 Unicode scalars, the display
+lists request 73 of the 132 exact family, weight and slope tuples.
+The [other 59 ordinals](baseline/composed/named-unused.json) may
+still participate in fallback. Ordinals are zero based. Of 264
+per-document requests, 34 lack an exact registration and 12 more
+have characters absent from the requested cmap. This counts all
+display text including U+E1A0 chip placeholders and U+2064 markers.
+It cannot establish that a glyph is painted or missing. Check the
+native shaped glyphs separately. Counts exclude non-text drawing
+instructions, recorded by kind.
+
+Median / p95 / p99 in ms, serial runs on the same M4, five warmups
+and 101 samples of `buildDocument`. Registration, projection and
+coverage checks stay outside timing. The 1.x Node native mode still
+runs the TypeScript coordinator.
+
+| Edition | [1.x WASM](baseline/composed/named-wasm.ndjson) | [1.x Node native](baseline/composed/named-native.ndjson) |
+| --- | ---: | ---: |
+| English activity book | 4.864 / 6.989 / 14.903 | 4.188 / 6.331 / 6.715 |
+| Arabic textbook | 16.429 / 19.256 / 20.286 | 16.237 / 18.722 / 21.104 |
+| Japanese textbook | 16.121 / 19.214 / 19.739 | 15.952 / 21.446 / 27.408 |
