@@ -1257,3 +1257,23 @@ source offsets, caret hits, pagination, neighboring text and warnings.
 Walking the display list or exporting the sheet must respect the same
 geometry. Preserve the differences between a chapter hit, a field hit
 and a hit on a floating object.
+
+## 053 · Project native resource frames into Word at the drawing boundary
+
+A facsimile is an export of a physical sheet. Use each fragment's
+local measurements and final transform. Word positions a DrawingML
+anchor by the top left of an unturned rectangle and rotates around
+its center. Map the center once, keep the local extents and apply the
+signed angle to the shape or picture. A quarter turn is distinct from
+the East Asian text direction of the story inside a box. A turned
+table needs a real editable Word table in a drawing, including its
+cell shading and source bookmarks. Keep ordinary tables floating in
+page coordinates where Word can express their placement.
+
+Flowing designs have a different contract. Use resolved placement
+to choose a column span and print width. Preserve logical story order
+and the existing project digest, independent of the display rotation.
+Keep original resource IDs and review targets across all three designs.
+Test the XML, edit map, independent reader and final page renders
+separately. A matched count or text string cannot certify where a
+picture appears or whether the receiving editor can change a cell.

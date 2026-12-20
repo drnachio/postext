@@ -2270,3 +2270,42 @@ one column. The vertical figure adds 176 calls and 142,428 allocated
 bytes. The baseline misplaced those objects. Keep this cost visible
 when optimizing the solver. These are small standalone projects and
 do not establish a bound on book pagination or editing latency.
+
+### Word publication before placement projection
+
+Apply the [resource placement controls](#placed-resource-frames-before-sizing-and-turns)
+to the [Word host](word-host.mjs). Both legacy engines produce the same
+source contracts and equivalent packages on the 120 cases in all three
+designs. The Rust probe also opens and applies the unmodified timed
+outputs in memory. Sample columns are publish, open and apply in
+milliseconds. The 1.x apply function reopens the input. For comparison
+of publishing alone, use the first value in each of 101 warm samples.
+These rows exclude project loading and page composition.
+
+```sh
+out=$(mktemp -d)
+for host in wasm native; do
+  POSTEXT_ENGINE=$host node rust/migration/word-host.mjs "$out/$host" --placement --bench > "$out/$host.json"
+done
+cmp "$out/wasm/cases.ndjson" "$out/native/cases.ndjson"
+python3 rust/migration/word-package.py "$out/wasm" "$out/native"
+(cd rust && cargo build --locked --release --all-features -p postext-engine --example word_probe)
+env PATH='' rust/target/release/examples/word_probe "$out/rust" --bench \
+  < "$out/wasm/cases.ndjson" > "$out/rust.json"
+python3 rust/migration/word-package.py "$out/wasm" "$out/rust"
+```
+
+Positioned publication in milliseconds, p50 / p95 / p99. Raw files
+retain all timed cases including plain and book designs.
+
+| Engine | Counterclockwise table | Clockwise image |
+| --- | ---: | ---: |
+| [1.x WASM](baseline/word-frames-wasm.json) | 0.993 / 1.483 / 1.645 | 0.749 / 1.122 / 1.296 |
+| [1.x Node addon](baseline/word-frames-native.json) | 0.999 / 1.697 / 2.021 | 0.671 / 0.960 / 1.272 |
+| [Rust before projection](baseline/word-frames-before.json) | 0.444 / 0.460 / 0.468 | 0.368 / 0.387 / 0.427 |
+
+Before ADR 053, 84/360 packages differ. In 40 only the configuration
+digest differs. Another 36 have different drawing anchors or rotation,
+including eight with misplaced table content. The other eight use the
+wrong section or table width in a multi-column flowing story. Treat
+the baseline as incomplete work.

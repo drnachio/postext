@@ -28,7 +28,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     for line in io::stdin().lock().lines() {
         let input: Value = serde_json::from_str(&line?)?;
         let id = input["id"].as_str().ok_or("missing id")?;
-        assert!(!id.is_empty() && id.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'-'));
+        assert!(
+            id.starts_with(|c: char| c.is_ascii_alphanumeric())
+                && id.bytes().all(|c| c.is_ascii_alphanumeric() || matches!(c, b'-' | b'.'))
+        );
         let v = input["variant"].as_str().ok_or("missing variant")?;
         let chapters = input["chapters"]
             .as_array()
@@ -138,9 +141,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let mut stat = json!({"id":id,"bytes":bytes.len(),"layout":layout,"publish":publish,"warnings":result.diagnostics.iter().map(|d|d.code).collect::<Vec<_>>()});
         assert_eq!(write()?.bytes, bytes);
         if bench
-            && ["marks-", "pic-png-", "tbl-body-", "tbl-group-", "tbl-tall-", "tbl-image-svg-"]
-                .iter()
-                .any(|prefix| id.starts_with(prefix))
+            && [
+                "marks-",
+                "pic-png-",
+                "tbl-body-",
+                "tbl-group-",
+                "tbl-tall-",
+                "tbl-image-svg-",
+                "note-body-auto-ccw-",
+                "figure-note-body-auto-cw-",
+            ]
+            .iter()
+            .any(|prefix| id.starts_with(prefix))
         {
             let mut samples = vec![];
             for _ in 0..101 {
