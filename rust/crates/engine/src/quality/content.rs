@@ -61,7 +61,7 @@ impl Snapshot {
             cancel.check()?;
             for f in p.fragments.iter() {
                 let Some(style) = self.paragraph_style(f.block) else { continue };
-                for l in f.lines.iter().filter(|l| l.role == LineRole::Body) {
+                for l in f.lines.iter().filter(|l| l.role.is_text()) {
                     for r in l.line.runs.iter().filter(|r| !r.space) {
                         let Some(face) = self.fonts().get(r.font) else { continue };
                         let d = face.descriptor();

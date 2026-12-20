@@ -399,3 +399,99 @@ impl Text {
         b.finish()
     }
 }
+
+// Make a temporary run list for the text beside an initial. Its display
+// positions are shorter, but every source position still addresses the
+// unmodified manuscript. A lead-in can split a hyperlink. Return the
+// original span number for each entry of the temporary run list.
+impl Text {
+    pub(crate) fn beside_initial(
+        &self,
+        removed: Range<usize>,
+        lead: Option<(usize, bool, bool)>,
+    ) -> crate::Result<(Self, Vec<usize>)> {
+        let start = crate::source::byte_of(&self.value, removed.start).ok_or(crate::Error::InvalidPosition)?;
+        let end = crate::source::byte_of(&self.value, removed.end).ok_or(crate::Error::InvalidPosition)?;
+        let mut value = String::with_capacity(self.value.len() - (end - start));
+        value.push_str(&self.value[..start]);
+        value.push_str(&self.value[end..]);
+        let (words, small, upper) = lead.unwrap_or_default();
+        let boundary = if words == 0 {
+            0
+        } else {
+            let mut in_word = false;
+            let mut total = 0;
+            value
+                .char_indices()
+                .find_map(|(i, c)| {
+                    if c.is_whitespace() {
+                        if in_word && total == words {
+                            return Some(i);
+                        }
+                        in_word = false;
+                    } else if !in_word {
+                        in_word = true;
+                        total += 1
+                    }
+                    None
+                })
+                .unwrap_or(value.len())
+        };
+        let limit = value[..boundary].encode_utf16().count();
+        if upper && boundary != 0 {
+            let head = crate::paragraph::capitalized(&value[..boundary])?;
+            value.replace_range(..boundary, &head);
+        }
+        let units = self.units - removed.len();
+        let at = |n: usize| n - n.saturating_sub(removed.start).min(removed.len());
+        let mut spans = Vec::with_capacity(self.spans.len());
+        let mut indices = Vec::with_capacity(self.spans.len());
+        for (i, s) in self.spans.iter().enumerate() {
+            let a = at(s.range.start);
+            let b = at(s.range.end);
+            if a >= b {
+                continue;
+            }
+            let mut tail = s.clone();
+            tail.range = a..b;
+            if small && a < limit && matches!(s.role, Inline::Text | Inline::Code | Inline::Link(_) | Inline::Mark(_)) {
+                let mut head = tail.clone();
+                head.range.end = b.min(limit);
+                head.marks.small_caps = true;
+                spans.push(head);
+                indices.push(i);
+                tail.range.start = b.min(limit);
+            }
+            if !tail.range.is_empty() {
+                spans.push(tail);
+                indices.push(i);
+            }
+        }
+        let mut jumps = Vec::with_capacity(self.jumps.len() + 1);
+        let mut first = self.first;
+        let next = self.original(removed.end).ok_or(crate::Error::InvalidPosition)?;
+        if removed.start == 0 {
+            first = next;
+        } else {
+            jumps.extend(self.jumps.iter().copied().take_while(|j| (j.display as usize) < removed.start));
+            jumps.push(Jump { display: removed.start as u32, original: next as u32, escaped: false });
+        }
+        jumps.extend(
+            self.jumps
+                .iter()
+                .filter(|j| j.display as usize > removed.end)
+                .map(|&j| Jump { display: j.display - removed.len() as u32, ..j }),
+        );
+        Ok((
+            Self {
+                value: value.into(),
+                spans: spans.into(),
+                units,
+                first,
+                jumps: jumps.into(),
+                expansions: self.expansions.clone(),
+            },
+            indices,
+        ))
+    }
+}

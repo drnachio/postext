@@ -118,6 +118,8 @@ pub struct Marks {
     pub underline: bool,
     /// Struck text.
     pub strike: bool,
+    /// A small-cap lead-in can overlap a hyperlink or emphasis.
+    pub small_caps: bool,
 }
 
 /// A run covering a half-open range in the block's display text.

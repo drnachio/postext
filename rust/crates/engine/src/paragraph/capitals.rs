@@ -30,6 +30,11 @@ fn uppercase(unit: u16, strip_accents: bool) -> u16 {
     single(c.to_uppercase()).unwrap_or(unit)
 }
 
+pub(crate) fn capitalized(text: &str) -> crate::Result<String> {
+    let units = text.encode_utf16().map(|u| uppercase(u, true)).collect::<Vec<_>>();
+    String::from_utf16(&units).map_err(|_| crate::Error::InvalidPosition)
+}
+
 impl Input {
     pub(super) fn uppercase(&mut self) {
         for value in &mut self.units {
@@ -43,7 +48,8 @@ impl Input {
             let at = self.map[span.start as usize] as usize;
             if !all
                 && !text.spans.get(text.spans.partition_point(|s| s.range.end <= at)).is_some_and(|s| {
-                    s.range.contains(&at) && matches!(&s.role, Inline::Mark(name) if name.as_ref() == "smallcaps")
+                    s.range.contains(&at)
+                        && (s.marks.small_caps || matches!(&s.role, Inline::Mark(name) if name.as_ref() == "smallcaps"))
                 })
             {
                 self.spans.push(span);

@@ -97,7 +97,7 @@ fn view(doc: &Snapshot) -> Value {
                         lines.push(json!(["",null,null,rect(b),b.y,false]));
                         continue;
                     }
-                    for l in f.lines.iter().filter(|l|l.role!=postext_engine::vdt::LineRole::Marker){
+                    for l in f.lines.iter().filter(|l|!matches!(l.role,postext_engine::vdt::LineRole::Marker|postext_engine::vdt::LineRole::Initial|postext_engine::vdt::LineRole::Hanging)){
                         let range=doc.line_source(f,l).map(|r|r.utf16()).unwrap_or_default();
                         let b=l.exchange_bounds(axes);
                         lines.push(json!([doc.exchange_line_text(f,l),range.start,range.end,rect(b),b.y+l.exchange_baseline(doc.fonts()),l.line.hyphenated]));
@@ -135,7 +135,7 @@ fn view(doc: &Snapshot) -> Value {
                     let (owner,original,translation)=doc.frame_owner(p.index,&frame.name).unwrap();
                     let mut replica=vec![];
                     for f in &owner.fragments[original.fragments.clone()]{
-                        for l in f.lines.iter().filter(|l|l.role!=postext_engine::vdt::LineRole::Marker){
+                        for l in f.lines.iter().filter(|l|!matches!(l.role,postext_engine::vdt::LineRole::Marker|postext_engine::vdt::LineRole::Initial|postext_engine::vdt::LineRole::Hanging)){
                             let range=doc.line_source(f,l).unwrap();
                             let b=l.exchange_bounds(translation.then(axes));
                             replica.push(json!([doc.exchange_line_text(f,l),range.start.utf16,range.end.utf16,rect(b),b.y+l.exchange_baseline(doc.fonts())]));
@@ -156,6 +156,9 @@ fn view(doc: &Snapshot) -> Value {
     }
     let diagnostics = doc.diagnostics().iter().map(|d| d.code).collect::<Vec<_>>();
     let mut result = json!({"pages":pages,"diagnostics":diagnostics,"converged":doc.statistics().converged});
+    if std::env::args().any(|a| a == "--initials") {
+        opening::attach(doc, &mut result);
+    }
     for (wire, code) in [("frameOverflow", "frame-overflow"), ("frameContinuationLimit", "frameContinuationLimit")] {
         if result["diagnostics"].as_array().unwrap().iter().any(|d| d == code) {
             result[wire] = Value::Array(

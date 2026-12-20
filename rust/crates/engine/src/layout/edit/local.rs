@@ -97,6 +97,7 @@ pub(super) fn prepare(
     if edit.bytes.end > range.end.utf8
         || !chapter.diagnostics.is_empty()
         || !independent(block, record.style.math.enabled)
+        || record.opening.is_some()
         || record.text != block.text
         || record.length != block.length.utf16
     {

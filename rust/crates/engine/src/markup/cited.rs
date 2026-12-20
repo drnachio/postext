@@ -16,6 +16,7 @@ fn rich(out: &mut Builder, content: &Rich, original: &Marks, href: Option<&str>,
             italic: original.italic != f.italic,
             underline: original.underline || f.underline,
             strike: original.strike,
+            small_caps: original.small_caps,
         };
         let target = href.or(run.href.as_deref());
         let mark = match f.vertical {

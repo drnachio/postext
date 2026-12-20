@@ -288,9 +288,96 @@ impl Line {
     }
 }
 
+/// What prevented an opening letter from being set at the requested size.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum InitialNotice {
+    /// An ordinary inset has no independent paragraph flow.
+    InBox,
+    /// The design uses horizontal initials.
+    VerticalText,
+    /// The first cluster cannot be separated from its neighbour.
+    JoiningScript,
+    /// No eligible leading letter or number in the text run.
+    NoLetter,
+    /// A short paragraph reserves the requested depth.
+    Reserve,
+    /// A short paragraph uses fewer lines.
+    Shrink(usize),
+    /// A short paragraph keeps the original letter in its body.
+    Skip,
+    /// The opening fragment has fewer lines than the initial's sink.
+    Split,
+    /// The initial would leave an empty paragraph.
+    EmptyBody,
+}
+impl InitialNotice {
+    /// Reason used by the exchange warning.
+    pub fn reason(self) -> &'static str {
+        match self {
+            Self::InBox => "inBox",
+            Self::VerticalText => "verticalText",
+            Self::JoiningScript => "joiningScript",
+            Self::NoLetter => "noLetter",
+            Self::Reserve | Self::Shrink(_) | Self::Skip | Self::EmptyBody => "shortParagraph",
+            Self::Split => "split",
+        }
+    }
+    /// Effective policy for a short paragraph, if applicable.
+    pub fn handling(self) -> Option<&'static str> {
+        match self {
+            Self::Reserve => Some("reserve"),
+            Self::Shrink(_) => Some("shrink"),
+            Self::Skip | Self::EmptyBody => Some("skip"),
+            _ => None,
+        }
+    }
+}
+
+/// A shaped opening letter, which may span several graphemes and text lines.
+/// The advance and ink are in the same units as the body. Read the placed
+/// lines of the first fragment for the final positions and transforms.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Initial {
+    /// Shaped text and its own block-local source address.
+    pub letter: Arc<Line>,
+    /// Opening punctuation set outside the column, on the text baseline.
+    pub hanging: Option<Arc<Line>>,
+    /// Size expressed in body lines before raising the letter.
+    pub lines: usize,
+    /// One-based body line whose baseline the initial shares.
+    pub sink: usize,
+    /// Number of body lines whose space must be kept on a short paragraph.
+    pub reserve: usize,
+    /// Space above the first body line, independent of external margins.
+    pub rise: f64,
+    /// Inline gap including the letter and designed separation.
+    pub room: f64,
+    /// Complete original first word for logical reading and export.
+    pub word: Arc<str>,
+    /// UTF-16 units of that word remaining among the body glyphs.
+    pub word_rest: usize,
+    /// Range of the letter in the original block, including opening
+    /// markup and any hanging punctuation in the exchange format.
+    pub exchange_source: Range<usize>,
+    /// Original paragraph UTF-16 range in the exchange format.
+    pub exchange_plain: Range<usize>,
+}
+
+/// An opening decision. A declined initial retains the full body text.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Opening {
+    /// Visible shaped letter, if the paragraph admits one.
+    pub initial: Option<Initial>,
+    /// Reason for a fallback, adjustment or split, if any.
+    pub notice: Option<InitialNotice>,
+}
+
 /// A composed paragraph before page placement.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Paragraph {
+    /// A shaped initial or a reason for using regular text instead.
+    pub opening: Option<Arc<Opening>>,
     /// Lines in logical order.
     pub lines: Arc<[Arc<Line>]>,
     /// Required block extent without external margins.
@@ -303,6 +390,13 @@ pub struct Paragraph {
     pub runt: bool,
     /// Tracking in thousandths of an em used to remove a short final line.
     pub tightened: Option<f64>,
+}
+
+impl Paragraph {
+    /// Letter beside the first lines, if the setting was admitted.
+    pub fn initial(&self) -> Option<&Initial> {
+        self.opening.as_deref()?.initial.as_ref()
+    }
 }
 
 /// Available widths and optional line-specific indents. After the last

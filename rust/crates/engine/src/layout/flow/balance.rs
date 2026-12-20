@@ -127,6 +127,7 @@ pub(super) fn loosen(
     if settings["looseParagraphs"] == false || !plan.styles.body.optimal {
         return Ok(false);
     }
+    let ragged = settings["fillShortColumns"] == true && plan.styles.settings["bodyText"]["optimalRagged"] != false;
     let mut changed = false;
     let frames = plan.styles.page.frames(0, plan.styles.body.rtl);
     let mode = plan.styles.page.writing;
@@ -173,6 +174,9 @@ pub(super) fn loosen(
                     || item.role != Role::Paragraph
                     || item.style.span
                     || !item.style.optimal
+                    || !matches!(item.style.align, crate::Alignment::Justify)
+                        && !(ragged && matches!(item.style.align, crate::Alignment::Left | crate::Alignment::Right))
+                    || matches!(&item.content,Content::Text{paragraph,..} if paragraph.opening.is_some())
                     || modified.contains(&s.item)
                 {
                     return None;

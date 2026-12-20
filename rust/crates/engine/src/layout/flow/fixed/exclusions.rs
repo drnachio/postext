@@ -266,7 +266,7 @@ impl Trials<'_, '_> {
                 if !rows.widths.is_empty() {
                     let m = rows.measures();
                     if cut == 0 {
-                        *paragraph = self.worker.text(&record.text, record.length, &item.style, &m)?;
+                        *paragraph = record.reflow(self.worker, &item.style, &m)?;
                     } else {
                         super::trials::tail(self.worker, record, &item.style, paragraph, cut, &m)?;
                     }

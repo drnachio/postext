@@ -275,6 +275,7 @@ fn compose(
         let baseline = if style.writing.vertical() { 0.7 } else { 0.8 };
         let line = Line::spacer(style, width, depth, depth * baseline);
         return Ok(Some(Paragraph {
+            opening: None,
             lines: vec![Arc::new(line)].into(),
             depth,
             substituted: false,

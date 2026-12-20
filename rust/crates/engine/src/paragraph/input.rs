@@ -158,6 +158,7 @@ impl Input {
                 self.span(next..start, false, false)
             }
             if start < end {
+                small_caps |= span.marks.small_caps;
                 let bold = span.marks.bold || matches!(span.role, Inline::Reference(_));
                 let link = matches!(span.role, Inline::Link(_));
                 if start == next

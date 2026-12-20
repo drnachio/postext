@@ -401,6 +401,7 @@ impl Composer {
                 }
             }
             return Ok(Paragraph {
+                opening: None,
                 depth: setter.output.len() as f64 * style.text.leading,
                 lines: setter.output.into(),
                 substituted: faces.substituted,

@@ -2,6 +2,7 @@
 //! solver with WASM and retain geometric output in directly addressable Rust
 //! slices. A worker can set many paragraphs without reopening its fonts.
 mod capitals;
+pub(crate) use capitals::capitalized;
 mod chip;
 mod swatch;
 mod vertical;
@@ -25,7 +26,7 @@ use crate::{Block, Error, FontLibrary, Languages, ParagraphStyle, Result, Typese
 use faces::Faces;
 use ink::{Context, Ink};
 use input::Input;
-pub use model::{Glyph, GlyphRun, Line, ListingLine, Measures, Paragraph, TaskMark};
+pub use model::{Glyph, GlyphRun, Initial, InitialNotice, Line, ListingLine, Measures, Opening, Paragraph, TaskMark};
 use postext_measure::RichParagraphMeasurer;
 use std::sync::Arc;
 
@@ -356,6 +357,14 @@ impl Composer {
                 }
             })?;
         let depth = lines.iter().map(|l: &Arc<Line>| l.height).sum();
-        Ok(Paragraph { lines: lines.into(), depth, substituted: faces.substituted, emergency, runt, tightened: None })
+        Ok(Paragraph {
+            opening: None,
+            lines: lines.into(),
+            depth,
+            substituted: faces.substituted,
+            emergency,
+            runt,
+            tightened: None,
+        })
     }
 }

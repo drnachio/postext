@@ -144,6 +144,10 @@ impl Prepared {
         self.page.writing.measure(self.page.content_area(self.at))
     }
 
+    pub fn opening_heading(&self, index: usize) -> Option<usize> {
+        let story = self.owners.get(index.checked_sub(self.source.blocks.start)?)?.as_ref()?;
+        self.plan.stories[*story].cap_heading
+    }
     pub fn format(&self, index: usize) -> Option<&Format> {
         let story = self.owners.get(index.checked_sub(self.source.blocks.start)?)?.as_ref()?;
         let key = &self.plan.stories[*story].head;

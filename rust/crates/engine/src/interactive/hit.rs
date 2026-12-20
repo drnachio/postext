@@ -56,7 +56,7 @@ impl Snapshot {
                 if row.owner != id {
                     continue;
                 }
-                if placed.role != LineRole::Body
+                if !placed.role.is_text()
                     && !self
                         .figure_line(fragment, placed.role)
                         .is_some_and(|(_, w)| (w.source.start..=w.source.end).contains(&unit))
@@ -138,11 +138,25 @@ impl Snapshot {
             let location = projected.location;
             let f = projected.fragment;
             let point = point - projected.offset;
-            if inside && !f.transform.inverse().is_some_and(|t| f.bounds.contains(t.apply(point))) {
-                continue;
+            if inside {
+                let Some(inverse) = f.transform.inverse() else { continue };
+                let local = inverse.apply(point);
+                // Raised letters and hung opening punctuation can sit
+                // outside the column. Their advances remain editable.
+                if !f.bounds.contains(local)
+                    && !f.opening.as_deref().is_some_and(|o| {
+                        o.initial.is_some()
+                            && f.lines
+                                .iter()
+                                .take_while(|l| l.role != LineRole::Body)
+                                .any(|l| l.role.is_text() && l.advance_bounds().contains(local))
+                    })
+                {
+                    continue;
+                }
             }
             for (line, l) in f.lines.iter().enumerate() {
-                if l.role != LineRole::Body
+                if !l.role.is_text()
                     && (Row::new(self, LineId { location, line }).is_none()
                         || (inside && !l.advance_bounds().contains(f.transform.inverse()?.apply(point))))
                 {

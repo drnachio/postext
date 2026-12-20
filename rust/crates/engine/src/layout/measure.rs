@@ -1,4 +1,8 @@
-use super::{Content, Control, Item, Plan, Working, inset, objects, reuse::Input};
+use super::{
+    Content, Control, Item, Plan, Working, inset, objects,
+    opening::{self, Passage},
+    reuse::Input,
+};
 use crate::{
     Block, BlockId, BlockKind, Composer, Diagnostic, Error, Inline, Measures, Paragraph, ParagraphStyle, Result, Stage,
     Statistics,
@@ -58,7 +62,12 @@ pub(super) fn check(
         );
     }
     check_equations(p, |d| diagnostics.push(d.at(source)));
-    let missing: usize = p.lines.iter().map(|l| l.missing_glyphs()).sum();
+    let missing: usize = p
+        .lines
+        .iter()
+        .chain(p.initial().into_iter().flat_map(|i| i.hanging.iter().chain(std::iter::once(&i.letter))))
+        .map(|l| l.missing_glyphs())
+        .sum();
     if missing > 0 {
         if plan.strict {
             return Err(Error::MissingFont(format!("{missing} missing glyphs in {}", style.text.family)));
@@ -207,7 +216,7 @@ pub(super) fn all(
         let mut fixed = super::flow::fixed::prepare(plan, chapter, diagnostics.len())?;
         let mut active = None::<super::flow::fixed::Prepared>;
         let mut hidden_part = 0usize;
-        let mut names: Vec<Option<&str>> = vec![];
+        let mut names: Vec<Passage<'_>> = vec![];
         let mut lists = Lists::default();
         let mut scopes: Vec<(inset::Scope, Lists)> = Vec::new();
         let mut notes = vec![];
@@ -325,7 +334,7 @@ pub(super) fn all(
                     };
                     let scope = inset::Scope::open(plan, worker, b, id, width, list.len(), diagnostics)?;
                     scopes.push((scope, std::mem::take(&mut lists)));
-                    names.push(None);
+                    names.push(Passage::new(None));
                     continue;
                 }
                 BlockKind::End(name) if inset::boxed(name) => {
@@ -337,7 +346,7 @@ pub(super) fn all(
                     continue;
                 }
                 BlockKind::Begin(_) => {
-                    names.push(b.attrs.get("style").map(String::as_str));
+                    names.push(Passage::new(Some(b)));
                     continue;
                 }
                 BlockKind::End(_) => {
@@ -397,8 +406,22 @@ pub(super) fn all(
                 }
                 _ => (),
             }
-            if let Some(local) = names.iter().rev().flatten().find_map(|s| plan.styles.named.get(*s)) {
+            let group = Passage::group(&mut names, b);
+            if let Some(local) = names.iter().rev().filter_map(|s| s.name).find_map(|s| plan.styles.named.get(s)) {
                 style = local.clone();
+                // Reapply attributes inherited from the passage after
+                // selecting its named face, language and text geometry.
+                if let Some(lang) = &b.language
+                    && lang != &style.text.language
+                {
+                    let s = Arc::make_mut(&mut style);
+                    s.text.language = lang.clone();
+                    s.dictionary = lang.clone();
+                    s.rtl = crate::style::rtl(lang);
+                }
+                if let Some(dir) = &b.direction {
+                    Arc::make_mut(&mut style).rtl = dir.as_ref() == "rtl";
+                }
                 if matches!(b.kind, BlockKind::Paragraph) {
                     // Inside a named passage the outer margins belong only
                     // to the boundaries. Adjacent children use spaceBetween.
@@ -509,11 +532,21 @@ pub(super) fn all(
                 );
             }
             let length = if kind == LineRole::Body { b.length.utf16 } else { text.units() };
+            let opening = opening::resolve(
+                plan.styles,
+                c,
+                index,
+                group,
+                active.as_ref().and_then(|p| p.opening_heading(index)),
+                !scopes.is_empty(),
+                &style,
+            );
             let paragraph = work.measure(
                 id,
                 Input { text, length, style: style.clone(), width },
                 worker,
                 stats,
+                opening,
                 listing.as_ref().map(|_| crate::paragraph::listing::Options {
                     block: b,
                     styles: plan.styles,

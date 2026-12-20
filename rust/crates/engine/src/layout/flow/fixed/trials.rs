@@ -78,8 +78,7 @@ impl Trials<'_, '_> {
             if let Content::Text { paragraph, .. } = &mut item.content
                 && let Some(measured) = self.work.measured[item.id.chapter][item.id.index].as_ref()
             {
-                *paragraph =
-                    self.worker.text(&measured.text, measured.length, &item.style, &Measures::uniform(&width))?;
+                *paragraph = measured.reflow(self.worker, &item.style, &Measures::uniform(&width))?;
                 self.stats.measured += 1;
             }
         }
@@ -495,7 +494,7 @@ impl Trials<'_, '_> {
                     record.paragraph.clone()
                 } else {
                     self.stats.measured += 1;
-                    self.worker.text(&record.text, record.length, &item.style, &Measures::uniform(&width))?
+                    record.reflow(self.worker, &item.style, &Measures::uniform(&width))?
                 };
                 if list && receiver.is_some() {
                     *marker = placed.map(|label| label.place(paragraph, self.worker));
@@ -547,6 +546,10 @@ pub(super) fn tail(
         lines.push(next.clone());
     }
     rest.depth = lines.iter().map(|l| l.height).sum();
+    rest.opening = paragraph.opening.clone();
+    if let Some(cap) = rest.initial() {
+        rest.depth += cap.rise;
+    }
     rest.lines = lines.into();
     *paragraph = rest;
     Ok(())

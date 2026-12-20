@@ -133,6 +133,7 @@ struct Flow {
     balance: bool,
     ints: Vec<u32>,
     dimensions: Vec<f64>,
+    openings: Vec<FlowOpening>,
     output: FlowRunOutput,
 }
 impl Flow {
@@ -172,6 +173,7 @@ impl Flow {
     fn pack(&mut self, plan: &Geometry<'_>, items: &[Item], grid: f64) {
         self.ints.clear();
         self.dimensions.clear();
+        self.openings.clear();
         let body = &plan.styles.settings["bodyText"];
         for (i, item) in items.iter().enumerate() {
             let style = &item.style;
@@ -212,7 +214,15 @@ impl Flow {
             }
             // The threshold is in body lines. Even a one-line successor
             // needs the configured room after a heading in mid-column.
-            let minimum = plan.styles.body.widows.max(1);
+            if let Some(cap) = item.initial() {
+                self.openings.push(FlowOpening {
+                    block: i,
+                    rise: cap.rise,
+                    sink: cap.sink as u32,
+                    reserve: cap.reserve as u32,
+                });
+            }
+            let minimum = plan.styles.body.widows.max(1).max(next.and_then(Item::initial).map_or(1, |cap| cap.sink));
             self.ints.extend_from_slice(&[
                 item.lines() as u32,
                 flags,
@@ -293,14 +303,14 @@ impl Flow {
                     f.height = f.height.min((cap - space.top(f.page, f.column)).max(0.));
                 }
             }
-            paginate_in_frames(
+            paginate_with_limits(
                 items.len(),
                 &self.ints,
                 &self.dimensions,
                 FlowRunConfig { col_height: cap, ..cfg },
                 begins,
                 buf,
-                &probe,
+                FlowLimits { frames: &probe, openings: &self.openings },
             )
         };
         solve(cfg.col_height, &mut self.output);
@@ -493,6 +503,7 @@ fn fragment(plan: &Geometry<'_>, item: &Item, slice: &Slice, frame: Rect) -> Fra
     let mut bounds = writing.physical(frame, 0.0, slice.y, writing.measure(frame), depth);
     let mut transform = Transform::IDENTITY;
     let mut callout = None;
+    let mut opening = None;
     let mut lines = Vec::new();
     let mut object = None;
     match &item.content {
@@ -509,7 +520,8 @@ fn fragment(plan: &Geometry<'_>, item: &Item, slice: &Slice, frame: Rect) -> Fra
                 let area = writing.physical(bounds, start, marker.shift, line.natural, line.height);
                 lines.push(PlacedLine { bounds: area, line: line.clone(), role: LineRole::Marker });
             }
-            let mut depth = 0.0;
+            opening = super::opening::place(&mut lines, paragraph, &item.style, slice.lines.clone(), bounds);
+            let mut depth = 0.;
             for line in &paragraph.lines[slice.lines.clone()] {
                 if let Some(label) = line.listing.as_ref().and_then(|s| s.label.as_ref()) {
                     let b = writing.physical(bounds, label.offset, depth, label.natural, label.height);
@@ -559,6 +571,7 @@ fn fragment(plan: &Geometry<'_>, item: &Item, slice: &Slice, frame: Rect) -> Fra
         Content::Control(_) => unreachable!("no geometry for a control"),
     }
     Fragment {
+        opening,
         parent: None,
         callout,
         generated: match &item.content {

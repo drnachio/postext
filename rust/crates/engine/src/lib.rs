@@ -49,7 +49,8 @@ pub use paint::{
     Brush, Command, DisplayList, EquationInk, GlyphCache, Group, Letters, Owner, Path, PathElement, Winding,
 };
 pub use paragraph::{
-    Chip, Composer, Equation, Glyph, GlyphRun, InlineBoxKind, Line, ListingLine, Measures, Paragraph, TaskMark,
+    Chip, Composer, Equation, Glyph, GlyphRun, Initial, InitialNotice, InlineBoxKind, Line, ListingLine, Measures,
+    Opening, Paragraph, TaskMark,
 };
 pub use preflight::{PreflightIssue, PreflightOptions, PreflightReport};
 pub use project::{

@@ -163,7 +163,7 @@ impl Row<'_> {
         for c in clusters {
             result.extend(c.edges());
         }
-        if result.is_empty() && self.line.role == crate::vdt::LineRole::Body {
+        if result.is_empty() && self.line.role.is_text() {
             let l = &self.line.line;
             result.push(Edge { unit: l.source.start, at: 0.0, side: Affinity::Downstream, rtl: l.rtl });
             result.push(Edge { unit: l.source.end, at: l.advance, side: Affinity::Upstream, rtl: l.rtl });

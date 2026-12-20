@@ -208,6 +208,48 @@ coverage check. The first eligible name keeps its own `FontId`.
 A new registration or `Composer::clear_cache` invalidates the resolved
 choices. A previous snapshot continues to use its original library.
 
+### Opening letters in the visual tree
+
+A heading level or a `:::paragraphs` group can give the paragraph
+a `dropCap`. The first placed fragment owns `Fragment::opening`.
+Inspect its `initial` for the separate letter, word, position in the
+original text, size in lines, baseline number (`sink`) and reserve.
+The actual positions live in the fragment's `PlacedLine` values.
+Use `LineRole::Initial` and `LineRole::Hanging` to find the letter
+and any punctuation outside the text column. `LineRole::Body` counts
+only the body lines. All three are editable. A single word may span
+two of these roles without a space between them.
+
+```rust
+use postext_engine::{Snapshot, vdt::LineRole};
+
+fn starts(view: &Snapshot) {
+    for page in view.pages() {
+        for (f, line) in page.lines() {
+            if line.role != LineRole::Initial { continue }
+            let ink = line.ink_bounds().map(|r| f.transform.bounds(r));
+            let original = view.line_source(f, line);
+            println!("{} {:?} {:?}", line.text(), original, ink);
+        }
+    }
+}
+```
+
+Read the line's source for Markdown delimiters and the glyph range
+for the individual cluster. The plain offsets and the word remainder
+are UTF-16 counts. Use `Snapshot::source_units` to project them when
+they address the original source. `Snapshot::line_source` already
+resolves the placed line into both UTF-8 bytes and UTF-16 units.
+The drop cap's exchange interval can include punctuation that has
+its own geometry. Use the individual lines for editing. A continuation
+inherits no second letter. `InitialNotice` explains missing, reduced,
+reserved or split initials. These notices have a matching `dropCap`
+diagnostic at the affected page and source. See the [API tests](tests/initials.rs)
+for links, combining marks, positions outside the column, cancellation
+and a fresh comparison after replacement.
+
+### Capitalization and language features
+
 `ParagraphStyle::small_caps` and inline small caps draw a one-unit
 uppercase substitution at 70% size. Existing capitals keep their
 size. `ParagraphStyle::uppercase` applies full-size capitals including

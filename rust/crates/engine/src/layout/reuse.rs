@@ -14,12 +14,21 @@ pub(crate) struct Measured {
     pub width: f64,
     pub paragraph: Paragraph,
     pub plain_greedy: bool,
+    pub(super) opening: Option<Arc<super::opening::Rule>>,
 }
 
 impl Measured {
+    pub(super) fn reflow(
+        &self,
+        worker: &mut Composer,
+        style: &ParagraphStyle,
+        measures: &Measures<'_>,
+    ) -> Result<Paragraph> {
+        super::opening::set(worker, &self.text, self.length, style, measures, self.opening.as_deref())
+    }
     pub(crate) fn new(text: Text, length: usize, style: Arc<ParagraphStyle>, width: f64, paragraph: Paragraph) -> Self {
         let plain_greedy = crate::paragraph::plain_greedy(&text, &style);
-        Self { text, length, style, width, paragraph, plain_greedy }
+        Self { text, length, style, width, paragraph, plain_greedy, opening: None }
     }
 }
 
@@ -52,7 +61,7 @@ impl<'a> Working<'a> {
         worker: &mut Composer,
         stats: &mut Statistics,
     ) -> Result<Paragraph> {
-        self.measure(id, input, worker, stats, None)
+        self.measure(id, input, worker, stats, None, None)
     }
 
     pub fn measure(
@@ -61,6 +70,7 @@ impl<'a> Working<'a> {
         input: Input,
         worker: &mut Composer,
         stats: &mut Statistics,
+        opening: Option<Arc<super::opening::Rule>>,
         listing: Option<crate::paragraph::listing::Options<'_>>,
     ) -> Result<Paragraph> {
         let Input { text, length, style, width } = input;
@@ -70,6 +80,7 @@ impl<'a> Working<'a> {
             && record.length == length
             && record.width == width
             && (Arc::ptr_eq(&record.style, &style) || record.style == style)
+            && record.opening == opening
             && record.text == text
             && listing.as_ref().is_none_or(|opt| {
                 slot.is_some() || self.previous.and_then(|v| v.block(id)).is_some_and(|b| b == opt.block)
@@ -80,10 +91,15 @@ impl<'a> Working<'a> {
             let paragraph = if let Some(opts) = &listing {
                 worker.listing(opts, &style, width)?
             } else {
-                worker.text(&text, length, &style, &Measures::uniform(&width))?
+                super::opening::set(worker, &text, length, &style, &Measures::uniform(&width), opening.as_deref())?
             };
             stats.measured += 1;
-            Arc::new(Measured::new(text, length, style, width, paragraph))
+            let mut measured = Measured::new(text, length, style, width, paragraph);
+            if measured.paragraph.initial().is_some() && opening.as_ref().is_some_and(|cap| cap.has_small_caps()) {
+                measured.plain_greedy = false;
+            }
+            measured.opening = opening;
+            Arc::new(measured)
         };
         let paragraph = value.paragraph.clone();
         *slot = Some(value);

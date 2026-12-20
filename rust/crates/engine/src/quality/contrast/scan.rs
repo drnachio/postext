@@ -101,7 +101,7 @@ impl Scan<'_> {
             return;
         };
         self.seen.clear();
-        let body = owner.filter(|_| line.role == LineRole::Body);
+        let body = owner.filter(|_| line.role.is_text());
         let style = body.and_then(|f| self.view.paragraph_style(f.block));
         let text = body.and_then(|f| self.view.resolved_text(f.block));
         let attrs = owner.and_then(|f| self.view.block(f.block)).map(|b| &b.attrs);

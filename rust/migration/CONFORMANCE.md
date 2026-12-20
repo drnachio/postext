@@ -5032,3 +5032,34 @@ candidate is modified. Both hosts agree on 80 documents, 250 pages
 and the original 720 body lines after the repair. Three regressions
 failed before it. The expanded 80-file suite passes on both hosts
 with 815 tests each.
+
+## Initials in the visual tree (#2504)
+
+The original [90-case trace](baseline/composed/initials.sha256)
+compares paragraph and heading settings, refusals, named styles,
+direction changes, frame transfers, punctuation, accented clusters,
+the remaining word and body lines. The separate [80-case trace](baseline/composed/sinks.sha256)
+checks every body line around a page boundary. See [the baseline](BENCHMARKS.md#paragraph-initials-before-migration-2504)
+for collection commands and the two 1.x repairs above for the
+distinction between a historical and a corrected run.
+
+The first implementation matches 88/90 corrected cases and 80/80
+corrected page sequences, including 144 initials and 720 body lines.
+With the original host data the results are 86/90 and 69/80.
+`hebrew` and `hebrew-rtl` use a real Open Sans shin in the native
+font library, while the registered EB Garamond face in the original
+string has no shin. The resulting advances are 112.868390 and
+79.818530 px respectively. The paragraph breaks into six and five
+lines. See [#2507](https://github.com/drnachio/postext/issues/2507).
+These controls keep their red result.
+
+The [Rust integration tests](../crates/engine/tests/initials.rs)
+also verify actual ink, logical cluster ownership, out-of-column hit
+tests, selections, shaped links, cancellation and repeated placement.
+A separate kernel check exhausts 7,560 combinations of length, sink,
+rise and available first-column space. Forty tests in the layout
+and measure packages pass. The rebuilt WASM and native addon each
+pass 827 tests in 84 files. IDML admission of new line roles is
+part of the typed projection. A text box for an opening glyph
+still needs application-level round-trip checks. A successful
+layout comparison alone does not establish reading or PDF parity.

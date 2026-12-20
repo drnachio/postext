@@ -50,7 +50,20 @@ struct BoxContent {
 pub(super) fn depth(item: &Item, range: Range<usize>) -> f64 {
     match &item.content {
         Content::Inset(f) => f.depth(range),
-        Content::Text { paragraph, .. } => paragraph.lines[range].iter().map(|l| l.height).sum(),
+        Content::Text { paragraph, .. } => {
+            let mut depth: f64 = paragraph.lines[range.clone()].iter().map(|l| l.height).sum();
+            if !range.is_empty()
+                && let Some(cap) = paragraph.initial()
+            {
+                if range.start == 0 {
+                    depth += cap.rise;
+                }
+                if range.end == paragraph.lines.len() && cap.reserve > range.end {
+                    depth += (cap.reserve - range.end) as f64 * item.style.text.leading;
+                }
+            }
+            depth
+        }
         Content::Display(d) => d.depth,
         _ => 0.,
     }
@@ -673,13 +686,16 @@ impl SheetBuilder<'_> {
                     }
                     for (piece_number, part) in data.pieces.iter().enumerate() {
                         let item = &self.stories[story][part.item];
+                        // A composed story reserves the exact rise above
+                        // the body, without snapping it to the page grid.
+                        let rise = if part.lines.start == 0 { item.initial().map_or(0., |i| i.rise) } else { 0. };
                         let slice = Slice {
                             item: part.item,
                             page: input.at,
                             column: index,
                             lines: part.lines.clone(),
-                            y: part.y + shift + gap * piece_number as f64,
-                            depth: part.height,
+                            y: part.y + shift + gap * piece_number as f64 + rise,
+                            depth: (part.height - rise).max(0.),
                             wide: false,
                             floating: false,
                         };

@@ -43,6 +43,10 @@ pub enum Role {
 pub enum LineRole {
     /// Text from a paragraph.
     Body,
+    /// An enlarged letter on the first fragment of a paragraph.
+    Initial,
+    /// Hanging punctuation immediately before the initial.
+    Hanging,
     /// Figure or table caption.
     Caption,
     /// Closing note of a figure or table, separate from a chapter footnote.
@@ -55,6 +59,13 @@ pub enum LineRole {
     Generated,
     /// An annotation displayed above or beside base text.
     Annotation,
+}
+
+impl LineRole {
+    /// Whether this line carries text in the source paragraph.
+    pub fn is_text(self) -> bool {
+        matches!(self, Self::Body | Self::Initial | Self::Hanging)
+    }
 }
 
 /// Physical geometry of a drawn task label before the fragment transform.
@@ -422,6 +433,8 @@ pub struct Generated {
 /// Blocks can have multiple fragments, including on different pages.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Fragment {
+    /// Initial setting or fallback on the opening fragment only.
+    pub opening: Option<Arc<crate::Opening>>,
     /// Index of the enclosing frame within this page, if any.
     pub parent: Option<usize>,
     /// Frame geometry and furniture for an inset passage.

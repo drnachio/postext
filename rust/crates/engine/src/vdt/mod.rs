@@ -294,7 +294,9 @@ impl VisualDocument {
             return self.fragment_source(fragment);
         }
         match line.role {
-            LineRole::Body => self.source_units(fragment.block, line.line.source.clone()),
+            LineRole::Body | LineRole::Initial | LineRole::Hanging => {
+                self.source_units(fragment.block, line.line.source.clone())
+            }
             role @ (LineRole::Caption | LineRole::ResourceNote) => {
                 let Some((id, word)) = self.figure_line(fragment, role) else { return self.source(fragment.block) };
                 let start = word.source.start;

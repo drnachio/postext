@@ -7,7 +7,6 @@ mod motion;
 mod resource;
 mod selection;
 
-use crate::vdt::LineRole;
 use crate::{
     BlockId, Fragment, Location, Offset, PlacedLine, Point, Position, Rect, Snapshot, SourceRange, WritingMode,
 };
@@ -116,7 +115,7 @@ struct Row<'a> {
 impl<'a> Row<'a> {
     fn new(snapshot: &'a Snapshot, id: LineId) -> Option<Self> {
         let mut row = Self::placed(snapshot, id)?;
-        if row.line.role != LineRole::Body {
+        if !row.line.role.is_text() {
             let (owner, word) = snapshot.figure_line(row.f, row.line.role)?;
             // Generated prefixes have no editable clusters. A projected
             // expression can be selected as a unit via figure_source.

@@ -80,18 +80,18 @@ impl Projection<'_> {
                 LineRole::Caption => "caption",
                 LineRole::ResourceNote => "resourceNote",
                 LineRole::Marker => "marker",
-                LineRole::Body | LineRole::Generated => tag(f),
+                LineRole::Body | LineRole::Initial | LineRole::Hanging | LineRole::Generated => tag(f),
             };
             let source = match role {
                 LineRole::Generated => f.generated.as_deref().map(|g| &g.text),
-                LineRole::Body => b.map(|b| &b.text),
+                LineRole::Body | LineRole::Initial | LineRole::Hanging => b.map(|b| &b.text),
                 _ => f.resource_text(role),
             };
             let mut t = self.text(group, source, name, f.transform, style.as_ref().map(|s| s.align))?;
             if let Role::Heading(n) = f.role {
                 t.level = Some(n.into())
             }
-            if matches!(role, LineRole::Body | LineRole::Generated | LineRole::Marker) {
+            if role.is_text() || matches!(role, LineRole::Generated | LineRole::Marker) {
                 t.source = Some(Source { block_key: Some(key(f)) });
                 t.clip = clip;
                 if role == LineRole::Body {

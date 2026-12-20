@@ -12,6 +12,7 @@ pub(crate) use furniture::running_text;
 mod inset;
 mod measure;
 mod objects;
+mod opening;
 mod outline;
 mod reuse;
 pub(crate) use flow::fixed::SheetPlan;
@@ -113,6 +114,9 @@ impl Item {
             Content::Inset(frame) => frame.depth(0..frame.rows()),
             _ => self.style.text.leading,
         }
+    }
+    fn initial(&self) -> Option<&crate::Initial> {
+        if let Content::Text { paragraph, .. } = &self.content { paragraph.initial() } else { None }
     }
     fn splittable(&self) -> bool {
         matches!(&self.content, Content::Text { .. }) && !matches!(self.role, Role::Heading(_))
@@ -340,6 +344,7 @@ fn compose_reusing(
         flow::fixed::check_overflows(&result, doc, &chapters, session.continuations.limit(), &mut diagnostics);
         folios::check(&result, &restarts, doc, &chapters, &mut diagnostics);
     }
+    opening::findings(doc, &result, &chapters, &mut diagnostics);
     let diagnostics = crate::vdt::Findings::new(diagnostics, &chapters);
     let chapters = index(doc, chapters, &result, work);
     let pages = Sequence::from_items(result.into_iter().map(|page| (page, Offset::ZERO)));
