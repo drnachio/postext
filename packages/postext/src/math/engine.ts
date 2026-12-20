@@ -307,7 +307,11 @@ export function renderMath(
 // HTML backend can embed it directly and get correct layout without having
 // to know about ex units.
 function serializeForHtmlElement(viewBox: MathViewBox, svgEl: LiteElementNode, widthPx: number, heightPx: number): string {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox.minX} ${viewBox.minY} ${viewBox.width} ${viewBox.height}" width="${widthPx}" height="${heightPx}">${serializeLiteChildren(svgEl)}</svg>`;
+  // Sizing replaces the MathJax root. Retain the namespace needed by
+  // local glyph references when the result is parsed as standalone XML.
+  const body = serializeLiteChildren(svgEl);
+  const xlink = body.includes('xlink:href=') ? ' xmlns:xlink="http://www.w3.org/1999/xlink"' : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg"${xlink} viewBox="${viewBox.minX} ${viewBox.minY} ${viewBox.width} ${viewBox.height}" width="${widthPx}" height="${heightPx}">${body}</svg>`;
 }
 
 // A full-width formula as the flattened paths: MathJax's markup places the

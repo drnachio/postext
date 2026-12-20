@@ -32,7 +32,7 @@ const pipe=process.argv.includes('--pipe');
 const rules=process.argv.includes('--rules');
 const rich=process.argv.includes('--cells');
 const tables=(placements||pipe||rich||rules||process.argv.includes('--tables'))?await import('./word-tables.mjs'):null;
-const media=tables??(process.argv.includes('--media')?await import('./word-images.mjs'):null);
+const media=tables??((process.argv.includes('--media')||process.argv.includes('--raster'))?await import('./word-images.mjs'):null);
 const equations=process.argv.includes('--equations')?(await import('./word-equations.mjs')).stories:null;
 const inputs=equations??placements??(pipe?tables.pipeStories:rules?tables.ruleStories:rich?tables.cellStories:tables?.mediaStoriesForTables??media?.mediaStories??stories);
 for(const {id,chapters,resources,files,config:options} of inputs){

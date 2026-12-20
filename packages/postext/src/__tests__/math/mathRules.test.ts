@@ -8,6 +8,12 @@ beforeAll(async () => {
   clearMathCache();
 });
 
+it('declares the namespace of local glyph references in standalone SVG (#2466)', () => {
+  const { svg } = renderMath('x^2+y^2=z^2', false, 16);
+  expect(svg).toContain('xlink:href="#');
+  expect(svg.slice(0, svg.indexOf('>'))).toContain('xmlns:xlink="http://www.w3.org/1999/xlink"');
+});
+
 /** The absolute points of a flattened path (M/L/C commands only). */
 function points(d: string): [number, number][] {
   const out: [number, number][] = [];
