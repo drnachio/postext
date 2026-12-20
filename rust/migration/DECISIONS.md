@@ -1319,3 +1319,39 @@ Keep the unchanged return path and test both readers separately from
 structure and page rendering. A later structured Markdown table edit
 API will need source ranges for individual cells, line breaks and
 escapes, plus explicit conflict handling for repeated tables.
+
+## 056 · Keep formula semantics separate from size and ink
+
+The semantic MathML and Braille comparisons missed a 1,040/1,040
+failure in page composition. The old Rust pages typeset the source
+spelling. A page needs an indivisible object, a baseline, its ink
+and a link back to its source. Use the existing native presentation
+tree, preserving the original TeX and labels. Size it in font units
+with explicit display, cramped and script styles before applying
+the 1.x ex rounding, inline height cap and numbered display measure.
+Scope numbering to the document. Never store labels in process state.
+
+Use the same TeX outlines and font parameters as the installed 1.x
+renderer. Pin the [3.2.2 font data](https://github.com/mathjax/MathJax-src/tree/3.2.2/ts/output/svg/fonts/tex)
+and [metrics](https://github.com/mathjax/MathJax-src/tree/3.2.2/ts/output/common/fonts/tex)
+from the MathJax Consortium under the [Apache 2.0 license](https://www.apache.org/licenses/LICENSE-2.0).
+Preserve attribution, license and modification notes beside the data.
+Generate compact immutable lookup tables in a maintainer-only step
+and check their bytes into the crate. Building or using the library
+must never require a JS converter, an installed font, a browser or
+network access. Keep the low-level parsing and measurement crates
+independent of these tables.
+
+Share immutable placements between paragraph measurement, the VDT
+and painters. Store glyph handles and transforms plus explicit rules.
+Expand outlines on demand. Do not retain SVG or a second layout tree
+in each line. Keep formula objects atomic for wrapping and hit testing.
+Preserve editable source in review and semantic outputs. For unsupported
+notation keep a diagnostic and readable fallback. A visually plausible
+replacement without an equivalent source or geometry fails the gate.
+
+Measure standalone and embedded geometry independently. Compare raw
+path commands, dimensions, line boxes, page breaks and surrounding
+text before assessing exports. Test repeated labels both in the same
+document and in independent documents. Legacy process-wide error
+state is a separate finding and cannot serve as a native cache key.

@@ -2454,3 +2454,55 @@ now include six cell bookmarks in the standalone facsimile.
 0.380 / 0.464 / 0.498 ms for p50 / p95 / p99 publication. The 305
 extra bytes are in a compressed package with review information. These
 measurements have no claim to a speedup over the incomplete output.
+
+## Formula geometry before native painting
+
+On the reference M4 at 4a7964396, the two 1.149.1 hosts produced
+identical geometry for 1,040 expressions (2,339 uses, 255 distinct
+displays). The ordered run includes two duplicate label errors. Both
+hosts use MathJax in JS for this operation. The native backend in the
+second column selects the Node addon for the available kernels only.
+Rust composed **zero** formula objects and all 1,040 pages differed.
+Its raw-source timings quantify the previous work and cannot count
+as a speedup.
+
+| Operation | Node + WASM | Node + addon | Rust release |
+|---|---:|---:|---:|
+| Renderer init, ms | 44.210 | 42.890 | unavailable |
+| Formula, cleared cache, ms | .394 / 2.713 / 6.111 | .398 / 2.575 / 5.459 | unavailable |
+| Immediate repeat, µs | .667 / 1.625 / 2.833 | .667 / 1.708 / 2.667 | unavailable |
+| Markdown through VDT, ms | .907 / 5.190 / 9.526 | .893 / 5.100 / 9.715 | .233 / .479 / .674 |
+| Page process peak RSS, KiB | 694304 | 681856 | 8768 |
+
+Triples are nearest-rank p50/p95/p99 over distinct expressions, once
+in corpus frequency order. Formula runs use 16 px, a 20 px inline cap,
+480 px display measure and 17,872 flattened paths. The page pass adds
+surrounding words with the shared Lora test face and 300 × 400 pt
+pages. Timings exclude face registration and JSON I/O. Peak memory
+includes that overhead and is process-wide. The release page probe
+(5,329,376 bytes) used 8,233 / 8,971 / 9,280 allocations and requested
+832,905 / 964,370 / 1,084,871 bytes per page operation. Neither process
+peak nor requested bytes measure retained document storage.
+
+```sh
+# Use the math-input stream from math-cases.py above.
+for backend in wasm native
+do
+  POSTEXT_ENGINE="$backend" node rust/migration/math-geometry.mjs \
+    < "$work/math-input" > "$work/geo-$backend"
+  POSTEXT_ENGINE="$backend" node rust/migration/math-page.mjs \
+    < "$work/math-input" > "$work/m-page-$backend"
+done
+compare=rust/migration/math-geometry-diff.py
+python3 "$compare" "$work/geo-wasm" "$work/geo-native"
+python3 "$compare" --page "$work/m-page-wasm" "$work/m-page-native"
+cargo build --manifest-path rust/Cargo.toml --release -p postext-engine --example math_page
+/usr/bin/time -l rust/target/release/examples/math_page \
+  < "$work/m-page-wasm" > "$work/m-page-rust"
+python3 "$compare" --page "$work/m-page-wasm" "$work/m-page-rust"
+```
+
+The comparator prints the differing input indices and fields, reports
+distributions on stderr and exits unsuccessfully on any divergence.
+The page grid uses hundredths of a pixel. Standalone dimensions allow
+1e-8 px, view boxes 1e-7 units and outline coordinates 1e-6 units.
