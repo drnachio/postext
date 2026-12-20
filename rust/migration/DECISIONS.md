@@ -3071,3 +3071,34 @@ The benchmark varies the number of unrelated sheets. Compare the
 resulting pages and diagnostics with a fresh composition in each
 direction, outside timed samples. Distinguish shared pages from
 work spent scanning a book to discover those same shared pages.
+
+## 128 · Preserve the original word through a detached initial
+
+**Accepted for #2509, #2510 and #2448.** The source paragraph
+defines logical order and word boundaries. A line containing a hung
+quotation mark, the initial and the lines that flow around it are
+separate physical instructions. The presence of three elements alone
+says nothing about spaces, punctuation order or where a hyperlink
+starts. The content of the original first word, ranges in the
+resolved paragraph and the first body offsets determine how much
+text has already been painted. Make every source character available
+exactly once to a reader.
+
+- Reflowable writers keep the manuscript and its inline structure.
+  Decorate only the graphemes picked by composition. Use ordinary
+  text when a reader lacks initial-letter styling.
+- Fixed pages keep the print coordinates. Join the selectable text
+  in logical order. Preserve a consumed space on a single-word
+  initial. Treat a mark left inside the body separately from one
+  placed outside the column. Retain the hyperlink for both the
+  detached letter and the remaining linked characters.
+- PDF has two independent consumers. Expose one marked logical word
+  in the structure tree, with a replacement string. Give unstructured
+  extraction a continuous first word at the first line. Retain the
+  true glyph IDs, faces, placements and link rectangles. Compare
+  two independent extractors even when a file passes validation.
+- Both engine families compare the same ten paragraphs, with a
+  fixed date, face aliases, paper size and two tagged PDF profiles.
+  Keep both original traces if the two implementations disagree
+  with the source in different ways. A screen-reader check remains
+  an independent gate.

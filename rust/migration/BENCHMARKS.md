@@ -7435,3 +7435,64 @@ latency estimate. At 100 / 500 / 1,000 / 5,000 pages the initial
 edit requested 20,189 / 99,609 / 198,893 / 993,038 allocations
 and 3,998,056 / 19,274,092 / 38,309,239 / 193,006,253 bytes. Only
 one page changed at each length. All the previews declined.
+
+## Reading words with detached letters before publication changes (#2509, #2510)
+
+Use [this book](initial-book.json) and the existing [publication
+driver](contents-book.mjs). Both paths load the same bytes from
+`Lora-Regular.ttf`. The hosts also log their generic serif and
+monospace probes. Neither generic family is used as the named
+body face. The expected opening text is taken from the manuscript.
+The [checker](initial-check.py) follows the actual structure tree,
+extracts PDF with Poppler and PyMuPDF, examines both EPUB editions
+and compares the contents of the HTML main element. It normalizes
+whitespace between words. It never removes whitespace inside words
+or repairs a detached quotation mark. Run from `rust` with Node,
+Python, PyMuPDF and `pdftotext` on the test machine.
+
+```sh
+out=$(mktemp -d)
+for host in wasm native
+do
+  POSTEXT_ENGINE="$host" POSTEXT_THREADS=1 node migration/contents-book.mjs \
+    "$out/$host" --initials > "$out/$host.json"
+  python3 -B migration/initial-check.py "$out/$host" > "$out/$host-check.json"
+done
+diff -r "$out/wasm" "$out/native"
+cargo build --locked --release -p postext-engine --no-default-features \
+  --features pdf --example contents_publication
+PATH='' target/release/examples/contents_publication "$out/rust" --initials > "$out/rust.json"
+python3 -B migration/initial-check.py "$out/rust" > "$out/rust-check.json"
+```
+
+For the structured [WASM](baseline/initial-book-wasm.json) and
+[Node addon](baseline/initial-book-native.json) observations,
+all 106 exports in each process are byte identical. The two
+directories also agree. Each timed group excludes the first
+five calls. This capture on the M4 overlaps video encoding and
+compiler work at a load of 154–204. It records output size and
+tail behavior under contention. Exclude these timings from a
+speedup calculation on an idle machine.
+
+| Export | WASM p50/p95/p99 (ms) | Addon p50/p95/p99 (ms) | Bytes |
+|---|---|---|---:|
+| Fixed HTML | 19.0754/109.9981/180.3028 | 7.3607/89.0393/129.9617 | 49509 |
+| EPUB flow | 12.5673/82.1000/88.1915 | 4.6257/70.6898/101.7630 | 6212 |
+| EPUB fixed | 48.1260/103.5842/135.3592 | 45.1168/141.9714/155.0196 | 8146 |
+| PDF/UA-1 | 159.2705/280.4118/344.7279 | 166.1488/287.5522/325.8090 | 16652 |
+| PDF/UA-2 | 148.1860/244.4964/259.0023 | 163.3437/262.2901/270.5456 | 15767 |
+
+The [shared original report](baseline/initial-book-host-check.json)
+has eight correct word spans per PDF profile. Raw Poppler output
+contains all ten paragraphs. MuPDF gives only three intact paragraphs.
+The link in all three web editions reads `iverside` and two paragraphs
+lose a separator or change punctuation order. See [#2510](https://github.com/drnachio/postext/issues/2510).
+
+The [native report](baseline/initial-book-rust-check.json) before
+publication fixes has the same eight placed initials, including
+the decomposed acute accent, two-letter opening and raised A.
+Both reflowable editions preserve all ten paragraphs but omit
+the eight treatments. The fixed copies separate seven words.
+Both PDF profiles lack logical word spans and each extractor
+returns three complete paragraphs, with different failures. Both
+link rectangles are present.

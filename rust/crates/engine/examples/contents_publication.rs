@@ -1,5 +1,5 @@
 //! Measure publication from one retained edition with two generated
-//! lists. The heading text, links and repeated dots have distinct owners.
+//! lists (default) or detached initials (--initials).
 #[cfg(feature = "pdf")]
 #[path = "support/allocations.rs"]
 mod allocations;
@@ -17,7 +17,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
     let out = PathBuf::from(env::args_os().nth(1).ok_or("missing output directory")?);
     fs::create_dir(&out)?;
-    let v: Value = serde_json::from_str(include_str!("../../../migration/contents-book.json"))?;
+    let initials = env::args_os().any(|a| a == "--initials");
+    let v: Value = serde_json::from_str(if initials {
+        include_str!("../../../migration/initial-book.json")
+    } else {
+        include_str!("../../../migration/contents-book.json")
+    })?;
     let field = |k: &str| v[k].as_str().unwrap();
     let mut engine = Engine::new();
     let face: Arc<[u8]> =
@@ -42,6 +47,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
     let cancel = CancellationToken::new();
     let mut stats = vec![];
+    let smoke = env::args_os().any(|a| a == "--smoke");
     for (profile, conf) in
         [("ua1", v["config"]["pdfGeneration"]["conformance"].clone()), ("ua2", json!(["pdfa-4", "pdfua-2"]))]
     {
@@ -76,6 +82,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let run = || view.export_with(fmt, &options, &cancel, |_| {});
             let first = run()?;
             fs::write(out.join(format!("{profile}-{name}")), &first.bytes)?;
+            if smoke {
+                continue;
+            }
             let mut ms = Vec::with_capacity(101);
             let mut alloc = vec![];
             for n in -4..101 {
@@ -95,11 +104,34 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             data.push(json!({"name":name,"bytes":first.bytes.len(),"crc32":postext_compress::crc32(&first.bytes),
                 "p50":ms[50],"p95":ms[95],"p99":ms[99],"allocations":alloc[50].0,"allocatedBytes":alloc[50].1}));
         }
-        stats.push(json!({"profile":profile,"pages":view.page_count(),"links":locations,"data":data}));
+        let mut record = json!({"profile":profile,"pages":view.page_count(),"links":locations,"data":data});
+        if initials {
+            record["initials"] = Value::Array(
+                view.pages()
+                    .flat_map(|p| {
+                        p.fragments.iter().filter_map(move |f| {
+                            let cap = f.opening.as_ref()?.initial.as_ref()?;
+                            Some(json!([
+                                p.index,
+                                &*cap.word,
+                                cap.word_rest,
+                                cap.hanging.as_ref().map_or("", |h| &*h.text),
+                                &*cap.letter.text,
+                                cap.lines,
+                                cap.sink
+                            ]))
+                        })
+                    })
+                    .collect(),
+            );
+        }
+        stats.push(record);
     }
     println!(
         "{}",
-        serde_json::to_string_pretty(&json!({"engine":"rust","unit":"ms","n":101,"warmup":5,"results":stats}))?
+        serde_json::to_string_pretty(
+            &json!({"engine":"rust","unit":"ms","n":if smoke{0}else{101},"warmup":if smoke{0}else{5},"results":stats})
+        )?
     );
     Ok(())
 }

@@ -1,0 +1,216 @@
+{
+  "title": "The first train",
+  "language": "en",
+  "identifier": "urn:uuid:7d2cb27a-ce39-4e16-a586-802e9d8fc811",
+  "date": "2026-01-01T00:00:00Z",
+  "config": {
+    "page": {
+      "width": {
+        "value": 280,
+        "unit": "pt"
+      },
+      "height": {
+        "value": 410,
+        "unit": "pt"
+      },
+      "margins": {
+        "top": {
+          "value": 22,
+          "unit": "pt"
+        },
+        "bottom": {
+          "value": 22,
+          "unit": "pt"
+        },
+        "left": {
+          "value": 22,
+          "unit": "pt"
+        },
+        "right": {
+          "value": 22,
+          "unit": "pt"
+        }
+      }
+    },
+    "locale": "en-us",
+    "layout": {
+      "layoutType": "single"
+    },
+    "header": {
+      "elements": []
+    },
+    "footer": {
+      "elements": []
+    },
+    "headings": {
+      "fontFamily": "Lora",
+      "levels": [
+        {
+          "level": 1,
+          "breakBefore": {
+            "enabled": false
+          }
+        },
+        {
+          "level": 2
+        }
+      ]
+    },
+    "bodyText": {
+      "fontFamily": "Lora",
+      "hyphenation": {
+        "enabled": false
+      },
+      "fontSize": {
+        "value": 11,
+        "unit": "pt"
+      },
+      "lineHeight": {
+        "value": 16,
+        "unit": "pt"
+      },
+      "firstLineIndent": {
+        "value": 0,
+        "unit": "pt"
+      },
+      "textAlign": "left"
+    },
+    "pdfGeneration": {
+      "conformance": [
+        "pdfa-2u",
+        "pdfua-1"
+      ]
+    },
+    "paragraphStyles": [
+      {
+        "fontFamily": "Lora",
+        "hyphenation": {
+          "enabled": false
+        },
+        "fontSize": {
+          "value": 11,
+          "unit": "pt"
+        },
+        "lineHeight": {
+          "value": 16,
+          "unit": "pt"
+        },
+        "firstLineIndent": {
+          "value": 0,
+          "unit": "pt"
+        },
+        "textAlign": "left",
+        "id": "opening",
+        "name": "Opening",
+        "dropCap": {
+          "lines": 3
+        }
+      },
+      {
+        "fontFamily": "Lora",
+        "hyphenation": {
+          "enabled": false
+        },
+        "fontSize": {
+          "value": 11,
+          "unit": "pt"
+        },
+        "lineHeight": {
+          "value": 16,
+          "unit": "pt"
+        },
+        "firstLineIndent": {
+          "value": 0,
+          "unit": "pt"
+        },
+        "textAlign": "left",
+        "id": "hang",
+        "name": "Hang",
+        "dropCap": {
+          "lines": 3,
+          "punctuation": "hang"
+        }
+      },
+      {
+        "fontFamily": "Lora",
+        "hyphenation": {
+          "enabled": false
+        },
+        "fontSize": {
+          "value": 11,
+          "unit": "pt"
+        },
+        "lineHeight": {
+          "value": 16,
+          "unit": "pt"
+        },
+        "firstLineIndent": {
+          "value": 0,
+          "unit": "pt"
+        },
+        "textAlign": "left",
+        "id": "plain",
+        "name": "Plain",
+        "dropCap": {
+          "lines": 2,
+          "punctuation": "text"
+        }
+      },
+      {
+        "fontFamily": "Lora",
+        "hyphenation": {
+          "enabled": false
+        },
+        "fontSize": {
+          "value": 11,
+          "unit": "pt"
+        },
+        "lineHeight": {
+          "value": 16,
+          "unit": "pt"
+        },
+        "firstLineIndent": {
+          "value": 0,
+          "unit": "pt"
+        },
+        "textAlign": "left",
+        "id": "raised",
+        "name": "Raised",
+        "dropCap": {
+          "lines": 3,
+          "sink": 1,
+          "italic": true,
+          "color": {
+            "hex": "#4c1c06"
+          }
+        }
+      },
+      {
+        "fontFamily": "Lora",
+        "hyphenation": {
+          "enabled": false
+        },
+        "fontSize": {
+          "value": 11,
+          "unit": "pt"
+        },
+        "lineHeight": {
+          "value": 16,
+          "unit": "pt"
+        },
+        "firstLineIndent": {
+          "value": 0,
+          "unit": "pt"
+        },
+        "textAlign": "left",
+        "id": "double",
+        "name": "Double",
+        "dropCap": {
+          "lines": 2,
+          "characters": 2
+        }
+      }
+    ]
+  },
+  "markdown": ":::paragraphs{style=opening}\nHalf past six, the *morning* train arrived at the station.\n:::\n\n:::paragraphs{style=hang}\n“Meet me at the gate,” she said. The clock was running fast.\n:::\n\n:::paragraphs{style=raised}\nA small child carried a yellow bag with green handles.\n:::\n\n:::paragraphs{style=opening}\nÁlvaro wrote the name on the first page of the notebook.\n:::\n\n:::paragraphs{style=plain}\n«Inside the cover was an old photograph.»\n:::\n\n:::paragraphs{style=opening}\n[Riverside](https://example.org/river) was the last stop before the bridge.\n:::\n\n:::paragraphs{style=opening}\nB\n:::\n\n:::paragraphs{style=opening}\n— This paragraph begins with a dash.\n:::\n\n:::paragraphs{style=double}\nClouds covered the hills at the edge of town.\n:::\n\n:::paragraphs{style=opening}\nWalking home, the girl stopped to look at the water. The street was quiet. A clock struck eight. The lights on the bridge went out. The street was quiet. A clock struck eight. The lights on the bridge went out. The street was quiet. A clock struck eight. The lights on the bridge went out. The street was quiet. A clock struck eight. The lights on the bridge went out. The street was quiet. A clock struck eight. The lights on the bridge went out. The street was quiet. A clock struck eight. The lights on the bridge went out. The street was quiet. A clock struck eight. The lights on the bridge went out. The street was quiet. A clock struck eight. The lights on the bridge went out. The street was quiet. A clock struck eight. The lights on the bridge went out. She opened the gate.\n:::"
+}

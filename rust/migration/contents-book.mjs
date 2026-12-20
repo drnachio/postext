@@ -1,4 +1,4 @@
-// Compare publication from an identical, retained contents example.
+// Compare publication from one retained example with a fixed set of face aliases.
 // All family aliases use the very same face on both sides.
 import assert from 'node:assert/strict';
 import { readFileSync,writeFileSync,mkdirSync } from 'node:fs';
@@ -18,7 +18,7 @@ for(const family of ['Lora','EB Garamond','Open Sans']){
   for(const weight of [400,600,700])for(const style of ['normal','italic'])
     shaping.noteMeasuredFace(family,weight,style,face);
 }
-const v=JSON.parse(readFileSync(new URL('contents-book.json',import.meta.url),'utf8'));
+const v=JSON.parse(readFileSync(new URL(process.argv.includes('--initials')?'initial-book.json':'contents-book.json',import.meta.url),'utf8'));
 const {title,identifier,language,markdown}=v;
 const date=new Date(v.date),metadata={title,identifier,language,modified:date};
 const results=[];
@@ -28,6 +28,7 @@ for(const [profile,conformance] of [['ua1',v.config.pdfGeneration.conformance],[
   const config={...v.config,pdfGeneration:{conformance}};
   const doc=p.buildDocument({markdown,metadata:{title,identifier}},config);
   const links=doc.blocks.filter(b=>b.tocEntry).map(b=>[b.pageIndex,b.lines.map(l=>l.text).join(' '),b.tocEntry.pageIndex]);
+  const initials=doc.blocks.flatMap(({dropCap:c,pageIndex})=>c?[[pageIndex,c.word,c.wordRest,c.hang?.text??'',c.text,c.lines,c.sink]]:[]);
   const data=[];
   for(const [name,run] of [
     ['book.html',()=>p.renderHtmlBook([doc],{title,lang:language,mode:'multi',faces:[],pictureUrl:()=>undefined})],
@@ -50,6 +51,6 @@ for(const [profile,conformance] of [['ua1',v.config.pdfGeneration.conformance],[
     ms.sort((a,b)=>a-b);
     data.push({name,bytes:first.length,p50:ms[50],p95:ms[95],p99:ms[99]});
   }
-  results.push({profile,pages:doc.pages.length,links,data});
+  results.push({profile,pages:doc.pages.length,links,data,...(initials.length?{initials}:{})});
 }
 console.log(JSON.stringify({version:p.POSTEXT_VERSION,engine:p.activeEngineKind(),node:process.version,n:101,warmup:5,unit:'ms',results},null,2));

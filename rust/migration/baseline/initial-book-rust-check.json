@@ -1,0 +1,175 @@
+{
+  "pages": 2,
+  "initials": [
+    [
+      0,
+      "Half",
+      3,
+      "",
+      "H",
+      3,
+      3
+    ],
+    [
+      0,
+      "“Meet",
+      3,
+      "“",
+      "M",
+      3,
+      3
+    ],
+    [
+      0,
+      "A",
+      0,
+      "",
+      "A",
+      3,
+      1
+    ],
+    [
+      0,
+      "Álvaro",
+      5,
+      "",
+      "Á",
+      3,
+      3
+    ],
+    [
+      0,
+      "«Inside",
+      6,
+      "",
+      "I",
+      2,
+      2
+    ],
+    [
+      0,
+      "Riverside",
+      8,
+      "",
+      "R",
+      3,
+      3
+    ],
+    [
+      0,
+      "Clouds",
+      4,
+      "",
+      "Cl",
+      2,
+      2
+    ],
+    [
+      1,
+      "Walking",
+      6,
+      "",
+      "W",
+      3,
+      3
+    ]
+  ],
+  "ua1-book.html": {
+    "complete": false,
+    "missing": [
+      "Half past six, the m",
+      "“Meet me at the gate",
+      "Álvaro wrote the na",
+      "«Inside the cover wa",
+      "Riverside was the la",
+      "Clouds covered the h",
+      "Walking home, the gi"
+    ],
+    "link": "Riverside",
+    "initials": 0
+  },
+  "ua1-book.pdf": {
+    "poppler": {
+      "complete": false,
+      "missing": [
+        "Half past six, the m",
+        "“Meet me at the gate",
+        "A small child carrie",
+        "Álvaro wrote the na",
+        "«Inside the cover wa",
+        "Riverside was the la",
+        "Walking home, the gi"
+      ]
+    },
+    "mupdf": {
+      "complete": false,
+      "missing": [
+        "Half past six, the m",
+        "“Meet me at the gate",
+        "Álvaro wrote the na",
+        "«Inside the cover wa",
+        "Riverside was the la",
+        "Clouds covered the h",
+        "Walking home, the gi"
+      ]
+    },
+    "span": [],
+    "annotations": 2,
+    "paint": null
+  },
+  "ua1-fixed.epub": {
+    "complete": false,
+    "missing": [
+      "Half past six, the m",
+      "“Meet me at the gate",
+      "Álvaro wrote the na",
+      "«Inside the cover wa",
+      "Riverside was the la",
+      "Clouds covered the h",
+      "Walking home, the gi"
+    ],
+    "link": "Riverside",
+    "initials": 0
+  },
+  "ua1-flow.epub": {
+    "complete": true,
+    "missing": [],
+    "link": "Riverside",
+    "initials": 0
+  },
+  "ua1-flow.html": {
+    "complete": true,
+    "missing": [],
+    "link": "Riverside",
+    "initials": 0
+  },
+  "ua2-book.pdf": {
+    "poppler": {
+      "complete": false,
+      "missing": [
+        "Half past six, the m",
+        "“Meet me at the gate",
+        "A small child carrie",
+        "Álvaro wrote the na",
+        "«Inside the cover wa",
+        "Riverside was the la",
+        "Walking home, the gi"
+      ]
+    },
+    "mupdf": {
+      "complete": false,
+      "missing": [
+        "Half past six, the m",
+        "“Meet me at the gate",
+        "Álvaro wrote the na",
+        "«Inside the cover wa",
+        "Riverside was the la",
+        "Clouds covered the h",
+        "Walking home, the gi"
+      ]
+    },
+    "span": [],
+    "annotations": 2,
+    "paint": null
+  }
+}
