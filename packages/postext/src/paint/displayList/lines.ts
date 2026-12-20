@@ -38,6 +38,7 @@ export function pickFont(style: LineStyle, bold: boolean, italic: boolean): stri
 }
 
 function pickColor(style: LineStyle, seg: VDTLineSegment): string {
+  if (seg.mathRender?.color) return seg.mathRender.color;
   if (seg.color) return seg.color;
   if ((seg.refResourceId !== undefined || seg.refAnchor) && style.refColor) return style.refColor;
   if (seg.captionLabel && style.labelColor) return style.labelColor;

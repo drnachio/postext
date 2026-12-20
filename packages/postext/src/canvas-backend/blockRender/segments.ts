@@ -108,7 +108,7 @@ export function renderMathSegment(
   fallbackColor: string,
 ): void {
   if (!seg.mathRender) return;
-  renderMathRender(ctx, seg.mathRender, x, baselineY - seg.mathRender.ascentPx, fallbackColor);
+  renderMathRender(ctx, seg.mathRender, x, baselineY - seg.mathRender.ascentPx, seg.mathRender.color ?? seg.color ?? fallbackColor);
 }
 
 /** Per-block text styling shared by every line. Built once in renderBlock. */
@@ -175,7 +175,7 @@ export function renderSegments(
       continue;
     }
     if (seg.kind === 'math') {
-      renderMathSegment(ctx, seg, x, baseline, style.color);
+      renderMathSegment(ctx, seg, x, baseline, pickSegmentColor(!!seg.bold, !!seg.italic, style.color, style.boldColor, style.italicColor));
       x += seg.width;
       // Math painting touches canvas state; force re-set on the next text segment.
       currentFont = '';
@@ -294,7 +294,7 @@ export function renderComposedSegments(
       continue;
     }
     if (seg.kind === 'math') {
-      renderMathSegment(ctx, seg, x, baseline, style.color);
+      renderMathSegment(ctx, seg, x, baseline, pickSegmentColor(!!seg.bold, !!seg.italic, style.color, style.boldColor, style.italicColor));
       x += seg.width;
       // Math painting touches canvas state; force re-set on the next text segment.
       currentFont = '';

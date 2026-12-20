@@ -237,6 +237,11 @@ function fullWidthRender(
   return r;
 }
 
+// The last requested paint can share the intrinsic result's paths and
+// metrics. A second edition cannot mutate the first, and colour choices
+// do not create additional entries in the geometry cache.
+const painted = new WeakMap<MathRender, MathRender>();
+
 /**
  * Typeset TeX as SVG at `fontSizePx`: one em of the formula is
  * `fontSizePx` (MathJax sizes in `ex`, the TeX font's x-height, 0.442 em).
@@ -249,6 +254,18 @@ export function renderMath(
   fontSizePx: number,
   options: RenderOptions = {},
 ): MathRender {
+  const render = geometry(tex, displayMode, fontSizePx, options);
+  const color = options.color?.trim();
+  // Only accept colour literals here. This string also goes into standalone XML.
+  if (!color || !/^(?:#[a-f0-9]{3,8}|[a-z]+|(?:rgb|hsl)a?\([0-9.%+ ,/-]+\))$/i.test(color)) return render;
+  const previous = painted.get(render);
+  if (previous?.color === color) return previous;
+  const result = { ...render, color, svg: render.svg.replace(/^<svg /, `<svg color="${color}" `) };
+  painted.set(render, result);
+  return result;
+}
+
+function geometry(tex: string, displayMode: boolean, fontSizePx: number, options: RenderOptions): MathRender {
   const lineBoxPx = options.lineBoxPx ?? Number.POSITIVE_INFINITY;
   const lineBoxKey = lineBoxPx === Number.POSITIVE_INFINITY ? 0 : lineBoxPx;
   const key = cacheKey(tex, displayMode, fontSizePx, lineBoxKey);

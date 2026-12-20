@@ -203,7 +203,7 @@ export function runMeasurement(input: MeasurementInput): MeasurementResult {
     // pipeline rebuilds with the genuine render.
     // The measure is the width a numbered equation (`\tag`) spans, its
     // number flush right; other formulas keep their own width.
-    const render = renderMath(expandMathMacros(tex, input.resolved?.math.macros), true, style.fontSizePx, { color: style.color, containerWidthPx: measureMaxWidth });
+    const render = renderMath(expandMathMacros(tex, input.resolved?.math.macros), true, style.fontSizePx, { ...(input.resolved?.math.color ? { color: style.color } : {}), containerWidthPx: measureMaxWidth });
     const width = Math.min(render.widthPx, measureMaxWidth);
     const height = render.heightPx;
     const measured: MeasuredBlock = {

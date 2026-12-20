@@ -4,6 +4,7 @@ import { initMathEngine, renderMath, clearMathCache } from '../../math/index.js'
 import { renderToHtml } from '../../html-backend/html-backend.js';
 import type { MathRender } from '../../math/index.js';
 import type { VDTBlock, VDTDocument } from '../../vdt.js';
+import { pageDisplayList } from '../../paint/displayList/index.js';
 import { tagsAt } from '../htmlText.js';
 
 // Deterministic text measurement stub (no DOM in the node test env).
@@ -44,6 +45,22 @@ const displayBlocks = (doc: VDTDocument): VDTBlock[] => doc.blocks.filter((b) =>
 const inlineMath = (doc: VDTDocument) => doc.blocks
   .flatMap((b) => b.lines.flatMap((l) => l.segments ?? []))
   .filter((s) => s.kind === 'math');
+
+it('keeps edition ink out of the shared equation geometry (#2467)', () => {
+  const subject = (hex: string) => {
+    const doc = buildDocument({ markdown: 'Take $x^2$.' }, { math: { color: { model: 'hex', hex } } });
+    const text = pageDisplayList(doc, 0).items.flatMap((item) => item.kind === 'text' ? item.lines : []);
+    const run = text.flatMap((line) => line.runs).find((r) => r.inline?.kind === 'math');
+    expect(run?.color).toBe(hex);
+    expect(run?.inline?.svg).toContain(`color="${hex}"`);
+    return inlineMath(doc)[0]!.mathRender!;
+  };
+  const first = subject('#8422aa');
+  const second = subject('#123456');
+  expect(first.paths).toBe(second.paths);
+  expect(first.svg).toContain('color="#8422aa"');
+  expect(renderMath('x^2', false, 16, { color: 'x" onload="bad' }).svg).not.toContain('onload');
+});
 
 // EF-75. MathJax writes the formula's box in `ex`, one ex being the TeX
 // font's x-height (0.442 em); the engine read it as 0.5 em, so every

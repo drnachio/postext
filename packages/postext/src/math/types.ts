@@ -30,6 +30,8 @@ export interface MathViewBox {
 export interface MathRender {
   tex: string;
   displayMode: boolean;
+  /** Explicit edition foreground for currentColor. Absent for inherited ink. */
+  color?: string;
   /** Self-contained SVG markup (glyph defs inlined into a local <defs>). */
   svg: string;
   /** Flat paths with all ancestor transforms baked into `d`. Fill is hex

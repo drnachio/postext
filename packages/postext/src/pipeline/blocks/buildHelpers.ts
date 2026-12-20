@@ -338,14 +338,14 @@ export function enrichMathSpans(
   if (!contentBlock.spans.some((s) => s.math)) return contentBlock;
 
   const mathFontSizePx = style.fontSizePx * resolved.math.fontSizeScale;
-  const mathColor = resolved.math.color?.hex ?? style.color;
+  const mathColor = resolved.math.color?.hex;
 
   const mathReady = isMathReady();
   if (!mathReady) noteMathWithoutEngine();
   const enrichedSpans = contentBlock.spans.map((s) => {
     if (!s.math) return s;
     const render = mathReady
-      ? renderMath(expandMathMacros(s.math.tex, resolved.math.macros), false, mathFontSizePx, { lineBoxPx: style.lineHeightPx, color: mathColor })
+      ? renderMath(expandMathMacros(s.math.tex, resolved.math.macros), false, mathFontSizePx, { lineBoxPx: style.lineHeightPx, ...(mathColor ? { color: mathColor } : {}) })
       : undefined;
     return { ...s, mathRender: render };
   });
