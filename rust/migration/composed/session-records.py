@@ -1,7 +1,8 @@
 """Extract only the 1.x fields covered by the frame session checks.
 
 Supply the modular and pagemarks directories, or the terminal directory
-with --terminal. Use --boxes with the refit and inherit directories.
+with --terminal. Use --boxes with the refit and inherit directories,
+or --contents with the contents directory.
 The extractor requires the two unchanged host traces. It refuses to write
 to an existing file.
 """
@@ -19,6 +20,15 @@ def pinned(name, directory):
                 raise ValueError(f"{name} {host} {file} differs from the original capture")
     for line in traces(directory / "wasm" / "expected.ndjson"):
         row = json.loads(line)
+        if name == "contents":
+            yield {"key": row["key"], "pages": [
+                [[r["role"], r["start"], r["end"], r.get("heading"), r.get("page"),
+                  r.get("title"), r.get("number"), [m[0] for m in r["marker"]],
+                  [s[0] for s in r["leaders"]], [l[:3] for l in r["lines"]]]
+                 for r in page["contents"]]
+                for page in row["layout"]["pages"]
+            ]}
+            continue
         if name in {"refit", "inherit"}:
             pages = row["layout"]["pages"]
             if len(pages) != 1:
@@ -55,11 +65,14 @@ def main():
     parser = ArgumentParser(description=__doc__)
     kinds = parser.add_mutually_exclusive_group()
     kinds.add_argument("--terminal", action="store_true", help="use only the terminal directory")
+    kinds.add_argument("--contents", action="store_true", help="check the generated heading and part rows")
     kinds.add_argument("--boxes", action="store_true", help="check the refit and inherit directories")
     parser.add_argument("inputs", type=Path, nargs="+")
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
     suites = ["terminal"] if args.terminal else ["modular", "pagemarks"]
+    if args.contents:
+        suites = ["contents"]
     if args.boxes:
         suites = ["refit", "inherit"]
     if len(args.inputs) != len(suites):

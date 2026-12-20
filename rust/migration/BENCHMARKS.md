@@ -6709,3 +6709,34 @@ more allocation requests in the UA-1 document and 166 in UA-2.
 The median UA-1 duration rises by 0.0265 ms in these runs.
 Timing includes neither opening nor page layout. See
 [the file comparisons](CONFORMANCE.md#two-contents-directives-in-one-publication-2494).
+
+## Contents queries before exposing destinations (#2494, #2450)
+
+The protocol in `25a10f4c2` already emits typed page fragments.
+For contents it identifies only the generic generated kind,
+ordinal and unadorned strings. Keep the two 1.x directories from
+[the contents controls](#table-of-contents-before-entry-layout-2494).
+Recreate [the expected rows](baseline/composed/session-contents.ndjson)
+and [these 18 timing series](baseline/composed/contents-queries.ndjson)
+with the following commands from `rust`. Use the existing
+IDML-enabled session build on each host and an empty output
+directory. All three queries use the first page.
+
+```sh
+python3 -B migration/composed/session-records.py --contents "$cases" "$out/session-contents.ndjson"
+cmp "$out/session-contents.ndjson" migration/baseline/composed/session-contents.ndjson
+node migration/composed/contents-timing.mjs "$wasm" "$addon" "$out/times.ndjson" --baseline
+```
+
+Times include transfer and decoding through the public
+`postext/session` API on Node 24.22.1. The standalone row
+uses `fragment`. No placement work is timed. Each returned
+shape must agree across the two runtimes. Volumes here are UTF-8
+bytes after JSON re-encoding. Record ms p50/p95/p99 for the
+20-row, two-column page after five warmups.
+
+| Request | Bytes | WASM | Node addon |
+|---|---:|---|---|
+| Page | 22270 | 0.5053/0.6322/0.8884 | 0.3438/0.3697/0.4476 |
+| First row | 1228 | 0.0235/0.0311/0.0334 | 0.0171/0.0174/0.0175 |
+| First row with glyphs | 4616 | 0.0706/0.0812/0.1093 | 0.0500/0.0528/0.0727 |
