@@ -2141,3 +2141,23 @@ Prefer reusing measured immutable text and page-local placements to
 cloning a chapter or replaying an entire book. Each new sheet is a
 cancellation boundary. Check the original source after cancellation
 and all fragments and links after retry.
+
+## 090 · Reuse the unread height only when subtraction is exact
+
+A stack can need both the natural height of the text still to come
+and a legal cut into that text. Solve these separately. Reuse the
+positive line floor from a proven monotone story to bound a trial
+cut. Preserve enough lines past its legal foot to apply the child
+minimum. Keep the existing guard for the right and left portions,
+list boundaries, headings and objects.
+
+For a positive text stack with exact binary subpixel depths and
+nonnegative margins, debit only the emitted pieces and the collapsed
+space that would have followed a completed paragraph. An interior
+paragraph cut has no such space. The proof must cover the entire
+sum before taking the first cut. Exclude padding and marks from
+the sum and add their current values to the receiver. Recalculate
+if a pull, an unproved dimension, a control or a change of measure
+invalidates these assumptions. Do not quantize a document to admit
+it to an optimization. Compare the full native placement against
+the unmodified baseline, including the final reserved answer space.

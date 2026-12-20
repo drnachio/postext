@@ -5028,3 +5028,32 @@ full placement hashes. Using the already measured natural height
 in the first fit check reduces a redundant full-story measurement.
 The 5,000-page paragraph case requests 267,250,386 bytes, down from
 271,968,722, and the hard-break case 165,379,931, down from 167,477,147.
+
+### Long stacks carrying an answer slot (#2476)
+
+Use the [stackflow](#stacks-on-continuation-sheets-2444-2474)
+inputs and release `composed_layout` without default features.
+For each size N put 6N − 3 numbered lines in the `answer-32` frame.
+The last three leave exactly one answer slot on the last sheet.
+Check each word, offset, frame and chain link, the two frame boxes
+on every page, empty slots, end-of-story alignment and the digest
+of the full placement. 1.x caps an added-page chain at 16 extra
+sheets. Use the smaller shared suite to compare hosts. The large
+cases compare successive native builds with identical limits.
+
+```sh
+python3 -B rust/migration/composed/chains.py "$out/stackflow-wasm" "$bin" \
+  --stack --macos-time --compare rust/migration/baseline/composed/stack-chains.ndjson
+```
+
+Omit `--macos-time` elsewhere. Add `--full` for 101 observations
+after five warmups. The [starting measurements](baseline/composed/stack-chains.ndjson)
+at `27efd3a2a` use two counted compositions after the five warmups.
+Use this run for placement and allocation checks only.
+
+| Sheets | Paragraph requests | Requested bytes | Hard break requests | Requested bytes |
+| ---: | ---: | ---: | ---: | ---: |
+| 100 | 35,930 | 5,707,711 | 24,479 | 3,754,453 |
+| 500 | 180,448 | 28,279,425 | 122,993 | 18,226,756 |
+| 1,000 | 361,092 | 57,011,678 | 246,132 | 36,716,449 |
+| 5,000 | 1,806,119 | 282,348,000 | 1,231,152 | 186,805,176 |
