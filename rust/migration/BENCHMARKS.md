@@ -3644,3 +3644,35 @@ bytes fall 93.2%. Resident memory sampled after adoption falls from
 ZIP validation and does not isolate the working set of the constructor.
 These measurements exclude creating the caller's chapter objects,
 parsing Word or IDML and subsequent composition.
+
+### Saving converted Adobe books (#2471)
+
+Run the delivery controls above first, then time only `createBundle` on
+the retained converted result. Require the exact 34 original 1.x import
+result digests, including chapter text, resources, fonts and findings.
+The sample is eight independent document models under four policies
+and two deliveries with assets. The two configurations produce 55
+chapters in 138 member paths across the 34 books. All 34 expanded
+outputs agree between backends, including manifests and warnings.
+No generated thumbnail is requested.
+
+```sh
+books=$(mktemp -d)
+for k in wasm native; do
+    POSTEXT_ENGINE="$k" POSTEXT_THREADS=1 node rust/migration/idml/books.mjs \
+        "$folder/$k" "$books/$k" > "$books/$k.json"
+done
+diff -rq "$books/wasm" "$books/native"
+```
+
+101 calls per case, p50 / p95 / p99 in ms. The harness asserts
+identical bytes across calls within each process and checks the
+original model projection again after saving.
+
+| Case | [.postext via WASM](baseline/idml/books-wasm.json) | [.postext via N-API](baseline/idml/books-native.json) | Bytes |
+| --- | ---: | ---: | ---: |
+| Reference auto | .688 / 1.656 / 2.850 | .521 / .757 / 1.000 | 6,981 |
+| Book flow | .563 / .626 / .779 | .417 / .457 / .767 | 6,980 |
+| Magazine pages | .517 / .581 / .792 | .396 / .906 / 1.152 | 5,036 |
+| Delivery with font | 10.841 / 13.240 / 15.579 | 8.848 / 9.299 / 10.637 | 148,680 |
+| Delivery with links | .144 / .152 / .188 | .116 / .125 / .175 | 2,508 |

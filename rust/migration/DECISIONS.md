@@ -1644,3 +1644,30 @@ manifest size on emission rather than encoding it just to discard it.
 Preserve existing provider behavior, including the original preset
 bytes for existing documents. Benchmark identical bytes in all saved
 editions before routing a production importer through the new API.
+
+## 069 · Treat editable IDML conversion as an independent operation
+
+**Accepted.** #2471, #2443. Reading an Adobe document, planning an
+editable Postext book, creating the project and paginating the resulting
+edition have separate correctness gates. Start from the immutable
+authoring model. Choose included stories and an explicit or inferred
+layout using the existing reading order, frame geometry and effective
+styles. Join continued and kept threads in a conversion-local view.
+Never mutate a caller's IDML or reparse serialized JSON to perform layout.
+
+Keep typed options, chapters, losses, style mappings, counts, links and
+font usage. Use the existing extensible Postext configuration and resource
+values at the project boundary. Read links and fonts from caller-provided
+data or an explicitly selected delivery. Batch diagnostics by stable
+finding ID and preserve the original 1.x message, counts, examples and
+severity order for adapters. Preserve editable constructs wherever the
+format allows it. A supported import may legitimately have a lossy verdict.
+
+Share project adoption with Word through decision 068. Share the Markdown
+writer and chapter file naming where rules coincide. A caller can inspect
+losses before saving, compose a project immediately or request the ZIP.
+Validate every import field against both independent reader controls.
+Compare the saved preset, warnings, every path and payload separately,
+including changes between imported resource objects and the bundle
+planner's final paths. A correct saved manifest alone cannot establish
+the fidelity of a newly composed page.
