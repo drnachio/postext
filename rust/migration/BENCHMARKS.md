@@ -4724,3 +4724,24 @@ The centered frame adds ten allocations and 2,618 requested bytes.
 The new page stores a view. An integration test also checks pointer
 identity of the borrowed fragment. Do not infer a latency improvement
 from these noisy measurements.
+
+### Containing areas of stacks and rows (#2474)
+
+Use the [capitals recipe](#capitals-in-composed-paragraphs-2444-2474)
+with `groupbox` in place of `caps`. The [pinned projections](baseline/composed/groupbox.sha256)
+cover 36 cases and 48 pages. Both 1.x paths agree on every field.
+The Rust spread layout at `c573b48f7` matches 3/36 complete cases
+and 54/77 line break arrays. There are 292 open comparisons across
+the 36 cases. Most start at a member which should inherit the
+declared group area. Other cases include elastic groups, pins,
+local anchors, grid cells, row growth, spreads and writing axes.
+
+| Control | [1.x WASM](baseline/composed/groupbox-wasm.ndjson) | [1.x Node native](baseline/composed/groupbox-native.ndjson) | [Rust before](baseline/composed/groupbox-rust.ndjson) | Requests / bytes p50 |
+| --- | ---: | ---: | ---: | ---: |
+| Placement | 1.3335 / 38.3799 / 58.9721 | 1.7262 / 35.6004 / 41.1508 | .0772 / .2687 / 1.8034 | 604 / 186,469 |
+| Grid cell | 5.0412 / 60.8315 / 104.1824 | 1.5885 / 75.1555 / 94.5642 | .2106 / 3.7142 / 15.7156 | 604 / 186,469 |
+| First side | 2.2666 / 59.8825 / 103.1886 | 2.2148 / 45.3959 / 78.7653 | .1875 / 7.6818 / 22.1510 | 641 / 186,689 |
+
+Five warmups and 101 observations. Wall times are p50 / p95 / p99
+in ms. Video encoding and compilation ran concurrently on the host.
+Preserve the raw samples for attribution. Avoid speed comparisons.

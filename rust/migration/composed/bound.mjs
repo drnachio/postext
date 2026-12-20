@@ -61,6 +61,9 @@ if (process.argv.includes('--objects')) {
 } else if (process.argv.includes('--spreads')) {
   const { run } = await import('./spreads.mjs');
   run(p,src,assets);
+} else if (process.argv.includes('--groupbox')) {
+  const { run } = await import('./groupbox.mjs');
+  run(p,src,assets);
 } else if (process.argv.includes('--spacing')) {
   const { run } = await import('./spacing.mjs');
   run(p,src,assets);

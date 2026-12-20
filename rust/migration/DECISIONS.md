@@ -2079,3 +2079,18 @@ Negative pulls, nonpositive row heights and nested layouts without a
 proven bound keep the complete algorithm. A page break still checks
 cancellation. Require an unchanged full projection and fresh-build
 equivalence before accepting performance results.
+
+## 087 · Resolve a group's own area before measuring its children
+
+A stack or row with an explicit placement or grid cell establishes
+an area for its unpositioned members. A member with a grid cell or
+an explicit placement keeps the page's area. A reference to the
+group itself uses its own box. Later references to a group without
+a box use the union of the final member rectangles.
+
+Keep a group without a declared box elastic. Its starting position
+comes from the first unpinned member and it has a page limit. Empty
+space on the page does not count as distributable space in the group.
+Apply any gutter constraint before using a member's width to shape
+text or referring to the member from another frame. Preserve the
+authored frame order and configuration pointers throughout.
