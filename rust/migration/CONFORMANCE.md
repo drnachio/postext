@@ -4273,3 +4273,31 @@ to 39 matches / 1424 differences and 30 matches / 1816 differences.
 The old object result and the two open vertical spread cases persist.
 The fixtures do not establish parity for independently styled separator
 runs, every chapter opener or every publication format.
+
+### Chapter separators and running titles
+
+In `4736c4274`, [ADR 105](DECISIONS.md#105--record-the-purpose-of-each-separator-in-the-pagination-pass)
+preserves every observed field of the 104 pinned chapter cases on the
+direct Rust path. Both original hosts agree on 605 page labels and
+running text, 142 forced separators, 90 extra parity blanks, 256
+headings, 374 paragraphs and their 630 page-indexed UTF-16 ranges.
+A forced blank keeps the previous running chapter. A parity blank can
+adopt the following chapter. This restores all four remaining counter
+cases from #2486. The 84 counter documents now match on all 181 pages
+and 364 source spans including the 121 marker measurements.
+
+The [native tests](../crates/engine/tests/chapter_breaks.rs) cover
+opening exceptions, progress snapshots, empty sheets, physical parity,
+running marks, edits and page limits. The probe checks both directions
+of each edit against a fresh view. See [measurements and damage](BENCHMARKS.md#chapter-separators-and-local-changes).
+The original `PageBreak` expectation caught a regression during
+development. That assertion remains in place. The separate
+`ParagraphStyle::force_separator` flag carries the extra instruction.
+
+The 187 folio controls and the 100, 500, 1000 and 5000 page books
+still agree. The 61-document primary, alias and named-font checks retain
+25, 39 and 30 complete matches with 3379, 1424 and 1816 differences
+respectively. The object checks retain 48 matches and 44 differences.
+Neither the two known vertical spread disagreements nor the outstanding
+discrepancies in named frames count as passes. Both current host
+backends also pass 451 selected existing TypeScript checks each.

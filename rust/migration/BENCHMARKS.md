@@ -5895,3 +5895,41 @@ does less work on the direct path because the second sheet is absent.
 | grow | 1.475/65.900/100.355 | 1.708/58.433/87.178 | 0.177/0.239/0.281 | 1408/231057 |
 | nested | 2.461/79.257/105.924 | 3.272/60.361/88.634 | 0.221/13.923/48.181 | 2805/447785 |
 | turn-grid | 76.774/210.433/235.611 | 58.334/231.457/327.493 | 0.247/18.292/50.998 | 3404/535292 |
+
+### Chapter separators and local changes
+
+Use the [separator protocol](#forced-separators-before-distinguishing-blank-pages-2487)
+with `--measure --edits`. At `4736c4274` the direct engine returns
+all 605 pages, including the 299-page book. [Replay the measured
+rows](results/composed/chapter-breaks-load.ndjson) without timing
+anything on the reader's machine.
+
+```sh
+python3 -B rust/migration/composed/counters.py --breaks rust/migration/results/composed/chapter-breaks-load.ndjson
+```
+
+The [earlier development run](results/composed/chapter-breaks-prototype.ndjson)
+used separate enum cases for mandatory blanks. That changed an
+existing API expectation. The committed representation keeps the
+public side unchanged and adds a flag. All 104 projections, edit
+transitions and median allocation counts agree between these runs.
+The final executable ran while the load average exceeded 300. Keep
+the results separate. In particular the 35.15 s of wall time for
+the contended executable included only 3.85 s user and 0.12 s system
+time. Peak RSS was 22888448 bytes, versus 25460736 for the prototype.
+
+| Book operation | Earlier p50/p95/p99 ms | Contended p50/p95/p99 ms | Requests/bytes | Damage |
+|---|---|---|---|---|
+| Fresh composition | 9.255/16.939/21.249 | 82.947/190.005/302.848 | 44218/13022317 | 299 pages |
+| Retained composition | 4.830/9.765/15.835 | 32.557/135.340/195.480 | 31547/11607224 | Same source |
+| Local word | 0.0045/0.0140/0.0424 | 0.0045/0.0331/0.0599 | 128/16746 | 1 page |
+| Chapter name | 2.1538/3.1118/3.6376 | 15.8345/82.4930/107.7278 | 24403/4061049 | 3 pages |
+| Remove a break | 2.5168/3.4495/3.9362 | 22.6361/123.4868/142.7836 | 27266/7718144 | 297 pages and 2 removed |
+
+The word replacement reuses the rest of the publication. The two
+structural changes still run a publication pass. The last change
+also modifies the printed total on surviving pages. A small final
+damage list alone does not measure work avoided. The numbers support
+low cost for this short local edit and show why the level of system
+contention and the cost of updating references must be reported.
+Keep the publication cases open for further work under #2446.
