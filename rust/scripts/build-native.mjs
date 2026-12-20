@@ -9,7 +9,8 @@
 // zero-config fallback everywhere).
 
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, statSync } from 'node:fs';
+import { publishNative } from './publish-native.mjs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -57,7 +58,7 @@ if (!existsSync(builtPath)) {
 const outDir = join(root, 'native');
 mkdirSync(outDir, { recursive: true });
 const outFile = join(outDir, `postext_native.${platformArchFor(targetTriple)}.node`);
-copyFileSync(builtPath, outFile);
+publishNative(builtPath, outFile);
 
 const sizeKB = (statSync(outFile).size / 1024).toFixed(1);
 console.log(`${outFile} (${sizeKB} KiB)`);
