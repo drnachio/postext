@@ -575,3 +575,76 @@ fn word_review_requires_a_usable_map_and_never_treats_the_book_as_an_output_fold
     assert!(out.status.success());
     assert_eq!(Document::from_bundle(&out.stdout).unwrap().chapter_count(), 1);
 }
+
+#[test]
+fn idml_bytes_files_and_named_companions_are_available_without_a_runtime() {
+    use postext::engine::publication::idml::{self, Package};
+    let temp = tempdir().unwrap();
+    let dir = temp.path();
+    let api = client(dir);
+    let source = b"# First\n\nOpen the [manual](https://example.org/).\n\nSecond leaf.";
+    fs::write(dir.join("story.md"), source).unwrap();
+    let args = [
+        "idml",
+        "story.md",
+        "--lines",
+        "reflow",
+        "--text",
+        "frames",
+        "--spreads",
+        "single",
+        "--conditions",
+        "active",
+        "--json",
+    ];
+    let result = json(run(dir, &args, &[]), 0);
+    let record = &result["outputs"][0];
+    assert_eq!(record["kind"], "idml");
+    assert_eq!(record["path"], "story.idml");
+    assert_eq!(record["pages"], 1);
+    let file = fs::read(dir.join("story.idml")).unwrap();
+    let command =
+        api.idml("story.md").lines("reflow").text("frames").spreads("single").conditions("active").bytes().unwrap();
+    assert_eq!(file, command);
+    let model = idml::Document::read(&file).unwrap();
+    assert_eq!(model.layout.pages().count(), 1);
+    assert!(model.stories.values().any(|s| s.plain_text().contains("Second leaf.")));
+    let out = run(dir, &["idml", "-", "-o", "-"], source);
+    assert!(out.status.success());
+    assert_eq!(Package::open(&out.stdout).unwrap().mimetype(), Some(idml::MIMETYPE));
+    let target = dir.join("story.md");
+    json(run(dir, &["idml", "story.md", "--out", "story.md", "--json"], &[]), 1);
+    assert_eq!(fs::read(target).unwrap(), source);
+    for tail in [
+        vec!["--images", "external"],
+        vec!["--text", "loose"],
+        vec!["--spreads", "both"],
+        vec!["--lines", "other"],
+        vec!["--conditions", "missing"],
+        vec!["--images", "link", "-o", "-"],
+        vec!["--fonts", "-o", "-"],
+    ] {
+        let mut args = vec!["idml", "-", "--json"];
+        args.extend(tail);
+        json(run(dir, &args, source), 2);
+    }
+    let png = include_bytes!("../../postext/src/__tests__/raster/fixtures/src.png");
+    fs::write(dir.join("spot.png"), png).unwrap();
+    fs::write(dir.join("art.md"), "Before.\n\n![A picture](spot.png)\n\nAfter.").unwrap();
+    let linked = json(run(dir, &["idml", "art.md", "--images", "link", "--json"], &[]), 0);
+    let outputs = linked["outputs"].as_array().unwrap();
+    assert_eq!(outputs.len(), 2, "{linked}");
+    let sidecar = Path::new(outputs[0]["path"].as_str().unwrap());
+    let relative = sidecar.strip_prefix(".").unwrap_or(sidecar);
+    assert_eq!(relative, Path::new("Links/spot.png"));
+    let archive = fs::read(dir.join("art.idml")).unwrap();
+    let pkg = Package::open(&archive).unwrap();
+    assert!(
+        pkg.names().filter(|n| n.starts_with("Spreads/")).any(|n| pkg
+            .text(n)
+            .unwrap()
+            .unwrap()
+            .contains(r#"LinkResourceURI="file:Links/spot.png""#))
+    );
+    assert_eq!(fs::read(dir.join(sidecar)).unwrap(), png);
+}

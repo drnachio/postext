@@ -235,3 +235,31 @@ def test_compact_archive_survives_independent_edits_and_rejects_stale_handles(li
             s.compact_info(new)
         assert s.summary()["revision"] == s.revision == 1
     assert b"__proto__" in field
+
+
+def test_idml_requires_the_current_pages_and_separates_fonts(library):
+    with library.session() as s:
+        assert "idml" in s.capabilities()["formats"]
+        assert "idml" not in s.capabilities()["manuscriptFormats"]
+        face = FONT.read_bytes()
+        s.register_font(face, family="EB Garamond", redistributable=True)
+        s.open("A leaf.\n\nThe next leaf.")
+        with pytest.raises(SessionError):
+            s.export("idml")
+        s.compose()
+        standard = s.export("idml")
+        assert not s.companions()
+        with zipfile.ZipFile(io.BytesIO(standard)) as pkg:
+            assert pkg.namelist()[0] == "mimetype"
+            assert pkg.read("mimetype") == b"application/vnd.adobe.indesign-idml-package"
+            assert b"Stories/" in pkg.read("designmap.xml")
+        policy = {"lineBreaks": "reflow", "text": "frames", "spreads": "facing"}
+        other = s.export("idml", idml=policy, embedFonts=True)
+        assert other != standard
+        assert s.companions()[0]["name"].startswith("Document fonts/")
+        assert s.companion(0) == face
+        with pytest.raises(SessionError):
+            s.export("idml", idml={"images": "external"})
+        assert s.companion(0) == face
+        assert standard == s.export("idml")
+        assert not s.companions()

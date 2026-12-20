@@ -450,3 +450,57 @@ fn retained_archives_have_independent_generations_and_binary_queries() {
     assert_eq!(json(&mut h, json!({"op":"compactInfo","archive":3}), &[]), info);
     assert_eq!(json(&mut h, json!({"op":"summary"}), &[]), before);
 }
+
+#[test]
+fn idml_uses_a_snapshot_and_exposes_only_opted_in_font_companions() {
+    use postext_engine::publication::idml::Document;
+    let mut h = Host::default();
+    let caps = json(&mut h, json!({"op":"capabilities"}), &[]);
+    assert!(caps["formats"].as_array().unwrap().iter().any(|v| v == "idml"));
+    assert!(!caps["manuscriptFormats"].as_array().unwrap().iter().any(|v| v == "idml"));
+    json(&mut h, json!({"op":"font","family":"EB Garamond","redistributable":true}), ROMAN);
+    json(&mut h, json!({"op":"open","config":{"layout":{"layoutType":"single"}}}), b"A book.\n\nA second leaf.");
+    let export = json!({"op":"export","format":"idml"});
+    err(call(&mut h, export.clone(), &[]), "layout");
+    json(&mut h, json!({"op":"compose"}), &[]);
+    let first = call(&mut h, export.clone(), &[]);
+    assert_eq!(first.status, BINARY);
+    let doc = Document::read(&first.bytes).unwrap();
+    assert_eq!(doc.layout.pages().count(), 1);
+    let companions = json!({"op":"companions"});
+    assert_eq!(json(&mut h, companions.clone(), &[]), json!([]));
+    let req = json!({"op":"export","format":"idml","embedFonts":true,"idml":{
+        "images":"link","text":"frames","lineBreaks":"reflow","spreads":"single",
+        "originals":true,"inlineObjects":true,"forms":true,"styleNames":{"body":"Novel"}
+    }});
+    let next = call(&mut h, req.clone(), &[]);
+    assert_eq!(next.status, BINARY);
+    assert_ne!(first.bytes, next.bytes);
+    assert_eq!(next.bytes, call(&mut h, req, &[]).bytes);
+    let files = json(&mut h, companions.clone(), &[]);
+    assert_eq!(files.as_array().unwrap().len(), 1);
+    assert!(files[0]["name"].as_str().unwrap().starts_with("Document fonts/"));
+    let font = call(&mut h, json!({"op":"companion","index":0}), &[]);
+    assert_eq!(font.bytes, ROMAN);
+    for value in [
+        json!(false),
+        json!({"frames":true}),
+        json!({"images":"linked"}),
+        json!({"lineBreaks":4}),
+        json!({"forms":1}),
+        json!({"text":"x"}),
+        json!({"spreads":"half"}),
+        json!({"styleNames":{"body":false}}),
+    ] {
+        err(call(&mut h, json!({"op":"export","format":"idml","idml":value}), &[]), "configuration");
+    }
+    err(call(&mut h, json!({"op":"export","format":"epub","idml":{}}), &[]), "configuration");
+    err(call(&mut h, json!({"op":"export","format":"idml","images":"link"}), &[]), "configuration");
+    assert_eq!(files, json(&mut h, companions.clone(), &[]));
+    json(&mut h, json!({"op":"edit","revision":0,"chapter":0,"start":0,"end":1,"unit":"utf8"}), b"The");
+    assert_eq!(json(&mut h, companions, &[]), json!([]));
+    let edited = call(&mut h, export, &[]);
+    assert_eq!(edited.status, BINARY);
+    assert_ne!(edited.bytes, first.bytes);
+    assert!(Document::read(&edited.bytes).unwrap().stories.values().any(|s| s.plain_text().contains("The book.")));
+}

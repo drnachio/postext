@@ -44,6 +44,8 @@ class DesignIdmlCommands(Runner):
         images: Optional[str] = None,
         lines: Optional[str] = None,
         spreads: Optional[str] = None,
+        text: Optional[str] = None,
+        conditions: Optional[str] = None,
         fonts: Optional[bool] = None,
         **options: "Unpack[IdmlOptions]",
     ) -> Report:
@@ -54,10 +56,13 @@ class DesignIdmlCommands(Runner):
         it in ``Links/``); ``lines``: ``keep`` (lines as Postext broke them,
         default) or ``reflow`` (left to InDesign's composer); ``spreads``:
         ``facing`` or ``single`` (default: facing for mirrored margins);
+        ``text`` selects a shared ``thread`` or independent ``frames``.
+        ``conditions="active"`` requests the current composition.
         ``fonts=True`` writes the font files beside the package, in
         ``Document fonts/``. Linked pictures and fonts need a file ``out``.
         """
         own = opt("images", images) + opt("lines", lines) + opt("spreads", spreads) + flag("fonts", fonts)
+        own += opt("text", text) + opt("conditions", conditions)
         return self._book_command("idml", book, own, options, Report, out=out)
 
     def import_idml(

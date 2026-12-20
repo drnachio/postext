@@ -301,7 +301,7 @@ pub fn build(
         project.add(name.clone(), data)?;
         preset["thumbnail"] = name.into();
     }
-    if let Some(dir) = args.get("fonts") {
+    if let Some(dir) = args.get("fonts").filter(|_| args.command != "idml") {
         let mut families = BTreeMap::<String, Vec<Value>>::new();
         input::fonts(dir, |file, desc, data| {
             let path = format!("fonts/{file}");

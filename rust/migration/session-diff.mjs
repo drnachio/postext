@@ -79,6 +79,15 @@ const cases={
   equations:[font,header,[{op:'open',config},'equations'],compose,first,
     [equation],[{...equation,fragment:1}],[{...digit,op:'preview'},'digit'],[digit,'digit'],
     [equation],[{...equation,revision:1}],first,[{op:'diagnostics'}]],
+  idml:[[{...font[0],redistributable:true},'face'],[{...header[0],redistributable:true},'title'],
+    [{op:'open',config},'example'],[{op:'export',format:'idml'}],compose,
+    [{op:'export',format:'idml'}],[{op:'companions'}],[{op:'exportDiagnostics'}],
+    [{op:'export',format:'idml',embedFonts:true,idml:{text:'frames',lineBreaks:'reflow',spreads:'facing'}}],
+    [{op:'companions'}],[{op:'companion',index:0}],[{op:'export',format:'idml',idml:{images:'invalid'}}],
+    [{op:'export',format:'idml',maxBytes:48}],[{op:'companion',index:0}]],
+  idmlBook:[font,header,[{op:'open'},'book'],compose,[{op:'export',format:'idml'}],
+    [{op:'export',format:'idml',idml:{images:'link',spreads:'single'}}],[{op:'companions'}],[{op:'exportDiagnostics'}]],
+  idmlMath:[font,header,[{op:'open',config},'equations'],compose,[{op:'export',format:'idml'}]],
   wordFonts:[[{...font[0],redistributable:true},'face'],[{...header[0],redistributable:true},'title'],
     [{op:'open',config},'example'],[{op:'export',format:'docx'}],
     [{op:'export',format:'docx',embedFonts:false}],compose,
@@ -164,6 +173,16 @@ assert.deepEqual(reference.archive[15],reference.archive[18]);
 for(const i of [16,17])assert.deepEqual(decode(reference.archive[i]),data.archive);
 for (const index of [3,6]) assert.ok(decode(reference.wordFonts[index]).includes('word/fonts/font1.odttf'));
 for (const index of [4,8]) assert.equal(decode(reference.wordFonts[index]).includes('.odttf'),false);
+assert.equal(reference.idml[3].failure,'layout');
+assert.deepEqual(reference.idml[6],[]);
+assert.equal(reference.idml[11].failure,'configuration');
+assert.equal(reference.idml[12].failure,'limit');
+assert.ok(reference.idml[9][0].name.startsWith('Document fonts/'));
+assert.deepEqual(decode(reference.idml[10]),decode(reference.idml[13]));
+for(const pkg of [reference.idml[5],reference.idml[8],reference.idmlBook[4],reference.idmlBook[5],reference.idmlMath[4]]){
+  assert.ok(decode(pkg).includes('designmap.xml'));
+  assert.ok(decode(pkg).includes('Stories/Story_'));
+}
 for (const index of [3,5]) assert.ok(decode(reference.wordBook[index]).includes('word/fonts/font1.odttf'));
 for (const index of [3,4,7]) assert.ok(decode(reference.word[index]).includes('customXml/item1.xml'));
 assert.equal(reference.word[5].failure,'layout');
@@ -221,7 +240,7 @@ assert.equal(reference.edit[14].failure,'stale-revision');
 assert.equal(reference.book[15].failure,'unsupported');
 for(const [group,items] of Object.entries(reference)){
   for(const [i,v] of items.entries()) {
-    if (v?.failure && !(group==='archive'&&archiveFailures.includes(i) || group==='equations'&&i===9 || group==='book'&&i===15 || group==='edit'&&[11,14].includes(i) || group==='citations'&&i===4 || group==='word'&&[5,10].includes(i))) {
+    if (v?.failure && !(group==='archive'&&archiveFailures.includes(i) || group==='equations'&&i===9 || group==='book'&&i===15 || group==='edit'&&[11,14].includes(i) || group==='citations'&&i===4 || group==='word'&&[5,10].includes(i) || group==='idml'&&[3,11,12].includes(i))) {
       throw Error(group+' reply '+i+' failed: '+JSON.stringify(v));
     }
   }

@@ -238,6 +238,10 @@ class Session:
         Use "docx" for book styles, "docx-semantic" for neutral styles
         or "docx-facsimile" for composed pages. Word files include the
         original Markdown unless word={"includeSource": False} is set.
+
+        Use "idml" after compose(). Choose idml={"images": "link"}
+        for separate pictures or embedFonts=True for redistributable
+        font files. Read these with companions() and companion(index).
         """
         return self.request("export", format=format, **options)
 

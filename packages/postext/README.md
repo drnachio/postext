@@ -43,6 +43,11 @@ async function firstPage(module: WebAssembly.Module, book: Uint8Array) {
 }
 ```
 
+After composition, `session.export('idml')` returns editable InDesign
+pages as a `Uint8Array`. Set `{ idml: { images: 'link' } }` to collect
+pictures separately. Read their relative names with `session.companions()`
+and retrieve the bytes with `session.companion(index)`.
+
 ## Quick Example
 
 ```ts

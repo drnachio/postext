@@ -19,7 +19,7 @@ export type Position = {chapter: number} & ({ utf8: number } | { utf16: number }
 export type SourceRange = { chapter: number; start: Offset; end: Offset };
 export type Affinity = 'upstream' | 'downstream';
 export type Writing = 'horizontal-tb' | 'vertical-rl' | 'vertical-lr';
-export type Format = 'pdf' | 'html' | 'html-flow' | 'epub' | 'epub-fixed' | 'svg' | 'png' | 'jpeg' | 'webp' | 'scorm' | 'brf' | 'pef' | 'jats' | 'bits' | 'docx' | 'docx-semantic' | 'docx-facsimile';
+export type Format = 'pdf' | 'html' | 'html-flow' | 'epub' | 'epub-fixed' | 'svg' | 'png' | 'jpeg' | 'webp' | 'scorm' | 'brf' | 'pef' | 'jats' | 'bits' | 'docx' | 'docx-semantic' | 'docx-facsimile' | 'idml';
 /** Counts in a validated, retained PVDT v1 document. */
 export interface CompactInfo {
   /** Only valid in the creating session until close or successful replacement. */
@@ -315,6 +315,17 @@ export interface Diagnostic {
   page: number | null;
 }
 export interface ExportOptions {
+  /** IDML requires composed pages. Request standalone font companions with embedFonts. */
+  idml?: {
+    images?: 'embed' | 'link';
+    lineBreaks?: 'keep' | 'reflow';
+    text?: 'thread' | 'frames';
+    spreads?: 'auto' | 'single' | 'facing';
+    originals?: boolean;
+    forms?: boolean;
+    inlineObjects?: boolean;
+    styleNames?: Record<string, string>;
+  };
   /** Applies to all three Word designs. Only docx-facsimile requires composition. */
   word?: {
     /** Include the original Markdown and review map. Defaults to true. */

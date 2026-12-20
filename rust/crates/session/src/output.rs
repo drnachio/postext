@@ -1,3 +1,4 @@
+mod idml;
 #[cfg(feature = "pdf")]
 mod pdf;
 mod scholarly;
@@ -12,6 +13,7 @@ const FORMATS: &[(&str, Format)] = &[
     ("pdf", Format::Pdf),
     ("html", Format::Html),
     ("html-flow", Format::HtmlReflowable),
+    ("idml", Format::Idml),
     ("docx", Format::Docx),
     ("docx-semantic", Format::DocxSemantic),
     ("docx-facsimile", Format::DocxFacsimile),
@@ -123,6 +125,14 @@ pub fn export(session: &Session, req: &Value) -> Result<Publication> {
         options.word = word_options(req)?;
     } else if req.get("word").is_some() {
         return Err(bad("word format"));
+    }
+    if *format == Format::Idml {
+        options.idml = idml::decode(req)?;
+        // An IDML font companion is a standalone redistributable file.
+        // Match the CLI's explicit opt-in for these companions.
+        options.embed_fonts = false;
+    } else if req.get("idml").is_some() {
+        return Err(bad("idml format"));
     }
     if let Some(v) = req.get("metadata") {
         options.metadata = metadata(v)?;

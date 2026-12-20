@@ -68,6 +68,12 @@ omit `package`, then read `session.companions()` and fetch each file with
 `session.companion(index)`. Check `session.export_diagnostics()` before
 accepting the result. These calls use the loaded library in the same process.
 
+After `session.compose()`, `session.export("idml")` returns editable
+InDesign pages. With `idml={"images": "link", "text": "frames"}`, the
+pictures appear in `session.companions()` and each block is independent.
+Use `embedFonts=True` to collect eligible files for InDesign. Respect
+the relative names of companions when saving them beside the archive.
+
 Keep a session on the thread that opened it. Source offsets default to
 UTF-8 bytes for edits. Use `unit="utf16"` when exchanging code units with
 an editor. Pass the original revision on any delayed edit.
@@ -86,7 +92,7 @@ Every command of the command line is a function. Each runs the command with
 | `images(book, out="pages/", pages=…, pattern=…)` | `postext images` | `Report` |
 | `docx(book, out=…, variant=…)` | `postext docx` | `Report` |
 | `import_docx(docx, book=None, out=…, dry_run=…)` | `postext import-docx` | `ImportDocxReport` |
-| `idml(book, out=…, images=…, lines=…, spreads=…, fonts=…)` | `postext idml` | `Report` |
+| `idml(book, out=…, images=…, lines=…, spreads=…, text=…, conditions=…, fonts=…)` | `postext idml` | `Report` |
 | `import_idml(idml, out=…, layout=…, links=…, document=…)` | `postext import-idml` | `ImportIdmlReport` |
 | `pack(book, out=…)` / `unpack(bundle, out=…)` | `postext pack` / `unpack` | `Report` / `UnpackReport` |
 | `join(book, part or [parts], chapters=…, renames=…, dry_run=…)` | `postext join` | `JoinReport` |

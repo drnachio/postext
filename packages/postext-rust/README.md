@@ -104,7 +104,7 @@ and only discovers relative pictures below each Markdown file's directory.
 Use a project and a resource provider for other access policies.
 
 The initial commands are `info`, `check`, `pack`, `unpack`, `image`,
-`images`, `pdf`, `html`, `epub`, `scorm`, `jats`, `bits`, `docx`, `import-docx`, `brf` and `pef`. Single pages support SVG, PNG, JPEG
+`images`, `pdf`, `html`, `epub`, `scorm`, `jats`, `bits`, `docx`, `import-docx`, `idml`, `brf` and `pef`. Single pages support SVG, PNG, JPEG
 and lossless WebP. HTML and EPUB default to fixed pages. SCORM defaults
 to reflowable 2004. See `--help` for options. The native command set is
 under development. It rejects unsupported flags with exit status 2. A
@@ -113,6 +113,17 @@ failed operation returns 1. A problem selected by `--strict` or
 prints the command report. When combined with `-o -`, the report follows
 the raw bytes, as required by the existing clients. Omit `--json` when
 piping an artifact directly to a file.
+
+Use `postext-native idml book.postext -o book.idml` to publish the
+current composition. The writer normally keeps measured lines and
+threads running text across columns. Select `--text frames` for
+independent blocks, `--lines reflow` to let the receiving application
+break the lines or `--spreads single` to disable facing pages. Images
+are embedded by default. Give a filename when requesting linked pictures
+with `--images link` or redistributable font companions with `--fonts`.
+Use `--font-dir` to supply additional faces for composition. The native
+command currently accepts `--conditions active`. Documents that need
+all variants in one IDML must still use the existing 1.x workflow.
 
 Use `postext-native docx book.postext --variant formatted -o book.docx` for
 an editable book. `semantic` uses neutral styles. `facsimile` first
@@ -252,7 +263,7 @@ returns its report, and `.bytes()` returns the file instead.
 | `images(book)` `.out` `.pages` `.pattern` `.dpi` | `postext images` | `Report` |
 | `docx(book)` `.out` `.variant` `.embed_fonts` | `postext docx` | `Report` |
 | `import_docx(docx)` `.out` `.into_book` `.dry_run` | `postext import-docx` | `ImportDocxReport` |
-| `idml(book)` `.out` `.images` `.lines` `.spreads` `.fonts` | `postext idml` | `Report` |
+| `idml(book)` `.out` `.images` `.lines` `.spreads` `.text` `.conditions` `.fonts` | `postext idml` | `Report` |
 | `import_idml(idml)` `.out` `.layout` `.links` `.document` | `postext import-idml` | `ImportIdmlReport` |
 | `pack(book)` `.out` / `unpack(bundle)` `.out` | `postext pack` / `unpack` | `Report` / `UnpackReport` |
 | `join(book, part)` `.part` `.chapters` `.rename` `.dry_run` `.out` | `postext join` | `JoinReport` |

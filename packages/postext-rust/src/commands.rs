@@ -236,6 +236,10 @@ options!(Design {
 });
 
 options!(Idml {
+    /// One story through the running columns (`thread`) or separate blocks (`frames`).
+    text: text "text";
+    /// Use the selected composition (`active`) or request all conditional variants (`all`).
+    conditions: text "conditions";
     /// `embed` (inside the file, default) or `link` (beside it in `Links/`).
     images: text "images";
     /// `keep` (lines as Postext broke them, default) or `reflow` (left to

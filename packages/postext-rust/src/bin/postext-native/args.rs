@@ -13,6 +13,7 @@ postext-native COMMAND INPUT... [OPTIONS]
   pdf                            Publish a tagged or press-ready PDF
   html | epub | scorm            Publish a fixed or reflowable book
   docx                           Export an editable Word document
+  idml                           Export editable InDesign pages and stories
   import-docx FILE [BOOK]        Convert Word, or apply a returned review to its book
   jats | bits                    Export XML, figure files or a delivery archive
   brf | pef                      Transcribe a logical edition without print layout
@@ -30,6 +31,8 @@ Use -o PATH or -o - for the publication on stdout. --json appends a report.
 --math-code nemeth|latex  --duplex  --date YYYY-MM-DD
 --tag-set publishing|archiving|authoring  --jats-version 1.4|1.3  --bits-version 2.2|2.1
 --variant semantic|formatted|facsimile (docx)  --no-embed-fonts  --no-include-source
+--images embed|link  --lines keep|reflow  --text thread|frames (idml)
+--spreads single|facing  --fonts (collect redistributable IDML faces)
 --template FILE  --report  --no-split  --no-auto-thumbnail  --dry-run (review)
 --citation-style configured|numbered (default configured)
 --profile none|pmc|scielo  --math mathml+tex|mathml|tex  --references both|element|mixed
@@ -66,6 +69,9 @@ fn option(command: &str, key: &str) -> Option<Kind> {
             _ => None,
         };
     }
+    if command == "idml" && key == "fonts" {
+        return Some(Flag);
+    }
     if command == "unpack" {
         return (key == "force").then_some(Flag);
     }
@@ -88,6 +94,7 @@ fn option(command: &str, key: &str) -> Option<Kind> {
             | "description" | "date" | "rights",
         ) => Some(Value),
         ("pdf", "outlines" | "accessible" | "viewer-actions" | "page-negative") => Some(Flag),
+        ("idml", "images" | "lines" | "spreads" | "text" | "title" | "conditions") => Some(Value),
         ("docx", "embed-fonts" | "include-source") => Some(Flag),
         ("jats" | "bits", "with-pdf") => Some(Flag),
         ("image", "page") | ("images", "pages" | "pattern") => Some(Value),
@@ -135,6 +142,7 @@ impl Args {
                 | "brf"
                 | "pef"
                 | "docx"
+                | "idml"
                 | "import-docx"
                 | "jats"
                 | "bits"
@@ -215,6 +223,10 @@ impl Args {
                 return Err(Failure::usage("Expected a comma-separated list of problem names for --fail-on"));
             }
             out.fail_on = names;
+        }
+        if command == "idml" && out.get("out") == Some("-") && (out.flag("fonts") || out.get("images") == Some("link"))
+        {
+            return Err(Failure::usage("Linked pictures and font companions require an IDML output filename"));
         }
         if command == "docx" && !matches!(out.word_design(), "semantic" | "formatted" | "facsimile") {
             return Err(Failure::usage("Expected --variant semantic, formatted or facsimile"));

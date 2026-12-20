@@ -122,7 +122,7 @@ def test_design_round_trip(client, book, tmp_path):
 
 def test_idml_and_import_idml(client, book, tmp_path):
     out = tmp_path / "b.idml"
-    r = client.idml(book, out=out, lines="reflow", spreads="single")
+    r = client.idml(book, out=out, lines="reflow", spreads="single", text="thread", conditions="active")
     assert r.ok and r.output and r.output.kind == "idml" and r.output.pages == 3
     assert zipfile.is_zipfile(out)
     assert client.idml_bytes(book)[:2] == b"PK"

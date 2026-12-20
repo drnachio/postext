@@ -164,6 +164,35 @@ fn settings(args: &Args) -> Result<ExportOptions> {
         quality: args.number("quality", 1, 100, 90)?,
         ..Default::default()
     };
+    if args.command == "idml" {
+        use postext::engine::publication::idml::{LineBreaks, Spreads, TextMode};
+        options.embed_fonts = args.flag("fonts");
+        options.idml.originals = true;
+        options.idml.link_images = match args.get("images") {
+            None | Some("embed") => false,
+            Some("link") => true,
+            _ => return Err(Failure::usage("--images takes embed or link")),
+        };
+        options.idml.line_breaks = match args.get("lines") {
+            None | Some("keep") => LineBreaks::Keep,
+            Some("reflow") => LineBreaks::Reflow,
+            _ => return Err(Failure::usage("--lines takes keep or reflow")),
+        };
+        options.idml.text = match args.get("text") {
+            None | Some("thread") => TextMode::Thread,
+            Some("frames") => TextMode::Frames,
+            _ => return Err(Failure::usage("--text takes thread or frames")),
+        };
+        options.idml.spreads = match args.get("spreads") {
+            None => Spreads::Auto,
+            Some("single") => Spreads::Single,
+            Some("facing") => Spreads::Facing,
+            _ => return Err(Failure::usage("--spreads takes single or facing")),
+        };
+        if !matches!(args.get("conditions"), None | Some("active")) {
+            return Err(Failure::usage("This writer exports the current composition. Use --conditions active"));
+        }
+    }
     if matches!(args.command.as_str(), "brf" | "pef") {
         options.braille.code = match args.get("code") {
             None => None,
@@ -245,6 +274,7 @@ pub fn publish(book: &Book, view: &Snapshot, args: &Args, report: &mut Report) -
     };
     let (format, ext) = match args.command.as_str() {
         "pdf" => (Format::Pdf, "pdf"),
+        "idml" => (Format::Idml, "idml"),
         "html" => (if fixed { Format::Html } else { Format::HtmlReflowable }, "html"),
         "epub" => (if fixed { Format::EpubFixed } else { Format::Epub }, "epub"),
         "scorm" => (Format::Scorm, "zip"),

@@ -218,6 +218,18 @@ The corresponding TypeScript and Python queries are
 about unavailable grades, unsupported symbols and formulas that require
 transcription. The BRF and PEF encoders receive explicit dates only.
 
+IDML consumes the most recent composition. Use
+`{"op":"export","format":"idml","idml":{"lineBreaks":"keep","text":"thread"}}`.
+The alternative values are `reflow` and `frames`. Set `spreads` to
+`auto`, `single` or `facing` and `images` to `embed` or `link`. Other
+optional settings are `forms`, `originals`, `inlineObjects` and a
+`styleNames` mapping from role to style name. IDML font collection
+requires top-level `embedFonts: true`, permission in the descriptor and
+editable embedding rights. Use `companions` and `companion` for the
+resulting `Links/` and `Document fonts/` files. Unknown settings or
+unrecognized values fail before writing. A failed operation retains
+the companions of the last successful export. An edit clears them.
+
 Word exports use `docx` for book styles, `docx-semantic` for neutral
 styles and `docx-facsimile` for composed pages. The two flow designs
 work before composition. By default **the file includes the original

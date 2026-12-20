@@ -150,7 +150,9 @@ def test_design_idml_and_build_args():
         "--fonts": True,
         "--design": "d.postext",
     }
-    client.idml_bytes("book/", fonts=False)
+    client.idml_bytes("book/", fonts=False, text="frames", conditions="active")
+    assert calls.options()["--text"] == "frames"
+    assert calls.options()["--conditions"] == "active"
     assert calls.calls[-1][2] is True and "--no-fonts" in calls.calls[-1][1]
     client.build("book/", idml="b.idml", idml_images="embed", idml_lines="keep", idml_spreads="facing", idml_fonts=True, docx="b.docx")
     o = calls.options()

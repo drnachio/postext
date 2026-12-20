@@ -2778,3 +2778,23 @@ and reopening with the Rust reader. This cannot establish 1.x layout
 parity or how InDesign will recompose the book. Conditional variants,
 specialized production layers, conversion to editable Postext projects
 and application round trips still need independent gates under #2471.
+
+### Native IDML command and session parity
+
+With the default release session modules the differential now covers
+60 sessions, 499 replies and 3,345,989 binary bytes. Node N-API, the
+standalone WASM module, Python, Chromium and a Web Worker agree exactly.
+The new cases export a project, Markdown and scientific content. They
+verify the requirement for a composed revision, the archive directory,
+policy changes, standalone font permission, rejected options and byte
+limits. The comparison explicitly checks that a failed export did not
+discard the last successful font companion. The protocol tests also
+edit the source and verify both the new text and the loss of stale
+companions.
+
+The native executable tests run without PATH. The CLI writes a
+one-file publication on stdout and places linked images beside named
+output. The test compares the link URI inside the package with the
+actual file and original picture bytes. The SDK command client and
+the direct binary write the same file. These checks cover active
+compositions. They do not prove all conditional variants are present.
