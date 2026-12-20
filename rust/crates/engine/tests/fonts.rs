@@ -185,3 +185,61 @@ fn the_vertical_axis_uses_the_cjk_ink_in_the_resolved_face() {
     assert_eq!(fonts.get(sans).unwrap().central_baseline(), 0.381);
     assert_eq!(fonts.get(latin).unwrap().central_baseline(), 0.38);
 }
+
+#[test]
+fn matching_keeps_registration_order_slant_and_weight_precedence() {
+    let mut fonts = FontLibrary::new();
+    let data: Arc<[u8]> = LATIN.into();
+    for i in 0..53 {
+        fonts.register(format!("Other {i}"), data.clone()).unwrap();
+    }
+    for (family, weight, italic, bytes) in [
+        ("Essay", 600, false, LATIN),
+        ("ESSAY", 400, false, LATIN),
+        ("Essay", 600, false, HEAVY),
+        ("EsSaY", 200, true, LATIN),
+        ("Essay", 800, true, HEAVY),
+        ("Árbol", 500, false, LATIN),
+    ] {
+        fonts.register(FontDescriptor::new(family).style(weight, italic), bytes).unwrap();
+    }
+    for family in ["Essay", " ESSAY ", "\"eSSay\"", "\u{2002}'essay' ", "Other 52", "missing", "Árbol", "árbol"] {
+        for weight in [0, 1, 199, 200, 300, 399, 400, 500, 599, 600, 700, 800, 900, 1000, u16::MAX] {
+            for italic in [true, false] {
+                let expected = fonts
+                    .iter()
+                    .filter(|(_, face)| {
+                        face.descriptor().family.eq_ignore_ascii_case(family.trim().trim_matches(['\'', '"']))
+                    })
+                    .min_by_key(|(_, face)| {
+                        let d = face.descriptor();
+                        (d.italic != italic, d.weight.abs_diff(weight))
+                    })
+                    .map(|(id, _)| id);
+                assert_eq!(fonts.select(family, weight, italic), expected, "{family} {weight} {italic}");
+            }
+        }
+    }
+}
+
+#[test]
+fn repeated_fallback_names_leave_room_for_the_last_distinct_script() {
+    use postext_engine::{Composer, Styles};
+    let mut fonts = FontLibrary::new();
+    for family in ["West", "Extra", "Latin", "Ignored"] {
+        fonts.register(family, LATIN).unwrap();
+    }
+    let east = fonts.register("East", JAPANESE).unwrap();
+    let other = fonts.register("Also East", JAPANESE).unwrap();
+    let mut style = (*Styles::for_document(&Document::markdown("text")).unwrap().body).clone();
+    style.text.family = "West".into();
+    style.text.fallback =
+        ["west", "Missing", "Extra", "'EXTRA'", "Latin", "West", "East", "Also East"].map(Arc::from).into();
+    let mut worker = Composer::new(fonts);
+    let p = worker.plain("A 日本語", &style, 1000.).unwrap();
+    assert!(!p.substituted);
+    assert!(p.lines[0].runs.iter().any(|r| r.font == east));
+    assert!(!p.lines[0].runs.iter().any(|r| r.font == other));
+    style.text.family = "Missing".into();
+    assert!(worker.plain("A 日本語", &style, 1000.).unwrap().substituted);
+}

@@ -354,9 +354,21 @@ impl FontLibrary {
     /// Match a named family. Prefer the requested slant, then the closest
     /// weight. A tie is resolved by registration order.
     pub fn select(&self, family: &str, weight: u16, italic: bool) -> Option<FontId> {
-        self.iter()
-            .filter(|(_, f)| f.descriptor.family.eq_ignore_ascii_case(family.trim().trim_matches(['\'', '"'])))
-            .min_by_key(|(_, f)| (f.descriptor.italic != italic, f.descriptor.weight.abs_diff(weight)))
-            .map(|(id, _)| id)
+        let name = family.trim().trim_matches(['\'', '"']);
+        let mut best = None;
+        for (id, face) in self.iter() {
+            let d = &face.descriptor;
+            if !d.family.eq_ignore_ascii_case(name) {
+                continue;
+            }
+            let rank = (d.italic != italic, d.weight.abs_diff(weight));
+            if rank == (false, 0) {
+                return Some(id);
+            }
+            if best.is_none_or(|(key, _)| rank < key) {
+                best = Some((rank, id));
+            }
+        }
+        best.map(|(_, id)| id)
     }
 }

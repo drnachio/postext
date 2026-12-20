@@ -18,6 +18,32 @@ impl TextStyle {
     }
 }
 
+// Keep the first distinct match for each fallback. Stop requesting
+// families as soon as the shaper's fixed-size stack has been filled.
+fn stack(
+    fonts: &crate::FontLibrary,
+    style: &TextStyle,
+    weight: u16,
+    italic: bool,
+    ids: &mut [FontId; MAX_FONT_STACK],
+) -> (usize, bool) {
+    let primary = fonts.select(&style.family, weight, italic);
+    let explicit = style.fallback.iter().map(AsRef::as_ref);
+    let registered = fonts.iter().map(|(_, f)| f.descriptor().family.as_ref());
+    let rest = explicit.chain(registered).filter_map(|family| fonts.select(family, weight, italic));
+    let mut n = 0;
+    for id in primary.into_iter().chain(rest) {
+        if !ids[..n].contains(&id) {
+            ids[n] = id;
+            n += 1;
+            if n == ids.len() {
+                break;
+            }
+        }
+    }
+    (n, primary.is_none())
+}
+
 impl Faces {
     pub fn new(worker: &mut Typesetter, style: &TextStyle) -> Result<Self> {
         let first =
@@ -29,28 +55,8 @@ impl Faces {
         let mut substituted = false;
         for slot in 0..4 {
             let (weight, slant) = style.variant(slot);
-            let mut n = 0;
-            let mut push = |id: FontId| {
-                if n < MAX_FONT_STACK && !ids[slot][..n].contains(&id) {
-                    ids[slot][n] = id;
-                    n += 1;
-                }
-            };
-            if let Some(id) = worker.fonts.select(&style.family, weight, slant) {
-                push(id)
-            } else {
-                substituted = true
-            }
-            for family in style.fallback.iter() {
-                if let Some(id) = worker.fonts.select(family, weight, slant) {
-                    push(id)
-                }
-            }
-            for (_, face) in worker.fonts.iter() {
-                if let Some(id) = worker.fonts.select(&face.descriptor().family, weight, slant) {
-                    push(id)
-                }
-            }
+            let (n, missing) = stack(&worker.fonts, style, weight, slant, &mut ids[slot]);
+            substituted |= missing;
             let mut faces = [FaceSlot::default(); MAX_FONT_STACK];
             for (dest, &id) in faces.iter_mut().zip(&ids[slot][..n]) {
                 *dest = worker.slot(id)?;

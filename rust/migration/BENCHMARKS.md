@@ -4523,3 +4523,41 @@ The heading cases still trail the warm 1.x hosts.
 | Nine lines | .386 / .435 / .439 | 562 / 109,435 |
 | Keep heading | .970 / .987 / 1.003 | 712 / 136,583 |
 | Two paragraphs and a heading | 1.010 / 1.026 / 1.033 | 811 / 250,756 |
+
+### Stop matching when the font stack is full (#2446, #2474)
+
+The differential fixtures deliberately stress family matching. The
+fixed alias run registers 30 extra family names using four Garamond
+faces per name. These numbers characterize that many-family workload.
+Do not extrapolate the ratios to a small font library, a long native
+book, a cold process or JavaScript bindings.
+
+Run the spacing, columns and figures commands above with `--measure`
+and `--capture` at `b82fbfa56` and after the change. The release
+profile times `Engine::compose` on the same document without JSON
+output in the timer. Five warmups and 101 samples per case. Read the
+[before](baseline/composed/font-stacks.ndjson) and
+[after](results/composed/font-stacks.ndjson) samples in ms. Both
+columns use p50 / p95 / p99. Median allocation count and requested
+bytes are unchanged across every row.
+
+| Control | Before | After |
+| --- | ---: | ---: |
+| Quotation | .3414 / .3764 / .3812 | .0486 / .0522 / .0549 |
+| Collapsed margins | .6289 / .6935 / .7315 | .0316 / .0326 / .0344 |
+| List crossing ten | 2.4933 / 2.6778 / 2.8040 | .0458 / .0470 / .0496 |
+| Nine lines | .3713 / .3968 / .4062 | .0475 / .0650 / .3246 |
+| Keep heading | 1.0117 / 1.0781 / 1.1393 | .0641 / .1591 / .1693 |
+| Two paragraphs and a heading | 1.1062 / 1.1252 / 1.1415 | .0982 / .1010 / .1052 |
+| Catalog only | .6749 / .7003 / .7118 | .0475 / .0504 / .0515 |
+| Figure fields | .6846 / .7869 / .8802 | .0624 / .0655 / .0664 |
+| Mixed language | .6455 / .6763 / .6995 | .0606 / .0611 / .0637 |
+
+A sampling profile of the heading probe identified repeated trimming
+inside the face scan and continued matching after four distinct slots
+were occupied. Normalize the requested name once, stop at the first
+exact rank, and stop visiting fallbacks at the shaper's capacity.
+There is no new cache or synchronization. The 80 focused layout
+values agree before and after. The full 61-document native captures
+compare byte for byte under both font policies and in the inner
+geometry trace, including the still-open differences from 1.x.
