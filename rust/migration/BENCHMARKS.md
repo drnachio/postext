@@ -4468,3 +4468,14 @@ as equivalent throughput. Same warm-up and sampling rules, ms.
 | Catalog only | .391 / 1.008 / 1.583 | .397 / 1.091 / 1.909 | .694 / .741 / .754 | 489 / 207,905 |
 | Figure fields | .343 / .422 / 1.714 | .351 / .540 / 1.921 | .010 / .011 / .011 | 272 / 41,491 |
 | Mixed language | .347 / .516 / 2.982 | .355 / .514 / .641 | .010 / .011 / .011 | 278 / 43,079 |
+
+The [native repeat after caption layout](results/composed/figures-rust.ndjson)
+matches 23/23 frame and 23/23 inner projections. The three medians
+remain higher than either 1.x host. This measures a new composition of
+the same input on a warm engine. It does not measure isolated edits.
+
+| Control | Rust ms p50 / p95 / p99 | Requests / bytes p50 |
+| --- | ---: | ---: |
+| Catalog only | .722 / .789 / 1.188 | 490 / 208,385 |
+| Figure fields | .735 / 1.423 / 2.330 | 642 / 211,090 |
+| Mixed language | .729 / .759 / .779 | 702 / 245,218 |

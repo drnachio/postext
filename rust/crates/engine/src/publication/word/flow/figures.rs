@@ -244,12 +244,9 @@ impl Writer<'_> {
         self.review.resource(s.source.document, res)?;
         self.figures += 1;
         let doc = s.source.document;
-        let settings = doc
-            .resource_type(res.type_id())
-            .and_then(|t| t.get("captionStyle"))
-            .map(|extra| crate::merge_config(&self.styles.settings["captionStyle"], extra));
         let styles = self.styles.clone();
-        let settings = settings.as_ref().unwrap_or(&styles.settings["captionStyle"]);
+        let settings = styles.caption_style(doc.resource_type(res.type_id()))?;
+        let settings = settings.as_ref();
         let above = settings["position"] == "above";
         let gap = self.figure_gap();
         let span = res.placement_in(doc).spans_page(styles.page.columns, true);

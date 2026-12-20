@@ -84,6 +84,7 @@ pub(crate) struct Outline {
     pub targets: reference::Targets,
     pub numbering: Numbering,
     defaults: Value,
+    caption_gap: Arc<str>,
     literal_math: bool,
     through_document: bool,
     pub prefixes: BTreeMap<BlockId, String>,
@@ -123,6 +124,7 @@ impl Outline {
     pub fn build(doc: &Document, chapters: &[Arc<ParsedChapter>], styles: &Styles) -> Self {
         let mut out = Self {
             defaults: styles.settings["crossRefs"].clone(),
+            caption_gap: styles.settings["captionStyle"]["labelNumberGap"].as_str().unwrap_or("\u{a0}").into(),
             literal_math: !styles.body.math.enabled,
             ..Default::default()
         };
@@ -387,10 +389,7 @@ impl Outline {
         let full = kind["name"].as_str().unwrap_or(group);
         let short = kind["shortLabel"].as_str().unwrap_or(full);
         let name = kind["captionPrefix"].as_str().unwrap_or(full);
-        let gap = kind["captionStyle"]["labelNumberGap"]
-            .as_str()
-            .or_else(|| doc.config()["captionStyle"]["labelNumberGap"].as_str())
-            .unwrap_or("\u{a0}");
+        let gap = kind["captionStyle"]["labelNumberGap"].as_str().unwrap_or(&self.caption_gap);
         let caption = if group == "unnumbered" {
             String::new()
         } else if name.is_empty() {

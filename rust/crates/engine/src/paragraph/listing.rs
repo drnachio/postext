@@ -358,7 +358,14 @@ impl Composer {
         let mut scaled = false;
         loop {
             let faces = Faces::new(&mut self.worker, &face.text)?;
-            let ctx = Context { input: &input, text, style: &face, length: options.block.length.utf16, faces: &faces };
+            let ctx = Context {
+                label: None,
+                input: &input,
+                text,
+                style: &face,
+                length: options.block.length.utf16,
+                faces: &faces,
+            };
             let policy = Policy::new(self, options, &ctx, width, &syntax)?;
             if policy.scale < 1. && !scaled {
                 let mut at = 0;

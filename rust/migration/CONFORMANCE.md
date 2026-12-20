@@ -3589,3 +3589,20 @@ in order and have the expected text. The 116 excess lines disappeared.
 open counts are 3,827 with the original fonts and 2,320 with the font
 substitutions. Eight ink counts increased by case and check kind in
 the latter run. The matching document counts remain 25 and 27.
+
+### Caption bands and notes (#2474)
+
+Compared the same 23 controls across 1.x WASM, 1.x Node native and
+the Rust API. All 25 resource bodies and the text, rectangles and
+baselines of all 48 field lines agree. Additional native assertions
+cover the label fill separately from strong emphasis, a generated
+label's empty source range, hit geometry, the background rectangle,
+an explicitly pinned note and a note inheriting 85% of the final
+type-specific size. The native DOCX path reads that same style.
+
+The 61 publication controls improve from 27 to 28 exact template
+projections with fixed aliases (`idml-tables-0`). There are 2,318
+remaining comparisons in that report, and 3,827 with the original
+font names. The inner report improves from 213 to 198 differences
+across 17 cases. Exact body boxes rise to 100/170, cell boxes to
+55/59 and text boxes to 50/112. No expected file changed.

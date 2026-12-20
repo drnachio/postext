@@ -152,7 +152,7 @@ impl Text {
         };
         if italic {
             for span in description {
-                span.marks.italic ^= true;
+                span.marks.italic = true;
             }
         }
         text

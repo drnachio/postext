@@ -1,4 +1,5 @@
 //! Resolve dimensions, type and page geometry once per publication.
+mod caption;
 mod grid;
 pub(crate) mod listing;
 mod lists;
@@ -264,9 +265,7 @@ impl Styles {
                 *entry = resolved;
             }
         }
-        if config["captionStyle"]["labelColor"].is_null() {
-            full["captionStyle"]["labelColor"] = full["captionStyle"]["color"].clone();
-        }
+        caption::resolve(&mut full["captionStyle"], &config["captionStyle"])?;
         let locale = regional::resolve(&mut full, config, locale)?;
         let mut page = PageStyle::read(&full)?;
         if config["footnotes"]["numbering"].is_null() {

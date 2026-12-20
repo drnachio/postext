@@ -220,7 +220,7 @@ pub(super) fn build(
     };
     let mut lines = vec![];
     let is_table = spec["table"]["model"]["rows"].is_array();
-    let (object, mut depth) = if is_table {
+    let (mut object, mut depth) = if is_table {
         table(plan, worker, &style, spec, width, &mut lines)?
     } else {
         let max_height = if across { slot_width.max(1.) } else { (area.height - style.text.leading * 2.).max(1.) };
@@ -253,21 +253,26 @@ pub(super) fn build(
         style.after = 0.;
     }
     let mut resolved = None;
+    let mut caption_background = None;
+    let cs = plan.styles.caption_style(kind)?;
+    let alignment = |value: &Value| match value.as_str() {
+        Some("center") => Alignment::Center,
+        Some("end" | "right") => Alignment::Right,
+        Some("justify") => Alignment::Justify,
+        _ if vertical && fixed.is_some() => Alignment::Left,
+        _ => Alignment::Start,
+    };
     let caption = text(&spec["caption"]);
     let label = plan.outline.resources.get(key).map_or("", |s| s.caption.as_str());
-    if !caption.is_empty() || kind.is_some_and(|k| k["captionPrefix"].as_str().is_some_and(|s| !s.is_empty())) {
-        let settings = &plan.styles.settings["captionStyle"];
+    if !caption.trim().is_empty() || kind.is_some_and(|k| k["captionPrefix"].as_str().is_some_and(|s| !s.is_empty())) {
+        let settings = cs.as_ref();
         let mut c = style.overlay(settings, page)?;
-        c.align = match settings["align"].as_str() {
-            Some("center") => Alignment::Center,
-            Some("right") => Alignment::Right,
-            _ if vertical && fixed.is_some() => Alignment::Left,
-            _ => Alignment::Start,
-        };
+        c.align = alignment(&settings["align"]);
         c.hyphenate = settings["hyphenation"] == true;
-        c.text.bold_color = Color::read(&settings["labelColor"], c.text.color);
+        c.text.bold_color = c.text.color;
         c.text.italic_color = c.text.color;
-        let separator = settings["labelSeparator"].as_str().unwrap_or(". ");
+        let own = !label.is_empty() && settings["labelLine"] == "own";
+        let separator = if own { "\u{2028}" } else { settings["labelSeparator"].as_str().unwrap_or(". ") };
         let prefix = if label.is_empty() { String::new() } else { format!("{label}{separator}") };
         let plain = crate::Parser::snippet(caption, plan.doc.config());
         #[cfg(feature = "csl")]
@@ -279,29 +284,48 @@ pub(super) fn build(
             Marks { bold: settings["labelBold"] != false, italic: settings["labelItalic"] == true, ..Marks::default() },
             settings["descriptionItalic"] == true,
         );
-        let paragraph = worker.legend(&full, caption.encode_utf16().count(), &c, width)?;
-        depth += dim(&settings["gap"], page.dpi, c.text.size, 0.0);
-        paragraph_lines(&paragraph, 0.0, depth, LineRole::Caption, &mut lines);
-        depth += paragraph.depth;
+        let label_style = (!label.is_empty()).then(|| {
+            (
+                Color::read(&settings["labelColor"], c.text.color),
+                own.then(
+                    || if settings["labelAlign"].is_string() { alignment(&settings["labelAlign"]) } else { c.align },
+                ),
+            )
+        });
+        let painted = settings["backgroundEnabled"] == true;
+        let pad = if painted { dim(&settings["padding"], page.dpi, c.text.size, 0.).max(0.) } else { 0. };
+        let paragraph =
+            worker.legend(&full, caption.encode_utf16().count(), &c, (width - 2. * pad).max(1.), label_style)?;
+        let gap = dim(&settings["gap"], page.dpi, c.text.size, 0.);
+        let height = paragraph.depth + 2. * pad;
+        let top = if settings["position"] == "above" {
+            let by = Point::new(0., height + gap);
+            object = translated(&object, by);
+            for line in &mut lines {
+                line.bounds = line.bounds.translate(by);
+            }
+            0.
+        } else {
+            depth + gap
+        };
+        if painted {
+            caption_background =
+                Some(Arc::new((Rect::new(0., top, width, height), Color::read(&settings["background"], Color::WHITE))));
+        }
+        paragraph_lines(&paragraph, pad, top + pad, LineRole::Caption, &mut lines);
+        depth += height + gap;
         resolved = Some(Arc::new(full));
     }
     let note = text(&spec["note"]);
     let resource_note = if note.trim().is_empty() {
         None
     } else {
-        let cs = &plan.styles.settings["captionStyle"];
         let settings = &cs["note"];
         let mut c = style.overlay(settings, page)?;
         if let Some(f) = cs["fontFamily"].as_str() {
             c.text.family = f.into();
         }
-        c.align = match settings["align"].as_str() {
-            Some("center") => Alignment::Center,
-            Some("right") => Alignment::Right,
-            Some("justify") => Alignment::Justify,
-            _ if vertical && fixed.is_some() => Alignment::Left,
-            _ => Alignment::Start,
-        };
+        c.align = alignment(&settings["align"]);
         c.hyphenate = settings["hyphenation"] == true;
         c.text.bold_color = c.text.color;
         c.text.italic_color = c.text.color;
@@ -310,7 +334,7 @@ pub(super) fn build(
         #[cfg(not(feature = "csl"))]
         let resolved: Option<&crate::markup::Text> = None;
         let source = resolved.cloned().unwrap_or_else(|| crate::Parser::snippet(note, plan.doc.config()));
-        let paragraph = worker.legend(&source, note.encode_utf16().count(), &c, width)?;
+        let paragraph = worker.legend(&source, note.encode_utf16().count(), &c, width, None)?;
         if !paragraph.lines.is_empty() {
             depth += dim(&settings["gap"], page.dpi, c.text.size, 0.0);
             paragraph_lines(&paragraph, 0., depth, LineRole::ResourceNote, &mut lines);
@@ -330,6 +354,7 @@ pub(super) fn build(
         columns,
         frame,
         caption: resolved,
+        caption_background,
         resource_note,
         floating,
         object: Some(Arc::new(object)),

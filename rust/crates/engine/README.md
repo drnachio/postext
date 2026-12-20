@@ -1916,6 +1916,15 @@ the top-left grid coordinate. Use `Cell::source_column` to distinguish
 a visible column from its index in a compact source row. The range and
 caret APIs already resolve that difference.
 
+A caption above a figure displaces both the object and its table cells.
+The optional `Fragment::caption_background` holds the padded band and
+its colour in the fragment's untransformed coordinate space. The paint
+stream emits the band before its lettering. Use `PlacedLine::advance_bounds`
+for the aligned text extent. The stored `bounds` starts before alignment.
+A separate counter line and the description share one caption with a
+line separator. The generated prefix maps to an empty source range.
+The note below the figure retains its own source field.
+
 ### Inspect an InDesign package in memory
 
 The `publication` feature includes a borrowed ZIP directory. Pass bytes

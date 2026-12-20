@@ -231,6 +231,9 @@ impl<'a> Stream<'a, '_> {
             Some(Object::Vector { bounds, svg, alt }) => (self.send)(Command::Vector(*bounds, svg, alt))?,
             None => (),
         }
+        if let Some(&(area, color)) = f.caption_background.as_deref() {
+            self.fill(area, color)?;
+        }
         for (line, placed) in f.lines.iter().enumerate() {
             self.text(placed, Some(LineId { location, line }), f.transform)?;
         }

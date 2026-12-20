@@ -130,9 +130,12 @@ impl Composer {
         length: usize,
         style: &ParagraphStyle,
         width: f64,
+        label: Option<(crate::Color, Option<crate::Alignment>)>,
     ) -> Result<Paragraph> {
         let measures = Measures::uniform(&width);
-        if style.hyphenate {
+        if label.is_some() {
+            self.with_label(text, length, style, &measures, style.hyphenate, label)
+        } else if style.hyphenate {
             self.text(text, length, style, &measures)
         } else {
             self.once(text, length, style, &measures, false)
@@ -194,6 +197,18 @@ impl Composer {
         measures: &Measures<'_>,
         split_words: bool,
     ) -> Result<Paragraph> {
+        self.with_label(text, length, style, measures, split_words, None)
+    }
+
+    fn with_label(
+        &mut self,
+        text: &Text,
+        length: usize,
+        style: &ParagraphStyle,
+        measures: &Measures<'_>,
+        split_words: bool,
+        label: Option<(crate::Color, Option<crate::Alignment>)>,
+    ) -> Result<Paragraph> {
         if length > u32::MAX as usize || text.units() > u32::MAX as usize {
             return Err(Error::Limit("paragraph units"));
         }
@@ -220,13 +235,21 @@ impl Composer {
         let mut offset = 0;
         let mut runt = false;
         let mut emergency = false;
+        // Keep one logical string and source map even when the generated
+        // counter is set on a separate line with its own alignment.
+        let first =
+            label.and_then(|(_, align)| align).map(|align| ParagraphStyle { align, hyphenate: false, ..style.clone() });
+        let label = label.and_then(|(color, _)| text.spans.first().map(|s| (s.range.end, color)));
         for raw in text.value.split(['\n', '\u{2028}', '\u{2029}']) {
+            let own = first.as_ref().filter(|_| offset == 0);
+            let style = own.unwrap_or(style);
+            let split_words = split_words && own.is_none();
             let widths = Widths::new(style, measures, lines.len())?;
             self.input.prepare(&mut self.languages, text, raw, offset, style)?;
             self.input.set_chips(&chips, faces.space);
             self.input.set_equations(&equations, widths.at(0).0);
             offset += raw.encode_utf16().count() + 1;
-            let ctx = Context { faces: &faces, input: &self.input, style, text, length };
+            let ctx = Context { label, faces: &faces, input: &self.input, style, text, length };
             if self.input.units.is_empty() {
                 continue;
             }

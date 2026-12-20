@@ -166,6 +166,7 @@ impl Sheet {
                 columns: 1,
                 frame: None,
                 caption: None,
+                caption_background: None,
                 resource_note: None,
                 floating: None,
                 object: Some(Arc::new(Object::Table(t))),

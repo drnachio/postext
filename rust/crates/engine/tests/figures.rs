@@ -213,3 +213,86 @@ fn upright_figures_retain_physical_hits_and_source_when_page_axes_change() -> Re
     }
     Ok(())
 }
+
+#[test]
+fn own_line_is_generated_while_caption_and_note_keep_their_source() -> Result<()> {
+    use postext_engine::{Affinity, Brush, Color, Command, Path, Position, Selection};
+    let text = ":::figure{resource=\"map\"}\n::caption[The **river**.]\n::note[An editor.]\n:::\n";
+    let px = |value| json!({"value":value,"unit":"px"});
+    let config = json!({
+        "locale":"ja-JP", "bodyText":{"fontFamily":"EB Garamond","fontSize":px(20),"lineHeight":px(28)},
+        "layout":{"layoutType":"single"},
+        "resourceTypes":[{"id":"figure","name":"Map","shortLabel":"M.","numberingTemplate":"{n}",
+            "captionPrefix":"Map","captionStyle":{"color":"#010203","fontSize":px(40),
+                "align":"center","position":"above","gap":px(9),"note":{"italic":true}}}],
+        "captionStyle":{"labelLine":"own","labelAlign":"right","labelBold":false,"labelColor":"#319975",
+            "backgroundEnabled":true,"background":"#e7e8e9","padding":px(11)}
+    });
+    let doc = book(&[text])?.with_config(config)?;
+    let v = engine().compose(&doc)?;
+    let page = v.page(0).unwrap();
+    let mut lines = page.lines();
+    let (f, label) = lines.next().unwrap();
+    let (_, desc) = lines.next().unwrap();
+    let (_, note) = lines.next().unwrap();
+    let &(band, fill) = f.caption_background.as_deref().unwrap();
+    assert_eq!(fill, Color::rgb(231, 232, 233));
+    assert_eq!(label.text(), "Map1");
+    assert_eq!(label.line.source, 0..0);
+    assert_eq!(desc.text(), "The river.");
+    assert_eq!(note.role, LineRole::ResourceNote);
+    assert_eq!(note.text(), "An editor.");
+    assert_eq!(f.caption.as_ref().unwrap().original(desc.line.plain.start), Some(0));
+    assert!(label.line.runs.iter().all(|r| r.color == Color::rgb(49, 153, 117)));
+    assert!(desc.line.runs.iter().all(|r| r.color == Color::rgb(1, 2, 3) && r.size == 40.));
+    assert!(note.line.runs.iter().all(|r| r.color == Color::rgb(1, 2, 3) && r.size == 34. && r.italic));
+    let image = page.images().next().unwrap();
+    assert!((image.bounds.y - band.bottom() - 9.).abs() < 1e-6);
+    assert!((label.advance_bounds().right() + 11. - band.right()).abs() < 1e-6);
+    assert!((label.bounds.y - band.y - 11.).abs() < 1e-6);
+    assert!((desc.advance_bounds().center().x - band.center().x).abs() < 1e-6);
+    assert!((desc.bounds.bottom() + 11. - band.bottom()).abs() < 1e-6);
+    assert!(note.bounds.y > image.bounds.bottom());
+    let mut fills = vec![];
+    v.paint(0, None, |cmd| {
+        if let Command::Path(Path::Rect(rect), Brush::Fill(color, _)) = cmd
+            && color == fill
+        {
+            fills.push(rect);
+        }
+        Ok(())
+    })?;
+    assert_eq!(fills, [band]);
+    for (word, line) in [("river", desc), ("editor", note)] {
+        let start = Position::new(0, text.find(word).unwrap());
+        assert_eq!(v.caret(start, Affinity::Downstream).unwrap().position(), start);
+        let selected = Selection::new(start, Position::new(0, start.byte + word.len()));
+        let regions = v.highlights(&[selected])?;
+        assert_eq!(regions.len(), 1);
+        assert!(line.advance_bounds().intersects(regions[0].bounds));
+        assert!(!label.advance_bounds().intersects(regions[0].bounds));
+    }
+    Ok(())
+}
+
+#[test]
+fn explicit_note_metrics_and_colour_survive_type_overrides() -> Result<()> {
+    let source = "::resource{id=\"map\"}";
+    let doc = book(&[source])?.with_config(json!({
+        "bodyText":{"fontFamily":"EB Garamond"},
+        "captionStyle":{"fontSize":{"value":12,"unit":"pt"},"note":{
+            "fontSize":{"value":16,"unit":"px"},"lineHeight":{"value":21,"unit":"px"},"color":"#102030"}},
+        "resourceTypes":[{"id":"figure","captionPrefix":"Figure","numberingTemplate":"{n}",
+            "captionStyle":{"fontSize":{"value":10,"unit":"pt"},"color":"#012345","labelNumberGap":"-","labelSeparator":" / "}}]
+    }))?;
+    let v = engine().compose(&doc)?;
+    let mut lines = v.page(0).unwrap().lines();
+    let (f, cap) = lines.next().unwrap();
+    let (_, note) = lines.next().unwrap();
+    assert_eq!(cap.text(), "Figure-1 / Catalog");
+    assert!(cap.line.runs.iter().all(|r| r.color == postext_engine::Color::rgb(1, 35, 69)));
+    assert!(f.caption_background.is_none());
+    assert_eq!(note.bounds.height, 21.);
+    assert!(note.line.runs.iter().all(|r| r.size == 16. && r.color == postext_engine::Color::rgb(16, 32, 48)));
+    Ok(())
+}

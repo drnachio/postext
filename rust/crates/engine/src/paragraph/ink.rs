@@ -421,6 +421,11 @@ impl Ink {
                 let span = ctx.text.spans.get(i).filter(|s| s.range.contains(&at));
                 let font = &style.text;
                 let color = match span {
+                    _ if let Some((end, color)) = ctx.label
+                        && at < end =>
+                    {
+                        color
+                    }
                     _ if p.space => font.color,
                     Some(s) if matches!(s.role, Inline::Reference(_)) => font.reference_color,
                     Some(s) if s.marks.bold => font.bold_color,
@@ -539,6 +544,7 @@ fn elongate<'a>(s: &'a str, offset: usize, indices: &[u32]) -> (std::borrow::Cow
 }
 
 pub(super) struct Context<'a> {
+    pub label: Option<(usize, crate::Color)>,
     pub faces: &'a Faces,
     pub input: &'a Input,
     pub style: &'a ParagraphStyle,

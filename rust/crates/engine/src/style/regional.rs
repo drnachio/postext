@@ -77,6 +77,13 @@ pub(super) fn resolve<'a>(full: &mut Value, config: &'a Value, fallback: &'a str
         .unwrap_or(fallback);
     let normalized = normalized(locale);
     let tag = parts(&normalized);
+    if tag.language == "ja" {
+        for (key, fallback) in [("labelNumberGap", ""), ("labelSeparator", "\u{3000}")] {
+            if config["captionStyle"][key].is_null() {
+                full["captionStyle"][key] = fallback.into();
+            }
+        }
+    }
     let rtl = match config["direction"].as_str() {
         Some("rtl") => true,
         Some("ltr") => false,

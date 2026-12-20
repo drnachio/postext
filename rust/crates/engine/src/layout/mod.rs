@@ -43,6 +43,7 @@ struct Display {
     columns: usize,
     frame: Option<objects::Frame>,
     caption: Option<Arc<crate::markup::Text>>,
+    caption_background: Option<Arc<(crate::Rect, crate::Color)>>,
     resource_note: Option<Arc<crate::markup::Text>>,
     floating: Option<FloatPosition>,
     object: Option<Arc<Object>>,

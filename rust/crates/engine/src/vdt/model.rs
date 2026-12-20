@@ -348,6 +348,8 @@ pub struct Fragment {
     pub callout: Option<Arc<Callout>>,
     /// Resolved caption with its semantic label and description.
     pub caption: Option<Arc<crate::markup::Text>>,
+    /// Padded fill behind the caption in local fragment coordinates, before the transform.
+    pub caption_background: Option<Arc<(Rect, Color)>>,
     /// Text below a resource, with offsets relative to the authored note.
     pub resource_note: Option<Arc<crate::markup::Text>>,
     /// Text of a generated paragraph sharing the source block's address.
