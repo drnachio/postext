@@ -1,0 +1,93 @@
+"""Check inner resource geometry distinct from logical placeholder lines."""
+from argparse import ArgumentParser
+from collections import Counter
+import json
+from pathlib import Path
+import subprocess
+from compare import difference
+from verify import BASE, digest, traces, verify
+
+
+def occurrences(seq, key):
+    # The same resource may appear on several pages or in multiple frames.
+    seen = Counter()
+    for entry in seq:
+        k = key(entry)
+        seen[k] += 1
+        yield (k, seen[k]), entry
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("out", type=Path)
+    parser.add_argument("objects", type=Path)
+    parser.add_argument("binary", type=Path)
+    parser.add_argument("--capture", type=Path)
+    parser.add_argument("--read", action="store_true")
+    parser.add_argument("--report", type=Path)
+    parser.add_argument("--require", action="append", default=[])
+    parser.add_argument("--strict", action="store_true")
+    args = parser.parse_args()
+    verify(args.out, args.out.name)
+    for pin in (BASE / "objects.sha256").read_text().splitlines():
+        checksum, name = pin.split()
+        assert digest((args.objects / name).read_bytes()) == checksum, name
+    reference = map(json.loads, traces(args.objects / "expected.ndjson"))
+    if args.read:
+        data = args.binary.read_bytes()
+    else:
+        command = [args.binary, "--objects", "--aliases", Path(__file__).with_name("bound-families.json")]
+        data = subprocess.check_output(command, input=(args.out / "inputs.ndjson").read_bytes(), env={"PATH": ""})
+    if args.capture:
+        with args.capture.open("xb") as file:
+            file.write(data)
+    failed = []
+    matched = []
+    groups = Counter()
+    counts = Counter()
+
+    def compare(field, where, a, b):
+        groups[field] += 1
+        diff = difference(a, b)
+        if diff:
+            failed.append([key, field, where, *diff])
+            counts[field] += 1
+
+    def pairs(field, path, a, b, by):
+        left = dict(occurrences(a, by))
+        right = dict(occurrences(b, by))
+        compare(field + ".order", path, list(left), list(right))
+        for (name, n) in dict.fromkeys([*left, *right]):
+            loc = f"{path}/{name}/{n}"
+            if (name, n) in left and (name, n) in right:
+                yield loc, left[name, n], right[name, n]
+            else:
+                compare(field + ".present", loc, (name, n) in left, (name, n) in right)
+
+    for ref, line in zip(reference, data.split(b"\n")[:-1], strict=True):
+        row = json.loads(line)
+        key = ref["key"]
+        assert row["key"] == key
+        start = len(failed)
+        for loc, host, item in pairs("resource", "", ref["items"], row["items"], lambda e: e["id"]):
+            for name in ("page", "frame", "body"):
+                compare(name, loc, host[name], item[name])
+            for kind, by in (("cells", lambda c: (c["row"], c["col"])), ("fields", lambda l: l["name"])):
+                for path, a, b in pairs(kind, loc, host[kind], item[kind], by):
+                    for field in sorted(a.keys() | b.keys()):
+                        compare(kind + "." + field, path, a.get(field), b.get(field))
+        if start == len(failed):
+            matched.append(key)
+    print(len(matched), "matching cases,", len(failed), "open comparisons")
+    for field in sorted(groups):
+        print(field, groups[field] - counts[field], "/", groups[field])
+    if args.report:
+        with args.report.open("x") as file:
+            json.dump(dict(matched=matched, totals=groups, differences=failed), file)
+    assert set(args.require) <= set(matched), set(args.require) - set(matched)
+    if args.strict:
+        assert not failed, failed[:2]
+
+
+if __name__ == "__main__":
+    main()

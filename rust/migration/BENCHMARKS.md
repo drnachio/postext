@@ -4355,3 +4355,52 @@ chapter, looks up the linked ID and returns references into the snapshot.
 | 1,000 | 999 | 698.20 / 915.08 | 16.250 / 80.709 / 308.459 | .250 / .917 / 398.625 |
 | 5,000 | 1 | 233.10 / 4,600.84 | 34.958 / 30,182.542 / 90,227.208 | .125 / 2.709 / 3.167 |
 | 5,000 | 4,999 | 1,778.11 / 7,895.53 | 52.583 / 36,636.500 / 76,292.333 | .208 / 5.584 / 10.458 |
+
+### Named frame typography and inner resource placement (#2474)
+
+Use the original 61 inputs and the same recorded aliases as the
+named-page test. The additional fixtures exercise quoted text, adjacent
+paragraph styles, one style around multiple paragraphs, hanging indents,
+numbered runs, Roman numbering and bullet lists. The inner object control
+covers the original inputs, independent of the additional twenty.
+
+```sh
+for be in wasm native; do
+  for suite in objects spacing; do
+    POSTEXT_ENGINE="$be" POSTEXT_THREADS=1 node rust/migration/composed/bound.mjs \
+      "$out/$be" "$out/$suite-$be" "--$suite"
+  done
+done
+for suite in objects spacing; do
+  cmp "$out/$suite-wasm/expected.ndjson" "$out/$suite-native/expected.ndjson"
+done
+bin=rust/target/release/examples/composed_layout
+python3 -B rust/migration/composed/objects.py "$out/wasm" "$out/objects-wasm" \
+  "$bin" --report "$out/object-gaps.json" --strict
+python3 -B rust/migration/composed/layout.py "$out/spacing-wasm" \
+  "$bin" --spacing --measure --report "$out/spacing-gaps.json"
+```
+
+Both 1.x engines agree byte for byte on the [spacing](baseline/composed/spacing.sha256)
+and [inner geometry](baseline/composed/objects.sha256) traces.
+The two commands check the full sets and exit unsuccessfully while gaps
+remain. Run each independently in a fresh output directory. Reports
+keep the controls and identify the first divergent coordinate or value
+within each comparison. The old release probe chose its timed examples
+by key. For compatibility the spacing runner reuses three timing slots,
+restores the case IDs and leaves the Markdown, resources and settings
+unchanged. The reference and result must have the same ordered IDs.
+
+Before the spacing work, the native binary from bc77a05a9 matched 2/20
+projections and 19/20 line break arrays. Loaded M4, five warm-ups then
+101 builds per row, ms p50 / p95 / p99. Node runs include the JS pipeline
+with the selected accelerator. Rust times complete composition of the
+already opened publication. Heavy concurrent encoding makes wall-time
+differences inconclusive. Keep these samples to document contention and
+use fresh pairs to study throughput. Requested bytes include reallocations.
+
+| Control | [1.x WASM](baseline/composed/spacing-wasm.ndjson) | [1.x Node native](baseline/composed/spacing-native.ndjson) | [Rust](baseline/composed/spacing-rust.ndjson) | Rust requests / bytes p50 |
+| --- | ---: | ---: | ---: | ---: |
+| Quotation | 4.686 / 81.288 / 101.938 | 2.042 / 62.793 / 98.982 | .933 / 36.855 / 89.574 | 523 / 147,766 |
+| 75 px and 30 px | 7.740 / 70.759 / 107.235 | 1.868 / 81.688 / 125.807 | 1.876 / 67.782 / 82.201 | 446 / 127,954 |
+| Numbers 8 through 11 | 3.683 / 65.377 / 91.649 | 1.788 / 82.704 / 114.194 | 33.053 / 130.802 / 165.935 | 664 / 141,658 |

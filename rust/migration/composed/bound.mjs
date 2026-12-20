@@ -37,7 +37,13 @@ for (const [prefix,labels] of [['EBGaramond',['EB Garamond',...families]],['Open
 mkdirSync(out);
 const assets = name => join(out,name);
 writeFileSync(assets('aliases.json'),JSON.stringify(faces)+'\n');
-if (process.argv.includes('--jumps')) {
+if (process.argv.includes('--objects')) {
+  const { run } = await import('./objects.mjs');
+  run(p,src,assets);
+} else if (process.argv.includes('--spacing')) {
+  const { run } = await import('./spacing.mjs');
+  run(p,src,assets);
+} else if (process.argv.includes('--jumps')) {
   const { run } = await import('./jumps.mjs');
   run(p,src,assets);
 } else if (process.argv.includes('--notes')) {

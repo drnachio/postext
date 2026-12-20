@@ -3,6 +3,8 @@
 mod linked;
 #[path = "support/note_projection.rs"]
 mod notes;
+#[path = "support/objects.rs"]
+mod objects;
 mod support;
 #[path = "support/timings.rs"]
 mod timings;
@@ -373,6 +375,7 @@ fn main() -> Result<()> {
         }
     }
     let engine = Engine::with_fonts(fonts);
+    let objects = std::env::args().any(|a| a == "--objects");
     let notes = std::env::args().any(|a| a == "--notes");
     let jumps = std::env::args().any(|a| a == "--jumps");
     let measure = std::env::args().any(|a| a == "--time");
@@ -407,6 +410,11 @@ fn main() -> Result<()> {
             continue;
         }
         let result = open(&req, req["markdown"].as_str().unwrap()).and_then(|d| engine.compose(&d));
+        if objects {
+            let doc = result?;
+            println!("{}", json!({"key":req["key"],"items":objects::project(&doc)}));
+            continue;
+        }
         let v = match result {
             Ok(doc) => view(&doc),
             Err(e) => json!({"error":e.to_string()}),

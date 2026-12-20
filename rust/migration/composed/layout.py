@@ -22,22 +22,25 @@ def main():
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--bound", type=Path, help="additional host trace with explicit font substitutions")
     group.add_argument("--jumps", action="store_true", help="use named-page controls with explicit fonts")
-    parser.add_argument("--measure", action="store_true", help="time the five selected jump cases")
+    group.add_argument("--spacing", action="store_true", help="use list, quotation and spacing controls")
+    parser.add_argument("--measure", action="store_true", help="time selected jump or spacing cases")
     parser.add_argument("--authored", action="store_true", help="require all 23 authored jump controls")
     parser.add_argument("--placed", action="store_true", help="require the first 25 placements in the pinned input order")
     parser.add_argument("--read", action="store_true", help="read a captured trace as the second argument")
     parser.add_argument("--report", type=Path)
     parser.add_argument("--require", action="append", default=[], help="require a specific case key")
     opt = parser.parse_args()
-    if (opt.measure or opt.authored) and not opt.jumps:
-        parser.error("--measure and --authored need --jumps")
-    if not opt.jumps:
+    if opt.authored and not opt.jumps:
+        parser.error("--authored needs --jumps")
+    if opt.measure and not (opt.jumps or opt.spacing):
+        parser.error("--measure needs --jumps or --spacing")
+    if not (opt.jumps or opt.spacing):
         verify(opt.out, opt.out.name)
     target = opt.out
     command = [opt.binary]
-    if opt.bound or opt.jumps:
+    if opt.bound or opt.jumps or opt.spacing:
         target = opt.bound or opt.out
-        pinned = "jumps.sha256" if opt.jumps else "bound.sha256"
+        pinned = "spacing.sha256" if opt.spacing else "jumps.sha256" if opt.jumps else "bound.sha256"
         for line in (BASE / pinned).read_text().splitlines():
             expected, file = line.split()
             assert digest((target / file).read_bytes()) == expected, file
@@ -54,7 +57,22 @@ def main():
     if opt.read:
         data = opt.binary.read_bytes()
     else:
-        data = subprocess.check_output(command, input=(opt.out / "inputs.ndjson").read_bytes(), env={"PATH": ""})
+        source = (opt.out / "inputs.ndjson").read_bytes()
+        if opt.measure and opt.spacing:
+            # The original release probe uses the case key solely to
+            # select timing slots. Keep every input to open() unchanged.
+            slots = {"quote":"short", "numbered-across-ten":"split", "collapsed-larger":"double"}
+            source = b"".join(row.replace(json.dumps(key).encode(), json.dumps(slots[key]).encode(), 1) + b"\n"
+                              if (key := json.loads(row)["key"]) in slots else row + b"\n"
+                              for row in traces(opt.out / "inputs.ndjson"))
+        data = subprocess.check_output(command, input=source, env={"PATH": ""})
+        if opt.measure and opt.spacing:
+            names = {name: key for key, name in slots.items()}
+            rows = []
+            for row in map(json.loads, data.split(b"\n")[:-1]):
+                row["key"] = names.get(row["key"], row["key"])
+                rows.append(json.dumps(row, separators=(",", ":"), ensure_ascii=False).encode() + b"\n")
+            data = b"".join(rows)
     if opt.capture:
         with opt.capture.open("xb") as file:
             file.write(data)
@@ -67,7 +85,8 @@ def main():
         name = ref["key"]
         assert name == candidate["key"]
         seen.add(name)
-        if opt.measure and name in {"short", "later", "split", "double", "idml-book-flow-0"}:
+        if opt.measure and name in {"short", "later", "split", "double", "idml-book-flow-0",
+                                    "quote", "numbered-across-ten", "collapsed-larger"}:
             for field in ("times", "allocations", "bytes"):
                 samples = sorted(candidate[field]["compose"])
                 assert len(samples) == 101
