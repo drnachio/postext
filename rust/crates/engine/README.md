@@ -412,6 +412,26 @@ Frame ranges index the page's columns and fragments. Read
 `reading_fragments` for text and `painted_fragments` for stacking.
 A topmost empty frame can receive a frame hit without a text caret.
 
+A spread can show one frame on both sides of the binding. Use
+`page.facing_page()` for the other physical index. Only the owner
+stores the story. `view.frame_owner(page, name)` returns that page,
+its frame and the transform from owner coordinates to the requested
+page. `view.projected_fragments(page)` visits the page in paint order,
+including crossing fragments borrowed from the other half. Apply each
+translation after the fragment transform and clip to the page bleed.
+The display list already does this. A reader or text exporter should
+use `reading_fragments` to encounter the story once.
+
+Hit tests take points on the visible page. A hit can refer to an
+owner on the facing page. Move the caret in the owner's logical story
+and project its stroke on either page with
+`view.projected_bounds(caret.line.location, page, caret.bounds(1.0))`.
+This returns `None` if no part of the rectangle is visible there.
+`visible_highlights` and `visible_resource_highlights` split their
+rectangles at page clips. Use the resulting `page` to draw them and the
+owner location to edit. Repaint all pages in `update.damage` even if
+the changed line kept its original length.
+
 To send the rest of a story to a later page fence, set a frame's
 `overflow.continueIn` to `page:appendix#body`, or to
 `page:{attr.dest}#body` and supply `dest=appendix` on the sending

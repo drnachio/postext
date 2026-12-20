@@ -1,7 +1,7 @@
 //! Placed pages refer to the same physical fragments and original
 //! blocks as ordinary flow. Offsets are resolved through the snapshot,
 //! so a retained page can survive edits before the owning fence.
-use super::{Fragment, Page, PlacedLine, VisualDocument};
+use super::{Fragment, Location, Page, PlacedLine, VisualDocument};
 use crate::{BlockId, Point, Rect, SourceRange, Transform, markup::Attributes};
 use std::collections::BTreeMap;
 use std::ops::Range;
@@ -44,6 +44,10 @@ pub struct ComposedFrame {
     pub style: Option<Arc<str>>,
     /// Opening source marker for a story delivered by a frame fence.
     pub fence: Option<BlockId>,
+    /// Present only on the facing view of a frame crossing the spine.
+    /// Translate the owning page's physical ink by this amount. Only
+    /// the owner has logical columns and fragments.
+    pub facing: Option<Point>,
     /// Frame in page coordinates before rotation.
     pub rect: Rect,
     /// Actual physical axes used for text and hit testing.
@@ -165,13 +169,14 @@ pub struct ComposedPage {
     pub(crate) sources: Arc<BTreeMap<String, Range<usize>>>,
     /// Zero for the initial page, then one per continuation sheet.
     pub continuation: usize,
-    /// Facing half of a spread, zero for left and one for right.
+    /// Half in page sequence, zero for verso and one for recto.
     pub half: Option<usize>,
     /// Frames in layout order. Empty frames remain queryable.
     pub frames: Arc<[ComposedFrame]>,
     /// Indices into [Self::frames] from back to front.
     pub paint_order: Arc<[usize]>,
-    /// Indices into [Self::frames] ordered by logical story position.
+    /// Indices in exchange reading order. Both views keep their frame
+    /// address. Use [Self::reading] to skip repeated ink.
     pub reading_order: Arc<[usize]>,
     pub(crate) names: BTreeMap<Arc<str>, usize>,
     pub(crate) limits: BTreeMap<usize, [BlockId; 2]>,
@@ -187,10 +192,19 @@ impl ComposedPage {
     }
     /// Frames in logical order, independently of stacking.
     pub fn reading(&self) -> impl Iterator<Item = &ComposedFrame> {
-        self.reading_order.iter().filter_map(|&i| self.frames.get(i))
+        self.reading_order.iter().filter_map(|&i| self.frames.get(i)).filter(|f| f.facing.is_none())
     }
 }
 impl Page {
+    /// Physical index of the other half of an authored spread.
+    pub fn facing_page(&self) -> Option<usize> {
+        match self.composed.as_ref()?.half? {
+            0 => self.index.checked_add(1),
+            1 => self.index.checked_sub(1),
+            _ => None,
+        }
+    }
+
     /// Unturned flow rectangle containing a local fragment. A nested
     /// child starts inside its immediate callout's padding, even when
     /// the column extends further toward the outside of the page.
@@ -231,13 +245,100 @@ impl Page {
         let sheet = self.composed.as_ref()?;
         sheet.frames.iter().find(|frame| frame.fragments.contains(&index))
     }
+    // The part of this page borrowed by a facing view. Panel shapes
+    // and titles are local to the view, while continuation marks are
+    // emitted with the original story and its content transform.
+    pub(crate) fn repeated_ink(&self, name: &str) -> Option<(&[Fragment], &[PlacedLine])> {
+        let frame = self.composed.as_ref()?.frame(name)?;
+        Some((self.fragments.get(frame.fragments.clone())?, &frame.marks))
+    }
     /// Fragments within a named frame, in reading order.
     pub fn frame_content(&self, name: &str) -> Option<&[Fragment]> {
         let frame = self.composed.as_ref()?.frame(name)?;
         self.fragments.get(frame.fragments.clone())
     }
 }
+/// One physical view of a logical fragment, in page paint order.
+#[derive(Clone, Copy, Debug)]
+pub struct ProjectedFragment<'a> {
+    /// Canonical address for caret navigation and document queries.
+    pub location: Location,
+    /// The immutable fragment shared by both sides of a spread.
+    pub fragment: &'a Fragment,
+    /// Add to owner coordinates to draw on the requested page.
+    pub offset: Point,
+}
+
 impl VisualDocument {
+    /// Page paint order, including content repeated over the spine.
+    /// No lines or objects are copied. The fragment still carries its
+    /// own rotation and scaling. Apply the offset after that transform.
+    pub fn projected_fragments(&self, index: usize) -> Option<impl DoubleEndedIterator<Item = ProjectedFragment<'_>>> {
+        let p = self.page(index)?;
+        let local = move |i| ProjectedFragment {
+            location: Location { page: index, fragment: i },
+            fragment: &p.fragments[i],
+            offset: Point::ZERO,
+        };
+        let ordinary = p.composed.is_none().then_some(0..p.fragments.len()).into_iter().flatten().map(local);
+        let frames = p.composed.iter().flat_map(move |sheet| {
+            sheet.paint_order.iter().flat_map(move |&i| {
+                let f = &sheet.frames[i];
+                let (owner, original) = if f.facing.is_some() {
+                    self.frame_owner(index, &f.name).map_or((p, f), |(other, frame, _)| (other, frame))
+                } else {
+                    (p, f)
+                };
+                original.fragments.clone().map(move |k| ProjectedFragment {
+                    location: Location { page: owner.index, fragment: k },
+                    fragment: &owner.fragments[k],
+                    offset: f.facing.unwrap_or(Point::ZERO),
+                })
+            })
+        });
+        Some(ordinary.chain(frames).chain(p.sheet_notes().map(local)))
+    }
+
+    /// Convert physical owner coordinates to a view of this fragment on
+    /// another page. Returns None if that page does not paint the frame.
+    pub fn fragment_projection(&self, location: Location, page: usize) -> Option<Transform> {
+        let source = self.page(location.page)?;
+        source.fragments.get(location.fragment)?;
+        if location.page == page {
+            return Some(Transform::IDENTITY);
+        }
+        if source.facing_page() != Some(page) {
+            return None;
+        }
+        let f = source.frame_of(location.fragment)?;
+        let (owner, frame, transform) = self.frame_owner(page, &f.name)?;
+        if owner.index != location.page || !frame.fragments.contains(&location.fragment) {
+            return None;
+        }
+        Some(transform)
+    }
+
+    /// Project and clip an owner's caret, annotation or image bounds
+    /// to the visible area of one physical page.
+    pub fn projected_bounds(&self, location: Location, page: usize, bounds: Rect) -> Option<Rect> {
+        self.fragment_projection(location, page)?.bounds(bounds).intersection(self.page(page)?.bleed)
+    }
+
+    /// Resolve a frame to its sole logical owner. The returned transform
+    /// takes physical points on the owner to this page. Invert it to
+    /// convert a point on the visible repeat before a hit test.
+    pub fn frame_owner(&self, index: usize, name: &str) -> Option<(&Page, &ComposedFrame, Transform)> {
+        let page = self.page(index)?;
+        let frame = page.composed.as_ref()?.frame(name)?;
+        let Some(delta) = frame.facing else { return Some((page, frame, Transform::IDENTITY)) };
+        let owner = self.page(page.facing_page()?)?;
+        let original = owner.composed.as_ref()?.frame(name)?;
+        if original.facing.is_some() || original.id != frame.id || owner.facing_page() != Some(index) {
+            return None;
+        }
+        Some((owner, original, Transform::translation(delta)))
+    }
+
     fn linked_frame(&self, chapter: usize, id: &str) -> Option<(&Page, &ComposedFrame)> {
         let &(index, k) = self.chapters.get(chapter)?.frames.as_ref()?.get(id)?;
         let page = self.page(index)?;
@@ -277,9 +378,9 @@ impl VisualDocument {
     /// intermediate fragment with no complete child has no frame range.
     /// Use [Self::frame_source] or [Self::line_source] for native editing.
     pub fn exchange_frame_source(&self, index: usize, name: &str) -> Option<SourceRange> {
+        let (page, frame, _) = self.frame_owner(index, name)?;
+        let index = page.index;
         let mut range = self.frame_source(index, name)?;
-        let page = self.page(index)?;
-        let frame = page.composed.as_ref()?.frame(name)?;
         if frame.columns.len() > 1
             && let Some((next, successor)) = self.frame_successor(index, name)
             && let Some(first) = next.frame_content(&successor.name)?.first()
@@ -303,10 +404,9 @@ impl VisualDocument {
     /// disjoint selections, visit the individual [Self::fragment_source]
     /// or [Self::line_source] ranges of [Page::frame_content].
     pub fn frame_source(&self, index: usize, name: &str) -> Option<SourceRange> {
-        let page = self.page(index)?;
+        let (page, frame, _) = self.frame_owner(index, name)?;
         let sheet = page.composed.as_ref()?;
         let ordinal = *sheet.names.get(name)?;
-        let frame = sheet.frames.get(ordinal)?;
         let content = page.fragments.get(frame.fragments.clone())?;
         let mut spans = content.iter().filter_map(|f| self.fragment_source(f));
         let Some(mut span) = spans.next() else { return self.source(frame.fence?) };

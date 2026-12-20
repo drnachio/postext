@@ -487,3 +487,42 @@ fn a_float_waits_for_the_first_available_sheet_after_a_template() -> Result<()> 
     assert!(view.fragment(plate.location).unwrap().floating);
     Ok(())
 }
+
+#[test]
+fn a_table_crossing_the_fold_keeps_one_field_and_two_hit_regions() -> Result<()> {
+    let source = format!("::::page{{template=p spread}}\n:::frame{{slot=grid}}\n{SOURCE}\n:::\n::::");
+    let text = "Monday to Friday from nine to five";
+    let px = |n: f64| json!({"unit":"px","value":n});
+    let config = json!({
+    "page":{"width":px(1000.),"height":px(1400.)},
+    "layout":{"layoutType":"single"},
+    "header":{"elements":[]},"footer":{"elements":[]},
+    "pageTemplates":[{"id":"p","spread":true,"area":"trim","frames":[{
+        "name":"grid","width":px(800.),"height":px(800.),"crossGutter":true,
+        "placement":{"anchor":{"to":"container","edge":"top-left"},"offset":{"x":px(830.),"y":px(100.)}}
+    }]}]});
+    let doc = book(&source, "Business hours", json!([[{"content":text}]]), config)?;
+    let v = engine().compose(&doc)?;
+    let occurrences = ids(&v, LineRole::Cell(0, 0));
+    assert_eq!(occurrences.len(), 1);
+    let id = occurrences[0];
+    let target = v.resource_target(id).unwrap();
+    let mut width = 0.;
+    for page in [1, 2] {
+        let selection = v.visible_resource_highlights(&target, 0..text.len(), page..page + 1)?;
+        assert!(!selection.is_empty(), "page {page}");
+        for region in &selection {
+            assert_eq!(region.page, page);
+            assert_eq!(region.line, id);
+            assert!(region.bounds.x >= 0. && region.bounds.right() <= 1000.);
+            width += region.bounds.width;
+        }
+        let point = selection[selection.len() / 2].bounds.center();
+        let c = v.resource_caret_at(page, point).unwrap();
+        assert_eq!((c.line, c.target), (id, target.clone()));
+        assert_eq!(v.hit_test(page, point).unwrap().target, Target::Cell(0, 0));
+    }
+    let full = v.resource_highlights(id.location, target.field, 0..text.len())?;
+    assert!((width - full.iter().map(|h| h.bounds.width).sum::<f64>()).abs() < 1e-6);
+    Ok(())
+}

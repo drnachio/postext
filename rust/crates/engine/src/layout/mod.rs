@@ -133,7 +133,7 @@ fn index(
     for page in pages {
         if let Some(sheet) = &page.composed {
             for (i, frame) in sheet.frames.iter().enumerate() {
-                if frame.continued_from.is_some() || frame.continues_to.is_some() {
+                if frame.facing.is_none() && (frame.continued_from.is_some() || frame.continues_to.is_some()) {
                     links.entry(sheet.first.chapter).or_default().insert(frame.id.clone(), (page.index, i));
                 }
             }
@@ -293,11 +293,21 @@ fn compose_reusing(
     }
     stats.composed_pages = result.len();
     if let Some(previous) = work.previous {
-        for page in &mut result {
-            if let Some(old) = previous.pages.get(page.index)
+        for index in 0..result.len() {
+            let page = &result[index];
+            if let Some(old) = previous.pages.get(index)
                 && old == page
+                && page.facing_page().is_none_or(|other| {
+                    // A facing page stores no second copy of the story.
+                    // Treat a change in the borrowed ink as damage even
+                    // if the local frame geometry has stayed identical.
+                    page.composed.iter().flat_map(|sheet| sheet.frames.iter()).filter(|f| f.facing.is_some()).all(|f| {
+                        previous.page(other).and_then(|p| p.repeated_ink(&f.name))
+                            == result.get(other).and_then(|p| p.repeated_ink(&f.name))
+                    })
+                })
             {
-                *page = old.clone();
+                result[index] = old.clone();
                 stats.reused_pages += 1;
                 stats.composed_pages -= 1;
             }

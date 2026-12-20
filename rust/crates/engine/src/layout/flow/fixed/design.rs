@@ -26,15 +26,45 @@ pub(super) fn page_style(styles: &Styles, template: &Template) -> PageStyle {
     result
 }
 
+// The first side in writing order can be the recto in a book whose
+// binding and line axes disagree.
+pub(super) fn reverse_sides(page: &PageStyle) -> bool {
+    (page.mirrored_flow || page.writing == WritingMode::VerticalRl) != page.right_binding
+}
+
+pub(super) const SPINE_EPS: f64 = 0.5;
+
+fn keep_off(at: &mut f64, size: &mut f64, spine: f64, gutter: f64) {
+    let lo = spine - gutter / 2.;
+    let hi = spine + gutter / 2.;
+    let end = *at + *size;
+    if end <= lo + SPINE_EPS || *at >= hi - SPINE_EPS {
+        return;
+    }
+    if *at + *size / 2. <= spine + SPINE_EPS {
+        if end > hi {
+            *size = (lo - *at).max(0.);
+        } else {
+            *at = lo - *size;
+        }
+    } else {
+        if *at < lo {
+            *size = (end - hi).max(0.)
+        }
+        *at = hi;
+    }
+}
+
 // Template widths, heights, offsets and anchors all use page flow.
 pub(super) fn boxes(style: &PageStyle, template: &Template, at: usize, em: f64, heights: &[f64]) -> Vec<Rect> {
     let axes = style.page_to_flow(style.trim());
     let mut page = axes.bounds(style.trim());
     let mut bleed = axes.bounds(style.bleed());
-    let mut content = axes.bounds(style.content_area(at));
+    let first = usize::from(template.spread() && reverse_sides(style));
+    let mut content = axes.bounds(style.content_area(at + first));
     if template.spread() {
         let across = if style.writing.vertical() { Point::new(0., style.width) } else { Point::new(style.width, 0.) };
-        content = content.union(axes.bounds(style.content_area(at + 1)).translate(across));
+        content = content.union(axes.bounds(style.content_area(at + 1 - first)).translate(across));
         page.width += across.x;
         page.height += across.y;
         bleed.width += across.x;
@@ -47,6 +77,20 @@ pub(super) fn boxes(style: &PageStyle, template: &Template, at: usize, em: f64, 
     };
     let areas = Areas { area, page, bleed, dpi: style.dpi, em };
     let mut rects = super::groups::solve(areas, template, heights);
+    if template.spread() {
+        let gutter = dim(&template.settings()["gutter"], style.dpi, em, 0.).max(0.);
+        let trim = axes.bounds(style.trim());
+        for (f, rect) in template.frames().iter().zip(&mut rects) {
+            if f["crossGutter"] == true {
+                continue;
+            }
+            if style.writing.vertical() {
+                keep_off(&mut rect.y, &mut rect.height, trim.bottom(), gutter)
+            } else {
+                keep_off(&mut rect.x, &mut rect.width, trim.right(), gutter)
+            }
+        }
+    }
     if axes != crate::Transform::IDENTITY {
         let physical = style.flow_to_page(style.trim());
         for rect in &mut rects {

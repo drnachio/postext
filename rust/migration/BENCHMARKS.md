@@ -4707,3 +4707,20 @@ operation excludes validation, JSON projection and process startup.
 The peak resident size from `/usr/bin/time -lp` around the complete
 driver was 415,137,792 bytes and includes work outside the measured
 operation. The allocation columns are cumulative traffic.
+
+### Facing page replay with shared glyphs
+
+The [native replay](results/composed/spreads-rust.ndjson) of the
+[41 controls](#facing-page-content-2445-2447-2474) measured the following
+p50 / p95 / p99 in ms, again under concurrent video encoding.
+
+| Control | Compose | Median requests | Requested bytes |
+| --- | ---: | ---: | ---: |
+| Centered | .0327 / .0882 / .1339 | 437 | 123,742 |
+| Other frames | .1393 / 1.4421 / 9.8486 | 687 | 161,737 |
+| Gutter resize | .0625 / 2.0599 / 8.1680 | 406 | 115,938 |
+
+The centered frame adds ten allocations and 2,618 requested bytes.
+The new page stores a view. An integration test also checks pointer
+identity of the borrowed fragment. Do not infer a latency improvement
+from these noisy measurements.

@@ -4,7 +4,7 @@
 //! or the local resource field identified by [LineRole].
 mod composed;
 mod findings;
-pub use composed::{ComposedFrame, ComposedPage, FramePanel, FrameSurface};
+pub use composed::{ComposedFrame, ComposedPage, FramePanel, FrameSurface, ProjectedFragment};
 pub(crate) use findings::Findings;
 mod model;
 mod reading;

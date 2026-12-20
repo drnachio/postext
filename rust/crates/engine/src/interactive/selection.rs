@@ -38,7 +38,9 @@ pub struct Highlight {
     pub selection: usize,
     /// Logical block.
     pub block: BlockId,
-    /// Page and fragment.
+    /// Page on which bounds should be painted.
+    pub page: usize,
+    /// Owning page and fragment, even for the other half of a spread.
     pub location: Location,
     /// Index in the fragment, or None for a nontext object.
     pub line: Option<usize>,
@@ -76,6 +78,7 @@ impl Span {
         out.push(Highlight {
             selection: self.number,
             block: row.owner,
+            page: row.id.location.page,
             location: row.id.location,
             line: Some(row.id.line),
             source,
@@ -125,6 +128,7 @@ impl Span {
             out.push(Highlight {
                 selection: self.number,
                 block: f.block,
+                page: loc.page,
                 location: loc,
                 line: None,
                 source: r,
@@ -186,7 +190,8 @@ impl Snapshot {
     }
 
     /// Intersect annotations or selections with a visible page window.
-    /// No earlier pages are visited, even for a whole-book selection.
+    /// Visit only requested pages and the source of a facing view.
+    /// Clip a crossing highlight to each visible half of its spread.
     pub fn visible_highlights(&self, selections: &[Selection], pages: Range<usize>) -> Result<Vec<Highlight>> {
         let mut out = vec![];
         for (number, &selection) in selections.iter().enumerate() {
@@ -195,8 +200,16 @@ impl Snapshot {
                 continue;
             }
             for page in self.window(pages.clone()) {
-                for fragment in 0..page.fragments.len() {
-                    span.fragment(self, Location { page: page.index, fragment }, None, &mut out)?;
+                if page.facing_page().is_none() {
+                    for fragment in 0..page.fragments.len() {
+                        span.fragment(self, Location { page: page.index, fragment }, None, &mut out)?;
+                    }
+                    continue;
+                }
+                for view in self.projected_fragments(page.index).ok_or(Error::InvalidPosition)? {
+                    let start = out.len();
+                    span.fragment(self, view.location, None, &mut out)?;
+                    super::clip_regions(&mut out, start, page, view.offset, |h| (&mut h.page, &mut h.bounds));
                 }
             }
         }

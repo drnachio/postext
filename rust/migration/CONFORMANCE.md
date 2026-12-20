@@ -3687,3 +3687,34 @@ correct content area, page and reading order. Inner geometry agrees
 in 48/61 cases with 44 open comparisons. All 59 table cell boxes
 match. 102 of 112 fields agree on box and baseline. The remaining
 differences stay in the report.
+
+### Two painted views of one story (#2445, #2447, #2474)
+
+Use the [spread controls](BENCHMARKS.md#facing-page-content-2445-2447-2474).
+Both 1.x hosts agree on all 41 cases. The native run moves from zero
+complete matches to 39. The remaining cases, `vertical-left` and
+`vertical-left-next`, use the session's `vertical-lr` setting.
+The 1.x page axes recognize `vertical-rl` and fall back to horizontal
+for this input. Rust places the fold along the other axis. Both
+differences remain in the report. The native regression checks the
+physical rect, owner and translation for left-to-right vertical text.
+
+`fixed_spreads` checks that facing pages borrow a single paragraph,
+paint it through separate clips and preserve the original caret and
+reading-order location. The windowed selection covers both halves.
+The SVG facing view is hidden from assistive technology and the tagged
+PDF contains one paragraph. Replacing a word of the same length
+invalidates both views. The previous revision keeps its original ink.
+Clicks outside the clip and lines with no visible advance cannot
+resolve to the hidden text. `resource_geometry` checks cell hits and
+selection of an authored field on both sides. Protocol 1 retains the
+owner address for hits and clipped selections.
+
+The 61 original face registrations hold at 25 matches. Open comparisons
+drop from 3,683 to 3,409. The explicitly substituted set holds at 31,
+with 1,565 open comparisons, down from 1,843. The gains are in the
+children's textbook, illustrated timeline and school atlas. No case
+adds a difference. All 25 named jumps, 20 spacing controls, 34 insets
+and 33 axis controls match. The inner object set still has 44 open
+comparisons. The 22 general layout cases match both 1.x hosts on all
+346 lines.

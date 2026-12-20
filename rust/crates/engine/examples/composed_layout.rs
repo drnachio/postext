@@ -37,6 +37,10 @@ fn view(doc: &Snapshot) -> Value {
             "contentArea":rect(doc.styles().page.page_to_flow(p.trim).bounds(p.content)),"lines":text,"frames":[]});
             let Some(sheet)=&p.composed else {return out};
             let span=doc.page_source(p.index).unwrap();
+            if let Some(other)=p.facing_page(){
+                out["facing"]=other.into();
+                out["clip"]=rect(doc.styles().page.page_to_flow(p.trim).bounds(p.bleed));
+            }
             out["template"]=sheet.template.as_ref().into();
             out["role"]="composed".into();
             out["fenceIndex"]=sheet.index.into();
@@ -72,10 +76,23 @@ fn view(doc: &Snapshot) -> Value {
                     }
                 }
                 let span=doc.exchange_frame_source(p.index,&frame.name);
-                json!({"name":frame.name.as_ref(),"id":frame.id.as_ref(),"rect":rect(axes.bounds(frame.rect)),"configPath":frame.config_path.as_ref(),
+                let mut value=json!({"name":frame.name.as_ref(),"id":frame.id.as_ref(),"rect":rect(axes.bounds(frame.rect)),"configPath":frame.config_path.as_ref(),
                     "rotate":rotate,"layer":frame.layer,"scale":frame.scale,"overflowPx":frame.overflow,"styleId":frame.style.as_deref(),
                     "continuedFrom":frame.continued_from.as_deref(),"continuesTo":frame.continues_to.as_deref(),
-                    "sourceStart":span.map(|s|s.start.utf16),"sourceEnd":span.map(|s|s.end.utf16),"lines":lines})
+                    "sourceStart":span.map(|s|s.start.utf16),"sourceEnd":span.map(|s|s.end.utf16),"lines":lines});
+                if frame.facing.is_some(){
+                    let (owner,original,translation)=doc.frame_owner(p.index,&frame.name).unwrap();
+                    let mut replica=vec![];
+                    for f in &owner.fragments[original.fragments.clone()]{
+                        for l in f.lines.iter().filter(|l|l.role!=postext_engine::vdt::LineRole::Marker){
+                            let range=doc.line_source(f,l).unwrap();
+                            let b=l.exchange_bounds(translation.then(axes));
+                            replica.push(json!([l.line.text.as_ref(),range.start.utf16,range.end.utf16,rect(b),b.y+l.exchange_baseline(doc.fonts())]));
+                        }
+                    }
+                    value["replica"]=replica.into();
+                }
+                value
             }).collect());
             out
         })

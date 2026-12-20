@@ -24,13 +24,13 @@ pub enum Target {
 /// Exact object hit, with no snapping through whitespace.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Hit {
-    /// Local address of the hit object.
+    /// Address on the owning page. A facing view keeps this address.
     pub location: Location,
     /// Source owner.
     pub block: BlockId,
     /// Element at the point.
     pub target: Target,
-    /// Physical bounds of that element.
+    /// Physical bounds on the page supplied to the hit test.
     pub bounds: Rect,
     /// Original source range of the element.
     pub source: SourceRange,
@@ -93,6 +93,8 @@ impl Snapshot {
 
     /// Closest editable edge inside a text block on this page. Page
     /// margins and the gap between columns do not select a block.
+    /// The stroke stays on the owning line's page. Use projected_bounds
+    /// to show it on the facing page or to split it over the spine.
     pub fn caret_at(&self, page: usize, point: Point) -> Option<Caret> {
         self.find_caret(page, point, true)
     }
@@ -107,6 +109,7 @@ impl Snapshot {
         }
         let hit = self.hit_test(page, point)?;
         let f = self.fragment(hit.location)?;
+        let point = self.fragment_projection(hit.location, page)?.inverse()?.apply(point);
         if f.floating || !f.bounds.contains(f.transform.inverse()?.apply(point)) {
             return None;
         }
@@ -124,13 +127,20 @@ impl Snapshot {
         if !finite(point) {
             return None;
         }
+        let p = self.page(page)?;
+        let clip = p.facing_page().map(|_| p.bleed);
+        if inside && clip.is_some_and(|b| !b.contains(point)) {
+            return None;
+        }
         let mut best = None;
         let mut distance = f64::INFINITY;
-        for (fragment, f) in self.page(page)?.painted_fragments().rev() {
+        for projected in self.projected_fragments(page)?.rev() {
+            let location = projected.location;
+            let f = projected.fragment;
+            let point = point - projected.offset;
             if inside && !f.transform.inverse().is_some_and(|t| f.bounds.contains(t.apply(point))) {
                 continue;
             }
-            let location = Location { page, fragment };
             for (line, l) in f.lines.iter().enumerate() {
                 if l.role != LineRole::Body
                     && (Row::new(self, LineId { location, line }).is_none()
@@ -138,30 +148,45 @@ impl Snapshot {
                 {
                     continue;
                 }
-                let d = f.transform.bounds(l.advance_bounds()).distance_squared(point);
+                let mut bounds = f.transform.bounds(l.advance_bounds());
+                if let Some(clip) = clip {
+                    let Some(visible) = bounds.translate(projected.offset).intersection(clip) else { continue };
+                    bounds = visible.translate(Point::ZERO - projected.offset);
+                }
+                let d = bounds.distance_squared(point);
                 if d < distance {
-                    best = Some(LineId { location, line });
+                    best = Some((LineId { location, line }, point));
                     distance = d
                 }
             }
         }
-        let row = Row::new(self, best?)?;
+        let (id, point) = best?;
+        let row = Row::new(self, id)?;
         row.caret(self, row.nearest(row.axis(point)?)?)
     }
 
     /// Test the topmost object or line at a point in physical page pixels.
     /// Use nearest_caret for nearest-text behavior in a margin or gutter.
     pub fn hit_test(&self, page: usize, point: Point) -> Option<Hit> {
-        if !finite(point) {
+        let p = self.page(page)?;
+        if !finite(point) || (p.facing_page().is_some() && !p.bleed.contains(point)) {
             return None;
         }
-        for (fragment, f) in self.page(page)?.painted_fragments().rev() {
+        for projected in self.projected_fragments(page)?.rev() {
+            let location = projected.location;
+            let f = projected.fragment;
+            let point = point - projected.offset;
             let Some(inverse) = f.transform.inverse() else { continue };
             let local = inverse.apply(point);
-            let location = Location { page, fragment };
             let block = f.block;
             let source = self.fragment_source(f)?;
-            let hit = |target, bounds| Hit { location, block, target, bounds: f.transform.bounds(bounds), source };
+            let hit = |target, bounds| Hit {
+                location,
+                block,
+                target,
+                bounds: f.transform.bounds(bounds).translate(projected.offset),
+                source,
+            };
             if let Some(object) = f.object.as_deref() {
                 match object {
                     Object::Table(table) => {

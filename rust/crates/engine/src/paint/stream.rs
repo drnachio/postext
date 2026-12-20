@@ -204,11 +204,19 @@ impl<'a> Stream<'a, '_> {
         (self.send)(Command::Pop)
     }
     fn fragment(&mut self, f: &'a Fragment, location: Location) -> Result<()> {
-        if !self.visible.intersects(f.paint_bounds()) {
+        self.paint_fragment(f, Some(location), Transform::IDENTITY)
+    }
+    fn paint_fragment(&mut self, f: &'a Fragment, location: Option<Location>, by: Transform) -> Result<()> {
+        let bounds = f.paint_bounds();
+        let bounds = if location.is_some() { bounds } else { by.bounds(bounds) };
+        if !self.visible.intersects(bounds) {
             return Ok(());
         }
-        let mut group = Group::new(Owner::Fragment(f.block, location));
-        group.transform = f.transform;
+        // Facing content has no second semantic identity. In particular
+        // repeated text fields and links must not add another annotation.
+        let mut group = Group::new(location.map_or(Owner::Decoration, |at| Owner::Fragment(f.block, at)));
+        let mapping = if location.is_some() { f.transform } else { f.transform.then(by) };
+        group.transform = mapping;
         (self.send)(Command::Push(group))?;
         if let Some(frame) = &f.callout {
             self.fill(f.bounds, frame.background)?;
@@ -222,7 +230,7 @@ impl<'a> Stream<'a, '_> {
                 (self.send)(Command::Path(Path::Rect(f.bounds), Brush::Stroke(color, width)))?;
             }
             for line in frame.header.iter() {
-                self.text(line, None, f.transform)?;
+                self.text(line, None, mapping)?;
             }
         }
         match f.object.as_deref() {
@@ -235,7 +243,7 @@ impl<'a> Stream<'a, '_> {
             self.fill(area, color)?;
         }
         for (line, placed) in f.lines.iter().enumerate() {
-            self.text(placed, Some(LineId { location, line }), f.transform)?;
+            self.text(placed, location.map(|location| LineId { location, line }), mapping)?;
         }
         (self.send)(Command::Pop)
     }
@@ -291,15 +299,22 @@ impl Snapshot {
             for &index in sheet.paint_order.iter() {
                 let frame = &sheet.frames[index];
                 stream.panel(frame)?;
-                for fragment in frame.fragments.clone() {
-                    stream.fragment(&p.fragments[fragment], Location { page, fragment })?;
+                let (owner, original, by) = if frame.facing.is_some() {
+                    self.frame_owner(page, &frame.name).ok_or(Error::InvalidPosition)?
+                } else {
+                    (p, frame, Transform::IDENTITY)
+                };
+                for fragment in original.fragments.clone() {
+                    let address = frame.facing.is_none().then_some(Location { page, fragment });
+                    stream.paint_fragment(&owner.fragments[fragment], address, by)?;
                 }
-                if !frame.marks.is_empty() {
+                if !original.marks.is_empty() {
                     let mut group = Group::new(Owner::Decoration);
-                    group.transform = frame.content_transform;
+                    let mapping = original.content_transform.then(by);
+                    group.transform = mapping;
                     (stream.send)(Command::Push(group))?;
-                    for line in frame.marks.iter() {
-                        stream.text(line, None, frame.content_transform)?
+                    for line in original.marks.iter() {
+                        stream.text(line, None, mapping)?
                     }
                     (stream.send)(Command::Pop)?;
                 }

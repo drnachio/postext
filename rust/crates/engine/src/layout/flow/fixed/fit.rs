@@ -488,32 +488,39 @@ impl SheetBuilder<'_> {
                     r.height = 0.;
                 }
             }
+            let mut facing = None;
+            let angle = f["rotate"].as_f64().unwrap_or_default();
             if let Some(half) = self.half {
                 let page = &input.page;
                 let reversed = page.mirrored_flow || page.writing == crate::WritingMode::VerticalRl;
-                let second = if reversed {
-                    r.center().x < page.trim().x - EPS
-                } else {
-                    r.center().x > page.trim().right() + EPS
-                };
-                if second != (half == 1) {
-                    continue;
+                let second = (half == 1) != design::reverse_sides(page);
+                let b = turn(r, angle).bounds(r);
+                // Signed distances from the fold along the physical sheet.
+                let at = if reversed { page.trim().x - b.right() } else { b.x - page.trim().right() };
+                let first_hit = at < -design::SPINE_EPS;
+                let second_hit = at + b.width > design::SPINE_EPS;
+                let owner_second = second_hit && (!first_hit || at + b.width / 2. > design::SPINE_EPS);
+                let delta = if reversed { page.width } else { -page.width };
+                if second != owner_second {
+                    if !(first_hit && second_hit) {
+                        continue;
+                    }
+                    facing = Some(Point::new(if second { delta } else { -delta }, 0.));
                 }
                 if second {
-                    r.x += if reversed { page.width } else { -page.width };
+                    r.x += delta;
                 }
             }
             let start = fragments.len();
             let from = columns.len();
             let format = &input.formats[k];
-            let angle = f["rotate"].as_f64().unwrap_or_default();
             let transform = turn(r, angle);
             let scale = if empty_sender { 1. } else { format.scale };
             let content_transform =
                 Transform([scale, 0., 0., scale, (1. - scale) * r.x, (1. - scale) * r.y]).then(transform);
             let mut marks = vec![];
             let mode = format.body.writing;
-            for n in 0..format.count {
+            for n in 0..if facing.is_some() { 0 } else { format.count } {
                 let index = columns.len();
                 let bounds = format.column(r, n);
                 let mut ids = Vec::new();
@@ -572,11 +579,20 @@ impl SheetBuilder<'_> {
             }
             let story = content.story.filter(|_| !empty_sender).map(|s| &input.plan.stories[s]);
             let fence = story.and_then(|s| s.fence).map(|index| BlockId { chapter, index });
-            let key =
-                fragments[start..].iter().map(|f| f.block.index).min().or(fence.map(|b| b.index)).unwrap_or(usize::MAX);
+            let key = if facing.is_some() {
+                content.story.and_then(|s| {
+                    content.columns.iter().flat_map(|c| &c.pieces).map(|p| self.stories[s][p.item].id.index).min()
+                })
+            } else {
+                fragments[start..].iter().map(|f| f.block.index).min()
+            }
+            .or(fence.map(|b| b.index))
+            .unwrap_or(usize::MAX);
             order.push((key, frames.len()));
             let name: Arc<str> = f["name"].as_str().unwrap_or_default().into();
-            if let Some(span) = self.limits(content) {
+            if facing.is_none()
+                && let Some(span) = self.limits(content)
+            {
                 limits.insert(frames.len(), span);
             }
             names.insert(name.clone(), frames.len());
@@ -586,6 +602,7 @@ impl SheetBuilder<'_> {
                 config_path: f["configPath"].as_str().unwrap_or_default().into(),
                 style: design::nonempty(&f["style"]).map(Arc::from),
                 rect: r,
+                facing,
                 fence,
                 rotate: angle,
                 writing: mode,

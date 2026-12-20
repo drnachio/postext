@@ -91,8 +91,12 @@ pub fn query(view: &Snapshot, op: &str, v: &Value) -> Result<Value> {
                 Target::Auxiliary(role) => json!({"kind":"auxiliary","role":line_role(role)}),
                 _ => json!({"kind":"fragment"}),
             };
-            Ok(json!({"page":page,"fragment":h.location.fragment,"block":block(h.block),
-                "source":source(h.source),"bounds":rect(h.bounds),"target":target}))
+            let mut result = json!({"page":page,"fragment":h.location.fragment,"block":block(h.block),
+                "source":source(h.source),"bounds":rect(h.bounds),"target":target});
+            if page != h.location.page {
+                result["ownerPage"] = h.location.page.into();
+            }
+            Ok(result)
         }
         "annotation" | "select" => {
             let selections = if op == "annotation" {
@@ -120,8 +124,12 @@ pub fn query(view: &Snapshot, op: &str, v: &Value) -> Result<Value> {
                 highlights
                     .iter()
                     .map(|h| {
-                        json!({"selection":h.selection,"page":h.location.page,"fragment":h.location.fragment,
-                "line":h.line,"block":block(h.block),"source":source(h.source),"bounds":rect(h.bounds),"rtl":h.rtl})
+                        let mut result = json!({"selection":h.selection,"page":h.page,"fragment":h.location.fragment,
+                "line":h.line,"block":block(h.block),"source":source(h.source),"bounds":rect(h.bounds),"rtl":h.rtl});
+                        if h.page != h.location.page {
+                            result["ownerPage"] = h.location.page.into();
+                        }
+                        result
                     })
                     .collect(),
             ))

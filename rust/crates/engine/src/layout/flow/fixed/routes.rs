@@ -151,15 +151,21 @@ impl Routes {
                 return Err(Error::InvalidPosition);
             };
             let set = Arc::get_mut(set).ok_or(Error::InvalidPosition)?;
-            let sheet = set
-                .pages
-                .iter_mut()
-                .find(|p| p.info.frames.iter().any(|f| f.id == from))
-                .ok_or(Error::InvalidPosition)?;
-            let page = Arc::get_mut(&mut sheet.info).ok_or(Error::InvalidPosition)?;
-            let frames = Arc::get_mut(&mut page.frames).ok_or(Error::InvalidPosition)?;
-            let frame = frames.iter_mut().find(|f| f.id == from).ok_or(Error::InvalidPosition)?;
-            frame.continues_to = Some(to);
+            let mut linked = false;
+            for sheet in &mut set.pages {
+                let Some(i) = sheet.info.frames.iter().position(|f| f.id == from) else { continue };
+                let page = Arc::get_mut(&mut sheet.info).ok_or(Error::InvalidPosition)?;
+                let frames = Arc::get_mut(&mut page.frames).ok_or(Error::InvalidPosition)?;
+                frames[i].continues_to = Some(to.clone());
+                linked |= frames[i].facing.is_none();
+                // Only an open spread can contain a second view.
+                if !set.spread {
+                    break;
+                }
+            }
+            if !linked {
+                return Err(Error::InvalidPosition);
+            }
         }
         Ok(())
     }

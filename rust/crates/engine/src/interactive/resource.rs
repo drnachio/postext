@@ -77,7 +77,9 @@ impl ResourceCaret {
 /// may yield several regions in a bidi line or across a wrap.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ResourceHighlight {
-    /// Painted occurrence.
+    /// Physical page containing the visible rectangle.
+    pub page: usize,
+    /// Canonical occurrence on the owning page.
     pub line: LineId,
     /// Interval including complete graphemes.
     pub source: ResourceRange,
@@ -242,6 +244,7 @@ impl Snapshot {
     pub fn resource_caret_at(&self, page: usize, point: Point) -> Option<ResourceCaret> {
         let hit = self.hit_test(page, point)?;
         let location = hit.location;
+        let point = self.fragment_projection(location, page)?.inverse()?.apply(point);
         let f = self.fragment(location)?;
         let name = match hit.target {
             Target::Cell(row, column) => field(f, LineRole::Cell(row, column))?,
@@ -301,12 +304,17 @@ impl Snapshot {
         let mut out = vec![];
         if !units.is_empty() {
             for page in self.window(pages) {
-                for (fragment, f) in page.fragments.iter().enumerate() {
+                for view in self.projected_fragments(page.index).ok_or(Error::InvalidPosition)? {
+                    let f = view.fragment;
                     if f.anchor.as_ref() == Some(&target.id)
                         && self.figure_word(f, target.field).is_none()
                         && placement(f, target.field).is_some()
                     {
-                        self.highlight_field(Location { page: page.index, fragment }, target, units.clone(), &mut out)?;
+                        let start = out.len();
+                        self.highlight_field(view.location, target, units.clone(), &mut out)?;
+                        if page.facing_page().is_some() {
+                            super::clip_regions(&mut out, start, page, view.offset, |h| (&mut h.page, &mut h.bounds));
+                        }
                     }
                 }
             }
@@ -335,7 +343,13 @@ impl Snapshot {
             }
             row.selection(units.clone(), |cell| {
                 if let Some(source) = ResourceRange::units(self.document(), target, cell.source.clone()) {
-                    out.push(ResourceHighlight { line: id, source, bounds: row.cell_bounds(cell), rtl: cell.rtl })
+                    out.push(ResourceHighlight {
+                        page: location.page,
+                        line: id,
+                        source,
+                        bounds: row.cell_bounds(cell),
+                        rtl: cell.rtl,
+                    })
                 }
             });
         }

@@ -16,6 +16,28 @@ pub use motion::{Motion, Navigation, WordStop};
 pub use resource::{ResourceCaret, ResourceHighlight, ResourceRange};
 pub use selection::{Highlight, Selection};
 
+// Keep only the newly added rectangles visible on this half of a spread.
+// Preserve the order and logical addresses without a scratch allocation.
+fn clip_regions<T>(
+    out: &mut Vec<T>,
+    first: usize,
+    page: &crate::Page,
+    offset: Point,
+    physical: impl Fn(&mut T) -> (&mut usize, &mut Rect),
+) {
+    let mut keep = first;
+    for i in first..out.len() {
+        let (index, bounds) = physical(&mut out[i]);
+        if let Some(b) = bounds.translate(offset).intersection(page.bleed) {
+            *bounds = b;
+            *index = page.index;
+            out.swap(i, keep);
+            keep += 1;
+        }
+    }
+    out.truncate(keep);
+}
+
 /// Which side of an insertion point owns the caret. At a line wrap or
 /// a direction change, the two sides can have different physical locations.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

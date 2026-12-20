@@ -563,3 +563,38 @@ fn idml_admission_is_optional() {
     err(call(&mut h, json!({"op":"open","kind":"idml"}), BOOK), "unsupported");
     assert_eq!(json(&mut h, json!({"op":"open"}), BOOK)["chapters"], 2);
 }
+
+#[test]
+fn selected_ink_on_the_facing_page_preserves_the_owner_address() {
+    let mut h = Host::default();
+    json(&mut h, json!({"op":"font","family":"EB Garamond"}), ROMAN);
+    let source = "::::page{template=p spread}\n:::frame{slot=band}\nA line on both pages.\n:::\n::::";
+    let at = source.find("A line").unwrap();
+    let px = |n: usize| json!({"unit":"px","value":n});
+    let config = json!({
+    "page":{"width":px(1000),"height":px(1400)},"layout":{"layoutType":"single"},
+    "header":{"elements":[]},"footer":{"elements":[]},
+    "bodyText":{"textAlign":"center","fontFamily":"EB Garamond","fontSize":px(32),"lineHeight":px(42),"firstLineIndent":px(0)},
+    "pageTemplates":[{"id":"p","spread":true,"area":"trim","frames":[{
+        "name":"band","width":px(600),"height":px(189),"crossGutter":true,
+        "placement":{"anchor":{"to":"container","edge":"top-left"},"offset":{"x":px(700),"y":px(113)}}
+    }]}]});
+    json(&mut h, json!({"op":"open","config":config}), source.as_bytes());
+    assert_eq!(json(&mut h, json!({"op":"compose"}), &[])["pages"], 3);
+    let areas = json(
+        &mut h,
+        json!({"op":"select","fromPage":2,"toPage":3,"selections":[{
+            "anchor":{"chapter":0,"utf8":at},"focus":{"chapter":0,"utf8":at+21}
+        }]}),
+        &[],
+    );
+    assert_eq!(areas[0]["page"], 2, "{areas}");
+    assert_eq!(areas[0]["ownerPage"], 1);
+    let r = &areas[0]["bounds"];
+    let mid = |i: usize| r[i].as_f64().unwrap() + r[i + 2].as_f64().unwrap() / 2.;
+    let hit = json(&mut h, json!({"op":"hit","page":2,"x":mid(0),"y":mid(1)}), &[]);
+    assert_eq!(hit["page"], 2);
+    assert_eq!(hit["ownerPage"], 1);
+    assert_eq!(hit["target"]["caret"]["page"], 1);
+    assert_eq!(hit["fragment"], areas[0]["fragment"]);
+}
