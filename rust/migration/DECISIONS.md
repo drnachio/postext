@@ -3044,3 +3044,30 @@ Use the same order for compact stacks, extended stacks, initials,
 word measurement, final glyph runs and painting. Never trade real
 coverage for a lower difference count in the default engine.
 Keep old and corrected measurements distinct from policy changes.
+
+## 127 · Retain paragraphs with initials by body lines
+
+**Accepted for #2508, #2504 and #2446.** A shaped opening can add
+one or two lines to a fragment without consuming any extra body
+rows. Use the same rule, text and measurement path in a candidate
+as in a fresh document. A paragraph group fence can delimit a
+self-contained edit. Keep the existing restrictions on parsing,
+dependencies and non-local markup. A preview is the prospective
+natural paragraph. Mark it as flow preserving only after all
+fragment, diagnostics, opening and row checks succeed.
+
+Index placements by the first body row. Recreate any hanging
+punctuation and the initial once on the first fragment, through the
+same placement operation as a complete build. Check the original
+source of each placed opening. Require equal reservation, rise, sink
+and per-row vertical metrics. A wider letter may move every body
+glyph in the fragment. Invalidate the union of the old and new ink,
+including text outside the column. A changed warning, split,
+missing glyph, unknown face, obstacle, dependent frame or
+unproven cut requires the document path. The stable single-row
+proof across linked widths does not cover these openings.
+
+The benchmark varies the number of unrelated sheets. Compare the
+resulting pages and diagnostics with a fresh composition in each
+direction, outside timed samples. Distinguish shared pages from
+work spent scanning a book to discover those same shared pages.

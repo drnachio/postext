@@ -7398,3 +7398,40 @@ omitted the initial, its shaping and its first-line retry. The lead
 case on 420 px pages more than doubled its median build cost.
 Preserve the final breaks and sources when reducing temporary ink
 in those first-line probes.
+
+## Editing an initial before retaining the paragraph (#2508)
+
+Build the `composed_layout` release example from `4b6d339e5`.
+[Single-page runs](baseline/composed/initial-retention.ndjson) use
+the same input and sample count as [the original experiment](#paragraph-initials-before-migration-2504).
+Every preview declined. Native edit p50/p95/p99 in ms on the M4
+follow. The original implementation now includes opening glyphs.
+
+| Placement | H → W and back | sky → horizon and back | Requests, letter / word | Bytes, letter / word |
+|---|---|---|---:|---:|
+| Independent | .0437/.0460/.0464 | .1046/.1156/.1320 | 488 / 488 | 107583 / 107821 |
+| Small capitals | .0757/.0829/.1640 | .0761/.0829/.0836 | 667 / 667 | 168637 / 168875 |
+| Wider receiver | .0558/.0591/.0907 | .0570/.1205/.1951 | 576 / 576 | 137253 / 137491 |
+| Flow | .0538/.0657/.1323 | .0524/.0547/.0676 | 314 / 314 | 84168 / 84300 |
+
+The [long driver](composed/initial-cost.py) repeats the independent
+frame, with a different opening letter and a different word outside
+the middle page. A separate process for each length measures peak
+RSS including the fresh comparison copies. Do not equate requests
+with live memory. The final two fields of each work record count
+shared and damaged pages. This is a fixed-page workload without
+headings, links, notes, obstacles or varying measures.
+
+```sh
+python3 -B rust/migration/composed/initial-cost.py "$out/initials.ndjson" \
+  --program "$probe" --input "$initials/wasm/inputs.ndjson"
+python3 -B rust/migration/composed/initial-cost.py "$out/initials.ndjson"
+```
+
+The [allocation check](baseline/composed/initial-pages-smoke.ndjson)
+uses `--smoke` for five warmups and two observations on a machine
+with a load of 168–182. The two samples provide a work count, no
+latency estimate. At 100 / 500 / 1,000 / 5,000 pages the initial
+edit requested 20,189 / 99,609 / 198,893 / 993,038 allocations
+and 3,998,056 / 19,274,092 / 38,309,239 / 193,006,253 bytes. Only
+one page changed at each length. All the previews declined.
