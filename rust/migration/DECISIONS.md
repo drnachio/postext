@@ -2339,3 +2339,22 @@ mismatched placements as distinct observations. Inspect original
 line breaks, font diagnostics, metrics and source intervals
 independently. A matching list of family names cannot establish
 that the selected glyphs are the same.
+
+## 100 · Make PDF task labels searchable as well as visible
+
+The first #2481 test used a tagged path with ActualText on the label
+and its content. All six veraPDF invocations passed for three
+directions across PDF/A-2u and PDF/UA-1. Neither Poppler nor MuPDF
+returned the checkbox when copying the line. A structural check
+alone would have missed a lost distinction between two list items.
+
+Use a tiny document-local Type 3 font with a ToUnicode map and two
+uncoloured glyphs per weight. The glyph procedures use the same
+geometry as the display list. A placed square is one text operation
+inside the existing Lbl element, with no second, invisible OCR layer.
+Keep application font selection, editable source ranges and the
+Rust glyph table independent of this PDF encoding. Compare raster
+coverage as well as extraction, structure and archive validation.
+
+See [PDF Reference 1.7 `5.5.4](https://opensource.adobe.com/dc-acrobat-sdk-docs/pdfstandards/pdfreference1.7old.pdf#page=418)
+for Type 3 resources and glyph metrics.
