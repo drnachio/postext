@@ -3541,3 +3541,38 @@ controls alongside the collection when comparing changes.
 (cd rust && cargo build --release --locked -p postext-compress --example zip_member)
 python3 -B rust/migration/idml/members.py "$folder" > "$folder/members.json"
 ```
+
+### CRC throughput and WASM footprint (#2473)
+
+The [WASM control](idml/zip-wasm.mjs) stages the full 466,704-byte input
+in the shipped ABI, verifies the decoded manifest on each iteration
+and measures the return copy separately. The first-decode column uses a
+fresh instance of the same compiled module per sample. Decoding includes
+CRC, strict expanded lengths and manifest assembly. Native member numbers
+are from [members.py](idml/members.py) on the 571,740-byte collection
+only. All columns except size are medians in ms, 101 samples.
+
+```sh
+node rust/migration/idml/zip-wasm.mjs "$folder/wasm/shop.zip" \
+    packages/postext/src/knuthPlass/wasm/bytes.generated.ts > "$folder/wasm-reader.json"
+```
+
+| Native variant | CRC | Full | Stream | WASM variant | First decode | Reused decode | Compressed bytes |
+| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: |
+| [Byte](baseline/idml/members-first.json) | .968 | 3.143 | 3.189 | [Byte](baseline/idml/zip-wasm-first.json) | 5.621 | 5.665 | 544,360 |
+| [Four](baseline/idml/members-four.json) | .380 | 2.501 | 2.489 | [Four](baseline/idml/zip-wasm-four.json) | 4.639 | 4.691 | 547,365 |
+| [Eight](baseline/idml/members-eight.json) | .214 | 2.315 | 2.314 | [Eight](baseline/idml/zip-wasm-eight.json) | 4.480 | 4.538 | 551,847 |
+| [Eight on demand](baseline/idml/members-lazy.json) | .215 | 2.297 | 2.333 | [Eight on demand](baseline/idml/zip-wasm-lazy.json) | 4.493 | 4.559 | 544,548 |
+
+Keep the last variant. One shared 8 KiB table per instance adds 188
+compressed bytes to the old module. Linear memory after the operation is
+69 pages for all four releases. The complete packed output has the same
+digest. Reused WASM p95 / p99 fell from 5.918 / 6.536 to 4.629 / 4.786 ms.
+Input staging and output copying took .006 and .030 ms median. The tiny
+four-byte CRC increased from 1.6 to 3.5 ns in the batched microbenchmark.
+The after-change native member executable weighs 435,584 bytes. The
+[native delivery](baseline/idml/archive-after-crc.json) now opens and
+reads in 3.385 / 5.370 / 6.959 ms. The high tail prompted a
+[second run](baseline/idml/archive-after-crc-2.json) at 3.458 / 3.590 /
+3.679 ms. Both passed the full delivery differential. This change has
+no effect on the 206 allocation requests or 3,189,601 requested bytes.
