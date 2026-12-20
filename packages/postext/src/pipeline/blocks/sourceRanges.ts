@@ -101,7 +101,7 @@ export function stampSourceRanges(
   const lines = measured.lines;
   const lastLineIdx = lines.length - 1;
   /** The first unit of `line` (only queried when a line ends right before a
-   *  no-break space). */
+   *  no-break space or a discretionary separator). */
   const firstUnitOf = (line: MeasuredBlock['lines'][number]): string | undefined => {
     const segs = line.segments;
     if (!segs || segs.length === 0) return line.text[0];
@@ -286,8 +286,17 @@ export function stampSourceRanges(
       if (!insideLabel && i < plainLen) {
         const afterCode = plain.charCodeAt(i);
         if (isSkipSeparatorCode(afterCode)) {
-          const opensNext = isNoBreakSpaceCode(afterCode) && firstUnitOf(lines[li + 1]!) === plain[i];
-          if (!opensNext) skipSeparator = 1;
+          if (afterCode === ZERO_WIDTH_SPACE_CODE || afterCode === SOFT_HYPHEN_CODE) {
+            // A wrap can consume both an invisible opportunity and the
+            // following separator (#2480). Keep a space on the next line
+            // when the measurer actually placed it there.
+            let at = i + 1;
+            while (at < plainLen && (plain.charCodeAt(at) === ZERO_WIDTH_SPACE_CODE || plain.charCodeAt(at) === SOFT_HYPHEN_CODE)) at++;
+            if (at < plainLen && isSkipSeparatorCode(plain.charCodeAt(at)) && firstUnitOf(lines[li + 1]!) !== plain[at]) at++;
+            skipSeparator = at - i;
+          } else if (!isNoBreakSpaceCode(afterCode) || firstUnitOf(lines[li + 1]!) !== plain[i]) {
+            skipSeparator = 1;
+          }
         }
       }
     }

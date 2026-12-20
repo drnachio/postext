@@ -149,3 +149,23 @@ describe('a line that opens with an escaped character (EF-178)', () => {
     expect(computeSourceMap('`a\\$b`', 0, 6, 'a\\$b')).toEqual([1, 2, 3, 4]);
   });
 });
+
+describe('separators next to a discretionary break (#2480)', () => {
+  for (const hidden of ['\u200B', '\u00AD', '\u200B\u200B']) {
+    for (const opening of ['', ' ', '\u00A0', '\u2009']) {
+      it('keeps the first written unit at ' + JSON.stringify([hidden, opening]), () => {
+        const text = 'apple' + hidden + (opening || ' ') + 'trees today';
+        const block: ContentBlock = {
+          type: 'paragraph', text, spans: [{ text, bold: false, italic: false }],
+          sourceStart: 0, sourceEnd: text.length, sourceMap: Array.from(text, (_, i) => i),
+        };
+        const lines: VDTLine[] = ['apple', opening + 'trees', 'today'].map((value, i) => ({
+          text: value, bbox: createBoundingBox(0, i * 10, 10, 10), baseline: 8 + i * 10, hyphenated: false,
+        }));
+        stampSourceRanges({ lines, totalHeight: 30 }, block, block, 0);
+        expect(lines.map(l => text.slice(l.sourceStart, l.sourceEnd))).toEqual(lines.map(l => l.text));
+        expect(lines.map(l => text.slice(l.plainStart, l.plainEnd))).toEqual(lines.map(l => l.text));
+      });
+    }
+  }
+});

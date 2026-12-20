@@ -14,11 +14,37 @@ def lines(frame):
     return [line for block in frame["content"] for line in block["lines"]]
 
 
+def verify_corrected_source(target, expected):
+    """Prove #2480 changed only the four displaced ranges and their enclosing end."""
+    data = (target / "expected.ndjson").read_bytes()
+    raw = next(row for row in traces(target / "expected.ndjson") if json.loads(row)["key"] == "discretionary")
+    source = next(json.loads(row)["markdown"] for row in traces(target / "inputs.ndjson")
+                  if json.loads(row)["key"] == "discretionary")
+    frame = json.loads(raw)["layout"]["pages"][0]["frames"][0]
+    corrected = lines(frame)
+    assert len(corrected) == 8
+    back = raw
+    for i, (start, end) in enumerate(((156, 183), (183, 212), (212, 241), (241, 261)), 1):
+        text, x, y = corrected[i + 3][:3]
+        assert (x, y) == (start + i, end + i)
+        assert text.rstrip(" ") == source[x:y].replace("\u200b", "")
+        pair = f'["{text}",{x},{y},'.encode()
+        assert back.count(pair) == 1
+        back = back.replace(pair, f'["{text}",{start},{end},'.encode())
+    assert back.count(b'"end":265,"lines":[["') == 1
+    back = back.replace(b'"end":265,"lines":[["', b'"end":261,"lines":[["')
+    assert data.count(raw) == 1
+    old = data.replace(raw, back)
+    assert digest(old) == expected, "changes outside the five source intervals in #2480"
+    print("Verified four corrected lines and one paragraph against the unmodified greedy pin.")
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("out", type=Path)
     parser.add_argument("binary", type=Path)
     parser.add_argument("--capture", type=Path)
+    parser.add_argument("--corrected-source", action="store_true", help="require the exact #2480 source correction in --greedy")
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--bound", type=Path, help="additional host trace with explicit font substitutions")
     group.add_argument("--jumps", action="store_true", help="use named-page controls with explicit fonts")
@@ -46,6 +72,8 @@ def main():
     opt = parser.parse_args()
     if opt.only and (opt.measure or opt.placed or opt.authored):
         parser.error("--only cannot select a subset of a benchmark or acceptance suite")
+    if opt.corrected_source and not opt.greedy:
+        parser.error("--corrected-source needs --greedy")
     if opt.authored and not opt.jumps:
         parser.error("--authored needs --jumps")
     suite = next((name for name in ("swatch", "insets", "spreads", "groupbox", "stacks", "stackflow", "templateflow", "scalars", "greedy", "caps", "columns", "figures", "axes", "spacing", "jumps") if getattr(opt, name)), None)
@@ -60,7 +88,10 @@ def main():
         pinned = (suite or "bound") + ".sha256"
         for line in (BASE / pinned).read_text().splitlines():
             expected, file = line.split()
-            assert digest((target / file).read_bytes()) == expected, file
+            if opt.corrected_source and file == "expected.ndjson":
+                verify_corrected_source(target, expected)
+            else:
+                assert digest((target / file).read_bytes()) == expected, file
         command.extend(["--aliases", Path(__file__).with_name("bound-families.json")])
         if opt.measure:
             command.append("--jumps")

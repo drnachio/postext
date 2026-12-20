@@ -2224,3 +2224,23 @@ probe must call this accessor. Never normalize or trim the reference.
 Character spaces e.g. U+2003 and U+2009 can have actual advance
 at a line boundary. They require a fit and source decision in the
 breaker, independent of the collapsed ASCII separator.
+
+## 094 · Preserve source positions after adjacent discretionary separators
+
+A soft break can consume both an unprinted opportunity and a following
+word space. In 1.149.1 the range walker advanced past just the first.
+Every subsequent line could then lose a unit. The last line of the
+`discretionary` control ended at 261 instead of 265.
+
+Use the authored interval in Rust. Correct the existing 1.x range
+walker at this boundary while that adapter is still supported. Leave
+a retained opening space to the next line, including a nonbreaking
+or character space. The existing typed editing and reference label
+rules still take precedence. No new layout or font policy belongs in
+the adapter.
+
+Keep the historical host trace. The additional differential must
+verify the four corrected source ranges against the manuscript and
+the enclosing paragraph end, then recover the exact historical digest
+by reversing just those field changes in memory. Geometry, line text,
+page assignments, diagnostics and the other 30 records stay pinned.

@@ -3860,3 +3860,37 @@ the 61 chapters, 31 complete. List spacing and cuts are tracked in
 checks. The 25 named jumps, 32 stack shortages, 48 stack transfers,
 36 group placements, 37 column controls and the 16 long stories
 preserve their placement comparisons.
+
+### Source offsets after an invisible opportunity (#2480)
+
+On the original [greedy controls](baseline/composed/greedy.sha256)
+the 1.x range walker advances by one UTF-16 unit at the wrap after
+`apple`. The source has both U+200B and an ordinary space at that
+boundary. Lines 5–8 of the `discretionary` case should cover
+`157..184`, `185..214`, `215..244` and `245..265`. The old ranges
+were `156..183`, `183..212`, `212..241` and `241..261`. The enclosing
+paragraph end also moves from 261 to 265. The eight strings, glyph
+space and placements do not change.
+
+Six of twelve direct `lineSourceEdges` combinations failed on the
+old range walker. They include U+00AD, U+200B, two hidden units and
+a real U+0020, U+00A0 or U+2009 retained by the following line.
+The updated walker passes all twelve, with 388 passing tests across
+21 suites on each package backend. The two updated hosts produce
+identical captures for all 31 greedy cases. The original hashes for
+the 84 `scalars` and 50 `templateflow` controls hold unchanged.
+
+For the current package follow the [capture recipe](BENCHMARKS.md#capitals-in-composed-paragraphs-2444-2474)
+with `greedy` in place of `caps`. Pass the additional flag only to
+the Python comparison.
+
+```sh
+python3 -B rust/migration/composed/layout.py "$out/greedy-wasm" "$bin" \
+  --greedy --corrected-source --report "$out/greedy-locations.json"
+```
+
+The flag requires the exact changes above, checks the new slices
+against the manuscript and verifies every other byte by reconstructing
+the old digest in memory. It neither modifies a capture nor suppresses
+a host-to-Rust comparison. Omit the flag for an original host capture
+from `11c1826aa`. It must still report a difference at `/pages/0/body/4/0`.
