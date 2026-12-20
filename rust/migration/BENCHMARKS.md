@@ -6075,3 +6075,23 @@ request counts changed for forward edits.
 
 The final three operations still use a publication pass. Their
 latencies cannot be extrapolated to a 5,000-page book.
+### Moving between facing pairs and single sheets
+
+Using [paired.py](composed/paired.py) with `foldflow` and the
+[52 unchanged inputs](#continuations-across-a-fold-2477), the before
+binary at `2dd80f479` still matches 6/52. The candidate matches
+52/52. [Samples](results/composed/foldflow/) use the same timing
+boundaries and M4 as the preceding four-way comparison. One-minute
+load average 5.91. Five warmups and 101 builds in ms p50/p95/p99.
+
+| Control | Original WASM | Original Node addon | Rust before | Rust after | Requests/bytes after |
+|---|---|---|---|---|---|
+| 19 lines on the right | 1.417/2.801/3.199 | 1.183/1.894/2.385 | 0.092/0.098/0.123 | 0.203/0.290/0.292 | 1909/359497 |
+| Narrow receiver | 0.896/2.639/3.095 | 0.822/1.115/2.543 | 0.176/0.182/0.217 | 0.216/0.241/0.286 | 1655/558253 |
+| Linked magazine | 1.109/1.308/3.694 | 1.177/1.628/3.799 | 0.131/0.160/0.201 | 0.199/0.206/0.207 | 1767/606198 |
+
+The old result stops short. For the 19-line control, laying the
+additional pages costs 518 extra requests and 123,295 requested bytes.
+The magazine sample is a short control with two sender columns and a
+two-column receiver. See [the real editions](CONFORMANCE.md#moving-between-facing-pairs-and-single-pages-2477)
+for remaining editorial differences.

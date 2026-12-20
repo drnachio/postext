@@ -4388,3 +4388,33 @@ hits and 346 selections on each original backend. The 55 PDF
 structures and all 55 veraPDF checks still pass. These are local
 results. Reader behavior, target-platform CI and production paint
 checks remain separate.
+### Moving between facing pairs and single pages (#2477)
+
+The [52 controls](BENCHMARKS.md#continuations-across-a-fold-2477)
+now match all 321 physical pages and 210 frame records. Only six
+documents matched before the transfer change. The first routing pass
+matched 51. A final unused column had lost its link even though it
+still belonged to the chain. Retain the link without making up a
+source range. An extra physical view of a crossing frame does not
+send a second continuation.
+
+The [SDK checks](../crates/engine/tests/fixed_transfers.rs) exercise
+a 12-page sequence with 23 source lines, two crossings and three
+parity blanks, links in both directions, a page limit one below the
+required count, an empty last column, cancellation and a fresh build
+after a deletion. A single opening page can cause an extra blank
+before the first receiving pair. The existing 50 template transfers,
+139 module and gallery controls and 25 named jumps still agree.
+Both original backends pass 247 tests across 12 files.
+
+The 132-registration replay now reaches all five pages for the
+German, English and Spanish editions of `magazine-threaded-frames`.
+The number of differing fields per edition falls from 146/146/142
+to 58/53/49. Across 61 documents, 1,338 observations still differ.
+Source breaks around a dropped initial, a pull quote and an image
+are among them. In the aligned-font comparison English still ends
+after four pages. There are 986 differences in that profile and
+3,159 under the primary registration. None of the three gains or
+loses a complete match. Continued page-number text requires a
+separate test of the actual printed label. A link by itself cannot
+validate a marker.

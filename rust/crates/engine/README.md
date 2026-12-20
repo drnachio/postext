@@ -491,7 +491,7 @@ Frame ranges index the page's columns and fragments. Read
 `reading_fragments` for text and `painted_fragments` for stacking.
 A topmost empty frame can receive a frame hit without a text caret.
 
-A single page can send the rest of a story to a different design.
+A page or spread can send the rest of a story to a different design.
 `overflow.continueIn` can name `template:<id>`. With `next-page` the
 template can set `overflowTemplate`. The next page uses its own size,
 side variant, positions and frame names. Follow `frame_successor`
@@ -500,9 +500,15 @@ the original sending slot and may also occur on an unused frame.
 Two stories competing for one slot can continue on separate sheets
 of the same generation. Use the returned page index for selection
 and navigation. The [native tests](tests/fixed_templates.rs) show
-the source ranges, hit tests and cancellation behavior. Transfers
-to a spread and transfers combined with named jumps still require
-separate parity checks.
+the source ranges, hit tests and cancellation behavior.
+
+A [transfer to a spread](tests/fixed_transfers.rs) opens on a verso.
+A parity blank can appear even between two continuation designs.
+Both sides belong to the same generation. Use the physical page
+index returned by the link lookup, including when a later column
+is empty. An empty column can have a predecessor and no manuscript
+range. Combined transfers involving named jumps or independently
+flowing modules still require separate parity checks.
 
 A spread can show one frame on both sides of the binding. Use
 `page.facing_page()` for the other physical index. Only the owner

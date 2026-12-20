@@ -17,6 +17,7 @@ struct Target {
     template: Arc<str>,
     rule: Arc<str>,
     collapse: bool,
+    spread: bool,
 }
 impl Target {
     fn resolve(design: &Template, tail: usize, inherited: Option<&Self>, styles: &Styles) -> Option<Self> {
@@ -32,10 +33,10 @@ impl Target {
             (id, over.is_none() || (id == design.id() && inherited.is_some_and(|s| s.collapse)))
         };
         let base = styles.templates().shared(template, Side::Base)?;
-        if base.spread() || base.frames().is_empty() {
+        if base.frames().is_empty() {
             return None;
         }
-        Some(Self { template: template.into(), rule: rule.into(), collapse })
+        Some(Self { template: template.into(), rule: rule.into(), collapse, spread: base.spread() })
     }
     fn same_sheet(&self, other: &Self) -> bool {
         self.template == other.template && self.collapse == other.collapse
@@ -77,7 +78,7 @@ impl Turn {
 
 pub(super) fn first(input: &Prepared, styles: &Styles) -> Option<Box<Turn>> {
     let design = &input.plan.template;
-    if design.spread() || !input.received.is_empty() {
+    if !input.received.is_empty() {
         return None;
     }
     let mut switched = false;
@@ -171,7 +172,14 @@ fn receive(
     let styles = trials.plan.styles;
     let target = &queue.front().ok_or(Error::InvalidPosition)?.target;
     let mut turn = Turn { generation, ..Default::default() };
-    let side = if input.at.is_multiple_of(2) { Side::Recto } else { Side::Verso };
+    let side = if target.spread {
+        input.at |= 1;
+        Side::Base
+    } else if input.at.is_multiple_of(2) {
+        Side::Recto
+    } else {
+        Side::Verso
+    };
     let design = styles.templates().shared(&target.template, side).ok_or(Error::InvalidPosition)?.clone();
     if target.collapse {
         turn.hidden.extend(0..design.frames().len());
@@ -227,7 +235,6 @@ struct PageFit<'a> {
     layout: &'a Boxes,
     content: Vec<BoxContent>,
     generation: usize,
-    ids: BTreeMap<usize, Arc<str>>,
     outgoing: &'a mut VecDeque<Transfer>,
 }
 impl PageFit<'_> {
@@ -256,17 +263,17 @@ impl PageFit<'_> {
         let linked = route.chain.len() > 1;
         for (i, &k) in route.chain.iter().enumerate() {
             job.cancel.check()?;
-            if i > 0 && run.start.item >= story.len() {
-                break;
-            }
             let last = i + 1 == route.chain.len();
             let id = if i == 0 && generation > 0 { address(generation) } else { super::id(input, k, generation) };
             if let Some(p) = previous {
                 let prior: &mut BoxContent = &mut self.content[p];
                 prior.to = Some(id.clone());
             }
-            if generation > 0 && i == 0 {
-                self.ids.insert(k, id.clone());
+            if i > 0 && run.start.item >= story.len() {
+                // A chain still addresses its empty next column. It
+                // has no manuscript range and must not send a new turn.
+                self.content[k].from = from.take();
+                break;
             }
             let format = &input.formats[k];
             let same_width = (format.measure - width).abs() <= 1e-8;
@@ -291,9 +298,13 @@ impl PageFit<'_> {
             if send && generation > 0 && at == first && at.item < story.len() {
                 (slot, at) = cut.place(&run, capacity, false, None);
             }
+            if i == 0 && generation > 0 {
+                slot.address = Some(id.clone());
+            }
             slot.from = from.take();
             if send && at.item < story.len() {
                 slot.to = Some(address(generation + 1));
+                slot.transfer = true;
                 let unread = run.unread.filter(|_| format.scale == 1. && !linked).map(|u| u.advance(story, &slot));
                 self.outgoing.push_back(Transfer {
                     run: Run { story: run.story, start: at, unread, ..Default::default() },
@@ -329,6 +340,7 @@ pub(super) fn paginate(
     mut sizing: Sizing,
 ) -> Result<Set> {
     let mut pages = vec![];
+    let mut spread = false;
     let mut queue = VecDeque::new();
     let mut next = VecDeque::new();
     let mut generation = 0;
@@ -341,14 +353,8 @@ pub(super) fn paginate(
         trials.adjust(input, stories, &mut sizing, &mut layout, job)?;
         let mut turn = sizing.turn.take().ok_or(Error::InvalidPosition)?;
         let routes = turn.routes.take().ok_or(Error::InvalidPosition)?;
-        let mut fit = PageFit {
-            input,
-            layout: &layout,
-            content: empty(layout.rects.len()),
-            generation,
-            ids: BTreeMap::new(),
-            outgoing: &mut next,
-        };
+        let mut fit =
+            PageFit { input, layout: &layout, content: empty(layout.rects.len()), generation, outgoing: &mut next };
         for (k, route) in routes {
             let run = turn.runs.remove(&k).ok_or(Error::InvalidPosition)?;
             let story = &mut stories[run.story];
@@ -357,16 +363,13 @@ pub(super) fn paginate(
         for (k, slot) in fit.content.iter_mut().enumerate() {
             super::check_overflow(input, &layout, k, slot, diagnostics);
         }
-        let mut sheet =
-            SheetBuilder { input, geometry, placement: &layout, stories, continuation: generation, half: None }
-                .build(&fit.content);
-        if !fit.ids.is_empty() {
-            let frames = Arc::make_mut(&mut Arc::make_mut(&mut sheet.info).frames);
-            for (k, id) in fit.ids {
-                frames[k].id = id;
-            }
-        }
-        pages.push(sheet);
+        let pair = input.plan.template.spread();
+        spread |= pair;
+        SheetBuilder { input, geometry, placement: &layout, stories, continuation: generation, half: None }.append(
+            &mut pages,
+            &fit.content,
+            job,
+        )?;
         if queue.is_empty() {
             if next.is_empty() {
                 break;
@@ -377,8 +380,8 @@ pub(super) fn paginate(
         if pages.len() >= geometry.max_pages {
             return Err(Error::Limit("pages"));
         }
-        input.at += 1;
+        input.at += if pair { 2 } else { 1 };
         sizing = receive(input, generation, &mut queue, stories, trials, job)?;
     }
-    Ok(Set { spread: false, pages })
+    Ok(Set { spread, pages })
 }

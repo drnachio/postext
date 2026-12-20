@@ -387,18 +387,19 @@ fn placement_with(plan: &Geometry<'_>, items: &[Item], space: &floats::Space, jo
                 }
                 Control::Sheets(set) => {
                     flow.page(PageBreak::Page, false, columns, &mut out);
-                    if set.spread {
-                        flow.pad(PageBreak::Even, &mut out);
+                    for (n, leaf) in set.pages.iter().enumerate() {
+                        // A single continuation can itself lead to a facing
+                        // pair. Keep the parity page out of the story index.
+                        if leaf.info.half == Some(0) {
+                            flow.pad(PageBreak::Even, &mut out);
+                        }
+                        let p = flow.cursor.page_index;
+                        if p as usize >= plan.max_pages {
+                            return Err(Error::Limit("pages"));
+                        }
+                        out.fixed.insert(p as usize, (i, n));
+                        flow.cursor.page_index = p.checked_add(1).ok_or(Error::Limit("pages"))?;
                     }
-                    let start = flow.cursor.page_index as usize;
-                    let end = start
-                        .checked_add(set.pages.len())
-                        .filter(|&n| n <= plan.max_pages && n <= u32::MAX as usize)
-                        .ok_or(Error::Limit("pages"))?;
-                    for (n, p) in (start..end).enumerate() {
-                        out.fixed.insert(p, (i, n));
-                    }
-                    flow.cursor = FlowCursor { page_index: end as u32, ..FlowCursor::default() };
                 }
                 Control::Number(change) => {
                     if change.start.is_none() && change.format.is_none() {

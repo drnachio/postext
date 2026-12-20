@@ -33,6 +33,9 @@ struct Contents {
 }
 #[derive(Default)]
 struct BoxContent {
+    // A receiving head keeps the sender's slot across designs.
+    address: Option<Arc<str>>,
+    transfer: bool,
     story: Option<usize>,
     columns: Vec<Contents>,
     from: Option<Arc<str>>,
@@ -509,6 +512,21 @@ impl SheetBuilder<'_> {
         Some([BlockId { index: start.min(a.index), ..a }, BlockId { index: end.max(b.index), ..b }])
     }
 
+    // The logical cut, addresses and links belong to the unsplit design.
+    // Materialize only the physical views that this template requests.
+    fn append(mut self, pages: &mut Vec<Sheet>, boxes: &[BoxContent], job: &Job<'_>) -> Result<()> {
+        let spread = self.input.plan.template.spread();
+        for n in 0..if spread { 2 } else { 1 } {
+            job.cancel.check()?;
+            if pages.len() >= self.geometry.max_pages {
+                return Err(Error::Limit("pages"));
+            }
+            self.half = spread.then_some(n);
+            pages.push(self.build(boxes));
+        }
+        Ok(())
+    }
+
     fn build(&self, boxes: &[BoxContent]) -> Sheet {
         let input = self.input;
         let design = &input.plan.template;
@@ -643,7 +661,7 @@ impl SheetBuilder<'_> {
             }
             names.insert(name.clone(), frames.len());
             frames.push(ComposedFrame {
-                id: id(input, k, self.continuation),
+                id: content.address.clone().unwrap_or_else(|| id(input, k, self.continuation)),
                 name,
                 config_path: f["configPath"].as_str().unwrap_or_default().into(),
                 style: design::nonempty(&f["style"]).map(Arc::from),
@@ -661,7 +679,9 @@ impl SheetBuilder<'_> {
                 overflow: content.overflow,
                 continued_from: content.from.clone(),
                 continued_from_chapter: content.from_chapter,
-                continues_to: content.to.clone(),
+                // The owning view sends the continuation. A painted
+                // copy across the fold must not start another transfer.
+                continues_to: if facing.is_some() && content.transfer { None } else { content.to.clone() },
                 continues_to_chapter: content.to_chapter,
                 columns: from..columns.len(),
                 fragments: start..fragments.len(),
@@ -787,14 +807,8 @@ pub(super) fn assemble(
     let leaves = collect(input, geometry, stories, placement, diagnostics, job, trials)?;
     let mut pages = vec![];
     for (continuation, boxes) in leaves.iter().enumerate() {
-        for n in 0..if spread { 2 } else { 1 } {
-            job.cancel.check()?;
-            if pages.len() >= geometry.max_pages {
-                return Err(Error::Limit("pages"));
-            }
-            let sheet = SheetBuilder { input, geometry, stories, placement, continuation, half: spread.then_some(n) };
-            pages.push(sheet.build(boxes));
-        }
+        SheetBuilder { input, geometry, stories, placement, continuation, half: None }
+            .append(&mut pages, boxes, job)?;
     }
     Ok(Set { spread, pages })
 }
