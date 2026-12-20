@@ -414,6 +414,22 @@ impl Outline {
         changed
     }
 
+    pub(crate) fn reference_text<'a>(
+        &self,
+        key: &str,
+        attrs: &crate::markup::Attributes,
+        folio: impl FnOnce(BlockId) -> Option<&'a str>,
+    ) -> Option<String> {
+        let dest = reference::find(&self.targets, key)?;
+        if matches!(dest.kind, ReferenceKind::Resource(_))
+            && !reference::page_style(attrs, &self.defaults)
+            && let Some(s) = reference::find(&self.resources, key)
+        {
+            return Some(s.reference(attrs));
+        }
+        Some(dest.render(attrs, &self.defaults, folio(dest.block)))
+    }
+
     pub fn text(
         &self,
         id: BlockId,
@@ -435,17 +451,7 @@ impl Outline {
         for (i, span) in b.text.spans.iter().enumerate() {
             match &span.role {
                 Inline::Reference(key) => {
-                    let dest = reference::find(&self.targets, key);
-                    let label = dest.map(|dest| {
-                        if matches!(dest.kind, ReferenceKind::Resource(_))
-                            && !reference::page_style(&span.attrs, &self.defaults)
-                            && let Some(s) = reference::find(&self.resources, key)
-                        {
-                            return s.reference(&span.attrs);
-                        }
-                        let folio = labels.get(&dest.block).map(AsRef::as_ref);
-                        dest.render(&span.attrs, &self.defaults, folio)
-                    });
+                    let label = self.reference_text(key, &span.attrs, |id| labels.get(&id).map(AsRef::as_ref));
                     let value = label.unwrap_or_else(|| {
                         diagnostics
                             .push(Diagnostic::warning("unresolved-reference", format!("unresolved reference {key}")));

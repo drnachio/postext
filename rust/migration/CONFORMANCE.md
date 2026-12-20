@@ -1339,3 +1339,54 @@ python3 rust/migration/pdf-paint.py "$out/wasm" "$out/candidate" --exact-pixels
   These points cannot certify the entire surface. Keep
   [#2454](https://github.com/drnachio/postext/issues/2454) open for
   host behavior, alpha, gradients and unresolved pixel differences.
+
+### Editable Word manuscripts
+
+Run the [Word controls](BENCHMARKS.md#word-publication-before-the-rust-writer)
+and [native writer](BENCHMARKS.md#editable-word-repeat) in one fresh
+directory. Keep all original packages and their observations. The
+following commands use the actual shipped importer from `postext/word`.
+They also examine the internal maps of styles, numbering, notes and
+media that would disappear in an ordinary JSON serialization.
+
+```sh
+python3 rust/migration/word-package.py "$out/wasm" "$out/rust" --flow
+node rust/migration/word-read.mjs "$out/wasm" "$out/rust" --flow --report
+python3 rust/migration/word-edits.py "$out/wasm" "$out/rust" "$out/revised"
+node rust/migration/word-read.mjs "$out/revised/host" "$out/revised/candidate" --report
+mkdir "$out/office-rust"
+profile=$(python3 -c 'from pathlib import Path; import sys; print(Path(sys.argv[1]).resolve().as_uri())' "$out/profile-rust")
+soffice -env:UserInstallation="$profile" --headless --norestore --convert-to pdf --outdir "$out/office-rust" "$out/rust"/*.docx
+python3 rust/migration/word-paint.py "$out/wasm/cases.ndjson" "$out/office" "$out/office-rust" --flow --exact-pixels
+```
+
+* [40 neutral and styled files](results/word/flow.ndjson) agreed with
+  the two host controls on model fields, successful reapplication with
+  no changes, bookmarks, body element counts, text, part names, custom
+  properties and the complete uncompressed export map. Each file has
+  valid internal relationships and parseable XML. Native debug and
+  release bytes agree. The ZIP encoders and XML layouts differ from
+  those of the original writers.
+* [42 independent edits](results/word/edits.ndjson) changed only visible
+  Word text, leaving the original bookmarks, chapter snapshots and
+  metadata untouched. Both sets returned the exact expected Markdown,
+  including the surrounding markup and untouched chapters. The cases
+  include note bodies, links, code, combining characters, text next to an
+  equation, RTL text and the second chapter. Replacing the equation
+  itself, tracked changes and conflicts require separate controls.
+* [45 pages](results/word/flow-pixels.ndjson) matched pixel for pixel at
+  144 dpi through LibreOffice 26.8.2.2 and MuPDF, with the same fonts on
+  both paths. Earlier runs had 18 structural differences, then different
+  style and list records. Even after the model matched, 26 pages painted
+  differently. The final discrepancy was 144 twips of margin repeated
+  between individual footnotes. The area separator already provides it.
+  The original control files have not been changed.
+
+The input settings here correspond to `buildDocument` directly. Projects
+can add a palette and resource catalog and therefore yield a different
+trace. The comparison caught part-opening margins that used factory
+geometry instead of the selected page margins. Part typography now also
+inherits body and list settings until overridden. The flow writer retains
+the pipe table as editable source and reports it. This run does not
+qualify embedded fonts, complex art, nested mixed lists, arbitrary
+section designs, tracked revisions or Microsoft Word on another OS.

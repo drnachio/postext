@@ -1,0 +1,267 @@
+//! Emit text and review offsets together. Formatting boundaries do not
+//! introduce synthetic characters in the source map.
+use super::{Diagnostic, Result, Writer, Xml, flow::Story, map::Fragment, math};
+use crate::{
+    BlockId, Inline, SourceRange,
+    markup::{Span, Text},
+};
+use std::{fmt::Write, ops::Range};
+
+pub(super) fn text_run(xml: &mut String, text: &str, props: &str) -> Result<()> {
+    for chunk in text.split_inclusive(['\n', '\t']) {
+        let raw = chunk.trim_end_matches(['\n', '\t']);
+        if !raw.is_empty() {
+            xml.push_str("<w:r>");
+            if !props.is_empty() {
+                write!(xml, "<w:rPr>{props}</w:rPr>")?;
+            }
+            write!(xml, r#"<w:t xml:space="preserve">{}</w:t></w:r>"#, Xml(raw))?;
+        }
+        if chunk.ends_with('\n') {
+            xml.push_str("<w:r><w:br/></w:r>");
+        }
+        if chunk.ends_with('\t') {
+            xml.push_str("<w:r><w:tab/></w:r>");
+        }
+    }
+    Ok(())
+}
+fn properties(span: &Span, style: &str, plain: bool, base: &crate::TextStyle) -> (String, String) {
+    let mut r = String::new();
+    let mut flags = String::new();
+    if !style.is_empty() {
+        r.push_str(&format!(r#"<w:rStyle w:val="{}"/>"#, Xml(style)));
+    }
+    let m = &span.marks;
+    let mut color = None;
+    if m.bold {
+        r.push_str("<w:b/><w:bCs/>");
+        flags.push('b');
+        color = Some(base.bold_color);
+    }
+    if m.italic {
+        r.push_str("<w:i/><w:iCs/>");
+        flags.push('i');
+        color = Some(base.italic_color);
+    }
+    let tag = match &span.role {
+        Inline::Mark(name) => name.as_ref(),
+        _ => "",
+    };
+    if matches!(tag, "sc" | "smallcaps") {
+        r.push_str("<w:smallCaps/>");
+        flags.push('c');
+    }
+    if m.strike {
+        r.push_str("<w:strike/>");
+    }
+    if !plain
+        && let Some(c) = color
+        && c != base.color
+    {
+        r.push_str(&format!(r#"<w:color w:val="{:02X}{:02X}{:02X}"/>"#, c.r, c.g, c.b));
+    }
+    if m.underline {
+        r.push_str(r#"<w:u w:val="single"/>"#);
+    }
+    match tag {
+        "sup" => {
+            r.push_str(r#"<w:vertAlign w:val="superscript"/>"#);
+            flags.push('p');
+        }
+        "sub" => {
+            r.push_str(r#"<w:vertAlign w:val="subscript"/>"#);
+            flags.push('s');
+        }
+        "rtl" => r.push_str("<w:rtl/>"),
+        _ => {}
+    }
+    if matches!(span.role, Inline::Code) {
+        flags.push('k');
+    }
+    (r, flags)
+}
+
+impl Writer<'_> {
+    fn link(&mut self, href: &str, note: bool, reference: bool) -> Option<String> {
+        if let Some(target) = href.strip_prefix('#') {
+            let name = self.anchors.get(target)?;
+            let history = if reference { r#" w:history="1""# } else { "" };
+            return Some(format!(r#"<w:hyperlink w:anchor="{}"{history}>"#, Xml(name)));
+        }
+        let scheme = href.split_once(':')?.0;
+        if !["https", "http", "mailto", "tel"].iter().any(|s| scheme.eq_ignore_ascii_case(s))
+            || href.chars().any(|c| c.is_control())
+        {
+            return None;
+        }
+        let links = if note { &mut self.note_links } else { &mut self.links };
+        links.push(href.to_owned());
+        Some(format!(r#"<w:hyperlink r:id="rIdLink{}">"#, links.len()))
+    }
+
+    pub(super) fn formula(
+        &mut self,
+        xml: &mut String,
+        f: &mut Fragment,
+        tex: &str,
+        display: bool,
+        r: Range<usize>,
+    ) -> Result<()> {
+        let size =
+            if self.plain { 22 } else { (self.styles.body.text.size * 144. / self.styles.page.dpi).round() as i64 };
+        match math::equation(tex, display, size) {
+            Ok((eq, hash)) => {
+                xml.push_str(&eq);
+                f.atom("math", "\u{fffc}", r, Some(hash));
+            }
+            Err(e) => {
+                self.warnings.push(Diagnostic::warning("docxTexSource", format!("preserved TeX as text: {e}")));
+                let fence = if display { "$$" } else { "$" };
+                let t = format!("{fence}{tex}{fence}");
+                text_run(xml, &t, r#"<w:rStyle w:val="PostextSourceChar"/>"#)?;
+                f.atom("math", &t, r, None);
+            }
+        }
+        Ok(())
+    }
+
+    pub(super) fn runs(
+        &mut self,
+        s: &mut Story<'_>,
+        id: BlockId,
+        range: SourceRange,
+        text: &Text,
+        note: bool,
+    ) -> Result<(String, Fragment)> {
+        let mut f = Fragment::default();
+        let mut xml = String::new();
+        let base = range.start.utf16;
+        let body = s.source.chapters[id.chapter]
+            .block(id.index)
+            .is_some_and(|b| matches!(b.kind, crate::BlockKind::Paragraph));
+        for (i, (span, raw)) in text.runs().enumerate() {
+            if i % 256 == 0 {
+                s.cancel.check()?;
+            }
+            let origin = || {
+                let r =
+                    span.replacement.clone().or_else(|| text.original_range(span.range.clone())).unwrap_or_default();
+                base + r.start..base + r.end
+            };
+            let mut style = "";
+            let mut href = None;
+            let mut atom = None;
+            let label;
+            let mut visible = raw;
+            let reference = matches!(span.role, Inline::Reference(_));
+            let anchor;
+            match &span.role {
+                Inline::Code => style = "PostextCodeChar",
+                Inline::Link(dest) => {
+                    style = "Hyperlink";
+                    href = Some(dest.as_ref());
+                }
+                Inline::Reference(key) => {
+                    label = s.source.outline.reference_text(key, &span.attrs, |_| None).unwrap_or_else(|| {
+                        self.warnings.push(
+                            Diagnostic::warning("unresolved-reference", format!("unresolved reference {key}"))
+                                .at(range),
+                        );
+                        format!("[{key}]")
+                    });
+                    anchor = format!("#{}", key.trim_start_matches('#'));
+                    href = Some(anchor.as_str());
+                    visible = &label;
+                    atom = Some("ref");
+                    style = "PostextReference";
+                }
+                Inline::Footnote(key) => {
+                    if !note && let Some(number) = self.footnote(s, key)? {
+                        write!(
+                            xml,
+                            r#"<w:r><w:rPr><w:rStyle w:val="FootnoteReference"/></w:rPr><w:footnoteReference w:id="{number}"/></w:r>"#
+                        )?;
+                        f.atom("footnote", "\u{fffc}", origin(), None);
+                        continue;
+                    }
+                    label = format!("[^{key}]");
+                    visible = &label;
+                    atom = Some("footnote");
+                    self.warnings.push(
+                        Diagnostic::warning("docxFootnote", format!("preserved note marker {key} as text")).at(range),
+                    );
+                }
+                Inline::Math(tex) => {
+                    self.formula(&mut xml, &mut f, tex, false, origin())?;
+                    continue;
+                }
+                Inline::Citation(raw) => {
+                    label = s
+                        .source
+                        .citations_with(s.cancel)?
+                        .marker(id, i)
+                        .map(|m| m.plain())
+                        .unwrap_or_else(|| raw.to_string());
+                    visible = &label;
+                    atom = Some("cite");
+                    style = "PostextCitation";
+                }
+                Inline::Object(kind, value) => {
+                    if kind.as_ref() == "chip" {
+                        label = format!("\u{a0}{value}\u{a0}");
+                        style = "PostextChipchip";
+                        self.extra.insert(style.into());
+                    } else {
+                        label = if value.is_empty() { format!("[{kind}]") } else { value.to_string() };
+                        self.warnings.push(
+                            Diagnostic::warning("docxInlineObject", format!("retained the text of {kind}")).at(range),
+                        );
+                    }
+                    visible = &label;
+                    atom = Some(kind.as_ref());
+                }
+                _ => {}
+            }
+            let link = href.and_then(|dest| self.link(dest, note, reference));
+            if let Some(start) = link.as_ref() {
+                xml.push_str(start);
+            } else if href.is_some() {
+                self.warnings
+                    .push(Diagnostic::warning("docxLink", "unavailable or unsupported link kept as text").at(range));
+            }
+            let (props, flags) = properties(span, style, self.plain || !body, &self.styles.body.text);
+            let start = f.units;
+            let from = f.text.len();
+            if let Some(kind) = atom {
+                f.atom(kind, visible, origin(), None);
+            } else {
+                let mut pos = span.range.start;
+                for c in visible.chars() {
+                    let n = c.len_utf16();
+                    if !matches!(c,'\0'..='\u{8}'|'\u{b}'|'\u{c}'|'\u{e}'..='\u{1f}'|'\u{fffe}'|'\u{ffff}') {
+                        f.text.push(if c == '\u{2028}' { ' ' } else { c });
+                        for j in 0..n {
+                            f.unit(text.original(pos + j).map(|u| base + u));
+                        }
+                    }
+                    pos += n;
+                }
+            }
+            f.format(start, &flags, if atom.is_none() { href } else { None });
+            if let Inline::Ruby(reading, _) = &span.role {
+                xml.push_str(r#"<w:r><w:ruby><w:rubyPr><w:rubyAlign w:val="center"/><w:hps w:val="10"/><w:hpsRaise w:val="20"/><w:hpsBaseText w:val="20"/><w:lid w:val="ja-JP"/></w:rubyPr><w:rt>"#);
+                text_run(&mut xml, reading, "")?;
+                xml.push_str("</w:rt><w:rubyBase>");
+            }
+            text_run(&mut xml, &f.text[from..], &props)?;
+            if matches!(span.role, Inline::Ruby(..)) {
+                xml.push_str("</w:rubyBase></w:ruby></w:r>");
+            }
+            if link.is_some() {
+                xml.push_str("</w:hyperlink>");
+            }
+        }
+        Ok((xml, f))
+    }
+}

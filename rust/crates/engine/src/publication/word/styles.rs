@@ -1,0 +1,307 @@
+//! Flowing Word styles are resolved once per book. Retain the standard
+//! paragraph and character style identifiers used by the importer.
+use super::{Result, Writer, Xml, twips};
+use crate::{Alignment, ParagraphStyle, TextStyle};
+use std::fmt::Write;
+
+pub(super) const PAGE_FIELD: &str = concat!(
+    r#"<w:p><w:pPr><w:pStyle w:val="Footer"/><w:jc w:val="center"/></w:pPr>"#,
+    r#"<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r>"#,
+    r#"<w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t xml:space="preserve">1</w:t></w:r>"#,
+    r#"<w:r><w:fldChar w:fldCharType="end"/></w:r></w:p>"#
+);
+pub(super) fn size(n: i64) -> String {
+    let n = n.clamp(2, 1638);
+    format!(r#"<w:sz w:val="{n}"/><w:szCs w:val="{n}"/>"#)
+}
+pub(super) fn fonts(family: &str) -> String {
+    let f = Xml(family);
+    format!(r#"<w:rFonts w:ascii="{f}" w:hAnsi="{f}" w:eastAsia="{f}" w:cs="{f}"/>"#)
+}
+pub(super) fn text_style(t: &TextStyle, dpi: f64) -> String {
+    let mut r = fonts(&t.family);
+    if t.weight >= 600 {
+        r.push_str("<w:b/><w:bCs/>");
+    }
+    if t.italic {
+        r.push_str("<w:i/><w:iCs/>");
+    }
+    let c = t.color;
+    r.push_str(&format!(r#"<w:color w:val="{:02X}{:02X}{:02X}"/>"#, c.r, c.g, c.b));
+    r.push_str(&size((t.size * 144. / dpi).round() as i64));
+    r
+}
+fn props(p: &ParagraphStyle) -> String {
+    let jc = match p.align {
+        Alignment::Left => "left",
+        Alignment::Right => "right",
+        Alignment::Start => {
+            if p.rtl {
+                "right"
+            } else {
+                "left"
+            }
+        }
+        Alignment::End => {
+            if p.rtl {
+                "left"
+            } else {
+                "right"
+            }
+        }
+        Alignment::Center => "center",
+        Alignment::Justify => "both",
+    };
+    let t = |v| twips(v, p.dpi);
+    let first = if p.first_indent < 0. { "hanging" } else { "firstLine" };
+    let bidi = if p.rtl { "<w:bidi/>" } else { "" };
+    format!(
+        r#"{bidi}<w:spacing w:before="{}" w:after="{}" w:line="{}" w:lineRule="atLeast"/><w:ind w:left="{}" w:right="{}" w:{first}="{}"/><w:jc w:val="{jc}"/>"#,
+        t(p.before.max(0.)),
+        t(p.after.max(0.)),
+        t(p.text.leading),
+        t(p.indent + p.inset),
+        t(p.inset),
+        t(p.first_indent.abs())
+    )
+}
+
+pub(super) fn style(s: &mut String, id: &str, name: &str, character: bool, p: &str, r: &str) -> Result<()> {
+    let kind = if character { "character" } else { "paragraph" };
+    let opt = if id == "Normal" {
+        r#" w:default="1""#
+    } else if id.starts_with("Postext") {
+        r#" w:customStyle="1""#
+    } else {
+        ""
+    };
+    write!(s, r#"<w:style w:type="{kind}"{opt} w:styleId="{}"><w:name w:val="{}"/>"#, Xml(id), Xml(name))?;
+    if !character && id != "Normal" {
+        s.push_str(r#"<w:basedOn w:val="Normal"/>"#);
+    }
+    if character && id.starts_with("PostextChip") && id != "PostextChip" {
+        s.push_str(r#"<w:basedOn w:val="PostextChip"/>"#);
+    }
+    if id.starts_with("Heading") {
+        s.push_str(r#"<w:next w:val="Normal"/>"#);
+    }
+    s.push_str("<w:qFormat/>");
+    if !p.is_empty() {
+        write!(s, "<w:pPr>{p}</w:pPr>")?;
+    }
+    if !r.is_empty() {
+        write!(s, "<w:rPr>{r}</w:rPr>")?;
+    }
+    s.push_str("</w:style>");
+    Ok(())
+}
+pub(super) fn defaults(locale: &str) -> String {
+    let lang = Xml(locale);
+    format!(
+        r#"<w:docDefaults><w:rPrDefault><w:rPr><w:lang w:val="{lang}" w:eastAsia="{lang}" w:bidi="{lang}"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr/></w:pPrDefault></w:docDefaults>"#
+    )
+}
+impl Writer<'_> {
+    pub(super) fn style_sheet(&self) -> Result<String> {
+        let mut s = defaults(&self.meta.language);
+        let plain = self.plain;
+        let base = &self.styles;
+        let dpi = base.page.dpi;
+        let no_indent = r#"<w:ind w:firstLine="0"/>"#;
+        let mono = if plain {
+            "Courier New"
+        } else {
+            base.settings["codeStyle"]["fontFamily"].as_str().unwrap_or("Source Code Pro")
+        };
+        let body_size = if plain { 22 } else { (base.body.text.size * 144. / dpi).round() as i64 };
+        let small = (body_size as f64 * 0.85).round() as i64;
+        let off = r#"<w:i w:val="0"/><w:iCs w:val="0"/>"#;
+        let normal = if plain { fonts("Arial") + &size(22) } else { text_style(&base.body.text, dpi) };
+        let body = if plain {
+            r#"<w:spacing w:before="0" w:after="120" w:line="276" w:lineRule="auto"/><w:ind w:firstLine="0"/><w:jc w:val="left"/>"#.into()
+        } else {
+            props(&base.body)
+        };
+        style(&mut s, "Normal", "Normal", false, &body, &normal)?;
+        for (i, n) in [40, 32, 28, 24, 22, 22].into_iter().enumerate() {
+            let level = i + 1;
+            let h = base.headings.get(i).unwrap_or(&base.body);
+            let mut p = "<w:keepNext/><w:keepLines/>".to_owned();
+            if i == 0
+                || !plain
+                    && matches!(
+                        h.break_before,
+                        crate::style::PageBreak::Page | crate::style::PageBreak::Odd | crate::style::PageBreak::Even
+                    )
+            {
+                p.push_str("<w:pageBreakBefore/>");
+            }
+            p.push_str("<w:suppressAutoHyphens/>");
+            let r = if plain {
+                write!(
+                    p,
+                    r#"<w:spacing w:before="{}" w:after="120"/>{no_indent}<w:jc w:val="left"/>"#,
+                    match i {
+                        0 => 0,
+                        1 => 360,
+                        _ => 240,
+                    }
+                )?;
+                format!("<w:b/><w:bCs/>{off}{}", size(n))
+            } else {
+                let mut hp = h.as_ref().clone();
+                if i == 0 {
+                    hp.before = 0.;
+                }
+                p.push_str(&props(&hp));
+                let mut r = text_style(&h.text, dpi);
+                if !h.text.italic {
+                    let at = r.find("<w:color").unwrap_or(r.len());
+                    r.insert_str(at, off);
+                }
+                r
+            };
+            write!(p, r#"<w:outlineLvl w:val="{i}"/>"#)?;
+            style(&mut s, &format!("Heading{level}"), &format!("heading {level}"), false, &p, &r)?;
+        }
+        if plain {
+            style(&mut s, "Quote", "Quote", false, r#"<w:ind w:left="567" w:right="567"/>"#, off)?;
+            style(
+                &mut s,
+                "FootnoteText",
+                "footnote text",
+                false,
+                &format!(r#"<w:spacing w:after="40"/>{no_indent}<w:jc w:val="left"/>"#),
+                &size(18),
+            )?;
+        } else {
+            let q = &base.quote.text;
+            let c = q.color;
+            let italic = if q.italic { "<w:i/><w:iCs/>" } else { off };
+            let qr = format!(r#"{italic}<w:color w:val="{:02X}{:02X}{:02X}"/>"#, c.r, c.g, c.b);
+            style(&mut s, "Quote", "Quote", false, &props(&base.quote), &qr)?;
+            style(
+                &mut s,
+                "FootnoteText",
+                "footnote text",
+                false,
+                // The separator owns the space above the note area.
+                // Repeating that margin on each note adds blank lines.
+                &format!(
+                    r#"<w:spacing w:after="{}" w:line="{}" w:lineRule="atLeast"/>{no_indent}"#,
+                    twips(base.note.after, dpi),
+                    twips(base.note.text.leading, dpi)
+                ),
+                &text_style(&base.note.text, dpi),
+            )?;
+        }
+        let caption = if plain {
+            "<w:i/><w:iCs/>".to_owned() + &size(18)
+        } else {
+            let c = &base.settings["captionStyle"];
+            let mut t = base.body.text.clone();
+            t.size = crate::style::pixels(&c["fontSize"], dpi, t.size).unwrap_or(t.size);
+            if let Some(f) = c["fontFamily"].as_str() {
+                t.family = f.into();
+            }
+            t.color = crate::Color::read(&c["color"], t.color);
+            text_style(&t, dpi)
+        };
+        style(&mut s, "Caption", "caption", false, no_indent, &caption)?;
+        style(&mut s, "ListParagraph", "List Paragraph", false, &format!("{no_indent}<w:contextualSpacing/>"), "")?;
+        style(&mut s, "FootnoteReference", "footnote reference", true, "", r#"<w:vertAlign w:val="superscript"/>"#)?;
+        let link = if plain { "" } else { r#"<w:color w:val="295AA3"/>"# };
+        style(&mut s, "Hyperlink", "Hyperlink", true, "", &format!(r#"{link}<w:u w:val="single"/>"#))?;
+        for name in ["Header", "Footer"] {
+            style(&mut s, name, &name.to_lowercase(), false, no_indent, &size(small))?;
+        }
+        let ref_style = if plain {
+            String::new()
+        } else {
+            let t = &base.settings["bodyText"];
+            let c = base.body.text.reference_color;
+            let b = if t["referenceBold"] == true { "<w:b/><w:bCs/>" } else { "" };
+            let i = if t["referenceItalic"] == true { "<w:i/><w:iCs/>" } else { "" };
+            format!(r#"{b}{i}<w:color w:val="{:02X}{:02X}{:02X}"/>"#, c.r, c.g, c.b)
+        };
+        for name in ["Source", "Code"] {
+            let shading = if name == "Source" {
+                r#"<w:shd w:val="clear" w:fill="EDEDED"/>"#
+            } else if plain {
+                ""
+            } else {
+                r#"<w:shd w:val="clear" w:fill="F4F4F4"/>"#
+            };
+            let p = format!(
+                r#"{shading}<w:suppressAutoHyphens/><w:spacing w:before="120" w:after="120"/>{no_indent}<w:jc w:val="left"/>"#
+            );
+            let mut code =
+                if name == "Source" { fonts("Courier New") + r#"<w:color w:val="595959"/>"# } else { fonts(mono) };
+            let n = if name == "Source" {
+                small.max(16)
+            } else if plain {
+                20
+            } else if base.settings["codeStyle"]["fontSize"].is_null() {
+                small
+            } else {
+                (base.code.text.size * 144. / dpi).round() as i64
+            };
+            style(
+                &mut s,
+                &format!("Postext{name}"),
+                &format!("Postext {name}"),
+                false,
+                &p,
+                &(code.clone() + &size(n)),
+            )?;
+            if name == "Source" {
+                code.push_str(shading);
+            }
+            style(&mut s, &format!("Postext{name}Char"), &format!("Postext {name} Char"), true, "", &code)?;
+        }
+        for name in ["Reference", "Citation", "Mark", "Chip"] {
+            style(
+                &mut s,
+                &format!("Postext{name}"),
+                &format!("Postext {name}"),
+                true,
+                "",
+                if name == "Reference" { &ref_style } else { "" },
+            )?;
+        }
+        for name in ["Equation", "Figure", "Verse", "Part", "BoxTitle"] {
+            let center = if matches!(name, "Equation" | "Figure" | "Part") { r#"<w:jc w:val="center"/>"# } else { "" };
+            style(
+                &mut s,
+                &format!("Postext{name}"),
+                &format!("Postext {}", if name == "BoxTitle" { "Box Title" } else { name }),
+                false,
+                &format!("{no_indent}{center}{}", if name == "Part" { r#"<w:outlineLvl w:val="0"/>"# } else { "" }),
+                &match name {
+                    "Part" => "<w:b/><w:bCs/>".to_owned() + &size(body_size * 2),
+                    "BoxTitle" => "<w:b/><w:bCs/>".into(),
+                    _ => String::new(),
+                },
+            )?;
+        }
+        for id in &self.extra {
+            let item =
+                base.settings["chipStyles"].as_array().and_then(|a| a.first()).unwrap_or(&serde_json::Value::Null);
+            let name = item["name"].as_str().unwrap_or("Chip");
+            let mut props = String::new();
+            if !plain {
+                if item["borderWidth"]["value"].as_f64().unwrap_or(0.) > 0. {
+                    let width = self.border_width(&item["borderWidth"]);
+                    let color = super::furniture::hex(&item["borderColor"]);
+                    write!(props, r#"<w:bdr w:val="single" w:sz="{width}" w:space="0" w:color="{color}"/>"#)?;
+                }
+                if item["backgroundEnabled"] != false {
+                    let fill = super::furniture::hex(&item["background"]);
+                    write!(props, r#"<w:shd w:val="clear" w:color="auto" w:fill="{fill}"/>"#)?;
+                }
+            }
+            style(&mut s, id, &format!("Postext Chip: {name}"), true, "", &props)?;
+        }
+        Ok(s)
+    }
+}

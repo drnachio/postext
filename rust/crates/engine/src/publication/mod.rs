@@ -5,6 +5,7 @@ mod book;
 pub mod braille;
 mod manuscript;
 pub mod scholarly;
+pub mod word;
 pub use manuscript::Manuscript;
 mod container;
 pub mod course;
@@ -48,6 +49,10 @@ pub enum Format {
     Bits,
     /// An LMS course package. Enable the course feature to write it.
     Scorm,
+    /// Editable Word book using the resolved page design and paragraph styles.
+    Docx,
+    /// Editable Word manuscript using the neutral style sheet.
+    DocxSemantic,
     /// Self-contained page with positioned glyph outlines.
     Svg,
     /// Lossless RGBA page.
@@ -62,13 +67,16 @@ impl Format {
     /// Whether this build can publish directly from a manuscript without
     /// selecting fonts or composing print pages.
     pub fn supports_manuscript(self) -> bool {
-        matches!(self, Self::Brf | Self::Pef | Self::Jats | Self::Bits)
+        matches!(self, Self::Brf | Self::Pef | Self::Jats | Self::Bits | Self::Docx | Self::DocxSemantic)
     }
 
     /// Media type of the primary output.
     pub fn mime(self) -> &'static str {
         match self {
             Self::Pdf => "application/pdf",
+            Self::Docx | Self::DocxSemantic => {
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            }
             Self::Html | Self::HtmlReflowable => "text/html",
             Self::Epub | Self::EpubFixed => "application/epub+zip",
             Self::Brf => "application/x-brf",
@@ -91,6 +99,8 @@ pub struct ExportOptions {
     /// Optional per-export overrides for the PDF writer.
     #[cfg(feature = "pdf")]
     pub pdf: pdf::Options,
+    /// Word review and source-embedding policy.
+    pub word: word::Options,
     /// Embosser settings. Unspecified fields inherit the project configuration.
     pub braille: braille::Options,
     /// Interchange profiles for journal articles and books.
@@ -124,6 +134,7 @@ impl Default for ExportOptions {
             metadata: Default::default(),
             #[cfg(feature = "pdf")]
             pdf: Default::default(),
+            word: Default::default(),
             braille: Default::default(),
             scholarly: Default::default(),
             course: Default::default(),
@@ -198,7 +209,7 @@ impl Snapshot {
             Format::Html | Format::HtmlReflowable | Format::Epub | Format::EpubFixed => {
                 reader::export(self, format, options, &mut job, &mut output.diagnostics)?
             }
-            Format::Brf | Format::Pef | Format::Jats | Format::Bits => {
+            Format::Brf | Format::Pef | Format::Jats | Format::Bits | Format::Docx | Format::DocxSemantic => {
                 let logical = self.manuscript().publish(format, options, &mut job)?;
                 output.diagnostics = logical.diagnostics;
                 output.files = logical.files;

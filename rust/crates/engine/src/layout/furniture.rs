@@ -9,6 +9,37 @@ use crate::{
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
+/// Resolve a running heading or folio. A field value is always literal,
+/// even when a title contains the spelling of another field.
+pub(crate) fn running_text(
+    template: &str,
+    page: &str,
+    total: &str,
+    title: &str,
+    chapter: &str,
+    author: &str,
+) -> String {
+    let mut out = String::with_capacity(template.len());
+    for part in template.split_inclusive('}') {
+        if let Some((before, field)) = part.rsplit_once('{')
+            && let Some(value) = match field {
+                "pageNumber}" => Some(page),
+                "pageCount}" => Some(total),
+                "title}" => Some(title),
+                "chapterTitle}" | "h1}" => Some(chapter),
+                "author}" => Some(author),
+                _ => None,
+            }
+        {
+            out.push_str(before);
+            out.push_str(value);
+        } else {
+            out.push_str(part);
+        }
+    }
+    out
+}
+
 #[derive(Default)]
 pub(super) struct Cache {
     lines: BTreeMap<(bool, usize, String), Arc<Line>>,
@@ -107,15 +138,14 @@ impl Cache {
                     .and_then(|c| c.front.metadata["title"].as_str())
                     .or_else(|| plan.doc.metadata()["title"].as_str())
                     .unwrap_or_default();
-                let content = v["content"]
-                    .as_str()
-                    .unwrap_or_default()
-                    .replace("{pageNumber}", &page.label)
-                    .replace("{pageCount}", &total.to_string())
-                    .replace("{title}", title)
-                    .replace("{chapterTitle}", heading)
-                    .replace("{h1}", heading)
-                    .replace("{author}", plan.doc.metadata()["author"].as_str().unwrap_or_default());
+                let content = running_text(
+                    v["content"].as_str().unwrap_or_default(),
+                    &page.label,
+                    &total.to_string(),
+                    title,
+                    heading,
+                    plan.doc.metadata()["author"].as_str().unwrap_or_default(),
+                );
                 if content.is_empty() {
                     continue;
                 }

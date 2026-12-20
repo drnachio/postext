@@ -98,6 +98,7 @@ impl<'a> Manuscript<'a> {
 
     pub(super) fn publish(&self, format: Format, options: &ExportOptions, job: &mut Job<'_>) -> Result<Publication> {
         match format {
+            Format::Docx | Format::DocxSemantic => super::word::publish(self, format, options, job),
             Format::Jats | Format::Bits => {
                 let record = self.write_scholarly(format, options, job)?;
                 Ok(record.into_publication())

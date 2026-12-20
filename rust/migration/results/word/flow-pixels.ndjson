@@ -1,0 +1,40 @@
+{"id": "body-semantic", "control": 1, "candidate": 1, "pages": [{"page": 1, "sameText": true, "sameSize": true, "changed": 0, "over16": 0, "maximum": 0, "rmse": 0.0}]}
+{"id": "body-formatted", "control": 1, "candidate": 1, "pages": [{"page": 1, "sameText": true, "sameSize": true, "changed": 0, "over16": 0, "maximum": 0, "rmse": 0.0}]}
+{"id": "marks-semantic", "control": 1, "candidate": 1, "pages": [{"page": 1, "sameText": true, "sameSize": true, "changed": 0, "over16": 0, "maximum": 0, "rmse": 0.0}]}
+{"id": "marks-formatted", "control": 1, "candidate": 1, "pages": [{"page": 1, "sameText": true, "sameSize": true, "changed": 0, "over16": 0, "maximum": 0, "rmse": 0.0}]}
+{"id": "unicode-semantic", "control": 1, "candidate": 1, "pages": [{"page": 1, "sameText": true, "sameSize": true, "changed": 0, "over16": 0, "maximum": 0, "rmse": 0.0}]}
+{"id": "unicode-formatted", "control": 1, "candidate": 1, "pages": [{"page": 1, "sameText": true, "sameSize": true, "changed": 0, "over16": 0, "maximum": 0, "rmse": 0.0}]}
+{"id": "escaping-semantic", "control": 1, "candidate": 1, "pages": [{"page": 1, "sameText": true, "sameSize": true, "changed": 0, "over16": 0, "maximum": 0, "rmse": 0.0}]}
+{"id": "escaping-formatted", "control": 1, "candidate": 1, "pages": [{"page": 1, "sameText": true, "sameSize": true, "changed": 0, "over16": 0, "maximum": 0, "rmse": 0.0}]}
+{"id": "styles-semantic", "control": 1, "candidate": 1, "pages": [{"page": 1, "sameText": true, "sameSize": true, "changed": 0, "over16": 0, "maximum": 0, "rmse": 0.0}]}
+{"id": "styles-formatted", "control": 1, "candidate": 1, "pages": [{"page": 1, "sameText": true, "sameSize": true, "changed": 0, "over16": 0, "maximum": 0, "rmse": 0.0}]}
+{"id": "lists-semantic", "control": 1, "candidate": 1, "pages": [{"page": 1, "sameText": true, "sameSize": true, "changed": 0, "over16": 0, "maximum": 0, "rmse": 0.0}]}
+{"id": "lists-formatted", "control": 1, "candidate": 1, "pages": [{"page": 1, "sameText": true, "sameSize": true, "changed": 0, "over16": 0, "maximum": 0, "rmse": 0.0}]}
+{"id": "notes-semantic", "control": 1, "candidate": 1, "pages": [{"page": 1, "sameText": true, "sameSize": true, "changed": 0, "over16": 0, "maximum": 0, "rmse": 0.0}]}
+{"id": "notes-formatted", "control": 1, "candidate": 1, "pages": [{"page": 1, "sameText": true, "sameSize": true, "changed": 0, "over16": 0, "maximum": 0, "rmse": 0.0}]}
+{"id": "table-semantic", "control": 1, "candidate": 1, "pages": [{"page": 1, "sameText": true, "sameSize": true, "changed": 0, "over16": 0, "maximum": 0, "rmse": 0.0}]}
+{"id": "table-formatted", "control": 1, "candidate": 1, "pages": [{"page": 1, "sameText": true, "sameSize": true, "changed": 0, "over16": 0, "maximum": 0, "rmse": 0.0}]}
+{"id": "code-semantic", "control": 1, "candidate": 1, "pages": [{"page": 1, "sameText": true, "sameSize": true, "changed": 0, "over16": 0, "maximum": 0, "rmse": 0.0}]}
+{"id": "code-formatted", "control": 1, "candidate": 1, "pages": [{"page": 1, "sameText": true, "sameSize": true, "changed": 0, "over16": 0, "maximum": 0, "rmse": 0.0}]}
+{"id": "formula-semantic", "control": 1, "candidate": 1, "pages": [{"page": 1, "sameText": true, "sameSize": true, "changed": 0, "over16": 0, "maximum": 0, "rmse": 0.0}]}
+{"id": "formula-formatted", "control": 1, "candidate": 1, "pages": [{"page": 1, "sameText": true, "sameSize": true, "changed": 0, "over16": 0, "maximum": 0, "rmse": 0.0}]}
+{"id": "frontmatter-semantic", "control": 1, "candidate": 1, "pages": [{"page": 1, "sameText": true, "sameSize": true, "changed": 0, "over16": 0, "maximum": 0, "rmse": 0.0}]}
+{"id": "frontmatter-formatted", "control": 1, "candidate": 1, "pages": [{"page": 1, "sameText": true, "sameSize": true, "changed": 0, "over16": 0, "maximum": 0, "rmse": 0.0}]}
+{"id": "line-semantic", "control": 1, "candidate": 1, "pages": [{"page": 1, "sameText": true, "sameSize": true, "changed": 0, "over16": 0, "maximum": 0, "rmse": 0.0}]}
+{"id": "line-formatted", "control": 1, "candidate": 1, "pages": [{"page": 1, "sameText": true, "sameSize": true, "changed": 0, "over16": 0, "maximum": 0, "rmse": 0.0}]}
+{"id": "page-semantic", "control": 2, "candidate": 2, "pages": [{"page": 1, "sameText": true, "sameSize": true, "changed": 0, "over16": 0, "maximum": 0, "rmse": 0.0}, {"page": 2, "sameText": true, "sameSize": true, "changed": 0, "over16": 0, "maximum": 0, "rmse": 0.0}]}
+{"id": "page-formatted", "control": 2, "candidate": 2, "pages": [{"page": 1, "sameText": true, "sameSize": true, "changed": 0, "over16": 0, "maximum": 0, "rmse": 0.0}, {"page": 2, "sameText": true, "sameSize": true, "changed": 0, "over16": 0, "maximum": 0, "rmse": 0.0}]}
+{"id": "refs-semantic", "control": 1, "candidate": 1, "pages": [{"page": 1, "sameText": true, "sameSize": true, "changed": 0, "over16": 0, "maximum": 0, "rmse": 0.0}]}
+{"id": "refs-formatted", "control": 1, "candidate": 1, "pages": [{"page": 1, "sameText": true, "sameSize": true, "changed": 0, "over16": 0, "maximum": 0, "rmse": 0.0}]}
+{"id": "chips-semantic", "control": 1, "candidate": 1, "pages": [{"page": 1, "sameText": true, "sameSize": true, "changed": 0, "over16": 0, "maximum": 0, "rmse": 0.0}]}
+{"id": "chips-formatted", "control": 1, "candidate": 1, "pages": [{"page": 1, "sameText": true, "sameSize": true, "changed": 0, "over16": 0, "maximum": 0, "rmse": 0.0}]}
+{"id": "rtl-semantic", "control": 1, "candidate": 1, "pages": [{"page": 1, "sameText": true, "sameSize": true, "changed": 0, "over16": 0, "maximum": 0, "rmse": 0.0}]}
+{"id": "rtl-formatted", "control": 1, "candidate": 1, "pages": [{"page": 1, "sameText": true, "sameSize": true, "changed": 0, "over16": 0, "maximum": 0, "rmse": 0.0}]}
+{"id": "japanese-semantic", "control": 1, "candidate": 1, "pages": [{"page": 1, "sameText": true, "sameSize": true, "changed": 0, "over16": 0, "maximum": 0, "rmse": 0.0}]}
+{"id": "japanese-formatted", "control": 1, "candidate": 1, "pages": [{"page": 1, "sameText": true, "sameSize": true, "changed": 0, "over16": 0, "maximum": 0, "rmse": 0.0}]}
+{"id": "long-semantic", "control": 1, "candidate": 1, "pages": [{"page": 1, "sameText": true, "sameSize": true, "changed": 0, "over16": 0, "maximum": 0, "rmse": 0.0}]}
+{"id": "long-formatted", "control": 2, "candidate": 2, "pages": [{"page": 1, "sameText": true, "sameSize": true, "changed": 0, "over16": 0, "maximum": 0, "rmse": 0.0}, {"page": 2, "sameText": true, "sameSize": true, "changed": 0, "over16": 0, "maximum": 0, "rmse": 0.0}]}
+{"id": "chapters-semantic", "control": 2, "candidate": 2, "pages": [{"page": 1, "sameText": true, "sameSize": true, "changed": 0, "over16": 0, "maximum": 0, "rmse": 0.0}, {"page": 2, "sameText": true, "sameSize": true, "changed": 0, "over16": 0, "maximum": 0, "rmse": 0.0}]}
+{"id": "chapters-formatted", "control": 2, "candidate": 2, "pages": [{"page": 1, "sameText": true, "sameSize": true, "changed": 0, "over16": 0, "maximum": 0, "rmse": 0.0}, {"page": 2, "sameText": true, "sameSize": true, "changed": 0, "over16": 0, "maximum": 0, "rmse": 0.0}]}
+{"id": "blank-semantic", "control": 1, "candidate": 1, "pages": [{"page": 1, "sameText": true, "sameSize": true, "changed": 0, "over16": 0, "maximum": 0, "rmse": 0.0}]}
+{"id": "blank-formatted", "control": 1, "candidate": 1, "pages": [{"page": 1, "sameText": true, "sameSize": true, "changed": 0, "over16": 0, "maximum": 0, "rmse": 0.0}]}

@@ -91,9 +91,11 @@ impl Metadata {
     /// Resolve an edition's metadata. A missing modification time is
     /// represented by the Unix epoch, without consulting the system clock.
     pub fn resolve(&self, view: &Snapshot) -> Result<Self> {
-        let d = view.document();
-        let meta = d.metadata();
         let fm = view.chapter(0).map(|c| &c.front.metadata).unwrap_or(&Value::Null);
+        self.for_document(view.document(), fm)
+    }
+    pub(super) fn for_document(&self, d: &crate::Document, fm: &Value) -> Result<Self> {
+        let meta = d.metadata();
         let article = &fm["article"];
         let pick = |given: &str, values: &[&Value], fallback: &str| {
             if given.trim().is_empty() {

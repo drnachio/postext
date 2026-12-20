@@ -197,6 +197,36 @@ impl Styles {
                 full[section]["elements"] = config[section]["elements"].clone()
             }
         }
+        // Part openers inherit this edition's margins and body style.
+        // Factory values are examples for the default page size only.
+        if full["parts"]["margins"].is_object() {
+            for side in ["top", "bottom", "left", "right", "mirror"] {
+                if config["parts"]["margins"][side].is_null() {
+                    full["parts"]["margins"][side] = full["page"]["margins"][side].clone();
+                }
+            }
+        }
+        if full["parts"]["bodyStyle"].is_object() {
+            for (key, section, source) in [
+                ("fontFamily", "bodyText", "fontFamily"),
+                ("fontSize", "bodyText", "fontSize"),
+                ("lineHeight", "bodyText", "lineHeight"),
+                ("color", "bodyText", "color"),
+                ("textAlign", "bodyText", "textAlign"),
+                ("bulletColor", "unorderedLists", "color"),
+                ("numberColor", "orderedLists", "color"),
+            ] {
+                if config["parts"]["bodyStyle"][key].is_null() {
+                    full["parts"]["bodyStyle"][key] = full[section][source].clone();
+                }
+            }
+            let align = &mut full["parts"]["bodyStyle"]["textAlign"];
+            match align.as_str() {
+                Some("start") => *align = "left".into(),
+                Some("end") => *align = "right".into(),
+                _ => {}
+            }
+        }
         // Resource styles follow the resolved body until explicitly set.
         for (target, key, source) in [
             ("tableStyle", "bodyFontFamily", "fontFamily"),

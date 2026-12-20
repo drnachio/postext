@@ -5,6 +5,8 @@ mod cited;
 pub(crate) mod edit;
 mod flow;
 mod furniture;
+#[cfg(feature = "publication")]
+pub(crate) use furniture::running_text;
 mod inset;
 mod measure;
 mod objects;

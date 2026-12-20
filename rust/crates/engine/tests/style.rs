@@ -62,3 +62,23 @@ fn affine_composition_round_trips_points_and_contains_all_corners() {
         }
     }
 }
+
+#[test]
+fn part_openers_inherit_edition_fields_until_explicitly_overridden() {
+    let s = Styles::resolve(
+        &json!({
+            "page":{"margins":{"mirror":true,"left":{"unit":"pt","value":24}}},
+            "bodyText":{"fontFamily":"Lora","textAlign":"end"},
+            "parts":{"margins":{"bottom":{"value":15,"unit":"pt"}},"bodyStyle":{"fontSize":{"value":13,"unit":"pt"}}}
+        }),
+        "en",
+    )
+    .unwrap();
+    let p = &s.settings["parts"];
+    assert_eq!(p["margins"]["left"], json!({"unit":"pt","value":24}));
+    assert_eq!(p["margins"]["mirror"], true);
+    assert_eq!(p["margins"]["bottom"]["value"], 15);
+    assert_eq!(p["bodyStyle"]["fontSize"]["value"], 13);
+    assert_eq!(p["bodyStyle"]["fontFamily"], "Lora");
+    assert_eq!(p["bodyStyle"]["textAlign"], "right");
+}

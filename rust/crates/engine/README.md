@@ -877,3 +877,49 @@ form fields, production preflight and human accessibility review need
 independent qualification. The [coverage log](../../migration/CONFORMANCE.md#rust-pdf-writer)
 lists actual files and validators. A validation tool is never started
 by the library.
+
+### Send a manuscript for editing in Word
+
+The `publication` feature includes both flowing DOCX writers. They borrow
+an edition's parsed chapters. No font registration, print layout,
+filesystem, office installation or host callback is required. A snapshot
+can also export its logical content via `Snapshot::export_with`.
+
+```rust
+use postext_engine::{CancellationToken, Document, ExportOptions, Format};
+
+let document = Document::markdown("# Draft\n\nRead **this** first.[^a]\n\n[^a]: A note.");
+let manuscript = document.manuscript()?;
+let mut options = ExportOptions::default();
+options.metadata.title = "Evening".into();
+options.metadata.modified = "2026-12-12T10:00:00Z".into();
+options.word.export_id = Some("review-23".into());
+let token = CancellationToken::new();
+let review = manuscript.export_with(Format::DocxSemantic, &options, &token, |_| {})?;
+assert!(review.bytes.starts_with(b"PK"));
+
+// Send the styled edition to a reader without the private source map.
+options.word.include_source = false;
+let copy = manuscript.export_with(Format::Docx, &options, &token, |_| {})?;
+assert!(copy.bytes.starts_with(b"PK"));
+# Ok::<(), postext_engine::Error>(())
+```
+
+`DocxSemantic` selects a neutral manuscript. `Docx` selects the
+formatted book design. Both are editable and reflow in Word. The default
+review package contains hidden bookmarks, a compressed copy of the
+**original chapter text** (including nonprinting content), a UTF-16
+source map and identifying properties. Circulate it only with people
+who should have the source. Disabling the review map removes these
+private parts. The visible content, headers, links, chapter destinations
+and core document properties remain. This option is not a redaction
+service.
+
+The writer preserves hyperlinks, formatting, numbering, headings,
+chapter sections, running text, footnotes and supported Office Math.
+Inspect `Publication::diagnostics` before delivery. The current flow
+writer retains pipe tables as editable Markdown, matching the original
+source review convention. Complex resources and unsupported constructs
+can remain as source with a diagnostic. Font files are not included in
+these copies. See [Word controls](../../migration/CONFORMANCE.md#editable-word-manuscripts)
+for the scope of the comparison.

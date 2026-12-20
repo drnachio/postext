@@ -1,0 +1,42 @@
+{"id":"edit-00-body-semantic","blocks":2,"styles":28,"edits":[{"start":2,"end":7,"before":"quiet","after":"still","kind":"text","status":"applied","chapter":"one.md"}],"matching":true}
+{"id":"edit-00-body-formatted","blocks":2,"styles":28,"edits":[{"start":2,"end":7,"before":"quiet","after":"still","kind":"text","status":"applied","chapter":"one.md"}],"matching":true}
+{"id":"edit-01-marks-semantic","blocks":2,"styles":28,"edits":[{"start":12,"end":17,"before":"small","after":"silver","kind":"text","status":"applied","chapter":"one.md"}],"matching":true}
+{"id":"edit-01-marks-formatted","blocks":2,"styles":28,"edits":[{"start":12,"end":17,"before":"small","after":"silver","kind":"text","status":"applied","chapter":"one.md"}],"matching":true}
+{"id":"edit-02-marks-semantic","blocks":2,"styles":28,"edits":[{"start":44,"end":49,"before":"Visit","after":"Explore","kind":"text","status":"applied","chapter":"one.md"}],"matching":true}
+{"id":"edit-02-marks-formatted","blocks":2,"styles":28,"edits":[{"start":44,"end":49,"before":"Visit","after":"Explore","kind":"text","status":"applied","chapter":"one.md"}],"matching":true}
+{"id":"edit-03-marks-semantic","blocks":2,"styles":28,"edits":[{"start":2,"end":6,"before":"Dusk","after":"Twilight","kind":"text","status":"applied","chapter":"one.md"}],"matching":true}
+{"id":"edit-03-marks-formatted","blocks":2,"styles":28,"edits":[{"start":2,"end":6,"before":"Dusk","after":"Twilight","kind":"text","status":"applied","chapter":"one.md"}],"matching":true}
+{"id":"edit-04-unicode-semantic","blocks":1,"styles":28,"edits":[{"start":19,"end":23,"before":"Café","after":"Té","kind":"text","status":"applied","chapter":"one.md"}],"matching":true}
+{"id":"edit-04-unicode-formatted","blocks":1,"styles":28,"edits":[{"start":19,"end":23,"before":"Café","after":"Té","kind":"text","status":"applied","chapter":"one.md"}],"matching":true}
+{"id":"edit-05-escaping-semantic","blocks":2,"styles":28,"edits":[{"start":15,"end":18,"before":"tea","after":"coffee","kind":"text","status":"applied","chapter":"one.md"}],"matching":true}
+{"id":"edit-05-escaping-formatted","blocks":2,"styles":28,"edits":[{"start":15,"end":18,"before":"tea","after":"coffee","kind":"text","status":"applied","chapter":"one.md"}],"matching":true}
+{"id":"edit-06-styles-semantic","blocks":4,"styles":28,"edits":[{"start":63,"end":69,"before":"sloped","after":"oblique","kind":"text","status":"applied","chapter":"one.md"}],"matching":true}
+{"id":"edit-06-styles-formatted","blocks":4,"styles":28,"edits":[{"start":63,"end":69,"before":"sloped","after":"oblique","kind":"text","status":"applied","chapter":"one.md"}],"matching":true}
+{"id":"edit-07-lists-semantic","blocks":6,"styles":28,"edits":[{"start":21,"end":26,"before":"Child","after":"Nested","kind":"text","status":"applied","chapter":"one.md"}],"matching":true}
+{"id":"edit-07-lists-formatted","blocks":6,"styles":28,"edits":[{"start":21,"end":26,"before":"Child","after":"Nested","kind":"text","status":"applied","chapter":"one.md"}],"matching":true}
+{"id":"edit-08-notes-semantic","blocks":2,"styles":28,"edits":[{"start":13,"end":17,"before":"more","after":"much more","kind":"text","status":"applied","chapter":"one.md"}],"matching":true}
+{"id":"edit-08-notes-formatted","blocks":2,"styles":28,"edits":[{"start":13,"end":17,"before":"more","after":"much more","kind":"text","status":"applied","chapter":"one.md"}],"matching":true}
+{"id":"edit-09-notes-semantic","blocks":2,"styles":28,"edits":[{"start":58,"end":63,"before":"first","after":"earliest","kind":"text","status":"applied","chapter":"one.md"}],"matching":true}
+{"id":"edit-09-notes-formatted","blocks":2,"styles":28,"edits":[{"start":58,"end":63,"before":"first","after":"earliest","kind":"text","status":"applied","chapter":"one.md"}],"matching":true}
+{"id":"edit-10-code-semantic","blocks":2,"styles":28,"edits":[{"start":6,"end":12,"before":"quoted","after":"short","kind":"text","status":"applied","chapter":"one.md"}],"matching":true}
+{"id":"edit-10-code-formatted","blocks":2,"styles":28,"edits":[{"start":6,"end":12,"before":"quoted","after":"short","kind":"text","status":"applied","chapter":"one.md"}],"matching":true}
+{"id":"edit-11-code-semantic","blocks":2,"styles":28,"edits":[{"start":48,"end":49,"before":"1","after":"2","kind":"text","status":"applied","chapter":"one.md"}],"matching":true}
+{"id":"edit-11-code-formatted","blocks":2,"styles":28,"edits":[{"start":48,"end":49,"before":"1","after":"2","kind":"text","status":"applied","chapter":"one.md"}],"matching":true}
+{"id":"edit-12-formula-semantic","blocks":2,"styles":28,"edits":[{"start":4,"end":9,"before":"value","after":"answer","kind":"text","status":"applied","chapter":"one.md"}],"matching":true}
+{"id":"edit-12-formula-formatted","blocks":2,"styles":28,"edits":[{"start":4,"end":9,"before":"value","after":"answer","kind":"text","status":"applied","chapter":"one.md"}],"matching":true}
+{"id":"edit-13-frontmatter-semantic","blocks":2,"styles":28,"edits":[{"start":45,"end":49,"before":"blue","after":"green","kind":"text","status":"applied","chapter":"one.md"}],"matching":true}
+{"id":"edit-13-frontmatter-formatted","blocks":2,"styles":28,"edits":[{"start":45,"end":49,"before":"blue","after":"green","kind":"text","status":"applied","chapter":"one.md"}],"matching":true}
+{"id":"edit-14-line-semantic","blocks":2,"styles":28,"edits":[{"start":27,"end":34,"before":"natural","after":"simple","kind":"text","status":"applied","chapter":"one.md"}],"matching":true}
+{"id":"edit-14-line-formatted","blocks":2,"styles":28,"edits":[{"start":27,"end":34,"before":"natural","after":"simple","kind":"text","status":"applied","chapter":"one.md"}],"matching":true}
+{"id":"edit-15-page-semantic","blocks":3,"styles":28,"edits":[{"start":23,"end":30,"before":"Another","after":"One more","kind":"text","status":"applied","chapter":"one.md"}],"matching":true}
+{"id":"edit-15-page-formatted","blocks":3,"styles":28,"edits":[{"start":23,"end":30,"before":"Another","after":"One more","kind":"text","status":"applied","chapter":"one.md"}],"matching":true}
+{"id":"edit-16-refs-semantic","blocks":2,"styles":28,"edits":[{"start":24,"end":29,"before":"again","after":"twice","kind":"text","status":"applied","chapter":"one.md"}],"matching":true}
+{"id":"edit-16-refs-formatted","blocks":2,"styles":28,"edits":[{"start":24,"end":29,"before":"again","after":"twice","kind":"text","status":"applied","chapter":"one.md"}],"matching":true}
+{"id":"edit-17-chips-semantic","blocks":1,"styles":29,"edits":[{"start":0,"end":5,"before":"Total","after":"Amount","kind":"text","status":"applied","chapter":"one.md"}],"matching":true}
+{"id":"edit-17-chips-formatted","blocks":1,"styles":29,"edits":[{"start":0,"end":5,"before":"Total","after":"Amount","kind":"text","status":"applied","chapter":"one.md"}],"matching":true}
+{"id":"edit-18-rtl-semantic","blocks":3,"styles":28,"edits":[{"start":20,"end":24,"before":"שלום","after":"בוקר","kind":"text","status":"applied","chapter":"one.md"}],"matching":true}
+{"id":"edit-18-rtl-formatted","blocks":3,"styles":28,"edits":[{"start":20,"end":24,"before":"שלום","after":"בוקר","kind":"text","status":"applied","chapter":"one.md"}],"matching":true}
+{"id":"edit-19-japanese-semantic","blocks":1,"styles":28,"edits":[{"start":5,"end":13,"before":"小さな灯が揺れた","after":"赤い灯が揺れた","kind":"text","status":"applied","chapter":"one.md"}],"matching":true}
+{"id":"edit-19-japanese-formatted","blocks":1,"styles":28,"edits":[{"start":5,"end":13,"before":"小さな灯が揺れた","after":"赤い灯が揺れた","kind":"text","status":"applied","chapter":"one.md"}],"matching":true}
+{"id":"edit-20-chapters-semantic","blocks":5,"styles":28,"edits":[{"start":16,"end":21,"before":"final","after":"last","kind":"text","status":"applied","chapter":"two.md"}],"matching":true}
+{"id":"edit-20-chapters-formatted","blocks":5,"styles":28,"edits":[{"start":16,"end":21,"before":"final","after":"last","kind":"text","status":"applied","chapter":"two.md"}],"matching":true}

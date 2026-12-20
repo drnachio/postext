@@ -1379,3 +1379,42 @@ cache directory. This is an opening test. It does not assess page
 fidelity, validate the entire OOXML schema or demonstrate compatibility
 with a particular Microsoft Word version. Supply a second directory to
 `word-package.py` to compare a candidate with the same case names.
+
+### Editable Word repeat
+
+Run [the original controls](#word-publication-before-the-rust-writer)
+after competing video jobs have stopped. The same 60 host packages and
+observations reproduced exactly. Run the [Rust probe](../crates/engine/examples/word_probe.rs)
+on the recorded inputs with an empty executable search path. The probe
+checks that the bytes of every repeat are identical. These two Rust
+variants borrow already parsed chapters. The existing writers take the
+Markdown and resolved settings, including their own parsing. Measure
+end-to-end application costs separately.
+
+```sh
+cargo build --manifest-path rust/Cargo.toml --release --locked --all-features -p postext-engine --example word_probe
+/usr/bin/time -l env PATH='' "$PWD/rust/target/release/examples/word_probe" "$out/rust" --bench \
+  < "$out/wasm/cases.ndjson" > "$out/word-rust.json"
+```
+
+Wall times in ms for 101 exports of the marked paragraph, p50/p95/p99.
+The paired [WASM](baseline/word-quiet-wasm.json) and
+[addon](baseline/word-quiet-native.json) contain all three host
+variants. The [native measurements](baseline/word-flow-rust.json)
+cover both flow designs and include the process peak in KiB from
+`/usr/bin/time -l`. The benchmark uses the same M4 and fixture font
+aliases as the source controls.
+
+| Writer | Neutral | Book | Facsimile | Peak KiB |
+| --- | ---: | ---: | ---: | ---: |
+| TypeScript with WASM | 1.094/1.466/1.669 | 1.001/1.228/1.411 | 0.509/0.706/0.825 | 237,072 |
+| TypeScript with addon | 0.997/1.304/1.710 | 0.925/1.040/1.264 | 0.476/0.683/0.776 | 212,400 |
+| Rust flow | 0.426/0.444/0.473 | 0.518/0.663/1.176 | separate workload | 7,040 |
+
+The 40 native files totalled 336,099 bytes. The sample documents were
+7,910 and 9,409 bytes. Process peaks cover different workloads and
+host environments. No per-document memory ratio follows from them.
+In an earlier native pass the same medians were 0.543/0.463 ms. Treat
+the observed change as timing variation. The subsequent implementation
+streams two review fingerprints over the original chapters to avoid two
+whole-manuscript strings. Coverage is in the [flow report](CONFORMANCE.md#editable-word-manuscripts).

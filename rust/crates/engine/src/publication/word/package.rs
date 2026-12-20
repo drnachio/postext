@@ -1,0 +1,171 @@
+//! Office Open Packaging Conventions. Add a content type and relationship
+//! together with the part that owns them. External targets are links only.
+use super::{Manuscript, Metadata, Result, Writer, Xml, map};
+use crate::{publication::container::Container, runtime::Job};
+use std::fmt::Write;
+
+const DECL: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>"#;
+const OPC: &str = "http://schemas.openxmlformats.org/package/2006";
+pub(super) const WORD: &str = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+pub(super) const REL: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+pub(super) const MATH: &str = "http://schemas.openxmlformats.org/officeDocument/2006/math";
+const CT: &str = "application/vnd.openxmlformats-officedocument";
+const NS: &str = concat!(
+    r#"xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" "#,
+    r#"xmlns:wp14="http://schemas.microsoft.com/office/word/2010/wordprocessingDrawing" "#,
+    r#"xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" "#,
+    r#"xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture" "#,
+    r#"xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape" "#,
+    r#"xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" "#,
+    r#"xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" "#,
+    r#"xmlns:w15="http://schemas.microsoft.com/office/word/2012/wordml" "#,
+    r#"xmlns:asvg="http://schemas.microsoft.com/office/drawing/2016/SVG/main" "#,
+    r#"mc:Ignorable="w14 w15 wp14""#,
+);
+fn word(root: &str, body: &str) -> String {
+    format!(r#"{DECL}<w:{root} xmlns:w="{WORD}" xmlns:r="{REL}" xmlns:m="{MATH}" {NS}>{body}</w:{root}>"#)
+}
+#[derive(Default)]
+struct Relationships(String);
+impl Relationships {
+    fn add(&mut self, key: &str, kind: &str, target: &str) -> Result<()> {
+        let base = if kind == "metadata/core-properties" { format!("{OPC}/relationships") } else { REL.into() };
+        let external = if kind == "hyperlink" { r#" TargetMode="External""# } else { "" };
+        write!(self.0, r#"<Relationship Id="rId{key}" Type="{base}/{kind}" Target="{}"{external}/>"#, Xml(target))?;
+        Ok(())
+    }
+    fn links(&mut self, links: &[String]) -> Result<()> {
+        for (i, dest) in links.iter().enumerate() {
+            self.add(&format!("Link{}", i + 1), "hyperlink", dest)?;
+        }
+        Ok(())
+    }
+    fn finish(self) -> String {
+        format!(r#"{DECL}<Relationships xmlns="{OPC}/relationships">{}</Relationships>"#, self.0)
+    }
+}
+struct Package {
+    archive: Container,
+    types: String,
+    root: Relationships,
+    main: Relationships,
+}
+impl Package {
+    fn new(limit: usize) -> Result<Self> {
+        let archive = Container::new(limit)?;
+        let types = format!(
+            r#"{DECL}<Types xmlns="{OPC}/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>"#
+        );
+        Ok(Self { archive, types, root: Relationships::default(), main: Relationships::default() })
+    }
+    fn add(&mut self, path: &str, ty: &str, xml: &str) -> Result<()> {
+        write!(self.types, r#"<Override PartName="/{path}" ContentType="{ty}+xml"/>"#)?;
+        self.archive.add(path, xml, 6)
+    }
+    fn part(&mut self, id: &str, kind: &str, file: &str, root: &str, content: &str) -> Result<()> {
+        self.main.add(id, kind, file)?;
+        self.add(&format!("word/{file}"), &format!("{CT}.wordprocessingml.{kind}"), &word(root, content))
+    }
+    fn properties(&mut self, m: &Metadata) -> Result<()> {
+        self.root.add("1", "officeDocument", "word/document.xml")?;
+        self.root.add("2", "metadata/core-properties", "docProps/core.xml")?;
+        self.root.add("3", "extended-properties", "docProps/app.xml")?;
+        let date = &m.modified;
+        let core = format!(
+            r#"{DECL}<cp:coreProperties xmlns:cp="{OPC}/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>{}</dc:title><dc:creator>{}</dc:creator><dc:language>{}</dc:language><dcterms:created xsi:type="dcterms:W3CDTF">{date}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">{date}</dcterms:modified></cp:coreProperties>"#,
+            Xml(&m.title),
+            Xml(&m.creators.join(", ")),
+            Xml(&m.language)
+        );
+        self.add("docProps/core.xml", "application/vnd.openxmlformats-package.core-properties", &core)?;
+        self.add("docProps/app.xml",&format!("{CT}.extended-properties"),&format!(r#"{DECL}<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Postext</Application></Properties>"#))
+    }
+    fn review(&mut self, part: map::MapPart) -> Result<()> {
+        self.root.add("4", "custom-properties", "docProps/custom.xml")?;
+        let mut props = format!(
+            r#"{DECL}<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/custom-properties" xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes">"#
+        );
+        let mut id = 2;
+        let mut add = |name: &str, text: &str| -> Result<()> {
+            write!(
+                props,
+                r#"<property fmtid="{{D5CDD505-2E9C-101B-9397-08002B2CF9AE}}" pid="{id}" name="postext.{name}"><vt:lpwstr>{}</vt:lpwstr></property>"#,
+                Xml(text)
+            )?;
+            id += 1;
+            Ok(())
+        };
+        for (k, v) in part.props {
+            add(k, &v)?;
+        }
+        for (i, v) in part.batches.into_iter().enumerate() {
+            add(&format!("chapters.{}", i + 1), &v)?;
+        }
+        props.push_str("</Properties>");
+        self.add("docProps/custom.xml", &format!("{CT}.custom-properties"), &props)?;
+        self.main.add("Map", "customXml", "../customXml/item1.xml")?;
+        self.archive.add("customXml/item1.xml", format!("{DECL}{}", part.xml), 6)?;
+        self.add("customXml/itemProps1.xml",&format!("{CT}.customXmlProperties"),&format!(r#"{DECL}<ds:datastoreItem ds:itemID="{}" xmlns:ds="http://schemas.openxmlformats.org/officeDocument/2006/customXml"><ds:schemaRefs><ds:schemaRef ds:uri="{}"/></ds:schemaRefs></ds:datastoreItem>"#,part.guid,map::NAMESPACE))?;
+        let mut rels = Relationships::default();
+        rels.add("1", "customXmlProps", "itemProps1.xml")?;
+        self.archive.add("customXml/_rels/item1.xml.rels", rels.finish(), 6)
+    }
+    fn finish(mut self, job: &Job<'_>) -> Result<Vec<u8>> {
+        self.types.push_str("</Types>");
+        self.archive.add("[Content_Types].xml", self.types, 6)?;
+        self.archive.add("_rels/.rels", self.root.finish(), 6)?;
+        self.archive.add("word/_rels/document.xml.rels", self.main.finish(), 6)?;
+        self.archive.finish(job.cancel)
+    }
+}
+impl Writer<'_> {
+    pub(super) fn pack(&mut self, source: &Manuscript<'_>, job: &Job<'_>) -> Result<Vec<u8>> {
+        job.cancel.check()?;
+        let mut pkg = Package::new(self.options.max_bytes)?;
+        pkg.properties(&self.meta)?;
+        self.body.push_str("</w:body>");
+        pkg.add("word/document.xml", &format!("{CT}.wordprocessingml.document.main"), &word("document", &self.body))?;
+        self.body = String::new();
+        pkg.part("Styles", "styles", "styles.xml", "styles", &self.style_sheet()?)?;
+        let mut settings = String::new();
+        if !self.plain && self.styles.page.mirror {
+            settings.push_str("<w:mirrorMargins/>");
+        }
+        settings.push_str(r#"<w:defaultTabStop w:val="720"/><w:autoHyphenation w:val="false"/>"#);
+        if !self.plain {
+            settings.push_str("<w:evenAndOddHeaders/>");
+        }
+        settings.push_str(r#"<w:characterSpacingControl w:val="doNotCompress"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat><w:doNotAutoCompressPictures/>"#);
+        pkg.part("Settings", "settings", "settings.xml", "settings", &settings)?;
+        pkg.part("WebSettings", "webSettings", "webSettings.xml", "webSettings", "<w:optimizeForBrowser/>")?;
+        pkg.part("FontTable", "fontTable", "fontTable.xml", "fonts", "")?;
+        if !self.list_starts.is_empty() {
+            pkg.part("Numbering", "numbering", "numbering.xml", "numbering", &self.numbering()?)?;
+        }
+        if !self.notes.is_empty() {
+            let prefix = self.separators();
+            pkg.part("Footnotes", "footnotes", "footnotes.xml", "footnotes", &format!("{prefix}{}", self.notes))?;
+            if !self.note_links.is_empty() {
+                let mut rels = Relationships::default();
+                rels.links(&self.note_links)?;
+                pkg.archive.add("word/_rels/footnotes.xml.rels", rels.finish(), 6)?;
+            }
+        }
+        for (n, header) in self.headers.iter().enumerate() {
+            let i = n + 1;
+            pkg.part(&format!("Hdr{i}"), "header", &format!("header{i}.xml"), "hdr", header)?;
+        }
+        if self.plain {
+            pkg.part("Ftr1", "footer", "footer1.xml", "ftr", super::styles::PAGE_FIELD)?;
+        }
+        for (n, footer) in self.footers.iter().enumerate() {
+            let i = n + 1;
+            pkg.part(&format!("Ftr{i}"), "footer", &format!("footer{i}.xml"), "ftr", footer)?;
+        }
+        pkg.main.links(&self.links)?;
+        if let Some(part) = self.map_part(source.document(), job)? {
+            pkg.review(part)?;
+        }
+        pkg.finish(job)
+    }
+}

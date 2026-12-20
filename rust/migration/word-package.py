@@ -67,7 +67,8 @@ def inspect(path):
         if len(set(bookmarks)) != len(bookmarks):
             problems.append('duplicate bookmark names')
         styles = sorted(e.get(W + 'styleId') for e in xml['word/styles.xml'].iter(W + 'style'))
-        return dict(parts=sorted(names), bookmarks=bookmarks, styles=styles,
+        properties = {p.get('name'): ''.join(p.itertext()) for p in xml['docProps/custom.xml']}
+        return dict(parts=sorted(names), bookmarks=bookmarks, styles=styles, properties=properties,
                     text=[e.text for e in body.iter(W + 't')], counts=dict(sorted(counts.items())),
                     map=mapping, problems=problems)
 
@@ -78,9 +79,11 @@ def summary(key, value):
     return value
 
 
-def run(host, candidate):
+def run(host, candidate, flow_only=False):
     differences = Counter()
     cases = list(map(json.loads, (host / 'cases.ndjson').open()))
+    if flow_only:
+        cases = [c for c in cases if c['variant'] != 'facsimile']
     assert cases
     for case in cases:
         key = case['id']
@@ -114,4 +117,10 @@ def run(host, candidate):
 
 
 if __name__ == '__main__':
-    sys.exit(run(Path(sys.argv[1]), Path(sys.argv[2]) if len(sys.argv) > 2 else None))
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('host', type=Path)
+    parser.add_argument('candidate', type=Path, nargs='?')
+    parser.add_argument('--flow', action='store_true')
+    args = parser.parse_args()
+    sys.exit(run(args.host, args.candidate, args.flow))
