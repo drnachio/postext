@@ -4,15 +4,8 @@ use super::{
     super::media::{Picture, PictureFrame},
     PageWriter, Result, sheet_rect,
 };
-use crate::{
-    Equation, EquationInk, Error, GlyphCache, PlacedLine, Rect, Transform,
-    publication::{
-        svg,
-        xml::{Number as N, Xml},
-    },
-    vdt::Image,
-};
-use std::{collections::BTreeMap, fmt::Write, sync::Arc};
+use crate::{Equation, EquationInk, Error, GlyphCache, PlacedLine, Rect, Transform, publication::svg, vdt::Image};
+use std::{collections::BTreeMap, sync::Arc};
 
 #[derive(Default)]
 pub(super) struct Pictures {
@@ -29,26 +22,8 @@ impl PageWriter<'_, '_> {
         if let Some(picture) = self.equations.by_run.get(&key) {
             return Ok(*picture);
         }
-        ink.check_embedding()?;
         let cache = self.equations.glyphs.get_or_insert_with(|| GlyphCache::new(self.view.fonts(), 64 * 1024));
-        let b = ink.equation.layout.view_box;
-        let mut xml = String::new();
-        write!(
-            xml,
-            r#"<svg xmlns="http://www.w3.org/2000/svg" width="{}" height="{}" viewBox="{} {} {} {}" role="math" aria-label="{}">"#,
-            N(ink.equation.layout.width),
-            N(ink.equation.layout.height()),
-            N(b.x),
-            N(b.y),
-            N(b.width),
-            N(b.height),
-            Xml(ink.equation.formula.tex())
-        )?;
-        // Facsimile drawings have no editable Office Math node. Keep the
-        // expression, display mode and TeX annotation with the shared SVG.
-        write!(xml, "<metadata>{}</metadata>", ink.equation.formula.mathml())?;
-        svg::equation_paths(&mut xml, cache, ink, self.writer.options.max_bytes)?;
-        xml.push_str("</svg>");
+        let xml = svg::equation_picture(ink, cache, self.writer.options.max_bytes)?;
         let image = Image {
             id: "math".into(),
             file: None,

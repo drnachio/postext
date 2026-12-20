@@ -50,6 +50,8 @@ pub enum Format {
     Bits,
     /// An LMS course package. Enable the course feature to write it.
     Scorm,
+    /// Editable InDesign Markup Language package built from placed pages.
+    Idml,
     /// Editable Word book using the resolved page design and paragraph styles.
     Docx,
     /// Editable Word manuscript using the neutral style sheet.
@@ -77,6 +79,7 @@ impl Format {
     pub fn mime(self) -> &'static str {
         match self {
             Self::Pdf => "application/pdf",
+            Self::Idml => idml::MIMETYPE,
             Self::Docx | Self::DocxSemantic | Self::DocxFacsimile => {
                 "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
             }
@@ -102,6 +105,8 @@ pub struct ExportOptions {
     /// Optional per-export overrides for the PDF writer.
     #[cfg(feature = "pdf")]
     pub pdf: pdf::Options,
+    /// InDesign page geometry, story and packaging policy.
+    pub idml: idml::Options,
     /// Word review and source-embedding policy.
     pub word: word::Options,
     /// Embosser settings. Unspecified fields inherit the project configuration.
@@ -138,6 +143,7 @@ impl Default for ExportOptions {
             metadata: Default::default(),
             #[cfg(feature = "pdf")]
             pdf: Default::default(),
+            idml: Default::default(),
             word: Default::default(),
             braille: Default::default(),
             scholarly: Default::default(),
@@ -167,7 +173,7 @@ impl ExportOptions {
 }
 
 /// An additional file, named relative to the main publication.
-#[derive(Debug)]
+#[derive(Debug, PartialEq, Eq)]
 pub struct Companion {
     /// Name inside the publication directory.
     pub name: String,
@@ -219,6 +225,12 @@ impl Snapshot {
                 output.files = logical.files;
                 logical.bytes
             }
+            Format::Idml => {
+                let placed = idml::Layout::from_snapshot_with(self, options, cancel)?.publish(options, &mut job)?;
+                output.diagnostics = placed.diagnostics;
+                output.files = placed.files;
+                placed.bytes
+            }
             Format::DocxFacsimile => {
                 let placed = word::placed(std::slice::from_ref(self), options, &mut job)?;
                 output.diagnostics = placed.diagnostics;
@@ -257,4 +269,18 @@ impl Snapshot {
         job.send(Stage::Complete, 1, Some(1))?;
         Ok(output)
     }
+}
+
+// Both IDML and DrawingML rotate an object around its centre. Transform
+// the centre from local VDT coordinates, preserving the unrotated extent.
+fn sheet_rect(mut r: Rect, transform: crate::Transform) -> (Rect, f64) {
+    if transform == crate::Transform::IDENTITY {
+        return (r, 0.);
+    }
+    let [a, b, _, _, _, _] = transform.0;
+    let centre = r.center();
+    let target = transform.apply(centre);
+    r.x += target.x - centre.x;
+    r.y += target.y - centre.y;
+    (r, b.atan2(a).to_degrees())
 }

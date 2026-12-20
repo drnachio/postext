@@ -1,0 +1,217 @@
+#![cfg(feature = "publication")]
+use postext_engine::{
+    CancellationToken, Chapter, Document, Engine, Error, ExportOptions, FontDescriptor, Format, OpenOptions, Snapshot,
+    Stage,
+    publication::idml::{self, Layout, LineBreaks, Spreads, TextMode},
+};
+use serde_json::{Value, json};
+use std::{collections::BTreeMap, sync::Arc};
+
+const LATIN: &[u8] = include_bytes!("../../../../packages/postext-cli/fonts/EBGaramond-400.ttf");
+const ARABIC: &[u8] = include_bytes!("../../../../packages/postext-pdf/src/__tests__/fixtures/arabic/amiri-subset.ttf");
+const JAPANESE: &[u8] =
+    include_bytes!("../../../../packages/postext-pdf/src/__tests__/fixtures/cjk/noto-serif-jp-vertical.ttf");
+const PNG: &[u8] = include_bytes!("../../../../packages/postext/src/__tests__/raster/fixtures/src.png");
+const BOOK: &[u8] = include_bytes!("../../../../docs/examples/open-bundle/lantern.postext");
+
+fn engine() -> Engine {
+    let mut e = Engine::new();
+    for (name, data) in [("EB Garamond", LATIN), ("Open Sans", LATIN), ("Amiri", ARABIC), ("Noto", JAPANESE)] {
+        e.register_font(name, data).unwrap();
+    }
+    e
+}
+fn view(text: &str, lang: &str, config: Value) -> Snapshot {
+    let d = Document::book("An & edition", lang, vec![Chapter::new("one.md", "First", text)], config).unwrap();
+    engine().compose(&d).unwrap()
+}
+fn write(v: &Snapshot, options: &ExportOptions) -> postext_engine::Publication {
+    v.export_with(Format::Idml, options, &CancellationToken::new(), |_| {}).unwrap()
+}
+fn check(bytes: &[u8], pages: usize) -> idml::Document {
+    let pkg = idml::Package::open(bytes).unwrap();
+    assert_eq!(pkg.names().next(), Some("mimetype"));
+    assert_eq!(pkg.mimetype(), Some(Format::Idml.mime()));
+    for name in pkg.names().filter(|s| s.ends_with(".xml")) {
+        let xml = pkg.text(name).unwrap().unwrap();
+        roxmltree::Document::parse(&xml).unwrap_or_else(|e| panic!("{name}: {e}"));
+    }
+    let doc = idml::Document::read(bytes).unwrap();
+    assert_eq!(doc.layout.pages().count(), pages);
+    assert!(doc.warnings.is_empty(), "{:?}", doc.warnings);
+    doc
+}
+fn words(doc: &idml::Document) -> String {
+    doc.stories.values().map(|s| s.plain_text()).collect::<Vec<_>>().join("\n")
+}
+fn xml(bytes: &[u8]) -> String {
+    let pkg = idml::Package::open(bytes).unwrap();
+    pkg.names().filter(|s| s.ends_with(".xml")).map(|p| pkg.text(p).unwrap().unwrap().to_string()).collect()
+}
+#[test]
+fn editable_stories_preserve_links_content_and_document_title() {
+    let v = view(
+        "# An opening\n\nRésumé & <types> with **emphasis** and [source](https://example.org/a?x=1&b=2).\n\nA second paragraph.",
+        "en",
+        json!({}),
+    );
+    let layout = Layout::from_snapshot(&v).unwrap();
+    assert_eq!(layout.len(), v.page_count());
+    assert!(!layout.is_empty());
+    assert!(!Format::Idml.supports_manuscript());
+    let mut options = ExportOptions { embed_fonts: false, ..Default::default() };
+    let mut counts = vec![];
+    for mode in [TextMode::Thread, TextMode::Frames] {
+        options.idml.text = mode;
+        for breaks in [LineBreaks::Keep, LineBreaks::Reflow] {
+            options.idml.line_breaks = breaks;
+            let p = write(&v, &options);
+            assert_eq!(p.format, Format::Idml);
+            assert!(p.files.is_empty());
+            let again = layout.export(&options, &CancellationToken::new(), |_| {}).unwrap();
+            assert_eq!(p.bytes, again.bytes);
+            assert_eq!(p.diagnostics, again.diagnostics);
+            let d = check(&p.bytes, v.page_count());
+            let text = words(&d);
+            for s in ["An opening", "Résumé", "emphasis", "source", "A second paragraph."] {
+                assert_eq!(text.matches(s).count(), 1, "{text:?}");
+            }
+            assert!(xml(&p.bytes).contains("https://example.org/a?x=1&amp;b=2"));
+            assert!(xml(&p.bytes).contains("An &amp; edition"));
+            counts.push(d.stories.len());
+        }
+    }
+    assert!(counts[0] < counts[2], "{counts:?}");
+}
+#[test]
+fn book_keeps_page_count_and_content_across_spread_policies() {
+    let e = engine();
+    let v = e.compose(&e.open(BOOK).unwrap()).unwrap();
+    assert!(v.page_count() > 1);
+    let mut options = ExportOptions { embed_fonts: false, ..Default::default() };
+    let mut sizes = vec![];
+    let mut texts = vec![];
+    for spreads in [Spreads::Single, Spreads::Facing] {
+        options.idml.spreads = spreads;
+        let p = write(&v, &options);
+        let d = check(&p.bytes, v.page_count());
+        sizes.push(d.layout.spreads.len());
+        texts.push(words(&d));
+    }
+    assert_eq!(sizes[0], v.page_count());
+    assert_eq!(sizes[1], 1 + v.page_count() / 2);
+    assert_eq!(texts[0], texts[1]);
+    assert!(texts[0].len() > 100);
+}
+#[test]
+fn limits_and_late_cancellation_never_return_a_partial_package() {
+    let v = view("# A\n\nB", "en", json!({}));
+    let token = CancellationToken::new();
+    let options = ExportOptions { max_bytes: 42, ..Default::default() };
+    assert!(matches!(v.export_with(Format::Idml, &options, &token, |_| {}), Err(Error::Limit(_))));
+    let mut passes = vec![];
+    let result = v.export_with(Format::Idml, &ExportOptions::default(), &token, |p| {
+        if p.stage == Stage::Export && p.total == Some(v.page_count()) && p.completed == v.page_count() {
+            passes.push(p.pass);
+            if p.pass == 2 {
+                token.cancel()
+            }
+        }
+    });
+    assert!(matches!(result, Err(Error::Cancelled)));
+    assert_eq!(passes, vec![1, 2]);
+    assert!(matches!(Layout::from_snapshot_with(&v, &options, &token), Err(Error::Cancelled)));
+    check(&v.export(Format::Idml).unwrap().bytes, v.page_count());
+}
+#[test]
+fn vertical_and_rtl_stories_have_explicit_writing_axes() {
+    for (text, lang, config, attr) in [
+        (
+            "中文日本語",
+            "ja",
+            json!({"bodyText":{"fontFamily":"Noto"},"layout":{"writingMode":"vertical-rl"}}),
+            "StoryOrientation=\"Vertical\"",
+        ),
+        (
+            "سلام العالم",
+            "ar",
+            json!({"bodyText":{"fontFamily":"Amiri"},"direction":"rtl"}),
+            "StoryDirection=\"RightToLeftDirection\"",
+        ),
+    ] {
+        let v = view(text, lang, config);
+        let p = v.export(Format::Idml).unwrap();
+        let d = check(&p.bytes, v.page_count());
+        let visible = words(&d);
+        assert!(visible.contains(text), "{visible:?}");
+        assert!(xml(&p.bytes).contains(attr), "{attr}");
+    }
+}
+
+#[test]
+fn exported_fonts_require_redistribution_rights() {
+    for allowed in [false, true] {
+        let mut engine = Engine::new();
+        let mut descriptor = FontDescriptor::new("EB Garamond");
+        descriptor.redistributable = allowed;
+        engine.register_font(descriptor, LATIN).unwrap();
+        let v = engine.compose(&Document::markdown("A printed page.")).unwrap();
+        let p = write(&v, &ExportOptions { embed_fonts: true, ..Default::default() });
+        assert_eq!(p.files.len(), usize::from(allowed));
+        if allowed {
+            assert!(p.files[0].name.starts_with("Document fonts/"));
+            assert_eq!(p.files[0].bytes, LATIN);
+        } else {
+            assert!(p.diagnostics.iter().any(|d| d.code == "idml.font.restricted"));
+        }
+    }
+}
+#[test]
+fn linked_and_embedded_images_are_deduplicated_and_keep_their_crop() {
+    let mut files = BTreeMap::<String, Arc<[u8]>>::new();
+    let preset = json!({"id":"art","version":2,"name":"Art","locale":"en-us",
+        "configVersion":postext_engine::CONFIG_VERSION,"config":{"layout":{"layoutType":"single"}},
+        "chapters":[{"file":"art.md","title":"Art"}],"resources":[
+            {"id":"p","kind":"bitmap","typeId":"figure","altText":"blue & green",
+             "placement":{"position":"here"},"caption":"A detail.",
+             "bitmap":{"width":20,"height":10,"fileId":"page.png","format":"png"},
+             "crop":{"x":0.25,"y":0.125,"width":0.625,"height":0.75}}]});
+    files.insert("preset.json".into(), serde_json::to_vec(&preset).unwrap().into());
+    files.insert("page.png".into(), PNG.into());
+    files.insert(
+        "art.md".into(),
+        b"Before.\n\n::resource{id=\"p\"}\n\nAfter.\n\n::resource{id=\"p\"}".as_slice().into(),
+    );
+    let doc = OpenOptions::default().from_provider(Arc::new(files)).unwrap();
+    let v = engine().compose(&doc).unwrap();
+    let mut options = ExportOptions { embed_fonts: false, ..Default::default() };
+    for linked in [false, true] {
+        options.idml.link_images = linked;
+        let p = write(&v, &options);
+        let d = check(&p.bytes, v.page_count());
+        assert_eq!(p.files.len(), usize::from(linked));
+        if linked {
+            assert_eq!(p.files[0].name, "Links/page.png");
+            assert_eq!(p.files[0].bytes, PNG);
+        }
+        let markup = xml(&p.bytes);
+        assert_eq!(markup.matches("blue &amp; green").count(), 2);
+        assert_eq!(markup.contains("StoredState=\"Embedded\""), !linked);
+        assert!(words(&d).contains("A detail."));
+        let index = d.item_index();
+        let crops: Vec<_> = index.iter().filter_map(|(_, item)| item.item.graphic_crop()).collect();
+        assert_eq!(crops.len(), 2);
+    }
+}
+#[test]
+fn math_and_table_content_survive_the_writer_and_reader() {
+    let v = view("Inline $x$.\n\n$$x^2$$\n\n| Item | Term |\n| --- | --- |\n| Summer | 17:00 |", "en", json!({}));
+    let p = v.export(Format::Idml).unwrap();
+    let d = check(&p.bytes, v.page_count());
+    let markup = xml(&p.bytes);
+    assert!(markup.contains("<Table "));
+    assert_eq!(markup.matches("<Cell ").count(), 4);
+    assert_eq!(markup.matches("StoredState=\"Embedded\"").count(), 2);
+    assert_eq!(markup.matches("Summer").count(), 1);
+    assert!(words(&d).contains("Inline"));
+}

@@ -1,0 +1,240 @@
+use super::{
+    Writer,
+    frame::{Placement, prepared, turn},
+    geometry::{Guides, Space},
+    input::{Frame, Item, Rectangle, Sheet, Text},
+    masters::FurniturePlan,
+    parts::Page,
+    shapes::frame_name,
+    story::Entry,
+    thread::Thread,
+};
+use crate::{Point, Rect, Result, Stage, runtime::Job};
+use std::collections::{HashMap, HashSet};
+
+fn chain<'a>(f: &'a Frame, frames: &HashMap<&str, &'a Frame>) -> Vec<&'a Frame> {
+    let mut seen = HashSet::new();
+    let mut head = f;
+    while let Some(prev) = head.continued_from.as_deref().and_then(|id| frames.get(id))
+        && seen.insert(head.id.as_str())
+    {
+        head = prev;
+    }
+    seen.clear();
+    let mut list = vec![];
+    while seen.insert(head.id.as_str()) {
+        list.push(head);
+        let Some(next) = head.continues_to.as_deref().and_then(|id| frames.get(id)) else { break };
+        head = next;
+    }
+    list
+}
+fn frame_box<'a>(page: &Sheet, f: &'a Frame, entries: &[Entry<'_>]) -> Placement<'a> {
+    let vertical = if entries.is_empty() {
+        f.writing_mode.as_deref().map_or(page.vertical, |m| m == "vertical-rl")
+    } else {
+        entries.iter().any(|e| e.text.vertical())
+    };
+    let mut b = f.rect;
+    let mut rotate = f.rotate;
+    if vertical || page.vertical {
+        let mut c = b.center();
+        if page.vertical {
+            c = Point::new(page.width - c.y, c.x);
+            rotate += 90.
+        }
+        if vertical {
+            c = Point::new(c.y, -c.x);
+            rotate -= 90.
+        }
+        b.x = c.x - b.width / 2.;
+        b.y = c.y - b.height / 2.;
+        rotate = turn(rotate);
+    }
+    Placement { name: Some(frame_name(&f.name)), rect: Some(b), rotate: Some(rotate), vertical, ..Default::default() }
+}
+
+impl Writer<'_> {
+    pub(super) fn graphic(&mut self, it: &Item, index: usize) -> Result<String> {
+        match it {
+            Item::Text(_) => Ok(String::new()),
+            Item::Rect(r) => Ok(self.rectangle(r, None)),
+            Item::Rule(r) => Ok(self.rule(r)),
+            Item::Table(t) => self.table(t, index),
+            Item::Image(img) => self.image(img, index),
+            Item::Path(path) => Ok(self.path(path)),
+        }
+    }
+    fn linked(&mut self, out: &mut String, page: &Sheet, frames: &[&Frame], members: &HashMap<&str, Vec<&Text>>) {
+        let mut entries = Vec::<Entry>::new();
+        let mut ranges = vec![];
+        for f in frames {
+            let from = entries.len();
+            for &t in members.get(f.id.as_str()).into_iter().flatten() {
+                let mut e = prepared(t, Some(f), page.vertical);
+                e.carry = from == entries.len()
+                    && t.key().is_some()
+                    && entries.last().is_some_and(|p| p.text.key() == t.key());
+                self.chips(out, &e.text, false);
+                entries.push(e);
+            }
+            ranges.push(from..entries.len());
+        }
+        if frames.len() == 1 {
+            out.push_str(&self.frame(&entries, frame_box(page, frames[0], &entries)));
+        } else {
+            let story = self.ids.next();
+            let ids = frames.iter().map(|_| self.ids.next()).collect::<Vec<_>>();
+            self.emit_story(&story, &entries, false);
+            for (i, (f, range)) in frames.iter().zip(ranges).enumerate() {
+                let mine = &entries[range];
+                let spec = Placement {
+                    id: Some(&ids[i]),
+                    story: Some(&story),
+                    prev: i.checked_sub(1).map(|p| ids[p].as_str()),
+                    next: ids.get(i + 1).map(String::as_str),
+                    ..frame_box(page, f, mine)
+                };
+                out.push_str(&self.frame(mine, spec));
+            }
+        }
+        for item in &entries {
+            self.chips(out, &item.text, true)
+        }
+    }
+    fn page_items(&mut self, page: &Sheet, n: usize, thread: &mut Thread<'_>, plan: &FurniturePlan) -> Result<String> {
+        self.threaded = !thread.routes[n].columns.is_empty();
+        let mut placed = false;
+        let mut out = String::new();
+        let lines = page.items.iter().filter_map(Item::text).flat_map(|t| &t.lines);
+        if !self.keep() && (page.rtl || lines.clone().any(|l| l.rtl)) {
+            self.warn("text.rtl","Right-to-left text is written left to right, in horizontal stories: set the stories' direction in InDesign");
+        }
+        if self.options.inline_objects
+            && lines
+                .clone()
+                .any(|l| l.vertical && l.runs.iter().any(|r| r.inline.as_deref().is_some_and(|i| i.kind != "chip")))
+        {
+            self.warn("text.vertical.inline","Inline maths, music and swatches in vertical text are written as inline objects: check how they stand in their line");
+        }
+        let frames = page.frames.iter().flatten().map(|f| (f.id.as_str(), f)).collect::<HashMap<_, _>>();
+        let mut members = HashMap::<&str, Vec<&Text>>::new();
+        let mut held = HashMap::new();
+        let mut markers = HashSet::new();
+        let mut previous = None;
+        for (i, it) in page.items.iter().enumerate() {
+            let Some(t) = it.text() else { continue };
+            let marker = previous.take();
+            if let Some(id) = t.frame.as_deref().filter(|id| frames.contains_key(id)) {
+                members.entry(id).or_default().push(t);
+            } else if t.role == "marker" {
+                previous = Some((i, t))
+            } else if let Some((j, p)) = marker
+                && p.key() == t.key()
+            {
+                held.insert(i, p);
+                markers.insert(j);
+            }
+        }
+        if let Some(background) = &page.background
+            && !matches!(background.trim().to_ascii_lowercase().as_str(), "#fff" | "#ffffff")
+        {
+            let r = Rectangle {
+                rect: Rect::new(0., 0., page.width, page.height),
+                fill: Some(background.clone()),
+                ..Default::default()
+            };
+            out.push_str(&self.rectangle(&r, Some("Paper")));
+        }
+        let mut done = HashSet::new();
+        for (i, it) in page.items.iter().enumerate() {
+            if i.is_multiple_of(128) {
+                self.cancel.check()?
+            }
+            if plan.taken[i] {
+                continue;
+            }
+            if thread.routes[n].taken[i] {
+                if !placed && matches!(it, Item::Text(_)) {
+                    thread.frames(self, n, &mut out);
+                    placed = true
+                }
+                continue;
+            }
+            let Item::Text(t) = it else {
+                out.push_str(&self.graphic(it, page.index)?);
+                continue;
+            };
+            if let Some(f) = t.frame.as_deref().and_then(|id| frames.get(id)) {
+                if done.contains(&f.id) {
+                    continue;
+                }
+                let links = chain(f, &frames);
+                done.extend(links.iter().map(|f| &f.id));
+                self.linked(&mut out, page, &links, &members);
+                continue;
+            }
+            if markers.contains(&i) {
+                continue;
+            }
+            let mut item = prepared(t, None, page.vertical);
+            item.callout = t.key().and_then(|s| thread.routes[n].callouts.get(s)).cloned();
+            if let Some(h) = t.halo.as_ref().filter(|h| h.width_px > 0.)
+                && let Some(paint) = self.colors.paint(&h.color)
+            {
+                self.halo = Some((paint.id, h.width_px * 2. * self.k, paint.overprint));
+                out.push_str(&self.frame(std::slice::from_ref(&item), Placement::default()));
+                self.halo = None;
+            }
+            self.chips(&mut out, &item.text, false);
+            if let Some(marker) = held.get(&i) {
+                let entries = [prepared(marker, None, page.vertical), item];
+                out.push_str(&self.frame(&entries, Placement::default()));
+                self.chips(&mut out, &entries[1].text, true);
+            } else {
+                out.push_str(&self.frame(std::slice::from_ref(&item), Placement::default()));
+                self.chips(&mut out, &item.text, true);
+            }
+        }
+        if !placed {
+            thread.frames(self, n, &mut out)
+        }
+        Ok(out)
+    }
+    pub(super) fn pages(&mut self, pages: &[Sheet], job: &mut Job<'_>) -> Result<()> {
+        let mut thread = Thread::plan(pages, &mut self.ids, !self.options.frames());
+        let mut furniture = Vec::with_capacity(pages.len());
+        for page in pages {
+            self.cancel.check()?;
+            furniture.push(FurniturePlan::new(page, self.config, thread.active(), &mut self.titles));
+        }
+        for (n, page) in pages.iter().enumerate() {
+            job.send(Stage::Export, n, Some(pages.len()))?;
+            let recto = (pages[0].index % 2) == (n % 2);
+            let left = self.book.facing && (self.book.right_bound == recto);
+            let s = Space::new(page, left);
+            self.k = s.k;
+            self.space = s;
+            if let Some(first) = self.book.pages.first()
+                && ((s.width - first.space.width).abs() > 0.5 || (s.height - first.space.height).abs() > 0.5)
+            {
+                self.warn(
+                    "page.size",
+                    format!(
+                        "Page {} has its own size; IDML pages keep it, the document setup shows the first page's",
+                        n + 1
+                    ),
+                );
+            }
+            let items = self.page_items(page, n, &mut thread, &furniture[n])?;
+            let guides = if self.threaded { Guides::new(page, s.k) } else { Guides::default() };
+            self.book.pages.push(Page { space: s, label: page.label.clone(), recto, guides, master: None, items });
+        }
+        if thread.active() {
+            self.k = self.book.pages[0].space.k;
+            thread.finish(self)
+        }
+        self.masters(&furniture, pages)?;
+        job.send(Stage::Export, pages.len(), Some(pages.len()))
+    }
+}

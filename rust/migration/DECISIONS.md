@@ -1556,3 +1556,28 @@ Compare every expanded member and the independent interpretation of
 the result. Measure whole archives too, but do not require a particular
 DEFLATE implementation. Preserve the original controls and report any
 packing, member, markup, resource or warning differences separately.
+
+## 065 · Keep DEFLATE work space local to one archive
+
+**Accepted.** #2472. The first 5,000-page IDML producer requests
+3,379,965,582 bytes in one export. The compressor alone asks the
+allocator for 2,954,231,808 bytes of fixed-size hash, chain and token
+storage. Retain at most one set of these buffers per ZIP writer.
+Initialize lazily on the first compressed, non-empty member. Reuse
+capacity while resetting the active dictionary for each new stream.
+
+The hash heads are the only roots of the back-reference chains.
+Every reachable link has been written by the current member before
+the encoder consults it. Positions are relative to the current input
+and the 32 KiB dictionary still wraps at precisely the old boundary.
+Clear the heads, clear the token length and reuse the links. Leave
+the Huffman and bit-stream decisions untouched. No changes to serial
+order, dictionary scope, level selection, time stamps or CRCs.
+
+Forks share the same logical prefix but start with empty work space.
+A failed push may have used private scratch space. It cannot change
+the encoded archive, the budget remaining or the next stream. Do
+not retain any caller-owned data or grow the work space with the
+number of entries. Single-stream compression keeps its public API.
+Check bytes against a fresh encoder per entry and the independent
+pre-change IDML archive digests before counting performance gains.

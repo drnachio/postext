@@ -1,0 +1,242 @@
+use super::{
+    page::{ink, key, tag},
+    *,
+};
+use crate::{
+    Alignment, EquationInk, Error, GlyphRun, Point,
+    forms::{Argument, Calculation},
+    markup,
+    publication::svg,
+};
+use serde_json::{Value, json};
+
+fn alignment(align: Alignment, rtl: bool) -> &'static str {
+    match align {
+        Alignment::Center => "center",
+        Alignment::Justify => "justify",
+        Alignment::Right => "right",
+        Alignment::Start if rtl => "right",
+        Alignment::End if !rtl => "right",
+        _ => "left",
+    }
+}
+
+fn calculation(expr: &Calculation) -> Value {
+    let args: Vec<_> = expr
+        .arguments()
+        .iter()
+        .map(|arg| match arg {
+            Argument::Number(n) => json!(n),
+            Argument::Field(f) => json!(f),
+            Argument::Call(inner) => calculation(inner),
+        })
+        .collect();
+    json!({"op":expr.operation().name(),"args":args})
+}
+fn chip(value: &crate::Chip) -> Inline {
+    let field = value.form_field().map(|f| {
+        let mut data = json!({"name":f.name,"kind":f.kind.name(),"options":f.options,
+            "required":f.required,"readonly":f.readonly,"multiline":f.multiline,"tooltip":f.tooltip});
+        if let Some(fmt) = f.format {
+            data["format"] = json!(fmt.name())
+        }
+        if let Some(calc) = &f.calculation {
+            data["calc"] = calculation(calc)
+        }
+        data
+    });
+    let mut paint = json!({"dx":value.left,"width":value.width,"ascent":value.ascent,"descent":value.descent,
+        "strokeWidthPx":value.border,"radius":value.radius});
+    if value.background.a > 0 {
+        paint["fill"] = json!(ink(value.background))
+    }
+    if value.stroke.a > 0 {
+        paint["stroke"] = json!(ink(value.stroke))
+    }
+    Inline {
+        kind: "chip".into(),
+        width_px: value.width,
+        height_px: value.ascent + value.descent,
+        ascent_px: Some(value.ascent),
+        paint: Some(paint),
+        field,
+        ..Default::default()
+    }
+}
+
+impl Projection<'_> {
+    pub(super) fn fragment(&mut self, out: &mut Vec<Item>, f: &Fragment, clip: Option<Rect>) -> Result<()> {
+        let b = self.view.block(f.block);
+        let style = b.map(|b| self.view.styles().of(b));
+        let mut lines = f.lines.as_ref();
+        while let Some(first) = lines.first() {
+            let role = first.role;
+            let n = lines.iter().take_while(|l| l.role == role).count();
+            let (group, rest) = lines.split_at(n);
+            lines = rest;
+            let name = match role {
+                // Ruby annotations belong on the base character ranges.
+                LineRole::Annotation | LineRole::Cell(..) => continue,
+                LineRole::Caption => "caption",
+                LineRole::ResourceNote => "resourceNote",
+                LineRole::Marker => "marker",
+                LineRole::Body | LineRole::Generated => tag(f),
+            };
+            let source = match role {
+                LineRole::Generated => f.generated.as_deref().map(|g| &g.text),
+                LineRole::Body => b.map(|b| &b.text),
+                _ => f.resource_text(role),
+            };
+            let mut t = self.text(group, source, name, f.transform, style.as_ref().map(|s| s.align))?;
+            if let Role::Heading(n) = f.role {
+                t.level = Some(n.into())
+            }
+            if matches!(role, LineRole::Body | LineRole::Generated | LineRole::Marker) {
+                t.source = Some(Source { block_key: Some(key(f)) });
+                t.clip = clip;
+                if role == LineRole::Body {
+                    t.paragraph_style = b
+                        .and_then(|b| b.attrs.get("style").or_else(|| b.attrs.get("class")))
+                        .map(|name| name.to_string());
+                    if f.object.is_none() && f.callout.is_none() && t.rotate == 0. {
+                        t.bbox.x = f.bounds.x;
+                        t.bbox.width = f.bounds.width;
+                    }
+                }
+            }
+            out.push(Item::Text(t));
+        }
+        Ok(())
+    }
+
+    pub(super) fn text(
+        &mut self,
+        lines: &[PlacedLine],
+        source: Option<&markup::Text>,
+        role: &str,
+        transform: Transform,
+        align: Option<Alignment>,
+    ) -> Result<Text> {
+        let local = lines.iter().map(|l| l.bounds).reduce(Rect::union).unwrap_or_default();
+        let (mut bbox, mut rotate) = sheet_rect(local, transform);
+        let mut delta = Point::new(bbox.x - local.x, bbox.y - local.y);
+        let vertical = lines.first().is_some_and(|l| l.line.writing.vertical());
+        if vertical {
+            // The writer uses the inline axis as x, then rotates the frame
+            // about its own centre. Put the transformed sheet centre there.
+            let p = bbox.center();
+            let c = local.center();
+            delta = Point::new(p.x - c.y, p.y + c.x);
+            bbox = Rect::new(p.x - bbox.height / 2., p.y - bbox.width / 2., bbox.height, bbox.width);
+            rotate += 90.;
+        }
+        let mut text =
+            Text { bbox, role: role.into(), rotate, lines: Vec::with_capacity(lines.len()), ..Default::default() };
+        for (i, p) in lines.iter().enumerate() {
+            self.cancel.check()?;
+            let l = &p.line;
+            let x = if vertical { p.bounds.y } else { p.bounds.x } + delta.x;
+            let baseline = if vertical { -p.baseline() } else { p.baseline() } + delta.y;
+            let width = l.writing.measure(p.bounds);
+            let mut runs = Vec::with_capacity(l.runs.len());
+            for r in l.runs.iter() {
+                runs.push(self.run(l, r, source, x + l.alignment)?);
+            }
+            // Only the two edges are needed to distinguish discarded
+            // spaces from a continuous word when joining lines.
+            let map = if l.plain.is_empty() { vec![] } else { vec![l.plain.start as i64, (l.plain.end - 1) as i64] };
+            let hard_break = l.last && i + 1 < lines.len();
+            text.lines.push(Line {
+                x,
+                width,
+                baseline,
+                text: l.text.to_string(),
+                line_height: l.height,
+                runs,
+                map,
+                align: alignment(align.unwrap_or(Alignment::Start), l.rtl).into(),
+                last: l.last,
+                rtl: l.rtl,
+                vertical,
+                hard_break,
+                added_hyphen: l.hyphenated && !l.hard_hyphen,
+                repeated_hyphen: false,
+            });
+        }
+        Ok(text)
+    }
+    fn target(&self, key: &str) -> Option<usize> {
+        let block = self.view.reference_target(key).map(|s| s.block).or_else(|| self.view.anchor(key))?;
+        self.view.locations(block).first().map(|loc| loc.page)
+    }
+    fn run(&mut self, l: &crate::Line, r: &GlyphRun, source: Option<&markup::Text>, origin: f64) -> Result<Run> {
+        let font = self.view.fonts().get(r.font).ok_or_else(|| Error::Export("unregistered IDML font".into()))?;
+        let family = &font.descriptor().family;
+        let css = |size| format!("{}{} {size}px {family}", if r.italic { "italic " } else { "" }, r.weight);
+        let mut out = Run {
+            text: l.run_text(r).unwrap_or_default().into(),
+            x: origin + r.start,
+            width: r.advance,
+            font_string: css(r.size).into(),
+            color: ink(r.color).into(),
+            text_start: Some(r.text.start),
+            bold: r.weight >= 700,
+            italic: r.italic,
+            rtl: r.rtl(),
+            tracking: l.letter_spacing + l.tracking,
+            underline: r.underline,
+            strike: r.strike,
+            tcy: r.combined,
+            orientation: l.writing.vertical().then(|| if r.rotation == 0 { "upright" } else { "sideways" }.into()),
+            ..Default::default()
+        };
+        let span = |i: u32| source?.spans.get(i as usize);
+        if let Some(s) = r.hyperlink_span().and_then(span) {
+            match &s.role {
+                crate::Inline::Link(link) => {
+                    if let Some(id) = link.strip_prefix('#') {
+                        out.page_link = self.target(id);
+                    } else {
+                        out.href = Some(link.to_string())
+                    }
+                }
+                crate::Inline::Reference(id) => out.page_link = self.target(id),
+                _ => {}
+            }
+        }
+        if let Some(s) = r.span.and_then(span) {
+            match &s.role {
+                crate::Inline::Ruby(text, group) => {
+                    out.ruby = Some(Box::new(Ruby {
+                        text: text.to_string(),
+                        font_string: css(r.size * 0.5),
+                        group: *group,
+                        position: "over".into(),
+                    }))
+                }
+                crate::Inline::Mark(name) if matches!(name.as_ref(), "sup" | "sub") => {
+                    out.script = Some(name.to_string())
+                }
+                crate::Inline::Mark(name) if name.as_ref() == "smallcaps" => out.small_caps = true,
+                _ => {}
+            }
+        }
+        if let Some(value) = &r.chip {
+            out.text = value.text().to_owned();
+            out.inline = Some(Box::new(chip(value)));
+        } else if let Some(equation) = &r.equation {
+            let ink = EquationInk { equation, run: r, transform: Transform::IDENTITY };
+            let svg = svg::equation_picture(ink, &mut self.glyphs, self.limit)?;
+            out.text = equation.formula.tex().into();
+            out.inline = Some(Box::new(Inline {
+                kind: "math".into(),
+                svg: Some(svg.into()),
+                width_px: equation.layout.width,
+                height_px: equation.layout.height(),
+                ascent_px: Some(equation.layout.ascent),
+                ..Default::default()
+            }))
+        }
+        Ok(out)
+    }
+}

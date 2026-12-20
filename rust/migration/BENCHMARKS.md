@@ -3390,3 +3390,47 @@ in this experiment. It does not explain all OS and allocator behavior.
 The discrepancy and the 402,949,079 requested bytes per read warrant
 further work. Do not equate any of these measurements with a bound on
 resident memory or apply them to incremental layout.
+
+### First standalone IDML producer
+
+The [native writer control](baseline/idml/write-rust-first.json) is
+the reference for #2472. Use the same PVDT display inputs and the same
+host control archives as above. Run from the repository root with
+`displays` and `packages` pointing to the directories that contain the
+individual traces and archives for one host.
+
+```sh
+(cd rust && cargo build --locked --release -p postext-engine --example idml_write_probe)
+run=$(mktemp -d)
+python3 -B rust/migration/idml/produce.py "$displays" "$packages" "$run/out" \
+  --iterations 101 > "$run/write-rust.json"
+for backend in wasm native; do
+  POSTEXT_ENGINE="$backend" POSTEXT_THREADS=1 node --max-old-space-size=8192 \
+    rust/migration/idml/verify-writer.mjs "$run/out" "$run/write-rust.json"
+done
+```
+
+Each Rust process has an empty PATH. It decodes the trace before
+timing, retains the first result and compares every repeated result
+after timing. The clock includes both writer passes, styles and
+packing. It excludes upstream composition, projection, trace decoding,
+the differential and read-back. The host clock includes the host's
+VDT-to-display step. These measurements do not time the native
+`Snapshot::export` end to end. Both host columns run the original
+TypeScript writer. The noisy first [Node run](baseline/idml/write-native.json)
+remains available alongside the [repeat](baseline/idml/write-native-repeat.json).
+
+| Pages | [TS + WASM](baseline/idml/write-wasm.json) ms | TS + N-API repeat ms | Rust ms | Rust requested bytes | Rust peak KiB |
+|---:|---:|---:|---:|---:|---:|
+| 100 | 18.739 / 20.233 / 22.517 | 20.262 / 32.465 / 45.815 | 5.117 / 5.252 / 5.361 | 74,164,693 | 9,792 |
+| 500 | 113.877 / 119.628 / 126.905 | 122.314 / 132.210 / 135.957 | 23.674 / 25.045 / 28.017 | 342,354,524 | 27,200 |
+| 1,000 | 238.693 / 247.389 / 253.749 | 264.638 / 283.535 / 294.750 | 47.020 / 50.502 / 55.881 | 677,314,382 | 47,904 |
+| 5,000 | 1755.188 / 1849.036 / 1945.582 | 1864.087 / 2107.798 / 2326.861 | 239.793 / 251.283 / 255.644 | 3,379,965,582 | 539,280 |
+
+Times use nearest-rank p50 / p95 / p99 on the M4. Bytes are cumulative
+allocator requests for the first operation. They include growth of
+existing buffers. Peak process RSS spans the trace loader and 101
+observations. In the 5,000-page case 7,513 compressed members each
+reserve three 32,768-element u32 buffers in the current codec. That
+alone accounts for 2,954,231,808 requested bytes. Check aggregate
+allocation volume separately from the wall clock and residency.

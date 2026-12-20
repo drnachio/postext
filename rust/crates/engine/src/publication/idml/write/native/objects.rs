@@ -1,0 +1,149 @@
+use super::{page::ink, *};
+use crate::{
+    Error,
+    vdt::{self, Image, TableRules},
+};
+
+// Some merged cells hide a whole row or column boundary. Fill only those
+// coordinates between known endpoints, without changing either endpoint.
+fn complete(edge: &mut [f64]) {
+    let mut left = 0;
+    for right in 1..edge.len() {
+        if !edge[right].is_finite() {
+            continue;
+        }
+        let step = (edge[right] - edge[left]) / (right - left) as f64;
+        for i in left + 1..right {
+            edge[i] = edge[left] + step * (i - left) as f64;
+        }
+        left = right;
+    }
+}
+
+impl Projection<'_> {
+    fn companion(&mut self, key: Option<&str>) -> Option<String> {
+        let id = key?;
+        if !self.assets.contains_key(id) {
+            let data = self.view.document().file(id).ok()?;
+            self.assets.insert(id.into(), data);
+        }
+        Some(id.into())
+    }
+    fn vector(&mut self, svg: &str, alt: &str, bounds: Rect, transform: Transform) -> Picture {
+        let mut serial = self.assets.len() + 1;
+        let file_id = loop {
+            let name = format!("postext-vector-{serial}.svg");
+            if !self.assets.contains_key(&name) {
+                break name;
+            }
+            serial += 1
+        };
+        self.assets.insert(file_id.clone(), Arc::from(svg.as_bytes()));
+        let (rect, rotate) = sheet_rect(bounds, transform);
+        Picture { file_id, rect, rotate, image_kind: "svg".into(), alt: alt.into(), ..Default::default() }
+    }
+    pub(super) fn image(&mut self, image: &Image, transform: Transform) -> Result<Picture> {
+        let doc = self.view.document();
+        let resource = doc.resource(&image.id);
+        let spec = resource.map(|r| r.metadata());
+        let pdf_file_id = self.companion(spec.and_then(|m| m["svg"]["pdfFileId"].as_str()));
+        let original = self.companion(spec.and_then(|m| m["bitmap"]["printFileId"].as_str()));
+        let mut out = if let Some(svg) = &image.svg {
+            self.vector(svg, &image.alt, image.bounds, transform)
+        } else {
+            let id = image
+                .file
+                .as_deref()
+                .or_else(|| resource.and_then(|r| r.file()))
+                .ok_or_else(|| Error::Resource(image.id.to_string()))?;
+            if !self.assets.contains_key(id) {
+                self.assets.insert(id.into(), doc.file(id)?);
+            }
+            let svg = crate::publication::media::identify(&self.assets[id]) == Some("image/svg+xml");
+            let (rect, rotate) = sheet_rect(image.bounds, transform);
+            Picture {
+                file_id: id.into(),
+                rect,
+                rotate,
+                image_kind: if svg { "svg" } else { "bitmap" }.into(),
+                alt: image.alt.to_string(),
+                ..Default::default()
+            }
+        };
+        out.crop = image.crop;
+        out.pdf_file_id = pdf_file_id;
+        out.original = original;
+        Ok(out)
+    }
+    pub(super) fn object(&mut self, items: &mut Vec<Item>, f: &Fragment, obj: &Object) -> Result<()> {
+        match obj {
+            Object::Image(img) => items.push(Item::Image(self.image(img, f.transform)?)),
+            Object::Vector { bounds, svg, alt } => items.push(Item::Image(self.vector(svg, alt, *bounds, f.transform))),
+            Object::Table(table) => {
+                items.push(Item::Table(self.table(f, table)?));
+                if let TableRules::Booktabs(bands) = &table.rules {
+                    for &b in bands.iter() {
+                        let (rect, rotate) = sheet_rect(b, f.transform);
+                        items.push(Item::Rect(Rectangle {
+                            rect,
+                            rotate,
+                            fill: Some(ink(table.stroke)),
+                            ..Default::default()
+                        }))
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+    fn table(&mut self, f: &Fragment, t: &vdt::Table) -> Result<Table> {
+        let (rect, rotate) = sheet_rect(t.bounds, f.transform);
+        let rules = match t.rules {
+            TableRules::None | TableRules::Booktabs(_) => "none",
+            TableRules::Grid => "grid",
+            TableRules::Outer => "outer",
+            TableRules::Horizontal => "horizontal",
+        };
+        let mut out = Table {
+            rect,
+            rotate,
+            rules: Some(rules.into()),
+            border_color: Some(ink(t.stroke)),
+            border_width_px: t.stroke_width,
+            row_edges: vec![f64::NAN; t.rows + 1],
+            column_edges: vec![f64::NAN; t.columns + 1],
+            ..Default::default()
+        };
+        out.row_edges[0] = t.bounds.y;
+        out.row_edges[t.rows] = t.bounds.bottom();
+        out.column_edges[0] = t.bounds.x;
+        out.column_edges[t.columns] = t.bounds.right();
+        for c in t.cells.iter() {
+            self.cancel.check()?;
+            out.row_edges[c.row] = c.bounds.y;
+            out.row_edges[c.row + c.row_span] = c.bounds.bottom();
+            out.column_edges[c.column] = c.bounds.x;
+            out.column_edges[c.column + c.column_span] = c.bounds.right();
+            let lines = &f.lines[c.lines.clone()];
+            let item = if lines.is_empty() {
+                None
+            } else {
+                Some(self.text(lines, c.rich_text.as_deref(), "cell", Transform::IDENTITY, Some(c.alignment))?)
+            };
+            let image = c.image.as_deref().map(|img| self.image(img, f.transform)).transpose()?;
+            out.cells.push(Cell {
+                row: c.row,
+                col: c.column,
+                row_span: c.row_span,
+                col_span: c.column_span,
+                rect: c.bounds,
+                item,
+                image,
+                background: (c.fill.a != 0).then(|| ink(c.fill)),
+            });
+        }
+        complete(&mut out.row_edges);
+        complete(&mut out.column_edges);
+        Ok(out)
+    }
+}

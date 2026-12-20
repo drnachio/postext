@@ -2747,3 +2747,34 @@ The fixed traces do not exercise all failure paths. Run `cargo test
 cyclic and disconnected frames, ties in horizontal bands, embedded
 stories, right-to-left traversal, overrides, tint chains, supplementary
 characters and document-level diagnostics.
+
+### Native IDML production
+
+Run the writer checks in [BENCHMARKS.md](BENCHMARKS.md#first-standalone-idml-producer).
+`produce.py` verifies the original display and archive digests against
+both pinned hosts before examining output. The 19 cases include the
+three policies on five varied publications and the four page counts.
+All 10,189 members matched in order and expanded bytes (26,799,559).
+The 1.x compressor produced 8,536,561 packed bytes in total. The first
+Rust writer produced 8,422,001. No member, sidecar or diagnostic changes
+were required. Both independent host reads matched all 33,997,384
+encoded authoring-model bytes by digest across 6,618 pages, 3,394
+stories and 13,287 paragraphs. The legacy reflow diagnostics for Arabic
+and vertical text remain part of this comparison. The wording of the
+RTL warning is misleading for stories that already carry RTL direction.
+
+The test uncovered an alphabetic note key in the rich fixture and
+first-use font and swatch ordering differences in two reflow jobs.
+The adapter accepts the authored note name. The reflow writer now
+surveys the style of an empty header run before eliding its text.
+No expectation was regenerated.
+
+`cd rust && cargo test --locked -p postext-engine --test idml_write`
+covers a different path, from native documents through the Rust VDT
+without trace JSON. It exercises the Lantern project, links, type and
+spread policies, RTL and vertical stories, cropped pictures, font
+rights, tables, equations, budgets, cancellation, XML well-formedness
+and reopening with the Rust reader. This cannot establish 1.x layout
+parity or how InDesign will recompose the book. Conditional variants,
+specialized production layers, conversion to editable Postext projects
+and application round trips still need independent gates under #2471.

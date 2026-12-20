@@ -29,20 +29,7 @@ struct PageWriter<'s, 'o> {
     equations: equations::Pictures,
 }
 
-// Word rotates each drawing about its own centre. The VDT transforms
-// a whole group in local coordinates. Translate the centre to the sheet
-// while preserving the original extent for the DrawingML transform.
-fn sheet_rect(mut r: Rect, transform: Transform) -> (Rect, f64) {
-    if transform == Transform::IDENTITY {
-        return (r, 0.);
-    }
-    let [a, b, _, _, _, _] = transform.0;
-    let centre = r.center();
-    let target = transform.apply(centre);
-    r.x += target.x - centre.x;
-    r.y += target.y - centre.y;
-    (r, b.atan2(a).to_degrees())
-}
+use crate::publication::sheet_rect;
 
 fn anchor(xml: &mut String, pitch: i64, section: &str) -> Result<()> {
     write!(

@@ -1,0 +1,134 @@
+use super::*;
+
+pub(super) fn ink(c: Color) -> String {
+    if c.a == 255 { c.hex() } else { format!("{}{:02x}", c.hex(), c.a) }
+}
+
+pub(super) fn tag(f: &Fragment) -> &str {
+    match &f.role {
+        Role::Paragraph => "body",
+        Role::Heading(_) => "heading",
+        Role::Quote => "quote",
+        Role::ListItem(_) => "list",
+        Role::Code => "code",
+        Role::Figure => "figure",
+        Role::Table => "table",
+        Role::Callout => "callout",
+        Role::Note(_) => "footnote",
+        Role::Formula => "math",
+        Role::Score => "score",
+        Role::Diagram => "diagram",
+        Role::Navigation => "toc",
+        Role::Other(name) => name,
+    }
+}
+pub(super) fn key(f: &Fragment) -> String {
+    format!("c{}b{}", f.block.chapter, f.block.index)
+}
+fn block(index: usize, f: &Fragment) -> Block {
+    Block {
+        id: key(f),
+        bbox: f.page_bounds(),
+        kind: tag(f).into(),
+        container_id: if f.callout.is_some() { Some(index) } else { f.parent },
+        style_id: f.callout.as_ref().map(|c| c.style.to_string()),
+        ..Default::default()
+    }
+}
+pub(super) fn fill(rect: Rect, color: Color) -> Item {
+    Item::Rect(Rectangle { rect, fill: Some(ink(color)), ..Default::default() })
+}
+impl Projection<'_> {
+    pub(super) fn sheet(&mut self, p: &Page) -> Result<Sheet> {
+        let style = self.view.styles();
+        let mut s = Sheet {
+            index: p.index,
+            width: p.bounds.width,
+            height: p.bounds.height,
+            dpi: style.page.dpi,
+            label: Some(p.label.to_string()),
+            area: Some(p.content),
+            trim: Some(p.trim),
+            background: (p.background.a != 0).then(|| ink(p.background)),
+            rtl: style.body.rtl,
+            vertical: style.page.writing.vertical(),
+            ..Default::default()
+        };
+        for c in p.columns.iter() {
+            let blocks = c
+                .fragments
+                .iter()
+                .copied()
+                .filter_map(|i| {
+                    let f = p.fragments.get(i)?;
+                    (!f.floating).then(|| block(i, f))
+                })
+                .collect();
+            s.columns.push(Column {
+                bbox: c.bounds,
+                band: Some(c.band),
+                kind: if c.spanning { "span" } else { "main" }.into(),
+                blocks,
+                ..Default::default()
+            });
+        }
+        for (i, f) in p.fragments.iter().enumerate() {
+            self.cancel.check()?;
+            if f.floating {
+                s.floats.push(block(i, f))
+            }
+            if let Some(frame) = f.callout.as_ref() {
+                let (rect, rotate) = sheet_rect(f.bounds, f.transform);
+                s.items.push(Item::Rect(Rectangle {
+                    rect,
+                    rotate,
+                    fill: (frame.background.a > 0).then(|| ink(frame.background)),
+                    stroke: frame.border.map(|(c, _)| ink(c)),
+                    stroke_width_px: frame.border.map_or(0., |(_, w)| w),
+                    ..Default::default()
+                }));
+                if let Some((r, c)) = frame.stripe {
+                    let (rect, rotate) = sheet_rect(r, f.transform);
+                    s.items.push(Item::Rect(Rectangle { rect, rotate, fill: Some(ink(c)), ..Default::default() }));
+                }
+                if !frame.header.is_empty() {
+                    let mut t = self.text(&frame.header, Some(&frame.title), "calloutTitle", f.transform, None)?;
+                    t.source = Some(Source { block_key: Some(format!("{}-title", key(f))) });
+                    s.items.push(Item::Text(t));
+                }
+            }
+            if let Some(obj) = f.object.as_deref() {
+                self.object(&mut s.items, f, obj)?;
+            }
+            let clip = (!f.floating && f.parent.is_none() && f.callout.is_none() && f.transform == Transform::IDENTITY)
+                .then(|| p.columns.get(f.column).map(|c| c.bounds))
+                .flatten();
+            self.fragment(&mut s.items, f, clip)?;
+        }
+        s.start = Some(s.items.len());
+        for (i, d) in p.decorations.iter().enumerate() {
+            let (role, id) = match p.decoration_sources.get(i) {
+                Some(DecorationSource::Header(id)) => ("header", id.as_deref()),
+                Some(DecorationSource::Footer(id)) => ("footer", id.as_deref()),
+                _ => ("rule", None),
+            };
+            let (item, kind, bbox) = match d {
+                Decoration::Fill(r, c) => (fill(*r, *c), "rect", *r),
+                Decoration::Text(l) => (
+                    Item::Text(self.text(std::slice::from_ref(l), None, role, Transform::IDENTITY, None)?),
+                    "text",
+                    l.bounds,
+                ),
+                Decoration::Image(image) => {
+                    (Item::Image(self.image(image, Transform::IDENTITY)?), "image", image.bounds)
+                }
+            };
+            let config_path = id
+                .and_then(|id| style.settings[role]["elements"].as_array()?.iter().position(|v| v["id"] == id))
+                .map(|index| format!("/{role}/elements/{index}"));
+            s.blocks.push(Furniture { kind: kind.into(), bbox, config_path, element_id: id.map(str::to_owned) });
+            s.items.push(item);
+        }
+        Ok(s)
+    }
+}

@@ -49,6 +49,33 @@ pub(super) fn contours(s: &mut String, segments: &[PathElement]) -> fmt::Result 
     }
     Ok(())
 }
+pub(super) fn equation_picture(
+    ink: crate::EquationInk<'_>,
+    cache: &mut GlyphCache,
+    max_bytes: usize,
+) -> Result<String> {
+    ink.check_embedding()?;
+    let b = ink.equation.layout.view_box;
+    let mut xml = String::new();
+    write!(
+        xml,
+        r#"<svg xmlns="http://www.w3.org/2000/svg" width="{}" height="{}" viewBox="{} {} {} {}" role="math" aria-label="{}">"#,
+        N(ink.equation.layout.width),
+        N(ink.equation.layout.height()),
+        N(b.x),
+        N(b.y),
+        N(b.width),
+        N(b.height),
+        Xml(ink.equation.formula.tex())
+    )?;
+    // Drawing objects have no editable math node. Keep the
+    // expression, display mode and TeX annotation with the shared SVG.
+    write!(xml, "<metadata>{}</metadata>", ink.equation.formula.mathml())?;
+    equation_paths(&mut xml, cache, ink, max_bytes)?;
+    xml.push_str("</svg>");
+    Ok(xml)
+}
+
 pub(super) fn equation_paths(
     out: &mut String,
     cache: &mut GlyphCache,

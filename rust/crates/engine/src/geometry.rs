@@ -38,6 +38,7 @@ impl std::ops::Sub for Point {
 
 /// An axis-aligned rectangle with nonnegative extents.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
+#[cfg_attr(feature = "publication", derive(serde::Deserialize))]
 pub struct Rect {
     /// Left edge.
     pub x: f64,

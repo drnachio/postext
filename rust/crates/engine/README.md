@@ -1713,3 +1713,44 @@ print. Use the color module for profile-based production conversions.
 `inspect` counts text in UTF-16 code units for interoperability with
 the original importer. Its font statuses come from the document. They
 do not assert what is installed on the current system.
+
+### Publish editable IDML in memory
+
+`Format::Idml` consumes a composed snapshot. Each call returns an IDML
+archive, separate named companions and diagnostics. To try several
+policies on identical placements, retain the projection once. It owns
+the page data it needs, so dropping the snapshot is safe.
+
+```rust
+use postext_engine::{CancellationToken, ExportOptions, Format, Publication, Result, Snapshot,
+    publication::idml::{Layout, LineBreaks, Spreads, TextMode}};
+
+fn for_indesign(pages: &Snapshot, cancel: &CancellationToken) -> Result<(Publication, Publication)> {
+    let mut policy = ExportOptions { embed_fonts: false, ..Default::default() };
+    let layout = Layout::from_snapshot_with(pages, &policy, cancel)?;
+    let print = layout.export(&policy, cancel, |_| {})?;
+    assert_eq!(print.format, Format::Idml);
+    policy.idml.line_breaks = LineBreaks::Reflow;
+    policy.idml.text = TextMode::Frames;
+    policy.idml.spreads = Spreads::Facing;
+    policy.idml.link_images = true;
+    let editable = layout.export(&policy, cancel, |_| {})?;
+    Ok((print, editable))
+}
+```
+
+For one output use `pages.export(Format::Idml)?`. By default the writer
+keeps measured lines and threads eligible running text through successive
+columns. Separate objects, turned frames and vertical text can use their
+own stories. The reader application may compose text differently when
+fonts, shaping or line breaking change. Keep the diagnostics with the
+job and check for overset before handing the result to a printer.
+
+Pictures normally travel inside the archive. When `link_images` is
+enabled, supply the returned `Links/` files beside it. With
+`embed_fonts` enabled the writer returns eligible standalone faces in
+`Document fonts/`. A face requires both explicit redistribution permission
+in its descriptor and editable embedding rights. The library never
+installs fonts or follows file names from the archive. The byte limit
+includes the archive and all returned companion files. A cancelled
+operation returns no publication.
