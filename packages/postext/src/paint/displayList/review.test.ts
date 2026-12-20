@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { initMathEngine } from '../../math/index.js';
 import { buildDocument } from '../../pipeline/index.js';
 import { leaderRuleGeometry } from '../../vdt/flowFrames.js';
 import type { PostextConfig, Resource, TableCell, VDTBlock, VDTDocument } from '../../index.js';
@@ -48,6 +49,14 @@ const picture = (id: string, caption: string): Resource => ({
 }) as Resource;
 
 describe('display list review fixes (#1388)', () => {
+  it('keeps the full source of a terminal note call or inline equation (#2458)', async () => {
+    await initMathEngine();
+    const md = 'An 🦉 calls[^end]\n\nFirst[^a]**after**\n\nThen $x+1$\n\n[^a]: One.\n\n[^end]: Two.';
+    const items = textItems(documentDisplayList(buildDocument({ markdown: md }, config()))).filter((i) => i.role === 'body');
+    const atoms = items.flatMap((i) => i.source?.atoms ?? []);
+    expect(atoms.map((a) => md.slice(a.start, a.end))).toEqual(['[^end]', '[^a]', '$x+1$']);
+  });
+
   it('maps a footnote\'s first character, the number and gap to nothing', () => {
     const md = `Plain note[^a] and marked note[^b] here.\n\n${LOREM}\n\n[^a]: The plain note.\n\n[^b]: *Emphatic* note.\n`;
     const pages = documentDisplayList(buildDocument({ markdown: md }, config()));

@@ -43,7 +43,7 @@ export interface LineSource {
 
 /** The block fields its plain characters are mapped through (`lines`:
  *  where a note's number prefix is read). */
-export type SourceBlock = Partial<Pick<VDTBlock, 'sourceMap' | 'plainPrefixLen' | 'footnoteNote' | 'sourceStart' | 'lines'>>;
+export type SourceBlock = Partial<Pick<VDTBlock, 'sourceMap' | 'plainPrefixLen' | 'footnoteNote' | 'sourceStart' | 'sourceEnd' | 'lines'>>;
 
 const notePrefixes = new WeakMap<object, number>();
 
@@ -87,11 +87,14 @@ export function sourceOfPlain(block: SourceBlock, plain: number): number {
 
 /** The end of an atom's source: from what it is when its markup is known
  *  (`[^id]`, `$tex$`), else the next plain character's source. */
-function atomEnd(seg: VDTLineSegment, kind: string, start: number, next: number): number {
-  const after = next > start ? next : start + 1;
+function atomEnd(seg: VDTLineSegment, kind: string, start: number, next: number, block: SourceBlock): number {
+  // At the end of a block there is no next character. Keep the known
+  // spelling of the call or equation and bound it by the source range.
+  const limit = block.sourceEnd ?? Infinity;
+  const after = next > start ? next : Math.max(start + 1, limit);
   if (kind === 'footnote' && seg.footnoteId !== undefined) return Math.min(after, start + seg.footnoteId.length + 3);
   if (kind === 'math' && seg.mathRender?.tex) return Math.min(after, start + seg.mathRender.tex.length + 2);
-  return after;
+  return next > start ? next : start + 1;
 }
 
 /**
@@ -149,7 +152,7 @@ export function lineSource(block: SourceBlock, line: VDTLine): LineSource {
         offsets.forEach((off, k) => { out[k] = start + off; });
       } else {
         out.fill(start);
-        if (start >= 0) atoms.push({ at, start, end: atomEnd(seg, kind, start, sourceOfPlain(block, p + len)), kind });
+        if (start >= 0) atoms.push({ at, start, end: atomEnd(seg, kind, start, sourceOfPlain(block, p + len), block), kind });
       }
     } else if (len > 0) {
       // Characters in order, skipping the ones the layout added.
@@ -166,7 +169,7 @@ export function lineSource(block: SourceBlock, line: VDTLine): LineSource {
         if (q >= p + len) break;
         out[k] = sourceOfPlain(block, q++);
       }
-      if (kind === 'tab' && out[0] !== undefined && out[0] >= 0) atoms.push({ at, start: out[0], end: atomEnd(seg, kind, out[0], sourceOfPlain(block, p + len)), kind });
+      if (kind === 'tab' && out[0] !== undefined && out[0] >= 0) atoms.push({ at, start: out[0], end: atomEnd(seg, kind, out[0], sourceOfPlain(block, p + len), block), kind });
     }
     map.push(...out);
     p += len;
