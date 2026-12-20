@@ -6558,3 +6558,28 @@ samples to distinguish latency from allocation work.
 | Sideways words | 0.6200/2.1727/2.6852 | 0.4513/1.6289/2.6820 | 0.2786/0.8769/1.1985 | 857 / 258040 |
 | Narrow, accented | 0.4680/1.8927/2.7708 | 0.6274/2.7147/3.7289 | 0.3010/1.3759/14.5943 | 952 / 236435 |
 | Justified, four digits | 0.4410/1.6042/2.1303 | 0.3507/1.3261/2.1690 | 0.0991/12.6196/28.8325 | 827 / 230241 |
+
+## Vertical word breaking after #2497
+
+[First candidate](results/composed/sideways-rust.ndjson) and
+[paired replay](results/composed/vertical-contents/sideways) use
+the same input and output checksums. The replay ran all four
+programs in sequence at a one-minute system load of 4.35 to 4.32.
+The original native binary is the one used before ADR 114.
+The candidate includes the contents and linked-frame changes in
+ADRs 114–115. Use `paired.py sideways` with the directory above
+as its second argument to recheck the sample counts and statistics.
+
+| Input | WASM | Node addon | Rust before | Rust after | Native requests / bytes before → after |
+|---|---|---|---|---|---|
+| Sideways words | 0.4254/0.7025/1.3076 | 0.3759/0.5078/1.1943 | 0.0944/0.1085/0.1500 | 0.1031/0.1094/0.1156 | 857 / 258040 → 884 / 271978 |
+| Narrow, accented | 0.3295/0.4600/0.5287 | 0.3326/0.4205/0.5018 | 0.1061/0.1202/0.1273 | 0.1244/0.1413/0.1724 | 952 / 236435 → 987 / 277594 |
+| Justified, four digits | 0.2866/0.3608/0.4767 | 0.2847/0.3362/0.4683 | 0.0925/0.1029/0.1103 | 0.3273/0.3707/0.4200 | 827 / 230241 → 1276 / 647304 |
+
+The field checks move from 45/120 to 120/120. All times are
+p50/p95/p99 in ms. The more expensive justified paragraph now
+uses the Western solver including the retries to shorten the
+last line. Its median exceeds both 1.x hosts. Avoid materializing
+discarded glyph runs in future work. The old, faster setting
+returned different line breaks. There is no edit-latency claim
+from these whole-document timings.

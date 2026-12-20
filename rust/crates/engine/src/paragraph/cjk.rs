@@ -3,7 +3,7 @@
 use super::ink::{Context, Ink, LineSpec, Piece};
 use super::{Line, Widths};
 use crate::{Alignment, ParagraphStyle, Result, Typesetter};
-use postext_measure::cjk::{CJK_EMPTY_SENTINEL, classes::is_cjk_grapheme, layout::*, units::ORIENT_NONE};
+use postext_measure::cjk::{CJK_EMPTY_SENTINEL, layout::*, units::ORIENT_NONE};
 use postext_measure::{
     CjkComposer, CjkCompositionCfg, CjkDashMetrics, CjkHanging, CjkLineBreakLevel, CjkParaStartBracket, CjkParams,
     CjkPunctWidth, CjkRegion, CjkRouteMode, CjkSpanIn,
@@ -12,17 +12,157 @@ use postext_shaping::Direction;
 use std::sync::Arc;
 use unicode_script::{Script, UnicodeScript};
 
-pub(super) fn applies(text: &str, style: &ParagraphStyle) -> bool {
-    !style.rtl
-        && !text.is_ascii()
-        && text.chars().any(|c| {
-            is_cjk_grapheme(c as u32, false)
-                && matches!(
-                    c.script(),
-                    Script::Han | Script::Hiragana | Script::Katakana | Script::Hangul | Script::Bopomofo
-                )
-        })
+pub(super) fn region(style: &ParagraphStyle) -> CjkRegion {
+    match style.cjk["region"].as_str() {
+        Some("japan" | "ja") => CjkRegion::Japan,
+        Some("taiwan") => CjkRegion::Taiwan,
+        Some("hongkong" | "hong-kong" | "hongKong") => CjkRegion::HongKong,
+        _ => CjkRegion::Mainland,
+    }
 }
+
+pub(super) fn upright_digits(style: &ParagraphStyle) -> u8 {
+    style.cjk["uprightDigits"].as_u64().unwrap_or(2).min(4) as u8
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum Route {
+    Words,
+    Quoted,
+    Cells,
+}
+
+// A passage quoting a few CJK characters still breaks at its words.
+// A word space is a run that touches no CJK cell. Web spaces adjacent
+// to such cells are part of the CJK composer's spacing rules.
+pub(super) fn route(text: &str, style: &ParagraphStyle, plain: bool) -> Route {
+    use postext_measure::cjk::classes::is_cjk_code_point;
+    use unicode_properties::{GeneralCategoryGroup, UnicodeGeneralCategory};
+    if text.is_ascii() || !text.chars().any(|c| c >= '\u{1100}' && is_cjk_code_point(c as u32, false)) {
+        return Route::Words;
+    }
+    let mut letters = 0;
+    let mut spaces = 0;
+    let mut pending = false;
+    let mut last_cjk = false;
+    let mut sequence = false;
+    let mut previous_cjk = false;
+    for c in text.chars() {
+        if c.is_ascii_whitespace() {
+            pending = true;
+            previous_cjk = false;
+            continue;
+        }
+        if !c.is_ascii() && c.general_category_group() == GeneralCategoryGroup::Mark {
+            continue;
+        }
+        let cp = c as u32;
+        let cjk = !c.is_ascii() && is_cjk_code_point(cp, false);
+        let hangul = cjk && !style.writing.vertical() && c.script() == Script::Hangul;
+        let cell = cjk && !hangul;
+        if cell
+            && (matches!(
+                c.script(),
+                Script::Han | Script::Hiragana | Script::Katakana | Script::Hangul | Script::Bopomofo
+            ) || matches!(cp, 0x3005..=0x3007 | 0x30fc..=0x30ff | 0xff66..=0xff9f))
+        {
+            letters += 1;
+        }
+        if pending && !last_cjk && !cell {
+            spaces += 1;
+        }
+        sequence |= cjk && previous_cjk;
+        previous_cjk = cjk;
+        pending = false;
+        last_cjk = cell;
+    }
+    if pending && !last_cjk {
+        spaces += 1;
+    }
+    if letters > spaces && (!style.rtl || style.writing.vertical()) {
+        Route::Cells
+    } else if sequence || !plain || style.writing.vertical() || style.rtl {
+        Route::Quoted
+    } else {
+        // The horizontal plain breaker leaves isolated characters
+        // inside a word (e.g. 第12回) together.
+        Route::Words
+    }
+}
+
+fn level(style: &ParagraphStyle) -> CjkLineBreakLevel {
+    match style.cjk["lineBreak"].as_str() {
+        Some("none") => CjkLineBreakLevel::None,
+        Some("basic") => CjkLineBreakLevel::Basic,
+        Some("strict") => CjkLineBreakLevel::Strict,
+        Some("ja-strict") => CjkLineBreakLevel::JaStrict,
+        Some("ja-very-strict") => CjkLineBreakLevel::JaVeryStrict,
+        Some("ja-loose") => CjkLineBreakLevel::JaLoose,
+        _ => CjkLineBreakLevel::Gb,
+    }
+}
+
+/// In a paragraph that quotes CJK text, let the ordinary word
+/// solver break between cells under the same punctuation rules as
+/// the CJK composer. An orientation change alone is not a break.
+pub(super) fn quote_breaks(input: &mut super::Input, style: &ParagraphStyle) {
+    use postext_measure::cjk::classes::{cjk_break_allowed, cjk_class_of, is_cjk_code_point};
+    use postext_measure::rich::tokenize::is_breaking_space_u16;
+    if input.clusters.is_empty() || style.cjk["wordBreak"] == "keep-all" || style.cjk["keepAll"] == true {
+        return;
+    }
+    let level = level(style);
+    let enclosed = style.cjk["enclosedAsCjk"] != false;
+    let mut previous: Option<(u32, bool)> = None;
+    let mut at = 0;
+    for &edge in &input.clusters {
+        if at >= edge {
+            continue;
+        }
+        let units = &input.units[at as usize..edge as usize];
+        if is_breaking_space_u16(units[0]) || units[0] == 0xfffc {
+            previous = None;
+        } else {
+            let Some(Ok(ch)) = char::decode_utf16(units.iter().copied()).next() else { return };
+            let b = ch as u32;
+            let right = is_cjk_code_point(b, enclosed);
+            if let Some((a, left)) = previous
+                && (left || right)
+                && cjk_break_allowed(
+                    cjk_class_of(a, enclosed),
+                    left,
+                    cjk_class_of(b, enclosed),
+                    right,
+                    level,
+                    Some(a),
+                    Some(b),
+                )
+            {
+                input.boundaries.push(at);
+            }
+            previous = Some((b, right));
+        }
+        at = edge;
+    }
+    if input.boundaries.is_empty() {
+        return;
+    }
+    let mut spans = Vec::with_capacity(input.spans.len() + input.boundaries.len());
+    let mut edges = input.boundaries.iter().copied().peekable();
+    for &span in &input.spans {
+        let mut start = span.start;
+        let end = start + span.len;
+        while let Some(at) = edges.next_if(|&at| at < end) {
+            if at > start {
+                spans.push(postext_measure::SpanIn { start, len: at - start, ..span });
+                start = at;
+            }
+        }
+        spans.push(postext_measure::SpanIn { start, len: end - start, ..span });
+    }
+    input.spans = spans;
+}
+
 fn dash_metrics(worker: &mut Typesetter, ctx: &Context<'_>, slot: usize) -> CjkDashMetrics {
     let spec = &ctx.faces.specs[slot];
     let face = spec.faces[0];
@@ -99,21 +239,8 @@ pub(super) fn set(
             style_key: i as u32,
         })
         .collect();
-    let region = match v["region"].as_str() {
-        Some("japan" | "ja") => CjkRegion::Japan,
-        Some("taiwan") => CjkRegion::Taiwan,
-        Some("hongkong" | "hong-kong" | "hongKong") => CjkRegion::HongKong,
-        _ => CjkRegion::Mainland,
-    };
-    let level = match v["lineBreak"].as_str() {
-        Some("none") => CjkLineBreakLevel::None,
-        Some("basic") => CjkLineBreakLevel::Basic,
-        Some("strict") => CjkLineBreakLevel::Strict,
-        Some("ja-strict") => CjkLineBreakLevel::JaStrict,
-        Some("ja-very-strict") => CjkLineBreakLevel::JaVeryStrict,
-        Some("ja-loose") => CjkLineBreakLevel::JaLoose,
-        _ => CjkLineBreakLevel::Gb,
-    };
+    let region = region(p);
+    let level = level(p);
     let composition = CjkCompositionCfg {
         region,
         vertical,
@@ -164,7 +291,7 @@ pub(super) fn set(
         composition,
         level,
         vert_region: region,
-        upright_digits: v["uprightDigits"].as_u64().unwrap_or(2).min(4) as u8,
+        upright_digits: upright_digits(p),
         route: if region == CjkRegion::Japan { CjkRouteMode::Dashes } else { CjkRouteMode::Chinese },
         justify: p.align == Alignment::Justify,
         letter_spacing_px: p.text.tracking,

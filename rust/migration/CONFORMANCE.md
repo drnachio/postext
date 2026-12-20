@@ -4663,3 +4663,29 @@ to 294. This checks every other byte in the original file. Both
 WASM and the native addon produce the same result. All 67 other
 documents remain identical. The unmodified digest and the original
 timings remain the comparison point for the Rust migration.
+
+### Sideways words and quoted upright runs (#2497)
+
+The [120 controls](composed/sideways.mjs) compare horizontal and
+vertical settings, greedy and optimal breaks, short and wide lines,
+year and identifier digits, combinations, Greek, Cyrillic, accents,
+emoji, Japanese marks, spaces and quoted CJK. Both 1.x hosts reproduce
+the pinned bytes with the rebuilt measurement kernel. Native Rust
+matches all 120. Reproduction and costs are in the
+[paired results](BENCHMARKS.md#vertical-word-breaking-after-2497).
+
+The measure crate checks 117,649 contexts against an independent
+left and right neighbour search, plus a paragraph with 100,000
+separated numbers. Its token test moves the only legal cut in
+three adjacent boxes and checks both solvers. A style boundary
+alone must never introduce a break. Horizontal plain text with
+isolated characters such as 第12回 stays on the plain path.
+Punctuation rules are shared with the CJK cell solver.
+
+The [paragraph tests](../crates/engine/tests/paragraph.rs) assert
+actual glyph IDs, source clusters, offsets and advances under both
+rotations. An [editing test](../crates/engine/tests/interactive.rs)
+walks every grapheme and copies and highlights two upright characters
+between sideways words. These tests require the registered faces
+to cover their text. The 1.x probes accept vertical-rl only. Both
+vertical-rl and vertical-lr run in native tests.

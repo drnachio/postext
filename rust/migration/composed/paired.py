@@ -11,11 +11,12 @@ import os
 from pathlib import Path
 import subprocess
 import sys
-from layout import TIMED
+from layout import TIMED, verify_corrected_cut
 from verify import BASE, digest, traces
 
 HERE = Path(__file__).resolve().parent
-SUITES = ("modular", "cards", "cells", "foldflow", "pagemarks", "terminal", "refit", "inherit")
+SUITES = ("modular", "cards", "cells", "foldflow", "pagemarks", "terminal", "refit", "inherit",
+          "sideways", "contents", "links")
 
 
 def read(path):
@@ -51,7 +52,10 @@ def measure(name, directory, args):
         # promote an experiment's output to a new reference.
         for line in (BASE / (name + ".sha256")).read_text().splitlines():
             expected, file = line.split()
-            if digest((dst / file).read_bytes()) != expected:
+            if name == "links" and file == "expected.ndjson":
+                # The #2496 replay must reverse exactly to the original bytes.
+                verify_corrected_cut(dst, expected)
+            elif digest((dst / file).read_bytes()) != expected:
                 raise ValueError(f"{backend} {file} differs from {name}.sha256")
         write(read(dst / "times.ndjson"), directory / (backend + ".ndjson"))
     for tag, binary in (("before", args.before), ("after", args.after)):
@@ -61,6 +65,7 @@ def measure(name, directory, args):
             proc = subprocess.run([
                 sys.executable, "-B", HERE / "layout.py", directory / "wasm", binary.resolve(),
                 "--" + name, "--measure", "--capture", full, "--report", diff,
+                *(["--corrected-cut"] if name == "links" else []),
             ], stdout=log)
         if proc.returncode not in (0, 1) or not diff.exists():
             raise ValueError(f"{tag} failed before generating a comparison")

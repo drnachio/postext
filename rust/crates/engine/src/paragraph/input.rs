@@ -13,6 +13,7 @@ pub(super) struct Input {
     pub map: Vec<u32>,
     pub spans: Vec<SpanIn>,
     pub breaks: Vec<Opportunity>,
+    pub boundaries: Vec<u32>,
     pub clusters: Vec<u32>,
     pub link_edges: Vec<u32>,
     pub hidden: Vec<usize>,
@@ -45,6 +46,7 @@ impl Input {
         self.map.clear();
         self.spans.clear();
         self.breaks.clear();
+        self.boundaries.clear();
         self.clusters.clear();
         self.link_edges.clear();
         // Marks, previews and ordinary text reuse this storage. No inline

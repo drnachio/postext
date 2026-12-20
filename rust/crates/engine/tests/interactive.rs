@@ -301,3 +301,37 @@ fn isolate_controls_survive_in_source_but_own_no_ink_or_glyph() {
         assert!(view.highlights(&[selection]).unwrap().is_empty());
     }
 }
+
+#[test]
+fn mixed_vertical_selection_keeps_source_boundaries_through_upright_and_sideways_ink() {
+    let text = "From café 先生 to the office 12";
+    let at = text.find("先生").unwrap();
+    let end = at + "先生".len();
+    for mode in ["vertical-rl", "vertical-lr"] {
+        let doc = view(
+            text,
+            "en",
+            json!({
+                "layout":{"layoutType":"single","writingMode":mode},
+                "bodyText":{"fontFamily":"EB Garamond","textAlign":"left","hyphenation":{"enabled":false}}
+            }),
+        );
+        let a = doc.caret(pos(at), Affinity::Downstream).unwrap();
+        let b = doc.caret(pos(end), Affinity::Upstream).unwrap();
+        assert_eq!(a.line, b.line);
+        let line = &doc.line(a.line).unwrap().line;
+        assert_eq!(line.missing_glyphs(), 0);
+        let em = line.runs[0].size;
+        assert!((b.center().y - a.center().y - 2. * em).abs() < 1e-6);
+        let selection = Selection::new(pos(at), pos(end));
+        assert_eq!(doc.selected_source(selection, "").unwrap(), "先生");
+        let rects = doc.highlights(&[selection]).unwrap();
+        assert!((rects.iter().map(|r| r.bounds.height).sum::<f64>() - 2. * em).abs() < 1e-6);
+        for (byte, _) in text.grapheme_indices(true) {
+            let caret = doc.caret(pos(byte), Affinity::Downstream).unwrap();
+            assert_eq!(caret.offset.utf16, text[..byte].encode_utf16().count());
+            let found = doc.caret_at(caret.line.location.page, caret.center()).unwrap();
+            assert_eq!(found.position(), pos(byte), "{mode} {byte}");
+        }
+    }
+}

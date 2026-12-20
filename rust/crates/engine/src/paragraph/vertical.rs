@@ -1,0 +1,140 @@
+//! Upright cells inside a paragraph set by the word breaker. Numbers
+//! need the full paragraph for their neighbours, even across styles.
+use super::cjk::{region, upright_digits};
+use super::ink::{Context, Ink, Piece};
+use crate::{ParagraphStyle, Result, Typesetter};
+use postext_measure::CjkRegion;
+use postext_measure::cjk::classes::{
+    cjk_class_of, is_upright_mark_pair_u16, is_vertical_cell, is_word_inner_mark, may_hold_vertical_cell_u16,
+    upright_digit_candidates, upright_digit_runs, vertical_cell_ems,
+};
+
+/// Whether plain, greedy lines need the rich-text treatment of spaces.
+/// A candidate matters even when surrounding text turns it sideways.
+pub(super) fn needs_cells(text: &str, style: &ParagraphStyle) -> bool {
+    if text.chars().any(|c| !c.is_ascii() && is_vertical_cell(c as u32)) {
+        return true;
+    }
+    let digits = upright_digits(style);
+    let region = region(style);
+    if !(digits > 0 && text.bytes().any(|b| b.is_ascii_digit())
+        || region == CjkRegion::Japan && text.as_bytes().windows(2).any(|p| matches!(p, [b'!' | b'?', b'!' | b'?'])))
+    {
+        return false;
+    }
+    let units: Vec<_> = text.encode_utf16().collect();
+    upright_digit_candidates(&units, digits).next().is_some()
+        || region == CjkRegion::Japan && (0..units.len()).any(|i| is_upright_mark_pair_u16(&units, i, region))
+}
+
+struct Cell {
+    start: usize,
+    end: usize,
+    ems: f64,
+    combined: bool,
+}
+
+#[derive(Default)]
+pub(super) struct Cells(Vec<Cell>);
+
+impl Cells {
+    pub fn new(ctx: &Context<'_>) -> Self {
+        let style = ctx.style;
+        if !style.writing.vertical() {
+            return Self::default();
+        }
+        let input = ctx.input;
+        let s = &input.units;
+        let digits = upright_digits(style);
+        let region = region(style);
+        if !may_hold_vertical_cell_u16(s, digits, region) {
+            return Self::default();
+        }
+        let enclosed = style.cjk["enclosedAsCjk"] != false;
+        let mut runs = upright_digit_runs(s, digits).peekable();
+        let mut cells = Vec::new();
+        let mut at = 0;
+        let mut clusters = input.clusters.iter().copied().peekable();
+        while at < s.len() {
+            while clusters.next_if(|&end| end as usize <= at).is_some() {}
+            let mut end = clusters.peek().map_or(at + 1, |&e| e as usize);
+            let cp = char::decode_utf16(s[at..end].iter().copied()).next().and_then(|c| c.ok()).map_or(0, u32::from);
+            while runs.next_if(|&(start, _)| start < at).is_some() {}
+            let combined = if let Some((_, len)) = runs.next_if(|&(start, _)| start == at) {
+                end = end.max(at + usize::from(len));
+                true
+            } else if is_upright_mark_pair_u16(s, at, region) {
+                end = end.max(at + 2);
+                true
+            } else {
+                false
+            };
+            if combined {
+                cells.push(Cell { start: at, end, ems: 1., combined });
+            } else if is_vertical_cell(cp)
+                && !is_word_inner_mark(
+                    cp,
+                    at.checked_sub(1).map(|p| u32::from(s[p])),
+                    s.get(end).copied().map(u32::from),
+                    enclosed,
+                )
+                && input.advances.binary_search_by_key(&(at as u32), |v| v.0).is_err()
+            {
+                let ems = vertical_cell_ems(region, cjk_class_of(cp, enclosed));
+                cells.push(Cell { start: at, end, ems, combined });
+            }
+            at = end;
+        }
+        Self(cells)
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+
+    // The breaker sees one indivisible word with a measured advance.
+    // Paint and hit testing see its actual runs. Never divide a cluster
+    // or combine across a font, direction or inline object boundary.
+    pub fn split(
+        &self,
+        worker: &mut Typesetter,
+        ink: &mut Ink,
+        ctx: &Context<'_>,
+        word: &Piece,
+        out: &mut Vec<Piece>,
+    ) -> Result<bool> {
+        if self.is_empty() || word.space || !word.kashida.is_empty() {
+            return Ok(false);
+        }
+        let mut start = word.units.start;
+        let end = word.units.end;
+        let from = self.0.partition_point(|c| c.start < start);
+        let mut found = false;
+        let sideways = |worker: &mut Typesetter, ink: &mut Ink, out: &mut Vec<Piece>, a, b| -> Result<()> {
+            let mut part = Piece::new(a..b, word.slot, word.level, false, 0.);
+            part.rotation = 1;
+            part.hyphen = b == end && word.hyphen;
+            part.width = ink.measure(worker, ctx, &part)?;
+            out.push(part);
+            Ok(())
+        };
+        for cell in &self.0[from..] {
+            if cell.end > end {
+                break;
+            }
+            found = true;
+            if start < cell.start {
+                sideways(worker, ink, out, start, cell.start)?;
+            }
+            let width = ctx.faces.specs[word.slot].px * cell.ems + ctx.style.text.tracking;
+            let mut part = Piece::new(cell.start..cell.end, word.slot, word.level, false, width);
+            part.combined = cell.combined;
+            out.push(part);
+            start = cell.end;
+        }
+        if found && (start < end || word.hyphen) {
+            sideways(worker, ink, out, start, end)?;
+        }
+        Ok(found)
+    }
+}

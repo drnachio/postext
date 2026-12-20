@@ -315,7 +315,25 @@ impl RichParagraphMeasurer {
         params: &RichParams<'_>,
         native: NativeParagraph<'_>,
     ) -> Option<Measured<'_>> {
-        let n = self.measure_inner(reg, word_cache, plain_text, spans, params, Some(native));
+        self.measure_at_boundaries(reg, word_cache, plain_text, spans, params, native, &[])
+    }
+
+    /// Allow a break with zero penalty at an explicitly listed token
+    /// boundary. A change of face or direction alone remains unbreakable.
+    /// The caller supplies sorted UTF-16 offsets and splits the spans
+    /// there, for example between CJK cells quoted in Western prose.
+    #[allow(clippy::too_many_arguments)]
+    pub fn measure_at_boundaries(
+        &mut self,
+        reg: &mut ShaperRegistry,
+        word_cache: &mut WordMeasureCache,
+        plain_text: &[u16],
+        spans: &[SpanIn],
+        params: &RichParams<'_>,
+        native: NativeParagraph<'_>,
+        boundaries: &[u32],
+    ) -> Option<Measured<'_>> {
+        let n = self.measure_inner(reg, word_cache, plain_text, spans, params, Some((native, boundaries)));
         if n == 0 {
             return None;
         }
@@ -336,8 +354,9 @@ impl RichParagraphMeasurer {
         plain_text: &[u16],
         spans: &[SpanIn],
         params: &RichParams<'_>,
-        native: Option<NativeParagraph<'_>>,
+        prepared: Option<(NativeParagraph<'_>, &[u32])>,
     ) -> u32 {
+        let (native, boundaries) = prepared.map_or((None, &[][..]), |(p, b)| (Some(p), b));
         let breaks = native.map(|n| n.breaks);
         self.out_lines_u32.clear();
         self.out_lines_f64.clear();
@@ -443,7 +462,7 @@ impl RichParagraphMeasurer {
         let mut single_line = false;
 
         if params.greedy {
-            if !self.layout_greedy(plain_text, params, native.is_some_and(|p| p.retain_spaces)) {
+            if !self.layout_greedy(plain_text, params, native.is_some_and(|p| p.retain_spaces), boundaries) {
                 return 0;
             }
         } else {
@@ -469,7 +488,7 @@ impl RichParagraphMeasurer {
                 }
 
                 // 5. Build Knuth–Plass Items directly in Rust.
-                if !self.build_kp_items(plain_text, params, native) {
+                if !self.build_kp_items(plain_text, params, native, boundaries) {
                     return 0;
                 }
 
@@ -568,7 +587,13 @@ impl RichParagraphMeasurer {
         self.out_line_count
     }
 
-    fn layout_greedy(&mut self, plain_text: &[u16], params: &RichParams<'_>, retain_spaces: bool) -> bool {
+    fn layout_greedy(
+        &mut self,
+        plain_text: &[u16],
+        params: &RichParams<'_>,
+        retain_spaces: bool,
+        boundaries: &[u32],
+    ) -> bool {
         let authored = |start: u32, len: u32| {
             retain_spaces && tokenize::is_character_space_run(&plain_text[start as usize..(start + len) as usize])
         };
@@ -639,6 +664,9 @@ impl RichParagraphMeasurer {
                 if !tok.is_space {
                     let mut glued = 0usize;
                     while glued < line_len && !self.segs[self.segs.len() - 1 - glued].is_space {
+                        if !boundaries.is_empty() && boundaries.binary_search(&tokens[tok_idx - glued].start).is_ok() {
+                            break;
+                        }
                         glued += 1;
                     }
                     if glued > 0 {
@@ -857,6 +885,7 @@ impl RichParagraphMeasurer {
         plain_text: &[u16],
         params: &RichParams<'_>,
         native: Option<NativeParagraph<'_>>,
+        boundaries: &[u32],
     ) -> bool {
         self.kp_items.clear();
         self.kp_meta.clear();
@@ -867,6 +896,21 @@ impl RichParagraphMeasurer {
 
         for (ti, t) in self.tok_scratch.tokens.iter().enumerate() {
             let ti_i32 = ti as i32;
+            if !boundaries.is_empty()
+                && ti > 0
+                && !t.is_space
+                && !self.tok_scratch.tokens[ti - 1].is_space
+                && boundaries.binary_search(&t.start).is_ok()
+            {
+                self.kp_items.push(ItemKind::Penalty, 0., 0., 0., 0., 0, 0., 0., 0.);
+                self.kp_meta.push(ItemMeta {
+                    token_idx: -1,
+                    sub_start: 0,
+                    sub_end: 0,
+                    bare: true,
+                    has_post_shift: false,
+                });
+            }
             if t.is_space {
                 self.kp_items.push(
                     ItemKind::Glue,
@@ -1538,6 +1582,41 @@ mod tests {
         assert_eq!(r2, Some(1.25));
         assert!(l2.is_some());
         assert!((l2.unwrap() - 1.375).abs() < 1e-12);
+    }
+
+    #[test]
+    fn only_a_listed_boundary_separates_adjacent_boxes_without_a_hyphen() {
+        let mut reg = ShaperRegistry::new();
+        let fonts = [load_font(&mut reg, "packages/postext-cli/fonts/EBGaramond-400.ttf", 24.)];
+        let mut cache = WordMeasureCache::new();
+        let mut m = RichParagraphMeasurer::new();
+        let text: Vec<u16> = "ABC".encode_utf16().collect();
+        let spans = [0, 1, 2].map(|start| SpanIn { start, len: 1, bold: false, italic: false, font_slot: 0 });
+        let mut params = base_params(&fonts, &[40.], &[0.], 4.);
+        params.ragged = true;
+        params.ragged_stretch = 60.;
+        let breaks =
+            NativeBreaks { points: &[], fixed: &[], stacked: &[], objects: &[], label: None, separate_pieces: false };
+        let words = [0, 1, 2].map(|start| WordAdvance { start, len: 1, width: 20., graphemes: 1 });
+        let native = NativeParagraph { breaks, words: &words, retain_spaces: false };
+        for greedy in [false, true] {
+            params.greedy = greedy;
+            let mut measure = |at: &[u32]| {
+                m.measure_at_boundaries(&mut reg, &mut cache, &text, &spans, &params, native, at).map(|p| {
+                    assert_eq!(p.segments.len(), 3);
+                    p.lines
+                        .iter()
+                        .map(|l| {
+                            assert!(!l.hyphenated && !l.hard_hyphen);
+                            l.seg_count
+                        })
+                        .collect::<Vec<_>>()
+                })
+            };
+            assert_eq!(measure(&[1]), Some(vec![1, 2]));
+            assert_eq!(measure(&[2]), Some(vec![2, 1]));
+            assert_eq!(measure(&[]), None);
+        }
     }
 
     #[test]

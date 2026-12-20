@@ -490,3 +490,83 @@ fn weak_digits_keep_their_advance_between_rtl_runs_on_a_cjk_line() {
         assert!((l.runs.iter().map(|r| r.advance).sum::<f64>() - l.advance).abs() < 1e-6);
     }
 }
+
+#[test]
+fn latin_words_turn_as_shaped_runs_and_keep_optimal_breaks() {
+    let mut c = composer();
+    let mut p = (*Styles::resolve(
+        &json!({"bodyText":{
+            "fontFamily":"EB Garamond","fontSize":{"unit":"px","value":32},"lineHeight":{"unit":"px","value":42},
+            "textAlign":"left","firstLineIndent":{"unit":"px","value":0},"hyphenation":{"enabled":false}
+        }}),
+        "en",
+    )
+    .unwrap()
+    .body)
+        .clone();
+    for (text, width) in [
+        (
+            "Going back through the small towns of the valley, the road passes the old school and crosses the river near the market.",
+            241.,
+        ),
+        ("Le café de l'hôtel A23, les affiches de 2025 et une tarte au citron.", 292.),
+        ("Café office Cafe\u{301} and the view of green fields from the library.", 375.),
+        ("Москва и Санкт-Петербург", 241.),
+    ] {
+        for optimal in [true, false] {
+            p.optimal = optimal;
+            p.writing = WritingMode::Horizontal;
+            let horizontal = c.plain(text, &p, width).unwrap();
+            assert!(horizontal.lines.len() > 1);
+            for mode in [WritingMode::VerticalRl, WritingMode::VerticalLr] {
+                p.writing = mode;
+                let vertical = c.plain(text, &p, width).unwrap();
+                assert_eq!(vertical.lines.len(), horizontal.lines.len(), "{text} {optimal}");
+                for (v, h) in vertical.lines.iter().zip(horizontal.lines.iter()) {
+                    assert_eq!(v.text, h.text);
+                    assert_eq!(v.source, h.source);
+                    assert_eq!(v.missing_glyphs(), 0, "{text}");
+                    assert!(v.runs.iter().all(|run| run.rotation == 1 && !run.combined));
+                    assert_eq!(v.glyphs.len(), h.glyphs.len());
+                    for (a, b) in v.glyphs.iter().zip(h.glyphs.iter()) {
+                        assert_eq!(
+                            (a.id, a.cluster, a.cluster_end, a.source()),
+                            (b.id, b.cluster, b.cluster_end, b.source())
+                        );
+                        assert!((a.advance - b.advance).abs() < 1e-6);
+                        assert!((a.origin.y - b.origin.x).abs() < 1e-6);
+                        assert!((a.origin.x - (h.height - b.origin.y)).abs() < 1e-6);
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn quoted_cells_and_paired_marks_keep_a_single_vertical_advance() {
+    let mut c = composer();
+    let style=Styles::resolve(&json!({"cjk":{"region":"japan","uprightDigits":2},
+        "layout":{"writingMode":"vertical-rl"},"bodyText":{"fontFamily":"EB Garamond","textAlign":"left","hyphenation":{"enabled":false}}
+    }),"en").unwrap();
+    let p = &style.body;
+    let a = c.plain("From page 12 to the old school !? the stop at 45", p, 4000.).unwrap();
+    let line = &a.lines[0];
+    assert_eq!(line.missing_glyphs(), 0);
+    let joined = line
+        .runs
+        .iter()
+        .filter(|r| r.combined)
+        .map(|r| {
+            assert_eq!(r.rotation, 0);
+            assert!((r.advance - p.text.size).abs() < 1e-6);
+            line.run_text(r).unwrap()
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(joined, ["!?", "45"]);
+    let b = c.plain("At the station it says 先生 now.", p, 4000.).unwrap();
+    let l = &b.lines[0];
+    assert_eq!(l.missing_glyphs(), 0);
+    let cells = l.runs.iter().filter(|r| r.rotation == 0).map(|r| l.run_text(r).unwrap()).collect::<String>();
+    assert_eq!(cells, "先生");
+}

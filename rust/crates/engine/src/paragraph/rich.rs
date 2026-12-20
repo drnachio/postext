@@ -74,34 +74,39 @@ pub(super) fn set(
                 s.marks == Default::default() && matches!(s.role, crate::Inline::Text | crate::Inline::Link(_))
             }),
     };
+    let cells = super::vertical::Cells::new(ctx);
+    let supplied = if cells.is_empty() { vec![] } else { exceptional_words(worker, ink, ctx, &options, &cells)? };
     let native = NativeParagraph {
         breaks,
-        words: &[],
+        words: &supplied,
         retain_spaces: options.greedy
             && input.units.iter().any(|&u| u >= 0x1680 && is_breaking_space_u16(u))
             && super::plain_greedy(ctx.text, p),
     };
-    let measured = match rich.measure_prepared(
+    let measured = match rich.measure_at_boundaries(
         &mut worker.registry,
         &mut worker.words,
         &input.units,
         &input.spans,
         &options,
         native,
+        &input.boundaries,
     ) {
         Some(m) => m,
+        None if !cells.is_empty() => return Ok(None),
         None => {
-            let words = exceptional_words(worker, ink, ctx, &options)?;
+            let words = exceptional_words(worker, ink, ctx, &options, &cells)?;
             if words.is_empty() {
                 return Ok(None);
             }
-            let Some(m) = rich.measure_prepared(
+            let Some(m) = rich.measure_at_boundaries(
                 &mut worker.registry,
                 &mut worker.words,
                 &input.units,
                 &input.spans,
                 &options,
                 NativeParagraph { words: &words, ..native },
+                &input.boundaries,
             ) else {
                 return Ok(None);
             };
@@ -133,9 +138,12 @@ pub(super) fn set(
             let slot = if seg.is_space { 0 } else { seg.font_slot as usize };
             let level = seg.level | u8::from(seg.rtl);
             let mut piece = Piece::new(at..end, slot, level, seg.is_space, seg.width);
+            piece.rotation = u8::from(p.writing.vertical());
             piece.hyphen = hyphen;
             piece.kashida = additions.to_vec();
-            Piece::append(&mut pieces, piece, input);
+            if !cells.split(worker, ink, ctx, &piece, &mut pieces)? {
+                Piece::append(&mut pieces, piece, input);
+            }
             at = end;
         }
         if pieces.is_empty() {
@@ -162,7 +170,8 @@ pub(super) fn set(
     Ok(Some(measured.runt))
 }
 
-// This path runs only after a normal measurement declined the paragraph.
+// A vertical word can contain individual cells. In any other mode
+// this path runs only after ordinary measurement declined the paragraph.
 // Keep all ordinary words in the shared cache. Measure exceptional tokens
 // with the same face selection, cluster shaping and tracking as final ink.
 fn exceptional_words(
@@ -170,11 +179,13 @@ fn exceptional_words(
     ink: &mut Ink,
     ctx: &Context<'_>,
     opts: &RichParams<'_>,
+    cells: &super::vertical::Cells,
 ) -> Result<Vec<WordAdvance>> {
     use postext_measure::rich::tokenize::{joining_script_in, needs_bidi_u16, simple_grapheme_count};
     use unicode_segmentation::UnicodeSegmentation;
     let input = ctx.input;
     let mut result = vec![];
+    let mut pieces = vec![];
     for span in &input.spans {
         let mut start = span.start as usize;
         let end = start + span.len as usize;
@@ -190,7 +201,7 @@ fn exceptional_words(
                 start += 1;
             }
             let raw = &input.units[a..start];
-            if raw.iter().all(|u| *u < 128) || joining_script_in(raw) || needs_bidi_u16(raw) {
+            if (cells.is_empty() && raw.iter().all(|u| *u < 128)) || joining_script_in(raw) || needs_bidi_u16(raw) {
                 continue;
             }
             if input.advances.binary_search_by_key(&(a as u32), |v| v.0).is_ok() {
@@ -200,20 +211,28 @@ fn exceptional_words(
             if input.breaks.get(point).is_some_and(|p| (p.at as usize) < start) {
                 continue;
             }
-            let tracking = opts.tracking_per_char > 0. || opts.letter_spacing_px != 0.;
-            if (!tracking || simple_grapheme_count(raw).is_some())
-                && worker.words.measure(&mut worker.registry, face, raw, false, false).is_some()
-            {
-                continue;
+            let mut piece = Piece::new(a..start, slot, 0, false, 0.);
+            piece.rotation = u8::from(ctx.style.writing.vertical());
+            pieces.clear();
+            let with_cells = cells.split(worker, ink, ctx, &piece, &mut pieces)?;
+            if !with_cells {
+                let tracking = opts.tracking_per_char > 0. || opts.letter_spacing_px != 0.;
+                if raw.iter().all(|u| *u < 128)
+                    || (!tracking || simple_grapheme_count(raw).is_some())
+                        && worker.words.measure(&mut worker.registry, face, raw, false, false).is_some()
+                {
+                    continue;
+                }
             }
             let text = String::from_utf16(raw).map_err(|_| Error::InvalidPosition)?;
-            let piece = Piece::new(a..start, slot, 0, false, 0.);
-            let width = ink.measure(worker, ctx, &piece)?;
+            let width =
+                if with_cells { pieces.iter().map(|p| p.width).sum() } else { ink.measure(worker, ctx, &piece)? };
+            let combined = pieces.iter().filter(|p| p.combined).map(|p| p.units.len() - 1).sum::<usize>();
             result.push(WordAdvance {
                 start: a as u32,
                 len: raw.len() as u32,
                 width,
-                graphemes: text.graphemes(true).count() as u32,
+                graphemes: text.graphemes(true).count().saturating_sub(combined).max(1) as u32,
             });
         }
     }

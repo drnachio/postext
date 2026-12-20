@@ -37,7 +37,11 @@ fn units(worker: &mut Typesetter, lang: &mut Languages, ink: &mut Ink, ctx: &Con
         let level = levels[a];
         // Sideways Arabic and Hebrew keep their joining forms when a
         // supplementary scalar sends this line to the general solver.
-        let rotation = u8::from(ctx.style.writing.vertical() && (g.is_ascii() || level & 1 != 0) && !space);
+        let rotation = u8::from(
+            ctx.style.writing.vertical()
+                && (level & 1 != 0
+                    || !postext_measure::cjk::classes::is_vertical_cell(g.chars().next().unwrap() as u32)),
+        );
         let end = if let Some(bp) = discretionary.next_if(|p| p.at as usize == b) {
             Some(!bp.bare)
         } else if breaks.peek().is_some_and(|p| p.at.utf16 == b) {

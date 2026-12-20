@@ -4,6 +4,7 @@
 mod capitals;
 mod chip;
 mod swatch;
+mod vertical;
 pub use chip::{Chip, InlineBoxKind};
 mod cjk;
 mod direction;
@@ -34,7 +35,7 @@ pub(crate) fn plain_greedy(text: &Text, style: &ParagraphStyle) -> bool {
     use postext_bidi::{AL, FSI, R, RLE, RLI, RLO, class_code};
     !style.optimal
         && !style.rtl
-        && !style.writing.vertical()
+        && (!style.writing.vertical() || !vertical::needs_cells(&text.value, style))
         && style.text.word_spacing == 0.
         && text.spans.iter().all(|s| {
             s.marks == Default::default()
@@ -45,7 +46,7 @@ pub(crate) fn plain_greedy(text: &Text, style: &ParagraphStyle) -> bool {
             matches!(c, '\n' | '\u{00ad}' | '\u{2028}' | '\u{2029}' | '\u{2007}')
                 || (!c.is_ascii() && matches!(class_code(c as u32), R | AL | RLE | RLO | RLI | FSI))
         })
-        && !cjk::applies(&text.value, style)
+        && cjk::route(&text.value, style, true) == cjk::Route::Words
 }
 
 struct Widths<'a> {
@@ -209,7 +210,7 @@ impl Composer {
                     return Ok(candidate);
                 }
             }
-            if rung >= maximum || style.rtl {
+            if rung >= maximum || (style.rtl && !style.writing.vertical()) {
                 break;
             }
             rung = (rung + 5.0).min(maximum);
@@ -275,6 +276,13 @@ impl Composer {
             let split_words = split_words && own.is_none();
             let widths = Widths::new(style, measures, lines.len())?;
             self.input.prepare(&mut self.languages, text, raw, offset, style)?;
+            let plain = text.spans.len() == 1
+                && text.spans[0].marks == Default::default()
+                && matches!(text.spans[0].role, crate::Inline::Text);
+            let route = cjk::route(raw, style, plain);
+            if route == cjk::Route::Quoted {
+                cjk::quote_breaks(&mut self.input, style);
+            }
             self.input.set_chips(&chips, faces.space);
             self.input.set_equations(&equations, widths.at(0).0);
             offset += raw.encode_utf16().count() + 1;
@@ -282,7 +290,7 @@ impl Composer {
             if self.input.units.is_empty() {
                 continue;
             }
-            let result = if style.writing.vertical() || cjk::applies(raw, style) {
+            let result = if route == cjk::Route::Cells {
                 if self.input.equations.is_empty() {
                     cjk::set(
                         &mut self.worker,
