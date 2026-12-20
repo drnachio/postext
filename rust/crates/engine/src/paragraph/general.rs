@@ -86,6 +86,7 @@ fn emergency(
     ctx: &Context<'_>,
     piece: &Piece,
     width: f64,
+    plain: bool,
 ) -> Result<Option<(Piece, Piece)>> {
     let raw = &ctx.input.units[piece.units.clone()];
     if joining_script_in(raw) || raw.contains(&0xa0) || raw.contains(&0x2060) {
@@ -93,11 +94,13 @@ fn emergency(
     }
     let mut end = piece.units.start;
     let mut sum = 0.0;
+    let mut fitted = 0;
     let text = String::from_utf16(raw).map_err(|_| Error::InvalidPosition)?;
-    // Even in ragged text with normal hyphenation disabled, prefer
-    // a dictionary point over a cut between arbitrary graphemes.
+    // A formatted word asks for a real syllable even on a ragged line.
+    // The plain emergency walker splits at graphemes without inserting
+    // ink. A dictionary exception supplied by the author still applies.
     let mut candidates = Vec::new();
-    if !ctx.style.hyphenate && text.chars().any(char::is_alphabetic) {
+    if !ctx.style.hyphenate && (!plain || ctx.style.rules.has_overrides()) && text.chars().any(char::is_alphabetic) {
         let divided = lang.hyphenate(&text, &ctx.style.dictionary, &ctx.style.rules)?;
         let mut at = piece.units.start;
         for c in divided.chars() {
@@ -123,6 +126,7 @@ fn emergency(
             break;
         }
         end = to;
+        fitted += g.len();
     }
     if end == piece.units.end || end <= piece.units.start {
         return Ok(None);
@@ -143,6 +147,24 @@ fn emergency(
         }
     }
     let first = if let Some(head) = first {
+        head
+    } else if !plain && text.graphemes(true).all(|g| g.starts_with(char::is_alphabetic)) {
+        // Keep a formatted word intact if even its first grapheme with
+        // the division mark cannot fit. Never manufacture an empty line.
+        let mut trial = piece.clone();
+        let mut at = end;
+        trial.hyphen = true;
+        for g in text[..fitted].graphemes(true).rev() {
+            trial.units.end = at;
+            trial.width = ink.measure(worker, ctx, &trial)?;
+            if trial.width <= width {
+                first = Some(trial);
+                break;
+            }
+            at -= g.encode_utf16().count();
+        }
+        let Some(head) = first else { return Ok(None) };
+        end = head.units.end;
         head
     } else {
         let mut head = piece.clone();
@@ -166,6 +188,8 @@ pub(super) fn set(
     split_words: bool,
 ) -> Result<bool> {
     let mut tokens = units(worker, lang, ink, ctx)?;
+    let plain = super::plain_words(ctx.text, ctx.style) && ctx.style.text.tracking == 0.;
+    let first_line = lines.len();
     let mut start = 0;
     let mut n = 0;
     let mut forced = false;
@@ -202,7 +226,7 @@ pub(super) fn set(
         let mut hyphen = false;
         if z == start
             && split_words
-            && let Some((head, rest)) = emergency(worker, lang, ink, ctx, &tokens[start].piece, width)?
+            && let Some((head, rest)) = emergency(worker, lang, ink, ctx, &tokens[start].piece, width, plain)?
         {
             forced = true;
             hyphen = head.hyphen;
@@ -261,6 +285,11 @@ pub(super) fn set(
         };
         lines.push(ink.line(worker, ctx, spec)?);
         n += 1;
+    }
+    if forced && plain && ctx.style.optimal {
+        for line in &mut lines[first_line..] {
+            Arc::make_mut(line).plain_fallback = true;
+        }
     }
     Ok(forced)
 }

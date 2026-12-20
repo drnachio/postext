@@ -251,7 +251,7 @@ impl VisualDocument {
         if placed.role == LineRole::Body
             && fragment.generated.is_none()
             && let Some(measured) = self.entry(fragment.block).and_then(|e| e.measured.as_ref())
-            && measured.plain_greedy
+            && (measured.plain_greedy || line.plain_fallback)
         {
             if line.text.contains('\t') {
                 out = std::borrow::Cow::Owned(line.text.replace('\t', " "));

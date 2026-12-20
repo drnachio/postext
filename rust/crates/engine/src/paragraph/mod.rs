@@ -11,6 +11,7 @@ mod direction;
 mod equation;
 pub use equation::{Equation, EquationGlyph};
 pub(crate) mod faces;
+mod forced;
 mod general;
 mod ink;
 mod input;
@@ -32,9 +33,11 @@ use std::sync::Arc;
 // in the exchange string. Formatted and bidirectional runs take
 // the rich path. Inspect the paragraph once when caching a record.
 pub(crate) fn plain_greedy(text: &Text, style: &ParagraphStyle) -> bool {
+    !style.optimal && plain_words(text, style)
+}
+fn plain_words(text: &Text, style: &ParagraphStyle) -> bool {
     use postext_bidi::{AL, FSI, R, RLE, RLI, RLO, class_code};
-    !style.optimal
-        && !style.rtl
+    !style.rtl
         && (!style.writing.vertical() || !vertical::needs_cells(&text.value, style))
         && style.text.word_spacing == 0.
         && text.spans.iter().all(|s| {
@@ -179,11 +182,7 @@ impl Composer {
     ) -> Result<Paragraph> {
         let natural = self.once(text, length, style, measures, true)?;
         let Some(maximum) = style.tighten else { return Ok(natural) };
-        if !natural.runt
-            || measures.looseness != 0
-            || natural.lines.len() < 2
-            || text.value.contains(['\n', '\u{2028}', '\u{2029}'])
-        {
+        if !natural.runt || measures.looseness != 0 || natural.lines.len() < 2 {
             return Ok(natural);
         }
         let profile = |p: &Paragraph| {
@@ -261,66 +260,81 @@ impl Composer {
             &faces,
             &mut self.worker,
         )?;
-        let mut lines = vec![];
-        let mut offset = 0;
-        let mut runt = false;
-        let mut emergency = false;
+        let mut earlier = None;
         // Keep one logical string and source map even when the generated
         // counter is set on a separate line with its own alignment.
         let first =
             label.and_then(|(_, align)| align).map(|align| ParagraphStyle { align, hyphenate: false, ..style.clone() });
         let label = label.and_then(|(color, _)| text.spans.first().map(|s| (s.range.end, color)));
-        for raw in text.value.split(['\n', '\u{2028}', '\u{2029}']) {
-            let own = first.as_ref().filter(|_| offset == 0);
-            let style = own.unwrap_or(style);
-            let split_words = split_words && own.is_none();
-            let widths = Widths::new(style, measures, lines.len())?;
-            self.input.prepare(&mut self.languages, text, raw, offset, style)?;
-            let plain = text.spans.len() == 1
-                && text.spans[0].marks == Default::default()
-                && matches!(text.spans[0].role, crate::Inline::Text);
-            let route = cjk::route(raw, style, plain);
-            if route == cjk::Route::Quoted {
-                cjk::quote_breaks(&mut self.input, style);
-            }
-            self.input.set_chips(&chips, faces.space);
-            self.input.set_equations(&equations, widths.at(0).0);
-            offset += raw.encode_utf16().count() + 1;
-            let ctx = Context { label, faces: &faces, input: &self.input, style, text, length };
-            if self.input.units.is_empty() {
-                continue;
-            }
-            let result = if route == cjk::Route::Cells {
-                if self.input.equations.is_empty() {
-                    cjk::set(
+        let forced::Outcome { lines, runt, emergency } =
+            forced::set(&text.value, measures.looseness, |segment, lines| {
+                let forced::Segment { raw, offset, last, start, looseness } = segment;
+                let own = first.as_ref().filter(|_| offset == 0);
+                let style = if let Some(own) = own {
+                    own
+                } else if !last && style.runt.0 > 0. {
+                    earlier.get_or_insert_with(|| {
+                        let mut intermediate = style.clone();
+                        intermediate.runt.0 = 0.;
+                        intermediate
+                    })
+                } else {
+                    style
+                };
+                let split_words = split_words && own.is_none();
+                let shifted;
+                let mut widths = Widths::new(style, measures, start)?;
+                widths.looseness = looseness;
+                if start > 0 && !widths.avoid.is_empty() {
+                    shifted = widths.avoid.iter().filter_map(|&i| i.checked_sub(start as u32)).collect::<Vec<_>>();
+                    widths.avoid = &shifted;
+                }
+                self.input.prepare(&mut self.languages, text, raw, offset, style)?;
+                let plain = text.spans.len() == 1
+                    && text.spans[0].marks == Default::default()
+                    && matches!(text.spans[0].role, crate::Inline::Text);
+                let route = cjk::route(raw, style, plain);
+                if route == cjk::Route::Quoted {
+                    cjk::quote_breaks(&mut self.input, style);
+                }
+                self.input.set_chips(&chips, faces.space);
+                self.input.set_equations(&equations, widths.at(0).0);
+                let ctx = Context { label, faces: &faces, input: &self.input, style, text, length };
+                if self.input.units.is_empty() {
+                    return Ok((false, false));
+                }
+                let result = if route == cjk::Route::Cells {
+                    if self.input.equations.is_empty() {
+                        cjk::set(
+                            &mut self.worker,
+                            &mut self.cjk,
+                            &mut self.direction,
+                            &mut self.ink,
+                            &ctx,
+                            &widths,
+                            lines,
+                        )?
+                    } else {
+                        None
+                    }
+                } else {
+                    rich::set(&mut self.worker, &mut self.rich, &mut self.ink, &ctx, &widths, lines)?
+                };
+                if let Some(short) = result {
+                    Ok((last && short, false))
+                } else {
+                    let emergency = general::set(
                         &mut self.worker,
-                        &mut self.cjk,
-                        &mut self.direction,
+                        &mut self.languages,
                         &mut self.ink,
                         &ctx,
                         &widths,
-                        &mut lines,
-                    )?
-                } else {
-                    None
+                        lines,
+                        split_words,
+                    )?;
+                    Ok((false, emergency))
                 }
-            } else {
-                rich::set(&mut self.worker, &mut self.rich, &mut self.ink, &ctx, &widths, &mut lines)?
-            };
-            if let Some(short) = result {
-                runt = short
-            } else {
-                emergency |= general::set(
-                    &mut self.worker,
-                    &mut self.languages,
-                    &mut self.ink,
-                    &ctx,
-                    &widths,
-                    &mut lines,
-                    split_words,
-                )?;
-            }
-        }
+            })?;
         let depth = lines.iter().map(|l: &Arc<Line>| l.height).sum();
         Ok(Paragraph { lines: lines.into(), depth, substituted: faces.substituted, emergency, runt, tightened: None })
     }

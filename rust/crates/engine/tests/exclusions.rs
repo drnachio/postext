@@ -27,9 +27,12 @@ fn frames() -> Vec<Value> {
     ]
 }
 fn book(frames: Vec<Value>, picture: Option<Value>, rtl: bool) -> (String, Document) {
+    book_mode(frames,picture,rtl,"horizontal-tb")
+}
+fn book_mode(frames: Vec<Value>,picture:Option<Value>,rtl:bool,mode:&str)->(String,Document){
     let config = json!({
         "page":{"width":px(1830),"height":px(1820)},
-        "layout":{"layoutType":"single","wrap":{"gap":px(0)}},
+        "layout":{"layoutType":"single","writingMode":mode,"wrap":{"gap":px(0)}},
         "direction":if rtl {"rtl"}else{"ltr"},
         "header":{"elements":[]},"footer":{"elements":[]},
         "bodyText":{"fontFamily":"EB Garamond","fontSize":px(32),"lineHeight":px(42),"firstLineIndent":px(0),
@@ -266,5 +269,104 @@ fn the_default_floor_oversets_and_growing_keeps_the_full_picture() {
         if grow {
             assert_eq!(frame.rect.height, 260.);
         }
+    }
+}
+
+#[test]
+fn the_exchange_space_after_an_emergency_break_has_no_ink_or_selection() {
+    let mut f = frames();
+    f[1]["width"] = px(500);
+    f[1]["height"] = px(83);
+    let (_, doc) = book(f, None, false);
+    let v = engine().compose(&doc).unwrap();
+    let b = body(&v);
+    for (l, drawn, sent) in [(&b.lines[0], "I", "I"), (&b.lines[1], "n", "n ")] {
+        assert_eq!(l.text(), drawn);
+        assert!(l.line.plain_fallback);
+        assert_eq!(v.exchange_line_text(b, l), sent);
+        assert_eq!(l.line.glyphs.len(), 1);
+        assert!(!l.line.hyphenated);
+        let source = v.line_source(b, l).unwrap();
+        assert_eq!(v.selected_source(Selection::from(source), "").unwrap(), drawn);
+    }
+    assert_eq!(b.lines[1].line.source, 1..2);
+    assert_eq!(b.lines[2].line.source.start, 3);
+}
+
+#[test]
+fn a_formatted_division_has_no_manuscript_character_and_needs_space() {
+    let e = engine();
+    for (free, expected) in [(25, "I-"), (7, "In"), (0, "In")] {
+        let mut f = frames();
+        f[1]["width"] = px(500 - free);
+        f[1]["height"] = px(83);
+        let (src, doc) = book(f, None, false);
+        let mut session = e.session(doc).unwrap();
+        let old = session.compose().unwrap();
+        let i = src.find(TEXT).unwrap();
+        let v = session.edit(Edit::new(&old, 0, i..i + 2, "*In*")).unwrap().snapshot;
+        let l = &body(&v).lines[0].line;
+        assert_eq!(&*l.text, expected);
+        assert_eq!(l.hyphenated, free == 25);
+        assert!(!l.plain_fallback);
+        if l.hyphenated {
+            assert_eq!(l.glyphs.last().unwrap().source(), 2..2);
+            assert_eq!(body(&v).lines[1].text(), "n");
+        }
+        let fresh = e.compose(v.document()).unwrap();
+        assert!(v.pages().eq(fresh.pages()));
+    }
+}
+
+#[test]
+fn a_forced_break_carries_line_insets_and_keeps_the_authored_short_line() {
+    let first = "Going through the *small towns* of the **valley**, the road passes the old school and crosses the river near the market.";
+    let tail = "A river changes its course between seasons. At the bend, a footpath leads across the fields and up to a row of houses.";
+    let e = engine();
+    let mut f = frames();
+    f[1]["placement"] = place(438, 80);
+    let (src, doc) = book(f, None, false);
+    let mut session = e.session(doc).unwrap();
+    let old = session.compose().unwrap();
+    let i = src.find(TEXT).unwrap();
+    let v = session.edit(Edit::new(&old, 0, i..i + TEXT.len(), &format!("{first}  \n{tail}"))).unwrap().snapshot;
+    let b = body(&v);
+    assert_eq!(b.lines.len(), 8);
+    assert_eq!(b.lines[4].text(), "market.");
+    assert_eq!(b.lines[5].text(), "A river changes its course between");
+    assert_eq!(b.lines[7].text(), "across the fields and up to a row of houses.");
+    assert_eq!(b.lines[4].line.source.end, first.len());
+    assert_eq!(b.lines[5].line.source.start, first.len() + 3);
+    for (i, l) in b.lines.iter().enumerate() {
+        assert_eq!(l.line.measure, if i < 4 { 366. } else { 500. });
+    }
+    let fresh = e.compose(v.document()).unwrap();
+    assert!(v.pages().eq(fresh.pages()));
+    check(&old, TEXT);
+}
+
+#[test]
+fn masked_vertical_lines_stack_in_the_declared_direction() {
+    use postext_engine::WritingMode;
+    let e=engine();
+    for (mode,writing,step) in [("vertical-lr",WritingMode::VerticalLr,42.),
+        ("vertical-rl",WritingMode::VerticalRl,-42.)]{
+        let (_,doc)=book_mode(frames(),None,false,mode);
+        let v=e.compose(&doc).unwrap();
+        let data=v.page(0).unwrap().composed.as_ref().unwrap();
+        let mask=data.frame("mask").unwrap().rect;
+        assert_eq!(data.frame("body").unwrap().writing,writing);
+        let b=body(&v);
+        let mut last: Option<f64>=None;
+        for (i,l) in b.lines.iter().enumerate() {
+            let rect=b.transform.bounds(l.advance_bounds());
+            assert!(!mask.intersects(rect),"{mode} {i} {rect:?} {mask:?}");
+            assert_eq!(l.line.measure,if i<4 {366.} else {500.});
+            if let Some(x)=last {
+                assert!((rect.x-x-step).abs()<1e-6);
+            }
+            last=Some(rect.x);
+        }
+        check(&v,TEXT);
     }
 }

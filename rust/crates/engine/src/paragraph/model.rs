@@ -183,6 +183,7 @@ impl Line {
             hard_hyphen: false,
             last: true,
             overfull: false,
+            plain_fallback: false,
         }
     }
 }
@@ -244,6 +245,9 @@ pub struct Line {
     pub last: bool,
     /// The line remains wider than the measure.
     pub overfull: bool,
+    /// A plain greedy fallback consumed separators in the exchange text.
+    /// Native glyphs and source ranges exclude those separators.
+    pub plain_fallback: bool,
 }
 impl Line {
     /// Advance bounds including final spacing.

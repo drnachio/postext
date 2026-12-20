@@ -545,6 +545,7 @@ impl Ink {
         let alignment = align.offset(rtl, spec.width - pen);
         Ok(Arc::new(Line {
             listing: None,
+            plain_fallback: false,
             task: None,
             base_color: style.text.color,
             text: word.into(),
