@@ -2395,3 +2395,23 @@ Low-level Rust users must construct it with these methods and supply
 the lifetime when storing it. The public SDK and JS record sizes are
 unchanged. A verified BMP word carries a base's selected face over its
 marks. The engine's Unicode grapheme segmenter handles general runs.
+
+## 102 · Apply bidi levels after selecting CJK line boundaries
+
+The CJK solver owns its line breaks, punctuation, automatic spacing,
+compressed widths and cell metrics. One such segment can contain
+several directional runs. Resolve paragraph embedding levels with
+`postext-bidi` on the original UTF-16 sequence. Apply L1 at line
+boundaries, split merged segments at direction changes without
+breaking graphemes, and let the existing ink path apply visual order
+once. Keep inserted gaps source-less and controls in logical source
+only. A sideways Arabic or Hebrew word needs horizontal RTL shaping
+on either vertical axis.
+
+The final run must carry the actual embedding level. Carets, selection,
+the display list and the PDF writer read the same run. Special-casing
+PDF strings would leave the wrong letter forms and coordinates on
+screen. Reuse whole measured segments whenever possible. A split
+must preserve total advance and a combining sequence's font. Ordinary
+CJK text should need no extra bidi scratch. Check both the content
+streams and the behavior of independent text extractors.

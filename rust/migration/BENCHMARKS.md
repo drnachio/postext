@@ -5560,3 +5560,51 @@ python3 -B rust/migration/composed/fallback-audit.py "$out/wasm" "$out/before" "
 The audit rejects any change on the 58 previously covered documents.
 Run it specifically on this step. Later layout fixes have separate
 comparisons. It never writes the original reference files.
+
+### Original mixed-direction controls (#2485)
+
+The [WASM](baseline/composed/directions-wasm.ndjson) and
+[Node addon](baseline/composed/directions-native.ndjson) captures
+use the public 1.x paragraph, line levels, visual order and shaping
+APIs. Both agree on all non-timing data, including separate document
+builds. [Direct paragraphs](baseline/composed/directions-before.ndjson)
+use the engine at `858a70b2a`. All 33 inputs use BMP characters.
+The comparison covers 46 script words across 41 native lines. The
+direction and shaped word oracles use the actual Arabic and Hebrew
+subset fonts in both hosts. Document measurement in 1.x requests the
+Latin family, so its widths remain a separate observation.
+
+On this M4, five warmups followed by 101 samples. Times in µs are
+p50 / p95 / p99. The first two columns include a 1.x document build.
+The last two time a Rust paragraph at a specified measure, first
+with a new worker, then with populated caches. Timers exclude
+registration, serialization and comparison. Allocation deltas and
+the isolated 1.x paragraph-direction timings are in the raw rows.
+
+| Case | 1.x WASM | 1.x Node native | Rust fresh | Rust retained |
+| --- | ---: | ---: | ---: | ---: |
+| Japanese control | 204.08 / 373.13 / 929.54 | 289.17 / 994.29 / 3471.58 | 21.75 / 23.38 / 25.29 | 6.50 / 7.00 / 8.00 |
+| Arabic control | 190.54 / 614.42 / 1481.04 | 187.58 / 532.46 / 1754.04 | 29.79 / 31.04 / 32.50 | 3.88 / 4.00 / 4.08 |
+| Mixed | 189.71 / 290.92 / 448.08 | 195.29 / 270.54 / 423.83 | 35.46 / 35.79 / 35.83 | 5.04 / 5.12 / 5.17 |
+| RTL words and digits | 189.58 / 396.42 / 810.25 | 185.62 / 250.96 / 385.54 | 44.67 / 45.83 / 46.67 | 8.71 / 8.92 / 9.00 |
+| Arabic marks | 193.75 / 282.67 / 778.71 | 193.96 / 297.75 / 810.46 | 35.33 / 35.75 / 37.08 | 4.88 / 5.00 / 5.12 |
+| RTL base | 172.29 / 544.29 / 648.83 | 153.08 / 187.58 / 265.87 | 33.17 / 33.42 / 36.08 | 5.17 / 5.25 / 5.29 |
+| Wrapped | 103.04 / 142.92 / 260.46 | 92.92 / 124.13 / 147.04 | 43.17 / 43.88 / 48.79 | 10.12 / 10.33 / 10.46 |
+| Vertical | 128.62 / 186.79 / 241.33 | 117.83 / 172.29 / 206.25 | 37.00 / 37.88 / 40.46 | 7.17 / 7.33 / 9.12 |
+
+```sh
+out=$(mktemp -d)
+for be in wasm native; do
+  POSTEXT_ENGINE="$be" POSTEXT_THREADS=1 node rust/migration/composed/directions.mjs --measure > "$out/$be"
+done
+(cd rust && cargo build --release --no-default-features --locked -p postext-engine --example directions)
+PATH="" rust/target/release/examples/directions --measure < "$out/wasm" > "$out/rust"
+python3 -B rust/migration/composed/directions.py "$out/rust" --wasm "$out/wasm" --native "$out/native" --report "$out/report"
+```
+
+Omit both host options to use the original captures. The initial
+run returns 1. Only 8/33 controls pass. There are 259 wrong levels,
+28 lines out of visual order, 39 incorrectly shaped words, three
+wrong advances and eight controls emitted as glyphs. The Arabic word
+before Japanese has level zero and ascending clusters. The same word
+before English has level one and descending clusters.
