@@ -21,7 +21,7 @@ import { measuringVertically } from '../../../measure/vertical.js';
 import type { ResolvedCalloutStyleConfig } from '../../../types/boxes/callouts.js';
 import type { BlockStyle } from '../../styles.js';
 import type { Stack } from './layoutCalloutTypes.js';
-import { lineBefore, lineStartingAt } from './resume.js';
+import { lineAfterForcedCut, lineBefore, lineStartingAt } from './resume.js';
 
 /** What createChildPlace takes from the pass. */
 export interface ChildPlaceDeps {
@@ -169,7 +169,7 @@ export function createChildPlace(deps: ChildPlaceDeps) {
       if (again) {
         measuredBlock = again;
         ({ measured, prefixLen, absoluteSourceMap, letterSpacingPx, runtTracking } = again);
-        fromAt = lineStartingAt(measured.lines, prefixLen, resumeFrom);
+        fromAt = lineAfterForcedCut(measured.lines, prefixLen, resumeFrom);
       }
       if (fromAt < 0) fromAt = lineBefore(measured.lines, prefixLen, resumeFrom);
     }

@@ -4641,3 +4641,25 @@ library, Chromium and Web Worker agree across 752 sessions,
 Python integration suite passes 46 tests. Both original kernel
 hosts pass the 226 selected TypeScript tests. The C example opens
 a two-chapter archive with an empty executable search path.
+
+### Resuming a justified paragraph in a narrower frame (#2496)
+
+The 1.x build at `ad78d5f83` on both hosts produces a blank first
+line in `narrow-justify`. Forcing a break in the new setting can
+leave a trailing space on a line of its own at the end of the
+prefix. Its hard break covers [131, 131) in the paragraph and
+[173, 173) in the source. The next line also starts at 131.
+The single forced remeasurement now prefers that next line if it
+consumes text. Ordinary cuts, hints, authored breaks at a different
+position and the fallback to the previous line are unchanged.
+
+Run `composed/bound.mjs` with `--links` as for the other frame
+controls. Use `composed/layout.py DIR BINARY --links` on the original
+capture and append `--corrected-cut` for a fresh capture from the
+corrected source. The latter must reconstruct the original SHA-256
+digest by adding one empty line of height 42, displacing the six
+following lines by 42 and restoring the paragraph height from 252
+to 294. This checks every other byte in the original file. Both
+WASM and the native addon produce the same result. All 67 other
+documents remain identical. The unmodified digest and the original
+timings remain the comparison point for the Rust migration.

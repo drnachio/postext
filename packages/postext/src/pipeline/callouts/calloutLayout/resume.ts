@@ -43,6 +43,23 @@ export function lineStartingAt(lines: readonly Pick<VDTLine, 'plainStart'>[], pr
   return lines.findIndex((l) => l.plainStart === at);
 }
 
+/** The last piece of a remeasured prefix can end on whitespace. The
+ *  breaker may put that space alone on a final line before the forced cut.
+ *  Both that empty line and the next word then start at the cut. Only
+ *  discard the former when the latter actually consumes text (#2496). */
+export function lineAfterForcedCut(
+  lines: readonly Pick<VDTLine, 'plainStart' | 'plainEnd' | 'hardBreak'>[],
+  prefixLen: number,
+  resume: number,
+): number {
+  const i = lineStartingAt(lines, prefixLen, resume);
+  const end = lines[i];
+  const next = lines[i + 1];
+  const at = resume + prefixLen;
+  if (end?.hardBreak && end.plainEnd === at && next?.plainStart === at && (next.plainEnd ?? at) > at) return i + 1;
+  return i;
+}
+
 /** The last line of `lines` that starts before `resume` (as
  *  {@link lineStartingAt} reads it), or -1: where a fragment goes on when
  *  no line of its setting starts at the offset, even set again with a

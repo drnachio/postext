@@ -70,11 +70,32 @@ def verify_corrected_source(target, expected):
     print("Verified four corrected lines and one paragraph against the unmodified greedy pin.")
 
 
+def verify_corrected_cut(target, expected):
+    """Reinsert the synthetic row to reproduce the entire original #2495 capture."""
+    data = (target / "expected.ndjson").read_bytes()
+    raw = next(row for row in traces(target / "expected.ndjson") if json.loads(row)["key"] == "narrow-justify")
+    row = json.loads(raw)
+    paragraph = row["layout"]["pages"][0]["frames"][1]["content"][1]
+    placed = paragraph["lines"]
+    if len(placed) != 6 or placed[0][:3] != ["through the small", 173, 190] or paragraph["box"]["height"] != 252:
+        raise ValueError("unexpected receiving paragraph in #2496")
+    paragraph["box"]["height"] += 42
+    for line in placed:
+        line[3]["y"] += 42
+        line[4] += 42
+    placed.insert(0, ["", 173, 173, {"x": 580, "y": 65, "width": 0, "height": 42}, 98.6, False])
+    before = json.dumps(row, ensure_ascii=False, separators=(",", ":")).encode()
+    if data.count(raw) != 1 or digest(data.replace(raw, before)) != expected:
+        raise ValueError("changes outside the single removed row and 42 px displacement in #2496")
+    print("Verified the removed forced break and six displaced lines against the unmodified linked-frame pin.")
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("out", type=Path)
     parser.add_argument("binary", type=Path)
     parser.add_argument("--capture", type=Path)
+    parser.add_argument("--corrected-cut", action="store_true", help="require the exact #2496 cut correction in --links")
     parser.add_argument("--corrected-source", action="store_true", help="require the exact #2480 source correction in --greedy")
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--named",type=Path,help="independent host trace with the named font manifest")
@@ -122,6 +143,8 @@ def main():
         parser.error("--face-dir needs --named")
     if opt.only and (opt.measure or opt.placed or opt.authored):
         parser.error("--only cannot select a subset of a benchmark or acceptance suite")
+    if opt.corrected_cut and not opt.links:
+        parser.error("--corrected-cut needs --links")
     if opt.corrected_source and not opt.greedy:
         parser.error("--corrected-source needs --greedy")
     if opt.authored and not opt.jumps:
@@ -138,7 +161,9 @@ def main():
         pinned = (suite or ("named" if opt.named else "bound")) + ".sha256"
         for line in (BASE / pinned).read_text().splitlines():
             expected, file = line.split()
-            if opt.corrected_source and file == "expected.ndjson":
+            if opt.corrected_cut and file == "expected.ndjson":
+                verify_corrected_cut(target, expected)
+            elif opt.corrected_source and file == "expected.ndjson":
                 verify_corrected_source(target, expected)
             else:
                 if digest((target / file).read_bytes()) != expected:
