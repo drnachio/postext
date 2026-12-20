@@ -7156,3 +7156,35 @@ composition, p50/p95/p99 in ms, median requests and requested bytes.
 | Horizontal 167 px | 0.3930/0.9244/1.4781 | 0.3948/0.9371/1.5084 | 0.0922/0.0986/0.1000 | 839 | 214129 |
 | Multiple vertical lines | 0.3865/0.4527/0.6033 | 0.3498/0.3901/0.4105 | 0.1596/0.1673/0.1678 | 1203 | 338826 |
 | Mirrored 187 px | 0.3500/0.6708/1.9227 | 0.3255/0.4065/1.7065 | 0.1331/0.1404/0.1416 | 1117 | 379611 |
+
+### Fitted tabs and titles after the change
+
+The [first paired run](results/composed/panel-fit/) and its
+[repeat](results/composed/panel-repeat/) retain all 101 timings per
+case on the same M4. Both verify the original pins and reproduce
+37/99 and 23/111 before, 99/99 and 111/111 after. Run
+`python3 -B rust/migration/composed/paired.py ribbons rust/migration/results/composed/panel-repeat/ribbons`.
+Substitute `ribbonfit` in both positions for the second half.
+Use `--hosts`, `--before` and `--after` with an empty output
+directory to repeat with the 1.x host inputs and release probes
+at `6295ed1fa` and `5323719ce`.
+
+Below are the second run's p50/p95/p99 in ms, median allocation count
+and requested bytes. The first run's horizontal label and title p50
+went from 0.0811 to 0.1832 ms without extra allocation calls. The
+repeat under a different system load did not reproduce that slowdown.
+A separate release build was running during the repeat.
+
+| Case | 1.x WASM | 1.x Node native | Rust before | Rust after | Requests / bytes before | Requests / bytes after |
+|---|---|---|---|---|---:|---:|
+| Horizontal title and tab | 0.3933/0.6495/1.2235 | 0.3962/0.6930/1.4514 | 0.0851/0.0922/0.1177 | 0.0835/0.0908/0.1218 | 778 / 188722 | 778 / 189106 |
+| Vertical title and tab | 0.3826/0.8980/1.2301 | 0.3665/0.4998/1.9067 | 0.0840/0.0855/0.0883 | 0.0833/0.0853/0.0944 | 777 / 188690 | 777 / 189074 |
+| Three vertical cards | 0.4154/0.7106/1.8678 | 0.4155/0.6299/2.0141 | 0.1315/0.1360/0.1669 | 0.1307/0.1382/0.1744 | 1616 / 307705 | 1616 / 309049 |
+| Horizontal 167 px | 0.4065/0.9283/1.2265 | 0.3943/0.8889/1.4621 | 0.0944/0.1130/0.1445 | 0.1246/0.2066/0.3856 | 839 / 214129 | 1062 / 311699 |
+| Multiple vertical lines | 0.3644/0.4824/0.5561 | 0.3604/0.4787/0.7027 | 0.1616/0.1896/0.2590 | 0.2546/0.2617/0.3001 | 1203 / 338826 | 1959 / 617114 |
+| Mirrored 187 px | 0.3253/0.4435/1.7072 | 0.3248/0.4876/1.7231 | 0.1354/0.1488/0.2095 | 0.1335/0.1499/0.1896 | 1117 / 379611 | 1117 / 379995 |
+
+Both runs show a repeatable cost for fitting the multiline title.
+The selected scale can change its line count. Measuring that title
+increases requests from 1,203 to 1,959. Keep those title lines and
+the accepted scale in the regression set when reducing trial work.

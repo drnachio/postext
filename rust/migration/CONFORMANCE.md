@@ -4931,3 +4931,41 @@ image and hard-break changes. At the start of #2500 those counts were
 separate. Six additional differences after the first contour step
 affect the Japanese and Chinese editions. See
 [#2503](https://github.com/drnachio/postext/issues/2503).
+
+## Fitted tabs, titles and directional insets (#2503)
+
+At `5323719ce` the [ribbons](composed/ribbons.mjs) and
+[ribbonfit](composed/ribbonfit.mjs) probes match all 99 and 111
+original layouts respectively, up from 37 and 23. Both 1.x hosts
+give the same projections. All 1,166 prior differences disappear
+without changing the original inputs, pinned hashes or tolerances.
+This includes the tab rectangle, label and title text, advance,
+inline start, baseline, frame placement, fit and body lines. Reproduce
+both runs with the [capture and comparison commands](BENCHMARKS.md#labelled-frames-on-the-block-axis-before-the-change-2503).
+
+The [five Rust tests](../crates/engine/tests/frame_panels.rs) use a
+registered face. They exercise both directions of vertical progression,
+a title losing a line at reduced scale, hit testing after rotation,
+source spelling with accents and supplementary characters, a cancelled
+edit and a successful edit. A Japanese opening bracket following a list
+number keeps its marker gap. An RTL frame containing Latin prose can
+tighten. The shared joining table identifies connected scripts.
+2,150 TypeScript tests pass on each rebuilt kernel, covering the
+vertical, RTL, CJK, frame and callout suites and three kernel checks.
+
+| 61 document comparison | Complete before | Complete after | Field differences before | Field differences after |
+|---|---:|---:|---:|---:|
+| Original registration | 25 | 25 | 2,852 | 2,800 |
+| Same fallback face | 51 | 53 | 283 | 189 |
+| Named families | 39 | 40 | 670 | 575 |
+
+The Japanese and Chinese editions of the children's textbook now
+match with the shared fallback face. This profile matches 816/846
+line break checks, 837/846 frame rectangles and 807/846 line ink
+checks. There are still eight incomplete projections, including
+two copies of the guide, the Arabic atlas, two IDML examples and
+three magazine translations. Named registrations have zero missing
+glyphs and 209 substitution diagnostics. Keep these profiles distinct.
+The legacy document builder lacks a vertical-lr control. Rust tests
+verify it separately. The protocol 1 panel mapping and actual
+publication paint require separate checks.
