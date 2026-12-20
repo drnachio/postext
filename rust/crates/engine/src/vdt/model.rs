@@ -362,10 +362,39 @@ pub struct Callout {
     pub stripe: Option<(Rect, Color)>,
 }
 
+/// One entry of a generated table of contents. Source ownership stays
+/// with the directive. Use [crate::Snapshot::contents_destination] to
+/// follow the entry and [crate::Snapshot::source] on `target` to edit it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct ContentsEntry {
+    /// Heading or part fence that supplied the entry, even without ink.
+    pub target: BlockId,
+    /// Heading level in 1 through 6. A part divider has level zero.
+    pub level: u8,
+    /// Title without a counter, leader, folio or subtitle.
+    pub title: Arc<str>,
+    /// Counter or part mark, possibly empty for a counted heading.
+    pub number: Arc<str>,
+    /// Whether this entry advances a counter.
+    pub numbered: bool,
+    /// Author or other secondary line from the heading attributes.
+    pub subtitle: Option<Arc<str>>,
+    /// Printed folio from the layout pass used to measure this entry.
+    pub label: Option<Arc<str>>,
+    /// Decorative text shaped on the last title line. Its glyph runs
+    /// satisfy [crate::GlyphRun::is_leader] and have empty logical ranges.
+    pub leader: Option<Arc<str>>,
+    /// First painted block associated with the structural target.
+    pub destination: Option<BlockId>,
+}
+
 /// Purpose of one paragraph synthesized from authored content.
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum GeneratedKind {
+    /// A contents row, including its independent navigation target.
+    Contents(Arc<ContentsEntry>),
     /// Title of a bibliography.
     BibliographyHeading,
     /// Formatted entry with the original work identifier.

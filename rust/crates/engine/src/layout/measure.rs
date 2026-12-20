@@ -206,6 +206,7 @@ pub(super) fn all(
         }
         let mut fixed = super::flow::fixed::prepare(plan, chapter, diagnostics.len())?;
         let mut active = None::<super::flow::fixed::Prepared>;
+        let mut hidden_part = 0usize;
         let mut names: Vec<Option<&str>> = vec![];
         let mut lists = Lists::default();
         let mut scopes: Vec<(inset::Scope, Lists)> = Vec::new();
@@ -234,6 +235,26 @@ pub(super) fn all(
                 job.cancel.check()?
             }
             let id = BlockId { chapter, index };
+            // An opener without its own page is a structural mark.
+            // Suppress its artwork and nested blocks through the matching
+            // end. Keep the parsed blocks (and their source) in the outline.
+            if let BlockKind::Begin(name) = &b.kind
+                && &**name == "part"
+                && (hidden_part > 0
+                    || plan.styles.settings["parts"]["page"] == false
+                    || b.attrs.get("page").is_some_and(|v| {
+                        matches!(v.trim().to_ascii_lowercase().as_str(), "false" | "no" | "0" | "off")
+                    }))
+            {
+                hidden_part += 1;
+                continue;
+            }
+            if hidden_part > 0 {
+                if matches!(&b.kind,BlockKind::End(s)if &**s=="part") {
+                    hidden_part -= 1;
+                }
+                continue;
+            }
             if let Some(mut page) = fixed.at(index, b)? {
                 if scopes.is_empty() {
                     page.start = list.len();
@@ -330,9 +351,15 @@ pub(super) fn all(
                         list.push(item);
                         continue;
                     }
+                    if &**name == "toc" {
+                        lists.active = None;
+                        let mut contents = super::contents::Layout { plan, worker, diagnostics, stats, job };
+                        contents.append(&mut list, id, b, measure, body)?;
+                        continue;
+                    }
                     let value = plan.outline.generated(name, plan.labels);
                     if value.is_empty() {
-                        if !matches!(name.as_ref(), "toc" | "index") {
+                        if name.as_ref() != "index" {
                             diagnostics.push(
                                 Diagnostic::warning("unsupported-directive", format!("no native placement for {name}"))
                                     .at(c.range(index).unwrap()),

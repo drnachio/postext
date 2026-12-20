@@ -2,6 +2,7 @@
 mod activities;
 #[cfg(feature = "csl")]
 mod cited;
+mod contents;
 pub(crate) mod edit;
 mod flow;
 mod folios;

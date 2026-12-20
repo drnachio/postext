@@ -6609,3 +6609,33 @@ independent nested module has a similar median and a higher p99.
 In the sparse case the Node addon still has a lower median than
 native Rust. The paired before and after results quantify the
 effect of reusing grid placement on the native side.
+
+## Generated rows and linked receivers after #2494 and #2495
+
+The [contents](results/composed/contents-rust.ndjson) and
+[links](results/composed/links-rust.ndjson) captures include all
+documents. For a direct comparison, use
+[the four-way replay](results/composed/vertical-contents) at the
+same load as the preceding vertical controls. The following times
+in ms cover a complete layout with the specified typefaces. Each
+cell gives p50/p95/p99 over 101 samples. The last column reports
+the median number and volume of allocation requests.
+
+| Input | WASM | Node addon | Rust before | Rust after | Native requests / bytes before → after |
+|---|---|---|---|---|---|
+| frame-basic | 0.9151/2.1410/2.3151 | 0.9221/2.0067/2.6495 | 0.1283/0.1442/0.1779 | 0.2026/0.2268/0.2973 | 1289 / 660958 → 1590 / 399163 |
+| frame-wrapped | 0.6027/0.9783/3.1441 | 0.5908/0.8971/2.3134 | 0.2062/0.2211/0.2672 | 0.2120/0.2225/0.2540 | 1690 / 805590 → 1842 / 437988 |
+| frame-parts | 0.8111/1.4024/3.6867 | 0.8269/1.5012/3.6285 | 0.1187/0.1265/0.1805 | 0.2034/0.2122/0.2312 | 1326 / 763723 → 1762 / 438478 |
+| same-prose | 0.3925/0.8248/1.1431 | 0.4071/1.1378/2.1222 | 0.1068/0.1133/0.1177 | 0.1068/0.1132/0.1155 | 901 / 273049 → 901 / 273081 |
+| narrow-prose | 0.3656/0.4579/1.9302 | 0.3794/0.5756/1.7502 | 0.1037/0.1109/0.1207 | 0.1198/0.1285/0.1774 | 901 / 273049 → 1047 / 312833 |
+| triple-repeat | 2.7153/3.5930/4.5950 | 2.6753/3.6244/4.3971 | 0.3927/0.4110/0.4233 | 0.3952/0.4356/0.4553 | 3783 / 1097815 → 3783 / 1097959 |
+
+Recalculate with `python3 -B composed/paired.py contents results/composed/vertical-contents/contents`
+and repeat with `links` for both arguments. A single shared measure
+saves 146 allocation requests relative to a narrower second frame
+on this text. Tail measurement and leader shaping have real costs.
+The earlier timings give no evidence of layout equivalence. The
+first Rust program combined a whole list in one paragraph and used
+the first frame's measure in subsequent frames. The new contents
+cases allocate fewer bytes across more requests. Neither implies
+bounded work for a long alternating chain or a changed book outline.

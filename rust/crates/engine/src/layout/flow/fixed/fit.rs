@@ -12,6 +12,7 @@ use std::sync::Arc;
 pub(super) mod columns;
 pub(super) mod continued;
 mod cut;
+mod linked;
 mod unread;
 
 pub(super) const EPS: f64 = 0.01;
@@ -37,6 +38,7 @@ struct BoxContent {
     // A receiving head keeps the sender's slot across designs.
     address: Option<Arc<str>>,
     transfer: bool,
+    linked_scale: Option<f64>,
     story: Option<usize>,
     columns: Vec<Contents>,
     from: Option<Arc<str>>,
@@ -240,7 +242,7 @@ impl BoxContent {
 fn collect(
     input: &Prepared,
     geometry: &Geometry<'_>,
-    stories: &[Vec<Item>],
+    stories: &mut [Vec<Item>],
     placement: &super::groups::Boxes,
     diagnostics: &mut Vec<Diagnostic>,
     job: &Job<'_>,
@@ -249,7 +251,7 @@ fn collect(
     let design = &input.plan.template;
     let rects = &placement.rects;
     let mut leaves = vec![empty(rects.len())];
-    for (s, story) in stories.iter().enumerate() {
+    for (s, story) in stories.iter_mut().enumerate() {
         let meta = &input.plan.stories[s];
         let chain = design.chain(&meta.head);
         if chain.first().is_none_or(|&k| placement.skip(k)) {
@@ -288,13 +290,23 @@ fn collect(
                 leaves.push(empty(rects.len()));
             }
         }
-        let window = columns::Story::new(story, chain.iter().any(|&k| input.formats[k].count > 1));
+        let mut search = linked::Search::default();
+        let mut width = input.formats[chain[0]].measure;
+        let multi = chain.iter().any(|&k| input.formats[k].count > 1);
+        let mut floor = columns::Story::new(story, multi).floor;
         'story: loop {
             job.cancel.check()?;
             let first = at;
             for (p, &k) in chain.iter().enumerate() {
                 if at.item >= story.len() && p > 0 {
-                    break;
+                    leaves[leaf][k].linked_scale = search.scale();
+                    // A declared empty receiver points back to the last
+                    // placed piece. It never advances the source cursor.
+                    if let Some((old_page, old_frame)) = prev {
+                        leaves[old_page][old_frame].to = Some(id(input, k, leaf));
+                        leaves[leaf][k].from = Some(id(input, old_frame, old_page));
+                    }
+                    continue;
                 }
                 let f = &design.frames()[k];
                 let end = p + 1 == chain.len();
@@ -305,8 +317,19 @@ fn collect(
                 let mut seat = None;
                 let format = &input.formats[k];
                 let mode = format.body.writing;
-                let capacity = mode.depth(format.column(rects[k], 0));
-                let mut content = BoxContent { story: Some(s), ..BoxContent::default() };
+                let scale = search.scale().unwrap_or(format.scale);
+                let col = format.column_at(rects[k], 0, scale);
+                let measure = if search.scale().is_some() { mode.measure(col).max(1.) } else { format.measure };
+                if (width - measure).abs() > 1e-8 {
+                    // The preceding slots keep their issued pieces. Only
+                    // the cursor and unread suffix enter the new measure.
+                    trials.as_deref_mut().ok_or(Error::InvalidPosition)?.reflow(story, at, measure, job)?;
+                    width = measure;
+                    floor = columns::Story::new(story, multi).floor;
+                }
+                let window = columns::Story::with_floor(story, floor);
+                let capacity = mode.depth(col);
+                let mut content = BoxContent { story: Some(s), linked_scale: search.scale(), ..BoxContent::default() };
                 let came = origin.filter(|_| leaf == arrived && p == 0);
                 if let Some(c) = came {
                     content.from = Some(c.from.clone());
@@ -383,9 +406,27 @@ fn collect(
                     // make progress and remain visible to preflight.
                     content.place(window, &mut at, format, capacity, true, settings);
                 }
-                content.overflow = (content.used() - capacity).max(0.) * format.scale;
+                content.overflow = (content.used() - capacity).max(0.) * scale;
                 if leaf == 0 {
                     content.overflow = content.overflow.max(placement.missing(k));
+                }
+                if chain.len() > 1
+                    && end
+                    && leaf == 0
+                    && origin.is_none()
+                    && !next_page
+                    && trials.is_some()
+                    && search.retry(story, &f["fit"], content.overflow)
+                {
+                    for &slot in &chain {
+                        leaves[leaf][slot] = BoxContent::default();
+                    }
+                    at = first;
+                    prev = None;
+                    // Rewind the whole chain. The preceding trial may
+                    // have the same last width as the new opening frame.
+                    width = 0.;
+                    continue 'story;
                 }
                 if start != at {
                     if let Some((old_page, old_frame)) = prev {
@@ -394,6 +435,12 @@ fn collect(
                         content.from = Some(id(input, old_frame, old_page));
                     }
                     prev = Some((leaf, k));
+                } else if chain.len() > 1 && !story.is_empty() {
+                    content.story = None;
+                    if let Some((old_page, old_frame)) = prev {
+                        leaves[old_page][old_frame].to = Some(id(input, k, leaf));
+                        content.from = Some(id(input, old_frame, old_page));
+                    }
                 }
                 if leaves[leaf][k].story.is_some() {
                     return Err(Error::Layout("two stories claim the same physical receiver".into()));
@@ -592,14 +639,14 @@ impl SheetBuilder<'_> {
             let from = columns.len();
             let format = &input.formats[k];
             let transform = turn(r, angle);
-            let scale = if empty_sender { 1. } else { format.scale };
+            let scale = if empty_sender { 1. } else { content.linked_scale.unwrap_or(format.scale) };
             let content_transform =
                 Transform([scale, 0., 0., scale, (1. - scale) * r.x, (1. - scale) * r.y]).then(transform);
             let mut marks = vec![];
             let mode = format.body.writing;
             for n in 0..if facing.is_some() { 0 } else { format.count } {
                 let index = columns.len();
-                let bounds = format.column(r, n);
+                let bounds = format.column_at(r, n, scale);
                 let mut ids = Vec::new();
                 let mut used = 0.;
                 if let Some(story) = content.story
@@ -820,7 +867,7 @@ impl super::groups::Sizing {
 pub(super) fn assemble(
     input: &Prepared,
     geometry: &Geometry<'_>,
-    stories: &[Vec<Item>],
+    stories: &mut [Vec<Item>],
     diagnostics: &mut Vec<Diagnostic>,
     job: &Job<'_>,
     placement: &super::groups::Boxes,

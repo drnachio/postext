@@ -1,0 +1,151 @@
+//! Text shared by differently sized frames. Measurements belong to
+//! each slot, while the story, glyph clusters and edit addresses persist.
+use postext_engine::{CancellationToken, Chapter, Document, Edit, Engine, Error, Selection, Snapshot};
+use serde_json::{Value, json};
+
+const TEXT: &str = "Going back through the small towns of the valley, the road passes the old school and crosses the river near the market.";
+fn engine() -> Engine {
+    let mut e = Engine::new();
+    e.register_font(
+        "EB Garamond",
+        include_bytes!("../../../../packages/postext-cli/fonts/EBGaramond-400.ttf").as_slice(),
+    )
+    .unwrap();
+    e
+}
+fn px(n: usize) -> Value {
+    json!({"unit":"px","value":n})
+}
+fn passage() -> String {
+    format!("{TEXT} {TEXT} Summer by the river.")
+}
+fn story(text: &str) -> String {
+    format!("::::page{{template=p}}\n:::frame{{slot=slot0}}\n{text}\n:::\n::::")
+}
+fn book(text: &str, widths: &[usize], depth: usize, last: usize, repeat: bool, style: &str) -> Document {
+    let frames: Vec<_> = widths
+        .iter()
+        .enumerate()
+        .map(|(i, &w)| {
+            let final_slot = i + 1 == widths.len();
+            let mut frame = json!({"name":format!("slot{i}"),"width":px(w),"height":px(if final_slot{last}else{depth}),
+            "placement":{"anchor":{"to":"container","edge":"top-left"},"offset":{"x":px(60+i*520),"y":px(65)}}});
+            if !final_slot {
+                frame["next"] = json!(format!("slot{}", i + 1));
+            } else if repeat {
+                frame["overflow"] = json!({"continueIn":"next-page","mark":false});
+            }
+            frame
+        })
+        .collect();
+    let config = json!({
+        "page":{"width":px(1820),"height":px(1820)},"layout":{"layoutType":"single"},
+        "header":{"elements":[]},"footer":{"elements":[]},
+        "bodyText":{"fontFamily":"EB Garamond","fontSize":px(32),"lineHeight":px(42),"firstLineIndent":px(0),
+            "textAlign":style,"snapToGrid":false,"hyphenation":{"enabled":false}},
+        "pageTemplates":[{"id":"p","area":"trim","frames":frames}]
+    });
+    Document::book("River", "en", vec![Chapter::new("x.md", "Water", story(text))], config).unwrap()
+}
+
+fn words(v: &Snapshot, slot: &str) -> Vec<String> {
+    v.page(0)
+        .unwrap()
+        .frame_content(slot)
+        .unwrap()
+        .iter()
+        .flat_map(|f| f.lines.iter())
+        .map(|l| l.text().to_owned())
+        .collect()
+}
+
+fn assert_story(v: &Snapshot, src: &str) {
+    let raw = story(src);
+    let mut every = vec![];
+    let mut last = 0;
+    for p in v.pages() {
+        for frame in p.composed.as_ref().unwrap().frames.iter() {
+            for f in &p.fragments[frame.fragments.clone()] {
+                for l in f.lines.iter() {
+                    let r = v.line_source(f, l).unwrap();
+                    assert!(r.bytes().start >= last && !r.bytes().is_empty(), "{:?} {last} {}", r.bytes(), l.text());
+                    assert_eq!(&raw[r.bytes()], l.text());
+                    last = r.bytes().end;
+                    let select = Selection::from(r);
+                    assert_eq!(v.selected_source(select, "").unwrap(), l.text());
+                    assert!(v.highlights(&[select]).unwrap().iter().any(|h| h.location.page == p.index));
+                    every.push(l.text());
+                }
+            }
+        }
+    }
+    assert!(src.split_whitespace().eq(every.iter().flat_map(|s| s.split_whitespace())));
+}
+
+#[test]
+fn unchanged_prefix_and_rebroken_tail_survive_two_width_changes() {
+    let e = engine();
+    let text = passage();
+    let v = e.compose(&book(&text, &[460, 241, 588], 126, 1580, false, "left")).unwrap();
+    let same = e.compose(&book(&text, &[460, 460, 460], 126, 1580, false, "left")).unwrap();
+    assert_eq!(words(&v, "slot0"), words(&same, "slot0"));
+    assert_eq!(words(&v, "slot1"), ["market. Going", "back through", "the small towns"]);
+    assert_eq!(words(&v, "slot2").last().unwrap(), "by the river.");
+    let sheet = v.page(0).unwrap().composed.as_ref().unwrap();
+    for pair in sheet.frames.windows(2) {
+        assert_eq!(pair[0].continues_to.as_ref(), Some(&pair[1].id));
+        assert_eq!(pair[1].continued_from.as_ref(), Some(&pair[0].id));
+    }
+    assert_story(&v, &text);
+    let justified = e.compose(&book(&text, &[510, 280], 126, 1580, false, "justify")).unwrap();
+    let tail = words(&justified, "slot1");
+    assert_eq!(tail.len(), 6);
+    assert_eq!(tail[0], "through the small");
+    assert_story(&justified, &text);
+}
+
+#[test]
+fn unused_and_skipped_slots_do_not_repeat_content() {
+    let e = engine();
+    let one = e.compose(&book("One.", &[510, 280], 126, 1580, false, "left")).unwrap();
+    assert_eq!(words(&one, "slot0"), ["One."]);
+    assert!(words(&one, "slot1").is_empty());
+    let skip = e.compose(&book(TEXT, &[510, 280], 20, 1580, false, "left")).unwrap();
+    assert!(words(&skip, "slot0").is_empty());
+    assert_story(&skip, TEXT);
+}
+
+#[test]
+fn one_terminal_scale_applies_to_the_linked_story_only() {
+    let e = engine();
+    let text = passage();
+    let v = e.compose(&book(&text, &[510, 280], 126, 126, false, "left")).unwrap();
+    let sheet = v.page(0).unwrap().composed.as_ref().unwrap();
+    assert!(sheet.frames[0].scale < 1.);
+    assert_eq!(sheet.frames[0].scale, sheet.frames[1].scale);
+    assert!(sheet.frames[1].overflow > 0.);
+    assert_story(&v, &text);
+}
+
+#[test]
+fn repeated_turns_cancel_and_then_recover_after_a_real_edit() {
+    let e = engine();
+    let text = (1..=6).map(|i| format!("{i} {TEXT}")).collect::<Vec<_>>().join("\n\n");
+    let mut session = e.session(book(&text, &[510, 280], 126, 168, true, "left")).unwrap();
+    let old = session.compose().unwrap();
+    assert!(old.page_count() > 1);
+    assert_story(&old, &text);
+    let start = story(&text).find("river").unwrap();
+    let edit = Edit::new(&old, 0, start..start + 5, "café on the opposite bank");
+    let token = CancellationToken::new();
+    let err = session.edit_with(edit.clone(), &token, |_| token.cancel());
+    assert!(matches!(err, Err(Error::Cancelled)));
+    assert_eq!(session.snapshot().unwrap().revision(), old.revision());
+    let updated = session.edit(edit.clone()).unwrap().snapshot;
+    assert_eq!(session.edit(edit).unwrap_err(), Error::StaleRevision);
+    let fresh = e.compose(updated.document()).unwrap();
+    assert!(updated.pages().eq(fresh.pages()));
+    assert_eq!(updated.diagnostics(), fresh.diagnostics());
+    assert_story(&old, &text);
+    assert_story(&updated, &text.replacen("river", "café on the opposite bank", 1));
+}

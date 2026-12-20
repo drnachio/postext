@@ -4689,3 +4689,52 @@ walks every grapheme and copies and highlights two upright characters
 between sideways words. These tests require the registered faces
 to cover their text. The 1.x probes accept vertical-rl only. Both
 vertical-rl and vertical-lr run in native tests.
+
+### Contents rows and linked measures (#2494, #2495)
+
+Each placed row has its own `Fragment::contents_entry()`. The
+directive owns its manuscript range. `ContentsEntry::target`
+identifies the originating heading or part. Use
+`Snapshot::contents_destination` to follow the current edition's
+physical link. A part without an opening page can direct a reader
+to the first following block. The title, subtitle, marker, folio
+and leader are distinct. A leader run is decorative and has no
+selected text. A split row remains one logical item.
+
+The [contents comparison](composed/contents.mjs) moves from
+0/67 to 67/67 documents against the two pinned hosts. It covers
+114 pages, 207 entries, 234 lines, 118 markers and 184 leaders.
+This checks the text, breaks, entry and line ranges, positions,
+baselines, marker fields, leader strings and advances, target
+pages and outline sources. Two malformed open-part documents
+are preserved separately in the set. Matching a part's reserved
+space and label does not validate its artwork. Dedicated part
+pages, complex artwork and lists of resources need their own
+controls.
+
+The [linked cases](composed/links.mjs) move from 18/68 to 67/68
+against the original bytes. In `narrow-justify` the original
+contains an empty line of height 42 at the start of the receiver.
+It pushes the remaining six lines down. Both rebuilt 1.x hosts
+and Rust agree on 68/68 with the [independently checked correction](composed/layout.py)
+for #2496. The comparison must first reconstruct the original
+digest. The other 67 cases are unchanged.
+
+Run `cargo test --locked -p postext-engine --no-default-features --test contents --test linked_frames`.
+The public API tests include repeated turns, differently sized
+receivers, shared terminal shrink, unused and skipped slots, source
+selection, multiple directives, chapter boundaries, a split inside
+a generated row, stale edits, cancellation and comparing edits
+with a new session. See [measurements](BENCHMARKS.md#generated-rows-and-linked-receivers-after-2494-and-2495).
+
+Together with the vertical correction, the 61-chapter run retains
+25 whole matches with the original registrations. Field differences
+fall from 2,978 to 2,892. The children's books lose 88 differences.
+In the German and Spanish magazine, the final two frames are empty
+in Rust with those fonts. The first now points to the last declared
+empty receiver. The 1.x editions still have copy there and point to
+the middle frame. These two new differences remain counted. With
+the explicit font aliases, 42 matches become 43, differences fall
+from 486 to 391, 822/846 frame boxes and 795/846 line-break
+comparisons agree. The mixed CJK and RTL chapter now matches in
+that run. The two profiles must be reported separately.

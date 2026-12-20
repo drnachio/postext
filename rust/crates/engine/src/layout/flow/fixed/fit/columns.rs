@@ -13,7 +13,7 @@ use crate::{layout::flow::fixed::Format, vdt::Role};
 #[derive(Clone, Copy)]
 pub(super) struct Story<'a> {
     pub(super) items: &'a [Item],
-    floor: Option<f64>,
+    pub(super) floor: Option<f64>,
 }
 
 impl<'a> Story<'a> {

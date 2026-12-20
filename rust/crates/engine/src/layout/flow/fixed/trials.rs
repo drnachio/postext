@@ -29,7 +29,7 @@ pub(super) fn divides(story: &[Item]) -> bool {
         if paragraph.lines.iter().any(|line|line.hyphenated && !line.text.trim().contains(char::is_whitespace)))
     })
 }
-fn scales(min: f64) -> Vec<f64> {
+pub(super) fn scales(min: f64) -> Vec<f64> {
     let mut result = Vec::new();
     for k in 1..40 {
         let s = 1. - f64::from(k) * 0.025;
@@ -71,6 +71,10 @@ impl Trials<'_, '_> {
         let mut next = story.to_vec();
         for item in &mut next {
             job.cancel.check()?;
+            if crate::layout::contents::remeasure(item, self.plan, self.worker, width, 0)? {
+                self.stats.measured += 1;
+                continue;
+            }
             if let Content::Text { paragraph, .. } = &mut item.content
                 && let Some(measured) = self.work.measured[item.id.chapter][item.id.index].as_ref()
             {
@@ -454,9 +458,13 @@ impl Trials<'_, '_> {
                     continue;
                 }
             }
+            let cut = if i == cursor.item { cursor.line } else { 0 };
+            if crate::layout::contents::remeasure(item, self.plan, self.worker, width, cut)? {
+                self.stats.measured += 1;
+                continue;
+            }
             let Content::Text { paragraph, marker, .. } = &mut item.content else { continue };
             let Some(record) = self.work.measured[item.id.chapter][item.id.index].as_deref() else { continue };
-            let cut = if i == cursor.item { cursor.line } else { 0 };
             // Only a new list context needs new labels. Reuse the original
             // number column even when the remaining portion has fewer digits.
             let mut placed = None;

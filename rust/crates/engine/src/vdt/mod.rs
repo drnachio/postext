@@ -13,8 +13,9 @@ mod model;
 mod reading;
 pub(crate) mod reference;
 pub use model::{
-    BlankReason, Callout, Cell, Column, Decoration, DecorationSource, Fragment, Generated, GeneratedKind, Image,
-    LineRole, Location, NoteArea, Object, Page, PageRole, PlacedLine, Role, Spread, Table, TableRules, TaskBox,
+    BlankReason, Callout, Cell, Column, ContentsEntry, Decoration, DecorationSource, Fragment, Generated,
+    GeneratedKind, Image, LineRole, Location, NoteArea, Object, Page, PageRole, PlacedLine, Role, Spread, Table,
+    TableRules, TaskBox,
 };
 pub use postext_layout::vdt::compact;
 pub use reading::ReadingItem;
@@ -285,6 +286,9 @@ impl VisualDocument {
 
     /// Resolve the source of the given placed text line.
     pub fn line_source(&self, fragment: &Fragment, line: &PlacedLine) -> Option<SourceRange> {
+        if fragment.contents_entry().is_some() && line.role == LineRole::Generated {
+            return self.source_units(fragment.block, line.line.source.clone());
+        }
         if fragment.generated.is_some() {
             return self.fragment_source(fragment);
         }
@@ -322,5 +326,24 @@ impl VisualDocument {
     /// Convert a byte position to the two offsets supported by the editor.
     pub fn offset(&self, position: Position) -> Result<Offset> {
         self.document.offset(position)
+    }
+}
+
+impl Fragment {
+    /// Entry sharing this directive, including continuations on later pages.
+    pub fn contents_entry(&self) -> Option<&ContentsEntry> {
+        match &self.generated.as_ref()?.kind {
+            GeneratedKind::Contents(entry) => Some(entry),
+            _ => None,
+        }
+    }
+}
+
+impl Snapshot {
+    /// First painted fragment of the contents destination. A part without
+    /// its own page points to the first block after the divider. Missing
+    /// destinations stay absent, including during an unconverged pass.
+    pub fn contents_destination(&self, fragment: &Fragment) -> Option<Location> {
+        self.locations(fragment.contents_entry()?.destination?).first().copied()
     }
 }

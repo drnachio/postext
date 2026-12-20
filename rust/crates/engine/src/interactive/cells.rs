@@ -78,6 +78,9 @@ pub(super) fn cells(line: &Line) -> Vec<Cell> {
     let stops = boundaries(line);
     let mut out: Vec<Cell> = Vec::with_capacity(line.glyphs.len());
     for run in line.runs.iter() {
+        if run.is_leader() {
+            continue;
+        }
         let glyphs = &line.glyphs[run.glyphs.clone()];
         let mut i = 0;
         while i < glyphs.len() {

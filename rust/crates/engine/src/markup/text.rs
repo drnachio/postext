@@ -355,3 +355,47 @@ impl Text {
         ))
     }
 }
+
+impl Text {
+    // Contents retain emphasis but discard field objects, references
+    // and formulas. Their source belongs to the original heading.
+    pub(crate) fn contents_title(&self) -> Self {
+        let mut b = Builder::new(self.value.len());
+        let mut gap = false;
+        for (span, raw) in self.runs() {
+            if matches!(span.role, Inline::Object(..) | Inline::Reference(_) | Inline::Math(_)) {
+                continue;
+            }
+            let marks = Marks { bold: span.marks.bold, italic: span.marks.italic, ..Marks::default() };
+            for part in raw.split_inclusive([' ', '\n', '\r', '\t', '\u{2028}', '\u{2029}']) {
+                let piece = part.trim_end_matches([' ', '\n', '\r', '\t', '\u{2028}', '\u{2029}']);
+                if !piece.is_empty() {
+                    if gap && !b.is_empty() {
+                        b.plain(" ", b.units);
+                    }
+                    b.push(piece, b.units, &marks, Inline::Text, &Attributes::new(), None);
+                    gap = false;
+                }
+                gap |= piece.len() != part.len();
+            }
+        }
+        let title = b.finish();
+        if title.value.is_empty() { Self::plain(self.value.trim(), 0) } else { title }
+    }
+
+    pub(crate) fn contents_text(&self, label: Option<&str>, subtitle: Option<&str>) -> Self {
+        let mut b = Builder::new(self.value.len() + 8);
+        for (span, part) in self.runs() {
+            b.push(part, b.units, &span.marks, Inline::Text, &Attributes::new(), None);
+        }
+        if let Some(number) = label.filter(|s| !s.is_empty()) {
+            b.plain(" ", b.units);
+            b.plain(number, b.units);
+        }
+        if let Some(sub) = subtitle {
+            b.plain("\n", b.units);
+            b.plain(sub, b.units);
+        }
+        b.finish()
+    }
+}

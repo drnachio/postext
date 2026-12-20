@@ -97,7 +97,7 @@ pub(crate) struct Outline {
     through_document: bool,
     pub prefixes: BTreeMap<BlockId, String>,
     pub chapters: BTreeMap<BlockId, super::furniture::RunningChapter>,
-    pub headings: Vec<(BlockId, u8, Arc<str>)>,
+    pub(super) contents: Vec<super::contents::Target>,
     pub notes: BTreeMap<(usize, Arc<str>), BlockId>,
     pub note_numbers: BTreeMap<(usize, Arc<str>), String>,
     pub resources: BTreeMap<Arc<str>, ResourceLabel>,
@@ -154,6 +154,7 @@ impl Outline {
             if !continuous {
                 next_note = 0
             }
+            let mut part_depth = 0usize;
             for (index, b) in chapter.blocks().enumerate() {
                 let id = BlockId { chapter: c, index };
                 let explicit = b.attrs.get("id").filter(|s| !s.is_empty());
@@ -181,6 +182,15 @@ impl Outline {
                     }
                 }
                 match &b.kind {
+                    BlockKind::Begin(name) if &**name == "part" => {
+                        if part_depth == 0 {
+                            out.contents.push(super::contents::Target::part(id, b));
+                        }
+                        part_depth += 1;
+                    }
+                    BlockKind::End(name) if &**name == "part" => {
+                        part_depth = part_depth.saturating_sub(1);
+                    }
                     BlockKind::Heading(level) => {
                         let k = usize::from(level.saturating_sub(1)).min(5);
                         let counted = numbering::advance_heading(&mut counters, *level, b, &styles.settings);
@@ -220,6 +230,14 @@ impl Outline {
                                 );
                             }
                         }
+                        if super::contents::listed(b, named) {
+                            out.contents.push(super::contents::Target {
+                                id,
+                                level: *level,
+                                number: number.clone(),
+                                numbered: counted,
+                            });
+                        }
                         let dest = ReferenceTarget {
                             block: id,
                             kind: ReferenceKind::Heading(*level),
@@ -234,7 +252,6 @@ impl Outline {
                         if !key.is_empty() {
                             out.targets.entry(key.into()).or_insert(dest);
                         }
-                        out.headings.push((id, *level, title));
                     }
                     BlockKind::Resource(key) => {
                         out.explicit.insert(key.clone());
@@ -561,20 +578,6 @@ impl Outline {
     pub fn generated(&self, which: &str, labels: &Labels) -> String {
         let label = |id: &BlockId| labels.get(id).map_or("?", AsRef::as_ref);
         match which {
-            "toc" => self
-                .headings
-                .iter()
-                .map(|(id, level, title)| {
-                    format!(
-                        "{}{}{}   {}",
-                        "\u{2003}".repeat(level.saturating_sub(1) as usize),
-                        self.prefixes.get(id).map_or("", String::as_str),
-                        title,
-                        label(id)
-                    )
-                })
-                .collect::<Vec<_>>()
-                .join("\n"),
             "index" => self
                 .index
                 .iter()

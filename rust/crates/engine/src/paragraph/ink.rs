@@ -500,6 +500,7 @@ impl Ink {
                     underline: span.is_some_and(|s| s.marks.underline),
                     strike: style.strike || span.is_some_and(|s| s.marks.strike),
                     span: span.map(|_| i as u32),
+                    leader: false,
                     link_span: super::links::target(ctx.text, i, ctx.input.plain(p.units.clone()).end),
                     start: run_pen,
                     advance: pen - run_pen,

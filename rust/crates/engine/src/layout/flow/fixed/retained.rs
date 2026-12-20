@@ -171,7 +171,7 @@ impl SheetPlan {
             }
         }
         let mut warnings = vec![];
-        let mut result = fit::assemble(input, &geometry, &stories, &mut warnings, job, &placement, None)?;
+        let mut result = fit::assemble(input, &geometry, &mut stories, &mut warnings, job, &placement, None)?;
         if !warnings.is_empty() || result.pages.len() != 1 {
             return Ok(None);
         }

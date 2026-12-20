@@ -25,7 +25,27 @@ fn row(doc: &Snapshot, f: &Fragment, axes: Transform) -> Value {
         })
         .collect::<Vec<_>>();
     let marker = super::lists::marker(doc, f, axes).into_iter().collect::<Vec<_>>();
-    json!({"start":source.start,"end":source.end,"lines":lines,"marker":marker,"leaders":[]})
+    let mut row = json!({"start":source.start,"end":source.end,"lines":lines,"marker":marker,"leaders":[]});
+    if let Some(entry) = f.contents_entry() {
+        row["page"] = json!(doc.contents_destination(f).map(|p| p.page));
+        if entry.level == 0 {
+            row["role"] = json!("part");
+            row["title"] = json!(&*entry.title);
+            row["number"] = json!(&*entry.number);
+        } else {
+            row["role"] = json!("entry");
+            row["heading"] = json!(doc.source(entry.target).map(|s| s.utf16().start));
+        }
+        let mut leaders = Vec::new();
+        for l in f.lines.iter() {
+            let width: f64 = l.line.runs.iter().filter(|r| r.is_leader()).map(|r| r.advance).sum();
+            if width > 0. {
+                leaders.push(json!([entry.leader.as_deref(), width]));
+            }
+        }
+        row["leaders"] = Value::Array(leaders);
+    }
+    row
 }
 pub(super) fn attach(doc: &Snapshot, pages: &mut [Value]) {
     for (p, record) in doc.pages().zip(pages) {

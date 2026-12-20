@@ -73,6 +73,7 @@ pub struct GlyphRun {
     pub strike: bool,
     /// Span ordinal in the block before shaping, when present.
     pub span: Option<u32>,
+    pub(crate) leader: bool,
     pub(crate) link_span: Option<std::num::NonZeroU32>,
     /// Bounds of the visible glyph ink relative to the line's aligned
     /// origin. Whitespace can have advance without ink.
@@ -84,6 +85,11 @@ pub struct GlyphRun {
 }
 
 impl GlyphRun {
+    /// Decorative leader ink. Its visual glyphs occupy an empty range
+    /// in the logical string. Omit these glyphs from speech and copy.
+    pub fn is_leader(&self) -> bool {
+        self.leader
+    }
     /// Ordinal of the Markdown link responsible for the clickable area.
     /// This can include punctuation attached to a word. Use [Self::span]
     /// to recover the exact authored formatting independently.
@@ -140,13 +146,23 @@ impl TaskMark {
     }
     pub(crate) fn line(self, style: &crate::ParagraphStyle) -> Arc<Line> {
         let side = style.text.size * Self::SIDE_EM;
-        Arc::new(Line {
+        let mut line = Line::spacer(style, side, side, side);
+        line.task = Some(self);
+        line.text = self.text().into();
+        line.plain = 0..1;
+        Arc::new(line)
+    }
+}
+
+impl Line {
+    pub(crate) fn spacer(style: &crate::ParagraphStyle, width: f64, height: f64, baseline: f64) -> Self {
+        Self {
             listing: None,
-            task: Some(self),
+            task: None,
             base_color: style.text.color,
-            text: self.text().into(),
+            text: "".into(),
             source: 0..0,
-            plain: 0..1,
+            plain: 0..0,
             runs: Arc::default(),
             glyphs: Arc::default(),
             letter_edges: Arc::default(),
@@ -155,11 +171,11 @@ impl TaskMark {
             rtl: style.rtl && !style.writing.vertical(),
             offset: 0.,
             alignment: 0.,
-            measure: side,
-            natural: side,
-            advance: side,
-            height: side,
-            baseline: side,
+            measure: width,
+            natural: width,
+            advance: width,
+            height,
+            baseline,
             space_ratio: None,
             letter_spacing: 0.,
             tracking: 0.,
@@ -167,7 +183,7 @@ impl TaskMark {
             hard_hyphen: false,
             last: true,
             overfull: false,
-        })
+        }
     }
 }
 

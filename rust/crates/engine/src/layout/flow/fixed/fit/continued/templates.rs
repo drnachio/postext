@@ -281,8 +281,8 @@ impl PageFit<'_> {
             if i > 0 && run.start.item >= story.len() {
                 // A chain still addresses its empty next column. It
                 // has no manuscript range and must not send a new turn.
-                self.content[k].from = from.take();
-                break;
+                self.content[k].from = from.clone();
+                continue;
             }
             let format = &input.formats[k];
             let same_width = (format.measure - width).abs() <= 1e-8;
@@ -331,8 +331,15 @@ impl PageFit<'_> {
                 });
             }
             self.content[k] = slot;
-            previous = Some(k);
-            from = Some(id);
+            if at != run.start || !linked {
+                previous = Some(k);
+                from = Some(id);
+            } else {
+                // A receiver without a single line still has its declared
+                // height. The next frame follows the last placed piece.
+                self.content[k].story = None;
+                from = previous.and_then(|_| self.content[k].from.clone());
+            }
             run.top = None;
             run.start = at;
         }

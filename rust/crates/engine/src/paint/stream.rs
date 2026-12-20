@@ -79,7 +79,13 @@ impl<'a> Stream<'a, '_> {
                 self.view.fonts().get(run.font).ok_or_else(|| Error::InvalidFont("unknown glyph run face".into()))?;
             let glyphs = &line.line.glyphs[run.glyphs.clone()];
             let text = &line.line.text[run.text.clone()];
+            if run.is_leader() {
+                (self.send)(Command::Push(Group::new(Owner::Decoration)))?;
+            }
             (self.send)(Command::Glyphs(Letters { origin, run, face, glyphs, text }))?;
+            if run.is_leader() {
+                (self.send)(Command::Pop)?;
+            }
             if !run.underline && !run.strike {
                 continue;
             }
