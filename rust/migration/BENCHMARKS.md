@@ -3434,3 +3434,27 @@ observations. In the 5,000-page case 7,513 compressed members each
 reserve three 32,768-element u32 buffers in the current codec. That
 alone accounts for 2,954,231,808 requested bytes. Check aggregate
 allocation volume separately from the wall clock and residency.
+
+### ZIP member buffer reuse
+
+The [repeated run](baseline/idml/write-rust-reuse.json) uses the same
+M4, release profile, writer inputs, process boundaries and 101 samples
+as the [first producer](baseline/idml/write-rust-first.json). Use the
+same `produce.py` and `verify-writer.mjs` commands. The harness now also
+checks the 19 SHA-256 values of the original Rust ZIP files. Every
+archive stayed byte-identical. Both host readers recovered the same
+authoring models. No newer result replaces the first measurement.
+
+| Pages | Rust ms p50 / p95 / p99 | First requests | New requests | First bytes | New bytes | First / new peak KiB |
+|---:|---:|---:|---:|---:|---:|---:|
+| 100 | 5.072 / 5.214 / 5.417 | 51,109 | 50,623 | 74,164,693 | 10,463,701 | 9,792 / 9,728 |
+| 500 | 23.382 / 24.547 / 24.787 | 189,256 | 186,970 | 342,354,524 | 42,723,932 | 27,200 / 26,496 |
+| 1,000 | 46.776 / 48.770 / 49.351 | 361,941 | 357,405 | 677,314,382 | 82,771,790 | 47,904 / 46,960 |
+| 5,000 | 238.409 / 245.738 / 251.637 | 1,743,144 | 1,720,608 | 3,379,965,582 | 426,126,990 | 539,280 / 538,272 |
+
+At 5,000 pages the measured reduction of 2,953,838,592 requested
+bytes (87.39%) is exactly 7,512 avoided sets of three 128 KiB buffers.
+The median moved by just 1.384 ms and peak RSS changed by less than
+one percent. Sampled resident memory actually rose from 463,749,120 to
+475,430,912 bytes. The change removes repeated allocation volume. No
+claim of lower resident memory or significant CPU acceleration follows.

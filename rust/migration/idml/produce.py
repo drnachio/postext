@@ -78,6 +78,9 @@ def main():
     program = args.program.resolve()
     out = args.output.resolve()
     out.mkdir()
+    # Unlike host comparison, the Rust reference includes DEFLATE choices.
+    # A change in archive bytes needs investigation even for identical XML.
+    frozen = read(BASELINE / "write-rust-first.json")["fixtures"]
     results = {}
     mismatches = 0
     for name, trace, archive, manifest, flags, spec in controls(args.displays, args.packages):
@@ -94,12 +97,17 @@ def main():
         row["expanded"] = sum(p["length"] for p in manifest["parts"])
         results[name] = row
         count = 0
+        if row["sha256"] != frozen[name]["sha256"] or row["display"] != frozen[name]["display"]:
+            print(name, "Rust archive or trace digest changed", file=sys.stderr)
+            count += 1
         for message in verify(dest, archive, manifest, row, spec):
             if count < 4:
                 print(name, message, file=sys.stderr)
             count += 1
         print(name, row["parts"], "parts,", count, "differences", file=sys.stderr)
         mismatches += count
+    if results.keys() != frozen.keys():
+        raise ValueError("the two Rust runs cover different publications")
     if mismatches:
         raise SystemExit(f"{mismatches} mismatches, inspect {out}")
     print(json.dumps({"backend": "rust", "platform": platform.platform(), "iterations": args.iterations,

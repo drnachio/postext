@@ -541,6 +541,19 @@ fn find_longest_match(
 /// `level == 0` writes stored (uncompressed) blocks; `1..=9` compresses with
 /// hash-chain LZ77 and optimal stored/fixed/dynamic Huffman block selection.
 pub fn deflate_raw(input: &[u8], level: u8) -> Vec<u8> {
+    deflate_with(input, level, &mut Workspace::default())
+}
+
+/// Fixed-capacity LZ77 work buffers. A ZIP writer reuses the storage
+/// between independent streams. A raw DEFLATE call owns its own instance.
+#[derive(Default)]
+pub(crate) struct Workspace {
+    head: Vec<u32>,
+    prev: Vec<u32>,
+    tokens: Vec<u32>,
+}
+
+pub(crate) fn deflate_with(input: &[u8], level: u8, buffers: &mut Workspace) -> Vec<u8> {
     if level == 0 {
         let mut bw = BitWriter::with_capacity(input.len() + (input.len() / MAX_STORED_BLOCK + 1) * 5);
         write_stored_blocks(&mut bw, input, true);
@@ -555,10 +568,18 @@ pub fn deflate_raw(input: &[u8], level: u8) -> Vec<u8> {
     let cfg = level_config(level.min(9));
     let mut bw = BitWriter::with_capacity(input.len() / 2 + 64);
 
-    let mut head = vec![0u32; HASH_SIZE];
-    let mut prev = vec![0u32; W_SIZE];
-
-    let mut tokens: Vec<u32> = Vec::with_capacity(MAX_BLOCK_TOKENS);
+    let Workspace { head, prev, tokens } = buffers;
+    if head.is_empty() {
+        *head = vec![0; HASH_SIZE];
+        *prev = vec![0; W_SIZE];
+        tokens.reserve_exact(MAX_BLOCK_TOKENS);
+    } else {
+        // Hash heads are the only entry points to match chains. Each
+        // insertion overwrites its ring link before publishing the new
+        // head, so previous streams can never contribute a match.
+        head.fill(0);
+        tokens.clear();
+    }
     let mut lit_freqs = [0u32; 286];
     let mut dist_freqs = [0u32; 30];
     let mut block_start = 0usize;
@@ -576,18 +597,18 @@ pub fn deflate_raw(input: &[u8], level: u8) -> Vec<u8> {
 
     while pos < n {
         let (mut match_len, mut match_dist) = if pos + MIN_MATCH <= n {
-            let old = insert(pos, &mut head, &mut prev);
-            if old != 0 { find_longest_match(input, pos, old, &prev, cfg.max_chain, cfg.nice_len, 0) } else { (0, 0) }
+            let old = insert(pos, head, prev);
+            if old != 0 { find_longest_match(input, pos, old, prev, cfg.max_chain, cfg.nice_len, 0) } else { (0, 0) }
         } else {
             (0, 0)
         };
 
         // Lazy matching (levels 4..=9): check if pos + 1 has a strictly better match.
         if cfg.lazy && match_len >= MIN_MATCH && match_len < cfg.nice_len && pos + 1 + MIN_MATCH <= n {
-            let next_old = insert(pos + 1, &mut head, &mut prev);
+            let next_old = insert(pos + 1, head, prev);
             let lazy_chain = if match_len >= cfg.good_len { cfg.max_chain >> 2 } else { cfg.max_chain };
             let (next_len, next_dist) = if next_old != 0 && lazy_chain > 0 {
-                find_longest_match(input, pos + 1, next_old, &prev, lazy_chain, cfg.nice_len, match_len)
+                find_longest_match(input, pos + 1, next_old, prev, lazy_chain, cfg.nice_len, match_len)
             } else {
                 (0, 0)
             };
@@ -615,7 +636,7 @@ pub fn deflate_raw(input: &[u8], level: u8) -> Vec<u8> {
             while p < end && p + MIN_MATCH <= n {
                 // Avoid double-inserting pos+1 if lazy matching already inserted it.
                 if head[hash3(input, p)] != (p + 1) as u32 {
-                    let _ = insert(p, &mut head, &mut prev);
+                    let _ = insert(p, head, prev);
                 }
                 p += 1;
             }
@@ -629,7 +650,7 @@ pub fn deflate_raw(input: &[u8], level: u8) -> Vec<u8> {
 
         if tokens.len() >= MAX_BLOCK_TOKENS || (pos - block_start) >= MAX_STORED_BLOCK {
             let is_final = pos >= n;
-            flush_block(&mut bw, &input[block_start..pos], &tokens, &mut lit_freqs, &dist_freqs, is_final);
+            flush_block(&mut bw, &input[block_start..pos], tokens, &mut lit_freqs, &dist_freqs, is_final);
             tokens.clear();
             lit_freqs.fill(0);
             dist_freqs.fill(0);
@@ -638,7 +659,7 @@ pub fn deflate_raw(input: &[u8], level: u8) -> Vec<u8> {
     }
 
     if !tokens.is_empty() || block_start == 0 {
-        flush_block(&mut bw, &input[block_start..n], &tokens, &mut lit_freqs, &dist_freqs, true);
+        flush_block(&mut bw, &input[block_start..n], tokens, &mut lit_freqs, &dist_freqs, true);
     }
 
     bw.finish()

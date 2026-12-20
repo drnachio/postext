@@ -5,7 +5,7 @@ pub use reader::ZipReader;
 
 use crate::CompressError;
 use crate::checksum::crc32;
-use crate::deflate::deflate_raw;
+use crate::deflate::{Workspace, deflate_with};
 use crate::inflate::inflate_raw;
 
 const SIG_LFH: u32 = 0x0403_4b50;
@@ -47,16 +47,17 @@ fn read_u64(b: &[u8], at: usize) -> u64 {
 /// Writes a standard PKZIP archive containing `entries` in order.
 /// Use [ZipWriter] for checked ZIP32 limits and incremental output.
 pub fn zip(entries: &[ZipEntryInput<'_>]) -> Vec<u8> {
-    let mut w = ZipWriter { out: Vec::new(), cd: Vec::new(), count: 0, limit: usize::MAX };
+    let mut w =
+        ZipWriter { out: Vec::new(), cd: Vec::new(), count: 0, limit: usize::MAX, scratch: Workspace::default() };
     for entry in entries {
-        let compressed = compress(entry);
+        let compressed = compress(entry, &mut w.scratch);
         w.append(entry, compressed.as_deref());
     }
     w.finish()
 }
 
-fn compress(entry: &ZipEntryInput<'_>) -> Option<Vec<u8>> {
-    (entry.level != 0).then(|| deflate_raw(entry.data, entry.level))
+fn compress(entry: &ZipEntryInput<'_>, scratch: &mut Workspace) -> Option<Vec<u8>> {
+    (entry.level != 0).then(|| deflate_with(entry.data, entry.level, scratch))
 }
 
 /// Deterministic ZIP32 assembly without retaining uncompressed entries.
@@ -67,6 +68,7 @@ pub struct ZipWriter {
     cd: Vec<u8>,
     count: usize,
     limit: usize,
+    scratch: Workspace,
 }
 
 impl ZipWriter {
@@ -76,7 +78,13 @@ impl ZipWriter {
         if max_bytes < 22 {
             return Err(CompressError::OutputLimitExceeded);
         }
-        Ok(Self { out: Vec::new(), cd: Vec::new(), count: 0, limit: max_bytes.min(u32::MAX as usize - 1) })
+        Ok(Self {
+            out: Vec::new(),
+            cd: Vec::new(),
+            count: 0,
+            scratch: Workspace::default(),
+            limit: max_bytes.min(u32::MAX as usize - 1),
+        })
     }
 
     /// Start another archive with the same encoded prefix. This reuses the
@@ -111,7 +119,7 @@ impl ZipWriter {
         if remaining < overhead {
             return Err(CompressError::OutputLimitExceeded);
         }
-        let compressed = compress(entry);
+        let compressed = compress(entry, &mut self.scratch);
         if compressed.as_deref().unwrap_or(entry.data).len() > remaining - overhead {
             return Err(CompressError::OutputLimitExceeded);
         }
@@ -424,6 +432,67 @@ mod tests {
         assert_eq!(short.push(&entries[2]), Err(CompressError::OutputLimitExceeded));
         assert_eq!(short.finish(), zip(&entries[..2]));
     }
+    #[test]
+    fn every_member_matches_a_fresh_deflater_across_sizes_levels_and_wraps() {
+        let mut writer = ZipWriter::new(usize::MAX).unwrap();
+        let mut bytes = Vec::new();
+        let mut levels = Vec::new();
+        let mut seed = 0x5ca1_ab1eu32;
+        for i in 0..55 {
+            let n = [0, 1, 2, 3, 44, 32767, 32768, 32769, 65535, 65536, 131073][i % 11];
+            let data = (0..n)
+                .map(|p| {
+                    seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+                    match (i + p / 8191) % 4 {
+                        0 => b'.',
+                        1 => (p % 37) as u8,
+                        2 => b"spread page 42 text story "[p % 26],
+                        _ => (seed >> 24) as u8,
+                    }
+                })
+                .collect::<Vec<_>>();
+            let level = (i % 10) as u8;
+            let name = format!("part-{i}");
+            writer
+                .push(&ZipEntryInput { name: name.as_bytes(), data: &data, level, dos_date: 33, dos_time: 0 })
+                .unwrap();
+            bytes.push(data);
+            levels.push(level);
+        }
+        let archive = writer.finish();
+        let index = zip_index(&archive, bytes.iter().map(Vec::len).sum()).unwrap();
+        assert_eq!(index.len(), bytes.len());
+        for ((item, data), level) in index.iter().zip(bytes).zip(levels) {
+            let isolated = if level == 0 { data.clone() } else { crate::deflate_raw(&data, level) };
+            assert_eq!(archive[item.payload.clone()], isolated);
+            assert_eq!(item.read(&archive).unwrap(), data);
+        }
+    }
+
+    #[test]
+    fn failed_compression_and_forks_cannot_influence_subsequent_members() {
+        let head = b"full page line with shared prefixes ".repeat(512);
+        let tail = b"page line with shared prefixes ".repeat(100);
+        let first = ZipEntryInput { name: b"head", data: &head, level: 9, dos_date: 33, dos_time: 0 };
+        let last = ZipEntryInput { name: b"tail", data: &tail, level: 6, dos_date: 33, dos_time: 0 };
+        let expected = zip(&[
+            ZipEntryInput { name: b"head", data: &head, level: 9, dos_date: 33, dos_time: 0 },
+            ZipEntryInput { name: b"tail", data: &tail, level: 6, dos_date: 33, dos_time: 0 },
+        ]);
+        let mut w = ZipWriter::new(expected.len()).unwrap();
+        w.push(&first).unwrap();
+        let mut fork = w.fork(expected.len()).unwrap();
+        let before = w.encoded_len();
+        let large: Vec<_> = (0..32768).map(|i| (i % 251) as u8).collect();
+        let rejected = ZipEntryInput { name: b"x", data: &large, level: 1, dos_date: 33, dos_time: 0 };
+        assert_eq!(w.push(&rejected), Err(CompressError::OutputLimitExceeded));
+        assert_eq!(w.encoded_len(), before);
+        w.push(&last).unwrap();
+        fork.push(&last).unwrap();
+        assert_eq!(w.finish(), expected);
+        assert_eq!(fork.finish(), expected);
+    }
+
     #[test]
     fn zip32_limits_reject_without_mutating_previous_members() {
         assert!(ZipWriter::new(21).is_err());
