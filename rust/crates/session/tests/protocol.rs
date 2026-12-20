@@ -262,6 +262,29 @@ fn native_pdf_is_binary_has_no_external_resources_and_composes_with_delivery_arc
 }
 
 #[test]
+fn word_font_permissions_survive_binding_and_composition() {
+    for granted in [false, true] {
+        let mut h = Host::default();
+        json(&mut h, json!({"op":"font","family":"EB Garamond","redistributable":granted}), ROMAN);
+        json(&mut h, json!({"op":"open","config":{"layout":{"layoutType":"single"}}}), b"An evening in December.");
+        let export = |format: &str, embed: bool| json!({"op":"export","format":format,"embedFonts":embed});
+        let flow = call(&mut h, export("docx", true), &[]);
+        assert_eq!(flow.status, BINARY);
+        json(&mut h, json!({"op":"compose"}), &[]);
+        for design in ["docx", "docx-semantic", "docx-facsimile"] {
+            for embed in [false, true] {
+                let out = call(&mut h, export(design, embed), &[]);
+                assert_eq!(out.status, BINARY);
+                if design == "docx" && embed {
+                    assert_eq!(out.bytes, flow.bytes);
+                }
+                assert_eq!(out.bytes.windows(6).any(|s| s == b".odttf"), granted && embed && design != "docx-semantic");
+            }
+        }
+    }
+}
+
+#[test]
 fn word_designs_use_the_current_revision_and_honor_review_privacy() {
     use postext_engine::publication::word::WordDocument;
     let mut h = Host::default();

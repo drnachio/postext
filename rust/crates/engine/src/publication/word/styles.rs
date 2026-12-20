@@ -11,19 +11,20 @@ pub(super) const PAGE_FIELD: &str = concat!(
     r#"<w:r><w:fldChar w:fldCharType="end"/></w:r></w:p>"#
 );
 pub(super) fn size(n: i64) -> String {
-    let n = n.clamp(2, 1638);
+    let n = n.clamp(2, 3276);
     format!(r#"<w:sz w:val="{n}"/><w:szCs w:val="{n}"/>"#)
 }
 pub(super) fn fonts(family: &str) -> String {
     let f = Xml(family);
     format!(r#"<w:rFonts w:ascii="{f}" w:hAnsi="{f}" w:eastAsia="{f}" w:cs="{f}"/>"#)
 }
-pub(super) fn text_style(t: &TextStyle, dpi: f64) -> String {
-    let mut r = fonts(&t.family);
-    if t.weight >= 600 {
+pub(super) fn text_style(t: &TextStyle, dpi: f64, plan: &super::fonts::Plan) -> String {
+    let selected = plan.select(&t.family, t.weight, t.italic);
+    let mut r = fonts(selected.name);
+    if selected.bold {
         r.push_str("<w:b/><w:bCs/>");
     }
-    if t.italic {
+    if selected.italic {
         r.push_str("<w:i/><w:iCs/>");
     }
     let c = t.color;
@@ -31,7 +32,15 @@ pub(super) fn text_style(t: &TextStyle, dpi: f64) -> String {
     r.push_str(&size((t.size * 144. / dpi).round() as i64));
     r
 }
-fn props(p: &ParagraphStyle) -> String {
+fn leading(plan: &super::fonts::Plan, t: &TextStyle, dpi: f64, height: i64) -> String {
+    let name = plan.select(&t.family, t.weight, t.italic).name;
+    let sz = (t.size * 144. / dpi).round() as i64;
+    match plan.multiple(name, sz, height) {
+        Some(line) => format!(r#"w:line="{line}" w:lineRule="auto""#),
+        None => format!(r#"w:line="{height}" w:lineRule="atLeast""#),
+    }
+}
+fn props(p: &ParagraphStyle, plan: &super::fonts::Plan) -> String {
     let jc = match p.align {
         Alignment::Left => "left",
         Alignment::Right => "right",
@@ -55,13 +64,18 @@ fn props(p: &ParagraphStyle) -> String {
     let t = |v| twips(v, p.dpi);
     let first = if p.first_indent < 0. { "hanging" } else { "firstLine" };
     let bidi = if p.rtl { "<w:bidi/>" } else { "" };
+    let line = leading(plan, &p.text, p.dpi, t(p.text.leading));
+    let mut inset = String::new();
+    if p.indent + p.inset != 0. {
+        inset += &format!(r#" w:left="{}""#, t(p.indent + p.inset));
+    }
+    if p.inset != 0. {
+        inset += &format!(r#" w:right="{}""#, t(p.inset));
+    }
     format!(
-        r#"{bidi}<w:spacing w:before="{}" w:after="{}" w:line="{}" w:lineRule="atLeast"/><w:ind w:left="{}" w:right="{}" w:{first}="{}"/><w:jc w:val="{jc}"/>"#,
+        r#"{bidi}<w:spacing w:before="{}" w:after="{}" {line}/><w:ind{inset} w:{first}="{}"/><w:jc w:val="{jc}"/>"#,
         t(p.before.max(0.)),
         t(p.after.max(0.)),
-        t(p.text.leading),
-        t(p.indent + p.inset),
-        t(p.inset),
         t(p.first_indent.abs())
     )
 }
@@ -97,16 +111,23 @@ pub(super) fn style(s: &mut String, id: &str, name: &str, character: bool, p: &s
 }
 pub(super) fn defaults(locale: &str) -> String {
     let lang = Xml(locale);
+    let lang = if locale.is_empty() {
+        String::new()
+    } else {
+        format!(r#"<w:lang w:val="{lang}" w:eastAsia="{lang}" w:bidi="{lang}"/>"#)
+    };
     format!(
-        r#"<w:docDefaults><w:rPrDefault><w:rPr><w:lang w:val="{lang}" w:eastAsia="{lang}" w:bidi="{lang}"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr/></w:pPrDefault></w:docDefaults>"#
+        r#"<w:docDefaults><w:rPrDefault><w:rPr>{lang}</w:rPr></w:rPrDefault><w:pPrDefault><w:pPr/></w:pPrDefault></w:docDefaults>"#
     )
 }
 impl Writer<'_> {
     pub(super) fn style_sheet(&self) -> Result<String> {
+        // A metadata fallback is not a request for a proofing dictionary.
+        let language = if self.explicit_language { self.meta.language.as_str() } else { "" };
         if self.fixed {
-            return super::fixed::styles::sheet(&self.meta.language);
+            return super::fixed::styles::sheet(language);
         }
-        let mut s = defaults(&self.meta.language);
+        let mut s = defaults(language);
         let plain = self.plain;
         let base = &self.styles;
         let dpi = base.page.dpi;
@@ -118,17 +139,24 @@ impl Writer<'_> {
         };
         let body_size = if plain { 22 } else { (base.body.text.size * 144. / dpi).round() as i64 };
         let small = (body_size as f64 * 0.85).round() as i64;
+        let base_height = twips(base.body.text.leading, dpi);
+        let body_face = self.fonts.select(&base.body.text.family, base.body.text.weight, base.body.text.italic);
+        let inherited = if !plain && self.fonts.multiple(body_face.name, body_size, base_height).is_some() {
+            format!(r#"<w:spacing w:line="{base_height}" w:lineRule="atLeast"/>"#)
+        } else {
+            String::new()
+        };
         let off = r#"<w:i w:val="0"/><w:iCs w:val="0"/>"#;
         let normal = if plain {
             // Leave East Asian type to the host's script fallback in a neutral manuscript.
             r#"<w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>"#.to_string() + &size(22)
         } else {
-            text_style(&base.body.text, dpi)
+            text_style(&base.body.text, dpi, &self.fonts)
         };
         let body = if plain {
             r#"<w:spacing w:before="0" w:after="120" w:line="276" w:lineRule="auto"/><w:ind w:firstLine="0"/><w:jc w:val="left"/>"#.into()
         } else {
-            props(&base.body)
+            props(&base.body, &self.fonts)
         };
         style(&mut s, "Normal", "Normal", false, &body, &normal)?;
         for (i, n) in [40, 32, 28, 24, 22, 22].into_iter().enumerate() {
@@ -160,8 +188,8 @@ impl Writer<'_> {
                 if breaking {
                     hp.before = 0.;
                 }
-                p.push_str(&props(&hp));
-                let mut r = text_style(&h.text, dpi);
+                p.push_str(&props(&hp, &self.fonts));
+                let mut r = text_style(&h.text, dpi, &self.fonts);
                 if !h.text.italic {
                     let at = r.find("<w:color").unwrap_or(r.len());
                     r.insert_str(at, off);
@@ -186,7 +214,7 @@ impl Writer<'_> {
             let c = q.color;
             let italic = if q.italic { "<w:i/><w:iCs/>" } else { off };
             let qr = format!(r#"{italic}<w:color w:val="{:02X}{:02X}{:02X}"/>"#, c.r, c.g, c.b);
-            style(&mut s, "Quote", "Quote", false, &props(&base.quote), &qr)?;
+            style(&mut s, "Quote", "Quote", false, &props(&base.quote, &self.fonts), &qr)?;
             style(
                 &mut s,
                 "FootnoteText",
@@ -199,7 +227,7 @@ impl Writer<'_> {
                     twips(base.note.after, dpi),
                     twips(base.note.text.leading, dpi)
                 ),
-                &text_style(&base.note.text, dpi),
+                &text_style(&base.note.text, dpi, &self.fonts),
             )?;
         }
         let caption = if plain {
@@ -212,7 +240,7 @@ impl Writer<'_> {
                 t.family = f.into();
             }
             t.color = crate::Color::read(&c["color"], t.color);
-            text_style(&t, dpi)
+            text_style(&t, dpi, &self.fonts)
         };
         let c = &base.settings["captionStyle"];
         let cap_em = crate::style::dim(&c["fontSize"], dpi, base.body.text.size, base.body.text.size);
@@ -231,7 +259,12 @@ impl Writer<'_> {
         write!(p, r#"<w:spacing w:before="{before}" w:after="{after}""#)?;
         if !plain {
             let height = twips(crate::style::dim(&c["lineHeight"], dpi, cap_em, base.body.text.leading), dpi).max(1);
-            write!(p, r#" w:line="{height}" w:lineRule="atLeast""#)?;
+            let mut t = base.body.text.clone();
+            t.size = cap_em;
+            if let Some(name) = c["fontFamily"].as_str() {
+                t.family = name.into();
+            }
+            write!(p, " {}", leading(&self.fonts, &t, dpi, height))?;
         }
         let align = if plain {
             "center"
@@ -278,7 +311,9 @@ impl Writer<'_> {
         let link = if plain { "" } else { r#"<w:color w:val="295AA3"/>"# };
         style(&mut s, "Hyperlink", "Hyperlink", true, "", &format!(r#"{link}<w:u w:val="single"/>"#))?;
         for name in ["Header", "Footer"] {
-            style(&mut s, name, &name.to_lowercase(), false, no_indent, &size(small))?;
+            let props =
+                if plain { no_indent.to_owned() } else { format!(r#"{inherited}{no_indent}<w:jc w:val="center"/>"#) };
+            style(&mut s, name, &name.to_lowercase(), false, &props, &size(small))?;
         }
         let ref_style = if plain {
             String::new()
@@ -300,8 +335,11 @@ impl Writer<'_> {
             let p = format!(
                 r#"{shading}<w:suppressAutoHyphens/><w:spacing w:before="120" w:after="120"/>{no_indent}<w:jc w:val="left"/>"#
             );
-            let mut code =
-                if name == "Source" { fonts("Courier New") + r#"<w:color w:val="595959"/>"# } else { fonts(mono) };
+            let mut code = if name == "Source" {
+                fonts("Courier New") + r#"<w:color w:val="595959"/>"#
+            } else {
+                fonts(self.fonts.select(mono, 400, false).name)
+            };
             let n = if name == "Source" {
                 small.max(16)
             } else if plain {
@@ -335,7 +373,13 @@ impl Writer<'_> {
             )?;
         }
         for name in ["Equation", "Figure", "Verse", "Part", "BoxTitle"] {
-            let keep = if name == "Figure" { "<w:keepNext/>" } else { "" };
+            let keep = match name {
+                "Part" if !plain => "<w:keepNext/><w:pageBreakBefore/>",
+                "BoxTitle" if !plain => "<w:keepNext/>",
+                "Figure" => "<w:keepNext/>",
+                _ => "",
+            };
+            let line = if matches!(name, "Part" | "Figure" | "Equation") { &*inherited } else { "" };
             let center = if matches!(name, "Equation" | "Figure" | "Part") { r#"<w:jc w:val="center"/>"# } else { "" };
             style(
                 &mut s,
@@ -343,7 +387,7 @@ impl Writer<'_> {
                 &format!("Postext {}", if name == "BoxTitle" { "Box Title" } else { name }),
                 false,
                 &format!(
-                    "{keep}{no_indent}{center}{}",
+                    "{keep}{line}{no_indent}{center}{}",
                     if name == "Part" { r#"<w:outlineLvl w:val="0"/>"# } else { "" }
                 ),
                 &match name {

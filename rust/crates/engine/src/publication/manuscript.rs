@@ -13,6 +13,7 @@ pub struct Manuscript<'a> {
     pub(super) document: &'a Document,
     pub(super) chapters: Vec<Arc<ParsedChapter>>,
     pub(super) outline: Outline,
+    pub(super) fonts: Option<&'a crate::FontLibrary>,
 }
 impl Document {
     /// Parse the current edition without selecting fonts or composing print pages.
@@ -37,7 +38,7 @@ impl Document {
         }
         let outline = Outline::build(self, &chapters, self.resolved_styles()?.as_ref());
         job.send(Stage::Complete, 1, Some(1))?;
-        Ok(Manuscript { document: self, chapters, outline })
+        Ok(Manuscript { document: self, chapters, outline, fonts: None })
     }
 }
 impl Snapshot {
@@ -48,10 +49,28 @@ impl Snapshot {
         if let Some(resolved) = &self.citations {
             let _ = outline.citations.set(resolved.clone());
         }
-        Manuscript { document: self.document(), chapters, outline }
+        Manuscript { document: self.document(), chapters, outline, fonts: Some(self.fonts()) }
+    }
+}
+impl crate::Session {
+    /// Parse without pagination, using the same project and application
+    /// faces as the next composition. Reuse an existing snapshot if available.
+    pub fn manuscript(&self) -> Result<Manuscript<'_>> {
+        if let Some(view) = self.snapshot() {
+            return Ok(view.manuscript());
+        }
+        Ok(self.document().manuscript()?.with_fonts(self.fonts()))
     }
 }
 impl<'a> Manuscript<'a> {
+    /// Select a complete, already resolved library for logical publication.
+    /// This overrides automatic project face loading. No fonts are copied
+    /// into a Word file without permission in both the descriptor and face.
+    pub fn with_fonts(mut self, fonts: &'a crate::FontLibrary) -> Self {
+        self.fonts = Some(fonts);
+        self
+    }
+
     /// Resolve citation positions, formatted runs and bibliography once for
     /// this edition. The result is shared by subsequent exports.
     pub fn citations(&self) -> Result<&crate::citations::csl::Edition> {

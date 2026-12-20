@@ -8,6 +8,7 @@ use super::{
         styles::{fonts, size},
     },
     PageWriter, Result, Shape,
+    fit::{self, Adjustment, Fit, Target},
     text::Content,
     twips,
 };
@@ -19,21 +20,23 @@ struct Pending<'a> {
     props: String,
     text: String,
     href: Option<&'a str>,
+    linked: bool,
 }
 impl<'a> Pending<'a> {
-    fn flush(&mut self, writer: &mut Writer<'_>, xml: &mut String) -> Result<()> {
-        if self.text.is_empty() {
-            return Ok(());
+    fn run(&mut self, xml: &mut String) -> Result<()> {
+        if !self.text.is_empty() {
+            text_run(xml, &self.text, &self.props)?;
+            self.text.clear();
         }
-        let link = self.href.and_then(|uri| writer.link(uri, false, false));
-        if let Some(tag) = &link {
-            xml.push_str(tag);
-        }
-        text_run(xml, &self.text, &self.props)?;
-        if link.is_some() {
+        Ok(())
+    }
+    fn flush(&mut self, xml: &mut String) -> Result<()> {
+        self.run(xml)?;
+        if self.linked {
             xml.push_str("</w:hyperlink>");
+            self.linked = false;
         }
-        self.text.clear();
+        self.href = None;
         Ok(())
     }
     fn push(
@@ -44,35 +47,50 @@ impl<'a> Pending<'a> {
         href: Option<&'a str>,
         value: &str,
     ) -> Result<()> {
-        if self.props != props || self.href != href {
-            self.flush(writer, xml)?;
-            self.props = props;
+        // A tracking or font change inside a link only ends its run.
+        // Separate hyperlink elements break shaping in some Word readers.
+        if self.href != href {
+            self.flush(xml)?;
             self.href = href;
+            if let Some(tag) = href.and_then(|uri| writer.link(uri, false, false)) {
+                xml.push_str(&tag);
+                self.linked = true;
+            }
+        }
+        if self.props != props {
+            self.run(xml)?;
+            self.props = props;
         }
         self.text.push_str(value);
         Ok(())
     }
 }
 
+#[derive(Clone, Copy)]
 struct Face<'a> {
     run: &'a GlyphRun,
     span: Option<&'a Span>,
     preceding: Option<&'a GlyphRun>,
     base: f64,
-    spacing: i64,
+    adjustment: Adjustment,
 }
 
+impl<'a> Face<'a> {
+    fn written(&self) -> &'a GlyphRun {
+        self.preceding
+            .filter(|_| {
+                self.run.space || self.span.is_some_and(|s| matches!(&s.role,Inline::Mark(tag) if &**tag=="fixed-gap"))
+            })
+            .unwrap_or(self.run)
+    }
+}
 impl PageWriter<'_, '_> {
     fn properties(&self, f: Face<'_>) -> Result<(String, String)> {
         let r = f.run;
-        let face = f
-            .preceding
-            .filter(|_| r.space || f.span.is_some_and(|s| matches!(&s.role,Inline::Mark(tag) if &**tag=="fixed-gap")))
-            .unwrap_or(r);
+        let face = f.written();
         let family = self.view.fonts().get(face.font).map_or("Times New Roman", |font| &font.descriptor().family);
-        let exact = face.size * 144. / self.dpi;
-        let sz = exact.round().clamp(2., 1638.) as i64;
-        let scale = (100. * exact / sz as f64 + 1e-9).floor().clamp(1., 600.) as i64;
+        let (sz, original) = fit::size(face.size, self.dpi);
+        let scale = f.adjustment.scale.unwrap_or(original);
         let literal = !r.space || f.span.is_some_and(|s| s.replacement.as_ref().is_some_and(|r| r.is_empty()));
         let bold = literal
             && f.span.is_some_and(|s| s.marks.bold || matches!(s.role, Inline::Reference(_)) && r.weight >= 600);
@@ -84,8 +102,9 @@ impl PageWriter<'_, '_> {
         };
         let mut flags = String::new();
         let mut props = String::new();
-        let weight = if face.weight >= 600 && !bold { "W" } else { "" };
-        let slant = if face.italic && !italic { "S" } else { "" };
+        let selected = self.writer.fonts.select(family, face.weight, face.italic);
+        let weight = if selected.bold && !bold { "W" } else { "" };
+        let slant = if selected.italic && !italic { "S" } else { "" };
         let script = match tag {
             "sup" => "Superscript",
             "sub" => "Subscript",
@@ -94,7 +113,7 @@ impl PageWriter<'_, '_> {
         if !weight.is_empty() || !slant.is_empty() || !script.is_empty() {
             write!(props, r#"<w:rStyle w:val="PostextFace{weight}{slant}{script}"/>"#)?;
         }
-        props.push_str(&fonts(family));
+        props.push_str(&fonts(if f.adjustment.symbol { "Segoe UI Symbol" } else { selected.name }));
         if bold {
             props.push_str("<w:b/><w:bCs/>");
             flags.push('b');
@@ -112,13 +131,13 @@ impl PageWriter<'_, '_> {
         }
         let c = r.color;
         write!(props, r#"<w:color w:val="{:02X}{:02X}{:02X}"/>"#, c.r, c.g, c.b)?;
-        if f.spacing != 0 {
-            write!(props, r#"<w:spacing w:val="{}"/>"#, f.spacing.clamp(-31680, 31680))?;
+        if f.adjustment.spacing != 0 {
+            write!(props, r#"<w:spacing w:val="{}"/>"#, f.adjustment.spacing.clamp(-31680, 31680))?;
         }
         if scale != 100 {
             write!(props, r#"<w:w w:val="{scale}"/>"#)?;
         }
-        props.push_str(r#"<w:kern w:val="1"/>"#);
+        props.push_str(if f.adjustment.fitted { r#"<w:kern w:val="0"/>"# } else { r#"<w:kern w:val="1"/>"# });
         if !script.is_empty() {
             let delta = if tag == "sup" {
                 flags.push('p');
@@ -138,7 +157,7 @@ impl PageWriter<'_, '_> {
             props.push_str("<w:rtl/>");
         }
         let lang = &self.writer.meta.language;
-        if !lang.is_empty() {
+        if self.writer.explicit_language {
             if r.rtl() {
                 write!(props, r#"<w:lang w:val="{0}" w:bidi="{0}"/>"#, Xml(lang))?;
             } else {
@@ -162,6 +181,7 @@ impl PageWriter<'_, '_> {
         let mut index = l.plain.start;
         let mut previous = None;
         let mut pending = Pending::default();
+        let mut fit = Fit::default();
         let mut hidden = l.invisible.iter().peekable();
         let mut formula = None;
         for (i, &r) in sorted.iter().enumerate() {
@@ -185,7 +205,7 @@ impl PageWriter<'_, '_> {
                 && let Some(range) = source.clone()
             {
                 if formula != r.span {
-                    pending.flush(self.writer, xml)?;
+                    pending.flush(xml)?;
                     self.writer.formula(xml, log, tex, false, range)?;
                     formula = r.span;
                 }
@@ -250,7 +270,7 @@ impl PageWriter<'_, '_> {
                             span: None,
                             preceding: None,
                             base: chip.size,
-                            spacing: extra,
+                            adjustment: Adjustment { spacing: extra, ..Default::default() },
                         })?;
                         pending.push(self.writer, xml, props, None, word)?;
                     }
@@ -259,8 +279,6 @@ impl PageWriter<'_, '_> {
                 previous = Some(r);
                 continue;
             }
-            let (props, flags) =
-                self.properties(Face { run: r, span, preceding: previous, base: ctx.size, spacing })?;
             let text = if raw.contains(['\n', '\r', '\t', '\u{2028}']) {
                 std::borrow::Cow::Owned(raw.replace(['\n', '\r', '\t', '\u{2028}'], " "))
             } else {
@@ -272,15 +290,30 @@ impl PageWriter<'_, '_> {
             let gap = sorted.get(i + 1).filter(|next| r.rtl() == l.rtl && next.rtl() == l.rtl).map_or(0., |next| {
                 if l.rtl { r.start - next.start - next.advance } else { next.start - r.start - r.advance }
             });
-            if gap > 0.5
-                && let Some((cut, _)) = text.char_indices().next_back()
-            {
-                pending.push(self.writer, xml, props, link, &text[..cut])?;
-                let spacing = spacing + (gap * 1440. / self.dpi).floor() as i64;
-                let (tail, _) = self.properties(Face { run: r, span, preceding: previous, base: ctx.size, spacing })?;
-                pending.push(self.writer, xml, tail, link, &text[cut..])?;
-            } else {
-                pending.push(self.writer, xml, props, link, &text)?;
+            let f = Face { run: r, span, preceding: previous, base: ctx.size, adjustment: Adjustment::default() };
+            let written = f.written();
+            let face = self.view.fonts().get(written.font).and_then(|face| {
+                self.writer.fonts.select(&face.descriptor().family, written.weight, written.italic).source
+            });
+            let gap = if gap > 0.5 { (gap * 1440. / self.dpi).floor() as i64 } else { 0 };
+            let small_caps =
+                span.is_some_and(|s| matches!(&s.role,Inline::Mark(tag) if matches!(tag.as_ref(),"smallcaps"|"sc")));
+            let parts = fit.pieces(Target {
+                line: l,
+                run: r,
+                text: &text,
+                face,
+                px: written.size,
+                dpi: self.dpi,
+                flat: spacing,
+                gap,
+                small_caps,
+            })?;
+            let mut flags = String::new();
+            for part in parts {
+                let (props, marks) = self.properties(Face { adjustment: part.adjustment, ..f })?;
+                flags = marks;
+                pending.push(self.writer, xml, props, link, &text[part.bytes.clone()])?;
             }
             log.text.push_str(&text);
             for _ in text.encode_utf16() {
@@ -298,6 +331,6 @@ impl PageWriter<'_, '_> {
             log.format(at, &flags, href);
             previous = Some(r);
         }
-        pending.flush(self.writer, xml)
+        pending.flush(xml)
     }
 }

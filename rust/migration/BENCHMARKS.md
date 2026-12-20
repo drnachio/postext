@@ -1922,12 +1922,22 @@ embedding, so its repeated default runs are ineligible for that comparison.
 | [1.x WASM](baseline/word-command-wasm.json) | 246.290 / 261.717 / 270.841 | 294.694 / 305.991 / 309.828 | 330.180 / 340.319 / 354.711 |
 | [1.x Node addon](baseline/word-command-native.json) | 225.338 / 245.407 / 265.875 | 259.421 / 265.595 / 266.227 | 287.201 / 294.087 / 297.680 |
 | [Rust before embedding](baseline/word-command-rust-before.json) | 7.712 / 8.242 / 9.037 | 18.329 / 18.935 / 20.350 | Missing 8 faces |
+| [Rust with font and run fitting](baseline/word-command-rust.json) | 6.920 / 7.723 / 7.889 | 17.132 / 17.577 / 17.810 | 38.916 / 40.162 / 41.018 |
 
 The short Markdown case embeds nine faces in both 1.x hosts. The
 first Rust output omitted them. The 1.x neutral design embeds none,
 regardless of the flag. Six Lantern comparisons between the two 1.x
 hosts differ in review-resource metadata. Do not equate complete
 package byte identity with equivalent font parts.
+
+The final native run produced identical bytes on all 101 invocations of
+one command per case. The formatted Lantern with eight faces took
+30.028 / 31.147 / 31.744 ms including startup. Its DOCX stage alone took
+26.848 / 27.880 / 28.226 ms. The facsimile's 31.036 / 31.959 / 32.755 ms
+DOCX stage includes packaging those eight faces. These are command
+measurements. They do not measure an interactive keystroke or an editor
+keeping a session open. See [the rendering and review comparison](CONFORMANCE.md#word-command-authorized-faces-and-fitted-runs)
+for the remaining differences.
 
 ### Word inspection and conversion baseline
 

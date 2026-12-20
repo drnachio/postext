@@ -109,7 +109,8 @@ pub struct ExportOptions {
     pub scholarly: scholarly::Options,
     /// Organization and scoring for SCORM packages.
     pub course: course::CourseOptions,
-    /// Include approved, redistributable fonts in reflowable publications.
+    /// Include approved, redistributable fonts in reflowable publications
+    /// and in formatted and page-faithful Word documents.
     pub embed_fonts: bool,
     /// Optional cover image bytes, overriding the project's thumbnail.
     pub cover: Option<std::sync::Arc<[u8]>>,

@@ -1864,3 +1864,52 @@ which used to be rejected by Rust. Preserve the input value and report
 configuration error. These cases check reporting for a heading-specific
 override. They do not prove all mid-page layout switches or asymmetric
 float reservations.
+
+## Word command, authorized faces and fitted runs
+
+Use the protocol in [Word command and embedded font baseline](BENCHMARKS.md#word-command-and-embedded-font-baseline).
+Require a new directory per build and keep the original exports. The
+comparator checks the actual fonts and GUIDs by family and style,
+relationships, hyperlink extents, text, table counts, review targets,
+source Markdown, media names and unmodified resource snapshots. For an
+independent render, generate the input list and use a separate user
+profile per writer. The following commands assume `soffice`, PyMuPDF and
+NumPy are available. They are test dependencies only.
+
+```sh
+python3 - "$out/wasm" > "$out/paint-cases" <<'PY'
+from pathlib import Path
+import json, sys
+for file in sorted(Path(sys.argv[1]).glob("*.docx")):
+    print(json.dumps(dict(id=file.stem, variant=file.stem.split("-")[1])))
+PY
+for host in wasm rust; do
+  mkdir "$out/$host-pages"
+  profile=$(python3 -c 'from pathlib import Path; import sys; print(Path(sys.argv[1]).resolve().as_uri())' "$out/$host-profile")
+  soffice -env:UserInstallation="$profile" --headless --norestore --convert-to pdf \
+    --outdir "$out/$host-pages" "$out/$host"/*.docx
+done
+python3 rust/migration/word-paint.py "$out/paint-cases" "$out/wasm-pages" "$out/rust-pages" --exact-pixels
+```
+
+On LibreOffice 26.8.2.2 all 18 pages of the 12 documents now agree in
+size, extracted text and every rendered pixel at 144 dpi. At the start
+of fitting, 13 pages differed visually and four in extracted text.
+The last 127 changed pixels came from splitting one hyperlink at a
+tracking adjustment. Compare the relationship and its full text even
+where the runs have different properties. The 34 embedded face parts
+are identical to the authorized references. Semantic files embed none.
+After the table coordinate changes the independent 54 rule and 30 rich
+cell documents still match exactly. The separate 45-case suite still
+has one mathematical illustration difference.
+
+Strict package comparison continues to flag six Lantern resource
+snapshots. The original CLI synthesizes `createdAt` and `updatedAt`
+for both `hours` and `lantern` from the wall clock. Even the two 1.x
+references differ. Rust preserves their absence and preserves original
+dates when supplied. No other compared field differs. Keep the warning
+vocabularies separate too. On the short facsimile the 1.x CLI reports
+both a located and an aggregate fallback warning for the lantern
+character, whereas Rust reports a single missing-glyph finding with
+the source span. A passing render does not imply matching diagnostics,
+equivalence in all other Word clients or full review parity.

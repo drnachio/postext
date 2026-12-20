@@ -174,6 +174,12 @@ derives a deterministic identifier if omitted. The session rejects
 unknown Word options and misplaced privacy flags. Check `formats` before
 using an older library. All three designs return raw package bytes.
 
+The book and facsimile designs use the session's resolved fonts. The
+top-level `"embedFonts":false` option leaves references to installed
+families only. The neutral design ignores the embedding option. A face
+must allow both redistribution and editable outline embedding. Check
+the returned diagnostics before sharing a file.
+
 The `jats` and `bits` formats work with a manuscript or snapshot. The
 optional `scholarly` object accepts `version`, `math`, `references`,
 `figureFormat`, `citationStyle` and `assetDir`. `citationStyle: "configured"`

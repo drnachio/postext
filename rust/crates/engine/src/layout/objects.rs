@@ -43,8 +43,11 @@ fn image(
     align: Option<&str>,
     standalone: bool,
 ) -> (Image, f64) {
-    let bitmap = spec["bitmap"].is_object();
-    let media = if bitmap {
+    let poster = &spec["video"]["poster"];
+    let bitmap = spec["bitmap"].is_object() || poster.is_object();
+    let media = if poster.is_object() {
+        poster
+    } else if bitmap {
         &spec["bitmap"]
     } else if spec["svg"].is_object() {
         &spec["svg"]
@@ -104,6 +107,8 @@ pub(super) fn build(
     spec: &Value,
     width: f64,
 ) -> Result<Vec<Item>> {
+    let entry = crate::project::media_entry(spec, plan.doc);
+    let spec = entry.as_ref();
     let page = &plan.styles.page;
     let mut style = plan.styles.body.as_ref().clone();
     style.first_indent = 0.0;

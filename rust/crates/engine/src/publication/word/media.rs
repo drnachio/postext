@@ -95,7 +95,7 @@ impl Writer<'_> {
         if !self.fixed
             && let Some(resource) = doc.resource(&image.id)
         {
-            let metadata = resource.metadata();
+            let metadata = resource.editorial(doc);
             let bitmap = metadata.get("bitmap").or_else(|| metadata["video"].get("poster"));
             if let Some(bitmap) = bitmap {
                 if source.mime == "image/svg+xml" {

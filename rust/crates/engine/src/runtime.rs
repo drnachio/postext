@@ -191,37 +191,17 @@ impl Engine {
         {
             return Err(Error::Configuration("invalid composition budgets".into()));
         }
-        let mut fonts = self.fonts.clone();
         let mut diagnostics = Vec::new();
-        if count > 0 {
-            // Publication faces shadow application faces with the same
-            // descriptors. Never add private fonts to the application set.
-            let cache = document.cached_fonts();
-            if let Some(known) = cache.get() {
-                fonts = known.clone();
-                job.send(Stage::Resources, count, Some(count))?;
-            } else {
-                fonts = FontLibrary::new();
-                for (index, entry) in document.fonts().iter().enumerate() {
-                    job.cancel.check()?;
-                    let mut descriptor = FontDescriptor::new(entry.family.clone()).style(entry.weight, entry.italic);
-                    descriptor.redistributable = entry.redistributable;
-                    if let Err(e) = document.file(&entry.file).and_then(|bytes| fonts.register(descriptor, bytes)) {
-                        if self.options.strict_fonts {
-                            return Err(e);
-                        }
-                        diagnostics.push(Diagnostic::warning("font-resource", format!("{}: {e}", entry.file)));
-                    }
-                    job.send(Stage::Resources, index + 1, Some(count))?;
-                }
-                // Never cache partial results. A stricter session may need
-                // to reject the same resource or retry a transient failure.
-                if diagnostics.is_empty() {
-                    fonts = cache.get_or_init(|| fonts).clone();
-                }
-            }
-            fonts.add_fallbacks(&self.fonts);
-        }
+        let fonts = if count == 0 {
+            self.fonts.clone()
+        } else {
+            // Keep each private family together, even across missing weights.
+            let mut project = document.resolve_fonts(self.options.strict_fonts, &mut diagnostics, |n| {
+                job.send(Stage::Resources, n, Some(count))
+            })?;
+            project.add_fallbacks(&self.fonts);
+            project
+        };
         Ok(Session {
             document,
             styles,
@@ -299,5 +279,36 @@ impl Session {
         job.send(Stage::Complete, result.page_count(), Some(result.page_count()))?;
         self.current = Some(result.clone());
         Ok(result)
+    }
+}
+
+impl Document {
+    /// Share the edition-scoped cache with logical publishers. Never
+    /// retain a partially loaded library after cancellation or failure.
+    pub(crate) fn resolve_fonts(
+        &self,
+        strict: bool,
+        diagnostics: &mut Vec<Diagnostic>,
+        mut progress: impl FnMut(usize) -> Result<()>,
+    ) -> Result<FontLibrary> {
+        let cache = self.cached_fonts();
+        if let Some(known) = cache.get() {
+            progress(self.fonts().len())?;
+            return Ok(known.clone());
+        }
+        let mut fonts = FontLibrary::new();
+        let start = diagnostics.len();
+        for (index, entry) in self.fonts().iter().enumerate() {
+            let mut descriptor = FontDescriptor::new(entry.family.clone()).style(entry.weight, entry.italic);
+            descriptor.redistributable = entry.redistributable;
+            if let Err(e) = self.file(&entry.file).and_then(|bytes| fonts.register(descriptor, bytes)) {
+                if strict {
+                    return Err(e);
+                }
+                diagnostics.push(Diagnostic::warning("font-resource", format!("{}: {e}", entry.file)));
+            }
+            progress(index + 1)?;
+        }
+        Ok(if diagnostics.len() == start { cache.get_or_init(|| fonts).clone() } else { fonts })
     }
 }

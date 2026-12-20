@@ -186,7 +186,7 @@ impl Writer<'_> {
                     if let Some(resource) =
                         s.source.outline.resource_key(key).and_then(|k| s.source.document.resource(k))
                     {
-                        self.review.resource(resource)?;
+                        self.review.resource(s.source.document, resource)?;
                     }
                     // Ask the shared resolver for the page position. Only
                     // a slot that varies with the folio becomes a field.

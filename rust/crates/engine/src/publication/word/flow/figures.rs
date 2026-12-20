@@ -16,7 +16,8 @@ struct Slot {
 }
 impl Slot {
     fn new(doc: &Document, res: &Resource, styles: &Styles, plain: bool) -> Self {
-        let spec = res.metadata();
+        let entry = res.editorial(doc);
+        let spec = entry.as_ref();
         let placement = |key: &str| res.placement(doc, key);
         let page = &styles.page;
         let dpi = page.dpi;
@@ -200,7 +201,7 @@ impl Writer<'_> {
         };
         let fraction = cell["image"]["width"].as_f64().filter(|w| *w > 0.).unwrap_or(1.).min(1.);
         let slot = Slot::new(doc, res, &self.styles, self.plain);
-        self.review.resource(res)?;
+        self.review.resource(doc, res)?;
         self.picture_run(doc, res, &slot.image, Some((width * fraction).max(1.)))
     }
     fn picture_run(&mut self, doc: &Document, res: &Resource, image: &Image, max: Option<f64>) -> Result<String> {
@@ -231,7 +232,7 @@ impl Writer<'_> {
     pub(super) fn figure(&mut self, s: &mut Story<'_>, id: BlockId, res: &Resource, explicit: bool) -> Result<()> {
         let heading = std::mem::take(&mut s.heading);
         s.in_resource = true;
-        self.review.resource(res)?;
+        self.review.resource(s.source.document, res)?;
         self.figures += 1;
         let doc = s.source.document;
         let settings = doc

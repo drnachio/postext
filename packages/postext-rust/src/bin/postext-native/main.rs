@@ -62,6 +62,11 @@ fn run(args: &Args, report: &mut Report) -> Result<()> {
         report.time(&args.command, start);
         return result;
     }
+    if args.command == "docx" && args.word_design() != "facsimile" {
+        let result = output::word::publish(&book, &document, None, args, report);
+        report.time(&args.command, start);
+        return result;
+    }
     if matches!(args.command.as_str(), "brf" | "pef") {
         let result = output::logical(&book, &document, args, report);
         report.time("braille", start);
@@ -90,6 +95,12 @@ fn run(args: &Args, report: &mut Report) -> Result<()> {
     report.layout(&view, &book, args)?;
     match args.command.as_str() {
         "info" => Ok(()),
+        "docx" => {
+            let start = Instant::now();
+            let result = output::word::publish(&book, view.document(), Some(&view), args, report);
+            report.time(&args.command, start);
+            result
+        }
         "jats" | "bits" => {
             let start = Instant::now();
             let result = output::scholarly::publish(&book, view.document(), Some(&view), args, report);

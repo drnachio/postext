@@ -453,3 +453,40 @@ fn delivery_packages_and_loose_manuscripts_include_an_in_process_pdf() {
     json(run(d, &["jats", "-", "--with-pdf", "-o", "same.pdf", "--json"], text), 1);
     assert!(!d.join("same.pdf").exists());
 }
+
+#[test]
+fn word_designs_are_binary_exports_and_only_facsimiles_paginate() {
+    use postext::engine::publication::word::WordDocument;
+    let tmp = tempdir().unwrap();
+    let dir = tmp.path();
+    let api = client(dir);
+    fs::write(dir.join("story.md"), "# Once\n\nBefore the storm.\n").unwrap();
+    for variant in ["semantic", "formatted", "facsimile"] {
+        let o = run(dir, &["docx", "story.md", "--variant", variant, "--offline", "--no-embed-fonts", "--json"], &[]);
+        let report = json(o, 0);
+        let output = &report["outputs"][0];
+        assert_eq!(output["variant"], variant);
+        assert_eq!(output["kind"], "docx");
+        assert_eq!(output["path"], "story.docx");
+        assert_eq!(output["pages"].is_number(), variant == "facsimile");
+        assert_eq!(report["timings"]["layout"].is_number(), variant == "facsimile");
+        let bytes = api.docx("story.md").variant(variant).embed_fonts(false).bytes().unwrap();
+        assert_eq!(bytes.len(), output["bytes"].as_u64().unwrap() as usize);
+        assert_eq!(bytes, fs::read(dir.join("story.docx")).unwrap());
+        assert!(!bytes.windows(6).any(|s| s == b".odttf"));
+        assert!(WordDocument::open(bytes).unwrap().export_id().is_some());
+        let defaults = api.docx("story.md").variant(variant).bytes().unwrap();
+        assert_eq!(defaults.windows(6).any(|s| s == b".odttf"), variant != "semantic");
+        assert!(WordDocument::open(defaults).unwrap().export_id().is_some());
+    }
+    let report = json(
+        run(dir, &["docx", "-", "--no-include-source", "--no-embed-fonts", "-o", "read.docx", "--json"], b"Read me."),
+        0,
+    );
+    assert_eq!(report["outputs"][0]["variant"], "formatted");
+    assert!(WordDocument::open(fs::read(dir.join("read.docx")).unwrap()).unwrap().export_id().is_none());
+    json(run(dir, &["docx", "story.md", "--variant", "book", "--json"], &[]), 2);
+    json(run(dir, &["docx", "story.md", "--no-include-souce", "--json"], &[]), 2);
+    json(run(dir, &["docx", "story.md", "--no-embed-fonts", "-o", "story.md", "--json"], &[]), 1);
+    assert_eq!(fs::read_to_string(dir.join("story.md")).unwrap(), "# Once\n\nBefore the storm.\n");
+}

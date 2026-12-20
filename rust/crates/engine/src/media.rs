@@ -135,7 +135,6 @@ impl ImageInfo {
 
 /// Intrinsic SVG dimensions in CSS pixels. A missing dimension can be
 /// inferred from a positive viewBox. DTDs and external entities are disabled.
-#[cfg(feature = "publication")]
 pub fn svg_size(bytes: &[u8]) -> Option<(f64, f64)> {
     let source = std::str::from_utf8(bytes).ok()?;
     let doc = roxmltree::Document::parse_with_options(

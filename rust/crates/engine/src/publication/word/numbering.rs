@@ -69,15 +69,20 @@ impl Writer<'_> {
                 left += marker + gap;
                 let hanging = if right { gap } else { marker + gap };
                 let mut run = String::new();
+                let face = self.fonts.select(
+                    pick("fontFamily").as_str().unwrap_or(&self.styles.body.text.family),
+                    pick("fontWeight").as_u64().unwrap_or(400).min(1000) as u16,
+                    pick("italic") == true,
+                );
                 if !plain {
-                    run.push_str(&fonts(pick("fontFamily").as_str().unwrap_or(&self.styles.body.text.family)));
+                    run.push_str(&fonts(face.name));
                 }
-                if !plain && pick("fontWeight").as_u64().unwrap_or_default() >= 600 {
+                if !plain && face.bold {
                     run.push_str("<w:b/><w:bCs/>");
                 } else {
                     run.push_str(r#"<w:b w:val="0"/><w:bCs w:val="0"/>"#);
                 }
-                if !plain && pick("italic") == true {
+                if !plain && face.italic {
                     run.push_str("<w:i/><w:iCs/>");
                 } else {
                     run.push_str(r#"<w:i w:val="0"/><w:iCs w:val="0"/>"#);

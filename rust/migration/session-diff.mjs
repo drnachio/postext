@@ -40,6 +40,13 @@ const sheet={...config,page:{cutLines:{enabled:true,bleed:9,markOffset:6,markLen
   chipStyles:[{id:'field',minWidth:{value:60,unit:'pt'}}]};
 const proof={conformance:['pdfa-2u','pdfua-1'],viewerActions:false,colorSpace:'grayscale'};
 const cases={
+  wordFonts:[[{...font[0],redistributable:true},'face'],[{...header[0],redistributable:true},'title'],
+    [{op:'open',config},'example'],[{op:'export',format:'docx'}],
+    [{op:'export',format:'docx',embedFonts:false}],compose,
+    [{op:'export',format:'docx-facsimile'}],[{op:'exportDiagnostics'}],
+    [{op:'export',format:'docx-semantic'}]],
+  wordBook:[font,header,[{op:'open'},'book'],[{op:'export',format:'docx'}],
+    compose,[{op:'export',format:'docx-facsimile'}]],
   word:[font,header,[{op:'open',config},'example'],
     [{op:'export',format:'docx-semantic'}],
     [{op:'export',format:'docx',word:{exportId:'review-X'}}],
@@ -96,6 +103,9 @@ for(const [id,markdown,settings] of citationPages){
 const suite={cases,inputs:Object.fromEntries(Object.entries(data).map(([k,v])=>[k,Buffer.from(v).toString('base64')]))};
 const reference=replay(addon,suite);
 const decode=item=>Buffer.from(item.base64,'base64');
+for (const index of [3,6]) assert.ok(decode(reference.wordFonts[index]).includes('word/fonts/font1.odttf'));
+for (const index of [4,8]) assert.equal(decode(reference.wordFonts[index]).includes('.odttf'),false);
+for (const index of [3,5]) assert.ok(decode(reference.wordBook[index]).includes('word/fonts/font1.odttf'));
 for (const index of [3,4,7]) assert.ok(decode(reference.word[index]).includes('customXml/item1.xml'));
 assert.equal(reference.word[5].failure,'layout');
 assert.equal(decode(reference.word[9]).includes('customXml/'),false);

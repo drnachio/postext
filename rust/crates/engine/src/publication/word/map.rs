@@ -11,7 +11,13 @@ pub(super) const NAMESPACE: &str = "https://postext.dev/ns/docx-map/1";
 // concatenating the book twice to derive the review ID and digest.
 const OFFSET: u64 = 0xcbf29ce484222325;
 fn fold(h: u64, s: &str) -> u64 {
-    s.bytes().fold(h, |h, b| (h ^ b as u64).wrapping_mul(0x100000001b3))
+    fold_bytes(h, s.as_bytes())
+}
+fn fold_bytes(h: u64, bytes: &[u8]) -> u64 {
+    bytes.iter().fold(h, |h, &b| (h ^ b as u64).wrapping_mul(0x100000001b3))
+}
+pub(super) fn hash_bytes(bytes: &[u8]) -> String {
+    format!("{:016x}", fold_bytes(OFFSET, bytes))
 }
 pub(super) fn hash(s: &str) -> String {
     format!("{:016x}", fold(OFFSET, s))
@@ -20,7 +26,7 @@ pub(super) fn guid(s: &str) -> String {
     let raw = format!("{}{}", hash(s), hash(&format!("{s}\0guid"))).to_ascii_uppercase();
     format!("{{{}-{}-{}-{}-{}}}", &raw[..8], &raw[8..12], &raw[12..16], &raw[16..20], &raw[20..])
 }
-fn base36(mut n: usize) -> String {
+pub(super) fn base36(mut n: usize) -> String {
     let mut buf = Vec::new();
     loop {
         buf.push(char::from_digit((n % 36) as u32, 36).unwrap());
@@ -129,12 +135,17 @@ impl Log {
     pub fn new(enabled: bool) -> Self {
         Self { enabled, ..Self::default() }
     }
-    pub fn resource(&mut self, resource: &crate::Resource) -> Result<()> {
+    pub fn resource(&mut self, doc: &crate::Document, resource: &crate::Resource) -> Result<()> {
         if self.enabled {
-            let item = self.resources.entry(resource.id()).or_insert_with(|| resource.metadata().clone());
-            if item != resource.metadata() {
+            let value = resource.editorial(doc);
+            if let Some(item) = self.resources.get(resource.id()) {
+                if item == value.as_ref() {
+                    return Ok(());
+                }
+
                 return Err(Error::Configuration(format!("conflicting Word review resource {}", resource.id())));
             }
+            self.resources.insert(resource.id().into(), value.into_owned());
         }
         Ok(())
     }

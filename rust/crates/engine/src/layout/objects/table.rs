@@ -230,7 +230,8 @@ pub(super) fn table(
 
 fn fit_image(plan: &Plan<'_>, value: &Value, width: f64, align: Alignment) -> Option<Image> {
     let key = value["resourceId"].as_str()?;
-    let spec = plan.doc.resource(key)?.metadata();
+    let entry = plan.doc.resource(key)?.editorial(plan.doc);
+    let spec = entry.as_ref();
     if !matches!(spec["kind"].as_str(), Some("bitmap" | "svg")) {
         return None;
     }

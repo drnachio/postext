@@ -12,6 +12,7 @@ postext-native COMMAND INPUT... [OPTIONS]
   images [--pages SET]           Write pages to a folder
   pdf                            Publish a tagged or press-ready PDF
   html | epub | scorm            Publish a fixed or reflowable book
+  docx                           Export an editable Word document
   jats | bits                    Export XML, figure files or a delivery archive
   brf | pef                      Transcribe a logical edition without print layout
 
@@ -27,6 +28,7 @@ Use -o PATH or -o - for the publication on stdout. --json appends a report.
 --format brf|pef  --code ueb|es|fr  --grade 1|2  --cells N  --lines N
 --math-code nemeth|latex  --duplex  --date YYYY-MM-DD
 --tag-set publishing|archiving|authoring  --jats-version 1.4|1.3  --bits-version 2.2|2.1
+--variant semantic|formatted|facsimile (docx)  --no-embed-fonts  --no-include-source
 --citation-style configured|numbered (default configured)
 --profile none|pmc|scielo  --math mathml+tex|mathml|tex  --references both|element|mixed
 --figures original|png|tiff  --asset-dir DIR  --package zip|pmc|meca
@@ -77,6 +79,7 @@ fn option(command: &str, key: &str) -> Option<Kind> {
             | "description" | "date" | "rights",
         ) => Some(Value),
         ("pdf", "outlines" | "accessible" | "viewer-actions" | "page-negative") => Some(Flag),
+        ("docx", "embed-fonts" | "include-source") => Some(Flag),
         ("jats" | "bits", "with-pdf") => Some(Flag),
         ("image", "page") | ("images", "pages" | "pattern") => Some(Value),
         ("image" | "images", "format" | "dpi" | "quality") => Some(Value),
@@ -122,6 +125,7 @@ impl Args {
                 | "scorm"
                 | "brf"
                 | "pef"
+                | "docx"
                 | "jats"
                 | "bits"
         ) {
@@ -186,7 +190,13 @@ impl Args {
             }
             out.fail_on = names;
         }
+        if command == "docx" && !matches!(out.word_design(), "semantic" | "formatted" | "facsimile") {
+            return Err(Failure::usage("Expected --variant semantic, formatted or facsimile"));
+        }
         Ok(out)
+    }
+    pub fn word_design(&self) -> &str {
+        self.get("variant").unwrap_or("formatted")
     }
     pub fn get(&self, key: &str) -> Option<&str> {
         self.values.get(key)?.last().map(String::as_str)

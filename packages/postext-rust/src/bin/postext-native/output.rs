@@ -1,5 +1,6 @@
 pub mod pdf;
 pub mod scholarly;
+pub mod word;
 use crate::{
     Args, Failure, Report, Result,
     input::{self, Book},
@@ -53,6 +54,9 @@ fn file(args: &Args, report: &mut Report, path: &Path, kind: &str, bytes: &[u8],
     }
     write(path, bytes)?;
     let mut record = json!({"kind":kind,"path":path,"bytes":bytes.len()});
+    if kind == "docx" {
+        record["variant"] = args.word_design().into();
+    }
     if let Some(count) = pages {
         record["pages"] = count.into();
     }

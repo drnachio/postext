@@ -423,6 +423,18 @@ fn colrv1_glyph_painting() {
 }
 
 #[test]
+fn nominal_advances_do_not_include_pair_adjustments() {
+    let bytes: Arc<[u8]> = fixture("packages/postext-cli/fonts/EBGaramond-400.ttf").into();
+    let raw = ttf_parser::Face::parse(&bytes, 0).unwrap();
+    let face = PreparedFace::new(bytes.clone(), 0, &[]).unwrap();
+    for c in "AV fi".chars() {
+        let id = raw.glyph_index(c).unwrap();
+        assert_eq!(face.nominal_advance(c), raw.glyph_hor_advance(id));
+    }
+    assert_eq!(face.nominal_advance('\u{10ffff}'), None);
+}
+
+#[test]
 fn prepared_tables_are_shared_until_a_handle_changes_its_axes() {
     let bytes: Arc<[u8]> =
         fixture("packages/postext-pdf/src/__tests__/fixtures/variable/roboto-flex-subset.ttf").into();

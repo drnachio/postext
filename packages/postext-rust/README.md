@@ -104,7 +104,7 @@ and only discovers relative pictures below each Markdown file's directory.
 Use a project and a resource provider for other access policies.
 
 The initial commands are `info`, `check`, `pack`, `unpack`, `image`,
-`images`, `pdf`, `html`, `epub`, `scorm`, `jats`, `bits`, `brf` and `pef`. Single pages support SVG, PNG, JPEG
+`images`, `pdf`, `html`, `epub`, `scorm`, `jats`, `bits`, `docx`, `brf` and `pef`. Single pages support SVG, PNG, JPEG
 and lossless WebP. HTML and EPUB default to fixed pages. SCORM defaults
 to reflowable 2004. See `--help` for options. The native command set is
 under development. It rejects unsupported flags with exit status 2. A
@@ -113,6 +113,18 @@ failed operation returns 1. A problem selected by `--strict` or
 prints the command report. When combined with `-o -`, the report follows
 the raw bytes, as required by the existing clients. Omit `--json` when
 piping an artifact directly to a file.
+
+Use `postext-native docx book.postext --variant formatted -o book.docx` for
+an editable book. `semantic` uses neutral styles. `facsimile` first
+composes the pages and places editable objects on them. Only this last
+design reports a layout stage. By default a review copy includes original
+chapter sources and resource descriptions, including nonprinting text.
+Use `--no-include-source` when distributing a reading copy. This does
+not remove visible text or document properties. Use `--no-embed-fonts`
+to omit font binaries. Semantic files never embed them. The other
+designs use permitted static TrueType faces available to the session.
+See the [in-memory Word API](../../rust/crates/engine/README.md#select-word-fonts-in-memory)
+for the two permission checks.
 
 Use `postext-native pdf book.postext --pdfa 2u --pdfua 1 -o book.pdf`
 or supply press settings with `--pdfx x4 --profile fogra39`. The latter

@@ -85,7 +85,7 @@ impl Writer<'_> {
             if let Some(n) = element["fontWeight"].as_u64() {
                 style.text.weight = n.min(1000) as u16;
             }
-            let r = styles::text_style(&style.text, self.styles.page.dpi);
+            let r = styles::text_style(&style.text, self.styles.page.dpi, &self.fonts);
             for part in value.split_inclusive(['\u{1}', '\u{2}']) {
                 text_run(&mut runs, part.trim_end_matches(['\u{1}', '\u{2}']), &r)?;
                 if part.ends_with('\u{1}') {

@@ -1,5 +1,5 @@
-//! Page-anchored, editable fixed-grid tables. Absolute cell boundaries
-//! are rounded once, so adjacent cells cannot accumulate rounding error.
+//! Page-anchored, editable fixed-grid tables. Round the page anchor and
+//! cumulative offsets inside the table separately, as Word does.
 use super::{
     PageWriter, Result,
     text::{Content, paragraph},
@@ -30,7 +30,8 @@ fn grid(mut boundaries: Vec<f64>, dpi: f64) -> Vec<i64> {
         }
         previous = i;
     }
-    boundaries.into_iter().map(|n| twips(n, dpi)).collect()
+    let origin = boundaries[0];
+    boundaries.into_iter().map(|n| twips(n - origin, dpi)).collect()
 }
 
 fn borders(xml: &mut String, t: &Table, cell: &Cell, row: usize, dpi: f64) -> Result<()> {
@@ -126,7 +127,7 @@ impl PageWriter<'_, '_> {
             _ => None,
         }) {
             if let Some(res) = self.view.document().resource(id) {
-                self.writer.review.resource(res)?;
+                self.writer.review.resource(self.view.document(), res)?;
             }
             let block = format!("r{id}:cell:{}:{}", c.row, c.column);
             let target = json!({"kind":"resource","resourceId":id,"field":"cell","row":c.row,"col":c.column});
@@ -177,9 +178,9 @@ impl PageWriter<'_, '_> {
         }
         let xs = grid(xs, self.dpi);
         let ys = grid(ys, self.dpi);
-        let x = xs[0];
-        let y = ys[0];
-        let w = xs[t.columns] - x;
+        let x = twips(t.bounds.x, self.dpi);
+        let y = twips(t.bounds.y, self.dpi);
+        let w = xs[t.columns];
         let mut xml = format!(
             r#"<w:tbl><w:tblPr><w:tblpPr w:leftFromText="0" w:rightFromText="0" w:topFromText="0" w:bottomFromText="0" w:vertAnchor="page" w:horzAnchor="page" w:tblpX="{x}" w:tblpY="{y}"/><w:tblOverlap w:val="overlap"/><w:tblW w:w="{w}" w:type="dxa"/><w:tblInd w:w="{x}" w:type="dxa"/><w:tblBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar>{MARGINS}</w:tblCellMar><w:tblLook w:val="0000"/></w:tblPr><w:tblGrid>"#
         );

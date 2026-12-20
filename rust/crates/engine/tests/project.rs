@@ -284,3 +284,52 @@ fn metadata_overlays_follow_the_source_without_changing_ranges_or_bundled_files(
     assert_eq!(original.parse(0)?.front.metadata["title"], "Printed");
     Ok(())
 }
+
+#[test]
+fn expand_bundle_media_without_rewriting_original_metadata() -> Result<()> {
+    let mut entries = files(
+        json!({"version":1,"id":"media","name":"Media","markdown":"a.md",
+        "resources":[
+            {"id":"logo","typeId":"figure","file":"a.SVG","kind":"svg","pdfFile":"a.ai","inlineFonts":false,
+             "createdAt":120,"updatedAt":130,"custom":{"a":4}},
+            {"id":"spot","typeId":"figure","file":"scan.JPG","kind":"bitmap","width":120,"height":80,
+             "fileResolution":90,"resolution":300,"printFile":"scan.tif","altText":"Sea"},
+            {"id":"video","typeId":"figure","kind":"video","file":"intro.m4v","poster":"frame.png",
+             "video":{"autoplay":false},"width":420,"height":210},
+            {"id":"missing","typeId":"figure","file":"lost.png","kind":"bitmap"},
+            {"id":"inline","typeId":"figure","kind":"svg","svg":{"width":11,"height":21,"fileId":"embedded"}}
+        ]}),
+        &[("a.md", "A.")],
+    );
+    entries.insert(
+        "a.SVG".into(),
+        Arc::from(br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 21"/>"#.as_slice()),
+    );
+    let doc = OpenOptions::default().from_provider(Arc::new(entries))?;
+    let saved = doc.file("preset.json")?;
+    let value = |id| doc.resource(id).unwrap().editorial(&doc);
+    let logo = value("logo");
+    assert_eq!(logo["svg"], json!({"width":42,"height":21,"fileId":"a.SVG","pdfFileId":"a.ai","inlineFonts":false}));
+    assert_eq!(logo["createdAt"], 120);
+    assert_eq!(logo["updatedAt"], 130);
+    assert_eq!(logo["custom"]["a"], 4);
+    assert!(logo.get("file").is_none());
+    let spot = value("spot");
+    assert_eq!(
+        spot["bitmap"],
+        json!({"width":120,"height":80,"fileId":"scan.JPG","format":"jpeg","fileResolution":90,
+        "resolution":300,"printFileId":"scan.tif","printFormat":"tiff"})
+    );
+    assert_eq!(spot["altText"], "Sea");
+    let video = value("video");
+    assert_eq!(
+        video["video"],
+        json!({"source":"file","autoplay":false,"fileId":"intro.m4v","format":"mp4",
+        "poster":{"fileId":"frame.png","format":"png","width":420,"height":210}})
+    );
+    assert_eq!(value("missing")["bitmap"], json!({"fileId":"lost.png","width":0,"height":0,"format":"png"}));
+    assert!(matches!(value("inline"), std::borrow::Cow::Borrowed(_)));
+    assert_eq!(doc.resource("logo").unwrap().metadata()["file"], "a.SVG");
+    assert_eq!(doc.file("preset.json")?, saved);
+    Ok(())
+}

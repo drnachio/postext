@@ -6,6 +6,7 @@
 //! a copy with readers who should not receive the source.
 mod fixed;
 mod flow;
+mod fonts;
 mod furniture;
 mod inline;
 mod map;
@@ -45,9 +46,11 @@ impl Default for Options {
 
 struct Writer<'a> {
     styles: Arc<Styles>,
+    fonts: fonts::Plan,
     plain: bool,
     fixed: bool,
     meta: Metadata,
+    explicit_language: bool,
     options: &'a ExportOptions,
     body: String,
     notes: String,
@@ -76,6 +79,8 @@ pub(super) fn publish(
     job: &mut Job<'_>,
 ) -> Result<Publication> {
     let mut writer = Writer::new(source.document(), source.chapter(0), format, options)?;
+    let styles = writer.styles.clone();
+    writer.plan_fonts(source.document(), &styles, source.fonts, job.cancel)?;
     writer.flow(source, job)?;
     let bytes = writer.pack(&source.document().chapters().collect::<Vec<_>>(), job)?;
     Ok(Publication { format, bytes, files: vec![], diagnostics: writer.warnings })
@@ -112,6 +117,9 @@ pub(super) fn placed(volumes: &[Snapshot], options: &ExportOptions, job: &mut Jo
         }
     }
     let mut writer = Writer::new(first.document(), first.chapter(0), format, options)?;
+    for view in volumes {
+        writer.plan_fonts(view.document(), view.styles(), Some(view.fonts()), job.cancel)?;
+    }
     writer.pages(volumes, job)?;
     let bytes = writer.pack(&chapters, job)?;
     Ok(Publication { format, bytes, files: vec![], diagnostics: writer.warnings })
@@ -124,9 +132,13 @@ impl<'a> Writer<'a> {
         let styles = doc.resolved_styles()?;
         Ok(Self {
             styles,
+            fonts: fonts::Plan::default(),
             plain: format == Format::DocxSemantic,
             fixed: format == Format::DocxFacsimile,
             meta,
+            explicit_language: !options.metadata.language.trim().is_empty()
+                || doc.config()["locale"].as_str().is_some_and(|s| !s.is_empty())
+                || fm["lang"].as_str().is_some_and(|s| !s.is_empty()),
             options,
             body: String::new(),
             notes: String::new(),

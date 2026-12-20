@@ -974,9 +974,46 @@ The cells in a physical table are also available directly through
 Inspect `Publication::diagnostics` before delivery. The current flow
 writer retains pipe tables as editable Markdown, matching the original
 source review convention. Complex resources and unsupported constructs
-can remain as source with a diagnostic. Font files are not included in
-these copies. See [Word controls](../../migration/CONFORMANCE.md#editable-word-manuscripts)
+can remain as source with a diagnostic. See [Word controls](../../migration/CONFORMANCE.md#editable-word-manuscripts)
 for the scope of the comparison.
+
+### Select Word fonts in memory
+
+Use `Session::manuscript` for a book with application and project faces.
+It borrows the session's resolved library and reuses a snapshot's parsed
+source when one exists. A standalone `Document::manuscript` uses project
+fonts when exporting the formatted design. Use `Manuscript::with_fonts`
+to supply an already resolved library instead.
+
+```rust
+use postext_engine::{Document, Engine, FontDescriptor, Format};
+
+fn review(data: &[u8]) -> postext_engine::Result<Vec<u8>> {
+    let mut engine = Engine::new();
+    let mut body = FontDescriptor::new("EB Garamond");
+    // Only opt in after checking that the licence permits distribution.
+    body.redistributable = true;
+    engine.register_font(body, data)?;
+    let session = engine.session(Document::markdown("An evening walk."))?;
+    let package = session.manuscript()?.export(Format::Docx)?;
+    for warning in &package.diagnostics {
+        eprintln!("{}", warning.message);
+    }
+    Ok(package.bytes)
+}
+```
+
+`ExportOptions::embed_fonts` defaults to true for the formatted and
+facsimile writers. Set it to false to use family references only. The
+neutral design never embeds fonts. Registration alone grants no permission
+to distribute a face. Each embedded face needs an affirmative descriptor
+and permission for editable outline embedding in the font itself.
+The writer checks the selected collection index and writes the entire
+static TrueType face, including when subsetting is prohibited. It preserves
+the original licence records and flags. Private families may name a
+permitted fallback. Check diagnostics for withheld, preview-only, CFF
+and variable faces. A conflicting family and slot in multiple volumes
+fails the export. No operating-system font directories are searched.
 
 ### Export measured pages to Word
 
@@ -986,6 +1023,13 @@ page-sized sections. Color, direction, baselines, spacing and font
 selection derive from the measured runs. Opening a document in Word
 can still substitute a missing font. Use the same fonts while checking
 proofs. The layout and the returned bytes stay in memory.
+
+When an embedded face supplies reliable nominal advances, the writer
+distributes the difference between these advances and each composed
+run's width in whole twips. It carries fractions down the line and
+disables a second pass of pair kerning on those runs. Joining scripts,
+combining marks and upright vertical text keep the reader's shaping.
+The review map continues to use the logical text in UTF-16 units.
 
 ```rust
 use postext_engine::{CancellationToken, ExportOptions, Format, Snapshot};

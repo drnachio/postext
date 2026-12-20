@@ -37,13 +37,13 @@ impl Writer<'_> {
         let padding = if self.plain { 4. * dpi / 72. } else { dim(&spec["cellPadding"], dpi, px[0], 0.).max(0.) };
         let style = Style { spec, ids, px, pitch, padding, dpi, plain: self.plain };
         if !self.table_styles.contains_key(&style.ids[0]) {
-            self.table_styles.insert(style.ids[0].clone(), style.definitions(id, &body.family)?);
+            self.table_styles.insert(style.ids[0].clone(), style.definitions(id, &body.family, &self.fonts)?);
         }
         Ok(style)
     }
 }
 impl Style {
-    fn definitions(&self, id: &str, default: &str) -> Result<String> {
+    fn definitions(&self, id: &str, default: &str, plan: &super::super::super::fonts::Plan) -> Result<String> {
         let mut out = String::new();
         let label = if id.is_empty() { String::new() } else { format!(": {}", Xml(id)) };
         for i in 0..=1 {
@@ -59,8 +59,19 @@ impl Style {
             } else if !self.plain {
                 props.push_str("<w:spacing");
             }
+            let key = if header { "headerFontFamily" } else { "bodyFontFamily" };
+            let weight = if header && self.spec["headerBold"] == true { 700 } else { 400 };
+            let selected = plan.select(
+                self.spec[key].as_str().unwrap_or(default),
+                weight,
+                header && self.spec["headerItalic"] == true,
+            );
+            let half = (self.px[i] * 144. / self.dpi).round() as i64;
             if !self.plain {
-                write!(props, r#" w:line="{}" w:lineRule="exact""#, self.pitch[i])?;
+                let (line, rule) = plan
+                    .multiple(selected.name, half, self.pitch[i])
+                    .map_or((self.pitch[i], "exact"), |value| (value, "auto"));
+                write!(props, r#" w:line="{line}" w:lineRule="{rule}""#)?;
             }
             if !props.is_empty() {
                 props.push_str("/>");
@@ -70,8 +81,7 @@ impl Style {
             }
             let mut run = String::new();
             if !self.plain {
-                let key = if header { "headerFontFamily" } else { "bodyFontFamily" };
-                run.push_str(&fonts(self.spec[key].as_str().unwrap_or(default)));
+                run.push_str(&fonts(selected.name));
             }
             if header {
                 if self.plain || self.spec["headerBold"] == true {
@@ -97,7 +107,7 @@ impl Style {
                     hex(&self.spec[if header { "headerColor" } else { "bodyColor" }])
                 )?;
             }
-            run.push_str(&size((self.px[i] * 144. / self.dpi).round() as i64));
+            run.push_str(&size(half));
             write!(
                 out,
                 r#"<w:style w:type="paragraph" w:styleId="{}" w:customStyle="1"><w:name w:val="Postext Table{name}{label}"/><w:basedOn w:val="{parent}"/><w:qFormat/>"#,

@@ -153,7 +153,7 @@ impl std::fmt::Debug for FontFace {
     }
 }
 
-const MAX_FACE_BYTES: usize = 128 << 20;
+pub(crate) const MAX_FACE_BYTES: usize = 128 << 20;
 
 fn sfnt(input: Arc<[u8]>) -> Result<Arc<[u8]>> {
     if input.len() > MAX_FACE_BYTES {

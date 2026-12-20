@@ -163,7 +163,7 @@ pub fn export(session: &Session, req: &Value) -> Result<Publication> {
         return scholarly::export(session, *format, options, s, &token);
     }
     if format.supports_manuscript() && session.snapshot().is_none() {
-        return session.document().manuscript()?.export_with(*format, &options, &token, |_| {});
+        return session.manuscript()?.export_with(*format, &options, &token, |_| {});
     }
     view(session)?.export_with(*format, &options, &token, |_| {})
 }

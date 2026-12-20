@@ -1,5 +1,6 @@
 //! Position editable DrawingML text boxes, native tables and images on a
 //! page-sized section. Only the anchor paragraph participates in Word flow.
+mod fit;
 mod runs;
 mod shape;
 pub(super) mod styles;

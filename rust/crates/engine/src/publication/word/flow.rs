@@ -299,85 +299,106 @@ impl Writer<'_> {
         last: bool,
         notes: bool,
     ) -> Result<()> {
-        if !last {
-            self.body.push_str(r#"<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/><w:ind w:firstLine="0"/><w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr>"#);
-        }
-        self.body.push_str("<w:sectPr>");
-        let opener = chapter == 0
-            && title.is_some()
-            && self.styles.headings.first().is_some_and(|h| h.span || h.break_before != crate::style::PageBreak::Auto);
-        let mut start = String::new();
-        if notes {
-            let conf = &self.styles.settings["footnotes"];
-            let restart = match conf["numbering"].as_str() {
-                Some("page") if conf["placement"] != "chapterEnd" => "eachPage",
-                Some("chapter" | "page") => "eachSect",
-                _ => "continuous",
-            };
-            let format = match conf["numberFormat"].as_str() {
-                Some("symbols") => "chicago",
-                Some("lower-roman") => "lowerRoman",
-                Some("upper-roman") => "upperRoman",
-                Some("lower-alpha") => "lowerLetter",
-                Some("upper-alpha") => "upperLetter",
-                _ => "",
-            };
-            start.push_str("<w:footnotePr>");
-            if !format.is_empty() {
-                write!(start, r#"<w:numFmt w:val="{format}"/>"#)?;
+        // Word balances columns above a continuous section break.
+        // Leave an empty single-column section on this same page. A
+        // trailing table must keep its own row heights and spans.
+        const MARK: &str = r#"<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/><w:ind w:firstLine="0"/><w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr>"#;
+        let level =
+            !self.plain && self.styles.page.columns > 1 && self.styles.page.balance && !self.body.ends_with("</w:tbl>");
+        for continuous in [false, true] {
+            if continuous && !level {
+                break;
             }
-            write!(start, r#"<w:numStart w:val="1"/><w:numRestart w:val="{restart}"/></w:footnotePr>"#)?;
-        }
-        if chapter > 0 {
-            let kind = if !self.plain
-                && self.styles.headings.first().is_some_and(|h| h.break_before == crate::style::PageBreak::Odd)
-            {
-                "oddPage"
+            let paragraph = !last || level && !continuous;
+            if paragraph {
+                self.body.push_str(MARK);
+            } else if continuous {
+                self.body.push_str(MARK);
+                self.body.push_str("</w:pPr></w:p>");
+            }
+            self.body.push_str("<w:sectPr>");
+            let opener = !continuous
+                && chapter == 0
+                && title.is_some()
+                && self
+                    .styles
+                    .headings
+                    .first()
+                    .is_some_and(|h| h.span || h.break_before != crate::style::PageBreak::Auto);
+            let mut start = String::new();
+            if notes {
+                let conf = &self.styles.settings["footnotes"];
+                let restart = match conf["numbering"].as_str() {
+                    Some("page") if conf["placement"] != "chapterEnd" => "eachPage",
+                    Some("chapter" | "page") if !continuous => "eachSect",
+                    _ => "continuous",
+                };
+                let format = match conf["numberFormat"].as_str() {
+                    Some("symbols") => "chicago",
+                    Some("lower-roman") => "lowerRoman",
+                    Some("upper-roman") => "upperRoman",
+                    Some("lower-alpha") => "lowerLetter",
+                    Some("upper-alpha") => "upperLetter",
+                    _ => "",
+                };
+                start.push_str("<w:footnotePr>");
+                if !format.is_empty() {
+                    write!(start, r#"<w:numFmt w:val="{format}"/>"#)?;
+                }
+                write!(start, r#"<w:numStart w:val="1"/><w:numRestart w:val="{restart}"/></w:footnotePr>"#)?;
+            }
+            if continuous {
+                start.push_str(r#"<w:type w:val="continuous"/>"#);
+            } else if chapter > 0 {
+                let parity = self.styles.settings["headings"]["levels"]
+                    .as_array()
+                    .and_then(|levels| levels.iter().find(|h| h["level"] == 1))
+                    .and_then(|h| h["breakBefore"]["parity"].as_str());
+                let kind =
+                    if !self.plain && matches!(parity, Some("odd" | "always-odd")) { "oddPage" } else { "nextPage" };
+                write!(start, r#"<w:type w:val="{kind}"/>"#)?;
+            }
+            if self.plain {
+                self.body.push_str(r#"<w:footerReference w:type="default" r:id="rIdFtr1"/>"#);
+                self.body.push_str(&start);
+                self.body.push_str(r#"<w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1417" w:right="1417" w:bottom="1417" w:left="1417" w:header="709" w:footer="709" w:gutter="0"/><w:cols w:space="720"/>"#);
             } else {
-                "nextPage"
-            };
-            write!(start, r#"<w:type w:val="{kind}"/>"#)?;
-        }
-        if self.plain {
-            self.body.push_str(r#"<w:footerReference w:type="default" r:id="rIdFtr1"/>"#);
-            self.body.push_str(&start);
-            self.body.push_str(r#"<w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1417" w:right="1417" w:bottom="1417" w:left="1417" w:header="709" w:footer="709" w:gutter="0"/><w:cols w:space="720"/>"#);
-        } else {
-            self.furniture_refs(title.unwrap_or_default(), meta, opener)?;
-            self.body.push_str(&start);
-            let page = &self.styles.page;
-            let t = |px| twips(px, page.dpi);
-            let m = page.margins;
-            write!(
-                self.body,
-                r#"<w:pgSz w:w="{}" w:h="{}"/><w:pgMar w:top="{}" w:right="{}" w:bottom="{}" w:left="{}" w:header="{}" w:footer="{}" w:gutter="0"/>"#,
-                t(page.width),
-                t(page.height),
-                t(m.top),
-                t(m.right),
-                t(m.bottom),
-                t(m.left),
-                t(m.top / 2.),
-                t(m.bottom / 2.)
-            )?;
-            if page.columns > 1 {
-                write!(self.body, r#"<w:cols w:num="{}" w:space="{}"/>"#, page.columns, t(page.gutter))?;
-            } else {
-                self.body.push_str(r#"<w:cols w:space="720"/>"#);
+                self.furniture_refs(title.unwrap_or_default(), meta, opener)?;
+                self.body.push_str(&start);
+                let page = &self.styles.page;
+                let t = |px| twips(px, page.dpi);
+                let m = page.margins;
+                write!(
+                    self.body,
+                    r#"<w:pgSz w:w="{}" w:h="{}"/><w:pgMar w:top="{}" w:right="{}" w:bottom="{}" w:left="{}" w:header="{}" w:footer="{}" w:gutter="0"/>"#,
+                    t(page.width),
+                    t(page.height),
+                    t(m.top),
+                    t(m.right),
+                    t(m.bottom),
+                    t(m.left),
+                    t(m.top / 2.),
+                    t(m.bottom / 2.)
+                )?;
+                if page.columns > 1 && !continuous {
+                    write!(self.body, r#"<w:cols w:num="{}" w:space="{}"/>"#, page.columns, t(page.gutter))?;
+                } else {
+                    self.body.push_str(r#"<w:cols w:space="720"/>"#);
+                }
+                if opener {
+                    self.body.push_str("<w:titlePg/>");
+                }
+                if page.writing.vertical() {
+                    self.body.push_str(r#"<w:textDirection w:val="tbRl"/>"#);
+                }
+                if self.styles.body.rtl {
+                    self.body.push_str("<w:bidi/>");
+                }
             }
-            if opener {
-                self.body.push_str("<w:titlePg/>");
+            self.body.push_str(r#"<w:docGrid w:linePitch="360"/></w:sectPr>"#);
+            if paragraph {
+                self.body.push_str("</w:pPr></w:p>");
             }
-            if page.writing.vertical() {
-                self.body.push_str(r#"<w:textDirection w:val="tbRl"/>"#);
-            }
-            if self.styles.body.rtl {
-                self.body.push_str("<w:bidi/>");
-            }
-        }
-        self.body.push_str(r#"<w:docGrid w:linePitch="360"/></w:sectPr>"#);
-        if !last {
-            self.body.push_str("</w:pPr></w:p>");
         }
         Ok(())
     }

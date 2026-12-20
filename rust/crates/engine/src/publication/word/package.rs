@@ -131,28 +131,43 @@ impl Writer<'_> {
         if !self.fixed && !self.plain && self.styles.page.mirror {
             settings.push_str("<w:mirrorMargins/>");
         }
-        settings.push_str(r#"<w:defaultTabStop w:val="720"/><w:autoHyphenation w:val="false"/>"#);
+        if !self.fonts.empty() {
+            settings.push_str("<w:embedTrueTypeFonts/>");
+        }
+        let hyphenate = !self.plain && !self.fixed && self.styles.body.hyphenate;
+        write!(settings, r#"<w:defaultTabStop w:val="720"/><w:autoHyphenation w:val="{hyphenate}"/>"#)?;
         if !self.fixed && !self.plain {
             settings.push_str("<w:evenAndOddHeaders/>");
         }
         settings.push_str(r#"<w:characterSpacingControl w:val="doNotCompress"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/>"#);
-        if self.fixed {
-            for name in [
-                "overrideTableStyleFontSizeAndJustification",
-                "enableOpenTypeFeatures",
-                "doNotFlipMirrorIndents",
-                "differentiateMultirowTableHeaders",
-            ] {
-                write!(
-                    settings,
-                    r#"<w:compatSetting w:name="{name}" w:uri="http://schemas.microsoft.com/office/word" w:val="1"/>"#
-                )?;
+        for name in [
+            "overrideTableStyleFontSizeAndJustification",
+            "enableOpenTypeFeatures",
+            "doNotFlipMirrorIndents",
+            "differentiateMultirowTableHeaders",
+        ] {
+            if name == "enableOpenTypeFeatures" && !self.fixed {
+                continue;
             }
+            write!(
+                settings,
+                r#"<w:compatSetting w:name="{name}" w:uri="http://schemas.microsoft.com/office/word" w:val="1"/>"#
+            )?;
         }
         settings.push_str("</w:compat><w:doNotAutoCompressPictures/>");
         pkg.part("Settings", "settings", "settings.xml", "settings", &settings)?;
         pkg.part("WebSettings", "webSettings", "webSettings.xml", "webSettings", "<w:optimizeForBrowser/>")?;
-        pkg.part("FontTable", "fontTable", "fontTable.xml", "fonts", "")?;
+        let mut font_rels = Relationships::default();
+        let font_table = self.fonts.take_parts(job.cancel, |i, data| {
+            let path = format!("fonts/font{i}.odttf");
+            font_rels.add(&i.to_string(), "font", &path)?;
+            pkg.archive.add(&format!("word/{path}"), data, 6)
+        })?;
+        if !font_table.is_empty() {
+            pkg.types.push_str(r#"<Default Extension="odttf" ContentType="application/vnd.openxmlformats-officedocument.obfuscatedFont"/>"#);
+            pkg.archive.add("word/_rels/fontTable.xml.rels", font_rels.finish(), 6)?;
+        }
+        pkg.part("FontTable", "fontTable", "fontTable.xml", "fonts", &font_table)?;
         if !self.list_starts.is_empty() {
             pkg.part("Numbering", "numbering", "numbering.xml", "numbering", &self.numbering()?)?;
         }

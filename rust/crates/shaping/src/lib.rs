@@ -102,6 +102,17 @@ impl PreparedFace {
         }
         Some(Self(Arc::new(FaceData { face, _bytes: bytes })))
     }
+    /// Nominal horizontal advance in font units, before shaping, ligatures
+    /// or pair adjustments. A missing character is distinct from a glyph
+    /// with zero advance. Reuses this instance's parsed cmap and hmtx.
+    pub fn nominal_advance(&self, character: char) -> Option<u16> {
+        let face = self.view();
+        let id = face.glyph_index(character)?;
+        if id.0 == 0 {
+            return None;
+        }
+        face.glyph_hor_advance(id)
+    }
     fn view(&self) -> &rustybuzz::Face<'_> {
         &self.0.face
     }

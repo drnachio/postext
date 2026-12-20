@@ -1,7 +1,9 @@
 //! Immutable publications, edition selection and explicit resource access.
 #[cfg(not(target_arch = "wasm32"))]
 mod directory;
+mod entries;
 mod files;
+pub(crate) use entries::media_entry;
 mod layers;
 mod locale;
 pub(crate) use locale::label_key;

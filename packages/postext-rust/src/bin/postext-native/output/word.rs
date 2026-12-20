@@ -1,0 +1,28 @@
+//! Word design selection and output only. The engine owns OOXML and review data.
+use super::{file, settings};
+use crate::{Args, Failure, Report, Result, input::Book};
+use postext::engine::{CancellationToken, Document, Format, Snapshot};
+use std::path::Path;
+
+pub fn publish(book: &Book, doc: &Document, view: Option<&Snapshot>, args: &Args, report: &mut Report) -> Result<()> {
+    let mut options = settings(args)?;
+    options.word.include_source = args.get("include-source") != Some("false");
+    let cancel = CancellationToken::new();
+    let result = match (args.word_design(), view) {
+        ("facsimile", Some(view)) => view.export_with(Format::DocxFacsimile, &options, &cancel, |_| {})?,
+        (variant @ ("semantic" | "formatted"), None) => {
+            let format = if variant == "semantic" { Format::DocxSemantic } else { Format::Docx };
+            if format == Format::Docx && options.embed_fonts {
+                let edition = crate::input::engine(args)?.session(doc.clone())?;
+                edition.manuscript()?.export_with(format, &options, &cancel, |_| {})?
+            } else {
+                doc.manuscript()?.export_with(format, &options, &cancel, |_| {})?
+            }
+        }
+        _ => return Err(Failure::usage("Invalid Word design or missing composed pages")),
+    };
+    report.diagnostics(&result.diagnostics);
+    let name = format!("{}.docx", book.base);
+    let path = Path::new(args.get("out").unwrap_or(&name));
+    file(args, report, path, "docx", &result.bytes, view.map(Snapshot::page_count))
+}

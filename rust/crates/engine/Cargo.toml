@@ -14,7 +14,7 @@ press-profiles = []
 # Optional offline faces shared with the existing command line.
 bundled-fonts = []
 # Interpret the existing CSL style and locale data without a host runtime.
-csl = ["dep:roxmltree"]
+csl = []
 publication = ["dep:base64", "dep:uuid", "dep:quick-xml", "csl"]
 # PDF object writer, tagged text and font subsetting. Raster and variable
 # font instantiation can be selected independently by a client.
@@ -31,8 +31,9 @@ quick-xml = { version = "0.42.0", default-features = false, optional = true }
 subsetter = { version = "0.2.6", default-features = false, optional = true }
 # Match deterministic EPUB identifiers. No v4, OS entropy or JS backend.
 uuid = { version = "1", default-features = false, features = ["v5"], optional = true }
-# Read CSL, scholarly interchange and SVG assets with entity resolution disabled.
-roxmltree = { version = "0.21.3", default-features = false, optional = true }
+# SVG dimensions affect core layout, even without publication or CSL.
+# The same bounded XML reader handles both optional features.
+roxmltree = { version = "0.21.3", default-features = false }
 base64 = { version = "0.22.1", optional = true }
 # CPU only. No implicit font or image lookup, memory mapping or thread pool.
 resvg = { version = "0.47.0", default-features = false, features = ["text"], optional = true }

@@ -185,6 +185,44 @@ impl Project {
     }
 }
 
+// Match the review IDs of the historical command before --chapters is
+// applied. Remove the common parent so the archive never leaks a host path.
+fn word_ids(paths: &[PathBuf]) -> Result<Vec<String>> {
+    if paths == [Path::new("-")] {
+        return Ok(vec!["chapter-1".into()]);
+    }
+    let mut names = Vec::with_capacity(paths.len());
+    for path in paths {
+        let absolute = std::path::absolute(path)?;
+        let mut clean = PathBuf::new();
+        for part in absolute.components() {
+            match part {
+                std::path::Component::CurDir => (),
+                std::path::Component::ParentDir => {
+                    clean.pop();
+                }
+                _ => clean.push(part.as_os_str()),
+            }
+        }
+        names.push(clean);
+    }
+    let missing = || Failure::new("Markdown files in one Word review must share a parent folder");
+    let mut root = names.first().and_then(|p| p.parent()).ok_or_else(missing)?;
+    for file in &names {
+        while !file.starts_with(root) {
+            root = root.parent().ok_or_else(missing)?;
+        }
+    }
+    names
+        .iter()
+        .map(|p| {
+            let relative = p.strip_prefix(root).map_err(|_| missing())?;
+            let text = relative.to_str().ok_or_else(|| Failure::new("Invalid UTF-8 filename"))?;
+            Ok(text.replace(std::path::MAIN_SEPARATOR, "/"))
+        })
+        .collect()
+}
+
 pub fn build(
     args: &Args,
     options: &OpenOptions,
@@ -194,6 +232,7 @@ pub fn build(
     let config = settings::read(args)?;
     let locale = args.get("locale").or_else(|| config["locale"].as_str()).unwrap_or("en");
     let paths = paths(&args.inputs)?;
+    let ids = (args.command == "docx").then(|| word_ids(&paths)).transpose()?;
     let digits = paths.len().to_string().len().max(2);
     let mut project =
         Project { files: Files::new(), remaining: options.limits.total_bytes, resources: vec![], ids: BTreeSet::new() };
@@ -212,7 +251,7 @@ pub fn build(
         let title = Chapter::title_from(text, i + 1);
         let slug = Chapter::slug(&title);
         let slug = if slug.is_empty() { "chapter" } else { &slug };
-        let file = format!("chapters/{:0digits$}-{slug}.md", i + 1);
+        let file = ids.as_ref().map_or_else(|| format!("chapters/{:0digits$}-{slug}.md", i + 1), |ids| ids[i].clone());
         if text.contains("![") && path != Path::new("-") {
             let chapter = parser.read(i, &Source::new(text), &config)?;
             for block in chapter.blocks() {

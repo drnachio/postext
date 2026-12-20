@@ -284,7 +284,16 @@ fn the_lantern_keeps_floats_numbers_and_addressable_cells_in_all_designs() {
         assert_eq!(hour["target"], json!({"kind":"resource","resourceId":"hours","field":"cell","row":2,"col":1}));
         assert_eq!(map["snapshot"]["resources"]["hours"]["table"]["model"]["headerRowCount"], 1);
         assert_eq!(map["snapshot"]["resources"]["lantern"]["caption"], "The lantern by the door.");
-        if design != Format::DocxFacsimile {
+        if design == Format::DocxFacsimile {
+            let heights: Vec<_> = p
+                .story()
+                .split(r#"<w:trHeight w:val=""#)
+                .skip(1)
+                .map(|s| s.split('"').next().unwrap().parse::<u32>().unwrap())
+                .collect();
+            // The anchor is page-relative, the 472.5-twip rows are relative to the table.
+            assert_eq!(heights, [473, 472, 473]);
+        } else {
             assert_eq!(fragments.iter().filter(|f| f["role"] == "number").count(), 2);
             assert_eq!(fragments[0]["text"], "Chapter 1 ");
             assert_eq!(fragments[0]["target"]["kind"], "generated");
@@ -498,5 +507,103 @@ fn one_cell_image_survives_placement_paint_and_accessible_publication() {
         let raw = String::from_utf8_lossy(&pdf.bytes);
         assert!(raw.contains("/S /Figure"));
         assert!(raw.contains("/Alt <FEFF"));
+    }
+}
+
+#[test]
+fn editable_font_parts_require_authorization_and_an_active_style() {
+    use postext_engine::FontDescriptor;
+    let doc = Document::markdown("# An office\n\nA night **lamp**.");
+    let mut engine = Engine::new();
+    let mut approved = FontDescriptor::new("Unused");
+    approved.redistributable = true;
+    engine.register_font(approved.clone(), FONT).unwrap();
+    engine.register_font("EB Garamond", FONT).unwrap();
+    let first = engine.session(doc.clone()).unwrap();
+    let before = first.manuscript().unwrap().export(Format::Docx).unwrap();
+    let check_empty = |package: &Package| {
+        assert!(!package.0.keys().any(|n| n.ends_with(".odttf")));
+        assert!(!package.0.contains_key("word/_rels/fontTable.xml.rels"));
+        assert!(!package.xml("word/settings.xml").contains("embedTrueTypeFonts"));
+        assert!(!package.xml("word/styles.xml").contains(" PTX"));
+    };
+    check_empty(&Package::new(&before.bytes));
+    approved.family = "EB Garamond".into();
+    let mut engine = Engine::new();
+    engine.register_font(approved, FONT).unwrap();
+    let session = engine.session(doc.clone()).unwrap();
+    let source = session.manuscript().unwrap();
+    let output = source.export(Format::Docx).unwrap();
+    assert!(output.diagnostics.is_empty(), "{:?}", output.diagnostics);
+    assert_eq!(doc.manuscript().unwrap().with_fonts(engine.fonts()).export(Format::Docx).unwrap().bytes, output.bytes);
+    let package = Package::new(&output.bytes);
+    assert_eq!(package.0.keys().filter(|n| n.ends_with(".odttf")).count(), 1);
+    let table = package.xml("word/fontTable.xml");
+    assert!(table.contains(r#"<w:font w:name="EB Garamond PTX">"#));
+    assert!(table.contains(r#"<w:embedRegular r:id="rId1" w:fontKey="{"#));
+    assert!(package.xml("word/_rels/fontTable.xml.rels").contains(r#"Target="fonts/font1.odttf""#));
+    assert!(package.xml("[Content_Types].xml").contains("officedocument.obfuscatedFont"));
+    assert!(package.xml("word/settings.xml").contains("<w:embedTrueTypeFonts/>"));
+    assert!(package.xml("word/styles.xml").contains("EB Garamond PTX"));
+    assert!(package.0["word/fonts/font1.odttf"].len() > 1000);
+    check_empty(&Package::new(&source.export(Format::DocxSemantic).unwrap().bytes));
+    let opts = ExportOptions { embed_fonts: false, ..Default::default() };
+    let without = source.export_with(Format::Docx, &opts, &CancellationToken::new(), |_| {}).unwrap();
+    check_empty(&Package::new(&without.bytes));
+    assert_eq!(without.bytes, before.bytes);
+    assert_eq!(package.map(), Package::new(&without.bytes).map());
+    let limited = ExportOptions { max_bytes: FONT.len() / 2, ..Default::default() };
+    assert!(matches!(
+        source.export_with(Format::Docx, &limited, &CancellationToken::new(), |_| {}),
+        Err(Error::Limit(_))
+    ));
+    assert_eq!(source.export(Format::Docx).unwrap().bytes, output.bytes);
+}
+
+#[cfg(feature = "bundled-fonts")]
+#[test]
+fn word_facsimile_uses_fitted_embedded_faces_without_changing_review_content() {
+    let doc = Document::markdown("# Night\n\nThe office has an *oil* **lamp** 🏮. A [reference](https://example.net).");
+    let engine = Engine::with_bundled_fonts().unwrap();
+    let view = engine.compose(&doc).unwrap();
+    let opt = ExportOptions { embed_fonts: false, ..Default::default() };
+    let plain = view.export_with(Format::DocxFacsimile, &opt, &CancellationToken::new(), |_| {}).unwrap();
+    let out = view.export(Format::DocxFacsimile).unwrap();
+    let a = Package::new(&plain.bytes);
+    let b = Package::new(&out.bytes);
+    assert_eq!(b.map(), a.map());
+    assert_eq!(b.0.keys().filter(|n| n.ends_with(".odttf")).count(), 9);
+    assert!(b.story().contains(r#"<w:kern w:val="0"/>"#));
+    assert!(!a.story().contains(r#"<w:kern w:val="0"/>"#));
+    assert!(b.story().contains("Open Sans SemiBold PTX"));
+    assert!(b.story().contains("Segoe UI Symbol"));
+    assert!(b.story().contains("EB Garamond PTX"));
+    assert_eq!(b.story().matches("<w:hyperlink ").count(), 1);
+    assert_eq!(b.story().matches("</w:hyperlink>").count(), 1);
+    assert_eq!(b.xml("word/_rels/document.xml.rels").matches("https://example.net").count(), 1);
+    assert!(b.xml("word/fontTable.xml").contains("embedBoldItalic"));
+    let rev = WordDocument::open(out.bytes).unwrap().apply(&doc).unwrap();
+    assert!(!rev.changed());
+}
+
+#[test]
+fn reader_proofing_language_is_explicit_and_independent_of_fallback_metadata() {
+    for (config, lang) in [(json!({}), None), (json!({"locale":"en-GB"}), Some("en-GB"))] {
+        let doc = Document::book("Test", "en", vec![Chapter::new("x.md", "Chapter", "One.")], config).unwrap();
+        let pages = compose(&doc);
+        for design in DESIGNS {
+            let result = pages.export(design).unwrap();
+            let pack = Package::new(&result.bytes);
+            let styles = pack.xml("word/styles.xml");
+            if let Some(lang) = lang {
+                assert!(styles.contains(&format!(r#"<w:lang w:val="{lang}""#)));
+            } else {
+                assert!(!styles.contains("<w:lang "));
+            }
+            let settings = pack.xml("word/settings.xml");
+            assert!(settings.contains("overrideTableStyleFontSizeAndJustification"));
+            assert!(settings.contains("differentiateMultirowTableHeaders"));
+            assert_eq!(settings.contains("enableOpenTypeFeatures"), design == Format::DocxFacsimile);
+        }
     }
 }

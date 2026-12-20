@@ -114,10 +114,15 @@ pub fn apply(book: &Book, args: &Args) -> Result<Document> {
             config["variables"][key] = value.into();
         }
     }
-    if args.get("variant").is_some() || args.get("when").is_some() || config["conditions"].is_object() {
+    // For Word, --variant selects the file design. It also selects a
+    // version of the book only when that version is declared.
+    let version = args
+        .get("variant")
+        .filter(|name| args.command != "docx" || config["conditions"]["variants"][*name].is_object());
+    if version.is_some() || args.get("when").is_some() || config["conditions"].is_object() {
         let conditions = &mut config["conditions"];
         object(conditions, "conditions")?;
-        if let Some(variant) = args.get("variant") {
+        if let Some(variant) = version {
             if !conditions["variants"][variant].is_object() {
                 return Err(Failure::usage(format!("Unknown book variant {variant:?}")));
             }

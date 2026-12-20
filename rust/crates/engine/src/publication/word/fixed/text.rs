@@ -60,6 +60,24 @@ pub(super) fn paragraph(
 }
 
 impl PageWriter<'_, '_> {
+    // Word and other readers distribute leading on different sides of
+    // a line. Remove it only for isolated boxes with known face metrics.
+    fn lone_pitch(&self, line: &PlacedLine) -> Option<i64> {
+        let (mut ascent, mut descent) = (0_f64, 0_f64);
+        for run in line.line.runs.iter().filter(|r| r.chip.is_none() && !r.text.is_empty()) {
+            if line.line.writing.vertical() {
+                ascent = ascent.max(1.87 * run.size);
+            } else {
+                let font = self.view.fonts().get(run.font)?;
+                let written = self.writer.fonts.select(&font.descriptor().family, run.weight, run.italic);
+                let (a, d) = written.extents?;
+                ascent = ascent.max(a * run.size);
+                descent = descent.max(d * run.size);
+            }
+        }
+        (ascent > 0.).then(|| twips(ascent + descent, self.dpi))
+    }
+
     pub(super) fn lines(&mut self, lines: &[PlacedLine], ctx: &Content<'_>) -> Result<(String, map::Fragment)> {
         let mut xml = String::new();
         let mut log = map::Fragment::default();
@@ -118,7 +136,15 @@ impl PageWriter<'_, '_> {
         let style = f.and_then(|f| self.view.paragraph_style(f.block));
         let vertical = first.line.writing.vertical();
         let rtl = first.line.rtl;
-        let pitch = twips(first.line.height, dpi).clamp(20, 31680);
+        let pitch = match lines {
+            [one] => self.lone_pitch(one),
+            [a, b, ..] if !vertical => {
+                Some(twips(b.baseline() - a.baseline(), dpi)).filter(|n| (20..=31680).contains(n))
+            }
+            _ => None,
+        }
+        .unwrap_or_else(|| twips(first.line.height, dpi))
+        .clamp(20, 31680);
         let slack = dpi / 36.;
         let inline = |l: &PlacedLine| if vertical { l.bounds.y } else { l.bounds.x };
         let start = lines.iter().map(inline).fold(f64::INFINITY, f64::min);
@@ -185,7 +211,7 @@ impl PageWriter<'_, '_> {
             && let Some(resource) = self.view.document().resource(key)
             && log.extent().is_some()
         {
-            self.writer.review.resource(resource)?;
+            self.writer.review.resource(self.view.document(), resource)?;
             let target = serde_json::json!({"kind":"resource","resourceId":key,"field":role});
             self.bookmark(log, format!("r{key}:{role}"), f.block.chapter + self.chapter_base, role, Some(target))?
         } else {
