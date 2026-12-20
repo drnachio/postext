@@ -1757,3 +1757,37 @@ is the control for this optimization.
 Retain the original TypeScript renderer and composer until differential
 tests cover the complete route. Resolution alone says nothing about
 paginated content, reading order, clipping, export or assistive output.
+
+## 073 · Admit composed sheets into the book paginator
+
+**Accepted.** #2474. After story assignment, measure original blocks
+through the existing paragraph, inline, resource and callout paths. Keep
+one authoritative line object through pagination, geometry, paint and
+export. A page may be empty yet consume real space and a folio. A
+spread consumes two facing physical sheets. An ordinary page before
+or after it must respect that reservation, including when a later
+reference pass changes the first page of the spread. Route loose
+content back into ordinary flow. Preserve unresolved designs as
+flowing source with a diagnostic.
+
+Represent a placed frame in the public VDT by its identity, design
+origin, source block, physical rectangle, affine transform, column
+range and references to its fragments. Address text with existing
+chapter and block indices, including for pieces that continue onto
+another sheet. Resolve absolute source intervals through the snapshot
+that owns the revision. Keep physical paint order distinct from the
+order in which a reader traverses stories. Hit testing inverts the
+same transforms that paint uses. Use exact page geometry from the
+VDT for damage, selection and exports.
+
+Treat the selected side, story membership, dependent anchors, growth,
+overflow and subsequent pagination as layout inputs. The local edit
+shortcut must prove that those inputs still hold or return to ordinary
+dependency checking. Geometry-only changes still damage a page.
+Compare edits with fresh composition, including the end of the book.
+
+The initial source controls exercise page ownership before this step.
+Further comparisons must count materialized frames and lines even
+when a document happens to have the expected number of pages, and
+identify every unsupported placement. A fast flowing layout of fixed
+pages is an incorrect result and cannot establish a speedup.

@@ -3273,3 +3273,44 @@ The latter includes a second gather and expansion of repeated designs.
 The host wraps content in new blocks. Rust returns direct indices and
 keeps the catalog across calls. The benchmark checks input hashes and
 reported counts before writing 101 samples of each operation.
+
+### Placed frame control before native pagination
+
+The pre-placement Rust engine at `0b677a050` opened and converged on
+61 of 61 inputs with the nine registered faces used by the original
+hosts. It produced 216 pages and **zero of 859 named frames**. Only
+27 page counts agreed, and just two projections matched. Both of
+those cases deliberately use an unusable design. The original host
+produced 231 pages. The 20-fence edit control produced 17 ordinary
+Rust pages. Those are failures even when some text coordinates happen
+to agree. Preserve the probe with the baseline commit when replaying
+the old behavior.
+
+```sh
+(cd rust && cargo build --locked --release --no-default-features \
+  -p postext-engine --example composed_layout)
+probe=rust/target/release/examples/composed_layout
+python3 -B rust/migration/composed/layout.py "$out/wasm" "$probe" \
+  --capture "$out/placed.ndjson" --report "$out/differences.json"
+"$probe" --time < "$out/wasm/inputs.ndjson" > "$out/placed-time.json"
+```
+
+The comparison checks the original trace digests before running. It
+exits unsuccessfully on any mismatch. Use `--require KEY` for a
+specific regression test while retaining the complete report. It
+compares page geometry, folios, design identity, physical and reading
+order, frame boxes, sources, continuation links, line text, ranges,
+ink positions, baselines and hyphens. It does not certify paint or
+resource bytes. The corpus passes resource metadata only. The test
+adopts the original Markdown as a single chapter via `from_parts`,
+including front matter. The old host's build call took Markdown as
+given. Capture offset differences explicitly.
+
+The edit probe alternates two source revisions of the tenth fence
+and verifies the last paginated revision against fresh composition.
+`work` records parsed blocks, measured paragraphs, retained paragraphs,
+built pages, reused pages and damage entries. `build` includes session
+creation and excludes file reading, adoption, registration and output
+serialization. `first` measures time to the first provisional page
+callback. `hit` queries the center of the tenth page's content area.
+This differs from the original host's frame-center source query.

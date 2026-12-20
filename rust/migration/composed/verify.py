@@ -18,6 +18,9 @@ def digest(data):
 
 
 def verify(path, backend):
+    for row in (BASE / "traces.sha256").read_text().splitlines():
+        expected, name = row.split()
+        assert digest((path / name).read_bytes()) == expected, name
     baseline = json.loads((BASE / f"{backend}.json").read_bytes())
     actual = json.loads((path / "results.json").read_bytes())
     assert actual["backend"] == backend
@@ -38,7 +41,4 @@ if __name__ == "__main__":
         verify(root / host, host)
     for name in ["inputs.ndjson", "expected.ndjson", "probes.ndjson", "context.json"]:
         assert (root / "native" / name).read_bytes() == (root / "wasm" / name).read_bytes(), name
-    for row in (BASE / "traces.sha256").read_text().splitlines():
-        expected, name = row.split()
-        assert digest((root / "wasm" / name).read_bytes()) == expected, name
     print("Both original engines match the pinned corpus and agree on every trace.")

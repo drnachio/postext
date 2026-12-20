@@ -1,0 +1,103 @@
+"""Verify live page placement against the unchanged TypeScript corpus."""
+from argparse import ArgumentParser
+from collections import Counter
+import json
+from pathlib import Path
+import subprocess
+from compare import difference
+from verify import verify, traces
+
+
+def lines(frame):
+    if "lines" in frame:
+        return frame["lines"]
+    return [line for block in frame["content"] for line in block["lines"]]
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("out", type=Path)
+    parser.add_argument("binary", type=Path)
+    parser.add_argument("--capture", type=Path)
+    parser.add_argument("--read", action="store_true", help="read a captured trace as the second argument")
+    parser.add_argument("--report", type=Path)
+    parser.add_argument("--require", action="append", default=[], help="require a specific case key")
+    opt = parser.parse_args()
+    verify(opt.out, opt.out.name)
+    reference = list(map(json.loads, traces(opt.out / "expected.ndjson")))
+    if opt.read:
+        data = opt.binary.read_bytes()
+    else:
+        data = subprocess.check_output([opt.binary], input=(opt.out / "inputs.ndjson").read_bytes())
+    if opt.capture:
+        with opt.capture.open("xb") as file:
+            file.write(data)
+    failed = []
+    counts = Counter()
+    seen = set()
+    matched = []
+    for ref, row in zip(reference, data.split(b"\n")[:-1], strict=True):
+        candidate = json.loads(row)
+        name = ref["key"]
+        assert name == candidate["key"]
+        seen.add(name)
+        expected = ref["layout"]
+        actual = candidate["layout"]
+        start = len(failed)
+
+        def compare(check, where, a, b):
+            counts[check] += 1
+            delta = difference(a, b)
+            if delta:
+                p, left, right = delta
+                failed.append([name, check, where + p, left, right])
+                counts["miss." + check] += 1
+
+        pages = actual.get("pages", [])
+        compare("open", "", None, actual.get("error"))
+        compare("converged", "", True, actual.get("converged"))
+        compare("length", "", len(expected["pages"]), len(pages))
+        for i, page in enumerate(expected["pages"]):
+            at = f"/pages/{i}"
+            got = pages[i] if i < len(pages) else {}
+            for key in ["index", "width", "height", "contentArea", "pageLabel", "template", "fenceIndex"]:
+                compare(key, at, page.get(key), got.get(key))
+            compare("names", at, [f["name"] for f in page.get("frames", [])],
+                    [f["name"] for f in got.get("frames", [])])
+            if "template" not in page:
+                continue
+            for key in ["role", "attrs", "attrSources", "configPath", "sourceStart", "sourceEnd", "paint", "read"]:
+                compare("page." + key, at, page.get(key), got.get(key))
+            by_name = {f["name"]: f for f in got.get("frames", [])}
+            for frame in page["frames"]:
+                path = at + "/" + frame["name"]
+                raw = by_name.get(frame["name"], {})
+                for key in ["id", "rect", "layer", "rotate", "scale", "overflowPx", "configPath", "styleId",
+                            "sourceStart", "sourceEnd", "continuedFrom", "continuesTo"]:
+                    compare("frame." + key, path, frame.get(key), raw.get(key))
+                a = lines(frame)
+                b = lines(raw) if raw else []
+                for key, project in [("breaks", lambda x: x[0]), ("ranges", lambda x: x[1:3]),
+                                     ("ink", lambda x: x[3]), ("baseline", lambda x: x[4]),
+                                     ("hyphens", lambda x: x[5])]:
+                    compare("line." + key, path, list(map(project, a)), list(map(project, b)) if raw else None)
+        counts["cases"] += 1
+        if len(failed) == start:
+            matched.append(name)
+    assert set(opt.require) <= seen
+    for name in sorted(counts):
+        if not name.startswith("miss."):
+            print(name, counts[name] - counts["miss." + name], "/", counts[name])
+    print("Fully matched projections", len(matched), "/", len(reference))
+    if opt.report:
+        with opt.report.open("x") as file:
+            json.dump({"counts": counts, "matched": matched, "differences": failed}, file, ensure_ascii=False)
+    problems = failed if not opt.require else [x for x in failed if x[0] in opt.require]
+    for key, check, path, a, b in problems[:12]:
+        print(key[-49:], check, path, str(a)[:55], "/", str(b)[:55])
+    if problems:
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main()

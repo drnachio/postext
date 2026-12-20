@@ -1,0 +1,116 @@
+//! Page placement and edit probe. JSON appears only at the process boundary.
+mod support;
+#[path = "support/timings.rs"]
+mod timings;
+use postext_engine::{
+    CONFIG_VERSION, CancellationToken, Chapter, Document, Edit, Engine, OpenOptions, Rect, Result, Snapshot,
+};
+use serde_json::{Value, json};
+use std::io::{self, BufRead};
+
+fn open(req: &Value, markdown: &str) -> Result<Document> {
+    let manifest = json!({"id":"composed","name":"Composed","version":2,"locale":"en","configVersion":CONFIG_VERSION,
+        "chapters":[{"file":"sample.md","title":"Sample"}],"config":req["config"],"resources":req["resources"]});
+    OpenOptions::default().from_parts(manifest, vec![Chapter::new("sample.md", "Sample", markdown)], Default::default())
+}
+fn rect(r: Rect) -> Value {
+    json!({"x":r.x,"y":r.y,"width":r.width,"height":r.height})
+}
+fn view(doc: &Snapshot) -> Value {
+    let pages = doc
+        .pages()
+        .map(|p| {
+            let text = p
+                .lines()
+                .map(|(f, l)| {
+                    let range = doc.line_source(f, l).map(|r| r.utf16()).unwrap_or_default();
+                    json!([l.line.text.as_ref(), range.start, range.end, rect(l.bounds)])
+                })
+                .collect::<Vec<_>>();
+            json!({"index":p.index,"pageLabel":p.label.as_ref(),"width":p.bounds.width,"height":p.bounds.height,
+            "contentArea":rect(p.content),"lines":text,"frames":[]})
+        })
+        .collect::<Vec<_>>();
+    let diagnostics = doc.diagnostics().iter().map(|d| d.code).collect::<Vec<_>>();
+    json!({"pages":pages,"diagnostics":diagnostics,"converged":doc.statistics().converged})
+}
+fn bench(engine: &Engine, req: &Value, rounds: usize) -> Result<Value> {
+    let sample = req["markdown"].as_str().unwrap();
+    let copies = (1..=20).map(|i| sample.replacen("Retos del planeta", &format!("Tema {i}"), 1)).collect::<Vec<_>>();
+    let before = copies.join("\n");
+    let start = copies[..9].iter().map(|c| c.len() + 1).sum::<usize>() + copies[9].find("El dinero nos deja").unwrap();
+    let word = "El dinero";
+    let longer = "El dinero, que tanto cuesta ganar con el trabajo de cada día,";
+    let mut time = timings::Recorder::default();
+    let mut first = vec![];
+    let mut session = engine.session(open(req, &before)?)?;
+    let mut current = session.compose()?;
+    let mut work = vec![];
+    let mut last = Value::Null;
+    let mut query = None;
+    for i in 0..rounds + 5 {
+        if i == 5 {
+            time = timings::Recorder::default()
+        }
+        let doc = time.time("open", || open(req, &before))?;
+        let mut first_ms = None;
+        let view = time.time("build", || {
+            let clock = std::time::Instant::now();
+            engine.compose_with(&doc, &CancellationToken::new(), |event| {
+                if event.page.is_some() && first_ms.is_none() {
+                    first_ms = Some(clock.elapsed().as_secs_f64() * 1000.0)
+                }
+            })
+        })?;
+        let (old, new) = if i % 2 == 0 { (word, longer) } else { (longer, word) };
+        let edit = Edit::new(&current, 0, start..start + old.len(), new);
+        let update = time.time("edit", || session.edit(edit))?;
+        current = update.snapshot;
+        let index = view.page_count().saturating_sub(1).min(9);
+        let point = view.page(index).unwrap().content.center();
+        query = Some((index, support::px(point.x), support::px(point.y)));
+        time.time("hit", || view.hit_test(index, point));
+        if i >= 5 {
+            let stats = current.statistics();
+            first.push(first_ms.unwrap());
+            work.push([
+                stats.parsed_blocks,
+                stats.measured,
+                stats.reused_paragraphs,
+                stats.composed_pages,
+                stats.reused_pages,
+                update.damage.len(),
+            ]);
+        }
+        if i == rounds + 4 {
+            let final_view = engine.compose(current.document())?;
+            assert!(current.pages().eq(final_view.pages()), "edit must equal a fresh composition");
+            last = json!({"pages":view.page_count(),"bytes":before.len(),"changed":before.len()+longer.len()-word.len(),
+                "lines":view.pages().map(|p|p.lines().count()).sum::<usize>(),"converged":view.statistics().converged});
+        }
+    }
+    Ok(
+        json!({"last":last,"query":query,"work":work,"first":first,"timings":time.samples,"allocations":time.requests,"bytes":time.bytes}),
+    )
+}
+fn main() -> Result<()> {
+    let engine = Engine::with_fonts(support::fonts()?);
+    let measure = std::env::args().any(|a| a == "--time");
+    let count = if std::env::args().any(|a| a == "--smoke") { 2 } else { 101 };
+    for line in io::stdin().lock().lines() {
+        let req: Value = serde_json::from_str(&line.unwrap()).unwrap();
+        if measure {
+            if req["key"] == "school-es" {
+                println!("{}", bench(&engine, &req, count)?)
+            }
+            continue;
+        }
+        let result = open(&req, req["markdown"].as_str().unwrap()).and_then(|d| engine.compose(&d));
+        let v = match result {
+            Ok(doc) => view(&doc),
+            Err(e) => json!({"error":e.to_string()}),
+        };
+        println!("{}", json!({"key":req["key"],"layout":v}));
+    }
+    Ok(())
+}
