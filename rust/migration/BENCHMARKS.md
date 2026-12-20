@@ -6410,3 +6410,30 @@ the placement solver from the fit ladder and 171 reached the width
 trial. Independent placement still recomputes all trial-dependent
 sizes, clipping, scales and text. A transfer or an external dependency
 can require the general solver.
+
+## Resolving and reusing derived styles (#2493)
+
+Repeat the [declaration and layout checks](#inheritance-across-callout-boundaries-2493).
+The [native style probe](results/composed/inherit-open.ndjson)
+and [layout probe](results/composed/inherit-rust.ndjson) use all 54
+cases. The columns below show ms at p50/p95/p99 and the median
+number and volume of requested allocations over 101 samples.
+
+| Case | Open | First resolution | Prepared composition | Resolve requests / bytes | Compose requests / bytes |
+|---|---|---|---|---|---|
+| Frame chain | 0.02212/0.08192/0.11183 | 0.29779/1.00892/1.27329 | 0.0688/0.1857/0.3309 | 7810 / 720298 | 676 / 183399 |
+| Nested list | 0.00967/0.04571/0.05838 | 0.13233/0.50792/3.09271 | 0.0707/0.3105/0.4481 | 7808 / 720289 | 1295 / 264075 |
+| Frame long | 0.03933/0.11887/0.16517 | 0.34533/0.95396/2.73242 | 0.1836/0.5018/0.7981 | 11954 / 1072236 | 676 / 183399 |
+
+The first style lookup now materializes inherited fields. The chain
+of 48 declarations adds 2,790 allocation requests and 241,097 bytes.
+The three-definition case saves 22 requests by skipping an edition
+merge with the factory list. The second lookup still allocates nothing.
+Its median is 0.00004 ms in all three cases. This is a cache access
+in the timing harness. Do not extrapolate it to a whole edit.
+
+Both frame cases request the same volume at composition as before.
+The nested list requests an additional 98 allocations and 6,784 bytes
+when formatting its actual items. The two sets of timings were taken
+under different background loads. The [first run](#opening-and-resolving-the-edition)
+also lacked inherited fields and reported fewer warnings.

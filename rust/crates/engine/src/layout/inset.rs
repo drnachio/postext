@@ -71,11 +71,9 @@ fn configuration(plan: &Plan<'_>, style: &str) -> (Value, Value) {
     let choice =
         plan.styles.settings["calloutStyles"].as_array().and_then(|list| list.iter().find(|s| s["id"] == style));
     let mut resolved = choice.map_or_else(|| base.clone(), |v| merge_config(base, v));
-    if resolved["body"].is_object() && choice.is_none_or(|v| v["body"]["paragraphSpacing"].is_null()) {
-        resolved["body"]["paragraphSpacing"] = Value::Null;
-    }
-    // List inheritance uses the document's lists. The factory note's
-    // concrete values would erase whether a field was supplied.
+    // The factory example is already resolved for its own edition.
+    // Reuse its decoration. Text and lists inherit from this publication.
+    resolved["body"] = choice.map_or(Value::Null, |v| v["body"].clone());
     (resolved, choice.map_or(Value::Null, |v| v["lists"].clone()))
 }
 
@@ -98,12 +96,17 @@ impl Scope {
         };
         let page = &plan.styles.page;
         let v = &cfg["body"];
-        let mut body = if listing { plan.styles.code.as_ref().clone() } else { plan.styles.body.overlay(v, page)? };
-        body.hyphenate &= v["hyphenation"] != false;
-        body.text.bold_color = Color::read(&v["boldColor"], body.text.color);
-        body.text.italic_color = body.text.color;
-        body.box_spacing(&v["paragraphSpacing"], &plan.styles.settings["bodyText"]["paragraphSpacing"]);
-        body.snap = false;
+        let mut body = if listing {
+            let mut code = plan.styles.code.as_ref().clone();
+            code.hyphenate &= v["hyphenation"] != false;
+            code.text.bold_color = Color::read(&v["boldColor"], code.text.color);
+            code.text.italic_color = code.text.color;
+            code.box_spacing(&v["paragraphSpacing"], &plan.styles.settings["bodyText"]["paragraphSpacing"]);
+            code.snap = false;
+            code
+        } else {
+            plan.styles.callout_body(v)?
+        };
         body.span = false;
         let em = body.text.size;
         let px = |value: &Value| dim(value, page.dpi, em, 0.).max(0.);

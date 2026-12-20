@@ -510,3 +510,31 @@ impl ParagraphStyle {
         Ok(p)
     }
 }
+
+impl super::Styles {
+    /// Resolve a box body against this publication. An omitted first
+    /// indent or line height can be in em, so resolve it again at the
+    /// local type size. A physical dimension keeps its absolute length.
+    pub(crate) fn callout_body(&self, v: &Value) -> Result<super::ParagraphStyle> {
+        let base = &self.settings["bodyText"];
+        let mut p = self.body.overlay(v, &self.page)?;
+        if v["lineHeight"].is_null() && !v["fontSize"].is_null() {
+            p.text.leading = positive(&base["lineHeight"], self.page.dpi, p.text.size)?;
+        }
+        p.first_indent = dim(
+            v.get("firstLineIndent").unwrap_or(&base["firstLineIndent"]),
+            self.page.dpi,
+            p.text.size,
+            p.first_indent,
+        );
+        if v["textAlign"].is_null() && p.align != Alignment::Justify || v["textAlign"] == "start" {
+            p.align = Alignment::Left;
+        }
+        p.hyphenate &= v["hyphenation"] != false;
+        p.text.bold_color = Color::read(&v["boldColor"], p.text.color);
+        p.text.italic_color = Color::read(&v["italicColor"], p.text.color);
+        p.box_spacing(&v["paragraphSpacing"], &base["paragraphSpacing"]);
+        p.snap = false;
+        Ok(p)
+    }
+}

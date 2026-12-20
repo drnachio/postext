@@ -26,6 +26,7 @@ pub(crate) use files::Archive;
 pub use files::ResourceProvider;
 use files::{Files, path};
 pub use layers::merge_config;
+pub(crate) use layers::{atom as atomic_setting, with_defaults};
 use manifest::{array, extend};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};

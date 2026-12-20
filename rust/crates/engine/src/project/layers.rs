@@ -21,7 +21,7 @@ pub(super) fn base(locale: &str) -> Value {
     json!({"colorPalette":data["colorPalette"],"resourceTypes":list})
 }
 
-fn atom(value: &Value) -> bool {
+pub(crate) fn atom(value: &Value) -> bool {
     value.get("hex").is_some() || (value.get("value").is_some() && value.get("unit").is_some())
 }
 
@@ -54,17 +54,33 @@ fn apply(base: &mut Value, layer: &Value, key: &str) {
         }
     }
     if base.is_object() && layer.is_object() && !atom(base) && !atom(layer) {
-        let object = base.as_object_mut().unwrap();
-        for (key, value) in layer.as_object().unwrap() {
-            if value.is_null() {
-                object.shift_remove(key);
-            } else {
-                apply(object.entry(key.clone()).or_insert(Value::Null), value, key);
-            }
-        }
+        fields(base, layer, false);
     } else {
         *base = layer.clone();
     }
+}
+
+fn fields(base: &mut Value, layer: &Value, factory: bool) {
+    let object = base.as_object_mut().unwrap();
+    for (key, value) in layer.as_object().unwrap() {
+        if value.is_null() {
+            object.shift_remove(key);
+        } else if factory && value.is_array() && matches!(key.as_str(), "pageTemplates" | "calloutStyles") {
+            // Edition overlays have already been applied. Preserve all
+            // definitions and their indices, even when two names agree.
+            object.insert(key.clone(), value.clone());
+        } else {
+            apply(object.entry(key.clone()).or_insert(Value::Null), value, key);
+        }
+    }
+}
+
+/// Apply a resolved edition over the factory settings. The caller checks
+/// that the edition is a JSON object before entering the style reader.
+pub(crate) fn with_defaults(config: &Value) -> Value {
+    let mut full = crate::style::defaults().clone();
+    fields(&mut full, config, true);
+    full
 }
 
 /// Merge an edition or style over general editorial settings. Dimensions and

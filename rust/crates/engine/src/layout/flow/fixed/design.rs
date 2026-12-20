@@ -166,20 +166,7 @@ impl Format {
             _ => page.writing,
         };
         if let Some(cfg) = base {
-            let v = &cfg["body"];
-            let mut styled = body.overlay(v, page)?;
-            styled.hyphenate &= v["hyphenation"] != false;
-            styled.first_indent = dim(
-                v.get("firstLineIndent").unwrap_or(&styles.settings["bodyText"]["firstLineIndent"]),
-                page.dpi,
-                styled.text.size,
-                styled.first_indent,
-            );
-            styled.text.bold_color = crate::Color::read(&v["boldColor"], styled.text.color);
-            styled.text.italic_color = styled.text.color;
-            styled.box_spacing(&v["paragraphSpacing"], &styles.settings["bodyText"]["paragraphSpacing"]);
-            styled.snap = false;
-            body = Arc::new(styled);
+            body = Arc::new(styles.callout_body(&cfg["body"])?);
         }
         if let Some(rtl) = direction {
             Arc::make_mut(&mut body).rtl = rtl;

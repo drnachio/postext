@@ -159,3 +159,83 @@ fn the_box_uses_its_own_leading_and_respects_the_named_container_policy() {
         assert!((gap - expected).abs() < 1e-7, "spacing {spacing}, policy {policy}, expected {expected}, found {gap}");
     }
 }
+
+#[test]
+fn parent_fields_are_resolved_once_and_the_source_can_still_be_saved() {
+    let source = ":::callout{type=pond}\nThe river.\n:::\n\nDownstream.";
+    let config = json!({
+        "bodyText":{"fontSize":{"value":32,"unit":"px"},"lineHeight":{"value":46,"unit":"px"},
+                    "firstLineIndent":{"value":0,"unit":"px"},"textAlign":"left"},
+        "calloutStyles":[
+            {"id":"pond","extends":"bank","padding":{"right":{"value":32,"unit":"px"}}},
+            {"id":"bank","extends":"reed","padding":{"left":{"value":58,"unit":"px"}}},
+            {"id":"reed","name":"Reed","keepTogether":true,"body":{"fontSize":{"value":28,"unit":"px"}},
+             "background":{"hex":"#113355","model":"hex"},"padding":{"top":{"value":14,"unit":"px"}}}
+        ]
+    });
+    let doc = book(source, config.clone());
+    let resolved = doc.resolved_styles().unwrap();
+    let effective = &resolved.settings["calloutStyles"][0];
+    assert!(effective.get("name").is_none());
+    assert!(effective.get("extends").is_none());
+    assert_eq!(effective["keepTogether"], true);
+    assert_eq!(effective["padding"]["left"]["value"], 58);
+    assert_eq!(effective["padding"]["right"]["value"], 32);
+    assert_eq!(doc.config()["calloutStyles"], config["calloutStyles"]);
+    let mut flat = config;
+    flat["calloutStyles"] = resolved.settings["calloutStyles"].clone();
+    let e = engine();
+    let mut session = e.session(doc).unwrap();
+    let first = session.compose().unwrap();
+    assert!(first.pages().eq(e.compose(&book(source, flat)).unwrap().pages()));
+    let page = first.page(0).unwrap();
+    let frame = &page.fragments[0];
+    let child = &page.fragments[1];
+    let body = frame.callout.as_ref().unwrap();
+    assert_eq!(body.background, Color::rgb(17, 51, 85));
+    assert!((body.body.x - frame.bounds.x - 58.).abs() < 1e-8);
+    assert!((child.lines[0].bounds.x - body.body.x).abs() < 1e-8);
+    assert!((child.lines[0].bounds.height - 46.).abs() < 1e-8);
+    let at = source.find("river").unwrap();
+    let next = session.edit(Edit::new(&first, 0, at..at + 5, "pond")).unwrap().snapshot;
+    assert!(std::ptr::eq(first.styles(), next.styles()));
+    assert_eq!(first.page(0).unwrap().fragments[1].lines[0].text(), "The river.");
+    assert!(next.pages().eq(e.compose(next.document()).unwrap().pages()));
+}
+
+#[test]
+fn parents_stop_at_missing_names_and_at_the_first_declaration_of_a_cycle() {
+    let config = json!({"calloutStyles":[
+        {"id":"front","extends":"a"},{"id":"b","extends":"c","title":"B"},
+        {"id":"side","extends":"reeds","title":"Margin"},
+        {"id":"a","extends":"b"},{"id":"c","extends":"a"},
+        {"id":"note","extends":"side"},{"id":"reed"},{"id":"self","extends":"self"}
+    ]});
+    let doc = book("River.", config);
+    let styles = doc.resolved_styles().unwrap();
+    let issues = styles.callout_issues();
+    assert_eq!(issues.len(), 3);
+    assert_eq!(issues[0].path, "/calloutStyles/1/extends");
+    assert_eq!(issues[0].value, "b → c → a → b");
+    assert_eq!(issues[1].suggestion.as_deref(), Some("reed"));
+    assert_eq!(issues[2].value, "self → self");
+    let list = &styles.settings["calloutStyles"];
+    assert_eq!(list[0], json!({"id":"front"}));
+    assert_eq!(list[4], json!({"id":"c"}));
+    assert_eq!(list[5]["title"], "Margin");
+    let e = engine();
+    let mut session = e.session(doc).unwrap();
+    let first = session.compose().unwrap();
+    let next = session.edit(Edit::new(&first, 0, 0..5, "Brook")).unwrap().snapshot;
+    let codes = |v: &postext_engine::Snapshot| {
+        v.diagnostics()
+            .iter()
+            .filter_map(|d| d.code.starts_with("calloutStyleExtends").then_some(d.code))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        codes(&first),
+        vec!["calloutStyleExtendsCycle", "calloutStyleExtendsUnknown", "calloutStyleExtendsCycle"]
+    );
+    assert_eq!(codes(&first), codes(&next));
+}

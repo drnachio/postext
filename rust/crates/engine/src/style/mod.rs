@@ -1,4 +1,5 @@
 //! Resolve dimensions, type and page geometry once per publication.
+mod callouts;
 mod caption;
 mod grid;
 pub(crate) mod listing;
@@ -179,6 +180,7 @@ pub struct Styles {
     pub named_headings: BTreeMap<String, Vec<Arc<ParagraphStyle>>>,
     /// Resolved settings including specialized sections and extensions.
     pub settings: Arc<Value>,
+    callout_issues: Vec<crate::composed::Issue>,
     print: OnceLock<crate::color::PrintPolicy>,
     templates: OnceLock<Arc<crate::composed::Catalog>>,
 }
@@ -191,6 +193,13 @@ impl Styles {
         let color = &v["taskCompletedColor"];
         let muted = color.as_str().or_else(|| color["hex"].as_str()).and_then(Color::from_hex);
         (v["taskCompletedStrikethrough"] != false, muted)
+    }
+
+    /// Missing parents and cycles in the box declarations, in source
+    /// order. Paths point into the unexpanded edition configuration.
+    /// The effective styles are in `settings["calloutStyles"]`.
+    pub fn callout_issues(&self) -> &[crate::composed::Issue] {
+        &self.callout_issues
     }
 
     /// The page designs of this edition. Both the index and individual variants are lazy.
@@ -210,7 +219,7 @@ impl Styles {
         if !config.is_object() {
             return Err(Error::Configuration("expected editorial settings".into()));
         }
-        let mut full = merge_config(defaults(), config);
+        let mut full = crate::project::with_defaults(config);
         crate::vdt::reference::resolve(&mut full, config, locale);
         // Edition overlays are keyed. Once the edition is resolved the
         // supplied master replaces the factory list, including an empty one.
@@ -219,16 +228,8 @@ impl Styles {
                 full[section]["elements"] = config[section]["elements"].clone()
             }
         }
-        // Edition overlays have already been applied. Preserve duplicate
-        // template IDs for first-declaration resolution and diagnostics.
-        if config["pageTemplates"].is_array() {
-            full["pageTemplates"] = config["pageTemplates"].clone();
-        }
-        // A supplied style list replaces the factory examples. In
-        // particular a local "note" inherits the edition's body size.
-        if config["calloutStyles"].is_array() {
-            full["calloutStyles"] = config["calloutStyles"].clone();
-        }
+        let callout_issues =
+            if let Some(styles) = full.get_mut("calloutStyles") { callouts::resolve(styles)? } else { Vec::new() };
         // Part openers inherit this edition's margins and body style.
         // Factory values are examples for the default page size only.
         if full["parts"]["margins"].is_object() {
@@ -412,6 +413,7 @@ impl Styles {
             code: Arc::new(code),
             named,
             settings: Arc::new(full),
+            callout_issues,
             print: OnceLock::new(),
             templates: OnceLock::new(),
         })

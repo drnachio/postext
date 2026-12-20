@@ -1413,6 +1413,41 @@ the current engine actually placed. They do not certify a PDF or EPUB
 against a standard. Use an independent validator on the exported file.
 ## Inspecting a framed passage
 
+Use `Document::resolved_styles` to inspect the effective declarations
+before shaping a paragraph. A frame's named style and a nested
+`:::callout` both follow the parent chain. Parent names and IDs
+do not flow into a child. An override can replace one side of the
+padding, one color or a whole array of tab stops. The stored document
+retains the original declarations for editing or saving.
+
+```rust
+use postext_engine::Styles;
+use serde_json::json;
+
+let config = json!({"calloutStyles":[
+    {"id":"river","padding":{"left":{"value":15,"unit":"px"}}},
+    {"id":"pond","extends":"river","keepTogether":false},
+    {"id":"bank","extends":"rivers"}
+]});
+let styles = Styles::resolve(&config, "en")?;
+let pond = &styles.settings["calloutStyles"][1];
+assert_eq!(pond["padding"]["left"]["value"], 15);
+assert_eq!(config["calloutStyles"][1]["extends"], "river");
+let warning = &styles.callout_issues()[0];
+assert_eq!(warning.path, "/calloutStyles/2/extends");
+assert_eq!(warning.suggestion.as_deref(), Some("river"));
+# Ok::<(), postext_engine::Error>(())
+```
+
+An unknown parent ends the chain at the last available style.
+A chain that enters a cycle keeps only its own declarations.
+Composition reports missing parents and cycles as warnings.
+The expansion budget for copied fields is 268,435,456 units. It charges
+72 units per value, 24 per key and the UTF-8 bytes of keys and strings.
+These weights are independent of pointer size. Excess expansion returns
+`Error::Limit("inherited callout styles")`. This check is separate
+from the compressed and decoded input budgets.
+
 A callout has a normal source address. Its `Fragment::callout` exposes
 the inner rectangle, title lines, accent strip, border and background.
 Index `page.fragments` with `frame.children.clone()` to visit its

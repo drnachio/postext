@@ -4581,3 +4581,35 @@ matches, with 50 matches on the additional object fields. The first
 two runs have unchanged difference counts of 3,159 and 986. The
 parser controls (82 inputs), story controls (92 inputs) and the two
 22-document geometry replays agree.
+
+### Inherited box declarations and publication defaults (#2493)
+
+The [inheritance replay](BENCHMARKS.md#inheritance-across-callout-boundaries-2493)
+takes its expectations from the public 1.x inheritance function,
+the validator and two actual layout builds. There are 248 declarations
+and 16 missing-parent or cycle findings. Effective style and warning
+matches move from 2/54 to 54/54. The comparison translates only the
+path spelling from a native JSON pointer to the 1.x property notation.
+
+The 54 layouts move from 7 matches and 142 differences to full
+agreement. The intermediate change that resolved the parent graph
+matched 30/54. The remaining cases are nested passages. A supplied
+style must still take its own edition's indentation, leading and
+type when those fields are absent. An automatic first-line indent
+from the built-in note added 42 px to the very first control.
+
+The graph test resolves 10,000 names in reverse declaration order.
+A second test bounds repeated expansion without requiring a large
+allocation. The public integration tests check unchanged input,
+measured body bounds, shared styles after an edit, diagnostics on
+both revisions and equality with a fresh composition. The 82 source
+cases, 92 story plans and both 22-document layout checks still pass.
+
+The original 61-chapter report retains 25 complete matches and falls
+from 3,159 to 2,978 differing fields. With the substituted registrations,
+42 chapters still match and the difference count falls from 986 to 486.
+The corrections are in the ten editions of the children's textbook.
+802/846 frame rectangles agree, up from 686. 785/846 line-break
+sequences agree, up from 755. The named-font run retains 33 matches
+and the additional object projection retains 50. The remaining
+contents rows and vertical geometry require independent work.

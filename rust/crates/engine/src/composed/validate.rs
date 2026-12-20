@@ -7,7 +7,7 @@ use super::{Catalog, Issue, Side, array, nonempty};
 use serde_json::Value;
 use std::collections::BTreeSet;
 
-fn string(v: &Value) -> String {
+pub(crate) fn string(v: &Value) -> String {
     match v {
         Value::String(s) => s.clone(),
         Value::Number(n) => n.as_f64().unwrap_or_default().to_string(),

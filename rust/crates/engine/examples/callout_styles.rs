@@ -13,9 +13,20 @@ fn open(req: &Value) -> Result<Document> {
     OpenOptions::default().from_parts(manifest, vec![Chapter::new("sample.md", "Sample", source)], Default::default())
 }
 
-fn issues(_styles: &Styles) -> Vec<Value> {
-    // At the baseline the raw list is retained without resolving ancestors.
-    Vec::new()
+fn issues(styles: &Styles) -> Vec<Value> {
+    styles
+        .callout_issues()
+        .iter()
+        .map(|issue| {
+            let index = issue.path.strip_prefix("/calloutStyles/").unwrap().strip_suffix("/extends").unwrap();
+            let mut value = json!({"kind":issue.kind,"path":format!("calloutStyles[{index}].extends"),
+            "value":issue.value,"used":issue.used});
+            if let Some(suggestion) = &issue.suggestion {
+                value["suggestion"] = suggestion.clone().into();
+            }
+            value
+        })
+        .collect()
 }
 
 fn run(req: &Value, measure: bool) -> Result<Value> {

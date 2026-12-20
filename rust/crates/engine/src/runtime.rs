@@ -227,6 +227,18 @@ impl Engine {
             return Err(Error::Configuration("invalid composition budgets".into()));
         }
         let mut diagnostics = Vec::new();
+        for issue in styles.callout_issues() {
+            let path = &issue.path;
+            let name = &issue.value;
+            let message = if issue.kind == "calloutStyleExtendsCycle" {
+                format!("{path} forms a cycle through {name}")
+            } else if let Some(suggestion) = &issue.suggestion {
+                format!("{path} names an unknown parent '{name}'. Did you mean '{suggestion}'?")
+            } else {
+                format!("{path} names an unknown parent '{name}'")
+            };
+            diagnostics.push(Diagnostic::warning(issue.kind, message));
+        }
         let fonts = if count == 0 {
             self.fonts.clone()
         } else {

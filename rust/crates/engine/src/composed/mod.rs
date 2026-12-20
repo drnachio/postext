@@ -25,6 +25,7 @@ pub use modules::Module;
 mod normalize;
 mod references;
 mod validate;
+pub(crate) use validate::string as warning_value;
 
 #[cfg(doc)]
 use crate::Styles;
@@ -89,7 +90,7 @@ pub struct Issue {
     pub resource_id: Option<String>,
 }
 impl Issue {
-    fn new(kind: &'static str, path: impl Into<String>, value: impl Into<String>, used: &str) -> Self {
+    pub(crate) fn new(kind: &'static str, path: impl Into<String>, value: impl Into<String>, used: &str) -> Self {
         Self { kind, path: path.into(), value: value.into(), used: used.into(), suggestion: None, resource_id: None }
     }
 }
