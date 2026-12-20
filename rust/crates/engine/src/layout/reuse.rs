@@ -34,6 +34,17 @@ impl<'a> Working<'a> {
         worker: &mut Composer,
         stats: &mut Statistics,
     ) -> Result<Paragraph> {
+        self.measure(id, input, worker, stats, None)
+    }
+
+    pub fn measure(
+        &mut self,
+        id: BlockId,
+        input: Input,
+        worker: &mut Composer,
+        stats: &mut Statistics,
+        listing: Option<crate::paragraph::listing::Options<'_>>,
+    ) -> Result<Paragraph> {
         let Input { text, length, style, width } = input;
         let slot = &mut self.measured[id.chapter][id.index];
         let cached = slot.as_ref().or_else(|| self.previous?.entry(id)?.measured.as_ref());
@@ -42,11 +53,17 @@ impl<'a> Working<'a> {
             && record.width == width
             && (Arc::ptr_eq(&record.style, &style) || record.style == style)
             && record.text == text
-        {
+            && listing.as_ref().is_none_or(|opt| {
+                slot.is_some() || self.previous.and_then(|v| v.block(id)).is_some_and(|b| b == opt.block)
+            }) {
             stats.reused_paragraphs += 1;
             record.clone()
         } else {
-            let paragraph = worker.text(&text, length, &style, &Measures::uniform(&width))?;
+            let paragraph = if let Some(opts) = &listing {
+                worker.listing(opts, &style, width)?
+            } else {
+                worker.text(&text, length, &style, &Measures::uniform(&width))?
+            };
             stats.measured += 1;
             Arc::new(Measured { text, length, style, width, paragraph })
         };

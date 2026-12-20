@@ -1581,3 +1581,22 @@ Use `--listings-bench` on the host and `--listings --bench` on the
 native probe to measure 101 compositions after five warmups. Native
 timings are printed only for documents passing the projection. Keep
 the host measurement files separate from the JSON controls.
+
+### Native listing geometry
+
+The same 26,062-byte reference, without edits, now matches in 24/24
+cases, 27 pages, 64 frame or block records and 149 lines. The release
+probe runs with an empty executable search path. Both original hosts
+reproduced the recorded stream during the timing repeat. Rebuild the
+probe and use the exact procedure above.
+
+[Integration tests](../crates/engine/tests/listings.rs) cover negative
+numbers, title and line bands, CRLF and blank line carets, wrap and clip
+ranges, tabs, non-BMP and combining clusters, a row crossing multiple
+pages, cache invalidation when just the starting number changes and
+agreement with a cold recompose. The generated frame is not a second
+reading-order item or a second link destination. Fixed and reflowable
+HTML retain the listing title and exclude the gutter from selectable
+text. The tagged PDF structure treats generated numbers and wrap signs
+as artifacts. No claim about token classification, code callouts,
+vertical listings or pixel identity follows from the line projection.

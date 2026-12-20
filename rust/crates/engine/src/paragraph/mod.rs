@@ -9,6 +9,7 @@ mod general;
 mod ink;
 mod input;
 mod links;
+pub(crate) mod listing;
 mod model;
 mod rich;
 
@@ -16,7 +17,7 @@ use crate::{Block, Error, FontLibrary, Languages, ParagraphStyle, Result, Typese
 use faces::Faces;
 use ink::{Context, Ink};
 use input::Input;
-pub use model::{Glyph, GlyphRun, Line, Measures, Paragraph};
+pub use model::{Glyph, GlyphRun, Line, ListingLine, Measures, Paragraph};
 use postext_measure::RichParagraphMeasurer;
 use std::sync::Arc;
 

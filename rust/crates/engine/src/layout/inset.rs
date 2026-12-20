@@ -81,10 +81,15 @@ impl Scope {
         diagnostics: &mut Vec<Diagnostic>,
     ) -> Result<Self> {
         let attr = |k: &str| b.attrs.get(k).map(String::as_str);
-        let cfg = configuration(plan, attr("type").or_else(|| attr("style")).unwrap_or("note"));
+        let listing = matches!(b.kind, crate::BlockKind::Code(_));
+        let cfg = if listing {
+            crate::style::listing::frame(plan.styles)
+        } else {
+            configuration(plan, attr("type").or_else(|| attr("style")).unwrap_or("note"))
+        };
         let page = &plan.styles.page;
         let v = &cfg["body"];
-        let mut body = plan.styles.body.overlay(v, page)?;
+        let mut body = if listing { plan.styles.code.as_ref().clone() } else { plan.styles.body.overlay(v, page)? };
         body.hyphenate &= v["hyphenation"] != false;
         body.text.bold_color = Color::read(&v["boldColor"], body.text.color);
         body.text.italic_color = body.text.color;
@@ -278,6 +283,7 @@ impl Frame {
             (rect, *ink)
         });
         Callout {
+            highlights: Arc::default(),
             style: self.style.clone(),
             body,
             children: 0..0,

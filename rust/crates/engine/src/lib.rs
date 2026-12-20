@@ -41,7 +41,7 @@ pub use layout::edit::{Damage, Edit, Preview, Reflow, Update};
 pub use markup::{Block, BlockId, BlockKind, Inline, ParsedChapter, Parser};
 pub use numerals::format_numeral;
 pub use paint::{Brush, Command, DisplayList, GlyphCache, Group, Letters, Owner, Path, PathElement, Winding};
-pub use paragraph::{Chip, Composer, Glyph, GlyphRun, Line, Measures, Paragraph};
+pub use paragraph::{Chip, Composer, Glyph, GlyphRun, Line, ListingLine, Measures, Paragraph};
 pub use preflight::{PreflightIssue, PreflightOptions, PreflightReport};
 pub use project::{
     CONFIG_VERSION, Chapter, Document, FontVariant, Limits, OpenOptions, Resource, ResourceProvider, merge_config,

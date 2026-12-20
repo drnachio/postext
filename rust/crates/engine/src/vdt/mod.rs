@@ -54,6 +54,7 @@ pub(crate) struct Entry {
 pub(crate) struct ChapterIndex {
     pub parsed: Arc<ParsedChapter>,
     pub entries: Sequence<Arc<Entry>>,
+    pub listings: Arc<[usize]>,
 }
 
 #[cfg(feature = "csl")]

@@ -150,7 +150,9 @@ impl Reader<'_> {
                 _ => "p",
             };
             write!(out, "<{tag}")?;
-            if f.first_line == 0 {
+            // The decorative frame shares the source id of a listing.
+            // Keep the text destination on the code itself.
+            if f.first_line == 0 && !(f.callout.is_some() && item.read.first.role == Role::Code) {
                 write!(out, " id=\"{}\"", item.key)?
             }
             if matches!(f.role, Role::Note(_)) {
@@ -203,7 +205,7 @@ impl Reader<'_> {
                 }
             }
             for l in f.lines.iter() {
-                if matches!(l.role, LineRole::Cell(..)) {
+                if matches!(l.role, LineRole::Cell(..)) || (f.role == Role::Code && l.role == LineRole::Marker) {
                     continue;
                 }
                 self.line_copy(out, i, p, l, &mut seen)?;

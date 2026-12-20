@@ -25,6 +25,9 @@ impl Snapshot {
     /// Content ordinal for the 1.x exchange format after expanding lists.
     /// The stable source address is always [Fragment::block].
     pub fn interchange_index(&self, fragment: &Fragment) -> usize {
+        // A fenced listing expands to frame, source and closing directive.
+        // Its visual children share one native block and source address.
+        let code = usize::from(matches!(fragment.role, crate::vdt::Role::Code));
         #[cfg(feature = "csl")]
         {
             if let Some(g) = &fragment.generated
@@ -33,10 +36,12 @@ impl Snapshot {
                 return *i;
             }
             if let Some(i) = self.legacy.authored.get(&fragment.block) {
-                return *i;
+                return *i + code;
             }
         }
-        fragment.block.index
+        let id = fragment.block;
+        let before = self.chapters.get(id.chapter).map_or(0, |c| c.listings.partition_point(|i| *i < id.index));
+        id.index + 2 * before + code
     }
     /// Block type in the 1.x interchange format. The native role remains
     /// available for clients that distinguish notes and generated content.
@@ -86,6 +91,11 @@ impl Snapshot {
                             return None;
                         }
                         let block = block?;
+                        // Synthetic listing frames decorate a single logical
+                        // code block. Listing titles live on that block.
+                        if first.callout.is_some() && matches!(block.kind, crate::BlockKind::Code(_)) {
+                            return None;
+                        }
                         let text = if let Some(g) = first.generated.as_deref() {
                             Some(&g.text)
                         } else if first.object.is_some() {
@@ -98,6 +108,13 @@ impl Snapshot {
                         let parent = first
                             .parent
                             .and_then(|fragment| self.fragment(Location { fragment, ..location }))
+                            .and_then(|f| {
+                                if f.block == id {
+                                    self.fragment(Location { fragment: f.parent?, ..location })
+                                } else {
+                                    Some(f)
+                                }
+                            })
                             .map(|f| f.block);
                         Some(ReadingItem { id, parent, block, location, first, text })
                     })

@@ -1,5 +1,6 @@
 //! Resolve dimensions, type and page geometry once per publication.
 mod grid;
+pub(crate) mod listing;
 mod marks;
 pub use marks::{CropMark, CutLines};
 mod page;
@@ -304,11 +305,7 @@ impl Styles {
         note.snap = false;
         note.first_indent = dim(&full["footnotes"]["firstLineIndent"], page.dpi, note.text.size, 0.0);
         note.indent = dim(&full["footnotes"]["hangingIndent"], page.dpi, note.text.size, 0.0);
-        let mut code = main.overlay(&full["codeStyle"], &page)?;
-        code.first_indent = 0.0;
-        code.align = Alignment::Left;
-        code.hyphenate = false;
-        code.optimal = false;
+        let code = listing::face(&main, &full["codeStyle"], &page)?;
         let mut named = BTreeMap::new();
         for style in array(&full["paragraphStyles"]) {
             let key = string(&style["id"], string(&style["name"], ""));

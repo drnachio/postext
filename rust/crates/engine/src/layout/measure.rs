@@ -439,7 +439,17 @@ pub(super) fn all(
             if !scopes.is_empty() && style.span {
                 Arc::make_mut(&mut style).span = false;
             }
-            let width = if style.span { page.writing.measure(page.content_area(0)) } else { measure };
+            let listing = if matches!(b.kind, BlockKind::Code(_)) {
+                let scope = inset::Scope::open(plan, worker, b, id, measure, list.len(), diagnostics)?;
+                style = scope.body.clone();
+                Some(scope)
+            } else {
+                None
+            };
+            let width = listing.as_ref().map_or_else(
+                || if style.span { page.writing.measure(page.content_area(0)) } else { measure },
+                |s| s.frame.inner,
+            );
             let text = if let Some(value) = generated {
                 Text::plain(&value, 0)
             } else {
@@ -456,7 +466,25 @@ pub(super) fn all(
                 );
             }
             let length = if kind == LineRole::Body { b.length.utf16 } else { text.units() };
-            let paragraph = work.paragraph(id, Input { text, length, style: style.clone(), width }, worker, stats)?;
+            let paragraph = work.measure(
+                id,
+                Input { text, length, style: style.clone(), width },
+                worker,
+                stats,
+                listing.as_ref().map(|_| crate::paragraph::listing::Options {
+                    block: b,
+                    styles: plan.styles,
+                    cancel: job.cancel,
+                }),
+            )?;
+            if listing.is_some()
+                && paragraph.lines.iter().any(|l| l.listing.as_ref().is_some_and(|v| v.clipped.is_some()))
+            {
+                diagnostics.push(
+                    Diagnostic::warning("listing-clipped", "source listing clipped by the configured overflow policy")
+                        .at(c.range(index).ok_or(Error::InvalidPosition)?),
+                );
+            }
             if paragraph.lines.is_empty() {
                 continue;
             }
@@ -468,6 +496,9 @@ pub(super) fn all(
                 anchor: b.attrs.get("id").map(|s| s.as_str().into()),
                 content: Content::Text { paragraph, kind, marker, generated: None },
             });
+            if let Some(scope) = listing {
+                scope.close(&mut list);
+            }
             if let Some(slot) = exercise.and_then(|s| s.answer) {
                 let ex = plan.exercises.at(id).ok_or(Error::InvalidPosition)?;
                 list.push(super::activities::area(plan, worker, id, ex, &ex.slots[slot], measure, job.cancel)?);

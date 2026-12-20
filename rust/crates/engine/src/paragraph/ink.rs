@@ -301,7 +301,10 @@ impl Ink {
             for (j, part) in pieces.into_iter().enumerate() {
                 let logical_part = &logical[part.text.clone()];
                 let (paint, inserted) = elongate(logical_part, part.unit, &p.kashida);
-                let shaped = self.shape(worker, ctx, p, &part, paint.as_ref())?;
+                // A tab advances to the requested stop without asking
+                // the font for a usually missing control glyph.
+                let visible = if paint == "\t" { " " } else { paint.as_ref() };
+                let shaped = self.shape(worker, ctx, p, &part, visible)?;
                 let run_start = glyphs.len();
                 let run_pen = pen;
                 let scale = ctx.scale(worker, part.font, p.slot);
@@ -470,6 +473,7 @@ impl Ink {
         let offset = style.inset + if rtl { 0.0 } else { spec.indent };
         let alignment = align.offset(rtl, spec.width - pen);
         Ok(Arc::new(Line {
+            listing: None,
             base_color: style.text.color,
             text: word.into(),
             plain,

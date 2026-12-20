@@ -1041,3 +1041,30 @@ auxiliary XML still use single trees. Cancellation, namespace handling
 and window-spanning reviews are covered in [the tests](tests/word_read.rs).
 See the [measurements](../../migration/BENCHMARKS.md#sequential-zip-and-word-xml-batches)
 for the CPU and memory trade-off.
+
+### Inspect a source listing
+
+A code block keeps one `BlockId` across its frame, wrapped rows and
+continuations. Enumerate `snapshot.locations(id)` and read the placements
+with `Role::Code`. The fragment at `parent` is a `Role::Callout` whose
+`Callout::body` excludes padding and title furniture. Its `highlights`
+carry the full painted bands, including the horizontal padding. A single
+`reading_order()` item exposes the entire literal source as display text,
+including tabs and rows omitted by a clipping policy.
+
+Each `LineRole::Body` in the code fragment has `Line::listing` metadata.
+`row` starts at zero independently of any printed number. Join successive
+pieces of a wrapped row without a separator. Insert a newline only when
+the authored row changes. Use `line_source` to recover the actual UTF-8
+and UTF-16 ranges, including empty lines. `ListingLine::clipped` is the
+omitted block-local UTF-16 range and produces a `listing-clipped` warning.
+A separate `LineRole::Marker` draws the number or continuation sign. It
+does not belong in copied text. The display list already positions those
+markers and paints the highlights.
+
+Register the configured code face (by default `Source Code Pro`) in the
+same font library as the body faces. The engine has no implicit system
+font lookup. To compare a location with a 1.x interchange record, use
+`interchange_index`. A listing contributes a synthetic opening, content
+and closing record in that format, while the native source index stays
+unchanged.

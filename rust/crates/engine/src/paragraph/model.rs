@@ -94,10 +94,31 @@ impl GlyphRun {
     }
 }
 
+/// Geometry of one row in a source listing. A wrapped row keeps the
+/// original row number. Generated labels have no editable source range.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ListingLine {
+    /// Zero-based row within the authored listing.
+    pub row: usize,
+    /// This visual line follows a soft wrap in the same row.
+    pub continued: bool,
+    /// More of this row follows on a later visual line.
+    pub wrapped: bool,
+    /// The author's line number, on the first part of a numbered row.
+    pub number: Option<i64>,
+    /// Original block-local UTF-16 range intentionally clipped by policy.
+    pub clipped: Option<Range<usize>>,
+    /// Optional band painted behind this row.
+    pub highlight: Option<Color>,
+    pub(crate) label: Option<Arc<Line>>,
+}
+
 /// Visible content of a line. Each retained line can be placed again in
 /// another frame without reshaping or rewriting its source coordinates.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Line {
+    /// Original row and wrapping information for source listings.
+    pub listing: Option<Arc<ListingLine>>,
     /// Color of the enclosing paragraph before emphasis paint overrides.
     pub base_color: Color,
     /// Display string in logical order.

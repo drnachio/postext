@@ -245,7 +245,15 @@ impl Reader<'_, '_> {
                         size = Some(n);
                     }
                     '\x60' => {
-                        if let Some(i) = self.find(&tail[1..], '\x60')
+                        // When block fences are disabled the inline reader
+                        // consumes each triple as a literal backtick enclosed
+                        // by two delimiters. Keep the first source positions,
+                        // as in the 1.x map for repeated punctuation.
+                        let triples = tail.bytes().take_while(|&b| b == b'\x60').count() / 3;
+                        if triples > 0 {
+                            self.emit(&tail[..triples], at, f);
+                            size = Some(3 * triples);
+                        } else if let Some(i) = self.find(&tail[1..], '\x60')
                             && i > 0
                         {
                             let inner = &tail[1..1 + i];

@@ -347,6 +347,10 @@ fn fragment(plan: &Geometry<'_>, item: &Item, slice: &Slice, frame: Rect) -> Fra
             }
             let mut depth = 0.0;
             for line in &paragraph.lines[slice.lines.clone()] {
+                if let Some(label) = line.listing.as_ref().and_then(|s| s.label.as_ref()) {
+                    let b = writing.physical(bounds, label.offset, depth, label.natural, label.height);
+                    lines.push(PlacedLine { bounds: b, line: label.clone(), role: LineRole::Marker });
+                }
                 let b = writing.physical(bounds, line.offset, depth, line.natural, line.height);
                 lines.push(PlacedLine { bounds: b, line: line.clone(), role: *kind });
                 depth += line.height;
@@ -410,7 +414,24 @@ fn append(
         append(plan, child, &local, f, ids, fragments);
     }
     let end = fragments.len();
-    Arc::make_mut(fragments[owner].callout.as_mut().unwrap()).children = owner + 1..end;
+    let bounds = fragments[owner].bounds;
+    let highlights = fragments[owner + 1..end]
+        .iter()
+        .filter(|f| f.parent == Some(owner) && f.role == crate::vdt::Role::Code)
+        .flat_map(|f| f.lines.iter())
+        .filter_map(|line| {
+            let color = line.line.listing.as_ref()?.highlight?;
+            let band = if line.line.writing.vertical() {
+                Rect { y: bounds.y, height: bounds.height, ..line.bounds }
+            } else {
+                Rect { x: bounds.x, width: bounds.width, ..line.bounds }
+            };
+            Some((band, color))
+        })
+        .collect();
+    let frame = Arc::make_mut(fragments[owner].callout.as_mut().unwrap());
+    frame.children = owner + 1..end;
+    frame.highlights = highlights;
 }
 
 pub(super) fn paginate(

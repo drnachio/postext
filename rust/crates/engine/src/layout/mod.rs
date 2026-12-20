@@ -124,7 +124,12 @@ fn index(chapters: Vec<Arc<ParsedChapter>>, pages: &[Arc<Page>], work: Working<'
                     let sensitive = work.sensitive.contains(&BlockId { chapter, index });
                     (Arc::new(Entry { locations: loc.into(), measured, sensitive }), Offset::ZERO)
                 }));
-            (Arc::new(ChapterIndex { parsed, entries }), Offset::ZERO)
+            let listings = parsed
+                .blocks()
+                .enumerate()
+                .filter_map(|(i, b)| matches!(b.kind, crate::BlockKind::Code(_)).then_some(i))
+                .collect();
+            (Arc::new(ChapterIndex { parsed, entries, listings }), Offset::ZERO)
         },
     ))
 }

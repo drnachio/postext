@@ -141,6 +141,7 @@ impl Citations {
         let mut order = crate::vdt::LegacyOrder::default();
         for (chapter, c) in chapters.iter().enumerate() {
             let mut cursor = 0;
+            let mut expansion = 0;
             let mut notes = BTreeMap::new();
             for (i, b) in c.blocks().enumerate() {
                 let id = BlockId { chapter, index: i };
@@ -149,13 +150,17 @@ impl Citations {
                         && b.footnote.is_none()
                         && !matches!(&b.kind,BlockKind::Directive(name)if matches!(name.as_ref(),"references"|"bibliography"))
                     {
-                        if cursor != i {
+                        if cursor != i + expansion {
                             order.authored.insert(id, cursor);
                         }
                         for span in b.text.spans.iter() {
                             if let Inline::Footnote(key) = &span.role {
                                 notes.entry(key).or_insert(cursor);
                             }
+                        }
+                        if matches!(b.kind, BlockKind::Code(_)) {
+                            expansion += 2;
+                            cursor += 2;
                         }
                         cursor += 1;
                     }

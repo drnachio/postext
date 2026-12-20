@@ -88,7 +88,11 @@ impl<'a> Book<'a> {
                 if f.callout.is_some() && f.first_line != 0 {
                     continue;
                 }
-                let at = f.lines.first().map_or(0, |l| l.line.plain.start);
+                let at = f
+                    .lines
+                    .iter()
+                    .find(|line| line.role != crate::vdt::LineRole::Marker)
+                    .map_or(0, |l| l.line.plain.start);
                 first[loc.page].get_or_insert((n, at));
             }
             items.push(Item { read, key: name, breaks: vec![], backlinks: vec![] });

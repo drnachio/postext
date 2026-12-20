@@ -245,7 +245,13 @@ impl Reader<'_> {
                     list(out, &mut stack, kind, level, number)?;
                     "li"
                 }
-                Role::Code => "pre",
+                Role::Code => {
+                    if let Some(title) = block.attrs.get("title").filter(|s| !s.is_empty()) {
+                        write!(out, "<figure><figcaption>{}</figcaption>", Xml(title))?;
+                        end = "</figure>";
+                    }
+                    "pre"
+                }
                 Role::Note(_) => {
                     write!(out, "<aside role=\"doc-footnote\"{} class=\"footnote\"", self.kind("footnote"))?;
                     write!(out, " id=\"{}\"><p>", item.key)?;

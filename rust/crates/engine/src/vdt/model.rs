@@ -211,6 +211,8 @@ pub enum Object {
 /// and title lines, while all parts share the opener's source block.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Callout {
+    /// Highlight bands extending through the frame's padding.
+    pub highlights: Arc<[(Rect, Color)]>,
     /// Resolved style identifier.
     pub style: Arc<str>,
     /// Inner body rectangle after padding and title furniture.

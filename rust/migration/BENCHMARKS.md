@@ -1563,3 +1563,31 @@ For 646 consecutive guide and recipe returns the process peak fell from
 13.35 to 16.85 seconds. These process numbers include allocator reuse
 and fixture verification and do not estimate the cost of an edit to
 an already open chapter.
+
+### Source listings with native frames
+
+Follow [the listing procedure](./CONFORMANCE.md#code-listing-controls-before-native-placement)
+with the bench switches and save stdout and stderr separately. Both
+hosts reproduced the original projection. Results from the reference M4
+are in milliseconds, p50 / p95 / p99, with 101 complete compositions
+after five warmups. The Rust probe reuses an engine and document, then
+calls `Engine::compose` with a fresh session. The two Node processes
+reuse loaded fonts and call `buildDocument`. These are end-to-end entry
+points, with different cache lifetimes. Native timings include allocation
+counting. A concurrent Word corpus job shared this machine. Treat these
+as exploratory values and repeat on an idle host before setting gates.
+
+| Case | TS with WASM | TS with N-API | Direct Rust | Rust allocations p50 | Requested bytes p50 |
+| --- | --- | --- | --- | ---: | ---: |
+| Single row | 0.288 / 1.103 / 1.422 | 0.306 / 1.087 / 1.405 | 0.210 / 0.545 / 0.629 | 2,624 | 2,008,661 |
+| Tabs | 0.145 / 0.442 / 0.712 | 0.126 / 0.241 / 0.347 | 0.223 / 0.505 / 0.550 | 2,684 | 2,016,343 |
+| Wrapped | 0.153 / 0.226 / 0.316 | 0.164 / 0.853 / 1.416 | 0.217 / 0.632 / 0.678 | 2,886 | 2,034,617 |
+| Numbered | 0.154 / 0.301 / 0.662 | 0.136 / 0.230 / 0.450 | 0.240 / 0.478 / 0.591 | 2,794 | 2,023,668 |
+| 73 rows, three pages | 0.704 / 1.483 / 2.802 | 0.796 / 1.469 / 2.800 | 1.134 / 1.154 / 1.178 | 4,377 | 2,335,662 |
+
+The median of the 24 per-document medians was 0.177 ms with WASM,
+0.157 ms with the addon and 0.220 ms in direct Rust. A single-row
+job still requests about 2 MB cumulatively. This identifies session
+setup and scratch reuse as candidates for profiling. Requested bytes
+include reallocations and cannot be interpreted as peak or live memory.
+Time for a local edit requires a separate retained-session test.

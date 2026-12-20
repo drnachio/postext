@@ -224,7 +224,8 @@ impl Tags {
     pub fn line(&mut self, i: usize, role: LineRole) -> Option<usize> {
         let node = self.item(i)?;
         match role {
-            LineRole::Marker => self.labels.get(&i).copied().or(Some(node)),
+            // The generated gutter of a code block is an artifact.
+            LineRole::Marker => self.labels.get(&i).copied(),
             LineRole::Cell(row, col) => self.cells.get(&(i, row, col)).copied(),
             LineRole::Caption => {
                 if let Some(&child) = self.captions.get(&i) {
