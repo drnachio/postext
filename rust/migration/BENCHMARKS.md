@@ -5436,3 +5436,39 @@ runs the TypeScript coordinator.
 | English activity book | 4.864 / 6.989 / 14.903 | 4.188 / 6.331 / 6.715 |
 | Arabic textbook | 16.429 / 19.256 / 20.286 | 16.237 / 18.722 / 21.104 |
 | Japanese textbook | 16.121 / 19.214 / 19.739 | 15.952 / 21.446 / 27.408 |
+
+### Direct composition with named faces (#2482)
+
+Rebuild the direct probe, keeping both [named host captures](#caller-provided-families-on-the-original-hosts-2482)
+in `out`. The Python harness checks the input corpus, all four host
+digests and every registered file. It passes the verified bytes in
+manifest order over standard input. The program checks the manifest
+against the one compiled into the probe and calls the usual engine
+API. No font discovery or subprocess runs inside the engine.
+
+```sh
+(cd rust && cargo build --locked --release --no-default-features -p postext-engine --example composed_layout)
+probe="$PWD/rust/target/release/examples/composed_layout"
+python3 -B rust/migration/composed/check-named.py "$ORIGINAL/wasm" "$out/wasm" "$FONTS"
+python3 -B rust/migration/composed/layout.py "$ORIGINAL/wasm" "$probe" --named "$out/wasm" --face-dir "$FONTS" --measure --capture "$out/detail" --report "$out/report.json"
+```
+
+The last command returns 1 for an unresolved comparison, including
+the results recorded here. Repeat against `native` with new file
+names to compare. For `--read`, pass the saved detail file instead
+of the probe and omit `--face-dir`. Both drivers reject an absent
+file and a one-byte mutation with the correct length. The negative
+control uses a disposable copy of one face.
+
+[First direct run](baseline/composed/named-rust.ndjson) at engine
+`150444f29`, 101 samples after five warmups. The timer wraps
+`Engine::compose`. The two 1.x paths include `buildDocument`.
+Font registration, file I/O and serializing the comparison are
+outside these measurements. Values for a layout that differs must
+not be used to claim a speedup.
+
+| Edition | Native p50 / p95 / p99 ms | Requests p50 | Bytes p50 | Open placement checks |
+| --- | ---: | ---: | ---: | ---: |
+| English activity book | 1.651 / 1.667 / 1.688 | 9,886 | 2,524,899 | 0 |
+| Arabic textbook | 3.924 / 4.045 / 4.142 | 28,915 | 6,826,885 | 85 |
+| Japanese textbook | 2.258 / 2.293 / 2.364 | 27,127 | 5,131,354 | 79 |

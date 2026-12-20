@@ -46,6 +46,8 @@ def main():
     parser.add_argument("--capture", type=Path)
     parser.add_argument("--corrected-source", action="store_true", help="require the exact #2480 source correction in --greedy")
     group = parser.add_mutually_exclusive_group()
+    group.add_argument("--named",type=Path,help="independent host trace with the named font manifest")
+    parser.add_argument("--face-dir",type=Path,help="directory of caller-owned font files for --named")
     group.add_argument("--bound", type=Path, help="additional host trace with explicit font substitutions")
     group.add_argument("--jumps", action="store_true", help="use named-page controls with explicit fonts")
     group.add_argument("--spacing", action="store_true", help="use list, quotation and spacing controls")
@@ -73,6 +75,10 @@ def main():
     parser.add_argument("--require", action="append", default=[], help="require a specific case key")
     parser.add_argument("--only", action="append", default=[], help="run one verified case key (repeatable)")
     opt = parser.parse_args()
+    if opt.named and not (opt.face_dir or opt.read):
+        parser.error("--named needs --face-dir unless reading an existing capture")
+    if opt.face_dir and not opt.named:
+        parser.error("--face-dir needs --named")
     if opt.only and (opt.measure or opt.placed or opt.authored):
         parser.error("--only cannot select a subset of a benchmark or acceptance suite")
     if opt.corrected_source and not opt.greedy:
@@ -80,22 +86,28 @@ def main():
     if opt.authored and not opt.jumps:
         parser.error("--authored needs --jumps")
     suite = next((name for name in ("swatch", "insets", "spreads", "groupbox", "stacks", "stackflow", "templateflow", "scalars", "greedy", "framelists", "tasks", "listflow", "caps", "columns", "figures", "axes", "spacing", "jumps") if getattr(opt, name)), None)
-    if opt.measure and suite not in ("swatch", "insets", "spreads", "groupbox", "stacks", "stackflow", "templateflow", "scalars", "greedy", "framelists", "tasks", "listflow", "caps", "columns", "jumps", "spacing", "figures"):
+    if opt.measure and not opt.named and suite not in ("swatch", "insets", "spreads", "groupbox", "stacks", "stackflow", "templateflow", "scalars", "greedy", "framelists", "tasks", "listflow", "caps", "columns", "jumps", "spacing", "figures"):
         parser.error("--measure needs --swatch, --insets, --spreads, --groupbox, --stacks, --stackflow, --templateflow, --scalars, --greedy, --framelists, --tasks, --listflow, --caps, --columns, --jumps, --figures or --spacing")
     if not suite:
         verify(opt.out, opt.out.name)
     target = opt.out
     command = [opt.binary]
-    if opt.bound or suite:
-        target = opt.bound or opt.out
-        pinned = (suite or "bound") + ".sha256"
+    if opt.bound or opt.named or suite:
+        target = opt.bound or opt.named or opt.out
+        pinned = (suite or ("named" if opt.named else "bound")) + ".sha256"
         for line in (BASE / pinned).read_text().splitlines():
             expected, file = line.split()
             if opt.corrected_source and file == "expected.ndjson":
                 verify_corrected_source(target, expected)
             else:
-                assert digest((target / file).read_bytes()) == expected, file
-        command.extend(["--aliases", Path(__file__).with_name("bound-families.json")])
+                if digest((target / file).read_bytes()) != expected:
+                    raise ValueError(f"{file} differs from {pinned}")
+        if opt.named:
+            import named
+            profile = named.manifest(target)
+            command.append("--named")
+        else:
+            command.extend(["--aliases", Path(__file__).with_name("bound-families.json")])
         if opt.framelists or opt.tasks or opt.listflow:
             command.append("--markers")
         if opt.measure:
@@ -127,6 +139,9 @@ def main():
         "caps": ("inline", "marks", "wrap"),
         "columns": ("odd-lines", "keep-heading", "prose-heading"),
     }
+    if opt.named:
+        suite = "named"
+        cases[suite] = json.loads(profile)["timed"]
     if opt.read:
         data = opt.binary.read_bytes()
     else:
@@ -144,6 +159,10 @@ def main():
             source = b"".join(row.replace(json.dumps(key).encode(), json.dumps(slots[key]).encode(), 1) + b"\n"
                               if (key := json.loads(row)["key"]) in slots else row + b"\n"
                               for row in traces(opt.out / "inputs.ndjson"))
+        if opt.named:
+            verified = named.verified_input(profile, opt.face_dir)
+            verified.extend(source)
+            source = verified
         data = subprocess.check_output(command, input=source, env={"PATH": ""})
         if opt.measure and not opt.jumps:
             names = {name: key for key, name in slots.items()}
@@ -237,9 +256,12 @@ def main():
         if not name.startswith("miss."):
             print(name, counts[name] - counts["miss." + name], "/", counts[name])
     print("Fully matched projections", len(matched), "/", len(reference))
+    report = {"counts": counts, "matched": matched, "differences": failed}
+    if opt.named:
+        report["coverage"] = named.inventory(profile, [json.loads(row) for row in data.split(b"\n") if row])
     if opt.report:
         with opt.report.open("x") as file:
-            json.dump({"counts": counts, "matched": matched, "differences": failed}, file, ensure_ascii=False)
+            json.dump(report, file, ensure_ascii=False)
     problems = failed if not opt.require else [x for x in failed if x[0] in opt.require]
     for key, check, path, a, b in problems[:12]:
         print(key[-49:], check, path, str(a)[:55], "/", str(b)[:55])

@@ -4057,3 +4057,35 @@ through a single-line request.
 The separate `captured_idml_marks` test passed after verifying all
 433 distinct input operations against both host captures and the
 existing [digest](baseline/idml/marks.json).
+
+### Named faces and actual glyphs (#2482)
+
+[The third registration profile](BENCHMARKS.md#direct-composition-with-named-faces-2482)
+leaves the two prior controls intact. The direct run against each 1.x
+host has identical placement, selected face counts and diagnostics.
+There are 32 complete placement matches out of 61, 30 also free of
+missing glyphs. The [first run](baseline/composed/named-rust.ndjson)
+records the failed field and location for each of the 1,823 remaining
+comparisons. The full report includes both values. Placement excludes
+font registration and glyph coverage. Of 173,821 text glyphs, 481
+use glyph zero. Inline objects and math add no further missing glyphs
+in the lines visited by the probe. Rust selects 55 of 132 ordinals
+across all 27 registered families. Counts for text runs, canvas
+requests and glyphs are different units.
+
+The English and Spanish workbooks match. In French the title
+`Où se trouve l’eau ?` places the narrow no-break space in a
+run requesting Baloo 2 at 800. The file lacks U+202F. The line
+measures 453.698 px on the host and 458.916 px in Rust. Keep
+that difference separate from chips and script coverage. All ten
+textbook editions have unresolved placements. The Japanese and
+Arabic editions have complete registered text requests and no
+missing glyphs. Arabic folio labels in the atlas use the wrong
+digits. All nine IDML cases still request at least one unavailable
+family.
+
+All 481 missing glyphs select EB Garamond. The `rtl` and `vertical`
+controls account for 12 and 7 respectively, despite matching geometry.
+The mixed IDML case accounts for 462. Registered script coverage
+exists too late in the ordered list to reach the original four-face
+measurement stack. Track the correction independently in [#2483](https://github.com/drnachio/postext/issues/2483).

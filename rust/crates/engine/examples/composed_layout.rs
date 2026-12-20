@@ -3,6 +3,8 @@
 mod linked;
 #[path = "support/list_projection.rs"]
 mod lists;
+#[path = "support/named.rs"]
+mod named;
 #[path = "support/note_projection.rs"]
 mod notes;
 #[path = "support/objects.rs"]
@@ -338,7 +340,7 @@ fn series(engine: &Engine, req: &Value, pages: usize, rounds: usize) -> Result<V
     }
     Ok(json!({"pages":pages,"page":index,"sourceBytes":text.len(),"initial":layout,"edits":cases,"findings":findings}))
 }
-fn projection_case(engine: &Engine, req: &Value, rounds: usize, jumps: bool) -> Result<Value> {
+fn projection_case(engine: &Engine, req: &Value, rounds: usize, jumps: bool, named_faces: bool) -> Result<Value> {
     use support::px;
     let input = open(req, req["markdown"].as_str().unwrap())?;
     let doc = engine.compose(&input)?;
@@ -362,9 +364,12 @@ fn projection_case(engine: &Engine, req: &Value, rounds: usize, jumps: bool) -> 
         }
     }
     if jumps {
-        return Ok(
-            json!({"key":key,"layout":view(&doc),"times":time.samples,"bytes":time.bytes,"allocations":time.requests}),
-        );
+        let mut row =
+            json!({"key":key,"layout":view(&doc),"times":time.samples,"bytes":time.bytes,"allocations":time.requests});
+        if named_faces {
+            row["coverage"] = named::coverage(&doc);
+        }
+        return Ok(row);
     }
     let mut out = notes::project(&doc);
     out.as_object_mut().unwrap().remove("columns");
@@ -383,10 +388,12 @@ fn projection_case(engine: &Engine, req: &Value, rounds: usize, jumps: bool) -> 
 }
 
 fn main() -> Result<()> {
-    let mut fonts = support::fonts()?;
+    let named_faces = std::env::args().any(|a| a == "--named");
+    let mut fonts = if named_faces { named::register(io::stdin().lock())? } else { support::fonts()? };
     // Separate diagnostic run for the very same inputs, binding every
     // requested family to a real, explicitly chosen set of font files.
     if let Some(path) = std::env::args().skip_while(|a| a != "--aliases").nth(1) {
+        assert!(!named_faces, "named registrations cannot be aliased");
         let names: Vec<String> = serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
         let base = fonts.clone();
         for name in names {
@@ -423,7 +430,7 @@ fn main() -> Result<()> {
     for line in io::stdin().lock().lines() {
         let req: Value = serde_json::from_str(&line.unwrap()).unwrap();
         if notes || jumps {
-            println!("{}", projection_case(&engine, &req, count, jumps)?);
+            println!("{}", projection_case(&engine, &req, count, jumps, named_faces)?);
             continue;
         }
         if measure {
@@ -439,6 +446,10 @@ fn main() -> Result<()> {
             continue;
         }
         let v = match result {
+            Ok(doc) if named_faces => {
+                println!("{}", json!({"key":req["key"],"layout":view(&doc),"coverage":named::coverage(&doc)}));
+                continue;
+            }
             Ok(doc) => view(&doc),
             Err(e) => json!({"error":e.to_string()}),
         };
