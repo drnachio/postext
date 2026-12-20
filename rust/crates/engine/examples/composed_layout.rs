@@ -137,7 +137,19 @@ fn view(doc: &Snapshot) -> Value {
         lists::attach(doc, &mut pages);
     }
     let diagnostics = doc.diagnostics().iter().map(|d| d.code).collect::<Vec<_>>();
-    json!({"pages":pages,"diagnostics":diagnostics,"converged":doc.statistics().converged})
+    let mut result = json!({"pages":pages,"diagnostics":diagnostics,"converged":doc.statistics().converged});
+    for (wire, code) in [("frameOverflow", "frame-overflow"), ("frameContinuationLimit", "frameContinuationLimit")] {
+        if result["diagnostics"].as_array().unwrap().iter().any(|d| d == code) {
+            result[wire] = Value::Array(
+                doc.diagnostics()
+                    .iter()
+                    .filter(|d| d.code == code)
+                    .map(|d| json!([d.page, d.source.map(|s| s.start.utf16), d.source.map(|s| s.end.utf16)]))
+                    .collect(),
+            );
+        }
+    }
+    result
 }
 fn bench(engine: &Engine, req: &Value, rounds: usize) -> Result<Value> {
     let sample = req["markdown"].as_str().unwrap();

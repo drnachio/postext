@@ -6198,3 +6198,34 @@ The probe excludes glyph arrays. A visible page with embedded glyphs,
 tables or images can have a much larger reply. The IDML-enabled
 release binaries occupy 12,050,165 bytes for WASM, 11,648,416
 for the Node addon and 11,225,936 for the C library.
+
+## Terminal turns and warning locations (#2491)
+
+`composed/terminal.mjs` fixes 59 cases around the final transfer.
+Use `composed/bound.mjs` with `--terminal`, `composed/layout.py
+--terminal` and `composed/paired.py terminal` as for page marks above.
+The checks include continuation addresses, marks, geometry, breaks,
+source positions, module windows and the physical page and UTF-16
+span of ordinary and terminal overflows. Both original hosts agree
+on 1,100 physical pages and 1,051 frames with 177 ordinary overflows
+and 37 terminal warnings. One unrelated empty-slot warning falls
+outside the two warning projections.
+
+At `029945bba` with the additional diagnostic probe, direct Rust
+produces 1,196 pages and 224 ordinary overflows. It passes 38/59
+layout comparisons and 22/59 including warning locations. The
+reference stops a 32-row example on sheet 17 and retains 16 cards
+on that sheet. The candidate produces 32 sheets. An opening two-column
+story also loses its column measure on a template change.
+
+Same Apple M4 host and original full composition vs direct retained
+input measurement boundaries as above. Times in ms, p50/p95/p99
+across 101 observations. Requests and bytes are direct medians.
+
+| Case | 1.x WASM | 1.x Node addon | Rust before | Requests / bytes |
+|---|---|---|---|---|
+| single-74 | 7.4072/8.6955/9.1010 | 7.5278/8.4448/8.9511 | 0.3030/0.3628/0.4023 | 3572 / 561678 |
+| to-marked-83 | 8.0910/8.7539/9.4040 | 8.1375/8.9482/9.2938 | 0.3843/0.3901/0.3938 | 5425 / 1010949 |
+| cards-32 | 55.7415/62.0296/69.4400 | 55.9462/60.1254/61.4354 | 1.2865/1.2997/1.3615 | 18932 / 2988226 |
+
+The different page counts preclude a speedup claim on this baseline.

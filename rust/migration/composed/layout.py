@@ -29,6 +29,7 @@ TIMED = {
     "cards": ("below", "three", "nested"),
     "foldflow": ("right-19", "narrow", "magazine"),
     "pagemarks": ("left-numbered", "long", "named"),
+    "terminal": ("single-74", "to-marked-83", "cards-32"),
     "caps": ("inline", "marks", "wrap"),
     "columns": ("odd-lines", "keep-heading", "prose-heading"),
 }
@@ -96,6 +97,7 @@ def main():
     group.add_argument("--cards", action="store_true", help="use repeated grids with nested captions")
     group.add_argument("--foldflow", action="store_true", help="continue stories from an opening spread onto another template")
     group.add_argument("--pagemarks", action="store_true", help="compare printed continuation labels and measured lines")
+    group.add_argument("--terminal", action="store_true", help="check the final transfer, residual frames and continuation warnings")
     group.add_argument("--axes", action="store_true", help="use mirrored and vertical frame controls")
     group.add_argument("--figures", action="store_true", help="use chapter wording and figure style controls")
     parser.add_argument("--measure", action="store_true", help="time selected authored cases")
@@ -220,6 +222,11 @@ def main():
         pages = actual.get("pages", [])
         compare("open", "", None, actual.get("error"))
         compare("converged", "", True, actual.get("converged"))
+        if opt.terminal:
+            fields = ("pageIndex", "sourceStart", "sourceEnd")
+            for kind in ("frameOverflow", "frameContinuationLimit"):
+                compare("warning." + kind, "", [[w.get(key) for key in fields] for w in expected["warnings"]
+                        if w["kind"] == kind], actual.get(kind, []))
         if opt.jumps:
             missing = "continueTargetMissing"
             compare("jump.missing", "", sum(1 for w in expected["warnings"] if w["kind"] == missing),
@@ -241,7 +248,7 @@ def main():
                 continue
             for key in ["role", "attrs", "attrSources", "configPath", "sourceStart", "sourceEnd", "paint", "read"]:
                 compare("page." + key, at, page.get(key), got.get(key))
-            if opt.modular:
+            if opt.modular or opt.terminal:
                 modules = page.get("modules", [])
                 placed = got.get("modules", [])
                 compare("modules", at, [m["name"] for m in modules], [m["name"] for m in placed])

@@ -2610,3 +2610,26 @@ reservation with a half-open range into that array and an incoming
 flag. A facing copy retains only its owner link. Use native frame
 geometry and chapter-relative source mappings directly. Neither
 binding parses a fence, predicts a line break or computes a folio.
+
+## 111 · Apply the continuation ceiling to the receiving generation
+
+**Accepted for #2491, #2477 and #2474.** Both original hosts treat
+the authored sheet as generation zero. The final receiver is generation
+16. Several requests may reach one generation and a spread owns two
+physical pages. A parity blank and a second half consume physical space
+without advancing a story. Use that policy by default in the engine.
+The caller's physical page budget remains a hard error. It applies
+independently, including to a run with fewer than 16 transfers.
+
+On a final turn, retain the unread material. Run fit with sending
+disabled and expose the overset in the tree. Resolve warnings against
+the physical owner, the story range and the actual receiver. Keep a
+limit warning distinct from ordinary overflow. Several clipped frames
+may describe the same lost tail inside a group.
+
+Preserve a deliberate opt-in to run a long chain up to the physical
+budget for the stress programs in #2475 and #2476. Record the choice
+on an engine and carry it into each new session. Never infer that
+choice from a large input, a host runtime or a benchmark filename
+inside the layout code. Keep the 1.x expectations and the earlier
+long-series measurements unchanged.
