@@ -132,6 +132,10 @@ const FLAG_OCCUPIED: u8 = 1;
 const FLAG_RTL: u8 = 2;
 const FLAG_HAS_INK: u8 = 4;
 const MAX_CACHE_ENTRIES: usize = 262_144;
+// A short paragraph needs only a handful of words. Reach the former
+// first allocation in two growth steps, then retain the book policy.
+const INITIAL_SLOTS: usize = 64;
+const BOOK_SLOTS: usize = 4096;
 
 /// Bounded open-addressed FNV-1a word-width & ink cache backed by a flat UTF-16 pool.
 pub struct WordMeasureCache {
@@ -189,14 +193,15 @@ impl WordMeasureCache {
             self.clear();
         }
         if self.table.is_empty() {
-            self.table.resize(4096, CacheEntry::default());
+            self.table.resize(INITIAL_SLOTS, CacheEntry::default());
             return;
         }
         if (self.count + 1) * 10 >= self.table.len() * 7 {
-            let new_cap = (self.table.len() * 2).min(524_288);
+            let growth = if self.table.len() < BOOK_SLOTS { 8 } else { 2 };
+            let new_cap = (self.table.len() * growth).min(524_288);
             if new_cap <= self.table.len() {
                 self.clear();
-                self.table.resize(4096, CacheEntry::default());
+                self.table.resize(INITIAL_SLOTS, CacheEntry::default());
                 return;
             }
             let mask = new_cap - 1;
@@ -1108,4 +1113,45 @@ fn build_verified_runs(
     }
     close(runs, from, n, script_tag, dir, face);
     true
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn small_cache_growth_preserves_every_entry_and_clear_reuses_small_scratch() {
+        let mut words = WordMeasureCache::new();
+        assert_eq!(words.table.len(), 0);
+        for i in 0..5000 {
+            words.ensure_capacity();
+            if i == 0 {
+                assert_eq!(words.table.len(), 64);
+            }
+            let hash = WordMeasureCache::hash_key(1, false, &[i as u16]);
+            let mask = words.table.len() - 1;
+            let mut slot = hash as usize & mask;
+            while words.table[slot].flags & FLAG_OCCUPIED != 0 {
+                slot = (slot + 1) & mask;
+            }
+            words.table[slot] = CacheEntry { flags: FLAG_OCCUPIED, hash, advance: i as f64, ..Default::default() };
+            words.count += 1;
+        }
+        assert_eq!(words.table.len(), 8192);
+        let mask = words.table.len() - 1;
+        for i in 0..5000 {
+            let hash = WordMeasureCache::hash_key(1, false, &[i as u16]);
+            let mut slot = hash as usize & mask;
+            let found = (0..words.table.len()).find_map(|_| {
+                let entry = words.table[slot];
+                assert_ne!(entry.flags & FLAG_OCCUPIED, 0);
+                slot = (slot + 1) & mask;
+                (entry.hash == hash).then_some(entry.advance)
+            });
+            assert_eq!(found, Some(i as f64));
+        }
+        words.clear();
+        words.ensure_capacity();
+        assert!(words.table.iter().all(|e| e.flags == 0));
+        assert_eq!(words.count, 0);
+    }
 }

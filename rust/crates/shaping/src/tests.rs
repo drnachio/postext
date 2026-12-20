@@ -421,3 +421,40 @@ fn colrv1_glyph_painting() {
     assert!(clip_paths > 10, "expected > 10 clip paths, got {clip_paths}");
     assert!(found_orange, "expected crown orange #F195.. in COLRv1 ops");
 }
+
+#[test]
+fn prepared_tables_are_shared_until_a_handle_changes_its_axes() {
+    let bytes: Arc<[u8]> =
+        fixture("packages/postext-pdf/src/__tests__/fixtures/variable/roboto-flex-subset.ttf").into();
+    let released = Arc::downgrade(&bytes);
+    let axis = |value| Variation { tag: Tag(tag_u32(b"wght")), value };
+    let face = PreparedFace::new(bytes, 0, &[axis(200.)]).unwrap();
+    let mut a = ShaperRegistry::new();
+    let mut b = ShaperRegistry::new();
+    let first = a.create_prepared_font(face.clone());
+    let other = b.create_prepared_font(face);
+    let text = utf16("HAMBURGER");
+    let measure = |reg: &mut ShaperRegistry, id| {
+        reg.measure_advance_utf16(id, &text, 0, text.len(), Direction::LeftToRight, None, 0, 0)
+    };
+    let small = measure(&mut a, first);
+    assert_eq!(small, measure(&mut b, other));
+    assert!(Arc::ptr_eq(&a.font(first).unwrap().data.0, &b.font(other).unwrap().data.0));
+    assert!(a.set_variations(first, &[axis(900.)]));
+    assert!(!Arc::ptr_eq(&a.font(first).unwrap().data.0, &b.font(other).unwrap().data.0));
+    assert!(measure(&mut a, first) > small);
+    assert_eq!(measure(&mut b, other), small);
+    drop(a);
+    assert!(released.upgrade().is_some());
+    assert_eq!(measure(&mut b, other), small);
+    b.destroy_font(other);
+    assert!(released.upgrade().is_none());
+}
+
+#[test]
+fn invalid_prepared_face_does_not_retain_input() {
+    let bytes: Arc<[u8]> = b"invalid".as_slice().into();
+    let released = Arc::downgrade(&bytes);
+    assert!(PreparedFace::new(bytes, 0, &[]).is_none());
+    assert!(released.upgrade().is_none());
+}

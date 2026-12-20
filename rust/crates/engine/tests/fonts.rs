@@ -138,3 +138,33 @@ fn fallback_libraries_only_add_complete_missing_families() {
     assert!(app.select("Open Sans", 700, true).is_some());
     assert_eq!(defaults.len(), 9);
 }
+
+#[test]
+fn concurrent_workers_share_the_registration_but_keep_their_own_plans() {
+    let mut library = FontLibrary::new();
+    let bytes: Arc<[u8]> = LATIN.into();
+    let weak = Arc::downgrade(&bytes);
+    let id = library.register("Latin", bytes).unwrap();
+    let ready = Arc::new(std::sync::Barrier::new(4));
+    let handles: Vec<_> = (0..4)
+        .map(|i| {
+            let mut t = Typesetter::new(library.clone());
+            let ready = ready.clone();
+            std::thread::spawn(move || {
+                ready.wait();
+                let text = "office affine AVATAR";
+                let options = ShapeOptions { features: vec![(*b"liga", i % 2)], ..Default::default() };
+                let run = t.shape(id, text, &options).unwrap();
+                t.clear_cache();
+                assert_eq!(run, t.shape(id, text, &options).unwrap());
+                run
+            })
+        })
+        .collect();
+    drop(library);
+    let runs: Vec<_> = handles.into_iter().map(|h| h.join().unwrap()).collect();
+    assert_eq!(runs[0], runs[2]);
+    assert_eq!(runs[1], runs[3]);
+    assert!(runs[0].len() > runs[1].len());
+    assert!(weak.upgrade().is_none());
+}

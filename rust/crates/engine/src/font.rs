@@ -8,8 +8,9 @@ mod bundled;
 
 use crate::{Error, Result};
 use postext_shaping::ttf_parser::{Face, Permissions, Tag};
+use postext_shaping::{PreparedFace, Variation};
 use std::collections::BTreeMap;
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 /// One face instance in a particular font library. Re-registering a face
 /// never mutates the bytes or axes attached to an existing identifier.
@@ -138,6 +139,7 @@ pub struct FontFace {
     metrics: FontMetrics,
     embedding: Embedding,
     postscript: Option<Arc<str>>,
+    prepared: Arc<OnceLock<Option<PreparedFace>>>,
 }
 
 impl std::fmt::Debug for FontFace {
@@ -218,7 +220,24 @@ impl FontFace {
             .filter(|n| n.name_id == postext_shaping::ttf_parser::name_id::POST_SCRIPT_NAME)
             .find_map(|n| n.to_string())
             .map(Arc::from);
-        Ok(Self { descriptor, bytes, metrics, embedding, postscript })
+        Ok(Self { descriptor, bytes, metrics, embedding, postscript, prepared: Arc::default() })
+    }
+
+    // The registration fixes the bytes, index and axes. Copy-on-write
+    // library changes keep this slot only for the same immutable instance.
+    pub(crate) fn prepared(&self) -> Result<PreparedFace> {
+        self.prepared
+            .get_or_init(|| {
+                let axes: Vec<_> = self
+                    .descriptor
+                    .axes
+                    .iter()
+                    .map(|(tag, &value)| Variation { tag: Tag::from_bytes(tag), value })
+                    .collect();
+                PreparedFace::new(self.bytes.clone(), self.descriptor.index, &axes)
+            })
+            .clone()
+            .ok_or_else(|| Error::InvalidFont(self.descriptor.family.to_string()))
     }
     /// Registered family, style, axes and distribution policy.
     pub fn descriptor(&self) -> &FontDescriptor {

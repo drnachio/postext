@@ -73,26 +73,51 @@ struct FaceEntry {
     upem: u32,
 }
 
-struct FontEntry {
-    // SAFETY: `face` borrows from `_bytes`. Rust drops struct fields in
-    // declaration order, so `face` is ALWAYS dropped before `_bytes`.
-    // `_bytes` is an `Arc<[u8]>` whose heap buffer never moves.
+/// A validated face with an immutable set of variation coordinates.
+/// Cloning a prepared face shares its bytes and OpenType layout tables.
+/// Language ids, shaping plans and glyph caches stay local to each registry.
+#[derive(Clone)]
+pub struct PreparedFace(Arc<FaceData>);
+
+#[derive(Clone)]
+struct FaceData {
+    // Drop the dependent view before its immutable backing allocation.
+    // These private fields must always be cloned and moved together.
     face: rustybuzz::Face<'static>,
-    _face_id: u32,
-    upem: u32,
-    plans: Vec<(PlanKey, ShapePlan)>,
-    extents: Vec<CachedExtent>,
     _bytes: Arc<[u8]>,
 }
 
-impl FontEntry {
-    fn from_shared(face_id: u32, bytes: Arc<[u8]>, face_index: u32) -> Option<Self> {
-        // SAFETY: `bytes` lives on the heap behind `Arc<[u8]>` and is kept alive
-        // in `_bytes` (declared after `face`) for the entire lifetime of `face`.
+impl PreparedFace {
+    /// Prepare one collection entry. May be passed to any number of workers.
+    /// The caller can drop the original byte handle immediately.
+    pub fn new(bytes: Arc<[u8]>, index: u32, axes: &[Variation]) -> Option<Self> {
+        // SAFETY: the immutable Arc allocation cannot move. FaceData takes
+        // ownership of the same handle and drops the parsed view first.
+        // Cloning FaceData also clones the backing Arc. No public method
+        // exposes the lifetime extension, the face, or mutable byte access.
         let static_slice: &'static [u8] = unsafe { core::slice::from_raw_parts(bytes.as_ptr(), bytes.len()) };
-        let face = rustybuzz::Face::from_slice(static_slice, face_index)?;
-        let upem = face.units_per_em().max(0) as u32;
-        Some(Self { face, _face_id: face_id, upem, plans: Vec::new(), extents: Vec::new(), _bytes: bytes })
+        let mut face = rustybuzz::Face::from_slice(static_slice, index)?;
+        if !axes.is_empty() {
+            face.set_variations(axes);
+        }
+        Some(Self(Arc::new(FaceData { face, _bytes: bytes })))
+    }
+    fn view(&self) -> &rustybuzz::Face<'_> {
+        &self.0.face
+    }
+}
+
+struct FontEntry {
+    data: PreparedFace,
+    upem: u32,
+    plans: Vec<(PlanKey, ShapePlan)>,
+    extents: Vec<CachedExtent>,
+}
+
+impl FontEntry {
+    fn new(data: PreparedFace) -> Self {
+        let upem = data.view().units_per_em().max(0) as u32;
+        Self { data, upem, plans: Vec::new(), extents: Vec::new() }
     }
 
     fn glyph_extents_cached(&mut self, gid: u16) -> Option<[i32; 4]> {
@@ -103,7 +128,7 @@ impl FontEntry {
         }
         let slot = &mut self.extents[idx];
         if slot.state == 0 {
-            if let Some(ext) = compute_glyph_extents(&self.face, GlyphId(gid)) {
+            if let Some(ext) = compute_glyph_extents(self.data.view(), GlyphId(gid)) {
                 if ext[2] == 0 && ext[3] == 0 {
                     slot.state = 2;
                 } else {
@@ -228,9 +253,16 @@ impl ShaperRegistry {
                 Some(f) => (Arc::clone(&f.bytes), f.face_index),
                 None => return 0,
             };
-        let Some(entry) = FontEntry::from_shared(face_id, bytes, face_index) else {
+        let Some(data) = PreparedFace::new(bytes, face_index, &[]) else {
             return 0;
         };
+        self.create_prepared_font(data)
+    }
+
+    /// Create an independent handle reusing a prepared face. Changing
+    /// its axes later leaves all other handles and registries intact.
+    pub fn create_prepared_font(&mut self, face: PreparedFace) -> u32 {
+        let entry = FontEntry::new(face);
         if let Some(id) = self.free_fonts.pop() {
             self.fonts[(id - 1) as usize] = Some(entry);
             id
@@ -258,7 +290,7 @@ impl ShaperRegistry {
         let Some(font) = self.font_mut(font_id) else {
             return false;
         };
-        font.face.set_variations(variations);
+        Arc::make_mut(&mut font.data.0).face.set_variations(variations);
         font.plans.clear();
         font.extents.clear();
         true
@@ -297,7 +329,7 @@ impl ShaperRegistry {
         let Some(font) = self.font(font_id) else {
             return false;
         };
-        char::from_u32(cp).and_then(|ch| font.face.glyph_index(ch)).is_some()
+        char::from_u32(cp).and_then(|ch| font.data.view().glyph_index(ch)).is_some()
     }
 
     /// Batch cmap lookup for `face_id`: writes `1` if mapped, `0` otherwise.
@@ -345,7 +377,7 @@ impl ShaperRegistry {
             out.clear();
             return 0;
         };
-        outline_glyph(&font.face, GlyphId(gid), out)
+        outline_glyph(font.data.view(), GlyphId(gid), out)
     }
 
     /// Paints colour glyph `gid` of `font_id` into `out`.
@@ -361,7 +393,7 @@ impl ShaperRegistry {
             out.clear();
             return 0;
         };
-        paint_glyph(&font.face, GlyphId(gid), palette, foreground_rgba, out)
+        paint_glyph(font.data.view(), GlyphId(gid), palette, foreground_rgba, out)
     }
 
     /// Shapes `text[from..to]` (with `text[..from]` as pre-context and `text[to..]`
@@ -674,12 +706,12 @@ impl ShaperRegistry {
             if font.plans.len() >= MAX_PLANS_PER_FONT {
                 font.plans.clear();
             }
-            let plan = ShapePlan::new(&font.face, direction, resolved_script, lang_opt, features);
+            let plan = ShapePlan::new(font.data.view(), direction, resolved_script, lang_opt, features);
             font.plans.push((key, plan));
             font.plans.len() - 1
         };
         let plan = &font.plans[plan_idx].1;
-        Some(rustybuzz::shape_with_plan(&font.face, plan, buf))
+        Some(rustybuzz::shape_with_plan(font.data.view(), plan, buf))
     }
 
     fn font(&self, font_id: u32) -> Option<&FontEntry> {

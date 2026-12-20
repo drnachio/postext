@@ -2,9 +2,7 @@
 //! Page composition converts these into positioned glyphs in document pixels.
 use crate::{Error, FontDescriptor, FontId, FontLibrary, Result};
 use postext_measure::{FaceSlot, WordMeasureCache};
-use postext_shaping::{
-    BufferClusterLevel, BufferFlags, Direction, ShaperRegistry, Variation, script_from_tag, ttf_parser::Tag,
-};
+use postext_shaping::{BufferClusterLevel, BufferFlags, Direction, ShaperRegistry, script_from_tag};
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
@@ -135,21 +133,7 @@ impl Typesetter {
             return Ok(*slot);
         }
         let font = self.fonts.get(id).ok_or_else(|| Error::InvalidFont("unknown face handle".into()))?;
-        let description = font.descriptor();
-        let face = self.registry.create_face_shared(font.bytes().clone(), description.index);
-        let font_id = self.registry.create_font(face);
-        self.registry.destroy_face(face);
-        if font_id == 0 {
-            return Err(Error::InvalidFont(description.family.to_string()));
-        }
-        if !description.axes.is_empty() {
-            let variations: Vec<_> =
-                description.axes.iter().map(|(tag, &value)| Variation { tag: Tag::from_bytes(tag), value }).collect();
-            if !self.registry.set_variations(font_id, &variations) {
-                self.registry.destroy_font(font_id);
-                return Err(Error::InvalidFont(description.family.to_string()));
-            }
-        }
+        let font_id = self.registry.create_prepared_font(font.prepared()?);
         let slot = FaceSlot { font_id, upem: font.metrics().units_per_em.into(), feat_id: 0 };
         if self.slots.len() <= id.index() {
             self.slots.resize(id.index() + 1, FaceSlot::default());

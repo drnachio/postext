@@ -1639,3 +1639,49 @@ load. Both controls have 595 cases (537 supported), 270,952 bytes and
 SHA-256 `8c29ee761ac22d86af4353fc71243d964918519e275f87d54685a48eda43b24f`.
 The scanner test includes seeded adversarial strings. Require exact
 text and classification, even for adjacent runs with the same color.
+### Sharing prepared faces and growing the word cache
+
+Use `session_cost` as above. In a separate release build run
+`cargo build --locked --release -p postext-engine --example word_cache`
+from `rust` and run `target/release/examples/word_cache` with an empty
+`PATH`. The second probe measures a fresh cache of distinct EBGaramond
+words with a warm registry, checks all glyph advances, ascents and
+descents in reverse order, and reports a signature over the metric bits.
+The probe source can also be run unchanged against 44dbe22ac.
+
+The first composition in each new session used the following median
+**cumulative allocation bytes**. They include the work of the composer.
+They are neither peak live bytes nor RSS. Each worker still owns its
+own shape plans, variation changes and extent caches. Used immutable
+OpenType tables live with the registered face and any current workers.
+
+| Work | Original | Shared tables | Shared tables and small initial cache | Requests before → after |
+| --- | ---: | ---: | ---: | ---: |
+| Prose | 2,044,546 | 315,738 | 122,202 | 2,627 → 417 |
+| One row | 2,009,211 | 280,403 | 86,867 | 2,622 → 412 |
+| 73 rows | 2,322,570 | 593,762 | 400,226 | 4,373 → 2,163 |
+| Prose and 73 rows | 2,400,861 | 672,053 | 478,517 | 4,679 → 2,469 |
+
+Session creation still uses two requests for 40 bytes. A retained
+session's edit to the independent paragraph still uses 78 requests
+for 9,347 bytes. Cold and incremental results agree. For this build
+the release session probe grew from 5,107,616 to 5,108,976 bytes.
+The bundled kernel went from 1,271,570 to 1,284,295 bytes,
+or 529,460 to 533,954 deflated.
+
+| Words | Previous bytes | Current bytes | Requests before → after | Metric signature |
+| ---: | ---: | ---: | ---: | --- |
+| 1 | 196,794 | 3,258 | 5 → 5 | `dfa72bfdea2ce96a` |
+| 32 | 198,054 | 4,518 | 11 → 11 | `e68d313411705308` |
+| 128 | 201,894 | 32,934 | 13 → 14 | `0fff3fbaace91e0f` |
+| 1,000 | 237,734 | 265,382 | 16 → 18 | `680b432ab625a5c4` |
+| 5,000 | 753,830 | 781,478 | 19 → 21 | `4e3945657af92b30` |
+
+Start with 64 slots, grow to 512 and then 4,096. Larger tables keep
+the previous doubling policy and cap. The extra 27,648 cumulative
+bytes at large vocabulary sizes come from the two small intermediate
+tables. All five signatures match before and after the change.
+Four paired repeats (ABBA twice, 101 samples after five warmups each)
+reproduce the allocation medians and signatures. Concurrent video
+encoding introduced scheduler stalls in both builds, so do not use
+those wall clock samples to claim an interactive latency improvement.
