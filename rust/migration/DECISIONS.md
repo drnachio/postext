@@ -1207,3 +1207,28 @@ assets, other translations, table structure and cell presentation.
 Writing a review is separate from previewing it or adopting a revision
 in an editor. The CLI must never save a regenerated virtual project over
 the original project.
+
+## 051 · Address a painted field by placement and source
+
+A field can wrap, rotate, flow to the next page, occupy a float or recur
+as a repeated header. A resource ID and field identify its source.
+A fragment and line identify an occurrence in one immutable snapshot.
+Keep both, including the snapshot revision, in native caret results.
+Use original UTF-8 bytes for writes and expose UTF-16 for clients.
+Do not turn those offsets into positions inside a Markdown reference.
+Keep the existing chapter selection and object hit APIs compatible.
+
+Use the same cluster boundaries, writing axes, transforms and directional
+edges for resource and chapter text. A generated prefix can contribute
+width but owns no editable source range. Treat inline replacements as
+atomic when several glyphs refer to one original range. Use the actual
+field as the limit for offsets. Do not slice by a painted line's length.
+Empty or non-text cells may support object selection without a text caret.
+Alternative text that does not paint has no physical stops. Clipping a
+selection to a requested placement must not select another occurrence.
+
+Keep public resource geometry in the differential corpus before adding
+new queries. Compare physical lines even when source APIs differ. Measure
+owner or segment hit tests independently of caret construction. For new
+operations without an older equivalent use independent boundary, geometry,
+round trip, Unicode and edit tests. Publish remaining differences.

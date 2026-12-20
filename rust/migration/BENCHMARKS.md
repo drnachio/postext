@@ -2123,3 +2123,46 @@ Raw [WASM](baseline/word-resource-wasm.json), [Node addon](baseline/word-resourc
 [updated Rust](baseline/word-resource-complete.json) samples store pairs
 of wall time and internal time in milliseconds. Use only the 101-sample
 series for the percentiles. The single controls include loader warmup.
+
+### Placed resource text before field carets
+
+At the repository root with the 1.x packages built, run the two
+reference hosts and pass the same resources and config to Rust. All
+aliases point to the checkout's Lora Regular. A missing face invalidates
+the run. Each timed story uses five warmups and 101 batches of 64 sweeps
+over every placed line center, excluding layout and serialization.
+
+```sh
+geo=$(mktemp -d)
+for host in wasm native; do
+  POSTEXT_ENGINE=$host node rust/migration/resource-geometry.mjs > "$geo/$host"
+  POSTEXT_ENGINE=$host node rust/migration/resource-geometry.mjs --bench > "$geo/$host-bench"
+done
+cmp "$geo/wasm" "$geo/native"
+(cd rust && cargo build --locked --release --all-features -p postext-engine --example resource_geometry)
+reader=rust/target/release/examples/resource_geometry
+env PATH='' "$reader" < "$geo/wasm" > "$geo/rust"
+env PATH='' "$reader" --bench < "$geo/wasm" > "$geo/rust-bench"
+python3 rust/migration/resource-geometry.py "$geo/wasm" "$geo/rust"
+```
+
+Microseconds per query for `tbl-body`, seven points, p50 / p95 / p99.
+A 1.x segment lookup starts with the lines of a known field. The initial
+Rust hit starts with a page and returns the owning object. Neither query
+provides an insertion point within the field. The chapter timing on this
+story measures a miss.
+
+| Path | Segment or object | Chapter caret |
+| --- | ---: | ---: |
+| [1.x WASM](baseline/resource-wasm.ndjson) | 0.137 / 0.206 / 0.336 | 0.262 / 0.526 / 0.602 |
+| [1.x addon](baseline/resource-native.ndjson) | 0.139 / 0.167 / 0.243 | 0.229 / 0.510 / 0.561 |
+| [Rust](baseline/resource-before.ndjson) | 0.017 / 0.017 / 0.018 | 0.013 / 0.013 / 0.013 |
+
+Both hosts agree on all 43 stories. The baseline comparator exits 1.
+All 274 lines have matching text, page and baseline, with 274 center
+hits. One box differs. The `$x^2$` inline formula in `tbl-markup` cell
+3,0 occupies 33.621467 layout units in 1.x and 17.633333 in Rust. On
+the caption and note of `tbl-figure-note` the 1.x chapter caret returns
+offset zero. The native chapter query returns no position. Neither
+reference result denotes a field offset. Keep all three differences
+visible until the corresponding contract and implementation agree.
