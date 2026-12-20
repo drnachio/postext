@@ -48,7 +48,7 @@ function sheet(key,group={},options={}) {
         lineHeight:px(32),firstLineIndent:px(0),textAlign:'left'}}};
 }
 
-function cases(){
+export function cases(){
   const row={kind:'row'},grid={kind:'grid',columns:2,columnGap:px(14),rowGap:px(27)};
   const mix=(l,r)=>({defs:[one('a',l),one('b',r)],ids:['a','b']});
   const fixed=width=>({width:px(width)});

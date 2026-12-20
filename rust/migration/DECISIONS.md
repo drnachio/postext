@@ -2590,3 +2590,23 @@ consumer must never receive a guessed number as a final page. Keep
 the VDT independent of the measurement context and avoid a second
 composition of the story. Ordinary paragraphs, frames without marks
 and fixed strings do not need a folio lookup.
+
+## 110 · Keep session module queries local to the requested page
+
+**Accepted for #2450, #2488 and #2490.** Native snapshots can borrow
+a module directory. A protocol reply crosses a memory boundary. Listing
+all the waiting rows with every page would repeatedly copy source
+attributes and deferred instances on long tables of cards.
+
+Keep protocol 1 additive. Expose a capability for named module queries,
+the placed window and a count of the unplaced suffix on a composed
+page. A request by effective name may still find an instance in the
+remaining suffix. Report its source immediately and leave its two
+rectangles null. Return null for an unavailable name. An invalid
+physical page is a position error.
+
+A frame already exposes its generated marker lines. Associate each
+reservation with a half-open range into that array and an incoming
+flag. A facing copy retains only its owner link. Use native frame
+geometry and chapter-relative source mappings directly. Neither
+binding parses a fence, predicts a line break or computes a folio.

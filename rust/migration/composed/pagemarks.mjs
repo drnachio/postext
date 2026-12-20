@@ -41,7 +41,7 @@ function jump(key,gap,options={}){
     page('q',[frame('notes',108,{height:px(738),...receive})]),empty,
   ],numbering);
 }
-function cases(){
+export function cases(){
   const roman={format:'lower-roman',startAt:5};
   const sourcePair={sourcePair:true};
   const targetPair={targetPair:true};

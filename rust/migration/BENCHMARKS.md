@@ -6137,3 +6137,41 @@ Resolving the long case costs 1,289 extra allocations. It produces
 17 pages, two fewer than the earlier Rust result. The terminal
 receiver fits the remaining story and reports overflow. Direct
 timers start after input opening. The two 1.x hosts include parsing.
+
+## Page replies for modules and folios (#2450)
+
+Before publishing the new fields, build the release artifacts at
+`3ca6c22da` with the IDML reader as for the five-host test. Run
+[session-timing.mjs](composed/session-timing.mjs) from the repository
+root with the built `postext/session` package and Node 24.22.1.
+
+```sh
+node rust/migration/composed/session-timing.mjs "$wasm" "$addon" "$out" --baseline
+```
+
+Read an already composed physical page five times, then time 101
+requests. The timer includes dispatch, serialization, crossing the
+binding and decoding into a JavaScript value. It excludes registration,
+opening and composition. The sizes count UTF-8 bytes after JavaScript
+re-encodes the decoded value. These describe the logical payload,
+excluding ABI overhead. Both hosts return identical values.
+
+[Earlier samples](baseline/composed/session-page.ndjson) on the M4
+in ms p50/p95/p99. The specific release binaries are 12,038,733
+bytes for WASM, 11,647,152 for the Node addon and 11,224,672 for
+the C library.
+
+| Control | WASM | Node addon | Payload bytes |
+|---|---|---|---|
+| Named module | 0.1048/0.1531/0.1983 | 0.0624/0.0665/0.0937 | 4596 |
+| First row turn | 0.1225/0.1316/0.1347 | 0.0846/0.0916/0.1008 | 6180 |
+| Nested modules | 0.1704/0.1821/0.2355 | 0.1217/0.1306/0.1594 | 9097 |
+| Sender on verso | 0.0693/0.0725/0.0942 | 0.0526/0.0550/0.0578 | 3903 |
+| Rewrapped number | 0.0695/0.0708/0.0716 | 0.0507/0.0533/0.0577 | 4067 |
+| Final receiver | 0.1371/0.2290/0.3312 | 0.0977/0.1005/0.1860 | 6907 |
+
+The [reference fields](baseline/composed/session-frames.ndjson) are
+extracted by [session-records.py](composed/session-records.py) from
+the original `modular` and `pagemarks` paired runs. Supply their
+output directories and a new filename. Both hosts must pass all
+existing digest checks before any fields are extracted.
