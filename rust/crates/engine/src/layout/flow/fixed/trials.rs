@@ -99,6 +99,10 @@ impl Trials<'_, '_> {
         let count = order.as_ref().map_or(stories.len(), Vec::len);
         for n in 0..count {
             let (index, group) = order.as_ref().map_or((Some(n), None), |o| o[n]);
+            let index = index.filter(|_| sizing.turn.as_ref().is_none_or(|t| t.has_story(n)));
+            if sizing.hidden(n) && order.is_some() {
+                continue;
+            }
             if index.is_some_and(|s| input.received.contains_key(&s)) {
                 continue;
             }
@@ -113,18 +117,25 @@ impl Trials<'_, '_> {
             } else {
                 continue;
             };
-            let mut empty = vec![];
-            let story = if let Some(i) = index { &mut stories[i] } else { &mut empty };
+            let owner = index;
+            let story = owner.map_or(&[][..], |i| stories[i].as_slice());
             let format = &input.formats[k];
             let f = &template.frames()[k];
             let fit = &f["fit"];
             let mode = format.body.writing;
-            let short = |boxes: &super::groups::Boxes, story: &[Item], scale: f64| {
-                boxes.missing(k) > 0.5
-                    || super::fit::excess(story, format, mode.depth(format.column_at(boxes.rects[k], 0, scale))) * scale
-                        > 0.5
+            let start = sizing.turn.as_ref().map(|t| t.start(k)).unwrap_or_default();
+            let top = sizing.turn.as_ref().map_or(0., |t| t.inset(k));
+            let padding = if mode.vertical() {
+                format.padding.left + format.padding.right
+            } else {
+                format.padding.top + format.padding.bottom
             };
-            let mut lacks = short(boxes, story, 1.);
+            let short = |boxes: &super::groups::Boxes, sz: &super::groups::Sizing| {
+                boxes.missing(k) > 0.5
+                    || sz.heights[k] - padding - mode.depth(format.column(boxes.rects[k], 0)) > 0.5
+                    || sz.turn.as_ref().is_some_and(|t| t.squeezes(input, k, boxes))
+            };
+            let mut lacks = short(boxes, sizing);
             if let Some((g, shared)) = group
                 && lacks
                 && budget > 0
@@ -136,12 +147,12 @@ impl Trials<'_, '_> {
                     sizing.grown.insert(k, h.max(px(&f["minHeight"])));
                     *boxes = sizing.resolve(input, em);
                     budget -= 1;
-                    lacks = short(boxes, story, 1.);
+                    lacks = short(boxes, sizing);
                 }
                 if lacks && shared && budget > 0 && sizing.redistribute.insert(g) {
                     *boxes = sizing.resolve(input, em);
                     budget -= 1;
-                    lacks = short(boxes, story, 1.);
+                    lacks = short(boxes, sizing);
                 }
             }
             let r = boxes.rects[k];
@@ -154,21 +165,33 @@ impl Trials<'_, '_> {
                 input.formats[k].deferred = true
             }
             let format = &input.formats[k];
-            if fit["shrinkText"] == false
-                || story.is_empty()
-                || budget == 0
-                || !story.iter().all(|it| matches!(it.content, Content::Text { .. } | Content::Control(_)))
-            {
+            let shrink = fit["shrinkText"] != false
+                && budget > 0
+                && !story.is_empty()
+                && story
+                    .iter()
+                    .skip(start.item)
+                    .all(|it| matches!(it.content, Content::Text { .. } | Content::Control(_)));
+            let measure = |scale| mode.measure(format.column_at(r, 0, scale)).max(1.);
+            let mut can_continue = !deferred && super::fit::off_page(&input.source, f);
+            if lacks && can_continue && (fit["preferContinue"] != false || !shrink) {
+                if sizing.turn.is_none() || sizing.forward(input, k, stories, boxes, self)? {
+                    continue;
+                }
+                can_continue = false;
+            }
+            if !shrink {
                 continue;
             }
-            let measure = |scale| mode.measure(format.column_at(r, 0, scale)).max(1.);
-            let can_continue = !deferred && super::fit::off_page(&input.source, f);
-            let whole = !lacks && divides(story);
-            if !(lacks || whole) || (lacks && can_continue && fit["preferContinue"] != false) {
+            let whole = !lacks && divides(&story[start.item..]);
+            if !(lacks || whole) {
                 continue;
             }
             let candidates = scales(fit["minScale"].as_f64().unwrap_or(0.9).clamp(0.1, 1.));
             if candidates.is_empty() {
+                if lacks && can_continue {
+                    sizing.forward(input, k, stories, boxes, self)?;
+                }
                 continue;
             }
             let mut hi = candidates.len() - 1;
@@ -178,20 +201,24 @@ impl Trials<'_, '_> {
             let base = sizing.heights[k];
             loop {
                 let scale = candidates[index];
-                let candidate = self.try_width(story, measure(scale), job)?;
+                let candidate = if start == super::fit::Cursor::default() {
+                    self.try_width(story, measure(scale), job)?
+                } else {
+                    let mut next = story.to_vec();
+                    self.reflow(&mut next, start, measure(scale), job)?;
+                    next
+                };
                 budget -= 1;
                 // Scaling changes both the measured story and how far
                 // siblings may move. Re-solve only when this can matter.
-                let next = group.map(|_| {
-                    sizing.heights[k] = super::fit::height(&candidate, format, scale);
-                    sizing.resolve(input, em)
-                });
+                let height = super::fit::tail_height(&candidate, format, start, scale) + top;
+                sizing.heights[k] = height;
+                let next = group.map(|_| sizing.resolve(input, em));
                 let bounds = next.as_ref().unwrap_or(boxes);
                 let fits = bounds.missing(k) <= 0.5
-                    && super::fit::excess(&candidate, format, mode.depth(format.column_at(bounds.rects[k], 0, scale)))
-                        * scale
-                        <= 0.5
-                    && (!whole || !divides(&candidate));
+                    && height - padding - mode.depth(format.column_at(bounds.rects[k], 0, scale)) * scale <= 0.5
+                    && !sizing.turn.as_ref().is_some_and(|t| t.squeezes(input, k, bounds))
+                    && (!whole || !divides(&candidate[start.item..]));
                 if fits || (best.is_none() && lacks && !can_continue) {
                     best = Some((scale, candidate, next, sizing.heights[k]));
                 }
@@ -209,7 +236,7 @@ impl Trials<'_, '_> {
                 index = (lo + hi) / 2;
             }
             if let Some((scale, chosen, next, height)) = best {
-                *story = chosen;
+                stories[owner.ok_or(crate::Error::InvalidPosition)?] = chosen;
                 sizing.heights[k] = height;
                 if let Some(next) = next {
                     *boxes = next;
@@ -218,6 +245,9 @@ impl Trials<'_, '_> {
                 input.formats[k].scale = scale;
             } else {
                 sizing.heights[k] = base;
+                if lacks && can_continue {
+                    sizing.forward(input, k, stories, boxes, self)?;
+                }
             }
         }
         Ok(())

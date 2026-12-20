@@ -163,15 +163,22 @@ impl Context<'_> {
             let size = want.max(floor).min(max);
             let weight = f["shrink"].as_f64().unwrap_or_default();
             let priority = f["priority"].as_f64().unwrap_or_default();
-            let protected = if all { floor.max(natural).min(size) } else { floor };
+            let leaving = self.sizing.leaving(i);
+            let protected = if all && !leaving { floor.max(natural).min(size) } else { floor };
             flow.push(Member {
                 index: i,
                 rect: own,
                 fixed,
                 floor,
                 protected,
-                priority,
-                weight: if all && weight == 0. { 1. } else { weight },
+                priority: if leaving { f64::NEG_INFINITY } else { priority },
+                weight: if leaving {
+                    weight.max(1.)
+                } else if all && weight == 0. {
+                    1.
+                } else {
+                    weight
+                },
             });
             sizes.push(size);
             grow.push(f["grow"].as_f64().unwrap_or_default().max(if fill { 1. } else { 0. }));

@@ -3790,3 +3790,25 @@ an independent recomposition. No comparison changes in either
 `forward`, `continued` and `between`. All three send a story through
 a stack on another page. They require a new set of visible members
 and a distinct size solution for each additional sheet.
+
+### Carrying a stack between sheets (#2444, #2474)
+
+All [48 continuation controls](BENCHMARKS.md#stacks-on-continuation-sheets-2444-2474)
+match across 130 pages and 297 compared frames, up from 10/48.
+All 32 previous shortage cases and all 36 containing-area cases
+also agree. Replay of the two registration profiles and the inner
+object run on the 61 chapters shows no change. The group, grid,
+continuation and reflow tests of the existing package passed on
+both host paths, 314 tests each.
+
+`fixed_stacks` follows successors and predecessors through an empty
+sender and through six sheets with a trailing answer slot. It reads
+all words in order, exercises two senders on the same sheet and
+checks the terminating visible overflow on a receiver which cannot
+advance. Cancelling an edit preserves the original revision. Retrying
+adds a seventh sheet and matches a fresh session page for page,
+including diagnostics. A change of template, an incoming named
+jump, a linked chain and a spread are separate dispatch paths.
+The reuse tests establish same-template single-column stack behavior
+only. A body can still require repeated measurements of its unread
+suffix. Longer stories need a separate performance check.

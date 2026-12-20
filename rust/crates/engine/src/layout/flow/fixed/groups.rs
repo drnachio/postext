@@ -16,10 +16,17 @@ mod stack;
 #[derive(Default)]
 pub(super) struct Sizing {
     pub heights: Vec<f64>,
+    pub turn: Option<Box<super::fit::continued::Turn>>,
     pub grown: BTreeMap<usize, f64>,
     pub redistribute: std::collections::BTreeSet<usize>,
 }
 impl Sizing {
+    pub fn hidden(&self, k: usize) -> bool {
+        self.turn.as_ref().is_some_and(|t| t.hidden.contains(&k))
+    }
+    pub fn leaving(&self, k: usize) -> bool {
+        self.turn.as_ref().is_some_and(|t| t.leaving.contains(&k))
+    }
     fn height(&self, index: usize) -> f64 {
         self.heights.get(index).copied().unwrap_or_default()
     }
@@ -221,38 +228,64 @@ pub(super) fn solve(areas: Areas, design: &Template, sizing: &Sizing, fit: impl 
             areas.place(g, &design.settings()["grid"], target, None, |_| 0.)
         });
         let simple = group.is_some_and(|g| g["kind"] != "grid" && g["modules"] != true);
+        let active;
+        let mut members = step.frames.as_ref();
+        if group.is_some() && sizing.turn.is_some() && members.iter().any(|&i| sizing.hidden(i)) {
+            active = members.iter().copied().filter(|&i| !sizing.hidden(i)).collect::<Vec<_>>();
+            members = &active;
+        }
+        let lead = step
+            .frames
+            .first()
+            .copied()
+            .filter(|&k| sizing.hidden(k))
+            .map(|k| &design.frames()[k])
+            .filter(|f| f["placement"].is_object());
         for &i in &step.frames {
             let frame = &design.frames()[i];
-            let to = frame["placement"]["anchor"]["to"].as_str().and_then(|s| s.strip_prefix('#'));
-            let reference = to.and_then(|n| groups.get(n)).copied().or_else(|| design.reference(areas, &placed, frame));
+            let collapsed = sizing.hidden(i);
+            let anchor = lead.filter(|_| members.first() == Some(&i) && !declared(frame)).unwrap_or(frame);
+            let to = anchor["placement"]["anchor"]["to"].as_str().and_then(|s| s.strip_prefix('#'));
+            let reference =
+                to.and_then(|n| groups.get(n)).copied().or_else(|| design.reference(areas, &placed, anchor));
             // An unpositioned child inherits its group's containing area.
             // Explicit anchors and grid references retain the sheet axes.
-            let ctx =
-                if simple && !declared(frame) { Areas { area: own.unwrap_or(areas.area), ..areas } } else { areas };
-            let mut original = ctx.place(frame, &design.settings()["grid"], reference, None, |_| sizing.height(i));
+            let ctx = if simple && !collapsed && !declared(anchor) {
+                Areas { area: own.unwrap_or(areas.area), ..areas }
+            } else {
+                areas
+            };
+            let mut original = ctx.member(
+                frame,
+                &design.settings()["grid"],
+                reference,
+                None,
+                |_| sizing.height(i),
+                (&anchor["placement"], collapsed),
+            );
             if group.is_none() || simple {
                 fit(frame, &mut original);
             }
-            if frame["pin"] == true {
+            if !collapsed && frame["pin"] == true {
                 pins.push(original);
             }
             placed[i] = Some(original);
         }
         let Some(g) = group else { continue };
-        let first = step.frames.iter().find(|&&i| design.frames()[i]["pin"] != true).or_else(|| step.frames.first());
+        let first = members.iter().find(|&&i| design.frames()[i]["pin"] != true).or_else(|| members.first());
         let Some(first) = first.and_then(|&i| placed[i]) else { continue };
         let r = own.unwrap_or_else(|| {
             Rect::new(first.x, first.y, (areas.area.right() - first.x).max(0.), (areas.area.bottom() - first.y).max(0.))
         });
         if g["kind"] == "grid" {
-            grid(areas, design, g, &step.frames, r, &mut placed);
+            grid(areas, design, g, members, r, &mut placed);
         } else if g["modules"] != true {
             if g["kind"] == "row" {
-                row(areas, design, g, &step.frames, r, &mut placed, &pins);
+                row(areas, design, g, members, r, &mut placed, &pins);
             } else if let Some(group) = step.group {
                 stack::Context { areas, template: design, sizing, pins: &pins }.stack(
                     group,
-                    &step.frames,
+                    members,
                     r,
                     &mut placed,
                     &mut short,
@@ -260,14 +293,14 @@ pub(super) fn solve(areas: Areas, design: &Template, sizing: &Sizing, fit: impl 
             }
         }
         if !simple {
-            for &i in &step.frames {
+            for &i in members {
                 if let Some(rect) = &mut placed[i] {
                     fit(&design.frames()[i], rect);
                 }
             }
         }
         if let Some(name) = g["name"].as_str() {
-            let bounds = own.or_else(|| step.frames.iter().filter_map(|&i| placed[i]).reduce(Rect::union));
+            let bounds = own.or_else(|| members.iter().filter_map(|&i| placed[i]).reduce(Rect::union));
             groups.insert(name, bounds.unwrap_or(r));
         }
     }

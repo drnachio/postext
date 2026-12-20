@@ -9,6 +9,7 @@ use std::collections::BTreeMap;
 use std::ops::Range;
 use std::sync::Arc;
 pub(super) mod columns;
+pub(super) mod continued;
 mod cut;
 
 pub(super) const EPS: f64 = 0.01;
@@ -59,9 +60,12 @@ fn spacing(after: f64, before: f64) -> f64 {
     if after < 0. && before <= 0. { after } else { after.max(before) }
 }
 fn natural(story: &[Item]) -> f64 {
+    remaining(story, Cursor::default())
+}
+fn remaining(story: &[Item], from: Cursor) -> f64 {
     let mut total = 0.;
     let mut after = 0.;
-    for item in story {
+    for (i, item) in story.iter().enumerate().skip(from.item) {
         if let Content::Control(Control::Skip(px)) = item.content {
             total += px;
             continue;
@@ -72,7 +76,8 @@ fn natural(story: &[Item]) -> f64 {
         if total > 0. {
             total += spacing(after, item.style.before)
         }
-        total += depth(item, 0..count(item));
+        let offset = if i == from.item { from.line } else { 0 };
+        total += depth(item, offset..count(item));
         after = item.style.after;
     }
     total
@@ -678,18 +683,25 @@ pub(super) fn place(
 ) -> Result<Set> {
     super::panels::prepare(input, geometry.styles, trials, job)?;
     let mut sizing = measurements(input, stories);
+    sizing.turn = continued::Turn::first(input);
+    if sizing.turn.is_some() {
+        return continued::paginate(input, geometry, stories, diagnostics, job, trials, sizing);
+    }
     let mut boxes = sizing.resolve(input, geometry.styles.body.text.size);
     trials.adjust(input, stories, &mut sizing, &mut boxes, job)?;
     assemble(input, geometry, stories, diagnostics, job, &boxes, Some(trials))
 }
 
 pub(super) fn height(story: &[Item], style: &super::Format, scale: f64) -> f64 {
+    tail_height(story, style, Cursor::default(), scale)
+}
+pub(super) fn tail_height(story: &[Item], style: &super::Format, from: Cursor, scale: f64) -> f64 {
     let padding = if style.body.writing.vertical() {
         style.padding.left + style.padding.right
     } else {
         style.padding.top + style.padding.bottom
     };
-    let depth = if style.count > 1 { columns::height(story, style) } else { natural(story) };
+    let depth = if style.count > 1 { columns::height(story, style) } else { remaining(story, from) };
     depth * scale + padding
 }
 

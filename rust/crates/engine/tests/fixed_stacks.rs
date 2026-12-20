@@ -108,3 +108,100 @@ fn an_edit_that_squeezes_an_empty_slot_emits_the_same_warning_as_fresh_layout() 
     assert_eq!(fresh.diagnostics(), update.snapshot.diagnostics());
     assert_eq!(metrics(&old, "b").3, 0.);
 }
+
+fn forward(n: usize) -> (usize, Value) {
+    (n, json!({"overflow":{"continueIn":"next-page","mark":false}}))
+}
+#[test]
+fn the_answer_space_follows_the_text_only_if_there_is_a_remainder_without_it() {
+    for (count, lines, answer) in [
+        (3, vec![3], 0),
+        (4, vec![2, 2], 0),
+        (6, vec![3, 3], 0),
+        (7, vec![5, 2], 1),
+        (9, vec![6, 3], 1),
+        (10, vec![6, 2, 2], 1),
+        (32, vec![6, 6, 6, 6, 6, 2], 5),
+    ] {
+        let view = stack(290., &[forward(count), reserved(0, 126)], false).compose().unwrap();
+        assert_eq!(view.page_count(), lines.len());
+        let mut words = vec![];
+        for (page, n) in lines.into_iter().enumerate() {
+            let sheet = view.page(page).unwrap();
+            assert_eq!(sheet.lines().count(), n);
+            let blank = frame(&view, page, "b");
+            assert_eq!(blank.rect.height, if page == answer { 126. } else { 0. });
+            assert_eq!(blank.overflow, 0.);
+            assert!(view.frame_source(page, "b").is_none());
+            assert_eq!(view.frame_predecessor(page, "a").map(|(p, _)| p.index), page.checked_sub(1));
+            assert_eq!(
+                view.frame_successor(page, "a").map(|(p, _)| p.index),
+                (page + 1 < view.page_count()).then_some(page + 1)
+            );
+            words.extend(sheet.lines().map(|(_, l)| l.line.text.to_string()));
+        }
+        assert_eq!(words, (1..=count).map(|k| format!("a{k}")).collect::<Vec<_>>());
+    }
+}
+
+#[test]
+fn an_empty_sender_keeps_its_address_and_the_other_stories_share_its_room() {
+    let tail = (1, json!({"height":px(180),"minHeight":px(104)}));
+    let v = stack(352., &[reserved(1, 169), forward(12), tail], false).compose().unwrap();
+    let sender = frame(&v, 0, "b");
+    assert_eq!((sender.rect.height, sender.fragments.len()), (0., 0));
+    assert!(v.frame_source(0, "b").is_none());
+    let (page, receiver) = v.frame_successor(0, "b").unwrap();
+    assert_eq!(page.index, 1);
+    assert_eq!((receiver.rect.y, receiver.rect.height), (83., 352.));
+    assert_eq!(v.frame_predecessor(1, "b").unwrap().1.id, sender.id);
+    assert_eq!(v.page(1).unwrap().lines().count(), 8);
+    assert_eq!(v.page(2).unwrap().lines().count(), 4);
+    assert_eq!(frame(&v, 0, "a").rect.height, 164.5);
+    assert_eq!(frame(&v, 0, "c").rect.y, 259.5);
+    assert_eq!(frame(&v, 1, "a").rect.height, 0.);
+}
+#[test]
+fn simultaneous_senders_reconsider_the_first_cut_and_stop_if_a_receiver_cannot_advance() {
+    let v = stack(373., &[forward(19), forward(17)], false).compose().unwrap();
+    assert_eq!(v.page_count(), 2);
+    assert_eq!(frame(&v, 0, "a").rect.height, 222.5);
+    assert_eq!(frame(&v, 0, "b").rect.height, 138.5);
+    assert_eq!(v.page(0).unwrap().lines().count(), 8);
+    assert_eq!(v.page(1).unwrap().lines().count(), 28);
+    for name in ["a", "b"] {
+        let (p, f) = v.frame_successor(0, name).unwrap();
+        assert_eq!(p.index, 1);
+        assert!(f.overflow > 0.);
+        assert_eq!(f.scale, 0.9);
+        assert!(v.frame_successor(1, name).is_none());
+    }
+}
+#[test]
+fn editing_a_stack_and_cancelling_a_pending_turn_preserve_source_and_revisions() {
+    use postext_engine::{CancellationToken, Error};
+    let make = |n| stack(290., &[forward(n), reserved(0, 126)], false);
+    let mut session = make(33);
+    let old = session.compose().unwrap();
+    let start = old.frame_source(0, "a").unwrap().start.utf8;
+    let edit = Edit::new(&old, 0, start..start + 2, "a1  \nextra");
+    let token = CancellationToken::new();
+    let result = session.edit_with(edit.clone(), &token, |event| {
+        if event.page.is_some_and(|p| p.index == 1) {
+            token.cancel()
+        }
+    });
+    assert!(matches!(result, Err(Error::Cancelled)));
+    assert_eq!(session.snapshot().unwrap().revision(), old.revision());
+    let update = session.edit(edit).unwrap();
+    assert!(update.damage.iter().any(|d| d.page == 6));
+    let mut engine = Engine::new();
+    engine.register_font("EB Garamond", FACE).unwrap();
+    let fresh = engine.compose(update.snapshot.document()).unwrap();
+    assert!(fresh.pages().eq(update.snapshot.pages()));
+    assert_eq!(fresh.diagnostics(), update.snapshot.diagnostics());
+    assert_eq!(fresh.page_count(), 7);
+    assert_eq!(old.page_count(), 6);
+    assert_eq!(old.page(5).unwrap().lines().count(), 3);
+    assert_eq!(fresh.page(6).unwrap().lines().count(), 2);
+}

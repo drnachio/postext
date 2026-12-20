@@ -1,0 +1,322 @@
+//! Place one generation of stacked frames at a time. A receiver owns a
+//! cursor into the original measured story. A sheet owns its rectangles,
+//! cuts and marks. The next one never borrows their available height.
+use super::super::{
+    Format, Trials,
+    groups::{Boxes, Sizing},
+};
+use super::{BoxContent, Cursor, Geometry, Item, Job, Prepared, Set, SheetBuilder, columns, empty, id};
+use crate::{Diagnostic, Error, Paragraph, Result};
+use std::collections::{BTreeMap, BTreeSet};
+
+#[derive(Default)]
+struct Run {
+    story: usize,
+    start: Cursor,
+    top: Option<Paragraph>,
+    bottom: Option<Paragraph>,
+    trailing: Vec<usize>,
+}
+#[derive(Default)]
+pub(in crate::layout::flow::fixed) struct Turn {
+    generation: usize,
+    runs: BTreeMap<usize, Run>,
+    pub hidden: BTreeSet<usize>,
+    pub leaving: BTreeSet<usize>,
+}
+
+impl Turn {
+    pub fn first(input: &Prepared) -> Option<Box<Self>> {
+        let design = &input.plan.template;
+        if design.groups().is_empty() || !input.received.is_empty() || design.spread() {
+            return None;
+        }
+        let mut active = false;
+        for (k, f) in design.frames().iter().enumerate() {
+            let Some(rule) = f["overflow"]["continueIn"].as_str() else { continue };
+            if rule != "next-page" || input.formats[k].count != 1 {
+                return None;
+            }
+            let stack = design.order().iter().any(|step| {
+                step.frames.contains(&k)
+                    && step
+                        .group
+                        .is_some_and(|g| design.groups()[g]["kind"] == "stack" && design.groups()[g]["modules"] != true)
+            });
+            if !stack {
+                return None;
+            }
+            active = true;
+        }
+        if !active {
+            return None;
+        }
+        let mut turn = Self::default();
+        for (story, meta) in input.plan.stories.iter().enumerate() {
+            let chain = design.chain(&meta.head);
+            let [k] = chain[..] else { return None };
+            turn.runs.insert(k, Run { story, ..Default::default() });
+        }
+        Some(Box::new(turn))
+    }
+    pub fn has_story(&self, k: usize) -> bool {
+        self.runs.contains_key(&k)
+    }
+    pub fn start(&self, k: usize) -> Cursor {
+        self.runs.get(&k).map_or_else(Cursor::default, |r| r.start)
+    }
+    pub fn inset(&self, k: usize) -> f64 {
+        self.runs.get(&k).and_then(|r| r.top.as_ref()).map_or(0., |p| p.depth)
+    }
+    // Return the siblings that follow the sender in its stack,
+    // with addresses in the template's frame array.
+    fn following<'a>(&self, input: &'a Prepared, k: usize) -> impl Iterator<Item = usize> + 'a {
+        let design = &input.plan.template;
+        design
+            .order()
+            .iter()
+            .find_map(|step| {
+                if !step.group.is_some_and(|g| design.groups()[g]["kind"] == "stack") {
+                    return None;
+                }
+                let i = step.frames.iter().position(|&i| i == k)?;
+                Some(&step.frames[i + 1..])
+            })
+            .unwrap_or_default()
+            .iter()
+            .copied()
+    }
+    pub fn squeezes(&self, input: &Prepared, k: usize, boxes: &Boxes) -> bool {
+        !boxes.short.is_empty()
+            && input.plan.template.frames()[k]["overflow"]["continueIn"] == "next-page"
+            && self.following(input, k).any(|i| boxes.missing(i) > 0.5)
+    }
+    fn attached(&self, input: &Prepared, k: usize) -> Vec<usize> {
+        let design = &input.plan.template;
+        if design.settings()["overflowTemplate"].is_string() {
+            return vec![];
+        }
+        self.following(input, k)
+            .filter(|i| !self.hidden.contains(i))
+            .take_while(|i| design.frames()[*i]["pin"] != true && !self.has_story(*i))
+            .collect()
+    }
+    fn change(&mut self, slots: &[usize], release: bool) {
+        for &i in slots {
+            if release {
+                self.hidden.insert(i);
+            } else {
+                self.hidden.remove(&i);
+            }
+        }
+    }
+}
+
+struct Cut<'a> {
+    format: &'a Format,
+    story: &'a [Item],
+    settings: &'a serde_json::Value,
+}
+impl Cut<'_> {
+    fn place(&self, run: &Run, room: f64, allow: bool, mark: Option<&Paragraph>) -> (BoxContent, Cursor) {
+        let mut at = run.start;
+        let mut content = BoxContent { story: Some(run.story), ..Default::default() };
+        let top = run.top.as_ref().map_or(0., |p| p.depth);
+        let window = columns::Story::new(self.story, false);
+        content.place(window, &mut at, self.format, room - top, !allow, self.settings);
+        let mut bottom = None;
+        if allow
+            && at.item < self.story.len()
+            && let Some(m) = mark
+        {
+            if content.used() + top + m.depth > room + super::EPS {
+                at = run.start;
+                content.place(window, &mut at, self.format, room - top - m.depth, false, self.settings);
+            }
+            bottom = Some(m.clone());
+        }
+        content.marks(run.top.clone(), bottom);
+        (content, at)
+    }
+}
+fn room(format: &Format, boxes: &Boxes, k: usize) -> f64 {
+    format.body.writing.depth(format.column(boxes.rects[k], 0))
+}
+
+impl Sizing {
+    // At the continuation step the sender yields first. The same
+    // declaration may reserve answer lines that must follow its text.
+    pub fn forward(
+        &mut self,
+        input: &Prepared,
+        k: usize,
+        stories: &[Vec<Item>],
+        boxes: &mut Boxes,
+        trials: &mut Trials<'_, '_>,
+    ) -> Result<bool> {
+        let Some(turn) = self.turn.as_ref() else { return Ok(false) };
+        let Some(run) = turn.runs.get(&k) else { return Ok(false) };
+        let story = &stories[run.story];
+        if story.is_empty() {
+            return Ok(false);
+        }
+        let generation = turn.generation;
+        let trailing = turn.attached(input, k);
+        let styles = trials.plan.styles;
+        let em = styles.body.text.size;
+        let format = &input.formats[k];
+        let f = &input.plan.template.frames()[k];
+        let mark = trials.mark(styles, format, f, false, input.at + generation + 2, None)?;
+        let cut = Cut { format, story, settings: &styles.settings };
+        let turn = self.turn.as_mut().unwrap();
+        // An earlier member may have moved whole only because it was
+        // the sole donor. Re-evaluate those cuts when another joins it.
+        let retry = turn.leaving.iter().filter(|i| turn.hidden.contains(i)).copied().collect::<Vec<_>>();
+        turn.change(&retry, false);
+        turn.leaving.insert(k);
+        turn.change(&trailing, true);
+        let mut layout = self.resolve(input, em);
+        if !retry.is_empty() {
+            let turn = self.turn.as_mut().unwrap();
+            let mut moved = false;
+            for &i in &retry {
+                let run = &turn.runs[&i];
+                let prior = Cut { story: &stories[run.story], format: &input.formats[i], settings: cut.settings };
+                let (_, end) = prior.place(run, room(prior.format, &layout, i), true, run.bottom.as_ref());
+                if end == run.start {
+                    moved |= turn.hidden.insert(i);
+                }
+            }
+            if moved {
+                layout = self.resolve(input, em);
+            }
+        }
+        let test = |flow: &Turn, b: &Boxes| {
+            let run = &flow.runs[&k];
+            cut.place(run, room(format, b, k), true, mark.as_ref()).1
+        };
+        let mut at = test(self.turn.as_ref().unwrap(), &layout);
+        let mut carry = !trailing.is_empty();
+        let mut whole = false;
+        if carry && at.item == story.len() {
+            self.turn.as_mut().unwrap().change(&trailing, false);
+            layout = self.resolve(input, em);
+            let turn = self.turn.as_ref().unwrap();
+            whole = turn.squeezes(input, k, &layout);
+            at = test(turn, &layout);
+            carry = whole;
+        }
+        let turn = self.turn.as_mut().unwrap();
+        whole |= turn.start(k) == at;
+        if whole && generation > 0 {
+            // A receiver unable to take a legal piece must try the
+            // remaining fit options. It must not forward itself forever.
+            turn.leaving.remove(&k);
+            turn.change(&retry, true);
+            turn.change(&trailing, false);
+            return Ok(false);
+        }
+        if whole {
+            turn.hidden.insert(k);
+            turn.change(&trailing, true);
+            carry = true;
+            layout = self.resolve(input, em);
+        }
+        let run = self.turn.as_mut().unwrap().runs.get_mut(&k).unwrap();
+        run.bottom = mark;
+        if carry {
+            run.trailing = trailing;
+        }
+        *boxes = layout;
+        Ok(true)
+    }
+}
+
+pub(super) fn paginate(
+    input: &mut Prepared,
+    geometry: &Geometry<'_>,
+    stories: &mut [Vec<Item>],
+    diagnostics: &mut Vec<Diagnostic>,
+    job: &Job<'_>,
+    trials: &mut Trials<'_, '_>,
+    mut sizing: Sizing,
+) -> Result<Set> {
+    let mut pages = vec![];
+    let design = input.plan.template.clone();
+    let em = geometry.styles.body.text.size;
+    loop {
+        job.cancel.check()?;
+        if pages.len() >= geometry.max_pages {
+            return Err(Error::Limit("pages"));
+        }
+        let mut layout = sizing.resolve(input, em);
+        trials.adjust(input, stories, &mut sizing, &mut layout, job)?;
+        let turn = sizing.turn.take().unwrap();
+        let generation = turn.generation;
+        let mut next = Turn { generation: generation + 1, ..Default::default() };
+        if !design.settings()["overflowTemplate"].is_string() {
+            next.hidden.extend(0..design.frames().len());
+        }
+        let mut content = empty(layout.rects.len());
+        let mut heights = vec![0.; layout.rects.len()];
+        for (k, slot) in content.iter_mut().enumerate() {
+            let format = &input.formats[k];
+            let capacity = room(format, &layout, k);
+            if let Some(run) = turn.runs.get(&k) {
+                let story = &stories[run.story];
+                let send = turn.leaving.contains(&k);
+                let cut = Cut { format, story, settings: &geometry.styles.settings };
+                let at;
+                if send && turn.hidden.contains(&k) {
+                    slot.story = Some(run.story);
+                    at = run.start;
+                } else {
+                    (*slot, at) = cut.place(run, capacity, send, run.bottom.as_ref());
+                }
+                if generation > 0 {
+                    slot.from = Some(id(input, k, generation - 1));
+                }
+                if at.item < story.len() {
+                    if at == run.start && generation > 0 {
+                        // A sibling may have changed the available height
+                        // after the sender's last trial. Keep its text visible.
+                        *slot = cut.place(run, capacity, false, None).0;
+                        slot.from = Some(id(input, k, generation - 1));
+                    } else {
+                        slot.to = Some(id(input, k, generation + 1));
+                        let top = trials.mark(
+                            geometry.styles,
+                            format,
+                            &design.frames()[k],
+                            true,
+                            input.at + generation + 1,
+                            None,
+                        )?;
+                        let inset = top.as_ref().map_or(0., |p| p.depth);
+                        heights[k] = super::tail_height(story, format, at, 1.) + inset;
+                        next.runs.insert(k, Run { story: run.story, start: at, top, ..Default::default() });
+                        next.hidden.remove(&k);
+                        next.change(&run.trailing, false);
+                    }
+                }
+            }
+            slot.overflow = ((slot.used() - capacity) * format.scale).max(layout.missing(k));
+            if slot.overflow > super::EPS {
+                let name = design.frames()[k]["name"].as_str().unwrap_or_default();
+                let message = format!("{name} exceeds its frame by {:.3} px", slot.overflow);
+                diagnostics.push(Diagnostic::warning("frame-overflow", message).at(input.source.fence.range));
+            }
+        }
+        let sheet =
+            SheetBuilder { input, geometry, rects: &layout.rects, stories, continuation: generation, half: None };
+        pages.push(sheet.build(&content));
+        if next.runs.is_empty() {
+            break;
+        }
+        for f in &mut input.formats {
+            f.scale = 1.;
+        }
+        sizing = Sizing { heights, turn: Some(Box::new(next)), ..Default::default() };
+    }
+    Ok(Set { spread: false, pages })
+}

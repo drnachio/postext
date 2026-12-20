@@ -5007,3 +5007,24 @@ alignment, inherited placement and a template that retains all slots.
 p50 / p95 / p99 in ms, five warmups and 101 samples. Compilation
 overlapped the 1.x measurements. All three native layouts selected
 for timing have known differences at this revision.
+
+### Placing each continuation in its own stack
+
+The [native replay](results/composed/stackflow-rust.ndjson) of the
+[48 original controls](#stacks-on-continuation-sheets-2444-2474)
+includes five warmups and 101 samples. Times are p50 / p95 / p99
+in ms. The short page-count and link runs use the same release
+binary and pinned inputs.
+
+| Control | Compose | Median requests | Requested bytes |
+| --- | ---: | ---: | ---: |
+| 32 lines and an answer | .1297 / .1335 / .1390 | 1,566 | 244,077 |
+| 22 lines after a lead | .0955 / .0987 / .1031 | 1,230 | 205,177 |
+| 18 lines between siblings | .0981 / .1013 / .1054 | 1,281 | 217,562 |
+
+Correcting the three layouts adds .0100 to .0205 ms at the median.
+Checks of the earlier independent column chain retain all eight
+full placement hashes. Using the already measured natural height
+in the first fit check reduces a redundant full-story measurement.
+The 5,000-page paragraph case requests 267,250,386 bytes, down from
+271,968,722, and the hard-break case 165,379,931, down from 167,477,147.

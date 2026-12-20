@@ -121,7 +121,20 @@ impl Areas {
         natural_width: Option<&mut dyn FnMut(f64) -> f64>,
         natural: impl FnOnce(f64) -> f64,
     ) -> Rect {
-        let placement = &item["placement"];
+        self.member(item, grid, reference, natural_width, natural, (&item["placement"], false))
+    }
+
+    // A continuation may inherit its lead's anchor or release a frame.
+    // Keep the template and its source-addressed configuration immutable.
+    pub(crate) fn member(
+        &self,
+        item: &Value,
+        grid: &Value,
+        reference: Option<Rect>,
+        natural_width: Option<&mut dyn FnMut(f64) -> f64>,
+        natural: impl FnOnce(f64) -> f64,
+        (placement, collapsed): (&Value, bool),
+    ) -> Rect {
         let group = item["kind"].is_string();
         let size = if group { &placement["size"] } else { item };
         let hw = &size["height"];
@@ -171,7 +184,7 @@ impl Areas {
         } else {
             room_y
         };
-        let height = limit(height, "minHeight", "maxHeight");
+        let height = if collapsed { 0. } else { limit(height, "minHeight", "maxHeight") };
         Rect::new(point.x - px.shift(width), point.y - py.shift(height), width, height)
     }
 }
