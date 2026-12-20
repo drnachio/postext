@@ -123,3 +123,24 @@ fn clipping_changes_both_the_scale_and_the_next_sibling_position() {
     assert_eq!(frame(&v, "photo[4]").rect.height, 0.);
     assert!(frame(&v, "photo[4]").overflow > 0.);
 }
+
+#[test]
+fn emptying_a_separate_caption_removes_its_cell_without_renaming_the_siblings() {
+    let source = "::::page{template=p}\n:::frame{slot=photo}\nTree.\n:::\n:::frame{slot=caption}\nLeaf.\n:::\n:::frame{slot=photo}\nBay.\n:::\n::::";
+    let make = |input: &str| grid(input, json!({}), json!({}), 1030, false);
+    let at = source.find("Leaf.").unwrap();
+    let mut work = make(source);
+    let original = work.compose().unwrap();
+    let old_x = frame(&original, "photo[3]").rect.x;
+    let edit = Edit::new(&original, 0, at..at + 5, "");
+    let changed = work.edit(edit).unwrap();
+    let current = &changed.snapshot;
+    assert_eq!(frame(current, "photo[3]").rect.x, old_x - 251.);
+    assert_eq!(frame(&original, "photo[3]").rect.x, old_x);
+    assert!(current.page(0).unwrap().composed.as_ref().unwrap().frame("caption[2]").is_none());
+    let fresh = make(&source.replace("Leaf.", "")).compose().unwrap();
+    assert!(fresh.pages().eq(current.pages()));
+    assert_eq!(fresh.diagnostics(), current.diagnostics());
+    let restored = work.edit(Edit::new(current, 0, at..at, "Leaf.")).unwrap().snapshot;
+    assert!(restored.pages().eq(original.pages()));
+}

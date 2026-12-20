@@ -305,3 +305,35 @@ fn ordered_jumps_are_consumed_once_even_when_a_later_target_has_the_same_name() 
     let issues = c.check_slots(&pages).unwrap();
     assert_eq!(issues.iter().map(|d| d.kind()).collect::<Vec<_>>(), ["templateUnknown", "slotEmpty", "slotEmpty"]);
 }
+
+#[test]
+fn empty_repetitions_preserve_ordinals_and_do_not_consume_physical_space() {
+    let drafts = "::::page{template=p}\n:::frame{slot=photo}\nTree.\n:::\n:::frame{slot=caption}\n\n:::\n:::frame{slot=photo}\nBay.\n:::\n::::";
+    let (chapter, pages) = parse_pages(drafts);
+    assert_eq!(pages[0].pieces.len(), 3);
+    for (styled, connected, visible) in [(false, false, false), (true, false, true), (true, true, false)] {
+        let c = catalog(json!([{"id":"p","frames":[
+            {"name":"photo","next":connected.then_some("caption")},
+            {"name":"caption","style":styled.then_some("card")}
+        ],"groups":[{"kind":"grid","name":"cards","columns":2,"repeat":{"frames":["photo","caption"]}}]}]));
+        let plan = c.plan(&chapter, &pages[0]).unwrap().unwrap();
+        let other = c.for_page(&pages[0], Side::Recto).unwrap().unwrap();
+        for design in [&plan.template, &other] {
+            assert_eq!(design.frame("photo[2]").is_some(), visible);
+            assert_eq!(design.frame("caption[2]").is_some(), visible);
+            assert!(design.frame("photo[1]").is_some());
+            assert!(design.frame("caption[3]").is_some());
+        }
+        let empty = plan.stories.iter().find(|s| s.head == "caption[2]");
+        assert_eq!(empty.is_some(), visible);
+        if let Some(story) = empty {
+            assert!(story.indices.is_empty());
+            assert_eq!(story.fence, pages[0].pieces[1].fence);
+        }
+    }
+    let limited = catalog(json!([{"id":"p","frames":[{"name":"photo"},{"name":"caption"}],
+        "groups":[{"kind":"grid","name":"cards","columns":2,"repeat":{"frames":["photo","caption"],"max":2}}]}]));
+    let plan = limited.plan(&chapter, &pages[0]).unwrap().unwrap();
+    assert!(plan.template.frame("photo[3]").is_none());
+    assert!(limited.check_slots(&pages).unwrap().iter().any(|w| w.kind() == "repeatOverflow"));
+}

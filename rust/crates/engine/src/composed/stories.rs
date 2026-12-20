@@ -54,7 +54,7 @@ impl Template {
     }
     // Compute the first predecessor once per frame. Cache each prefix
     // encountered on the way back to avoid quadratic walks in long chains.
-    fn heads(&self) -> BTreeMap<&str, &str> {
+    pub(super) fn heads(&self) -> BTreeMap<&str, &str> {
         let mut prev = BTreeMap::new();
         for f in self.frames() {
             if let Some((name, next)) = nonempty(&f["name"]).zip(successor(f)) {

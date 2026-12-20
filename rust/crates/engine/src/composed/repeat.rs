@@ -184,7 +184,23 @@ impl Repeats<'_> {
         }
         let mut instances = BTreeMap::<&str, Vec<Value>>::new();
         let mut remaining = limit;
+        let mut heads = None;
         for cell in &self.items {
+            // The occurrence still participates in source numbering
+            // and the author's maximum. Only a story reserves a cell
+            // on the physical page. A styled empty head is a story.
+            if !cell.parts.iter().any(|(&name, part)| {
+                if !part.indices.is_empty() {
+                    return true;
+                }
+                if part.fence.is_none() || base.frame(name).and_then(|f| nonempty(&f["style"])).is_none() {
+                    return false;
+                }
+                let roots = heads.get_or_insert_with(|| base.heads());
+                roots.get(name).is_none_or(|&root| root == name || !self.names.contains(root))
+            }) {
+                continue;
+            }
             let (members, cost) = &definitions[cell.group];
             remaining = remaining.checked_sub(*cost).ok_or(Error::Limit("page grid expansion"))?;
             let mut ids = Vec::with_capacity(members.len());

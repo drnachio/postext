@@ -4543,3 +4543,21 @@ source. The full frame subset accounts for 171 sessions and 1,389
 queries. Both original hosts also pass 163 tests across 11 module,
 grid, jump and continuation suites. The Rust workspace passed 726
 tests, the full-feature engine passed 595 and 52 guide examples ran.
+
+### Sparse occurrences in a repeating grid (#2492)
+
+The [refit suite](BENCHMARKS.md#trial-grid-placement-inside-a-module-2492)
+covers 46 pages, 92 module instances and 1,412 frames. The original
+sparse input placed four extra empty frames and disagreed on 60
+fields. A repeated piece without a story now leaves an ordinal gap.
+Its source remains available to the parser and the repetition limit
+still counts it. An explicit styled head can own an empty story.
+The other members of a nonempty occurrence remain in the cell even
+when a caption is absent.
+
+All 46 comparisons pass. The [parser and planning tests](../crates/engine/tests/composed.rs)
+exercise the distinction between an empty head and an empty linked
+member. The [edit test](../crates/engine/tests/fixed_grid.rs) erases
+a separate caption and restores it without renumbering a later photo.
+The 82 source documents and 92 story documents still match both raw
+and chapter controls on their respective projections.
