@@ -61,6 +61,12 @@ def first_page(library_path, book_bytes):
         return session.page(0, glyphs=True), session.export("html")
 ```
 
+When `session.capabilities().get("contentsEntries")` is true,
+`entry = session.fragment(page, index).get("contents")` reads a
+generated row. If present, `entry["source"]` locates the original
+heading or part and `entry["destination"]` locates the target on
+this revision. Request the row again after committing an edit.
+
 When `session.capabilities().get("composedModules")` is true, call
 `session.module(0, "card[2]", revision=session.revision)` to read
 an instance and its source coordinates. An unknown name returns

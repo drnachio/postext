@@ -4786,3 +4786,22 @@ native HTML also exposes the row links. These differences are
 intentional and remain visible in the decoder and fixture.
 This check does not evaluate assistive technology or visual
 identity of the entire page.
+
+### Retained contents across hosts (#2494, #2450)
+
+The [session controls](composed/session-contents.mjs) compare
+[207 original entries](baseline/composed/session-contents.ndjson)
+across 67 documents. The extractor first checks both pinned
+1.x digests. See [the reproduction commands](BENCHMARKS.md#contents-queries-before-exposing-destinations-2494).
+Use the same regular, italic, bold and bold italic EB Garamond
+faces. Omitting the bold face changes the leader in the explicit
+chapter numbering control.
+
+The [protocol replay](session-diff.mjs) with `--idml-import --browser`
+now compares 819 sessions, 7,041 replies, and 3,615,772 bytes of
+binary results. Node native, standalone WASM, Python, Chromium
+and its worker agree. The JavaScript API follows a title edit
+and a moved folio on the same handle. Rust and Python also
+resolve non-ASCII heading offsets and confirm that glyph details
+remain optional. The Python suite has 47 passing tests with
+external command execution blocked during in-process calls.

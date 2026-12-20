@@ -367,6 +367,39 @@ printed label can change the number of lines. Paint at the returned
 origins and baselines using the owner's `contentTransform` and any
 facing offset. These marks have no editable source range.
 
+### Following a contents entry
+
+With `capabilities().contentsEntries`, the `page` and `fragment`
+operations include an optional `contents` record on a navigation
+fragment. To identify a generated item within a revision use
+its block, generated kind and ordinal together. A continuation
+shares that identity. The three addresses serve different purposes.
+
+- `fragment.block` and `fragment.source` identify the authored
+  directive. A divider can map to an insertion point.
+- `contents.target` and `contents.source` identify the heading
+  or part that supplied the entry. Both offset units are available.
+- `contents.destination` gives the placed block, page and fragment,
+  or `null` when the target is absent. A part with no separate
+  opening page can direct the reader to a subsequent block.
+
+```ts
+const item = session.fragment(page, index);
+const to = item.contents?.destination;
+if (to) {
+  const heading = session.fragment(to.page, to.fragment);
+  // Read heading.bounds and apply heading.transform on the target page.
+}
+```
+
+Read all addresses on the same revision. After committing an
+edit, query the row again before navigating. `level` is zero for
+parts. The number, title, optional subtitle and label are separate
+strings. With glyph detail a run with `leader: true` repeats the
+decorative pattern from the composition. Paint these glyphs.
+Their byte range and clusters are empty in logical text, so never
+insert a string of repeated characters into the reading layer.
+
 ### Reading equations and tables
 
 Check `capabilities().equations` before using this extension with older

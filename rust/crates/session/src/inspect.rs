@@ -104,6 +104,9 @@ fn line(view: &Snapshot, owner: Option<&Fragment>, placed: &PlacedLine, glyphs: 
             "underline":run.underline,"strike":run.strike,"ink":run.ink.map(rect)
         })).collect());
         for (i, run) in l.runs.iter().enumerate() {
+            if run.is_leader() {
+                value["runs"][i]["leader"] = Value::Bool(true);
+            }
             if let Some(eq) = &run.equation {
                 value["runs"][i]["equation"] = objects::equation(view, owner, placed, run, eq);
             }
@@ -179,9 +182,22 @@ fn fragment(view: &Snapshot, f: &Fragment, glyphs: bool) -> Value {
             GeneratedKind::BibliographyHeading => ("bibliographyHeading", None),
             GeneratedKind::BibliographyEntry(id) => ("bibliographyEntry", Some(id.as_ref())),
             GeneratedKind::CitationNote(id) => ("citationNote", Some(id.as_ref())),
+            GeneratedKind::Contents(_) => ("contents", None),
             _ => ("other", None),
         };
         item["generated"] = json!({"ordinal":g.ordinal,"kind":kind,"key":key,"before":g.before});
+    }
+    if let Some(entry) = f.contents_entry() {
+        let destination = view.contents_destination(f).and_then(|loc| {
+            let placed = view.fragment(loc)?;
+            Some(json!({"page":loc.page,"fragment":loc.fragment,"block":block(placed.block)}))
+        });
+        item["contents"] = json!({
+            "target":block(entry.target),"source":view.source(entry.target).map(source),
+            "destination":destination,"level":entry.level,"numbered":entry.numbered,
+            "title":&*entry.title,"number":&*entry.number,"subtitle":entry.subtitle.as_deref(),
+            "label":entry.label.as_deref(),"leader":entry.leader.as_deref(),
+        });
     }
     match &f.role {
         Role::Heading(n) | Role::ListItem(n) => item["level"] = json!(n),

@@ -40,6 +40,8 @@ export interface Capabilities {
   idmlImport?: boolean;
   /** Named module queries, placed modules and continuation mark reservations. */
   composedModules?: boolean;
+  /** Generated contents rows include their source and the current destination. */
+  contentsEntries?: boolean;
   version: number;
   /** Exposes equation runs and the targeted MathML operation. */
   equations?: boolean;
@@ -202,6 +204,8 @@ export interface Equation {
   bounds: Rect;
 }
 export interface Run {
+  /** A painted leader has a zero-length byte range in the logical line. */
+  leader?: true;
   chip?: InlineBox;
   equation?: Equation;
   glyphs: readonly [number, number];
@@ -277,12 +281,30 @@ export interface Table {
     alignment?: 'start' | 'end' | 'left' | 'right' | 'center' | 'justify';
     header: boolean; lines: readonly [number,number]; fill: Color}>;
 }
+/** Navigation entry from the converged outline. Valid on the page revision. */
+export interface ContentsEntry {
+  /** Heading or divider in the authored source. */
+  target: Block;
+  source: SourceRange | null;
+  /** A divider without its own page points to the first following placement. */
+  destination: {page: number; fragment: number; block: Block} | null;
+  /** Zero identifies a part, one through six identify headings. */
+  level: number;
+  numbered: boolean;
+  title: string;
+  number: string;
+  subtitle: string | null;
+  label: string | null;
+  /** Decorative leader text, excluded from copy and source selection. */
+  leader: string | null;
+}
 export interface Fragment {
+  contents?: ContentsEntry;
   block: Block;
   /** Generated paragraphs share the source owner and have their own ordinal per revision. */
   generated?: {
     ordinal: number;
-    kind: 'bibliographyHeading' | 'bibliographyEntry' | 'citationNote' | 'other';
+    kind: 'bibliographyHeading' | 'bibliographyEntry' | 'citationNote' | 'contents' | 'other';
     key: string | null;
     before: boolean;
   };

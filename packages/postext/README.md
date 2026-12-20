@@ -43,6 +43,12 @@ async function firstPage(module: WebAssembly.Module, book: Uint8Array) {
 }
 ```
 
+When `session.capabilities().contentsEntries` is true, a generated
+contents row in `session.fragment(page, index)` exposes its heading
+and current destination. Read `row.contents?.destination` to navigate
+and `row.contents?.source` to edit the heading. Re-query after an edit.
+See [contents geometry](https://github.com/drnachio/postext/blob/develop/rust/crates/session/README.md#following-a-contents-entry).
+
 When `session.capabilities().composedModules` is true,
 `session.module(0, 'card[2]', session.revision)` returns one module
 and its source coordinates. A pending instance has no rectangle.

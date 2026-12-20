@@ -323,3 +323,25 @@ def test_module_coordinates_are_available_in_the_current_revision(library):
         assert error.value.code == "stale-revision"
         assert s.module(0, "tree")["attrs"]["tab"] == "Lime"
         assert tree["attrs"]["tab"] == "Ash 🌲"
+
+
+def test_contents_fragment_follows_the_original_heading_after_an_edit(library):
+    source = ':::toc{levels="1,2"}\n\n:::pagebreak\n\n# Dawn\n\n## Café'
+    with library.session() as s:
+        assert s.capabilities()["contentsEntries"]
+        s.register_font(FONT.read_bytes(), family="EB Garamond")
+        s.open(source, config={"layout": {"layoutType": "single"}})
+        s.compose()
+        row = s.fragment(0, 1, glyphs=True)
+        assert row == s.page(0, glyphs=True)["fragments"][1]
+        entry = row["contents"]
+        assert entry["title"] == "Café"
+        assert entry["source"] == s.block(*entry["target"])["source"]
+        dest = entry["destination"]
+        assert s.fragment(dest["page"], dest["fragment"])["block"] == entry["target"]
+        assert any(r.get("leader") for r in row["lines"][0]["runs"])
+        s.edit(0, source.index("Café"), len(source.encode()), "Bank")
+        changed = s.fragment(0, 1)
+        assert changed["contents"]["title"] == "Bank"
+        assert "glyphs" not in changed["lines"][0]
+        assert entry["title"] == "Café"

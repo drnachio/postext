@@ -6740,3 +6740,22 @@ bytes after JSON re-encoding. Record ms p50/p95/p99 for the
 | Page | 22270 | 0.5053/0.6322/0.8884 | 0.3438/0.3697/0.4476 |
 | First row | 1228 | 0.0235/0.0311/0.0334 | 0.0171/0.0174/0.0175 |
 | First row with glyphs | 4616 | 0.0706/0.0812/0.1093 | 0.0500/0.0528/0.0727 |
+
+## Querying a generated destination (#2494, #2450)
+
+Repeat the [same test](#contents-queries-before-exposing-destinations-2494)
+without `--baseline`. All [18 series](results/composed/contents-queries.ndjson)
+contain 101 samples after five warmups. The 20-row first page
+gives the following response sizes and latencies in ms.
+
+| Request | Bytes | WASM p50/p95/p99 | Node addon p50/p95/p99 |
+|---|---:|---|---|
+| Page | 28066 | 0.6019/1.2626/1.3696 | 0.4086/0.5378/0.5943 |
+| First row | 1508 | 0.0256/0.0344/0.0423 | 0.0187/0.0217/0.0247 |
+| First row with glyphs | 4910 | 0.0690/0.0946/0.1338 | 0.0480/0.0534/0.0555 |
+
+The entry adds 280 bytes in the selected row. The page carries
+5,796 additional bytes, with a higher median on each runtime.
+The native Rust API borrows the entry and destination directly.
+Host applications can query a fragment independently and avoid
+the larger page response during pointer movement.

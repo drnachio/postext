@@ -723,3 +723,46 @@ fn the_page_query_does_not_copy_the_unplaced_suffix() {
     let updated = json(&mut h, json!({"op":"module","page":0,"name":"card[16]","revision":1}), &[]);
     assert_eq!(updated["attrs"]["tab"], "Pine 🌲 16");
 }
+
+#[test]
+fn contents_rows_expose_both_source_addresses_and_the_painted_destination() {
+    let mut h = Host::default();
+    let source = ":::toc{levels=\"1,2\"}\n\n:::pagebreak\n\n# Dawn\n\n## Café";
+    assert_eq!(json(&mut h, json!({"op":"capabilities"}), &[])["contentsEntries"], true);
+    json(&mut h, json!({"op":"font","family":"EB Garamond"}), ROMAN);
+    json(
+        &mut h,
+        json!({"op":"open","config":{"layout":{"layoutType":"single"},
+        "header":{"elements":[]},"footer":{"elements":[]}}}),
+        source.as_bytes(),
+    );
+    json(&mut h, json!({"op":"compose"}), &[]);
+    let req = json!({"op":"fragment","page":0,"fragment":1,"glyphs":true});
+    let row = json(&mut h, req.clone(), &[]);
+    assert_eq!(row["generated"]["kind"], "contents");
+    assert_eq!(row["generated"]["ordinal"], 1);
+    assert_eq!(row["source"]["start"]["utf8"], 0);
+    let entry = &row["contents"];
+    assert_eq!(entry["level"], 2);
+    assert_eq!(entry["title"], "Café");
+    assert_eq!(entry["source"]["start"]["utf8"], source.find("##").unwrap());
+    assert_eq!(entry["source"]["end"]["utf8"], source.len());
+    assert_eq!(entry["source"]["end"]["utf16"], source.encode_utf16().count());
+    let dest = &entry["destination"];
+    let head = json(&mut h, json!({"op":"fragment","page":dest["page"],"fragment":dest["fragment"]}), &[]);
+    assert_eq!(head["role"], "heading");
+    assert_eq!(entry["target"], head["block"]);
+    assert_eq!(entry["source"], head["source"]);
+    assert_eq!(dest["block"], head["block"]);
+    assert!(head.get("contents").is_none());
+    let run = row["lines"][0]["runs"].as_array().unwrap().iter().find(|r| r["leader"] == true).unwrap();
+    assert_eq!(run["bytes"][0], run["bytes"][1]);
+    let read = json(&mut h, json!({"op":"fragment","page":0,"fragment":1}), &[]);
+    assert_eq!(&read["contents"], entry);
+    assert!(read["lines"][0].get("glyphs").is_none());
+    let at = source.find("Café").unwrap();
+    json(&mut h, json!({"op":"edit","chapter":0,"start":at,"end":source.len(),"unit":"utf8","revision":0}), b"Brook");
+    let changed = json(&mut h, req, &[]);
+    assert_eq!(changed["contents"]["title"], "Brook");
+    assert_eq!(changed["contents"]["target"], entry["target"]);
+}
