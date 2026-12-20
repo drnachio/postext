@@ -3802,3 +3802,39 @@ The local executable is 23,985,008 bytes, including its fonts, rasterizer
 and publication backends. Cold startup, host loading and ZIP policy
 contribute to the difference from Bun. The command timing cannot be
 used to estimate a local edit.
+
+### Transferring an IDML into a live session before direct admission
+
+The preceding 1.x API accepts IDML. Protocol 1 previously required an
+intermediate project. The [live-session probe](idml/session.mjs) starts
+from a retained IDML or delivery, selects the requested document, runs
+the original converter and `createBundle` and opens that result in the
+corresponding Rust session build. The timer includes building and
+transferring the ZIP. Each sample has a new session. Initialization,
+fixture reads, checks, the final bundle query and closing are separate.
+Use the release modules from the [session instructions](../crates/session/README.md)
+without the optional IDML input features. Set `addon` to the copied
+`.node` file and `wasm` to `postext_session.wasm`.
+
+```sh
+POSTEXT_ENGINE=wasm POSTEXT_THREADS=1 node rust/migration/idml/session.mjs \
+    "$wasm" "$folder" "$books" > "$cmd/before-wasm.json"
+POSTEXT_ENGINE=native POSTEXT_THREADS=1 node rust/migration/idml/session.mjs \
+    "$addon" "$folder" "$books" > "$cmd/before-native.json"
+```
+
+Apple M4, Node 24.22.1, 101 samples per input. The first and last
+imports verify the captured original conversion, the expanded project
+and every file. Session summaries agree in all iterations. Times are
+nearest-rank p50 / p95 / p99 in ms. The two modules are 9,322,456
+and 9,327,520 bytes. The raw traces include initialization, input and
+report fingerprints, RSS and process peak. Both hosts load the original
+JavaScript integration in this measurement.
+
+| Case | [Via WASM](baseline/idml/session-wasm.json) | [Via N-API](baseline/idml/session-native.json) | Intermediate ZIP bytes |
+| --- | ---: | ---: | ---: |
+| Reference | 9.619 / 13.560 / 28.726 | 9.322 / 12.040 / 18.692 | 6,981 |
+| Book flow | 12.373 / 13.317 / 17.978 | 12.178 / 12.801 / 13.524 | 6,980 |
+| Mixed script | 3.955 / 4.701 / 4.910 | 3.756 / 4.545 / 5.259 | 2,365 |
+| First delivery member | 25.382 / 26.980 / 29.507 | 22.634 / 24.178 / 24.687 | 148,680 |
+| Second delivery member | 8.204 / 9.129 / 10.238 | 7.932 / 8.505 / 8.626 | 2,508 |

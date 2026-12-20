@@ -1698,3 +1698,29 @@ Reading from stdin supplies no implicit directory. The explicit
 `--links` catalogue has priority. The session interface accepts only
 data supplied by the caller. Keep command formatting, directory scans,
 status codes and output policy outside the library.
+
+## 071 · Open authoring packages directly in a live session
+
+**Accepted.** #2450, #2471. The existing session entry accepts
+Markdown, a virtual project or a ZIP bundle. Feeding IDML through
+the TypeScript reader and writer requires a second archive and can
+move embedded fonts across the boundary twice. Add an explicit
+`kind` to `open` and keep ZIP autodetection unchanged. Return the
+normal document summary and a separate conversion report. Request
+the bundle only when an application wants to save it. A failed
+selection or conversion leaves staged companions available for a
+retry and creates no editing session.
+
+An independent catalogue query can list members without importing
+stories. Accept linked pictures and fonts through the existing raw
+file operation. Host paths, callback execution, directory search
+and automatic network requests stay outside the protocol. Share the
+engine's member, picture and font policy. Keep the 1.x API unchanged
+as a control during the rollout.
+
+Make the reader optional on binary adapters with `idml-import`
+in the session crate and `session-idml` in the Node add-on. Expose
+support through `capabilities`. Keep a default build available without
+the additional code. Compare the same corpus with and without the
+transfer archive. Publish module size alongside time and host bytes,
+including regressions.
