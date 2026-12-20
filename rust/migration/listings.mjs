@@ -37,13 +37,38 @@ const cases=[
   ['clip',code('xx'.repeat(18)+'\ny'),{page:narrow,codeStyle:{overflow:'clip'}}],
   ['mixed',code('const a = 1;\n// a short example\nreturn "ready";','js')],
 ];
+const swatch=hex=>({hex,model:'hex'});
+const inkCases=[
+  ['javascript',code('function f(x) { return x * 2; }\n// hello\nlet s = "hello";','js')],
+  ['typescript',code('@Test\nlet x: string = name;','tsx')],
+  ['python',code('def f(self, x = False):\n    return Foo(x) # next\ns = """two\nlines"""','py')],
+  ['json',code('{"key": true, "next": null}\n/* comment */','jsonc')],
+  ['shell',code('echo --color "$x"\nif [ -f x ]; then source a; fi','sh')],
+  ['console',code('$ make run\noutput\nPS > dir\nx.txt','console')],
+  ['css',code('@media print {\n  .card { color: #fee }\n}','css')],
+  ['html',code('<b title="a">ok &amp; a</b>\n<!-- note -->','xml')],
+  ['md',code('# Title\n  - **words** and _more_.\n  > [a](b)','markdown')],
+  ['sql',code('SELECT id, "text", 10 FROM t\nWHERE text IS NOT NULL;','psql')],
+  ['custom',code('const a = "b";\n// next','js'),{codeStyle:{tokens:{keyword:{bold:true,color:swatch('#975412')},string:{bold:true,italic:true},comment:{italic:false},operator:{color:swatch('#ff0088')}}}}],
+  ['off',code('const x = 1;','js'),{codeStyle:{highlight:'none'}}],
+  ['unsupported',code('const x = 1;','unregistered')],
+  ['wrap-style',code('const x = "many words and spaces";\n// another sentence with words','js'),{page:narrow}],
+  ['tab-style',code('const\tx = 2;\n/* a\tb */\n\tend()','js')],
+  ['shrink-style',code('const x = "a".repeat(12);','js'),{page:narrow,codeStyle:{overflow:'shrink',minFontScale:0.6}}],
+  ['clip-style',code('const x = "a".repeat(12);','js'),{page:narrow,codeStyle:{overflow:'clip'}}],
+  ['multiline',code('let s = `one\n\nthree`;\n/* note\n\n*/','js {lineNumbers}')],
+  ['multi',code('true','py')+'\n\n'+code('true','ts')+'\n\n'+code('true','sql')],
+  ['quote',code('let s = "café";\nlet x = "é";','js')],
+];
 export function listings(p,shaping,run,bench){
   for(const [suffix,weight] of [['Regular',400],['Bold',700]]){
     const font=readFileSync(new URL('../../apps/web/public/fonts/JetBrainsMono-'+suffix+'.ttf',import.meta.url));
     for(const style of ['normal','italic'])shaping.noteMeasuredFace('Source Code Pro',weight,style,font);
   }
-  for(const [id,markdown,settings] of cases){
+  const ink=process.argv[2]==='--listings-ink';
+  for(const [id,markdown,settings] of ink?inkCases:cases){
     const config={layout:{layoutType:'single'},page,...settings};
+    if(ink)config.codeStyle={color:swatch('#242526'),...config.codeStyle};
     run(id,markdown,config);
     if(!bench)continue;
     const samples=[];

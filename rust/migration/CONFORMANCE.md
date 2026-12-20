@@ -1617,3 +1617,21 @@ produces 15,115 records. Exactly 97 pairs in 75 HTML cases need that
 join. All other fields, text, line breaks and classifications agree.
 The regression test also covers XML and consecutive supplementary
 scalars. Retain the distinct pre-fix control when checking a new scanner.
+### Listing styles on the page
+
+Run `POSTEXT_ENGINE=wasm node rust/migration/layout-host.mjs --listings-ink`
+and repeat with `native`. Feed a saved control to `layout_probe --listings`
+as for the listing geometry check. Compare each visible segment's exact
+text, advance (hundredths of a pixel), weight, slant and RGB value.
+Generated continuation labels are separate marker lines in Rust. Project
+their actual reserved advance, including the space before the first
+authored glyph. Keep the older geometry control intact.
+
+Both pre-port hosts produced identical streams of 23,890 bytes with
+SHA-256 `97c880a7b71242130646ddb855757f57727e25aeb35c9e66391d88a324a426d6`,
+20 documents, 20 pages, 51 lines, 241 segments and no unmeasured faces.
+The Rust composition before token styling differs on 45 segment lists
+in 18 documents. No page, line, spacing or frame projection differs.
+The unregistered language and explicitly disabled highlighting match.
+The test includes all nine grammars, token overrides, tabs, multi-line
+strings, comments, labels, shrinking, clipping and wrapped lines.

@@ -128,6 +128,13 @@ function run(id,markdown,config) {
   const ms = performance.now() - t;
   const reference = process.argv[2]==='--notes' ? notes.project(result) : project(result);
   if (process.argv[2]==='--paint'||process.argv[2]==='--paint-measured') reference.paint=paint(result);
+  if (process.argv[2]==='--listings-ink') {
+    reference.ink=result.blocks.flatMap(b=>b.lines.filter(l=>l.codeLine).map(l=>
+      (l.segments??[]).filter(s=>s.text).map(s=>[
+        s.text,px(s.width),s.bold?700:400,!!s.italic,(s.color??config.codeStyle.color.hex).toLowerCase()
+      ])
+    ));
+  }
   if (process.argv[2]==='--interaction') reference.interaction=interactions(result,markdown);
   console.log(JSON.stringify({id,markdown,config,reference,missing:[...missing]}));
   console.error(JSON.stringify({id,ms,lines:reference.lines.length,pages:result.pages.length,missing:[...missing]}));

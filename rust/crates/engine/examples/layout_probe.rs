@@ -6,6 +6,40 @@ use postext_engine::{Chapter, Document, Engine, Snapshot, vdt::LineRole};
 use serde_json::{Value, json};
 use std::io::{self, BufRead};
 use support::px;
+fn listing_ink(doc: &Snapshot) -> Value {
+    let mut result = Vec::new();
+    for page in doc.pages() {
+        for f in page.fragments.iter() {
+            for (index, placed) in f.lines.iter().enumerate() {
+                let l = &placed.line;
+                let Some(info) = &l.listing else { continue };
+                let mut row = Vec::new();
+                if info.continued
+                    && let Some(previous) = index.checked_sub(1).map(|i| &f.lines[i])
+                    && previous.role == LineRole::Marker
+                {
+                    let label = &previous.line;
+                    row.push(json!([
+                        label.text.as_ref(),
+                        px(l.runs.first().map_or(0., |r| r.start)),
+                        400,
+                        false,
+                        label.base_color.hex()
+                    ]));
+                }
+                for run in l.runs.iter() {
+                    let s = l.run_text(run).unwrap();
+                    if !s.is_empty() {
+                        row.push(json!([s, px(run.advance), run.weight, run.italic, run.color.hex()]));
+                    }
+                }
+                result.push(row);
+            }
+        }
+    }
+    json!(result)
+}
+
 fn project(doc: &Snapshot) -> Value {
     let mut pages = vec![];
     let mut content = vec![];
@@ -76,13 +110,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             v["config"].clone(),
         )?;
         let native = engine.compose(&doc)?;
-        let result = project(&native);
+        let mut result = project(&native);
         docs += 1;
         pages += native.page_count();
         lines += result["lines"].as_array().unwrap().len();
         let reference = &v["reference"];
         let mut bad = false;
-        for key in ["pages", "lines", "content", "spacing"] {
+        let mut keys = vec!["pages", "lines", "content", "spacing"];
+        if reference.get("ink").is_some() {
+            keys.push("ink");
+            result["ink"] = listing_ink(&native);
+        }
+        for key in keys {
             let expected = reference[key].as_array().unwrap();
             let actual = result[key].as_array().unwrap();
             for index in 0..expected.len().max(actual.len()) {
