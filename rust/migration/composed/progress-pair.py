@@ -8,9 +8,11 @@ from verify import digest, traces, verify
 
 
 def summarize(rows, n):
+    pairs = {}
     for name in ("before", "after"):
         group = [r for r in rows if r["pages"] == n and r["revision"] == name]
         assert len(group) == 34 and [r["pair"] for r in group] == list(range(34))
+        pairs[name] = group
         for key in ["parse", "first", "tenth", "middle", "last", "compose", "allocations", "bytes"]:
             values = []
             for row in group:
@@ -23,6 +25,15 @@ def summarize(rows, n):
             assert len(values) == 102
             values.sort()
             print(n, name, key, *(values[math.ceil(q*len(values))-1] for q in [.50,.95,.99]), flush=True)
+    for key in ["first", "compose"]:
+        # Compare adjacent processes, giving each pair one vote even on
+        # a shared machine with occasional sustained background activity.
+        def middle(row):
+            samples = row["timings"][key] if key == "compose" else [e[key] for e in row["events"]]
+            return sorted(samples)[1]
+
+        changes = sorted(100*(middle(b)/middle(a)-1) for a,b in zip(pairs["before"], pairs["after"], strict=True))
+        print(n, "paired percent change", key, *(changes[math.ceil(q*len(changes))-1] for q in [.25,.50,.75]))
 
 
 def main():
@@ -54,6 +65,7 @@ def main():
     for i, row in enumerate(records):
         assert row["requestSHA256"] == request
         assert row["revision"] == ("before" if i%4 in (0,3) else "after")
+        assert row["pages"] == args.sizes[i//68] and row["pair"] == (i%68)//2
         assert len(row["events"]) == 3
         for e, total in zip(row["events"], row["timings"]["compose"], strict=True):
             assert e["unbounded"] == (row["pages"] if row["revision"] == "after" else 0)

@@ -4153,3 +4153,78 @@ geometry. They do not establish a speedup.
 | Mixed flow | 2.3441 / 2.7209 / 3.2084 | 1,184 | 191,749 |
 | IDML reference | 42.1523 / 58.7010 / 73.0605 | 27,193 | 5,607,705 |
 | IDML links | 10.7581 / 24.2724 / 38.1380 | 3,869 | 1,036,485 |
+
+### Progressive delivery while composing one long chapter (#2446, #2474)
+
+Use the [unchanged control](baseline/composed/progress.ndjson) at
+fc5b5bf23 and the [streamed measurements](results/composed/progress.ndjson)
+at fe3ec05f7. Keep a separate copy of the release executable at each
+revision. Each process receives the same pinned `school-es` input,
+registered fonts, one chapter of distinct sheets with eight named frames
+and three picture placements per sheet, no note dependencies and no
+executable search path. The probe checks every provisional page number
+and compares the retained first page against the final revision. Timing
+starts on entry to composition, after opening and session creation.
+The full result includes the immutable indexes. The first page time
+includes parsing the whole chapter. No page is returned as a finished
+revision before convergence.
+
+Run from the root with the original traces in `$out`. Keep `$before`
+and `$after` outside Cargo's target directory.
+
+```sh
+(cd rust && cargo build --locked --release --no-default-features \
+  -p postext-engine --example composed_layout)
+# Save rust/target/release/examples/composed_layout as $before or $after.
+python3 -B rust/migration/composed/progress.py "$out/wasm" "$after" "$out/stream.ndjson"
+python3 -B rust/migration/composed/progress-pair.py "$out/wasm" "$before" "$after" "$out/paired.ndjson"
+```
+
+Pass `--read` to check or summarize saved measurements. The same Apple
+M4 with 32 GiB of RAM, macOS 27.2.1, Rust 1.99.0. Nearest-rank
+p50 / p95 / p99 in milliseconds, 101 samples after five warm-ups.
+The two long runs were taken at different times on a shared machine.
+There was concurrent build activity. They show lower first-page latency
+and higher observed full time. Do not attribute the entire latter
+difference to the new path.
+
+| Pages | First before | First after | Full before | Full after |
+| ---: | ---: | ---: | ---: | ---: |
+| 100 | 48.64 / 56.74 / 66.10 | 4.85 / 6.42 / 7.82 | 49.59 / 57.79 / 67.23 | 53.88 / 71.96 / 85.02 |
+| 500 | 242.32 / 282.62 / 305.26 | 18.72 / 29.87 / 36.94 | 247.73 / 288.52 / 311.11 | 310.39 / 494.43 / 548.79 |
+| 1,000 | 482.26 / 641.35 / 1,206.58 | 34.29 / 56.60 / 71.15 | 492.64 / 652.26 / 1,217.08 | 539.63 / 963.60 / 1,043.02 |
+| 5,000 | 2,562.31 / 3,394.04 / 4,028.99 | 186.99 / 304.37 / 351.03 | 2,619.09 / 3,468.62 / 4,088.25 | 3,277.49 / 4,706.47 / 5,310.93 |
+
+At 5,000 sheets the new median parser milestone was 168.12 ms. Page ten
+arrived at 192.82 ms and the middle page at 1,708.64 ms. This leaves an
+important whole-chapter startup cost. The control reported a known total
+on every page. Every streamed callback had an unknown total. The binary
+grew from 6,041,056 to 6,042,672 bytes. The allocation counter covers
+requests made over the full operation, distinct from resident memory.
+
+| Pages | Requests before | Requests after | Bytes before | Bytes after |
+| ---: | ---: | ---: | ---: | ---: |
+| 100 | 374,270 | 373,752 | 69,586,933 | 69,088,133 |
+| 500 | 1,854,006 | 1,851,423 | 342,736,541 | 339,710,685 |
+| 1,000 | 3,703,676 | 3,698,508 | 684,782,594 | 678,539,906 |
+| 5,000 | 18,524,496 | 18,498,665 | 3,468,755,026 | 3,436,633,042 |
+
+The [alternating control](results/composed/paired.ndjson) ran without
+other project builds. Other workloads on the same host included sustained
+video encoding. There are 34 adjacent process pairs per size in alternating
+order. Each process performs five warm-ups then three measured compositions.
+The same input and allocation counts are verified on both binaries across
+all 102 observations per version. Per-version p50 / p95 / p99 in ms follow.
+
+| Pages | First before | First after | Full before | Full after |
+| ---: | ---: | ---: | ---: | ---: |
+| 100 | 51.41 / 189.10 / 220.44 | 4.90 / 22.81 / 31.77 | 52.44 / 192.08 / 221.78 | 52.34 / 206.43 / 299.20 |
+| 500 | 378.04 / 797.20 / 907.93 | 19.33 / 80.41 / 118.54 | 439.33 / 815.99 / 922.27 | 461.91 / 885.05 / 1,179.70 |
+
+Compare the median observation in each process to its neighbor.
+For 100 pages the median relative first-page change across the 34 pairs
+was −90.57%. For 500 it was −93.12%. The paired full-time changes were
++0.05% (quartiles −3.23%, +7.42%) and +1.86% (−2.77%, +8.62%).
+Scheduling variability is visible in both tails. These data support
+earlier access to actual pages. Full time needs a separate regression
+budget on an idle reference machine.
