@@ -2444,3 +2444,20 @@ and PDF navigation. Fields with a final total require a known count
 before streaming a finished page. Preserve the native `{pageCount}`
 spelling as an alias. Page and source identity must survive an edit
 even when the rendered label is unchanged.
+## 104 · Treat generated counters as measured content
+
+Keep counting, formatting, measurement and page assignment distinct.
+Use the resolved document numeral policy wherever the template emits
+a decimal counter. A source number can use another script. Preserve
+authored digits in the surrounding literal and keep explicit spelling
+and symbol series independent. Each domain accepts its existing set
+of tokens. Unknown formats follow that domain's current fallback.
+
+Resolve the visible marker before sizing a list's number column. The
+painter, VDT, editing offsets and accessibility projection need the
+same text and advance. Share the generated heading prefix with running
+furniture and references. Keep the title, separator and source range
+independent. A new counter may change wrapping, reserved space and
+the first page of the next section. Re-evaluate the affected content
+before reusing any subsequent pages. Check position, source and text
+separately. A matching string alone cannot establish equivalence.

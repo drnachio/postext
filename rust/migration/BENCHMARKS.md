@@ -5724,3 +5724,60 @@ uses 358,499 requests for 50,618,835 bytes and the edit still uses
 test preserves the line count, section structure and physical pages.
 For an edit to a restart or to a printed label use the separate
 [correctness tests](../crates/engine/tests/folios.rs).
+### Paper counters before shared formatting (#2486)
+
+[Capture](composed/counters.mjs) and [direct probe](../crates/engine/examples/counters.rs)
+register the same regular and bold Amiri files under the three requested
+family names. Inputs include the heading, reference, plate, list, note
+and restart of the public Arabic numbering test. Additional cases
+isolate language tags, overrides, zeros, author literals, alternate
+series, chapter furniture and repeated note citations. A plate here
+tests a resource record and caption with declared dimensions. There
+is no image decode in the timed region.
+
+```sh
+out=$(mktemp -d)
+(cd rust && cargo build --locked --release --no-default-features -p postext-engine --example counters)
+for be in wasm native; do
+  POSTEXT_ENGINE="$be" POSTEXT_THREADS=1 /usr/bin/time -lp node rust/migration/composed/counters.mjs --measure > "$out/$be"
+done
+/usr/bin/time -lp env PATH="" rust/target/release/examples/counters --measure < "$out/wasm" > "$out/rust"
+python3 -B rust/migration/composed/counters.py "$out/rust" --wasm "$out/wasm" --native "$out/native" --report "$out/diff"
+```
+
+On other systems omit the Darwin time wrapper. Replaying
+`python3 -B rust/migration/composed/counters.py rust/migration/baseline/composed/counters-before.ndjson`
+returns 1 on the known differences at `7417c941f`. The two 1.x hosts
+agree over all 84 documents and 181 pages. The original Rust run produces
+173 pages. All 84 differ on the page and footer group, 28 on paragraphs,
+24 on notes, 14 on captions, 43 on list markers, 47 on marker or line
+geometry, five on headings and four on page-indexed source ranges.
+The comparison retains order within roles. It compares all 364 UTF-16
+ranges as a multiset with role and page since 1.x appends the note
+collection. The 121 marker and body rectangles use the same flow axes
+with absolute tolerance 1e-8. Raw records preserve both traversals.
+No missing glyphs. The deliberate invalid numeral setting gives one
+native diagnostic.
+
+M4, five warmups then 101 measured builds, p50/p95/p99 in µs. The
+first two columns call `buildDocument` from Node. Direct Rust includes
+opening the in-memory parts. Retained Rust composes a clean session.
+All skip font registration, projection and I/O. Both native operations
+count allocation requests and requested bytes including reallocations.
+The last column reports median requests/bytes for fresh and retained.
+Peak process RSS was 355713024, 320962560 and 11452416 bytes respectively
+including startup, checks and output.
+
+| Input | 1.x WASM | 1.x addon | Rust | Retained | Allocations |
+|---|---|---|---|---|---|
+| lang-ar | 1440.6/3636.2/4582.3 | 1292.7/3678.3/4955.1 | 383.0/421.4/517.6 | 65.9/73.5/95.3 | 10209/1533632 · 855/258618 |
+| lang-fa | 923.2/2606.5/3692.6 | 662.1/1436.8/3213.4 | 390.5/465.1/558.6 | 67.7/78.8/105.8 | 10194/1541195 · 855/258604 |
+| lang-en | 728.7/2078.5/4285.9 | 678.5/2007.4/4200.9 | 378.7/436.7/618.8 | 60.1/67.1/80.4 | 10012/1585226 · 812/249854 |
+| list-abjad | 427.3/1103.5/1693.7 | 231.2/433.2/1180.2 | 283.8/317.9/564.3 | 25.2/28.2/34.5 | 9502/1133592 · 320/38770 |
+| note-decimal | 342.2/1418.2/1504.3 | 308.4/529.9/637.1 | 269.8/290.3/358.7 | 23.4/26.0/33.1 | 9463/1044458 · 345/56390 |
+| heading-padded | 822.5/1323.2/1660.2 | 319.3/603.1/690.8 | 295.5/314.2/388.1 | 31.9/34.5/48.8 | 9622/1146505 · 436/59762 |
+| caption-lower-alpha | 760.3/2862.7/7773.4 | 639.5/2282.5/3131.9 | 398.1/1439.0/2212.2 | 70.4/305.4/566.5 | 10210/1533659 · 856/258633 |
+
+A high tail on a short run deserves a repeat. These are measurements
+of different amounts of work during migration. The old native output
+has incorrect labels and pagination.
