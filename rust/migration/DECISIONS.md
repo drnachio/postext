@@ -2094,3 +2094,24 @@ space on the page does not count as distributable space in the group.
 Apply any gutter constraint before using a member's width to shape
 text or referring to the member from another frame. Preserve the
 authored frame order and configuration pointers throughout.
+
+## 088 · Account for a short stack even when a member has no text
+
+Keep the member's declared floor, its natural content requirement
+and the actual resolved height separate. For a fixed member without
+a positive minimum the protected height is its own box. Reserve
+pinned bands, debit members by priority and weight, then work back
+from the foot. A remaining shortage can clip a reserved box. Report
+the larger of missing box height and excess content, including for
+unfilled slots. Retain the host's half-pixel tolerance at this step.
+
+A fitting decision can change the whole stack. Try the steps in
+template order. Growth, redistribution, scale changes and an
+accepted continuation affect subsequent decisions. Do not iterate
+over earlier siblings to make a previously accepted size fit again.
+Retain the original metadata for source lookup. Keep derived sizing
+state local to a single placement attempt. A cached paragraph edit
+must fall back to the full solver if a new shortage can affect a
+sibling. Verify source, frame links, sizes, overflow, line breaks
+and baselines together. A local fit does not prove that the next
+page received the right story.

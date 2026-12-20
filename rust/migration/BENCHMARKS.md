@@ -4866,3 +4866,24 @@ The additional 1,024 bytes are independent of the glyph option for
 this text frame. Titles and panel labels can contain their own glyphs.
 Direct Rust calls can still borrow the original fragment and skip
 all protocol encoding.
+
+### Stacked frames with insufficient space (#2444, #2474)
+
+Use the [capitals recipe](#capitals-in-composed-paragraphs-2444-2474)
+with `stacks` in place of `caps`. The [pinned projections](baseline/composed/stacks.sha256)
+cover 32 cases, 37 reference pages and 89 comparable frames.
+Both 1.x paths agree. Native Rust at `3d4638bc9` matches seven
+complete cases, 29 page counts and 78 line break arrays. The 308
+open comparisons include mismatched sizes and scales, empty slots
+reporting no overflow and incorrect continuation links.
+
+| Control | [1.x WASM](baseline/composed/stacks-wasm.ndjson) | [1.x Node native](baseline/composed/stacks-native.ndjson) | [Rust before](baseline/composed/stacks-rust.ndjson) | Requests / bytes p50 |
+| --- | ---: | ---: | ---: | ---: |
+| Fits | .4270 / 1.0673 / 1.7448 | .4608 / 1.4544 / 2.3606 | .0319 / .0340 / .0377 | 500 / 125,977 |
+| All minima | .3517 / .7971 / 2.1963 | .3720 / 1.0594 / 2.5604 | .0396 / .0400 / .0402 | 607 / 133,171 |
+| Two donors | .3992 / 1.4947 / 3.1996 | .3671 / .5037 / .9354 | .0494 / .0505 / .0559 | 759 / 152,761 |
+
+Times are p50 / p95 / p99 in ms, five warmups and 101 observations
+under concurrent build and benchmark work. The two-donor layout
+is incorrect in this native build. Preserve these samples to measure
+the cost of resolving it.
