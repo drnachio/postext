@@ -1895,3 +1895,72 @@ The full-width SVG writes a 1000 × 500 fallback. Its earlier Rust
 release wrote 8,956 bytes without that drawing. The new one writes
 14,023, compared to 14,658 with the 1.x encoder. See the [independent
 pixel and warning checks](CONFORMANCE.md#named-tables-resource-text-and-pictures-in-cells).
+
+### Word command and embedded font baseline
+
+Run [word-command.py](word-command.py) with the existing CLI and the
+release native CLI in separate, unused directories. `record` starts
+a fresh process per sample. For Rust it clears the environment apart
+from an empty executable search path. Both books, three designs and
+two embedding settings produced 1,212 runs per host. The scripts keep
+the unmodified 1.x review metadata, including generated timestamps.
+
+```sh
+python3 rust/migration/word-command.py record "$legacy" wasm "$out/wasm" --samples 101
+python3 rust/migration/word-command.py record "$legacy" native "$out/native" --samples 101
+python3 rust/migration/word-command.py record "$rust_cli" rust "$out/rust" --samples 101
+python3 rust/migration/word-command.py compare "$out/wasm" "$out/rust"
+```
+
+Wall p50 / p95 / p99 in ms, including startup, file access and shutdown,
+for The Lantern. The JSON arrays additionally record the command's own
+total and DOCX stage. The initial Rust command did not implement
+embedding, so its repeated default runs are ineligible for that comparison.
+
+| Host | Formatted external | Facsimile external | Facsimile embedded |
+| --- | ---: | ---: | ---: |
+| [1.x WASM](baseline/word-command-wasm.json) | 246.290 / 261.717 / 270.841 | 294.694 / 305.991 / 309.828 | 330.180 / 340.319 / 354.711 |
+| [1.x Node addon](baseline/word-command-native.json) | 225.338 / 245.407 / 265.875 | 259.421 / 265.595 / 266.227 | 287.201 / 294.087 / 297.680 |
+| [Rust before embedding](baseline/word-command-rust-before.json) | 7.712 / 8.242 / 9.037 | 18.329 / 18.935 / 20.350 | Missing 8 faces |
+
+The short Markdown case embeds nine faces in both 1.x hosts. The
+first Rust output omitted them. The 1.x neutral design embeds none,
+regardless of the flag. Six Lantern comparisons between the two 1.x
+hosts differ in review-resource metadata. Do not equate complete
+package byte identity with equivalent font parts.
+
+### Word inspection and conversion baseline
+
+Use the official 1.x CLI executable as `legacy`. Reuse its original
+formatted Lantern export from the previous command test. Both reference
+hosts produced identical bundles for all nine tracked reader fixtures,
+the two-chapter control and the illustrated Lantern, before implementing
+native import at the command boundary. For the archive comparison
+inspect the manifest, every member's content, warnings, detected styles,
+applied and skipped tracking, the verdict and the ordered findings.
+
+```sh
+base=$(mktemp -d)
+mkdir "$base/inputs"
+cp packages/postext/src/word/__fixtures__/*.docx "$base/inputs/"
+cp "$out/wasm/lantern-formatted-external.docx" "$base/inputs/lantern.docx"
+# Optionally add chapters-semantic.docx from the Word reading protocol as chapters.docx.
+for h in wasm native; do
+  POSTEXT_ENGINE="$h" node rust/migration/word-inspection.mjs "$base/inputs" > "$base/$h.ndjson"
+  POSTEXT_ENGINE="$h" node rust/migration/word-inspection.mjs "$base/inputs" --bench > "$base/$h.times"
+  python3 rust/migration/word-convert.py record "$legacy" "$h" "$base/inputs" "$base/$h" \
+    --samples 101 --case lantern --case old-book --case old-tracking
+done
+cmp "$base/wasm.ndjson" "$base/native.ndjson"
+python3 rust/migration/word-convert.py compare "$base/wasm" "$base/native"
+```
+
+`word-inspection.mjs` excludes ZIP, XML parsing and file I/O and checks
+the result on every iteration. `word-convert.py` starts a process per
+sample and checks byte stability from the first conversion. Disable
+cover generation here to isolate import from layout. Its observations
+are [wall, command total, read, convert] in milliseconds. Concurrent
+rendering on the first inspection run caused interference at the
+tail (old-tracking, WASM host, 0.0085 / 0.0171 / 6.1641 ms). Keep
+those samples separate from unloaded host comparisons. Both 1.x hosts
+execute the inspection rules in TypeScript.

@@ -1116,3 +1116,66 @@ preflight and fixed-page output. Keep semantic table rows and cells
 in reading order, independent of decorative rules and background bands.
 A Word review target identifies the resource and its row and column,
 not an index in a serialized or painted table.
+
+## 048 · Resolve Word fonts from the edition's own library
+
+The neutral manuscript remains unembedded. Formatted and page-faithful
+Word files can use the document fonts already resolved by a session,
+or a library supplied by the Rust caller. An operation that only needs
+logical content must not trigger print pagination. A project family
+shadows all application weights of that family. Stand-ins must be
+explicitly selected, registered and distributable. Avoid exporting the
+application's entire font catalogue.
+
+Both the provider's redistribution policy and the OpenType permissions
+apply. Keep private faces out even if their font tables allow embedding.
+Never copy restricted or bitmap-only outlines, never weaken an embedding
+flag, and keep the original copyright and licence records. The library
+targets editable review. For preview-and-print-only faces, keep a name
+reference and a diagnostic rather than make the document read-only.
+Reject unsupported variable or CFF outlines with a diagnostic. Use
+entire authorized static faces. Preserve original bytes in the document
+and construct a separate Word copy under a deterministic family name
+that fits 31 UTF-16 units. Resolve nonstandard weights to their own
+family, so Word's four built-in slots do not collapse distinct faces.
+Report colliding or unsupported sources. Never seek the host's system
+fonts, download a replacement or spawn a font converter.
+
+The existing [OpenType reader](https://docs.rs/ttf-parser/latest/ttf_parser/struct.RawFace.html)
+provides the selected face's tables, including collection offsets. Rebuild
+the [SFNT directory and checksums](https://learn.microsoft.com/en-us/typography/opentype/spec/otff)
+after changing only names and slot metadata. Respect [OS/2 embedding
+flags](https://learn.microsoft.com/en-us/typography/opentype/spec/os2#fstype).
+Use the standard WordprocessingML font relationships and settings. Test
+the authorized output against 1.x at the font-part, style and visible
+page levels. An absent, forbidden or invalid face must never result in
+a dangling relationship or substitute metadata for the wrong font.
+
+## 049 · Inspect Word input before deriving a project
+
+Keep the parsed story, the import quality report and the converted
+project distinct. Count style use and inherited tracking against the
+same source blocks consumed by the converter. Walk text boxes, cells
+and notes according to their roles. A report can mention a formatting
+problem in a paragraph the import policy later drops. A hidden run
+must not enter visible Markdown, a review comparison or a rendered
+page. Preserve only the information the inspection requires, and
+charge all additional reads against the existing entry and document
+limits. Do not fetch external relationships.
+
+Choose style targets through the existing Word mapping rules. Apply
+spacing only where the book has no setting. Keep the source name,
+destination and decision for each candidate. Make the Rust API usable
+without constructing a report string or materializing a ZIP archive.
+Provide explicit bundle naming alongside the in-memory import route.
+Never treat a Word part name, title or resource identifier as an
+absolute path. Resolve any output location in the host.
+
+Conversion to a new book and review of an existing one are distinct
+operations. Review can produce conflicts, unsupported edits and
+comments. A dry run performs the same comparison and no write. A
+failed validation or uncertain source mapping must leave the author's
+files intact. The saved export map is untrusted input. Never infer
+permission to replace an author's entire chapter from a relationship
+or an unmatched bookmark. Test with old and edited documents, explicit
+style settings, repeated imports and missing or damaged review maps.
