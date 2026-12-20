@@ -412,3 +412,52 @@ fn named_projects_use_literal_unique_slugs_and_heading_numbers() {
     let archive = book.to_bundle().unwrap();
     assert_eq!(Document::from_bundle(&archive).unwrap().manifest(), book.manifest());
 }
+
+#[test]
+fn office_math_import_preserves_structure_without_a_source_map() {
+    let math = |body: &str| {
+        let xml = format!(
+            r#"<d:p xmlns:a="http://schemas.openxmlformats.org/officeDocument/2006/math"><a:oMath>{body}</a:oMath></d:p>"#
+        );
+        WordDocument::open(plain(&xml)).unwrap().import(&single()).unwrap().chapters[0].source.text().into_owned()
+    };
+    let x = r"<a:r><a:t>x</a:t></a:r>";
+    let nary = format!(
+        r#"<a:nary><a:naryPr><a:chr a:val="∑"/></a:naryPr><a:sub>{x}</a:sub><a:e>
+        <a:func><a:fName><a:r><a:t>sin</a:t></a:r></a:fName><a:e>{x}</a:e></a:func></a:e></a:nary>"#
+    );
+    assert_eq!(math(&nary).trim(), r"$\sum_{x} \sin{x}$");
+    let d =
+        format!(r#"<a:d><a:dPr><a:begChr a:val="{{"/><a:endChr a:val=""/></a:dPr><a:e>{x}</a:e><a:e>{x}</a:e></a:d>"#);
+    assert_eq!(math(&d).trim(), r"$\left\{x\mid x\right.$");
+    for (mark, cmd) in [("˙", r"\dot"), ("¨", r"\ddot"), ("→", r"\vec"), ("●", r"\overset{●}")] {
+        let acc = format!(r#"<a:acc><a:accPr><a:chr a:val="{mark}"/></a:accPr><a:e>{x}</a:e></a:acc>"#);
+        assert_eq!(math(&acc).trim(), format!("${cmd}{{x}}$"));
+    }
+    let aligned = format!(r#"<a:eqArr><a:e>{x}<a:r><a:t>&amp;</a:t></a:r>{x}</a:e><a:e>{x}</a:e></a:eqArr>"#);
+    assert_eq!(math(&aligned).trim(), r"$\begin{aligned}x&x \\ x\end{aligned}$");
+    assert_eq!(math(r"<a:r><a:t>x&amp;y</a:t></a:r>").trim(), r"$x\&y$");
+    let deep = format!(
+        r#"<d:p xmlns:a="http://schemas.openxmlformats.org/officeDocument/2006/math"><a:oMath>{}{x}{}</a:oMath></d:p>"#,
+        "<a:e>".repeat(100),
+        "</a:e>".repeat(100)
+    );
+    assert!(matches!(WordDocument::open(plain(&deep)), Err(Error::Limit(_))));
+}
+
+#[test]
+fn recognizes_numbered_displays_only_when_the_number_is_unambiguous() {
+    let eq = r"<a:oMath><a:r><a:t>z</a:t></a:r></a:oMath>";
+    let p = |style: &str, label: &str| {
+        let xml = format!(
+            r#"<d:p xmlns:a="http://schemas.openxmlformats.org/officeDocument/2006/math"><d:pPr><d:pStyle d:val="{style}"/></d:pPr><d:r><d:tab/></d:r>{eq}<d:r><d:tab/><d:t>{label}</d:t></d:r></d:p>"#
+        );
+        WordDocument::open(plain(&xml)).unwrap().import(&single()).unwrap().chapters[0].source.text().into_owned()
+    };
+    assert_eq!(p("Normal", "(2.4a)").trim(), r"$$z \tag{2.4a}$$");
+    assert_eq!(p("PostextEquation", "A").trim(), r"$$z \tag*{A}$$");
+    for (style, label) in [("Normal", "A"), ("Normal", "(2) note"), ("PostextEquation", "two words")] {
+        let md = p(style, label);
+        assert!(md.contains(label) && !md.contains(r"\tag"), "{md:?}");
+    }
+}

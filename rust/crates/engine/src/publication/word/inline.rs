@@ -5,7 +5,7 @@ use crate::{
     BlockId, Inline, SourceRange,
     markup::{Span, Text},
 };
-use std::{fmt::Write, ops::Range};
+use std::fmt::Write;
 
 pub(super) fn text_run(xml: &mut String, text: &str, props: &str) -> Result<()> {
     for chunk in text.split_inclusive(['\n', '\t']) {
@@ -111,30 +111,8 @@ impl Writer<'_> {
         Some(format!(r#"<w:hyperlink r:id="rIdLink{}">"#, links.len()))
     }
 
-    pub(super) fn formula(
-        &mut self,
-        xml: &mut String,
-        f: &mut Fragment,
-        tex: &str,
-        display: bool,
-        r: Range<usize>,
-    ) -> Result<()> {
-        let size =
-            if self.plain { 22 } else { (self.styles.body.text.size * 144. / self.styles.page.dpi).round() as i64 };
-        match math::equation(tex, display, size) {
-            Ok((eq, hash)) => {
-                xml.push_str(&eq);
-                f.atom("math", "\u{fffc}", r, Some(hash));
-            }
-            Err(e) => {
-                self.warnings.push(Diagnostic::warning("docxTexSource", format!("preserved TeX as text: {e}")));
-                let fence = if display { "$$" } else { "$" };
-                let t = format!("{fence}{tex}{fence}");
-                text_run(xml, &t, r#"<w:rStyle w:val="PostextSourceChar"/>"#)?;
-                f.atom("math", &t, r, None);
-            }
-        }
-        Ok(())
+    pub(super) fn equation_size(&self) -> i64 {
+        if self.plain { 22 } else { (self.styles.body.text.size * 144. / self.styles.page.dpi).round() as i64 }
     }
 
     pub(super) fn runs(
@@ -224,7 +202,37 @@ impl Writer<'_> {
                     );
                 }
                 Inline::Math(tex) => {
-                    self.formula(&mut xml, &mut f, tex, false, origin())?;
+                    let source = origin();
+                    let expression = s.source.outline.numbering.resolve_if_needed(tex);
+                    match math::equation(&expression, false, self.equation_size()) {
+                        Ok(eq) => {
+                            xml.push_str(&eq);
+                            let start = f.units;
+                            f.atom("math", "\u{fffc}", source, self.review.math_hash(&eq)?);
+                            let (_, flags) = properties(span, "", self.plain || !body, &self.styles.body.text);
+                            f.format(start, &flags, None);
+                        }
+                        Err(e) => {
+                            self.warnings.push(
+                                Diagnostic::warning("docxTexSource", format!("preserved TeX as text: {e}")).at(range),
+                            );
+                            // Retain every original source unit, including the delimiters.
+                            // Content inside a caption can come from its own source.
+                            let t = if s.in_resource {
+                                format!("${tex}$")
+                            } else {
+                                let raw = &s.source.document.chapter(id.chapter).unwrap().source;
+                                let a = raw.at_utf16(source.start)?;
+                                let b = raw.at_utf16(source.end)?;
+                                raw.slice(a.utf8..b.utf8)?.replace('\r', " ")
+                            };
+                            text_run(&mut xml, &t, r#"<w:rStyle w:val="PostextSourceChar"/>"#)?;
+                            f.text.push_str(&t);
+                            for (i, _) in t.encode_utf16().enumerate() {
+                                f.unit((i < source.len()).then_some(source.start + i));
+                            }
+                        }
+                    }
                     continue;
                 }
                 Inline::Citation(raw) => {

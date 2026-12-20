@@ -1,4 +1,5 @@
 use super::*;
+use crate::math::Fence;
 
 // TeX atom classes. A negative space remains active in script styles.
 const ORD: i8 = 0;
@@ -32,6 +33,11 @@ fn operator(n: &Node) -> (i8, u8) {
     (ORD, 0)
 }
 fn class(n: &Node) -> i8 {
+    match n.fence {
+        Fence::Open | Fence::Left => return OPEN,
+        Fence::Close | Fence::Right => return CLOSE,
+        _ => {}
+    }
     match n.name() {
         "mo" if n.attribute("movablelimits") == Some("true") => OP,
         "mo" => match n.attribute("fence") {
@@ -238,5 +244,27 @@ impl Style {
             });
         }
         Ok(())
+    }
+}
+
+// Keep the operator table and its fallback rules in one place. The
+// publication writer uses the same classes to delimit argument groups.
+#[cfg(feature = "publication")]
+impl Node {
+    pub(crate) fn operator_name(&self) -> bool {
+        matches!(self.name(), "mo" | "mi") && class(self) == OP
+    }
+    pub(crate) fn separates_terms(&self) -> bool {
+        self.name() == "mo" && matches!(class(self), BIN | REL | PUNCT)
+    }
+    pub(crate) fn fence_depth(&self) -> i8 {
+        if self.name() != "mo" {
+            return 0;
+        }
+        match class(self) {
+            OPEN => 1,
+            CLOSE => -1,
+            _ => 0,
+        }
     }
 }

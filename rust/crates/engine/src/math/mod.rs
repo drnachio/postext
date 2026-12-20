@@ -15,6 +15,19 @@ mod tables;
 use crate::{Error, Result, xml::DoubleQuoted};
 use std::fmt::{Display, Formatter, Write};
 
+// TeX's delimiter class is independent of the visible glyph. In
+// particular, \big(, \bigl( and \bigr( can have the same MathML.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) enum Fence {
+    #[default]
+    None,
+    Open,
+    Close,
+    Middle,
+    Left,
+    Right,
+}
+
 /// One element of the presentation tree. Element and attribute names are
 /// always produced by the parser, never taken from user-provided markup.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -23,6 +36,7 @@ pub struct Node {
     // TeX distinguishes an explicit operator from a multi-letter
     // identifier even when they have the same presentation MathML.
     operator: bool,
+    pub(crate) fence: Fence,
     // Side labels do not change the interchange MathML of a row.
     tagged: bool,
     text: String,
@@ -31,10 +45,22 @@ pub struct Node {
 }
 impl Node {
     fn token(name: &'static str, text: impl Into<String>) -> Self {
-        Self { name, operator: false, tagged: false, text: text.into(), attrs: vec![], children: vec![] }
+        Self {
+            name,
+            fence: Fence::None,
+            operator: false,
+            tagged: false,
+            text: text.into(),
+            attrs: vec![],
+            children: vec![],
+        }
     }
     fn group(name: &'static str, children: Vec<Self>) -> Self {
-        Self { name, operator: false, tagged: false, text: String::new(), attrs: vec![], children }
+        Self { name, fence: Fence::None, operator: false, tagged: false, text: String::new(), attrs: vec![], children }
+    }
+    fn delimiter(mut self, fence: Fence) -> Self {
+        self.fence = fence;
+        self
     }
     fn row(children: Vec<Self>) -> Self {
         Self::group("mrow", children)

@@ -40,7 +40,7 @@ pub fn tex_to_omml(tex: &str, display: bool, half_points: u16) -> Result<String>
     if !(2..=3276).contains(&half_points) {
         return Err(Error::Configuration("Office Math size outside 2..=3276 half-points".into()));
     }
-    math::equation(tex, display, i64::from(half_points)).map(|(xml, _)| xml)
+    math::equation(tex, display, i64::from(half_points))
 }
 
 /// Policy for a Word export. All inputs are local to the operation.
@@ -74,6 +74,7 @@ struct Writer<'a> {
     figures: usize,
     table_styles: BTreeMap<String, String>,
     drawing: usize,
+    controls: usize,
     note_ids: BTreeMap<crate::BlockId, usize>,
     headers: Vec<String>,
     footers: Vec<String>,
@@ -162,6 +163,7 @@ impl<'a> Writer<'a> {
             figures: 0,
             table_styles: BTreeMap::new(),
             drawing: 0,
+            controls: 0,
             note_ids: BTreeMap::new(),
             headers: vec![],
             footers: vec![],

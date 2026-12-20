@@ -1,5 +1,6 @@
 //! Native flowing stories, with independently numbered sections, bookmarks
 //! and a separate footnote part. No page composition is required.
+mod equations;
 mod figures;
 mod tables;
 use super::{
@@ -27,7 +28,7 @@ pub(super) struct Story<'a> {
     counter: usize,
     last_list: Option<bool>,
     pub(super) in_resource: bool,
-    heading: bool,
+    no_indent: bool,
     title: Option<&'a str>,
     wide: Option<bool>,
     continued: bool,
@@ -68,6 +69,14 @@ impl Writer<'_> {
             self.anchors.insert(chapter.file.to_string(), name.clone());
             chapter_names.push(name);
             for (index, b) in source.chapters[c].blocks().enumerate() {
+                if let BlockKind::Math(tex) = &b.kind {
+                    for (_, key) in crate::math::numbering::labels(tex) {
+                        if !self.anchors.contains_key(key) && source.outline.numbering.get(key).is_some() {
+                            let name = self.reserve(key);
+                            self.anchors.insert(key.into(), name);
+                        }
+                    }
+                }
                 if !matches!(b.kind, BlockKind::Resource(_))
                     && let Some(key) = b.attrs.get("id").filter(|v| !v.is_empty())
                 {
@@ -77,7 +86,6 @@ impl Writer<'_> {
                 }
             }
         }
-        let mut breaks = 0;
         let mut placed = std::collections::BTreeSet::new();
         for (c, chapter) in source.chapters.iter().enumerate() {
             job.send(Stage::Export, c, Some(source.chapters.len()))?;
@@ -89,7 +97,7 @@ impl Writer<'_> {
                 chapter: c,
                 counter: 0,
                 last_list: None,
-                heading: false,
+                no_indent: false,
                 in_resource: false,
                 title: chapter
                     .blocks()
@@ -136,7 +144,8 @@ impl Writer<'_> {
                 if let BlockKind::Directive(name) = &b.kind
                     && matches!(name.as_ref(), "pagebreak" | "columnbreak")
                 {
-                    breaks += 1;
+                    self.controls += 1;
+                    let breaks = self.controls;
                     let kind = if name.as_ref() == "pagebreak" { "page" } else { "column" };
                     write!(
                         self.body,
@@ -230,7 +239,7 @@ impl Writer<'_> {
                 role = "verse".into();
             }
             BlockKind::Paragraph => {
-                if s.heading && self.plain {
+                if s.no_indent && self.plain {
                     p.push_str(r#"<w:ind w:firstLine="0"/>"#);
                 }
             }
@@ -273,9 +282,9 @@ impl Writer<'_> {
                 let begin = if first { format!(r#" w:before="{before}""#) } else { String::new() };
                 write!(p, r#"<w:spacing{begin} w:after="{after}"/><w:contextualSpacing w:val="0"/>"#)?;
             }
-            BlockKind::Math(_) => {
-                role = "math".into();
-                style = "PostextEquation".into();
+            BlockKind::Math(tex) => {
+                s.no_indent = true;
+                return self.display_equation(s, id, r, tex, anchor);
             }
             BlockKind::Code(language) => {
                 role = format!("code:{language}");
@@ -291,36 +300,17 @@ impl Writer<'_> {
                 );
             }
         }
-        s.heading = matches!(b.kind, BlockKind::Heading(_));
-        let (runs, f) = if let BlockKind::Math(tex) = &b.kind {
-            let mut runs = String::new();
-            let mut f = Fragment::default();
-            self.formula(&mut runs, &mut f, tex, true, r.start.utf16..r.end.utf16)?;
-            (runs, f)
-        } else {
-            self.runs(s, id, r, replacement.as_ref().unwrap_or(&b.text), false)?
-        };
+        s.no_indent = matches!(b.kind, BlockKind::Heading(_));
+        let (runs, f) = self.runs(s, id, r, replacement.as_ref().unwrap_or(&b.text), false)?;
         write!(self.body, r#"<w:p><w:pPr><w:pStyle w:val="{style}"/>{p}</w:pPr>"#)?;
         if let Some(name) = anchor {
             self.review.anchor(name, &mut self.body)?;
         }
-        if s.heading
+        if s.no_indent
             && let Some(prefix) = s.source.outline.prefixes.get(&id).filter(|s| !s.is_empty())
         {
-            let mut marker = String::new();
-            super::inline::text_run(&mut marker, prefix, "")?;
-            let mut log = Fragment::default();
-            log.text = prefix.clone();
-            for _ in prefix.encode_utf16() {
-                log.unit(None);
-            }
-            let origin = s.origin(
-                SourceRange { chapter: id.chapter, start: Default::default(), end: Default::default() },
-                "number",
-                false,
-            );
-            let (open, close) = self.review.delimit(log, origin, Some(serde_json::json!({"kind":"generated"})))?;
-            write!(self.body, "{open}{marker}{close}")?;
+            let marker = self.generated_text(s, prefix)?;
+            self.body.push_str(&marker);
         }
         self.review.wrap(&mut self.body, &runs, f, s.origin(r, &role, false))?;
         self.body.push_str("</w:p>");

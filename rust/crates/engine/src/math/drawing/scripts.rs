@@ -9,6 +9,15 @@ fn parts(n: &Node) -> (&Node, Option<&Node>, Option<&Node>) {
     }
 }
 
+impl Node {
+    pub(crate) fn movable_limits(&self) -> bool {
+        self.attribute("movablelimits") == Some("true")
+            || (self.name == "mo"
+                && self.attribute("movablelimits") != Some("false")
+                && self.text.chars().next().and_then(|c| font::operator(1, c)).is_some_and(|(_, f)| f & 8 != 0))
+    }
+}
+
 impl Style {
     pub(super) fn scripts(self, n: &Node) -> Result<Boxed> {
         let (base, lower, upper) = parts(n);
@@ -54,12 +63,7 @@ impl Style {
     }
     pub(super) fn limits(self, n: &Node) -> Result<Boxed> {
         let (base, lower, upper) = parts(n);
-        if !self.display
-            && (base.attribute("movablelimits") == Some("true")
-                || (base.name == "mo"
-                    && base.attribute("movablelimits") != Some("false")
-                    && base.text.chars().next().and_then(|c| font::operator(1, c)).is_some_and(|(_, f)| f & 8 != 0)))
-        {
+        if !self.display && base.movable_limits() {
             return self.scripts(n);
         }
         let mut base = self.layout(base)?;

@@ -2734,3 +2734,72 @@ PATH="" rust/target/release/examples/word_import_probe "$work/return-eq" --bench
 python3 rust/migration/word-return-diff.py "$work/return-eq" "$work/eq-reads" \
   --timings "$work/eq-reads.json"
 ```
+
+### Standalone and editable Office Math after ADR 058
+
+The isolated replay uses the same Apple M4 host, release profile, 1,040
+ordered book expressions and no concurrent encoding jobs. Both Node
+hosts use the public 1.x converter with [#2468](https://github.com/drnachio/postext/issues/2468).
+They measure **JS and MathJax** on both backends. Selecting N-API or WASM
+for other Postext stages does not turn this converter into a native
+implementation. The native process reads JSON lines outside the timed
+conversion and runs with `PATH=""`. The distribution is across different
+expressions, including rejections. Compare the original with the updated
+controls separately.
+
+| Converter | Exact results | p50 / p95 / p99 ms | Process peak MiB | Probe bytes |
+|---|---:|---:|---:|---:|
+| Node, WASM host | 1,040 | .185500 / 1.474541 / 3.140625 | 312.48 | — |
+| Node, native host | 1,040 | .187167 / 1.435584 / 2.995041 | 308.50 | — |
+| Rust before ADR 058 (`c7b3db2bf`) | 476 | .013875 / .074000 / .157541 | 4.94 | 638,672 |
+| Rust including review hash | 1,040 | .008791 / .052459 / .112291 | 4.81 | 691,296 |
+| Rust standalone | 1,040 | .004708 / .031292 / .064625 | 3.50 | 616,464 |
+
+The last two executions produce byte-identical fragments or the same
+no-result as the corrected host. The instrumented version performed
+the XML parse and fingerprint needed for a mapped Word review on
+every direct conversion. The engine now does this only for
+mapped documents. The process peaks include the driver, runtime and
+IO. The executable sizes are for the specific examples. The earlier
+Rust version accepted nine more expressions in aggregate, with
+missing, extra and structurally different equations. Comparing time
+alone would obscure that distinction.
+
+Repeat the `--equations --raster` capture above with `--bench` and
+use the same 101-sample publication loop in `word_probe`. Each row uses
+one fixed input and an already prepared manuscript or page composition.
+Numbers are p50 / p95 / p99 in milliseconds, including package encoding.
+
+| Writer | Inline plain | Repeated plain | Repeated facsimile | Process peak MiB |
+|---|---:|---:|---:|---:|
+| WASM host | 1.280 / 1.920 / 2.163 | 2.712 / 3.309 / 3.685 | 1.358 / 1.625 / 1.708 | 394.80 |
+| Native host | 1.312 / 1.804 / 2.260 | 2.604 / 3.230 / 3.778 | 1.249 / 1.551 / 1.589 | 371.69 |
+| Rust before the facsimile fix | .429 / .502 / .617 | .525 / .546 / .559 | .488 / .506 / .569 | 11.45 |
+| Rust with drawn pages, before ADR 058 | .426 / .453 / .491 | .533 / .577 / .641 | .933 / .962 / 1.012 | 14.53 |
+| Rust with drawn pages and editable structures | .557 / 1.046 / 1.431 | .516 / .538 / .588 | .944 / .994 / 1.067 | 14.73 |
+
+53, 27 and 0 of the 72 packages differ on the structural projection
+in those Rust builds respectively. The original fixed-page writer
+omitted equation ink. The repeated facsimile grows from 8,804 to
+15,707 bytes. The corresponding host file is 14,080 bytes. The
+higher tail for the plain inline input relative to the intermediate
+Rust writer is visible. This measurement does not establish a general
+speedup over that revision.
+
+For the 8,893-byte formatted matrix file use the 146-file reader
+command above. Both native builds run on the **same host file**.
+The first stage opens and reads the package. The second imports the
+parsed story as a single chapter. Applying a review includes reopening.
+
+| Reader | Read p50 / p95 / p99 ms | Import p50 / p95 / p99 ms | Review p50 / p95 / p99 ms |
+|---|---:|---:|---:|
+| WASM host | .316 / .386 / .409 | .011 / .019 / .025 | .336 / .424 / .454 |
+| Native host | .297 / .372 / .387 | .015 / .024 / .027 | .316 / .396 / .414 |
+| Rust before ADR 058 | .134 / .134 / .137 | .0055 / .0058 / .0066 | .137 / .140 / .146 |
+| Rust after ADR 058 | .133 / .137 / .140 | .0057 / .0060 / .0064 | .137 / .140 / .156 |
+
+The previous reader failed 20 field checks elsewhere in this run.
+The current reader matches all 146 records. For the independent
+[controls without review maps](CONFORMANCE.md#editable-office-math-adr-058),
+the previous reader differed on 766 of 1,484 inputs. Use only a
+fully matching run when establishing a future regression threshold.

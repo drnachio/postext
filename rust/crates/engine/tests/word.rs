@@ -168,3 +168,70 @@ fn every_fragment_address_has_exact_utf16_width() {
         assert_eq!(f["atoms"][0]["at"], n - 2);
     }
 }
+
+#[test]
+fn office_math_groups_operators_and_bounds_nested_operands() {
+    use postext_engine::publication::word::tex_to_omml;
+    let tex = r"\sum_{i=1}^{n} \bigl[a_i+\sin(x_i)\bigr]+y";
+    let x = tex_to_omml(tex, false, 25).unwrap();
+    assert!(x.contains(r#"<m:limLoc m:val="subSup"/>"#));
+    assert!(x.contains(r#"<w:sz w:val="25"/>"#));
+    assert!(x.contains("<m:func><m:fName>"));
+    assert!(x.contains("</m:d></m:e></m:nary>"));
+    assert_eq!(x.matches("<m:nary>").count(), 1);
+    let x = tex_to_omml(tex, true, 25).unwrap();
+    assert!(x.contains(r#"<m:limLoc m:val="undOvr"/>"#));
+    let y = tex_to_omml(r"\sum\limits_{k=1}^n k", false, 25).unwrap();
+    assert!(y.contains(r#"<m:limLoc m:val="undOvr"/>"#));
+    let y = tex_to_omml(r"\left\{x\middle|x>2\right\}", true, 24).unwrap();
+    assert!(y.contains(r#"<m:sepChr m:val="|"/>"#));
+    assert_eq!(y.matches("<m:e>").count(), 2);
+    assert!(tex_to_omml(r"x\tag{3}", true, 22).is_err());
+    assert!(matches!(tex_to_omml("x", true, 1), Err(Error::Configuration(_))));
+    assert!(matches!(tex_to_omml(&format!("{}x", r"\sum ".repeat(120)), false, 22), Err(Error::Limit(_))));
+    let nested = format!("{}x{}", r"\bigl(".repeat(115), r"\bigr)".repeat(115));
+    assert!(matches!(tex_to_omml(&nested, false, 22), Err(Error::Limit(_))));
+}
+
+#[test]
+fn numbered_equations_resolve_both_directions_and_keep_authored_units() {
+    let source = "See $\\eqref{x}$.\n\n$$x\\label{x}$$\n\n$$y=\\ref{x}$$\n\nThen *$a$*.";
+    let doc = Document::markdown(source);
+    for format in [Format::DocxSemantic, Format::Docx] {
+        let bytes = write(&doc, format, &ExportOptions::default());
+        let parts = xml(&bytes);
+        let story = &parts["word/document.xml"];
+        assert!(story.contains(r#"w:name="x""#));
+        assert!(story.contains(r#"<w:tab w:val="center""#));
+        assert!(story.contains(">(1)</m:t>") && story.contains(">1</m:t>"));
+        let m = decode(&parts);
+        let fragments = m["fragments"].as_array().unwrap();
+        assert_eq!(fragments[1]["target"]["kind"], "generated");
+        assert_eq!(fragments[2]["role"], "math");
+        assert_eq!(fragments[3]["text"], "\t(1)");
+        assert_eq!(fragments.last().unwrap()["formats"][0]["flags"], "i");
+        let word = postext_engine::publication::word::WordDocument::open(bytes).unwrap();
+        assert!(!word.apply(&doc).unwrap().changed());
+    }
+}
+
+#[test]
+fn unconverted_equations_retain_exact_editable_source_including_delimiters() {
+    let source = "🐳 $\\unknown{x}$.\n\n$$\n\\begin{align}a&=b\\tag{A}\\\\c&=d\\tag{B}\\end{align}\n$$";
+    let doc = Document::markdown(source);
+    let m = doc.manuscript().unwrap();
+    let result = m.export(Format::DocxSemantic).unwrap();
+    assert_eq!(result.diagnostics.iter().filter(|d| d.code == "docxTexSource").count(), 2);
+    let parts = xml(&result.bytes);
+    assert!(parts["word/document.xml"].contains("ptx:raw:math"));
+    let map = decode(&parts);
+    let fragments = map["fragments"].as_array().unwrap();
+    assert_eq!(fragments.len(), 2);
+    let (a, b) = source.split_once("\n\n").unwrap();
+    assert_eq!(fragments[0]["text"], a);
+    assert_eq!(fragments[0]["m"], json!([0, a.encode_utf16().count()]));
+    assert_eq!(fragments[1]["text"], b);
+    assert_eq!(fragments[1]["role"], "raw:math");
+    let word = postext_engine::publication::word::WordDocument::open(result.bytes).unwrap();
+    assert!(!word.apply(&doc).unwrap().changed());
+}

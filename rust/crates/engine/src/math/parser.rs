@@ -1,4 +1,4 @@
-use super::{Node, symbols};
+use super::{Fence, Node, symbols};
 use crate::{Error, Result};
 
 pub(super) fn bad(reason: &str) -> Error {
@@ -144,6 +144,15 @@ impl<'a> Reader<'a> {
             {
                 break;
             }
+            if stop == Stop::Right && self.at_command("\\middle") {
+                self.eat("\\middle");
+                self.charge(depth)?;
+                let sep = self.delimiter()?;
+                out.push(Node::row(vec![]));
+                out.push(super::tables::fence(sep).delimiter(Fence::Middle));
+                out.push(Node::row(vec![]));
+                continue;
+            }
             if self.at_command("\\label") {
                 self.eat("\\label");
                 self.raw()?;
@@ -240,7 +249,7 @@ impl<'a> Reader<'a> {
             _ => Ok(symbols::simple(c)),
         }
     }
-    fn scripts(&mut self, base: Node, depth: usize) -> Result<Node> {
+    fn scripts(&mut self, mut base: Node, depth: usize) -> Result<Node> {
         let mut below = None;
         let mut above = None;
         let mut limits = symbols::limits(&base)
@@ -251,6 +260,10 @@ impl<'a> Reader<'a> {
                     .is_some_and(|n| n.children.last().is_some_and(|a| matches!(a.text.as_str(), "⏟" | "⏞")));
         loop {
             self.skip();
+            if (self.at_command("\\limits") || self.at_command("\\nolimits")) && base.movable_limits() {
+                base.attrs.retain(|(k, _)| *k != "movablelimits");
+                base = base.attr("movablelimits", "false");
+            }
             if self.at_command("\\limits") {
                 self.eat("\\limits");
                 limits = true;
@@ -344,8 +357,8 @@ impl<'a> Reader<'a> {
                 let first = self.delimiter()?;
                 let mut nodes = self.row(Stop::Right, depth)?;
                 let last = self.delimiter()?;
-                nodes.insert(0, super::tables::fence(first));
-                nodes.push(super::tables::fence(last));
+                nodes.insert(0, super::tables::fence(first).delimiter(Fence::Left));
+                nodes.push(super::tables::fence(last).delimiter(Fence::Right));
                 Ok(Node::row(nodes))
             }
             "begin" => self.table(depth),
@@ -461,7 +474,15 @@ impl<'a> Reader<'a> {
                 } else {
                     "1.2em"
                 };
-                Ok(symbols::large(self.delimiter()?, width))
+                let mut atom = symbols::large(self.delimiter()?, width);
+                atom.children[0].fence = if cmd.ends_with('l') {
+                    Fence::Open
+                } else if cmd.ends_with('r') {
+                    Fence::Close
+                } else {
+                    Fence::None
+                };
+                Ok(atom)
             }
             "lim" | "max" | "min" | "sup" | "inf" | "det" | "gcd" => {
                 Ok(Node::token("mo", cmd).attr("movablelimits", "true"))

@@ -190,5 +190,11 @@ pub(super) fn space(width: &str) -> Node {
     Node::group("mstyle", vec![Node::token("mspace", "").attr("width", width)]).attr("scriptlevel", "0")
 }
 pub(super) fn large(c: char, size: &str) -> Node {
-    Node::row(vec![Node::token("mo", c).attr("minsize", size).attr("maxsize", size)])
+    let mut mark = Node::token("mo", if c == '.' { String::new() } else { c.to_string() })
+        .attr("minsize", size)
+        .attr("maxsize", size);
+    if c == '.' {
+        mark = mark.attr("fence", "true").attr("stretchy", "true").attr("symmetric", "true");
+    }
+    Node::row(vec![mark])
 }

@@ -124,6 +124,12 @@ impl Numbering {
     /// Replace references within math by the corresponding TeX text,
     /// using the formatted label for eqref and the bare number for ref.
     pub fn resolve(&self, tex: &str) -> String {
+        self.resolve_if_needed(tex).into_owned()
+    }
+    pub(crate) fn resolve_if_needed<'a>(&self, tex: &'a str) -> std::borrow::Cow<'a, str> {
+        if !tex.contains("ref") {
+            return std::borrow::Cow::Borrowed(tex);
+        }
         let mut out = String::new();
         let mut end = 0;
         for (i, _) in tex.match_indices('\\') {
@@ -152,8 +158,11 @@ impl Numbering {
             out.push('}');
             end = tex.len() - after.len() + n + 1;
         }
+        if end == 0 {
+            return std::borrow::Cow::Borrowed(tex);
+        }
         out += &tex[end..];
-        out
+        std::borrow::Cow::Owned(out)
     }
     /// TeX for semantic editions. Labels become external XML identifiers.
     pub fn unlabelled(&self, tex: &str) -> String {

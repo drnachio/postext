@@ -47,6 +47,9 @@ fn structural_math_never_silently_drops_an_unhandled_symbol() {
         (r"\alpha+\beta", ".A+.B"),
         (r"\int_0^1 x\,dx", "!;0^1\"XDX"),
         (r"\sum_{i=1}^{n} i", "\".,S%I .K #1<N]I"),
+        (r"\sum\nolimits_{i} x", "\".,S%I]X"),
+        (r"\int\limits_a^b t", "!;A^B\"T"),
+        (r"\left\{x\middle|x>2\right\}", ".(X\\X .1 #2.)"),
         (r"\begin{pmatrix}a&b\\c&d\end{pmatrix}", ",(A B,) ,(C D,)"),
     ] {
         let f = Formula::parse(source, false).unwrap();

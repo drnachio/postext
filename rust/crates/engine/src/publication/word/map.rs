@@ -149,6 +149,9 @@ impl Log {
         }
         Ok(())
     }
+    pub fn math_hash(&self, xml: &str) -> Result<Option<String>> {
+        self.enabled.then(|| super::math::proof(xml)).transpose()
+    }
     pub fn chapter(&mut self) {
         self.first.push(self.main.len() + self.notes.len());
     }

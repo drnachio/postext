@@ -469,7 +469,11 @@ impl Writer {
                     self.text(text)?
                 }
             }
-            "msup" | "msub" if children[0].text() == "∫" => self.modified(node)?,
+            // The TeX limit override affects visual placement. The
+            // transcription still follows the operator and its arguments.
+            "msup" | "msub" if matches!(children[0].text(), "∫" | "∑") => self.modified(node)?,
+            "msubsup" if children[0].text() == "∑" => self.modified(node)?,
+            "munderover" if children[0].text() == "∫" => self.script(node, back)?,
             "msup" | "msub" | "msubsup" => self.script(node, back)?,
             "msqrt" | "mroot" => self.radical(node, false)?,
             "mfrac" => {

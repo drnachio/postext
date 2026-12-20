@@ -1105,6 +1105,34 @@ source review convention. Complex resources and unsupported constructs
 can remain as source with a diagnostic. See [Word controls](../../migration/CONFORMANCE.md#editable-word-manuscripts)
 for the scope of the comparison.
 
+### Convert an individual equation for Word
+
+Enable `publication`. The fragment uses the standard Office Math and
+WordprocessingML namespace prefixes. Set the size in half-points. The
+conversion is independent of page layout and font registration.
+
+```rust
+use postext_engine::publication::word::tex_to_omml;
+
+let equation = tex_to_omml(r"\sum_{k=1}^n \frac{1}{k}", true, 22)?;
+assert!(equation.starts_with("<m:oMathPara>"));
+assert!(equation.contains("<m:nary>") && equation.contains("<m:f>"));
+# Ok::<(), postext_engine::Error>(())
+```
+
+Use the manuscript writer for references and numbering. The standalone
+API rejects a labelled display that needs a paragraph for its number.
+For one numbered equation, the writer puts the equation and its number
+at separate tab stops and creates a bookmark for the label. Generated
+text can change without rewriting authored TeX. Complex labelled arrays
+and unsupported expressions retain editable source and report
+`docxTexSource`. Ordinary equations, including aligned rows, delimiters,
+limits, accents and matrices, are editable in Word. Import without a
+source map reconstructs TeX from the Office Math elements. It cannot
+recover arbitrary author-defined spellings or presentation choices that
+Word did not store. Applying an unchanged mapped return preserves the
+original expression.
+
 ### Select Word fonts in memory
 
 Use `Session::manuscript` for a book with application and project faces.

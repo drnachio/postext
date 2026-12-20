@@ -239,7 +239,7 @@ impl Writer<'_> {
     }
 
     pub(super) fn figure(&mut self, s: &mut Story<'_>, id: BlockId, res: &Resource, explicit: bool) -> Result<()> {
-        let heading = std::mem::take(&mut s.heading);
+        let no_indent = std::mem::take(&mut s.no_indent);
         s.in_resource = true;
         self.review.resource(s.source.document, res)?;
         self.figures += 1;
@@ -284,7 +284,7 @@ impl Writer<'_> {
         }
         self.body.push_str("</w:sdtContent></w:sdt>");
         s.in_resource = false;
-        s.heading = heading;
+        s.no_indent = no_indent;
         if !explicit || id.index + 1 >= s.source.chapters[id.chapter].len() {
             return Ok(());
         }

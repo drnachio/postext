@@ -2377,3 +2377,92 @@ Word controls with the same preview service. Both 1.x backends agree
 with the native package structure on all 60. The original run without
 the preview service has a different parts list in `formula-facsimile`.
 Keep the original output separate.
+
+### Editable Office Math (ADR 058)
+
+The [standalone and review checks](BENCHMARKS.md#standalone-office-math-baseline-adr-058)
+are separate. The host can keep a source map unchanged even when
+its visible equation is wrong. Three captures locate the first change.
+
+* The original MathJax input retained two identifiers between books.
+  Indices 256 and 257 could only be converted in a fresh process.
+  At `7bc87fe70` [#2468](https://github.com/drnachio/postext/issues/2468)
+  resets the TeX input's labels and counter for each independent expression.
+  Only those two entries change in Office Math, MathML/Nemeth and the
+  drawing comparison. None of the 1,040 page projections changes.
+* The Word label control used to print `(???)` inside a reference to
+  a numbered equation. At `cf0f6cd13` [#2469](https://github.com/drnachio/postext/issues/2469)
+  resolves the reference from the edition before conversion. Only the
+  two labelled editable review hashes change. The original source
+  still contains `\eqref{x}`. The 1.x tests exercise both directions.
+* Against the updated hosts the Rust package comparator matches
+  72/72. The public reader matches all editable models and flags
+  different SVG bytes in 23 of the 24 facsimiles as described above.
+  The two importers recover unedited source on both sets of 72.
+  The 48 editable files render with identical page counts, dimensions,
+  text and pixels in LibreOffice 26.8.2.2 at 144 dpi. The initial Rust
+  source style added 120 twips before and after the raw display in both
+  designs. Restoring single spacing and zero margins corrected the two
+  affected pages. This checks LibreOffice, not a save by Microsoft Word.
+  The 39 pipe, 672 placement/rotation and 216 other Word packages match
+  when both sides have the same preview service. The literal controls
+  with no rasterizer still expose the previously recorded parts difference.
+
+The standalone result is byte-identical XML in 994/1,040 book cases and
+420/429 structural cases. Both reject the other 46 and 9 respectively.
+The six separate row controls all require a document fallback. A single
+tagged cell can use the document writer's side label. Multiple labelled
+cells and rows retain editable Markdown in a content control. That
+is not an editable equation array. Unlabelled aligned rows are equations.
+
+`math-operators.mjs` adds 56 controls in display and text style.
+Run these through the formula, geometry and Office Math commands.
+Originally 46 matched MathML, 48 matched geometry and 34 matched the
+first extended Office writer. Now all 56 match each of those projections.
+The explicit role of a sized delimiter survives parsing even when the
+interchange MathML is identical. The TeX operator dictionary governs
+limit placement, including the author's overrides. Compare every
+positioned path. The current book pass compares 17,910 objects and
+the structural pass compares 2,355. The new operators add 342.
+The corrected standalone book projection matches all 1,040 MathML
+outputs and 1,000 Nemeth outputs (968 directly supported). Only
+54 of 56 new Nemeth controls match. The reference omits the product
+sign in both styles. Retain the source and a diagnostic under
+[#2463](https://github.com/drnachio/postext/issues/2463).
+
+Reconstruct a manuscript without a source map by placing **only**
+the public writer's Office Math in independent packages. Each source
+file and input position receives a unique id. `word-return.mjs` rejects
+duplicate names before copying. Use a new directory for every capture.
+The commands below assume the [standalone outputs](BENCHMARKS.md#standalone-office-math-baseline-adr-058).
+
+```sh
+node rust/migration/math-operators.mjs > "$work/operators"
+POSTEXT_ENGINE=wasm node rust/migration/word-math.mjs \
+  < "$work/operators" > "$work/omml-operators-wasm"
+PATH="" rust/target/release/examples/word_math \
+  < "$work/operators" > "$work/omml-operators-rust"
+python3 rust/migration/word-math-diff.py "$work/omml-operators-wasm" "$work/omml-operators-rust"
+python3 rust/migration/word-math-import.py "$work/omml-books" "$work/omml-math-input-wasm"
+python3 rust/migration/word-math-import.py --prefix 1 "$work/omml-controls" \
+  "$work/omml-structures-wasm" "$work/omml-operators-wasm"
+for backend in wasm native
+do
+  POSTEXT_ENGINE="$backend" node rust/migration/word-return.mjs \
+    "$work/omml-books" "$work/omml-controls" "$work/omml-import-$backend" \
+    > "$work/omml-import-$backend.json"
+done
+cmp "$work/omml-import-wasm/cases.ndjson" "$work/omml-import-native/cases.ndjson"
+python3 rust/migration/word-return-diff.py "$work/omml-import-wasm" > "$work/omml-ids"
+PATH="" rust/target/release/examples/word_import_probe "$work/omml-import-wasm" \
+  < "$work/omml-ids" > "$work/omml-read"
+python3 rust/migration/word-return-diff.py "$work/omml-import-wasm" "$work/omml-read"
+```
+
+The result covers 1,470 equations and 14 existing files, 1,568 blocks
+and 1,493 chapter projections. The baseline differed in both single
+and split Markdown on 766 inputs. The updated reader agrees on all
+1,484. The comparison measures public import behavior. It does not
+prove that every source expression can be reconstructed from OMML.
+The tests also exercise altered operands, retained labels, unknown
+marks, different namespace prefixes and bounded nesting.

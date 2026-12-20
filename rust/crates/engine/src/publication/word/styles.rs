@@ -326,15 +326,18 @@ impl Writer<'_> {
         };
         for name in ["Source", "Code"] {
             let shading = if name == "Source" {
-                r#"<w:shd w:val="clear" w:fill="EDEDED"/>"#
+                r#"<w:shd w:val="clear" w:color="auto" w:fill="EDEDED"/>"#
             } else if plain {
                 ""
             } else {
                 r#"<w:shd w:val="clear" w:fill="F4F4F4"/>"#
             };
-            let p = format!(
-                r#"{shading}<w:suppressAutoHyphens/><w:spacing w:before="120" w:after="120"/>{no_indent}<w:jc w:val="left"/>"#
-            );
+            let spacing = if name == "Source" {
+                r#"<w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/>"#
+            } else {
+                r#"<w:spacing w:before="120" w:after="120"/>"#
+            };
+            let p = format!(r#"{shading}<w:suppressAutoHyphens/>{spacing}{no_indent}<w:jc w:val="left"/>"#);
             let mut code = if name == "Source" {
                 fonts("Courier New") + r#"<w:color w:val="595959"/>"#
             } else {

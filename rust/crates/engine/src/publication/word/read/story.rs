@@ -200,6 +200,7 @@ impl Reader<'_, '_> {
                 {
                     self.out.review.unmapped += 1;
                 }
+                equations::numbered(&mut p);
                 out.push(Block::Text(p));
             } else if w(n, "tbl") {
                 let mut rows = vec![];
@@ -329,13 +330,17 @@ impl Reader<'_, '_> {
                 }
             } else if n.has_tag_name((MATH, "oMath")) || n.has_tag_name((MATH, "oMathPara")) {
                 let display = n.has_tag_name((MATH, "oMathPara"));
-                let eq = n
-                    .descendants()
-                    .find(|c| c.has_tag_name((MATH, "oMath")))
-                    .ok_or_else(|| invalid("empty math paragraph"))?;
-                let (tex, hash) = equations::read(eq)?;
-                self.out.review.append("\u{fffc}", None, Some((tex.clone(), hash)));
-                items.push(Item::Equation(tex, display));
+                let mut found = false;
+                let siblings = n.children().filter(|c| display && c.has_tag_name((MATH, "oMath")));
+                for eq in (!display).then_some(n).into_iter().chain(siblings) {
+                    let (tex, hash) = equations::read(eq)?;
+                    found = true;
+                    self.out.review.append("\u{fffc}", None, Some((tex.clone(), hash)));
+                    items.push(Item::Equation(tex, display));
+                }
+                if !found {
+                    return Err(invalid("empty math paragraph"));
+                }
             } else if w(n, "drawing") || w(n, "pict") || w(n, "object") {
                 self.drawing(n, items, depth + 1)?;
             } else if n.has_tag_name((MC, "AlternateContent")) {

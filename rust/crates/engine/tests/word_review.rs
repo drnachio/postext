@@ -387,3 +387,19 @@ fn a_malformed_field_cannot_redirect_a_word_correction() {
         assert!(damaged.apply(&source).is_err());
     }
 }
+
+#[test]
+fn edits_to_a_numbered_operator_preserve_the_label_and_exclude_the_word_tabs() {
+    let source = book("Proof.\n\n$$\\sum_{k=1}^n v_k\\label{energy}$$\n\nSee $\\eqref{energy}$.");
+    let bytes = export(&source);
+    let unchanged = WordDocument::open(&bytes[..]).unwrap().apply(&source).unwrap();
+    assert!(!unchanged.changed());
+    let saved = visible(&bytes, |xml| xml.replace(">v</m:t>", ">w</m:t>"));
+    let revision = saved.apply(&source).unwrap();
+    assert_eq!(revision.changes.len(), 1);
+    assert_eq!(revision.changes[0].status, ChangeStatus::Applied);
+    assert_eq!(
+        text(&revision.document),
+        "Proof.\n\n$$\\sum_{k=1}^{n} w_{k} \\label{energy}$$\n\nSee $\\eqref{energy}$."
+    );
+}

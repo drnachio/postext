@@ -19,6 +19,11 @@ fn standalone_boxes_match_the_original_script_and_display_styles() {
     // Independent SVG view boxes from the 1.149.1 controls. No geometry
     // is imported by the native composition path.
     for (tex, display, y, w, h, paths) in [
+        (r"\sum\limits_{k=1}^n k", false, -1362.5, 1959.8, 2428.3, 6),
+        (r"\sum\nolimits_{i} x", false, -750., 2121.6, 1043.1, 3),
+        (r"\bigl\{x\bigr.", false, -849.5, 1155., 1199., 2),
+        (r"\left\{x\middle|x>2\right\}", false, -750., 4255.6, 1000., 7),
+        (r"\left|\sin\left(x\right)\right|", false, -750., 3300.7, 1000., 8),
         (r"\sqrt[3]{x}", false, -843., 1425., 1060., 4),
         (r"\frac{a}{b}", false, -705.8, 814.1, 1058.6, 3),
         (r"\frac{a}{b}", true, -1117., 969., 1814., 3),

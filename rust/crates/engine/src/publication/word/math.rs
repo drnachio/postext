@@ -5,19 +5,66 @@ use super::{Error, Result, Xml, map, package, styles};
 use crate::math::{Formula, Node};
 use std::fmt::Write;
 
-pub(super) fn equation(tex: &str, display: bool, size: i64) -> Result<(String, String)> {
+pub(super) fn equation(tex: &str, display: bool, size: i64) -> Result<String> {
     let formula = Formula::parse(tex, display)?;
-    let mut xml = String::from("<m:oMath>");
-    write_math(&mut xml, formula.root(), &styles::size(size))?;
-    xml.push_str("</m:oMath>");
+    if !formula.labels().is_empty() {
+        return Err(Error::Unsupported("numbered Office Math needs a paragraph".into()));
+    }
+    encode(std::slice::from_ref(formula.root()), display, display, size)
+}
+
+pub(super) struct DisplayEquation {
+    pub xml: String,
+    pub label: Option<String>,
+}
+
+pub(super) fn display(tex: &str, size: i64) -> Result<DisplayEquation> {
+    let formula = Formula::parse(tex, true)?;
+    let table = rows::unwrap(formula.root());
+    let (nodes, label) = if formula.labels().is_empty() {
+        (std::slice::from_ref(formula.root()), None)
+    } else if let [label] = formula.labels()
+        && !label.trim().is_empty()
+        && table.name() == "mtable"
+        && let [row] = table.children()
+        && row.name() == "mtr"
+        && let [cell] = row.children()
+        && cell.name() == "mtd"
+    {
+        (cell.children(), Some(label.trim().to_owned()))
+    } else {
+        return Err(Error::Unsupported("multiple or aligned equation labels".into()));
+    };
+    let xml = encode(nodes, true, label.is_none(), size)?;
+    Ok(DisplayEquation { xml, label })
+}
+
+fn encode(nodes: &[Node], display: bool, paragraph: bool, size: i64) -> Result<String> {
+    let mut writer = Writer { out: String::with_capacity(128), size: styles::size(size), depth: 0 };
+    if paragraph {
+        writer.out.push_str("<m:oMathPara>")
+    }
+    writer.out.push_str("<m:oMath>");
+    writer.row(nodes, display)?;
+    writer.out.push_str("</m:oMath>");
+    if paragraph {
+        writer.out.push_str("</m:oMathPara>")
+    }
+    Ok(writer.out)
+}
+
+// Only the review format needs a hash. Standalone conversion and
+// source-free exports do not parse their own XML or allocate a DOM.
+pub(super) fn proof(xml: &str) -> Result<String> {
     let complete = format!(r#"<root xmlns:m="{}" xmlns:w="{}">{xml}</root>"#, package::MATH, package::WORD);
     let doc = roxmltree::Document::parse(&complete).map_err(|e| Error::Export(e.to_string()))?;
-    let hash = fingerprint(doc.root_element().first_element_child().unwrap())?;
-    if display {
-        xml = format!("<m:oMathPara>{xml}</m:oMathPara>");
-    }
-    Ok((xml, hash))
+    let run = doc
+        .descendants()
+        .find(|n| n.has_tag_name((package::MATH, "oMath")))
+        .ok_or_else(|| Error::Export("missing Office Math run".into()))?;
+    fingerprint(run)
 }
+
 pub(super) fn fingerprint(node: roxmltree::Node<'_, '_>) -> Result<String> {
     fn canonical(n: roxmltree::Node<'_, '_>, out: &mut String, depth: usize) -> Result<()> {
         if depth > 256 {
@@ -56,76 +103,87 @@ pub(super) fn fingerprint(node: roxmltree::Node<'_, '_>) -> Result<String> {
     Ok(map::hash(&out))
 }
 
-fn write_math(out: &mut String, node: &Node, size: &str) -> Result<()> {
-    let children = node.children();
-    let group = |out: &mut String, tag: &str, items: &[Node]| -> Result<()> {
-        if !tag.is_empty() {
-            write!(out, "<m:{tag}>")?;
-        }
-        for child in items {
-            write_math(out, child, size)?;
-        }
-        if !tag.is_empty() {
-            write!(out, "</m:{tag}>")?;
-        }
+mod accents;
+mod rows;
+mod table;
+mod tokens;
+
+struct Writer {
+    out: String,
+    size: String,
+    depth: usize,
+}
+
+impl Writer {
+    fn value(&mut self, tag: &str, s: &str) -> Result<()> {
+        write!(self.out, r#"<m:{tag} m:val="{}"/>"#, Xml(s))?;
         Ok(())
-    };
-    let parts = |out: &mut String, tag: &str, fields: &[&str]| -> Result<()> {
-        if fields.len() != children.len() {
-            return Err(Error::Export(format!("invalid {tag} arity")));
-        }
-        write!(out, "<m:{tag}>")?;
-        for (field, child) in fields.iter().zip(children) {
-            group(out, field, std::slice::from_ref(child))?;
-        }
-        write!(out, "</m:{tag}>")?;
-        Ok(())
-    };
-    match node.name() {
-        "math" | "mrow" | "mstyle" => group(out, "", children)?,
-        "mn" | "mi" | "mo" | "mtext" | "mspace" => {
-            let value = if node.name() == "mspace" { " " } else { node.text() };
-            let normal = if node.name() == "mtext" || node.attribute("mathvariant") == Some("normal") {
-                "<m:rPr><m:nor/></m:rPr>"
-            } else {
-                ""
-            };
-            write!(out, r#"<m:r>{normal}<w:rPr>{size}</w:rPr><m:t xml:space="preserve">{}</m:t></m:r>"#, Xml(value))?;
-        }
-        "mfrac" => parts(out, "f", &["num", "den"])?,
-        "msub" => parts(out, "sSub", &["e", "sub"])?,
-        "msup" => parts(out, "sSup", &["e", "sup"])?,
-        "msubsup" => parts(out, "sSubSup", &["e", "sub", "sup"])?,
-        "msqrt" | "mroot" => {
-            out.push_str("<m:rad>");
-            if node.name() == "mroot" && children.len() == 2 {
-                group(out, "deg", &children[1..])?;
-                group(out, "e", &children[..1])?;
-            } else {
-                out.push_str(r#"<m:radPr><m:degHide m:val="1"/></m:radPr><m:deg/>"#);
-                group(out, "e", children)?;
-            }
-            out.push_str("</m:rad>");
-        }
-        "mtable" => group(out, "m", children)?,
-        "mtr" => group(out, "mr", children)?,
-        "mtd" => group(out, "e", children)?,
-        "mover" if node.attribute("accent") == Some("true") && children.len() == 2 => {
-            write!(out, r#"<m:acc><m:accPr><m:chr m:val="{}"/></m:accPr>"#, Xml(children[1].text()))?;
-            group(out, "e", &children[..1])?;
-            out.push_str("</m:acc>");
-        }
-        "mover" => parts(out, "limUpp", &["e", "lim"])?,
-        "munder" => parts(out, "limLow", &["e", "lim"])?,
-        "munderover" if children.len() == 3 => {
-            out.push_str("<m:limUpp><m:e><m:limLow>");
-            group(out, "e", &children[..1])?;
-            group(out, "lim", &children[1..2])?;
-            out.push_str("</m:limLow></m:e>");
-            group(out, "lim", &children[2..])?;
-            out.push_str("</m:limUpp>");
-        }
-        other => return Err(Error::Unsupported(format!("Office Math element {other}"))),
     }
-    Ok(())
+    fn slot(&mut self, tag: &str, child: Option<&Node>, display: bool) -> Result<()> {
+        write!(self.out, "<m:{tag}>")?;
+        if let Some(node) = child {
+            self.row(std::slice::from_ref(node), display)?;
+        }
+        write!(self.out, "</m:{tag}>")?;
+        Ok(())
+    }
+    fn expr(&mut self, node: &Node, display: bool) -> Result<()> {
+        let c = node.children();
+        match node.name() {
+            "mi" | "mn" | "mo" | "ms" | "mtext" | "mspace" => self.token(node)?,
+            "math" | "mrow" | "mstyle" => {
+                let style = node.attribute("displaystyle").map_or(display, |s| s == "true");
+                self.row(c, style)?;
+            }
+            "mfrac" if c.len() == 2 => {
+                self.out.push_str("<m:f>");
+                if node.attribute("linethickness").is_some_and(zero) {
+                    self.out.push_str(r#"<m:fPr><m:type m:val="noBar"/></m:fPr>"#);
+                } else if node.attribute("bevelled") == Some("true") {
+                    self.out.push_str(r#"<m:fPr><m:type m:val="skw"/></m:fPr>"#);
+                }
+                self.slot("num", c.first(), false)?;
+                self.slot("den", c.get(1), false)?;
+                self.out.push_str("</m:f>");
+            }
+            "msup" | "msub" | "msubsup" => {
+                let (tag, sub, sup) = match node.name() {
+                    "msub" => ("sSub", true, false),
+                    "msup" => ("sSup", false, true),
+                    _ => ("sSubSup", true, true),
+                };
+                write!(self.out, "<m:{tag}>")?;
+                self.slot("e", c.first(), display)?;
+                if sub {
+                    self.slot("sub", c.get(1), false)?
+                }
+                if sup {
+                    self.slot("sup", c.get(1 + usize::from(sub)), false)?
+                }
+                write!(self.out, "</m:{tag}>")?;
+            }
+            "msqrt" | "mroot" => {
+                self.out.push_str("<m:rad>");
+                if node.name() == "mroot" && c.len() == 2 {
+                    self.slot("deg", c.get(1), false)?;
+                    self.slot("e", c.first(), display)?;
+                } else {
+                    self.out.push_str(r#"<m:radPr><m:degHide m:val="1"/></m:radPr><m:deg/><m:e>"#);
+                    self.row(c, display)?;
+                    self.out.push_str("</m:e>");
+                }
+                self.out.push_str("</m:rad>");
+            }
+            "mtable" => self.table(node)?,
+            "munder" | "mover" | "munderover" => self.under_over(node, display)?,
+            "menclose" => self.enclose(node, display)?,
+            "mpadded" | "mphantom" => self.phantom(node, display)?,
+            other => return Err(Error::Unsupported(format!("Office Math element {other}"))),
+        }
+        Ok(())
+    }
+}
+
+fn zero(s: &str) -> bool {
+    s.trim().trim_end_matches(|c: char| c.is_ascii_alphabetic()).parse::<f64>() == Ok(0.)
 }

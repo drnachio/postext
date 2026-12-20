@@ -23,6 +23,7 @@ for(const pkg of ['postext','postext-sandbox']){
     items.push({id:pkg+'-'+file.slice(0,-5),file:join(dir,file)});
   }
 }
+assert.equal(new Set(items.map(item=>item.id)).size,items.length,'Use unique document ids across input directories');
 const metadata=[];
 const times=[];
 for(const {id,file,chapters} of items){
