@@ -3885,3 +3885,41 @@ series is 172,736 KiB in Node with WASM and 79,392 KiB in Node with
 the add-on. The original process loaded additional TypeScript modules
 and reached 526,512 and 531,248 KiB respectively, including test data
 and validation. These are whole-process peaks.
+
+### Live page templates before Rust composition (#2474)
+
+Use the [conformance instructions](CONFORMANCE.md#composed-page-controls-before-native-placement)
+with the Apple M4 host described above and Node 24.22.1. The original
+TypeScript pipeline used a single thread and explicit EB Garamond and
+Open Sans files. Each operation has five warm-ups and 101 samples.
+Values are nearest-rank p50 / p95 / p99 in milliseconds. Use the linked
+raw series for short calls subject to timer resolution.
+
+| Operation | [1.x with WASM](baseline/composed/wasm.json) | [1.x with N-API](baseline/composed/native.json) |
+| --- | ---: | ---: |
+| Bind one parsed page | .003833 / .005084 / .007083 | .003750 / .004708 / .015292 |
+| Check slots | .005833 / .008458 / .009750 | .005750 / .007917 / .010667 |
+| Resolve new design | .030834 / .038458 / .044125 | .031042 / .037250 / .041375 |
+| Resolve cached variant | .000500 / .000625 / .001083 | .000500 / .000625 / .000875 |
+| Design rectangles | .007750 / .011917 / .026375 | .008500 / .010875 / .011875 |
+| Template validation | .033417 / .045292 / .048667 | .033709 / .042500 / .050375 |
+| Build 20 pages | 8.721 / 11.887 / 13.402 | 8.751 / 11.968 / 12.509 |
+| Alternate paragraph versions | 8.270 / 11.082 / 12.306 | 8.277 / 10.899 / 10.971 |
+| Source stack at a point | .010792 / .013875 / .016500 | .011000 / .014709 / .017958 |
+
+The short tests use the Spanish page 8 fixture. Fresh configuration
+copies are prepared outside timing. Design rectangles use a fallback
+height, with no paragraph measurements. The multi-page workload repeats
+that page with 20 titles. Build uses the ordinary cache policy. The edit
+test alternates two prepared Markdown strings (34,530 and 34,583 UTF-8
+bytes) at the tenth page, passing a shared measurement cache to
+`buildDocument`. It includes a new document request. It excludes string
+construction, rendering, incremental editor protocols and input events.
+Do not generalize this cache pattern to novel keystrokes.
+
+Loading the production modules and registering the fonts took 115.637
+and 85.952 ms in individual runs. The whole harness reached 762,944
+and 731,856 KiB peak RSS respectively, including reference documents,
+project I/O, digests and trace construction. Neither figure isolates the
+page layout engine. No equivalent native operation was available at the
+start of this measurement.

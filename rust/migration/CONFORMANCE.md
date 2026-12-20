@@ -3091,3 +3091,42 @@ cli --test native_cli` there. All 17 tests passed. The release clients
 using the workspace, SDK checkout and extracted package produced identical
 6,599,173-byte outputs with an empty executable search path. Both Rust
 1.88 and 1.99 checked the checkout. This exercise runs before publication.
+
+### Composed page controls before native placement
+
+Build the original engine, IDML package and both kernel hosts as for
+the IDML reader. Use Node 24.22.1 from the repository root. Read the
+fixture module using Node's type stripping. Keep traces in new temporary
+directories. Supplying `--smoke` after the directory skips most timing
+samples, leaving the full differential intact.
+
+```sh
+out=$(mktemp -d)
+python3 rust/migration/composed/files.py > "$out/list"
+for k in wasm native; do
+  POSTEXT_ENGINE="$k" POSTEXT_THREADS=1 node rust/migration/composed/host.mjs \
+    "$out/$k" < "$out/list"
+done
+python3 rust/migration/composed/verify.py "$out"
+```
+
+The two hosts agree on the [pinned traces](baseline/composed/traces.sha256).
+Of 61 requests, 23 exercise focused syntax and layout, two use the
+Spanish and English textbook fixtures, nine use fixed-page conversions
+of eight IDML files and 27 use project chapters from the repository.
+The controller selects the default edition, preserves the source and
+effective resource descriptions, and drops only the wall-clock import
+timestamps of the resources from the trace. The original objects go to
+the composer. The parse projection uses the public Markdown defaults.
+The layout projection uses each request's configuration.
+
+The traces cover 152 parsed fences, 970 template queries including 14
+module expansions and 212 more queries over 26 boundary configurations.
+They include named slots, configuration warnings, field origins, frame
+rectangles, placement steps, reading and paint order, selected source
+hits, text and line geometry, overflow and reflow across 231 physical
+pages and 859 frames. The frame block lists include 4,222 line records.
+A missing-face callback fired in 35 requests. The raw series preserve
+each requested face. These are useful structural inputs with unverified
+typographic fidelity. The timed textbook fixture requested no unmeasured
+face. Control agreement does not establish parity with a native port.

@@ -1724,3 +1724,36 @@ support through `capabilities`. Keep a default build available without
 the additional code. Compare the same corpus with and without the
 transfer archive. Publish module size alongside time and host bytes,
 including regressions.
+
+## 072 · Separate the page design from each placed instance
+
+**Accepted.** #2474 under #2444 and #2445. Keep the approved
+[composed page design](../../packages/postext/src/composed/DESIGN.md)
+as the authoring contract. A book can reuse one template hundreds of
+times. Preserve the active configuration and its JSON pointers, resolve
+inheritance and references once per side, and borrow the resulting
+settings. Fixed frame placement must also work before text shaping, for
+a designer that supplies natural sizes. Compute coordinates in the same
+page units as ordinary paragraphs. No canvas or host resolver participates.
+
+Use Rust records to distinguish the resolved design, a fence and its
+slot bindings, and the final VDT frame. The first can be shared across
+pages. The second keeps original source positions and block identities.
+The third owns page-specific size, transform, continuation and paint
+order. Keep the existing arbitrary design properties as settings and
+resolve the geometry that uses them without encoding those settings as
+text. Make the 1.x projection an explicit diagnostic operation. Preserve
+physical paint order and logical reading order independently. Do not
+copy text into generated chapters to compose a box.
+
+A cyclic parent chain is unusable, and a missing parent ends a chain.
+Reject or diagnose malformed inputs without unbounded recursion.
+Width, natural height, fitting and group movement may depend on content.
+Cache the base design independently of those results. An edit affecting
+flow eligibility or a continuation must invalidate its dependencies
+before the ordinary paragraph fast path can run. A complete new layout
+is the control for this optimization.
+
+Retain the original TypeScript renderer and composer until differential
+tests cover the complete route. Resolution alone says nothing about
+paginated content, reading order, clipping, export or assistive output.
