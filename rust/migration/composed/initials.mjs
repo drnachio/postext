@@ -6,7 +6,7 @@ const px=value=>({value,unit:'px'});
 const fruit='Half past six in the morning. The sky at the edge of the city is still grey. '+
   'A bee leaves the hive and flies towards a garden full of white roses. A second bee comes and then another.';
 const second='A yellow flower turns towards the sun.';
-function sample(key,values={}){
+export function sample(key,values={}){
   const {cap={},settings={},width=524,height,receiver,mode='horizontal-tb',group='',text=fruit,
     level,heading,route=false,flow=false,style={},frame={},body={},own=true,locale='en'}=values;
   const type={fontSize:px(31),lineHeight:px(42),fontFamily:'EB Garamond',fontWeight:400,

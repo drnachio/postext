@@ -7296,3 +7296,32 @@ PATH='' "$probe" --aliases rust/migration/composed/bound-families.json \
 | First line | 0.0459/0.0510/0.0513 | 404 / 101073 | 0.0422/0.0462/0.0487 | 404 / 101311 |
 | Wider receiver | 0.0413/0.0447/0.0448 | 418 / 101648 | 0.0416/0.0473/0.0506 | 418 / 101886 |
 | Ordinary flow | 0.0271/0.0327/0.0408 | 237 / 77372 | 0.0267/0.0270/0.0273 | 237 / 77504 |
+
+## Paragraph openings at a page break before changing pagination (#2504)
+
+The [80 flowing controls](composed/sinks.mjs) use eight page
+heights around integer multiples of 42 CSS pixels. They include
+a raised initial, a heading, inter-paragraph spacing, repeated
+initials, a short paragraph, a first-line lead and two controls
+without a drop cap. Use the same commands as [paragraph initials](#paragraph-initials-before-migration-2504)
+with `sinks` for the collector, comparator and destination name.
+The original [pinned hosts](baseline/composed/sinks.sha256) agreed
+on 252 pages, 720 body lines, 144 initials and 52 notices with no
+configuration warnings. The pre-initial engine at `57070680d`
+opened all 80 and matched 32 page counts. That probe had no
+separate body trace for these pages. An intermediate measurement
+with the shaped letters, before changing the pagination kernel,
+matches 54 page counts and 48 entire traces. The comparator
+checks every body line, including continuations.
+
+The table reports p50/p95/p99 in ms on the same M4 over 101
+runs following five warm-ups. [Rust](baseline/composed/sinks-rust.ndjson)
+still has no opening letter in this sample. Compare equivalent
+results before drawing conclusions about [WASM](baseline/composed/sinks-wasm.ndjson)
+and [Node native](baseline/composed/sinks-native.ndjson).
+
+| Input | 1.x WASM | 1.x Node native | Rust before | Allocations | Bytes |
+|---|---|---|---|---:|---:|
+| 126 px, three lines | 0.4473/0.7086/1.5538 | 0.4151/0.5375/1.3074 | 0.1400/0.1576/0.1594 | 1147 | 320164 |
+| 211 px, two raised | 0.3182/0.3748/1.4955 | 0.3025/0.3654/1.5393 | 0.1597/0.1730/0.1763 | 1281 | 375163 |
+| 420 px, small caps | 0.4355/0.6464/1.6005 | 0.3869/0.5314/2.0807 | 0.1404/0.1560/0.1631 | 1090 | 312425 |

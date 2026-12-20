@@ -41,6 +41,7 @@ TIMED = {
     "ribbons": ("h-both", "v-both", "v-stack"),
     "ribbonfit": ("h-fit-167", "v-multi", "r-fit-187"),
     "initials": ("default", "lead", "linked-change"),
+    "sinks": ("opening-126", "raised-211", "lead-420"),
     "caps": ("inline", "marks", "wrap"),
     "columns": ("odd-lines", "keep-heading", "prose-heading"),
 }
@@ -177,6 +178,7 @@ def main():
     group.add_argument("--ribbons", action="store_true", help="compare frame tabs, titles and body insets")
     group.add_argument("--ribbonfit", action="store_true", help="compare fitted titles, body and tab placement and initial punctuation")
     group.add_argument("--initials", action="store_true", help="compare raised and sunk initials, their lead-ins and original source")
+    group.add_argument("--sinks", action="store_true", help="check paragraph openings across ordinary page boundaries")
     group.add_argument("--axes", action="store_true", help="use mirrored and vertical frame controls")
     group.add_argument("--figures", action="store_true", help="use chapter wording and figure style controls")
     parser.add_argument("--measure", action="store_true", help="time selected authored cases")
@@ -228,6 +230,8 @@ def main():
             command.append("--named")
         else:
             command.extend(["--aliases", Path(__file__).with_name("bound-families.json")])
+        if opt.initials or opt.sinks:
+            command.append("--initials")
         if opt.contents:
             command.append("--contents")
         if opt.ribbons or opt.ribbonfit:
@@ -322,7 +326,7 @@ def main():
             missing = "continueTargetMissing"
             compare("jump.missing", "", sum(1 for w in expected["warnings"] if w["kind"] == missing),
                     actual.get("diagnostics", []).count(missing))
-        if opt.initials:
+        if opt.initials or opt.sinks:
             compare("initial.notes", "", expected["initialNotes"], actual.get("initialNotes", []))
         compare("length", "", len(expected["pages"]), len(pages))
         for i, page in enumerate(expected["pages"]):
@@ -332,7 +336,7 @@ def main():
                 compare(key, at, page.get(key), got.get(key))
             compare("names", at, [f["name"] for f in page.get("frames", [])],
                     [f["name"] for f in got.get("frames", [])])
-            if opt.initials:
+            if opt.initials or opt.sinks:
                 caps = page["initials"]
                 placed = got.get("initials", [])
                 compare("initial.count", at, len(caps), len(placed))
@@ -345,6 +349,10 @@ def main():
                     for col, field in enumerate(("breaks", "start", "end", "ink", "baseline")):
                         compare("beside." + field, path, [l[col] for l in cap["first"]],
                                 [l[col] for l in item.get("first", [])])
+            if opt.sinks:
+                for col, field in enumerate(("breaks", "start", "end", "ink", "baseline")):
+                    compare("flow." + field, at, [l[col] for l in page["flowInk"]],
+                            [l[col] for l in got.get("flowInk", [])])
             if opt.contents:
                 rows = page["contents"]
                 placed = got.get("contents", [])
