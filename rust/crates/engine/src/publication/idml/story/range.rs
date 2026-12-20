@@ -184,18 +184,29 @@ fn append(inlines: &mut Vec<Inline>, value: String) {
 /// forced line breaks become newlines, and right-indent tabs become tabs.
 pub fn plain_text(paragraphs: &[Paragraph]) -> String {
     let mut out = String::new();
+    visit_plain(paragraphs, |s| out.push_str(s));
+    out
+}
+
+pub(crate) fn plain_len_utf16(paragraphs: &[Paragraph]) -> usize {
+    let mut total = 0usize;
+    visit_plain(paragraphs, |s| total = total.saturating_add(s.encode_utf16().count()));
+    total
+}
+
+fn visit_plain(paragraphs: &[Paragraph], mut push: impl FnMut(&str)) {
     for (i, p) in paragraphs.iter().enumerate() {
         if i != 0 {
-            out.push('\n')
+            push("\n")
         }
         for r in &p.runs {
             for item in &r.content {
                 match item {
-                    Inline::Text { text } => out.push_str(text),
+                    Inline::Text { text } => push(text),
                     Inline::Special { character, .. } => match character {
-                        Special::ForcedLineBreak => out.push('\n'),
-                        Special::RightIndentTab => out.push('\t'),
-                        Special::NonbreakingHyphen => out.push('\u{2011}'),
+                        Special::ForcedLineBreak => push("\n"),
+                        Special::RightIndentTab => push("\t"),
+                        Special::NonbreakingHyphen => push("\u{2011}"),
                         _ => {}
                     },
                     _ => {}
@@ -203,5 +214,4 @@ pub fn plain_text(paragraphs: &[Paragraph]) -> String {
             }
         }
     }
-    out
 }

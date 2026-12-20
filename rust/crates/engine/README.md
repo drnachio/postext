@@ -1839,3 +1839,30 @@ in its descriptor and editable embedding rights. The library never
 installs fonts or follows file names from the archive. The byte limit
 includes the archive and all returned companion files. A cancelled
 operation returns no publication.
+
+### Preview an IDML conversion
+
+Choose a reading order and inspect a proposed conversion before loading
+the linked artwork. The plan borrows the document. Its story IDs also
+resolve continued paragraphs that span two independent source stories.
+
+```rust
+use postext_engine::publication::idml::{self, Document, import::Options};
+
+fn review(doc: &Document) -> idml::Result<()> {
+    let plan = doc.plan_import(&Options::default())?;
+    println!("{:?}  {}", plan.layout, plan.reason);
+    for story in plan.stories() {
+        println!("{:?}  {} frames", story.sources, story.frames.len());
+    }
+    for finding in plan.findings() {
+        println!("{:?}  {} × {}", finding.severity, finding.count, finding.message);
+    }
+    Ok(())
+}
+```
+
+Use `plan_import_with` to cancel an obsolete job. An explicit
+`Options::layout` overrides the choice inferred from story lengths,
+page coverage and frame positions. A plan includes findings known
+before asset resolution and placement.

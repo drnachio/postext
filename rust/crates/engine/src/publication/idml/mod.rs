@@ -9,6 +9,7 @@ pub use document::Document;
 pub mod fonts;
 pub mod format;
 pub mod geometry;
+pub mod import;
 pub mod inspect;
 pub mod order;
 mod package;

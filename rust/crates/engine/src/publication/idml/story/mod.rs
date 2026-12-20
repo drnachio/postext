@@ -12,6 +12,7 @@ use super::{
 };
 use indexmap::IndexMap;
 pub use model::*;
+pub(super) use range::plain_len_utf16;
 pub use range::plain_text;
 use std::{collections::HashMap, sync::Arc};
 

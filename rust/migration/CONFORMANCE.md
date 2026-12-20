@@ -2880,3 +2880,44 @@ the exact serialized bytes with a bounded writer, retaining no copy.
 The 11-document native CLI import suite still matches both original host
 reports, manifests, tracking, warnings and all other file contents using
 [word-convert.py](word-convert.py).
+
+### Live IDML import operations (#2471)
+
+[The Vitest transform](idml/trace.config.mjs) observes the 1.x reader
+and converter used by the unmodified tests. It records decompressed
+member identities, lookup calls and their original results, options,
+font payloads and the full result including the report. It checks for
+mutations of the model, inconsistent answers to a repeated request
+and the actual backend. Only [the hashes](baseline/idml/import-traces.json)
+are committed. Reproduce with the built 1.x packages and both backends
+available. Set `controls` and `folder` to the fresh read and delivery
+controls from [the benchmarks](BENCHMARKS.md).
+
+```sh
+traces=$(mktemp -d)
+for k in wasm native; do
+    mkdir "$traces/$k"
+    POSTEXT_ENGINE="$k" POSTEXT_THREADS=1 POSTEXT_CAPTURE_IDML="$traces/$k" \
+      pnpm --dir packages/postext-idml exec vitest run \
+        --config ../../rust/migration/idml/trace.config.mjs
+done
+(cd rust && cargo build --locked --release -p postext-engine --example idml_replay)
+python3 -B rust/migration/idml/replay.py "$traces/wasm" "$traces/native" \
+    "$controls/wasm" "$folder" "$traces/plan" --stage plan
+```
+
+Both runs passed 209 tests in 18 files, producing the same 134
+distinct requests on 104 source packages. These include 76 reflow
+and 58 page imports, 203 generated chapters and 97 different finding
+IDs. The additional 34 controls cover four policies per fixture and two
+different members of a printer's delivery. The script rechecks the
+frozen hashes, including the actual supplied files, before replaying
+the requests in an empty working directory with an empty PATH. It writes
+discrepancies to a new directory and exits unsuccessfully on a mismatch.
+
+The planning gate matches all 168 layout choices and reasons, plus
+reader warnings, unplaced stories, text on paths, disconnected paragraph
+continuations and edited thread markers. Visibility counts can increase
+when the converter places artwork. Check those in the complete report
+and cover text visibility separately in `idml_import`. These checks do
+not establish full book conversion or equivalence of final page breaks.
