@@ -38,6 +38,8 @@ export interface PageCtx {
   scale: number;
   /** The output colour: a PDF colour space, or an ICC print mode. */
   colorSpace: ColorMode;
+  /** Explicit equation foreground, also for table and caption formulas. */
+  mathColor?: string;
   /** Marked-content state of an accessible (tagged) render; absent when the
    *  document is not tagged. Renderers route each drawing call to a
    *  structure element or flag it as an artifact through it. */

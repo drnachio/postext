@@ -2,11 +2,12 @@
 // segments, and renderSegments painting them in order
 // (#1276: split out of blockRender.ts).
 import { formulaAttrs } from '../../structure/formulaAlt.js';
-import { type Color, pushGraphicsState, popGraphicsState, type PDFFont } from 'pdf-lib';
-import { type MathRender, type VDTLineSegment, segmentOrientation, type VDTLine, type VDTBlock, leaderRuleGeometry, isJapaneseLanguage } from 'postext';
+import type { Color, PDFFont } from 'pdf-lib';
+import { renderMathSegment } from './equations.js';
+import { type VDTLineSegment, segmentOrientation, type VDTLine, type VDTBlock, leaderRuleGeometry, isJapaneseLanguage } from 'postext';
 import { parseFontString } from '../../../fontString.js';
 import { FontCache } from '../../../fontCache.js';
-import { type PageCtx, counterFlipPx, colorFromHex, alphaStateOp, alphaOf, compressedMarkSpacingPx, setTrackingPx, cellPieces, drawMeasuredTextPx, drawTextPx, readText, cjkLineText, type LineTextState, beginActualTextSpan, fillRectPx, paintInScript, endActualTextSpan } from '../../primitives.js';
+import { type PageCtx, colorFromHex, compressedMarkSpacingPx, setTrackingPx, cellPieces, drawMeasuredTextPx, drawTextPx, readText, cjkLineText, type LineTextState, beginActualTextSpan, fillRectPx, paintInScript, endActualTextSpan } from '../../primitives.js';
 import { paintChip } from '../chip.js';
 import { renderScoreSegment } from '../scoreRender.js';
 import { pickSegmentFont, pickSegmentColor } from '../../text/fontHelpers.js';
@@ -29,52 +30,6 @@ import type { CapLead } from './markers.js';
  *  A key no resource id takes: it opens with a NUL. */
 export function footnoteDestination(linkRegistry: LinkRegistry | undefined, id: string): string {
   return `\u0000fn${linkRegistry?.documentIndex ?? 0}:${id}`;
-}
-
-function renderMathRender(
-  ctx: PageCtx,
-  render: MathRender,
-  topLeftXPx: number,
-  topLeftYPx: number,
-  fallbackColor: Color,
-): void {
-  if (!render.paths.length || render.viewBox.width <= 0 || render.viewBox.height <= 0) return;
-  const { scale: pxToPt, pageHeightPt } = ctx;
-  const pxPerVb = render.widthPx / render.viewBox.width;
-  const S = pxPerVb * pxToPt;
-  const x = topLeftXPx * pxToPt - render.viewBox.minX * S;
-  const y = pageHeightPt - topLeftYPx * pxToPt + render.viewBox.minY * S;
-  // A formula on a mirrored page reads unmirrored in its box.
-  counterFlipPx(ctx, topLeftXPx, render.widthPx, () => paintMathPaths(ctx, render, x, y, S, fallbackColor));
-}
-
-function paintMathPaths(ctx: PageCtx, render: MathRender, x: number, y: number, S: number, fallbackColor: Color): void {
-  for (const path of render.paths) {
-    // MathJax fills are `currentColor` or a hex; an unpainted path (`none`,
-    // as a stroke-only rule leaves after flattening) draws nothing, and any
-    // other keyword falls back to the text colour.
-    if (path.fill === 'none') continue;
-    const color = path.fill.startsWith('#') ? colorFromHex(path.fill, ctx.colorSpace) : fallbackColor;
-    // A translucent text colour: the constant alpha wraps the path (pdf-lib
-    // would add an ExtGState per path otherwise).
-    const gs = alphaStateOp(ctx, alphaOf(color));
-    if (gs) ctx.page.pushOperators(pushGraphicsState(), gs);
-    ctx.page.drawSvgPath(path.d, { x, y, scale: S, color });
-    if (gs) ctx.page.pushOperators(popGraphicsState());
-  }
-}
-
-/** Paint an inline formula segment on its line's baseline (body lines,
- *  and caption, note and cell lines, #541). */
-export function renderMathSegment(
-  ctx: PageCtx,
-  seg: VDTLineSegment,
-  xPx: number,
-  baselinePx: number,
-  fallbackColor: Color,
-): void {
-  if (!seg.mathRender) return;
-  renderMathRender(ctx, seg.mathRender, xPx, baselinePx - seg.mathRender.ascentPx, fallbackColor);
 }
 
 /**
@@ -298,7 +253,7 @@ export function renderSegments(
         const formula = elem.type === 'Formula' ? elem : elem.child('Formula', formulaAttrs(seg.mathRender?.tex ?? '', false, elem.tree));
         tagContent(ctx, formula);
       }
-      renderMathSegment(ctx, seg, x, baseline, blockColor);
+      renderMathSegment(ctx, seg, x, baseline, blockColor, blockFont);
       x += seg.width;
       continue;
     }

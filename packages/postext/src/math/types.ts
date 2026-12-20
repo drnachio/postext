@@ -6,6 +6,18 @@ export interface MathPath {
   fill: string;
 }
 
+/** A text fallback which the TeX font did not supply as an outline.
+ *  Its position and size are already in the root SVG view box. */
+export interface MathText {
+  text: string;
+  x: number;
+  y: number;
+  em: number;
+  fill: string;
+  /** Number of paths preceding this text node in paint order. */
+  beforePath: number;
+}
+
 /** The coordinate box of a formula's paths. */
 export interface MathViewBox {
   minX: number;
@@ -23,6 +35,8 @@ export interface MathRender {
   /** Flat paths with all ancestor transforms baked into `d`. Fill is hex
    *  (`'currentColor'` is resolved by the caller to the surrounding colour). */
   paths: MathPath[];
+  /** Visible characters left as text in the SVG, in paint order. */
+  fallbackText?: MathText[];
   /** Original viewBox — path coordinates are expressed in this space. */
   viewBox: MathViewBox;
   /** Final pixel width at the requested font size. */

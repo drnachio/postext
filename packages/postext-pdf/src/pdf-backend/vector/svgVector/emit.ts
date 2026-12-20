@@ -22,7 +22,7 @@ function round(v: number): number {
   return Math.round(v * 10000) / 10000;
 }
 
-function pathOps(segs: PathSeg[]): PDFOperator[] {
+export function pathOps(segs: PathSeg[]): PDFOperator[] {
   const ops: PDFOperator[] = [];
   for (const s of segs) {
     switch (s[0]) {

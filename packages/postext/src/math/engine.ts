@@ -204,6 +204,7 @@ function sizeRender(
     displayMode,
     svg: svgSerialized,
     paths: resolvedPaths,
+    ...(parsed.fallbackText ? { fallbackText: parsed.fallbackText } : {}),
     viewBox: parsed.viewBox,
     widthPx,
     heightPx,

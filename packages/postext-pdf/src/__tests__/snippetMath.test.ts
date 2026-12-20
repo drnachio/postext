@@ -63,3 +63,36 @@ describe('maths in captions and cells in the PDF (#541)', () => {
     expect(withMaths - asText).toBeGreaterThanOrEqual(10);
   }, 60_000);
 });
+
+describe('the equation painting contract (#2465)', () => {
+  const commands = async (tex: string) => {
+    const doc = buildDocument({ markdown: 'Before $' + tex + '$ after.' }, {
+      ...config, math: { color: { model: 'hex', hex: '#8422aa' } },
+    });
+    const data = await renderToPdf(doc, { fontProvider });
+    const stream = pageStream(await PDFDocument.load(data));
+    const formula = stream.match(/\/Formula\s*<<[^>]*>>\s*BDC([\s\S]*?)EMC/);
+    expect(formula).toBeDefined();
+    return formula![1]!;
+  };
+  it('converts an SVG quadratic to the equivalent cubic and uses the configured foreground', async () => {
+    const ops = await commands('x^2+y^2=z^2');
+    // M52 -289Q59 -331 106 -386. The PDF v shorthand moves the
+    // first control back to the current point, changing the contour.
+    expect(ops).toMatch(/52 -289 m\s+56\.6667 -317 74\.6667 -349\.3333 106 -386 c/);
+    expect(ops).not.toMatch(/\bv\b/);
+    expect(ops).toMatch(/0\.51764\d* 0\.13333\d* 0\.66666\d* rg/);
+  });
+  it('preserves explicit error red alongside the document colour', async () => {
+    const ops = await commands('a\\unknownControl+b');
+    expect(ops).toContain('1 0 0 rg');
+    expect(ops).toMatch(/0\.51764\d* 0\.13333\d* 0\.66666\d* rg/);
+  });
+  it('paints characters outside the TeX outlines, even without companion paths', async () => {
+    for (const tex of ['x+\\text{é}', '\\text{é}']) {
+      const ops = await commands(tex);
+      expect(ops).toMatch(/\bBT\b/);
+      expect(ops).toMatch(/\bT[jJ]\b/);
+    }
+  });
+});

@@ -1,4 +1,4 @@
-export type { MathRender, MathPath, MathViewBox } from './types.js';
+export type { MathRender, MathPath, MathText, MathViewBox } from './types.js';
 export {
   initMathEngine,
   isMathReady,

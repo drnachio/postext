@@ -193,7 +193,7 @@ function paintLineRuns(
         // An inline formula (#541): vector paths, as in the text, tagged
         // as a `Formula` with its TeX for alternate text.
         if (elem) tagContent(ctx, elem.type === 'Formula' ? elem : elem.child('Formula', elem.tree.pdf2 ? formulaAttrs(seg.mathRender?.tex ?? '', false, elem.tree) : { alt: seg.mathRender?.tex ?? '' }));
-        renderMathSegment(ctx, seg, x, line.baseline, color);
+        renderMathSegment(ctx, seg, x, line.baseline, color, baseFont);
         x += seg.width;
         continue;
       }

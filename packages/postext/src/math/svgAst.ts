@@ -1,6 +1,6 @@
 // Direct LiteElement AST traversal and lightweight serialization for MathJax's
 // SVG output: avoids outerHTML stringification + regex HTML/attribute parsing.
-import type { MathPath, MathViewBox } from './types.js';
+import type { MathPath, MathText, MathViewBox } from './types.js';
 import {
   IDENTITY,
   multiply,
@@ -36,6 +36,7 @@ export interface ParsedSvg {
   /** MathJax's `<text>` elements re-serialised with their whole transform in
    *  the root's user space (used for full-width formulas). */
   texts: string[];
+  fallbackText?: MathText[];
   error?: string;
 }
 
@@ -246,6 +247,7 @@ export function parseSvgElement(svgEl: LiteElementNode, exPx: number, measurePx:
 
   const paths: MathPath[] = [];
   const texts: string[] = [];
+  const fallbackText: MathText[] = [];
   let sawMerror = false;
   let merrorTitle: string | undefined;
 
@@ -303,6 +305,14 @@ export function parseSvgElement(svgEl: LiteElementNode, exPx: number, measurePx:
     }
     if (name === 'text') {
       const content = serializeLiteChildren(el);
+      // MathJax emits individual text characters at the local origin.
+      // Keep the unescaped data, including the scale of a script or tag.
+      const text = el.children.map(c => !isLiteElement(c) && c.kind === '#text' ? c.value : '').join('');
+      const size = Number.parseFloat(attrs['font-size'] ?? '1000');
+      const em = size * Math.hypot(ctm[2], ctm[3]);
+      if (text && Number.isFinite(em) && em > 0) {
+        fallbackText.push({ text, x: ctm[4], y: ctm[5], em, fill, beforePath: paths.length });
+      }
       let kept = '';
       for (const k in attrs) {
         if (k !== 'transform' && k !== 'fill') kept += ` ${k}="${escapeAttrValue(k, attrs[k]!)}"`;
@@ -332,5 +342,5 @@ export function parseSvgElement(svgEl: LiteElementNode, exPx: number, measurePx:
   }
 
   const error = merrorTitle ?? (sawMerror ? 'Invalid LaTeX' : undefined);
-  return { viewBox, widthPx, heightPx, depthPx, paths, texts, ...(error ? { error } : {}) };
+  return { viewBox, widthPx, heightPx, depthPx, paths, texts, ...(fallbackText.length ? { fallbackText } : {}), ...(error ? { error } : {}) };
 }

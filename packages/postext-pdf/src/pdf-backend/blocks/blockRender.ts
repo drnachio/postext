@@ -14,7 +14,7 @@ import { renderBullet, dropCapLead, renderDropCap, renderStrikethrough } from '.
 import { sheetRect, footnoteDestination } from './blockRender/segments.js';
 import { paintLineQr } from './blockRender/lineQr.js';
 
-export { renderMathSegment } from './blockRender/segments.js';
+export { renderMathSegment } from './blockRender/equations.js';
 
 /** Per-document context for resource rendering, threaded through `renderBlock`. */
 export interface ResourceRenderContext {
