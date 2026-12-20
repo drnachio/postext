@@ -6510,3 +6510,28 @@ count and volume in bytes. Concurrent rendering contributes noise.
 | Same prose | 0.5438/2.4339/4.3229 | 0.4993/1.6830/3.4995 | 0.1135/0.3382/0.5846 | 901 / 273049 |
 | Narrow prose | 0.5693/1.5944/2.7536 | 0.4706/1.8900/2.9240 | 0.1103/0.3820/0.4222 | 901 / 273049 |
 | Three slots and repeated pages | 4.4781/9.5255/19.6458 | 4.4331/8.8112/18.5547 | 0.4452/1.0200/1.5847 | 3783 / 1097815 |
+
+## Grid fit under lower concurrent load (#2492, #2446)
+
+Rerun the same four [paired checks](#reusing-grid-placement-order-2492-2446)
+with the [second set](results/composed/grid-lower) in place of
+`grid-optimized`. The binaries and control hashes are unchanged.
+One-minute load averages were 6.69 at the start and 7.37 at the end.
+The machine was still rendering other work. Each row gives p50/p95/p99
+in ms. The raw files contain all 12 sets of timings and allocation counts.
+
+| Input | Rust at `4d3392eae` | Rust at `806affc2e` |
+|---|---|---|
+| refit sparse-original | 1.4964/2.3468/2.8852 | 0.9320/2.3705/3.5435 |
+| cells nested | 1.5183/4.4373/6.2733 | 0.9082/1.9189/3.1867 |
+| refit sparse-triple | 2.0585/6.3413/8.3869 | 0.8885/1.9104/2.3167 |
+| refit dense-first | 0.5618/1.0296/1.6341 | 0.5570/1.7778/2.1417 |
+| cards nested | 0.5257/1.0602/2.2102 | 0.5397/2.6017/3.7801 |
+| modular nested | 0.2287/0.5585/1.0472 | 0.2285/0.4533/0.7081 |
+
+The two identical sparse cases now move together at the median.
+The p99 of `sparse-original` rose by 0.6583 ms. The dense and
+card cases also have higher tail costs. The independent replays
+still show the same allocation savings and exactly the same
+field checks as the first run. Keep both distributions. The
+measurements do not support a universal reduction in latency.
