@@ -290,3 +290,69 @@ fn resource_failure_and_mid_import_cancellation_are_not_missing_links() {
     assert!(error.part.is_some());
     assert_eq!(plan.convert(Assets::default(), &CancellationToken::new()).unwrap().report.counts.tables, 1);
 }
+
+#[test]
+fn editable_project_shares_payloads_before_optional_packaging() {
+    use postext_engine::{Document as Project, Engine, Format};
+    let book = fixture("book-flow").import(&Options { layout: Some(Layout::Flow), ..Default::default() }).unwrap();
+    let image = book.files["resources/missing-sea.svg"].clone();
+    let text = book.chapters[2].markdown.clone();
+    let doc = book.into_project().unwrap();
+    assert_eq!(doc.name(), "The Lighthouse Keeper");
+    assert_eq!(doc.chapter_count(), 6);
+    assert_eq!(doc.chapter(2).unwrap().source.text(), text);
+    assert_eq!(&*doc.chapter(2).unwrap().file, "chapters/02-the-tower.md");
+    assert!(std::sync::Arc::ptr_eq(&doc.file("resources/sea.svg").unwrap(), &image));
+    let bytes = doc.to_bundle().unwrap();
+    let saved = Project::from_bundle(&bytes).unwrap();
+    assert_eq!(saved.to_bundle().unwrap(), bytes);
+    assert_eq!(doc.manifest(), saved.manifest());
+    let mut engine = Engine::new();
+    let font: &[u8] = include_bytes!("../../../../packages/postext-cli/fonts/EBGaramond-400.ttf");
+    for family in ["Georgia", "EB Garamond", "Open Sans"] {
+        engine.register_font(family, font).unwrap();
+    }
+    let pages = engine.compose(&doc).unwrap();
+    assert!(pages.page_count() > 0);
+    let output = pages.export(Format::Svg).unwrap().bytes;
+    assert!(!output.is_empty());
+    assert_eq!(engine.compose(&saved).unwrap().export(Format::Svg).unwrap().bytes, output);
+}
+
+#[test]
+fn mixed_script_project_preserves_an_explicit_spine_and_unicode_paths() {
+    let source = fixture("cjk-rtl");
+    let book = source.import(&Options::default()).unwrap();
+    let mut auto = book.clone();
+    auto.config["page"]["binding"] = serde_json::json!("auto");
+    let left = book.into_project().unwrap();
+    assert_eq!(left.manifest()["config"]["page"]["binding"], "left");
+    assert_eq!(&*left.chapter(0).unwrap().file, "chapters/01-حارس-المنارة.md");
+    let inferred = auto.into_project().unwrap();
+    assert!(inferred.manifest()["config"]["page"].get("binding").is_none());
+    assert_eq!(inferred.chapter(0).unwrap().source.text(), left.chapter(0).unwrap().source.text());
+}
+
+#[test]
+fn project_rejects_broken_assets_and_respects_cancellation_and_limits() {
+    use postext_engine::{Error, OpenOptions};
+    let book = fixture("reference").import(&Options::default()).unwrap();
+    let mut options = OpenOptions::default();
+    let stop = CancellationToken::new();
+    stop.cancel();
+    assert!(matches!(book.clone().into_project_with(&options, &stop), Err(Error::Cancelled)));
+    options.limits.manifest_bytes = 64;
+    assert!(matches!(
+        book.clone().into_project_with(&options, &CancellationToken::new()),
+        Err(Error::Limit("manifest size"))
+    ));
+    let mut broken = book.clone();
+    broken.files.clear();
+    assert!(matches!(broken.into_project(), Err(Error::Resource(_))));
+    let mut restricted = book;
+    restricted.config.insert(
+        "customFonts".to_owned(),
+        serde_json::json!([{"name":"Private","redistributable":false,"variants":[]}]),
+    );
+    assert!(matches!(restricted.into_project(), Err(Error::InvalidFont(_))));
+}

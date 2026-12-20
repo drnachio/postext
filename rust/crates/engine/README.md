@@ -1937,3 +1937,32 @@ A die line contributes holes and outlines separately from printed
 artwork. `paint::parse_path_data` converts SVG path data into absolute
 `PathElement` contours, including cubic segments for arcs. It does not
 load an SVG image, perform network I/O or require a graphics backend.
+
+### Use the imported book as a native project
+
+After the operator accepts the report, consume the conversion with
+`Book::into_project`. This applies project limits and version checks
+and assigns portable chapter, resource and font paths. Chapter sources
+go directly to the document. Image and font buffers are shared. Creating
+an archive is optional.
+
+```rust
+use postext_engine::{CancellationToken, Document, OpenOptions, Result,
+    publication::idml::import::Book};
+
+fn adopt(book: Book, stop: &CancellationToken) -> Result<Document> {
+    let mut options = OpenOptions::default();
+    options.limits.manifest_bytes = 8 * 1024 * 1024;
+    book.into_project_with(&options, stop)
+}
+```
+
+Keep the report and the original source separately if they will be
+needed later. A converted project contains the editable Postext result.
+The project writer preserves explicit binding choices even if an
+unrelated locale would infer the same spine. A missing imported payload,
+a non-redistributable custom family or a violated size limit fails
+adoption. A placeholder already recorded by the importer is an actual
+payload. Use `Document::to_bundle` to obtain a portable `.postext`, or
+pass the document directly to `Engine::compose` with the required faces
+registered. Install fonts only when their distribution terms permit it.

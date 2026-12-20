@@ -24,6 +24,7 @@ mod objects;
 mod palette;
 mod pictures;
 mod plan;
+mod project;
 mod report;
 mod setup;
 mod style;

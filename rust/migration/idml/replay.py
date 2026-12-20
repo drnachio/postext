@@ -90,6 +90,34 @@ def authored(folder, delivery):
         yield key, info, read(delivery / "wasm" / (key + ".json"))
 
 
+def authored_project(args, key, host, row):
+    model = args.delivery / "wasm" if key.startswith("doc") else args.documents
+    checked(model / (key + ".json"), row["import"])
+    ref = args.projects / host / (key + ".json")
+    checked(ref, row["output"])
+    return ref
+
+
+def projects(args, controls):
+    if args.projects is None:
+        raise ValueError("project checks require the books.mjs output directory")
+    pins = read(BASELINE / "packed.json")
+    books = {host: read(BASELINE / ("books-" + host + ".json"))["fixtures"]
+             for host in ("wasm", "native")}
+    keys = set(key for key, _, _ in controls)
+    for host in books.values():
+        if keys != set(pins).union(host) or len(pins) + len(host) != len(controls):
+            raise ValueError("project controls are incomplete")
+    for key, info, _ in controls:
+        for host in books:
+            if key in pins:
+                ref = args.projects / "packed" / host / (key + ".json")
+                checked(ref, pins[key])
+            else:
+                ref = authored_project(args, key, host, books[host][key])
+        yield key, info, read(ref)
+
+
 def fields(stage, record, *, plan_only=False):
     if stage == "styles":
         report = record if plan_only else record["report"]
@@ -128,6 +156,7 @@ def main():
     parser.add_argument("--program", type=Path, default=PROGRAM.with_name("idml_replay"))
     parser.add_argument("--stage", default="plan")
     parser.add_argument("--match", default="")
+    parser.add_argument("--projects", type=Path, help="directory with books.mjs wasm and native outputs")
     args = parser.parse_args()
     args.out.mkdir()
     marks = mark_controls(args.wasm)
@@ -136,6 +165,8 @@ def main():
     (args.out / "marks.ndjson").write_bytes(b"".join(marks))
     controls = list(traces(args.wasm, args.native))
     controls.extend(authored(args.documents, args.delivery))
+    if args.stage == "project":
+        controls = list(projects(args, controls))
     records = {key: (source, ref) for key, source, ref in controls if args.match in key}
     if not records:
         raise ValueError("empty selection")
@@ -156,6 +187,8 @@ def main():
         _, expected = records.pop(key)
         if args.stage == "book" and "files" in value:
             value["files"] = [[k, raw_asset(base64.b64decode(v, validate=True))] for k, v in value["files"]]
+        if args.stage == "project" and "files" in value:
+            value["files"] = {k: raw_asset(base64.b64decode(v, validate=True)) for k, v in value["files"].items()}
         got = (fields(args.stage, value, plan_only=True)
                if args.stage in ("plan", "setup", "styles") and "error" not in value else value)
         problems = list(compare(fields(args.stage, expected), got, key))

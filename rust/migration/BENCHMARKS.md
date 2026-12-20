@@ -3676,3 +3676,61 @@ original model projection again after saving.
 | Magazine pages | .517 / .581 / .792 | .396 / .906 / 1.152 | 5,036 |
 | Delivery with font | 10.841 / 13.240 / 15.579 | 8.848 / 9.299 / 10.637 | 148,680 |
 | Delivery with links | .144 / .152 / .188 | .116 / .125 / .175 | 2,508 |
+
+### Native IDML conversion, project adoption and storage (#2471)
+
+Run the reader, archive and saved-book controls above. Compare
+`idmlToPostext(model)` with `Document::import` on a retained model.
+For a full import start at IDML bytes. For a saved project start at
+a retained editable book. Profile adoption, ZIP output, both operations
+together and reopening separately. Clone each consumed input before
+the timer starts. The combined interval includes disposal of the
+temporary project. The test checks the native ZIP bytes on every run
+and validates the expanded final result against both original writers.
+File I/O for controls and test serialization stay outside the timers.
+
+```sh
+(cd rust && cargo build --locked --release -p postext-engine --example idml_books)
+jobs=$(mktemp -d)
+python3 -B rust/migration/idml/books.py "$controls/wasm" "$folder" "$books" \
+    "$jobs/run" --iterations 101 > "$jobs/results.json"
+```
+
+Apple M4, 32 GiB, macOS 27.2.1, Rust 1.99.0 release and Node
+24.22.1. All times are p50 / p95 / p99 in ms, nearest rank, with
+101 calls per case. The controls measure two 1.x host configurations.
+Both use the original TypeScript converter. The Rust probe is a
+3,158,480-byte executable with allocation metering. It uses one fresh
+process per book with an empty PATH. Background load varied between
+runs. These are engineering measurements on one machine.
+
+| Automatic operation | [1.x WASM](baseline/idml/read-wasm.json) | [1.x N-API](baseline/idml/read-native.json) | [Rust](baseline/idml/books-rust.json) | Rust requests / bytes at p50 |
+| --- | ---: | ---: | ---: | ---: |
+| Reference convert | 1.709 / 2.401 / 5.799 | 1.757 / 2.415 / 5.969 | 1.021 / 1.186 / 1.269 | 30,119 / 2,201,895 |
+| Reference import | 6.939 / 7.699 / 8.048 | 6.843 / 7.512 / 9.305 | 3.455 / 3.777 / 4.216 | 64,205 / 5,858,061 |
+| Book convert | 3.526 / 3.821 / 4.121 | 3.597 / 3.930 / 4.233 | 1.817 / 1.985 / 2.108 | 37,243 / 3,383,382 |
+| Book import | 10.139 / 10.526 / 10.707 | 10.227 / 11.655 / 12.839 | 4.139 / 4.344 / 4.459 | 70,757 / 7,017,651 |
+| Mixed script import | 2.788 / 3.277 / 3.411 | 2.791 / 3.286 / 3.578 | 1.483 / 1.642 / 1.782 | 25,735 / 2,473,425 |
+| Tables import | 3.801 / 4.216 / 4.496 | 3.833 / 4.297 / 4.458 | 1.784 / 1.916 / 2.047 | 32,893 / 3,047,513 |
+
+Compare the combined column with the `createBundle` table above.
+
+| Case | Adopt | Save | Adopt and save | Open | ZIP bytes | Peak KiB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Reference auto | .178 / .214 / .265 | .049 / .057 / .081 | .269 / .289 / .303 | .143 / .156 / .188 | 24,460 | 12,352 |
+| Book flow | .188 / .208 / .261 | .052 / .063 / .077 | .275 / .304 / .352 | .143 / .161 / .182 | 38,542 | 11,232 |
+| Magazine pages | .107 / .126 / .151 | .048 / .049 / .055 | .191 / .239 / .367 | .137 / .150 / .183 | 27,460 | 9,632 |
+| Delivery with font | .192 / .256 / .332 | .172 / .188 / .199 | .400 / .437 / .466 | .148 / .181 / .209 | 309,992 | 12,960 |
+| Delivery with links | .083 / .111 / .350 | .012 / .012 / .014 | .102 / .103 / .110 | .035 / .053 / .092 | 6,168 | 10,160 |
+
+An [independent repeat](baseline/idml/books-repeat.json) produced 34
+identical native ZIP hashes. The median for combined adoption and saving
+was lower than both host measurements in all 34 cases on both runs.
+Part of the difference comes from the stable STORE policy. The flow
+book costs 38,542 bytes versus 6,980 in the compressed control. Preserve
+that distinction when comparing CPU or transfer costs. The native
+combined operation requests 667,448 bytes across 4,126 allocations
+on the reference and 1,474,297 bytes across 4,203 on the font delivery.
+Raw traces include RSS after reopening and whole-process peak memory
+including the retained input, expanded book and validation. These times
+end before repagination, export and thumbnail generation.

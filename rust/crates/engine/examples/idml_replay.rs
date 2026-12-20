@@ -1,67 +1,31 @@
 //! Exercise the public IDML interface on a stream of externally captured
 //! conversion requests. Only this test driver knows the filesystem.
 #[cfg(feature = "publication")]
+#[path = "support/idml_request.rs"]
+mod request;
+#[cfg(feature = "publication")]
 mod driver {
+    use super::request::{policy, resources};
     use base64::{Engine as _, engine::general_purpose::STANDARD};
-    use postext_engine::CancellationToken;
-    use postext_engine::publication::idml::{
-        Archive, Document, Limits,
-        import::{Assets, Book, Conditions, FontFile, Layout, Options},
-    };
+    use postext_engine::publication::idml::{Archive, Document};
     use serde_json::{Value, json};
-    use std::{collections::HashMap, sync::Arc};
     use std::{error::Error, fs, io};
-
-    fn policy(p: &Value) -> Options {
-        Options {
-            layout: match p["layout"].as_str() {
-                Some("pages") => Some(Layout::Pages),
-                Some("flow") => Some(Layout::Flow),
-                _ => None,
-            },
-            name: p["name"].as_str().map(str::to_owned),
-            locale: p["locale"].as_str().map(str::to_owned),
-            hidden_layers: p["hiddenLayers"] == "include",
-            hidden_objects: p["hiddenObjects"] == "include",
-            pasteboard: p["pasteboard"] == "include",
-            non_printing: p["nonPrinting"] == "include",
-            conditions: match p["conditions"].as_str() {
-                Some("all") => Conditions::All,
-                Some("visible") => Conditions::Visible,
-                _ => Conditions::When,
-            },
-            reject_changes: p["trackedChanges"] == "reject",
-            master_items: p["masterItems"] != false,
-        }
-    }
-
-    fn resources(bytes: &[u8], opt: &Options, req: &Value) -> Result<Book, Box<dyn Error>> {
-        let cancel = CancellationToken::new();
-        if let Some(path) = req["member"].as_str() {
-            return Ok(Archive::open(bytes)?.import_document(path, opt, Limits::default(), &cancel)?);
-        }
-        let doc = Document::read(bytes)?;
-        let mut files = HashMap::new();
-        let mut fonts = Vec::new();
-        for row in req["links"].as_array().into_iter().flatten() {
-            let name = row[0].as_str().ok_or("missing link name")?;
-            let uri = row[1].as_str().ok_or("missing uri")?;
-            let data = fs::read(row[2].as_str().ok_or("missing link bytes")?)?;
-            files.insert((name, uri), Arc::<[u8]>::from(data));
-        }
-        for row in req["fonts"].as_array().into_iter().flatten() {
-            let name = row[0].as_str().ok_or("missing font name")?.to_owned();
-            let bytes = Arc::from(fs::read(row[1].as_str().ok_or("missing font bytes")?)?);
-            fonts.push(FontFile { name, bytes });
-        }
-        let lookup = |name: &str, uri: &str| Ok(files.get(&(name, uri)).or_else(|| files.get(&(name, ""))).cloned());
-        let assets = Assets { links: Some(&lookup), fonts: &fonts };
-        Ok(doc.import_with(opt, assets, &cancel)?)
-    }
 
     fn convert(stage: &str, req: &Value) -> Result<Value, Box<dyn Error>> {
         let bytes = fs::read(req["path"].as_str().ok_or("missing path")?)?;
         let opt = policy(&req["policy"]);
+        if stage == "project" {
+            let doc = resources(&bytes, &opt, req)?.into_project()?;
+            let saved = postext_engine::Document::from_bundle(&doc.to_bundle()?)?;
+            let mut files = saved.files()?;
+            if saved.manifest() != doc.manifest() || files != doc.files()? {
+                return Err("project changed on reopening".into());
+            }
+            files.remove("preset.json").ok_or("missing preset")?;
+            let files: std::collections::BTreeMap<_, _> =
+                files.into_iter().map(|(k, data)| (k, STANDARD.encode(data))).collect();
+            return Ok(json!({"manifest":saved.manifest(),"warnings":[],"files":files}));
+        }
         if stage == "book" {
             let mut book = resources(&bytes, &opt, req)?;
             let files = std::mem::take(&mut book.files);

@@ -2983,3 +2983,40 @@ Integration tests also exercise a resolver rejection, cancellation
 during asset retrieval, immutable repeated imports, shared picture
 buffers, Arabic text, internal destinations and template continuations.
 These controls stop before bundle creation or subsequent pagination.
+
+### Project adoption and storage from IDML (#2471)
+
+Run the live captures above and `books.mjs` from [the saving
+baseline](BENCHMARKS.md#saving-converted-adobe-books-2471) first.
+The test-only writer driver checks the original import and blob
+identities before producing another 134 project controls. The checked-in
+[file hashes](baseline/idml/packed.json) cover these independent
+1.x writer results. Replaying a test never replaces the controls.
+
+```sh
+mkdir "$books/packed"
+for k in wasm native; do
+    POSTEXT_ENGINE="$k" POSTEXT_THREADS=1 node rust/migration/idml/packed.mjs \
+        "$traces/$k" "$books/packed/$k" > "$books/$k-pins.json"
+    cmp "$books/$k-pins.json" rust/migration/baseline/idml/packed.json
+done
+python3 -B rust/migration/idml/replay.py "$traces/wasm" "$traces/native" \
+    "$controls/wasm" "$folder" "$traces/project" --stage project --projects "$books"
+```
+
+The first run produced 168 differences. All of them came from dropping
+the explicit left spine as a default. In a right-to-left edition this
+can reverse a spread. The project writer now omits only automatic
+binding. A regression test uses the Arabic chapter path. All 168
+reopened manifests, 258 chapter paths and 380 non-manifest members
+(7,366,486 bytes) now agree with the controls. Comparisons include
+the empty save-warning list for these cases. Native adoption returns
+an error for missing required payloads or restricted custom fonts.
+Import findings are checked separately by the book test.
+
+The test compares the native document before and after the ZIP round
+trip and checks original contents after expansion. ZIP metadata,
+compression and JSON representation can differ. The six-chapter
+flow test also compares native SVG bytes before and after storage,
+using a fixed test font. It does not establish layout equality with
+InDesign or the 1.x composer.
