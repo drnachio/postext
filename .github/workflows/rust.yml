@@ -13,6 +13,9 @@ on:
       - packages/postext/src/session/**
       - packages/postext/package.json
       - packages/postext-viewer/package.json
+      - packages/postext-idml/package.json
+      - packages/postext-idml/src/__fixtures__/**
+      - packages/postext-idml/corpus/pictures/**
       - packages/postext-cli/fonts/**
       - packages/postext/icc/**
       - packages/postext/src/__tests__/fixtures/bidi/**
@@ -135,10 +138,11 @@ jobs:
           cargo test --locked -p postext-session --all-features
           cargo test --locked -p postext-native --features session
           cargo clippy --locked -p postext-session -p postext-native --all-features --all-targets -- -D warnings
-          cargo build --locked --release -p postext-session --target wasm32-unknown-unknown
-          cargo build --locked --release -p postext-native --features session
+          cargo test --locked -p postext-session --test protocol
+          cargo build --locked --release -p postext-session --features idml-import --target wasm32-unknown-unknown
+          cargo build --locked --release -p postext-native --features session-idml
           cp target/release/libpostext_native.so "$RUNNER_TEMP/postext-session.node"
-          cargo build --locked --release -p postext-session
+          cargo build --locked --release -p postext-session --features idml-import
       - name: Embed the shared library without a command on PATH
         run: |
           cc -std=c11 -pedantic -Wall -Wextra -Werror -Irust/crates/session/include \
@@ -154,4 +158,4 @@ jobs:
           CHROME="$(command -v google-chrome)" node rust/migration/session-diff.mjs \
             rust/target/wasm32-unknown-unknown/release/postext_session.wasm \
             "$RUNNER_TEMP/postext-session.node" "$(command -v python3)" \
-            rust/target/release/libpostext_session.so --browser
+            rust/target/release/libpostext_session.so --browser --idml-import

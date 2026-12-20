@@ -91,6 +91,15 @@ impl Host {
         let default_kind =
             if data.starts_with(b"PK\x03\x04") || data.starts_with(b"PK\x05\x06") { "bundle" } else { "markdown" };
         let kind = command["kind"].as_str().unwrap_or(default_kind);
+        if kind == "idml" {
+            #[cfg(feature = "idml-import")]
+            {
+                let (doc, details) = crate::idml::open(command, data, &self.files, &options)?;
+                return self.admit(command, doc, Some(details));
+            }
+            #[cfg(not(feature = "idml-import"))]
+            return Err(Error::Unsupported("enable idml-import".into()));
+        }
         if !self.files.is_empty() && kind != "project" {
             return Err(Error::Manifest("staged files require project mode with preset.json".into()));
         }
@@ -105,6 +114,10 @@ impl Host {
             )?,
             _ => return Err(bad("kind or project data")),
         };
+        self.admit(command, document, None)
+    }
+
+    fn admit(&mut self, command: &Value, document: Document, import: Option<Value>) -> Result<Reply> {
         let mut engine = self.engine.clone();
         let policy = engine.options_mut();
         policy.max_pages = integer(command, "maxPages", policy.max_pages)?;
@@ -113,13 +126,20 @@ impl Host {
         policy.project_fonts = flag(command, "projectFonts", policy.project_fonts)?;
         let session = engine.session(document)?;
         let book = session.document();
-        let info = json!({"name":book.name(),"locale":book.locale(),"chapters":book.chapter_count(),
+        let mut info = json!({"name":book.name(),"locale":book.locale(),"chapters":book.chapter_count(),
             "revision":book.revision(),"fonts":session.fonts().len(),"configVersion":book.config_version(),
             "dpi":session.styles().page.dpi});
+        if let Some(details) = import {
+            info["idml"] = details;
+        }
+        let reply = Reply::json(info);
+        if reply.bytes.len() > super::MAX_OUTPUT {
+            return Err(Error::Limit("session output"));
+        }
         self.active = Some(session);
         self.files.clear();
         self.file_bytes = 0;
-        Ok(Reply::json(info))
+        Ok(reply)
     }
 
     pub(super) fn dispatch(&mut self, command: &Value, payload: &[u8]) -> Result<Reply> {
@@ -128,6 +148,12 @@ impl Host {
             && v != VERSION
         {
             return Err(Error::Version("session protocol".into()));
+        }
+        if op == "idmlMembers" {
+            #[cfg(feature = "idml-import")]
+            return crate::idml::members(payload);
+            #[cfg(not(feature = "idml-import"))]
+            return Err(Error::Unsupported("enable idml-import".into()));
         }
         if op == "openCompact" {
             return self.archive.open(payload);
@@ -143,7 +169,7 @@ impl Host {
         }
         if op == "capabilities" {
             return Ok(Reply::json(
-                json!({"version":VERSION,"equations":true,"compactVdt":1,"formats":output::formats(), "manuscriptFormats":output::manuscript_formats(),
+                json!({"version":VERSION,"equations":true,"compactVdt":1,"idmlImport":cfg!(feature="idml-import"),"formats":output::formats(), "manuscriptFormats":output::manuscript_formats(),
                 "bundledFonts":cfg!(feature="bundled-fonts"),"pressProfiles":cfg!(feature="press-profiles"),
                 "maxInput":super::MAX_INPUT,"maxHeader":super::MAX_HEADER}),
             ));

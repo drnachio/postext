@@ -176,6 +176,16 @@ class Session:
         """Open Markdown text or bytes of a .postext archive, without path resolution."""
         return self.request("open", source.encode() if isinstance(source, str) else source, **options)
 
+    def idml_members(self, data: bytes) -> Record:
+        """List IDML, INDD and font members without changing the open document."""
+        return self.request("idmlMembers", data)
+
+    def open_idml(self, data: bytes, files: Optional[Mapping[str, bytes]] = None, **options: Any) -> Record:
+        """Adopt a selected IDML. Supply links/name and fonts/name as raw bytes."""
+        for name, payload in (files or {}).items():
+            self.request("file", payload, name=name)
+        return self.request("open", data, kind="idml", **options)
+
     def open_project(self, files: Mapping[str, bytes], **options: Any) -> Record:
         """Open a virtual project containing preset.json and its dependencies."""
         for name, data in files.items():

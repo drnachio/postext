@@ -43,6 +43,12 @@ async function firstPage(module: WebAssembly.Module, book: Uint8Array) {
 }
 ```
 
+If `session.capabilities().idmlImport` is true, use
+`session.idmlMembers(bytes)` to list a delivery and
+`session.openIdml(bytes, { document: 'Shop/Title.idml' })` to open a
+selected book directly. Omit the options for a single document.
+Review `result.idml.report` before accepting the conversion.
+
 After composition, `session.export('idml')` returns editable InDesign
 pages as a `Uint8Array`. Set `{ idml: { images: 'link' } }` to collect
 pictures separately. Read their relative names with `session.companions()`

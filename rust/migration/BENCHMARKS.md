@@ -3838,3 +3838,50 @@ JavaScript integration in this measurement.
 | Mixed script | 3.955 / 4.701 / 4.910 | 3.756 / 4.545 / 5.259 | 2,365 |
 | First delivery member | 25.382 / 26.980 / 29.507 | 22.634 / 24.178 / 24.687 | 148,680 |
 | Second delivery member | 8.204 / 9.129 / 10.238 | 7.932 / 8.505 / 8.626 | 2,508 |
+
+### Direct admission to a session (#2450, #2471)
+
+Use the same inputs with the reader features from the
+[adapter guide](../crates/session/README.md#opening-idml-directly).
+The timed region starts with the original ZIP and ends with the
+document summary and full conversion report in the host. The open
+operation materializes no .postext. The script asks for that output
+after the first and last sample and checks every member independently.
+It compares the session summary and conversion report on each sample.
+The direct path loads the session adapter and test helpers only.
+
+```sh
+node rust/migration/idml/session.mjs "$wasm" "$folder" "$books" \
+    --direct "$controls" > "$cmd/direct-wasm.json"
+node rust/migration/idml/session.mjs "$addon" "$folder" "$books" \
+    --direct "$controls" > "$cmd/direct-native.json"
+```
+
+| Case | [WASM p50 / p95 / p99, ms](baseline/idml/admit-new-wasm.json) | [N-API p50 / p95 / p99, ms](baseline/idml/admit-new-native.json) | Input bytes |
+| --- | ---: | ---: | ---: |
+| Reference | 6.084 / 7.383 / 9.591 | 4.476 / 4.745 / 4.978 | 59,790 |
+| Book flow | 6.607 / 6.960 / 7.226 | 5.110 / 8.552 / 10.910 | 61,620 |
+| Mixed script | 2.588 / 2.703 / 2.863 | 1.950 / 2.173 / 2.241 | 36,733 |
+| First delivery member | 10.515 / 10.968 / 11.370 | 8.017 / 8.502 / 8.547 | 466,704 |
+| Second delivery member | 8.010 / 10.572 / 68.439 | 5.732 / 5.978 / 6.063 | 466,704 |
+
+Median open time fell in all ten cases on both hosts. The full
+original archive now crosses the boundary, which moves more input
+bytes in these examples. The gain comes from eliminating the transfer
+ZIP and changing conversion and resolution, with the combined effect
+measured here. Two adjacent WASM calls on the second member took
+68.439 and 94.939 ms. The [WASM repeat](baseline/idml/admit-confirm-wasm.json)
+measured 7.611 / 7.827 / 7.897 ms for this input and a higher p99
+on the reference (23.008 ms). The [N-API repeat](baseline/idml/admit-confirm-native.json)
+measured 5.758 / 5.981 / 6.105 ms on the second member. These samples
+do not establish a bounded tail or isolate the source of the stalls.
+Keep both raw series. This operation precedes interactive composition.
+
+On the same revision, enabling the optional reader changes the
+release WASM size from 9,338,094 to 10,977,562 bytes. The N-API module
+grows from 9,364,160 to 10,746,320 bytes and the shared library from
+8,925,360 to 10,307,488 bytes. Peak process RSS for the first direct
+series is 172,736 KiB in Node with WASM and 79,392 KiB in Node with
+the add-on. The original process loaded additional TypeScript modules
+and reached 526,512 and 531,248 KiB respectively, including test data
+and validation. These are whole-process peaks.

@@ -196,7 +196,8 @@ source geometry, including visual reordering.
 | --- | --- |
 | `capabilities` | Version, compiled formats, limits, font and profile features |
 | `font`, `bundledFonts` | Register a font payload and optional family, style, face index and axes. Load bundled faces first if enabled |
-| `file`, `open` | Stage a virtual file under `name`. Open once using `kind` of `project`, `bundle` or `markdown`. ZIP and Markdown payloads are detected automatically. Optional `locale` and `config` select the edition and base configuration |
+| `idmlMembers` | With IDML import enabled, list `documents`, `indd` and `fonts` for the supplied archive bytes |
+| `file`, `open` | Stage a virtual file under `name`. Open once using `kind` of `project`, `bundle`, `markdown` or optional `idml`. ZIP bundles and Markdown payloads are detected automatically. Optional `locale` and `config` select the edition and base configuration |
 | `compose`, `summary` | Compose or inspect the retained revision. Return work counters, page and spread counts without walking the entire VDT |
 | `spread`, `page`, `fragment`, `line` | Supply the corresponding indexes and any enclosing page and fragment. Set `glyphs: true` for positioned glyphs and runs |
 | `equation` | Supply `page`, `fragment`, `line`, `run` and optionally `revision`. Returns the retained equation and its presentation MathML |
@@ -329,3 +330,53 @@ No binding evaluates a PDF action or looks up files in the OS.
 Page responses include `bounds`, `trim` and `bleed` in the same physical
 coordinate system, plus `cropMarks` as pairs of points. These additions
 leave the protocol 1 command header and all source position units intact.
+
+### Opening IDML directly
+
+Build with `--features idml-import` on `postext-session`, or
+`--features session-idml` on `postext-native`. The latter also comes
+with `session-full`. These additive requests use the same ABI 1
+entry points. Check `capabilities.idmlImport` on each loaded artifact.
+Default builds keep the separate reader out of the binary.
+
+```ts
+import type { NativeSession } from 'postext/session';
+
+function admit(session: NativeSession, zip: Uint8Array, selected: string,
+               image: Uint8Array) {
+  if (!session.capabilities().idmlImport) throw Error('IDML import unavailable');
+  const members = session.idmlMembers(zip);
+  if (!members.documents.includes(selected)) throw Error('Select an IDML member');
+  return session.openIdml(zip, {document: selected, layout: 'auto'},
+                          [['links/sea.png', image]]);
+}
+```
+
+The catalogue request is independent and can run while a document is
+open. It lists normalized paths for documents, native INDD files and font
+files. A bare IDML lists the empty path. If the member is known, omit the
+catalogue query to transfer the archive only once. An archive containing
+several documents requires an exact `document` name. For Python use
+`session.idml_members(data)` and
+`session.open_idml(data, document=name, files={"links/sea.png": image})`.
+A successful open returns the ordinary document summary plus `idml` with
+the layout, reason, report, font usage, missing links and optional package
+selection. Check `idml.report.verdict` and review the findings before
+publishing. Register faces before opening if composition needs them.
+A session with its own fonts can query the source, compose and edit
+immediately. Call `bundle` only when a saved project is wanted.
+
+At the protocol level send the input bytes after an `open` header
+with `kind: "idml"`. Normal ZIP detection still assumes a .postext.
+The additional options are `document`, `name`, `layout` (auto, pages or
+flow), `conditions` (when, all or visible), `changes` (accept or reject)
+and the switches `hiddenLayers`, `hiddenObjects`, `pasteboard`,
+`nonPrinting` and `masters`. The initial values preserve visible print
+content, conditional markup and master items and accept tracked changes.
+Supply authorized bytes through `file` operations before opening.
+Use `links/<basename>` for preferred pictures and `fonts/<basename>`
+for font candidates, sorted by virtual path. No directory,
+network or system font search is performed. A failed selection leaves
+staged files available for a retry. Close the handle to discard all
+staged data. Maximum declared expansion per archive is 512 MiB with
+256 MiB per file. Use a smaller input budget in constrained hosts.

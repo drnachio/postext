@@ -36,6 +36,8 @@ export interface CompactInfo {
 export interface Capabilities {
   /** Supports independent, retained PVDT queries when present. */
   compactVdt?: 1;
+  /** True if this build can open IDML without a host converter. */
+  idmlImport?: boolean;
   version: number;
   /** Exposes equation runs and the targeted MathML operation. */
   equations?: boolean;
@@ -71,6 +73,47 @@ export interface DocumentInfo {
   configVersion: number;
   fonts: number;
   dpi: number;
+}
+/** A bare IDML lists one document with the empty member name. */
+export interface IdmlMembers {
+  documents: string[];
+  indd: string[];
+  fonts: string[];
+}
+export interface IdmlOpenOptions extends OpenOptions {
+  /** Exact member name, required for a delivery with several documents. */
+  document?: string;
+  name?: string;
+  layout?: 'auto' | 'flow' | 'pages';
+  conditions?: 'when' | 'visible' | 'all';
+  changes?: 'accept' | 'reject';
+  hiddenLayers?: boolean;
+  hiddenObjects?: boolean;
+  pasteboard?: boolean;
+  nonPrinting?: boolean;
+  masters?: boolean;
+}
+export interface IdmlDocumentInfo extends DocumentInfo {
+  /** Conversion findings only. Layout diagnostics are available after compose(). */
+  idml: {
+    layout: 'pages' | 'flow';
+    reason: string;
+    report: {
+      verdict: 'faithful' | 'approximate' | 'lossy';
+      findings: Array<{id: string; severity: 'info' | 'warning' | 'loss'; message: string; count: number; examples: string[]}>;
+      styles: Array<{style: string; paragraphs: number; target: string; reason: string}>;
+      counts: {
+        pages: number; stories: number; paragraphs: number; characters: number;
+        pictures: number; tables: number; footnotes: number; hyperlinks: number;
+        indexMarks: number; templates: number; info: number; warnings: number; losses: number;
+      };
+    };
+    fonts: Array<{family: string; styles: Array<{
+      name: string; weight: number; italic: boolean; characters: number; file?: string;
+    }>}>;
+    missingLinks: Array<{name: string; uri: string; uses: number}>;
+    package?: {document: string; documents: string[]; links: string[]; fonts: number};
+  };
 }
 export interface Summary {
   revision: number;

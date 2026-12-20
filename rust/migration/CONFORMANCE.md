@@ -3043,3 +3043,32 @@ matching font in a supplied subdirectory wins over the packaged face,
 including its path. Member-selection errors list choices. The bundled
 executable runs the existing Rust SDK's `idml_and_import_idml` test.
 Both original Bun package suites still pass with 28 assertions.
+
+### Direct IDML opening in retained sessions
+
+Build both adapters and the shared library using the optional reader
+features. Run [the cross-host suite](session-diff.mjs) with
+`--browser --idml-import` as in the session CI job. The extra fixture
+set exercises the eight original IDMLs and a delivery with two
+documents. Only the test assembles the ZIP. A staged picture survives
+an ambiguous selection and an invalid layout request. The successful
+retry uses a linked picture from the delivery and the staged one.
+It composes the edition, reads the first page with glyphs, edits the
+third chapter, checks the changed source and unchanged resources in a
+second bundle, and lists members again without disturbing the live
+revision. For ordinary imports, the first chapter source is checked
+against the corresponding archive entry. Native session tests cover
+invalid options, limits, a failed open and the narrower build.
+
+The five environments agree across 69 sessions, 593 responses and
+3,571,847 binary response bytes per environment. They include the
+N-API reference, a WASM instance under Node, the Python shared library,
+Chromium and a module worker. The default builds also agree on the
+existing 60 sessions, 499 responses and 3,345,989 bytes. The C example
+opened the two-page Lantern book with an empty PATH. Python ran 45 tests,
+including direct admission with subprocess creation disabled. The
+TypeScript entry built and passed its three memory and error tests.
+The separate [timing control](BENCHMARKS.md#direct-admission-to-a-session-2450-2471)
+compares all ten original reports, selection metadata, chapter files
+and binary assets against 1.x. Matching hosts share a layout engine,
+so these checks cannot certify fidelity to a different composer.

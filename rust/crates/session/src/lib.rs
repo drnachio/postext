@@ -7,6 +7,8 @@ mod archive;
 mod commands;
 #[cfg(feature = "ffi")]
 pub mod ffi;
+#[cfg(feature = "idml-import")]
+mod idml;
 mod inspect;
 mod interaction;
 mod output;

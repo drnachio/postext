@@ -68,6 +68,14 @@ omit `package`, then read `session.companions()` and fetch each file with
 `session.companion(index)`. Check `session.export_diagnostics()` before
 accepting the result. These calls use the loaded library in the same process.
 
+For a library built with `idml-import`, check
+`session.capabilities().get("idmlImport")`. Use `session.idml_members(data)`
+to list documents in a delivery and
+`session.open_idml(data, document="Shop/Title.idml")` to open one
+directly from bytes. For a single IDML omit `document`. Supply extra
+assets with `files={"links/sea.png": picture_bytes}`. Check the returned
+`info["idml"]["report"]` for conversion losses.
+
 After `session.compose()`, `session.export("idml")` returns editable
 InDesign pages. With `idml={"images": "link", "text": "frames"}`, the
 pictures appear in `session.companions()` and each block is independent.

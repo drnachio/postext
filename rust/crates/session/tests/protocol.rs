@@ -504,3 +504,62 @@ fn idml_uses_a_snapshot_and_exposes_only_opted_in_font_companions() {
     assert_ne!(edited.bytes, first.bytes);
     assert!(Document::read(&edited.bytes).unwrap().stories.values().any(|s| s.plain_text().contains("The book.")));
 }
+
+#[cfg(feature = "idml-import")]
+#[test]
+fn idml_is_an_explicit_transaction_and_staged_files_survive_failed_opens() {
+    const STORY: &[u8] = include_bytes!("../../../../packages/postext-idml/src/__fixtures__/corpus/book-flow.idml");
+    const SEA: &[u8] = include_bytes!("../../../../packages/postext-idml/corpus/pictures/sea.png");
+    let mut h = Host::default();
+    let caps = json(&mut h, json!({"op":"capabilities"}), &[]);
+    assert_eq!(caps["idmlImport"], true);
+    let list = json(&mut h, json!({"op":"idmlMembers"}), STORY);
+    assert_eq!(list["documents"], json!([""]));
+    json(&mut h, json!({"op":"font","family":"Georgia"}), ROMAN);
+    json(&mut h, json!({"op":"file","name":"links/sea.png"}), SEA);
+    let request = json!({"op":"open","kind":"idml","layout":"flow","conditions":"when","name":"Keeper","locale":"en"});
+    for (field, v) in [
+        ("layout", json!("book")),
+        ("document", json!("x")),
+        ("masters", json!(0)),
+        ("extra", json!(false)),
+        ("maxPasses", json!(0)),
+    ] {
+        let mut bad = request.clone();
+        bad[field] = v;
+        err(call(&mut h, bad, STORY), "configuration");
+    }
+    err(call(&mut h, request.clone(), b"invalid"), "archive");
+    let info = json(&mut h, request.clone(), STORY);
+    assert_eq!(info["name"], "Keeper");
+    assert_eq!(info["locale"], "en");
+    assert_eq!(info["chapters"], 6);
+    assert_eq!(info["idml"]["layout"], "flow");
+    assert_eq!(info["idml"]["missingLinks"].as_array().unwrap().len(), 1);
+    assert_eq!(info["idml"]["missingLinks"][0]["name"], "lamp.png");
+    err(call(&mut h, request, STORY), "configuration");
+    let result = call(&mut h, json!({"op":"bundle"}), &[]);
+    assert_eq!(result.status, BINARY);
+    let book = postext_engine::Document::from_bundle(&result.bytes).unwrap();
+    assert_eq!(&*book.file("resources/sea.png").unwrap(), SEA);
+    let layout = json(&mut h, json!({"op":"compose"}), &[]);
+    assert!(layout["pages"].as_u64().unwrap() > 0);
+    assert_eq!(json(&mut h, json!({"op":"idmlMembers"}), STORY), list);
+    assert_eq!(json(&mut h, json!({"op":"summary"}), &[]), layout);
+}
+#[cfg(feature = "idml-import")]
+#[test]
+fn idml_open_rejects_an_ambiguous_staged_project() {
+    let mut h = Host::default();
+    json(&mut h, json!({"op":"file","name":"preset.json"}), b"{}");
+    err(call(&mut h, json!({"op":"open","kind":"idml"}), BOOK), "invalid-path");
+}
+#[cfg(not(feature = "idml-import"))]
+#[test]
+fn idml_admission_is_optional() {
+    let mut h = Host::default();
+    assert_eq!(json(&mut h, json!({"op":"capabilities"}), &[])["idmlImport"], false);
+    err(call(&mut h, json!({"op":"idmlMembers"}), BOOK), "unsupported");
+    err(call(&mut h, json!({"op":"open","kind":"idml"}), BOOK), "unsupported");
+    assert_eq!(json(&mut h, json!({"op":"open"}), BOOK)["chapters"], 2);
+}

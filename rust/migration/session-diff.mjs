@@ -148,9 +148,12 @@ for(const [id,markdown,settings] of citationPages){
   cases[key]=[font,header,[{op:'open',config:settings},key],compose,first,
     [{op:'diagnostics'}],[{op:'review'}],[{op:'export',format:'html-flow'}]];
 }
+const admission=flags.includes('--idml-import')?await import('./idml/session-cases.mjs'):null;
+admission?.addImports(data,cases,font,header);
 const suite={cases,inputs:Object.fromEntries(Object.entries(data).map(([k,v])=>[k,Buffer.from(v).toString('base64')]))};
 const reference=replay(addon,suite);
 const decode=item=>Buffer.from(item.base64,'base64');
+admission?.checkImports(reference,data,decode);
 assert.equal(reference.archive[0].archive,1);
 assert.deepEqual(reference.archive[0],reference.archive[7]);
 for(const i of [1,2,3]) {
@@ -240,7 +243,7 @@ assert.equal(reference.edit[14].failure,'stale-revision');
 assert.equal(reference.book[15].failure,'unsupported');
 for(const [group,items] of Object.entries(reference)){
   for(const [i,v] of items.entries()) {
-    if (v?.failure && !(group==='archive'&&archiveFailures.includes(i) || group==='equations'&&i===9 || group==='book'&&i===15 || group==='edit'&&[11,14].includes(i) || group==='citations'&&i===4 || group==='word'&&[5,10].includes(i) || group==='idml'&&[3,11,12].includes(i))) {
+    if (v?.failure && !(group==='importDelivery'&&[4,5].includes(i) || group==='archive'&&archiveFailures.includes(i) || group==='equations'&&i===9 || group==='book'&&i===15 || group==='edit'&&[11,14].includes(i) || group==='citations'&&i===4 || group==='word'&&[5,10].includes(i) || group==='idml'&&[3,11,12].includes(i))) {
       throw Error(group+' reply '+i+' failed: '+JSON.stringify(v));
     }
   }
@@ -276,6 +279,7 @@ compare('Python',JSON.parse(python.stdout));
 
 assert.throws(()=>new SessionLibrary({}),e=>e.code==='version');
 for(const library of [web,addon]){
+  admission?.checkImportApi(library,data);
   const a=library.session(),b=library.session();
   try{
     a.open(book);b.registerFont(face,{family:'EB Garamond'});

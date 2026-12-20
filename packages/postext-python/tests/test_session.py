@@ -263,3 +263,32 @@ def test_idml_requires_the_current_pages_and_separates_fonts(library):
         assert s.companion(0) == face
         assert standard == s.export("idml")
         assert not s.companions()
+
+
+def test_idml_members_and_editable_delivery_are_offline(library):
+    fixtures = ROOT / "packages/postext-idml/src/__fixtures__"
+    assets = ROOT / "packages/postext-idml/corpus/pictures"
+    story = (fixtures / "corpus/book-flow.idml").read_bytes()
+    blob = io.BytesIO()
+    with zipfile.ZipFile(blob, "w") as archive:
+        archive.writestr("Book/Title.idml", story)
+        archive.writestr("Other.idml", (fixtures / "reference.idml").read_bytes())
+        archive.writestr("Book/Links/lamp.png", (assets / "lamp.png").read_bytes())
+    data = blob.getvalue()
+    with library.session() as s:
+        if not s.capabilities().get("idmlImport"):
+            with pytest.raises(SessionError):
+                s.open_idml(story)
+            return
+        assert s.idml_members(data)["documents"] == ["Other.idml", "Book/Title.idml"]
+        s.register_font(FONT.read_bytes(), family="Georgia")
+        with pytest.raises(SessionError, match="document"):
+            s.open_idml(data, files={"links/sea.png": (assets / "sea.png").read_bytes()})
+        info = s.open_idml(data, document="Book/Title.idml", layout="flow")
+        assert info["chapters"] == 6
+        assert info["idml"]["package"]["links"] == ["lamp.png"]
+        assert info["idml"]["missingLinks"] == []
+        assert s.compose()["pages"] > 0
+        with zipfile.ZipFile(io.BytesIO(s.bundle())) as result:
+            assert result.read("resources/sea.png") == (assets / "sea.png").read_bytes()
+            assert result.read("resources/lamp.png") == (assets / "lamp.png").read_bytes()

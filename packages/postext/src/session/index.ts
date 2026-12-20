@@ -1,6 +1,7 @@
 /** In-process Postext. This module has no imports from the 1.x build pipeline. */
 import type {
   SessionABI, Capabilities, CompactInfo, FontOptions, OpenOptions, DocumentInfo, Summary, Edit, Preview, Update, Line, Equation,
+  IdmlMembers, IdmlOpenOptions, IdmlDocumentInfo,
   Companion, SourceBlock, ReferenceTarget, SessionFont, Fragment, Page, Position, Affinity, Caret, Motion, Offset, Highlight, Hit, Diagnostic, Format, ExportOptions,
 } from './types.js';
 export type * from './types.js';
@@ -139,6 +140,16 @@ export class NativeSession {
 
   open(input: string | Uint8Array, options: OpenOptions & {name?: string; kind?: 'markdown' | 'bundle'} = {}) {
     return this.request<DocumentInfo>('open', options, typeof input === 'string' ? utf8(input) : input);
+  }
+
+  /** Inspect a delivery without opening its stories or changing the active document. */
+  idmlMembers(input: Uint8Array) { return this.request<IdmlMembers>('idmlMembers', {}, input); }
+
+  /** Open the converted book directly. Stage authorized links/name and fonts/name pairs only. */
+  openIdml(input: Uint8Array, options: IdmlOpenOptions = {},
+           files: Iterable<readonly [string, Uint8Array]> = []) {
+    for (const [name, data] of files) this.request('file', { name }, data);
+    return this.request<IdmlDocumentInfo>('open', { ...options, kind: 'idml' }, input);
   }
 
   /** Virtual project with an explicit preset.json, chapters, fonts and other assets. */
