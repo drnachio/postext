@@ -21,12 +21,14 @@ pub(super) struct Working<'a> {
     pub previous: Option<&'a Snapshot>,
     pub measured: Vec<Vec<Option<Arc<Measured>>>>,
     pub sensitive: BTreeSet<BlockId>,
+    pub pages: Option<super::flow::Pages>,
     pub sheets: std::collections::BTreeMap<BlockId, Box<super::SheetPlan>>,
 }
 impl<'a> Working<'a> {
     pub fn new(chapters: &[Arc<ParsedChapter>], previous: Option<&'a Snapshot>) -> Self {
         Self {
             previous,
+            pages: None,
             sheets: Default::default(),
             measured: chapters.iter().map(|c| vec![None; c.len()]).collect(),
             sensitive: BTreeSet::new(),

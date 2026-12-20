@@ -278,8 +278,21 @@ pub(super) fn all(
     work: &mut Working<'_>,
     job: &mut Job<'_>,
 ) -> Result<Vec<Item>> {
-    let total = plan.chapters.iter().map(|c| c.len()).sum();
-    let mut list = Vec::with_capacity(total);
+    let total: usize = plan.chapters.iter().map(|c| c.len()).sum();
+    // A template can collapse thousands of source blocks into a few
+    // sheet controls. Bound the initial reservation in that case.
+    let capacity = if plan
+        .chapters
+        .first()
+        .and_then(|c| c.block(0))
+        .is_some_and(|b| matches!(&b.kind,BlockKind::Begin(s) if &**s=="composedPage"))
+    {
+        total.min(1024)
+    } else {
+        total
+    };
+    let mut list = Vec::with_capacity(capacity);
+    let mut pages = super::flow::Pages::new(plan);
     let page = &plan.styles.page;
     let frames = page.frames(0, plan.styles.body.rtl);
     let measure = frames.iter().map(|r| page.writing.measure(*r)).fold(f64::INFINITY, f64::min);
@@ -290,7 +303,7 @@ pub(super) fn all(
         if chapter > 0 && !c.is_empty() {
             list.push(Item::control(BlockId { chapter, index: 0 }, Control::Break(PageBreak::Page), plan.styles));
         }
-        let mut fixed = super::flow::fixed::prepare(plan, chapter, diagnostics, job)?;
+        let mut fixed = super::flow::fixed::prepare(plan, chapter, diagnostics.len())?;
         let mut active = None::<super::flow::fixed::Prepared>;
         let mut names: Vec<Option<&str>> = vec![];
         let mut lists = Lists::default();
@@ -320,7 +333,7 @@ pub(super) fn all(
                 job.cancel.check()?
             }
             let id = BlockId { chapter, index };
-            if let Some(mut page) = fixed.remove(&index) {
+            if let Some(mut page) = fixed.at(index, b)? {
                 if scopes.is_empty() {
                     page.start = list.len();
                     active = Some(page);
@@ -335,6 +348,9 @@ pub(super) fn all(
             if active.as_ref().is_some_and(|p| p.closes(index)) {
                 let trials = super::flow::fixed::Trials { work, worker, stats };
                 active.take().unwrap().finish(plan, &mut list, diagnostics, job, trials)?;
+                if notes.is_empty() {
+                    pages.offer(plan, worker, &list, job)?;
+                }
                 lists.active = None;
                 continue;
             }
@@ -594,6 +610,7 @@ pub(super) fn all(
                 }
             }
         }
+        fixed.finish(diagnostics);
         while let Some((scope, _)) = scopes.pop() {
             scope.close(&mut list);
         }
@@ -603,6 +620,7 @@ pub(super) fn all(
         }
         flush(&mut list, &mut notes);
     }
+    work.pages = Some(pages);
     job.send(Stage::Measure, count, Some(count))?;
     Ok(list)
 }

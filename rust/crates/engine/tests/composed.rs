@@ -285,3 +285,23 @@ fn unresolved_cycles_remain_declared_but_never_place_content() {
         assert!(c.plan(&chapter, p).unwrap().is_none())
     }
 }
+
+#[test]
+fn ordered_jumps_are_consumed_once_even_when_a_later_target_has_the_same_name() {
+    let c = catalog(json!([
+        {"id":"to","frames":[{"name":"a"},{"name":"b"}]},
+        {"id":"from","frames":[{"name":"a","flow":true,"overflow":{"continueIn":"page:there#b"}}]}
+    ]));
+    let input = "::::page{template=from}\nFirst.\n::::\n::::page{template=from}\nSecond.\n::::\n::::page{template=to id=there}\n::::\n::::page{template=to id=there}\n::::";
+    let (parsed, pages) = parse_pages(input);
+    let source = postext_engine::Source::new(input);
+    let mut iter = parsed.page_sources(&source);
+    assert_eq!(iter.next().unwrap().unwrap(), pages[0]);
+    assert!(iter.map(Result::unwrap).eq(pages.iter().skip(1).cloned()));
+    let issues = c.check_slots(&pages).unwrap();
+    assert_eq!(issues.len(), 2);
+    assert!(issues.iter().all(|d| d.index == 3 && d.kind() == "slotEmpty"));
+    let (_, pages) = parse_pages(&input.replacen("template=to", "template=missing", 1));
+    let issues = c.check_slots(&pages).unwrap();
+    assert_eq!(issues.iter().map(|d| d.kind()).collect::<Vec<_>>(), ["templateUnknown", "slotEmpty", "slotEmpty"]);
+}

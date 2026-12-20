@@ -42,7 +42,8 @@ pub enum Stage {
     Measure,
     /// Constructing pages.
     Paginate,
-    /// A page of the current pass is available.
+    /// A page of the current pass is available. Independent template
+    /// sheets can be delivered during measurement, before [Stage::Paginate].
     Page,
     /// Resolving page-dependent text.
     References,
@@ -65,7 +66,8 @@ pub struct Progress<'a> {
     pub pass: usize,
     /// Units finished in this stage.
     pub completed: usize,
-    /// Total units, or None when not yet known.
+    /// Total units in this stage. Early [Stage::Page] events have no
+    /// total until pagination determines the number of physical pages.
     pub total: Option<usize>,
     /// Provisional page for a page event.
     pub page: Option<&'a Page>,

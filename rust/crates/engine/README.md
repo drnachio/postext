@@ -305,6 +305,8 @@ let catalog = Catalog::new(design.into());
 let markdown = Source::new("::::page{template=start}\n# Oak\n\nA single tree.\n::::");
 let chapter = Parser::new().read(0, &markdown, &Setting::Null)?;
 let pages = chapter.composed_pages(&markdown)?;
+let first = chapter.page_sources(&markdown).next().transpose()?.unwrap();
+assert_eq!(first, pages[0]);
 assert!(catalog.check_slots(&pages)?.is_empty());
 let page = &pages[0];
 assert_eq!(&*markdown.slice(page.fence.at("template").bytes())?, "start");
@@ -317,7 +319,8 @@ assert_eq!(&*chapter.block(first).unwrap().text.value, "A single tree.");
 ```
 
 Pass the original source, including any front matter, to
-`composed_pages`. Every diagnostic provides both UTF-8 bytes and
+`composed_pages`. To inspect one page at a time use `page_sources` and
+stop after the desired fence. Every diagnostic provides both UTF-8 bytes and
 UTF-16 units. Use `Parser::fragment` for standalone Markdown without
 front matter extraction. Check `Catalog::check_looks` separately for
 unknown appearance names. Pass an entire chapter to `check_slots`
@@ -421,6 +424,40 @@ before publishing. A specialized block can still produce a diagnostic and
 a source representation. Full placement of notes, diagrams, equations,
 scores and some custom layouts is under development. The migration
 conformance report lists the exact fields and projects compared.
+
+### Receive pages during composition
+
+The first page can arrive while later paragraphs are still being measured.
+In a book starting with independent template sheets, each completed page
+can be displayed immediately. The callback has `total == None` until
+pagination determines the page count. A spread, regular flowing text,
+continuation, or visible running field containing `{pageCount}` can end
+early delivery. Parsing, resource setup and the publication outline still
+precede the first page.
+
+```rust
+use postext_engine::{CancellationToken, Page, Result, Session, Snapshot};
+
+fn show_opening(
+    session: &mut Session,
+    cancel: &CancellationToken,
+    mut show: impl FnMut(usize, Page),
+) -> Result<Snapshot> {
+    session.compose_with(cancel, |event| {
+        if let Some(page) = event.page {
+            if page.index < 2 {
+                show(event.pass, page.clone());
+            }
+        }
+    })
+}
+```
+
+A page clone shares its geometry and glyph storage. Key provisional
+content by pass and physical page index. Replace it on a later pass,
+keep the returned snapshot on success and restore the old snapshot on
+cancellation. Progress within measurement and pagination is independent
+of the count of pages already displayed.
 
 ## Read a PVDT v1 archive
 

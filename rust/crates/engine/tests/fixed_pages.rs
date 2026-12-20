@@ -385,3 +385,97 @@ fn a_cancelled_sheet_replay_cannot_publish_new_offsets_or_geometry() {
     assert_eq!(change.reflow, Reflow::Region);
     assert!(change.snapshot.pages().eq(engine().compose(change.snapshot.document()).unwrap().pages()));
 }
+
+fn streamed_fixture(field: &str, hide: bool) -> Document {
+    let source = "::::page{template=p}\n# Island\n::::\n::::page{template=p}\nStill here.\n::::\n\nOrdinary text.";
+    Document::book(
+        "Atlas",
+        "en",
+        vec![Chapter::new("x.md", "Demo", source)],
+        json!({
+            "pageTemplates":[{"id":"p","frames":[body()]}],
+            "header":{"enabled":true,"elements":[{"id":"title","kind":"text","content":field,"hideOnFirstPage":hide}]},
+            "footer":{"elements":[]},
+            "layout":{"layoutType":"single"}
+        }),
+    )
+    .unwrap()
+}
+fn header(p: &Page) -> &str {
+    p.decorations
+        .iter()
+        .find_map(|d| match d {
+            postext_engine::vdt::Decoration::Text(l) => Some(l.line.text.as_ref()),
+            _ => None,
+        })
+        .unwrap_or_default()
+}
+
+#[test]
+fn template_prefix_delivers_complete_pages_once_before_the_rest_of_the_book() {
+    use postext_engine::{CancellationToken, Stage};
+    let mut paginating = false;
+    let mut shown = vec![];
+    let doc = streamed_fixture("{h1} {pageNumber}", false);
+    let view = engine()
+        .compose_with(&doc, &CancellationToken::new(), |event| {
+            paginating |= event.stage == Stage::Paginate;
+            if let Some(page) = event.page {
+                assert_eq!(paginating, page.index >= 2);
+                assert_eq!(event.total, paginating.then_some(3));
+                assert_eq!(event.completed, shown.len() + 1);
+                assert_eq!(page.index, shown.len());
+                shown.push(page.clone());
+            }
+        })
+        .unwrap();
+    assert_eq!(shown.len(), 3);
+    assert!(shown.iter().eq(view.pages()));
+    for (i, p) in shown.iter().enumerate() {
+        assert_eq!(header(p), format!("Island {}", i + 1));
+        assert!(std::sync::Arc::ptr_eq(&p.fragments, &view.page(i).unwrap().fragments));
+    }
+}
+
+#[test]
+fn a_running_total_defers_delivery_from_the_first_dependent_page() {
+    use postext_engine::CancellationToken;
+    for hide in [true, false] {
+        let doc = streamed_fixture("{pageNumber} / {pageCount}", hide);
+        let mut totals = vec![];
+        let view = engine()
+            .compose_with(&doc, &CancellationToken::new(), |event| {
+                if event.page.is_some() {
+                    totals.push(event.total);
+                }
+            })
+            .unwrap();
+        assert_eq!(totals, [(!hide).then_some(3), Some(3), Some(3)]);
+        assert_eq!(header(first(&view)), if hide { "" } else { "1 / 3" });
+        assert_eq!(header(view.page(1).unwrap()), "2 / 3");
+        assert_eq!(header(view.page(2).unwrap()), "3 / 3");
+    }
+}
+
+#[test]
+fn cancelling_at_the_first_sheet_stops_before_pagination_and_keeps_the_snapshot() {
+    use postext_engine::{CancellationToken, Error, Stage};
+    let doc = streamed_fixture("{h1}", false);
+    let mut s = engine().session(doc).unwrap();
+    let before = s.compose().unwrap().retain_page(0).unwrap();
+    let token = CancellationToken::new();
+    let mut stages = vec![];
+    let result = s.compose_with(&token, |event| {
+        stages.push(event.stage);
+        if let Some(page) = event.page {
+            assert_eq!(page.index, 0);
+            assert!(event.total.is_none());
+            token.cancel();
+        }
+    });
+    assert!(matches!(result, Err(Error::Cancelled)));
+    assert!(stages.contains(&Stage::Page));
+    assert!(!stages.contains(&Stage::Paginate));
+    assert!(!stages.contains(&Stage::Complete));
+    assert!(std::sync::Arc::ptr_eq(&before, &s.snapshot().unwrap().retain_page(0).unwrap()));
+}

@@ -5,7 +5,9 @@ mod bands;
 pub(super) mod fixed;
 mod floats;
 mod notes;
+mod pages;
 mod panels;
+pub(super) use pages::Pages;
 mod region;
 pub(super) use region::isolated_page;
 
@@ -534,40 +536,32 @@ pub(super) fn paginate(
     }
     let count =
         placed.slices.last().map_or(1, |s| s.page + 1).max(placed.fixed.last_key_value().map_or(0, |(&k, _)| k + 1));
-    let mut pages = Vec::with_capacity(count);
-    let mut from = 0;
-    let mut number_at = style.first_number;
-    // The first page of a journal article can continue a volume's folios.
-    // An authored start, the historical pin and page directives take precedence.
-    if number_at == 1
-        && plan.styles.settings["page"]["pageNumbering"]["fromArticle"] != false
-        && let Some(chapter) = plan.chapters.first()
+    let mut pages = work.pages.take().unwrap_or_else(|| Pages::new(plan));
+    let first = pages.ready.len();
+    if first > count
+        || placed.slices.first().is_some_and(|s| s.page < first)
+        || placed.numbers.first_key_value().is_some_and(|(&p, _)| p < first)
     {
-        let value = &chapter.front.metadata["article"]["fpage"];
-        let number = value.as_i64().or_else(|| {
-            let digits = value.as_str()?.trim();
-            digits.bytes().all(|b| b.is_ascii_digit()).then(|| digits.parse::<i64>().ok()).flatten()
-        });
-        if let Some(n) = number.filter(|n| (1..=9_007_199_254_740_991).contains(n)) {
-            number_at = n
-        }
+        return Err(Error::Layout("invalidated template prefix".into()));
     }
-    let mut format: Arc<str> = style.numbering.as_str().into();
-    let mut heading = String::new();
-    let mut cache = furniture::Cache::default();
+    pages.ready.reserve(count - first);
+    let mut from = 0;
     job.send(Stage::Paginate, items.len(), Some(items.len()))?;
-    for index in 0..count {
+    for index in first..count {
         job.cancel.check()?;
         if let Some((n, f)) = placed.numbers.get(&index) {
-            number_at = *n;
-            format = f.as_str().into()
+            pages.number_at = *n;
+            pages.format = f.as_str().into()
         }
-        let label = number(number_at, &format);
-        let sheet = placed.fixed.get(&index).and_then(|&(i, n)| {
-            let Content::Control(Control::Sheets(set)) = &items[i].content else { return None };
-            set.pages.get(n)
-        });
-        let style = sheet.map_or(style, |s| &s.style);
+        if let Some(&(i, n)) = placed.fixed.get(&index) {
+            if placed.slices.get(from).is_some_and(|s| s.page == index) {
+                return Err(Error::Layout("float overlaps a reserved template sheet".into()));
+            }
+            let Content::Control(Control::Sheets(set)) = &items[i].content else { return Err(Error::InvalidPosition) };
+            let page = pages.sheet(&set.pages[n]);
+            pages.deliver(plan, worker, page, Some(count), job)?;
+            continue;
+        }
         let frames = style.frames(index, plan.styles.body.rtl);
         let mut fragments = vec![];
         let content = style.content_area(index);
@@ -577,7 +571,7 @@ pub(super) fn paginate(
             from += 1;
             let item = &items[s.item];
             if matches!(item.role, Role::Heading(1)) {
-                heading = plan.chapters[item.id.chapter].block(item.id.index).unwrap().text.value.to_string();
+                pages.heading = plan.chapters[item.id.chapter].block(item.id.index).unwrap().text.value.to_string();
             }
             let frame = bands.rect(s, item);
             let piece = fragment(&geometry, item, s, frame);
@@ -612,56 +606,17 @@ pub(super) fn paginate(
             }
             bands.push(&geometry, item, s, piece, &mut fragments);
         }
-        let mut columns = bands.finish();
+        let columns = bands.finish();
         let areas = notes::finish(plan.styles, &columns, &mut fragments);
-        if let Some(leaf) = sheet {
-            if !fragments.is_empty() {
-                return Err(Error::Layout("float overlaps a reserved template sheet".into()));
-            }
-            columns = leaf.columns.clone();
-            for f in leaf.fragments.iter().filter(|f| matches!(f.role, Role::Heading(1))) {
-                heading = plan.chapters[f.block.chapter].block(f.block.index).unwrap().text.value.to_string();
-            }
+        let mut page = pages.build(style, columns, fragments.into());
+        if !areas.is_empty() {
+            page.note_areas = areas.into();
         }
-        // An empty opening page preceding a plate is still a body
-        // page. Only a parity break inserts a blank into the book.
-        let role = if fragments.is_empty() && placed.parity_blanks.binary_search(&index).is_ok() {
-            PageRole::Blank
-        } else {
-            PageRole::Body
-        };
-        let mut page = Page {
-            index,
-            number: number_at,
-            label: label.into(),
-            number_format: format.clone(),
-            role,
-            composed: sheet.map(|leaf| leaf.info.clone()),
-            bounds: style.sheet(),
-            trim: style.trim(),
-            bleed: style.bleed(),
-            cut_lines: style.cut_lines.clone(),
-            content,
-            background: style.background,
-            columns,
-            fragments: sheet.map_or_else(|| fragments.into(), |s| s.fragments.clone()),
-            note_areas: areas.into(),
-            decorations: Arc::default(),
-            decoration_sources: Arc::default(),
-        };
-        // A parity blank has no body but still belongs to the master.
-        let mut pieces = cache.compose(plan, worker, &page, &heading, count)?;
-        for area in page.note_areas.iter() {
-            if let Some((rect, color)) = area.rule {
-                pieces.push((crate::vdt::Decoration::Fill(rect, color), crate::vdt::DecorationSource::NoteRule));
-            }
+        // A parity break is the only source of intentionally blank pages.
+        if page.fragments.is_empty() && placed.parity_blanks.binary_search(&index).is_ok() {
+            page.role = PageRole::Blank;
         }
-        let (items, sources): (Vec<_>, Vec<_>) = pieces.into_iter().unzip();
-        page.decorations = items.into();
-        page.decoration_sources = sources.into();
-        job.page(&page, Some(count))?;
-        pages.push(Arc::new(page));
-        number_at = number_at.saturating_add(1);
+        pages.deliver(plan, worker, page, Some(count), job)?;
     }
-    Ok(pages)
+    Ok(pages.ready)
 }

@@ -1,0 +1,139 @@
+//! The sheet stream and ordinary flow share folios, page construction,
+//! heading state and furniture. Retain the actual page sent to the
+//! application so pagination never builds or delivers it a second time.
+use super::{
+    Column, Composer, Content, Control, Error, Fragment, Item, Job, Page, PageRole, Plan, Result, Role, fixed::Sheet,
+    furniture, number,
+};
+use crate::PageStyle;
+use std::sync::Arc;
+
+pub(in crate::layout) struct Pages {
+    pub(super) ready: Vec<Arc<Page>>,
+    pub(super) heading: String,
+    pub(super) number_at: i64,
+    pub(super) format: Arc<str>,
+    cache: furniture::Cache,
+}
+
+impl Pages {
+    pub(in crate::layout) fn new(plan: &Plan<'_>) -> Self {
+        let style = &plan.styles.page;
+        let mut number_at = style.first_number;
+        // The first page of a journal article can continue a volume's folios.
+        // An authored start, the historical pin and page directives take precedence.
+        if number_at == 1
+            && plan.styles.settings["page"]["pageNumbering"]["fromArticle"] != false
+            && let Some(chapter) = plan.chapters.first()
+        {
+            let value = &chapter.front.metadata["article"]["fpage"];
+            let number = value.as_i64().or_else(|| {
+                let digits = value.as_str()?.trim();
+                digits.bytes().all(|b| b.is_ascii_digit()).then(|| digits.parse::<i64>().ok()).flatten()
+            });
+            if let Some(n) = number.filter(|n| (1..=9_007_199_254_740_991).contains(n)) {
+                number_at = n
+            }
+        }
+
+        Self {
+            ready: vec![],
+            heading: String::new(),
+            number_at,
+            format: style.numbering.as_str().into(),
+            cache: furniture::Cache::default(),
+        }
+    }
+
+    pub(in crate::layout) fn offer(
+        &mut self,
+        plan: &Plan<'_>,
+        worker: &mut Composer,
+        list: &[Item],
+        job: &mut Job<'_>,
+    ) -> Result<()> {
+        // Exactly one sheet per item, starting at book offset zero.
+        // Loose text, breaks, numbering changes, spreads and continuations
+        // close the prefix. They require the ordinary placement pass.
+        let index = self.ready.len();
+        if list.len() != index + 1 {
+            return Ok(());
+        }
+        let Content::Control(Control::Sheets(set)) = &list[index].content else { return Ok(()) };
+        let [leaf] = set.pages.as_slice() else { return Ok(()) };
+        if set.spread {
+            return Ok(());
+        }
+        if index >= plan.max_pages {
+            return Err(Error::Limit("pages"));
+        }
+        let page = self.sheet(leaf);
+        if [true, false].into_iter().any(|header| {
+            furniture::slots(plan.styles, &page, header).any(|s| {
+                let v = s.definition;
+                v["kind"] == "text" && v["content"].as_str().is_some_and(|s| s.contains("{pageCount}"))
+            })
+        }) {
+            return Ok(());
+        }
+        self.deliver(plan, worker, page, None, job)
+    }
+    pub(super) fn build(&self, style: &PageStyle, columns: Arc<[Column]>, fragments: Arc<[Fragment]>) -> Page {
+        let index = self.ready.len();
+        Page {
+            index,
+            number: self.number_at,
+            label: number(self.number_at, &self.format).into(),
+            number_format: self.format.clone(),
+            role: PageRole::Body,
+            composed: None,
+            bounds: style.sheet(),
+            trim: style.trim(),
+            bleed: style.bleed(),
+            cut_lines: style.cut_lines.clone(),
+            content: style.content_area(index),
+            background: style.background,
+            columns,
+            fragments,
+            note_areas: Arc::default(),
+            decorations: Arc::default(),
+            decoration_sources: Arc::default(),
+        }
+    }
+
+    pub(super) fn sheet(&self, leaf: &Sheet) -> Page {
+        let mut page = self.build(&leaf.style, leaf.columns.clone(), leaf.fragments.clone());
+        page.composed = Some(leaf.info.clone());
+        page
+    }
+
+    pub(super) fn deliver(
+        &mut self,
+        plan: &Plan<'_>,
+        worker: &mut Composer,
+        mut page: Page,
+        total: Option<usize>,
+        job: &mut Job<'_>,
+    ) -> Result<()> {
+        if page.composed.is_some()
+            && let Some(f) = page.fragments.iter().rev().find(|f| matches!(f.role, Role::Heading(1)))
+        {
+            self.heading = plan.chapters[f.block.chapter].block(f.block.index).unwrap().text.value.to_string();
+        }
+        // A parity blank has no body but still belongs to the master.
+        let mut pieces = self.cache.compose(plan, worker, &page, &self.heading, total.unwrap_or_default())?;
+        for area in page.note_areas.iter() {
+            if let Some((rect, color)) = area.rule {
+                pieces.push((crate::vdt::Decoration::Fill(rect, color), crate::vdt::DecorationSource::NoteRule));
+            }
+        }
+        let (items, sources): (Vec<_>, Vec<_>) = pieces.into_iter().unzip();
+        page.decorations = items.into();
+        page.decoration_sources = sources.into();
+
+        job.page(&page, total)?;
+        self.ready.push(Arc::new(page));
+        self.number_at = self.number_at.saturating_add(1);
+        Ok(())
+    }
+}

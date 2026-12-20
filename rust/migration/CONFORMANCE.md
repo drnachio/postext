@@ -3403,3 +3403,15 @@ cd rust
 cargo test --locked -p postext-engine --no-default-features \
   --lib --test edits --test fixed_pages --test composed
 ```
+
+### Progressive page delivery on the same publication
+
+With the early delivery path enabled, the 82 source documents and
+92 story cases still match their pinned reference fields. Both 61-case
+layout captures are byte-identical to their pre-streaming native results.
+`fixed_pages` also checks running chapter headings and folios across a
+mixed stream, a hidden or visible total field, page order, shared fragment
+storage and cancellation before ordinary pagination. Each timing run
+retains a clone of the first physical page for equality after commit and
+checks the order and total of every page delivered. The 101-sample
+[initial control](baseline/composed/progress.ndjson) comes from fc5b5bf23.

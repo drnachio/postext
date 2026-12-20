@@ -388,36 +388,48 @@ impl ParsedChapter {
     /// same source revision used for parsing. Ordinary chapters allocate
     /// no page index. Ranges include the original front matter offset.
     pub fn composed_pages(&self, source: &Source) -> Result<Vec<PageSource>> {
-        let mut pages = vec![];
+        self.page_sources(source).collect()
+    }
+
+    /// Read one authored page or spread at a time in source order using
+    /// the same chapter revision. The iterator stores only the active
+    /// container's block index and can be dropped after any page.
+    pub fn page_sources<'a>(&'a self, source: &'a Source) -> impl Iterator<Item = Result<PageSource>> + 'a {
         let mut reader = Reader { chapter: self, source, first: 0, items: vec![] };
+        let mut blocks = self.blocks().enumerate();
         let mut stack = vec![];
-        for (k, b) in self.blocks().enumerate() {
-            if reader.items.is_empty() {
-                if !matches!(&b.kind,BlockKind::Begin(s) if &**s=="composedPage") {
-                    continue;
-                }
-                reader.first = k;
-            }
-            reader.items.push((b, k));
-            match &b.kind {
-                BlockKind::Begin(_) => stack.push(k - reader.first),
-                BlockKind::End(_) => {
-                    let at = stack.pop().ok_or(Error::InvalidPosition)?;
-                    reader.items[at].1 = k;
-                    if stack.is_empty() {
-                        pages.push(reader.read(pages.len())?);
-                        reader.items.clear();
+        let mut index = 0;
+        std::iter::from_fn(move || {
+            reader.items.clear();
+            for (k, b) in blocks.by_ref() {
+                if reader.items.is_empty() {
+                    if !matches!(&b.kind,BlockKind::Begin(s) if &**s=="composedPage") {
+                        continue;
                     }
+                    reader.first = k;
                 }
-                _ => (),
+                reader.items.push((b, k));
+                match &b.kind {
+                    BlockKind::Begin(_) => stack.push(k - reader.first),
+                    BlockKind::End(_) => {
+                        let Some(at) = stack.pop() else { return Some(Err(Error::InvalidPosition)) };
+                        reader.items[at].1 = k;
+                        if stack.is_empty() {
+                            break;
+                        }
+                    }
+                    _ => (),
+                }
             }
-        }
-        if !reader.items.is_empty() {
-            for at in stack {
+            if reader.items.is_empty() {
+                return None;
+            }
+            for at in stack.drain(..) {
                 reader.items[at].1 = self.len() - 1;
             }
-            pages.push(reader.read(pages.len())?);
-        }
-        Ok(pages)
+            let page = reader.read(index);
+            index += 1;
+            Some(page)
+        })
     }
 }

@@ -125,31 +125,61 @@ impl Prepared {
     }
 }
 
-pub(in crate::layout) fn prepare(
-    plan: &Plan<'_>,
+// Keep warnings from the chapter-wide design checks in their original
+// order while admitting only one sheet into the measurement pipeline.
+pub(in crate::layout) struct SourcePages<'a, I> {
+    plan: &'a Plan<'a>,
     chapter: usize,
-    diagnostics: &mut Vec<Diagnostic>,
-    job: &Job<'_>,
-) -> Result<BTreeMap<usize, Prepared>> {
-    let mut result = BTreeMap::new();
+    first_unread: usize,
+    pages: I,
+    checks: crate::composed::SlotChecks<'a>,
+    looks: Vec<&'a str>,
+    before: usize,
+}
+
+pub(in crate::layout) fn prepare<'a>(
+    plan: &'a Plan<'a>,
+    chapter: usize,
+    before: usize,
+) -> Result<SourcePages<'a, impl Iterator<Item = Result<PageSource>> + 'a>> {
     let parsed = &plan.chapters[chapter];
     let input = &plan.doc.chapter(chapter).ok_or(Error::InvalidPosition)?.source;
-    let pages = parsed.composed_pages(input)?;
-    if pages.is_empty() {
-        return Ok(result);
-    }
-    let catalog = plan.styles.templates();
-    for issue in catalog.check_slots(&pages)?.into_iter().chain(catalog.check_looks(&pages)) {
-        diagnostics.push(
-            Diagnostic::warning(issue.kind(), format!("{} in page template {}", issue.kind(), issue.template))
-                .at(issue.range),
-        );
-    }
-    for source in pages {
-        job.cancel.check()?;
-        if let Some(assignment) = catalog.plan(parsed, &source)? {
-            result.insert(source.blocks.start, Prepared::new(plan, chapter, source, assignment)?);
+    Ok(SourcePages {
+        plan,
+        chapter,
+        first_unread: 0,
+        pages: parsed.page_sources(input),
+        checks: Default::default(),
+        looks: plan.styles.templates().known_looks(),
+        before,
+    })
+}
+
+impl<I: Iterator<Item = Result<PageSource>>> SourcePages<'_, I> {
+    pub fn at(&mut self, index: usize, block: &crate::Block) -> Result<Option<Prepared>> {
+        if index < self.first_unread || !matches!(&block.kind,crate::BlockKind::Begin(s) if &**s=="composedPage") {
+            return Ok(None);
         }
+        let source = self.pages.next().ok_or(Error::InvalidPosition)??;
+        if source.blocks.start != index {
+            return Err(Error::InvalidPosition);
+        }
+        self.first_unread = source.blocks.end;
+        let catalog = self.plan.styles.templates();
+        self.checks.visit(catalog, &source, Some(&self.looks))?;
+        let parsed = &self.plan.chapters[self.chapter];
+        let Some(assignment) = catalog.plan(parsed, &source)? else { return Ok(None) };
+        Prepared::new(self.plan, self.chapter, source, assignment).map(Some)
     }
-    Ok(result)
+
+    pub fn finish(self, diagnostics: &mut Vec<Diagnostic>) {
+        if self.checks.slots.is_empty() && self.checks.looks.is_empty() {
+            return;
+        }
+        let warnings = self.checks.slots.into_iter().chain(self.checks.looks).map(|issue| {
+            Diagnostic::warning(issue.kind(), format!("{} in page template {}", issue.kind(), issue.template))
+                .at(issue.range)
+        });
+        diagnostics.splice(self.before..self.before, warnings);
+    }
 }
