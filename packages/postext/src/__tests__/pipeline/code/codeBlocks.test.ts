@@ -467,6 +467,14 @@ describe('code listings: syntax colouring', () => {
     expect(py[1]![0]).toEqual({ text: 'y"""', token: 'string' });
   });
 
+  it('keeps supplementary characters whole in an unfinished HTML or XML tag', () => {
+    for (const language of ['html', 'xml']) {
+      expect(kinds('<a 👋𐐷', language)).toEqual([
+        ['punctuation', '<'], ['keyword', 'a'], ['punctuation', '👋'], ['punctuation', '𐐷'],
+      ]);
+    }
+  });
+
   it('reads json, css, html, markdown and sql', () => {
     expect(kinds('{"a": 1, "b": true}', 'json')).toEqual(expect.arrayContaining([['variable', '"a"'], ['number', '1'], ['number', 'true']]));
     expect(kinds('a { color: #fff; }', 'css')).toEqual(expect.arrayContaining([['type', 'a'], ['variable', 'color'], ['number', '#fff']]));

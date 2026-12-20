@@ -314,7 +314,7 @@ function markupTokens(code: string): CodeToken[] {
       push(tag[0].slice(lead.length), lead === '<!' || lead === '<?' ? 'meta' : 'keyword');
       at += tag[0].length;
       // Attributes up to the tag's end.
-      const attr = /\s+|[A-Za-z_:][\w:.-]*|=|"[^"]*"?|'[^']*'?|\/?>|\?>|[^\s>]/y;
+      const attr = /\s+|[A-Za-z_:][\w:.-]*|=|"[^"]*"?|'[^']*'?|\/?>|\?>|[^\s>]/uy;
       while (at < code.length) {
         attr.lastIndex = at;
         const m = attr.exec(code);

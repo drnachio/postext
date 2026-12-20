@@ -1600,3 +1600,20 @@ HTML retain the listing title and exclude the gutter from selectable
 text. The tagged PDF structure treats generated numbers and wrap signs
 as artifacts. No claim about token classification, code callouts,
 vertical listings or pixel identity follows from the line projection.
+### Syntax highlighting and UTF-16 boundaries
+
+The original 595-case [host control](./code-tokens.mjs) remains the
+reference recorded in [the baseline](./BENCHMARKS.md). In #2460, the
+HTML attribute scanner produced separate punctuation tokens for the
+two halves of a supplementary character. This makes encoding an
+individual run lossy. The corrected host uses Unicode matching on that
+single fallback. Only records 375 and 400 change. Joining adjacent
+high- and low-surrogate punctuation tokens in the original accounts for
+the entire difference. The corrected stream has 270,898 bytes and
+SHA-256 `a5c7907f684bcd1c2d7bd28469e55d14e06d24d845b19987b4823b905841ddfe`.
+
+Extending the same seeded generator from 48 to 1,500 cases per language
+produces 15,115 records. Exactly 97 pairs in 75 HTML cases need that
+join. All other fields, text, line breaks and classifications agree.
+The regression test also covers XML and consecutive supplementary
+scalars. Retain the distinct pre-fix control when checking a new scanner.
