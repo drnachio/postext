@@ -3,7 +3,8 @@
 //! slices. A worker can set many paragraphs without reopening its fonts.
 mod capitals;
 mod chip;
-pub use chip::Chip;
+mod swatch;
+pub use chip::{Chip, InlineBoxKind};
 mod cjk;
 mod equation;
 pub use equation::{Equation, EquationGlyph};

@@ -10,9 +10,9 @@ use super::classes::{
 };
 use super::punct::{CjkCompositionCfg, CjkHanging, CjkParaStartBracket, PunctSide, may_hang};
 use super::units::{
-    CjkDashMetrics, CjkSpanIn, CjkUnit, ORIENT_SIDEWAYS, ORIENT_TCY, ORIENT_UPRIGHT, UFLAG_AKI, UFLAG_AUTO,
-    UFLAG_FIRST_CJK, UFLAG_GLUE_BEFORE, UFLAG_HAS_PLACE, UFLAG_HAS_SCALE, UFLAG_HAS_SHIFT, UFLAG_LAST_CJK, UFLAG_RUN,
-    UFLAG_SOLID, UFLAG_URL, UFLAG_ZWSP_BEFORE, UnitKind, is_mark_unit,
+    CjkDashMetrics, CjkSpanIn, CjkUnit, ORIENT_SIDEWAYS, ORIENT_TCY, ORIENT_UPRIGHT, UFLAG_AKI, UFLAG_ATOMIC,
+    UFLAG_AUTO, UFLAG_FIRST_CJK, UFLAG_GLUE_BEFORE, UFLAG_HAS_PLACE, UFLAG_HAS_SCALE, UFLAG_HAS_SHIFT, UFLAG_LAST_CJK,
+    UFLAG_RUN, UFLAG_SOLID, UFLAG_URL, UFLAG_ZWSP_BEFORE, UnitKind, is_mark_unit,
 };
 
 pub const FIT_EPS: f64 = 1e-6;
@@ -1138,7 +1138,7 @@ pub fn compose_all_lines(
             width: f64,
             t_opt: Option<f64>,
         ) {
-            let mergeable = !u.flag(UFLAG_RUN)
+            let mergeable = !u.flag(UFLAG_RUN | UFLAG_ATOMIC)
                 && u.graphemes == 1
                 && !(u.punct.valid && u.punct.cut() > 0.0)
                 && !u.flag(UFLAG_HAS_PLACE)
@@ -1234,7 +1234,7 @@ pub fn compose_all_lines(
                 continue;
             }
 
-            let gap = if tracking > 0.0 && bufs.stretches[j] != 0 { tracking } else { 0.0 };
+            let gap = if tracking > 0.0 && bufs.stretches[j] != 0 && !u.flag(UFLAG_ATOMIC) { tracking } else { 0.0 };
             if u.flag(UFLAG_HAS_PLACE) && u.graphemes == 2 {
                 let cell = u.width / 2.0;
                 let (f0, t0, i0, sc0, sh0) = make_text_seg_flags_and_vals(spans, &u, None, 0, false);

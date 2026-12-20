@@ -4617,3 +4617,10 @@ in ms are p50 / p95 / p99 across 101 timed compositions.
 
 The Rust run has zero advance for these objects and fewer lines in
 the wrapped case. Compare costs only with that limitation in view.
+
+With [native color boxes](results/composed/swatch-rust.ndjson) all
+30 controls match. Attached runs measure .0258 / .0278 / .0327 ms
+(390 requests for 73,088 bytes at p50), rounded .0230 / .0299 /
+.0635 ms (422 / 76,093) and wrapped .0594 / .0694 / .0996 ms
+(630 / 176,529). The extra requests include retained vector geometry.
+These local composition measurements exclude rasterization.

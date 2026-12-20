@@ -398,3 +398,33 @@ fn a_capital_can_change_utf8_length_without_moving_an_editor_position() {
     assert_eq!(view.highlights(&[selection]).unwrap().len(), 1);
     assert_eq!(lines.next().unwrap().1.text(), "One more line.");
 }
+
+#[test]
+fn inline_samples_keep_their_advance_between_ideographs_in_either_axis() {
+    let source = "先生:swatch{color=#c13 size=16px gap=4px}本と私";
+    let p = Document::markdown(source).parse(0).unwrap();
+    let mut c = composer();
+    for mode in ["horizontal-tb", "vertical-rl"] {
+        let styles=Styles::resolve(&json!({"bodyText":{"fontFamily":"Noto","fontSize":{"unit":"px","value":10},"firstLineIndent":{"unit":"px","value":0}},
+           "layout":{"writingMode":mode},"cjk":{"punctuationWidth":"fullwidth","trimLineStart":false,"compressAdjacent":false,"lineBreak":"gb"}}),"zh-TW").unwrap();
+        let set = c.paragraph(p.block(0).unwrap(), &styles.body, 41.).unwrap();
+        let l = &set.lines[0];
+        let r = l.runs.iter().find(|r| r.chip.is_some()).expect("inline color");
+        assert_eq!(r.advance, 20., "{mode}");
+        assert_eq!(&*l.text, "先生\u{2064}");
+        assert_eq!(l.missing_glyphs(), 0);
+        let b = r.ink.unwrap();
+        assert_eq!((b.width, b.height), (16., 16.));
+    }
+}
+
+#[test]
+fn a_rtl_color_sample_places_the_gap_on_the_physical_left() {
+    let p = Document::markdown("سلام :swatch{color=#abc size=15px gap=5px} سلام").parse(0).unwrap();
+    let style = Styles::resolve(&json!({"direction":"rtl","bodyText":{"fontFamily":"Amiri"}}), "ar").unwrap();
+    let set = composer().paragraph(p.block(0).unwrap(), &style.body, 1200.).unwrap();
+    let r = set.lines[0].runs.iter().find(|r| r.chip.is_some()).unwrap();
+    let c = r.chip.as_ref().unwrap();
+    assert_eq!((c.left, c.right), (5., 0.));
+    assert!((r.ink.unwrap().x - r.start - 5.).abs() < 1e-8);
+}

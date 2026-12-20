@@ -498,7 +498,11 @@ impl Ink {
                 };
                 let metrics =
                     worker.fonts().get(part.font).ok_or_else(|| Error::InvalidFont("glyph run face".into()))?.metrics();
-                if let Some(chip) = &run.chip {
+                if let Some(chip) = &mut run.chip {
+                    if chip.kind == super::InlineBoxKind::Swatch && p.level & 1 == 1 && chip.right > 0. {
+                        let square = Arc::make_mut(chip);
+                        std::mem::swap(&mut square.left, &mut square.right);
+                    }
                     run.ink = Some(chip.placement(run.start, baseline, vertical).bounds(chip.bounds()));
                 } else if let Some(eq) = &run.equation {
                     run.color = style.math.color.unwrap_or(color);

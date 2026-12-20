@@ -96,3 +96,62 @@ fn repeated_labels_share_shaping_and_keep_different_field_names() {
     assert_eq!(chips[2].field.as_deref(), Some("x"));
     assert!(std::sync::Arc::ptr_eq(&chips[0].label.as_ref().unwrap().line, &chips[1].label.as_ref().unwrap().line));
 }
+
+#[test]
+fn named_samples_replay_only_vector_ink_and_select_the_unchanged_directive() {
+    use postext_engine::{Brush, Color, InlineBoxKind};
+    let text = r#"Échantillon :swatch{color="sea" size=9pt radius=24px gap=4px border="2px ink"} bleu"#;
+    let mut engine = Engine::new();
+    engine.register_font("EB Garamond", FONT).unwrap();
+    let doc = Document::book(
+        "Palette",
+        "fr",
+        vec![Chapter::new("source.md", "", text)],
+        json!({"colorPalette":[{"id":"sea","value":{"hex":"#1582c5"}},{"id":"ink","value":{"hex":"#092132"}}]}),
+    )
+    .unwrap();
+    let v = engine.compose(&doc).unwrap();
+    let l = v.page(0).unwrap().lines().next().unwrap().1;
+    let r = l.line.runs.iter().find(|r| r.chip.is_some()).unwrap();
+    let c = r.chip.as_ref().unwrap();
+    assert_eq!(c.kind, InlineBoxKind::Swatch);
+    assert_eq!((c.width, c.radius, c.border, c.right), (37.5, 18.75, 2., 4.));
+    assert_eq!(r.advance, 41.5);
+    assert!(c.field.is_none() && c.label.is_none());
+    assert_eq!(l.line.missing_glyphs(), 0);
+    let from = text.find(':').unwrap();
+    let to = text.find('}').unwrap() + 1;
+    let rects = v.highlights(&[Selection::new(Position::new(0, from), Position::new(0, to))]).unwrap();
+    assert_eq!(rects.len(), 1);
+    assert_eq!(rects[0].source.bytes(), from..to);
+    assert!((rects[0].bounds.width - 41.5).abs() < 1e-8);
+    let mut colors = vec![];
+    v.paint(0, None, |cmd| {
+        match cmd {
+            Command::Glyphs(g) => assert!(!g.text.contains('\u{2064}')),
+            Command::Path(_, Brush::Fill(c, _) | Brush::Stroke(c, _)) => colors.push(c),
+            _ => (),
+        }
+        Ok(())
+    })
+    .unwrap();
+    assert!(colors.windows(2).any(|p| p == [Color::rgb(21, 130, 197), Color::rgb(9, 33, 50)]), "{colors:?}");
+}
+
+#[test]
+fn unresolved_swatches_keep_the_box_and_invalid_directives_remain_literal() {
+    use postext_engine::Color;
+    let v = view(
+        r#":swatch{color=missing size=0.1px border=5px}:swatch{color=#c13a size=8px border=none}:swatch{color="rgba(200, 21, 33, 0.4)"} :swatch{size=2px} :swatch{color=""}"#,
+        json!([]),
+    );
+    let page = v.page(0).unwrap();
+    let boxes: Vec<_> = page.lines().flat_map(|(_, l)| l.line.runs.iter().filter_map(|r| r.chip.as_deref())).collect();
+    assert_eq!(boxes.len(), 3);
+    assert_eq!((boxes[0].width, boxes[0].border, boxes[0].background), (1., 0.5, Color::CLEAR));
+    assert_eq!((boxes[1].background, boxes[1].border), (Color { a: 170, ..Color::rgb(204, 17, 51) }, 0.));
+    assert_eq!(boxes[2].background, Color { a: 102, ..Color::rgb(200, 21, 33) });
+    let text: String = page.lines().map(|(_, l)| l.text()).collect();
+    assert!(text.contains(":swatch{size=2px}"), "{text}");
+    assert!(text.contains(r#":swatch{color=""}"#), "{text}");
+}

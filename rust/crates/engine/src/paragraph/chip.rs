@@ -10,10 +10,22 @@ use crate::{
 use serde_json::Value;
 use std::sync::Arc;
 
+/// Semantic role of an atomic inline box.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum InlineBoxKind {
+    /// Typeset label or interactive field.
+    Label,
+    /// Inline color sample.
+    Swatch,
+}
+
 /// One measured inline box. All dimensions use document pixels. The
 /// containing run advances by both margins plus the outer box width.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Chip {
+    /// Kind of content represented by this box.
+    pub kind: InlineBoxKind,
     pub(crate) outline: Arc<[crate::PathElement]>,
     /// Resolved style identifier.
     pub style: Arc<str>,
@@ -133,6 +145,7 @@ impl Composer {
         }
         let radius = length("borderRadius", 0.3 * size).min((ascent + descent).min(width) * 0.5);
         Ok(Chip {
+            kind: InlineBoxKind::Label,
             outline: crate::paint::rounded(crate::Rect::new(0., 0., width, ascent + descent), radius, border),
             style: v["id"].as_str().unwrap_or("").into(),
             field,
@@ -158,18 +171,22 @@ impl Composer {
     }
     pub(super) fn chips(&mut self, text: &Text, style: &ParagraphStyle) -> Result<Vec<(usize, Arc<Chip>)>> {
         let mut chips = vec![];
-        if text.value.contains('\u{e1a0}') {
+        if text.value.contains(['\u{e1a0}', '\u{2064}']) {
             // Labels often repeat within exercise sheets. Neighbour-
             // dependent gaps are applied later with Arc::make_mut.
             let mut labels = std::collections::BTreeMap::new();
             for s in text.spans.iter() {
                 if let Inline::Object(name, label) = &s.role
-                    && name.as_ref() == "chip"
+                    && matches!(name.as_ref(), "chip" | "swatch")
                 {
-                    let key = (&s.attrs, label.as_ref(), s.marks.bold, s.marks.italic);
+                    let key = (name.as_ref(), &s.attrs, label.as_ref(), s.marks.bold, s.marks.italic);
                     let value = match labels.entry(key) {
                         std::collections::btree_map::Entry::Vacant(slot) => {
-                            slot.insert(Arc::new(self.chip(s, label, style)?))
+                            slot.insert(Arc::new(if name.as_ref() == "swatch" {
+                                super::swatch::sample(s, style)
+                            } else {
+                                self.chip(s, label, style)?
+                            }))
                         }
                         std::collections::btree_map::Entry::Occupied(slot) => slot.into_mut(),
                     };
@@ -199,14 +216,24 @@ impl Input {
         }
         for i in 0..self.chips.len() {
             let pos = self.chips[i].0 as usize;
+            if self.chips[i].1.kind == InlineBoxKind::Swatch {
+                continue;
+            }
             let gap = self.chips[i].1.gap;
             let short = (gap - space).max(0.);
             let space_at = |j| matches!(self.units.get(j), Some(32 | 160 | 8239));
-            if pos > 0 && space_at(pos - 1) && (i == 0 || self.chips[i - 1].0 as usize + 2 != pos) && short > 0. {
+            if pos > 0
+                && space_at(pos - 1)
+                && (i == 0
+                    || self.chips[i - 1].0 as usize + 2 != pos
+                    || self.chips[i - 1].1.kind != InlineBoxKind::Label)
+                && short > 0.
+            {
                 Arc::make_mut(&mut self.chips[i].1).left = short;
             }
             if space_at(pos + 1) {
-                if self.chips.get(i + 1).is_some_and(|(p, _)| *p as usize == pos + 2) {
+                if self.chips.get(i + 1).is_some_and(|(p, c)| *p as usize == pos + 2 && c.kind == InlineBoxKind::Label)
+                {
                     let share = (gap.max(self.chips[i + 1].1.gap) - space).max(0.) / 2.;
                     if share > 0. {
                         Arc::make_mut(&mut self.chips[i].1).right = share;

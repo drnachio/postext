@@ -183,6 +183,8 @@ pub struct ParagraphStyle {
     pub math: Arc<super::MathStyle>,
     /// Shared style catalog for inline boxes. An empty array keeps bare text.
     pub chip_styles: Arc<Value>,
+    /// Display colors keyed by palette ID. Press colors remain in the document.
+    pub palette: Arc<std::collections::BTreeMap<Arc<str>, Color>>,
     /// Apply length-preserving capitalization before measuring.
     pub uppercase: bool,
     /// Synthesize reduced capitals for lowercase letters.
@@ -314,6 +316,7 @@ impl ParagraphStyle {
             cjk: Arc::new(Value::Null),
             dpi: page.dpi,
             chip_styles: Arc::new(Value::Null),
+            palette: Arc::default(),
             math: Arc::default(),
             uppercase: v["textTransform"] == "uppercase",
             small_caps: v["smallCaps"] == true,

@@ -3646,3 +3646,25 @@ agrees on all projected checks. No previously green comparison kind
 in a case regressed. Objects still match in 46 of 61 cases. The
 isolated 91-paragraph gate still exposes the same list and pagination
 context differences documented above. No expected output was replaced.
+
+### Inline samples and complete named jump controls
+
+Run the [sample controls](BENCHMARKS.md#inline-swatches-2444-2474)
+plus `cargo test --locked -p postext-engine --test chips --test paragraph`
+from the Rust workspace for native geometry. The projection suite
+matches 30/30 on both reference hosts. Native checks exercise the
+fill and stroke, selection over the complete replacement, literal
+invalid syntax, missing inks, alpha and gap direction. An independent
+test with the Noto Serif JP subset caught vertical composition measuring
+the placeholder as text when the fixture font covered the ideographs.
+Both axes now use the same measured replacement width, including
+the trailing gap, before deciding the cut.
+
+Run the named continuation suite **without** `--authored`. All 25
+projections now match, including both IDML imports. No expectation
+changed. The 61-document run keeps 25 matches and 3,683 open comparisons
+with original registrations. With identical families there are 30
+matches and 1,867 open comparisons, including a complete match on
+`idml-reference-0`. Object geometry now agrees in 47 documents, with
+57 comparisons still open. Agreement on sampled text geometry alone
+does not establish print color or accessible export equivalence.

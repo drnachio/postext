@@ -584,7 +584,7 @@ impl Reader<'_, '_> {
                 self.object("\u{2063}", range, Inline::Reference(id), f, props);
             }
             "tab" => self.object("\t", range, Inline::Mark(name.into()), f, props),
-            "swatch" if blob.is_some() => {
+            "swatch" if text.is_none() && props.get("color").is_some_and(|s| !s.trim().is_empty()) => {
                 self.object("\u{2064}", range, Inline::Object(name.into(), "".into()), f, props)
             }
             "chip" | "conum" => self.object("\u{e1a0}", range, Inline::Object(name.into(), text?.into()), f, props),

@@ -174,7 +174,14 @@ pub(super) fn set(
         looseness: widths.looseness,
         label_length: 0,
     };
-    let count = cjk.compose(&mut worker.registry, &mut worker.words, &input.units, &spans, &params);
+    let count = cjk.compose_with_objects(
+        &mut worker.registry,
+        &mut worker.words,
+        &input.units,
+        &spans,
+        &params,
+        &input.advances,
+    );
     if count == 0 {
         return Ok(None);
     }

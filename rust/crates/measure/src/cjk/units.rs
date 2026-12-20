@@ -90,6 +90,8 @@ pub const UFLAG_HAS_PLACE: u16 = 1 << 10;
 pub const UFLAG_HAS_SCALE: u16 = 1 << 11;
 pub const UFLAG_HAS_SHIFT: u16 = 1 << 12;
 pub const UFLAG_URL: u16 = 1 << 13;
+/// An inline box owns its full advance, even on a justified line.
+pub(super) const UFLAG_ATOMIC: u16 = 1 << 14;
 
 pub const ORIENT_NONE: u8 = 0;
 pub const ORIENT_TCY: u8 = 1;
@@ -252,6 +254,41 @@ pub fn build_units(
     route: CjkRouteMode,
     units: &mut Vec<CjkUnit>,
 ) -> bool {
+    build_with_objects(
+        reg,
+        word_cache,
+        text,
+        spans,
+        fonts,
+        dash_metrics,
+        letter_spacing_px,
+        vertical,
+        vert_region,
+        upright_digits,
+        enclosed_as_cjk,
+        route,
+        units,
+        &[],
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(super) fn build_with_objects(
+    reg: &mut ShaperRegistry,
+    word_cache: &mut WordMeasureCache,
+    text: &[u16],
+    spans: &[CjkSpanIn],
+    fonts: &[FontSpec],
+    dash_metrics: &[CjkDashMetrics],
+    letter_spacing_px: f64,
+    vertical: bool,
+    vert_region: CjkRegion,
+    upright_digits: u8,
+    enclosed_as_cjk: bool,
+    route: CjkRouteMode,
+    units: &mut Vec<CjkUnit>,
+    objects: &[(u32, f64)],
+) -> bool {
     units.clear();
     let track1 = letter_spacing_px;
     let mut zwsp = false;
@@ -266,6 +303,46 @@ pub fn build_units(
         }
         let slot = usize::from(span.font_slot);
         let vert_em = dash_metrics.get(slot).map_or(16.0, |d| d.em);
+
+        // Match buildUnits.ts. A sample or label is one ideographic
+        // unit even if the current font maps its replacement character.
+        if !objects.is_empty()
+            && let Ok(i) = objects.binary_search_by_key(&span.start, |v| v.0)
+        {
+            let width = objects[i].1;
+            if s_len != 1 || !width.is_finite() || width < 0. {
+                return false;
+            }
+            let mut flags = UFLAG_ATOMIC | UFLAG_FIRST_CJK | UFLAG_LAST_CJK;
+            if zwsp {
+                flags |= UFLAG_ZWSP_BEFORE;
+            }
+            if wj {
+                flags |= UFLAG_GLUE_BEFORE;
+            }
+            units.push(CjkUnit {
+                kind: UnitKind::Text,
+                text_start: span.start,
+                text_len: 1,
+                width,
+                full_width: 0.,
+                graphemes: 1,
+                first: CjkClass::Ideograph,
+                last: CjkClass::Ideograph,
+                font_slot: span.font_slot,
+                orient: ORIENT_NONE,
+                span_idx: si as u32,
+                style_key: span.style_key,
+                flags,
+                place: [0.; 2],
+                scale: 0.,
+                shift: 0.,
+                punct: PunctBox::default(),
+            });
+            zwsp = false;
+            wj = false;
+            continue;
+        }
 
         // Oriented spans in vertical text (`:tcy`, `:upright`, `:sideways`).
         if vertical && span.orient != ORIENT_NONE {

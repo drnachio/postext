@@ -18,7 +18,7 @@ use self::layout::{
     paragraph_start_indent, title_breaks,
 };
 use self::punct::CjkCompositionCfg;
-use self::units::{CjkDashMetrics, CjkRouteMode, CjkSpanIn, CjkUnit, UnitKind, build_units, prepare_units};
+use self::units::{CjkDashMetrics, CjkRouteMode, CjkSpanIn, CjkUnit, UnitKind, build_with_objects, prepare_units};
 
 /// Sentinel returned when a paragraph has no non-space units (empty result).
 pub const CJK_EMPTY_SENTINEL: u32 = 0xFFFF_FFFF;
@@ -96,8 +96,23 @@ impl CjkComposer {
         spans: &[CjkSpanIn],
         params: &CjkParams<'_>,
     ) -> u32 {
+        self.compose_with_objects(reg, word_cache, text, spans, params, &[])
+    }
+
+    /// Compose with atomic inline boxes. Supply a sorted slice of
+    /// (UTF-16 start, advance in pixels) pairs. Each offset must start
+    /// a distinct one-unit span. Other spans use normal shaping.
+    pub fn compose_with_objects(
+        &mut self,
+        reg: &mut ShaperRegistry,
+        word_cache: &mut WordMeasureCache,
+        text: &[u16],
+        spans: &[CjkSpanIn],
+        params: &CjkParams<'_>,
+        objects: &[(u32, f64)],
+    ) -> u32 {
         let c = &params.composition;
-        let ok = build_units(
+        let ok = build_with_objects(
             reg,
             word_cache,
             text,
@@ -111,6 +126,7 @@ impl CjkComposer {
             c.enclosed_as_cjk,
             params.route,
             &mut self.units,
+            objects,
         );
         if !ok {
             return 0;

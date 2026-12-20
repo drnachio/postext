@@ -111,7 +111,11 @@ pub fn pixels(dimension: &Value, dpi: f64, em: f64) -> Result<f64> {
         .as_f64()
         .or_else(|| dimension["value"].as_f64())
         .ok_or_else(|| Error::Configuration("dimension needs a number".into()))?;
-    let result = match dimension["unit"].as_str().unwrap_or("px") {
+    length_px(n, dimension["unit"].as_str().unwrap_or("px"), dpi, em)
+}
+
+pub(crate) fn length_px(n: f64, unit: &str, dpi: f64, em: f64) -> Result<f64> {
+    let result = match unit {
         "px" => n,
         "pt" => n / 72.0 * dpi,
         "in" => n * dpi,
@@ -283,6 +287,15 @@ impl Styles {
         main.note_inline = full["footnotes"]["markerPosition"] == "inline";
         main.math = Arc::new(MathStyle::read(&full["math"])?);
         main.cjk = Arc::new(full["cjk"].clone());
+        let mut palette = BTreeMap::new();
+        for entry in array(&full["colorPalette"]) {
+            if let Some(id) = entry["id"].as_str()
+                && let Some(color) = entry["value"]["hex"].as_str().and_then(Color::from_hex)
+            {
+                palette.entry(Arc::from(id)).or_insert(color);
+            }
+        }
+        main.palette = Arc::new(palette);
         main.chip_styles = Arc::new(if config["chipStyles"].is_array() {
             config["chipStyles"].clone()
         } else {

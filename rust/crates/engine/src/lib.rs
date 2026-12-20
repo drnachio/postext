@@ -48,7 +48,7 @@ pub use numerals::format_numeral;
 pub use paint::{
     Brush, Command, DisplayList, EquationInk, GlyphCache, Group, Letters, Owner, Path, PathElement, Winding,
 };
-pub use paragraph::{Chip, Composer, Equation, Glyph, GlyphRun, Line, ListingLine, Measures, Paragraph};
+pub use paragraph::{Chip, Composer, Equation, Glyph, GlyphRun, InlineBoxKind, Line, ListingLine, Measures, Paragraph};
 pub use preflight::{PreflightIssue, PreflightOptions, PreflightReport};
 pub use project::{
     CONFIG_VERSION, Chapter, Document, FontVariant, Limits, OpenOptions, Resource, ResourceField, ResourceProvider,

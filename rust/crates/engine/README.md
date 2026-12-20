@@ -198,6 +198,13 @@ Use the cluster map to translate caret positions even when a capital
 uses fewer UTF-8 bytes than the original. A discretionary hyphen
 uses the full-size face and has no additional source extent.
 
+Inspect `GlyphRun::chip` for an atomic inline box. An
+`InlineBoxKind::Swatch` carries a square of resolved display color,
+its border and the gap in the current writing direction. The run
+advance includes the gap. `Chip::placement` maps its local ink box
+into the line. Paint the supplied paths once and retain the original
+source interval for selection. A swatch has no text field or label.
+
 `Languages::dictionary` gives raw Liang break positions in both text units.
 For full token and passage rules use `Languages::hyphenate`, with explicit
 `Hyphenation` limits, protected names and optional per-language exceptions.
