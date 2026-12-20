@@ -1581,3 +1581,27 @@ not retain any caller-owned data or grow the work space with the
 number of entries. Single-stream compression keeps its public API.
 Check bytes against a fresh encoder per entry and the independent
 pre-change IDML archive digests before counting performance gains.
+
+## 066 · Separate InDesign folder discovery from document opening
+
+**Accepted.** #2471. A printer's transfer ZIP can contain several
+versions of a job, native INDD files, fonts, links and unrelated files.
+Offer a borrowed, fallible index over the same bounded ZIP reader as a
+single IDML. The empty document key selects a bare IDML. Never guess a
+document when there are several. Account for all entries before hiding
+Finder metadata, reject ambiguous canonical paths, verify selected
+members on demand and share small inflated members within the archive.
+Resolve links only against that index. Compare decoded, NFC-normalized
+basenames, matching trailing folders, document home and depth. Break
+remaining ties by folded path and original bytes to avoid machine
+locale and ZIP insertion order affecting the result. Test such ties
+explicitly where a locale-dependent 1.x order can differ.
+
+A filename or discovered font is neither registration nor permission
+to redistribute. Separate inspection from selection, actual parsing
+and embedding. Expand one requested collection member at a time,
+checking table bounds and the output budget before allocating, including
+the case of many records pointing to the same data. Share sfnt assembly
+with Word, retaining the original OS/2 and name data for extraction.
+Drop obsolete digital signature tables during assembly. Preserve the
+indices of broken collection faces. No OS font lookup or new runtime.

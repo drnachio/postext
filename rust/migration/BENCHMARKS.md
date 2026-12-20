@@ -3458,3 +3458,39 @@ The median moved by just 1.384 ms and peak RSS changed by less than
 one percent. Sampled resident memory actually rose from 463,749,120 to
 475,430,912 bytes. The change removes repeated allocation volume. No
 claim of lower resident memory or significant CPU acceleration follows.
+
+### Packaged IDML and font controls (#2471)
+
+Run from the root with the built 1.x packages and Node 24. The control
+uses the existing test fixture builder, OFL fonts and Adobe corpus.
+The outer ZIP is 466,704 bytes. The two processes agree byte-for-byte
+on the generated package, selected links, extracted faces, metadata
+and both import results including the files' lengths and digests.
+
+```sh
+folder=$(mktemp -d)
+for k in wasm native; do
+    POSTEXT_ENGINE="$k" POSTEXT_THREADS=1 node rust/migration/idml/archive.mjs \
+        "$folder/$k" > "$folder/$k.json"
+done
+diff -rq "$folder/wasm" "$folder/native"
+```
+
+101 iterations per stage, milliseconds p50 / p95 / p99. The current
+reader runs in TypeScript on both backend selections. Links means six
+requests on the same retained reader. Open and read means a fresh index,
+two IDMLs and four font files each time. Font metadata includes both
+extracted faces. Conversion starts with a retained Adobe model.
+
+| Stage | [TS + WASM](baseline/idml/archive-wasm.json) | [TS + N-API](baseline/idml/archive-native.json) |
+| --- | ---: | ---: |
+| Index | .021 / .035 / .052 | .021 / .038 / .057 |
+| Links | .008 / .014 / .034 | .011 / .018 / .467 |
+| Open and read | 3.857 / 4.242 / 7.052 | 3.847 / 3.948 / 6.672 |
+| Split TTC | .128 / .153 / .456 | .130 / .153 / .184 |
+| Metadata | .028 / .160 / .528 | .029 / .154 / .493 |
+| Convert book | 1.830 / 2.576 / 6.828 | 1.842 / 2.839 / 6.459 |
+| Convert links | .776 / 1.018 / 1.207 | .779 / .996 / 1.194 |
+
+Whole Node process peaks of 238,304 and 240,480 KiB include fixture
+construction and controls. Compare those separately from engine costs.
