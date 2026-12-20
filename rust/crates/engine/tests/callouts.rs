@@ -138,3 +138,24 @@ fn reading_outputs_retain_frame_title_and_group() {
     let fixed = String::from_utf8(v.export(Format::Html).unwrap().bytes).unwrap();
     assert!(fixed[fixed.find("<div class=\"copy\">").unwrap()..].contains("Stop"));
 }
+
+#[test]
+fn the_box_uses_its_own_leading_and_respects_the_named_container_policy() {
+    let source = ":::callout{type=aside}\n:::paragraphs{style=short}\nOne\n:::\n\nTwo\n:::";
+    for (spacing, policy, expected) in [
+        (json!(true), "collapse", 48.),
+        (json!(true), "add", 3.),
+        (json!(false), "collapse", 3.),
+        (json!({"value":17,"unit":"px"}), "collapse", 17.),
+    ] {
+        let cfg = json!({"bodyText":{"paragraphSpacing":{"value":15,"unit":"px"}},
+            "paragraphStyles":[{"id":"short","name":"Short","containerSpacing":policy,"marginBottom":{"value":3,"unit":"px"}}],
+            "calloutStyles":[{"id":"aside","name":"Aside","title":"","body":{"paragraphSpacing":spacing,
+                "lineHeight":{"unit":"px","value":48}}}]});
+        let v = engine().compose(&book(source, cfg)).unwrap();
+        let p = v.page(0).unwrap();
+        let inner = &p.fragments[1..3];
+        let gap = inner[1].bounds.y - inner[0].bounds.bottom();
+        assert!((gap - expected).abs() < 1e-7, "spacing {spacing}, policy {policy}, expected {expected}, found {gap}");
+    }
+}

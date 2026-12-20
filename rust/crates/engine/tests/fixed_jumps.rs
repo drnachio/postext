@@ -295,3 +295,40 @@ fn the_destination_inherits_the_break_and_closer_from_the_originating_chapter() 
     assert_eq!(source[sender.bytes()].trim_end(), "Start\n\nBefore");
     assert_eq!(source[receiver.bytes()].trim_end(), ":::columnbreak\n\n:::paragraphs{style=lede}\nAfter\n\nEnd\n:::");
 }
+
+#[test]
+fn the_closing_inset_fence_stays_with_its_last_visible_child() {
+    let mut cfg = config("page:b#body", 500);
+    cfg["pageTemplates"][0]["frames"][0]["width"] = json!({"unit":"px","value":500});
+    cfg["pageTemplates"][0]["frames"][0]["height"] = json!({"unit":"px","value":161});
+    cfg["bodyText"]["paragraphSpacing"] = json!({"value":13,"unit":"px"});
+    let style = json!({"fontFamily":"EB Garamond","fontSize":{"unit":"px","value":38},
+        "lineHeight":{"unit":"px","value":52},"firstLineIndent":{"unit":"px","value":0},
+        "snapToGrid":false,"marginTop":0,"marginBottom":0,"textAlign":"left"});
+    cfg["paragraphStyles"] = json!([postext_engine::merge_config(&style, &json!({"id":"one","name":"One"}))]);
+    let padding = json!({"unit":"px","value":8});
+    cfg["calloutStyles"] = json!([{"id":"aside","name":"Aside","body":style,"title":"",
+        "padding":{"left":padding,"right":padding,"top":padding,"bottom":padding},
+        "marginTop":0,"marginBottom":0,"stripe":{"enabled":false},"border":{"enabled":false},
+        "icon":{"kind":"none"},"snapToGrid":false}]);
+    let inset = ":::callout{type=aside}\n:::paragraphs{style=one}\nFirst line.\n:::\n\n:::paragraphs{style=one}\nSecond line.\n:::\n:::";
+    let story = format!("{inset}\n\nThird line.\n\nFourth line.");
+    let input = [origin(&story), target("")].join("\n\n");
+    let v = engine().compose(&book(&[&input], cfg)).unwrap();
+    assert_eq!(path(&v, 0, "body"), ["First line.", "Second line."]);
+    assert_eq!(path(&v, 1, "body"), ["Third line.", "Fourth line."]);
+    let a = v.frame_source(0, "body").unwrap();
+    let b = v.frame_source(1, "body").unwrap();
+    assert_eq!(&input[a.bytes()], inset);
+    assert_eq!(&input[a.bytes().end..b.bytes().start], "\n\n");
+    assert!(input[b.bytes()].starts_with("Third line."));
+    let page = v.page(0).unwrap();
+    let i = body(&v, 0).fragments.start;
+    let box_area = page.fragments[i].callout.as_ref().unwrap();
+    assert_eq!(page.fragment_flow_box(i + 1), Some(box_area.body));
+    assert_ne!(page.fragment_flow_box(i), Some(box_area.body));
+    assert!(page.fragment_flow_box(usize::MAX).is_none());
+    let first = page.fragments[i + 1].lines[0].bounds;
+    let second = page.fragments[i + 2].lines[0].bounds;
+    assert!((second.y - first.bottom() - 13.).abs() < 1e-8);
+}

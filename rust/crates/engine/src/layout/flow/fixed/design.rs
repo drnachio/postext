@@ -121,10 +121,7 @@ impl Format {
             );
             styled.text.bold_color = crate::Color::read(&v["boldColor"], styled.text.color);
             styled.text.italic_color = styled.text.color;
-            if v["paragraphSpacing"] != true {
-                styled.before = 0.;
-                styled.after = 0.;
-            }
+            styled.box_spacing(&v["paragraphSpacing"], &styles.settings["bodyText"]["paragraphSpacing"]);
             styled.snap = false;
             body = Arc::new(styled);
         }

@@ -93,7 +93,7 @@ impl Fragment {
     }
     /// Logical placeholder of a frame resource in the 1.x exchange VDT.
     /// Pass the transform returned by [ComposedFrame::exchange_on]
-    /// and the containing column's untransformed flow rectangle.
+    /// and the containing rectangle from [Page::fragment_flow_box].
     /// The line includes captions and notes. Native readers can still
     /// address each line, table cell and inner image separately.
     pub fn exchange_resource_line(&self, axes: Transform, column: Rect) -> Option<Rect> {
@@ -191,6 +191,17 @@ impl ComposedPage {
     }
 }
 impl Page {
+    /// Unturned flow rectangle containing a local fragment. A nested
+    /// child starts inside its immediate callout's padding, even when
+    /// the column extends further toward the outside of the page.
+    pub fn fragment_flow_box(&self, index: usize) -> Option<Rect> {
+        let f = self.fragments.get(index)?;
+        if let Some(parent) = f.parent {
+            return Some(self.fragments.get(parent)?.callout.as_ref()?.body);
+        }
+        Some(self.columns.get(f.column)?.flow_bounds)
+    }
+
     // Sheet-level notes belong to the page and follow all named frames.
     pub(crate) fn sheet_notes(&self) -> impl DoubleEndedIterator<Item = usize> + '_ {
         self.composed.iter().flat_map(|_| self.note_areas.iter().flat_map(|area| area.fragments.clone()))

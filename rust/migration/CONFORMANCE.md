@@ -3668,3 +3668,22 @@ matches and 1,867 open comparisons, including a complete match on
 `idml-reference-0`. Object geometry now agrees in 47 documents, with
 57 comparisons still open. Agreement on sampled text geometry alone
 does not establish print color or accessible export equivalence.
+
+### Callout cuts and source ownership
+
+The [34 callout controls](BENCHMARKS.md#named-paragraphs-inside-callouts-2444-2474)
+exercise ordinary, named and nested text, box spacing expressed in lines,
+dimensions or inherited values, negative pulls and story continuations.
+Both hosts return the same projections. All 34 now agree in Rust.
+`fixed_jumps` checks a complete source range ending at the closing
+delimiter, the intervening newlines and the first visible paragraph
+of the next frame. `callouts` also checks local `containerSpacing`
+independently of the surrounding body.
+
+The original 61 registrations keep 25 matches and 3,683 open comparisons.
+With matching faces, 31 cases agree and 1,843 comparisons remain,
+24 fewer than before. The nested table in `idml-anchored-0` has the
+correct content area, page and reading order. Inner geometry agrees
+in 48/61 cases with 44 open comparisons. All 59 table cell boxes
+match. 102 of 112 fields agree on box and baseline. The remaining
+differences stay in the report.

@@ -4640,3 +4640,12 @@ after five warmups.
 | Plain | .411 / .942 / 1.657 | .411 / 1.173 / 2.187 | .0457 / .0538 / .1392 | 980 / 171,545 |
 | Two styles | .370 / .520 / 1.558 | .362 / .517 / 1.326 | .0470 / .0599 / .1340 | 1,040 / 183,067 |
 | Continuation | 1.014 / 1.885 / 2.483 | .900 / 1.316 / 2.382 | .0741 / .1105 / .1550 | 1,381 / 238,803 |
+
+The [native follow-up](results/composed/insets-rust.ndjson) matches
+all 34 cases, including the IDML import. Plain text measures .0470 /
+.0584 / .0933 ms (982 requests for 171,621 bytes), the two named
+styles .0506 / .1185 / .1444 ms (1,044 / 184,023) and the continued
+story .0826 / .1934 / .2155 ms (1,385 / 239,759). Full workspace
+tests were running during the latter capture. The tail has wide
+variance and the medians are slightly higher. This is a correctness
+change with extra layout work.

@@ -442,15 +442,24 @@ impl SheetBuilder<'_> {
         } else if let Some(prev) =
             items[..first.item].iter().rev().find(|it| !matches!(it.content, Content::Control(_)))
         {
-            let i = indices
-                .binary_search(&prev.id.index)
-                .ok()
-                .or_else(|| indices.iter().position(|&n| n == prev.id.index))?;
+            let previous = match &prev.content {
+                Content::Inset(f) => f.end,
+                _ => prev.id.index,
+            };
+            let i = indices.binary_search(&previous).ok().or_else(|| indices.iter().position(|&n| n == previous))?;
             indices.get(i + 1).copied().unwrap_or(a.index)
         } else {
             *indices.first()?
         };
-        let end = if content.to.is_none() { *indices.last()? } else { b.index };
+        let end = if content.to.is_none() {
+            *indices.last()?
+        } else if let Content::Inset(frame) = &items[last.item].content
+            && last.lines.end == frame.rows()
+        {
+            frame.end
+        } else {
+            b.index
+        };
         if start >= a.index && end <= b.index {
             return None;
         }

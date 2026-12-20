@@ -283,7 +283,8 @@ pub(super) fn all(
                 continue;
             }
             let body = frame.map_or(&plan.styles.body, |f| &f.body);
-            let mut style = plan.styles.of_in(b, scopes.last().map_or(body, |(s, _)| &s.body));
+            let enclosing = scopes.last().map_or(body, |(s, _)| &s.body);
+            let mut style = plan.styles.of_in(b, enclosing);
             let mut kind = LineRole::Body;
             let mut semantic = role(b);
             let mut generated = None;
@@ -306,7 +307,7 @@ pub(super) fn all(
                 BlockKind::End(name) if inset::boxed(name) => {
                     names.pop();
                     if let Some((scope, outer)) = scopes.pop() {
-                        scope.close(&mut list);
+                        scope.close(&mut list, Some(index));
                         lists = outer;
                     }
                     continue;
@@ -377,10 +378,17 @@ pub(super) fn all(
                     {
                         Arc::make_mut(&mut style).before = 0.;
                     }
-                    if c.block(index + 1).is_some_and(|next| matches!(next.kind, BlockKind::Paragraph))
-                        && style.after != style.between
-                    {
-                        Arc::make_mut(&mut style).after = local.between;
+                    let after = match c.block(index + 1).map(|next| &next.kind) {
+                        Some(BlockKind::Paragraph) => local.between,
+                        Some(BlockKind::End(name))
+                            if name.as_ref() == "paragraphs" && local.collapse_containers && local.after >= 0. =>
+                        {
+                            local.after.max(enclosing.after)
+                        }
+                        _ => local.after,
+                    };
+                    if after != style.after {
+                        Arc::make_mut(&mut style).after = after;
                     }
                 }
             }
@@ -495,7 +503,7 @@ pub(super) fn all(
                 content: Content::Text { paragraph, kind, marker, generated: None },
             });
             if let Some(scope) = listing {
-                scope.close(&mut list);
+                scope.close(&mut list, Some(index));
             }
             if let Some(slot) = exercise.and_then(|s| s.answer) {
                 let ex = plan.exercises.at(id).ok_or(Error::InvalidPosition)?;
@@ -533,7 +541,7 @@ pub(super) fn all(
         }
         fixed.finish(diagnostics);
         while let Some((scope, _)) = scopes.pop() {
-            scope.close(&mut list);
+            scope.close(&mut list, None);
         }
         #[cfg(feature = "csl")]
         if let Some(index) = c.len().checked_sub(1) {

@@ -357,6 +357,13 @@ flowing text. A `Page` with `composed` set can contain empty frames and
 can own one half of a spread. Keep the snapshot while reading its
 slices. No interchange payload is produced.
 
+For an inset's last slice, `Snapshot::frame_source` includes the closing
+delimiter. Individual line and fragment ranges still refer to their
+children. Use `Page::fragment_flow_box` with the page-local fragment
+index to resolve the current column or the body of the innermost
+callout. This is the rectangle to pass to
+`Fragment::exchange_resource_line` when projecting a resource.
+
 ```rust
 use postext_engine::{Engine, Point, Result};
 

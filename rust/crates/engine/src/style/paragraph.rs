@@ -205,6 +205,8 @@ pub struct ParagraphStyle {
     pub after: f64,
     /// Space between paragraphs inside the same named container.
     pub between: f64,
+    /// Preserve at least the enclosing paragraph gap after a named passage.
+    pub collapse_containers: bool,
     /// Document grid snapping for total block height.
     pub snap: bool,
     /// Layout constraint for the start.
@@ -277,6 +279,12 @@ fn read_rules(v: &Value) -> Hyphenation {
 }
 
 impl ParagraphStyle {
+    pub(crate) fn box_spacing(&mut self, spacing: &Value, base: &Value) {
+        let v = if spacing.is_null() { base } else { spacing };
+        self.before = 0.;
+        self.after = if v == true { self.text.leading } else { dim(v, self.dpi, self.text.size, 0.) };
+    }
+
     pub(super) fn read(v: &Value, page: &PageStyle, locale: &str, base_rtl: bool) -> Result<Self> {
         let text = TextStyle::read(v, page, locale)?;
         let px = |v: &Value| dim(v, page.dpi, text.size, 0.0);
@@ -326,6 +334,7 @@ impl ParagraphStyle {
             inset: 0.0,
             end_inset: None,
             between: 0.,
+            collapse_containers: v["paragraphContainerSpacing"] != "add",
             before: px(&v["marginTop"]),
             after: if v["paragraphSpacing"] == true { text.leading } else { px(&v["paragraphSpacing"]) },
             snap: false,
@@ -401,6 +410,11 @@ impl ParagraphStyle {
             p.align = Alignment::read(&v["textAlign"])
         }
         p.first_indent = dim(&v["firstLineIndent"], dpi, t.size, p.first_indent);
+        p.collapse_containers = match v["containerSpacing"].as_str() {
+            Some("add") => false,
+            Some("collapse") => true,
+            _ => p.collapse_containers,
+        };
         p.before = dim(&v["marginTop"], dpi, t.size, p.before);
         p.after = dim(&v["marginBottom"], dpi, t.size, p.after);
         if !v["breakBefore"].is_null() {

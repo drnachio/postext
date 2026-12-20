@@ -45,6 +45,8 @@ struct Child {
 }
 
 pub(super) struct Frame {
+    /// Last source block for a complete measured inset, including its closing fence.
+    pub end: usize,
     pub style: Arc<str>,
     pub inner: f64,
     pub snap_top: bool,
@@ -61,13 +63,18 @@ pub(super) struct Frame {
     stripe: Option<(Side, Color, f64)>,
     children: Vec<Child>,
     prefix: Vec<f64>,
+    monotone: bool,
 }
 
 fn configuration(plan: &Plan<'_>, style: &str) -> Value {
     let base = &defaults()["calloutStyles"][0];
     let choice =
         plan.styles.settings["calloutStyles"].as_array().and_then(|list| list.iter().find(|s| s["id"] == style));
-    choice.map_or_else(|| base.clone(), |v| merge_config(base, v))
+    let mut resolved = choice.map_or_else(|| base.clone(), |v| merge_config(base, v));
+    if resolved["body"].is_object() && choice.is_none_or(|v| v["body"]["paragraphSpacing"].is_null()) {
+        resolved["body"]["paragraphSpacing"] = Value::Null;
+    }
+    resolved
 }
 
 impl Scope {
@@ -93,10 +100,7 @@ impl Scope {
         body.hyphenate &= v["hyphenation"] != false;
         body.text.bold_color = Color::read(&v["boldColor"], body.text.color);
         body.text.italic_color = body.text.color;
-        if v["paragraphSpacing"] != true {
-            body.before = 0.;
-            body.after = 0.;
-        }
+        body.box_spacing(&v["paragraphSpacing"], &plan.styles.settings["bodyText"]["paragraphSpacing"]);
         body.snap = false;
         body.span = false;
         let em = body.text.size;
@@ -179,6 +183,7 @@ impl Scope {
             anchor: attr("id").map(Into::into),
             lists: cfg["lists"].clone(),
             frame: Frame {
+                end: id.index,
                 style: cfg["id"].as_str().unwrap_or("note").into(),
                 inner,
                 left,
@@ -199,12 +204,16 @@ impl Scope {
                 snap_top: cfg["snapTopToGrid"] == true,
                 children: Vec::new(),
                 prefix: vec![0.],
+                monotone: true,
             },
         })
     }
 
-    pub fn close(mut self, list: &mut Vec<Item>) {
+    pub fn close(mut self, list: &mut Vec<Item>, end: Option<usize>) {
         let frame = &mut self.frame;
+        if let Some(index) = end {
+            frame.end = index;
+        }
         let mut pending = 0_f64;
         for mut child in list.split_off(self.start) {
             if let Content::Control(Control::Skip(amount)) = child.content {
@@ -218,7 +227,13 @@ impl Scope {
                 d.floating = None
             }
             let start = frame.rows();
-            let before = if start == 0 { 0. } else { pending.max(child.style.before) };
+            let before = if start == 0 {
+                0.
+            } else if child.style.before < 0. || pending < 0. {
+                (pending + child.style.before).max(-frame.prefix[start])
+            } else {
+                pending.max(child.style.before)
+            };
             pending = child.style.after;
             let mut bottom = frame.prefix[start] + before;
             for i in 0..child.lines() {
@@ -226,6 +241,7 @@ impl Scope {
                     Content::Text { paragraph, .. } => paragraph.lines[i].height,
                     _ => child.height(),
                 };
+                frame.monotone &= bottom >= *frame.prefix.last().unwrap();
                 frame.prefix.push(bottom);
             }
             frame.children.push(Child { item: child, rows: start..frame.rows(), before });
@@ -258,7 +274,13 @@ impl Frame {
     }
     pub fn fit(&self, start: usize, depth: f64) -> usize {
         let bottom = self.prefix[start] + self.skipped(start) + depth - self.depth(start..start);
-        self.prefix.partition_point(|v| *v <= bottom + 0.01).saturating_sub(1).max(start)
+        if self.monotone {
+            self.prefix.partition_point(|v| *v <= bottom + 0.01).saturating_sub(1).max(start)
+        } else {
+            // A large negative container margin can overlap earlier ink.
+            // Avoid binary search on a non-monotone prefix.
+            self.prefix[start..].iter().rposition(|v| *v <= bottom + 0.01).map_or(start, |i| start + i)
+        }
     }
 
     pub fn placed(&self, mode: WritingMode, b: Rect, rows: Range<usize>) -> Callout {

@@ -57,10 +57,11 @@ fn view(doc: &Snapshot) -> Value {
             out["frames"]=Value::Array(sheet.frames.iter().map(|frame|{
                 let (axes,rotate)=frame.exchange_on(&doc.styles().page,p.trim);
                 let mut lines=vec![];
-                for f in &p.fragments[frame.fragments.clone()]{
+                for i in frame.fragments.clone(){
+                    let f=&p.fragments[i];
                     // Preserve native lines at page level. Inner resource
                     // geometry has its own independent --objects trace.
-                    if let Some(b)=f.exchange_resource_line(axes,p.columns[f.column].flow_bounds){
+                    if let Some(b)=f.exchange_resource_line(axes,p.fragment_flow_box(i).expect("fragment flow parent")){
                         lines.push(json!(["",null,null,rect(b),b.y,false]));
                         continue;
                     }
