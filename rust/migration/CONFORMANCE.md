@@ -4883,3 +4883,51 @@ tests also check the unwrapped controls, the fourth placed line,
 the first offset on receipt and continuity of every source interval.
 The four related suites pass 105 tests per backend including styled
 lists, intentional hard breaks and the synthetic break from #2496.
+
+## Picture destinations and story exclusions (#2500, #2502, #2479)
+
+On `a4ba02efe`, the [frame tests](composed/exclusions.mjs)
+match **75/76** full projections after the line restoration in
+[#2501](https://github.com/drnachio/postext/issues/2501). This
+includes all 197 line-break comparisons. Use the instructions for
+[the original capture](BENCHMARKS.md#picture-fitting-and-forced-segments-before-their-native-fixes)
+and point `--exclusions --corrected-exclusions` at a fresh capture
+on the two corrected hosts. The comparison reverses only the three
+known omissions in memory and requires a byte match against the original
+pin. The remaining `vertical-lr` case stays red. The legacy builder
+takes horizontal axes on this input. Native Rust accepts the vertical
+mode explicitly. Content height is 1347.5591 vs 1475.6693 px and the
+first baseline is 113.60 vs 113.16 px. Independent Rust tests check
+mask clearance, advances, opposite 42 px column steps, hits and source
+selection in both vertical directions.
+
+The [56 fitted picture cases](composed/pictures.mjs) now match for
+all frame projections, image bodies, and 61 caption and note fields
+including boxes and baselines. The body gets smaller while the lettering
+keeps its size. This also fixes the obstacle at the new edge of the
+picture. A declared contour wins over a trace. A trace must identify the
+current bitmap and threshold. When neither fits the request the engine
+uses a rectangle and reports the missing contour. Check a trace after
+cropping, and both sides of any page mirror. Cross-page groups, multiple
+picture slots, rotated crops and image pixels remain independent gates.
+
+All [72 forced and emergency controls](composed/obstructed.mjs) agree,
+including all 126 frames. The final segment can now take a requested
+change in line count. Each later segment sees its actual line number.
+For very narrow measures the text exposed by `Snapshot::exchange_line_text`
+can include a consumed separator. Native glyphs, carets and selections
+end before it. The 25 px styled control paints `I-` with an empty
+source range on the inserted hyphen. The 7 px version retains the
+word intact. Both preserve the spelling after an edit and fresh build.
+
+The [12 direct API tests](../crates/engine/tests/exclusions.rs)
+also check polygon and bitmap masks, shared image and prose slots,
+fitted caption geometry, invalid traces, cancelled edits and an older
+snapshot after a successful edit. The original, aliased and named
+61-book projections preserve 25, 51 and 39 complete matches after the
+image and hard-break changes. At the start of #2500 those counts were
+25, 43 and 33. The named run has zero missing glyphs. It still has
+670 field differences. Keep missing families and placement errors
+separate. Six additional differences after the first contour step
+affect the Japanese and Chinese editions. See
+[#2503](https://github.com/drnachio/postext/issues/2503).

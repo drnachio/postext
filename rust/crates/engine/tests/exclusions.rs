@@ -27,9 +27,9 @@ fn frames() -> Vec<Value> {
     ]
 }
 fn book(frames: Vec<Value>, picture: Option<Value>, rtl: bool) -> (String, Document) {
-    book_mode(frames,picture,rtl,"horizontal-tb")
+    book_mode(frames, picture, rtl, "horizontal-tb")
 }
-fn book_mode(frames: Vec<Value>,picture:Option<Value>,rtl:bool,mode:&str)->(String,Document){
+fn book_mode(frames: Vec<Value>, picture: Option<Value>, rtl: bool, mode: &str) -> (String, Document) {
     let config = json!({
         "page":{"width":px(1830),"height":px(1820)},
         "layout":{"layoutType":"single","writingMode":mode,"wrap":{"gap":px(0)}},
@@ -348,25 +348,26 @@ fn a_forced_break_carries_line_insets_and_keeps_the_authored_short_line() {
 #[test]
 fn masked_vertical_lines_stack_in_the_declared_direction() {
     use postext_engine::WritingMode;
-    let e=engine();
-    for (mode,writing,step) in [("vertical-lr",WritingMode::VerticalLr,42.),
-        ("vertical-rl",WritingMode::VerticalRl,-42.)]{
-        let (_,doc)=book_mode(frames(),None,false,mode);
-        let v=e.compose(&doc).unwrap();
-        let data=v.page(0).unwrap().composed.as_ref().unwrap();
-        let mask=data.frame("mask").unwrap().rect;
-        assert_eq!(data.frame("body").unwrap().writing,writing);
-        let b=body(&v);
-        let mut last: Option<f64>=None;
-        for (i,l) in b.lines.iter().enumerate() {
-            let rect=b.transform.bounds(l.advance_bounds());
-            assert!(!mask.intersects(rect),"{mode} {i} {rect:?} {mask:?}");
-            assert_eq!(l.line.measure,if i<4 {366.} else {500.});
-            if let Some(x)=last {
-                assert!((rect.x-x-step).abs()<1e-6);
+    let e = engine();
+    for (mode, writing, step) in
+        [("vertical-lr", WritingMode::VerticalLr, 42.), ("vertical-rl", WritingMode::VerticalRl, -42.)]
+    {
+        let (_, doc) = book_mode(frames(), None, false, mode);
+        let v = e.compose(&doc).unwrap();
+        let data = v.page(0).unwrap().composed.as_ref().unwrap();
+        let mask = data.frame("mask").unwrap().rect;
+        assert_eq!(data.frame("body").unwrap().writing, writing);
+        let b = body(&v);
+        let mut last: Option<f64> = None;
+        for (i, l) in b.lines.iter().enumerate() {
+            let rect = b.transform.bounds(l.advance_bounds());
+            assert!(!mask.intersects(rect), "{mode} {i} {rect:?} {mask:?}");
+            assert_eq!(l.line.measure, if i < 4 { 366. } else { 500. });
+            if let Some(x) = last {
+                assert!((rect.x - x - step).abs() < 1e-6);
             }
-            last=Some(rect.x);
+            last = Some(rect.x);
         }
-        check(&v,TEXT);
+        check(&v, TEXT);
     }
 }

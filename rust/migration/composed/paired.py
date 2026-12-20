@@ -16,7 +16,7 @@ from verify import BASE, digest, traces
 
 HERE = Path(__file__).resolve().parent
 SUITES = ("modular", "cards", "cells", "foldflow", "pagemarks", "terminal", "refit", "inherit",
-          "sideways", "contents", "links")
+          "sideways", "contents", "links", "pictures", "obstructed")
 
 
 def read(path):

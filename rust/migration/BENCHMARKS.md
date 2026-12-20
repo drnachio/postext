@@ -7088,3 +7088,47 @@ done
 python3 -B rust/migration/composed/layout.py "$ribbons/wasm" "$probe" \
   --ribbons --measure --capture "$ribbons/native-layout" --report "$ribbons/layout.json"
 ```
+
+## Fitted images and authored line endings after the change
+
+The [paired replay](results/composed/picture-fit) ran after the
+video encoders exited on the same M4. The one-minute load average
+was still decaying from 39.70 to 36.68. Compare two release probes
+in sequence against freshly checked WASM and addon results, 101
+samples each, ms at p50/p95/p99. Allocation counts and cumulative
+requests are medians. The [initial Rust image](results/composed/pictures-rust.ndjson),
+[forced](results/composed/obstructed-rust.ndjson) and
+[mask](results/composed/exclusions-rust.ndjson) results after the
+change are also available. Original host samples are unchanged.
+
+| Input | Rust at `2f1930e37` | Rust at `a4ba02efe` | Calls / bytes before | Calls / bytes after |
+|---|---|---|---:|---:|
+| Tall | 0.1889/0.1966/0.2005 | 0.1831/0.1980/0.1987 | 1260 / 432040 | 1261 / 432072 |
+| Short contour | 0.1857/0.1968/0.1992 | 0.1731/0.1801/0.1844 | 1267 / 432730 | 1250 / 425737 |
+| Inline | 0.2096/0.2168/0.2261 | 0.1932/0.2007/0.2048 | 1383 / 536445 | 1406 / 538485 |
+| Styled forced break | 0.1903/0.2327/0.2718 | 1.0519/1.0950/1.1813 | 1313 / 400214 | 4969 / 1464888 |
+| Tightening disabled | 0.1842/0.1934/0.1979 | 0.1912/0.1988/0.1998 | 1313 / 400214 | 1313 / 400222 |
+| Full obstacle | 0.1641/0.1702/0.1743 | 0.1674/0.1757/0.1797 | 1306 / 404745 | 1287 / 404330 |
+
+The styled paragraph now shortens the last segment correctly.
+It also pays for repeated tracking trials. This case is **slower**
+than the original hosts (0.4300 ms WASM, 0.3864 ms Node addon at
+p50) and the incorrect native build. Tightening off remains close
+to its earlier cost. Under #2446 measure the break candidates
+before allocating glyphs for each one. Preserve the final breaks and
+glyph positions as well as edited snapshots.
+
+```sh
+fit=$(mktemp -d)
+for name in pictures obstructed
+do
+  python3 -B rust/migration/composed/paired.py "$name" "$fit/$name" \
+    --hosts "$out" --before "$old_probe" --after "$probe"
+  python3 -B rust/migration/composed/paired.py "$name" \
+    "rust/migration/results/composed/picture-fit/$name"
+done
+```
+
+The strict replay checks all 56 and 72 layout projections. Run the
+[separate image body and text comparison](#picture-fitting-and-forced-segments-before-their-native-fixes)
+too. See [coverage and limitations](CONFORMANCE.md#picture-destinations-and-story-exclusions-2500-2502-2479).
