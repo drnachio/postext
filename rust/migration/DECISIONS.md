@@ -958,3 +958,53 @@ the declared fields separately from additional tests for visual adornments,
 selection and review. A passing page and line projection does not prove
 token color or editing equivalence. Retain the original controls when a
 defect is traced to the host.
+
+## 041 · Share prepared immutable OpenType faces among workers
+
+The first page of a new session pays for parsing the same substitution
+and positioning tables as every other session using the same faces.
+The [session probe](../crates/engine/examples/session_cost.rs) isolates
+this from document style resolution and from repeated page layout.
+On the reference setup a one-row listing requests about 2 MB on the
+first pass and 29 KB on its second. The setup call itself requests
+40 bytes. A temporary allocation-size histogram counted 1,686 requests
+of 544 bytes and 384 of 1,088 bytes on the first pass only. Attribute
+the saving by measuring the same input after changing face reuse alone.
+
+Prepare Rustybuzz's face lazily, once per immutable registered face
+(including collection index and axes). The prepared value retains its
+own reference to the immutable bytes. Never expose a parsed face with
+an artificial static lifetime. Keep the existing audited lifetime
+boundary inside the shaping crate. A variable-font change in the older
+registry API must fork a shared instance before changing the axes.
+Plan ids, language and feature handles, scratch, mutable caches and
+glyph positions belong to the individual worker. No global mutable
+registry, sharing by family name or locking around shaping.
+
+The cache dies with the registration and workers that reference it.
+Project-private faces stay scoped to the project. This trades retention
+of used layout tables for lower repeated setup costs. Test concurrent
+use, release of the original library, variation isolation, legacy
+handles, glyph placement and all previous page controls. Measure both
+first use and subsequent sessions. Defer any change to the word-width
+cache until a separate same-input repeat.
+
+## 042 · Use one lossless scanner for built-in listing tokens
+
+The public highlighter accepts a host callback before built-in
+classification. Its output must reconstruct every input row. Keep this
+validation and host-owned extensions in the adapter. Implement the
+built-in scanner once in `postext-parse` and expose source slices with
+token kinds. Keep colors, font selection, labels and wrapping in the
+composer. Classifying a token must never rewrite a scalar or consume a
+newline. Preserve multiline comments and strings across line boundaries.
+Use bounded scanning with linear progress on malformed input and a
+separate test of pathological Markdown links.
+
+Use the existing staged UTF-8 buffer to transport the language and
+source. Send compact UTF-16 boundaries and numeric kinds back to the
+host. Keep the old JS entry points, custom callbacks and their behavior
+when an older addon or no synchronous WASM instance is available. The
+native document engine never calls a host highlighter. Test the frozen
+public token stream independently of line geometry, including unknown
+languages, merged runs, aliases, empty rows and Unicode.

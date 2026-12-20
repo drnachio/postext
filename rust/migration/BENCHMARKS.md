@@ -1591,3 +1591,51 @@ job still requests about 2 MB cumulatively. This identifies session
 setup and scratch reuse as candidates for profiling. Requested bytes
 include reallocations and cannot be interpreted as peak or live memory.
 Time for a local edit requires a separate retained-session test.
+
+### First use and worker reuse
+
+The [session probe](../crates/engine/examples/session_cost.rs) separates
+the creation of a session, its first full composition, a second full
+composition and a text edit against that second result. The library and
+resolved style cache are warm. Each of the 106 trials starts a fresh
+session. The edited pages and diagnostics must agree with a cold
+composition. Observe both request counts and cumulative bytes. This
+probe serializes only the final aggregate metrics.
+
+```sh
+(cd rust && cargo build --locked --release -p postext-engine --example session_cost)
+env PATH='' "$PWD/rust/target/release/examples/session_cost"
+```
+
+Baseline on the reference M4 before sharing parsed face tables
+(394e8aac9, concurrent corpus job). Times are **microseconds** after
+dropping the first five samples.
+
+| Case and stage | p50 | p95 | p99 | Requests p50 | Bytes p50 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| One row, session | 0.25 | 0.29 | 0.38 | 2 | 40 |
+| One row, first composition | 164.54 | 170.71 | 188.08 | 2,622 | 2,009,211 |
+| One row, full repeat | 27.25 | 28.33 | 29.50 | 295 | 29,145 |
+| One row, code edit | 36.38 | 37.42 | 38.12 | 312 | 30,217 |
+| 73 rows, first composition | 759.04 | 808.62 | 868.38 | 4,373 | 2,322,570 |
+| 73 rows, full repeat | 140.00 | 147.58 | 153.62 | 1,656 | 300,998 |
+| 73 rows, code edit | 151.08 | 162.83 | 185.46 | 1,673 | 305,779 |
+| Prose before 73 rows, edit | 11.71 | 14.58 | 18.79 | 78 | 9,347 |
+
+Editing the listing currently remeasures that block. Editing an isolated
+prose paragraph with unchanged flow reuses the neighboring listing. The
+small numbers here do not characterize repagination of a long book.
+
+### Listing tokens before the shared scanner
+
+Run [code-tokens.mjs](./code-tokens.mjs) with `--bench` under each of
+`POSTEXT_ENGINE=wasm` and `POSTEXT_ENGINE=native`. Redirect stdout to
+save the public controls and stderr for timing. The 1.149.1 hosts both
+use the legacy TypeScript scanner. A timed sample processes nine listings
+of sixteen repeated snippets, yielding 617 lines. In 101 trials after
+five warmups the two runs measured 1.269 / 2.088 / 2.203 ms and
+1.110 / 1.532 / 2.083 ms p50 / p95 / p99 respectively, under shared
+load. Both controls have 595 cases (537 supported), 270,952 bytes and
+SHA-256 `8c29ee761ac22d86af4353fc71243d964918519e275f87d54685a48eda43b24f`.
+The scanner test includes seeded adversarial strings. Require exact
+text and classification, even for adjacent runs with the same color.
