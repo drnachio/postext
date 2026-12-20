@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { Buffer } from 'node:buffer';
 import { buildDocument } from '../../pipeline/index.js';
 import {
   encodeCompactVdt,
@@ -197,6 +198,37 @@ describe('compact VDT codec (PVDT v1)', () => {
     expect(decoded._edge.nullVal).toBeNull();
     expect(Array.from(decoded._edge.raw)).toEqual([0, 1, 127, 128, 255]);
     expect(decoded._edge.denseInts).toEqual([10, 12, 14, 14, 100, -50, 0, 999999]);
+  });
+
+  it('keeps an authored U+FEFF at the start of a string or a key', () => {
+    const doc = { ...buildDocument({ markdown: 'Title.' }), '\ufeffheading': '\ufeffTitle' };
+    const frame = encodeCompactVdt(doc);
+    const result = decodeCompactVdt(frame);
+    expect(result).toEqual(doc);
+    expect(encodeCompactVdt(result)).toEqual(frame);
+  });
+
+  it('returns a regular object with each enumerable key as an own data property', () => {
+    const doc = { ...buildDocument({ markdown: 'Keys.' }), ['__proto__']: 'an ordinary property' };
+    const result = decodeCompactVdt(encodeCompactVdt(doc));
+    expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
+    expect(Object.getOwnPropertyDescriptor(result, '__proto__')).toEqual({
+      value: 'an ordinary property', enumerable: true, writable: true, configurable: true,
+    });
+  });
+
+  it('keeps byte fields independent of a frame supplied as a Node Buffer window', () => {
+    const doc = { ...buildDocument({ markdown: 'Bytes.' }), bytes: new Uint8Array([0, 7, 255]) };
+    const encoded = encodeCompactVdt(doc);
+    const storage = Buffer.alloc(encoded.length + 13);
+    storage.set(encoded, 9);
+    const frame = storage.subarray(9, 9 + encoded.length);
+    const result = decodeCompactVdt(frame) as typeof doc;
+    expect(result.bytes.constructor).toBe(Uint8Array);
+    expect(result.bytes).toEqual(doc.bytes);
+    result.bytes[0] = 100;
+    expect(verifyCompactVdt(frame)).toBe(true);
+    expect(new Uint8Array(frame)).toEqual(encoded);
   });
 
   it('decodes compactVdt ArrayBuffer transparently in LayoutWorker client', async () => {

@@ -2509,3 +2509,18 @@ The latter remove commands from PATH and fail on subprocess creation.
 Keep the separate [pre-change and updated projections](BENCHMARKS.md#session-object-projection)
 for payload and coverage comparisons. Protocol agreement does not
 establish PVDT archive compatibility.
+
+### PVDT v1 host controls
+
+Repeat the [PVDT baseline](BENCHMARKS.md#pvdt-v1-before-a-native-object-codec)
+without `--baseline`, once per engine choice. The three regression
+tests in `packages/postext/src/__tests__/vdt/compact.test.ts` failed
+against the old reader. With the corrected field reader all eleven
+tests pass. Compare both [WASM](results/compact/compact-wasm.json) and
+[add-on](results/compact/compact-native.json) samples with the two
+original captures. All 18 frames are byte-identical across the change,
+including the 16,648-byte edge fixture. All values survive decoding
+and all 18 frames now re-encode identically. Byte fields decoded from
+a Node Buffer no longer alias it. At 5,000 pages the respective decode
+p50/p95/p99 were 72.731/90.071/92.861 and 71.646/91.187/96.166 ms.
+This addresses #2470 without changing the encoder or acceptance version.

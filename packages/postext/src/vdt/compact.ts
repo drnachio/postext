@@ -43,7 +43,8 @@ const TAG_BBOX = 0x0a;
 const TAG_UINT8ARRAY = 0x0b;
 
 const textEncoder = new TextEncoder();
-const textDecoder = new TextDecoder();
+// Each string is a field, not a document with an optional encoding marker.
+const textDecoder = new TextDecoder('utf-8', { ignoreBOM: true });
 
 /** Pure-TS 64-bit FNV-1a (16-bit limbs, ES2017-safe, no BigInt literals) matching `rust/crates/layout/src/vdt.rs::vdt_fnv1a64`. */
 function fnv1a64Ts(bytes: Uint8Array, offset: number, len: number): [number, number] {
@@ -471,13 +472,19 @@ export function decodeCompactVdt(bytes: Uint8Array): VDTDocument {
         const obj: Record<string, unknown> = {};
         for (let i = 0; i < n; i++) {
           const k = strings[readVaruint()]!;
-          obj[k] = readValue();
+          const value = readValue();
+          if (k === '__proto__') {
+            Object.defineProperty(obj, k, { value, enumerable: true, writable: true, configurable: true });
+          } else {
+            obj[k] = value;
+          }
         }
         return obj;
       }
       case TAG_UINT8ARRAY: {
         const n = readVaruint();
-        const copy = bytes.slice(tp, tp + n);
+        // Node Buffer.slice aliases the input. Always return a plain, owned field.
+        const copy = new Uint8Array(bytes.subarray(tp, tp + n));
         tp += n;
         return copy;
       }
