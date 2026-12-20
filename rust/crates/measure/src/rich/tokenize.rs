@@ -110,6 +110,24 @@ pub fn needs_bidi_u16(text: &[u16]) -> bool {
     false
 }
 
+/// Whether separating the first scalar from the next nontransparent
+/// scalar would break a cursive connection. Two join controls alone
+/// do not constitute a pair of connected letters.
+pub fn joins_next(text: &str) -> bool {
+    let mut chars = text.chars();
+    let Some(c) = chars.next() else {
+        return false;
+    };
+    let a = joining_type_of(u32::from(c));
+    if !matches!(a, JT_D | JT_L | JT_C) {
+        return false;
+    }
+    let Some(b) = chars.map(|c| joining_type_of(u32::from(c))).find(|&j| j != JT_T) else {
+        return false;
+    };
+    matches!(b, JT_D | JT_R | JT_C) && !(a == JT_C && b == JT_C)
+}
+
 /// Whether a scalar has dual, left or right joining behavior.
 /// Count only letters when deciding if paragraph tracking is appropriate.
 #[inline]

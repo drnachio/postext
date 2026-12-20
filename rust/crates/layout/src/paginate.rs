@@ -212,6 +212,47 @@ pub fn paginate_in_frames(
     out: &mut FlowRunOutput,
     frames: &[FlowFrame],
 ) -> u32 {
+    paginate_with_limits(block_count, blocks_u32, blocks_f64, cfg, initial, out, FlowLimits { frames, openings: &[] })
+}
+
+/// A paragraph opening consumes space only beside its first lines.
+/// All dimensions are local to the same flow as the block metrics.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct FlowOpening {
+    /// Index in the block buffers for this run.
+    pub block: usize,
+    /// The height of the raised part before snapping to the baseline grid.
+    pub rise: f64,
+    /// Keep this many opening lines together, unless even an empty column
+    /// cannot hold them.
+    pub sink: u32,
+    /// Minimum depth, measured in body lines of this paragraph.
+    pub reserve: u32,
+}
+
+/// Optional limits outside the packed kernel ABI. Each list must be
+/// sorted, with one entry per affected frame or paragraph.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct FlowLimits<'a> {
+    /// Frame-specific caps in ascending (page, column) order.
+    pub frames: &'a [FlowFrame],
+    /// Raised or sunk initials in ascending block order.
+    pub openings: &'a [FlowOpening],
+}
+
+/// Paginate with local page reservations and paragraph openings.
+/// The y coordinate of a slice describes its body, after any rise.
+/// A continued slice incurs neither rise nor a second minimum height.
+pub fn paginate_with_limits(
+    block_count: usize,
+    blocks_u32: &[u32],
+    blocks_f64: &[f64],
+    cfg: FlowRunConfig,
+    initial: FlowCursor,
+    out: &mut FlowRunOutput,
+    limits: FlowLimits<'_>,
+) -> u32 {
+    let FlowLimits { frames, openings } = limits;
     out.slices_u32.clear();
     out.slices_f64.clear();
     let mut cursor = initial;
@@ -258,6 +299,9 @@ pub fn paginate_in_frames(
         let keep_with_next_rules = (flags & BLK_FLAG_KEEP_WITH_NEXT_RULES) != 0;
         let collapse_top = (flags & BLK_FLAG_COLLAPSE_TOP_MARGIN) != 0;
 
+        // A keep can rewind to a preceding heading. Look up by index
+        // so that no transient state survives that rollback.
+        let opening = openings.binary_search_by_key(&i, |o| o.block).ok().map(|pos| openings[pos]);
         let mut start_line: u32 = 0;
         let mut part_idx: u32 = 0;
         let mut rewound_to: Option<usize> = None;
@@ -279,12 +323,21 @@ pub fn paginate_in_frames(
                 }
             }
 
+            let first_opening = if part_idx == 0 { opening } else { None };
+            let mut required = remain_lines;
+            if let Some(opener) = first_opening {
+                if opener.rise > 0.5 {
+                    let grid = cfg.baseline_grid;
+                    spacing_before += if grid > 0.0 { ((opener.rise - 0.5) / grid).ceil() * grid } else { opener.rise };
+                }
+                required = required.max(opener.reserve);
+            }
             let height = frames
                 .binary_search_by_key(&(cursor.page_index, cursor.col_index), |entry| (entry.page, entry.column))
                 .map_or(cfg.col_height, |i| frames[i].height.min(cfg.col_height).max(0.0));
             let available = height - cursor.used_height;
             let effective_available = available - spacing_before;
-            let total_remain_height = (remain_lines as f64) * line_height;
+            let total_remain_height = (required as f64) * line_height;
 
             // --- Case 1: Whole block / remaining lines fit ---
             if total_remain_height <= effective_available + FIT_EPS {
@@ -401,7 +454,8 @@ pub fn paginate_in_frames(
                     && cursor.trailing_headings > 0
                     && cursor.trailing_headings < cursor.blocks_in_col
                 {
-                    let min_keep = if avoid_widows { widow_min.max(1) } else { 1 };
+                    let min_keep =
+                        if avoid_widows { widow_min.max(1) } else { 1 }.max(first_opening.map_or(1, |o| o.sink));
                     let min_tail = if avoid_orphans && keep_with_next_rules { orphan_min.max(1) } else { 1 };
                     let mut keep = lines_per_avail.min(remain_lines);
                     while keep >= min_keep && keep < remain_lines && (remain_lines - keep) < min_tail {
@@ -418,6 +472,14 @@ pub fn paginate_in_frames(
                     if max_fit >= 1 {
                         choice.split_at = max_fit;
                     }
+                }
+                // If one more line would strand part of the initial,
+                // move the paragraph. On an empty full-height column
+                // preserve the forced cut so the caller can report it.
+                if first_opening.is_some_and(|o| choice.split_at < o.sink.min(remain_lines))
+                    && (!is_first || height < cfg.col_height - FIT_EPS)
+                {
+                    choice.split_at = 0;
                 }
                 split_at = choice.split_at;
             }
@@ -479,7 +541,12 @@ pub fn paginate_in_frames(
                 continue;
             }
 
-            // Force-place into empty column (unbreakable block taller than column).
+            // A raised letter can consume all the space above the
+            // first baseline. In a full-height empty frame use the
+            // natural top and flag the forced overflow, as for a box.
+            if first_opening.is_some() {
+                spacing_before = 0.0;
+            }
             let y = cursor.used_height + spacing_before;
             let mut block_height = total_remain_height;
             let mut snapped_flag = 0_u32;
@@ -619,6 +686,77 @@ pub fn balance_column_height(item_heights: &[f64], num_cols: u32, baseline_grid:
 #[cfg(test)]
 mod frame_tests {
     use super::*;
+    #[test]
+    fn opening_space_belongs_to_the_first_piece_only() {
+        let cfg = FlowRunConfig { col_height: 80., baseline_grid: 10., body_line_height: 10., cols_per_page: 2 };
+        let mut out = FlowRunOutput::default();
+        for n in 1..=35 {
+            for sink in 1..=4 {
+                for rise in [0., 0.1, 0.6, 9.9, 20.25, 30.] {
+                    for rows in 0..=8 {
+                        let height = f64::from(rows) * 10.;
+                        let frame = FlowFrame { page: 0, column: 0, height };
+                        let cap = FlowOpening { block: 0, sink, rise, reserve: sink };
+                        paginate_with_limits(
+                            1,
+                            &[n, BLK_FLAG_CAN_SPLIT, 1, 1, 0, 0],
+                            &[10., 0., 0., 0., 0., 0.],
+                            cfg,
+                            FlowCursor::default(),
+                            &mut out,
+                            FlowLimits { frames: &[frame], openings: &[cap] },
+                        );
+                        assert_eq!(out.blocks_consumed, 1);
+                        let mut line = 0;
+                        let gap = ((rise - 0.5) / 10.).ceil() * 10.;
+                        for (s, d) in out
+                            .slices_u32
+                            .as_chunks::<SLICE_U32_STRIDE>()
+                            .0
+                            .iter()
+                            .zip(out.slices_f64.as_chunks::<SLICE_F64_STRIDE>().0)
+                        {
+                            assert_eq!(s[4], line);
+                            assert!(s[5] > line);
+                            assert_eq!(d[0], if line == 0 { gap } else { 0. });
+                            if line == 0 {
+                                assert!(s[5] >= sink.min(n));
+                                assert!(d[3] >= 10. * f64::from(sink));
+                            }
+                            let available = if (s[2], s[3]) == (0, 0) { height } else { 80. };
+                            assert!(d[0] + d[3] <= available);
+                            line = s[5];
+                        }
+                        assert_eq!(line, n);
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn move_an_opening_together_or_force_a_real_cut_in_a_short_full_column() {
+        let cfg = FlowRunConfig { col_height: 40., baseline_grid: 10., body_line_height: 10., cols_per_page: 1 };
+        let mut out = FlowRunOutput::default();
+        for sink in [3, 5] {
+            let opening = FlowOpening { block: 1, rise: 0., sink, reserve: sink };
+            paginate_with_limits(
+                2,
+                &[2, 0, 1, 1, 0, 0, 8, BLK_FLAG_CAN_SPLIT, 1, 1, 0, 0],
+                &[10., 0., 0., 0., 0., 0., 10., 0., 0., 0., 0., 0.],
+                cfg,
+                FlowCursor::default(),
+                &mut out,
+                FlowLimits { frames: &[], openings: &[opening] },
+            );
+            let (s, rest) = out.slices_u32.as_chunks::<SLICE_U32_STRIDE>();
+            assert!(rest.is_empty());
+            assert_eq!(s.len(), 3);
+            assert_eq!(&s[1][2..6], &[1, 0, 0, 4]);
+            assert_eq!(&s[2][2..6], &[2, 0, 4, 8]);
+        }
+    }
+
     #[test]
     fn sparse_limits_never_lose_or_duplicate_lines() {
         let cfg = FlowRunConfig { col_height: 80., baseline_grid: 10., body_line_height: 10., cols_per_page: 2 };
