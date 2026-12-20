@@ -220,22 +220,26 @@ impl HuffTable {
     }
 }
 
-fn decode_huffman_block(
+fn decode_huffman_block<const WINDOWED: bool>(
     br: &mut BitReader<'_>,
     lit_table: &HuffTable,
     dist_table: &HuffTable,
     out: &mut Vec<u8>,
     max_output_bytes: usize,
-) -> Result<(), CompressError> {
+    pause: usize,
+) -> Result<bool, CompressError> {
     loop {
+        if WINDOWED && out.len() >= pause {
+            return Ok(false);
+        }
         let sym = lit_table.decode(br)?;
         if sym < 256 {
-            if max_output_bytes > 0 && out.len() >= max_output_bytes {
+            if out.len() >= max_output_bytes {
                 return Err(CompressError::OutputLimitExceeded);
             }
             out.push(sym as u8);
         } else if sym == 256 {
-            return Ok(());
+            return Ok(true);
         } else {
             let len_idx = usize::from(sym - 257);
             if len_idx >= LEN_BASE.len() {
@@ -254,7 +258,7 @@ fn decode_huffman_block(
             if dist == 0 || dist > out.len() {
                 return Err(CompressError::CorruptStream);
             }
-            if max_output_bytes > 0 && out.len().saturating_add(length) > max_output_bytes {
+            if out.len().saturating_add(length) > max_output_bytes {
                 return Err(CompressError::OutputLimitExceeded);
             }
 
@@ -344,62 +348,106 @@ fn decode_dynamic_tables(br: &mut BitReader<'_>) -> Result<(HuffTable, HuffTable
     Ok((lit_table, dist_table))
 }
 
+#[derive(Clone, Copy)]
+enum Block {
+    Header,
+    Fixed,
+    Dynamic,
+}
+
+type Tables = (HuffTable, HuffTable);
+
+/// Resumes on a symbol boundary. Both full and windowed reads use the
+/// same block decoder, including dynamic-code and distance validation.
+pub(crate) struct Inflater<'a> {
+    br: BitReader<'a>,
+    fixed: Option<Tables>,
+    dynamic: Option<Tables>,
+    block: Block,
+    last: bool,
+}
+
+impl<'a> Inflater<'a> {
+    pub(crate) fn new(input: &'a [u8]) -> Self {
+        Self { br: BitReader::new(input), fixed: None, dynamic: None, block: Block::Header, last: false }
+    }
+
+    /// The limit and the yield point include any history already in
+    /// `out`. A stored block or copy operation can straddle the yield
+    /// point, but never the hard limit. True means end of stream.
+    pub(crate) fn pump<const WINDOWED: bool>(
+        &mut self,
+        out: &mut Vec<u8>,
+        limit: usize,
+        pause: usize,
+    ) -> Result<bool, CompressError> {
+        loop {
+            if WINDOWED && out.len() >= pause {
+                return Ok(false);
+            }
+            if matches!(self.block, Block::Header) {
+                self.last = self.br.read_bits(1)? != 0;
+                match self.br.read_bits(2)? {
+                    0 => {
+                        self.br.align_byte();
+                        let len = self.br.read_u16_le()?;
+                        if len != !self.br.read_u16_le()? {
+                            return Err(CompressError::CorruptStream);
+                        }
+                        let len = usize::from(len);
+                        if out.len().saturating_add(len) > limit {
+                            return Err(CompressError::OutputLimitExceeded);
+                        }
+                        out.extend_from_slice(self.br.read_bytes(len)?);
+                    }
+                    1 => {
+                        if self.fixed.is_none() {
+                            self.fixed =
+                                Some((HuffTable::build(&fixed_lit_lengths())?, HuffTable::build(&FIXED_DIST_LENGTHS)?));
+                        }
+                        self.block = Block::Fixed;
+                    }
+                    2 => {
+                        self.dynamic = Some(decode_dynamic_tables(&mut self.br)?);
+                        self.block = Block::Dynamic;
+                    }
+                    _ => return Err(CompressError::CorruptStream),
+                }
+            }
+            let tables = match self.block {
+                Block::Header => None,
+                Block::Fixed => self.fixed.as_ref(),
+                Block::Dynamic => self.dynamic.as_ref(),
+            };
+            if let Some((lit, dist)) = tables
+                && !decode_huffman_block::<WINDOWED>(&mut self.br, lit, dist, out, limit, pause)?
+            {
+                return Ok(false);
+            }
+            if self.last {
+                self.br.align_byte();
+                return Ok(true);
+            }
+            self.block = Block::Header;
+        }
+    }
+}
+
 /// Inflates a raw RFC 1951 DEFLATE stream, returning `(decompressed, bytes_consumed)`.
 ///
 /// When `max_output_bytes > 0`, returns `CompressError::OutputLimitExceeded`
 /// as soon as output would exceed the cap without allocating past it.
 pub fn inflate_raw_with_consumed(input: &[u8], max_output_bytes: usize) -> Result<(Vec<u8>, usize), CompressError> {
-    let mut br = BitReader::new(input);
     let initial_cap = if max_output_bytes > 0 {
         input.len().saturating_mul(2).min(max_output_bytes)
     } else {
         input.len().saturating_mul(2).min(1024 * 1024)
     };
     let mut out = Vec::with_capacity(initial_cap);
-
-    let mut fixed_tables: Option<(HuffTable, HuffTable)> = None;
-
-    loop {
-        let bfinal = br.read_bits(1)?;
-        let btype = br.read_bits(2)?;
-        match btype {
-            0 => {
-                br.align_byte();
-                let len = br.read_u16_le()?;
-                let nlen = br.read_u16_le()?;
-                if len != !nlen {
-                    return Err(CompressError::CorruptStream);
-                }
-                let len = usize::from(len);
-                if max_output_bytes > 0 && out.len().saturating_add(len) > max_output_bytes {
-                    return Err(CompressError::OutputLimitExceeded);
-                }
-                let slice = br.read_bytes(len)?;
-                out.extend_from_slice(slice);
-            }
-            1 => {
-                let (lit, dist) = match fixed_tables.as_ref() {
-                    Some(t) => t,
-                    None => {
-                        let lit = HuffTable::build(&fixed_lit_lengths())?;
-                        let dist = HuffTable::build(&FIXED_DIST_LENGTHS)?;
-                        fixed_tables.insert((lit, dist))
-                    }
-                };
-                decode_huffman_block(&mut br, lit, dist, &mut out, max_output_bytes)?;
-            }
-            2 => {
-                let (lit, dist) = decode_dynamic_tables(&mut br)?;
-                decode_huffman_block(&mut br, &lit, &dist, &mut out, max_output_bytes)?;
-            }
-            _ => return Err(CompressError::CorruptStream),
-        }
-
-        if bfinal != 0 {
-            br.align_byte();
-            return Ok((out, br.pos));
-        }
-    }
+    let mut decoder = Inflater::new(input);
+    let limit = if max_output_bytes == 0 { usize::MAX } else { max_output_bytes };
+    decoder.pump::<false>(&mut out, limit, 0)?;
+    Ok((out, decoder.br.pos))
 }
 
 /// Inflates a raw RFC 1951 DEFLATE stream.

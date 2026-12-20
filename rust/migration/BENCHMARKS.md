@@ -1503,3 +1503,63 @@ Its first full semantic run processed 1,586 returns in 45.87 seconds
 including test I/O and checks with a 599,195,648-byte process peak.
 Those returns have different sizes and content. They are not repeated
 measurements of one workload.
+
+### Sequential ZIP and Word XML batches
+
+[Raw measurements](baseline/word-batches-rust.json) from an M4 include
+the compressed input in resident memory. Separate the cost of extracting
+one entry from that of retaining the visible story, private review map,
+source manuscript and result. The programs read original compressed bytes.
+For the [recorded corpus](CONFORMANCE.md#native-word-revisions), identify
+the files by `name` and `variant` in their manifests. Numbering below is
+from a full run of both writers.
+
+```sh
+cargo build --manifest-path rust/Cargo.toml --release --locked \
+  -p postext-compress --example zip_member
+cargo build --manifest-path rust/Cargo.toml --release --locked \
+  -p postext-engine --example word_corpus
+for mode in full stream
+do
+  /usr/bin/time -l rust/target/release/examples/zip_member \
+    "$corpus/formatted-001299.docx" word/document.xml "$mode"
+  rust/target/release/examples/zip_member \
+    "$corpus/formatted-001299.docx" word/document.xml "$mode" 7
+done
+PATH=/nonexistent /usr/bin/time -l rust/target/release/examples/word_corpus \
+  "$corpus" formatted-001299 --large --unchanged
+```
+
+Maximum resident bytes come from a fresh process for **one** extraction.
+Times come from separate repeated decodes of the same compressed bytes.
+The sequential mode validates each entry at EOF and discards its output.
+It keeps the 32 KiB DEFLATE history plus a bounded output buffer.
+
+| ZIP member | Mode | XML bytes | Peak bytes | Median ms | p95 / p99 ms |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Arabic guide | Full | 11,586,464 | 15,695,872 | 26.743 | 35.598 / 39.540 |
+| Arabic guide | Sequential | 11,586,464 | 2,801,664 | 26.230 | 27.931 / 29.430 |
+| Alf Layla | Full | 366,689,544 | 385,630,208 | 1,002.426 | — |
+| Alf Layla | Sequential | 366,689,544 | 19,152,896 | 833.820 | — |
+
+The first two rows use 101 samples. Seven repetitions for the largest
+member do not establish tail latency. The difference in whole-file
+time includes allocation, retention and scheduler effects.
+
+The Rust Word importer in `a51024ee9` rejected the large entry at the
+default file budget. The defaults still reject it. With an explicit
+512 MiB entry budget and 24 million nodes, the 68-chapter return opened
+in 3,095.631 ms and applied in 47.924 ms with a 319,684,608-byte process
+peak. This is a single observation. An independent run with other tests
+active is included in the raw measurements. For the Arabic guide,
+the entire single-case peak fell from 86,032,384 to 24,657,920 bytes.
+The median open time **increased** from 124.191 to 146.821 ms over 32
+alternating pairs after two warmup pairs, while the host corpus was
+still recording. Batching makes an additional XML pass to identify
+complete subtrees and trades CPU time for lower peak memory.
+
+For 646 consecutive guide and recipe returns the process peak fell from
+1,588,723,712 to 37,879,808 bytes, with elapsed time increasing from
+13.35 to 16.85 seconds. These process numbers include allocator reuse
+and fixture verification and do not estimate the cost of an edit to
+an already open chapter.

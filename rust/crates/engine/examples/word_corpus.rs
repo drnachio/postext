@@ -5,11 +5,19 @@
 mod shared;
 #[cfg(feature = "publication")]
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    use postext_engine::{Document, publication::word::WordDocument};
+    use postext_engine::{
+        CancellationToken, Document,
+        publication::word::{ReadOptions, WordDocument},
+    };
     use serde_json::{Value, json};
     use std::{env, fs, path::PathBuf, time::Instant};
 
-    fn check(original: &Document, change: Option<&Value>, bytes: Vec<u8>) -> Result<Value, Box<dyn std::error::Error>> {
+    fn check(
+        original: &Document,
+        change: Option<&Value>,
+        bytes: Vec<u8>,
+        policy: &ReadOptions,
+    ) -> Result<Value, Box<dyn std::error::Error>> {
         let oracle = if let Some(spec) = change {
             let i = spec["chapter"].as_u64().ok_or("chapter index")? as usize;
             let source = &original.chapter(i).ok_or("chapter")?.source;
@@ -23,7 +31,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             original.clone()
         };
         let t = Instant::now();
-        let package = WordDocument::open(bytes)?;
+        let package = WordDocument::open_with(bytes, policy, &CancellationToken::new())?;
         let parsed = t.elapsed();
         let edit = package.apply(original)?;
         let applied = t.elapsed() - parsed;
@@ -66,8 +74,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     let dir = PathBuf::from(env::args_os().nth(1).ok_or("recording directory")?);
     let prefix = env::args().nth(2).unwrap_or_default();
+    let unchanged = env::args().skip(3).any(|s| s == "--unchanged");
+    let mut policy = ReadOptions::default();
+    if env::args().skip(3).any(|s| s == "--large") {
+        // Allow the Arabic facsimile's 367 MB story without changing
+        // the defaults for untrusted or interactive clients.
+        policy.limits.file_bytes = 512 << 20;
+        policy.xml_nodes = 24_000_000;
+    }
     let mut manifests: Vec<_> = fs::read_dir(&dir)?
-        .filter_map(|e| e.ok().map(|i| i.path()))
+        .map(|e| e.map(|i| i.path()))
+        .collect::<std::io::Result<Vec<_>>>()?
+        .into_iter()
         .filter(|p| {
             p.extension().is_some_and(|ext| ext == "json")
                 && p.file_stem().and_then(|v| v.to_str()).is_some_and(|id| id.starts_with(&prefix))
@@ -86,12 +104,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let stem = file.file_stem().unwrap().to_str().ok_or("invalid file name")?;
         for (index, change) in std::iter::once(None)
             .chain(case["changes"].as_array().ok_or("changes required")?.iter().map(Some))
+            .take(if unchanged { 1 } else { usize::MAX })
             .enumerate()
         {
             let id = if index == 0 { stem.to_string() } else { format!("{stem}-{index}") };
             let bytes = fs::read(dir.join(format!("{id}.docx")))?;
             let n = bytes.len();
-            let mut row = check(&project, change, bytes).unwrap_or_else(|e| json!({"error":e.to_string()}));
+            let mut row = check(&project, change, bytes, &policy).unwrap_or_else(|e| json!({"error":e.to_string()}));
             if ["edits", "diffs", "error", "findings"].iter().any(|k| !row[k].is_null()) {
                 problems += 1;
             }

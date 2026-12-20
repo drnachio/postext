@@ -1509,3 +1509,36 @@ line boundary. Unverified painted characters are protected. Native
 format reconstruction in this variant, arbitrary resource edits,
 missing-map recovery, moved sections and all third-party Word
 transformations remain outside this equivalence claim.
+
+### Sequential Word stories
+
+Use the [corpus recording](#native-word-revisions) with the `formatted`
+prefix for the historical page-positioned writer. To reproduce
+[#2457](https://github.com/drnachio/postext/issues/2457) independently
+of enumeration order, find the JSON manifest named
+`apps/web/public/presets/alf-layla/chapters/ar` with variant `formatted`
+and pass its filename stem as the filter.
+
+```sh
+PATH=/nonexistent rust/target/release/examples/word_corpus \
+  "$corpus" formatted-001299 --large > "$out/alf-layla-returns.ndjson"
+```
+
+One unchanged return and 45 independently edited copies of this
+68-chapter facsimile matched, including every chapter and change record.
+Add `--unchanged` for one pass. The explicit test policy allows 512 MiB
+per entry and 24 million XML nodes. The same file continues to exceed
+the default per-entry limit. [Timing and RSS](BENCHMARKS.md#sequential-zip-and-word-xml-batches)
+include the single-run command.
+
+[ZIP tests](../crates/compress/src/zip/reader.rs) exercise window edges,
+short reads, incomplete entries, the 32 KiB dictionary, plain storage,
+Huffman streams, CRC mismatches and both directions of a size mismatch.
+The [input tests](../crates/engine/tests/word_read.rs) force cuts with
+several buffer sizes and a single-tree control. They compare 1,200
+multilingual paragraphs with entities, CDATA, comments and a BOM.
+An invalid suffix, duplicate attribute, DTD, unbound namespace,
+oversized child or exhausted aggregate node budget fails the operation.
+[Review tests](../crates/engine/tests/word_review.rs) keep fields and
+bookmarks open across batches. A field still open at the end of a
+story blocks a mapped revision, even if the visible text can be read.

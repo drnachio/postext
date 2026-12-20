@@ -13,7 +13,7 @@ mod zip;
 pub use checksum::{adler32, crc32};
 pub use deflate::deflate_raw;
 pub use inflate::{inflate_raw, inflate_raw_with_consumed};
-pub use zip::{ZipEntryInput, ZipEntryOutput, ZipMember, ZipWriter, unzip, zip, zip_index};
+pub use zip::{ZipEntryInput, ZipEntryOutput, ZipMember, ZipReader, ZipWriter, unzip, zip, zip_index};
 
 /// Errors returned by decompression and archive decoding routines.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

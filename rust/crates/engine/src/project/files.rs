@@ -88,6 +88,14 @@ impl Archive {
         Ok(Self { bytes, entries })
     }
 
+    /// Hand a sequential consumer the original bytes and the verified
+    /// location, without inflating the member or borrowing the archive
+    /// while the consumer resolves other parts of the same package.
+    #[cfg(feature = "publication")]
+    pub(crate) fn member(&self, path: &str) -> Result<(Arc<[u8]>, ZipMember)> {
+        let member = self.entries.get(path).ok_or_else(|| Error::Resource(path.to_owned()))?;
+        Ok((self.bytes.clone(), member.clone()))
+    }
     pub fn open(bytes: Arc<[u8]>, limits: Limits) -> Result<Self> {
         let Self { bytes, mut entries } = Self::container(bytes, limits)?;
         if !entries.contains_key("preset.json") {

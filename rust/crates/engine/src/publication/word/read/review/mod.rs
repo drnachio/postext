@@ -119,7 +119,7 @@ impl WordDocument {
         cancel.check()?;
         let source = self.review.source.as_ref().ok_or_else(|| invalid("missing Postext export map"))?;
         if self.review.damaged {
-            return Err(invalid("ambiguous or incomplete review bookmarks"));
+            return Err(invalid("ambiguous or incomplete review bookmarks or fields"));
         }
         let variant = match (source["variant"].as_str(), source["design"].as_str()) {
             (Some("semantic"), Some("book")) => WordVariant::Formatted,

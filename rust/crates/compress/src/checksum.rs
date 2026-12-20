@@ -20,7 +20,11 @@ const CRC32_TABLE: [u32; 256] = build_crc32_table();
 
 /// Computes the IEEE 802.3 CRC-32 checksum of `data`.
 pub fn crc32(data: &[u8]) -> u32 {
-    let mut c = 0xffff_ffffu32;
+    crc32_extend(0, data)
+}
+
+pub(crate) fn crc32_extend(current: u32, data: &[u8]) -> u32 {
+    let mut c = !current;
     for &b in data {
         c = CRC32_TABLE[((c ^ u32::from(b)) & 0xff) as usize] ^ (c >> 8);
     }

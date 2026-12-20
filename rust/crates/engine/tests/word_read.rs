@@ -212,3 +212,48 @@ fn ambiguous_relationships_traversal_and_entities_fail_closed() {
             .is_err()
     );
 }
+
+#[test]
+fn bounded_story_matches_a_single_tree_through_entities_and_utf8_boundaries() {
+    // Includes XML-looking characters in comments, text and CDATA.
+    let mut body = String::new();
+    for i in 0..1200 {
+        body.push_str(&format!(r#"<d:p><!-- </d:p> --><d:r><d:t>{i} 🐈 العربية &amp; &#x41; </d:t><d:t><![CDATA[</d:p>]]></d:t></d:r></d:p>"#));
+    }
+    let xml = format!("\u{feff}<?xml version=\"1.0\"?><?test a?>{}", story(&body));
+    let bytes = package(xml.as_bytes(), "", &[]);
+    let control = WordDocument::open(&bytes[..]).unwrap();
+    let expected = control.import(&single()).unwrap();
+    assert_eq!(control.block_count(), 1200);
+    for window in [1731, 4096, 65537] {
+        let options = ReadOptions { xml_batch_bytes: window, ..Default::default() };
+        let doc = WordDocument::open_with(&bytes[..], &options, &CancellationToken::new()).unwrap();
+        assert_eq!(doc.block_count(), control.block_count());
+        let candidate = doc.import(&single()).unwrap();
+        assert_eq!(candidate.chapters[0].source.text(), expected.chapters[0].source.text());
+    }
+}
+
+#[test]
+fn batch_limits_apply_to_whole_parts_and_to_indivisible_children() {
+    let repeated = para("Written in several parts.").repeat(500);
+    let bytes = plain(&repeated);
+    let options = ReadOptions { xml_batch_bytes: 2048, ..Default::default() };
+    let open = |bytes: Vec<u8>| WordDocument::open_with(bytes, &options, &CancellationToken::new());
+    assert_eq!(open(bytes.clone()).unwrap().block_count(), 500);
+    let narrow = ReadOptions { xml_nodes: 100, ..options };
+    assert!(WordDocument::open_with(bytes, &narrow, &CancellationToken::new()).is_err());
+    let giant = plain(&para(&"a".repeat(9000)));
+    assert!(matches!(open(giant), Err(Error::Limit("Word XML batch"))));
+    let text = story(&repeated);
+    for malformed in [
+        text.replace("</d:body>", "<d:p></d:body>"),
+        text.replace("</d:body>", "<d:o bad=\"0\" bad=\"1\"/></d:body>"),
+        text.replace("</d:body>", "<unbound:o/></d:body>"),
+        text.replace("</d:document>", ""),
+        format!("<!DOCTYPE d:document>{text}"),
+        format!("{text}<d:p/>"),
+    ] {
+        assert!(open(package(malformed.as_bytes(), "", &[])).is_err());
+    }
+}

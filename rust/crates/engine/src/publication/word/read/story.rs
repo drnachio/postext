@@ -114,12 +114,13 @@ impl Review {
             }
         }
     }
-    fn close(&mut self) {
+    pub(super) fn close(&mut self) {
+        // A missing field end can otherwise turn the rest of the
+        // manuscript into a cached result and propose its deletion.
+        // Wait for the end of the story, not the end of an XML batch.
+        self.damaged |= !self.fields.is_empty() || !self.active.is_empty();
         self.fields.clear();
-        if !self.active.is_empty() {
-            self.damaged = true;
-            self.active.clear();
-        }
+        self.active.clear();
     }
 }
 
@@ -134,10 +135,9 @@ pub(super) fn main(parts: &mut Parts<'_>, links: &Links, out: &mut WordDocument,
     }
     let body = child(root, "body").ok_or_else(|| invalid("missing body"))?;
     let mut reader = Reader { parts, links, out };
-    let mut blocks = Vec::new();
+    let mut blocks = std::mem::take(&mut reader.out.blocks);
     reader.blocks(body, &mut blocks, 0)?;
     reader.out.blocks = blocks;
-    reader.out.review.close();
     Ok(())
 }
 pub(super) fn notes(

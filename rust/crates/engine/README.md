@@ -1011,3 +1011,33 @@ identify one complete, identical line of the embedded source. Inspect
 `recovered_code_ranges` for the number of such repairs. See the [review
 tests](tests/word_review.rs) and [coverage](../../migration/CONFORMANCE.md#native-word-revisions)
 for supported operations and omissions.
+
+### Read a large Word story within an explicit budget
+
+For UTF-8 main stories over 512 KiB the reader inflates sequentially
+and parses complete groups of paragraphs and tables. A single body
+child must fit the configured XML batch including its wrapper.
+`ReadOptions::xml_nodes` still limits the whole part. ZIP entries also
+have per-file and aggregate limits. A late CRC or XML error discards
+the entire operation. The caller retains the compressed input and
+the document retains the visible content and decoded private map.
+
+```rust
+use postext_engine::{CancellationToken, Result};
+use postext_engine::publication::word::{ReadOptions, WordDocument};
+
+fn open_large(bytes: &[u8], cancel: &CancellationToken) -> Result<WordDocument> {
+    let mut policy = ReadOptions::default();
+    policy.limits.file_bytes = 512 << 20;
+    policy.xml_nodes = 24_000_000;
+    WordDocument::open_with(bytes, &policy, cancel)
+}
+```
+
+The budgets above are for the known 68-chapter test book. Set limits
+appropriate for your inputs. The default per-entry maximum remains
+256 MiB and the XML batch allowance is 32 MiB. UTF-16 parts and
+auxiliary XML still use single trees. Cancellation, namespace handling
+and window-spanning reviews are covered in [the tests](tests/word_read.rs).
+See the [measurements](../../migration/BENCHMARKS.md#sequential-zip-and-word-xml-batches)
+for the CPU and memory trade-off.

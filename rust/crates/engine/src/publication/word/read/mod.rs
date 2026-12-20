@@ -1,4 +1,5 @@
 //! Office Open XML reader for conversion and review, without host I/O.
+mod batches;
 mod contents;
 mod convert;
 mod equations;
@@ -29,6 +30,10 @@ pub struct ReadOptions {
     pub limits: Limits,
     /// Maximum number of XML nodes in one part.
     pub xml_nodes: u32,
+    /// Maximum bytes retained for one batch of the UTF-8 main story.
+    /// Each batch contains a complete set of body children and their
+    /// XML header. An oversized paragraph or table is refused.
+    pub xml_batch_bytes: usize,
     /// Maximum private source map size after decompression, in bytes.
     pub map_bytes: usize,
     /// Read private Postext review data. Disable to import the visible
@@ -38,7 +43,13 @@ pub struct ReadOptions {
 }
 impl Default for ReadOptions {
     fn default() -> Self {
-        Self { limits: Limits::default(), xml_nodes: 2_000_000, map_bytes: 64 << 20, review_map: true }
+        Self {
+            limits: Limits::default(),
+            xml_nodes: 2_000_000,
+            xml_batch_bytes: 32 << 20,
+            map_bytes: 64 << 20,
+            review_map: true,
+        }
     }
 }
 

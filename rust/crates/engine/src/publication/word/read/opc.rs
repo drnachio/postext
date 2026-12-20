@@ -174,6 +174,23 @@ impl<'a> Parts<'a> {
         Ok(())
     }
 
+    fn main_story(&mut self, path: &str, links: &Links, out: &mut WordDocument) -> Result<()> {
+        use super::batches;
+        use std::io::BufRead;
+        self.cancel.check()?;
+        let (archive, member) = self.archive.member(path)?;
+        if member.size() > batches::TARGET.min(self.options.xml_batch_bytes) {
+            let mut reader = member.reader(&archive).map_err(|e| invalid(format!("main story: {e:?}")))?;
+            let head = reader.fill_buf().map_err(|e| invalid(e.to_string()))?;
+            if !head.starts_with(&[0xfe, 0xff]) && !head.starts_with(&[0xff, 0xfe]) {
+                return batches::read(reader, self.options, self.cancel, |doc| {
+                    story::main(self, links, out, doc.root_element())
+                });
+            }
+        }
+        self.xml(path, |this, doc| story::main(this, links, out, doc.root_element()))
+    }
+
     pub fn read(mut self) -> Result<WordDocument> {
         let root = self.links("")?;
         let part = |links: &Links, kind: &str| {
@@ -233,7 +250,8 @@ impl<'a> Parts<'a> {
                 Ok(())
             })?;
         }
-        self.xml(&main, |this, doc| story::main(this, &links, &mut out, doc.root_element()))?;
+        self.main_story(&main, &links, &mut out)?;
+        out.review.close();
         for kind in ["footnotes", "endnotes"] {
             if let Some(path) = part(&links, kind) {
                 let related = self.links(&path)?;

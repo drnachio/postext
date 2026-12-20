@@ -1,5 +1,8 @@
 //! Standard PKZIP archive writer and reader (STORE + DEFLATE, UTF-8 names, CRC-32).
 
+mod reader;
+pub use reader::ZipReader;
+
 use crate::CompressError;
 use crate::checksum::crc32;
 use crate::deflate::deflate_raw;

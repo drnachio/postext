@@ -292,3 +292,41 @@ fn facsimile_alignment_breaks_do_not_swallow_edits_or_real_paragraphs() {
     let d = revise("Onestreet after.");
     assert_eq!(text(&d.document), "Onestreet after.");
 }
+
+#[test]
+fn batched_bookmarks_and_cached_fields_can_span_body_children() {
+    use postext_engine::publication::word::ReadOptions;
+    let original = book("# Start {#start}\n\nPage :ref{id=\"start\" style=pageNumber} for details.");
+    let raw = export(&original);
+    // The field's cached result and its ending bookmark are in later
+    // body children. Each complete child forces a batch boundary.
+    let pad = format!("<!--{}-->", "f".repeat(9300));
+    let bytes = modify(&raw, "word/document.xml", |xml| {
+        let start = r#"w:fldCharType="separate"/></w:r>"#;
+        let dirty = format!(r#"{start}{pad}</w:p><w:p><w:r><w:t>42</w:t></w:r>{pad}</w:p><w:p>"#);
+        // A hyperlink cannot cross a paragraph boundary. Keep the
+        // field intact while removing its link wrapper for this test.
+        let left = xml.find(r#"<w:hyperlink w:anchor="start""#).unwrap();
+        let right = xml[left..].find('>').unwrap() + left + 1;
+        format!("{}{}", &xml[..left], xml[right..].replacen("</w:hyperlink>", "", 1))
+            .replace(start, &dirty)
+            .replace("for details.", "for notes.")
+    });
+    let single = WordDocument::open(&bytes[..]).unwrap().apply(&original).unwrap();
+    let policy = ReadOptions { xml_batch_bytes: 16384, ..Default::default() };
+    let batch =
+        WordDocument::open_with(&bytes[..], &policy, &CancellationToken::new()).unwrap().apply(&original).unwrap();
+    assert_eq!(single.changes, batch.changes);
+    assert_eq!(batch.changes.len(), 1);
+    assert_eq!(text(&batch.document), text(&original).replace("for details.", "for notes."));
+    assert!(batch.diagnostics.is_empty());
+}
+
+#[test]
+fn truncated_field_cannot_hide_following_manuscript_text() {
+    let source = book("# Start {#start}\n\nPage :ref{id=\"start\" style=pageNumber} for details.");
+    let raw = export(&source);
+    let broken = visible(&raw, |part| part.replace(r#"<w:fldChar w:fldCharType="end"/>"#, ""));
+    assert!(broken.apply(&source).is_err(), "an open field hides the end of the paragraph");
+    assert!(broken.import(&ImportOptions::default()).is_ok());
+}
