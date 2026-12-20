@@ -1779,3 +1779,26 @@ and fonts. This is a shared host run. The native `apply` interval reuses
 the parsed `WordDocument`. The TS API accepts package bytes and parses
 them again. Include open when comparing the cost of applying a new file.
 The benchmark does not include composition in the publish samples.
+
+### Word command and session baseline before exposing the writer
+
+At `43cd99eb7` the in-process session returned `unsupported` for all
+three Word format names and the Rust CLI rejected `docx` with exit 2.
+The TypeScript CLI (Bun 1.4.5, 1.149.1 with the image and map repairs)
+wrote all twelve packages below. Each pair is WASM / native accelerator,
+`POSTEXT_ENGINE=wasm|native`, using `docx INPUT --variant DESIGN
+--no-embed-fonts --offline --json -o OUTPUT`. Use the Lantern ZIP and
+the short Markdown in the command comparison. These are single cold
+process observations from `timings`, not latency estimates.
+
+| Input | Design | Writer ms | Total ms | Package bytes |
+| --- | --- | ---: | ---: | ---: |
+| Short | semantic | 11.1 / 7.1 | 223 / 96 | 8,031 / 8,028 |
+| Short | formatted | 8.7 / 8.0 | 123 / 98 | 9,790 / 9,791 |
+| Short | facsimile | 5.5 / 5.4 | 523 / 212 | 8,296 / 8,293 |
+| Lantern | semantic | 93.6 / 84.7 | 204 / 171 | 17,367 / 17,364 |
+| Lantern | formatted | 106.9 / 111 | 217 / 197 | 30,882 / 30,882 |
+| Lantern | facsimile | 39.2 / 40.9 | 279 / 246 | 30,405 / 30,399 |
+
+The 1.x writer includes creation timestamps and identifiers. Verify
+the logical package, review and page contents separately from size.

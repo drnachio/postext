@@ -155,3 +155,28 @@ def test_pdf_and_meca_are_returned_as_bytes_from_the_same_snapshot(library):
         assert package.testzip() is None
         [pdf] = [n for n in package.namelist() if n.endswith(".pdf")]
         assert package.read(pdf) == expected
+
+
+def test_word_review_and_distribution_copies(library):
+    with library.session() as s:
+        formats = s.capabilities()["manuscriptFormats"]
+        assert {"docx", "docx-semantic"}.issubset(formats)
+        assert "docx-facsimile" not in formats
+        s.register_font(FONT.read_bytes(), family="EB Garamond")
+        s.open("One leaf.")
+        before = s.export("docx", word={"exportId": "review-A"})
+        with pytest.raises(SessionError):
+            s.export("docx-facsimile")
+        with pytest.raises(SessionError):
+            s.export("docx", word={"includeSouce": False})
+        s.compose()
+        assert s.export("docx", word={"exportId": "review-A"}) == before
+        for design in ("docx", "docx-semantic", "docx-facsimile"):
+            with zipfile.ZipFile(io.BytesIO(s.export(design))) as review:
+                assert "customXml/item1.xml" in review.namelist()
+                assert "docProps/custom.xml" in review.namelist()
+            clean = s.export(design, word={"includeSource": False})
+            with zipfile.ZipFile(io.BytesIO(clean)) as package:
+                assert "docProps/custom.xml" not in package.namelist()
+                assert not any(n.startswith("customXml/") for n in package.namelist())
+                assert b"leaf" in package.read("word/document.xml")

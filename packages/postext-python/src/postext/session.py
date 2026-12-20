@@ -205,7 +205,12 @@ class Session:
         )
 
     def export(self, format: str, **options: Any) -> bytes:
-        """Return the requested publication bytes from the current revision."""
+        """Return publication bytes from the current revision.
+
+        Use "docx" for book styles, "docx-semantic" for neutral styles
+        or "docx-facsimile" for composed pages. Word files include the
+        original Markdown unless word={"includeSource": False} is set.
+        """
         return self.request("export", format=format, **options)
 
     def diagnostics(self) -> list[Record]:

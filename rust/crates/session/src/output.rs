@@ -12,6 +12,9 @@ const FORMATS: &[(&str, Format)] = &[
     ("pdf", Format::Pdf),
     ("html", Format::Html),
     ("html-flow", Format::HtmlReflowable),
+    ("docx", Format::Docx),
+    ("docx-semantic", Format::DocxSemantic),
+    ("docx-facsimile", Format::DocxFacsimile),
     ("epub", Format::Epub),
     ("epub-fixed", Format::EpubFixed),
     ("svg", Format::Svg),
@@ -87,11 +90,40 @@ fn braille_options(v: &Value) -> Result<braille::Options> {
     Ok(settings)
 }
 
+// Word review copies contain the author's source by default. A misplaced
+// or misspelled privacy option must never silently select that default.
+fn word_options(req: &Value) -> Result<postext_engine::publication::word::Options> {
+    for k in req.as_object().ok_or_else(|| bad("export"))?.keys() {
+        if !matches!(
+            k.as_str(),
+            "op" | "version" | "revision" | "format" | "word" | "metadata" | "embedFonts" | "maxBytes"
+        ) {
+            return Err(bad(k));
+        }
+    }
+    let mut options = postext_engine::publication::word::Options::default();
+    if let Some(settings) = req.get("word") {
+        for k in settings.as_object().ok_or_else(|| bad("word"))?.keys() {
+            match k.as_str() {
+                "includeSource" => options.include_source = flag(settings, k, options.include_source)?,
+                "exportId" => options.export_id = Some(text(settings, k)?.to_owned()),
+                _ => return Err(bad(k)),
+            }
+        }
+    }
+    Ok(options)
+}
+
 pub fn export(session: &Session, req: &Value) -> Result<Publication> {
     let name = text(req, "format")?;
     let (_, format) =
         FORMATS.iter().find(|f| f.0 == name).ok_or_else(|| Error::Unsupported(format!("export format {name}")))?;
     let mut options = ExportOptions::default();
+    if matches!(format, Format::Docx | Format::DocxSemantic | Format::DocxFacsimile) {
+        options.word = word_options(req)?;
+    } else if req.get("word").is_some() {
+        return Err(bad("word format"));
+    }
     if let Some(v) = req.get("metadata") {
         options.metadata = metadata(v)?;
     }

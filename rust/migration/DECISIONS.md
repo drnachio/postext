@@ -1040,3 +1040,26 @@ formatting in the version 1 review map, even across a line break.
 Distinguish a generated label without body text from an authored caption.
 Verify both package contents and the legacy importer's interpretation.
 An unchanged chapter alone cannot detect a missing image.
+
+## 044 · Expose Word through the session and CLI without a second publisher
+
+Carry the three existing Word formats in protocol v1 as `docx` (book
+design), `docx-semantic` (plain) and `docx-facsimile` (fixed pages).
+Advertise the first two in `manuscriptFormats` and all three in `formats`.
+Older libraries that do not list them can be identified before sending
+a request. The session returns owned OPC bytes, with no Base64 envelope
+or host file path. Access warnings through the existing export diagnostics.
+
+The same typed Word policy applies to all three exports. A review copy
+contains potentially private Markdown by default, just like the public
+1.x writer. Reject unknown keys and ill-typed values in `word`. The
+explicit `includeSource: false` removes the review map, hashes and
+original source. It does not redact the published text or metadata.
+
+Keep `docx --variant` and the default formatted output in the CLI.
+Resolve a Word design name as a book condition only if the project
+also declares it. Resolve configuration, selection, files and fonts at
+the command boundary. Choose the manuscript or the composed snapshot
+at that boundary, then call the same Rust writer as the SDK. Permission
+to use a face for shaping is separate from permission to redistribute
+it in a file. Never silently bypass an embedding restriction.

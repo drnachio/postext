@@ -1752,3 +1752,17 @@ The [native tests](../crates/engine/tests/word_pages.rs) exercise
 multi-volume page sections, privacy, cancellation, limits, independent
 labels, image deduplication, UTF-16 boundaries within marked captions,
 stale media declarations, invalid SVG, and both feature configurations.
+
+### Word session protocol
+
+The protocol test first failed on absent format discovery. With ADR
+044 it verifies the two flow exports before composition, stable bytes
+after composition, new review packages after an edit, malformed options,
+private-source removal and the layout guard. Raw binary comparisons in
+`session-diff.mjs` cover review IDs, an explicitly clean copy and request
+recovery. WASM without imports, Python via the native library, Chromium
+and its Worker agreed with the N-API session on 52 sessions, 417 replies
+and 1,691,560 binary bytes per host. The fixture uses registered,
+nonredistributable faces. Independent Python ZIP reads also checked the
+actual absence of custom properties and review parts. This does not test
+whether a particular Office application will honor an embedded face.

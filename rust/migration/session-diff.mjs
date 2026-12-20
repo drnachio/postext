@@ -40,6 +40,14 @@ const sheet={...config,page:{cutLines:{enabled:true,bleed:9,markOffset:6,markLen
   chipStyles:[{id:'field',minWidth:{value:60,unit:'pt'}}]};
 const proof={conformance:['pdfa-2u','pdfua-1'],viewerActions:false,colorSpace:'grayscale'};
 const cases={
+  word:[font,header,[{op:'open',config},'example'],
+    [{op:'export',format:'docx-semantic'}],
+    [{op:'export',format:'docx',word:{exportId:'review-X'}}],
+    [{op:'export',format:'docx-facsimile'}],compose,
+    [{op:'export',format:'docx-facsimile'}],[{op:'exportDiagnostics'}],
+    [{op:'export',format:'docx',word:{includeSource:false}}],
+    [{op:'export',format:'docx',word:{includeSouce:false}}],
+    [{op:'export',format:'docx',word:{exportId:'review-X'}}]],
   press:[font,header,[{op:'open',config:sheet},'form'],compose,first,
     [{op:'export',format:'pdf',pdf:proof}],[{op:'exportDiagnostics'}],
     [{op:'export',format:'pdf',pdf:{conformance:['pdfa-4f','pdfua-2']}}],
@@ -88,6 +96,11 @@ for(const [id,markdown,settings] of citationPages){
 const suite={cases,inputs:Object.fromEntries(Object.entries(data).map(([k,v])=>[k,Buffer.from(v).toString('base64')]))};
 const reference=replay(addon,suite);
 const decode=item=>Buffer.from(item.base64,'base64');
+for (const index of [3,4,7]) assert.ok(decode(reference.word[index]).includes('customXml/item1.xml'));
+assert.equal(reference.word[5].failure,'layout');
+assert.equal(decode(reference.word[9]).includes('customXml/'),false);
+assert.equal(reference.word[10].failure,'configuration');
+assert.deepEqual(decode(reference.word[4]),decode(reference.word[11]));
 assert.equal(reference.press[4].cropMarks.length,8);
 assert.notDeepEqual(reference.press[4].bounds,reference.press[4].trim);
 assert.equal(decode(reference.press[5]).subarray(0,8).toString(),'%PDF-1.7');
@@ -118,7 +131,7 @@ assert.equal(reference.edit[14].failure,'stale-revision');
 assert.equal(reference.book[15].failure,'unsupported');
 for(const [group,items] of Object.entries(reference)){
   for(const [i,v] of items.entries()) {
-    if (v?.failure && !(group==='book'&&i===15 || group==='edit'&&[11,14].includes(i) || group==='citations'&&i===4)) {
+    if (v?.failure && !(group==='book'&&i===15 || group==='edit'&&[11,14].includes(i) || group==='citations'&&i===4 || group==='word'&&[5,10].includes(i))) {
       throw Error(group+' reply '+i+' failed: '+JSON.stringify(v));
     }
   }

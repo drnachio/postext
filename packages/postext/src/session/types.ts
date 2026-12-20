@@ -19,7 +19,7 @@ export type Position = {chapter: number} & ({ utf8: number } | { utf16: number }
 export type SourceRange = { chapter: number; start: Offset; end: Offset };
 export type Affinity = 'upstream' | 'downstream';
 export type Writing = 'horizontal-tb' | 'vertical-rl' | 'vertical-lr';
-export type Format = 'pdf' | 'html' | 'html-flow' | 'epub' | 'epub-fixed' | 'svg' | 'png' | 'jpeg' | 'webp' | 'scorm' | 'brf' | 'pef' | 'jats' | 'bits';
+export type Format = 'pdf' | 'html' | 'html-flow' | 'epub' | 'epub-fixed' | 'svg' | 'png' | 'jpeg' | 'webp' | 'scorm' | 'brf' | 'pef' | 'jats' | 'bits' | 'docx' | 'docx-semantic' | 'docx-facsimile';
 export interface Capabilities {
   version: number;
   formats: Format[];
@@ -270,6 +270,13 @@ export interface Diagnostic {
   page: number | null;
 }
 export interface ExportOptions {
+  /** Applies to all three Word designs. Only docx-facsimile requires composition. */
+  word?: {
+    /** Include the original Markdown and review map. Defaults to true. */
+    includeSource?: boolean;
+    /** Associate a review with an external record. Defaults to a deterministic ID. */
+    exportId?: string;
+  };
   /** Optional in-process PDF support is listed by capabilities(). */
   pdf?: {
     conformance?: string[];

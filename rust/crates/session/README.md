@@ -163,6 +163,17 @@ The corresponding TypeScript and Python queries are
 about unavailable grades, unsupported symbols and formulas that require
 transcription. The BRF and PEF encoders receive explicit dates only.
 
+Word exports use `docx` for book styles, `docx-semantic` for neutral
+styles and `docx-facsimile` for composed pages. The two flow designs
+work before composition. By default **the file includes the original
+Markdown** for review. Set `word.includeSource` to false for distribution.
+For example, send `{"op":"export","format":"docx","word":{"includeSource":false}}`.
+This omits the private review data, not the visible content or metadata.
+An optional `word.exportId` identifies a review copy. The native writer
+derives a deterministic identifier if omitted. The session rejects
+unknown Word options and misplaced privacy flags. Check `formats` before
+using an older library. All three designs return raw package bytes.
+
 The `jats` and `bits` formats work with a manuscript or snapshot. The
 optional `scholarly` object accepts `version`, `math`, `references`,
 `figureFormat`, `citationStyle` and `assetDir`. `citationStyle: "configured"`

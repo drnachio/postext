@@ -260,3 +260,46 @@ fn native_pdf_is_binary_has_no_external_resources_and_composes_with_delivery_arc
         err(call(&mut h, json!({"op":"export","format":"pdf","pdf":o}), &[]), "configuration");
     }
 }
+
+#[test]
+fn word_designs_use_the_current_revision_and_honor_review_privacy() {
+    use postext_engine::publication::word::WordDocument;
+    let mut h = Host::default();
+    let caps = json(&mut h, json!({"op":"capabilities"}), &[]);
+    for name in ["docx", "docx-semantic", "docx-facsimile"] {
+        assert!(caps["formats"].as_array().unwrap().iter().any(|v| v == name));
+        assert_eq!(caps["manuscriptFormats"].as_array().unwrap().iter().any(|v| v == name), name != "docx-facsimile");
+    }
+    json(&mut h, json!({"op":"font","family":"EB Garamond"}), ROMAN);
+    json(&mut h, json!({"op":"open","config":{"layout":{"layoutType":"single"}}}), b"One leaf.");
+    let export = |name| json!({"op":"export","format":name,"word":{"exportId":"review-A"}});
+    let flow = call(&mut h, export("docx"), &[]);
+    assert_eq!(flow.status, BINARY);
+    for name in ["docx", "docx-semantic"] {
+        let copy = call(&mut h, export(name), &[]);
+        assert_eq!(copy.status, BINARY);
+        let doc = WordDocument::open(copy.bytes).unwrap();
+        assert_eq!(doc.export_id(), Some("review-A"));
+    }
+    err(call(&mut h, export("docx-facsimile"), &[]), "layout");
+    for word in [json!(false), json!({"includeSource":0}), json!({"includeSouce":false}), json!({"exportId":3})] {
+        err(call(&mut h, json!({"op":"export","format":"docx","word":word}), &[]), "configuration");
+    }
+    err(call(&mut h, json!({"op":"export","format":"docx","includeSource":false}), &[]), "configuration");
+    err(call(&mut h, export("bits"), &[]), "configuration");
+    json(&mut h, json!({"op":"compose"}), &[]);
+    assert_eq!(call(&mut h, export("docx"), &[]).bytes, flow.bytes);
+    json(&mut h, json!({"op":"edit","chapter":0,"start":0,"end":3,"unit":"utf8","revision":0}), b"A");
+    for name in ["docx", "docx-semantic", "docx-facsimile"] {
+        let copy = call(&mut h, export(name), &[]);
+        assert_eq!(copy.status, BINARY);
+        assert_ne!(copy.bytes, flow.bytes);
+        let doc = WordDocument::open(copy.bytes).unwrap();
+        assert_eq!(doc.export_id(), Some("review-A"));
+        let clean = call(&mut h, json!({"op":"export","format":name,"word":{"includeSource":false}}), &[]);
+        assert_eq!(clean.status, BINARY);
+        let doc = WordDocument::open(clean.bytes).unwrap();
+        assert!(doc.export_id().is_none());
+        assert!(doc.template().is_none());
+    }
+}
