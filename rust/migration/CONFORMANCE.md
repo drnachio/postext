@@ -3769,3 +3769,24 @@ hit and selection, invalidation of both views after an edit, reading
 the updated owner via a single fragment and identifying a swatch.
 TypeScript also opens separate sessions over both binding types
 and follows the address from the second page. See the [API example](../crates/session/README.md#composed-sheets-and-views).
+
+### Stack shortage and fitting order (#2444, #2474)
+
+The [32 cases](BENCHMARKS.md#stacked-frames-with-insufficient-space-2444-2474)
+now have 29 complete matches and 54 open checks, down from 308.
+All 36 containing-area cases now agree. In `cell-frame` the grid
+member gives 54 px to the following frame and reports that same
+amount as a shortfall. In `empty-middle` the unfilled member has
+10 px left and reports 116 px missing. Empty slots now emit the same
+native `frame-overflow` diagnostic as occupied ones. The placement
+projection compares the numeric amount separately from warning text.
+
+`fixed_stacks` exercises priority and weight, moving past two pins,
+the half-pixel tolerance, growth up to a frame limit, source order
+different from template order and a one-line edit that creates a
+shortfall in another slot. The edited pages and diagnostics equal
+an independent recomposition. No comparison changes in either
+61-chapter profile or the inner objects. The remaining cases are
+`forward`, `continued` and `between`. All three send a story through
+a stack on another page. They require a new set of visible members
+and a distinct size solution for each additional sheet.

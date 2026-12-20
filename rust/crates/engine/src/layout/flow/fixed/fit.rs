@@ -231,12 +231,13 @@ fn collect(
     input: &Prepared,
     geometry: &Geometry<'_>,
     stories: &[Vec<Item>],
-    rects: &[Rect],
+    placement: &super::groups::Boxes,
     diagnostics: &mut Vec<Diagnostic>,
     job: &Job<'_>,
     mut trials: Option<&mut super::Trials<'_, '_>>,
 ) -> Result<Vec<Vec<BoxContent>>> {
     let design = &input.plan.template;
+    let rects = &placement.rects;
     let mut leaves = vec![empty(rects.len())];
     for (s, story) in stories.iter().enumerate() {
         let meta = &input.plan.stories[s];
@@ -362,6 +363,9 @@ fn collect(
                     content.place(window, &mut at, format, capacity, true, settings);
                 }
                 content.overflow = (content.used() - capacity).max(0.) * format.scale;
+                if leaf == 0 {
+                    content.overflow = content.overflow.max(placement.missing(k));
+                }
                 if content.overflow > EPS {
                     let message = format!("{} exceeds its frame by {:.3} px", meta.head, content.overflow);
                     diagnostics.push(Diagnostic::warning("frame-overflow", message).at(input.source.fence.range));
@@ -413,6 +417,17 @@ fn collect(
             if leaf == leaves.len() {
                 leaves.push(empty(rects.len()))
             }
+        }
+    }
+    for (&k, &amount) in &placement.short {
+        let slot = &mut leaves[0][k];
+        if slot.story.is_none() {
+            slot.overflow = amount;
+            let name = design.frames()[k]["name"].as_str().unwrap_or_default();
+            diagnostics.push(
+                Diagnostic::warning("frame-overflow", format!("{name} exceeds its frame by {amount:.3} px"))
+                    .at(input.source.fence.range),
+            );
         }
     }
     Ok(leaves)
@@ -662,25 +677,37 @@ pub(super) fn place(
     trials: &mut super::Trials<'_, '_>,
 ) -> Result<Set> {
     super::panels::prepare(input, geometry.styles, trials, job)?;
-    let rects = rectangles(input, geometry, stories);
-    trials.adjust(input, stories, &rects, job)?;
-    assemble(input, geometry, stories, diagnostics, job, &rects, Some(trials))
+    let mut sizing = measurements(input, stories);
+    let mut boxes = sizing.resolve(input, geometry.styles.body.text.size);
+    trials.adjust(input, stories, &mut sizing, &mut boxes, job)?;
+    assemble(input, geometry, stories, diagnostics, job, &boxes, Some(trials))
 }
-pub(super) fn rectangles(input: &Prepared, geometry: &Geometry<'_>, stories: &[Vec<Item>]) -> Vec<Rect> {
+
+pub(super) fn height(story: &[Item], style: &super::Format, scale: f64) -> f64 {
+    let padding = if style.body.writing.vertical() {
+        style.padding.left + style.padding.right
+    } else {
+        style.padding.top + style.padding.bottom
+    };
+    let depth = if style.count > 1 { columns::height(story, style) } else { natural(story) };
+    depth * scale + padding
+}
+
+pub(super) fn measurements(input: &Prepared, stories: &[Vec<Item>]) -> super::groups::Sizing {
     let template = &input.plan.template;
     let mut heights = vec![0.; template.frames().len()];
     for (s, story) in stories.iter().enumerate() {
         if let Some(k) = template.frame_index(&input.plan.stories[s].head) {
-            let style = &input.formats[k];
-            let padding = if style.body.writing.vertical() {
-                style.padding.left + style.padding.right
-            } else {
-                style.padding.top + style.padding.bottom
-            };
-            heights[k] = if style.count > 1 { columns::height(story, style) } else { natural(story) } + padding;
+            heights[k] = height(story, &input.formats[k], input.formats[k].scale);
         }
     }
-    design::boxes(&input.page, template, input.at, geometry.styles.body.text.size, &heights)
+    super::groups::Sizing { heights, ..Default::default() }
+}
+
+impl super::groups::Sizing {
+    pub fn resolve(&self, input: &Prepared, em: f64) -> super::groups::Boxes {
+        design::boxes(&input.page, &input.plan.template, input.at, em, self)
+    }
 }
 
 pub(super) fn assemble(
@@ -689,11 +716,12 @@ pub(super) fn assemble(
     stories: &[Vec<Item>],
     diagnostics: &mut Vec<Diagnostic>,
     job: &Job<'_>,
-    rects: &[Rect],
+    placement: &super::groups::Boxes,
     trials: Option<&mut super::Trials<'_, '_>>,
 ) -> Result<Set> {
     let spread = input.plan.template.spread();
-    let leaves = collect(input, geometry, stories, rects, diagnostics, job, trials)?;
+    let rects = &placement.rects;
+    let leaves = collect(input, geometry, stories, placement, diagnostics, job, trials)?;
     let mut pages = vec![];
     for (continuation, boxes) in leaves.iter().enumerate() {
         for n in 0..if spread { 2 } else { 1 } {

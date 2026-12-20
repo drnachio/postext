@@ -4967,3 +4967,21 @@ for these inputs. The two 5,000-page median process peaks change by
 less than 1.5% in either direction. Three runs cannot resolve small
 RSS differences reliably. These synthetic single-story cases do
 not establish latency or memory limits for an illustrated book.
+
+### Resolving shortages and reserved space
+
+The [native replay](results/composed/stacks-rust.ndjson) of the
+[stack suite](#stacked-frames-with-insufficient-space-2444-2474)
+uses the same five warmups and 101 samples. Times are p50 / p95 / p99
+in ms. The two-donor layout now agrees with the reference down to
+the unsatisfied heights on the first and last members.
+
+| Control | Compose | Median requests | Requested bytes |
+| --- | ---: | ---: | ---: |
+| Fits | .0318 / .0338 / .0357 | 489 | 125,937 |
+| All minima | .0428 / .0452 / .0731 | 622 | 135,947 |
+| Two donors | .0506 / .0567 / .0821 | 708 | 149,979 |
+
+The three medians differ from the original measurements by under
+.004 ms. All eight long column controls still match both the original
+projection digest and the allocation figures in `a29ac1052`.

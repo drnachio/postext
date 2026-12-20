@@ -56,7 +56,13 @@ fn keep_off(at: &mut f64, size: &mut f64, spine: f64, gutter: f64) {
 }
 
 // Template widths, heights, offsets and anchors all use page flow.
-pub(super) fn boxes(style: &PageStyle, template: &Template, at: usize, em: f64, heights: &[f64]) -> Vec<Rect> {
+pub(super) fn boxes(
+    style: &PageStyle,
+    template: &Template,
+    at: usize,
+    em: f64,
+    sizing: &super::groups::Sizing,
+) -> super::groups::Boxes {
     let axes = style.page_to_flow(style.trim());
     let mut page = axes.bounds(style.trim());
     let mut bleed = axes.bounds(style.bleed());
@@ -78,7 +84,7 @@ pub(super) fn boxes(style: &PageStyle, template: &Template, at: usize, em: f64, 
     let areas = Areas { area, page, bleed, dpi: style.dpi, em };
     let gutter = template.spread().then(|| dim(&template.settings()["gutter"], style.dpi, em, 0.).max(0.));
     let trim = axes.bounds(style.trim());
-    let mut rects = super::groups::solve(areas, template, heights, |f, rect| {
+    let mut rects = super::groups::solve(areas, template, sizing, |f, rect| {
         if let Some(gutter) = gutter
             && f["crossGutter"] != true
         {
@@ -91,7 +97,7 @@ pub(super) fn boxes(style: &PageStyle, template: &Template, at: usize, em: f64, 
     });
     if axes != crate::Transform::IDENTITY {
         let physical = style.flow_to_page(style.trim());
-        for rect in &mut rects {
+        for rect in &mut rects.rects {
             *rect = physical.bounds(*rect)
         }
     }

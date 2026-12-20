@@ -149,7 +149,11 @@ impl SheetPlan {
             return Ok(None);
         }
         let input = &self.prepared;
-        let rects = fit::rectangles(input, &geometry, &stories);
+        let placement = fit::measurements(input, &stories).resolve(input, geometry.styles.body.text.size);
+        if !placement.short.is_empty() {
+            return Ok(None);
+        }
+        let rects = &placement.rects;
         for (i, story) in stories.iter().enumerate() {
             let Some(k) = input.plan.template.frame_index(&input.plan.stories[i].head) else { return Ok(None) };
             let format = &input.formats[k];
@@ -163,7 +167,7 @@ impl SheetPlan {
             }
         }
         let mut warnings = vec![];
-        let mut result = fit::assemble(input, &geometry, &stories, &mut warnings, job, &rects, None)?;
+        let mut result = fit::assemble(input, &geometry, &stories, &mut warnings, job, &placement, None)?;
         if !warnings.is_empty() || result.pages.len() != 1 {
             return Ok(None);
         }

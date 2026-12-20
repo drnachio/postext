@@ -75,7 +75,9 @@ impl Prepared {
         let at = Self::variant(plan, first, &source, &mut assignment)?;
         let page = design::page_style(plan.styles, &assignment.template);
         page.validate()?;
-        let boxes = design::boxes(&page, &assignment.template, at, plan.styles.body.text.size, &[]);
+        let boxes =
+            design::boxes(&page, &assignment.template, at, plan.styles.body.text.size, &groups::Sizing::default())
+                .rects;
         // Only a standalone frame wraps its story in a columns group.
         // A linked chain uses the full width of each successive frame.
         let mut linked = vec![false; boxes.len()];

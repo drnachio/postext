@@ -1,7 +1,7 @@
 //! Remeasure only a story that can change the fit decision. Do not
 //! overwrite its cached, full-size measurement with a rejected trial.
 use super::{Content, Format, Item, Job, Prepared};
-use crate::{Alignment, Composer, Measures, Paragraph, Rect, Result, Statistics, Styles, layout::reuse::Working};
+use crate::{Alignment, Composer, Measures, Paragraph, Result, Statistics, Styles, layout::reuse::Working};
 use serde_json::Value;
 
 pub(in crate::layout) struct Trials<'a, 'b> {
@@ -43,6 +43,29 @@ fn scales(min: f64) -> Vec<f64> {
     }
     result
 }
+type Slot = (Option<usize>, Option<(usize, bool)>);
+fn stack_order(input: &Prepared) -> Option<Vec<Slot>> {
+    let template = &input.plan.template;
+    let mut order = None;
+    for step in template.order() {
+        let Some(g) = step.group else { continue };
+        let group = &template.groups()[g];
+        if group["kind"] != "stack" || group["modules"] == true {
+            continue;
+        }
+        let slots = order.get_or_insert_with(|| vec![(None, None); template.frames().len()]);
+        for &k in &step.frames {
+            slots[k].1 = Some((g, step.frames.len() > 1));
+        }
+    }
+    let mut slots = order?;
+    for (s, meta) in input.plan.stories.iter().enumerate() {
+        if let Some(k) = template.frame_index(&meta.head) {
+            slots[k].0 = Some(s);
+        }
+    }
+    Some(slots)
+}
 impl Trials<'_, '_> {
     fn try_width(&mut self, story: &[Item], width: f64, job: &Job<'_>) -> Result<Vec<Item>> {
         let mut next = story.to_vec();
@@ -62,28 +85,75 @@ impl Trials<'_, '_> {
         &mut self,
         input: &mut Prepared,
         stories: &mut [Vec<Item>],
-        rects: &[Rect],
+        sizing: &mut super::groups::Sizing,
+        boxes: &mut super::groups::Boxes,
         job: &Job<'_>,
     ) -> Result<()> {
         let template = &input.plan.template;
+        let em = self.plan.styles.body.text.size;
+        let dpi = input.page.dpi;
         let mut budget = 95;
-        for (i, story) in stories.iter_mut().enumerate() {
-            if input.received.contains_key(&i) {
+        // The fit ladder follows the template rather than source order.
+        // Include unoccupied reservations. A short one may release a sibling.
+        let order = stack_order(input);
+        let count = order.as_ref().map_or(stories.len(), Vec::len);
+        for n in 0..count {
+            let (index, group) = order.as_ref().map_or((Some(n), None), |o| o[n]);
+            if index.is_some_and(|s| input.received.contains_key(&s)) {
                 continue;
             }
-            let chain = template.chain(&input.plan.stories[i].head);
-            // A linked chain has one scale for its entire run. A single
-            // receiver must never shrink its own part in isolation.
-            let [k] = chain[..] else { continue };
-            let format = &mut input.formats[k];
+            let k = if let Some(s) = index {
+                let chain = template.chain(&input.plan.stories[s].head);
+                // One scale applies to a whole linked chain. Never
+                // shrink one receiver's contents in isolation.
+                let [k] = chain[..] else { continue };
+                k
+            } else if group.is_some() && boxes.missing(n) > 0. {
+                n
+            } else {
+                continue;
+            };
+            let mut empty = vec![];
+            let story = if let Some(i) = index { &mut stories[i] } else { &mut empty };
+            let format = &input.formats[k];
             let f = &template.frames()[k];
             let fit = &f["fit"];
             let mode = format.body.writing;
-            let col = format.column(rects[k], 0);
-            let capacity = mode.depth(col);
-            if format.count > 1 && f["overflow"]["continueIn"] == "next-page" && !story.is_empty() {
-                format.deferred = super::fit::columns::deferred(story, format, capacity);
+            let short = |boxes: &super::groups::Boxes, story: &[Item], scale: f64| {
+                boxes.missing(k) > 0.5
+                    || super::fit::excess(story, format, mode.depth(format.column_at(boxes.rects[k], 0, scale))) * scale
+                        > 0.5
+            };
+            let mut lacks = short(boxes, story, 1.);
+            if let Some((g, shared)) = group
+                && lacks
+                && budget > 0
+            {
+                job.cancel.check()?;
+                let px = |v: &Value| crate::style::dim(v, dpi, em, 0.);
+                let h = px(&f["height"]);
+                if f["height"].is_object() && px(&f["maxHeight"]) > h + 0.5 {
+                    sizing.grown.insert(k, h.max(px(&f["minHeight"])));
+                    *boxes = sizing.resolve(input, em);
+                    budget -= 1;
+                    lacks = short(boxes, story, 1.);
+                }
+                if lacks && shared && budget > 0 && sizing.redistribute.insert(g) {
+                    *boxes = sizing.resolve(input, em);
+                    budget -= 1;
+                    lacks = short(boxes, story, 1.);
+                }
             }
+            let r = boxes.rects[k];
+            let capacity = mode.depth(format.column(r, 0));
+            let deferred = format.count > 1
+                && f["overflow"]["continueIn"] == "next-page"
+                && !story.is_empty()
+                && super::fit::columns::deferred(story, format, capacity);
+            if deferred {
+                input.formats[k].deferred = true
+            }
+            let format = &input.formats[k];
             if fit["shrinkText"] == false
                 || story.is_empty()
                 || budget == 0
@@ -91,11 +161,10 @@ impl Trials<'_, '_> {
             {
                 continue;
             }
-            let measure = |scale| mode.measure(format.column_at(rects[k], 0, scale)).max(1.);
-            let can_continue = !format.deferred && super::fit::off_page(&input.source, f);
-            let short = super::fit::excess(story, format, capacity) > 0.5;
-            let whole = !short && divides(story);
-            if !(short || whole) || (short && can_continue && fit["preferContinue"] != false) {
+            let measure = |scale| mode.measure(format.column_at(r, 0, scale)).max(1.);
+            let can_continue = !deferred && super::fit::off_page(&input.source, f);
+            let whole = !lacks && divides(story);
+            if !(lacks || whole) || (lacks && can_continue && fit["preferContinue"] != false) {
                 continue;
             }
             let candidates = scales(fit["minScale"].as_f64().unwrap_or(0.9).clamp(0.1, 1.));
@@ -106,14 +175,25 @@ impl Trials<'_, '_> {
             let mut lo = 0;
             let mut best = None;
             let mut index = hi;
+            let base = sizing.heights[k];
             loop {
                 let scale = candidates[index];
                 let candidate = self.try_width(story, measure(scale), job)?;
                 budget -= 1;
-                let fits = super::fit::excess(&candidate, format, capacity / scale) * scale <= 0.5
+                // Scaling changes both the measured story and how far
+                // siblings may move. Re-solve only when this can matter.
+                let next = group.map(|_| {
+                    sizing.heights[k] = super::fit::height(&candidate, format, scale);
+                    sizing.resolve(input, em)
+                });
+                let bounds = next.as_ref().unwrap_or(boxes);
+                let fits = bounds.missing(k) <= 0.5
+                    && super::fit::excess(&candidate, format, mode.depth(format.column_at(bounds.rects[k], 0, scale)))
+                        * scale
+                        <= 0.5
                     && (!whole || !divides(&candidate));
-                if fits || (best.is_none() && short && !can_continue) {
-                    best = Some((scale, candidate));
+                if fits || (best.is_none() && lacks && !can_continue) {
+                    best = Some((scale, candidate, next, sizing.heights[k]));
                 }
                 if !fits && index == hi {
                     break;
@@ -128,10 +208,16 @@ impl Trials<'_, '_> {
                 }
                 index = (lo + hi) / 2;
             }
-            if let Some((scale, chosen)) = best {
+            if let Some((scale, chosen, next, height)) = best {
                 *story = chosen;
-                format.measure = measure(scale);
-                format.scale = scale;
+                sizing.heights[k] = height;
+                if let Some(next) = next {
+                    *boxes = next;
+                }
+                input.formats[k].measure = measure(scale);
+                input.formats[k].scale = scale;
+            } else {
+                sizing.heights[k] = base;
             }
         }
         Ok(())

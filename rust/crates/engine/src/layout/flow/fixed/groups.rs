@@ -12,15 +12,36 @@ fn declared(group: &Value) -> bool {
     group["placement"].is_object() || group["grid"].is_object()
 }
 
-fn distribute(sizes: &mut [f64], weights: &[f64], limits: &[f64], amount: f64) {
+mod stack;
+#[derive(Default)]
+pub(super) struct Sizing {
+    pub heights: Vec<f64>,
+    pub grown: BTreeMap<usize, f64>,
+    pub redistribute: std::collections::BTreeSet<usize>,
+}
+impl Sizing {
+    fn height(&self, index: usize) -> f64 {
+        self.heights.get(index).copied().unwrap_or_default()
+    }
+}
+pub(super) struct Boxes {
+    pub rects: Vec<Rect>,
+    pub short: BTreeMap<usize, f64>,
+}
+impl Boxes {
+    pub fn missing(&self, index: usize) -> f64 {
+        self.short.get(&index).copied().unwrap_or_default()
+    }
+}
+
+fn distribute(sizes: &mut [f64], weights: &[f64], limits: &[f64], amount: f64, eps: f64) {
     let sign = amount.signum();
     let mut left = amount.abs();
     for _ in 0..sizes.len() {
-        if left <= 1e-8 {
+        if left <= eps {
             break;
         }
-        let weight =
-            (0..sizes.len()).filter(|&i| (limits[i] - sizes[i]) * sign > 1e-8).map(|i| weights[i]).sum::<f64>();
+        let weight = (0..sizes.len()).filter(|&i| (limits[i] - sizes[i]) * sign > eps).map(|i| weights[i]).sum::<f64>();
         if weight <= 0. {
             break;
         }
@@ -28,6 +49,9 @@ fn distribute(sizes: &mut [f64], weights: &[f64], limits: &[f64], amount: f64) {
         let mut used = 0.;
         for (i, size) in sizes.iter_mut().enumerate() {
             let room = ((limits[i] - *size) * sign).max(0.);
+            if room <= eps {
+                continue;
+            }
             let part = room.min(share * weights[i]);
             *size += sign * part;
             used += part;
@@ -39,133 +63,81 @@ fn distribute(sizes: &mut [f64], weights: &[f64], limits: &[f64], amount: f64) {
     }
 }
 
-fn stack(areas: Areas, design: &Template, g: &Value, members: &[usize], box_: Rect, placed: &mut [Option<Rect>]) {
+fn row(
+    areas: Areas,
+    design: &Template,
+    g: &Value,
+    members: &[usize],
+    bounds: Rect,
+    placed: &mut [Option<Rect>],
+    pins: &[Rect],
+) {
     let flow = members.iter().copied().filter(|&i| design.frames()[i]["pin"] != true).collect::<Vec<_>>();
     if flow.is_empty() {
         return;
     }
-    let pins = members
-        .iter()
-        .copied()
-        .filter(|&i| design.frames()[i]["pin"] == true)
-        .filter_map(|i| placed[i])
-        .collect::<Vec<_>>();
-    let row = g["kind"] == "row";
-    let main = if row { "Width" } else { "Height" };
     let px = |v: &Value, d| dim(v, areas.dpi, areas.em, d);
     let mut gap = px(&g["gap"], 0.);
-    let mut sizes = vec![];
-    let mut max = vec![];
-    let mut min = vec![];
-    let mut grow = vec![];
-    let mut tiers = vec![];
-    let mut shrink = vec![];
+    let mut widths = Vec::with_capacity(flow.len());
+    let mut grow = Vec::with_capacity(flow.len());
+    let mut max = Vec::with_capacity(flow.len());
     let mut row_height = 0.0f64;
-    let low = format!("min{main}");
-    let high = format!("max{main}");
     for &i in &flow {
-        let frame = &design.frames()[i];
-        let own = placed[i].unwrap();
-        let lower = px(&frame[&low], 0.);
-        let fill = frame["height"] == "fill";
-        let size = if row {
-            own.width
-        } else if fill {
-            lower
-        } else {
-            own.height
-        };
-        sizes.push(size);
-        row_height = row_height.max(if fill { 0. } else { own.height });
-        min.push(lower);
-        max.push(px(&frame[&high], f64::INFINITY).max(lower));
-        grow.push(frame["grow"].as_f64().unwrap_or_default().max(if fill { 1. } else { 0. }));
-        let priority = frame["priority"].as_f64().unwrap_or_default();
-        let weight = frame["shrink"].as_f64().unwrap_or_default();
-        if weight > 0. {
-            tiers.push(priority)
-        }
-        shrink.push((priority, weight));
-    }
-    let limit = if row { box_.width } else { box_.height };
-    let room = limit - gap * (flow.len() - 1) as f64;
-    let elastic = !declared(g);
-    let mut spare = room - sizes.iter().sum::<f64>();
-    if spare < 0. && !row {
-        tiers.sort_by(f64::total_cmp);
-        tiers.dedup();
-        for tier in tiers {
-            let weights = shrink.iter().map(|&(p, w)| if p == tier { w } else { 0. }).collect::<Vec<_>>();
-            distribute(&mut sizes, &weights, &min, spare);
-            spare = room - sizes.iter().sum::<f64>();
-            if spare >= 0. {
-                break;
-            }
-        }
-        for k in (0..flow.len()).rev() {
-            if spare >= 0. {
-                break;
-            }
-            let frame = &design.frames()[flow[k]];
-            if !frame["height"].is_string() && min[k] <= 0. {
-                continue;
-            }
-            let part = (-spare).min((sizes[k] - min[k]).max(0.));
-            sizes[k] -= part;
-            spare += part;
-        }
-    }
-    if spare > 0. && !elastic {
-        distribute(&mut sizes, &grow, &max, spare);
-        spare = room - sizes.iter().sum::<f64>();
-    }
-    let mut cursor = if row { box_.x } else { box_.y };
-    if pins.is_empty() && spare > 0. && !elastic {
-        match g["align"].as_str() {
-            Some("end") => cursor += spare,
-            Some("center") => cursor += spare / 2.,
-            Some("space-between") if flow.len() > 1 => gap += spare / (flow.len() - 1) as f64,
-            _ => (),
-        }
-    }
-    for (k, &i) in flow.iter().enumerate() {
         let f = &design.frames()[i];
-        let mut r = placed[i].unwrap();
-        let advance = sizes[k];
-        if row {
-            r.width = advance;
-            r.y = box_.y;
-            let h = if elastic { row_height } else { box_.height };
-            r.height = if f["height"].is_string() {
-                h.min(px(&f["maxHeight"], f64::INFINITY)).max(px(&f["minHeight"], 0.))
-            } else {
-                r.height.min(h)
-            };
-        } else {
-            r.height = advance
+        let own = placed[i].unwrap();
+        let fill = f["height"] == "fill";
+        widths.push(own.width);
+        if !fill {
+            row_height = row_height.max(own.height);
         }
-        for _ in 0..=pins.len() {
+        grow.push(f["grow"].as_f64().unwrap_or_default().max(if fill { 1. } else { 0. }));
+        max.push(px(&f["maxWidth"], f64::INFINITY).max(px(&f["minWidth"], 0.)));
+    }
+    let room = bounds.width - gap * (flow.len() - 1) as f64;
+    let mut cursor = bounds.x;
+    if declared(g) {
+        row_height = bounds.height;
+        let spare = room - widths.iter().sum::<f64>();
+        if spare > 0. {
+            distribute(&mut widths, &grow, &max, spare, 1e-8);
+        }
+        let rest = room - widths.iter().sum::<f64>();
+        if pins.is_empty() && rest > 0. {
+            match g["align"].as_str() {
+                Some("end") => cursor += rest,
+                Some("center") => cursor += rest / 2.,
+                Some("space-between") if flow.len() > 1 => gap += rest / (flow.len() - 1) as f64,
+                _ => (),
+            }
+        }
+    }
+    for (i, width) in flow.into_iter().zip(widths) {
+        let f = &design.frames()[i];
+        let r = placed[i].as_mut().unwrap();
+        r.width = width;
+        r.y = bounds.y;
+        r.height = if f["height"].is_string() {
+            row_height.min(px(&f["maxHeight"], f64::INFINITY)).max(px(&f["minHeight"], 0.))
+        } else {
+            r.height.min(row_height)
+        };
+        for _ in 0..pins.len() {
             let before = cursor;
-            for pin in &pins {
-                let overlaps =
-                    if row { r.y < pin.bottom() && r.bottom() > pin.y } else { r.x < pin.right() && r.right() > pin.x };
-                let (lo, hi) = if row { (pin.x, pin.right()) } else { (pin.y, pin.bottom()) };
-                if overlaps && cursor - gap < hi && cursor + advance + gap > lo {
-                    cursor = cursor.max(hi + gap)
+            for pin in pins {
+                if r.y < pin.bottom()
+                    && r.bottom() > pin.y
+                    && cursor - gap < pin.right()
+                    && cursor + width + gap > pin.x
+                {
+                    cursor = cursor.max(pin.right() + gap);
                 }
             }
             if before == cursor {
                 break;
             }
         }
-        if row {
-            r.x = cursor
-        } else {
-            r.y = cursor.min(box_.bottom());
-            r.height = r.height.min((box_.bottom() - r.y).max(0.));
-        }
-        placed[i] = Some(r);
-        cursor += advance + gap;
+        r.x = cursor;
+        cursor += width + gap;
     }
 }
 
@@ -237,7 +209,9 @@ fn grid(areas: Areas, design: &Template, g: &Value, members: &[usize], box_: Rec
     }
 }
 
-pub(super) fn solve(areas: Areas, design: &Template, heights: &[f64], fit: impl Fn(&Value, &mut Rect)) -> Vec<Rect> {
+pub(super) fn solve(areas: Areas, design: &Template, sizing: &Sizing, fit: impl Fn(&Value, &mut Rect)) -> Boxes {
+    let mut short = BTreeMap::new();
+    let mut pins = Vec::new();
     let mut placed = vec![None; design.frames().len()];
     let mut groups = BTreeMap::new();
     for step in design.order() {
@@ -255,11 +229,12 @@ pub(super) fn solve(areas: Areas, design: &Template, heights: &[f64], fit: impl 
             // Explicit anchors and grid references retain the sheet axes.
             let ctx =
                 if simple && !declared(frame) { Areas { area: own.unwrap_or(areas.area), ..areas } } else { areas };
-            let mut original = ctx.place(frame, &design.settings()["grid"], reference, None, |_| {
-                heights.get(i).copied().unwrap_or_default()
-            });
+            let mut original = ctx.place(frame, &design.settings()["grid"], reference, None, |_| sizing.height(i));
             if group.is_none() || simple {
                 fit(frame, &mut original);
+            }
+            if frame["pin"] == true {
+                pins.push(original);
             }
             placed[i] = Some(original);
         }
@@ -272,7 +247,17 @@ pub(super) fn solve(areas: Areas, design: &Template, heights: &[f64], fit: impl 
         if g["kind"] == "grid" {
             grid(areas, design, g, &step.frames, r, &mut placed);
         } else if g["modules"] != true {
-            stack(areas, design, g, &step.frames, r, &mut placed);
+            if g["kind"] == "row" {
+                row(areas, design, g, &step.frames, r, &mut placed, &pins);
+            } else if let Some(group) = step.group {
+                stack::Context { areas, template: design, sizing, pins: &pins }.stack(
+                    group,
+                    &step.frames,
+                    r,
+                    &mut placed,
+                    &mut short,
+                );
+            }
         }
         if !simple {
             for &i in &step.frames {
@@ -286,5 +271,5 @@ pub(super) fn solve(areas: Areas, design: &Template, heights: &[f64], fit: impl 
             groups.insert(name, bounds.unwrap_or(r));
         }
     }
-    placed.into_iter().map(Option::unwrap_or_default).collect()
+    Boxes { rects: placed.into_iter().map(Option::unwrap_or_default).collect(), short }
 }
