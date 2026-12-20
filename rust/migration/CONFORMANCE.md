@@ -4561,3 +4561,23 @@ member. The [edit test](../crates/engine/tests/fixed_grid.rs) erases
 a separate caption and restores it without renumbering a later photo.
 The 82 source documents and 92 story documents still match both raw
 and chapter controls on their respective projections.
+
+### Fit trials with shared placement order (#2492)
+
+Using the [paired controls](BENCHMARKS.md#reusing-grid-placement-order-2492-2446),
+Rust now places all 1,412 frames and 92 modules across the 46 cases.
+The extra two primary and two secondary frames in `sparse-empty`
+are gone. The following occurrence still uses its authored ordinal.
+Both release builds agree with the hosts on all 44 `cells`, 44
+`cards` and 51 `modular` layouts. All 59 terminal receivers retain
+their expected warnings. The group, stack, row, template and gallery
+controls also pass in debug, 454 cases in total including these sets.
+
+The sample changes only which work is shared. Tests for a missing
+local target, external reference, cycle, temporary subset and later
+reuse of the full order cover the general path. The full 61-chapter
+sets retain 25 original, 42 explicitly substituted and 33 named
+matches, with 50 matches on the additional object fields. The first
+two runs have unchanged difference counts of 3,159 and 986. The
+parser controls (82 inputs), story controls (92 inputs) and the two
+22-document geometry replays agree.

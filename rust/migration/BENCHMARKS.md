@@ -6358,3 +6358,55 @@ inheritance issues across both usage patterns. Direct Rust matches
 only the two cases without parent references at `806affc2e`. The
 checker requires the same source list after opening and verifies
 that two lookups of the edition return the same style sheet.
+
+### Opening and resolving the edition
+
+The [opening baseline](baseline/composed/inherit-open.ndjson) uses
+`667324605` before implementing inheritance. `open` constructs
+an in-memory manifest and chapter and calls `OpenOptions::from_parts`.
+`resolve` reads and caches the complete style sheet for a fresh
+edition. The second lookup, `retained`, has zero allocation requests
+in all 303 samples. These measurements exclude fonts and layout.
+
+| Case | Open, ms p50/p95/p99 | Resolve, ms p50/p95/p99 | Open requests / bytes | Resolve requests / bytes |
+|---|---|---|---|---|
+| Frame chain | 0.01979/0.09650/0.29812 | 0.25212/0.99954/1.37829 | 539 / 41233 | 7832 / 722151 |
+| Nested list | 0.02038/0.06313/0.48708 | 0.25992/0.69650/1.50767 | 535 / 41095 | 7828 / 722133 |
+| Frame long | 0.03254/0.13104/0.27363 | 0.26654/1.33942/4.52725 | 1867 / 131301 | 9164 / 831139 |
+
+## Reusing grid placement order (#2492, #2446)
+
+The measurements at `4d3392eae` and `806affc2e` use the same
+inputs and versioned host traces. Replay the [sample files](results/composed/grid-optimized)
+from `rust/migration` as follows.
+
+```sh
+for set in refit cells cards modular
+do
+  python3 -B composed/paired.py "$set" "results/composed/grid-optimized/$set"
+done
+```
+
+| Case | WASM | Node addon | Rust before | Rust after | Native requests / bytes before → after |
+|---|---|---|---|---|---|
+| refit sparse-original | 11.8277/171.4373/272.9333 | 1.4587/3.2840/3.8890 | 2.3912/5.5633/6.3485 | 1.3557/4.0183/5.2654 | 11088 / 1916912 → 10355 / 1796008 |
+| refit sparse-triple | 1.9706/11.9198/31.3541 | 2.0054/6.0871/7.9628 | 2.6557/6.1247/7.8511 | 0.9774/2.5993/2.7357 | 11157 / 1689972 → 10214 / 1511676 |
+| refit dense-first | 0.8825/3.9947/5.9365 | 1.0265/3.0969/5.2331 | 0.5714/1.4074/1.8083 | 0.5658/1.8700/2.6014 | 8157 / 1397018 → 8086 / 1389570 |
+| cells nested | 1.5768/3.7432/5.6618 | 1.0075/2.8107/5.4073 | 1.8210/5.5253/7.7068 | 4.3678/48.7390/62.1989 | 11088 / 1916912 → 10355 / 1796008 |
+| modular turn-grid | 5.8244/12.1577/13.6148 | 8.1780/20.8489/58.1916 | 0.3309/1.3500/1.8189 | 0.4180/1.4505/3.2898 | 3497 / 535360 → 3497 / 535408 |
+
+Time is in ms at p50/p95/p99. The load average rose from 63.53
+to 97.64 while other rendering jobs ran. The same nested gallery
+appears twice under different keys. Its measured median moved in
+opposite directions. Both runs removed 733 requests and 120,904
+requested bytes. The triple removed 943 requests and 178,296 bytes.
+The three straight module cases each paid 48 extra bytes and had
+the same number of allocations. All timings, including the regressions,
+remain in the record. Avoid a wall-time speed claim from this run.
+
+Repeating the [sampling procedure](#trial-grid-placement-inside-a-module-2492)
+produced 1,458 stacks. Under the main composition call, 248 reached
+the placement solver from the fit ladder and 171 reached the width
+trial. Independent placement still recomputes all trial-dependent
+sizes, clipping, scales and text. A transfer or an external dependency
+can require the general solver.
