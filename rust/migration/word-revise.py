@@ -163,6 +163,109 @@ def record(args):
     print(total, "cases")
 
 
+def resource_cases(args):
+    """Use external-font Lantern exports from word-command.py, untouched
+    except for the four substitutions in visible document XML."""
+    exe = args.executable.resolve(strict=True)
+    inputs = args.inputs.resolve(strict=True)
+    out = args.output.resolve()
+    out.mkdir()
+    original = read_archive(inputs / "lantern.postext")
+    reports = []
+    for design in ("semantic", "formatted", "facsimile"):
+        parts = read_archive(inputs / f"lantern-{design}-external.docx")
+        xml = parts["word/document.xml"]
+        for before, after in [(b"door.", b"steps."), (b"Winter", b"Autumn"), (b"17:00", b"18:15"),
+                              (b"was lit.", b"was on.")]:
+            assert xml.count(before) == 1, (design, before)
+            xml = xml.replace(before, after)
+        parts["word/document.xml"] = xml
+        review = out / (design + ".docx")
+        review.write_bytes(archive(parts))
+        for mode in ["home", "packed", "conflict", "deleted", "edition", "inherited", "local", "merge", "loose", "relative"]:
+            case = f"{design}-{mode}"
+            if args.case and case not in args.case:
+                continue
+            root = out / case
+            root.mkdir()
+            members = original.copy()
+            config = json.loads(members["preset.json"])
+            figure, table = config["resources"]
+            # The review source stays frozen. Only our local copy changes.
+            locale = "en"
+            if mode == "conflict":
+                table["table"]["model"]["rows"][1][0]["content"] = "Cold"
+                figure["caption"] = "At home."
+            if mode == "deleted":
+                del table["table"]["model"]["rows"][1:]
+            if mode in {"edition", "inherited", "local", "merge"}:
+                if mode != "local":
+                    locale = "es"
+                entry = {"id": "lantern", "caption": figure["caption"]}
+                overrides = [entry]
+                if mode == "edition":
+                    overrides.append({"id": "hours", "table": table["table"]})
+                if mode == "inherited":
+                    overrides = []
+                config["localized"] = {locale: {"name": "La lámpara", "resources": overrides}}
+            if mode == "merge":
+                figure["caption"] = "The original, uncorrected title"
+                table["table"]["model"]["rows"][1][0]["content"] = "In Winter"
+            indent = "\t" if mode == "local" else 2
+            members["preset.json"] = (json.dumps(config, indent=indent, ensure_ascii=False) + "\n").encode()
+            if mode == "packed":
+                path = root / "edition.postext"
+                path.write_bytes(archive(members))
+
+                def read():
+                    content = read_archive(path)
+                    for key in members.keys() - {"preset.json"}:
+                        assert content[key] == members[key], key
+                    return content["preset.json"]
+            else:
+                path = root / "edition"
+                for key, value in members.items():
+                    (path / key).parent.mkdir(parents=True, exist_ok=True)
+                    (path / key).write_bytes(value)
+                if mode in {"loose", "relative"}:
+                    if mode == "relative":
+                        figure["file"] = "lantern.svg"
+                    (path / "preset.json").unlink()
+                    meta = path / "resources/resources.json"
+                    meta.write_text(json.dumps(config["resources"], indent=2, ensure_ascii=False))
+                    path = path / "chapters"
+                else:
+                    meta = path / "preset.json"
+                read = meta.read_bytes
+
+            before = read()
+            cmd = ["import-docx", str(review), str(path.relative_to(root)), "--locale", locale]
+            if mode in {"loose", "relative"}:
+                cmd.extend(["--resources", "edition/resources"])
+            samples = []
+            n = args.samples if mode == "home" and design == "formatted" else 1
+            first = None
+            for _ in range(n):
+                dry, ms = cli(exe, args.host, root, *cmd, "--dry-run")
+                samples.append([ms, dry["timings"].get("edits")])
+                if first is None:
+                    first = project(dry)
+                assert first == project(dry)
+            assert read() == before
+            applied, _ = cli(exe, args.host, root, *cmd)
+            after = read()
+            again, _ = cli(exe, args.host, root, *cmd, "--dry-run")
+            assert read() == after
+            observation = dict(dry=first, applied=project(applied), repeated=project(again),
+                               source=after.decode())
+            (out / (case + ".json")).write_text(json.dumps(observation, indent=2, ensure_ascii=False))
+            reports.append(dict(id=case, samples=samples))
+            print(case, len(dry.get("edits", [])), dry["exitCode"], applied["exitCode"],
+                  again["exitCode"], len(again.get("edits", [])), len(after), flush=True)
+    assert reports
+    (out / "timings.json").write_text(json.dumps(dict(host=args.host, times=reports)))
+
+
 def compare(args):
     def cases(path):
         return sorted(f.name for f in path.glob("*.json") if f.name != "timings.json")
@@ -189,11 +292,11 @@ def compare(args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="action", required=True)
-    for name in ("generate", "record"):
+    for name in ("generate", "record", "resource_cases"):
         cmd = sub.add_parser(name)
         cmd.add_argument("executable", type=Path)
         cmd.add_argument("host", choices=("wasm", "native", "rust"))
-        if name == "record":
+        if name != "generate":
             cmd.add_argument("inputs", type=Path)
             cmd.add_argument("--case", action="append", default=[])
             cmd.add_argument("--samples", type=int, default=1)
@@ -202,4 +305,4 @@ if __name__ == "__main__":
     cmd.add_argument("reference", type=Path)
     cmd.add_argument("candidate", type=Path)
     args = parser.parse_args()
-    raise SystemExit({"generate": generate, "record": record, "compare": compare}[args.action](args))
+    raise SystemExit({"generate": generate, "record": record, "resource_cases": resource_cases, "compare": compare}[args.action](args))

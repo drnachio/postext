@@ -1179,3 +1179,31 @@ files intact. The saved export map is untrusted input. Never infer
 permission to replace an author's entire chapter from a relationship
 or an unmatched bookmark. Test with old and edited documents, explicit
 style settings, repeated imports and missing or damaged review maps.
+
+## 050 · Treat resource text as a distinct source
+
+A placed caption, note, alternative text or cell belongs to a field on an
+edition-specific resource. The same field can appear more than once.
+Its UTF-8 bytes and UTF-16 units start at the beginning of that field.
+A chapter offset continues to identify the reference in Markdown. Never
+write the text of a cell into that reference. Reuse the same typed field
+address for editing, Word review and geometry. Cell indexes are zero
+based. A missing row, a non-text cell, a generated label and a removed
+resource are not writable targets.
+
+Merge against the exported text in each field separately, using the
+source checks, conflict detection and overlap rules of Markdown review.
+Require an unambiguous resource ID. Resolve the host project before
+consulting a review. All storage locations come from the project.
+Produce one immutable document for a batch. Preserve original bytes
+for comparing revisions and leave source serialization until save.
+
+The declared home language writes to a field it already overrides,
+otherwise to the shared declaration. A selected translation owns its
+own corrections. If it inherits a table, copy the visible table before
+changing its cells, so the shared book stays intact. A loose manuscript
+can write only its existing resources.json. Preserve unrelated keys,
+assets, other translations, table structure and cell presentation.
+Writing a review is separate from previewing it or adopting a revision
+in an editor. The CLI must never save a regenerated virtual project over
+the original project.

@@ -2069,3 +2069,41 @@ The largest benefit is for a fresh small session. Tail latency increased
 for mixed and high-vocabulary controls. Keep the allocation and metric
 checks as independent signals and retain these slower cases in future
 cache experiments.
+
+### Returned Word resource edits before native merging
+
+Use the original exports from [the command baseline](#word-command-and-embedded-font-baseline).
+Run against copies generated from the same reference book in a new
+directory. Each case tests a dry run, a save and a second dry run.
+Four Word runs change. The two changed numbers in one cell produce
+separate hunks, so the 1.x reader reports five changes.
+
+```sh
+rev=$(mktemp -d)
+tool=rust/migration/word-revise.py
+for host in wasm native rust; do
+  exe=$legacy
+  if [ "$host" = rust ]; then exe=$rust_cli; fi
+  python3 "$tool" resource_cases "$exe" "$host" "$out/wasm" "$rev/$host" --samples 101
+done
+python3 "$tool" compare "$rev/wasm" "$rev/native"
+python3 "$tool" compare "$rev/wasm" "$rev/rust"
+```
+
+The formatted home edition uses 101 cold dry runs. Other cases get a
+single functional control. Values in milliseconds, p50 / p95 / p99.
+The command stages time different work. The native reader already
+decoded XML in its read stage. The initial Rust implementation reported
+manual review and never merged resource edits. Its cost cannot serve as
+a speedup over a complete import.
+
+| Host | Process wall | Reported edit stage |
+| --- | ---: | ---: |
+| 1.x WASM | 138.976 / 153.276 / 168.224 | 6.500 / 7.300 / 8.700 |
+| 1.x Node addon | 115.277 / 117.965 / 121.685 | 6.100 / 6.600 / 6.700 |
+| Rust bcf578fdb, incomplete | 3.927 / 4.384 / 5.433 | 0.041 / 0.052 / 0.069 |
+
+The first run included 27 cases. Both 1.x hosts agreed on all 27 and
+Rust differed in all 27. The loose control names a missing file inside
+its resource folder. Keep that case and add three more with correct
+relative paths. Do not repair the original input in place.
