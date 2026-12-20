@@ -7496,3 +7496,48 @@ the eight treatments. The fixed copies separate seven words.
 Both PDF profiles lack logical word spans and each extractor
 returns three complete paragraphs, with different failures. Both
 link rectangles are present.
+
+## Middle-page editing under contention (#2508)
+
+Repeat the [same driver](#editing-an-initial-before-retaining-the-paragraph-2508)
+against `4b6d339e5` and `c7eb01234`. The [before](baseline/composed/initial-pages-stress.ndjson)
+and [after](results/composed/initial-pages-stress.ndjson) reports
+include every sample, both one-minute load readings per length,
+work counters and peak process RSS. On the M4 with 32 GiB, video
+encoding and other builds were active throughout, with load values
+of 121–154 before and 178–218 after. Use the same input and build
+settings when repeating this run. These distributions include
+scheduler delays. They cannot establish a controlled speed ratio.
+
+Each group has 101 forward or reverse edits, after five warmups.
+The initial changes between H and W, the following word between
+sky and horizon. Timing triples are p50/p95/p99 in milliseconds.
+The right columns are the median allocation calls and requested
+bytes during commit.
+
+| Sheets | Edit | Previous | Retained | Requests before → after | Bytes before → after |
+|---:|---|---|---|---:|---:|
+| 100 | Letter | 11.8430/52.5955/84.5224 | .0595/.4224/3.4687 | 20189 → 337 | 3998056 → 78159 |
+| 100 | Word | 7.7794/38.1248/41.5821 | .0898/.1527/.3688 | 20189 → 337 | 3998158 → 78261 |
+| 500 | Letter | 68.9081/141.2395/168.7993 | .0563/2.0141/14.1334 | 99609 → 363 | 19274092 → 79839 |
+| 500 | Word | 55.0917/116.4657/167.0527 | .0603/2.8946/10.2581 | 99609 → 363 | 19274194 → 79941 |
+| 1000 | Letter | 83.5366/169.5812/229.5680 | .1090/6.1390/16.1446 | 198893 → 378 | 38309239 → 83874 |
+| 1000 | Word | 107.2528/193.3525/257.8392 | .1084/.9400/7.6255 | 198893 → 378 | 38309341 → 83980 |
+| 5000 | Letter | 827.8963/1425.6631/1441.0269 | .1050/5.8462/43.7381 | 993038 → 409 | 193006253 → 84363 |
+| 5000 | Word | 1031.7721/1365.2075/1530.2116 | .0586/.4420/20.4810 | 993038 → 409 | 193006355 → 84465 |
+
+The two longest trials retain 4,999 pages. Peak RSS including
+the comparison copies fell from 792,854,528 to 700,661,760
+bytes. All 808 measured updates were local. A preview of the
+letter on 5,000 pages took .1659/3.1924/15.3144 ms and returned
+the expected body and initial in all 101 cases. Some p99 commits
+exceed even the 16 ms hypothesis.
+
+The separate [short series](results/composed/opening-edits.ndjson)
+includes 808 previews, up from zero. The two independent frames
+retain their positions in all 404 commits. A wider receiver and
+a short flowing paragraph with a reservation warning run the
+publication pass for the other 404. See [the proof](CONFORMANCE.md#retaining-an-edited-initial-2508).
+The short lead edit has a .0693 ms p50 and 46.0523 ms p99 in
+this load regime. Keep the application scheduler and cancellation
+in the interactive test matrix.
