@@ -2,8 +2,67 @@
 //! coordinates because space between paragraphs disappears at a column
 //! boundary. The original items and their paragraph-local line ordinals
 //! remain the source of every placement and continuation.
-use super::{Contents, Cursor, EPS, Item, depth, range};
+use super::{Content, Contents, Control, Cursor, EPS, Item, depth, range};
 use crate::{layout::flow::fixed::Format, vdt::Role};
+
+// A suffix can be arbitrarily long. For a monotone stack, no column
+// fits more than (room + EPS) / floor lines, even when every gap at a
+// break vanishes. Keep an extra row per column and enough lookahead
+// for the final child minimum. The last, short sheet still goes through
+// the complete balancing algorithm.
+#[derive(Clone, Copy)]
+pub(super) struct Story<'a> {
+    pub(super) items: &'a [Item],
+    floor: Option<f64>,
+}
+
+impl<'a> Story<'a> {
+    pub(super) fn new(items: &'a [Item], continuing: bool) -> Self {
+        let floor = continuing.then(|| Self::minimum(items)).flatten();
+        Self { items, floor }
+    }
+
+    fn minimum(items: &[Item]) -> Option<f64> {
+        let mut least = f64::INFINITY;
+        for item in items {
+            if item.style.before < 0. || item.style.after < 0. {
+                return None;
+            }
+            match &item.content {
+                Content::Text { paragraph, .. } => {
+                    for line in paragraph.lines.iter() {
+                        least = least.min(line.height);
+                    }
+                }
+                Content::Display(object) => least = least.min(object.depth),
+                Content::Control(Control::Skip(gap)) if *gap < 0. => return None,
+                Content::Control(_) => (),
+                // An inset can contain its own pulls and decorations.
+                Content::Inset(_) => return None,
+            }
+        }
+        (least > 0. && least.is_finite()).then_some(least)
+    }
+
+    fn limit(self, start: Cursor, format: &Format, room: f64, force: bool) -> Cursor {
+        let end = Cursor { item: self.items.len(), line: 0 };
+        let Some(floor) = self.floor.filter(|_| !force) else { return end };
+        let rows = ((room.max(0.) + EPS) / floor).ceil() as usize;
+        let mut left = rows.saturating_add(1).saturating_mul(format.count).saturating_add(format.child_min);
+        for (i, item) in self.items.iter().enumerate().skip(start.item) {
+            let from = if i == start.item { start.line } else { 0 };
+            let n = item.lines().saturating_sub(from);
+            if n > left {
+                return Cursor { item: i, line: from + left };
+            }
+            left -= n;
+            if left == 0 {
+                return Cursor { item: i + 1, line: 0 };
+            }
+        }
+        end
+    }
+}
 
 #[derive(Clone, Copy)]
 struct Cut {
@@ -99,14 +158,17 @@ pub(super) fn height(story: &[Item], format: &Format) -> f64 {
     Galley::new(story, &stack, format, false).balanced(format.count, &mut Vec::with_capacity(format.count))
 }
 
-fn divide(story: &[Item], start: Cursor, format: &Format, room: f64, force: bool) -> Vec<Cursor> {
+fn divide(input: Story<'_>, start: Cursor, format: &Format, room: f64, force: bool) -> Vec<Cursor> {
     let n = format.count;
-    let mut end = Cursor { item: story.len(), line: 0 };
+    let story = input.items;
+    let mut end = input.limit(start, format, room, force);
     let stack = range(story, start, end);
     let mut cuts = Vec::with_capacity(n);
-    let mut galley = Galley::new(story, &stack, format, false);
-    let used = galley.balanced(n, &mut cuts);
-    if !force && used > room + EPS {
+    let partial = end.item < story.len();
+    if partial || {
+        let used = Galley::new(story, &stack, format, false).balanced(n, &mut cuts);
+        !force && used > room + EPS
+    } {
         if !format.split_columns {
             return vec![];
         }
@@ -115,7 +177,7 @@ fn divide(story: &[Item], start: Cursor, format: &Format, room: f64, force: bool
             let Some(&cut) = cuts.last() else { return vec![] };
             end = cut;
             let prefix = range(story, start, end);
-            galley = Galley::new(story, &prefix, format, true);
+            let galley = Galley::new(story, &prefix, format, true);
             if galley.balanced(n, &mut cuts) > room + EPS {
                 // A prefix that looked possible using the entire paragraph
                 // can lose its final legal cut when measured in isolation.
@@ -128,15 +190,110 @@ fn divide(story: &[Item], start: Cursor, format: &Format, room: f64, force: bool
 }
 
 pub(in crate::layout::flow::fixed) fn deferred(story: &[Item], format: &Format, room: f64) -> bool {
-    divide(story, Cursor::default(), format, room, false).is_empty()
+    divide(Story::new(story, true), Cursor::default(), format, room, false).is_empty()
 }
 
-pub(super) fn place(story: &[Item], at: &mut Cursor, format: &Format, room: f64, force: bool) -> Vec<Contents> {
+pub(super) fn place(story: Story<'_>, at: &mut Cursor, format: &Format, room: f64, force: bool) -> Vec<Contents> {
     let cuts = divide(story, *at, format, room, force);
     let mut result = Vec::with_capacity(cuts.len());
     for to in cuts {
-        result.push(range(story, *at, to));
+        result.push(range(story.items, *at, to));
         *at = to;
     }
     result
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{BlockId, Composer, FontLibrary, Rect, Styles, vdt::LineRole};
+    use serde_json::json;
+    use std::sync::Arc;
+
+    fn story(sizes: &[usize]) -> (Vec<Item>, Format) {
+        const FONT: &[u8] = include_bytes!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../../packages/postext-cli/fonts/EBGaramond-400.ttf"
+        ));
+        let mut fonts = FontLibrary::default();
+        fonts.register("EB Garamond", FONT).unwrap();
+        let style = Styles::resolve(&json!({"bodyText":{"fontFamily":"EB Garamond"}}), "en").unwrap();
+        let rules = Format::read(&style, &json!({"columns":2}), Rect::new(0., 0., 1200., 500.), false).unwrap();
+        let base = Composer::new(fonts).plain("Paper", &rules.body, 400.).unwrap();
+        let items = sizes
+            .iter()
+            .copied()
+            .enumerate()
+            .map(|(index, n)| {
+                let mut paragraph = base.clone();
+                paragraph.lines = (0..n)
+                    .map(|i| {
+                        let mut line = (*base.lines[0]).clone();
+                        line.height = [24., 32., 31.3333, 51.25][(index + i) % 4];
+                        Arc::new(line)
+                    })
+                    .collect();
+                paragraph.depth = paragraph.lines.iter().map(|l| l.height).sum();
+                let mut style = (*rules.body).clone();
+                style.before = (index % 3) as f64 * 8.;
+                style.after = (index % 4) as f64 * 7.;
+                Item {
+                    id: BlockId { chapter: 0, index },
+                    style: Arc::new(style),
+                    role: if n == 1 && index % 5 == 1 { Role::Heading(2) } else { Role::Paragraph },
+                    anchor: None,
+                    content: Content::Text { paragraph, kind: LineRole::Body, marker: None, generated: None },
+                }
+            })
+            .collect();
+        (items, rules)
+    }
+
+    #[test]
+    fn bounded_windows_preserve_the_exact_cuts_of_complete_galleys() {
+        for sizes in [vec![115], vec![1; 85], vec![7, 1, 2, 11, 2, 3, 1, 53, 4, 8]] {
+            let (items, mut rules) = story(&sizes);
+            let short = Story::new(&items, true);
+            let full = Story::new(&items, false);
+            assert_eq!(short.floor, Some(24.));
+            for n in [2, 3, 6] {
+                rules.count = n;
+                for child in [1, 2, 4] {
+                    rules.child_min = child;
+                    for cap in [20., 56. - EPS, 56., 98.5, 160., 277., 900.] {
+                        let mut start = Cursor::default();
+                        for _ in 0..7 {
+                            let expected = divide(full, start, &rules, cap, false);
+                            assert_eq!(
+                                divide(short, start, &rules, cap, false),
+                                expected,
+                                "n={n} min={child} cap={cap} from={start:?}"
+                            );
+                            let Some(&cut) = expected.last() else { break };
+                            if cut.item == items.len() {
+                                break;
+                            }
+                            start = cut;
+                        }
+                    }
+                }
+            }
+            assert_eq!(
+                divide(short, Cursor::default(), &rules, 42., true),
+                divide(full, Cursor::default(), &rules, 42., true)
+            );
+            rules.split_columns = false;
+            assert_eq!(divide(short, Cursor::default(), &rules, 42., false), Vec::<Cursor>::new());
+        }
+    }
+
+    #[test]
+    fn pulls_disable_the_lower_bound() {
+        let (mut items, _) = story(&[12, 3, 5]);
+        Arc::make_mut(&mut items[1].style).after = -2.;
+        assert!(Story::new(&items, true).floor.is_none());
+        Arc::make_mut(&mut items[1].style).after = 0.;
+        items[2].content = Content::Control(Control::Skip(-10.));
+        assert!(Story::new(&items, true).floor.is_none());
+    }
 }

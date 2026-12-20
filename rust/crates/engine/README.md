@@ -397,6 +397,14 @@ and scales with it. Padding stays in physical units. A continuation
 can leave an empty sender with a successor. Inspect the links before
 assuming that zero fragments means an empty manuscript.
 
+Long monotone stories use a bounded prefix for each continuation.
+The lower bound on row height includes the shortest line in the
+story. The prefix retains additional lines for a legal child split.
+Negative spacing, nested callouts and nonpositive row heights use
+the complete remaining story. A forced placement and a final page
+also retain the complete balance. Cancellation is checked between
+sheets. Editing threaded text may still require a publication pass.
+
 `frame_source` covers the source blocks even when one paragraph
 crosses multiple pages. `exchange_frame_source` preserves the 1.x
 child range convention for a columns group. An unfinished child can

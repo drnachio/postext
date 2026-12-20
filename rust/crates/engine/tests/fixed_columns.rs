@@ -132,3 +132,35 @@ fn balancing_an_edit_preserves_the_prior_revision() {
     let fragments = page.frame_content("body").unwrap();
     assert_eq!(fragments[0].bounds.y, fragments[1].bounds.y);
 }
+
+#[test]
+fn a_long_story_can_be_cancelled_then_edited_again_from_the_same_snapshot() {
+    use postext_engine::{CancellationToken, Error};
+
+    let engine = engine();
+    for body in [rows(600), rows(600).replace("  \n", "\n\n")] {
+        let design = json!({"height":px(162),"overflow":{"continueIn":"next-page","mark":false}});
+        let mut session = engine.session(book(&body, design, true, (2, 2))).unwrap();
+        let original = session.compose().unwrap();
+        assert_eq!(original.page_count(), 100);
+        let at = source(&body).find("A301").unwrap();
+        let edit = Edit::new(&original, 0, at..at + 4, "New  \nNext  \nLast");
+        let token = CancellationToken::new();
+        let cancelled = session.edit_with(edit.clone(), &token, |event| {
+            if event.page.is_some_and(|p| p.index == 3) {
+                token.cancel();
+            }
+        });
+        assert!(matches!(cancelled, Err(Error::Cancelled)));
+        assert_eq!(session.snapshot().unwrap().revision(), original.revision());
+        let update = session.edit(edit).unwrap();
+        assert_eq!(update.snapshot.page_count(), 101);
+        assert!(update.damage.iter().any(|d| d.page == 100));
+        assert_eq!(original.page_count(), 100);
+        assert_eq!(distribution(&original, 99), [3, 3]);
+        let fresh = engine.compose(update.snapshot.document()).unwrap();
+        assert!(fresh.pages().eq(update.snapshot.pages()));
+        assert_eq!(fresh.diagnostics(), update.snapshot.diagnostics());
+        assert_eq!(fresh.pages().map(|p| p.lines().count()).sum::<usize>(), 602);
+    }
+}

@@ -182,7 +182,7 @@ impl BoxContent {
     }
     fn place(
         &mut self,
-        story: &[Item],
+        input: columns::Story<'_>,
         at: &mut Cursor,
         format: &super::Format,
         room: f64,
@@ -190,8 +190,9 @@ impl BoxContent {
         settings: &serde_json::Value,
     ) {
         if format.count > 1 {
-            self.columns = columns::place(story, at, format, room, force);
+            self.columns = columns::place(input, at, format, room, force);
         } else {
+            let story = input.items;
             let from = *at;
             let end = Cursor { item: story.len(), line: 0 };
             let mut laid = fill(story, at, end, room, force, format.child_min);
@@ -275,6 +276,7 @@ fn collect(
                 leaves.push(empty(rects.len()));
             }
         }
+        let window = columns::Story::new(story, chain.iter().any(|&k| input.formats[k].count > 1));
         'story: loop {
             job.cancel.check()?;
             let first = at;
@@ -311,7 +313,7 @@ fn collect(
                     None
                 };
                 let inset = top.as_ref().map_or(0., |p| p.depth);
-                content.place(story, &mut at, format, capacity - inset, force, settings);
+                content.place(window, &mut at, format, capacity - inset, force, settings);
                 let mut bottom = None;
                 if next_page
                     && at.item < story.len()
@@ -349,7 +351,7 @@ fn collect(
                 {
                     if content.used() + inset + mark.depth > capacity + EPS {
                         at = start;
-                        content.place(story, &mut at, format, capacity - inset - mark.depth, false, settings);
+                        content.place(window, &mut at, format, capacity - inset - mark.depth, false, settings);
                     }
                     bottom = Some(mark);
                 }
@@ -357,7 +359,7 @@ fn collect(
                 if next_page && seat.is_none() && first == at && at.item < story.len() {
                     // A non-splittable item larger than every slot must
                     // make progress and remain visible to preflight.
-                    content.place(story, &mut at, format, capacity, true, settings);
+                    content.place(window, &mut at, format, capacity, true, settings);
                 }
                 content.overflow = (content.used() - capacity).max(0.) * format.scale;
                 if content.overflow > EPS {

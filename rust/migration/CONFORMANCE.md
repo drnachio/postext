@@ -3718,3 +3718,19 @@ adds a difference. All 25 named jumps, 20 spacing controls, 34 insets
 and 33 axis controls match. The inner object set still has 44 open
 comparisons. The 22 general layout cases match both 1.x hosts on all
 346 lines.
+
+### Bounded measurement of long column continuations (#2475)
+
+Run `chains.py` using the [multicolumn baseline](BENCHMARKS.md#one-long-story-in-a-multicolumn-frame-2475).
+Every complete placement hash matches, covering 13,200 pages and
+79,200 lines across two types of input. The direct cut tests compare
+the bounded and complete galleys with two, three and six columns,
+several child minima, mixed line depths, headings, forced placement,
+negative spacing and near-exact fits. All 37 1.x column controls and
+25 named jumps still agree. No comparisons changed on either set of
+61 face registrations or the inner object run.
+
+`fixed_columns` cancels after receiving four tentative pages of an
+edit to a 100-page story. The old revision stays active. Retrying
+adds a page and preserves all 602 lines. Both types of input give
+exactly the same pages and diagnostics as a new independent session.

@@ -4805,3 +4805,25 @@ exactly.
 The group baseline still matches 3/36 placements. A shorter, wrongly
 measured line stack can be cheaper to compose. Keep this table for
 the cost of correcting the layout.
+
+### Limiting the remaining story at a column cut
+
+[Replaying the allocation probe](results/composed/chains.ndjson)
+against the [eight original digests](baseline/composed/chains.ndjson)
+gives the following allocation requests per composition. Both counted
+iterations agreed on every value. The original measurements are in
+[the multicolumn baseline](#one-long-story-in-a-multicolumn-frame-2475).
+
+| Sheets | Paragraph requests | Requested bytes | Hard break requests | Requested bytes |
+| ---: | ---: | ---: | ---: | ---: |
+| 100 | 32,731 | 5,633,893 | 21,207 | 3,433,182 |
+| 500 | 162,060 | 27,489,557 | 104,528 | 16,393,886 |
+| 1,000 | 323,709 | 55,402,034 | 208,670 | 33,028,827 |
+| 5,000 | 1,616,747 | 271,968,722 | 1,041,697 | 167,477,147 |
+
+At 5,000 pages the requested volume drops by about 98.8% with
+either separator. The first replay's peak RSS from the complete
+driver was 491,241,472 bytes, up from 415,137,792 in the initial
+capture under much greater system pressure. The result requires
+a separate residency check. No memory ceiling follows from the
+reduction in cumulative allocator traffic.
