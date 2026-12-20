@@ -645,8 +645,7 @@ impl SheetBuilder<'_> {
             let format = &input.formats[k];
             let transform = turn(r, angle);
             let scale = if empty_sender { 1. } else { content.linked_scale.unwrap_or(format.scale) };
-            let content_transform =
-                Transform([scale, 0., 0., scale, (1. - scale) * r.x, (1. - scale) * r.y]).then(transform);
+            let content_transform = Transform::scale_about(r.origin(), scale).then(transform);
             let mut marks = vec![];
             let mode = format.body.writing;
             for n in 0..if facing.is_some() { 0 } else { format.count } {

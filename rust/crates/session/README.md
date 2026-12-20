@@ -200,6 +200,7 @@ source geometry, including visual reordering.
 | `file`, `open` | Stage a virtual file under `name`. Open once using `kind` of `project`, `bundle`, `markdown` or optional `idml`. ZIP bundles and Markdown payloads are detected automatically. Optional `locale` and `config` select the edition and base configuration |
 | `compose`, `summary` | Compose or inspect the retained revision. Return work counters, page and spread counts without walking the entire VDT |
 | `spread`, `page`, `fragment`, `line` | Supply the corresponding indexes and any enclosing page and fragment. Set `glyphs: true` for positioned glyphs and runs |
+| `frameTextAt` | With `frameText`, supply `page`, frame `name`, `x`, `y` and optional `revision` to read the fitted lettering under a point |
 | `module` | Supply `page`, `name` and optionally `revision` to find a placed or waiting instance |
 | `equation` | Supply `page`, `fragment`, `line`, `run` and optionally `revision`. Returns the retained equation and its presentation MathML |
 | `block`, `target`, `fonts` | Resolve `chapter` and `block` to source and placements, a destination `key` to a target, or fetch face descriptors |
@@ -332,6 +333,44 @@ or a caret. Apply the visible frame's translation to draw its
 caret. A run's `chip.kind` distinguishes a label from a swatch.
 These fields are additive in protocol 1. Consumers of older modules
 should allow absent frame metadata and chip kinds.
+
+### Hit test a label or a title
+
+Check `capabilities().frameText` before using `frameTextAt` with
+a protocol 1 module. Pass the page point after the screen or canvas
+transform has been removed. The engine deals with the frame's turn
+and the text fit. The query checks one named frame. An empty corner
+of a rotated advance box, absent frame or empty page returns null.
+An invalid page or stale revision raises an error. Read the stored
+frame order if several frames overlap.
+
+```ts
+if (session.capabilities().frameText) {
+  const hit = session.frameTextAt(pageIndex, 'body', x, y, session.revision);
+  if (hit) {
+    drawOutline(hit.bounds);
+    if (hit.source) {
+      const { chapter, start, end } = hit.source;
+      selectSource(chapter, start.utf16, end.utf16);
+    }
+  }
+}
+```
+
+`field` is `label` or `title`. The label has line index 0. Title
+indices begin at 0 and can change on each revision. All lines in a
+title refer to the whole attribute value without quotes. Its source
+range is null if the design supplies the text. In Python the lookup
+is `session.frame_text_at(page, "body", x, y, revision=revision)`.
+Use `start["utf8"]` and `end["utf8"]` on encoded chapter bytes for
+an edit in byte units. A client can issue this request without
+transferring any page or glyph arrays.
+
+For the protocol 1 `page` reply the tab, title and surface are
+already fitted. Multiply each by `frame.transform` once. The native
+Rust API borrows unscaled panel lines and uses
+`frame.content_transform` for their lettering. The two paths map
+the same physical positions.
 
 ### Read an instance or continuation mark
 

@@ -345,3 +345,37 @@ def test_contents_fragment_follows_the_original_heading_after_an_edit(library):
         assert changed["contents"]["title"] == "Bank"
         assert "glyphs" not in changed["lines"][0]
         assert entry["title"] == "Café"
+
+
+def test_frame_lettering_returns_authored_text_and_design_defaults(library):
+    settings = {
+        "pageTemplates": [{"id": "p", "frames": [{"name": "body", "style": "box"}]}],
+        "calloutStyles": [{"id": "box", "title": "Forest", "label": {"position": "top-left"}}],
+        "header": {"elements": []}, "footer": {"elements": []},
+        "bodyText": {"fontFamily": "EB Garamond"},
+    }
+    source = '::::page{template=p}\n:::frame{slot=body label="Été 🏞"}\nWater.\n:::\n::::'
+    with library.session() as s:
+        assert s.capabilities()["frameText"]
+        s.register_font(FONT.read_bytes(), family="EB Garamond")
+        s.open(source, config=settings)
+        assert s.compose()["pages"] == 1
+        panel = s.page(0)["composed"]["frames"][0]["panel"]
+        for field, line in [("title", panel["title"][0]), ("label", panel["label"])]:
+            x = line["origin"][0] + line["advance"] / 2
+            y = line["origin"][1] + line["bounds"][3] / 2
+            hit = s.frame_text_at(0, "body", x, y, revision=0)
+            assert hit["field"] == field and hit["line"] == 0
+            assert s.frame_text_at(0, "missing", x, y) is None
+            if field == "title":
+                assert hit["source"] is None
+            else:
+                start, end = hit["source"]["start"], hit["source"]["end"]
+                assert source.encode()[start["utf8"]:end["utf8"]].decode() == "Été 🏞"
+                assert end["utf16"] - start["utf16"] == 6
+                s.edit(0, start["utf8"], end["utf8"], "Lake")
+                with pytest.raises(SessionError) as error:
+                    s.frame_text_at(0, "body", x, y, revision=0)
+                assert error.value.code == "stale-revision"
+        assert s.frame_text_at(0, "body", 0, 0) is None
+        assert s.page(0)["composed"]["frames"][0]["panel"]["label"]["text"] == "Lake"

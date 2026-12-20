@@ -5,7 +5,7 @@ use super::commands::{flag, index, text};
 use objects::{image, object};
 use postext_engine::{
     BlockId, Color, Diagnostic, Error, Fragment, LineId, Location, Offset, PlacedLine, Point, Rect, Result, Severity,
-    Snapshot, SourceRange, WritingMode,
+    Snapshot, SourceRange, Transform, WritingMode,
     quality::{ContrastMedia, ContrastProblem, Interruption, ReadingOrderIssue, ReferenceProblem},
     vdt::{Decoration, LineRole, Role},
 };
@@ -80,13 +80,34 @@ pub fn line_role(role: LineRole) -> &'static str {
 }
 
 fn line(view: &Snapshot, owner: Option<&Fragment>, placed: &PlacedLine, glyphs: bool) -> Value {
+    projected_line(view, owner, placed, glyphs, None)
+}
+
+// Only plain generated panel lines have their scale folded into the
+// projection. Protocol 1 readers apply the surface turn to all of panel.
+// Ink and glyphs are relative to the line. The baseline is absolute.
+fn projected_line(
+    view: &Snapshot,
+    owner: Option<&Fragment>,
+    placed: &PlacedLine,
+    glyphs: bool,
+    fit: Option<(Point, f64)>,
+) -> Value {
     let l = &placed.line;
+    let (bounds, origin, baseline, scale) = if let Some((anchor, scale)) = fit {
+        let map = Transform::scale_about(anchor, scale);
+        let b = map.bounds(placed.bounds);
+        let base = if l.writing.vertical() { b.x } else { b.y };
+        (b, map.apply(placed.origin()), base + l.baseline * scale, scale)
+    } else {
+        (placed.bounds, placed.origin(), placed.baseline(), 1.)
+    };
     let mut value = json!({"text":l.text.as_ref(),"role":line_role(placed.role),
         "source":owner.and_then(|f|view.line_source(f,placed)).map(source),
-        "bounds":rect(placed.bounds),"origin":point(placed.origin()),"advance":l.advance,
-        "baseline":placed.baseline(),"writing":mode(l.writing),"rtl":l.rtl,
-        "hyphenated":l.hyphenated,"overfull":l.overfull,"spaceRatio":l.space_ratio,"tracking":l.tracking,
-        "letterSpacing":l.letter_spacing,"glyphCount":l.glyphs.len()});
+        "bounds":rect(bounds),"origin":point(origin),"advance":l.advance*scale,
+        "baseline":baseline,"writing":mode(l.writing),"rtl":l.rtl,
+        "hyphenated":l.hyphenated,"overfull":l.overfull,"spaceRatio":l.space_ratio,"tracking":l.tracking*scale,
+        "letterSpacing":l.letter_spacing*scale,"glyphCount":l.glyphs.len()});
     if let Some(task) = placed.task_box() {
         value["taskBox"] = json!({
             "checked":task.checked,"color":color(task.color),"bounds":rect(task.bounds),
@@ -99,9 +120,9 @@ fn line(view: &Snapshot, owner: Option<&Fragment>, placed: &PlacedLine, glyphs: 
     if glyphs {
         value["runs"]=Value::Array(l.runs.iter().map(|run|json!({
             "glyphs":[run.glyphs.start,run.glyphs.end],"bytes":[run.text.start,run.text.end],"font":run.font.index(),
-            "size":run.size,"weight":run.weight,"italic":run.italic,"color":color(run.color),"level":run.level,
-            "scale":point(run.scale),"rotation":run.rotation,"advance":run.advance,"start":run.start,
-            "underline":run.underline,"strike":run.strike,"ink":run.ink.map(rect)
+            "size":run.size*scale,"weight":run.weight,"italic":run.italic,"color":color(run.color),"level":run.level,
+            "scale":point(run.scale),"rotation":run.rotation,"advance":run.advance*scale,"start":run.start*scale,
+            "underline":run.underline,"strike":run.strike,"ink":run.ink.map(|r|rect(Rect::new(r.x*scale,r.y*scale,r.width*scale,r.height*scale)))
         })).collect());
         for (i, run) in l.runs.iter().enumerate() {
             if run.is_leader() {
@@ -139,10 +160,10 @@ fn line(view: &Snapshot, owner: Option<&Fragment>, placed: &PlacedLine, glyphs: 
                         g.cluster_end,
                         g.source_start,
                         g.source_end,
-                        g.origin.x,
-                        g.origin.y,
-                        g.advance,
-                        g.pen
+                        g.origin.x * scale,
+                        g.origin.y * scale,
+                        g.advance * scale,
+                        g.pen * scale
                     ])
                 })
                 .collect(),

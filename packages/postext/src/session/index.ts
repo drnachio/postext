@@ -2,7 +2,7 @@
 import type {
   SessionABI, Capabilities, CompactInfo, FontOptions, OpenOptions, DocumentInfo, Summary, Edit, Preview, Update, Line, Equation,
   IdmlMembers, IdmlOpenOptions, IdmlDocumentInfo,
-  Companion, ComposedModule, SourceBlock, ReferenceTarget, SessionFont, Fragment, Page, Position, Affinity, Caret, Motion, Offset, Highlight, Hit, Diagnostic, Format, ExportOptions,
+  Companion, ComposedModule, FrameTextHit, SourceBlock, ReferenceTarget, SessionFont, Fragment, Page, Position, Affinity, Caret, Motion, Offset, Highlight, Hit, Diagnostic, Format, ExportOptions,
 } from './types.js';
 export type * from './types.js';
 
@@ -170,6 +170,10 @@ export class NativeSession {
   /** A placed or deferred module by effective name. Check capabilities().composedModules. */
   module(page: number, name: string, revision?: number) {
     return this.request<ComposedModule | null>('module', { page, name, revision });
+  }
+  /** Test one named frame's label or title at a physical page point. Check capabilities().frameText. */
+  frameTextAt(page: number, name: string, x: number, y: number, revision?: number) {
+    return this.request<FrameTextHit | null>('frameTextAt', { page, name, x, y, revision });
   }
   fragment(page: number, fragment: number, glyphs = false) {
     return this.request<Fragment>('fragment', { page, fragment, glyphs });

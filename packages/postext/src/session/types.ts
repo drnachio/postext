@@ -42,6 +42,8 @@ export interface Capabilities {
   composedModules?: boolean;
   /** Generated contents rows include their source and the current destination. */
   contentsEntries?: boolean;
+  /** Query fitted frame lettering without loading the complete page. */
+  frameText?: boolean;
   version: number;
   /** Exposes equation runs and the targeted MathML operation. */
   equations?: boolean;
@@ -341,6 +343,17 @@ export interface FrameAddress {
   id: string;
 }
 
+/** A single frame decoration in the current revision. */
+export interface FrameTextHit {
+  field: 'label' | 'title';
+  /** Zero for the tab, otherwise the zero-based title line. */
+  line: number;
+  /** Fitted, turned advance envelope in page coordinates. */
+  bounds: Rect;
+  /** The complete attribute value, or null for a design default. */
+  source: SourceRange | null;
+}
+
 export type FramePathSegment =
   | readonly ['M' | 'L',number,number]
   | readonly ['Q',number,number,number,number]
@@ -372,6 +385,7 @@ export interface ComposedFrame extends FrameAddress {
   offset: Point;
   continuedFrom: FrameAddress | null;
   continuesTo: FrameAddress | null;
+  /** Unturned page coordinates with fit applied. Use transform for every panel item. */
   panel?: {
     surfaces: Array<{bounds: Rect; outline: FramePathSegment[]; fill: Color; border: readonly [Color,number] | null}>;
     label: Line | null;

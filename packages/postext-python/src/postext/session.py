@@ -206,6 +206,14 @@ class Session:
             return self.request("module", page=page, name=name)
         return self.request("module", page=page, name=name, revision=revision)
 
+    def frame_text_at(
+        self, page: int, name: str, x: float, y: float, *, revision: Optional[int] = None
+    ) -> Optional[Record]:
+        """Test the label or title on a named frame in physical page coordinates."""
+        if revision is None:
+            return self.request("frameTextAt", page=page, name=name, x=x, y=y)
+        return self.request("frameTextAt", page=page, name=name, x=x, y=y, revision=revision)
+
     def hit(self, page: int, x: float, y: float) -> Optional[Record]:
         """Test the topmost object or line at a physical page point."""
         return self.request("hit", page=page, x=x, y=y)

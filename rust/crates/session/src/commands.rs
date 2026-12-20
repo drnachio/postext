@@ -169,7 +169,7 @@ impl Host {
         }
         if op == "capabilities" {
             return Ok(Reply::json(
-                json!({"version":VERSION,"equations":true,"composedModules":true,"contentsEntries":true,"compactVdt":1,"idmlImport":cfg!(feature="idml-import"),"formats":output::formats(), "manuscriptFormats":output::manuscript_formats(),
+                json!({"version":VERSION,"equations":true,"composedModules":true,"contentsEntries":true,"frameText":true,"compactVdt":1,"idmlImport":cfg!(feature="idml-import"),"formats":output::formats(), "manuscriptFormats":output::manuscript_formats(),
                 "bundledFonts":cfg!(feature="bundled-fonts"),"pressProfiles":cfg!(feature="press-profiles"),
                 "maxInput":super::MAX_INPUT,"maxHeader":super::MAX_HEADER}),
             ));
@@ -228,7 +228,7 @@ impl Host {
             "companions" => Ok(Reply::json(Value::Array(
                 self.companions.iter().map(|f| json!({"name":f.name,"mime":f.mime,"size":f.bytes.len()})).collect(),
             ))),
-            "hit" | "caret" | "move" | "select" | "annotation" | "offset" | "nearest" | "carets" => {
+            "frameTextAt" | "hit" | "caret" | "move" | "select" | "annotation" | "offset" | "nearest" | "carets" => {
                 Ok(Reply::json(interaction::query(view(session)?, op, command)?))
             }
             _ => Ok(Reply::json(inspect::query(view(session)?, op, command)?)),

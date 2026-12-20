@@ -766,3 +766,88 @@ fn contents_rows_expose_both_source_addresses_and_the_painted_destination() {
     assert_eq!(changed["contents"]["title"], "Brook");
     assert_eq!(changed["contents"]["target"], entry["target"]);
 }
+
+#[test]
+fn panel_metrics_are_fitted_once_and_the_source_can_be_a_style_default() {
+    fn sheet(height: i32) -> (Host, Value) {
+        let px = |n: i32| json!({"unit":"px","value":n});
+        let config = json!({
+            "bodyText":{"fontFamily":"EB Garamond","fontSize":px(30),"lineHeight":px(42)},
+            "pageTemplates":[{"id":"p","frames":[{"name":"body","style":"p","width":px(536),
+                "height":px(height),"fit":{"minScale":0.65}}]}],
+            "calloutStyles":[{"id":"p","label":{"fontSize":px(24),"height":px(40),"paddingX":px(14),"offset":px(32)},
+                "title":"A title","titleStyle":{"fontFamily":"EB Garamond","fontWeight":400,
+                    "fontSize":px(27),"lineHeight":px(34),"gap":px(12),"letterSpacing":{"unit":"px","value":1.25}}}]
+        });
+        let mut h = Host::default();
+        assert_eq!(json(&mut h, json!({"op":"capabilities"}), &[])["frameText"], true);
+        json(&mut h, json!({"op":"font","family":"EB Garamond"}), ROMAN);
+        let src=b"::::page{template=p}\n:::frame{slot=body label=\"Lake\"}\nWater moves between green stones and trees. Across the river lies the village.\n:::\n::::";
+        json(&mut h, json!({"op":"open","config":config}), src);
+        assert_eq!(json(&mut h, json!({"op":"compose"}), &[])["pages"], 1);
+        let page = json(&mut h, json!({"op":"page","page":0,"glyphs":true}), &[]);
+        (h, page["composed"]["frames"][0].clone())
+    }
+    let (mut h, f) = sheet(140);
+    let (_, full) = sheet(600);
+    let n = |v: &Value| v.as_f64().unwrap();
+    let scale = n(&f["scale"]);
+    assert_eq!(scale, 0.65);
+    assert_eq!(full["scale"], 1.);
+    let check = |a: &Value, b: &Value| assert!((n(a) - scale * n(b)).abs() < 1e-8, "{a} vs {b}");
+    for (field, at) in [("title", "/panel/title/0"), ("label", "/panel/label")] {
+        let a = f.pointer(at).unwrap();
+        let b = full.pointer(at).unwrap();
+        for key in ["advance", "letterSpacing", "tracking"] {
+            check(&a[key], &b[key]);
+        }
+        for key in ["text", "glyphCount", "writing", "rtl", "spaceRatio"] {
+            assert_eq!(a[key], b[key]);
+        }
+        for (i, g) in a["glyphs"].as_array().unwrap().iter().enumerate() {
+            let v = &b["glyphs"][i];
+            for j in 0..5 {
+                assert_eq!(g[j], v[j]);
+            }
+            for j in 5..9 {
+                check(&g[j], &v[j]);
+            }
+        }
+        for (i, r) in a["runs"].as_array().unwrap().iter().enumerate() {
+            let v = &b["runs"][i];
+            for key in ["scale", "bytes", "glyphs", "rotation", "level"] {
+                assert_eq!(r[key], v[key]);
+            }
+            for key in ["start", "advance", "size"] {
+                check(&r[key], &v[key]);
+            }
+            if !v["ink"].is_null() {
+                for j in 0..4 {
+                    check(&r["ink"][j], &v["ink"][j]);
+                }
+            }
+        }
+        let x = n(&a["origin"][0]) + n(&a["advance"]) / 2.;
+        let y = n(&a["origin"][1]) + n(&a["bounds"][3]) / 2.;
+        let request = json!({"op":"frameTextAt","page":0,"name":"body","x":x,"y":y,"revision":0});
+        let hit = json(&mut h, request, &[]);
+        assert_eq!(hit["field"], field);
+        assert_eq!(hit["line"], 0);
+        if field == "label" {
+            assert_eq!(hit["source"]["start"]["utf8"], 47);
+            assert_eq!(hit["source"]["end"]["utf16"], 51);
+        } else {
+            assert_eq!(hit["source"], Value::Null);
+        }
+        for i in 0..4 {
+            assert!((n(&hit["bounds"][i]) - n(&a["bounds"][i])).abs() < 1e-8);
+        }
+    }
+    let mut req = json!({"op":"frameTextAt","page":0,"name":"body","x":0,"y":0});
+    assert_eq!(json(&mut h, req.clone(), &[]), Value::Null);
+    req["page"] = 1.into();
+    err(call(&mut h, req.clone(), &[]), "invalid-position");
+    req["page"] = 0.into();
+    req["revision"] = 1.into();
+    err(call(&mut h, req, &[]), "stale-revision");
+}

@@ -3,8 +3,8 @@
 use crate::commands::{bad, index, integer, number, text, utf8, view};
 use crate::inspect::{address, block, line_id, line_role, mode, offset, point, rect, source, summary};
 use postext_engine::{
-    Affinity, Caret, Edit, Error, Motion, Navigation, Point, Position, Reflow, Result, Selection, Session, Snapshot,
-    Target, WordStop,
+    Affinity, Caret, Edit, Error, FrameText, Motion, Navigation, Point, Position, Reflow, Result, Selection, Session,
+    Snapshot, Target, WordStop,
 };
 use serde_json::{Value, json};
 
@@ -75,6 +75,23 @@ pub fn query(view: &Snapshot, op: &str, v: &Value) -> Result<Value> {
         }
         "carets" => {
             Ok(Value::Array(view.carets(line_id(v)?).ok_or(Error::InvalidPosition)?.into_iter().map(caret).collect()))
+        }
+        "frameTextAt" => {
+            let page = index(v, "page")?;
+            let frame = text(v, "name")?;
+            let p = Point::new(number(v, "x")?, number(v, "y")?);
+            let sheet = view.page(page).ok_or(Error::InvalidPosition)?.composed.as_ref();
+            let Some(f) = sheet.and_then(|s| s.frame(frame)) else { return Ok(Value::Null) };
+            let Some(field) = f.panel_hit(p) else { return Ok(Value::Null) };
+            let line = match field {
+                FrameText::Label => 0,
+                FrameText::Title(i) => i,
+            };
+            Ok(json!({
+                "field":field.attribute(),"line":line,
+                "bounds":rect(f.panel_bounds(field).ok_or(Error::InvalidPosition)?),
+                "source":view.frame_attribute(page,frame,field.attribute()).map(source)
+            }))
         }
         "nearest" | "hit" => {
             let page = index(v, "page")?;

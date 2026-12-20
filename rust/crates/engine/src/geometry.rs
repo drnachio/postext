@@ -135,6 +135,10 @@ impl Transform {
     pub const fn scale(x: f64, y: f64) -> Self {
         Self([x, 0.0, 0.0, y, 0.0, 0.0])
     }
+    /// Uniform scale about an origin that remains fixed.
+    pub const fn scale_about(origin: Point, scale: f64) -> Self {
+        Self([scale, 0., 0., scale, (1. - scale) * origin.x, (1. - scale) * origin.y])
+    }
     /// Apply this mapping and then the second mapping.
     pub fn then(self, next: Self) -> Self {
         let [a, b, c, d, e, f] = self.0;

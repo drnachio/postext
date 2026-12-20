@@ -65,8 +65,10 @@ fn frame(
                 })
             })
             .collect::<Vec<_>>();
-        let label = panel.label.as_ref().map(|l| line(view, None, l, glyphs));
-        let title = panel.title.iter().map(|l| line(view, None, l, glyphs)).collect::<Vec<_>>();
+        let fit = (here.scale != 1.).then_some((here.rect.origin(), here.scale));
+        let lettering = |l: &postext_engine::PlacedLine| super::projected_line(view, None, l, glyphs, fit);
+        let label = panel.label.as_ref().map(lettering);
+        let title = panel.title.iter().map(lettering).collect::<Vec<_>>();
         item["panel"] = json!({"surfaces":surfaces,"label":label,"title":title});
     }
     if !here.marks.is_empty() {

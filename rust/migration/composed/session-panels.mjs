@@ -76,3 +76,70 @@ export function comparePanels(library,fixture,replay){
   }
   return {total:checks.length,errors};
 }
+
+// Fixed physical points independent of the protocol's page response.
+// The title on the vertical sample has two separately selectable lines.
+export function panelHits(cases,data,checks){
+  for(const [key,points] of [
+    ['h-fit-167',[[135,176],[200,215]]],
+    ['v-multi',[[1584,136],[1544,289],[1517,275]]],
+    ['r-fit-187',[[1622,176],[1544,218]]],
+    ['h-rotated',[[193,70],[228,134]]],
+    ['r-rotated',[[1626,298],[1553,300]]],
+  ]){
+    const name='frame-text-'+key;
+    const {config,markdown}=fit().find(e=>e.key===key);
+    data[name]=markdown;
+    const hit=([x,y])=>[{op:'frameTextAt',page:0,name:'body',x,y,revision:0}];
+    cases[name]=[[{op:'font',family:'EB Garamond'},'face'],[{op:'open',config,locale:'en'},name],
+      [{op:'compose'}],...points.map(hit),hit([0,0])];
+    checks.push(reference=>{
+      const records=reference[name];
+      assert.equal(records[2].pages,1,name);
+      for(const [i,[x,y]] of points.entries()){
+        const {field,line,bounds,source}=records[i+3];
+        assert.equal(field,i?'title':'label',name);
+        assert.equal(line,i?i-1:0,name);
+        assert.ok(bounds[0]<x&&x<bounds[0]+bounds[2]&&bounds[1]<y&&y<bounds[1]+bounds[3],name);
+        const text=markdown.split(field+'="')[1].split('"')[0];
+        assert.equal(markdown.slice(source.start.utf16,source.end.utf16),text,name);
+        assert.equal(Buffer.from(markdown).subarray(source.start.utf8,source.end.utf8).toString('utf8'),text,name);
+      }
+      assert.equal(records.at(-1),null,name);
+    });
+  }
+}
+function center(frame,l){
+  const [a,b,c,d,e,f]=frame.transform;
+  const vertical=l.writing.startsWith('vertical');
+  const x=l.origin[0]+(vertical?l.bounds[2]:l.advance)/2;
+  const y=l.origin[1]+(vertical?l.advance:l.bounds[3])/2;
+  return [a*x+c*y+e,b*x+d*y+f];
+}
+
+export function checkPanelApi(library,face){
+  const session=library.session();
+  try{
+    assert.equal(session.capabilities().frameText,true);
+    const {config,markdown}=fit().find(v=>v.key==='v-rotated');
+    session.registerFont(face,{family:'EB Garamond'});
+    session.open(markdown,{config,locale:'en'});
+    session.compose();
+    function select(revision){
+      const f=session.page(0).composed.frames[0];
+      const p=center(f,f.panel.label);
+      const h=session.frameTextAt(0,f.name,...p,revision);
+      assert.equal(h.field,'label');
+      assert.equal(h.line,0);
+      assert.equal(session.frameTextAt(0,'absent',...p),null);
+      assert.throws(()=>session.frameTextAt(1,f.name,...p),e=>e.code==='invalid-position');
+      return h.source;
+    }
+    const before=select(0),text='Été 🏞';
+    session.edit({chapter:0,start:before.start.utf16,end:before.end.utf16,unit:'utf16',text});
+    assert.throws(()=>session.frameTextAt(0,'body',0,0,0),e=>e.code==='stale-revision');
+    const after=select(1);
+    assert.equal(after.end.utf16-after.start.utf16,text.length);
+    assert.equal(after.end.utf8-after.start.utf8,Buffer.byteLength(text));
+  }finally{session.close();}
+}
