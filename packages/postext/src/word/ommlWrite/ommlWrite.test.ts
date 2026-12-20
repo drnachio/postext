@@ -8,6 +8,13 @@ beforeAll(async () => {
   await initTexToOmml();
 });
 
+it('converts formulas with the same label independently across books', () => {
+  const first = texToOmml('x \\label{eq:first}', true);
+  expect(first).toContain('>x</m:t>');
+  expect(texToOmml('y \\label{eq:first}', true)).toContain('>y</m:t>');
+  expect(texToOmml('x \\label{eq:first}', true)).toEqual(first);
+});
+
 /** Parse with the Word reader (namespaces declared so the XML is a
  *  stand-alone document). */
 function parse(omml: string): XmlElement {

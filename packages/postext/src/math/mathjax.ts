@@ -76,6 +76,10 @@ export function createMathJaxConverter(): MathJaxConverter {
       cyrillicLoaded = true;
       addCyrillic((svg as unknown as { font: GlyphFont }).font);
     }
+    // Each call is a standalone expression. Postext resolves numbering
+    // and references at document scope. A label in a previous book must
+    // not make the next conversion fail with a duplicate-label error.
+    tex.reset();
     return rawConvert(math, options);
   };
   const xHeight = (svg as unknown as { font?: { params?: { x_height?: number } } }).font?.params?.x_height;
