@@ -9,6 +9,7 @@ import {pathToFileURL,fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {replay} from './session-cases.mjs';
 import {cases as boxes} from './containers.mjs';
+import {counterCases} from './composed/counter-cases.mjs';
 
 const require=createRequire(new URL('../../packages/postext-cli/package.json',import.meta.url));
 const entry=pathToFileURL(require.resolve('postext/session'));
@@ -203,10 +204,12 @@ for (const {key,markdown,config:settings,pages} of folios){
   cases[name]=[font,[{op:'open',config:settings},name],compose,
     ...pages.map((_,page)=>[{op:'page',page}]),[{op:'diagnostics'}]];
 }
+const checkCounters=counterCases(cases,data,fixture);
 const admission=flags.includes('--idml-import')?await import('./idml/session-cases.mjs'):null;
 admission?.addImports(data,cases,font,header);
 const suite={cases,inputs:Object.fromEntries(Object.entries(data).map(([k,v])=>[k,Buffer.from(v).toString('base64')]))};
 const reference=replay(addon,suite);
+checkCounters(reference);
 for (const {key,pages,restarts,configWarnings,warnings} of folios){
   const records=reference['folio-'+key];
   assert.equal(records[2].pages,pages.length,key);

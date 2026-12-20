@@ -83,7 +83,7 @@ struct Numbering {
 #[derive(Clone)]
 enum Control {
     Sheets(Arc<flow::fixed::Set>),
-    Break(PageBreak),
+    Break { target: PageBreak, force: bool },
     Number(Numbering),
     Skip(f64),
 }

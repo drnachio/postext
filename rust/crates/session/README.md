@@ -281,6 +281,12 @@ sets `explicitPageLabel`, even when it happens to equal the running
 number. Clients reading older protocol 1 modules can use `label` and
 leave these extra fields unspecified.
 
+An inserted page carries either `blankForForce: true` (a separator
+after the preceding material) or `blankForParity: true` (alignment of
+the following page). A page can have no text and neither flag. Read
+the resolved lines of `decorations` for the running title or number.
+They can change on an earlier alignment page when a title is edited.
+
 ### Composed sheets and views
 
 On a composed sheet the `page` response includes `composed`. Read

@@ -645,7 +645,41 @@ Only the opening sheet owns the authored id. For a warning with
 a source, use the snapshot that produced it to locate the attribute.
 Headers and footers accept `{pageNumber}`, `{totalPages}` and
 `{bookTotalPages}`. Totals refer to the current native publication.
-`{pageCount}` remains an alias in native sessions.
+`{pageCount}` remains an alias in native sessions. Use `{chapterTitle}`
+and `{chapterNumber}` for the current chapter. A formatted number keeps
+its punctuation and omits the separator between prefix and title.
+Without a numbering template on level 1, the running field can use
+the chapter ordinal. A named style can suppress it with an empty
+template or leave the active chapter alone with `runningChapter: false`.
+
+### Inspect inserted pages
+
+A section can begin on either side (`any`), an odd page or an even
+page. `always-odd` and `always-even` first require an empty separator
+after previous material. Read `ParagraphStyle::break_before` for the
+requested side and `force_separator` for this extra condition. No
+initial page is added for an opening heading or page break. A spread
+has a separate alignment requirement.
+
+```rust
+use postext_engine::{Page, vdt::BlankReason};
+
+fn explanation(page: &Page) -> Option<&'static str> {
+    match page.blank_reason {
+        Some(BlankReason::Forced) => Some("Separator after the preceding chapter"),
+        Some(BlankReason::Parity) => Some("Alignment before the following page"),
+        None => None,
+    }
+}
+```
+
+Both kinds have `PageRole::Blank`. A trailing `:::pagebreak` can leave
+an empty body page with no padding reason. Count the inserted pages
+when positioning a physical spread, even if a different folio starts
+after them. A parity blank immediately before a chapter can show that
+chapter in its running head. A title edit can therefore change a page
+before the one containing the edited heading. Use the returned damage
+and removed page range when repainting.
 
 ### Receive pages during composition
 

@@ -97,7 +97,7 @@ fn fill(story: &[Item], at: &mut Cursor, until: Cursor, limit: f64, force: bool,
         if let Content::Control(control) = &item.content {
             at.item += 1;
             match control {
-                Control::Break(_) if !force => break,
+                Control::Break { .. } if !force => break,
                 Control::Skip(d) => out.used += d,
                 _ => (),
             }

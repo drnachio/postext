@@ -59,16 +59,24 @@ pub enum PageBreak {
     Even,
 }
 impl PageBreak {
-    pub(crate) fn read(value: &Value) -> Self {
+    fn read(value: &Value) -> (Self, bool) {
         if value.is_null() || value == false || value["enabled"] == false {
-            return Self::Auto;
+            return (Self::Auto, false);
         }
         match value.as_str().or_else(|| value["parity"].as_str()) {
-            Some("odd" | "always-odd" | "recto") => Self::Odd,
-            Some("even" | "always-even" | "verso") => Self::Even,
-            Some("column") => Self::Column,
-            Some("auto" | "none") => Self::Auto,
-            _ => Self::Page,
+            Some("column") => (Self::Column, false),
+            Some("auto" | "none") => (Self::Auto, false),
+            parity => Self::for_parity(parity),
+        }
+    }
+
+    pub(crate) fn for_parity(parity: Option<&str>) -> (Self, bool) {
+        match parity {
+            Some("odd" | "recto") => (Self::Odd, false),
+            Some("even" | "verso") => (Self::Even, false),
+            Some("always-odd") => (Self::Odd, true),
+            Some("always-even") => (Self::Even, true),
+            _ => (Self::Page, false),
         }
     }
 }
@@ -213,6 +221,9 @@ pub struct ParagraphStyle {
     pub snap: bool,
     /// Layout constraint for the start.
     pub break_before: PageBreak,
+    /// Insert a mandatory separator before applying the requested parity.
+    /// The first heading of an empty publication is exempt.
+    pub force_separator: bool,
     /// Keep a block with its successor.
     pub keep_next: bool,
     /// Span the full available page width.
@@ -291,6 +302,7 @@ impl ParagraphStyle {
         let text = TextStyle::read(v, page, locale)?;
         let px = |v: &Value| dim(v, page.dpi, text.size, 0.0);
         let align = Alignment::read(&v["textAlign"]);
+        let (break_before, force_separator) = PageBreak::read(&v["breakBefore"]);
         let indent = px(&v["firstLineIndent"]);
         let hanging = v["hangingIndent"] == true;
         let hyp = &v["hyphenation"];
@@ -341,7 +353,8 @@ impl ParagraphStyle {
             before: px(&v["marginTop"]),
             after: if v["paragraphSpacing"] == true { text.leading } else { px(&v["paragraphSpacing"]) },
             snap: false,
-            break_before: PageBreak::read(&v["breakBefore"]),
+            break_before,
+            force_separator,
             keep_next: v["keepWithNext"] == true,
             span: v["span"] == "page",
             hidden: v["hidden"] == true,
@@ -447,7 +460,7 @@ impl ParagraphStyle {
         p.before = dim(&v["marginTop"], dpi, t.size, p.before);
         p.after = dim(&v["marginBottom"], dpi, t.size, p.after);
         if !v["breakBefore"].is_null() {
-            p.break_before = PageBreak::read(&v["breakBefore"])
+            (p.break_before, p.force_separator) = PageBreak::read(&v["breakBefore"])
         }
         p.keep_next = flag(&v["keepWithNext"], p.keep_next);
         p.snap = flag(&v["snapToGrid"], p.snap);

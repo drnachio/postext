@@ -2473,8 +2473,11 @@ Carry the reason for an inserted page from the flow cursor to the
 immutable VDT. Keep `PageRole::Blank` for both types. The additive
 reason allows native applications and the retained adapters to
 distinguish them without reading text or inferring gaps from folios.
-Expose both always modes in the still pre-1.0 `style::PageBreak`.
-Clients exhaustively matching that enum will need two additional arms.
+Keep the existing `style::PageBreak` side and expose the independent
+`ParagraphStyle::force_separator` flag. A prototype added always
+variants to the public enum. It broke the existing test for the
+resolved H1 side and would have broken exhaustive matches. The
+separate property preserves the existing style contract.
 
 A mandatory separator keeps the old running chapter. A parity blank
 immediately before a running H1 inherits the new chapter. A structural

@@ -505,10 +505,20 @@ pub struct Column {
 pub enum PageRole {
     /// Content page.
     Body,
-    /// Blank page inserted for a parity constraint.
+    /// An inserted separator or parity blank. See [Page::blank_reason].
     Blank,
     /// Cover.
     Cover,
+}
+
+/// Purpose of an intentionally empty page in physical book order.
+/// An ordinary empty page after a final break has no padding reason.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BlankReason {
+    /// A mandatory separator belonging to the preceding chapter.
+    Forced,
+    /// Padding for the requested side of the next page.
+    Parity,
 }
 
 /// A stack of footnotes or endnotes in one frame.
@@ -552,6 +562,9 @@ pub struct Page {
     pub label: Arc<str>,
     /// Page purpose.
     pub role: PageRole,
+    /// Cause of a blank inserted by pagination. A forced separator is
+    /// distinct from an additional page needed to align the opening.
+    pub blank_reason: Option<BlankReason>,
     /// Placed template, if this is a fixed page or part of a spread.
     pub composed: Option<Arc<super::ComposedPage>>,
     /// Full physical sheet. Its origin is the origin of page coordinates.

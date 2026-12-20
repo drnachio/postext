@@ -216,6 +216,13 @@ fn page(view: &Snapshot, n: usize, glyphs: bool) -> Result<Value> {
             Decoration::Text(l)=>json!({"kind":"text","line":line(view,None,l,glyphs)}),
             Decoration::Image(i)=>image(i),_=>Value::Null,
         }).collect::<Vec<_>>() });
+    if let Some(reason) = p.blank_reason {
+        let field = match reason {
+            postext_engine::vdt::BlankReason::Forced => "blankForForce",
+            postext_engine::vdt::BlankReason::Parity => "blankForParity",
+        };
+        result[field] = true.into();
+    }
     if let Some(id) = p.stable_id() {
         result["id"] = id.into();
     }

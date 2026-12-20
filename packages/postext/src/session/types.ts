@@ -388,6 +388,10 @@ export interface Page {
   id?: string;
   /** True also for an explicitly blank label. */
   explicitPageLabel?: boolean;
+  /** Mandatory separator retained by the preceding chapter. */
+  blankForForce?: true;
+  /** Sheet used to align an opening on the requested side. */
+  blankForParity?: true;
   /** A numbering directive supplied a new starting value on this sheet. */
   numberingRestart?: boolean;
   bounds: Rect;

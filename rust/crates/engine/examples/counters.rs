@@ -68,7 +68,11 @@ fn project(doc: &Snapshot, breaks: bool) -> Value {
     if breaks {
         groups["blanks"] = Value::Array(
             doc.pages()
-                .map(|p| if p.role == postext_engine::vdt::PageRole::Blank { json!("blank") } else { Value::Null })
+                .map(|p| match p.blank_reason {
+                    Some(postext_engine::vdt::BlankReason::Forced) => json!("force"),
+                    Some(postext_engine::vdt::BlankReason::Parity) => json!("parity"),
+                    None => Value::Null,
+                })
                 .collect(),
         );
     }

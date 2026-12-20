@@ -78,12 +78,11 @@ use lists::Lists;
 fn control(plan: &Plan<'_>, id: BlockId, b: &Block, name: &str) -> Option<Item> {
     let attr = |key: &str| b.attrs.get(key).map(String::as_str);
     let command = match name {
-        "pagebreak" => Control::Break(match attr("parity") {
-            Some("odd" | "recto" | "always-odd") => PageBreak::Odd,
-            Some("even" | "verso" | "always-even") => PageBreak::Even,
-            _ => PageBreak::Page,
-        }),
-        "columnbreak" => Control::Break(PageBreak::Column),
+        "pagebreak" => {
+            let (target, force) = PageBreak::for_parity(attr("parity"));
+            Control::Break { target, force }
+        }
+        "columnbreak" => Control::Break { target: PageBreak::Column, force: false },
         "numbering" => Control::Number(super::Numbering::read(
             attr("startAt").or_else(|| attr("start")),
             attr("format"),
@@ -199,7 +198,11 @@ pub(super) fn all(
     let mut count = 0;
     for (chapter, c) in plan.chapters.iter().enumerate() {
         if chapter > 0 && !c.is_empty() {
-            list.push(Item::control(BlockId { chapter, index: 0 }, Control::Break(PageBreak::Page), plan.styles));
+            list.push(Item::control(
+                BlockId { chapter, index: 0 },
+                Control::Break { target: PageBreak::Page, force: false },
+                plan.styles,
+            ));
         }
         let mut fixed = super::flow::fixed::prepare(plan, chapter, diagnostics.len())?;
         let mut active = None::<super::flow::fixed::Prepared>;
