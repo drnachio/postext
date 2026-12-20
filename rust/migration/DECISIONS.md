@@ -2521,3 +2521,24 @@ the existing frame address, reading order, paint order and placement
 accessors. Do not change the PVDT v1 archive to carry a native record.
 Measure the additional storage and verify incremental reuse against a
 separate cold layout before claiming support for editing a module.
+
+## 107 · Resolve secondary grid anchors in their column
+
+A repeated set can have a main frame, a label anchored to that main
+frame, and further members referring to the label. With #2488 the
+two real gallery editions still use the full area width for each
+caption. At the reference density their width is 312.99 px and the
+native boxes are 1045.28 px. The native solver translated a secondary
+frame after measuring its text in the page-wide containing area.
+
+Use the column as the containing width for a reference inside a
+repeated set. An external reference stays on the page. A member
+without such a reference moves with the main frame's origin.
+Resolve dependent boxes against the actual main rectangle before
+measuring and again after row alignment. Measure the greatest extent
+on each side of the main origin across the row. Honor fixed heights,
+maximums and the half-pixel tolerance at the foot of the grid.
+Keep the existing repeated-piece and UTF-16 mapping. A nested caption
+and a separate piece with the same slot name have different owners.
+The [two independent controls](BENCHMARKS.md#repeated-grid-anchors-2489)
+exercise both cases.

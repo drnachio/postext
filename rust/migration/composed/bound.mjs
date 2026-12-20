@@ -91,6 +91,12 @@ if (process.argv.includes('--objects')) {
 } else if (process.argv.includes('--modular')) {
   const { run } = await import('./modular.mjs');
   run(p,src,assets);
+} else if (process.argv.includes('--cells')) {
+  const { run } = await import('./cells.mjs');
+  run(p,src,assets);
+} else if (process.argv.includes('--cards')) {
+  const { run } = await import('./cards.mjs');
+  run(p,src,assets);
 } else if (process.argv.includes('--spacing')) {
   const { run } = await import('./spacing.mjs');
   run(p,src,assets);

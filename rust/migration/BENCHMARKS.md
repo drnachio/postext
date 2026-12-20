@@ -5933,3 +5933,42 @@ damage list alone does not measure work avoided. The numbers support
 low cost for this short local edit and show why the level of system
 contention and the cost of updating references must be reported.
 Keep the publication cases open for further work under #2446.
+
+### Repeated grid anchors (#2489)
+
+Run the [capitals procedure](#capitals-in-composed-paragraphs-2444-2474)
+twice with `cells` and `cards` in place of `caps`. Each accepts
+`--measure`. [Separate pieces](baseline/composed/cells.sha256) create
+their own occurrences. [Nested captions](baseline/composed/cards.sha256)
+belong to the same instance as their parent. Each set has 44 documents
+and includes a three-member dependency chain, reversed declaration
+order, implicit and explicit areas, width and height constraints, an
+external reference, a module containing a repeated gallery, clipping,
+vertical text, RTL and the four row alignments. Both original hosts
+produce identical projections. The baseline uses the release example
+at `4736c4274` with the corresponding pinned original-host inputs and
+the three timing slots from the script.
+
+| Suite | Frame IDs | Rectangles | Line breaks | Ink | Complete |
+|---|---|---|---|---|---|
+| Separate | 1011/1011 | 244/1011 | 947/1011 | 724/1011 | 2/44 |
+| Nested | 475/475 | 112/475 | 411/475 | 166/475 | 2/44 |
+
+The local module pass alone raises the two rectangle counts to 260
+and 117 and the ink counts to 739 and 175. No additional documents
+match yet. All other columns in the table are unchanged.
+
+**Contended M4** measurements before the grid pass. System load
+averages exceeded 300. Use these samples for the original allocation
+traffic and to reproduce the workload. Wall-time percentiles include
+large scheduling delays. Five warmups and 101 measured builds, ms
+p50/p95/p99 and median allocation requests/bytes.
+
+| Input | Original WASM | Original Node addon | Rust | Requests/bytes |
+|---|---|---|---|---|
+| Separate below | [2.949/100.175/217.857](baseline/composed/cells-wasm.ndjson) | [1.117/88.963/206.882](baseline/composed/cells-native.ndjson) | [0.239/18.567/27.660](baseline/composed/cells-rust.ndjson) | 3521/652420 |
+| Separate three | 2.873/111.290/216.442 | 2.433/113.297/198.685 | 1.154/63.496/104.124 | 6254/1023911 |
+| Separate in modules | 4.975/160.976/263.331 | 3.384/135.675/198.600 | 0.426/58.997/93.889 | 8216/1318006 |
+| Nested below | [4.064/110.300/147.625](baseline/composed/cards-wasm.ndjson) | [4.640/79.492/145.358](baseline/composed/cards-native.ndjson) | [0.165/0.891/2.158](baseline/composed/cards-rust.ndjson) | 2766/537218 |
+| Nested three | 2.537/137.169/192.779 | 2.043/73.777/143.404 | 0.379/25.465/100.833 | 3833/677152 |
+| Nested in modules | 3.383/107.669/182.877 | 2.111/64.304/163.302 | 0.367/29.164/105.720 | 6634/1082644 |
