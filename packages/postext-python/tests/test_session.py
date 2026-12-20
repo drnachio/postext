@@ -379,3 +379,40 @@ def test_frame_lettering_returns_authored_text_and_design_defaults(library):
                 assert error.value.code == "stale-revision"
         assert s.frame_text_at(0, "body", 0, 0) is None
         assert s.page(0)["composed"]["frames"][0]["panel"]["label"]["text"] == "Lake"
+
+
+def test_letter_and_hanging_punctuation_keep_their_own_source(library):
+    source = ":::paragraphs{style=first}\n“Été enfin. The light came through the window.\n:::\n\nPlain."
+    settings = {
+        "bodyText": {"fontFamily": "EB Garamond"},
+        "paragraphStyles": [{"id": "first", "dropCap": {"lines": 2, "punctuation": "hang"}}],
+        "header": {"elements": []}, "footer": {"elements": []},
+    }
+    with library.session() as s:
+        assert s.capabilities()["paragraphOpenings"]
+        s.register_font(FONT.read_bytes(), family="EB Garamond")
+        with pytest.raises(SessionError) as error:
+            s.open(source, config=settings, fontFallback="invalid")
+        assert error.value.code == "configuration"
+        s.open(source, config=settings, fontFallback="declared")
+        s.compose()
+        fragments = s.page(0)["fragments"]
+        i = next(i for i, f in enumerate(fragments) if "opening" in f)
+        before = s.opening(0, i, revision=0)
+        assert before == fragments[i]["opening"] == s.fragment(0, i)["opening"]
+        assert s.opening(0, len(fragments) - 1) is None
+        cap = before["initial"]
+        lines = fragments[i]["lines"]
+        assert lines[cap["letter"]]["text"] == "É"
+        assert lines[cap["hanging"]]["text"] == "“"
+        span = lines[cap["letter"]]["source"]
+        start, end = span["start"]["utf8"], span["end"]["utf8"]
+        assert source.encode()[start:end].decode() == "É"
+        edit = s.preview(0, start, end, "W")["opening"]["initial"]
+        assert edit["letter"]["text"] == "W" and edit["hanging"]["text"] == "“"
+        assert edit["source"] is None and s.opening(0, i) == before
+        s.edit(0, start, end, "W")
+        assert s.opening(0, i, revision=1)["initial"]["word"] == "“Wté"
+        with pytest.raises(SessionError) as error:
+            s.opening(0, i, revision=0)
+        assert error.value.code == "stale-revision"

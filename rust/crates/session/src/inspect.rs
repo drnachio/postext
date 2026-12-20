@@ -1,6 +1,7 @@
 //! Small, opt-in projections. A compose response never traverses the VDT.
 mod composed;
 mod objects;
+pub(crate) mod opening;
 use super::commands::{flag, index, text};
 use objects::{image, object};
 use postext_engine::{
@@ -69,6 +70,8 @@ pub(crate) fn diagnostics(items: &[Diagnostic]) -> Value {
 pub fn line_role(role: LineRole) -> &'static str {
     match role {
         LineRole::Body => "body",
+        LineRole::Initial => "initial",
+        LineRole::Hanging => "hanging",
         LineRole::Caption => "caption",
         LineRole::ResourceNote => "resourceNote",
         LineRole::Marker => "marker",
@@ -197,6 +200,9 @@ fn fragment(view: &Snapshot, f: &Fragment, glyphs: bool) -> Value {
         "column":f.column,"firstLine":f.first_line,"last":f.last,"floating":f.floating,"transform":f.transform.0,
         "language":f.language.as_ref(),"anchor":f.anchor.as_deref(),"object":f.object.as_deref().map(object),
         "lines":f.lines.iter().map(|l|line(view,Some(f),l,glyphs)).collect::<Vec<_>>()});
+    if f.opening.is_some() {
+        item["opening"] = opening::placed(view, f);
+    }
     if let Some(g) = &f.generated {
         use postext_engine::vdt::GeneratedKind;
         let (kind, key) = match &g.kind {
@@ -312,6 +318,7 @@ pub fn query(view: &Snapshot, op: &str, v: &Value) -> Result<Value> {
             Ok(sheet.and_then(|s|s.module(name)).map_or(Value::Null,|m|composed::module(view,page,m)))
         }
         "fragment"=>Ok(fragment(view,view.fragment(location(v)?).ok_or(Error::InvalidPosition)?,glyphs)),
+        "opening"=>Ok(opening::placed(view,view.fragment(location(v)?).ok_or(Error::InvalidPosition)?)),
         "equation"=>objects::semantic(view,v),
         "line"=>{
             let id=line_id(v)?;

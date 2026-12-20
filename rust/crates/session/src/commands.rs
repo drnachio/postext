@@ -124,6 +124,14 @@ impl Host {
         policy.max_passes = integer(command, "maxPasses", policy.max_passes)?;
         policy.strict_fonts = flag(command, "strictFonts", policy.strict_fonts)?;
         policy.project_fonts = flag(command, "projectFonts", policy.project_fonts)?;
+        if command.get("fontFallback").is_some() {
+            use postext_engine::FontFallback;
+            engine.set_font_fallback(match text(command, "fontFallback")? {
+                "registered" => FontFallback::Registered,
+                "declared" => FontFallback::Declared,
+                _ => return Err(bad("fontFallback")),
+            });
+        }
         let session = engine.session(document)?;
         let book = session.document();
         let mut info = json!({"name":book.name(),"locale":book.locale(),"chapters":book.chapter_count(),
@@ -169,7 +177,7 @@ impl Host {
         }
         if op == "capabilities" {
             return Ok(Reply::json(
-                json!({"version":VERSION,"equations":true,"composedModules":true,"contentsEntries":true,"frameText":true,"compactVdt":1,"idmlImport":cfg!(feature="idml-import"),"formats":output::formats(), "manuscriptFormats":output::manuscript_formats(),
+                json!({"version":VERSION,"equations":true,"composedModules":true,"contentsEntries":true,"frameText":true,"paragraphOpenings":true,"compactVdt":1,"idmlImport":cfg!(feature="idml-import"),"formats":output::formats(), "manuscriptFormats":output::manuscript_formats(),
                 "bundledFonts":cfg!(feature="bundled-fonts"),"pressProfiles":cfg!(feature="press-profiles"),
                 "maxInput":super::MAX_INPUT,"maxHeader":super::MAX_HEADER}),
             ));

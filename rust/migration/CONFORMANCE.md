@@ -5171,3 +5171,27 @@ and [PDF tests](../crates/engine/tests/pdf.rs) also cover combining
 marks, ideographs, non-breaking spaces, partial links, conflicting
 CID readings, cancellation and builds without PDF. A native screen
 reader review and complex-script publication checks remain open.
+
+## Detached paragraph openings in retained sessions (#2504, #2507, #2450)
+
+The [controls](composed/session-openings.mjs) compare 396 pages from
+226 1.x cases on both WASM and the native addon. All 226 now match,
+up from 29 before the session change. That includes 262 initials
+and 91 opening notices. Check the word and remaining body length,
+line count, sink, letter and punctuation geometry, glyph count,
+UTF-8 and UTF-16 spans, notices and corresponding diagnostic ranges.
+For the Hebrew and Arabic fixtures compare positions in 1.x logical
+coordinates, mirroring the physical origin even where the locale
+provides the direction. Each host declares the same face policy.
+The alternative registered-face policy keeps its independent native
+results. The original hashes for the 1.x controls remain unchanged.
+
+With the IDML reader enabled the [host replay](session-diff.mjs)
+now checks 1,290 sessions, 11,400 replies and 3,615,772 binary
+bytes per host. The Node addon, standalone WASM, Python dynamic
+library, Chromium and Web Worker agreed. The direct JS and Python
+tests also exercise preview, a change to the letter, stale revision,
+punctuation and rejected fallback policies. The C11 example opened
+the two-page Lantern book with an empty PATH. Rust ran 23 protocol
+tests, and the Python package passed 49 tests. See [query usage](../crates/session/README.md#reading-or-editing-a-paragraph-initial)
+and [transport measurements](BENCHMARKS.md#reading-detached-initials-through-session-queries-2504-2450).

@@ -43,6 +43,12 @@ async function firstPage(module: WebAssembly.Module, book: Uint8Array) {
 }
 ```
 
+For a detached initial check `session.capabilities().paragraphOpenings`.
+Read `session.opening(page, index, revision)` for the first word,
+the letter and hanging line indices and any fallback notice.
+The [opening guide](https://github.com/drnachio/postext/blob/develop/rust/crates/session/README.md#reading-or-editing-a-paragraph-initial)
+explains source ranges and previews.
+
 When `session.capabilities().contentsEntries` is true, a generated
 contents row in `session.fragment(page, index)` exposes its heading
 and current destination. Read `row.contents?.destination` to navigate

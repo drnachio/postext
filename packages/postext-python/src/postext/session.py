@@ -289,6 +289,12 @@ class Session:
         """Look up a logical block, its source and all of its page fragments."""
         return self.request("block", chapter=chapter, block=block)
 
+    def opening(self, page: int, fragment: int, *, revision: Optional[int] = None) -> Optional[Record]:
+        """Read a paragraph's opening. The letter and hanging mark index the fragment's lines."""
+        if revision is None:
+            return self.request("opening", page=page, fragment=fragment)
+        return self.request("opening", page=page, fragment=fragment, revision=revision)
+
     def fragment(self, page: int, fragment: int, *, glyphs: bool = False) -> Record:
         """Read one placed fragment including its text lines and any object."""
         return self.request("fragment", page=page, fragment=fragment, glyphs=glyphs)

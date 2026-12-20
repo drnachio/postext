@@ -170,10 +170,14 @@ pub fn edit(session: &mut Session, v: &Value, bytes: &[u8], preview: bool) -> Re
     };
     if preview {
         return Ok(session.preview(edit)?.map_or(Value::Null, |p| {
-            json!({"revision":p.revision,"block":block(p.block),
-            "preservesFlow":p.preserves_flow,"depth":p.paragraph.depth,
-            "lines":p.paragraph.lines.iter().map(|l|json!({"text":l.text.as_ref(),"offset":l.offset,"advance":l.advance,
-                "height":l.height,"baseline":l.baseline,"rtl":l.rtl,"hyphenated":l.hyphenated})).collect::<Vec<_>>()})
+            use crate::inspect::opening;
+            let mut item = json!({"revision":p.revision,"block":block(p.block),
+                "preservesFlow":p.preserves_flow,"depth":p.paragraph.depth,
+                "lines":p.paragraph.lines.iter().map(|l|opening::preview_line(l)).collect::<Vec<_>>()});
+            if let Some(o) = &p.paragraph.opening {
+                item["opening"] = opening::preview(o);
+            }
+            item
         }));
     }
     let change = session.edit(edit)?;

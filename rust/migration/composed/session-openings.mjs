@@ -25,7 +25,10 @@ function check(cap,f,ref,markdown,config,page,name){
   assert.equal(letter.glyphs.length,letter.glyphCount,name);
   assert.ok(letter.glyphCount>0,name);
   for(const s of [cap.source,letter.source])source(s,markdown,name);
-  const inline=l=>config.direction==='rtl'?page.trim[0]+page.trim[2]-l.origin[0]-l.advance:l.origin[0];
+  // 1.x stores logical inline coordinates. The two RTL locales in
+  // these controls also mirror the sheet without an explicit direction.
+  const mirrored=config.direction?config.direction==='rtl':['he','ar'].includes(config.locale);
+  const inline=l=>mirrored?page.trim[0]+page.trim[2]-l.origin[0]-l.advance:l.origin[0];
   near(letter.runs[0].size,size,'size');
   near(letter.advance,width,'width');
   near(inline(letter),x,'inline');
@@ -103,4 +106,38 @@ export function compareOpenings(library,fixture,replay){
     try{check(transcript);}catch(e){errors.push(e.message.split('\n')[0]);}
   }
   return {total:checks.length,errors};
+}
+
+export function checkOpeningApi(library,face){
+  const session=library.session();
+  try{
+    assert.equal(session.capabilities().paragraphOpenings,true);
+    const {config,markdown}=initials().find(c=>c.key==='hang');
+    session.registerFont(face,{family:'EB Garamond'});
+    assert.throws(()=>session.open(markdown,{config,fontFallback:'wrong'}),e=>e.code==='configuration');
+    session.open(markdown,{config,fontFallback:'declared'});
+    session.compose();
+    const page=session.page(0);
+    const index=page.fragments.findIndex(f=>f.opening);
+    assert.ok(index>=0);
+    const f=session.fragment(0,index);
+    const before=session.opening(0,index,0);
+    assert.deepEqual(before,f.opening);
+    assert.deepEqual(before,page.fragments[index].opening);
+    const {letter,hanging,source:span}=before.initial;
+    assert.equal(f.lines[letter].text,'H');
+    assert.equal(f.lines[hanging].text,'“‘');
+    assert.equal(markdown.slice(span.start.utf16,span.end.utf16),'“‘H');
+    const start=f.lines[letter].source.start.utf16;
+    const edit={chapter:0,start,end:start+1,text:'W',unit:'utf16'};
+    const preview=session.preview(edit);
+    assert.equal(preview.opening.initial.letter.text,'W');
+    assert.equal(preview.opening.initial.hanging.text,'“‘');
+    assert.equal(preview.opening.initial.source,null);
+    assert.deepEqual(session.opening(0,index,0),before);
+    session.edit(edit);
+    assert.throws(()=>session.opening(0,index,0),e=>e.code==='stale-revision');
+    assert.equal(session.opening(0,index,1).initial.word,'“‘Walf');
+    assert.throws(()=>session.opening(0,9999),e=>e.code==='invalid-position');
+  }finally{session.close();}
 }

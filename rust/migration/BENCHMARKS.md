@@ -7806,3 +7806,24 @@ remain above the pre-export level across all sizes. The 5,000-page
 RSS jump warrants testing explicit reuse of output storage. The
 counters alone cannot attribute the difference to a particular
 allocator or platform policy.
+
+## Reading detached initials through session queries (#2504, #2450)
+
+[After](results/composed/opening-session.ndjson) and
+[before](baseline/composed/opening-session.ndjson) use the
+[same measurement](#reading-detached-initials-before-the-session-projection-2450-2504).
+Omit `--baseline` for the new session binaries. Each method includes
+JSON transfer and decoding. Default paragraph, 101 observed calls
+after five warmups, p50/p95/p99 in milliseconds on the M4.
+
+| Query | Bytes | Node with WASM | Node with addon |
+|---|---:|---|---|
+| Page | 4348 | .1076/.1405/.1860 | .0623/.1081/.2102 |
+| With glyphs | 34340 | .5503/.6305/.6393 | .3990/.4664/.5628 |
+| Preview | 1191 | .0907/.0968/.1192 | .0432/.0462/.0480 |
+| Opening | 267 | .0074/.0088/.0137 | .0054/.0065/.0070 |
+
+The full page grew by 280 bytes and the edit preview by 350 bytes
+when the predicted letter was added. Page medians rose on both
+hosts. The targeted call never projects glyphs. It returns line
+indices so a consumer can fetch the desired line separately.

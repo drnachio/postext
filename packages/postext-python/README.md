@@ -61,6 +61,11 @@ def first_page(library_path, book_bytes):
         return session.page(0, glyphs=True), session.export("html")
 ```
 
+If `session.capabilities().get("paragraphOpenings")` is true, use
+`session.opening(page, index, revision=revision)` to read a first
+word and any notice. The letter and hanging mark refer to the lines of
+`session.fragment(page, index)`. See the [opening guide](https://github.com/drnachio/postext/blob/develop/rust/crates/session/README.md#reading-or-editing-a-paragraph-initial).
+
 When `session.capabilities().get("contentsEntries")` is true,
 `entry = session.fragment(page, index).get("contents")` reads a
 generated row. If present, `entry["source"]` locates the original

@@ -2,7 +2,7 @@
 import type {
   SessionABI, Capabilities, CompactInfo, FontOptions, OpenOptions, DocumentInfo, Summary, Edit, Preview, Update, Line, Equation,
   IdmlMembers, IdmlOpenOptions, IdmlDocumentInfo,
-  Companion, ComposedModule, FrameTextHit, SourceBlock, ReferenceTarget, SessionFont, Fragment, Page, Position, Affinity, Caret, Motion, Offset, Highlight, Hit, Diagnostic, Format, ExportOptions,
+  Companion, ComposedModule, FrameTextHit, ParagraphOpening, SourceBlock, ReferenceTarget, SessionFont, Fragment, Page, Position, Affinity, Caret, Motion, Offset, Highlight, Hit, Diagnostic, Format, ExportOptions,
 } from './types.js';
 export type * from './types.js';
 
@@ -174,6 +174,10 @@ export class NativeSession {
   /** Test one named frame's label or title at a physical page point. Check capabilities().frameText. */
   frameTextAt(page: number, name: string, x: number, y: number, revision?: number) {
     return this.request<FrameTextHit | null>('frameTextAt', { page, name, x, y, revision });
+  }
+  /** Read an opening without loading its page. Check capabilities().paragraphOpenings. */
+  opening(page: number, fragment: number, revision?: number) {
+    return this.request<ParagraphOpening | null>('opening', { page, fragment, revision });
   }
   fragment(page: number, fragment: number, glyphs = false) {
     return this.request<Fragment>('fragment', { page, fragment, glyphs });

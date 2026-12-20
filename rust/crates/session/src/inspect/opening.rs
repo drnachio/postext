@@ -1,0 +1,40 @@
+//! An opening describes a single paragraph decision. Placed entries
+//! refer to lines already in the VDT. Predictions own unplaced metrics.
+use super::{Fragment, LineRole, Snapshot, source};
+use postext_engine::{InitialNotice, Line, Opening};
+use serde_json::{Value, json};
+
+pub(crate) fn preview_line(line: &Line) -> Value {
+    json!({"text":line.text.as_ref(),"offset":line.offset,"advance":line.advance,
+        "height":line.height,"baseline":line.baseline,"rtl":line.rtl,"hyphenated":line.hyphenated})
+}
+
+fn project(opening: &Opening, placed: Option<(&Snapshot, &Fragment)>) -> Value {
+    let notice = opening.notice.map(|n| {
+        let lines = if let InitialNotice::Shrink(lines) = n { Some(lines) } else { None };
+        json!({"reason":n.reason(),"handling":n.handling(),"lines":lines})
+    });
+    let initial = opening.initial.as_ref().map(|cap| {
+        let reference = |line: &Line, role| match placed {
+            Some((_, f)) => json!(f.lines.iter().position(|l| l.role == role)),
+            None => preview_line(line),
+        };
+        let consumed = placed.and_then(|(view, f)| view.source_units(f.block, cap.exchange_source.clone()));
+        json!({
+            "letter":reference(&cap.letter,LineRole::Initial),
+            "hanging":cap.hanging.as_ref().map(|l|reference(l,LineRole::Hanging)),
+            "source":consumed.map(source),"plain":[cap.exchange_plain.start,cap.exchange_plain.end],
+            "lines":cap.lines,"sink":cap.sink,"reserve":cap.reserve,"room":cap.room,"rise":cap.rise,
+            "word":cap.word.as_ref(),"wordRest":cap.word_rest,"unavailableFamily":cap.unavailable_family.as_deref()
+        })
+    });
+    json!({"initial":initial,"notice":notice})
+}
+
+pub(super) fn placed(view: &Snapshot, f: &Fragment) -> Value {
+    f.opening.as_deref().map_or(Value::Null, |o| project(o, Some((view, f))))
+}
+
+pub(crate) fn preview(opening: &Opening) -> Value {
+    project(opening, None)
+}

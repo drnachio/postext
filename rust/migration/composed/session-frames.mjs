@@ -2,6 +2,7 @@
 // complete protocol replies. Recreate them with session-records.py.
 import {strict as assert} from 'node:assert';
 import {contentsCases,checkContentsApi} from './session-contents.mjs';
+import {openingCases,checkOpeningApi} from './session-openings.mjs';
 import {panelCases,panelHits,checkPanelApi} from './session-panels.mjs';
 import {linkedEdits} from './session-linked.mjs';
 import {boxCases} from './session-boxes.mjs';
@@ -119,6 +120,7 @@ export function frameCases(cases,data,fixture){
   linkedEdits(cases,data,checks);
   panelCases(cases,data,fixture,checks);
   panelHits(cases,data,checks);
+  openingCases(cases,data,fixture,checks);
   for(const {suite,key,pages} of controls){
     const name=suite+'-'+key;
     assert.ok(!Object.hasOwn(cases,name),name);
@@ -164,6 +166,7 @@ export function frameCases(cases,data,fixture){
 export function checkFrameApi(library,face){
   checkContentsApi(library,face);
   checkPanelApi(library,face);
+  checkOpeningApi(library,face);
   const session=library.session();
   try{
     assert.equal(session.capabilities().composedModules,true);

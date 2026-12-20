@@ -44,6 +44,8 @@ export interface Capabilities {
   contentsEntries?: boolean;
   /** Query fitted frame lettering without loading the complete page. */
   frameText?: boolean;
+  /** Detached initials, opening decisions, previews and font fallback selection. */
+  paragraphOpenings?: boolean;
   version: number;
   /** Exposes equation runs and the targeted MathML operation. */
   equations?: boolean;
@@ -67,6 +69,8 @@ export interface OpenOptions {
   locale?: string;
   config?: object;
   strictFonts?: boolean;
+  /** Registered faces are eligible by default. Declared limits fallback to the style's families. */
+  fontFallback?: 'declared' | 'registered';
   projectFonts?: boolean;
   maxPages?: number;
   maxPasses?: number;
@@ -154,12 +158,45 @@ export interface Update extends Summary {
   damage: Array<{ page: number; bounds: Rect; block: Block | null }>;
   removedPages: readonly [number, number];
 }
+export interface PreviewLine {
+  text: string;
+  offset: number;
+  advance: number;
+  height: number;
+  baseline: number;
+  rtl: boolean;
+  hyphenated: boolean;
+}
+/** Placed initials refer to the fragment's line indices. A preview uses unplaced lines. */
+export interface ParagraphOpening<T = number> {
+  /** Null when the initial was declined. Consult the notice for the reason. */
+  initial: {
+    letter: T;
+    hanging: T | null;
+    /** Source consumed by the opening, including punctuation. Null in a preview. */
+    source: SourceRange | null;
+    /** UTF-16 range in the original plain paragraph. */
+    plain: readonly [number, number];
+    lines: number;
+    /** One-based body line whose baseline the initial shares. */
+    sink: number;
+    reserve: number;
+    room: number;
+    rise: number;
+    /** The complete first word and its remaining UTF-16 length in the body. */
+    word: string;
+    wordRest: number;
+    unavailableFamily: string | null;
+  } | null;
+  notice: { reason: string; handling: 'reserve' | 'shrink' | 'skip' | null; lines: number | null } | null;
+}
 export interface Preview {
   revision: number;
   block: Block;
   preservesFlow: boolean;
   depth: number;
-  lines: Array<{ text: string; offset: number; advance: number; height: number; baseline: number; rtl: boolean; hyphenated: boolean }>;
+  lines: PreviewLine[];
+  opening?: ParagraphOpening<PreviewLine>;
 }
 export type Glyph = readonly [
   gid: number, cluster: number, endCluster: number, sourceStart: number, sourceEnd: number,
@@ -302,6 +339,7 @@ export interface ContentsEntry {
 }
 export interface Fragment {
   contents?: ContentsEntry;
+  opening?: ParagraphOpening;
   block: Block;
   /** Generated paragraphs share the source owner and have their own ordinal per revision. */
   generated?: {

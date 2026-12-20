@@ -851,3 +851,87 @@ fn panel_metrics_are_fitted_once_and_the_source_can_be_a_style_default() {
     req["revision"] = 1.into();
     err(call(&mut h, req, &[]), "stale-revision");
 }
+
+#[test]
+fn opening_references_real_lines_and_preview_is_independent() {
+    let source = ":::paragraphs{style=first}\n“Été enfin. A parked train was waiting for us by the great river in the valley.\n:::\n\nPlain.";
+    let mut h = Host::default();
+    json(&mut h, json!({"op":"font","family":"EB Garamond"}), ROMAN);
+    assert_eq!(json(&mut h, json!({"op":"capabilities"}), &[])["paragraphOpenings"], true);
+    let config = json!({
+        "bodyText":{"fontFamily":"EB Garamond"},
+        "header":{"elements":[]},"footer":{"elements":[]},
+        "paragraphStyles":[{"id":"first","dropCap":{"lines":2,"punctuation":"hang"}}]
+    });
+    let open = json!({"op":"open","config":config,"fontFallback":"declared"});
+    for bad in [Value::Null, json!(false), json!("unknown")] {
+        let mut req = open.clone();
+        req["fontFallback"] = bad;
+        err(call(&mut h, req, source.as_bytes()), "configuration");
+    }
+    json(&mut h, open, source.as_bytes());
+    assert_eq!(json(&mut h, json!({"op":"compose"}), &[])["pages"], 1);
+    let page = json(&mut h, json!({"op":"page","page":0}), &[]);
+    let fragments = page["fragments"].as_array().unwrap();
+    let i = fragments.iter().position(|f| f.get("opening").is_some()).unwrap();
+    let req = json!({"op":"opening","page":0,"fragment":i,"revision":0});
+    let before = json(&mut h, req.clone(), &[]);
+    let f = &fragments[i];
+    assert_eq!(before, f["opening"]);
+    let cap = &before["initial"];
+    for (field, role, text) in [("letter", "initial", "É"), ("hanging", "hanging", "“")] {
+        let index = cap[field].as_u64().unwrap() as usize;
+        let line = &f["lines"][index];
+        assert_eq!(line["role"], role);
+        assert_eq!(line["text"], text);
+        assert!(line.get("glyphs").is_none());
+        let reference = json!({"op":"line","page":0,"fragment":i,"line":index,"glyphs":true});
+        let detail = json(&mut h, reference, &[]);
+        assert_eq!(detail["role"], role);
+        assert!(!detail["glyphs"].as_array().unwrap().is_empty());
+        let span = &detail["source"];
+        let at = source.find(text).unwrap();
+        assert_eq!(span["start"]["utf8"], at);
+        assert_eq!(span["end"]["utf16"], source[..at + text.len()].encode_utf16().count());
+    }
+    assert_eq!(cap["word"], "“Été");
+    assert_eq!(cap["source"]["start"]["utf8"], source.find('“').unwrap());
+    assert_eq!(cap["source"]["end"]["utf8"], source.find('É').unwrap() + 2);
+    let plain = json!({"op":"opening","page":0,"fragment":fragments.len()-1});
+    assert_eq!(json(&mut h, plain, &[]), Value::Null);
+    err(call(&mut h, json!({"op":"opening","page":0,"fragment":fragments.len()}), &[]), "invalid-position");
+    let start = source.find('É').unwrap();
+    let mut edit = json!({"op":"preview","chapter":0,"revision":0,"unit":"utf8","start":start,"end":start+2});
+    let preview = json(&mut h, edit.clone(), b"W");
+    let predicted = &preview["opening"]["initial"];
+    assert_eq!(predicted["letter"]["text"], "W");
+    assert_eq!(predicted["hanging"]["text"], "“");
+    assert_eq!(predicted["source"], Value::Null);
+    assert_eq!(json(&mut h, req.clone(), &[]), before);
+    edit["op"] = json!("edit");
+    json(&mut h, edit, b"W");
+    err(call(&mut h, req, &[]), "stale-revision");
+    let changed = json(&mut h, json!({"op":"opening","page":0,"fragment":i,"revision":1}), &[]);
+    assert_eq!(changed["initial"]["word"], predicted["word"]);
+    assert_eq!(changed["initial"]["source"]["end"]["utf8"], start + 1);
+}
+
+#[test]
+fn open_selects_fallback_without_losing_font_registrations() {
+    for mode in [None, Some("registered"), Some("declared")] {
+        let mut h = Host::default();
+        json(&mut h, json!({"op":"font","family":"EB Garamond"}), ROMAN);
+        let mut open = json!({"op":"open","config":{"bodyText":{"fontFamily":"Missing"},
+            "header":{"elements":[]},"footer":{"elements":[]}}});
+        if let Some(policy) = mode {
+            open["fontFallback"] = json!(policy);
+        }
+        json(&mut h, open, b"Station.");
+        let req = json!({"op":"compose"});
+        if mode == Some("declared") {
+            err(call(&mut h, req, &[]), "missing-font");
+        } else {
+            assert_eq!(json(&mut h, req, &[])["pages"], 1);
+        }
+    }
+}

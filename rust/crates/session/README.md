@@ -200,6 +200,7 @@ source geometry, including visual reordering.
 | `file`, `open` | Stage a virtual file under `name`. Open once using `kind` of `project`, `bundle`, `markdown` or optional `idml`. ZIP bundles and Markdown payloads are detected automatically. Optional `locale` and `config` select the edition and base configuration |
 | `compose`, `summary` | Compose or inspect the retained revision. Return work counters, page and spread counts without walking the entire VDT |
 | `spread`, `page`, `fragment`, `line` | Supply the corresponding indexes and any enclosing page and fragment. Set `glyphs: true` for positioned glyphs and runs |
+| `opening` | With `paragraphOpenings`, supply `page`, `fragment` and optional `revision` to read [an initial or a notice](#reading-or-editing-a-paragraph-initial) |
 | `frameTextAt` | With `frameText`, supply `page`, frame `name`, `x`, `y` and optional `revision` to read the fitted lettering under a point |
 | `module` | Supply `page`, `name` and optionally `revision` to find a placed or waiting instance |
 | `equation` | Supply `page`, `fragment`, `line`, `run` and optionally `revision`. Returns the retained equation and its presentation MathML |
@@ -556,3 +557,49 @@ network or system font search is performed. A failed selection leaves
 staged files available for a retry. Close the handle to discard all
 staged data. Maximum declared expansion per archive is 512 MiB with
 256 MiB per file. Use a smaller input budget in constrained hosts.
+
+### Reading or editing a paragraph initial
+
+Check `capabilities().paragraphOpenings`. At open time, choose
+`fontFallback: 'declared'` to limit fallback candidates to the
+families declared by the document, including its symbol family.
+The default `'registered'` also considers other registered faces.
+Use `strictFonts` independently to turn unavailable families and
+missing glyphs into errors.
+
+```ts
+import type { NativeSession } from 'postext/session';
+
+function firstLetter(s: NativeSession, page: number, fragment: number) {
+  if (!s.capabilities().paragraphOpenings) return;
+  const revision = s.summary().revision;
+  const opening = s.opening(page, fragment, revision);
+  if (!opening?.initial) return opening?.notice;
+  const cap = opening.initial;
+  const letter = s.line(page, fragment, cap.letter, true);
+  return { word: cap.word, source: letter.source, origin: letter.origin, runs: letter.runs };
+}
+```
+
+`opening` returns null for an ordinary fragment or a continuation.
+An opening can have a notice and no detached initial. The notice
+reports `reason`, optional short-paragraph `handling` and the
+effective number of lines after shrinking. A placed letter and its
+optional hanging punctuation refer to the current fragment's `lines`
+by zero-based index. Their roles are `initial` and `hanging`.
+`source` on the initial covers the consumed prefix, including any
+hanging punctuation. Use `source` on the letter line to edit the
+grapheme alone. `plain` is a half-open UTF-16 range in the original
+paragraph. `word` includes the detached prefix and `wordRest` counts
+UTF-16 units of that word still in the body.
+
+`sink` counts from one. `reserve` counts the body lines to protect,
+`room` is the inline width to leave beside the opening and `rise` the
+extra height above the body. The latter two use document pixels before
+frame transforms. When `preview` can predict an isolated edit, its
+optional opening contains unplaced letter and punctuation metrics in
+place of line indices. Its source is null. A successful edit changes
+the revision. Read the opening again before acting on its positions.
+For Python use `s.opening(page, fragment, revision=revision)` and
+`s.preview(chapter, start, end, text)`. Python edits default to bytes,
+JavaScript to UTF-16 code units.
