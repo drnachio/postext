@@ -6535,3 +6535,26 @@ card cases also have higher tail costs. The independent replays
 still show the same allocation savings and exactly the same
 field checks as the first run. Keep both distributions. The
 measurements do not support a universal reduction in latency.
+
+## Vertical word breaking before #2497
+
+[Controls](composed/sideways.mjs) and [input and output checksums](baseline/composed/sideways.sha256)
+cover 24 strings in five settings, including a horizontal control,
+two inline measures, justification and greedy breaking. Run the
+usual paired capture and placement comparison with `--sideways`.
+The unmodified Rust base used in #2495 matches 45/120 complete
+projections. Of 199 differences, 64 concern breaks, 64 ink, 53
+source intervals, nine baselines and nine hyphen sequences. One
+horizontal setting also differs. The digit and CJK cases use
+the same font aliases as the frame probes. Some characters have
+no glyph in those fonts. Keep direct tests with covering faces.
+
+Warm p50/p95/p99 in ms, 101 samples each. A busy host produced
+particularly large upper tails in the native run. Use the raw
+samples to distinguish latency from allocation work.
+
+| Case | [WASM](baseline/composed/sideways-wasm.ndjson) | [Node addon](baseline/composed/sideways-native.ndjson) | [Rust](baseline/composed/sideways-rust.ndjson) | Native requests / bytes |
+|---|---|---|---|---|
+| Sideways words | 0.6200/2.1727/2.6852 | 0.4513/1.6289/2.6820 | 0.2786/0.8769/1.1985 | 857 / 258040 |
+| Narrow, accented | 0.4680/1.8927/2.7708 | 0.6274/2.7147/3.7289 | 0.3010/1.3759/14.5943 | 952 / 236435 |
+| Justified, four digits | 0.4410/1.6042/2.1303 | 0.3507/1.3261/2.1690 | 0.0991/12.6196/28.8325 | 827 / 230241 |

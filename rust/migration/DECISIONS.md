@@ -2736,3 +2736,25 @@ An empty receiver, a frame too short for the first line, and an
 overfull chain with a shared scale require their own checks. Track
 work on a long alternating chain independently of the constant-width
 fast path.
+
+## 116 · Route vertical text according to its cells
+
+**Accepted for #2497 and #2495.** The line progression and the
+orientation of the glyphs are independent. In a vertical paragraph
+of sideways words, use the same word solver, segment advances,
+hyphenation and justification as for horizontal text. Retain the
+writing axis on the line and rotate the shaped ink once. Test both
+physical axis directions in native callers. The 1.x comparison
+has only horizontal and vertical right-to-left modes.
+
+Use the existing CJK classification, regional punctuation and
+short digit grouping in the measure crate. A decimal, an identifier,
+an accented word and a Japanese punctuation pair must not all take
+the same branch just because some unit is outside the ASCII alphabet.
+Preserve the upright and combined paths. A rotated fallback run
+still needs its own direction, glyph offsets and cluster boundaries.
+
+Measure routing separately from the sign of a transform. Compare
+positions, text, baselines, source intervals, reading order and
+actual glyph identities. A matching box for an unsupported code
+point says nothing about a typeface's coverage.
