@@ -321,7 +321,7 @@ impl Outline {
                         && seen.insert(key.clone())
                     {
                         next += 1;
-                        self.note_numbers.insert((chapter, key.clone()), note_label(next, foot));
+                        self.note_numbers.insert((chapter, key.clone()), note_label(next, styles));
                     }
                     let Inline::Citation(_) = &span.role else { continue };
                     let Some(n) = data.index(id, j) else { continue };
@@ -335,7 +335,7 @@ impl Outline {
                             key = format!("_{key}").into();
                         }
                         next += 1;
-                        let label = note_label(next, foot);
+                        let label = note_label(next, styles);
                         self.notes.insert((chapter, key.clone()), id);
                         self.note_numbers.insert((chapter, key.clone()), label.clone());
                         output.calls.insert((id, j), key.clone());

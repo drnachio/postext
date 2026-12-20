@@ -199,8 +199,6 @@ impl Composer {
 }
 impl Input {
     pub fn set_chips(&mut self, values: &[(usize, Arc<Chip>)], space: f64) {
-        self.chips.clear();
-        self.advances.clear();
         if values.is_empty() || self.units.is_empty() {
             return;
         }

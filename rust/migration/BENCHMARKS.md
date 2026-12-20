@@ -5781,3 +5781,28 @@ including startup, checks and output.
 A high tail on a short run deserves a repeat. These are measurements
 of different amounts of work during migration. The old native output
 has incorrect labels and pagination.
+### Resolving generated counters before measuring
+
+The same [84 cases](composed/counters.py) now match on 80 documents.
+Four running-head documents still lack the correct forced separators
+([#2487](https://github.com/drnachio/postext/issues/2487)). They are
+outside the seven timed groups. On the M4, elapsed µs p50/p95/p99 and
+median allocation requests/bytes, same protocol as above. Peak RSS
+was 11485184 bytes. The sample below includes other machine activity.
+A preceding development run had 370.1/409.5/475.7 µs in lang-ar and a
+failure in unrelated chip and equation tests. The corrected build
+below cleared stale inline objects before shaping the next mark.
+
+| Input | Rust | Retained | Fresh requests/bytes | Retained requests/bytes |
+|---|---|---|---|---|
+| lang-ar | 398.6/961.8/1188.8 | 70.5/218.5/281.5 | 10289/1456473 | 882/256029 |
+| lang-fa | 392.8/795.2/1242.3 | 69.2/135.4/204.6 | 10280/1636699 | 878/257058 |
+| lang-en | 384.8/975.9/1506.5 | 62.1/206.8/337.7 | 9965/1579525 | 805/245921 |
+| list-abjad | 282.3/894.2/1274.8 | 25.1/103.8/250.7 | 9483/1364529 | 331/35613 |
+| note-decimal | 256.4/639.2/855.5 | 24.1/64.6/120.9 | 9428/1110235 | 350/56924 |
+| heading-padded | 307.3/716.4/862.8 | 32.1/95.1/100.0 | 9654/1225705 | 446/52513 |
+| caption-lower-alpha | 382.8/595.4/789.6 | 69.2/101.7/204.8 | 10300/1621521 | 885/257175 |
+
+The fresh Arabic publication used 77159 fewer requested bytes. The
+Persian publication used 95504 more. Treat the full table as a cost
+of the verified scope. No general speedup follows from these runs.

@@ -82,7 +82,6 @@ impl Numbering {
     /// heading and its ancestors, including headings in earlier chapters.
     pub fn advance(&mut self, chapter: usize, c: &ParsedChapter, styles: &Styles) {
         let cfg = &*styles.settings;
-        let digits = cfg["numerals"].as_str().unwrap_or("");
         let eq = &cfg["math"]["equationNumbering"];
         let callouts = cfg["calloutStyles"].as_array().map_or(&[][..], Vec::as_slice);
         let mut starts = Vec::new();
@@ -95,7 +94,7 @@ impl Numbering {
                 BlockKind::Math(tex)
                     if tex.contains("\\label") || tex.contains("\\nonumber") || tex.contains("\\notag") =>
                 {
-                    let value = self.equation(id, tex, eq, digits);
+                    let value = self.equation(id, tex, eq, styles);
                     if value != tex.as_ref() {
                         self.equations.insert(id, value);
                     }
@@ -108,7 +107,7 @@ impl Numbering {
                     if let Some(style) = style
                         && style["numbering"].is_object()
                     {
-                        let mut statement = self.callout(id, b, style, digits);
+                        let mut statement = self.callout(id, b, style, styles);
                         if statement.run_in {
                             let child = BlockId { chapter, index: index + 1 };
                             if c.block(child.index)
@@ -152,16 +151,16 @@ impl Numbering {
     pub fn statement(&self, block: BlockId) -> Option<&Statement> {
         self.statements.get(&block)
     }
-    fn count(&mut self, key: &str, options: &Value, digits: &str) -> String {
+    fn count(&mut self, key: &str, options: &Value, styles: &Styles) -> String {
         let state = self.counters.entry(key.to_string()).or_default();
         let k = options["resetOn"].as_str().and_then(template::level).unwrap_or(0);
         state.value = if state.heading[..k] == self.headings[..k] { state.value.saturating_add(1) } else { 1 };
         state.heading = self.headings;
         let pattern = options["numberingTemplate"].as_str().unwrap_or("{n}");
         let style = options["counterFormat"].as_str().unwrap_or("decimal");
-        render(pattern, &self.headings, state.value, style, digits)
+        render(pattern, &self.headings, state.value, style, styles)
     }
-    fn callout(&mut self, block: BlockId, b: &Block, style: &Value, digits: &str) -> Statement {
+    fn callout(&mut self, block: BlockId, b: &Block, style: &Value, styles: &Styles) -> Statement {
         let v = &style["numbering"];
         let name = v["counter"]
             .as_str()
@@ -169,7 +168,7 @@ impl Numbering {
             .filter(|k| !k.is_empty())
             .or_else(|| style["id"].as_str())
             .unwrap_or("");
-        let number = if name.is_empty() || v["counter"] == false { String::new() } else { self.count(name, v, digits) };
+        let number = if name.is_empty() || v["counter"] == false { String::new() } else { self.count(name, v, styles) };
         let title = v["label"].as_str().unwrap_or("");
         let mut head = title.to_owned();
         if !number.is_empty() {
@@ -200,15 +199,15 @@ impl Numbering {
             end_mark: style["endMark"].as_str().unwrap_or("").into(),
         }
     }
-    fn equation(&mut self, block: BlockId, source: &str, config: &Value, digits: &str) -> String {
+    fn equation(&mut self, block: BlockId, source: &str, config: &Value, styles: &Styles) -> String {
         if let Some((opening, body, closing)) = tex::environment(source) {
             let mut out = opening.to_owned();
-            tex::split_rows(body, |row| out += &self.row(block, row, config, digits));
+            tex::split_rows(body, |row| out += &self.row(block, row, config, styles));
             return out + closing;
         }
-        self.row(block, source, config, digits)
+        self.row(block, source, config, styles)
     }
-    fn row(&mut self, block: BlockId, row: &str, config: &Value, digits: &str) -> String {
+    fn row(&mut self, block: BlockId, row: &str, config: &Value, styles: &Styles) -> String {
         let cleaned = tex::suppress(row);
         let suppressed = cleaned.len() != row.len();
         let mut keys = labels(row).map(|(_, k)| k).filter(|k| !k.is_empty()).peekable();
@@ -226,7 +225,7 @@ impl Numbering {
         let pair = if let Some((_, star, text)) = explicit {
             Some((text.to_owned(), if star { text.into() } else { format!("({text})") }))
         } else if !suppressed && config["enabled"] != false {
-            let number = self.count("equation", config, digits);
+            let number = self.count("equation", config, styles);
             let format = config["format"].as_str().unwrap_or("({n})");
             let label =
                 if format.contains("{n}") { format.replace("{n}", &number) } else { format!("{format}{number}") };

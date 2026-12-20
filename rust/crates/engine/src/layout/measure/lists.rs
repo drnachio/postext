@@ -2,7 +2,7 @@
 //! measurements only for the current run at each depth, except when the
 //! edition explicitly requests a common width for the entire level.
 use super::{BlockId, BlockKind, Composer, Job, ParagraphStyle, Plan, Result};
-use crate::{Line, format_numeral, markup::ListKind, style::dim};
+use crate::{DigitSystem, Line, Styles, language::tag, markup::ListKind, parse_number_format, style::dim};
 use serde_json::Value;
 use std::collections::VecDeque;
 use std::sync::Arc;
@@ -13,11 +13,24 @@ struct Track {
     widest: f64,
 }
 
-fn label(index: u32, settings: &Value) -> String {
-    let format = settings["numberFormat"].as_str().unwrap_or("decimal");
-    let roman = matches!(format, "lower-roman" | "upper-roman" | "roman-lower" | "roman-upper" | "roman" | "Roman");
-    let number = if roman && index >= 4000 { index.to_string() } else { format_numeral(index.into(), format) };
-    let number = if number.is_empty() { "0" } else { number.as_str() };
+// A passage changes the document digits only when it changes the
+// language. A regional variant of that language keeps an explicit choice.
+fn label(index: u32, settings: &Value, styles: &Styles, language: Option<&str>) -> String {
+    let digits = match language.filter(|s| !s.is_empty()) {
+        Some(local)
+            if tag::parts(&tag::normalized(local)).language
+                != tag::parts(&tag::normalized(&styles.locale)).language =>
+        {
+            DigitSystem::resolve(None, local)
+        }
+        _ => styles.numerals,
+    };
+    let format =
+        settings["numberFormat"].as_str().and_then(|s| parse_number_format(s, &styles.locale)).unwrap_or("decimal");
+    let roman = matches!(format, "lower-roman" | "upper-roman");
+    let number = digits.format(index.into(), if roman && index >= 4000 { "decimal" } else { format });
+    // Some series have their own zero. Others use the document's digits.
+    let number = if number.is_empty() { digits.zero().to_string() } else { number };
     format!("{}{}{}", settings["prefix"].as_str().unwrap_or(""), number, settings["separator"].as_str().unwrap_or("."))
 }
 
@@ -31,8 +44,7 @@ struct Measurement<'a, 'p> {
 
 impl Measurement<'_, '_> {
     fn shape(&mut self, text: &str) -> Result<Option<Arc<Line>>> {
-        let p = self.worker.plain(text, self.style, self.plan.styles.page.width)?;
-        Ok(p.lines.first().cloned())
+        self.worker.mark(text, self.style, self.plan.styles.page.width)
     }
 
     fn ordered(
@@ -44,7 +56,12 @@ impl Measurement<'_, '_> {
         mode: &str,
     ) -> Result<Option<Arc<Line>>> {
         if mode == "item" {
-            return self.shape(&label(counter, self.settings));
+            return self.shape(&label(
+                counter,
+                self.settings,
+                self.plan.styles,
+                self.plan.chapters[id.chapter].block(id.index).and_then(|b| b.language.as_deref()),
+            ));
         }
         while track.ready.front().is_some_and(|(i, _)| *i < id.index) {
             track.ready.pop_front();
@@ -63,7 +80,9 @@ impl Measurement<'_, '_> {
                     BlockKind::ListItem(ListKind::Ordered, d, n) if d == level => {
                         let value = n.unwrap_or(next);
                         next = value.saturating_add(1);
-                        if let Some(line) = self.shape(&label(value, self.settings))? {
+                        if let Some(line) =
+                            self.shape(&label(value, self.settings, self.plan.styles, b.language.as_deref()))?
+                        {
                             track.widest = track.widest.max(line.natural);
                             track.ready.push_back((i, line));
                         }
@@ -185,15 +204,16 @@ impl Lists {
                 let sample;
                 let text = if settings.ordered {
                     sample = format!(
-                        "{}99{}",
+                        "{}{}{}",
                         parent["prefix"].as_str().unwrap_or(""),
+                        plan.styles.numerals.format(99, "decimal"),
                         parent["separator"].as_str().unwrap_or(".")
                     );
                     &sample
                 } else {
                     settings.bullet(parent)
                 };
-                let width = worker.plain(text, &face, plan.styles.page.width)?.lines.first().map_or(0., |l| l.natural);
+                let width = worker.mark(text, &face, plan.styles.page.width)?.map_or(0., |l| l.natural);
                 if !settings.ordered {
                     self.bullets[i - 1] = Some(width);
                 }

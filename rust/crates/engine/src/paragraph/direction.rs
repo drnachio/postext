@@ -1,5 +1,5 @@
-//! Resolve the inline direction of a CJK line without discarding the
-//! punctuation compression, spacing and breaks chosen by its solver.
+//! Resolve the inline direction of a generated mark or a CJK line.
+//! Preserve punctuation compression, spacing and the solver's breaks.
 use super::ink::{Context, Ink, Piece};
 use crate::{Result, Typesetter};
 use postext_bidi::{WorkBuf, line_levels, resolve_paragraph};
@@ -46,6 +46,10 @@ impl Cache {
 }
 
 impl Levels {
+    pub fn whole(&mut self, end: usize) -> &[u8] {
+        line_levels(self.base, &self.paragraph, &self.classes, 0, end, &mut self.line);
+        &self.line
+    }
     pub fn apply(
         &mut self,
         worker: &mut Typesetter,

@@ -10,7 +10,7 @@ use std::sync::Arc;
 
 pub(in crate::layout) struct Pages {
     pub(super) ready: Vec<Arc<Page>>,
-    pub(super) heading: String,
+    pub(super) heading: furniture::RunningChapter,
     pub(super) number_at: i64,
     pub(super) format: Arc<str>,
     is_decimal: bool,
@@ -39,7 +39,7 @@ impl Pages {
 
         Self {
             ready: vec![],
-            heading: String::new(),
+            heading: furniture::RunningChapter::default(),
             number_at,
             format: plan.styles.numerals.style(&style.numbering).into(),
             is_decimal: style.numbering == "decimal",
@@ -136,9 +136,14 @@ impl Pages {
         job: &mut Job<'_>,
     ) -> Result<()> {
         if page.composed.is_some()
-            && let Some(f) = page.fragments.iter().rev().find(|f| matches!(f.role, Role::Heading(1)))
+            && let Some(chapter) = page
+                .fragments
+                .iter()
+                .rev()
+                .filter(|f| matches!(f.role, Role::Heading(1)))
+                .find_map(|f| plan.outline.chapters.get(&f.block))
         {
-            self.heading = plan.chapters[f.block.chapter].block(f.block.index).unwrap().text.value.to_string();
+            self.heading = chapter.clone();
         }
         // A parity blank has no body but still belongs to the master.
         let mut pieces = self.cache.compose(plan, worker, &page, &self.heading, total.unwrap_or_default())?;

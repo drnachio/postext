@@ -47,6 +47,11 @@ impl Input {
         self.breaks.clear();
         self.clusters.clear();
         self.link_edges.clear();
+        // Marks, previews and ordinary text reuse this storage. No inline
+        // advance or object from the previous call belongs to the new text.
+        self.chips.clear();
+        self.advances.clear();
+        self.equations.clear();
         self.hidden.clear();
         self.stacked.clear();
         self.fixed.clear();

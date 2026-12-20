@@ -52,7 +52,8 @@ pub(super) fn needs_math_lookup(tex: &str) -> bool {
     tex.contains("\\ref") || tex.contains("\\eqref")
 }
 
-pub(super) fn note_label(n: usize, cfg: &Value) -> String {
+pub(super) fn note_label(n: usize, styles: &Styles) -> String {
+    let cfg = &styles.settings["footnotes"];
     let format = cfg["numberFormat"].as_str().unwrap_or("decimal");
     let label = if matches!(format, "symbols" | "*") {
         let mut seq: Vec<_> = cfg["symbols"]
@@ -69,12 +70,19 @@ pub(super) fn note_label(n: usize, cfg: &Value) -> String {
         let s = seq[(n - 1) % seq.len()];
         if count.saturating_mul(s.len()) <= 1024 { s.repeat(count) } else { n.to_string() }
     } else {
-        number(n as i64, format)
+        let style = crate::parse_number_format(format, &styles.locale).unwrap_or("decimal");
+        let printed = styles.numerals.format(n as i64, style);
+        if printed.is_empty() { n.to_string() } else { printed }
     };
     match cfg["markerTemplate"].as_str().filter(|v| !v.is_empty() && v.len() <= 1024) {
         Some(t) => t.replace("{n}", &label),
         None => label,
     }
+}
+
+struct ResourceCounters<'a> {
+    styles: &'a Styles,
+    counts: BTreeMap<String, u32>,
 }
 
 pub(super) type Labels = BTreeMap<BlockId, Arc<str>>;
@@ -88,6 +96,7 @@ pub(crate) struct Outline {
     literal_math: bool,
     through_document: bool,
     pub prefixes: BTreeMap<BlockId, String>,
+    pub chapters: BTreeMap<BlockId, super::furniture::RunningChapter>,
     pub headings: Vec<(BlockId, u8, Arc<str>)>,
     pub notes: BTreeMap<(usize, Arc<str>), BlockId>,
     pub note_numbers: BTreeMap<(usize, Arc<str>), String>,
@@ -132,7 +141,7 @@ impl Outline {
         out.through_document = scope == Some("document");
         let mut refs = false;
         let mut counters = [0u32; 6];
-        let mut resources: BTreeMap<String, u32> = BTreeMap::new();
+        let mut resources = ResourceCounters { styles, counts: BTreeMap::new() };
         let mut next_note = 0;
         for (c, chapter) in chapters.iter().enumerate() {
             let article = &chapter.front.metadata["article"];
@@ -179,7 +188,7 @@ impl Outline {
                             if !continuous {
                                 next_note = 0;
                             }
-                            resources.retain(|group, _| {
+                            resources.counts.retain(|group, _| {
                                 let kind = doc.resource_type(group);
                                 kind.is_some_and(|t| {
                                     t["resetOn"].as_str().is_some_and(|v| v != "h1") || out.continuous_resource(t)
@@ -193,15 +202,24 @@ impl Outline {
                             .unwrap_or(&Value::Null);
                         let named = numbering::heading_style(b, &styles.settings).unwrap_or(&Value::Null);
                         let prop = |key: &str| named[key].as_str().or_else(|| level_style[key].as_str());
+                        let mut number: Arc<str> = "".into();
                         if counted && let Some(s) = prop("numberingTemplate").filter(|s| !s.is_empty()) {
-                            let digits = styles.settings["numerals"].as_str().unwrap_or("");
-                            let n = numbering::render(s, &counters, counters[k], "decimal", digits);
+                            let n = numbering::render(s, &counters, counters[k], "decimal", styles);
+                            number = n.trim().into();
                             out.prefixes.insert(id, n + prop("numberSeparator").unwrap_or(" "));
                         }
                         let title = b.text.value.clone();
-                        let number: Arc<str> = out.prefixes.get(&id).map(|p| p.trim().into()).unwrap_or_else(|| {
-                            if counted && k == 0 { counters[0].to_string().into() } else { "".into() }
-                        });
+                        if k == 0 {
+                            if counted && number.is_empty() && named["numberingTemplate"] != "" {
+                                number = styles.numerals.format(counters[0].into(), "decimal").into();
+                            }
+                            if named["runningChapter"] != false {
+                                out.chapters.insert(
+                                    id,
+                                    super::furniture::RunningChapter { title: title.clone(), number: number.clone() },
+                                );
+                            }
+                        }
                         let dest = ReferenceTarget {
                             block: id,
                             kind: ReferenceKind::Heading(*level),
@@ -271,7 +289,7 @@ impl Outline {
                         Inline::Footnote(key) => {
                             out.note_numbers.entry((c, key.clone())).or_insert_with(|| {
                                 next_note += 1;
-                                note_label(next_note, notes)
+                                note_label(next_note, styles)
                             });
                         }
                         _ => (),
@@ -358,7 +376,7 @@ impl Outline {
         key: &Arc<str>,
         doc: &Document,
         model: Option<&Value>,
-        counts: &mut BTreeMap<String, u32>,
+        counters: &mut ResourceCounters<'_>,
         headings: &[u32; 6],
     ) {
         if self.resources.contains_key(key) {
@@ -379,13 +397,16 @@ impl Outline {
         } else {
             &Value::Null
         };
-        let count = counts.entry(group.to_owned()).or_default();
+        let styles = counters.styles;
+        let count = counters.counts.entry(group.to_owned()).or_default();
         *count += 1;
         let template =
             if self.continuous_resource(kind) { "{n}" } else { kind["numberingTemplate"].as_str().unwrap_or("{n}") };
-        let format = kind["counterFormat"].as_str().unwrap_or("decimal");
-        let label =
-            numbering::render(template, headings, *count, format, doc.config()["numerals"].as_str().unwrap_or(""));
+        let format = kind["counterFormat"]
+            .as_str()
+            .and_then(|s| crate::parse_number_format(s, &styles.locale))
+            .unwrap_or("decimal");
+        let label = numbering::render(template, headings, *count, format, styles);
         let full = kind["name"].as_str().unwrap_or(group);
         let short = kind["shortLabel"].as_str().unwrap_or(full);
         let name = kind["captionPrefix"].as_str().unwrap_or(full);
@@ -440,7 +461,7 @@ impl Outline {
                 let n = counts.entry(key).or_default();
                 *n += 1;
                 if let Some(previous) = self.note_numbers.get_mut(&(note.block.chapter, id.clone())) {
-                    let value = note_label(*n, settings);
+                    let value = note_label(*n, styles);
                     if *previous != value {
                         *previous = value;
                         changed = true;

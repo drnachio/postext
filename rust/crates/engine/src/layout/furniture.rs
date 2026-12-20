@@ -9,6 +9,14 @@ use crate::{
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
+/// The full printed prefix excludes the separator between prefix and title.
+/// Empty pages may inherit this pair from either adjacent chapter.
+#[derive(Clone, Default)]
+pub(crate) struct RunningChapter {
+    pub title: Arc<str>,
+    pub number: Arc<str>,
+}
+
 /// Resolve a running heading or folio. A field value is always literal,
 /// even when a title contains the spelling of another field.
 pub(crate) fn running_text(
@@ -16,7 +24,7 @@ pub(crate) fn running_text(
     page: &str,
     total: &str,
     title: &str,
-    chapter: &str,
+    chapter: &RunningChapter,
     author: &str,
 ) -> String {
     let mut out = String::with_capacity(template.len());
@@ -26,7 +34,8 @@ pub(crate) fn running_text(
                 "pageNumber}" => Some(page),
                 "pageCount}" | "totalPages}" | "bookTotalPages}" => Some(total),
                 "title}" => Some(title),
-                "chapterTitle}" | "h1}" => Some(chapter),
+                "chapterTitle}" | "h1}" => Some(chapter.title.as_ref()),
+                "chapterNumber}" => Some(chapter.number.as_ref()),
                 "author}" => Some(author),
                 _ => None,
             }
@@ -119,7 +128,7 @@ impl Cache {
         plan: &Plan<'_>,
         worker: &mut Composer,
         page: &Page,
-        heading: &str,
+        heading: &RunningChapter,
         total: usize,
     ) -> Result<Vec<(Decoration, DecorationSource)>> {
         let mut out = vec![];
@@ -194,8 +203,7 @@ impl Cache {
                     style.writing = WritingMode::Horizontal;
                     style.hyphenate = false;
                     style.runt.0 = 0.0;
-                    let p = worker.plain(&key.2, &style, slot.container.width)?;
-                    let Some(line) = p.lines.first().cloned() else { continue };
+                    let Some(line) = worker.mark(&key.2, &style, slot.container.width)? else { continue };
                     if self.lines.len() < 2048 {
                         self.lines.insert(key, line.clone());
                     }

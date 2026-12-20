@@ -65,6 +65,15 @@ impl DigitSystem {
         }
     }
 
+    /// A visible decimal zero for lists and template padding.
+    pub(crate) fn zero(self) -> char {
+        match self {
+            Self::Latin => '0',
+            Self::ArabicIndic => '٠',
+            Self::ExtendedArabicIndic => '۰',
+        }
+    }
+
     /// Format an integer in a canonical series. Only decimal and padded
     /// decimal adapt to this digit choice. Literal strings never pass here.
     pub fn format(self, n: i64, series: &str) -> String {
@@ -76,7 +85,7 @@ impl DigitSystem {
         }
         let mut s = format_numeral(n, self.style("decimal"));
         if series == "decimal-02" && n < 10 {
-            s.insert(0, if self == Self::ArabicIndic { '٠' } else { '۰' })
+            s.insert(0, self.zero())
         }
         s
     }

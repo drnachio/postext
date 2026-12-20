@@ -4243,3 +4243,33 @@ Node native, WASM, Python, Chromium and Web Worker. It checks every
 short case against the 1.x control before comparing the hosts. All
 55 PDF controls still pass structural comparison and veraPDF. The
 mixed-script PDF is byte-identical to the previous reader sample.
+### Generated markers and running chapter numbers
+
+[Replay](composed/counters.py) the [two 1.x captures](baseline/composed/)
+using the [measurement commands](BENCHMARKS.md#paper-counters-before-shared-formatting-2486).
+Resolving the numeral policy before setting type reduces 249 differing
+document/field pairs to 16. The four remaining documents each differ
+in page labels and footers, headings, paragraphs and page-indexed
+source ranges. Their next chapter must open on the fifth page.
+The native run currently opens it on the third (#2487).
+
+The 121 list markers agree on text and geometry including zero, a wide
+column, Roman overflow, a nested list and Arabic alphabetic formats.
+All 60 note bodies and 22 plate captions agree. The tests for an edit
+also inspect the painted origin and the Latin form of a period in
+Amiri Bold. Two extra digits move the next word by 1.17 em. A trailing
+space or a literal digit in a template must survive substitution.
+The visible heading prefix excludes the separator. An empty named
+template can suppress the fallback ordinal. A plate can opt out of
+updating the running chapter. Marker font selection still uses the
+document cascade. An inline formula or a chip measured on the previous
+line must never supply a glyph advance in the next marker.
+
+The previous [folio and identity](#folio-and-page-identity) controls
+still match on the 187 documents and all four long books. The primary
+61-case replay is unchanged at 25 matches and 3379 differences. The
+aliased and named runs improve one and two comparisons respectively,
+to 39 matches / 1424 differences and 30 matches / 1816 differences.
+The old object result and the two open vertical spread cases persist.
+The fixtures do not establish parity for independently styled separator
+runs, every chapter opener or every publication format.

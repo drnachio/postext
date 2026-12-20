@@ -131,7 +131,6 @@ pub(super) fn measure(
 
 impl Input {
     pub fn set_equations(&mut self, values: &[(usize, Arc<Equation>)], measure: f64) {
-        self.equations.clear();
         if values.is_empty() || self.units.is_empty() {
             return;
         }

@@ -15,6 +15,7 @@ mod ink;
 mod input;
 mod links;
 pub(crate) mod listing;
+mod mark;
 mod model;
 mod rich;
 

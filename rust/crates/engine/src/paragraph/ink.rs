@@ -18,6 +18,7 @@ pub(super) struct Piece {
     pub units: Range<usize>,
     pub slot: usize,
     pub level: u8,
+    pub context_script: u32,
     pub space: bool,
     pub width: f64,
     pub hyphen: bool,
@@ -36,6 +37,7 @@ impl Piece {
             units,
             slot,
             level,
+            context_script: 0,
             space,
             width,
             hyphen: false,
@@ -132,7 +134,7 @@ struct Part {
     script: u32,
 }
 
-fn script(s: &str) -> u32 {
+pub(super) fn script(s: &str) -> u32 {
     if s.is_ascii() {
         return if s.bytes().any(|b| b.is_ascii_alphabetic()) { u32::from_be_bytes(*b"Latn") } else { 0 };
     }
@@ -186,12 +188,13 @@ impl Ink {
     ) -> Result<Arc<[ShapedGlyph]>> {
         let spec = &ctx.faces.specs[piece.slot];
         let direction = piece.direction(ctx.style.writing.vertical());
+        let script = if part.script == 0 { piece.context_script } else { part.script };
         let key = Key {
             font: part.font,
             lang: spec.lang_id,
             feature: spec.faces[0].feat_id,
             direction: direction as u8,
-            script: part.script,
+            script,
         };
         if let Some(g) = self.words.get(&key).and_then(|words| words.get(s)) {
             return Ok(g.clone());
@@ -200,7 +203,7 @@ impl Ink {
             direction,
             language: ctx.style.text.shaping_language().to_string(),
             features: ctx.style.text.features.to_vec(),
-            script: (part.script != 0).then(|| part.script.to_be_bytes()),
+            script: (script != 0).then(|| script.to_be_bytes()),
         };
         worker.shape_graphemes_into(part.font, s, &options, &mut self.scratch)?;
         let glyphs: Arc<[ShapedGlyph]> = Arc::from(&self.scratch[..]);

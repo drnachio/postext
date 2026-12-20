@@ -29,7 +29,7 @@ pub(super) struct Story<'a> {
     last_list: Option<bool>,
     pub(super) in_resource: bool,
     no_indent: bool,
-    title: Option<&'a str>,
+    heading: Option<&'a crate::layout::furniture::RunningChapter>,
     wide: Option<bool>,
     continued: bool,
 }
@@ -99,10 +99,13 @@ impl Writer<'_> {
                 last_list: None,
                 no_indent: false,
                 in_resource: false,
-                title: chapter
-                    .blocks()
-                    .find(|b| b.footnote.is_none() && matches!(b.kind, BlockKind::Heading(1)))
-                    .map(|b| b.text.value.as_ref()),
+                heading: source
+                    .outline
+                    .chapters
+                    .range(BlockId { chapter: c, index: 0 }..)
+                    .take_while(|(id, _)| id.chapter == c)
+                    .map(|(_, value)| value)
+                    .next(),
                 wide: None,
                 continued: false,
             };
@@ -331,7 +334,7 @@ impl Writer<'_> {
     }
 
     fn section(&mut self, story: &Story<'_>, end: SectionEnd) -> Result<()> {
-        let title = story.title;
+        let heading = story.heading;
         let meta = &story.source.chapters[0].front.metadata;
         let chapter = story.chapter;
         let last = end == SectionEnd::Document;
@@ -362,7 +365,7 @@ impl Writer<'_> {
             self.body.push_str("<w:sectPr>");
             let opener = !continuous
                 && chapter == 0
-                && title.is_some()
+                && heading.is_some()
                 && self
                     .styles
                     .headings
@@ -406,7 +409,7 @@ impl Writer<'_> {
                 self.body.push_str(&start);
                 self.body.push_str(r#"<w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1417" w:right="1417" w:bottom="1417" w:left="1417" w:header="709" w:footer="709" w:gutter="0"/><w:cols w:space="720"/>"#);
             } else {
-                self.furniture_refs(title.unwrap_or_default(), meta, opener)?;
+                self.furniture_refs(heading.unwrap_or(&Default::default()), meta, opener)?;
                 self.body.push_str(&start);
                 let page = &self.styles.page;
                 let t = |px| twips(px, page.dpi);

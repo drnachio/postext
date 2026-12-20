@@ -1,6 +1,6 @@
 //! Shared numbering tokens. Missing heading counters collapse the
 //! neighboring separator. Unknown tokens remain literal.
-use crate::{Block, format_numeral};
+use crate::{Block, Styles, parse_number_format};
 use serde_json::Value;
 
 pub(crate) fn heading_style<'a>(block: &Block, settings: &'a Value) -> Option<&'a Value> {
@@ -26,25 +26,20 @@ pub(crate) fn advance_heading(state: &mut [u32; 6], level: u8, b: &Block, settin
     state[i + 1..].fill(0);
     true
 }
-fn number(n: u32, style: &str, digits: &str) -> String {
+fn number(n: u32, style: &str, styles: &Styles) -> String {
     if n == 0 {
         return String::new();
     }
-    let style = match style {
-        "upper-roman" | "Roman" | "I" => "upper-roman",
-        "lower-roman" | "roman" | "i" => "lower-roman",
-        "upper-alpha" | "A" => "upper-alpha",
-        "lower-alpha" | "a" => "lower-alpha",
-        "decimal" | "1" | "" => match digits {
-            "arabic-indic" | "arab" => "arab",
-            "persian" | "arabext" => "arabext",
-            _ => "decimal",
-        },
-        _ => style,
+    let series = match style {
+        "" | "1" | "decimal" => "decimal",
+        "01" | "decimal-02" => "decimal-02",
+        "Roman" => "upper-roman",
+        "roman" => "lower-roman",
+        _ => parse_number_format(style, &styles.locale).unwrap_or("decimal"),
     };
-    format_numeral(n as i64, style)
+    styles.numerals.format(n.into(), series)
 }
-pub(crate) fn render(template: &str, headings: &[u32; 6], counter: u32, format: &str, digits: &str) -> String {
+pub(crate) fn render(template: &str, headings: &[u32; 6], counter: u32, format: &str, styles: &Styles) -> String {
     let mut result = String::new();
     let mut remaining = template;
     let mut literal = String::new();
@@ -72,9 +67,9 @@ pub(crate) fn render(template: &str, headings: &[u32; 6], counter: u32, format: 
         let t = remaining[..at].trim();
         let (key, style) = t.split_once(':').map_or((t, ""), |(k, s)| (k.trim(), s.trim()));
         let value = if key == "n" {
-            number(counter, if style.is_empty() { format } else { style }, digits)
+            number(counter, if style.is_empty() { format } else { style }, styles)
         } else if let Some(i) = level(key) {
-            number(headings[i - 1], style, digits)
+            number(headings[i - 1], style, styles)
         } else {
             literal.push(c);
             continue;

@@ -1,7 +1,11 @@
 //! Flowing page furniture uses native fields for values known only after
 //! the receiving office application paginates the edited text.
 use super::{Result, Writer, inline::text_run, styles, twips};
-use crate::{Color, layout::running_text, style::pixels};
+use crate::{
+    Color,
+    layout::{furniture::RunningChapter, running_text},
+    style::pixels,
+};
 use serde_json::Value;
 use std::fmt::Write;
 
@@ -35,7 +39,14 @@ impl Writer<'_> {
             as i64
     }
 
-    fn furniture(&self, header: bool, odd: bool, first: bool, heading: &str, meta: &Value) -> Result<String> {
+    fn furniture(
+        &self,
+        header: bool,
+        odd: bool,
+        first: bool,
+        heading: &RunningChapter,
+        meta: &Value,
+    ) -> Result<String> {
         let kind = if header { "Header" } else { "Footer" };
         let section = &self.styles.settings[if header { "header" } else { "footer" }];
         if section["enabled"] == false {
@@ -100,7 +111,7 @@ impl Writer<'_> {
             r#"<w:p><w:pPr><w:pStyle w:val="{kind}"/>{border}<w:spacing w:before="0" w:after="0"/><w:ind w:left="0" w:right="0" w:firstLine="0"/>{justify}</w:pPr>{runs}</w:p>"#
         ))
     }
-    pub(super) fn furniture_refs(&mut self, heading: &str, meta: &Value, opener: bool) -> Result<()> {
+    pub(super) fn furniture_refs(&mut self, heading: &RunningChapter, meta: &Value, opener: bool) -> Result<()> {
         for header in [true, false] {
             let (kind, prefix) = if header { ("header", "Hdr") } else { ("footer", "Ftr") };
             for (parity, odd, first) in [("default", true, false), ("even", false, false), ("first", true, true)] {

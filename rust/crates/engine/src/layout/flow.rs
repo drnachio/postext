@@ -602,8 +602,10 @@ pub(super) fn paginate(
             let s = &placed.slices[from];
             from += 1;
             let item = &items[s.item];
-            if matches!(item.role, Role::Heading(1)) {
-                pages.heading = plan.chapters[item.id.chapter].block(item.id.index).unwrap().text.value.to_string();
+            if matches!(item.role, Role::Heading(1))
+                && let Some(chapter) = plan.outline.chapters.get(&item.id)
+            {
+                pages.heading = chapter.clone();
             }
             let frame = bands.rect(s, item);
             let piece = fragment(&geometry, item, s, frame);
