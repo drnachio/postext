@@ -2854,3 +2854,25 @@ sh rust/migration/measure-math-edit.sh /tmp/postext-edit-equations
 python3 rust/migration/measure-native.py /tmp/postext-edit-rust --math-references rust/migration/baseline-math
 python3 rust/migration/report.py /tmp/postext-edit-rust
 ```
+
+[Native results with local equation composition](results/inline-math/)
+using the same release profile. All latency columns in the next table
+are **microseconds** except full composition (ms). Counts are medians.
+The commands and frozen controls are the same as above.
+
+| Pages | Full ms | Edit p50 / p95 / p99 µs | Preview p50 / p95 / p99 µs | Requests/edit | Bytes requested/edit | RSS MiB |
+| ---: | ---: | --- | --- | ---: | ---: | ---: |
+| 100 | 2.906 | 7.625 / 9.334 / 19.416 | 6.709 / 7.459 / 14.750 | 166 | 28,199 | 9.2 |
+| 500 | 10.619 | 8.000 / 8.792 / 12.334 | 6.916 / 7.125 / 8.459 | 189 | 29,806 | 18.0 |
+| 1,000 | 21.765 | 8.125 / 8.333 / 13.625 | 6.917 / 7.125 / 9.125 | 200 | 29,621 | 29.0 |
+| 5,000 | 107.283 | 8.250 / 8.750 / 12.334 | 7.167 / 7.459 / 10.875 | 228 | 32,765 | 118.2 |
+
+404/404 edits used the paragraph path, each with one damaged page,
+one block parsed and measured and all other pages retained. All 404
+reverse previews preserved flow. Both host digests match for every
+size. The original plain-text controls still pass, independently of
+the new scenario. At 5,000 pages the peak including verification was
+226,240 KiB. These results include ordinary development activity.
+The four-millisecond hypothesis holds on this input. The test does
+not measure model updates in an editor, drawing, renumbering,
+typesetting a large matrix or extensive reflow.

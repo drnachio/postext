@@ -2,7 +2,7 @@ use super::{Damage, Edit};
 use crate::{
     Block, BlockId, BlockKind, Document, Error, Inline, Offset, ParsedChapter, PlacedLine, Position, Result, Session,
     Snapshot, Source, Statistics,
-    layout::Measured,
+    layout::{Measured, measure::check_equations, outline::needs_math_lookup},
     runtime::Job,
     vdt::{ChapterIndex, Entry, LineRole, Role},
 };
@@ -14,7 +14,7 @@ pub(super) struct Change {
     pub measured: Arc<Measured>,
 }
 
-fn independent(block: &Block) -> bool {
+fn independent(block: &Block, math_enabled: bool) -> bool {
     block.kind == BlockKind::Paragraph
         && block.attrs.is_empty()
         && block.language.is_none()
@@ -24,11 +24,23 @@ fn independent(block: &Block) -> bool {
         && !block.continues
         && !block.verse
         && block.model.is_none()
-        && block
-            .text
-            .spans
-            .iter()
-            .all(|s| matches!(s.role, Inline::Text | Inline::Code) && s.attrs.is_empty() && s.replacement.is_none())
+        && block.text.spans.iter().all(|s| {
+            s.attrs.is_empty()
+                && match &s.role {
+                    Inline::Text | Inline::Code => s.replacement.is_none(),
+                    // Only an atomic inline object with its own delimiters
+                    // can be rebuilt without the publication outline.
+                    Inline::Math(tex) => {
+                        math_enabled
+                            && s.range.len() == 1
+                            && s.replacement.is_some()
+                            && !needs_math_lookup(tex)
+                            && !tex.contains("\\label")
+                            && !tex.contains("\\tag")
+                    }
+                    _ => false,
+                }
+        })
 }
 
 fn isolated(s: &Source, at: usize, end: usize, chapter: &ParsedChapter, index: usize) -> bool {
@@ -61,7 +73,8 @@ fn self_contained(raw: &str) -> bool {
         && !raw.contains("::")
         && !raw.contains(":gls")
         && !raw.contains(":Gls")
-        && !raw.starts_with([' ', '\t', '#', '~', '$', '{', ':'])
+        && !raw.starts_with([' ', '\t', '#', '~', '{', ':'])
+        && !raw.starts_with("$$")
         && !raw.starts_with("---")
         && !raw.ends_with([' ', '\t'])
 }
@@ -82,7 +95,7 @@ pub(super) fn prepare(
     let range = chapter.range(id.index).ok_or(Error::InvalidPosition)?;
     if edit.bytes.end > range.end.utf8
         || !chapter.diagnostics.is_empty()
-        || !independent(block)
+        || !independent(block, record.style.math.enabled)
         || record.text != block.text
         || record.length != block.length.utf16
     {
@@ -106,10 +119,18 @@ pub(super) fn prepare(
         return Ok(None);
     }
     let Some(new) = parsed.blocks.get(0) else { return Ok(None) };
-    if !independent(new) || new.length != part.len() {
+    if !independent(new, record.style.math.enabled) || new.length != part.len() {
         return Ok(None);
     }
 
+    let paragraph = session.composer.paragraph(new, &record.style, record.width)?;
+    if new.text.value.contains('\u{fffc}') {
+        let mut warned = false;
+        check_equations(&paragraph, |_| warned = true);
+        if warned {
+            return Ok(None);
+        }
+    }
     let start = chapter.blocks.prefix(id.index);
     let next = chapter.blocks.prefix(id.index + 1);
     let Some(utf8) = next.utf8.checked_sub(start.utf8 + block.length.utf8) else { return Ok(None) };
@@ -117,7 +138,6 @@ pub(super) fn prepare(
     let extent = new.length + Offset { utf8, utf16 };
     let blocks = chapter.blocks.replace(id.index, new.clone(), extent);
     let parsed = Arc::new(ParsedChapter { blocks, ..chapter.clone() });
-    let paragraph = session.composer.paragraph(new, &record.style, record.width)?;
     let measured = Arc::new(Measured {
         length: new.length.utf16,
         text: new.text.clone(),
@@ -131,10 +151,12 @@ pub(super) fn prepare(
 impl Change {
     pub fn fits(&self, view: &Snapshot) -> bool {
         self.safe(view)
-            && view
-                .entry(self.id)
-                .and_then(|e| e.measured.as_ref())
-                .is_some_and(|p| p.paragraph.lines.len() == self.measured.paragraph.lines.len())
+            && view.entry(self.id).and_then(|e| e.measured.as_ref()).is_some_and(|p| {
+                let old = &p.paragraph.lines;
+                let new = &self.measured.paragraph.lines;
+                old.len() == new.len()
+                    && old.iter().zip(new.iter()).all(|(a, b)| a.height == b.height && a.baseline == b.baseline)
+            })
     }
 
     pub fn safe(&self, view: &Snapshot) -> bool {

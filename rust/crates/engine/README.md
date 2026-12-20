@@ -249,7 +249,12 @@ removed pages. The pages refer to block-relative source intervals. Resolve
 these using the new snapshot even when the page itself is unchanged.
 
 A local edit to an isolated paragraph can replace only the affected
-fragments, including continuations in other columns. A changed line count
+fragments, including continuations in other columns. The preview can
+include inline equations. Read the updated `run.equation` even if the
+line text and its width have not changed. Its single placeholder
+covers both delimiters and the full expression in the source.
+Display equations, equation references, disabled math and malformed
+TeX may require a fresh pass. A changed line count
 can also be confined to a single column between hard page boundaries
 when its paragraphs still fit. For changes affecting markup, balancing,
 diagnostics or other dependencies the engine can rerun publication flow.

@@ -22,6 +22,24 @@ fn role(b: &Block) -> Role {
         _ => Role::Paragraph,
     }
 }
+
+// Local edits can only publish without the diagnostic pass if it would
+// report no new equation warnings. Keep this decision in one place.
+pub(super) fn check_equations(p: &Paragraph, mut report: impl FnMut(Diagnostic)) {
+    for r in p.lines.iter().flat_map(|l| l.runs.iter()) {
+        let Some(eq) = &r.equation else { continue };
+        if let Some(message) = &eq.error {
+            report(Diagnostic::warning("math-error", message.to_string()));
+        }
+        for name in eq.formula.unknown_macros() {
+            report(Diagnostic::warning("math-unknown-macro", format!("unrecognized TeX command {name}")));
+        }
+        if eq.formula.display() && eq.layout.width > r.advance + 1e-6 {
+            report(Diagnostic::warning("math-overflow", "display equation exceeds the measure"));
+        }
+    }
+}
+
 pub(super) fn check(
     plan: &Plan<'_>,
     id: BlockId,
@@ -39,19 +57,7 @@ pub(super) fn check(
                 .at(source),
         );
     }
-    for r in p.lines.iter().flat_map(|l| l.runs.iter()) {
-        let Some(eq) = &r.equation else { continue };
-        if let Some(message) = &eq.error {
-            diagnostics.push(Diagnostic::warning("math-error", message.to_string()).at(source));
-        }
-        for name in eq.formula.unknown_macros() {
-            diagnostics
-                .push(Diagnostic::warning("math-unknown-macro", format!("unrecognized TeX command {name}")).at(source));
-        }
-        if eq.formula.display() && eq.layout.width > r.advance + 1e-6 {
-            diagnostics.push(Diagnostic::warning("math-overflow", "display equation exceeds the measure").at(source));
-        }
-    }
+    check_equations(p, |d| diagnostics.push(d.at(source)));
     let missing: usize = p.lines.iter().map(|l| l.missing_glyphs()).sum();
     if missing > 0 {
         if plan.strict {

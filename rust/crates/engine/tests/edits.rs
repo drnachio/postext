@@ -227,3 +227,161 @@ fn an_unrelated_missing_glyph_retains_both_offsets_after_an_earlier_edit() {
     compare(&engine, &update.snapshot);
     compare(&engine, &old);
 }
+
+#[test]
+fn isolated_inline_equations_replace_only_their_own_ink_and_source() {
+    use postext_engine::{Point, Selection};
+    let e = engine();
+    let input = "Earlier.\n\n:::pagebreak\n\nÉté $x^2 + 1$ ici.\n\n:::pagebreak\n\nLater $y$ and $z$.";
+    let at = input.find("$x").unwrap();
+    let mut session = e.session(book(input)).unwrap();
+    let original = session.compose().unwrap();
+    let later = original.block_at(Position::new(0, input.find("Later").unwrap())).unwrap();
+    let mut current = original.clone();
+    let mut previous = "$x^2 + 1$";
+    for replacement in ["$x^2 + 2$", r"$\frac{a}{b}$", "ici", "$α$", "$x^2 + 1$"] {
+        let edit = Edit::new(&current, 0, at..at + previous.len(), replacement);
+        let preview = session.preview(edit.clone()).unwrap().expect("local preview");
+        assert!(preview.preserves_flow);
+        assert_eq!(preview.revision, current.revision());
+        assert_eq!(session.document().revision(), current.revision());
+        let update = session.edit(edit).unwrap();
+        assert_eq!(update.reflow, Reflow::Paragraph);
+        let now = update.snapshot;
+        assert_eq!(now.statistics().reused_pages, 2);
+        assert_eq!(now.statistics().measured, 1);
+        assert_eq!(now.statistics().parsed_blocks, 1);
+        assert_eq!(update.damage.len(), 1);
+        let area = &update.damage[0];
+        assert_eq!(area.block, Some(preview.block));
+        assert_eq!(area.page, 1);
+        for p in [0, 2] {
+            assert!(Arc::ptr_eq(&original.retain_page(p).unwrap(), &now.retain_page(p).unwrap()));
+        }
+        for view in [&current, &now] {
+            let ink = view.page(1).unwrap().fragments[0].paint_bounds();
+            assert!(area.bounds.contains(Point::new(ink.x, ink.y)));
+            assert!(area.bounds.contains(Point::new(ink.x + ink.width, ink.y + ink.height)));
+        }
+        let line = now.page(1).unwrap().lines().next().unwrap().1;
+        assert_eq!(&line.line, &preview.paragraph.lines[0]);
+        let eq = line.line.runs.iter().find_map(|r| r.equation.as_ref());
+        if let Some(tex) = replacement.strip_prefix('$').and_then(|s| s.strip_suffix('$')) {
+            assert_eq!(eq.unwrap().formula.tex(), tex);
+            let range = Selection::new(Position::new(0, at), Position::new(0, at + replacement.len()));
+            let regions = now.highlights(&[range]).unwrap();
+            assert_eq!(regions.len(), 1);
+            assert_eq!(regions[0].source.bytes(), at..at + replacement.len());
+            assert_eq!(regions[0].source.utf16().len(), replacement.encode_utf16().count());
+        } else {
+            assert!(eq.is_none());
+        }
+        let text = input.replacen("$x^2 + 1$", replacement, 1);
+        let offset = now.source(later).unwrap().start;
+        assert_eq!(offset.utf8, text.find("Later").unwrap());
+        assert_eq!(offset.utf16, text[..offset.utf8].encode_utf16().count());
+        assert_eq!(now.document().chapter(0).unwrap().source.text(), text);
+        compare(&e, &now);
+        previous = replacement;
+        current = now;
+    }
+    assert!(current.pages().eq(original.pages()));
+    assert_eq!(original.document().chapter(0).unwrap().source.text(), input);
+}
+
+#[test]
+fn inline_equation_dependencies_and_diagnostics_use_the_publication() {
+    let e = engine();
+    let input = "Unrelated.\n\nSee here.\n\n$$x\\label{first}$$";
+    let at = input.find("here").unwrap();
+    for (replacement, expected) in [
+        (r"$\eqref{first}$", None),
+        (r"$\ref{first}$", None),
+        (r"$\notDefined{x}$", Some("math-unknown-macro")),
+        (r"$\frac{1}$", Some("math-error")),
+    ] {
+        let mut session = e.session(book(input)).unwrap();
+        let base = session.compose().unwrap();
+        let edit = Edit::new(&base, 0, at..at + 4, replacement);
+        assert!(session.preview(edit.clone()).unwrap().is_none());
+        let update = session.edit(edit).unwrap();
+        assert_eq!(update.reflow, Reflow::Publication);
+        let view = update.snapshot;
+        if let Some(code) = expected {
+            assert!(view.diagnostics().iter().any(|d| d.code == code));
+        }
+        compare(&e, &view);
+        let edit = Edit::new(&view, 0, at..at + replacement.len(), "here");
+        let restored = session.edit(edit).unwrap().snapshot;
+        assert_eq!(restored.diagnostics(), base.diagnostics());
+        assert!(restored.pages().eq(base.pages()));
+        compare(&e, &restored);
+    }
+}
+
+#[test]
+fn enabled_inline_equations_respect_the_edition_and_the_page_boundary() {
+    let e = engine();
+    let input = "Previous.\n\n:::pagebreak\n\nSee here.\n\nShort line.\n\n:::pagebreak\n\nNext.";
+    let start = input.find("here").unwrap();
+    let replacement = r"$\R$";
+    for enabled in [false, true] {
+        let doc = Document::book(
+            "Example",
+            "en",
+            vec![Chapter::new("one.md", "", input)],
+            json!({"layout":{"layoutType":"single"},
+                "math":{"enabled":enabled,"macros":{"R":"\\mathbb{R}"},"fontSizeScale":3}}),
+        )
+        .unwrap();
+        let mut session = e.session(doc).unwrap();
+        let original = session.compose().unwrap();
+        let edit = Edit::new(&original, 0, start..start + 4, replacement);
+        let preview = session.preview(edit.clone()).unwrap();
+        assert_eq!(preview.as_ref().is_some_and(|p| p.preserves_flow), enabled);
+        let updated = session.edit(edit).unwrap();
+        let now = updated.snapshot;
+        assert_eq!(updated.reflow, if enabled { Reflow::Paragraph } else { Reflow::Publication });
+        compare(&e, &now);
+        let line = now.page(1).unwrap().lines().next().unwrap().1;
+        if !enabled {
+            assert_eq!(line.text(), r"See $\R$.");
+            continue;
+        }
+        let eq = line.line.runs.iter().find_map(|r| r.equation.as_ref()).unwrap();
+        assert_eq!(eq.formula.tex(), r"{\mathbb{R}}");
+        let text = "a change of width with $x^2$ and some words ".repeat(5);
+        let edit = Edit::new(&now, 0, start..start + replacement.len(), text.trim_end());
+        assert!(!session.preview(edit.clone()).unwrap().unwrap().preserves_flow);
+        let update = session.edit(edit).unwrap();
+        assert_eq!(update.reflow, Reflow::Region);
+        assert_eq!(update.damage.len(), 1);
+        assert_eq!(update.damage[0].page, 1);
+        compare(&e, &update.snapshot);
+    }
+}
+
+#[test]
+fn an_inline_equation_can_begin_a_paragraph_without_accepting_display_fences() {
+    let e = engine();
+    let source = "$a$ and $b$.\r\n\r\nAfter.";
+    let mut session = e.session(book(source)).unwrap();
+    let original = session.compose().unwrap();
+    let mut now = original.clone();
+    let mut before = "a";
+    for replacement in ["b", "15", r"\sqrt{2}", r"\beta", "a"] {
+        let edit = Edit::utf16(&now, 0, 1..1 + before.len(), replacement).unwrap();
+        assert!(session.preview(edit.clone()).unwrap().unwrap().preserves_flow);
+        let update = session.edit(edit).unwrap();
+        assert_eq!(update.reflow, Reflow::Paragraph);
+        now = update.snapshot;
+        compare(&e, &now);
+        before = replacement;
+    }
+    assert!(now.pages().eq(original.pages()));
+    let edit = Edit::new(&now, 0, 0..source.find('.').unwrap() + 1, "$$a$$");
+    assert!(session.preview(edit.clone()).unwrap().is_none());
+    let update = session.edit(edit).unwrap();
+    assert_eq!(update.reflow, Reflow::Publication);
+    compare(&e, &update.snapshot);
+}

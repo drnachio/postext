@@ -47,6 +47,11 @@ impl ResourceLabel {
         format!("{}{}{}", label, self.gap, self.number)
     }
 }
+
+pub(super) fn needs_math_lookup(tex: &str) -> bool {
+    tex.contains("\\ref") || tex.contains("\\eqref")
+}
+
 pub(super) fn note_label(n: usize, cfg: &Value) -> String {
     let format = cfg["numberFormat"].as_str().unwrap_or("decimal");
     let label = if matches!(format, "symbols" | "*") {
@@ -505,7 +510,7 @@ impl Outline {
                     changes.insert(i, label);
                 }
                 Inline::Math(tex) => {
-                    if !self.literal_math && (tex.contains("\\ref") || tex.contains("\\eqref")) {
+                    if !self.literal_math && needs_math_lookup(tex) {
                         changes.insert(i, self.numbering.resolve(tex));
                     }
                 }

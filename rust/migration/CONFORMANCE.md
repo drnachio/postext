@@ -2466,3 +2466,26 @@ and split Markdown on 766 inputs. The updated reader agrees on all
 prove that every source expression can be reconstructed from OMML.
 The tests also exercise altered operands, retained labels, unknown
 marks, different namespace prefixes and bounded nesting.
+
+### Incremental equation edits
+
+Run `cargo test --locked -p postext-engine --test edits` from the
+workspace. In the 37b485eab engine the isolated expression, leading
+inline expression and enabled macro cases had no preview. The
+reference and diagnostic cases already followed publication flow.
+
+The regression cases exercise two adjacent math objects, a leading
+delimiter after a blank boundary, CRLF, a Unicode variable, non-ASCII
+text before the edit, multiple widths, a scaled macro, replacement
+with text, restoration, an edit spanning more lines within a hard
+page, literal mode, display fences, references and invalid TeX.
+Compare all pages, diagnostics, chapter spans, anchors and locations
+with a new session. Check the preview without a revision change, the
+resolved expression, the highlight of the exact source interval,
+old and new damage coverage, UTF-8/16 displacement of later content
+and pointer identity of retained pages. A clean final comparison
+also runs on every [long-book measurement](BENCHMARKS.md#editing-an-inline-equation).
+
+The isolated path is intentionally conservative about contextual
+syntax. A refused preview means the caller should schedule normal
+layout. It makes no prediction about how much of the book will move.
