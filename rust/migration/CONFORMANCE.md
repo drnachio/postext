@@ -4333,3 +4333,37 @@ The native next-page path uses the original design. A transfer to
 a different template, interactions with other independently flowing
 stories, connector painting and accessibility traversal require
 separate coverage. No public interchange format has been extended.
+## Repeated captions and row fit (#2489)
+
+Using the [original inputs](BENCHMARKS.md#repeated-grid-anchors-2489),
+the native run now matches both original hosts on all 44 documents
+with 475 nested frames and all 44 with 1,011 separate frames. Each
+suite started at two matching documents. The module controls remain
+at 51/51. The first grid pass alone matched 41 and 40. Two more
+changes resolved the difference. A label with automatic width needs
+a measurement before line wrapping, constrained by its own limit.
+A scale trial must also recompute the positions of other members of
+the row, including when a later row falls below the available area.
+
+The [native tests](../crates/engine/tests/fixed_grid.rs) check a
+three-line caption becoming one line on edit, its source range, the
+position of the following row, a reference to a later declaration,
+a label above its parent, centered labels at their natural width and
+at the maximum, and clipping across two rows. A new composition after
+the edit matches a fresh session. The old snapshot remains readable.
+
+In the 132-registration replay the two organigram editions and
+`river-places-before` now agree. Across the module and grid changes,
+the number of fully matching documents rises from 30 to 33 of 61.
+Differences drop from 1,816 to 1,612 with no previously matching
+document lost. The controls compare frame and line projections.
+They do not certify rendered decoration, accessibility traversal or
+routing a continuing module to a different design.
+The primary registration still matches 25/61 documents. Four fewer
+hyphen fields differ (3,375 observations remain). The explicit same-face
+comparison rises from 39 to 42 full projections (1,424 to 1,220
+differences). The complementary object checks now match 50/61, up
+from 48, with 32 differing observations. Neither font profile loses
+a passing document. The paired controls also leave the earlier 25
+named jumps, 20 spacing cases, 50 template transfers and the two
+known vertical spread differences unchanged.

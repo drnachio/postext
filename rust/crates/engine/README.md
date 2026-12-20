@@ -444,6 +444,21 @@ the current chapter through the module's own opening block. Custom
 attributes exclude `name` and `template`. Hold on to the old snapshot
 to read the previous revision.
 
+### Read a repeated gallery
+
+Use `sheet.frame("caption[2]")` for the second member of a repeated
+slot. For a gallery in a module, include its instance prefix, for
+example `gallery[1].caption[2]`. Query `Snapshot::frame_source` with
+the complete name. A caption nested inside an image fence belongs to
+that image occurrence. A separate fence can occupy a cell of its own.
+
+A label anchored to a sibling in its cell wraps inside that column.
+A page reference uses the page's area. A label above the main frame
+can move the main frame down. A change to a caption can also change
+the height of another cell or the start of the next row. After an
+edit, read the new rectangles, scale and overflow on the affected
+sheet. See the [replacement and clipping tests](tests/fixed_grid.rs).
+
 ### Follow columns and continuations
 
 For a standalone frame the engine balances up to six columns using

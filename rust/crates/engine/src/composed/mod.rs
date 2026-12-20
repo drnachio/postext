@@ -96,6 +96,7 @@ impl Issue {
 pub struct Template {
     data: Value,
     frame_order: OnceLock<Vec<usize>>,
+    ranks: OnceLock<Vec<usize>>,
     order: OnceLock<Vec<Step>>,
     instances: OnceLock<Vec<Instance>>,
     frames: BTreeMap<String, usize>,
@@ -118,6 +119,7 @@ impl Template {
             data,
             issues,
             frame_order: OnceLock::new(),
+            ranks: OnceLock::new(),
             order: OnceLock::new(),
             instances: OnceLock::new(),
         }

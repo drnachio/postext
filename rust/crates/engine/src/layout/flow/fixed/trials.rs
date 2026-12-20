@@ -81,6 +81,89 @@ impl Trials<'_, '_> {
         }
         Ok(next)
     }
+    // The advance used for a shrink-wrapped frame must be independent
+    // of paragraph alignment. Use the original measurement for a single
+    // line, or form a wide trial to recover the width before wrapping.
+    pub(super) fn intrinsic(
+        &mut self,
+        input: &mut Prepared,
+        stories: &mut [Vec<Item>],
+        sizing: &mut super::groups::Sizing,
+        job: &Job<'_>,
+    ) -> Result<()> {
+        use crate::vdt::Object;
+        let design = &input.plan.template;
+        for (i, f) in design.frames().iter().enumerate() {
+            if f["width"] == "auto" && input.formats[i].body.writing == input.page.writing {
+                sizing.widths.insert(i, 0.);
+            }
+        }
+        if sizing.widths.is_empty() {
+            return Ok(());
+        }
+        for (s, story) in stories.iter_mut().enumerate() {
+            let Some(k) = design.frame_index(&input.plan.stories[s].head) else { continue };
+            let Some(width) = sizing.widths.get_mut(&k) else { continue };
+            let f = &input.formats[k];
+            let room = f.measure;
+            let wrap =
+                story.iter().any(|item| matches!(&item.content,Content::Text{paragraph,..} if paragraph.lines.len()>1));
+            let wider;
+            let sample = if wrap {
+                wider = self.try_width(story, room * 8., job)?;
+                &wider
+            } else {
+                &*story
+            };
+            let mut end = 0f64;
+            for item in sample {
+                match &item.content {
+                    Content::Text { paragraph, .. } => {
+                        for l in paragraph.lines.iter() {
+                            if !l.text.is_empty() {
+                                end = end.max(l.offset + l.natural)
+                            }
+                        }
+                    }
+                    Content::Display(d) => {
+                        if let Some(obj) = d.object.as_deref() {
+                            let r = match obj {
+                                Object::Image(v) => v.bounds,
+                                Object::Table(t) => t.bounds,
+                                Object::Vector { bounds, .. } => *bounds,
+                            };
+                            end = end.max(if f.body.writing.vertical() { r.bottom() } else { r.right() });
+                        }
+                    }
+                    _ => {}
+                }
+            }
+            let pad = if f.body.writing.vertical() {
+                f.padding.top + f.padding.bottom
+            } else {
+                f.padding.left + f.padding.right
+            };
+            *width = if sample.is_empty() { 0. } else { end + pad + 0.25 };
+        }
+        // A new measure can change a centred line or a following
+        // anchor even when the text still fits on a single line.
+        let boxes = sizing.resolve(input, self.plan.styles.body.text.size);
+        for (s, story) in stories.iter_mut().enumerate() {
+            let Some(k) = design.frame_index(&input.plan.stories[s].head) else { continue };
+            if !sizing.widths.contains_key(&k) {
+                continue;
+            }
+            let f = &mut input.formats[k];
+            let width = f.body.writing.measure(f.column(boxes.rects[k], 0)).max(1.);
+            if (f.measure - width).abs() > 1e-8 {
+                *story = self.try_width(story, width, job)?;
+                f.measure = width;
+                sizing.heights[k] = super::fit::height(story, f, f.scale);
+            }
+        }
+        Ok(())
+    }
+
     pub(super) fn adjust(
         &mut self,
         input: &mut Prepared,
@@ -97,6 +180,7 @@ impl Trials<'_, '_> {
         // Include unoccupied reservations. A short one may release a sibling.
         let routed = sizing.turn.as_ref().is_some_and(|t| t.routed());
         let order = stack_order(input);
+        let responsive = template.groups().iter().any(|g| g["kind"] == "grid" || g["modules"] == true);
         let count = if routed { template.frames().len() } else { order.as_ref().map_or(stories.len(), Vec::len) };
         for n in 0..count {
             let (index, group) = order.as_ref().map_or((Some(n), None), |o| o[n]);
@@ -228,7 +312,7 @@ impl Trials<'_, '_> {
                 // siblings may move. Re-solve only when this can matter.
                 let height = super::fit::tail_height(&candidate, format, start, scale) + top;
                 sizing.heights[k] = height;
-                let next = group.map(|_| sizing.resolve(input, em));
+                let next = (group.is_some() || responsive).then(|| sizing.resolve(input, em));
                 let bounds = next.as_ref().unwrap_or(boxes);
                 let fits = bounds.missing(k) <= 0.5
                     && height - padding - mode.depth(format.column_at(bounds.rects[k], 0, scale)) * scale <= 0.5

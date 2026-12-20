@@ -708,6 +708,7 @@ pub(super) fn place(
 ) -> Result<Set> {
     super::panels::prepare(input, geometry.styles, false, trials, job)?;
     let mut sizing = measurements(input, stories);
+    trials.intrinsic(input, stories, &mut sizing, job)?;
     sizing.turn = continued::Turn::first(input, geometry.styles);
     if sizing.turn.is_some() {
         return continued::paginate(input, geometry, stories, diagnostics, job, trials, sizing);

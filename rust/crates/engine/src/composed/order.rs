@@ -107,6 +107,15 @@ impl Template {
         })
     }
 
+    pub(crate) fn placement_rank(&self, k: usize) -> usize {
+        self.ranks.get_or_init(|| {
+            let mut ranks = vec![0; self.frames().len()];
+            for (i, &index) in self.frame_order().iter().enumerate() {
+                ranks[index] = i
+            }
+            ranks
+        })[k]
+    }
     /// Cached work order including group and content dependencies.
     pub fn order(&self) -> &[Step] {
         self.order.get_or_init(|| self.compute_order(false))

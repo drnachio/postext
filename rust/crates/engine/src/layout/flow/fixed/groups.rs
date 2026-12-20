@@ -1,7 +1,7 @@
 //! Resolve positions from measured content in the template's dependency
 //! order. Inputs and outputs are indexed by the same frame array.
 use crate::{
-    Point, Rect,
+    Rect,
     composed::{Areas, Template},
     style::dim,
 };
@@ -12,11 +12,13 @@ fn declared(group: &Value) -> bool {
     group["placement"].is_object() || group["grid"].is_object()
 }
 
+mod grid;
 mod modules;
 mod stack;
 #[derive(Default)]
 pub(super) struct Sizing {
     pub heights: Vec<f64>,
+    pub widths: BTreeMap<usize, f64>,
     pub first_module: usize,
     pub turn: Option<Box<super::fit::continued::Turn>>,
     pub grown: BTreeMap<usize, f64>,
@@ -28,6 +30,9 @@ impl Sizing {
     }
     pub fn leaving(&self, k: usize) -> bool {
         self.turn.as_ref().is_some_and(|t| t.leaving.contains(&k))
+    }
+    fn width(&self, index: usize, room: f64) -> f64 {
+        self.widths.get(&index).map_or(room, |w| w.min(room))
     }
     fn height(&self, index: usize) -> f64 {
         self.heights.get(index).copied().unwrap_or_default()
@@ -177,54 +182,6 @@ fn cells(g: &Value, design: &Template, members: &[usize]) -> Vec<Vec<usize>> {
         members.iter().map(|&i| vec![i]).collect()
     }
 }
-fn grid(areas: Areas, design: &Template, g: &Value, members: &[usize], box_: Rect, placed: &mut [Option<Rect>]) {
-    let columns = (g["columns"].as_f64().unwrap_or(1.) as usize).max(1);
-    let gap = dim(&g["gap"], areas.dpi, areas.em, 0.);
-    let dx = dim(&g["columnGap"], areas.dpi, areas.em, gap);
-    let dy = dim(&g["rowGap"], areas.dpi, areas.em, gap);
-    let width = ((box_.width - (columns - 1) as f64 * dx) / columns as f64).max(1.);
-    let mut y = box_.y;
-    let cells = cells(g, design, members);
-    for row in cells.chunks(columns) {
-        let mut heights = vec![];
-        let mut row_height = 0.0f64;
-        for (i, cell) in row.iter().enumerate() {
-            let x = box_.x + i as f64 * (width + dx);
-            let start = placed[cell[0]].unwrap();
-            let delta = Point::new(x - start.x, y - start.y);
-            let mut height = 0.0f64;
-            for &j in cell {
-                let mut r = placed[j].unwrap().translate(delta);
-                if j == cell[0] {
-                    r.width = width;
-                }
-                height = height.max(r.bottom() - y);
-                placed[j] = Some(r);
-            }
-            heights.push(height);
-            row_height = row_height.max(height);
-        }
-        for (cell, h) in row.iter().zip(heights) {
-            let extra = row_height - h;
-            let shift = match g["rowAlign"].as_str() {
-                Some("end") => extra,
-                Some("center") => extra / 2.,
-                Some("start") => 0.,
-                _ => {
-                    placed[cell[0]].as_mut().unwrap().height += extra;
-                    0.
-                }
-            };
-            for &i in cell {
-                let r = placed[i].as_mut().unwrap();
-                r.y = (r.y + shift).min(box_.bottom());
-                r.height = r.height.min((box_.bottom() - r.y).max(0.));
-            }
-        }
-        y += row_height + dy;
-    }
-}
-
 pub(super) fn solve(areas: Areas, design: &Template, sizing: &Sizing, fit: impl Fn(&Value, &mut Rect)) -> Boxes {
     let mut solver = Solver {
         design,
@@ -322,7 +279,7 @@ impl Solver<'_> {
                 frame,
                 &design.settings()["grid"],
                 reference,
-                None,
+                Some(&mut |room| sizing.width(i, room)),
                 |_| sizing.height(i),
                 (&anchor["placement"], collapsed),
             );
@@ -341,7 +298,7 @@ impl Solver<'_> {
             Rect::new(first.x, first.y, (areas.area.right() - first.x).max(0.), (areas.area.bottom() - first.y).max(0.))
         });
         if g["kind"] == "grid" {
-            grid(areas, design, g, members, r, placed);
+            grid::Grid { design, areas, sizing }.solve(g, members, r, placed);
         } else if g["kind"] == "row" {
             row(areas, design, g, members, r, placed, pins);
         } else if let Some(group) = step.group {
