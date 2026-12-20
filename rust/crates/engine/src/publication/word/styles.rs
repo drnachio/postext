@@ -82,7 +82,7 @@ pub(super) fn style(s: &mut String, id: &str, name: &str, character: bool, p: &s
     if character && id.starts_with("PostextChip") && id != "PostextChip" {
         s.push_str(r#"<w:basedOn w:val="PostextChip"/>"#);
     }
-    if id.starts_with("Heading") {
+    if id.starts_with("Heading") || id == "Caption" {
         s.push_str(r#"<w:next w:val="Normal"/>"#);
     }
     s.push_str("<w:qFormat/>");
@@ -103,6 +103,9 @@ pub(super) fn defaults(locale: &str) -> String {
 }
 impl Writer<'_> {
     pub(super) fn style_sheet(&self) -> Result<String> {
+        if self.fixed {
+            return super::fixed::styles::sheet(&self.meta.language);
+        }
         let mut s = defaults(&self.meta.language);
         let plain = self.plain;
         let base = &self.styles;
@@ -207,7 +210,65 @@ impl Writer<'_> {
             t.color = crate::Color::read(&c["color"], t.color);
             text_style(&t, dpi)
         };
-        style(&mut s, "Caption", "caption", false, no_indent, &caption)?;
+        let c = &base.settings["captionStyle"];
+        let cap_em = crate::style::dim(&c["fontSize"], dpi, base.body.text.size, base.body.text.size);
+        let gap = if plain { 80 } else { twips(crate::style::dim(&c["gap"], dpi, cap_em, 0.), dpi) };
+        let body_line = self.figure_gap();
+        let above = !plain && c["position"] == "above";
+        let (before, after) = if above { (body_line, gap) } else { (gap, body_line) };
+        let mut p = String::new();
+        if above {
+            p.push_str("<w:keepNext/>");
+        }
+        p.push_str("<w:keepLines/>");
+        if plain || c["hyphenation"] != true {
+            p.push_str("<w:suppressAutoHyphens/>");
+        }
+        write!(p, r#"<w:spacing w:before="{before}" w:after="{after}""#)?;
+        if !plain {
+            let height = twips(crate::style::dim(&c["lineHeight"], dpi, cap_em, base.body.text.leading), dpi).max(1);
+            write!(p, r#" w:line="{height}" w:lineRule="atLeast""#)?;
+        }
+        let align = if plain {
+            "center"
+        } else {
+            match c["align"].as_str() {
+                Some("right") => "right",
+                Some("center") => "center",
+                Some("justify") => "both",
+                _ => "left",
+            }
+        };
+        write!(p, r#"/>{no_indent}<w:contextualSpacing/><w:jc w:val="{align}"/>"#)?;
+        style(&mut s, "Caption", "caption", false, &p, &caption)?;
+        if self.figures > 0 {
+            let cap = &base.settings["captionStyle"];
+            let note = &cap["note"];
+            let em = crate::style::dim(&cap["fontSize"], dpi, base.body.text.size, base.body.text.size);
+            let px = crate::style::dim(&note["fontSize"], dpi, em, em);
+            let gap = if plain { 40 } else { twips(crate::style::dim(&note["gap"], dpi, px, 0.), dpi) };
+            let align = if plain {
+                "center"
+            } else {
+                match note["align"].as_str() {
+                    Some("right") => "right",
+                    Some("center") => "center",
+                    _ => "left",
+                }
+            };
+            let n = if plain { 18 } else { (px * 144. / dpi).round() as i64 };
+            let italic = if !plain && note["italic"] == true { "<w:i/><w:iCs/>" } else { off };
+            let color = if plain {
+                String::new()
+            } else {
+                format!(r#"<w:color w:val="{}"/>"#, super::furniture::hex(&note["color"]))
+            };
+            write!(
+                s,
+                r#"<w:style w:type="paragraph" w:styleId="PostextCaptionnote" w:customStyle="1"><w:name w:val="Postext Caption note"/><w:basedOn w:val="Caption"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:spacing w:before="{gap}"/><w:jc w:val="{align}"/></w:pPr><w:rPr>{italic}{color}{}</w:rPr></w:style>"#,
+                size(n)
+            )?;
+        }
         style(&mut s, "ListParagraph", "List Paragraph", false, &format!("{no_indent}<w:contextualSpacing/>"), "")?;
         style(&mut s, "FootnoteReference", "footnote reference", true, "", r#"<w:vertAlign w:val="superscript"/>"#)?;
         let link = if plain { "" } else { r#"<w:color w:val="295AA3"/>"# };
@@ -270,13 +331,17 @@ impl Writer<'_> {
             )?;
         }
         for name in ["Equation", "Figure", "Verse", "Part", "BoxTitle"] {
+            let keep = if name == "Figure" { "<w:keepNext/>" } else { "" };
             let center = if matches!(name, "Equation" | "Figure" | "Part") { r#"<w:jc w:val="center"/>"# } else { "" };
             style(
                 &mut s,
                 &format!("Postext{name}"),
                 &format!("Postext {}", if name == "BoxTitle" { "Box Title" } else { name }),
                 false,
-                &format!("{no_indent}{center}{}", if name == "Part" { r#"<w:outlineLvl w:val="0"/>"# } else { "" }),
+                &format!(
+                    "{keep}{no_indent}{center}{}",
+                    if name == "Part" { r#"<w:outlineLvl w:val="0"/>"# } else { "" }
+                ),
                 &match name {
                     "Part" => "<w:b/><w:bCs/>".to_owned() + &size(body_size * 2),
                     "BoxTitle" => "<w:b/><w:bCs/>".into(),

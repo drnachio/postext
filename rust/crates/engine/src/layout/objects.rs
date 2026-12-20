@@ -1,7 +1,7 @@
 use super::{Content, Display, FloatPosition, Item, Plan};
 use crate::{
     Alignment, BlockId, Color, Composer, Error, Measures, Paragraph, ParagraphStyle, Point, Rect, Result, WritingMode,
-    markup::{Marks, Text},
+    markup::Marks,
     style::dim,
     vdt::{Cell, Image, LineRole, Object, PlacedLine, Role, Table},
 };
@@ -245,7 +245,11 @@ pub(super) fn build(
     style.before = style.text.leading * 0.5;
     style.after = style.before;
     style.snap = true;
-    let kind = plan.doc.config()["resourceTypes"].as_array().and_then(|a| a.iter().find(|t| t["id"] == spec["typeId"]));
+    let kind = if plan.doc.resource(key).is_some() || plan.doc.config().get("resourceTypes").is_some() {
+        spec["typeId"].as_str().and_then(|id| plan.doc.resource_type(id))
+    } else {
+        None
+    };
     let defaults = kind.map_or(&Value::Null, |t| &t["defaultPlacement"]);
     let placement = |key: &str| spec["placement"].get(key).unwrap_or(&defaults[key]);
     style.span = placement("span") == "page" || spec["span"] == "page";
@@ -294,26 +298,16 @@ pub(super) fn build(
         c.text.italic_color = c.text.color;
         let separator = settings["labelSeparator"].as_str().unwrap_or(". ");
         let prefix = if label.is_empty() { String::new() } else { format!("{label}{separator}") };
-        let full = Text::labelled(
-            if caption.is_empty() { prefix.trim_end() } else { &prefix },
-            caption,
-            Marks { bold: settings["labelBold"] != false, italic: settings["labelItalic"] == true, ..Marks::default() },
-            Marks { italic: settings["descriptionItalic"] == true, ..Marks::default() },
-        );
+        let plain = crate::Parser::snippet(caption, plan.doc.config());
         #[cfg(feature = "csl")]
-        let full = if let Some(source) = plan.outline.citation_pages.as_ref().and_then(|v| v.captions.get(key)) {
-            source.cited_caption(
-                &prefix,
-                Marks {
-                    bold: settings["labelBold"] != false,
-                    italic: settings["labelItalic"] == true,
-                    ..Marks::default()
-                },
-                settings["descriptionItalic"] == true,
-            )
-        } else {
-            full
-        };
+        let source = plan.outline.citation_pages.as_ref().and_then(|v| v.captions.get(key)).unwrap_or(&plain);
+        #[cfg(not(feature = "csl"))]
+        let source = &plain;
+        let full = source.captioned(
+            if caption.is_empty() { prefix.trim_end() } else { &prefix },
+            Marks { bold: settings["labelBold"] != false, italic: settings["labelItalic"] == true, ..Marks::default() },
+            settings["descriptionItalic"] == true,
+        );
         let paragraph = worker.text(&full, full.units(), &c, &Measures::uniform(&width))?;
         depth += dim(&settings["gap"], page.dpi, c.text.size, 0.0);
         paragraph_lines(&paragraph, 0.0, depth, LineRole::Caption, &mut lines);

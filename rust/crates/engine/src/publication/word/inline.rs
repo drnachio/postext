@@ -94,7 +94,7 @@ fn properties(span: &Span, style: &str, plain: bool, base: &crate::TextStyle) ->
 }
 
 impl Writer<'_> {
-    fn link(&mut self, href: &str, note: bool, reference: bool) -> Option<String> {
+    pub(super) fn link(&mut self, href: &str, note: bool, reference: bool) -> Option<String> {
         if let Some(target) = href.strip_prefix('#') {
             let name = self.anchors.get(target)?;
             let history = if reference { r#" w:history="1""# } else { "" };

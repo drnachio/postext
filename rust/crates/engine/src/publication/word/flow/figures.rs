@@ -1,0 +1,245 @@
+//! Inline pictures and editable caption paragraphs. Reuse the manuscript
+//! counters and place the generated label outside the description bookmark.
+use super::super::{Xml, inline::text_run};
+use super::{Fragment, Result, Story, Writer, twips};
+use crate::{BlockId, Document, Offset, Parser, Rect, Resource, SourceRange, Styles, style::dim, vdt::Image};
+use serde_json::{Value, json};
+use std::fmt::Write;
+
+fn range(chapter: usize, raw: &str) -> SourceRange {
+    SourceRange { chapter, start: Offset::default(), end: Offset::len_of(raw) }
+}
+struct Slot {
+    image: Image,
+    align: Option<&'static str>,
+    small: bool,
+}
+impl Slot {
+    fn new(doc: &Document, res: &Resource, styles: &Styles, plain: bool) -> Self {
+        let spec = res.metadata();
+        let kind = doc.resource_type(res.type_id()).unwrap_or(&Value::Null);
+        let placement = |key: &str| spec["placement"].get(key).unwrap_or(&kind["defaultPlacement"][key]);
+        let page = &styles.page;
+        let dpi = page.dpi;
+        let page_width = page.content_area(0).width;
+        let column = page.frames(0, false).first().map_or(page_width, |r| r.width);
+        let width = match placement("span").as_str() {
+            Some("page") => page_width,
+            Some("side") => page.side.map_or(column, |frac| (page_width - page.gutter) * frac),
+            _ => column,
+        }
+        .max(1.);
+        let measure = placement("width");
+        let share = if matches!(measure["unit"].as_str(), Some("mm" | "cm" | "in" | "pt"))
+            && measure["value"].as_f64().is_some_and(|v| v > 0.)
+        {
+            (dim(measure, dpi, 1., width) / width).clamp(0.01, 1.)
+        } else {
+            measure.as_f64().filter(|v| *v > 0. && *v < 1.).unwrap_or(1.)
+        };
+        let slot = if plain { (width * share).min(dpi * 160. / 25.4) } else { width * share };
+        let bitmap = spec["bitmap"].is_object();
+        let data = if bitmap {
+            &spec["bitmap"]
+        } else if spec["video"]["poster"].is_object() {
+            &spec["video"]["poster"]
+        } else {
+            &spec["svg"]
+        };
+        let positive =
+            |key: &str, default: f64| data[key].as_f64().filter(|v| v.is_finite() && *v > 0.).unwrap_or(default);
+        let w = positive("width", 800.);
+        let h = positive("height", w * 0.75);
+        let dw = if bitmap { (w * dpi / positive("resolution", dpi)).min(slot) } else { slot };
+        let bounds = Rect::new(0., 0., dw.max(1.), (dw * h / w).max(1.));
+        let align = if plain || share >= 1. {
+            None
+        } else {
+            Some(match placement("align").as_str() {
+                Some("right" | "end") => "right",
+                Some("center") => "center",
+                _ => "left",
+            })
+        };
+        let image = Image {
+            id: res.id().into(),
+            file: data["fileId"].as_str().or_else(|| res.file()).map(Into::into),
+            svg: spec["svg"].as_str().map(Into::into),
+            alt: spec["altText"].as_str().or_else(|| spec["alt"].as_str()).unwrap_or("").into(),
+            decorative: spec["decorative"] == true,
+            crop: None,
+            intrinsic: None,
+            bounds,
+        };
+        Self { image, align, small: share < 0.5 && !plain }
+    }
+}
+impl Writer<'_> {
+    fn figure_label(&mut self, s: &mut Story<'_>, res: &Resource, settings: &Value) -> Result<()> {
+        let Some(label) = s.source.outline.resources.get(res.id()) else { return Ok(()) };
+        if label.caption.is_empty() || res.type_id() == "unnumbered" {
+            return Ok(());
+        }
+        let number = label.number.as_str();
+        let head = label.caption.strip_suffix(number).unwrap_or(&label.caption);
+        let tail = settings["labelSeparator"].as_str().unwrap_or(". ");
+        let bold = settings["labelBold"] != false;
+        let italic = settings["labelItalic"] == true;
+        let mut props = String::new();
+        let mut flags = String::new();
+        if bold {
+            props.push_str("<w:b/>");
+            flags.push('b');
+        }
+        if italic {
+            props.push_str("<w:i/>");
+            flags.push('i');
+        }
+        if !self.plain && settings["labelColor"] != settings["color"] && settings["labelColor"]["hex"].is_string() {
+            write!(props, r#"<w:color w:val="{}"/>"#, super::super::furniture::hex(&settings["labelColor"]))?;
+        }
+        let mut log = Fragment::default();
+        log.text = format!("{head}{number}{tail}");
+        for _ in 0..log.text.encode_utf16().count() {
+            log.unit(None);
+        }
+        log.format(0, &flags, None);
+        let origin = s.origin(range(s.chapter, ""), "label", false);
+        let (open, close) = self.review.delimit(log, origin, Some(json!({"kind":"generated"})))?;
+        let body = &mut self.body;
+        body.push_str(&open);
+        text_run(body, head, &props)?;
+        let seq = number == label.ordinal.to_string();
+        let run = format!("<w:r><w:rPr>{props}</w:rPr>");
+        if seq {
+            let name: String = res.type_id().chars().map(|c| if c.is_ascii_alphanumeric() { c } else { '_' }).collect();
+            let name = if name.is_empty() { "Figure" } else { &name };
+            write!(
+                body,
+                r#"{run}<w:fldChar w:fldCharType="begin"/></w:r>{run}<w:instrText xml:space="preserve"> SEQ {name} \* ARABIC </w:instrText></w:r>{run}<w:fldChar w:fldCharType="separate"/></w:r>"#
+            )?;
+        }
+        text_run(body, number, &props)?;
+        if seq {
+            write!(body, r#"{run}<w:fldChar w:fldCharType="end"/></w:r>"#)?;
+        }
+        text_run(body, tail, &props)?;
+        body.push_str(&close);
+        Ok(())
+    }
+
+    fn caption_paragraph(
+        &mut self,
+        s: &mut Story<'_>,
+        id: BlockId,
+        res: &Resource,
+        field: &str,
+        settings: &Value,
+        above: bool,
+    ) -> Result<()> {
+        let key = res.id();
+        let v = &res.metadata()[field];
+        let raw = v.as_str().or_else(|| v["text"].as_str()).unwrap_or_default();
+        let is_note = field == "note";
+        let numbered = !is_note
+            && res.type_id() != "unnumbered"
+            && s.source.outline.resources.get(key).is_some_and(|l| !l.caption.is_empty());
+        if raw.is_empty() && !numbered {
+            return Ok(());
+        }
+        let style = if is_note { "PostextCaptionnote" } else { "Caption" };
+        write!(self.body, r#"<w:p><w:pPr><w:pStyle w:val="{style}"/>"#)?;
+        if !is_note && above {
+            write!(self.body, r#"<w:keepNext/><w:spacing w:before="{}"/>"#, self.figure_gap())?;
+        } else if !is_note && res.metadata()["note"].as_str().is_some_and(|s| !s.trim().is_empty()) {
+            self.body.push_str(r#"<w:keepNext/><w:spacing w:after="0"/>"#);
+        }
+        self.body.push_str("</w:pPr>");
+        if numbered {
+            self.figure_label(s, res, settings)?;
+        }
+        if !raw.is_empty() {
+            let snippet = Parser::snippet(raw, s.source.document.config());
+            let r = range(s.chapter, raw);
+            let (runs, log) = self.runs(s, id, r, &snippet, false)?;
+            let target = json!({"kind":"resource","resourceId":key,"field":field});
+            let (open, close) = self.review.delimit(log, s.origin(r, field, false), Some(target))?;
+            self.body.push_str(&open);
+            self.body.push_str(&runs);
+            self.body.push_str(&close);
+        }
+        self.body.push_str("</w:p>");
+        Ok(())
+    }
+    pub(in crate::publication::word) fn figure_gap(&self) -> i64 {
+        if self.plain { 253 } else { twips(self.styles.body.text.leading, self.styles.page.dpi).max(120) }
+    }
+    fn inline_picture(&mut self, doc: &Document, res: &Resource, above: bool) -> Result<()> {
+        let slot = Slot::new(doc, res, &self.styles, self.plain);
+        let image = &slot.image;
+        let dpi = self.styles.page.dpi;
+        let Some(pic) = self.picture(doc, None, image, dpi, None)? else { return Ok(()) };
+        self.picture_ids.insert(res.id().into());
+        self.drawing += 1;
+        let i = self.drawing;
+        let name = Xml(res.id());
+        let alt = if image.decorative { "" } else { &image.alt };
+        let emu = |x: f64| (x * 914400. / dpi).round().max(1.) as i64;
+        let (w, h) = (emu(image.bounds.width), emu(image.bounds.height));
+        let gap = self.figure_gap();
+        let xml = &mut self.body;
+        xml.push_str(r#"<w:p><w:pPr><w:pStyle w:val="PostextFigure"/><w:keepNext/>"#);
+        if !above && !slot.small {
+            write!(xml, r#"<w:spacing w:before="{gap}"/>"#)?;
+        }
+        if let Some(align) = slot.align {
+            write!(xml, r#"<w:jc w:val="{align}"/>"#)?;
+        }
+        write!(
+            xml,
+            r#"</w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="{w}" cy="{h}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:docPr id="{i}" name="{name}" descr="{}"/><wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic>"#,
+            Xml(alt)
+        )?;
+        pic.graphic(xml, i, res.id(), None, (w, h), None)?;
+        xml.push_str("</a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>");
+        Ok(())
+    }
+
+    pub(super) fn figure(&mut self, s: &mut Story<'_>, id: BlockId, res: &Resource) -> Result<()> {
+        s.heading = false;
+        self.review.resource(res)?;
+        self.figures += 1;
+        let doc = s.source.document;
+        let settings = doc
+            .resource_type(res.type_id())
+            .and_then(|t| t.get("captionStyle"))
+            .map(|extra| crate::merge_config(&self.styles.settings["captionStyle"], extra));
+        let styles = self.styles.clone();
+        let settings = settings.as_ref().unwrap_or(&styles.settings["captionStyle"]);
+        let above = settings["position"] == "above";
+        let gap = self.figure_gap();
+        write!(
+            self.body,
+            r#"<w:sdt><w:sdtPr><w:tag w:val="ptx:figure:{}"/><w:id w:val="{}"/><w15:appearance w15:val="hidden"/></w:sdtPr><w:sdtContent>"#,
+            Xml(res.id()),
+            self.figures
+        )?;
+        let start = self.body.len();
+        if above {
+            self.caption_paragraph(s, id, res, "caption", settings, above)?;
+        }
+        self.inline_picture(doc, res, above)?;
+        if !above {
+            self.caption_paragraph(s, id, res, "caption", settings, above)?;
+        }
+        self.caption_paragraph(s, id, res, "note", settings, above)?;
+        if self.body.len() == start {
+            self.body.push_str("<w:p/>");
+        }
+        write!(
+            self.body,
+            r#"</w:sdtContent></w:sdt><w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="{gap}" w:lineRule="exact"/><w:ind w:firstLine="0"/><w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr></w:pPr></w:p>"#
+        )?;
+        Ok(())
+    }
+}

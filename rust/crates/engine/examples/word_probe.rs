@@ -43,10 +43,29 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             })
             .collect();
         let now = Instant::now();
-        let doc = Document::book(input["title"].as_str().unwrap(), "en-us", chapters, input["config"].clone())?
-            // The controls call buildDocument with direct settings. Skip
-            // the preset resolver's additional palette and resource catalog.
-            .with_config(input["config"].clone())?;
+        let doc = if let Some(files) = input["files"].as_object() {
+            use base64::{Engine as _, engine::general_purpose::STANDARD};
+            use postext_engine::{CONFIG_VERSION, OpenOptions};
+            let mut entries = std::collections::BTreeMap::<String, Arc<[u8]>>::new();
+            for (file, data) in files {
+                entries.insert(file.clone(), STANDARD.decode(data.as_str().ok_or("media encoding")?)?.into());
+            }
+            let mut items = vec![];
+            for c in input["chapters"].as_array().unwrap() {
+                let file = c["id"].as_str().unwrap();
+                items.push(json!({"file":file,"title":c["title"]}));
+                entries.insert(file.into(), Arc::from(c["markdown"].as_str().unwrap().as_bytes()));
+            }
+            let preset = json!({"name":input["title"],"id":"word-proof","version":2,"configVersion":CONFIG_VERSION,"locale":"en-us",
+                 "config":input["config"],"chapters":items,"resources":input["resources"]});
+            entries.insert("preset.json".into(), serde_json::to_vec(&preset)?.into());
+            OpenOptions::default().from_provider(Arc::new(entries))?
+        } else {
+            Document::book(input["title"].as_str().unwrap(), "en-us", chapters, input["config"].clone())?
+        }
+        // Both paths consume the host's resolved, direct settings. A
+        // project still supplies its files and localized resource types.
+        .with_config(input["config"].clone())?;
         let manuscript = doc.manuscript()?;
         if inspect && v == "semantic" {
             if id == "body-semantic" {
@@ -82,12 +101,35 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let format = match v {
             "semantic" => Format::DocxSemantic,
             "formatted" => Format::Docx,
-            "facsimile" => continue,
+            "facsimile" => Format::DocxFacsimile,
             _ => return Err("unknown variant".into()),
         };
+        let mut views = vec![];
+        if v == "facsimile" {
+            if doc.chapter_count() == 1 {
+                views.push(engine.compose(&doc)?);
+            } else {
+                for c in doc.chapters() {
+                    let volume = Document::book(
+                        input["title"].as_str().unwrap(),
+                        "en-us",
+                        vec![c.clone()],
+                        input["config"].clone(),
+                    )?
+                    .with_config(input["config"].clone())?;
+                    views.push(engine.compose(&volume)?);
+                }
+            }
+        }
         let layout = now.elapsed().as_secs_f64() * 1000.;
         let cancel = CancellationToken::new();
-        let write = || manuscript.export_with(format, &options, &cancel, |_| {});
+        let write = || {
+            if v == "facsimile" {
+                postext_engine::publication::word::facsimile(&views, &options, &cancel, |_| {})
+            } else {
+                manuscript.export_with(format, &options, &cancel, |_| {})
+            }
+        };
         let now = Instant::now();
         let result = write()?;
         let publish = now.elapsed().as_secs_f64() * 1000.;
@@ -95,14 +137,21 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         fs::write(out.join(format!("{id}.docx")), &bytes)?;
         let mut stat = json!({"id":id,"bytes":bytes.len(),"layout":layout,"publish":publish,"warnings":result.diagnostics.iter().map(|d|d.code).collect::<Vec<_>>()});
         assert_eq!(write()?.bytes, bytes);
-        if bench && id.starts_with("marks-") {
+        if bench && (id.starts_with("marks-") || id.starts_with("pic-png-")) {
             let mut samples = vec![];
             for _ in 0..101 {
                 let now = Instant::now();
                 let sample = write()?;
                 let elapsed = now.elapsed().as_secs_f64() * 1000.;
-                samples.push([elapsed]);
                 assert_eq!(sample.bytes, bytes);
+                let read = Instant::now();
+                let parsed = postext_engine::publication::word::WordDocument::open(sample.bytes)?;
+                let open = read.elapsed().as_secs_f64() * 1000.;
+                let apply = Instant::now();
+                let revision = parsed.apply(&doc)?;
+                let back = apply.elapsed().as_secs_f64() * 1000.;
+                assert!(!revision.changed());
+                samples.push([elapsed, open, back]);
             }
             stat["samples"] = json!(samples);
         }

@@ -53,6 +53,8 @@ pub enum Format {
     Docx,
     /// Editable Word manuscript using the neutral style sheet.
     DocxSemantic,
+    /// Editable page-anchored text boxes and drawings from the visual document.
+    DocxFacsimile,
     /// Self-contained page with positioned glyph outlines.
     Svg,
     /// Lossless RGBA page.
@@ -74,7 +76,7 @@ impl Format {
     pub fn mime(self) -> &'static str {
         match self {
             Self::Pdf => "application/pdf",
-            Self::Docx | Self::DocxSemantic => {
+            Self::Docx | Self::DocxSemantic | Self::DocxFacsimile => {
                 "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
             }
             Self::Html | Self::HtmlReflowable => "text/html",
@@ -214,6 +216,11 @@ impl Snapshot {
                 output.diagnostics = logical.diagnostics;
                 output.files = logical.files;
                 logical.bytes
+            }
+            Format::DocxFacsimile => {
+                let placed = word::placed(std::slice::from_ref(self), options, &mut job)?;
+                output.diagnostics = placed.diagnostics;
+                placed.bytes
             }
             Format::Pdf => {
                 #[cfg(feature = "pdf")]

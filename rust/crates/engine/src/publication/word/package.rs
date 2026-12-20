@@ -1,6 +1,6 @@
 //! Office Open Packaging Conventions. Add a content type and relationship
 //! together with the part that owns them. External targets are links only.
-use super::{Manuscript, Metadata, Result, Writer, Xml, map};
+use super::{Metadata, Result, Writer, Xml, map};
 use crate::{publication::container::Container, runtime::Job};
 use std::fmt::Write;
 
@@ -119,7 +119,7 @@ impl Package {
     }
 }
 impl Writer<'_> {
-    pub(super) fn pack(&mut self, source: &Manuscript<'_>, job: &Job<'_>) -> Result<Vec<u8>> {
+    pub(super) fn pack(&mut self, chapters: &[&crate::Chapter], job: &Job<'_>) -> Result<Vec<u8>> {
         job.cancel.check()?;
         let mut pkg = Package::new(self.options.max_bytes)?;
         pkg.properties(&self.meta)?;
@@ -128,14 +128,28 @@ impl Writer<'_> {
         self.body = String::new();
         pkg.part("Styles", "styles", "styles.xml", "styles", &self.style_sheet()?)?;
         let mut settings = String::new();
-        if !self.plain && self.styles.page.mirror {
+        if !self.fixed && !self.plain && self.styles.page.mirror {
             settings.push_str("<w:mirrorMargins/>");
         }
         settings.push_str(r#"<w:defaultTabStop w:val="720"/><w:autoHyphenation w:val="false"/>"#);
-        if !self.plain {
+        if !self.fixed && !self.plain {
             settings.push_str("<w:evenAndOddHeaders/>");
         }
-        settings.push_str(r#"<w:characterSpacingControl w:val="doNotCompress"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat><w:doNotAutoCompressPictures/>"#);
+        settings.push_str(r#"<w:characterSpacingControl w:val="doNotCompress"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/>"#);
+        if self.fixed {
+            for name in [
+                "overrideTableStyleFontSizeAndJustification",
+                "enableOpenTypeFeatures",
+                "doNotFlipMirrorIndents",
+                "differentiateMultirowTableHeaders",
+            ] {
+                write!(
+                    settings,
+                    r#"<w:compatSetting w:name="{name}" w:uri="http://schemas.microsoft.com/office/word" w:val="1"/>"#
+                )?;
+            }
+        }
+        settings.push_str("</w:compat><w:doNotAutoCompressPictures/>");
         pkg.part("Settings", "settings", "settings.xml", "settings", &settings)?;
         pkg.part("WebSettings", "webSettings", "webSettings.xml", "webSettings", "<w:optimizeForBrowser/>")?;
         pkg.part("FontTable", "fontTable", "fontTable.xml", "fonts", "")?;
@@ -162,8 +176,19 @@ impl Writer<'_> {
             let i = n + 1;
             pkg.part(&format!("Ftr{i}"), "footer", &format!("footer{i}.xml"), "ftr", footer)?;
         }
+        let mut types = std::collections::BTreeSet::new();
+        for (i, part) in self.media.parts.iter().enumerate() {
+            job.cancel.check()?;
+            let n = i + 1;
+            let file = format!("media/image{n}.{}", part.ext);
+            if types.insert(part.ext) {
+                write!(pkg.types, r#"<Default Extension="{}" ContentType="{}"/>"#, part.ext, part.mime)?;
+            }
+            pkg.main.add(&format!("Img{n}"), "image", &file)?;
+            pkg.archive.add(&format!("word/{file}"), &part.data, 0)?;
+        }
         pkg.main.links(&self.links)?;
-        if let Some(part) = self.map_part(source.document(), job)? {
+        if let Some(part) = self.map_part(chapters, job)? {
             pkg.review(part)?;
         }
         pkg.finish(job)

@@ -126,7 +126,7 @@ pub(crate) fn parse_svg(view: &Snapshot, bytes: &[u8]) -> Result<usvg::Tree> {
     read_svg(Some(view), bytes)
 }
 
-fn read_svg(view: Option<&Snapshot>, bytes: &[u8]) -> Result<usvg::Tree> {
+pub(crate) fn read_svg(view: Option<&Snapshot>, bytes: &[u8]) -> Result<usvg::Tree> {
     let text = std::str::from_utf8(bytes).map_err(codec)?;
     let denied = AtomicBool::new(false);
     let mut options = usvg::Options {
@@ -176,11 +176,7 @@ pub(crate) fn illustration(bytes: &[u8], svg: bool, dimensions: [Option<f64>; 2]
             as u32
     };
     let (width, height) = (dots(dimensions[0], size.width()), dots(dimensions[1], size.height()));
-    guard(width, height, limit)?;
-    let mut image = sk::Pixmap::new(width, height).ok_or(Error::Limit("raster pixels"))?;
-    let scale = sk::Transform::from_row(width as f32 / size.width(), 0., 0., height as f32 / size.height(), 0., 0.);
-    resvg::render(&tree, scale, &mut image.as_mut());
-    let mut rgba = image.take();
+    let mut rgba = render_svg(&tree, width, height, limit)?.take();
     for [r, g, b, a] in rgba.as_chunks_mut::<4>().0 {
         if *a == 0 || *a == 255 {
             continue;
@@ -190,6 +186,15 @@ pub(crate) fn illustration(bytes: &[u8], svg: bool, dimensions: [Option<f64>; 2]
         }
     }
     Ok(Bitmap { x: 0, y: 0, width, height, rgba })
+}
+
+pub(crate) fn render_svg(tree: &usvg::Tree, width: u32, height: u32, limit: u64) -> Result<sk::Pixmap> {
+    let size = tree.size();
+    guard(width, height, limit)?;
+    let mut image = sk::Pixmap::new(width, height).ok_or(Error::Limit("raster pixels"))?;
+    let scale = sk::Transform::from_row(width as f32 / size.width(), 0., 0., height as f32 / size.height(), 0., 0.);
+    resvg::render(tree, scale, &mut image.as_mut());
+    Ok(image)
 }
 impl Bitmap {
     /// Encode a baseline little-endian RGB TIFF with one uncompressed

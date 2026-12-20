@@ -104,6 +104,25 @@ impl Text {
 }
 
 impl Text {
+    /// Keep a generated label outside the description's Markdown mapping.
+    pub(crate) fn captioned(&self, prefix: &str, label: Marks, italic: bool) -> Self {
+        let mut text = self.expanded(prefix, &Default::default());
+        let spans = std::sync::Arc::make_mut(&mut text.spans);
+        let description = if !prefix.is_empty() {
+            spans[0].marks = label;
+            &mut spans[1..]
+        } else {
+            spans
+        };
+        if italic {
+            for span in description {
+                span.marks.italic ^= true;
+            }
+        }
+        text
+    }
+
+    #[cfg(feature = "csl")]
     pub(crate) fn labelled(prefix: &str, text: &str, label: Marks, description: Marks) -> Self {
         let mut b = Builder::new(prefix.len() + text.len());
         b.push(prefix, 0, &label, Inline::Text, &Attributes::new(), None);

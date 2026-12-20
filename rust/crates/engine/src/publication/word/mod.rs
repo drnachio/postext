@@ -4,11 +4,13 @@
 //! The default review copy contains the original Markdown, including
 //! nonprinting text. Set [Options::include_source] to false before sharing
 //! a copy with readers who should not receive the source.
+mod fixed;
 mod flow;
 mod furniture;
 mod inline;
 mod map;
 mod math;
+mod media;
 mod numbering;
 mod package;
 mod read;
@@ -18,7 +20,10 @@ pub use read::{
 };
 mod styles;
 use super::{ExportOptions, Format, Manuscript, Metadata, Publication};
-use crate::{Diagnostic, Error, Result, Stage, Styles, runtime::Job, xml::Xml};
+use crate::{
+    CancellationToken, Diagnostic, Document, Error, ParsedChapter, Progress, Result, Snapshot, Stage, Styles,
+    runtime::Job, xml::Xml,
+};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
@@ -41,10 +46,15 @@ impl Default for Options {
 struct Writer<'a> {
     styles: Arc<Styles>,
     plain: bool,
+    fixed: bool,
     meta: Metadata,
     options: &'a ExportOptions,
     body: String,
     notes: String,
+    media: media::Catalog,
+    picture_ids: BTreeSet<String>,
+    figures: usize,
+    drawing: usize,
     note_ids: BTreeMap<crate::BlockId, usize>,
     headers: Vec<String>,
     footers: Vec<String>,
@@ -64,32 +74,78 @@ pub(super) fn publish(
     options: &ExportOptions,
     job: &mut Job<'_>,
 ) -> Result<Publication> {
-    let doc = source.document();
-    let fm = source.chapter(0).map(|c| &c.front.metadata).unwrap_or(&serde_json::Value::Null);
-    let meta = options.metadata.for_document(doc, fm)?;
-    let styles = doc.resolved_styles()?;
-    let mut writer = Writer {
-        styles,
-        plain: format == Format::DocxSemantic,
-        meta,
-        options,
-        body: String::new(),
-        notes: String::new(),
-        note_ids: BTreeMap::new(),
-        headers: vec![],
-        footers: vec![],
-        links: vec![],
-        note_links: vec![],
-        anchors: BTreeMap::new(),
-        bookmarks: BTreeSet::new(),
-        list_starts: vec![],
-        extra: BTreeSet::new(),
-        review: map::Log::new(options.word.include_source),
-        warnings: vec![],
-    };
+    let mut writer = Writer::new(source.document(), source.chapter(0), format, options)?;
     writer.flow(source, job)?;
-    let bytes = writer.pack(source, job)?;
+    let bytes = writer.pack(&source.document().chapters().collect::<Vec<_>>(), job)?;
     Ok(Publication { format, bytes, files: vec![], diagnostics: writer.warnings })
+}
+
+/// Combine independently composed volumes into a single page-faithful
+/// Word review. Each snapshot keeps its own page size, numbering and fonts.
+/// Metadata comes from the first volume. Review copies require distinct
+/// chapter file names across volumes. For a single book, use
+/// [Snapshot::export_with] with [Format::DocxFacsimile].
+pub fn facsimile(
+    volumes: &[Snapshot],
+    options: &ExportOptions,
+    cancel: &CancellationToken,
+    mut report: impl FnMut(Progress<'_>),
+) -> Result<Publication> {
+    let mut job = Job { cancel, report: &mut report, pass: 1 };
+    job.send(Stage::Export, 0, None)?;
+    let output = placed(volumes, options, &mut job)?;
+    output.check_size(options.max_bytes)?;
+    job.send(Stage::Complete, 1, Some(1))?;
+    Ok(output)
+}
+
+pub(super) fn placed(volumes: &[Snapshot], options: &ExportOptions, job: &mut Job<'_>) -> Result<Publication> {
+    let first =
+        volumes.first().ok_or_else(|| Error::Configuration("a Word facsimile needs at least one book".into()))?;
+    let format = Format::DocxFacsimile;
+    let chapters = volumes.iter().flat_map(|v| v.document().chapters()).collect::<Vec<_>>();
+    if options.word.include_source {
+        let mut files = BTreeSet::new();
+        if chapters.iter().any(|c| !files.insert(c.file.as_ref())) {
+            return Err(Error::Configuration("duplicate chapter file name in Word review".into()));
+        }
+    }
+    let mut writer = Writer::new(first.document(), first.chapter(0), format, options)?;
+    writer.pages(volumes, job)?;
+    let bytes = writer.pack(&chapters, job)?;
+    Ok(Publication { format, bytes, files: vec![], diagnostics: writer.warnings })
+}
+
+impl<'a> Writer<'a> {
+    fn new(doc: &Document, first: Option<&ParsedChapter>, format: Format, options: &'a ExportOptions) -> Result<Self> {
+        let fm = first.map(|c| &c.front.metadata).unwrap_or(&serde_json::Value::Null);
+        let meta = options.metadata.for_document(doc, fm)?;
+        let styles = doc.resolved_styles()?;
+        Ok(Self {
+            styles,
+            plain: format == Format::DocxSemantic,
+            fixed: format == Format::DocxFacsimile,
+            meta,
+            options,
+            body: String::new(),
+            notes: String::new(),
+            media: media::Catalog::default(),
+            picture_ids: Default::default(),
+            figures: 0,
+            drawing: 0,
+            note_ids: BTreeMap::new(),
+            headers: vec![],
+            footers: vec![],
+            links: vec![],
+            note_links: vec![],
+            anchors: BTreeMap::new(),
+            bookmarks: BTreeSet::new(),
+            list_starts: vec![],
+            extra: BTreeSet::new(),
+            review: map::Log::new(options.word.include_source),
+            warnings: vec![],
+        })
+    }
 }
 
 fn twips(px: f64, dpi: f64) -> i64 {

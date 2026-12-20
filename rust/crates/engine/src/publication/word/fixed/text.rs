@@ -1,0 +1,222 @@
+//! Use one editable paragraph for consecutive lines of a block. Soft
+//! wraps are unmapped breaks. Explicit Markdown breaks retain their range.
+use super::{
+    super::map::{self, Origin},
+    PageWriter, Result, Shape, twips,
+};
+use crate::{Alignment, Fragment, PlacedLine, Rect, markup::Text, vdt::Role};
+use std::fmt::Write;
+
+pub(super) struct Content<'a> {
+    pub text: Option<&'a Text>,
+    pub offset: usize,
+    pub note_prefix: usize,
+    pub size: f64,
+    pub role: &'a str,
+}
+impl Content<'_> {
+    pub fn original(&self, i: usize) -> Option<usize> {
+        if i < self.note_prefix {
+            return None;
+        }
+        self.text?.original(i).map(|p| p + self.offset)
+    }
+}
+
+fn style(role: &str, level: u8) -> String {
+    match role {
+        "heading" => format!("Heading{level}"),
+        "header" => "RunningHead".into(),
+        "footer" => "Folio".into(),
+        _ => {
+            let mut s = role.to_owned();
+            s[..1].make_ascii_uppercase();
+            s
+        }
+    }
+}
+
+pub(super) fn paragraph(
+    name: &str,
+    pitch: i64,
+    rtl: bool,
+    align: &str,
+    indent: [i64; 3],
+    before: i64,
+) -> Result<String> {
+    let mut xml = format!(
+        r#"<w:p><w:pPr><w:pStyle w:val="Postext{name}"/><w:widowControl w:val="0"/><w:suppressAutoHyphens/><w:kinsoku w:val="0"/><w:overflowPunct w:val="0"/><w:autoSpaceDE w:val="0"/><w:autoSpaceDN w:val="0"/>"#
+    );
+    if rtl {
+        xml.push_str("<w:bidi/>");
+    }
+    let [left, right, first] = indent;
+    let (attr, n) = if first < 0 { ("hanging", -first) } else { ("firstLine", first) };
+    write!(
+        xml,
+        r#"<w:adjustRightInd w:val="0"/><w:snapToGrid w:val="0"/><w:spacing w:before="{before}" w:after="0" w:line="{pitch}" w:lineRule="exact"/><w:ind w:left="{left}" w:right="{right}" w:{attr}="{n}"/><w:jc w:val="{align}"/></w:pPr>"#
+    )?;
+    Ok(xml)
+}
+
+impl PageWriter<'_, '_> {
+    pub(super) fn lines(&mut self, lines: &[PlacedLine], ctx: &Content<'_>) -> Result<(String, map::Fragment)> {
+        let mut xml = String::new();
+        let mut log = map::Fragment::default();
+        for (i, l) in lines.iter().enumerate() {
+            if i != 0 {
+                let prev = &lines[i - 1].line;
+                if prev.plain.end > 0
+                    && prev.plain.end < l.line.plain.start
+                    && let (Some(a), Some(b)) = (ctx.original(prev.plain.end - 1), ctx.original(l.line.plain.start))
+                    && a + 1 < b
+                    && ctx.role != "code"
+                    && let Some(text) = ctx.text
+                    && text.value.encode_utf16().nth(prev.plain.end) == Some(0x2028)
+                {
+                    log.position(log.units, "break", a + 1..b);
+                }
+                log.unit(None);
+                log.text.push('\n');
+                xml.push_str("<w:r><w:br/></w:r>");
+            }
+            self.line(&mut xml, &mut log, l, ctx)?;
+        }
+        Ok((xml, log))
+    }
+
+    pub(super) fn bookmark(
+        &mut self,
+        log: map::Fragment,
+        block: String,
+        chapter: usize,
+        role: &str,
+        target: Option<serde_json::Value>,
+    ) -> Result<(String, String)> {
+        let Some(range) = log.extent() else { return Ok(Default::default()) };
+        let part = self.parts.entry(block.clone()).or_default();
+        let origin = Origin { chapter, block, part: *part, role, range, note: false };
+        *part += 1;
+        self.writer.review.delimit(log, origin, target)
+    }
+
+    pub(super) fn text_box(
+        &mut self,
+        f: Option<&Fragment>,
+        lines: &[PlacedLine],
+        role: &str,
+        bounds: Rect,
+        next: Option<f64>,
+    ) -> Result<()> {
+        let Some(first) = lines.first() else { return Ok(()) };
+        let dpi = self.dpi;
+        let level = match f.map(|f| &f.role) {
+            Some(Role::Heading(l)) => (*l).clamp(1, 6),
+            _ => 1,
+        };
+        let name = style(role, level);
+        let style = f.and_then(|f| self.view.paragraph_style(f.block));
+        let vertical = first.line.writing.vertical();
+        let rtl = first.line.rtl;
+        let pitch = twips(first.line.height, dpi).clamp(20, 31680);
+        let slack = dpi / 36.;
+        let inline = |l: &PlacedLine| if vertical { l.bounds.y } else { l.bounds.x };
+        let start = lines.iter().map(inline).fold(f64::INFINITY, f64::min);
+        let limit = if vertical { bounds.bottom() } else { bounds.right() };
+        let end = if role == "marker" {
+            limit
+        } else {
+            lines.iter().map(|l| inline(l) + l.line.alignment + l.line.advance).fold(limit, f64::max)
+        };
+        let top = first.baseline() - 0.8 * pitch as f64 * dpi / 1440.;
+        let depth = (pitch * lines.len() as i64 + 60.min(pitch / 2 - 1)) as f64 * dpi / 1440.;
+        let mut rect = if vertical {
+            let left = lines.iter().map(|l| l.bounds.x).fold(f64::INFINITY, f64::min);
+            Rect::new(left, start - slack, depth, end - start + 2. * slack)
+        } else {
+            Rect::new(start - slack, top, end - start + 2. * slack, depth)
+        };
+        if !vertical
+            && role == "heading"
+            && let Some(y) = next
+        {
+            rect.height = rect.height.max((y - top).min(depth * 2.));
+        }
+        let base = style.map_or(self.view.styles().body.text.size, |p| p.text.size);
+        let mapped =
+            f.filter(|f| !matches!(role, "marker" | "label" | "callout" | "cell" | "caption") && f.generated.is_none());
+        let caption = f.filter(|_| role == "caption");
+        let text = caption.and_then(|f| f.caption.as_deref()).or_else(|| {
+            mapped.and_then(|f| self.view.resolved_text(f.block).or_else(|| self.view.block(f.block).map(|b| &b.text)))
+        });
+        let offset = mapped.and_then(|f| self.view.source(f.block)).map_or(0, |r| r.start.utf16);
+        let note_prefix = if role == "footnote" {
+            text.and_then(|t| t.spans.get(1))
+                .filter(|s| matches!(&s.role,crate::Inline::Mark(name) if &**name=="fixed-gap"))
+                .map_or(0, |s| s.range.end)
+        } else {
+            0
+        };
+        let ctx = Content { text, offset, note_prefix, size: base, role };
+        let (runs, log) = self.lines(lines, &ctx)?;
+        let (open, close) = if let Some(f) = mapped {
+            let chapter = f.block.chapter + self.chapter_base;
+            let block = if let Role::Note(key) = &f.role {
+                format!("c{chapter}:fn{key}")
+            } else {
+                format!("c{chapter}:b{}", self.view.interchange_index(f))
+            };
+            let map_role = if role == "heading" { format!("heading{level}") } else { role.to_owned() };
+            self.bookmark(log, block, chapter, &map_role, None)?
+        } else if let Some(f) = caption
+            && let Some(key) = f.anchor.as_deref()
+            && let Some(resource) = self.view.document().resource(key)
+            && log.extent().is_some()
+        {
+            self.writer.review.resource(resource)?;
+            let target = serde_json::json!({"kind":"resource","resourceId":key,"field":"caption"});
+            self.bookmark(log, format!("r{key}:caption"), f.block.chapter + self.chapter_base, "caption", Some(target))?
+        } else {
+            Default::default()
+        };
+        let align = if role == "marker" || role == "footer" || role == "header" {
+            Alignment::Left
+        } else {
+            style.map_or(Alignment::Left, |p| p.align)
+        };
+        let jc = match align {
+            Alignment::Justify if lines.iter().any(|l| l.line.space_ratio.is_some()) => "both",
+            Alignment::Center => "center",
+            Alignment::Right if !rtl => "right",
+            Alignment::Left if rtl => "right",
+            Alignment::End => "right",
+            _ => "left",
+        };
+        let margin = twips(slack, dpi);
+        let mut indent = [margin, 0, 0];
+        if matches!(jc, "both" | "center") {
+            indent[1] = margin;
+        }
+        if jc == "right" {
+            indent = [0, margin, 0];
+        }
+        if lines.len() > 1 {
+            let normal = inline(&lines[1]);
+            indent[0] += twips(normal - start, dpi);
+            indent[2] = twips(inline(first) - normal, dpi);
+        }
+        let mut xml = paragraph(&name, pitch, rtl, jc, indent, 0)?;
+        write!(xml, "{open}{runs}{close}</w:p>")?;
+        let mut turn = 0.;
+        if let Some(f) = f {
+            let transform = f.transform;
+            let [a, b, _, _, _, _] = transform.0;
+            turn = b.atan2(a).to_degrees();
+            let center = rect.center();
+            let target = transform.apply(center);
+            rect.x += target.x - center.x;
+            rect.y += target.y - center.y;
+        }
+        self.shape(rect, turn, Shape::Text { role, xml: &xml, vertical })
+    }
+}

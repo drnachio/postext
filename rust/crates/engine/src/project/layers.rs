@@ -2,13 +2,22 @@ use super::manifest::{array, extend};
 use serde_json::{Value, json};
 use std::sync::OnceLock;
 
-pub(super) fn base(locale: &str) -> Value {
+fn data() -> &'static Value {
     static DATA: OnceLock<Value> = OnceLock::new();
-    let data = DATA.get_or_init(|| {
+    DATA.get_or_init(|| {
         serde_json::from_str(include_str!("../../data/resource-types.json")).expect("embedded resource labels")
-    });
+    })
+}
+
+pub(super) fn resource_types(locale: &str) -> &'static Value {
+    let data = data();
     let key = super::locale::label_key(locale);
-    let list = data.get(key.as_str()).unwrap_or(&data["en"]);
+    data.get(key.as_str()).unwrap_or(&data["en"])
+}
+
+pub(super) fn base(locale: &str) -> Value {
+    let data = data();
+    let list = resource_types(locale);
     json!({"colorPalette":data["colorPalette"],"resourceTypes":list})
 }
 

@@ -924,6 +924,58 @@ can remain as source with a diagnostic. Font files are not included in
 these copies. See [Word controls](../../migration/CONFORMANCE.md#editable-word-manuscripts)
 for the scope of the comparison.
 
+### Export measured pages to Word
+
+`Format::DocxFacsimile` takes a composed `Snapshot`. It uses positioned
+DrawingML text boxes, editable tables, pictures, drawing order and
+page-sized sections. Color, direction, baselines, spacing and font
+selection derive from the measured runs. Opening a document in Word
+can still substitute a missing font. Use the same fonts while checking
+proofs. The layout and the returned bytes stay in memory.
+
+```rust
+use postext_engine::{CancellationToken, ExportOptions, Format, Snapshot};
+use postext_engine::publication::word;
+
+fn proof(pages: &Snapshot) -> Result<Vec<u8>, postext_engine::Error> {
+    let output = pages.export(Format::DocxFacsimile)?;
+    for issue in &output.diagnostics {
+        eprintln!("{}", issue.message);
+    }
+    Ok(output.bytes)
+}
+
+fn combined(books: &[Snapshot]) -> Result<Vec<u8>, postext_engine::Error> {
+    let mut options = ExportOptions::default();
+    options.word.include_source = false;
+    let cancel = CancellationToken::new();
+    let output = word::facsimile(books, &options, &cancel, |_| {})?;
+    Ok(output.bytes)
+}
+```
+
+Multiple volumes can have different paper sizes and page furniture.
+A review copy needs distinct chapter file names and compatible
+declarations for resources with the same review id. Its map can
+contain original resource descriptions in addition to chapter text.
+Disable `include_source` to withhold both from a distribution copy.
+
+The three designs retain PNG, JPEG and GIF parts by content. A
+facsimile preserves the crop and accessible description per placement.
+With `raster` enabled the writer includes a local PNG preview for an
+SVG (600 dpi, at most 6,000 pixels on the long side in a facsimile,
+300 dpi for flow). The pixel and byte budgets still apply. Without
+a preview the fixed design uses a transparent pixel alongside the
+vector. The flow designs omit the unsupported drawing. Both paths
+report a diagnostic. In particular, text in an SVG used without a
+composed view can require outlining. Active SVG and external references
+are rejected. No image bytes are fetched by the Word reader.
+
+Compare [the interoperability controls](../../migration/CONFORMANCE.md#fixed-word-pages-and-pictures)
+before choosing a design for mathematical material. An editable
+Office Math expression, a source fallback and a positioned vector
+equation have distinct reading and editing behavior.
+
 ### Import a Word file as a new project
 
 The public reader lives under `publication::word`. This example takes

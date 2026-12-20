@@ -1,5 +1,6 @@
 //! Native flowing stories, with independently numbered sections, bookmarks
 //! and a separate footnote part. No page composition is required.
+mod figures;
 use super::{
     Diagnostic, Job, Manuscript, Result, Stage, Writer,
     map::{Fragment, Origin},
@@ -203,6 +204,14 @@ impl Writer<'_> {
             BlockKind::Code(language) => {
                 role = format!("code:{language}");
                 style = "PostextCode".into();
+            }
+            BlockKind::Resource(key)
+                if s.source.document.resource(key).is_some_and(|r| {
+                    let d = r.metadata();
+                    d["bitmap"].is_object() || !d["svg"].is_null() || d["video"]["poster"].is_object()
+                }) =>
+            {
+                return self.figure(s, id, s.source.document.resource(key).unwrap());
             }
             BlockKind::Resource(key) if key.starts_with("gfm-table-") => {
                 let raw = s.source.document.chapter(id.chapter).unwrap().source.slice(r.start.utf8..r.end.utf8)?;

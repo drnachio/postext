@@ -21,7 +21,9 @@ pub(crate) struct ResourceLabel {
     pub caption: String,
     full: String,
     short: String,
-    number: String,
+    pub(crate) number: String,
+    #[cfg(feature = "publication")]
+    pub(crate) ordinal: u32,
     gap: String,
 }
 impl ResourceLabel {
@@ -166,9 +168,7 @@ impl Outline {
                                 next_note = 0;
                             }
                             resources.retain(|group, _| {
-                                let kind = doc.config()["resourceTypes"]
-                                    .as_array()
-                                    .and_then(|a| a.iter().find(|t| t["id"] == *group));
+                                let kind = doc.resource_type(group);
                                 kind.is_some_and(|t| {
                                     t["resetOn"].as_str().is_some_and(|v| v != "h1") || out.continuous_resource(t)
                                 })
@@ -339,10 +339,11 @@ impl Outline {
         }
         let Some(resource) = model.or_else(|| doc.resource(key).map(|r| r.metadata())) else { return };
         let group = resource["typeId"].as_str().unwrap_or("figure");
-        let kind = doc.config()["resourceTypes"]
-            .as_array()
-            .and_then(|a| a.iter().find(|v| v["id"] == group))
-            .unwrap_or(&Value::Null);
+        let kind = if doc.resource(key).is_some() || doc.config().get("resourceTypes").is_some() {
+            doc.resource_type(group).unwrap_or(&Value::Null)
+        } else {
+            &Value::Null
+        };
         let count = counts.entry(group.to_owned()).or_default();
         *count += 1;
         let template =
@@ -376,7 +377,15 @@ impl Outline {
         );
         self.resources.insert(
             key.clone(),
-            ResourceLabel { caption, full: full.into(), short: short.into(), number: label, gap: gap.into() },
+            ResourceLabel {
+                caption,
+                full: full.into(),
+                short: short.into(),
+                number: label,
+                #[cfg(feature = "publication")]
+                ordinal: *count,
+                gap: gap.into(),
+            },
         );
     }
 

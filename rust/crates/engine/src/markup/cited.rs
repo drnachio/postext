@@ -43,16 +43,6 @@ fn rich(out: &mut Builder, content: &Rich, original: &Marks, href: Option<&str>,
 }
 
 impl Text {
-    pub(crate) fn cited_caption(&self, prefix: &str, label: Marks, italic: bool) -> Self {
-        let mut out = Builder::default();
-        push(&mut out, prefix, &label, Inline::Text, &Attributes::new());
-        for (s, text) in self.runs() {
-            let mut marks = s.marks.clone();
-            marks.italic ^= italic;
-            push(&mut out, text, &marks, s.role.clone(), &s.attrs);
-        }
-        out.finish()
-    }
     pub(crate) fn cited(span: &Span, content: &Rich, href: Option<&str>, missing: &str, warichu: bool) -> Self {
         let mut out = Builder::default();
         rich(&mut out, content, &span.marks, href, warichu);

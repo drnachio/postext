@@ -1,7 +1,7 @@
 //! Bookmarks and compressed source maps use chapter-local UTF-16 units.
 //! Consecutive source units and generated characters each form a run.
 use super::{Error, Result, Writer, Xml};
-use crate::{CONFIG_VERSION, Document, runtime::Job};
+use crate::{CONFIG_VERSION, Chapter, runtime::Job};
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use serde_json::{Value, json};
 use std::{fmt::Write, ops::Range};
@@ -68,6 +68,26 @@ impl Fragment {
             self.unit(None)
         }
     }
+    pub fn position(&mut self, at: usize, kind: &str, source: Range<usize>) {
+        self.atoms.push(json!({"at":at,"start":source.start,"end":source.end,"kind":kind}));
+    }
+    pub fn extent(&self) -> Option<Range<usize>> {
+        let mut start = usize::MAX;
+        let mut end = 0;
+        for r in self.runs.as_chunks::<2>().0.iter().filter(|r| r[0] >= 0) {
+            start = start.min(r[0] as usize);
+            end = end.max((r[0] + r[1]) as usize);
+        }
+        // A terminal placeholder may occupy only one display unit but
+        // represents the complete note call, equation or reference.
+        for atom in &self.atoms {
+            if let (Some(a), Some(b)) = (atom["start"].as_u64(), atom["end"].as_u64()) {
+                start = start.min(a as usize);
+                end = end.max(b as usize);
+            }
+        }
+        (start < end).then_some(start..end)
+    }
     pub fn format(&mut self, start: usize, flags: &str, href: Option<&str>) {
         if start == self.units || (flags.is_empty() && href.is_none()) {
             return;
@@ -103,10 +123,20 @@ pub(super) struct Log {
     main: Vec<Value>,
     notes: Vec<Value>,
     first: Vec<usize>,
+    resources: serde_json::Map<String, Value>,
 }
 impl Log {
     pub fn new(enabled: bool) -> Self {
         Self { enabled, ..Self::default() }
+    }
+    pub fn resource(&mut self, resource: &crate::Resource) -> Result<()> {
+        if self.enabled {
+            let item = self.resources.entry(resource.id()).or_insert_with(|| resource.metadata().clone());
+            if item != resource.metadata() {
+                return Err(Error::Configuration(format!("conflicting Word review resource {}", resource.id())));
+            }
+        }
+        Ok(())
     }
     pub fn chapter(&mut self) {
         self.first.push(self.main.len() + self.notes.len());
@@ -118,15 +148,23 @@ impl Log {
         Ok(())
     }
     pub fn wrap(&mut self, xml: &mut String, runs: &str, f: Fragment, origin: Origin<'_>) -> Result<()> {
+        let (open, close) = self.delimit(f, origin, None)?;
+        xml.push_str(&open);
+        xml.push_str(runs);
+        xml.push_str(&close);
+        Ok(())
+    }
+    pub fn delimit(&mut self, f: Fragment, origin: Origin<'_>, target: Option<Value>) -> Result<(String, String)> {
         if !self.enabled || f.text.is_empty() {
-            xml.push_str(runs);
-            return Ok(());
+            return Ok((String::new(), String::new()));
         }
         let id = base36(self.main.len() + self.notes.len());
         self.bookmark += 1;
         let i = self.bookmark;
-        write!(xml, r#"<w:bookmarkStart w:id="{i}" w:name="_ptx_{id}"/>{runs}<w:bookmarkEnd w:id="{i}"/>"#)?;
-        let mut entry = json!({"id":id,"block":origin.block,"part":origin.part,"target":{"kind":"markdown","chapter":origin.chapter}});
+        let open = format!(r#"<w:bookmarkStart w:id="{i}" w:name="_ptx_{id}"/>"#);
+        let close = format!(r#"<w:bookmarkEnd w:id="{i}"/>"#);
+        let mut entry = json!({"id":id,"block":origin.block,"part":origin.part});
+        entry["target"] = target.unwrap_or_else(|| json!({"kind":"markdown","chapter":origin.chapter}));
         entry["text"] = Value::String(f.text);
         if !f.atoms.is_empty() {
             entry["atoms"] = Value::Array(f.atoms);
@@ -144,7 +182,7 @@ impl Log {
         } else {
             self.main.push(entry)
         }
-        Ok(())
+        Ok((open, close))
     }
 }
 
@@ -155,7 +193,7 @@ pub(super) struct MapPart {
     pub batches: Vec<String>,
 }
 
-fn stable(s: &mut String, v: &Value) {
+fn stable(s: &mut String, v: &Value, resource: bool) {
     match v {
         Value::Array(a) => {
             s.push('[');
@@ -163,12 +201,13 @@ fn stable(s: &mut String, v: &Value) {
                 if i > 0 {
                     s.push(',');
                 }
-                stable(s, c)
+                stable(s, c, resource)
             }
             s.push(']');
         }
         Value::Object(o) => {
-            let mut keys = o.keys().collect::<Vec<_>>();
+            let mut keys =
+                o.keys().filter(|k| !resource || !matches!(k.as_str(), "createdAt" | "updatedAt")).collect::<Vec<_>>();
             keys.sort_unstable_by(|a, b| a.encode_utf16().cmp(b.encode_utf16()));
             s.push('{');
             for (i, k) in keys.into_iter().enumerate() {
@@ -177,7 +216,7 @@ fn stable(s: &mut String, v: &Value) {
                 }
                 s.push_str(&serde_json::to_string(k).unwrap());
                 s.push(':');
-                stable(s, &o[k]);
+                stable(s, &o[k], resource);
             }
             s.push('}');
         }
@@ -187,7 +226,7 @@ fn stable(s: &mut String, v: &Value) {
 }
 
 impl Writer<'_> {
-    pub(super) fn map_part(&mut self, doc: &Document, job: &Job<'_>) -> Result<Option<MapPart>> {
+    pub(super) fn map_part(&mut self, sources: &[&Chapter], job: &Job<'_>) -> Result<Option<MapPart>> {
         if !self.review.enabled {
             return Ok(None);
         }
@@ -199,56 +238,95 @@ impl Writer<'_> {
         let date = &self.meta.modified;
         let mut key = fold(fold(OFFSET, date), "\0");
         let mut all = OFFSET;
-        for (i, c) in doc.chapters().enumerate() {
+        let mut hashes = vec![];
+        for (i, c) in sources.iter().enumerate() {
             job.cancel.check()?;
             let id = c.file.as_ref();
             let text = c.source.text();
-            if i > 0 {
-                all = fold(all, "\u{1}");
-                key = fold(key, "\u{1}");
-            }
-            all = fold(all, &text);
-            if self.options.word.export_id.is_none() {
-                key = fold(fold(fold(key, id), "\0"), &text);
-            }
             let h = hash(&text);
-            let item = format!("{}.{}.{}", &hash(id)[..8], &h[..8], base36(log.first[i]));
-            if batch.len() + 1 + item.len() > 240 {
-                batches.push(std::mem::take(&mut batch));
+            if self.fixed {
+                hashes.push(h.clone());
+            } else {
+                if i > 0 {
+                    all = fold(all, "\u{1}");
+                    key = fold(key, "\u{1}");
+                }
+                all = fold(all, &text);
+                if self.options.word.export_id.is_none() {
+                    key = fold(fold(fold(key, id), "\0"), &text);
+                }
+                let item = format!("{}.{}.{}", &hash(id)[..8], &h[..8], base36(log.first[i]));
+                if batch.len() + 1 + item.len() > 240 {
+                    batches.push(std::mem::take(&mut batch));
+                }
+                if !batch.is_empty() {
+                    batch.push(' ');
+                }
+                batch.push_str(&item);
             }
-            if !batch.is_empty() {
-                batch.push(' ');
-            }
-            batch.push_str(&item);
             chapters.push(json!({"id":id,"title":c.title.as_ref(),"hash":h}));
             snapshot.push(json!({"id":id,"markdown":text}));
         }
         if !batch.is_empty() {
             batches.push(batch);
         }
-        let id = self.options.word.export_id.clone().unwrap_or_else(|| format!("ptx-{key:016x}"));
+        let id = self.options.word.export_id.clone().unwrap_or_else(|| {
+            if self.fixed {
+                guid(&format!("formatted\0{date}\0{}", hashes.join(","))).trim_matches(['{', '}']).to_ascii_lowercase()
+            } else {
+                format!("ptx-{key:016x}")
+            }
+        });
         if id.trim().is_empty() || id.chars().any(|c| c.is_control()) {
             return Err(Error::Configuration("invalid Word export id".into()));
         }
-        let engine = format!("postext-word-semantic/1 config/{CONFIG_VERSION}");
+        let variant = if self.fixed { "formatted" } else { "semantic" };
+        let engine = format!("postext-word-{variant}/1 config/{CONFIG_VERSION}");
         let design = if self.plain { "plain" } else { "book" };
-        let name = if self.plain { "semantic" } else { "formatted" };
+        let name = if self.fixed {
+            "facsimile"
+        } else if self.plain {
+            "semantic"
+        } else {
+            "formatted"
+        };
         log.main.append(&mut log.notes);
-        let mut config = String::new();
-        stable(&mut config, &self.styles.settings);
-        config.push_str("\u{1}null");
-        let digest = format!(
-            "text={all:016x} resources={} config={} fragments={}",
-            hash("{}\u{1}0"),
-            hash(&config),
-            log.main.len()
-        );
-        let mut map =
-            json!({"version":1,"exportId":id,"variant":"semantic","design":design,"engine":engine,"createdAt":date});
+        let mut props = vec![
+            ("exportId", id.clone()),
+            ("variant", variant.into()),
+            ("export", name.into()),
+            ("version", engine.clone()),
+        ];
+        let mut map = json!({"version":1,"exportId":id,"variant":variant,"engine":engine,"createdAt":date});
+        if self.fixed {
+            map["holders"] = Value::Bool(true);
+        } else {
+            map["design"] = json!(design);
+            let mut config = String::new();
+            stable(&mut config, &self.styles.settings, false);
+            let mut resources = String::new();
+            let value = Value::Object(std::mem::take(&mut log.resources));
+            stable(&mut resources, &value, true);
+            if let Value::Object(o) = value {
+                log.resources = o;
+            }
+            write!(resources, "\u{1}{}", self.picture_ids.len())?;
+            config.push_str("\u{1}null");
+            let digest = format!(
+                "text={all:016x} resources={} config={} fragments={}",
+                hash(&resources),
+                hash(&config),
+                log.main.len()
+            );
+            props.extend([("design", design.into()), ("digest", digest), ("chapters", sources.len().to_string())]);
+        }
         map["chapters"] = Value::Array(chapters);
         map["fragments"] = Value::Array(log.main);
         map["snapshot"] = Value::Object(Default::default());
         map["snapshot"]["chapters"] = Value::Array(snapshot);
+        if !log.resources.is_empty() {
+            map["snapshot"]["resources"] = Value::Object(log.resources);
+        }
         job.cancel.check()?;
         let data = serde_json::to_vec(&map).map_err(|e| Error::Export(e.to_string()))?;
         drop(map);
@@ -257,19 +335,11 @@ impl Writer<'_> {
         drop(data);
         let payload = STANDARD.encode(compressed);
         let xml = format!(
-            r#"<postextExportMap xmlns="{NAMESPACE}" v="1" exportId="{}" variant="semantic" engine="{engine}">{payload}</postextExportMap>"#,
+            r#"<postextExportMap xmlns="{NAMESPACE}" v="1" exportId="{}" variant="{variant}" engine="{engine}">{payload}</postextExportMap>"#,
             Xml(&id)
         );
         let guid = guid(&format!("postext-map:{id}"));
-        let props = vec![
-            ("exportId", id),
-            ("variant", "semantic".into()),
-            ("export", name.into()),
-            ("version", engine),
-            ("design", design.into()),
-            ("digest", digest),
-            ("chapters", doc.chapter_count().to_string()),
-        ];
+
         Ok(Some(MapPart { xml, guid, props, batches }))
     }
 }

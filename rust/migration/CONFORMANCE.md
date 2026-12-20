@@ -1699,3 +1699,56 @@ visible. The explicit test policy peaked at 740,769,792 resident bytes
 on the reference Mac. The 150 smaller historical returns and the 130
 returns on native writer output also still agree. This checks importing
 the recorded Word files, independently of native export coverage.
+
+### Fixed Word pages and pictures
+
+Use the [original inputs](#editable-word-manuscripts) and a second run
+of `word-host.mjs` with `--media` for the separate [picture controls](BENCHMARKS.md#word-pictures-before-embedding-them-in-native-exports).
+Keep the snapshots before #2458 and #2461. Use distinct directories
+for the fixes. Each variant is still inspected with the original JS
+reader and apply API. For example, from a built checkout:
+
+```sh
+POSTEXT_ENGINE=wasm node rust/migration/word-host.mjs "$out/pictures" --media > "$out/host.json"
+cargo build --manifest-path rust/Cargo.toml --release --locked --all-features -p postext-engine --example word_probe
+PATH=/nonexistent rust/target/release/examples/word_probe "$out/native" --bench \
+  < "$out/pictures/cases.ndjson" > "$out/native.json"
+python3 rust/migration/word-package.py "$out/pictures" "$out/native"
+python3 rust/migration/word-pictures.py "$out/pictures" "$out/native" "$out/host.json" "$out/native.json"
+mkdir "$out/import"
+node rust/migration/word-read.mjs "$out/pictures" "$out/native" "$out/import"
+```
+
+The strict reader comparison retains six PNG byte differences. The
+[Pillow check](word-pictures.py) separately verifies the file parts,
+relationships, alt text, inline and fixed placement dimensions, crops
+and decoded fallback pixels. Do not ignore other reader differences.
+All 27 packages match the corrected structural, source-map and warning
+projections. Thirty pictures use 27 byte-identical source parts and six
+PNG previews with 6,615,000 identical RGBA pixels. Each pair of duplicate
+resources shares one image part. The original invalid bitmap cases are
+the two exceptions described in #2461. Without a rasterizer the original
+facsimile fallback decoded to blue with alpha 127. After #2462 both
+writers give alpha zero and a warning.
+
+Render both sets independently with LibreOffice 26.8.2.2 in separate
+profiles and use `word-paint.py --exact-pixels` as above. The first
+flow implementation differed on 18 pages despite matching drawing
+records. Caption paragraph spacing and leading explained the differences.
+All 27 pages now agree in size, extracted text and every pixel at 144 dpi.
+
+The original 60 general files give 60 unchanged returns from the JS
+reader and 68 pages with the same dimensions. The terminal note marker
+correction in #2458 accounts for the two changed map offsets in one file.
+With that correction 59 of 60 package projections and 67 of 68 rendered
+pages match. The remaining `formula-facsimile` case paints positioned
+vectors and reserves nonbreaking spaces in the host. This Rust revision
+uses Office Math inline and retains the display source. Its map, text,
+drawings and ink differ. No such exception is needed for either flow
+design in this set. This comparison does not certify third-party font
+substitution or general editing of an embedded resource.
+
+The [native tests](../crates/engine/tests/word_pages.rs) exercise
+multi-volume page sections, privacy, cancellation, limits, independent
+labels, image deduplication, UTF-16 boundaries within marked captions,
+stale media declarations, invalid SVG, and both feature configurations.

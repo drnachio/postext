@@ -1,0 +1,261 @@
+#![cfg(feature = "publication")]
+use base64::{Engine as _, engine::general_purpose::STANDARD};
+use postext_engine::{
+    CONFIG_VERSION, CancellationToken, Chapter, Document, Engine, Error, ExportOptions, Format, OpenOptions, Snapshot,
+    Stage,
+    publication::word::{self, WordDocument, WordVariant},
+};
+use serde_json::{Value, json};
+use std::{collections::BTreeMap, sync::Arc};
+
+const PNG: &[u8] = include_bytes!("../../../../packages/postext/src/__tests__/raster/fixtures/src.png");
+const SVG:&[u8]=br##"<svg xmlns="http://www.w3.org/2000/svg" width="70" height="35"><rect width="70" height="35" fill="#227799"/></svg>"##;
+const FONT: &[u8] = include_bytes!("../../../../apps/web/public/fonts/Lora-Regular.ttf");
+const SOURCE: &str = "Before.\n\n::resource{id=\"a\"}\n\n::resource{id=\"b\"}\n\nAfter.";
+const DESIGNS: [Format; 3] = [Format::DocxSemantic, Format::Docx, Format::DocxFacsimile];
+
+fn project(bytes: Option<&'static [u8]>, vector: bool) -> Document {
+    let mut files = BTreeMap::<String, Arc<[u8]>>::new();
+    if let Some(b) = bytes {
+        files.insert("asset".into(), b.into());
+    }
+    let mut resources = vec![];
+    for key in ["a", "b"] {
+        let mut r = json!({"id":key,"typeId":"figure","altText":"blue & \"sky\" <panel>",
+            "placement":{"position":"here","align":"left"},"createdAt":0,"updatedAt":0});
+        if key == "a" {
+            r["caption"] = json!("One *red* spot 🏮.");
+        }
+        if vector {
+            r["kind"] = json!("svg");
+            r["svg"] = json!({"width":70,"height":35,"fileId":"asset"});
+        } else {
+            r["kind"] = json!("bitmap");
+            r["bitmap"] = json!({"width":20,"height":10,"fileId":"asset","format":"png"});
+            if key == "a" {
+                r["crop"] = json!({"x":0.25,"y":0.125,"width":0.625,"height":0.75});
+            }
+        }
+        resources.push(r);
+    }
+    let preset = json!({"id":"pictures","version":2,"name":"Illustrations","locale":"en-us",
+        "configVersion":CONFIG_VERSION,"config":{"layout":{"layoutType":"single"}},
+        "chapters":[{"file":"chapter.md","title":"Dawn"}],"resources":resources});
+    files.insert("preset.json".into(), serde_json::to_vec(&preset).unwrap().into());
+    files.insert("chapter.md".into(), SOURCE.as_bytes().into());
+    OpenOptions::default().from_provider(Arc::new(files)).unwrap()
+}
+
+fn compose(doc: &Document) -> Snapshot {
+    let mut engine = Engine::new();
+    for family in ["Lora", "EB Garamond", "Open Sans", "Source Code Pro"] {
+        engine.register_font(family, FONT).unwrap();
+    }
+    engine.compose(doc).unwrap()
+}
+
+struct Package(BTreeMap<String, Vec<u8>>);
+impl Package {
+    fn new(bytes: &[u8]) -> Self {
+        let mut files = BTreeMap::new();
+        for entry in postext_compress::unzip(bytes, 32 << 20).unwrap() {
+            let name = String::from_utf8(entry.name).unwrap();
+            if name.ends_with(".xml") || name.ends_with(".rels") {
+                roxmltree::Document::parse(std::str::from_utf8(&entry.data).unwrap()).unwrap();
+            }
+            assert!(files.insert(name, entry.data).is_none());
+        }
+        Self(files)
+    }
+    fn xml(&self, name: &str) -> &str {
+        std::str::from_utf8(&self.0[name]).unwrap()
+    }
+    fn story(&self) -> &str {
+        self.xml("word/document.xml")
+    }
+    fn map(&self) -> Value {
+        let xml = roxmltree::Document::parse(self.xml("customXml/item1.xml")).unwrap();
+        let data = STANDARD.decode(xml.root_element().text().unwrap()).unwrap();
+        serde_json::from_slice(&postext_compress::inflate_raw(&data, 16 << 20).unwrap()).unwrap()
+    }
+    fn pictures(&self) -> usize {
+        self.0.keys().filter(|n| n.starts_with("word/media/")).count()
+    }
+}
+
+#[test]
+fn captions_keep_inline_marks_and_project_relative_utf16_sources() {
+    let doc = project(Some(PNG), false).with_config(json!({"layout":{"layoutType":"single"}})).unwrap();
+    assert_eq!(doc.resource_type("figure").unwrap()["captionPrefix"], "Figure");
+    assert!(doc.with_config(json!({"resourceTypes":[]})).unwrap().resource_type("figure").is_none());
+    let pages = compose(&doc);
+    let caption = pages.pages().flat_map(|p| p.fragments.iter()).find_map(|f| f.caption.as_deref()).unwrap();
+    assert_eq!(&*caption.value, "Figure\u{a0}1. One red spot 🏮.");
+    assert!(caption.spans[0].marks.bold);
+    assert_eq!(caption.spans[0].replacement, Some(0..0));
+    let red = caption.spans.iter().find(|s| s.marks.italic).unwrap();
+    assert_eq!(caption.original_range(red.range.clone()), Some(5..8));
+    for format in DESIGNS {
+        let publication = pages.export(format).unwrap();
+        assert!(publication.diagnostics.is_empty(), "{:?}", publication.diagnostics);
+        assert_eq!(pages.export(format).unwrap().bytes, publication.bytes);
+        let pkg = Package::new(&publication.bytes);
+        assert_eq!(pkg.pictures(), 1);
+        assert_eq!(pkg.0["word/media/image1.png"], PNG);
+        assert_eq!(pkg.xml("word/_rels/document.xml.rels").matches("/image\"").count(), 1);
+        assert_eq!(pkg.story().matches("r:embed=\"rIdImg1\"").count(), 2);
+        assert!(pkg.story().contains("blue &amp; &quot;sky&quot; &lt;panel&gt;"));
+        let m = pkg.map();
+        let caption = m["fragments"].as_array().unwrap().iter().find(|f| f["role"] == "caption").unwrap();
+        assert_eq!(caption["target"], json!({"kind":"resource","resourceId":"a","field":"caption"}));
+        assert_eq!(caption["range"], json!([0, 18]));
+        assert_eq!(m["snapshot"]["resources"]["a"]["caption"], "One *red* spot 🏮.");
+        if format == Format::DocxFacsimile {
+            assert_eq!(caption["m"], json!([-1, 10, 0, 4, 5, 3, 9, 9]));
+            assert!(pkg.story().contains(r#"<a:srcRect l="25000" t="12500" r="12500" b="12500"/>"#));
+            assert!(m["snapshot"]["resources"].get("b").is_none());
+        } else {
+            assert_eq!(caption["m"], json!([0, 4, 5, 3, 9, 9]));
+            assert_eq!(pkg.story().matches(" SEQ figure ").count(), 2);
+            assert!(pkg.story().contains("ptx:figure:a"));
+            assert!(m["snapshot"]["resources"].get("b").is_some());
+        }
+        let revision = WordDocument::open(publication.bytes).unwrap().apply(&doc).unwrap();
+        assert!(!revision.changed());
+        assert_eq!(revision.document.chapter(0).unwrap().source.text(), SOURCE);
+    }
+}
+
+#[test]
+fn unsupported_missing_or_active_pictures_never_hide_the_caption() {
+    for (bytes, vector, reason) in [
+        (None, false, "missing"),
+        (Some(&b"abc"[..]), false, "format"),
+        (Some(&br#"<svg xmlns="http://www.w3.org/2000/svg"><script>bad()</script></svg>"#[..]), true, "format"),
+    ] {
+        let view = compose(&project(bytes, vector));
+        for format in DESIGNS {
+            let out = view.export(format).unwrap();
+            assert!(
+                out.diagnostics.iter().any(|d| d.code.to_ascii_lowercase().contains(reason)),
+                "{:?}",
+                out.diagnostics
+            );
+            let pkg = Package::new(&out.bytes);
+            assert_eq!(pkg.pictures(), 0);
+            assert!(!pkg.story().contains("rIdImg"));
+            assert!(pkg.story().contains("red"));
+            assert!(!pkg.xml("word/_rels/document.xml.rels").contains("TargetMode=\"External\""));
+        }
+    }
+}
+
+#[test]
+fn optional_previews_are_local_and_bounded() {
+    let view = compose(&project(Some(SVG), true));
+    for format in DESIGNS {
+        let out = view.export(format).unwrap();
+        let pkg = Package::new(&out.bytes);
+        if cfg!(feature = "raster") || format == Format::DocxFacsimile {
+            assert_eq!(pkg.pictures(), 2);
+            assert!(pkg.0.values().any(|v| v == SVG));
+            let png = pkg.0.iter().find(|(k, _)| k.ends_with(".png")).unwrap().1;
+            assert_eq!(&png[..8], b"\x89PNG\r\n\x1a\n");
+            let w = u32::from_be_bytes(png[16..20].try_into().unwrap());
+            assert_eq!(w == 1, !cfg!(feature = "raster"));
+            if !cfg!(feature = "raster") {
+                // Our static one-pixel preview uses one IDAT chunk and a
+                // single unfiltered RGBA row. Never cover the page in blue.
+                let start = png.windows(4).position(|k| k == b"IDAT").unwrap();
+                let len = u32::from_be_bytes(png[start - 4..start].try_into().unwrap()) as usize;
+                let row = postext_compress::unzlib(&png[start + 4..start + 4 + len], 5).unwrap();
+                assert_eq!(row[4], 0);
+            }
+            assert_eq!(pkg.story().matches("asvg:svgBlip").count(), 2);
+        } else {
+            assert_eq!(pkg.pictures(), 0);
+            assert!(out.diagnostics.iter().any(|d| d.code == "svgWithoutFallback"));
+        }
+        if cfg!(feature = "raster") {
+            let o = ExportOptions { max_pixels: 3, ..Default::default() };
+            assert!(matches!(view.export_with(format, &o, &CancellationToken::new(), |_| {}), Err(Error::Limit(_))));
+        }
+    }
+}
+
+#[test]
+fn a_private_facsimile_can_omit_its_entire_review_map() {
+    let view = compose(&project(Some(PNG), false));
+    let mut o = ExportOptions::default();
+    o.word.include_source = false;
+    let out = view.export_with(Format::DocxFacsimile, &o, &CancellationToken::new(), |_| {}).unwrap();
+    let pkg = Package::new(&out.bytes);
+    assert!(!pkg.0.keys().any(|k| k.starts_with("customXml/") || k == "docProps/custom.xml"));
+    assert!(!pkg.story().contains("_ptx_"));
+    assert!(!pkg.story().contains("::resource"));
+    assert_eq!(pkg.pictures(), 1);
+    let o = ExportOptions { max_bytes: PNG.len() - 1, ..Default::default() };
+    assert!(matches!(
+        view.export_with(Format::DocxFacsimile, &o, &CancellationToken::new(), |_| {}),
+        Err(Error::Limit(_))
+    ));
+}
+
+#[test]
+fn independent_volumes_have_unique_review_names_and_atomic_cancellation() {
+    let volume = |file: &str, src: &str| {
+        Document::book("Stories", "en", vec![Chapter::new(file, "Story", src)], json!({})).unwrap()
+    };
+    let a = volume("a.md", "First word.");
+    let b = volume("b.md", "Last *word*.");
+    let one = compose(&a);
+    let two = compose(&b);
+    let o = ExportOptions::default();
+    let cancel = CancellationToken::new();
+    assert!(word::facsimile(&[], &o, &cancel, |_| {}).is_err());
+    assert!(word::facsimile(&[one.clone(), one.clone()], &o, &cancel, |_| {}).is_err());
+    let books = [one, two];
+    let mut progress = vec![];
+    let result = word::facsimile(&books, &o, &cancel, |p| {
+        if p.stage == Stage::Export {
+            progress.push(p.completed);
+            if p.completed == 1 {
+                cancel.cancel();
+            }
+        }
+    });
+    assert!(matches!(result, Err(Error::Cancelled)));
+    assert_eq!(progress, vec![0, 1]);
+    let out = word::facsimile(&books, &o, &CancellationToken::new(), |_| {}).unwrap();
+    let pkg = Package::new(&out.bytes);
+    let map = pkg.map();
+    assert_eq!(map["snapshot"]["chapters"].as_array().unwrap().len(), 2);
+    assert!(pkg.story().matches("<w:sectPr>").count() >= 2);
+    let source =
+        Document::book("Stories", "en", vec![a.chapter(0).unwrap().clone(), b.chapter(0).unwrap().clone()], json!({}))
+            .unwrap();
+    let rev = WordDocument::open(out.bytes).unwrap().apply(&source).unwrap();
+    assert_eq!(rev.variant, WordVariant::Facsimile);
+    assert!(!rev.changed());
+}
+
+#[test]
+fn flow_media_types_follow_actual_bytes_and_report_mismatched_declarations() {
+    const JPEG: &[u8] = include_bytes!("../../../../packages/postext/src/__tests__/bundle/fixtures/jfif-300.jpg");
+    for bytes in [JPEG, SVG] {
+        let doc = project(Some(bytes), false);
+        for f in [Format::DocxSemantic, Format::Docx] {
+            let out = doc.manuscript().unwrap().export(f).unwrap();
+            assert_eq!(out.diagnostics.iter().filter(|d| d.code == "pictureFormat").count(), 2);
+            let pkg = Package::new(&out.bytes);
+            if bytes == JPEG {
+                assert_eq!(pkg.pictures(), 1);
+                assert_eq!(pkg.0["word/media/image1.jpeg"], JPEG);
+                assert!(pkg.xml("[Content_Types].xml").contains("image/jpeg"));
+            } else {
+                assert_eq!(pkg.pictures(), 0);
+            }
+            assert!(pkg.story().contains("red"));
+        }
+    }
+}

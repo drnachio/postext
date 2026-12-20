@@ -17,7 +17,25 @@ import zlib
 W = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
 R = '{http://schemas.openxmlformats.org/officeDocument/2006/relationships}'
 P = '{http://schemas.openxmlformats.org/package/2006/relationships}'
+WP = '{http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing}'
+DRAW = '{http://schemas.openxmlformats.org/drawingml/2006/main}'
 MAP = '{https://postext.dev/ns/docx-map/1}postextExportMap'
+
+
+def drawings(body):
+    """Compare anchored page coordinates in EMUs, paint order and shape contents."""
+    order = []
+    for shape in body.iter(WP + 'anchor'):
+        extent = shape.find(WP + 'extent')
+        props = shape.find(WP + 'docPr')
+        axes = [shape.find(WP + 'position' + axis) for axis in 'HV']
+        pos = [(a.get('relativeFrom'), int(a.findtext(WP + 'posOffset'))) for a in axes]
+        rotation = [int(a.get('rot', '0')) for a in shape.iter(DRAW + 'xfrm')]
+        order.append(dict(name=props.get('name'), alt=props.get('descr'), pos=pos,
+                          size=[int(extent.get(k)) for k in ('cx', 'cy')], rotation=rotation,
+                          z=shape.get('relativeHeight'), behind=shape.get('behindDoc'),
+                          text=''.join(t.text or '' for t in shape.iter(W + 't'))))
+    return order
 
 
 def inspect(path):
@@ -70,10 +88,12 @@ def inspect(path):
         properties = {p.get('name'): ''.join(p.itertext()) for p in xml['docProps/custom.xml']}
         return dict(parts=sorted(names), bookmarks=bookmarks, styles=styles, properties=properties,
                     text=[e.text for e in body.iter(W + 't')], counts=dict(sorted(counts.items())),
-                    map=mapping, problems=problems)
+                    map=mapping, drawings=drawings(body), problems=problems)
 
 
 def summary(key, value):
+    if key == 'drawings':
+        return len(value)
     if key == 'map':
         return dict(fields=list(value), fragments=len(value.get('fragments', [])))
     return value
@@ -102,6 +122,11 @@ def run(host, candidate, flow_only=False):
                 continue
             differences[field] += 1
             r = dict(id=key, field=field, expected=summary(field, a[field]), native=summary(field, b[field]))
+            if field == 'drawings':
+                for i, (x, y) in enumerate(zip(a[field], b[field])):
+                    if x != y:
+                        r['first'] = dict(index=i, expected=x, native=y)
+                        break
             if field == 'map':
                 r['different'] = sorted(k for k in set(a[field]) | set(b[field]) if a[field].get(k) != b[field].get(k))
                 left, right = (v[field].get('fragments', []) for v in (a, b))

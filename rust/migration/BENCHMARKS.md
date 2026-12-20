@@ -1750,3 +1750,32 @@ bytes as PNG. In a separate comparison against `31c516003`, only these
 two packages lost the invalid media part and changed the main document,
 its relationships and the media fingerprint. All 27 inputs, other parts
 and unchanged review results are stable. Retain the original controls.
+
+### Native Word pages and images
+
+Build the [Word probe](../crates/engine/examples/word_probe.rs) using
+`cargo build --locked --release --all-features -p postext-engine --example word_probe`.
+Run the probe with `--bench` and an empty `PATH` on the same saved
+inputs. The binary consumed both streams without a JS or Office host.
+It writes a package twice and compares the bytes. On the timed cases it
+performs 101 additional write, open and unchanged revision cycles.
+It checks each output byte sequence and the revision state outside
+the timed sections.
+
+| Case and design | Publish ms | Open ms | Apply ms |
+| --- | --- | --- | --- |
+| PNG plain | .492 / .600 / .657 | .136 / .180 / .201 | .0018 / .0047 / .0074 |
+| PNG book | .605 / .786 / .945 | .170 / .217 / .240 | .0022 / .0039 / .0049 |
+| PNG fixed | .362 / .430 / .514 | .191 / .224 / .256 | .0021 / .0038 / .0055 |
+| Marks plain | .453 / .527 / .624 | .114 / .149 / .179 | .0019 / .0034 / .0048 |
+| Marks book | .530 / .657 / .721 | .128 / .168 / .189 | .0020 / .0035 / .0140 |
+| Marks fixed | .321 / .416 / .462 | .169 / .211 / .237 | .0018 / .0038 / .0050 |
+
+Entries are p50 / p95 / p99. Raw [image samples](baseline/word-images-rust.json)
+and [page samples](baseline/word-pages-rust.json) retain the first layout
+and export separately. The complete processes peaked at 33,783,808 and
+13,025,280 resident bytes respectively. They include all controls, I/O
+and fonts. This is a shared host run. The native `apply` interval reuses
+the parsed `WordDocument`. The TS API accepts package bytes and parses
+them again. Include open when comparing the cost of applying a new file.
+The benchmark does not include composition in the publish samples.

@@ -402,6 +402,17 @@ impl Document {
     pub fn resources(&self) -> &[Resource] {
         &self.project.resources
     }
+    /// Localized resource type for the current edition. A direct settings
+    /// override without a catalog inherits the built-in labels. An explicit
+    /// catalog (including an empty one) always controls which types exist.
+    pub fn resource_type(&self, id: &str) -> Option<&Value> {
+        self.config()
+            .get("resourceTypes")
+            .unwrap_or_else(|| layers::resource_types(self.locale()))
+            .as_array()?
+            .iter()
+            .find(|t| t["id"] == id)
+    }
     /// Resolve a reference by id without reading the media.
     pub fn resource(&self, id: &str) -> Option<&Resource> {
         self.project.resource_map.get(id).map(|&i| &self.project.resources[i])

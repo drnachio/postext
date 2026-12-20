@@ -1,0 +1,263 @@
+//! Position editable DrawingML text boxes, native tables and images on a
+//! page-sized section. Only the anchor paragraph participates in Word flow.
+mod runs;
+mod shape;
+pub(super) mod styles;
+mod table;
+mod text;
+use super::{Result, Writer, twips};
+use crate::{
+    Fragment, Page, Rect, Snapshot, Stage,
+    runtime::Job,
+    vdt::{Decoration, DecorationSource, Image, LineRole, Object, Role},
+};
+use shape::Shape;
+use std::{collections::BTreeMap, fmt::Write};
+
+struct PageWriter<'s, 'o> {
+    writer: &'s mut Writer<'o>,
+    drawing: &'s mut usize,
+    parts: &'s mut BTreeMap<String, usize>,
+    view: &'s Snapshot,
+    page: &'s Page,
+    chapter_base: usize,
+    dpi: f64,
+    tables: Vec<(Rect, String)>,
+    foreground: Vec<Rect>,
+}
+
+fn anchor(xml: &mut String, pitch: i64, section: &str) -> Result<()> {
+    write!(
+        xml,
+        r#"<w:p><w:pPr><w:pStyle w:val="PostextAnchor"/><w:spacing w:before="0" w:after="0" w:line="{pitch}" w:lineRule="exact"/><w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr>{section}</w:pPr>"#
+    )?;
+    Ok(())
+}
+
+impl Writer<'_> {
+    pub(super) fn pages(&mut self, volumes: &[Snapshot], job: &mut Job<'_>) -> Result<()> {
+        let mut drawing = 0;
+        let mut parts = BTreeMap::new();
+        let mut chapter_base = 0;
+        let mut count = 0;
+        let total = volumes.iter().map(Snapshot::page_count).sum();
+        if total == 0 {
+            return Err(crate::Error::Configuration("a Word facsimile needs a composed page".into()));
+        }
+        self.body.push_str("<w:body>");
+        for view in volumes {
+            let dpi = view.styles().page.dpi;
+            for page in view.pages() {
+                job.cancel.check()?;
+                count += 1;
+                PageWriter {
+                    writer: self,
+                    drawing: &mut drawing,
+                    parts: &mut parts,
+                    view,
+                    page,
+                    chapter_base,
+                    dpi,
+                    tables: vec![],
+                    foreground: vec![],
+                }
+                .place(count == total, job)?;
+                job.send(Stage::Export, count, Some(total))?;
+            }
+            chapter_base += view.document().chapter_count();
+        }
+        Ok(())
+    }
+}
+impl PageWriter<'_, '_> {
+    fn place(&mut self, last: bool, job: &Job<'_>) -> Result<()> {
+        let w = twips(self.page.bounds.width, self.dpi);
+        let h = twips(self.page.bounds.height, self.dpi);
+        if !(1..=31680).contains(&w) || !(1..=31680).contains(&h) {
+            return Err(crate::Error::Unsupported("page dimensions outside Word's 22 inch limit".into()));
+        }
+        let landscape = if w > h { r#" w:orient="landscape""# } else { "" };
+        let section = format!(
+            r#"<w:sectPr><w:pgSz w:w="{w}" w:h="{h}"{landscape}/><w:pgMar w:top="0" w:right="0" w:bottom="0" w:left="0" w:header="0" w:footer="0" w:gutter="0"/><w:cols w:space="0"/><w:docGrid w:linePitch="20"/></w:sectPr>"#
+        );
+        let has_table = self.page.tables().next().is_some();
+        anchor(&mut self.writer.body, 20, if last || has_table { "" } else { &section })?;
+        if self.page.background != crate::Color::WHITE && self.page.background.a > 0 {
+            self.shape(self.page.bounds, 0., Shape::Box { color: self.page.background, border: None, radius: 0. })?;
+        }
+        for (i, f) in self.page.fragments.iter().enumerate() {
+            job.cancel.check()?;
+            let next = self.page.fragments.get(i + 1).filter(|n| n.column == f.column).map(|n| n.bounds.y);
+            self.fragment(f, next)?;
+        }
+        self.decorations()?;
+        self.writer.body.push_str("</w:p>");
+        if has_table {
+            let mut cursor = 20;
+            self.tables.sort_by(|a, b| a.0.y.total_cmp(&b.0.y));
+            for (r, table) in &self.tables {
+                let gap = twips(r.y, self.dpi) - cursor;
+                if gap >= 20 {
+                    anchor(&mut self.writer.body, gap, "")?;
+                    self.writer.body.push_str("</w:p>");
+                }
+                self.writer.body.push_str(table);
+                cursor = twips(r.bottom(), self.dpi);
+            }
+            anchor(&mut self.writer.body, 20, if last { "" } else { &section })?;
+            self.writer.body.push_str("</w:p>");
+        }
+        if last {
+            self.writer.body.push_str(&section);
+        }
+        Ok(())
+    }
+
+    fn decorations(&mut self) -> Result<()> {
+        let page = self.page;
+        let entries = || page.decorations.iter().zip(page.decoration_sources.iter());
+        for (d, source) in entries() {
+            if matches!(source, DecorationSource::NoteRule | DecorationSource::ColumnRule)
+                && let Decoration::Fill(r, c) = d
+            {
+                self.rule(*r, *c)?;
+            }
+        }
+        let styles = self.view.styles();
+        for header in [true, false] {
+            let role = if header { "header" } else { "footer" };
+            let mut placed = entries()
+                .filter(|(_, s)| {
+                    if header {
+                        matches!(s, DecorationSource::Header(_))
+                    } else {
+                        matches!(s, DecorationSource::Footer(_))
+                    }
+                })
+                .peekable();
+            for slot in crate::layout::furniture::slots(styles, page, header) {
+                let expected = &slot.definition["kind"];
+                if placed.peek().is_some_and(|(d, s)| {
+                    **s == slot.source
+                        && match d {
+                            Decoration::Text(_) => expected == "text",
+                            Decoration::Fill(..) => expected == "rule",
+                            Decoration::Image(_) => expected == "image",
+                        }
+                }) {
+                    let (d, _) = placed.next().unwrap();
+                    self.decoration(d, role)?;
+                } else if expected == "text" && page.role != crate::vdt::PageRole::Blank {
+                    let v = slot.definition;
+                    let font = styles.body.overlay(v, &styles.page)?;
+                    let height = font.text.size * v["lineHeight"].as_f64().unwrap_or(1.2).clamp(0.1, 10.);
+                    let mut r = slot.bounds(0., height);
+                    let slack = self.dpi / 36.;
+                    r.x -= slack;
+                    r.width = 2. * slack;
+                    let pitch = twips(height, self.dpi).clamp(20, 31680);
+                    r.height = (pitch + 60.min(pitch / 2 - 1)) as f64 * self.dpi / 1440.;
+                    let mut xml = text::paragraph(
+                        if header { "RunningHead" } else { "Folio" },
+                        pitch,
+                        false,
+                        "left",
+                        [40, 0, 0],
+                        0,
+                    )?;
+                    xml.push_str("</w:p>");
+                    self.shape(r, 0., Shape::Text { role, xml: &xml, vertical: false })?;
+                }
+            }
+            for (d, _) in placed {
+                self.decoration(d, role)?;
+            }
+        }
+        Ok(())
+    }
+    fn decoration(&mut self, d: &Decoration, role: &str) -> Result<()> {
+        match d {
+            Decoration::Fill(r, c) => self.rule(*r, *c)?,
+            Decoration::Text(l) => self.text_box(None, std::slice::from_ref(l), role, l.bounds, None)?,
+            Decoration::Image(img) => self.image(img)?,
+        }
+        Ok(())
+    }
+    fn image(&mut self, img: &Image) -> Result<()> {
+        let Some(picture) =
+            self.writer.picture(self.view.document(), Some(self.view), img, self.dpi, Some(self.page.index))?
+        else {
+            return Ok(());
+        };
+        let alt = if img.decorative { "" } else { &img.alt };
+        let dims = self.start_anchor("picture", img.bounds, alt, false)?;
+        picture.graphic(
+            &mut self.writer.body,
+            *self.drawing,
+            img.file.as_deref().unwrap_or(&img.id),
+            Some(alt),
+            dims,
+            img.crop,
+        )?;
+        self.end_anchor();
+        Ok(())
+    }
+    fn fragment(&mut self, f: &Fragment, next: Option<f64>) -> Result<()> {
+        if let Some(c) = &f.callout {
+            self.shape(f.bounds, 0., Shape::Box { color: c.background, border: c.border, radius: 0. })?;
+            for &(area, color) in c.highlights.iter() {
+                self.shape(area, 0., Shape::Box { color, border: None, radius: 0. })?;
+            }
+            if let Some((r, color)) = c.stripe {
+                self.shape(r, 0., Shape::Box { color, border: None, radius: 0. })?;
+            }
+            self.text_box(None, &c.header, "callout", c.body, None)?;
+        }
+        match f.object.as_deref() {
+            Some(Object::Table(t)) => self.table(f, t)?,
+            Some(Object::Image(img)) => self.image(img)?,
+            Some(Object::Vector { bounds, svg, alt }) => self.image(&Image {
+                id: "illustration".into(),
+                file: None,
+                svg: Some(svg.clone()),
+                bounds: *bounds,
+                alt: alt.clone(),
+                decorative: false,
+                crop: None,
+                intrinsic: None,
+            })?,
+            None => {}
+        }
+        let mut lines = f.lines.as_ref();
+        while let Some(first) = lines.first() {
+            let n = lines.iter().take_while(|l| l.role == first.role).count();
+            let (group, rest) = lines.split_at(n);
+            lines = rest;
+            let role = match first.role {
+                LineRole::Marker => "marker",
+                LineRole::Caption => "caption",
+                LineRole::Cell(_, _) => continue,
+                LineRole::Annotation => "label",
+                _ => match f.role {
+                    Role::Heading(_) => "heading",
+                    Role::ListItem(_) => "list",
+                    Role::Quote => "quote",
+                    Role::Note(_) => "footnote",
+                    Role::Code => "code",
+                    Role::Callout => "callout",
+                    _ => "body",
+                },
+            };
+            let bounds = if role == "marker" {
+                let size = first.line.runs.first().map_or(first.line.height, |r| r.size);
+                Rect { width: 0.55 * size * first.text().encode_utf16().count() as f64, ..first.bounds }
+            } else if role == "caption" {
+                group.iter().fold(first.bounds, |r, l| r.union(l.bounds))
+            } else {
+                f.bounds
+            };
+            self.text_box(Some(f), group, role, bounds, next)?;
+        }
+        Ok(())
+    }
+}
