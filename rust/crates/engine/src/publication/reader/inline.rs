@@ -108,7 +108,23 @@ impl Reader<'_> {
         hard: bool,
     ) -> Result<()> {
         let mut marks = breaks.iter().peekable();
+        let read = self.book.items[i].read;
+        let mut written = 0;
+        let mut continued = false;
+        if let Some(cap) = read.initial()
+            && read.text.is_some_and(|value| std::ptr::eq(value, t))
+        {
+            while let Some(&&(0, page)) = marks.peek() {
+                self.page_mark(out, page)?;
+                marks.next();
+            }
+            continued = self.opening(out, i, t, cap)?;
+            written = cap.exchange_plain.end;
+        }
         for (k, (span, text)) in t.runs().enumerate() {
+            if written != 0 && span.range.end <= written {
+                continue;
+            }
             while let Some(&&(at, page)) = marks.peek()
                 && at <= span.range.start
             {
@@ -119,13 +135,14 @@ impl Reader<'_> {
             if self.unit.is_some() && self.exercise_span(out, i, k, t, text)? {
                 continue;
             }
-            let link = self.open_link(out, i, k, span, true)?;
+            let link = (continued && k == 0) || self.open_link(out, i, k, span, true)?;
             let note = link && matches!(span.role, Inline::Footnote(_));
             if note {
                 out.push_str("<sup>")
             }
-            let mut start = 0;
-            let mut unit = span.range.start;
+            let mut unit = span.range.start.max(written);
+            let mut start =
+                if unit == span.range.start { 0 } else { super::opening::byte(text, unit - span.range.start)? };
             while let Some(&&(at, page)) = marks.peek()
                 && at < span.range.end
             {

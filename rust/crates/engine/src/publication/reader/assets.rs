@@ -19,7 +19,7 @@ pub(super) struct Assets {
     pub has_pictures: bool,
     pub has_alt: bool,
 }
-fn family(s: &str) -> String {
+pub(super) fn family(s: &str) -> String {
     // A quoted CSS string must not be able to close an HTML style tag.
     let mut out = String::new();
     for c in s.chars() {
@@ -185,6 +185,29 @@ impl Assets {
                 }
             }
             css.push_str(include_str!("flow.css"));
+            if book.items.iter().any(|item| item.read.initial().is_some()) {
+                css.push_str(include_str!("opening.css"));
+                // A span can hold several letters, a quote and an anchor.
+                // Some readers parse initial-letter but apply it only to
+                // ::first-letter. Use one float for the exact shaped range.
+                let raised = book
+                    .items
+                    .iter()
+                    .filter_map(|item| item.read.initial())
+                    .filter(|cap| cap.lines > cap.sink)
+                    .map(|cap| (cap.lines, cap.sink))
+                    .collect::<BTreeSet<_>>();
+                for (lines, sink) in raised {
+                    // The fallback occupies .85 em plus a .05 em top inset.
+                    let lift = (lines - sink) as f64 * 0.9;
+                    writeln!(
+                        css,
+                        ".pt-rise-{lines}-{sink}{{padding-top:{}em}}.pt-rise-{lines}-{sink} .pt-dropcap{{margin-top:{}em}}",
+                        N(lift * 1.25),
+                        N(0.05 - lift / lines as f64)
+                    )?;
+                }
+            }
             let body = &styles.body.text;
             writeln!(
                 css,

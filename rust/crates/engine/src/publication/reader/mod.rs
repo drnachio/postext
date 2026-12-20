@@ -8,6 +8,7 @@ mod fixed;
 mod flow;
 mod inline;
 mod nav;
+mod opening;
 
 use super::{
     ExportOptions, Format,

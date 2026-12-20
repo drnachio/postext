@@ -300,3 +300,71 @@ fn two_lists_keep_their_own_ids_and_link_to_the_same_heads_across_chapters() {
         }
     }
 }
+
+#[test]
+fn the_detached_letter_and_its_body_reconstitute_the_manuscript_once() {
+    let extra = " near the river. We waited at the gate for a train. ".repeat(24);
+    for (first, expected, mode) in [
+        ("[Riverside](https://example.net/) was", "Riverside was", "hang"),
+        ("A small child stood", "A small child stood", "with-cap"),
+        ("A\u{00a0}red flag waved", "A\u{00a0}red flag waved", "with-cap"),
+        ("«Inside the cover was", "«Inside the cover was", "text"),
+        ("“Open the door,” he said", "“Open the door,” he said", "hang"),
+        ("«A young child was", "«A young child was", "text"),
+        ("A\u{301}lvaro waited", "A\u{301}lvaro waited", "with-cap"),
+        ("天地玄黄", "天地玄黄", "with-cap"),
+    ] {
+        let config = json!({"layout":{"layoutType":"single"},
+            "paragraphStyles":[{"id":"intro","fontFamily":"EB Garamond",
+              "dropCap":{"lines":3,"sink":2,"punctuation":mode,"italic":true,"color":{"hex":"#852315"}}}],
+            "page":{"width":{"value":255,"unit":"pt"},"height":{"value":315,"unit":"pt"}},
+            "bodyText":{"textAlign":"left","hyphenation":{"enabled":false}}});
+        let v = compose(&[&format!(":::paragraphs{{style=intro}}\n{first}{extra}\n:::")], config);
+        assert!(v.page_count() > 1);
+        for fmt in [Format::Epub, Format::EpubFixed] {
+            let content = archive(&v, fmt);
+            let mut styled = 0;
+            let mut encoded = 0;
+            for (file, bytes) in &content {
+                if !file.ends_with(".xhtml") || file.ends_with("nav.xhtml") {
+                    continue;
+                }
+                let doc = xml(bytes);
+                for p in doc.descendants().filter(|x| x.has_tag_name("p")) {
+                    let text = p.descendants().filter(|x| x.is_text()).filter_map(|x| x.text()).collect::<String>();
+                    if text.starts_with(expected) {
+                        encoded += 1;
+                    }
+                    for tag in p.descendants().filter(|x| x.attribute("class") == Some("pt-dropcap pt-dropcap-3-2")) {
+                        styled += 1;
+                        let style = tag.attribute("style").unwrap();
+                        assert!(style.contains("font-style:italic") && style.to_lowercase().contains("#852315"));
+                    }
+                    if first.starts_with('[') && text.starts_with(expected) {
+                        let link = p
+                            .descendants()
+                            .filter(|x| x.attribute("href") == Some("https://example.net/"))
+                            .flat_map(|x| x.descendants())
+                            .filter(|x| x.is_text())
+                            .filter_map(|x| x.text())
+                            .collect::<String>();
+                        assert_eq!(link, "Riverside");
+                    }
+                }
+            }
+            assert_eq!(encoded, 1, "{fmt:?}, {first}");
+            assert_eq!(styled, usize::from(fmt == Format::Epub));
+        }
+    }
+}
+
+#[test]
+fn an_unavailable_initial_never_changes_the_reader_stylesheet() {
+    let v = compose(
+        &[":::paragraphs{style=intro}\nA\n:::"],
+        json!({
+        "paragraphStyles":[{"id":"intro","dropCap":{"lines":3}}]}),
+    );
+    let bytes = v.export(Format::HtmlReflowable).unwrap().bytes;
+    assert!(!String::from_utf8(bytes).unwrap().contains("pt-dropcap"));
+}

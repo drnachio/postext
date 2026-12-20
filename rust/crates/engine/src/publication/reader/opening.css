@@ -1,0 +1,4 @@
+.pt-has-dropcap{text-indent:0;display:flow-root}
+.pt-has-dropcap::after{content:"";display:block;clear:both}
+.pt-dropcap{float:left;float:inline-start;line-height:.85;margin:.05em .1em 0 0;text-indent:0}
+[dir="rtl"] .pt-dropcap{float:right;margin:.05em 0 0 .1em}

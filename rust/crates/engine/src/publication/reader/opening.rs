@@ -1,0 +1,127 @@
+//! The styled range belongs to the original paragraph. It can cross
+//! inline marks. Keep one float and the original source order instead
+//! of rebuilding the first word from a sequence of painted lines.
+use super::{N, Reader, Xml, assets::family, inline::marked};
+use crate::{Error, Initial, Result, markup::Text, source::byte_of};
+use std::fmt::Write;
+use std::ops::Range;
+
+pub(super) fn byte(text: &str, units: usize) -> Result<usize> {
+    byte_of(text, units).ok_or(Error::InvalidPosition)
+}
+
+impl Reader<'_> {
+    fn cap_tag(&self, out: &mut String, cap: &Initial) -> Result<()> {
+        let run = cap.letter.runs.first().ok_or(Error::InvalidPosition)?;
+        let face = self.book.view.fonts().get(run.font).ok_or(Error::InvalidPosition)?;
+        let name = family(&face.descriptor().family);
+        write!(
+            out,
+            r#"<span class="pt-dropcap pt-dropcap-{}-{}" style="font-family:&quot;{}&quot;;font-weight:{};font-size:{}em;color:{};"#,
+            cap.lines,
+            cap.sink,
+            Xml(&name),
+            run.weight,
+            N(cap.lines as f64 * 1.25),
+            run.color.hex()
+        )?;
+        if run.italic {
+            out.push_str("font-style:italic;")
+        }
+        out.push_str("\">");
+        Ok(())
+    }
+
+    // Only the prefix can precede the letter. Emit source slices covered
+    // by each run, so a change of emphasis does not create two initials.
+    fn marked_range(&self, out: &mut String, i: usize, t: &Text, range: Range<usize>, outer: bool) -> Result<()> {
+        if range.is_empty() {
+            return Ok(());
+        }
+        for (k, (span, text)) in t.runs().enumerate() {
+            if span.range.start >= range.end {
+                break;
+            }
+            if span.range.end <= range.start {
+                continue;
+            }
+            let a = byte(text, range.start.saturating_sub(span.range.start))?;
+            let b = byte(text, range.end.min(span.range.end) - span.range.start)?;
+            let link = !outer && self.open_link(out, i, k, span, true)?;
+            marked(out, span, &text[a..b], true)?;
+            if link {
+                out.push_str("</a>");
+            }
+        }
+        Ok(())
+    }
+
+    /// Return whether the first Markdown link continues into the body.
+    pub(super) fn opening(&self, out: &mut String, i: usize, t: &Text, cap: &Initial) -> Result<bool> {
+        let range = &cap.exchange_plain;
+        let outer = if let Some(first) = t.spans.first().filter(|s| s.range.end > range.end) {
+            self.open_link(out, i, 0, first, true)?
+        } else {
+            false
+        };
+        self.marked_range(out, i, t, 0..range.start, outer)?;
+        self.cap_tag(out, cap)?;
+        self.marked_range(out, i, t, range.clone(), outer)?;
+        out.push_str("</span>");
+        Ok(outer)
+    }
+}
+/// A slice of a physical line in the selectable layer. A punctuation
+/// prefix can precede the initial in the DOM while occupying a different
+/// position in the text layer and in the original SVG.
+pub(super) struct Piece<'a> {
+    pub line: &'a crate::PlacedLine,
+    pub range: Range<usize>,
+    pub bounds: crate::Rect,
+    pub after: &'a str,
+}
+impl<'a> From<&'a crate::PlacedLine> for Piece<'a> {
+    fn from(line: &'a crate::PlacedLine) -> Self {
+        Self {
+            line,
+            range: 0..line.text().len(),
+            bounds: line.advance_bounds(),
+            after: if line.role.is_text() && line.role != crate::vdt::LineRole::Body { "" } else { "\n" },
+        }
+    }
+}
+impl<'a> Piece<'a> {
+    pub fn split(f: &'a crate::Fragment) -> Option<(Self, Self)> {
+        let cap = f.opening.as_deref()?.initial.as_ref()?;
+        let n = cap.exchange_plain.start;
+        if n == 0 {
+            return None;
+        }
+        let prefix = &cap.word[..byte_of(&cap.word, n)?];
+        let body = f.lines.iter().find(|l| l.role == crate::vdt::LineRole::Body)?;
+        if !body.text().starts_with(prefix) {
+            return None;
+        }
+        let part = |lead: bool| {
+            let mut s = Piece::from(body);
+            if lead {
+                s.range.end = prefix.len();
+                s.after = "";
+            } else {
+                s.range.start = prefix.len();
+            }
+            let mut min = f64::INFINITY;
+            let mut max = f64::NEG_INFINITY;
+            for g in body.line.glyphs.iter().filter(|g| ((g.cluster as usize) < n) == lead) {
+                min = min.min(g.pen);
+                max = max.max(g.pen + g.advance);
+            }
+            if min <= max {
+                s.bounds.x = body.origin().x + min;
+                s.bounds.width = max - min;
+            }
+            s
+        };
+        Some((part(true), part(false)))
+    }
+}

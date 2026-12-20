@@ -22,6 +22,22 @@ pub struct ReadingItem<'a> {
     pub text: Option<&'a Text>,
 }
 impl<'a> ReadingItem<'a> {
+    /// Detached opening of this logical paragraph, if one was placed.
+    pub fn initial(self) -> Option<&'a crate::Initial> {
+        self.first.opening.as_deref()?.initial.as_ref()
+    }
+
+    /// Whitespace consumed by the first indent after a one-word initial.
+    /// No separator is invented at an ideographic word boundary.
+    pub fn initial_separator(self) -> &'a str {
+        let Some(cap) = self.initial() else { return "" };
+        if cap.word_rest != cap.exchange_plain.start {
+            return "";
+        }
+        let Some(rest) = self.text.and_then(|t| t.value.strip_prefix(&*cap.word)) else { return "" };
+        &rest[..rest.len() - rest.trim_start().len()]
+    }
+
     /// Resolve a line against its own text run index. Plain cells and
     /// markers carry no inline markup, even when a caption has links.
     pub fn line_text(self, role: super::LineRole) -> Option<&'a Text> {

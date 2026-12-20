@@ -1,7 +1,7 @@
 use super::super::{ExportOptions, svg};
-use super::{N, Reader, Xml, inline::marked};
+use super::{N, Reader, Xml, inline::marked, opening::Piece};
 use crate::{
-    Page, PlacedLine, Result, WritingMode,
+    Page, Result, WritingMode,
     runtime::Job,
     vdt::{LineRole, Object, Role},
 };
@@ -20,12 +20,12 @@ impl Reader<'_> {
         out: &mut String,
         i: usize,
         p: &Page,
-        line: &PlacedLine,
+        piece: Piece<'_>,
         seen: &mut BTreeSet<(usize, usize)>,
     ) -> Result<()> {
+        let Piece { line, range, bounds: r, after } = piece;
         let l = &line.line;
         let item = &self.book.items[i];
-        let r = line.advance_bounds();
         let x = |n: f64| N(100. * n / p.bounds.width);
         let y = |n: f64| N(100. * n / p.bounds.height);
         let dir = if l.rtl { "rtl" } else { "ltr" };
@@ -56,7 +56,7 @@ impl Reader<'_> {
         {
             let mut runs: Vec<_> = l.runs.iter().collect();
             runs.sort_by_key(|r| r.text.start);
-            let mut start = 0;
+            let mut start = range.start;
             let mut k = 0;
             while k < runs.len() {
                 let a = runs[k];
@@ -66,6 +66,10 @@ impl Reader<'_> {
                     end = runs[k].text.end;
                     k += 1
                 }
+                if a.text.start >= range.end {
+                    break;
+                }
+                end = end.min(range.end);
                 if end <= start {
                     continue;
                 }
@@ -94,11 +98,15 @@ impl Reader<'_> {
                 }
                 start = end;
             }
-            write!(out, "{}", Xml(&l.text[start..]))?
+            write!(out, "{}", Xml(&l.text[start..range.end]))?
         } else {
-            write!(out, "{}", Xml(line.text()))?
+            write!(out, "{}", Xml(&line.text()[range]))?
         }
-        out.push_str("</span>\n");
+        out.push_str("</span>");
+        if line.role == LineRole::Initial {
+            write!(out, "{}", Xml(item.read.initial_separator()))?;
+        }
+        out.push_str(after);
         Ok(())
     }
     pub(super) fn sheet(
@@ -195,7 +203,7 @@ impl Reader<'_> {
                                     )?;
                                 }
                                 for l in &f.lines[c.lines.clone()] {
-                                    self.line_copy(out, i, p, l, &mut seen)?
+                                    self.line_copy(out, i, p, l.into(), &mut seen)?
                                 }
                                 write!(out, "</{name}>")?
                             }
@@ -210,15 +218,24 @@ impl Reader<'_> {
                 && f.first_line == 0
             {
                 for header in frame.header.iter() {
-                    self.line_copy(out, i, p, header, &mut seen)?;
+                    self.line_copy(out, i, p, header.into(), &mut seen)?;
                 }
             }
             let linked = f.contents_entry().is_some() && self.contents_link(out, i)?;
+            let mut tail = if let Some((prefix, rest)) = Piece::split(f) {
+                self.line_copy(out, i, p, prefix, &mut seen)?;
+                Some(rest)
+            } else {
+                None
+            };
             for l in f.lines.iter() {
                 if matches!(l.role, LineRole::Cell(..)) || (f.role == Role::Code && l.role == LineRole::Marker) {
                     continue;
                 }
-                self.line_copy(out, i, p, l, &mut seen)?;
+                let piece = if l.role == LineRole::Body { tail.take().unwrap_or_else(|| l.into()) } else { l.into() };
+                if !piece.range.is_empty() || l.text().is_empty() {
+                    self.line_copy(out, i, p, piece, &mut seen)?;
+                }
             }
             if linked {
                 out.push_str("</a>");
