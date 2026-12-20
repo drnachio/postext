@@ -87,6 +87,12 @@ fn line(view: &Snapshot, owner: Option<&Fragment>, placed: &PlacedLine, glyphs: 
         "baseline":placed.baseline(),"writing":mode(l.writing),"rtl":l.rtl,
         "hyphenated":l.hyphenated,"overfull":l.overfull,"spaceRatio":l.space_ratio,"tracking":l.tracking,
         "letterSpacing":l.letter_spacing,"glyphCount":l.glyphs.len()});
+    if let Some(task) = placed.task_box() {
+        value["taskBox"] = json!({
+            "checked":task.checked,"color":color(task.color),"bounds":rect(task.bounds),
+            "stroke":task.stroke,"outline":rect(task.outline()),"tick":task.tick().map(|points|points.map(point))
+        });
+    }
     if let LineRole::Cell(row, column) = placed.role {
         value["cell"] = json!([row, column]);
     }

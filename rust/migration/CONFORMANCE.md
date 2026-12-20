@@ -4041,3 +4041,19 @@ native PNG, the largest channel difference is 59 for MuPDF and 206
 for Poppler. Mean absolute differences range from 1.50 to 3.81 and
 10.24 to 27.21 channel levels respectively. Retain the first failed
 extraction and its resolution in [decision 100](DECISIONS.md#100--make-pdf-task-labels-searchable-as-well-as-visible).
+
+### Task labels across session adapters (#2450, #2481)
+
+The [session suite](session-diff.mjs) with `--idml-import --browser`
+now compares 72 sessions, 616 replies and 3,600,850 binary bytes
+per host. The Node addon, standalone WASM, Python shared library,
+Chromium and Web Worker agree. The new transcript requires a drawn
+empty and checked label to have zero glyphs. It checks the geometry
+with and without detailed glyph data, edits a source bracket, then
+compares the actual PDF and SVG bytes. The last two labels are both
+checked. Native protocol tests also verify the color and dimensions
+through a single-line request.
+
+The separate `captured_idml_marks` test passed after verifying all
+433 distinct input operations against both host captures and the
+existing [digest](baseline/idml/marks.json).

@@ -78,7 +78,12 @@ const spreadDesign={
 data.across='::::page{template=p spread topic="🦉"}\n:::frame{slot=band}\nA line on both pages.\n:::\n::::';
 data.sample='A :swatch{color=#18ac size=8pt border=none} B';
 const bandStart=data.across.indexOf('A line');
+data.tasks='- [ ] Record the tide\n- [x] Check the time';
+data.done='x';
 const cases={
+  tasks:[font,[{op:'open',config},'tasks'],compose,first,
+    [{op:'page',page:0}],[{...edit,start:3,end:4},'done'],first,
+    [{op:'export',format:'pdf',pdf:proof}],[{op:'export',format:'svg'}]],
   across:[font,[{op:'open',config:spreadDesign},'across'],compose,
     [{op:'page',page:1,glyphs:true}],[{op:'page',page:2,glyphs:true}],
     [{op:'select',fromPage:2,toPage:3,selections:[{
@@ -173,7 +178,18 @@ const admission=flags.includes('--idml-import')?await import('./idml/session-cas
 admission?.addImports(data,cases,font,header);
 const suite={cases,inputs:Object.fromEntries(Object.entries(data).map(([k,v])=>[k,Buffer.from(v).toString('base64')]))};
 const reference=replay(addon,suite);
+const taskLines=value=>value.fragments.flatMap(f=>f.lines).filter(l=>l.role==='marker');
+const initial=taskLines(reference.tasks[3]);
+assert.deepEqual(initial.map(l=>[l.text,l.glyphCount,l.taskBox.checked]),[['☐',0,false],['☑',0,true]]);
+assert.equal(initial[0].taskBox.tick,null);
+assert.equal(initial[1].taskBox.tick.length,3);
+assert.deepEqual(taskLines(reference.tasks[4]).map(l=>l.taskBox),initial.map(l=>l.taskBox));
+assert.deepEqual(taskLines(reference.tasks[6]).map(l=>l.taskBox.checked),[true,true]);
 const decode=item=>Buffer.from(item.base64,'base64');
+const labelPdf=decode(reference.tasks[7]);
+assert.ok(labelPdf.includes('/Subtype /Type3 '));
+assert.ok(labelPdf.includes('<02> <2611>'));
+assert.equal(decode(reference.tasks[8]).toString().match(/aria-label="☑"/g)?.length,2);
 admission?.checkImports(reference,data,decode);
 const cross=reference.across;
 assert.equal(cross[2].pages,3);

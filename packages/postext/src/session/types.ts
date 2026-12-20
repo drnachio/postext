@@ -218,8 +218,20 @@ export interface Run {
   strike: boolean;
   ink: Rect | null;
 }
+/** Upright paths in the fragment's coordinates. The tick has round caps and joins. */
+export interface TaskBox {
+  checked: boolean;
+  color: Color;
+  bounds: Rect;
+  stroke: number;
+  /** Centerline of the inset outline. */
+  outline: Rect;
+  tick: readonly [Point, Point, Point] | null;
+}
 export interface Line {
   role: string;
+  /** Present on a drawn task label even if glyphs were not requested. */
+  taskBox?: TaskBox;
   /** Zero-based logical position of a table cell. */
   cell?: readonly [row: number, column: number];
   text: string;

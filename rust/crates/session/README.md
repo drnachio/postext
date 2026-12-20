@@ -349,6 +349,13 @@ delimiters. A generated line or a resource field has no such chapter
 range. Use the local glyph offsets and the owning object there. Only
 the explicit equation request materializes MathML.
 
+A drawn task marker has a `taskBox` with RGBA color, outer bounds,
+outline centerline, stroke width and an optional three-point tick.
+Apply the enclosing fragment transform and the facing-page offset.
+The line carries the checkbox character as text and has no glyphs.
+Explicit character markers have ordinary glyph runs. A protocol 1
+client can still read the text from older binaries.
+
 `letterSpacing` is separate from justification tracking. On table lines,
 `cell` holds the logical row and column. The table retains its stroke,
 stroke width and rule pattern. Booktabs rectangles are in paint order.

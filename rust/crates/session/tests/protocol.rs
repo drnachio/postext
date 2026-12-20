@@ -628,3 +628,43 @@ fn selected_ink_on_the_facing_page_preserves_the_owner_address() {
     let blank = json(&mut h, json!({"op":"page","page":0}), &[]);
     assert!(blank.get("composed").is_none());
 }
+
+#[test]
+fn task_geometry_is_available_without_a_glyph_dump_and_tracks_edits() {
+    let mut h = Host::default();
+    json(&mut h, json!({"op":"font","family":"EB Garamond"}), ROMAN);
+    json(
+        &mut h,
+        json!({"op":"open","config":{
+            "layout":{"layoutType":"single"},
+            "unorderedLists":{"fontWeight":700,"color":{"model":"hex","hex":"#234896"}}
+        }}),
+        b"- [ ] Check the tide",
+    );
+    json(&mut h, json!({"op":"compose"}), &[]);
+    let page = json(&mut h, json!({"op":"page","page":0}), &[]);
+    let lines = page["fragments"][0]["lines"].as_array().unwrap();
+    let marker = lines.iter().position(|v| v["role"] == "marker").unwrap();
+    assert!(lines.iter().filter(|v| v["role"] == "body").all(|v| v.get("taskBox").is_none()));
+    let m = &lines[marker];
+    assert!(m.get("runs").is_none());
+    assert_eq!(m["text"], "☐");
+    assert_eq!(m["glyphCount"], 0);
+    let task = &m["taskBox"];
+    assert_eq!(task["checked"], false);
+    assert_eq!(task["color"], json!([35, 72, 150, 255]));
+    assert_eq!(task["tick"], Value::Null);
+    let x = task["bounds"][0].as_f64().unwrap();
+    let width = task["bounds"][2].as_f64().unwrap();
+    assert!((task["stroke"].as_f64().unwrap() - width * 0.1).abs() < 1e-6);
+    assert!((task["outline"][0].as_f64().unwrap() - x - width * 0.05).abs() < 1e-6);
+    json(&mut h, json!({"op":"edit","revision":0,"chapter":0,"start":3,"end":4,"unit":"utf16"}), b"x");
+    let line = json(&mut h, json!({"op":"line","page":0,"fragment":0,"line":marker,"glyphs":true}), &[]);
+    assert_eq!(line["glyphs"], json!([]));
+    assert_eq!(line["text"], "☑");
+    assert_eq!(line["taskBox"]["checked"], true);
+    assert_eq!(line["taskBox"]["bounds"], task["bounds"]);
+    let tick = line["taskBox"]["tick"].as_array().unwrap();
+    assert_eq!(tick.len(), 3);
+    assert!((tick[2][0].as_f64().unwrap() - x - width * 0.78).abs() < 1e-6);
+}
