@@ -1874,3 +1874,12 @@ explicit units. The original pages keep their coordinates in points.
 identifiers to edition keys and expressions. A missing condition
 receives a local name for preview only. The inferred axes and variants
 reflect the original declarations.
+
+`plan.styles(cancel)?` returns effective paragraph mappings and the
+project styles that would represent them. A named source style used
+at different sizes can yield several project styles. Inspect the
+`reason` alongside the `target` and paragraph count. Findings describe
+the differences the style pass has detected, such as a rule or shading
+the target cannot carry. A layout can introduce further styles from
+page artwork. Palette values distinguish process channels, spot ink
+alternates, tints and display previews.

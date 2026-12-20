@@ -113,7 +113,7 @@ fn cmyk(space: ColorSpace, v: &[f64]) -> Option<[f64; 4]> {
     }
     v.first_chunk().copied()
 }
-fn process(rgb: [f64; 3]) -> [f64; 4] {
+pub(in super::super) fn process(rgb: [f64; 3]) -> [f64; 4] {
     let [r, g, b] = rgb.map(|v| v.clamp(0., 255.) / 255.);
     let k = 1. - r.max(g).max(b);
     if k >= 1. {

@@ -2,9 +2,12 @@
 //! publication. Inspect [Plan] before deciding whether to preserve the
 //! page designs or to reflow the stories.
 mod editions;
+mod looks;
+mod palette;
 mod plan;
 mod report;
 mod setup;
+mod style;
 mod threads;
 use super::{
     CancellationToken, Document, Result, checkpoint,
@@ -17,6 +20,7 @@ pub use report::{Finding, Severity};
 use serde::Serialize;
 use serde_json::{Map, Value, json};
 pub use setup::Setup;
+pub use style::{StyleMapping, StylePreview};
 
 /// Requested or selected strategy for the converted book.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]

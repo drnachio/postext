@@ -15,6 +15,10 @@ MODES = {"auto": {}, "flow": {"layout": "flow"}, "pages": {"layout": "pages"},
                         pasteboard="include", nonPrinting="include", trackedChanges="reject", masterItems=True)}
 PLAN = {"unplacedStories", "continuedParagraphs", "textOnPath", "threadEdited"}
 
+STYLES = {"bodyText", "headings", "headingStyles", "paragraphStyles", "unorderedLists", "orderedLists"}
+TYPOGRAPHY = set("""paragraphRules paragraphShading paragraphBorder spanColumns lastLineIndent
+glyphScaling openTypeFeatures alignToSpine lastLineAlignment bodyIndent hyphenationSettings headingAlignment
+quoteType bulletGlyph bulletCharacters numberFormat numberingExpression listType localOverrides""".split())
 SETUP = {"page", "layout", "variables", "conditions", "direction"}
 MEASURES = {"mixedPageSizes", "mixedMarginsComposed", "mixedMargins", "bleed", "slug",
             "baselineGrid", "masterItemsOff", "verticalStoryInFlow"}
@@ -76,6 +80,20 @@ def authored(folder, delivery):
 
 
 def fields(stage, record, *, plan_only=False):
+    if stage == "styles":
+        report = record if plan_only else record["report"]
+        config = {k: v for k, v in record["config"].items() if k in STYLES}
+        # Only styles inferred from text have a mapping. The complete comparison
+        # also covers heading designs generated during artwork placement.
+        if not plan_only and "headingStyles" in config:
+            mapped = [x for x in config.pop("headingStyles")
+                      if any(row["target"].endswith(f" (heading style {x['id']})")
+                             for row in report["styles"])]
+            if mapped:
+                config["headingStyles"] = mapped
+        return dict(config=config,
+                    styles=report["styles"],
+                    findings=[f for f in report["findings"] if f["id"] in TYPOGRAPHY])
     if stage == "setup":
         rows = record["findings"] if plan_only else record["report"]["findings"]
         return dict(config={k: v for k, v in record["config"].items() if k in SETUP},
@@ -109,13 +127,20 @@ def main():
     requests = [json.dumps({"key": key, **src}) for key, (src, _) in records.items()]
     output = subprocess.run([args.program.resolve(), args.stage], text=True, check=True, env={"PATH": ""},
                             input="\n".join(requests) + "\n", cwd=args.out, stdout=subprocess.PIPE)
+    if args.stage == "styles":
+        for key, (_, record) in records.items():
+            items = record["config"].get("headingStyles", [])
+            mapped = fields("styles", record)["config"].get("headingStyles", [])
+            for item in items:
+                if item not in mapped:
+                    print(f"{key} heading design from page placement: {item['name']}", file=sys.stderr)
     failures = {}
     counts = collections.Counter()
     for line in output.stdout.splitlines():
         key, value = json.loads(line)
         _, expected = records.pop(key)
         got = (fields(args.stage, value, plan_only=True)
-               if args.stage in ("plan", "setup") and "error" not in value else value)
+               if args.stage in ("plan", "setup", "styles") and "error" not in value else value)
         problems = list(compare(fields(args.stage, expected), got, key))
         if problems:
             failures[key] = problems

@@ -41,6 +41,11 @@ mod driver {
         };
         let opt = policy(&req["policy"]);
         match stage {
+            "styles" => {
+                let plan = doc.plan_import(&opt)?;
+                let styles = plan.styles(&postext_engine::CancellationToken::new())?;
+                Ok(json!({"config":styles.config,"styles":styles.styles,"findings":styles.findings}))
+            }
             "setup" => {
                 let plan = doc.plan_import(&opt)?;
                 let setup = plan.setup();

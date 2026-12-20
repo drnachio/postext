@@ -159,3 +159,42 @@ fn setup_uses_the_body_master_and_preserves_the_page_policy() {
         assert!(setup.findings().iter().any(|f| f.id == id));
     }
 }
+
+#[test]
+fn assigned_roles_count_anchored_content_and_preserve_local_changes() {
+    let cancel = CancellationToken::new();
+    let doc = fixture("styles");
+    let plan = doc.plan_import(&Options::default()).unwrap();
+    let preview = plan.styles(&cancel).unwrap();
+    let targets: Vec<_> = preview.styles.iter().map(|m| (m.style.as_str(), m.paragraphs, m.target.as_str())).collect();
+    assert_eq!(
+        targets,
+        [
+            ("Body", 4, "body text"),
+            ("Lead-in", 2, "paragraph style lead-in"),
+            ("Note", 1, "paragraph style note"),
+            ("Body", 1, "paragraph style body"),
+            ("Heads/H2", 2, "heading 2"),
+            ("Heads/H3", 1, "heading 3"),
+            ("Heads/H1", 1, "heading 1"),
+        ]
+    );
+    assert_eq!(preview.styles[3].reason, "local overrides on the body style");
+    assert_eq!(preview.config["headings"]["levels"][0]["level"], 1);
+    assert_eq!(preview.config["headings"]["levels"][2]["level"], 3);
+    assert!(preview.findings.iter().any(|f| f.id == "localOverrides"));
+    let doc = fixture("reference");
+    let plan = doc.plan_import(&Options::default()).unwrap();
+    let preview = plan.styles(&cancel).unwrap();
+    let body = &preview.config["bodyText"];
+    assert_eq!(body["fontFamily"], "Georgia");
+    assert_eq!(body["minWordSpacing"].as_f64(), Some(0.8));
+    assert_eq!(body["maxWordSpacing"].as_f64(), Some(1.33));
+    assert_eq!(body["color"]["paletteId"], "black");
+    assert_eq!(body["color"]["cmyk"]["k"].as_f64(), Some(100.));
+    assert_eq!(preview.styles[1].paragraphs, 16);
+    assert_eq!(preview.styles[3].target, "numbered list");
+    assert_eq!(preview.styles[4].target, "bullet list");
+    cancel.cancel();
+    assert_eq!(plan.styles(&cancel).unwrap_err().code, Code::Cancelled);
+}

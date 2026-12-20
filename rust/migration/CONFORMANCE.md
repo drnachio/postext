@@ -2930,3 +2930,16 @@ size and margin findings, bleed, slug, grid, master policy and vertical
 flow. Additional Rust tests cover colliding keys, unknown conditions,
 mixed Boolean expressions, unsupported numbering and a section prefix.
 The final report will include later changes of numbering as well.
+
+Use `"$traces/styles" --stage styles` to compare every paragraph
+mapping, role, count and reason, including tables, nested frames and
+notes. Compare the corresponding body, lists, numeric heading levels,
+named heading styles and paragraph definitions as well as the findings
+specific to those operations. All 708 mappings in the 168 requests
+match the original. One additional design, `Opener (page 2)` in
+`b48e3fe299bb0bfc`, is synthesized by `flowUnits.ts` from page artwork.
+It was the only difference when comparing the entire heading style
+array here. The paragraph gate reports designs without a source text
+mapping separately. The complete result must include that design.
+Full palette order and placement-related findings are also part of
+the complete result. No pinned request or answer has been changed.
