@@ -923,3 +923,48 @@ source review convention. Complex resources and unsupported constructs
 can remain as source with a diagnostic. Font files are not included in
 these copies. See [Word controls](../../migration/CONFORMANCE.md#editable-word-manuscripts)
 for the scope of the comparison.
+
+### Import a Word file as a new project
+
+The public reader lives under `publication::word`. This example takes
+an in-memory OPC archive, resolves the visible story and materializes
+editable resources. The same bytes can also come from a file picker,
+a service or a database.
+
+```rust
+use postext_engine::{Document, Result};
+use postext_engine::publication::word::{ChapterMode, ImportOptions, WordDocument};
+use serde_json::json;
+
+fn open_word(bytes: &[u8]) -> Result<Document> {
+    let source = WordDocument::open(bytes)?;
+    let config = json!({"paragraphStyles":[{"id":"signature","name":"Signature"}]});
+    let settings = ImportOptions {
+        chapters: ChapterMode::Split,
+        config: config.clone(),
+        ..ImportOptions::default()
+    };
+    let imported = source.import(&settings)?;
+    // Inspect diagnostics, skipped_pictures and dropped_heading_notes here.
+    imported.into_document("en", config)
+}
+```
+
+An explicit version 1 template takes precedence over an embedded one.
+Without either, import infers roles from named styles, inheritance and
+outline levels. `ChapterMode::Single` ignores chapter boundaries. Split
+mode starts a chapter at an explicit marker, or at a top-level heading
+if there are no markers. Numbering and footnote identities follow the
+story. The converter reads accepted text, including insertions and
+excluding hidden or deleted runs. It can merge runs, escape characters
+and generate Markdown, so the result can differ from the original
+source. Use a mapped revision to preserve an existing book.
+
+`WordDocument::open_with` accepts a cancellation token and `ReadOptions`.
+The default policy verifies the private map if present. For visible
+import only, `review_map: false` skips private map decoding. It does
+not bypass XML and ZIP validation. External image links are never
+fetched. The project keeps internally referenced picture bytes in
+memory and does not install fonts from an input package. Register
+trusted fonts on the engine before composing. See the [integration
+tests](tests/word_read.rs) for assets, tables, cancellation and limits.

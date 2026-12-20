@@ -53,13 +53,14 @@ fn archive_error(e: CompressError) -> Error {
     }
 }
 
-pub(super) struct Archive {
+pub(crate) struct Archive {
     bytes: Arc<[u8]>,
     entries: BTreeMap<String, ZipMember>,
 }
 
 impl Archive {
-    pub fn open(bytes: Arc<[u8]>, limits: Limits) -> Result<Self> {
+    /// Index an ordinary ZIP without requiring a Postext manifest or stripping a wrapper.
+    pub(crate) fn container(bytes: Arc<[u8]>, limits: Limits) -> Result<Self> {
         if bytes.len() > limits.archive_bytes || limits.total_bytes == 0 {
             return Err(Error::Limit("archive size"));
         }
@@ -84,6 +85,11 @@ impl Archive {
                 return Err(Error::Archive(format!("duplicate path {name}")));
             }
         }
+        Ok(Self { bytes, entries })
+    }
+
+    pub fn open(bytes: Arc<[u8]>, limits: Limits) -> Result<Self> {
+        let Self { bytes, mut entries } = Self::container(bytes, limits)?;
         if !entries.contains_key("preset.json") {
             let mut candidates = entries.keys().filter(|name| {
                 name.ends_with("/preset.json") && !name.split('/').any(|p| p.starts_with('.') || p == "__MACOSX")

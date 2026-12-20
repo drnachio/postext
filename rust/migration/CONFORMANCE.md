@@ -1390,3 +1390,61 @@ inherits body and list settings until overridden. The flow writer retains
 the pipe table as editable source and reports it. This run does not
 qualify embedded fonts, complex art, nested mixed lists, arbitrary
 section designs, tracked revisions or Microsoft Word on another OS.
+
+### Native Word import
+
+Start with the [pre-migration Word reader controls](BENCHMARKS.md#word-reading-before-native-import).
+Only the fixture id and optional original chapters reach the probe.
+The native executable opens each package once for conversion, checks
+both chapter policies and materializes the split project using the
+regular in-memory provider. The independent comparator checks exact
+Unicode data and list order. It never writes to the reference directory.
+
+```sh
+controls="$out/read-wasm"
+cargo build --manifest-path rust/Cargo.toml --release --locked -p postext-engine --example word_import_probe
+python3 rust/migration/word-return-diff.py "$controls" > "$out/word-inputs.ndjson"
+PATH=/nonexistent rust/target/release/examples/word_import_probe "$controls" --bench \
+  < "$out/word-inputs.ndjson" > "$out/word-rust.ndjson"
+python3 rust/migration/word-return-diff.py "$controls" "$out/word-rust.ndjson" \
+  --timings "$out/word-rust.json"
+```
+
+For the 116 packages in this set, the Rust reader reproduces all 334
+top-level block counts, titles, authors, 116 single conversions and
+129 split chapters. Picture ids, descriptions and member names,
+table models, skipped picture lists and counts of suppressed heading
+notes agree. This set contains only two image placements and one
+native Word table. The [separate tests](../crates/engine/tests/word_read.rs)
+cover merged and covered cells, external and shared picture references,
+style overrides, inherited roles, both byte orders of UTF-16, DTD refusal,
+package-relative names, explicit cancellation and independent budgets.
+Reader support is for transitional WordprocessingML, the dialect emitted
+here. General third-party fidelity, shapes, active content, all field
+codes, embedded fonts and change tracking need separate evidence.
+
+### Word review controls
+
+Prior to native revision placement, freeze additional author operations
+on current editable documents. Both original hosts must agree on every
+projected return value before comparing the native result. The host
+runner also adds the 14 historical template fixtures.
+
+```sh
+python3 rust/migration/word-reviews.py "$out/read-wasm" "$out/reviews"
+for be in wasm native
+do
+  POSTEXT_ENGINE="$be" node rust/migration/word-return.mjs \
+    "$out/reviews/semantic" "$out/reviews/formatted" "$out/review-$be" > "$out/review-$be.json"
+done
+diff -rq "$out/review-wasm" "$out/review-native"
+```
+
+The original implementations agreed on 24 operations in both designs,
+48 additional cases. These include mixed local and incoming changes,
+a previously applied change, removed and reordered chapters, a
+supplementary character, decomposed accents, changes at word boundaries,
+insertions, deletions, split runs, line and paragraph breaks, formatting,
+a changed equation, math properties alone, an edit to a generated
+reference, a tracked replacement and a comment after a local insertion.
+The fixtures retain the original compressed source and map.

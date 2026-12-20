@@ -11,6 +11,8 @@ mod map;
 mod math;
 mod numbering;
 mod package;
+mod read;
+pub use read::{ChapterMode, Import, ImportOptions, Picture, ReadOptions, Table, WordDocument};
 mod styles;
 use super::{ExportOptions, Format, Manuscript, Metadata, Publication};
 use crate::{Diagnostic, Error, Result, Stage, Styles, runtime::Job, xml::Xml};

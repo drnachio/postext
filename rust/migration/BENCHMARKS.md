@@ -1452,3 +1452,27 @@ code. Peak RSS was 136,352 KiB and 130,192 KiB respectively.
 | Addon, edited | 0.300/0.356/0.438 | 0.020/0.032/0.041 | 0.327/0.425/0.453 |
 | WASM, old Lantern | 0.322/0.430/0.501 | 0.074/0.115/0.138 | no map |
 | Addon, old Lantern | 0.298/0.373/0.441 | 0.071/0.103/0.117 | no map |
+
+### Native Word reading and conversion
+
+The [native probe](CONFORMANCE.md#native-word-import) ran from the same
+compressed bytes with an empty executable search path. These numbers
+cover archive and XML reading including the private map, then conversion
+of the parsed text to one chapter. They exclude disk access, project
+materialization, subsequent composition and merging. Values are
+p50/95/99 over 101 runs, in milliseconds, on the same M4. The full
+[raw times](baseline/word-import-rust.json) retain the five cases and
+the single observations on the remaining inputs. The process peak was
+7,056 KiB according to `/usr/bin/time -l` on macOS. The host process
+also loads the binding and the reference scripts, so RSS here describes
+the whole test process, not an isolated cost per file.
+
+| Input | Read | Convert single |
+| --- | ---: | ---: |
+| Styled | 0.167/0.197/0.233 | 0.008/0.010/0.020 |
+| Edited | 0.117/0.124/0.125 | 0.006/0.006/0.008 |
+| Old Lantern | 0.117/0.128/0.132 | 0.031/0.033/0.034 |
+
+These are short controls. Do not extrapolate to whole books. A first
+run before sharing the preflight image header reader gave 0.166 ms at
+the median for the styled file.

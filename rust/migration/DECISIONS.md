@@ -858,7 +858,7 @@ relationships independently, and open the results in an external office
 suite when available. External readers are test tools only. They are
 never invoked by the engine. A facsimile is not proof of semantic parity.
 
-### ADR 038. Separate reading a Word file from accepting its revisions
+## 038 · Separate reading a Word file from accepting its revisions
 
 Status accepted for staged implementation under [#2448](https://github.com/drnachio/postext/issues/2448).
 

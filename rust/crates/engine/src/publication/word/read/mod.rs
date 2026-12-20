@@ -1,0 +1,291 @@
+//! Office Open XML reader for conversion and review, without host I/O.
+mod contents;
+mod convert;
+mod equations;
+mod inline;
+mod opc;
+mod props;
+mod story;
+mod targets;
+
+use super::{
+    map, math,
+    package::{MATH, REL, WORD},
+};
+use crate::{CancellationToken, Chapter, Diagnostic, Document, Error, Limits, Result, project::Archive};
+use roxmltree::Node;
+use serde_json::Value;
+use std::{collections::BTreeMap, sync::Arc};
+
+type Index<T> = BTreeMap<String, T>;
+
+/// Limits for untrusted Word input. The private source map has its own
+/// DEFLATE layer and is accounted for independently of ZIP expansion.
+#[derive(Clone, Copy, Debug)]
+pub struct ReadOptions {
+    /// Archive size, entry count and expansion budgets.
+    pub limits: Limits,
+    /// Maximum number of XML nodes in one part.
+    pub xml_nodes: u32,
+    /// Maximum private source map size after decompression, in bytes.
+    pub map_bytes: usize,
+    /// Read private Postext review data. Disable to import the visible
+    /// story alone, for example when a private map is damaged. A document
+    /// read this way cannot apply changes to an existing project.
+    pub review_map: bool,
+}
+impl Default for ReadOptions {
+    fn default() -> Self {
+        Self { limits: Limits::default(), xml_nodes: 2_000_000, map_bytes: 64 << 20, review_map: true }
+    }
+}
+
+/// Mapping from sections of an ordinary Word file to Postext chapters.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum ChapterMode {
+    /// Convert the first story into one chapter.
+    Single,
+    /// Begin a chapter at a top-level heading or an explicit chapter marker.
+    #[default]
+    Split,
+}
+
+/// Conversion policy for a Word file. Revisions use the original chapter
+/// identities and the embedded export map separately.
+#[derive(Clone, Debug)]
+pub struct ImportOptions {
+    /// Chapter boundary policy.
+    pub chapters: ChapterMode,
+    /// Title of a chapter with no heading.
+    pub untitled: String,
+    /// Override the embedded Word style template with a version 1 template.
+    pub template: Option<Value>,
+    /// Target editorial settings. Named styles are matched after explicit
+    /// template mappings and before built-in Word roles.
+    pub config: Value,
+    /// Resource identifiers already present in the destination project.
+    pub existing_ids: Vec<String>,
+}
+impl Default for ImportOptions {
+    fn default() -> Self {
+        Self {
+            chapters: ChapterMode::Split,
+            untitled: "Untitled".into(),
+            template: None,
+            config: Value::Null,
+            existing_ids: vec![],
+        }
+    }
+}
+
+/// Extracted picture in logical order. External pictures are never loaded.
+#[derive(Clone, Debug)]
+pub struct Picture {
+    /// Identifier used in the converted Markdown.
+    pub id: String,
+    /// Validated member name inside the input package.
+    pub path: String,
+    /// Accessible text on this placement.
+    pub alt: Option<String>,
+    /// Width in English Metric Units (914,400 units per inch), when given.
+    pub width: Option<u64>,
+    /// Height in English Metric Units, when given.
+    pub height: Option<u64>,
+    /// Original encoded image. Multiple placements share their bytes.
+    pub bytes: Arc<[u8]>,
+    /// Editable caption, if a paragraph style supplies one.
+    pub caption: Option<String>,
+}
+/// Logical imported table with editable cells.
+#[derive(Clone, Debug)]
+pub struct Table {
+    /// Identifier used by the converted Markdown.
+    pub id: String,
+    /// Row and column model in the Postext resource format.
+    pub model: Value,
+    /// Editable caption from a neighboring paragraph.
+    pub caption: Option<String>,
+}
+/// Chapters and resources of a converted document.
+#[derive(Clone, Debug)]
+pub struct Import {
+    /// Original title in the core properties, if present.
+    pub title: Option<String>,
+    /// Original author in the core properties, if present.
+    pub author: Option<String>,
+    /// Chapters in reading order.
+    pub chapters: Vec<Chapter>,
+    /// Embedded pictures used by the story.
+    pub pictures: Vec<Picture>,
+    /// Tables in reading order.
+    pub tables: Vec<Table>,
+    /// Number of notes dropped from headings.
+    pub dropped_heading_notes: usize,
+    /// Unsupported image types omitted by the conversion.
+    pub skipped_pictures: Vec<String>,
+    /// Reading and conversion findings.
+    pub diagnostics: Vec<Diagnostic>,
+}
+
+#[derive(Clone, Default, Debug)]
+struct Style {
+    name: String,
+    base: String,
+    outline: Option<u8>,
+    list: Option<(String, usize)>,
+    tabs: Vec<String>,
+    flags: Flags,
+}
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+struct Flags {
+    bold: bool,
+    italic: bool,
+    small_caps: bool,
+    script: String,
+    strike: bool,
+    underline: bool,
+    style: String,
+    href: Arc<str>,
+    off: u8,
+}
+#[derive(Clone, Debug)]
+enum Item {
+    Text(String, Flags),
+    Tab,
+    Break,
+    Page,
+    Note(String),
+    Equation(String, bool),
+    Picture(usize),
+    Box(Vec<Block>),
+}
+#[derive(Default, Clone, Debug)]
+struct Paragraph {
+    page_before: bool,
+    style: String,
+    list: Option<(String, usize)>,
+    items: Vec<Item>,
+    tabs: Vec<String>,
+}
+#[derive(Debug, Clone)]
+struct Cell {
+    paragraphs: Vec<Block>,
+    width: usize,
+    background: Option<String>,
+    merge: Option<bool>,
+}
+#[derive(Debug, Clone)]
+struct Grid {
+    rows: Vec<Vec<Cell>>,
+    header: usize,
+    widths: Vec<u32>,
+}
+#[derive(Debug, Clone)]
+enum Block {
+    Text(Paragraph),
+    Table(Grid),
+}
+#[derive(Debug, Default, Clone)]
+struct Numbering {
+    levels: BTreeMap<(String, usize), (bool, i64)>,
+    ids: Index<(String, BTreeMap<usize, i64>)>,
+}
+#[derive(Debug, Default)]
+struct Record {
+    text: String,
+    units: usize,
+    equations: BTreeMap<usize, (String, String)>,
+    runs: Vec<(usize, usize, Flags)>,
+    complete: bool,
+}
+#[derive(Debug, Default)]
+struct Review {
+    source: Option<Value>,
+    records: Index<Record>,
+    active: Index<String>,
+    damaged: bool,
+}
+
+/// An owned, parsed Word file. No temporary file or network location is
+/// consulted. Convert the visible story, or inspect a Postext review.
+#[derive(Debug, Default)]
+pub struct WordDocument {
+    title: Option<String>,
+    author: Option<String>,
+    blocks: Vec<Block>,
+    notes: Index<Vec<Block>>,
+    styles: Index<Style>,
+    numbering: Numbering,
+    pictures: Vec<Picture>,
+    template: Option<Value>,
+    review: Review,
+    output_limit: usize,
+    diagnostics: Vec<Diagnostic>,
+}
+
+impl WordDocument {
+    /// Parse an in-memory Word package under the default size limits.
+    pub fn open(bytes: impl Into<Arc<[u8]>>) -> Result<Self> {
+        Self::open_with(bytes, &ReadOptions::default(), &CancellationToken::new())
+    }
+    /// Read XML, relationships and embedded assets with explicit limits.
+    pub fn open_with(bytes: impl Into<Arc<[u8]>>, options: &ReadOptions, cancel: &CancellationToken) -> Result<Self> {
+        cancel.check()?;
+        let archive = Archive::container(bytes.into(), options.limits)?;
+        let mut doc = opc::Parts::new(archive, options, cancel)?.read()?;
+        doc.output_limit = options.limits.total_bytes;
+        Ok(doc)
+    }
+    /// Title from the document's core properties.
+    pub fn title(&self) -> Option<&str> {
+        self.title.as_deref()
+    }
+    /// Creator from the document's core properties.
+    pub fn author(&self) -> Option<&str> {
+        self.author.as_deref()
+    }
+    /// Number of top-level paragraphs and tables.
+    pub fn block_count(&self) -> usize {
+        self.blocks.len()
+    }
+    /// Optional embedded version 1 style template.
+    pub fn template(&self) -> Option<&Value> {
+        self.template.as_ref()
+    }
+    /// Present only on packages carrying a Postext review map.
+    pub fn export_id(&self) -> Option<&str> {
+        self.review.source.as_ref()?["exportId"].as_str()
+    }
+    /// Structural findings reported while opening the package.
+    pub fn diagnostics(&self) -> &[Diagnostic] {
+        &self.diagnostics
+    }
+    /// Convert visible text under the requested style and chapter policy.
+    pub fn import(&self, options: &ImportOptions) -> Result<Import> {
+        self.import_with(options, &CancellationToken::new())
+    }
+    /// As [Self::import], with cooperative cancellation.
+    pub fn import_with(&self, options: &ImportOptions, cancel: &CancellationToken) -> Result<Import> {
+        cancel.check()?;
+        convert::run(self, options, cancel)
+    }
+}
+
+fn invalid(message: impl Into<String>) -> Error {
+    Error::Archive(format!("DOCX: {}", message.into()))
+}
+fn w(n: Node<'_, '_>, name: &str) -> bool {
+    n.has_tag_name((WORD, name))
+}
+fn attr<'a>(n: Node<'a, '_>, name: &str) -> Option<&'a str> {
+    n.attribute((WORD, name))
+}
+fn child<'a, 'i>(n: Node<'a, 'i>, name: &str) -> Option<Node<'a, 'i>> {
+    n.children().find(|c| w(*c, name))
+}
+fn val<'a>(n: Node<'a, '_>, name: &str) -> Option<&'a str> {
+    attr(child(n, name)?, "val")
+}
+fn enabled(n: Node<'_, '_>, name: &str) -> bool {
+    child(n, name).is_some_and(|c| !matches!(attr(c, "val"), Some("false" | "off" | "0")))
+}

@@ -1,0 +1,92 @@
+//! Native-only Word import and review probe. Input is a stream of case
+//! identifiers and, for review, the original chapters. Expected text and
+//! expected changes are deliberately not passed to either operation.
+#[cfg(feature = "publication")]
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    use postext_engine::publication::word::{ChapterMode, Import, ImportOptions, WordDocument};
+    use serde_json::{Value, json};
+    use std::{
+        env, fs,
+        io::{self, BufRead},
+        path::PathBuf,
+        sync::Arc,
+        time::Instant,
+    };
+    let root = PathBuf::from(env::args_os().nth(1).ok_or("missing input directory")?);
+    let bench = env::args().any(|s| s == "--bench");
+    let single = ImportOptions { chapters: ChapterMode::Single, ..Default::default() };
+    let chapters = |book: &Import| -> Vec<_> {
+        book.chapters.iter().map(|c| json!({"title":&*c.title,"markdown":c.source.text()})).collect()
+    };
+    let ms = |a: Instant, b: Instant| (b - a).as_secs_f64() * 1000.;
+    for line in io::stdin().lock().lines() {
+        let input: Value = serde_json::from_str(&line?)?;
+        let id = input["id"].as_str().ok_or("id required")?;
+        if id.is_empty() || !id.bytes().all(|c| c.is_ascii_alphanumeric() || matches!(c, b'-' | b'_')) {
+            return Err("invalid control id".into());
+        }
+        let bytes: Arc<[u8]> = fs::read(root.join(format!("{id}.docx")))?.into();
+        let read = || WordDocument::open(bytes.clone());
+        let a = Instant::now();
+        let doc = match read() {
+            Ok(doc) => doc,
+            Err(e) => {
+                println!("{}", json!({"id":id,"error":e.to_string()}));
+                continue;
+            }
+        };
+        let b = Instant::now();
+        let one = doc.import(&single)?;
+        let c = Instant::now();
+        let split = doc.import(&ImportOptions::default())?;
+        let d = Instant::now();
+        let pictures = one
+            .pictures
+            .iter()
+            .map(|p| {
+                let mut item = json!({"id":p.id,"path":p.path});
+                if let Some(alt) = &p.alt {
+                    item["alt"] = alt.as_str().into();
+                }
+                item
+            })
+            .collect::<Vec<_>>();
+        let tables = one.tables.iter().map(|t| json!({"id":t.id,"model":t.model})).collect::<Vec<_>>();
+        let mut row = json!({"id":id,"blocks":doc.block_count(),"title":doc.title(),"author":doc.author(),
+            "single":chapters(&one),"split":chapters(&split),"pictures":pictures,"tables":tables,
+            "skipped":one.skipped_pictures,"headingNotes":one.dropped_heading_notes});
+        let mut times = json!({"id":id,"bytes":bytes.len(),"read":ms(a,b),"single":ms(b,c),"split":ms(c,d)});
+        if bench
+            && matches!(
+                id,
+                "marks-semantic"
+                    | "marks-formatted"
+                    | "marks-facsimile"
+                    | "edit-01-marks-formatted"
+                    | "postext-old-lantern"
+            )
+        {
+            let mut samples = Vec::new();
+            for _ in 0..101 {
+                let t = Instant::now();
+                let doc = read()?;
+                let t1 = Instant::now();
+                let fresh = doc.import(&single)?;
+                let t2 = Instant::now();
+                let sample = vec![ms(t, t1), ms(t1, t2)];
+                assert_eq!(chapters(&fresh), row["single"].as_array().unwrap().as_slice());
+                samples.push(sample);
+            }
+            times["samples"] = json!(samples);
+        }
+        let book = split.into_document("en", json!({}))?;
+        assert_eq!(book.resources().len(), one.pictures.len() + one.tables.len());
+        row["times"] = times;
+        println!("{row}");
+    }
+    Ok(())
+}
+#[cfg(not(feature = "publication"))]
+fn main() {
+    eprintln!("enable publication to run the DOCX probe");
+}

@@ -15,8 +15,9 @@ mod signals;
 
 use crate::sequence::Sequence;
 use crate::{Diagnostic, Error, Offset, Position, Result, Source, SourceRange};
+pub(crate) use files::Archive;
 pub use files::ResourceProvider;
-use files::{Archive, Files, path};
+use files::{Files, path};
 pub use layers::merge_config;
 use manifest::{array, extend};
 use serde_json::{Value, json};
