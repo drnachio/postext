@@ -3163,3 +3163,31 @@ fallbacks, suggestions and ordering. The Rust suite exercises cyclic
 graphs, name and memory bounds, actual height callbacks and sharing.
 Tests run with and without optional features. Actual placement of
 text remains a separate comparison against the saved layout records.
+
+### Source assignment before correcting page fences
+
+Run [the template controls](#composed-page-controls-before-native-placement)
+first, then keep the two parser calls separate. The plain Markdown
+entry treats a YAML preamble as ordinary text. Opening an edition
+extracts metadata and passes the chapter parser options to the body.
+The latter offsets are relative to the body in the control. Rust
+source addresses include the original file prefix.
+
+```sh
+for k in wasm native; do
+  POSTEXT_ENGINE="$k" POSTEXT_THREADS=1 node rust/migration/composed/fences.mjs \
+    "$out/$k" > "$out/$k-fences.ndjson"
+done
+cmp "$out/wasm-fences.ndjson" "$out/native-fences.ndjson"
+```
+
+The two original hosts agree on [the raw trace digest](baseline/composed/fences.sha256).
+The 61 primary inputs and 21 extra fence cases include 3,011 standalone
+blocks, 2,986 chapter blocks, 173 page scopes and 60 slot findings in
+each projection. Before the fix, the native chapter projection had
+the same **count** of blocks. Comparing block kinds, container or
+directive names and UTF-16 ranges identified 28 divergent documents.
+A paragraph could swallow the closing fence. A second page could nest
+inside an unclosed one. The native chapter scan took 33.100 ms for
+the whole stream in one unoptimized run. This diagnostic observation
+is unsuitable for a performance ratio.

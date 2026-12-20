@@ -3961,3 +3961,23 @@ bytes. A [repeat](results/composed/repeat.json) while compiling the test suite p
 of .086125 for first resolution and .262791 for validation. Avoid
 inferring latency guarantees from these short runs. They exclude text,
 flow, rasterization, document edits and serialization.
+
+### Page scopes before native slot assignment
+
+Run `POSTEXT_ENGINE="$k" POSTEXT_THREADS=1 node rust/migration/composed/fence-bench.mjs
+"$out/$k"` for each host on the original template corpus. With
+five warm-ups and 101 measured requests the median times (ms) cover
+the chapter body parser, projection of parsed blocks into page slots
+and the slot checker. Extraction and options precede the timer. The
+raw series also record process peaks.
+
+| Request | [WASM parse / bind / check](baseline/composed/fences-wasm.json) | [N-API parse / bind / check](baseline/composed/fences-native.json) |
+| --- | ---: | ---: |
+| Spanish textbook | .073125 / .005208 / .007959 | .068042 / .005125 / .008125 |
+| Fixed IDML, first chapter | .127834 / .003834 / .015250 | .113417 / .003375 / .013292 |
+| English organization chart | .179167 / .012500 / .027458 | .174500 / .012167 / .029000 |
+
+These use the existing TypeScript fallback when the arena declines a
+chapter. The three parser p95 / p99 pairs in the same order are .229542 /
+1.250666, .355667 / 1.133167 and .392334 / .749542 with WASM and .126833 /
+.868333, .189625 / .234291 and .262209 / .505791 with N-API.
