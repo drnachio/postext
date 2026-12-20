@@ -3219,3 +3219,24 @@ capacity guarantee. Check both the logical byte limit and the final
 progress callback, even when the caller provides a large allocation.
 Measure live and resident memory on short and sustained jobs, output
 bytes, allocations and latency before adopting the new method. The [measured implementation](BENCHMARKS.md#repeated-proofs-with-caller-owned-pdf-storage-2512) is available as `Snapshot::export_pdf_into` with the `pdf` feature.
+
+## 134 · Use the text cut to restart a partial child beside a mask
+
+**Accepted for #2514.** A frame may pass the rest of a paragraph
+to a receiver with a different set of obstacles. The split preserves
+the prefix already printed. A sender's number of lines is a hint.
+Use the first unread source position to resume. Apply the receiver's
+insets from its first printed line. Keep the original tracking,
+markers, hard breaks, word boundaries and source correspondence of
+the prefix. A new measurement cannot move or repeat an opening
+letter. Restore the available width when the story leaves the mask.
+Avoid any extra work for an unmasked handoff.
+
+In 1.x the block breaker can force a cut at a text offset. Resolve
+the actual start of the resulting suffix, including an empty final
+line of a rebroken prefix (#2496). Rust can slice the styled text
+and retain its published lines and clusters. Keep the check of text,
+reading order and physical clearance independent of host agreement.
+Archive both original host projections using their existing digests.
+A correction must identify each changed case and demonstrate which
+obstacle it cleared.

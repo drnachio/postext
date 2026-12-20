@@ -44,6 +44,7 @@ TIMED = {
     "sinks": ("opening-126", "raised-211", "lead-420"),
     "symbols": ("he-auto", "he-explicit", "mixed-explicit"),
     "threadwrap": ("end-second", "end-three-both", "repeat-marks", "template-border"),
+    "splitwrap": ("end-plain", "end-hard", "repeat-three", "template-marks"),
     "caps": ("inline", "marks", "wrap"),
     "columns": ("odd-lines", "keep-heading", "prose-heading"),
 }
@@ -280,6 +281,7 @@ def main():
     group.add_argument("--sinks", action="store_true", help="check paragraph openings across ordinary page boundaries")
     group.add_argument("--symbols", action="store_true", help="compare named symbol families with implicit coverage")
     group.add_argument("--threadwrap", action="store_true", help="linked and repeated story exclusions")
+    group.add_argument("--splitwrap", action="store_true", help="split paragraphs at a receiver exclusion")
     group.add_argument("--axes", action="store_true", help="use mirrored and vertical frame controls")
     group.add_argument("--figures", action="store_true", help="use chapter wording and figure style controls")
     parser.add_argument("--measure", action="store_true", help="time selected authored cases")

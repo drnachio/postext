@@ -7891,3 +7891,31 @@ separately. Keep the unmasked window of #2498. The earlier capture
 [after the change](results/composed/threadwrap-rust.ndjson) and the
 [original series](baseline/composed/threadwrap-rust.ndjson) remain
 available independently.
+
+## When a frame receives part of a paragraph (#2514)
+
+Before the repair the [72 split stories](composed/splitwrap.mjs)
+produce 121 pages, 331 frames and 1,300 lines on both 1.x hosts.
+68/72 match the Rust projection, with 23 differences. The [independent
+check](composed/receivers.py) detects 207 line boxes intersecting an
+obstacle in 63 stories, 267 counting the configured gap. The
+[previous 108 stories](composed/threadwrap.mjs) add 42 and 51 in 18
+stories. The [original split](baseline/composed/splitwrap-receivers.zlib)
+and [linked](baseline/composed/threadwrap-receivers.zlib) host outputs
+are losslessly compressed. The checker verifies each expanded stream
+against the original `.sha256` and validates words and source order.
+Use the composed recipe with `--splitwrap` or `--threadwrap`, then
+`python3 -B migration/composed/receivers.py splitwrap "$dir/wasm"`
+from `rust`. Use `--clean` to turn contact with a mask into an error.
+
+Apple M4, five warmups then 101 trials, Node 24 and release Rust.
+The host columns include building the document. Native measures
+composition of the same opened input. p50/p95/p99 in ms, followed
+by median allocation requests and cumulative requested bytes.
+
+| Case | [1.x WASM](baseline/composed/splitwrap-wasm.ndjson) | [1.x N-API](baseline/composed/splitwrap-native.ndjson) | [Native](baseline/composed/splitwrap-rust.ndjson) | Requests | Bytes |
+|---|---|---|---|---:|---:|
+| end-plain | .6739/1.3260/1.9992 | .7095/1.4905/2.0926 | .3507/.3762/.4171 | 1806 | 493275 |
+| end-hard | .6960/.9267/1.1810 | .6690/.7810/.9241 | .3544/.3868/.4458 | 1834 | 431521 |
+| repeat-three | 3.8925/5.8601/6.5730 | 3.5161/4.9327/5.7171 | .5880/1.0111/2.7140 | 3587 | 1158771 |
+| template-marks | 2.0059/2.9111/3.8904 | 1.9352/2.6651/5.0390 | .4366/.4983/.8275 | 2361 | 711689 |

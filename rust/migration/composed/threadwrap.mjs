@@ -4,7 +4,7 @@ import {capture} from './spacing.mjs';
 
 const px=value=>({value,unit:'px'});
 const pos=(x,y)=>({anchor:{to:'container',edge:'top-left'},offset:{x:px(x),y:px(y)}});
-const passage=[
+export const passage=[
   'A little after six, the beekeeper climbs the iron stairs to the roof. The air is still cool. Above the last chimney the sun makes a long path across the glass.',
   'The first thing she does is check the water. In a dry week a hive can empty one of the blue trays before noon. Above the tanks she has put a row of wooden screens.',
   'At first there were complaints. One woman said the bees were landing on her washing. The beekeeper went round with a jar of honey and offered to turn the entrances towards the old courtyard.',
@@ -15,7 +15,7 @@ const rich=passage.map(p=>p.replace(/(\w+ \w+) (\w+ \w+)/,'*$1* **$2**')).join('
 const forced=passage.join('  \n');
 const plain=passage.join('\n\n');
 
-function sample(key,where='second',o={}){
+export function sample(key,where='second',o={}){
   const {w=456,h=210,dx=0,dy=0,aw=146,ah=125,gap=12,next='end',pieces=2,body={},text=plain,
     explicit=false,before=false,marks=false,rotate=0,settings={},wrap,empty=false,secondTop=52,firstTop=52,extra={},side=0,push=true}=o;
   const turn=next!=='end';
