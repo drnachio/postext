@@ -203,7 +203,7 @@ struct Numbering {
     levels: BTreeMap<(String, usize), (bool, i64)>,
     ids: Index<(String, BTreeMap<usize, i64>)>,
 }
-#[derive(Debug, Default)]
+#[derive(Debug, Clone, Default)]
 struct Record {
     text: String,
     units: usize,

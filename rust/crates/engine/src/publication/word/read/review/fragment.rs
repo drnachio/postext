@@ -31,7 +31,7 @@ struct Atom<'a> {
 pub(super) struct View<'a> {
     pub raw: &'a Value,
     pub original: &'a [u16],
-    pub rec: &'a Record,
+    pub rec: std::borrow::Cow<'a, Record>,
     pub before: Vec<u16>,
     updated: Option<Vec<u16>>,
     location: Vec<u32>,
@@ -126,13 +126,49 @@ impl<'a> View<'a> {
                 });
             }
         }
-        let mut view = Self { raw, original, rec, before, updated, location, range, atoms, code, recovered };
+        let mut view = Self {
+            raw,
+            original,
+            rec: std::borrow::Cow::Borrowed(rec),
+            before,
+            updated,
+            location,
+            range,
+            atoms,
+            code,
+            recovered,
+        };
         view.check_units(fixed)?;
         if fixed && (view.updated.is_some() || !rec.comments.is_empty()) {
             view.restore_spaces();
         }
         Ok(view)
     }
+    // A block may continue on a different physical page in Word. The
+    // old side, edited side and source use independent coordinates.
+    // Append only validated maps. Do not copy visible runs or page XML.
+    fn extend(&mut self, mut other: Self) {
+        let before = self.before.len();
+        let after = self.after().len();
+        if self.updated.is_some() || other.updated.is_some() {
+            self.updated.get_or_insert_with(|| self.before.clone()).extend_from_slice(other.after());
+        }
+        self.before.append(&mut other.before);
+        self.location.append(&mut other.location);
+        self.range = self.range.start.min(other.range.start)..self.range.end.max(other.range.end);
+        self.atoms.extend(other.atoms.into_iter().map(|mut atom| {
+            atom.visible = before + atom.visible.start..before + atom.visible.end;
+            atom
+        }));
+        let record = &other.rec;
+        if !record.equations.is_empty() || !record.comments.is_empty() || !record.tracked.is_empty() {
+            let dest = self.rec.to_mut();
+            dest.equations.extend(record.equations.iter().map(|(&at, eq)| (after + at, eq.clone())));
+            dest.comments.extend(record.comments.iter().map(|(id, from, to)| (id.clone(), after + from, after + to)));
+            dest.tracked.extend(record.tracked.iter().map(|(from, to)| (after + from, after + to)));
+        }
+    }
+
     pub(super) fn after(&self) -> &[u16] {
         self.updated.as_deref().unwrap_or(&self.before)
     }
@@ -254,7 +290,9 @@ impl<'a> View<'a> {
         let mut pos = 0;
         let mut open = None;
         let mut prev = None;
-        for c in self.raw["text"].as_str().unwrap_or_default().chars() {
+        // Every part came from a Rust string, so the concatenated
+        // UTF-16 sequence also contains only complete scalars.
+        for c in char::decode_utf16(self.before.iter().copied()).flatten() {
             let source = self.source(pos);
             let is_word = diff::word(c) && source.is_some();
             if (!is_word || prev != source)
@@ -386,6 +424,39 @@ impl<'a> View<'a> {
         }
     }
 }
+// Join consecutive, surviving parts of the same facsimile source block.
+// Keep the first occurrence order even if Word or the producer interleaved
+// boxes. A missing part, another target or a different role is a boundary.
+fn ordered<'b, 'a>(base: &'b Base<'a>, fixed: bool) -> std::borrow::Cow<'b, [(&'a Value, &'a Record)]> {
+    use std::{borrow::Cow, collections::BTreeMap};
+    if !fixed || base.fragments.len() < 2 {
+        return Cow::Borrowed(&base.fragments);
+    }
+    let mut groups = BTreeMap::new();
+    let mut marked: Vec<_> = base
+        .fragments
+        .iter()
+        .copied()
+        .enumerate()
+        .map(|(i, (f, r))| {
+            let first = f["block"].as_str().filter(|s| !s.is_empty()).map_or(i, |k| *groups.entry(k).or_insert(i));
+            ((first, f["part"].as_u64().unwrap_or(u64::MAX)), (f, r))
+        })
+        .collect();
+    if marked.is_sorted_by_key(|row| row.0) {
+        return Cow::Borrowed(&base.fragments);
+    }
+    marked.sort_by_key(|row| row.0);
+    Cow::Owned(marked.into_iter().map(|(_, v)| v).collect())
+}
+fn follows(a: &Value, b: &Value) -> bool {
+    a["block"].as_str().is_some_and(|s| !s.is_empty())
+        && a["block"] == b["block"]
+        && a["target"] == b["target"]
+        && a["role"] == b["role"]
+        && a["part"].as_u64().and_then(|n| n.checked_add(1)).is_some_and(|n| b["part"].as_u64() == Some(n))
+}
+
 pub(super) fn plan(
     base: &Base<'_>,
     variant: WordVariant,
@@ -394,10 +465,28 @@ pub(super) fn plan(
 ) -> Result<Plans> {
     let original = base.text.encode_utf16().collect::<Vec<_>>();
     let mut plans = Plans::default();
-    for &(f, rec) in &base.fragments {
+    let fixed = variant == WordVariant::Facsimile;
+    let sorted = ordered(base, fixed);
+    let mut parts = sorted.iter().copied().peekable();
+    while let Some((f, rec)) = parts.next() {
         cancel.check()?;
-        let v = View::new(f, rec, &original, variant == WordVariant::Facsimile)?;
+        let mut v = View::new(f, rec, &original, fixed)?;
         plans.recovered += usize::from(v.recovered);
+        let mut previous = f;
+        while fixed
+            && let Some(&(raw, record)) = parts.peek()
+            && follows(previous, raw)
+        {
+            cancel.check()?;
+            let next = View::new(raw, record, &original, true)?;
+            plans.recovered += usize::from(next.recovered);
+            v.extend(next);
+            previous = raw;
+            parts.next();
+        }
+        if fixed && (v.updated.is_some() || !v.rec.comments.is_empty()) && !std::ptr::eq(f, previous) {
+            v.restore_spaces();
+        }
         let changes = if let Some(updated) = &v.updated {
             let seq = diff::difference(&v.before, updated, cancel)?;
             if variant == WordVariant::Facsimile {
@@ -424,4 +513,62 @@ pub(super) fn plan(
     plans.edits.sort_by_key(|e| (e.at.start, e.at.end));
     plans.original = original;
     Ok(plans)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+    fn part(label: &str, n: usize, at: usize, text: &str) -> Value {
+        let len = text.encode_utf16().count();
+        json!({"id":format!("{label}-{n}"),"block":label,"part":n,"role":"body",
+            "target":{"kind":"markdown","chapter":0},"text":text,"range":[at,at+len],"m":[at,len]})
+    }
+    fn seen(text: &str) -> Record {
+        Record { text: text.to_owned(), units: text.encode_utf16().count(), complete: true, ..Default::default() }
+    }
+    fn review(base: &Base<'_>) -> Plans {
+        plan(base, WordVariant::Facsimile, &CancellationToken::new(), &mut vec![]).unwrap()
+    }
+    #[test]
+    fn widen_a_word_across_part_boundaries_in_either_direction() {
+        for (left, right, returned, other) in [
+            ("反被贾", "环辱骂", "反光", "环辱骂"),
+            ("擇定明日", "寅時入殮大吉", "擇定明日", "寅時入殮春"),
+            ("咱們說", "一說", "咱春", "一說"),
+            ("inter", "national", "inter", "stellar"),
+        ] {
+            let src = format!("{left}{right}");
+            let a = part("body", 0, 0, left);
+            let b = part("body", 1, left.encode_utf16().count(), right);
+            let (r, s) = (seen(returned), seen(other));
+            let out = review(&Base { id: "book.md", text: &src, fragments: vec![(&b, &s), (&a, &r)] });
+            assert_eq!(out.edits.len(), 1);
+            let edit = &out.edits[0];
+            assert_eq!(edit.at, 0..src.encode_utf16().count(), "{src}");
+            assert_eq!(edit.text, format!("{returned}{other}"));
+            assert!(edit.reject.is_none());
+        }
+    }
+    #[test]
+    fn moving_text_between_boxes_is_not_a_source_edit() {
+        let a = part("body", 0, 0, "ABCDE");
+        let b = part("body", 1, 5, "FGHI");
+        let (r, mut s) = (seen("AB"), seen("CDEFGHI"));
+        s.comments.push(("proof".into(), 2, 5));
+        let out = review(&Base { id: "book.md", text: "ABCDEFGHI", fragments: vec![(&a, &r), (&b, &s)] });
+        assert!(out.edits.is_empty());
+        assert_eq!(out.comments, [("proof".to_owned(), 4..7)]);
+    }
+    #[test]
+    fn a_gap_in_parts_or_another_block_is_a_boundary() {
+        for (id, number) in [("body", 2), ("later", 1)] {
+            let a = part("body", 0, 0, "ABCDE");
+            let b = part(id, number, 5, "FGHI");
+            let (r, s) = (seen("ABCDZ"), seen("FGHI"));
+            let out = review(&Base { id: "book.md", text: "ABCDEFGHI", fragments: vec![(&a, &r), (&b, &s)] });
+            assert_eq!(out.edits.len(), 1);
+            assert_eq!(out.edits[0].at, 0..5);
+        }
+    }
 }

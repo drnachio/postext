@@ -1659,3 +1659,43 @@ glyph. Both rebuilt hosts reproduce the original ink stream byte for
 byte. The public API still honors registered highlighters and supports
 an older addon or an unavailable synchronous instance. A name inherited
 from JavaScript's object prototype is not a built-in language.
+
+### Whole Word corpus and split review ranges
+
+Run the [recording procedure](#native-word-revisions) from a checkout
+with the historical packages. Replay the two writer variants in order,
+including unedited documents, with the larger test-only story limits.
+
+```sh
+PATH=/nonexistent rust/target/release/examples/word_corpus \
+  "$corpus" '' --large > "$out/all-returns.ndjson"
+```
+
+| Historical writer | Books | Chapters | Edited copies | Change records | DOCX files | Bytes |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Semantic | 664 | 1,664 | 922 | 923 | 1,586 | 1,553,966,591 |
+| Formatted (page positioned) | 664 | 1,664 | 914 | 914 | 1,578 | 2,705,902,383 |
+
+These are the same 12 guide editions, 622 recipes and 30 showcases
+per writer. One semantic copy reports two changes. The original host
+completed and recorded all books with zero content problems. The single
+30-showcase formatted Vitest group exceeded its 30-minute wall limit
+under shared load. Its timing failure is separate from the comparisons
+below. No missing or failed recording is counted as a pass.
+
+The first native replay returned the exact final chapter texts but
+missed three change ranges in the two Chinese editions of Hongloumeng.
+A word crossed two text boxes. Expected versus initial UTF-16 ranges
+were [4751,4757) vs [4751,4754), [5638,5648) vs [5642,5648), and
+[2841,2846) vs [2841,2844). The engine now compares consecutive parts
+of a logical block in part order before detecting changes. A missing
+part or a change of target, role or block ends that comparison. Offset
+maps, equations, comments and tracked edits move with the parts.
+
+All 3,164 native returns now agree on chapter content, change records,
+changed state and diagnostics with the same saved files. The 768 known
+offset recoveries on the twelve original editable guide copies remain
+visible. The explicit test policy peaked at 740,769,792 resident bytes
+on the reference Mac. The 150 smaller historical returns and the 130
+returns on native writer output also still agree. This checks importing
+the recorded Word files, independently of native export coverage.
