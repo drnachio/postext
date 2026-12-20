@@ -2336,3 +2336,23 @@ is 27.695 / 28.612 / 29.116 ms per batch of 174 complete style
 resolutions, p50 / p95 / p99, 101 samples after five warmups. Excludes
 reading records, comparisons and article pagination. The reference
 probe builds an empty document to obtain its resolved settings.
+
+### Spine and break defaults after regional resolution
+
+Compared 02e0078d3 and 6332fc9c0 against the same input in A B B A order.
+[Raw timings](baseline/page-defaults-regional.ndjson) include 101 samples
+of each 174-configuration batch after five warmups. Other CPU-intensive
+work was running on the reference machine, including during parts of the
+first pair. These runs show shared-host variability. Do not compare them
+to the earlier quieter baseline to infer a change in throughput.
+
+| Run | Differences | p50 ms | p95 ms | p99 ms |
+| --- | ---: | ---: | ---: | ---: |
+| Before | 157 | 56.275 | 74.361 | 87.923 |
+| Regional | 0 | 55.238 | 80.154 | 100.518 |
+| Regional | 0 | 53.052 | 71.687 | 75.127 |
+| Before | 157 | 53.588 | 69.287 | 90.993 |
+
+The corrected settings cost about 0.30–0.32 ms per resolution at the
+batch median under this load. Changes in tail timing are larger than
+the difference in medians. These runs do not establish a speedup.
