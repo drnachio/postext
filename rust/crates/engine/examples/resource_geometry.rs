@@ -87,9 +87,36 @@ fn run(view: &Snapshot, case: &str, bench: bool) -> Result<()> {
                 let bounds = f.transform.bounds(l.advance_bounds());
                 let p = Point::new(bounds.x + bounds.width / 2., bounds.y + bounds.height / 2.);
                 points.push((id, p));
+                if bench {
+                    continue;
+                }
                 let hit = view.hit_test(page, p);
+                let target = view.resource_target(id).expect("text field");
+                assert_eq!(target.id.as_ref(), name);
+                assert_eq!(target.field.to_string(), field);
+                let src = target.text(view.document()).unwrap();
+                let carets = view.resource_carets(id).expect("addressable line");
+                let stops = carets
+                    .iter()
+                    .map(|c| {
+                        assert_eq!(target.at_byte(view.document(), c.offset.utf8).unwrap(), c.offset);
+                        assert_eq!(target.at_utf16(view.document(), c.offset.utf16).unwrap(), c.offset);
+                        assert!(src.is_char_boundary(c.offset.utf8));
+                        let again = view.resource_caret(id.location, target.field, c.offset.utf8, c.affinity).unwrap();
+                        assert_eq!((again.line, again.offset), (id, c.offset), "{} {}", case, field);
+                        assert!((c.start.x - again.start.x).hypot(c.start.y - again.start.y) < 1e-6);
+                        [c.offset.utf8, c.offset.utf16]
+                    })
+                    .collect::<Vec<_>>();
+                let center = view.resource_caret_at(page, p).map(|c| {
+                    assert_eq!(c.line, id);
+                    assert_eq!(c.target, target);
+                    [c.offset.utf8, c.offset.utf16]
+                });
+                let raw = view.resource_range(id).map(|r| [r.start.utf8, r.end.utf8]);
                 fields.push(json!({"id":name,"page":page,"field":field,"text":l.text(),"bounds":rect(bounds),
                     "baseline":round(l.origin().y+l.line.baseline),"source":[l.line.source.start,l.line.source.end],
+                    "authored":raw,"stops":stops,"fieldCaret":center,
                     "ownerHit":hit.is_some_and(|h|h.location==id.location),
                     "chapterCaret":view.caret_at(page,p).map(|c|c.offset.utf16)}));
             }
@@ -101,7 +128,12 @@ fn run(view: &Snapshot, case: &str, bench: bool) -> Result<()> {
     {
         let hit = sample(&points, |id, p| view.hit_test(id.location.page, p));
         let chapter = sample(&points, |id, p| view.caret_at(id.location.page, p));
-        println!("{}", json!({"id":case,"points":points.len(),"hit":hit,"chapterCaret":chapter}));
+        let field = sample(&points, |id, p| view.resource_caret_at(id.location.page, p));
+        let stops = sample(&points, |id, _| view.resource_carets(id));
+        println!(
+            "{}",
+            json!({"id":case,"points":points.len(),"hit":hit,"chapterCaret":chapter,"fieldCaret":field,"stops":stops})
+        );
     }
     Ok(())
 }

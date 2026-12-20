@@ -1269,3 +1269,39 @@ font lookup. To compare a location with a 1.x interchange record, use
 `interchange_index`. A listing contributes a synthetic opening, content
 and closing record in that format, while the native source index stays
 unchanged.
+
+### Edit a caption, note or table cell from a page
+
+A column, a floating table and a repeated caption can each name a
+different placement of the same field. Preserve the field address,
+insertion affinity and revision from the hit. Chapter positions keep
+identifying the Markdown reference. A field range is relative to the
+exact original field, including hidden Markdown. Both are zero based.
+
+```rust
+use postext_engine::{Document, Point, Result, Snapshot};
+
+fn insert(view: &Snapshot, page: usize, p: Point, text: &str) -> Result<Option<Document>> {
+    let Some(caret) = view.resource_caret_at(page, p) else {
+        return Ok(None);
+    };
+    let byte = caret.offset.utf8;
+    let field = &caret.target;
+    assert_eq!(field.at_utf16(view.document(), caret.offset.utf16)?, caret.offset);
+    let at = view.resource_caret(caret.line.location, field.field, byte, caret.affinity);
+    assert_eq!(at.unwrap().offset, caret.offset);
+    Ok(Some(view.document().replace_resource(field, byte..byte, text)?))
+}
+```
+
+Use `resource_range` and `resource_carets` with a `LineId` for the
+authored interval and the visual list of insertion points. For a drag or
+annotation use `resource_highlights` on the original placement. For a
+change shared by several placements use `visible_resource_highlights`
+on the selected page window. Each highlight retains its line and text
+direction. A pointer on padding, image pixels or a generated label
+can select an object via `hit_test` and has no field caret. Alternative
+text is a source field with no placement. Hits on merged cells return
+the top-left grid coordinate. Use `Cell::source_column` to distinguish
+a visible column from its index in a compact source row. The range and
+caret APIs already resolve that difference.

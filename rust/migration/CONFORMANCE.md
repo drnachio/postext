@@ -1992,3 +1992,23 @@ a Word relationship.
 This comparison covers returned text in known fields. It does not certify
 stale maps, reconstructed labels, unknown cell payloads or arbitrary
 changes to the structure of a Word table.
+
+### Field geometry
+
+The [geometry probe](BENCHMARKS.md#cursor-positions-inside-a-field)
+measures each occurrence in the public VDT. Check field and line IDs,
+authored interval, page, advance box, baseline, ownership of the center,
+chapter caret, physical stroke and valid offsets. The comparator still
+fails on one inline formula width and two chapter result differences.
+A dedicated field hit and the compatibility chapter hit are separate
+observations.
+
+The [Rust tests](../crates/engine/tests/resource_geometry.rs) cover
+markup delimiters, links, automatic numbering, ligatures, combining
+marks, a surrogate pair, a ZWJ sequence, two directional edges at one
+byte, clipping repeated placements by page, horizontal text in a vertical
+book and rejecting a point in cell padding. A compact row with a merged
+cell failed before preserving the source index independently of the
+grid index. The test edits the next visible cell in both a dense and a
+compact row and composes again. Physical placement of vertical and
+turned objects is a separate differential check.

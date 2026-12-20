@@ -1,6 +1,7 @@
 //! Text belongs to a field in a specific edition. Base IDs address
 //! resources, while field offsets are independent of chapter offsets.
 use super::{BTreeMap, Document, Error, Project, Resource, Result, Value, array, json, locale};
+use crate::Offset;
 use std::fmt;
 use std::ops::Range;
 use std::sync::Arc;
@@ -51,6 +52,18 @@ impl ResourceTarget {
     /// alternative is empty. Missing cells and non-text fields return None.
     pub fn text<'a>(&self, doc: &'a Document) -> Option<&'a str> {
         doc.resource(&self.id)?.text(self.field)
+    }
+    /// Resolve a byte offset within this field only. Rejects split scalars.
+    pub fn at_byte(&self, doc: &Document, byte: usize) -> Result<Offset> {
+        let prefix = self.text(doc).and_then(|s| s.get(..byte)).ok_or(Error::InvalidPosition)?;
+        Ok(Offset::len_of(prefix))
+    }
+    /// Resolve a UTF-16 position in the raw text, including markup.
+    /// Offsets inside surrogate pairs and missing fields return an error.
+    pub fn at_utf16(&self, doc: &Document, units: usize) -> Result<Offset> {
+        let text = self.text(doc).ok_or(Error::InvalidPosition)?;
+        let utf8 = crate::source::byte_of(text, units).ok_or(Error::InvalidPosition)?;
+        Ok(Offset { utf8, utf16: units })
     }
 }
 

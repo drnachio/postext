@@ -1,5 +1,5 @@
-//! In-process Postext. All text positions refer to the unmodified chapter
-//! source. Resource access is explicit and composition never starts a process.
+//! In-process Postext. Chapter and resource positions identify separate
+//! original sources. Composition never starts a process.
 #![forbid(unsafe_code)]
 #![deny(missing_docs)]
 
@@ -36,7 +36,10 @@ mod xml;
 pub use error::{Diagnostic, Error, Result, Severity};
 pub use font::{FontDescriptor, FontFace, FontId, FontLibrary, FontMetrics};
 pub use geometry::{Point, Rect, Transform};
-pub use interactive::{Affinity, Caret, Highlight, Hit, LineId, Motion, Navigation, Selection, Target, WordStop};
+pub use interactive::{
+    Affinity, Caret, Highlight, Hit, LineId, Motion, Navigation, ResourceCaret, ResourceHighlight, ResourceRange,
+    Selection, Target, WordStop,
+};
 pub use language::{Dictionary, Hyphenation, Languages};
 pub use layout::edit::{Damage, Edit, Preview, Reflow, Update};
 pub use markup::{Block, BlockId, BlockKind, Inline, ParsedChapter, Parser};

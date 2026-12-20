@@ -155,8 +155,12 @@ pub(super) fn cells(line: &Line) -> Vec<Cell> {
 
 impl Row<'_> {
     pub fn edges(self) -> Vec<Edge> {
-        let mut result: Vec<_> = cells(&self.line.line).iter().flat_map(Cell::edges).collect();
-        if result.is_empty() {
+        let clusters = cells(&self.line.line);
+        let mut result = Vec::with_capacity(2 * clusters.len().max(1));
+        for c in clusters {
+            result.extend(c.edges());
+        }
+        if result.is_empty() && self.line.role == crate::vdt::LineRole::Body {
             let l = &self.line.line;
             result.push(Edge { unit: l.source.start, at: 0.0, side: Affinity::Downstream, rtl: l.rtl });
             result.push(Edge { unit: l.source.end, at: l.advance, side: Affinity::Upstream, rtl: l.rtl });
@@ -165,7 +169,11 @@ impl Row<'_> {
     }
 
     pub fn nearest(self, axis: f64) -> Option<Edge> {
-        self.edges().into_iter().min_by(|a, b| {
+        self.nearest_in(axis, self.edges())
+    }
+
+    pub fn nearest_in(self, axis: f64, edges: impl IntoIterator<Item = Edge>) -> Option<Edge> {
+        edges.into_iter().min_by(|a, b| {
             (a.at - axis)
                 .abs()
                 .total_cmp(&(b.at - axis).abs())

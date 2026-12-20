@@ -70,21 +70,13 @@ impl Span {
     }
     fn push(&self, view: &Snapshot, row: Row<'_>, item: &Cell, out: &mut Vec<Highlight>) {
         let Some(source) = view.source_units(row.f.block, item.source.clone()) else { return };
-        let p = row.line.origin();
-        let height = row.line.line.height;
-        let width = item.right - item.left;
-        let bounds = if row.line.line.writing.vertical() {
-            Rect::new(p.x, p.y + item.left, height, width)
-        } else {
-            Rect::new(p.x + item.left, p.y, width, height)
-        };
         out.push(Highlight {
             selection: self.number,
             block: row.f.block,
             location: row.id.location,
             line: Some(row.id.line),
             source,
-            bounds: row.f.transform.bounds(bounds),
+            bounds: row.cell_bounds(item),
             rtl: item.rtl,
         })
     }
@@ -122,33 +114,7 @@ impl Span {
             if content.source.start >= end || content.source.end <= start {
                 continue;
             }
-            let mut selected: Option<Cell> = None;
-            for cell in cells::cells(content) {
-                // A zero-width discretionary break can be selected in
-                // the source, but does not paint a separate highlight.
-                if cell.text.is_empty() && cell.left == cell.right {
-                    continue;
-                }
-                if cell.source.start >= end || cell.source.end <= start {
-                    if let Some(item) = selected.take() {
-                        self.push(view, row, &item, out)
-                    }
-                    continue;
-                }
-                if let Some(prev) = &mut selected
-                    && prev.rtl == cell.rtl
-                    && (prev.right - cell.left).abs() < 1e-6
-                {
-                    prev.right = cell.right;
-                    prev.source.start = prev.source.start.min(cell.source.start);
-                    prev.source.end = prev.source.end.max(cell.source.end);
-                } else if let Some(item) = selected.replace(cell) {
-                    self.push(view, row, &item, out)
-                }
-            }
-            if let Some(item) = selected {
-                self.push(view, row, &item, out)
-            }
+            row.selection(start..end, |item| self.push(view, row, item, out))
         }
         Ok(())
     }
@@ -228,5 +194,51 @@ impl Snapshot {
             output.push_str(&source.slice(a..b)?);
         }
         Ok(output)
+    }
+}
+
+impl Row<'_> {
+    pub(super) fn cell_bounds(self, item: &Cell) -> Rect {
+        let p = self.line.origin();
+        let height = self.line.line.height;
+        let width = item.right - item.left;
+        let bounds = if self.line.line.writing.vertical() {
+            Rect::new(p.x, p.y + item.left, height, width)
+        } else {
+            Rect::new(p.x + item.left, p.y, width, height)
+        };
+        self.f.transform.bounds(bounds)
+    }
+    pub(super) fn selection(self, Range { start, end }: Range<usize>, mut emit: impl FnMut(&Cell)) {
+        if start >= end {
+            return;
+        }
+        let mut selected: Option<Cell> = None;
+        for cell in cells::cells(&self.line.line) {
+            // A zero-width discretionary break can be selected in
+            // the source, but does not paint a separate highlight.
+            if cell.text.is_empty() && cell.left == cell.right {
+                continue;
+            }
+            if cell.source.start >= end || cell.source.end <= start {
+                if let Some(item) = selected.take() {
+                    emit(&item)
+                }
+                continue;
+            }
+            if let Some(prev) = &mut selected
+                && prev.rtl == cell.rtl
+                && (prev.right - cell.left).abs() < 1e-6
+            {
+                prev.right = cell.right;
+                prev.source.start = prev.source.start.min(cell.source.start);
+                prev.source.end = prev.source.end.max(cell.source.end);
+            } else if let Some(item) = selected.replace(cell) {
+                emit(&item)
+            }
+        }
+        if let Some(item) = selected {
+            emit(&item)
+        }
     }
 }

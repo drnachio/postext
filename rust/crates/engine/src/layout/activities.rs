@@ -126,6 +126,7 @@ impl Sheet {
             alignment: self.style.align,
             row,
             column,
+            source_column: None,
             row_span: 1,
             column_span: 1,
             header: false,

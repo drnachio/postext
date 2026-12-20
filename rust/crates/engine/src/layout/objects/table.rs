@@ -36,6 +36,7 @@ struct PreparedCell {
     alignment: Alignment,
     row: usize,
     col: usize,
+    source_column: Option<usize>,
     colspan: usize,
     rowspan: usize,
     header: bool,
@@ -95,9 +96,9 @@ pub(super) fn table(
         // Dense source rows include a hiddenBy placeholder for every
         // covered position. Occupied grid slots already account for them.
         let row = row.as_array().map(Vec::as_slice).unwrap_or_default();
-        let mut visible = row.iter().filter(|cell| cell["hiddenBy"].is_null());
+        let mut visible = row.iter().enumerate().filter(|(_, cell)| cell["hiddenBy"].is_null());
         while col < cols {
-            let cell = visible.next().unwrap_or(&Value::Null);
+            let (source_column, cell) = visible.next().map_or((None, &Value::Null), |(i, v)| (Some(i), v));
             while col < cols && occupied[col] > r {
                 col += 1
             }
@@ -151,6 +152,7 @@ pub(super) fn table(
                 alignment: style.align,
                 row: r,
                 col,
+                source_column,
                 colspan,
                 rowspan,
                 header,
@@ -204,6 +206,7 @@ pub(super) fn table(
             alignment: cell.alignment,
             row: r,
             column: c,
+            source_column: cell.source_column,
             row_span: cell.rowspan,
             column_span: cell.colspan,
             header: cell.header,

@@ -2166,3 +2166,34 @@ the caption and note of `tbl-figure-note` the 1.x chapter caret returns
 offset zero. The native chapter query returns no position. Neither
 reference result denotes a field offset. Keep all three differences
 visible until the corresponding contract and implementation agree.
+
+### Cursor positions inside a field
+
+Use the [same commands and sampling](#placed-resource-text-before-field-carets).
+All 274 centers now resolve to the right occurrence of the right field.
+The Rust probe also resolves each stop back to a source position and a
+stroke. Python independently computes UTF-16 lengths from the original
+field slices for all 2,088 positions. All three original differences
+remain in the output.
+
+Compare the first Rust implementation with a revision that merges coincident
+edges before constructing the output and sweeps the source only once. The
+two emit byte-identical probe results. Alternate order over four pairs of
+release processes (AB, BA, AB, BA). Median of the four batch percentiles,
+microseconds per query on `tbl-body`. Allocation columns are calls and
+requested bytes averaged over all seven points. The timings exclude
+composition, page transport and serialization.
+
+| Implementation | Request | p50 / p95 / p99 | Calls | Bytes |
+| --- | --- | ---: | ---: | ---: |
+| Initial | Point to caret | 0.296 / 0.307 / 0.354 | 2 | 571 |
+| Compact | Point to caret | 0.288 / 0.310 / 0.351 | 2 | 571 |
+| Initial | All stops on one line | 0.393 / 0.409 / 0.433 | 5.14 | 5,749 |
+| Compact | All stops on one line | 0.322 / 0.338 / 0.420 | 4 | 1,991 |
+
+[Paired observations](baseline/resource-queries.json) include every story.
+Initial unpaired runs [before](baseline/resource-post.ndjson) and
+[after](baseline/resource-compact.ndjson) include a p99 increase, from
+0.399 to 0.733 µs for all stops on the same line. The paired measurements
+support a smaller allocation footprint. They do not establish an
+improvement to tail latency.

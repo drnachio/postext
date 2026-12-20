@@ -4,6 +4,7 @@
 mod cells;
 mod hit;
 mod motion;
+mod resource;
 mod selection;
 
 use crate::vdt::LineRole;
@@ -12,6 +13,7 @@ use crate::{
 };
 pub use hit::{Hit, Target};
 pub use motion::{Motion, Navigation, WordStop};
+pub use resource::{ResourceCaret, ResourceHighlight, ResourceRange};
 pub use selection::{Highlight, Selection};
 
 /// Which side of an insertion point owns the caret. At a line wrap or
@@ -67,19 +69,18 @@ impl Caret {
     }
     /// Physical bounds of a stroke with this thickness, centered on the insertion point.
     pub fn bounds(&self, thickness: f64) -> Rect {
-        let w = if thickness.is_finite() { thickness.max(0.0) } else { 0.0 };
-        let dx = self.end.x - self.start.x;
-        let dy = self.end.y - self.start.y;
-        let n = dx.hypot(dy);
-        let x = if n > 0.0 { dy.abs() * w / n } else { w };
-        let y = if n > 0.0 { dx.abs() * w / n } else { w };
-        Rect::new(
-            self.start.x.min(self.end.x) - x * 0.5,
-            self.start.y.min(self.end.y) - y * 0.5,
-            dx.abs() + x,
-            dy.abs() + y,
-        )
+        stroke_bounds(self.start, self.end, thickness)
     }
+}
+
+fn stroke_bounds(start: Point, end: Point, thickness: f64) -> Rect {
+    let w = if thickness.is_finite() { thickness.max(0.0) } else { 0.0 };
+    let dx = end.x - start.x;
+    let dy = end.y - start.y;
+    let n = dx.hypot(dy);
+    let x = if n > 0.0 { dy.abs() * w / n } else { w };
+    let y = if n > 0.0 { dx.abs() * w / n } else { w };
+    Rect::new(start.x.min(end.x) - x * 0.5, start.y.min(end.y) - y * 0.5, dx.abs() + x, dy.abs() + y)
 }
 
 #[derive(Clone, Copy)]
@@ -90,9 +91,12 @@ struct Row<'a> {
 }
 impl<'a> Row<'a> {
     fn new(snapshot: &'a Snapshot, id: LineId) -> Option<Self> {
+        let row = Self::placed(snapshot, id)?;
+        (row.line.role == LineRole::Body).then_some(row)
+    }
+    fn placed(snapshot: &'a Snapshot, id: LineId) -> Option<Self> {
         let f = snapshot.fragment(id.location)?;
-        let line = f.lines.get(id.line)?;
-        (line.role == LineRole::Body).then_some(Self { id, f, line })
+        Some(Self { id, f, line: f.lines.get(id.line)? })
     }
     fn axis(self, p: Point) -> Option<f64> {
         let local = self.f.transform.inverse()?.apply(p) - self.line.origin();

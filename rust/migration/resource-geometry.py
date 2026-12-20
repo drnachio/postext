@@ -36,7 +36,7 @@ def rows(record):
 def main(left, right):
     host, rust = cases(left), cases(right)
     different, mismatches = set(), []
-    count = 0
+    count = field_hits = stops = 0
 
     def warn(kind, a=None, b=None):
         different.add(story)
@@ -59,8 +59,28 @@ def main(left, right):
                     warn(key, u[key], v[key])
             if not v["ownerHit"] or u["hit"] is None:
                 warn("center", u["hit"], v["ownerHit"])
+            if "stops" in v:
+                raw = u["value"].encode("utf-8")
+                if v["fieldCaret"] in v["stops"]:
+                    field_hits += 1
+                else:
+                    warn("fieldCaret", u["hit"], v["fieldCaret"])
+                for byte, unit in v["stops"]:
+                    stops += 1
+                    if not 0 <= byte <= len(raw):
+                        warn("raw offset", len(raw), byte)
+                        continue
+                    prefix = raw[:byte].decode("utf-8")
+                    actual = len(prefix.encode("utf-16-le")) // 2
+                    if unit != actual:
+                        warn("unit", actual, unit)
+                if v["stops"]:
+                    offsets = [i for i, _ in v["stops"]]
+                    measured = [min(offsets), max(offsets)]
+                    if v["authored"] != measured:
+                        warn("source", measured, v["authored"])
     print(json.dumps(dict(stories=len(host), lines=count, differentStories=len(different),
-                          differences=len(mismatches))))
+                          fieldHits=field_hits, stops=stops, differences=len(mismatches))))
     for row in mismatches:
         print(json.dumps(row, ensure_ascii=False))
     if not count or mismatches:

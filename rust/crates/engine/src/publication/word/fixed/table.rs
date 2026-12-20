@@ -125,12 +125,12 @@ impl PageWriter<'_, '_> {
         let (open, close) = if let Some(id) = f.anchor.as_deref().or_else(|| match &self.view.block(f.block)?.kind {
             BlockKind::Resource(key) => Some(key.as_ref()),
             _ => None,
-        }) {
-            if let Some(res) = self.view.document().resource(id) {
-                self.writer.review.resource(self.view.document(), res)?;
-            }
-            let block = format!("r{id}:cell:{}:{}", c.row, c.column);
-            let target = json!({"kind":"resource","resourceId":id,"field":"cell","row":c.row,"col":c.column});
+        }) && let Some(column) = c.source_column
+            && let Some(res) = self.view.document().resource(id)
+        {
+            self.writer.review.resource(self.view.document(), res)?;
+            let block = format!("r{id}:cell:{}:{column}", c.row);
+            let target = json!({"kind":"resource","resourceId":id,"field":"cell","row":c.row,"col":column});
             self.bookmark(log, block, self.chapter_base + f.block.chapter, "cell", Some(target))?
         } else {
             Default::default()

@@ -159,6 +159,9 @@ pub struct Cell {
     pub row: usize,
     /// Leftmost column.
     pub column: usize,
+    /// Index in the original row array, even if a previous cell spanned
+    /// several columns. Generated cells have no source index.
+    pub source_column: Option<usize>,
     /// Rows occupied, including the first.
     pub row_span: usize,
     /// Columns occupied, including the first.
@@ -220,6 +223,24 @@ pub struct Table {
     pub stroke: Color,
     /// Grid stroke width, or the largest configured booktabs stroke.
     pub stroke_width: f64,
+}
+
+impl Table {
+    /// Cell whose top left corner occupies this logical grid position.
+    /// Slots hidden under a span do not introduce a second cell.
+    pub fn grid_cell(&self, row: usize, column: usize) -> Option<&Cell> {
+        let i = self.cells.binary_search_by_key(&(row, column), |c| (c.row, c.column)).ok()?;
+        self.cells.get(i)
+    }
+    /// Visible cell from its original row and array index. Dense rows
+    /// can include hidden slots. Compact rows can omit those slots.
+    pub fn source_cell(&self, row: usize, column: usize) -> Option<&Cell> {
+        // Within each row preparation consumes entries in source order
+        // and only then synthesizes padding cells.
+        let i =
+            self.cells.binary_search_by_key(&(row, column), |c| (c.row, c.source_column.unwrap_or(usize::MAX))).ok()?;
+        self.cells.get(i).filter(|c| c.source_column.is_some())
+    }
 }
 
 /// Specialized content placed alongside text.
@@ -343,8 +364,7 @@ impl Fragment {
             LineRole::ResourceNote => self.resource_note.as_deref(),
             LineRole::Cell(row, column) => {
                 let Object::Table(table) = self.object.as_deref()? else { return None };
-                let index = table.cells.binary_search_by_key(&(row, column), |c| (c.row, c.column)).ok()?;
-                table.cells[index].rich_text.as_deref()
+                table.grid_cell(row, column)?.rich_text.as_deref()
             }
             _ => None,
         }
