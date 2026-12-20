@@ -1605,3 +1605,19 @@ the case of many records pointing to the same data. Share sfnt assembly
 with Word, retaining the original OS/2 and name data for extraction.
 Drop obsolete digital signature tables during assembly. Preserve the
 indices of broken collection faces. No OS font lookup or new runtime.
+
+## 067 · Preserve verification on the materialized ZIP path
+
+**Accepted.** #2473. A stand-alone archive CRC costs about 31% of
+the full member read time for a large collection in #2471. Test
+portable, table-based grouping of successive bytes. Compare against
+the original one-byte recurrence for each alignment, tail and split.
+Measure the additional read-only data in the shipped WASM separately.
+Retain the public CRC results, on-disk bytes, cancellation and all
+member checks. No target-specific dependency or unsafe path.
+
+The XML reader consumes a sliding history window. Callers retaining
+all member bytes can instead keep the same decoder, history and CRC
+state in their eventual output buffer. Check the directory budgets
+first, cap initial reservations and avoid a second materialized member.
+A partial result cannot be published, including on cancellation.

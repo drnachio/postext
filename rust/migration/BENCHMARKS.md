@@ -3522,3 +3522,22 @@ paths and declared sizes, six link lookups, six freshly read members,
 both reconstructed faces and six metadata results matched both
 controls. The read regression is tracked in #2473. Conversion is
 a separate experiment and is excluded here.
+
+### Isolate verified member reads (#2473)
+
+With the same generated delivery controls, measure CRC separately on
+already expanded bytes. Full and stream include inflation plus validation
+of the length and CRC. Each mode runs in a new process with an empty PATH.
+The CRC timer batches small calls up to 65,536 repeats per sample and
+reports per-call time. The 101-sample [initial run](baseline/idml/members-first.json)
+uses a 434,624-byte release executable. At 571,740 bytes the stand-alone
+CRC costs .968 / .985 / 1.009 ms p50 / p95 / p99. The full read takes
+3.143 / 3.302 / 3.490 ms and streaming takes 3.189 / 3.248 / 3.273 ms.
+The kernel WASM currently weighs 1,309,870 bytes before raw DEFLATE and
+544,360 afterwards. Keep the four-byte, 790-byte and intermediate
+controls alongside the collection when comparing changes.
+
+```sh
+(cd rust && cargo build --release --locked -p postext-compress --example zip_member)
+python3 -B rust/migration/idml/members.py "$folder" > "$folder/members.json"
+```
