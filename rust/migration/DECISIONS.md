@@ -2957,3 +2957,33 @@ exchange frame as well as native physical bounds. Verify a selected
 line and the panel's own lettering independently. Record differences
 in wrap, strips, margins, clipping, fitted scales and title spelling,
 even when the document's final page count agrees.
+
+## 124 · Keep fitted frame queries in protocol 1 page units
+
+**Accepted for #2503, #2445 and #2450.** Native Rust borrows the
+design's physical surfaces and the text's unscaled glyph arrays.
+The display list applies `transform` to the former and
+`content_transform` to the latter. Protocol 1 has always documented
+a single `transform` for all of `panel`. Preserve that contract by
+expressing the fitted label and title in unturned physical page
+units in the projection. Map absolute positions about the frame's
+origin. Scale advances, glyph positions, ink relative to the line,
+font sizes, baselines and spacing once. Keep glyph identity, cluster
+addresses, bidi levels, word-space ratio, stretch factors and rotation.
+Story fragments and marks keep their current coordinate systems.
+
+A new optional `frameText` capability permits a `frameTextAt` request
+by named frame, page point and optional revision. Return the field,
+zero-based line index, page envelope and the entire source value in
+both encodings. The source can be null for text supplied by a design.
+A missing frame or miss yields null. A stale revision or invalid page
+remains an error. Use Rust's exact inverse hit test on the stored
+geometry. Leave small edits and unrelated hit queries independent of
+projecting the page, its glyphs or any source text.
+
+Rebuild the [session controls](baseline/composed/session-panels.ndjson)
+from the two pinned 1.x traces. Check the original spelling, inline
+coordinates and scaled widths, the visible target position and the
+source on the current revision. Measure both full page reply sizes
+and the bounded cost of the new lookup. Keep visual publication tests
+separate. No host should recalculate a title break.

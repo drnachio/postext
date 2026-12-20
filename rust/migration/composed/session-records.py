@@ -2,7 +2,7 @@
 
 Supply the modular and pagemarks directories, or the terminal directory
 with --terminal. Use --boxes with the refit and inherit directories,
-or --contents with the contents directory.
+--contents with the contents directory, or --panels with ribbons and ribbonfit.
 The extractor requires the two unchanged host traces. It refuses to write
 to an existing file.
 """
@@ -20,6 +20,16 @@ def pinned(name, directory):
                 raise ValueError(f"{name} {host} {file} differs from the original capture")
     for line in traces(directory / "wasm" / "expected.ndjson"):
         row = json.loads(line)
+        if name in {"ribbons", "ribbonfit"}:
+            pages = row["layout"]["pages"]
+            if len(pages) != 1:
+                raise ValueError(f"{name} {row['key']} uses more than one sheet")
+            yield {"suite": name, "key": row["key"],
+                   "frames": [[f["name"], f.get("scale", 1), f["rect"]["x"], f["rect"]["y"],
+                               f["furniture"].get("tab"),
+                               f["furniture"]["label"], f["furniture"]["title"]]
+                              for f in pages[0]["frames"]]}
+            continue
         if name == "contents":
             yield {"key": row["key"], "pages": [
                 [[r["role"], r["start"], r["end"], r.get("heading"), r.get("page"),
@@ -65,12 +75,15 @@ def main():
     parser = ArgumentParser(description=__doc__)
     kinds = parser.add_mutually_exclusive_group()
     kinds.add_argument("--terminal", action="store_true", help="use only the terminal directory")
+    kinds.add_argument("--panels", action="store_true", help="check the tab and title projections")
     kinds.add_argument("--contents", action="store_true", help="check the generated heading and part rows")
     kinds.add_argument("--boxes", action="store_true", help="check the refit and inherit directories")
     parser.add_argument("inputs", type=Path, nargs="+")
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
     suites = ["terminal"] if args.terminal else ["modular", "pagemarks"]
+    if args.panels:
+        suites = ["ribbons", "ribbonfit"]
     if args.contents:
         suites = ["contents"]
     if args.boxes:

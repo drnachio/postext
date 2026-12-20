@@ -7188,3 +7188,37 @@ Both runs show a repeatable cost for fitting the multiline title.
 The selected scale can change its line count. Measuring that title
 increases requests from 1,203 to 1,959. Keep those title lines and
 the accepted scale in the regression set when reducing trial work.
+
+## Reading fitted lettering through protocol 1 (#2503, #2450)
+
+The release engine at `b9ed8e325` includes the corrected frame
+geometry. The protocol 1 projection passes 156/210 original cases
+on both hosts. Every reduced frame fails. The first three labels
+start at 38.462, 38.462 and -250.154 px from the start edge in
+the protocol, where the original layout places them at 25 px.
+[The field extractor](composed/session-records.py) checks both
+original captures against the pinned hashes before writing anything.
+Create a new file, then compare it with the checked-in sample.
+The [two-host check](composed/check-panels.mjs) reports the first
+difference per case and fails if there is any difference.
+
+```sh
+python3 -B rust/migration/composed/session-records.py --panels \
+  "$ribbons" "$ribbonfit" "$out/session-panels.ndjson"
+cmp "$out/session-panels.ndjson" rust/migration/baseline/composed/session-panels.ndjson
+node rust/migration/composed/check-panels.mjs "$wasm" "$addon"
+node rust/migration/composed/panel-timing.mjs "$wasm" "$addon" "$out/pages.ndjson" --baseline
+```
+
+Use the reader-enabled release builds from the retained session
+suite. On the M4, five warm-ups precede 101 reads of each kind.
+[Original reply samples](baseline/composed/panel-session.ndjson)
+include command encoding, transfer and decoding. Bytes refer to
+the result re-encoded as compact JSON by the reader. Both hosts
+must return identical replies. Times are p50/p95/p99 in ms.
+
+| Case | Page bytes | WASM | Node native | Page with glyphs, bytes | WASM with glyphs | Node native with glyphs |
+|---|---:|---|---|---:|---|---|
+| Horizontal 167 px | 3689 | 0.0853/0.1504/0.1612 | 0.0410/0.0452/0.0645 | 16549 | 0.2874/0.3326/0.3667 | 0.1846/0.2281/0.2650 |
+| Vertical multiline | 4056 | 0.0692/0.0763/0.0905 | 0.0491/0.0592/0.0707 | 24779 | 0.3636/0.4080/0.4943 | 0.2572/0.2665/0.3202 |
+| Mirrored 187 px | 3807 | 0.0575/0.0631/0.1092 | 0.0411/0.0428/0.0440 | 16695 | 0.2635/0.3020/0.3735 | 0.1874/0.2000/0.2280 |
