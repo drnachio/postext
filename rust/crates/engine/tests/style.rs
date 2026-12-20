@@ -32,7 +32,7 @@ fn inherited_overrides_and_invalid_measure() {
     for config in [
         json!({"page":{"width":{"value":0,"unit":"px"}}}),
         json!({"bodyText":{"fontSize":{"value":-1,"unit":"pt"}}}),
-        json!({"layout":{"layoutType":"multiple","columnCount":999999}}),
+        json!({"layout":{"layoutType":"multiple","columnCount":999999,"gutterWidth":{"value":9000,"unit":"px"}}}),
     ] {
         assert!(Styles::resolve(&config, "en").is_err());
     }

@@ -118,6 +118,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let reference = &v["reference"];
         let mut bad = false;
         let mut keys = vec!["pages", "lines", "content", "spacing"];
+        if reference.get("columnWarnings").is_some() {
+            keys.push("columnWarnings");
+            result["columnWarnings"] = json!(
+                native
+                    .diagnostics()
+                    .iter()
+                    .filter(|d| d.code == "columnCountClamped")
+                    .map(|d| (d.code, &d.message))
+                    .collect::<Vec<_>>()
+            );
+        }
         if reference.get("ink").is_some() {
             keys.push("ink");
             result["ink"] = listing_ink(&native);

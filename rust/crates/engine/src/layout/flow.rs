@@ -89,7 +89,13 @@ impl Flow {
                 (style.orphans > 1, BLK_FLAG_AVOID_ORPHANS),
                 (style.widows > 1, BLK_FLAG_AVOID_WIDOWS),
                 (matches!(item.role, Role::Heading(_)), BLK_FLAG_IS_HEADING),
-                (style.keep_next, BLK_FLAG_KEEP_WITH_NEXT),
+                // The kernel uses this flag both on the title (look ahead)
+                // and on the following block (roll back a trailing title).
+                (
+                    style.keep_next
+                        || i > 0 && matches!(items[i - 1].role, Role::Heading(_)) && items[i - 1].style.keep_next,
+                    BLK_FLAG_KEEP_WITH_NEXT,
+                ),
                 (style.snap && !heading_run, BLK_FLAG_SNAP_TO_GRID),
                 (next.is_some(), BLK_FLAG_HAS_NEXT),
                 (next_heading, BLK_FLAG_NEXT_IS_HEADING),
@@ -106,7 +112,9 @@ impl Flow {
                     flags |= bit
                 }
             }
-            let minimum = next.map_or(0, |n| n.lines().min(n.style.widows));
+            // The threshold is in body lines. Even a one-line successor
+            // needs the configured room after a heading in mid-column.
+            let minimum = plan.styles.body.widows.max(1);
             self.ints.extend_from_slice(&[
                 item.lines() as u32,
                 flags,

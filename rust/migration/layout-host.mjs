@@ -135,6 +135,9 @@ function run(id,markdown,config) {
       ])
     ));
   }
+  if (process.argv[2]==='--stdin' && process.argv.includes('--column-warnings')) {
+    reference.columnWarnings=(result.configWarnings??[]).filter(w=>w.kind==='columnCountClamped').map(w=>[w.kind,p.formatWarning(w)]);
+  }
   if (process.argv[2]==='--interaction') reference.interaction=interactions(result,markdown);
   console.log(JSON.stringify({id,markdown,config,reference,missing:[...missing]}));
   console.error(JSON.stringify({id,ms,lines:reference.lines.length,pages:result.pages.length,missing:[...missing]}));
@@ -172,8 +175,16 @@ if(process.argv[2]?.startsWith('--listings')){
 } else if(process.argv[2]?.startsWith('--preflight')) {
   const preflight=await import('./preflight.mjs');
   preflight.run(p,process.argv[2]==='--preflight-bench');
-} else if(process.argv[2]==='--notes-bench'||process.argv[2]==='--boxes-bench') {
-  const cases=process.argv[2]==='--notes-bench'?notes.cases:(await import('./containers.mjs')).cases;
+} else if(['--notes-bench','--boxes-bench','--stdin-bench'].includes(process.argv[2])) {
+  const cases=process.argv[2]==='--notes-bench'?notes.cases:
+    process.argv[2]==='--boxes-bench'?(await import('./containers.mjs')).cases:[];
+  if (process.argv[2]==='--stdin-bench') {
+    for await (const line of createInterface({input:process.stdin})) {
+      const {id,markdown,config}=JSON.parse(line);
+      cases.push([id,markdown,config]);
+    }
+    assert.ok(cases.length);
+  }
   const n=101, quantile=(a,p)=>a[Math.ceil(a.length*p)-1];
   const measurements=[];
   for(const [id,markdown,config] of cases){

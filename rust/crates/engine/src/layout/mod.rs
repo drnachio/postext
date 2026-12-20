@@ -156,6 +156,7 @@ fn compose_reusing(
     let mut chapters = Vec::with_capacity(doc.chapter_count());
     let mut initial = doc.diagnostics().to_vec();
     initial.extend_from_slice(&session.initial);
+    crate::style::PageStyle::column_warnings(doc.config(), &mut initial);
     for c in 0..doc.chapter_count() {
         job.send(Stage::Parse, c, Some(doc.chapter_count()))?;
         let chapter = if let Some(update) = &revision

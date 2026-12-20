@@ -294,3 +294,60 @@ fn journal_folios_retain_pins_and_the_effective_numbering_style() {
         assert_eq!(&*p.number_format, values["format"].as_str().unwrap_or("decimal"));
     }
 }
+
+#[test]
+fn closing_bands_reject_orphan_titles_and_preserve_explicit_policies() {
+    let engine = engine();
+    let places = |s: &str, cfg: Value| {
+        let view = engine.compose(&book(s, cfg)).unwrap();
+        assert_eq!(view.page_count(), 1);
+        view.page(0).unwrap().lines().map(|(f, _)| f.column).collect::<Vec<_>>()
+    };
+    let story = "# Day\n\nOne small light.\n\nA reference.";
+    assert_eq!(places(story, json!({})), [0, 0, 1]);
+    assert_eq!(places(story, json!({"headings":{"keepWithNext":false}})), [0, 1, 1]);
+    assert_eq!(places(story, json!({"headings":{"balancing":{"trailing":false}}})), [0, 0, 0]);
+    assert_eq!(places("Before.\n\n## Later\n\nOne.\n\nTwo.\n\nThree.", json!({})), [0, 1, 1, 1, 1]);
+    assert_eq!(places("# Day\n\n## Later\n\nOne.\n\nTwo.", json!({})), [0, 0, 0, 1]);
+    assert_eq!(places("# Day\n\nOne.  \nTwo.  \nThree.  \nFour.\n\nAfter.", json!({})), [0, 0, 0, 1, 1, 1]);
+    let triple = json!({"layout":{"layoutType":"multiple","columnCount":3}});
+    assert_eq!(places("# Day\n\n## Later\n\nOne.\n\nTwo.\n\nThree.", triple.clone()), [0, 0, 0, 0, 0]);
+    assert_eq!(places("# Day\n\nOne.\n\nTwo.\n\nThree.\n\nFour.\n\nFive.\n\nSix.", triple), [0, 0, 1, 1, 1, 1, 2]);
+}
+
+#[test]
+fn multiple_columns_are_bounded_and_report_only_explicit_overrides() {
+    let engine = engine();
+    for (count, columns, warns) in [
+        (json!(-1), 3, true),
+        (json!(3), 3, false),
+        (json!(3.5), 4, true),
+        (json!(8), 8, false),
+        (json!(999999), 8, true),
+        (json!("4"), 4, true),
+        (json!("unknown"), 3, true),
+    ] {
+        let config = json!({
+            "layout":{"layoutType":"multiple","columnCount":count},
+            "headingStyles":[
+                {"id":"a","layout":{"layoutType":"double","columnCount":2}},
+                {"id":"b","layout":{"layoutType":"multiple","columnCount":9}},
+                {"id":"c","layout":{"layoutType":"multiple"}}
+            ]
+        });
+        let input = book("A.", config);
+        let edition = engine.compose(&input).unwrap();
+        assert_eq!(edition.page(0).unwrap().columns.len(), columns);
+        assert_eq!(input.config()["layout"]["columnCount"], count);
+        let warnings: Vec<_> = edition.diagnostics().iter().filter(|d| d.code == "columnCountClamped").collect();
+        assert_eq!(warnings.len(), 1 + usize::from(warns));
+        assert_eq!(
+            warnings.last().unwrap().message,
+            "headingStyles[1].layout.columnCount: 9 is not a column count from 3 to 8 — the page is cut into 8 columns"
+        );
+        if warns {
+            assert!(warnings[0].message.starts_with("layout.columnCount: "));
+            assert!(warnings[0].message.ends_with(&format!("into {columns} columns")));
+        }
+    }
+}

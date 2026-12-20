@@ -11,7 +11,9 @@ pub(super) fn cap(
 ) -> Option<f64> {
     let grid = config.baseline_grid;
     let columns = config.cols_per_page as usize;
-    let occupied = initial.slices_f64.as_chunks::<SLICE_F64_STRIDE>().0.iter().map(|d| d[3]).sum::<f64>();
+    // Each slice starts *after* its collapsed before-space. Include
+    // that space in the first estimate, just as the flow cursor does.
+    let occupied = initial.slices_f64.as_chunks::<SLICE_F64_STRIDE>().0.iter().map(|d| d[1] + d[3]).sum::<f64>();
     let max = (config.col_height / grid).floor() as usize;
     let mut lo = ((occupied / columns as f64 - 0.01) / grid).ceil().max(1.0) as usize;
     if lo >= max || grid <= 0.0 {
@@ -21,19 +23,50 @@ pub(super) fn cap(
     let mut selected = None;
     let mut probe = FlowRunOutput::default();
     let fits_depth = |buf: &FlowRunOutput, cap: f64| {
+        let slices = buf.slices_u32.as_chunks::<{ super::SLICE_U32_STRIDE }>().0;
+        // A cap can force the first heading of an otherwise empty
+        // column to stay there. Reject the cut if text follows it in
+        // another column. An explicit break starts a new flow run.
+        if slices.windows(2).any(|pair| {
+            let item = &items[pair[0][0] as usize];
+            pair[0][3] != pair[1][3]
+                && matches!(item.role, Role::Heading(_))
+                && item.style.keep_next
+                && !item.style.hidden
+        }) {
+            return false;
+        }
         buf.slices_f64
             .as_chunks::<SLICE_F64_STRIDE>()
             .0
             .iter()
             .zip(buf.slices_u32.as_chunks::<{ super::SLICE_U32_STRIDE }>().0)
             .all(|(s, entry)| {
-                let depth = match &items[entry[0] as usize].content {
+                let item = &items[entry[0] as usize];
+                let depth = match &item.content {
                     Content::Inset(_) => s[2],
+                    _ if matches!(item.role, Role::Heading(_)) => s[2],
                     _ => s[3],
                 };
                 s[0] + depth <= cap + 0.01
             })
     };
+    if reserved == 0. && items.iter().any(|i| matches!(i.role, Role::Heading(_))) {
+        // Heading keeps make fit non-monotone. As in the trailing-band
+        // coordinator, retry at most three grid rows below the mean.
+        // Leave the original flow intact when no legal cut is found.
+        for lines in lo..=max.min(lo.saturating_add(3)) {
+            let target = lines as f64 * grid;
+            solve(target, &mut probe);
+            if probe.cursor.page_index == initial.cursor.page_index
+                && probe.blocks_consumed as usize == items.len()
+                && fits_depth(&probe, target)
+            {
+                return Some(target);
+            }
+        }
+        return None;
+    }
     if reserved > 0.0 {
         // Include asymmetric reservations in the first closing-band cut.
         // A tighter trial is kept only when it holds all source slices.

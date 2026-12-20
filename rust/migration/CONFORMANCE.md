@@ -1826,3 +1826,41 @@ illustration, which also reports `svg-raster-failed` in the 1.x writer.
 These checks do not certify every mathematical expression, table
 fragmentation across pages, mirrored tables or visual rendering by
 every Word client.
+
+## Closing column balance and explicit column counts
+
+Generate fresh references in a temporary directory. The native Node
+addon in this comparison still uses the 1.x coordinator. The executable
+calls the Rust engine directly and checks page geometry, line geometry,
+source offsets, block content and spacing as well as the ordered set of
+column count diagnostics using the public `formatWarning` formatter.
+
+```sh
+out=$(mktemp -d)
+node rust/migration/closing-columns.mjs > "$out/inputs"
+for host in wasm native; do
+  POSTEXT_ENGINE="$host" node rust/migration/layout-host.mjs --stdin --column-warnings \
+    < "$out/inputs" > "$out/$host" 2> "$out/$host.log"
+done
+cmp "$out/wasm" "$out/native"
+(cd rust && cargo build --locked --release -p postext-engine --example layout_probe)
+env PATH='' rust/target/release/examples/layout_probe < "$out/wasm"
+```
+
+Both 1.x hosts agree on 363 documents, 363 pages and 3,150 lines.
+Direct Rust also agrees. The first 345 cases exercise heading groups,
+a title after prose, hard breaks, different widow minima and trailing
+balance. Before the correction 225 of those differed. A balancing trial
+must keep a heading with its successor even when the heading would start
+an empty column. The initial cut includes collapsed before-space. Retry
+up to three additional grid rows when a heading makes fit non-monotone.
+Retain the original flow if no admissible cap succeeds.
+
+The final 18 cases include lower and upper limits, fractions, malformed
+settings, a heading override and an unused count. `double` is separate
+from `multiple`. The latter rounds and clamps to 3–8 even for 999999,
+which used to be rejected by Rust. Preserve the input value and report
+`columnCountClamped`. A gutter that leaves no usable frame is still a
+configuration error. These cases check reporting for a heading-specific
+override. They do not prove all mid-page layout switches or asymmetric
+float reservations.

@@ -1,5 +1,5 @@
 use super::{Color, WritingMode, flag, number, pixels, string};
-use crate::{Error, Rect, Result};
+use crate::{Diagnostic, Error, Rect, Result};
 use serde_json::Value;
 
 /// Margins of the content area, in document pixels.
@@ -56,7 +56,51 @@ pub struct PageStyle {
     pub background: Color,
 }
 
+// The two-column preset is separate. Round before cutting frames, keeping
+// the supplied value on the document for diagnostics and round trips.
+fn column_count(value: &Value) -> usize {
+    value
+        .as_f64()
+        .or_else(|| value.as_str()?.trim().parse().ok())
+        .filter(|n| n.is_finite())
+        .unwrap_or(3.)
+        .round()
+        .clamp(3., 8.) as usize
+}
+
 impl PageStyle {
+    pub(crate) fn column_warnings(config: &Value, out: &mut Vec<Diagnostic>) {
+        let mut check = |layout: &Value, style: Option<usize>| {
+            if layout["layoutType"] != "multiple" {
+                return;
+            }
+            let Some(value) = layout.get("columnCount") else { return };
+            let used = column_count(value);
+            if value.as_f64() == Some(used as f64) {
+                return;
+            }
+            let path = match style {
+                None => "layout.columnCount".to_owned(),
+                Some(i) => format!("headingStyles[{i}].layout.columnCount"),
+            };
+            let input = match value {
+                Value::String(s) => s.clone(),
+                Value::Number(n) => n.as_f64().unwrap_or_default().to_string(),
+                _ => value.to_string(),
+            };
+            out.push(Diagnostic::warning(
+                "columnCountClamped",
+                format!("{path}: {input} is not a column count from 3 to 8 — the page is cut into {used} columns"),
+            ));
+        };
+        check(&config["layout"], None);
+        if let Some(styles) = config["headingStyles"].as_array() {
+            for (i, style) in styles.iter().enumerate() {
+                check(&style["layout"], Some(i));
+            }
+        }
+    }
+
     pub(super) fn read(config: &Value) -> Result<Self> {
         let p = &config["page"];
         let layout = &config["layout"];
@@ -79,7 +123,7 @@ impl PageStyle {
         let columns = match string(&layout["layoutType"], "double") {
             "single" => 1,
             "double" => 2,
-            "multiple" => number(&layout["columnCount"], 3.0).round() as usize,
+            "multiple" => column_count(&layout["columnCount"]),
             "oneAndHalf" => {
                 side = Some(number(&layout["sideColumnPercent"], 33.0) / 100.0);
                 2
