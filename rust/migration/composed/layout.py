@@ -43,6 +43,7 @@ TIMED = {
     "initials": ("default", "lead", "linked-change"),
     "sinks": ("opening-126", "raised-211", "lead-420"),
     "symbols": ("he-auto", "he-explicit", "mixed-explicit"),
+    "threadwrap": ("end-second", "template-border", "repeat-marks", "end-three-both"),
     "caps": ("inline", "marks", "wrap"),
     "columns": ("odd-lines", "keep-heading", "prose-heading"),
 }
@@ -278,6 +279,7 @@ def main():
     group.add_argument("--initials", action="store_true", help="compare raised and sunk initials, their lead-ins and original source")
     group.add_argument("--sinks", action="store_true", help="check paragraph openings across ordinary page boundaries")
     group.add_argument("--symbols", action="store_true", help="compare named symbol families with implicit coverage")
+    group.add_argument("--threadwrap", action="store_true", help="linked and repeated story exclusions")
     group.add_argument("--axes", action="store_true", help="use mirrored and vertical frame controls")
     group.add_argument("--figures", action="store_true", help="use chapter wording and figure style controls")
     parser.add_argument("--measure", action="store_true", help="time selected authored cases")
@@ -367,10 +369,11 @@ def main():
         if opt.measure and not opt.jumps:
             # The original release probe uses the case key solely to
             # select timing slots. Keep every input to open() unchanged.
-            slots = dict(zip(cases[suite], ("short", "split", "double"), strict=True))
+            aliases = ("short", "split", "double", "later", "idml-book-flow-0")
+            slots = dict(zip(cases[suite], aliases[:len(cases[suite])], strict=True))
             # A control can itself have a probe timing key ("short"
             # exercises a short hex swatch). Escape the key in transit.
-            for k in ("short", "later", "split", "double", "idml-book-flow-0"):
+            for k in aliases:
                 if any(row["key"] == k for row in reference) and k not in slots:
                     alias = "untimed-" + k
                     assert not any(row["key"] == alias for row in reference)

@@ -3179,3 +3179,24 @@ place. The session hosts only forward this choice and the commands.
 Keep the stable C ABI for the JSON transport and advertise the added
 queries via capabilities. Native callers can use typed references
 without crossing this boundary.
+
+## 132 · Resolve text exclusions at a linked receiver
+
+**Accepted for #2513 and #2500.** The text cursor transfers the
+issued prefix of a story. A slot's obstacles describe that slot's
+physical location. Two columns can have identical widths yet
+intersect different pictures, or opposite sides of one quotation.
+
+Use the existing page-space obstacle list at the receiving slot's
+measure and content origin. Include its continuation mark. Clear
+measurements affected by the previous slot before computing new
+insets, even for an equal-width transfer. Only remeasure the
+unissued tail. Use the same rule for an ordinary chain, a repeated
+template and a changed template. Keep the unmasked path independent
+of these calculations.
+
+The 1.x child placement rule preserves the counted lines when a
+receiver opens inside a child. Pin these cases separately from a new
+paragraph beginning beside a mask. Measure source continuity and
+actual intersection before changing that rule across engines. A
+matching projection can still overlap artwork.

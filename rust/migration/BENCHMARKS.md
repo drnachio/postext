@@ -7744,3 +7744,26 @@ changed much less, with higher p99 at 500 and 1,000 pages. Peak
 residency on the longest run increased 6,553,600 bytes. Track live
 allocations and process residency separately in
 [#2512](https://github.com/drnachio/postext/issues/2512).
+
+## Exclusions after a frame handoff before receiver measurement (#2513)
+
+The [threadwrap controls](composed/threadwrap.mjs) include 108 stories,
+181 pages and 506 frames with 2,215 lines. Repeat the composed
+projection recipe using `--threadwrap`. The two 1.x backends reproduce
+[the same hashes](baseline/composed/threadwrap.sha256). Of 108
+converged native jobs only 23 match all fields. 340/506 frames
+match breaks. On `end-second` the receiver starts at x=606 px in
+native output and x=764 px in the reference. The 146 px object and
+12 px clearance apply only to the receiver.
+
+Apple M4, five warmups then 101 builds with Node 24, or 101 release
+compositions of an already opened document. One-minute host load
+was about 11. p50/p95/p99 in ms, with median native requests and
+cumulative requested bytes. The raw series preserve each run.
+
+| Case | [1.x WASM](baseline/composed/threadwrap-wasm.ndjson) | [1.x N-API](baseline/composed/threadwrap-native.ndjson) | [Rust](baseline/composed/threadwrap-rust.ndjson) | Requests | Bytes |
+|---|---|---|---|---:|---:|
+| end-second | .7440/6.6981/9.6174 | .7883/2.3355/3.6059 | .3485/.3916/.4555 | 1894 | 439193 |
+| end-three-both | 1.1845/4.7855/7.3143 | .7690/1.5868/3.0720 | .4804/.5487/.6018 | 2902 | 809815 |
+| repeat-marks | 7.3262/14.9452/20.7563 | 6.0537/12.1245/14.7298 | .5783/.7860/1.2363 | 3094 | 829600 |
+| template-border | 2.3183/4.5131/5.1744 | 2.5872/4.4433/6.7332 | .4533/.7574/.8541 | 2507 | 727784 |
