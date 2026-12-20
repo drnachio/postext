@@ -7658,3 +7658,40 @@ The PDFs include two additional sparse ToUnicode streams pointing
 to the existing CIDFont. The 907,976 extra requested bytes per
 PDF/UA-1 export warrant a longer test of scratch space reuse
 ([#2511](https://github.com/drnachio/postext/issues/2511)).
+
+## Independent PDF streams before workspace reuse (#2511)
+
+[Original observations](baseline/pdf-streams.ndjson) from `87f357fdf`,
+Apple M4, 32 GiB, Rust 1.99 release. Each row has its own process with
+an empty PATH. It composes a book from memory, holds one reference PDF,
+warms the writer five times in total and measures 101 exports of that
+snapshot. A station paragraph with a detached initial precedes a table,
+link, styled text or shared vector picture on each forced page. No
+layout or export warnings. Process load was 1.91–1.94. The recorder
+checks the entire file after every measurement.
+
+| Pages | p50/p95/p99 ms | Requests | Requested bytes | Peak process RSS bytes | Flate streams | PDF bytes |
+|---:|---|---:|---:|---:|---:|---:|
+| 100 | 9.3127/9.6994/9.8402 | 14418 | 50700597 | 17596416 | 112 | 298247 |
+| 500 | 45.6563/47.8671/49.5725 | 66904 | 233259662 | 39518208 | 512 | 1394883 |
+| 1000 | 90.1561/93.9839/96.4026 | 132468 | 461048951 | 65191936 | 1012 | 2764704 |
+| 5000 | 449.1928/460.4377/464.5140 | 656970 | 2274394130 | 1125498880 | 5012 | 13895708 |
+
+Requests and volume are medians per export, including temporary
+allocations. Peak RSS from `wait4` includes composition, reference
+output and all 106 exports. The jump in peak residency at 5,000
+pages merits a separate check across process lifetimes.
+
+Run from `rust/`, using Python with PyMuPDF on Unix for independent
+checks. Use fresh directories, one per build. With `--before ../old`
+the verifier requires byte equality with every original file. Each
+Flate stream must decode in isolation with no trailing data and yield
+the same contents through both Python zlib and MuPDF. The verifier
+also checks the station text at the beginning, middle and end.
+
+```sh
+cargo build --offline --locked --release -p postext-engine \
+  --no-default-features --features pdf,raster --example pdf_stream_cost
+python3 migration/pdf-streams.py ../old --program target/release/examples/pdf_stream_cost
+python3 migration/pdf-streams.py migration/baseline/pdf-streams.ndjson
+```
