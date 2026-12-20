@@ -1435,3 +1435,35 @@ When a cell spans multiple positions, keep its original column index
 separate from its logical grid coordinates. Return the native rule
 rectangles in paint order. Keep platform-specific drawing outside
 the session interface.
+
+## 061 · Keep PVDT v1 a lossless interchange boundary
+
+**Accepted.** An application can use the typed Rust VDT without
+producing any transfer format. Separately, a Rust consumer must be
+able to read and write a complete 1.x document, including unknown
+extension properties, without routing it through JSON. Reuse the
+layout crate's frame, checksum and little-endian numeric kernels.
+Keep the codec independent of engine state, JavaScript and serde.
+Re-export it through the public VDT module. Never cast the session
+summary or a page projection to a 1.x document.
+
+Model undefined and null separately. Retain the bits of floats,
+the order of own enumerable string keys, dense signed arrays and
+typed byte slices. Borrow strings and byte fields from the caller.
+Canonicalize property ordering and choose the existing compact tags
+on write. A complete decode can materialize the value tree. For a
+viewer, validate the entire frame once and index top-level pages
+and blocks by offsets in the three streams. A single query should
+materialize just that item. Bounds checks and aggregate budgets
+must precede allocations based on input counts. Limit nesting even
+on checksum-valid input. Treat the optional checksum only as a
+transport integrity check.
+
+Preserve the documented semantics of the public TS reader, including
+own keys, U+FEFF in string data and independent byte arrays. Keep
+the three pre-change failures in #2470 as evidence and fix the reader.
+Do not change the writer or version to make the fixtures agree.
+Require cross-reading and byte-for-byte reconstruction of independent
+host frames. A binary round trip does not demonstrate equivalent
+layout. Prove layout separately with full pagination, glyph and
+semantic comparisons.

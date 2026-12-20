@@ -2947,3 +2947,35 @@ client should fetch visible regions. The fixed HTML export was
 70,250,789 bytes in both runs. These are times at the JavaScript
 boundary with the publication retained in Rust. They exclude editor
 and screen updates.
+
+### PVDT v1 before a native object codec
+
+[WASM host](baseline/compact-wasm.json) and
+[add-on host](baseline/compact-native.json) at da47cf779. Same M4
+and Node 24.22.1. Both use the TS writer and reader with the selected
+layout kernels. Build both accelerators and the JS package. Run
+`POSTEXT_ENGINE=wasm POSTEXT_THREADS=1 node --max-old-space-size=8192 rust/migration/compact-host.mjs /tmp/compact-wasm --baseline`
+and repeat using `native` and a different new directory. Redirect
+stdout to a new file to retain all 101 timings per operation. Startup,
+composition, final value comparison, I/O and digesting are external to
+the samples. Each decode includes its own frame verification. Each host
+process visits all cases in the same order. Times in this table are
+milliseconds. No cases were dropped.
+
+| Pages | Frame bytes | TS + WASM encode p50 / p95 / p99 | Decode p50 / p95 / p99 | TS + addon encode p50 / p95 / p99 | Decode p50 / p95 / p99 |
+| ---: | ---: | --- | --- | --- | --- |
+| 100 | 273,589 | 1.834 / 2.129 / 2.177 | 1.233 / 1.710 / 2.294 | 1.903 / 2.194 / 2.322 | 1.227 / 1.657 / 1.850 |
+| 500 | 1,317,190 | 8.990 / 10.133 / 10.387 | 5.783 / 6.082 / 6.340 | 9.020 / 9.419 / 10.070 | 5.790 / 7.191 / 7.269 |
+| 1,000 | 2,622,695 | 18.201 / 20.952 / 22.839 | 13.996 / 16.153 / 17.760 | 18.122 / 21.034 / 26.034 | 13.880 / 15.778 / 16.392 |
+| 5,000 | 13,115,415 | 100.833 / 120.726 / 125.126 | 70.562 / 90.843 / 95.218 | 98.316 / 117.325 / 126.067 | 69.809 / 89.946 / 96.749 |
+
+All nine frames match between host selections. Additional inputs
+cover rich flow and notes, math and a table, Arabic verse, vertical
+ruby, nonfinite numbers and extension properties. The eight
+ordinary frames round-trip. Both readers lose the leading U+FEFF in
+a key and a value, drop an own data property, and return a dependent
+byte view for the Node Buffer input in `edge`. See
+[#2470](https://github.com/drnachio/postext/issues/2470). The 5,000-page
+sample has 10,000 blocks, 25,637 interned strings, 675,105 f64s and
+957,786 delta integers. Peak process RSS including verification was
+1,129,056 KiB (WASM) and 1,123,856 KiB (add-on).
