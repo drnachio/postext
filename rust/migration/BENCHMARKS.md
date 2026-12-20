@@ -6583,3 +6583,29 @@ last line. Its median exceeds both 1.x hosts. Avoid materializing
 discarded glyph runs in future work. The old, faster setting
 returned different line breaks. There is no edit-latency claim
 from these whole-document timings.
+
+## Grid fit after concurrent rendering ended (#2492, #2446)
+
+The [third replay](results/composed/grid-quiet) uses the same
+[method and release binaries](#reusing-grid-placement-order-2492-2446).
+One-minute load averages were 3.70 to 3.44. The four controls
+match 185/185 documents. The repeated sparse rows use identical
+inputs. Both now show a lower median and p99. Times in ms give
+p50/p95/p99 over 101 samples. The other six cases and all 1.x
+samples are in the linked directory.
+
+| Input | Rust at `4d3392eae` | Rust at `806affc2e` |
+|---|---|---|
+| refit sparse-original | 1.2913/1.3882/1.4336 | 0.8403/0.8943/0.9556 |
+| cells nested | 1.3008/1.4245/1.5047 | 0.8300/0.9127/0.9555 |
+| refit sparse-triple | 1.7910/1.9243/1.9827 | 0.7836/0.8130/0.8743 |
+| refit dense-first | 0.5174/0.5396/0.5465 | 0.4773/0.4948/0.5552 |
+| cards nested | 0.4993/0.5347/0.5781 | 0.4623/0.5090/0.5391 |
+| modular nested | 0.2167/0.2488/0.2815 | 0.2194/0.2751/0.3013 |
+
+`sparse-original` still saves 733 requests and 120,904 bytes.
+The dense case costs an additional 0.0087 ms at p99. The
+independent nested module has a similar median and a higher p99.
+In the sparse case the Node addon still has a lower median than
+native Rust. The paired before and after results quantify the
+effect of reusing grid placement on the native side.
