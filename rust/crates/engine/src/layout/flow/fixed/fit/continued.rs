@@ -319,8 +319,7 @@ pub(super) fn paginate(
             }
             check_overflow(input, &layout, k, slot, diagnostics);
         }
-        let sheet =
-            SheetBuilder { input, geometry, rects: &layout.rects, stories, continuation: generation, half: None };
+        let sheet = SheetBuilder { input, geometry, placement: &layout, stories, continuation: generation, half: None };
         pages.push(sheet.build(&content));
         if next.runs.is_empty() {
             break;

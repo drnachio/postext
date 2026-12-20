@@ -409,6 +409,43 @@ fn inspect_frames(project: &[u8], index: usize, pt: Point) -> Result<()> {
 }
 ```
 
+### Query modules and their source attributes
+
+`ComposedPage::modules()` yields instances in source order. Use
+`module(name)` for direct lookup. The name is scoped to the authored
+page and can be an inferred name such as `card[2]`. It remains stable
+across a whole-row turn. A continuation starts at the first remaining
+instance. When a later sheet owns the row, the instance is still
+queryable with no rectangle. The snapshot shares its source record
+with other waiting sheets.
+
+```rust
+use postext_engine::Snapshot;
+
+fn inspect_card(view: &Snapshot, page: usize, name: &str) {
+    let Some(sheet) = view.page(page).and_then(|p| p.composed.as_ref()) else { return };
+    let Some(card) = sheet.module(name) else { return };
+    if let Some(bounds) = card.rect {
+        println!("{} {:?} {:?}", card.template, bounds, view.module_source(page, name));
+    }
+    for (field, value) in card.attrs.iter() {
+        let span = view.module_attribute(page, name, field);
+        println!("{field} = {value} {span:?}");
+    }
+}
+```
+
+`rect` is physical and page-local. On a spread, intersect it with the
+current page clip. `flow_rect` is the logical rectangle of the whole
+instance on the unsplit sheet. Inspect each frame separately for its
+rotation, local ink, source lines and reading order. Neither rectangle
+is an ink outline. Attribute spans exclude the quotes and refer to
+the current chapter through the module's own opening block. Custom
+attributes exclude `name` and `template`. Hold on to the old snapshot
+to read the previous revision.
+
+### Follow columns and continuations
+
 For a standalone frame the engine balances up to six columns using
 the allowed breaks in the measured content. A linked chain uses the
 whole width of each successive frame. The gap belongs to the story

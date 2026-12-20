@@ -3,8 +3,9 @@
 //! Text positions refer to the unmodified Markdown of the owning chapter
 //! or the local resource field identified by [LineRole].
 mod composed;
+pub(crate) use composed::{ModuleDirectory, ModuleWindow};
 mod findings;
-pub use composed::{ComposedFrame, ComposedPage, FramePanel, FrameSurface, ProjectedFragment};
+pub use composed::{ComposedFrame, ComposedModule, ComposedPage, FramePanel, FrameSurface, ProjectedFragment};
 pub(crate) use findings::Findings;
 mod model;
 mod reading;

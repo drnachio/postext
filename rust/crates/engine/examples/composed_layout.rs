@@ -59,6 +59,24 @@ fn view(doc: &Snapshot) -> Value {
                 }
             }
             out["attrSources"]=sources;
+            if sheet.modules().next().is_some(){
+                out["modules"]=Value::Array(sheet.modules().map(|m|{
+                    let mut record=json!({"name":m.name.as_ref(),"template":m.template.as_ref(),"configPath":m.config_path.as_ref()});
+                    if let Some(bounds)=m.flow_rect {record["rect"]=rect(bounds)}
+                    if !m.attrs.is_empty(){
+                        record["attrs"]=json!(m.attrs.as_ref());
+                        let mut sources=json!({});
+                        for key in m.attrs.keys(){
+                            if let Some(r)=doc.module_attribute(p.index,&m.name,key){
+                                sources[key]=json!({"sourceStart":r.start.utf16,"sourceEnd":r.end.utf16});
+                            }
+                        }
+                        record["attrSources"]=sources;
+                    }
+                    record
+                }).collect());
+            }
+
             let ids=|indices:&[usize]|json!(indices.iter().map(|&i|sheet.frames[i].id.as_ref()).collect::<Vec<_>>());
             out["paint"]=ids(&sheet.paint_order);
             out["read"]=ids(&sheet.reading_order);

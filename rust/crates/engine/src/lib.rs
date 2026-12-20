@@ -66,6 +66,6 @@ pub use style::{
     Alignment, CharacterGrid, Color, CropMark, CutLines, PageStyle, ParagraphStyle, Styles, TextStyle, WritingMode,
 };
 pub use vdt::{
-    Column, ComposedFrame, ComposedPage, Fragment, Location, Page, PlacedLine, ProjectedFragment, ReadingItem,
-    Snapshot, Statistics, TaskBox, VisualDocument,
+    Column, ComposedFrame, ComposedModule, ComposedPage, Fragment, Location, Page, PlacedLine, ProjectedFragment,
+    ReadingItem, Snapshot, Statistics, TaskBox, VisualDocument,
 };

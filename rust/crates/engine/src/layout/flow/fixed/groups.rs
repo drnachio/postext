@@ -12,10 +12,12 @@ fn declared(group: &Value) -> bool {
     group["placement"].is_object() || group["grid"].is_object()
 }
 
+mod modules;
 mod stack;
 #[derive(Default)]
 pub(super) struct Sizing {
     pub heights: Vec<f64>,
+    pub first_module: usize,
     pub turn: Option<Box<super::fit::continued::Turn>>,
     pub grown: BTreeMap<usize, f64>,
     pub redistribute: std::collections::BTreeSet<usize>,
@@ -34,8 +36,15 @@ impl Sizing {
 pub(super) struct Boxes {
     pub rects: Vec<Rect>,
     pub short: BTreeMap<usize, f64>,
+    pub modules: Vec<Option<Rect>>,
+    pub first: usize,
+    pub next: Option<usize>,
+    pub omitted: Vec<bool>,
 }
 impl Boxes {
+    pub fn skip(&self, k: usize) -> bool {
+        self.omitted.get(k).copied().unwrap_or(false)
+    }
     pub fn missing(&self, index: usize) -> f64 {
         self.short.get(&index).copied().unwrap_or_default()
     }
@@ -217,17 +226,72 @@ fn grid(areas: Areas, design: &Template, g: &Value, members: &[usize], box_: Rec
 }
 
 pub(super) fn solve(areas: Areas, design: &Template, sizing: &Sizing, fit: impl Fn(&Value, &mut Rect)) -> Boxes {
-    let mut short = BTreeMap::new();
-    let mut pins = Vec::new();
-    let mut placed = vec![None; design.frames().len()];
-    let mut groups = BTreeMap::new();
+    let mut solver = Solver {
+        design,
+        sizing,
+        fit: &fit,
+        short: BTreeMap::new(),
+        pins: Vec::new(),
+        placed: vec![None; design.frames().len()],
+        groups: BTreeMap::new(),
+        modules: vec![None; design.instances().len()],
+        next: None,
+    };
     for step in design.order() {
+        solver.step(areas, step);
+    }
+    let mut omitted = vec![];
+    if sizing.first_module != 0 || solver.next.is_some() {
+        // Only active instances have frames on a continuation. Ordinary
+        // page content is owned by the first leaf.
+        omitted = vec![sizing.first_module != 0; design.frames().len()];
+        for (i, m) in design.instances().iter().enumerate() {
+            let skip = i < sizing.first_module || solver.next.is_some_and(|j| i >= j);
+            for k in m.frames() {
+                omitted[k] = skip;
+            }
+        }
+        solver.short.retain(|&k, _| !omitted[k]);
+    }
+    Boxes {
+        first: sizing.first_module,
+        next: solver.next,
+        omitted,
+        rects: solver.placed.into_iter().map(Option::unwrap_or_default).collect(),
+        short: solver.short,
+        modules: solver.modules,
+    }
+}
+
+struct Solver<'a> {
+    design: &'a Template,
+    sizing: &'a Sizing,
+    fit: &'a dyn Fn(&Value, &mut Rect),
+    short: BTreeMap<usize, f64>,
+    pins: Vec<Rect>,
+    placed: Vec<Option<Rect>>,
+    groups: BTreeMap<&'a str, Rect>,
+    modules: Vec<Option<Rect>>,
+    next: Option<usize>,
+}
+impl Solver<'_> {
+    fn step(&mut self, areas: Areas, step: &crate::composed::Step) {
+        let design = self.design;
+        let sizing = self.sizing;
+        let fit = self.fit;
         let group = step.group.and_then(|k| design.groups().get(k));
         let own = group.filter(|g| declared(g)).map(|g| {
-            let target = design.reference(areas, &placed, g);
+            let target = design.reference(areas, &self.placed, g);
             areas.place(g, &design.settings()["grid"], target, None, |_| 0.)
         });
-        let simple = group.is_some_and(|g| g["kind"] != "grid" && g["modules"] != true);
+        if let Some(k) = step.group
+            && design.groups()[k]["modules"] == true
+        {
+            self.modules(areas, k, own);
+            return;
+        }
+        let Self { placed, groups, short, pins, .. } = self;
+        let simple = group.is_some_and(|g| g["kind"] != "grid");
         let active;
         let mut members = step.frames.as_ref();
         if group.is_some() && sizing.turn.is_some() && members.iter().any(|&i| sizing.hidden(i)) {
@@ -246,8 +310,7 @@ pub(super) fn solve(areas: Areas, design: &Template, sizing: &Sizing, fit: impl 
             let collapsed = sizing.hidden(i);
             let anchor = lead.filter(|_| members.first() == Some(&i) && !declared(frame)).unwrap_or(frame);
             let to = anchor["placement"]["anchor"]["to"].as_str().and_then(|s| s.strip_prefix('#'));
-            let reference =
-                to.and_then(|n| groups.get(n)).copied().or_else(|| design.reference(areas, &placed, anchor));
+            let reference = to.and_then(|n| groups.get(n)).copied().or_else(|| design.reference(areas, placed, anchor));
             // An unpositioned child inherits its group's containing area.
             // Explicit anchors and grid references retain the sheet axes.
             let ctx = if simple && !collapsed && !declared(anchor) {
@@ -271,26 +334,18 @@ pub(super) fn solve(areas: Areas, design: &Template, sizing: &Sizing, fit: impl 
             }
             placed[i] = Some(original);
         }
-        let Some(g) = group else { continue };
+        let Some(g) = group else { return };
         let first = members.iter().find(|&&i| design.frames()[i]["pin"] != true).or_else(|| members.first());
-        let Some(first) = first.and_then(|&i| placed[i]) else { continue };
+        let Some(first) = first.and_then(|&i| placed[i]) else { return };
         let r = own.unwrap_or_else(|| {
             Rect::new(first.x, first.y, (areas.area.right() - first.x).max(0.), (areas.area.bottom() - first.y).max(0.))
         });
         if g["kind"] == "grid" {
-            grid(areas, design, g, members, r, &mut placed);
-        } else if g["modules"] != true {
-            if g["kind"] == "row" {
-                row(areas, design, g, members, r, &mut placed, &pins);
-            } else if let Some(group) = step.group {
-                stack::Context { areas, template: design, sizing, pins: &pins }.stack(
-                    group,
-                    members,
-                    r,
-                    &mut placed,
-                    &mut short,
-                );
-            }
+            grid(areas, design, g, members, r, placed);
+        } else if g["kind"] == "row" {
+            row(areas, design, g, members, r, placed, pins);
+        } else if let Some(group) = step.group {
+            stack::Context { areas, template: design, sizing, pins }.stack(group, members, r, placed, short);
         }
         if !simple {
             for &i in members {
@@ -304,5 +359,4 @@ pub(super) fn solve(areas: Areas, design: &Template, sizing: &Sizing, fit: impl 
             groups.insert(name, bounds.unwrap_or(r));
         }
     }
-    Boxes { rects: placed.into_iter().map(Option::unwrap_or_default).collect(), short }
 }

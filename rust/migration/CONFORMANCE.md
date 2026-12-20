@@ -4301,3 +4301,35 @@ respectively. The object checks retain 48 matches and 44 differences.
 Neither the two known vertical spread disagreements nor the outstanding
 discrepancies in named frames count as passes. Both current host
 backends also pass 451 selected existing TypeScript checks each.
+
+### Placement of reusable modules
+
+[ADR 106](DECISIONS.md#106--lay-out-a-module-in-a-local-area-retaining-frame-identities)
+uses a page-level order and a second cached order for the frames inside
+each instance. An explicit stack visits nested tracks. It does not
+recurse on group nesting depth. Column widths are available before
+shaping the contained stories. A final step uses the measured height,
+alignment and optional clipping at the track foot.
+
+On the [51 controls](BENCHMARKS.md#placement-of-module-instances-before-the-local-pass-2488)
+the direct path agrees on all 59 sheets, 191 module entries and
+220 frames. The first implementation matched 46 documents. The five
+remaining cases involved whole rows crossing a page boundary. An
+overset following a clipped row can also move that earlier row in full.
+A row that cannot advance has to keep its overset visible.
+
+The [API tests](../crates/engine/tests/fixed_modules.rs) shorten a
+paragraph and check the new position and UTF-16 attribute range of
+the following instance against a fresh composition. They verify
+weights, nested runs, a two-cell continuation, a 32-sheet case with
+shared pending definitions and one oversized row per sheet. They
+also query the original snapshot after an edit. The original host's
+nine module and grid suites pass 110 tests on
+each backend. The two aligned-font organigrams improve from 96 to
+six differing observations each. The remaining fields are the width
+of a caption anchored to an image within a repeated gallery (#2489).
+
+The native next-page path uses the original design. A transfer to
+a different template, interactions with other independently flowing
+stories, connector painting and accessibility traversal require
+separate coverage. No public interchange format has been extended.

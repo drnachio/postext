@@ -248,7 +248,7 @@ fn collect(
     for (s, story) in stories.iter().enumerate() {
         let meta = &input.plan.stories[s];
         let chain = design.chain(&meta.head);
-        if chain.is_empty() {
+        if chain.first().is_none_or(|&k| placement.skip(k)) {
             continue;
         }
         let origin = input.received.get(&s);
@@ -442,12 +442,32 @@ fn collect(
 struct SheetBuilder<'a> {
     input: &'a Prepared,
     geometry: &'a Geometry<'a>,
-    rects: &'a [Rect],
+    placement: &'a super::groups::Boxes,
     stories: &'a [Vec<Item>],
     continuation: usize,
     half: Option<usize>,
 }
 impl SheetBuilder<'_> {
+    fn instances(&self) -> Option<Box<crate::vdt::ModuleWindow>> {
+        let source = self.input.modules.as_ref()?;
+        let page = &self.input.page;
+        let physical = page.flow_to_page(page.trim());
+        let delta = if self.half.is_some_and(|half| (half == 1) != design::reverse_sides(page)) {
+            if page.mirrored_flow || page.writing == crate::WritingMode::VerticalRl { page.width } else { -page.width }
+        } else {
+            0.
+        };
+        let len = source.definitions.len();
+        let first = self.placement.first.min(len);
+        let end = self.placement.next.unwrap_or(len).clamp(first, len);
+        let mut placed = source.definitions[first..end].to_vec().into_boxed_slice();
+        for (i, record) in placed.iter_mut().enumerate() {
+            record.flow_rect = self.placement.modules.get(first + i).copied().flatten();
+            record.rect = record.flow_rect.map(|r| physical.bounds(r).translate(Point::new(delta, 0.)));
+        }
+        Some(Box::new(crate::vdt::ModuleWindow { source: source.clone(), first, placed }))
+    }
+
     // A cut sits between story children, some of which have no ink.
     // Keep an extra bound only if a fence or control extends the range
     // beyond the blocks represented by visible fragments.
@@ -501,8 +521,11 @@ impl SheetBuilder<'_> {
         let mut limits = BTreeMap::new();
         let chapter = input.chapter;
         for (k, f) in design.frames().iter().enumerate() {
+            if self.placement.skip(k) {
+                continue;
+            }
             let content = &boxes[k];
-            let mut r = self.rects[k];
+            let mut r = self.placement.rects[k];
             let empty_sender = content.to.is_some() && content.columns.iter().all(|c| c.pieces.is_empty());
             if empty_sender {
                 if input.formats[k].body.writing.vertical() {
@@ -656,6 +679,7 @@ impl SheetBuilder<'_> {
             .map(|(key, r)| (key.clone(), r.start.utf16 - base..r.end.utf16 - base))
             .collect();
         let info = ComposedPage {
+            modules: self.instances(),
             template: design.id().into(),
             config_path: design.path().into(),
             index: source.index,
@@ -688,9 +712,33 @@ pub(super) fn place(
     if sizing.turn.is_some() {
         return continued::paginate(input, geometry, stories, diagnostics, job, trials, sizing);
     }
-    let mut boxes = sizing.resolve(input, geometry.styles.body.text.size);
-    trials.adjust(input, stories, &mut sizing, &mut boxes, job)?;
-    assemble(input, geometry, stories, diagnostics, job, &boxes, Some(trials))
+    let mut pages = vec![];
+    loop {
+        job.cancel.check()?;
+        if pages.len() >= geometry.max_pages {
+            return Err(Error::Limit("pages"));
+        }
+        let mut boxes = sizing.resolve(input, geometry.styles.body.text.size);
+        trials.adjust(input, stories, &mut sizing, &mut boxes, job)?;
+        if pages.is_empty() && boxes.next.is_none() {
+            return assemble(input, geometry, stories, diagnostics, job, &boxes, Some(trials));
+        }
+        let leaves = collect(input, geometry, stories, &boxes, diagnostics, job, Some(trials))?;
+        for content in &leaves {
+            if pages.len() >= geometry.max_pages {
+                return Err(Error::Limit("pages"));
+            }
+            let sheet =
+                SheetBuilder { input, geometry, stories, placement: &boxes, continuation: pages.len(), half: None };
+            pages.push(sheet.build(content));
+        }
+        let Some(next) = boxes.next else { break };
+        if next <= sizing.first_module {
+            return Err(Error::Layout("a module row made no progress".into()));
+        }
+        sizing.first_module = next;
+    }
+    Ok(Set { spread: false, pages })
 }
 
 pub(super) fn height(story: &[Item], style: &super::Format, scale: f64) -> f64 {
@@ -735,7 +783,6 @@ pub(super) fn assemble(
     trials: Option<&mut super::Trials<'_, '_>>,
 ) -> Result<Set> {
     let spread = input.plan.template.spread();
-    let rects = &placement.rects;
     let leaves = collect(input, geometry, stories, placement, diagnostics, job, trials)?;
     let mut pages = vec![];
     for (continuation, boxes) in leaves.iter().enumerate() {
@@ -744,7 +791,7 @@ pub(super) fn assemble(
             if pages.len() >= geometry.max_pages {
                 return Err(Error::Limit("pages"));
             }
-            let sheet = SheetBuilder { input, geometry, stories, rects, continuation, half: spread.then_some(n) };
+            let sheet = SheetBuilder { input, geometry, stories, placement, continuation, half: spread.then_some(n) };
             pages.push(sheet.build(boxes));
         }
     }

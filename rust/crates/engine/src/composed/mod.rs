@@ -15,6 +15,7 @@ pub use stories::{PagePlan, Story};
 mod boxes;
 mod order;
 pub use boxes::{Areas, FrameBuffer, FrameRect};
+pub(crate) use order::Instance;
 pub use order::Step;
 mod merge;
 mod modules;
@@ -96,6 +97,7 @@ pub struct Template {
     data: Value,
     frame_order: OnceLock<Vec<usize>>,
     order: OnceLock<Vec<Step>>,
+    instances: OnceLock<Vec<Instance>>,
     frames: BTreeMap<String, usize>,
     groups: BTreeMap<String, usize>,
     issues: Vec<Issue>,
@@ -117,6 +119,7 @@ impl Template {
             issues,
             frame_order: OnceLock::new(),
             order: OnceLock::new(),
+            instances: OnceLock::new(),
         }
     }
     /// Stable design ID in the source book.

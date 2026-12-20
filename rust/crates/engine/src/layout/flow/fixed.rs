@@ -23,6 +23,7 @@ pub(in crate::layout) use trials::Trials;
 
 pub(in crate::layout) struct Prepared {
     source: PageSource,
+    modules: Option<Arc<crate::vdt::ModuleDirectory>>,
     plan: PagePlan,
     chapter: usize,
     page: PageStyle,
@@ -44,7 +45,47 @@ pub(super) struct Sheet {
     pub fragments: Arc<[Fragment]>,
     pub columns: Arc<[Column]>,
 }
+
 impl Prepared {
+    fn module_sources(
+        design: &crate::composed::Template,
+        source: &PageSource,
+        chapter: usize,
+    ) -> Option<Arc<crate::vdt::ModuleDirectory>> {
+        let records = design.settings()["modules"].as_array()?;
+        let by_name = source.modules.iter().map(|m| (m.instance.name.as_str(), m)).collect::<BTreeMap<_, _>>();
+        let definitions = records
+            .iter()
+            .filter_map(|record| {
+                let name = record["name"].as_str()?;
+                let m = by_name.get(name)?;
+                let fence = &m.instance.fence;
+                let base = fence.range.start.utf16;
+                let mut attrs = fence.attrs.clone();
+                attrs.remove("name");
+                attrs.remove("template");
+                let sources = fence
+                    .sources
+                    .iter()
+                    .filter(|(k, _)| attrs.contains_key(*k))
+                    .map(|(k, r)| (k.clone(), r.start.utf16 - base..r.end.utf16 - base))
+                    .collect();
+                Some(crate::vdt::ComposedModule {
+                    name: name.into(),
+                    template: fence.template().into(),
+                    config_path: record["configPath"].as_str().unwrap_or_default().into(),
+                    first: BlockId { chapter, index: m.blocks.start },
+                    last: BlockId { chapter, index: m.blocks.end.saturating_sub(1) },
+                    attrs: Arc::new(attrs),
+                    sources: Arc::new(sources),
+                    rect: None,
+                    flow_rect: None,
+                })
+            })
+            .collect();
+        Some(Arc::new(crate::vdt::ModuleDirectory::new(definitions)))
+    }
+
     pub fn closes(&self, index: usize) -> bool {
         index + 1 == self.source.blocks.end
     }
@@ -112,7 +153,19 @@ impl Prepared {
                 owners[k - source.blocks.start] = Some(i);
             }
         }
-        Ok(Self { source, plan: assignment, chapter, page, at, formats, owners, received: BTreeMap::new(), start: 0 })
+        let modules = Self::module_sources(&assignment.template, &source, chapter);
+        Ok(Self {
+            source,
+            modules,
+            plan: assignment,
+            chapter,
+            page,
+            at,
+            formats,
+            owners,
+            received: BTreeMap::new(),
+            start: 0,
+        })
     }
 
     pub fn finish(

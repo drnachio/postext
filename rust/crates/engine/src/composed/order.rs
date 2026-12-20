@@ -109,88 +109,154 @@ impl Template {
 
     /// Cached work order including group and content dependencies.
     pub fn order(&self) -> &[Step] {
-        self.order.get_or_init(|| {
-            let previous = self.predecessors();
-            let mut frame_step = vec![None; self.frames().len()];
-            let mut group_step = vec![None; self.groups().len()];
-            let mut steps = Vec::new();
-            for (g, group) in self.groups().iter().enumerate() {
-                let mut members = vec![];
-                for f in array(&group["frames"]) {
-                    if let Some(&i) = f.as_str().and_then(|id| self.frames.get(id))
-                        && frame_step[i].is_none()
-                    {
-                        members.push(i);
-                        frame_step[i] = Some(steps.len());
-                    }
-                }
-                if !members.is_empty() {
-                    group_step[g] = Some(steps.len());
-                    steps.push(Step { group: Some(g), frames: members.into_boxed_slice() });
+        self.order.get_or_init(|| self.compute_order(false))
+    }
+
+    fn compute_order(&self, local: bool) -> Vec<Step> {
+        let previous = self.predecessors();
+        let mut frame_step = vec![None; self.frames().len()];
+        let mut group_step = vec![None; self.groups().len()];
+        let mut steps = Vec::new();
+        for (g, group) in self.groups().iter().enumerate() {
+            if local && group["modules"] == true {
+                continue;
+            }
+            let mut members = vec![];
+            for f in array(&group["frames"]) {
+                if let Some(&i) = f.as_str().and_then(|id| self.frames.get(id))
+                    && frame_step[i].is_none()
+                {
+                    members.push(i);
+                    frame_step[i] = Some(steps.len());
                 }
             }
-            let frame_step = frame_step
-                .into_iter()
-                .enumerate()
-                .map(|(i, at)| {
-                    at.unwrap_or_else(|| {
-                        let id = steps.len();
-                        steps.push(Step { group: None, frames: Box::new([i]) });
-                        id
-                    })
+            if !members.is_empty() {
+                group_step[g] = Some(steps.len());
+                steps.push(Step { group: Some(g), frames: members.into_boxed_slice() });
+            }
+        }
+        let frame_step = frame_step
+            .into_iter()
+            .enumerate()
+            .map(|(i, at)| {
+                at.unwrap_or_else(|| {
+                    let id = steps.len();
+                    steps.push(Step { group: None, frames: Box::new([i]) });
+                    id
                 })
-                .collect::<Vec<_>>();
-            let mut deps = vec![Vec::new(); steps.len()];
-            let mut add_target = |step: usize, edge: Option<&str>| {
-                let Some(key) = edge else {
-                    return;
-                };
-                let mut next = vec![key];
-                let mut hops = 0;
-                while let Some(key) = next.pop() {
-                    if let Some(&i) = self.frames.get(key) {
-                        if frame_step[i] != step {
-                            deps[step].push(frame_step[i]);
-                        }
-                        continue;
-                    }
-                    let Some(&g) = self.groups.get(key) else {
-                        continue;
-                    };
-                    hops += 1;
-                    if hops > self.groups().len() {
-                        break;
-                    }
-                    let group = &self.groups()[g];
-                    if let Some(parent) = nonempty(&group["within"]) {
-                        next.push(parent);
-                    } else if let Some(id) = group_step[g] {
-                        if id != step {
-                            deps[step].push(id);
-                        }
-                    } else if !group["grid"].is_object() {
-                        if group["placement"].is_object() {
-                            next.extend(anchor(group));
-                        } else {
-                            next.extend(array(&group["frames"]).iter().rev().filter_map(Value::as_str));
-                        }
-                    }
-                }
+            })
+            .collect::<Vec<_>>();
+        let mut deps = vec![Vec::new(); steps.len()];
+        let mut add_target = |step: usize, edge: Option<&str>| {
+            let Some(key) = edge else {
+                return;
             };
-            for (i, f) in self.frames().iter().enumerate() {
-                add_target(frame_step[i], anchor(f));
-                if let Some(before) = previous[i] {
-                    add_target(frame_step[i], self.frames()[before]["name"].as_str());
+            let mut next = vec![key];
+            let mut hops = 0;
+            while let Some(key) = next.pop() {
+                if let Some(&i) = self.frames.get(key) {
+                    if frame_step[i] != step {
+                        deps[step].push(frame_step[i]);
+                    }
+                    continue;
+                }
+                let Some(&g) = self.groups.get(key) else {
+                    continue;
+                };
+                hops += 1;
+                if hops > self.groups().len() {
+                    break;
+                }
+                let group = &self.groups()[g];
+                if let Some(parent) = nonempty(&group["within"]) {
+                    next.push(parent);
+                } else if let Some(id) = group_step[g] {
+                    if id != step {
+                        deps[step].push(id);
+                    }
+                } else if !group["grid"].is_object() {
+                    if group["placement"].is_object() {
+                        next.extend(anchor(group));
+                    } else {
+                        next.extend(array(&group["frames"]).iter().rev().filter_map(Value::as_str));
+                    }
                 }
             }
-            for (i, step) in steps.iter().enumerate() {
-                if let Some(g) = step.group {
-                    add_target(i, anchor(&self.groups()[g]));
+        };
+        for (i, f) in self.frames().iter().enumerate() {
+            add_target(frame_step[i], anchor(f));
+            if let Some(before) = previous[i] {
+                add_target(frame_step[i], self.frames()[before]["name"].as_str());
+            }
+        }
+        for (i, step) in steps.iter().enumerate() {
+            if let Some(g) = step.group {
+                add_target(i, anchor(&self.groups()[g]));
+            }
+        }
+        let order = visit(self.roots().map(|i| frame_step[i]), &deps);
+        let mut by_index = steps.into_iter().map(Some).collect::<Vec<_>>();
+        order.into_iter().map(|i| by_index[i].take().expect("unique traversal")).collect()
+    }
+}
+
+/// The outer order makes a module track one step. The inner order
+/// groups each instance's frames without changing their indices.
+#[derive(Debug, Default)]
+pub(crate) struct Instance {
+    pub root: usize,
+    /// Groups inside the root, outermost first.
+    pub path: Vec<usize>,
+    pub steps: Vec<Step>,
+}
+impl Instance {
+    pub fn frames(&self) -> impl Iterator<Item = usize> + '_ {
+        self.steps.iter().flat_map(|s| s.frames.iter().copied())
+    }
+}
+impl Template {
+    pub(crate) fn instances(&self) -> &[Instance] {
+        let records = array(&self.data["modules"]);
+        if records.is_empty() {
+            return &[];
+        }
+        self.instances.get_or_init(|| {
+            let ids = records
+                .iter()
+                .enumerate()
+                .filter_map(|(i, m)| Some((m["name"].as_str()?, i)))
+                .collect::<std::collections::BTreeMap<_, _>>();
+            let mut owners = vec![None; self.frames().len()];
+            let mut instances = (0..records.len()).map(|_| Instance::default()).collect::<Vec<_>>();
+            for (root, g) in self.groups().iter().enumerate().filter(|(_, g)| g["modules"] == true) {
+                for item in array(&g["items"]) {
+                    let Some(&i) = item["module"].as_str().and_then(|n| ids.get(n)) else { continue };
+                    let inst = &mut instances[i];
+                    inst.root = root;
+                    let mut group = item["nested"].as_str();
+                    while let Some(&k) = group.and_then(|n| self.groups.get(n)) {
+                        if k == root || inst.path.len() >= self.groups().len() {
+                            break;
+                        }
+                        inst.path.push(k);
+                        group = self.groups()[k]["within"].as_str();
+                    }
+                    inst.path.reverse();
+                    // A repeat may have expanded into new cells since the
+                    // original instance record was generated.
+                    for name in array(&item["frames"]).iter().filter_map(Value::as_str) {
+                        if let Some(&k) = self.frames.get(name) {
+                            owners[k] = Some(i);
+                        }
+                    }
                 }
             }
-            let order = visit(self.roots().map(|i| frame_step[i]), &deps);
-            let mut by_index = steps.into_iter().map(Some).collect::<Vec<_>>();
-            order.into_iter().map(|i| by_index[i].take().expect("unique traversal")).collect()
+            for step in self.compute_order(true) {
+                if let Some(i) = step.frames.first().and_then(|&k| owners[k]) {
+                    instances[i].steps.push(step);
+                }
+            }
+            instances
         })
     }
 }

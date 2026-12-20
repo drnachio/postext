@@ -126,6 +126,9 @@ impl Trials<'_, '_> {
             } else {
                 continue;
             };
+            if boxes.skip(k) {
+                continue;
+            }
             let owner = index;
             let story = owner.map_or(&[][..], |i| stories[i].as_slice());
             let format = &input.formats[k];

@@ -358,7 +358,7 @@ pub(super) fn paginate(
             super::check_overflow(input, &layout, k, slot, diagnostics);
         }
         let mut sheet =
-            SheetBuilder { input, geometry, rects: &layout.rects, stories, continuation: generation, half: None }
+            SheetBuilder { input, geometry, placement: &layout, stories, continuation: generation, half: None }
                 .build(&fit.content);
         if !fit.ids.is_empty() {
             let frames = Arc::make_mut(&mut Arc::make_mut(&mut sheet.info).frames);

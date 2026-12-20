@@ -149,6 +149,70 @@ impl ComposedFrame {
     }
 }
 
+/// One instance on an authored sheet. Module geometry is independent
+/// of the names, rotations and reading order of its constituent frames.
+/// A row waiting for a later sheet retains its identity with no box.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ComposedModule {
+    /// Effective name, including any inferred occurrence suffix.
+    pub name: Arc<str>,
+    /// ID of the reusable template.
+    pub template: Arc<str>,
+    /// JSON pointer into the source settings.
+    pub config_path: Arc<str>,
+    /// The module's opening fence in its source chapter.
+    pub first: BlockId,
+    /// Closing marker or last block before recovery.
+    pub last: BlockId,
+    /// Custom attributes excluding `template` and `name`.
+    pub attrs: Arc<Attributes>,
+    pub(crate) sources: Arc<BTreeMap<String, Range<usize>>>,
+    /// Page-local physical bounds before clipping. On a spread the
+    /// box can be wholly outside this half of the spread.
+    pub rect: Option<Rect>,
+    /// Containing area in the 1.x sheet's logical flow coordinates,
+    /// shared by both halves of a spread.
+    pub flow_rect: Option<Rect>,
+}
+
+// A long continuation shares the unplaced suffix on every sheet.
+// Materializing the remaining definitions on each turn would retain
+// a quadratic number of attribute maps and source handles.
+#[derive(Debug, PartialEq)]
+pub(crate) struct ModuleDirectory {
+    pub definitions: Box<[ComposedModule]>,
+    names: BTreeMap<Arc<str>, usize>,
+}
+impl ModuleDirectory {
+    pub fn new(definitions: Box<[ComposedModule]>) -> Self {
+        let names = definitions.iter().enumerate().map(|(i, m)| (m.name.clone(), i)).collect();
+        Self { definitions, names }
+    }
+}
+#[derive(Debug, Clone)]
+pub(crate) struct ModuleWindow {
+    pub source: Arc<ModuleDirectory>,
+    pub first: usize,
+    pub placed: Box<[ComposedModule]>,
+}
+impl ModuleWindow {
+    fn iter(&self) -> impl DoubleEndedIterator<Item = &ComposedModule> {
+        self.placed.iter().chain(&self.source.definitions[self.first + self.placed.len()..])
+    }
+}
+impl PartialEq for ModuleWindow {
+    fn eq(&self, other: &Self) -> bool {
+        if self.first == other.first
+            && self.placed.len() == other.placed.len()
+            && Arc::ptr_eq(&self.source, &other.source)
+        {
+            self.placed == other.placed
+        } else {
+            self.iter().eq(other.iter())
+        }
+    }
+}
+
 /// A physical page composed from a template. A spread shares one
 /// authored fence between its two facing pages.
 #[derive(Clone, Debug, PartialEq)]
@@ -171,6 +235,7 @@ pub struct ComposedPage {
     pub continuation: usize,
     /// Half in page sequence, zero for verso and one for recto.
     pub half: Option<usize>,
+    pub(crate) modules: Option<Box<ModuleWindow>>,
     /// Frames in layout order. Empty frames remain queryable.
     pub frames: Arc<[ComposedFrame]>,
     /// Indices into [Self::frames] from back to front.
@@ -182,6 +247,17 @@ pub struct ComposedPage {
     pub(crate) limits: BTreeMap<usize, [BlockId; 2]>,
 }
 impl ComposedPage {
+    /// Modules in source order. A continuation starts at the first
+    /// remaining instance. Deferred instances have no rectangle yet.
+    pub fn modules(&self) -> impl DoubleEndedIterator<Item = &ComposedModule> {
+        self.modules.iter().flat_map(|m| m.iter())
+    }
+    /// Find a scoped instance without scanning frames or matching prefixes.
+    pub fn module(&self, name: &str) -> Option<&ComposedModule> {
+        let view = self.modules.as_ref()?;
+        let i = *view.source.names.get(name)?;
+        view.placed.get(i.checked_sub(view.first)?).or_else(|| view.source.definitions.get(i))
+    }
     /// Find a placed frame by its effective name without rescanning the sheet.
     pub fn frame(&self, name: &str) -> Option<&ComposedFrame> {
         self.frames.get(*self.names.get(name)?)
@@ -371,6 +447,17 @@ impl VisualDocument {
     pub fn page_attribute(&self, index: usize, key: &str) -> Option<SourceRange> {
         let page = self.page(index)?.composed.as_ref()?;
         self.source_units(page.first, page.sources.get(key)?.clone())
+    }
+    /// Full original source of a named instance on this sheet.
+    pub fn module_source(&self, index: usize, name: &str) -> Option<SourceRange> {
+        let m = self.page(index)?.composed.as_ref()?.module(name)?;
+        let first = self.source(m.first)?;
+        Some(SourceRange { end: self.source(m.last)?.end, ..first })
+    }
+    /// Original custom attribute value excluding quotes on an instance fence.
+    pub fn module_attribute(&self, index: usize, name: &str, key: &str) -> Option<SourceRange> {
+        let m = self.page(index)?.composed.as_ref()?.module(name)?;
+        self.source_units(m.first, m.sources.get(key)?.clone())
     }
     /// Source interval stored on a 1.x exchange frame. A columns group
     /// advances past an original child only on its final line. Before
