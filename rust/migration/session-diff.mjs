@@ -2,6 +2,7 @@
 // the 1.x TypeScript coordinator and its published interchange formats.
 import {strict as assert} from 'node:assert';
 import {readFileSync} from 'node:fs';
+import {inflateSync} from 'node:zlib';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import {pathToFileURL,fileURLToPath} from 'node:url';
@@ -80,7 +81,18 @@ data.sample='A :swatch{color=#18ac size=8pt border=none} B';
 const bandStart=data.across.indexOf('A line');
 data.tasks='- [ ] Record the tide\n- [x] Check the time';
 data.done='x';
+data.arabicFace=fixture('packages/postext-pdf/src/__tests__/fixtures/arabic/amiri-subset.ttf');
+data.japaneseFace=fixture('packages/postext-pdf/src/__tests__/fixtures/cjk/noto-serif-jp-vertical.ttf');
+data.cascade='ABC السلام あいう end';
+data.newEast='本。';
+const eastStart=data.cascade.indexOf('あ');
 const cases={
+  cascade:[font,...[1,2,3,4].map(i=>[{op:'font',family:'Alias '+i},'face']),
+    [{op:'font',family:'Arabic'},'arabicFace'],[{op:'font',family:'Japanese'},'japaneseFace'],
+    [{op:'open',config},'cascade'],compose,first,
+    [{op:'select',fromPage:0,toPage:1,selections:[{
+      anchor:{chapter:0,utf16:eastStart},focus:{chapter:0,utf16:eastStart+3}}]}],
+    [{...edit,start:eastStart,end:eastStart+3},'newEast'],first,[{op:'export',format:'pdf',pdf:proof}]],
   tasks:[font,[{op:'open',config},'tasks'],compose,first,
     [{op:'page',page:0}],[{...edit,start:3,end:4},'done'],first,
     [{op:'export',format:'pdf',pdf:proof}],[{op:'export',format:'svg'}]],
@@ -186,6 +198,30 @@ assert.equal(initial[1].taskBox.tick.length,3);
 assert.deepEqual(taskLines(reference.tasks[4]).map(l=>l.taskBox),initial.map(l=>l.taskBox));
 assert.deepEqual(taskLines(reference.tasks[6]).map(l=>l.taskBox.checked),[true,true]);
 const decode=item=>Buffer.from(item.base64,'base64');
+const cascade=reference.cascade;
+assert.deepEqual(cascade.slice(0,7),[0,1,2,3,4,5,6]);
+for (const index of [9,12]){
+  const lines=cascade[index].fragments.flatMap(f=>f.lines);
+  const fonts=new Set(lines.flatMap(l=>l.runs.map(r=>r.font)));
+  assert.deepEqual(fonts,new Set([0,5,6]));
+  assert.ok(lines.every(l=>l.glyphs.every(g=>g[0]>0)));
+  assert.ok(lines.some(l=>l.text.includes(index===9?'あいう':data.newEast)));
+}
+assert.ok(cascade[10].length>0);
+assert.deepEqual(cascade[11].damage.map(d=>d.page),[0]);
+const scriptPdf=decode(cascade[13]);
+// Read only this writer's indirect ToUnicode streams. PDF text lives
+// in the inflated map even when the stream dictionary is plain ASCII.
+const objects=scriptPdf.toString('latin1');
+const maps=Array.from(objects.matchAll(/\/ToUnicode (\d+) 0 R/g),([,id])=>{
+  const start=objects.indexOf('\n'+id+' 0 obj\n');
+  assert.ok(start>=0);
+  const fields=objects.slice(start,objects.indexOf('\nstream\n',start));
+  const offset=start+fields.length+8;
+  const bytes=scriptPdf.subarray(offset,offset+Number(fields.match(/\/Length (\d+)/)[1]));
+  return (fields.includes('/FlateDecode')?inflateSync(bytes):bytes).toString('ascii');
+});
+for (const code of ['0645','672C','3002']) assert.ok(maps.some(m=>m.includes('> <'+code+'>')),code);
 const labelPdf=decode(reference.tasks[7]);
 assert.ok(labelPdf.includes('/Subtype /Type3 '));
 assert.ok(labelPdf.includes('<02> <2611>'));

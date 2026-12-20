@@ -286,3 +286,177 @@ fn supplementary_words_keep_the_registered_fallback_and_scalar_clusters() {
         assert_eq!(marks, expected);
     }
 }
+
+fn large_library() -> FontLibrary {
+    let mut fonts = FontLibrary::new();
+    for family in ["EB Garamond", "Latin 1", "Latin 2", "Latin 3", "Latin 4"] {
+        fonts.register(family, LATIN).unwrap();
+    }
+    fonts
+}
+
+#[test]
+fn seven_families_shape_together_after_the_inline_prefix_in_any_emphasis() {
+    use postext_engine::{Composer, Styles, WritingMode};
+    let mut fonts = large_library();
+    macro_rules! font {
+        ($name:literal,$file:literal) => {
+            fonts
+                .register(
+                    $name,
+                    &include_bytes!(concat!("../../../../packages/postext-pdf/src/__tests__/fixtures/", $file, ".ttf"))
+                        [..],
+                )
+                .unwrap()
+        };
+    }
+    let supplementary = [
+        fonts.register("Arabic", ARABIC).unwrap(),
+        font!("Hebrew", "bidi/IBMPlexSansHebrew-Regular"),
+        font!("Indic", "indic/noto-serif-devanagari-subset"),
+        font!("Thai", "thai/noto-serif-thai-subset"),
+        fonts.register("Japanese", JAPANESE).unwrap(),
+        font!("Books", "color/noto-emoji-colrv1-subset"),
+    ];
+    let mut style = (*Styles::for_document(&Document::markdown("text")).unwrap().body).clone();
+    style.text.family = "EB Garamond".into();
+    style.text.size = 24.;
+    style.hyphenate = false;
+    let mut worker = Composer::new(fonts.clone());
+    let text = "One السلام שלום नमस्ते ทย あいう 📚";
+    let p = worker.plain(text, &style, 265.).unwrap();
+    for id in supplementary {
+        assert!(p.lines.iter().flat_map(|l| l.runs.iter()).any(|run| run.font == id));
+    }
+    for (mode, source, family) in [
+        (WritingMode::Horizontal, "السلام السلام السلام السلام", "Arabic"),
+        (WritingMode::Horizontal, "שלום שלום שלום שלום", "Hebrew"),
+        (WritingMode::VerticalRl, "あいう。あいう。あいう。", "Japanese"),
+        (WritingMode::Horizontal, "A 📚 and another 📚", "Books"),
+        (WritingMode::Horizontal, text, "Arabic"),
+    ] {
+        for (weight, italic) in [(400, false), (700, true)] {
+            style.writing = mode;
+            style.text.weight = weight;
+            style.text.italic = italic;
+            let mut first = style.clone();
+            first.text.fallback = vec![Arc::from(family)].into();
+            let late = worker.plain(source, &style, 110.).unwrap();
+            let early = worker.plain(source, &first, 110.).unwrap();
+            assert!(late.lines.iter().all(|l| l.missing_glyphs() == 0), "{source}");
+            assert_eq!(late, early, "{source}");
+        }
+    }
+}
+
+#[test]
+fn registration_and_requested_alias_order_invalidate_resolved_coverage() {
+    use postext_engine::{Composer, Styles};
+    let mut worker = Composer::new(large_library());
+    let mut style = (*Styles::for_document(&Document::markdown("text")).unwrap().body).clone();
+    style.text.family = "EB Garamond".into();
+    let source = "السلام";
+    let missing = worker.plain(source, &style, 500.).unwrap();
+    assert!(missing.lines[0].missing_glyphs() > 0);
+    let bytes: Arc<[u8]> = ARABIC.into();
+    let one = worker.typesetter().register_font("Arabic", bytes.clone()).unwrap();
+    let covered = worker.plain(source, &style, 500.).unwrap();
+    assert!(covered.lines[0].runs.iter().all(|r| r.font == one));
+    assert_eq!(covered.lines[0].missing_glyphs(), 0);
+    let two = worker.typesetter().register_font("Alias", bytes).unwrap();
+    let bold = worker.typesetter().register_font(FontDescriptor::new("ALIAS").style(700, true), ARABIC).unwrap();
+    assert_eq!(covered, worker.plain(source, &style, 500.).unwrap());
+    style.text.fallback = ["Missing", " 'aLIas' ", "Arabic"].map(Arc::from).into();
+    let alias = worker.plain(source, &style, 500.).unwrap();
+    assert!(alias.lines[0].runs.iter().all(|r| r.font == two));
+    worker.clear_cache();
+    assert_eq!(alias, worker.plain(source, &style, 500.).unwrap());
+    style.text.weight = 600;
+    style.text.italic = true;
+    let emphatic = worker.plain(source, &style, 500.).unwrap();
+    assert!(emphatic.lines[0].runs.iter().all(|r| r.font == bold));
+    style.text.family = "Unknown".into();
+    let remaining = worker.plain("A \u{0378} and السلام", &style, 500.).unwrap();
+    assert!(remaining.substituted);
+    assert_eq!(remaining.lines[0].missing_glyphs(), 1);
+}
+
+#[test]
+fn edits_keep_late_glyphs_selections_and_original_marker_geometry() {
+    use postext_engine::{Chapter, Edit, Engine, Position, Selection, Snapshot, vdt::LineRole};
+    let mut fonts = large_library();
+    let east = fonts.register("Japanese", JAPANESE).unwrap();
+    let other = fonts.register("Arabic", ARABIC).unwrap();
+    let books = fonts
+        .register(
+            "Books",
+            &include_bytes!(
+                "../../../../packages/postext-pdf/src/__tests__/fixtures/color/noto-emoji-colrv1-subset.ttf"
+            )[..],
+        )
+        .unwrap();
+    let e = Engine::with_fonts(fonts);
+    let source = "- ABC 📚 あいう end";
+    let config = json!({
+        "layout":{"layoutType":"single"},
+        "header":{"elements":[]},"footer":{"elements":[]},
+        "bodyText":{"fontFamily":"EB Garamond","hyphenation":{"enabled":false}},
+        "unorderedLists":{"bulletChar":"あ"}
+    });
+    let d = Document::book("Words", "en", vec![Chapter::new("one.md", "", source)], config).unwrap();
+    let mut session = e.session(d).unwrap();
+    let before = session.compose().unwrap();
+    fn get(view: &Snapshot, role: LineRole) -> &postext_engine::PlacedLine {
+        view.page(0).unwrap().fragments.iter().flat_map(|f| f.lines.iter()).find(|l| l.role == role).unwrap()
+    }
+    let marker = get(&before, LineRole::Marker);
+    assert_eq!(marker.text(), "あ");
+    assert_eq!(marker.line.runs[0].font, east);
+    let start = source.find('あ').unwrap();
+    let span = |n| Selection::new(Position::new(0, start), Position::new(0, start + n));
+    let old = span("あいう".len());
+    let update = session.edit(Edit::new(&before, 0, start..start + "あいう".len(), "السلام")).unwrap();
+    let next = &update.snapshot;
+    assert!(!update.damage.is_empty());
+    let fresh = e.compose(session.document()).unwrap();
+    assert_eq!(get(&fresh, LineRole::Body), get(next, LineRole::Body));
+    assert_eq!(marker, get(next, LineRole::Marker));
+    for (view, selection, content, id) in [(&before, old, "あいう", east), (next, span("السلام".len()), "السلام", other)]
+    {
+        let body = get(view, LineRole::Body);
+        assert!(body.line.runs.iter().any(|r| r.font == id));
+        assert!(body.line.runs.iter().any(|r| r.font == books));
+        assert_eq!(body.line.missing_glyphs(), 0);
+        let offset = view.document().chapter(0).unwrap().source.at_byte(start).unwrap();
+        assert_eq!(offset.utf16, source[..start].encode_utf16().count());
+        assert_eq!(view.selected_source(selection, "").unwrap(), content);
+        let marks = view.highlights(&[selection]).unwrap();
+        assert!(!marks.is_empty());
+        assert!(marks.iter().all(|h| h.source.start.utf16 >= offset.utf16
+            && h.source.end.utf16 <= offset.utf16 + content.encode_utf16().count()));
+    }
+}
+
+#[test]
+fn a_base_and_its_mark_must_use_the_same_face_in_the_solver_and_final_run() {
+    use postext_engine::{Composer, Styles};
+    let mut fonts = FontLibrary::new();
+    for family in ["Primary", "Second", "Third", "Fourth"] {
+        fonts.register(family, ARABIC).unwrap();
+    }
+    let latin = fonts.register("Complete", LATIN).unwrap();
+    let mut worker = Composer::new(fonts);
+    let mut style = (*Styles::for_document(&Document::markdown("text")).unwrap().body).clone();
+    style.text.family = "Primary".into();
+    let mut direct = style.clone();
+    direct.text.family = "Complete".into();
+    for base in ["A\u{0300}", "A\u{0300}\u{0301}", "A\u{0300}A\u{0300}", "A\u{0300}\u{0300}\u{0300}"] {
+        let p = worker.plain(base, &style, 400.).unwrap();
+        let other = worker.plain(base, &direct, 400.).unwrap();
+        assert_eq!(p.lines[0].runs.len(), 1);
+        assert_eq!(p.lines[0].runs[0].font, latin);
+        assert_eq!(p.lines[0].missing_glyphs(), 0);
+        assert_eq!(p.lines[0].natural, other.lines[0].natural, "{base}");
+        assert_eq!(p.lines[0].glyphs, other.lines[0].glyphs, "{base}");
+    }
+}

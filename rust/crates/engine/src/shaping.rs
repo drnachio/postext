@@ -78,6 +78,7 @@ pub struct Typesetter {
     input: Vec<u16>,
     output: Vec<i32>,
     pub(crate) words: WordMeasureCache,
+    pub(crate) cascades: crate::paragraph::faces::Cache,
 }
 
 impl Default for Typesetter {
@@ -98,6 +99,7 @@ impl Typesetter {
             input: vec![],
             output: vec![],
             words: WordMeasureCache::new(),
+            cascades: Default::default(),
         }
     }
 
@@ -112,13 +114,16 @@ impl Typesetter {
         descriptor: impl Into<FontDescriptor>,
         input: impl Into<Arc<[u8]>>,
     ) -> Result<FontId> {
-        self.fonts.register(descriptor, input)
+        let face = self.fonts.register(descriptor, input)?;
+        self.cascades = Default::default();
+        Ok(face)
     }
 
     /// Reclaim word measurement caches and large scratch buffers. Font ids
     /// and all retained display lists stay valid.
     pub fn clear_cache(&mut self) {
         self.words.clear();
+        self.cascades = Default::default();
         self.input = vec![];
         self.output = vec![];
         self.registry = ShaperRegistry::new();

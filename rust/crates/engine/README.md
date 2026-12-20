@@ -189,6 +189,16 @@ returned by `shape` use the face's design units, clusters use UTF-16.
 `FontFace::open` exposes the same variation coordinates to outline consumers.
 No face is installed or discovered implicitly.
 
+For a paragraph, the engine tries the primary family, named fallbacks
+in `TextStyle::fallback`, then other registered families in registration
+order. It prefers the requested slant and closest weight. A
+registration after the fourth family is eligible. A covering face
+must support the base and combining marks together when possible.
+Aliases backed by the same data and collection index can share a
+coverage check. The first eligible name keeps its own `FontId`.
+A new registration or `Composer::clear_cache` invalidates the resolved
+choices. A previous snapshot continues to use its original library.
+
 `ParagraphStyle::small_caps` and inline small caps draw a one-unit
 uppercase substitution at 70% size. Existing capitals keep their
 size. `ParagraphStyle::uppercase` applies full-size capitals including

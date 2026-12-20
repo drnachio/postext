@@ -180,7 +180,7 @@ struct ItemMeta {
 
 /// All scalar & slice parameters for one rich paragraph measurement call.
 pub struct RichParams<'a> {
-    pub fonts: &'a [FontSpec],
+    pub fonts: &'a [FontSpec<'a>],
     pub face_reads_script_mask: u8,
     pub widths: &'a [f64],
     pub indents: &'a [f64],
@@ -1403,7 +1403,7 @@ mod tests {
     use super::*;
     use crate::word_measure::FaceSlot;
 
-    fn load_font(reg: &mut ShaperRegistry, rel: &str, px: f64) -> FontSpec {
+    fn load_font(reg: &mut ShaperRegistry, rel: &str, px: f64) -> FontSpec<'static> {
         let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
         let base = if env!("CARGO_PKG_NAME") == "postext" { dir } else { dir.join("../../..") };
         let bytes = std::fs::read(base.join(rel)).unwrap_or_else(|e| panic!("read {rel}: {e}"));
@@ -1415,7 +1415,75 @@ mod tests {
         FontSpec::new(&[FaceSlot { font_id, upem, feat_id: 0 }], px, 0)
     }
 
-    fn base_params<'a>(fonts: &'a [FontSpec], widths: &'a [f64], indents: &'a [f64], space_w: f64) -> RichParams<'a> {
+    #[test]
+    fn extended_words_use_the_entire_stack_and_the_exact_instance_size() {
+        let mut registry = ShaperRegistry::new();
+        let latin = load_font(&mut registry, "packages/postext-cli/fonts/EBGaramond-400.ttf", 24.);
+        let arabic =
+            load_font(&mut registry, "packages/postext-pdf/src/__tests__/fixtures/arabic/amiri-subset.ttf", 24.);
+        let mut slots = [latin.faces[0]; 7];
+        slots[6] = arabic.faces[0];
+        let tail = FontSpec::borrowed(&slots, 24., 0);
+        let short = FontSpec::new(&slots, 24., 0);
+        let small = tail.with_size(16.);
+        assert_eq!(tail.faces, short.faces);
+        assert_eq!(tail.stack(), &slots);
+        assert_eq!(short.stack(), &slots[..4]);
+        assert_ne!(short.key_hash, tail.key_hash);
+        assert_ne!(tail.key_hash, small.key_hash);
+        assert_eq!(tail.key_hash, small.with_size(24.).key_hash);
+        let mut moved = slots;
+        moved.swap(4, 6);
+        assert_ne!(tail.key_hash, FontSpec::borrowed(&moved, 24., 0).key_hash);
+        assert_ne!(tail.key_hash, FontSpec::borrowed(&slots, 24., 1).key_hash);
+        moved = slots;
+        moved[6].feat_id = 4;
+        assert_ne!(tail.key_hash, FontSpec::borrowed(&moved, 24., 0).key_hash);
+
+        let mut words = WordMeasureCache::new();
+        let text: Vec<_> = "السلام".encode_utf16().collect();
+        let mut measure = |spec: &FontSpec| {
+            let m = words.measure(&mut registry, spec, &text, true, true).unwrap();
+            (m.advance, m.ascent, m.descent)
+        };
+        let missing = measure(&short);
+        let covered = measure(&tail);
+        assert_ne!(missing, covered);
+        assert_eq!(covered, measure(&arabic));
+        assert_eq!(measure(&small), measure(&arabic.with_size(16.)));
+        assert_ne!(measure(&small), covered);
+        assert_eq!(missing, measure(&short));
+        assert_eq!(covered, measure(&tail));
+    }
+
+    #[test]
+    fn staged_and_cluster_boundaries_do_not_share_a_cache_entry() {
+        let mut registry = ShaperRegistry::new();
+        let primary =
+            load_font(&mut registry, "packages/postext-pdf/src/__tests__/fixtures/arabic/amiri-subset.ttf", 24.);
+        let complete = load_font(&mut registry, "packages/postext-cli/fonts/EBGaramond-400.ttf", 24.);
+        let ordered = [primary.faces[0], complete.faces[0]];
+        let native = FontSpec::new(&ordered, 24., 0);
+        let staged = FontSpec::staged(&ordered, 24., 0);
+        assert_ne!(native.key_hash, staged.key_hash);
+        let mut words = WordMeasureCache::new();
+        let mut width =
+            |font: &FontSpec, text: &[u16]| words.measure(&mut registry, font, text, false, false).unwrap().advance;
+        let marked = [65, 0x0300];
+        let nominal = width(&primary, &[65]) + width(&complete, &[0x0300]);
+        assert_eq!(width(&staged, &marked), nominal);
+        let all = width(&complete, &marked);
+        assert_ne!(nominal, all);
+        assert_eq!(width(&native, &marked), all);
+        assert_eq!(width(&staged, &marked), nominal);
+    }
+
+    fn base_params<'a>(
+        fonts: &'a [FontSpec<'a>],
+        widths: &'a [f64],
+        indents: &'a [f64],
+        space_w: f64,
+    ) -> RichParams<'a> {
         RichParams {
             fonts,
             face_reads_script_mask: 0,

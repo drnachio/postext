@@ -4089,3 +4089,45 @@ controls account for 12 and 7 respectively, despite matching geometry.
 The mixed IDML case accounts for 462. Registered script coverage
 exists too late in the ordered list to reach the original four-face
 measurement stack. Track the correction independently in [#2483](https://github.com/drnachio/postext/issues/2483).
+
+### Coverage past four families (#2483)
+
+The [132-face run](BENCHMARKS.md#selecting-a-late-face-in-rust-2483)
+has zero missing glyphs across the 61 documents, including measured
+objects. Both host references show identical native changes. The
+three affected documents previously had 481 missing glyphs.
+Complete placement matches fell from 32 to 30. Open checks rose
+from 1,823 to 1,831. Keep these differences visible.
+
+- `rtl` selects Baloo Bhaijaan 2 for 12 Arabic glyphs. Width changes
+  from 214.3333 to 165.3333 px. The host requested EB Garamond,
+  whose registered regular face lacks the letters.
+- `vertical` selects Klee One for seven glyphs. The first central
+  baseline moves from 153.8871 to 153.0871 px. The previous run
+  placed glyph zero on the primary face's central axis.
+- `idml-cjk-rtl-0` has 462 fewer missing glyphs. Its two `t1`
+  frames now contain eight lines each. The host has five and nine.
+  The second page's `t2` width moves from 1,105.0833 to 1,106.3333
+  px, against 1,395.8333 in the host. The original requests include
+  Hiragino Mincho ProN and Geeza Pro, both unavailable in this run.
+
+The two earlier profiles retain 25 and 39 complete placements, with
+3,392 and 1,438 open checks. Object comparison retains 48 matches
+and 44 open checks. Both long continuation suites retain all eight
+digests through 5,000 pages. The existing two vertical spread
+failures remain. Short-stack word tests separate the original scalar
+staging policy from native combining marks. For an A followed by
+U+0300 the former solver reserved 20.4 px where the selected face
+needed 23.0667. The corrected width and final glyphs match direct
+selection of the covering face.
+
+The [session suite](session-diff.mjs) compares 73 sessions, 630
+replies and 3,615,643 binary bytes per host across the Node addon,
+standalone WASM, Chromium, a Web Worker and Python. It checks the
+selected font ordinals, glyph IDs, source edits, selections, PDF
+bytes and inflated ToUnicode maps. The edited PDF passes veraPDF
+PDF/A-2u and PDF/UA-1. MuPDF still extracts the Arabic word in
+reverse when Japanese follows on the same line. That run loses its
+odd embedding level on the CJK path. Track this independently in
+[#2485](https://github.com/drnachio/postext/issues/2485). A matching
+protocol response or character map alone cannot verify reading order.

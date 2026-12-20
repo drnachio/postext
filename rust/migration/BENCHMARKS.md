@@ -5499,3 +5499,64 @@ also records late fallback with caller-supplied faces.
 | Seven families in use, 19 families | 22 | 1,292.54 / 1,404.00 / 1,505.21 | 34.46 / 35.71 / 44.04 |
 | Seven families in use, 71 families | 22 | 1,247.46 / 1,301.50 / 1,624.92 | 34.25 / 35.75 / 44.88 |
 | Unavailable scalar and a book symbol | 2 | 57.62 / 62.42 / 64.33 | 30.04 / 32.79 / 38.46 |
+
+### Selecting a late face in Rust (#2483)
+
+A native paragraph now consults the full ordered family list. On
+the same M4, [101 samples](results/composed/fallback-stacks.ndjson)
+after five warmups give these p50 / p95 / p99 times in µs. The
+[pre-change rows](baseline/composed/fallback-stacks.ndjson) and
+the definition of the two timers above have not changed.
+
+| Control | Glyph zero | Fresh worker | Retained worker |
+| --- | ---: | ---: | ---: |
+| One family | 0 | 64.00 / 65.96 / 67.46 | 17.88 / 18.12 / 18.29 |
+| Latin with 19 families | 0 | 64.67 / 67.54 / 68.08 | 19.54 / 20.08 / 21.21 |
+| Early Arabic | 0 | 83.92 / 84.75 / 89.12 | 23.50 / 23.75 / 24.71 |
+| Late Arabic | 0 | 84.50 / 86.83 / 90.42 | 23.62 / 25.96 / 27.83 |
+| Explicit Arabic | 0 | 85.25 / 87.67 / 89.38 | 23.88 / 24.25 / 25.67 |
+| Vertical Japanese | 0 | 13.38 / 13.62 / 14.25 | 4.21 / 4.33 / 4.42 |
+| Supplementary | 0 | 16.42 / 16.71 / 16.96 | 2.58 / 2.67 / 3.62 |
+| Seven families in use, 19 families | 0 | 1,310.88 / 1,373.71 / 1,494.79 | 20.50 / 22.04 / 24.29 |
+| Seven families in use, 71 families | 0 | 1,243.54 / 1,410.67 / 1,576.33 | 19.50 / 22.62 / 28.04 |
+| Unavailable scalar and a book symbol | 1 | 58.08 / 58.50 / 59.25 | 26.79 / 27.12 / 27.25 |
+
+The first cold comparison overstates the change even for one face.
+I repeated the release binaries in the order old, new, new, old
+with an empty PATH. [All four runs](results/composed/fallback-paired.ndjson)
+produced exactly the corresponding recorded lines. The one-family
+retained p50 was 17.25, 17.96, 17.17 and 16.71 µs. Requests and
+bytes stayed at 201 and 48,608 for a retained worker and 527 and
+159,100 for a new one. With early Arabic the four medians were
+25.54, 24.88, 23.83 and 24.46 µs. The late case now costs about
+as much as the early one. It previously skipped eight glyphs.
+Aliases of one allocation in a 71-family library now cost 19.46
+and 19.00 µs retained with seven families actually used. Do not
+generalize alias timings to 71 independent fonts.
+
+[Repeating the 132-face experiment](results/composed/named-coverage.ndjson)
+after this change gives the following composition times in ms. The
+new family index and worker-local choice cache cost 231–270 more
+allocation requests per fresh composition in these three examples.
+
+| Edition | Native p50 / p95 / p99 ms | Requests p50 | Bytes p50 | Open placement checks |
+| --- | ---: | ---: | ---: | ---: |
+| English activity book | 1.638 / 1.799 / 1.866 | 10,156 | 2,566,777 | 0 |
+| Arabic textbook | 3.921 / 4.660 / 5.145 | 29,147 | 6,864,259 | 85 |
+| Japanese textbook | 2.123 / 2.148 / 2.166 | 27,358 | 5,166,286 | 79 |
+
+The [changed frames](results/composed/fallback-lines.ndjson) include
+every line and source interval from the host and both direct runs.
+To reproduce this historical comparison, save `--capture` from
+`composed_layout` at `59f8c1380` as `before`, then repeat with the
+new probe as `after`. Use the same verified files. From the project
+root, run the following after building both release examples.
+
+```sh
+rust/target/release/examples/fallback_stacks > "$out/paragraphs"
+python3 -B rust/migration/composed/fallback-audit.py "$out/wasm" "$out/before" "$out/after" "$out/paragraphs"
+```
+
+The audit rejects any change on the 58 previously covered documents.
+Run it specifically on this step. Later layout fixes have separate
+comparisons. It never writes the original reference files.

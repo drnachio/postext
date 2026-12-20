@@ -35,7 +35,7 @@ fn decode_fonts(u32s: &[u32], f64s: &[f64], count: usize, out: &mut Vec<FontSpec
             let fo = base + 2 + k * 3;
             *slot = FaceSlot { font_id: u32s[fo], upem: u32s[fo + 1], feat_id: u32s[fo + 2] };
         }
-        out.push(FontSpec::new(&faces[..face_count], size_px, lang_id));
+        out.push(FontSpec::staged(&faces[..face_count], size_px, lang_id));
     }
 }
 

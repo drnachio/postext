@@ -45,9 +45,9 @@ struct State {
     f64_in: Vec<f64>,
     fonts_u32: Vec<u32>,
     fonts_f64: Vec<f64>,
-    fonts_parsed: Vec<FontSpec>,
-    rp_fonts_parsed: Vec<FontSpec>,
-    cjk_fonts_parsed: Vec<FontSpec>,
+    fonts_parsed: Vec<FontSpec<'static>>,
+    rp_fonts_parsed: Vec<FontSpec<'static>>,
+    cjk_fonts_parsed: Vec<FontSpec<'static>>,
     am_lines_u32: Vec<u32>,
     am_lines_f64: Vec<f64>,
     am_segs_u32: Vec<u32>,
@@ -150,7 +150,7 @@ fn decode_fonts(u32s: &[u32], f64s: &[f64], count: usize, out: &mut Vec<FontSpec
             let fo = base + 2 + k * 3;
             *slot = FaceSlot { font_id: u32s[fo], upem: u32s[fo + 1], feat_id: u32s[fo + 2] };
         }
-        out.push(FontSpec::new(&faces[..face_count], size_px, lang_id));
+        out.push(FontSpec::staged(&faces[..face_count], size_px, lang_id));
     }
 }
 

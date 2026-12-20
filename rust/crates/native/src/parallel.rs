@@ -398,7 +398,7 @@ pub fn measure_words_parallel(
 
 /// Owned input for one Arabic-marks batch task.
 pub struct AmBatchTask {
-    pub fonts: Vec<FontSpec>,
+    pub fonts: Vec<FontSpec<'static>>,
     pub text_u16: Vec<u16>,
     pub lines: Vec<AmLineIn>,
     pub segs: Vec<AmSegIn>,

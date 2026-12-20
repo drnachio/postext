@@ -2385,3 +2385,13 @@ Check direct output with script coverage first and last, including
 an entire paragraph with more than four useful families. Do not
 change a design's requested typeface, add a machine-dependent font,
 or copy a host width guess to preserve geometry made of glyph zero.
+
+The fixed 1.x records use `FontSpec::staged` for compatibility
+with their scalar-based text runs. Direct compact construction with
+`new` and longer lists with `borrowed` use cluster coverage in both
+the native and WebAssembly engines. Include this distinction in the
+cache key. The internal workspace type now borrows its optional tail.
+Low-level Rust users must construct it with these methods and supply
+the lifetime when storing it. The public SDK and JS record sizes are
+unchanged. A verified BMP word carries a base's selected face over its
+marks. The engine's Unicode grapheme segmenter handles general runs.

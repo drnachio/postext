@@ -8,7 +8,7 @@ pub use chip::{Chip, InlineBoxKind};
 mod cjk;
 mod equation;
 pub use equation::{Equation, EquationGlyph};
-mod faces;
+pub(crate) mod faces;
 mod general;
 mod ink;
 mod input;
@@ -246,7 +246,8 @@ impl Composer {
             text
         };
         let chips = self.chips(text, style)?;
-        let faces = Faces::new(&mut self.worker, &style.text)?;
+        let mut stacks = faces::Stacks::default();
+        let faces = Faces::new(&mut self.worker, &style.text, &mut stacks)?;
         let equations = equation::measure(
             text,
             style,

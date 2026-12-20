@@ -464,7 +464,7 @@ pub struct TokenizeScratch {
 
 /// Configuration for `tokenize_spans`.
 pub struct TokenizeConfig<'a> {
-    pub fonts: &'a [FontSpec],
+    pub fonts: &'a [FontSpec<'a>],
     pub face_reads_script_mask: u8,
     pub should_hyphenate: bool,
     pub hyphen_dict: Option<&'a HyphenDict>,

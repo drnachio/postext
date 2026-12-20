@@ -590,7 +590,7 @@ fn elongate<'a>(s: &'a str, offset: usize, indices: &[u32]) -> (std::borrow::Cow
 
 pub(super) struct Context<'a> {
     pub label: Option<(usize, crate::Color)>,
-    pub faces: &'a Faces,
+    pub faces: &'a Faces<'a>,
     pub input: &'a Input,
     pub style: &'a ParagraphStyle,
     pub text: &'a Text,

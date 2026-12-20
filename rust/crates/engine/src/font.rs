@@ -46,6 +46,10 @@ pub struct FontDescriptor {
 }
 
 impl FontDescriptor {
+    pub(crate) fn rank(&self, weight: u16, italic: bool) -> (bool, u16) {
+        (self.italic != italic, self.weight.abs_diff(weight))
+    }
+
     /// Read family, weight and slant from an OpenType, TrueType or WOFF2
     /// face. The caller still controls registration and redistribution.
     /// Prefer the typographic family to legacy style-linked family names.
@@ -361,7 +365,7 @@ impl FontLibrary {
             if !d.family.eq_ignore_ascii_case(name) {
                 continue;
             }
-            let rank = (d.italic != italic, d.weight.abs_diff(weight));
+            let rank = d.rank(weight, italic);
             if rank == (false, 0) {
                 return Some(id);
             }

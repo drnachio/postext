@@ -18,7 +18,7 @@ const TAG_KANA: u32 = u32::from_be_bytes(*b"Kana");
 const TAG_BOPO: u32 = u32::from_be_bytes(*b"Bopo");
 const TAG_HANG: u32 = u32::from_be_bytes(*b"Hang");
 
-/// Maximum faces in a resolved font stack handled on the Rust fast path.
+/// Capacity of the stable JS staging record and the inline Rust prefix.
 pub const MAX_FONT_STACK: usize = 4;
 
 /// Resolved face entry matching `FaceUse` in `fontFileMeasure.ts`.
@@ -29,36 +29,106 @@ pub struct FaceSlot {
     pub feat_id: u32,
 }
 
-/// Resolved font stack matching `Resolved` in `fontFileMeasure.ts` (for stacks
-/// without `unicode-range` slices and without external host fallback).
+/// A resolved font stack. The original staging format uses four inline
+/// slots. Longer native cascades borrow a stable slice for one measurement.
+/// All accesses beyond the primary face use [Self::stack].
 #[derive(Clone, Copy, Debug)]
-pub struct FontSpec {
+pub struct FontSpec<'a> {
+    /// Inline prefix, including the primary family.
     pub faces: [FaceSlot; MAX_FONT_STACK],
+    /// Number of initialized inline entries.
     pub face_count: u8,
     pub px: f64,
     pub lang_id: u32,
     pub key_hash: u64,
+    extended: &'a [FaceSlot],
+    stack_hash: u64,
+    clusters: bool,
 }
 
-impl FontSpec {
+impl<'a> FontSpec<'a> {
+    /// Construct a compact font specification. For longer native
+    /// sequences use [Self::borrowed] to retain the complete stack.
     pub fn new(faces: &[FaceSlot], px: f64, lang_id: u32) -> Self {
-        let mut arr = [FaceSlot::default(); MAX_FONT_STACK];
-        let count = faces.len().min(MAX_FONT_STACK);
-        arr[..count].copy_from_slice(&faces[..count]);
-        let mut h: u64 = 0xcbf2_9ce4_8422_2325;
-        let mix = |h: &mut u64, v: u64| {
-            *h ^= v;
-            *h = h.wrapping_mul(0x0100_0000_01b3);
-        };
-        mix(&mut h, count as u64);
-        for f in &arr[..count] {
-            mix(&mut h, u64::from(f.font_id));
-            mix(&mut h, u64::from(f.upem));
-            mix(&mut h, u64::from(f.feat_id));
+        Self::build(&faces[..faces.len().min(MAX_FONT_STACK)], &[], px, lang_id, true)
+    }
+
+    /// Decode the 1.x JS record. Its text run boundaries follow scalar
+    /// coverage, including in stacks containing a combining mark.
+    pub fn staged(faces: &[FaceSlot], px: f64, lang_id: u32) -> Self {
+        Self::build(&faces[..faces.len().min(MAX_FONT_STACK)], &[], px, lang_id, false)
+    }
+
+    /// Find a face covering the complete grapheme. Keep its base on
+    /// the first supporting face if none also contains all the marks.
+    /// Join controls and variation selectors have no nominal ink.
+    pub fn cluster_face(&self, reg: &ShaperRegistry, scalars: impl Iterator<Item = u32> + Clone) -> usize {
+        let stack = self.stack();
+        if stack.len() <= 1 {
+            return 0;
         }
-        mix(&mut h, px.to_bits());
-        mix(&mut h, u64::from(lang_id));
-        Self { faces: arr, face_count: count as u8, px, lang_id, key_hash: h }
+        let visible = |cp| !matches!(cp, 0x200c | 0x200d | 0xfe00..=0xfe0f | 0xe0100..=0xe01ef);
+        let mut points = scalars.filter(|&cp| visible(cp));
+        let Some(first) = points.next() else { return 0 };
+        let mut base = None;
+        for (i, face) in stack.iter().enumerate() {
+            if reg.has_glyph(face.font_id, first) {
+                base.get_or_insert(i);
+                if points.clone().all(|cp| reg.has_glyph(face.font_id, cp)) {
+                    return i;
+                }
+            }
+        }
+        base.unwrap_or(0)
+    }
+
+    /// Borrow the entire ordered set, including any late fallback faces.
+    pub fn borrowed(faces: &'a [FaceSlot], px: f64, lang_id: u32) -> Self {
+        if faces.len() <= MAX_FONT_STACK {
+            Self::new(faces, px, lang_id)
+        } else {
+            Self::build(&faces[..MAX_FONT_STACK], faces, px, lang_id, true)
+        }
+    }
+
+    fn mix(hash: u64, v: u64) -> u64 {
+        (hash ^ v).wrapping_mul(0x0100_0000_01b3)
+    }
+
+    fn build(prefix: &[FaceSlot], extended: &'a [FaceSlot], px: f64, lang_id: u32, clusters: bool) -> Self {
+        let mut faces = [FaceSlot::default(); MAX_FONT_STACK];
+        faces[..prefix.len()].copy_from_slice(prefix);
+        let full = if extended.is_empty() { prefix } else { extended };
+        let mut h = Self::mix(0xcbf2_9ce4_8422_2325, full.len() as u64);
+        for f in full {
+            h = Self::mix(h, u64::from(f.font_id));
+            h = Self::mix(h, u64::from(f.upem));
+            h = Self::mix(h, u64::from(f.feat_id));
+        }
+        Self {
+            faces,
+            face_count: prefix.len() as u8,
+            extended,
+            px,
+            lang_id,
+            stack_hash: Self::mix(h, u64::from(clusters)),
+            clusters,
+            key_hash: 0,
+        }
+        .with_size(px)
+    }
+
+    /// Change the size without sharing the old word-cache identity.
+    pub fn with_size(mut self, px: f64) -> Self {
+        self.px = px;
+        self.key_hash = Self::mix(Self::mix(self.stack_hash, px.to_bits()), u64::from(self.lang_id));
+        self
+    }
+
+    /// All families in resolution order, with no allocation or host handle.
+    #[inline]
+    pub fn stack(&self) -> &[FaceSlot] {
+        if self.extended.is_empty() { &self.faces[..usize::from(self.face_count)] } else { self.extended }
     }
 
     #[inline]
@@ -327,7 +397,7 @@ impl WordMeasureCache {
         // Fast path 1: single space.
         if text.len() == 1 && text[0] == 0x20 {
             let fi = face_for(reg, font, 0x20);
-            let face = font.faces[fi];
+            let face = font.stack()[fi];
             let m = reg.measure_utf16(
                 face.font_id,
                 text,
@@ -373,7 +443,7 @@ impl WordMeasureCache {
         let mut bottom = f64::INFINITY;
         let mut has_any_ink = false;
         for run in &self.runs {
-            let face = font.faces[run.face];
+            let face = font.stack()[run.face];
             let dir = if run.rtl { Direction::RightToLeft } else { Direction::LeftToRight };
             let m = reg.measure_utf16(
                 face.font_id,
@@ -436,7 +506,7 @@ impl WordMeasureCache {
 
         let (script_tag, is_rtl) = classify_single_bmp(c)?;
         let face_idx = face_for(reg, font, u32::from(c));
-        let face = font.faces[face_idx];
+        let face = font.stack()[face_idx];
         let dir = if is_rtl { Direction::RightToLeft } else { Direction::LeftToRight };
         let script = if script_tag == 0 { None } else { script_from_tag(script_tag) };
         let m = reg.measure_utf16(
@@ -490,16 +560,43 @@ struct TextRun {
 
 #[inline]
 fn face_for(reg: &ShaperRegistry, font: &FontSpec, cp: u32) -> usize {
-    let n = usize::from(font.face_count);
-    if n == 1 {
+    let stack = font.stack();
+    if stack.len() == 1 {
         return 0;
     }
-    for i in 0..n {
-        if reg.has_glyph(font.faces[i].font_id, cp) {
+    for (i, face) in stack.iter().enumerate() {
+        if reg.has_glyph(face.font_id, cp) {
             return i;
         }
     }
     0
+}
+
+// Word fast paths have already excluded surrogate pairs and complex
+// scripts here. For verified BMP letters, carry the selected face over
+// all following diacritics. Each mark is scanned at most once per face.
+#[inline]
+fn bmp_face(reg: &ShaperRegistry, font: &FontSpec, text: &[u16], i: usize, previous: Option<usize>) -> usize {
+    if font.face_count == 1 {
+        return 0;
+    }
+    if font.clusters {
+        if let Some(face) = previous
+            && text[i] >= 0x300
+            && is_mark_bmp(text[i])
+            && !is_run_break_bmp(text[i - 1])
+        {
+            return face;
+        }
+        if i + 1 < text.len() && text[i + 1] >= 0x300 && is_mark_bmp(text[i + 1]) {
+            let mut end = i + 2;
+            while end < text.len() && is_mark_bmp(text[end]) {
+                end += 1;
+            }
+            return font.cluster_face(reg, text[i..end].iter().copied().map(u32::from));
+        }
+    }
+    face_for(reg, font, u32::from(text[i]))
 }
 
 fn shape_single_script(
@@ -525,16 +622,16 @@ fn shape_single_script(
         return WordMetrics { advance, ascent, descent, has_ink: ink };
     }
 
-    let mut cur_face = face_for(reg, font, u32::from(text[0]));
+    let mut cur_face = bmp_face(reg, font, text, 0, None);
     let mut from = 0;
     let mut advance = 0.0_f64;
     let mut top = f64::NEG_INFINITY;
     let mut bottom = f64::INFINITY;
     let mut has_any_ink = false;
     for i in 1..=n {
-        let next_face = if i < n { face_for(reg, font, u32::from(text[i])) } else { usize::MAX };
+        let next_face = if i < n { bmp_face(reg, font, text, i, Some(cur_face)) } else { usize::MAX };
         if next_face != cur_face {
-            let face = font.faces[cur_face];
+            let face = font.stack()[cur_face];
             let m = reg.measure_utf16(
                 face.font_id,
                 text,
@@ -1087,7 +1184,7 @@ fn build_verified_runs(
             }
             continue;
         }
-        let f = face_for(reg, font, u32::from(c)) as isize;
+        let f = bmp_face(reg, font, text, i, (face >= 0).then_some(face as usize)) as isize;
         let (s, _) = classify_verified_bmp(c).unwrap();
         let d = dirs[i] as i8;
         let new_script = s != 0 && s != script_tag;

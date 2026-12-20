@@ -357,7 +357,8 @@ impl Composer {
         let mut face = style.clone();
         let mut scaled = false;
         loop {
-            let faces = Faces::new(&mut self.worker, &face.text)?;
+            let mut stacks = super::faces::Stacks::default();
+            let faces = Faces::new(&mut self.worker, &face.text, &mut stacks)?;
             let ctx = Context {
                 label: None,
                 input: &input,

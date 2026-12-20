@@ -25,7 +25,7 @@ pub const CJK_EMPTY_SENTINEL: u32 = 0xFFFF_FFFF;
 
 /// All parameters for a single CJK paragraph composition call.
 pub struct CjkParams<'a> {
-    pub fonts: &'a [FontSpec],
+    pub fonts: &'a [FontSpec<'a>],
     pub dash_metrics: &'a [CjkDashMetrics],
     pub measures: &'a [f64],
     pub indents: &'a [f64],
