@@ -1621,3 +1621,26 @@ all member bytes can instead keep the same decoder, history and CRC
 state in their eventual output buffer. Check the directory budgets
 first, cap initial reservations and avoid a second materialized member.
 A partial result cannot be published, including on cancellation.
+
+## 068 · Adopt structured manuscript inputs without an encode/decode loop
+
+**Accepted.** #2443, #2471. The Word importer builds a manifest value
+and native chapters, encodes the manifest and all source files and opens
+the result through the file provider. An IDML importer also produces
+a structured manuscript. Add an explicit constructor to `OpenOptions`
+that takes a manifest value, the selected native chapters and a map of
+additional files. Share the edition, migration, resource, font and style
+resolution logic with file-backed opening.
+
+Only the source of the selected chapter objects changes. Check their
+paths, order and titles against the selected edition. Reject ambiguous
+paths, stale editions, collisions with generated files and oversized
+inputs. Retain the supplied sources, including their shared revisions.
+A generated document can enumerate and save its preset and chapters.
+The normal file accessor returns its original attachments. Defer emission
+of the generated preset and Markdown until an explicit save. Apply
+uncompressed input budgets to the files and chapters. Check exact
+manifest size on emission rather than encoding it just to discard it.
+Preserve existing provider behavior, including the original preset
+bytes for existing documents. Benchmark identical bytes in all saved
+editions before routing a production importer through the new API.

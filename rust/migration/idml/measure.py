@@ -27,7 +27,7 @@ def digest(path):
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 
-def run(binary, src, dest, n, flags=()):
+def run_job(binary, src, dest, n, flags=()):
     with subprocess.Popen([binary, src, dest, str(n), *flags], env={"PATH": ""}, stdin=subprocess.PIPE,
                           stdout=subprocess.PIPE) as proc:
         if proc.stdout.readline() != b"@resident\n":
@@ -43,6 +43,11 @@ def run(binary, src, dest, n, flags=()):
     row = json.loads(result)
     row["resident"] = kib * 1024
     row["peakKiB"] = int(usage.ru_maxrss / (1024 if sys.platform == "darwin" else 1))
+    return row
+
+
+def run(binary, src, dest, n, flags=()):
+    row = run_job(binary, src, dest, n, flags)
     row["sha256"] = digest(src)
     return row
 

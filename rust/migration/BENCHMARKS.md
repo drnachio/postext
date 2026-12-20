@@ -3589,3 +3589,33 @@ This stage reduces memory traffic. Its median is a little slower than
 the CRC-only variant, and 18.4% below the original native median.
 The comparison covers one delivery and cannot predict whole-book
 conversion times or relative performance for other compression ratios.
+
+### Transferring an already parsed manuscript (#2443, #2471)
+
+[The provider control](baseline/project-parts-provider.json) starts
+with a native manifest, already decoded chapter sources and one shared
+SVG asset. It reproduces the Word importer's encode and reopen step.
+Each observation starts with prepared input. Setup, cloning the input for
+the next operation, saving and verification are outside the timer.
+Resident bytes are sampled after adoption. Peak includes a save and
+independent reopening of the resulting project. Four sizes represent
+chapter counts, not composed page counts. Hardware and toolchain are as
+above. Each case runs 101 times with an empty PATH.
+
+```sh
+(cd rust && cargo build --release --locked -p postext-engine --example project_parts)
+out=$(mktemp -d)
+python3 -B rust/migration/project-parts.py "$out/provider" > "$out/provider.json"
+```
+
+| Chapters | Source bytes | Provider p50 / p95 / p99 ms | Median calls | Requested bytes | Peak KiB |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 100 | 110,492 | .141 / .150 / .171 | 1,828 | 391,761 | 5,344 |
+| 500 | 552,892 | .700 / .753 / .855 | 8,366 | 1,848,377 | 11,904 |
+| 1,000 | 1,105,893 | 1.445 / 1.975 / 3.803 | 16,539 | 3,684,554 | 20,080 |
+| 5,000 | 5,533,893 | 7.311 / 7.488 / 8.232 | 81,885 | 19,058,754 | 83,648 |
+
+Archive fingerprints include the actual generated manifests, Markdown
+and attachment bytes. Compare the effective configuration and complete
+file map after reopening. The source uses CRLF, accents, CJK, Arabic
+and a supplementary-plane character.
