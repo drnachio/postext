@@ -156,7 +156,9 @@ impl TextStyle {
             italic_color: Color::read(&v["italicColor"], color),
             reference_color: Color::read(&v["referenceColor"], color),
             features: features(&v["fontFeatures"]),
-            tracking: dim(&v["letterSpacing"], dpi, size, 0.0),
+            // The 1.x body accepts word spacing. Tracking is applied by
+            // paragraph, heading and box overlays, or by the Rust caller.
+            tracking: 0.,
             word_spacing: dim(&v["wordSpacing"], dpi, size, 0.0),
         })
     }
@@ -181,6 +183,10 @@ pub struct ParagraphStyle {
     pub math: Arc<super::MathStyle>,
     /// Shared style catalog for inline boxes. An empty array keeps bare text.
     pub chip_styles: Arc<Value>,
+    /// Apply length-preserving capitalization before measuring.
+    pub uppercase: bool,
+    /// Synthesize reduced capitals for lowercase letters.
+    pub small_caps: bool,
     /// Line alignment.
     pub align: Alignment,
     /// First line displacement.
@@ -309,6 +315,8 @@ impl ParagraphStyle {
             dpi: page.dpi,
             chip_styles: Arc::new(Value::Null),
             math: Arc::default(),
+            uppercase: v["textTransform"] == "uppercase",
+            small_caps: v["smallCaps"] == true,
             align,
             first_indent: if hanging { 0.0 } else { indent },
             indent: if hanging { indent } else { 0.0 },
@@ -382,6 +390,10 @@ impl ParagraphStyle {
         if v["fontFeatures"].is_object() {
             t.features = features(&v["fontFeatures"])
         }
+        if v["textTransform"].is_string() {
+            p.uppercase = v["textTransform"] == "uppercase";
+        }
+        p.small_caps = flag(&v["smallCaps"], p.small_caps);
         if v["textAlign"].is_string() {
             p.align = Alignment::read(&v["textAlign"])
         }

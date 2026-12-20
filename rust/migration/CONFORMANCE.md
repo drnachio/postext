@@ -3625,3 +3625,24 @@ and 28. No check kind gains a difference in any document. The inner
 comparison now has 58 open differences across 15 cases. Exact body
 rectangles rise from 100 to 144 of 170 and field rectangles and
 baselines from 50 to 98 of 112. Cell rectangles remain at 55/59.
+
+### Capitals in composed layouts
+
+The 30 controls in [caps.mjs](composed/caps.mjs) now agree with
+both 1.x paths, including mixed spans and line ranges across a
+change in the number of UTF-8 bytes. The uppercase filter operates
+on a copy of the shaping units. Span splitting reuses the underlying
+font library, distinguishes the four regular emphasis slots and
+their raised and reduced variants, and keeps the existing measurement
+wire format. Full support for font-specific OpenType small caps is
+a separate claim. Base `bodyText` resolution follows 1.x
+`defaults/text/bodyText/resolve.ts` for word spacing. Character
+tracking on the resolved style and explicit overrides remains available.
+
+Of 61 book and import cases, 25 match on the original profile with
+3,683 open comparisons (down 48), 29 match with identical registered
+families with 1,874 open (down 70). The imported style sheet now
+agrees on all projected checks. No previously green comparison kind
+in a case regressed. Objects still match in 46 of 61 cases. The
+isolated 91-paragraph gate still exposes the same list and pagination
+context differences documented above. No expected output was replaced.

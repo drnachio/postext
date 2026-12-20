@@ -52,7 +52,7 @@ fn dash_metrics(worker: &mut Typesetter, ctx: &Context<'_>, slot: usize) -> CjkD
         central_baseline: spec.px
             * worker
                 .fonts
-                .get(ctx.faces.ids[slot][0])
+                .get(ctx.faces.ids[slot & 3][0])
                 .map_or(crate::FontFace::DEFAULT_CENTRAL_BASELINE, crate::FontFace::central_baseline),
         em_has_ink: valid,
         em_ink_start: dash.ink_left * scale,
@@ -144,7 +144,16 @@ pub(super) fn set(
         latin_spacing_edge_western: v["latinSpacingEdge"] == "western",
         grid_full_lines: v["grid"]["enabled"] == true && v["grid"]["fullLines"] == true,
     };
-    let metrics: [CjkDashMetrics; 4] = std::array::from_fn(|i| dash_metrics(worker, ctx, i));
+    let mut metrics = [CjkDashMetrics::default(); postext_measure::rich::tokenize::NATIVE_FONT_SLOTS];
+    let mut present = 1u16;
+    for span in &input.spans {
+        present |= 1u16 << span.font_slot;
+    }
+    for (i, metric) in metrics.iter_mut().enumerate() {
+        if present & (1u16 << i) != 0 {
+            *metric = dash_metrics(worker, ctx, i);
+        }
+    }
     let params = CjkParams {
         fonts: &ctx.faces.specs,
         dash_metrics: &metrics,
@@ -200,7 +209,10 @@ pub(super) fn set(
                 return Ok(None);
             }
             let slot = usize::from(flags & CJK_SEG_FLAG_BOLD != 0) + 2 * usize::from(flags & CJK_SEG_FLAG_ITALIC != 0);
-            let slot = slot + if input.shift(at) != 0. { 4 } else { 0 };
+            let slot = input
+                .spans
+                .get(input.spans.partition_point(|s| (s.start + s.len) as usize <= at))
+                .map_or(slot, |s| usize::from(s.font_slot));
             let mut piece = Piece::new(at..end, slot, 0, flags & CJK_SEG_FLAG_IS_SPACE != 0, f[0]);
             piece.rotation = u8::from(vertical && flags & CJK_SEG_FLAG_ORIENT_SIDEWAYS != 0);
             piece.combined = flags & CJK_SEG_FLAG_TCY != 0;

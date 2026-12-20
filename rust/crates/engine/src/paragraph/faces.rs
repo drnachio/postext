@@ -1,11 +1,12 @@
 use crate::{Error, FontId, Result, TextStyle, Typesetter};
-use postext_measure::{FaceSlot, FontSpec, MAX_FONT_STACK};
+use postext_measure::{FaceSlot, FontSpec, MAX_FONT_STACK, rich::tokenize::NATIVE_FONT_SLOTS};
 
 /// The first four emphasis slots share the legacy order. The second
-/// four use the same faces at the script size.
+/// four use the same faces at the script size. The corresponding
+/// synthetic small-cap slots use the same font IDs at 70% size.
 /// Keep font handles outside the shaper so snapshots have stable identities.
 pub(super) struct Faces {
-    pub specs: [FontSpec; 8],
+    pub specs: [FontSpec; NATIVE_FONT_SLOTS],
     pub ids: [[FontId; MAX_FONT_STACK]; 4],
     pub substituted: bool,
     pub space: f64,
@@ -51,7 +52,7 @@ impl Faces {
         let mut ids = [[first; MAX_FONT_STACK]; 4];
         let lang = worker.registry.intern_language(style.shaping_language());
         let features = worker.intern_features(&style.features);
-        let mut specs = [FontSpec::new(&[], style.size, lang); 8];
+        let mut specs = [FontSpec::new(&[], style.size, lang); NATIVE_FONT_SLOTS];
         let mut substituted = false;
         for slot in 0..4 {
             let (weight, slant) = style.variant(slot);
@@ -64,6 +65,11 @@ impl Faces {
             }
             specs[slot] = FontSpec::new(&faces[..n], style.size, lang);
             specs[slot + 4] = FontSpec::new(&faces[..n], style.size * 0.583, lang);
+            for base in [slot, slot + 4] {
+                let scaled = base | usize::from(super::capitals::SMALL);
+                specs[scaled] = specs[base];
+                specs[scaled].px *= 0.7;
+            }
         }
         let m = worker
             .words

@@ -232,6 +232,7 @@ pub(super) fn set(
         if pieces.is_empty() {
             continue;
         }
+        ink.split_hyphen(worker, ctx, &mut pieces)?;
         let natural = pieces.iter().map(|p| p.width).sum::<f64>();
         let spaces = pieces.iter().filter(|p| p.space).count();
         let is_last = start == tokens.len();

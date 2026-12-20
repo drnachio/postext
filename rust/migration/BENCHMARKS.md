@@ -4589,3 +4589,12 @@ samples, p50 / p95 / p99 in ms.
 | Inline | .481 / 1.311 / 2.346 | .379 / 1.282 / 2.188 | .026 / .030 / .053 | 365 / 94,664 |
 | Mixed marks | .453 / 1.091 / 2.903 | .342 / 1.016 / 2.301 | .057 / .060 / .072 | 503 / 195,751 |
 | Wrapped | .424 / 1.340 / 4.037 | .365 / .881 / 1.249 | .076 / .080 / .093 | 594 / 165,759 |
+
+The [native run with case-aware runs](results/composed/caps-rust.ndjson)
+matches all 30 projections. The inline median is .0275 ms (.0712 / .0810
+at p95 / p99, 382 requests for 64,535 bytes). Mixed marks measure
+.0616 / .0651 / .0868 ms (527 / 198,178), wrapped text measures
+.0814 / .1279 / .5929 ms (619 / 169,694). These are isolated frames.
+The new segmentation increases request counts, and the wrapped tail
+is sensitive to concurrent test load. There is no interactive book
+latency claim from these samples.

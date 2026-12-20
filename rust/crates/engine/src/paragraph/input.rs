@@ -137,6 +137,7 @@ impl Input {
         let mut next = 0;
         let mut previous_span = None;
         let mut linked = false;
+        let mut small_caps = style.small_caps;
         for span in text.spans.iter().skip(text.spans.partition_point(|s| s.range.end <= offset)) {
             if span.range.start >= original {
                 break;
@@ -168,6 +169,10 @@ impl Input {
                 previous_span = Some(span);
                 let shift = match &span.role {
                     Inline::Footnote(_) if !style.note_inline => -0.333,
+                    Inline::Mark(name) if &**name == "smallcaps" => {
+                        small_caps = true;
+                        0.
+                    }
                     Inline::Mark(name) if &**name == "sup" => -0.333,
                     Inline::Mark(name) if &**name == "sub" => 0.15,
                     Inline::Mark(name) if &**name == "label-lead" => {
@@ -204,6 +209,12 @@ impl Input {
         }
         if next < self.units.len() {
             self.span(next..self.units.len(), false, false)
+        }
+        if style.uppercase {
+            self.uppercase();
+        }
+        if small_caps {
+            self.small_caps(text, style.small_caps);
         }
         Ok(())
     }

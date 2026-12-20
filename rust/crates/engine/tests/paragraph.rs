@@ -306,3 +306,95 @@ fn end_inset_shortens_the_measure_without_moving_the_start() {
         assert_eq!(line.text, no_edges.lines[i].text);
     }
 }
+
+#[test]
+fn synthetic_capitals_use_the_original_boundaries_and_display_only_casing() {
+    let source = "Read :smallcaps[Go Straße Árvore ﬀ 🧭 𐐨] now.";
+    let doc = Document::markdown(source);
+    let parsed = doc.parse(0).unwrap();
+    let b = parsed.block(0).unwrap();
+    let style = Styles::for_document(&doc).unwrap().body;
+    let mut c = composer();
+    let set = c.paragraph(b, &style, 4000.).unwrap();
+    let l = &set.lines[0];
+    assert_eq!(&*l.text, "Read GO STRAßE ÁRVORE ﬀ 🧭 𐐨 now.");
+    assert_eq!(&*b.text.value, "Read Go Straße Árvore ﬀ 🧭 𐐨 now.");
+    assert_eq!(l.source, 0..source.encode_utf16().count());
+    assert_eq!(l.plain.len(), b.text.units());
+    for r in l.runs.iter().filter(|r| !r.space) {
+        let s = l.run_text(r).unwrap();
+        let lower = matches!(s, "O" | "TRA" | "E" | "RVORE");
+        assert!((r.size - style.text.size * if lower { 0.7 } else { 1. }).abs() < 1e-8, "{s} at {}", r.size);
+        assert!(!r.script_size);
+    }
+    let at = source[..source.find("o Straße").unwrap()].encode_utf16().count();
+    let small = l.glyphs.iter().find(|g| g.source_start as usize == at).unwrap();
+    assert_eq!(small.source(), at..at + 1);
+    let original = c.plain("Read Go Straße Árvore ﬀ 🧭 𐐨 now.", &style, 4000.).unwrap();
+    assert_ne!(original.lines[0].natural, l.natural);
+}
+
+#[test]
+fn caps_keep_script_slots_and_do_not_leak_into_the_following_paragraph() {
+    let mut c = composer();
+    let mut style = (*Styles::resolve(&json!({}), "en").unwrap().body).clone();
+    style.small_caps = true;
+    let doc = Document::markdown("Greek ^raised^ and ~lower~ letters.");
+    let input = doc.parse(0).unwrap();
+    let set = c.paragraph(input.block(0).unwrap(), &style, 4000.).unwrap();
+    let l = &set.lines[0];
+    for key in ["RAISED", "LOWER"] {
+        let r = l.runs.iter().find(|r| l.run_text(r) == Some(key)).unwrap();
+        assert!(r.script_size);
+        assert!((r.size - style.text.size * 0.583 * 0.7).abs() < 1e-8);
+    }
+    style.uppercase = true;
+    let greek = c.plain("άλφα Ἀθήνα ΐ μια", &style, 4000.).unwrap();
+    assert_eq!(&*greek.lines[0].text, "ΑΛΦΑ ΑΘΗΝΑ Ϊ ΜΙΑ");
+    style.small_caps = false;
+    style.uppercase = false;
+    let plain = c.plain("Text in its own case", &style, 4000.).unwrap();
+    assert_eq!(&*plain.lines[0].text, "Text in its own case");
+}
+
+#[test]
+fn hyphens_at_small_cap_breaks_are_full_size_and_have_no_manuscript_character() {
+    let mut c = composer();
+    let mut style = (*Styles::resolve(&json!({}), "en").unwrap().body).clone();
+    style.first_indent = 0.;
+    style.indent = 0.;
+    style.hyphenate = false;
+    style.small_caps = true;
+    style.tighten = None;
+    std::sync::Arc::make_mut(&mut style.rules).exception(None, "alpha-betical");
+    let width = c.plain("alpha-", &style, 2000.).unwrap().lines[0].advance;
+    let split = c.plain("alphabetical", &style, width + 0.1).unwrap();
+    let l = &split.lines[0];
+    assert_eq!(&*l.text, "ALPHA-");
+    assert_eq!(l.source, 0..5);
+    assert_eq!(split.lines[1].source.start, 5);
+    let hyphen = l.runs.last().unwrap();
+    assert_eq!(l.run_text(hyphen), Some("-"));
+    assert_eq!(hyphen.size, style.text.size);
+    assert_eq!(l.glyphs[hyphen.glyphs.start].source(), 5..5);
+    assert!((l.advance - width).abs() < 1e-6);
+}
+
+#[test]
+fn a_capital_can_change_utf8_length_without_moving_an_editor_position() {
+    use postext_engine::{Affinity, Engine, Position, Selection};
+    let text = ":smallcaps[ſea and café]  \nOne more line.";
+    let mut engine = Engine::new();
+    engine.register_font("EB Garamond", LATIN).unwrap();
+    let view = engine.compose(&Document::markdown(text)).unwrap();
+    let mut lines = view.page(0).unwrap().lines();
+    let (b, l) = lines.next().unwrap();
+    assert_eq!(l.text(), "SEA AND CAFÉ");
+    assert_eq!(&text[view.line_source(b, l).unwrap().bytes()], ":smallcaps[ſea and café]");
+    let byte = text.find("ea").unwrap();
+    let pos = Position::new(0, byte);
+    assert_eq!(view.caret(pos, Affinity::Downstream).unwrap().position(), pos);
+    let selection = Selection::new(Position::new(0, text.find('ſ').unwrap()), pos);
+    assert_eq!(view.highlights(&[selection]).unwrap().len(), 1);
+    assert_eq!(lines.next().unwrap().1.text(), "One more line.");
+}

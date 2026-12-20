@@ -189,6 +189,15 @@ returned by `shape` use the face's design units, clusters use UTF-16.
 `FontFace::open` exposes the same variation coordinates to outline consumers.
 No face is installed or discovered implicitly.
 
+`ParagraphStyle::small_caps` and inline small caps draw a one-unit
+uppercase substitution at 70% size. Existing capitals keep their
+size. `ParagraphStyle::uppercase` applies full-size capitals including
+the Greek accent rule. Letters that would expand to multiple UTF-16
+units keep their original spelling. The source remains unchanged.
+Use the cluster map to translate caret positions even when a capital
+uses fewer UTF-8 bytes than the original. A discretionary hyphen
+uses the full-size face and has no additional source extent.
+
 `Languages::dictionary` gives raw Liang break positions in both text units.
 For full token and passage rules use `Languages::hyphenate`, with explicit
 `Hyphenation` limits, protected names and optional per-language exceptions.

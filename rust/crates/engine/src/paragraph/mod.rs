@@ -1,6 +1,7 @@
 //! Paragraph composition and preview. Native callers share the rich-text
 //! solver with WASM and retain geometric output in directly addressable Rust
 //! slices. A worker can set many paragraphs without reopening its fonts.
+mod capitals;
 mod chip;
 pub use chip::Chip;
 mod cjk;

@@ -73,6 +73,16 @@ impl Piece {
             pieces.push(piece);
         }
     }
+    fn cap_hyphen(&self) -> Option<Self> {
+        let small = usize::from(super::capitals::SMALL);
+        if !self.hyphen || self.slot & small == 0 {
+            return None;
+        }
+        let mut mark = Self::new(self.units.end..self.units.end, self.slot & !small, self.level, false, 0.);
+        mark.hyphen = true;
+        mark.rotation = self.rotation;
+        Some(mark)
+    }
     fn direction(&self, vertical: bool) -> RunDirection {
         if vertical && self.rotation == 0 && !self.combined {
             RunDirection::TopToBottom
@@ -201,6 +211,11 @@ impl Ink {
     }
 
     pub fn measure(&mut self, worker: &mut Typesetter, ctx: &Context<'_>, piece: &Piece) -> Result<f64> {
+        if let Some(mark) = piece.cap_hyphen() {
+            let mut head = piece.clone();
+            head.hyphen = false;
+            return Ok(self.measure(worker, ctx, &head)? + self.measure(worker, ctx, &mark)?);
+        }
         if piece.units.len() == 1
             && let Ok(i) = ctx.input.advances.binary_search_by_key(&(piece.units.start as u32), |(u, _)| *u)
         {
@@ -226,6 +241,25 @@ impl Ink {
             total += ctx.style.text.word_spacing
         }
         Ok(total.max(0.0))
+    }
+
+    // A discretionary mark is full-size punctuation with an empty
+    // authored interval, even when the previous glyph is a small cap.
+    pub(super) fn split_hyphen(
+        &mut self,
+        worker: &mut Typesetter,
+        ctx: &Context<'_>,
+        pieces: &mut Vec<Piece>,
+    ) -> Result<()> {
+        if let Some(head) = pieces.last_mut()
+            && let Some(mut mark) = head.cap_hyphen()
+        {
+            mark.width = self.measure(worker, ctx, &mark)?;
+            head.width -= mark.width;
+            head.hyphen = false;
+            pieces.push(mark);
+        }
+        Ok(())
     }
 
     pub fn line(&mut self, worker: &mut Typesetter, ctx: &Context<'_>, spec: LineSpec<'_>) -> Result<Arc<Line>> {
@@ -254,6 +288,10 @@ impl Ink {
             source.end = ctx.length
         } else if let Some(at) = ctx.text.escape_at(plain.end) {
             source.end = source.end.max(at).min(ctx.length);
+        } else if let Some(next) = ctx.text.original(plain.end) {
+            // A wrapped line ends at the next plain boundary, including
+            // any closing markup before an omitted space or hard break.
+            source.end = source.end.max(next).min(ctx.length);
         }
         let mut word = String::with_capacity(end - first.units.start + 1);
         let mut offsets = Vec::with_capacity(spec.pieces.len());
@@ -317,7 +355,8 @@ impl Ink {
                 let run_start = glyphs.len();
                 let run_pen = pen;
                 let scale = ctx.scale(worker, part.font, p.slot);
-                let shift = p.shift + if p.slot >= 4 { ctx.input.shift(p.units.start) * style.text.size } else { 0. };
+                let shift =
+                    p.shift + if p.slot & 4 != 0 { ctx.input.shift(p.units.start) * style.text.size } else { 0. };
                 let direction = p.direction(vertical);
                 let tracking = if joining_script_in(&ctx.input.units[p.units.clone()]) {
                     0.0
@@ -441,7 +480,7 @@ impl Ink {
                     font: part.font,
                     weight,
                     italic,
-                    script_size: p.slot >= 4,
+                    script_size: p.slot & 4 != 0,
                     size: ctx.faces.specs[p.slot].px,
                     color,
                     level: p.level,

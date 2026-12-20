@@ -214,7 +214,7 @@ pub fn mark_kashida_capacity(
     max_length_px: f64,
 ) -> bool {
     let tatweel = [TATWEEL_U16];
-    let mut unit_cap = [-1.0_f64; 8];
+    let mut unit_cap = [-1.0_f64; super::tokenize::NATIVE_FONT_SLOTS];
 
     for t in tokens.iter_mut() {
         if t.is_space {
@@ -229,6 +229,9 @@ pub fn mark_kashida_capacity(
             continue;
         }
         let fi = usize::from(t.font_slot);
+        if fi >= unit_cap.len() {
+            return false;
+        }
         if unit_cap[fi] < 0.0 {
             let Some(font) = fonts.get(fi) else {
                 return false;
@@ -301,8 +304,8 @@ pub fn justify_lines_with_kashida(
     scratch: &mut KashidaLineScratch,
 ) -> bool {
     let tatweel = [TATWEEL_U16];
-    let mut cached_unit = [-1.0_f64; 8];
-    let mut cached_max = [0_u32; 8];
+    let mut cached_unit = [-1.0_f64; super::tokenize::NATIVE_FONT_SLOTS];
+    let mut cached_max = [0_u32; super::tokenize::NATIVE_FONT_SLOTS];
 
     for (li, line) in lines.iter_mut().enumerate() {
         if line.is_last_line || line.seg_count == 0 {
@@ -342,7 +345,11 @@ pub fn justify_lines_with_kashida(
                 continue;
             }
             let fi = usize::from(seg.font_slot);
-            let use_rtl = script_context_enabled && (has_measure_lang || ((face_reads_script_mask >> fi) & 1) != 0);
+            let use_rtl =
+                script_context_enabled && (has_measure_lang || ((face_reads_script_mask >> (fi & 7)) & 1) != 0);
+            if fi >= cached_unit.len() {
+                return false;
+            }
             if cached_unit[fi] < 0.0 {
                 let Some(font) = fonts.get(fi) else {
                     return false;

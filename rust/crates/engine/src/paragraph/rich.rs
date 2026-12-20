@@ -116,6 +116,7 @@ pub(super) fn set(
         if pieces.is_empty() {
             continue;
         }
+        ink.split_hyphen(worker, ctx, &mut pieces)?;
         let width = widths.at(i).0;
         lines.push(ink.line(
             worker,

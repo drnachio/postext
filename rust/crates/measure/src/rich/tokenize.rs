@@ -19,7 +19,11 @@ pub const SC_HANI: u8 = 6;
 
 const GLUE: u16 = 0x00A0;
 
-/// One input span staged by JS: UTF-16 slice `[start..start+len]` in `plain_text`.
+/// Four weight/slant variants, with independent raised and synthetic
+/// small-cap bits. Only native callers can supply the extra slots.
+pub const NATIVE_FONT_SLOTS: usize = 16;
+
+/// One input span: UTF-16 slice `[start..start+len]` in `plain_text`.
 #[derive(Clone, Copy)]
 pub struct SpanIn {
     pub start: u32,
@@ -511,8 +515,8 @@ pub fn tokenize_spans(
             }
         }
     }
-    let mut span_space_w = [-1.0_f64; 8];
-    let mut span_hyphen_w = [-1.0_f64; 8];
+    let mut span_space_w = [-1.0_f64; NATIVE_FONT_SLOTS];
+    let mut span_hyphen_w = [-1.0_f64; NATIVE_FONT_SLOTS];
     let space_u16 = [0x0020_u16];
     let hyphen_u16 = [0x002D_u16];
 
@@ -524,7 +528,7 @@ pub fn tokenize_spans(
         }
         if s_start > text.len()
             || s_len > text.len() - s_start
-            || span.font_slot >= if supplied.is_some() { 8 } else { 4 }
+            || usize::from(span.font_slot) >= if supplied.is_some() { NATIVE_FONT_SLOTS } else { 4 }
         {
             return false;
         }
@@ -533,7 +537,7 @@ pub fn tokenize_spans(
         let Some(font) = cfg.fonts.get(font_idx) else {
             return false;
         };
-        let span_reads_script = cfg.script_context_enabled && ((cfg.face_reads_script_mask >> font_idx) & 1) != 0;
+        let span_reads_script = cfg.script_context_enabled && ((cfg.face_reads_script_mask >> (font_idx & 7)) & 1) != 0;
         let span_needs_context =
             cfg.script_context_enabled && (span_reads_script || (cfg.bidi_levels.is_some() && cfg.has_measure_lang));
 
@@ -784,7 +788,10 @@ pub fn tokenize_spans(
             let mut hyphen_w = 0.0;
             if !sc.word_bps.is_empty() {
                 if span_hyphen_w[font_idx] < 0.0 {
-                    let Some(m) = cache.measure(reg, font, &hyphen_u16, false, false) else {
+                    // Synthetic small capitals only scale converted letters.
+                    // Punctuation uses the corresponding full-size face.
+                    let hyphen_font = &cfg.fonts[font_idx & 7];
+                    let Some(m) = cache.measure(reg, hyphen_font, &hyphen_u16, false, false) else {
                         return false;
                     };
                     span_hyphen_w[font_idx] = m.advance;
