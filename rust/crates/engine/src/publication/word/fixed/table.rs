@@ -324,6 +324,9 @@ impl PageWriter<'_, '_> {
             xml.push_str("</w:p>");
             self.shape(r, turn, super::Shape::Text { role: "table", xml: &xml, vertical: false })?;
         }
+        for cell in t.cells.iter() {
+            self.equations(&f.lines[cell.lines.clone()], f.transform)?;
+        }
         for img in t.cells.iter().filter_map(|c| c.image.as_deref()) {
             self.placed_image(img, true, f.transform)?;
         }

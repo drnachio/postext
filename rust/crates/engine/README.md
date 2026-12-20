@@ -1202,6 +1202,15 @@ before choosing a design for mathematical material. An editable
 Office Math expression, a source fallback and a positioned vector
 equation have distinct reading and editing behavior.
 
+In a facsimile the positioned equation is a vector drawing over a
+no-proof space. An inline holder maps to the original TeX range, including
+its fences. A stand-alone display has no editable text fragment. The SVG
+stores the expression's presentation MathML, display mode and TeX annotation.
+These semantic annotations describe printed content and remain in the
+drawing even if you omit the private review map. To edit an equation as
+Office Math, use the semantic or formatted manuscript instead. Pre-SVG
+readers need the optional raster feature for visible previews.
+
 ### Import a Word file as a new project
 
 The public reader lives under `publication::word`. This example takes

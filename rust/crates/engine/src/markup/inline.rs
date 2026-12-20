@@ -284,10 +284,17 @@ impl Reader<'_, '_> {
                             size = Some(i + 2);
                         }
                     }
-                    '$' if before != Some('$') && !tail.starts_with("$$") => {
+                    // A pair at the start of a token is literal here. The
+                    // same two characters between $x$ and $y$ are a close
+                    // and a fresh open and belong to separate objects.
+                    '$' if tail.starts_with("$$") => {
+                        self.emit("$$", at, f);
+                        size = Some(2);
+                    }
+                    '$' => {
                         if let Some(end) = close(tail, '$', '$', &mut self.fuel)
                             && end > 1
-                            && !tail[end + 1..].starts_with('$')
+                            && !tail[..end].contains('\n')
                         {
                             let tex = &tail[1..end];
                             self.object(

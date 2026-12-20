@@ -700,3 +700,66 @@ fn literal_tables_keep_authored_prose_and_synthetic_review_handles() {
         }
     }
 }
+
+#[test]
+fn facsimile_preserves_math_ink_and_source_without_editable_omml() {
+    let source = "A $x$$y$ and $x$.\n\n$$x$$";
+    let doc = Document::markdown(source);
+    let view = compose(&doc);
+    let printed = view.export(Format::DocxFacsimile).unwrap();
+    let pkg = Package::new(&printed.bytes);
+    assert!(!pkg.story().contains("<m:oMath"));
+    assert_eq!(pkg.story().matches("name=\"ptx math ").count(), 4);
+    assert_eq!(pkg.story().matches("\u{a0}").count(), 4);
+    let pictures: Vec<_> = pkg.0.keys().filter(|k| k.ends_with(".svg")).collect();
+    // Two occurrences of inline x share a part. Its display occurrence
+    // needs different MathML semantics even when the outlines coincide.
+    assert_eq!(pictures.len(), 3);
+    let mut display = 0;
+    for name in pictures {
+        let xml = roxmltree::Document::parse(pkg.xml(name)).unwrap();
+        let root = xml.root_element();
+        assert_eq!(root.attribute("role"), Some("math"));
+        assert!(root.descendants().any(|n| n.has_tag_name("path")));
+        let math = root.descendants().find(|n| n.has_tag_name("math")).unwrap();
+        assert_eq!(math.tag_name().namespace(), Some("http://www.w3.org/1998/Math/MathML"));
+        let tex = math.descendants().find(|n| n.has_tag_name("annotation")).unwrap();
+        assert_eq!(tex.text(), root.attribute("aria-label"));
+        display += usize::from(math.attribute("display") == Some("block"));
+    }
+    assert_eq!(display, 1);
+    let map = pkg.map();
+    let fragments = map["fragments"].as_array().unwrap();
+    assert_eq!(fragments.len(), 1);
+    assert_eq!(fragments[0]["text"], "A \u{a0}\u{a0} and \u{a0}.");
+    assert_eq!(
+        fragments[0]["atoms"],
+        json!([
+            {"at":2,"start":2,"end":5,"kind":"math"},
+            {"at":3,"start":5,"end":8,"kind":"math"},
+            {"at":9,"start":13,"end":16,"kind":"math"},
+        ])
+    );
+    assert_eq!(fragments[0]["m"], json!([0, 3, 5, 1, 8, 6, 16, 1]));
+    for (name, bytes) in &pkg.0 {
+        if name.ends_with(".png") {
+            let w = u32::from_be_bytes(bytes[16..20].try_into().unwrap());
+            assert_eq!(w > 1, cfg!(feature = "raster"));
+        }
+    }
+    assert_eq!(printed.bytes, view.export(Format::DocxFacsimile).unwrap().bytes);
+    assert!(!WordDocument::open(printed.bytes).unwrap().apply(&doc).unwrap().changed());
+}
+
+#[test]
+fn disabled_inline_math_maps_literal_units_in_the_facsimile() {
+    let raw = "Text $x+3$.";
+    let doc = Document::book("Math", "en-us", vec![Chapter::new("one.md", "", raw)], json!({"math":{"enabled":false}}))
+        .unwrap();
+    let view = compose(&doc);
+    let pkg = Package::new(&view.export(Format::DocxFacsimile).unwrap().bytes);
+    let map = pkg.map();
+    assert_eq!(map["fragments"][0]["text"], raw);
+    assert_eq!(map["fragments"][0]["m"], json!([0, 11]));
+    assert_eq!(pkg.pictures(), 0);
+}

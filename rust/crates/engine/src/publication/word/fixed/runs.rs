@@ -128,6 +128,9 @@ impl PageWriter<'_, '_> {
             props.push_str("<w:smallCaps/>");
             flags.push('c');
         }
+        if r.equation.is_some() {
+            props.push_str("<w:noProof/>");
+        }
         if r.strike {
             props.push_str("<w:strike/>");
         }
@@ -185,7 +188,6 @@ impl PageWriter<'_, '_> {
         let mut pending = Pending::default();
         let mut fit = Fit::default();
         let mut hidden = l.invisible.iter().peekable();
-        let mut formula = None;
         for (i, &r) in sorted.iter().enumerate() {
             let raw = l.run_text(r).unwrap_or_default();
             if raw.is_empty() {
@@ -204,15 +206,31 @@ impl PageWriter<'_, '_> {
             });
             let source =
                 span.and_then(|s| s.replacement.as_ref()).map(|range| ctx.offset + range.start..ctx.offset + range.end);
-            if let Some(Span { role: Inline::Math(tex), .. }) = span
-                && let Some(range) = source.clone()
-            {
-                if formula != r.span {
-                    pending.flush(xml)?;
-                    self.writer.formula(xml, log, tex, false, range)?;
-                    formula = r.span;
+            if r.equation.is_some() {
+                let at = log.units;
+                if let Some(range) = source.filter(|range| !range.is_empty()) {
+                    log.position(at, "math", range.clone());
+                    log.unit(Some(range.start));
+                } else {
+                    log.unit(None);
                 }
-                index += raw.encode_utf16().count();
+                log.text.push('\u{a0}');
+                let face =
+                    self.view.fonts().get(r.font).and_then(|face| {
+                        self.writer.fonts.select(&face.descriptor().family, r.weight, r.italic).source
+                    });
+                let (props, marks) = self.properties(Face {
+                    run: r,
+                    span,
+                    preceding: None,
+                    caption: false,
+                    base: ctx.size,
+                    adjustment: fit.holder(r, self.dpi, face)?,
+                })?;
+                pending.push(self.writer, xml, props, href, "\u{a0}")?;
+                log.format(at, &marks, href);
+                index += 1;
+                // The holder does not change the last written word's face.
                 continue;
             }
             let at = log.units;
@@ -297,7 +315,16 @@ impl PageWriter<'_, '_> {
             let f = Face {
                 run: r,
                 span,
-                preceding: previous,
+                preceding: previous.or_else(|| {
+                    r.space
+                        .then(|| {
+                            sorted[i + 1..]
+                                .iter()
+                                .copied()
+                                .find(|q| !q.space && q.equation.is_none() && q.chip.is_none())
+                        })
+                        .flatten()
+                }),
                 caption: ctx.role == "caption",
                 base: ctx.size,
                 adjustment: Adjustment::default(),
@@ -340,7 +367,9 @@ impl PageWriter<'_, '_> {
                 index += 1;
             }
             log.format(at, &flags, href);
-            previous = Some(r);
+            if !r.space {
+                previous = Some(r);
+            }
         }
         pending.flush(xml)
     }

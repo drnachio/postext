@@ -54,7 +54,9 @@ fn fallback(svg: &[u8], view: Option<&Snapshot>, size: Rect, dpi: f64, limit: u6
     let tree = codec::read_svg(view, svg)?;
     let (w, h) = if view.is_some() {
         let w = (size.width * 600. / dpi).ceil().max(1.);
-        let h = (size.height * 600. / dpi).ceil().max(1.);
+        // A placed SVG keeps its intrinsic aspect in the bitmap. Word
+        // applies the frame size at display time, also for a wide formula.
+        let h = (w * f64::from(tree.size().height()) / f64::from(tree.size().width())).round().max(1.);
         let scale = (w.max(h) / 6000.).max(1.);
         (w / scale, h / scale)
     } else {

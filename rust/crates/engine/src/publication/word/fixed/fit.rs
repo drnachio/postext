@@ -103,6 +103,24 @@ fn distribute(chars: &mut [Unit], total: i64, gap: i64) {
 }
 
 impl Fit {
+    /// One no-proof NBSP carries the advance, including its own natural width.
+    pub fn holder(&mut self, run: &GlyphRun, dpi: f64, face: Option<&FontFace>) -> Result<Adjustment> {
+        let (half, scale) = size(run.size, dpi);
+        let ems = if let Some(face) = face {
+            let metrics = face.prepared()?;
+            metrics
+                .nominal_advance('\u{a0}')
+                .or_else(|| metrics.nominal_advance(' '))
+                .map(|w| f64::from(w) / f64::from(face.metrics().units_per_em))
+        } else {
+            None
+        };
+        let natural = ems.unwrap_or(0.25) * half as f64 * 10. * (scale as f64 / 100.);
+        let (spacing, carry) = fit(run.advance * 1440. / dpi, natural, self.carry);
+        self.carry = carry;
+        Ok(Adjustment { spacing, ..Default::default() })
+    }
+
     pub fn pieces(&mut self, t: Target<'_>) -> Result<&[Piece]> {
         self.pieces.clear();
         let fallback = Adjustment { spacing: t.flat, ..Default::default() };

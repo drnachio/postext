@@ -521,7 +521,12 @@ impl Outline {
         let replacements = self.citation_pages.as_ref().and_then(|c| c.changes.get(&id));
         #[cfg(not(feature = "csl"))]
         let replacements = None;
-        b.text.decorated(prefix, &changes, statement, end, replacements)
+        let text = b.text.decorated(prefix, &changes, statement, end, replacements);
+        if self.literal_math && text.spans.iter().any(|s| matches!(s.role, Inline::Math(_))) {
+            text.literal_math()
+        } else {
+            text
+        }
     }
     #[cfg(not(feature = "csl"))]
     pub(super) fn note_key<'a>(&'a self, _id: BlockId, _span: usize, role: &'a Inline) -> Option<&'a Arc<str>> {

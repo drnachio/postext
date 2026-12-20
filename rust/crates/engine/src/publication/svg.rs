@@ -49,6 +49,21 @@ pub(super) fn contours(s: &mut String, segments: &[PathElement]) -> fmt::Result 
     }
     Ok(())
 }
+pub(super) fn equation_paths(
+    out: &mut String,
+    cache: &mut GlyphCache,
+    ink: crate::EquationInk<'_>,
+    max_bytes: usize,
+) -> Result<()> {
+    ink.paths(cache, |color, contours| {
+        path(out, Path::Contours(contours), Brush::Fill(color, Winding::NonZero))?;
+        if out.len() > max_bytes {
+            return Err(Error::Limit("publication bytes"));
+        }
+        Ok(())
+    })
+}
+
 fn path(s: &mut String, path: Path<'_>, brush: Brush) -> fmt::Result {
     match path {
         Path::Rect(r) => write!(s, "<rect {}", BoxAttrs(r))?,
@@ -205,13 +220,7 @@ impl Writer<'_> {
                     Xml(ink.equation.formula.tex()),
                     Matrix(ink.transform)
                 )?;
-                ink.paths(&mut self.cache, |color, contours| {
-                    path(&mut self.body, Path::Contours(contours), Brush::Fill(color, Winding::NonZero))?;
-                    if self.body.len() > self.max_bytes {
-                        return Err(Error::Limit("publication bytes"));
-                    }
-                    Ok(())
-                })?;
+                equation_paths(&mut self.body, &mut self.cache, ink, self.max_bytes)?;
                 self.body.push_str("</g>");
             }
             Command::Image(i) => {

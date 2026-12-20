@@ -453,7 +453,7 @@ impl Ink {
                 if let Some(chip) = &run.chip {
                     run.ink = Some(chip.placement(run.start, baseline, vertical).bounds(chip.bounds()));
                 } else if let Some(eq) = &run.equation {
-                    run.color = style.math.color.unwrap_or(style.text.color);
+                    run.color = style.math.color.unwrap_or(color);
                     run.ink = Some(eq.placement(run.start, baseline, vertical).bounds(eq.layout.view_box));
                 } else if !p.space {
                     let slot = worker.slot(part.font)?;

@@ -2318,3 +2318,62 @@ reports differences on all 22 pages, up to 17/255 per channel and
 .001287 normalized page RMSE. The structural and raster comparators
 continue to fail on these differences. Neither is filtered by the
 equation comparator. See [measurements and commands](BENCHMARKS.md#native-page-equations-and-tagged-export).
+
+### Word equation drawings and review (ADR 057)
+
+In the new 72-package set, all 24 facsimiles now match on part names,
+picture relationships, text, bookmarks, review addresses, drawing
+positions, transforms and sizes. The controls include 55 drawing
+occurrences, 35 distinct SVG parts and 33 different previews. All 35
+native SVGs parse independently, have vector ink and preserve the TeX
+as a MathML annotation. Both readers return the original chapters on
+all 72 exports from both writers. At this stage the structural comparator
+still reports differences on 15 semantic and 12 formatted packages.
+The strict 1.x reader also reports 23 media-byte differences in the
+facsimiles (flattened outlines and MathML metadata versus definitions
+and glyph references) and 19 block differences in the editable versions.
+
+The 1.x baselines exposed two independent faults. Before
+[#2466](https://github.com/drnachio/postext/issues/2466), 33/35
+standalone SVGs had an undeclared xlink prefix. With an explicit
+rasterizer, this produced 31 raster warnings and 22 blank PNG parts.
+After `dd0a17735` all 35 parse and all 33 PNGs contain ink. Before
+[#2467](https://github.com/drnachio/postext/issues/2467) the inline
+colour case was black. Only the two explicitly coloured packages
+changed in `eef23ec74`. These controls are distinct from the original
+references in the baseline.
+
+On both corrected hosts, select `--equations --raster` in the
+[Word harness](BENCHMARKS.md#word-equation-baseline-adr-057). The
+following command checks all drawings and compares exact preview
+pixels. It exits unsuccessfully on the differences below.
+
+```sh
+python3 rust/migration/word-math-media.py "$work/word-eq-wasm" "$work/word-eq-rust"
+POSTEXT_ENGINE=wasm node rust/migration/word-host.mjs "$work/word-with-face" \
+  --equations --raster --equation-font > "$work/word-with-face.json"
+python3 rust/migration/word-math-media.py "$work/word-with-face" "$work/word-eq-rust"
+```
+
+31/33 PNGs match exactly. The integral has a maximum alpha difference
+of 16/255. The other difference is the unregistered fallback é. The
+first JS control has no system fonts and no Word SVG font plan, leaving
+the scalar in a generic serif text node. The extra run supplies Lora as
+the serif SVG face and matches the Rust output exactly. It does not
+replace the first input.
+
+Using independent profiles, convert each directory's `*-facsimile.docx`
+with LibreOffice 26.8.2.2, then use `word-paint.py --exact-pixels`
+on the facsimile subset of `cases.ndjson`. All 24 documents match
+page count, size and extracted text. At 144 dpi, 22 are pixel-identical.
+The colour control differs by one channel level in two pixels and the
+unregistered fallback differs in 73 pixels. With the same explicit
+Lora outlines the latter page is pixel-identical. The full parser replay
+also retains all 140,865 projection and source-map matches after the fix
+for adjacent inline formulas.
+
+Use `--raster` without `--equations` to repeat the 60 general
+Word controls with the same preview service. Both 1.x backends agree
+with the native package structure on all 60. The original run without
+the preview service has a different parts list in `formula-facsimile`.
+Keep the original output separate.

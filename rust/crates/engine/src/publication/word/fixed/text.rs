@@ -180,7 +180,9 @@ impl PageWriter<'_, '_> {
             rect.height = rect.height.max((y - top).min(depth * 2.));
         }
         let mapped = f.filter(|f| {
-            !matches!(role, "marker" | "label" | "callout" | "cell" | "caption" | "note") && f.generated.is_none()
+            !matches!(role, "marker" | "label" | "callout" | "cell" | "caption" | "note")
+                && f.role != Role::Formula
+                && f.generated.is_none()
         });
         let caption = f.filter(|_| matches!(role, "caption" | "note"));
         let text = caption.and_then(|f| f.resource_text(first.role)).or_else(|| {
@@ -254,6 +256,7 @@ impl PageWriter<'_, '_> {
         let mut xml = paragraph(&name, pitch, rtl, jc, indent, 0)?;
         write!(xml, "{open}{runs}{close}</w:p>")?;
         let (rect, turn) = super::sheet_rect(rect, f.map(|f| f.transform).unwrap_or_default());
-        self.shape(rect, turn, Shape::Text { role, xml: &xml, vertical })
+        self.shape(rect, turn, Shape::Text { role, xml: &xml, vertical })?;
+        self.equations(lines, f.map(|f| f.transform).unwrap_or_default())
     }
 }

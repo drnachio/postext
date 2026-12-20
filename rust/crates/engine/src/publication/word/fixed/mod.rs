@@ -1,5 +1,6 @@
 //! Position editable DrawingML text boxes, native tables and images on a
 //! page-sized section. Only the anchor paragraph participates in Word flow.
+mod equations;
 mod fit;
 mod runs;
 mod shape;
@@ -25,6 +26,7 @@ struct PageWriter<'s, 'o> {
     dpi: f64,
     tables: Vec<(Rect, String)>,
     foreground: Vec<Rect>,
+    equations: equations::Pictures,
 }
 
 // Word rotates each drawing about its own centre. The VDT transforms
@@ -76,6 +78,7 @@ impl Writer<'_> {
                     dpi,
                     tables: vec![],
                     foreground: vec![],
+                    equations: equations::Pictures::default(),
                 }
                 .place(count == total, job)?;
                 job.send(Stage::Export, count, Some(total))?;

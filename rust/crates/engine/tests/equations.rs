@@ -248,3 +248,25 @@ fn fallback_text_resolves_through_the_registered_face() {
     assert_eq!(n, 3);
     assert_eq!(cache.len(), 1);
 }
+
+#[test]
+fn adjacent_formulas_are_distinct_and_inherit_their_own_foreground() {
+    let v = view("Test $x$$y$ and *$z$*.", json!({}));
+    let f = formulas(&v);
+    assert_eq!(f.iter().map(|q| q.formula.tex()).collect::<Vec<_>>(), ["x", "y", "z"]);
+    let colors = v
+        .pages()
+        .flat_map(Page::lines)
+        .flat_map(|(_, l)| l.line.runs.iter())
+        .filter(|r| r.equation.is_some())
+        .map(|r| r.color)
+        .collect::<Vec<_>>();
+    assert_eq!(colors, [v.styles().body.text.color, v.styles().body.text.color, v.styles().body.text.italic_color]);
+    let c = view("Test *$x$*.", json!({"color":{"hex":"#123456"}}));
+    assert!(
+        c.pages()
+            .flat_map(Page::lines)
+            .flat_map(|(_, l)| l.line.runs.iter())
+            .any(|r| r.equation.is_some() && r.color == Color::rgb(18, 52, 86))
+    );
+}

@@ -10,7 +10,7 @@ pub struct MathStyle {
     pub enabled: bool,
     /// Multiplier applied to the text size, before fitting inline height.
     pub font_size_scale: f64,
-    /// Optional formula foreground. Absence inherits the block color.
+    /// Optional formula foreground. Absence inherits the surrounding text color.
     pub color: Option<Color>,
     /// Compiled edition-specific substitutions.
     pub macros: Macros,
