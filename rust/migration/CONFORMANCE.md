@@ -3130,3 +3130,10 @@ A missing-face callback fired in 35 requests. The raw series preserve
 each requested face. These are useful structural inputs with unverified
 typographic fidelity. The timed textbook fixture requested no unmeasured
 face. Control agreement does not establish parity with a native port.
+
+The [validation extension](composed/diagnostics.mjs) exercises malformed
+configurations independently of the compositor. Run it with the same
+two environment settings and compare stdout to the [pinned stream](baseline/composed/diagnostics.ndjson).
+Both 1.x hosts agree on 99 findings in eight requests including
+transpositions, pointer escaping, nested module cycles, mixed units,
+resource anchors and viewer-specific overrides.
