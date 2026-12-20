@@ -74,3 +74,50 @@ pub(super) fn finish(styles: &Styles, columns: &[Column], fragments: &mut [Fragm
     }
     areas
 }
+
+// Composed frames have their own columns and absolute placements. Give
+// their shared footnotes a separate page-width column. Keep every frame
+// range and column index unchanged and append the new fragments in order.
+pub(super) fn on_sheet(
+    plan: &super::Geometry<'_>,
+    page: &mut crate::Page,
+    items: &[super::Item],
+    slices: &[super::Slice],
+    space: &super::floats::Space,
+) -> crate::Result<()> {
+    let mode = plan.styles.page.writing;
+    let bounds = page.content;
+    let (_, depth) = space.area(page.index as u32, 0, mode.depth(bounds));
+    let column = page.columns.len();
+    let mut fragments = page.fragments.to_vec();
+    let start = fragments.len();
+    for slice in slices {
+        let item = &items[slice.item];
+        if slice.column != 0 || !slice.floating || !matches!(item.role, Role::Note(_)) {
+            return Err(crate::Error::Layout("float overlaps a reserved template sheet".into()));
+        }
+        let mut f = super::fragment(plan, item, slice, bounds);
+        f.column = column;
+        fragments.push(f);
+    }
+    let mut columns = page.columns.to_vec();
+    page.content = mode.physical(bounds, 0., 0., mode.measure(bounds), depth);
+    columns.push(Column {
+        band: columns.last().map_or(0, |c| c.band + 1),
+        spanning: true,
+        index: column,
+        bounds,
+        flow_bounds: page.content,
+        used: 0.,
+        fragments: (start..fragments.len()).collect(),
+    });
+    let mut areas = finish(plan.styles, &columns, &mut fragments[start..]);
+    for area in &mut areas {
+        area.fragments.start += start;
+        area.fragments.end += start;
+    }
+    page.fragments = fragments.into();
+    page.columns = columns.into();
+    page.note_areas = areas.into();
+    Ok(())
+}

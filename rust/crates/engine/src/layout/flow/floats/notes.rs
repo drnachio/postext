@@ -1,8 +1,23 @@
 //! Anchor column notes to the slice containing their first citation.
 //! An earlier column may need to stay short when reserving a note
 //! moves its marker onto the next page.
+use super::super::fixed::Sheet;
 use super::{BTreeMap, Content, Geometry, Item, Pagination, Slice, Space};
-use crate::{BlockId, Error, Result, layout::Plan, runtime::Job, style::dim, vdt::Role};
+use crate::{
+    BlockId, Error, Result,
+    layout::{Control, Plan},
+    runtime::Job,
+    style::dim,
+    vdt::{LineRole, Role},
+};
+
+fn sheet_passages(sheet: &Sheet, visit: &mut impl FnMut(BlockId, usize)) {
+    for f in sheet.fragments.iter() {
+        if let Some(line) = f.lines.iter().find(|line| line.role == LineRole::Body) {
+            visit(f.block, line.line.source.start);
+        }
+    }
+}
 
 type Frame = (u32, u32);
 
@@ -22,6 +37,11 @@ pub(super) struct Reservations {
 // source offset of its first line, including nested and split boxes.
 fn passages(item: &Item, rows: Option<std::ops::Range<usize>>, visit: &mut impl FnMut(BlockId, usize)) {
     match &item.content {
+        Content::Control(Control::Sheets(set)) => {
+            for sheet in &set.pages {
+                sheet_passages(sheet, visit);
+            }
+        }
         Content::Inset(frame) => {
             for (child, rows, ..) in frame.pieces(rows.unwrap_or(0..frame.rows())) {
                 passages(child, Some(rows), visit);
@@ -95,23 +115,47 @@ pub(super) fn reserve(
     let frame = style.frames(0, plan.styles.body.rtl)[0];
     let capacity = style.writing.depth(frame);
     let count = if style.flow { style.columns as u32 } else { 1 };
-    let mut anchors = BTreeMap::<BlockId, Vec<(&Slice, usize)>>::new();
+    // Keep slice history only for actual citing blocks. On a long
+    // publication one note must not allocate a row for every paragraph.
+    let mut anchors = notes.iter().map(|n| (n.owner, Vec::<(Frame, usize)>::new())).collect::<BTreeMap<_, _>>();
+    let mut visit = |frame: Frame, id: BlockId, from: usize| {
+        if let Some(places) = anchors.get_mut(&id) {
+            places.push((frame, from));
+        }
+    };
     let mut last_page = 0;
     for s in &flow.slices {
         let item = &items[s.item];
-        passages(item, Some(s.lines.clone()), &mut |id, from| anchors.entry(id).or_default().push((s, from)));
+        let frame = (s.page as u32, s.column as u32);
+        passages(item, Some(s.lines.clone()), &mut |id, from| visit(frame, id, from));
         last_page = last_page.max(s.page as u32);
     }
+    // A fixed page has no ordinary solver slices. Its actual fragments
+    // identify both halves of a spread and every continuation separately.
+    for (&page, &(item, k)) in &flow.fixed {
+        job.cancel.check()?;
+        let Content::Control(Control::Sheets(set)) = &items[item].content else { return Err(Error::InvalidPosition) };
+        let leaf = &set.pages[k];
+        let frame = (page as u32, 0);
+        sheet_passages(leaf, &mut |id, from| visit(frame, id, from));
+        last_page = last_page.max(frame.0);
+    }
+    let depth_at = |page: u32| {
+        let index = page as usize;
+        let Some(&(i, k)) = flow.fixed.get(&index) else { return capacity };
+        let Content::Control(Control::Sheets(set)) = &items[i].content else { return capacity };
+        let style = &set.pages[k].style;
+        style.writing.depth(style.content_area(index))
+    };
     let mut stacks = BTreeMap::<Frame, Stack>::new();
     space.notes.limits.clone_from(&prior.notes.limits);
     for note in notes {
         job.cancel.check()?;
-        let Some(slices) = anchors.get(&note.owner) else {
+        let Some(slices) = anchors.get(&note.owner).filter(|v| !v.is_empty()) else {
             return Err(Error::Layout("a note lost its citing text during pagination".into()));
         };
         let selected = slices.iter().rev().find(|(_, from)| *from <= note.offset).unwrap_or(&slices[0]).0;
-        let mut page = selected.page as u32;
-        let mut column = selected.column as u32;
+        let (mut page, mut column) = selected;
         if spread && page % 2 == 1 && page < last_page {
             page += 1;
             column = 0;
@@ -122,7 +166,7 @@ pub(super) fn reserve(
             && old < anchor
             && prior.bands.contains_key(&old)
         {
-            let h = prior.area(old.0, old.1, capacity).1;
+            let h = prior.area(old.0, old.1, depth_at(old.0)).1;
             space.notes.limits.entry(old).and_modify(|v| *v = v.min(h)).or_insert(h);
         }
         let item = &items[note.item];
@@ -133,7 +177,8 @@ pub(super) fn reserve(
             if page as usize >= plan.max_pages {
                 return Err(Error::Limit("note pages"));
             }
-            if flow.fixed.contains_key(&(page as usize)) {
+            let fixed = flow.fixed.contains_key(&(page as usize));
+            if fixed && (page, column) != anchor {
                 page += 1;
                 column = 0;
                 continue;
@@ -145,7 +190,7 @@ pub(super) fn reserve(
             // Leave room for the citing line. A very long definition
             // continues in the next frame and keeps its source ranges.
             let keep = if frame == anchor { plan.styles.body.text.leading } else { 0. };
-            let free = capacity - band.head - band.foot - keep - before;
+            let free = depth_at(page) - band.head - band.foot - keep - before;
             let fit = ((free + 0.01) / leading).floor().max(0.) as usize;
             if fit == 0 && band.foot + band.head == 0. && current.is_none() && keep == 0. {
                 return Err(Error::Layout("note separator and one line exceed a full frame".into()));
@@ -157,7 +202,7 @@ pub(super) fn reserve(
                 stack.depth = before + (end - start) as f64 * leading;
                 start = end;
             }
-            if column + 1 < count {
+            if !fixed && column + 1 < count {
                 column += 1
             } else {
                 column = 0;
@@ -168,7 +213,7 @@ pub(super) fn reserve(
     for ((page, column), stack) in stacks {
         let band = space.bands.entry((page, column)).or_default();
         band.foot += stack.depth;
-        let top = capacity - band.foot;
+        let top = depth_at(page) - band.foot;
         for (item, lines, offset) in stack.parts {
             let depth = items[item].height() * lines.len() as f64;
             space.placed.push(Slice {

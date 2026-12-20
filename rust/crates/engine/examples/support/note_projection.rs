@@ -9,6 +9,9 @@ pub fn project(doc: &Snapshot) -> Value {
     let mut lines = vec![];
     for page in doc.pages() {
         let p = page.index;
+        // The 1.x document places sheet notes in its single page column.
+        // Native named frames have separate physical column indices.
+        let note_column = |index| if page.composed.is_some() { 0 } else { index };
         for area in page.note_areas.iter() {
             let b = area.bounds;
             let ids = page.fragments[area.fragments.clone()]
@@ -24,7 +27,7 @@ pub fn project(doc: &Snapshot) -> Value {
                     format!("#{:02x}{:02x}{:02x}", c.r, c.g, c.b)
                 ])
             });
-            areas.push(json!([p, area.column, ids, px(b.x), px(b.y), px(b.width), px(b.height), rule]));
+            areas.push(json!([p, note_column(area.column), ids, px(b.x), px(b.y), px(b.width), px(b.height), rule]));
         }
         for c in page.columns.iter() {
             let b = c.flow_bounds;
@@ -33,13 +36,14 @@ pub fn project(doc: &Snapshot) -> Value {
         for f in page.fragments.iter() {
             let b = f.bounds;
             let name = if let Role::Note(id) = &f.role { id.as_ref() } else { "" };
-            blocks.push(json!([p, f.column, name, px(b.x), px(b.y), px(b.width), px(b.height)]));
+            let column = if matches!(f.role, Role::Note(_)) { note_column(f.column) } else { f.column };
+            blocks.push(json!([p, column, name, px(b.x), px(b.y), px(b.width), px(b.height)]));
             for l in f.lines.iter() {
                 let b = l.bounds;
                 let r = doc.line_source(f, l).map(|s| s.utf16()).unwrap_or_default();
                 lines.push(json!([
                     p,
-                    f.column,
+                    column,
                     name,
                     l.text(),
                     r.start,

@@ -3415,3 +3415,28 @@ storage and cancellation before ordinary pagination. Each timing run
 retains a clone of the first physical page for equality after commit and
 checks the order and total of every page delivered. The 101-sample
 [initial control](baseline/composed/progress.ndjson) comes from fc5b5bf23.
+
+### Physical notes on composed sheets
+
+Use the [note comparison](BENCHMARKS.md#baseline-for-notes-cited-inside-template-pages-2474)
+with the pinned aliases. Check a previously captured native projection by
+passing the file as the final argument with `--read`. Add `--strict` to
+require every case to match. The two original engines agree on all
+17 projections. The baseline matched one. The first implementation
+of attached notes matches 14. Sixteen cases agree on note bodies,
+line metrics and source ranges, separator rules and note areas.
+Measurements of physical geometry round both sides to .01 px.
+The comparison maps the extra native note column to the single page
+column in the 1.x sheet projection.
+
+- In the converted lighthouse book, three calls are still in the first
+  body frame. The original controller continues the story to named
+  pages and places these notes on zero-based sheets 4, 7 and 10.
+- Two copies of the guide chapter include a first-page content area
+  override. These two cases have no note floats. Their page rectangles
+  are still checked.
+
+The complete placement comparison now has 52/61 matching page counts
+on the original inputs and 58/61 with explicit aliases. The existing
+25 full matches in each run are unchanged. The earlier ordinary
+footnote probe still agrees on 209 records in 24 documents.

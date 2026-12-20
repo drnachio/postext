@@ -144,13 +144,17 @@ impl ComposedPage {
     }
 }
 impl Page {
+    // Sheet-level notes belong to the page and follow all named frames.
+    pub(crate) fn sheet_notes(&self) -> impl DoubleEndedIterator<Item = usize> + '_ {
+        self.composed.iter().flat_map(|_| self.note_areas.iter().flat_map(|area| area.fragments.clone()))
+    }
     fn ordered(&self, paint: bool) -> impl DoubleEndedIterator<Item = (usize, &Fragment)> {
         let flowing = self.composed.is_none().then_some(0..self.fragments.len()).into_iter().flatten();
         let fixed = self.composed.iter().flat_map(move |sheet| {
             let order = if paint { &sheet.paint_order } else { &sheet.reading_order };
             order.iter().flat_map(|&i| sheet.frames[i].fragments.clone())
         });
-        flowing.chain(fixed).filter_map(|i| self.fragments.get(i).map(|f| (i, f)))
+        flowing.chain(fixed).chain(self.sheet_notes()).filter_map(|i| self.fragments.get(i).map(|f| (i, f)))
     }
     /// Physical stacking order with the original fragment indices.
     pub fn painted_fragments(&self) -> impl DoubleEndedIterator<Item = (usize, &Fragment)> {

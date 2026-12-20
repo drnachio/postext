@@ -376,6 +376,18 @@ Frame ranges index the page's columns and fragments. Read
 `reading_fragments` for text and `painted_fragments` for stacking.
 A topmost empty frame can receive a frame hit without a text caret.
 
+A template sheet's footnotes are set at the page measure, even when the
+call is in a narrow or continued frame. Inspect `page.note_areas`. Each
+area points to its own page-level column and to a range of fragments
+outside the named frames. The note column follows the design columns.
+Its `bounds` retain the original area and `flow_bounds` give the
+remaining area, also exposed as `page.content`. Reading and painting
+traverse the attached notes after the frames. A note hit has a source
+block and can be selected even when `page.frame_of` returns `None`.
+Explicitly positioned frames keep their geometry. Review them for
+collisions with the note band, especially when importing layouts with
+different fonts. Chapter-end notes remain in document flow.
+
 The frame rectangle and its rotation describe the outer box.
 `content_transform` also applies the fit scale. A fragment's transform
 already includes both, so apply it once. Vertical forms have physical

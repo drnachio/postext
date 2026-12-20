@@ -479,3 +479,92 @@ fn cancelling_at_the_first_sheet_stops_before_pagination_and_keeps_the_snapshot(
     assert!(!stages.contains(&Stage::Complete));
     assert!(std::sync::Arc::ptr_eq(&before, &s.snapshot().unwrap().retain_page(0).unwrap()));
 }
+
+#[test]
+fn notes_use_the_sheet_measure_and_keep_ink_source_and_order_outside_the_frame() {
+    use postext_engine::{CancellationToken, Command, Selection, vdt::Role};
+    let text = "::::page{template=p}\nSee this[^a] and again[^a].\n::::\n\n[^a]: A longer definition, set across the whole page.";
+    let mut f = body();
+    f["width"]["value"] = 300.into();
+    let mut s = session(text, json!([f]));
+    let mut delivered = vec![];
+    let view = s
+        .compose_with(&CancellationToken::new(), |event| {
+            if let Some(page) = event.page {
+                delivered.push((event.total, page.clone()));
+            }
+        })
+        .unwrap();
+    let p = first(&view);
+    assert_eq!(view.page_count(), 1);
+    assert_eq!(delivered, [(Some(1), p.clone())]);
+    assert_eq!(p.notes().count(), 1);
+    let note = p.notes().next().unwrap();
+    assert!(matches!(&note.role,Role::Note(id) if &**id=="a"));
+    let area = &p.note_areas[0];
+    assert_eq!(area.fragments, 1..2);
+    assert_eq!(note.column, area.column);
+    assert_eq!(p.columns[area.column].fragments.as_ref(), [1]);
+    assert_eq!(p.columns[area.column].flow_bounds, p.content);
+    assert_eq!(p.frame_content("body").unwrap().len(), 1);
+    assert!(p.frame_of(1).is_none());
+    assert_eq!(note.lines.len(), 1);
+    assert!(note.lines[0].bounds.width > 300.);
+    assert!((area.bounds.y - p.content.bottom()).abs() < 1e-8);
+    assert!((area.bounds.bottom() - p.columns[area.column].bounds.bottom()).abs() < 1e-8);
+    assert!(area.rule.is_some());
+    assert_eq!(p.reading_fragments().map(|(i, _)| i).collect::<Vec<_>>(), [0, 1]);
+    assert_eq!(p.painted_fragments().map(|(i, _)| i).collect::<Vec<_>>(), [0, 1]);
+    let line = &note.lines[0];
+    let span = view.line_source(note, line).unwrap();
+    assert_eq!(&text[span.bytes()], "A longer definition, set across the whole page.");
+    let mid = line.bounds.center();
+    assert_eq!(view.hit_test(0, mid).unwrap().block, note.block);
+    assert_eq!(view.caret_at(0, mid).unwrap().block, note.block);
+    let selection = Selection::from(span);
+    let highlights = view.highlights(&[selection]).unwrap();
+    assert!(highlights.iter().any(|h| h.location.fragment == 1 && h.bounds.intersects(area.bounds)));
+    let list = view.display_region(0, area.bounds).unwrap();
+    assert!(list.commands.iter().any(|cmd| matches!(cmd,Command::Glyphs(g) if g.text.contains("longer"))));
+    let at = text.find("longer").unwrap();
+    let change = s.edit(Edit::new(&view, 0, at..at + 6, "different")).unwrap();
+    let next = change.snapshot;
+    assert!(next.pages().eq(engine().compose(next.document()).unwrap().pages()));
+    assert!(first(&next).notes().next().unwrap().lines[0].text().contains("different"));
+    assert!(note.lines[0].text().contains("longer"));
+}
+
+#[test]
+fn notes_follow_the_citing_line_on_continuation_sheets() {
+    let source =
+        format!("::::page{{template=p}}\n{} A last line[^a].\n::::\n\n[^a]: In the last part.", SENTENCE.repeat(3));
+    let mut frame = body();
+    frame["height"]["value"] = 200.into();
+    frame["overflow"] = json!({"continueIn":"next-page","mark":false});
+    let view = session(&source, json!([frame])).compose().unwrap();
+    let last = view.page_count() - 1;
+    assert!(last > 0);
+    for p in view.pages() {
+        assert!(p.composed.is_some());
+        assert_eq!(p.notes().count(), usize::from(p.index == last));
+    }
+    let p = view.page(last).unwrap();
+    assert_eq!(p.note_areas.len(), 1);
+    assert!(p.notes().next().unwrap().lines[0].text().ends_with("In the last part."));
+}
+
+#[test]
+fn a_sheet_with_different_page_dimensions_anchors_a_note_to_its_own_page_foot() {
+    let note = "::::page{template=p}\nSee this[^a].\n::::\n\n[^a]: The definition.";
+    let doc = book(
+        note,
+        json!([{"id":"p","page":{"width":{"value":1800,"unit":"px"},"height":{"value":1600,"unit":"px"}},"frames":[body()]}]),
+    );
+    let view = engine().compose(&doc).unwrap();
+    let p = first(&view);
+    assert_eq!(p.bounds.height, 1600.);
+    let r = p.note_areas[0].bounds;
+    assert!((r.bottom() - (1600. - view.styles().page.margins.bottom)).abs() < 1e-8);
+    assert!((r.width - p.content.width).abs() < 1e-8);
+    assert_eq!(view.page_count(), 1);
+}

@@ -554,11 +554,15 @@ pub(super) fn paginate(
             pages.format = f.as_str().into()
         }
         if let Some(&(i, n)) = placed.fixed.get(&index) {
-            if placed.slices.get(from).is_some_and(|s| s.page == index) {
-                return Err(Error::Layout("float overlaps a reserved template sheet".into()));
-            }
             let Content::Control(Control::Sheets(set)) = &items[i].content else { return Err(Error::InvalidPosition) };
-            let page = pages.sheet(&set.pages[n]);
+            let mut page = pages.sheet(&set.pages[n]);
+            let begin = from;
+            while placed.slices.get(from).is_some_and(|s| s.page == index) {
+                from += 1
+            }
+            if begin < from {
+                notes::on_sheet(&geometry, &mut page, &items, &placed.slices[begin..from], &placed.space)?;
+            }
             pages.deliver(plan, worker, page, Some(count), job)?;
             continue;
         }

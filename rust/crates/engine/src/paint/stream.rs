@@ -301,6 +301,9 @@ impl Snapshot {
                     (stream.send)(Command::Pop)?;
                 }
             }
+            for fragment in p.sheet_notes() {
+                stream.fragment(&p.fragments[fragment], Location { page, fragment })?;
+            }
         } else {
             for (fragment, f) in p.fragments.iter().enumerate() {
                 stream.fragment(f, Location { page, fragment })?;

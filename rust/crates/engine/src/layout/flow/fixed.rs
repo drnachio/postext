@@ -45,6 +45,10 @@ impl Prepared {
     pub fn closes(&self, index: usize) -> bool {
         index + 1 == self.source.blocks.end
     }
+    pub fn note_width(&self) -> f64 {
+        self.page.writing.measure(self.page.content_area(self.at))
+    }
+
     pub fn format(&self, index: usize) -> Option<&Format> {
         let story = self.owners.get(index.checked_sub(self.source.blocks.start)?)?.as_ref()?;
         let key = &self.plan.stories[*story].head;

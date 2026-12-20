@@ -599,9 +599,17 @@ pub(super) fn all(
                         }
                     }
                     Inline::Footnote(_) | Inline::Citation(_) => {
+                        // On a composed page the note band spans the content
+                        // area independently of the citing frame's measure.
+                        let width = if plan.styles.settings["footnotes"]["placement"] != "chapterEnd" && frame.is_some()
+                        {
+                            active.as_ref().map_or(measure, |page| page.note_width())
+                        } else {
+                            measure
+                        };
                         if let Some(key) = plan.outline.note_key(id, i, &span.role)
                             && seen_notes.insert((chapter, key.clone()))
-                            && let Some(item) = note(plan, worker, key, id, measure, work, stats)?
+                            && let Some(item) = note(plan, worker, key, id, width, work, stats)?
                         {
                             notes.push(item)
                         }

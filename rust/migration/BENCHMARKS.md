@@ -4139,3 +4139,17 @@ rendering performance. The controls include concurrent background builds.
 | Mixed flow | 1.8627 / 8.5028 / 15.4281 | .5839 / 1.2094 / 2.2359 | 2.2525 / 2.9177 / 3.3753 |
 | IDML reference | 70.4383 / 111.5168 / 117.0692 | 39.8795 / 59.8940 / 64.0979 | 39.0360 / 46.6019 / 56.2700 |
 | IDML links | 3.2355 / 4.9128 / 6.3588 | 3.9880 / 7.6058 / 11.3870 | 9.4633 / 9.9940 / 10.5436 |
+
+The [first sheet-aware result](results/composed/notes.ndjson) adds
+the actual page-width measurement, foot reservation and attachment.
+It also eliminates one extra sheet from each of the three converted books.
+The following run used the same host and sample count while other jobs
+were active. The measurements include the cost of constructing the new
+geometry. They do not establish a speedup.
+
+| Input | p50 / p95 / p99, ms | Median requests | Median bytes |
+| --- | ---: | ---: | ---: |
+| Simple | .8050 / 1.3988 / 1.5850 | 682 | 151,119 |
+| Mixed flow | 2.3441 / 2.7209 / 3.2084 | 1,184 | 191,749 |
+| IDML reference | 42.1523 / 58.7010 / 73.0605 | 27,193 | 5,607,705 |
+| IDML links | 10.7581 / 24.2724 / 38.1380 | 3,869 | 1,036,485 |
