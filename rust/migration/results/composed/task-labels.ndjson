@@ -1,0 +1,24 @@
+{"document": "horizontal", "mode": "-raw", "order": "☐☑"}
+{"document": "horizontal", "mode": "-layout", "order": "☐☑"}
+{"document": "horizontal", "label": "☐", "renderer": "native", "ink": [35, 72, 150], "pixels": 108, "maxChannel": 0, "meanChannel": 0.0}
+{"document": "horizontal", "label": "☐", "renderer": "MuPDF", "ink": [34, 72, 150], "pixels": 108, "maxChannel": 21, "meanChannel": 1.4953}
+{"document": "horizontal", "label": "☐", "renderer": "Poppler", "ink": [35, 72, 150], "pixels": 136, "maxChannel": 138, "meanChannel": 20.9193}
+{"document": "horizontal", "label": "☑", "renderer": "native", "ink": [35, 72, 150], "pixels": 139, "maxChannel": 0, "meanChannel": 0.0}
+{"document": "horizontal", "label": "☑", "renderer": "MuPDF", "ink": [34, 72, 150], "pixels": 138, "maxChannel": 59, "meanChannel": 2.1115}
+{"document": "horizontal", "label": "☑", "renderer": "Poppler", "ink": [35, 72, 150], "pixels": 165, "maxChannel": 206, "meanChannel": 27.2111}
+{"document": "rtl", "mode": "-raw", "order": "☐☑"}
+{"document": "rtl", "mode": "-layout", "order": "☐☑"}
+{"document": "rtl", "label": "☐", "renderer": "native", "ink": [35, 72, 150], "pixels": 107, "maxChannel": 0, "meanChannel": 0.0}
+{"document": "rtl", "label": "☐", "renderer": "MuPDF", "ink": [34, 72, 150], "pixels": 121, "maxChannel": 31, "meanChannel": 2.8091}
+{"document": "rtl", "label": "☐", "renderer": "Poppler", "ink": [35, 72, 150], "pixels": 136, "maxChannel": 110, "meanChannel": 12.8683}
+{"document": "rtl", "label": "☑", "renderer": "native", "ink": [35, 72, 150], "pixels": 142, "maxChannel": 0, "meanChannel": 0.0}
+{"document": "rtl", "label": "☑", "renderer": "MuPDF", "ink": [34, 72, 150], "pixels": 155, "maxChannel": 47, "meanChannel": 3.4121}
+{"document": "rtl", "label": "☑", "renderer": "Poppler", "ink": [35, 72, 150], "pixels": 165, "maxChannel": 145, "meanChannel": 17.5715}
+{"document": "vertical", "mode": "-raw", "order": "☐☑"}
+{"document": "vertical", "mode": "-layout", "order": "☑☐"}
+{"document": "vertical", "label": "☐", "renderer": "native", "ink": [35, 72, 150], "pixels": 106, "maxChannel": 0, "meanChannel": 0.0}
+{"document": "vertical", "label": "☐", "renderer": "MuPDF", "ink": [34, 72, 150], "pixels": 136, "maxChannel": 42, "meanChannel": 3.1821}
+{"document": "vertical", "label": "☐", "renderer": "Poppler", "ink": [35, 72, 150], "pixels": 136, "maxChannel": 110, "meanChannel": 10.2382}
+{"document": "vertical", "label": "☑", "renderer": "native", "ink": [35, 72, 150], "pixels": 141, "maxChannel": 0, "meanChannel": 0.0}
+{"document": "vertical", "label": "☑", "renderer": "MuPDF", "ink": [34, 72, 150], "pixels": 170, "maxChannel": 47, "meanChannel": 3.8053}
+{"document": "vertical", "label": "☑", "renderer": "Poppler", "ink": [35, 72, 150], "pixels": 165, "maxChannel": 120, "meanChannel": 13.4732}

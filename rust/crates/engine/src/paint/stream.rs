@@ -21,6 +21,22 @@ impl<'a> Stream<'a, '_> {
             return Ok(());
         }
         let mut group = Group::new(Owner::Line(id, line));
+        if let Some(task) = line.line.task {
+            // Keep the square upright in physical coordinates. The frame
+            // still owns scaling, offsets, clipping and any explicit turn.
+            let rect = line.advance_bounds();
+            group.transform =
+                Transform::scale(rect.width / 100., rect.height / 100.).then(Transform::translation(rect.origin()));
+            let stroke = task.stroke(100.);
+            let (outline, tick) = task.paths();
+            let ink = line.line.base_color;
+            (self.send)(Command::Push(group))?;
+            (self.send)(Command::Path(outline, Brush::Stroke(ink, stroke)))?;
+            if let Some(tick) = tick {
+                (self.send)(Command::Path(tick, Brush::RoundStroke(ink, stroke)))?;
+            }
+            return (self.send)(Command::Pop);
+        }
         if let Some(eq) = line.line.display_equation()
             && eq.layout.width > line.line.advance + 1e-6
             && let Some(id) = id

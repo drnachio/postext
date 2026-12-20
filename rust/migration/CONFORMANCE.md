@@ -3981,3 +3981,63 @@ one timeline baseline resolves. The other fields in these frames
 already had failures. The third profile in #2482 will check the
 actual named faces independently. No registration has been changed
 in either existing profile.
+
+### Drawn task labels (#2481)
+
+The [list controls](BENCHMARKS.md#native-task-drawing-2481) now
+match all 45 framed cases and all 36 transfers. The task suite
+moves from 4 to 26 complete cases out of 28. All 109 label
+comparisons agree, including the 66 drawn squares. Of the 97
+formerly open comparisons two remain. In `faces` and `faces-frame`
+the fourth row is an ordinary bullet with family `No such face`.
+The 1.x host estimates 16 px and the available substitute advances
+11.936 px. Keep both body x differences (4.064 px) in the report.
+The 61-placement and 61-object comparisons are unchanged for both
+the primary and the controlled font runs where applicable.
+
+The Rust `markers` tests place the square in horizontal, RTL and
+both vertical modes. They check the tick direction, display region,
+missing glyph count, independent marker color and completion style.
+Selecting a body excludes the marker. Toggling a task in flow and
+in a template keeps old snapshots readable and gives the same
+lines as a fresh composition. The fixed reader has selectable text.
+The reflowable version uses one named image in the reader's em,
+as in the existing EPUB writer. Only chapters using the SVG receive
+the manifest property. Character overrides still need coverage in
+the selected fonts. The release host tests passed 309 cases on
+each kernel backend.
+
+Run from the root with a new directory. NumPy 2.4.6, Pillow 12.2.0,
+PyMuPDF 1.27.2.3 and Poppler 26.10.0 are test tools only.
+
+```sh
+out=$(mktemp -d)
+(cd rust && cargo build --locked -p postext-engine --features pdf,raster --example task_labels)
+PATH="" rust/target/debug/examples/task_labels "$out/files"
+python3 rust/migration/task-labels.py "$out/files"
+for book in "$out/files/"*.epub
+do
+  epubcheck "$book" || exit 1
+done
+verapdf --format text --flavour ua1 "$out/files/"*.pdf
+verapdf --format text --flavour 2u "$out/files/"*.pdf
+```
+
+EPUBCheck 5.4.0 reports no errors or warnings for all six packages.
+All three PDFs pass both veraPDF 1.28.2 profiles. The example
+deliberately withholds the host font in reflowable HTML and EPUB.
+The PDF includes a text font subset and two small vector glyphs
+with Unicode mappings. Both MuPDF and Poppler return ☐ then ☑ in
+content order, once each, including in the vertical case. Poppler's
+physical `-layout` mode reports the two vertical markers in reverse
+order. It can also split the vertical body into letters. This does
+not establish assistive technology reading order.
+
+The [24 observations](results/composed/task-labels.ndjson) include
+every 23 × 23 px crop at 150 dpi. All three renderers reproduce the
+four edges, the expected empty or checked interior, and the blue ink
+within one channel level. Pixel equality remains open. Against the
+native PNG, the largest channel difference is 59 for MuPDF and 206
+for Poppler. Mean absolute differences range from 1.50 to 3.81 and
+10.24 to 27.21 channel levels respectively. Retain the first failed
+extraction and its resolution in [decision 100](DECISIONS.md#100--make-pdf-task-labels-searchable-as-well-as-visible).

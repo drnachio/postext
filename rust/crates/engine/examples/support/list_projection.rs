@@ -14,6 +14,10 @@ fn marker(doc: &Snapshot, f: &Fragment, axes: Transform) -> Option<Value> {
     let mid = b.y + placed.exchange_baseline(doc.fonts()) - 0.3 * size.unwrap_or_default();
     let ink = placed.line.runs.first().map_or(placed.line.base_color, |run| run.color);
     let color = format!("#{:02x}{:02x}{:02x}", ink.r, ink.g, ink.b);
+    if let Some(task) = placed.task_box() {
+        let box_ = json!({"side":task.bounds.width,"stroke":task.stroke,"checked":task.checked});
+        return Some(json!([null, b.x, b.y + b.height / 2., color, null, depth, box_]));
+    }
     Some(json!([placed.text(), b.x, mid, color, size, depth, null]))
 }
 

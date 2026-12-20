@@ -489,7 +489,7 @@ impl Ink {
                     scale: Point::new(horizontal, 1.0),
                     space: p.space,
                     underline: span.is_some_and(|s| s.marks.underline),
-                    strike: span.is_some_and(|s| s.marks.strike),
+                    strike: style.strike || span.is_some_and(|s| s.marks.strike),
                     span: span.map(|_| i as u32),
                     link_span: super::links::target(ctx.text, i, ctx.input.plain(p.units.clone()).end),
                     start: run_pen,
@@ -535,6 +535,7 @@ impl Ink {
         let alignment = align.offset(rtl, spec.width - pen);
         Ok(Arc::new(Line {
             listing: None,
+            task: None,
             base_color: style.text.color,
             text: word.into(),
             plain,

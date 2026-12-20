@@ -169,6 +169,16 @@ impl<'a> Output<'a> {
                 if !p.state.nested {
                     p.state.tag = p.state.item.and_then(|i| self.tags.line(i, line.role))
                 }
+                if let Some(task) = line.line.task {
+                    // Paint both paths as one selectable character in the Lbl.
+                    self.tags.begin(&mut p.data, p.state.tag, p.index, p.id)?;
+                    // Some readers use the text fill and others inherit the
+                    // stroking colour when replaying the stencil's paths.
+                    self.inks.set(&mut p.data, line.line.base_color, false, false)?;
+                    self.inks.paint(&mut p.data, line.line.base_color, true, false)?;
+                    self.fonts.task(&mut p.data, task)?;
+                    p.end(self.target.tagged);
+                }
             }
             Owner::CellImage(row, column) => {
                 p.state.tag = p.state.item.and_then(|i| self.tags.cell_image(i, row, column));
@@ -234,6 +244,10 @@ impl<'a> Output<'a> {
                 p.data.push_str("Q\n")
             }
             Command::Path(shape, brush) => {
+                if p.state.line.is_some_and(|l| l.line.task.is_some()) {
+                    // The Type 3 glyph already painted the same paths.
+                    return Ok(());
+                }
                 self.tags.begin(&mut p.data, None, p.index, p.id)?;
                 p.data.push_str("q\n");
                 let op = match brush {
@@ -246,8 +260,11 @@ impl<'a> Output<'a> {
                         writeln!(p.data, "/Register CS 1 SCN {} w", Num(width.max(0.01 / self.scale)))?;
                         "S"
                     }
-                    Brush::Stroke(color, width) => {
+                    Brush::Stroke(color, width) | Brush::RoundStroke(color, width) => {
                         self.inks.set(&mut p.data, color, true, false)?;
+                        if matches!(brush, Brush::RoundStroke(..)) {
+                            p.data.push_str("1 J 1 j\n");
+                        }
                         writeln!(p.data, "{} w", Num(width))?;
                         "S"
                     }

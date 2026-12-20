@@ -1,10 +1,41 @@
-use super::{Reader, Xml, assets::Picture};
+use super::{N, Reader, Xml, assets::Picture};
 use crate::{
     Alignment, BlockKind, Result,
     markup::ListKind,
     vdt::{Object, Role, Table},
 };
 use std::fmt::Write;
+
+// Match the printed marker in a reader's own em. The containing
+// element names the image once, independently of SVG support.
+fn task_box(out: &mut String, task: crate::TaskMark) -> Result<()> {
+    use crate::TaskMark;
+    let side = N(TaskMark::SIDE_EM);
+    let width = task.stroke(100.);
+    let start = N(width / 2.);
+    let inner = N(100. - width);
+    write!(
+        out,
+        r#"<span class="pt-lbl" role="img" aria-label="{}"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="{side}em" height="{side}em" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="{}"><rect x="{start}" y="{start}" width="{inner}" height="{inner}"/>"#,
+        task.text(),
+        N(width)
+    )?;
+    if task.checked {
+        let [a, b, c] = TaskMark::TICK;
+        write!(
+            out,
+            r#"<path d="M{} {}L{} {}L{} {}" stroke-linecap="round" stroke-linejoin="round"/>"#,
+            N(a.x),
+            N(a.y),
+            N(b.x),
+            N(b.y),
+            N(c.x),
+            N(c.y)
+        )?;
+    }
+    out.push_str("</svg></span> ");
+    Ok(())
+}
 
 fn close(out: &mut String, stack: &mut Vec<&'static str>, depth: usize) {
     while stack.len() > depth {
@@ -310,6 +341,9 @@ impl Reader<'_> {
             };
             write!(out, "<{tag}")?;
             self.attributes(out, i)?;
+            if matches!(block.kind, BlockKind::ListItem(ListKind::Task(_), ..)) {
+                out.push_str(r#" style="list-style-type:none""#);
+            }
             if matches!(f.role, Role::Formula) {
                 write!(out, " role=\"math\" aria-label=\"{}\"", Xml(&t.value))?
             }
@@ -318,19 +352,43 @@ impl Reader<'_> {
             let has_control = self.unit.is_some() && self.exercise_marker(out, item.read.id)?;
             #[cfg(not(feature = "course"))]
             let has_control = false;
+            let mut decorated = false;
             if !has_control && let BlockKind::ListItem(ListKind::Task(done), ..) = block.kind {
                 if let Some(label) =
                     self.book.view.exercises().blocks.get(&item.read.id).and_then(|b| b.marker.as_deref())
                 {
                     write!(out, "{} ", Xml(label))?
+                } else if let Some(marker) = f.lines.iter().find(|line| line.role == crate::vdt::LineRole::Marker) {
+                    if let Some(task) = marker.line.task {
+                        task_box(out, task)?;
+                    } else {
+                        write!(out, "{} ", Xml(marker.text()))?;
+                    }
                 } else {
                     out.push_str(if done { "☑ " } else { "☐ " })
+                }
+                if done {
+                    let (strike, color) = self.book.view.styles().completed_task();
+                    if strike || color.is_some() {
+                        decorated = true;
+                        out.push_str(r#"<span style=""#);
+                        if strike {
+                            out.push_str("text-decoration:line-through;")
+                        }
+                        if let Some(c) = color {
+                            write!(out, "color:{};", c.hex())?;
+                        }
+                        out.push_str("\">");
+                    }
                 }
             }
             if tag == "pre" {
                 out.push_str("<code>")
             }
             self.inline(out, i, t, &item.breaks, tag != "pre")?;
+            if decorated {
+                out.push_str("</span>");
+            }
             if tag == "pre" {
                 out.push_str("</code>")
             }

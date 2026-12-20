@@ -116,7 +116,16 @@ impl Reader<'_> {
             writeln!(opf, r#"<item id="a{i}" href="{}" media-type="{}"/>"#, r.path, r.asset.mime)?
         }
         for i in 0..self.count() {
-            writeln!(opf, r#"<item id="s{i}" href="{}" media-type="application/xhtml+xml"/>"#, self.path(i))?;
+            let svg = !self.fixed
+                && self.book.chapters[i].clone().any(|k| {
+                    self.included(k) && self.book.items[k].read.first.lines.iter().any(|l| l.line.task.is_some())
+                });
+            let properties = if svg { r#" properties="svg""# } else { "" };
+            writeln!(
+                opf,
+                r#"<item id="s{i}" href="{}" media-type="application/xhtml+xml"{properties}/>"#,
+                self.path(i)
+            )?;
             if self.fixed {
                 writeln!(opf, r#"<item id="g{i}" href="art/page-{}.svg" media-type="image/svg+xml"/>"#, i + 1)?
             }

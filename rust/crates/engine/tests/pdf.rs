@@ -263,3 +263,30 @@ fn variations_are_instantiated_or_refused_explicitly() {
     #[cfg(not(feature = "pdf-variations"))]
     assert!(matches!(publish(100.), Err(Error::Unsupported(_))));
 }
+
+#[test]
+#[cfg(feature = "pdf")]
+fn task_stencils_share_an_embedded_mapping_and_one_tag_per_label() {
+    let source = "- [ ] Record the tide\n- [x] Check the time\n- [ ] Record the weather";
+    let v = view(source, json!({"unorderedLists":{"fontWeight":700}}));
+    let data = v.export(Format::Pdf).unwrap();
+    assert_eq!(data.bytes, v.export(Format::Pdf).unwrap().bytes);
+    let pdf = inspect(&data.bytes);
+    assert_eq!(pdf.matches("/S /Lbl ").count(), 3);
+    assert_eq!(pdf.matches("/S /LBody ").count(), 3);
+    assert_eq!(pdf.matches("/Subtype /Type3 ").count(), 1);
+    for marker in [
+        "/Name /Task700",
+        "/FirstChar 1 /LastChar 2 /Widths [100 100]",
+        "<01> <2610>",
+        "<02> <2611>",
+        "1 J 1 j\n22 52 m\n42 72 l\n78 28 l\nS",
+    ] {
+        assert!(pdf.contains(marker), "missing {marker}");
+    }
+    assert_eq!(pdf.matches("100 0 0 0 100 100 d1").count(), 2);
+    let custom = view(source, json!({"unorderedLists":{"taskCheckboxChar":"O","taskCheckedChar":"X"}}));
+    let pdf = inspect(&custom.export(Format::Pdf).unwrap().bytes);
+    assert_eq!(pdf.matches("/S /Lbl ").count(), 3);
+    assert!(!pdf.contains("/Subtype /Type3 "));
+}

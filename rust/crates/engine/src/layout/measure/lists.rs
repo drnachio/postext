@@ -238,6 +238,15 @@ impl Lists {
         self.counters[depth] = explicit.unwrap_or_else(|| self.counters[depth].saturating_add(1));
         let page = &plan.styles.page;
         let marker = settings.face(level_style, style, plan)?;
+        if kind == ListKind::Task(true) {
+            let (strike, color) = plan.styles.completed_task();
+            style.strike = strike;
+            if let Some(color) = color {
+                style.text.color = color;
+                style.text.italic_color = color;
+                style.text.bold_color = color;
+            }
+        }
         // Run columns use the document measure, even when the box paints
         // its numbers at a different body-relative size.
         let previous_number = options.previous.filter(|_| ordered && options.label.is_none());
@@ -265,7 +274,13 @@ impl Lists {
                 ListKind::Ordered => measure.ordered(track, id, level, self.counters[depth], mode)?,
                 ListKind::Task(done) => {
                     let key = if done { "taskCheckedChar" } else { "taskCheckboxChar" };
-                    measure.shape(base[key].as_str().unwrap_or(if done { "☑" } else { "☐" }))?
+                    let task = crate::TaskMark { checked: done, weight: marker.text.weight };
+                    let text = base[key].as_str().unwrap_or(task.text());
+                    if base["taskBox"] != "character" && text == task.text() {
+                        Some(task.line(&marker))
+                    } else {
+                        measure.shape(text)?
+                    }
                 }
                 ListKind::Bullet => measure.shape(settings.bullet(level_style))?,
             }
@@ -319,8 +334,12 @@ impl Lists {
         if marker_start.abs() > 1e-8 {
             Arc::make_mut(&mut placed).offset = marker_start;
         }
-        let shift = px(&level_style["verticalOffset"]) + 0.3 * (marker.text.size - em)
-            - placed.exchange_baseline(worker.fonts());
+        let midpoint = if placed.task.is_some() {
+            placed.height / 2.
+        } else {
+            placed.exchange_baseline(worker.fonts()) - 0.3 * marker.text.size
+        };
+        let shift = px(&level_style["verticalOffset"]) - 0.3 * em - midpoint;
         Ok(Some(crate::layout::ListMarker { line: placed, shift, column: width, align }))
     }
 }

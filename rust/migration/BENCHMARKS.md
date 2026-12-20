@@ -5360,3 +5360,26 @@ wrap and transfer controls. The owl takes .2610 / .2732 / .2749 ms,
 the family .2586 / .2733 / .2812 ms and the narrow receiver
 .2432 / .2471 / .2493 ms. The original source discrepancy in the
 historical wrap control remains visible.
+
+### Native task drawing (#2481)
+
+Repeat [the existing controls](#markers-in-styled-stories-2478-2481)
+using `--measure` and the unmodified pins. The
+[raw native pairs](results/composed/task-drawing.ndjson) use the
+same serial order as the [quiet run](#repeat-without-video-encoding-2478-2479-2481).
+They include the preceding `351390d96` list work in both binaries.
+The table reports p50 / p95 / p99 in milliseconds for the first
+order. Requests and cumulative bytes are medians. Reflow and drawing
+are separate operations. The timing here ends with composition.
+
+| Case | Shaped default | Drawn default | Requests before → after | Bytes before → after |
+| --- | ---: | ---: | ---: | ---: |
+| Default tasks | .0560 / .0646 / .0695 | .0437 / .0472 / .0497 | 502 → 408 | 131,686 → 125,069 |
+| Character override | .0558 / .0561 / .0585 | .0562 / .0565 / .0596 | 502 → 502 | 131,686 → 131,686 |
+| Continued task | .0837 / .0875 / .0910 | .0768 / .0785 / .0821 | 782 → 728 | 217,175 → 209,091 |
+
+In reverse order the default task case takes .0568 / .0623 /
+.0646 ms before and .0437 / .0476 / .0512 ms after. The lists
+contain three tasks and one ordinary bullet, or one long task
+in a continuation. These measurements do not estimate the cost
+of editing a book, rendering pixels or creating a PDF.

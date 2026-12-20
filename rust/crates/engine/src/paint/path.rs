@@ -30,6 +30,17 @@ pub enum Path<'a> {
     Contours(&'a [PathElement]),
 }
 
+impl crate::TaskMark {
+    /// Share the exact outlines with backends that encode the square as text.
+    pub(crate) fn paths(self) -> (Path<'static>, Option<Path<'static>>) {
+        use PathElement::{Line, Move};
+        const P: [Point; 3] = crate::TaskMark::TICK;
+        const CHECK: [PathElement; 3] = [Move(P[0]), Line(P[1]), Line(P[2])];
+        let outline = Rect::new(0., 0., 100., 100.).expand(-self.stroke(100.) / 2.);
+        (Path::Rect(outline), self.checked.then_some(Path::Contours(&CHECK)))
+    }
+}
+
 /// Whether a point inside multiple contours is painted.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Winding {
@@ -47,6 +58,8 @@ pub enum Brush {
     Fill(Color, Winding),
     /// Centered outline.
     Stroke(Color, f64),
+    /// A centered stroke with round end caps and round joins.
+    RoundStroke(Color, f64),
 }
 
 /// Decode a path in the existing OpenType paint stream, checking lengths

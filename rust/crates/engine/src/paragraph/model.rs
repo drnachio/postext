@@ -115,12 +115,70 @@ pub struct ListingLine {
     pub(crate) label: Option<Arc<Line>>,
 }
 
+/// A standard checkbox drawn without asking a font for U+2610 or U+2611.
+/// Character-based markers have ordinary glyph runs instead.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct TaskMark {
+    /// Whether this task is complete.
+    pub checked: bool,
+    /// Resolved font weight of the list marker, used for the stroke.
+    pub weight: u16,
+}
+
+impl TaskMark {
+    /// Side of the square in ems of the marker's face.
+    pub const SIDE_EM: f64 = 0.6;
+    /// Tick vertices in a 100 × 100 square, top left origin, y down.
+    pub const TICK: [Point; 3] = [Point::new(22., 52.), Point::new(42., 72.), Point::new(78., 28.)];
+    /// Character for copying and assistive technologies.
+    pub fn text(self) -> &'static str {
+        if self.checked { "☑" } else { "☐" }
+    }
+    /// Stroke in the same units as the side, centered inside the outline.
+    pub fn stroke(self, side: f64) -> f64 {
+        side * (f64::from(self.weight) / 7000.).max(0.05)
+    }
+    pub(crate) fn line(self, style: &crate::ParagraphStyle) -> Arc<Line> {
+        let side = style.text.size * Self::SIDE_EM;
+        Arc::new(Line {
+            listing: None,
+            task: Some(self),
+            base_color: style.text.color,
+            text: self.text().into(),
+            source: 0..0,
+            plain: 0..1,
+            runs: Arc::default(),
+            glyphs: Arc::default(),
+            letter_edges: Arc::default(),
+            invisible: Arc::default(),
+            writing: style.writing,
+            rtl: style.rtl && !style.writing.vertical(),
+            offset: 0.,
+            alignment: 0.,
+            measure: side,
+            natural: side,
+            advance: side,
+            height: side,
+            baseline: side,
+            space_ratio: None,
+            letter_spacing: 0.,
+            tracking: 0.,
+            hyphenated: false,
+            hard_hyphen: false,
+            last: true,
+            overfull: false,
+        })
+    }
+}
+
 /// Visible content of a line. Each retained line can be placed again in
 /// another frame without reshaping or rewriting its source coordinates.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Line {
     /// Original row and wrapping information for source listings.
     pub listing: Option<Arc<ListingLine>>,
+    /// A task label drawn as geometry. Its text is still available for copying.
+    pub task: Option<TaskMark>,
     /// Color of the enclosing paragraph before emphasis paint overrides.
     pub base_color: Color,
     /// Display string in logical order.

@@ -108,8 +108,11 @@ fn path(s: &mut String, path: Path<'_>, brush: Brush) -> fmt::Result {
                 s.push_str(" fill-rule=\"evenodd\"");
             }
         }
-        Brush::Stroke(c, width) => {
+        Brush::Stroke(c, width) | Brush::RoundStroke(c, width) => {
             paint(s, "stroke", c)?;
+            if matches!(brush, Brush::RoundStroke(..)) {
+                s.push_str(r#" stroke-linecap="round" stroke-linejoin="round""#);
+            }
             write!(s, r#" fill="none" stroke-width="{}""#, N(width))?;
         }
     }

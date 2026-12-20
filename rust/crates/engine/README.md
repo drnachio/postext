@@ -799,6 +799,44 @@ borrowing its runs and keep the outline cache tied to its font collection.
 The consumer can discard offscreen pages and repaint only the rectangles
 reported by an edit. Device resolution never changes the line breaks.
 
+### Draw and inspect task labels
+
+A standard task square has a character for reading, copying and
+search, plus paths for drawing. It has no body caret or font glyph.
+Call `PlacedLine::task_box()` for the outer bounds, outline,
+color, stroke width and optional tick before the fragment transform.
+Hit testing returns `Target::Auxiliary(LineRole::Marker)`. The hit
+identifies the owning block. The source selection still copies the
+original Markdown, including the brackets if they are selected.
+
+```rust
+use postext_engine::{Result, Snapshot};
+
+fn completed(book: &Snapshot, page: usize) -> Result<usize> {
+    let list = book.display_list(page)?;
+    let count = book.page(page).unwrap().lines()
+        .filter_map(|(_, l)| l.task_box())
+        .filter(|b| b.checked)
+        .count();
+    println!("{count} completed tasks in {} commands", list.commands.len());
+    Ok(count)
+}
+```
+
+The [task label example](examples/task_labels.rs) uses only EB Garamond.
+Run it with `cargo run -p postext-engine --features pdf,raster --example task_labels`
+from the Rust workspace. It keeps seven publications per writing
+direction in memory one at a time. Pass a new directory after `--`
+to keep the files. A reflowable reader will choose a local face
+unless the application permits redistribution.
+
+During development, renderers matching `Brush` exhaustively need a
+`RoundStroke` arm for a continuous round join and round caps. Builders
+using struct literals should also account for `ParagraphStyle::strike`
+and `Line::task`. Keep the shape transform on the line group. Setting
+`unorderedLists.taskBox` to `"character"` or supplying a different
+character for a state uses normal font resolution for that state.
+
 ## Export a page
 
 The default `publication` feature includes the in-memory SVG writer.

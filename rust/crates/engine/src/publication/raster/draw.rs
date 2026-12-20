@@ -107,8 +107,12 @@ impl Surface {
                 };
                 self.pixels.fill_path(&p, &paint(c), fill, t, None);
             }
-            Brush::Stroke(c, width) => {
-                let stroke = sk::Stroke { width: width as f32, ..Default::default() };
+            Brush::Stroke(c, width) | Brush::RoundStroke(c, width) => {
+                let mut stroke = sk::Stroke { width: width as f32, ..Default::default() };
+                if matches!(brush, Brush::RoundStroke(..)) {
+                    stroke.line_cap = sk::LineCap::Round;
+                    stroke.line_join = sk::LineJoin::Round;
+                }
                 self.pixels.stroke_path(&p, &paint(c), &stroke, t, None);
             }
         }

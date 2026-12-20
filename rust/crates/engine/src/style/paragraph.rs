@@ -189,6 +189,8 @@ pub struct ParagraphStyle {
     pub uppercase: bool,
     /// Synthesize reduced capitals for lowercase letters.
     pub small_caps: bool,
+    /// A strike across the body runs, e.g. for a completed task.
+    pub strike: bool,
     /// Line alignment.
     pub align: Alignment,
     /// First line displacement.
@@ -328,6 +330,7 @@ impl ParagraphStyle {
             math: Arc::default(),
             uppercase: v["textTransform"] == "uppercase",
             small_caps: v["smallCaps"] == true,
+            strike: false,
             align,
             first_indent: if hanging { 0.0 } else { indent },
             indent: if hanging { indent } else { 0.0 },

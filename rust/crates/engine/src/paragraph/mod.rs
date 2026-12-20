@@ -21,7 +21,7 @@ use crate::{Block, Error, FontLibrary, Languages, ParagraphStyle, Result, Typese
 use faces::Faces;
 use ink::{Context, Ink};
 use input::Input;
-pub use model::{Glyph, GlyphRun, Line, ListingLine, Measures, Paragraph};
+pub use model::{Glyph, GlyphRun, Line, ListingLine, Measures, Paragraph, TaskMark};
 use postext_measure::RichParagraphMeasurer;
 use std::sync::Arc;
 

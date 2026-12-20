@@ -57,6 +57,39 @@ pub enum LineRole {
     Annotation,
 }
 
+/// Physical geometry of a drawn task label before the fragment transform.
+/// Apply the same transform as for adjacent text. The tick remains upright
+/// in physical axes in both vertical and right-to-left writing.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct TaskBox {
+    /// Full square, including the outline.
+    pub bounds: Rect,
+    /// Width of both the outline and the tick, in layout pixels.
+    pub stroke: f64,
+    /// Ink of the marker.
+    pub color: Color,
+    /// Whether to paint the tick.
+    pub checked: bool,
+}
+
+impl TaskBox {
+    /// Centerline of the outline. Its outside edge coincides with the square.
+    pub fn outline(self) -> Rect {
+        self.bounds.expand(-self.stroke / 2.)
+    }
+    /// The two straight segments of a check, with a round join and round caps.
+    pub fn tick(self) -> Option<[Point; 3]> {
+        self.checked.then(|| {
+            crate::TaskMark::TICK.map(|p| {
+                Point::new(
+                    self.bounds.x + p.x * self.bounds.width / 100.,
+                    self.bounds.y + p.y * self.bounds.height / 100.,
+                )
+            })
+        })
+    }
+}
+
 /// A reusable composed line at one particular physical page location.
 #[derive(Clone, Debug, PartialEq)]
 pub struct PlacedLine {
@@ -85,6 +118,13 @@ impl Line {
 }
 
 impl PlacedLine {
+    /// Query the checkbox without inspecting any drawing commands.
+    pub fn task_box(&self) -> Option<TaskBox> {
+        let task = self.line.task?;
+        let bounds = self.advance_bounds();
+        Some(TaskBox { bounds, stroke: task.stroke(bounds.width), color: self.line.base_color, checked: task.checked })
+    }
+
     /// Alphabetic baseline offset in the logical 1.x exchange VDT.
     /// Vertical native glyph positions already refer to the central axis.
     pub fn exchange_baseline(&self, fonts: &crate::FontLibrary) -> f64 {
@@ -116,6 +156,9 @@ impl PlacedLine {
     }
     /// Union of all visible glyph extents, independent of the advance.
     pub fn ink_bounds(&self) -> Option<Rect> {
+        if self.line.task.is_some() {
+            return Some(self.advance_bounds());
+        }
         self.line.runs.iter().filter_map(|run| run.ink).reduce(Rect::union).map(|r| r.translate(self.origin()))
     }
     /// Advance and ink together, including overhanging glyphs.

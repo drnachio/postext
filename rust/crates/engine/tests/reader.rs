@@ -205,3 +205,54 @@ fn validate_publication_date_no_partial_results_or_unsafe_covers() {
         assert!(matches!(cancelled, Err(Error::Cancelled)));
     }
 }
+
+#[test]
+fn task_labels_keep_their_state_in_fixed_and_reflowable_content() {
+    let cfg = json!({"layout":{"layoutType":"single"},"unorderedLists":{
+        "fontWeight":700,"taskCompletedColor":{"model":"hex","hex":"#356883"}
+    }});
+    let v = compose(&["- [ ] Open\n- [x] Close", "Credit."], cfg);
+    let book = archive(&v, Format::Epub);
+    let package = xml(&book["OEBPS/content.opf"]);
+    let requiring_svg: Vec<_> = package
+        .descendants()
+        .filter(|n| n.attribute("properties").is_some_and(|p| p.split_whitespace().any(|v| v == "svg")))
+        .map(|n| n.attribute("href").unwrap())
+        .collect();
+    assert_eq!(requiring_svg, ["text/chapter-001.xhtml"]);
+    let flow = std::str::from_utf8(&book["OEBPS/text/chapter-001.xhtml"]).unwrap();
+    let xhtml = xml(flow.as_bytes());
+    assert_eq!(xhtml.descendants().filter(|n| n.has_tag_name("li")).count(), 2);
+    let fixed = archive(&v, Format::EpubFixed);
+    let art = &fixed["OEBPS/art/page-1.svg"];
+    let overlay = std::str::from_utf8(&fixed["OEBPS/pages/page-0001.xhtml"]).unwrap();
+    let html = String::from_utf8(v.export(Format::HtmlReflowable).unwrap().bytes).unwrap();
+    let pages = String::from_utf8(v.export(Format::Html).unwrap().bytes).unwrap();
+    let svg = String::from_utf8(v.export(Format::Svg).unwrap().bytes).unwrap();
+    for doc in [flow, &html] {
+        assert_eq!(doc.matches("list-style-type:none").count(), 2);
+        assert!(doc.contains(r#"width="0.6em" height="0.6em" aria-hidden="true""#));
+        assert!(doc.contains("text-decoration:line-through;color:#356883;"));
+    }
+    for doc in [flow, &html, &pages, &svg, std::str::from_utf8(art).unwrap()] {
+        assert_eq!(doc.matches("aria-label=\"☐\"").count(), 1);
+        assert_eq!(doc.matches("aria-label=\"☑\"").count(), 1);
+        assert!(doc.find("☐").unwrap() < doc.find("☑").unwrap());
+        assert_eq!(doc.matches("stroke-linecap=\"round\" stroke-linejoin=\"round\"").count(), 1);
+    }
+    for doc in [overlay, &pages] {
+        assert_eq!(doc.matches(">☐</span>").count(), 1);
+        assert_eq!(doc.matches(">☑</span>").count(), 1);
+    }
+    let custom = compose(
+        &["- [ ] First\n- [x] Second"],
+        json!({"unorderedLists":{
+            "taskCheckboxChar":"<o>","taskCheckedChar":"&x","taskCompletedStrikethrough":false
+        }}),
+    );
+    let book = archive(&custom, Format::Epub);
+    let doc = std::str::from_utf8(&book["OEBPS/text/chapter-001.xhtml"]).unwrap();
+    assert!(doc.contains("&lt;o&gt; ") && doc.contains("&amp;x "));
+    assert!(!doc.contains("<svg") && !doc.contains("line-through"));
+    assert!(!xml(&book["OEBPS/content.opf"]).descendants().any(|n| n.attribute("properties") == Some("svg")));
+}

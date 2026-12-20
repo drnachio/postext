@@ -180,6 +180,15 @@ pub struct Styles {
 }
 
 impl Styles {
+    // Shared by native measurement and reflowable reading formats. Applies
+    // to the body only. The checkbox retains its own level's color.
+    pub(crate) fn completed_task(&self) -> (bool, Option<Color>) {
+        let v = &self.settings["unorderedLists"];
+        let color = &v["taskCompletedColor"];
+        let muted = color.as_str().or_else(|| color["hex"].as_str()).and_then(Color::from_hex);
+        (v["taskCompletedStrikethrough"] != false, muted)
+    }
+
     /// The page designs of this edition. Both the index and individual variants are lazy.
     pub fn templates(&self) -> &crate::composed::Catalog {
         self.templates.get_or_init(|| Arc::new(crate::composed::Catalog::new(self.settings.clone())))

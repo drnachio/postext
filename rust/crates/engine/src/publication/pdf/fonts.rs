@@ -3,7 +3,7 @@
 use super::file::{File, Ref, name};
 use crate::{CancellationToken, Error, FontFace, FontId, Result};
 use postext_shaping::ttf_parser::{Face, GlyphId};
-use std::collections::{BTreeMap, btree_map::Entry};
+use std::collections::{BTreeMap, BTreeSet, btree_map::Entry};
 use std::fmt::Write;
 use subsetter::GlyphRemapper;
 
@@ -12,6 +12,7 @@ pub(super) struct Fonts<'a> {
     text: BTreeMap<FontId, Font<'a>>,
     aliases: BTreeMap<FontId, FontId>,
     fields: BTreeMap<FontId, Font<'a>>,
+    tasks: BTreeSet<u16>,
 }
 
 fn equivalent(a: &FontFace, b: &FontFace) -> bool {
@@ -96,6 +97,12 @@ impl<'a> Fonts<'a> {
     pub fn editable(&mut self, id: FontId) -> Result<&mut Font<'a>> {
         self.fields.get_mut(&id).ok_or_else(|| Error::Export("unregistered form font".into()))
     }
+    pub fn task(&mut self, data: &mut String, task: crate::TaskMark) -> Result<()> {
+        self.tasks.insert(task.weight);
+        let code = if task.checked { "02" } else { "01" };
+        writeln!(data, "BT /Task{} 100 Tf 1 0 0 -1 0 100 Tm <{code}> Tj ET", task.weight)?;
+        Ok(())
+    }
     pub fn write(self, file: &mut File, old: bool, cancel: &CancellationToken) -> Result<Ref> {
         let mut resources = String::from("<<");
         for (alias, primary) in self.aliases {
@@ -109,6 +116,14 @@ impl<'a> Fonts<'a> {
             cancel.check()?;
             write!(resources, " /E{} {}", id.index(), font.id)?;
             font.write(file, id.index(), old)?;
+        }
+        if !self.tasks.is_empty() {
+            let unicode = file.stream("", TASK_MAP, false)?;
+            for weight in self.tasks {
+                cancel.check()?;
+                let id = task_font(file, weight, unicode)?;
+                write!(resources, " /Task{weight} {id}")?;
+            }
         }
         resources.push_str(" >>");
         file.add(&resources)
@@ -275,4 +290,51 @@ fn subset_face(face: &FontFace, mapper: &GlyphRemapper) -> Result<Vec<u8>> {
         subsetter::subset(face.bytes(), descriptor.index, mapper)
     };
     result.map_err(|e| Error::InvalidFont(format!("subsetting {}: {e}", descriptor.family)))
+}
+
+// The same one-byte Unicode mapping works for every stroke weight.
+const TASK_MAP: &[u8] = b"/CIDInit /ProcSet findresource begin
+12 dict begin
+begincmap
+/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def
+/CMapName /Postext-Task-UCS def
+/CMapType 2 def
+1 begincodespacerange
+<00> <FF>
+endcodespacerange
+2 beginbfchar
+<01> <2610>
+<02> <2611>
+endbfchar
+endcmap
+CMapName currentdict /CMap defineresource pop
+end
+end
+";
+
+fn task_font(file: &mut File, weight: u16, unicode: Ref) -> Result<Ref> {
+    let mut glyph = |checked| -> Result<Ref> {
+        let task = crate::TaskMark { weight, checked };
+        let (outline, tick) = task.paths();
+        // Uncoloured stencil, with a design-space origin on the baseline.
+        let mut data = String::from("100 0 0 0 100 100 d1\n1 0 0 -1 0 100 cm\n");
+        writeln!(data, "{} w", super::file::Num(task.stroke(100.)))?;
+        super::path::path(&mut data, outline)?;
+        data.push_str("S\n");
+        if let Some(tick) = tick {
+            data.push_str("1 J 1 j\n");
+            super::path::path(&mut data, tick)?;
+            data.push_str("S\n");
+        }
+        file.stream("", data.as_bytes(), false)
+    };
+    let empty = glyph(false)?;
+    let checked = glyph(true)?;
+    file.add(&format!(
+        "<< /Type /Font /Subtype /Type3 /Name /Task{weight} \
+        /FontBBox [0 0 100 100] /FontMatrix [0.01 0 0 0.01 0 0] \
+        /CharProcs << /uni2610 {empty} /uni2611 {checked} >> \
+        /Encoding << /Type /Encoding /Differences [1 /uni2610 /uni2611] >> \
+        /FirstChar 1 /LastChar 2 /Widths [100 100] /Resources << >> /ToUnicode {unicode} >>"
+    ))
 }
