@@ -78,6 +78,11 @@ pub(in crate::layout) struct Format {
     pub(super) panel: Option<super::panels::Panel>,
     pub(super) min_lines: usize,
     pub(super) child_min: usize,
+    pub(super) keep_heading: bool,
+    pub(super) split_columns: bool,
+    // Nothing fits on the first attempt. Move once, then allow shrink or
+    // visible overflow on the receiving copy instead of forwarding forever.
+    pub(super) deferred: bool,
     pub scale: f64,
     pub body: Arc<ParagraphStyle>,
     pub measure: f64,
@@ -88,7 +93,7 @@ pub(in crate::layout) struct Format {
     pub direction: Option<bool>,
 }
 impl Format {
-    pub fn read(styles: &Styles, f: &Value, width: Rect) -> Result<Self> {
+    pub fn read(styles: &Styles, f: &Value, width: Rect, linked: bool) -> Result<Self> {
         let base = nonempty(&f["style"])
             .and_then(|id| styles.settings["calloutStyles"].as_array()?.iter().find(|s| s["id"] == id));
         let page = &styles.page;
@@ -158,11 +163,14 @@ impl Format {
             panel: None,
             min_lines,
             child_min,
+            keep_heading: styles.settings["headings"]["keepWithNext"] != false,
+            deferred: false,
+            split_columns: styles.settings["layout"]["flowColumns"] != false,
             scale: 1.,
             measure: 0.,
             max_depth: None,
             padding,
-            count: (f["columns"].as_f64().unwrap_or(1.) as usize).clamp(1, 64),
+            count: if linked { 1 } else { (f["columns"].as_f64().unwrap_or(1.) as usize).clamp(1, 6) },
             gap: px(&f["columnGap"], styles.body.text.leading),
             direction,
             body,
@@ -177,17 +185,15 @@ impl Format {
     // The box and its padding keep their physical size. Glyphs and
     // line coordinates live in the larger, unscaled inner rectangle.
     pub fn column(&self, r: Rect, index: usize) -> Rect {
-        let c = self.physical(r, index);
-        Rect::new(
-            r.x + (c.x - r.x) / self.scale,
-            r.y + (c.y - r.y) / self.scale,
-            c.width / self.scale,
-            c.height / self.scale,
-        )
+        self.column_at(r, index, self.scale)
     }
-    fn physical(&self, r: Rect, index: usize) -> Rect {
+    pub(super) fn column_at(&self, r: Rect, index: usize, scale: f64) -> Rect {
+        let c = self.padding.within(r);
         let mode = self.body.writing;
-        let content = self.padding.within(r);
+        // A group divides the expanded measure. Its column gap is part of
+        // the story and is scaled with the lettering, unlike the padding.
+        let content =
+            Rect::new(r.x + (c.x - r.x) / scale, r.y + (c.y - r.y) / scale, c.width / scale, c.height / scale);
         let full = mode.measure(content);
         let gap = if self.count > 1 { self.gap.min(full / (self.count - 1) as f64) } else { 0. };
         let width = (full - (self.count - 1) as f64 * gap) / self.count as f64;

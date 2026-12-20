@@ -4512,3 +4512,14 @@ samples per control. Each cell reports p50 / p95 / p99.
 | Nine lines | .355 / .511 / 1.295 | .387 / .954 / 1.444 | 1.279 / 1.351 / 1.439 | 999 / 154,758 |
 | Keep heading | .352 / .436 / 1.581 | .327 / .391 / 1.297 | 4.151 / 5.131 / 13.176 | 1,315 / 200,293 |
 | Two paragraphs and a heading | .357 / .447 / .529 | .328 / .406 / .492 | 3.804 / 3.956 / 3.976 | 1,439 / 459,067 |
+
+The [first balanced Rust repeat](results/composed/columns-rust.ndjson)
+matches all 37 projections. Reducing speculative shrink trials lowers
+work, especially when an authored heading moves into the second column.
+The heading cases still trail the warm 1.x hosts.
+
+| Control | Rust ms p50 / p95 / p99 | Requests / bytes p50 |
+| --- | ---: | ---: |
+| Nine lines | .386 / .435 / .439 | 562 / 109,435 |
+| Keep heading | .970 / .987 / 1.003 | 712 / 136,583 |
+| Two paragraphs and a heading | 1.010 / 1.026 / 1.033 | 811 / 250,756 |

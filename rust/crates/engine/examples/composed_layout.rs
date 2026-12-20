@@ -70,7 +70,7 @@ fn view(doc: &Snapshot) -> Value {
                         lines.push(json!([l.line.text.as_ref(),range.start,range.end,rect(b),b.y+l.exchange_baseline(doc.fonts()),l.line.hyphenated]));
                     }
                 }
-                let span=doc.frame_source(p.index,&frame.name);
+                let span=doc.exchange_frame_source(p.index,&frame.name);
                 json!({"name":frame.name.as_ref(),"id":frame.id.as_ref(),"rect":rect(axes.bounds(frame.rect)),"configPath":frame.config_path.as_ref(),
                     "rotate":rotate,"layer":frame.layer,"scale":frame.scale,"overflowPx":frame.overflow,"styleId":frame.style.as_deref(),
                     "continuedFrom":frame.continued_from.as_deref(),"continuesTo":frame.continues_to.as_deref(),

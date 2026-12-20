@@ -504,6 +504,7 @@ impl Ink {
             rtl,
             offset,
             alignment,
+            measure: spec.width,
             natural: spec.natural,
             advance: pen,
             height,

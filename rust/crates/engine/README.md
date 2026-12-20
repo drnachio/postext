@@ -367,6 +367,19 @@ fn inspect_frames(project: &[u8], index: usize, pt: Point) -> Result<()> {
 }
 ```
 
+For a standalone frame the engine balances up to six columns using
+the allowed breaks in the measured content. A linked chain uses the
+whole width of each successive frame. The gap belongs to the story
+and scales with it. Padding stays in physical units. A continuation
+can leave an empty sender with a successor. Inspect the links before
+assuming that zero fragments means an empty manuscript.
+
+`frame_source` covers the source blocks even when one paragraph
+crosses multiple pages. `exchange_frame_source` preserves the 1.x
+child range convention for a columns group. An unfinished child can
+produce a zero-length or absent exchange interval. Individual
+`line_source` results remain available on every page.
+
 The stable address for a query is the snapshot, physical page and
 frame name. Generated IDs are local to the chapter and can change
 after source reordering. Resolve offsets on the snapshot where the

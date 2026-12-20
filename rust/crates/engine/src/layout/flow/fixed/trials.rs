@@ -78,6 +78,12 @@ impl Trials<'_, '_> {
             let format = &mut input.formats[k];
             let f = &template.frames()[k];
             let fit = &f["fit"];
+            let mode = format.body.writing;
+            let col = format.column(rects[k], 0);
+            let capacity = mode.depth(col);
+            if format.count > 1 && f["overflow"]["continueIn"] == "next-page" && !story.is_empty() {
+                format.deferred = super::fit::columns::deferred(story, format, capacity);
+            }
             if fit["shrinkText"] == false
                 || story.is_empty()
                 || budget == 0
@@ -85,11 +91,8 @@ impl Trials<'_, '_> {
             {
                 continue;
             }
-            let mode = format.body.writing;
-            let col = format.column(rects[k], 0);
-            let measure = mode.measure(col).max(1.);
-            let can_continue = super::fit::off_page(&input.source, f);
-            let capacity = mode.depth(col);
+            let measure = |scale| mode.measure(format.column_at(rects[k], 0, scale)).max(1.);
+            let can_continue = !format.deferred && super::fit::off_page(&input.source, f);
             let short = super::fit::excess(story, format, capacity) > 0.5;
             let whole = !short && divides(story);
             if !(short || whole) || (short && can_continue && fit["preferContinue"] != false) {
@@ -105,7 +108,7 @@ impl Trials<'_, '_> {
             let mut index = hi;
             loop {
                 let scale = candidates[index];
-                let candidate = self.try_width(story, measure / scale, job)?;
+                let candidate = self.try_width(story, measure(scale), job)?;
                 budget -= 1;
                 let fits = super::fit::excess(&candidate, format, capacity / scale) * scale <= 0.5
                     && (!whole || !divides(&candidate));
@@ -127,8 +130,8 @@ impl Trials<'_, '_> {
             }
             if let Some((scale, chosen)) = best {
                 *story = chosen;
+                format.measure = measure(scale);
                 format.scale = scale;
-                format.measure = measure / scale;
             }
         }
         Ok(())

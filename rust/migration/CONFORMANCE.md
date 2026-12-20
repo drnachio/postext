@@ -3606,3 +3606,22 @@ remaining comparisons in that report, and 3,827 with the original
 font names. The inner report improves from 213 to 198 differences
 across 17 cases. Exact body boxes rise to 100/170, cell boxes to
 55/59 and text boxes to 50/112. No expected file changed.
+
+### Subcolumns of a standalone frame (#2474)
+
+All 37 projections match, including 47 frame continuation links and
+line arrays. The suite exercises one to six columns, linked stories,
+minimum lines on either side, headings, automatic and fixed heights,
+right-to-left flow, scale, padding and a bounded retry for an empty
+sender. The tests in `fixed_columns.rs` also compare an incremental
+edit against a new session and check a 16-line selection across three
+sheets. A complete block span remains available for native queries
+when the 1.x group range contains only the synthetic opening fence.
+
+In the 61-document corpus the differences fall from 3,827 to 3,731
+with the supplied font names and from 2,318 to 1,944 with explicit
+aliases. The number of completely matching projections stays at 25
+and 28. No check kind gains a difference in any document. The inner
+comparison now has 58 open differences across 15 cases. Exact body
+rectangles rise from 100 to 144 of 170 and field rectangles and
+baselines from 50 to 98 of 112. Cell rectangles remain at 55/59.

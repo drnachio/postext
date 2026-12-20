@@ -76,12 +76,26 @@ impl Prepared {
         let page = design::page_style(plan.styles, &assignment.template);
         page.validate()?;
         let boxes = design::boxes(&page, &assignment.template, at, plan.styles.body.text.size, &[]);
+        // Only a standalone frame wraps its story in a columns group.
+        // A linked chain uses the full width of each successive frame.
+        let mut linked = vec![false; boxes.len()];
+        if assignment.template.frames().iter().any(|f| f["columns"].as_f64().is_some_and(|n| n > 1.)) {
+            for story in &assignment.stories {
+                let chain = assignment.template.chain(&story.head);
+                if chain.len() > 1 {
+                    for k in chain {
+                        linked[k] = true;
+                    }
+                }
+            }
+        }
         let formats = assignment
             .template
             .frames()
             .iter()
             .zip(boxes)
-            .map(|(f, r)| Format::read(plan.styles, f, r))
+            .zip(linked)
+            .map(|((f, r), linked)| Format::read(plan.styles, f, r, linked))
             .collect::<Result<Vec<_>>>()?;
         let mut owners = vec![None; source.blocks.len()];
         for (i, story) in assignment.stories.iter().enumerate() {

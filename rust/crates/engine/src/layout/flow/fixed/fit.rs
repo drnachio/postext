@@ -8,6 +8,7 @@ use crate::{ComposedFrame, Paragraph, PlacedLine, vdt::LineRole};
 use std::collections::BTreeMap;
 use std::ops::Range;
 use std::sync::Arc;
+pub(super) mod columns;
 mod cut;
 
 pub(super) const EPS: f64 = 0.01;
@@ -77,10 +78,16 @@ fn natural(story: &[Item]) -> f64 {
     total
 }
 
-fn fill(story: &[Item], at: &mut Cursor, limit: f64, force: bool, child_min: usize) -> Contents {
+fn range(story: &[Item], mut from: Cursor, until: Cursor) -> Contents {
+    fill(story, &mut from, until, f64::INFINITY, true, 1)
+}
+
+fn fill(story: &[Item], at: &mut Cursor, until: Cursor, limit: f64, force: bool, child_min: usize) -> Contents {
     let mut out = Contents::default();
     let mut after = 0.;
-    while let Some(item) = story.get(at.item) {
+    while *at != until
+        && let Some(item) = story.get(at.item)
+    {
         if let Content::Control(control) = &item.content {
             at.item += 1;
             match control {
@@ -90,7 +97,7 @@ fn fill(story: &[Item], at: &mut Cursor, limit: f64, force: bool, child_min: usi
             }
             continue;
         }
-        let end = count(item);
+        let end = if at.item == until.item { until.line } else { count(item) };
         if at.line == end {
             at.item += 1;
             at.line = 0;
@@ -126,7 +133,7 @@ fn fill(story: &[Item], at: &mut Cursor, limit: f64, force: bool, child_min: usi
         }
         out.pieces.push(Piece { item: at.item, lines: at.line..stop, y, height });
         out.used = y + height;
-        if stop < end {
+        if stop < end || at.item == until.item {
             at.line = stop;
             break;
         }
@@ -141,11 +148,7 @@ pub(super) fn excess(story: &[Item], format: &super::Format, capacity: f64) -> f
     if format.count == 1 {
         return (natural(story) - capacity).max(0.);
     }
-    let mut at = Cursor::default();
-    for _ in 1..format.count {
-        fill(story, &mut at, capacity, false, format.child_min);
-    }
-    (fill(story, &mut at, capacity, true, format.child_min).used - capacity).max(0.)
+    (columns::height(story, format) - capacity).max(0.)
 }
 fn id(source: &Prepared, k: usize, continuation: usize) -> Arc<str> {
     let name = source.plan.template.frames()[k]["name"].as_str().unwrap_or_default();
@@ -171,6 +174,56 @@ fn turn(r: Rect, angle: f64) -> Transform {
 
 fn empty(n: usize) -> Vec<BoxContent> {
     (0..n).map(|_| BoxContent::default()).collect()
+}
+
+impl BoxContent {
+    fn used(&self) -> f64 {
+        self.columns.iter().map(|c| c.used).fold(0., f64::max)
+    }
+    fn place(
+        &mut self,
+        story: &[Item],
+        at: &mut Cursor,
+        format: &super::Format,
+        room: f64,
+        force: bool,
+        settings: &serde_json::Value,
+    ) {
+        if format.count > 1 {
+            self.columns = columns::place(story, at, format, room, force);
+        } else {
+            let from = *at;
+            let end = Cursor { item: story.len(), line: 0 };
+            let mut laid = fill(story, at, end, room, force, format.child_min);
+            if !force {
+                laid.guard(story, from, at, format.min_lines, settings);
+            }
+            self.columns.clear();
+            self.columns.push(laid);
+        }
+    }
+    fn marks(&mut self, top: Option<Paragraph>, bottom: Option<Paragraph>) {
+        if !self.columns.iter().any(|c| !c.pieces.is_empty()) {
+            return;
+        }
+        let y = self.used();
+        if let Some(mark) = bottom {
+            self.columns[0].used = y + mark.depth;
+            self.columns[0].marks.push((y, mark));
+        }
+        if let Some(mark) = top {
+            for laid in &mut self.columns {
+                for part in &mut laid.pieces {
+                    part.y += mark.depth;
+                }
+                for (offset, _) in &mut laid.marks {
+                    *offset += mark.depth;
+                }
+                laid.used += mark.depth;
+            }
+            self.columns[0].marks.insert(0, (0., mark));
+        }
+    }
 }
 
 fn collect(
@@ -209,6 +262,19 @@ fn collect(
             leaves.push(empty(rects.len()));
         }
         let mut prev = None::<(usize, usize)>;
+        if let [k] = chain[..]
+            && input.formats[k].deferred
+        {
+            if leaf + 1 >= geometry.max_pages {
+                return Err(Error::Limit("pages"));
+            }
+            prev = Some((leaf, k));
+            leaves[leaf][k].story = Some(s);
+            leaf += 1;
+            if leaf == leaves.len() {
+                leaves.push(empty(rects.len()));
+            }
+        }
         'story: loop {
             job.cancel.check()?;
             let first = at;
@@ -218,16 +284,11 @@ fn collect(
                 }
                 let f = &design.frames()[k];
                 let end = p + 1 == chain.len();
-                let next_page = end && (origin.is_some() || off_page(&input.source, f));
+                let next_page = end && !input.formats[k].deferred && (origin.is_some() || off_page(&input.source, f));
                 let mut seat = None;
                 let format = &input.formats[k];
                 let mode = format.body.writing;
                 let capacity = mode.depth(format.column(rects[k], 0));
-                let mut limit = capacity;
-                if format.count > 1 {
-                    let grid = format.body.text.leading.max(1.);
-                    limit = capacity.min((natural(story) / format.count as f64 / grid - 1e-8).ceil() * grid);
-                }
                 let mut content = BoxContent { story: Some(s), ..BoxContent::default() };
                 let came = origin.filter(|_| leaf == arrived && p == 0);
                 if let Some(c) = came {
@@ -235,94 +296,70 @@ fn collect(
                     content.from_chapter = (c.chapter != input.chapter).then_some(c.chapter);
                 }
                 let start = at;
-                for column in 0..format.count {
-                    let last = column + 1 == format.count;
-                    let force = end && !next_page && last;
-                    let top = if (came.is_some() || leaf > 0) && start == first && column == 0 {
-                        trials.as_deref_mut().ok_or(Error::InvalidPosition)?.mark(
-                            geometry.styles,
-                            format,
-                            f,
-                            true,
-                            came.map_or(input.at + leaf, |c| c.page + 1),
-                            came.and_then(|c| c.mark.as_deref()),
-                        )?
-                    } else {
-                        None
-                    };
-                    let inset = top.as_ref().map_or(0., |p| p.depth);
-                    let before = at;
-                    let space = if last { capacity } else { limit };
-                    let mut laid = fill(story, &mut at, space - inset, force, format.child_min);
-                    if !force && last {
-                        laid.guard(story, before, &mut at, format.min_lines, &geometry.styles.settings);
+                let force = end && !next_page;
+                let settings = &geometry.styles.settings;
+                let top = if (came.is_some() || leaf > 0) && start == first {
+                    trials.as_deref_mut().ok_or(Error::InvalidPosition)?.mark(
+                        geometry.styles,
+                        format,
+                        f,
+                        true,
+                        came.map_or(input.at + leaf, |c| c.page + 1),
+                        came.and_then(|c| c.mark.as_deref()),
+                    )?
+                } else {
+                    None
+                };
+                let inset = top.as_ref().map_or(0., |p| p.depth);
+                content.place(story, &mut at, format, capacity - inset, force, settings);
+                let mut bottom = None;
+                if next_page
+                    && at.item < story.len()
+                    && let Some((target, goal)) =
+                        f["overflow"]["continueIn"].as_str().and_then(|rule| input.source.jump(rule))
+                {
+                    let name = f["name"].as_str().unwrap_or_default();
+                    seat = trials.as_deref_mut().ok_or(Error::InvalidPosition)?.reserve(
+                        input,
+                        (&target, goal.as_deref()),
+                        &meta.head,
+                        name,
+                        job,
+                    )?;
+                    if seat.is_none() {
+                        diagnostics.push(
+                            Diagnostic::warning(
+                                "continueTargetMissing",
+                                format!("Frame {name} has no later page named {target}"),
+                            )
+                            .at(input.source.fence.range),
+                        );
                     }
-                    if next_page
-                        && last
-                        && at.item < story.len()
-                        && let Some((target, goal)) =
-                            f["overflow"]["continueIn"].as_str().and_then(|rule| input.source.jump(rule))
-                    {
-                        let name = f["name"].as_str().unwrap_or_default();
-                        seat = trials.as_deref_mut().ok_or(Error::InvalidPosition)?.reserve(
-                            input,
-                            (&target, goal.as_deref()),
-                            &meta.head,
-                            name,
-                            job,
-                        )?;
-                        if seat.is_none() {
-                            diagnostics.push(
-                                Diagnostic::warning(
-                                    "continueTargetMissing",
-                                    format!("Frame {name} has no later page named {target}"),
-                                )
-                                .at(input.source.fence.range),
-                            );
-                        }
-                    }
-                    if next_page
-                        && last
-                        && at.item < story.len()
-                        && let Some(mark) = trials.as_deref_mut().ok_or(Error::InvalidPosition)?.mark(
-                            geometry.styles,
-                            format,
-                            f,
-                            false,
-                            seat.as_ref().map_or(input.at + leaf + 2, |to| to.page + 1),
-                            None,
-                        )?
-                    {
-                        if laid.used + inset + mark.depth > space + EPS {
-                            at = before;
-                            laid = fill(story, &mut at, space - inset - mark.depth, false, format.child_min);
-                            laid.guard(story, before, &mut at, format.min_lines, &geometry.styles.settings);
-                        }
-                        if !laid.pieces.is_empty() {
-                            let y = inset + laid.used;
-                            laid.used += mark.depth;
-                            laid.marks.push((y, mark));
-                        }
-                    }
-                    if !laid.pieces.is_empty()
-                        && let Some(mark) = top
-                    {
-                        for part in &mut laid.pieces {
-                            part.y += inset
-                        }
-                        laid.used += inset;
-                        laid.marks.insert(0, (0., mark));
-                    }
-                    content.overflow = content.overflow.max((laid.used - capacity) * format.scale);
-                    content.columns.push(laid);
                 }
+                if next_page
+                    && at.item < story.len()
+                    && let Some(mark) = trials.as_deref_mut().ok_or(Error::InvalidPosition)?.mark(
+                        geometry.styles,
+                        format,
+                        f,
+                        false,
+                        seat.as_ref().map_or(input.at + leaf + 2, |to| to.page + 1),
+                        None,
+                    )?
+                {
+                    if content.used() + inset + mark.depth > capacity + EPS {
+                        at = start;
+                        content.place(story, &mut at, format, capacity - inset - mark.depth, false, settings);
+                    }
+                    bottom = Some(mark);
+                }
+                content.marks(top, bottom);
                 if next_page && seat.is_none() && first == at && at.item < story.len() {
                     // A non-splittable item larger than every slot must
                     // make progress and remain visible to preflight.
-                    let last = content.columns.last_mut().unwrap();
-                    *last = fill(story, &mut at, capacity, true, format.child_min);
-                    content.overflow = content.overflow.max((last.used - capacity) * format.scale);
+                    content.place(story, &mut at, format, capacity, true, settings);
                 }
+                content.overflow = (content.used() - capacity).max(0.) * format.scale;
                 if content.overflow > EPS {
                     let message = format!("{} exceeds its frame by {:.3} px", meta.head, content.overflow);
                     diagnostics.push(Diagnostic::warning("frame-overflow", message).at(input.source.fence.range));
@@ -462,7 +499,7 @@ impl SheetBuilder<'_> {
             let format = &input.formats[k];
             let angle = f["rotate"].as_f64().unwrap_or_default();
             let transform = turn(r, angle);
-            let scale = format.scale;
+            let scale = if empty_sender { 1. } else { format.scale };
             let content_transform =
                 Transform([scale, 0., 0., scale, (1. - scale) * r.x, (1. - scale) * r.y]).then(transform);
             let mut marks = vec![];
@@ -476,7 +513,7 @@ impl SheetBuilder<'_> {
                     && let Some(data) = content.columns.get(n)
                 {
                     used = data.used;
-                    let space = (mode.depth(bounds) - used).max(0.);
+                    let space = (mode.depth(bounds) - content.used()).max(0.);
                     let shift = match f["verticalAlign"].as_str() {
                         Some("middle") => space / 2.,
                         Some("bottom") => space,
@@ -612,7 +649,7 @@ pub(super) fn rectangles(input: &Prepared, geometry: &Geometry<'_>, stories: &[V
             } else {
                 style.padding.top + style.padding.bottom
             };
-            heights[k] = natural(story) / style.count as f64 + padding;
+            heights[k] = if style.count > 1 { columns::height(story, style) } else { natural(story) } + padding;
         }
     }
     design::boxes(&input.page, template, input.at, geometry.styles.body.text.size, &heights)

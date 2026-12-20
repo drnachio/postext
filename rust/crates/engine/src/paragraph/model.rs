@@ -146,6 +146,8 @@ pub struct Line {
     pub offset: f64,
     /// Additional physical offset from alignment, applied to all glyphs.
     pub alignment: f64,
+    /// Available inline measure after the paragraph indents, before alignment.
+    pub measure: f64,
     /// Measured advance before distributing extra word space.
     pub natural: f64,
     /// Final occupied inline extent.

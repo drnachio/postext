@@ -260,6 +260,33 @@ impl VisualDocument {
         let page = self.page(index)?.composed.as_ref()?;
         self.source_units(page.first, page.sources.get(key)?.clone())
     }
+    /// Source interval stored on a 1.x exchange frame. A columns group
+    /// advances past an original child only on its final line. Before
+    /// that, the opening wrapper has a zero-length source, and an
+    /// intermediate fragment with no complete child has no frame range.
+    /// Use [Self::frame_source] or [Self::line_source] for native editing.
+    pub fn exchange_frame_source(&self, index: usize, name: &str) -> Option<SourceRange> {
+        let mut range = self.frame_source(index, name)?;
+        let page = self.page(index)?;
+        let frame = page.composed.as_ref()?.frame(name)?;
+        if frame.columns.len() > 1
+            && let Some((next, successor)) = self.frame_successor(index, name)
+            && let Some(first) = next.frame_content(&successor.name)?.first()
+        {
+            let here = page.frame_content(name)?;
+            if here.last().is_some_and(|last| last.block == first.block) {
+                if let Some(full) = here.iter().rev().find(|f| f.block != first.block) {
+                    range.end = self.source(full.block)?.end;
+                } else if frame.continued_from.is_some() {
+                    return None;
+                } else {
+                    range.end = range.start;
+                }
+            }
+        }
+        Some(range)
+    }
+
     /// Covering interval of the original blocks in a named frame,
     /// including style delimiters and breaks in its story segment. For
     /// disjoint selections, visit the individual [Self::fragment_source]
