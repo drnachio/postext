@@ -1,33 +1,12 @@
 //! Run through rust/migration/measure-native.py. Cold and interactive
 //! measurements use the source and font set in migration/host.mjs.
-#[path = "support/allocations.rs"]
-mod allocations;
+#[path = "support/timings.rs"]
+mod timings;
 use postext_engine::{CancellationToken, Chapter, Document, Edit, Engine, FontDescriptor, Reflow, Snapshot, Stage};
 use serde_json::{Value, json};
-use std::collections::BTreeMap;
-use std::hint::black_box;
 use std::io::{self, Write};
 use std::time::Instant;
-
-#[derive(Default)]
-struct Recorder {
-    samples: BTreeMap<&'static str, Vec<f64>>,
-    requests: BTreeMap<&'static str, Vec<u64>>,
-    bytes: BTreeMap<&'static str, Vec<u64>>,
-}
-impl Recorder {
-    fn time<T>(&mut self, name: &'static str, f: impl FnOnce() -> T) -> T {
-        let start = allocations::totals();
-        let clock = Instant::now();
-        let result = black_box(f());
-        let ms = clock.elapsed().as_secs_f64() * 1000.0;
-        let end = allocations::totals();
-        self.samples.entry(name).or_default().push((ms * 1e6).round() / 1e6);
-        self.requests.entry(name).or_default().push(end.0 - start.0);
-        self.bytes.entry(name).or_default().push(end.1 - start.1);
-        result
-    }
-}
+use timings::Recorder;
 
 fn px(n: f64) -> i64 {
     (n * 100.0 + 0.5).floor() as i64

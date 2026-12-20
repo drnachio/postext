@@ -4,6 +4,8 @@
 //! delta + zigzag + LEB128 varint encoding for monotonic `sourceMap` / integer
 //! streams, and bulk IEEE-754 little-endian f64 packing.
 
+pub mod compact;
+
 /// 4-byte magic header `"PVDT"`.
 pub const PVDT_MAGIC: [u8; 4] = *b"PVDT";
 
@@ -47,7 +49,7 @@ pub fn vdt_verify_frame(frame: &[u8]) -> bool {
     }
     let flags = u16::from_le_bytes([frame[6], frame[7]]);
     let expected_payload_len = u32::from_le_bytes([frame[16], frame[17], frame[18], frame[19]]) as usize;
-    if PVDT_HEADER_LEN + expected_payload_len != frame.len() {
+    if expected_payload_len != frame.len() - PVDT_HEADER_LEN {
         return false;
     }
     if (flags & PVDT_FLAG_CHECKSUM) != 0 {
@@ -71,6 +73,40 @@ fn zigzag_decode(v: u32) -> i32 {
     ((v >> 1) as i32) ^ (-((v & 1) as i32))
 }
 
+fn put_uint(out: &mut Vec<u8>, mut x: u32) {
+    while x >= 0x80 {
+        out.push((x as u8 & 0x7f) | 0x80);
+        x >>= 7;
+    }
+    out.push(x as u8);
+}
+
+fn take_uint(input: &[u8], pos: &mut usize) -> Option<u32> {
+    let mut x = 0;
+    for shift in [0, 7, 14, 21, 28] {
+        let b = *input.get(*pos)?;
+        *pos += 1;
+        if shift == 28 && b > 0x0f {
+            return None;
+        }
+        x |= ((b & 0x7f) as u32) << shift;
+        if b & 0x80 == 0 {
+            return Some(x);
+        }
+    }
+    None
+}
+
+fn put_delta(out: &mut Vec<u8>, prev: &mut i32, v: i32) {
+    put_uint(out, zigzag_encode(v.wrapping_sub(*prev)));
+    *prev = v;
+}
+
+fn take_delta(input: &[u8], pos: &mut usize, prev: &mut i32) -> Option<i32> {
+    *prev = prev.wrapping_add(zigzag_decode(take_uint(input, pos)?));
+    Some(*prev)
+}
+
 /// Encodes a slice of `i32` values (such as `sourceMap` offsets) using delta +
 /// zigzag + unsigned LEB128 varints into `out`.
 pub fn vdt_delta_encode_i32(input: &[i32], out: &mut Vec<u8>) {
@@ -78,14 +114,7 @@ pub fn vdt_delta_encode_i32(input: &[i32], out: &mut Vec<u8>) {
     out.reserve(input.len() + input.len() / 4);
     let mut prev: i32 = 0;
     for &v in input {
-        let delta = v.wrapping_sub(prev);
-        prev = v;
-        let mut z = zigzag_encode(delta);
-        while z >= 0x80 {
-            out.push(((z as u8) & 0x7f) | 0x80);
-            z >>= 7;
-        }
-        out.push(z as u8);
+        put_delta(out, &mut prev, v);
     }
 }
 
@@ -93,27 +122,14 @@ pub fn vdt_delta_encode_i32(input: &[i32], out: &mut Vec<u8>) {
 /// Returns `true` if `count` values were cleanly decoded.
 pub fn vdt_delta_decode_i32(input: &[u8], count: usize, out: &mut Vec<i32>) -> bool {
     out.clear();
-    out.reserve(count);
+    if count > input.len() || out.try_reserve(count).is_err() {
+        return false;
+    }
     let mut pos = 0_usize;
     let mut prev: i32 = 0;
     for _ in 0..count {
-        let mut z: u32 = 0;
-        let mut shift: u32 = 0;
-        loop {
-            if pos >= input.len() || shift >= 35 {
-                return false;
-            }
-            let b = input[pos];
-            pos += 1;
-            z |= ((b & 0x7f) as u32) << shift;
-            if (b & 0x80) == 0 {
-                break;
-            }
-            shift += 7;
-        }
-        let delta = zigzag_decode(z);
-        prev = prev.wrapping_add(delta);
-        out.push(prev);
+        let Some(v) = take_delta(input, &mut pos, &mut prev) else { return false };
+        out.push(v);
     }
     true
 }

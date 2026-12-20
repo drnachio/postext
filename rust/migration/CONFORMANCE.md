@@ -2524,3 +2524,32 @@ and all 18 frames now re-encode identically. Byte fields decoded from
 a Node Buffer no longer alias it. At 5,000 pages the respective decode
 p50/p95/p99 were 72.731/90.071/92.861 and 71.646/91.187/96.166 ms.
 This addresses #2470 without changing the encoder or acceptance version.
+
+### Rust PVDT v1 interchange
+
+The [native probe](../crates/engine/examples/compact_probe.rs) opens
+the host's original binary, reads every one of 6,606 pages and 13,218
+blocks by index, and compares each to the corresponding full decode.
+It reconstructs all nine files byte for byte with both fresh storage and
+reused buffers. There is no JSON conversion or preserved raw payload
+in the writer. See the [reproduction steps](BENCHMARKS.md#native-pvdt-v1-archive-access).
+
+The reverse test adds a Rust-only extension to the edge document.
+The [host reader](compact-read.mjs) checks the resulting values,
+constructs the expected extension independently, writes it with the
+public 1.x writer and compares the bytes. Both [WASM](results/compact/check-wasm.json)
+and [N-API](results/compact/check-native.json) host selections recover
+all nine inputs and the same new 16,823-byte document. This tests the
+actual JavaScript reader and writer with each kernel selected. It does
+not measure transporting an entire archive through the session ABI.
+
+Run `cargo test --locked -p postext-layout --test compact` from Rust.
+The committed [edge fixture](../crates/layout/tests/data/edge.pvdt)
+comes from the unmodified host and has the digest recorded in both
+baseline manifests. The suite covers every truncated prefix, malformed
+sections, invalid lengths and deltas, duplicate fields, nesting and
+allocation limits, mutation cases and generated numeric trees. A
+well-formed value stream can still lack document fields. Callers need
+to validate the document schema at their own boundary. Interchange of
+existing archives and composition of a new 1.x-compatible VDT remain
+separate acceptance tests for #2445.

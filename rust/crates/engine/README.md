@@ -222,6 +222,51 @@ a source representation. Full placement of notes, diagrams, equations,
 scores and some custom layouts is under development. The migration
 conformance report lists the exact fields and projects compared.
 
+## Read a PVDT v1 archive
+
+A renderer with a saved Postext compact document can open its byte
+slice in memory. Keep the slice alive while using the frame or any
+decoded value. Page and block indexes are zero-based, in wire order.
+
+```rust
+use postext_engine::vdt::compact::{Encoder, Error, Frame, Value};
+
+fn read_archive(bytes: &[u8]) -> Result<Vec<u8>, Error> {
+    let frame = Frame::open(bytes)?;
+    let mut page = Value::Undefined;
+    for n in 0..frame.page_count().min(3) {
+        if frame.page_into(n, &mut page)? {
+            println!("{:?}", page.get("width").and_then(Value::as_number));
+        }
+    }
+    if let Some(first) = frame.block(0)? {
+        println!("{:?}", first.get("type"));
+    }
+    let mut doc = frame.root()?;
+    if let Some(status) = doc.get_mut("_reviewed") {
+        *status = Value::Bool(true);
+    }
+    let mut out = Vec::new();
+    Encoder::default().write(&doc, &mut out)?;
+    Ok(out)
+}
+```
+
+Opening validates the entire binary structure, including the checksum
+when present. A valid frame can contain extension fields or a different
+object shape. Check the fields you need before using them. Retain the
+index for small reads, and use `field`, `page_into` or `block_into` to
+avoid expanding unrelated arrays. Use `Frame::open_with_limits` to set
+budgets. Reading the entire tree may need a higher allocation budget
+than opening an index. For repeated whole documents, `decode_into`
+reuses matching containers and `Encoder` reuses writer scratch space.
+The writer always emits checksummed v1, in JavaScript property order.
+
+Archive values preserve types such as own undefined properties and
+byte fields. Use the typed `Snapshot` above for new composition, source
+editing and hit testing. The archive API does not project new snapshots
+onto every historical field or turn an archive into editable source.
+
 ## Edit a revision
 
 ```rust

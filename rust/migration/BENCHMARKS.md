@@ -2979,3 +2979,62 @@ byte view for the Node Buffer input in `edge`. See
 sample has 10,000 blocks, 25,637 interned strings, 675,105 f64s and
 957,786 delta integers. Peak process RSS including verification was
 1,129,056 KiB (WASM) and 1,123,856 KiB (add-on).
+
+### Native PVDT v1 archive access
+
+Run the host capture above first, using a fresh destination for each
+backend. The measurement harness requires both reference manifests to
+agree with the input bytes. On the reference M4 use Rust 1.99.0 release
+and Python 3.14. The driver monitors a separate executable per fixture
+with an empty PATH. It needs POSIX wait4, ps and Python 3.11 or later.
+Neither Python nor the host codec is linked into that executable.
+
+```sh
+(cd rust && cargo build --locked --release -p postext-engine --example compact_probe)
+for mode in fresh reuse; do
+  extra=""
+  if [ "$mode" = reuse ]; then extra=--reuse; fi
+  python3 rust/migration/measure-compact.py "$frames" "$results/$mode" $extra
+  for kernel in wasm native; do
+    POSTEXT_ENGINE="$kernel" POSTEXT_THREADS=1 \
+      node rust/migration/compact-read.mjs "$results/$mode"
+  done
+done
+```
+
+`frames` names either folder of nine host-produced .pvdt files.
+`results` must exist without either child directory. Each row has
+101 observations including the first allocation. The sample includes
+the call and allocation requests, excluding destruction of the returned
+object, comparison, file I/O and process launch. Open verifies and
+scans a complete frame and builds a directory. Page and block read one
+item three quarters through that directory. Decode has no dependency
+on the directory and validates the input again. Encode rebuilds all
+streams and the checksum. These are **archive** operations, separate
+from composing a document or projecting a newly composed snapshot.
+
+| Pages | Index p50 / p95 / p99 ms | One page, µs | One block, µs | Full decode, ms | Encode, ms | RSS after index / process peak, MiB |
+| ---: | --- | --- | --- | --- | --- | --- |
+| 100 | 0.605 / 0.664 / 0.699 | 1.917 / 1.959 / 2.667 | 1.041 / 1.042 / 1.083 | 0.695 / 0.723 / 0.779 | 1.124 / 1.157 / 1.190 | 2.4 / 6.5 |
+| 500 | 2.912 / 3.002 / 3.183 | 1.958 / 2.000 / 3.000 | 1.041 / 1.083 / 1.583 | 3.396 / 3.472 / 4.491 | 5.416 / 5.540 / 5.692 | 3.5 / 23.0 |
+| 1,000 | 5.800 / 5.911 / 5.942 | 2.208 / 2.292 / 2.667 | 1.167 / 1.209 / 1.333 | 6.826 / 7.186 / 7.949 | 10.894 / 11.275 / 11.746 | 5.0 / 42.2 |
+| 5,000 | 29.048 / 29.450 / 29.577 | 1.958 / 2.000 / 2.500 | 1.041 / 1.084 / 1.125 | 34.641 / 36.223 / 47.212 | 54.918 / 57.868 / 64.604 | 16.5 / 186.0 |
+
+The table uses [reusable storage](results/compact/reuse-rust.json).
+The [same executable with fresh outputs](results/compact/fresh-rust.json)
+took 42.896 / 44.423 / 47.343 ms to decode and 57.687 / 59.179 / 64.021 ms
+to encode the largest frame. Reusing the buffers improved the medians
+but left similar tails. Peak RSS over the full 101 repeated operations
+fell from 746.8 to 186.0 MiB. The OS high-water mark includes allocator
+behavior and the final correctness pass. It is not a live-heap measure.
+The release probe with instrumentation was 534,304 bytes.
+
+On the first decode of that frame both modes request 127,200,100 bytes
+in 495,457 calls. The next decode into the same tree requests 1,071,820
+bytes in nine calls. Encoding goes from 112 requests for 80,469,058
+bytes to one for 819,208. The first page and block use 57 and 30
+allocations. The second read of each using the same output needs zero.
+Changes to the object shape or string count can grow the buffers again.
+For provenance the [first experimental reader](results/compact/first-rust.json)
+was measured before introducing reusable storage. Use the paired runs
+of the current executable above for reproducible comparisons.
