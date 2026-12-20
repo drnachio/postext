@@ -4613,3 +4613,31 @@ The corrections are in the ten editions of the children's textbook.
 sequences agree, up from 755. The named-font run retains 33 matches
 and the additional object projection retains 50. The remaining
 contents rows and vertical geometry require independent work.
+
+### Styles and repeated frames in retained sessions (#2492, #2493)
+
+The [session controls](composed/session-boxes.mjs) add 46 repeated
+layouts and 54 inheritance cases. They check source intervals,
+frame bounds, scale and overflow against 1.x. A missing parent
+or cycle also has to report the original code, offending value,
+pointer and suggestion when present. Two edits change only the
+second occurrence. Both resulting sheets and their fragments
+match fresh compositions.
+
+From `rust/migration` use the two original dual-host captures,
+each containing `wasm` and `native` directories. The extraction
+requires the original digests, including declaration results.
+Write to a fresh directory, then run the
+[session replay](session-diff.mjs) with `--browser --idml-import`.
+
+```sh
+python3 -B composed/session-records.py --boxes "$refit" "$inherit" "$out/session-boxes.ndjson"
+cmp "$out/session-boxes.ndjson" baseline/composed/session-boxes.ndjson
+```
+
+At `ebacb44a4` the Node addon, standalone WASM, Python shared
+library, Chromium and Web Worker agree across 752 sessions,
+6,525 replies and 3,615,719 binary output bytes per host. The
+Python integration suite passes 46 tests. Both original kernel
+hosts pass the 226 selected TypeScript tests. The C example opens
+a two-chapter archive with an empty executable search path.

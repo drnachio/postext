@@ -1,6 +1,7 @@
 // The control files keep the original 1.x fields separate from the
 // complete protocol replies. Recreate them with session-records.py.
 import {strict as assert} from 'node:assert';
+import {boxCases} from './session-boxes.mjs';
 import {cases as placements} from './modular.mjs';
 import {cases as folios} from './pagemarks.mjs';
 import {cases as terminals} from './terminal.mjs';
@@ -110,6 +111,7 @@ export function frameCases(cases,data,fixture){
   data.frameItalic=fixture('packages/postext-cli/fonts/EBGaramond-400i.ttf');
   const checks=[];
   terminalCases(cases,data,fixture,checks);
+  boxCases(cases,data,fixture,checks);
   for(const {suite,key,pages} of controls){
     const name=suite+'-'+key;
     assert.ok(!Object.hasOwn(cases,name),name);
