@@ -277,6 +277,15 @@ impl ComposedPage {
     pub fn modules(&self) -> impl DoubleEndedIterator<Item = &ComposedModule> {
         self.modules.iter().flat_map(|m| m.iter())
     }
+    /// Only instances assigned to this sheet, in source order. The
+    /// returned slice excludes the unplaced suffix on a continuation.
+    pub fn placed_modules(&self) -> &[ComposedModule] {
+        self.modules.as_ref().map_or(&[], |m| &m.placed)
+    }
+    /// Number of later instances still waiting for a row. Constant time.
+    pub fn pending_module_count(&self) -> usize {
+        self.modules.as_ref().map_or(0, |m| m.source.definitions.len() - m.first - m.placed.len())
+    }
     /// Find a scoped instance without scanning frames or matching prefixes.
     pub fn module(&self, name: &str) -> Option<&ComposedModule> {
         let view = self.modules.as_ref()?;

@@ -61,6 +61,11 @@ def first_page(library_path, book_bytes):
         return session.page(0, glyphs=True), session.export("html")
 ```
 
+When `session.capabilities().get("composedModules")` is true, call
+`session.module(0, "card[2]", revision=session.revision)` to read
+an instance and its source coordinates. An unknown name returns
+`None`. A waiting module returns a record with `rect` set to `None`.
+
 Call `session.capabilities()["manuscriptFormats"]` to discover outputs
 available before composition. For example, `session.export("bits",
 scholarly={"package": "zip"})` returns the complete archive. For XML,

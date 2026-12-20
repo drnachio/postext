@@ -43,6 +43,11 @@ async function firstPage(module: WebAssembly.Module, book: Uint8Array) {
 }
 ```
 
+When `session.capabilities().composedModules` is true,
+`session.module(0, 'card[2]', session.revision)` returns one module
+and its source coordinates. A pending instance has no rectangle.
+See [module and mark geometry](https://github.com/drnachio/postext/blob/develop/rust/crates/session/README.md#read-an-instance-or-continuation-mark).
+
 If `session.capabilities().idmlImport` is true, use
 `session.idmlMembers(bytes)` to list a delivery and
 `session.openIdml(bytes, { document: 'Shop/Title.idml' })` to open a

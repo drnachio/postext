@@ -200,6 +200,7 @@ source geometry, including visual reordering.
 | `file`, `open` | Stage a virtual file under `name`. Open once using `kind` of `project`, `bundle`, `markdown` or optional `idml`. ZIP bundles and Markdown payloads are detected automatically. Optional `locale` and `config` select the edition and base configuration |
 | `compose`, `summary` | Compose or inspect the retained revision. Return work counters, page and spread counts without walking the entire VDT |
 | `spread`, `page`, `fragment`, `line` | Supply the corresponding indexes and any enclosing page and fragment. Set `glyphs: true` for positioned glyphs and runs |
+| `module` | Supply `page`, `name` and optionally `revision` to find a placed or waiting instance |
 | `equation` | Supply `page`, `fragment`, `line`, `run` and optionally `revision`. Returns the retained equation and its presentation MathML |
 | `block`, `target`, `fonts` | Resolve `chapter` and `block` to source and placements, a destination `key` to a target, or fetch face descriptors |
 | `hit`, `nearest` | Query `page`, `x`, `y` for an element or the closest text caret |
@@ -331,6 +332,40 @@ or a caret. Apply the visible frame's translation to draw its
 caret. A run's `chip.kind` distinguishes a label from a swatch.
 These fields are additive in protocol 1. Consumers of older modules
 should allow absent frame metadata and chip kinds.
+
+### Read an instance or continuation mark
+
+Check `capabilities().composedModules` when a client may load older
+protocol 1 builds. On a composed page, `modules` lists only the
+instances assigned to this sheet. `pendingModules` counts the ones
+waiting for a later row. Treat both fields as empty when absent.
+Ask for one instance by effective name using `module`. This works
+for a waiting row as well as a visible one. A name already consumed
+on a previous sheet returns null. A page outside the document returns
+`invalid-position`.
+
+```ts
+const card = session.module(pageIndex, 'card[2]', session.revision);
+if (card) {
+  console.log(card.source, card.attrSources.tab);
+  if (card.rect) console.log(card.rect);
+}
+```
+
+`source` spans the module fence and its contents. Attribute ranges
+exclude quotation marks. Each range gives the original chapter and
+both byte and UTF-16 offsets. `rect` is physical and page-local.
+`flowRect` is the logical rectangle of the design, shared across
+both sides of a spread. The two rectangles are null for a waiting
+instance. In Python the equivalent call is
+`session.module(page_index, "card[2]", revision=session.revision)`.
+
+On a frame, `markBoxes` groups the generated `marks` lines into
+incoming and outgoing notices. Each box gives an `incoming` flag,
+its original `bounds` and the half-open `lines` range. The final
+printed label can change the number of lines. Paint at the returned
+origins and baselines using the owner's `contentTransform` and any
+facing offset. These marks have no editable source range.
 
 ### Reading equations and tables
 

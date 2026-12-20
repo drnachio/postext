@@ -1,7 +1,9 @@
 //! A composed page borrows ink from at most one neighboring physical page.
 //! The caller can request just that frame's fragments when needed.
 use super::{block, line, mode, point, rect, source};
-use postext_engine::{ComposedFrame, ComposedPage, Error, Page, PathElement, Point, Result, Snapshot};
+use postext_engine::{
+    ComposedFrame, ComposedModule, ComposedPage, ContinuationMark, Error, Page, PathElement, Point, Result, Snapshot,
+};
 use serde_json::{Value, json};
 
 fn segment(element: &PathElement) -> Value {
@@ -14,7 +16,23 @@ fn segment(element: &PathElement) -> Value {
     }
 }
 
-fn frame(view: &Snapshot, page: &Page, here: &ComposedFrame, glyphs: bool) -> Result<Value> {
+pub(super) fn module(view: &Snapshot, page: usize, m: &ComposedModule) -> Value {
+    let attrs =
+        m.attrs.keys().filter_map(|k| Some((k.clone(), source(view.module_attribute(page, &m.name, k)?)))).collect();
+    json!({
+        "name": m.name.as_ref(),"template":m.template.as_ref(),"configPath":m.config_path.as_ref(),
+        "first":block(m.first),"last":block(m.last),"source":view.module_source(page,&m.name).map(source),
+        "rect":m.rect.map(rect),"flowRect":m.flow_rect.map(rect),"attrs":m.attrs.as_ref(),"attrSources":Value::Object(attrs)
+    })
+}
+
+fn frame(
+    view: &Snapshot,
+    page: &Page,
+    here: &ComposedFrame,
+    reservations: &[ContinuationMark],
+    glyphs: bool,
+) -> Result<Value> {
     let (owner, original) = if here.facing.is_some() {
         let (owner, original, _) = view.frame_owner(page.index, &here.name).ok_or(Error::InvalidPosition)?;
         (owner, original)
@@ -53,6 +71,16 @@ fn frame(view: &Snapshot, page: &Page, here: &ComposedFrame, glyphs: bool) -> Re
     }
     if !here.marks.is_empty() {
         item["marks"] = Value::Array(here.marks.iter().map(|l| line(view, None, l, glyphs)).collect());
+        item["markBoxes"] = Value::Array(
+            reservations
+                .iter()
+                .map(|m| {
+                    json!({
+                        "incoming":m.incoming,"lines":[m.lines.start,m.lines.end],"bounds":rect(m.bounds)
+                    })
+                })
+                .collect(),
+        );
     }
     Ok(item)
 }
@@ -71,6 +99,19 @@ pub(super) fn project(view: &Snapshot, page: &Page, sheet: &ComposedPage, glyphs
         .filter_map(|key| Some((key.clone(), source(view.page_attribute(page.index, key)?))))
         .collect();
     result["attrSources"] = Value::Object(ranges);
-    result["frames"] = Value::Array(sheet.frames.iter().map(|f| frame(view, page, f, glyphs)).collect::<Result<_>>()?);
+    let placed = sheet.placed_modules();
+    let pending = sheet.pending_module_count();
+    if !placed.is_empty() || pending != 0 {
+        result["modules"] = Value::Array(placed.iter().map(|m| module(view, page.index, m)).collect());
+        result["pendingModules"] = pending.into();
+    }
+    result["frames"] = Value::Array(
+        sheet
+            .frames
+            .iter()
+            .enumerate()
+            .map(|(i, f)| frame(view, page, f, sheet.continuation_marks(i), glyphs))
+            .collect::<Result<_>>()?,
+    );
     Ok(result)
 }

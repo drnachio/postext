@@ -292,3 +292,34 @@ def test_idml_members_and_editable_delivery_are_offline(library):
         with zipfile.ZipFile(io.BytesIO(s.bundle())) as result:
             assert result.read("resources/sea.png") == (assets / "sea.png").read_bytes()
             assert result.read("resources/lamp.png") == (assets / "lamp.png").read_bytes()
+
+
+def test_module_coordinates_are_available_in_the_current_revision(library):
+    settings = {
+        "pageTemplates": [
+            {"id": "p", "groups": [{"name": "cards", "kind": "stack", "modules": True}]},
+            {"id": "card", "role": "module", "frames": [{"name": "body"}]},
+        ],
+        "header": {"elements": []}, "footer": {"elements": []},
+        "bodyText": {"fontFamily": "EB Garamond"},
+    }
+    source = (
+        '::::page{template=p}\n:::module{template=card name="tree" tab="Ash 🌲"}\n'
+        ':::frame{slot=body}\nRiver.\n:::\n:::\n::::'
+    )
+    with library.session() as s:
+        assert s.capabilities()["composedModules"]
+        s.register_font(FONT.read_bytes(), family="EB Garamond")
+        s.open(source, config=settings)
+        assert s.compose()["pages"] == 1
+        tree = s.module(0, "tree", revision=0)
+        assert tree == s.page(0)["composed"]["modules"][0]
+        assert s.module(0, "missing") is None
+        assert tree["rect"][2] > 0
+        span = tree["attrSources"]["tab"]
+        s.edit(0, span["start"]["utf8"], span["end"]["utf8"], "Lime")
+        with pytest.raises(SessionError) as error:
+            s.module(0, "tree", revision=0)
+        assert error.value.code == "stale-revision"
+        assert s.module(0, "tree")["attrs"]["tab"] == "Lime"
+        assert tree["attrs"]["tab"] == "Ash 🌲"

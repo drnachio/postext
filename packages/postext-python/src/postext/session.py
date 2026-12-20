@@ -200,6 +200,12 @@ class Session:
         """Return one page. Glyph runs and positions are opt-in."""
         return self.request("page", page=index, glyphs=glyphs)
 
+    def module(self, page: int, name: str, *, revision: Optional[int] = None) -> Optional[Record]:
+        """Read a placed or waiting module by name, or None when absent."""
+        if revision is None:
+            return self.request("module", page=page, name=name)
+        return self.request("module", page=page, name=name, revision=revision)
+
     def hit(self, page: int, x: float, y: float) -> Optional[Record]:
         """Test the topmost object or line at a physical page point."""
         return self.request("hit", page=page, x=x, y=y)

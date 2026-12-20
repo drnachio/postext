@@ -668,3 +668,58 @@ fn task_geometry_is_available_without_a_glyph_dump_and_tracks_edits() {
     assert_eq!(tick.len(), 3);
     assert!((tick[2][0].as_f64().unwrap() - x - width * 0.78).abs() < 1e-6);
 }
+
+#[test]
+fn the_page_query_does_not_copy_the_unplaced_suffix() {
+    let px = |n: i32| json!({"unit":"px","value":n});
+    let settings = json!({
+        "pageTemplates":[{"id":"p","groups":[{"modules":true,"kind":"stack","name":"cards","gap":px(18),
+            "overflow":{"continueIn":"next-page"},
+            "placement":{"anchor":{"to":"container","edge":"top-left"},
+                "size":{"width":px(410),"height":px(21)}}}]},
+            {"id":"card","role":"module","frames":[{"name":"body"}]}],
+        "header":{"elements":[]},"footer":{"elements":[]},
+        "bodyText":{"fontFamily":"EB Garamond","fontSize":px(26),"lineHeight":px(32)}
+    });
+    let count = 16;
+    let mut src = String::from("::::page{template=p}\n");
+    for i in 1..=count {
+        src.push_str(&format!(
+            ":::module{{template=card tab=\"Tree 🌲 {i}\"}}\n:::frame{{slot=body}}\nRiver.\n:::\n:::\n\n"
+        ));
+    }
+    src.push_str("::::");
+    let mut h = Host::default();
+    assert_eq!(json(&mut h, json!({"op":"capabilities"}), &[])["composedModules"], true);
+    json(&mut h, json!({"op":"font","family":"EB Garamond"}), ROMAN);
+    json(&mut h, json!({"op":"open","config":settings}), src.as_bytes());
+    assert_eq!(json(&mut h, json!({"op":"compose"}), &[])["pages"], count);
+    let query = json!({"op":"module","name":"card[16]","page":0,"revision":0});
+    let pending = json(&mut h, query.clone(), &[]);
+    assert_eq!(pending["attrs"]["tab"], "Tree 🌲 16");
+    assert!(pending["rect"].is_null() && pending["flowRect"].is_null());
+    for page in 0..count {
+        let reply = call(&mut h, json!({"op":"page","page":page}), &[]);
+        assert_eq!(reply.status, JSON);
+        let data: Value = serde_json::from_slice(&reply.bytes).unwrap();
+        let sheet = &data["composed"];
+        assert_eq!(sheet["pendingModules"], count - page - 1);
+        let rows = sheet["modules"].as_array().unwrap();
+        assert_eq!(rows.len(), 1);
+        assert!(rows[0]["rect"].is_array());
+        let target = json(&mut h, json!({"op":"module","page":page,"name":"card[16]"}), &[]);
+        if page + 1 == count {
+            assert_eq!(target, rows[0]);
+            assert_eq!(target["attrSources"], pending["attrSources"]);
+        } else {
+            assert_eq!(target, pending);
+        }
+    }
+    assert!(json(&mut h, json!({"op":"module","page":1,"name":"card[1]"}), &[]).is_null());
+    err(call(&mut h, json!({"op":"module","page":count,"name":"card[16]"}), &[]), "invalid-position");
+    let at = src.find("Tree 🌲 16").unwrap();
+    json(&mut h, json!({"op":"edit","chapter":0,"start":at,"end":at+4,"revision":0,"unit":"utf8"}), b"Pine");
+    err(call(&mut h, query, &[]), "stale-revision");
+    let updated = json(&mut h, json!({"op":"module","page":0,"name":"card[16]","revision":1}), &[]);
+    assert_eq!(updated["attrs"]["tab"], "Pine 🌲 16");
+}

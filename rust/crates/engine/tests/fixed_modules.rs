@@ -148,6 +148,9 @@ fn an_unplaced_row_shares_its_source_until_the_turn_that_places_it() {
         let sheet = page.composed.as_ref().unwrap();
         assert_eq!(sheet.continuation, k);
         assert_eq!(sheet.modules().count(), items.len() - k);
+        assert_eq!(sheet.pending_module_count(), items.len() - k - 1);
+        assert_eq!(sheet.placed_modules().len(), 1);
+        assert!(std::ptr::eq(sheet.modules().next().unwrap(), &sheet.placed_modules()[0]));
         assert_eq!(sheet.frames.len(), 1);
         assert_eq!(sheet.frames[0].name.as_ref(), format!("a[{}].body", k + 1));
         assert_eq!(sheet.modules().next().unwrap().rect, Some(Rect::new(72., 88., 410., 21.)));

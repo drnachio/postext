@@ -2,7 +2,7 @@
 import type {
   SessionABI, Capabilities, CompactInfo, FontOptions, OpenOptions, DocumentInfo, Summary, Edit, Preview, Update, Line, Equation,
   IdmlMembers, IdmlOpenOptions, IdmlDocumentInfo,
-  Companion, SourceBlock, ReferenceTarget, SessionFont, Fragment, Page, Position, Affinity, Caret, Motion, Offset, Highlight, Hit, Diagnostic, Format, ExportOptions,
+  Companion, ComposedModule, SourceBlock, ReferenceTarget, SessionFont, Fragment, Page, Position, Affinity, Caret, Motion, Offset, Highlight, Hit, Diagnostic, Format, ExportOptions,
 } from './types.js';
 export type * from './types.js';
 
@@ -167,6 +167,10 @@ export class NativeSession {
   block(chapter: number, block: number) { return this.request<SourceBlock>('block', { chapter, block }); }
   target(key: string) { return this.request<ReferenceTarget | null>('target', { key }); }
   page(page: number, glyphs = false) { return this.request<Page>('page', { page, glyphs }); }
+  /** A placed or deferred module by effective name. Check capabilities().composedModules. */
+  module(page: number, name: string, revision?: number) {
+    return this.request<ComposedModule | null>('module', { page, name, revision });
+  }
   fragment(page: number, fragment: number, glyphs = false) {
     return this.request<Fragment>('fragment', { page, fragment, glyphs });
   }

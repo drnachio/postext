@@ -38,6 +38,8 @@ export interface Capabilities {
   compactVdt?: 1;
   /** True if this build can open IDML without a host converter. */
   idmlImport?: boolean;
+  /** Named module queries, placed modules and continuation mark reservations. */
+  composedModules?: boolean;
   version: number;
   /** Exposes equation runs and the targeted MathML operation. */
   equations?: boolean;
@@ -353,7 +355,26 @@ export interface ComposedFrame extends FrameAddress {
     label: Line | null;
     title: Line[];
   };
+  /** Generated lines in unscaled frame coordinates, without manuscript ranges. */
   marks?: Line[];
+  /** A reservation can hold more or fewer lines after the folio is known. */
+  markBoxes?: Array<{ incoming: boolean; lines: readonly [number, number]; bounds: Rect }>;
+}
+
+/** A reusable instance in a page template. Only a deferred instance lacks boxes. */
+export interface ComposedModule {
+  name: string;
+  template: string;
+  configPath: string;
+  first: Block;
+  last: Block;
+  source: SourceRange | null;
+  attrs: Record<string, string>;
+  attrSources: Record<string, SourceRange>;
+  /** Physical page coordinates, before clipping. */
+  rect: Rect | null;
+  /** Logical coordinates of the entire design, including both sides of a spread. */
+  flowRect: Rect | null;
 }
 
 export interface ComposedPage {
@@ -370,6 +391,10 @@ export interface ComposedPage {
   half: 0 | 1 | null;
   facingPage: number | null;
   frames: ComposedFrame[];
+  /** Assigned to this sheet. Query a later instance by name with session.module(). */
+  modules?: ComposedModule[];
+  /** Number of instances deferred to later sheets. */
+  pendingModules?: number;
   /** Indices in frames, back to front. */
   paintOrder: number[];
   /** Exchange order. Skip frames owned by another page when reading text. */

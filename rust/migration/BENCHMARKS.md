@@ -6175,3 +6175,26 @@ extracted by [session-records.py](composed/session-records.py) from
 the original `modular` and `pagemarks` paired runs. Supply their
 output directories and a new filename. Both hosts must pass all
 existing digest checks before any fields are extracted.
+
+### Projecting assigned modules and continuation reservations
+
+Repeat [the original measurement](#page-replies-for-modules-and-folios-2450)
+without `--baseline`. The [101 new samples](results/composed/session-page.ndjson)
+in ms p50/p95/p99 per host include the new fields. Page indices, page
+counts, document inputs and sampling boundaries are unchanged.
+
+| Control | WASM | Node addon | Payload bytes |
+|---|---|---|---|
+| Named module | 0.1255/0.1853/0.3083 | 0.0844/0.0909/0.1187 | 5986 |
+| First row turn | 0.1369/0.1587/0.2106 | 0.0976/0.1068/0.1246 | 7230 |
+| Nested modules | 0.1988/0.2086/0.2686 | 0.1428/0.1519/0.1669 | 10665 |
+| Sender on verso | 0.0714/0.0728/0.0794 | 0.0532/0.0542/0.0563 | 3976 |
+| Rewrapped number | 0.0723/0.0758/0.0900 | 0.0517/0.0525/0.0555 | 4198 |
+| Final receiver | 0.1353/0.2886/0.2985 | 0.0979/0.1018/0.1161 | 6993 |
+
+The nested reply grows by 1,568 bytes and its WASM median grows
+by 0.0284 ms. Marker boxes add 73 to 131 bytes in these examples.
+The probe excludes glyph arrays. A visible page with embedded glyphs,
+tables or images can have a much larger reply. The IDML-enabled
+release binaries occupy 12,050,165 bytes for WASM, 11,648,416
+for the Node addon and 11,225,936 for the C library.

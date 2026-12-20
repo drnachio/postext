@@ -10,6 +10,7 @@ import {spawnSync} from 'node:child_process';
 import {replay} from './session-cases.mjs';
 import {cases as boxes} from './containers.mjs';
 import {counterCases} from './composed/counter-cases.mjs';
+import {frameCases,checkFrameApi} from './composed/session-frames.mjs';
 
 const require=createRequire(new URL('../../packages/postext-cli/package.json',import.meta.url));
 const entry=pathToFileURL(require.resolve('postext/session'));
@@ -205,11 +206,13 @@ for (const {key,markdown,config:settings,pages} of folios){
     ...pages.map((_,page)=>[{op:'page',page}]),[{op:'diagnostics'}]];
 }
 const checkCounters=counterCases(cases,data,fixture);
+const checkFrames=frameCases(cases,data,fixture);
 const admission=flags.includes('--idml-import')?await import('./idml/session-cases.mjs'):null;
 admission?.addImports(data,cases,font,header);
 const suite={cases,inputs:Object.fromEntries(Object.entries(data).map(([k,v])=>[k,Buffer.from(v).toString('base64')]))};
 const reference=replay(addon,suite);
 checkCounters(reference);
+checkFrames(reference);
 for (const {key,pages,restarts,configWarnings,warnings} of folios){
   const records=reference['folio-'+key];
   assert.equal(records[2].pages,pages.length,key);
@@ -440,6 +443,7 @@ compare('Python',JSON.parse(python.stdout));
 assert.throws(()=>new SessionLibrary({}),e=>e.code==='version');
 for(const library of [web,addon]){
   admission?.checkImportApi(library,data);
+  checkFrameApi(library,face);
   const a=library.session(),b=library.session();
   try{
     a.open(book);b.registerFont(face,{family:'EB Garamond'});

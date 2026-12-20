@@ -4463,3 +4463,35 @@ The three larger frame projections still match 25, 42 and 33 of 61
 documents for the original, aliased and named registrations,
 respectively. The previous vertical spread, discretionary source
 range and task-face differences remain open.
+
+### Sessions with modules and printed folios
+
+The IDML-enabled [session suite](session-diff.mjs) queries 593
+sessions. The Node addon, standalone WASM under Node, Python through
+the shared library, Chromium and Web Worker agree on all 5,613
+replies and 3,615,719 binary output bytes per replay. The 112 new
+sessions add 1,035 replies. The [module and marker checks](composed/session-frames.mjs)
+first compare the reference adapter against the pinned 1.x fields,
+then the runner compares each adapter's entire reply against Node.
+
+- 51 module documents include 59 pages and 191 instance records
+  across the visible and pending windows. Look up each instance,
+  including deferred ones, by effective name. Check assigned rows,
+  logical boxes, attribute values and UTF-16 ranges. The byte ranges
+  must slice back to the corresponding Unicode value. Query a missing
+  name on every page, including a parity blank.
+- 61 continuation documents check final marker texts, owner links,
+  printed page labels, reserved slots, advances, baselines and source
+  exclusion. Only selected page requests include all glyph data.
+- The [protocol test](../crates/session/tests/protocol.rs) walks a
+  16-sheet stack. Each reply lists only one instance and a count.
+  A direct name lookup follows a pending card through placement,
+  then a stale revision is rejected after editing its attribute.
+  The [TypeScript and Python API](../crates/session/README.md#read-an-instance-or-continuation-mark)
+  keeps this lookup separate from loading further pages.
+
+The five-host replay checks the current session implementation.
+The longer 32-card trial exposed a separate 1.x difference at the
+continuation ceiling, tracked in [#2491](https://github.com/drnachio/postext/issues/2491).
+See the [page-call samples](BENCHMARKS.md#projecting-assigned-modules-and-continuation-reservations)
+for the cost of the new fields.

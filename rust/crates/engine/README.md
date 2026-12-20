@@ -417,7 +417,9 @@ page and can be an inferred name such as `card[2]`. It remains stable
 across a whole-row turn. A continuation starts at the first remaining
 instance. When a later sheet owns the row, the instance is still
 queryable with no rectangle. The snapshot shares its source record
-with other waiting sheets.
+with other waiting sheets. Use `placed_modules()` for just the
+assigned slice and `pending_module_count()` for the size of the
+remaining suffix. Both queries take constant time.
 
 ```rust
 use postext_engine::Snapshot;

@@ -268,6 +268,12 @@ pub fn query(view: &Snapshot, op: &str, v: &Value) -> Result<Value> {
                 "images":r.images.iter().map(|i|i.to_value()).collect::<Vec<_>>(),"diagnostics":diagnostics(&r.diagnostics)}))
         }
         "page"=>page(view,index(v,"page")?,glyphs),
+        "module"=>{
+            let page=index(v,"page")?;
+            let name=text(v,"name")?;
+            let sheet=view.page(page).ok_or(Error::InvalidPosition)?.composed.as_ref();
+            Ok(sheet.and_then(|s|s.module(name)).map_or(Value::Null,|m|composed::module(view,page,m)))
+        }
         "fragment"=>Ok(fragment(view,view.fragment(location(v)?).ok_or(Error::InvalidPosition)?,glyphs)),
         "equation"=>objects::semantic(view,v),
         "line"=>{
