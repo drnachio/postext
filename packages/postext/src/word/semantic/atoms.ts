@@ -6,6 +6,7 @@ import type { InlineSpan } from '../../parse/types.js';
 import type { WriterContext } from './context.js';
 import type { OutlineEntry } from '../../types.js';
 import { anchorRefLabel, anchorTargetsOf, findAnchorTarget, resourceRefId, type AnchorTarget, type AnchorTargets } from '../../pipeline/references/crossRefs.js';
+import { outlineLookup, resolveMathRefs } from '../../pipeline/text/statementNumbering.js';
 import { resourceRefLabel } from './engineNumbers.js';
 import { bookOutline } from './fields.js';
 import { wordBookmarkName } from './wml.js';
@@ -67,14 +68,25 @@ export function atomEnd(md: string, start: number, limit: number): number {
 
 const targetsOf = new WeakMap<readonly OutlineEntry[], AnchorTargets>();
 
+function bookTargets(ctx: WriterContext): AnchorTargets {
+  const outline = bookOutline(ctx);
+  let targets = targetsOf.get(outline);
+  if (!targets) targetsOf.set(outline, (targets = anchorTargetsOf(outline)));
+  return targets;
+}
+
+/** Resolve from the edition before converting a single equation. */
+export function equationText(ctx: WriterContext, tex: string): string {
+  if (!tex.includes('ref')) return tex;
+  const lookup = outlineLookup(bookTargets(ctx));
+  return lookup ? resolveMathRefs(tex, lookup) : tex;
+}
+
 /** The anchor a reference names (a heading's `{#id}`, an anchor set in
  *  the text), from the book's outline, as the engine finds it: with or
  *  without a pandoc-crossref prefix. */
 export function anchorTarget(ctx: WriterContext, id: string): AnchorTarget | undefined {
-  const outline = bookOutline(ctx);
-  let targets = targetsOf.get(outline);
-  if (!targets) targetsOf.set(outline, (targets = anchorTargetsOf(outline)));
-  return findAnchorTarget(targets, id);
+  return findAnchorTarget(bookTargets(ctx), id);
 }
 
 /** The text a `:ref` shows and the bookmark it links to: its own

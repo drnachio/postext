@@ -112,6 +112,15 @@ describe('semantic docx: text', () => {
     expect(e.frag('The heart beats here again.').map[8]).toBe(md.indexOf(':index') - 1);
   });
 
+  it('prints the book number in forward and backward references inside Office Math', async () => {
+    const md = 'See $\\eqref{x}$.\n\n$$x\\label{x}$$\n\n$$y=\\ref{x}$$';
+    const e = await exportDocx(md);
+    expect(exportProblems(e, [md])).toEqual([]);
+    expect(e.doc).not.toContain('???');
+    expect(e.doc).toMatch(/<m:t[^>]*>\(1\)<\/m:t>/);
+    expect(e.doc).toMatch(/<m:t[^>]*>1<\/m:t>/);
+  });
+
   it('writes maths as OMML atoms, and unconvertible maths as source', async () => {
     const md = 'Inline $x^2$ here.\n\n$$\n\\frac{a}{b}\n$$\n';
     const e = await exportDocx(md);

@@ -10,7 +10,7 @@ import type { InlineSpan } from '../../parse/types.js';
 import { resolveSwatchSpans } from '../../pipeline/resources/resourceLayout/refSpans.js';
 import { texToOmml } from '../ommlWrite/index.js';
 import { ommlHash } from '../anchors/ommlHash.js';
-import { atomEnd, chipText, refLabel } from './atoms.js';
+import { atomEnd, chipText, equationText, refLabel } from './atoms.js';
 import type { WriterContext } from './context.js';
 import { FragmentBuilder, OBJECT_CHAR } from './fragments.js';
 import { chipGlyph } from './prose/chips.js';
@@ -218,7 +218,7 @@ export function renderInline(ctx: WriterContext, s: InlineSource): { xml: string
       // At the size of the text around it. Fractions stay stacked, as
       // print sets them: a linear one loses its grouping and comes back
       // from an edit as a slash.
-      const omml = texToOmml(span.math.tex, false, { size: ctx.styles.styleSize(s.style) });
+      const omml = texToOmml(equationText(ctx, span.math.tex), false, { size: ctx.styles.styleSize(s.style) });
       if (omml) units.push({ kind: 'obj', p, xml: omml, fmt: base, text: OBJECT_CHAR, atom: { start, end, kind: 'math', hash: ommlHash(omml) } });
       else units.push(sourceUnit(s, p, start, end));
     } else if (span.footnote) {

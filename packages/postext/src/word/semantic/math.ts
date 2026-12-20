@@ -13,7 +13,7 @@ import { ommlHash } from '../anchors/ommlHash.js';
 import { blockId, type WriterContext } from './context.js';
 import { FragmentBuilder, OBJECT_CHAR } from './fragments.js';
 import { rawSdt } from './raw.js';
-import { anchorTarget } from './atoms.js';
+import { anchorTarget, equationText } from './atoms.js';
 import { namedBookmark } from './marks.js';
 import { STYLE } from './styles.js';
 import { escapeAttr } from '../xml.js';
@@ -48,7 +48,7 @@ function taggedTex(ctx: WriterContext, tex: string): string {
 export function renderDisplayMath(ctx: WriterContext, b: ContentBlock, start: number, end: number, widthTwips: number): string {
   // Every run at the equation paragraph's size (#1444), as inline maths
   // takes its text's: a run without one is set at the document's default.
-  const eq = b.tex !== undefined ? texToDisplayOmml(taggedTex(ctx, b.tex), { size: ctx.styles.styleSize(STYLE.math) }) : null;
+  const eq = b.tex !== undefined ? texToDisplayOmml(equationText(ctx, taggedTex(ctx, b.tex)), { size: ctx.styles.styleSize(STYLE.math) }) : null;
   if (!eq) return rawSdt(ctx, start, end, 'math');
   // Fragments are numbered in document order: the leading tab first.
   const lead = eq.tag === undefined ? '' : generated(ctx, '\t');
