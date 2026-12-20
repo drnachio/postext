@@ -126,6 +126,57 @@ and non-reentrant. Use a worker for long work. Revision guards prevent stale
 commits. They cannot interrupt a running call. The native Rust API exposes
 cooperative cancellation and progress while composing or exporting.
 
+### Retained compact archives
+
+A library reporting `compactVdt: 1` accepts a saved PVDT v1 document
+whether or not a source document is open. The archive has an independent
+lifetime. Opening validates the full frame and indexes the pages, blocks
+and fields. It requires the two top-level arrays. It does not interpret
+custom properties or verify every editorial reference. The archive keeps
+one private copy of the input because the request buffer is writable.
+Default compact budgets apply, including 256 MiB of input, 16,777,216
+logical values and nesting depth 96.
+
+```ts
+import type { NativeSession } from 'postext/session';
+import { decodeCompactValue } from 'postext';
+
+function savedPage(session: NativeSession, data: Uint8Array, page: number): unknown {
+  if (session.capabilities().compactVdt !== 1) throw Error('PVDT unavailable');
+  const { archive } = session.openCompact(data);
+  try {
+    return decodeCompactValue(session.compactPage(page, archive));
+  } finally {
+    session.closeCompact(archive);
+  }
+}
+```
+
+In Python call `info = session.open_compact(data)`, then
+`page = session.compact_page(0, info["archive"])` for the binary value.
+Release it with `session.close_compact(info["archive"])`. A new successful
+open replaces the previous archive. A failed one leaves it usable. The
+session-local archive number is required even for close. Check it on any
+delayed work. It is independent of the source revision. Closing the
+session also discards its archive.
+
+| Command | Arguments | Result |
+| --- | --- | --- |
+| `openCompact` | Raw document payload | JSON archive number, version, checksum flag, byte length, counts of pages, blocks, strings, floats and delta integers |
+| `compactInfo` | `archive` | The same statistics |
+| `compactPage`, `compactBlock` | `archive` and zero-based `page` or `block` | One PVDT v1 value with its own pools and checksum |
+| `compactField` | `archive`, `field` | One top-level PVDT v1 value, including extensions |
+| `compactDocument` | `archive` | Entire document rebuilt as checksummed PVDT v1 |
+| `closeCompact` | `archive` | JSON null |
+
+Use `decodeCompactVdt` for the rebuilt document and `decodeCompactValue`
+for a selection. The latter returns `unknown`. Check its shape before use.
+A page can reference blocks in the original document. Request those blocks
+with the same token. An expired token, absent entry or invalid archive
+returns the `archive` error code. Insufficient decode budget returns `limit`.
+The raw `postext/session` entry remains independent of the JavaScript
+document builder. Only the optional value decoder above imports `postext`.
+
 ### Requests
 
 All indexes start at zero. End positions are exclusive. A `position` contains

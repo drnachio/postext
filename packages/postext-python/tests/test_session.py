@@ -204,3 +204,34 @@ def test_retained_math_in_a_paragraph_and_in_a_table_projection(library):
             s.equation(0, 0, 0, run, revision=page["revision"])
         assert error.value.code == "stale-revision"
         assert s.equation(0, 0, 0, run)["tex"] == "x^2 + 2"
+
+def test_compact_archive_survives_independent_edits_and_rejects_stale_handles(library):
+    frozen = (ROOT / "rust/crates/layout/tests/data/edge.pvdt").read_bytes()
+    with library.session() as s:
+        assert s.capabilities()["compactVdt"] == 1
+        info = s.open_compact(frozen)
+        archive = info["archive"]
+        assert info["pages"] == 1 and info["blocks"] == 2
+        s.register_font(FONT.read_bytes(), family="EB Garamond")
+        s.open("A separate revision.")
+        s.compose()
+        s.edit(0, 0, 1, "The")
+        page = s.compact_page(0, archive)
+        block = s.compact_block(1, archive)
+        field = s.compact_field("_wire", archive)
+        for part in (page, block, field):
+            assert part.startswith(b"PVDT") and len(part) < len(frozen)
+        assert s.compact_info(archive) == info
+        with pytest.raises(SessionError, match="checksum"):
+            s.open_compact(frozen[:-1])
+        assert s.compact_document(archive) == frozen
+        new = s.open_compact(frozen)["archive"]
+        with pytest.raises(SessionError) as error:
+            s.close_compact(archive)
+        assert error.value.code == "archive"
+        assert s.compact_page(0, new) == page
+        s.close_compact(new)
+        with pytest.raises(SessionError):
+            s.compact_info(new)
+        assert s.summary()["revision"] == s.revision == 1
+    assert b"__proto__" in field

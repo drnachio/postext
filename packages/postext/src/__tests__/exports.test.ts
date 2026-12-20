@@ -837,6 +837,7 @@ describe("package exports", () => {
       "pageHeadingBlocks",
       "encodeCompactVdt",
       "decodeCompactVdt",
+      "decodeCompactValue",
       "verifyCompactVdt",
       "inspectCompactVdt",
       "verticalOrientation",

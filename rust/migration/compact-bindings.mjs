@@ -78,7 +78,7 @@ if(!baseline){
   for(const [name,{pi,bi,page,block}] of selected){
     const doc=p.decodeCompactVdt(readFileSync(join(frames,name+'.pvdt')));
     for(const [input,expected] of [[page,doc.pages[pi]],[block,doc.blocks[bi]]]){
-      assert.deepEqual(p.decodeCompactVdt(input),expected);
+      assert.deepEqual(p.decodeCompactValue(input),expected);
       assert.equal(sha(p.encodeCompactVdt(expected)),sha(input));
     }
   }

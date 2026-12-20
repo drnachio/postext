@@ -129,12 +129,21 @@ impl Host {
         {
             return Err(Error::Version("session protocol".into()));
         }
+        if op == "openCompact" {
+            return self.archive.open(payload);
+        }
         if !payload.is_empty() && !matches!(op, "font" | "file" | "open" | "edit" | "preview") {
             return Err(bad("unexpected binary data"));
         }
+        if matches!(
+            op,
+            "compactInfo" | "compactPage" | "compactBlock" | "compactField" | "compactDocument" | "closeCompact"
+        ) {
+            return self.archive.request(op, command);
+        }
         if op == "capabilities" {
             return Ok(Reply::json(
-                json!({"version":VERSION,"equations":true,"formats":output::formats(), "manuscriptFormats":output::manuscript_formats(),
+                json!({"version":VERSION,"equations":true,"compactVdt":1,"formats":output::formats(), "manuscriptFormats":output::manuscript_formats(),
                 "bundledFonts":cfg!(feature="bundled-fonts"),"pressProfiles":cfg!(feature="press-profiles"),
                 "maxInput":super::MAX_INPUT,"maxHeader":super::MAX_HEADER}),
             ));

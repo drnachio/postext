@@ -1,9 +1,11 @@
 import { describe, it, expect } from 'vitest';
+// @ts-expect-error -- Node's real Buffer is needed here, while the browser package omits @types/node.
 import { Buffer } from 'node:buffer';
 import { buildDocument } from '../../pipeline/index.js';
 import {
   encodeCompactVdt,
   decodeCompactVdt,
+  decodeCompactValue,
   verifyCompactVdt,
   inspectCompactVdt,
 } from '../../vdt/compact.js';
@@ -339,4 +341,14 @@ describe('compact VDT codec (PVDT v1)', () => {
     expect(vdtVerifyFrameWasm(frame)).toBe(true);
     expect(vdtHash64Wasm(frame, 16)).not.toBeNull();
   });
+});
+
+it('reads independent page, extension and scalar frames without assuming a document shape', () => {
+  const values = [{ index: 3, blocks: [0, 7] }, { ['__proto__']: undefined, bytes: new Uint8Array([0, 172]) },
+    undefined, null, -0, 'étude', [1, -3, 0, 1]];
+  for (const value of values) {
+    const bytes = encodeCompactVdt(value as unknown as VDTDocument);
+    expect(decodeCompactValue(bytes)).toStrictEqual(value);
+  }
+  expect(() => decodeCompactValue(new Uint8Array())).toThrow(/invalid/);
 });

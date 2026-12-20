@@ -60,7 +60,15 @@ data.tableManifest=JSON.stringify({
 });
 const equation={op:'equation',page:0,fragment:0,line:0,run:0,revision:0};
 const digit={...edit,start:data.equations.indexOf('1$'),end:data.equations.indexOf('1$')+1};
+data.archive=fixture('rust/crates/layout/tests/data/edge.pvdt');
+data.badArchive=data.archive.subarray(0,data.archive.length-1);
 const cases={
+  archive:[[{op:'openCompact'},'archive'],[{op:'compactPage',page:0,archive:1}],
+    [{op:'compactBlock',block:1,archive:1}],[{op:'compactField',field:'_wire',archive:1}],
+    [{op:'open'},'book'],compose,[{op:'openCompact'},'badArchive'],[{op:'compactInfo',archive:1}],
+    [{op:'compactDocument',archive:1}],[{op:'openCompact'},'archive'],[{op:'closeCompact',archive:1}],
+    [{op:'compactPage',page:0,archive:2}],[{op:'closeCompact',archive:2}],
+    [{op:'compactInfo',archive:2}],[{op:'summary'}]],
   tableObjects:[font,header,[{op:'file',name:'table.md'},'tableMd'],[{op:'file',name:'spot.png'},'spot'],
     [{op:'file',name:'preset.json'},'tableManifest'],[{op:'open',kind:'project'}],compose,first],
   equations:[font,header,[{op:'open',config},'equations'],compose,first,
@@ -129,6 +137,23 @@ for(const [id,markdown,settings] of citationPages){
 const suite={cases,inputs:Object.fromEntries(Object.entries(data).map(([k,v])=>[k,Buffer.from(v).toString('base64')]))};
 const reference=replay(addon,suite);
 const decode=item=>Buffer.from(item.base64,'base64');
+assert.equal(reference.archive[0].archive,1);
+assert.deepEqual(reference.archive[0],reference.archive[7]);
+for(const i of [1,2,3]) {
+  const part=decode(reference.archive[i]);
+  assert.equal(part.subarray(0,4).toString(),'PVDT');
+  assert.ok(part.length<data.archive.length);
+}
+assert.ok(decode(reference.archive[3]).includes('__proto__'));
+assert.deepEqual(decode(reference.archive[8]),data.archive);
+assert.equal(reference.archive[9].archive,2);
+assert.deepEqual(reference.archive[1],reference.archive[11]);
+const archiveFailures=[6,10,13];
+for(const i of archiveFailures)assert.equal(reference.archive[i].failure,'archive');
+assert.match(reference.archive[6].message,/checksum/);
+for(const i of [10,13])assert.match(reference.archive[i].message,/expired/);
+assert.equal(reference.archive[12],null);
+assert.deepEqual(reference.archive[5],reference.archive[14]);
 for (const index of [3,6]) assert.ok(decode(reference.wordFonts[index]).includes('word/fonts/font1.odttf'));
 for (const index of [4,8]) assert.equal(decode(reference.wordFonts[index]).includes('.odttf'),false);
 for (const index of [3,5]) assert.ok(decode(reference.wordBook[index]).includes('word/fonts/font1.odttf'));
@@ -188,7 +213,7 @@ assert.equal(reference.edit[14].failure,'stale-revision');
 assert.equal(reference.book[15].failure,'unsupported');
 for(const [group,items] of Object.entries(reference)){
   for(const [i,v] of items.entries()) {
-    if (v?.failure && !(group==='equations'&&i===9 || group==='book'&&i===15 || group==='edit'&&[11,14].includes(i) || group==='citations'&&i===4 || group==='word'&&[5,10].includes(i))) {
+    if (v?.failure && !(group==='archive'&&archiveFailures.includes(i) || group==='equations'&&i===9 || group==='book'&&i===15 || group==='edit'&&[11,14].includes(i) || group==='citations'&&i===4 || group==='word'&&[5,10].includes(i))) {
       throw Error(group+' reply '+i+' failed: '+JSON.stringify(v));
     }
   }

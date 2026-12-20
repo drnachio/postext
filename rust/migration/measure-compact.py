@@ -3,10 +3,10 @@ import argparse
 import hashlib
 import json
 import os
-from pathlib import Path
 import platform
 import subprocess
 import sys
+from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 PROGRAM = HERE.parent / "target/release/examples/compact_probe"
@@ -17,8 +17,8 @@ def digest(path):
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 
-def run(binary, src, dest, n, reuse):
-    flags = ["--reuse"] if reuse else []
+def run(binary, src, dest, n, reuse, retained):
+    flags = ["--reuse"] if reuse else ["--retained"] if retained else []
     with subprocess.Popen([binary, src, dest, str(n), *flags], env={"PATH": ""}, stdin=subprocess.PIPE,
                           stdout=subprocess.PIPE) as proc:
         if proc.stdout.readline() != b"@resident\n":
@@ -43,7 +43,9 @@ def main():
     parser.add_argument("source", type=Path, help="frames written by compact-host.mjs")
     parser.add_argument("output", type=Path, help="new directory for the rebuilt frames and timings")
     parser.add_argument("--program", type=Path, default=PROGRAM)
-    parser.add_argument("--reuse", action="store_true", help="reuse buffers across reads and writes")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--reuse", action="store_true", help="reuse buffers across reads and writes")
+    mode.add_argument("--retained", action="store_true", help="measure owned frame and binary queries")
     parser.add_argument("--iterations", type=int, default=101)
     args = parser.parse_args()
     if args.iterations < 1:
@@ -62,7 +64,13 @@ def main():
         before = digest(src)
         if any(before != m[key]["sha256"] for m in controls):
             raise ValueError(f"{name} differs from a frozen host control")
-        r = run(program, src, out / name, args.iterations, args.reuse)
+        r = run(program, src, out / name, args.iterations, args.reuse, args.retained)
+        if r.get("retained", False) != args.retained:
+            raise ValueError(f"{name} ran with unexpected ownership mode")
+        if args.retained:
+            for part in ("page", "block"):
+                f = (out / name).with_suffix(f".{part}.pvdt")
+                r[part] = {"bytes": f.stat().st_size, "sha256": digest(f)}
         if r["reuse"] != args.reuse:
             raise ValueError(f"{name} ran with unexpected storage mode")
         for field in ("pages", "blocks", "sha256", "byteLength", "stringCount", "f64Count", "deltaIntCount"):

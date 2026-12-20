@@ -140,6 +140,34 @@ class Session:
         """List the formats and assets compiled into the supplied library."""
         return self.request("capabilities")
 
+    def open_compact(self, data: bytes) -> Record:
+        """Retain a PVDT v1 document and return counts and its session-local archive number."""
+        return self.request("openCompact", data)
+
+    def compact_info(self, archive: int) -> Record:
+        """Get the current counts or fail if the archive has been replaced."""
+        return self.request("compactInfo", archive=archive)
+
+    def compact_page(self, page: int, archive: int) -> bytes:
+        """Read a single zero-based page as a PVDT v1 value frame."""
+        return self.request("compactPage", page=page, archive=archive)
+
+    def compact_block(self, block: int, archive: int) -> bytes:
+        """Read one block as a PVDT v1 value frame."""
+        return self.request("compactBlock", block=block, archive=archive)
+
+    def compact_field(self, field: str, archive: int) -> bytes:
+        """Read one top-level field as a PVDT v1 value frame."""
+        return self.request("compactField", field=field, archive=archive)
+
+    def compact_document(self, archive: int) -> bytes:
+        """Rebuild the complete PVDT v1 document with a new checksum."""
+        return self.request("compactDocument", archive=archive)
+
+    def close_compact(self, archive: int) -> None:
+        """Release the archive without touching the live editing session."""
+        self.request("closeCompact", archive=archive)
+
     def register_font(self, data: bytes, **descriptor: Any) -> int:
         """Register a font for this session before opening a document."""
         return self.request("font", data, **descriptor)

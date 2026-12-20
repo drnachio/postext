@@ -1,5 +1,7 @@
 use postext_layout::vdt::{
-    compact::{Encoder, Error, Frame, Limits, Value, decode, decode_into, decode_with_limits, encode, encode_into},
+    compact::{
+        Encoder, Error, Frame, Limits, OwnedFrame, Value, decode, decode_into, decode_with_limits, encode, encode_into,
+    },
     vdt_delta_decode_i32, vdt_verify_frame,
 };
 
@@ -260,6 +262,12 @@ fn deterministic_mutation_corpus_agrees_on_scan_and_materialization() {
             data[6] = 0;
             data[at] ^= 1 << bit;
             let scan = Frame::open(&data);
+            let owner = OwnedFrame::open(data.clone());
+            assert_eq!(owner.is_ok(), scan.is_ok());
+            if let Ok(archive) = owner {
+                let built = encode(&archive.view().root().unwrap()).unwrap();
+                assert_eq!(built, encode(&scan.as_ref().unwrap().root().unwrap()).unwrap());
+            }
             let value = decode(&data);
             assert_eq!(scan.is_ok(), value.is_ok());
             if let (Ok(frame), Ok(v)) = (scan, value) {
@@ -316,4 +324,35 @@ fn reading_into_existing_storage_never_leaves_old_fields_or_partial_output() {
     dst = Bool(true);
     assert!(limited.block_into(0, &mut dst).is_err());
     assert_eq!(dst, Undefined);
+}
+
+#[test]
+fn owned_views_share_the_directory_and_borrow_the_original_bytes() {
+    fn send_sync<T: Send + Sync>() {}
+    send_sync::<OwnedFrame>();
+    let original = HOST.to_vec();
+    let pointer = original.as_ptr();
+    let archive = OwnedFrame::open(original).unwrap();
+    let page = archive.view().page(0).unwrap().unwrap();
+    let borrowed = Frame::open(HOST).unwrap();
+    let view = archive.view();
+    assert!(view.has_document_arrays());
+    assert_eq!(view.info(), borrowed.info());
+    assert_eq!(Some(page), borrowed.page(0).unwrap());
+    assert_eq!(view.block(1).unwrap(), borrowed.block(1).unwrap());
+    assert!(view.block(2).unwrap().is_none());
+    let extension = view.field("_wire").unwrap().unwrap();
+    assert_eq!(extension.get("text").unwrap().as_str(), Some("\u{feff}Title"));
+    assert_eq!(encode(&view.root().unwrap()).unwrap(), HOST);
+    let bytes = archive.into_bytes();
+    assert_eq!(bytes.as_ptr(), pointer);
+    assert_eq!(bytes, HOST);
+    let bounds = Limits { materialized_bytes: 0, ..Limits::default() };
+    let owned = OwnedFrame::open_with_limits(bytes, bounds).unwrap();
+    assert!(matches!(owned.view().page(0), Err(Error::Limit(_))));
+    for (field, ok) in [(Value::Null, false), (Value::Array(vec![]), true), (Value::String("no"), false)] {
+        let data = encode(&Value::Object(vec![("pages", field), ("blocks", Value::Array(vec![]))])).unwrap();
+        assert_eq!(Frame::open(&data).unwrap().has_document_arrays(), ok);
+        assert_eq!(OwnedFrame::open(data).unwrap().view().has_document_arrays(), ok);
+    }
 }

@@ -397,3 +397,44 @@ fn table_projection_retains_source_columns_alignment_and_rules() {
         assert!(l["letterSpacing"].is_number());
     }
 }
+
+#[test]
+fn retained_archives_have_independent_generations_and_binary_queries() {
+    use postext_engine::vdt::compact::{Value as Wire, decode, encode};
+    let mut h = Host::default();
+    let input = include_bytes!("../../layout/tests/data/edge.pvdt");
+    let full = decode(input).unwrap();
+    let info = json(&mut h, json!({"op":"openCompact"}), input);
+    assert_eq!(info["archive"], 1);
+    assert_eq!(info["pages"], 1);
+    assert_eq!(info["blocks"], 2);
+    assert_eq!(info["checksum"], true);
+    assert_eq!(info["stringCount"], 669);
+    json(&mut h, json!({"op":"font","family":"EB Garamond"}), ROMAN);
+    json(&mut h, json!({"op":"open"}), b"A new source document.");
+    let before = json(&mut h, json!({"op":"compose"}), &[]);
+    err(call(&mut h, json!({"op":"openCompact"}), b"broken"), "archive");
+    err(call(&mut h, json!({"op":"openCompact"}), &encode(&Wire::Null).unwrap()), "archive");
+    err(call(&mut h, json!({"op":"compactPage","page":0}), &[]), "configuration");
+    err(call(&mut h, json!({"op":"compactPage","archive":1,"page":1}), &[]), "archive");
+    err(call(&mut h, json!({"op":"compactBlock","archive":1,"block":0}), b"junk"), "configuration");
+    err(call(&mut h, json!({"op":"compactField","archive":1,"field":"missing"}), &[]), "archive");
+    assert_eq!(json(&mut h, json!({"op":"compactInfo","archive":1}), &[]), info);
+    for (query, want) in [
+        (json!({"op":"compactPage","archive":1,"page":0}), &full.get("pages").unwrap().as_array().unwrap()[0]),
+        (json!({"op":"compactBlock","archive":1,"block":1}), &full.get("blocks").unwrap().as_array().unwrap()[1]),
+        (json!({"op":"compactField","archive":1,"field":"_wire"}), full.get("_wire").unwrap()),
+        (json!({"op":"compactDocument","archive":1}), &full),
+    ] {
+        let reply = call(&mut h, query, &[]);
+        assert_eq!(reply.status, BINARY);
+        assert!(reply.bytes == encode(want).unwrap());
+    }
+    assert_eq!(json(&mut h, json!({"op":"openCompact"}), input)["archive"], 2);
+    err(call(&mut h, json!({"op":"closeCompact","archive":1}), &[]), "archive");
+    assert_eq!(json(&mut h, json!({"op":"compactInfo","archive":2}), &[])["archive"], 2);
+    assert_eq!(json(&mut h, json!({"op":"closeCompact","archive":2}), &[]), Value::Null);
+    err(call(&mut h, json!({"op":"compactDocument","archive":2}), &[]), "archive");
+    assert_eq!(json(&mut h, json!({"op":"openCompact"}), input)["archive"], 3);
+    assert_eq!(json(&mut h, json!({"op":"summary"}), &[]), before);
+}

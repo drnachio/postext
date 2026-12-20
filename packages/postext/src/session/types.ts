@@ -20,7 +20,22 @@ export type SourceRange = { chapter: number; start: Offset; end: Offset };
 export type Affinity = 'upstream' | 'downstream';
 export type Writing = 'horizontal-tb' | 'vertical-rl' | 'vertical-lr';
 export type Format = 'pdf' | 'html' | 'html-flow' | 'epub' | 'epub-fixed' | 'svg' | 'png' | 'jpeg' | 'webp' | 'scorm' | 'brf' | 'pef' | 'jats' | 'bits' | 'docx' | 'docx-semantic' | 'docx-facsimile';
+/** Counts in a validated, retained PVDT v1 document. */
+export interface CompactInfo {
+  /** Only valid in the creating session until close or successful replacement. */
+  archive: number;
+  version: 1;
+  checksum: boolean;
+  byteLength: number;
+  stringCount: number;
+  f64Count: number;
+  deltaIntCount: number;
+  pages: number;
+  blocks: number;
+}
 export interface Capabilities {
+  /** Supports independent, retained PVDT queries when present. */
+  compactVdt?: 1;
   version: number;
   /** Exposes equation runs and the targeted MathML operation. */
   equations?: boolean;

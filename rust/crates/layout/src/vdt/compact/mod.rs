@@ -10,7 +10,7 @@
 
 mod read;
 mod write;
-pub use read::{Frame, decode, decode_into, decode_with_limits};
+pub use read::{Frame, OwnedFrame, decode, decode_into, decode_with_limits};
 pub use write::{Encoder, encode, encode_into};
 
 use super::{PVDT_HEADER_LEN, PVDT_VERSION};

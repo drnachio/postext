@@ -1,6 +1,9 @@
 use super::super::{PVDT_FLAG_CHECKSUM, take_delta, take_uint, vdt_verify_frame, zigzag_decode};
 use super::*;
-use std::collections::HashSet;
+use std::{borrow::Cow, collections::HashSet};
+mod owned;
+pub use owned::OwnedFrame;
+use owned::{Span, Strings};
 
 // Addresses preserve the running delta across nonadjacent arrays.
 // All three streams together are shorter than the u32 payload limit.
@@ -11,16 +14,16 @@ struct Address {
     delta: u32,
     previous: i32,
 }
-#[derive(Default, Debug)]
-struct Index<'a> {
-    fields: Vec<(&'a str, Address)>,
+#[derive(Clone, Default, Debug)]
+struct Index {
+    fields: Vec<(usize, Address)>,
     pages: Vec<Address>,
     blocks: Vec<Address>,
 }
 #[derive(Debug)]
 struct Pools<'a> {
     info: Info,
-    strings: Vec<&'a str>,
+    strings: Strings<'a>,
     numbers: &'a [u8],
     deltas: &'a [u8],
     tree: &'a [u8],
@@ -40,7 +43,7 @@ fn take<'a>(input: &'a [u8], at: &mut usize, n: usize) -> Result<&'a [u8]> {
 }
 
 impl<'a> Pools<'a> {
-    fn open(input: &'a [u8], limits: Limits) -> Result<Self> {
+    fn open(input: &'a [u8], limits: Limits, mut spans: Option<&mut Vec<Span>>) -> Result<Self> {
         if input.len() > limits.bytes {
             return Err(Error::Limit("frame bytes"));
         }
@@ -71,21 +74,28 @@ impl<'a> Pools<'a> {
             return Err(Error::Sections);
         }
         let mut strings = storage(info.strings)?;
+        if let Some(spans) = &mut spans {
+            spans.try_reserve_exact(info.strings).map_err(|_| Error::Limit("string table"))?;
+        }
         let mut unique = HashSet::new();
         unique.try_reserve(info.strings).map_err(|_| Error::Limit("string table"))?;
         let mut pos = 0;
         for _ in 0..info.strings {
             let n = take_uint(text, &mut pos).ok_or(Error::StringTable)? as usize;
+            let start = pos as u32;
             let s = std::str::from_utf8(take(text, &mut pos, n)?).map_err(|_| Error::StringTable)?;
             if !unique.insert(s) {
                 return Err(Error::StringTable);
+            }
+            if let Some(spans) = &mut spans {
+                spans.push(start..pos as u32);
             }
             strings.push(s);
         }
         if pos != text.len() {
             return Err(Error::Sections);
         }
-        Ok(Self { info, strings, numbers, deltas, tree })
+        Ok(Self { info, strings: Strings::Borrowed(strings), numbers, deltas, tree })
     }
 }
 
@@ -95,7 +105,7 @@ impl<'a> Pools<'a> {
 #[derive(Debug)]
 pub struct Frame<'a> {
     pools: Pools<'a>,
-    index: Index<'a>,
+    index: Cow<'a, Index>,
     limits: Limits,
 }
 
@@ -106,10 +116,13 @@ impl<'a> Frame<'a> {
     }
     /// Validate and index without materializing the object tree.
     pub fn open_with_limits(bytes: &'a [u8], limits: Limits) -> Result<Self> {
-        let pools = Pools::open(bytes, limits)?;
+        Self::open_recording(bytes, limits, None)
+    }
+    fn open_recording(bytes: &'a [u8], limits: Limits, spans: Option<&mut Vec<Span>>) -> Result<Self> {
+        let pools = Pools::open(bytes, limits, spans)?;
         let mut index = Index::default();
         Walk::new(&pools, limits, Address::default()).whole::<false>(Some(&mut index), &mut Value::Undefined)?;
-        Ok(Self { pools, index, limits })
+        Ok(Self { pools, index: Cow::Owned(index), limits })
     }
     /// Counts from the validated section directory.
     pub fn info(&self) -> Info {
@@ -132,9 +145,19 @@ impl<'a> Frame<'a> {
     pub fn block(&self, n: usize) -> Result<Option<Value<'a>>> {
         self.index.blocks.get(n).map(|p| self.at(*p)).transpose()
     }
+    /// Check for top-level pages and blocks arrays without expanding
+    /// either one. Individual entries may still be application-specific.
+    pub fn has_document_arrays(&self) -> bool {
+        ["pages", "blocks"]
+            .iter()
+            .all(|key| self.field_address(key).is_some_and(|a| self.pools.tree.get(a.tree as usize) == Some(&ARRAY)))
+    }
+    fn field_address(&self, name: &str) -> Option<Address> {
+        self.index.fields.iter().find(|(k, _)| self.pools.strings.get(*k) == Some(name)).map(|(_, a)| *a)
+    }
     /// Materialize one top-level field, including extensions.
     pub fn field(&self, name: &str) -> Result<Option<Value<'a>>> {
-        self.index.fields.iter().find(|(k, _)| *k == name).map(|(_, a)| self.at(*a)).transpose()
+        self.field_address(name).map(|a| self.at(a)).transpose()
     }
     /// Materialize the complete tree, retaining borrowed string and byte slices.
     pub fn root(&self) -> Result<Value<'a>> {
@@ -185,7 +208,7 @@ pub fn decode_with_limits(bytes: &[u8], limits: Limits) -> Result<Value<'_>> {
 /// Every input is verified independently. On any failure the destination
 /// is reset to [Value::Undefined] and no partial object is observable.
 pub fn decode_into<'a>(bytes: &'a [u8], out: &mut Value<'a>, limits: Limits) -> Result<()> {
-    let result = Pools::open(bytes, limits)
+    let result = Pools::open(bytes, limits, None)
         .and_then(|pools| Walk::new(&pools, limits, Address::default()).whole::<true>(None, out));
     if result.is_err() {
         *out = Value::Undefined;
@@ -202,7 +225,7 @@ struct Walk<'s, 'a> {
     previous: i32,
     integers: usize,
     keys: Option<Keys>,
-    index: Option<&'s mut Index<'a>>,
+    index: Option<&'s mut Index>,
 }
 
 impl<'s, 'a> Walk<'s, 'a> {
@@ -220,10 +243,10 @@ impl<'s, 'a> Walk<'s, 'a> {
         }
     }
 
-    fn whole<const KEEP: bool>(mut self, index: Option<&'s mut Index<'a>>, out: &mut Value<'a>) -> Result<()> {
+    fn whole<const KEEP: bool>(mut self, index: Option<&'s mut Index>, out: &mut Value<'a>) -> Result<()> {
         self.index = index;
-        let mut owner = storage(self.pools.strings.len())?;
-        owner.resize(self.pools.strings.len(), 0);
+        let mut owner = storage(self.pools.info.strings)?;
+        owner.resize(self.pools.info.strings, 0);
         self.keys = Some(Keys { owner, ..Keys::default() });
         self.value::<KEEP>(0, None, out)?;
         if self.pos != self.pools.tree.len()
@@ -253,7 +276,7 @@ impl<'s, 'a> Walk<'s, 'a> {
     }
     fn text(&mut self) -> Result<(usize, &'a str)> {
         let i = self.uint()? as usize;
-        Ok((i, *self.pools.strings.get(i).ok_or(Error::StringTable)?))
+        Ok((i, self.pools.strings.get(i).ok_or(Error::StringTable)?))
     }
     fn float(&mut self) -> Result<f64> {
         let b = take(self.pools.numbers, &mut self.number, 8)?;
@@ -357,7 +380,7 @@ impl<'s, 'a> Walk<'s, 'a> {
     fn object<const KEEP: bool>(&mut self, depth: usize, slot: &mut Value<'a>) -> Result<Value<'a>> {
         let token = self.pos as u32;
         let n = self.members(2)?;
-        if n > self.pools.strings.len() {
+        if n > self.pools.info.strings {
             return Err(Error::DuplicateKey);
         }
         let mut out = if let Value::Object(items) = slot { std::mem::take(items) } else { Vec::new() };
@@ -376,7 +399,7 @@ impl<'s, 'a> Walk<'s, 'a> {
             if !KEEP && depth == 0 {
                 let location = self.address();
                 if let Some(index) = &mut self.index {
-                    index.fields.push((key, location))
+                    index.fields.push((id, location))
                 }
             }
             let child = if let Some((name, slot)) = slots.next() {

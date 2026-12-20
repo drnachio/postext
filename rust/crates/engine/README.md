@@ -267,6 +267,26 @@ byte fields. Use the typed `Snapshot` above for new composition, source
 editing and hit testing. The archive API does not project new snapshots
 onto every historical field or turn an archive into editable source.
 
+If the caller cannot borrow the input for the lifetime of a viewer,
+transfer the buffer to `OwnedFrame`. The directory stores offsets and
+each temporary view can return values that borrow the owner. Taking
+the buffer back does not re-encode or copy its contents.
+
+```rust
+use postext_engine::vdt::compact::{Error, OwnedFrame, Value};
+
+fn read_first(bytes: Vec<u8>) -> Result<Vec<u8>, Error> {
+    let saved = OwnedFrame::open(bytes)?;
+    if saved.view().has_document_arrays() {
+        let page = saved.view().page(0)?;
+        if let Some(page) = page {
+            println!("{:?}", page.get("index").and_then(Value::as_number));
+        }
+    }
+    Ok(saved.into_bytes())
+}
+```
+
 ## Edit a revision
 
 ```rust

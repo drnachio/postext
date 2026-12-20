@@ -3054,3 +3054,47 @@ for WASM and 0.273 / 0.392 / 1.251 ms for Node at p50 / p95 / p99.
 A capabilities call in the same process took 3.917 / 5.459 / 10.167
 and 3.166 / 3.334 / 3.833 µs respectively. Do not subtract these
 samples from end-to-end timings or label them successful archive reads.
+
+### Retained PVDT sessions
+
+After building the [three session artifacts](../crates/session/README.md)
+and the release probe, repeat the host capture and use its folder of
+nine frames. The binding script takes a session module, independently
+of the 1.x kernel selected to verify its output. Example on macOS, with
+`frames` pointing to the input directory and `results` a new folder:
+
+```sh
+mkdir "$results"
+python3 rust/migration/measure-compact.py "$frames" "$results/rust" --retained
+POSTEXT_ENGINE=native POSTEXT_THREADS=1 node rust/migration/compact-bindings.mjs \
+  /tmp/postext-session.node "$frames" > "$results/session-native.json"
+POSTEXT_ENGINE=wasm POSTEXT_THREADS=1 node rust/migration/compact-bindings.mjs \
+  rust/target/wasm32-unknown-unknown/release/postext_session.wasm "$frames" \
+  > "$results/session-wasm.json"
+python3 rust/migration/compact-bindings.py rust/target/release/libpostext_session.dylib \
+  "$frames" "$results/rust/compact-rust.json" "$results" > "$results/session-python.json"
+```
+
+Each case opens the archive 101 times (including copying input and
+validation). It then uses the last index to return **binary value
+frames** for the three-quarter page and block, and requests a complete
+checksummed rebuild. Each operation has 101 samples. The JS and Python
+calls include dispatch and returning owned host bytes. Direct Rust
+includes encoding the selected value but excludes the host boundary.
+The 5,000-page case returns 2,624 bytes for the page and 1,440 for the
+block. The earlier borrowed timings above end before encoding anything.
+All cells below give p50 / p95 / p99. Full results include the 100, 500
+and 1,000-page cases, startup, bytes and control calls.
+
+| 5,000 pages | Open ms | Page µs | Block µs | Rebuild ms | Peak MiB |
+| --- | --- | --- | --- | --- | ---: |
+| [Rust](results/compact/retained/compact-rust.json) | 30.161 / 31.255 / 32.126 | 17.292 / 20.167 / 24.375 | 10.375 / 10.917 / 13.167 | 104.342 / 107.646 / 113.649 | 761.2 |
+| [Node](results/compact/retained/session-native.json) | 30.754 / 31.438 / 31.776 | 19.000 / 21.583 / 26.666 | 11.792 / 12.375 / 14.750 | 110.982 / 112.682 / 118.653 | 1,305.7 |
+| [WASM on Node](results/compact/retained/session-wasm.json) | 52.686 / 53.371 / 54.403 | 26.541 / 28.792 / 33.917 | 16.042 / 16.542 / 18.416 | 155.980 / 162.285 / 181.385 | 538.7 |
+| [Python](results/compact/retained/session-python.json) | 31.421 / 32.134 / 33.469 | 22.708 / 23.958 / 32.875 | 15.125 / 15.541 / 16.167 | 110.487 / 118.711 / 132.576 | 804.8 |
+
+A direct Rust sample creates a new process per input. The others reuse
+a process sequentially, with process-wide peaks taken before independent
+1.x value checks. The OS counts runtime and allocator behavior. Each full
+Rust request makes 495,560 allocation requests for the largest archive.
+These figures precede any reuse of an already rebuilt document.

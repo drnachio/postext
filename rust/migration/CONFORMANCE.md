@@ -2553,3 +2553,23 @@ well-formed value stream can still lack document fields. Callers need
 to validate the document schema at their own boundary. Interchange of
 existing archives and composition of a new 1.x-compatible VDT remain
 separate acceptance tests for #2445.
+
+### Retained PVDT queries over ABI 1
+
+Use the [retained session benchmark](BENCHMARKS.md#retained-pvdt-sessions)
+for the full binary comparison. The native SDK, shared library from Python,
+WASM and N-API produced matching whole, page and block digests for every
+one of nine host archives. The JS test independently reads each selected
+value and re-encodes the corresponding original object for byte comparison.
+Run `cargo test --locked -p postext-session --test protocol` and the nine
+Python session tests for generation guards, document independence and
+failure recovery. The TS package adds a single named export,
+`decodeCompactValue`, returning unknown for values that are not documents.
+The existing `decodeCompactVdt` signature is unchanged.
+
+With the archive case in `session-diff.mjs --browser` the five hosts now
+agree across 57 sessions, 468 replies and 2,470,885 binary bytes. The case
+interleaves source composition and archive reads, checks an extension
+with an own `__proto__` property, verifies an expired close cannot release
+a replacement, and compares an invalid-checksum response. These errors
+are required outcomes. All other failures in the new case fail the run.

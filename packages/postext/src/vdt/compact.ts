@@ -375,6 +375,12 @@ export function inspectCompactVdt(bytes: Uint8Array): CompactVdtInfo {
  * Throws if the header, version, length, or FNV-1a64 integrity checksum is invalid.
  */
 export function decodeCompactVdt(bytes: Uint8Array): VDTDocument {
+  return decodeCompactValue(bytes) as VDTDocument;
+}
+
+/** Decode the PVDT v1 value of a session page, block or extension.
+ * A value can be any wire type. Check its shape before using it. */
+export function decodeCompactValue(bytes: Uint8Array): unknown {
   if (!verifyCompactVdt(bytes)) {
     throw new Error('compact VDT: invalid PVDT frame or checksum mismatch');
   }
@@ -493,5 +499,5 @@ export function decodeCompactVdt(bytes: Uint8Array): VDTDocument {
     }
   };
 
-  return readValue() as VDTDocument;
+  return readValue();
 }

@@ -3,6 +3,7 @@
 //! Rust consumers should use postext-engine directly.
 #![deny(unsafe_code, missing_docs)]
 
+mod archive;
 mod commands;
 #[cfg(feature = "ffi")]
 pub mod ffi;
@@ -89,6 +90,7 @@ impl Reply {
 pub struct Host {
     engine: Engine,
     active: Option<Session>,
+    archive: archive::Archive,
     files: BTreeMap<String, Arc<[u8]>>,
     file_bytes: usize,
     companions: Vec<Companion>,

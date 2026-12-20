@@ -1,6 +1,6 @@
 /** In-process Postext. This module has no imports from the 1.x build pipeline. */
 import type {
-  SessionABI, Capabilities, FontOptions, OpenOptions, DocumentInfo, Summary, Edit, Preview, Update, Line, Equation,
+  SessionABI, Capabilities, CompactInfo, FontOptions, OpenOptions, DocumentInfo, Summary, Edit, Preview, Update, Line, Equation,
   Companion, SourceBlock, ReferenceTarget, SessionFont, Fragment, Page, Position, Affinity, Caret, Motion, Offset, Highlight, Hit, Diagnostic, Format, ExportOptions,
 } from './types.js';
 export type * from './types.js';
@@ -115,6 +115,24 @@ export class NativeSession {
   }
 
   capabilities() { return this.request<Capabilities>('capabilities'); }
+  /** Validate and retain a PVDT v1 archive independently of the current composition. */
+  openCompact(bytes: Uint8Array) { return this.request<CompactInfo>('openCompact', {}, bytes); }
+  compactInfo(archive: number) { return this.request<CompactInfo>('compactInfo', { archive }); }
+  /** One PVDT-encoded page value, with indexes into this archive. */
+  compactPage(page: number, archive: number) {
+    return this.request<Uint8Array>('compactPage', { page, archive });
+  }
+  /** One PVDT-encoded block value. */
+  compactBlock(block: number, archive: number) {
+    return this.request<Uint8Array>('compactBlock', { block, archive });
+  }
+  /** One PVDT-encoded top-level value, including extension fields. */
+  compactField(field: string, archive: number) {
+    return this.request<Uint8Array>('compactField', { field, archive });
+  }
+  /** Reconstruct the complete archive with a fresh checksum. */
+  compactDocument(archive: number) { return this.request<Uint8Array>('compactDocument', { archive }); }
+  closeCompact(archive: number) { this.request<null>('closeCompact', { archive }); }
   registerFont(bytes: Uint8Array, face: FontOptions = {}) { return this.request<number>('font', face, bytes); }
   /** Use only when the supplied module includes the bundled-fonts feature. */
   bundledFonts() { return this.request<number>('bundledFonts'); }

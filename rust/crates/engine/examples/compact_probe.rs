@@ -2,7 +2,7 @@
 //! copy. Use the external measurement driver for RSS and hash checks.
 #[path = "support/timings.rs"]
 mod timings;
-use postext_engine::vdt::compact::{Encoder, Frame, Limits, Value, decode, decode_into, encode};
+use postext_engine::vdt::compact::{Encoder, Frame, Limits, OwnedFrame, Value, decode, decode_into, encode};
 use serde_json::json;
 use std::io::{self, Write};
 use std::path::PathBuf;
@@ -24,14 +24,63 @@ fn extension() -> Value<'static> {
     ])
 }
 
+fn retained(path: &std::path::Path, bytes: &[u8], reps: usize) -> Result<(), Box<dyn std::error::Error>> {
+    let mut record = Recorder::default();
+    let mut current = None;
+    for _ in 0..reps {
+        current = Some(record.time("open", || OwnedFrame::open(bytes.to_vec()))?);
+    }
+    let archive = current.unwrap();
+    let frame = archive.view();
+    let info = frame.info();
+    let pages = frame.page_count();
+    let blocks = frame.block_count();
+    assert!(frame.has_document_arrays() && pages > 0 && blocks > 0);
+    println!("@resident");
+    io::stdout().flush()?;
+    io::stdin().read_line(&mut String::new())?;
+    for op in ["page", "block", "document"] {
+        for i in 0..reps {
+            let reply = record.time(op, || {
+                let view = archive.view();
+                let value = match op {
+                    "page" => view.page(pages * 3 / 4)?.unwrap(),
+                    "block" => view.block(blocks * 3 / 4)?.unwrap(),
+                    _ => view.root()?,
+                };
+                encode(&value)
+            })?;
+            if i + 1 == reps {
+                if op == "document" {
+                    assert!(reply == bytes);
+                    std::fs::write(path, reply)?;
+                } else {
+                    std::fs::write(path.with_extension(format!("{op}.pvdt")), reply)?;
+                }
+            }
+        }
+    }
+    println!(
+        "{}",
+        json!({"backend":"rust","reuse":false,"retained":true,"pages":pages,"blocks":blocks,
+        "byteLength":info.bytes,"stringCount":info.strings,"f64Count":info.floats,"deltaIntCount":info.delta_integers,
+        "samples":record.samples,"allocationRequests":record.requests,"allocatedBytes":record.bytes})
+    );
+    Ok(())
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut args = std::env::args_os().skip(1);
     let path = PathBuf::from(args.next().ok_or("missing frame name")?);
     let out = PathBuf::from(args.next().ok_or("missing output name")?);
     let reps: usize = args.next().ok_or("missing iterations")?.to_string_lossy().parse()?;
-    let reuse = args.next().is_some_and(|v| v == "--reuse");
+    let mode = args.next();
+    let reuse = mode.as_ref().is_some_and(|v| v == "--reuse");
     assert!(reps > 0 && !out.exists());
     let bytes = std::fs::read(&path)?;
+    if mode.as_ref().is_some_and(|v| v == "--retained") {
+        return retained(&out, &bytes, reps);
+    }
     let mut record = Recorder::default();
     let mut index = None;
     for _ in 0..reps {
