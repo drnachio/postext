@@ -254,8 +254,13 @@ impl Prepared {
         let geometry = Geometry { styles: plan.styles, max_pages: plan.max_pages };
         let sheets = fit::place(&mut self, &geometry, &mut stories, diagnostics, job, &mut trials)?;
         trials.dispatch(&mut stories, &mut self.plan.stories);
-        if loose.is_empty() && retained::eligible(&self, &stories, &sheets, trials.work) {
-            trials.work.sheets.insert(start, Box::new(SheetPlan::new(self, stories)));
+        if loose.is_empty() {
+            if retained::eligible(&self, &stories, &sheets, trials.work) {
+                let plan = retained::Isolated::new(self, stories);
+                trials.work.sheets.insert(start, SheetPlan::Isolated(Box::new(plan)));
+            } else if let Some(plan) = retained::linked(&self, &stories, &sheets, trials.work, plan.styles) {
+                trials.work.sheets.insert(start, plan);
+            }
         }
         list.push(Item::control(start, Control::Sheets(Arc::new(sheets)), plan.styles));
         list.append(&mut loose);

@@ -31,7 +31,7 @@ pub(super) struct Working<'a> {
     pub sensitive: BTreeSet<BlockId>,
     pub pages: Option<super::flow::Pages>,
     pub restarts: Vec<usize>,
-    pub sheets: std::collections::BTreeMap<BlockId, Box<super::SheetPlan>>,
+    pub sheets: std::collections::BTreeMap<BlockId, super::SheetPlan>,
 }
 impl<'a> Working<'a> {
     pub fn new(chapters: &[Arc<ParsedChapter>], previous: Option<&'a Snapshot>) -> Self {

@@ -953,6 +953,21 @@ includes both the old and new ink in physical page coordinates, after
 vertical layout and frame rotation. Discard provisional geometry after
 cancellation.
 
+A story threaded through two or more fixed frames can keep a local
+edit even if the receivers are narrower. For one unscaled route with
+a single body style, the engine checks the old and new paragraph
+at each distinct measure. A one-line edit that keeps the same depth
+and baseline everywhere can return `Reflow::Paragraph`. The preview
+uses the visible width. The next publication pass still starts from
+the head width. Three measurements for a two-width edit include the
+new head and the old and new receiver lines.
+
+Inspect `Preview::preserves_flow` before using its geometry. A word
+that fits on the visible line may wrap in a preceding slot. A split
+paragraph, an unavailable glyph, continuation furniture, overset or
+a dependent design can all require `Reflow::Publication`. Use the
+committed snapshot for authoritative caret and selection coordinates.
+
 For an editor's problems panel, read `diagnostic_count()` on the new
 snapshot and call `diagnostic(i)` for the visible rows. Source spans
 follow the block sequence in this revision in both units. The first

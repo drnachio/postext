@@ -88,7 +88,7 @@ pub struct VisualDocument {
     pub(crate) chapters: Sequence<Arc<ChapterIndex>>,
     pub(crate) pages: Sequence<Arc<Page>>,
     pub(crate) restarts: Arc<[usize]>,
-    pub(crate) sheets: Arc<std::collections::BTreeMap<BlockId, Box<crate::layout::SheetPlan>>>,
+    pub(crate) sheets: Arc<std::collections::BTreeMap<BlockId, crate::layout::SheetPlan>>,
     pub(crate) targets: Arc<reference::Targets>,
     #[cfg(feature = "csl")]
     pub(crate) legacy: Arc<LegacyOrder>,

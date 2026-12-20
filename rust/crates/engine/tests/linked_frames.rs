@@ -205,3 +205,96 @@ fn equal_neighbours_and_alternating_measures_preserve_a_split_child_and_its_sour
         assert_story(&v, &text);
     }
 }
+
+fn compare_revision(e: &Engine, v: &Snapshot) {
+    use postext_engine::{Affinity, Position};
+    let fresh = e.compose(v.document()).unwrap();
+    assert!(fresh.pages().eq(v.pages()));
+    assert_eq!(fresh.diagnostics(), v.diagnostics());
+    for page in v.pages() {
+        for frame in page.composed.as_ref().unwrap().frames.iter() {
+            let at = page.index;
+            let name = &frame.name;
+            assert_eq!(v.frame_source(at, name), fresh.frame_source(at, name));
+            assert_eq!(v.exchange_frame_source(at, name), fresh.exchange_frame_source(at, name));
+        }
+        for f in page.fragments.iter() {
+            let range = v.source(f.block).unwrap();
+            assert_eq!(Some(range), fresh.source(f.block));
+            let pos = Position::new(0, range.start.utf8);
+            assert_eq!(v.caret(pos, Affinity::Downstream), fresh.caret(pos, Affinity::Downstream));
+        }
+    }
+}
+
+#[test]
+fn edits_keep_the_visible_measure_and_seed_the_next_pass_at_the_head_width() {
+    use postext_engine::Reflow;
+    for align in ["left", "right", "center"] {
+        let e = engine();
+        let text = rows(7);
+        let mut session = e.session(book(&text, &[510, 280], 84, 84, true, align)).unwrap();
+        let mut raw = story(&text);
+        let initial = session.compose().unwrap();
+        let mut v = initial.clone();
+        for (row, to, width) in [(14, "Café", 280.), (16, "Rivière", 510.), (26, "Île", 280.), (0, "A", 510.)] {
+            let start = raw.find(&format!("Row {row}\n")).unwrap();
+            let at = raw[..start].encode_utf16().count();
+            let edit = Edit::utf16(&v, 0, at..at + 3, to).unwrap();
+            let preview = session.preview(edit.clone()).unwrap().unwrap();
+            assert!(preview.preserves_flow);
+            assert_eq!(preview.paragraph.lines[0].measure, width);
+            let stop = CancellationToken::new();
+            let attempt = session.edit_with(edit.clone(), &stop, |p| {
+                if p.stage == postext_engine::Stage::Complete {
+                    stop.cancel()
+                }
+            });
+            assert!(matches!(attempt, Err(Error::Cancelled)));
+            assert_eq!(session.snapshot().unwrap().revision(), v.revision());
+            let update = session.edit(edit.clone()).unwrap();
+            assert_eq!(session.edit(edit).unwrap_err(), Error::StaleRevision);
+            assert_eq!(update.reflow, Reflow::Paragraph);
+            assert_eq!(update.damage.len(), 1);
+            assert_eq!(update.damage[0].page, row / 4);
+            assert_eq!(update.damage[0].block, Some(preview.block));
+            assert_eq!(update.snapshot.statistics().parsed_blocks, 1);
+            assert_eq!(update.snapshot.statistics().composed_pages, 1);
+            assert!(update.snapshot.statistics().measured <= 3);
+            assert_eq!(update.snapshot.statistics().reused_pages, 6);
+            raw.replace_range(start..start + 3, to);
+            v = update.snapshot;
+            let f = v.fragment(v.locations(preview.block)[0]).unwrap();
+            assert_eq!(preview.paragraph.lines[0], f.lines[0].line);
+            compare_revision(&e, &v);
+        }
+        assert_story(&initial, &text);
+        // A real flow change uses all the edited paragraphs as input.
+        let start = raw.find("Row 2\n").unwrap();
+        let edit = Edit::new(&v, 0, start..start + 3, TEXT);
+        assert!(!session.preview(edit.clone()).unwrap().unwrap().preserves_flow);
+        let update = session.edit(edit).unwrap();
+        assert_eq!(update.reflow, Reflow::Publication);
+        compare_revision(&e, &update.snapshot);
+        // An odd number of rows remains. The two-row minimum forces
+        // overflow on the last sheet, so no change may use that plan.
+        let over = update.snapshot;
+        raw.replace_range(start..start + 3, TEXT);
+        let next = raw.find("Rivière").unwrap();
+        let short = Edit::new(&over, 0, next..next + "Rivière".len(), "Val");
+        assert!(!session.preview(short).unwrap().unwrap().preserves_flow);
+        let start = raw.find("Row 3\n").unwrap();
+        let balanced = session.edit(Edit::new(&over, 0, start..start + 3, TEXT)).unwrap();
+        assert_eq!(balanced.reflow, Reflow::Publication);
+        let moved = balanced.snapshot;
+        compare_revision(&e, &moved);
+        raw.replace_range(start..start + 3, TEXT);
+        let next = raw.find("Rivière").unwrap();
+        let edit = Edit::new(&moved, 0, next..next + "Rivière".len(), "Val");
+        let later = session.edit(edit).unwrap();
+        assert_eq!(later.reflow, Reflow::Paragraph);
+        compare_revision(&e, &later.snapshot);
+        compare_revision(&e, &v);
+        assert_story(&initial, &text);
+    }
+}

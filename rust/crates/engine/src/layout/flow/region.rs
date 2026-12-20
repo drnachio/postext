@@ -9,8 +9,8 @@ pub(crate) fn isolated_page(old: &Snapshot, id: BlockId, measured: &Measured, jo
     let Some(page) = old.page(loc.page) else { return Ok(None) };
     if let Some(sheet) = &page.composed {
         return match old.sheets.get(&sheet.first) {
-            Some(plan) => plan.repeat(old, page, id, measured, job),
-            None => Ok(None),
+            Some(crate::layout::SheetPlan::Isolated(plan)) => plan.repeat(old, page, id, measured, job),
+            _ => Ok(None),
         };
     }
     let [column] = page.columns.as_ref() else { return Ok(None) };

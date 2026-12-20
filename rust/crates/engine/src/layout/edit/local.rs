@@ -1,8 +1,8 @@
 use super::{Damage, Edit};
 use crate::{
-    Block, BlockId, BlockKind, Document, Error, Inline, Offset, ParsedChapter, PlacedLine, Position, Result, Session,
-    Snapshot, Source, Statistics,
-    layout::{Measured, measure::check_equations, outline::needs_math_lookup},
+    Block, BlockId, BlockKind, Document, Error, Inline, Offset, Paragraph, ParsedChapter, PlacedLine, Position, Result,
+    Session, Snapshot, Source, Statistics,
+    layout::{Measured, SheetPlan, measure::check_equations, outline::needs_math_lookup},
     runtime::Job,
     vdt::{ChapterIndex, Entry, LineRole, Role},
 };
@@ -12,6 +12,9 @@ pub(super) struct Change {
     pub id: BlockId,
     pub parsed: Arc<ParsedChapter>,
     pub measured: Arc<Measured>,
+    pub measurements: usize,
+    placed: Option<Paragraph>,
+    linked: bool,
 }
 
 fn independent(block: &Block, math_enabled: bool) -> bool {
@@ -81,6 +84,7 @@ pub(super) fn prepare(
     edit: &Edit<'_>,
     old: &Snapshot,
     doc: &Document,
+    cancel: &crate::CancellationToken,
 ) -> Result<Option<Change>> {
     let Some(id) = old.block_at(Position::new(edit.chapter, edit.bytes.start)) else { return Ok(None) };
     if old.exercises().at(id).is_some() {
@@ -137,10 +141,78 @@ pub(super) fn prepare(
     let parsed = Arc::new(ParsedChapter { blocks, ..chapter.clone() });
     let measured =
         Arc::new(Measured::new(new.text.clone(), new.length.utf16, record.style.clone(), record.width, paragraph));
-    Ok(Some(Change { id, parsed, measured }))
+    let mut candidate = Change { id, parsed, measured, measurements: 1, placed: None, linked: false };
+    candidate.check_link(old, record, &mut session.composer, cancel)?;
+    Ok(Some(candidate))
+}
+
+// An unplaced paragraph also participates in earlier break decisions.
+// A single row at every possible width leaves the number of rows, gaps,
+// keeps and legal cuts invariant, even in a slot it never reaches.
+fn stable_row(old: &Paragraph, new: &Paragraph) -> bool {
+    let ([a], [b]) = (old.lines.as_ref(), new.lines.as_ref()) else { return false };
+    [old, new].iter().all(|p| !p.substituted && !p.emergency && p.tightened.is_none())
+        && [a, b].iter().all(|l| !l.overfull && !l.hyphenated && l.missing_glyphs() == 0)
+        && a.height == b.height
+        && a.baseline == b.baseline
+        && old.depth == new.depth
 }
 
 impl Change {
+    pub fn visible(&self) -> &Paragraph {
+        self.placed.as_ref().unwrap_or(&self.measured.paragraph)
+    }
+
+    fn check_link(
+        &mut self,
+        old: &Snapshot,
+        record: &Measured,
+        composer: &mut crate::Composer,
+        cancel: &crate::CancellationToken,
+    ) -> Result<()> {
+        let [loc] = old.locations(self.id) else { return Ok(()) };
+        let Some(sheet) = old.page(loc.page).and_then(|p| p.composed.as_ref()) else { return Ok(()) };
+        let Some(SheetPlan::Linked(widths)) = old.sheets.get(&sheet.first) else { return Ok(()) };
+        let Some(f) = old.fragment(*loc) else { return Ok(()) };
+        let [line] = f.lines.as_ref() else { return Ok(()) };
+        if f.first_line != 0
+            || !f.last
+            || self.measured.text.value.contains('\u{fffc}')
+            || record.text.value.contains('\u{fffc}')
+            || old.diagnostics.on_page(loc.page)
+        {
+            return Ok(());
+        }
+        let visible = record.style.writing.measure(f.bounds).max(1.);
+        let mut matched = false;
+        let mut valid = true;
+        for &width in widths {
+            cancel.check()?;
+            if width == record.width {
+                valid &= stable_row(&record.paragraph, &self.measured.paragraph);
+                if visible == width {
+                    matched = record.paragraph.lines.first() == Some(&line.line);
+                }
+                continue;
+            }
+            // Optional probes may encounter a width never reached by this
+            // block. Only the normal pass should decide whether it is fatal.
+            let mut probe = |m: &Measured| {
+                self.measurements += 1;
+                composer.text(&m.text, m.length, &m.style, &crate::Measures::uniform(&width))
+            };
+            let Ok(before) = probe(record) else { return Ok(()) };
+            let Ok(after) = probe(&self.measured) else { return Ok(()) };
+            valid &= stable_row(&before, &after);
+            if visible == width {
+                matched = before.lines.first() == Some(&line.line);
+                self.placed = Some(after);
+            }
+        }
+        self.linked = valid && matched;
+        Ok(())
+    }
+
     pub fn fits(&self, view: &Snapshot) -> bool {
         self.safe(view)
             && view.entry(self.id).and_then(|e| e.measured.as_ref()).is_some_and(|p| {
@@ -174,8 +246,11 @@ impl Change {
         let mut next = 0;
         for &place in entry.locations.iter() {
             if let Some(sheet) = view.page(place.page).and_then(|p| p.composed.as_ref())
-                && (!view.sheets.contains_key(&sheet.first)
-                    || p.lines.iter().any(|line| line.hyphenated && !line.text.trim().contains(char::is_whitespace)))
+                && (match view.sheets.get(&sheet.first) {
+                    None => true,
+                    Some(SheetPlan::Linked(_)) => !self.linked,
+                    Some(SheetPlan::Isolated(_)) => false,
+                } || p.lines.iter().any(|line| line.hyphenated && !line.text.trim().contains(char::is_whitespace)))
             {
                 return false;
             }
@@ -238,7 +313,7 @@ impl Change {
                     let end = f.first_line + f.lines.len();
                     let mut depth = 0.0;
                     let mut lines = Vec::with_capacity(f.lines.len());
-                    for line in &self.measured.paragraph.lines[f.first_line..end] {
+                    for line in &self.visible().lines[f.first_line..end] {
                         let area = mode.physical(f.bounds, line.offset, depth, line.natural, line.height);
                         lines.push(PlacedLine { bounds: area, line: line.clone(), role: LineRole::Body });
                         depth += line.height;
@@ -256,7 +331,7 @@ impl Change {
         let statistics = Statistics {
             reused_paragraphs,
             parsed_blocks: 1,
-            measured: 1,
+            measured: self.measurements,
             passes: 1,
             composed_pages: damage.len(),
             reused_pages: old.page_count() - damage.len(),

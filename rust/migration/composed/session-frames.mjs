@@ -2,6 +2,7 @@
 // complete protocol replies. Recreate them with session-records.py.
 import {strict as assert} from 'node:assert';
 import {contentsCases,checkContentsApi} from './session-contents.mjs';
+import {linkedEdits} from './session-linked.mjs';
 import {boxCases} from './session-boxes.mjs';
 import {cases as placements} from './modular.mjs';
 import {cases as folios} from './pagemarks.mjs';
@@ -114,6 +115,7 @@ export function frameCases(cases,data,fixture){
   terminalCases(cases,data,fixture,checks);
   boxCases(cases,data,fixture,checks);
   contentsCases(cases,data,fixture,checks);
+  linkedEdits(cases,data,checks);
   for(const {suite,key,pages} of controls){
     const name=suite+'-'+key;
     assert.ok(!Object.hasOwn(cases,name),name);

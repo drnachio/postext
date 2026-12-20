@@ -6879,3 +6879,43 @@ limit with an overflowing frame. The remaining workloads lift
 the cap explicitly and have no overset. The equal-measure edit
 shapes just one paragraph but requests 87,537,397 bytes for
 the largest case.
+
+## Retained edits in both linked frames (#2499)
+
+Use the preceding steps with `--full` twice, adding `--receiver`
+on the second run. [First frame](baseline/composed/linked-head-local.ndjson)
+and [receiver](baseline/composed/linked-receiver-local.ndjson)
+each have 909 independent observations. Host, fonts, process boundary
+and timing scope stay the same. One-minute loads at the start,
+between runs and at the end were 4.02, 4.75 and 5.89. These are
+unpaired machine loads. Each cell reports p50/p95/p99 in ms for
+101 commits. The 17-page input intentionally fails the reuse check.
+
+| Pages | Widths | First frame | Receiver | Measurements | Receiver bytes | Receiver process peak RSS |
+|---:|---|---|---|---:|---:|---:|
+| 17 | alternate, capped | 0.3329/0.3570/0.3800 | 0.3294/0.3627/0.3734 | 95 | 781714 | 8601600 |
+| 100 | equal | 0.0237/0.0328/0.0576 | 0.0247/0.0370/0.0676 | 1 | 18197 | 10141696 |
+| 100 | alternate | 0.0284/0.0360/0.0389 | 0.0293/0.0359/0.0492 | 3 | 23935 | 10387456 |
+| 500 | equal | 0.0403/0.0526/0.0729 | 0.0419/0.0635/0.0682 | 1 | 20221 | 18219008 |
+| 500 | alternate | 0.0446/0.0562/0.0945 | 0.0454/0.0582/0.0605 | 3 | 26185 | 19660800 |
+| 1000 | equal | 0.0540/0.0786/0.0990 | 0.0544/0.0724/0.1004 | 1 | 19501 | 29179904 |
+| 1000 | alternate | 0.0589/0.0984/0.1219 | 0.0551/0.0742/0.0873 | 3 | 25465 | 31997952 |
+| 5000 | equal | 0.0582/0.0751/0.1127 | 0.0558/0.0713/0.0920 | 1 | 22165 | 114737152 |
+| 5000 | alternate | 0.0615/0.0811/0.1159 | 0.0620/0.0740/0.1215 | 3 | 28371 | 129253376 |
+
+For 5,000 alternating pages the receiver edit fell from 992,052
+allocations to 235, with one replacement page in both cases. The
+first composition adds five allocations and 552 requested bytes.
+Its median rose from 130.0155 to 135.7061 ms in the receiver runs,
+and from 135.9880 to 137.1413 ms in the first-frame runs. Keep
+monitoring setup cost separately. The edit reuses 4,999 pages.
+A `reusedParagraphs` count of zero means the paragraph cache for
+other blocks was never consulted. Three measurements include the
+new head and the old and new receiver probes. A single measure
+needs only the new head.
+
+The 4 ms hypothesis holds for these short edits. It does not cover
+a changed break, a cascading reference, split content, a callout
+with a marker, or the costs of rendering and bindings. The
+overflow case still takes the publication path. The default ceiling
+stays at 16 continuations.

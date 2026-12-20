@@ -10,7 +10,12 @@ use crate::{
 use std::fmt;
 use std::sync::Arc;
 
-pub(crate) struct SheetPlan {
+#[derive(Debug)]
+pub(crate) enum SheetPlan {
+    Isolated(Box<Isolated>),
+    Linked(Box<[f64]>),
+}
+pub(crate) struct Isolated {
     prepared: Prepared,
     stories: Box<[Box<[Member]>]>,
 }
@@ -38,7 +43,7 @@ impl From<Item> for Member {
         }
     }
 }
-impl fmt::Debug for SheetPlan {
+impl fmt::Debug for Isolated {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("SheetPlan")
             .field("template", &self.prepared.plan.template.id())
@@ -85,7 +90,89 @@ pub(super) fn eligible(input: &Prepared, stories: &[Vec<Item>], sheets: &Set, wo
     }
     simple
 }
-impl SheetPlan {
+// A linked cut can depend on an item that ultimately landed elsewhere.
+// Record every measure on the route once, without retaining its blocks,
+// glyphs, source or pages. The VDT identifies the visible measure.
+pub(super) fn linked(
+    input: &Prepared,
+    stories: &[Vec<Item>],
+    sheets: &Set,
+    work: &Working<'_>,
+    styles: &crate::Styles,
+) -> Option<SheetPlan> {
+    let [story] = stories else { return None };
+    let template = &input.plan.template;
+    if input.formats.len() < 2
+        || sheets.spread
+        || input.source.unclosed
+        || !input.received.is_empty()
+        || !template.groups().is_empty()
+        || template.id() != input.source.fence.template()
+        || template.settings()["overflowTemplate"].is_string()
+        || styles.templates().has_variants(template.id())
+    {
+        return None;
+    }
+    let chain = template.chain(&input.plan.stories.first()?.head);
+    if chain.len() != input.formats.len() || template.frames()[*chain.last()?]["overflow"]["continueIn"] != "next-page"
+    {
+        return None;
+    }
+    let head = &input.formats[chain[0]];
+    let mut widths = Vec::new();
+    for &k in &chain {
+        let config = &template.frames()[k];
+        let f = &input.formats[k];
+        if !config["width"].is_object()
+            || !config["height"].is_object()
+            || f.panel.is_some()
+            || f.count != 1
+            || f.scale != 1.
+            || f.style_slot != head.style_slot
+            || f.body != head.body
+        {
+            return None;
+        }
+        widths.push(f.measure);
+    }
+    widths.sort_unstable_by(f64::total_cmp);
+    widths.dedup();
+    // Distinct widths inside the reuse tolerance are indistinguishable
+    // during handoff. Their history would be needed to pick a line.
+    if widths.windows(2).any(|p| p[1] - p[0] <= 1e-8) {
+        return None;
+    }
+    if sheets.pages.iter().any(|p| {
+        let frames = &p.info.frames;
+        p.info.template.as_ref() != template.id()
+            || frames.len() != input.formats.len()
+            || frames.iter().zip(&input.formats).any(|(f, format)| {
+                f.scale != 1.
+                    || f.overflow > fit::EPS
+                    || !f.marks.is_empty()
+                    || f.columns.len() != 1
+                    || f.panel.is_some()
+                    || f.writing != format.body.writing
+                    || f.writing.measure(p.columns[f.columns.start].bounds).max(1.) != format.measure
+            })
+    }) {
+        return None;
+    }
+    for item in story {
+        if item.role != crate::vdt::Role::Paragraph
+            || !matches!(item.content, Content::Text { kind: LineRole::Body, generated: None, marker: None, .. })
+        {
+            return None;
+        }
+        let record = work.measured[item.id.chapter][item.id.index].as_ref()?;
+        if record.width != head.measure || (!Arc::ptr_eq(&record.style, &item.style) && record.style != item.style) {
+            return None;
+        }
+    }
+    Some(SheetPlan::Linked(widths.into_boxed_slice()))
+}
+
+impl Isolated {
     pub(super) fn new(mut prepared: Prepared, stories: Vec<Vec<Item>>) -> Self {
         // All slot selection and tab shaping is complete. Retain the
         // small source handles used for page identity, never the source.

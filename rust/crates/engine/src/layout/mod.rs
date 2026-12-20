@@ -183,7 +183,7 @@ struct Revision<'a> {
     previous: &'a Snapshot,
     changed: usize,
     parsed: Option<Arc<ParsedChapter>>,
-    seed: Option<(BlockId, Arc<Measured>)>,
+    seed: Option<(BlockId, Arc<Measured>, usize)>,
 }
 
 fn compose_reusing(
@@ -222,8 +222,8 @@ fn compose_reusing(
     }
     job.send(Stage::Parse, chapters.len(), Some(chapters.len()))?;
     let mut work = Working::new(&chapters, revision.as_ref().map(|r| r.previous));
-    if let Some((id, paragraph)) = revision.and_then(|r| r.seed) {
-        stats.measured += 1;
+    if let Some((id, paragraph, measurements)) = revision.and_then(|r| r.seed) {
+        stats.measured += measurements;
         work.measured[id.chapter][id.index] = Some(paragraph);
     }
     let exercises = Arc::new(crate::exercises::resolve(&chapters, &session.styles, doc.locale(), job.cancel)?);

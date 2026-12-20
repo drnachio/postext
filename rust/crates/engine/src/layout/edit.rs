@@ -111,11 +111,11 @@ impl Session {
     pub fn preview(&mut self, edit: Edit<'_>) -> Result<Option<Preview>> {
         let doc = edit.apply(&self.document)?;
         let Some(old) = self.current.clone() else { return Ok(None) };
-        let Some(change) = local::prepare(self, &edit, &old, &doc)? else { return Ok(None) };
+        let Some(change) = local::prepare(self, &edit, &old, &doc, &CancellationToken::new())? else { return Ok(None) };
         Ok(Some(Preview {
             revision: old.revision(),
             block: change.id,
-            paragraph: change.measured.paragraph.clone(),
+            paragraph: change.visible().clone(),
             preserves_flow: change.fits(&old),
         }))
     }
@@ -175,11 +175,11 @@ impl Session {
         job.send(Stage::Parse, 0, None)?;
         let mut change = None;
         if let Some(previous) = old {
-            change = local::prepare(self, edit, previous, doc)?;
+            change = local::prepare(self, edit, previous, doc, job.cancel)?;
             job.cancel.check()?;
             if let Some(candidate) = &change {
                 job.pass = 1;
-                job.send(Stage::Measure, 1, Some(1))?;
+                job.send(Stage::Measure, candidate.measurements, Some(candidate.measurements))?;
                 if candidate.fits(previous) {
                     let (snapshot, damage) = candidate.publish(previous, doc, None, job)?;
                     return Ok((snapshot, damage, Reflow::Paragraph));
@@ -196,7 +196,7 @@ impl Session {
             previous,
             changed: edit.chapter,
             parsed: change.as_ref().map(|c| c.parsed.clone()),
-            seed: change.map(|c| (c.id, c.measured)),
+            seed: change.map(|c| (c.id, c.measured, c.measurements)),
         });
         let result = compose_reusing(self, doc, revision, job)?;
         let mut damage = vec![];
