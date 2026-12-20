@@ -2679,3 +2679,36 @@ issue. Keep a setting without an authored parent distinct from an
 empty reference. Inheritance does not change story source offsets.
 Keep declaration checks separate from the fit, ink and reading
 order of the resulting boxes.
+
+## 114 · Keep generated contents entries addressable
+
+**Accepted for #2494, #2444 and #2445.** The outline collects
+headings, counter text and part boundaries in document order.
+Resolve the list of included levels and heading overrides per
+directive. Keep the document heading as a destination even when
+the edition chooses to omit it from the contents. Use the same
+folio map and convergence passes as cross references. Multiple
+directives may include the same destination.
+
+Measure each entry at its assigned width. Share this path between
+ordinary columns, a named frame and its continuations. Preserve
+width-dependent wrapping and the relative positions of the
+number, title, leader, folio and subtitle. The title and folio
+belong to the logical text. Repeated leader material is decorative.
+Render it using the same face and glyph positions as the composition.
+Do not read out a paragraph of dots or create a selectable source
+character per repeated glyph.
+
+Use a generated fragment for each entry or divider. Keep the source
+of the directive distinct from the location of its target. An edit
+can move the target to a different page, change the marker width
+for other rows or change the number of lines in the contents itself.
+Recompute affected measurements before deciding which pages are
+unchanged. Label and geometry comparisons must cover the second
+composition as well as a cold opening.
+
+Build on the common VDT and drawing instructions. Keep the versioned
+archive and session wire formats separately tested. Do not silently
+add required fields to an existing wire version. Keep resource lists,
+part artwork, grouping, font substitutions and malformed inputs
+visible until their individual comparisons pass.

@@ -1,4 +1,6 @@
 //! Page placement and edit probe. JSON appears only at the process boundary.
+#[path = "support/contents.rs"]
+mod contents;
 #[path = "support/linked.rs"]
 mod linked;
 #[path = "support/list_projection.rs"]
@@ -133,6 +135,9 @@ fn view(doc: &Snapshot) -> Value {
             out
         })
         .collect::<Vec<_>>();
+    if std::env::args().any(|a| a == "--contents") {
+        contents::attach(doc, &mut pages);
+    }
     if std::env::args().any(|a| a == "--markers") {
         lists::attach(doc, &mut pages);
     }

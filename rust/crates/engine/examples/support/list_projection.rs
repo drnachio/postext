@@ -6,8 +6,12 @@ use postext_engine::{
 };
 use serde_json::{Value, json};
 
-fn marker(doc: &Snapshot, f: &Fragment, axes: Transform) -> Option<Value> {
-    let Role::ListItem(depth) = f.role else { return None };
+pub(super) fn marker(doc: &Snapshot, f: &Fragment, axes: Transform) -> Option<Value> {
+    let depth = match f.role {
+        Role::ListItem(depth) => depth,
+        Role::Navigation => 1,
+        _ => return None,
+    };
     let placed = f.lines.iter().find(|line| line.role == LineRole::Marker)?;
     let b = axes.bounds(placed.bounds);
     let size = placed.line.runs.first().map(|r| r.size);

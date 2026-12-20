@@ -32,6 +32,7 @@ TIMED = {
     "terminal": ("single-74", "to-marked-83", "cards-32"),
     "refit": ("sparse-original", "sparse-triple", "dense-first"),
     "inherit": ("frame-chain", "nested-list", "frame-long"),
+    "contents": ("frame-basic", "frame-wrapped", "frame-parts"),
     "caps": ("inline", "marks", "wrap"),
     "columns": ("odd-lines", "keep-heading", "prose-heading"),
 }
@@ -102,6 +103,7 @@ def main():
     group.add_argument("--terminal", action="store_true", help="check the final transfer, residual frames and continuation warnings")
     group.add_argument("--refit", action="store_true", help="check repeated grid fitting across differently sized instances")
     group.add_argument("--inherit", action="store_true", help="resolve inherited box declarations on slots and nested callouts")
+    group.add_argument("--contents", action="store_true", help="measure native contents and page references in named frames and body flow")
     group.add_argument("--axes", action="store_true", help="use mirrored and vertical frame controls")
     group.add_argument("--figures", action="store_true", help="use chapter wording and figure style controls")
     parser.add_argument("--measure", action="store_true", help="time selected authored cases")
@@ -145,6 +147,8 @@ def main():
             command.append("--named")
         else:
             command.extend(["--aliases", Path(__file__).with_name("bound-families.json")])
+        if opt.contents:
+            command.append("--contents")
         if opt.framelists or opt.tasks or opt.listflow:
             command.append("--markers")
         if opt.measure:
@@ -243,6 +247,18 @@ def main():
                 compare(key, at, page.get(key), got.get(key))
             compare("names", at, [f["name"] for f in page.get("frames", [])],
                     [f["name"] for f in got.get("frames", [])])
+            if opt.contents:
+                rows = page["contents"]
+                placed = got.get("contents", [])
+                compare("toc.count", at, len(rows), len(placed))
+                for n, entry in enumerate(rows):
+                    item = placed[n] if n < len(placed) else {}
+                    path = f"{at}/contents/{n}"
+                    for field in ("role", "start", "end", "page", "heading", "number", "title", "marker", "leaders"):
+                        compare("toc." + field, path, entry.get(field), item.get(field))
+                    for col, field in enumerate(("breaks", "start", "end", "ink", "baseline")):
+                        compare("row." + field, path, [l[col] for l in entry["lines"]],
+                                [l[col] for l in item.get("lines", [])])
             if "template" not in page:
                 if opt.tasks:
                     compare_markers(at, page["markers"], got.get("markers", []))

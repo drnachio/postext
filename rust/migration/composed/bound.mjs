@@ -112,6 +112,9 @@ if (process.argv.includes('--objects')) {
 } else if (process.argv.includes('--inherit')) {
   const { run } = await import('./inherit.mjs');
   run(p,src,assets);
+} else if (process.argv.includes('--contents')) {
+  const { run } = await import('./contents.mjs');
+  run(p,src,assets);
 } else if (process.argv.includes('--spacing')) {
   const { run } = await import('./spacing.mjs');
   run(p,src,assets);

@@ -6437,3 +6437,50 @@ The nested list requests an additional 98 allocations and 6,784 bytes
 when formatting its actual items. The two sets of timings were taken
 under different background loads. The [first run](#opening-and-resolving-the-edition)
 also lacked inherited fields and reported fewer warnings.
+
+## Table of contents before entry layout (#2494)
+
+The [publication set](composed/contents.mjs) includes 37 page-template
+and 30 body cases. They exercise explicit heading styles and attributes,
+ranges, numerals, dividers, changed page numbers, widths and directions.
+Two controls use unclosed part delimiters to expose recovery behavior.
+Both 1.x hosts agree on the [recorded inputs and expectations](baseline/composed/contents.sha256).
+There are 114 pages, 207 entries or dividers, 234 lines, 118 markers
+and 184 runs of leader text. Retain the per-frame checks alongside
+the entry checks. The latter include destination page, heading source,
+directive offsets, line rectangles and baselines.
+
+Use the same `$inputs` and a new `$out` as in the
+[box tests](#inheritance-across-callout-boundaries-2493).
+Run from `rust`.
+
+```sh
+cargo build --locked --release -p postext-engine --no-default-features --example composed_layout
+for host in wasm native
+do
+  POSTEXT_ENGINE="$host" POSTEXT_THREADS=1 node migration/composed/bound.mjs \
+    "$inputs/$host" "$out/$host" --contents
+  (cd "$out/$host" && shasum -a 256 -c "$OLDPWD/migration/baseline/composed/contents.sha256")
+done
+python3 -B migration/composed/layout.py "$out/wasm" \
+  target/release/examples/composed_layout --contents --measure \
+  --report "$out/differences.json" --capture "$out/layout.ndjson"
+```
+
+The native paragraph implementation at `ebacb44a4` opens and converges on all
+67 inputs. Only 66 have the expected page count. None match the
+full projection. The report lists 2,561 differences, including
+missing metadata. For example, the first template places all
+three headings in one fragment with 46 px leading. The original
+places three entries with 53, 40 and 53 px leading, including two
+separate numbers and a 7 px gap before the second entry.
+
+These are 101-sample p50/p95/p99 in ms, with median native allocation
+requests and requested bytes for a prepared composition. The machine
+was under load. The old native path does less editorial work.
+
+| Case | [WASM](baseline/composed/contents-wasm.ndjson) | [Node addon](baseline/composed/contents-native.ndjson) | [Rust](baseline/composed/contents-rust.ndjson) | Native requests / bytes |
+|---|---|---|---|---|
+| Frame basic | 3.7210/8.2580/11.2422 | 2.5336/7.7131/8.7860 | 0.1792/0.8741/1.3079 | 1289 / 660958 |
+| Frame wrapped | 2.3896/6.2166/9.1149 | 1.7584/5.9967/11.2583 | 0.2458/0.7995/0.9784 | 1690 / 805590 |
+| Frame parts | 2.1430/8.0858/10.6236 | 2.7973/9.7245/12.8703 | 0.1294/0.3840/0.6219 | 1326 / 763723 |
