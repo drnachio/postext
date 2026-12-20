@@ -1418,3 +1418,37 @@ In an earlier native pass the same medians were 0.543/0.463 ms. Treat
 the observed change as timing variation. The subsequent implementation
 streams two review fingerprints over the original chapters to avoid two
 whole-manuscript strings. Coverage is in the [flow report](CONFORMANCE.md#editable-word-manuscripts).
+
+### Word reading before native import
+
+Run the [editable controls](CONFORMANCE.md#editable-word-manuscripts)
+first. Use the same fixture directories. The two host processes handle
+60 current exports, 42 edited copies and 14 older checked-in DOCX files
+from the engine and Sandbox packages, including the old template format.
+Read and convert both as a single chapter and at chapter boundaries.
+Where the original chapters are known, call the public revision API.
+Its timing starts at the compressed bytes.
+
+```sh
+for be in wasm native
+do
+  POSTEXT_ENGINE="$be" node rust/migration/word-return.mjs "$out/wasm" "$out/revised/host" "$out/read-$be" > "$out/read-$be.json"
+done
+diff -rq "$out/read-wasm" "$out/read-native"
+```
+
+The two directories agreed exactly on 116 packages (953,603 bytes), 334
+top-level blocks and 129 chapters after splitting. Each table cell gives
+p50/95/99 milliseconds over 101 runs on the same M4. Full measurements
+are [WASM](baseline/word-read-wasm.json) and
+[addon](baseline/word-read-native.json). Both run the TypeScript Word
+code. Peak RSS was 136,352 KiB and 130,192 KiB respectively.
+
+| Input | Read | Convert single | Apply to source |
+| --- | ---: | ---: | ---: |
+| WASM, styled | 0.307/0.379/0.397 | 0.017/0.028/0.030 | 0.319/0.374/0.434 |
+| Addon, styled | 0.285/0.372/0.413 | 0.018/0.028/0.035 | 0.297/0.362/0.407 |
+| WASM, edited | 0.311/0.360/0.407 | 0.020/0.034/0.047 | 0.345/0.437/0.491 |
+| Addon, edited | 0.300/0.356/0.438 | 0.020/0.032/0.041 | 0.327/0.425/0.453 |
+| WASM, old Lantern | 0.322/0.430/0.501 | 0.074/0.115/0.138 | no map |
+| Addon, old Lantern | 0.298/0.373/0.441 | 0.071/0.103/0.117 | no map |

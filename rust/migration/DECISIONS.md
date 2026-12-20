@@ -857,3 +857,40 @@ Compare against the public TS reader and round-trip API, inspect XML and
 relationships independently, and open the results in an external office
 suite when available. External readers are test tools only. They are
 never invoked by the engine. A facsimile is not proof of semantic parity.
+
+### ADR 038. Separate reading a Word file from accepting its revisions
+
+Status accepted for staged implementation under [#2448](https://github.com/drnachio/postext/issues/2448).
+
+A generic Word document is an input to a conversion. A review is an
+untrusted proposal to change an existing edition. Expose both operations
+on a parsed package. Neither mutates the caller's document, follows
+external relationships, executes Word fields nor opens files by itself.
+The initial reader targets the ECMA-376 transitional package used by
+Postext. Honor namespaces rather than the spelling of XML prefixes.
+Use the workspace ZIP index with independent limits for the archive,
+individual parts and the expanded private map. Reject duplicates,
+unbounded declarations and invalid UTF-16 boundaries. Reuse Office Math
+fingerprints after ignoring formatting-only changes.
+
+Make the ordinary import usable without a private map. Preserve document
+structure, formatting, line breaks, footnotes, embedded templates, assets
+and tables. Allow splitting at chapter boundaries. Preserve diagnostics
+about lost or unhandled constructs. A fresh conversion can differ from
+source Markdown because it reads the visible edition.
+
+For a revision, bind each fragment to the selected chapter id and
+export-time text. Read actual bookmark spans, including those split
+across runs, and compare within their story. Keep source punctuation
+outside replacements. Range coordinates are chapter-local UTF-16 on
+the wire and paired UTF-8/UTF-16 in Rust. Rebase through unrelated
+edits only when the correspondence is unambiguous. Overlaps, missing
+or unverified anchors and generated labels require an explicit outcome.
+Keep the original on conflict. Expose the resulting immutable revision
+and individual outcomes so the application can review or decline it.
+
+The original importer has a recovery path for files that lost their
+map. Such a recovery must be explicit, auditable and tested against the
+old writer. Do not equate blind replacement by converted Markdown with
+a successful merge. Preserve the existing importers while support for
+specific revision types, resources and host rewrites is incomplete.
