@@ -10,7 +10,6 @@ use serde_json::Value;
 use std::sync::Arc;
 struct Tab {
     line: Arc<Line>,
-    width: f64,
     height: f64,
     offset: f64,
     inset: f64,
@@ -20,15 +19,52 @@ struct Tab {
     foot: bool,
     fill: Color,
 }
+struct Title {
+    text: String,
+    style: crate::ParagraphStyle,
+    gap: f64,
+    indent: f64,
+    set: crate::Paragraph,
+}
+impl Format {
+    pub(super) fn title_depth(&self) -> f64 {
+        self.panel.as_ref().and_then(|p| p.title.as_deref()).map_or(0., |t| t.gap + t.set.depth)
+    }
+    // A single line already fits at the original width. A wider trial
+    // can save a whole line of title and free space for the story.
+    pub(super) fn rewrap_title(&self, measure: f64, trials: &mut Trials<'_, '_>) -> Result<Option<crate::Paragraph>> {
+        let Some(t) = self.panel.as_ref().and_then(|p| p.title.as_deref()) else { return Ok(None) };
+        if t.set.lines.len() < 2 {
+            return Ok(None);
+        }
+        trials.stats.measured += 1;
+        trials.worker.plain(&t.text, &t.style, (measure - t.indent).max(1.)).map(Some)
+    }
+    pub(super) fn title_change(&self, trial: &Option<crate::Paragraph>) -> f64 {
+        match (trial, self.panel.as_ref().and_then(|p| p.title.as_deref())) {
+            (Some(p), Some(t)) => p.depth - t.set.depth,
+            _ => 0.,
+        }
+    }
+    pub(super) fn apply_title(&mut self, trial: Option<crate::Paragraph>) {
+        if let Some(p) = trial
+            && let Some(title) = self.panel.as_mut().and_then(|p| p.title.as_deref_mut())
+        {
+            title.set = p;
+        }
+    }
+}
 pub(super) struct Panel {
     fill: Color,
     border: Option<(Color, f64)>,
     radius: f64,
     stripe: Option<(Edge, f64, Color)>,
     label: Option<Tab>,
-    title: Vec<Arc<Line>>,
+    title: Option<Box<Title>>,
     title_x: f64,
     title_y: f64,
+    mode: WritingMode,
+    mirror: bool,
 }
 enum Edge {
     Left,
@@ -45,10 +81,11 @@ pub(super) fn edge(styles: &Styles, frame: &Value, body: &crate::ParagraphStyle)
         return None;
     }
     let width = dim(&v["width"], body.dpi, body.text.size, 1.5 * body.text.size).max(0.);
+    let reverse = body.rtl != (styles.page.mirrored_flow && !body.writing.vertical());
     let side = match v["side"].as_str() {
         Some("top") => "top",
         Some("right") => "right",
-        Some(s) if (s == "start" && body.rtl) || (s == "end" && !body.rtl) => "right",
+        Some(s) if (s == "start" && reverse) || (s == "end" && !reverse) => "right",
         _ => "left",
     };
     Some((side, width, Color::read(&v["color"], body.text.color)))
@@ -68,7 +105,9 @@ fn heading(styles: &Styles, cfg: &Value, format: &Format) -> Result<crate::Parag
     style.indent = 0.;
     style.text.leading = dim(&cfg["lineHeight"], style.dpi, style.text.size, style.text.size * 1.2).max(0.01);
     style.align = Alignment::Left;
-    style.writing = WritingMode::Horizontal;
+    style.writing = format.body.writing;
+    style.optimal = false;
+    style.tighten = None;
     style.hyphenate = false;
     Ok(style)
 }
@@ -137,8 +176,8 @@ pub(super) fn prepare(
             let foot = place.starts_with("bottom-");
             let offset = if lb["joined"] == true { h } else { dim(&lb["offset"], dpi, em, 0.) };
             let right = match place.rsplit('-').next() {
-                Some("start") => style.rtl,
-                Some("end") => !style.rtl,
+                Some("start") => style.rtl != format.mirror,
+                Some("end") => style.rtl == format.mirror,
                 Some("right") => true,
                 _ => false,
             };
@@ -151,12 +190,11 @@ pub(super) fn prepare(
                 }
                 label = Some(Tab {
                     line: line.clone(),
-                    width: line.natural + 2. * pad,
                     height: h,
                     offset,
                     inset: dim(&lb["inset"], dpi, em, 0.),
                     pad,
-                    baseline: h / 2. + size * 0.36,
+                    baseline: size * 0.36 - line.exchange_baseline(trials.worker.fonts()),
                     right,
                     foot,
                     fill: if lb["joined"] == true {
@@ -169,63 +207,102 @@ pub(super) fn prepare(
         }
         let title_y = format.padding.top;
         let ts = &cfg["titleStyle"];
-        let title_x = format.padding.left + px(&ts["indent"], 0.);
-        let mut title = vec![];
+        let title_x = format.padding.left;
+        let mut title = None;
         if !continuation
             && let Some(text) = attr("title").or_else(|| cfg["title"].as_str()).filter(|s| !s.trim().is_empty())
         {
-            let text = if ts["textTransform"] == "uppercase" { text.to_uppercase() } else { text.to_string() };
+            // Paragraph shaping applies length-preserving capitals while
+            // retaining offsets in the original fence value.
+            let text = text.to_string();
             let style = heading(styles, ts, format)?;
             trials.stats.measured += 1;
-            let para = trials.worker.plain(&text, &style, (format.measure - px(&ts["indent"], 0.)).max(1.))?;
-            title.extend(para.lines.iter().cloned());
-            format.padding.top += para.depth + px(&ts["gap"], 0.5 * em);
+            let indent = dim(&ts["indent"], dpi, style.text.size, 0.).max(0.);
+            let set = trials.worker.plain(&text, &style, (format.measure - indent).max(1.))?;
+            title = Some(Box::new(Title { text, style, indent, set, gap: px(&ts["gap"], 0.5 * em) }));
         }
-        format.panel =
-            Some(Panel { fill, border, radius: px(&cfg["borderRadius"], 0.), stripe, label, title, title_x, title_y });
+        format.panel = Some(Panel {
+            fill,
+            border,
+            radius: px(&cfg["borderRadius"], 0.),
+            stripe,
+            label,
+            title,
+            title_x,
+            title_y,
+            mode: format.body.writing,
+            mirror: format.mirror,
+        });
     }
     Ok(())
 }
 impl Panel {
-    pub(super) fn place(&self, r: Rect, continuation: usize) -> Arc<FramePanel> {
-        let mut b = r;
+    pub(super) fn place(&self, r: Rect, continuation: usize, scale: f64) -> Arc<FramePanel> {
+        // Layout uses inline and block coordinates relative to the frame.
+        // The VDT keeps physical rectangles before the authored turn.
+        let local = Rect::new(0., 0., self.mode.measure(r), self.mode.depth(r));
+        let physical = |b: Rect| {
+            let x = if self.mirror { local.width - b.right() } else { b.x };
+            self.mode.physical(r, x, b.y, b.width, b.height)
+        };
+        // Expand each physical lettering box about the same origin
+        // used by the rest of the text in this frame.
+        let lettering = |x: f64, y: f64, line: &Line| {
+            let b = physical(Rect::new(x, y, line.natural * scale, line.height * scale));
+            Rect::new(r.x + (b.x - r.x) / scale, r.y + (b.y - r.y) / scale, b.width / scale, b.height / scale)
+        };
+        let mut b = local;
         let label = self.label.as_ref().filter(|_| continuation == 0);
         if let Some(t) = label {
-            let d = t.offset.clamp(0., r.height.max(0.));
+            let d = t.offset.clamp(0., local.height.max(0.));
             if !t.foot {
                 b.y += d
             }
             b.height -= d;
         }
         let radius = self.radius.min(b.width.min(b.height) / 2.).max(0.);
-        let outline = crate::paint::rounded(b, radius, self.border.map_or(0., |(_, w)| w));
-        let mut surfaces = vec![FrameSurface { bounds: b, outline, fill: self.fill, border: self.border }];
+        let outer = physical(b);
+        let outline = crate::paint::rounded(outer, radius, self.border.map_or(0., |(_, w)| w));
+        let mut surfaces = vec![FrameSurface { bounds: outer, outline, fill: self.fill, border: self.border }];
         if let Some((side, w, fill)) = &self.stripe {
             let bounds = match side {
                 Edge::Left => Rect::new(b.x, b.y, *w, b.height),
                 Edge::Right => Rect::new(b.right() - w, b.y, *w, b.height),
                 Edge::Top => Rect::new(b.x, b.y, b.width, *w),
             };
-            surfaces.push(FrameSurface { bounds, outline: Arc::default(), fill: *fill, border: None });
+            surfaces.push(FrameSurface {
+                bounds: physical(bounds),
+                outline: Arc::default(),
+                fill: *fill,
+                border: None,
+            });
         }
         let label = label.map(|t| {
-            let x = if t.right { b.right() - t.inset - t.width } else { b.x + t.inset };
+            let width = t.line.natural * scale + 2. * t.pad;
+            let x = if t.right { b.right() - t.inset - width } else { b.x + t.inset };
             let y = if t.foot { b.bottom() + t.offset - t.height } else { b.y - t.offset };
-            let bounds = Rect::new(x, y, t.width, t.height);
-            surfaces.push(FrameSurface { bounds, outline: Arc::default(), fill: t.fill, border: None });
+            let bounds = Rect::new(x, y, width, t.height);
+            surfaces.push(FrameSurface {
+                bounds: physical(bounds),
+                outline: Arc::default(),
+                fill: t.fill,
+                border: None,
+            });
             PlacedLine {
                 line: t.line.clone(),
-                bounds: Rect::new(x + t.pad, y + t.baseline - t.line.baseline, t.line.natural, t.line.height),
+                bounds: lettering(x + t.pad, y + t.height / 2. + t.baseline * scale, &t.line),
                 role: LineRole::Generated,
             }
         });
         let mut title = vec![];
-        let mut y = r.y + self.title_y;
-        if continuation == 0 {
-            for line in &self.title {
-                let bounds = Rect::new(r.x + self.title_x, y, line.natural, line.height);
+        let mut y = self.title_y;
+        if let Some(t) = &self.title
+            && continuation == 0
+        {
+            for line in t.set.lines.iter() {
+                let bounds = lettering(self.title_x + t.indent * scale, y, line);
                 title.push(PlacedLine { bounds, line: line.clone(), role: LineRole::Generated });
-                y += line.height;
+                y += line.height * scale;
             }
         }
         FramePanel { surfaces: surfaces.into(), label, title: title.into() }.into()

@@ -5,6 +5,7 @@
 //! compositor. The paths in each design point into the unmodified input.
 //! Unknown IDs and cyclic designs resolve to `None`.
 mod bindings;
+pub(crate) use bindings::attributes;
 pub use bindings::{Fence, FrameSource, ModuleSource, ModuleUse, NameError, PageSource, Piece, Scope, Slot};
 mod repeat;
 mod slots;

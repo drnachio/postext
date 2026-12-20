@@ -112,6 +112,15 @@ pub(super) struct Insets {
     pub bottom: f64,
 }
 impl Insets {
+    fn physical(self, writing: WritingMode, mirror: bool) -> Self {
+        let Self { left, right, top, bottom } = self;
+        match writing {
+            WritingMode::VerticalRl => Self { left: bottom, right: top, top: left, bottom: right },
+            WritingMode::VerticalLr => Self { left: top, right: bottom, top: left, bottom: right },
+            WritingMode::Horizontal if mirror => Self { left: right, right: left, top, bottom },
+            _ => self,
+        }
+    }
     pub fn within(self, r: Rect) -> Rect {
         Rect::new(
             r.x + self.left,
@@ -138,7 +147,9 @@ pub(in crate::layout) struct Format {
     pub(super) style_slot: Option<usize>,
     pub measure: f64,
     pub max_depth: Option<f64>,
+    // Logical sides until the final conversion to physical columns.
     pub(super) padding: Insets,
+    pub(super) mirror: bool,
     pub count: usize,
     pub gap: f64,
     pub direction: Option<bool>,
@@ -191,14 +202,6 @@ impl Format {
         let child_min = (styles.settings["layout"]["boxChildSplitMinLines"].as_u64().unwrap_or(2).clamp(1, 1_000_000)
             as usize)
             .min(min_lines);
-        // Insets are expressed in the frame's own inline and stacking axes.
-        let Insets { left, right, top, bottom } = padding;
-        let padding = match writing {
-            WritingMode::VerticalRl => Insets { left: bottom, right: top, top: left, bottom: right },
-            WritingMode::VerticalLr => Insets { left: top, right: bottom, top: left, bottom: right },
-            WritingMode::Horizontal if page.mirrored_flow => Insets { left: right, right: left, top, bottom },
-            _ => padding,
-        };
         let mut format = Self {
             panel: None,
             style_slot,
@@ -211,6 +214,7 @@ impl Format {
             measure: 0.,
             max_depth: None,
             padding,
+            mirror: page.mirrored_flow && !writing.vertical(),
             count: if linked { 1 } else { (f["columns"].as_f64().unwrap_or(1.) as usize).clamp(1, 6) },
             gap: px(&f["columnGap"], styles.body.text.leading),
             direction,
@@ -229,8 +233,10 @@ impl Format {
         self.column_at(r, index, self.scale)
     }
     pub(super) fn column_at(&self, r: Rect, index: usize, scale: f64) -> Rect {
-        let c = self.padding.within(r);
         let mode = self.body.writing;
+        let mut padding = self.padding;
+        padding.top += self.title_depth() * scale;
+        let c = padding.physical(mode, self.mirror).within(r);
         // A group divides the expanded measure. Its column gap is part of
         // the story and is scaled with the lettering, unlike the padding.
         let content =

@@ -220,8 +220,14 @@ impl<'a> Stream<'a, '_> {
                 (self.send)(Command::Path(path, Brush::Stroke(ink, width)))?;
             }
         }
+        if frame.scale != 1. && (panel.label.is_some() || !panel.title.is_empty()) {
+            (self.send)(Command::Pop)?;
+            let mut group = Group::new(Owner::Decoration);
+            group.transform = frame.content_transform;
+            (self.send)(Command::Push(group))?;
+        }
         for line in panel.label.iter().chain(panel.title.iter()) {
-            self.text(line, None, frame.transform)?;
+            self.text(line, None, frame.content_transform)?;
         }
         (self.send)(Command::Pop)
     }

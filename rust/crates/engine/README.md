@@ -409,6 +409,46 @@ fn inspect_frames(project: &[u8], index: usize, pt: Point) -> Result<()> {
 }
 ```
 
+### Hit test a tab or title in page coordinates
+
+A frame's decoration can have a label and several title lines.
+`panel_hit` accounts for the text fit scale, vertical axes and the
+frame rotation. It checks advances and leaves empty corners outside
+the target. `panel_bounds` returns the enclosing page-aligned box.
+The frame may contain text from the design, with no corresponding
+Markdown attribute. A line index is meaningful only in this revision.
+
+```rust
+use postext_engine::{FrameText, Point, Rect, Snapshot, SourceRange};
+
+fn panel_target(view: &Snapshot, page: usize, name: &str, point: Point)
+    -> Option<(FrameText, Rect, Option<SourceRange>)>
+{
+    let frame = view.page(page)?.composed.as_ref()?.frame(name)?;
+    let field = frame.panel_hit(point)?;
+    let bounds = frame.panel_bounds(field)?;
+    let line = frame.panel_line(field)?;
+    let source = view.frame_attribute(page, name, field.attribute());
+    println!("{} ({} glyphs)", line.text(), line.line.glyphs.len());
+    Some((field, bounds, source))
+}
+```
+
+`frame_attribute` scans the original fence on demand. The returned
+range covers the attribute value, excluding its quotes. For example
+`FrameText::Title(1)` and `FrameText::Title(0)` can name the same
+source value. Use `range.bytes()` for a Rust edit or `range.utf16()`
+at the corresponding host boundary. Treat escapes in the source as
+part of the spelling. The drawn label and title are separate from
+the text flowing through the frame.
+
+When painting manually, apply `frame.transform` to the unrotated
+surfaces in `frame.panel`. Use `frame.content_transform` instead for
+the panel's glyphs. The built-in display list already applies each
+mapping once. A joined tab reserves its full height at the start or
+end of the block. The title can rewrap as type becomes smaller. Frame
+padding and the height of the tab stay fixed.
+
 ### Query modules and their source attributes
 
 `ComposedPage::modules()` yields instances in source order. Use
@@ -657,8 +697,11 @@ The frame rectangle and its rotation describe the outer box.
 `content_transform` also applies the fit scale. A fragment's transform
 already includes both, so apply it once. Vertical forms have physical
 axes in memory. For logical 1.x coordinates use
-`frame.exchange_on(&snapshot.styles().page, page.trim)` and
-`PlacedLine::exchange_bounds` with that mapping. Add
+`frame.exchange_on(&snapshot.styles().page, page.trim)` for the
+outer box. Use `frame.exchange_content_on(&snapshot.styles().page, page.trim)`
+with `PlacedLine::exchange_bounds` for its unscaled lettering. Use
+`frame.exchange_surface` before that content mapping to describe a
+fixed surface inside the expanded exchange frame. Add
 `PlacedLine::exchange_baseline` to the logical top. For a page area,
 use `PageStyle::page_to_flow(page.trim)`. Its inverse is
 `PageStyle::flow_to_page(page.trim)`. The transforms include the

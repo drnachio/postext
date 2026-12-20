@@ -110,6 +110,13 @@ pub fn needs_bidi_u16(text: &[u16]) -> bool {
     false
 }
 
+/// Whether a scalar has dual, left or right joining behavior.
+/// Count only letters when deciding if paragraph tracking is appropriate.
+#[inline]
+pub fn joins_letters(c: char) -> bool {
+    matches!(joining_type_of(u32::from(c)), JT_D | JT_R | JT_L)
+}
+
 /// Fast BMP check matching `joiningScriptIn` in `measure/rtl/joining.ts`.
 #[inline]
 pub fn joining_script_in(text: &[u16]) -> bool {

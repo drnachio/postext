@@ -156,7 +156,7 @@ impl PageSource {
     }
 }
 
-fn attributes(source: &Source, range: SourceRange, block: &Block) -> Result<BTreeMap<String, SourceRange>> {
+pub(crate) fn attributes(source: &Source, range: SourceRange, block: &Block) -> Result<BTreeMap<String, SourceRange>> {
     let mut result = BTreeMap::new();
     if block.attrs.is_empty() {
         return Ok(result);

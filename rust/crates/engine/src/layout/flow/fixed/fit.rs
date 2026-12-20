@@ -740,7 +740,7 @@ impl SheetBuilder<'_> {
                 transform,
                 layer: f["layer"].as_f64().unwrap_or(1.),
                 scale,
-                panel: format.panel.as_ref().filter(|_| !empty_sender).map(|p| p.place(r, self.continuation)),
+                panel: format.panel.as_ref().filter(|_| !empty_sender).map(|p| p.place(r, self.continuation, scale)),
                 content_transform,
                 marks: marks.into(),
                 overflow: content.overflow,
@@ -843,14 +843,10 @@ pub(super) fn height(story: &[Item], style: &super::Format, scale: f64) -> f64 {
 }
 pub(super) fn tail_height(story: &[Item], style: &super::Format, from: Cursor, scale: f64) -> f64 {
     let depth = if style.count > 1 { columns::height(story, style, from) } else { remaining(story, from) };
-    depth * scale + padding(style)
+    (depth + style.title_depth()) * scale + style.padding.top + style.padding.bottom
 }
 pub(super) fn padding(style: &super::Format) -> f64 {
-    if style.body.writing.vertical() {
-        style.padding.left + style.padding.right
-    } else {
-        style.padding.top + style.padding.bottom
-    }
+    style.padding.top + style.padding.bottom + style.title_depth() * style.scale
 }
 
 pub(super) fn measurements(input: &Prepared, stories: &[Vec<Item>]) -> super::groups::Sizing {

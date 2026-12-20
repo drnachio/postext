@@ -7,6 +7,25 @@ use std::collections::BTreeMap;
 use std::ops::Range;
 use std::sync::Arc;
 
+/// A named text field painted with a frame, separate from the story.
+/// Title line indices are zero-based and local to this snapshot.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FrameText {
+    /// Text on the tab above or below the box.
+    Label,
+    /// One visible line of the title.
+    Title(usize),
+}
+impl FrameText {
+    /// The corresponding key for [VisualDocument::frame_attribute].
+    pub fn attribute(self) -> &'static str {
+        match self {
+            Self::Label => "label",
+            Self::Title(_) => "title",
+        }
+    }
+}
+
 /// A filled or stroked surface in unrotated page coordinates.
 #[derive(Clone, Debug, PartialEq)]
 pub struct FrameSurface {
@@ -19,7 +38,9 @@ pub struct FrameSurface {
     /// Optional outline ink and width.
     pub border: Option<(crate::Color, f64)>,
 }
-/// Resolved frame furniture. It has a separate transform from fitted text.
+/// A named frame's decoration. Apply [ComposedFrame::transform]
+/// to surfaces and [ComposedFrame::content_transform] to lettering.
+/// Tab padding stays fixed while fitted letters become smaller.
 #[derive(Clone, Debug, PartialEq)]
 pub struct FramePanel {
     /// Background, outline, stripe and tab, in stacking order.
@@ -28,6 +49,22 @@ pub struct FramePanel {
     pub label: Option<PlacedLine>,
     /// Title lines, before the first block in this frame.
     pub title: Arc<[PlacedLine]>,
+}
+
+impl FramePanel {
+    /// The plain greedy 1.x title path includes the space consumed at a
+    /// wrapped word boundary. Keep this separator out of the glyphs.
+    pub fn exchange_title_text(&self, index: usize) -> Option<std::borrow::Cow<'_, str>> {
+        let line = &self.title.get(index)?.line;
+        if !line.rtl
+            && !line.hyphenated
+            && self.title.get(index + 1).is_some_and(|l| l.line.plain.start > line.plain.end)
+        {
+            Some(std::borrow::Cow::Owned(format!("{} ", line.text)))
+        } else {
+            Some(std::borrow::Cow::Borrowed(&line.text))
+        }
+    }
 }
 
 /// A continuation marker's reservation in a frame. A long printed
@@ -78,7 +115,7 @@ pub struct ComposedFrame {
     pub contour_wrap: bool,
     /// Applied text fitting factor, one at the authored size.
     pub scale: f64,
-    /// Unscaled tab, title and shape geometry.
+    /// Tab, title and shape geometry. See [FramePanel] for the two transforms.
     pub panel: Option<Arc<FramePanel>>,
     /// Mapping for line and column geometry, including fitting and rotation.
     pub content_transform: Transform,
@@ -129,6 +166,29 @@ impl Fragment {
     }
 }
 impl ComposedFrame {
+    /// Borrow the native glyphs of a tab or title line. Apply
+    /// [Self::content_transform] to the returned line's positions.
+    pub fn panel_line(&self, field: FrameText) -> Option<&PlacedLine> {
+        let panel = self.panel.as_ref()?;
+        match field {
+            FrameText::Label => panel.label.as_ref(),
+            FrameText::Title(i) => panel.title.get(i),
+        }
+    }
+    /// Axis-aligned extent of the fitted and turned text on the page.
+    pub fn panel_bounds(&self, field: FrameText) -> Option<Rect> {
+        Some(self.content_transform.bounds(self.panel_line(field)?.advance_bounds()))
+    }
+    /// Hit test the actual rotated advance boxes of a title or tab in
+    /// physical page coordinates. Padding and empty corners are excluded.
+    pub fn panel_hit(&self, point: Point) -> Option<FrameText> {
+        let panel = self.panel.as_ref()?;
+        let local = self.content_transform.inverse()?.apply(point);
+        if let Some(i) = panel.title.iter().rposition(|line| line.advance_bounds().contains(local)) {
+            return Some(FrameText::Title(i));
+        }
+        panel.label.as_ref()?.advance_bounds().contains(local).then_some(FrameText::Label)
+    }
     /// Map physical, unrotated line coordinates to the logical box
     /// used by the 1.x exchange VDT on a page with the supplied axes.
     /// The second result is the rotation of the exchange frame. Native
@@ -154,6 +214,34 @@ impl ComposedFrame {
             return (axes.then(Transform::translation(flow.apply(c) - c)), angle);
         }
         (axes.then(flow), angle)
+    }
+    /// Map unscaled, physically positioned text in this frame to the
+    /// logical 1.x exchange VDT. When fitted text grows back from a
+    /// mirrored or vertical start edge, its logical origin stays fixed.
+    /// Use [Self::exchange_on] for the outer rectangle and page turn.
+    pub fn exchange_content_on(&self, style: &crate::PageStyle, trim: Rect) -> Transform {
+        let axes = self.exchange_on(style, trim).0;
+        if self.scale == 1. {
+            return axes;
+        }
+        let growth = self.exchange_surface(self.rect);
+        let shift = axes.bounds(self.rect).origin() - axes.bounds(growth).origin();
+        axes.then(Transform::translation(shift))
+    }
+    /// Place a fixed surface before text scaling, for export to a 1.x
+    /// frame that scales the entire drawing. The result is still in
+    /// native axes. Apply [Self::exchange_content_on] for logical axes.
+    pub fn exchange_surface(&self, bounds: Rect) -> Rect {
+        if self.scale == 1. {
+            return bounds;
+        }
+        let origin = self.rect.origin();
+        Rect::new(
+            origin.x + (bounds.x - origin.x) / self.scale,
+            origin.y + (bounds.y - origin.y) / self.scale,
+            bounds.width / self.scale,
+            bounds.height / self.scale,
+        )
     }
     /// Page-aligned bounding box, including rotation.
     pub fn bounds(&self) -> Rect {
@@ -531,6 +619,19 @@ impl VisualDocument {
         Some(range)
     }
 
+    /// Source of one authored frame attribute, excluding quotes. Scans
+    /// the opening line only when queried. The result belongs to this
+    /// revision and carries both UTF-8 bytes and UTF-16 code units.
+    /// A default supplied by a style has no range in the manuscript.
+    pub fn frame_attribute(&self, index: usize, name: &str, key: &str) -> Option<SourceRange> {
+        let id = self.frame_owner(index, name)?.1.fence?;
+        let block = self.block(id)?;
+        if !block.attrs.contains_key(key) {
+            return None;
+        }
+        let chapter = self.document.chapter(id.chapter)?;
+        crate::composed::attributes(&chapter.source, self.source(id)?, block).ok()?.get(key).copied()
+    }
     /// Covering interval of the original blocks in a named frame,
     /// including style delimiters and breaks in its story segment. For
     /// disjoint selections, visit the individual [Self::fragment_source]

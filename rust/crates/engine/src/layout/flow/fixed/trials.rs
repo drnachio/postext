@@ -142,11 +142,7 @@ impl Trials<'_, '_> {
                     _ => {}
                 }
             }
-            let pad = if f.body.writing.vertical() {
-                f.padding.top + f.padding.bottom
-            } else {
-                f.padding.left + f.padding.right
-            };
+            let pad = f.padding.left + f.padding.right;
             *width = if sample.is_empty() { 0. } else { end + pad + 0.25 };
         }
         // A new measure can change a centred line or a following
@@ -238,10 +234,7 @@ impl Trials<'_, '_> {
                     || sz.turn.as_ref().is_some_and(|t| t.squeezes(input, k, boxes))
             };
             let mut lacks = short(boxes, sizing);
-            if let Some((g, shared)) = group
-                && lacks
-                && budget > 0
-            {
+            if lacks && budget > 0 {
                 job.cancel.check()?;
                 let px = |v: &Value| crate::style::dim(v, dpi, em, 0.);
                 let h = px(&f["height"]);
@@ -251,7 +244,11 @@ impl Trials<'_, '_> {
                     budget -= 1;
                     lacks = short(boxes, sizing);
                 }
-                if lacks && shared && budget > 0 && sizing.redistribute.insert(g) {
+                if lacks
+                    && let Some((g, true)) = group
+                    && budget > 0
+                    && sizing.redistribute.insert(g)
+                {
                     *boxes = sizing.resolve(input, em);
                     budget -= 1;
                     lacks = short(boxes, sizing);
@@ -313,11 +310,8 @@ impl Trials<'_, '_> {
             // redistribution and whole-row transfer have additional
             // dependencies on natural content height.
             let refit = group.is_some()
-                || responsive
-                    && (f["height"] == "auto"
-                        || moving_rows
-                        || sizing.grown.contains_key(&k)
-                        || !sizing.redistribute.is_empty());
+                || sizing.grown.contains_key(&k)
+                || responsive && (f["height"] == "auto" || moving_rows || !sizing.redistribute.is_empty());
             loop {
                 let scale = candidates[index];
                 let mut candidate = if start == super::fit::Cursor::default() {
@@ -333,16 +327,19 @@ impl Trials<'_, '_> {
                 budget -= 1;
                 // Scaling changes both the measured story and how far
                 // siblings may move. Re-solve only when this can matter.
-                let height = super::fit::tail_height(&candidate, format, start, scale) + top;
+                let title = format.rewrap_title(measure(scale), self)?;
+                let height = super::fit::tail_height(&candidate, format, start, scale)
+                    + top
+                    + format.title_change(&title) * scale;
                 sizing.heights[k] = height;
                 let next = (refit && height != base).then(|| sizing.resolve(input, em));
                 let bounds = next.as_ref().unwrap_or(boxes);
                 let fits = bounds.missing(k) <= 0.5
-                    && height - padding - mode.depth(format.column_at(bounds.rects[k], 0, scale)) * scale <= 0.5
+                    && height - mode.depth(bounds.rects[k]) <= 0.5
                     && !sizing.turn.as_ref().is_some_and(|t| t.squeezes(input, k, bounds))
                     && (!whole || !divides(&candidate[start.item..]));
                 if fits || (best.is_none() && lacks && !can_continue) {
-                    best = Some((scale, candidate, next, sizing.heights[k]));
+                    best = Some((scale, candidate, next, sizing.heights[k], title));
                 }
                 if !fits && index == hi {
                     break;
@@ -357,7 +354,7 @@ impl Trials<'_, '_> {
                 }
                 index = (lo + hi) / 2;
             }
-            if let Some((scale, chosen, next, height)) = best {
+            if let Some((scale, chosen, next, height, title)) = best {
                 stories[owner.ok_or(crate::Error::InvalidPosition)?] = chosen;
                 sizing.heights[k] = height;
                 if let Some(next) = next {
@@ -365,6 +362,7 @@ impl Trials<'_, '_> {
                 }
                 input.formats[k].measure = measure(scale);
                 input.formats[k].scale = scale;
+                input.formats[k].apply_title(title);
             } else {
                 sizing.heights[k] = base;
                 if lacks && can_continue {

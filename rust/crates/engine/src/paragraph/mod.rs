@@ -52,6 +52,25 @@ fn plain_words(text: &Text, style: &ParagraphStyle) -> bool {
         && cjk::route(&text.value, style, true) == cjk::Route::Words
 }
 
+// The direction of a box says nothing about the majority script of
+// the words in it. A Latin story in an RTL frame can still tighten.
+// Use the same Unicode joining table as the rich word measurer.
+fn mostly_joining(value: &str) -> bool {
+    use postext_measure::rich::tokenize::joins_letters;
+    use unicode_properties::{GeneralCategoryGroup, UnicodeGeneralCategory};
+    if value.is_ascii() {
+        return false;
+    }
+    let (mut letters, mut joining) = (0usize, 0usize);
+    for c in value.chars().filter(|c| c.general_category_group() == GeneralCategoryGroup::Letter) {
+        letters += 1;
+        if joins_letters(c) {
+            joining += 1;
+        }
+    }
+    joining > letters / 2
+}
+
 struct Widths<'a> {
     sizes: Vec<f64>,
     indents: Vec<f64>,
@@ -196,6 +215,7 @@ impl Composer {
         };
         let (widest, ragged) = profile(&natural);
         let mut attempt = style.clone();
+        let maximum = if mostly_joining(&text.value) { 0. } else { maximum };
         let mut rung = 0.0;
         let mut m = measures.clone();
         m.looseness = -1;
@@ -209,7 +229,7 @@ impl Composer {
                     return Ok(candidate);
                 }
             }
-            if rung >= maximum || (style.rtl && !style.writing.vertical()) {
+            if rung >= maximum {
                 break;
             }
             rung = (rung + 5.0).min(maximum);

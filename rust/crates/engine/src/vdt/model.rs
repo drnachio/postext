@@ -134,7 +134,7 @@ impl PlacedLine {
     /// On a mirrored page the advance starts at the right edge.
     pub fn exchange_bounds(&self, axes: crate::Transform) -> Rect {
         let mut b = self.bounds;
-        if self.line.rtl && axes.0[0] < 0. {
+        if axes.0[0] < 0. && (self.line.rtl || self.role == LineRole::Body) {
             // The 1.x box begins at the logical leading edge regardless
             // of how the glyphs are aligned within the available measure.
             b.x += self.line.measure - self.line.natural;

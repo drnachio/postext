@@ -6,7 +6,8 @@ mod composed;
 pub(crate) use composed::{ModuleDirectory, ModuleWindow};
 mod findings;
 pub use composed::{
-    ComposedFrame, ComposedModule, ComposedPage, ContinuationMark, FramePanel, FrameSurface, ProjectedFragment,
+    ComposedFrame, ComposedModule, ComposedPage, ContinuationMark, FramePanel, FrameSurface, FrameText,
+    ProjectedFragment,
 };
 pub(crate) use findings::Findings;
 mod model;

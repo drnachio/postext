@@ -337,6 +337,11 @@ impl Lists {
         let gap = px(settings.dimension("gap"));
         let indent = self.indent(&settings, depth, style, plan, worker, gap)?;
         let offset = indent + width + gap;
+        // A marker and gap are outside the paragraph's own indent.
+        // Japanese bracket compression must never eat into that column.
+        if style.cjk["paragraphStartBracket"].is_string() {
+            Arc::make_mut(&mut style.cjk)["paragraphStartBracket"] = serde_json::Value::Null;
+        }
         style.first_indent = offset;
         style.indent = if base["hangingIndent"] != false { offset } else { 0.0 };
         // A change of marker resets its counter, but adjacent items still share
