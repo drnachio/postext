@@ -224,6 +224,11 @@ impl Styles {
         if config["pageTemplates"].is_array() {
             full["pageTemplates"] = config["pageTemplates"].clone();
         }
+        // A supplied style list replaces the factory examples. In
+        // particular a local "note" inherits the edition's body size.
+        if config["calloutStyles"].is_array() {
+            full["calloutStyles"] = config["calloutStyles"].clone();
+        }
         // Part openers inherit this edition's margins and body style.
         // Factory values are examples for the default page size only.
         if full["parts"]["margins"].is_object() {

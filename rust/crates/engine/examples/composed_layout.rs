@@ -80,7 +80,7 @@ fn view(doc: &Snapshot) -> Value {
             let ids=|indices:&[usize]|json!(indices.iter().map(|&i|sheet.frames[i].id.as_ref()).collect::<Vec<_>>());
             out["paint"]=ids(&sheet.paint_order);
             out["read"]=ids(&sheet.reading_order);
-            out["frames"]=Value::Array(sheet.frames.iter().map(|frame|{
+            out["frames"]=Value::Array(sheet.frames.iter().enumerate().map(|(index,frame)|{
                 let (axes,rotate)=frame.exchange_on(&doc.styles().page,p.trim);
                 let mut lines=vec![];
                 for i in frame.fragments.clone(){
@@ -103,10 +103,18 @@ fn view(doc: &Snapshot) -> Value {
                     "continuedFrom":frame.continued_from.as_deref(),"continuesTo":frame.continues_to.as_deref(),
                     "sourceStart":span.map(|s|s.start.utf16),"sourceEnd":span.map(|s|s.end.utf16),"lines":lines});
                 if !frame.marks.is_empty(){
-                    value["marks"]=Value::Array(frame.marks.iter().map(|line|{
-                        let b=axes.bounds(line.advance_bounds());
-                        json!([line.text(),b.x,b.y,b.width,b.y+line.exchange_baseline(doc.fonts())])
-                    }).collect());
+                    // Exchange blocks retain their reservation even when the
+                    // printed label rewraps. Baselines belong to the final lines.
+                    let mut marks=Vec::new();
+                    for mark in sheet.continuation_marks(index){
+                        let area=axes.bounds(mark.bounds);
+                        let step=area.height / mark.lines.len() as f64;
+                        for (i,line) in frame.marks[mark.lines.clone()].iter().enumerate(){
+                            let b=axes.bounds(line.advance_bounds());
+                            marks.push(json!([line.text(),b.x,area.y+i as f64*step,b.width,b.y+line.exchange_baseline(doc.fonts())]));
+                        }
+                    }
+                    value["marks"]=Value::Array(marks);
                 }
                 if frame.facing.is_some(){
                     let (owner,original,translation)=doc.frame_owner(p.index,&frame.name).unwrap();

@@ -6116,3 +6116,24 @@ The old Rust path does less work on named and numbered destinations.
 | Sender on verso | 1.0342/2.0971/3.7113 | 0.8767/1.6299/2.7183 | 0.0942/0.0990/0.0999 | 1287/315378 |
 | Long continuation | 9.2538/13.1480/15.5121 | 9.1943/11.1189/12.4754 | 0.4147/0.4236/0.4293 | 5196/1048140 |
 | Named jump | 0.7312/0.9100/1.1950 | 0.7552/0.8565/0.9625 | 0.0873/0.0884/0.0906 | 1362/325966 |
+
+### Printed folios after placement
+
+The [four-way replay](results/composed/pagemarks/) uses the probe in
+`7ff9c9cb2` for the earlier library, the same M4 and the [paired
+protocol](#two-host-replay-and-two-rust-revisions-2446-2488-2489).
+The one-minute load average was 2.39 at the start and 2.28 at the
+end. The earlier probe passed 2/61, the candidate 61/61. Five
+warmups and 101 builds in ms p50/p95/p99 per host. The last column
+counts median requests and bytes allocated by the new direct build.
+
+| Control | Original WASM | Original Node addon | Rust before | Rust after | Requests/bytes |
+|---|---|---|---|---|---|
+| Sender on verso | 0.8628/1.5953/1.9049 | 0.8484/1.3844/2.2443 | 0.0925/0.0957/0.0975 | 0.1470/0.1619/0.1624 | 1466/347982 |
+| Long continuation | 8.6417/12.6000/14.6735 | 8.5952/10.1480/11.7576 | 0.4105/0.4203/0.4272 | 0.5043/0.5884/0.5923 | 6485/1281584 |
+| Named jump | 0.6899/0.8592/1.8458 | 0.6684/0.7240/0.8056 | 0.0875/0.0922/0.0954 | 0.0960/0.0994/0.1042 | 1461/342846 |
+
+Resolving the long case costs 1,289 extra allocations. It produces
+17 pages, two fewer than the earlier Rust result. The terminal
+receiver fits the remaining story and reports overflow. Direct
+timers start after input opening. The two 1.x hosts include parsing.

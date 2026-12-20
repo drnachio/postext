@@ -195,7 +195,11 @@ fn receive(
         job.cancel.check()?;
         let chain = design.chain(name(&design, k));
         let tail = *chain.last().ok_or(Error::InvalidPosition)?;
-        let target = Target::resolve(&design, tail, Some(&req.target), styles);
+        let target = if generation >= super::MAX_CONTINUATIONS {
+            None
+        } else {
+            Target::resolve(&design, tail, Some(&req.target), styles)
+        };
         for i in &chain {
             turn.hidden.remove(i);
         }
@@ -214,7 +218,7 @@ fn receive(
             run.unread = None;
         }
         run.top = trials.mark(styles, format, &design.frames()[k], true, req.page + 1, req.mark.as_deref())?;
-        let inset = run.top.as_ref().map_or(0., |p| p.depth);
+        let inset = run.top.as_ref().map_or(0., |p| p.paragraph.depth);
         if format.count != 1 {
             run.unread = None;
         }

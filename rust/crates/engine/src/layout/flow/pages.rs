@@ -73,7 +73,7 @@ impl Pages {
         }
         let Content::Control(Control::Sheets(set)) = &list[index].content else { return Ok(()) };
         let [leaf] = set.pages.as_slice() else { return Ok(()) };
-        if set.spread {
+        if set.spread || leaf.has_pending_marks() {
             return Ok(());
         }
         if index >= plan.max_pages {
@@ -122,8 +122,11 @@ impl Pages {
     }
 
     pub(super) fn sheet(&self, leaf: &Sheet) -> Page {
+        self.compose_sheet(leaf, leaf.info.clone())
+    }
+    pub(super) fn compose_sheet(&self, leaf: &Sheet, info: Arc<crate::ComposedPage>) -> Page {
         let mut page = self.build(&leaf.style, leaf.columns.clone(), leaf.fragments.clone());
-        page.composed = Some(leaf.info.clone());
+        page.composed = Some(info);
         page.stamp_label();
         page
     }

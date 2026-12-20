@@ -4418,3 +4418,48 @@ after four pages. There are 986 differences in that profile and
 loses a complete match. Continued page-number text requires a
 separate test of the actual printed label. A link by itself cannot
 validate a marker.
+
+### Printed continuation labels (#2490)
+
+Use [paired.py](composed/paired.py) with `pagemarks` and the
+[pinned digests](baseline/composed/pagemarks.sha256). The original
+WASM and Node hosts agree. Direct composition now matches all 61
+documents, 278 physical pages and 348 lines of generated art. The
+[observations](composed/pagemarks.mjs) include text, advance, aligned
+position, baseline, page labels, owner, links and the ordinary frame
+projection. The first run had 670 differences across 59 documents.
+
+- The sender on the verso points past the facing page to “viii”.
+  The receiver points back to “vi”. Named, empty and repeated
+  substitutions, queued flows, styles sharing a factory identifier
+  and a numbering directive before a multi-page fence are separate cases.
+- A supplied callout style list replaces the factory examples. The
+  local `note` in the three alignment tests inherits 32 px type on
+  42 px leading. The factory's 33⅓ px type on 50 px leading had
+  forced an extra page.
+- A continuation that switches templates can use up to 16 further
+  generations. The last frame retains all unread text, including
+  overset. The long case compares the last frame's scale, overflow
+  and contents. It does not assert warning equivalence.
+- A printed folio can rewrap. In the 130 px control “See page 189”
+  sets two lines on 42 px baselines. Its original design block remains
+  42 px high. The exchange projection divides that reservation into
+  two 21 px slots and compares baselines separately. The [native
+  guide](../crates/engine/README.md#follow-columns-and-continuations)
+  exposes both the reserved area and each line's painted geometry.
+
+[Chapter jumps](../crates/engine/tests/fixed_jumps.rs) verify distinct
+printed labels for identical frame IDs, delivery during progress,
+cancellation, retry, snapshot isolation and equality to a new session.
+[Reflow](../crates/engine/tests/fixed_transfers.rs) changes an incoming
+mark from one line to several while keeping a following mark and all
+body fragments intact. Both original hosts also pass 277 tests across
+20 suites.
+
+All 187 short folio inputs and the 100, 500, 1,000 and 5,000 page
+controls still agree, as do the 84 counter documents, 104 chapter
+separators, 25 jumps, 50 template transfers and 52 spread transfers.
+The three larger frame projections still match 25, 42 and 33 of 61
+documents for the original, aliased and named registrations,
+respectively. The previous vertical spread, discretionary source
+range and task-face differences remain open.

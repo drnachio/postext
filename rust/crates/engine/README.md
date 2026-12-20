@@ -510,6 +510,34 @@ is empty. An empty column can have a predecessor and no manuscript
 range. Combined transfers involving named jumps or independently
 flowing modules still require separate parity checks.
 
+Continuation marks use the opposite frame's printed label, including an
+empty label. A sender's estimate reserves space before the page numbers
+are known. The final glyphs can occupy more or fewer lines than this
+reservation. The body cut remains fixed. For example, a reader can
+outline both the original area and the actual advances.
+
+```rust
+use postext_engine::{Page, Rect};
+
+fn notice_boxes(page: &Page, index: usize) -> Vec<(bool, Rect, Vec<Rect>)> {
+    let Some(sheet) = &page.composed else { return vec![] };
+    let Some(frame) = sheet.frames.get(index) else { return vec![] };
+    let map = frame.content_transform;
+    sheet.continuation_marks(index).iter().map(|m| {
+        let lines = frame.marks[m.lines.clone()].iter()
+            .map(|line| map.bounds(line.advance_bounds())).collect();
+        (m.incoming, map.bounds(m.bounds), lines)
+    }).collect()
+}
+```
+
+An incoming notice names the predecessor. An outgoing notice names
+the successor. They are generated furniture without manuscript
+positions. Follow the [jump](tests/fixed_jumps.rs) to edit the target.
+When a marker names a page in another chapter the two frames can have
+identical IDs. Use `frame_successor` and `frame_predecessor` on the
+snapshot to resolve both parts of the address.
+
 A spread can show one frame on both sides of the binding. Use
 `page.facing_page()` for the other physical index. Only the owner
 stores the story. `view.frame_owner(page, name)` returns that page,

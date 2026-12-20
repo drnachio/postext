@@ -53,6 +53,30 @@ struct Padding {
 }
 
 impl Pagination {
+    // A numbering directive waits through parity blanks. When a
+    // composed fence emits several pages, the 1.x boundary is the
+    // page the fence leaves occupied after placing all its transfers.
+    fn apply_boundaries(&mut self) {
+        if self.numbers.is_empty() {
+            return;
+        }
+        let mut changes = BTreeMap::new();
+        for (start, change) in std::mem::take(&mut self.numbers) {
+            let at = self.slices.partition_point(|s| s.page < start);
+            let text = self.slices.get(at).map_or(usize::MAX, |s| s.page);
+            let mut sheets = self.fixed.range(start..);
+            let target = match sheets.next() {
+                Some((&index, &(item, _))) if index <= text => {
+                    sheets.take_while(|(_, (i, _))| *i == item).last().map_or(index, |(&k, _)| k)
+                }
+                _ if text != usize::MAX => text,
+                _ => continue,
+            };
+            changes.insert(target, change);
+        }
+        self.numbers = changes;
+    }
+
     fn insert_blank(&mut self, index: &mut u32, reason: BlankReason) {
         let start = *index as usize;
         *index = index.saturating_add(1);
@@ -646,21 +670,15 @@ pub(super) fn paginate(
     }
     pages.ready.reserve(count - first);
     work.restarts.clear();
+    placed.apply_boundaries();
+    let labels = placed.printed_labels(&items, plan, job)?;
     let mut changes = placed.numbers.iter().peekable();
     let mut padding = placed.blanks.iter().peekable();
-    let mut pending = None;
     let mut from = 0;
     job.send(Stage::Paginate, items.len(), Some(items.len()))?;
     for index in first..count {
         job.cancel.check()?;
-        while let Some((_, change)) = changes.next_if(|(at, _)| **at <= index) {
-            pending = Some(change);
-        }
-        // A pending directive applies to the first occupied sheet.
-        // Blank parity pages still advance the previous counter.
-        if (placed.fixed.contains_key(&index) || placed.slices.get(from).is_some_and(|s| s.page == index))
-            && let Some(change) = pending.take()
-        {
+        if let Some((_, change)) = changes.next_if(|(at, _)| **at == index) {
             pages.change(change, plan.styles.numerals);
             if change.start.is_some() {
                 work.restarts.push(index)
@@ -668,7 +686,8 @@ pub(super) fn paginate(
         }
         if let Some(&(i, n)) = placed.fixed.get(&index) {
             let Content::Control(Control::Sheets(set)) = &items[i].content else { return Err(Error::InvalidPosition) };
-            let mut page = pages.sheet(&set.pages[n]);
+            let leaf = &set.pages[n];
+            let mut page = pages.compose_sheet(leaf, leaf.resolve_marks(&labels, worker, stats, job)?);
             let begin = from;
             while placed.slices.get(from).is_some_and(|s| s.page == index) {
                 from += 1

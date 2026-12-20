@@ -1,7 +1,7 @@
 //! Remeasure only a story that can change the fit decision. Do not
 //! overwrite its cached, full-size measurement with a rejected trial.
 use super::{Content, Format, Item, Job, Prepared};
-use crate::{Alignment, Composer, Measures, Paragraph, Result, Statistics, Styles, layout::reuse::Working};
+use crate::{Alignment, Composer, Measures, Result, Statistics, Styles, layout::reuse::Working};
 use serde_json::Value;
 
 pub(in crate::layout) struct Trials<'a, 'b> {
@@ -359,7 +359,7 @@ impl Trials<'_, '_> {
         incoming: bool,
         page: usize,
         inherited: Option<&str>,
-    ) -> Result<Option<Paragraph>> {
+    ) -> Result<Option<super::marks::Mark>> {
         let tag = &format.body.text.language;
         let key =
             crate::project::label_key(styles.settings["locale"].as_str().filter(|s| !s.is_empty()).unwrap_or(tag));
@@ -391,15 +391,16 @@ impl Trials<'_, '_> {
         opts.first_indent = 0.;
         opts.indent = 0.;
         opts.hyphenate = false;
+        opts.optimal = false;
+        opts.tighten = None;
         opts.text.italic = style["continuesMarkerItalic"] != false;
         opts.align = match style["continuesMarkerAlign"].as_str() {
             Some("left") => Alignment::Left,
             Some("center") => Alignment::Center,
-            _ if incoming => Alignment::Left,
             _ => Alignment::Right,
         };
         self.stats.measured += 1;
-        self.worker.plain(&text.replace("{page}", &page.to_string()), &opts, format.measure).map(Some)
+        super::marks::Mark::measure(self.worker, text, incoming, page, opts, format.measure).map(Some)
     }
 }
 

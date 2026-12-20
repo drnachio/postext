@@ -6,18 +6,23 @@ use super::super::{
     Format, Trials,
     groups::{Boxes, Sizing},
 };
+use super::Mark;
 use super::unread::Unread;
 use super::{BoxContent, Cursor, Geometry, Item, Job, Prepared, Set, SheetBuilder, columns, empty, id};
-use crate::{Diagnostic, Error, Paragraph, Result};
+use crate::{Diagnostic, Error, Result};
 use std::collections::{BTreeMap, BTreeSet};
+
+// The last receiver keeps the remaining story and runs the normal
+// fitting and overflow checks. A spread counts as one transfer.
+const MAX_CONTINUATIONS: usize = 16;
 
 #[derive(Default)]
 struct Run {
     story: usize,
     start: Cursor,
     unread: Option<Unread>,
-    top: Option<Paragraph>,
-    bottom: Option<Paragraph>,
+    top: Option<Mark>,
+    bottom: Option<Mark>,
     trailing: Vec<usize>,
 }
 #[derive(Default)]
@@ -73,7 +78,7 @@ impl Turn {
         self.runs.get(&k).map_or_else(Cursor::default, |r| r.start)
     }
     pub fn inset(&self, k: usize) -> f64 {
-        self.runs.get(&k).and_then(|r| r.top.as_ref()).map_or(0., |p| p.depth)
+        self.runs.get(&k).and_then(|r| r.top.as_ref()).map_or(0., |p| p.paragraph.depth)
     }
     // Return the siblings that follow the sender in its stack,
     // with addresses in the template's frame array.
@@ -123,10 +128,10 @@ struct Cut<'a> {
     settings: &'a serde_json::Value,
 }
 impl Cut<'_> {
-    fn place(&self, run: &Run, room: f64, allow: bool, mark: Option<&Paragraph>) -> (BoxContent, Cursor) {
+    fn place(&self, run: &Run, room: f64, allow: bool, mark: Option<&Mark>) -> (BoxContent, Cursor) {
         let mut at = run.start;
         let mut content = BoxContent { story: Some(run.story), ..Default::default() };
-        let top = run.top.as_ref().map_or(0., |p| p.depth);
+        let top = run.top.as_ref().map_or(0., |p| p.paragraph.depth);
         let window =
             columns::Story::with_floor(self.story, run.unread.filter(|_| self.format.scale == 1.).map(|u| u.floor));
         content.place(window, &mut at, self.format, room - top, !allow, self.settings);
@@ -135,9 +140,9 @@ impl Cut<'_> {
             && at.item < self.story.len()
             && let Some(m) = mark
         {
-            if content.used() + top + m.depth > room + super::EPS {
+            if content.used() + top + m.paragraph.depth > room + super::EPS {
                 at = run.start;
-                content.place(window, &mut at, self.format, room - top - m.depth, false, self.settings);
+                content.place(window, &mut at, self.format, room - top - m.paragraph.depth, false, self.settings);
             }
             bottom = Some(m.clone());
         }
@@ -305,7 +310,7 @@ pub(super) fn paginate(
                             input.at + generation + 1,
                             None,
                         )?;
-                        let inset = top.as_ref().map_or(0., |p| p.depth);
+                        let inset = top.as_ref().map_or(0., |p| p.paragraph.depth);
                         let unread = run.unread.filter(|_| format.scale == 1.).map(|u| u.advance(story, slot));
                         heights[k] = unread.map_or_else(
                             || super::tail_height(story, format, at, 1.),

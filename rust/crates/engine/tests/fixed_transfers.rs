@@ -162,3 +162,39 @@ fn the_empty_last_column_is_linked_without_claiming_unread_text() {
     assert!(v.frame_successor(3, "two").is_none());
     assert_eq!(&*v.frame_predecessor(3, "two").unwrap().1.name, "one");
 }
+
+#[test]
+fn the_printed_label_can_rewrap_without_changing_the_cut_or_the_second_mark() {
+    let mut f = frame("body", 120, 189, 252, "p");
+    f["overflow"]["mark"] = "Next {page}".into();
+    f["overflow"]["fromMark"] = "Back {page}".into();
+    let (book, source, text) = book(json!([{"id":"p","area":"trim","frames":[f]}]), "", false, 16);
+    let at = source.find('}').unwrap();
+    let changed = book.replace(0, at..at, r#" label="The first part of the book""#).unwrap();
+    let e = engine();
+    let old = e.compose(&book).unwrap();
+    let new = e.compose(&changed).unwrap();
+    assert_eq!(old.page_count(), new.page_count());
+    assert_eq!(words(&new), text);
+    for (before, after) in old.pages().zip(new.pages()) {
+        assert_eq!(before.fragments, after.fragments);
+    }
+    let before = old.page(1).unwrap().composed.as_ref().unwrap();
+    let after = new.page(1).unwrap().composed.as_ref().unwrap();
+    let [first, next] = after.continuation_marks(0) else { panic!("expected two markers") };
+    let [old_first, old_next] = before.continuation_marks(0) else { panic!("expected two markers") };
+    assert_eq!(first.bounds, old_first.bounds);
+    assert_eq!(next.bounds, old_next.bounds);
+    assert!(first.incoming && !next.incoming);
+    assert_eq!(old_first.lines.len(), 1);
+    assert!(first.lines.len() > 1);
+    assert_eq!(first.lines.end, next.lines.start);
+    let marks = &after.frames[0].marks;
+    assert_eq!(next.lines.end, marks.len());
+    assert_eq!(marks[next.lines.start].text(), "Next 3");
+    assert_eq!(
+        marks[first.lines.clone()].iter().map(|l| l.text()).collect::<Vec<_>>().join(" "),
+        "Back The first part of the book"
+    );
+    assert!(marks[1].bounds.y >= first.bounds.bottom() - 1e-8);
+}

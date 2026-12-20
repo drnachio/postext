@@ -4,6 +4,7 @@
 mod design;
 mod fit;
 mod groups;
+mod marks;
 mod panels;
 mod retained;
 mod routes;
@@ -41,6 +42,7 @@ pub(in crate::layout) struct Set {
 
 pub(super) struct Sheet {
     pub info: Arc<ComposedPage>,
+    pending: Box<[marks::Pending]>,
     pub style: PageStyle,
     pub fragments: Arc<[Fragment]>,
     pub columns: Arc<[Column]>,

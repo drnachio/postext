@@ -30,6 +30,21 @@ pub struct FramePanel {
     pub title: Arc<[PlacedLine]>,
 }
 
+/// A continuation marker's reservation in a frame. A long printed
+/// folio may need more lines than the initial estimate. The original
+/// reservation stays fixed so the body break does not move.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ContinuationMark {
+    /// Index in [ComposedPage::frames].
+    pub frame: usize,
+    /// True for a reference to the preceding frame, false for the next.
+    pub incoming: bool,
+    /// Range of final painted lines in [ComposedFrame::marks].
+    pub lines: Range<usize>,
+    /// Reserved area, before [ComposedFrame::content_transform].
+    pub bounds: Rect,
+}
+
 /// One frame on a composed sheet. A continuation has its own identity.
 /// Geometry uses document pixels at the page resolution, before zoom.
 #[derive(Clone, Debug, PartialEq)]
@@ -238,6 +253,7 @@ pub struct ComposedPage {
     pub(crate) modules: Option<Box<ModuleWindow>>,
     /// Frames in layout order. Empty frames remain queryable.
     pub frames: Arc<[ComposedFrame]>,
+    pub(crate) reservations: Box<[ContinuationMark]>,
     /// Indices into [Self::frames] from back to front.
     pub paint_order: Arc<[usize]>,
     /// Indices in exchange reading order. Both views keep their frame
@@ -247,6 +263,15 @@ pub struct ComposedPage {
     pub(crate) limits: BTreeMap<usize, [BlockId; 2]>,
 }
 impl ComposedPage {
+    /// Marker reservations on one frame, in paint order. An unknown
+    /// frame index or a facing copy has no reservations. The corresponding
+    /// final glyphs and baselines are in [ComposedFrame::marks].
+    pub fn continuation_marks(&self, frame: usize) -> &[ContinuationMark] {
+        let start = self.reservations.partition_point(|m| m.frame < frame);
+        let rest = &self.reservations[start..];
+        &rest[..rest.partition_point(|m| m.frame == frame)]
+    }
+
     /// Modules in source order. A continuation starts at the first
     /// remaining instance. Deferred instances have no rectangle yet.
     pub fn modules(&self) -> impl DoubleEndedIterator<Item = &ComposedModule> {

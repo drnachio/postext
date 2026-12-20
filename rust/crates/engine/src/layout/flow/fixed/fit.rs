@@ -1,10 +1,11 @@
 //! Thread measured story pieces through physical frame columns.
 //! Keep the original fragment and line objects addressable throughout.
 use super::super::{Slice, append, fragment};
+use super::marks::Mark;
 use super::routes::{Delivery, Origin};
 use super::{ComposedPage, Content, Control, Geometry, Item, Job, Prepared, Set, Sheet, design};
+use crate::ComposedFrame;
 use crate::{BlockId, Column, Diagnostic, Error, Point, Rect, Result, Transform};
-use crate::{ComposedFrame, Paragraph, PlacedLine, vdt::LineRole};
 use std::collections::BTreeMap;
 use std::ops::Range;
 use std::sync::Arc;
@@ -29,7 +30,7 @@ struct Piece {
 struct Contents {
     pieces: Vec<Piece>,
     used: f64,
-    marks: Vec<(f64, Paragraph)>,
+    marks: Vec<(f64, Mark)>,
 }
 #[derive(Default)]
 struct BoxContent {
@@ -212,24 +213,24 @@ impl BoxContent {
             self.columns.push(laid);
         }
     }
-    fn marks(&mut self, top: Option<Paragraph>, bottom: Option<Paragraph>) {
+    fn marks(&mut self, top: Option<Mark>, bottom: Option<Mark>) {
         if !self.columns.iter().any(|c| !c.pieces.is_empty()) {
             return;
         }
         let y = self.used();
         if let Some(mark) = bottom {
-            self.columns[0].used = y + mark.depth;
+            self.columns[0].used = y + mark.paragraph.depth;
             self.columns[0].marks.push((y, mark));
         }
         if let Some(mark) = top {
             for laid in &mut self.columns {
                 for part in &mut laid.pieces {
-                    part.y += mark.depth;
+                    part.y += mark.paragraph.depth;
                 }
                 for (offset, _) in &mut laid.marks {
-                    *offset += mark.depth;
+                    *offset += mark.paragraph.depth;
                 }
-                laid.used += mark.depth;
+                laid.used += mark.paragraph.depth;
             }
             self.columns[0].marks.insert(0, (0., mark));
         }
@@ -322,7 +323,7 @@ fn collect(
                 } else {
                     None
                 };
-                let inset = top.as_ref().map_or(0., |p| p.depth);
+                let inset = top.as_ref().map_or(0., |p| p.paragraph.depth);
                 content.place(window, &mut at, format, capacity - inset, force, settings);
                 let mut bottom = None;
                 if next_page
@@ -359,9 +360,16 @@ fn collect(
                         None,
                     )?
                 {
-                    if content.used() + inset + mark.depth > capacity + EPS {
+                    if content.used() + inset + mark.paragraph.depth > capacity + EPS {
                         at = start;
-                        content.place(window, &mut at, format, capacity - inset - mark.depth, false, settings);
+                        content.place(
+                            window,
+                            &mut at,
+                            format,
+                            capacity - inset - mark.paragraph.depth,
+                            false,
+                            settings,
+                        );
                     }
                     bottom = Some(mark);
                 }
@@ -537,6 +545,7 @@ impl SheetBuilder<'_> {
         let mut order = vec![];
         let mut names = BTreeMap::new();
         let mut limits = BTreeMap::new();
+        let mut furniture = super::marks::Furniture::default();
         let chapter = input.chapter;
         for (k, f) in design.frames().iter().enumerate() {
             if self.placement.skip(k) {
@@ -605,12 +614,7 @@ impl SheetBuilder<'_> {
                         0.
                     };
                     for (d, mark) in &data.marks {
-                        let mut y = *d + shift;
-                        for line in mark.lines.iter() {
-                            let area = mode.physical(bounds, line.offset, y, line.natural, line.height);
-                            marks.push(PlacedLine { bounds: area, line: line.clone(), role: LineRole::Generated });
-                            y += line.height;
-                        }
+                        furniture.place(mark, frames.len(), bounds, *d + shift, &mut marks);
                     }
                     for (piece_number, part) in data.pieces.iter().enumerate() {
                         let item = &self.stories[story][part.item];
@@ -699,6 +703,7 @@ impl SheetBuilder<'_> {
             .map(|(key, r)| (key.clone(), r.start.utf16 - base..r.end.utf16 - base))
             .collect();
         let info = ComposedPage {
+            reservations: furniture.reservations.into(),
             modules: self.instances(),
             template: design.id().into(),
             config_path: design.path().into(),
@@ -715,7 +720,13 @@ impl SheetBuilder<'_> {
             names,
             limits,
         };
-        Sheet { style: input.page.clone(), info: info.into(), columns: columns.into(), fragments: fragments.into() }
+        Sheet {
+            pending: furniture.pending.into(),
+            style: input.page.clone(),
+            info: info.into(),
+            columns: columns.into(),
+            fragments: fragments.into(),
+        }
     }
 }
 pub(super) fn place(

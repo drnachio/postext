@@ -332,3 +332,64 @@ fn the_closing_inset_fence_stays_with_its_last_visible_child() {
     let second = page.fragments[i + 2].lines[0].bounds;
     assert!((second.y - first.bottom() - 13.).abs() < 1e-8);
 }
+fn marked_jump() -> Value {
+    let mut settings = config("page:b", 360);
+    let frame = &mut settings["pageTemplates"][0]["frames"][0];
+    frame["height"] = json!({"value":200,"unit":"px"});
+    frame["overflow"]["mark"] = "Next {page}".into();
+    frame["overflow"]["fromMark"] = "Back {page}".into();
+    settings
+}
+
+#[test]
+fn the_printed_jump_uses_both_chapter_and_frame_before_delivering_pages() {
+    let start = origin(&numbered(8)).replace("id=a", r#"id=a label="A""#);
+    let end = target("").replace("id=b", r#"id=b label="B""#);
+    let doc = book(&[&start, &end], marked_jump());
+    let mut seen = [false; 2];
+    let view = engine()
+        .compose_with(&doc, &CancellationToken::new(), |event| {
+            let Some(p) = event.page else {
+                return;
+            };
+            let sheet = p.composed.as_ref().unwrap();
+            let data = sheet.frame("body").unwrap();
+            let [m] = sheet.continuation_marks(0) else { panic!("expected a jump mark") };
+            assert_eq!(m.incoming, p.index == 1);
+            assert!(sheet.continuation_marks(usize::MAX).is_empty());
+            assert_eq!(data.marks[m.lines.clone()][0].text(), ["Next B", "Back A"][p.index]);
+            seen[p.index] = true;
+        })
+        .unwrap();
+    assert_eq!(seen, [true, true]);
+    assert_eq!(body(&view, 0).id, body(&view, 1).id);
+    assert_eq!(body(&view, 0).continues_to_chapter, Some(1));
+    assert_eq!(body(&view, 1).continued_from_chapter, Some(0));
+    assert!(view.pages().flat_map(|p| p.lines()).all(|(_, line)| line.text().starts_with("Story ")));
+}
+
+#[test]
+fn cancelling_a_label_edit_keeps_the_old_marks_and_replaying_matches_a_cold_build() {
+    let start = origin(&numbered(8));
+    let end = target("").replace("id=b", r#"id=b label="Close""#);
+    let e = engine();
+    let mut session = e.session(book(&[&start, &end], marked_jump())).unwrap();
+    let old = session.compose().unwrap();
+    let at = end.find("Close").unwrap();
+    let edit = Edit::new(&old, 1, at..at + 5, "Final");
+    let token = CancellationToken::new();
+    let interrupted = session.edit_with(edit.clone(), &token, |progress| {
+        if let Some(page) = progress.page.filter(|p| p.index == 0) {
+            assert_eq!(page.composed.as_ref().unwrap().frames[0].marks[0].text(), "Next Final");
+            token.cancel();
+        }
+    });
+    assert!(matches!(interrupted, Err(Error::Cancelled)));
+    assert_eq!(session.snapshot().unwrap().revision(), old.revision());
+    let after = session.edit(edit).unwrap().snapshot;
+    let cold = e.compose(after.document()).unwrap();
+    assert_eq!(body(&old, 0).marks[0].text(), "Next Close");
+    assert_eq!(body(&after, 0).marks[0].text(), "Next Final");
+    assert!(after.pages().eq(cold.pages()));
+    assert_eq!(after.diagnostics(), cold.diagnostics());
+}
