@@ -2639,3 +2639,31 @@ python3 rust/migration/pdf-validate.py "$work/eq-wasm/cases.ndjson" "$work/eq-ru
 python3 rust/migration/pdf-diff.py "$work/eq-wasm" "$work/eq-rust"
 python3 rust/migration/pdf-paint.py "$work/eq-wasm" "$work/eq-rust"
 ```
+
+### Word equation baseline (ADR 057)
+
+With page equations in `a0535c7de` and the previous Word adapters, 53 of
+72 packages differed on one or more projections. All 24 facsimiles had
+a difference. The 1.x hosts agree on all projections. Use the same M4
+setup, 101 successive exports per case, nearest-rank p50/p95/p99 in ms.
+The first column measures an inline Pythagorean identity. The second
+measures 21 occurrences in a paragraph. Both columns exclude composition.
+
+| Writer | Inline | Repeated |
+|---|---:|---:|
+| 1.x with WASM | .800 / 1.394 / 1.738 | 1.352 / 1.678 / 3.072 |
+| 1.x with addon | .709 / 1.283 / 1.922 | 1.294 / 1.733 / 2.598 |
+| Previous Rust, missing positioned drawings | .338 / .685 / .782 | .516 / .767 / .963 |
+
+```sh
+for b in wasm native
+do
+  POSTEXT_ENGINE=$b node rust/migration/word-host.mjs "$work/word-eq-$b" --equations --bench \
+    > "$work/word-eq-$b.json"
+done
+cargo build --manifest-path rust/Cargo.toml --release --locked -p postext-engine --all-features --example word_probe
+PATH="" rust/target/release/examples/word_probe "$work/word-eq-rust" --bench \
+  < "$work/word-eq-wasm/cases.ndjson" > "$work/word-eq-rust.json"
+python3 rust/migration/word-package.py "$work/word-eq-wasm" "$work/word-eq-native"
+python3 rust/migration/word-package.py "$work/word-eq-wasm" "$work/word-eq-rust"
+```

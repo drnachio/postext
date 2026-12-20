@@ -1355,3 +1355,21 @@ path commands, dimensions, line boxes, page breaks and surrounding
 text before assessing exports. Test repeated labels both in the same
 document and in independent documents. Legacy process-wide error
 state is a separate finding and cannot serve as a native cache key.
+
+## 057 · Preserve Word's two equation editing contracts
+
+An editable Word manuscript uses OMML and fingerprints structural
+changes. A page facsimile instead positions a drawing over a no-proof
+non-breaking space. Keep the two contracts separate. Use the same
+native layout, transforms and colour as the page painter, including
+fallback glyphs. Reuse Word's content-addressed picture catalogue and
+the optional raster backend. Preserve original source offsets and atom
+boundaries for inline holders. Standalone display drawings have no
+editable Word text fragment in the facsimile contract. Track this
+limitation and preserve the semantic writer for editing equations.
+
+Measure the whole package, the review map and reopening independently.
+Never report that the absence of an edit to a missing picture proves
+that the drawing exists. Do not lose an expression because an optional
+preview is unavailable. Test simple, repeated, tagged, adjacent,
+styled, disabled and unsupported TeX, including text outside TeX fonts.

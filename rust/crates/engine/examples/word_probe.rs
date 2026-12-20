@@ -142,6 +142,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         assert_eq!(write()?.bytes, bytes);
         if bench
             && [
+                "eq-inline-",
+                "eq-repeat-",
                 "marks-",
                 "pic-png-",
                 "tbl-body-",
