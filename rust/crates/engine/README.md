@@ -742,6 +742,46 @@ matter, bibliography blocks and `nocite`. A duplicate key keeps its first
 definition. The collection exposes `items()`, `get(key)`, `nocite()` and
 `diagnostics()`. The readers work without the publication feature.
 
+### Measure and draw one formula in memory
+
+```rust
+use postext_engine::math::{Formula, MathOptions};
+
+let source = Formula::parse(r"\frac{x^2+y^2}{1-x}", false)?;
+let layout = source.layout(MathOptions {
+    em: 16.0,
+    line_height: Some(20.0),
+    measure: None,
+})?;
+assert!(layout.height() <= 20.0 + 1e-8);
+let mut total = 0;
+layout.paths(|_fill, elements| {
+    // Send this compound path to a painter using nonzero winding.
+    total += elements.len();
+});
+assert!(total > 0);
+assert_eq!(layout.fallback_text().count(), 0);
+# Ok::<(), postext_engine::Error>(())
+```
+
+`width`, `ascent` and `depth` are occupied pixels. To place the
+drawing at baseline `y`, map `view_box` onto the rectangle starting at
+`(x, y - ascent)` with the returned width and height. Both axes map
+in the same direction. Most formulas use TeX design units. A tagged
+display has a pixel view box and moves its number with the available
+measure. The line cap is already reflected in the occupied rectangle.
+Keep the source for review and accessibility. An outline alone cannot
+substitute for the MathML or a reading order.
+
+The immutable layout retains glyph handles and transforms. Clones
+share the ink. The outline buffer borrowed by the callback is valid
+for one path. A scalar outside the packaged alphabet appears in
+`fallback_text()` with its position, size, variant and color. Give it
+a local face or report the missing character. These text records are
+separate from `paths()`. Multiple tags on a single standalone expression
+return a structured error. See the [font notices](data/tex/NOTICE) for
+the data included in the library.
+
 ### Numbered formulas and statements
 
 Use `math::numbering::Numbering::from_chapters` with parsed chapters and

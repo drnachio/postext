@@ -2506,3 +2506,69 @@ The comparator prints the differing input indices and fields, reports
 distributions on stderr and exits unsuccessfully on any divergence.
 The page grid uses hundredths of a pixel. Standalone dimensions allow
 1e-8 px, view boxes 1e-7 units and outline coordinates 1e-6 units.
+
+### Standalone native math
+
+The Rust release example reads the same 1,040 records from stdin.
+It measures two stages separately. The first includes parsing,
+placement and destruction of the expression tree. The second visits
+the retained ink and builds path strings and their colors. The
+combined measurement ends before serializing the result record.
+Unlike the JS comparison it does not also produce an HTML SVG tree.
+The legacy runs exercise their installed 1.149.1 public API. The
+combined times describe work for these clients, not the same set of
+internal stages. [Ordered samples](baseline/math-geometry.json) on the
+reference M4, in ms unless noted.
+
+| Stage | p50 | p95 | p99 |
+|---|---:|---:|---:|
+| Native source through immutable placement | .003292 | .022583 | .051917 |
+| Native path projection | .045875 | .347708 | .627125 |
+| Native combined | .049833 | .369209 | .664458 |
+| Native placement allocation requests | 37 | 238 | 475 |
+| Native placement requested bytes | 8,000 | 75,672 | 199,111 |
+| Node + WASM cleared renderer | .393792 | 2.713166 | 6.110792 |
+| Node + addon cleared renderer | .398084 | 2.575417 | 5.459125 |
+
+The standalone release probe occupies 1,196,272 bytes on disk and
+peaked at 5,128,192 resident bytes in this process. The packaged
+glyph index, metrics and outlines occupy 525,898 bytes, plus 6,624
+bytes of operator data and the delimiter constants compiled from
+Rust. There is no separate runtime font loader or per-process math
+initialization step. The probe does not exercise a page or font
+registration. Compiling it requires Cargo only.
+
+```sh
+# Use the same input and host files as above.
+cargo build --manifest-path rust/Cargo.toml --release -p postext-engine --example math_geometry
+probe=rust/target/release/examples/math_geometry
+/usr/bin/time -l env PATH="" "$probe" < "$work/math-input" > "$work/geo-rust"
+python3 rust/migration/math-geometry-report.py "$work/geo-wasm" "$work/geo-native" "$work/geo-rust"
+python3 rust/migration/math-geometry-diff.py "$work/geo-wasm" "$work/geo-rust"
+```
+
+The final command reports the two repeat-label errors on the ordered
+stream. Run each of these comparisons separately to test resolution
+in an isolated scope and the additional structural matrix. Remove
+`--isolate` to test each full ordered corpus at that size, with the
+same visible two differences.
+
+```sh
+for size in small screen print
+do
+  python3 rust/migration/math-geometry-cases.py "$size" --isolate \
+    < "$work/math-input" > "$work/$size"
+done
+node rust/migration/math-structures.mjs > "$work/structures"
+for test in small screen print structures
+do
+  for backend in wasm native
+  do
+    POSTEXT_ENGINE="$backend" node rust/migration/math-geometry.mjs \
+      < "$work/$test" > "$work/$test-$backend"
+  done
+  PATH="" "$probe" < "$work/$test" > "$work/$test-rust"
+  python3 rust/migration/math-geometry-diff.py "$work/$test-wasm" "$work/$test-native"
+  python3 rust/migration/math-geometry-diff.py "$work/$test-wasm" "$work/$test-rust"
+done
+```

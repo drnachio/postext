@@ -2,6 +2,9 @@
 //! semantic publishers, assistive clients and the braille transcriber.
 //! No font, graphics service, macro interpreter or filesystem is required.
 mod chemistry;
+mod drawing;
+mod font;
+pub use drawing::{MathFill, MathLayout, MathOptions, MathText};
 pub mod numbering;
 mod parser;
 mod symbols;
@@ -15,16 +18,19 @@ use std::fmt::{Display, Formatter, Write};
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Node {
     name: &'static str,
+    // TeX distinguishes an explicit operator from a multi-letter
+    // identifier even when they have the same presentation MathML.
+    operator: bool,
     text: String,
     attrs: Vec<(&'static str, String)>,
     children: Vec<Node>,
 }
 impl Node {
     fn token(name: &'static str, text: impl Into<String>) -> Self {
-        Self { name, text: text.into(), attrs: vec![], children: vec![] }
+        Self { name, operator: false, text: text.into(), attrs: vec![], children: vec![] }
     }
     fn group(name: &'static str, children: Vec<Self>) -> Self {
-        Self { name, text: String::new(), attrs: vec![], children }
+        Self { name, operator: false, text: String::new(), attrs: vec![], children }
     }
     fn row(children: Vec<Self>) -> Self {
         Self::group("mrow", children)

@@ -1,0 +1,33 @@
+Postext TeX drawing tables
+Derived from mathjax-full 3.2.2, https://github.com/mathjax/MathJax-src/tree/3.2.2
+
+TeX metrics, delimiter sizes and SVG outlines
+Copyright (c) 2018-2022 The MathJax Consortium
+
+Operator dictionary
+Copyright (c) 2017-2022 The MathJax Consortium
+
+Distributed under the Apache License, Version 2.0. See LICENSE in this
+directory. No JavaScript implementation or font service is included.
+
+Modifications by the Postext project
+* Resolved mathematical alphabet remaps and variant inheritance.
+* Deduplicated metric records and contours. Encoded metrics as signed
+  ten-thousandths of an em and outline coordinates as integer deltas.
+* Converted delimiter measurements to immutable Rust slices.
+* Kept operator class and layout flags for single Unicode scalars.
+
+Maintainers can regenerate these data with node rust/migration/tex-data.mjs
+from the repository root using the locked development dependencies.
+The Cargo build only reads the checked-in data.
+
+Cyrillic extension, Postext #1747
+The same packed Cyrillic data used by packages/postext/src/math/cyrillicGlyphs.ts
+is decoded at regeneration time. Its 384 entries come from
+@mathjax/mathjax-newcm-font 4.1.3, https://github.com/mathjax/MathJax-fonts
+(Apache-2.0) with New Computer Modern outlines by Antonis Tsolomitis
+(https://ctan.org/pkg/newcomputermodern, GUST Font License, see the
+accompanying GUST-FONT-LICENSE.txt). The selected normal, italic and bold
+contours have been rounded to integer design units in Postext and are
+stored as delta-coded paths in glyphs.bin. This derived data file has a
+distinct name and does not install a system font.

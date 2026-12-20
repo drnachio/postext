@@ -9,6 +9,7 @@ pub(super) struct Reader<'a> {
     labels: Vec<String>,
     unknown: Vec<String>,
     recover: bool,
+    display: bool,
     remaining: usize,
 }
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -20,7 +21,7 @@ pub(super) enum Stop {
     Cell,
 }
 pub(super) fn parse(text: &str, display: bool, recover: bool) -> Result<(Node, Vec<String>, Vec<String>)> {
-    let mut r = Reader { rest: text, labels: vec![], remaining: 16_384, unknown: vec![], recover };
+    let mut r = Reader { rest: text, labels: vec![], remaining: 16_384, unknown: vec![], recover, display };
     let mut children = r.row(Stop::End, 0)?;
     if children.is_empty() {
         return Err(bad("empty expression"));
@@ -280,7 +281,9 @@ impl<'a> Reader<'a> {
                 return Err(bad("duplicate script"));
             }
             self.skip();
+            let display = std::mem::replace(&mut self.display, false);
             *slot = Some(self.atom(false, depth + 1)?);
+            self.display = display;
         }
         let name = match (limits, below.is_some(), above.is_some()) {
             (_, false, false) => return Ok(base),
@@ -312,10 +315,13 @@ impl<'a> Reader<'a> {
         self.charge(depth)?;
         match cmd {
             "frac" | "dfrac" | "tfrac" | "binom" => {
+                let display = std::mem::replace(&mut self.display, false);
                 let mut frac = Node::group("mfrac", vec![self.argument(depth)?, self.argument(depth)?]);
+                self.display = display;
                 if cmd == "binom" {
                     frac = frac.attr("linethickness", "0");
-                    Ok(Node::row(vec![symbols::large('(', "1.2em"), frac, symbols::large(')', "1.2em")]))
+                    let size = if display { "2.047em" } else { "1.2em" };
+                    Ok(Node::row(vec![symbols::large('(', size), frac, symbols::large(')', size)]))
                 } else if cmd == "frac" {
                     Ok(frac)
                 } else {
@@ -359,6 +365,7 @@ impl<'a> Reader<'a> {
                                 remaining: self.remaining,
                                 unknown: std::mem::take(&mut self.unknown),
                                 recover: self.recover,
+                                display: false,
                             };
                             children.push(Node::row(inner.row(Stop::End, depth)?));
                             self.remaining = inner.remaining;
@@ -380,7 +387,8 @@ impl<'a> Reader<'a> {
                 if s.contains(['\\', '{', '}', '$']) {
                     return Err(bad("nested text markup"));
                 }
-                let token = Node::token(if cmd == "operatorname" { "mi" } else { "mtext" }, text_group(s));
+                let mut token = Node::token(if cmd == "operatorname" { "mi" } else { "mtext" }, text_group(s));
+                token.operator = cmd == "operatorname";
                 Ok(match cmd {
                     "textbf" => token.attr("mathvariant", "bold"),
                     "textit" => token.attr("mathvariant", "italic"),
@@ -390,7 +398,7 @@ impl<'a> Reader<'a> {
             "mathrm" | "mathit" | "mathbf" | "mathbb" | "mathcal" | "mathsf" | "mathfrak" | "mathtt" | "mathscr" => {
                 let variant = match cmd {
                     "mathrm" => "normal",
-                    "mathit" => "italic",
+                    "mathit" => "-tex-mathit",
                     "mathbf" => "bold",
                     "mathbb" => "double-struck",
                     "mathcal" => "-tex-calligraphic",
@@ -418,7 +426,7 @@ impl<'a> Reader<'a> {
                     _ => "―",
                 };
                 let mut mark = Node::token("mo", symbol);
-                if matches!(cmd, "hat" | "vec" | "bar" | "tilde") {
+                if matches!(cmd, "hat" | "vec" | "bar" | "tilde" | "check") {
                     mark = mark.attr("stretchy", "false")
                 }
                 if matches!(cmd, "overline" | "underline") {

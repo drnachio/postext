@@ -2210,3 +2210,35 @@ maps across 3,479 chapters. Tests cover CRLF, LF, a preceding surrogate
 pair, formatting, caption IDs, generated fields and turns. As in ADR
 055, a synthetic table has no writable project resource in the package.
 A review of a changed synthetic field is reported for inspection.
+
+### Formula ink and geometry before page integration
+
+For each of 11.25, 16 and 33⅓ px, 1,038/1,040 ordered expressions
+match dimensions, view box, scale, path colors, commands and points.
+The only differences are cases 257 and 258, the same duplicate-label
+diagnostics as the earlier MathML comparison. In a separate process
+the two cases also agree with both 1.149.1 backends at every size.
+All 1,040 native results are unchanged with an empty executable
+search path. The synchronized source of the two historical errors
+is not part of the native document contract. The ordered comparison
+continues to fail and logs both differences. See the [recipe and
+costs](BENCHMARKS.md#standalone-native-math).
+
+The additional [structural cases](math-structures.mjs) cover 429
+combinations and 2,355 paths. An initial run differed in 21 cases
+covering binomials, operator names, text italic and a nested radical.
+The same records now agree in geometry and MathML. The additional
+Nemeth comparison starts at 315/429 exact transcriptions. It includes
+legacy omissions and transcriptions with non-Braille characters.
+This check is independent of geometry.
+
+The comparison starts from raw TeX. The [maintainer
+tool](tex-data.mjs) repacks font data only and does not read the
+corpus. The Rust test walks every record and checks a rolling checksum
+over 442,072 decoded commands and coordinates against the independent
+TypeScript path projector. External text fallback remains visible
+through `MathLayout::fallback_text`, which records scalars the 1.x
+renderer kept as SVG text. The vector comparison cannot prove their
+final appearance. The module does not claim support for arbitrary
+TeX, arbitrary macro execution or multiple tags on one expression.
+Inspect diagnostics before using an expression in a publication.

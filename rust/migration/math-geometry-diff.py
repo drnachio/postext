@@ -16,7 +16,7 @@ def samples(cases):
     def stats(key):
         s = sorted(case[key] for case in cases)
         return [s[math.ceil(q*len(s))-1] for q in (.50,.95,.99)]
-    return {k:stats(k) for k in ("coldMs","hotMs","pageMs","requests","bytes")
+    return {k:stats(k) for k in ("coldMs","hotMs","layoutMs","pathsMs","pageMs","requests","bytes")
             if all(k in entry for entry in cases)}
 
 
