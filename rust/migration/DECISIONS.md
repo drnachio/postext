@@ -2358,3 +2358,30 @@ coverage as well as extraction, structure and archive validation.
 
 See [PDF Reference 1.7 `5.5.4](https://opensource.adobe.com/dc-acrobat-sdk-docs/pdfstandards/pdfreference1.7old.pdf#page=418)
 for Type 3 resources and glyph metrics.
+
+## 101 · Separate the compact host record from native font coverage
+
+The JS kernels stage four slots in a fixed stride. Keep those
+offsets and their decoder. A direct Rust client can register more
+families. The first four families can even have identical bytes,
+leaving no slot for Arabic or a CJK fallback. The named-face
+experiment exposed missing glyphs despite matching line projections.
+
+Allow the internal Rust measurement specification to borrow an
+ordered face slice for longer stacks. Keep the compact representation
+for the original records, including WebAssembly. Let the paragraph
+worker own the resolved handles. The measurement cache key must
+include all selected faces in order, variation instances, feature
+handles, size and language. Scaled variants need their own key.
+Use the same order in final grapheme selection, word measurement
+and CJK widths. Preserve the existing choice of the first matching
+family for the requested slant and weight. Missing primary names
+still warrant a diagnostic even if a later family has the glyph.
+
+Retain resolved choices only with the corresponding worker and
+registry. Invalidate them on registration and cache reset. Preserve
+the small case without a new allocation and bound cached combinations.
+Check direct output with script coverage first and last, including
+an entire paragraph with more than four useful families. Do not
+change a design's requested typeface, add a machine-dependent font,
+or copy a host width guess to preserve geometry made of glyph zero.

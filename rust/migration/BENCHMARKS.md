@@ -5472,3 +5472,30 @@ not be used to claim a speedup.
 | English activity book | 1.651 / 1.667 / 1.688 | 9,886 | 2,524,899 | 0 |
 | Arabic textbook | 3.924 / 4.045 / 4.142 | 28,915 | 6,826,885 | 85 |
 | Japanese textbook | 2.258 / 2.293 / 2.364 | 27,127 | 5,131,354 | 79 |
+
+### Short and extended paragraph stacks (#2483)
+
+Run `cargo run --release --locked --no-default-features -p postext-engine --example fallback_stacks`
+from the Rust workspace. [All samples](baseline/composed/fallback-stacks.ndjson)
+precede any change to the four-face path. The probe reuses one
+registered library and checks full paragraphs for equality. Fresh
+includes a new worker with empty word, language and glyph caches.
+Retained reuses the same composer. Neither includes file I/O or
+face registration. The first five iterations warm up shared font
+data. The following 101 samples report p50 / p95 / p99 in µs.
+Do not compare a missing glyph against actual shaping as equivalent
+work. The [full document run](#direct-composition-with-named-faces-2482)
+also records late fallback with caller-supplied faces.
+
+| Control | Glyph zero | Fresh worker | Retained worker |
+| --- | ---: | ---: | ---: |
+| One family | 0 | 140.83 / 162.00 / 184.50 | 39.71 / 44.71 / 47.33 |
+| Latin with 19 families | 0 | 112.38 / 126.71 / 128.42 | 37.00 / 41.88 / 42.04 |
+| Early Arabic | 0 | 109.88 / 120.79 / 124.25 | 32.29 / 35.00 / 35.58 |
+| Late Arabic | 8 | 58.17 / 58.75 / 60.00 | 10.04 / 10.29 / 11.71 |
+| Explicit Arabic | 0 | 94.42 / 99.25 / 99.79 | 28.46 / 29.96 / 30.00 |
+| Vertical Japanese | 8 | 15.58 / 16.12 / 16.25 | 7.62 / 7.88 / 7.92 |
+| Supplementary | 1 | 15.21 / 15.54 / 16.00 | 3.71 / 3.79 / 3.92 |
+| Seven families in use, 19 families | 22 | 1,292.54 / 1,404.00 / 1,505.21 | 34.46 / 35.71 / 44.04 |
+| Seven families in use, 71 families | 22 | 1,247.46 / 1,301.50 / 1,624.92 | 34.25 / 35.75 / 44.88 |
+| Unavailable scalar and a book symbol | 2 | 57.62 / 62.42 / 64.33 | 30.04 / 32.79 / 38.46 |
