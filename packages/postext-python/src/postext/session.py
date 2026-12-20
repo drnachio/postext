@@ -241,6 +241,15 @@ class Session:
         """Read one placed line and optionally its runs and glyph positions."""
         return self.request("line", page=page, fragment=fragment, line=line, glyphs=glyphs)
 
+    def equation(
+        self, page: int, fragment: int, line: int, run: int, *, revision: Optional[int] = None
+    ) -> Record:
+        """Read a single equation with MathML, guarded by its page revision."""
+        return self.request(
+            "equation", page=page, fragment=fragment, line=line, run=run,
+            revision=self.revision if revision is None else revision,
+        )
+
     def offset(self, chapter: int, offset: int, *, unit: str = "utf8") -> Record:
         """Return UTF-8 bytes and UTF-16 code units at the same scalar boundary."""
         if unit not in ("utf8", "utf16"):

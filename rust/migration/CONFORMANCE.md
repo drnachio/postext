@@ -2489,3 +2489,23 @@ also runs on every [long-book measurement](BENCHMARKS.md#editing-an-inline-equat
 The isolated path is intentionally conservative about contextual
 syntax. A refused preview means the caller should schedule normal
 layout. It makes no prediction about how much of the book will move.
+
+### Projected equations, rules and cell content
+
+Protocol 1 has an additive `equation` operation. Repeat the
+[session comparison](session-diff.mjs) with `--browser`. On this run
+the Node add-on, standalone WASM in Node, Python shared library,
+Chromium and its module worker agreed on 56 sessions, 453 replies
+and 2,448,331 binary bytes per implementation. The comparison includes
+a typeset fraction with an explicit label, inline MathML, a stale
+address after an edit, a reversible preview, a six-field geometry
+transform, and a table with rules, a spanning cell, image alternative
+text and a field-local equation. The latter must not claim an interval
+in the Markdown of the enclosing resource instruction.
+
+Run `cargo test --locked -p postext-session --test protocol` in Rust
+and set `POSTEXT_SESSION_LIBRARY` for the eight Python session tests.
+The latter remove commands from PATH and fail on subprocess creation.
+Keep the separate [pre-change and updated projections](BENCHMARKS.md#session-object-projection)
+for payload and coverage comparisons. Protocol agreement does not
+establish PVDT archive compatibility.

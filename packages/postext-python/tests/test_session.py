@@ -180,3 +180,27 @@ def test_word_review_and_distribution_copies(library):
                 assert "docProps/custom.xml" not in package.namelist()
                 assert not any(n.startswith("customXml/") for n in package.namelist())
                 assert b"leaf" in package.read("word/document.xml")
+
+
+def test_retained_math_in_a_paragraph_and_in_a_table_projection(library):
+    with library.session() as s:
+        src = "Été $x^2 + 1$ ici.\n\n| Item | Cost |\n| :--- | ---: |\n| Tea | 12 |"
+        s.register_font(FONT.read_bytes(), family="EB Garamond")
+        s.open(src, config={"layout": {"layoutType": "single"}})
+        s.compose()
+        page = s.page(0, glyphs=True)
+        line = page["fragments"][0]["lines"][0]
+        run = next(i for i, r in enumerate(line["runs"]) if "equation" in r)
+        eq = s.equation(0, 0, 0, run, revision=page["revision"])
+        assert eq["source"]["start"] == {"utf8": 6, "utf16": 4}
+        assert eq["tex"] == "x^2 + 1" and "<msup>" in eq["mathml"]
+        assert "mathml" not in line["runs"][run]["equation"]
+        cell = page["fragments"][1]["object"]["cells"][3]
+        assert cell["sourceColumn"] == 1 and cell["alignment"] == "right"
+        at = src.encode().index(b"1$")
+        assert s.preview(0, at, at + 1, "2")["preservesFlow"]
+        assert s.edit(0, at, at + 1, "2")["reflow"] == "paragraph"
+        with pytest.raises(SessionError) as error:
+            s.equation(0, 0, 0, run, revision=page["revision"])
+        assert error.value.code == "stale-revision"
+        assert s.equation(0, 0, 0, run)["tex"] == "x^2 + 2"

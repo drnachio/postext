@@ -1,6 +1,6 @@
 /** In-process Postext. This module has no imports from the 1.x build pipeline. */
 import type {
-  SessionABI, Capabilities, FontOptions, OpenOptions, DocumentInfo, Summary, Edit, Preview, Update, Line,
+  SessionABI, Capabilities, FontOptions, OpenOptions, DocumentInfo, Summary, Edit, Preview, Update, Line, Equation,
   Companion, SourceBlock, ReferenceTarget, SessionFont, Fragment, Page, Position, Affinity, Caret, Motion, Offset, Highlight, Hit, Diagnostic, Format, ExportOptions,
 } from './types.js';
 export type * from './types.js';
@@ -143,6 +143,10 @@ export class NativeSession {
   }
   line(page: number, fragment: number, line: number, glyphs = false) {
     return this.request<Line>('line', { page, fragment, line, glyphs });
+  }
+  /** Read the MathML for one retained equation. Pass the page revision to reject a stale address. */
+  equation(page: number, fragment: number, line: number, run: number, revision = this.revision) {
+    return this.request<Equation & {mathml: string}>('equation', { page, fragment, line, run, revision });
   }
   carets(page: number, fragment: number, line: number) {
     return this.request<Caret[]>('carets', { page, fragment, line });

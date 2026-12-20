@@ -39,7 +39,33 @@ data.form='# Estimate\n\nTotal :chip[52.5]{style="field" field="row.price" forma
 const sheet={...config,page:{cutLines:{enabled:true,bleed:9,markOffset:6,markLength:12}},
   chipStyles:[{id:'field',minWidth:{value:60,unit:'pt'}}]};
 const proof={conformance:['pdfa-2u','pdfua-1'],viewerActions:false,colorSpace:'grayscale'};
+data.equations='$x^2 + 1$ ici.\n\n$$\\frac{a}{b}\\tag{A}$$\n\n| Item | Cost |\n| :--- | ---: |\n| Tea | 12 |';
+data.digit='2';
+data.tableMd='::resource{id="hours"}';
+data.spot=fixture('packages/postext/src/__tests__/raster/fixtures/src.png');
+data.tableManifest=JSON.stringify({
+  id:'data',version:2,name:'Data',locale:'en-us',configVersion:29,
+  config:{...config,tableStyles:[{id:'academic',rules:'booktabs'}]},
+  chapters:[{file:'table.md',title:'Table'}],
+  resources:[
+    {id:'hours',kind:'table',typeId:'table',caption:'Hours',
+      table:{styleId:'academic',model:{headerRowCount:1,rows:[
+        [{content:'Site'},{content:'Drawing'}],
+        [{content:'Start',rowSpan:2},{content:'Red',align:'right',image:{resourceId:'spot',width:0.5}}],
+        [{content:'Area $x^2$'}],
+      ]}}},
+    {id:'spot',kind:'bitmap',typeId:'figure',altText:'A red and blue dot',
+      bitmap:{width:20,height:10,fileId:'spot.png',format:'png'}},
+  ],
+});
+const equation={op:'equation',page:0,fragment:0,line:0,run:0,revision:0};
+const digit={...edit,start:data.equations.indexOf('1$'),end:data.equations.indexOf('1$')+1};
 const cases={
+  tableObjects:[font,header,[{op:'file',name:'table.md'},'tableMd'],[{op:'file',name:'spot.png'},'spot'],
+    [{op:'file',name:'preset.json'},'tableManifest'],[{op:'open',kind:'project'}],compose,first],
+  equations:[font,header,[{op:'open',config},'equations'],compose,first,
+    [equation],[{...equation,fragment:1}],[{...digit,op:'preview'},'digit'],[digit,'digit'],
+    [equation],[{...equation,revision:1}],first,[{op:'diagnostics'}]],
   wordFonts:[[{...font[0],redistributable:true},'face'],[{...header[0],redistributable:true},'title'],
     [{op:'open',config},'example'],[{op:'export',format:'docx'}],
     [{op:'export',format:'docx',embedFonts:false}],compose,
@@ -133,6 +159,27 @@ assert.equal(reference.citations[4].failure,'configuration');
 assert.match(reference['csl-auto'][4].fragments[0].lines[0].text,/Cole, 2020/);
 assert.equal(reference['csl-auto'][4].fragments.filter(f=>f.generated?.kind==='bibliographyEntry').length,3);
 assert.equal(reference['csl-notes'][4].fragments.filter(f=>f.generated?.kind==='citationNote').length,4);
+const tf=reference.tableObjects[7].fragments.find(f=>f.object?.kind==='table');
+assert.equal(tf.object.rules.kind,'booktabs');
+assert.equal(tf.object.rules.rects.length,3);
+assert.equal(tf.object.cells[3].image.alt,'A red and blue dot');
+const last=tf.object.cells[4];
+assert.equal(last.sourceColumn,0);
+assert.equal(last.column,1);
+assert.deepEqual(tf.lines[last.lines[0]].cell,[2,1]);
+assert.equal(tf.lines[last.lines[0]].runs.find(r=>r.equation).equation.source,null);
+const eq=reference.equations;
+assert.equal(eq[4].fragments[0].lines[0].runs[0].equation.tex,'x^2 + 1');
+assert.equal(eq[4].fragments[2].object.cells[3].sourceColumn,1);
+assert.equal(eq[4].fragments[2].object.cells[3].alignment,'right');
+assert.equal(eq[4].fragments[2].lines[3].cell[1],1);
+assert.match(eq[5].mathml,/<msup>/);
+assert.match(eq[6].mathml,/<mfrac>/);
+assert.equal(eq[7].preservesFlow,true);
+assert.equal(eq[8].reflow,'paragraph');
+assert.equal(eq[9].failure,'stale-revision');
+assert.equal(eq[10].tex,'x^2 + 2');
+assert.equal(eq[11].fragments[0].lines[0].runs[0].equation.tex,eq[10].tex);
 assert.equal(reference.book[1].pages,2);
 assert.equal(reference.book[2].fragments[0].lines[0].text,'Chapter 1 Dusk');
 assert.equal(reference.edit[11].failure,'invalid-position');
@@ -141,7 +188,7 @@ assert.equal(reference.edit[14].failure,'stale-revision');
 assert.equal(reference.book[15].failure,'unsupported');
 for(const [group,items] of Object.entries(reference)){
   for(const [i,v] of items.entries()) {
-    if (v?.failure && !(group==='book'&&i===15 || group==='edit'&&[11,14].includes(i) || group==='citations'&&i===4 || group==='word'&&[5,10].includes(i))) {
+    if (v?.failure && !(group==='equations'&&i===9 || group==='book'&&i===15 || group==='edit'&&[11,14].includes(i) || group==='citations'&&i===4 || group==='word'&&[5,10].includes(i))) {
       throw Error(group+' reply '+i+' failed: '+JSON.stringify(v));
     }
   }

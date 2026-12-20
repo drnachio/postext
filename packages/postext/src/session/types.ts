@@ -22,6 +22,8 @@ export type Writing = 'horizontal-tb' | 'vertical-rl' | 'vertical-lr';
 export type Format = 'pdf' | 'html' | 'html-flow' | 'epub' | 'epub-fixed' | 'svg' | 'png' | 'jpeg' | 'webp' | 'scorm' | 'brf' | 'pef' | 'jats' | 'bits' | 'docx' | 'docx-semantic' | 'docx-facsimile';
 export interface Capabilities {
   version: number;
+  /** Exposes equation runs and the targeted MathML operation. */
+  equations?: boolean;
   formats: Format[];
   /** These formats can be exported immediately after open(). */
   manuscriptFormats?: Format[];
@@ -119,8 +121,28 @@ export interface InlineBox {
   borderColor: Color;
   label: Line | null;
 }
+/** Resolved math in a glyph projection. Intrinsic width can exceed a display run's advance. */
+export interface Equation {
+  tex: string;
+  display: boolean;
+  labels: string[];
+  error: string | null;
+  unknownMacros: string[];
+  /** Both delimiters in the owning chapter. Null for local resource fields. */
+  source: SourceRange | null;
+  width: number;
+  height: number;
+  ascent: number;
+  depth: number;
+  scale: number;
+  viewBox: Rect;
+  /** View box into the line's drawing group, before any fragment transform. */
+  transform: readonly [number,number,number,number,number,number];
+  bounds: Rect;
+}
 export interface Run {
   chip?: InlineBox;
+  equation?: Equation;
   glyphs: readonly [number, number];
   bytes: readonly [number, number];
   font: number;
@@ -139,6 +161,8 @@ export interface Run {
 }
 export interface Line {
   role: string;
+  /** Zero-based logical position of a table cell. */
+  cell?: readonly [row: number, column: number];
   text: string;
   bounds: Rect;
   source: SourceRange | null;
@@ -150,6 +174,7 @@ export interface Line {
   hyphenated: boolean;
   overfull: boolean;
   spaceRatio: number | null;
+  letterSpacing?: number;
   tracking: number;
   glyphCount: number;
   glyphs?: Glyph[];
@@ -171,7 +196,12 @@ export interface Table {
   rows: number;
   columns: number;
   headerRows: number;
+  rules?: {kind: 'none' | 'grid' | 'horizontal' | 'outer' | 'other'} | {kind: 'booktabs'; rects: Rect[]};
+  stroke?: Color;
+  strokeWidth?: number;
   cells: Array<{row: number; column: number; rowSpan: number; columnSpan: number; bounds: Rect; text: string;
+    sourceColumn?: number | null; image?: Image | null;
+    alignment?: 'start' | 'end' | 'left' | 'right' | 'center' | 'justify';
     header: boolean; lines: readonly [number,number]; fill: Color}>;
 }
 export interface Fragment {

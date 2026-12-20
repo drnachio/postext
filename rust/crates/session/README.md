@@ -145,6 +145,7 @@ source geometry, including visual reordering.
 | `file`, `open` | Stage a virtual file under `name`. Open once using `kind` of `project`, `bundle` or `markdown`. ZIP and Markdown payloads are detected automatically. Optional `locale` and `config` select the edition and base configuration |
 | `compose`, `summary` | Compose or inspect the retained revision. Return work counters, page and spread counts without walking the entire VDT |
 | `spread`, `page`, `fragment`, `line` | Supply the corresponding indexes and any enclosing page and fragment. Set `glyphs: true` for positioned glyphs and runs |
+| `equation` | Supply `page`, `fragment`, `line`, `run` and optionally `revision`. Returns the retained equation and its presentation MathML |
 | `block`, `target`, `fonts` | Resolve `chapter` and `block` to source and placements, a destination `key` to a target, or fetch face descriptors |
 | `hit`, `nearest` | Query `page`, `x`, `y` for an element or the closest text caret |
 | `offset`, `caret`, `carets`, `move` | Convert a position, get a caret with optional `affinity`, list a line's stops or navigate with `motion` and an optional goal |
@@ -201,6 +202,48 @@ protocol accepts a revision guard on other document queries as well.
 The [cross-runtime suite](../../migration/session-diff.mjs) and
 [performance results](../../migration/BENCHMARKS.md) describe tested scope
 and outstanding compatibility gates.
+
+### Reading equations and tables
+
+Check `capabilities().equations` before using this extension with older
+protocol 1 binaries. A summary or edit reply never includes the glyph
+array or the presentation trees. Use the line or a visible page.
+
+```ts
+const page = session.page(0, true);
+for (const [f, fragment] of page.fragments.entries()) {
+  for (const [l, line] of fragment.lines.entries()) {
+    for (const [r, run] of (line.runs ?? []).entries()) {
+      if (!run.equation) continue;
+      const { tex, source, mathml } = session.equation(0, f, l, r, page.revision);
+      console.log(tex, source, mathml);
+    }
+  }
+}
+```
+
+In Python the equivalent call is
+`session.equation(0, f, l, r, revision=page["revision"])`. An invalid
+address, including an ordinary text run, yields `invalid-position`.
+Recording the page revision prevents a delayed query from selecting a
+different equation after an edit.
+
+`run.equation` includes the resolved TeX, labels, diagnostics, display
+flag, intrinsic width, height, ascent, depth and scale. The six-element
+transform maps the view box into the current drawing group. Apply the
+enclosing fragment transform once. Read the actual advance from the run.
+Where the equation belongs to a source paragraph, `source` includes both
+delimiters. A generated line or a resource field has no such chapter
+range. Use the local glyph offsets and the owning object there. Only
+the explicit equation request materializes MathML.
+
+`letterSpacing` is separate from justification tracking. On table lines,
+`cell` holds the logical row and column. The table retains its stroke,
+stroke width and rule pattern. Booktabs rectangles are in paint order.
+The cell's zero-based `sourceColumn` addresses the original row array
+and may differ from the logical column after a span. Generated cells
+have no source column. Read `image` for a positioned cell picture,
+including its crop and alternative text.
 
 ### Native PDF and combined delivery
 

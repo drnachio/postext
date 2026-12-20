@@ -326,3 +326,74 @@ fn word_designs_use_the_current_revision_and_honor_review_privacy() {
         assert!(doc.template().is_none());
     }
 }
+
+#[test]
+fn equation_details_preserve_the_document_interval_and_revision() {
+    let mut h = Host::default();
+    let src = "Été $x^2 + 1$ ici.\n\n$$\\frac{a}{b}\\tag{A}$$";
+    json(&mut h, json!({"op":"font","family":"EB Garamond"}), ROMAN);
+    json(&mut h, json!({"op":"open","config":{"layout":{"layoutType":"single"}}}), src.as_bytes());
+    json(&mut h, json!({"op":"compose"}), &[]);
+    let page = json(&mut h, json!({"op":"page","page":0}), &[]);
+    assert!(page["fragments"][0]["lines"][0].get("runs").is_none());
+    let detail = json(&mut h, json!({"op":"page","page":0,"glyphs":true}), &[]);
+    let line = &detail["fragments"][0]["lines"][0];
+    let runs = line["runs"].as_array().unwrap();
+    let i = runs.iter().position(|v| v.get("equation").is_some()).expect("inline equation");
+    let eq = &runs[i]["equation"];
+    assert_eq!(eq["tex"], "x^2 + 1");
+    assert_eq!(eq["display"], false);
+    assert_eq!(eq["width"], runs[i]["advance"]);
+    assert_eq!(eq["source"]["start"], json!({"utf8":6,"utf16":4}));
+    assert_eq!(eq["source"]["end"], json!({"utf8":15,"utf16":13}));
+    assert_eq!(eq["transform"].as_array().unwrap().len(), 6);
+    assert!(eq["viewBox"][2].as_f64().unwrap() > 0.);
+    assert!(eq["bounds"][2].as_f64().unwrap() > 0.);
+    assert!(eq.get("mathml").is_none());
+    let display = &detail["fragments"][1]["lines"][0]["runs"][0]["equation"];
+    assert_eq!(display["display"], true);
+    assert_eq!(display["labels"], json!(["(A)"]));
+
+    let mut cmd = json!({"op":"equation","page":0,"fragment":0,"line":0,"run":i,"revision":0});
+    let mut math = json(&mut h, cmd.clone(), &[]);
+    let mathml = math.as_object_mut().unwrap().remove("mathml").unwrap();
+    assert!(mathml.as_str().unwrap().contains("<msup>"));
+    assert_eq!(&math, eq);
+    for invalid in [0, runs.len()] {
+        cmd["run"] = json!(invalid);
+        err(call(&mut h, cmd.clone(), &[]), "invalid-position");
+    }
+    cmd["run"] = json!(i);
+    let at = src.find("1$").unwrap();
+    let change = json!({"op":"edit","chapter":0,"unit":"utf8","start":at,"end":at+1,"revision":0});
+    assert_eq!(json(&mut h, change, b"2")["reflow"], "paragraph");
+    err(call(&mut h, cmd.clone(), &[]), "stale-revision");
+    cmd["revision"] = json!(1);
+    let updated = json(&mut h, cmd, &[]);
+    assert_eq!(updated["tex"], "x^2 + 2");
+    assert_ne!(updated["mathml"], mathml);
+    assert_eq!(updated["source"], eq["source"]);
+}
+
+#[test]
+fn table_projection_retains_source_columns_alignment_and_rules() {
+    let mut h = Host::default();
+    let src = "| Item | Cost |\n| :--- | ---: |\n| Tea | 12 |";
+    json(&mut h, json!({"op":"font","family":"EB Garamond"}), ROMAN);
+    json(&mut h, json!({"op":"open"}), src.as_bytes());
+    json(&mut h, json!({"op":"compose"}), &[]);
+    let fragment = json(&mut h, json!({"op":"fragment","page":0,"fragment":0}), &[]);
+    let o = &fragment["object"];
+    assert_eq!(o["kind"], "table");
+    assert!(o["rules"]["kind"].is_string());
+    assert!(o["strokeWidth"].is_number());
+    assert_eq!(o["stroke"].as_array().unwrap().len(), 4);
+    for (i, c) in o["cells"].as_array().unwrap().iter().enumerate() {
+        assert_eq!(c["sourceColumn"], i % 2);
+        assert_eq!(c["alignment"], if i % 2 == 0 { "start" } else { "right" });
+        assert_eq!(c.get("image"), Some(&Value::Null));
+        let l = &fragment["lines"][c["lines"][0].as_u64().unwrap() as usize];
+        assert_eq!(l["cell"], json!([i / 2, i % 2]));
+        assert!(l["letterSpacing"].is_number());
+    }
+}

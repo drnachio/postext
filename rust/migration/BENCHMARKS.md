@@ -2901,3 +2901,49 @@ Both backends returned identical hashes. The detailed projection
 exposed neither of the two equations, none of the six source column
 indexes, no table rule pattern and no letter spacing. That is a
 coverage baseline, not a reference for the fields to add.
+
+[Updated N-API](results/inline-math/objects-node.json) and
+[WASM](results/inline-math/objects-wasm.json) agree on the response
+hashes, the two expressions, all six source columns, the rule pattern
+and letter spacing. Run the same probe without `--baseline`. The last
+row additionally serializes the retained presentation tree. No other
+operation in this table generates MathML.
+
+| Projection | JSON bytes | N-API p50 / p95 / p99 µs | WASM p50 / p95 / p99 µs |
+| --- | ---: | --- | --- |
+| Summary | 199 | 2.875 / 6.791 / 14.459 | 5.584 / 11.792 / 24.334 |
+| Page | 7,571 | 96.500 / 116.833 / 218.125 | 146.500 / 276.375 / 716.333 |
+| Page with glyphs | 14,513 | 175.167 / 220.292 / 262.250 | 242.834 / 299.500 / 339.500 |
+| One line with glyphs | 3,111 | 24.292 / 28.083 / 35.625 | 34.250 / 37.792 / 87.750 |
+| One equation with MathML | 732 | 6.792 / 12.209 / 38.375 | 10.125 / 13.750 / 23.292 |
+
+### Retained sessions editing equations
+
+Run `node rust/migration/session-bench.mjs "$module" "$n" --math` for each
+[session build](../crates/session/README.md) and size. See the [samples](results/inline-math/)
+for cold init, open, hit, block lookup, summary, version, HTML export
+and verification as well as the latencies below. The same 101 local
+edits, previews, work counts and fingerprints as the [direct Rust test](#editing-an-inline-equation)
+are required. Verification retrieves every page with glyphs before and
+after the loop. It is not part of edit time. Latencies after the full
+column are **microseconds**. Peak includes verification and HTML.
+
+| Pages | Binding | Full ms | Edit p50 / p95 / p99 µs | Preview p50 µs | Nearest p50 µs | Layout RSS MiB | Peak MiB |
+| ---: | --- | ---: | --- | ---: | ---: | ---: | ---: |
+| 100 | N-API | 2.291 | 17.583 / 23.000 / 48.959 | 13.000 | 5.042 | 59.9 | 75.1 |
+| 100 | WASM | 26.656 | 31.917 / 37.459 / 55.125 | 23.333 | 8.250 | 127.0 | 166.6 |
+| 500 | N-API | 11.511 | 17.500 / 23.875 / 36.042 | 12.625 | 4.875 | 69.6 | 97.4 |
+| 500 | WASM | 60.788 | 30.333 / 38.834 / 1039.417 | 21.417 | 8.083 | 154.0 | 178.7 |
+| 1,000 | N-API | 21.511 | 17.833 / 24.042 / 180.417 | 12.833 | 4.875 | 80.2 | 141.1 |
+| 1,000 | WASM | 93.058 | 29.417 / 35.708 / 48.916 | 21.250 | 8.000 | 165.3 | 215.7 |
+| 5,000 | N-API | 111.702 | 18.666 / 27.166 / 224.833 | 13.500 | 4.916 | 171.5 | 396.2 |
+| 5,000 | WASM | 281.598 | 30.708 / 39.625 / 54.916 | 21.792 | 7.958 | 234.7 | 504.3 |
+
+The 500-page WASM p99 of 1.039 ms is retained. The slowest two
+observations are too few to attribute a cause. The first verification
+walk of 5,000 pages took 1,120 ms through the add-on and 1,525 ms in
+WASM, compared with query latencies in microseconds. An interactive
+client should fetch visible regions. The fixed HTML export was
+70,250,789 bytes in both runs. These are times at the JavaScript
+boundary with the publication retained in Rust. They exclude editor
+and screen updates.

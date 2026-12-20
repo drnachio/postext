@@ -1,10 +1,12 @@
 //! Small, opt-in projections. A compose response never traverses the VDT.
+mod objects;
 use super::commands::{flag, index, text};
+use objects::{image, object};
 use postext_engine::{
     BlockId, Color, Diagnostic, Error, Fragment, LineId, Location, Offset, PlacedLine, Point, Rect, Result, Severity,
     Snapshot, SourceRange, WritingMode,
     quality::{ContrastMedia, ContrastProblem, Interruption, ReadingOrderIssue, ReferenceProblem},
-    vdt::{Decoration, LineRole, Object, Role},
+    vdt::{Decoration, LineRole, Role},
 };
 use serde_json::{Value, json};
 
@@ -83,7 +85,10 @@ fn line(view: &Snapshot, owner: Option<&Fragment>, placed: &PlacedLine, glyphs: 
         "bounds":rect(placed.bounds),"origin":point(placed.origin()),"advance":l.advance,
         "baseline":placed.baseline(),"writing":mode(l.writing),"rtl":l.rtl,
         "hyphenated":l.hyphenated,"overfull":l.overfull,"spaceRatio":l.space_ratio,"tracking":l.tracking,
-        "glyphCount":l.glyphs.len()});
+        "letterSpacing":l.letter_spacing,"glyphCount":l.glyphs.len()});
+    if let LineRole::Cell(row, column) = placed.role {
+        value["cell"] = json!([row, column]);
+    }
     if glyphs {
         value["runs"]=Value::Array(l.runs.iter().map(|run|json!({
             "glyphs":[run.glyphs.start,run.glyphs.end],"bytes":[run.text.start,run.text.end],"font":run.font.index(),
@@ -92,6 +97,9 @@ fn line(view: &Snapshot, owner: Option<&Fragment>, placed: &PlacedLine, glyphs: 
             "underline":run.underline,"strike":run.strike,"ink":run.ink.map(rect)
         })).collect());
         for (i, run) in l.runs.iter().enumerate() {
+            if let Some(eq) = &run.equation {
+                value["runs"][i]["equation"] = objects::equation(view, owner, placed, run, eq);
+            }
             if let Some(chip) = &run.chip {
                 let map = chip
                     .placement(run.start, l.baseline, l.writing.vertical())
@@ -126,23 +134,6 @@ fn line(view: &Snapshot, owner: Option<&Fragment>, placed: &PlacedLine, glyphs: 
         );
     }
     value
-}
-fn image(i: &postext_engine::vdt::Image) -> Value {
-    json!({"kind":"image","id":i.id.as_ref(),"file":i.file.as_deref(),"alt":i.alt.as_ref(),
-        "decorative":i.decorative,"bounds":rect(i.bounds),"crop":i.crop.map(rect),"intrinsic":i.intrinsic})
-}
-fn object(o: &Object) -> Value {
-    match o {
-        Object::Image(i) => image(i),
-        Object::Vector { bounds, alt, .. } => json!({"kind":"vector","bounds":rect(*bounds),"alt":alt.as_ref()}),
-        Object::Table(t) => {
-            json!({"kind":"table","bounds":rect(t.bounds),"rows":t.rows,"columns":t.columns,"headerRows":t.header_rows,
-            "cells":t.cells.iter().map(|c|json!({"row":c.row,"column":c.column,"rowSpan":c.row_span,
-            "columnSpan":c.column_span,"bounds":rect(c.bounds),"text":c.content.as_ref(),"header":c.header,
-            "lines":[c.lines.start,c.lines.end],"fill":color(c.fill)})).collect::<Vec<_>>()})
-        }
-        _ => Value::Null,
-    }
 }
 fn role(r: &Role) -> &str {
     match r {
@@ -250,6 +241,7 @@ pub fn query(view: &Snapshot, op: &str, v: &Value) -> Result<Value> {
         }
         "page"=>page(view,index(v,"page")?,glyphs),
         "fragment"=>Ok(fragment(view,view.fragment(location(v)?).ok_or(Error::InvalidPosition)?,glyphs)),
+        "equation"=>objects::semantic(view,v),
         "line"=>{
             let id=line_id(v)?;
             Ok(line(view,view.fragment(id.location),view.line(id).ok_or(Error::InvalidPosition)?,glyphs))

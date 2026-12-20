@@ -62,7 +62,7 @@ try{
   }else{
     assert.deepEqual(coverage,{equations:2,rules:true,sourceColumns:6,letterSpacing:true});
     const run=line.runs.findIndex(r=>r.equation);
-    const math=measure('equation',()=>session.request('equation',{page:0,fragment:0,line:0,run}));
+    const math=measure('equation',()=>session.equation(0,0,0,run,page.revision));
     assert.equal(math.tex,'x^2 + 1');
     assert.match(math.mathml,/<msup>/);
     assert.equal(equations[0].equation.mathml,undefined);
