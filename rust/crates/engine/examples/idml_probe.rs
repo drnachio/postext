@@ -91,6 +91,120 @@ mod driver {
             })
             .collect()
     }
+    #[derive(serde::Serialize)]
+    struct ResolvedParagraph {
+        paragraph: idml::format::ParagraphFormat,
+        runs: Vec<idml::format::CharacterFormat>,
+    }
+    #[derive(serde::Serialize)]
+    struct FormattedStory<'a> {
+        key: &'a str,
+        text: String,
+        paragraphs: Vec<ResolvedParagraph>,
+    }
+    fn formats<'a>(doc: &'a Document, resolver: &mut StyleResolver<'_>) -> Vec<FormattedStory<'a>> {
+        doc.stories
+            .iter()
+            .map(|(key, s)| FormattedStory {
+                key,
+                text: s.plain_text(),
+                paragraphs: s
+                    .paragraphs
+                    .iter()
+                    .map(|p| ResolvedParagraph {
+                        paragraph: resolver.paragraph(p).paragraph_format(),
+                        runs: p.runs.iter().map(|run| resolver.run(p, run).character_format()).collect(),
+                    })
+                    .collect(),
+            })
+            .collect()
+    }
+    #[derive(serde::Serialize)]
+    struct Colors<'a> {
+        key: &'a str,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        full: Option<idml::resources::ResolvedColor>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        half: Option<idml::resources::ResolvedColor>,
+    }
+    fn colors(doc: &Document) -> idml::Result<Vec<Colors<'_>>> {
+        let r = &doc.resources;
+        r.swatches
+            .keys()
+            .map(|key| Ok(Colors { key, full: r.resolve_color(key, None)?, half: r.resolve_color(key, Some(50.))? }))
+            .collect()
+    }
+    #[derive(serde::Serialize)]
+    #[serde(rename_all = "camelCase")]
+    struct PlacedFrame<'a> {
+        item: &'a str,
+        spread: &'a str,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        page: Option<&'a str>,
+        page_index: isize,
+        #[serde(skip_serializing_if = "Option::is_none", rename = "box")]
+        bounds: Option<idml::geometry::Bounds>,
+        text_path: bool,
+        hidden: bool,
+        hidden_layer: bool,
+        nonprinting: bool,
+        pasteboard: bool,
+    }
+    #[derive(serde::Serialize)]
+    struct Attachment<'a> {
+        item: &'a str,
+        paragraph: usize,
+        within: idml::order::Within,
+        entry: Entry<'a>,
+    }
+    #[derive(serde::Serialize)]
+    struct Entry<'a> {
+        story: &'a str,
+        flags: idml::order::StoryFlags,
+        frames: Vec<PlacedFrame<'a>>,
+        anchored: Vec<Attachment<'a>>,
+    }
+    fn ordered<'a>(
+        order: &idml::order::ReadingOrder<'a>,
+        e: &idml::order::OrderedStory<'a>,
+        depth: usize,
+    ) -> Entry<'a> {
+        assert!(depth < 128, "unexpected control anchor depth");
+        Entry {
+            story: &e.story.id,
+            flags: e.flags,
+            frames: e
+                .frames
+                .iter()
+                .map(|p| PlacedFrame {
+                    item: &p.item.id,
+                    spread: &p.spread.id,
+                    page: p.page.map(|v| v.id.as_str()),
+                    page_index: p.page_index,
+                    bounds: p.bounds,
+                    text_path: p.text_path,
+                    hidden: p.hidden,
+                    hidden_layer: p.hidden_layer,
+                    nonprinting: p.nonprinting,
+                    pasteboard: p.pasteboard,
+                })
+                .collect(),
+            anchored: e
+                .anchored
+                .iter()
+                .map(|a| Attachment {
+                    item: &a.item.id,
+                    paragraph: a.paragraph,
+                    within: a.within,
+                    entry: ordered(order, order.get(a.story).unwrap(), depth + 1),
+                })
+                .collect(),
+        }
+    }
+    fn sequence<'a>(items: &idml::geometry::ItemIndex<'a>) -> Vec<Entry<'a>> {
+        let order = items.reading_order();
+        order.iter().map(|e| ordered(&order, e, 0)).collect()
+    }
     fn families() -> [(&'static str, StyleKind); 5] {
         use StyleKind::*;
         [("paragraph", Paragraph), ("character", Character), ("object", Object), ("table", Table), ("cell", Cell)]
@@ -172,7 +286,25 @@ mod driver {
         io::stdout().flush()?;
         io::stdin().read_line(&mut String::new())?;
         if !model_only {
+            let mut resolver = StyleResolver::new(&doc.resources.styles);
+            let mut formatted = Vec::new();
+            for _ in 0..reps {
+                formatted = rec.time("formats", || formats(&doc, &mut resolver));
+            }
+            std::fs::write(out.join("formats.json"), serde_json::to_vec(&formatted)?)?;
+            let swatches = measure!("colours", colors(&doc));
+            std::fs::write(out.join("colours.json"), serde_json::to_vec(&swatches)?)?;
             let items = rec.time("index", || doc.item_index());
+            let mut threads = Vec::new();
+            for _ in 0..reps {
+                threads = rec.time("order", || sequence(&items));
+            }
+            std::fs::write(out.join("order.json"), serde_json::to_vec(&threads)?)?;
+            let mut summary = items.inspect();
+            for _ in 0..reps {
+                summary = rec.time("inspect", || items.inspect());
+            }
+            std::fs::write(out.join("inspect.json"), serde_json::to_vec(&summary)?)?;
             let mut inherited = Vec::new();
             for _ in 0..reps {
                 inherited = rec.time("master", || masters(&doc, &items));

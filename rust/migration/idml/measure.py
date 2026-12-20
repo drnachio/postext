@@ -93,6 +93,10 @@ def verify(control, name, dest, master_control=None):
             if digest(source) != master["master"]["sha256"]:
                 raise ValueError(f"{name} master control changed")
         yield from compare(read(source), got("master"), f"{name}.master")
+    yield from compare(expected("formats"), got("formats"), f"{name}.formats")
+    yield from compare(expected("colours"), got("colours"), f"{name}.colours")
+    yield from compare(expected("order"), got("order"), f"{name}.order")
+    yield from compare(expected("inspect"), got("inspect"), f"{name}.inspect")
     yield from compare(expected("geometry"), got("geometry"), f"{name}.geometry")
     yield from compare(expected("styles"), got("styles"), f"{name}.styles")
 

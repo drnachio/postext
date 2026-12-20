@@ -2,10 +2,14 @@
 mod graphic;
 mod model;
 mod preferences;
+mod preview;
+pub use preview::*;
 mod styles;
 use super::{
     Package, Result, Warning,
     design::Parts,
+    format::Cascade,
+    story::{Paragraph, Run},
     xml::{Budget, Element},
 };
 use indexmap::IndexMap;
@@ -156,8 +160,27 @@ impl<'a> StyleResolver<'a> {
     /// Compute or borrow the inherited formatting for one style. A missing
     /// reference contributes no formatting.
     pub fn computed(&mut self, kind: StyleKind, id: &str) -> &Properties {
-        let Some(at) = self.styles.family(kind).get_index_of(id) else { return &self.empty };
-        self.cache.entry((kind, at)).or_insert_with(|| self.styles.compute(kind, id))
+        let Some(key) = self.prepare(kind, Some(id)) else { return &self.empty };
+        &self.cache[&key]
+    }
+    fn prepare(&mut self, kind: StyleKind, id: Option<&str>) -> Option<(StyleKind, usize)> {
+        let id = id?;
+        let i = self.styles.family(kind).get_index_of(id)?;
+        let key = (kind, i);
+        self.cache.entry(key).or_insert_with(|| self.styles.compute(kind, id));
+        Some(key)
+    }
+    /// Borrow the effective paragraph formatting without copying XML values.
+    pub fn paragraph<'b>(&'b mut self, p: &'b Paragraph) -> Cascade<'b> {
+        let style = self.prepare(StyleKind::Paragraph, p.paragraph_style.as_deref());
+        Cascade::new([style.map(|k| &self.cache[&k]), Some(&p.props), None, None])
+    }
+    /// Combine paragraph style, direct paragraph formatting, character
+    /// style, and run overrides, from least to most specific.
+    pub fn run<'b>(&'b mut self, p: &'b Paragraph, r: &'b Run) -> Cascade<'b> {
+        let para = self.prepare(StyleKind::Paragraph, p.paragraph_style.as_deref());
+        let ch = self.prepare(StyleKind::Character, r.character_style.as_deref());
+        Cascade::new([para.map(|k| &self.cache[&k]), Some(&p.props), ch.map(|k| &self.cache[&k]), Some(&r.props)])
     }
 }
 impl Package<'_> {

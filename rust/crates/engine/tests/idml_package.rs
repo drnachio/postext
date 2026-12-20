@@ -643,3 +643,224 @@ fn master_chains_apply_transforms_overrides_visibility_and_cycle_guards() {
     doc.layout.spreads[0].show_master_items = false;
     assert!(painted(&doc).is_empty());
 }
+
+#[test]
+fn preview_keeps_ink_components_separate_from_tinted_screen_color() {
+    use postext_engine::publication::idml::{
+        Document,
+        resources::{ColorKind, cmyk_preview, hsb_preview, lab_preview},
+    };
+    let map = br#"<Document><idPkg:Graphic src="graphic.xml"/></Document>"#;
+    let graphic=br#"<Graphic>
+        <Color Self="Color/Violet" Name="Violet" Space="RGB" Model="Spot" ColorValue="100 0 200" AlternateSpace="CMYK" AlternateColorValue="40 80 0 0"/>
+        <Tint Self="quarter" BaseColor="Color/Violet" TintValue="25"/>
+        <MixedInk Self="mix" InkList="Ink/Process Cyan Ink/Violet" InkPercentages="35 50" Space="MixedInk"/>
+        <Gradient Self="gradient" Type="Linear">
+          <GradientStop StopColor="absent"/><GradientStop StopColor="quarter"/>
+        </Gradient>
+        <Tint Self="loop" BaseColor="loop" TintValue="90"/>
+        <Swatch Self="clear"/>
+        </Graphic>"#;
+    let doc = Document::read(&stored(&[("designmap.xml", map), ("graphic.xml", graphic)])).unwrap();
+    let r = &doc.resources;
+    let solid = r.resolve_color("Color/Violet", Some(-1.)).unwrap().unwrap();
+    assert_eq!(solid.spot.as_deref(), Some("Violet"));
+    assert_eq!(solid.cmyk, Some([40., 80., 0., 0.]));
+    assert_eq!(solid.hex, "#6400c8");
+    let quarter = r.resolve_color("quarter", Some(50.)).unwrap().unwrap();
+    assert_eq!(quarter.tint, 0.125);
+    assert_eq!(quarter.cmyk, solid.cmyk);
+    assert_eq!(quarter.hex, "#ecdff8");
+    let mix = r.resolve_color("mix", None).unwrap().unwrap();
+    assert_eq!(mix.kind, ColorKind::MixedInk);
+    assert_eq!(mix.cmyk, Some([55., 40., 0., 0.]));
+    assert_eq!(mix.mixed_spots.unwrap(), ["Violet"]);
+    let g = r.resolve_color("gradient", Some(50.)).unwrap().unwrap();
+    assert_eq!(g.hex, quarter.hex);
+    let stops = g.stops.unwrap();
+    assert!(stops[0].color.is_none());
+    assert_eq!(stops[1].color.as_ref(), Some(&quarter));
+    assert_eq!(r.resolve_color_with("gradient", None, 1).unwrap_err().code, Code::TooLarge);
+    assert!(r.resolve_color("loop", None).unwrap().is_none());
+    assert!(r.is_no_color("clear"));
+    assert_eq!(cmyk_preview([0., 0., 0., 100.]), [0.; 3]);
+    assert_eq!(hsb_preview([-120., 100., 100.]), [0., 0., 255.]);
+    assert_eq!(lab_preview([100., 0., 0.]).map(f64::round), [255.; 3]);
+}
+
+#[test]
+fn format_views_prefer_local_values_and_leave_source_ranges_unchanged() {
+    use postext_engine::publication::idml::{
+        Document,
+        format::{Alignment, Position, StyleResolver, TabAlignment},
+    };
+    let map = br#"<Document><idPkg:Story src="body.xml"/><idPkg:Styles src="styles.xml"/></Document>"#;
+    let styles=br#"<Styles><RootParagraphStyleGroup>
+        <ParagraphStyle Self="p" Justification="LeftJustified" SpaceBefore="9" PointSize="10" OTFContextualAlternate="true" OTFLigatures="false">
+         <Properties><AppliedFont>$ID/Book</AppliedFont>
+         <TabList><ListItem><Position>40</Position><Alignment>RightAlign</Alignment></ListItem>
+            <ListItem><Position>12</Position><Alignment>CharacterAlign</Alignment><AlignmentCharacter>.</AlignmentCharacter></ListItem></TabList>
+         </Properties></ParagraphStyle></RootParagraphStyleGroup>
+        <RootCharacterStyleGroup><CharacterStyle Self="c" FontStyle="$ID/Bold" PointSize="18" OTFLigatures="true">
+         <Properties><Leading type="unit">24</Leading></Properties></CharacterStyle></RootCharacterStyleGroup></Styles>"#;
+    let body=br#"<Story Self="s"><ParagraphStyleRange AppliedParagraphStyle="p" PointSize="11" RuleAbove="true" BulletsAndNumberingListType="BulletList">
+        <Properties><BulletChar BulletCharacterType="GlyphWithFont" BulletCharacterValue="14"/></Properties>
+        <CharacterStyleRange AppliedCharacterStyle="c" PointSize="20" Position="OTNumerator" OTFContextualAlternate="false">
+          <Content>X</Content></CharacterStyleRange></ParagraphStyleRange></Story>"#;
+    let data = stored(&[("designmap.xml", map), ("body.xml", body), ("styles.xml", styles)]);
+    let doc = Document::read(&data).unwrap();
+    let para = &doc.stories["s"].paragraphs[0];
+    let mut resolver = StyleResolver::new(&doc.resources.styles);
+    let view = resolver.paragraph(para);
+    let pf = view.paragraph_format();
+    assert_eq!(pf.align, Alignment::Justify);
+    assert_eq!(pf.tabs[0].alignment, TabAlignment::CharacterAlign);
+    assert_eq!(pf.tabs[0].position, 12.);
+    assert_eq!(pf.rule_above.unwrap().weight, 1.);
+    assert_eq!(pf.list.unwrap().bullet_glyph, Some(14.));
+    assert_eq!(view.leading(11.), (13.2, true));
+    let view = resolver.run(para, &para.runs[0]);
+    let cf = view.character_format();
+    assert_eq!(cf.open_type, ["OTFLigatures"]);
+    assert_eq!(cf.font_family.as_deref(), Some("Book"));
+    assert_eq!(cf.font_style, "Bold");
+    assert_eq!(cf.position, Position::OtNumerator);
+    assert_eq!(cf.point_size, 20.);
+    assert_eq!(cf.leading, 24.);
+    assert!(!cf.auto_leading);
+    assert_eq!(view.attr("AppliedParagraphStyle"), Some("p"));
+    let merged = view.merged();
+    assert!(!merged.attrs.contains_key("AppliedParagraphStyle"));
+    assert!(!merged.attrs.contains_key("AppliedCharacterStyle"));
+    assert_eq!(para.props.attrs["PointSize"], "11");
+}
+
+#[test]
+fn disconnected_cycles_and_dangling_frame_threads_stay_queryable() {
+    use postext_engine::publication::idml::{
+        Document,
+        spreads::{Item, Spread, TextFrame},
+        story::{Inline, Paragraph, Run, Story},
+    };
+    let mut doc = Document::default();
+    let frame = |id: &str, parent: &str, prev: Option<&str>, next: Option<&str>| Item {
+        id: id.into(),
+        visible: true,
+        text_frame: Some(Box::new(TextFrame {
+            story: parent.into(),
+            previous: prev.map(String::from),
+            next: next.map(String::from),
+            ..Default::default()
+        })),
+        ..Default::default()
+    };
+    for (id, other) in [("A", "B"), ("B", "A"), ("C", "A")] {
+        let run =
+            Run { content: vec![Inline::Item { item: Box::new(frame(id, other, None, None)) }], ..Default::default() };
+        let p = Paragraph { runs: vec![run], ..Default::default() };
+        doc.stories.insert(id.into(), Story { id: id.into(), paragraphs: vec![p], ..Default::default() });
+    }
+    doc.layout.spreads.push(Spread {
+        id: "spread".into(),
+        items: vec![
+            frame("f3", "C", Some("f2"), Some("f2")),
+            frame("f1", "C", Some("absent"), Some("f2")),
+            frame("f2", "C", Some("f1"), Some("f3")),
+        ],
+        ..Default::default()
+    });
+    let order = doc.reading_order();
+    assert_eq!(order.iter().map(|s| s.story.id.as_str()).collect::<Vec<_>>(), ["C", "A", "B"]);
+    assert_eq!(order.all().len(), 3);
+    assert!(order.get("A").unwrap().flags.unplaced);
+    assert!(order.get("B").unwrap().flags.unplaced);
+    assert!(order.get("C").unwrap().flags.pasteboard);
+    assert_eq!(
+        order.get("C").unwrap().frames.iter().map(|f| f.item.id.as_str()).collect::<Vec<_>>(),
+        ["f1", "f2", "f3"]
+    );
+}
+
+#[test]
+fn reversed_columns_and_anchored_notes_preserve_logical_story_context() {
+    use postext_engine::publication::idml::{
+        Document,
+        geometry::{Bounds, Path, PathPoint},
+        order::Within,
+        spreads::{Item, Page, Spread, TextFrame},
+        story::{Direction, Inline, Paragraph, Run, Story},
+    };
+    use postext_engine::{Point, Transform};
+    let mut doc = Document::default();
+    let mut spread = Spread {
+        id: "s".into(),
+        pages: vec![Page {
+            id: "p".into(),
+            index: 0,
+            bounds: Bounds::from_edges([0., 0., 120., 160.]),
+            ..Default::default()
+        }],
+        ..Default::default()
+    };
+    for (id, x) in [("L", 5.), ("R", 90.)] {
+        let path = Path {
+            open: false,
+            points: [(0., 0.), (0., 70.), (50., 70.), (50., 0.)]
+                .map(|(x, y)| {
+                    let p = Point::new(x, y);
+                    PathPoint { anchor: p, left: p, right: p }
+                })
+                .to_vec(),
+        };
+        spread.items.push(Item {
+            id: id.into(),
+            visible: true,
+            paths: vec![path],
+            transform: Transform::translation(Point::new(x, 0.)),
+            text_frame: Some(Box::new(TextFrame { story: id.into(), ..Default::default() })),
+            ..Default::default()
+        });
+        doc.stories.insert(id.into(), Story { id: id.into(), direction: Direction::Rtl, ..Default::default() });
+    }
+    doc.layout.spreads.push(spread);
+    let note_item = Item {
+        text_frame: Some(Box::new(TextFrame { story: "N".into(), ..Default::default() })),
+        ..Default::default()
+    };
+    let paragraph =
+        |inline| Paragraph { runs: vec![Run { content: vec![inline], ..Default::default() }], ..Default::default() };
+    let host = paragraph(Inline::Footnote { paragraphs: vec![paragraph(Inline::Item { item: Box::new(note_item) })] });
+    doc.stories["L"].paragraphs.push(host);
+    doc.stories.insert("N".into(), Story { id: "N".into(), ..Default::default() });
+    let order = doc.reading_order();
+    assert_eq!(order.iter().map(|s| s.story.id.as_str()).collect::<Vec<_>>(), ["R", "L"]);
+    let a = &order.get("L").unwrap().anchored[0];
+    assert_eq!(a.within, Within::Footnote);
+    assert!(order.get(a.story).unwrap().flags.anchored);
+    doc.stories["L"].direction = Direction::Ltr;
+    assert_eq!(doc.reading_order().iter().next().unwrap().story.id, "L");
+    doc.resources.preferences.right_to_left = true;
+    assert_eq!(doc.reading_order().iter().next().unwrap().story.id, "R");
+}
+
+#[test]
+fn inspection_counts_utf16_notes_and_variables_without_recounting_joined_endnotes() {
+    use postext_engine::publication::idml::{Document, inspect::AttentionCode};
+    let data=stories_fixture(br#"<Story Self="s"><HiddenText>
+        <CharacterStyleRange AppliedLanguage="$ID/Greek" AppliedConditions="c">
+          <Properties><AppliedFont>Body</AppliedFont></Properties>
+          <Content>&#x1F989;</Content><TextVariableInstance ResultText="XX"/><Footnote><Content>y</Content></Footnote>
+          <Endnote Self="i"/><Note><Content>editor</Content></Note></CharacterStyleRange>
+        </HiddenText></Story>"#,br#"<Story Self="N" IsEndnoteStory="true"><EndnoteRange SourceEndnote="i"><Content>b</Content></EndnoteRange></Story>"#);
+    let doc = Document::read(&data).unwrap();
+    let summary = doc.inspect();
+    assert_eq!(summary.characters, 6);
+    assert_eq!(summary.footnotes, 1);
+    assert_eq!(summary.endnotes, 1);
+    assert_eq!(summary.languages, ["Greek"]);
+    assert_eq!(summary.fonts[0].family, "Body");
+    assert_eq!(summary.fonts[0].characters, 4);
+    assert_eq!(summary.readable_stories, 0);
+    assert!(summary.attention.iter().any(|a| a.code == AttentionCode::Conditions && a.count == 1));
+    assert!(summary.attention.iter().any(|a| a.code == AttentionCode::HiddenContent && a.count == 1));
+}

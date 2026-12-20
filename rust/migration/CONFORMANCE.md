@@ -2729,3 +2729,21 @@ The comparator checks its digest against the
 [WASM](baseline/idml/master-wasm.json) and
 [add-on](baseline/idml/master-native.json) runs before using it.
 The original 12 host projections are unchanged.
+
+### IDML reading, style and inspection queries
+
+The eight Adobe cases match both 1.x controls field for field for
+all of `formats`, `colours`, `order` and `inspect`. The probes check
+232 top-level paragraphs and 364 runs including five with ruby and two
+with kenten. They resolve 144 swatches at full strength and again at
+50 percent. They follow 44 top-level stories and three embedded ones.
+The comparison includes frame locations, reading-order flags, counts
+in UTF-16 code units, missing links and the full list of warnings and
+attention codes. No importer policy participates in these queries.
+Conversion to flow, page and review documents remains a separate test.
+
+The fixed traces do not exercise all failure paths. Run `cargo test
+-p postext-engine --test idml_package` for additional checks including
+cyclic and disconnected frames, ties in horizontal bands, embedded
+stories, right-to-left traversal, overrides, tint chains, supplementary
+characters and document-level diagnostics.

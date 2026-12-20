@@ -4,7 +4,10 @@
 pub mod design;
 mod document;
 pub use document::Document;
+pub mod format;
 pub mod geometry;
+pub mod inspect;
+pub mod order;
 mod package;
 pub mod resources;
 pub mod spreads;

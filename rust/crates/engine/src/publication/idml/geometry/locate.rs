@@ -100,6 +100,7 @@ pub struct ItemGeometry<'a> {
 /// nesting order. Rebuild after mutating the document.
 #[derive(Debug)]
 pub struct ItemIndex<'a> {
+    doc: &'a Document,
     items: IndexMap<&'a str, Located<'a>>,
     templates: super::masters::MasterLookup<'a>,
 }
@@ -120,7 +121,11 @@ impl<'a> ItemIndex<'a> {
                 pending.extend(children.rev().map(|c| (c, depth + 1)));
             }
         }
-        Self { templates: super::masters::MasterLookup::new(doc, &out), items: out }
+        Self { doc, templates: super::masters::MasterLookup::new(doc, &out), items: out }
+    }
+    /// Source of this placement index.
+    pub fn document(&self) -> &'a Document {
+        self.doc
     }
     /// Look up the first placed item with this identifier.
     pub fn get(&self, key: &str) -> Option<&Located<'a>> {
@@ -276,6 +281,12 @@ impl<'a> Located<'a> {
     /// Resolve page, bounds, orientation and transformed path geometry.
     /// Empty objects and non-finite extents have no placement.
     pub fn geometry(&self) -> Option<ItemGeometry<'a>> {
+        let mut result = self.placement()?;
+        result.outline = self.item.paths.iter().map(|p| p.transformed(result.to_page)).collect();
+        Some(result)
+    }
+    /// Return the placement without allocating a transformed outline.
+    pub fn placement(&self) -> Option<ItemGeometry<'a>> {
         let to_spread = self.spread_matrix();
         let spread_box = self.item.extent(to_spread)?;
         if ![spread_box.left, spread_box.top, spread_box.right, spread_box.bottom].iter().all(|n| n.is_finite()) {
@@ -291,7 +302,7 @@ impl<'a> Located<'a> {
             pasteboard: page.is_none(),
             to_spread,
             to_page,
-            outline: self.item.paths.iter().map(|p| p.transformed(to_page)).collect(),
+            outline: Vec::new(),
             bounds: spread_box.transformed(from_spread),
             spread_box,
             components: decompose(to_spread),

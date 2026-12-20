@@ -1660,3 +1660,56 @@ the endnote story. Use the structured inlines to read notes, variables,
 links, nonliteral characters, embedded objects and sparse table cells.
 The plain-text projection intentionally omits those objects. Ordinary
 pages have zero-based indexes, master pages have index −1.
+
+### Resolve placed text and graphics
+
+Use one `ItemIndex` for related queries. It borrows the document.
+`placement` returns the page, boxes and transforms without computing
+a new outline. `geometry` also transforms the path handles. Pages,
+masters and anchored stories keep their original identifiers.
+
+```rust
+use postext_engine::publication::idml::{Document, format::StyleResolver};
+
+fn report(doc: &Document) {
+    let objects = doc.item_index();
+    let mut formats = StyleResolver::new(&doc.resources.styles);
+    for page in doc.layout.pages() {
+        for placed in objects.master_items(page) {
+            println!("{} inherits {} at {:?}", page.name, placed.item.id, placed.bounds);
+        }
+    }
+    let order = objects.reading_order();
+    for entry in order.iter() {
+        if entry.flags.master || entry.flags.pasteboard { continue }
+        for f in &entry.frames {
+            if let Some(g) = objects.geometry(&f.item.id) {
+                println!("{} on {:?} {:?}", f.item.id, g.page_index, g.bounds);
+            }
+        }
+        for anchor in &entry.anchored {
+            if let Some(child) = order.get(anchor.story) {
+                println!("Embedded at paragraph {}  {}", anchor.paragraph, child.story.id);
+            }
+        }
+        for p in &entry.story.paragraphs {
+            for run in &p.runs {
+                let font = formats.run(p, run).character_format();
+                println!("{:?} at {} pt", font.font_family, font.point_size);
+            }
+        }
+    }
+    let summary = objects.inspect();
+    println!("{} missing links", summary.pictures.missing);
+}
+```
+
+The style view checks a direct run value, character style, paragraph
+override and paragraph style in that order. `merged` materializes an
+editable copy on request. `resolve_color` accepts a source swatch ID
+and an optional tint in percent. Its hex value is the 1.x screen
+preview. CMYK values and spot names remain available separately for
+print. Use the color module for profile-based production conversions.
+`inspect` counts text in UTF-16 code units for interoperability with
+the original importer. Its font statuses come from the document. They
+do not assert what is installed on the current system.
