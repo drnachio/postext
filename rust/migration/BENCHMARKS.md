@@ -6306,3 +6306,55 @@ for timing comparisons.
 | Sparse original | 2.2191/3.9984/4.5840 | 1.3412/2.8574/3.2886 | 1.8400/5.9478/9.0221 | 11088 / 1916912 |
 | Sparse triple | 0.7730/2.4850/3.1490 | 0.9762/2.0507/3.4984 | 3.1434/6.4119/9.5285 | 11157 / 1689972 |
 | Dense first | 0.6949/1.7159/4.0221 | 0.9711/2.1825/3.7467 | 0.6971/1.6707/2.3245 | 8157 / 1397018 |
+
+## Inheritance across callout boundaries (#2493)
+
+Run the original 1.x build with both kernel backends. The
+[inputs](composed/inherit.mjs) include 27 pairs of a styled slot
+and a nested inset. Each contains the same text and declarations.
+Compare the original styles before defaults, the parent diagnostics
+and the actual pages independently. Both hosts agree on all three.
+The reference files are pinned in [inherit.sha256](baseline/composed/inherit.sha256)
+and [inherit-styles.sha256](baseline/composed/inherit-styles.sha256).
+
+Use the original 61-chapter input directories for `$inputs` and
+a fresh output directory for `$out`. Run from `rust`.
+
+```sh
+cargo build --locked --release -p postext-engine --no-default-features \
+  --example callout_styles --example composed_layout
+for host in wasm native
+do
+  POSTEXT_ENGINE="$host" POSTEXT_THREADS=1 node migration/composed/bound.mjs \
+    "$inputs/$host" "$out/$host" --inherit
+done
+cmp "$out/wasm/styles.ndjson" "$out/native/styles.ndjson"
+python3 -B migration/composed/check-inherit.py "$out/wasm" \
+  target/release/examples/callout_styles --measure "$out/open.ndjson"
+python3 -B migration/composed/layout.py "$out/wasm" \
+  target/release/examples/composed_layout --inherit --measure \
+  --report "$out/differences.json" --capture "$out/layout.ndjson"
+```
+
+At `4d3392eae` only 7/54 layouts match. There are 142 differences.
+One case without a parent already places the first line 42 px too
+far to the right. The published body has zero indentation. The
+built-in note carries a 1.5 em indent at the sample's 28 px type size.
+
+The runs below on the M4 overlap substantial unrelated rendering
+activity. Keep them to locate work and compare request counts. Treat
+the tails as observations of that load. Both hosts parse and build.
+The direct timings below compose an already opened edition, after five
+warmups. Each entry gives milliseconds at p50/p95/p99 for 101 samples.
+
+| Case | [WASM](baseline/composed/inherit-wasm.ndjson) | [Node addon](baseline/composed/inherit-native.ndjson) | [Rust](baseline/composed/inherit-rust.ndjson) | Native requests / bytes |
+|---|---|---|---|---|
+| Frame chain | 3.7648/44.4887/69.0092 | 1.8810/37.1255/74.8480 | 0.1676/0.4248/1.7080 | 676 / 183399 |
+| Nested list | 1.5111/42.2383/65.2211 | 1.3791/28.4915/60.4753 | 0.0662/0.3044/1.7987 | 1197 / 257291 |
+| Frame long | 2.9335/57.6489/85.6745 | 2.7132/38.1621/68.7512 | 0.0771/5.0482/13.5601 | 676 / 183399 |
+
+The separate declaration probe counts 248 input declarations and 16
+inheritance issues across both usage patterns. Direct Rust matches
+only the two cases without parent references at `806affc2e`. The
+checker requires the same source list after opening and verifies
+that two lookups of the edition return the same style sheet.

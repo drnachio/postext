@@ -31,6 +31,7 @@ TIMED = {
     "pagemarks": ("left-numbered", "long", "named"),
     "terminal": ("single-74", "to-marked-83", "cards-32"),
     "refit": ("sparse-original", "sparse-triple", "dense-first"),
+    "inherit": ("frame-chain", "nested-list", "frame-long"),
     "caps": ("inline", "marks", "wrap"),
     "columns": ("odd-lines", "keep-heading", "prose-heading"),
 }
@@ -100,6 +101,7 @@ def main():
     group.add_argument("--pagemarks", action="store_true", help="compare printed continuation labels and measured lines")
     group.add_argument("--terminal", action="store_true", help="check the final transfer, residual frames and continuation warnings")
     group.add_argument("--refit", action="store_true", help="check repeated grid fitting across differently sized instances")
+    group.add_argument("--inherit", action="store_true", help="resolve inherited box declarations on slots and nested callouts")
     group.add_argument("--axes", action="store_true", help="use mirrored and vertical frame controls")
     group.add_argument("--figures", action="store_true", help="use chapter wording and figure style controls")
     parser.add_argument("--measure", action="store_true", help="time selected authored cases")

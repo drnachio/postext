@@ -2651,3 +2651,31 @@ general solver for external anchors and unresolved dependencies.
 No measured rectangle, width, row height, clipping decision or fit
 result may leak from one candidate to another. A trial must still
 propagate changes from text size to the rest of the sheet.
+
+## 113 · Resolve derived callout styles before measuring a story
+
+**Accepted for #2493, #2443 and #2474.** A named slot, an ordinary
+callout and an inset can share one design. Edition selection happens
+before inheritance. The original settings remain available for saving
+and for precise diagnostics. The effective list lives in `Styles` and
+is reused when only Markdown changes. Apply document defaults after
+inheritance. A missing list property still has to inherit its value
+from the publication at the point where it is used.
+
+Follow the [original rule](../../packages/postext/src/defaults/boxes/calloutStyles/inherit.ts)
+from #905. Use the first declaration of a name. Walk the parent
+graph iteratively. Merge ordinary objects by field, replacing arrays,
+lengths and colors as a unit. Retain the child's own identity and
+display name. Preserve explicit zero, false and empty values. A
+missing parent terminates a usable prefix. A cycle invalidates the
+entire path that enters it. Each affected style keeps its own values.
+Emit one diagnostic per cycle on its earliest declared member and
+one per unknown parent in input order.
+
+Reuse the native configuration issue and suggestion machinery.
+Expose source locations as JSON pointers, as in the template API.
+The 1.x comparison translates only the path syntax of an inheritance
+issue. Keep a setting without an authored parent distinct from an
+empty reference. Inheritance does not change story source offsets.
+Keep declaration checks separate from the fit, ink and reading
+order of the resulting boxes.

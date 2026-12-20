@@ -15,7 +15,7 @@ from layout import TIMED
 from verify import BASE, digest, traces
 
 HERE = Path(__file__).resolve().parent
-SUITES = ("modular", "cards", "cells", "foldflow", "pagemarks", "terminal", "refit")
+SUITES = ("modular", "cards", "cells", "foldflow", "pagemarks", "terminal", "refit", "inherit")
 
 
 def read(path):
