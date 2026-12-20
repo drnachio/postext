@@ -4776,3 +4776,32 @@ In the initial host all twelve responses omit the template and frame
 addresses. The 272-byte response has no local fragments and no way
 to find the facing content. The capture ran with concurrent builds
 and video encoding. Compare reply sizes independently of elapsed time.
+
+### Replaying the same spread and group binaries after video encoding
+
+The following measurements come from a second capture of the exact
+same inputs and binaries after the external encoders finished. The
+input, expected and alias files matched the original hashes. The host
+still had one compiler and, briefly, one native benchmark running.
+p50 / p95 / p99 in ms, 101 samples after five warmups.
+
+| Spread | [1.x WASM](results/composed/spreads-quiet-wasm.ndjson) | [1.x Node native](results/composed/spreads-quiet-native.ndjson) | [Rust before](results/composed/spreads-quiet-before.ndjson) | [Rust replay](results/composed/spreads-quiet-after.ndjson) |
+| --- | ---: | ---: | ---: | ---: |
+| Centered | .4233 / 1.1990 / 1.7235 | .4057 / 1.7919 / 2.5517 | .0318 / .0349 / .0390 | .0321 / .0338 / .0458 |
+| Other frames | .4965 / .6968 / 1.9790 | .5213 / 1.1123 / 3.3170 | .0564 / .0672 / .0932 | .0563 / .2037 / .3339 |
+| Gutter resize | .2883 / .4699 / .5686 | .2867 / .3722 / .5463 | .0266 / .0340 / .0387 | .0269 / .1438 / .3222 |
+
+All three Rust medians are within .0003 ms of their previous
+implementation. The two latter p99s are higher. The match counts
+remain 0/41 and 39/41. Rust allocation counts and volumes repeat
+exactly.
+
+| Group | [1.x WASM](results/composed/groupbox-quiet-wasm.ndjson) | [1.x Node native](results/composed/groupbox-quiet-native.ndjson) | [Rust before](results/composed/groupbox-quiet-before.ndjson) |
+| --- | ---: | ---: | ---: |
+| Placement | .3940 / .5765 / 1.4642 | .4082 / 1.5170 / 2.6032 | .0756 / .0811 / .1142 |
+| Grid cell | .3399 / .8042 / 2.3037 | .3399 / .7001 / 1.2263 | .0739 / .0808 / .1123 |
+| First side | .5170 / 1.4832 / 2.7989 | .4720 / .7920 / 2.9758 | .0745 / .0775 / .0804 |
+
+The group baseline still matches 3/36 placements. A shorter, wrongly
+measured line stack can be cheaper to compose. Keep this table for
+the cost of correcting the layout.
