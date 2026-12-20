@@ -56,7 +56,11 @@ pub(super) fn eligible(input: &Prepared, stories: &[Vec<Item>], sheets: &Set, wo
             .frames
             .iter()
             .any(|f| f.scale != 1. || f.overflow > fit::EPS || f.continues_to.is_some())
-        || input.plan.template.frames().iter().any(|f| fit::off_page(&input.source, f) || f["width"] == "auto")
+        || input.plan.template.frames().iter().any(|f| {
+            fit::off_page(&input.source, f)
+                || f["overflow"]["continueIn"].as_str().is_some_and(|r| r.starts_with("template:"))
+                || f["width"] == "auto"
+        })
     {
         return false;
     }

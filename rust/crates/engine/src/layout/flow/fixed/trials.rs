@@ -95,18 +95,27 @@ impl Trials<'_, '_> {
         let mut budget = 95;
         // The fit ladder follows the template rather than source order.
         // Include unoccupied reservations. A short one may release a sibling.
+        let routed = sizing.turn.as_ref().is_some_and(|t| t.routed());
         let order = stack_order(input);
-        let count = order.as_ref().map_or(stories.len(), Vec::len);
+        let count = if routed { template.frames().len() } else { order.as_ref().map_or(stories.len(), Vec::len) };
         for n in 0..count {
             let (index, group) = order.as_ref().map_or((Some(n), None), |o| o[n]);
-            let index = index.filter(|_| sizing.turn.as_ref().is_none_or(|t| t.has_story(n)));
+            let index = match &sizing.turn {
+                Some(t) => t.story_at(n),
+                None => index,
+            };
             if sizing.hidden(n) && order.is_some() {
                 continue;
             }
             if index.is_some_and(|s| input.received.contains_key(&s)) {
                 continue;
             }
-            let k = if let Some(s) = index {
+            let k = if routed && index.is_some() {
+                if sizing.turn.as_ref().is_some_and(|t| t.linked(n)) {
+                    continue;
+                }
+                n
+            } else if let Some(s) = index {
                 let chain = template.chain(&input.plan.stories[s].head);
                 // One scale applies to a whole linked chain. Never
                 // shrink one receiver's contents in isolation.
@@ -161,7 +170,11 @@ impl Trials<'_, '_> {
                 input.formats[k].deferred = true
             }
             let format = &input.formats[k];
-            let mut can_continue = !deferred && super::fit::off_page(&input.source, f);
+            let mut can_continue = !deferred
+                && sizing
+                    .turn
+                    .as_ref()
+                    .map_or_else(|| super::fit::off_page(&input.source, f), |t| t.can_send(input, k));
             if lacks && can_continue && fit["preferContinue"] != false {
                 if sizing.turn.is_none() || sizing.forward(input, k, stories, boxes, self)? {
                     continue;
@@ -334,7 +347,10 @@ impl Trials<'_, '_> {
             let start = first.plain.start;
             let (tail, drop_spans) = record.text.remainder(start)?;
             let mut style = (*item.style).clone();
-            style.first_indent = 0.;
+            // The leading lines are already placed. A runt in the
+            // suffix cannot change their tracking or their first indent.
+            style.first_indent = style.indent;
+            style.tighten = None;
             let mut rest = self.worker.text(&tail, record.length, &style, &Measures::uniform(&width))?;
             self.stats.measured += 1;
             let mut lines = paragraph.lines[..cut].to_vec();

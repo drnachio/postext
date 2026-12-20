@@ -5135,3 +5135,22 @@ and local chains on either side of the transfer.
 p50 / p95 / p99 in ms, 101 samples after five warmups. Other
 verification jobs shared the machine. All three native controls
 have incorrect placement here. These are costs before correction.
+
+### Placing the selected receiver design (#2477)
+
+[Native results](results/composed/templateflow-rust.ndjson) for
+the three [destination controls](#overflow-to-a-different-design-2477)
+with 101 samples after five warmups. Times are p50 / p95 / p99
+composition in ms. All three measured cases now match completely.
+
+| Control | Compose | Median requests | Requested bytes |
+| --- | ---: | ---: | ---: |
+| 14 lines | .0894 / .0925 / .0940 | 1,167 | 261,952 |
+| Narrower receiver | .2344 / .2370 / .2406 | 1,642 | 624,008 |
+| Stack and answer | .1357 / .1404 / .1442 | 1,565 | 306,871 |
+
+The long stack and column digest checks also pass at all four
+sizes. The optional route map adds 32 bytes per stack turn even
+where the template repeats. At 5,000 sheets the stack controls now
+request 283,828,000 and 188,285,176 bytes. These values measure
+cumulative requests over a composition.

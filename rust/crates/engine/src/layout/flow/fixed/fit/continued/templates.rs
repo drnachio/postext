@@ -1,0 +1,376 @@
+//! Carry an unread story to the design chosen by its sender. A route
+//! carries the cut and an address. The receiving sheet contributes the
+//! measure, fit options and rectangles, including unoccupied slots.
+use super::super::identifier;
+use super::{
+    BTreeMap, BoxContent, Boxes, Cut, Geometry, Item, Job, Prepared, Run, Set, SheetBuilder, Sizing, Trials, Turn,
+    empty, room,
+};
+use crate::{
+    Diagnostic, Error, Result, Styles,
+    composed::{Side, Template},
+};
+use std::{collections::VecDeque, sync::Arc};
+
+#[derive(Clone)]
+struct Target {
+    template: Arc<str>,
+    rule: Arc<str>,
+    collapse: bool,
+}
+impl Target {
+    fn resolve(design: &Template, tail: usize, inherited: Option<&Self>, styles: &Styles) -> Option<Self> {
+        let own = design.frames()[tail]["overflow"]["continueIn"].as_str();
+        let rule = own
+            .filter(|r| *r == "next-page" || r.starts_with("template:"))
+            .or_else(|| inherited.map(|s| s.rule.as_ref()))?;
+        let (template, collapse) = if let Some(id) = rule.strip_prefix("template:") {
+            (id, false)
+        } else {
+            let over = design.settings()["overflowTemplate"].as_str();
+            let id = over.unwrap_or(design.id());
+            (id, over.is_none() || (id == design.id() && inherited.is_some_and(|s| s.collapse)))
+        };
+        let base = styles.templates().shared(template, Side::Base)?;
+        if base.spread() || base.frames().is_empty() {
+            return None;
+        }
+        Some(Self { template: template.into(), rule: rule.into(), collapse })
+    }
+    fn same_sheet(&self, other: &Self) -> bool {
+        self.template == other.template && self.collapse == other.collapse
+    }
+}
+
+pub(super) struct Route {
+    chain: Vec<usize>,
+    slot: Arc<str>,
+    from: Option<Arc<str>>,
+    target: Option<Target>,
+}
+fn name(design: &Template, k: usize) -> &str {
+    design.frames()[k]["name"].as_str().unwrap_or_default()
+}
+impl Turn {
+    pub(in crate::layout::flow::fixed) fn routed(&self) -> bool {
+        self.routes.is_some()
+    }
+    pub(in crate::layout::flow::fixed) fn story_at(&self, k: usize) -> Option<usize> {
+        self.runs.get(&k).map(|r| r.story)
+    }
+    pub(in crate::layout::flow::fixed) fn linked(&self, k: usize) -> bool {
+        self.routes.as_ref().and_then(|routes| routes.get(&k)).is_some_and(|r| r.chain.len() > 1)
+    }
+    pub(in crate::layout::flow::fixed) fn can_send(&self, input: &Prepared, k: usize) -> bool {
+        self.routes.as_ref().map_or_else(
+            || super::super::off_page(&input.source, &input.plan.template.frames()[k]),
+            |routes| routes.get(&k).is_some_and(|r| r.target.is_some()),
+        )
+    }
+    pub(super) fn collapses(&self, input: &Prepared, k: usize) -> bool {
+        self.routes.as_ref().map_or_else(
+            || !input.plan.template.settings()["overflowTemplate"].is_string(),
+            |routes| routes.get(&k).and_then(|r| r.target.as_ref()).is_some_and(|t| t.collapse),
+        )
+    }
+}
+
+pub(super) fn first(input: &Prepared, styles: &Styles) -> Option<Box<Turn>> {
+    let design = &input.plan.template;
+    if design.spread() || !input.received.is_empty() {
+        return None;
+    }
+    let mut switched = false;
+    for frame in design.frames() {
+        let Some(rule) = frame["overflow"]["continueIn"].as_str() else { continue };
+        if rule.starts_with("page:") || input.source.jump(rule).is_some() {
+            return None;
+        }
+        switched |=
+            rule.starts_with("template:") || (rule == "next-page" && design.settings()["overflowTemplate"].is_string());
+    }
+    if !switched {
+        return None;
+    }
+    let mut turn = Turn::default();
+    let mut routes = BTreeMap::new();
+    for (story, meta) in input.plan.stories.iter().enumerate() {
+        let chain = design.chain(&meta.head);
+        let head = *chain.first()?;
+        let tail = *chain.last()?;
+        let target = Target::resolve(design, tail, None, styles);
+        routes.insert(head, Route { chain, slot: name(design, tail).into(), from: None, target });
+        turn.runs.insert(head, Run { story, ..Default::default() });
+    }
+    turn.routes = Some(routes);
+    Some(Box::new(turn))
+}
+
+struct Transfer {
+    run: Run,
+    head: Arc<str>,
+    sender: Arc<str>,
+    from: Arc<str>,
+    page: usize,
+    slot: Arc<str>,
+    target: Target,
+    mark: Option<Arc<str>>,
+    width: f64,
+    trailing: Vec<Arc<str>>,
+}
+
+fn receiver(design: &Template, req: &Transfer, free: &[bool]) -> Option<usize> {
+    let flow = design.frames().iter().position(|f| f["flow"] == true);
+    [design.frame_index(&req.head), flow, design.frame_index(&req.sender)]
+        .into_iter()
+        .flatten()
+        .find(|&k| free[k])
+        .or_else(|| free.iter().position(|b| *b))
+}
+
+// A physical page takes requests of one template and collapse policy.
+// Unassigned requests for the batch have priority on the next sheet.
+// Requests generated by this page wait until all its peers are placed.
+fn assign(design: &Template, queue: &mut VecDeque<Transfer>) -> Result<BTreeMap<usize, Transfer>> {
+    let key = queue.front().ok_or(Error::InvalidPosition)?.target.clone();
+    let mut occupied = BTreeMap::new();
+    let mut free = vec![true; design.frames().len()];
+    let mut left = VecDeque::new();
+    let mut rest = VecDeque::new();
+    for req in queue.drain(..) {
+        if !key.same_sheet(&req.target) {
+            rest.push_back(req);
+            continue;
+        }
+        if let Some(k) = receiver(design, &req, &free) {
+            for index in design.chain(name(design, k)) {
+                free[index] = false;
+            }
+            occupied.insert(k, req);
+        } else {
+            left.push_back(req);
+        }
+    }
+    left.append(&mut rest);
+    *queue = left;
+    if occupied.is_empty() {
+        return Err(Error::InvalidPosition);
+    }
+    Ok(occupied)
+}
+
+fn receive(
+    input: &mut Prepared,
+    generation: usize,
+    queue: &mut VecDeque<Transfer>,
+    stories: &mut [Vec<Item>],
+    trials: &mut Trials<'_, '_>,
+    job: &Job<'_>,
+) -> Result<Sizing> {
+    let styles = trials.plan.styles;
+    let target = &queue.front().ok_or(Error::InvalidPosition)?.target;
+    let mut turn = Turn { generation, ..Default::default() };
+    let side = if input.at.is_multiple_of(2) { Side::Recto } else { Side::Verso };
+    let design = styles.templates().shared(&target.template, side).ok_or(Error::InvalidPosition)?.clone();
+    if target.collapse {
+        turn.hidden.extend(0..design.frames().len());
+    }
+    let assigned = assign(&design, queue)?;
+    (input.page, input.formats) =
+        Prepared::design(styles, &design, input.at, assigned.keys().map(|&k| name(&design, k)))?;
+    input.plan.template = design.clone();
+    super::super::super::panels::prepare(input, styles, trials, job)?;
+    let mut heights = vec![0.; design.frames().len()];
+    let mut routes = BTreeMap::new();
+    for (k, req) in assigned {
+        job.cancel.check()?;
+        let chain = design.chain(name(&design, k));
+        let tail = *chain.last().ok_or(Error::InvalidPosition)?;
+        let target = Target::resolve(&design, tail, Some(&req.target), styles);
+        for i in &chain {
+            turn.hidden.remove(i);
+        }
+        for n in req.trailing {
+            if let Some(i) = design.frame_index(&n) {
+                turn.hidden.remove(&i);
+            }
+        }
+        let mut run = req.run;
+        let format = &input.formats[k];
+        let story = &mut stories[run.story];
+        if (req.width - format.measure).abs() > 1e-8 {
+            trials.reflow(story, run.start, format.measure, job)?;
+            run.unread = None;
+        }
+        run.top = trials.mark(styles, format, &design.frames()[k], true, req.page + 1, req.mark.as_deref())?;
+        let inset = run.top.as_ref().map_or(0., |p| p.depth);
+        if format.count != 1 {
+            run.unread = None;
+        }
+        heights[k] = inset
+            + run.unread.map_or_else(
+                || super::super::tail_height(story, format, run.start, 1.),
+                |u| u.depth + super::super::padding(format),
+            );
+        turn.runs.insert(k, run);
+        routes.insert(k, Route { chain, slot: req.slot, from: Some(req.from), target });
+    }
+    turn.routes = Some(routes);
+    Ok(Sizing { heights, turn: Some(Box::new(turn)), ..Default::default() })
+}
+
+struct PageFit<'a> {
+    input: &'a Prepared,
+    layout: &'a Boxes,
+    content: Vec<BoxContent>,
+    generation: usize,
+    ids: BTreeMap<usize, Arc<str>>,
+    outgoing: &'a mut VecDeque<Transfer>,
+}
+impl PageFit<'_> {
+    fn layout_story(
+        &mut self,
+        mut run: Run,
+        route: Route,
+        turn: &Turn,
+        story: &mut [Item],
+        trials: &mut Trials<'_, '_>,
+        job: &Job<'_>,
+    ) -> Result<()> {
+        let input = self.input;
+        let design = &input.plan.template;
+        let styles = trials.plan.styles;
+        let generation = self.generation;
+        let head = route.chain[0];
+        let leaving = turn.leaving.contains(&head);
+        let whole = turn.hidden.contains(&head);
+        let first = run.start;
+        let address = |n| identifier(input.source.index, &route.slot, n);
+        let mut from = route.from;
+        let mut previous = None;
+        let mut width = input.formats[head].measure;
+        let linked = route.chain.len() > 1;
+        for (i, &k) in route.chain.iter().enumerate() {
+            job.cancel.check()?;
+            if i > 0 && run.start.item >= story.len() {
+                break;
+            }
+            let last = i + 1 == route.chain.len();
+            let id = if i == 0 && generation > 0 { address(generation) } else { super::id(input, k, generation) };
+            if let Some(p) = previous {
+                let prior: &mut BoxContent = &mut self.content[p];
+                prior.to = Some(id.clone());
+            }
+            if generation > 0 && i == 0 {
+                self.ids.insert(k, id.clone());
+            }
+            let format = &input.formats[k];
+            if (format.measure - width).abs() > 1e-8 {
+                trials.reflow(story, run.start, format.measure, job)?;
+                run.unread = None;
+                width = format.measure;
+            }
+            let send = last && route.target.is_some() && (linked || leaving);
+            if linked && send {
+                run.bottom = trials.mark(styles, format, &design.frames()[k], false, input.at + 2, None)?;
+            }
+            let capacity = room(format, self.layout, k);
+            let cut = Cut { format, story, settings: &styles.settings };
+            let (mut slot, mut at) = if whole && send {
+                (BoxContent { story: Some(run.story), ..Default::default() }, run.start)
+            } else {
+                cut.place(&run, capacity, !last || send, if send { run.bottom.as_ref() } else { None })
+            };
+            if send && generation > 0 && at == first && at.item < story.len() {
+                (slot, at) = cut.place(&run, capacity, false, None);
+            }
+            slot.from = from.take();
+            if send && at.item < story.len() {
+                slot.to = Some(address(generation + 1));
+                let unread = run.unread.filter(|_| format.scale == 1. && !linked).map(|u| u.advance(story, &slot));
+                self.outgoing.push_back(Transfer {
+                    run: Run { story: run.story, start: at, unread, ..Default::default() },
+                    head: name(design, head).into(),
+                    sender: name(design, k).into(),
+                    from: id.clone(),
+                    page: input.at,
+                    slot: route.slot.clone(),
+                    target: route.target.clone().ok_or(Error::InvalidPosition)?,
+                    mark: design.frames()[k]["overflow"]["fromMark"].as_str().map(Arc::from),
+                    width,
+                    trailing: run.trailing.iter().map(|&n| name(design, n).into()).collect(),
+                });
+            }
+            self.content[k] = slot;
+            previous = Some(k);
+            from = Some(id);
+            run.top = None;
+            run.start = at;
+        }
+        Ok(())
+    }
+}
+
+pub(super) fn paginate(
+    input: &mut Prepared,
+    geometry: &Geometry<'_>,
+    stories: &mut [Vec<Item>],
+    diagnostics: &mut Vec<Diagnostic>,
+    job: &Job<'_>,
+    trials: &mut Trials<'_, '_>,
+    mut sizing: Sizing,
+) -> Result<Set> {
+    let mut pages = vec![];
+    let mut queue = VecDeque::new();
+    let mut next = VecDeque::new();
+    let mut generation = 0;
+    loop {
+        job.cancel.check()?;
+        if pages.len() >= geometry.max_pages {
+            return Err(Error::Limit("pages"));
+        }
+        let mut layout = sizing.resolve(input, geometry.styles.body.text.size);
+        trials.adjust(input, stories, &mut sizing, &mut layout, job)?;
+        let mut turn = sizing.turn.take().ok_or(Error::InvalidPosition)?;
+        let routes = turn.routes.take().ok_or(Error::InvalidPosition)?;
+        let mut fit = PageFit {
+            input,
+            layout: &layout,
+            content: empty(layout.rects.len()),
+            generation,
+            ids: BTreeMap::new(),
+            outgoing: &mut next,
+        };
+        for (k, route) in routes {
+            let run = turn.runs.remove(&k).ok_or(Error::InvalidPosition)?;
+            let story = &mut stories[run.story];
+            fit.layout_story(run, route, &turn, story, trials, job)?;
+        }
+        for (k, slot) in fit.content.iter_mut().enumerate() {
+            super::check_overflow(input, &layout, k, slot, diagnostics);
+        }
+        let mut sheet =
+            SheetBuilder { input, geometry, rects: &layout.rects, stories, continuation: generation, half: None }
+                .build(&fit.content);
+        if !fit.ids.is_empty() {
+            let frames = Arc::make_mut(&mut Arc::make_mut(&mut sheet.info).frames);
+            for (k, id) in fit.ids {
+                frames[k].id = id;
+            }
+        }
+        pages.push(sheet);
+        if queue.is_empty() {
+            if next.is_empty() {
+                break;
+            }
+            std::mem::swap(&mut queue, &mut next);
+            generation += 1;
+        }
+        if pages.len() >= geometry.max_pages {
+            return Err(Error::Limit("pages"));
+        }
+        input.at += 1;
+        sizing = receive(input, generation, &mut queue, stories, trials, job)?;
+    }
+    Ok(Set { spread: false, pages })
+}

@@ -70,20 +70,21 @@ impl Prepared {
         // a blank recto when this is the first sheet in a book.
         Ok(if assignment.template.spread() { at | 1 } else { at })
     }
-    fn new(plan: &Plan<'_>, chapter: usize, source: PageSource, mut assignment: PagePlan) -> Result<Self> {
-        let first = BlockId { chapter, index: source.blocks.start };
-        let at = Self::variant(plan, first, &source, &mut assignment)?;
-        let page = design::page_style(plan.styles, &assignment.template);
+    fn design<'a>(
+        styles: &crate::Styles,
+        template: &crate::composed::Template,
+        at: usize,
+        heads: impl Iterator<Item = &'a str>,
+    ) -> Result<(PageStyle, Vec<Format>)> {
+        let page = design::page_style(styles, template);
         page.validate()?;
-        let boxes =
-            design::boxes(&page, &assignment.template, at, plan.styles.body.text.size, &groups::Sizing::default())
-                .rects;
+        let boxes = design::boxes(&page, template, at, styles.body.text.size, &groups::Sizing::default()).rects;
         // Only a standalone frame wraps its story in a columns group.
         // A linked chain uses the full width of each successive frame.
         let mut linked = vec![false; boxes.len()];
-        if assignment.template.frames().iter().any(|f| f["columns"].as_f64().is_some_and(|n| n > 1.)) {
-            for story in &assignment.stories {
-                let chain = assignment.template.chain(&story.head);
+        if template.frames().iter().any(|f| f["columns"].as_f64().is_some_and(|n| n > 1.)) {
+            for head in heads {
+                let chain = template.chain(head);
                 if chain.len() > 1 {
                     for k in chain {
                         linked[k] = true;
@@ -91,14 +92,20 @@ impl Prepared {
                 }
             }
         }
-        let formats = assignment
-            .template
+        let formats = template
             .frames()
             .iter()
             .zip(boxes)
             .zip(linked)
-            .map(|((f, r), linked)| Format::read(plan.styles, f, r, linked))
+            .map(|((f, r), linked)| Format::read(styles, f, r, linked))
             .collect::<Result<Vec<_>>>()?;
+        Ok((page, formats))
+    }
+    fn new(plan: &Plan<'_>, chapter: usize, source: PageSource, mut assignment: PagePlan) -> Result<Self> {
+        let first = BlockId { chapter, index: source.blocks.start };
+        let at = Self::variant(plan, first, &source, &mut assignment)?;
+        let (page, formats) =
+            Self::design(plan.styles, &assignment.template, at, assignment.stories.iter().map(|s| s.head.as_str()))?;
         let mut owners = vec![None; source.blocks.len()];
         for (i, story) in assignment.stories.iter().enumerate() {
             for &k in &story.indices {

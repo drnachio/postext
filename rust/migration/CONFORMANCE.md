@@ -3827,3 +3827,36 @@ and both font profiles of the chapter corpus show no regression.
 The [eligibility decision](DECISIONS.md#090--reuse-the-unread-height-only-when-subtraction-is-exact)
 keeps the existing full fit available. It gives no general latency
 bound for all stack stories.
+
+### Sending a story to another template (#2477)
+
+The [50 controls](BENCHMARKS.md#overflow-to-a-different-design-2477)
+advance from four to 49 exact projections and from 4,038 to nine
+open checks. All 172 pages and 225 frame links agree. The remaining
+case, `hyphen`, has a supplementary character between two spaces.
+The native single-word measurement refuses the pair of code units
+and the paragraph takes the general line builder. #2479 compares
+this path independently. A change of width must also preserve the
+tracking of a paragraph whose first lines are already placed.
+
+`fixed_templates` exercises a receiving design on alternating sides,
+a selection across five pages, line sources, caret and hit queries,
+a repeated ID on an empty sibling, queue conflicts, page limits,
+a receiver with no legal cut, cancellation and retry against a fresh
+composition. The source and measured stories are shared across
+template changes. The added sheets can change name and geometry.
+Mixed jump and template routing, repeated grids, generated modules,
+spreads and re-styling a partial child are outside these controls.
+
+The primary 61-chapter profile stays at 25 exact projections. The
+English and Spanish activity books remove 17 checks each. The French
+book adds 26, with the native opener on page four where the host
+still has an earlier worksheet. Its missing fonts alter the number
+of sheets before the transfer. Overall primary gaps go from 3,397
+to 3,389. With explicit face aliases all three resolve the correct
+destination and remove 51 checks in total, leaving 1,494 across
+the 61 chapters, 31 complete. List spacing and cuts are tracked in
+#2478. The inner object comparison stays at 48 exact and 44 open
+checks. The 25 named jumps, 32 stack shortages, 48 stack transfers,
+36 group placements, 37 column controls and the 16 long stories
+preserve their placement comparisons.

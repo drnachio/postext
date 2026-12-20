@@ -1,6 +1,7 @@
 //! Place one generation of stacked frames at a time. A receiver owns a
 //! cursor into the original measured story. A sheet owns its rectangles,
 //! cuts and marks. The next one never borrows their available height.
+mod templates;
 use super::super::{
     Format, Trials,
     groups::{Boxes, Sizing},
@@ -23,12 +24,16 @@ struct Run {
 pub(in crate::layout::flow::fixed) struct Turn {
     generation: usize,
     runs: BTreeMap<usize, Run>,
+    routes: Option<BTreeMap<usize, templates::Route>>,
     pub hidden: BTreeSet<usize>,
     pub leaving: BTreeSet<usize>,
 }
 
 impl Turn {
-    pub fn first(input: &Prepared) -> Option<Box<Self>> {
+    pub fn first(input: &Prepared, styles: &crate::Styles) -> Option<Box<Self>> {
+        if let Some(turn) = templates::first(input, styles) {
+            return Some(turn);
+        }
         let design = &input.plan.template;
         if design.groups().is_empty() || !input.received.is_empty() || design.spread() {
             return None;
@@ -89,13 +94,11 @@ impl Turn {
             .copied()
     }
     pub fn squeezes(&self, input: &Prepared, k: usize, boxes: &Boxes) -> bool {
-        !boxes.short.is_empty()
-            && input.plan.template.frames()[k]["overflow"]["continueIn"] == "next-page"
-            && self.following(input, k).any(|i| boxes.missing(i) > 0.5)
+        !boxes.short.is_empty() && self.can_send(input, k) && self.following(input, k).any(|i| boxes.missing(i) > 0.5)
     }
     fn attached(&self, input: &Prepared, k: usize) -> Vec<usize> {
         let design = &input.plan.template;
-        if design.settings()["overflowTemplate"].is_string() {
+        if !self.collapses(input, k) {
             return vec![];
         }
         self.following(input, k)
@@ -169,7 +172,8 @@ impl Sizing {
         let em = styles.body.text.size;
         let format = &input.formats[k];
         let f = &input.plan.template.frames()[k];
-        let mark = trials.mark(styles, format, f, false, input.at + generation + 2, None)?;
+        let page = if turn.routed() { input.at } else { input.at + generation };
+        let mark = trials.mark(styles, format, f, false, page + 2, None)?;
         let cut = Cut { format, story, settings: &styles.settings };
         let turn = self.turn.as_mut().unwrap();
         if generation == 0 && format.count == 1 && format.scale == 1. {
@@ -247,6 +251,9 @@ pub(super) fn paginate(
     trials: &mut Trials<'_, '_>,
     mut sizing: Sizing,
 ) -> Result<Set> {
+    if sizing.turn.as_ref().is_some_and(|t| t.routed()) {
+        return templates::paginate(input, geometry, stories, diagnostics, job, trials, sizing);
+    }
     let mut pages = vec![];
     let design = input.plan.template.clone();
     let em = geometry.styles.body.text.size;
@@ -310,12 +317,7 @@ pub(super) fn paginate(
                     }
                 }
             }
-            slot.overflow = ((slot.used() - capacity) * format.scale).max(layout.missing(k));
-            if slot.overflow > super::EPS {
-                let name = design.frames()[k]["name"].as_str().unwrap_or_default();
-                let message = format!("{name} exceeds its frame by {:.3} px", slot.overflow);
-                diagnostics.push(Diagnostic::warning("frame-overflow", message).at(input.source.fence.range));
-            }
+            check_overflow(input, &layout, k, slot, diagnostics);
         }
         let sheet =
             SheetBuilder { input, geometry, rects: &layout.rects, stories, continuation: generation, half: None };
@@ -329,4 +331,22 @@ pub(super) fn paginate(
         sizing = Sizing { heights, turn: Some(Box::new(next)), ..Default::default() };
     }
     Ok(Set { spread: false, pages })
+}
+
+fn check_overflow(
+    input: &Prepared,
+    layout: &Boxes,
+    k: usize,
+    slot: &mut BoxContent,
+    diagnostics: &mut Vec<Diagnostic>,
+) {
+    let design = &input.plan.template;
+    let format = &input.formats[k];
+    let capacity = room(format, layout, k);
+    slot.overflow = ((slot.used() - capacity) * format.scale).max(layout.missing(k));
+    if slot.overflow > super::EPS {
+        let name = design.frames()[k]["name"].as_str().unwrap_or_default();
+        let message = format!("{name} exceeds its frame by {:.3} px", slot.overflow);
+        diagnostics.push(Diagnostic::warning("frame-overflow", message).at(input.source.fence.range));
+    }
 }
