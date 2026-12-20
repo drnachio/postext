@@ -3619,3 +3619,28 @@ Archive fingerprints include the actual generated manifests, Markdown
 and attachment bytes. Compare the effective configuration and complete
 file map after reopening. The source uses CRLF, accents, CJK, Arabic
 and a supplementary-plane character.
+
+### Native chapter adoption
+
+Run `python3 -B rust/migration/project-parts.py "$out/direct" --mode direct > "$out/direct.json"`
+after the build above. The probe checks every source, every saved file
+and the resolved settings. The driver requires the exact pinned archive
+fingerprint at each size.
+
+| Chapters | [Direct](baseline/project-parts-direct.json) p50 / p95 / p99 ms | Median calls | Requested bytes | Peak KiB |
+| ---: | ---: | ---: | ---: | ---: |
+| 100 | .018 / .020 / .025 | 336 | 35,954 | 4,832 |
+| 500 | .080 / .083 / .119 | 1,137 | 138,242 | 10,128 |
+| 1,000 | .153 / .160 / .169 | 2,138 | 266,242 | 16,496 |
+| 5,000 | .743 / .765 / .839 | 10,144 | 1,290,586 | 68,032 |
+
+The [first version](baseline/project-parts-map.json) used a B-tree of
+the original sources. At 5,000 chapters its median was 2.337 ms.
+The final sorted vector shares the same buffers and supports binary
+search. The synthetic names start in path order, favorable to sorting.
+Compared to the provider, median adoption drops 89.8% and requested
+bytes fall 93.2%. Resident memory sampled after adoption falls from
+56,672,256 to 22,413,312 bytes in this process. Peak includes independent
+ZIP validation and does not isolate the working set of the constructor.
+These measurements exclude creating the caller's chapter objects,
+parsing Word or IDML and subsequent composition.

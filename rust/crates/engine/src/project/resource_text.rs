@@ -142,7 +142,7 @@ impl Destination {
         let id = spec["id"].as_str().ok_or(Error::InvalidPosition)?;
         let ambiguous = || Error::Manifest(format!("ambiguous resource declaration {id}"));
         let shared = self.shared.get(id).copied().flatten().ok_or_else(ambiguous)?;
-        let manifest = &mut project.manifest;
+        let manifest = Arc::make_mut(&mut project.manifest);
         let dest = if let Some(key) = &self.key {
             let at = self.local.get(id).copied().map(|pos| pos.ok_or_else(ambiguous)).transpose()?;
             if self.home

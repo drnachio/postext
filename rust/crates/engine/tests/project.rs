@@ -454,3 +454,94 @@ fn an_implicit_home_does_not_absorb_a_selected_override() -> Result<()> {
     );
     Ok(())
 }
+
+#[test]
+fn adopt_lantern_uses_shared_sources_and_keeps_originals_after_edits() -> Result<()> {
+    use postext_engine::{ResourceField, ResourceTarget};
+    let src = Document::from_bundle(LANTERN)?;
+    let mut attachments = src.files()?;
+    attachments.remove("preset.json");
+    let chapters = src.chapters().cloned().collect::<Vec<_>>();
+    for ch in &chapters {
+        attachments.remove(&*ch.file);
+    }
+    let doc = OpenOptions::default().from_parts(src.manifest().clone(), chapters, attachments)?;
+    assert_eq!(doc.config(), src.config());
+    assert_eq!(doc.file_names()?, src.file_names()?);
+    assert_eq!(doc.diagnostics(), src.diagnostics());
+    assert_eq!(doc.fonts(), src.fonts());
+    assert_eq!(doc.resources().len(), src.resources().len());
+    for (a, b) in doc.chapters().zip(src.chapters()) {
+        assert_eq!(a.source.text().as_ptr(), b.source.text().as_ptr());
+    }
+    let file = doc.chapter(1).unwrap().file.clone();
+    let original = doc.file(&file)?;
+    let original_manifest = doc.file("preset.json")?;
+    let target = ResourceTarget::new("hours", ResourceField::Cell { row: 2, column: 1 });
+    let after = doc.replace(1, 0..0, "🌕\r\n")?.replace_resource(&target, 0..5, "00:15")?;
+    assert_eq!(target.text(&doc), Some("21:30"));
+    assert_eq!(target.text(&after), Some("00:15"));
+    assert_eq!(after.file(&file)?, original);
+    assert_eq!(after.file("preset.json")?, original_manifest);
+    let restored = Document::from_bundle(&after.select_chapters(&[0])?.to_bundle()?)?;
+    assert_eq!(restored.chapter_count(), 2);
+    assert_eq!(restored.chapter(1).unwrap().source.text(), after.chapter(1).unwrap().source.text());
+    assert_eq!(target.text(&restored), Some("00:15"));
+    Ok(())
+}
+
+#[test]
+fn prepared_editions_keep_other_locales_and_reject_mismatched_paths_titles_and_counts() -> Result<()> {
+    let spec = json!({"name":"B","id":"b","version":2,"locale":"en","chapters":{
+        "en":[{"title":"June","file":"en.md"}],"es":[{"title":"Junio","file":"es.md"}]},
+        "localized":{"es":{"name":"Meses"}},"unknown":12});
+    let opts = OpenOptions { locale: Some("es".into()), ..Default::default() };
+    let selected = Chapter::new("es.md", "Junio", "Día");
+    let extras = Memory::from([("en.md".into(), Arc::from(&b"Day"[..]))]);
+    let doc = opts.from_parts(spec.clone(), vec![selected.clone()], extras)?;
+    assert_eq!(doc.name(), "Meses");
+    let other = Document::from_bundle(&doc.to_bundle()?)?;
+    assert_eq!(other.chapter(0).unwrap().source.text(), "Day");
+    assert_eq!(other.manifest()["unknown"], 12);
+    for chapters in [
+        vec![],
+        vec![Chapter::new("en.md", "June", "Day")],
+        vec![Chapter::new("es.md", "June", "Day")],
+        vec![selected.clone(), selected.clone()],
+    ] {
+        assert!(opts.from_parts(spec.clone(), chapters, Memory::new()).is_err());
+    }
+    for key in ["es.md", "preset.json", "./es.md", "../resource", "./other"] {
+        let files = Memory::from([(key.into(), Arc::from(&b"x"[..]))]);
+        assert!(matches!(opts.from_parts(spec.clone(), vec![selected.clone()], files), Err(Error::InvalidPath(_))));
+    }
+    let duplicate = json!({"name":"B","id":"b","version":2,"chapters":[{"title":"Junio","file":"es.md"},{"title":"Junio","file":"es.md"}]});
+    assert!(matches!(
+        opts.from_parts(duplicate, vec![selected.clone(), selected], Memory::new()),
+        Err(Error::InvalidPath(_))
+    ));
+    Ok(())
+}
+
+#[test]
+fn prepared_chapters_are_charged_at_admission_and_manifest_at_emission() -> Result<()> {
+    let spec = json!({"name":"A","id":"a","version":1,"markdown":"a.md"});
+    let chapters = vec![Chapter::new("a.md", "", "🐦")];
+    let files = Memory::from([("art".into(), Arc::from(&b"abc"[..]))]);
+    let open =
+        |limits| OpenOptions { limits, ..Default::default() }.from_parts(spec.clone(), chapters.clone(), files.clone());
+    for limits in [
+        Limits { files: 2, ..Default::default() },
+        Limits { total_bytes: 6, ..Default::default() },
+        Limits { file_bytes: 3, ..Default::default() },
+    ] {
+        assert!(matches!(open(limits), Err(Error::Limit(_))));
+    }
+    let doc = open(Limits { manifest_bytes: 1, ..Default::default() })?;
+    assert!(matches!(doc.files(), Err(Error::Limit("manifest size"))));
+    assert!(matches!(doc.file("preset.json"), Err(Error::Limit("manifest size"))));
+    let token = postext_engine::CancellationToken::new();
+    token.cancel();
+    assert!(matches!(OpenOptions::default().from_parts_with(spec, chapters, files, &token), Err(Error::Cancelled)));
+    Ok(())
+}

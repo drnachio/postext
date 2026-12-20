@@ -1,4 +1,4 @@
-//! Materialize the converted book through the regular project reader.
+//! Adopt the converted chapters through the regular edition resolver.
 //! All keys are generated locally. A relationship never supplies a path
 //! for writing a chapter or for opening a local file.
 use super::{Arc, Document, Error, Import, Index, Picture, Result, Value};
@@ -119,12 +119,9 @@ impl Import {
         let mut files = Index::<Arc<[u8]>>::new();
         let mut taken = Index::new();
         let mut chapters = Vec::with_capacity(self.chapters.len());
-        for c in self.chapters {
+        for c in &self.chapters {
             cancel.check()?;
             chapters.push(json!({"title": &*c.title, "file": &*c.file}));
-            if files.insert(c.file.to_string(), Arc::from(c.source.text().as_bytes())).is_some() {
-                return Err(Error::InvalidPath(c.file.to_string()));
-            }
         }
         let mut resources = Vec::with_capacity(self.pictures.len() + self.tables.len());
         for (i, picture) in self.pictures.into_iter().enumerate() {
@@ -179,8 +176,8 @@ impl Import {
         let name =
             named.or_else(|| self.title.as_deref().map(str::trim).filter(|s| !s.is_empty())).unwrap_or("Untitled");
         let id = if named.is_some() { slug(name, "bundle") } else { "word-import".to_string() };
-        let mut spec =
-            json!({"version":2,"id":id,"locale":locale,"name":name,"configVersion":CONFIG_VERSION,"chapters":chapters});
+        let mut spec = json!({"version":2,"id":id,"locale":locale,"name":name,"configVersion":CONFIG_VERSION});
+        spec["chapters"] = Value::Array(chapters);
         spec["config"] = config;
         if named.is_none()
             && let Some(author) = self.author
@@ -190,11 +187,7 @@ impl Import {
         if named.is_none() || !resources.is_empty() {
             spec["resources"] = Value::Array(resources);
         }
-        let bytes = serde_json::to_vec(&spec).map_err(|e| Error::Manifest(e.to_string()))?;
-        if files.insert("preset.json".into(), bytes.into()).is_some() {
-            return Err(Error::InvalidPath("preset.json".into()));
-        }
-        OpenOptions::default().from_provider(Arc::new(files))
+        OpenOptions::default().import_parts(spec, self.chapters, files, cancel)
     }
 }
 pub(super) fn extension(path: &str) -> &'static str {

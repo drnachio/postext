@@ -49,6 +49,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     assert!((1..=5000).contains(&count) && (1..=1001).contains(&n));
     let convert = match args.next().as_deref().unwrap_or("provider") {
         "provider" => provider,
+        "direct" => |Parts { manifest, chapters, files }| OpenOptions::default().from_parts(manifest, chapters, files),
         _ => return Err("unknown mode".into()),
     };
     let original = input(count);

@@ -2857,3 +2857,26 @@ After the change, all eight model controls, including inherited master
 geometry, still match both 1.x backends. These checks complement the
 delivery differential, the exact WASM ABI manifest and the standard
 compression tests.
+
+### Native parts and delivery into Word projects
+
+Repeat the project and language commands above with
+`rust/target/release/examples/project_probe --adopt < "$out/cases" > "$out/direct"`
+and `python3 rust/migration/project-diff.py "$out/reference" "$out/direct"`.
+The probe stages the selected edition without eagerly copying unrelated
+binary attachments. Both opening paths agree with the 1.x reader across
+613 sources, 2,445 editions and 3,479 chapters on all reported fields.
+The save differential in [project-parts.py](project-parts.py) separately
+checks complete bundle bytes. The Lantern case checks shared source
+addresses, original text and preset bytes after source and table edits,
+unselected chapter retention and asset access. Include unknown manifest
+keys, a second locale, v1, duplicate paths, mismatched chapter lists,
+cancellation and exact limit boundaries.
+
+The Word importer now calls the same constructor. For untrusted imported
+data, bound preset nesting and encoded size before returning a project.
+A conservative bound usually suffices. For values near the limit count
+the exact serialized bytes with a bounded writer, retaining no copy.
+The 11-document native CLI import suite still matches both original host
+reports, manifests, tracking, warnings and all other file contents using
+[word-convert.py](word-convert.py).

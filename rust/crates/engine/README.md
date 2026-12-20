@@ -98,6 +98,47 @@ tables. Compare `node rust/migration/resource-data.mjs` to
 [data/resource-types.json](data/resource-types.json) when labels change.
 That development check is independent of Cargo build and runtime.
 
+### Adopt a manuscript prepared in memory
+
+Use `OpenOptions::from_parts` when an importer or editor already owns
+the manifest value and native chapter sources. Supply the selected
+edition's chapters in order with the declared titles and paths.
+Place only the remaining files, including unselected editions, in the
+attachment map. For a virtual filesystem with deferred reads, use
+`from_provider` instead.
+
+```rust
+use postext_engine::{Chapter, OpenOptions, Result, CONFIG_VERSION};
+use serde_json::json;
+use std::{collections::BTreeMap, sync::Arc};
+
+fn prepared() -> Result<Vec<u8>> {
+    let manifest = json!({
+        "version":2, "configVersion":CONFIG_VERSION, "locale":"en",
+        "id":"lamps", "name":"Lamps",
+        "chapters":[{"file":"lamp.md","title":"A lamp"}],
+        "resources":[{"id":"lamp","kind":"svg","typeId":"figure",
+                      "file":"art/lamp.svg","altText":"A desk lamp"}]
+    });
+    let text = Chapter::new("lamp.md", "A lamp", "Light\r\n");
+    let artwork: Arc<[u8]> = Arc::from(&b"<svg width='10' height='20'/>"[..]);
+    let assets = BTreeMap::from([("art/lamp.svg".into(), artwork)]);
+    let doc = OpenOptions::default().from_parts(manifest, vec![text], assets)?;
+    let edited = doc.replace(0, 0..5, "Midnight")?;
+    assert_eq!(&*edited.file("lamp.md")?, b"Light\r\n");
+    edited.to_bundle()
+}
+# prepared().unwrap();
+```
+
+The document shares the source buffers and keeps the original manuscript
+available through `file`. Asking for the original preset or Markdown
+materializes its bytes on demand. A save uses the current revision.
+File count and expanded source and attachment budgets apply at admission.
+The exact size of a generated preset is checked on emission. Use
+`from_parts_with` to cancel between sources. A chapter with a different
+name, path, position or title is rejected.
+
 ## Read structured Markdown
 
 ```rust

@@ -9,6 +9,7 @@ mod locale;
 pub(crate) use locale::label_key;
 mod manifest;
 mod migrate;
+mod parts;
 mod pictures;
 mod placement;
 pub(crate) use pictures::decode_url;
@@ -88,17 +89,38 @@ impl OpenOptions {
         }
         let manifest: Value = serde_json::from_slice(preset.strip_prefix(b"\xef\xbb\xbf").unwrap_or(&preset))
             .map_err(|e| Error::Manifest(e.to_string()))?;
+        self.resolve(Arc::new(manifest), files, None, &crate::CancellationToken::new())
+    }
+
+    fn resolve(
+        &self,
+        manifest: Arc<Value>,
+        files: Arc<Files>,
+        supplied: Option<Vec<Chapter>>,
+        cancel: &crate::CancellationToken,
+    ) -> Result<Document> {
+        cancel.check()?;
         let version = manifest::validate(&manifest)?;
         if version > CONFIG_VERSION {
             return Err(Error::Version(format!("configuration {version}")));
         }
         let edition = locale::edition(&manifest, self.locale.as_deref());
-        let mut chapters = Vec::new();
+        let prepared = supplied.is_some();
+        let mut chapters = supplied.unwrap_or_default();
+        let mut at = 0;
         let mut source_bytes = 0usize;
         let mut add = |title: &str, file: &str| -> Result<()> {
+            cancel.check()?;
             let file = path(file)?;
             if file == "preset.json" {
                 return Err(Error::InvalidPath(file.to_owned()));
+            }
+            if prepared {
+                if !chapters.get(at).is_some_and(|c| c.file.as_ref() == file && c.title.as_ref() == title) {
+                    return Err(Error::Manifest(format!("chapter {} does not match the selected edition", at + 1)));
+                }
+                at += 1;
+                return Ok(());
             }
             let bytes = files.read(file)?;
             source_bytes = source_bytes
@@ -115,6 +137,9 @@ impl OpenOptions {
             for ch in array(edition.chapters) {
                 add(ch["title"].as_str().unwrap(), ch["file"].as_str().unwrap())?;
             }
+        }
+        if prepared && at != chapters.len() {
+            return Err(Error::Manifest("extra chapters outside the selected edition".into()));
         }
         let mut diagnostics = vec![];
         let wording = edition.wording;
@@ -165,7 +190,7 @@ impl OpenOptions {
             tag: edition.tag,
             meta: edition_meta,
             config,
-            manifest,
+            manifest: manifest.clone(),
             version,
             resources,
             resource_map,
@@ -174,7 +199,12 @@ impl OpenOptions {
             limits: self.limits,
             diagnostics,
             manifest_modified: false,
-            synthetic: false,
+            synthetic: prepared,
+            originals: if prepared {
+                Some(Arc::new(parts::Originals::new(&chapters, &manifest, cancel)?))
+            } else {
+                None
+            },
             styles: OnceLock::new(),
             project_fonts: OnceLock::new(),
         };
@@ -256,7 +286,8 @@ struct Project {
     tag: String,
     meta: Value,
     config: Value,
-    manifest: Value,
+    manifest: Arc<Value>,
+    originals: Option<Arc<parts::Originals>>,
     version: u64,
     resources: Vec<Resource>,
     resource_map: BTreeMap<String, usize>,
@@ -339,7 +370,7 @@ impl Document {
             tag: locale.to_owned(),
             meta: json!({"name":name}),
             config,
-            manifest,
+            manifest: manifest.into(),
             version: CONFIG_VERSION,
             resources: vec![],
             resource_map: BTreeMap::new(),
@@ -349,6 +380,7 @@ impl Document {
             limits,
             manifest_modified: false,
             synthetic: true,
+            originals: None,
             styles: OnceLock::new(),
             project_fonts: OnceLock::new(),
         };
@@ -432,6 +464,11 @@ impl Document {
     }
     /// Original file bytes. For edited Markdown use [Chapter::source].
     pub fn file(&self, name: &str) -> Result<Arc<[u8]>> {
+        if let Some(originals) = &self.project.originals
+            && let Some(data) = originals.get(path(name)?, self.project.limits)?
+        {
+            return Ok(data);
+        }
         self.project.files.read(name)
     }
     /// Optional cover source.
