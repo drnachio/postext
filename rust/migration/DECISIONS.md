@@ -2712,3 +2712,27 @@ archive and session wire formats separately tested. Do not silently
 add required fields to an existing wire version. Keep resource lists,
 part artwork, grouping, font substitutions and malformed inputs
 visible until their individual comparisons pass.
+
+## 115 · Use the receiver's measure in a linked story
+
+**Accepted for #2495, #2477 and #2494.** A chain within one
+template can visit several measures on the same sheet. A repeated
+page can return to the width of the first frame. Preserve the
+authored text, issued markers and already placed lines at each
+change. Reuse the suffix composer used by template handoffs.
+Carry the current cursor and the measure used to obtain the
+unplaced lines. Equal-width turns need no extra shaping.
+
+Measure the remainder before fitting the receiver. Its first
+line can be part of a paragraph that has already started. Do
+not reapply the opening indent. Preserve logical ranges and
+the mapping of a rich span to its authored link. Keep a generated
+row's ordinal, directive and destination separate from those of
+other rows of the same block. Refit its leader and page label to
+the new measure. Retain the previous revision on cancellation.
+
+Keep fitting, continuation and measurement results distinct.
+An empty receiver, a frame too short for the first line, and an
+overfull chain with a shared scale require their own checks. Track
+work on a long alternating chain independently of the constant-width
+fast path.

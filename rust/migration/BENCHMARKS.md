@@ -6484,3 +6484,29 @@ was under load. The old native path does less editorial work.
 | Frame basic | 3.7210/8.2580/11.2422 | 2.5336/7.7131/8.7860 | 0.1792/0.8741/1.3079 | 1289 / 660958 |
 | Frame wrapped | 2.3896/6.2166/9.1149 | 1.7584/5.9967/11.2583 | 0.2458/0.7995/0.9784 | 1690 / 805590 |
 | Frame parts | 2.1430/8.0858/10.6236 | 2.7973/9.7245/12.8703 | 0.1294/0.3840/0.6219 | 1326 / 763723 |
+
+## Successive measures on one sheet (#2495)
+
+The [linked controls](composed/links.mjs) repeat 17 cases at
+equal, narrowing, widening and alternating widths. Replay
+[the contents procedure](#table-of-contents-before-entry-layout-2494)
+with `--links` and [links.sha256](baseline/composed/links.sha256).
+Both 1.x hosts agree across 68 inputs, 82 pages and 183 frames.
+The run at `ebacb44a4` opens and converges on all 68 and agrees
+on all page counts. There are 18 complete matches and 332 differences.
+The equal-width controls already have four failures. They cover
+an empty tail, a very short receiver, a one-line sender and a sender
+too short for any line.
+
+For a 510 px sender and a 280 px receiver, both implementations
+place the same three lines in the first frame. The receiver has
+seven lines in 1.x and four in Rust. Both native widths incur
+the same number of allocations at baseline. The table shows
+p50/p95/p99 in ms over 101 samples and the median allocation
+count and volume in bytes. Concurrent rendering contributes noise.
+
+| Case | [WASM](baseline/composed/links-wasm.ndjson) | [Node addon](baseline/composed/links-native.ndjson) | [Rust](baseline/composed/links-rust.ndjson) | Native requests / bytes |
+|---|---|---|---|---|
+| Same prose | 0.5438/2.4339/4.3229 | 0.4993/1.6830/3.4995 | 0.1135/0.3382/0.5846 | 901 / 273049 |
+| Narrow prose | 0.5693/1.5944/2.7536 | 0.4706/1.8900/2.9240 | 0.1103/0.3820/0.4222 | 901 / 273049 |
+| Three slots and repeated pages | 4.4781/9.5255/19.6458 | 4.4331/8.8112/18.5547 | 0.4452/1.0200/1.5847 | 3783 / 1097815 |

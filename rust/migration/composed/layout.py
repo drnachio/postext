@@ -33,6 +33,7 @@ TIMED = {
     "refit": ("sparse-original", "sparse-triple", "dense-first"),
     "inherit": ("frame-chain", "nested-list", "frame-long"),
     "contents": ("frame-basic", "frame-wrapped", "frame-parts"),
+    "links": ("same-prose", "narrow-prose", "triple-repeat"),
     "caps": ("inline", "marks", "wrap"),
     "columns": ("odd-lines", "keep-heading", "prose-heading"),
 }
@@ -104,6 +105,7 @@ def main():
     group.add_argument("--refit", action="store_true", help="check repeated grid fitting across differently sized instances")
     group.add_argument("--inherit", action="store_true", help="resolve inherited box declarations on slots and nested callouts")
     group.add_argument("--contents", action="store_true", help="measure native contents and page references in named frames and body flow")
+    group.add_argument("--links", action="store_true", help="compare linked slots with equal, wider and narrower measures")
     group.add_argument("--axes", action="store_true", help="use mirrored and vertical frame controls")
     group.add_argument("--figures", action="store_true", help="use chapter wording and figure style controls")
     parser.add_argument("--measure", action="store_true", help="time selected authored cases")
