@@ -356,3 +356,27 @@ fn owned_views_share_the_directory_and_borrow_the_original_bytes() {
         assert_eq!(OwnedFrame::open(data).unwrap().view().has_document_arrays(), ok);
     }
 }
+
+#[test]
+fn cached_rebuilds_are_lazy_shared_and_never_mutate_the_original() {
+    let source = HOST.to_vec();
+    let pointer = source.as_ptr();
+    let archived = OwnedFrame::open(source).unwrap();
+    assert_eq!(archived.canonical_bytes().unwrap().as_ptr(), pointer);
+    assert_eq!(archived.canonical_bytes().unwrap(), HOST);
+    let mut unchecked = HOST.to_vec();
+    unchecked[6] = 0;
+    unchecked[8..16].fill(0);
+    let saved = OwnedFrame::open(unchecked.clone()).unwrap();
+    assert!(!saved.view().info().checksum);
+    let first = saved.canonical_bytes().unwrap();
+    assert_eq!(first, HOST);
+    assert_eq!(saved.canonical_bytes().unwrap().as_ptr(), first.as_ptr());
+    assert_eq!(saved.into_bytes(), unchecked);
+    let limited = Limits { materialized_bytes: 16000, ..Limits::default() };
+    let saved = OwnedFrame::open_with_limits(HOST.to_vec(), limited).unwrap();
+    for _ in 0..2 {
+        assert!(matches!(saved.canonical_bytes(), Err(Error::Limit(_))));
+        assert!(saved.view().page(0).unwrap().is_some());
+    }
+}

@@ -270,7 +270,13 @@ onto every historical field or turn an archive into editable source.
 If the caller cannot borrow the input for the lifetime of a viewer,
 transfer the buffer to `OwnedFrame`. The directory stores offsets and
 each temporary view can return values that borrow the owner. Taking
-the buffer back does not re-encode or copy its contents.
+the buffer back does not re-encode or copy its contents. Call
+`canonical_bytes()` to borrow a checksummed v1 representation. Its
+first call rebuilds the frame from the full value tree and compares
+the result with the input. Subsequent calls reuse the original bytes
+if identical or the alternative buffer if different. The result,
+including a budget error, is shared by concurrent readers. An archive
+used only for individual queries does not perform this work.
 
 ```rust
 use postext_engine::vdt::compact::{Error, OwnedFrame, Value};

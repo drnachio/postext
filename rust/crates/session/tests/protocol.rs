@@ -435,6 +435,18 @@ fn retained_archives_have_independent_generations_and_binary_queries() {
     assert_eq!(json(&mut h, json!({"op":"compactInfo","archive":2}), &[])["archive"], 2);
     assert_eq!(json(&mut h, json!({"op":"closeCompact","archive":2}), &[]), Value::Null);
     err(call(&mut h, json!({"op":"compactDocument","archive":2}), &[]), "archive");
-    assert_eq!(json(&mut h, json!({"op":"openCompact"}), input)["archive"], 3);
+    let mut unchecked = input.to_vec();
+    unchecked[6] = 0;
+    unchecked[8..16].fill(0);
+    let info = json(&mut h, json!({"op":"openCompact"}), &unchecked);
+    assert_eq!(info["archive"], 3);
+    assert_eq!(info["checksum"], false);
+    for _ in 0..2 {
+        let mut reply = call(&mut h, json!({"op":"compactDocument","archive":3}), &[]);
+        assert_eq!(reply.status, BINARY);
+        assert!(reply.bytes == input);
+        reply.bytes.fill(0);
+    }
+    assert_eq!(json(&mut h, json!({"op":"compactInfo","archive":3}), &[]), info);
     assert_eq!(json(&mut h, json!({"op":"summary"}), &[]), before);
 }

@@ -3098,3 +3098,28 @@ a process sequentially, with process-wide peaks taken before independent
 1.x value checks. The OS counts runtime and allocator behavior. Each full
 Rust request makes 495,560 allocation requests for the largest archive.
 These figures precede any reuse of an already rebuilt document.
+
+### Repeated full PVDT requests
+
+Run the [same commands](#retained-pvdt-sessions) at 3a18708d4 for the
+uncached control and again after enabling per-archive reuse. The table
+separates the first complete request on the 5,000-page case from the
+distribution of **all 101** requests on the final retained archive.
+All requests return an owned 13,115,415-byte result, including the Rust
+probe. The caller of the Rust API can instead borrow the result without
+the copy. The first call always runs the full decoder and writer.
+
+| Backend | First before / after, ms | All requests after, p50 / p95 / p99 ms | Process peak before / after, MiB |
+| --- | --- | --- | --- |
+| [Rust](results/compact/memo/compact-rust.json) | 117.155 / 122.882 | 0.249 / 0.406 / 0.458 | 761.2 / 211.5 |
+| [Node](results/compact/memo/session-native.json) | 121.945 / 122.810 | 1.081 / 1.643 / 2.058 | 1,305.7 / 462.3 |
+| [WASM on Node](results/compact/memo/session-wasm.json) | 282.244 / 286.730 | 0.711 / 1.199 / 1.404 | 538.7 / 567.8 |
+| [Python](results/compact/memo/session-python.json) | 130.478 / 133.814 | 0.667 / 0.778 / 1.375 | 804.8 / 262.2 |
+
+The first sample did not improve. The WASM process high-water mark
+increased by 29.1 MiB in this run. One sample of startup or peak memory
+cannot establish a causal regression. Direct Rust requests for the first
+delivery used 495,561 allocation calls and 219,712,753 bytes. The next
+request used a single allocation of exactly the response size. These
+savings apply only when the caller asks again for the same immutable
+document. Page and block requests still encode independent values.

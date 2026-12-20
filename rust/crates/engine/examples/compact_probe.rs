@@ -46,7 +46,7 @@ fn retained(path: &std::path::Path, bytes: &[u8], reps: usize) -> Result<(), Box
                 let value = match op {
                     "page" => view.page(pages * 3 / 4)?.unwrap(),
                     "block" => view.block(blocks * 3 / 4)?.unwrap(),
-                    _ => view.root()?,
+                    _ => return archive.canonical_bytes().map(<[u8]>::to_vec),
                 };
                 encode(&value)
             })?;

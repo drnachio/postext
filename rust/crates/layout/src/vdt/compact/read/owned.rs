@@ -1,7 +1,7 @@
 //! An owned index carries only relative offsets between requests.
 //! Reborrowing the archive never copies the bytes or the index.
 use super::{Cow, DATA, Frame, Index, Info, Limits, Pools, Result};
-use std::ops::Range;
+use std::{ops::Range, sync::OnceLock};
 
 // The complete string section has a u32 byte length in the frame.
 pub(super) type Span = Range<u32>;
@@ -36,6 +36,8 @@ pub struct OwnedFrame {
     index: Index,
     limits: Limits,
     info: Info,
+    // None inside a successful result means the input is already canonical.
+    canonical: OnceLock<Result<Option<Vec<u8>>>>,
 }
 
 impl OwnedFrame {
@@ -52,7 +54,7 @@ impl OwnedFrame {
         let deltas = tree - frame.pools.deltas.len();
         let numbers = deltas - frame.pools.numbers.len();
         let index = frame.index.into_owned();
-        Ok(Self { bytes, spans, numbers, deltas, tree, index, limits, info })
+        Ok(Self { bytes, spans, numbers, deltas, tree, index, limits, info, canonical: OnceLock::new() })
     }
     /// Borrow the validated directory and its original streams in constant
     /// time. Values can outlive this view while the owner stays alive.
@@ -65,6 +67,24 @@ impl OwnedFrame {
             tree: &self.bytes[self.tree..],
         };
         Frame { pools, index: Cow::Borrowed(&self.index), limits: self.limits }
+    }
+    /// Get checksummed v1 bytes. The first call uses the full decoder and
+    /// encoder under this archive's budgets. It remembers the result,
+    /// including any error, until the owner is dropped. A canonical input
+    /// shares its original allocation. A different encoding keeps a separate
+    /// buffer. Page and block queries never initialize this cache.
+    pub fn canonical_bytes(&self) -> Result<&[u8]> {
+        match self.canonical.get_or_init(|| {
+            let rebuilt = super::super::encode(&self.view().root()?)?;
+            if rebuilt.len() > self.limits.bytes {
+                return Err(super::Error::Limit("frame bytes"));
+            }
+            Ok((rebuilt != self.bytes).then_some(rebuilt))
+        }) {
+            Ok(None) => Ok(&self.bytes),
+            Ok(Some(bytes)) => Ok(bytes),
+            Err(error) => Err(*error),
+        }
     }
     /// Discard the directory and recover the original, unmodified buffer.
     pub fn into_bytes(self) -> Vec<u8> {

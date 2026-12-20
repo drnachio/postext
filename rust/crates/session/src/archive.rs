@@ -67,7 +67,7 @@ impl Archive {
             "compactPage" => frame.page(index(command, "page")?),
             "compactBlock" => frame.block(index(command, "block")?),
             "compactField" => frame.field(text(command, "field")?),
-            "compactDocument" => frame.root().map(Some),
+            "compactDocument" => return Ok(Reply::binary(active.canonical_bytes().map_err(error)?.to_vec())),
             "closeCompact" => {
                 self.current = None;
                 return Ok(Reply::json(Value::Null));

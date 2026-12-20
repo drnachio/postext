@@ -61,6 +61,9 @@ data.tableManifest=JSON.stringify({
 const equation={op:'equation',page:0,fragment:0,line:0,run:0,revision:0};
 const digit={...edit,start:data.equations.indexOf('1$'),end:data.equations.indexOf('1$')+1};
 data.archive=fixture('rust/crates/layout/tests/data/edge.pvdt');
+data.unsignedArchive=Buffer.from(data.archive);
+data.unsignedArchive[6]=0;
+data.unsignedArchive.fill(0,8,16);
 data.badArchive=data.archive.subarray(0,data.archive.length-1);
 const cases={
   archive:[[{op:'openCompact'},'archive'],[{op:'compactPage',page:0,archive:1}],
@@ -68,7 +71,9 @@ const cases={
     [{op:'open'},'book'],compose,[{op:'openCompact'},'badArchive'],[{op:'compactInfo',archive:1}],
     [{op:'compactDocument',archive:1}],[{op:'openCompact'},'archive'],[{op:'closeCompact',archive:1}],
     [{op:'compactPage',page:0,archive:2}],[{op:'closeCompact',archive:2}],
-    [{op:'compactInfo',archive:2}],[{op:'summary'}]],
+    [{op:'compactInfo',archive:2}],[{op:'summary'}],
+    [{op:'openCompact'},'unsignedArchive'],[{op:'compactDocument',archive:3}],
+    [{op:'compactDocument',archive:3}],[{op:'compactInfo',archive:3}]],
   tableObjects:[font,header,[{op:'file',name:'table.md'},'tableMd'],[{op:'file',name:'spot.png'},'spot'],
     [{op:'file',name:'preset.json'},'tableManifest'],[{op:'open',kind:'project'}],compose,first],
   equations:[font,header,[{op:'open',config},'equations'],compose,first,
@@ -154,6 +159,9 @@ assert.match(reference.archive[6].message,/checksum/);
 for(const i of [10,13])assert.match(reference.archive[i].message,/expired/);
 assert.equal(reference.archive[12],null);
 assert.deepEqual(reference.archive[5],reference.archive[14]);
+assert.equal(reference.archive[15].checksum,false);
+assert.deepEqual(reference.archive[15],reference.archive[18]);
+for(const i of [16,17])assert.deepEqual(decode(reference.archive[i]),data.archive);
 for (const index of [3,6]) assert.ok(decode(reference.wordFonts[index]).includes('word/fonts/font1.odttf'));
 for (const index of [4,8]) assert.equal(decode(reference.wordFonts[index]).includes('.odttf'),false);
 for (const index of [3,5]) assert.ok(decode(reference.wordBook[index]).includes('word/fonts/font1.odttf'));

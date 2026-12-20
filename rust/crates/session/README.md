@@ -174,7 +174,10 @@ for a selection. The latter returns `unknown`. Check its shape before use.
 A page can reference blocks in the original document. Request those blocks
 with the same token. An expired token, absent entry or invalid archive
 returns the `archive` error code. Insufficient decode budget returns `limit`.
-The raw `postext/session` entry remains independent of the JavaScript
+The first `compactDocument` call rebuilds the tree and checksummed
+encoding. Repeated calls copy that immutable result. A byte-identical
+input needs no second retained buffer. Requests for individual entries
+do not force this rebuild. The raw `postext/session` entry remains independent of the JavaScript
 document builder. Only the optional value decoder above imports `postext`.
 
 ### Requests

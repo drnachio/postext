@@ -2573,3 +2573,13 @@ interleaves source composition and archive reads, checks an extension
 with an own `__proto__` property, verifies an expired close cannot release
 a replacement, and compares an invalid-checksum response. These errors
 are required outcomes. All other failures in the new case fail the run.
+
+The repeated-request suite adds an archive with its checksum flag and
+digest cleared. The first and second complete requests both return the
+independently recorded checksummed bytes. Archive statistics still
+describe the original. The Rust protocol test overwrites the first
+response before asking for the next one. A failed cached full read does
+not prevent a smaller page read. The cross-host suite now compares 472
+replies and 2,504,181 binary bytes in 57 sessions with no differences.
+All 36 retained and 36 repeated-request observations of document, page
+and block digests match across the four measurement paths.
